@@ -1,0 +1,19 @@
+{
+  "id": 1,
+  "size": 5,
+  "initHp": 3,
+  "duckPositions": [
+    { "row": 0, "col": 1 },
+    { "row": 1, "col": 3 },
+    { "row": 2, "col": 0 },
+    { "row": 3, "col": 2 },
+    { "row": 4, "col": 4 }
+  ],
+  "colorMap": [
+    ["#F7A8A8", "#F7A8A8", "#F6D365", "#B8E986", "#B8E986"],
+    ["#F7A8A8", "#AED9E0", "#F6D365", "#F6D365", "#B8E986"],
+    ["#D4B5FF", "#AED9E0", "#AED9E0", "#F6D365", "#9AD0F5"],
+    ["#D4B5FF", "#D4B5FF", "#AED9E0", "#9AD0F5", "#9AD0F5"],
+    ["#FFD3A5", "#FFD3A5", "#FFD3A5", "#9AD0F5", "#9AD0F5"]
+  ]
+}

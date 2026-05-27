@@ -1,0 +1,336 @@
+[
+  {
+    "__type__": "cc.AnimationClip",
+    "_name": "startBgAni_2",
+    "_objFlags": 0,
+    "__editorExtras__": {
+      "embeddedPlayerGroups": []
+    },
+    "_native": "",
+    "sample": 60,
+    "speed": 0.35,
+    "wrapMode": 22,
+    "enableTrsBlending": false,
+    "_duration": 0.5166666666666667,
+    "_hash": 500763545,
+    "_tracks": [
+      {
+        "__id__": 1
+      }
+    ],
+    "_exoticAnimation": null,
+    "_events": [],
+    "_embeddedPlayers": [],
+    "_additiveSettings": {
+      "__id__": 12
+    },
+    "_auxiliaryCurveEntries": []
+  },
+  {
+    "__type__": "cc.animation.VectorTrack",
+    "_binding": {
+      "__type__": "cc.animation.TrackBinding",
+      "path": {
+        "__id__": 2
+      },
+      "proxy": null
+    },
+    "_channels": [
+      {
+        "__id__": 4
+      },
+      {
+        "__id__": 6
+      },
+      {
+        "__id__": 8
+      },
+      {
+        "__id__": 10
+      }
+    ],
+    "_nComponents": 3
+  },
+  {
+    "__type__": "cc.animation.TrackPath",
+    "_paths": [
+      {
+        "__id__": 3
+      },
+      "scale"
+    ]
+  },
+  {
+    "__type__": "cc.animation.HierarchyPath",
+    "path": "root"
+  },
+  {
+    "__type__": "cc.animation.Channel",
+    "_curve": {
+      "__id__": 5
+    }
+  },
+  {
+    "__type__": "cc.RealCurve",
+    "_times": [
+      0,
+      0.05000000074505806,
+      0.10000000149011612,
+      0.15000000596046448,
+      0.20000000298023224,
+      0.3166666626930237,
+      0.44999998807907104,
+      0.5166666507720947
+    ],
+    "_values": [
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 2,
+        "value": 1.3040000200271606,
+        "rightTangent": 14.940800666809082,
+        "rightTangentWeight": 0.1871778517961502,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.7100000381469727,
+        "rightTangent": -10.78239917755127,
+        "rightTangentWeight": 0.13535839319229126,
+        "leftTangent": 0.7381818294525146,
+        "leftTangentWeight": 0.03418098762631416,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.4170000553131104,
+        "rightTangent": 9.788796424865723,
+        "rightTangentWeight": 0.12299678474664688,
+        "leftTangent": -0.5327272415161133,
+        "leftTangentWeight": 0.031158827245235443,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.6829999685287476,
+        "rightTangent": -8.832000732421875,
+        "rightTangentWeight": 0.11110540479421616,
+        "leftTangent": 0.48363620042800903,
+        "leftTangentWeight": 0.030547337606549263,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.4429999589920044,
+        "rightTangent": 16.95428466796875,
+        "rightTangentWeight": 0.4953593909740448,
+        "leftTangent": -0.43636366724967957,
+        "leftTangentWeight": 0.030004166066646576,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 2.5179998874664307,
+        "rightTangent": -19.085397720336914,
+        "rightTangentWeight": 0.637052595615387,
+        "leftTangent": 0.8376622796058655,
+        "leftTangentWeight": 0.0837043821811676,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.1349999904632568,
+        "rightTangent": 4.664401054382324,
+        "rightTangentWeight": 0.0795065239071846,
+        "leftTangent": -0.9429544806480408,
+        "leftTangentWeight": 0.10079434514045715,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 1,
+        "value": 1.3040000200271606,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0.23045457899570465,
+        "leftTangentWeight": 0.03762774169445038,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      }
+    ],
+    "preExtrapolation": 1,
+    "postExtrapolation": 1
+  },
+  {
+    "__type__": "cc.animation.Channel",
+    "_curve": {
+      "__id__": 7
+    }
+  },
+  {
+    "__type__": "cc.RealCurve",
+    "_times": [
+      0,
+      0.05000000074505806,
+      0.10000000149011612,
+      0.15000000596046448,
+      0.20000000298023224,
+      0.3166666626930237,
+      0.44999998807907104,
+      0.5166666507720947
+    ],
+    "_values": [
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 2,
+        "value": 1.3040000200271606,
+        "rightTangent": 14.940800666809082,
+        "rightTangentWeight": 0.1871778517961502,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.7100000381469727,
+        "rightTangent": -10.78239917755127,
+        "rightTangentWeight": 0.13535839319229126,
+        "leftTangent": 0.7381818294525146,
+        "leftTangentWeight": 0.03418098762631416,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.4170000553131104,
+        "rightTangent": 9.788796424865723,
+        "rightTangentWeight": 0.12299678474664688,
+        "leftTangent": -0.5327272415161133,
+        "leftTangentWeight": 0.031158827245235443,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.6829999685287476,
+        "rightTangent": -8.832000732421875,
+        "rightTangentWeight": 0.11110540479421616,
+        "leftTangent": 0.48363620042800903,
+        "leftTangentWeight": 0.030547337606549263,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.4429999589920044,
+        "rightTangent": 16.95428466796875,
+        "rightTangentWeight": 0.4953593909740448,
+        "leftTangent": -0.43636366724967957,
+        "leftTangentWeight": 0.030004166066646576,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 2.5179998874664307,
+        "rightTangent": -19.085397720336914,
+        "rightTangentWeight": 0.637052595615387,
+        "leftTangent": 0.8376622796058655,
+        "leftTangentWeight": 0.0837043821811676,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 3,
+        "value": 1.1349999904632568,
+        "rightTangent": 4.664401054382324,
+        "rightTangentWeight": 0.0795065239071846,
+        "leftTangent": -0.9429544806480408,
+        "leftTangentWeight": 0.10079434514045715,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 2,
+        "tangentWeightMode": 1,
+        "value": 1.3040000200271606,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0.23045457899570465,
+        "leftTangentWeight": 0.03762774169445038,
+        "easingMethod": 0,
+        "__editorExtras__": null
+      }
+    ],
+    "preExtrapolation": 1,
+    "postExtrapolation": 1
+  },
+  {
+    "__type__": "cc.animation.Channel",
+    "_curve": {
+      "__id__": 9
+    }
+  },
+  {
+    "__type__": "cc.RealCurve",
+    "_times": [],
+    "_values": [],
+    "preExtrapolation": 1,
+    "postExtrapolation": 1
+  },
+  {
+    "__type__": "cc.animation.Channel",
+    "_curve": {
+      "__id__": 11
+    }
+  },
+  {
+    "__type__": "cc.RealCurve",
+    "_times": [],
+    "_values": [],
+    "preExtrapolation": 1,
+    "postExtrapolation": 1
+  },
+  {
+    "__type__": "cc.AnimationClipAdditiveSettings",
+    "enabled": false,
+    "refClip": null
+  }
+]

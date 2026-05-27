@@ -1,0 +1,163 @@
+import { _decorator, Component, Node, Constructor, director, EventTarget } from 'cc';
+import { LogMgr } from './framework/manager/logMgr';
+import { SceneMgr } from './framework/manager/sceneMgr';
+import { UIMgr } from './framework/manager/uiMgr';
+import { LoadResMgr } from './framework/manager/loadResMgr';
+import { UserModel } from './model/userModel';
+import { AudioMgr } from './framework/manager/audioMgr';
+import { GlobalFunc } from './globalFunc';
+import { CommonModel } from './model/commonModel';
+import { ObjectPoolManager } from './framework/manager/objectPoolManager';
+import { LocalizationMgr } from './framework/manager/i18n/localizationMgr';
+import { CombatData } from './model/combatData';
+
+const { ccclass, property } = _decorator;
+
+class App{
+
+    private _hasInit = false;
+    private _logMgr!:LogMgr;
+    /**场景控制器 */
+    private _sceneMgr!:SceneMgr
+    /**ui控制器 */
+    private _uiMgr:UIMgr;
+    /**通知 */
+    private _notification!:EventTarget;
+    /**资源控制器 */
+    private _loadResMgr!:LoadResMgr;
+
+    /**音效控制器 */
+    private _audioMgr!:AudioMgr;
+    /**全局常用函数*/
+    private _globalFunc!:GlobalFunc;
+
+    /**特效控制器*/
+    private _objectPoolManager!:ObjectPoolManager;
+
+    /**通用模型*/
+    private _commonModel:CommonModel;
+    /**战斗数据 */
+    private _combatData:CombatData;
+    /**用户模型 */
+    private _userModel:UserModel;
+
+    /**
+     * 在用户同意协议前的初始化
+     * 防止提前获取用户权限，导致隐私政策无法通过
+     */
+    initBeforeAgree(){
+        this._notification = new EventTarget()
+    }
+
+    /**
+     * 启动时初始化
+     */
+    init(){
+        // if(this._hasInit){
+        //     return;
+        // }
+        // this._hasInit = true;
+        this._uiMgr = new UIMgr();
+        this._loadResMgr = new LoadResMgr();
+        this._audioMgr = new AudioMgr();
+
+        this._userModel = new UserModel();
+        this._commonModel = new CommonModel();
+        this._combatData = new CombatData();
+
+        this._globalFunc = new GlobalFunc();
+
+        // 默认开启多语言初始化
+        this._initLocalization();
+    }
+
+    private _initLocalization(): void{
+        try{
+            LocalizationMgr.instance.initLanguage().catch((e)=>{
+                console.warn('[App] Localization init failed:', e);
+            });
+        }catch(e){
+            console.warn('[App] Localization init threw:', e);
+        }
+    }
+
+    public get hasInit() {
+        return this._hasInit;
+    }
+
+    /**
+     * 日志管理
+     */
+    public get logMgr(){        
+        return this._logMgr;
+    }
+
+    
+    /**
+     * 通知
+     */
+    public get notification():EventTarget{
+        return this._notification;
+    }
+
+    /**
+     * UI 管理
+     */
+    public get uiMgr() :UIMgr{
+        return this._uiMgr;
+    }
+    /**资源控制器 */
+    public get loadResMgr():LoadResMgr{
+        return this._loadResMgr;
+    }
+
+    /**
+     * 场景管理
+     */
+    public get sceneMgr(){
+        return this._sceneMgr;
+    }
+    /**获取用户模型 */
+    public get userModel(){
+        return this._userModel;
+    }
+    /**获取音效控制器 */
+    public get audioMgr(){
+        return this._audioMgr;
+    }
+    /**获取战斗数据 */
+    public get combatData(){
+        return this._combatData;
+    }
+    /**获取通用模型数据 */
+    public get commonModel(){
+        return this._commonModel;
+    }
+    /**设置音频管理*/
+    public set audioMgr(value:AudioMgr){
+        this._audioMgr = value;
+    }
+
+    /**获取常用函数*/
+    public get globalFunc(){
+        return this._globalFunc;
+    }
+    /**获取特效控制器*/
+    public get objectPoolManager(){
+        return this._objectPoolManager;
+    }
+    /**设置特效控制器（由 AppBoot 通过 getComponent 赋值）*/
+    public set objectPoolManager(value: ObjectPoolManager){
+        this._objectPoolManager = value;
+    }
+
+    /**获取多语言管理器（便捷访问）*/
+    public get localizationMgr(): LocalizationMgr {
+        return LocalizationMgr.instance;
+    }
+
+}
+
+
+let  app = new App();
+export default app;

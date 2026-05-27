@@ -1,0 +1,101 @@
+import app from "../app";
+import { AppEventType } from "../appEventType";
+import { SettingWindow } from "../game/window/settingWindow";
+import { StartWindow } from "../game/window/startWindow";
+import { TipsWindow } from "../game/window/tipsWindow";
+import { TopWindow } from "../game/window/topWindow";
+
+
+/**窗口配置表类型 */
+interface WindowConfigType {
+    /**窗口事件名称 */
+    eventName:AppEventType,
+    /**窗口预制体路径 */
+    prefabPath:string,
+    /**窗口所在bundle（不填则走resources） */
+    bundleName?: string,
+    /**窗口脚本 */
+    script?:any,
+    /**窗口样式 */
+    pattern?:WindowPattern,
+    /**是否需要弹窗动画 */
+    isPopUpAnim?:boolean,
+    /**是否需要底部弹出动画 */
+    isBottomAnimation?:boolean,
+    /**是否为提示弹窗*/
+    isTipsAnimation?:boolean,
+}
+
+interface WindowPattern {
+    /**是否顶层窗口，默认为否 */
+    isTop?:boolean,
+    /**是否全屏,默认为否*/
+    isFullScreen?:boolean,
+    /**是否有弹窗动画,默认为否 */
+    isPopUpAnim?:Boolean,
+    /**是否需要底部弹出动画 */
+    isBottomAnimation?:boolean,
+    /**是否为提示弹窗*/
+    isTipsAnimation?:boolean,
+    /**窗口所在bundle（不填则走resources） */
+    bundleName?: string,
+}
+
+export class WindowConfig {
+
+    public _configList:{[key:string|number]:WindowConfigType} = Object.create(null);
+
+    constructor(){
+        this.init();
+    }
+
+    /**初始化 */
+    private init(){
+        this.initConfigList();
+    }
+
+    /**添加配置表 */
+    private addConfig(config:WindowConfigType){
+        this._configList[config.eventName] = config;
+    }
+
+    /**获取窗口配置表 */
+    public getWindowConfig(eventName:AppEventType){
+        return this._configList[eventName];
+    }
+
+    /**初始化配置表列表 */
+    public initConfigList(){
+        // 开始界面
+        this.addConfig({
+            eventName:AppEventType.GAME_STARTGAME_WINDOW,
+            prefabPath:"prefab/window/startWindow",
+            bundleName:"startWindow",
+            script:StartWindow,
+            isPopUpAnim:false,
+        })
+        // 顶部ui界面
+        this.addConfig({
+            eventName:AppEventType.GAME_TOP_WINDOW,
+            prefabPath:"prefab/window/topWindow",
+            bundleName:"startWindow",
+            script:TopWindow,
+            isPopUpAnim:false,
+        })
+        // 设置界面
+        this.addConfig({
+            eventName:AppEventType.GAME_SETTING_WINDOW,
+            prefabPath:"prefab/window/settingWindow",
+            bundleName:"settingWindow",
+            script:SettingWindow,
+            isPopUpAnim:true,
+        })
+        // 提示界面
+        this.addConfig({
+            eventName:AppEventType.GAME_TIPS_WINDOW,
+            prefabPath:"prefab/window/tipsWindow",
+            script:TipsWindow,
+            isTipsAnimation:true,
+        })
+    }
+}

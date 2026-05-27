@@ -1,0 +1,367 @@
+﻿import { Node, Label, director, instantiate, Prefab, Vec3, assetManager, UIOpacity } from 'cc';
+import app from '../../app';
+import { AppEventType } from '../../appEventType';
+import { BaseMgr } from '../base/baseMgr';
+import { WindowConfig } from '../../cfg/windowConfig';
+import { BaseWindow } from '../base/baseWindow';
+import { LoadingGameWindow } from '../../game/window/loadingGameWindow';
+
+/**
+ * 窗口创建管理器
+ */
+export class UIMgr extends BaseMgr {
+
+    /** 窗口配置表类 */
+    private windowConfig: WindowConfig;
+    /** loading 引用计数 */
+    private _loadingRefCount: number = 0;
+    /** loading 显示起始时间（毫秒） */
+    private _loadingShowStartMs: number = 0;
+    /** loading 延迟显示阈值（毫秒）：超过该时长才显示 */
+    private _loadingShowDelayMs: number = 2000;
+    /** loading 最短显示时间（毫秒） */
+    private _loadingMinShowMs: number = 300;
+    /** 延迟显示定时器 */
+    private _loadingShowTimer: any = null;
+    /** 延迟隐藏定时器 */
+    private _loadingHideTimer: any = null;
+
+    constructor() {
+        super();
+        this.initMgr();
+        this.windowConfig = new WindowConfig();
+    }
+
+    /**
+     * 初始化脚本、还原脚本初始数据
+     */
+    private initMgr() {
+    }
+
+    /** 按窗口配置加载预制体（自动判断 resources / bundle） */
+    private async loadWindowPrefab(eventName: AppEventType): Promise<{ config: any; prefab: Prefab }> {
+        const config = this.windowConfig.getWindowConfig(eventName);
+        const prefab = await app.loadResMgr.loadAsset<Prefab>(config.prefabPath, Prefab, config.bundleName);
+        return { config, prefab };
+    }
+
+    /**
+     * 统一窗口加载入口：自动判断 resources / bundle，并完成实例化与脚本初始化。
+     * @param eventName 窗口事件名
+     * @param parent 父节点
+     * @param data 初始化数据
+     */
+    public async loadWindow(eventName: AppEventType, parent: Node, data?: any): Promise<BaseWindow> {
+        const { config, prefab } = await this.loadWindowPrefab(eventName);
+        const node = instantiate(prefab);
+        node.parent = parent;
+        node.setPosition(new Vec3(0, 0, 0));
+        const script = node.addComponent(config.script) as BaseWindow;
+        script.initUI(data);
+        return script;
+    }
+
+    /** 显示窗口 */
+    public async showWindow(eventName: AppEventType, data?: any) {
+        return new Promise(async (resolve, reject) => {
+            const { config, prefab } = await this.loadWindowPrefab(eventName);
+            const node = instantiate(prefab);
+            const windowbg = instantiate(this.windowNode.getChildByName('windowClickMask'));
+            windowbg.active = true;
+            this.windowNode.addChild(windowbg);
+            windowbg.addChild(node);
+            node.setPosition(new Vec3(0, 0, 0));
+            const script = node.addComponent(config.script) as BaseWindow;
+            script.initUI(data);
+            if (config.isPopUpAnim) {
+                script.isPopUpWindow = config.isPopUpAnim;
+                script.showPopUpAnimation();
+            }
+            if (config.isBottomAnimation) {
+                node.addComponent(UIOpacity);
+                script.isBottomAnimation = config.isBottomAnimation;
+                script.showBottomAnimation();
+            }
+            if (config.isTipsAnimation) {
+                script.isTipsAnimation = config.isTipsAnimation;
+                script.showBTipsAnimation();
+            }
+            resolve(script);
+        });
+    }
+
+    /** 判断 bundle 是否已加载到内存。 */
+    private isBundleLoaded(bundleName: string): boolean {
+        const safeBundleName = (bundleName || '').trim();
+        if (!safeBundleName) {
+            return true;
+        }
+        return !!assetManager.getBundle(safeBundleName);
+    }
+
+    /** 规范化 bundle 列表：去重 + 过滤空值。 */
+    private normalizeBundleNameList(bundleNameList: string[]): string[] {
+        const result: string[] = [];
+        const seenMap: { [key: string]: boolean } = Object.create(null);
+        const length = Array.isArray(bundleNameList) ? bundleNameList.length : 0;
+        for (let i = 0; i < length; i++) {
+            const safeName = (bundleNameList[i] || '').trim();
+            if (!safeName || seenMap[safeName]) {
+                continue;
+            }
+            seenMap[safeName] = true;
+            result.push(safeName);
+        }
+        return result;
+    }
+
+    /** 预加载缺失分包：仅在存在缺失分包时显示 loading。 */
+    private async preloadMissingBundlesIfNeed(bundleNameList: string[], loadingText: string = '加载中...'): Promise<void> {
+        const normalizedBundleNameList = this.normalizeBundleNameList(bundleNameList);
+        if (normalizedBundleNameList.length <= 0) {
+            return;
+        }
+
+        const missingBundleNameList: string[] = [];
+        for (let i = 0; i < normalizedBundleNameList.length; i++) {
+            const bundleName = normalizedBundleNameList[i];
+            if (!this.isBundleLoaded(bundleName)) {
+                missingBundleNameList.push(bundleName);
+            }
+        }
+
+        if (missingBundleNameList.length <= 0) {
+            return;
+        }
+
+        this.showLoading(loadingText, 0);
+        try {
+            for (let i = 0; i < missingBundleNameList.length; i++) {
+                await app.loadResMgr.loadBundle(missingBundleNameList[i]);
+            }
+        }
+        finally {
+            this.hideLoading();
+        }
+    }
+
+    /**
+     * 统一等待分包并显示窗口：
+     * - 仅当目标分包尚未加载时显示 loading
+     * - 分包就绪后立刻关闭 loading，再执行弹窗创建
+     */
+    public async showWindowAfterBundlesReady(
+        eventName: AppEventType,
+        data?: any,
+        extraBundleNameList: string[] = [],
+        loadingText: string = '加载中...'
+    ): Promise<BaseWindow> {
+        const config = this.windowConfig.getWindowConfig(eventName);
+        const requiredBundleNameList: string[] = [];
+        const configBundleName = (config?.bundleName || '').trim();
+        if (configBundleName) {
+            requiredBundleNameList.push(configBundleName);
+        }
+        for (let i = 0; i < extraBundleNameList.length; i++) {
+            requiredBundleNameList.push(extraBundleNameList[i]);
+        }
+
+        await this.preloadMissingBundlesIfNeed(requiredBundleNameList, loadingText);
+        return this.showWindow(eventName, data) as Promise<BaseWindow>;
+    }
+
+    /** 显示视图 */
+    public async showView(eventName: AppEventType, parent: Node, data?: any) {
+        return new Promise(async (resolve, reject) => {
+            const config = this.windowConfig.getWindowConfig(eventName);
+            await this.loadWindow(eventName, parent, data).then((script) => {
+                if (config.isPopUpAnim) {
+                    script.isPopUpWindow = config.isPopUpAnim;
+                    script.showPopUpAnimation();
+                }
+                resolve(script);
+            });
+        });
+    }
+
+    /** 显示常规窗口 */
+    public async showResidenWindow(eventName: AppEventType, data?: any) {
+        return new Promise(async (resolve, reject) => {
+            const { config, prefab } = await this.loadWindowPrefab(eventName);
+            const node = instantiate(prefab);
+            const windowNode = instantiate(this.residentWindowNode);
+            this.residentWindowNode.addChild(windowNode);
+            windowNode.addChild(node);
+            node.setPosition(new Vec3(0, 0, 0));
+            const script = node.addComponent(config.script) as BaseWindow;
+            script.initUI(data);
+            if (config.isPopUpAnim) {
+                script.isPopUpWindow = config.isPopUpAnim;
+                script.showPopUpAnimation();
+            }
+            resolve(script);
+        });
+    }
+
+    /**
+     * 显示顶层节点窗口
+     * @param eventName 事件名称
+     * @param data 对应数据，如提示则传入字符串
+     */
+    public async showTopWindow(eventName: AppEventType, data?: any) {
+        return new Promise(async (resolve, reject) => {
+            const { config, prefab } = await this.loadWindowPrefab(eventName);
+            const node = instantiate(prefab);
+            node.parent = this.topWindowNode;
+            node.setPosition(new Vec3(0, 0, 0));
+            const script = node.addComponent(config.script) as BaseWindow;
+            script.initUI(data);
+            if (config.isTipsAnimation) {
+                script.isTipsAnimation = config.isTipsAnimation;
+                script.showBTipsAnimation(data.time);
+            }
+            resolve(script);
+        });
+    }
+
+    /** 显示全局 loading（支持引用计数） */
+    public showLoading(text?: string, delayMs?: number) {
+        const loadingNode = this.getLoadingNode();
+        if (!loadingNode) {
+            return;
+        }
+
+        if (this._loadingHideTimer) {
+            clearTimeout(this._loadingHideTimer);
+            this._loadingHideTimer = null;
+        }
+
+        this._loadingRefCount += 1;
+        if (this._loadingRefCount <= 1) {
+            this._loadingShowStartMs = 0;
+            loadingNode.active = false;
+
+            if (this._loadingShowTimer) {
+                clearTimeout(this._loadingShowTimer);
+                this._loadingShowTimer = null;
+            }
+
+            // 仅当请求持续超过阈值时才显示 loading，避免短请求闪烁。
+            const safeDelayMs = Math.max(0, delayMs ?? this._loadingShowDelayMs);
+            this._loadingShowTimer = setTimeout(() => {
+                this._loadingShowTimer = null;
+                if (this._loadingRefCount > 0 && loadingNode) {
+                    loadingNode.active = true;
+                    this._loadingShowStartMs = Date.now();
+                }
+            }, safeDelayMs);
+        }
+
+        this.updateLoadingText(text);
+    }
+
+    /** 隐藏全局 loading（支持引用计数） */
+    public hideLoading(force: boolean = false) {
+        const loadingNode = this.getLoadingNode();
+        if (!loadingNode) {
+            this._loadingRefCount = 0;
+            return;
+        }
+
+        if (force) {
+            this._loadingRefCount = 0;
+        }
+        else {
+            this._loadingRefCount = Math.max(0, this._loadingRefCount - 1);
+        }
+
+        if (this._loadingRefCount > 0) {
+            return;
+        }
+
+        if (this._loadingShowTimer) {
+            clearTimeout(this._loadingShowTimer);
+            this._loadingShowTimer = null;
+        }
+
+        if (this._loadingHideTimer) {
+            clearTimeout(this._loadingHideTimer);
+            this._loadingHideTimer = null;
+        }
+
+        if (!loadingNode.active) {
+            return;
+        }
+
+        const elapsedMs = Date.now() - this._loadingShowStartMs;
+        const delayMs = Math.max(0, this._loadingMinShowMs - elapsedMs);
+        if (delayMs <= 0) {
+            loadingNode.active = false;
+            return;
+        }
+
+        this._loadingHideTimer = setTimeout(() => {
+            this._loadingHideTimer = null;
+            if (this._loadingRefCount <= 0 && loadingNode) {
+                loadingNode.active = false;
+            }
+        }, delayMs);
+    }
+
+    /** 更新 loading 文案 */
+    private updateLoadingText(text?: string) {
+        if (!text) {
+            return;
+        }
+        const loadingNode = this.getLoadingNode();
+        if (!loadingNode) {
+            return;
+        }
+
+        const txtNode = loadingNode.getChildByName('txt') || loadingNode.getChildByName('label');
+        if (!txtNode) {
+            return;
+        }
+
+        const label = txtNode.getComponent(Label);
+        if (label) {
+            label.string = text;
+        }
+    }
+
+    /**显示游戏初始载入进度条界面*/
+    public showLoadingGameWindow() {
+        const window = this.topWindowNode.getChildByName('loadingGameWindow');
+        if (window) {
+            window.active = true;
+            window.getComponent(LoadingGameWindow)?.initUI();
+        }
+    }
+
+    /** 隐藏游戏初始载入进度条界面 */
+    public hideLoadingGameWindow() {
+        const window = this.topWindowNode.getChildByName('loadingGameWindow');
+        if (window) {
+            window.active = false;
+        }
+    }
+
+    /** 获取 topWindowNode 下的 loading 节点 */
+    private getLoadingNode() {
+        return this.topWindowNode?.getChildByName('loading') || null;
+    }
+
+    /** 当前场景的 windowNode 节点 */
+    public get windowNode() { return this.canvasNode?.getChildByName('windowNode'); }
+    /** 当前场景的 topWindowNode 节点 */
+    public get topWindowNode() { return this.canvasNode?.getChildByName('topWindowNode'); }
+
+    /** 显示常驻视图 */
+    public get residentWindowNode() { return this.windowNode?.getChildByName('residentWindowNode'); }
+    /** 当前场景的 canvas 节点 */
+    private get canvasNode() { return director.getScene()!.getChildByName('Canvas'); }
+    /** persistRoot 节点下的 Canvas 节点，常驻节点 */
+    private get persistCanvasNode() { return director.getScene()!.getChildByName('persistRootNode')?.getChildByName('Canvas'); }
+}
+
+
