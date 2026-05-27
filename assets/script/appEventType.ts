@@ -28,8 +28,7 @@ export enum AppEventType {
 
     /**开始窗口 */
     GAME_STARTGAME_WINDOW = "GAME_STARTGAME_WINDOW",
-    /**顶部窗口 */
-    GAME_TOP_WINDOW = "GAME_TOP_WINDOW",
+    
     /**设置窗口 */
     GAME_SETTING_WINDOW = "GAME_SETTING_WINDOW",
 

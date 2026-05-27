@@ -1,9 +1,9 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
+import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { StartWindow } from "../game/window/startWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
-import { TopWindow } from "../game/window/topWindow";
 
 
 /**窗口配置表类型 */
@@ -74,14 +74,6 @@ export class WindowConfig {
             script:StartWindow,
             isPopUpAnim:false,
         })
-        // 顶部ui界面
-        this.addConfig({
-            eventName:AppEventType.GAME_TOP_WINDOW,
-            prefabPath:"prefab/window/topWindow",
-            bundleName:"startWindow",
-            script:TopWindow,
-            isPopUpAnim:false,
-        })
         // 设置界面
         this.addConfig({
             eventName:AppEventType.GAME_SETTING_WINDOW,
@@ -102,8 +94,8 @@ export class WindowConfig {
         this.addConfig({
             eventName:AppEventType.GAME_TOUCH_WINDOW,
             prefabPath:"prefab/window/joystickFollowWindow",
-            bundleName:"JoystickFollowWindow",
-            script:null,
+            bundleName:"battleCommon",
+            script:JoystickFollow,
             isPopUpAnim:false,
         })
     }

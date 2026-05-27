@@ -1,4 +1,4 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, Toggle, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -6,10 +6,9 @@ const { ccclass, property } = _decorator;
 
 @ccclass('startWindow')
 export class StartWindow extends BaseWindow {
-    // 游戏根节点
-    gameRoot: Node = null;
     constructor(){
         super();
+        this.views["setting"] = null;
         this.views["startBtn"] = null;
     }
 
@@ -19,19 +18,19 @@ export class StartWindow extends BaseWindow {
     }
     
     public addListener(data?:any){
-        this.bindClickEvent(this.views["startBtn"],this.startNormalGame);
-        this.gameRoot = data;
+        this.bindClickEvent(this.views['setting'].getChildByName('btn'), this.onClickSetting,true);
+        this.bindClickEvent(this.views["startBtn"],this.startNormalGame1,true);
     }
 
-    /**启动正常游戏模式*/
-    public async startNormalGame(){
-        const topUi = app.uiMgr.residentWindowNode.getChildByName("topWindow");
-        topUi.active = true;
-
-        await app.uiMgr.showView(AppEventType.GAME_BATTLE_WINDOW,this.gameRoot);
-        await app.uiMgr.showView(AppEventType.GAME_PROP_WINDOW,this.gameRoot);
-        await app.uiMgr.showView(AppEventType.GAME_LEVEL_WINDOW,this.gameRoot);
+    // 开始游戏
+    public startNormalGame1(){
+        app.notification.emit(AppEventType.GAME_START);
+        this.closeSelf();
     }
 
+    // 点击设置
+    public onClickSetting() {
+        app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, { source: 'home' });
+    }
 
 } 

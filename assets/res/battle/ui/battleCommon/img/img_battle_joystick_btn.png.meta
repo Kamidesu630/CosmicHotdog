@@ -11,7 +11,7 @@
     "6c48a": {
       "importer": "texture",
       "uuid": "343f43a5-3f91-4054-887c-dce216bc730d@6c48a",
-      "displayName": "joystick_btn",
+      "displayName": "img_battle_joystick_btn",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -35,7 +35,7 @@
     "f9941": {
       "importer": "sprite-frame",
       "uuid": "343f43a5-3f91-4054-887c-dce216bc730d@f9941",
-      "displayName": "joystick_btn",
+      "displayName": "img_battle_joystick_btn",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {

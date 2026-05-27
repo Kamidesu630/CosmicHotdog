@@ -34,16 +34,16 @@ export class AppBoot extends BaseSceneBoot {
         //初始化
         app.init();
         app.audioMgr = this.node.getComponent(AudioMgr);
-        app.objectPoolMgr = this.node.getComponent(ObjectPoolManager);
+        app.objectPoolManager = this.node.getComponent(ObjectPoolManager);
         app.audioMgr?.initSettingControl();
         
         // 【第一阶段】快速预热 1/4 数量的对象池实例（每帧10个实例，确保基础资源可用）
-        await app.objectPoolMgr.preloadMinimal(10);
+        await app.objectPoolManager.preloadMinimal(10);
 
         this.initInteract();
 
         // 【第二阶段】后台缓慢预热剩余 3/4 数量（每帧1个，非阻塞）
-        app.objectPoolMgr.preloadRemaining(1);
+        app.objectPoolManager.preloadRemaining(1);
     }
 
     //加载完成时执行

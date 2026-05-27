@@ -3,30 +3,20 @@ import app from "../app";
 import { AppEventType } from "../appEventType";
 
 export class CombatData{
-    /**游戏场景*/
-    private _gameScene:Node = null;
-    /**游戏场景*/
-    set gameScene(val:Node) {
-        this._gameScene = val;
-    }
-    /**游戏场景*/
-    get gameScene(){
-        return this._gameScene;
+    /**摇杆数据*/
+    private _joystickData:{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3} = {
+        joystickDir:new Vec3(),
+        joystickAngle:0,
+        joystickRawDir:new Vec3()
     }
 
-    /**游戏状态*/
-    private _gameStatus:boolean = false;
-
-    /**设置游戏状态*/
-    set gameStatus(val:boolean){
-        this._gameStatus = val;
-        if(!this._gameStatus){
-            app.notification.emit(AppEventType.GAME_PAUSE,val);
-        }
-        else if(this._gameStatus){
-            app.notification.emit(AppEventType.GAME_START,val);
-        }
-
+    /**设置方向盘数据*/
+    set joystickData(val:{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3}){
+        this._joystickData = val;
+    }
+    /**获取方向盘数据*/
+    get joystickData():{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3}{
+        return this._joystickData;
     }
 
     /**触摸坐标*/
@@ -40,8 +30,47 @@ export class CombatData{
         return this._touchPos;
     }
 
-    /**获取游戏状态*/
-    get gameStatus(){
-        return this._gameStatus;
+
+    /**角色数据 速度 世界坐标 角色生死状态 武器 角色节点 移动状态*/
+    private _heroData:{
+        speed:number,
+        WorldPosition:Vec3,
+        status:boolean,
+        weapon:any,
+        node:Node,
+        moveStatus:boolean,
+    } = {
+        speed:1,
+        WorldPosition:new Vec3(),
+        status:true,
+        weapon:null,
+        node:null,
+        moveStatus:false
+    };
+
+
+    /**设置角色数据 速度 世界坐标 角色状态 武器 角色节点 武器挂点 移动状态*/
+    set heroData(val:{
+        speed:number,
+        WorldPosition:Vec3,
+        status:boolean,
+        weapon:any,
+        node:Node,
+        moveStatus:boolean
+    }){
+        this._heroData = val;
     }
+
+    /**获取角色数据 速度 世界坐标 角色状态 武器 角色节点 武器挂点 移动状态*/
+    get heroData():{
+        speed:number,
+        WorldPosition:Vec3,
+        status:boolean,
+        weapon:any,
+        node:Node,
+        moveStatus:boolean
+    }{
+        return this._heroData;
+    }
+
 }
