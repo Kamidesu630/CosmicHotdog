@@ -2,13 +2,15 @@
   "ver": "1.2.0",
   "importer": "directory",
   "imported": true,
-  "uuid": "02c3e490-e93a-44ba-8e0c-6c58901a5610",
+  "uuid": "e7a29af8-426a-4960-93c5-b6a7daf55f27",
   "files": [],
   "subMetas": {},
   "userData": {
     "isBundle": true,
-    "bundleConfigID": "default",
     "bundleName": "resources",
-    "priority": 8
+    "priority": 8,
+    "compressionType": {},
+    "isRemoteBundle": {},
+    "bundleConfigID": "default"
   }
 }

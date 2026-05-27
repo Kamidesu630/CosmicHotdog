@@ -33,14 +33,9 @@ export enum AppEventType {
     /**设置窗口 */
     GAME_SETTING_WINDOW = "GAME_SETTING_WINDOW",
 
-    /**颜色轮盘窗口 */
-    GAME_COLOR_WINDOW = "GAME_COLOR_WINDOW",
-    /**关卡编辑窗口 */
-    GAME_LEVEL_EDIT_WINDOW = "GAME_LEVEL_EDIT_WINDOW",
-    /**参数调节器窗口 */
-    GAME_REGULATOR_WINDOW = "GAME_REGULATOR_WINDOW",
-    /**编辑器颜色轮盘选色完成 */
-    EDITOR_COLOR_SELECTED = "EDITOR_COLOR_SELECTED",
+    /**触摸窗口*/
+    GAME_TOUCH_WINDOW = "GAME_TOUCH_WINDOW",
+
 
 
 

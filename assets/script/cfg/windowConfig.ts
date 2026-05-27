@@ -97,5 +97,14 @@ export class WindowConfig {
             script:TipsWindow,
             isTipsAnimation:true,
         })
+
+        // 触摸摇杆
+        this.addConfig({
+            eventName:AppEventType.GAME_TOUCH_WINDOW,
+            prefabPath:"prefab/window/joystickFollowWindow",
+            bundleName:"JoystickFollowWindow",
+            script:null,
+            isPopUpAnim:false,
+        })
     }
 }

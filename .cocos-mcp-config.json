@@ -1,0 +1,68 @@
+{
+  "port": 3362,
+  "name": "cocos-mcp-server",
+  "version": "1.0.2",
+  "autoStart": true,
+  "tools": {
+    "createNodes": true,
+    "modifyNodes": true,
+    "queryNodes": true,
+    "queryComponents": true,
+    "modifyComponents": true,
+    "operateCurrentScene": true,
+    "operatePrefabAssets": true,
+    "operateAssets": true,
+    "nodeLinkedPrefabsOperations": true,
+    "getAvailableComponentTypes": true,
+    "getAvailableAssetTypes": true,
+    "getAssetsByType": true,
+    "generateImageAsset": true,
+    "operateProjectSettings": true,
+    "operateScriptsAndText": false,
+    "executeSceneCode": true
+  },
+  "imageGeneration": {
+    "enabled": true,
+    "providers": [
+      {
+        "id": "local-sd",
+        "name": "Local Stable Diffusion",
+        "type": "stable-diffusion",
+        "enabled": false,
+        "config": {
+          "baseUrl": "http://localhost:7860",
+          "timeout": 30000
+        },
+        "models": []
+      },
+      {
+        "id": "automatic1111",
+        "name": "AUTOMATIC1111 WebUI",
+        "type": "automatic1111",
+        "enabled": false,
+        "config": {
+          "baseUrl": "http://localhost:7860",
+          "timeout": 30000
+        },
+        "models": []
+      },
+      {
+        "id": "openai-dalle",
+        "name": "OpenAI DALL-E",
+        "type": "dall-e",
+        "enabled": false,
+        "config": {
+          "baseUrl": "https://api.openai.com/v1",
+          "apiKey": "",
+          "timeout": 60000
+        },
+        "models": []
+      }
+    ],
+    "defaultProvider": "local-sd",
+    "defaultModel": "sd-v1.5",
+    "maxImageSize": 1024,
+    "outputFormat": "png",
+    "quality": 90
+  }
+}
