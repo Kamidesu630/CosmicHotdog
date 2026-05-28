@@ -6,7 +6,7 @@
             "bundle": "hero_2",
             "prefab": "prefab/heroRoot",
 
-            "speed": 100,
+            "speed": 150,
             "attack": 10,
             "attackRange": 10,
             "health": 10

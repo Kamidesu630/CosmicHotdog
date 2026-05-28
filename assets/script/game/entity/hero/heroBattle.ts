@@ -36,12 +36,6 @@ export class HeroBattle extends BaseWindow {
     /**喷火器延迟关闭时间（秒）*/
     private readonly FLAMETHROWER_STOP_DELAY: number = 0.3;
 
-    /**旋转平滑速度（值越大旋转越快）*/
-    @property({
-        tooltip: "战斗状态下朝向目标的旋转平滑速度，建议值：5-15"
-    })
-    public rotationSpeed: number = 10;
-
     /**当前旋转四元数（用于平滑插值）*/
     private _currentRotation: Quat = new Quat();
 
@@ -212,14 +206,6 @@ export class HeroBattle extends BaseWindow {
         ).normalize();
 
         if (dir.equals(Vec3.ZERO)) return;
-
-        // 计算目标朝向四元数（注意 Cocos 的 forward 是 -Z，因此需要取负方向）
-        const targetRotation = new Quat();
-        Quat.fromViewUp(targetRotation, dir.clone().negative());
-
-        // 使用 Slerp 进行平滑插值
-        const t = Math.min(1, this.rotationSpeed * dt);
-        Quat.slerp(this._currentRotation, this._currentRotation, targetRotation, t);
 
         // 应用平滑后的旋转
         this.views["hero"].setRotation(this._currentRotation);
