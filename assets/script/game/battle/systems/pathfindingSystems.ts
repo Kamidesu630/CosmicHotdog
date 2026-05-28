@@ -85,14 +85,8 @@ export class PathfindingSystems extends BaseWindow {
     /** 初始化地图网格 */
     public initMapGrid() {
         const mapNode = this.views['map'];
-        if (!mapNode) {
-            throw new Error('[PathfindingSystems] 未找到 map 节点，无法初始化寻路网格');
-        }
 
         const uiTransform = mapNode.getComponent(UITransform);
-        if (!uiTransform) {
-            throw new Error('[PathfindingSystems] map 节点缺少 UITransform，无法初始化寻路网格');
-        }
 
         this._mapSize = {
             width: uiTransform.width,

@@ -4,7 +4,12 @@
             "id": 1,
             "name": "测试英雄",
             "bundle": "hero_1",
-            "prefab": "prefab/heroRoot"
+            "prefab": "prefab/heroRoot",
+
+            "speed": 100,
+            "attack": 10,
+            "attackRange": 10,
+            "health": 10
         }
     ]
 }

@@ -2,6 +2,7 @@ import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab,
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { PathfindingSystems } from './pathfindingSystems';
+import { HeroController } from '../../entity/hero/heroController';
 const { ccclass, property } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -27,16 +28,29 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化英雄角色*/
     public async initHero(){ 
-        const playNode = await app.loadResMgr.loadAsset<Prefab>('prefab/battle/entity/player', Prefab);
-        const player = instantiate(playNode);
-        this.node.addChild(player);
-        player.setPosition(0, 0, 0);
-        // const playerScript = player.addComponent();
-        // playerScript.init();
 
-        const heroData:{hero:[]} = app.dataConfig.getTable("heroData");
+        const playNode = await app.loadResMgr.loadAsset<Prefab>(
+            'prefab/battle/entity/player',
+            Prefab
+        );
+
+        const player = instantiate(playNode);
+
+        this.node.addChild(player);
+
+        player.setPosition(0, 0, 0);
+
+        const heroData:{hero:any[]} = app.dataConfig.getTable("heroData");
+
         const hero:any = heroData.hero[app.userModel.useHeroId];
-        this.loadRes(hero.prefab,hero.bundle,player);
+
+        // 等待资源加载完成
+        await this.loadRes(hero.prefab, hero.bundle, player);
+
+        // 加载完成后再执行
+        const playerScript = player.addComponent(HeroController);
+
+        playerScript.initUI();
     }
 
     /**动态加载资源*/

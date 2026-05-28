@@ -1,0 +1,113 @@
+import { _decorator, Animation, Component, AnimationState, SkeletalAnimation, Node, ParticleSystem, instantiate, AnimationClip, sp } from 'cc';
+import { HeroEventType } from './heroEvent';
+import { BaseWindow } from '../../../framework/base/baseWindow';
+import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
+const { ccclass, property } = _decorator;
+
+@ccclass('HeroAnimation')
+export class HeroAnimation extends BaseWindow {
+    /**
+     * HeroAnimation - 英雄动画控制
+     *
+     * 用途
+     * - 驱动骨骼动画播放（待机/跑动/攻击/翻滚/跑射）；
+     * - 监听数值与装备相关事件，播放升级/更换装备特效；
+     * - 支持暂停/恢复。
+     */
+
+    // ==================== 动画名称配置 ====================
+    /**待机动画*/
+    private ANIM_IDLE: string = 'Idle';
+
+    /**跑动动画*/
+    private ANIM_RUN: string = 'Run';
+
+    /**攻击动画*/
+    private ANIM_ATTACK: string = 'Shoot';
+
+    /**跑步攻击动画*/
+    private ANIM_RUN_ATTACK: string = 'RunShoot';
+
+
+    // ==================== 组件与状态 ====================
+    /** spine动画组件 */
+    private anim: sp.Skeleton;
+
+    /**特效挂载点*/
+    effectPos: Node = null;
+
+    /** 记录当前是否在移动状态 */
+    private _isMoving: boolean = false;
+
+    constructor(){
+        super();
+    }
+
+    public initUI(data?: any): void {
+        super.initUI();
+        this.addListener();
+    }
+    public addListener(){
+        this.anim = this.node.getComponent(sp.Skeleton)!;
+        // app.notification.on(HeroEventType.HERO_SWITCH_WEAPON, this.playUpgradeEffect, this);
+
+        app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
+        app.notification.on(AppEventType.GAME_START, this.resumeAnimation, this);
+    }
+
+    /** 播放待机动画 */
+    public playIdleAnimation() {
+        this._isMoving = false;
+        this.anim.setAnimation(1, this.ANIM_IDLE, true);
+    }
+
+    /** 播放跑动动画 */
+    public playRunAnimation() {
+        this._isMoving = true;
+        this.anim.setAnimation(1, this.ANIM_RUN, true);
+    }
+
+    /** 播放站立攻击动画 */
+    public playAttackAnimation() {
+        this._isMoving = false;
+        this.anim.setAnimation(1, this.ANIM_ATTACK, true);
+    }
+
+    /**播放跑步射击动画*/
+    public playRunShootAnimation(){
+        this._isMoving = true;
+        this.anim.setAnimation(1, this.ANIM_RUN_ATTACK, true);
+    }
+
+
+
+    /**脚步声播放*/
+    public playAudio_1(){
+        // app.audioMgr.playRunClip();
+    }
+
+    /**暂停动画*/
+    public pauseAnimation() {
+        // this.anim.paused();
+    }
+
+    /**播放动画*/
+    public resumeAnimation() {
+        // this.anim.resume();
+    }
+
+    /** 播放升级特效 */
+    public playUpgradeEffect() {
+        // setTimeout(async () => {
+        //     app.audioMgr.playLevelUpClip();
+        //     await app.effectManager.playEffect("VFX_Prop_upgrade", this.effectPos,null);
+        // }, 250);
+    }
+
+}
+
+
+
+
+
