@@ -1,6 +1,4 @@
 import { _decorator, instantiate, Node, Prefab } from 'cc';
-import app from '../../../app';
-import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -18,5 +16,20 @@ export class PathfindingSystems extends BaseWindow {
     public addListener(){
     }
 
+    //     /** 示例：从 hero_1 分包加载 prefab/heroRoot 并实例化到当前节点 */
+    // private async loadHeroFromBundle(): Promise<void> {
+    //     const heroBundleName = 'hero_1';
+    //     const heroPrefabPath = 'prefab/heroRoot';
+    //     try {
+    //         await app.loadResMgr.loadBundle(heroBundleName);
+    //         const heroPrefab = await app.loadResMgr.loadAsset<Prefab>(heroPrefabPath, Prefab, heroBundleName);
+    //         const heroNode = instantiate(heroPrefab);
+    //         this.node.addChild(heroNode);
+    //         heroNode.setPosition(0, 0, 0);
+    //     }
+    //     catch (error) {
+    //         console.error('[PathfindingSystems] 加载 hero_1/prefab/heroRoot 失败', error);
+    //     }
+    // }
 
 } 

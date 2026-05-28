@@ -10,6 +10,7 @@ import { CommonModel } from './model/commonModel';
 import { ObjectPoolManager } from './framework/manager/objectPoolManager';
 import { LocalizationMgr } from './framework/manager/i18n/localizationMgr';
 import { CombatData } from './model/combatData';
+import { DataConfig } from './cfg/dataConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -40,6 +41,8 @@ class App{
     private _combatData:CombatData;
     /**用户模型 */
     private _userModel:UserModel;
+    /**配置表缓存中心 */
+    private _dataConfig!:DataConfig;
 
     /**
      * 在用户同意协议前的初始化
@@ -64,6 +67,7 @@ class App{
         this._userModel = new UserModel();
         this._commonModel = new CommonModel();
         this._combatData = new CombatData();
+        this._dataConfig = DataConfig.instance;
 
         this._globalFunc = new GlobalFunc();
 
@@ -154,6 +158,11 @@ class App{
     /**获取多语言管理器（便捷访问）*/
     public get localizationMgr(): LocalizationMgr {
         return LocalizationMgr.instance;
+    }
+
+    /**获取配置表缓存中心 */
+    public get dataConfig(): DataConfig {
+        return this._dataConfig;
     }
 
 }

@@ -1,5 +1,4 @@
-import { JsonAsset } from 'cc';
-import app from '../app';
+import { JsonAsset, resources } from 'cc';
 
 /** data.json 的自由扩展配置行结构（不限制字段） */
 export interface DataConfigRow {
@@ -13,6 +12,7 @@ interface RawDataConfigTable {
 
 /**
  * 通用数据配置缓存中心（单例）
+ * - 数据源：resources/config 目录下全部 Json 配置
  * - 启动加载一次后全局复用，避免运行期重复解析
  */
 export class DataConfig {
@@ -24,16 +24,21 @@ export class DataConfig {
     private _loadError: Error = null;
     /** 加载中的 Promise（并发复用） */
     private _loadingTask: Promise<void> = null;
+    /** 配置表缓存：tableName -> 任意结构（数组/对象） */
+    private _tableMap: { [tableName: string]: unknown } = Object.create(null);
+    /** 数组表索引缓存：tableName -> (rowId -> 配置行) */
+    private _idMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
 
-    /** 分组缓存：section -> 配置数组 */
-    private _sectionMap: { [section: string]: DataConfigRow[] } = Object.create(null);
-    /** 分组索引：section -> (rowId -> 配置行) */
-    private _idMapBySection: { [section: string]: { [id: number]: DataConfigRow } } = Object.create(null);
     public static get instance(): DataConfig {
         if (!this._instance) {
             this._instance = new DataConfig();
         }
         return this._instance;
+    }
+
+    /** 初始化配置（语义化入口） */
+    public async init(): Promise<void> {
+        await this.ensureLoaded();
     }
 
     /** 预加载配置（可重复调用）。 */
@@ -58,24 +63,36 @@ export class DataConfig {
         return this._loadingTask;
     }
 
-    /** 获取指定分组全部配置（返回浅拷贝，避免外部篡改缓存）。 */
+    /** 获取指定分组全部配置（仅适用于“数组型表”）。 */
     public getList<T extends DataConfigRow = DataConfigRow>(section: string): T[] {
-        const list = this._sectionMap[section];
-        if (!list) {
-            throw new Error(`[DataConfig] 配置分组不存在: section=${section}`);
+        const list = this._tableMap[section];
+        if (!Array.isArray(list)) {
+            throw new Error(`[DataConfig] 配置分组不是数组结构: section=${section}`);
         }
-        return list.map((row) => this.cloneRow(row)) as T[];
+        return list as T[];
     }
 
-    /** 按分组与 id 读取单条配置（返回浅拷贝）。 */
+    /** 获取任意表结构（数组/对象均可）。 */
+    public getTable<T = unknown>(tableName: string): T {
+        const table = this._tableMap[tableName];
+        if (table === undefined) {
+            throw new Error(`[DataConfig] 配置分组不存在: section=${tableName}`);
+        }
+        return table as T;
+    }
+
+    /** 按分组与 id 读取单条配置（仅适用于“数组型表”）。 */
     public getRow<T extends DataConfigRow = DataConfigRow>(section: string, id: number): T {
-        const idMap = this._idMapBySection[section];
+        const idMap = this._idMapByTable[section];
+        if (!idMap) {
+            throw new Error(`[DataConfig] 配置分组不存在或不是数组结构: section=${section}`);
+        }
         const safeId = id | 0;
-        const row = idMap?.[safeId];
+        const row = idMap[safeId];
         if (!row) {
             throw new Error(`[DataConfig] 配置不存在: section=${section}, id=${safeId}`);
         }
-        return this.cloneRow(row) as T;
+        return row as T;
     }
 
     /** 安全读取：不存在时返回 null。 */
@@ -88,47 +105,86 @@ export class DataConfig {
         }
     }
 
-    /** 从 itemData/item_skinData 读取并构建全量缓存。 */
+    /** 从 resources/config 读取并构建全量缓存。 */
     private async loadFromResources(): Promise<void> {
-        const jsonAsset = await app.loadResMgr.loadAsset<JsonAsset>('item_skinData', JsonAsset, 'itemData');
-        const rawTable = (jsonAsset?.json || null) as RawDataConfigTable;
-        if (!rawTable || typeof rawTable !== 'object') {
-            throw new Error('[DataConfig] itemData/item_skinData.json 根节点非法');
-        }
+        /** 新配置缓存（整包替换，避免半更新） */
+        const nextTableMap: { [tableName: string]: unknown } = Object.create(null);
+        /** 新数组索引缓存（整包替换，避免半更新） */
+        const nextIdMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
+        /** resources/config 下的全部 json 资源 */
+        const jsonAssetList = await this.loadConfigJsonAssetList();
+        for (let i = 0; i < jsonAssetList.length; i++) {
+            /** 当前 json 资源 */
+            const jsonAsset = jsonAssetList[i];
+            /** 表名（默认取文件名） */
+            const tableName = this.getTableNameFromJsonAsset(jsonAsset);
+            if (nextTableMap[tableName] !== undefined) {
+                throw new Error(`[DataConfig] 配置表重名: table=${tableName}`);
+            }
 
-        const nextSectionMap: { [section: string]: DataConfigRow[] } = Object.create(null);
-        const nextIdMapBySection: { [section: string]: { [id: number]: DataConfigRow } } = Object.create(null);
-        const sectionList = Object.keys(rawTable);
-        for (let i = 0; i < sectionList.length; i++) {
-            const section = sectionList[i];
-            const rawSection = rawTable[section];
-            if (!Array.isArray(rawSection)) {
+            /** 当前表原始数据 */
+            const rawSection = jsonAsset.json as unknown;
+            if (!rawSection || typeof rawSection !== 'object') {
+                throw new Error(`[DataConfig] 配置表根节点非法: table=${tableName}`);
+            }
+
+            if (Array.isArray(rawSection)) {
+                /** 数组型配置列表 */
+                const parsedList: DataConfigRow[] = [];
+                /** 数组型配置索引 */
+                const idMap: { [id: number]: DataConfigRow } = Object.create(null);
+                for (let j = 0; j < rawSection.length; j++) {
+                    /** 当前配置行 */
+                    const row = rawSection[j] as { [key: string]: unknown };
+                    const parsedRow = this.parseRow(row);
+                    if (!parsedRow) {
+                        continue;
+                    }
+                    /** 当前行ID */
+                    const rowId = this.getRowId(parsedRow, j);
+                    if (idMap[rowId]) {
+                        throw new Error(`[DataConfig] 重复配置索引: table=${tableName}, id=${rowId}`);
+                    }
+                    parsedList.push(parsedRow);
+                    idMap[rowId] = parsedRow;
+                }
+                nextTableMap[tableName] = parsedList;
+                nextIdMapByTable[tableName] = idMap;
                 continue;
             }
 
-            const parsedList: DataConfigRow[] = [];
-            const idMap: { [id: number]: DataConfigRow } = Object.create(null);
-            for (let j = 0; j < rawSection.length; j++) {
-                const row = rawSection[j] as { [key: string]: unknown };
-                const parsedRow = this.parseRow(row);
-                if (!parsedRow) {
-                    continue;
-                }
-                const rowId = this.getRowId(parsedRow, j);
-                if (idMap[rowId]) {
-                    throw new Error(`[DataConfig] 重复配置索引: section=${section}, id=${rowId}`);
-                }
-                parsedList.push(parsedRow);
-                idMap[rowId] = parsedRow;
-            }
-
-            nextSectionMap[section] = parsedList;
-            nextIdMapBySection[section] = idMap;
+            nextTableMap[tableName] = rawSection as RawDataConfigTable;
         }
 
-        this._sectionMap = nextSectionMap;
-        this._idMapBySection = nextIdMapBySection;
+        this._tableMap = nextTableMap;
+        this._idMapByTable = nextIdMapByTable;
         this._loaded = true;
+    }
+
+    /** 读取 resources/config 目录下全部 Json 配置。 */
+    private async loadConfigJsonAssetList(): Promise<JsonAsset[]> {
+        return new Promise<JsonAsset[]>((resolve, reject) => {
+            resources.loadDir('config', JsonAsset, (error, assets) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+                if (!assets || assets.length <= 0) {
+                    reject(new Error('[DataConfig] resources/config 下未找到配置表'));
+                    return;
+                }
+                resolve(assets);
+            });
+        });
+    }
+
+    /** 从 JsonAsset 提取表名：默认使用文件名。 */
+    private getTableNameFromJsonAsset(jsonAsset: JsonAsset): string {
+        const tableName = (jsonAsset.name || '').trim();
+        if (!tableName) {
+            throw new Error('[DataConfig] 配置表文件名为空');
+        }
+        return tableName;
     }
 
     /** 解析单条配置行（仅要求是对象，字段完全自由扩展）。 */
@@ -136,7 +192,7 @@ export class DataConfig {
         if (!rawRow || typeof rawRow !== 'object') {
             return null;
         }
-        return { ...rawRow };
+        return rawRow;
     }
 
     /** 获取配置行索引 id：优先使用 row.id，否则使用顺序索引（1 开始）。 */
@@ -146,10 +202,5 @@ export class DataConfig {
             return rawId | 0;
         }
         return (index + 1) | 0;
-    }
-
-    /** 拷贝配置行，避免外部修改缓存内容。 */
-    private cloneRow(row: DataConfigRow): DataConfigRow {
-        return { ...row };
     }
 }

@@ -25,9 +25,9 @@ export class AppBoot extends BaseSceneBoot {
     private async initOnce(){
         console.log(this.name,`===== initOnce =====`);
 
-        //设置常驻节点
-        let persistRootNode:any = director.getScene()?.getChildByName('persistRootNode')
-        director.addPersistRootNode(persistRootNode);
+        // //设置常驻节点
+        // let persistRootNode:any = director.getScene().getChildByName('persistRootNode')
+        // director.addPersistRootNode(persistRootNode);
 
         app.initBeforeAgree();
 
@@ -35,7 +35,10 @@ export class AppBoot extends BaseSceneBoot {
         app.init();
         app.audioMgr = this.node.getComponent(AudioMgr);
         app.objectPoolManager = this.node.getComponent(ObjectPoolManager);
-        app.audioMgr?.initSettingControl();
+        app.audioMgr.initSettingControl();
+
+        /** 启动阶段先加载配置表并缓存到全局 app.dataConfig */
+        await app.dataConfig.init();
         
         // 【第一阶段】快速预热 1/4 数量的对象池实例（每帧10个实例，确保基础资源可用）
         await app.objectPoolManager.preloadMinimal(10);
