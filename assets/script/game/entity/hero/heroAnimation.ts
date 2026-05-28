@@ -18,16 +18,16 @@ export class HeroAnimation extends BaseWindow {
 
     // ==================== 动画名称配置 ====================
     /**待机动画*/
-    private ANIM_IDLE: string = 'Idle';
+    private ANIM_IDLE: string = 'idle';
 
     /**跑动动画*/
-    private ANIM_RUN: string = 'Run';
+    private ANIM_RUN: string = 'move';
 
     /**攻击动画*/
-    private ANIM_ATTACK: string = 'Shoot';
+    private ANIM_ATTACK: string = 'attack';
 
     /**跑步攻击动画*/
-    private ANIM_RUN_ATTACK: string = 'RunShoot';
+    private ANIM_RUN_ATTACK: string = 'moveAttack';
 
 
     // ==================== 组件与状态 ====================

@@ -125,10 +125,10 @@ export class HeroMove extends BaseWindow {
         const hero = this.views["hero"];
         const heroScale = hero.getScale();
         if(moveDirX < 0){
-            hero.setScale(new Vec3(Math.abs(heroScale.x), heroScale.y, heroScale.z));
+            hero.setScale(new Vec3(-(Math.abs(heroScale.x)), heroScale.y, heroScale.z));
         }
         else if(moveDirX > 0){
-            hero.setScale(new Vec3(-(Math.abs(heroScale.x)), heroScale.y, heroScale.z));
+            hero.setScale(new Vec3(Math.abs(heroScale.x), heroScale.y, heroScale.z));
         }
 
         // 1. 输入力度

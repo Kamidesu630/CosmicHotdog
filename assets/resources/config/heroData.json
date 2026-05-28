@@ -3,7 +3,7 @@
         {
             "id": 1,
             "name": "测试英雄",
-            "bundle": "hero_1",
+            "bundle": "hero_2",
             "prefab": "prefab/heroRoot",
 
             "speed": 100,
