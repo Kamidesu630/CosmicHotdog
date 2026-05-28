@@ -1,0 +1,17 @@
+﻿{
+    "map": [
+        {
+            "id": 1,
+            "name": "测试地图",
+            "miniMap": "",
+            "bundleName": "map_1"
+        }
+    ],
+    "hero": [
+        {
+            "id": 1,
+            "name": "测试英雄",
+            "bundleName": "hero_1"
+        }
+    ]
+}

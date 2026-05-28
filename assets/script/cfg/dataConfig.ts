@@ -13,7 +13,6 @@ interface RawDataConfigTable {
 
 /**
  * 通用数据配置缓存中心（单例）
- * - 数据源：bundle=itemData, path=item_skinData
  * - 启动加载一次后全局复用，避免运行期重复解析
  */
 export class DataConfig {
