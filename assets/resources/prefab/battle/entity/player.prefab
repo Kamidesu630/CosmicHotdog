@@ -120,7 +120,7 @@
       "__id__": 4
     },
     "_projection": 0,
-    "_priority": 1,
+    "_priority": 0,
     "_fov": 45,
     "_fovAxis": 0,
     "_orthoHeight": 667,

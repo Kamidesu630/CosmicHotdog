@@ -42,6 +42,17 @@ export class UserModel{
         return this._physical;
     }
 
+    /**当前使用的英雄*/
+    private _useHeroId: number = 0;
+    /**设置当前使用的英雄*/
+    public set useHeroId(val: number) {
+        this._useHeroId = val;
+    }
+    /**获取当前使用的英雄*/
+    public get useHeroId(): number {
+        return this._useHeroId;
+    }
+
     /** 玩家背包道具数量 */
     private _item: {[key: string]: number} = {};
     /**设置玩家背包道具数量*/

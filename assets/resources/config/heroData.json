@@ -3,7 +3,8 @@
         {
             "id": 1,
             "name": "测试英雄",
-            "bundleName": "hero_1"
+            "bundle": "hero_1",
+            "prefab": "prefab/heroRoot"
         }
     ]
 }

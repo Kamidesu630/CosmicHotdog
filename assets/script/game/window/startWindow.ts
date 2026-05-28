@@ -24,6 +24,7 @@ export class StartWindow extends BaseWindow {
 
     // 开始游戏
     public startNormalGame1(){
+        app.userModel.useHeroId = 0;
         app.notification.emit(AppEventType.GAME_START);
         this.closeSelf();
     }
