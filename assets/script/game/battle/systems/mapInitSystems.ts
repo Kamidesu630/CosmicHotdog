@@ -53,6 +53,7 @@ export class MapInitSystems extends BaseWindow {
     /** 初始化地图寻路系统 */
     public initMapPathfindingSystems(){
         const script = this.node.addComponent(PathfindingSystems);
+        app.combatData.mapPathfindingSystems = script;
         script.initUI();
     }
 

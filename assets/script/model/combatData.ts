@@ -1,6 +1,7 @@
 import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
+import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems";
 
 export class CombatData{
     /**摇杆数据*/
@@ -72,5 +73,17 @@ export class CombatData{
     }{
         return this._heroData;
     }
+
+    /** 寻路系统 */
+    private _mapPathfindingSystems:PathfindingSystems = null;
+    /** 设置寻路系统 */
+    public set mapPathfindingSystems(val:PathfindingSystems){ 
+        this._mapPathfindingSystems = val;
+    }
+    /** 获取寻路系统 */
+    public get mapPathfindingSystems():PathfindingSystems{
+        return this._mapPathfindingSystems;
+    }
+
 
 }
