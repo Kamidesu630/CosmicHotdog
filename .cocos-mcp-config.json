@@ -1,5 +1,5 @@
 {
-  "port": 3362,
+  "port": 3000,
   "name": "cocos-mcp-server",
   "version": "1.0.2",
   "autoStart": true,
@@ -18,7 +18,7 @@
     "getAssetsByType": true,
     "generateImageAsset": true,
     "operateProjectSettings": true,
-    "operateScriptsAndText": false,
+    "operateScriptsAndText": true,
     "executeSceneCode": true
   },
   "imageGeneration": {

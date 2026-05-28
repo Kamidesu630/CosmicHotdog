@@ -136,7 +136,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "Camera",
+    "_name": "uiCamera",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -190,7 +190,7 @@
     "_enabled": true,
     "__prefab": null,
     "_projection": 0,
-    "_priority": 0,
+    "_priority": 1,
     "_fov": 45,
     "_fovAxis": 0,
     "_orthoHeight": 667,
