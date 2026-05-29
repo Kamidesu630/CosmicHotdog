@@ -1,154 +1,127 @@
-import { _decorator, Component, Vec3, Node, Quat, CCFloat } from 'cc';
+import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { EnemyStats} from './enemyStats';
+import { EnemyStats } from './enemyStats';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /**
- * AIMove - 通用 AI 移动组件
+ * EnemyMove - 怪物移动组件
  *
  * 用途
- * - 为怪物/非玩家单位提供"路径跟随 + 动态避障 + 朝向"能力；
- * - 基于 NavMeshMgr.findPath 计算折线路径，逐点前进；
- * - 结合 app.combatData.enemyMap 实现简单的"分离（Separation）"避障；
- * - 使用几何碰撞检测（Circle vs OBB）实现建筑物避障。
- *
- * 使用方法
- * - 挂在怪物根节点上，并在控制器（如 MobController）中：
- *   - 设置 this.MoveScript.stats = MonsterStats；
- *   - 调用 moveTo(worldPos, onArrive?) 以启动移动；
- *   - 需要时调用 stop() 立即停止；
- *   - 可用 faceTarget 或 faceTargetSmooth 进行就地朝向调整。
+ * - 为怪物提供基于网格 A* 的路径跟随能力；
+ * - 使用 PathfindingSystems 计算世界坐标路径，逐点前进；
+ * - 在 2D 战斗场景中基于 XY 平面计算位移与朝向。
  *
  * 依赖
- * - app.combatData.navMeshMgr：用于寻路；
- * - app.combatData.buildingCollisionMgr：用于几何碰撞检测；
- * - MonsterStats：提供 moveSpeed/radius 等参数；
- * - app.commonModel.gameStatus：为 false 时暂停 update 计算（统一暂停）。
+ * - app.combatData.mapPathfindingSystems：用于网格寻路；
+ * - EnemyStats：提供移动速度；
+ * - app.commonModel.gameStatus：为 false 时暂停 update 计算。
  */
 @ccclass('EnemyMove')
 export class EnemyMove extends BaseWindow {
-
-    /**是否正在移动的标志位*/
+    /** 是否正在移动 */
     private _isMoving: boolean = false;
 
-    /**当前移动的目标点（本地坐标）*/
-    private _targetPosition: Vec3 = null;
+    /** 当前移动目标点（父节点本地坐标） */
+    private _targetPosition: Vec3 = new Vec3();
 
-    /**到达最终目标后的回调函数*/
+    /** 到达最终目标后的回调 */
     private _onArriveCallback: () => void = null;
-    
-    /**寻路得到的路径点数组（世界坐标）*/
+
+    /** 寻路得到的路径点数组（世界坐标） */
     private _path: Vec3[] = [];
 
-    /**当前路径点索引*/
+    /** 当前路径点索引 */
     private _pathIndex: number = 0;
 
-    /** 关联的怪物数值脚本（由 Controller 注入） */
-    public stats: EnemyStats = null;
+    /** 关联的怪物数值脚本 */
+    public enemyStats: EnemyStats = null;
 
-    /**
-     * @description: 初始化，由框架自动调用
-     */
     public initUI(data?: any): void {
         super.initUI();
         this.addListener();
     }
 
-    public addListener(){
+    public addListener() {
     }
-
 
     update(dt: number) {
-
-        if (!this._isMoving || !this._targetPosition || !app.commonModel.gameStatus) {
+        if (!this._isMoving || !app.commonModel.gameStatus) {
             return;
         }
 
-        // --- 1. 计算朝向和位移 ---
         const currentPos = this.node.position;
-        Vec3.subtract(this._tempDirection, this._targetPosition, currentPos);
-        this._tempDirection.normalize();
+        const direction = Vec3.subtract(new Vec3(), this._targetPosition, currentPos);
+        const distance = direction.length();
+        if (distance <= 0.0001) {
+            this._advancePath();
+            return;
+        }
 
-        const moveSpeed = this.stats.speed;
-        this._tempOffset.set(this._tempDirection);
-        this._tempOffset.multiplyScalar(moveSpeed * dt);
+        const moveSpeed = this.enemyStats.speed;
+        direction.multiplyScalar(1 / distance);
+        const offset = direction.clone().multiplyScalar(moveSpeed * dt);
+        const nextPos = currentPos.clone();
 
-        // --- 3. 更新位置 ---
-        this.node.setPosition(this._tempNewPos);
- 
-        // --- 5. 到达检测 ---
-        const distance = Vec3.distance(this.node.position, this._targetPosition);
-        if (distance < 0.1) {
-            this._pathIndex++;
-            if (this._pathIndex >= this._path.length) {
-                this._isMoving = false;
-                this.node.setPosition(this._targetPosition);
-                if (this._onArriveCallback) {
-                    this._onArriveCallback();
-                }
-            } else {
-                this.setNextWaypointAsTarget();
-            }
+        if (offset.length() >= distance) {
+            nextPos.set(this._targetPosition);
+        } else {
+            nextPos.add(offset);
+        }
+
+        this._updateFacingByDirection(direction);
+        this.node.setPosition(nextPos);
+
+        if (Vec3.distance(this.node.position, this._targetPosition) <= 0.01) {
+            this._advancePath();
         }
     }
-    
-    /**
-     * @description 命令角色使用 寻路到指定的世界坐标
-     * @param targetWorldPosition 目标点的世界坐标
-     * @param onArrive 到达目标点后执行的可选回调函数
-     */
+
+    /** 发起一次到世界坐标的寻路移动 */
     public moveTo(targetWorldPosition: Vec3, onArrive?: () => void) {
-        // @ts-ignore
-        const navMeshMgr: NavMeshMgr = app.combatData.navMeshMgr;
-        if (!navMeshMgr) {
-            console.error("AIMove: NavMeshManager not found on app.combatData!");
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (!pathfindingSystems) {
+            console.error('[EnemyMove] mapPathfindingSystems 未初始化，无法执行寻路');
             return;
         }
-        
-        const startPos = this.node.getWorldPosition();
-        this._path = navMeshMgr.findPath(startPos, targetWorldPosition);
 
+        const startPos = this.node.getWorldPosition();
+        const result = pathfindingSystems.queryPathByWorld(startPos, targetWorldPosition);
         this._onArriveCallback = onArrive;
 
-        if (this._path && this._path.length > 0) {
-            this._pathIndex = 1;
-            this.setNextWaypointAsTarget();
-            this._isMoving = true;
-        } else {
-            // console.warn("AIMove: No path found.");
+        if (!result.success || result.worldPath.length === 0) {
             this._isMoving = false;
-            // 如果找不到路径，也可以考虑直接执行回调
             if (this._onArriveCallback) {
                 this._onArriveCallback();
             }
-        }
-    }
-    
-    /**
-     * @description 设置路径中的下一个点为当前移动目标（_targetPosition）
-     */
-    private setNextWaypointAsTarget(): void {
-        if (!this._path || this._pathIndex >= this._path.length) {
-            this._isMoving = false;
             return;
         }
-    
-        const targetWorldPos = this._path[this._pathIndex];
-        
-        // 将世界坐标目标点转换为节点的本地坐标
-        const parent = this.node.parent;
-        if (parent) {
-            this._targetPosition = parent.inverseTransformPoint(new Vec3(), targetWorldPos);
-        } else {
-            this._targetPosition = targetWorldPos;
-        }
+
+        this._path = result.worldPath;
+        this._pathIndex = this._path.length > 1 ? 1 : 0;
+        this._setNextWaypointAsTarget();
+        this._isMoving = true;
     }
 
-    /**
-     * @description 立即停止当前的一切移动
-     */
+    /** 立即按目标点朝向 */
+    public faceTarget(targetWorldPosition: Vec3): void {
+        const currentPos = this.node.getWorldPosition();
+        const direction = Vec3.subtract(new Vec3(), targetWorldPosition, currentPos);
+        this._updateFacingByDirection(direction);
+    }
+
+    /** 朝向目标点 */
+    public faceTargetSmooth(targetWorldPosition: Vec3, dt: number): void {
+        const currentPos = this.node.getWorldPosition();
+        const direction = Vec3.subtract(new Vec3(), targetWorldPosition, currentPos);
+        if (direction.lengthSqr() <= 0.000001) {
+            return;
+        }
+        this._updateFacingByX(direction.x);
+    }
+
+    /** 立即停止当前移动 */
     public stop() {
         this._isMoving = false;
         this._path = [];
@@ -156,4 +129,59 @@ export class EnemyMove extends BaseWindow {
         this._onArriveCallback = null;
     }
 
+    /** 设置当前路径点为本地移动目标 */
+    private _setNextWaypointAsTarget(): void {
+        if (!this._path || this._pathIndex >= this._path.length) {
+            this._isMoving = false;
+            return;
+        }
+
+        const targetWorldPos = this._path[this._pathIndex];
+        const parent = this.node.parent;
+        if (parent) {
+            this._targetPosition = parent.inverseTransformPoint(new Vec3(), targetWorldPos);
+            return;
+        }
+        this._targetPosition = targetWorldPos.clone();
+    }
+
+    /** 推进到下一个路径点或结束移动 */
+    private _advancePath(): void {
+        this._pathIndex += 1;
+        if (this._pathIndex >= this._path.length) {
+            this._isMoving = false;
+            this.node.setPosition(this._targetPosition);
+            const callback = this._onArriveCallback;
+            this._onArriveCallback = null;
+            if (callback) {
+                callback();
+            }
+            return;
+        }
+
+        this._setNextWaypointAsTarget();
+    }
+
+    /** 按当前移动方向更新朝向 */
+    private _updateFacingByDirection(direction: Vec3): void {
+        if (direction.lengthSqr() <= 0.000001) {
+            return;
+        }
+        this._updateFacingByX(direction.x);
+    }
+
+    /** 通过缩放翻转 2D 朝向 */
+    private _updateFacingByX(dirX: number): void {
+        if (Math.abs(dirX) <= 0.000001) {
+            return;
+        }
+
+        const scale = this.node.scale;
+        const absScaleX = Math.abs(scale.x);
+        if (dirX > 0) {
+            this.node.setScale(absScaleX, scale.y, scale.z);
+            return;
+        }
+        this.node.setScale(-absScaleX, scale.y, scale.z);
+    }
 }

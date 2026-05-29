@@ -3,8 +3,10 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { HeroEventType } from '../hero/heroEvent';
-import { MonsterStats } from './enemyStats';
-import { MobWeapon } from './enemyWeapon';
+import { EnemyStats } from './enemyStats';
+import { EnemyController } from './enemyController';
+import { EnemyBrain } from './enemyBrain';
+
 
 const { ccclass, property } = _decorator;
 
@@ -46,13 +48,10 @@ export class EnemyAnimation extends BaseWindow {
     private ANIM_DEATH: string = 'Idle';
 
     /**数值脚本*/
-    StatsScript: MonsterStats = null;
+    enemyStats: EnemyStats = null;
 
-    /**武器脚本*/
-    WeaponScript: MobWeapon = null;
-
-    /**控制器脚本（用于获取当前攻击目标）*/
-    ControllerScript: any = null;
+    /**决策脚本（用于获取当前攻击目标）*/
+    enemyBrain: EnemyBrain = null;
     
 
     /**监听注册*/
@@ -81,7 +80,6 @@ export class EnemyAnimation extends BaseWindow {
         // 先获取动画组件（含子节点兜底）
         this._animationComponent = this.node.getComponent(SkeletalAnimation);
 
-        this.initScale = new Vec3(this.node.scale.x,this.node.scale.y,this.node.scale.z);
         // this.breathScale();
         if(!this.notificationBoolean){
             app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
@@ -178,24 +176,10 @@ export class EnemyAnimation extends BaseWindow {
         }
     }
 
-    /**伪呼吸高速缩放*/
-    public breathScale() { 
-        if(!this.tweenAnim){
-            let scale = this.initScale;
-            this.tweenAnim = tween(this.node)
-                .to(0.3, { scale: new Vec3(scale.x + 0.01, scale.y + 0.01, scale.z + 0.01) })
-                .to(0.3, { scale: this.initScale })
-                .union() // 合并为一个动画序列
-                .repeatForever()
-                .start();
-        }
-    }
-
     /**近战用攻击判定*/
     public onAttack(){
         // 获取当前攻击目标
-        const attackTarget = this.ControllerScript?.BrainScript?.attackTarget;
-        const attackTargetType = this.ControllerScript?.BrainScript?.attackTargetType;
+        const attackTarget = this.enemyBrain.attackTarget;
 
         if (!attackTarget) {
             // 没有目标，使用默认的玩家攻击逻辑
@@ -207,55 +191,23 @@ export class EnemyAnimation extends BaseWindow {
             const dist2 = distanceVec.length();
 
             if (dist2 < sight) {
-                app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.StatsScript.monsterDamage);
-                app.audioMgr.playHitClip(this.node);
+                app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.enemyStats.attack);
+                // app.audioMgr.playHitClip(this.node);
             }
             return;
         }
 
-        if (attackTargetType === 'building') {
-            // === 攻击建筑 ===
-            const buildingStats = attackTarget.getComponent('BuildingStats');
-            if (buildingStats) {
-                // 攻击建筑，必定命中（无距离检查）
-                (buildingStats as any).takeDamage(this.StatsScript.monsterDamage);
-                // 播放建筑受击音效（可选）
-                app.audioMgr.playHitClip(this.node);
-            }
-        } else {
-            // === 攻击玩家 ===
-            const heroPos = app.combatData.heroData.node.getWorldPosition();
-            const monsterPos = this.node.getWorldPosition();
-            const sight = this.attackSight;
-            const distanceVec = new Vec3();
-            Vec3.subtract(distanceVec, heroPos, monsterPos);
-            const dist2 = distanceVec.length();
+        // === 攻击玩家 ===
+        const heroPos = app.combatData.heroData.node.getWorldPosition();
+        const monsterPos = this.node.getWorldPosition();
+        const sight = this.attackSight;
+        const distanceVec = new Vec3();
+        Vec3.subtract(distanceVec, heroPos, monsterPos);
+        const dist2 = distanceVec.length();
 
-            if (dist2 < sight) {
-                app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.StatsScript.monsterDamage);
-                app.audioMgr.playHitClip(this.node);
-            }
-        }
-    }
-
-    /**触发射击*/
-    public attackFire() {
-        if(this.WeaponScript){
-            // 获取当前攻击目标
-            const attackTarget = this.ControllerScript?.BrainScript?.attackTarget;
-
-            // 获取目标的 damagePos 节点
-            let targetDamagePos = null;
-            if (attackTarget) {
-                targetDamagePos = attackTarget.getChildByName('damagePos') || attackTarget;
-            } else {
-                // 没有目标，默认攻击玩家
-                const heroNode = app.combatData.heroData.node;
-                targetDamagePos = heroNode.getChildByName('damagePos') || heroNode;
-            }
-
-            // 调用新的射击接口
-            this.WeaponScript.shoot(targetDamagePos);
+        if (dist2 < sight) {
+            app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.enemyStats.attack);
+            // app.audioMgr.playHitClip(this.node);
         }
     }
 
