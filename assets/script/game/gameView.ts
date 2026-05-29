@@ -8,7 +8,6 @@ const { ccclass, property } = _decorator;
 @ccclass('GameView')
 export class GameView extends BaseView {
 
-    private _mapData:any[] = null;
     public async initUI(data?: any): Promise<void> {
         this.initHome();
         this.addListener();
@@ -16,9 +15,6 @@ export class GameView extends BaseView {
 
     /**添加监听事件 */
     private addListener(){
-        let mapData:{map:[]} = app.dataConfig.getTable("mapData");
-        this._mapData = mapData.map;
-
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW,this.startNormalGame,this);
     }
 
@@ -29,15 +25,15 @@ export class GameView extends BaseView {
 
     /**启动正常游戏模式*/
     public async startNormalGame(){
-        const mapBundleName = this._mapData[0].bundle;
-        const mapPrefabName = this._mapData[0].prefab;
-        await app.loadResMgr.loadBundle(mapBundleName);
+        const worldNode = await app.loadResMgr.loadAsset<Prefab>(
+            'prefab/battle/world/world',
+            Prefab
+        );
+        const world = instantiate(worldNode);
+        this.node.addChild(world);
+        world.setPosition(0, 0, 0);
 
-        const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(mapPrefabName, Prefab, mapBundleName);
-        const mapNode = instantiate(mapPrefab);
-        this.node.addChild(mapNode);
-        mapNode.setPosition(0, 0, 0);
-        const mapInitScript = mapNode.addComponent(MapInitSystems);
+        const mapInitScript = world.addComponent(MapInitSystems);
         mapInitScript.initUI();
 
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW,this.node);

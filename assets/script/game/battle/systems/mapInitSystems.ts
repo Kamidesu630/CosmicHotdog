@@ -9,12 +9,15 @@ const { ccclass, property } = _decorator;
 
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
-    /**世界根节点*/
-    @property(Node)
-    worldRoot: Node = null;
+    private _mapData:any[] = null;
     constructor(){
         super();
         this.views['worldRoot'] = null;
+        this.views['mapRoot'] = null;
+        this.views['entityRoot'] = null;
+        this.views['bulletRoot'] = null;
+        this.views['effectRoot'] = null;
+
         this.views['enemy'] = null;
     }
 
@@ -29,7 +32,18 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化地图*/
     public async initMap(){ 
-        this.worldRoot = this.views['worldRoot'];
+        let mapData:{map:[]} = app.dataConfig.getTable("mapData");
+        this._mapData = mapData.map;
+
+        const mapBundleName = this._mapData[0].bundle;
+        const mapPrefabName = this._mapData[0].prefab;
+        await app.loadResMgr.loadBundle(mapBundleName);
+
+        const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(mapPrefabName, Prefab, mapBundleName);
+        const mapNode = instantiate(mapPrefab);
+        this.views['mapRoot'].addChild(mapNode);
+        mapNode.setPosition(0, 0, 0);
+
         this.initUnitRegistrySystem();
         this.initHero();
         this.initMapPathfindingSystems();
@@ -44,7 +58,7 @@ export class MapInitSystems extends BaseWindow {
 
         const player = instantiate(playNode);
 
-        this.worldRoot.addChild(player);
+        this.views['entityRoot'].addChild(player);
 
         player.setPosition(0, 0, 0);
 
