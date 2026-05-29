@@ -24,6 +24,8 @@ export class EnemyBrain extends BaseWindow {
     private _attackTarget: Node = null;
     /**攻击行为的计时器*/
     private _attackTimer: number = 0;
+    /** 目标世界坐标复用缓存 */
+    private _attackTargetWorldPosition: Vec3 = new Vec3();
 
     /**
      * @description: 初始化，由框架自动调用
@@ -52,7 +54,11 @@ export class EnemyBrain extends BaseWindow {
         }
 
         this._attackTimer += dt;
-        const distanceToPlayer = Vec3.distance(this.node.worldPosition, this._attackTarget.worldPosition);
+        const targetWorldPosition = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            this._attackTarget,
+            this._attackTargetWorldPosition,
+        );
+        const distanceToPlayer = Vec3.distance(this.node.worldPosition, targetWorldPosition);
         
         // --- AI决策的优先级逻辑 ---
 
@@ -80,6 +86,16 @@ export class EnemyBrain extends BaseWindow {
      */
     public get attackTarget(): Node {
         return this._attackTarget;
+    }
+
+    /**
+     * 获取AI当前锁定的目标坐标
+     */
+    public get attackTargetPosition(): Vec3 {
+        return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            this._attackTarget,
+            this._attackTargetWorldPosition,
+        );
     }
 
 } 

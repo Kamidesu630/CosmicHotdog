@@ -2,6 +2,7 @@ import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab,
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { PathfindingSystems } from './pathfindingSystems';
+import { UnitRegistrySystem } from './unitRegistrySystem';
 import { HeroController } from '../../entity/hero/heroController';
 import { EnemyController } from '../../entity/enemy/enemyController';
 const { ccclass, property } = _decorator;
@@ -29,6 +30,7 @@ export class MapInitSystems extends BaseWindow {
     /**初始化地图*/
     public async initMap(){ 
         this.worldRoot = this.views['worldRoot'];
+        this.initUnitRegistrySystem();
         this.initHero();
         this.initMapPathfindingSystems();
     }
@@ -79,6 +81,13 @@ export class MapInitSystems extends BaseWindow {
     public initMapPathfindingSystems(){
         const script = this.node.addComponent(PathfindingSystems);
         app.combatData.mapPathfindingSystems = script;
+        script.initUI();
+    }
+
+    /** 初始化单位注册系统 */
+    public initUnitRegistrySystem(): void {
+        const script = this.node.addComponent(UnitRegistrySystem);
+        app.combatData.unitRegistrySystem = script;
         script.initUI();
     }
 

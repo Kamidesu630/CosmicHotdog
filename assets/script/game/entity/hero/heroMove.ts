@@ -33,6 +33,9 @@ export class HeroMove extends BaseWindow {
     /** 数值脚本（由 HeroController 注入） */
     public heroStatsScript: HeroStats = null;
 
+    /** 玩家世界坐标缓存，避免重复创建 Vec3 */
+    private _heroWorldPosition: Vec3 = new Vec3();
+
 
     constructor(){
         super();
@@ -160,7 +163,7 @@ export class HeroMove extends BaseWindow {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (pathfindingSystems) {
             if (this._canMoveToWorld(desiredPos)) {
-                this.node.setPosition(desiredPos);
+                this._applyHeroPosition(desiredPos);
                 return;
             }
 
@@ -170,7 +173,7 @@ export class HeroMove extends BaseWindow {
                 currentPos.z
             );
             if (this._canMoveToWorld(slideXPos)) {
-                this.node.setPosition(slideXPos);
+                this._applyHeroPosition(slideXPos);
                 return;
             }
 
@@ -180,7 +183,7 @@ export class HeroMove extends BaseWindow {
                 currentPos.z
             );
             if (this._canMoveToWorld(slideYPos)) {
-                this.node.setPosition(slideYPos);
+                this._applyHeroPosition(slideYPos);
                 return;
             }
 
@@ -188,7 +191,7 @@ export class HeroMove extends BaseWindow {
         }
 
         // 7. 应用移动
-        this.node.setPosition(desiredPos);
+        this._applyHeroPosition(desiredPos);
 
 
         // （可选）动画状态
@@ -210,6 +213,13 @@ export class HeroMove extends BaseWindow {
             worldPos = localPos.clone();
         }
         return pathfindingSystems.isWalkableWorld(worldPos);
+    }
+
+    /** 应用玩家位置并同步到单位注册表缓存 */
+    private _applyHeroPosition(localPos: Vec3): void {
+        this.node.setPosition(localPos);
+        this.node.getWorldPosition(this._heroWorldPosition);
+        app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
     }
 
 

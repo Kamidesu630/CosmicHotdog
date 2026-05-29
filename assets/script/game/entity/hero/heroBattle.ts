@@ -39,6 +39,9 @@ export class HeroBattle extends BaseWindow {
     /**当前旋转四元数（用于平滑插值）*/
     private _currentRotation: Quat = new Quat();
 
+    /** 玩家世界坐标复用缓存 */
+    private _playerWorldPosition: Vec3 = new Vec3();
+
     constructor(){
         super();
         this.views["targetRing"] = null;
@@ -123,7 +126,10 @@ export class HeroBattle extends BaseWindow {
 
     /**自动索敌*/
     public autoFindTarget(){
-        const playerPosition = this.node.getWorldPosition();
+        const playerPosition = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            this.node,
+            this._playerWorldPosition,
+        );
 
         // // 优先使用四叉树查询
         // if (app.quadTreeManager && app.quadTreeManager.QuadTreeEnabled) {
@@ -181,7 +187,10 @@ export class HeroBattle extends BaseWindow {
         }
 
         const targetWorldPosition = this.target.getWorldPosition();
-        const playerWorldPosition = this.node.getWorldPosition();
+        const playerWorldPosition = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            this.node,
+            this._playerWorldPosition,
+        );
         const distance = Vec3.distance(playerWorldPosition, targetWorldPosition);
 
         if (distance > this.attackRange) {
@@ -195,7 +204,10 @@ export class HeroBattle extends BaseWindow {
         if (!this.node || !this.target) return;
 
         // 获取目标和自身的世界坐标
-        const selfPos = this.node.getWorldPosition();
+        const selfPos = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            this.node,
+            this._playerWorldPosition,
+        );
         const targetPos = this.target.getWorldPosition();
 
         // 计算方向向量（忽略 Y 坐标，只在水平面上转向）

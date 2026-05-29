@@ -2,6 +2,7 @@ import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems";
+import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
 import { HeroStats } from "../game/entity/hero/heroStats";
 
 export class CombatData{
@@ -70,5 +71,15 @@ export class CombatData{
         return this._mapPathfindingSystems;
     }
 
+    /** 单位注册系统 */
+    private _unitRegistrySystem: UnitRegistrySystem = null;
+    /** 设置单位注册系统 */
+    public set unitRegistrySystem(val: UnitRegistrySystem) {
+        this._unitRegistrySystem = val;
+    }
+    /** 获取单位注册系统 */
+    public get unitRegistrySystem(): UnitRegistrySystem {
+        return this._unitRegistrySystem;
+    }
 
 }

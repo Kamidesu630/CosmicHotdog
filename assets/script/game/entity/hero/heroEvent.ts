@@ -41,9 +41,4 @@ export enum HeroEventType {
     /**血条更新*/
     HERO_HP_UPDATE = "HERO_HP_UPDATE",
 
-    /**命中敌人*/
-    HERO_HIT_ENEMY = "HERO_HIT_ENEMY",
-    /**被敌人攻击*/
-    HERO_TAKES_DAMAGE = "HERO_TAKES_DAMAGE",
-
 }

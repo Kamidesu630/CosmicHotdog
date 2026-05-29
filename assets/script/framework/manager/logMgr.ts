@@ -43,12 +43,12 @@ export class LogMgr extends BaseMgr {
         this.log(msg, target, ELogType.INFO);
     }
 
-    //鍙兘浼氬瓨鍦ㄩ敊璇殑鎵撳嵃娑堟伅
+    // 可能包含错误信息的日志打印
     error(msg:string, target:any){
         this.log(msg, target, ELogType.ERROR);
     }
 
-    //缃戠粶鎺ユ敹妯″潡鐨勬墦鍗版秷鎭?
+    // 网络收发模块的日志打印
     net(msg:string, target:any){
         this.log(msg, target, ELogType.NET);
     }
@@ -131,7 +131,7 @@ export class LogMgr extends BaseMgr {
         return 
     }
 
-    //璀﹀憡鏃ュ織
+    // 警告日志
     warn(msg:string, target:any){
         this.log(msg, target, ELogType.WARNING);
     }

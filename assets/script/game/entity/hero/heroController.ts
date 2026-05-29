@@ -7,6 +7,7 @@ import { HeroBattle } from './heroBattle';
 import { HeroMove } from './heroMove';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 
 const { ccclass, property } = _decorator;
 
@@ -83,6 +84,9 @@ export class HeroController extends BaseWindow {
     /**角色战斗逻辑脚本*/
     heroBattleScript: HeroBattle = null;
 
+    /** 单位唯一编号 */
+    private _unitId: number = 0;
+
     private _isMoving = false;
     /** 如果当前已经在跑动/跑步攻击状态，则延迟切换，否则立即切换 */
     private _pendingRunStatus: HeroStatus | null = null;
@@ -139,6 +143,21 @@ export class HeroController extends BaseWindow {
             this.heroStatsScript.initUI();
         }
 
+        app.combatData.heroData.stats = this.heroStatsScript;
+        this.registerUnit();
+
+    }
+
+    /** 注册英雄单位 */
+    private registerUnit(): void {
+        const runtime = app.combatData.unitRegistrySystem.registerUnit(
+            this.node,
+            BattleUnitType.HERO,
+            1,
+            this,
+            this.heroStatsScript,
+        );
+        this._unitId = runtime.unitId;
     }
 
     private _scheduleRunStatus(status: HeroStatus) {
@@ -220,6 +239,9 @@ export class HeroController extends BaseWindow {
         }
     }
 
-}
+    protected onDestroy(): void {
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+    }
 
+}
 

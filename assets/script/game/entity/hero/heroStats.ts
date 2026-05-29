@@ -53,9 +53,6 @@ export class HeroStats extends BaseWindow {
         // 初始化生命值
         this.currentHp = this.maxHealth;
 
-        // 受击事件监听
-        app.notification.on(HeroEventType.HERO_TAKES_DAMAGE, this.takeDamage, this);
-
         // // 治疗事件监听
         // app.notification.on(HeroEventType.HERO_HEAL, this.heal, this);
 
@@ -116,9 +113,7 @@ export class HeroStats extends BaseWindow {
      * @param damage 被伤害的数值
      */
     public takeDamage(damage: number): void {
-        // 玩家实际扣血
-        const heal = this._currentHealth - damage
-
+        
         this.currentHp = this._currentHealth - damage;
         // this.hitFlashRed(); // 播放受击闪红动画
 
@@ -161,6 +156,11 @@ export class HeroStats extends BaseWindow {
         // app.notification.emit(HeroEventType.HERO_HP_UPDATE, this._currentHealth, this.maxHealth);
         // // 发出玩家血条更新事件（用于 FollowHp 组件）
         // app.notification.emit(AppEventType.GAME_UPDATE_PLAYER_HP, this.node.uuid, this._currentHealth, this.maxHealth);
+    }
+
+    /**获得血量*/
+    public get currentHp(): number {
+        return this._currentHealth;
     }
 
     /**受击闪红*/

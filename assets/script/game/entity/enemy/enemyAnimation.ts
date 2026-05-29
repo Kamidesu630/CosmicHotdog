@@ -128,19 +128,18 @@ export class EnemyAnimation extends BaseWindow {
     public onAttack(){
         // 获取当前攻击目标
         const attackTarget = this.enemyBrain.attackTarget;
+        const attackPos = this.enemyBrain.attackTargetPosition;
+        const monsterPos = this.node.getWorldPosition();
+        const range = this.enemyStats.attackRange;
+        const distanceVec = new Vec3();
+        Vec3.subtract(distanceVec, attackPos, monsterPos);
+        const dist2 = distanceVec.length();
 
-        const attackPos = attackTarget.getWorldPosition();
-            const monsterPos = this.node.getWorldPosition();
-            const range = this.enemyStats.attackRange;
-            const distanceVec = new Vec3();
-            Vec3.subtract(distanceVec, attackPos, monsterPos);
-            const dist2 = distanceVec.length();
-
-            if (dist2 < range) {
-                app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.enemyStats.attack);
-                // app.audioMgr.playHitClip(this.node);
-            }
-            return;
+        if (dist2 < range) {
+            const targetStats = app.combatData.unitRegistrySystem.getUnitByNode(attackTarget);
+            targetStats.stats.takeDamage(this.enemyStats.attack);
+        }
+        return;
     }
 
     /**暂停动画*/

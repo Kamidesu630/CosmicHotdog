@@ -6,13 +6,13 @@ const { ccclass, property } = _decorator;
 
 @ccclass('GameSystemManager')
 export class GameSystemManager extends BaseWindow {
-    @property({ type: Node, tooltip: '鎵弿鏍硅妭鐐癸紝鐣欑┖=鑷韩' })
+    @property({ type: Node, tooltip: '扫描根节点，留空则使用当前节点' })
     public scanRoot: Node = null;
 
-    @property({ type: [Node], tooltip: '蹇界暐杩欎簺鑺傜偣(鍙婂叾瀛愭爲)涓嬬殑绯荤粺' })
+    @property({ type: [Node], tooltip: '忽略这些节点及其子树下的系统' })
     public ignoreNodes: Node[] = [];
 
-    @property({ tooltip: '鍒濆鍖栨椂鑷姩婵€娲诲苟鍚姩绯荤粺' })
+    @property({ tooltip: '初始化时自动激活并启动系统' })
     public autoActivateOnInit: boolean = true;
 
     constructor(){
@@ -31,7 +31,7 @@ export class GameSystemManager extends BaseWindow {
     public addListener() {
     }
 
-    /** 鎵嬪姩瑙﹀彂涓€娆＄郴缁熸壂鎻忓苟婵€娲?*/
+    /** 手动触发一次系统扫描并激活 */
     public activateAllSystems(): void {
         this._activateSystems();
     }
@@ -46,7 +46,7 @@ export class GameSystemManager extends BaseWindow {
 
         for (const sys of systems) {
             if (!sys.node) continue;
-            // 鍙惎鍔?autoStart 涓?true 鐨勭郴缁?
+            // 只启动 autoStart 为 true 的系统
             if (!sys.autoStart) continue;
             sys.node.active = true;
             sys.enabled = true;
@@ -74,9 +74,9 @@ export class GameSystemManager extends BaseWindow {
         for (const ign of this.ignoreNodes) {
             if (!ign) continue;
             if (node === ign) return true;
-            // isChildOf: 鍒ゆ柇鏄惁鍦ㄥ拷鐣ヨ妭鐐圭殑瀛愭爲鍐?
+            // isChildOf：判断是否位于忽略节点的子树中
             if ((node as any).isChildOf && node.isChildOf(ign)) return true;
-            // 鍏煎锛氳嫢鏃?isChildOf锛屽彲鍚戜笂閬嶅巻
+            // 兼容处理：若运行环境没有 isChildOf，则向上遍历父节点
             let p = node.parent;
             while (p) {
                 if (p === ign) return true;

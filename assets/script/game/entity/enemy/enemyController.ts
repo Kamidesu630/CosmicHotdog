@@ -2,6 +2,7 @@ import { _decorator, Material, Node, SkinnedMeshRenderer } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { EnemyAnimation } from './enemyAnimation';
 import { EnemyBrain } from './enemyBrain';
 import { EnemyMove } from './enemyMove';
@@ -33,7 +34,7 @@ export enum EnemyStatus {
  */
 @ccclass('EnemyController')
 export class EnemyController extends BaseWindow {
-    /**怪物id*/
+    /**怪物数据id*/
     public enemyId: number = 0;
     /** 动画脚本 */
     public enemyAnimation: EnemyAnimation = null;
@@ -58,6 +59,9 @@ export class EnemyController extends BaseWindow {
 
     /** 是否发现目标 */
     public targetLoock: boolean = false;
+
+    /** 单位唯一编号 */
+    private _unitId: number = 0;
 
     constructor() {
         super();
@@ -94,10 +98,21 @@ export class EnemyController extends BaseWindow {
         this.enemyBrain.initUI();
         this.enemyMove.initUI();
         this.enemyAnimation.initUI();
+        this.registerUnit();
 
         this.setStatus(EnemyStatus.IDLE);
-        // app.notification.off(AppEventType.GAME_MONSTER_KILL, this.die, this);
-        // app.notification.on(AppEventType.GAME_MONSTER_KILL, this.die, this);
+    }
+
+    /** 注册怪物单位 */
+    private registerUnit(): void {
+        const runtime = app.combatData.unitRegistrySystem.registerUnit(
+            this.node,
+            BattleUnitType.ENEMY,
+            2,
+            this,
+            this.enemyStats,
+        );
+        this._unitId = runtime.unitId;
     }
 
     update(dt: number) {
@@ -106,12 +121,10 @@ export class EnemyController extends BaseWindow {
         }
 
         if (this._status === EnemyStatus.CHASE) {
-            const playerNode = this.enemyBrain.attackTarget;
-            if (playerNode) {
-                this.enemyMove.moveTo(playerNode.worldPosition);
-                this.enemyMove.faceTargetSmooth(playerNode.worldPosition);
-                this.targetLoock = true;
-            }
+            const playerPosition = this.enemyBrain.attackTargetPosition;
+            this.enemyMove.moveTo(playerPosition);
+            this.enemyMove.faceTargetSmooth(playerPosition);
+            this.targetLoock = true;
         }
     }
 
@@ -137,18 +150,14 @@ export class EnemyController extends BaseWindow {
                 this.targetLoock = false;
                 break;
             case EnemyStatus.CHASE:
-                const target = this.enemyBrain.attackTarget;
-                this.enemyMove.moveTo(target.getWorldPosition());
+                this.enemyMove.moveTo(this.enemyBrain.attackTargetPosition);
                 this.enemyAnimation.playRunAnimation();
                 break;
             case EnemyStatus.ATTACK: {
                 this._isBusy = true;
                 this.enemyMove.stop();
 
-                const playerNode = this.enemyBrain.attackTarget;
-                if (playerNode) {
-                    this.enemyMove.faceTarget(playerNode.worldPosition);
-                }
+                this.enemyMove.faceTarget(this.enemyBrain.attackTargetPosition);
 
                 this.enemyAnimation.playAttackAnimation(() => {
                     this._isBusy = false;
@@ -193,6 +202,7 @@ export class EnemyController extends BaseWindow {
 
     /** 怪物回收 */
     public recycle() {
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.node.active = false;
         this.targetLoock = false;
         this._isBusy = false;
@@ -200,6 +210,10 @@ export class EnemyController extends BaseWindow {
 
         // const gameController: any = app.commonModel.controller.getComponent('GameController');
         // gameController.monsterPool.put(this.node);
+    }
+
+    protected onDestroy(): void {
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
     }
 
 }
