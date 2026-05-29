@@ -129,13 +129,11 @@ export class EnemyAnimation extends BaseWindow {
         // 获取当前攻击目标
         const attackTarget = this.enemyBrain.attackTarget;
 
-        if (!attackTarget) {
-            // 没有目标，使用默认的玩家攻击逻辑
-            const heroPos = app.combatData.heroData.node.getWorldPosition();
+        const attackPos = attackTarget.getWorldPosition();
             const monsterPos = this.node.getWorldPosition();
             const range = this.enemyStats.attackRange;
             const distanceVec = new Vec3();
-            Vec3.subtract(distanceVec, heroPos, monsterPos);
+            Vec3.subtract(distanceVec, attackPos, monsterPos);
             const dist2 = distanceVec.length();
 
             if (dist2 < range) {
@@ -143,20 +141,6 @@ export class EnemyAnimation extends BaseWindow {
                 // app.audioMgr.playHitClip(this.node);
             }
             return;
-        }
-
-        // === 攻击玩家 ===
-        const heroPos = app.combatData.heroData.node.getWorldPosition();
-        const monsterPos = this.node.getWorldPosition();
-        const range = this.enemyStats.attackRange;
-        const distanceVec = new Vec3();
-        Vec3.subtract(distanceVec, heroPos, monsterPos);
-        const dist2 = distanceVec.length();
-
-        if (dist2 < range) {
-            app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.enemyStats.attack);
-            // app.audioMgr.playHitClip(this.node);
-        }
     }
 
     /**暂停动画*/

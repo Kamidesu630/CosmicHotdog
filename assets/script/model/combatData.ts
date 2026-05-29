@@ -2,6 +2,7 @@ import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems";
+import { HeroStats } from "../game/entity/hero/heroStats";
 
 export class CombatData{
     /**摇杆数据*/
@@ -32,44 +33,28 @@ export class CombatData{
     }
 
 
-    /**角色数据 速度 世界坐标 角色生死状态 武器 角色节点 移动状态*/
+    /**角色数据 角色状态 角色节点*/
     private _heroData:{
-        speed:number,
-        WorldPosition:Vec3,
-        status:boolean,
-        weapon:any,
+        stats:HeroStats,
         node:Node,
-        moveStatus:boolean,
     } = {
-        speed:1,
-        WorldPosition:new Vec3(),
-        status:true,
-        weapon:null,
+        stats:null,
         node:null,
-        moveStatus:false
     };
 
 
-    /**设置角色数据 速度 世界坐标 角色状态 武器 角色节点 武器挂点 移动状态*/
+    /**设置角色数据 角色状态 角色节点*/
     set heroData(val:{
-        speed:number,
-        WorldPosition:Vec3,
-        status:boolean,
-        weapon:any,
+        stats:HeroStats,
         node:Node,
-        moveStatus:boolean
     }){
         this._heroData = val;
     }
 
-    /**获取角色数据 速度 世界坐标 角色状态 武器 角色节点 武器挂点 移动状态*/
+    /**获取角色数据 角色状态 角色节点*/
     get heroData():{
-        speed:number,
-        WorldPosition:Vec3,
-        status:boolean,
-        weapon:any,
+        stats:HeroStats,
         node:Node,
-        moveStatus:boolean
     }{
         return this._heroData;
     }

@@ -161,7 +161,6 @@ export class HeroMove extends BaseWindow {
         if (pathfindingSystems) {
             if (this._canMoveToWorld(desiredPos)) {
                 this.node.setPosition(desiredPos);
-                app.combatData.heroData.WorldPosition = desiredPos;
                 return;
             }
 
@@ -172,7 +171,6 @@ export class HeroMove extends BaseWindow {
             );
             if (this._canMoveToWorld(slideXPos)) {
                 this.node.setPosition(slideXPos);
-                app.combatData.heroData.WorldPosition = slideXPos;
                 return;
             }
 
@@ -183,7 +181,6 @@ export class HeroMove extends BaseWindow {
             );
             if (this._canMoveToWorld(slideYPos)) {
                 this.node.setPosition(slideYPos);
-                app.combatData.heroData.WorldPosition = slideYPos;
                 return;
             }
 
@@ -193,7 +190,6 @@ export class HeroMove extends BaseWindow {
         // 7. 应用移动
         this.node.setPosition(desiredPos);
 
-        app.combatData.heroData.WorldPosition = desiredPos;
 
         // （可选）动画状态
         // this.setAnimState(inputStrength);

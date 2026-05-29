@@ -49,8 +49,6 @@ export class HeroStats extends BaseWindow {
 
     public addListener(){
         this.initHeroAttribute();
-        // 移动速度初始化
-        app.combatData.heroData.speed = this.speed;
 
         // 初始化生命值
         this.currentHp = this.maxHealth;

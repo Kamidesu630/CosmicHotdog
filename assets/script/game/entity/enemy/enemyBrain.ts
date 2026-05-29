@@ -78,7 +78,7 @@ export class EnemyBrain extends BaseWindow {
      * @description: 获取AI当前锁定的玩家目标
      * @returns {Node} 节点
      */
-    public attackTarget(): Node {
+    public get attackTarget(): Node {
         return this._attackTarget;
     }
 

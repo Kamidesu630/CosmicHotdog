@@ -99,7 +99,6 @@ export class HeroController extends BaseWindow {
 
     public addListener(){
         app.combatData.heroData.node = this.node;
-        app.combatData.heroData.WorldPosition = this.node.getWorldPosition();
 
         app.notification.on(HeroEventType.HERO_RUN, this.onHeroRun, this);
         app.notification.on(HeroEventType.HERO_STAND, this.onHeroStand, this);

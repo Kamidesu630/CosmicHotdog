@@ -78,20 +78,22 @@ export class EnemyController extends BaseWindow {
 
         this.enemyStats = this.getComponent(EnemyStats) || this.node.addComponent(EnemyStats);
         this.enemyStats.enemyController = this;
-        this.enemyStats.initUI();
 
         this.enemyAnimation = this.views['enemyAnim'].getComponent(EnemyAnimation) || this.views['enemyAnim'].addComponent(EnemyAnimation);
         this.enemyAnimation.enemyStats = this.enemyStats;
-        this.enemyAnimation.initUI();
 
         this.enemyBrain = this.getComponent(EnemyBrain) || this.node.addComponent(EnemyBrain);
         this.enemyBrain.enemyController = this;
         this.enemyBrain.enemyStats = this.enemyStats;
-        this.enemyBrain.initUI();
+        this.enemyAnimation.enemyBrain = this.enemyBrain;
 
         this.enemyMove = this.getComponent(EnemyMove) || this.node.addComponent(EnemyMove);
         this.enemyMove.enemyStats = this.enemyStats;
+        
+        this.enemyStats.initUI();
+        this.enemyBrain.initUI();
         this.enemyMove.initUI();
+        this.enemyAnimation.initUI();
 
         this.setStatus(EnemyStatus.IDLE);
         // app.notification.off(AppEventType.GAME_MONSTER_KILL, this.die, this);
@@ -104,7 +106,7 @@ export class EnemyController extends BaseWindow {
         }
 
         if (this._status === EnemyStatus.CHASE) {
-            const playerNode = this.enemyBrain.attackTarget();
+            const playerNode = this.enemyBrain.attackTarget;
             if (playerNode) {
                 this.enemyMove.moveTo(playerNode.worldPosition);
                 this.enemyMove.faceTargetSmooth(playerNode.worldPosition);
@@ -135,7 +137,7 @@ export class EnemyController extends BaseWindow {
                 this.targetLoock = false;
                 break;
             case EnemyStatus.CHASE:
-                const target = this.enemyBrain.attackTarget();
+                const target = this.enemyBrain.attackTarget;
                 this.enemyMove.moveTo(target.getWorldPosition());
                 this.enemyAnimation.playRunAnimation();
                 break;
@@ -143,7 +145,7 @@ export class EnemyController extends BaseWindow {
                 this._isBusy = true;
                 this.enemyMove.stop();
 
-                const playerNode = this.enemyBrain.attackTarget();
+                const playerNode = this.enemyBrain.attackTarget;
                 if (playerNode) {
                     this.enemyMove.faceTarget(playerNode.worldPosition);
                 }

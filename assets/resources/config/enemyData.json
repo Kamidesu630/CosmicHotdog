@@ -8,7 +8,7 @@
 
             "speed": 120,
             "attack": 10,
-            "attackRange": 10,
+            "attackRange":25,
             "health": 10,
             "attackInterval": 1,
             "chaseRange": 250

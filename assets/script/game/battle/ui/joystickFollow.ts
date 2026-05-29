@@ -76,8 +76,7 @@ export class JoystickFollow extends BaseWindow {
 
     touchMove(event: EventTouch) {
         if(this.gameOverBoolean)return;
-        app.combatData.heroData.moveStatus = true;
-
+        
         const joystickBall = this.joystickMain.getChildByName("Thumbnail");
         const joystickGlow = this.joystickMain.getChildByName("joystickGlow");
     
@@ -135,7 +134,6 @@ export class JoystickFollow extends BaseWindow {
         app.combatData.joystickData.joystickRawDir = Vec3.ZERO;
 
         app.combatData.touchPos = Vec3.ZERO;
-        app.combatData.heroData.moveStatus = false;
 
         if(joystickGlow){
             joystickGlow.angle = 0;
