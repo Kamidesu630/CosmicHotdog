@@ -157,6 +157,39 @@ export class HeroMove extends BaseWindow {
             currentPos.z
         );
 
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (pathfindingSystems) {
+            if (this._canMoveToWorld(desiredPos)) {
+                this.node.setPosition(desiredPos);
+                app.combatData.heroData.WorldPosition = desiredPos;
+                return;
+            }
+
+            const slideXPos = new Vec3(
+                currentPos.x + offset.x,
+                currentPos.y,
+                currentPos.z
+            );
+            if (this._canMoveToWorld(slideXPos)) {
+                this.node.setPosition(slideXPos);
+                app.combatData.heroData.WorldPosition = slideXPos;
+                return;
+            }
+
+            const slideYPos = new Vec3(
+                currentPos.x,
+                currentPos.y + offset.y,
+                currentPos.z
+            );
+            if (this._canMoveToWorld(slideYPos)) {
+                this.node.setPosition(slideYPos);
+                app.combatData.heroData.WorldPosition = slideYPos;
+                return;
+            }
+
+            return;
+        }
+
         // 7. 应用移动
         this.node.setPosition(desiredPos);
 
@@ -164,6 +197,23 @@ export class HeroMove extends BaseWindow {
 
         // （可选）动画状态
         // this.setAnimState(inputStrength);
+    }
+
+    /** 判断目标本地坐标对应的世界位置是否可移动 */
+    private _canMoveToWorld(localPos: Vec3): boolean {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (!pathfindingSystems) {
+            return true;
+        }
+
+        const parent = this.node.parent;
+        let worldPos: Vec3;
+        if (parent) {
+            worldPos = Vec3.transformMat4(new Vec3(), localPos, parent.worldMatrix);
+        } else {
+            worldPos = localPos.clone();
+        }
+        return pathfindingSystems.isWalkableWorld(worldPos);
     }
 
 

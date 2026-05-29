@@ -14,7 +14,7 @@ export class MapInitSystems extends BaseWindow {
     constructor(){
         super();
         this.views['worldRoot'] = null;
-        this.views['enemyRoot'] = null;
+        this.views['enemy'] = null;
     }
 
     public initUI(data?: any): void {
@@ -58,7 +58,7 @@ export class MapInitSystems extends BaseWindow {
 
         playerScript.initUI();
 
-        const monsetrScript = this.views['enemyRoot'].addComponent(EnemyController);
+        const monsetrScript = this.views['enemy'].addComponent(EnemyController);
         monsetrScript.enemyId = 0;
         monsetrScript.initUI();
         app.commonModel.gameStatus = true;
