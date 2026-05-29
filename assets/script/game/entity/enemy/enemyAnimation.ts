@@ -1,4 +1,4 @@
-import { _decorator, Component, Animation, AnimationClip, SkeletalAnimation, Vec3, tween } from 'cc'; // 修改此处：用 AnimationClip 替代 WrapMode
+import { _decorator, Component, Animation, AnimationClip, SkeletalAnimation, Vec3, tween, sp } from 'cc'; // 修改此处：用 AnimationClip 替代 WrapMode
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -15,37 +15,26 @@ const { ccclass, property } = _decorator;
  *
  * 用途
  * - 统一封装待机/跑动/攻击/死亡等动画调用；
- * - 提供一次性回调（非循环动画完成后触发）；
- * - 兼容粒子/呼吸缩放等附加表现。
+ * - 提供一次性回调（非循环动画完成后触发）；。
  */
 @ccclass('EnemyAnimation')
 export class EnemyAnimation extends BaseWindow {
-    /**攻击范围*/
-    attackSight: number = 0;
-
-    /**Cocos内置的Animation组件实例*/
-    private _animationComponent: SkeletalAnimation = null;
+    /**spine组件实例*/
+    private _animationComponent: sp.Skeleton = null;
 
     // 定义动画片段的名称常量，方便管理和修改
 
-    //站立动画
-    private ANIM_IDLE: string = 'Idle';
-
-    /**站立射击动画*/
-    private ANIM_IDLESHOOT: string = 'IdleShoot';
+    /**待机动画*/
+    private ANIM_IDLE: string = 'idle';
 
     /**移动动画*/
-    private ANIM_RUN: string = 'Run';
-
-    /**移动射击动画*/
-    private ANIM_WALKSHOOT: string = 'WalkShoot';
+    private ANIM_MOVE: string = 'run2';
 
     /**攻击动画*/
-    private ANIM_ATTACK: string = 'attack';
-
+    private ANIM_ATTACK: string = 'attack2';
     
     /**死亡动画*/
-    private ANIM_DEATH: string = 'Idle';
+    private ANIM_DEATH: string = 'die';
 
     /**数值脚本*/
     enemyStats: EnemyStats = null;
@@ -59,9 +48,6 @@ export class EnemyAnimation extends BaseWindow {
 
     /**是否初始化*/
     isInit: boolean = false;
-
-    /**播放重试计数*/
-    private _playRetryMap: Map<string, number> = new Map();
 
     constructor(){
         super();
@@ -77,9 +63,10 @@ export class EnemyAnimation extends BaseWindow {
     }
 
     public addListener(){
-        // 先获取动画组件（含子节点兜底）
-        this._animationComponent = this.node.getComponent(SkeletalAnimation);
+        // 获取动画组件
+        this._animationComponent = this.node.getComponent(sp.Skeleton);
 
+        this.playIdleAnimation();
         // this.breathScale();
         if(!this.notificationBoolean){
             app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
@@ -93,31 +80,14 @@ export class EnemyAnimation extends BaseWindow {
      * @description 播放待机动画
      */
     public playIdleAnimation() {
-        this.playAnimation(this.ANIM_IDLE, true);
-        // if(this.tweenAnim){
-        //     this.tweenAnim.start();
-        // }
+        this._animationComponent.setAnimation(1,this.ANIM_IDLE,true);
     }
 
     /**
      * @description 播放跑动动画
      */
     public playRunAnimation() {
-        this.playAnimation(this.ANIM_RUN, true);
-        // if(this.tweenAnim){
-        //     this.tweenAnim.stop();
-        // }
-    }
-
-    /**
-     * @description 播放攻击动画（通常不循环）
-     * @param onFinished 动画播放完毕后执行的可选回调
-     */
-    public playAttackAnimation(onFinished?: () => void) {
-        this.playAnimation(this.ANIM_ATTACK, false, onFinished);
-        // if(this.tweenAnim){
-        //     this.tweenAnim.stop();
-        // }
+        this._animationComponent.setAnimation(1,this.ANIM_MOVE,true);
     }
 
     /**
@@ -125,55 +95,35 @@ export class EnemyAnimation extends BaseWindow {
      * @param onFinished 动画播放完毕后执行的可选回调
      */
     public playDeathAnimation(onFinished?: () => void) {
-        this.playAnimation(this.ANIM_DEATH, false, onFinished);
-        // if(this.tweenAnim){
-        //     this.tweenAnim.stop();
-        // }
+        this._animationComponent.setAnimation(1, this.ANIM_DEATH, false);
+
+        // 监听完成事件
+        this._animationComponent.setCompleteListener((trackEntry: any) => {
+            if (trackEntry.animation?.name === this.ANIM_DEATH) {
+                onFinished?.();
+                this._animationComponent.setCompleteListener(null); // 移除监听
+            }
+        });
     }
     
+
     /**
-     * @description 播放指定名称的动画片段
-     * @param animName 要播放的动画片段名称
-     * @param loop 是否循环播放
-     * @param onFinished 【可选】非循环动画播放完毕后执行的回调
+     * @description 播放攻击动画（通常不循环）
+     * @param onFinished 动画播放完毕后执行的可选回调
      */
-    private playAnimation(animName: string, loop: boolean, onFinished?: () => void) {
-        if (!this._animationComponent) return;
+    public playAttackAnimation(onFinished?: () => void) {
+        this._animationComponent.setAnimation(1, this.ANIM_ATTACK, false);
+        this.scheduleOnce(() => {
+            this.onAttack();;
+        }, 0.5);
 
-        const state = this._animationComponent.getState(animName);
-
-        // 如果是循环动画，并且已经在播放了，就不要重复执行
-        if (state && state.isPlaying && loop) {
-            return;
-        }
-
-        // 播放动画
-        this._animationComponent.play(animName);
-        
-        // 设置循环模式
-        const newState = this._animationComponent.getState(animName);
-        if (newState) {
-            // 就绪，清理重试计数
-            this._playRetryMap.delete(animName);
-            newState.wrapMode = loop ? AnimationClip.WrapMode.Loop : AnimationClip.WrapMode.Normal;
-
-            // 如果动画不循环，并且提供了回调函数，则注册一次性的 'FINISHED' 事件监听
-            if (!loop && onFinished) {
-                this._animationComponent.once(SkeletalAnimation.EventType.FINISHED, onFinished, this);
+        // 监听完成事件
+        this._animationComponent.setCompleteListener((trackEntry: any) => {
+            if (trackEntry.animation?.name === this.ANIM_ATTACK) {
+                onFinished?.();
+                this._animationComponent.setCompleteListener(null); // 移除监听
             }
-        } else {
-            // 片段尚未就绪，下一帧重试，最多重试5次
-            const retries = this._playRetryMap.get(animName) ?? 0;
-            if (retries < 5) {
-                this._playRetryMap.set(animName, retries + 1);
-                this.scheduleOnce(() => {
-                    this.playAnimation(animName, loop, onFinished);
-                }, 0);
-            } else {
-                this._playRetryMap.delete(animName);
-                console.warn(`动画片段 "${animName}" 不存在于节点 "${this.node.name}" 的Animation组件中！`);
-            }
-        }
+        });
     }
 
     /**近战用攻击判定*/
@@ -185,12 +135,12 @@ export class EnemyAnimation extends BaseWindow {
             // 没有目标，使用默认的玩家攻击逻辑
             const heroPos = app.combatData.heroData.node.getWorldPosition();
             const monsterPos = this.node.getWorldPosition();
-            const sight = this.attackSight;
+            const range = this.enemyStats.attackRange;
             const distanceVec = new Vec3();
             Vec3.subtract(distanceVec, heroPos, monsterPos);
             const dist2 = distanceVec.length();
 
-            if (dist2 < sight) {
+            if (dist2 < range) {
                 app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.enemyStats.attack);
                 // app.audioMgr.playHitClip(this.node);
             }
@@ -200,12 +150,12 @@ export class EnemyAnimation extends BaseWindow {
         // === 攻击玩家 ===
         const heroPos = app.combatData.heroData.node.getWorldPosition();
         const monsterPos = this.node.getWorldPosition();
-        const sight = this.attackSight;
+        const range = this.enemyStats.attackRange;
         const distanceVec = new Vec3();
         Vec3.subtract(distanceVec, heroPos, monsterPos);
         const dist2 = distanceVec.length();
 
-        if (dist2 < sight) {
+        if (dist2 < range) {
             app.notification.emit(HeroEventType.HERO_TAKES_DAMAGE,this.enemyStats.attack);
             // app.audioMgr.playHitClip(this.node);
         }
@@ -213,11 +163,9 @@ export class EnemyAnimation extends BaseWindow {
 
     /**暂停动画*/
     public pauseAnimation() {
-        this._animationComponent.pause();
     }
 
     /**播放动画*/
     public resumeAnimation() {
-        this._animationComponent.resume();
     }
 }

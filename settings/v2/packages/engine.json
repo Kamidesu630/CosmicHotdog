@@ -150,7 +150,7 @@
           },
           "spine": {
             "_value": true,
-            "_option": "spine-4.2"
+            "_option": "spine-3.8"
           },
           "spine-3.8": {
             "_value": true,
@@ -208,7 +208,7 @@
           "particle-2d",
           "rich-text",
           "sorting-2d",
-          "spine-4.2",
+          "spine-3.8",
           "tween",
           "ui"
         ],

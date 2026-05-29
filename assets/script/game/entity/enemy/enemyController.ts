@@ -33,6 +33,8 @@ export enum MonsterStatus {
  */
 @ccclass('EnemyController')
 export class EnemyController extends BaseWindow {
+    /**怪物id*/
+    public enemyId: number = 0;
     /** 动画脚本 */
     public enemyAnimation: EnemyAnimation = null;
 
@@ -76,15 +78,15 @@ export class EnemyController extends BaseWindow {
         this._status = MonsterStatus.IDLE;
 
         this.enemyStats = this.getComponent(EnemyStats) || this.node.addComponent(EnemyStats);
+        this.enemyStats.enemyController = this;
         this.enemyStats.initUI();
 
         this.enemyAnimation = this.views['enemy'].getComponent(EnemyAnimation) || this.views['enemy'].addComponent(EnemyAnimation);
-        this.enemyAnimation.attackSight = this.enemyStats.attackRange;
         this.enemyAnimation.enemyStats = this.enemyStats;
         this.enemyAnimation.initUI();
 
         this.enemyBrain = this.getComponent(EnemyBrain) || this.node.addComponent(EnemyBrain);
-        this.enemyBrain.enemyController = this as any;
+        this.enemyBrain.enemyController = this;
         this.enemyBrain.enemyStats = this.enemyStats;
         this.enemyBrain.initUI();
 
@@ -105,7 +107,7 @@ export class EnemyController extends BaseWindow {
             const playerNode = this.enemyBrain.attackTarget();
             if (playerNode) {
                 this.enemyMove.moveTo(playerNode.worldPosition);
-                this.enemyMove.faceTargetSmooth(playerNode.worldPosition, dt);
+                this.enemyMove.faceTargetSmooth(playerNode.worldPosition);
                 this.targetLoock = true;
             }
         }

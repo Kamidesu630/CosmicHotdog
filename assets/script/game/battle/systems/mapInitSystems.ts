@@ -3,12 +3,14 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { PathfindingSystems } from './pathfindingSystems';
 import { HeroController } from '../../entity/hero/heroController';
+import { EnemyController } from '../../entity/enemy/enemyController';
 const { ccclass, property } = _decorator;
 
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
     constructor(){
         super();
+        this.views['enemyRoot'] = null;
     }
 
     public initUI(data?: any): void {
@@ -28,7 +30,6 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化英雄角色*/
     public async initHero(){ 
-
         const playNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/entity/player',
             Prefab
@@ -51,6 +52,10 @@ export class MapInitSystems extends BaseWindow {
         const playerScript = player.addComponent(HeroController);
 
         playerScript.initUI();
+
+        const monsetrScript = this.views['enemyRoot'].addComponent(EnemyController);
+        monsetrScript.enemyId = 0;
+        monsetrScript.initUI();
     }
 
     /**动态加载资源*/

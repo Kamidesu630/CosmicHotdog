@@ -2,6 +2,7 @@ import { _decorator, Component, CCFloat, CCInteger, Node, Prefab, instantiate, V
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { EnemyController } from './enemyController';
 
 
 const { ccclass, property } = _decorator;
@@ -17,6 +18,8 @@ const { ccclass, property } = _decorator;
 
 @ccclass('EnemyStats')
 export class EnemyStats extends BaseWindow {
+    /**怪物数据*/
+    enemyData:any = {};
     /**移动速度*/
     private _speed: number = 1;
 
@@ -47,6 +50,9 @@ export class EnemyStats extends BaseWindow {
     /**近战音效冷却时间（毫秒）*/
     private readonly _meleeSoundCooldown: number = 250; // 0.5秒
 
+    /**状态机脚本*/
+    enemyController: EnemyController = null;
+
 
     constructor(){
         super();
@@ -61,6 +67,21 @@ export class EnemyStats extends BaseWindow {
     }
     /**初始化各项脚本*/
     public addListener(){
+        this.initEnemyAttribute();
+    }
+
+    /**初始化怪物属性*/
+    public initEnemyAttribute() {
+        const data:{enemy:[]} = app.dataConfig.getTable("enemyData");
+        this.enemyData = data.enemy[this.enemyController.enemyId];
+        console.log(this.enemyData);
+        this._speed = this.enemyData.speed;
+        this._maxHp = this.enemyData.health;
+        this._attack = this.enemyData.attack;
+        this._attackInterval = this.enemyData.attackInterval;
+        this._chaseRange = this.enemyData.chaseRange;
+        this._attackRange = this.enemyData.attackRange;
+
         this._currentHp = this._maxHp;
     }
 

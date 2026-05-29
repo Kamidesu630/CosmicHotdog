@@ -32,7 +32,7 @@ export class HeroAnimation extends BaseWindow {
 
     // ==================== 组件与状态 ====================
     /** spine动画组件 */
-    private anim: sp.Skeleton;
+    private _animationComponent: sp.Skeleton;
 
     /**特效挂载点*/
     effectPos: Node = null;
@@ -49,7 +49,7 @@ export class HeroAnimation extends BaseWindow {
         this.addListener();
     }
     public addListener(){
-        this.anim = this.node.getComponent(sp.Skeleton)!;
+        this._animationComponent = this.node.getComponent(sp.Skeleton)!;
         // app.notification.on(HeroEventType.HERO_SWITCH_WEAPON, this.playUpgradeEffect, this);
 
         app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
@@ -59,25 +59,25 @@ export class HeroAnimation extends BaseWindow {
     /** 播放待机动画 */
     public playIdleAnimation() {
         this._isMoving = false;
-        this.anim.setAnimation(1, this.ANIM_IDLE, true);
+        this._animationComponent.setAnimation(1, this.ANIM_IDLE, true);
     }
 
     /** 播放跑动动画 */
     public playRunAnimation() {
         this._isMoving = true;
-        this.anim.setAnimation(1, this.ANIM_RUN, true);
+        this._animationComponent.setAnimation(1, this.ANIM_RUN, true);
     }
 
     /** 播放站立攻击动画 */
     public playAttackAnimation() {
         this._isMoving = false;
-        this.anim.setAnimation(1, this.ANIM_ATTACK, true);
+        this._animationComponent.setAnimation(1, this.ANIM_ATTACK, true);
     }
 
     /**播放跑步射击动画*/
     public playRunShootAnimation(){
         this._isMoving = true;
-        this.anim.setAnimation(1, this.ANIM_RUN_ATTACK, true);
+        this._animationComponent.setAnimation(1, this.ANIM_RUN_ATTACK, true);
     }
 
 

@@ -38,6 +38,11 @@ export class EnemyMove extends BaseWindow {
     /** 关联的怪物数值脚本 */
     public enemyStats: EnemyStats = null;
 
+    constructor(){
+        super();
+        this.views['enemy'] = null;
+    }
+
     public initUI(data?: any): void {
         super.initUI();
         this.addListener();
@@ -112,7 +117,7 @@ export class EnemyMove extends BaseWindow {
     }
 
     /** 朝向目标点 */
-    public faceTargetSmooth(targetWorldPosition: Vec3, dt: number): void {
+    public faceTargetSmooth(targetWorldPosition: Vec3): void {
         const currentPos = this.node.getWorldPosition();
         const direction = Vec3.subtract(new Vec3(), targetWorldPosition, currentPos);
         if (direction.lengthSqr() <= 0.000001) {
@@ -179,9 +184,9 @@ export class EnemyMove extends BaseWindow {
         const scale = this.node.scale;
         const absScaleX = Math.abs(scale.x);
         if (dirX > 0) {
-            this.node.setScale(absScaleX, scale.y, scale.z);
+            this.views['enemy'].setScale(absScaleX, scale.y, scale.z);
             return;
         }
-        this.node.setScale(-absScaleX, scale.y, scale.z);
+        this.views['enemy'].setScale(-absScaleX, scale.y, scale.z);
     }
 }

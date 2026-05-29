@@ -41,9 +41,12 @@ export class EnemyBrain extends BaseWindow {
     }
 
     update(dt: number) {
-        if (!this._attackTarget || this.enemyController.getCurrentStatus() === MonsterStatus.DIE || !app.commonModel.gameStatus) {
+        console.log("EnemyBrain进入");
+        if (!this._attackTarget || this.enemyController.getCurrentStatus() === MonsterStatus.DIE) {
+            console.log("EnemyBrain退出",this._attackTarget,this.enemyController.getCurrentStatus(),app.commonModel.gameStatus);
             return;
         }
+        console.log("EnemyBrain开始工作");
 
         // 如果控制器正忙于一个不可打断的动作（如攻击），则大脑暂停决策
         if (this.enemyController.isBusy()) {
