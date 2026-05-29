@@ -84,7 +84,7 @@ export class HeroBattle extends BaseWindow {
      * 更新射击冷却（无论是否在战斗状态都持续冷却）
      */
     private updateShootCooldown(dt: number) {
-        if (app.commonModel.gameStatus) return; // 游戏暂停时不冷却
+        return; // 游戏暂停时不冷却
 
         this._time -= dt;
         if (this._time < 0) {

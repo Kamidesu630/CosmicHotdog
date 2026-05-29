@@ -25,13 +25,10 @@ export enum AppEventType {
     GAME_LEVEL_WINDOW = "GAME_LEVEL_WINDOW",
     /**提示窗口 */
     GAME_TIPS_WINDOW = "GAME_TIPS_WINDOW",
-
     /**开始窗口 */
     GAME_STARTGAME_WINDOW = "GAME_STARTGAME_WINDOW",
-    
     /**设置窗口 */
     GAME_SETTING_WINDOW = "GAME_SETTING_WINDOW",
-
     /**触摸窗口*/
     GAME_TOUCH_WINDOW = "GAME_TOUCH_WINDOW",
 

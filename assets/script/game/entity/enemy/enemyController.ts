@@ -12,7 +12,7 @@ const { ccclass, property } = _decorator;
 /**
  * 怪物状态枚举
  */
-export enum MonsterStatus {
+export enum EnemyStatus {
     /** 待机 */
     IDLE = 0,
     /** 追击 */
@@ -48,7 +48,7 @@ export class EnemyController extends BaseWindow {
     public enemyStats: EnemyStats = null;
 
     /** 当前状态 */
-    private _status: MonsterStatus = MonsterStatus.IDLE;
+    private _status: EnemyStatus = null;
 
     /** 行为锁 */
     private _isBusy: boolean = false;
@@ -75,7 +75,6 @@ export class EnemyController extends BaseWindow {
         this.node.active = true;
         this.targetLoock = false;
         this._isBusy = false;
-        this._status = MonsterStatus.IDLE;
 
         this.enemyStats = this.getComponent(EnemyStats) || this.node.addComponent(EnemyStats);
         this.enemyStats.enemyController = this;
@@ -94,6 +93,7 @@ export class EnemyController extends BaseWindow {
         this.enemyMove.enemyStats = this.enemyStats;
         this.enemyMove.initUI();
 
+        this.setStatus(EnemyStatus.IDLE);
         // app.notification.off(AppEventType.GAME_MONSTER_KILL, this.die, this);
         // app.notification.on(AppEventType.GAME_MONSTER_KILL, this.die, this);
     }
@@ -103,7 +103,7 @@ export class EnemyController extends BaseWindow {
             return;
         }
 
-        if (this._status === MonsterStatus.CHASE) {
+        if (this._status === EnemyStatus.CHASE) {
             const playerNode = this.enemyBrain.attackTarget();
             if (playerNode) {
                 this.enemyMove.moveTo(playerNode.worldPosition);
@@ -117,27 +117,30 @@ export class EnemyController extends BaseWindow {
      * 设置并切换怪物状态
      * @param status 要切换的状态
      */
-    public setStatus(status: MonsterStatus) {
-        if (this._isBusy && status !== MonsterStatus.DIE) {
+    public setStatus(status: EnemyStatus) {
+        if (this._isBusy && status !== EnemyStatus.DIE) {
             return;
         }
 
-        if (this._status === status && status !== MonsterStatus.ATTACK) {
+        if (this._status === status && status !== EnemyStatus.ATTACK) {
             return;
         }
 
         this._status = status;
 
         switch (this._status) {
-            case MonsterStatus.IDLE:
+            case EnemyStatus.IDLE:
                 this.enemyAnimation.playIdleAnimation();
                 this.enemyMove.stop();
                 this.targetLoock = false;
                 break;
-            case MonsterStatus.CHASE:
+            case EnemyStatus.CHASE:
+                const target = this.enemyBrain.attackTarget();
+                this.enemyMove.moveTo(target.getWorldPosition());
+                console.log("chase");
                 this.enemyAnimation.playRunAnimation();
                 break;
-            case MonsterStatus.ATTACK: {
+            case EnemyStatus.ATTACK: {
                 this._isBusy = true;
                 this.enemyMove.stop();
 
@@ -148,11 +151,11 @@ export class EnemyController extends BaseWindow {
 
                 this.enemyAnimation.playAttackAnimation(() => {
                     this._isBusy = false;
-                    this.setStatus(MonsterStatus.IDLE);
+                    this.setStatus(EnemyStatus.IDLE);
                 });
                 break;
             }
-            case MonsterStatus.DIE:
+            case EnemyStatus.DIE:
                 this._isBusy = true;
                 this.enemyAnimation.playDeathAnimation(() => {
                     this.recycle();
@@ -169,14 +172,14 @@ export class EnemyController extends BaseWindow {
     }
 
     /** 获取当前状态 */
-    public getCurrentStatus(): MonsterStatus {
+    public getCurrentStatus(): EnemyStatus {
         return this._status;
     }
 
     /** 怪物死亡 */
     public die(code: string, damage: number) {
 
-        // this.setStatus(MonsterStatus.DIE);
+        // this.setStatus(EnemyStatus.DIE);
 
         // const targetMap = app.combatData.enemyMap;
         // const node = targetMap.get(code);
@@ -192,7 +195,7 @@ export class EnemyController extends BaseWindow {
         this.node.active = false;
         this.targetLoock = false;
         this._isBusy = false;
-        this._status = MonsterStatus.IDLE;
+        this._status = EnemyStatus.IDLE;
 
         // const gameController: any = app.commonModel.controller.getComponent('GameController');
         // gameController.monsterPool.put(this.node);

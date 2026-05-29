@@ -22,10 +22,10 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views["startBtn"],this.startNormalGame1,true);
     }
 
-    // 开始游戏
+    // 开启常规局内游戏窗口
     public startNormalGame1(){
         app.userModel.useHeroId = 0;
-        app.notification.emit(AppEventType.GAME_START);
+        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
         this.closeSelf();
     }
 

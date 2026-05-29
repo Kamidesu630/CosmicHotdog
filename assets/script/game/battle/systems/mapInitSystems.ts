@@ -56,6 +56,7 @@ export class MapInitSystems extends BaseWindow {
         const monsetrScript = this.views['enemyRoot'].addComponent(EnemyController);
         monsetrScript.enemyId = 0;
         monsetrScript.initUI();
+        app.commonModel.gameStatus = true;
     }
 
     /**动态加载资源*/

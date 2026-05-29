@@ -1,7 +1,7 @@
 import { _decorator, Component, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { EnemyController, MonsterStatus } from './enemyController';
+import { EnemyController, EnemyStatus } from './enemyController';
 import { EnemyStats } from './enemyStats';
 
 const { ccclass, property } = _decorator;
@@ -41,15 +41,13 @@ export class EnemyBrain extends BaseWindow {
     }
 
     update(dt: number) {
-        console.log("EnemyBrain进入");
-        if (!this._attackTarget || this.enemyController.getCurrentStatus() === MonsterStatus.DIE) {
-            console.log("EnemyBrain退出",this._attackTarget,this.enemyController.getCurrentStatus(),app.commonModel.gameStatus);
+        if (!this._attackTarget || this.enemyController.getCurrentStatus() === EnemyStatus.DIE || !app.commonModel.gameStatus) {
             return;
         }
-        console.log("EnemyBrain开始工作");
 
         // 如果控制器正忙于一个不可打断的动作（如攻击），则大脑暂停决策
         if (this.enemyController.isBusy()) {
+            
             return;
         }
 
@@ -62,17 +60,17 @@ export class EnemyBrain extends BaseWindow {
         // 如果玩家在攻击范围内，并且攻击已冷却完毕
         if (distanceToPlayer <= this.enemyStats.attackRange) {
             if (this._attackTimer >= this.enemyStats.attackInterval) {
-                this.enemyController.setStatus(MonsterStatus.ATTACK);
+                this.enemyController.setStatus(EnemyStatus.ATTACK);
                 this._attackTimer = 0; // 重置攻击计时器
             } else {
                 // 在攻击范围内，但正在冷却中，则原地待命
-                this.enemyController.setStatus(MonsterStatus.IDLE);
+                this.enemyController.setStatus(EnemyStatus.IDLE);
             }
         }
         // 2. 第二优先级：追击
         // 如果玩家在追击范围内（但不在攻击范围内）
         else if (distanceToPlayer <= this.enemyStats.chaseRange) {
-            this.enemyController.setStatus(MonsterStatus.CHASE);
+            this.enemyController.setStatus(EnemyStatus.CHASE);
         }
     }
 

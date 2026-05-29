@@ -19,7 +19,7 @@ export class GameView extends BaseView {
         let mapData:{map:[]} = app.dataConfig.getTable("mapData");
         this._mapData = mapData.map;
 
-        app.notification.on(AppEventType.GAME_START,this.startNormalGame,this);
+        app.notification.on(AppEventType.GAME_BATTLE_WINDOW,this.startNormalGame,this);
     }
 
     /**初始化游戏*/
