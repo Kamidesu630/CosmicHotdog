@@ -8,8 +8,12 @@ const { ccclass, property } = _decorator;
 
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
+    /**世界根节点*/
+    @property(Node)
+    worldRoot: Node = null;
     constructor(){
         super();
+        this.views['worldRoot'] = null;
         this.views['enemyRoot'] = null;
     }
 
@@ -24,6 +28,7 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化地图*/
     public async initMap(){ 
+        this.worldRoot = this.views['worldRoot'];
         this.initHero();
         this.initMapPathfindingSystems();
     }
@@ -37,7 +42,7 @@ export class MapInitSystems extends BaseWindow {
 
         const player = instantiate(playNode);
 
-        this.node.addChild(player);
+        this.worldRoot.addChild(player);
 
         player.setPosition(0, 0, 0);
 
