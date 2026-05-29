@@ -27,7 +27,7 @@ class App{
     /**资源控制器 */
     private _loadResMgr!:LoadResMgr;
 
-    /**音效控制器 */
+    /**音效控制器（由场景挂载组件注入） */
     private _audioMgr!:AudioMgr;
     /**全局常用函数*/
     private _globalFunc!:GlobalFunc;
@@ -62,7 +62,6 @@ class App{
         // this._hasInit = true;
         this._uiMgr = new UIMgr();
         this._loadResMgr = new LoadResMgr();
-        this._audioMgr = new AudioMgr();
 
         this._userModel = new UserModel();
         this._commonModel = new CommonModel();
