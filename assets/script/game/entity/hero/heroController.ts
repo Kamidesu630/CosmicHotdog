@@ -89,7 +89,7 @@ export class HeroController extends BaseWindow {
 
     constructor(){
         super();
-        this.views["hero"] = null;
+        this.views["heroAnim"] = null;
     }
 
     public initUI(data?: any): void {
@@ -120,7 +120,7 @@ export class HeroController extends BaseWindow {
         this.heroStatsScript.heroData = this.heroData;
 
         // 初始化动画组件
-        this.heroAnimationScript = this.views["hero"].addComponent(HeroAnimation);
+        this.heroAnimationScript = this.views["heroAnim"].addComponent(HeroAnimation);
         this.heroAnimationScript.initUI();
         
         // 初始化英雄移动脚本

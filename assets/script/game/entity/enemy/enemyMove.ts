@@ -40,7 +40,7 @@ export class EnemyMove extends BaseWindow {
 
     constructor(){
         super();
-        this.views['enemy'] = null;
+        this.views['enemyAnim'] = null;
     }
 
     public initUI(data?: any): void {
@@ -59,7 +59,6 @@ export class EnemyMove extends BaseWindow {
         const currentPos = this.node.position;
         const direction = Vec3.subtract(new Vec3(), this._targetPosition, currentPos);
         const distance = direction.length();
-        console.log("正在移动目标",distance);
         if (distance <= 0.0001) {
             this._advancePath();
             return;
@@ -78,7 +77,6 @@ export class EnemyMove extends BaseWindow {
 
         this._updateFacingByDirection(direction);
         this.node.setPosition(nextPos);
-        console.log("正在移动");
 
         if (Vec3.distance(this.node.position, this._targetPosition) <= 0.01) {
             this._advancePath();
@@ -94,12 +92,10 @@ export class EnemyMove extends BaseWindow {
         }
 
         const startPos = this.node.getWorldPosition();
-        console.log('[EnemyMove] 寻路',startPos, targetWorldPosition);
         const result = pathfindingSystems.queryPathByWorld(startPos, targetWorldPosition);
         this._onArriveCallback = onArrive;
 
         if (!result.success || result.worldPath.length === 0) {
-            console.log('[EnemyMove] 寻路失败');
             this._isMoving = false;
             if (this._onArriveCallback) {
                 this._onArriveCallback();
@@ -111,7 +107,6 @@ export class EnemyMove extends BaseWindow {
         this._pathIndex = this._path.length > 1 ? 1 : 0;
         this._setNextWaypointAsTarget();
         this._isMoving = true;
-        console.log("[EnemyMove] path: ", this._path);
     }
 
     /** 立即按目标点朝向 */
@@ -186,12 +181,12 @@ export class EnemyMove extends BaseWindow {
             return;
         }
 
-        const scale = this.views['enemy'].scale;
+        const scale = this.views['enemyAnim'].scale;
         const absScaleX = Math.abs(scale.x);
         if (dirX > 0) {
-            this.views['enemy'].setScale(-absScaleX, scale.y, scale.z);
+            this.views['enemyAnim'].setScale(-absScaleX, scale.y, scale.z);
             return;
         }
-        this.views['enemy'].setScale(absScaleX, scale.y, scale.z);
+        this.views['enemyAnim'].setScale(absScaleX, scale.y, scale.z);
     }
 }

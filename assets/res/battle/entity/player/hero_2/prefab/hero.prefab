@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.Prefab",
-    "_name": "enemyRoot",
+    "_name": "hero",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_native": "",
@@ -13,7 +13,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "enemyRoot",
+    "_name": "hero",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": null,
@@ -62,7 +62,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "enemy",
+    "_name": "heroAnim",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -96,9 +96,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.33,
-      "y": 0.33,
-      "z": 0.33
+      "x": 1,
+      "y": 1,
+      "z": 1
     },
     "_mobility": 0,
     "_layer": 1,
@@ -124,19 +124,19 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 100,
-      "height": 100
+      "width": 115,
+      "height": 87.55999755859375
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 0.5,
-      "y": 0.5
+      "x": 0.4805217245350713,
+      "y": 0.08565555286797627
     },
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "0auc8SzfxOxo+M08giy5yL"
+    "fileId": "8fai8ZrehPrJr0+xXx/yGL"
   },
   {
     "__type__": "sp.Skeleton",
@@ -161,12 +161,12 @@
       "a": 255
     },
     "_skeletonData": {
-      "__uuid__": "9e313457-b221-4ed5-9877-97d0a3d40443",
+      "__uuid__": "db4715eb-b33b-4a6d-9a0a-f076d668994f",
       "__expectedType__": "sp.SkeletonData"
     },
     "defaultSkin": "default",
     "defaultAnimation": "",
-    "_premultipliedAlpha": false,
+    "_premultipliedAlpha": true,
     "_timeScale": 1,
     "_preCacheMode": 0,
     "_cacheMode": 0,
@@ -181,7 +181,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "bcZ078ldFDTKOwApwnxQO9"
+    "fileId": "89w0hKxPNH+ZGZbEKT42Lc"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -191,7 +191,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "32SenHk/1Ai4fG/3I4BZ50",
+    "fileId": "3e+/peiEdNFZ9BAjrv1D64",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null

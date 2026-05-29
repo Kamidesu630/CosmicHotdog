@@ -61,7 +61,7 @@ export class EnemyController extends BaseWindow {
 
     constructor() {
         super();
-        this.views['enemy'] = null;
+        this.views['enemyAnim'] = null;
     }
 
     public initUI(data?: any): void {
@@ -80,7 +80,7 @@ export class EnemyController extends BaseWindow {
         this.enemyStats.enemyController = this;
         this.enemyStats.initUI();
 
-        this.enemyAnimation = this.views['enemy'].getComponent(EnemyAnimation) || this.views['enemy'].addComponent(EnemyAnimation);
+        this.enemyAnimation = this.views['enemyAnim'].getComponent(EnemyAnimation) || this.views['enemyAnim'].addComponent(EnemyAnimation);
         this.enemyAnimation.enemyStats = this.enemyStats;
         this.enemyAnimation.initUI();
 
@@ -137,7 +137,6 @@ export class EnemyController extends BaseWindow {
             case EnemyStatus.CHASE:
                 const target = this.enemyBrain.attackTarget();
                 this.enemyMove.moveTo(target.getWorldPosition());
-                console.log("chase");
                 this.enemyAnimation.playRunAnimation();
                 break;
             case EnemyStatus.ATTACK: {

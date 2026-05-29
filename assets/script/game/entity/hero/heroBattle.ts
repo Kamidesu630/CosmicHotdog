@@ -42,7 +42,7 @@ export class HeroBattle extends BaseWindow {
     constructor(){
         super();
         this.views["targetRing"] = null;
-        this.views["hero"] = null;
+        this.views["heroAnim"] = null;
     }
 
     public initUI(data?: any): void {
