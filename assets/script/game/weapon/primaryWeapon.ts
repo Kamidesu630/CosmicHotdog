@@ -34,6 +34,9 @@ export class PrimaryWeapon extends WeaponBase {
         this.attackInterval = this.weaponData.attackInterval;
         this.attackRange = this.weaponData.attackRange;
         this.bulletNum = this.weaponData.bulletNum;
+        
+        const bulletData:any = app.dataConfig.getTable('bulletData');
+        this.bulletData = bulletData[String(this.weaponData.bulletId)];
     }
 
 } 

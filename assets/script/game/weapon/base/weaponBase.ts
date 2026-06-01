@@ -20,6 +20,9 @@ export class WeaponBase extends BaseWindow {
     /**弹丸数量*/
     bulletNum: number;
 
+    /**弹丸数据*/
+    bulletData: any = {};
+
     /**冷却时间*/
     cooldown: number;
 
