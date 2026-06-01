@@ -9,6 +9,9 @@ export class PrimaryWeapon extends WeaponBase {
     /**目标*/
     public target: Node = null;
 
+    /**是否正在使用*/
+    public isUsing: boolean = false;
+
     constructor(){
         super();
     }

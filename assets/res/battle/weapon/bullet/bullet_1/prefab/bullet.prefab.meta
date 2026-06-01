@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "f4ab617a-7c06-4d73-a168-01fe719d7879",
+  "uuid": "726cd1f1-b9a1-497e-875e-04c599e61904",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "enemy"
+    "syncNodeName": "bullet"
   }
 }

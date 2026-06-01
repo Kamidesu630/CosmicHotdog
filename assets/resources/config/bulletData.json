@@ -1,0 +1,10 @@
+{
+  "1": {
+    "name": "测试弹丸",
+    "bundle": "bullet_1",
+    "prefab": "prefab/bullet",
+    "flyDistance": 250,
+    "flySpeed": 150,
+    "damageRang": 0
+  }
+}

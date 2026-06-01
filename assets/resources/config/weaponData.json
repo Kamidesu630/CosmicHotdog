@@ -4,6 +4,7 @@
     "attack": 10,
     "attackRange": 150,
     "attackInterval": 0.7,
-    "bulletNum": 1
+    "bulletNum": 1,
+    "useBulletId": 1
   }
 }
