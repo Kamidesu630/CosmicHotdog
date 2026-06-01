@@ -220,6 +220,7 @@ export class HeroMove extends BaseWindow {
         this.node.setPosition(localPos);
         this.node.getWorldPosition(this._heroWorldPosition);
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
 

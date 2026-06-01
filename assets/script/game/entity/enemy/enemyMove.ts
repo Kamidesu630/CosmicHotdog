@@ -38,6 +38,9 @@ export class EnemyMove extends BaseWindow {
     /** 关联的怪物数值脚本 */
     public enemyStats: EnemyStats = null;
 
+    /** 怪物下一帧位置复用缓存 */
+    private _nextPosition: Vec3 = new Vec3();
+
     constructor(){
         super();
         this.views['enemyAnim'] = null;
@@ -67,7 +70,8 @@ export class EnemyMove extends BaseWindow {
         const moveSpeed = this.enemyStats.speed;
         direction.multiplyScalar(1 / distance);
         const offset = direction.clone().multiplyScalar(moveSpeed * dt);
-        const nextPos = currentPos.clone();
+        const nextPos = this._nextPosition;
+        nextPos.set(currentPos);
 
         if (offset.length() >= distance) {
             nextPos.set(this._targetPosition);
@@ -76,7 +80,7 @@ export class EnemyMove extends BaseWindow {
         }
 
         this._updateFacingByDirection(direction);
-        this.node.setPosition(nextPos);
+        this._applyEnemyPosition(nextPos);
 
         if (Vec3.distance(this.node.position, this._targetPosition) <= 0.01) {
             this._advancePath();
@@ -155,7 +159,7 @@ export class EnemyMove extends BaseWindow {
         this._pathIndex += 1;
         if (this._pathIndex >= this._path.length) {
             this._isMoving = false;
-            this.node.setPosition(this._targetPosition);
+            this._applyEnemyPosition(this._targetPosition);
             const callback = this._onArriveCallback;
             this._onArriveCallback = null;
             if (callback) {
@@ -188,5 +192,11 @@ export class EnemyMove extends BaseWindow {
             return;
         }
         this.views['enemyAnim'].setScale(absScaleX, scale.y, scale.z);
+    }
+
+    /** 应用怪物位置并刷新渲染排序 */
+    private _applyEnemyPosition(localPos: Vec3): void {
+        this.node.setPosition(localPos);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 }

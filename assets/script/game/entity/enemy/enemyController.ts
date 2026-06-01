@@ -111,8 +111,10 @@ export class EnemyController extends BaseWindow {
             2,
             this,
             this.enemyStats,
+            this.enemyMove,
         );
         this._unitId = runtime.unitId;
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
     update(dt: number) {
@@ -203,6 +205,7 @@ export class EnemyController extends BaseWindow {
     /** 怪物回收 */
     public recycle() {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
         this.node.active = false;
         this.targetLoock = false;
         this._isBusy = false;

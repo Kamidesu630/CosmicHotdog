@@ -2,6 +2,7 @@ import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab,
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { PathfindingSystems } from './pathfindingSystems';
+import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
 import { HeroController } from '../../entity/hero/heroController';
 import { EnemyController } from '../../entity/enemy/enemyController';
@@ -44,6 +45,7 @@ export class MapInitSystems extends BaseWindow {
         this.views['mapRoot'].addChild(mapNode);
         mapNode.setPosition(0, 0, 0);
 
+        this.initSorting2DSystem();
         this.initUnitRegistrySystem();
         this.initHero();
         this.initMapPathfindingSystems();
@@ -103,6 +105,13 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(UnitRegistrySystem);
         app.combatData.unitRegistrySystem = script;
         script.initUI();
+    }
+
+    /** 初始化 2D 排序系统 */
+    public initSorting2DSystem(): void {
+        const script = this.node.addComponent(Sorting2DSystem);
+        app.combatData.sorting2DSystem = script;
+        script.initWithEntityRoot(this.views['entityRoot']);
     }
 
 

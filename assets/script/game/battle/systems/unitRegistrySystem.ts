@@ -33,6 +33,8 @@ export interface BattleUnitRuntime {
     controller: Component;
     /** 数值脚本缓存 */
     stats: any;
+    /** 移动脚本缓存 */
+    move: any;
     /** 单位世界坐标缓存 */
     worldPosition: Vec3;
     /** 是否启用世界坐标缓存 */
@@ -73,6 +75,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param campId 阵营编号
      * @param controller 控制器脚本
      * @param stats 数值脚本
+     * @param move 移动脚本
      */
     public registerUnit(
         node: Node,
@@ -80,6 +83,7 @@ export class UnitRegistrySystem extends BaseWindow {
         campId: number,
         controller: Component,
         stats: any,
+        move: any,
     ): BattleUnitRuntime {
         const nodeUuid = node.uuid;
         const oldUnitId = this._nodeUnitIdMap.get(nodeUuid);
@@ -98,6 +102,7 @@ export class UnitRegistrySystem extends BaseWindow {
             campId: campId,
             controller: controller,
             stats: stats,
+            move: move,
             worldPosition: null,
             useWorldPositionCache: false,
         };

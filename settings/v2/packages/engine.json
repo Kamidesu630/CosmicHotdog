@@ -33,7 +33,7 @@
             "_value": true
           },
           "sorting-2d": {
-            "_value": true
+            "_value": false
           },
           "rich-text": {
             "_value": true
@@ -207,7 +207,6 @@
           "mask",
           "particle-2d",
           "rich-text",
-          "sorting-2d",
           "spine-3.8",
           "tween",
           "ui"

@@ -156,8 +156,10 @@ export class HeroController extends BaseWindow {
             1,
             this,
             this.heroStatsScript,
+            this.heroMoveScript,
         );
         this._unitId = runtime.unitId;
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
     private _scheduleRunStatus(status: HeroStatus) {
@@ -244,4 +246,3 @@ export class HeroController extends BaseWindow {
     }
 
 }
-
