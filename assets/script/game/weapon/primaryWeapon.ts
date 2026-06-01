@@ -10,7 +10,7 @@ const DEGREE_TO_RADIAN = Math.PI / 180;
 @ccclass('PrimaryWeapon')
 export class PrimaryWeapon extends WeaponBase {
     /** 多重子弹总散射角度 */
-    private angle: number = 30;
+    private angle: number = 6;
 
     /** 单发子弹方向缓存 */
     private _singleBulletDirection: Vec3 = new Vec3();
@@ -93,16 +93,19 @@ export class PrimaryWeapon extends WeaponBase {
      * @param direction 基础发射方向
      */
     private async _spawnBulletsByDirection(direction: Vec3) {
-        const bulletCount = this.bulletNum > 0 ? this.bulletNum : 1;
+        const bulletCount = Math.max(1, this.bulletNum);
+
+        // 单发
         if (bulletCount === 1) {
             await this._spawnSingleBullet(direction, 0);
             return;
         }
 
-        const halfSpreadAngle = this.angle * 0.5;
-        const stepAngle = this.angle / (bulletCount - 1);
+        // 中心对称展开
+        const startOffset = -(bulletCount - 1) * 0.5 * this.angle;
+
         for (let i = 0; i < bulletCount; i++) {
-            const angleOffset = -halfSpreadAngle + i * stepAngle;
+            const angleOffset = startOffset + i * this.angle;
             await this._spawnSingleBullet(direction, angleOffset);
         }
     }

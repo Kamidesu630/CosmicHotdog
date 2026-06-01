@@ -8,7 +8,7 @@ const { ccclass } = _decorator;
 @ccclass('PrimaryBullet')
 export class PrimaryBullet extends bulletBase {
     /** 默认直接命中判定半径 */
-    private _defaultHitRadius: number = 30;
+    private _defaultHitRadius: number = 20;
 
     /** 子弹当前飞行方向 */
     private _direction: Vec3 = new Vec3();

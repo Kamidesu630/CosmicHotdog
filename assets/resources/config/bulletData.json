@@ -3,8 +3,8 @@
     "name": "测试弹丸",
     "bundle": "bullet_1",
     "prefab": "prefab/bullet",
-    "flyDistance": 400,
-    "flySpeed": 600,
+    "flyDistance": 1500,
+    "flySpeed": 750,
     "damageRang": 0
   }
 }
