@@ -7,9 +7,8 @@
             "prefab": "prefab/hero",
 
             "speed": 150,
-            "attack": 10,
-            "attackRange": 10,
             "health": 100
+            
         }
     ]
 }

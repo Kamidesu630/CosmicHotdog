@@ -66,6 +66,7 @@ export class EnemyController extends BaseWindow {
     constructor() {
         super();
         this.views['enemyAnim'] = null;
+        this.views['damagePos'] = null;
     }
 
     public initUI(data?: any): void {
@@ -112,6 +113,7 @@ export class EnemyController extends BaseWindow {
             this,
             this.enemyStats,
             this.enemyMove,
+            this.views['damagePos'],
         );
         this._unitId = runtime.unitId;
         app.combatData.sorting2DSystem.markSiblingOrderDirty();

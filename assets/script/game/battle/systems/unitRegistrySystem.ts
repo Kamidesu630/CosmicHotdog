@@ -35,6 +35,8 @@ export interface BattleUnitRuntime {
     stats: any;
     /** 移动脚本缓存 */
     move: any;
+    /** 受击判定位置缓存 */
+    damagePos: Node;
     /** 单位世界坐标缓存 */
     worldPosition: Vec3;
     /** 是否启用世界坐标缓存 */
@@ -76,6 +78,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param controller 控制器脚本
      * @param stats 数值脚本
      * @param move 移动脚本
+     * @param damagePos 受击判定位置
      */
     public registerUnit(
         node: Node,
@@ -84,6 +87,7 @@ export class UnitRegistrySystem extends BaseWindow {
         controller: Component,
         stats: any,
         move: any,
+        damagePos: Node,
     ): BattleUnitRuntime {
         const nodeUuid = node.uuid;
         const oldUnitId = this._nodeUnitIdMap.get(nodeUuid);
@@ -103,6 +107,7 @@ export class UnitRegistrySystem extends BaseWindow {
             controller: controller,
             stats: stats,
             move: move,
+            damagePos: damagePos,
             worldPosition: null,
             useWorldPositionCache: false,
         };

@@ -94,6 +94,7 @@ export class HeroController extends BaseWindow {
     constructor(){
         super();
         this.views["heroAnim"] = null;
+        this.views['damagePos'] = null;
     }
 
     public initUI(data?: any): void {
@@ -157,6 +158,7 @@ export class HeroController extends BaseWindow {
             this,
             this.heroStatsScript,
             this.heroMoveScript,
+            this.views['damagePos'],
         );
         this._unitId = runtime.unitId;
         app.combatData.sorting2DSystem.markSiblingOrderDirty();

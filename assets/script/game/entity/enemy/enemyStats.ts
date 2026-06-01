@@ -21,28 +21,28 @@ export class EnemyStats extends BaseWindow {
     /**怪物数据*/
     enemyData:any = {};
     /**移动速度*/
-    private _speed: number = 1;
+    private _speed: number;
 
     /**追击范围*/
-    private _chaseRange: number = 10;
+    private _chaseRange: number;
 
     /**攻击范围*/
-    private _attackRange: number = 2;
+    private _attackRange: number;
 
     /**攻击间隔（秒）*/
-    private _attackInterval: number = 2;
+    private _attackInterval: number;
 
     /**当前生命值*/
-    private _currentHp: number = 100;
+    private _currentHp: number;
 
     /**最大生命值*/
-    private _maxHp: number = 100;
+    private _maxHp: number;
 
     /**碰撞半径*/
-    private _size: number = 1;
+    private _size: number;
 
     /**伤害*/
-    private _attack: number = 1;
+    private _attack: number;
 
     /**上次播放近战音效的时间戳（毫秒）*/
     private _lastMeleeSoundTime: number = 0;
