@@ -1,18 +1,13 @@
-﻿{
-    "enemy": [
-        {
-            "id": 1,
-            "name": "测试怪物",
-            "bundle": "enemy_1",
-            "prefab": "prefab/enemy",
-
-            "speed": 120,
-            "attack": 10,
-            "attackRange":50,
-            "attackInterval": 1,
-            "chaseRange": 250,
-            
-            "health": 10
-        }
-    ]
+{
+  "1": {
+    "name": "测试怪物",
+    "bundle": "enemy_1",
+    "prefab": "prefab/enemy",
+    "speed": 120,
+    "attack": 10,
+    "attackRange": 50,
+    "attackInterval": 1,
+    "chaseRange": 250,
+    "health": 10
+  }
 }

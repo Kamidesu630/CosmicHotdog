@@ -43,7 +43,7 @@ export class UserModel{
     }
 
     /**当前使用的英雄*/
-    private _useHeroId: number = 0;
+    private _useHeroId: number = 1;
     /**设置当前使用的英雄*/
     public set useHeroId(val: number) {
         this._useHeroId = val;

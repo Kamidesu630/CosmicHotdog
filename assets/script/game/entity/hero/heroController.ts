@@ -64,7 +64,7 @@ export enum HeroStatus {
 
 @ccclass('HeroController')
 export class HeroController extends BaseWindow {
-    heroData:{} = {};
+    heroData:any;
 
     /**角色动画脚本*/
     heroAnimationScript: HeroAnimation = null;
@@ -116,8 +116,6 @@ export class HeroController extends BaseWindow {
 
     /**脚本初始化*/
     public initScript(){
-        const heroDataConfig:{hero:[]} = app.dataConfig.getTable('heroData');
-        this.heroData = heroDataConfig.hero[app.userModel.useHeroId];
 
         // 初始化英雄状态控制
         this.heroStatsScript = this.node.addComponent(HeroStats);

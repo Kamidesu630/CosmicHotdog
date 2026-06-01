@@ -72,9 +72,10 @@ export class EnemyStats extends BaseWindow {
 
     /**初始化怪物属性*/
     public initEnemyAttribute() {
-        const data:{enemy:[]} = app.dataConfig.getTable("enemyData");
-        this.enemyData = data.enemy[this.enemyController.enemyId];
-        console.log(this.enemyData);
+        const data:any = app.dataConfig.getTable("enemyData");
+        const enemyId = this.enemyController.enemyId;
+        this.enemyData = data[String(enemyId)];
+        
         this._speed = this.enemyData.speed;
         this._maxHp = this.enemyData.health;
         this._attack = this.enemyData.attack;

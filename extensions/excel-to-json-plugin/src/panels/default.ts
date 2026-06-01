@@ -123,8 +123,8 @@ exports.ready = function () {
     // 绑定 updateFileList 到 self
     self.updateFileList = exports.updateFileList.bind(self);
 
-    // 默认选中生成类型定义
-    this.$.generateTypes.checked = true;
+    // 默认不生成类型定义，避免产生无用声明文件
+    this.$.generateTypes.checked = false;
 
     // 选择输出目录
     this.$.selectOutput.addEventListener('click', async () => {

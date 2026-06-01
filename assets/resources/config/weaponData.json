@@ -1,14 +1,9 @@
-﻿{
-    "weapon": [
-        {
-            "id": 1,
-            "name": "测试武器",
-
-            "attack": 10,
-            "attackRange": 150,
-            "attackInterval": 0.7,
-
-            "bulletNum":1
-        }
-    ]
+{
+  "1": {
+    "name": "测试武器",
+    "attack": 10,
+    "attackRange": 150,
+    "attackInterval": 0.7,
+    "bulletNum": 1
+  }
 }

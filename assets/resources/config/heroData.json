@@ -1,14 +1,16 @@
-﻿{
-    "hero": [
-        {
-            "id": 1,
-            "name": "测试英雄",
-            "bundle": "hero_2",
-            "prefab": "prefab/hero",
-
-            "speed": 150,
-            "health": 100
-            
-        }
-    ]
+{
+  "1": {
+    "name": "测试英雄",
+    "bundle": "hero_2",
+    "prefab": "prefab/hero",
+    "speed": 150,
+    "health": 100
+  },
+  "2": {
+    "name": "测试英雄2",
+    "bundle": "hero_2",
+    "prefab": "prefab/hero",
+    "speed": 150,
+    "health": 100
+  }
 }

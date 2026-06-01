@@ -10,7 +10,7 @@ const { ccclass, property } = _decorator;
 
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
-    private _mapData:any[] = null;
+    private _mapData:any = null;
     constructor(){
         super();
         this.views['worldRoot'] = null;
@@ -33,11 +33,12 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化地图*/
     public async initMap(){ 
-        let mapData:{map:[]} = app.dataConfig.getTable("mapData");
-        this._mapData = mapData.map;
+        let mapData:any = app.dataConfig.getTable("mapData");
+        const mapId = '1';
+        this._mapData = mapData[String(mapId)];
 
-        const mapBundleName = this._mapData[0].bundle;
-        const mapPrefabName = this._mapData[0].prefab;
+        const mapBundleName = this._mapData.bundle;
+        const mapPrefabName = this._mapData.prefab;
         await app.loadResMgr.loadBundle(mapBundleName);
 
         const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(mapPrefabName, Prefab, mapBundleName);
@@ -64,20 +65,21 @@ export class MapInitSystems extends BaseWindow {
 
         player.setPosition(0, 0, 0);
 
-        const heroData:{hero:any[]} = app.dataConfig.getTable("heroData");
-
-        const hero:any = heroData.hero[app.userModel.useHeroId];
+        const heroData:any = app.dataConfig.getTable("heroData");
+        const useHeroId = app.userModel.useHeroId;
+        const hero:any = heroData[String(useHeroId)];
 
         // 等待资源加载完成
         await this.loadRes(hero.prefab, hero.bundle, player);
 
         // 加载完成后再执行
         const playerScript = player.addComponent(HeroController);
+        playerScript.heroData = hero;
 
         playerScript.initUI();
 
         const monsetrScript = this.views['enemy'].addComponent(EnemyController);
-        monsetrScript.enemyId = 0;
+        monsetrScript.enemyId = 1;
         monsetrScript.initUI();
         app.commonModel.gameStatus = true;
     }

@@ -43,7 +43,8 @@ exports.methods = {
         console.log('[Excel Plugin] Generate types:', data.generateTypes);
 
         try {
-            convertExcelFiles(data.files, data.outputPath, data.generateTypes);
+            const shouldGenerateTypes = data.generateTypes === true;
+            convertExcelFiles(data.files, data.outputPath, shouldGenerateTypes);
         } catch (error) {
             console.error('[Excel Plugin] Error converting files:', error);
             // @ts-ignore
@@ -113,17 +114,15 @@ function convertExcelFiles(files: string[], outputPath: string, generateTypes: b
             // 处理多工作表情况
             const hasMultipleSheets = workbook.SheetNames.length > 1;
 
-            workbook.SheetNames.forEach(sheetName => {
+            workbook.SheetNames.forEach((sheetName: string) => {
                 const worksheet = workbook.Sheets[sheetName];
                 const rawData = XLSX.utils.sheet_to_json(worksheet);
 
                 // 智能处理Excel数据，转换为键值对对象格式
                 const processedData = processExcelData(rawData);
 
-                // 确定输出文件名
-                const jsonFileName = hasMultipleSheets ?
-                    `${baseName}_${sheetName}.json` :
-                    `${baseName}.json`;
+                // 导出文件直接使用工作表名，避免叠加Excel文件名前缀
+                const jsonFileName = `${sheetName}.json`;
 
                 const jsonFilePath = path.join(outputPath, jsonFileName);
 
@@ -184,9 +183,7 @@ function generateTypeDefinition(jsonData: any[], outputPath: string, baseName: s
         typeContent += `export type ${interfaceName}Array = ${interfaceName}[];\n`;
 
         // 确定输出文件名
-        const typeFileName = hasMultipleSheets ?
-            `${baseName}_${sheetName}.d.ts` :
-            `${baseName}.d.ts`;
+        const typeFileName = `${sheetName}.d.ts`;
         const typeFilePath = path.join(outputPath, typeFileName);
 
         fs.writeFileSync(typeFilePath, typeContent, 'utf8');
@@ -220,7 +217,11 @@ function toPascalCase(str: string): string {
 
 /**
  * 处理Excel数据，将数组转换为键值对对象
- * 过滤配置行，只保留实际数据行
+ * 表结构约定：
+ * 第1行：字段名
+ * 第2行：中文注释（不参与转换）
+ * 第3行：类型说明（不参与转换）
+ * 第4行开始：实际数据
  */
 function processExcelData(rawData: any[]): Record<string, any> {
     if (!rawData || rawData.length === 0) {
@@ -229,31 +230,28 @@ function processExcelData(rawData: any[]): Record<string, any> {
 
     console.log('[Excel Plugin] Processing raw data:', rawData.length, 'rows');
 
-    // 找到第一行（字段映射行）
-    const headerRow = rawData[0];
-    if (!headerRow) {
+    // 第1行字段名由 sheet_to_json 作为对象键，这里直接使用
+    const fieldNames = Object.keys(rawData[0]);
+    if (fieldNames.length === 0) {
         return {};
     }
 
     // 找到KEY字段名
-    const keyFieldName = Object.keys(headerRow).find(key =>
+    const keyFieldName = fieldNames.find(key =>
         key.includes('KEY') || key.includes('key') || key.includes('Key') ||
         key.includes('编号') || key.includes('ID') || key.includes('id')
     );
 
     if (!keyFieldName) {
-        console.warn('[Excel Plugin] No KEY field found in:', Object.keys(headerRow));
+        console.warn('[Excel Plugin] No KEY field found in:', fieldNames);
         return {};
     }
 
     console.log('[Excel Plugin] Using KEY field:', keyFieldName);
 
-    // 获取字段映射（第一行）
-    const fieldMapping = headerRow;
-
-    // 过滤数据行：跳过前面的配置行，只处理实际数据
+    // 过滤数据行：跳过中文注释和类型说明，只处理实际数据
     const dataRows = rawData.filter((row, index) => {
-        if (index < 4) return false; // 跳过前4行（字段映射、类型、server、client）
+        if (index < 2) return false; // 跳过第2行中文注释和第3行类型说明
 
         const keyValue = row[keyFieldName];
         // 检查KEY值是否为有效的数据ID（数字）
@@ -271,20 +269,16 @@ function processExcelData(rawData: any[]): Record<string, any> {
 
         const dataObject: Record<string, any> = {};
 
-        // 根据字段映射转换数据
-        Object.keys(fieldMapping).forEach(originalField => {
-            const mappedField = fieldMapping[originalField];
-            const value = row[originalField];
+        // 使用字段名直接作为导出字段
+        fieldNames.forEach(fieldName => {
+            const value = row[fieldName];
 
             // 跳过KEY字段，因为它已经作为对象的键
-            if (originalField === keyFieldName) return;
-
-            // 跳过空的映射字段
-            if (!mappedField || mappedField === '') return;
+            if (fieldName === keyFieldName) return;
 
             // 添加到数据对象
             if (value !== undefined && value !== null && value !== '') {
-                dataObject[mappedField] = value;
+                dataObject[fieldName] = value;
             }
         });
 
@@ -342,9 +336,7 @@ function generateTypeDefinitionForObject(data: Record<string, any>, outputPath: 
         typeContent += `export type ${interfaceName} = ${interfaceName}Data;\n`;
 
         // 确定输出文件名
-        const typeFileName = hasMultipleSheets ?
-            `${baseName}_${sheetName}.d.ts` :
-            `${baseName}.d.ts`;
+        const typeFileName = `${sheetName}.d.ts`;
         const typeFilePath = path.join(outputPath, typeFileName);
 
         fs.writeFileSync(typeFilePath, typeContent, 'utf8');
