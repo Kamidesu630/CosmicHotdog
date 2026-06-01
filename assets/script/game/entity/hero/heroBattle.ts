@@ -30,12 +30,6 @@ export class HeroBattle extends BaseWindow {
     /**战斗状态*/
     battleStatus:boolean = false;
 
-    /**喷火器延迟关闭倒计时*/
-    private _flamethrowerStopCountdown: number = -1;
-
-    /**喷火器延迟关闭时间（秒）*/
-    private readonly FLAMETHROWER_STOP_DELAY: number = 0.3;
-
     /**当前旋转四元数（用于平滑插值）*/
     private _currentRotation: Quat = new Quat();
 
