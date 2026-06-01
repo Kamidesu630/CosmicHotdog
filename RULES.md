@@ -53,6 +53,7 @@
 - 项目必须保留本地 `typescript`（`devDependencies`）锁版本。
 - 统一类型检查命令：`npm run typecheck`（`tsc -p tsconfig.typecheck.json --noEmit`）。
 - 可选全局安装 `typescript`，但不得替代项目本地依赖。
+- 非必要不写函数返回类型；优先依赖 TypeScript 自动推导，仅在公共接口、返回类型不直观或容易误解时显式标注。
 
 ## 8. Cocos-MCP 使用与连接（新增重点）
 

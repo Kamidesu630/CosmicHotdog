@@ -17,17 +17,4 @@ export class bulletBase extends BaseWindow {
     /**伤害范围*/
     public damageRange: number;
 
-    /**bu*/
-    constructor(){
-        super();
-    }
-
-    public initUI(data?: any): void {
-        super.initUI();
-        this.addListener();
-    }
-    
-    public addListener(){
-    }
-
 } 

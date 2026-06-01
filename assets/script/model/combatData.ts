@@ -61,6 +61,17 @@ export class CombatData{
         return this._heroData;
     }
 
+    /**世界根节点*/
+    private _worldRoot:{mapRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node} = null;
+    /**设置地图根节点*/
+    set worldRoot(val:{mapRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node}){
+        this._worldRoot = val;
+    }
+    /**获取地图根节点*/
+    get worldRoot():{mapRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node}{
+        return this._worldRoot;
+    }
+
     /** 寻路系统 */
     private _mapPathfindingSystems:PathfindingSystems = null;
     /** 设置寻路系统 */

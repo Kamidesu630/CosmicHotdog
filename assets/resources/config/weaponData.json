@@ -2,9 +2,9 @@
   "1": {
     "name": "测试武器",
     "attack": 10,
-    "attackRange": 150,
+    "attackRange": 300,
     "attackInterval": 0.7,
-    "bulletNum": 1,
+    "bulletNum": 12,
     "useBulletId": 1
   }
 }

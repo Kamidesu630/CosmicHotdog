@@ -1,16 +1,31 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import { WeaponBase } from './base/weaponBase';
+import { PrimaryBullet } from './bullet/primaryBullet';
 import app from '../../app';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+const RADIAN_TO_DEGREE = 180 / Math.PI;
+const DEGREE_TO_RADIAN = Math.PI / 180;
 
 @ccclass('PrimaryWeapon')
 export class PrimaryWeapon extends WeaponBase {
-    /**目标*/
-    public target: Node = null;
+    /** 多重子弹总散射角度 */
+    private angle: number = 30;
 
-    /**是否正在使用*/
-    public isUsing: boolean = false;
+    /** 单发子弹方向缓存 */
+    private _singleBulletDirection: Vec3 = new Vec3();
+
+    /** 子弹出生点缓存 */
+    private _fireWorldPosition: Vec3 = new Vec3();
+
+    /** 目标世界坐标缓存 */
+    private _targetWorldPosition: Vec3 = new Vec3();
+
+    /**武器所属阵营*/
+    public campId: number = 0;
+
+    /**角色受击位置*/
+    public damagePos: Node = null;
 
     constructor(){
         super();
@@ -34,9 +49,125 @@ export class PrimaryWeapon extends WeaponBase {
         this.attackInterval = this.weaponData.attackInterval;
         this.attackRange = this.weaponData.attackRange;
         this.bulletNum = this.weaponData.bulletNum;
-        
+
         const bulletData:any = app.dataConfig.getTable('bulletData');
-        this.bulletData = bulletData[String(this.weaponData.bulletId)];
+        this.bulletData = bulletData[String(this.weaponData.useBulletId)];
+        this.damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this.node);
+    }
+
+    /**
+     * 发射普通子弹/多重子弹
+     * 外部调用这个函数即可触发一次发射
+     * @param targetWorldPos 目标世界坐标
+     */
+    public async shoot(targetWorldPos: Vec3) {
+        if (!this.isAttackable) {
+            return false;
+        }
+
+        this._targetWorldPosition.set(targetWorldPos);
+        this.damagePos.getWorldPosition(this._fireWorldPosition);
+
+        Vec3.subtract(this._singleBulletDirection, this._targetWorldPosition, this._fireWorldPosition);
+
+        this._singleBulletDirection.normalize();
+
+        await this._spawnBulletsByDirection(this._singleBulletDirection);
+        this.attackCooldown();
+        return true;
+    }
+
+    /**
+     * 通过目标节点发射子弹
+     * 外部如果直接拿到敌人节点，可调用这个函数
+     * @param targetNode 目标节点
+     */
+    public async shootByTargetNode(targetNode: Node) {
+        const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(targetNode);
+        damagePos.getWorldPosition(this._targetWorldPosition);
+        return this.shoot(this._targetWorldPosition);
+    }
+
+    /**
+     * 按方向生成普通子弹或多重子弹
+     * @param direction 基础发射方向
+     */
+    private async _spawnBulletsByDirection(direction: Vec3) {
+        const bulletCount = this.bulletNum > 0 ? this.bulletNum : 1;
+        if (bulletCount === 1) {
+            await this._spawnSingleBullet(direction, 0);
+            return;
+        }
+
+        const halfSpreadAngle = this.angle * 0.5;
+        const stepAngle = this.angle / (bulletCount - 1);
+        for (let i = 0; i < bulletCount; i++) {
+            const angleOffset = -halfSpreadAngle + i * stepAngle;
+            await this._spawnSingleBullet(direction, angleOffset);
+        }
+    }
+
+    /**
+     * 生成单颗 2D 子弹
+     * @param baseDirection 基础方向
+     * @param angleOffset 角度偏移
+     */
+    private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number) {
+        const bulletPrefab = await app.loadResMgr.loadAsset<Prefab>(this.bulletData.prefab, Prefab, this.bulletData.bundle);
+        const bulletNode = instantiate(bulletPrefab);
+        app.combatData.worldRoot.bulletRoot.addChild(bulletNode);
+
+        /** 计算当前子弹的 2D 发射方向 */
+        const bulletDirection = this._rotateDirection2D(baseDirection, angleOffset);
+
+        /** 设置子弹出生坐标 */
+        bulletNode.setWorldPosition(this._fireWorldPosition);
+
+        /** 设置子弹朝向，2D 项目里只需要绕 Z 轴旋转 */
+        const bulletAngle = Math.atan2(bulletDirection.y, bulletDirection.x) * RADIAN_TO_DEGREE;
+        bulletNode.angle = bulletAngle;
+
+        /** 这里预留子弹初始化入口，后续在子弹脚本里接飞行、碰撞、伤害即可 */
+        this._initializeBulletNode(bulletNode, bulletDirection);
+    }
+
+    /**
+     * 计算 2D 平面旋转后的方向
+     * @param baseDirection 基础方向
+     * @param angleOffset 角度偏移
+     */
+    private _rotateDirection2D(baseDirection: Vec3, angleOffset: number) {
+        const angleRad = angleOffset * DEGREE_TO_RADIAN;
+        const cosValue = Math.cos(angleRad);
+        const sinValue = Math.sin(angleRad);
+
+        const directionX = baseDirection.x * cosValue - baseDirection.y * sinValue;
+        const directionY = baseDirection.x * sinValue + baseDirection.y * cosValue;
+        return new Vec3(directionX, directionY, 0);
+    }
+
+    /**
+     * 预留子弹初始化接口
+     * @param bulletNode 子弹节点
+     * @param direction 子弹方向
+     */
+    private _initializeBulletNode(bulletNode: Node, direction: Vec3) {
+        const bulletScript = bulletNode.getComponent(PrimaryBullet) || bulletNode.addComponent(PrimaryBullet);
+
+        /** 写入基础弹丸数值，供子弹运行时直接使用 */
+        bulletScript.attack = this.attack;
+        bulletScript.flySpeed = this.bulletData.flySpeed;
+        bulletScript.flyDistance = this.bulletData.flyDistance;
+
+        /** 配置表字段当前使用 damageRang，这里兼容到运行时 damageRange */
+        if (this.bulletData.damageRang > 0) {
+            bulletScript.damageRange = this.bulletData.damageRang;
+        } else {
+            bulletScript.damageRange = 0;
+        }
+
+        /** 调用 2D 子弹初始化接口，开始飞行与命中判定 */
+        bulletScript.initBullet(direction,this.campId);
     }
 
 } 

@@ -33,6 +33,12 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化地图*/
     public async initMap(){ 
+        app.combatData.worldRoot = {
+            mapRoot: this.views['mapRoot'],
+            entityRoot: this.views['entityRoot'],
+            bulletRoot: this.views['bulletRoot'],
+            effectRoot: this.views['effectRoot'],
+        };
         let mapData:any = app.dataConfig.getTable("mapData");
         const mapId = '1';
         this._mapData = mapData[String(mapId)];

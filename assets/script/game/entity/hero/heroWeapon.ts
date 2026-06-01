@@ -3,6 +3,7 @@ import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { HeroEventType } from './heroEvent';
 import { HeroStats } from './heroStats';
+import { PrimaryWeapon } from '../../weapon/primaryWeapon';
 
 const { ccclass, property } = _decorator;
 
@@ -24,11 +25,11 @@ const { ccclass, property } = _decorator;
 export class HeroWeapon extends BaseWindow {
 
     /**属性脚本*/
-    heroStatsScript: HeroStats = null;
+    public heroStatsScript: HeroStats = null;
     /**
      * 当前激活的武器脚本
      */
-    private _currentWeaponScript: WeaponScript = null;
+    public currentWeaponScript: any = null;
 
     constructor(){
         super();
@@ -42,24 +43,20 @@ export class HeroWeapon extends BaseWindow {
     public addListener(){
         // 初始化武器
         this._initializeWeapon();
-        // 监听自动射击事件（自动索敌模式）
-        app.notification.on(HeroEventType.HERO_SHOOT_START, this.onAutoShoot, this);
     }
-
-    // ==================== 核心方法 ====================
 
     /**
      * 初始化武器
      */
     private _initializeWeapon(){
-        const weaponData = app.dataConfig.getTable('weaponData');
-        const weaponId = this.heroStatsScript.heroData.weaponId;
-        this.weaponData = weaponData[String(weaponId)];
-        
-        this.attack = this.weaponData.attack;
-        this.attackRange = this.weaponData.attackRange;
-        this.attackInterval = this.weaponData.attackInterval;
-        this.bulletNum = this.weaponData.bulletNum;
+        const weaponId = this.heroStatsScript.heroData.useWeapon;
+
+        if(weaponId === 1){
+            this.currentWeaponScript = this.node.addComponent(PrimaryWeapon);
+            const heroConfig = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
+            this.currentWeaponScript.campId = heroConfig.campId;
+            this.currentWeaponScript.initUI();
+        }
     }
 
     /**
@@ -70,15 +67,20 @@ export class HeroWeapon extends BaseWindow {
         
     }
 
-    /**
-     * 获取当前武器的攻击范围
-     */
-    public getAttackRange(): number {
-        if (!this._currentWeaponScript) {
-            return 0; // 默认攻击范围
+    /**获取武器攻击范围*/
+    public getCurrentWeaponAttackRange(): number {
+        if (this.currentWeaponScript) {
+            return this.currentWeaponScript.attackRange;
         }
-        return this._currentWeaponScript.config.attackRange;
+        return 0;
     }
 
+    /**对目标进行攻击*/
+    public attackTarget(target: Node) {
+        if (this.currentWeaponScript){
+            this.currentWeaponScript.shootByTargetNode(target);
+        }
+    }
+    
 
 }

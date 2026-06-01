@@ -28,17 +28,6 @@ export class WeaponBase extends BaseWindow {
 
     /**当前冷却时间*/
     _time: number = 0;
-    constructor(){
-        super();
-    }
-
-    public initUI(data?: any): void {
-        super.initUI();
-        this.addListener();
-    }
-    
-    public addListener(){
-    }
 
     public update(dt: number) {
         this.updateAttackCooldown(dt);

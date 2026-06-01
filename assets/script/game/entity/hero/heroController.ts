@@ -133,10 +133,10 @@ export class HeroController extends BaseWindow {
         // 初始化英雄武器脚本
         this.heroWeaponScript = this.node.addComponent(HeroWeapon);
         this.heroWeaponScript.heroStatsScript = this.heroStatsScript;
-        this.heroWeaponScript.initUI();
 
         // 初始化英雄索敌逻辑
         this.heroBattleScript = this.node.addComponent(HeroBattle);
+        this.heroBattleScript.heroWeaponScript = this.heroWeaponScript;
         this.heroBattleScript.initUI();
 
         if(this.heroStatsScript){
@@ -145,6 +145,7 @@ export class HeroController extends BaseWindow {
 
         app.combatData.heroData.stats = this.heroStatsScript;
         this.registerUnit();
+        this.heroWeaponScript.initUI();
 
     }
 

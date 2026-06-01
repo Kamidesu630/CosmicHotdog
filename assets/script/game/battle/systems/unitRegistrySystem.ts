@@ -65,7 +65,7 @@ export class UnitRegistrySystem extends BaseWindow {
     /** 类型索引表 */
     private _unitTypeMap: Map<BattleUnitType, Map<number, BattleUnitRuntime>> = new Map();
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI(data);
         this._ensureTypeBuckets();
     }
@@ -88,7 +88,7 @@ export class UnitRegistrySystem extends BaseWindow {
         stats: any,
         move: any,
         damagePos: Node,
-    ): BattleUnitRuntime {
+    ) {
         const nodeUuid = node.uuid;
         const oldUnitId = this._nodeUnitIdMap.get(nodeUuid);
         if (oldUnitId !== undefined) {
@@ -122,7 +122,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * 注销单位
      * @param unitId 单位编号
      */
-    public unregisterUnit(unitId: number): void {
+    public unregisterUnit(unitId: number) {
         const runtime = this._unitMap.get(unitId);
         if (runtime === undefined) {
             return;
@@ -137,7 +137,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * 按节点注销单位
      * @param node 单位节点
      */
-    public unregisterUnitByNode(node: Node): void {
+    public unregisterUnitByNode(node: Node) {
         const unitId = this._nodeUnitIdMap.get(node.uuid);
         if (unitId === undefined) {
             return;
@@ -150,7 +150,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * 获取单位缓存
      * @param unitId 单位编号
      */
-    public getUnit(unitId: number): BattleUnitRuntime {
+    public getUnit(unitId: number) {
         return this._unitMap.get(unitId);
     }
 
@@ -158,7 +158,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * 按节点获取单位缓存
      * @param node 单位节点
      */
-    public getUnitByNode(node: Node): BattleUnitRuntime {
+    public getUnitByNode(node: Node) {
         const unitId = this._nodeUnitIdMap.get(node.uuid);
         if (unitId === undefined) {
             return null;
@@ -168,11 +168,24 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
+     * 按节点获取缓存的受击判定节点
+     * @param node 单位节点
+     */
+    public getDamagePosByNode(node: Node) {
+        const runtime = this.getUnitByNode(node);
+        if (runtime === null) {
+            throw new Error('[UnitRegistrySystem] 获取 damagePos 失败：节点未注册到单位系统');
+        }
+
+        return runtime.damagePos;
+    }
+
+    /**
      * 更新单位世界坐标缓存
      * @param unitId 单位编号
      * @param worldPosition 最新世界坐标
      */
-    public updateUnitWorldPosition(unitId: number, worldPosition: Vec3): void {
+    public updateUnitWorldPosition(unitId: number, worldPosition: Vec3) {
         const runtime = this._unitMap.get(unitId);
         if (runtime === undefined) {
             return;
@@ -190,7 +203,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param node 单位节点
      * @param worldPosition 最新世界坐标
      */
-    public updateUnitWorldPositionByNode(node: Node, worldPosition: Vec3): void {
+    public updateUnitWorldPositionByNode(node: Node, worldPosition: Vec3) {
         const runtime = this.getUnitByNode(node);
         if (runtime === null) {
             return;
@@ -236,15 +249,140 @@ export class UnitRegistrySystem extends BaseWindow {
      * 获取指定类型的全部单位
      * 返回新数组，避免外部直接改内部索引
      */
-    public getUnitsByType(unitType: BattleUnitType): BattleUnitRuntime[] {
+    public getUnitsByType(unitType: BattleUnitType) {
         return Array.from(this._getTypeBucket(unitType).values());
+    }
+
+    /**
+     * 查找指定节点周围最近的非同阵营目标节点
+     * @param node 发起查询的节点
+     * @param maxDistance 最大搜索距离
+     */
+    public findNearestEnemyNode(node: Node, maxDistance: number) {
+        const selfRuntime = this.getUnitByNode(node);
+        if (selfRuntime === null) {
+            throw new Error('[UnitRegistrySystem] 查询最近敌人失败：节点未注册到单位系统');
+        }
+
+        const selfPosition = new Vec3();
+        if (selfRuntime.damagePos) {
+            selfRuntime.damagePos.getWorldPosition(selfPosition);
+        } else {
+            this.getUnitWorldPositionByNode(node, selfPosition);
+        }
+
+        const targetPosition = new Vec3();
+        let nearestNode: Node = null;
+        let nearestDistance = maxDistance;
+
+        const runtimeIterator = this._unitMap.values();
+        for (const targetRuntime of runtimeIterator) {
+            if (targetRuntime.node === node) {
+                continue;
+            }
+
+            if (targetRuntime.campId === selfRuntime.campId) {
+                continue;
+            }
+
+            if (!targetRuntime.node.active) {
+                continue;
+            }
+
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+
+            const distance = Vec3.distance(selfPosition, targetPosition);
+            if (distance > nearestDistance) {
+                continue;
+            }
+
+            nearestDistance = distance;
+            nearestNode = targetRuntime.node;
+        }
+
+        return nearestNode;
+    }
+
+    /**
+     * 子弹距离命中检测
+     * @param bulletNode 子弹节点
+     * @param bulletCampId 子弹所属阵营
+     * @param hitRadius 判定范围
+     */
+    public findFirstHitTargetByBullet(bulletNode: Node, bulletCampId: number, hitRadius: number) {
+        const bulletPosition = bulletNode.getWorldPosition();
+        const targetPosition = new Vec3();
+
+        const runtimeIterator = this._unitMap.values();
+        for (const targetRuntime of runtimeIterator) {
+            if (targetRuntime.campId === bulletCampId) {
+                continue;
+            }
+
+            if (!targetRuntime.node.active) {
+                continue;
+            }
+
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+
+            const distance = Vec3.distance(bulletPosition, targetPosition);
+            if (distance <= hitRadius) {
+                return targetRuntime;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * 子弹范围伤害检测
+     * @param centerNode 范围中心节点
+     * @param bulletCampId 子弹所属阵营
+     * @param hitRadius 判定范围
+     */
+    public findTargetsInRangeByBullet(centerNode: Node, bulletCampId: number, hitRadius: number) {
+        const centerPosition = centerNode.getWorldPosition();
+        const targetPosition = new Vec3();
+        const result: BattleUnitRuntime[] = [];
+
+        const runtimeIterator = this._unitMap.values();
+        for (const targetRuntime of runtimeIterator) {
+            if (targetRuntime.campId === bulletCampId) {
+                continue;
+            }
+
+            if (!targetRuntime.node.active) {
+                continue;
+            }
+
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+
+            const distance = Vec3.distance(centerPosition, targetPosition);
+            if (distance <= hitRadius) {
+                result.push(targetRuntime);
+            }
+        }
+
+        return result;
     }
 
     /**
      * 判断单位是否已注册
      * @param unitId 单位编号
      */
-    public hasUnit(unitId: number): boolean {
+    public hasUnit(unitId: number) {
         return this._unitMap.has(unitId);
     }
 
@@ -258,7 +396,7 @@ export class UnitRegistrySystem extends BaseWindow {
     /**
      * 清空整局缓存
      */
-    public clearAllUnits(): void {
+    public clearAllUnits() {
         this._unitMap.clear();
         this._nodeUnitIdMap.clear();
 
@@ -268,14 +406,14 @@ export class UnitRegistrySystem extends BaseWindow {
         }
     }
 
-    protected onDestroy(): void {
+    protected onDestroy() {
         this.clearAllUnits();
     }
 
     /**
      * 预创建类型索引桶
      */
-    private _ensureTypeBuckets(): void {
+    private _ensureTypeBuckets() {
         this._getTypeBucket(BattleUnitType.HERO);
         this._getTypeBucket(BattleUnitType.ENEMY);
         this._getTypeBucket(BattleUnitType.ALLY);
@@ -286,7 +424,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * 获取类型索引桶
      * @param unitType 单位类型
      */
-    private _getTypeBucket(unitType: BattleUnitType): Map<number, BattleUnitRuntime> {
+    private _getTypeBucket(unitType: BattleUnitType) {
         let bucket = this._unitTypeMap.get(unitType);
         if (bucket === undefined) {
             bucket = new Map<number, BattleUnitRuntime>();
