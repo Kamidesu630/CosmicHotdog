@@ -21,13 +21,13 @@ export class HeroAnimation extends BaseWindow {
     private ANIM_IDLE: string = 'idle';
 
     /**跑动动画*/
-    private ANIM_RUN: string = 'move';
+    private ANIM_RUN: string = 'run';
 
     /**攻击动画*/
     private ANIM_ATTACK: string = 'attack';
 
     /**跑步攻击动画*/
-    private ANIM_RUN_ATTACK: string = 'moveAttack';
+    private ANIM_RUN_ATTACK: string = 'attack_run';
 
 
     // ==================== 组件与状态 ====================
@@ -50,6 +50,9 @@ export class HeroAnimation extends BaseWindow {
     }
     public addListener(){
         this._animationComponent = this.node.getComponent(sp.Skeleton)!;
+        this._animationComponent.setEventListener((entry, event) => {
+            
+        });
         // app.notification.on(HeroEventType.HERO_SWITCH_WEAPON, this.playUpgradeEffect, this);
 
         app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);

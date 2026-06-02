@@ -55,6 +55,11 @@ export class HeroBattle extends BaseWindow {
         const attackRange = this.heroWeaponScript.getCurrentWeaponAttackRange();
         //根据武器范围查找最近敌人
         this.target = app.combatData.unitRegistrySystem.findNearestEnemyNode(this.node,attackRange);
+
+        if(this.target){
+            //锁定目标
+            app.notification.emit(HeroEventType.HERO_ENTER_BATTLE);
+        }
     }
 
     /**检测目标是否脱锁,未脱锁则武器系统进行攻击*/
@@ -75,6 +80,7 @@ export class HeroBattle extends BaseWindow {
 
         if (distance > attackRange) {
             this.target = null;
+            app.notification.emit(HeroEventType.HERO_EXIT_BATTLE);
         }
         else {
             this.heroWeaponScript.attackTarget(this.target);
