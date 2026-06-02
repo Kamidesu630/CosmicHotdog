@@ -46,7 +46,7 @@ export class EnemyMove extends BaseWindow {
         this.views['enemyAnim'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
@@ -114,14 +114,14 @@ export class EnemyMove extends BaseWindow {
     }
 
     /** 立即按目标点朝向 */
-    public faceTarget(targetWorldPosition: Vec3): void {
+    public faceTarget(targetWorldPosition: Vec3) {
         const currentPos = this.node.getWorldPosition();
         const direction = Vec3.subtract(new Vec3(), targetWorldPosition, currentPos);
         this._updateFacingByDirection(direction);
     }
 
     /** 朝向目标点 */
-    public faceTargetSmooth(targetWorldPosition: Vec3): void {
+    public faceTargetSmooth(targetWorldPosition: Vec3) {
         const currentPos = this.node.getWorldPosition();
         const direction = Vec3.subtract(new Vec3(), targetWorldPosition, currentPos);
         if (direction.lengthSqr() <= 0.000001) {
@@ -139,7 +139,7 @@ export class EnemyMove extends BaseWindow {
     }
 
     /** 设置当前路径点为本地移动目标 */
-    private _setNextWaypointAsTarget(): void {
+    private _setNextWaypointAsTarget() {
         if (!this._path || this._pathIndex >= this._path.length) {
             this._isMoving = false;
             return;
@@ -155,7 +155,7 @@ export class EnemyMove extends BaseWindow {
     }
 
     /** 推进到下一个路径点或结束移动 */
-    private _advancePath(): void {
+    private _advancePath() {
         this._pathIndex += 1;
         if (this._pathIndex >= this._path.length) {
             this._isMoving = false;
@@ -172,7 +172,7 @@ export class EnemyMove extends BaseWindow {
     }
 
     /** 按当前移动方向更新朝向 */
-    private _updateFacingByDirection(direction: Vec3): void {
+    private _updateFacingByDirection(direction: Vec3) {
         if (direction.lengthSqr() <= 0.000001) {
             return;
         }
@@ -180,7 +180,7 @@ export class EnemyMove extends BaseWindow {
     }
 
     /** 通过缩放翻转 2D 朝向 */
-    private _updateFacingByX(dirX: number): void {
+    private _updateFacingByX(dirX: number) {
         if (Math.abs(dirX) <= 0.000001) {
             return;
         }
@@ -195,7 +195,7 @@ export class EnemyMove extends BaseWindow {
     }
 
     /** 应用怪物位置并刷新渲染排序 */
-    private _applyEnemyPosition(localPos: Vec3): void {
+    private _applyEnemyPosition(localPos: Vec3) {
         this.node.setPosition(localPos);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }

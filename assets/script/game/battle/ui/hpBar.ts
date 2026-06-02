@@ -91,7 +91,7 @@ export class HpBar extends BaseWindow {
     /**
      * 每帧跟随目标
      */
-    protected update(dt: number): void {
+    protected update(dt: number) {
         this._countDown -= dt;
 
         if (!this._target || !this._target.isValid || this._countDown <= 0) {
@@ -119,7 +119,7 @@ export class HpBar extends BaseWindow {
 
 
     /**
-     * 回收前重置
+     * 回收重置
      */
     public reset() {
         this.views["bg"].active = false;

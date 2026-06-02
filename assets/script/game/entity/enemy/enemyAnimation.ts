@@ -57,7 +57,7 @@ export class EnemyAnimation extends BaseWindow {
     /**
      * @description: 初始化，由框架自动调用
      */
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }

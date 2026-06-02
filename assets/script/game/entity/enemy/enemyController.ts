@@ -69,7 +69,7 @@ export class EnemyController extends BaseWindow {
         this.views['damagePos'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
@@ -105,7 +105,7 @@ export class EnemyController extends BaseWindow {
     }
 
     /** 注册怪物单位 */
-    private registerUnit(): void {
+    private registerUnit() {
         const runtime = app.combatData.unitRegistrySystem.registerUnit(
             this.node,
             BattleUnitType.ENEMY,
@@ -191,33 +191,20 @@ export class EnemyController extends BaseWindow {
     }
 
     /** 怪物死亡 */
-    public die(code: string, damage: number) {
-
-        // this.setStatus(EnemyStatus.DIE);
-
-        // const targetMap = app.combatData.enemyMap;
-        // const node = targetMap.get(code);
-        // if (node) {
-        //     targetMap.delete(code);
-        // }
-
-        // app.notification.off(AppEventType.GAME_MONSTER_KILL, this.die, this);
+    public die() {
+        this.setStatus(EnemyStatus.DIE);
     }
 
     /** 怪物回收 */
     public recycle() {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
         this.node.active = false;
         this.targetLoock = false;
         this._isBusy = false;
         this._status = EnemyStatus.IDLE;
-
-        // const gameController: any = app.commonModel.controller.getComponent('GameController');
-        // gameController.monsterPool.put(this.node);
     }
 
-    protected onDestroy(): void {
+    protected onDestroy() {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
     }
 
