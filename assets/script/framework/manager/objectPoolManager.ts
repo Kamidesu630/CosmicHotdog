@@ -16,9 +16,9 @@
  *
  * 公开接口说明：
  * - init：初始化配置映射，通常由启动流程调用一次
- * - registerConfig：运行时直接使用 Prefab 注册对象池配置，可指定预热数量与最大容量
+ * - registerConfig：运行时直接使用 Prefab 注册对象池配置，可指定预热数量、最大容量、脚本类名
  * - registerConfigByPath：运行时通过资源路径加载 Prefab 后注册对象池配置
- * - spawnAndInit：从对象池取出节点，若池为空则实例化，并自动把业务数据分发到节点脚本
+ * - spawnAndInit：从对象池取出节点，若池为空则实例化，并自动调用缓存脚本的 initUI
  * - recycle：将节点回收到对象池；若超过最大容量则直接销毁
  * - clearAllPools：清空对象池缓存节点、后台预热队列与运行时缓存；可选连配置一起清空
  *
@@ -26,7 +26,7 @@
  * - 当前只负责对象池本身，不处理粒子播放逻辑
  * - 预热默认走后台分帧装填，每帧处理一个实例
  */
-import { _decorator, Component, Node, NodePool, Vec3, instantiate, Animation, Prefab } from 'cc';
+import { _decorator, Component, Node, NodePool, Vec3, instantiate, Animation, Prefab, js } from 'cc';
 import app from '../../app';
 import { PoolItemConfig } from './poolItemConfig';
 
@@ -96,6 +96,8 @@ export class ObjectPoolManager extends Component {
 
     /** 组件缓存：避免频繁 getComponent */
     private _animationCache: WeakMap<Node, Animation | null> = new WeakMap();
+    /** 池对象脚本缓存：避免重复查找或重复挂载 */
+    private _scriptCache: WeakMap<Node, Component | null> = new WeakMap();
     /** 分帧预热任务队列 */
     private _warmQueue: Array<() => void> = [];
     /** 分帧预热任务是否正在执行 */
@@ -145,14 +147,14 @@ export class ObjectPoolManager extends Component {
      * @param prefab 预制体资源
      * @param warmCount 预热数量
      * @param maxCount 最大容量
-     * @param initMethod 初始化方法名
+     * @param scriptName 自动挂载的脚本类名
      *
      * 作用：
      * - 在代码运行期间动态补充新的对象池配置
      * - 注册成功后可立即通过 key 使用 spawnAndInit
      * - 若 warmCount 大于 0，会自动进入后台分帧预热队列
      */
-    public registerConfig(key: PoolItemKey, prefab: Prefab, warmCount: number = 0, maxCount: number = 50, initMethod: string = "initUI") {
+    public registerConfig(key: PoolItemKey, prefab: Prefab, warmCount: number = 0, maxCount: number = 50, scriptName: string = "") {
         const safeKey = key.trim();
         if (!safeKey) {
             return;
@@ -162,7 +164,7 @@ export class ObjectPoolManager extends Component {
         }
         const safeWarmCount = Math.max(0, warmCount);
         const safeMaxCount = Math.max(1, maxCount);
-        const safeInitMethod = initMethod.trim() || "initUI";
+        const safeScriptName = scriptName.trim();
         let config = this._configMap.get(safeKey);
         if (!config) {
             config = new PoolItemConfig();
@@ -173,12 +175,12 @@ export class ObjectPoolManager extends Component {
         config.prefab = prefab;
         config.warmCount = safeWarmCount;
         config.maxCount = safeMaxCount;
-        config.initMethod = safeInitMethod;
+        config.scriptName = safeScriptName;
 
         this._configMap.set(safeKey, config);
 
         if (safeWarmCount > 0) {
-            this._enqueueWarmTasks(safeKey, prefab, safeWarmCount);
+            this._enqueueWarmTasks(safeKey, prefab, safeWarmCount, safeScriptName);
         }
     }
 
@@ -190,19 +192,19 @@ export class ObjectPoolManager extends Component {
      * @param warmCount 预热数量
      * @param maxCount 最大容量
      * @param bundleName 资源包名，留空表示从 resources 加载
-     * @param initMethod 初始化方法名
+     * @param scriptName 自动挂载的脚本类名
      *
      * 作用：
      * - 先通过 LoadResMgr 加载 Prefab
      * - 再复用 registerConfig 完成配置注册与后台预热
      */
-    public async registerConfigByPath(key: PoolItemKey, prefabPath: string, warmCount: number = 0, maxCount: number = 50, bundleName: string = "", initMethod: string = "initUI") {
+    public async registerConfigByPath(key: PoolItemKey, prefabPath: string, warmCount: number = 0, maxCount: number = 50, bundleName: string = "", scriptName: string = "") {
         const safePath = prefabPath.trim();
         if (!safePath) {
             return;
         }
         const prefab = await app.loadResMgr.loadAsset<Prefab>(safePath, Prefab, bundleName);
-        this.registerConfig(key, prefab, warmCount, maxCount, initMethod);
+        this.registerConfig(key, prefab, warmCount, maxCount, scriptName);
     }
 
     /**
@@ -217,7 +219,7 @@ export class ObjectPoolManager extends Component {
      * - 优先从对象池复用节点
      * - 若池中没有可用节点，则按配置直接实例化
      * - 自动设置父节点、位置、激活状态
-     * - 自动调用配置中的 initMethod，把 data 分发给节点组件
+     * - 若节点缓存了脚本组件，则默认调用该脚本的 initUI(data)
      */
     public async spawnAndInit(key: PoolItemKey,data?: any,parent?:Node, position?:Vec3,) {
         const pool = this._ensurePool(key);
@@ -227,6 +229,7 @@ export class ObjectPoolManager extends Component {
         } else {
             const config = this._configMap.get(key);
             node = instantiate(config.prefab);
+            this._ensurePoolScript(node, config.scriptName);
         }
 
         node.parent = parent ?? app.uiMgr.topWindowNode;
@@ -235,7 +238,7 @@ export class ObjectPoolManager extends Component {
             : node.setPosition(0, 0, 0);
 
         node.active = true;
-        this._dispatchInitData(key, node, data);
+        this._dispatchInitData(node, data);
         return node;
     }
 
@@ -293,6 +296,7 @@ export class ObjectPoolManager extends Component {
         this._warmQueueVersion++;
         this._isWarmQueueRunning = false;
         this._animationCache = new WeakMap();
+        this._scriptCache = new WeakMap();
 
         if (clearConfigs) {
             this.poolItemConfigs.length = 0;
@@ -321,11 +325,12 @@ export class ObjectPoolManager extends Component {
      * - 把同步实例化拆散到多帧执行
      * - 减少一次性装填大量对象时的主线程尖峰
      */
-    private _enqueueWarmTasks(key: PoolItemKey, prefab: Prefab, warmCount: number) {
+    private _enqueueWarmTasks(key: PoolItemKey, prefab: Prefab, warmCount: number, scriptName: string) {
         for (let i = 0; i < warmCount; i++) {
             this._warmQueue.push(() => {
                 const pool = this._ensurePool(key);
                 const node = instantiate(prefab);
+                this._ensurePoolScript(node, scriptName);
                 pool.put(node);
             });
         }
@@ -339,33 +344,42 @@ export class ObjectPoolManager extends Component {
      * 按配置将 data 分发给节点脚本
      *
      * 作用：
-     * - 优先调用配置指定的方法名
-     * - 若未命中且方法名不是 onPoolSpawn，则回退尝试 onPoolSpawn
+     * - 若节点缓存了脚本组件，则默认调用其 initUI
+     * - 若未缓存脚本组件，则直接跳过初始化
      */
-    private _dispatchInitData(key: PoolItemKey, node: Node, data?: any) {
-        const config = this._configMap.get(key);
-        let methodName = "initUI";
-        if (config) {
-            methodName = config.initMethod.trim();
+    private _dispatchInitData(node: Node, data?: any) {
+        const target = this._scriptCache.get(node);
+        if (!target) {
+            return;
         }
-        if (!methodName) {
+        this._tryCallMethod(target, "initUI", data);
+    }
+
+    /**
+     * 确保池对象挂载目标脚本并建立缓存
+     *
+     * 作用：
+     * - 预热阶段提前补齐脚本，降低 spawnAndInit 时的查找与挂载开销
+     * - 池空时临时实例化的新节点也保持同一行为
+     */
+    private _ensurePoolScript(node: Node, scriptName: string) {
+        const safeScriptName = scriptName.trim();
+        if (!safeScriptName) {
+            this._scriptCache.set(node, null);
             return;
         }
 
-        const components = node.components;
-        for (let i = 0; i < components.length; i++) {
-            if (this._tryCallMethod(components[i], methodName, data)) {
-                return;
-            }
+        const scriptCtor = js.getClassByName(safeScriptName) as new () => Component;
+        if (!scriptCtor) {
+            this._scriptCache.set(node, null);
+            return;
         }
 
-        if (methodName !== "onPoolSpawn") {
-            for (let i = 0; i < components.length; i++) {
-                if (this._tryCallMethod(components[i], "onPoolSpawn", data)) {
-                    return;
-                }
-            }
+        let script = node.getComponent(scriptCtor);
+        if (!script) {
+            script = node.addComponent(scriptCtor);
         }
+        this._scriptCache.set(node, script);
     }
 
     /**

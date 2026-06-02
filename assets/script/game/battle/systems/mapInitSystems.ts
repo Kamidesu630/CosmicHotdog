@@ -59,6 +59,11 @@ export class MapInitSystems extends BaseWindow {
 
     }
 
+    /**对象池预热*/
+    public async loadObjectPool(){
+        //动态预加载血条
+        await app.objectPoolManager.registerConfigByPath('hpBar','battleCommon/prefab/commonHp')
+    }
     /**初始化英雄角色*/
     public async initHero(){ 
         const playNode = await app.loadResMgr.loadAsset<Prefab>(

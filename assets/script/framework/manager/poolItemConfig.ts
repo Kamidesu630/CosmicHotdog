@@ -59,8 +59,8 @@ export class PoolItemConfig {
     public maxCount: number = 50;
 
     @property({
-        displayName: "数据接收方法",
-        tooltip: "spawnAndInit 传参时调用的方法名，默认 initUI。"
+        displayName: "脚本类名",
+        tooltip: "预热或实例化时自动挂载到根节点的脚本类名，例如：HpBar。留空表示不自动挂脚本。"
     })
-    public initMethod: string = "initUI";
+    public scriptName: string = "";
 }
