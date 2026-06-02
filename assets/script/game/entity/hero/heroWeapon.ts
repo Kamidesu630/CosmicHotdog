@@ -35,7 +35,7 @@ export class HeroWeapon extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
@@ -63,7 +63,7 @@ export class HeroWeapon extends BaseWindow {
      * 切换武器
      * @param weaponId 武器ID字符串
      */
-    public switchWeapon(weaponId: string): void {
+    public switchWeapon(weaponId: string) {
         
     }
 
@@ -75,11 +75,28 @@ export class HeroWeapon extends BaseWindow {
         return 0;
     }
 
+    /** 当前武器是否完成攻击冷却 */
+    public canAttack(): boolean {
+        if (this.currentWeaponScript) {
+            return this.currentWeaponScript.isAttackable;
+        }
+        return false;
+    }
+
     /**对目标进行攻击*/
     public attackTarget(target: Node) {
         if (this.currentWeaponScript){
-            this.currentWeaponScript.shootByTargetNode(target);
+            return this.currentWeaponScript.shootByTargetNode(target);
         }
+        return false;
+    }
+
+    /**对指定世界坐标进行攻击*/
+    public attackWorldPosition(worldPosition: Vec3) {
+        if (this.currentWeaponScript){
+            return this.currentWeaponScript.shoot(worldPosition);
+        }
+        return false;
     }
     
 

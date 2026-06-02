@@ -1,6 +1,5 @@
-import { _decorator, Component, instantiate, Node, Prefab, Quat, Vec3 } from 'cc';
+import { _decorator } from 'cc';
 import { HeroAnimation } from './heroAnimation';
-import { HeroEventType } from './heroEvent';
 import { HeroStats } from './heroStats';
 import { HeroWeapon } from './heroWeapon';
 import { HeroBattle } from './heroBattle';
@@ -87,9 +86,8 @@ export class HeroController extends BaseWindow {
     /** 单位唯一编号 */
     private _unitId: number = 0;
 
-    private _isMoving = false;
-    /** 如果当前已经在跑动/跑步攻击状态，则延迟切换，否则立即切换 */
-    private _pendingRunStatus: HeroStatus | null = null;
+    /** 攻击动画状态锁，锁定期间禁止被移动/待机状态覆盖 */
+    private _attackAnimationLocked: boolean = false;
 
     constructor(){
         super();
@@ -97,18 +95,13 @@ export class HeroController extends BaseWindow {
         this.views['damagePos'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
 
     public addListener(){
         app.combatData.heroData.node = this.node;
-
-        app.notification.on(HeroEventType.HERO_RUN, this.onHeroRun, this);
-        app.notification.on(HeroEventType.HERO_STAND, this.onHeroStand, this);
-        app.notification.on(HeroEventType.HERO_ATTACK, this.onHeroAttack, this);
-        app.notification.on(HeroEventType.HERO_RUN_ATTACK, this.onHeroRunAttack, this);
 
         this.initScript();
         this.setStatus(HeroStatus.STAND);
@@ -150,7 +143,7 @@ export class HeroController extends BaseWindow {
     }
 
     /** 注册英雄单位 */
-    private registerUnit(): void {
+    private registerUnit() {
         const runtime = app.combatData.unitRegistrySystem.registerUnit(
             this.node,
             BattleUnitType.HERO,
@@ -164,56 +157,14 @@ export class HeroController extends BaseWindow {
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
-    private _scheduleRunStatus(status: HeroStatus) {
-        if (this._status === HeroStatus.RUN || this._status === HeroStatus.RUN_ATTACK) {
-            // 先清除已有的延迟
-            this.unschedule(this._applyPendingStatus);
-            // 记录待切换状态
-            this._pendingRunStatus = status;
-            // 延迟 0.1 秒后执行（摇杆模式防抖）
-            this.scheduleOnce(this._applyPendingStatus, 0.1);
-        } else {
-            // 直接切换
-            this.setStatus(status);
+    /** 进入攻击状态，由战斗逻辑统一请求 */
+    public enterAttackState(isMovingAttack: boolean) {
+        this._attackAnimationLocked = true;
+        if (isMovingAttack) {
+            this.setStatus(HeroStatus.RUN_ATTACK);
+            return;
         }
-    }
-
-    private _applyPendingStatus() {
-        if (this._pendingRunStatus !== null) {
-            this.setStatus(this._pendingRunStatus);
-            this._pendingRunStatus = null;
-        }
-    }
-
-    /** 监听到英雄跑动事件 */
-    private onHeroRun() {
-        this._isMoving = true;
-        this._scheduleRunStatus(HeroStatus.RUN);
-    }
-
-    /** 监听到英雄站立事件 */
-    private onHeroStand() {
-        this._isMoving = false;
-        // 清掉延迟的跑动切换
-        this.unschedule(this._applyPendingStatus);
-        this._pendingRunStatus = null;
-
-        this.setStatus(HeroStatus.STAND);
-    }
-
-    /** 监听到英雄攻击事件 */
-    private onHeroAttack() {
-        this._isMoving = false;
-        // 同样清理延迟
-        this.unschedule(this._applyPendingStatus);
-        this._pendingRunStatus = null;
-
         this.setStatus(HeroStatus.ATTACK);
-    }
-    /** 监听到英雄跑步攻击事件 */
-    private onHeroRunAttack() {
-        this._isMoving = true;
-        this._scheduleRunStatus(HeroStatus.RUN_ATTACK);
     }
 
     /**
@@ -241,6 +192,43 @@ export class HeroController extends BaseWindow {
                 this.heroAnimationScript.playRunShootAnimation();
                 break;
         }
+    }
+
+    protected update(dt: number) {
+        this.refreshBaseState();
+    }
+
+    /** 非攻击阶段统一刷新基础状态，避免多处脚本互相抢状态 */
+    private refreshBaseState() {
+        if (!this.heroMoveScript || !this.heroBattleScript) {
+            return;
+        }
+
+        if (this._attackAnimationLocked || this.heroBattleScript.isWaitingShootEvent) {
+            return;
+        }
+
+        const isMoving = this.heroMoveScript.isMoving;
+        if (isMoving) {
+            this.setStatus(HeroStatus.RUN);
+            return;
+        }
+
+        this.setStatus(HeroStatus.STAND);
+    }
+    /** 当前状态只读访问 */
+    public get status(): HeroStatus {
+        return this._status;
+    }
+
+    /** 当前是否处于攻击动画锁定中 */
+    public get isAttackAnimationLocked(): boolean {
+        return this._attackAnimationLocked;
+    }
+
+    /** 攻击动画播放完成后解除状态锁 */
+    public unlockAttackAnimation() {
+        this._attackAnimationLocked = false;
     }
 
     protected onDestroy(): void {

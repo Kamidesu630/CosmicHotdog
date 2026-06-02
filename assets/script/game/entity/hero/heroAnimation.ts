@@ -1,5 +1,6 @@
-import { _decorator, Animation, Component, AnimationState, SkeletalAnimation, Node, ParticleSystem, instantiate, AnimationClip, sp } from 'cc';
+import { _decorator, Node, sp } from 'cc';
 import { HeroEventType } from './heroEvent';
+import { HeroController } from './heroController';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -44,14 +45,20 @@ export class HeroAnimation extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
     public addListener(){
         this._animationComponent = this.node.getComponent(sp.Skeleton)!;
         this._animationComponent.setEventListener((entry, event) => {
-            
+            if (typeof event === 'number') {
+                return;
+            }
+            this.onAnimationEvent(event);
+        });
+        this._animationComponent.setCompleteListener((entry) => {
+            this.onAnimationComplete(entry);
         });
         // app.notification.on(HeroEventType.HERO_SWITCH_WEAPON, this.playUpgradeEffect, this);
 
@@ -74,13 +81,42 @@ export class HeroAnimation extends BaseWindow {
     /** 播放站立攻击动画 */
     public playAttackAnimation() {
         this._isMoving = false;
-        this._animationComponent.setAnimation(1, this.ANIM_ATTACK, true);
+        this._animationComponent.setAnimation(1, this.ANIM_ATTACK, false);
     }
 
     /**播放跑步射击动画*/
     public playRunShootAnimation(){
         this._isMoving = true;
-        this._animationComponent.setAnimation(1, this.ANIM_RUN_ATTACK, true);
+        this._animationComponent.setAnimation(1, this.ANIM_RUN_ATTACK, false);
+    }
+
+    /** 监听 Spine 攻击事件，到开火帧后通知战斗层真正发弹 */
+    private onAnimationEvent(event: sp.spine.Event) {
+        const eventName = event.data.name;
+        if (eventName === 'attack_on' || eventName === 'attack_run') {
+            app.notification.emit(HeroEventType.HERO_SHOOT_START, eventName);
+        }
+    }
+
+    /** 攻击动画播放完成后恢复到基础状态，等待下一轮冷却 */
+    private onAnimationComplete(entry: sp.spine.TrackEntry) {
+        if (entry.trackIndex !== 1) {
+            return;
+        }
+
+        const animation = entry.animation;
+        if (!animation) {
+            return;
+        }
+
+        const animationName = animation.name;
+        if (animationName !== this.ANIM_ATTACK && animationName !== this.ANIM_RUN_ATTACK) {
+            return;
+        }
+
+        const heroController = app.combatData.heroData.node.getComponent(HeroController);
+
+        heroController.unlockAttackAnimation();
     }
 
 

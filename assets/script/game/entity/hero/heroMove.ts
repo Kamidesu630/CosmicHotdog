@@ -1,5 +1,4 @@
-import { _decorator, Animation, Component, instantiate, Node, Prefab, Quat, SkeletalAnimation, Vec2, Vec3 } from 'cc';
-import { HeroEventType } from './heroEvent';
+import { _decorator, Vec3 } from 'cc';
 import { HeroStats } from './heroStats';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -17,15 +16,10 @@ export class HeroMove extends BaseWindow {
      * - 读取全局摇杆输入（含力度）并映射到世界 XZ 方向；
      * - 基于 `HeroStats.moveSpeed` 进行动态速度计算；
      * - 可选使用 `NavMeshMgr.getClosestPoint` 做位置吸附，避免走出网格；
-     * - 在移动/停止/战斗切换时广播对应的 `HeroEventType` 事件。
+     * - 仅维护移动输入事实与实际位移，不负责动画状态切换。
      */
     /** 是否正在移动 */
     private _isMoving: boolean = false;
-
-    /**攻击状态*/
-    private _isBattle: boolean = false;
-
-    private _lastBattleState: boolean = false;
 
     /** 是否处于暂停（GAME_PAUSE）状态 */
     private _isPaused: boolean = false;
@@ -42,30 +36,18 @@ export class HeroMove extends BaseWindow {
         this.views["heroAnim"] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
 
     public addListener(){
-        app.notification.on(HeroEventType.HERO_ENTER_BATTLE, this.onEnterBattle, this);
-        app.notification.on(HeroEventType.HERO_EXIT_BATTLE, this.onExitBattle, this);
-        // app.notification.on(AppEventType.GAME_MONSTER_KILL, this.onExitBattle, this);
         app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
     }
 
     update(deltaTime: number) {
         this.execute(deltaTime);
-    }
-
-    /**监听玩家进入战斗状态*/
-    private onEnterBattle(){
-        this._isBattle = true;
-    }
-    /**监听玩家退出战斗状态*/
-    private onExitBattle(){
-        this._isBattle = false;
     }
 
     /** 暂停与恢复 */
@@ -80,40 +62,22 @@ export class HeroMove extends BaseWindow {
      * @param deltaTime 帧间隔时间
      */
     public execute(deltaTime: number) {
+        if (this._isPaused) {
+            this._isMoving = false;
+            return;
+        }
+
         // 从模型中取出“含力度”的原始方向向量（长度 ∈ [0,1]）
         const moveDir = app.combatData.joystickData.joystickRawDir;
         const isInput = moveDir && moveDir.length() > 0.01;
 
-        // 玩家进入/退出移动状态时发送一次事件，避免重复
         if (isInput) {
-            if (!this._isMoving) {
-                this._isMoving = true;
-                app.notification.emit(
-                    this._isBattle ? HeroEventType.HERO_RUN_ATTACK : HeroEventType.HERO_RUN
-                );
-            } else {
-                // 如果中途战斗状态切换，发对应跑动事件
-                if (this._isBattle && !this._lastBattleState) {
-                    app.notification.emit(HeroEventType.HERO_RUN_ATTACK);
-                } else if (!this._isBattle && this._lastBattleState) {
-                    app.notification.emit(HeroEventType.HERO_RUN);
-                }
-            }
-
+            this._isMoving = true;
             // 真正调用移动逻辑
             this.executeMove(deltaTime, moveDir);
         } else {
-            // 松开摇杆后，若之前在移动，则触发站立或战斗站立
-            if (this._isMoving) {
-                this._isMoving = false;
-                app.notification.emit(
-                    this._isBattle ? HeroEventType.HERO_ATTACK : HeroEventType.HERO_STAND
-                );
-            }
+            this._isMoving = false;
         }
-
-        // 记录本帧战斗状态，用于下次对比
-        this._lastBattleState = this._isBattle;
     }
 
 
@@ -199,7 +163,7 @@ export class HeroMove extends BaseWindow {
     }
 
     /** 判断目标本地坐标对应的世界位置是否可移动 */
-    private _canMoveToWorld(localPos: Vec3): boolean {
+    private _canMoveToWorld(localPos: Vec3) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (!pathfindingSystems) {
             return true;
@@ -216,11 +180,16 @@ export class HeroMove extends BaseWindow {
     }
 
     /** 应用玩家位置并同步到单位注册表缓存 */
-    private _applyHeroPosition(localPos: Vec3): void {
+    private _applyHeroPosition(localPos: Vec3) {
         this.node.setPosition(localPos);
         this.node.getWorldPosition(this._heroWorldPosition);
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 当前是否处于移动输入状态 */
+    public get isMoving(): boolean {
+        return this._isMoving;
     }
 
 
