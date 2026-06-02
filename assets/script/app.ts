@@ -32,7 +32,7 @@ class App{
     /**全局常用函数*/
     private _globalFunc!:GlobalFunc;
 
-    /**特效控制器*/
+    /**对象池管理器*/
     private _objectPoolManager!:ObjectPoolManager;
 
     /**通用模型*/
@@ -67,6 +67,7 @@ class App{
         this._commonModel = new CommonModel();
         this._combatData = new CombatData();
         this._dataConfig = DataConfig.instance;
+        this._objectPoolManager = new ObjectPoolManager();
 
         this._globalFunc = new GlobalFunc();
 
@@ -145,13 +146,9 @@ class App{
     public get globalFunc(){
         return this._globalFunc;
     }
-    /**获取特效控制器*/
+    /**获取对象池管理器*/
     public get objectPoolManager(){
         return this._objectPoolManager;
-    }
-    /**设置特效控制器（由 AppBoot 通过 getComponent 赋值）*/
-    public set objectPoolManager(value: ObjectPoolManager){
-        this._objectPoolManager = value;
     }
 
     /**获取多语言管理器（便捷访问）*/

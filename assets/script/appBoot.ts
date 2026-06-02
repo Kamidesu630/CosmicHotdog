@@ -25,16 +25,11 @@ export class AppBoot extends BaseSceneBoot {
     private async initOnce(){
         console.log(this.name,`===== initOnce =====`);
 
-        // //设置常驻节点
-        // let persistRootNode:any = director.getScene().getChildByName('persistRootNode')
-        // director.addPersistRootNode(persistRootNode);
-
         app.initBeforeAgree();
 
         //初始化
         app.init();
         app.audioMgr = this.node.getComponent(AudioMgr);
-        app.objectPoolManager = this.node.getComponent(ObjectPoolManager);
         app.audioMgr.initSettingControl();
 
         /** 启动阶段先加载配置表并缓存到全局 app.dataConfig */

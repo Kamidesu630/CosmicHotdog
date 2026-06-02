@@ -20,6 +20,7 @@
  * - registerConfigByPath：运行时通过资源路径加载 Prefab 后注册对象池配置
  * - spawnAndInit：从对象池取出节点，若池为空则实例化，并自动把业务数据分发到节点脚本
  * - recycle：将节点回收到对象池；若超过最大容量则直接销毁
+ * - clearAllPools：清空对象池缓存节点、后台预热队列与运行时缓存；可选连配置一起清空
  *
  * 设计约束：
  * - 当前只负责对象池本身，不处理粒子播放逻辑
@@ -99,6 +100,8 @@ export class ObjectPoolManager extends Component {
     private _warmQueue: Array<() => void> = [];
     /** 分帧预热任务是否正在执行 */
     private _isWarmQueueRunning = false;
+    /** 分帧预热队列版本号，用于中断旧任务 */
+    private _warmQueueVersion = 0;
 
     /**
      * 初始化：构建配置映射
@@ -269,6 +272,37 @@ export class ObjectPoolManager extends Component {
         pool.put(node);
     }
 
+    /**
+     * 清空整个对象池运行时数据
+     *
+     * @param clearConfigs 是否连配置一起清空
+     *
+     * 作用：
+     * - 销毁所有已回收到池中的缓存节点
+     * - 清空后台分帧预热队列，停止继续装填
+     * - 重置运行时缓存，避免场景切换后继续持有旧引用
+     * - 可选清空当前配置，适用于彻底重建对象池的场景
+     */
+    public clearAllPools(clearConfigs: boolean = false) {
+        for (const pool of this._pools.values()) {
+            pool.clear();
+        }
+
+        this._pools.clear();
+        this._warmQueue.length = 0;
+        this._warmQueueVersion++;
+        this._isWarmQueueRunning = false;
+        this._animationCache = new WeakMap();
+
+        if (clearConfigs) {
+            this.poolItemConfigs.length = 0;
+            this._configMap.clear();
+            return;
+        }
+
+        this._buildConfigMap();
+    }
+
     // ==================== 私有方法 ====================
 
     private _ensurePool(key: PoolItemKey) {
@@ -297,7 +331,7 @@ export class ObjectPoolManager extends Component {
         }
 
         if (!this._isWarmQueueRunning) {
-            this._runWarmQueue();
+            this._runWarmQueue(this._warmQueueVersion);
         }
     }
 
@@ -362,10 +396,10 @@ export class ObjectPoolManager extends Component {
      * - 全局串行消费预热队列
      * - 每次只处理一个实例，处理完等待下一帧再继续
      */
-    private async _runWarmQueue() {
+    private async _runWarmQueue(queueVersion: number) {
         this._isWarmQueueRunning = true;
 
-        while (this._warmQueue.length > 0) {
+        while (this._warmQueue.length > 0 && this._warmQueueVersion === queueVersion) {
             const warmTask = this._warmQueue.shift();
             if (warmTask) {
                 warmTask();
@@ -373,7 +407,9 @@ export class ObjectPoolManager extends Component {
             await this._waitNextFrame();
         }
 
-        this._isWarmQueueRunning = false;
+        if (this._warmQueueVersion === queueVersion) {
+            this._isWarmQueueRunning = false;
+        }
     }
 
     /**
