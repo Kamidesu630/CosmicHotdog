@@ -1,5 +1,6 @@
 import { _decorator, Color, Node, UITransform, Vec3, Sprite } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import app from '../../../app';
 
 const { ccclass } = _decorator;
 
@@ -25,6 +26,12 @@ export class HpBar extends BaseWindow {
     /** 血条类型 */
     private _type: HpBarType = HpBarType.ENEMY;
 
+    /**倒计时*/
+    private _countDown: number = 0;
+
+    /**血条持续时间*/
+    private _hideTime: number = 3;
+
     constructor() {
         super();
 
@@ -49,24 +56,13 @@ export class HpBar extends BaseWindow {
     }
 
     public addListener() {
+        this.updateHideTime();
         this._applyStyle();
         this.refreshHp(this._curHp, this._maxHp);
-    }
+        this.updatePos();
 
-    /**
-     * 绑定目标
-     */
-    public bind(target: Node, type: HpBarType, maxHp: number, curHp?: number) {
-        this._target = target;
-        this._type = type;
-        this._maxHp = Math.max(1, maxHp);
-        this._curHp = Math.max(0, curHp ?? maxHp);
-        this._offset = this._getDefaultOffset(type);
-;
-        this._applyStyle();
-        this.refreshHp(this._curHp, this._maxHp);
-
-        this.node.active = true;
+        this.views["bg"].active = true;
+        this.views["fill"].active = true;
     }
 
     /**
@@ -96,12 +92,18 @@ export class HpBar extends BaseWindow {
      * 每帧跟随目标
      */
     protected update(dt: number): void {
-        if (!this._target || !this._target.isValid) {
-            this.hide();
+        this._countDown -= dt;
+
+        if (!this._target || !this._target.isValid || this._countDown <= 0) {
+            this.reset();
             return;
         }
 
-        const targetWorldPos = this._target.worldPosition;
+        this.updatePos();
+    }
+    /**更新坐标*/
+    public updatePos() {
+        const targetWorldPos = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(this._target);
         this.node.setWorldPosition(
             targetWorldPos.x + this._offset.x,
             targetWorldPos.y + this._offset.y,
@@ -109,22 +111,28 @@ export class HpBar extends BaseWindow {
         );
     }
 
-    /**
-     * 隐藏血条
-     */
-    public hide() {
-        this._target = null;
-        this.node.active = false;
+
+    /**更新隐藏时间*/
+    public updateHideTime() {
+        this._countDown = this._hideTime;
     }
+
 
     /**
      * 回收前重置
      */
     public reset() {
+        this.views["bg"].active = false;
+        this.views["fill"].active = false;
+
+        const nodeData = app.combatData.unitRegistrySystem.getUnitByNode(this._target);
+        nodeData.stats.recycleHpUi();
+
         this._target = null;
         this._curHp = 1;
         this._maxHp = 1;
-        this.node.active = false;
+
+        app.objectPoolManager.recycle('hpBar', this.node);
     }
 
     /**
@@ -158,7 +166,7 @@ export class HpBar extends BaseWindow {
                 return new Vec3(0, 90, 0);
 
             case HpBarType.ENEMY:
-                return new Vec3(0, 70, 0);
+                return new Vec3(0, 90, 0);
 
             default:
                 return new Vec3(0, 70, 0);

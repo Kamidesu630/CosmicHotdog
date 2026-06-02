@@ -1,8 +1,8 @@
 import { _decorator, Component, CCFloat, CCInteger, Node, Prefab, instantiate, Vec3, Enum, Animation, CCBoolean } from 'cc';
 import app from '../../../app';
-import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { EnemyController } from './enemyController';
+import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 
 
 const { ccclass, property } = _decorator;
@@ -36,7 +36,7 @@ export class EnemyStats extends BaseWindow {
     private _currentHp: number;
 
     /**最大生命值*/
-    private _maxHp: number;
+    private maxHealth: number;
 
     /**碰撞半径*/
     private _size: number;
@@ -44,14 +44,12 @@ export class EnemyStats extends BaseWindow {
     /**伤害*/
     private _attack: number;
 
-    /**上次播放近战音效的时间戳（毫秒）*/
-    private _lastMeleeSoundTime: number = 0;
-
-    /**近战音效冷却时间（毫秒）*/
-    private readonly _meleeSoundCooldown: number = 250; // 0.5秒
 
     /**状态机脚本*/
     enemyController: EnemyController = null;
+
+    /**血条激活节点*/
+    public hpUiNode: {node: Node, script: any} = null;
 
 
     constructor(){
@@ -61,7 +59,7 @@ export class EnemyStats extends BaseWindow {
     /**
      * @description: 初始化，由框架自动调用
      */
-    public initUI(data?: any): void {
+    public initUI(data?: any){
         super.initUI();
         this.addListener();
     }
@@ -77,28 +75,17 @@ export class EnemyStats extends BaseWindow {
         this.enemyData = data[String(enemyId)];
         
         this._speed = this.enemyData.speed;
-        this._maxHp = this.enemyData.health;
+        this.maxHealth = this.enemyData.health;
         this._attack = this.enemyData.attack;
         this._attackInterval = this.enemyData.attackInterval;
         this._chaseRange = this.enemyData.chaseRange;
         this._attackRange = this.enemyData.attackRange;
 
-        this._currentHp = this._maxHp;
-    }
-
-    /**命中判断*/
-    public hitTest(id: string, damage: number,blade?:boolean) {
-        // 检查音效冷却时间
-        const now = Date.now();
-        if (now - this._lastMeleeSoundTime >= this._meleeSoundCooldown) {
-            this._lastMeleeSoundTime = now;
-        }
-
-        this.updateHp(damage);
+        this._currentHp = this.maxHealth;
     }
 
     /**血量更新*/
-    public async updateHp(damage: number) {
+    public async takeDamage(damage: number) {
         // 更新血量
         this.currentHp = this._currentHp - damage;
 
@@ -108,8 +95,27 @@ export class EnemyStats extends BaseWindow {
             //     this._rewardDropped = true;
             //     this.dropReward();
             // }
-            // 通知击杀
-            // app.notification.emit(AppEventType.GAME_MONSTER_KILL, this.node.uuid, this.monsterDamage);
+        }
+    }
+
+    /**显示血条*/
+    private async showHpUi() { 
+        if(!this.hpUiNode){
+            const data = {
+            target: this.node,
+            type: HpBarType.ENEMY,
+            maxHp: this.maxHealth,
+            curHp: this.currentHp,
+            }
+            const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar',data,app.combatData.worldRoot.uiRoot);
+            this.hpUiNode = {
+                node: hpUiNode,
+                script: hpUiNode.getComponent(HpBar),
+            };
+        }
+        else{
+            this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
+            this.hpUiNode.script.updateHideTime();
         }
     }
 
@@ -117,14 +123,19 @@ export class EnemyStats extends BaseWindow {
     /**更新血量*/
     set currentHp(val: number) {
         this._currentHp = val;
-        // app.notification.emit(AppEventType.GAME_UPDATE_MONSTER_HP, this.node.uuid,this._currentHp, this.maxHp);
+        this.showHpUi();
     }
 
     /**
      * 重置状态
      */
-    public resetStats(): void {
-        this.currentHp = this._maxHp;
+    public resetStats(){
+        this.currentHp = this.maxHealth;
+    }
+
+    /**重置血条ui*/
+    public recycleHpUi() {
+        this.hpUiNode = null;
     }
 
     /**死亡掉落奖励*/
@@ -145,7 +156,7 @@ export class EnemyStats extends BaseWindow {
      * 获取最大血量
      */
     public get maxHp(): number {
-        return this._maxHp;
+        return this.maxHealth;
     }
     /**
      * 获取攻击力

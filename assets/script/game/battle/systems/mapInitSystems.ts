@@ -18,6 +18,7 @@ export class MapInitSystems extends BaseWindow {
         this.views['entityRoot'] = null;
         this.views['bulletRoot'] = null;
         this.views['effectRoot'] = null;
+        this.views['uiRoot'] = null;
 
         this.views['enemy'] = null;
     }
@@ -38,6 +39,7 @@ export class MapInitSystems extends BaseWindow {
             entityRoot: this.views['entityRoot'],
             bulletRoot: this.views['bulletRoot'],
             effectRoot: this.views['effectRoot'],
+            uiRoot: this.views['uiRoot'],
         };
         let mapData:any = app.dataConfig.getTable("mapData");
         const mapId = '1';
@@ -56,13 +58,13 @@ export class MapInitSystems extends BaseWindow {
         this.initUnitRegistrySystem();
         this.initHero();
         this.initMapPathfindingSystems();
-
+        this.loadObjectPool();
     }
 
     /**对象池预热*/
     public async loadObjectPool(){
         //动态预加载血条
-        await app.objectPoolManager.registerConfigByPath('hpBar','battleCommon/prefab/commonHp')
+        await app.objectPoolManager.registerConfigByPath('hpBar','prefab/commonUi/hpBar',20,60,'battleCommon','HpBar');
     }
     /**初始化英雄角色*/
     public async initHero(){ 

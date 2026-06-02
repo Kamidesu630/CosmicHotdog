@@ -8,6 +8,6 @@
     "attackRange": 50,
     "attackInterval": 1,
     "chaseRange": 250,
-    "health": 10
+    "health": 100
   }
 }

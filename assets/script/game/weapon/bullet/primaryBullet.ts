@@ -110,19 +110,6 @@ export class PrimaryBullet extends bulletBase {
     }
 
     /**
-     * 取得单位命中判定坐标
-     * @param runtime 单位运行时缓存
-     */
-    private _getRuntimeHitPosition(runtime: BattleUnitRuntime) {
-        if (runtime.damagePos) {
-            runtime.damagePos.getWorldPosition(this._targetPosition);
-            return;
-        }
-
-        runtime.node.getWorldPosition(this._targetPosition);
-    }
-
-    /**
      * 命中敌方单位后的处理
      * @param runtime 被命中的单位
      */
@@ -160,21 +147,7 @@ export class PrimaryBullet extends bulletBase {
      * @param runtime 被命中的单位
      */
     private _dealDamageToRuntime(runtime: BattleUnitRuntime) {
-        if (!runtime.stats) {
-            throw new Error('[PrimaryBullet] 命中单位缺少 stats 脚本，无法结算伤害');
-        }
-
-        if (typeof runtime.stats.hitTest === 'function') {
-            runtime.stats.hitTest(runtime.node.uuid, this.attack);
-            return;
-        }
-
-        if (typeof runtime.stats.takeDamage === 'function') {
-            runtime.stats.takeDamage(this.attack);
-            return;
-        }
-
-        throw new Error('[PrimaryBullet] 命中单位缺少 hitTest 或 takeDamage 接口');
+        runtime.stats.takeDamage(this.attack);
     }
 
     /**

@@ -1,8 +1,7 @@
 import { _decorator, Component, CCFloat, CCInteger, Node, Animation, instantiate, Vec3 } from 'cc';
 import app from '../../../app';
-import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { HeroEventType } from './heroEvent';
+import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 
 
 const { ccclass, property } = _decorator;
@@ -38,70 +37,31 @@ export class HeroStats extends BaseWindow {
     /**受击闪红动画*/
     private _flashRed: Animation = null;
 
+    /**血条激活节点*/
+    public hpUiNode: {node: Node, script: any} = null;
+
     constructor(){
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
 
     public addListener(){
         this.initHeroAttribute();
-
-        // 初始化生命值
-        this.currentHp = this.maxHealth;
-
-        // // 治疗事件监听
-        // app.notification.on(HeroEventType.HERO_HEAL, this.heal, this);
-
-        // // 受击闪红动画初始化
-        // this._flashRed = this.node.getComponent(Animation);
-
-        // // 初始化血条UI
-        // this.initHpUi();
-
-        // app.notification.emit(HeroEventType.HERO_HP_UPDATE, this._currentHealth, this.maxHealth);
     }
 
     /**初始化英雄属性*/
     public initHeroAttribute(){ 
         this.speed = this.heroData.speed;
         this.maxHealth = this.heroData.health;
+
+        // 初始化生命值
+        this._currentHealth = this.maxHealth;
     }
 
-    /**
-     * 初始化血条UI
-     */
-    public async initHpUi(){
-        // let followUi: Node = null;
-        // followUi = await app.effectManager.spawn('hp_ui');
-
-        // if(app.commonModel.uiRoot.common.getChildByName("hpRoot")){
-        //    followUi.parent = app.commonModel.uiRoot.common.getChildByName("hpRoot");
-        // }
-        // else{
-        //     const commonRoot = app.commonModel.uiRoot.common;
-        //     const clone = instantiate(commonRoot);
-        //     clone.name = "hpRoot";
-        //     clone.parent = commonRoot;
-        //     followUi.parent = clone;
-        // }
-
-        // const scriptHp = followUi.getComponent(FollowHp);
-        // scriptHp.target = this.node;
-        // scriptHp.code = this.node.uuid;
-        // scriptHp.isPlayer = true;
-
-        // let date = {
-        //     target: this.node,
-        //     offset: this.hpUiOffset,
-        // }
-
-        // scriptHp.initUI(date);
-        // this.currentHp = this.maxHealth;
-    }
 
     /** 是否已经死亡 */
     public get isDead(): boolean {
@@ -112,14 +72,35 @@ export class HeroStats extends BaseWindow {
      * 造成伤害
      * @param damage 被伤害的数值
      */
-    public takeDamage(damage: number): void {
+    public async takeDamage(damage: number){
         
         this.currentHp = this._currentHealth - damage;
         // this.hitFlashRed(); // 播放受击闪红动画
-
+        
         if (this._currentHealth <= 0) {
             // this.currentHp = 0;
             // this.onDeath();
+        }
+    }
+    
+    /**显示血条*/
+    private async showHpUi() { 
+        if(!this.hpUiNode){
+            const data = {
+            target: this.node,
+            type: HpBarType.PLAYER,
+            maxHp: this.maxHealth,
+            curHp: this.currentHp,
+            }
+            const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar',data,app.combatData.worldRoot.uiRoot);
+            this.hpUiNode = {
+                node: hpUiNode,
+                script: hpUiNode.getComponent(HpBar),
+            };
+        }
+        else{
+            this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
+            this.hpUiNode.script.updateHideTime();
         }
     }
 
@@ -127,7 +108,7 @@ export class HeroStats extends BaseWindow {
      * 回血（不能超过最大生命值）
      * @param amount 回复的血量
      */
-    public heal(amount: number): void {
+    public heal(amount: number){
         const newHp = this._currentHealth + amount;
         this.currentHp = Math.min(newHp, this.maxHealth);
     }
@@ -135,7 +116,7 @@ export class HeroStats extends BaseWindow {
     /**
      * 角色死亡逻辑
      */
-    private onDeath(): void {
+    private onDeath(){
         if(this._isDeathEvent) return;
         this._isDeathEvent = true;
     }
@@ -143,7 +124,7 @@ export class HeroStats extends BaseWindow {
     /**
      * 重置英雄状态
      */
-    public resetStats(): void {
+    public resetStats() {
         this.currentHp = this.maxHealth;
     }
 
@@ -152,15 +133,17 @@ export class HeroStats extends BaseWindow {
      */
     set currentHp(val: number) {
         this._currentHealth = val;
-        // // 发出血量更新事件，附带当前血量和最大血量
-        // app.notification.emit(HeroEventType.HERO_HP_UPDATE, this._currentHealth, this.maxHealth);
-        // // 发出玩家血条更新事件（用于 FollowHp 组件）
-        // app.notification.emit(AppEventType.GAME_UPDATE_PLAYER_HP, this.node.uuid, this._currentHealth, this.maxHealth);
+        this.showHpUi();
     }
 
     /**获得血量*/
     public get currentHp(): number {
         return this._currentHealth;
+    }
+
+    /**重置血条ui*/
+    public recycleHpUi() {
+        this.hpUiNode = null;
     }
 
     /**受击闪红*/
