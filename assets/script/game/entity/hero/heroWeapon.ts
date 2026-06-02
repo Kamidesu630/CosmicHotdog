@@ -8,18 +8,23 @@ import { PrimaryWeapon } from '../../weapon/primaryWeapon';
 const { ccclass, property } = _decorator;
 
 /**
- * HeroWeapon - 英雄武器管理器（全新架构）
+ * HeroWeapon - 英雄武器门面
  *
- * 用途：
- * - 管理 weaponNode 下的所有武器子节点
- * - 根据 weaponId 激活/隐藏武器节点
- * - 调用当前激活武器的 WeaponScript.shoot()
- * - 更新攻击范围显示和相机FOV
+ * 用途
+ * - 根据英雄当前装备信息初始化实际武器脚本；
+ * - 对战斗层统一提供武器相关查询与开火接口，屏蔽具体武器实现差异；
+ * - 作为 `HeroBattle` 与具体武器脚本之间的中间层，避免战斗逻辑直接依赖具体武器类型。
  *
- * 架构说明：
- * - 所有武器预挂载在 weaponNode 下
- * - 每个武器节点挂载 WeaponScript + WeaponConfig
- * - 通过激活/隐藏节点切换武器（无需动态加载）
+ * 当前实现说明
+ * - 当前版本没有采用“预挂载多个武器节点再切换显示”的方案；
+ * - 当前仅在初始化时，根据 `heroData.useWeapon` 动态挂载一个运行时武器脚本；
+ * - `weaponId === 1` 时挂载 `PrimaryWeapon`，并注入当前英雄的阵营编号。
+ *
+ * 当前对外能力
+ * - `getCurrentWeaponAttackRange()`：提供当前武器攻击范围，供索敌与脱锁判定使用；
+ * - `canAttack()`：提供当前武器冷却状态，供战斗层判断是否允许起手攻击；
+ * - `attackTarget(target)`：对指定目标节点开火；
+ * - `attackWorldPosition(worldPosition)`：对指定世界坐标开火，用于攻击起手后目标脱锁时保底发射。
  */
 @ccclass('HeroWeapon')
 export class HeroWeapon extends BaseWindow {

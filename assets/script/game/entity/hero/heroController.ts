@@ -15,37 +15,28 @@ const { ccclass, property } = _decorator;
  *
  * 用途
  * - 作为玩家单位的组合与中枢：装配/初始化移动(HeroMove)、战斗(HeroBattle)、数值(HeroStats)、武器(HeroWeapon)、动画(HeroAnimation)等；
- * - 统一维护英雄状态机（站立/跑动/攻击/跑攻），并基于事件与输入进行切换；
- * - 负责创建显示类 UI（如悬浮数值 FollowUi）。
+ * - 统一维护英雄状态机（站立/跑动/攻击/跑攻），避免移动、战斗、动画脚本互相抢状态；
+ * - 作为当前唯一的状态决策入口：平时根据移动事实刷新 `RUN/STAND`，攻击时根据战斗请求进入 `ATTACK/RUN_ATTACK`。
  *
- * 使用方法
- * - 将本组件挂在英雄根节点上；在 Inspector 绑定 `heroAnimation`（子节点）；
- * - 由 `AppBoot.initScript()` 调用 `initUI()` 完成装配；
- * - 外部通过 `HeroEventType` 事件驱动状态切换（如 HERO_RUN/HERO_ATTACK 等）。
+ * 当前职责拆分
+ * - `HeroMove`：只负责摇杆输入、实际位移、朝向翻转，并输出 `isMoving` 这一移动事实；
+ * - `HeroBattle`：只负责索敌、攻击范围判断、武器冷却判断，以及攻击起手后的开火事件等待；
+ * - `HeroAnimation`：只负责播放 Spine 动画，并在攻击帧发出 `HERO_SHOOT_START`；
+ * - `HeroController`：统一决定当前应播放的英雄状态动画，并维护攻击动画锁。
  *
- * 示例化流程（ASCII）：
+ * 当前攻击流程
+ * 1. `HeroBattle` 索敌成功，确认目标在攻击范围内，且武器冷却完成；
+ * 2. `HeroBattle` 调用 `enterAttackState(...)` 请求进入 `ATTACK` 或 `RUN_ATTACK`；
+ * 3. `HeroController` 加上攻击动画锁，切换到对应攻击动画；
+ * 4. `HeroAnimation` 在 Spine 攻击事件帧发出 `HERO_SHOOT_START`；
+ * 5. `HeroBattle` 收到事件后，按本轮缓存的目标或目标坐标真正发射子弹；
+ * 6. 攻击动画完整播放结束后，`HeroAnimation` 只负责解锁；
+ * 7. `HeroController.update()` 在非锁定状态下，根据 `HeroMove.isMoving` 自动恢复到 `RUN` 或 `STAND`。
  *
- * 事件来源：
- *   Joystick → HeroMove → emit(HERO_RUN / HERO_STAND / HERO_RUN_ATTACK)
- *   AutoTarget → HeroBattle → emit(HERO_ENTER_BATTLE / HERO_EXIT_BATTLE / HERO_SHOOT_START)
- *
- * 状态机：
- *
- *     (HERO_STAND)          (HERO_RUN)
- *   RUN <--------- STAND  ------------>
- *    |               |                 
- *    | (HERO_RUN_ATTACK)              
- *    v               |                 
- *  RUN_ATTACK  ----->| (松开且在战斗中 -> HERO_ATTACK)
- *    |                                   
- *    | (松开) -> HERO_STAND              
- *    v                                   
- *  ATTACK  --(动画结束回调)--> STAND
- *
- * 说明：
- * - HeroMove 在“进入/退出移动”瞬间只发一次事件；
- * - 处于战斗中（HERO_ENTER_BATTLE）且松开摇杆时，会进入 ATTACK；
- * - 攻击动画结束回调内回到 STAND，交由 HeroBattle/输入再次驱动。
+ * 状态控制规则
+ * - 攻击动画播放期间启用攻击动画锁，禁止被 `RUN/STAND` 覆盖；
+ * - `RUN` 与 `STAND` 不再由移动脚本直接发事件驱动，而是由总控统一轮询移动事实得出；
+ * - 一旦攻击已经起手，即使目标在开火帧前脱锁，本轮也会按缓存坐标发出子弹，避免空挥。
  */
 /**
  * 英雄状态枚举
@@ -130,6 +121,7 @@ export class HeroController extends BaseWindow {
         // 初始化英雄索敌逻辑
         this.heroBattleScript = this.node.addComponent(HeroBattle);
         this.heroBattleScript.heroWeaponScript = this.heroWeaponScript;
+        this.heroBattleScript.heroControllerScript = this;
         this.heroBattleScript.initUI();
 
         if(this.heroStatsScript){

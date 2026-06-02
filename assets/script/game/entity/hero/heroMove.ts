@@ -13,7 +13,7 @@ export class HeroMove extends BaseWindow {
      * HeroMove - 英雄移动控制
      *
      * 用途
-     * - 读取全局摇杆输入（含力度）并映射到世界 XZ 方向；
+     * - 读取全局摇杆输入（含力度）并映射到世界 XY 方向；
      * - 基于 `HeroStats.moveSpeed` 进行动态速度计算；
      * - 可选使用 `NavMeshMgr.getClosestPoint` 做位置吸附，避免走出网格；
      * - 仅维护移动输入事实与实际位移，不负责动画状态切换。

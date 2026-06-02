@@ -6,6 +6,28 @@ import app from '../../../app';
 import { HeroController } from './heroController';
 const { ccclass, property } = _decorator;
 
+/**
+ * HeroBattle - 英雄战斗驱动
+ *
+ * 用途
+ * - 负责玩家自动索敌、攻击范围判定、脱锁清理；
+ * - 负责武器冷却检查，并在满足条件时请求 `HeroController` 进入攻击状态；
+ * - 负责等待 Spine 攻击事件，在命中开火帧时真正通知武器发射子弹；
+ * - 负责缓存本轮攻击起手时的目标快照，避免目标在前摇期间脱锁后出现空挥无子弹。
+ *
+ * 当前职责边界
+ * - 不负责移动与待机动画切换，这部分统一交给 `HeroController`；
+ * - 不直接驱动普通 `RUN/STAND` 状态，只在攻击起手时调用 `enterAttackState(...)`；
+ * - 不直接播放动画，只消费 `HERO_SHOOT_START` 事件并完成真正的开火。
+ *
+ * 当前攻击流程
+ * 1. 每帧执行 `autoTargetLock()`，没有目标时自动索敌；
+ * 2. 找到目标后，持续检测目标是否有效、是否仍在武器攻击范围内；
+ * 3. 冷却完成后缓存本轮攻击目标与目标坐标，并请求总控进入攻击动画；
+ * 4. 等待 `HeroAnimation` 在 Spine 攻击事件帧发出 `HERO_SHOOT_START`；
+ * 5. 收到事件后优先对缓存目标开火；若目标已失效，则退回到缓存坐标发射这一发子弹；
+ * 6. 当目标死亡、失活或跑出攻击范围时，清空当前锁定目标并退出战斗状态。
+ */
 @ccclass('HeroBattle')
 export class HeroBattle extends BaseWindow {
     /**锁定目标*/
@@ -13,6 +35,9 @@ export class HeroBattle extends BaseWindow {
 
     /**关联武器脚本*/
     public heroWeaponScript:HeroWeapon = null;
+
+    /**关联控制器*/
+    public heroControllerScript: HeroController = null;
 
     /** 当前是否正在等待攻击动画开火事件 */
     private _isWaitingShootEvent: boolean = false;
@@ -123,12 +148,7 @@ export class HeroBattle extends BaseWindow {
             return;
         }
 
-        const heroController = this.node.getComponent(HeroController);
-        if (!heroController) {
-            throw new Error('[HeroBattle] 英雄节点缺少 HeroController，无法切换攻击动画');
-        }
-
-        if (heroController.isAttackAnimationLocked) {
+        if (this.heroControllerScript.isAttackAnimationLocked) {
             return;
         }
 
@@ -138,7 +158,7 @@ export class HeroBattle extends BaseWindow {
 
         this.cachePendingShootData();
         this._isWaitingShootEvent = true;
-        heroController.enterAttackState(heroController.heroMoveScript.isMoving);
+        this.heroControllerScript.enterAttackState(this.heroControllerScript.heroMoveScript.isMoving);
     }
 
     /** 攻击动画命中开火帧时，真正执行一次发弹 */
@@ -157,17 +177,10 @@ export class HeroBattle extends BaseWindow {
         }
 
         this.clearPendingShootData();
-        if (!shootResult) {
-            throw new Error('[HeroBattle] 攻击动画事件已触发，但武器未成功发射子弹');
-        }
     }
 
     /** 缓存本轮攻击起手时的目标快照，保证挥出动作后至少发出这一发子弹 */
     private cachePendingShootData() {
-        if (!this.target || !this.target.isValid || !this.target.active) {
-            throw new Error('[HeroBattle] 缓存攻击目标失败：当前没有可用目标');
-        }
-
         this._pendingShootTarget = this.target;
         const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this.target);
         damagePos.getWorldPosition(this._pendingShootWorldPosition);
