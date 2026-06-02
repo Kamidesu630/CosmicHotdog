@@ -59,7 +59,7 @@ export class ObjectPoolManager extends Component {
      *
      * 使用方法：在编辑器中右键组件标题 -> 重置
      */
-    resetInEditor(): void {
+    resetInEditor() {
         if (this.poolItemConfigs.length === 0) {
             this.poolItemConfigs = this._createDefaultConfigs();
         }
@@ -72,7 +72,7 @@ export class ObjectPoolManager extends Component {
      * - 生成编辑器示例项
      * - 仅用于初始化默认展示，不参与动态注册流程
      */
-    private _createDefaultConfigs(): PoolItemConfig[] {
+    private _createDefaultConfigs() {
         const configs: Array<{ desc: string; key: string; warm: number; max: number }> = [
             { desc: "金币", key: "gold", warm: 20, max: 300 },
         ];
@@ -111,11 +111,11 @@ export class ObjectPoolManager extends Component {
      * - 由 AppBoot 调用
      * - 或在 onLoad 中自动调用
      */
-    public init(): void {
+    public init() {
         this._buildConfigMap();
     }
 
-    protected onLoad(): void {
+    protected onLoad() {
         this._buildConfigMap();
     }
 
@@ -126,13 +126,11 @@ export class ObjectPoolManager extends Component {
      * - 只处理当前 poolItemConfigs 中有效的 key + prefab 配置
      * - 对缺失 prefab 的配置输出警告，便于排查
      */
-    private _buildConfigMap(): void {
+    private _buildConfigMap() {
         this._configMap.clear();
         for (const config of this.poolItemConfigs) {
             if (config.key && config.prefab) {
                 this._configMap.set(config.key, config);
-            } else if (config.key && !config.prefab) {
-                console.warn(`[ObjectPoolManager] 配置项 "${config.key}" 缺少预制体`);
             }
         }
     }
@@ -151,36 +149,33 @@ export class ObjectPoolManager extends Component {
      * - 注册成功后可立即通过 key 使用 spawnAndInit
      * - 若 warmCount 大于 0，会自动进入后台分帧预热队列
      */
-    public registerConfig(key: PoolItemKey, prefab: Prefab, warmCount: number = 0, maxCount: number = 50, initMethod: string = "initUI"): void {
+    public registerConfig(key: PoolItemKey, prefab: Prefab, warmCount: number = 0, maxCount: number = 50, initMethod: string = "initUI") {
         const safeKey = key.trim();
         if (!safeKey) {
-            throw new Error('[ObjectPoolManager] registerConfig: key 不能为空');
+            return;
         }
         if (!prefab) {
-            throw new Error(`[ObjectPoolManager] registerConfig: prefab 不能为空, key=${safeKey}`);
+            return;
         }
-        if (this._configMap.has(safeKey)) {
-            throw new Error(`[ObjectPoolManager] registerConfig: key 已存在, key=${safeKey}`);
-        }
-        if (warmCount < 0) {
-            throw new Error(`[ObjectPoolManager] registerConfig: warmCount 不能小于 0, key=${safeKey}`);
-        }
-        if (maxCount <= 0) {
-            throw new Error(`[ObjectPoolManager] registerConfig: maxCount 必须大于 0, key=${safeKey}`);
+        const safeWarmCount = Math.max(0, warmCount);
+        const safeMaxCount = Math.max(1, maxCount);
+        const safeInitMethod = initMethod.trim() || "initUI";
+        let config = this._configMap.get(safeKey);
+        if (!config) {
+            config = new PoolItemConfig();
+            this.poolItemConfigs.push(config);
         }
 
-        const config = new PoolItemConfig();
         config.key = safeKey;
         config.prefab = prefab;
-        config.warmCount = warmCount;
-        config.maxCount = maxCount;
-        config.initMethod = initMethod.trim();
+        config.warmCount = safeWarmCount;
+        config.maxCount = safeMaxCount;
+        config.initMethod = safeInitMethod;
 
-        this.poolItemConfigs.push(config);
         this._configMap.set(safeKey, config);
 
-        if (warmCount > 0) {
-            this._enqueueWarmTasks(safeKey, prefab, warmCount);
+        if (safeWarmCount > 0) {
+            this._enqueueWarmTasks(safeKey, prefab, safeWarmCount);
         }
     }
 
@@ -198,12 +193,11 @@ export class ObjectPoolManager extends Component {
      * - 先通过 LoadResMgr 加载 Prefab
      * - 再复用 registerConfig 完成配置注册与后台预热
      */
-    public async registerConfigByPath(key: PoolItemKey, prefabPath: string, warmCount: number = 0, maxCount: number = 50, bundleName: string = "", initMethod: string = "initUI"): Promise<void> {
+    public async registerConfigByPath(key: PoolItemKey, prefabPath: string, warmCount: number = 0, maxCount: number = 50, bundleName: string = "", initMethod: string = "initUI") {
         const safePath = prefabPath.trim();
         if (!safePath) {
-            throw new Error(`[ObjectPoolManager] registerConfigByPath: prefabPath 不能为空, key=${key}`);
+            return;
         }
-
         const prefab = await app.loadResMgr.loadAsset<Prefab>(safePath, Prefab, bundleName);
         this.registerConfig(key, prefab, warmCount, maxCount, initMethod);
     }
@@ -222,16 +216,13 @@ export class ObjectPoolManager extends Component {
      * - 自动设置父节点、位置、激活状态
      * - 自动调用配置中的 initMethod，把 data 分发给节点组件
      */
-    public async spawnAndInit(key: PoolItemKey,data?: any,parent?:Node, position?:Vec3,): Promise<Node> {
+    public async spawnAndInit(key: PoolItemKey,data?: any,parent?:Node, position?:Vec3,) {
         const pool = this._ensurePool(key);
         let node: Node;
         if (pool.size() > 0) {
             node = pool.get();
         } else {
             const config = this._configMap.get(key);
-            if (!config || !config.prefab) {
-                throw new Error(`[ObjectPoolManager] spawnAndInit: 未找到配置, key=${key}`);
-            }
             node = instantiate(config.prefab);
         }
 
@@ -256,7 +247,7 @@ export class ObjectPoolManager extends Component {
      * - 若对象池已达到最大容量，则不回池而是直接销毁
      * - 否则禁用节点并放回对象池，供下次复用
      */
-    public recycle(key: PoolItemKey, node: Node): void {
+    public recycle(key: PoolItemKey, node: Node) {
         if (!node) return;
 
         const config = this._configMap.get(key);
@@ -280,7 +271,7 @@ export class ObjectPoolManager extends Component {
 
     // ==================== 私有方法 ====================
 
-    private _ensurePool(key: PoolItemKey): NodePool {
+    private _ensurePool(key: PoolItemKey) {
         let pool = this._pools.get(key);
         if (!pool) {
             pool = new NodePool();
@@ -296,7 +287,7 @@ export class ObjectPoolManager extends Component {
      * - 把同步实例化拆散到多帧执行
      * - 减少一次性装填大量对象时的主线程尖峰
      */
-    private _enqueueWarmTasks(key: PoolItemKey, prefab: Prefab, warmCount: number): void {
+    private _enqueueWarmTasks(key: PoolItemKey, prefab: Prefab, warmCount: number) {
         for (let i = 0; i < warmCount; i++) {
             this._warmQueue.push(() => {
                 const pool = this._ensurePool(key);
@@ -317,7 +308,7 @@ export class ObjectPoolManager extends Component {
      * - 优先调用配置指定的方法名
      * - 若未命中且方法名不是 onPoolSpawn，则回退尝试 onPoolSpawn
      */
-    private _dispatchInitData(key: PoolItemKey, node: Node, data?: any): void {
+    private _dispatchInitData(key: PoolItemKey, node: Node, data?: any) {
         const config = this._configMap.get(key);
         let methodName = "initUI";
         if (config) {
@@ -350,7 +341,7 @@ export class ObjectPoolManager extends Component {
      * - 依次尝试节点上的组件
      * - 某个组件存在目标方法且调用成功后，立即返回成功
      */
-    private _tryCallMethod(target: Component, methodName: string, arg?: any): boolean {
+    private _tryCallMethod(target: Component, methodName: string, arg?: any) {
         const callable = (target as any)[methodName];
         if (typeof callable !== "function") {
             return false;
@@ -371,15 +362,14 @@ export class ObjectPoolManager extends Component {
      * - 全局串行消费预热队列
      * - 每次只处理一个实例，处理完等待下一帧再继续
      */
-    private async _runWarmQueue(): Promise<void> {
+    private async _runWarmQueue() {
         this._isWarmQueueRunning = true;
 
         while (this._warmQueue.length > 0) {
             const warmTask = this._warmQueue.shift();
-            if (!warmTask) {
-                throw new Error('[ObjectPoolManager] _runWarmQueue: 预热任务不存在');
+            if (warmTask) {
+                warmTask();
             }
-            warmTask();
             await this._waitNextFrame();
         }
 
@@ -392,8 +382,8 @@ export class ObjectPoolManager extends Component {
      * 作用：
      * - 复用 Cocos 的 scheduleOnce 把后续预热任务延后到下一帧
      */
-    private _waitNextFrame(): Promise<void> {
-        return new Promise((resolve) => {
+    private _waitNextFrame() {
+        return new Promise<void>((resolve) => {
             this.scheduleOnce(() => {
                 resolve();
             }, 0);
@@ -407,7 +397,7 @@ export class ObjectPoolManager extends Component {
      * - 回收前清理动画播放状态
      * - 避免对象复用时继承上一次的播放进度
      */
-    private _stopAllAnimations(node: Node): void {
+    private _stopAllAnimations(node: Node) {
         if (!node) return;
 
         let anim = this._animationCache.get(node);
