@@ -18,19 +18,10 @@ const { ccclass, property } = _decorator;
  * │ key                 │ 说明                                     │ warm │ max  │
  * ├─────────────────────┼──────────────────────────────────────────┼──────┼──────┤
  * │ VFX_Character_bullet│ 子弹受击表现                             │  20  │  40  │
- * │ JDAM                │ 曲射炮弹                                 │  20  │  50  │
- * │ hitJDAM             │ 曲射炮弹爆炸表现                         │  20  │  40  │
- * │ gold                │ 金币                                     │  20  │ 300  │
- * │ yellowBullet        │ 黄色子弹                                 │  60  │ 250  │
- * │ VFX_Character_gun   │ 枪口火焰表现                             │  60  │ 250  │
- * │ VFX_Prop_upgrade    │ 升级表现                                 │   2  │   5  │
- * │ hp_ui               │ 跟随血条 UI                              │  15  │ 200  │
- * │ VFX_Arrow           │ 引导系统小箭头                           │  25  │  64  │
  * │ VFX_Arrow_big       │ 引导系统大箭头                           │   2  │   5  │
  * └─────────────────────┴──────────────────────────────────────────┴──────┴──────┘
  */
-// 兼容说明：ccclass 名称保留旧值，避免历史序列化数据失效。
-@ccclass('EffectConfigItem')
+@ccclass('PoolItemConfig')
 export class PoolItemConfig {
     @property({
         displayName: "中文备注",
@@ -72,13 +63,4 @@ export class PoolItemConfig {
         tooltip: "spawnAndInit 传参时调用的方法名，默认 initUI。"
     })
     public initMethod: string = "initUI";
-
-    @property({
-        displayName: "回收前方法",
-        tooltip: "recycle 回收前调用的方法名。留空表示不调用。"
-    })
-    public recycleMethod: string = "";
 }
-
-// 兼容旧导入名：import { EffectConfigItem } from './effectConfigItem'
-export { PoolItemConfig as EffectConfigItem };

@@ -39,14 +39,8 @@ export class AppBoot extends BaseSceneBoot {
 
         /** 启动阶段先加载配置表并缓存到全局 app.dataConfig */
         await app.dataConfig.init();
-        
-        // 【第一阶段】快速预热 1/4 数量的对象池实例（每帧10个实例，确保基础资源可用）
-        await app.objectPoolManager.preloadMinimal(10);
 
         this.initInteract();
-
-        // 【第二阶段】后台缓慢预热剩余 3/4 数量（每帧1个，非阻塞）
-        app.objectPoolManager.preloadRemaining(1);
     }
 
     //加载完成时执行

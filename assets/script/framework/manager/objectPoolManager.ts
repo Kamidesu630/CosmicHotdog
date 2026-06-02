@@ -1,44 +1,46 @@
 /**
  * ObjectPoolManager - 全局对象池管理器（组件版）
  *
- * 重构说明：
- * - 从纯代码类改为 Component，支持编辑器可视化配置
- * - 移除硬编码配置，改为拖拽预制体 + 自定义参数
- * - 通过 AppBoot 初始化时赋值：app.objectPoolMgr = this.node.getComponent(ObjectPoolManager)
+ * 当前职责：
+ * - 管理对象池配置映射
+ * - 支持编辑器静态配置对象池
+ * - 支持运行时动态注册对象池
+ * - 提供对象创建与回收能力
+ * - 注册时按帧后台预热，避免一次性实例化造成卡顿
  *
  * 用法示例：
  * 1) 在场景中创建节点并挂载 ObjectPoolManager 组件
- * 2) 在编辑器中配置 poolItemConfigs 数组（拖拽预制体、设置 key、预加载数量等）
+ * 2) 在编辑器中配置 poolItemConfigs 数组，或运行时调用 registerConfig / registerConfigByPath 注册
  * 3) AppBoot 中初始化：app.objectPoolMgr = this.node.getComponent(ObjectPoolManager)
- * 4) 代码中使用：
- *    const bullet = await app.objectPoolMgr.spawnAndInit('bullet_yellow', { speed: 20 });
- *    app.objectPoolMgr.recycle('bullet_yellow', bullet);
+ * 4) 通过 spawnAndInit 创建对象，通过 recycle 回收到对象池
+ *
+ * 公开接口说明：
+ * - init：初始化配置映射，通常由启动流程调用一次
+ * - registerConfig：运行时直接使用 Prefab 注册对象池配置，可指定预热数量与最大容量
+ * - registerConfigByPath：运行时通过资源路径加载 Prefab 后注册对象池配置
+ * - spawnAndInit：从对象池取出节点，若池为空则实例化，并自动把业务数据分发到节点脚本
+ * - recycle：将节点回收到对象池；若超过最大容量则直接销毁
+ *
+ * 设计约束：
+ * - 当前只负责对象池本身，不处理粒子播放逻辑
+ * - 预热默认走后台分帧装填，每帧处理一个实例
  */
-import { _decorator, Component, Node, NodePool, Prefab, Vec3, instantiate, Animation, ParticleSystem } from 'cc';
-import { PoolItemConfig } from './effectConfigItem';
+import { _decorator, Component, Node, NodePool, Vec3, instantiate, Animation, Prefab } from 'cc';
 import app from '../../app';
+import { PoolItemConfig } from './poolItemConfig';
 
 const { ccclass, property } = _decorator;
 
 type PoolItemKey = string;
 
-interface PlayOptions {
-    /** 指定父节点（默认挂到 app.combatData.sceneNodeSave） */
-    parent?: Node;
-    /** 以世界坐标放置 */
-    worldPosition?: Vec3;
-    /** 跟随某个节点播放 */
-    attachTo?: Node;
-    /** 强制回收延时（毫秒） */
-    reuseDurationMs?: number;
-    /** 播放完成、回收前触发 */
-    onComplete?: () => void;
-}
-
 @ccclass('ObjectPoolManager')
 export class ObjectPoolManager extends Component {
     /**
      * 对象池配置列表（预制体需手动拖拽）
+     *
+     * 用途：
+     * - 配置编辑器内静态对象池内容
+     * - 启动时由 init / onLoad 构建为运行时 Map
      *
      * 提示：首次添加组件后，可右键组件标题选择"重置"来填充预设配置
      */
@@ -49,25 +51,26 @@ export class ObjectPoolManager extends Component {
     })
     public poolItemConfigs: PoolItemConfig[] = [];
 
-    /** 兼容旧字段：历史序列化数据可能写在 effectConfigs 中 */
-    @property({
-        type: [PoolItemConfig],
-        visible: false
-    })
-    public effectConfigs: PoolItemConfig[] = [];
-
     /**
      * 编辑器重置时调用：填充预设配置项
+     *
+     * 作用：
+     * - 方便首次挂载组件时快速生成示例配置
+     *
      * 使用方法：在编辑器中右键组件标题 -> 重置
      */
     resetInEditor(): void {
-        if (this._getConfigList().length === 0) {
+        if (this.poolItemConfigs.length === 0) {
             this.poolItemConfigs = this._createDefaultConfigs();
         }
     }
 
     /**
      * 创建预设配置项（预制体为空，需手动拖拽）
+     *
+     * 作用：
+     * - 生成编辑器示例项
+     * - 仅用于初始化默认展示，不参与动态注册流程
      */
     private _createDefaultConfigs(): PoolItemConfig[] {
         const configs: Array<{ desc: string; key: string; warm: number; max: number }> = [
@@ -90,38 +93,42 @@ export class ObjectPoolManager extends Component {
     /** 配置映射：key -> PoolItemConfig（运行时构建，加速查找） */
     private _configMap: Map<PoolItemKey, PoolItemConfig> = new Map();
 
-    /** 记录每个对象池键已预热的实例数量 */
-    private _loadedCount: Map<PoolItemKey, number> = new Map();
-
     /** 组件缓存：避免频繁 getComponent */
-    private _particleCache: WeakMap<Node, ParticleSystem | null> = new WeakMap();
     private _animationCache: WeakMap<Node, Animation | null> = new WeakMap();
-    private _particlesCache: WeakMap<Node, ParticleSystem[]> = new WeakMap();
-    private _particlesInChildrenCache: WeakMap<Node, ParticleSystem[]> = new WeakMap();
-    /** 节点树是否包含粒子/动画组件缓存（用于回收阶段按需重置，避免无效递归） */
-    private _hasParticleInTreeCache: WeakMap<Node, boolean> = new WeakMap();
-    private _hasAnimationInTreeCache: WeakMap<Node, boolean> = new WeakMap();
+    /** 分帧预热任务队列 */
+    private _warmQueue: Array<() => void> = [];
+    /** 分帧预热任务是否正在执行 */
+    private _isWarmQueueRunning = false;
 
     /**
      * 初始化：构建配置映射
-     * 由 AppBoot 调用，或在 onLoad 中自动调用
+     *
+     * 作用：
+     * - 将编辑器中的数组配置转成运行时 Map
+     * - 供后续 spawnAndInit / recycle 快速查找
+     *
+     * 调用时机：
+     * - 由 AppBoot 调用
+     * - 或在 onLoad 中自动调用
      */
     public init(): void {
-        this._upgradeLegacyConfigField();
         this._buildConfigMap();
     }
 
     protected onLoad(): void {
-        this._upgradeLegacyConfigField();
         this._buildConfigMap();
     }
 
     /**
      * 构建配置映射：将数组转为 Map，加速运行时查找
+     *
+     * 作用：
+     * - 只处理当前 poolItemConfigs 中有效的 key + prefab 配置
+     * - 对缺失 prefab 的配置输出警告，便于排查
      */
     private _buildConfigMap(): void {
         this._configMap.clear();
-        for (const config of this._getConfigList()) {
+        for (const config of this.poolItemConfigs) {
             if (config.key && config.prefab) {
                 this._configMap.set(config.key, config);
             } else if (config.key && !config.prefab) {
@@ -131,136 +138,102 @@ export class ObjectPoolManager extends Component {
     }
 
     /**
-     * 快速预热：加载 1/4 数量的对象实例（启动时使用）
-     * @param instancesPerFrame 每帧创建的实例数量
-     */
-    public async preloadMinimal(instancesPerFrame: number = 10): Promise<void> {
-        const warmTasks: Array<() => Promise<void>> = [];
-
-        for (const config of this._getConfigList()) {
-            if (!config.key || !config.prefab) continue;
-
-            const minWarm = Math.ceil(config.warmCount / 4);
-            if (minWarm > 0) {
-                for (let i = 0; i < minWarm; i++) {
-                    warmTasks.push(async () => {
-                        const pool = this._ensurePool(config.key);
-                        const node = instantiate(config.prefab);
-                        pool.put(node);
-
-                        const loaded = this._loadedCount.get(config.key) || 0;
-                        this._loadedCount.set(config.key, loaded + 1);
-                    });
-                }
-            }
-        }
-
-        await this._runTasksInChunks(warmTasks, instancesPerFrame);
-        // console.log(`[ObjectPoolManager] 快速预热完成，已加载 ${warmTasks.length} 个实例`);
-    }
-
-    /**
-     * 后台缓慢预热：加载剩余 3/4 数量的对象实例
-     * @param instancesPerFrame 每帧创建的实例数量
-     */
-    public async preloadRemaining(instancesPerFrame: number = 1): Promise<void> {
-        const warmTasks: Array<() => Promise<void>> = [];
-
-        for (const config of this._getConfigList()) {
-            if (!config.key || !config.prefab) continue;
-
-            const loaded = this._loadedCount.get(config.key) || 0;
-            const remaining = config.warmCount - loaded;
-
-            if (remaining > 0) {
-                for (let i = 0; i < remaining; i++) {
-                    warmTasks.push(async () => {
-                        const pool = this._ensurePool(config.key);
-                        const node = instantiate(config.prefab);
-                        pool.put(node);
-
-                        const currentLoaded = this._loadedCount.get(config.key) || 0;
-                        this._loadedCount.set(config.key, currentLoaded + 1);
-                    });
-                }
-            }
-        }
-
-        if (warmTasks.length > 0) {
-            // console.log(`[ObjectPoolManager] 开始后台预热剩余 ${warmTasks.length} 个实例...`);
-            await this._runTasksInChunks(warmTasks, instancesPerFrame);
-            // console.log(`[ObjectPoolManager] 后台预热完成`);
-        }
-    }
-
-    /**
-     * 完整预热：一次性加载所有配置的预热数量
-     * @param instancesPerFrame 每帧创建的实例数量
-     */
-    public async preloadDefaults(instancesPerFrame: number = 10): Promise<void> {
-        const warmTasks: Array<() => Promise<void>> = [];
-
-        for (const config of this._getConfigList()) {
-            if (!config.key || !config.prefab || config.warmCount <= 0) continue;
-
-            for (let i = 0; i < config.warmCount; i++) {
-                warmTasks.push(async () => {
-                    const pool = this._ensurePool(config.key);
-                    const node = instantiate(config.prefab);
-                    pool.put(node);
-                });
-            }
-        }
-
-        await this._runTasksInChunks(warmTasks, instancesPerFrame);
-    }
-
-    /**
-     * 指定键预热
+     * 运行时注册对象池配置
+     *
      * @param key 对象池键名
-     * @param count 预热数量
+     * @param prefab 预制体资源
+     * @param warmCount 预热数量
+     * @param maxCount 最大容量
+     * @param initMethod 初始化方法名
+     *
+     * 作用：
+     * - 在代码运行期间动态补充新的对象池配置
+     * - 注册成功后可立即通过 key 使用 spawnAndInit
+     * - 若 warmCount 大于 0，会自动进入后台分帧预热队列
      */
-    public async warm(key: PoolItemKey, count: number): Promise<void> {
-        const config = this._configMap.get(key);
-        if (!config || !config.prefab) {
-            throw new Error(`[ObjectPoolManager] warm: 未找到配置, key=${key}`);
+    public registerConfig(key: PoolItemKey, prefab: Prefab, warmCount: number = 0, maxCount: number = 50, initMethod: string = "initUI"): void {
+        const safeKey = key.trim();
+        if (!safeKey) {
+            throw new Error('[ObjectPoolManager] registerConfig: key 不能为空');
+        }
+        if (!prefab) {
+            throw new Error(`[ObjectPoolManager] registerConfig: prefab 不能为空, key=${safeKey}`);
+        }
+        if (this._configMap.has(safeKey)) {
+            throw new Error(`[ObjectPoolManager] registerConfig: key 已存在, key=${safeKey}`);
+        }
+        if (warmCount < 0) {
+            throw new Error(`[ObjectPoolManager] registerConfig: warmCount 不能小于 0, key=${safeKey}`);
+        }
+        if (maxCount <= 0) {
+            throw new Error(`[ObjectPoolManager] registerConfig: maxCount 必须大于 0, key=${safeKey}`);
         }
 
-        const pool = this._ensurePool(key);
-        for (let i = 0; i < count; i++) {
-            const node = instantiate(config.prefab);
-            pool.put(node);
+        const config = new PoolItemConfig();
+        config.key = safeKey;
+        config.prefab = prefab;
+        config.warmCount = warmCount;
+        config.maxCount = maxCount;
+        config.initMethod = initMethod.trim();
+
+        this.poolItemConfigs.push(config);
+        this._configMap.set(safeKey, config);
+
+        if (warmCount > 0) {
+            this._enqueueWarmTasks(safeKey, prefab, warmCount);
         }
     }
 
     /**
-     * 取出实例：从对象池获取；若池为空则实例化新节点
+     * 按资源路径动态注册对象池配置
+     *
      * @param key 对象池键名
-     * @returns Node 可复用节点实例
+     * @param prefabPath 预制体路径
+     * @param warmCount 预热数量
+     * @param maxCount 最大容量
+     * @param bundleName 资源包名，留空表示从 resources 加载
+     * @param initMethod 初始化方法名
+     *
+     * 作用：
+     * - 先通过 LoadResMgr 加载 Prefab
+     * - 再复用 registerConfig 完成配置注册与后台预热
      */
-    public async spawn(key: PoolItemKey): Promise<Node> {
-        const pool = this._ensurePool(key);
-        if (pool.size() > 0) {
-            return pool.get();
+    public async registerConfigByPath(key: PoolItemKey, prefabPath: string, warmCount: number = 0, maxCount: number = 50, bundleName: string = "", initMethod: string = "initUI"): Promise<void> {
+        const safePath = prefabPath.trim();
+        if (!safePath) {
+            throw new Error(`[ObjectPoolManager] registerConfigByPath: prefabPath 不能为空, key=${key}`);
         }
 
-        const config = this._configMap.get(key);
-        if (!config || !config.prefab) {
-            throw new Error(`[ObjectPoolManager] spawn: 未找到配置, key=${key}`);
-        }
-
-        return instantiate(config.prefab);
+        const prefab = await app.loadResMgr.loadAsset<Prefab>(safePath, Prefab, bundleName);
+        this.registerConfig(key, prefab, warmCount, maxCount, initMethod);
     }
 
     /**
      * 取出实例并自动分发初始化数据到业务脚本
+     *
      * @param key 对象池键名
      * @param data 业务数据
      * @param parent 父节点
      * @param position 节点位置
+     *
+     * 作用：
+     * - 优先从对象池复用节点
+     * - 若池中没有可用节点，则按配置直接实例化
+     * - 自动设置父节点、位置、激活状态
+     * - 自动调用配置中的 initMethod，把 data 分发给节点组件
      */
     public async spawnAndInit(key: PoolItemKey,data?: any,parent?:Node, position?:Vec3,): Promise<Node> {
-        const node = await this.spawn(key);
+        const pool = this._ensurePool(key);
+        let node: Node;
+        if (pool.size() > 0) {
+            node = pool.get();
+        } else {
+            const config = this._configMap.get(key);
+            if (!config || !config.prefab) {
+                throw new Error(`[ObjectPoolManager] spawnAndInit: 未找到配置, key=${key}`);
+            }
+            node = instantiate(config.prefab);
+        }
 
         node.parent = parent ?? app.uiMgr.topWindowNode;
         position 
@@ -273,36 +246,18 @@ export class ObjectPoolManager extends Component {
     }
 
     /**
-     * 同步取出实例（仅当池中有实例时）
-     * @param key 对象池键名
-     * @returns Node | null
-     */
-    public spawnSync(key: PoolItemKey): Node | null {
-        const pool = this._ensurePool(key);
-        if (pool.size() > 0) {
-            return pool.get();
-        }
-
-        const config = this._configMap.get(key);
-        if (!config || !config.prefab) {
-            console.warn(`[ObjectPoolManager] spawnSync: 未找到配置, key=${key}`);
-            return null;
-        }
-
-        return instantiate(config.prefab);
-    }
-
-    /**
      * 回收实例到对象池
+     *
      * @param key 对象池键名
      * @param node 待回收的节点
-     * @param noParticles 是否停止并重置所有粒子系统
-     * @param noAnimation 是否停止所有动画
+     *
+     * 作用：
+     * - 回收前统一停止节点及其子节点上的 Animation
+     * - 若对象池已达到最大容量，则不回池而是直接销毁
+     * - 否则禁用节点并放回对象池，供下次复用
      */
     public recycle(key: PoolItemKey, node: Node): void {
         if (!node) return;
-
-        this._dispatchRecycleHook(key, node);
 
         const config = this._configMap.get(key);
         const pool = this._ensurePool(key);
@@ -314,9 +269,6 @@ export class ObjectPoolManager extends Component {
             return;
         }
 
-        // 停止并重置所有粒子系统
-        this._stopAllParticles(node);
-        
         // 停止所有动画
         this._stopAllAnimations(node);
 
@@ -324,204 +276,6 @@ export class ObjectPoolManager extends Component {
         node.active = false;
         // 放回对象池
         pool.put(node);
-    }
-
-    /**
-     * 一次性播放对象并自动回收
-     * @param key 对象池键名
-     * @param opts 播放选项
-     */
-    public async playOneShot(key: PoolItemKey, opts: PlayOptions = {}): Promise<void> {
-        const node = await this.spawn(key);
-        const parent = opts.parent 
-        if (parent) parent.addChild(node);
-
-        if (opts.worldPosition) {
-            node.setWorldPosition(opts.worldPosition);
-        }
-        if (opts.attachTo) {
-            node.setWorldPosition(opts.attachTo.getWorldPosition());
-        }
-
-        node.active = true;
-
-        // 播放粒子
-        if (this._canUseParticleSystem()) {
-            let particle = this._particleCache.get(node);
-            if (particle === undefined) {
-                particle = node.getComponent(ParticleSystem);
-                this._particleCache.set(node, particle);
-            }
-            if (particle) {
-                particle.play();
-            }
-        }
-
-        // 播放动画
-        let anim = this._animationCache.get(node);
-        if (anim === undefined) {
-            anim = node.getComponent(Animation);
-            this._animationCache.set(node, anim);
-        }
-        if (anim && anim.defaultClip) {
-            anim.play(anim.defaultClip.name);
-        }
-
-        const recycleDelayMs = this._estimateRecycleMs(node, opts.reuseDurationMs);
-        await this._delay(recycleDelayMs);
-        this.recycle(key, node);
-        if (opts.onComplete) opts.onComplete();
-    }
-
-    /**
-     * 播放对象（简化版）
-     * @param key 对象池键名
-     * @param node 参考节点（用于确定位置）
-     * @param scale 节点缩放
-     * @param PosY Y轴偏移
-     * @param isParent 是否挂载到参考节点下
-     */
-    public async playPooledNode(key: string, node: Node, scale?: Vec3, PosY?: number, isParent?: boolean): Promise<void> {
-        const worldPos = node.getWorldPosition().clone();
-        const pooledNode = await this.spawn(key);
-
-        if (isParent) {
-            node.addChild(pooledNode);
-        }
-        //  else {
-        //     app.combatData?.sceneNodeSave?.addChild(effect);
-        // }
-
-        if (PosY) {
-            pooledNode.setWorldPosition(worldPos.x, worldPos.y + PosY, worldPos.z);
-        } else {
-            pooledNode.setWorldPosition(worldPos);
-        }
-
-        pooledNode.active = true;
-
-        if (scale) {
-            pooledNode.setScale(scale);
-        }
-
-        let particles: ParticleSystem[] = [];
-        if (this._canUseParticleSystem()) {
-            const cached = this._particlesInChildrenCache.get(pooledNode);
-            if (cached === undefined) {
-                particles = pooledNode.getComponentsInChildren(ParticleSystem);
-                this._particlesInChildrenCache.set(pooledNode, particles);
-            } else {
-                particles = cached;
-            }
-        }
-
-        if (particles.length > 0) {
-            let maxDurationSec = 0.1;
-            for (const ps of particles) {
-                if (!ps) continue;
-                ps.play();
-                maxDurationSec = Math.max(maxDurationSec, Math.max(0.1, ps.duration));
-            }
-            const recycleDelayMs = Math.ceil(maxDurationSec * 1000);
-            setTimeout(() => {
-                if (!pooledNode || !pooledNode.isValid) {
-                    return;
-                }
-                this.recycle(key, pooledNode);
-            }, recycleDelayMs);
-        } else {
-            setTimeout(() => {
-                if (!pooledNode || !pooledNode.isValid) {
-                    return;
-                }
-                this.recycle(key, pooledNode);
-            }, 1000);
-        }
-    }
-
-    /**
-     * 播放节点（不回收，仅隐藏）
-     * @param pooledNode 节点
-     */
-    public playNodeNoRecycle(pooledNode: Node): void {
-        pooledNode.active = true;
-
-        let particles: ParticleSystem[] = [];
-        if (this._canUseParticleSystem()) {
-            const cached = this._particlesInChildrenCache.get(pooledNode);
-            if (cached === undefined) {
-                particles = pooledNode.getComponentsInChildren(ParticleSystem);
-                this._particlesInChildrenCache.set(pooledNode, particles);
-            } else {
-                particles = cached;
-            }
-        }
-
-        if (particles.length > 0) {
-            let maxDurationSec = 0.1;
-            for (const ps of particles) {
-                if (!ps) continue;
-                ps.play();
-                maxDurationSec = Math.max(maxDurationSec, Math.max(0.1, ps.duration));
-            }
-            const recycleDelayMs = Math.ceil(maxDurationSec * 1000);
-            setTimeout(() => {
-                if (!pooledNode || !pooledNode.isValid) {
-                    return;
-                }
-                pooledNode.active = false;
-            }, recycleDelayMs);
-        } else {
-            setTimeout(() => {
-                if (!pooledNode || !pooledNode.isValid) {
-                    return;
-                }
-                pooledNode.active = false;
-            }, 1000);
-        }
-    }
-
-    /**
-     * 获取指定 key 的已加载数量
-     */
-    public getLoadedCount(key: PoolItemKey): number {
-        return this._loadedCount.get(key) || 0;
-    }
-
-    /**
-     * 设置指定 key 的已加载数量
-     */
-    public setLoadedCount(key: PoolItemKey, count: number): void {
-        this._loadedCount.set(key, count);
-    }
-
-    /**
-     * 获取指定 key 的对象池当前大小
-     */
-    public getPoolSize(key: PoolItemKey): number {
-        const pool = this._pools.get(key);
-        return pool ? pool.size() : 0;
-    }
-
-    /**
-     * 检查配置是否存在
-     */
-    public hasConfig(key: PoolItemKey): boolean {
-        return this._configMap.has(key);
-    }
-
-    /**
-     * 动态添加配置（运行时）
-     */
-    public addConfig(key: string, prefab: Prefab, warmCount: number = 0, maxCount: number = 50): void {
-        const config = new PoolItemConfig();
-        config.key = key;
-        config.prefab = prefab;
-        config.warmCount = warmCount;
-        config.maxCount = maxCount;
-
-        this.poolItemConfigs.push(config);
-        this._configMap.set(key, config);
     }
 
     // ==================== 私有方法 ====================
@@ -535,22 +289,40 @@ export class ObjectPoolManager extends Component {
         return pool;
     }
 
-    /** 获取当前生效配置列表：优先使用新字段；兼容回退旧字段 */
-    private _getConfigList(): PoolItemConfig[] {
-        return this.poolItemConfigs.length > 0 ? this.poolItemConfigs : this.effectConfigs;
-    }
+    /**
+     * 将预热任务压入全局队列，默认每帧处理一个实例
+     *
+     * 作用：
+     * - 把同步实例化拆散到多帧执行
+     * - 减少一次性装填大量对象时的主线程尖峰
+     */
+    private _enqueueWarmTasks(key: PoolItemKey, prefab: Prefab, warmCount: number): void {
+        for (let i = 0; i < warmCount; i++) {
+            this._warmQueue.push(() => {
+                const pool = this._ensurePool(key);
+                const node = instantiate(prefab);
+                pool.put(node);
+            });
+        }
 
-    /** 升级历史字段数据：将旧字段迁移到新字段，避免运行期重复判断 */
-    private _upgradeLegacyConfigField(): void {
-        if (this.poolItemConfigs.length === 0 && this.effectConfigs.length > 0) {
-            this.poolItemConfigs = this.effectConfigs;
+        if (!this._isWarmQueueRunning) {
+            this._runWarmQueue();
         }
     }
 
-    /** 按配置将 data 分发给节点脚本 */
+    /**
+     * 按配置将 data 分发给节点脚本
+     *
+     * 作用：
+     * - 优先调用配置指定的方法名
+     * - 若未命中且方法名不是 onPoolSpawn，则回退尝试 onPoolSpawn
+     */
     private _dispatchInitData(key: PoolItemKey, node: Node, data?: any): void {
         const config = this._configMap.get(key);
-        const methodName = (config?.initMethod || "initUI").trim();
+        let methodName = "initUI";
+        if (config) {
+            methodName = config.initMethod.trim();
+        }
         if (!methodName) {
             return;
         }
@@ -571,23 +343,13 @@ export class ObjectPoolManager extends Component {
         }
     }
 
-    /** 回收前触发配置脚本钩子 */
-    private _dispatchRecycleHook(key: PoolItemKey, node: Node): void {
-        const config = this._configMap.get(key);
-        const methodName = (config?.recycleMethod || "").trim();
-        if (!methodName) {
-            return;
-        }
-
-        const components = node.components;
-        for (let i = 0; i < components.length; i++) {
-            if (this._tryCallMethod(components[i], methodName)) {
-                return;
-            }
-        }
-    }
-
-    /** 反射调用组件方法，调用失败时不中断流程 */
+    /**
+     * 反射调用组件方法，调用失败时不中断流程
+     *
+     * 作用：
+     * - 依次尝试节点上的组件
+     * - 某个组件存在目标方法且调用成功后，立即返回成功
+     */
     private _tryCallMethod(target: Component, methodName: string, arg?: any): boolean {
         const callable = (target as any)[methodName];
         if (typeof callable !== "function") {
@@ -602,30 +364,49 @@ export class ObjectPoolManager extends Component {
         }
     }
 
-    private _stopAllParticles(node: Node): void {
-        if (!node) return;
+    /**
+     * 后台分帧执行预热任务，避免瞬时实例化卡顿
+     *
+     * 作用：
+     * - 全局串行消费预热队列
+     * - 每次只处理一个实例，处理完等待下一帧再继续
+     */
+    private async _runWarmQueue(): Promise<void> {
+        this._isWarmQueueRunning = true;
 
-        if (this._canUseParticleSystem()) {
-            let particles = this._particlesCache.get(node);
-            if (particles === undefined) {
-                particles = node.getComponents(ParticleSystem);
-                this._particlesCache.set(node, particles as any);
+        while (this._warmQueue.length > 0) {
+            const warmTask = this._warmQueue.shift();
+            if (!warmTask) {
+                throw new Error('[ObjectPoolManager] _runWarmQueue: 预热任务不存在');
             }
-            if (particles && Array.isArray(particles)) {
-                for (const ps of particles) {
-                    if (ps) {
-                        ps.stop();
-                        ps.clear();
-                    }
-                }
-            }
+            warmTask();
+            await this._waitNextFrame();
         }
 
-        for (let i = 0; i < node.children.length; i++) {
-            this._stopAllParticles(node.children[i]);
-        }
+        this._isWarmQueueRunning = false;
     }
 
+    /**
+     * 等待下一帧，确保预热任务按帧分散执行
+     *
+     * 作用：
+     * - 复用 Cocos 的 scheduleOnce 把后续预热任务延后到下一帧
+     */
+    private _waitNextFrame(): Promise<void> {
+        return new Promise((resolve) => {
+            this.scheduleOnce(() => {
+                resolve();
+            }, 0);
+        });
+    }
+
+    /**
+     * 停止节点及其子节点上的 Animation
+     *
+     * 作用：
+     * - 回收前清理动画播放状态
+     * - 避免对象复用时继承上一次的播放进度
+     */
     private _stopAllAnimations(node: Node): void {
         if (!node) return;
 
@@ -641,120 +422,5 @@ export class ObjectPoolManager extends Component {
         for (let i = 0; i < node.children.length; i++) {
             this._stopAllAnimations(node.children[i]);
         }
-    }
-
-    /** 判断节点树是否包含任意粒子系统（带缓存） */
-    private _hasParticleInTree(node: Node): boolean {
-        if (!node) {
-            return false;
-        }
-        const cached = this._hasParticleInTreeCache.get(node);
-        if (cached !== undefined) {
-            return cached;
-        }
-
-        if (!this._canUseParticleSystem()) {
-            this._hasParticleInTreeCache.set(node, false);
-            return false;
-        }
-
-        const selfHas = node.getComponent(ParticleSystem) !== null;
-        if (selfHas) {
-            this._hasParticleInTreeCache.set(node, true);
-            return true;
-        }
-
-        for (let i = 0; i < node.children.length; i++) {
-            if (this._hasParticleInTree(node.children[i])) {
-                this._hasParticleInTreeCache.set(node, true);
-                return true;
-            }
-        }
-
-        this._hasParticleInTreeCache.set(node, false);
-        return false;
-    }
-
-    /** 判断节点树是否包含任意动画组件（带缓存） */
-    private _hasAnimationInTree(node: Node): boolean {
-        if (!node) {
-            return false;
-        }
-        const cached = this._hasAnimationInTreeCache.get(node);
-        if (cached !== undefined) {
-            return cached;
-        }
-
-        const selfHas = node.getComponent(Animation) !== null;
-        if (selfHas) {
-            this._hasAnimationInTreeCache.set(node, true);
-            return true;
-        }
-
-        for (let i = 0; i < node.children.length; i++) {
-            if (this._hasAnimationInTree(node.children[i])) {
-                this._hasAnimationInTreeCache.set(node, true);
-                return true;
-            }
-        }
-
-        this._hasAnimationInTreeCache.set(node, false);
-        return false;
-    }
-
-    private _estimateRecycleMs(node: Node, overrideMs?: number): number {
-        if (overrideMs && overrideMs > 0) return overrideMs;
-
-        if (this._canUseParticleSystem()) {
-            let particle = this._particleCache.get(node);
-            if (particle === undefined) {
-                particle = node.getComponent(ParticleSystem);
-                this._particleCache.set(node, particle);
-            }
-            if (particle) {
-                const base = Math.max(0.1, particle.duration);
-                return Math.ceil(base * 1000);
-            }
-        }
-
-        let anim = this._animationCache.get(node);
-        if (anim === undefined) {
-            anim = node.getComponent(Animation);
-            this._animationCache.set(node, anim);
-        }
-        if (anim && anim.defaultClip) {
-            return Math.ceil(anim.defaultClip.duration * 1000);
-        }
-
-        return 1000;
-    }
-
-    private async _runTasksInChunks(tasks: Array<() => Promise<void>>, perFrame: number): Promise<void> {
-        let index = 0;
-        return new Promise(async (resolve) => {
-            const step = async () => {
-                const end = Math.min(index + perFrame, tasks.length);
-                for (; index < end; index++) {
-                    await tasks[index]();
-                }
-                if (index < tasks.length) {
-                    requestAnimationFrame(() => {
-                        step();
-                    });
-                } else {
-                    resolve();
-                }
-            };
-            step();
-        });
-    }
-
-    private _delay(ms: number): Promise<void> {
-        return new Promise((resolve) => setTimeout(resolve, ms));
-    }
-
-    /** 粒子组件类型是否可用（2D 裁剪 3D 粒子后可能为 undefined） */
-    private _canUseParticleSystem(): boolean {
-        return typeof ParticleSystem !== "undefined" && ParticleSystem !== null;
     }
 }

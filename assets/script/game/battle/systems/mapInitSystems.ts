@@ -56,6 +56,7 @@ export class MapInitSystems extends BaseWindow {
         this.initUnitRegistrySystem();
         this.initHero();
         this.initMapPathfindingSystems();
+
     }
 
     /**初始化英雄角色*/
