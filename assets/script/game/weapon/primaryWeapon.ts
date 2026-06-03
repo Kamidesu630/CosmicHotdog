@@ -9,7 +9,7 @@ const DEGREE_TO_RADIAN = Math.PI / 180;
 
 @ccclass('PrimaryWeapon')
 export class PrimaryWeapon extends WeaponBase {
-    /** 多重子弹总散射角度 */
+    /** 多重子弹散射角度 */
     private angle: number = 6;
 
     /** 单发子弹方向缓存 */
@@ -49,6 +49,7 @@ export class PrimaryWeapon extends WeaponBase {
         this.attackInterval = this.weaponData.attackInterval;
         this.attackRange = this.weaponData.attackRange;
         this.bulletNum = this.weaponData.bulletNum;
+        this.angle = this.weaponData.angle;
 
         const bulletData:any = app.dataConfig.getTable('bulletData');
         this.bulletData = bulletData[String(this.weaponData.useBulletId)];

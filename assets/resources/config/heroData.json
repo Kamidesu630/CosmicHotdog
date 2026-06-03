@@ -6,13 +6,5 @@
     "speed": 150,
     "health": 100,
     "useWeapon": 1
-  },
-  "2": {
-    "name": "测试英雄2",
-    "bundle": "hero_2",
-    "prefab": "prefab/hero",
-    "speed": 150,
-    "health": 100,
-    "useWeapon": 1
   }
 }

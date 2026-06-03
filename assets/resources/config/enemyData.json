@@ -7,7 +7,18 @@
     "attack": 10,
     "attackRange": 50,
     "attackInterval": 1,
-    "chaseRange": 250,
+    "chaseRange": 99999,
     "health": 100
+  },
+  "2": {
+    "name": "测试BOSS",
+    "bundle": "enemy_2",
+    "prefab": "prefab/enemy",
+    "speed": 80,
+    "attack": 50,
+    "attackRange": 100,
+    "attackInterval": 2,
+    "chaseRange": 99999,
+    "health": 300
   }
 }
