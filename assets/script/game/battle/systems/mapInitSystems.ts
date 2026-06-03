@@ -114,6 +114,7 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(PathfindingSystems);
         app.combatData.mapPathfindingSystems = script;
         script.initUI();
+        script.showDebugGrid();
     }
 
     /** 初始化单位注册系统 */

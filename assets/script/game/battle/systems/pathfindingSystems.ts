@@ -6,8 +6,9 @@
  *    用于维护玩家、怪物、机关等动态占位。
  * 4. 外部寻路通常直接调用 `queryPathByWorld` 或 `findPathByWorld`，返回的世界坐标为格子中心点。
  * 5. 外部若只需判断某个目标点能否进入，可直接调用 `isWalkableWorld` 或 `isWalkableGrid`。
+ * 6. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化网格和阻塞状态。
  */
-import { _decorator, UITransform, Vec3 } from 'cc';
+import { _decorator, Color, Graphics, Node, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -29,6 +30,14 @@ export interface WorldPathResult {
     worldPath: Vec3[];
     /** 网格路径点 */
     gridPath: GridCoord[];
+}
+
+/** 点击格子查询结果 */
+export interface ClickedGridInfo {
+    /** 点击命中的网格坐标 */
+    grid: GridCoord;
+    /** 当前格子是否可走 */
+    walkable: boolean;
 }
 
 @ccclass('PathfindingSystems')
@@ -76,6 +85,18 @@ export class PathfindingSystems extends BaseWindow {
 
     /** 动态阻塞来源映射：sourceId -> cellIndex */
     private _dynamicSourceMap: Map<string, number> = new Map<string, number>();
+    /** 调试网格节点 */
+    private _debugGridNode: Node = null;
+    /** 调试网格绘制组件 */
+    private _debugGraphics: Graphics = null;
+    /** 调试网格是否显示 */
+    private _isDebugGridVisible: boolean = false;
+    /** 调试网格线颜色 */
+    private readonly _debugGridLineColor: Color = new Color(80, 180, 255, 255);
+    /** 静态阻塞填充颜色 */
+    private readonly _debugStaticBlockedColor: Color = new Color(255, 80, 80, 255);
+    /** 动态阻塞填充颜色 */
+    private readonly _debugDynamicBlockedColor: Color = new Color(255, 210, 80, 255);
 
     constructor() {
         super();
@@ -126,6 +147,8 @@ export class PathfindingSystems extends BaseWindow {
         this._state = new Uint8Array(this._cellCount);
         this._heapPos = new Int32Array(this._cellCount);
         this._heapPos.fill(-1);
+
+        this._refreshDebugGridIfNeeded();
     }
 
     /**
@@ -178,6 +201,7 @@ export class PathfindingSystems extends BaseWindow {
     public setStaticBlocked(gridX: number, gridY: number, blocked: boolean): void {
         const idx = this._toIndex(gridX, gridY);
         this._staticWalkable[idx] = blocked ? 0 : 1;
+        this._refreshDebugGridIfNeeded();
     }
 
     /**
@@ -208,6 +232,7 @@ export class PathfindingSystems extends BaseWindow {
         }
         this._dynamicSourceMap.set(sourceId, idx);
         this._dynamicBlockCount[idx] = this._dynamicBlockCount[idx] + 1;
+        this._refreshDebugGridIfNeeded();
     }
 
     /**
@@ -240,12 +265,14 @@ export class PathfindingSystems extends BaseWindow {
         if (oldIndex === undefined) {
             this._dynamicBlockCount[toIndex] = this._dynamicBlockCount[toIndex] + 1;
             this._dynamicSourceMap.set(sourceId, toIndex);
+            this._refreshDebugGridIfNeeded();
             return;
         }
         if (oldIndex !== fromIndex) {
             this._decreaseDynamicBlockCount(oldIndex);
             this._dynamicBlockCount[toIndex] = this._dynamicBlockCount[toIndex] + 1;
             this._dynamicSourceMap.set(sourceId, toIndex);
+            this._refreshDebugGridIfNeeded();
             return;
         }
         if (oldIndex === toIndex) {
@@ -254,6 +281,7 @@ export class PathfindingSystems extends BaseWindow {
         this._decreaseDynamicBlockCount(oldIndex);
         this._dynamicBlockCount[toIndex] = this._dynamicBlockCount[toIndex] + 1;
         this._dynamicSourceMap.set(sourceId, toIndex);
+        this._refreshDebugGridIfNeeded();
     }
 
     /**
@@ -269,6 +297,7 @@ export class PathfindingSystems extends BaseWindow {
         }
         this._decreaseDynamicBlockCount(idx);
         this._dynamicSourceMap.delete(sourceId);
+        this._refreshDebugGridIfNeeded();
     }
 
     /**
@@ -300,6 +329,49 @@ export class PathfindingSystems extends BaseWindow {
     public isWalkableWorld(worldPos: Vec3): boolean {
         const grid = this.worldToGrid(worldPos);
         return this.isWalkableGrid(grid.x, grid.y);
+    }
+
+    /**
+     * 查询点击世界坐标落到哪个格子
+     * 返回值说明：
+     * - `grid` 为点击位置对应的网格坐标；
+     * - `walkable` 表示该格子当前是否可走，可直接用于点地移动判定。
+     */
+    public getClickedGridInfoByWorld(worldPos: Vec3): ClickedGridInfo {
+        const grid = this.worldToGrid(worldPos);
+        return {
+            grid: grid,
+            walkable: this.isWalkableGrid(grid.x, grid.y)
+        };
+    }
+
+    /**
+     * 显示调试网格
+     * 说明：
+     * - 蓝色线框表示网格边界；
+     * - 红色填充表示静态阻塞；
+     * - 黄色填充表示动态阻塞。
+     */
+    public showDebugGrid(): void {
+        this._ensureDebugGridNode();
+        this._isDebugGridVisible = true;
+        this._debugGridNode.active = true;
+        this.refreshDebugGrid();
+    }
+
+    /** 隐藏调试网格 */
+    public hideDebugGrid(): void {
+        this._ensureDebugGridNode();
+        this._isDebugGridVisible = false;
+        this._debugGridNode.active = false;
+    }
+
+    /** 手动刷新调试网格 */
+    public refreshDebugGrid(): void {
+        this._ensureDebugGridNode();
+        this._debugGraphics.clear();
+        this._drawBlockedCells();
+        this._drawGridLines();
     }
 
     /**
@@ -611,5 +683,76 @@ export class PathfindingSystems extends BaseWindow {
         if (this._dynamicBlockCount[index] > 0) {
             this._dynamicBlockCount[index] = this._dynamicBlockCount[index] - 1;
         }
+    }
+
+    /** 按需创建调试网格节点与绘制组件 */
+    private _ensureDebugGridNode(): void {
+        if (this._debugGridNode) {
+            return;
+        }
+
+        const mapNode = this.views['map'];
+        const debugNode = new Node('pathfindingDebugGrid');
+        debugNode.setParent(mapNode);
+        debugNode.setPosition(0, 0, 0);
+
+        const debugTransform = debugNode.addComponent(UITransform);
+        debugTransform.width = this._mapSize.width;
+        debugTransform.height = this._mapSize.height;
+
+        this._debugGraphics = debugNode.addComponent(Graphics);
+        this._debugGridNode = debugNode;
+        this._debugGridNode.active = false;
+    }
+
+    /** 调试网格开启时自动刷新 */
+    private _refreshDebugGridIfNeeded(): void {
+        if (!this._isDebugGridVisible) {
+            return;
+        }
+        this.refreshDebugGrid();
+    }
+
+    /** 绘制静态阻塞与动态阻塞填充 */
+    private _drawBlockedCells(): void {
+        for (let y = 0; y < this._rows; y++) {
+            for (let x = 0; x < this._cols; x++) {
+                const cellIndex = this._toIndexUnchecked(x, y);
+                const cellMinX = this._minX + x * this._cellSize;
+                const cellMinY = this._minY + y * this._cellSize;
+
+                if (this._staticWalkable[cellIndex] === 0) {
+                    this._debugGraphics.fillColor = this._debugStaticBlockedColor;
+                    this._debugGraphics.rect(cellMinX, cellMinY, this._cellSize, this._cellSize);
+                    this._debugGraphics.fill();
+                }
+
+                if (this._dynamicBlockCount[cellIndex] > 0) {
+                    this._debugGraphics.fillColor = this._debugDynamicBlockedColor;
+                    this._debugGraphics.rect(cellMinX, cellMinY, this._cellSize, this._cellSize);
+                    this._debugGraphics.fill();
+                }
+            }
+        }
+    }
+
+    /** 绘制整张地图的网格线 */
+    private _drawGridLines(): void {
+        this._debugGraphics.strokeColor = this._debugGridLineColor;
+        this._debugGraphics.lineWidth = 3;
+
+        for (let x = 0; x <= this._cols; x++) {
+            const lineX = this._minX + x * this._cellSize;
+            this._debugGraphics.moveTo(lineX, this._minY);
+            this._debugGraphics.lineTo(lineX, this._minY + this._rows * this._cellSize);
+        }
+
+        for (let y = 0; y <= this._rows; y++) {
+            const lineY = this._minY + y * this._cellSize;
+            this._debugGraphics.moveTo(this._minX, lineY);
+            this._debugGraphics.lineTo(this._minX + this._cols * this._cellSize, lineY);
+        }
+
+        this._debugGraphics.stroke();
     }
 }
