@@ -33,6 +33,16 @@ export class CombatData{
     get touchPos(){
         return this._touchPos;
     }
+    /**选定的局内地图*/
+    private _mapId:number = 1;
+    /**设置选定的局内地图*/
+    set mapId(val:number) {
+        this._mapId = val;
+    }
+    /**获取选定的局内地图*/
+    get mapId(){
+        return this._mapId;
+    }
 
 
     /**角色数据 角色状态 角色节点*/

@@ -42,8 +42,7 @@ export class MapInitSystems extends BaseWindow {
             uiRoot: this.views['uiRoot'],
         };
         let mapData:any = app.dataConfig.getTable("mapData");
-        const mapId = '1';
-        this._mapData = mapData[String(mapId)];
+        this._mapData = mapData[String(app.combatData.mapId)];
 
         const mapBundleName = this._mapData.bundle;
         const mapPrefabName = this._mapData.prefab;
@@ -134,7 +133,7 @@ export class MapInitSystems extends BaseWindow {
     /** 初始化关卡怪物生成系统 */
     public async initEnemySpawnerSystems(){
         const script = this.node.addComponent(EnemySpawnSystems);
-        script.initUI();
+        script.initUI(this._mapData.stageId);
         await script.waitUntilReady();
     }
 

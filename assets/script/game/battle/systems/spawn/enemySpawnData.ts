@@ -10,12 +10,12 @@ interface SpawnEnemyPoolRow {
     weight: number;
 }
 
-/** 关卡配置 */
-interface SpawnStageRow {
-    /** 地图编号 */
-    mapId: number;
-    /** 关卡名称 */
+/** 地图配置 */
+interface MapRow {
+    /** 地图名称 */
     name: string;
+    /** 关卡编号 */
+    stageId: number;
 }
 
 /** 波次配置 */
@@ -123,9 +123,7 @@ export class EnemySpawnData {
     }
 
     public initUI(data?: any) {
-        if (data && data.stageId !== undefined) {
-            this._stageId = Number(data.stageId);
-        }
+        this._stageId = Number(data);
         this.addListener();
     }
     
@@ -135,12 +133,12 @@ export class EnemySpawnData {
 
     /** 整理刷怪配置并构建当前关卡缓存 */
     private buildSpawnRuntime() {
-        const spawnStageTable = app.dataConfig.getTable<Record<string, SpawnStageRow>>('spawnStageData');
+        const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
         const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>('spawnWaveData');
         const spawnEnemyPoolTable = app.dataConfig.getTable<Record<string, SpawnEnemyPoolRow>>('spawnEnemyPoolData');
 
         this._poolRuntimeMap = this.buildPoolRuntimeMap(spawnEnemyPoolTable);
-        this._stageRuntimeMap = this.buildStageRuntimeMap(spawnStageTable, spawnWaveTable, this._poolRuntimeMap);
+        this._stageRuntimeMap = this.buildStageRuntimeMap(mapTable, spawnWaveTable, this._poolRuntimeMap);
 
         // 获取当前关卡运行时数据
         const currentStageRuntime = this._stageRuntimeMap.get(this._stageId);
@@ -186,25 +184,30 @@ export class EnemySpawnData {
 
     /** 构建关卡运行时缓存 */
     private buildStageRuntimeMap(
-        spawnStageTable: Record<string, SpawnStageRow>,
+        mapTable: Record<string, MapRow>,
         spawnWaveTable: Record<string, SpawnWaveRow>,
         poolRuntimeMap: Map<number, SpawnPoolRuntime>,
     ) {
         const stageRuntimeMap: Map<number, SpawnStageRuntime> = new Map();
-        const stageKeyList = Object.keys(spawnStageTable);
-        for (let i = 0; i < stageKeyList.length; i++) {
-            const stageKey = stageKeyList[i];
-            const stageRow = spawnStageTable[stageKey];
-            const stageId = Number(stageKey);
+        const mapKeyList = Object.keys(mapTable);
+        for (let i = 0; i < mapKeyList.length; i++) {
+            /** 地图编号 */
+            const mapKey = mapKeyList[i];
+            /** 地图配置 */
+            const mapRow = mapTable[mapKey];
+            /** 关卡编号 */
+            const stageId = Number(mapRow.stageId);
+            /** 地图编号 */
+            const mapId = Number(mapKey);
 
-            if (!Number.isFinite(stageId) || stageId <= 0) {
-                throw new Error(`[EnemySpawnerSystems] 关卡编号非法: stageKey=${stageKey}`);
+            if (stageRuntimeMap.has(stageId)) {
+                continue;
             }
 
             stageRuntimeMap.set(stageId, {
                 stageId: stageId,
-                mapId: Number(stageRow.mapId),
-                name: String(stageRow.name),
+                mapId: mapId,
+                name: String(mapRow.name),
                 waveList: [],
                 waveMap: new Map(),
                 warmupSummary: {
