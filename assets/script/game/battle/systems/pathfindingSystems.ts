@@ -1,3 +1,12 @@
+/**
+ * PathfindingSystems 使用说明：
+ * 1. 该系统负责战斗地图的二维网格寻路，内部使用 8 方向 A*，并限制斜向穿墙。
+ * 2. 地图节点挂到 `views['map']` 后，调用初始化流程即可自动按地图尺寸构建网格缓存。
+ * 3. `setStaticBlocked` 用于写入地形阻塞，`addDynamicBlockByGrid` / `moveDynamicBlockByGrid` / `removeDynamicBlockBySource`
+ *    用于维护玩家、怪物、机关等动态占位。
+ * 4. 外部寻路通常直接调用 `queryPathByWorld` 或 `findPathByWorld`，返回的世界坐标为格子中心点。
+ * 5. 外部若只需判断某个目标点能否进入，可直接调用 `isWalkableWorld` 或 `isWalkableGrid`。
+ */
 import { _decorator, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
@@ -73,16 +82,24 @@ export class PathfindingSystems extends BaseWindow {
         this.views['map'] = null;
     }
 
+    /** 初始化界面并触发寻路系统准备流程 */
     public initUI(data?: any): void {
         super.initUI();
         this.addListener();
     }
 
+    /** 绑定初始化入口，当前仅负责初始化地图网格缓存 */
     public addListener() {
         this.initMapGrid();
     }
 
-    /** 初始化地图网格 */
+    /**
+     * 初始化地图网格
+     * 作用：
+     * - 读取地图节点尺寸；
+     * - 计算网格行列与边界；
+     * - 分配静态阻塞、动态阻塞和 A* 搜索复用缓存。
+     */
     public initMapGrid() {
         const mapNode = this.views['map'];
 
@@ -111,7 +128,13 @@ export class PathfindingSystems extends BaseWindow {
         this._heapPos.fill(-1);
     }
 
-    /** 获取网格尺寸信息 */
+    /**
+     * 获取网格尺寸信息
+     * 返回值包含：
+     * - 单格像素尺寸；
+     * - 网格列数、行数；
+     * - 地图原始宽高。
+     */
     public getGridInfo(): { cellSize: number, cols: number, rows: number, mapWidth: number, mapHeight: number } {
         return {
             cellSize: this._cellSize,
@@ -122,33 +145,58 @@ export class PathfindingSystems extends BaseWindow {
         };
     }
 
-    /** 世界坐标转网格坐标 */
+    /**
+     * 世界坐标转网格坐标
+     * 说明：
+     * - 输入任意世界坐标；
+     * - 返回该坐标落入的网格下标。
+     */
     public worldToGrid(worldPos: Vec3): GridCoord {
         const gx = Math.floor((worldPos.x - this._minX) / this._cellSize);
         const gy = Math.floor((worldPos.y - this._minY) / this._cellSize);
         return { x: gx, y: gy };
     }
 
-    /** 网格坐标转世界坐标（格子中心） */
+    /**
+     * 网格坐标转世界坐标（格子中心）
+     * 说明：
+     * - 输入格子坐标；
+     * - 返回该格子中心点对应的世界坐标。
+     */
     public gridToWorld(gridX: number, gridY: number): Vec3 {
         const worldX = this._minX + (gridX + 0.5) * this._cellSize;
         const worldY = this._minY + (gridY + 0.5) * this._cellSize;
         return new Vec3(worldX, worldY, 0);
     }
 
-    /** 设置静态阻塞 */
+    /**
+     * 设置静态阻塞
+     * 用途：
+     * - 标记地图中固定不可通过的格子；
+     * - `blocked = true` 表示阻塞，`false` 表示恢复可走。
+     */
     public setStaticBlocked(gridX: number, gridY: number, blocked: boolean): void {
         const idx = this._toIndex(gridX, gridY);
         this._staticWalkable[idx] = blocked ? 0 : 1;
     }
 
-    /** 添加动态阻塞（世界坐标） */
+    /**
+     * 添加动态阻塞（世界坐标）
+     * 用途：
+     * - 适合外部拿到单位世界坐标时直接登记占位；
+     * - 同一个 `sourceId` 表示同一个动态来源。
+     */
     public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string): void {
         const grid = this.worldToGrid(worldPos);
         this.addDynamicBlockByGrid(grid.x, grid.y, sourceId);
     }
 
-    /** 添加动态阻塞（网格坐标） */
+    /**
+     * 添加动态阻塞（网格坐标）
+     * 用途：
+     * - 给玩家、怪物、机关等动态对象登记当前所在格子的占位；
+     * - 若同一个来源之前已有占位，会先移除旧占位再登记新占位。
+     */
     public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string): void {
         const idx = this._toIndex(gridX, gridY);
         const oldIndex = this._dynamicSourceMap.get(sourceId);
@@ -162,14 +210,23 @@ export class PathfindingSystems extends BaseWindow {
         this._dynamicBlockCount[idx] = this._dynamicBlockCount[idx] + 1;
     }
 
-    /** 移动动态阻塞来源（世界坐标） */
+    /**
+     * 移动动态阻塞来源（世界坐标）
+     * 用途：
+     * - 单位移动后，同步更新该单位在寻路系统中的占位格。
+     */
     public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string): void {
         const fromGrid = this.worldToGrid(fromWorldPos);
         const toGrid = this.worldToGrid(toWorldPos);
         this.moveDynamicBlockByGrid(fromGrid.x, fromGrid.y, toGrid.x, toGrid.y, sourceId);
     }
 
-    /** 移动动态阻塞来源（网格坐标） */
+    /**
+     * 移动动态阻塞来源（网格坐标）
+     * 用途：
+     * - 在网格层更新动态对象占位；
+     * - 若旧记录不存在，会直接按新位置登记。
+     */
     public moveDynamicBlockByGrid(
         fromGridX: number,
         fromGridY: number,
@@ -199,7 +256,12 @@ export class PathfindingSystems extends BaseWindow {
         this._dynamicSourceMap.set(sourceId, toIndex);
     }
 
-    /** 移除动态阻塞（来源 ID） */
+    /**
+     * 移除动态阻塞（来源 ID）
+     * 用途：
+     * - 动态对象离场、死亡、销毁时清理其占位；
+     * - 需要与登记时使用相同的 `sourceId`。
+     */
     public removeDynamicBlockBySource(sourceId: string): void {
         const idx = this._dynamicSourceMap.get(sourceId);
         if (idx === undefined) {
@@ -209,7 +271,13 @@ export class PathfindingSystems extends BaseWindow {
         this._dynamicSourceMap.delete(sourceId);
     }
 
-    /** 判断网格是否可走 */
+    /**
+     * 判断网格是否可走
+     * 判定规则：
+     * - 越界不可走；
+     * - 静态阻塞不可走；
+     * - 动态阻塞计数大于 0 不可走。
+     */
     public isWalkableGrid(gridX: number, gridY: number): boolean {
         if (!this._isInsideGrid(gridX, gridY)) {
             return false;
@@ -224,13 +292,22 @@ export class PathfindingSystems extends BaseWindow {
         return true;
     }
 
-    /** 判断世界坐标是否可走 */
+    /**
+     * 判断世界坐标是否可走
+     * 用途：
+     * - 外部在真正移动或落点校验前，快速确认目标位置是否能进入。
+     */
     public isWalkableWorld(worldPos: Vec3): boolean {
         const grid = this.worldToGrid(worldPos);
         return this.isWalkableGrid(grid.x, grid.y);
     }
 
-    /** 玩家/怪物查询：世界坐标寻路 */
+    /**
+     * 世界坐标寻路查询
+     * 返回值说明：
+     * - `success = true` 时，`worldPath` 与 `gridPath` 均为有效路径；
+     * - `success = false` 时，表示当前起点到终点不可达。
+     */
     public queryPathByWorld(startWorldPos: Vec3, endWorldPos: Vec3): WorldPathResult {
         const startGrid = this.worldToGrid(startWorldPos);
         const endGrid = this.worldToGrid(endWorldPos);
@@ -256,18 +333,32 @@ export class PathfindingSystems extends BaseWindow {
         };
     }
 
-    /** 玩家/怪物查询：直接返回世界坐标路径 */
+    /**
+     * 直接返回世界坐标路径
+     * 用途：
+     * - 外部只关心路径点数组时使用；
+     * - 无法到达时返回空数组。
+     */
     public findPathByWorld(startWorldPos: Vec3, endWorldPos: Vec3): Vec3[] {
         const result = this.queryPathByWorld(startWorldPos, endWorldPos);
         return result.worldPath;
     }
 
-    /** 玩家/怪物查询：网格坐标寻路 */
+    /**
+     * 网格坐标寻路
+     * 用途：
+     * - 当调用方已经持有网格坐标时，避免重复做世界坐标换算。
+     */
     public findPathByGrid(startGridX: number, startGridY: number, endGridX: number, endGridY: number): GridCoord[] {
         return this._findGridPath(startGridX, startGridY, endGridX, endGridY);
     }
 
-    /** 执行 A*，返回网格路径 */
+    /**
+     * 执行 A* 并返回网格路径
+     * 说明：
+     * - 起点、终点越界或不可走时直接返回空路径；
+     * - 起点终点相同时返回仅含起点的一格路径。
+     */
     private _findGridPath(startGridX: number, startGridY: number, endGridX: number, endGridY: number): GridCoord[] {
         if (!this._isInsideGrid(startGridX, startGridY)) {
             return [];
@@ -313,7 +404,12 @@ export class PathfindingSystems extends BaseWindow {
         return [];
     }
 
-    /** 扩展邻居节点（8 向） */
+    /**
+     * 扩展邻居节点（8 向）
+     * 说明：
+     * - 支持上下左右与四个对角方向；
+     * - 对角移动时要求相邻两侧直线格也可走，避免穿角。
+     */
     private _expandNeighbors(currentIndex: number, endGridX: number, endGridY: number): void {
         const currentX = currentIndex % this._cols;
         const currentY = Math.floor(currentIndex / this._cols);
@@ -371,7 +467,7 @@ export class PathfindingSystems extends BaseWindow {
         }
     }
 
-    /** 构建最终路径 */
+    /** 从终点沿父节点回溯，构建起点到终点的正向路径 */
     private _buildPath(endIndex: number): GridCoord[] {
         const reversed: GridCoord[] = [];
         let currentIndex = endIndex;
@@ -390,7 +486,7 @@ export class PathfindingSystems extends BaseWindow {
         return path;
     }
 
-    /** 将节点压入 OpenList */
+    /** 将节点压入 OpenList 二叉堆 */
     private _pushOpen(index: number, endGridX: number, endGridY: number): void {
         const heapIndex = this._openHeap.length;
         this._openHeap.push(index);
@@ -398,7 +494,7 @@ export class PathfindingSystems extends BaseWindow {
         this._heapifyUp(heapIndex, endGridX, endGridY);
     }
 
-    /** 弹出 OpenList 顶点 */
+    /** 弹出 OpenList 堆顶节点，即当前优先级最高节点 */
     private _popOpen(endGridX: number, endGridY: number): number {
         const top = this._openHeap[0];
         const last = this._openHeap.pop();
@@ -411,7 +507,7 @@ export class PathfindingSystems extends BaseWindow {
         return top;
     }
 
-    /** 向上调整堆 */
+    /** 节点优先级提升后的堆上浮调整 */
     private _heapifyUp(heapIndex: number, endGridX: number, endGridY: number): void {
         let index = heapIndex;
         while (index > 0) {
@@ -426,7 +522,7 @@ export class PathfindingSystems extends BaseWindow {
         }
     }
 
-    /** 向下调整堆 */
+    /** 堆顶替换后的堆下沉调整 */
     private _heapifyDown(heapIndex: number, endGridX: number, endGridY: number): void {
         let index = heapIndex;
         while (true) {
@@ -453,7 +549,7 @@ export class PathfindingSystems extends BaseWindow {
         }
     }
 
-    /** 比较两个节点优先级 */
+    /** 比较两个节点优先级，优先 F 更小，F 相同则优先 G 更大 */
     private _isBetter(nodeA: number, nodeB: number, endGridX: number, endGridY: number): boolean {
         const fA = this._gCost[nodeA] + this._heuristic(nodeA, endGridX, endGridY);
         const fB = this._gCost[nodeB] + this._heuristic(nodeB, endGridX, endGridY);
@@ -466,7 +562,7 @@ export class PathfindingSystems extends BaseWindow {
         return this._gCost[nodeA] > this._gCost[nodeB];
     }
 
-    /** Octile 启发函数（8 向） */
+    /** Octile 启发函数（8 向），用于估算当前节点到终点的剩余代价 */
     private _heuristic(nodeIndex: number, endGridX: number, endGridY: number): number {
         const x = nodeIndex % this._cols;
         const y = Math.floor(nodeIndex / this._cols);
@@ -476,7 +572,7 @@ export class PathfindingSystems extends BaseWindow {
         return this._straightCost * (dx + dy) + (this._diagonalCost - this._straightCost * 2) * min;
     }
 
-    /** 交换堆元素 */
+    /** 交换堆元素并同步更新节点在堆中的位置映射 */
     private _swapHeap(indexA: number, indexB: number): void {
         const nodeA = this._openHeap[indexA];
         const nodeB = this._openHeap[indexB];
@@ -486,7 +582,7 @@ export class PathfindingSystems extends BaseWindow {
         this._heapPos[nodeB] = indexA;
     }
 
-    /** 判断是否在网格范围内 */
+    /** 判断给定网格坐标是否位于当前地图网格范围内 */
     private _isInsideGrid(gridX: number, gridY: number): boolean {
         if (gridX < 0 || gridX >= this._cols) {
             return false;
@@ -497,7 +593,7 @@ export class PathfindingSystems extends BaseWindow {
         return true;
     }
 
-    /** 坐标转索引（含范围检查） */
+    /** 网格坐标转一维索引，带范围检查，越界时直接抛错 */
     private _toIndex(gridX: number, gridY: number): number {
         if (!this._isInsideGrid(gridX, gridY)) {
             throw new Error(`[PathfindingSystems] 网格坐标越界: (${gridX}, ${gridY})`);
@@ -505,12 +601,12 @@ export class PathfindingSystems extends BaseWindow {
         return this._toIndexUnchecked(gridX, gridY);
     }
 
-    /** 坐标转索引（无范围检查） */
+    /** 网格坐标转一维索引，无范围检查，供内部热路径调用 */
     private _toIndexUnchecked(gridX: number, gridY: number): number {
         return gridY * this._cols + gridX;
     }
 
-    /** 安全减少动态阻塞计数 */
+    /** 减少动态阻塞计数，避免重复移除时出现负值 */
     private _decreaseDynamicBlockCount(index: number): void {
         if (this._dynamicBlockCount[index] > 0) {
             this._dynamicBlockCount[index] = this._dynamicBlockCount[index] - 1;
