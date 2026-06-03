@@ -9,7 +9,8 @@
     "attackRange": 50,
     "attackInterval": 1,
     "chaseRange": 99999,
-    "health": 100
+    "health": 100,
+    "size": 15
   },
   "2": {
     "name": "enemy_2",
@@ -21,6 +22,7 @@
     "attackRange": 100,
     "attackInterval": 2,
     "chaseRange": 99999,
-    "health": 300
+    "health": 300,
+    "size": 15
   }
 }

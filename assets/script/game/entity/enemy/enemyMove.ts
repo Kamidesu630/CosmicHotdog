@@ -1,6 +1,7 @@
 import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { BattleUnitRuntime, BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { EnemyStats } from './enemyStats';
 
 const { ccclass } = _decorator;
@@ -20,6 +21,15 @@ const { ccclass } = _decorator;
  */
 @ccclass('EnemyMove')
 export class EnemyMove extends BaseWindow {
+    /** 邻居分离计算间隔 */
+    private readonly _avoidanceInterval: number = 0.12;
+
+    /** 邻居分离作用半径倍率 */
+    private readonly _avoidanceRadiusScale: number = 2.2;
+
+    /** 邻居分离权重 */
+    private readonly _avoidanceWeight: number = 0.65;
+
     /** 是否正在移动 */
     private _isMoving: boolean = false;
 
@@ -41,6 +51,27 @@ export class EnemyMove extends BaseWindow {
     /** 怪物下一帧位置复用缓存 */
     private _nextPosition: Vec3 = new Vec3();
 
+    /** 怪物当前世界坐标复用缓存 */
+    private _worldPosition: Vec3 = new Vec3();
+
+    /** 邻居世界坐标复用缓存 */
+    private _otherWorldPosition: Vec3 = new Vec3();
+
+    /** 移动方向复用缓存 */
+    private _moveDirection: Vec3 = new Vec3();
+
+    /** 本帧位移复用缓存 */
+    private _moveOffset: Vec3 = new Vec3();
+
+    /** 邻居分离方向复用缓存 */
+    private _avoidanceDirection: Vec3 = new Vec3();
+
+    /** 缓存的邻居分离方向 */
+    private _cachedAvoidanceDirection: Vec3 = new Vec3();
+
+    /** 邻居分离计时器 */
+    private _avoidanceTimer: number = 0;
+
     constructor(){
         super();
         this.views['enemyAnim'] = null;
@@ -60,7 +91,8 @@ export class EnemyMove extends BaseWindow {
         }
 
         const currentPos = this.node.position;
-        const direction = Vec3.subtract(new Vec3(), this._targetPosition, currentPos);
+        const direction = this._moveDirection;
+        Vec3.subtract(direction, this._targetPosition, currentPos);
         const distance = direction.length();
         if (distance <= 0.0001) {
             this._advancePath();
@@ -69,11 +101,28 @@ export class EnemyMove extends BaseWindow {
 
         const moveSpeed = this.enemyStats.speed;
         direction.multiplyScalar(1 / distance);
-        const offset = direction.clone().multiplyScalar(moveSpeed * dt);
+
+        const avoidanceDirection = this._computeAvoidanceDirection(dt);
+        if (avoidanceDirection !== null) {
+            direction.x += avoidanceDirection.x * this._avoidanceWeight;
+            direction.y += avoidanceDirection.y * this._avoidanceWeight;
+            const adjustedLength = direction.length();
+            if (adjustedLength > 0.0001) {
+                direction.multiplyScalar(1 / adjustedLength);
+            } else {
+                Vec3.subtract(direction, this._targetPosition, currentPos);
+                direction.multiplyScalar(1 / distance);
+            }
+        }
+
+        const offset = this._moveOffset;
+        offset.set(direction);
+        offset.multiplyScalar(moveSpeed * dt);
+
         const nextPos = this._nextPosition;
         nextPos.set(currentPos);
 
-        if (offset.length() >= distance) {
+        if (this._moveOffset.length() >= distance) {
             nextPos.set(this._targetPosition);
         } else {
             nextPos.add(offset);
@@ -136,11 +185,13 @@ export class EnemyMove extends BaseWindow {
         this._path = [];
         this._pathIndex = 0;
         this._onArriveCallback = null;
+        this._avoidanceTimer = 0;
+        this._cachedAvoidanceDirection.set(0, 0, 0);
     }
 
     /** 设置当前路径点为本地移动目标 */
     private _setNextWaypointAsTarget() {
-        if (!this._path || this._pathIndex >= this._path.length) {
+        if (this._pathIndex >= this._path.length) {
             this._isMoving = false;
             return;
         }
@@ -148,10 +199,10 @@ export class EnemyMove extends BaseWindow {
         const targetWorldPos = this._path[this._pathIndex];
         const parent = this.node.parent;
         if (parent) {
-            this._targetPosition = parent.inverseTransformPoint(new Vec3(), targetWorldPos);
+            parent.inverseTransformPoint(this._targetPosition, targetWorldPos);
             return;
         }
-        this._targetPosition = targetWorldPos.clone();
+        this._targetPosition.set(targetWorldPos);
     }
 
     /** 推进到下一个路径点或结束移动 */
@@ -197,6 +248,82 @@ export class EnemyMove extends BaseWindow {
     /** 应用怪物位置并刷新渲染排序 */
     private _applyEnemyPosition(localPos: Vec3) {
         this.node.setPosition(localPos);
+        this.node.getWorldPosition(this._worldPosition);
+        app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._worldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /**
+     * 计算邻居分离方向
+     * - 只处理敌方单位桶，避免扫描全量单位；
+     * - 使用定时缓存降低高密度场景下的重复计算开销。
+     */
+    private _computeAvoidanceDirection(dt: number): Vec3 | null {
+        this._avoidanceTimer -= dt;
+        if (this._avoidanceTimer > 0) {
+            if (this._cachedAvoidanceDirection.lengthSqr() <= 0.000001) {
+                return null;
+            }
+            return this._cachedAvoidanceDirection;
+        }
+
+        this._avoidanceTimer = this._avoidanceInterval;
+        this.node.getWorldPosition(this._worldPosition);
+
+        const selfSize = this.enemyStats.size;
+        const queryRadius = selfSize * this._avoidanceRadiusScale * 2;
+        const queryRadiusSq = queryRadius * queryRadius;
+        const avoidanceDirection = this._avoidanceDirection;
+        avoidanceDirection.set(0, 0, 0);
+
+        const enemyUnits = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY) as BattleUnitRuntime[];
+        let neighborCount = 0;
+        for (const runtime of enemyUnits) {
+            if (runtime.node === this.node) {
+                continue;
+            }
+
+            if (!runtime.node.active) {
+                continue;
+            }
+
+            const otherStats = runtime.stats as EnemyStats;
+            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, this._otherWorldPosition);
+
+            const deltaX = this._worldPosition.x - this._otherWorldPosition.x;
+            const deltaY = this._worldPosition.y - this._otherWorldPosition.y;
+            const distanceSq = deltaX * deltaX + deltaY * deltaY;
+            if (distanceSq <= 0.0001 || distanceSq > queryRadiusSq) {
+                continue;
+            }
+
+            const distance = Math.sqrt(distanceSq);
+            const otherSize = otherStats.size;
+            const separationRadius = (selfSize + otherSize) * this._avoidanceRadiusScale;
+            if (distance >= separationRadius) {
+                continue;
+            }
+
+            const weight = (separationRadius - distance) / separationRadius;
+            avoidanceDirection.x += (deltaX / distance) * weight;
+            avoidanceDirection.y += (deltaY / distance) * weight;
+            neighborCount += 1;
+        }
+
+        if (neighborCount === 0) {
+            this._cachedAvoidanceDirection.set(0, 0, 0);
+            return null;
+        }
+
+        avoidanceDirection.multiplyScalar(1 / neighborCount);
+        const avoidanceLength = avoidanceDirection.length();
+        if (avoidanceLength <= 0.0001) {
+            this._cachedAvoidanceDirection.set(0, 0, 0);
+            return null;
+        }
+
+        this._cachedAvoidanceDirection.set(avoidanceDirection);
+        this._cachedAvoidanceDirection.multiplyScalar(1 / avoidanceLength);
+        return this._cachedAvoidanceDirection;
     }
 }

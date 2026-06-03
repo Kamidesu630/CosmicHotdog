@@ -72,12 +72,14 @@ export class EnemyStats extends BaseWindow {
     public initEnemyAttribute() {
         this._isDead = false;
         this.hpUiNode = null;
+        
         this._speed = this.enemyController.enemyData.speed;
         this.maxHealth = this.enemyController.enemyData.health;
         this._attack = this.enemyController.enemyData.attack;
         this._attackInterval = this.enemyController.enemyData.attackInterval;
         this._chaseRange = this.enemyController.enemyData.chaseRange;
         this._attackRange = this.enemyController.enemyData.attackRange;
+        this._size = this.enemyController.enemyData.size;
 
         this._currentHp = this.maxHealth;
     }
