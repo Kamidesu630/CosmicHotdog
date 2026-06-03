@@ -2,6 +2,7 @@ import { _decorator, Node, Vec3, view } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EnemySpawnData, SpawnEntryRuntime, SpawnStageRuntime, SpawnWaveRuntime } from './enemySpawnData';
 import app from '../../../../app';
+import { BattleUnitType } from '../unitRegistrySystem';
 const { ccclass } = _decorator;
 
 @ccclass('EnemySpawnSystems')
@@ -44,6 +45,9 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 单次找点最大尝试次数 */
     private spawnPositionTryCount: number = 24;
+
+    /**调试模式*/
+    private debugMode: boolean = true;
 
     constructor() {
         super();
@@ -144,9 +148,24 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
 
+        this.debugLog(
+            /** 当前波次编号 */
+            waveRuntime.wave,
+            /** 当前阶段文本 */
+            '开始刷新',
+        );
+
         this.isSpawningWave = true;
         await this.spawnWave(waveRuntime);
         this.isSpawningWave = false;
+
+        this.debugLog(
+            /** 当前波次编号 */
+            waveRuntime.wave,
+            /** 当前阶段文本 */
+            '生成完毕',
+        );
+
         this.moveToNextWave();
     }
 
@@ -263,5 +282,20 @@ export class EnemySpawnSystems extends BaseWindow {
                 resolve();
             }, 0);
         });
+    }
+
+    /**调试日志*/
+    private debugLog(
+        /** 当前波次编号 */
+        wave: number,
+        /** 当前阶段文本 */
+        phase: string,
+    ) {
+        if (!this.debugMode) {
+            return;
+        }
+
+        const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        console.log(`[EnemySpawnSystems] ${phase} wave=${wave}, enemyCount=${enemyList.length}`);
     }
 }

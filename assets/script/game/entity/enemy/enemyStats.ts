@@ -70,6 +70,8 @@ export class EnemyStats extends BaseWindow {
 
     /**初始化怪物属性*/
     public initEnemyAttribute() {
+        this._isDead = false;
+        this.hpUiNode = null;
         this._speed = this.enemyController.enemyData.speed;
         this.maxHealth = this.enemyController.enemyData.health;
         this._attack = this.enemyController.enemyData.attack;

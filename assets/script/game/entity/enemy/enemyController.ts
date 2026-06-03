@@ -200,7 +200,7 @@ export class EnemyController extends BaseWindow {
 
     /** 怪物回收 */
     public recycle() {
-        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        // app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         app.objectPoolManager.recycle(this.enemyData.name, this.node);
         this.targetLoock = false;
         this._isBusy = false;

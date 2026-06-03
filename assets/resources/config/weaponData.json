@@ -1,7 +1,7 @@
 {
   "1": {
     "name": "测试武器",
-    "attack": 10,
+    "attack": 100,
     "attackRange": 300,
     "attackInterval": 0.7,
     "bulletNum": 3,

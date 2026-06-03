@@ -65,6 +65,8 @@ export class EnemyAnimation extends BaseWindow {
     public addListener(){
         // 获取动画组件
         this._animationComponent = this.node.getComponent(sp.Skeleton);
+        this.unscheduleAllCallbacks();
+        this._animationComponent.setCompleteListener(null);
         // this.breathScale();
         if(!this.notificationBoolean){
             app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
