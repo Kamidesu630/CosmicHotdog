@@ -197,7 +197,6 @@ export class EnemyController extends BaseWindow {
 
     /** 怪物回收 */
     public recycle() {
-        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.node.active = false;
         this.targetLoock = false;
         this._isBusy = false;

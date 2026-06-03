@@ -1,4 +1,4 @@
-import { _decorator, Color, Node, UITransform, Vec3, Sprite } from 'cc';
+import { _decorator, Color, Node, Vec3, Sprite } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 
@@ -13,6 +13,9 @@ export enum HpBarType {
 export class HpBar extends BaseWindow {
     /** 跟随目标 */
     private _target: Node | null = null;
+
+    /** 血条持有方 */
+    private _ownerStats: any = null;
 
     /** 最大血量 */
     private _maxHp: number = 1;
@@ -32,6 +35,9 @@ export class HpBar extends BaseWindow {
     /**血条持续时间*/
     private _hideTime: number = 3;
 
+    /**是否等待下一帧回收*/
+    private _isPendingRecycle: boolean = false;
+
     constructor() {
         super();
 
@@ -41,17 +47,21 @@ export class HpBar extends BaseWindow {
 
     public initUI(data?: {
         target?: Node,
+        ownerStats?: any,
         type?: HpBarType,
         maxHp?: number,
         curHp?: number,
-    }): void {
+    }) {
         super.initUI();
 
-        this._target = data?.target || null;
-        this._type = data?.type ?? HpBarType.ENEMY;
-        this._maxHp = Math.max(1, data?.maxHp ?? 1);
-        this._curHp = Math.max(0, data?.curHp ?? this._maxHp);
+        this._target = data.target;
+        this._ownerStats = data.ownerStats;
+        this._type = data.type ? HpBarType.ENEMY : data.type;
+        this._maxHp = data.maxHp;
+        this._curHp = data.curHp;
+
         this._offset = this._getDefaultOffset(this._type);
+        this._isPendingRecycle = false;
         this.addListener();
     }
 
@@ -69,6 +79,10 @@ export class HpBar extends BaseWindow {
      * 刷新血量
      */
     public refreshHp(curHp: number, maxHp?: number) {
+        if (this._isPendingRecycle) {
+            return;
+        }
+
         if (maxHp !== undefined) {
             this._maxHp = Math.max(1, maxHp);
         }
@@ -79,6 +93,15 @@ export class HpBar extends BaseWindow {
 
         const sprite = this.views["fill"].getComponent(Sprite);
         sprite.fillRange = ratio;
+    }
+
+    /**播放归零表现并在下一帧回收*/
+    public playZeroAndRecycle() {
+        this._isPendingRecycle = true;
+        this._curHp = 0;
+
+        const sprite = this.views["fill"].getComponent(Sprite);
+        sprite.fillRange = 0;
     }
 
     /**
@@ -92,6 +115,11 @@ export class HpBar extends BaseWindow {
      * 每帧跟随目标
      */
     protected update(dt: number) {
+        if (this._isPendingRecycle) {
+            this.recycleSelf();
+            return;
+        }
+
         this._countDown -= dt;
 
         if (!this._target || !this._target.isValid || this._countDown <= 0) {
@@ -122,17 +150,13 @@ export class HpBar extends BaseWindow {
      * 回收重置
      */
     public reset() {
-        this.views["bg"].active = false;
-        this.views["fill"].active = false;
+        this._clearOwnerHpUiRef();
+        this._recycleNode();
+    }
 
-        const nodeData = app.combatData.unitRegistrySystem.getUnitByNode(this._target);
-        nodeData.stats.recycleHpUi();
-
-        this._target = null;
-        this._curHp = 1;
-        this._maxHp = 1;
-
-        app.objectPoolManager.recycle('hpBar', this.node);
+    /**直接回收自身*/
+    public recycleSelf() {
+        this._recycleNode();
     }
 
     /**
@@ -140,11 +164,7 @@ export class HpBar extends BaseWindow {
      */
     private _applyStyle() {
         const fill = this.views["fill"] as Node;
-        const sprite = fill?.getComponent(Sprite);
-
-        if (!sprite) {
-            return;
-        }
+        const sprite = fill.getComponent(Sprite);
 
         switch (this._type) {
             case HpBarType.PLAYER:
@@ -171,5 +191,26 @@ export class HpBar extends BaseWindow {
             default:
                 return new Vec3(0, 70, 0);
         }
+    }
+
+    /**清理持有方血条引用*/
+    private _clearOwnerHpUiRef() {
+        if (this._ownerStats && this._ownerStats.hpUiNode && this._ownerStats.hpUiNode.node === this.node) {
+            this._ownerStats.hpUiNode = null;
+        }
+    }
+
+    /**执行节点回收*/
+    private _recycleNode() {
+        this.views["bg"].active = false;
+        this.views["fill"].active = false;
+
+        this._target = null;
+        this._ownerStats = null;
+        this._curHp = 1;
+        this._maxHp = 1;
+        this._isPendingRecycle = false;
+
+        app.objectPoolManager.recycle('hpBar', this.node);
     }
 }

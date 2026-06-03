@@ -88,6 +88,7 @@ export class HeroStats extends BaseWindow {
         if(!this.hpUiNode){
             const data = {
             target: this.node,
+            ownerStats: this,
             type: HpBarType.PLAYER,
             maxHp: this.maxHealth,
             curHp: this.currentHp,
@@ -140,12 +141,6 @@ export class HeroStats extends BaseWindow {
     public get currentHp(): number {
         return this._currentHealth;
     }
-
-    /**重置血条ui*/
-    public recycleHpUi() {
-        this.hpUiNode = null;
-    }
-
     /**受击闪红*/
     public hitFlashRed() {
         if(this._flashRed){

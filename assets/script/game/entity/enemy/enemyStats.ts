@@ -1,11 +1,11 @@
-import { _decorator, Component, CCFloat, CCInteger, Node, Prefab, instantiate, Vec3, Enum, Animation, CCBoolean } from 'cc';
+import { _decorator, Node } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { EnemyController } from './enemyController';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /**
  * EnemyStats - 怪物数值/配置
@@ -54,13 +54,6 @@ export class EnemyStats extends BaseWindow {
     /**是否已经死亡*/
     private _isDead: boolean = false;
 
-    /**血条请求版本*/
-    private _hpUiVersion: number = 0;
-
-    /**死亡后待回收的血条脚本*/
-    private _pendingRecycleHpBar: HpBar = null;
-
-
     constructor(){
         super();
     }
@@ -95,6 +88,10 @@ export class EnemyStats extends BaseWindow {
 
     /**血量更新*/
     public async takeDamage(damage: number) {
+        if (this._isDead) {
+            return;
+        }
+
         // 更新血量
         this.currentHp = this._currentHp - damage;
     }
@@ -106,18 +103,17 @@ export class EnemyStats extends BaseWindow {
         }
 
         if(!this.hpUiNode){
-            /** 当前血条请求版本 */
-            const hpUiVersion = this._hpUiVersion;
             const data = {
             target: this.node,
+            ownerStats: this,
             type: HpBarType.ENEMY,
             maxHp: this.maxHealth,
             curHp: this.currentHp,
             }
             const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar',data,app.combatData.worldRoot.uiRoot);
 
-            if (this._isDead || hpUiVersion !== this._hpUiVersion) {
-                hpUiNode.getComponent(HpBar).reset();
+            if (this._isDead) {
+                hpUiNode.getComponent(HpBar).recycleSelf();
                 return;
             }
 
@@ -139,14 +135,14 @@ export class EnemyStats extends BaseWindow {
 
         if (this._currentHp <= 0) {
             this._isDead = true;
-            this._hpUiVersion += 1;
 
             if (this.hpUiNode) {
-                this.hpUiNode.script.refreshHp(this._currentHp, this.maxHealth);
-                this._pendingRecycleHpBar = this.hpUiNode.script;
-                this.scheduleOnce(this.recycleDeadHpBar, 0);
+                const hpUiNode = this.hpUiNode;
+                this.hpUiNode = null;
+                hpUiNode.script.playZeroAndRecycle();
             }
 
+            app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
             this.enemyController.die();
             return;
         }
@@ -158,27 +154,9 @@ export class EnemyStats extends BaseWindow {
      * 重置状态
      */
     public resetStats(){
-        if (this._pendingRecycleHpBar) {
-            this.unschedule(this.recycleDeadHpBar);
-            this._pendingRecycleHpBar = null;
-        }
-
         this._isDead = false;
-        this._hpUiVersion += 1;
         this.currentHp = this.maxHealth;
     }
-
-    /**重置血条ui*/
-    public recycleHpUi() {
-        this.hpUiNode = null;
-    }
-
-    /**回收死亡怪物血条*/
-    private recycleDeadHpBar() {
-        this._pendingRecycleHpBar.reset();
-        this._pendingRecycleHpBar = null;
-    }
-
     /**
      * 获取当前血量
      */

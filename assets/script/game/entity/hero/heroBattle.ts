@@ -108,6 +108,12 @@ export class HeroBattle extends BaseWindow {
             return;
         }
 
+        const targetUnit = app.combatData.unitRegistrySystem.getUnitByNode(this.target);
+        if (targetUnit === null) {
+            this.clearTarget(this._isWaitingShootEvent);
+            return;
+        }
+
         const attackRange = this.heroWeaponScript.getCurrentWeaponAttackRange();
 
         const targetWorldPosition = this.target.getWorldPosition();
@@ -156,7 +162,10 @@ export class HeroBattle extends BaseWindow {
             return;
         }
 
-        this.cachePendingShootData();
+        if (!this.cachePendingShootData()) {
+            return;
+        }
+
         this._isWaitingShootEvent = true;
         this.heroControllerScript.enterAttackState(this.heroControllerScript.heroMoveScript.isMoving);
     }
@@ -170,7 +179,12 @@ export class HeroBattle extends BaseWindow {
         this._isWaitingShootEvent = false;
 
         let shootResult = false;
-        if (this._pendingShootTarget && this._pendingShootTarget.isValid && this._pendingShootTarget.active) {
+        if (
+            this._pendingShootTarget &&
+            this._pendingShootTarget.isValid &&
+            this._pendingShootTarget.active &&
+            app.combatData.unitRegistrySystem.getUnitByNode(this._pendingShootTarget) !== null
+        ) {
             shootResult = await this.heroWeaponScript.attackTarget(this._pendingShootTarget);
         } else {
             shootResult = await this.heroWeaponScript.attackWorldPosition(this._pendingShootWorldPosition);
@@ -181,9 +195,15 @@ export class HeroBattle extends BaseWindow {
 
     /** 缓存本轮攻击起手时的目标快照，保证挥出动作后至少发出这一发子弹 */
     private cachePendingShootData() {
+        const targetUnit = app.combatData.unitRegistrySystem.getUnitByNode(this.target);
+        if (targetUnit === null) {
+            this.clearTarget();
+            return false;
+        }
+
         this._pendingShootTarget = this.target;
-        const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this.target);
-        damagePos.getWorldPosition(this._pendingShootWorldPosition);
+        targetUnit.damagePos.getWorldPosition(this._pendingShootWorldPosition);
+        return true;
     }
 
     /** 清空本轮待发射快照 */
@@ -207,5 +227,4 @@ export class HeroBattle extends BaseWindow {
         return this._isInBattle;
     }
 }
-
 
