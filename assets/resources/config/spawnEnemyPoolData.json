@@ -1,0 +1,12 @@
+{
+  "1": {
+    "poolGroupId": 1,
+    "enemyId": 1,
+    "weight": 100
+  },
+  "2": {
+    "poolGroupId": 2,
+    "enemyId": 2,
+    "weight": 100
+  }
+}

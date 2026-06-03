@@ -1,0 +1,98 @@
+{
+  "1": {
+    "stageId": 1,
+    "wave": 1,
+    "interval": 5,
+    "spawnType": "normal",
+    "count": 20,
+    "poolGroupId": 1
+  },
+  "2": {
+    "stageId": 1,
+    "wave": 2,
+    "interval": 15,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "3": {
+    "stageId": 1,
+    "wave": 3,
+    "interval": 20,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "4": {
+    "stageId": 1,
+    "wave": 3,
+    "interval": 20,
+    "spawnType": "elite",
+    "count": 1,
+    "poolGroupId": 2
+  },
+  "5": {
+    "stageId": 1,
+    "wave": 4,
+    "interval": 20,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "6": {
+    "stageId": 1,
+    "wave": 5,
+    "interval": 20,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "7": {
+    "stageId": 1,
+    "wave": 6,
+    "interval": 20,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "8": {
+    "stageId": 1,
+    "wave": 7,
+    "interval": 20,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "9": {
+    "stageId": 1,
+    "wave": 7,
+    "interval": 20,
+    "spawnType": "elite",
+    "count": 1,
+    "poolGroupId": 2
+  },
+  "10": {
+    "stageId": 1,
+    "wave": 8,
+    "interval": 20,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "11": {
+    "stageId": 1,
+    "wave": 9,
+    "interval": 20,
+    "spawnType": "normal",
+    "count": 30,
+    "poolGroupId": 1
+  },
+  "12": {
+    "stageId": 1,
+    "wave": 10,
+    "interval": 60,
+    "spawnType": "boss",
+    "count": 1,
+    "poolGroupId": 2
+  }
+}

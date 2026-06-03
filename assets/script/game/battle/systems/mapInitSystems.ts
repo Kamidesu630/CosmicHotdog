@@ -5,7 +5,7 @@ import { PathfindingSystems } from './pathfindingSystems';
 import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
 import { HeroController } from '../../entity/hero/heroController';
-import { EnemyController } from '../../entity/enemy/enemyController';
+import { EnemySpawnSystems } from './spawn/enemySpawnSystems';
 const { ccclass, property } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -58,7 +58,10 @@ export class MapInitSystems extends BaseWindow {
         this.initUnitRegistrySystem();
         this.initHero();
         this.initMapPathfindingSystems();
+        this.initEnemySpawnerSystems();
+
         this.loadObjectPool();
+        app.commonModel.gameStatus = true;
     }
 
     /**对象池预热*/
@@ -92,10 +95,9 @@ export class MapInitSystems extends BaseWindow {
 
         playerScript.initUI();
 
-        const monsetrScript = this.views['enemy'].addComponent(EnemyController);
-        monsetrScript.enemyId = 1;
-        monsetrScript.initUI();
-        app.commonModel.gameStatus = true;
+        // const monsetrScript = this.views['enemy'].addComponent(EnemyController);
+        // monsetrScript.enemyId = 1;
+        // monsetrScript.initUI();
     }
 
     /**动态加载资源*/
@@ -117,17 +119,23 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化单位注册系统 */
-    public initUnitRegistrySystem(): void {
+    public initUnitRegistrySystem() {
         const script = this.node.addComponent(UnitRegistrySystem);
         app.combatData.unitRegistrySystem = script;
         script.initUI();
     }
 
     /** 初始化 2D 排序系统 */
-    public initSorting2DSystem(): void {
+    public initSorting2DSystem() {
         const script = this.node.addComponent(Sorting2DSystem);
         app.combatData.sorting2DSystem = script;
         script.initWithEntityRoot(this.views['entityRoot']);
+    }
+
+    /** 初始化关卡怪物生成系统 */
+    public initEnemySpawnerSystems(){
+        const script = this.node.addComponent(EnemySpawnSystems);
+        script.initUI();
     }
 
 

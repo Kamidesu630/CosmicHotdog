@@ -1,8 +1,9 @@
 {
   "1": {
-    "name": "测试怪物",
+    "name": "enemy_1",
     "bundle": "enemy_1",
     "prefab": "prefab/enemy",
+    "scriptName": "EnemyController",
     "speed": 120,
     "attack": 10,
     "attackRange": 50,
@@ -11,9 +12,10 @@
     "health": 100
   },
   "2": {
-    "name": "测试BOSS",
+    "name": "enemy_2",
     "bundle": "enemy_2",
     "prefab": "prefab/enemy",
+    "scriptName": "EnemyController",
     "speed": 80,
     "attack": 50,
     "attackRange": 100,

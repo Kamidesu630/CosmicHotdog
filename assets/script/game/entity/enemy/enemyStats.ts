@@ -18,8 +18,6 @@ const { ccclass } = _decorator;
 
 @ccclass('EnemyStats')
 export class EnemyStats extends BaseWindow {
-    /**怪物数据*/
-    enemyData:any = {};
     /**移动速度*/
     private _speed: number;
 
@@ -72,16 +70,12 @@ export class EnemyStats extends BaseWindow {
 
     /**初始化怪物属性*/
     public initEnemyAttribute() {
-        const data:any = app.dataConfig.getTable("enemyData");
-        const enemyId = this.enemyController.enemyId;
-        this.enemyData = data[String(enemyId)];
-        
-        this._speed = this.enemyData.speed;
-        this.maxHealth = this.enemyData.health;
-        this._attack = this.enemyData.attack;
-        this._attackInterval = this.enemyData.attackInterval;
-        this._chaseRange = this.enemyData.chaseRange;
-        this._attackRange = this.enemyData.attackRange;
+        this._speed = this.enemyController.enemyData.speed;
+        this.maxHealth = this.enemyController.enemyData.health;
+        this._attack = this.enemyController.enemyData.attack;
+        this._attackInterval = this.enemyController.enemyData.attackInterval;
+        this._chaseRange = this.enemyController.enemyData.chaseRange;
+        this._attackRange = this.enemyController.enemyData.attackRange;
 
         this._currentHp = this.maxHealth;
     }

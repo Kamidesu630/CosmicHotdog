@@ -34,8 +34,9 @@ export enum EnemyStatus {
  */
 @ccclass('EnemyController')
 export class EnemyController extends BaseWindow {
-    /**怪物数据id*/
-    public enemyId: number = 0;
+    /**怪物数据*/
+    public enemyData:any = {};
+
     /** 动画脚本 */
     public enemyAnimation: EnemyAnimation = null;
 
@@ -71,11 +72,13 @@ export class EnemyController extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI();
-        this.addListener();
+        this.addListener(data);
     }
 
     /** 初始化各项脚本 */
-    public addListener() {
+    public addListener(data?: any) {
+        this.enemyData = data;
+
         this.respawnCount += 1;
         this.node.active = true;
         this.targetLoock = false;
