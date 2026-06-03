@@ -56,11 +56,10 @@ export class MapInitSystems extends BaseWindow {
 
         this.initSorting2DSystem();
         this.initUnitRegistrySystem();
-        this.initHero();
         this.initMapPathfindingSystems();
-        this.initEnemySpawnerSystems();
-
-        this.loadObjectPool();
+        await this.initHero();
+        await this.loadObjectPool();
+        await this.initEnemySpawnerSystems();
         app.commonModel.gameStatus = true;
     }
 
@@ -133,9 +132,10 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化关卡怪物生成系统 */
-    public initEnemySpawnerSystems(){
+    public async initEnemySpawnerSystems(){
         const script = this.node.addComponent(EnemySpawnSystems);
         script.initUI();
+        await script.waitUntilReady();
     }
 
 

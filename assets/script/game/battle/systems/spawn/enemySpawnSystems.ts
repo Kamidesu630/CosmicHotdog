@@ -1,58 +1,267 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, Node, Vec3, view } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { EnemySpawnData } from './enemySpawnData';
-import app from 'db://assets/script/app';
-const { ccclass, property } = _decorator;
+import { EnemySpawnData, SpawnEntryRuntime, SpawnStageRuntime, SpawnWaveRuntime } from './enemySpawnData';
+import app from '../../../../app';
+const { ccclass } = _decorator;
 
 @ccclass('EnemySpawnSystems')
 export class EnemySpawnSystems extends BaseWindow {
-    /**敌人生成数据*/
-    private enemySpawnData:EnemySpawnData = null;
+    /** 敌人生成数据 */
+    private enemySpawnData: EnemySpawnData = null;
 
-    /**敌人参数*/
-    private enemyAllData:any = {};
-    constructor(){
+    /** 敌人配置总表 */
+    private enemyAllData: any = {};
+
+    /** 当前关卡刷怪运行时数据 */
+    private currentStageRuntime: SpawnStageRuntime = null;
+
+    /** 当前执行到的波次下标 */
+    private currentWaveIndex: number = 0;
+
+    /** 当前波次剩余等待时间 */
+    private currentWaveCountdown: number = 0;
+
+    /** 是否已完成初始化 */
+    private isReady: boolean = false;
+
+    /** 是否已刷完全部波次 */
+    private isFinished: boolean = false;
+
+    /** 是否正在执行当前波次生成 */
+    private isSpawningWave: boolean = false;
+
+    /** 玩家世界坐标缓存 */
+    private heroWorldPosition: Vec3 = new Vec3();
+
+    /** 临时生成世界坐标缓存 */
+    private spawnWorldPosition: Vec3 = new Vec3();
+
+    /** 可视范围外最小额外边距 */
+    private spawnOutsidePadding: number = 96;
+
+    /** 刷怪环带厚度 */
+    private spawnRingThickness: number = 160;
+
+    /** 单次找点最大尝试次数 */
+    private spawnPositionTryCount: number = 24;
+
+    constructor() {
         super();
     }
 
     public initUI(data?: any) {
         super.initUI();
-        this.addListener();
+        this.addListener(data);
     }
     
-    public addListener(){
-        this.initSpawnSystems();
+    public addListener(data?: any) {
+        this.initSpawnSystems(data);
     }
 
-    /**初始化生成系统*/
-    private initSpawnSystems(){
+    /** 初始化生成系统 */
+    private async initSpawnSystems(data?: any) {
         this.enemySpawnData = new EnemySpawnData();
-        this.enemySpawnData.initUI();
+        this.enemySpawnData.initUI(data);
 
-        this.enemyAllData = app.dataConfig.getTable("enemyData");
-        this.loadObjectPool();
+        this.enemyAllData = app.dataConfig.getTable('enemyData');
+        this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
+        await this.loadObjectPool();
+        this.resetWaveState();
+        this.isReady = true;
     }
 
-    /**预加载怪物对象池*/
-    public loadObjectPool(){
-        // 获取当前关卡的敌人列表
+    /** 等待生成系统准备完成 */
+    public async waitUntilReady() {
+        while (!this.isReady) {
+            await this.waitNextFrame();
+        }
+    }
+
+    /** 预加载怪物对象池 */
+    public async loadObjectPool() {
         const enemyIdList = this.enemySpawnData.getCurrentStageEnemyIdList();
+        const enemyWarmupCountMap = this.enemySpawnData.getCurrentStageWarmupCountByEnemyId();
+        const loadTaskList: Promise<void>[] = [];
 
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
             const enemyData = this.enemyAllData[String(enemyId)];
-            const enemyNum = this.enemySpawnData.getCurrentStageWarmupCountByEnemyId();
-            app.objectPoolManager.registerConfigByPath(enemyData.name, enemyData.prefab,enemyNum[enemyId],999,enemyData.bundle,enemyData.scriptName);
+            const warmCount = enemyWarmupCountMap.get(enemyId) || 0;
+            loadTaskList.push(
+                app.objectPoolManager.registerConfigByPath(
+                    enemyData.name,
+                    enemyData.prefab,
+                    warmCount,
+                    999,
+                    enemyData.bundle,
+                    enemyData.scriptName,
+                )
+            );
         }
 
+        await Promise.all(loadTaskList);
     }
 
-    /**取出怪物对象*/
-    private async getEnemyObject(enemyId:number){
+    /** 重置关卡波次状态 */
+    private resetWaveState() {
+        this.currentWaveIndex = 0;
+        this.currentWaveCountdown = 0;
+        this.isFinished = false;
+        this.isSpawningWave = false;
+
+        const firstWaveRuntime = this.currentStageRuntime.waveList[0];
+        if (firstWaveRuntime) {
+            this.currentWaveCountdown = firstWaveRuntime.spawnEntryList[0].interval;
+        }
+    }
+
+    update(dt: number) {
+        if (!this.isReady || this.isFinished || !app.commonModel.gameStatus) {
+            return;
+        }
+
+        if (!app.combatData.heroData.node) {
+            return;
+        }
+
+        if (this.isSpawningWave) {
+            return;
+        }
+
+        this.currentWaveCountdown -= dt;
+        if (this.currentWaveCountdown > 0) {
+            return;
+        }
+
+        this.startCurrentWave();
+    }
+
+    /** 启动当前波次生成 */
+    private async startCurrentWave() {
+        const waveRuntime = this.currentStageRuntime.waveList[this.currentWaveIndex];
+        if (!waveRuntime) {
+            this.isFinished = true;
+            return;
+        }
+
+        this.isSpawningWave = true;
+        await this.spawnWave(waveRuntime);
+        this.isSpawningWave = false;
+        this.moveToNextWave();
+    }
+
+    /** 生成单个波次 */
+    private async spawnWave(
+        /** 当前波次数据 */
+        waveRuntime: SpawnWaveRuntime,
+    ) {
+        for (let i = 0; i < waveRuntime.spawnEntryList.length; i++) {
+            const spawnEntry = waveRuntime.spawnEntryList[i];
+            for (let j = 0; j < spawnEntry.count; j++) {
+                const enemyId = this.pickEnemyIdByEntry(spawnEntry);
+                const spawnPosition = this.findSpawnWorldPosition();
+                if (!spawnPosition) {
+                    continue;
+                }
+                await this.spawnEnemy(enemyId, spawnPosition);
+            }
+        }
+    }
+
+    /** 切换到下一波 */
+    private moveToNextWave() {
+        this.currentWaveIndex += 1;
+
+        const nextWaveRuntime = this.currentStageRuntime.waveList[this.currentWaveIndex];
+        if (!nextWaveRuntime) {
+            this.isFinished = true;
+            return;
+        }
+
+        this.currentWaveCountdown = nextWaveRuntime.spawnEntryList[0].interval;
+    }
+
+    /** 按权重从刷怪项中抽取怪物编号 */
+    private pickEnemyIdByEntry(
+        /** 当前刷怪项 */
+        spawnEntry: SpawnEntryRuntime,
+    ) {
+        const poolRuntime = spawnEntry.poolRuntime;
+        const randomWeight = Math.random() * poolRuntime.totalWeight;
+        let weightCursor = 0;
+
+        for (let i = 0; i < poolRuntime.enemyList.length; i++) {
+            const enemyEntry = poolRuntime.enemyList[i];
+            weightCursor += enemyEntry.weight;
+            if (randomWeight <= weightCursor) {
+                return enemyEntry.enemyId;
+            }
+        }
+
+        return poolRuntime.enemyList[poolRuntime.enemyList.length - 1].enemyId;
+    }
+
+    /** 查找可生成的世界坐标 */
+    private findSpawnWorldPosition() {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        const heroNode = app.combatData.heroData.node;
+        const visibleSize = view.getVisibleSize();
+        const minSpawnRadius = Math.max(visibleSize.width, visibleSize.height) * 0.5 + this.spawnOutsidePadding;
+
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
+
+        for (let i = 0; i < this.spawnPositionTryCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = minSpawnRadius + Math.random() * this.spawnRingThickness;
+            const spawnX = this.heroWorldPosition.x + Math.cos(angle) * radius;
+            const spawnY = this.heroWorldPosition.y + Math.sin(angle) * radius;
+            this.spawnWorldPosition.set(spawnX, spawnY, this.heroWorldPosition.z);
+
+            if (!pathfindingSystems.isWalkableWorld(this.spawnWorldPosition)) {
+                continue;
+            }
+
+            return this.spawnWorldPosition.clone();
+        }
+
+        return null;
+    }
+
+    /** 生成单个怪物 */
+    private async spawnEnemy(
+        /** 怪物编号 */
+        enemyId: number,
+        /** 生成世界坐标 */
+        spawnWorldPosition: Vec3,
+    ) {
+        const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition);
+        enemyObject.setWorldPosition(spawnWorldPosition);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 取出怪物对象 */
+    private async getEnemyObject(
+        /** 怪物编号 */
+        enemyId: number,
+        /** 生成世界坐标 */
+        spawnWorldPosition: Vec3,
+    ) {
         const enemyData = this.enemyAllData[String(enemyId)];
-        const enemyObject = await app.objectPoolManager.spawnAndInit(enemyData.name, enemyData,app.combatData.worldRoot.entityRoot);
+        const enemyObject = await app.objectPoolManager.spawnAndInit(
+            enemyData.name,
+            enemyData,
+            app.combatData.worldRoot.entityRoot,
+            spawnWorldPosition,
+        );
         return enemyObject;
     }
 
-
-} 
+    /** 等待下一帧 */
+    private waitNextFrame() {
+        return new Promise<void>((resolve) => {
+            this.scheduleOnce(() => {
+                resolve();
+            }, 0);
+        });
+    }
+}

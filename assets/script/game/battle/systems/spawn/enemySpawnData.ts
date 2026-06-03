@@ -1,7 +1,4 @@
-import { _decorator } from 'cc';
 import app from '../../../../app';
-import { BaseWindow } from '../../../../framework/base/baseWindow';
-const { ccclass } = _decorator;
 
 /** 刷怪池配置 */
 interface SpawnEnemyPoolRow {
@@ -46,7 +43,7 @@ interface SpawnPoolEntry {
 }
 
 /** 刷怪池运行时数据 */
-interface SpawnPoolRuntime {
+export interface SpawnPoolRuntime {
     /** 池组编号 */
     poolGroupId: number;
     /** 怪物池条目列表 */
@@ -56,7 +53,7 @@ interface SpawnPoolRuntime {
 }
 
 /** 单条刷怪项运行时数据 */
-interface SpawnEntryRuntime {
+export interface SpawnEntryRuntime {
     /** 波次编号 */
     wave: number;
     /** 刷怪间隔 */
@@ -72,7 +69,7 @@ interface SpawnEntryRuntime {
 }
 
 /** 单波运行时数据 */
-interface SpawnWaveRuntime {
+export interface SpawnWaveRuntime {
     /** 波次编号 */
     wave: number;
     /** 当前波次的全部刷怪项 */
@@ -82,7 +79,7 @@ interface SpawnWaveRuntime {
 }
 
 /** 对象池预热统计 */
-interface SpawnWarmupSummary {
+export interface SpawnWarmupSummary {
     /** 本关涉及的怪物编号列表 */
     enemyIdList: number[];
     /** 每种怪物的建议预热上限 */
@@ -94,7 +91,7 @@ interface SpawnWarmupSummary {
 }
 
 /** 关卡运行时数据 */
-interface SpawnStageRuntime {
+export interface SpawnStageRuntime {
     /** 关卡编号 */
     stageId: number;
     /** 地图编号 */
@@ -109,8 +106,7 @@ interface SpawnStageRuntime {
     warmupSummary: SpawnWarmupSummary;
 }
 
-@ccclass('EnemySpawnData')
-export class EnemySpawnData extends BaseWindow {
+export class EnemySpawnData {
     /** 当前关卡编号 */
     private _stageId: number = 1;
 
@@ -123,12 +119,10 @@ export class EnemySpawnData extends BaseWindow {
     /** 当前关卡运行时数据 */
     private _currentStageRuntime: SpawnStageRuntime = null;
 
-    constructor(){
-        super();
+    constructor() {
     }
 
     public initUI(data?: any) {
-        super.initUI();
         if (data && data.stageId !== undefined) {
             this._stageId = Number(data.stageId);
         }
