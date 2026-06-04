@@ -62,7 +62,15 @@ export class EffectRuntimeData {
         this._isReady = true;
     }
 
-    /** 获取效果运行时数据 */
+    /**
+     * 获取效果运行时数据
+     * @param effectId 效果编号，对应 effectData 表主键
+     * @returns EffectRuntime 效果运行时结构
+     * - `effectId`：效果编号
+     * - `effectKey`：效果执行键，用于决定具体逻辑分支
+     * - `value`：效果数值
+     * - `duration`：持续时间，0 表示即时效果
+     */
     public getEffectRuntime(effectId: number) {
         this.ensureReady();
 
@@ -76,7 +84,13 @@ export class EffectRuntimeData {
         return effectRuntime;
     }
 
-    /** 尝试获取效果运行时数据 */
+    /**
+     * 尝试获取效果运行时数据
+     * @param effectId 效果编号，对应 effectData 表主键
+     * @returns EffectRuntime | null
+     * - 成功时返回 EffectRuntime 结构，字段同 `getEffectRuntime`
+     * - 未命中时返回 `null`
+     */
     public tryGetEffectRuntime(effectId: number) {
         this.ensureReady();
         /** 目标效果运行时数据 */
@@ -87,7 +101,13 @@ export class EffectRuntimeData {
         return effectRuntime;
     }
 
-    /** 获取效果池运行时数据 */
+    /**
+     * 获取效果池运行时数据
+     * @param effectPoolId 效果池编号，对应 effectPoolData 表中的 effectPoolId
+     * @returns EffectRuntime[] 效果池运行时列表
+     * - 每一项都是单条 EffectRuntime 效果结构
+     * - 列表顺序与 effectPoolData 配表顺序一致
+     */
     public getEffectPoolRuntime(effectPoolId: number) {
         this.ensureReady();
 
@@ -101,7 +121,13 @@ export class EffectRuntimeData {
         return effectPoolRuntime;
     }
 
-    /** 尝试获取效果池运行时数据 */
+    /**
+     * 尝试获取效果池运行时数据
+     * @param effectPoolId 效果池编号，对应 effectPoolData 表中的 effectPoolId
+     * @returns EffectRuntime[] | null
+     * - 成功时返回 EffectRuntime[] 效果列表
+     * - 未命中时返回 `null`
+     */
     public tryGetEffectPoolRuntime(effectPoolId: number) {
         this.ensureReady();
         /** 目标效果池运行时数据 */
@@ -112,13 +138,23 @@ export class EffectRuntimeData {
         return effectPoolRuntime;
     }
 
-    /** 获取全部效果运行时索引 */
+    /**
+     * 获取全部效果运行时索引
+     * @returns Map<number, EffectRuntime>
+     * - key：效果编号 effectId
+     * - value：EffectRuntime 效果运行时结构
+     */
     public get effectRuntimeMap() {
         this.ensureReady();
         return this._effectRuntimeMap;
     }
 
-    /** 获取全部效果池运行时索引 */
+    /**
+     * 获取全部效果池运行时索引
+     * @returns Map<number, EffectRuntime[]>
+     * - key：效果池编号 effectPoolId
+     * - value：EffectRuntime[] 效果列表
+     */
     public get effectPoolRuntimeMap() {
         this.ensureReady();
         return this._effectPoolRuntimeMap;

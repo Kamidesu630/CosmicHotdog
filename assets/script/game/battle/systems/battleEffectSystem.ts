@@ -16,7 +16,11 @@ export class BattleEffectSystem extends BaseWindow {
         super.initUI();
     }
 
-    /** 按物品编号执行物品效果 */
+    /**
+     * 按物品编号执行物品效果
+     * @param itemId 物品编号，对应 itemData 表主键
+     * @param targetNode 生效目标节点，表示这次物品效果作用到谁
+     */
     public async applyItemById(
         /** 物品编号 */
         itemId: number,
@@ -30,7 +34,13 @@ export class BattleEffectSystem extends BaseWindow {
         this.applyItemRuntime(itemRuntime, targetNode);
     }
 
-    /** 按物品运行时数据执行物品效果 */
+    /**
+     * 按物品运行时数据执行物品效果
+     * @param itemRuntime 物品运行时结构
+     * - `itemId`：物品编号
+     * - `effectList`：该物品拾取后要执行的效果列表
+     * @param targetNode 生效目标节点，表示这次物品效果作用到谁
+     */
     public applyItemRuntime(
         /** 物品运行时数据 */
         itemRuntime: ItemRuntime,
@@ -41,7 +51,13 @@ export class BattleEffectSystem extends BaseWindow {
         this.applyEffectList(itemRuntime.effectList, itemRuntime.itemId, targetNode);
     }
 
-    /** 执行效果列表 */
+    /**
+     * 执行效果列表
+     * @param effectList 效果运行时列表
+     * - 每一项都是单条 EffectRuntime 效果结构
+     * @param itemId 物品编号，用于报错定位当前效果来源
+     * @param targetNode 生效目标节点，表示这批效果作用到谁
+     */
     public applyEffectList(
         /** 效果列表 */
         effectList: EffectRuntime[],

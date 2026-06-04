@@ -5,7 +5,12 @@ import { DropItem } from '../common/dropItem';
 
 const { ccclass } = _decorator;
 
-/** 掉落运行时缓存 */
+/**
+ * 掉落运行时缓存
+ * 用途
+ * - 表示一个已经进入掉落注册系统管理的单个地面掉落物；
+ * - 供拾取检测、回收、动画回调等链路复用。
+ */
 export interface DropRuntime {
     /** 掉落唯一编号 */
     dropId: number;
@@ -43,7 +48,20 @@ export class DropRegistrySystem extends BaseWindow {
         super.initUI(data);
     }
 
-    /** 注册一个可拾取掉落物 */
+    /**
+     * 注册一个可拾取掉落物
+     * @param node 掉落物节点，通常是挂了 DropItem 的地面物体
+     * @param itemId 物品编号，对应 itemData 表主键
+     * @param count 物品数量，表示这一个掉落节点拾取后发放几次该物品
+     * @param pickupRadius 拾取半径，单位为世界坐标距离
+     * @param dropItem 掉落表现脚本，用于绑定 dropId 和回收动画
+     * @returns DropRuntime 掉落运行时结构
+     * - `dropId`：掉落唯一编号
+     * - `itemId`：物品编号
+     * - `count`：物品数量
+     * - `worldPosition`：当前掉落物落地后的世界坐标缓存
+     * - `isPicking`：是否已经进入拾取流程
+     */
     public registerDrop(
         node: Node,
         itemId: number,
@@ -81,7 +99,10 @@ export class DropRegistrySystem extends BaseWindow {
         return runtime;
     }
 
-    /** 注销一个掉落物 */
+    /**
+     * 注销一个掉落物
+     * @param dropId 掉落唯一编号，对应 DropRuntime.dropId
+     */
     public unregisterDrop(dropId: number) {
         const runtime = this._dropMap.get(dropId);
         if (runtime === undefined) {
@@ -92,7 +113,10 @@ export class DropRegistrySystem extends BaseWindow {
         this._nodeDropIdMap.delete(runtime.node.uuid);
     }
 
-    /** 按节点注销掉落物 */
+    /**
+     * 按节点注销掉落物
+     * @param node 掉落物节点
+     */
     public unregisterDropByNode(node: Node) {
         const dropId = this._nodeDropIdMap.get(node.uuid);
         if (dropId === undefined) {
@@ -102,12 +126,19 @@ export class DropRegistrySystem extends BaseWindow {
         this.unregisterDrop(dropId);
     }
 
-    /** 获取当前掉落总数 */
+    /**
+     * 获取当前掉落总数
+     * @returns number 当前已经注册、可参与拾取检测的掉落物数量
+     */
     public get dropCount() {
         return this._dropMap.size;
     }
 
-    /** 玩家移动后主动尝试拾取附近掉落 */
+    /**
+     * 玩家移动后主动尝试拾取附近掉落
+     * @param heroNode 玩家节点；不传时默认读取 `app.combatData.heroData.node`
+     * @param heroWorldPosition 玩家世界坐标缓存；不传时会从单位注册系统实时读取
+     */
     public tryPickupNearbyByHero(heroNode?: Node, heroWorldPosition?: Vec3) {
         let targetHeroNode = heroNode;
         if (!targetHeroNode) {

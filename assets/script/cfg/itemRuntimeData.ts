@@ -121,7 +121,17 @@ export class ItemRuntimeData {
         this._isReady = true;
     }
 
-    /** 获取物品运行时数据 */
+    /**
+     * 获取物品运行时数据
+     * @param itemId 物品编号，对应 itemData 表主键
+     * @returns ItemRuntime 物品运行时结构
+     * - `itemId`：物品编号
+     * - `key`：对象池键名/资源唯一键
+     * - `bundle`：资源分包名
+     * - `prefab`：掉落物预制体路径
+     * - `itemType`：物品类型
+     * - `effectList`：拾取后执行的效果列表
+     */
     public getItemRuntime(itemId: number) {
         this.ensureReady();
 
@@ -135,7 +145,13 @@ export class ItemRuntimeData {
         return itemRuntime;
     }
 
-    /** 尝试获取物品运行时数据 */
+    /**
+     * 尝试获取物品运行时数据
+     * @param itemId 物品编号，对应 itemData 表主键
+     * @returns ItemRuntime | null
+     * - 成功时返回 ItemRuntime 结构，字段同 `getItemRuntime`
+     * - 未命中时返回 `null`
+     */
     public tryGetItemRuntime(itemId: number) {
         this.ensureReady();
         /** 目标物品运行时数据 */
@@ -146,7 +162,14 @@ export class ItemRuntimeData {
         return itemRuntime;
     }
 
-    /** 获取掉落池运行时数据 */
+    /**
+     * 获取掉落池运行时数据
+     * @param dropPoolId 掉落池编号，对应 dropPoolItemData 表中的 dropPoolId
+     * @returns DropPoolRuntime 掉落池运行时结构
+     * - `dropPoolId`：掉落池编号
+     * - `entryList`：掉落条目列表，每项包含 `itemId`、`weight`、`minCount`、`maxCount`、`itemRuntime`
+     * - `totalWeight`：当前掉落池总权重
+     */
     public getDropPoolRuntime(dropPoolId: number) {
         this.ensureReady();
 
@@ -160,7 +183,13 @@ export class ItemRuntimeData {
         return dropPoolRuntime;
     }
 
-    /** 尝试获取掉落池运行时数据 */
+    /**
+     * 尝试获取掉落池运行时数据
+     * @param dropPoolId 掉落池编号，对应 dropPoolItemData 表中的 dropPoolId
+     * @returns DropPoolRuntime | null
+     * - 成功时返回 DropPoolRuntime 结构，字段同 `getDropPoolRuntime`
+     * - 未命中时返回 `null`
+     */
     public tryGetDropPoolRuntime(dropPoolId: number) {
         this.ensureReady();
         /** 目标掉落池运行时数据 */
@@ -171,7 +200,11 @@ export class ItemRuntimeData {
         return dropPoolRuntime;
     }
 
-    /** 获取指定物品类型的全部物品编号 */
+    /**
+     * 获取指定物品类型的全部物品编号
+     * @param itemType 物品类型字符串，对应 itemData 表中的 itemType
+     * @returns number[] 当前类型下的全部物品编号列表
+     */
     public getItemIdListByType(itemType: string) {
         this.ensureReady();
 
@@ -185,13 +218,23 @@ export class ItemRuntimeData {
         return itemIdList;
     }
 
-    /** 获取全部物品运行时索引 */
+    /**
+     * 获取全部物品运行时索引
+     * @returns Map<number, ItemRuntime>
+     * - key：物品编号 itemId
+     * - value：ItemRuntime 物品运行时结构
+     */
     public get itemRuntimeMap() {
         this.ensureReady();
         return this._itemRuntimeMap;
     }
 
-    /** 获取全部掉落池运行时索引 */
+    /**
+     * 获取全部掉落池运行时索引
+     * @returns Map<number, DropPoolRuntime>
+     * - key：掉落池编号 dropPoolId
+     * - value：DropPoolRuntime 掉落池运行时结构
+     */
     public get dropPoolRuntimeMap() {
         this.ensureReady();
         return this._dropPoolRuntimeMap;
