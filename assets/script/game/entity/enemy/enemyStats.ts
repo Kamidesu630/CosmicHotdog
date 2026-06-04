@@ -1,6 +1,8 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
+import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { DropItemInitData } from '../../battle/common/dropItem';
 import { EnemyController } from './enemyController';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 
@@ -18,6 +20,15 @@ const { ccclass } = _decorator;
 
 @ccclass('EnemyStats')
 export class EnemyStats extends BaseWindow {
+    /** 掉落散落半径 */
+    private _dropScatterRadius: number = 70;
+
+    /** 掉落最小拾取半径 */
+    private _dropPickupRadius: number = 70;
+
+    /** 掉落出生坐标缓存 */
+    private _dropSpawnWorldPosition: Vec3 = new Vec3();
+
     /**移动速度*/
     private _speed: number;
 
@@ -141,6 +152,7 @@ export class EnemyStats extends BaseWindow {
             }
 
             app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+            this.spawnDeathDrops();
             this.enemyController.die();
             return;
         }
@@ -194,4 +206,134 @@ export class EnemyStats extends BaseWindow {
         return this._size;
     }
 
-} 
+    /** 生成死亡掉落 */
+    private async spawnDeathDrops() {
+        /** 当前怪物掉落池编号 */
+        const dropPoolId = this.enemyController.enemyData.dropPoolId;
+        if (dropPoolId <= 0) {
+            return;
+        }
+
+        /** 掉落结果列表 */
+        const dropResultList = this.buildDropResultList(dropPoolId);
+        if (dropResultList.length <= 0) {
+            return;
+        }
+
+        this.node.getWorldPosition(this._dropSpawnWorldPosition);
+        /** 掉落生成任务列表 */
+        const spawnTaskList: Promise<Node>[] = [];
+        for (let i = 0; i < dropResultList.length; i++) {
+            /** 当前掉落条目 */
+            const dropResult = dropResultList[i];
+            /** 当前散落目标点 */
+            const targetWorldPosition = this.buildScatterWorldPosition(this._dropSpawnWorldPosition);
+            /** 当前掉落初始化参数 */
+            const initData: DropItemInitData = {
+                itemId: dropResult.itemId,
+                count: dropResult.count,
+                spawnWorldPosition: this._dropSpawnWorldPosition.clone(),
+                targetWorldPosition: targetWorldPosition,
+                pickupRadius: this._dropPickupRadius,
+                spawnDelaySec: i * 0.03,
+            };
+            /** 当前物品运行时数据 */
+            const itemRuntime = app.itemRuntimeData.getItemRuntime(dropResult.itemId);
+            spawnTaskList.push(
+                app.objectPoolManager.spawnAndInit(
+                    itemRuntime.key,
+                    initData,
+                    app.combatData.worldRoot.entityRoot,
+                    this._dropSpawnWorldPosition,
+                )
+            );
+        }
+    }
+
+    /** 构建死亡掉落结果列表 */
+    private buildDropResultList(dropPoolId: number) {
+        /** 掉落池运行时数据 */
+        const dropPoolRuntime = app.itemRuntimeData.getDropPoolRuntime(dropPoolId);
+        /** 掉落结果列表 */
+        const dropResultList: { itemId: number; count: number }[] = [];
+
+        /** 本轮掉落条目候选列表 */
+        const remainEntryList = dropPoolRuntime.entryList.slice();
+        /** 本轮应掉落的条目次数 */
+        let dropEntryCount = Math.ceil(dropPoolRuntime.totalWeight / 100);
+        if (dropEntryCount <= 0) {
+            dropEntryCount = 1;
+        }
+        if (dropEntryCount > remainEntryList.length) {
+            dropEntryCount = remainEntryList.length;
+        }
+
+        for (let i = 0; i < dropEntryCount; i++) {
+            /** 剩余总权重 */
+            const remainTotalWeight = this.calculateTotalWeight(remainEntryList);
+            /** 当前命中的掉落条目 */
+            const selectedEntry = this.selectDropEntry(remainEntryList, remainTotalWeight);
+            /** 本次掉落数量 */
+            const dropCount = this.randomRangeInt(selectedEntry.minCount, selectedEntry.maxCount);
+            for (let j = 0; j < dropCount; j++) {
+                dropResultList.push({
+                    itemId: selectedEntry.itemId,
+                    count: 1,
+                });
+            }
+
+            const selectedIndex = remainEntryList.indexOf(selectedEntry);
+            remainEntryList.splice(selectedIndex, 1);
+        }
+        return dropResultList;
+    }
+
+    /** 按权重选择掉落条目 */
+    private selectDropEntry(entryList: DropEntryRuntime[], totalWeight: number) {
+        /** 当前随机权重点 */
+        let remainWeight = Math.random() * totalWeight;
+        for (let i = 0; i < entryList.length; i++) {
+            /** 当前掉落条目 */
+            const entry = entryList[i];
+            remainWeight -= entry.weight;
+            if (remainWeight <= 0) {
+                return entry;
+            }
+        }
+        return entryList[entryList.length - 1];
+    }
+
+    /** 计算条目列表总权重 */
+    private calculateTotalWeight(entryList: DropEntryRuntime[]) {
+        let totalWeight = 0;
+        for (let i = 0; i < entryList.length; i++) {
+            totalWeight += entryList[i].weight;
+        }
+        return totalWeight;
+    }
+
+    /** 生成单个掉落的散落目标点 */
+    private buildScatterWorldPosition(originWorldPosition: Vec3) {
+        /** 当前散落角度 */
+        const angle = Math.random() * Math.PI * 2;
+        /** 当前散落半径 */
+        const radius = 28 + Math.random() * this._dropScatterRadius;
+        /** 当前偏移 X */
+        const offsetX = Math.cos(angle) * radius;
+        /** 当前偏移 Y */
+        const offsetY = Math.sin(angle) * radius;
+        return new Vec3(
+            originWorldPosition.x + offsetX,
+            originWorldPosition.y + offsetY,
+            originWorldPosition.z,
+        );
+    }
+
+    /** 生成指定区间内的随机整数 */
+    private randomRangeInt(minValue: number, maxValue: number) {
+        if (maxValue <= minValue) {
+            return minValue;
+        }
+        return minValue + Math.floor(Math.random() * (maxValue - minValue + 1));
+    }
+}

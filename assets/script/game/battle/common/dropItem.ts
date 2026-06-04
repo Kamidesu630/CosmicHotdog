@@ -1,0 +1,203 @@
+import { _decorator, Node, Tween, tween, Vec3 } from 'cc';
+import app from '../../../app';
+import { BaseWindow } from '../../../framework/base/baseWindow';
+const { ccclass } = _decorator;
+
+/** 掉落物初始化参数 */
+export interface DropItemInitData {
+    /** 物品编号 */
+    itemId: number;
+    /** 物品数量 */
+    count: number;
+    /** 掉落出生世界坐标 */
+    spawnWorldPosition: Vec3;
+    /** 掉落目标世界坐标 */
+    targetWorldPosition: Vec3;
+    /** 拾取半径 */
+    pickupRadius: number;
+    /** 出生延迟 */
+    spawnDelaySec: number;
+}
+
+@ccclass('DropItem')
+export class DropItem extends BaseWindow {
+    /** 掉落唯一编号 */
+    private _dropId: number = 0;
+
+    /** 物品编号 */
+    private _itemId: number = 0;
+
+    /** 物品数量 */
+    private _count: number = 0;
+
+    /** 拾取半径 */
+    private _pickupRadius: number = 0;
+
+    /** 对象池键名 */
+    private _poolKey: string = '';
+
+    /** 出生世界坐标缓存 */
+    private _spawnWorldPosition: Vec3 = new Vec3();
+
+    /** 落点世界坐标缓存 */
+    private _targetWorldPosition: Vec3 = new Vec3();
+
+    /** 拾取目标本地坐标缓存 */
+    private _pickupLocalPosition: Vec3 = new Vec3();
+
+    /** 落点本地坐标缓存 */
+    private _targetLocalPosition: Vec3 = new Vec3();
+
+    /** 抛物线顶点本地坐标缓存 */
+    private _apexLocalPosition: Vec3 = new Vec3();
+
+    /** 过冲本地坐标缓存 */
+    private _overshootLocalPosition: Vec3 = new Vec3();
+
+    /** 随机缩放缓存 */
+    private _randomScale: Vec3 = new Vec3();
+
+    /** 标准缩放缓存 */
+    private _defaultScale: Vec3 = new Vec3(1, 1, 1);
+
+    constructor() {
+        super();
+    }
+
+    public initUI(data?: any): void {
+        super.initUI();
+        const initData = data as DropItemInitData;
+        this.resetRuntimeState();
+        this.initDropData(initData);
+        this.playSpawnAnimation(initData.spawnDelaySec);
+    }
+
+    /** 绑定注册后的掉落编号 */
+    public bindDropId(dropId: number) {
+        this._dropId = dropId;
+    }
+
+    /** 播放被拾取动画 */
+    public playPickupAnimation(heroWorldPosition: Vec3, finishCallback: () => void) {
+        Tween.stopAllByTarget(this.node);
+
+        const parent = this.node.parent;
+        if (parent) {
+            parent.inverseTransformPoint(this._pickupLocalPosition, heroWorldPosition);
+        } else {
+            this._pickupLocalPosition.set(heroWorldPosition);
+        }
+
+        tween(this.node)
+            .to(0.12, { scale: new Vec3(1.08, 1.08, 1) }, { easing: 'quadOut' })
+            .to(0.18, { position: this._pickupLocalPosition, scale: new Vec3(0.3, 0.3, 1) }, { easing: 'quadIn' })
+            .call(() => {
+                finishCallback();
+            })
+            .start();
+    }
+
+    /** 回收到对象池 */
+    public recycleSelf() {
+        app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
+        app.objectPoolManager.recycle(this._poolKey, this.node);
+    }
+
+    /** 初始化掉落运行时数据 */
+    private initDropData(initData: DropItemInitData) {
+        this._itemId = initData.itemId | 0;
+        this._count = initData.count | 0;
+        this._pickupRadius = Number(initData.pickupRadius);
+        this._spawnWorldPosition.set(initData.spawnWorldPosition);
+        this._targetWorldPosition.set(initData.targetWorldPosition);
+
+        /** 目标物品运行时数据 */
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
+        this._poolKey = itemRuntime.key;
+
+        this.node.setScale(this._defaultScale);
+        this.node.setRotationFromEuler(0, 0, 0);
+        this.node.setWorldPosition(this._spawnWorldPosition);
+        this.resetChildLocalPosition();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 播放出生散落动画 */
+    private playSpawnAnimation(delaySec: number) {
+        const parent = this.node.parent;
+        if (parent) {
+            parent.inverseTransformPoint(this._targetLocalPosition, this._targetWorldPosition);
+        } else {
+            this._targetLocalPosition.set(this._targetWorldPosition);
+        }
+
+        /** 当前本地坐标 */
+        const startLocalPosition = this.node.getPosition();
+        /** 抛物线高度 */
+        const riseHeight = 60 + Math.random() * 20;
+        /** 目标点中值 X */
+        const middleX = (startLocalPosition.x + this._targetLocalPosition.x) * 0.5;
+        /** 目标点中值 Z */
+        const middleZ = (startLocalPosition.z + this._targetLocalPosition.z) * 0.5;
+        /** 顶点 Y */
+        const apexY = Math.max(startLocalPosition.y, this._targetLocalPosition.y) + riseHeight;
+        /** 随机缩放值 */
+        const randomScaleValue = 0.96 + Math.random() * 0.08;
+        /** 随机旋转 */
+        const randomRotationZ = (Math.random() - 0.5) * 30;
+
+        this._apexLocalPosition.set(middleX, apexY, middleZ);
+        this._overshootLocalPosition.set(
+            this._targetLocalPosition.x + (Math.random() - 0.5) * 8,
+            this._targetLocalPosition.y + 6 + Math.random() * 6,
+            this._targetLocalPosition.z,
+        );
+        this._randomScale.set(randomScaleValue, randomScaleValue, 1);
+
+        tween(this.node)
+            .delay(delaySec)
+            .to(0.1, { position: this._apexLocalPosition, scale: this._randomScale }, { easing: 'quadOut' })
+            .to(0.2, { position: this._overshootLocalPosition, eulerAngles: new Vec3(0, 0, randomRotationZ) }, { easing: 'quadIn' })
+            .to(0.18, { position: this._targetLocalPosition, scale: this._defaultScale, eulerAngles: new Vec3(0, 0, 0) }, { easing: 'bounceOut' })
+            .call(() => {
+                this.node.setPosition(this._targetLocalPosition);
+                this.node.setScale(this._defaultScale);
+                this.node.setRotationFromEuler(0, 0, 0);
+                app.combatData.dropRegistrySystem.registerDrop(
+                    this.node,
+                    this._itemId,
+                    this._count,
+                    this._pickupRadius,
+                    this,
+                );
+                app.combatData.sorting2DSystem.markSiblingOrderDirty();
+            })
+            .start();
+    }
+
+    /** 重置运行时状态 */
+    private resetRuntimeState() {
+        Tween.stopAllByTarget(this.node);
+        this._dropId = 0;
+        this._itemId = 0;
+        this._count = 0;
+        this._pickupRadius = 0;
+        this._poolKey = '';
+        this.node.setScale(this._defaultScale);
+        this.node.setRotationFromEuler(0, 0, 0);
+    }
+
+    /** 重置子节点局部坐标 */
+    private resetChildLocalPosition() {
+        const childList = this.node.children;
+        for (let i = 0; i < childList.length; i++) {
+            childList[i].setPosition(Vec3.ZERO);
+        }
+    }
+
+    protected onDestroy() {
+        if (app.combatData.dropRegistrySystem) {
+            app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
+        }
+    }
+}

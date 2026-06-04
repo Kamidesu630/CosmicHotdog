@@ -2,6 +2,7 @@ import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab,
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem';
+import { DropRegistrySystem } from './dropRegistrySystem';
 import { PathfindingSystems } from './pathfindingSystems';
 import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
@@ -56,6 +57,7 @@ export class MapInitSystems extends BaseWindow {
 
         this.initSorting2DSystem();
         this.initUnitRegistrySystem();
+        this.initDropRegistrySystem();
         this.initBattleEffectSystem();
         this.initMapPathfindingSystems();
         await this.initHero();
@@ -66,8 +68,28 @@ export class MapInitSystems extends BaseWindow {
 
     /**对象池预热*/
     public async loadObjectPool(){
+        await app.itemRuntimeData.ensureInitialized();
+
         //动态预加载血条
-        await app.objectPoolManager.registerConfigByPath('hpBar','prefab/commonUi/hpBar',20,60,'battleCommon','HpBar');
+        await app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,9999,'battleCommon','HpBar');
+        /** 全部物品运行时列表 */
+        const itemRuntimeList = Array.from(app.itemRuntimeData.itemRuntimeMap.values());
+        /** 物品对象池注册任务列表 */
+        const registerTaskList: Promise<void>[] = [];
+        for (let i = 0; i < itemRuntimeList.length; i++) {
+            /** 当前物品运行时数据 */
+            const itemRuntime = itemRuntimeList[i];
+            registerTaskList.push(
+                app.objectPoolManager.registerConfigByPath(
+                    itemRuntime.key,
+                    itemRuntime.prefab,
+                    10,
+                    9999,
+                    itemRuntime.bundle,
+                    'DropItem',
+                )
+            );
+        }
     }
     /**初始化英雄角色*/
     public async initHero(){ 
@@ -122,6 +144,13 @@ export class MapInitSystems extends BaseWindow {
     public initUnitRegistrySystem() {
         const script = this.node.addComponent(UnitRegistrySystem);
         app.combatData.unitRegistrySystem = script;
+        script.initUI();
+    }
+
+    /** 初始化掉落注册系统 */
+    public initDropRegistrySystem() {
+        const script = this.node.addComponent(DropRegistrySystem);
+        app.combatData.dropRegistrySystem = script;
         script.initUI();
     }
 

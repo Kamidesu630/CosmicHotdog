@@ -6,16 +6,6 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
 
-/** 战斗效果执行上下文 */
-export interface BattleEffectContext {
-    /** 受效目标节点 */
-    targetNode: Node;
-    /** 效果来源节点 */
-    sourceNode?: Node;
-    /** 物品编号 */
-    itemId?: number;
-}
-
 @ccclass('BattleEffectSystem')
 export class BattleEffectSystem extends BaseWindow {
     constructor() {
@@ -30,44 +20,40 @@ export class BattleEffectSystem extends BaseWindow {
     public async applyItemById(
         /** 物品编号 */
         itemId: number,
-        /** 效果上下文 */
-        context: BattleEffectContext,
+        /** 生效目标节点 */
+        targetNode: Node,
     ) {
         await app.itemRuntimeData.ensureInitialized();
 
         /** 目标物品运行时数据 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
-        this.applyItemRuntime(itemRuntime, context);
+        this.applyItemRuntime(itemRuntime, targetNode);
     }
 
     /** 按物品运行时数据执行物品效果 */
     public applyItemRuntime(
         /** 物品运行时数据 */
         itemRuntime: ItemRuntime,
-        /** 效果上下文 */
-        context: BattleEffectContext,
+        /** 生效目标节点 */
+        targetNode: Node,
     ) {
-        const nextContext: BattleEffectContext = {
-            targetNode: context.targetNode,
-            sourceNode: context.sourceNode,
-            itemId: itemRuntime.itemId,
-        };
-        this.applyEffectList(itemRuntime.effectList, nextContext);
+        this.ensureTargetNode(targetNode);
+        this.applyEffectList(itemRuntime.effectList, itemRuntime.itemId, targetNode);
     }
 
     /** 执行效果列表 */
     public applyEffectList(
         /** 效果列表 */
         effectList: EffectRuntime[],
-        /** 效果上下文 */
-        context: BattleEffectContext,
+        /** 物品编号 */
+        itemId: number,
+        /** 生效目标节点 */
+        targetNode: Node,
     ) {
-        this.ensureContext(context);
-
         for (let i = 0; i < effectList.length; i++) {
             /** 当前效果运行时数据 */
             const effectRuntime = effectList[i];
-            this.applySingleEffect(effectRuntime, context);
+            this.applySingleEffect(effectRuntime, itemId, targetNode);
         }
     }
 
@@ -75,8 +61,10 @@ export class BattleEffectSystem extends BaseWindow {
     private applySingleEffect(
         /** 当前效果运行时数据 */
         effectRuntime: EffectRuntime,
-        /** 效果上下文 */
-        context: BattleEffectContext,
+        /** 物品编号 */
+        itemId: number,
+        /** 生效目标节点 */
+        targetNode: Node,
     ) {
         if (effectRuntime.duration > 0) {
             throw new Error(`[BattleEffectSystem] 暂未实现持续效果: effectKey=${effectRuntime.effectKey}, duration=${effectRuntime.duration}`);
@@ -92,7 +80,7 @@ export class BattleEffectSystem extends BaseWindow {
             return;
         }
 
-        throw new Error(`[BattleEffectSystem] 未处理的效果类型: effectKey=${effectRuntime.effectKey}, itemId=${context.itemId}`);
+        throw new Error(`[BattleEffectSystem] 未处理的效果类型: effectKey=${effectRuntime.effectKey}, itemId=${itemId}`);
     }
 
     /** 执行加金币效果 */
@@ -126,16 +114,11 @@ export class BattleEffectSystem extends BaseWindow {
         app.userModel.item = nextItemMap;
     }
 
-    /** 检查效果执行上下文 */
-    private ensureContext(
-        /** 效果上下文 */
-        context: BattleEffectContext,
-    ) {
-        if (!context) {
-            throw new Error('[BattleEffectSystem] effect context 为空');
-        }
-        if (!context.targetNode) {
+    /** 检查生效目标节点 */
+    private ensureTargetNode(targetNode: Node) {
+        if (!targetNode) {
             throw new Error('[BattleEffectSystem] targetNode 为空');
         }
     }
+
 }
