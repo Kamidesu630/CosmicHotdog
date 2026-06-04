@@ -12,6 +12,7 @@ import { LocalizationMgr } from './framework/manager/i18n/localizationMgr';
 import { CombatData } from './model/combatData';
 import { DataConfig } from './cfg/dataConfig';
 import { EffectRuntimeData } from './cfg/effectRuntimeData';
+import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
 
 const { ccclass, property } = _decorator;
@@ -47,6 +48,8 @@ class App{
     private _dataConfig!:DataConfig;
     /**通用效果运行时整理器 */
     private _effectRuntimeData!:EffectRuntimeData;
+    /**英雄运行时整理器 */
+    private _heroRuntimeData!:HeroRuntimeData;
     /**物品运行时整理器 */
     private _itemRuntimeData!:ItemRuntimeData;
 
@@ -74,6 +77,7 @@ class App{
         this._combatData = new CombatData();
         this._dataConfig = DataConfig.instance;
         this._effectRuntimeData = new EffectRuntimeData(this._dataConfig);
+        this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._objectPoolManager = new ObjectPoolManager();
 
@@ -172,6 +176,11 @@ class App{
     /**获取通用效果运行时整理器 */
     public get effectRuntimeData(): EffectRuntimeData {
         return this._effectRuntimeData;
+    }
+
+    /**获取英雄运行时整理器 */
+    public get heroRuntimeData(): HeroRuntimeData {
+        return this._heroRuntimeData;
     }
 
     /**获取物品运行时整理器 */

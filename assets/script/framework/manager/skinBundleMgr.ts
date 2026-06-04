@@ -83,8 +83,8 @@ export class SkinBundleMgr extends BaseMgr {
         }
 
         await DataConfig.instance.ensureLoaded();
-        const row = DataConfig.instance.tryGetRow<SkinRow>('skin', skinId);
-        const bundleName = typeof row?.animation === 'string' ? row.animation.trim() : '';
+        const row = DataConfig.instance.getRow<SkinRow>('skin', skinId);
+        const bundleName = typeof row.animation === 'string' ? row.animation.trim() : '';
         if (!bundleName) {
             throw new Error(`[SkinBundleMgr] 皮肤配置缺少 animation，无法定位 bundle: skinId=${skinId}`);
         }
@@ -97,8 +97,8 @@ export class SkinBundleMgr extends BaseMgr {
     public async getStartAnimationNameBySkinId(skinId: number, defaultAnimationName: string = 'startCommonSkin'): Promise<string> {
         const safeDefaultAnimationName = (defaultAnimationName || 'startCommonSkin').trim() || 'startCommonSkin';
         await DataConfig.instance.ensureLoaded();
-        const row = DataConfig.instance.tryGetRow<SkinRow>('skin', Math.max(1, skinId | 0));
-        const startAnimationName = typeof row?.startAnimation === 'string' ? row.startAnimation.trim() : '';
+        const row = DataConfig.instance.getRow<SkinRow>('skin', Math.max(1, skinId | 0));
+        const startAnimationName = typeof row.startAnimation === 'string' ? row.startAnimation.trim() : '';
         if (!startAnimationName) {
             return safeDefaultAnimationName;
         }

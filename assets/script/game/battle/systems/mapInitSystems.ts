@@ -93,6 +93,8 @@ export class MapInitSystems extends BaseWindow {
     }
     /**初始化英雄角色*/
     public async initHero(){ 
+        await app.heroRuntimeData.ensureInitialized();
+
         const playNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/entity/player',
             Prefab
@@ -104,16 +106,15 @@ export class MapInitSystems extends BaseWindow {
 
         player.setPosition(0, 0, 0);
 
-        const heroData:any = app.dataConfig.getTable("heroData");
         const useHeroId = app.userModel.useHeroId;
-        const hero:any = heroData[String(useHeroId)];
+        const heroData = app.heroRuntimeData.getHeroRuntime(useHeroId);
 
         // 等待资源加载完成
-        await this.loadRes(hero.prefab, hero.bundle, player);
+        await this.loadRes(heroData.prefab, heroData.bundle, player);
 
         // 加载完成后再执行
         const playerScript = player.addComponent(HeroController);
-        playerScript.heroData = hero;
+        playerScript.heroData = heroData;
 
         playerScript.initUI();
 

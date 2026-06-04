@@ -3,6 +3,8 @@
     "key": "weapon_1",
     "name": "测试武器",
     "attack": 50,
+    "critRate": 20,
+    "critDamage": 50,
     "attackRange": 300,
     "attackInterval": 0.7,
     "bulletNum": 3,

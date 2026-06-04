@@ -1,5 +1,6 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
+import { BattleCommon } from "../game/battle/ui/battleCommon";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { StartWindow } from "../game/window/startWindow";
@@ -96,6 +97,14 @@ export class WindowConfig {
             prefabPath:"prefab/window/joystickFollowWindow",
             bundleName:"battleCommon",
             script:JoystickFollow,
+            isPopUpAnim:false,
+        })
+        // 战斗通用ui界面
+        this.addConfig({
+            eventName:AppEventType.GAME_BATTLE_COMMON_UI_WINDOW,
+            prefabPath:"prefab/window/battleCommonWindow",
+            bundleName:"battleCommon",
+            script:BattleCommon,
             isPopUpAnim:false,
         })
     }

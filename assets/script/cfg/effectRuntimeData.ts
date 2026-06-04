@@ -20,7 +20,13 @@ interface EffectPoolRow {
     effectId: number;
 }
 
-/** 效果运行时数据 */
+/** 效果运行时数据
+ * - `effectId`：效果编号
+ * - `name`：效果名称
+ * - `effectKey`：效果执行键，用于决定具体逻辑分支
+ * - `value`：效果数值
+ * - `duration`：持续时间，0 表示即时效果
+ */
 export interface EffectRuntime {
     /** 效果编号 */
     effectId: number;
@@ -85,23 +91,6 @@ export class EffectRuntimeData {
     }
 
     /**
-     * 尝试获取效果运行时数据
-     * @param effectId 效果编号，对应 effectData 表主键
-     * @returns EffectRuntime | null
-     * - 成功时返回 EffectRuntime 结构，字段同 `getEffectRuntime`
-     * - 未命中时返回 `null`
-     */
-    public tryGetEffectRuntime(effectId: number) {
-        this.ensureReady();
-        /** 目标效果运行时数据 */
-        const effectRuntime = this._effectRuntimeMap.get(effectId | 0);
-        if (!effectRuntime) {
-            return null;
-        }
-        return effectRuntime;
-    }
-
-    /**
      * 获取效果池运行时数据
      * @param effectPoolId 效果池编号，对应 effectPoolData 表中的 effectPoolId
      * @returns EffectRuntime[] 效果池运行时列表
@@ -117,23 +106,6 @@ export class EffectRuntimeData {
         const effectPoolRuntime = this._effectPoolRuntimeMap.get(safeEffectPoolId);
         if (!effectPoolRuntime) {
             throw new Error(`[EffectRuntimeData] 效果池运行时数据不存在: effectPoolId=${safeEffectPoolId}`);
-        }
-        return effectPoolRuntime;
-    }
-
-    /**
-     * 尝试获取效果池运行时数据
-     * @param effectPoolId 效果池编号，对应 effectPoolData 表中的 effectPoolId
-     * @returns EffectRuntime[] | null
-     * - 成功时返回 EffectRuntime[] 效果列表
-     * - 未命中时返回 `null`
-     */
-    public tryGetEffectPoolRuntime(effectPoolId: number) {
-        this.ensureReady();
-        /** 目标效果池运行时数据 */
-        const effectPoolRuntime = this._effectPoolRuntimeMap.get(effectPoolId | 0);
-        if (!effectPoolRuntime) {
-            return null;
         }
         return effectPoolRuntime;
     }

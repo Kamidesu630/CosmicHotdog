@@ -2,6 +2,8 @@ import { _decorator, Component, CCFloat, CCInteger, Node, Animation, instantiate
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
+import { HeroLevelRuntime, HeroRuntime } from '../../../cfg/heroRuntimeData';
+import { AppEventType } from '../../../appEventType';
 
 
 const { ccclass, property } = _decorator;
@@ -20,16 +22,29 @@ const { ccclass, property } = _decorator;
  */
 @ccclass('HeroStats')
 export class HeroStats extends BaseWindow {
-    heroData:any = {};
+    /**英雄数据*/
+    heroData:HeroRuntime;
+
+    /**速度*/
     speed: number = 1;
 
+    /**最大生命值*/
     maxHealth: number = 1;
+
+    /**英雄当前经验*/
+    experience: number = 0;
+
+    /**升级下一级经验*/
+    nextLevelExp: number = 0;
+
+    /**当前等级*/
+    level: number = 1;
+
+    /**使用的经验组*/
+    expGroupList: HeroLevelRuntime[] = [];
 
     /**当前生命值*/
     private _currentHealth: number = 1;
-
-    /**玩家血条偏移*/
-    public hpUiOffset: Vec3 = new Vec3(0, 80, 0);
 
     /**是否触发过死亡事件*/
     private _isDeathEvent: boolean = false;
@@ -60,6 +75,30 @@ export class HeroStats extends BaseWindow {
 
         // 初始化生命值
         this._currentHealth = this.maxHealth;
+
+        this.expGroupList = app.heroRuntimeData.getHeroLevelRuntimeList(this.heroData.expGroupId);
+        this.level = 1;
+        this.nextLevelExp = this.expGroupList[this.level - 1].needExp;
+        this.updateExperience(0);
+    }
+
+
+    /**判断玩家是否升级*/
+    public checkLevelUp(){
+        if(this.experience >= this.nextLevelExp){
+            const expGroup = this.expGroupList[this.level];
+            this.level++;
+            this.experience -= this.nextLevelExp;
+            this.nextLevelExp = expGroup.needExp;
+            app.notification.emit(AppEventType.UPDATE_EXP_EVENT,this.experience,this.nextLevelExp,this.level);
+        }
+    }
+
+    /**更新经验值*/
+    public updateExperience(exp: number) {
+        this.experience += exp;
+        app.notification.emit(AppEventType.UPDATE_EXP_EVENT,this.experience,this.nextLevelExp,this.level);
+        this.checkLevelUp();
     }
 
 

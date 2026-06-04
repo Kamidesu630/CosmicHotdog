@@ -31,6 +31,8 @@ export enum AppEventType {
     GAME_SETTING_WINDOW = "GAME_SETTING_WINDOW",
     /**触摸窗口*/
     GAME_TOUCH_WINDOW = "GAME_TOUCH_WINDOW",
+    /**战斗通用UI窗口*/
+    GAME_BATTLE_COMMON_UI_WINDOW = "GAME_BATTLE_COMMON_UI_WINDOW",
 
 
 
@@ -60,4 +62,6 @@ export enum AppEventType {
     UPDATE_ITEM_EVENT = "UPDATE_ITEM_EVENT",
 
     //=======================局内通知===============================
+    /**更新玩家经验*/
+    UPDATE_EXP_EVENT = "UPDATE_EXP_EVENT",
 }

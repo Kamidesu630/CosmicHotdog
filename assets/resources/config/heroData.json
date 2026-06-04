@@ -4,8 +4,13 @@
     "name": "测试英雄",
     "bundle": "hero_2",
     "prefab": "prefab/hero",
+    "baseAttack": 20,
+    "baseCritRate": 20,
+    "baseCritDamage": 50,
     "speed": 150,
     "health": 100,
-    "useWeapon": 1
+    "useWeapon": 1,
+    "useSkill": 1,
+    "expGroupId": 1
   }
 }

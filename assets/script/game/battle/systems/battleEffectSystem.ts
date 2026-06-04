@@ -87,12 +87,12 @@ export class BattleEffectSystem extends BaseWindow {
         }
 
         if (effectRuntime.effectKey === 'addGold') {
-            this.applyAddGold(effectRuntime);
+            this.applyAddGold(effectRuntime,targetNode);
             return;
         }
 
         if (effectRuntime.effectKey === 'addExp') {
-            this.applyAddExp(effectRuntime);
+            this.applyAddExp(effectRuntime,targetNode);
             return;
         }
 
@@ -103,6 +103,8 @@ export class BattleEffectSystem extends BaseWindow {
     private applyAddGold(
         /** 当前效果运行时数据 */
         effectRuntime: EffectRuntime,
+        /** 生效目标节点 */
+        targetNode: Node,
     ) {
         const nextGold = app.userModel.gold + effectRuntime.value;
         app.userModel.gold = nextGold;
@@ -112,22 +114,11 @@ export class BattleEffectSystem extends BaseWindow {
     private applyAddExp(
         /** 当前效果运行时数据 */
         effectRuntime: EffectRuntime,
+        /** 生效目标节点 */
+        targetNode: Node,
     ) {
-        /** 当前背包物品数据 */
-        const currentItemMap = app.userModel.item;
-        /** 当前经验原始值 */
-        const rawExp = Number(currentItemMap.exp);
-        /** 经验物品当前数量 */
-        let currentExp = 0;
-        if (Number.isFinite(rawExp)) {
-            currentExp = rawExp;
-        }
-        /** 下一份背包物品数据 */
-        const nextItemMap: { [key: string]: number } = {
-            ...currentItemMap,
-        };
-        nextItemMap.exp = currentExp + effectRuntime.value;
-        app.userModel.item = nextItemMap;
+        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        unitRuntime.stats.updateExperience(effectRuntime.value);
     }
 
     /** 检查生效目标节点 */

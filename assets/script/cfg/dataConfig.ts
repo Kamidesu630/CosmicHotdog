@@ -95,16 +95,6 @@ export class DataConfig {
         return row as T;
     }
 
-    /** 安全读取：不存在时返回 null。 */
-    public tryGetRow<T extends DataConfigRow = DataConfigRow>(section: string, id: number): T | null {
-        try {
-            return this.getRow<T>(section, id);
-        }
-        catch {
-            return null;
-        }
-    }
-
     /** 从 resources/config 读取并构建全量缓存。 */
     private async loadFromResources(): Promise<void> {
         /** 新配置缓存（整包替换，避免半更新） */

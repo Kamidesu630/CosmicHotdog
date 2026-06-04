@@ -7,6 +7,7 @@ import { HeroMove } from './heroMove';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
+import { HeroRuntime } from '../../../cfg/heroRuntimeData';
 
 const { ccclass, property } = _decorator;
 
@@ -54,7 +55,8 @@ export enum HeroStatus {
 
 @ccclass('HeroController')
 export class HeroController extends BaseWindow {
-    heroData:any;
+    /**英雄数据*/
+    heroData:HeroRuntime;
 
     /**角色动画脚本*/
     heroAnimationScript: HeroAnimation = null;

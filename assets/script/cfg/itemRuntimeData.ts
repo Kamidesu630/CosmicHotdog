@@ -146,23 +146,6 @@ export class ItemRuntimeData {
     }
 
     /**
-     * 尝试获取物品运行时数据
-     * @param itemId 物品编号，对应 itemData 表主键
-     * @returns ItemRuntime | null
-     * - 成功时返回 ItemRuntime 结构，字段同 `getItemRuntime`
-     * - 未命中时返回 `null`
-     */
-    public tryGetItemRuntime(itemId: number) {
-        this.ensureReady();
-        /** 目标物品运行时数据 */
-        const itemRuntime = this._itemRuntimeMap.get(itemId | 0);
-        if (!itemRuntime) {
-            return null;
-        }
-        return itemRuntime;
-    }
-
-    /**
      * 获取掉落池运行时数据
      * @param dropPoolId 掉落池编号，对应 dropPoolItemData 表中的 dropPoolId
      * @returns DropPoolRuntime 掉落池运行时结构
@@ -179,23 +162,6 @@ export class ItemRuntimeData {
         const dropPoolRuntime = this._dropPoolRuntimeMap.get(safeDropPoolId);
         if (!dropPoolRuntime) {
             throw new Error(`[ItemRuntimeData] 掉落池运行时数据不存在: dropPoolId=${safeDropPoolId}`);
-        }
-        return dropPoolRuntime;
-    }
-
-    /**
-     * 尝试获取掉落池运行时数据
-     * @param dropPoolId 掉落池编号，对应 dropPoolItemData 表中的 dropPoolId
-     * @returns DropPoolRuntime | null
-     * - 成功时返回 DropPoolRuntime 结构，字段同 `getDropPoolRuntime`
-     * - 未命中时返回 `null`
-     */
-    public tryGetDropPoolRuntime(dropPoolId: number) {
-        this.ensureReady();
-        /** 目标掉落池运行时数据 */
-        const dropPoolRuntime = this._dropPoolRuntimeMap.get(dropPoolId | 0);
-        if (!dropPoolRuntime) {
-            return null;
         }
         return dropPoolRuntime;
     }
