@@ -174,7 +174,7 @@ export class PrimaryBullet extends bulletBase {
     private _recycle() {
         this._isHit = true;
         this._isFlying = false;
-        this.node.destroy();
+        app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 
 } 

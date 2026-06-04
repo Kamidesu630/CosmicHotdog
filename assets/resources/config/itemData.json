@@ -1,0 +1,24 @@
+{
+  "1": {
+    "key": "gold",
+    "name": "金币",
+    "bundle": "battleCommon",
+    "icon": "icon/gold",
+    "prefab": "prefab/gold",
+    "itemType": "currency",
+    "effectPoolId ": 1,
+    "quality": 1,
+    "stackLimit": 999999
+  },
+  "2": {
+    "key": "exp",
+    "name": "经验",
+    "bundle": "battleCommon",
+    "icon": "icon/exp",
+    "prefab": "prefab/exp",
+    "itemType": "exp",
+    "effectPoolId ": 2,
+    "quality": 1,
+    "stackLimit": 999999
+  }
+}

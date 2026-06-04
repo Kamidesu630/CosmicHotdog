@@ -93,7 +93,7 @@ export class EnemySpawnSystems extends BaseWindow {
             const warmCount = enemyWarmupCountMap.get(enemyId) || 0;
             loadTaskList.push(
                 app.objectPoolManager.registerConfigByPath(
-                    enemyData.name,
+                    enemyData.key,
                     enemyData.prefab,
                     warmCount,
                     999,
@@ -267,7 +267,7 @@ export class EnemySpawnSystems extends BaseWindow {
     ) {
         const enemyData = this.enemyAllData[String(enemyId)];
         const enemyObject = await app.objectPoolManager.spawnAndInit(
-            enemyData.name,
+            enemyData.key,
             enemyData,
             app.combatData.worldRoot.entityRoot,
             spawnWorldPosition,

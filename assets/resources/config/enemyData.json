@@ -1,6 +1,7 @@
 {
   "1": {
-    "name": "enemy_1",
+    "key": "enemy_1",
+    "name": "测试怪物",
     "bundle": "enemy_1",
     "prefab": "prefab/enemy",
     "scriptName": "EnemyController",
@@ -10,10 +11,12 @@
     "attackInterval": 1,
     "chaseRange": 99999,
     "health": 100,
-    "size": 15
+    "size": 25,
+    "dropPoolId": 1
   },
   "2": {
-    "name": "enemy_2",
+    "key": "enemy_2",
+    "name": "测试BOSS",
     "bundle": "enemy_2",
     "prefab": "prefab/enemy",
     "scriptName": "EnemyController",
@@ -23,6 +26,7 @@
     "attackInterval": 2,
     "chaseRange": 99999,
     "health": 300,
-    "size": 15
+    "size": 25,
+    "dropPoolId": 2
   }
 }

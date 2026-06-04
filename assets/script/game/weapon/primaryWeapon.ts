@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import { WeaponBase } from './base/weaponBase';
 import { PrimaryBullet } from './bullet/primaryBullet';
 import app from '../../app';
@@ -41,7 +41,7 @@ export class PrimaryWeapon extends WeaponBase {
     }
 
     /**初始化武器数值*/
-    private _initializeWeapon() {
+    private async _initializeWeapon() {
         const weaponData:any = app.dataConfig.getTable('weaponData');
         this.weaponData = weaponData[String(1)];
 
@@ -54,6 +54,15 @@ export class PrimaryWeapon extends WeaponBase {
         const bulletData:any = app.dataConfig.getTable('bulletData');
         this.bulletData = bulletData[String(this.weaponData.useBulletId)];
         this.damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this.node);
+
+        await app.objectPoolManager.registerConfigByPath(
+            this.bulletData.key, 
+            this.bulletData.prefab, 
+            50, 
+            9999,
+            this.bulletData.bundle,
+            this.bulletData.scriptName
+        );
     }
 
     /**
@@ -117,9 +126,11 @@ export class PrimaryWeapon extends WeaponBase {
      * @param angleOffset 角度偏移
      */
     private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number) {
-        const bulletPrefab = await app.loadResMgr.loadAsset<Prefab>(this.bulletData.prefab, Prefab, this.bulletData.bundle);
-        const bulletNode = instantiate(bulletPrefab);
-        app.combatData.worldRoot.bulletRoot.addChild(bulletNode);
+        const bulletNode = await app.objectPoolManager.spawnAndInit(
+            this.bulletData.key,
+            null,
+            app.combatData.worldRoot.bulletRoot,
+        );
 
         /** 计算当前子弹的 2D 发射方向 */
         const bulletDirection = this._rotateDirection2D(baseDirection, angleOffset);
@@ -156,9 +167,10 @@ export class PrimaryWeapon extends WeaponBase {
      * @param direction 子弹方向
      */
     private _initializeBulletNode(bulletNode: Node, direction: Vec3) {
-        const bulletScript = bulletNode.getComponent(PrimaryBullet) || bulletNode.addComponent(PrimaryBullet);
+        const bulletScript = bulletNode.getComponent(PrimaryBullet);
 
         /** 写入基础弹丸数值，供子弹运行时直接使用 */
+        bulletScript.poolKey = this.bulletData.key;
         bulletScript.attack = this.attack;
         bulletScript.flySpeed = this.bulletData.flySpeed;
         bulletScript.flyDistance = this.bulletData.flyDistance;

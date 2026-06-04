@@ -3,6 +3,6 @@
     "name": "测试地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
-    "stageId":1
+    "stageId": 1
   }
 }

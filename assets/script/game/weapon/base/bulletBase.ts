@@ -5,6 +5,9 @@ const { ccclass, property } = _decorator;
 
 @ccclass('bulletBase')
 export class bulletBase extends BaseWindow {
+    /**对象池键名*/
+    public poolKey: string = '';
+
     /**飞行距离*/
     public flyDistance: number = 0;
 

@@ -1,5 +1,6 @@
 {
   "1": {
+    "key": "weapon_1",
     "name": "测试武器",
     "attack": 50,
     "attackRange": 300,

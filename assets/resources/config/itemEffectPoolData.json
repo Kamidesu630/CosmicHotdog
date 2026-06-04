@@ -1,0 +1,22 @@
+{
+  "1": {
+    "effectPoolId ": 1,
+    "name": "增加金币、经验",
+    "effectId": 1
+  },
+  "2": {
+    "effectPoolId ": 1,
+    "name": "增加金币、经验",
+    "effectId": 2
+  },
+  "3": {
+    "effectPoolId ": 2,
+    "name": "增加金币",
+    "effectId": 1
+  },
+  "4": {
+    "effectPoolId ": 3,
+    "name": "增加经验",
+    "effectId": 2
+  }
+}

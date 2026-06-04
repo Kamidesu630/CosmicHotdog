@@ -1,5 +1,6 @@
 {
   "1": {
+    "key": "hero_1",
     "name": "测试英雄",
     "bundle": "hero_2",
     "prefab": "prefab/hero",

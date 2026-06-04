@@ -1,8 +1,10 @@
 {
   "1": {
+    "key": "bullet_1",
     "name": "测试弹丸",
     "bundle": "bullet",
     "prefab": "prefab/bullet",
+    "scriptName": "PrimaryBullet",
     "flyDistance": 1500,
     "flySpeed": 750,
     "damageRang": 0
