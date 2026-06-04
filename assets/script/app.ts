@@ -11,6 +11,8 @@ import { ObjectPoolManager } from './framework/manager/objectPoolManager';
 import { LocalizationMgr } from './framework/manager/i18n/localizationMgr';
 import { CombatData } from './model/combatData';
 import { DataConfig } from './cfg/dataConfig';
+import { EffectRuntimeData } from './cfg/effectRuntimeData';
+import { ItemRuntimeData } from './cfg/itemRuntimeData';
 
 const { ccclass, property } = _decorator;
 
@@ -43,6 +45,10 @@ class App{
     private _userModel:UserModel;
     /**配置表缓存中心 */
     private _dataConfig!:DataConfig;
+    /**通用效果运行时整理器 */
+    private _effectRuntimeData!:EffectRuntimeData;
+    /**物品运行时整理器 */
+    private _itemRuntimeData!:ItemRuntimeData;
 
     /**
      * 在用户同意协议前的初始化
@@ -67,6 +73,8 @@ class App{
         this._commonModel = new CommonModel();
         this._combatData = new CombatData();
         this._dataConfig = DataConfig.instance;
+        this._effectRuntimeData = new EffectRuntimeData(this._dataConfig);
+        this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._objectPoolManager = new ObjectPoolManager();
 
         this._globalFunc = new GlobalFunc();
@@ -159,6 +167,16 @@ class App{
     /**获取配置表缓存中心 */
     public get dataConfig(): DataConfig {
         return this._dataConfig;
+    }
+
+    /**获取通用效果运行时整理器 */
+    public get effectRuntimeData(): EffectRuntimeData {
+        return this._effectRuntimeData;
+    }
+
+    /**获取物品运行时整理器 */
+    public get itemRuntimeData(): ItemRuntimeData {
+        return this._itemRuntimeData;
     }
 
 }

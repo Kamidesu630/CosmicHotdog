@@ -1,0 +1,383 @@
+import { DataConfig } from './dataConfig';
+import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
+
+/** 物品原始配置 */
+interface ItemRow {
+    /** 物品键 */
+    key: string;
+    /** 物品名称 */
+    name: string;
+    /** 分包名 */
+    bundle: string;
+    /** 图标路径 */
+    icon: string;
+    /** 预制体路径 */
+    prefab: string;
+    /** 物品类型 */
+    itemType: string;
+    /** 品质 */
+    quality: number;
+    /** 堆叠上限 */
+    stackLimit: number;
+}
+
+/** 掉落池原始配置 */
+interface DropPoolItemRow {
+    /** 掉落池编号 */
+    dropPoolId: number;
+    /** 物品编号 */
+    itemId: number;
+    /** 权重 */
+    weight: number;
+    /** 最小数量 */
+    minCount: number;
+    /** 最大数量 */
+    maxCount: number;
+}
+
+/** 物品运行时数据 */
+export interface ItemRuntime {
+    /** 物品编号 */
+    itemId: number;
+    /** 物品键 */
+    key: string;
+    /** 物品名称 */
+    name: string;
+    /** 分包名 */
+    bundle: string;
+    /** 图标路径 */
+    icon: string;
+    /** 预制体路径 */
+    prefab: string;
+    /** 物品类型 */
+    itemType: string;
+    /** 效果池编号 */
+    effectPoolId: number;
+    /** 品质 */
+    quality: number;
+    /** 堆叠上限 */
+    stackLimit: number;
+    /** 效果列表 */
+    effectList: EffectRuntime[];
+}
+
+/** 掉落条目运行时数据 */
+export interface DropEntryRuntime {
+    /** 物品编号 */
+    itemId: number;
+    /** 权重 */
+    weight: number;
+    /** 最小掉落数量 */
+    minCount: number;
+    /** 最大掉落数量 */
+    maxCount: number;
+    /** 关联物品运行时数据 */
+    itemRuntime: ItemRuntime;
+}
+
+/** 掉落池运行时数据 */
+export interface DropPoolRuntime {
+    /** 掉落池编号 */
+    dropPoolId: number;
+    /** 掉落条目列表 */
+    entryList: DropEntryRuntime[];
+    /** 总权重 */
+    totalWeight: number;
+}
+
+export class ItemRuntimeData {
+    /** 配置表缓存中心 */
+    private _dataConfig: DataConfig;
+
+    /** 通用效果运行时整理器 */
+    private _effectRuntimeData: EffectRuntimeData;
+
+    /** 是否已完成整理 */
+    private _isReady = false;
+
+    /** 物品运行时索引 */
+    private _itemRuntimeMap: Map<number, ItemRuntime> = new Map();
+
+    /** 掉落池运行时索引 */
+    private _dropPoolRuntimeMap: Map<number, DropPoolRuntime> = new Map();
+
+    /** 按物品类型分组的物品编号列表 */
+    private _itemIdListByTypeMap: Map<string, number[]> = new Map();
+
+    constructor(dataConfig: DataConfig, effectRuntimeData: EffectRuntimeData) {
+        this._dataConfig = dataConfig;
+        this._effectRuntimeData = effectRuntimeData;
+    }
+
+    /** 确保运行时整理完成 */
+    public async ensureInitialized(): Promise<void> {
+        if (this._isReady) {
+            return;
+        }
+
+        await this._dataConfig.ensureLoaded();
+        await this._effectRuntimeData.ensureInitialized();
+        this.buildRuntimeData();
+        this._isReady = true;
+    }
+
+    /** 获取物品运行时数据 */
+    public getItemRuntime(itemId: number) {
+        this.ensureReady();
+
+        /** 安全物品编号 */
+        const safeItemId = itemId | 0;
+        /** 目标物品运行时数据 */
+        const itemRuntime = this._itemRuntimeMap.get(safeItemId);
+        if (!itemRuntime) {
+            throw new Error(`[ItemRuntimeData] 物品运行时数据不存在: itemId=${safeItemId}`);
+        }
+        return itemRuntime;
+    }
+
+    /** 尝试获取物品运行时数据 */
+    public tryGetItemRuntime(itemId: number) {
+        this.ensureReady();
+        /** 目标物品运行时数据 */
+        const itemRuntime = this._itemRuntimeMap.get(itemId | 0);
+        if (!itemRuntime) {
+            return null;
+        }
+        return itemRuntime;
+    }
+
+    /** 获取掉落池运行时数据 */
+    public getDropPoolRuntime(dropPoolId: number) {
+        this.ensureReady();
+
+        /** 安全掉落池编号 */
+        const safeDropPoolId = dropPoolId | 0;
+        /** 目标掉落池运行时数据 */
+        const dropPoolRuntime = this._dropPoolRuntimeMap.get(safeDropPoolId);
+        if (!dropPoolRuntime) {
+            throw new Error(`[ItemRuntimeData] 掉落池运行时数据不存在: dropPoolId=${safeDropPoolId}`);
+        }
+        return dropPoolRuntime;
+    }
+
+    /** 尝试获取掉落池运行时数据 */
+    public tryGetDropPoolRuntime(dropPoolId: number) {
+        this.ensureReady();
+        /** 目标掉落池运行时数据 */
+        const dropPoolRuntime = this._dropPoolRuntimeMap.get(dropPoolId | 0);
+        if (!dropPoolRuntime) {
+            return null;
+        }
+        return dropPoolRuntime;
+    }
+
+    /** 获取指定物品类型的全部物品编号 */
+    public getItemIdListByType(itemType: string) {
+        this.ensureReady();
+
+        /** 安全物品类型 */
+        const safeItemType = String(itemType).trim();
+        /** 目标物品编号列表 */
+        const itemIdList = this._itemIdListByTypeMap.get(safeItemType);
+        if (!itemIdList) {
+            throw new Error(`[ItemRuntimeData] 物品类型不存在: itemType=${safeItemType}`);
+        }
+        return itemIdList;
+    }
+
+    /** 获取全部物品运行时索引 */
+    public get itemRuntimeMap() {
+        this.ensureReady();
+        return this._itemRuntimeMap;
+    }
+
+    /** 获取全部掉落池运行时索引 */
+    public get dropPoolRuntimeMap() {
+        this.ensureReady();
+        return this._dropPoolRuntimeMap;
+    }
+
+    /** 构建完整运行时缓存 */
+    private buildRuntimeData() {
+        /** 物品原始配置表 */
+        const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('itemData');
+        /** 掉落池原始配置表 */
+        const dropPoolItemTable = this._dataConfig.getTable<Record<string, DropPoolItemRow>>('dropPoolItemData');
+        /** 效果池运行时索引 */
+        const effectPoolRuntimeMap = this._effectRuntimeData.effectPoolRuntimeMap;
+
+        this._itemRuntimeMap = this.buildItemRuntimeMap(itemTable, effectPoolRuntimeMap);
+        this._dropPoolRuntimeMap = this.buildDropPoolRuntimeMap(dropPoolItemTable, this._itemRuntimeMap);
+        this._itemIdListByTypeMap = this.buildItemIdListByTypeMap(this._itemRuntimeMap);
+    }
+
+    /** 构建物品运行时索引 */
+    private buildItemRuntimeMap(
+        itemTable: Record<string, ItemRow>,
+        effectPoolRuntimeMap: Map<number, EffectRuntime[]>,
+    ) {
+        /** 物品运行时索引 */
+        const itemRuntimeMap: Map<number, ItemRuntime> = new Map();
+        /** 物品配置键列表 */
+        const itemRowKeyList = Object.keys(itemTable);
+        for (let i = 0; i < itemRowKeyList.length; i++) {
+            /** 物品配置键 */
+            const itemRowKey = itemRowKeyList[i];
+            /** 物品配置 */
+            const itemRow = itemTable[itemRowKey];
+            /** 物品编号 */
+            const itemId = this.parseRequiredNumber(itemRowKey, 'itemData', itemRowKey, true);
+            /** 效果池编号 */
+            const effectPoolId = this.readRequiredNumberField(itemRow, 'effectPoolId', 'itemData', itemRowKey);
+            /** 目标效果列表 */
+            const effectRuntimeList = effectPoolRuntimeMap.get(effectPoolId);
+            if (!effectRuntimeList) {
+                throw new Error(`[ItemRuntimeData] 物品效果池不存在: table=itemData, row=${itemRowKey}, effectPoolId=${effectPoolId}`);
+            }
+
+            itemRuntimeMap.set(itemId, {
+                itemId: itemId,
+                key: String(itemRow.key),
+                name: String(itemRow.name),
+                bundle: String(itemRow.bundle),
+                icon: String(itemRow.icon),
+                prefab: String(itemRow.prefab),
+                itemType: String(itemRow.itemType),
+                effectPoolId: effectPoolId,
+                quality: Number(itemRow.quality),
+                stackLimit: Number(itemRow.stackLimit),
+                effectList: effectRuntimeList,
+            });
+        }
+        return itemRuntimeMap;
+    }
+
+    /** 构建掉落池运行时索引 */
+    private buildDropPoolRuntimeMap(
+        dropPoolItemTable: Record<string, DropPoolItemRow>,
+        itemRuntimeMap: Map<number, ItemRuntime>,
+    ) {
+        /** 掉落池运行时索引 */
+        const dropPoolRuntimeMap: Map<number, DropPoolRuntime> = new Map();
+        /** 掉落池配置键列表 */
+        const dropPoolRowKeyList = Object.keys(dropPoolItemTable);
+        for (let i = 0; i < dropPoolRowKeyList.length; i++) {
+            /** 掉落池配置键 */
+            const dropPoolRowKey = dropPoolRowKeyList[i];
+            /** 掉落池配置 */
+            const dropPoolRow = dropPoolItemTable[dropPoolRowKey];
+            /** 掉落池编号 */
+            const dropPoolId = this.parseRequiredNumber(dropPoolRow.dropPoolId, 'dropPoolItemData', dropPoolRowKey, true);
+            /** 物品编号 */
+            const itemId = this.parseRequiredNumber(dropPoolRow.itemId, 'dropPoolItemData', dropPoolRowKey, true);
+            /** 目标物品运行时数据 */
+            const itemRuntime = itemRuntimeMap.get(itemId);
+            if (!itemRuntime) {
+                throw new Error(`[ItemRuntimeData] 掉落池引用了不存在的物品: table=dropPoolItemData, row=${dropPoolRowKey}, itemId=${itemId}`);
+            }
+
+            let dropPoolRuntime = dropPoolRuntimeMap.get(dropPoolId);
+            if (!dropPoolRuntime) {
+                dropPoolRuntime = {
+                    dropPoolId: dropPoolId,
+                    entryList: [],
+                    totalWeight: 0,
+                };
+                dropPoolRuntimeMap.set(dropPoolId, dropPoolRuntime);
+            }
+
+            /** 掉落权重 */
+            const weight = this.parseRequiredNumber(dropPoolRow.weight, 'dropPoolItemData', dropPoolRowKey, true);
+            /** 最小掉落数量 */
+            const minCount = this.parseRequiredNumber(dropPoolRow.minCount, 'dropPoolItemData', dropPoolRowKey, true);
+            /** 最大掉落数量 */
+            const maxCount = this.parseRequiredNumber(dropPoolRow.maxCount, 'dropPoolItemData', dropPoolRowKey, true);
+            if (maxCount < minCount) {
+                throw new Error(`[ItemRuntimeData] 掉落数量区间非法: table=dropPoolItemData, row=${dropPoolRowKey}, minCount=${minCount}, maxCount=${maxCount}`);
+            }
+
+            dropPoolRuntime.entryList.push({
+                itemId: itemId,
+                weight: weight,
+                minCount: minCount,
+                maxCount: maxCount,
+                itemRuntime: itemRuntime,
+            });
+            dropPoolRuntime.totalWeight += weight;
+        }
+        return dropPoolRuntimeMap;
+    }
+
+    /** 构建按类型分组的物品编号列表 */
+    private buildItemIdListByTypeMap(itemRuntimeMap: Map<number, ItemRuntime>) {
+        /** 按类型分组的物品编号列表 */
+        const itemIdListByTypeMap: Map<string, number[]> = new Map();
+        /** 物品运行时列表 */
+        const itemRuntimeList = Array.from(itemRuntimeMap.values());
+        for (let i = 0; i < itemRuntimeList.length; i++) {
+            /** 当前物品运行时数据 */
+            const itemRuntime = itemRuntimeList[i];
+            /** 当前物品类型 */
+            const itemType = itemRuntime.itemType;
+
+            let itemIdList = itemIdListByTypeMap.get(itemType);
+            if (!itemIdList) {
+                itemIdList = [];
+                itemIdListByTypeMap.set(itemType, itemIdList);
+            }
+
+            itemIdList.push(itemRuntime.itemId);
+        }
+        return itemIdListByTypeMap;
+    }
+
+    /** 解析必填数字字段 */
+    private parseRequiredNumber(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        mustBePositive: boolean,
+        fieldName: string = 'id',
+    ) {
+        /** 数值结果 */
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue)) {
+            throw new Error(`[ItemRuntimeData] 配置字段不是数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        if (mustBePositive) {
+            if (numberValue <= 0) {
+                throw new Error(`[ItemRuntimeData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${numberValue}`);
+            }
+        }
+        return numberValue | 0;
+    }
+
+    /** 读取允许存在尾部空格的必填数字字段 */
+    private readRequiredNumberField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        /** 行数据键值对象 */
+        const rowRecord = row as { [key: string]: unknown };
+        /** 字段键列表 */
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            /** 当前字段键 */
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            return this.parseRequiredNumber(rowRecord[fieldKey], tableName, rowKey, false, fieldName);
+        }
+        throw new Error(`[ItemRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+    }
+
+    /** 确保当前实例已完成整理 */
+    private ensureReady() {
+        if (!this._isReady) {
+            throw new Error('[ItemRuntimeData] 运行时数据尚未初始化，请先调用 ensureInitialized()');
+        }
+    }
+}

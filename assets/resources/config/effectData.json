@@ -2,11 +2,13 @@
   "1": {
     "name": "增加金币",
     "effectKey": "addGold",
-    "value": 10
+    "value": 10,
+    "duration":0
   },
   "2": {
     "name": "增加经验",
     "effectKey": "addExp",
-    "value": 20
+    "value": 20,
+    "duration":0
   }
 }
