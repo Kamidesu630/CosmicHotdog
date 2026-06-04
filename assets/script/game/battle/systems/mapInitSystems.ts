@@ -1,6 +1,7 @@
 import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
+import { BattleEffectSystem } from './battleEffectSystem';
 import { PathfindingSystems } from './pathfindingSystems';
 import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
@@ -55,6 +56,7 @@ export class MapInitSystems extends BaseWindow {
 
         this.initSorting2DSystem();
         this.initUnitRegistrySystem();
+        this.initBattleEffectSystem();
         this.initMapPathfindingSystems();
         await this.initHero();
         await this.loadObjectPool();
@@ -120,6 +122,13 @@ export class MapInitSystems extends BaseWindow {
     public initUnitRegistrySystem() {
         const script = this.node.addComponent(UnitRegistrySystem);
         app.combatData.unitRegistrySystem = script;
+        script.initUI();
+    }
+
+    /** 初始化战斗效果执行系统 */
+    public initBattleEffectSystem() {
+        const script = this.node.addComponent(BattleEffectSystem);
+        app.combatData.battleEffectSystem = script;
         script.initUI();
     }
 

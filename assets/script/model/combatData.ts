@@ -1,6 +1,7 @@
 import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
+import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems";
 import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
 import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
@@ -113,6 +114,17 @@ export class CombatData{
     /** 获取 2D 排序系统 */
     public get sorting2DSystem(): Sorting2DSystem {
         return this._sorting2DSystem;
+    }
+
+    /** 战斗效果执行系统 */
+    private _battleEffectSystem: BattleEffectSystem = null;
+    /** 设置战斗效果执行系统 */
+    public set battleEffectSystem(val: BattleEffectSystem) {
+        this._battleEffectSystem = val;
+    }
+    /** 获取战斗效果执行系统 */
+    public get battleEffectSystem(): BattleEffectSystem {
+        return this._battleEffectSystem;
     }
 
 }
