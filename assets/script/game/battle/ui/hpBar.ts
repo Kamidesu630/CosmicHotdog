@@ -56,7 +56,7 @@ export class HpBar extends BaseWindow {
 
         this._target = data.target;
         this._ownerStats = data.ownerStats;
-        this._type = data.type ? HpBarType.ENEMY : data.type;
+        this._type = data.type ? data.type : HpBarType.ENEMY;
         this._maxHp = data.maxHp;
         this._curHp = data.curHp;
 
