@@ -74,7 +74,7 @@ export class EnemyMove extends BaseWindow {
 
     constructor(){
         super();
-        this.views['enemyAnim'] = null;
+        this.views['enemy'] = null;
     }
 
     public initUI(data?: any) {
@@ -236,13 +236,13 @@ export class EnemyMove extends BaseWindow {
             return;
         }
 
-        const scale = this.views['enemyAnim'].scale;
+        const scale = this.views['enemy'].scale;
         const absScaleX = Math.abs(scale.x);
         if (dirX > 0) {
-            this.views['enemyAnim'].setScale(-absScaleX, scale.y, scale.z);
+            this.views['enemy'].setScale(-absScaleX, scale.y, scale.z);
             return;
         }
-        this.views['enemyAnim'].setScale(absScaleX, scale.y, scale.z);
+        this.views['enemy'].setScale(absScaleX, scale.y, scale.z);
     }
 
     /** 应用怪物位置并刷新渲染排序 */

@@ -28,10 +28,10 @@ export class EnemyAnimation extends BaseWindow {
     private ANIM_IDLE: string = 'idle';
 
     /**移动动画*/
-    private ANIM_MOVE: string = 'run2';
+    private ANIM_MOVE: string = 'run';
 
     /**攻击动画*/
-    private ANIM_ATTACK: string = 'attack2';
+    private ANIM_ATTACK: string = 'attack';
     
     /**死亡动画*/
     private ANIM_DEATH: string = 'die';

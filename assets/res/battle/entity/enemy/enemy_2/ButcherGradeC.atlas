@@ -1,0 +1,69 @@
+
+ButcherGradeC.png
+size: 1024,512
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+ButcherGradeC1
+  rotate: 180
+  xy: 235, 2
+  size: 170, 257
+  orig: 170, 257
+  offset: 0, 0
+  index: -1
+ButcherGradeC2
+  rotate: true
+  xy: 383, 30
+  size: 177, 170
+  orig: 177, 170
+  offset: 0, 0
+  index: -1
+ButcherGradeC2_1
+  rotate: true
+  xy: 470, 208
+  size: 177, 170
+  orig: 177, 170
+  offset: 0, 0
+  index: -1
+ButcherGradeC3
+  rotate: true
+  xy: 0, 8
+  size: 241, 258
+  orig: 241, 258
+  offset: 0, 0
+  index: -1
+ButcherGradeC4
+  rotate: true
+  xy: 538, 4
+  size: 114, 126
+  orig: 114, 126
+  offset: 0, 0
+  index: -1
+ButcherGradeC5
+  rotate: 180
+  xy: 619, 119
+  size: 114, 126
+  orig: 114, 126
+  offset: 0, 0
+  index: -1
+ButcherGradeC6
+  rotate: false
+  xy: 628, 364
+  size: 97, 64
+  orig: 97, 64
+  offset: 0, 0
+  index: -1
+ButcherGradeC7
+  rotate: false
+  xy: 0, 250
+  size: 310, 178
+  orig: 310, 178
+  offset: 0, 0
+  index: -1
+ButcherGradeC8
+  rotate: false
+  xy: 325, 210
+  size: 155, 218
+  orig: 155, 218
+  offset: 0, 0
+  index: -1
