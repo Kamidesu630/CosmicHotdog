@@ -3,13 +3,13 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem';
 import { DropRegistrySystem } from './dropRegistrySystem';
-import { PathfindingSystems } from './pathfindingSystems';
 import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
 import { HeroController } from '../../entity/hero/heroController';
 import { EnemySpawnSystems } from './spawn/enemySpawnSystems';
 import { BuildingController, BuildingData, BuildingInitParams } from '../../entity/building/buildingController';
 import { BuildingMarker } from '../../entity/building/buildingMarker';
+import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')

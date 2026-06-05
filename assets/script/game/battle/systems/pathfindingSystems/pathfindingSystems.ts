@@ -9,7 +9,7 @@
  * 6. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化棱形格和阻塞状态。
  */
 import { _decorator, Color, Graphics, Node, UITransform, Vec2, Vec3 } from 'cc';
-import { BaseWindow } from '../../../framework/base/baseWindow';
+import { BaseWindow } from '../../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
 /** 网格坐标 */

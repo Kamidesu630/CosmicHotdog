@@ -3,10 +3,10 @@ import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem";
 import { DropRegistrySystem } from "../game/battle/systems/dropRegistrySystem";
-import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems";
 import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
 import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
 import { HeroStats } from "../game/entity/hero/heroStats";
+import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 
 export class CombatData{
     /**摇杆数据*/
