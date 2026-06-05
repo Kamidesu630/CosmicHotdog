@@ -8,7 +8,7 @@
  * 5. 外部若只需判断某个目标点能否进入，可直接调用 `isWalkableWorld` 或 `isWalkableGrid`。
  * 6. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化网格和阻塞状态。
  */
-import { _decorator, Color, Graphics, Node, UITransform, Vec3 } from 'cc';
+import { _decorator, Color, Graphics, Node, UITransform, Vec2, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -62,8 +62,10 @@ export class PathfindingSystems extends BaseWindow {
     /** 网格总数 */
     private _cellCount: number = 0;
 
-    /** 静态可行走标记：1=可走，0=阻塞 */
+    /** 基础静态可行走标记：1=可走，0=阻塞 */
     private _staticWalkable: Uint8Array = new Uint8Array(0);
+    /** 运行时静态阻塞计数：0=无阻塞 */
+    private _staticBlockCount: Uint16Array = new Uint16Array(0);
     /** 动态阻塞计数：0=无阻塞 */
     private _dynamicBlockCount: Uint16Array = new Uint16Array(0);
 
@@ -85,6 +87,8 @@ export class PathfindingSystems extends BaseWindow {
 
     /** 动态阻塞来源映射：sourceId -> cellIndex */
     private _dynamicSourceMap: Map<string, number> = new Map<string, number>();
+    /** 运行时静态阻塞来源映射：sourceId -> 占用格子索引列表 */
+    private _staticSourceMap: Map<string, number[]> = new Map<string, number[]>();
     /** 调试网格节点 */
     private _debugGridNode: Node = null;
     /** 调试网格绘制组件 */
@@ -139,7 +143,10 @@ export class PathfindingSystems extends BaseWindow {
 
         this._staticWalkable = new Uint8Array(this._cellCount);
         this._staticWalkable.fill(1);
+        this._staticBlockCount = new Uint16Array(this._cellCount);
         this._dynamicBlockCount = new Uint16Array(this._cellCount);
+        this._staticSourceMap.clear();
+        this._dynamicSourceMap.clear();
 
         this._visitedSearchId = new Uint32Array(this._cellCount);
         this._gCost = new Int32Array(this._cellCount);
@@ -202,6 +209,116 @@ export class PathfindingSystems extends BaseWindow {
         const idx = this._toIndex(gridX, gridY);
         this._staticWalkable[idx] = blocked ? 0 : 1;
         this._refreshDebugGridIfNeeded();
+    }
+
+    /**
+     * 按世界坐标多边形添加运行时静态阻塞
+     * 用途：
+     * - 给建筑、障碍物等固定占地区域一次性登记不可走格；
+     * - 同一个 `sourceId` 重复登记时会先移除旧占地，再写入新占地。
+     */
+    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string): void {
+        /** 该多边形覆盖到的格子索引列表 */
+        const coveredCellIndexList = this._collectPolygonCellIndexes(worldPoints);
+        /** 旧占地格子列表 */
+        const oldCellIndexList = this._staticSourceMap.get(sourceId);
+        if (oldCellIndexList !== undefined) {
+            this._removeStaticBlockIndexList(oldCellIndexList);
+        }
+        this._staticSourceMap.set(sourceId, coveredCellIndexList);
+        for (let i = 0; i < coveredCellIndexList.length; i++) {
+            /** 当前格子索引 */
+            const cellIndex = coveredCellIndexList[i];
+            this._staticBlockCount[cellIndex] = this._staticBlockCount[cellIndex] + 1;
+        }
+        this._refreshDebugGridIfNeeded();
+    }
+
+    /**
+     * 按来源 ID 移除运行时静态阻塞
+     * 用途：
+     * - 建筑销毁、机关关闭、临时墙体消失时，精确移除自己的占地区域；
+     * - 不会误伤其他来源叠加在同一格子的静态阻塞。
+     */
+    public removeStaticBlockBySource(sourceId: string): void {
+        /** 当前来源占地格子列表 */
+        const cellIndexList = this._staticSourceMap.get(sourceId);
+        if (cellIndexList === undefined) {
+            return;
+        }
+        this._removeStaticBlockIndexList(cellIndexList);
+        this._staticSourceMap.delete(sourceId);
+        this._refreshDebugGridIfNeeded();
+    }
+
+    /**
+     * 按世界坐标多边形批量设置静态阻塞
+     * 用途：
+     * - 兼容原有直接写基础地形阻塞的接口；
+     * - 仅用于地图地形这类非运行时来源，不参与 sourceId 管理。
+     */
+    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean): void {
+        /** 该多边形覆盖到的格子索引列表 */
+        const coveredCellIndexList = this._collectPolygonCellIndexes(worldPoints);
+        for (let i = 0; i < coveredCellIndexList.length; i++) {
+            /** 当前格子索引 */
+            const cellIndex = coveredCellIndexList[i];
+            this._staticWalkable[cellIndex] = blocked ? 0 : 1;
+        }
+        this._refreshDebugGridIfNeeded();
+    }
+
+    /** 收集世界坐标多边形覆盖到的全部格子索引 */
+    private _collectPolygonCellIndexes(worldPoints: Vec2[]): number[] {
+        /** 多边形包围盒最小 X */
+        let minX = worldPoints[0].x;
+        /** 多边形包围盒最大 X */
+        let maxX = worldPoints[0].x;
+        /** 多边形包围盒最小 Y */
+        let minY = worldPoints[0].y;
+        /** 多边形包围盒最大 Y */
+        let maxY = worldPoints[0].y;
+        for (let i = 1; i < worldPoints.length; i++) {
+            /** 当前顶点 */
+            const point = worldPoints[i];
+            if (point.x < minX) {
+                minX = point.x;
+            }
+            if (point.x > maxX) {
+                maxX = point.x;
+            }
+            if (point.y < minY) {
+                minY = point.y;
+            }
+            if (point.y > maxY) {
+                maxY = point.y;
+            }
+        }
+
+        /** 包围盒左下角网格 */
+        const minGrid = this.worldToGrid(new Vec3(minX, minY, 0));
+        /** 包围盒右上角网格 */
+        const maxGrid = this.worldToGrid(new Vec3(maxX, maxY, 0));
+        /** 起始列 */
+        const startX = Math.max(0, minGrid.x);
+        /** 结束列 */
+        const endX = Math.min(this._cols - 1, maxGrid.x);
+        /** 起始行 */
+        const startY = Math.max(0, minGrid.y);
+        /** 结束行 */
+        const endY = Math.min(this._rows - 1, maxGrid.y);
+
+        /** 覆盖格子索引列表 */
+        const coveredCellIndexList: number[] = [];
+        for (let gridY = startY; gridY <= endY; gridY++) {
+            for (let gridX = startX; gridX <= endX; gridX++) {
+                if (!this._doesPolygonOverlapCell(worldPoints, gridX, gridY)) {
+                    continue;
+                }
+                coveredCellIndexList.push(this._toIndexUnchecked(gridX, gridY));
+            }
+        }
+        return coveredCellIndexList;
     }
 
     /**
@@ -313,6 +430,9 @@ export class PathfindingSystems extends BaseWindow {
         }
         const idx = this._toIndexUnchecked(gridX, gridY);
         if (this._staticWalkable[idx] === 0) {
+            return false;
+        }
+        if (this._staticBlockCount[idx] > 0) {
             return false;
         }
         if (this._dynamicBlockCount[idx] > 0) {
@@ -685,6 +805,17 @@ export class PathfindingSystems extends BaseWindow {
         }
     }
 
+    /** 减少一组运行时静态阻塞计数 */
+    private _removeStaticBlockIndexList(cellIndexList: number[]): void {
+        for (let i = 0; i < cellIndexList.length; i++) {
+            /** 当前格子索引 */
+            const cellIndex = cellIndexList[i];
+            if (this._staticBlockCount[cellIndex] > 0) {
+                this._staticBlockCount[cellIndex] = this._staticBlockCount[cellIndex] - 1;
+            }
+        }
+    }
+
     /** 按需创建调试网格节点与绘制组件 */
     private _ensureDebugGridNode(): void {
         if (this._debugGridNode) {
@@ -721,7 +852,7 @@ export class PathfindingSystems extends BaseWindow {
                 const cellMinX = this._minX + x * this._cellSize;
                 const cellMinY = this._minY + y * this._cellSize;
 
-                if (this._staticWalkable[cellIndex] === 0) {
+                if (this._staticWalkable[cellIndex] === 0 || this._staticBlockCount[cellIndex] > 0) {
                     this._debugGraphics.fillColor = this._debugStaticBlockedColor;
                     this._debugGraphics.rect(cellMinX, cellMinY, this._cellSize, this._cellSize);
                     this._debugGraphics.fill();
@@ -754,5 +885,158 @@ export class PathfindingSystems extends BaseWindow {
         }
 
         this._debugGraphics.stroke();
+    }
+
+    /** 判断多边形是否与指定格子发生重叠 */
+    private _doesPolygonOverlapCell(worldPoints: Vec2[], gridX: number, gridY: number): boolean {
+        /** 当前格子最小 X */
+        const cellMinX = this._minX + gridX * this._cellSize;
+        /** 当前格子最小 Y */
+        const cellMinY = this._minY + gridY * this._cellSize;
+        /** 当前格子最大 X */
+        const cellMaxX = cellMinX + this._cellSize;
+        /** 当前格子最大 Y */
+        const cellMaxY = cellMinY + this._cellSize;
+
+        /** 当前格子四个角点 */
+        const cellCorners = [
+            new Vec2(cellMinX, cellMinY),
+            new Vec2(cellMaxX, cellMinY),
+            new Vec2(cellMaxX, cellMaxY),
+            new Vec2(cellMinX, cellMaxY),
+        ];
+        for (let i = 0; i < cellCorners.length; i++) {
+            if (this._isPointInsidePolygon(cellCorners[i], worldPoints)) {
+                return true;
+            }
+        }
+
+        for (let i = 0; i < worldPoints.length; i++) {
+            if (this._isPointInsideRect(worldPoints[i], cellMinX, cellMinY, cellMaxX, cellMaxY)) {
+                return true;
+            }
+        }
+
+        for (let i = 0; i < worldPoints.length; i++) {
+            /** 当前边起点 */
+            const pointA = worldPoints[i];
+            /** 当前边终点 */
+            const pointB = worldPoints[(i + 1) % worldPoints.length];
+            if (this._doesSegmentIntersectRect(pointA, pointB, cellMinX, cellMinY, cellMaxX, cellMaxY)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 判断点是否位于矩形内或边上 */
+    private _isPointInsideRect(point: Vec2, minX: number, minY: number, maxX: number, maxY: number): boolean {
+        if (point.x < minX || point.x > maxX) {
+            return false;
+        }
+        if (point.y < minY || point.y > maxY) {
+            return false;
+        }
+        return true;
+    }
+
+    /** 射线法判断点是否位于多边形内 */
+    private _isPointInsidePolygon(point: Vec2, polygonPoints: Vec2[]): boolean {
+        /** 是否在多边形内部 */
+        let inside = false;
+        for (let i = 0, j = polygonPoints.length - 1; i < polygonPoints.length; j = i++) {
+            /** 当前顶点 */
+            const pointI = polygonPoints[i];
+            /** 上一个顶点 */
+            const pointJ = polygonPoints[j];
+            if (this._isPointOnSegment(point, pointJ, pointI)) {
+                return true;
+            }
+            const hasCross = (pointI.y > point.y) !== (pointJ.y > point.y);
+            if (!hasCross) {
+                continue;
+            }
+            const crossX = (pointJ.x - pointI.x) * (point.y - pointI.y) / (pointJ.y - pointI.y) + pointI.x;
+            if (point.x < crossX) {
+                inside = !inside;
+            }
+        }
+        return inside;
+    }
+
+    /** 判断线段是否与矩形相交 */
+    private _doesSegmentIntersectRect(pointA: Vec2, pointB: Vec2, minX: number, minY: number, maxX: number, maxY: number): boolean {
+        if (this._isPointInsideRect(pointA, minX, minY, maxX, maxY)) {
+            return true;
+        }
+        if (this._isPointInsideRect(pointB, minX, minY, maxX, maxY)) {
+            return true;
+        }
+
+        /** 矩形边起点列表 */
+        const rectPoints = [
+            new Vec2(minX, minY),
+            new Vec2(maxX, minY),
+            new Vec2(maxX, maxY),
+            new Vec2(minX, maxY),
+        ];
+        for (let i = 0; i < rectPoints.length; i++) {
+            /** 当前矩形边起点 */
+            const rectPointA = rectPoints[i];
+            /** 当前矩形边终点 */
+            const rectPointB = rectPoints[(i + 1) % rectPoints.length];
+            if (this._isSegmentIntersect(pointA, pointB, rectPointA, rectPointB)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 判断两条线段是否相交 */
+    private _isSegmentIntersect(pointA: Vec2, pointB: Vec2, pointC: Vec2, pointD: Vec2): boolean {
+        const abCrossC = this._cross(pointA, pointB, pointC);
+        const abCrossD = this._cross(pointA, pointB, pointD);
+        const cdCrossA = this._cross(pointC, pointD, pointA);
+        const cdCrossB = this._cross(pointC, pointD, pointB);
+
+        if (abCrossC === 0 && this._isPointOnSegment(pointC, pointA, pointB)) {
+            return true;
+        }
+        if (abCrossD === 0 && this._isPointOnSegment(pointD, pointA, pointB)) {
+            return true;
+        }
+        if (cdCrossA === 0 && this._isPointOnSegment(pointA, pointC, pointD)) {
+            return true;
+        }
+        if (cdCrossB === 0 && this._isPointOnSegment(pointB, pointC, pointD)) {
+            return true;
+        }
+
+        return (abCrossC > 0) !== (abCrossD > 0) && (cdCrossA > 0) !== (cdCrossB > 0);
+    }
+
+    /** 计算二维叉积符号 */
+    private _cross(pointA: Vec2, pointB: Vec2, pointC: Vec2): number {
+        return (pointB.x - pointA.x) * (pointC.y - pointA.y) - (pointB.y - pointA.y) * (pointC.x - pointA.x);
+    }
+
+    /** 判断点是否在线段上 */
+    private _isPointOnSegment(point: Vec2, segmentStart: Vec2, segmentEnd: Vec2): boolean {
+        /** 叉积结果 */
+        const cross = this._cross(segmentStart, segmentEnd, point);
+        if (Math.abs(cross) > 0.0001) {
+            return false;
+        }
+        const minX = Math.min(segmentStart.x, segmentEnd.x);
+        const maxX = Math.max(segmentStart.x, segmentEnd.x);
+        const minY = Math.min(segmentStart.y, segmentEnd.y);
+        const maxY = Math.max(segmentStart.y, segmentEnd.y);
+        if (point.x < minX || point.x > maxX) {
+            return false;
+        }
+        if (point.y < minY || point.y > maxY) {
+            return false;
+        }
+        return true;
     }
 }

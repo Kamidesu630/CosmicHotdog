@@ -26,10 +26,13 @@
     "_components": [
       {
         "__id__": 8
+      },
+      {
+        "__id__": 10
       }
     ],
     "_prefab": {
-      "__id__": 10
+      "__id__": 12
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -223,6 +226,57 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "58ki3j0+RCsKBawBkFKqsP"
+  },
+  {
+    "__type__": "cc.PolygonCollider2D",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 11
+    },
+    "tag": 0,
+    "_group": 1,
+    "_density": 1,
+    "_sensor": false,
+    "_friction": 0.2,
+    "_restitution": 0,
+    "_offset": {
+      "__type__": "cc.Vec2",
+      "x": 0,
+      "y": 0
+    },
+    "_points": [
+      {
+        "__type__": "cc.Vec2",
+        "x": -85.6,
+        "y": 8.1
+      },
+      {
+        "__type__": "cc.Vec2",
+        "x": -0.7,
+        "y": 58.9
+      },
+      {
+        "__type__": "cc.Vec2",
+        "x": 97.8,
+        "y": -2.7
+      },
+      {
+        "__type__": "cc.Vec2",
+        "x": 13.9,
+        "y": -50.5
+      }
+    ],
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "0eOIzuEHJA/bvZiXr8npVE"
   },
   {
     "__type__": "cc.PrefabInfo",

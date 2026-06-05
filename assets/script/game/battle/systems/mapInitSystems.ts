@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, instantiate, Node, PolygonCollider2D, Prefab, UITransform, Vec2, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem';
@@ -214,6 +214,9 @@ export class MapInitSystems extends BaseWindow {
             buildingNode.setRotation(marker.node.rotation);
             buildingNode.setScale(marker.node.scale);
             buildingNode.name = marker.node.name;
+            /** 当前建筑静态占地来源ID */
+            const staticBlockSourceId = `building_${buildingNode.uuid}`;
+            this._registerBuildingBlockedArea(buildingNode, staticBlockSourceId);
 
             /** 当前建筑控制器 */
             const buildingController = buildingNode.addComponent(BuildingController);
@@ -221,9 +224,33 @@ export class MapInitSystems extends BaseWindow {
             const initParams: BuildingInitParams = {
                 marker,
                 buildingId,
+                staticBlockSourceId,
             };
             buildingController.initUI(initParams);
         }
+    }
+
+    /** 注册建筑占地区域到寻路系统 */
+    private _registerBuildingBlockedArea(buildingNode: Node, staticBlockSourceId: string): void {
+        /** 当前建筑碰撞器 */
+        const polygonCollider = buildingNode.getComponent(PolygonCollider2D);
+        if (!polygonCollider) {
+            throw new Error(`[MapInitSystems] 建筑缺少 PolygonCollider2D，node=${buildingNode.name}`);
+        }
+        /** 当前建筑变换组件 */
+        const uiTransform = buildingNode.getComponent(UITransform);
+        /** 碰撞器局部点列表 */
+        const localPoints = polygonCollider.points;
+        /** 世界坐标多边形点列表 */
+        const worldPoints: Vec2[] = new Array<Vec2>(localPoints.length);
+        for (let i = 0; i < localPoints.length; i++) {
+            /** 当前局部点 */
+            const localPoint = localPoints[i];
+            /** 当前世界点 */
+            const worldPoint = uiTransform.convertToWorldSpaceAR(new Vec3(localPoint.x, localPoint.y, 0));
+            worldPoints[i] = new Vec2(worldPoint.x, worldPoint.y);
+        }
+        app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, staticBlockSourceId);
     }
 
 
