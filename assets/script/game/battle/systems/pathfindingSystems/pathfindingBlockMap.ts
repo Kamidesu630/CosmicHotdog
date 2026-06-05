@@ -1,0 +1,380 @@
+import { Vec2, Vec3 } from 'cc';
+import { PathfindingGrid } from './pathfindingGrid';
+import { GridCoord } from './pathfindingTypes';
+
+/** 阻塞数据层，负责静态/动态占位管理 */
+export class PathfindingBlockMap {
+    /** 基础静态可行走标记：1=可走，0=阻塞 */
+    private _staticWalkable: Uint8Array = new Uint8Array(0);
+    /** 运行时静态阻塞计数：0=无阻塞 */
+    private _staticBlockCount: Uint16Array = new Uint16Array(0);
+    /** 动态阻塞计数：0=无阻塞 */
+    private _dynamicBlockCount: Uint16Array = new Uint16Array(0);
+
+    /** 动态阻塞来源映射：sourceId -> cellIndex */
+    private _dynamicSourceMap: Map<string, number> = new Map<string, number>();
+    /** 运行时静态阻塞来源映射：sourceId -> 占用格子索引列表 */
+    private _staticSourceMap: Map<string, number[]> = new Map<string, number[]>();
+
+    constructor(private readonly _grid: PathfindingGrid) {
+    }
+
+    /** 按当前网格尺寸初始化阻塞数据 */
+    public initialize() {
+        this._staticWalkable = new Uint8Array(this._grid.cellCount);
+        this._staticWalkable.fill(1);
+        this._staticBlockCount = new Uint16Array(this._grid.cellCount);
+        this._dynamicBlockCount = new Uint16Array(this._grid.cellCount);
+        this._staticSourceMap.clear();
+        this._dynamicSourceMap.clear();
+    }
+
+    /** 设置静态阻塞 */
+    public setStaticBlocked(gridX: number, gridY: number, blocked: boolean): void {
+        const idx = this._grid.toIndex(gridX, gridY);
+        this._staticWalkable[idx] = blocked ? 0 : 1;
+    }
+
+    /** 按世界坐标多边形添加运行时静态阻塞 */
+    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string): void {
+        /** 该多边形覆盖到的格子索引列表 */
+        const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints);
+        /** 旧占地格子列表 */
+        const oldCellIndexList = this._staticSourceMap.get(sourceId);
+        if (oldCellIndexList !== undefined) {
+            this.removeStaticBlockIndexList(oldCellIndexList);
+        }
+        this._staticSourceMap.set(sourceId, coveredCellIndexList);
+        for (let i = 0; i < coveredCellIndexList.length; i++) {
+            /** 当前格子索引 */
+            const cellIndex = coveredCellIndexList[i];
+            this._staticBlockCount[cellIndex] = this._staticBlockCount[cellIndex] + 1;
+        }
+    }
+
+    /** 按来源 ID 移除运行时静态阻塞 */
+    public removeStaticBlockBySource(sourceId: string): void {
+        /** 当前来源占地格子列表 */
+        const cellIndexList = this._staticSourceMap.get(sourceId);
+        if (cellIndexList === undefined) {
+            return;
+        }
+        this.removeStaticBlockIndexList(cellIndexList);
+        this._staticSourceMap.delete(sourceId);
+    }
+
+    /** 按世界坐标多边形批量设置静态阻塞 */
+    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean): void {
+        /** 该多边形覆盖到的格子索引列表 */
+        const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints);
+        for (let i = 0; i < coveredCellIndexList.length; i++) {
+            /** 当前格子索引 */
+            const cellIndex = coveredCellIndexList[i];
+            this._staticWalkable[cellIndex] = blocked ? 0 : 1;
+        }
+    }
+
+    /** 添加动态阻塞（世界坐标） */
+    public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string): void {
+        const grid = this._grid.worldToGrid(worldPos);
+        this.addDynamicBlockByGrid(grid.x, grid.y, sourceId);
+    }
+
+    /** 添加动态阻塞（网格坐标） */
+    public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string): void {
+        const idx = this._grid.toIndex(gridX, gridY);
+        const oldIndex = this._dynamicSourceMap.get(sourceId);
+        if (oldIndex !== undefined) {
+            if (oldIndex === idx) {
+                return;
+            }
+            this.decreaseDynamicBlockCount(oldIndex);
+        }
+        this._dynamicSourceMap.set(sourceId, idx);
+        this._dynamicBlockCount[idx] = this._dynamicBlockCount[idx] + 1;
+    }
+
+    /** 移动动态阻塞来源（世界坐标） */
+    public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string): void {
+        const fromGrid = this._grid.worldToGrid(fromWorldPos);
+        const toGrid = this._grid.worldToGrid(toWorldPos);
+        this.moveDynamicBlockByGrid(fromGrid.x, fromGrid.y, toGrid.x, toGrid.y, sourceId);
+    }
+
+    /** 移动动态阻塞来源（网格坐标） */
+    public moveDynamicBlockByGrid(
+        fromGridX: number,
+        fromGridY: number,
+        toGridX: number,
+        toGridY: number,
+        sourceId: string
+    ): void {
+        const fromIndex = this._grid.toIndex(fromGridX, fromGridY);
+        const toIndex = this._grid.toIndex(toGridX, toGridY);
+        const oldIndex = this._dynamicSourceMap.get(sourceId);
+        if (oldIndex === undefined) {
+            this._dynamicBlockCount[toIndex] = this._dynamicBlockCount[toIndex] + 1;
+            this._dynamicSourceMap.set(sourceId, toIndex);
+            return;
+        }
+        if (oldIndex !== fromIndex) {
+            this.decreaseDynamicBlockCount(oldIndex);
+            this._dynamicBlockCount[toIndex] = this._dynamicBlockCount[toIndex] + 1;
+            this._dynamicSourceMap.set(sourceId, toIndex);
+            return;
+        }
+        if (oldIndex === toIndex) {
+            return;
+        }
+        this.decreaseDynamicBlockCount(oldIndex);
+        this._dynamicBlockCount[toIndex] = this._dynamicBlockCount[toIndex] + 1;
+        this._dynamicSourceMap.set(sourceId, toIndex);
+    }
+
+    /** 移除动态阻塞（来源 ID） */
+    public removeDynamicBlockBySource(sourceId: string): void {
+        const idx = this._dynamicSourceMap.get(sourceId);
+        if (idx === undefined) {
+            return;
+        }
+        this.decreaseDynamicBlockCount(idx);
+        this._dynamicSourceMap.delete(sourceId);
+    }
+
+    /** 判断网格是否可走 */
+    public isWalkableGrid(gridX: number, gridY: number): boolean {
+        if (!this._grid.isInsideGrid(gridX, gridY)) {
+            return false;
+        }
+        const idx = this._grid.toIndexUnchecked(gridX, gridY);
+        if (this._staticWalkable[idx] === 0) {
+            return false;
+        }
+        if (this._staticBlockCount[idx] > 0) {
+            return false;
+        }
+        if (this._dynamicBlockCount[idx] > 0) {
+            return false;
+        }
+        return true;
+    }
+
+    /** 当前格是否存在静态阻塞 */
+    public isStaticBlocked(gridX: number, gridY: number): boolean {
+        const idx = this._grid.toIndexUnchecked(gridX, gridY);
+        if (this._staticWalkable[idx] === 0) {
+            return true;
+        }
+        return this._staticBlockCount[idx] > 0;
+    }
+
+    /** 当前格是否存在动态阻塞 */
+    public isDynamicBlocked(gridX: number, gridY: number): boolean {
+        const idx = this._grid.toIndexUnchecked(gridX, gridY);
+        return this._dynamicBlockCount[idx] > 0;
+    }
+
+    /** 收集世界坐标多边形覆盖到的全部格子索引 */
+    private collectPolygonCellIndexes(worldPoints: Vec2[]): number[] {
+        /** 多边形棱形坐标最小 X */
+        let minDiamondX = 2147483647;
+        /** 多边形棱形坐标最大 X */
+        let maxDiamondX = -2147483647;
+        /** 多边形棱形坐标最小 Y */
+        let minDiamondY = 2147483647;
+        /** 多边形棱形坐标最大 Y */
+        let maxDiamondY = -2147483647;
+        for (let i = 0; i < worldPoints.length; i++) {
+            /** 当前顶点 */
+            const point = worldPoints[i];
+            /** 当前顶点棱形坐标 */
+            const diamondCoord = this._grid.worldToDiamondCoord(point.x, point.y);
+            if (diamondCoord.x < minDiamondX) {
+                minDiamondX = diamondCoord.x;
+            }
+            if (diamondCoord.x > maxDiamondX) {
+                maxDiamondX = diamondCoord.x;
+            }
+            if (diamondCoord.y < minDiamondY) {
+                minDiamondY = diamondCoord.y;
+            }
+            if (diamondCoord.y > maxDiamondY) {
+                maxDiamondY = diamondCoord.y;
+            }
+        }
+
+        /** 起始列 */
+        const startX = Math.max(0, Math.floor(minDiamondX - this._grid.originCoordX));
+        /** 结束列 */
+        const endX = Math.min(this._grid.cols - 1, Math.ceil(maxDiamondX - this._grid.originCoordX) - 1);
+        /** 起始行 */
+        const startY = Math.max(0, Math.floor(minDiamondY - this._grid.originCoordY));
+        /** 结束行 */
+        const endY = Math.min(this._grid.rows - 1, Math.ceil(maxDiamondY - this._grid.originCoordY) - 1);
+
+        /** 原始覆盖格子列表 */
+        const rawGridList: GridCoord[] = [];
+        for (let gridY = startY; gridY <= endY; gridY++) {
+            for (let gridX = startX; gridX <= endX; gridX++) {
+                if (!this._grid.doesPolygonOverlapCell(worldPoints, gridX, gridY)) {
+                    continue;
+                }
+                rawGridList.push({
+                    x: gridX,
+                    y: gridY,
+                });
+            }
+        }
+        if (rawGridList.length <= 0) {
+            return [];
+        }
+        return this.normalizeFootprintCellIndexes(rawGridList);
+    }
+
+    /** 规则化占地草图，裁掉毛刺并补齐为完整棱形 */
+    private normalizeFootprintCellIndexes(rawGridList: GridCoord[]): number[] {
+        /** 占地最小列 */
+        let minX = rawGridList[0].x;
+        /** 占地最大列 */
+        let maxX = rawGridList[0].x;
+        /** 占地最小行 */
+        let minY = rawGridList[0].y;
+        /** 占地最大行 */
+        let maxY = rawGridList[0].y;
+        /** 每列命中数量 */
+        const columnCountMap: Map<number, number> = new Map<number, number>();
+        /** 每行命中数量 */
+        const rowCountMap: Map<number, number> = new Map<number, number>();
+        for (let i = 0; i < rawGridList.length; i++) {
+            /** 当前格子 */
+            const grid = rawGridList[i];
+            if (grid.x < minX) {
+                minX = grid.x;
+            }
+            if (grid.x > maxX) {
+                maxX = grid.x;
+            }
+            if (grid.y < minY) {
+                minY = grid.y;
+            }
+            if (grid.y > maxY) {
+                maxY = grid.y;
+            }
+            this.increaseCountMap(columnCountMap, grid.x);
+            this.increaseCountMap(rowCountMap, grid.y);
+        }
+
+        /** 是否发生边界裁剪 */
+        let hasTrimmed = true;
+        while (hasTrimmed) {
+            hasTrimmed = false;
+            /** 当前宽度 */
+            const width = maxX - minX + 1;
+            /** 当前高度 */
+            const height = maxY - minY + 1;
+            if (width <= 2) {
+                break;
+            }
+            if (height <= 2) {
+                break;
+            }
+
+            /** 左边界命中数 */
+            const leftCount = this.getCountMapValue(columnCountMap, minX);
+            if (this.shouldTrimFootprintEdge(leftCount, height)) {
+                minX += 1;
+                hasTrimmed = true;
+                continue;
+            }
+
+            /** 右边界命中数 */
+            const rightCount = this.getCountMapValue(columnCountMap, maxX);
+            if (this.shouldTrimFootprintEdge(rightCount, height)) {
+                maxX -= 1;
+                hasTrimmed = true;
+                continue;
+            }
+
+            /** 下边界命中数 */
+            const bottomCount = this.getCountMapValue(rowCountMap, minY);
+            if (this.shouldTrimFootprintEdge(bottomCount, width)) {
+                minY += 1;
+                hasTrimmed = true;
+                continue;
+            }
+
+            /** 上边界命中数 */
+            const topCount = this.getCountMapValue(rowCountMap, maxY);
+            if (this.shouldTrimFootprintEdge(topCount, width)) {
+                maxY -= 1;
+                hasTrimmed = true;
+            }
+        }
+
+        /** 规则化后的格子索引列表 */
+        const normalizedCellIndexList: number[] = [];
+        for (let gridY = minY; gridY <= maxY; gridY++) {
+            for (let gridX = minX; gridX <= maxX; gridX++) {
+                normalizedCellIndexList.push(this._grid.toIndexUnchecked(gridX, gridY));
+            }
+        }
+        return normalizedCellIndexList;
+    }
+
+    /** 计数映射自增 */
+    private increaseCountMap(countMap: Map<number, number>, key: number): void {
+        const oldValue = countMap.get(key);
+        if (oldValue === undefined) {
+            countMap.set(key, 1);
+            return;
+        }
+        countMap.set(key, oldValue + 1);
+    }
+
+    /** 读取计数映射值 */
+    private getCountMapValue(countMap: Map<number, number>, key: number): number {
+        const value = countMap.get(key);
+        if (value === undefined) {
+            return 0;
+        }
+        return value;
+    }
+
+    /** 判断当前边界是否应视为毛刺并裁掉 */
+    private shouldTrimFootprintEdge(edgeCount: number, oppositeSpan: number): boolean {
+        if (edgeCount <= 0) {
+            return true;
+        }
+        if (edgeCount <= 1) {
+            return true;
+        }
+        if (oppositeSpan >= 6) {
+            if (edgeCount <= 2) {
+                return true;
+            }
+        }
+        if (edgeCount * 4 <= oppositeSpan) {
+            return true;
+        }
+        return false;
+    }
+
+    /** 减少动态阻塞计数，避免重复移除时出现负值 */
+    private decreaseDynamicBlockCount(index: number): void {
+        if (this._dynamicBlockCount[index] > 0) {
+            this._dynamicBlockCount[index] = this._dynamicBlockCount[index] - 1;
+        }
+    }
+
+    /** 减少一组运行时静态阻塞计数 */
+    private removeStaticBlockIndexList(cellIndexList: number[]): void {
+        for (let i = 0; i < cellIndexList.length; i++) {
+            /** 当前格子索引 */
+            const cellIndex = cellIndexList[i];
+            if (this._staticBlockCount[cellIndex] > 0) {
+                this._staticBlockCount[cellIndex] = this._staticBlockCount[cellIndex] - 1;
+            }
+        }
+    }
+
+}
