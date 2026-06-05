@@ -1,4 +1,4 @@
-import { _decorator, Color, Node, Vec3, Sprite, Label } from 'cc';
+import { _decorator, Sprite, Label } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -15,7 +15,43 @@ export class BattleCommon extends BaseWindow {
     private _expProgress: Sprite = null;
     /**等级文本*/
     private _levelText: Label = null;
- 
+
+    /**金币目标值*/
+    private _targetGold: number = 0;
+
+    /**金币显示值*/
+    private _displayGold: number = 0;
+
+    /**经验目标值*/
+    private _targetExp: number = 0;
+
+    /**经验显示值*/
+    private _displayExp: number = 0;
+
+    /**下一级经验目标值*/
+    private _targetNextLevelExp: number = 1;
+
+    /**下一级经验显示值*/
+    private _displayNextLevelExp: number = 1;
+
+    /**经验条目标进度*/
+    private _targetExpProgress: number = 0;
+
+    /**经验条显示进度*/
+    private _displayExpProgress: number = 0;
+
+    /**当前等级显示值*/
+    private _displayLevel: number = 1;
+
+    /**金币过渡速度*/
+    private _goldSmoothSpeed: number = 5;
+
+    /**经验数字过渡速度*/
+    private _expNumberSmoothSpeed: number = 18;
+
+    /**经验条过渡速度*/
+    private _expBarSmoothSpeed: number = 12;
+
     constructor() {
         super();
         this.views["gold"] = null;
@@ -31,14 +67,25 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         this.updateGold();
+        if (app.combatData.heroData.stats) {
+            this.updateExp(
+                app.combatData.heroData.stats.experience,
+                app.combatData.heroData.stats.nextLevelExp,
+                app.combatData.heroData.stats.level,
+            );
+        }
     }
 
     /**更新金币*/
     public updateGold() {
         if (this._goldText == null) {
             this._goldText = this.views["gold"].getChildByName('txt').getComponent(Label);
+            this._targetGold = app.userModel.gold;
+            this._displayGold = this._targetGold;
+            this.refreshGoldText(this._displayGold);
+            return;
         }
-        this._goldText.string = '' + app.userModel.gold;
+        this._targetGold = app.userModel.gold;
     }
 
     /**更新经验*/
@@ -46,21 +93,137 @@ export class BattleCommon extends BaseWindow {
         if (this._expText == null || this._levelText == null) {
             this._expText = this.views["exp"].getChildByName('txt').getComponent(Label);
             this._levelText = this.views["exp"].getChildByName('level').getComponent(Label);
+            this._targetExp = experience;
+            this._displayExp = experience;
+            this._targetNextLevelExp = nextLevelExp;
+            this._displayNextLevelExp = nextLevelExp;
+            this._targetExpProgress = this.buildExpProgress(experience, nextLevelExp);
+            this._displayExpProgress = this._targetExpProgress;
+            this._displayLevel = level;
+            this.refreshExpText(this._displayExp, this._displayNextLevelExp);
+            this.refreshLevelText(this._displayLevel);
+            this.updateExpProgress(this._displayExpProgress);
+            return;
         }
-        this._expText.string = experience + ' / ' + nextLevelExp;
-        this._levelText.string = 'Lv. ' + level;
-        this.updateExpProgress(experience,nextLevelExp);
+        if (level !== this._displayLevel) {
+            this._displayLevel = level;
+            this.refreshLevelText(level);
+            this._displayExp = 0;
+            this._displayNextLevelExp = nextLevelExp;
+            this._displayExpProgress = 0;
+        }
+        this._targetExp = experience;
+        this._targetNextLevelExp = nextLevelExp;
+        this._targetExpProgress = this.buildExpProgress(experience, nextLevelExp);
     }
 
     /**更新经验进度条*/
-    public updateExpProgress(experience:number,nextLevelExp:number) {
+    public updateExpProgress(fillRange:number) {
         if (!this._expProgress) {
             this._expProgress = this.views["exp"].getChildByName('bar').getComponent(Sprite);
-            this._expProgress.fillRange = experience / nextLevelExp;
+            this._expProgress.fillRange = fillRange;
+            return;
         }
-        this._expProgress.fillRange = experience / nextLevelExp;
+        this._expProgress.fillRange = fillRange;
     }
 
+    protected update(dt: number): void {
+        this.updateGoldTransition(dt);
+        this.updateExpTransition(dt);
+    }
 
+    /**更新金币过渡*/
+    private updateGoldTransition(dt: number) {
+        if (this._displayGold === this._targetGold) {
+            return;
+        }
 
+        const nextGold = this.moveDisplayValue(this._displayGold, this._targetGold, dt, this._goldSmoothSpeed);
+        if (nextGold === this._displayGold) {
+            return;
+        }
+
+        this._displayGold = nextGold;
+        this.refreshGoldText(this._displayGold);
+    }
+
+    /**更新经验过渡*/
+    private updateExpTransition(dt: number) {
+        if (this._displayExp !== this._targetExp) {
+            this._displayExp = this.moveDisplayValue(this._displayExp, this._targetExp, dt, this._expNumberSmoothSpeed);
+        }
+
+        if (this._displayNextLevelExp !== this._targetNextLevelExp) {
+            this._displayNextLevelExp = this.moveDisplayValue(this._displayNextLevelExp, this._targetNextLevelExp, dt, this._expNumberSmoothSpeed);
+        }
+
+        if (this._displayExpProgress !== this._targetExpProgress) {
+            this._displayExpProgress = this.moveDisplayProgress(this._displayExpProgress, this._targetExpProgress, dt, this._expBarSmoothSpeed);
+            this.updateExpProgress(this._displayExpProgress);
+        }
+
+        if (this._expText) {
+            this.refreshExpText(this._displayExp, this._displayNextLevelExp);
+        }
+    }
+
+    /**推进整数显示值*/
+    private moveDisplayValue(currentValue: number, targetValue: number, dt: number, smoothSpeed: number) {
+        if (currentValue === targetValue) {
+            return currentValue;
+        }
+
+        const distance = targetValue - currentValue;
+        let step = Math.ceil(Math.abs(distance) * dt * smoothSpeed);
+        if (step < 1) {
+            step = 1;
+        }
+        if (step > Math.abs(distance)) {
+            step = Math.abs(distance);
+        }
+
+        if (distance > 0) {
+            return currentValue + step;
+        }
+        return currentValue - step;
+    }
+
+    /**推进进度条显示值*/
+    private moveDisplayProgress(currentValue: number, targetValue: number, dt: number, smoothSpeed: number) {
+        const distance = targetValue - currentValue;
+        if (Math.abs(distance) <= 0.001) {
+            return targetValue;
+        }
+        return currentValue + distance * Math.min(1, dt * smoothSpeed);
+    }
+
+    /**刷新金币文本*/
+    private refreshGoldText(goldValue: number) {
+        this._goldText.string = '' + goldValue;
+    }
+
+    /**刷新经验文本*/
+    private refreshExpText(experience: number, nextLevelExp: number) {
+        this._expText.string = experience + ' / ' + nextLevelExp;
+    }
+
+    /**刷新等级文本*/
+    private refreshLevelText(level: number) {
+        this._levelText.string = 'Lv. ' + level;
+    }
+
+    /**构建经验进度值*/
+    private buildExpProgress(experience: number, nextLevelExp: number) {
+        if (nextLevelExp <= 0) {
+            return 0;
+        }
+        const progress = experience / nextLevelExp;
+        if (progress < 0) {
+            return 0;
+        }
+        if (progress > 1) {
+            return 1;
+        }
+        return progress;
+    }
 }

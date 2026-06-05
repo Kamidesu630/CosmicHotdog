@@ -12,6 +12,6 @@
     "useWeapon": 1,
     "useSkill": 1,
     "expGroupId": 1,
-    "pickupRadius": 200
+    "pickupRadius": 250
   }
 }
