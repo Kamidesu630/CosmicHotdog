@@ -61,6 +61,9 @@ export class DropItem extends BaseWindow {
     /** 拾取控制点本地坐标缓存 */
     private _pickupControlLocalPosition: Vec3 = new Vec3();
 
+    /** 拾取实时目标本地坐标缓存 */
+    private _pickupFollowLocalPosition: Vec3 = new Vec3();
+
     /** 拾取放大缩放缓存 */
     private _pickupEnlargeScale: Vec3 = new Vec3(1.08, 1.08, 1);
 
@@ -85,11 +88,10 @@ export class DropItem extends BaseWindow {
     }
 
     /** 播放被拾取动画 */
-    public playPickupAnimation(heroLocalPosition: Vec3, finishCallback: () => void) {
+    public playPickupAnimation(heroNode: Node, finishCallback: () => void) {
         Tween.stopAllByTarget(this.node);
         this.node.getPosition(this._pickupStartLocalPosition);
-        this._pickupEndLocalPosition.set(heroLocalPosition);
-        this.playPickupFlightAnimation(this._pickupStartLocalPosition, this._pickupEndLocalPosition, finishCallback);
+        this.playPickupFlightAnimation(this._pickupStartLocalPosition, heroNode, finishCallback);
     }
 
     /** 回收到对象池 */
@@ -193,27 +195,31 @@ export class DropItem extends BaseWindow {
         }
     }
 
-    /** 播放拾取飞行动画 
-     * @param startLocalPos 起点局部坐标
-     * @param endLocalPos 终点局部坐标
+    /**
+     * 播放拾取飞行动画
+     * @param startLocalPosition 起点局部坐标
+     * @param heroNode 玩家节点
      * @param finishCallback 完毕回调
      * @param peakHeight 曲线高度
      * @param flightTime 飞行时间
-    */
+     */
     private playPickupFlightAnimation(
         startLocalPosition: Vec3,
-        endLocalPosition: Vec3,
+        heroNode: Node,
         finishCallback: (() => void) | null,
         peakHeight: number = 60,
         flightTime: number = 0.26,
     ) {
-        const distanceX = endLocalPosition.x - startLocalPosition.x;
-        const distanceY = endLocalPosition.y - startLocalPosition.y;
+        heroNode.getPosition(this._pickupEndLocalPosition);
+        this._pickupEndLocalPosition.y += 30;
+
+        const distanceX = this._pickupEndLocalPosition.x - startLocalPosition.x;
+        const distanceY = this._pickupEndLocalPosition.y - startLocalPosition.y;
         const curveHeight = Math.max(peakHeight, Math.abs(distanceX) * 0.18 + Math.abs(distanceY) * 0.1);
 
         this._pickupControlLocalPosition.set(
             startLocalPosition.x + distanceX * 0.5,
-            Math.max(startLocalPosition.y, endLocalPosition.y) + curveHeight,
+            Math.max(startLocalPosition.y, this._pickupEndLocalPosition.y) + curveHeight,
             startLocalPosition.z,
         );
 
@@ -224,10 +230,13 @@ export class DropItem extends BaseWindow {
             .to(0.06, { scale: this._pickupEnlargeScale }, { easing: 'quadOut' })
             .to(flightTime, {}, {
                 onUpdate: (target: Node, ratio: number) => {
+                    heroNode.getPosition(this._pickupFollowLocalPosition);
+                    this._pickupFollowLocalPosition.y += 30;
+
                     const t = ratio;
                     const u = 1 - t;
-                    const x = u * u * startLocalPosition.x + 2 * u * t * this._pickupControlLocalPosition.x + t * t * endLocalPosition.x;
-                    const y = u * u * startLocalPosition.y + 2 * u * t * this._pickupControlLocalPosition.y + t * t * endLocalPosition.y;
+                    const x = u * u * startLocalPosition.x + 2 * u * t * this._pickupControlLocalPosition.x + t * t * this._pickupFollowLocalPosition.x;
+                    const y = u * u * startLocalPosition.y + 2 * u * t * this._pickupControlLocalPosition.y + t * t * this._pickupFollowLocalPosition.y;
                     const scaleValue = 1 - t * 0.7;
                     target.setPosition(x, y, startLocalPosition.z);
                     target.setScale(scaleValue, scaleValue, 1);
@@ -235,7 +244,9 @@ export class DropItem extends BaseWindow {
                 easing: 'linear',
             })
             .call(() => {
-                this.node.setPosition(endLocalPosition);
+                heroNode.getPosition(this._pickupEndLocalPosition);
+                this._pickupEndLocalPosition.y += 30;
+                this.node.setPosition(this._pickupEndLocalPosition);
                 this.node.setScale(this._pickupEndScale);
                 if (finishCallback) {
                     finishCallback();

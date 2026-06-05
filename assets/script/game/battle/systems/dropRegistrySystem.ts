@@ -42,9 +42,6 @@ export class DropRegistrySystem extends BaseWindow {
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
 
-    /** 玩家拾取动画终点本地坐标缓存 */
-    private _heroPickupLocalPosition: Vec3 = new Vec3();
-
     public initUI(data?: any): void {
         super.initUI(data);
     }
@@ -184,8 +181,7 @@ export class DropRegistrySystem extends BaseWindow {
         runtime.isPicking = true;
         this.unregisterDrop(runtime.dropId);
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this._heroWorldPosition);
-        heroNode.getPosition(this._heroPickupLocalPosition);
-        runtime.dropItem.playPickupAnimation(this._heroPickupLocalPosition, () => {
+        runtime.dropItem.playPickupAnimation(heroNode, () => {
             for (let i = 0; i < runtime.count; i++) {
                 app.combatData.battleEffectSystem.applyItemById(runtime.itemId, heroNode);
             }
