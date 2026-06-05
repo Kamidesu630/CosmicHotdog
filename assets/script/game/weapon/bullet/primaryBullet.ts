@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleUnitRuntime, BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
@@ -36,6 +36,8 @@ export class PrimaryBullet extends bulletBase {
 
     constructor(){
         super();
+        this.views['fly'] = null;
+        this.views['boom'] = null;
     }
 
     public initUI(data?: any): void {
@@ -47,6 +49,15 @@ export class PrimaryBullet extends bulletBase {
         this._travelDistance = 0;
         this._isFlying = false;
         this._isHit = false;
+
+        if(!this.isInit){
+            this.flyAnim = this.views['fly'].getComponent(Animation);
+            this.boomAnim = this.views['boom'].getComponent(Animation);
+            this.isInit = true;
+        }
+
+        this.views['fly'].active = true;
+        this.flyAnim.play();
     }
 
     /**
@@ -119,12 +130,12 @@ export class PrimaryBullet extends bulletBase {
 
         if (this.damageRange > 0) {
             this._hitTargetsInRange();
-            this._recycle();
+            this._playHitEffect();
             return;
         }
 
         this._dealDamageToRuntime(runtime);
-        this._recycle();
+        this._playHitEffect();
     }
 
     /**
@@ -140,6 +151,17 @@ export class PrimaryBullet extends bulletBase {
         for (let i = 0; i < targetList.length; i++) {
             this._dealDamageToRuntime(targetList[i]);
         }
+    }
+
+    /**播放命中动画特效*/
+    private _playHitEffect() {
+        this.views['fly'].active = false;
+        this.views['boom'].active = true;
+        this.boomAnim.play();
+
+        this.boomAnim.once(Animation.EventType.FINISHED, () => {
+            this._recycle();
+        });
     }
 
     /**
@@ -183,6 +205,8 @@ export class PrimaryBullet extends bulletBase {
     private _recycle() {
         this._isHit = true;
         this._isFlying = false;
+        this.views['fly'].active = false;
+        this.views['boom'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 

@@ -1,4 +1,4 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass, property } = _decorator;
@@ -25,5 +25,14 @@ export class bulletBase extends BaseWindow {
 
     /**伤害范围*/
     public damageRange: number;
+
+    /**缓存飞行动画组件*/
+    public flyAnim: Animation = null;
+
+    /**缓存爆炸动画组件*/
+    public boomAnim: Animation = null;
+
+    /**是否初始化*/
+    public isInit: boolean = false;
 
 } 
