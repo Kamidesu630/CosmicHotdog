@@ -14,6 +14,12 @@ export class bulletBase extends BaseWindow {
     /**弹丸伤害*/
     public attack: number;
 
+    /**弹丸暴击率*/
+    public critRate: number;
+
+    /**弹丸暴击伤害*/
+    public critDamage: number;
+
     /**弹丸飞行速度*/
     public flySpeed: number;
 

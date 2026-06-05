@@ -147,7 +147,7 @@ export class PrimaryBullet extends bulletBase {
      * @param runtime 被命中的单位
      */
     private _dealDamageToRuntime(runtime: BattleUnitRuntime) {
-        runtime.stats.takeDamage(this.attack);
+        runtime.stats.takeDamage(this._buildDamageValue());
     }
 
     /**
@@ -166,6 +166,15 @@ export class PrimaryBullet extends bulletBase {
      */
     private _getHitRadius() {
         return this._defaultHitRadius;
+    }
+
+    /** 结算本次命中的最终伤害 */
+    private _buildDamageValue() {
+        const isCritical = Math.random() * 100 < this.critRate;
+        if (!isCritical) {
+            return this.attack;
+        }
+        return this.attack * (100 + this.critDamage) / 100;
     }
 
     /**

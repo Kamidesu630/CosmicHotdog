@@ -17,8 +17,9 @@ const { ccclass, property } = _decorator;
  * - 管理护盾系统和受击反馈。
  *
  * 重要说明
- * - 武器相关数值（伤害、攻击速度、攻击范围等）统一由 HeroWeapon 和 WeaponConfig 管理
- * - 本脚本只负责玩家自身的生命值、移动速度等基础属性
+ * - 武器配置仍由 WeaponConfig 提供；
+ * - 角色当前战斗属性（攻击、暴击、攻击间隔修正、攻击范围修正、弹丸数量修正）统一从本脚本读取；
+ * - 武器发射时再把角色当前属性与武器配置合并，避免初始化快照过期。
  */
 @ccclass('HeroStats')
 export class HeroStats extends BaseWindow {
@@ -45,6 +46,49 @@ export class HeroStats extends BaseWindow {
 
     /**使用的经验组*/
     expGroupList: HeroLevelRuntime[] = [];
+
+    /**基础攻击*/
+    baseAttack: number = 1;
+    /**基础暴击率*/
+    baseCritRate: number = 1;
+    /**基础暴击伤害*/
+    baseCritDamage: number = 1;
+
+    /**攻击固定加成值*/
+    private _attackAddValue: number = 0;
+
+    /**攻击百分比加成*/
+    private _attackAddPercent: number = 0;
+
+    /**暴击率固定加成值*/
+    private _critRateAddValue: number = 0;
+
+    /**暴击率百分比加成*/
+    private _critRateAddPercent: number = 0;
+
+    /**暴击伤害固定加成值*/
+    private _critDamageAddValue: number = 0;
+
+    /**暴击伤害百分比加成*/
+    private _critDamageAddPercent: number = 0;
+
+    /**攻击间隔固定修正值，负数代表攻击更快*/
+    private _attackIntervalAddValue: number = 0;
+
+    /**攻击间隔百分比修正值，负数代表攻击更快*/
+    private _attackIntervalAddPercent: number = 0;
+
+    /**攻击范围固定加成值*/
+    private _attackRangeAddValue: number = 0;
+
+    /**攻击范围百分比加成*/
+    private _attackRangeAddPercent: number = 0;
+
+    /**弹丸数量固定加成值*/
+    private _bulletNumAddValue: number = 0;
+
+    /**弹丸数量百分比加成*/
+    private _bulletNumAddPercent: number = 0;
 
     /**当前生命值*/
     private _currentHealth: number = 1;
@@ -73,6 +117,10 @@ export class HeroStats extends BaseWindow {
 
     /**初始化英雄属性*/
     public initHeroAttribute(){ 
+        this.baseAttack = this.heroData.baseAttack;
+        this.baseCritRate = this.heroData.baseCritRate;
+        this.baseCritDamage = this.heroData.baseCritDamage;
+        this._resetBattleAttributeModifiers();
         this.speed = this.heroData.speed;
         this.maxHealth = this.heroData.health;
         this.pickupRadius = this.heroData.pickupRadius;
@@ -184,10 +232,191 @@ export class HeroStats extends BaseWindow {
     public get currentHp(): number {
         return this._currentHealth;
     }
+
+    /** 获取当前攻击力 */
+    public get currentAttack(): number {
+        return this._applyPercentBonus(this.baseAttack, this._attackAddValue, this._attackAddPercent);
+    }
+
+    /** 获取当前暴击率 */
+    public get currentCritRate(): number {
+        return this._applyPercentBonus(this.baseCritRate, this._critRateAddValue, this._critRateAddPercent);
+    }
+
+    /** 获取当前暴击伤害 */
+    public get currentCritDamage(): number {
+        return this._applyPercentBonus(this.baseCritDamage, this._critDamageAddValue, this._critDamageAddPercent);
+    }
+
+    /** 获取当前攻击间隔修正值 */
+    public get currentAttackInterval(): number {
+        return this._attackIntervalAddValue;
+    }
+
+    /** 获取当前攻击间隔百分比修正值 */
+    public get currentAttackIntervalPercent(): number {
+        return this._attackIntervalAddPercent;
+    }
+
+    /** 获取当前攻击范围最终值 */
+    public get currentAttackRange(): number {
+        return this._applyPercentBonus(0, this._attackRangeAddValue, this._attackRangeAddPercent);
+    }
+
+    /** 获取当前弹丸数量最终修正值 */
+    public get currentBulletNum(): number {
+        return this._applyIntegerPercentBonus(0, this._bulletNumAddValue, this._bulletNumAddPercent);
+    }
+
+    /** 获取攻击固定加成值 */
+    public get attackAddValue(): number {
+        return this._attackAddValue;
+    }
+
+    /** 获取攻击百分比加成 */
+    public get attackAddPercent(): number {
+        return this._attackAddPercent;
+    }
+
+    /** 获取暴击率固定加成值 */
+    public get critRateAddValue(): number {
+        return this._critRateAddValue;
+    }
+
+    /** 获取暴击率百分比加成 */
+    public get critRateAddPercent(): number {
+        return this._critRateAddPercent;
+    }
+
+    /** 获取暴击伤害固定加成值 */
+    public get critDamageAddValue(): number {
+        return this._critDamageAddValue;
+    }
+
+    /** 获取暴击伤害百分比加成 */
+    public get critDamageAddPercent(): number {
+        return this._critDamageAddPercent;
+    }
+
+    /** 获取攻击间隔固定修正值 */
+    public get attackIntervalAddValue(): number {
+        return this._attackIntervalAddValue;
+    }
+
+    /** 获取攻击间隔百分比修正值 */
+    public get attackIntervalAddPercent(): number {
+        return this._attackIntervalAddPercent;
+    }
+
+    /** 获取攻击范围固定加成值 */
+    public get attackRangeAddValue(): number {
+        return this._attackRangeAddValue;
+    }
+
+    /** 获取攻击范围百分比加成 */
+    public get attackRangeAddPercent(): number {
+        return this._attackRangeAddPercent;
+    }
+
+    /** 获取弹丸数量固定加成值 */
+    public get bulletNumAddValue(): number {
+        return this._bulletNumAddValue;
+    }
+
+    /** 获取弹丸数量百分比加成 */
+    public get bulletNumAddPercent(): number {
+        return this._bulletNumAddPercent;
+    }
     /**受击闪红*/
     public hitFlashRed() {
         if(this._flashRed){
             this._flashRed.play();
         }
+    }
+
+    /** 重置全部战斗属性修正值 */
+    private _resetBattleAttributeModifiers() {
+        this._attackAddValue = 0;
+        this._attackAddPercent = 0;
+        this._critRateAddValue = 0;
+        this._critRateAddPercent = 0;
+        this._critDamageAddValue = 0;
+        this._critDamageAddPercent = 0;
+        this._attackIntervalAddValue = 0;
+        this._attackIntervalAddPercent = 0;
+        this._attackRangeAddValue = 0;
+        this._attackRangeAddPercent = 0;
+        this._bulletNumAddValue = 0;
+        this._bulletNumAddPercent = 0;
+    }
+
+    /** 叠加攻击固定值 */
+    public addAttack(addValue: number) {
+        this._attackAddValue += addValue;
+    }
+
+    /** 叠加攻击百分比 */
+    public addAttackPercent(addPercent: number) {
+        this._attackAddPercent += addPercent;
+    }
+
+    /** 叠加暴击率固定值 */
+    public addCritRate(addValue: number) {
+        this._critRateAddValue += addValue;
+    }
+
+    /** 叠加暴击率百分比 */
+    public addCritRatePercent(addPercent: number) {
+        this._critRateAddPercent += addPercent;
+    }
+
+    /** 叠加暴击伤害固定值 */
+    public addCritDamage(addValue: number) {
+        this._critDamageAddValue += addValue;
+    }
+
+    /** 叠加暴击伤害百分比 */
+    public addCritDamagePercent(addPercent: number) {
+        this._critDamageAddPercent += addPercent;
+    }
+
+    /** 叠加攻击间隔固定值 */
+    public addAttackInterval(addValue: number) {
+        this._attackIntervalAddValue += addValue;
+    }
+
+    /** 叠加攻击间隔百分比 */
+    public addAttackIntervalPercent(addPercent: number) {
+        this._attackIntervalAddPercent += addPercent;
+    }
+
+    /** 叠加攻击范围固定值 */
+    public addAttackRange(addValue: number) {
+        this._attackRangeAddValue += addValue;
+    }
+
+    /** 叠加攻击范围百分比 */
+    public addAttackRangePercent(addPercent: number) {
+        this._attackRangeAddPercent += addPercent;
+    }
+
+    /** 叠加弹丸数量固定值 */
+    public addBulletNum(addValue: number) {
+        this._bulletNumAddValue += addValue;
+    }
+
+    /** 叠加弹丸数量百分比 */
+    public addBulletNumPercent(addPercent: number) {
+        this._bulletNumAddPercent += addPercent;
+    }
+
+    /** 按百分比计算浮点型最终值 */
+    private _applyPercentBonus(baseValue: number, addValue: number, addPercent: number) {
+        return (baseValue + addValue) * (100 + addPercent) / 100;
+    }
+
+    /** 按百分比计算整型最终值 */
+    private _applyIntegerPercentBonus(baseValue: number, addValue: number, addPercent: number) {
+        return Math.floor((baseValue + addValue) * (100 + addPercent) / 100);
     }
 }

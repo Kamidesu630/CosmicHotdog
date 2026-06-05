@@ -60,6 +60,7 @@ export class HeroWeapon extends BaseWindow {
             this.currentWeaponScript = this.node.addComponent(PrimaryWeapon);
             const heroConfig = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
             this.currentWeaponScript.campId = heroConfig.campId;
+            this.currentWeaponScript.entityProperty = this.heroStatsScript;
             this.currentWeaponScript.initUI();
         }
     }
@@ -75,7 +76,7 @@ export class HeroWeapon extends BaseWindow {
     /**获取武器攻击范围*/
     public getCurrentWeaponAttackRange(): number {
         if (this.currentWeaponScript) {
-            return this.currentWeaponScript.attackRange;
+            return this.currentWeaponScript.getCurrentAttackRange();
         }
         return 0;
     }

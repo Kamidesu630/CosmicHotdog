@@ -17,6 +17,11 @@ export class WeaponBase extends BaseWindow {
     /**攻击间隔*/
     attackInterval: number;
 
+    /**暴击率*/
+    critRate: number;
+    /**暴击伤害*/
+    critDamage: number;
+
     /**弹丸数量*/
     bulletNum: number;
 
@@ -50,7 +55,7 @@ export class WeaponBase extends BaseWindow {
     }
 
     /**攻击进入冷却*/
-    public attackCooldown() {
-        this._time = this.attackInterval;
+    public attackCooldown(attackInterval: number = this.attackInterval) {
+        this._time = attackInterval;
     }
 } 

@@ -2,10 +2,27 @@ import { _decorator, Node, Vec3 } from 'cc';
 import { WeaponBase } from './base/weaponBase';
 import { PrimaryBullet } from './bullet/primaryBullet';
 import app from '../../app';
+import { HeroStats } from '../entity/hero/heroStats';
 
 const { ccclass } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
 const DEGREE_TO_RADIAN = Math.PI / 180;
+
+/** 单次发射战斗快照 */
+interface ShotCombatData {
+    /** 本次发射伤害 */
+    attack: number;
+    /** 本次发射暴击率 */
+    critRate: number;
+    /** 本次发射暴击伤害 */
+    critDamage: number;
+    /** 本次发射攻击间隔 */
+    attackInterval: number;
+    /** 本次发射攻击范围 */
+    attackRange: number;
+    /** 本次发射弹丸数量 */
+    bulletNum: number;
+}
 
 @ccclass('PrimaryWeapon')
 export class PrimaryWeapon extends WeaponBase {
@@ -21,6 +38,9 @@ export class PrimaryWeapon extends WeaponBase {
     /** 目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
 
+    /** 属性脚本 */
+    public entityProperty: HeroStats = null;
+
     /**武器所属阵营*/
     public campId: number = 0;
 
@@ -31,7 +51,7 @@ export class PrimaryWeapon extends WeaponBase {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
@@ -45,10 +65,6 @@ export class PrimaryWeapon extends WeaponBase {
         const weaponData:any = app.dataConfig.getTable('weaponData');
         this.weaponData = weaponData[String(1)];
 
-        this.attack = this.weaponData.attack;
-        this.attackInterval = this.weaponData.attackInterval;
-        this.attackRange = this.weaponData.attackRange;
-        this.bulletNum = this.weaponData.bulletNum;
         this.angle = this.weaponData.angle;
 
         const bulletData:any = app.dataConfig.getTable('bulletData');
@@ -82,9 +98,15 @@ export class PrimaryWeapon extends WeaponBase {
 
         this._singleBulletDirection.normalize();
 
-        await this._spawnBulletsByDirection(this._singleBulletDirection);
-        this.attackCooldown();
+        const shotCombatData = this._buildShotCombatData();
+        await this._spawnBulletsByDirection(this._singleBulletDirection, shotCombatData);
+        this.attackCooldown(shotCombatData.attackInterval);
         return true;
+    }
+
+    /** 获取当前武器攻击范围 */
+    public getCurrentAttackRange() {
+        return this._buildShotCombatData().attackRange;
     }
 
     /**
@@ -101,13 +123,14 @@ export class PrimaryWeapon extends WeaponBase {
     /**
      * 按方向生成普通子弹或多重子弹
      * @param direction 基础发射方向
+     * @param shotCombatData 本次发射战斗快照
      */
-    private async _spawnBulletsByDirection(direction: Vec3) {
-        const bulletCount = Math.max(1, this.bulletNum);
+    private async _spawnBulletsByDirection(direction: Vec3, shotCombatData: ShotCombatData) {
+        const bulletCount = shotCombatData.bulletNum;
 
         // 单发
         if (bulletCount === 1) {
-            await this._spawnSingleBullet(direction, 0);
+            await this._spawnSingleBullet(direction, 0, shotCombatData);
             return;
         }
 
@@ -116,7 +139,7 @@ export class PrimaryWeapon extends WeaponBase {
 
         for (let i = 0; i < bulletCount; i++) {
             const angleOffset = startOffset + i * this.angle;
-            await this._spawnSingleBullet(direction, angleOffset);
+            await this._spawnSingleBullet(direction, angleOffset, shotCombatData);
         }
     }
 
@@ -124,8 +147,9 @@ export class PrimaryWeapon extends WeaponBase {
      * 生成单颗 2D 子弹
      * @param baseDirection 基础方向
      * @param angleOffset 角度偏移
+     * @param shotCombatData 本次发射战斗快照
      */
-    private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number) {
+    private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number, shotCombatData: ShotCombatData) {
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             this.bulletData.key,
             null,
@@ -143,7 +167,7 @@ export class PrimaryWeapon extends WeaponBase {
         bulletNode.angle = bulletAngle;
 
         /** 这里预留子弹初始化入口，后续在子弹脚本里接飞行、碰撞、伤害即可 */
-        this._initializeBulletNode(bulletNode, bulletDirection);
+        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData);
     }
 
     /**
@@ -165,13 +189,16 @@ export class PrimaryWeapon extends WeaponBase {
      * 预留子弹初始化接口
      * @param bulletNode 子弹节点
      * @param direction 子弹方向
+     * @param shotCombatData 本次发射战斗快照
      */
-    private _initializeBulletNode(bulletNode: Node, direction: Vec3) {
+    private _initializeBulletNode(bulletNode: Node, direction: Vec3, shotCombatData: ShotCombatData) {
         const bulletScript = bulletNode.getComponent(PrimaryBullet);
 
         /** 写入基础弹丸数值，供子弹运行时直接使用 */
         bulletScript.poolKey = this.bulletData.key;
-        bulletScript.attack = this.attack;
+        bulletScript.attack = shotCombatData.attack;
+        bulletScript.critRate = shotCombatData.critRate;
+        bulletScript.critDamage = shotCombatData.critDamage;
         bulletScript.flySpeed = this.bulletData.flySpeed;
         bulletScript.flyDistance = this.bulletData.flyDistance;
 
@@ -184,6 +211,22 @@ export class PrimaryWeapon extends WeaponBase {
 
         /** 调用 2D 子弹初始化接口，开始飞行与命中判定 */
         bulletScript.initBullet(direction,this.campId);
+    }
+
+    /** 组装本次发射战斗快照 */
+    private _buildShotCombatData(): ShotCombatData {
+        const attackIntervalBase = this.weaponData.attackInterval + this.entityProperty.currentAttackInterval;
+        const attackInterval = Math.max(0.03, attackIntervalBase * (100 + this.entityProperty.currentAttackIntervalPercent) / 100);
+        const attackRange = Math.max(0, this.weaponData.attackRange + this.entityProperty.currentAttackRange);
+        const bulletNum = Math.max(1, this.weaponData.bulletNum + this.entityProperty.currentBulletNum);
+        return {
+            attack: this.entityProperty.currentAttack + this.weaponData.attack,
+            critRate: this.entityProperty.currentCritRate + this.weaponData.critRate,
+            critDamage: this.entityProperty.currentCritDamage + this.weaponData.critDamage,
+            attackInterval: attackInterval,
+            attackRange: attackRange,
+            bulletNum: bulletNum,
+        };
     }
 
 } 
