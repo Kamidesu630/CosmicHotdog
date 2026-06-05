@@ -69,6 +69,12 @@ export class EnemyMove extends BaseWindow {
     /** 缓存的邻居分离方向 */
     private _cachedAvoidanceDirection: Vec3 = new Vec3();
 
+    /** 纯路径方向缓存，用于边缘回退移动 */
+    private _pathDirection: Vec3 = new Vec3();
+
+    /** 候选世界坐标缓存，用于边缘可走性校验 */
+    private _candidateWorldPosition: Vec3 = new Vec3();
+
     /** 邻居分离计时器 */
     private _avoidanceTimer: number = 0;
 
@@ -100,7 +106,9 @@ export class EnemyMove extends BaseWindow {
         }
 
         const moveSpeed = this.enemyStats.speed;
+        this._pathDirection.set(direction);
         direction.multiplyScalar(1 / distance);
+        this._pathDirection.multiplyScalar(1 / distance);
 
         const avoidanceDirection = this._computeAvoidanceDirection(dt);
         if (avoidanceDirection !== null) {
@@ -126,6 +134,27 @@ export class EnemyMove extends BaseWindow {
             nextPos.set(this._targetPosition);
         } else {
             nextPos.add(offset);
+        }
+
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (pathfindingSystems) {
+            const canMoveWithAvoidance = this._isLocalPositionWalkable(nextPos);
+            if (!canMoveWithAvoidance) {
+                nextPos.set(currentPos);
+                direction.set(this._pathDirection);
+                offset.set(this._pathDirection);
+                offset.multiplyScalar(moveSpeed * dt);
+                if (offset.length() >= distance) {
+                    nextPos.set(this._targetPosition);
+                } else {
+                    nextPos.add(offset);
+                }
+
+                if (!this._isLocalPositionWalkable(nextPos)) {
+                    this._advancePath();
+                    return;
+                }
+            }
         }
 
         this._updateFacingByDirection(direction);
@@ -251,6 +280,22 @@ export class EnemyMove extends BaseWindow {
         this.node.getWorldPosition(this._worldPosition);
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._worldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 判断本地坐标映射到世界后是否仍在可走区域内 */
+    private _isLocalPositionWalkable(localPos: Vec3) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (!pathfindingSystems) {
+            return true;
+        }
+
+        const parent = this.node.parent;
+        if (parent) {
+            Vec3.transformMat4(this._candidateWorldPosition, localPos, parent.worldMatrix);
+        } else {
+            this._candidateWorldPosition.set(localPos);
+        }
+        return pathfindingSystems.isWalkableWorld(this._candidateWorldPosition);
     }
 
     /**

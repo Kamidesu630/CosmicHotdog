@@ -4,7 +4,7 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 
 @ccclass('HeroMove')
@@ -29,6 +29,25 @@ export class HeroMove extends BaseWindow {
 
     /** 玩家世界坐标缓存，避免重复创建 Vec3 */
     private _heroWorldPosition: Vec3 = new Vec3();
+    /** 输入方向缓存，避免移动时重复创建 Vec3 */
+    private _moveDirCache: Vec3 = new Vec3();
+    /** 本帧位移缓存，避免移动时重复创建 Vec3 */
+    private _moveOffsetCache: Vec3 = new Vec3();
+    /** 分步移动缓存，减少贴边跨格导致的卡顿感 */
+    private _stepOffsetCache: Vec3 = new Vec3();
+    /** 目标位置缓存 */
+    private _desiredPosCache: Vec3 = new Vec3();
+    /** 棱形轴滑动候选缓存 A */
+    private _slideAxisAPosCache: Vec3 = new Vec3();
+    /** 棱形轴滑动候选缓存 B */
+    private _slideAxisBPosCache: Vec3 = new Vec3();
+    /** 棱形轴方向缓存 A，对应左上/右下切向 */
+    private _diamondAxisACache: Vec3 = new Vec3();
+    /** 棱形轴方向缓存 B，对应右上/左下切向 */
+    private _diamondAxisBCache: Vec3 = new Vec3();
+
+    /** 单次子步最大位移，避免单帧跨越多个棱形格 */
+    private _maxMoveStepDistance: number = 8;
 
 
     constructor(){
@@ -69,7 +88,7 @@ export class HeroMove extends BaseWindow {
 
         // 从模型中取出“含力度”的原始方向向量（长度 ∈ [0,1]）
         const moveDir = app.combatData.joystickData.joystickRawDir;
-        const isInput = moveDir && moveDir.length() > 0.01;
+        const isInput = moveDir.length() > 0.01;
 
         if (isInput) {
             this._isMoving = true;
@@ -107,55 +126,26 @@ export class HeroMove extends BaseWindow {
         }
 
         // 2. 方向归一化
-        const dir2D = moveDir.clone().normalize();
+        Vec3.copy(this._moveDirCache, moveDir);
+        this._moveDirCache.normalize();
 
         const maxSpeed = this.heroStatsScript.speed;
 
         // 4. 本帧位移
-        const offset = dir2D.multiplyScalar(maxSpeed * deltaTime);
+        Vec3.multiplyScalar(this._moveOffsetCache, this._moveDirCache, maxSpeed * deltaTime);
 
         // 5. 当前坐标
         const currentPos = this.node.getPosition();
 
-        // 6. 目标坐标
-        const desiredPos = new Vec3(
-            currentPos.x + offset.x,
-            currentPos.y + offset.y,
-            currentPos.z
-        );
-
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (pathfindingSystems) {
-            if (this._canMoveToWorld(desiredPos)) {
-                this._applyHeroPosition(desiredPos);
-                return;
-            }
-
-            const slideXPos = new Vec3(
-                currentPos.x + offset.x,
-                currentPos.y,
-                currentPos.z
-            );
-            if (this._canMoveToWorld(slideXPos)) {
-                this._applyHeroPosition(slideXPos);
-                return;
-            }
-
-            const slideYPos = new Vec3(
-                currentPos.x,
-                currentPos.y + offset.y,
-                currentPos.z
-            );
-            if (this._canMoveToWorld(slideYPos)) {
-                this._applyHeroPosition(slideYPos);
-                return;
-            }
-
+            this._moveWithDiamondSlide(currentPos, this._moveOffsetCache);
             return;
         }
 
         // 7. 应用移动
-        this._applyHeroPosition(desiredPos);
+        Vec3.add(this._desiredPosCache, currentPos, this._moveOffsetCache);
+        this._applyHeroPosition(this._desiredPosCache);
 
 
         // （可选）动画状态
@@ -186,6 +176,87 @@ export class HeroMove extends BaseWindow {
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
         app.combatData.dropRegistrySystem.tryPickupNearbyByHero(this.node, this._heroWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 按棱形网格切向执行滑动，减少贴边时的速度损失 */
+    private _moveWithDiamondSlide(startPos: Vec3, totalOffset: Vec3) {
+        /** 本帧总位移长度 */
+        const moveDistance = totalOffset.length();
+        /** 分步次数，避免单步跨过多个棱形格造成明显减速 */
+        const stepCount = Math.max(1, Math.ceil(moveDistance / this._maxMoveStepDistance));
+
+        Vec3.copy(this._desiredPosCache, startPos);
+        Vec3.multiplyScalar(this._stepOffsetCache, totalOffset, 1 / stepCount);
+
+        for (let i = 0; i < stepCount; i++) {
+            if (!this._tryMoveOneStepWithDiamondSlide(this._desiredPosCache, this._stepOffsetCache)) {
+                break;
+            }
+        }
+
+        if (this._desiredPosCache.x === startPos.x && this._desiredPosCache.y === startPos.y) {
+            return;
+        }
+        this._applyHeroPosition(this._desiredPosCache);
+    }
+
+    /** 处理单个子步位移，优先直走，其次沿棱形边界切向滑动 */
+    private _tryMoveOneStepWithDiamondSlide(currentPos: Vec3, stepOffset: Vec3) {
+        Vec3.add(this._slideAxisAPosCache, currentPos, stepOffset);
+        if (this._canMoveToWorld(this._slideAxisAPosCache)) {
+            Vec3.copy(currentPos, this._slideAxisAPosCache);
+            return true;
+        }
+
+        /** 棱形边界第一条切向，方向为左上/右下 */
+        this._diamondAxisACache.set(1, 1, 0);
+        this._diamondAxisACache.normalize();
+        /** 棱形边界第二条切向，方向为右上/左下 */
+        this._diamondAxisBCache.set(1, -1, 0);
+        this._diamondAxisBCache.normalize();
+
+        /** 沿第一条切向的投影长度 */
+        const axisAProjection = stepOffset.x * this._diamondAxisACache.x + stepOffset.y * this._diamondAxisACache.y;
+        /** 沿第二条切向的投影长度 */
+        const axisBProjection = stepOffset.x * this._diamondAxisBCache.x + stepOffset.y * this._diamondAxisBCache.y;
+
+        this._slideAxisAPosCache.set(
+            currentPos.x + this._diamondAxisACache.x * axisAProjection,
+            currentPos.y + this._diamondAxisACache.y * axisAProjection,
+            currentPos.z
+        );
+        this._slideAxisBPosCache.set(
+            currentPos.x + this._diamondAxisBCache.x * axisBProjection,
+            currentPos.y + this._diamondAxisBCache.y * axisBProjection,
+            currentPos.z
+        );
+
+        /** 第一条切向的保留位移平方长度 */
+        const axisALengthSq = axisAProjection * axisAProjection;
+        /** 第二条切向的保留位移平方长度 */
+        const axisBLengthSq = axisBProjection * axisBProjection;
+
+        if (axisALengthSq >= axisBLengthSq) {
+            if (this._canMoveToWorld(this._slideAxisAPosCache)) {
+                Vec3.copy(currentPos, this._slideAxisAPosCache);
+                return true;
+            }
+            if (this._canMoveToWorld(this._slideAxisBPosCache)) {
+                Vec3.copy(currentPos, this._slideAxisBPosCache);
+                return true;
+            }
+            return false;
+        }
+
+        if (this._canMoveToWorld(this._slideAxisBPosCache)) {
+            Vec3.copy(currentPos, this._slideAxisBPosCache);
+            return true;
+        }
+        if (this._canMoveToWorld(this._slideAxisAPosCache)) {
+            Vec3.copy(currentPos, this._slideAxisAPosCache);
+            return true;
+        }
+        return false;
     }
 
     /** 当前是否处于移动输入状态 */

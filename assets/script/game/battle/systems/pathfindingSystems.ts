@@ -40,6 +40,18 @@ export interface ClickedGridInfo {
     walkable: boolean;
 }
 
+/** 网格矩形搜索边界 */
+interface GridRect {
+    /** 最小列 */
+    minX: number;
+    /** 最大列 */
+    maxX: number;
+    /** 最小行 */
+    minY: number;
+    /** 最大行 */
+    maxY: number;
+}
+
 @ccclass('PathfindingSystems')
 export class PathfindingSystems extends BaseWindow {
     /** 棱形格横向对角线长度 */
@@ -640,6 +652,17 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /**
+     * 获取离世界坐标最近的可走格
+     * 用途：
+     * - 当起点或终点因边缘抖动落到越界/阻塞格时，回吸到最近可走格；
+     * - 优先用于寻路入口修正，避免边缘单位直接卡死。
+     */
+    public getNearestWalkableGridByWorld(worldPos: Vec3, maxSearchRadius: number = 6): GridCoord | null {
+        const grid = this.worldToGrid(worldPos);
+        return this._findNearestWalkableGrid(grid.x, grid.y, maxSearchRadius);
+    }
+
+    /**
      * 查询点击世界坐标落到哪个格子
      * 返回值说明：
      * - `grid` 为点击位置对应的网格坐标；
@@ -689,8 +712,16 @@ export class PathfindingSystems extends BaseWindow {
      * - `success = false` 时，表示当前起点到终点不可达。
      */
     public queryPathByWorld(startWorldPos: Vec3, endWorldPos: Vec3): WorldPathResult {
-        const startGrid = this.worldToGrid(startWorldPos);
-        const endGrid = this.worldToGrid(endWorldPos);
+        const startGrid = this.getNearestWalkableGridByWorld(startWorldPos);
+        const endGrid = this.getNearestWalkableGridByWorld(endWorldPos);
+        if (startGrid === null || endGrid === null) {
+            return {
+                success: false,
+                reason: '起点或终点附近不存在可达网格',
+                worldPath: [],
+                gridPath: []
+            };
+        }
         const gridPath = this._findGridPath(startGrid.x, startGrid.y, endGrid.x, endGrid.y);
         if (gridPath.length === 0) {
             return {
@@ -982,6 +1013,136 @@ export class PathfindingSystems extends BaseWindow {
             return false;
         }
         return true;
+    }
+
+    /** 查找离指定网格最近的可走格，优先用于边缘越界纠偏 */
+    private _findNearestWalkableGrid(gridX: number, gridY: number, maxSearchRadius: number): GridCoord | null {
+        /** 起始列，越界时先夹到地图范围内 */
+        const clampedX = this._clampGridX(gridX);
+        /** 起始行，越界时先夹到地图范围内 */
+        const clampedY = this._clampGridY(gridY);
+        if (this.isWalkableGrid(clampedX, clampedY)) {
+            return {
+                x: clampedX,
+                y: clampedY,
+            };
+        }
+
+        for (let radius = 1; radius <= maxSearchRadius; radius++) {
+            const rect = this._buildSearchRect(clampedX, clampedY, radius);
+            const nearestGrid = this._scanWalkableOnRectBorder(rect, clampedX, clampedY);
+            if (nearestGrid !== null) {
+                return nearestGrid;
+            }
+        }
+        return null;
+    }
+
+    /** 将列号夹到合法范围，避免边缘外坐标直接越界 */
+    private _clampGridX(gridX: number): number {
+        if (gridX < 0) {
+            return 0;
+        }
+        if (gridX >= this._cols) {
+            return this._cols - 1;
+        }
+        return gridX;
+    }
+
+    /** 将行号夹到合法范围，避免边缘外坐标直接越界 */
+    private _clampGridY(gridY: number): number {
+        if (gridY < 0) {
+            return 0;
+        }
+        if (gridY >= this._rows) {
+            return this._rows - 1;
+        }
+        return gridY;
+    }
+
+    /** 构建指定半径的搜索边界矩形 */
+    private _buildSearchRect(centerX: number, centerY: number, radius: number): GridRect {
+        return {
+            minX: Math.max(0, centerX - radius),
+            maxX: Math.min(this._cols - 1, centerX + radius),
+            minY: Math.max(0, centerY - radius),
+            maxY: Math.min(this._rows - 1, centerY + radius),
+        };
+    }
+
+    /** 扫描矩形边框上的可走格，返回最近的一个 */
+    private _scanWalkableOnRectBorder(rect: GridRect, centerX: number, centerY: number): GridCoord | null {
+        /** 当前命中的最佳格子 */
+        let bestGrid: GridCoord = null;
+        /** 当前最佳距离平方 */
+        let bestDistanceSq = 2147483647;
+
+        for (let gridX = rect.minX; gridX <= rect.maxX; gridX++) {
+            bestGrid = this._tryUpdateNearestWalkable(rect.minY, gridX, centerX, centerY, bestGrid, bestDistanceSq);
+            if (bestGrid !== null) {
+                bestDistanceSq = this._getGridDistanceSq(bestGrid.x, bestGrid.y, centerX, centerY);
+            }
+            if (rect.maxY !== rect.minY) {
+                bestGrid = this._tryUpdateNearestWalkable(rect.maxY, gridX, centerX, centerY, bestGrid, bestDistanceSq);
+                if (bestGrid !== null) {
+                    bestDistanceSq = this._getGridDistanceSq(bestGrid.x, bestGrid.y, centerX, centerY);
+                }
+            }
+        }
+
+        for (let gridY = rect.minY + 1; gridY <= rect.maxY - 1; gridY++) {
+            bestGrid = this._tryUpdateNearestWalkable(gridY, rect.minX, centerX, centerY, bestGrid, bestDistanceSq);
+            if (bestGrid !== null) {
+                bestDistanceSq = this._getGridDistanceSq(bestGrid.x, bestGrid.y, centerX, centerY);
+            }
+            if (rect.maxX !== rect.minX) {
+                bestGrid = this._tryUpdateNearestWalkable(gridY, rect.maxX, centerX, centerY, bestGrid, bestDistanceSq);
+                if (bestGrid !== null) {
+                    bestDistanceSq = this._getGridDistanceSq(bestGrid.x, bestGrid.y, centerX, centerY);
+                }
+            }
+        }
+
+        return bestGrid;
+    }
+
+    /** 尝试用当前格子刷新最近可走格结果 */
+    private _tryUpdateNearestWalkable(
+        gridY: number,
+        gridX: number,
+        centerX: number,
+        centerY: number,
+        bestGrid: GridCoord | null,
+        bestDistanceSq: number
+    ): GridCoord | null {
+        if (!this.isWalkableGrid(gridX, gridY)) {
+            return bestGrid;
+        }
+
+        /** 当前格子到中心的距离平方 */
+        const currentDistanceSq = this._getGridDistanceSq(gridX, gridY, centerX, centerY);
+        if (currentDistanceSq > bestDistanceSq) {
+            return bestGrid;
+        }
+        if (currentDistanceSq === bestDistanceSq && bestGrid !== null) {
+            if (gridY > bestGrid.y) {
+                return bestGrid;
+            }
+            if (gridY === bestGrid.y && gridX >= bestGrid.x) {
+                return bestGrid;
+            }
+        }
+        return {
+            x: gridX,
+            y: gridY,
+        };
+    }
+
+    /** 计算两个网格点的距离平方 */
+    private _getGridDistanceSq(gridX: number, gridY: number, centerX: number, centerY: number): number {
+        const deltaX = gridX - centerX;
+        const deltaY = gridY - centerY;
+        return deltaX * deltaX + deltaY * deltaY;
     }
 
     /** 网格坐标转一维索引，带范围检查，越界时直接抛错 */

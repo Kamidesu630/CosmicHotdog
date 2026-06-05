@@ -16,6 +16,8 @@ interface HeroRow {
     baseCritRate: number;
     /** 基础暴击伤害 */
     baseCritDamage: number;
+    /** 体积 */
+    size: number;
     /** 移动速度 */
     speed: number;
     /** 生命值 */
@@ -68,6 +70,8 @@ export interface HeroRuntime {
     baseCritRate: number;
     /** 基础暴击伤害 */
     baseCritDamage: number;
+    /** 体积 */
+    size: number;
     /** 移动速度 */
     speed: number;
     /** 最大生命值 */
@@ -307,6 +311,7 @@ export class HeroRuntimeData {
                 baseAttack: Number(heroRow.baseAttack),
                 baseCritRate: Number(heroRow.baseCritRate),
                 baseCritDamage: Number(heroRow.baseCritDamage),
+                size: Number(heroRow.size),
                 speed: Number(heroRow.speed),
                 health: Number(heroRow.health),
                 useWeapon: Number(heroRow.useWeapon),
