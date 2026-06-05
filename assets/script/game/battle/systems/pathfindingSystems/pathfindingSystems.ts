@@ -47,7 +47,12 @@ export class PathfindingSystems extends BaseWindow {
         this.initMapGrid();
     }
 
-    /** 初始化地图网格 */
+    /**
+     * 初始化地图网格
+     * 用途：
+     * - 读取 `views['map']` 的尺寸并构建棱形网格；
+     * - 重置阻塞数据、A* 缓存和调试绘制绑定。
+     */
     public initMapGrid() {
         const mapNode = this.views['map'];
         const uiTransform = mapNode.getComponent(UITransform);
@@ -59,64 +64,113 @@ export class PathfindingSystems extends BaseWindow {
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 获取网格尺寸信息 */
+    /**
+     * 获取网格尺寸信息
+     * @returns 当前网格的单格尺寸、行列数与地图宽高
+     */
     public getGridInfo(): PathfindingGridInfo {
         return this._grid.getGridInfo();
     }
 
-    /** 世界坐标转网格坐标 */
+    /**
+     * 世界坐标转网格坐标
+     * @param worldPos 世界坐标，默认以地图中心为原点
+     * @returns 该坐标落入的棱形格下标
+     */
     public worldToGrid(worldPos: Vec3): GridCoord {
         return this._grid.worldToGrid(worldPos);
     }
 
-    /** 网格坐标转世界坐标 */
+    /**
+     * 网格坐标转世界坐标
+     * @param gridX 目标格子的列号
+     * @param gridY 目标格子的行号
+     * @returns 该格子中心点对应的世界坐标
+     */
     public gridToWorld(gridX: number, gridY: number): Vec3 {
         return this._grid.gridToWorld(gridX, gridY);
     }
 
-    /** 设置静态阻塞 */
+    /**
+     * 设置静态阻塞
+     * @param gridX 目标格子的列号
+     * @param gridY 目标格子的行号
+     * @param blocked `true` 表示设为阻塞，`false` 表示恢复可走
+     */
     public setStaticBlocked(gridX: number, gridY: number, blocked: boolean): void {
         this._blockMap.setStaticBlocked(gridX, gridY, blocked);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 按世界坐标多边形添加运行时静态阻塞 */
+    /**
+     * 按世界坐标多边形添加运行时静态阻塞
+     * @param worldPoints 多边形顶点列表，使用世界坐标
+     * @param sourceId 阻塞来源唯一标识，用于后续精准移除
+     */
     public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string): void {
         this._blockMap.addStaticBlockByWorldPolygon(worldPoints, sourceId);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 按来源 ID 移除运行时静态阻塞 */
+    /**
+     * 按来源 ID 移除运行时静态阻塞
+     * @param sourceId 阻塞来源唯一标识，需与添加时保持一致
+     */
     public removeStaticBlockBySource(sourceId: string): void {
         this._blockMap.removeStaticBlockBySource(sourceId);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 按世界坐标多边形批量设置静态阻塞 */
+    /**
+     * 按世界坐标多边形批量设置静态阻塞
+     * @param worldPoints 多边形顶点列表，使用世界坐标
+     * @param blocked `true` 表示覆盖区域设为阻塞，`false` 表示恢复可走
+     */
     public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean): void {
         this._blockMap.setStaticBlockedByWorldPolygon(worldPoints, blocked);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 添加动态阻塞（世界坐标） */
+    /**
+     * 添加动态阻塞（世界坐标）
+     * @param worldPos 动态对象当前世界坐标
+     * @param sourceId 动态来源唯一标识，例如单位 ID
+     */
     public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string): void {
         this._blockMap.addDynamicBlockByWorld(worldPos, sourceId);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 添加动态阻塞（网格坐标） */
+    /**
+     * 添加动态阻塞（网格坐标）
+     * @param gridX 目标格子的列号
+     * @param gridY 目标格子的行号
+     * @param sourceId 动态来源唯一标识，例如单位 ID
+     */
     public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string): void {
         this._blockMap.addDynamicBlockByGrid(gridX, gridY, sourceId);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 移动动态阻塞来源（世界坐标） */
+    /**
+     * 移动动态阻塞来源（世界坐标）
+     * @param fromWorldPos 上一次所在的世界坐标
+     * @param toWorldPos 本次移动后的世界坐标
+     * @param sourceId 动态来源唯一标识，例如单位 ID
+     */
     public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string): void {
         this._blockMap.moveDynamicBlockByWorld(fromWorldPos, toWorldPos, sourceId);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 移动动态阻塞来源（网格坐标） */
+    /**
+     * 移动动态阻塞来源（网格坐标）
+     * @param fromGridX 上一次所在格子的列号
+     * @param fromGridY 上一次所在格子的行号
+     * @param toGridX 本次移动后格子的列号
+     * @param toGridY 本次移动后格子的行号
+     * @param sourceId 动态来源唯一标识，例如单位 ID
+     */
     public moveDynamicBlockByGrid(
         fromGridX: number,
         fromGridY: number,
@@ -128,29 +182,60 @@ export class PathfindingSystems extends BaseWindow {
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 移除动态阻塞（来源 ID） */
+    /**
+     * 移除动态阻塞（来源 ID）
+     * @param sourceId 动态来源唯一标识，需与添加时保持一致
+     */
     public removeDynamicBlockBySource(sourceId: string): void {
         this._blockMap.removeDynamicBlockBySource(sourceId);
         this.refreshDebugGridIfNeeded();
     }
 
-    /** 判断网格是否可走 */
+    /**
+     * 判断网格是否可走
+     * @param gridX 目标格子的列号
+     * @param gridY 目标格子的行号
+     * @returns `true` 表示该格当前可走，`false` 表示越界或被阻塞
+     */
     public isWalkableGrid(gridX: number, gridY: number): boolean {
         return this._blockMap.isWalkableGrid(gridX, gridY);
     }
 
-    /** 判断世界坐标是否可走 */
+    /**
+     * 判断世界坐标是否可走
+     * @param worldPos 要检测的世界坐标点
+     * @returns `true` 表示该坐标落点可走，`false` 表示越界或被阻塞
+     */
     public isWalkableWorld(worldPos: Vec3): boolean {
         const grid = this._grid.worldToGrid(worldPos);
         return this._blockMap.isWalkableGrid(grid.x, grid.y);
     }
 
-    /** 获取离世界坐标最近的可走格 */
+    /**
+     * 判断带体积的世界坐标是否可走
+     * @param worldPos 圆形体积中心点的世界坐标
+     * @param radius 圆形体积半径
+     * @returns `true` 表示整个位体积都处于可走区域，`false` 表示压到边界或阻塞
+     */
+    public isWalkableWorldWithRadius(worldPos: Vec3, radius: number): boolean {
+        return this._blockMap.isWalkableWorldWithRadius(worldPos, radius);
+    }
+
+    /**
+     * 获取离世界坐标最近的可走格
+     * @param worldPos 作为搜索中心的世界坐标
+     * @param maxSearchRadius 最大搜索半径，单位为格数
+     * @returns 最近的可走格坐标；若附近不存在可走格则返回 `null`
+     */
     public getNearestWalkableGridByWorld(worldPos: Vec3, maxSearchRadius: number = 6): GridCoord | null {
         return this._grid.getNearestWalkableGridByWorld(worldPos, this._blockMap.isWalkableGrid.bind(this._blockMap), maxSearchRadius);
     }
 
-    /** 查询点击世界坐标落到哪个格子 */
+    /**
+     * 查询点击世界坐标落到哪个格子
+     * @param worldPos 点击或指向的世界坐标
+     * @returns 命中的格子坐标与当前可走性结果
+     */
     public getClickedGridInfoByWorld(worldPos: Vec3): ClickedGridInfo {
         const grid = this._grid.worldToGrid(worldPos);
         return {
@@ -174,17 +259,56 @@ export class PathfindingSystems extends BaseWindow {
         this._debugDrawer.refresh();
     }
 
-    /** 世界坐标寻路查询 */
+    /**
+     * 世界坐标寻路查询
+     * @param startWorldPos 起点世界坐标
+     * @param endWorldPos 终点世界坐标
+     * @returns 寻路结果，包含成功状态、失败原因、世界路径与网格路径
+     */
     public queryPathByWorld(startWorldPos: Vec3, endWorldPos: Vec3): WorldPathResult {
         return this._aStar.queryPathByWorld(startWorldPos, endWorldPos);
     }
 
-    /** 直接返回世界坐标路径 */
+    /**
+     * 带体积的世界坐标寻路查询
+     * @param startWorldPos 起点世界坐标
+     * @param endWorldPos 终点世界坐标
+     * @param radius 单位体积半径
+     * @returns 寻路结果，路径只会经过该半径可通过的区域
+     */
+    public queryPathByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): WorldPathResult {
+        return this._aStar.queryPathByWorldWithRadius(startWorldPos, endWorldPos, radius);
+    }
+
+    /**
+     * 直接返回世界坐标路径
+     * @param startWorldPos 起点世界坐标
+     * @param endWorldPos 终点世界坐标
+     * @returns 世界坐标路径点数组；不可达时返回空数组
+     */
     public findPathByWorld(startWorldPos: Vec3, endWorldPos: Vec3): Vec3[] {
         return this._aStar.findPathByWorld(startWorldPos, endWorldPos);
     }
 
-    /** 网格坐标寻路 */
+    /**
+     * 直接返回带体积的世界坐标路径
+     * @param startWorldPos 起点世界坐标
+     * @param endWorldPos 终点世界坐标
+     * @param radius 单位体积半径
+     * @returns 世界坐标路径点数组；不可达时返回空数组
+     */
+    public findPathByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): Vec3[] {
+        return this._aStar.findPathByWorldWithRadius(startWorldPos, endWorldPos, radius);
+    }
+
+    /**
+     * 网格坐标寻路
+     * @param startGridX 起点格子的列号
+     * @param startGridY 起点格子的行号
+     * @param endGridX 终点格子的列号
+     * @param endGridY 终点格子的行号
+     * @returns 网格路径点数组；不可达时返回空数组
+     */
     public findPathByGrid(startGridX: number, startGridY: number, endGridX: number, endGridY: number): GridCoord[] {
         return this._aStar.findPathByGrid(startGridX, startGridY, endGridX, endGridY);
     }

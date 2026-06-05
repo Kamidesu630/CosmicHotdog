@@ -159,6 +159,54 @@ export class PathfindingBlockMap {
         return true;
     }
 
+    /** 判断带体积的世界坐标是否可走 */
+    public isWalkableWorldWithRadius(worldPos: Vec3, radius: number): boolean {
+        if (radius <= 0) {
+            return this.isWalkableGrid(this._grid.worldToGrid(worldPos).x, this._grid.worldToGrid(worldPos).y);
+        }
+
+        if (worldPos.x - radius < -this._grid.halfMapWidth) {
+            return false;
+        }
+        if (worldPos.x + radius > this._grid.halfMapWidth) {
+            return false;
+        }
+        if (worldPos.y - radius < -this._grid.halfMapHeight) {
+            return false;
+        }
+        if (worldPos.y + radius > this._grid.halfMapHeight) {
+            return false;
+        }
+
+        /** 当前中心格子 */
+        const centerGrid = this._grid.worldToGrid(worldPos);
+        /** 搜索半径格数 */
+        const searchRange = Math.ceil((radius + Math.max(this._grid.cellWidth, this._grid.cellHeight)) / Math.min(this._grid.cellWidth, this._grid.cellHeight));
+        for (let gridY = centerGrid.y - searchRange; gridY <= centerGrid.y + searchRange; gridY++) {
+            for (let gridX = centerGrid.x - searchRange; gridX <= centerGrid.x + searchRange; gridX++) {
+                if (!this._grid.isInsideGrid(gridX, gridY)) {
+                    return false;
+                }
+                if (this.isWalkableGrid(gridX, gridY)) {
+                    continue;
+                }
+                if (this._grid.doesCircleOverlapCell(worldPos, radius, gridX, gridY)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** 判断带体积的网格中心点是否可走 */
+    public isWalkableGridWithRadius(gridX: number, gridY: number, radius: number): boolean {
+        if (!this._grid.isInsideGrid(gridX, gridY)) {
+            return false;
+        }
+        const worldPos = this._grid.gridToWorld(gridX, gridY);
+        return this.isWalkableWorldWithRadius(worldPos, radius);
+    }
+
     /** 当前格是否存在静态阻塞 */
     public isStaticBlocked(gridX: number, gridY: number): boolean {
         const idx = this._grid.toIndexUnchecked(gridX, gridY);

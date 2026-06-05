@@ -166,7 +166,7 @@ export class HeroMove extends BaseWindow {
         } else {
             worldPos = localPos.clone();
         }
-        return pathfindingSystems.isWalkableWorld(worldPos);
+        return pathfindingSystems.isWalkableWorldWithRadius(worldPos, this.heroStatsScript.size);
     }
 
     /** 应用玩家位置并同步到单位注册表缓存 */

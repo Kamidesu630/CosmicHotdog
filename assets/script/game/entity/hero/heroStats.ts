@@ -44,6 +44,9 @@ export class HeroStats extends BaseWindow {
     /**拾取半径*/
     pickupRadius: number = 0;
 
+    /**单位体积*/
+    size: number = 1;
+
     /**使用的经验组*/
     expGroupList: HeroLevelRuntime[] = [];
 
@@ -120,6 +123,7 @@ export class HeroStats extends BaseWindow {
         this.baseAttack = this.heroData.baseAttack;
         this.baseCritRate = this.heroData.baseCritRate;
         this.baseCritDamage = this.heroData.baseCritDamage;
+        this.size = this.heroData.size;
         this._resetBattleAttributeModifiers();
         this.speed = this.heroData.speed;
         this.maxHealth = this.heroData.health;

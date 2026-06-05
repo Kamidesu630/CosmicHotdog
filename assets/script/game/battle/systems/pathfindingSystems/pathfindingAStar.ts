@@ -46,8 +46,19 @@ export class PathfindingAStar {
 
     /** 世界坐标寻路查询 */
     public queryPathByWorld(startWorldPos: Vec3, endWorldPos: Vec3): WorldPathResult {
-        const startGrid = this._grid.getNearestWalkableGridByWorld(startWorldPos, this._blockMap.isWalkableGrid.bind(this._blockMap));
-        const endGrid = this._grid.getNearestWalkableGridByWorld(endWorldPos, this._blockMap.isWalkableGrid.bind(this._blockMap));
+        return this.queryPathByWorldWithRadius(startWorldPos, endWorldPos, 0);
+    }
+
+    /** 带体积的世界坐标寻路查询 */
+    public queryPathByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): WorldPathResult {
+        const startGrid = this._grid.getNearestWalkableGridByWorld(
+            startWorldPos,
+            (gridX: number, gridY: number) => this._blockMap.isWalkableGridWithRadius(gridX, gridY, radius)
+        );
+        const endGrid = this._grid.getNearestWalkableGridByWorld(
+            endWorldPos,
+            (gridX: number, gridY: number) => this._blockMap.isWalkableGridWithRadius(gridX, gridY, radius)
+        );
         if (startGrid === null || endGrid === null) {
             return {
                 success: false,
@@ -57,7 +68,7 @@ export class PathfindingAStar {
             };
         }
 
-        const gridPath = this.findPathByGrid(startGrid.x, startGrid.y, endGrid.x, endGrid.y);
+        const gridPath = this.findPathByGridWithRadius(startGrid.x, startGrid.y, endGrid.x, endGrid.y, radius);
         if (gridPath.length === 0) {
             return {
                 success: false,
@@ -84,23 +95,33 @@ export class PathfindingAStar {
         return this.queryPathByWorld(startWorldPos, endWorldPos).worldPath;
     }
 
+    /** 直接返回带体积的世界坐标路径 */
+    public findPathByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): Vec3[] {
+        return this.queryPathByWorldWithRadius(startWorldPos, endWorldPos, radius).worldPath;
+    }
+
     /** 网格坐标寻路 */
     public findPathByGrid(startGridX: number, startGridY: number, endGridX: number, endGridY: number): GridCoord[] {
-        return this.findGridPath(startGridX, startGridY, endGridX, endGridY);
+        return this.findGridPath(startGridX, startGridY, endGridX, endGridY, 0);
+    }
+
+    /** 带体积的网格坐标寻路 */
+    public findPathByGridWithRadius(startGridX: number, startGridY: number, endGridX: number, endGridY: number, radius: number): GridCoord[] {
+        return this.findGridPath(startGridX, startGridY, endGridX, endGridY, radius);
     }
 
     /** 执行 A* 并返回网格路径 */
-    private findGridPath(startGridX: number, startGridY: number, endGridX: number, endGridY: number): GridCoord[] {
+    private findGridPath(startGridX: number, startGridY: number, endGridX: number, endGridY: number, radius: number): GridCoord[] {
         if (!this._grid.isInsideGrid(startGridX, startGridY)) {
             return [];
         }
         if (!this._grid.isInsideGrid(endGridX, endGridY)) {
             return [];
         }
-        if (!this._blockMap.isWalkableGrid(startGridX, startGridY)) {
+        if (!this._blockMap.isWalkableGridWithRadius(startGridX, startGridY, radius)) {
             return [];
         }
-        if (!this._blockMap.isWalkableGrid(endGridX, endGridY)) {
+        if (!this._blockMap.isWalkableGridWithRadius(endGridX, endGridY, radius)) {
             return [];
         }
 
@@ -130,13 +151,13 @@ export class PathfindingAStar {
             if (currentIndex === endIndex) {
                 return this.buildPath(endIndex);
             }
-            this.expandNeighbors(currentIndex, endGridX, endGridY);
+            this.expandNeighbors(currentIndex, endGridX, endGridY, radius);
         }
         return [];
     }
 
     /** 扩展邻居节点 */
-    private expandNeighbors(currentIndex: number, endGridX: number, endGridY: number): void {
+    private expandNeighbors(currentIndex: number, endGridX: number, endGridY: number, radius: number): void {
         const currentX = currentIndex % this._grid.cols;
         const currentY = Math.floor(currentIndex / this._grid.cols);
 
@@ -153,17 +174,17 @@ export class PathfindingAStar {
                 if (!this._grid.isInsideGrid(nextX, nextY)) {
                     continue;
                 }
-                if (!this._blockMap.isWalkableGrid(nextX, nextY)) {
+                if (!this._blockMap.isWalkableGridWithRadius(nextX, nextY, radius)) {
                     continue;
                 }
 
                 const isDiagonal = dx !== 0 ? dy !== 0 : false;
                 if (isDiagonal) {
-                    const sideA = this._blockMap.isWalkableGrid(currentX + dx, currentY);
+                    const sideA = this._blockMap.isWalkableGridWithRadius(currentX + dx, currentY, radius);
                     if (!sideA) {
                         continue;
                     }
-                    const sideB = this._blockMap.isWalkableGrid(currentX, currentY + dy);
+                    const sideB = this._blockMap.isWalkableGridWithRadius(currentX, currentY + dy, radius);
                     if (!sideB) {
                         continue;
                     }

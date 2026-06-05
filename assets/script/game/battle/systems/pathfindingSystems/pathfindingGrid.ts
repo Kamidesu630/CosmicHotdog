@@ -112,6 +112,42 @@ export class PathfindingGrid {
         );
     }
 
+    /** 判断圆形是否与指定棱形格发生重叠 */
+    public doesCircleOverlapCell(worldPos: Vec3, radius: number, gridX: number, gridY: number): boolean {
+        /** 当前棱形四个角点 */
+        const diamondCornerList = this.buildDiamondCornerList(gridX, gridY);
+        /** 当前圆心二维坐标 */
+        const circleCenter = new Vec2(worldPos.x, worldPos.y);
+        if (this.isPointInsidePolygon(circleCenter, diamondCornerList)) {
+            return true;
+        }
+
+        /** 半径平方 */
+        const radiusSq = radius * radius;
+        for (let i = 0; i < diamondCornerList.length; i++) {
+            /** 当前角点 */
+            const point = diamondCornerList[i];
+            /** 角点到圆心的 X 偏移 */
+            const deltaX = point.x - worldPos.x;
+            /** 角点到圆心的 Y 偏移 */
+            const deltaY = point.y - worldPos.y;
+            if (deltaX * deltaX + deltaY * deltaY <= radiusSq) {
+                return true;
+            }
+        }
+
+        for (let i = 0; i < diamondCornerList.length; i++) {
+            /** 当前边起点 */
+            const pointA = diamondCornerList[i];
+            /** 当前边终点 */
+            const pointB = diamondCornerList[(i + 1) % diamondCornerList.length];
+            if (this.getPointToSegmentDistanceSq(circleCenter, pointA, pointB) <= radiusSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 获取离世界坐标最近的可走格 */
     public getNearestWalkableGridByWorld(
         worldPos: Vec3,
@@ -257,6 +293,26 @@ export class PathfindingGrid {
     /** 地图高度 */
     public get mapHeight(): number {
         return this._mapSize.height;
+    }
+
+    /** 地图半宽 */
+    public get halfMapWidth(): number {
+        return this._mapSize.width * 0.5;
+    }
+
+    /** 地图半高 */
+    public get halfMapHeight(): number {
+        return this._mapSize.height * 0.5;
+    }
+
+    /** 单格宽度 */
+    public get cellWidth(): number {
+        return this._cellWidth;
+    }
+
+    /** 单格高度 */
+    public get cellHeight(): number {
+        return this._cellHeight;
     }
 
     /** 棱形坐标原点 X */
@@ -467,5 +523,40 @@ export class PathfindingGrid {
             return false;
         }
         return true;
+    }
+
+    /** 计算点到线段的最短距离平方 */
+    private getPointToSegmentDistanceSq(point: Vec2, segmentStart: Vec2, segmentEnd: Vec2): number {
+        /** 线段向量 X */
+        const segmentX = segmentEnd.x - segmentStart.x;
+        /** 线段向量 Y */
+        const segmentY = segmentEnd.y - segmentStart.y;
+        /** 点相对起点的向量 X */
+        const pointX = point.x - segmentStart.x;
+        /** 点相对起点的向量 Y */
+        const pointY = point.y - segmentStart.y;
+        /** 线段长度平方 */
+        const segmentLengthSq = segmentX * segmentX + segmentY * segmentY;
+        if (segmentLengthSq <= 0.000001) {
+            return pointX * pointX + pointY * pointY;
+        }
+
+        /** 投影参数 */
+        let projection = (pointX * segmentX + pointY * segmentY) / segmentLengthSq;
+        if (projection < 0) {
+            projection = 0;
+        } else if (projection > 1) {
+            projection = 1;
+        }
+
+        /** 投影点 X */
+        const closestX = segmentStart.x + segmentX * projection;
+        /** 投影点 Y */
+        const closestY = segmentStart.y + segmentY * projection;
+        /** 点到投影点的 X 偏移 */
+        const deltaX = point.x - closestX;
+        /** 点到投影点的 Y 偏移 */
+        const deltaY = point.y - closestY;
+        return deltaX * deltaX + deltaY * deltaY;
     }
 }

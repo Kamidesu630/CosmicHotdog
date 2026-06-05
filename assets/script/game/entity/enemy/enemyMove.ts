@@ -174,7 +174,7 @@ export class EnemyMove extends BaseWindow {
         }
 
         const startPos = this.node.getWorldPosition();
-        const result = pathfindingSystems.queryPathByWorld(startPos, targetWorldPosition);
+        const result = pathfindingSystems.queryPathByWorldWithRadius(startPos, targetWorldPosition, this.enemyStats.size);
         this._onArriveCallback = onArrive;
 
         if (!result.success || result.worldPath.length === 0) {
@@ -295,7 +295,7 @@ export class EnemyMove extends BaseWindow {
         } else {
             this._candidateWorldPosition.set(localPos);
         }
-        return pathfindingSystems.isWalkableWorld(this._candidateWorldPosition);
+        return pathfindingSystems.isWalkableWorldWithRadius(this._candidateWorldPosition, this.enemyStats.size);
     }
 
     /**
