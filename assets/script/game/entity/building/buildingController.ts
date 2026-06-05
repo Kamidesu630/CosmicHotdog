@@ -1,0 +1,136 @@
+import { _decorator } from 'cc';
+import { BaseWindow } from '../../../framework/base/baseWindow';
+import app from '../../../app';
+import { HospitalBuilding } from './hospitalBuilding';
+import { TurretBuilding } from './turretBuilding';
+import { BuildingMarker } from './buildingMarker';
+const { ccclass } = _decorator;
+
+/**
+ * 建筑类型
+ */
+export enum BuildingType {
+    /** 医院 */
+    HOSPITAL = 1,
+
+    /** 炮塔 */
+    TURRET = 5,
+}
+
+/**
+ * 建筑数据
+ * @param buildingId 建筑ID
+ * @param name 建筑名称
+ * @param buildingType 建筑类型
+ * @param maxHp 最大生命值
+ * @param radius 作用范围
+ * @param attack 攻击力
+ * @param critRate 暴击率
+ * @param critDamage 暴击伤害倍率
+ * @param attackRange 攻击范围
+ * @param attackInterval 攻击间隔
+ * @param bulletNum 子弹数量
+ * @param useBulletId 使用子弹ID
+ * @param angle 子弹散射角度
+ */
+export class BuildingData {
+    /** 建筑ID */
+    public buildingId: number;
+    /** 建筑名称 */
+    public name: string;
+    /** 建筑类型 */
+    public buildingType: BuildingType = BuildingType.HOSPITAL;
+    /** 配置表原始类型字段 */
+    public type: number;
+    /** 资源包名称 */
+    public bundle: string;
+    /** 预制体路径 */
+    public prefab: string;
+    /** 最大生命值 */
+    public maxHp: number;
+    /** 建筑作用范围 */
+    public radius: number;
+    /** 基础攻击力 */
+    public attack: number;
+    /** 基础暴击率（0~1） */
+    public critRate: number;
+    /** 基础暴击伤害倍率 */
+    public critDamage: number;
+    /** 攻击范围 */
+    public attackRange: number;
+    /** 攻击间隔（秒） */
+    public attackInterval: number;
+    /** 子弹数量 */
+    public bulletNum: number;
+    /** 使用子弹ID */
+    public useBulletId: number;
+    /** 子弹散射角度 */
+    public angle: number;
+}
+
+/**
+ * 建筑初始化参数
+ */
+export interface BuildingInitParams {
+    /** 建筑标记组件 */
+    marker: BuildingMarker;
+    /** 建筑ID */
+    buildingId: number;
+}
+
+@ccclass('BuildingController')
+export class BuildingController extends BaseWindow {
+    /**建筑使用id*/
+    public buildingId: number;
+
+    /**建筑数据*/
+    public buildingData: BuildingData = null;
+    /** 建筑标记组件 */
+    public buildingMarker: BuildingMarker = null;
+    constructor(){
+        super();
+    }
+
+    public initUI(data?: any) {
+        super.initUI();
+        this.addListener(data);
+    }
+    
+    public addListener(data?: BuildingInitParams){
+        this.initBuildingData(data);
+    }
+
+    /**初始化建筑数据*/
+    public initBuildingData(data: BuildingInitParams) {
+        /** 当前建筑配置表 */
+        const buildingTable = app.dataConfig.getTable<Record<string, BuildingData>>('buildingData');
+        /** 当前建筑ID */
+        const buildingId = data.buildingId;
+        /** 当前建筑配置 */
+        const buildingData = buildingTable[String(buildingId)];
+
+        this.buildingId = buildingId;
+        this.buildingMarker = data.marker;
+        this.buildingData = {
+            ...buildingData,
+            buildingType: buildingData.type as BuildingType,
+        };
+        this._initByType();
+    }
+
+    private _initByType() {
+        switch (this.buildingData.buildingType) {
+            case BuildingType.HOSPITAL:
+                this.node.addComponent(HospitalBuilding).initUI(this);
+                break;
+
+            case BuildingType.TURRET:
+                this.node.addComponent(TurretBuilding).initUI(this);
+                break;
+
+            default:
+                throw new Error(`[BuildingController] 不支持的建筑类型，buildingId=${this.buildingId}，type=${this.buildingData.buildingType}`);
+        }
+    }
+
+} 

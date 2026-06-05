@@ -1,4 +1,4 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem';
@@ -8,7 +8,9 @@ import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
 import { HeroController } from '../../entity/hero/heroController';
 import { EnemySpawnSystems } from './spawn/enemySpawnSystems';
-const { ccclass, property } = _decorator;
+import { BuildingController, BuildingData, BuildingInitParams } from '../../entity/building/buildingController';
+import { BuildingMarker } from '../../entity/building/buildingMarker';
+const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
@@ -63,6 +65,7 @@ export class MapInitSystems extends BaseWindow {
         await this.initHero();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
+        await this.initBuildingSystems(mapNode);
         app.commonModel.gameStatus = true;
     }
 
@@ -174,6 +177,53 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(EnemySpawnSystems);
         script.initUI(this._mapData.stageId);
         await script.waitUntilReady();
+    }
+
+    /** 初始化地图建筑系统 */
+    public async initBuildingSystems(map:Node){
+        /** 地图上的全部建筑标记 */
+        const markerList = map.getComponentsInChildren(BuildingMarker);
+        /** 建筑配置表 */
+        const buildingTable = app.dataConfig.getTable<Record<string, BuildingData>>('buildingData');
+        /** 建筑世界坐标缓存，避免循环内反复创建对象 */
+        const worldPosition = new Vec3();
+        for (let i = 0; i < markerList.length; i++) {
+            /** 当前建筑标记 */
+            const marker = markerList[i];
+            /** 当前建筑ID */
+            const buildingId = marker.buildingId;
+            /** 当前建筑配置 */
+            const buildingData = buildingTable[String(buildingId)];
+            if (!buildingData) {
+                throw new Error(`[MapInitSystems] 建筑配置不存在，buildingId=${buildingId}，marker=${marker.node.name}`);
+            }
+
+            await app.loadResMgr.loadBundle(buildingData.bundle);
+            /** 当前建筑预制体 */
+            const buildingPrefab = await app.loadResMgr.loadAsset<Prefab>(
+                buildingData.prefab,
+                Prefab,
+                buildingData.bundle,
+            );
+            /** 当前建筑实体节点 */
+            const buildingNode = instantiate(buildingPrefab);
+            this.views['entityRoot'].addChild(buildingNode);
+
+            marker.node.getWorldPosition(worldPosition);
+            buildingNode.setWorldPosition(worldPosition);
+            buildingNode.setRotation(marker.node.rotation);
+            buildingNode.setScale(marker.node.scale);
+            buildingNode.name = marker.node.name;
+
+            /** 当前建筑控制器 */
+            const buildingController = buildingNode.addComponent(BuildingController);
+            /** 当前建筑初始化参数 */
+            const initParams: BuildingInitParams = {
+                marker,
+                buildingId,
+            };
+            buildingController.initUI(initParams);
+        }
     }
 
 

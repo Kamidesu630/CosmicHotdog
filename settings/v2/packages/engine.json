@@ -79,8 +79,8 @@
             "_value": false
           },
           "physics-2d": {
-            "_value": false,
-            "_option": "physics-2d-box2d"
+            "_value": true,
+            "_option": "physics-2d-builtin"
           },
           "physics-2d-box2d": {
             "_value": false
@@ -206,6 +206,7 @@
           "intersection-2d",
           "mask",
           "particle-2d",
+          "physics-2d-builtin",
           "rich-text",
           "spine-3.8",
           "tween",
