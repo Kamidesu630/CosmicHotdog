@@ -1,11 +1,10 @@
-import { _decorator, Camera, Node, tween, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { HeroEventType } from './heroEvent';
-import { HeroStats } from './heroStats';
+import { HeroController } from './heroController';
 import { PrimaryWeapon } from '../../weapon/primaryWeapon';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /**
  * HeroWeapon - 英雄武器门面
@@ -17,8 +16,8 @@ const { ccclass, property } = _decorator;
  *
  * 当前实现说明
  * - 当前版本没有采用“预挂载多个武器节点再切换显示”的方案；
- * - 当前仅在初始化时，根据 `heroData.useWeapon` 动态挂载一个运行时武器脚本；
- * - `weaponId === 1` 时挂载 `PrimaryWeapon`，并注入当前英雄的阵营编号。
+ * - 当前仅在初始化时，根据控制器里的 `heroData.useWeapon` 动态挂载一个运行时武器脚本；
+ * - `weaponId === 1` 时挂载 `PrimaryWeapon`，并注入当前英雄运行时上下文。
  *
  * 当前对外能力
  * - `getCurrentWeaponAttackRange()`：提供当前武器攻击范围，供索敌与脱锁判定使用；
@@ -28,9 +27,9 @@ const { ccclass, property } = _decorator;
  */
 @ccclass('HeroWeapon')
 export class HeroWeapon extends BaseWindow {
+    /** 控制器脚本 */
+    public heroControllerScript: HeroController = null;
 
-    /**属性脚本*/
-    public heroStatsScript: HeroStats = null;
     /**
      * 当前激活的武器脚本
      */
@@ -54,13 +53,15 @@ export class HeroWeapon extends BaseWindow {
      * 初始化武器
      */
     private _initializeWeapon(){
-        const weaponId = this.heroStatsScript.heroData.useWeapon;
+        const heroData = this.heroControllerScript.heroData;
+        const heroStatsScript = this.heroControllerScript.heroStatsScript;
+        const heroRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
+        const weaponId = heroData.useWeapon;
 
         if(weaponId === 1){
             this.currentWeaponScript = this.node.addComponent(PrimaryWeapon);
-            const heroConfig = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
-            this.currentWeaponScript.campId = heroConfig.campId;
-            this.currentWeaponScript.entityProperty = this.heroStatsScript;
+            this.currentWeaponScript.campId = heroRuntime.campId;
+            this.currentWeaponScript.entityProperty = heroStatsScript;
             this.currentWeaponScript.initUI();
         }
     }

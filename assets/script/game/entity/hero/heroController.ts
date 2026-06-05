@@ -118,7 +118,7 @@ export class HeroController extends BaseWindow {
 
         // 初始化英雄武器脚本
         this.heroWeaponScript = this.node.addComponent(HeroWeapon);
-        this.heroWeaponScript.heroStatsScript = this.heroStatsScript;
+        this.heroWeaponScript.heroControllerScript = this;
 
         // 初始化英雄索敌逻辑
         this.heroBattleScript = this.node.addComponent(HeroBattle);
