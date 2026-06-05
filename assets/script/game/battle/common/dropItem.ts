@@ -13,8 +13,6 @@ export interface DropItemInitData {
     spawnWorldPosition: Vec3;
     /** 掉落目标世界坐标 */
     targetWorldPosition: Vec3;
-    /** 拾取半径 */
-    pickupRadius: number;
     /** 出生延迟 */
     spawnDelaySec: number;
 }
@@ -30,9 +28,6 @@ export class DropItem extends BaseWindow {
     /** 物品数量 */
     private _count: number = 0;
 
-    /** 拾取半径 */
-    private _pickupRadius: number = 0;
-
     /** 对象池键名 */
     private _poolKey: string = '';
 
@@ -41,9 +36,6 @@ export class DropItem extends BaseWindow {
 
     /** 落点世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
-
-    /** 拾取目标本地坐标缓存 */
-    private _pickupLocalPosition: Vec3 = new Vec3();
 
     /** 落点本地坐标缓存 */
     private _targetLocalPosition: Vec3 = new Vec3();
@@ -59,6 +51,21 @@ export class DropItem extends BaseWindow {
 
     /** 标准缩放缓存 */
     private _defaultScale: Vec3 = new Vec3(1, 1, 1);
+
+    /** 拾取起点本地坐标缓存 */
+    private _pickupStartLocalPosition: Vec3 = new Vec3();
+
+    /** 拾取终点本地坐标缓存 */
+    private _pickupEndLocalPosition: Vec3 = new Vec3();
+
+    /** 拾取控制点本地坐标缓存 */
+    private _pickupControlLocalPosition: Vec3 = new Vec3();
+
+    /** 拾取放大缩放缓存 */
+    private _pickupEnlargeScale: Vec3 = new Vec3(1.08, 1.08, 1);
+
+    /** 拾取结束缩放缓存 */
+    private _pickupEndScale: Vec3 = new Vec3(0.3, 0.3, 1);
 
     constructor() {
         super();
@@ -78,23 +85,11 @@ export class DropItem extends BaseWindow {
     }
 
     /** 播放被拾取动画 */
-    public playPickupAnimation(heroWorldPosition: Vec3, finishCallback: () => void) {
+    public playPickupAnimation(heroLocalPosition: Vec3, finishCallback: () => void) {
         Tween.stopAllByTarget(this.node);
-
-        const parent = this.node.parent;
-        if (parent) {
-            parent.inverseTransformPoint(this._pickupLocalPosition, heroWorldPosition);
-        } else {
-            this._pickupLocalPosition.set(heroWorldPosition);
-        }
-
-        tween(this.node)
-            .to(0.12, { scale: new Vec3(1.08, 1.08, 1) }, { easing: 'quadOut' })
-            .to(0.18, { position: this._pickupLocalPosition, scale: new Vec3(0.3, 0.3, 1) }, { easing: 'quadIn' })
-            .call(() => {
-                finishCallback();
-            })
-            .start();
+        this.node.getPosition(this._pickupStartLocalPosition);
+        this._pickupEndLocalPosition.set(heroLocalPosition);
+        this.playPickupFlightAnimation(this._pickupStartLocalPosition, this._pickupEndLocalPosition, finishCallback);
     }
 
     /** 回收到对象池 */
@@ -107,7 +102,6 @@ export class DropItem extends BaseWindow {
     private initDropData(initData: DropItemInitData) {
         this._itemId = initData.itemId | 0;
         this._count = initData.count | 0;
-        this._pickupRadius = Number(initData.pickupRadius);
         this._spawnWorldPosition.set(initData.spawnWorldPosition);
         this._targetWorldPosition.set(initData.targetWorldPosition);
 
@@ -167,7 +161,6 @@ export class DropItem extends BaseWindow {
                     this.node,
                     this._itemId,
                     this._count,
-                    this._pickupRadius,
                     this,
                 );
                 app.combatData.sorting2DSystem.markSiblingOrderDirty();
@@ -181,7 +174,6 @@ export class DropItem extends BaseWindow {
         this._dropId = 0;
         this._itemId = 0;
         this._count = 0;
-        this._pickupRadius = 0;
         this._poolKey = '';
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
@@ -199,5 +191,56 @@ export class DropItem extends BaseWindow {
         if (app.combatData.dropRegistrySystem) {
             app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
         }
+    }
+
+    /** 播放拾取飞行动画 
+     * @param startLocalPos 起点局部坐标
+     * @param endLocalPos 终点局部坐标
+     * @param finishCallback 完毕回调
+     * @param peakHeight 曲线高度
+     * @param flightTime 飞行时间
+    */
+    private playPickupFlightAnimation(
+        startLocalPosition: Vec3,
+        endLocalPosition: Vec3,
+        finishCallback: (() => void) | null,
+        peakHeight: number = 60,
+        flightTime: number = 0.26,
+    ) {
+        const distanceX = endLocalPosition.x - startLocalPosition.x;
+        const distanceY = endLocalPosition.y - startLocalPosition.y;
+        const curveHeight = Math.max(peakHeight, Math.abs(distanceX) * 0.18 + Math.abs(distanceY) * 0.1);
+
+        this._pickupControlLocalPosition.set(
+            startLocalPosition.x + distanceX * 0.5,
+            Math.max(startLocalPosition.y, endLocalPosition.y) + curveHeight,
+            startLocalPosition.z,
+        );
+
+        this.node.setPosition(startLocalPosition);
+        this.node.setScale(this._defaultScale);
+
+        tween(this.node)
+            .to(0.06, { scale: this._pickupEnlargeScale }, { easing: 'quadOut' })
+            .to(flightTime, {}, {
+                onUpdate: (target: Node, ratio: number) => {
+                    const t = ratio;
+                    const u = 1 - t;
+                    const x = u * u * startLocalPosition.x + 2 * u * t * this._pickupControlLocalPosition.x + t * t * endLocalPosition.x;
+                    const y = u * u * startLocalPosition.y + 2 * u * t * this._pickupControlLocalPosition.y + t * t * endLocalPosition.y;
+                    const scaleValue = 1 - t * 0.7;
+                    target.setPosition(x, y, startLocalPosition.z);
+                    target.setScale(scaleValue, scaleValue, 1);
+                },
+                easing: 'linear',
+            })
+            .call(() => {
+                this.node.setPosition(endLocalPosition);
+                this.node.setScale(this._pickupEndScale);
+                if (finishCallback) {
+                    finishCallback();
+                }
+            })
+            .start();
     }
 }

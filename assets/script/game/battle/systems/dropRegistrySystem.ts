@@ -22,8 +22,6 @@ export interface DropRuntime {
     node: Node;
     /** 掉落脚本 */
     dropItem: DropItem;
-    /** 拾取半径 */
-    pickupRadius: number;
     /** 落地后的世界坐标缓存 */
     worldPosition: Vec3;
     /** 是否正在被拾取 */
@@ -44,6 +42,9 @@ export class DropRegistrySystem extends BaseWindow {
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
 
+    /** 玩家拾取动画终点本地坐标缓存 */
+    private _heroPickupLocalPosition: Vec3 = new Vec3();
+
     public initUI(data?: any): void {
         super.initUI(data);
     }
@@ -53,7 +54,6 @@ export class DropRegistrySystem extends BaseWindow {
      * @param node 掉落物节点，通常是挂了 DropItem 的地面物体
      * @param itemId 物品编号，对应 itemData 表主键
      * @param count 物品数量，表示这一个掉落节点拾取后发放几次该物品
-     * @param pickupRadius 拾取半径，单位为世界坐标距离
      * @param dropItem 掉落表现脚本，用于绑定 dropId 和回收动画
      * @returns DropRuntime 掉落运行时结构
      * - `dropId`：掉落唯一编号
@@ -66,7 +66,6 @@ export class DropRegistrySystem extends BaseWindow {
         node: Node,
         itemId: number,
         count: number,
-        pickupRadius: number,
         dropItem: DropItem,
     ) {
         const nodeUuid = node.uuid;
@@ -87,7 +86,6 @@ export class DropRegistrySystem extends BaseWindow {
             count: count,
             node: node,
             dropItem: dropItem,
-            pickupRadius: pickupRadius,
             worldPosition: worldPosition,
             isPicking: false,
         };
@@ -153,6 +151,8 @@ export class DropRegistrySystem extends BaseWindow {
         } else {
             app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetHeroNode, this._heroWorldPosition);
         }
+        /** 玩家当前拾取半径 */
+        const pickupRadius = app.combatData.heroData.stats.pickupRadius;
 
         const runtimeIterator = this._dropMap.values();
         for (const runtime of runtimeIterator) {
@@ -161,7 +161,7 @@ export class DropRegistrySystem extends BaseWindow {
             }
 
             const distance = Vec3.distance(this._heroWorldPosition, runtime.worldPosition);
-            if (distance > runtime.pickupRadius) {
+            if (distance > pickupRadius) {
                 continue;
             }
 
@@ -183,13 +183,12 @@ export class DropRegistrySystem extends BaseWindow {
     private pickupDrop(runtime: DropRuntime, heroNode: Node) {
         runtime.isPicking = true;
         this.unregisterDrop(runtime.dropId);
-
-        for (let i = 0; i < runtime.count; i++) {
-            app.combatData.battleEffectSystem.applyItemById(runtime.itemId, heroNode);
-        }
-
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this._heroWorldPosition);
-        runtime.dropItem.playPickupAnimation(this._heroWorldPosition, () => {
+        heroNode.getPosition(this._heroPickupLocalPosition);
+        runtime.dropItem.playPickupAnimation(this._heroPickupLocalPosition, () => {
+            for (let i = 0; i < runtime.count; i++) {
+                app.combatData.battleEffectSystem.applyItemById(runtime.itemId, heroNode);
+            }
             runtime.dropItem.recycleSelf();
         });
     }

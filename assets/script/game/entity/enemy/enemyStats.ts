@@ -23,9 +23,6 @@ export class EnemyStats extends BaseWindow {
     /** 掉落散落半径 */
     private _dropScatterRadius: number = 70;
 
-    /** 掉落最小拾取半径 */
-    private _dropPickupRadius: number = 70;
-
     /** 掉落出生坐标缓存 */
     private _dropSpawnWorldPosition: Vec3 = new Vec3();
 
@@ -234,7 +231,6 @@ export class EnemyStats extends BaseWindow {
                 count: dropResult.count,
                 spawnWorldPosition: this._dropSpawnWorldPosition.clone(),
                 targetWorldPosition: targetWorldPosition,
-                pickupRadius: this._dropPickupRadius,
                 spawnDelaySec: i * 0.03,
             };
             /** 当前物品运行时数据 */

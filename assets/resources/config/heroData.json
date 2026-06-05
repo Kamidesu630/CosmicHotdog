@@ -11,6 +11,7 @@
     "health": 100,
     "useWeapon": 1,
     "useSkill": 1,
-    "expGroupId": 1
+    "expGroupId": 1,
+    "pickupRadius": 200
   }
 }

@@ -24,6 +24,8 @@ interface HeroRow {
     useWeapon: number;
     /** 经验组编号 */
     expGroupId: number;
+    /** 拾取半径 */
+    pickupRadius: number;
 }
 
 /** 英雄经验原始配置 */
@@ -74,6 +76,8 @@ export interface HeroRuntime {
     useWeapon: number;
     /** 经验组编号 */
     expGroupId: number;
+    /** 拾取半径 */
+    pickupRadius: number;
     /** 等级配置列表 */
     levelList: HeroLevelRuntime[];
     /** 等级配置索引 */
@@ -306,6 +310,7 @@ export class HeroRuntimeData {
                 speed: Number(heroRow.speed),
                 health: Number(heroRow.health),
                 useWeapon: Number(heroRow.useWeapon),
+                pickupRadius: Number(heroRow.pickupRadius),
                 expGroupId: expGroupId,
                 levelList: heroLevelRuntimeList,
                 levelMap: levelMap,

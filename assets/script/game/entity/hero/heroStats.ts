@@ -40,6 +40,9 @@ export class HeroStats extends BaseWindow {
     /**当前等级*/
     level: number = 1;
 
+    /**拾取半径*/
+    pickupRadius: number = 0;
+
     /**使用的经验组*/
     expGroupList: HeroLevelRuntime[] = [];
 
@@ -72,6 +75,7 @@ export class HeroStats extends BaseWindow {
     public initHeroAttribute(){ 
         this.speed = this.heroData.speed;
         this.maxHealth = this.heroData.health;
+        this.pickupRadius = this.heroData.pickupRadius;
 
         // 初始化生命值
         this._currentHealth = this.maxHealth;
