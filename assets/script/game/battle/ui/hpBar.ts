@@ -163,7 +163,7 @@ export class HpBar extends BaseWindow {
      * 根据类型应用样式
      */
     private _applyStyle() {
-        const fill = this.views["fill"] as Node;
+        const fill = this.views["fill"];
         const sprite = fill.getComponent(Sprite);
 
         switch (this._type) {
