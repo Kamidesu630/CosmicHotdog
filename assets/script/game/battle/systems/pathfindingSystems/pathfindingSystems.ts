@@ -222,6 +222,17 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /**
+     * 将世界坐标夹到地图边界内
+     * @param worldPos 原始世界坐标
+     * @param radius 单位体积半径
+     * @param out 输出坐标缓存
+     * @returns 被地图边界裁剪后的世界坐标
+     */
+    public clampWorldPosInsideMapBounds(worldPos: Vec3, radius: number, out: Vec3): Vec3 {
+        return this._grid.clampWorldPosInsideMapBounds(worldPos, radius, out);
+    }
+
+    /**
      * 获取离世界坐标最近的可走格
      * @param worldPos 作为搜索中心的世界坐标
      * @param maxSearchRadius 最大搜索半径，单位为格数

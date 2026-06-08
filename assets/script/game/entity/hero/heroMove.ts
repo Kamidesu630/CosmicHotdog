@@ -29,6 +29,12 @@ export class HeroMove extends BaseWindow {
 
     /** 玩家世界坐标缓存，避免重复创建 Vec3 */
     private _heroWorldPosition: Vec3 = new Vec3();
+    /** 候选本地坐标对应的世界坐标缓存 */
+    private _candidateWorldPosition: Vec3 = new Vec3();
+    /** 地图边界裁剪后的世界坐标缓存 */
+    private _clampedWorldPosition: Vec3 = new Vec3();
+    /** 地图边界裁剪后的本地坐标缓存 */
+    private _clampedLocalPosition: Vec3 = new Vec3();
     /** 输入方向缓存，避免移动时重复创建 Vec3 */
     private _moveDirCache: Vec3 = new Vec3();
     /** 本帧位移缓存，避免移动时重复创建 Vec3 */
@@ -203,8 +209,7 @@ export class HeroMove extends BaseWindow {
     /** 处理单个子步位移，优先直走，其次沿棱形边界切向滑动 */
     private _tryMoveOneStepWithDiamondSlide(currentPos: Vec3, stepOffset: Vec3) {
         Vec3.add(this._slideAxisAPosCache, currentPos, stepOffset);
-        if (this._canMoveToWorld(this._slideAxisAPosCache)) {
-            Vec3.copy(currentPos, this._slideAxisAPosCache);
+        if (this._tryMoveToCandidateLocalPos(currentPos, this._slideAxisAPosCache)) {
             return true;
         }
 
@@ -237,26 +242,60 @@ export class HeroMove extends BaseWindow {
         const axisBLengthSq = axisBProjection * axisBProjection;
 
         if (axisALengthSq >= axisBLengthSq) {
-            if (this._canMoveToWorld(this._slideAxisAPosCache)) {
-                Vec3.copy(currentPos, this._slideAxisAPosCache);
+            if (this._tryMoveToCandidateLocalPos(currentPos, this._slideAxisAPosCache)) {
                 return true;
             }
-            if (this._canMoveToWorld(this._slideAxisBPosCache)) {
-                Vec3.copy(currentPos, this._slideAxisBPosCache);
+            if (this._tryMoveToCandidateLocalPos(currentPos, this._slideAxisBPosCache)) {
                 return true;
             }
             return false;
         }
 
-        if (this._canMoveToWorld(this._slideAxisBPosCache)) {
-            Vec3.copy(currentPos, this._slideAxisBPosCache);
+        if (this._tryMoveToCandidateLocalPos(currentPos, this._slideAxisBPosCache)) {
             return true;
         }
-        if (this._canMoveToWorld(this._slideAxisAPosCache)) {
-            Vec3.copy(currentPos, this._slideAxisAPosCache);
+        if (this._tryMoveToCandidateLocalPos(currentPos, this._slideAxisAPosCache)) {
             return true;
         }
         return false;
+    }
+
+    /** 尝试移动到候选本地坐标，若超出地图边界则先裁掉外法向分量 */
+    private _tryMoveToCandidateLocalPos(currentPos: Vec3, candidateLocalPos: Vec3) {
+        this._clampCandidateLocalPosInsideMap(candidateLocalPos, this._clampedLocalPosition);
+        if (!this._canMoveToWorld(this._clampedLocalPosition)) {
+            return false;
+        }
+        Vec3.copy(currentPos, this._clampedLocalPosition);
+        return true;
+    }
+
+    /** 将候选本地坐标对应的世界坐标裁到地图边界内，再还原回本地坐标 */
+    private _clampCandidateLocalPosInsideMap(candidateLocalPos: Vec3, outLocalPos: Vec3) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (!pathfindingSystems) {
+            Vec3.copy(outLocalPos, candidateLocalPos);
+            return;
+        }
+
+        const parent = this.node.parent;
+        if (parent) {
+            Vec3.transformMat4(this._candidateWorldPosition, candidateLocalPos, parent.worldMatrix);
+        } else {
+            this._candidateWorldPosition.set(candidateLocalPos);
+        }
+
+        pathfindingSystems.clampWorldPosInsideMapBounds(
+            this._candidateWorldPosition,
+            this.heroStatsScript.size,
+            this._clampedWorldPosition
+        );
+
+        if (parent) {
+            parent.inverseTransformPoint(outLocalPos, this._clampedWorldPosition);
+            return;
+        }
+        outLocalPos.set(this._clampedWorldPosition);
     }
 
     /** 当前是否处于移动输入状态 */

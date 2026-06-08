@@ -158,6 +158,43 @@ export class PathfindingGrid {
         return false;
     }
 
+    /** 将世界坐标夹到地图边界内，保留贴边时的切向位移 */
+    public clampWorldPosInsideMapBounds(worldPos: Vec3, radius: number, out: Vec3): Vec3 {
+        /** 左边界允许的最小圆心 X */
+        const minX = -this.halfMapWidth + radius;
+        /** 右边界允许的最大圆心 X */
+        const maxX = this.halfMapWidth - radius;
+        /** 下边界允许的最小圆心 Y */
+        const minY = -this.halfMapHeight + radius;
+        /** 上边界允许的最大圆心 Y */
+        const maxY = this.halfMapHeight - radius;
+
+        let clampedX = worldPos.x;
+        if (minX <= maxX) {
+            if (clampedX < minX) {
+                clampedX = minX;
+            } else if (clampedX > maxX) {
+                clampedX = maxX;
+            }
+        } else {
+            clampedX = 0;
+        }
+
+        let clampedY = worldPos.y;
+        if (minY <= maxY) {
+            if (clampedY < minY) {
+                clampedY = minY;
+            } else if (clampedY > maxY) {
+                clampedY = maxY;
+            }
+        } else {
+            clampedY = 0;
+        }
+
+        out.set(clampedX, clampedY, worldPos.z);
+        return out;
+    }
+
     /** 获取离世界坐标最近的可走格 */
     public getNearestWalkableGridByWorld(
         worldPos: Vec3,
