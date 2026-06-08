@@ -4,6 +4,8 @@
     "triggerId": 2,
     "castId": 1,
     "hitId": 1,
-    "effectPoolId": 4
+    "effectPoolId": 4,
+    "castMode": "auto",
+    "targetRelation": "ally"
   }
 }

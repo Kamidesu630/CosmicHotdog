@@ -3,7 +3,7 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem';
 import { BattleItemSystem } from './battleItemSystem';
-import { BattleSkillSystem } from './battleSkillSystem';
+import { BattleSkillSystem } from './battleSkillSystem/battleSkillSystem';
 import { DropRegistrySystem } from './dropRegistrySystem';
 import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';

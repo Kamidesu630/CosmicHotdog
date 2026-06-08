@@ -254,6 +254,14 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
+     * 获取当前全部单位
+     * 返回新数组，避免外部直接改内部索引
+     */
+    public getAllUnits() {
+        return Array.from(this._unitMap.values());
+    }
+
+    /**
      * 查找指定节点周围最近的非同阵营目标节点
      * @param node 发起查询的节点
      * @param maxDistance 最大搜索距离
@@ -296,6 +304,45 @@ export class UnitRegistrySystem extends BaseWindow {
             }
 
             const distance = Vec3.distance(selfPosition, targetPosition);
+            if (distance > nearestDistance) {
+                continue;
+            }
+
+            nearestDistance = distance;
+            nearestNode = targetRuntime.node;
+        }
+
+        return nearestNode;
+    }
+
+    /**
+     * 按世界坐标查找最近敌人节点
+     * @param centerWorldPosition 查询中心世界坐标
+     * @param selfCampId 自身阵营编号
+     * @param maxDistance 最大搜索距离
+     */
+    public findNearestEnemyNodeByPosition(centerWorldPosition: Vec3, selfCampId: number, maxDistance: number) {
+        const targetPosition = new Vec3();
+        let nearestNode: Node = null;
+        let nearestDistance = maxDistance;
+
+        const runtimeIterator = this._unitMap.values();
+        for (const targetRuntime of runtimeIterator) {
+            if (targetRuntime.campId === selfCampId) {
+                continue;
+            }
+
+            if (!targetRuntime.node.active) {
+                continue;
+            }
+
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+
+            const distance = Vec3.distance(centerWorldPosition, targetPosition);
             if (distance > nearestDistance) {
                 continue;
             }

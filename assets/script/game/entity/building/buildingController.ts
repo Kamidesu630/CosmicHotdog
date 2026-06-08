@@ -86,6 +86,9 @@ export class BuildingController extends BaseWindow {
     /**建筑使用id*/
     public buildingId: number;
 
+    /**建筑所属阵营*/
+    public campId: number = 0;
+
     /**建筑数据*/
     public buildingData: BuildingData = null;
     /** 建筑标记组件 */
@@ -115,6 +118,9 @@ export class BuildingController extends BaseWindow {
         const buildingId = data.buildingId;
         /** 当前建筑配置 */
         const buildingData = buildingTable[String(buildingId)];
+
+        const configData = app.combatData.unitRegistrySystem.getUnitByNode(app.combatData.heroData.node);
+        this.campId = configData.campId;
 
         this.buildingId = buildingId;
         this.buildingMarker = data.marker;

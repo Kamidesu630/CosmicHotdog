@@ -13,6 +13,10 @@ interface SkillRow {
     hitId: number;
     /** 效果池编号 */
     effectPoolId: number;
+    /** 施法模式 */
+    castMode: string;
+    /** 目标关系 */
+    targetRelation: string;
 }
 
 /** 技能触发表原始配置 */
@@ -97,6 +101,10 @@ export interface SkillRuntime {
     hitId: number;
     /** 效果池编号 */
     effectPoolId: number;
+    /** 施法模式 */
+    castMode: string;
+    /** 目标关系 */
+    targetRelation: string;
     /** 触发运行时数据 */
     triggerRuntime: SkillTriggerRuntime;
     /** 施法运行时数据 */
@@ -162,6 +170,8 @@ export class SkillRuntimeData {
      * - `castId`：施法配置编号
      * - `hitId`：命中配置编号
      * - `effectPoolId`：效果池编号
+     * - `castMode`：施法模式
+     * - `targetRelation`：目标关系
      * - `triggerRuntime`：触发运行时数据，包含 `triggerKey`、`value`
      * - `castRuntime`：施法运行时数据，包含 `castKey`
      * - `hitRuntime`：命中运行时数据，包含 `hitKey`、`radius`、`length`、`width`、`angle`
@@ -314,6 +324,10 @@ export class SkillRuntimeData {
             const hitId = this.readRequiredNumberField(skillRow, 'hitId', 'skillData', skillRowKey);
             /** 效果池编号 */
             const effectPoolId = this.readRequiredNumberField(skillRow, 'effectPoolId', 'skillData', skillRowKey);
+            /** 施法模式 */
+            const castMode = this.readRequiredStringField(skillRow, 'castMode', 'skillData', skillRowKey);
+            /** 目标关系 */
+            const targetRelation = this.readRequiredStringField(skillRow, 'targetRelation', 'skillData', skillRowKey);
             /** 目标触发运行时数据 */
             const triggerRuntime = triggerRuntimeMap.get(triggerId);
             if (!triggerRuntime) {
@@ -342,6 +356,8 @@ export class SkillRuntimeData {
                 castId: castId,
                 hitId: hitId,
                 effectPoolId: effectPoolId,
+                castMode: castMode,
+                targetRelation: targetRelation,
                 triggerRuntime: triggerRuntime,
                 castRuntime: castRuntime,
                 hitRuntime: hitRuntime,
@@ -369,6 +385,28 @@ export class SkillRuntimeData {
                 continue;
             }
             return this.parseRequiredNumber(rowRecord[fieldKey], tableName, rowKey, false, fieldName);
+        }
+        throw new Error(`[SkillRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+    }
+
+    /** 读取必填字符串字段 */
+    private readRequiredStringField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        /** 行数据键值对象 */
+        const rowRecord = row as { [key: string]: unknown };
+        /** 字段键列表 */
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            /** 当前字段键 */
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            return this.parseRequiredString(rowRecord[fieldKey], tableName, rowKey, fieldName);
         }
         throw new Error(`[SkillRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }
@@ -413,6 +451,20 @@ export class SkillRuntimeData {
             }
         }
         return numberValue;
+    }
+
+    /** 解析必填字符串字段 */
+    private parseRequiredString(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+    ) {
+        const stringValue = String(rawValue).trim();
+        if (stringValue.length === 0) {
+            throw new Error(`[SkillRuntimeData] 配置字段不能为空字符串: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+        }
+        return stringValue;
     }
 
     /** 确保当前实例已完成整理 */

@@ -1,6 +1,6 @@
 import { _decorator } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { BuildingController, BuildingData } from './buildingController';
+import { BuildingController } from './buildingController';
 import { SkillRuntime } from '../../../cfg/skillRuntimeData';
 import app from '../../../app';
 const { ccclass } = _decorator;
@@ -31,12 +31,32 @@ export class HospitalBuilding extends BaseWindow {
 
     /**初始化建筑技能*/
     public initSkillData(){
-        if(this.buildingController.buildingData.skillId === 0 || !this.buildingController.buildingData.skillId){
+        if (this.buildingController.buildingData.skillId === 0) {
             return;
         }
         const skillData = app.skillRuntimeData.getSkillRuntime(this.buildingController.buildingData.skillId);
         this.skillData = skillData;
+
+        this.registerBattleSkill();
     }
 
+    /** 注册战斗技能来源 */
+    private registerBattleSkill() {
+        if (this.skillData === null) {
+            return;
+        }
+        app.combatData.battleSkillSystem.registerSkillById(
+            this.node, 
+            this.buildingController.campId, 
+            this.skillData.skillId
+        );
+    }
+
+    protected onDestroy() {
+        if (this.skillData === null) {
+            return;
+        }
+        app.combatData.battleSkillSystem.unregisterSkillById(this.node, this.skillData.skillId);
+    }
 
 } 

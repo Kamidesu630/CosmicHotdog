@@ -3,7 +3,7 @@ import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem";
 import { BattleItemSystem } from "../game/battle/systems/battleItemSystem";
-import { BattleSkillSystem } from "../game/battle/systems/battleSkillSystem";
+import { BattleSkillSystem } from "../game/battle/systems/battleSkillSystem/battleSkillSystem";
 import { DropRegistrySystem } from "../game/battle/systems/dropRegistrySystem";
 import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
 import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
