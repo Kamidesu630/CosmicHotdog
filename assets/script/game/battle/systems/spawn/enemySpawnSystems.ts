@@ -178,7 +178,7 @@ export class EnemySpawnSystems extends BaseWindow {
             const spawnEntry = waveRuntime.spawnEntryList[i];
             for (let j = 0; j < spawnEntry.count; j++) {
                 const enemyId = this.pickEnemyIdByEntry(spawnEntry);
-                const spawnPosition = this.findSpawnWorldPosition();
+                const spawnPosition = this.findSpawnWorldPosition(enemyId);
                 if (!spawnPosition) {
                     continue;
                 }
@@ -221,11 +221,13 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 查找可生成的世界坐标 */
-    private findSpawnWorldPosition() {
+    private findSpawnWorldPosition(enemyId: number) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         const heroNode = app.combatData.heroData.node;
         const visibleSize = view.getVisibleSize();
         const minSpawnRadius = Math.max(visibleSize.width, visibleSize.height) * 0.5 + this.spawnOutsidePadding;
+        const enemyData = this.enemyAllData[String(enemyId)];
+        const enemySize = enemyData.size;
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
 
@@ -236,7 +238,13 @@ export class EnemySpawnSystems extends BaseWindow {
             const spawnY = this.heroWorldPosition.y + Math.sin(angle) * radius;
             this.spawnWorldPosition.set(spawnX, spawnY, this.heroWorldPosition.z);
 
-            if (!pathfindingSystems.isWalkableWorld(this.spawnWorldPosition)) {
+            pathfindingSystems.clampWorldPosInsideMapBounds(
+                this.spawnWorldPosition,
+                enemySize,
+                this.spawnWorldPosition
+            );
+
+            if (!pathfindingSystems.isWalkableWorldWithRadius(this.spawnWorldPosition, enemySize)) {
                 continue;
             }
 

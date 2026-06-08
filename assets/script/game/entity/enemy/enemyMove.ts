@@ -74,6 +74,10 @@ export class EnemyMove extends BaseWindow {
 
     /** 候选世界坐标缓存，用于边缘可走性校验 */
     private _candidateWorldPosition: Vec3 = new Vec3();
+    /** 地图边界裁剪后的世界坐标缓存 */
+    private _clampedWorldPosition: Vec3 = new Vec3();
+    /** 地图边界裁剪后的本地坐标缓存 */
+    private _clampedLocalPosition: Vec3 = new Vec3();
 
     /** 邻居分离计时器 */
     private _avoidanceTimer: number = 0;
@@ -138,7 +142,7 @@ export class EnemyMove extends BaseWindow {
 
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (pathfindingSystems) {
-            const canMoveWithAvoidance = this._isLocalPositionWalkable(nextPos);
+            const canMoveWithAvoidance = this._tryMoveToCandidateLocalPos(nextPos);
             if (!canMoveWithAvoidance) {
                 nextPos.set(currentPos);
                 direction.set(this._pathDirection);
@@ -150,7 +154,7 @@ export class EnemyMove extends BaseWindow {
                     nextPos.add(offset);
                 }
 
-                if (!this._isLocalPositionWalkable(nextPos)) {
+                if (!this._tryMoveToCandidateLocalPos(nextPos)) {
                     this._advancePath();
                     return;
                 }
@@ -296,6 +300,44 @@ export class EnemyMove extends BaseWindow {
             this._candidateWorldPosition.set(localPos);
         }
         return pathfindingSystems.isWalkableWorldWithRadius(this._candidateWorldPosition, this.enemyStats.size);
+    }
+
+    /** 尝试将候选本地坐标裁到地图边界内，再判断是否可走 */
+    private _tryMoveToCandidateLocalPos(candidateLocalPos: Vec3) {
+        this._clampCandidateLocalPosInsideMap(candidateLocalPos, this._clampedLocalPosition);
+        if (!this._isLocalPositionWalkable(this._clampedLocalPosition)) {
+            return false;
+        }
+        candidateLocalPos.set(this._clampedLocalPosition);
+        return true;
+    }
+
+    /** 将候选本地坐标映射到世界坐标后裁到地图边界内 */
+    private _clampCandidateLocalPosInsideMap(candidateLocalPos: Vec3, outLocalPos: Vec3) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (!pathfindingSystems) {
+            outLocalPos.set(candidateLocalPos);
+            return;
+        }
+
+        const parent = this.node.parent;
+        if (parent) {
+            Vec3.transformMat4(this._candidateWorldPosition, candidateLocalPos, parent.worldMatrix);
+        } else {
+            this._candidateWorldPosition.set(candidateLocalPos);
+        }
+
+        pathfindingSystems.clampWorldPosInsideMapBounds(
+            this._candidateWorldPosition,
+            this.enemyStats.size,
+            this._clampedWorldPosition
+        );
+
+        if (parent) {
+            parent.inverseTransformPoint(outLocalPos, this._clampedWorldPosition);
+            return;
+        }
+        outLocalPos.set(this._clampedWorldPosition);
     }
 
     /**
