@@ -2,6 +2,8 @@ import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem";
+import { BattleItemSystem } from "../game/battle/systems/battleItemSystem";
+import { BattleSkillSystem } from "../game/battle/systems/battleSkillSystem";
 import { DropRegistrySystem } from "../game/battle/systems/dropRegistrySystem";
 import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
 import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
@@ -126,6 +128,28 @@ export class CombatData{
     /** 获取战斗效果执行系统 */
     public get battleEffectSystem(): BattleEffectSystem {
         return this._battleEffectSystem;
+    }
+
+    /** 物品效果入口系统 */
+    private _battleItemSystem: BattleItemSystem = null;
+    /** 设置物品效果入口系统 */
+    public set battleItemSystem(val: BattleItemSystem) {
+        this._battleItemSystem = val;
+    }
+    /** 获取物品效果入口系统 */
+    public get battleItemSystem(): BattleItemSystem {
+        return this._battleItemSystem;
+    }
+
+    /** 技能效果入口系统 */
+    private _battleSkillSystem: BattleSkillSystem = null;
+    /** 设置技能效果入口系统 */
+    public set battleSkillSystem(val: BattleSkillSystem) {
+        this._battleSkillSystem = val;
+    }
+    /** 获取技能效果入口系统 */
+    public get battleSkillSystem(): BattleSkillSystem {
+        return this._battleSkillSystem;
     }
 
     /** 掉落注册系统 */

@@ -2,6 +2,8 @@ import { _decorator, instantiate, Node, PolygonCollider2D, Prefab, UITransform, 
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem';
+import { BattleItemSystem } from './battleItemSystem';
+import { BattleSkillSystem } from './battleSkillSystem';
 import { DropRegistrySystem } from './dropRegistrySystem';
 import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
@@ -61,6 +63,8 @@ export class MapInitSystems extends BaseWindow {
         this.initUnitRegistrySystem();
         this.initDropRegistrySystem();
         this.initBattleEffectSystem();
+        this.initBattleItemSystem();
+        this.initBattleSkillSystem();
         this.initMapPathfindingSystems();
         await this.initHero();
         await this.loadObjectPool();
@@ -163,6 +167,20 @@ export class MapInitSystems extends BaseWindow {
     public initBattleEffectSystem() {
         const script = this.node.addComponent(BattleEffectSystem);
         app.combatData.battleEffectSystem = script;
+        script.initUI();
+    }
+
+    /** 初始化物品效果入口系统 */
+    public initBattleItemSystem() {
+        const script = this.node.addComponent(BattleItemSystem);
+        app.combatData.battleItemSystem = script;
+        script.initUI();
+    }
+
+    /** 初始化技能效果入口系统 */
+    public initBattleSkillSystem() {
+        const script = this.node.addComponent(BattleSkillSystem);
+        app.combatData.battleSkillSystem = script;
         script.initUI();
     }
 

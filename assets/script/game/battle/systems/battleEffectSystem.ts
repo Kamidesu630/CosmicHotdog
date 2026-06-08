@@ -1,10 +1,19 @@
 import { _decorator, Node } from 'cc';
 import app from '../../../app';
 import { EffectRuntime } from '../../../cfg/effectRuntimeData';
-import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
+
+/** 效果执行来源上下文 */
+export interface EffectApplyContext {
+    /** 来源类型 */
+    sourceType: string;
+    /** 来源编号 */
+    sourceId: number;
+    /** 施法者节点 */
+    casterNode: Node;
+}
 
 @ccclass('BattleEffectSystem')
 export class BattleEffectSystem extends BaseWindow {
@@ -17,59 +26,25 @@ export class BattleEffectSystem extends BaseWindow {
     }
 
     /**
-     * 按物品编号执行物品效果
-     * @param itemId 物品编号，对应 itemData 表主键
-     * @param targetNode 生效目标节点，表示这次物品效果作用到谁
-     */
-    public async applyItemById(
-        /** 物品编号 */
-        itemId: number,
-        /** 生效目标节点 */
-        targetNode: Node,
-    ) {
-        await app.itemRuntimeData.ensureInitialized();
-
-        /** 目标物品运行时数据 */
-        const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
-        this.applyItemRuntime(itemRuntime, targetNode);
-    }
-
-    /**
-     * 按物品运行时数据执行物品效果
-     * @param itemRuntime 物品运行时结构
-     * - `itemId`：物品编号
-     * - `effectList`：该物品拾取后要执行的效果列表
-     * @param targetNode 生效目标节点，表示这次物品效果作用到谁
-     */
-    public applyItemRuntime(
-        /** 物品运行时数据 */
-        itemRuntime: ItemRuntime,
-        /** 生效目标节点 */
-        targetNode: Node,
-    ) {
-        this.ensureTargetNode(targetNode);
-        this.applyEffectList(itemRuntime.effectList, itemRuntime.itemId, targetNode);
-    }
-
-    /**
      * 执行效果列表
      * @param effectList 效果运行时列表
      * - 每一项都是单条 EffectRuntime 效果结构
-     * @param itemId 物品编号，用于报错定位当前效果来源
+     * @param context 效果来源上下文，用于报错定位当前效果来源
      * @param targetNode 生效目标节点，表示这批效果作用到谁
      */
     public applyEffectList(
         /** 效果列表 */
         effectList: EffectRuntime[],
-        /** 物品编号 */
-        itemId: number,
+        /** 来源上下文 */
+        context: EffectApplyContext,
         /** 生效目标节点 */
         targetNode: Node,
     ) {
+        this.ensureTargetNode(targetNode);
         for (let i = 0; i < effectList.length; i++) {
             /** 当前效果运行时数据 */
             const effectRuntime = effectList[i];
-            this.applySingleEffect(effectRuntime, itemId, targetNode);
+            this.applySingleEffect(effectRuntime, context, targetNode);
         }
     }
 
@@ -77,8 +52,8 @@ export class BattleEffectSystem extends BaseWindow {
     private applySingleEffect(
         /** 当前效果运行时数据 */
         effectRuntime: EffectRuntime,
-        /** 物品编号 */
-        itemId: number,
+        /** 来源上下文 */
+        context: EffectApplyContext,
         /** 生效目标节点 */
         targetNode: Node,
     ) {
@@ -96,7 +71,12 @@ export class BattleEffectSystem extends BaseWindow {
             return;
         }
 
-        throw new Error(`[BattleEffectSystem] 未处理的效果类型: effectKey=${effectRuntime.effectKey}, itemId=${itemId}`);
+        if (effectRuntime.effectKey === 'areaHeal') {
+            this.applyAreaHeal(effectRuntime, targetNode);
+            return;
+        }
+
+        throw new Error(`[BattleEffectSystem] 未处理的效果类型: effectKey=${effectRuntime.effectKey}, sourceType=${context.sourceType}, sourceId=${context.sourceId}`);
     }
 
     /** 执行加金币效果 */
@@ -119,6 +99,17 @@ export class BattleEffectSystem extends BaseWindow {
     ) {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         unitRuntime.stats.updateExperience(effectRuntime.value);
+    }
+
+    /** 执行回血效果 */
+    private applyAreaHeal(
+        /** 当前效果运行时数据 */
+        effectRuntime: EffectRuntime,
+        /** 生效目标节点 */
+        targetNode: Node,
+    ) {
+        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        unitRuntime.stats.heal(effectRuntime.value);
     }
 
     /** 检查生效目标节点 */

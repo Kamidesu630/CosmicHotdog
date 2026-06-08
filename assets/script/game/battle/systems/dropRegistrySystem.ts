@@ -183,7 +183,7 @@ export class DropRegistrySystem extends BaseWindow {
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this._heroWorldPosition);
         runtime.dropItem.playPickupAnimation(heroNode, () => {
             for (let i = 0; i < runtime.count; i++) {
-                app.combatData.battleEffectSystem.applyItemById(runtime.itemId, heroNode);
+                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode);
             }
             runtime.dropItem.recycleSelf();
         });
