@@ -24,6 +24,12 @@ export class PathfindingGrid {
     private _rows: number = 0;
     /** 网格总数 */
     private _cellCount: number = 0;
+    /** 有效格总数 */
+    private _validCellCount: number = 0;
+    /** 稠密索引到稀疏索引映射，-1 表示该格已被剔除 */
+    private _denseToSparseIndexMap: Int32Array = new Int32Array(0);
+    /** 稀疏索引到网格坐标映射 */
+    private _sparseIndexToGridList: GridCoord[] = [];
 
     /** 根据地图尺寸初始化棱形网格 */
     public initialize(mapWidth: number, mapHeight: number) {
@@ -76,6 +82,10 @@ export class PathfindingGrid {
         this._cols = Math.ceil(maxDiamondX - this._originCoordX);
         this._rows = Math.ceil(maxDiamondY - this._originCoordY);
         this._cellCount = this._cols * this._rows;
+        this._validCellCount = 0;
+        this._denseToSparseIndexMap = new Int32Array(this._cellCount);
+        this._denseToSparseIndexMap.fill(-1);
+        this._sparseIndexToGridList = [];
     }
 
     /** 获取网格尺寸信息 */
@@ -232,6 +242,62 @@ export class PathfindingGrid {
         ];
     }
 
+    /** 收集与地图矩形覆盖比例达到阈值的有效格子索引 */
+    public collectMapCoveredCellIndexes(minOverlapRatio: number): number[] {
+        /** 有效格子索引列表 */
+        const validCellIndexList: number[] = [];
+        /** 单格总面积 */
+        const diamondArea = this._cellWidth * this._cellHeight * 0.5;
+        /** 地图左边界 */
+        const minX = -this.halfMapWidth;
+        /** 地图右边界 */
+        const maxX = this.halfMapWidth;
+        /** 地图下边界 */
+        const minY = -this.halfMapHeight;
+        /** 地图上边界 */
+        const maxY = this.halfMapHeight;
+
+        for (let gridY = 0; gridY < this._rows; gridY++) {
+            for (let gridX = 0; gridX < this._cols; gridX++) {
+                /** 当前棱形格四个角点 */
+                const diamondCornerList = this.buildDiamondCornerList(gridX, gridY);
+                /** 当前格与地图矩形的裁剪结果 */
+                const clippedPolygon = this.clipPolygonByRect(diamondCornerList, minX, maxX, minY, maxY);
+                if (clippedPolygon.length < 3) {
+                    continue;
+                }
+
+                /** 当前重叠面积 */
+                const overlapArea = this.getPolygonArea(clippedPolygon);
+                if (overlapArea / diamondArea < minOverlapRatio) {
+                    continue;
+                }
+                validCellIndexList.push(this.toIndexUnchecked(gridX, gridY));
+            }
+        }
+        return validCellIndexList;
+    }
+
+    /** 根据有效格列表建立运行时稀疏索引 */
+    public rebuildValidCellIndexMap(validDenseIndexList: number[]) {
+        this._denseToSparseIndexMap.fill(-1);
+        this._sparseIndexToGridList = new Array<GridCoord>(validDenseIndexList.length);
+        for (let i = 0; i < validDenseIndexList.length; i++) {
+            /** 当前稠密索引 */
+            const denseIndex = validDenseIndexList[i];
+            /** 当前网格列号 */
+            const gridX = denseIndex % this._cols;
+            /** 当前网格行号 */
+            const gridY = Math.floor(denseIndex / this._cols);
+            this._denseToSparseIndexMap[denseIndex] = i;
+            this._sparseIndexToGridList[i] = {
+                x: gridX,
+                y: gridY,
+            };
+        }
+        this._validCellCount = validDenseIndexList.length;
+    }
+
     /** 判断网格坐标是否在范围内 */
     public isInsideGrid(gridX: number, gridY: number): boolean {
         if (gridX < 0) {
@@ -249,12 +315,28 @@ export class PathfindingGrid {
         return true;
     }
 
+    /** 判断网格是否为保留下来的有效格 */
+    public hasGridCell(gridX: number, gridY: number): boolean {
+        if (!this.isInsideGrid(gridX, gridY)) {
+            return false;
+        }
+        return this._denseToSparseIndexMap[this.toIndexUnchecked(gridX, gridY)] >= 0;
+    }
+
     /** 网格坐标转一维索引，带范围检查 */
-    public toIndex(gridX: number, gridY: number): number {
+    public toDenseIndex(gridX: number, gridY: number): number {
         if (!this.isInsideGrid(gridX, gridY)) {
             throw new Error(`[PathfindingSystems] 网格坐标越界: (${gridX}, ${gridY})`);
         }
         return this.toIndexUnchecked(gridX, gridY);
+    }
+
+    /** 网格坐标转稀疏索引，若该格已被剔除则抛错 */
+    public toIndex(gridX: number, gridY: number): number {
+        if (!this.hasGridCell(gridX, gridY)) {
+            throw new Error(`[PathfindingSystems] 无效网格坐标: (${gridX}, ${gridY})`);
+        }
+        return this._denseToSparseIndexMap[this.toIndexUnchecked(gridX, gridY)];
     }
 
     /** 网格坐标转一维索引，无范围检查 */
@@ -273,6 +355,11 @@ export class PathfindingGrid {
     /** 网格总数 */
     public get cellCount(): number {
         return this._cellCount;
+    }
+
+    /** 有效格总数 */
+    public get validCellCount(): number {
+        return this._validCellCount;
     }
 
     /** 网格列数 */
@@ -323,6 +410,16 @@ export class PathfindingGrid {
     /** 棱形坐标原点 Y */
     public get originCoordY(): number {
         return this._originCoordY;
+    }
+
+    /** 按稀疏索引读取网格坐标 */
+    public getGridCoordBySparseIndex(sparseIndex: number): GridCoord {
+        return this._sparseIndexToGridList[sparseIndex];
+    }
+
+    /** 获取全部有效格坐标列表 */
+    public get allValidGridList(): GridCoord[] {
+        return this._sparseIndexToGridList;
     }
 
     /** 将列号夹到合法范围 */
@@ -558,5 +655,114 @@ export class PathfindingGrid {
         /** 点到投影点的 Y 偏移 */
         const deltaY = point.y - closestY;
         return deltaX * deltaX + deltaY * deltaY;
+    }
+
+    /** 用矩形边界裁剪多边形，返回裁剪后的顶点列表 */
+    private clipPolygonByRect(polygon: Vec2[], minX: number, maxX: number, minY: number, maxY: number): Vec2[] {
+        let clippedPolygon = polygon.slice();
+        clippedPolygon = this.clipPolygonByBoundary(
+            clippedPolygon,
+            (point: Vec2) => point.x >= minX,
+            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByX(pointA, pointB, minX)
+        );
+        clippedPolygon = this.clipPolygonByBoundary(
+            clippedPolygon,
+            (point: Vec2) => point.x <= maxX,
+            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByX(pointA, pointB, maxX)
+        );
+        clippedPolygon = this.clipPolygonByBoundary(
+            clippedPolygon,
+            (point: Vec2) => point.y >= minY,
+            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByY(pointA, pointB, minY)
+        );
+        clippedPolygon = this.clipPolygonByBoundary(
+            clippedPolygon,
+            (point: Vec2) => point.y <= maxY,
+            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByY(pointA, pointB, maxY)
+        );
+        return clippedPolygon;
+    }
+
+    /** 按单条边界裁剪多边形 */
+    private clipPolygonByBoundary(
+        polygon: Vec2[],
+        isInside: (point: Vec2) => boolean,
+        getIntersection: (pointA: Vec2, pointB: Vec2) => Vec2
+    ): Vec2[] {
+        if (polygon.length <= 0) {
+            return [];
+        }
+
+        /** 裁剪后的结果 */
+        const result: Vec2[] = [];
+        for (let i = 0; i < polygon.length; i++) {
+            /** 当前边起点 */
+            const currentPoint = polygon[i];
+            /** 当前边终点 */
+            const nextPoint = polygon[(i + 1) % polygon.length];
+            /** 起点是否在边界内 */
+            const currentInside = isInside(currentPoint);
+            /** 终点是否在边界内 */
+            const nextInside = isInside(nextPoint);
+
+            if (currentInside && nextInside) {
+                result.push(new Vec2(nextPoint.x, nextPoint.y));
+                continue;
+            }
+            if (currentInside && !nextInside) {
+                result.push(getIntersection(currentPoint, nextPoint));
+                continue;
+            }
+            if (!currentInside && nextInside) {
+                result.push(getIntersection(currentPoint, nextPoint));
+                result.push(new Vec2(nextPoint.x, nextPoint.y));
+            }
+        }
+        return result;
+    }
+
+    /** 计算线段与垂直边界的交点 */
+    private getBoundaryIntersectionByX(pointA: Vec2, pointB: Vec2, boundaryX: number): Vec2 {
+        /** 线段 X 方向长度 */
+        const deltaX = pointB.x - pointA.x;
+        if (Math.abs(deltaX) <= 0.000001) {
+            return new Vec2(boundaryX, pointA.y);
+        }
+
+        /** 边界在线段上的插值参数 */
+        const t = (boundaryX - pointA.x) / deltaX;
+        return new Vec2(
+            boundaryX,
+            pointA.y + (pointB.y - pointA.y) * t,
+        );
+    }
+
+    /** 计算线段与水平边界的交点 */
+    private getBoundaryIntersectionByY(pointA: Vec2, pointB: Vec2, boundaryY: number): Vec2 {
+        /** 线段 Y 方向长度 */
+        const deltaY = pointB.y - pointA.y;
+        if (Math.abs(deltaY) <= 0.000001) {
+            return new Vec2(pointA.x, boundaryY);
+        }
+
+        /** 边界在线段上的插值参数 */
+        const t = (boundaryY - pointA.y) / deltaY;
+        return new Vec2(
+            pointA.x + (pointB.x - pointA.x) * t,
+            boundaryY,
+        );
+    }
+
+    /** 计算多边形面积，返回正值 */
+    private getPolygonArea(polygon: Vec2[]): number {
+        let area = 0;
+        for (let i = 0; i < polygon.length; i++) {
+            /** 当前顶点 */
+            const currentPoint = polygon[i];
+            /** 下一个顶点 */
+            const nextPoint = polygon[(i + 1) % polygon.length];
+            area += currentPoint.x * nextPoint.y - nextPoint.x * currentPoint.y;
+        }
+        return Math.abs(area) * 0.5;
     }
 }

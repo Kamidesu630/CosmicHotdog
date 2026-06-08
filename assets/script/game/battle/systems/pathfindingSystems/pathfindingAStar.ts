@@ -34,11 +34,11 @@ export class PathfindingAStar {
 
     /** 按当前网格尺寸初始化搜索缓存 */
     public initialize() {
-        this._visitedSearchId = new Uint32Array(this._grid.cellCount);
-        this._gCost = new Int32Array(this._grid.cellCount);
-        this._parentIndex = new Int32Array(this._grid.cellCount);
-        this._state = new Uint8Array(this._grid.cellCount);
-        this._heapPos = new Int32Array(this._grid.cellCount);
+        this._visitedSearchId = new Uint32Array(this._grid.validCellCount);
+        this._gCost = new Int32Array(this._grid.validCellCount);
+        this._parentIndex = new Int32Array(this._grid.validCellCount);
+        this._state = new Uint8Array(this._grid.validCellCount);
+        this._heapPos = new Int32Array(this._grid.validCellCount);
         this._heapPos.fill(-1);
         this._openHeap.length = 0;
         this._searchId = 0;
@@ -125,8 +125,8 @@ export class PathfindingAStar {
             return [];
         }
 
-        const startIndex = this._grid.toIndexUnchecked(startGridX, startGridY);
-        const endIndex = this._grid.toIndexUnchecked(endGridX, endGridY);
+        const startIndex = this._grid.toIndex(startGridX, startGridY);
+        const endIndex = this._grid.toIndex(endGridX, endGridY);
         if (startIndex === endIndex) {
             return [{ x: startGridX, y: startGridY }];
         }
@@ -158,8 +158,9 @@ export class PathfindingAStar {
 
     /** 扩展邻居节点 */
     private expandNeighbors(currentIndex: number, endGridX: number, endGridY: number, radius: number): void {
-        const currentX = currentIndex % this._grid.cols;
-        const currentY = Math.floor(currentIndex / this._grid.cols);
+        const currentGrid = this._grid.getGridCoordBySparseIndex(currentIndex);
+        const currentX = currentGrid.x;
+        const currentY = currentGrid.y;
 
         for (let dy = -1; dy <= 1; dy++) {
             for (let dx = -1; dx <= 1; dx++) {
@@ -190,7 +191,7 @@ export class PathfindingAStar {
                     }
                 }
 
-                const nextIndex = this._grid.toIndexUnchecked(nextX, nextY);
+                const nextIndex = this._grid.toIndex(nextX, nextY);
                 if (this._visitedSearchId[nextIndex] !== this._searchId) {
                     this._visitedSearchId[nextIndex] = this._searchId;
                     this._gCost[nextIndex] = 2147483647;
@@ -224,9 +225,8 @@ export class PathfindingAStar {
         const reversed: GridCoord[] = [];
         let currentIndex = endIndex;
         while (currentIndex >= 0) {
-            const x = currentIndex % this._grid.cols;
-            const y = Math.floor(currentIndex / this._grid.cols);
-            reversed.push({ x: x, y: y });
+            const grid = this._grid.getGridCoordBySparseIndex(currentIndex);
+            reversed.push({ x: grid.x, y: grid.y });
             currentIndex = this._parentIndex[currentIndex];
         }
 
@@ -316,8 +316,9 @@ export class PathfindingAStar {
 
     /** Octile 启发函数 */
     private heuristic(nodeIndex: number, endGridX: number, endGridY: number): number {
-        const x = nodeIndex % this._grid.cols;
-        const y = Math.floor(nodeIndex / this._grid.cols);
+        const grid = this._grid.getGridCoordBySparseIndex(nodeIndex);
+        const x = grid.x;
+        const y = grid.y;
         const dx = Math.abs(x - endGridX);
         const dy = Math.abs(y - endGridY);
         const min = dx < dy ? dx : dy;

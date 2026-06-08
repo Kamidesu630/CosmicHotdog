@@ -85,16 +85,17 @@ export class PathfindingDebugDrawer {
 
     /** 绘制静态阻塞与动态阻塞填充 */
     private drawBlockedCells(): void {
-        for (let y = 0; y < this._grid.rows; y++) {
-            for (let x = 0; x < this._grid.cols; x++) {
-                if (this._blockMap.isStaticBlocked(x, y)) {
-                    this._debugGraphics.fillColor = this._debugStaticBlockedColor;
-                    this.drawDiamondCell(x, y, true);
-                }
-                if (this._blockMap.isDynamicBlocked(x, y)) {
-                    this._debugGraphics.fillColor = this._debugDynamicBlockedColor;
-                    this.drawDiamondCell(x, y, true);
-                }
+        const validGridList = this._grid.allValidGridList;
+        for (let i = 0; i < validGridList.length; i++) {
+            /** 当前有效格 */
+            const grid = validGridList[i];
+            if (this._blockMap.isStaticBlocked(grid.x, grid.y)) {
+                this._debugGraphics.fillColor = this._debugStaticBlockedColor;
+                this.drawDiamondCell(grid.x, grid.y, true);
+            }
+            if (this._blockMap.isDynamicBlocked(grid.x, grid.y)) {
+                this._debugGraphics.fillColor = this._debugDynamicBlockedColor;
+                this.drawDiamondCell(grid.x, grid.y, true);
             }
         }
     }
@@ -103,10 +104,11 @@ export class PathfindingDebugDrawer {
     private drawGridLines(): void {
         this._debugGraphics.strokeColor = this._debugGridLineColor;
         this._debugGraphics.lineWidth = 2;
-        for (let y = 0; y < this._grid.rows; y++) {
-            for (let x = 0; x < this._grid.cols; x++) {
-                this.drawDiamondCell(x, y, false);
-            }
+        const validGridList = this._grid.allValidGridList;
+        for (let i = 0; i < validGridList.length; i++) {
+            /** 当前有效格 */
+            const grid = validGridList[i];
+            this.drawDiamondCell(grid.x, grid.y, false);
         }
     }
 

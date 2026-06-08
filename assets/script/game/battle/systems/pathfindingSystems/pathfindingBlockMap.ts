@@ -16,15 +16,22 @@ export class PathfindingBlockMap {
     /** 运行时静态阻塞来源映射：sourceId -> 占用格子索引列表 */
     private _staticSourceMap: Map<string, number[]> = new Map<string, number[]>();
 
+    /** 地图边缘格最小保留重叠比例 */
+    private _mapCellMinOverlapRatio: number = 0.5;
+
     constructor(private readonly _grid: PathfindingGrid) {
     }
 
     /** 按当前网格尺寸初始化阻塞数据 */
     public initialize() {
-        this._staticWalkable = new Uint8Array(this._grid.cellCount);
+        /** 地图有效覆盖格子列表 */
+        const validCellIndexList = this._grid.collectMapCoveredCellIndexes(this._mapCellMinOverlapRatio);
+        this._grid.rebuildValidCellIndexMap(validCellIndexList);
+
+        this._staticWalkable = new Uint8Array(this._grid.validCellCount);
         this._staticWalkable.fill(1);
-        this._staticBlockCount = new Uint16Array(this._grid.cellCount);
-        this._dynamicBlockCount = new Uint16Array(this._grid.cellCount);
+        this._staticBlockCount = new Uint16Array(this._grid.validCellCount);
+        this._dynamicBlockCount = new Uint16Array(this._grid.validCellCount);
         this._staticSourceMap.clear();
         this._dynamicSourceMap.clear();
     }
@@ -143,10 +150,10 @@ export class PathfindingBlockMap {
 
     /** 判断网格是否可走 */
     public isWalkableGrid(gridX: number, gridY: number): boolean {
-        if (!this._grid.isInsideGrid(gridX, gridY)) {
+        if (!this._grid.hasGridCell(gridX, gridY)) {
             return false;
         }
-        const idx = this._grid.toIndexUnchecked(gridX, gridY);
+        const idx = this._grid.toIndex(gridX, gridY);
         if (this._staticWalkable[idx] === 0) {
             return false;
         }
@@ -200,7 +207,7 @@ export class PathfindingBlockMap {
 
     /** 判断带体积的网格中心点是否可走 */
     public isWalkableGridWithRadius(gridX: number, gridY: number, radius: number): boolean {
-        if (!this._grid.isInsideGrid(gridX, gridY)) {
+        if (!this._grid.hasGridCell(gridX, gridY)) {
             return false;
         }
         const worldPos = this._grid.gridToWorld(gridX, gridY);
@@ -209,7 +216,10 @@ export class PathfindingBlockMap {
 
     /** 当前格是否存在静态阻塞 */
     public isStaticBlocked(gridX: number, gridY: number): boolean {
-        const idx = this._grid.toIndexUnchecked(gridX, gridY);
+        if (!this._grid.hasGridCell(gridX, gridY)) {
+            return true;
+        }
+        const idx = this._grid.toIndex(gridX, gridY);
         if (this._staticWalkable[idx] === 0) {
             return true;
         }
@@ -218,7 +228,10 @@ export class PathfindingBlockMap {
 
     /** 当前格是否存在动态阻塞 */
     public isDynamicBlocked(gridX: number, gridY: number): boolean {
-        const idx = this._grid.toIndexUnchecked(gridX, gridY);
+        if (!this._grid.hasGridCell(gridX, gridY)) {
+            return false;
+        }
+        const idx = this._grid.toIndex(gridX, gridY);
         return this._dynamicBlockCount[idx] > 0;
     }
 
@@ -264,6 +277,9 @@ export class PathfindingBlockMap {
         const rawGridList: GridCoord[] = [];
         for (let gridY = startY; gridY <= endY; gridY++) {
             for (let gridX = startX; gridX <= endX; gridX++) {
+                if (!this._grid.hasGridCell(gridX, gridY)) {
+                    continue;
+                }
                 if (!this._grid.doesPolygonOverlapCell(worldPoints, gridX, gridY)) {
                     continue;
                 }
@@ -363,7 +379,7 @@ export class PathfindingBlockMap {
         const normalizedCellIndexList: number[] = [];
         for (let gridY = minY; gridY <= maxY; gridY++) {
             for (let gridX = minX; gridX <= maxX; gridX++) {
-                normalizedCellIndexList.push(this._grid.toIndexUnchecked(gridX, gridY));
+                normalizedCellIndexList.push(this._grid.toIndex(gridX, gridY));
             }
         }
         return normalizedCellIndexList;
