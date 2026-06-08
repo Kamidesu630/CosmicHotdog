@@ -14,5 +14,13 @@
   "4": {
     "castId": 4,
     "castKey": "randomEnemy"
+  },
+  "5": {
+    "castId": 5,
+    "castKey": "aimDirection"
+  },
+  "6": {
+    "castId": 6,
+    "castKey": "targetPosition"
   }
 }

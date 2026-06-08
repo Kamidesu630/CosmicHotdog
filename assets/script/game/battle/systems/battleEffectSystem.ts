@@ -71,7 +71,7 @@ export class BattleEffectSystem extends BaseWindow {
             return;
         }
 
-        if (effectRuntime.effectKey === 'areaHeal') {
+        if (effectRuntime.effectKey === 'addHeal') {
             this.applyAreaHeal(effectRuntime, targetNode);
             return;
         }

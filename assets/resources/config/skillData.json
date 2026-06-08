@@ -7,5 +7,14 @@
     "effectPoolId": 4,
     "castMode": "auto",
     "targetRelation": "ally"
+  },
+  "2": {
+    "name": "贯穿攻击",
+    "triggerId": 3,
+    "castId": 5,
+    "hitId": 2,
+    "effectPoolId": 5,
+    "castMode": "manual",
+    "targetRelation": "enemy"
   }
 }
