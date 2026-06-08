@@ -1,0 +1,9 @@
+{
+  "1": {
+    "name": "范围回血",
+    "triggerId": 2,
+    "castId": 1,
+    "hitId": 1,
+    "effectPoolId": 4
+  }
+}

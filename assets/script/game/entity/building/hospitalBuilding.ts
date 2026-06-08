@@ -10,6 +10,8 @@ export class HospitalBuilding extends BaseWindow {
     public buildingController: BuildingController = null;
     /** 建筑配置数据 */
     public buildingData: BuildingData = null;
+    /** 激活建筑效果 */
+    public avtiveEffect: boolean = false;
 
     constructor(){
         super();

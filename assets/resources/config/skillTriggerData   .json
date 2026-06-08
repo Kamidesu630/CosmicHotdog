@@ -1,0 +1,12 @@
+{
+  "1": {
+    "triggerId": 1,
+    "triggerKey": "killEnemyCount",
+    "value": 20
+  },
+  "2": {
+    "triggerId": 2,
+    "triggerKey": "activeCast",
+    "value": 0.5
+  }
+}

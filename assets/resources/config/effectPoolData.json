@@ -18,5 +18,10 @@
     "effectPoolId ": 3,
     "name": "增加经验",
     "effectId": 2
+  },
+  "5": {
+    "effectPoolId ": 4,
+    "name": "生命值恢复",
+    "effectId": 3
   }
 }

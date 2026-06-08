@@ -1,0 +1,19 @@
+{
+  "1": {
+    "hitId": 1,
+    "hitKey": "circle",
+    "radius": 150
+  },
+  "2": {
+    "hitId": 2,
+    "hitKey": "line",
+    "length": 800,
+    "width": 170
+  },
+  "3": {
+    "hitId": 3,
+    "hitKey": "sector",
+    "radius": 500,
+    "angle": 90
+  }
+}

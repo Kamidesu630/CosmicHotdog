@@ -1,0 +1,18 @@
+{
+  "1": {
+    "castId": 1,
+    "castKey": "self"
+  },
+  "2": {
+    "castId": 2,
+    "castKey": "nearestEnemy"
+  },
+  "3": {
+    "castId": 3,
+    "castKey": "direction"
+  },
+  "4": {
+    "castId": 4,
+    "castKey": "randomEnemy"
+  }
+}
