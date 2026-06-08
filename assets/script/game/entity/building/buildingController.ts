@@ -22,8 +22,9 @@ export enum BuildingType {
  * @param buildingId 建筑ID
  * @param name 建筑名称
  * @param buildingType 建筑类型
+ * @param type 建筑类型ID
+ * @param skillId 技能ID
  * @param maxHp 最大生命值
- * @param radius 作用范围
  * @param attack 攻击力
  * @param critRate 暴击率
  * @param critDamage 暴击伤害倍率
@@ -40,16 +41,16 @@ export class BuildingData {
     public name: string;
     /** 建筑类型 */
     public buildingType: BuildingType = BuildingType.HOSPITAL;
-    /** 配置表原始类型字段 */
+    /** 建筑类型ID */
     public type: number;
+    /**技能ID*/
+    public skillId: number;
     /** 资源包名称 */
     public bundle: string;
     /** 预制体路径 */
     public prefab: string;
     /** 最大生命值 */
     public maxHp: number;
-    /** 建筑作用范围 */
-    public radius: number;
     /** 基础攻击力 */
     public attack: number;
     /** 基础暴击率（0~1） */
@@ -147,7 +148,7 @@ export class BuildingController extends BaseWindow {
     }
 
     /** 清理建筑静态占地 */
-    private _clearStaticBlockArea(): void {
+    private _clearStaticBlockArea() {
         if (this._hasClearedStaticBlock) {
             return;
         }

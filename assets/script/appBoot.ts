@@ -34,6 +34,8 @@ export class AppBoot extends BaseSceneBoot {
 
         /** 启动阶段先加载配置表并缓存到全局 app.dataConfig */
         await app.dataConfig.init();
+        /** 启动阶段同步整理技能运行时配置，尽早暴露配表问题 */
+        await app.skillRuntimeData.ensureInitialized();
 
         this.initInteract();
     }
