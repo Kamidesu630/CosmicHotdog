@@ -41,4 +41,7 @@ export enum HeroEventType {
     /**血条更新*/
     HERO_HP_UPDATE = "HERO_HP_UPDATE",
 
+    /**玩家释放技能*/
+    HERO_SKILL_CAST = "HERO_SKILL_CAST",
+
 }

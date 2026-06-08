@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "420086b9-8182-4f2e-907a-516200782800",
+  "uuid": "0b0270d6-d282-409b-a333-dde873a38813",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "skillType_1"
+    "syncNodeName": "skillType_Line"
   }
 }

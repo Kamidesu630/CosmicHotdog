@@ -11,7 +11,7 @@
     "speed": 150,
     "health": 100,
     "useWeapon": 1,
-    "useSkill": 1,
+    "useSkill_1": 2,
     "expGroupId": 1,
     "pickupRadius": 250
   }

@@ -2,6 +2,7 @@ import { _decorator, Sprite, Label } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { HeroEventType } from '../../entity/hero/heroEvent';
 
 const { ccclass } = _decorator;
 
@@ -56,6 +57,7 @@ export class BattleCommon extends BaseWindow {
         super();
         this.views["gold"] = null;
         this.views["exp"] = null;
+        this.views["skill"] = null;
     }
 
     public initUI(data?: any) {
@@ -66,6 +68,7 @@ export class BattleCommon extends BaseWindow {
     public addListener() {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
+        app.notification.on(HeroEventType.HERO_SKILL_CAST, this.releaseSkill, this);
         this.updateGold();
         if (app.combatData.heroData.stats) {
             this.updateExp(
@@ -225,5 +228,17 @@ export class BattleCommon extends BaseWindow {
             return 1;
         }
         return progress;
+    }
+
+    /**释放技能*/
+    public releaseSkill() {
+
+    }
+
+    /**更新可视化技能冷却*/
+    public updateSkillCoolDown(coolDown: number) { 
+        const skillBtn = this.views["skill"].getChildByName('skill_1');
+        const progress = skillBtn.getChildByName('cooldown').getComponent(Sprite);
+        progress.fillRange = coolDown;
     }
 }
