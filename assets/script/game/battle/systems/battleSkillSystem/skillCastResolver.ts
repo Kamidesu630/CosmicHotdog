@@ -12,16 +12,16 @@ export class SkillCastResolver {
      * @param skillSource 技能来源运行时
      */
     public resolveCastResult(skillSource: BattleSkillSourceRuntime) {
-        const castRuntime = skillSource.skillRuntime.castRuntime;
-        if (castRuntime.castKey === 'self') {
+        const targetRuntime = skillSource.skillRuntime.targetRuntime;
+        if (targetRuntime.targetKey === 'self') {
             return this.resolveSelfCast(skillSource);
         }
 
-        if (castRuntime.castKey === 'nearestEnemy') {
+        if (targetRuntime.targetKey === 'nearestEnemy') {
             return this.resolveNearestEnemyCast(skillSource);
         }
 
-        throw new Error(`[SkillCastResolver] 未处理的施法类型: castKey=${castRuntime.castKey}, skillId=${skillSource.skillRuntime.skillId}`);
+        throw new Error(`[SkillCastResolver] 未处理的目标类型: targetKey=${targetRuntime.targetKey}, skillId=${skillSource.skillRuntime.skillId}`);
     }
 
     /** 解析自身施法 */

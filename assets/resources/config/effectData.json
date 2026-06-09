@@ -12,9 +12,15 @@
     "duration": 0
   },
   "3": {
-    "name": "范围回血",
-    "effectKey": "areaHeal",
+    "name": "回血",
+    "effectKey": "addHeal",
     "value": 20,
+    "duration": 0
+  },
+  "4": {
+    "name": "直接伤害",
+    "effectKey": "damage",
+    "value": 50,
     "duration": 0
   }
 }

@@ -45,6 +45,31 @@ export class SkillTriggerResolver {
         skillSource.triggerState.readyCastCount -= 1;
     }
 
+    /** 获取手动技能当前冷却遮罩进度，0 表示冷却完成 */
+    public getManualCooldownProgress(skillSource: BattleSkillSourceRuntime) {
+        const triggerRuntime = skillSource.skillRuntime.triggerRuntime;
+        if (triggerRuntime.triggerKey !== 'activeCast') {
+            throw new Error(`[SkillTriggerResolver] 当前手动技能触发类型不支持冷却进度查询: triggerKey=${triggerRuntime.triggerKey}, skillId=${skillSource.skillRuntime.skillId}`);
+        }
+        if (skillSource.triggerState.readyCastCount > 0) {
+            return 0;
+        }
+
+        const cooldownSec = triggerRuntime.value;
+        if (cooldownSec <= 0) {
+            throw new Error(`[SkillTriggerResolver] 主动触发冷却必须大于0: skillId=${skillSource.skillRuntime.skillId}, value=${cooldownSec}`);
+        }
+
+        const progress = (cooldownSec - skillSource.triggerState.elapsedTime) / cooldownSec;
+        if (progress <= 0) {
+            return 0;
+        }
+        if (progress >= 1) {
+            return 1;
+        }
+        return progress;
+    }
+
     /** 推进主动冷却触发 */
     private updateActiveCastTrigger(skillSource: BattleSkillSourceRuntime, deltaTime: number) {
         const triggerRuntime = skillSource.skillRuntime.triggerRuntime;

@@ -23,5 +23,10 @@
     "effectPoolId ": 4,
     "name": "生命值恢复",
     "effectId": 3
+  },
+  "6": {
+    "effectPoolId ": 5,
+    "name": "伤害冲击",
+    "effectId": 4
   }
 }

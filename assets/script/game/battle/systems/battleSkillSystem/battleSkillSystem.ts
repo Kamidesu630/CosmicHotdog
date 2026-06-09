@@ -123,6 +123,19 @@ export class BattleSkillSystem extends BaseWindow {
     }
 
     /**
+     * 获取手动技能当前冷却遮罩进度，0 表示冷却完成
+     * @param casterNode 施法者节点
+     * @param skillId 技能编号
+     */
+    public getManualSkillCooldownProgress(casterNode: Node, skillId: number) {
+        const skillSource = this.getRegisteredSkillSource(casterNode, skillId);
+        if (skillSource.skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
+            throw new Error(`[BattleSkillSystem] 当前技能不是手动施法模式: skillId=${skillId}, castMode=${skillSource.skillRuntime.castMode}`);
+        }
+        return this._skillTriggerResolver.getManualCooldownProgress(skillSource);
+    }
+
+    /**
      * 按技能编号执行技能效果入口
      * 当前入口用于主动立即施法，不参与自动触发计时
      * @param skillId 技能编号

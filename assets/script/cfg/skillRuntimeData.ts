@@ -7,8 +7,8 @@ interface SkillRow {
     name: string;
     /** 触发配置编号 */
     triggerId: number;
-    /** 施法配置编号 */
-    castId: number;
+    /** 目标配置编号 */
+    targetId: number;
     /** 命中配置编号 */
     hitId: number;
     /** 效果池编号 */
@@ -29,12 +29,12 @@ interface SkillTriggerRow {
     value: number;
 }
 
-/** 技能施法表原始配置 */
-interface SkillCastRow {
-    /** 施法配置编号 */
-    castId: number;
-    /** 施法键 */
-    castKey: string;
+/** 技能目标表原始配置 */
+interface SkillTargetRow {
+    /** 目标配置编号 */
+    targetId: number;
+    /** 目标键 */
+    targetKey: string;
 }
 
 /** 技能命中表原始配置 */
@@ -63,12 +63,12 @@ export interface SkillTriggerRuntime {
     value: number;
 }
 
-/** 技能施法运行时数据 */
-export interface SkillCastRuntime {
-    /** 施法配置编号 */
-    castId: number;
-    /** 施法键 */
-    castKey: string;
+/** 技能目标运行时数据 */
+export interface SkillTargetRuntime {
+    /** 目标配置编号 */
+    targetId: number;
+    /** 目标键 */
+    targetKey: string;
 }
 
 /** 技能命中运行时数据 */
@@ -95,8 +95,8 @@ export interface SkillRuntime {
     name: string;
     /** 触发配置编号 */
     triggerId: number;
-    /** 施法配置编号 */
-    castId: number;
+    /** 目标配置编号 */
+    targetId: number;
     /** 命中配置编号 */
     hitId: number;
     /** 效果池编号 */
@@ -107,8 +107,8 @@ export interface SkillRuntime {
     targetRelation: string;
     /** 触发运行时数据 */
     triggerRuntime: SkillTriggerRuntime;
-    /** 施法运行时数据 */
-    castRuntime: SkillCastRuntime;
+    /** 目标运行时数据 */
+    targetRuntime: SkillTargetRuntime;
     /** 命中运行时数据 */
     hitRuntime: SkillHitRuntime;
     /** 技能效果列表 */
@@ -131,8 +131,8 @@ export class SkillRuntimeData {
     /** 触发运行时索引 */
     private _skillTriggerRuntimeMap: Map<number, SkillTriggerRuntime> = new Map();
 
-    /** 施法运行时索引 */
-    private _skillCastRuntimeMap: Map<number, SkillCastRuntime> = new Map();
+    /** 目标运行时索引 */
+    private _skillTargetRuntimeMap: Map<number, SkillTargetRuntime> = new Map();
 
     /** 命中运行时索引 */
     private _skillHitRuntimeMap: Map<number, SkillHitRuntime> = new Map();
@@ -145,7 +145,7 @@ export class SkillRuntimeData {
     /**
      * 确保技能运行时整理完成
      * @returns Promise<void>
-     * - 首次调用时会读取 `skillData`、`skillTriggerData`、`skillCastData`、`skillHitData`
+     * - 首次调用时会读取 `skillData`、`skillTriggerData`、`skillTargetData`、`skillHitData`
      * - 同时会校验 `effectPoolId` 引用是否存在
      * - 重复调用会直接复用已整理结果
      */
@@ -167,13 +167,13 @@ export class SkillRuntimeData {
      * - `skillId`：技能编号
      * - `name`：技能名称
      * - `triggerId`：触发配置编号
-     * - `castId`：施法配置编号
+     * - `targetId`：目标配置编号
      * - `hitId`：命中配置编号
      * - `effectPoolId`：效果池编号
      * - `castMode`：施法模式
      * - `targetRelation`：目标关系
      * - `triggerRuntime`：触发运行时数据，包含 `triggerKey`、`value`
-     * - `castRuntime`：施法运行时数据，包含 `castKey`
+     * - `targetRuntime`：目标运行时数据，包含 `targetKey`
      * - `hitRuntime`：命中运行时数据，包含 `hitKey`、`radius`、`length`、`width`、`angle`
      * - `effectList`：技能效果列表，按效果池配置顺序展开
      */
@@ -207,20 +207,20 @@ export class SkillRuntimeData {
         const skillTable = this._dataConfig.getTable<Record<string, SkillRow>>('skillData');
         /** 技能触发表 */
         const triggerTable = this._dataConfig.getTable<Record<string, SkillTriggerRow>>('skillTriggerData');
-        /** 技能施法表 */
-        const castTable = this._dataConfig.getTable<Record<string, SkillCastRow>>('skillCastData');
+        /** 技能目标表 */
+        const targetTable = this._dataConfig.getTable<Record<string, SkillTargetRow>>('skillTargetData');
         /** 技能命中表 */
         const hitTable = this._dataConfig.getTable<Record<string, SkillHitRow>>('skillHitData');
         /** 效果池运行时索引 */
         const effectPoolRuntimeMap = this._effectRuntimeData.effectPoolRuntimeMap;
 
         this._skillTriggerRuntimeMap = this.buildSkillTriggerRuntimeMap(triggerTable);
-        this._skillCastRuntimeMap = this.buildSkillCastRuntimeMap(castTable);
+        this._skillTargetRuntimeMap = this.buildSkillTargetRuntimeMap(targetTable);
         this._skillHitRuntimeMap = this.buildSkillHitRuntimeMap(hitTable);
         this._skillRuntimeMap = this.buildSkillRuntimeMap(
             skillTable,
             this._skillTriggerRuntimeMap,
-            this._skillCastRuntimeMap,
+            this._skillTargetRuntimeMap,
             this._skillHitRuntimeMap,
             effectPoolRuntimeMap,
         );
@@ -249,26 +249,26 @@ export class SkillRuntimeData {
         return triggerRuntimeMap;
     }
 
-    /** 构建技能施法运行时索引 */
-    private buildSkillCastRuntimeMap(castTable: Record<string, SkillCastRow>) {
-        /** 技能施法运行时索引 */
-        const castRuntimeMap: Map<number, SkillCastRuntime> = new Map();
-        /** 施法表键列表 */
-        const castRowKeyList = Object.keys(castTable);
-        for (let i = 0; i < castRowKeyList.length; i++) {
-            /** 施法表键 */
-            const castRowKey = castRowKeyList[i];
-            /** 施法表配置 */
-            const castRow = castTable[castRowKey];
-            /** 施法配置编号 */
-            const castId = this.readRequiredNumberField(castRow, 'castId', 'skillCastData', castRowKey);
+    /** 构建技能目标运行时索引 */
+    private buildSkillTargetRuntimeMap(targetTable: Record<string, SkillTargetRow>) {
+        /** 技能目标运行时索引 */
+        const targetRuntimeMap: Map<number, SkillTargetRuntime> = new Map();
+        /** 目标表键列表 */
+        const targetRowKeyList = Object.keys(targetTable);
+        for (let i = 0; i < targetRowKeyList.length; i++) {
+            /** 目标表键 */
+            const targetRowKey = targetRowKeyList[i];
+            /** 目标表配置 */
+            const targetRow = targetTable[targetRowKey];
+            /** 目标配置编号 */
+            const targetId = this.readRequiredNumberField(targetRow, 'targetId', 'skillTargetData', targetRowKey);
 
-            castRuntimeMap.set(castId, {
-                castId: castId,
-                castKey: String(castRow.castKey),
+            targetRuntimeMap.set(targetId, {
+                targetId: targetId,
+                targetKey: String(targetRow.targetKey),
             });
         }
-        return castRuntimeMap;
+        return targetRuntimeMap;
     }
 
     /** 构建技能命中运行时索引 */
@@ -301,7 +301,7 @@ export class SkillRuntimeData {
     private buildSkillRuntimeMap(
         skillTable: Record<string, SkillRow>,
         triggerRuntimeMap: Map<number, SkillTriggerRuntime>,
-        castRuntimeMap: Map<number, SkillCastRuntime>,
+        targetRuntimeMap: Map<number, SkillTargetRuntime>,
         hitRuntimeMap: Map<number, SkillHitRuntime>,
         effectPoolRuntimeMap: Map<number, EffectRuntime[]>,
     ) {
@@ -318,8 +318,8 @@ export class SkillRuntimeData {
             const skillId = this.parseRequiredNumber(skillRowKey, 'skillData', skillRowKey, true);
             /** 触发配置编号 */
             const triggerId = this.readRequiredNumberField(skillRow, 'triggerId', 'skillData', skillRowKey);
-            /** 施法配置编号 */
-            const castId = this.readRequiredNumberField(skillRow, 'castId', 'skillData', skillRowKey);
+            /** 目标配置编号 */
+            const targetId = this.readRequiredNumberField(skillRow, 'targetId', 'skillData', skillRowKey);
             /** 命中配置编号 */
             const hitId = this.readRequiredNumberField(skillRow, 'hitId', 'skillData', skillRowKey);
             /** 效果池编号 */
@@ -333,10 +333,10 @@ export class SkillRuntimeData {
             if (!triggerRuntime) {
                 throw new Error(`[SkillRuntimeData] 技能触发配置不存在: table=skillData, row=${skillRowKey}, triggerId=${triggerId}`);
             }
-            /** 目标施法运行时数据 */
-            const castRuntime = castRuntimeMap.get(castId);
-            if (!castRuntime) {
-                throw new Error(`[SkillRuntimeData] 技能施法配置不存在: table=skillData, row=${skillRowKey}, castId=${castId}`);
+            /** 目标运行时数据 */
+            const targetRuntime = targetRuntimeMap.get(targetId);
+            if (!targetRuntime) {
+                throw new Error(`[SkillRuntimeData] 技能目标配置不存在: table=skillData, row=${skillRowKey}, targetId=${targetId}`);
             }
             /** 目标命中运行时数据 */
             const hitRuntime = hitRuntimeMap.get(hitId);
@@ -353,13 +353,13 @@ export class SkillRuntimeData {
                 skillId: skillId,
                 name: String(skillRow.name),
                 triggerId: triggerId,
-                castId: castId,
+                targetId: targetId,
                 hitId: hitId,
                 effectPoolId: effectPoolId,
                 castMode: castMode,
                 targetRelation: targetRelation,
                 triggerRuntime: triggerRuntime,
-                castRuntime: castRuntime,
+                targetRuntime: targetRuntime,
                 hitRuntime: hitRuntime,
                 effectList: effectRuntimeList,
             });

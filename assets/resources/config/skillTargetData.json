@@ -1,0 +1,26 @@
+{
+  "1": {
+    "targetId": 1,
+    "targetKey": "self"
+  },
+  "2": {
+    "targetId": 2,
+    "targetKey": "nearestEnemy"
+  },
+  "3": {
+    "targetId": 3,
+    "targetKey": "direction"
+  },
+  "4": {
+    "targetId": 4,
+    "targetKey": "randomEnemy"
+  },
+  "5": {
+    "targetId": 5,
+    "targetKey": "aimDirection"
+  },
+  "6": {
+    "targetId": 6,
+    "targetKey": "targetPosition"
+  }
+}

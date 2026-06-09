@@ -8,6 +8,7 @@ import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { HeroRuntime } from '../../../cfg/heroRuntimeData';
+import { BattleSkillCastMode } from '../../battle/systems/battleSkillSystem/battleSkillTypes';
 
 const { ccclass, property } = _decorator;
 
@@ -82,6 +83,9 @@ export class HeroController extends BaseWindow {
     /** 攻击动画状态锁，锁定期间禁止被移动/待机状态覆盖 */
     private _attackAnimationLocked: boolean = false;
 
+    /** 已注册的英雄技能编号列表 */
+    private _registeredSkillIdList: number[] = [];
+
     constructor(){
         super();
         this.views["heroAnim"] = null;
@@ -132,6 +136,7 @@ export class HeroController extends BaseWindow {
 
         app.combatData.heroData.stats = this.heroStatsScript;
         this.registerUnit();
+        this.registerHeroSkill();
         this.heroWeaponScript.initUI();
 
     }
@@ -149,6 +154,21 @@ export class HeroController extends BaseWindow {
         );
         this._unitId = runtime.unitId;
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 注册英雄持有的手动技能来源 */
+    private registerHeroSkill() {
+        const useSkillList = this.heroData.useSkillList;
+        this._registeredSkillIdList.length = 0;
+        for (let i = 0; i < useSkillList.length; i++) {
+            const skillId = useSkillList[i];
+            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
+            if (skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
+                continue;
+            }
+            app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
+            this._registeredSkillIdList.push(skillId);
+        }
     }
 
     /** 进入攻击状态，由战斗逻辑统一请求 */
@@ -226,6 +246,10 @@ export class HeroController extends BaseWindow {
     }
 
     protected onDestroy(): void {
+        for (let i = 0; i < this._registeredSkillIdList.length; i++) {
+            const skillId = this._registeredSkillIdList[i];
+            app.combatData.battleSkillSystem.unregisterSkillById(this.node, skillId);
+        }
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
     }
 

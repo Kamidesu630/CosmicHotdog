@@ -1,10 +1,23 @@
-import { _decorator, Sprite, Label } from 'cc';
+import { _decorator, Button, Label, Node, Sprite } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
-import { HeroEventType } from '../../entity/hero/heroEvent';
+import { BattleSkillCastMode } from '../systems/battleSkillSystem/battleSkillTypes';
 
 const { ccclass } = _decorator;
+
+interface SkillSlotRuntime {
+    /** 技能槽节点 */
+    slotNode: Node;
+    /** 技能按钮组件 */
+    button: Button;
+    /** 冷却遮罩组件 */
+    cooldownSprite: Sprite;
+    /** 技能名称文本 */
+    label: Label;
+    /** 技能编号 */
+    skillId: number;
+}
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
@@ -44,6 +57,12 @@ export class BattleCommon extends BaseWindow {
     /**当前等级显示值*/
     private _displayLevel: number = 1;
 
+    /** 技能槽运行时列表 */
+    private _skillSlotRuntimeList: SkillSlotRuntime[] = [];
+
+    /** 技能槽是否已完成初始化 */
+    private _isSkillSlotInitialized: boolean = false;
+
     /**金币过渡速度*/
     private _goldSmoothSpeed: number = 5;
 
@@ -68,7 +87,9 @@ export class BattleCommon extends BaseWindow {
     public addListener() {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
-        app.notification.on(HeroEventType.HERO_SKILL_CAST, this.releaseSkill, this);
+        if (app.combatData.heroData.stats) {
+            this.initSkillSlot();
+        }
         this.updateGold();
         if (app.combatData.heroData.stats) {
             this.updateExp(
@@ -131,8 +152,12 @@ export class BattleCommon extends BaseWindow {
     }
 
     protected update(dt: number): void {
+        if (!this._isSkillSlotInitialized && app.combatData.heroData.stats) {
+            this.initSkillSlot();
+        }
         this.updateGoldTransition(dt);
         this.updateExpTransition(dt);
+        this.refreshSkillCooldown();
     }
 
     /**更新金币过渡*/
@@ -230,15 +255,102 @@ export class BattleCommon extends BaseWindow {
         return progress;
     }
 
-    /**释放技能*/
-    public releaseSkill() {
+    /** 初始化技能槽绑定 */
+    private initSkillSlot() {
+        this._isSkillSlotInitialized = true;
+        const slotNodeList = this.getSkillSlotNodeList();
+        const heroStats = app.combatData.heroData.stats;
+        const heroData = heroStats.heroData;
+        const manualSkillIdList = this.buildManualSkillIdList(heroData.useSkillList);
+        if (manualSkillIdList.length > slotNodeList.length) {
+            throw new Error(`[BattleCommon] 技能槽数量不足: skillCount=${manualSkillIdList.length}, slotCount=${slotNodeList.length}`);
+        }
 
+        this._skillSlotRuntimeList.length = 0;
+        for (let i = 0; i < slotNodeList.length; i++) {
+            const slotNode = slotNodeList[i];
+            if (i >= manualSkillIdList.length) {
+                slotNode.active = false;
+                continue;
+            }
+
+            const skillId = manualSkillIdList[i];
+            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
+            const label = slotNode.getChildByName('Label').getComponent(Label);
+            const cooldownSprite = slotNode.getChildByName('cooldown').getComponent(Sprite);
+            const button = slotNode.getComponent(Button);
+            label.string = skillRuntime.name;
+            slotNode.active = true;
+            this._skillSlotRuntimeList.push({
+                slotNode: slotNode,
+                button: button,
+                cooldownSprite: cooldownSprite,
+                label: label,
+                skillId: skillId,
+            });
+            this.bindClickEvent(slotNode, () => {
+                this.releaseSkill(skillId);
+            });
+        }
+        this.refreshSkillCooldown();
+    }
+
+    /** 构建手动技能编号列表 */
+    private buildManualSkillIdList(useSkillList: number[]) {
+        const manualSkillIdList: number[] = [];
+        for (let i = 0; i < useSkillList.length; i++) {
+            const skillId = useSkillList[i];
+            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
+            if (skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
+                continue;
+            }
+            manualSkillIdList.push(skillId);
+        }
+        return manualSkillIdList;
+    }
+
+    /** 获取技能槽节点列表 */
+    private getSkillSlotNodeList() {
+        const skillRoot = this.views["skill"];
+        const slotNodeList: Node[] = [];
+        for (let i = 0; i < skillRoot.children.length; i++) {
+            const child = skillRoot.children[i];
+            if (!/^skill_\d+$/.test(child.name)) {
+                continue;
+            }
+            slotNodeList.push(child);
+        }
+        slotNodeList.sort((left, right) => {
+            const leftOrder = Number(left.name.replace('skill_', ''));
+            const rightOrder = Number(right.name.replace('skill_', ''));
+            return leftOrder - rightOrder;
+        });
+        return slotNodeList;
+    }
+
+    /**释放技能*/
+    public releaseSkill(skillId: number) {
+        const heroNode = app.combatData.heroData.node;
+        if (!app.combatData.battleSkillSystem.canManualCast(heroNode, skillId)) {
+            return;
+        }
+        app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId);
+        this.refreshSkillCooldown();
+    }
+
+    /** 实时刷新技能冷却 */
+    private refreshSkillCooldown() {
+        const heroNode = app.combatData.heroData.node;
+        for (let i = 0; i < this._skillSlotRuntimeList.length; i++) {
+            const skillSlotRuntime = this._skillSlotRuntimeList[i];
+            const coolDown = app.combatData.battleSkillSystem.getManualSkillCooldownProgress(heroNode, skillSlotRuntime.skillId);
+            this.updateSkillCoolDown(skillSlotRuntime, coolDown);
+        }
     }
 
     /**更新可视化技能冷却*/
-    public updateSkillCoolDown(coolDown: number) { 
-        const skillBtn = this.views["skill"].getChildByName('skill_1');
-        const progress = skillBtn.getChildByName('cooldown').getComponent(Sprite);
-        progress.fillRange = coolDown;
+    public updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number) { 
+        skillSlotRuntime.cooldownSprite.fillRange = coolDown;
+        skillSlotRuntime.button.interactable = coolDown <= 0;
     }
 }

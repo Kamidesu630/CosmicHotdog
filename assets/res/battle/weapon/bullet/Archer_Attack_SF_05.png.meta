@@ -1,0 +1,162 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "Archer_Attack_SF_05": {
+      "ver": "1.0.6",
+      "uuid": "30a775c6-2817-4b4d-8599-4f27c818d5a6",
+      "importer": "sprite-frame",
+      "rawTextureUuid": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c",
+      "trimType": "auto",
+      "trimThreshold": 1,
+      "rotated": false,
+      "offsetX": 27.5,
+      "offsetY": -16,
+      "trimX": 55,
+      "trimY": 40,
+      "width": 177,
+      "height": 104,
+      "rawWidth": 232,
+      "rawHeight": 152,
+      "borderTop": 0,
+      "borderBottom": 0,
+      "borderLeft": 0,
+      "borderRight": 0,
+      "subMetas": {},
+      "imported": false,
+      "files": [],
+      "userData": {},
+      "displayName": "",
+      "id": "",
+      "name": ""
+    },
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c@6c48a",
+      "displayName": "Archer_Attack_SF_05",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c@f9941",
+      "displayName": "Archer_Attack_SF_05",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimType": "auto",
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 35,
+        "offsetY": -18.5,
+        "trimX": 70,
+        "trimY": 54,
+        "width": 162,
+        "height": 81,
+        "rawWidth": 232,
+        "rawHeight": 152,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -81,
+            -40.5,
+            0,
+            81,
+            -40.5,
+            0,
+            -81,
+            40.5,
+            0,
+            81,
+            40.5,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            70,
+            98,
+            232,
+            98,
+            70,
+            17,
+            232,
+            17
+          ],
+          "nuv": [
+            0.3017241379310345,
+            0.1118421052631579,
+            1,
+            0.1118421052631579,
+            0.3017241379310345,
+            0.6447368421052632,
+            1,
+            0.6447368421052632
+          ],
+          "minPos": [
+            -81,
+            -40.5,
+            0
+          ],
+          "maxPos": [
+            81,
+            40.5,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c@6c48a",
+        "atlasUuid": ""
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": true,
+    "hasAlpha": true,
+    "redirect": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c@6c48a"
+  }
+}

@@ -2,7 +2,7 @@
   "1": {
     "name": "范围回血",
     "triggerId": 2,
-    "castId": 1,
+    "targetId": 1,
     "hitId": 1,
     "effectPoolId": 4,
     "castMode": "auto",
@@ -11,7 +11,7 @@
   "2": {
     "name": "贯穿攻击",
     "triggerId": 3,
-    "castId": 5,
+    "targetId": 5,
     "hitId": 2,
     "effectPoolId": 5,
     "castMode": "manual",
