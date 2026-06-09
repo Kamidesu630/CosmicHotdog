@@ -1,4 +1,4 @@
-import { _decorator, Button, Label, Node, Sprite } from 'cc';
+import { _decorator, Button, instantiate, Label, Node, Sprite } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -267,13 +267,11 @@ export class BattleCommon extends BaseWindow {
     /** 初始化技能槽绑定 */
     private initSkillSlot() {
         this._isSkillSlotInitialized = true;
-        const slotNodeList = this.getSkillSlotNodeList();
         const heroStats = app.combatData.heroData.stats;
         const heroData = heroStats.heroData;
         const manualSkillIdList = this.buildManualSkillIdList(heroData.useSkillList);
-        if (manualSkillIdList.length > slotNodeList.length) {
-            throw new Error(`[BattleCommon] 技能槽数量不足: skillCount=${manualSkillIdList.length}, slotCount=${slotNodeList.length}`);
-        }
+        this.ensureSkillSlotCount(manualSkillIdList.length);
+        const slotNodeList = this.getSkillSlotNodeList();
 
         this._skillSlotRuntimeList.length = 0;
         this._skillAimController.clearSlotBinding();
@@ -301,6 +299,34 @@ export class BattleCommon extends BaseWindow {
             this._skillAimController.bindSkillSlot(slotNode, skillId);
         }
         this.refreshSkillCooldown();
+    }
+
+    /** 按技能数量补齐技能槽节点，模板固定使用 skill_1 */
+    private ensureSkillSlotCount(needCount: number) {
+        if (needCount <= 0) {
+            return;
+        }
+
+        /** 技能根节点 */
+        const skillRoot = this.views['skill'];
+        /** 当前技能槽节点列表 */
+        const slotNodeList = this.getSkillSlotNodeList();
+        if (slotNodeList.length >= needCount) {
+            return;
+        }
+
+        /** 技能槽模板节点 */
+        const templateNode = skillRoot.getChildByName('skill_1');
+        if (templateNode === null) {
+            throw new Error('[BattleCommon] 缺少技能槽模板节点 skill_1，无法自动克隆技能按钮');
+        }
+
+        for (let i = slotNodeList.length; i < needCount; i++) {
+            /** 新克隆的技能槽节点 */
+            const cloneNode = instantiate(templateNode);
+            cloneNode.name = `skill_${i + 1}`;
+            cloneNode.parent = skillRoot;
+        }
     }
 
     /** 构建手动技能编号列表 */

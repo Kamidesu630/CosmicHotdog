@@ -24,7 +24,7 @@
     "name": "aoe爆炸攻击",
     "triggerId": 5,
     "targetId": 5,
-    "hitId": 4,
+    "hitId": 5,
     "castId": 2,
     "bulletId": 3,
     "effectPoolId": 6,
