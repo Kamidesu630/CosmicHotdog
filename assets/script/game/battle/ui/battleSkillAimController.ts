@@ -188,7 +188,7 @@ export class BattleSkillAimController {
             return;
         }
 
-        this.finishAimState(false);
+        this.finishAimState(true);
     }
 
     /** 进入技能瞄准态 */
@@ -207,6 +207,7 @@ export class BattleSkillAimController {
         this._isAiming = true;
         this._aimingSkillId = skillId;
         this._aimingSlotNode = slotNode;
+        app.commonModel.gameStatus = false;
 
         if (this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
             app.combatData.skillAimDirection = this._aimDirection;
@@ -264,6 +265,7 @@ export class BattleSkillAimController {
             }
         } finally {
             app.combatData.skillAimDirection = Vec3.ZERO;
+            app.commonModel.gameStatus = true;
             this._refreshCooldownCallback();
             this.clearTouchState();
         }
@@ -276,6 +278,7 @@ export class BattleSkillAimController {
         this._aimingSlotNode = null;
         this.hideIndicator();
         app.combatData.skillAimDirection = Vec3.ZERO;
+        app.commonModel.gameStatus = true;
         this.clearTouchState();
     }
 
