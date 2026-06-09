@@ -79,6 +79,9 @@ export class MapInitSystems extends BaseWindow {
 
         //动态预加载血条
         await app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,9999,'battleCommon','HpBar');
+        //预加载技能指示器
+        await app.objectPoolManager.registerConfigByPath('skillType_Circle','prefab/skill/skillType_Circle',1,1,'battleCommon','ShowSkillIndicator');
+        await app.objectPoolManager.registerConfigByPath('skillType_Line','prefab/skill/skillType_Line',1,1,'battleCommon','ShowSkillIndicator');
         /** 全部物品运行时列表 */
         const itemRuntimeList = Array.from(app.itemRuntimeData.itemRuntimeMap.values());
         /** 物品对象池注册任务列表 */

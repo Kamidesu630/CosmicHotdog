@@ -27,6 +27,17 @@ export class CombatData{
         return this._joystickData;
     }
 
+    /** 技能瞄准方向 */
+    private _skillAimDirection: Vec3 = new Vec3();
+    /** 设置技能瞄准方向 */
+    set skillAimDirection(val: Vec3) {
+        this._skillAimDirection.set(val);
+    }
+    /** 获取技能瞄准方向 */
+    get skillAimDirection() {
+        return this._skillAimDirection;
+    }
+
     /**触摸坐标*/
     private _touchPos:Vec3 = new Vec3();
     /**设置触摸坐标*/

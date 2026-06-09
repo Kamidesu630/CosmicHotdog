@@ -1,7 +1,8 @@
-import { _decorator, Button, Label, Node, Prefab, Sprite } from 'cc';
-import { BaseWindow } from '../../../framework/base/baseWindow';
+import { _decorator, Button, Label, Node, Sprite } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { BaseWindow } from '../../../framework/base/baseWindow';
+import { BattleSkillAimController } from './battleSkillAimController';
 import { BattleSkillCastMode } from '../systems/battleSkillSystem/battleSkillTypes';
 
 const { ccclass } = _decorator;
@@ -23,10 +24,13 @@ interface SkillSlotRuntime {
 export class BattleCommon extends BaseWindow {
     /** 金币文本缓存 */
     private _goldText: Label = null;
+
     /** 经验文本缓存 */
     private _expText: Label = null;
+
     /** 经验进度条 */
     private _expProgress: Sprite = null;
+
     /** 等级文本 */
     private _levelText: Label = null;
 
@@ -72,6 +76,9 @@ export class BattleCommon extends BaseWindow {
     /** 经验条过渡速度 */
     private _expBarSmoothSpeed: number = 12;
 
+    /** 技能瞄准控制器 */
+    private _skillAimController: BattleSkillAimController = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -81,6 +88,7 @@ export class BattleCommon extends BaseWindow {
 
     public initUI(data?: unknown) {
         super.initUI();
+        this._skillAimController = new BattleSkillAimController(this.refreshSkillCooldown.bind(this));
         this.addListener();
     }
 
@@ -158,6 +166,7 @@ export class BattleCommon extends BaseWindow {
         this.updateGoldTransition(dt);
         this.updateExpTransition(dt);
         this.refreshSkillCooldown();
+        this._skillAimController.update(dt);
     }
 
     /** 更新金币过渡 */
@@ -267,6 +276,7 @@ export class BattleCommon extends BaseWindow {
         }
 
         this._skillSlotRuntimeList.length = 0;
+        this._skillAimController.clearSlotBinding();
         for (let i = 0; i < slotNodeList.length; i++) {
             const slotNode = slotNodeList[i];
             if (i >= manualSkillIdList.length) {
@@ -288,9 +298,7 @@ export class BattleCommon extends BaseWindow {
                 label: label,
                 skillId: skillId,
             });
-            this.bindClickEvent(slotNode, () => {
-                this.releaseSkill(skillId);
-            });
+            this._skillAimController.bindSkillSlot(slotNode, skillId);
         }
         this.refreshSkillCooldown();
     }
@@ -328,23 +336,12 @@ export class BattleCommon extends BaseWindow {
         return slotNodeList;
     }
 
-    /** 释放技能 */
-    public releaseSkill(skillId: number) {
+    /** 实时刷新技能冷却 */
+    public refreshSkillCooldown() {
         const heroNode = app.combatData.heroData.node;
-        if (!app.combatData.battleSkillSystem.canManualCast(heroNode, skillId)) {
+        if (heroNode === null) {
             return;
         }
-
-        // 暂停局内游戏
-        app.commonModel.gameStatus = false;
-        
-        app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId);
-        this.refreshSkillCooldown();
-    }
-
-    /** 实时刷新技能冷却 */
-    private refreshSkillCooldown() {
-        const heroNode = app.combatData.heroData.node;
         for (let i = 0; i < this._skillSlotRuntimeList.length; i++) {
             const skillSlotRuntime = this._skillSlotRuntimeList[i];
             const coolDown = app.combatData.battleSkillSystem.getManualSkillCooldownProgress(heroNode, skillSlotRuntime.skillId);
@@ -355,14 +352,22 @@ export class BattleCommon extends BaseWindow {
     /** 更新可视化技能冷却 */
     public updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number) {
         skillSlotRuntime.cooldownSprite.fillRange = coolDown;
-        skillSlotRuntime.button.interactable = coolDown <= 0;
+        if (coolDown > 0) {
+            skillSlotRuntime.button.interactable = false;
+            return;
+        }
+        if (this._skillAimController.isAiming) {
+            skillSlotRuntime.button.interactable = this._skillAimController.isCurrentAimSlot(skillSlotRuntime.slotNode);
+            return;
+        }
+        skillSlotRuntime.button.interactable = true;
     }
 
-    /**显示可视化技能指示器*/
-    public async showSkillIndicator() {
-        const node = await app.loadResMgr.loadAsset<Prefab>(
-            'prefab/skill/skillType_Line', 
-            Prefab, 
-            'battleCommon');
+    protected onDestroy(): void {
+        if (this._skillAimController !== null) {
+            this._skillAimController.destroy();
+            this._skillAimController = null;
+        }
+        super.onDestroy();
     }
 }

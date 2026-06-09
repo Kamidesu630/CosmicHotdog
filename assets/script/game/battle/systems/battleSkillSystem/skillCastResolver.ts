@@ -79,6 +79,22 @@ export class SkillCastResolver {
     private resolveAimDirectionCast(skillSource: BattleSkillSourceRuntime): BattleSkillCastResult {
         this.readCasterWorldPosition(skillSource, this._centerWorldPosition);
 
+        const skillAimDirection = app.combatData.skillAimDirection;
+        if (skillAimDirection.lengthSqr() > 0) {
+            this._castDirection.set(skillAimDirection);
+            this._castDirection.normalize();
+            this._targetWorldPosition.set(this._centerWorldPosition);
+            this._targetWorldPosition.add(this._castDirection);
+
+            return {
+                centerNode: skillSource.casterNode,
+                centerWorldPosition: this._centerWorldPosition.clone(),
+                targetNode: null,
+                targetWorldPosition: this._targetWorldPosition.clone(),
+                castDirection: this._castDirection.clone(),
+            };
+        }
+
         const joystickDirection = app.combatData.joystickData.joystickDir;
         if (joystickDirection.lengthSqr() <= 0) {
             throw new Error(`[SkillCastResolver] 瞄准方向为空，无法释放技能: skillId=${skillSource.skillRuntime.skillId}`);
