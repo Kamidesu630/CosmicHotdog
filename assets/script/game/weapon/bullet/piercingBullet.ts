@@ -72,6 +72,7 @@ export class PiercingBullet extends bulletBase {
         this.views['fly'].active = true;
         this.views['boom'].active = false;
         this.flyAnim.play();
+        this._syncBulletAnimationPauseState();
     }
 
     /**
@@ -91,6 +92,10 @@ export class PiercingBullet extends bulletBase {
     }
 
     protected update(dt: number) {
+        if (this._isPaused) {
+            return;
+        }
+
         if (!this._isFlying) {
             return;
         }
@@ -191,6 +196,7 @@ export class PiercingBullet extends bulletBase {
         this.views['fly'].active = false;
         this.views['boom'].active = true;
         this.boomAnim.play();
+        this._syncBulletAnimationPauseState();
 
         this.boomAnim.once(Animation.EventType.FINISHED, () => {
             this._recycle();

@@ -2,6 +2,7 @@ import { _decorator, Node, Vec3, view } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EnemySpawnData, SpawnEntryRuntime, SpawnStageRuntime, SpawnWaveRuntime } from './enemySpawnData';
 import app from '../../../../app';
+import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
 const { ccclass } = _decorator;
 
@@ -49,6 +50,12 @@ export class EnemySpawnSystems extends BaseWindow {
     /**调试模式*/
     private debugMode: boolean = true;
 
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
+    /** 是否已经注册暂停事件 */
+    private _isPauseListenerRegistered: boolean = false;
+
     constructor() {
         super();
     }
@@ -59,7 +66,30 @@ export class EnemySpawnSystems extends BaseWindow {
     }
     
     public addListener(data?: any) {
+        this._registerPauseListener();
         this.initSpawnSystems(data);
+    }
+
+    /** 注册暂停事件 */
+    private _registerPauseListener() {
+        this._isPaused = !app.commonModel.gameStatus;
+        if (this._isPauseListenerRegistered) {
+            return;
+        }
+
+        app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this._onGameStart, this);
+        this._isPauseListenerRegistered = true;
+    }
+
+    /** 游戏暂停 */
+    private _onGamePause() {
+        this._isPaused = true;
+    }
+
+    /** 游戏恢复 */
+    private _onGameStart() {
+        this._isPaused = false;
     }
 
     /** 初始化生成系统 */
@@ -120,7 +150,7 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     update(dt: number) {
-        if (!this.isReady || this.isFinished || !app.commonModel.gameStatus) {
+        if (!this.isReady || this.isFinished || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
 
@@ -177,6 +207,7 @@ export class EnemySpawnSystems extends BaseWindow {
         for (let i = 0; i < waveRuntime.spawnEntryList.length; i++) {
             const spawnEntry = waveRuntime.spawnEntryList[i];
             for (let j = 0; j < spawnEntry.count; j++) {
+                await this.waitUntilGameResumed();
                 const enemyId = this.pickEnemyIdByEntry(spawnEntry);
                 const spawnPosition = this.findSpawnWorldPosition(enemyId);
                 if (!spawnPosition) {
@@ -290,6 +321,13 @@ export class EnemySpawnSystems extends BaseWindow {
                 resolve();
             }, 0);
         });
+    }
+
+    /** 等待游戏恢复，避免暂停期间继续刷完整波 */
+    private async waitUntilGameResumed() {
+        while (this._isPaused || !app.commonModel.gameStatus) {
+            await this.waitNextFrame();
+        }
     }
 
     /**调试日志*/

@@ -1,5 +1,7 @@
 import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 
 const { ccclass, property } = _decorator;
 
@@ -34,7 +36,21 @@ export class WeaponBase extends BaseWindow {
     /**当前冷却时间*/
     _time: number = 0;
 
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
+    /** 是否已经注册暂停事件 */
+    private _isPauseListenerRegistered: boolean = false;
+
+    public initUI(data?: any) {
+        super.initUI();
+        this._registerPauseListener();
+    }
+
     public update(dt: number) {
+        if (this._isPaused) {
+            return;
+        }
         this.updateAttackCooldown(dt);
     }
 
@@ -42,11 +58,31 @@ export class WeaponBase extends BaseWindow {
      * 更新攻击冷却（无论是否在战斗状态都持续冷却）
      */
     private updateAttackCooldown(dt: number) {
-
         this._time -= dt;
         if (this._time < 0) {
             this._time = 0; // 避免冷却时间变成负数
         }
+    }
+
+    /** 注册暂停事件 */
+    private _registerPauseListener() {
+        this._isPaused = !app.commonModel.gameStatus;
+        if (this._isPauseListenerRegistered) {
+            return;
+        }
+        app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this._onGameStart, this);
+        this._isPauseListenerRegistered = true;
+    }
+
+    /** 游戏暂停 */
+    private _onGamePause() {
+        this._isPaused = true;
+    }
+
+    /** 游戏恢复 */
+    private _onGameStart() {
+        this._isPaused = false;
     }
 
     /**是否可攻击*/

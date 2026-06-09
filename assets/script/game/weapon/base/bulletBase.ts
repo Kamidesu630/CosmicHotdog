@@ -2,6 +2,8 @@ import { _decorator, Animation } from 'cc';
 import type { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import type { EffectApplyContext } from '../../battle/systems/battleEffectSystem';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 
 const { ccclass } = _decorator;
 
@@ -48,4 +50,60 @@ export class bulletBase extends BaseWindow {
 
     /** 是否初始化完成 */
     public isInit: boolean = false;
+
+    /** 当前是否处于暂停状态 */
+    protected _isPaused: boolean = false;
+
+    /** 是否已经注册暂停事件 */
+    private _isPauseListenerRegistered: boolean = false;
+
+    public initUI(data?: unknown): void {
+        super.initUI();
+        this._registerPauseListener();
+    }
+
+    /** 注册暂停恢复事件 */
+    private _registerPauseListener() {
+        this._isPaused = !app.commonModel.gameStatus;
+        if (this._isPauseListenerRegistered) {
+            this._syncBulletAnimationPauseState();
+            return;
+        }
+
+        app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this._onGameStart, this);
+        this._isPauseListenerRegistered = true;
+        this._syncBulletAnimationPauseState();
+    }
+
+    /** 游戏暂停 */
+    private _onGamePause() {
+        this._isPaused = true;
+        this._syncBulletAnimationPauseState();
+    }
+
+    /** 游戏恢复 */
+    private _onGameStart() {
+        this._isPaused = false;
+        this._syncBulletAnimationPauseState();
+    }
+
+    /** 同步弹丸动画暂停状态 */
+    protected _syncBulletAnimationPauseState() {
+        if (this.flyAnim) {
+            if (this._isPaused) {
+                this.flyAnim.pause();
+            } else {
+                this.flyAnim.resume();
+            }
+        }
+
+        if (this.boomAnim) {
+            if (this._isPaused) {
+                this.boomAnim.pause();
+            } else {
+                this.boomAnim.resume();
+            }
+        }
+    }
 }

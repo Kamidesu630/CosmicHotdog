@@ -209,6 +209,9 @@ export class HeroController extends BaseWindow {
     }
 
     protected update(dt: number) {
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
         this.refreshBaseState();
     }
 

@@ -1,14 +1,12 @@
-import { _decorator, Component, Animation, AnimationClip, SkeletalAnimation, Vec3, tween, sp } from 'cc'; // 修改此处：用 AnimationClip 替代 WrapMode
+import { _decorator, Vec3, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { HeroEventType } from '../hero/heroEvent';
 import { EnemyStats } from './enemyStats';
-import { EnemyController } from './enemyController';
 import { EnemyBrain } from './enemyBrain';
 
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /**
  * EnemyAnimation - 怪物动画控制
@@ -21,6 +19,21 @@ const { ccclass, property } = _decorator;
 export class EnemyAnimation extends BaseWindow {
     /**spine组件实例*/
     private _animationComponent: sp.Skeleton = null;
+
+    /**动画恢复时使用的时间缩放*/
+    private _resumeTimeScale: number = 1;
+
+    /**当前是否处于暂停状态*/
+    private _isPaused: boolean = false;
+
+    /**攻击判定延迟时间*/
+    private _attackTriggerDelaySec: number = 0.5;
+
+    /**是否存在待触发的攻击判定*/
+    private _isAttackPending: boolean = false;
+
+    /**攻击判定累计计时*/
+    private _attackElapsedSec: number = 0;
 
     // 定义动画片段的名称常量，方便管理和修改
 
@@ -67,6 +80,10 @@ export class EnemyAnimation extends BaseWindow {
         this._animationComponent = this.node.getComponent(sp.Skeleton);
         this.unscheduleAllCallbacks();
         this._animationComponent.setCompleteListener(null);
+        this._isAttackPending = false;
+        this._attackElapsedSec = 0;
+        this._isPaused = !app.commonModel.gameStatus;
+        this._resumeTimeScale = 1;
         // this.breathScale();
         if(!this.notificationBoolean){
             app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
@@ -74,6 +91,22 @@ export class EnemyAnimation extends BaseWindow {
             this.notificationBoolean = true;
             this.isInit = true;
         }
+        this._syncAnimationTimeScale();
+    }
+
+    protected update(dt: number) {
+        if (!this._isAttackPending || this._isPaused) {
+            return;
+        }
+
+        this._attackElapsedSec += dt;
+        if (this._attackElapsedSec < this._attackTriggerDelaySec) {
+            return;
+        }
+
+        this._isAttackPending = false;
+        this._attackElapsedSec = 0;
+        this.onAttack();
     }
 
     /**
@@ -81,6 +114,7 @@ export class EnemyAnimation extends BaseWindow {
      */
     public playIdleAnimation() {
         this._animationComponent.setAnimation(1,this.ANIM_IDLE,true);
+        this._syncAnimationTimeScale();
     }
 
     /**
@@ -88,6 +122,7 @@ export class EnemyAnimation extends BaseWindow {
      */
     public playRunAnimation() {
         this._animationComponent.setAnimation(1,this.ANIM_MOVE,true);
+        this._syncAnimationTimeScale();
     }
 
     /**
@@ -96,11 +131,17 @@ export class EnemyAnimation extends BaseWindow {
      */
     public playDeathAnimation(onFinished?: () => void) {
         this._animationComponent.setAnimation(1, this.ANIM_DEATH, false);
+        this._syncAnimationTimeScale();
 
         // 监听完成事件
         this._animationComponent.setCompleteListener((trackEntry: any) => {
-            if (trackEntry.animation?.name === this.ANIM_DEATH) {
-                onFinished?.();
+            if (!trackEntry.animation) {
+                return;
+            }
+            if (trackEntry.animation.name === this.ANIM_DEATH) {
+                if (onFinished) {
+                    onFinished();
+                }
                 this._animationComponent.setCompleteListener(null); // 移除监听
             }
         });
@@ -113,14 +154,19 @@ export class EnemyAnimation extends BaseWindow {
      */
     public playAttackAnimation(onFinished?: () => void) {
         this._animationComponent.setAnimation(1, this.ANIM_ATTACK, false);
-        this.scheduleOnce(() => {
-            this.onAttack();;
-        }, 0.5);
+        this._syncAnimationTimeScale();
+        this._isAttackPending = true;
+        this._attackElapsedSec = 0;
 
         // 监听完成事件
         this._animationComponent.setCompleteListener((trackEntry: any) => {
-            if (trackEntry.animation?.name === this.ANIM_ATTACK) {
-                onFinished?.();
+            if (!trackEntry.animation) {
+                return;
+            }
+            if (trackEntry.animation.name === this.ANIM_ATTACK) {
+                if (onFinished) {
+                    onFinished();
+                }
                 this._animationComponent.setCompleteListener(null); // 移除监听
             }
         });
@@ -146,9 +192,25 @@ export class EnemyAnimation extends BaseWindow {
 
     /**暂停动画*/
     public pauseAnimation() {
+        this._isPaused = true;
+        if (this._animationComponent.timeScale > 0) {
+            this._resumeTimeScale = this._animationComponent.timeScale;
+        }
+        this._animationComponent.timeScale = 0;
     }
 
     /**播放动画*/
     public resumeAnimation() {
+        this._isPaused = false;
+        this._animationComponent.timeScale = this._resumeTimeScale;
+    }
+
+    /**同步当前暂停状态到 spine 播放速度*/
+    private _syncAnimationTimeScale() {
+        if (this._isPaused) {
+            this._animationComponent.timeScale = 0;
+            return;
+        }
+        this._animationComponent.timeScale = this._resumeTimeScale;
     }
 }

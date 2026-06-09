@@ -4,6 +4,7 @@ import { HeroWeapon } from './heroWeapon';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { HeroController } from './heroController';
+import { AppEventType } from '../../../appEventType';
 const { ccclass, property } = _decorator;
 
 /**
@@ -51,6 +52,9 @@ export class HeroBattle extends BaseWindow {
     /** 本轮攻击起手时缓存的目标世界坐标 */
     private _pendingShootWorldPosition: Vec3 = new Vec3();
 
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
 
     constructor(){
         super();
@@ -63,10 +67,26 @@ export class HeroBattle extends BaseWindow {
 
     public addListener(){
         app.notification.on(HeroEventType.HERO_SHOOT_START, this.onShootStart, this);
+        app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
+        this._isPaused = !app.commonModel.gameStatus;
     }
 
     protected update(dt: number) {
+        if (this._isPaused) {
+            return;
+        }
         this.autoTargetLock();
+    }
+
+    /** 游戏暂停 */
+    private onGamePause() {
+        this._isPaused = true;
+    }
+
+    /** 游戏恢复 */
+    private onGameStart() {
+        this._isPaused = false;
     }
 
 
@@ -150,6 +170,10 @@ export class HeroBattle extends BaseWindow {
 
     /** 冷却就绪后请求攻击动画，真正发弹交给动画事件回调 */
     private tryStartAttackAnimation() {
+        if (this._isPaused) {
+            return;
+        }
+
         if (this._isWaitingShootEvent) {
             return;
         }
@@ -172,24 +196,33 @@ export class HeroBattle extends BaseWindow {
 
     /** 攻击动画命中开火帧时，真正执行一次发弹 */
     private async onShootStart(): Promise<void> {
+        if (this._isPaused) {
+            return;
+        }
+
         if (!this._isWaitingShootEvent) {
             return;
         }
 
-        this._isWaitingShootEvent = false;
-
-        let shootResult = false;
-        if (
-            this._pendingShootTarget &&
-            this._pendingShootTarget.isValid &&
-            this._pendingShootTarget.active &&
-            app.combatData.unitRegistrySystem.getUnitByNode(this._pendingShootTarget) !== null
-        ) {
-            shootResult = await this.heroWeaponScript.attackTarget(this._pendingShootTarget);
+        if (this._pendingShootTarget) {
+            if (this._pendingShootTarget.isValid) {
+                if (this._pendingShootTarget.active) {
+                    if (app.combatData.unitRegistrySystem.getUnitByNode(this._pendingShootTarget) !== null) {
+                        await this.heroWeaponScript.attackTarget(this._pendingShootTarget);
+                    } else {
+                        await this.heroWeaponScript.attackWorldPosition(this._pendingShootWorldPosition);
+                    }
+                } else {
+                    await this.heroWeaponScript.attackWorldPosition(this._pendingShootWorldPosition);
+                }
+            } else {
+                await this.heroWeaponScript.attackWorldPosition(this._pendingShootWorldPosition);
+            }
         } else {
-            shootResult = await this.heroWeaponScript.attackWorldPosition(this._pendingShootWorldPosition);
+            await this.heroWeaponScript.attackWorldPosition(this._pendingShootWorldPosition);
         }
 
+        this._isWaitingShootEvent = false;
         this.clearPendingShootData();
     }
 
@@ -227,4 +260,3 @@ export class HeroBattle extends BaseWindow {
         return this._isInBattle;
     }
 }
-

@@ -34,6 +34,12 @@ export class HeroAnimation extends BaseWindow {
     /** spine动画组件 */
     private _animationComponent: sp.Skeleton;
 
+    /** 动画恢复时使用的时间缩放 */
+    private _resumeTimeScale: number = 1;
+
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
     /**特效挂载点*/
     effectPos: Node = null;
 
@@ -47,6 +53,8 @@ export class HeroAnimation extends BaseWindow {
     }
     public addListener(){
         this._animationComponent = this.node.getComponent(sp.Skeleton)!;
+        this._isPaused = !app.commonModel.gameStatus;
+        this._resumeTimeScale = 1;
         this._animationComponent.setEventListener((entry, event) => {
             if (typeof event === 'number') {
                 return;
@@ -60,26 +68,31 @@ export class HeroAnimation extends BaseWindow {
 
         app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
         app.notification.on(AppEventType.GAME_START, this.resumeAnimation, this);
+        this._syncAnimationTimeScale();
     }
 
     /** 播放待机动画 */
     public playIdleAnimation() {
         this._animationComponent.setAnimation(1, this.ANIM_IDLE, true);
+        this._syncAnimationTimeScale();
     }
 
     /** 播放跑动动画 */
     public playRunAnimation() {
         this._animationComponent.setAnimation(1, this.ANIM_RUN, true);
+        this._syncAnimationTimeScale();
     }
 
     /** 播放站立攻击动画 */
     public playAttackAnimation() {
         this._animationComponent.setAnimation(1, this.ANIM_ATTACK, false);
+        this._syncAnimationTimeScale();
     }
 
     /**播放跑步射击动画*/
     public playRunShootAnimation(){
         this._animationComponent.setAnimation(1, this.ANIM_RUN_ATTACK, false);
+        this._syncAnimationTimeScale();
     }
 
     /** 监听 Spine 攻击事件，到开火帧后通知战斗层真正发弹 */
@@ -102,8 +115,10 @@ export class HeroAnimation extends BaseWindow {
         }
 
         const animationName = animation.name;
-        if (animationName !== this.ANIM_ATTACK && animationName !== this.ANIM_RUN_ATTACK) {
-            return;
+        if (animationName !== this.ANIM_ATTACK) {
+            if (animationName !== this.ANIM_RUN_ATTACK) {
+                return;
+            }
         }
 
         const heroController = app.combatData.heroData.node.getComponent(HeroController);
@@ -114,12 +129,26 @@ export class HeroAnimation extends BaseWindow {
 
     /**暂停动画*/
     public pauseAnimation() {
-        // this.anim.paused();
+        this._isPaused = true;
+        if (this._animationComponent.timeScale > 0) {
+            this._resumeTimeScale = this._animationComponent.timeScale;
+        }
+        this._animationComponent.timeScale = 0;
     }
 
     /**播放动画*/
     public resumeAnimation() {
-        // this.anim.resume();
+        this._isPaused = false;
+        this._animationComponent.timeScale = this._resumeTimeScale;
+    }
+
+    /** 同步当前暂停状态到 spine 播放速度 */
+    private _syncAnimationTimeScale() {
+        if (this._isPaused) {
+            this._animationComponent.timeScale = 0;
+            return;
+        }
+        this._animationComponent.timeScale = this._resumeTimeScale;
     }
 
 

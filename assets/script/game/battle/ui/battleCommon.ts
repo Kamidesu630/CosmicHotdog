@@ -1,4 +1,4 @@
-import { _decorator, Button, Label, Node, Sprite } from 'cc';
+import { _decorator, Button, Label, Node, Prefab, Sprite } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -334,6 +334,10 @@ export class BattleCommon extends BaseWindow {
         if (!app.combatData.battleSkillSystem.canManualCast(heroNode, skillId)) {
             return;
         }
+
+        // 暂停局内游戏
+        app.commonModel.gameStatus = false;
+        
         app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId);
         this.refreshSkillCooldown();
     }
@@ -352,5 +356,13 @@ export class BattleCommon extends BaseWindow {
     public updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number) {
         skillSlotRuntime.cooldownSprite.fillRange = coolDown;
         skillSlotRuntime.button.interactable = coolDown <= 0;
+    }
+
+    /**显示可视化技能指示器*/
+    public async showSkillIndicator() {
+        const node = await app.loadResMgr.loadAsset<Prefab>(
+            'prefab/skill/skillType_Line', 
+            Prefab, 
+            'battleCommon');
     }
 }
