@@ -21,65 +21,65 @@ interface SkillSlotRuntime {
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
-    /**金币文本缓存*/
+    /** 金币文本缓存 */
     private _goldText: Label = null;
-    /**经验文本缓存*/
+    /** 经验文本缓存 */
     private _expText: Label = null;
-    /**经验进度条*/
+    /** 经验进度条 */
     private _expProgress: Sprite = null;
-    /**等级文本*/
+    /** 等级文本 */
     private _levelText: Label = null;
 
-    /**金币目标值*/
+    /** 金币目标值 */
     private _targetGold: number = 0;
 
-    /**金币显示值*/
+    /** 金币显示值 */
     private _displayGold: number = 0;
 
-    /**经验目标值*/
+    /** 经验目标值 */
     private _targetExp: number = 0;
 
-    /**经验显示值*/
+    /** 经验显示值 */
     private _displayExp: number = 0;
 
-    /**下一级经验目标值*/
+    /** 下一级经验目标值 */
     private _targetNextLevelExp: number = 1;
 
-    /**下一级经验显示值*/
+    /** 下一级经验显示值 */
     private _displayNextLevelExp: number = 1;
 
-    /**经验条目标进度*/
+    /** 经验条目标进度 */
     private _targetExpProgress: number = 0;
 
-    /**经验条显示进度*/
+    /** 经验条显示进度 */
     private _displayExpProgress: number = 0;
 
-    /**当前等级显示值*/
+    /** 当前等级显示值 */
     private _displayLevel: number = 1;
 
     /** 技能槽运行时列表 */
     private _skillSlotRuntimeList: SkillSlotRuntime[] = [];
 
-    /** 技能槽是否已完成初始化 */
+    /** 技能槽是否已经完成初始化 */
     private _isSkillSlotInitialized: boolean = false;
 
-    /**金币过渡速度*/
+    /** 金币过渡速度 */
     private _goldSmoothSpeed: number = 5;
 
-    /**经验数字过渡速度*/
+    /** 经验数字过渡速度 */
     private _expNumberSmoothSpeed: number = 18;
 
-    /**经验条过渡速度*/
+    /** 经验条过渡速度 */
     private _expBarSmoothSpeed: number = 12;
 
     constructor() {
         super();
-        this.views["gold"] = null;
-        this.views["exp"] = null;
-        this.views["skill"] = null;
+        this.views['gold'] = null;
+        this.views['exp'] = null;
+        this.views['skill'] = null;
     }
 
-    public initUI(data?: any) {
+    public initUI(data?: unknown) {
         super.initUI();
         this.addListener();
     }
@@ -100,10 +100,10 @@ export class BattleCommon extends BaseWindow {
         }
     }
 
-    /**更新金币*/
+    /** 更新金币 */
     public updateGold() {
         if (this._goldText == null) {
-            this._goldText = this.views["gold"].getChildByName('txt').getComponent(Label);
+            this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
             this._targetGold = app.userModel.gold;
             this._displayGold = this._targetGold;
             this.refreshGoldText(this._displayGold);
@@ -112,11 +112,11 @@ export class BattleCommon extends BaseWindow {
         this._targetGold = app.userModel.gold;
     }
 
-    /**更新经验*/
-    public updateExp(experience:number,nextLevelExp:number,level:number) {
+    /** 更新经验 */
+    public updateExp(experience: number, nextLevelExp: number, level: number) {
         if (this._expText == null || this._levelText == null) {
-            this._expText = this.views["exp"].getChildByName('txt').getComponent(Label);
-            this._levelText = this.views["exp"].getChildByName('level').getComponent(Label);
+            this._expText = this.views['exp'].getChildByName('txt').getComponent(Label);
+            this._levelText = this.views['exp'].getChildByName('level').getComponent(Label);
             this._targetExp = experience;
             this._displayExp = experience;
             this._targetNextLevelExp = nextLevelExp;
@@ -141,10 +141,10 @@ export class BattleCommon extends BaseWindow {
         this._targetExpProgress = this.buildExpProgress(experience, nextLevelExp);
     }
 
-    /**更新经验进度条*/
-    public updateExpProgress(fillRange:number) {
+    /** 更新经验进度条 */
+    public updateExpProgress(fillRange: number) {
         if (!this._expProgress) {
-            this._expProgress = this.views["exp"].getChildByName('bar').getComponent(Sprite);
+            this._expProgress = this.views['exp'].getChildByName('bar').getComponent(Sprite);
             this._expProgress.fillRange = fillRange;
             return;
         }
@@ -160,7 +160,7 @@ export class BattleCommon extends BaseWindow {
         this.refreshSkillCooldown();
     }
 
-    /**更新金币过渡*/
+    /** 更新金币过渡 */
     private updateGoldTransition(dt: number) {
         if (this._displayGold === this._targetGold) {
             return;
@@ -175,7 +175,7 @@ export class BattleCommon extends BaseWindow {
         this.refreshGoldText(this._displayGold);
     }
 
-    /**更新经验过渡*/
+    /** 更新经验过渡 */
     private updateExpTransition(dt: number) {
         if (this._displayExp !== this._targetExp) {
             this._displayExp = this.moveDisplayValue(this._displayExp, this._targetExp, dt, this._expNumberSmoothSpeed);
@@ -195,7 +195,7 @@ export class BattleCommon extends BaseWindow {
         }
     }
 
-    /**推进整数显示值*/
+    /** 推进整数显示值 */
     private moveDisplayValue(currentValue: number, targetValue: number, dt: number, smoothSpeed: number) {
         if (currentValue === targetValue) {
             return currentValue;
@@ -216,7 +216,7 @@ export class BattleCommon extends BaseWindow {
         return currentValue - step;
     }
 
-    /**推进进度条显示值*/
+    /** 推进进度条显示值 */
     private moveDisplayProgress(currentValue: number, targetValue: number, dt: number, smoothSpeed: number) {
         const distance = targetValue - currentValue;
         if (Math.abs(distance) <= 0.001) {
@@ -225,22 +225,22 @@ export class BattleCommon extends BaseWindow {
         return currentValue + distance * Math.min(1, dt * smoothSpeed);
     }
 
-    /**刷新金币文本*/
+    /** 刷新金币文本 */
     private refreshGoldText(goldValue: number) {
         this._goldText.string = '' + goldValue;
     }
 
-    /**刷新经验文本*/
+    /** 刷新经验文本 */
     private refreshExpText(experience: number, nextLevelExp: number) {
         this._expText.string = experience + ' / ' + nextLevelExp;
     }
 
-    /**刷新等级文本*/
+    /** 刷新等级文本 */
     private refreshLevelText(level: number) {
         this._levelText.string = 'Lv. ' + level;
     }
 
-    /**构建经验进度值*/
+    /** 构建经验进度值 */
     private buildExpProgress(experience: number, nextLevelExp: number) {
         if (nextLevelExp <= 0) {
             return 0;
@@ -311,7 +311,7 @@ export class BattleCommon extends BaseWindow {
 
     /** 获取技能槽节点列表 */
     private getSkillSlotNodeList() {
-        const skillRoot = this.views["skill"];
+        const skillRoot = this.views['skill'];
         const slotNodeList: Node[] = [];
         for (let i = 0; i < skillRoot.children.length; i++) {
             const child = skillRoot.children[i];
@@ -328,7 +328,7 @@ export class BattleCommon extends BaseWindow {
         return slotNodeList;
     }
 
-    /**释放技能*/
+    /** 释放技能 */
     public releaseSkill(skillId: number) {
         const heroNode = app.combatData.heroData.node;
         if (!app.combatData.battleSkillSystem.canManualCast(heroNode, skillId)) {
@@ -348,8 +348,8 @@ export class BattleCommon extends BaseWindow {
         }
     }
 
-    /**更新可视化技能冷却*/
-    public updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number) { 
+    /** 更新可视化技能冷却 */
+    public updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number) {
         skillSlotRuntime.cooldownSprite.fillRange = coolDown;
         skillSlotRuntime.button.interactable = coolDown <= 0;
     }

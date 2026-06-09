@@ -1,8 +1,10 @@
-import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Component, js, Node, Vec3 } from 'cc';
 import { WeaponBase } from './base/weaponBase';
-import { PrimaryBullet } from './bullet/primaryBullet';
+import './bullet/primaryBullet';
+import './bullet/piercingBullet';
 import app from '../../app';
 import { HeroStats } from '../entity/hero/heroStats';
+import { bulletBase } from './base/bulletBase';
 
 const { ccclass } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
@@ -192,7 +194,7 @@ export class PrimaryWeapon extends WeaponBase {
      * @param shotCombatData 本次发射战斗快照
      */
     private _initializeBulletNode(bulletNode: Node, direction: Vec3, shotCombatData: ShotCombatData) {
-        const bulletScript = bulletNode.getComponent(PrimaryBullet);
+        const bulletScript = this._getBulletScript(bulletNode);
 
         /** 写入基础弹丸数值，供子弹运行时直接使用 */
         bulletScript.poolKey = this.bulletData.key;
@@ -201,6 +203,8 @@ export class PrimaryWeapon extends WeaponBase {
         bulletScript.critDamage = shotCombatData.critDamage;
         bulletScript.flySpeed = this.bulletData.flySpeed;
         bulletScript.flyDistance = this.bulletData.flyDistance;
+        bulletScript.hitRadius = this.bulletData.hitRadius;
+        bulletScript.skillHitId = Number(this.bulletData.skillHitId) | 0;
 
         /** 配置表字段当前使用 damageRang，这里兼容到运行时 damageRange */
         if (this.bulletData.damageRang > 0) {
@@ -211,6 +215,27 @@ export class PrimaryWeapon extends WeaponBase {
 
         /** 调用 2D 子弹初始化接口，开始飞行与命中判定 */
         bulletScript.initBullet(direction,this.campId);
+    }
+
+    /** 按配置读取弹丸脚本 */
+    private _getBulletScript(bulletNode: Node) {
+        const scriptName = String(this.bulletData.scriptName || '').trim();
+        if (!scriptName) {
+            throw new Error(`[PrimaryWeapon] 弹丸配置缺少 scriptName: bulletId=${this.weaponData.useBulletId}, key=${this.bulletData.key}`);
+        }
+
+        const bulletScriptCtor = js.getClassByName(scriptName) as new () => Component;
+        if (!bulletScriptCtor) {
+            throw new Error(`[PrimaryWeapon] 弹丸脚本未注册: scriptName=${scriptName}, bulletKey=${this.bulletData.key}`);
+        }
+
+        const bulletScript = bulletNode.getComponent(bulletScriptCtor) as bulletBase & {
+            initBullet(direction: Vec3, campId: number): void;
+        };
+        if (!bulletScript) {
+            throw new Error(`[PrimaryWeapon] 弹丸节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${this.bulletData.key}`);
+        }
+        return bulletScript;
     }
 
     /** 组装本次发射战斗快照 */

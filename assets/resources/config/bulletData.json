@@ -7,6 +7,18 @@
     "flyDistance": 1500,
     "flySpeed": 750,
     "damageRang": 0,
+    "hitRadius": 20,
     "scriptName": "PrimaryBullet"
+  },
+  "2": {
+    "key": "skill_bullet_1",
+    "name": "测试穿透弹丸",
+    "bundle": "bullet",
+    "prefab": "prefab/bullet_1",
+    "flyDistance": 1500,
+    "flySpeed": 750,
+    "damageRang": 0,
+    "hitRadius": 20,
+    "scriptName": "PiercingBullet"
   }
 }

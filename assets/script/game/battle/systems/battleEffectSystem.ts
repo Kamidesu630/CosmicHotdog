@@ -7,11 +7,8 @@ const { ccclass } = _decorator;
 
 /** 效果执行来源上下文 */
 export interface EffectApplyContext {
-    /** 来源类型 */
     sourceType: string;
-    /** 来源编号 */
     sourceId: number;
-    /** 施法者节点 */
     casterNode: Node;
 }
 
@@ -21,28 +18,18 @@ export class BattleEffectSystem extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: unknown): void {
         super.initUI();
     }
 
-    /**
-     * 执行效果列表
-     * @param effectList 效果运行时列表
-     * - 每一项都是单条 EffectRuntime 效果结构
-     * @param context 效果来源上下文，用于报错定位当前效果来源
-     * @param targetNode 生效目标节点，表示这批效果作用到谁
-     */
+    /** 执行效果列表 */
     public applyEffectList(
-        /** 效果列表 */
         effectList: EffectRuntime[],
-        /** 来源上下文 */
         context: EffectApplyContext,
-        /** 生效目标节点 */
         targetNode: Node,
     ) {
         this.ensureTargetNode(targetNode);
         for (let i = 0; i < effectList.length; i++) {
-            /** 当前效果运行时数据 */
             const effectRuntime = effectList[i];
             this.applySingleEffect(effectRuntime, context, targetNode);
         }
@@ -50,11 +37,8 @@ export class BattleEffectSystem extends BaseWindow {
 
     /** 执行单条效果 */
     private applySingleEffect(
-        /** 当前效果运行时数据 */
         effectRuntime: EffectRuntime,
-        /** 来源上下文 */
         context: EffectApplyContext,
-        /** 生效目标节点 */
         targetNode: Node,
     ) {
         if (effectRuntime.duration > 0) {
@@ -62,12 +46,12 @@ export class BattleEffectSystem extends BaseWindow {
         }
 
         if (effectRuntime.effectKey === 'addGold') {
-            this.applyAddGold(effectRuntime,targetNode);
+            this.applyAddGold(effectRuntime);
             return;
         }
 
         if (effectRuntime.effectKey === 'addExp') {
-            this.applyAddExp(effectRuntime,targetNode);
+            this.applyAddExp(effectRuntime, targetNode);
             return;
         }
 
@@ -76,40 +60,44 @@ export class BattleEffectSystem extends BaseWindow {
             return;
         }
 
+        if (effectRuntime.effectKey === 'damage') {
+            this.applyDamage(effectRuntime, targetNode);
+            return;
+        }
+
         throw new Error(`[BattleEffectSystem] 未处理的效果类型: effectKey=${effectRuntime.effectKey}, sourceType=${context.sourceType}, sourceId=${context.sourceId}`);
     }
 
     /** 执行加金币效果 */
-    private applyAddGold(
-        /** 当前效果运行时数据 */
-        effectRuntime: EffectRuntime,
-        /** 生效目标节点 */
-        targetNode: Node,
-    ) {
-        const nextGold = app.userModel.gold + effectRuntime.value;
-        app.userModel.gold = nextGold;
+    private applyAddGold(effectRuntime: EffectRuntime) {
+        app.userModel.gold = app.userModel.gold + effectRuntime.value;
     }
 
     /** 执行加经验效果 */
-    private applyAddExp(
-        /** 当前效果运行时数据 */
-        effectRuntime: EffectRuntime,
-        /** 生效目标节点 */
-        targetNode: Node,
-    ) {
+    private applyAddExp(effectRuntime: EffectRuntime, targetNode: Node) {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (unitRuntime === null) {
+            throw new Error(`[BattleEffectSystem] 经验效果目标未注册: node=${targetNode.name}`);
+        }
         unitRuntime.stats.updateExperience(effectRuntime.value);
     }
 
     /** 执行回血效果 */
-    private applyAreaHeal(
-        /** 当前效果运行时数据 */
-        effectRuntime: EffectRuntime,
-        /** 生效目标节点 */
-        targetNode: Node,
-    ) {
+    private applyAreaHeal(effectRuntime: EffectRuntime, targetNode: Node) {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (unitRuntime === null) {
+            throw new Error(`[BattleEffectSystem] 回血效果目标未注册: node=${targetNode.name}`);
+        }
         unitRuntime.stats.heal(effectRuntime.value);
+    }
+
+    /** 执行直接伤害效果 */
+    private applyDamage(effectRuntime: EffectRuntime, targetNode: Node) {
+        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (unitRuntime === null) {
+            throw new Error(`[BattleEffectSystem] 伤害效果目标未注册: node=${targetNode.name}`);
+        }
+        unitRuntime.stats.takeDamage(effectRuntime.value);
     }
 
     /** 检查生效目标节点 */
@@ -118,5 +106,4 @@ export class BattleEffectSystem extends BaseWindow {
             throw new Error('[BattleEffectSystem] targetNode 为空');
         }
     }
-
 }

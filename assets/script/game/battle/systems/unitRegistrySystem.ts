@@ -426,6 +426,61 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
+     * 按前向矩形范围扫描子弹沿途目标
+     * @param centerNode 扫描起点节点
+     * @param bulletCampId 子弹所属阵营
+     * @param forwardDirection 子弹当前前进方向，必须已归一化
+     * @param hitLength 向前延伸长度
+     * @param hitWidth 横向宽度
+     */
+    public findTargetsInForwardRectByBullet(
+        centerNode: Node,
+        bulletCampId: number,
+        forwardDirection: Vec3,
+        hitLength: number,
+        hitWidth: number,
+    ) {
+        const centerPosition = centerNode.getWorldPosition();
+        const targetPosition = new Vec3();
+        const result: BattleUnitRuntime[] = [];
+        const halfWidth = hitWidth * 0.5;
+        const rightDirection = new Vec3(-forwardDirection.y, forwardDirection.x, 0);
+
+        const runtimeIterator = this._unitMap.values();
+        for (const targetRuntime of runtimeIterator) {
+            if (targetRuntime.campId === bulletCampId) {
+                continue;
+            }
+
+            if (!targetRuntime.node.active) {
+                continue;
+            }
+
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+
+            const offsetX = targetPosition.x - centerPosition.x;
+            const offsetY = targetPosition.y - centerPosition.y;
+            const forwardDistance = offsetX * forwardDirection.x + offsetY * forwardDirection.y;
+            if (forwardDistance < 0 || forwardDistance > hitLength) {
+                continue;
+            }
+
+            const lateralDistance = Math.abs(offsetX * rightDirection.x + offsetY * rightDirection.y);
+            if (lateralDistance > halfWidth) {
+                continue;
+            }
+
+            result.push(targetRuntime);
+        }
+
+        return result;
+    }
+
+    /**
      * 判断单位是否已注册
      * @param unitId 单位编号
      */

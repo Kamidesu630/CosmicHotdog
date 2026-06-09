@@ -5,13 +5,13 @@ import { BattleSkillCastResult, BattleSkillSourceRuntime, BattleSkillTargetRelat
 
 /** 技能命中解析器 */
 export class SkillHitResolver {
-    /** 受击点世界坐标缓存 */
+    /** 目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
 
     /**
      * 解析命中目标列表
      * @param skillSource 技能来源运行时
-     * @param castResult 技能施法结果
+     * @param castResult 技能目标解析结果
      */
     public resolveHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const hitRuntime = skillSource.skillRuntime.hitRuntime;
@@ -30,13 +30,11 @@ export class SkillHitResolver {
             throw new Error(`[SkillHitResolver] 圆形命中半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
         }
 
-        /** 命中目标节点列表 */
         const targetNodeList: Node[] = [];
-        /** 全部已注册单位 */
         const unitList = app.combatData.unitRegistrySystem.getAllUnits();
         for (let i = 0; i < unitList.length; i++) {
             const unitRuntime = unitList[i];
-            if (!this.matchTargetRelation(skillSource.campId, unitRuntime, targetRelation)) {
+            if (!this.matchTargetRelation(skillSource, unitRuntime, targetRelation)) {
                 continue;
             }
 
@@ -53,12 +51,19 @@ export class SkillHitResolver {
 
     /** 判断目标关系是否匹配 */
     private matchTargetRelation(
-        sourceCampId: number,
+        skillSource: BattleSkillSourceRuntime,
         unitRuntime: BattleUnitRuntime,
         targetRelation: BattleSkillTargetRelation,
     ) {
+        const sourceCampId = skillSource.campId;
         if (targetRelation === BattleSkillTargetRelation.ALLY) {
             return unitRuntime.campId === sourceCampId;
+        }
+        if (targetRelation === BattleSkillTargetRelation.ALLY_EXCEPT_SELF) {
+            if (unitRuntime.campId !== sourceCampId) {
+                return false;
+            }
+            return unitRuntime.node !== skillSource.casterNode;
         }
         if (targetRelation === BattleSkillTargetRelation.ENEMY) {
             return unitRuntime.campId !== sourceCampId;

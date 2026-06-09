@@ -4,15 +4,18 @@
     "triggerId": 2,
     "targetId": 1,
     "hitId": 1,
+    "castId": 1,
     "effectPoolId": 4,
     "castMode": "auto",
-    "targetRelation": "ally"
+    "targetRelation": "allyExceptSelf"
   },
   "2": {
     "name": "贯穿攻击",
     "triggerId": 3,
     "targetId": 5,
     "hitId": 2,
+    "castId": 2,
+    "bulletId": 2,
     "effectPoolId": 5,
     "castMode": "manual",
     "targetRelation": "enemy"

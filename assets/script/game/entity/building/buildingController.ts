@@ -4,6 +4,7 @@ import app from '../../../app';
 import { HospitalBuilding } from './hospitalBuilding';
 import { TurretBuilding } from './turretBuilding';
 import { BuildingMarker } from './buildingMarker';
+import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 const { ccclass } = _decorator;
 
 /**
@@ -97,6 +98,9 @@ export class BuildingController extends BaseWindow {
     public staticBlockSourceId: string = '';
     /** 是否已清理建筑占地 */
     private _hasClearedStaticBlock: boolean = false;
+    /** 建筑单位编号 */
+    private _unitId: number = 0;
+
     constructor(){
         super();
     }
@@ -129,6 +133,7 @@ export class BuildingController extends BaseWindow {
             ...buildingData,
             buildingType: buildingData.type as BuildingType,
         };
+        this._registerBuildingUnit();
         this._initByType();
     }
 
@@ -160,6 +165,29 @@ export class BuildingController extends BaseWindow {
         }
         app.combatData.mapPathfindingSystems.removeStaticBlockBySource(this.staticBlockSourceId);
         this._hasClearedStaticBlock = true;
+    }
+
+    /** 注册建筑到单位系统 */
+    private _registerBuildingUnit() {
+        const runtime = app.combatData.unitRegistrySystem.registerUnit(
+            this.node,
+            BattleUnitType.BUILDING,
+            this.campId,
+            this,
+            null,
+            null,
+            this.node,
+        );
+        this._unitId = runtime.unitId;
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    protected onDestroy(): void {
+        if (this._unitId <= 0) {
+            return;
+        }
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        this._unitId = 0;
     }
 
 } 

@@ -1,26 +1,18 @@
 {
   "1": {
     "castId": 1,
-    "castKey": "self"
+    "castTypeKey": "instant"
   },
   "2": {
     "castId": 2,
-    "castKey": "nearestEnemy"
+    "castTypeKey": "projectile"
   },
   "3": {
     "castId": 3,
-    "castKey": "direction"
+    "castTypeKey": "dash"
   },
   "4": {
     "castId": 4,
-    "castKey": "randomEnemy"
-  },
-  "5": {
-    "castId": 5,
-    "castKey": "aimDirection"
-  },
-  "6": {
-    "castId": 6,
-    "castKey": "targetPosition"
+    "castTypeKey": "area"
   }
 }
