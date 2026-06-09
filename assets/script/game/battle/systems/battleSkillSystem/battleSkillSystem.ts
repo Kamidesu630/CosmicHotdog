@@ -1,5 +1,6 @@
 import { _decorator, Component, js, Node, Vec3 } from 'cc';
 import app from '../../../../app';
+import { AppEventType } from '../../../../appEventType';
 import { SkillRuntime } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EffectApplyContext } from '../battleEffectSystem';
@@ -55,12 +56,19 @@ export class BattleSkillSystem extends BaseWindow {
     /** 技能投射物方向缓存 */
     private _projectileDirection: Vec3 = new Vec3();
 
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
+    /** 是否已经注册暂停事件 */
+    private _isPauseListenerRegistered: boolean = false;
+
     constructor() {
         super();
     }
 
     public initUI(data?: unknown): void {
         super.initUI(data);
+        this._registerPauseListener();
     }
 
     /** 按技能编号注册一个技能来源 */
@@ -150,6 +158,10 @@ export class BattleSkillSystem extends BaseWindow {
     }
 
     protected update(deltaTime: number) {
+        if (this._isPaused || !app.commonModel.gameStatus) {
+            return;
+        }
+
         const runtimeIterator = this._skillSourceMap.values();
         for (const skillSource of runtimeIterator) {
             this._skillTriggerResolver.updateTriggerState(skillSource, deltaTime);
@@ -177,6 +189,37 @@ export class BattleSkillSystem extends BaseWindow {
                 readyCastCount: 0,
             },
         });
+    }
+
+    /** 注册暂停恢复事件 */
+    private _registerPauseListener() {
+        this._isPaused = !app.commonModel.gameStatus;
+        if (this._isPauseListenerRegistered) {
+            return;
+        }
+
+        app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this._onGameStart, this);
+        this._isPauseListenerRegistered = true;
+    }
+
+    /** 游戏暂停 */
+    private _onGamePause() {
+        this._isPaused = true;
+    }
+
+    /** 游戏恢复 */
+    private _onGameStart() {
+        this._isPaused = false;
+    }
+
+    protected onDestroy(): void {
+        if (this._isPauseListenerRegistered) {
+            app.notification.off(AppEventType.GAME_PAUSE, this._onGamePause, this);
+            app.notification.off(AppEventType.GAME_START, this._onGameStart, this);
+            this._isPauseListenerRegistered = false;
+        }
+        super.onDestroy();
     }
 
     /** 执行一次已就绪技能 */

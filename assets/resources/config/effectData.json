@@ -22,5 +22,11 @@
     "effectKey": "damage",
     "value": 50,
     "duration": 0
+  },
+  "5": {
+    "name": "直接伤害",
+    "effectKey": "damage",
+    "value": 5000,
+    "duration": 0
   }
 }

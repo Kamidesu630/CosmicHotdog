@@ -28,5 +28,10 @@
     "effectPoolId ": 5,
     "name": "伤害冲击",
     "effectId": 4
+  },
+  "7": {
+    "effectPoolId ": 6,
+    "name": "伤害冲击MAX",
+    "effectId": 5
   }
 }

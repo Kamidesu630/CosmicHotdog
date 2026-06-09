@@ -7,13 +7,24 @@
   "2": {
     "hitId": 2,
     "hitKey": "line",
-    "length": 400,
-    "width": 170
+    "length": 600,
+    "width": 100
   },
   "3": {
     "hitId": 3,
     "hitKey": "sector",
     "radius": 500,
     "angle": 90
+  },
+  "4": {
+    "hitId": 4,
+    "hitKey": "circle",
+    "radius": 1000
+  },
+  "5": {
+    "hitId": 5,
+    "hitKey": "line",
+    "length": 900,
+    "width": 50
   }
 }

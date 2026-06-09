@@ -1,5 +1,6 @@
 import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../app';
+import { SkillHitRuntime } from '../../../cfg/skillRuntimeData';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
 
@@ -70,6 +71,7 @@ export class PrimaryBullet extends bulletBase {
         this._isHit = false;
         this._isFlying = true;
         this.campId = campId;
+        this._applySkillHitProfileIfNeeded();
     }
 
     protected update(dt: number) {
@@ -186,6 +188,29 @@ export class PrimaryBullet extends bulletBase {
             return this.attack;
         }
         return this.attack * (100 + this.critDamage) / 100;
+    }
+
+    /** 根据技能命中配置修正技能弹丸有效射程 */
+    private _applySkillHitProfileIfNeeded() {
+        const safeSkillHitId = this.skillHitId | 0;
+        if (safeSkillHitId <= 0) {
+            return;
+        }
+
+        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
+        this._applySkillHitProfile(hitRuntime);
+    }
+
+    /** 应用技能命中配置 */
+    private _applySkillHitProfile(hitRuntime: SkillHitRuntime) {
+        if (hitRuntime.hitKey !== 'line') {
+            return;
+        }
+        if (hitRuntime.length <= 0) {
+            throw new Error(`[PrimaryBullet] line 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${hitRuntime.length}`);
+        }
+
+        this.flyDistance = Math.min(this.flyDistance, hitRuntime.length);
     }
 
     /** 回收当前弹丸 */

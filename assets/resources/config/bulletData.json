@@ -20,5 +20,16 @@
     "damageRang": 0,
     "hitRadius": 20,
     "scriptName": "PiercingBullet"
+  },
+  "3": {
+    "key": "skill_bullet_2",
+    "name": "测试爆炸",
+    "bundle": "bullet",
+    "prefab": "prefab/bullet_2",
+    "flyDistance": 1500,
+    "flySpeed": 750,
+    "damageRang": 500,
+    "hitRadius": 20,
+    "scriptName": "PrimaryBullet"
   }
 }

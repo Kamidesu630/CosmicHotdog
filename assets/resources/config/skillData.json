@@ -11,12 +11,23 @@
   },
   "2": {
     "name": "贯穿攻击",
-    "triggerId": 3,
+    "triggerId": 4,
     "targetId": 5,
     "hitId": 2,
     "castId": 2,
     "bulletId": 2,
     "effectPoolId": 5,
+    "castMode": "manual",
+    "targetRelation": "enemy"
+  },
+  "3": {
+    "name": "aoe爆炸攻击",
+    "triggerId": 5,
+    "targetId": 5,
+    "hitId": 4,
+    "castId": 2,
+    "bulletId": 3,
+    "effectPoolId": 6,
     "castMode": "manual",
     "targetRelation": "enemy"
   }
