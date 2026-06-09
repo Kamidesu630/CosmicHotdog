@@ -441,6 +441,30 @@ export class UnitRegistrySystem extends BaseWindow {
         hitWidth: number,
     ) {
         const centerPosition = centerNode.getWorldPosition();
+        return this.findTargetsInForwardRectByWorldPosition(
+            centerPosition,
+            bulletCampId,
+            forwardDirection,
+            hitLength,
+            hitWidth,
+        );
+    }
+
+    /**
+     * 按世界坐标前向矩形范围扫描目标
+     * @param centerWorldPosition 扫描起点世界坐标
+     * @param bulletCampId 子弹所属阵营
+     * @param forwardDirection 前进方向，必须已归一化
+     * @param hitLength 向前延伸长度
+     * @param hitWidth 横向宽度
+     */
+    public findTargetsInForwardRectByWorldPosition(
+        centerWorldPosition: Vec3,
+        bulletCampId: number,
+        forwardDirection: Vec3,
+        hitLength: number,
+        hitWidth: number,
+    ) {
         const targetPosition = new Vec3();
         const result: BattleUnitRuntime[] = [];
         const halfWidth = hitWidth * 0.5;
@@ -462,8 +486,8 @@ export class UnitRegistrySystem extends BaseWindow {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
 
-            const offsetX = targetPosition.x - centerPosition.x;
-            const offsetY = targetPosition.y - centerPosition.y;
+            const offsetX = targetPosition.x - centerWorldPosition.x;
+            const offsetY = targetPosition.y - centerWorldPosition.y;
             const forwardDistance = offsetX * forwardDirection.x + offsetY * forwardDirection.y;
             if (forwardDistance < 0 || forwardDistance > hitLength) {
                 continue;

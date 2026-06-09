@@ -255,6 +255,7 @@ export class BattleSkillSystem extends BaseWindow {
         bulletScript.flyDistance = Number(bulletData.flyDistance);
         bulletScript.hitRadius = Number(bulletData.hitRadius || 0);
         bulletScript.skillHitId = Number(bulletData.skillHitId || skillSource.skillRuntime.hitId || 0);
+        this.alignProjectileFlyDistanceWithSkillHit(bulletScript);
         bulletScript.damageRange = Number(bulletData.damageRang || 0);
         bulletScript.skillEffectList = skillSource.skillRuntime.effectList;
         bulletScript.skillEffectContext = {
@@ -321,6 +322,24 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 技能投射物节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${bulletData.key}`);
         }
         return bulletScript;
+    }
+
+    /** 让技能投射物最大飞行距离与技能命中配置保持一致 */
+    private alignProjectileFlyDistanceWithSkillHit(bulletScript: bulletBase) {
+        const safeSkillHitId = bulletScript.skillHitId | 0;
+        if (safeSkillHitId <= 0) {
+            return;
+        }
+
+        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
+        if (hitRuntime.hitKey !== 'line') {
+            return;
+        }
+        if (hitRuntime.length <= 0) {
+            throw new Error(`[BattleSkillSystem] line 技能命中长度非法: hitId=${hitRuntime.hitId}, length=${hitRuntime.length}`);
+        }
+
+        bulletScript.flyDistance = Math.min(bulletScript.flyDistance, hitRuntime.length);
     }
 
     /** 读取投射物发射世界坐标 */
