@@ -17,11 +17,11 @@
   "4": {
     "triggerId": 4,
     "triggerKey": "activeCast",
-    "value": 10
+    "value": 7
   },
   "5": {
     "triggerId": 5,
     "triggerKey": "activeCast",
-    "value": 20
+    "value": 10
   }
 }

@@ -40,7 +40,7 @@
     "flyDistance": 700,
     "flySpeed": 450,
     "damageRang": 0,
-    "hitRadius": 10,
+    "hitRadius": 15,
     "scriptName": "PrimaryBullet"
   }
 }

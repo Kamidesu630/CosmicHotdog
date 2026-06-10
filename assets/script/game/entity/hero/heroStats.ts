@@ -38,6 +38,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 血条激活节点 */
     public hpUiNode: { node: Node, script: HpBar } = null;
 
+    /** 是否死亡 */
+    private _isDead: boolean = false;
+
     constructor() {
         super();
     }
@@ -148,5 +151,14 @@ export class HeroStats extends BattleAttributeStats {
 
         this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
         this.hpUiNode.script.updateHideTime();
+    }
+
+    /** 血量归零后执行玩家死亡链路 */
+    protected onCurrentHealthZero() {
+        if (this._isDead) {
+            return;
+        }
+        this._isDead = true;
+        app.commonModel.gameStatus = false;
     }
 }
