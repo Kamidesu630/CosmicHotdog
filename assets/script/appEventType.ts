@@ -33,6 +33,8 @@ export enum AppEventType {
     GAME_TOUCH_WINDOW = "GAME_TOUCH_WINDOW",
     /**战斗通用UI窗口*/
     GAME_BATTLE_COMMON_UI_WINDOW = "GAME_BATTLE_COMMON_UI_WINDOW",
+    /**奖励三选一窗口*/
+    GAME_REWARD_THREE_WINDOW = "GAME_REWARD_THREE_WINDOW",
 
 
 

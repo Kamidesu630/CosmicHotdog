@@ -1,6 +1,7 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleCommon } from "../game/battle/ui/battleCommon";
+import { EntrySelectWindow } from "../game/battle/ui/entrySelectWindow";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { StartWindow } from "../game/window/startWindow";
@@ -106,6 +107,14 @@ export class WindowConfig {
             bundleName:"battleCommon",
             script:BattleCommon,
             isPopUpAnim:false,
+        })
+        // 奖励三选一窗口
+        this.addConfig({
+            eventName:AppEventType.GAME_REWARD_THREE_WINDOW,
+            prefabPath:"prefab/window/entrySelectWindow",
+            bundleName:"battleCommon",
+            script:EntrySelectWindow,
+            isPopUpAnim:true,
         })
     }
 }
