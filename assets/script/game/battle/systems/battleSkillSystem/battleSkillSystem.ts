@@ -5,7 +5,7 @@ import { SkillRuntime } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
 import { bulletBase } from '../../../weapon/base/bulletBase';
-import { HeroStats } from '../../../entity/hero/heroStats';
+import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import '../../../weapon/bullet/primaryBullet';
 import '../../../weapon/bullet/piercingBullet';
 import {
@@ -306,9 +306,9 @@ export class BattleSkillSystem extends BaseWindow {
         bulletScript.skillHitId = Number(bulletData.skillHitId || skillSource.skillRuntime.hitId || 0);
         bulletScript.skillHitLength = 0;
         bulletScript.skillHitWidth = 0;
-        this.applyProjectileSkillRangeProfile(bulletScript, casterRuntime.stats as HeroStats);
+        this.applyProjectileSkillRangeProfile(bulletScript, this.getAttributeStats(casterRuntime.stats));
         this.alignProjectileFlyDistanceWithSkillHit(bulletScript);
-        bulletScript.damageRange = this.buildProjectileExplosionRange(Number(bulletData.damageRang || 0), casterRuntime.stats as HeroStats);
+        bulletScript.damageRange = this.buildProjectileExplosionRange(Number(bulletData.damageRang || 0), this.getAttributeStats(casterRuntime.stats));
         bulletScript.skillEffectList = skillSource.skillRuntime.effectList;
         bulletScript.skillEffectContext = {
             sourceType: 'skill',
@@ -396,11 +396,7 @@ export class BattleSkillSystem extends BaseWindow {
     }
 
     /** 应用投射物技能范围快照 */
-    private applyProjectileSkillRangeProfile(bulletScript: bulletBase, heroStats: HeroStats) {
-        if (!(heroStats instanceof HeroStats)) {
-            return;
-        }
-
+    private applyProjectileSkillRangeProfile(bulletScript: bulletBase, attributeStats: BattleAttributeStats) {
         const safeSkillHitId = bulletScript.skillHitId | 0;
         if (safeSkillHitId <= 0) {
             return;
@@ -411,19 +407,16 @@ export class BattleSkillSystem extends BaseWindow {
             return;
         }
 
-        bulletScript.skillHitLength = heroStats.buildSkillRangeValue(hitRuntime.length);
-        bulletScript.skillHitWidth = heroStats.buildSkillRangeValue(hitRuntime.width);
+        bulletScript.skillHitLength = attributeStats.buildSkillRangeValue(hitRuntime.length);
+        bulletScript.skillHitWidth = attributeStats.buildSkillRangeValue(hitRuntime.width);
     }
 
     /** 计算投射物爆炸范围 */
-    private buildProjectileExplosionRange(baseRange: number, heroStats: HeroStats) {
+    private buildProjectileExplosionRange(baseRange: number, attributeStats: BattleAttributeStats) {
         if (baseRange <= 0) {
             return 0;
         }
-        if (!(heroStats instanceof HeroStats)) {
-            return baseRange;
-        }
-        return heroStats.buildSkillRangeValue(baseRange);
+        return attributeStats.buildSkillRangeValue(baseRange);
     }
 
     /** 读取投射物发射世界坐标 */
@@ -492,10 +485,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (!casterRuntime) {
             throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算技能冷却: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
-        if (!(casterRuntime.stats instanceof HeroStats)) {
-            return baseCooldown;
-        }
-        return casterRuntime.stats.buildActiveSkillCooldown(baseCooldown);
+        return this.getAttributeStats(casterRuntime.stats).buildActiveSkillCooldown(baseCooldown);
     }
 
     /** 同步正在冷却中的主动技能时长 */
@@ -509,5 +499,13 @@ export class BattleSkillSystem extends BaseWindow {
 
         const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
         this._skillTriggerResolver.syncActiveCooldownDuration(skillSource, activeCooldownDuration);
+    }
+
+    /** 获取可参与战斗属性计算的数值脚本 */
+    private getAttributeStats(stats: unknown) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error('[BattleSkillSystem] 施法者数值脚本不支持战斗属性计算');
+        }
+        return stats as BattleAttributeStats;
     }
 }

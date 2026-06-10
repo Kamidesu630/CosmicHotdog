@@ -2,7 +2,11 @@ import { _decorator, Node } from 'cc';
 import app from '../../../../app';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { HeroStats, TimedHeroEffectModifiers } from '../../../entity/hero/heroStats';
+import {
+    BattleAttributeStats,
+    TimedAttributeModifiers,
+    createEmptyTimedAttributeModifiers,
+} from '../../../entity/common/battleAttributeStats';
 import { BattleEffect } from './battleEffect';
 
 const { ccclass } = _decorator;
@@ -214,11 +218,8 @@ export class BattleEffectSystem extends BaseWindow {
         if (!targetRuntime) {
             throw new Error(`[BattleEffectSystem] 持续效果目标未注册: effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
         }
-        const heroStats = targetRuntime.stats as HeroStats;
-        if (!(heroStats instanceof HeroStats)) {
-            throw new Error(`[BattleEffectSystem] 持续效果目标不是 HeroStats: effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
-        }
-        const finalDuration = heroStats.buildTimedEffectDuration(effectRuntime.duration);
+        const attributeStats = this.getAttributeStats(targetRuntime.stats, `effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
+        const finalDuration = attributeStats.buildTimedEffectDuration(effectRuntime.duration);
         if (finalDuration <= 0) {
             return;
         }
@@ -290,12 +291,8 @@ export class BattleEffectSystem extends BaseWindow {
                 continue;
             }
 
-            const heroStats = unitRuntime.stats as HeroStats;
-            if (!(heroStats instanceof HeroStats)) {
-                throw new Error(`[BattleEffectSystem] 持续效果目标不是 HeroStats: unitId=${unitId}`);
-            }
-
-            const modifiers = HeroStats.createEmptyTimedEffectModifiers();
+            const attributeStats = this.getAttributeStats(unitRuntime.stats, `unitId=${unitId}`);
+            const modifiers = createEmptyTimedAttributeModifiers();
             for (let effectIndex = 0; effectIndex < this._timedEffectList.length; effectIndex++) {
                 const timedEffect = this._timedEffectList[effectIndex];
                 if (timedEffect.unitId !== unitId) {
@@ -304,12 +301,12 @@ export class BattleEffectSystem extends BaseWindow {
                 this.accumulateTimedEffectModifier(modifiers, timedEffect);
             }
 
-            heroStats.setTimedEffectModifiers(modifiers);
+            attributeStats.setTimedEffectModifiers(modifiers);
         }
     }
 
     /** 汇总单条持续效果 */
-    private accumulateTimedEffectModifier(modifiers: TimedHeroEffectModifiers, timedEffect: TimedEffectInstance) {
+    private accumulateTimedEffectModifier(modifiers: TimedAttributeModifiers, timedEffect: TimedEffectInstance) {
         switch (timedEffect.effectKey) {
             case 'addAttack':
                 modifiers.attackAddValue += timedEffect.value;
@@ -402,5 +399,13 @@ export class BattleEffectSystem extends BaseWindow {
                 modifiers.pickupRadiusAddPercent += timedEffect.value;
                 return;
         }
+    }
+
+    /** 获取可接收属性 buff 的数值脚本 */
+    private getAttributeStats(stats: unknown, errorSuffix: string) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error(`[BattleEffectSystem] 持续效果目标不支持属性系统: ${errorSuffix}`);
+        }
+        return stats as BattleAttributeStats;
     }
 }

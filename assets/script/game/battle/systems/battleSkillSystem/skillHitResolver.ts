@@ -1,7 +1,7 @@
 import { Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BattleUnitRuntime } from '../unitRegistrySystem';
-import { HeroStats } from '../../../entity/hero/heroStats';
+import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import { BattleSkillCastResult, BattleSkillSourceRuntime, BattleSkillTargetRelation } from './battleSkillTypes';
 
 /** 技能命中解析器 */
@@ -215,9 +215,14 @@ export class SkillHitResolver {
         if (!casterRuntime) {
             throw new Error(`[SkillHitResolver] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
-        if (!(casterRuntime.stats instanceof HeroStats)) {
-            return baseValue;
+        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseValue);
+    }
+
+    /** 获取可参与战斗属性计算的数值脚本 */
+    private getAttributeStats(stats: unknown) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error('[SkillHitResolver] 施法者数值脚本不支持技能范围计算');
         }
-        return casterRuntime.stats.buildSkillRangeValue(baseValue);
+        return stats as BattleAttributeStats;
     }
 }

@@ -1,11 +1,10 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
-import { BaseWindow } from '../../../framework/base/baseWindow';
 import { DropItemInitData } from '../../battle/common/dropItem';
-import { EnemyController } from './enemyController';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
-
+import { BattleAttributeStats } from '../common/battleAttributeStats';
+import { EnemyController } from './enemyController';
 
 const { ccclass } = _decorator;
 
@@ -13,110 +12,129 @@ const { ccclass } = _decorator;
  * EnemyStats - 怪物数值/配置
  *
  * 用途
- * - 保存并初始化怪物的移动/追击/攻击/生命/体积/伤害等参数；
- * - 负责怪物血条 UI 的生成与事件联动；
- * - 支持从 data.json 读取预设（区分点击/摇杆模式）。
+ * - 保存并初始化怪物的追击、掉落与显示相关状态；
+ * - 继承通用属性底层，实现与英雄一致的 buff 结算；
+ * - 负责怪物血条、死亡与掉落链路。
  */
-
 @ccclass('EnemyStats')
-export class EnemyStats extends BaseWindow {
+export class EnemyStats extends BattleAttributeStats {
     /** 掉落散落半径 */
     private _dropScatterRadius: number = 70;
 
     /** 掉落出生坐标缓存 */
     private _dropSpawnWorldPosition: Vec3 = new Vec3();
 
-    /**移动速度*/
-    private _speed: number;
+    /** 基础追击范围 */
+    private _baseChaseRange: number = 0;
 
-    /**追击范围*/
-    private _chaseRange: number;
-
-    /**攻击范围*/
-    private _attackRange: number;
-
-    /**攻击间隔（秒）*/
-    private _attackInterval: number;
-
-    /**当前生命值*/
-    private _currentHp: number;
-
-    /**最大生命值*/
-    private maxHealth: number;
-
-    /**碰撞半径*/
-    private _size: number;
-
-    /**伤害*/
-    private _attack: number;
-
-
-    /**状态机脚本*/
+    /** 状态机脚本 */
     enemyController: EnemyController = null;
 
-    /**血条激活节点*/
-    public hpUiNode: {node: Node, script: any} = null;
+    /** 血条激活节点 */
+    public hpUiNode: { node: Node, script: HpBar } = null;
 
-    /**是否已经死亡*/
+    /** 是否已经死亡 */
     private _isDead: boolean = false;
 
-    constructor(){
+    constructor() {
         super();
     }
-        
-    /**
-     * @description: 初始化，由框架自动调用
-     */
-    public initUI(data?: any){
+
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
-    /**初始化各项脚本*/
-    public addListener(){
+
+    /** 初始化各项脚本 */
+    public addListener() {
         this.initEnemyAttribute();
     }
 
-    /**初始化怪物属性*/
+    /** 初始化怪物属性 */
     public initEnemyAttribute() {
         this._isDead = false;
         this.hpUiNode = null;
-        
-        this._speed = this.enemyController.enemyData.speed;
-        this.maxHealth = this.enemyController.enemyData.health;
-        this._attack = this.enemyController.enemyData.attack;
-        this._attackInterval = this.enemyController.enemyData.attackInterval;
-        this._chaseRange = this.enemyController.enemyData.chaseRange;
-        this._attackRange = this.enemyController.enemyData.attackRange;
-        this._size = this.enemyController.enemyData.size;
-
-        this._currentHp = this.maxHealth;
+        this._baseSpeed = this.readEnemyNumber('speed');
+        this._baseMaxHealth = this.readEnemyNumber('health');
+        this._baseAttack = this.readEnemyNumber('attack');
+        this._baseAttackInterval = this.readEnemyNumber('attackInterval');
+        this._baseChaseRange = this.readEnemyNumber('chaseRange');
+        this._baseAttackRange = this.readEnemyNumber('attackRange');
+        this._size = this.readEnemyNumber('size');
+        this._baseCritRate = this.readEnemyOptionalNumber('critRate', 0);
+        this._baseCritDamage = this.readEnemyOptionalNumber('critDamage', 0);
+        this._baseArmor = this.readEnemyOptionalNumber('armor', 0);
+        this._baseSkillRange = this.readEnemyOptionalNumber('skillRange', 0);
+        this._basePickupRadius = this.readEnemyOptionalNumber('pickupRadius', 0);
+        this._resetBattleAttributeState();
+        this._currentHealth = this.maxHealth;
     }
 
-    /**血量更新*/
-    public async takeDamage(damage: number) {
+    /** 受到伤害 */
+    public takeDamage(damage: number) {
+        if (this._isDead) {
+            return;
+        }
+        super.takeDamage(damage);
+    }
+
+    /** 回复生命值 */
+    public heal(amount: number) {
+        if (this._isDead) {
+            return;
+        }
+        super.heal(amount);
+    }
+
+    /** 重置状态 */
+    public resetStats() {
+        this._isDead = false;
+        this.currentHp = this.maxHealth;
+    }
+
+    /** 获取追击范围 */
+    public get chaseRange(): number {
+        return this._baseChaseRange;
+    }
+
+    /** 血量变化后刷新血条 */
+    protected onCurrentHealthChanged() {
+        this.showHpUi();
+    }
+
+    /** 血量归零后执行怪物死亡链路 */
+    protected onCurrentHealthZero() {
+        if (this._isDead) {
+            return;
+        }
+        this._isDead = true;
+
+        if (this.hpUiNode) {
+            const hpUiNode = this.hpUiNode;
+            this.hpUiNode = null;
+            hpUiNode.script.playZeroAndRecycle();
+        }
+
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        this.spawnDeathDrops();
+        this.enemyController.die();
+    }
+
+    /** 显示血条 */
+    private async showHpUi() {
         if (this._isDead) {
             return;
         }
 
-        // 更新血量
-        this.currentHp = this._currentHp - damage;
-    }
-
-    /**显示血条*/
-    private async showHpUi() { 
-        if (this._isDead) {
-            return;
-        }
-
-        if(!this.hpUiNode){
+        if (!this.hpUiNode) {
             const data = {
-            target: this.node,
-            ownerStats: this,
-            type: HpBarType.ENEMY,
-            maxHp: this.maxHealth,
-            curHp: this.currentHp,
-            }
-            const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar',data,app.combatData.worldRoot.uiRoot);
+                target: this.node,
+                ownerStats: this,
+                type: HpBarType.ENEMY,
+                maxHp: this.maxHealth,
+                curHp: this.currentHp,
+            };
+            const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar', data, app.combatData.worldRoot.uiRoot);
 
             if (this._isDead) {
                 hpUiNode.getComponent(HpBar).recycleSelf();
@@ -127,80 +145,11 @@ export class EnemyStats extends BaseWindow {
                 node: hpUiNode,
                 script: hpUiNode.getComponent(HpBar),
             };
-        }
-        else {
-            this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
-            this.hpUiNode.script.updateHideTime();
-        }
-    }
-
-
-    /**更新血量*/
-    set currentHp(val: number) {
-        this._currentHp = Math.max(0, val);
-
-        if (this._currentHp <= 0) {
-            this._isDead = true;
-
-            if (this.hpUiNode) {
-                const hpUiNode = this.hpUiNode;
-                this.hpUiNode = null;
-                hpUiNode.script.playZeroAndRecycle();
-            }
-
-            app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
-            this.spawnDeathDrops();
-            this.enemyController.die();
             return;
         }
 
-        this.showHpUi();
-    }
-
-    /**
-     * 重置状态
-     */
-    public resetStats(){
-        this._isDead = false;
-        this.currentHp = this.maxHealth;
-    }
-    /**
-     * 获取当前血量
-     */
-    public get currentHp(): number {
-        return this._currentHp;
-    }
-    /** 获取速度 */
-    public get speed(): number {
-        return this._speed;
-    }
-    /**
-     * 获取最大血量
-     */
-    public get maxHp(): number {
-        return this.maxHealth;
-    }
-    /**
-     * 获取攻击力
-     */
-    public get attack(): number {
-        return this._attack;
-    }
-    /**获取攻击速度*/
-    public get attackInterval(): number {
-        return this._attackInterval;
-    }
-    /**获取追击范围*/
-    public get chaseRange(): number {
-        return this._chaseRange;
-    }
-    /**获取攻击范围*/
-    public get attackRange(): number {
-        return this._attackRange;
-    }
-    /**获取怪物体积*/
-    public get size(): number {
-        return this._size;
+        this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
+        this.hpUiNode.script.updateHideTime();
     }
 
     /** 生成死亡掉落 */
@@ -331,5 +280,28 @@ export class EnemyStats extends BaseWindow {
             return minValue;
         }
         return minValue + Math.floor(Math.random() * (maxValue - minValue + 1));
+    }
+
+    /** 读取怪物必填数值配置 */
+    private readEnemyNumber(key: string) {
+        const rawValue = this.enemyController.enemyData[key];
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue)) {
+            throw new Error(`[EnemyStats] 怪物数值配置非法: key=${key}, enemy=${this.enemyController.enemyData.name}, value=${rawValue}`);
+        }
+        return numberValue;
+    }
+
+    /** 读取怪物可选数值配置 */
+    private readEnemyOptionalNumber(key: string, defaultValue: number) {
+        const rawValue = this.enemyController.enemyData[key];
+        if (rawValue === undefined || rawValue === null || rawValue === '') {
+            return defaultValue;
+        }
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue)) {
+            throw new Error(`[EnemyStats] 怪物可选数值配置非法: key=${key}, enemy=${this.enemyController.enemyData.name}, value=${rawValue}`);
+        }
+        return numberValue;
     }
 }
