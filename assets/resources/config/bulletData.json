@@ -31,5 +31,16 @@
     "damageRang": 500,
     "hitRadius": 50,
     "scriptName": "PrimaryBullet"
+  },
+  "4": {
+    "key": "bullet_2",
+    "name": "测试弹丸",
+    "bundle": "bullet",
+    "prefab": "prefab/bullet_3",
+    "flyDistance": 700,
+    "flySpeed": 450,
+    "damageRang": 0,
+    "hitRadius": 10,
+    "scriptName": "PrimaryBullet"
   }
 }

@@ -12,7 +12,8 @@
     "chaseRange": 99999,
     "health": 100,
     "size": 25,
-    "dropPoolId": 1
+    "dropPoolId": 1,
+    "useBulletId": 0
   },
   "2": {
     "key": "enemy_2",
@@ -27,6 +28,25 @@
     "chaseRange": 99999,
     "health": 300,
     "size": 25,
-    "dropPoolId": 1
+    "dropPoolId": 1,
+    "useBulletId": 0
+  },
+  "3": {
+    "key": "enemy_3",
+    "name": "测试远程怪物",
+    "bundle": "enemy_3",
+    "prefab": "prefab/enemy",
+    "scriptName": "EnemyController",
+    "speed": 110,
+    "attack": 10,
+    "attackRange": 400,
+    "attackInterval": 1,
+    "chaseRange": 99999,
+    "health": 75,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 4,
+    "bulletNum": 1,
+    "angle": 12
   }
 }

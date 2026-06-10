@@ -1,7 +1,8 @@
-import { _decorator, Vec3, sp } from 'cc';
+import { _decorator, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { EnemyController } from './enemyController';
 import { EnemyStats } from './enemyStats';
 import { EnemyBrain } from './enemyBrain';
 
@@ -54,6 +55,9 @@ export class EnemyAnimation extends BaseWindow {
 
     /**决策脚本（用于获取当前攻击目标）*/
     enemyBrain: EnemyBrain = null;
+
+    /**控制器脚本（用于分发实际攻击）*/
+    enemyController: EnemyController = null;
     
 
     /**监听注册*/
@@ -172,22 +176,9 @@ export class EnemyAnimation extends BaseWindow {
         });
     }
 
-    /**近战用攻击判定*/
+    /**攻击命中帧回调*/
     public onAttack(){
-        // 获取当前攻击目标
-        const attackTarget = this.enemyBrain.attackTarget;
-        const attackPos = this.enemyBrain.attackTargetPosition;
-        const monsterPos = this.node.getWorldPosition();
-        const range = this.enemyStats.attackRange;
-        const distanceVec = new Vec3();
-        Vec3.subtract(distanceVec, attackPos, monsterPos);
-        const dist2 = distanceVec.length();
-
-        if (dist2 < range) {
-            const targetStats = app.combatData.unitRegistrySystem.getUnitByNode(attackTarget);
-            targetStats.stats.takeDamage(this.enemyStats.attack);
-        }
-        return;
+        this.enemyController.executeAttack();
     }
 
     /**暂停动画*/

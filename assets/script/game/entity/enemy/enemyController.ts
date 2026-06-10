@@ -1,14 +1,16 @@
-import { _decorator, Material, Node, SkinnedMeshRenderer } from 'cc';
+import { _decorator } from 'cc';
 import app from '../../../app';
-import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { EnemyAnimation } from './enemyAnimation';
+import { EnemyAttackBase } from './enemyAttackBase';
 import { EnemyBrain } from './enemyBrain';
+import { EnemyMeleeAttack } from './enemyMeleeAttack';
 import { EnemyMove } from './enemyMove';
+import { EnemyRangedAttack } from './enemyRangedAttack';
 import { EnemyStats } from './enemyStats';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /**
  * 怪物状态枚举
@@ -48,6 +50,9 @@ export class EnemyController extends BaseWindow {
 
     /** 数值脚本 */
     public enemyStats: EnemyStats = null;
+
+    /** 攻击脚本 */
+    public enemyAttack: EnemyAttackBase = null;
 
     /** 当前状态 */
     private _status: EnemyStatus = null;
@@ -89,6 +94,7 @@ export class EnemyController extends BaseWindow {
 
         this.enemyAnimation = this.views['enemyAnim'].getComponent(EnemyAnimation) || this.views['enemyAnim'].addComponent(EnemyAnimation);
         this.enemyAnimation.enemyStats = this.enemyStats;
+        this.enemyAnimation.enemyController = this;
 
         this.enemyBrain = this.getComponent(EnemyBrain) || this.node.addComponent(EnemyBrain);
         this.enemyBrain.enemyController = this;
@@ -97,6 +103,10 @@ export class EnemyController extends BaseWindow {
 
         this.enemyMove = this.getComponent(EnemyMove) || this.node.addComponent(EnemyMove);
         this.enemyMove.enemyStats = this.enemyStats;
+
+        this.enemyAttack = this._resolveEnemyAttackComponent();
+        this.enemyAttack.setupAttackContext(this, this.enemyStats, this.enemyBrain);
+        this.enemyAttack.initUI();
         
         this.enemyStats.initUI();
         this.enemyBrain.initUI();
@@ -140,12 +150,16 @@ export class EnemyController extends BaseWindow {
      * @param status 要切换的状态
      */
     public setStatus(status: EnemyStatus) {
-        if (this._isBusy && status !== EnemyStatus.DIE) {
-            return;
+        if (this._isBusy) {
+            if (status !== EnemyStatus.DIE) {
+                return;
+            }
         }
 
-        if (this._status === status && status !== EnemyStatus.ATTACK) {
-            return;
+        if (this._status === status) {
+            if (status !== EnemyStatus.ATTACK) {
+                return;
+            }
         }
 
         this._status = status;
@@ -198,6 +212,11 @@ export class EnemyController extends BaseWindow {
         this.setStatus(EnemyStatus.DIE);
     }
 
+    /** 执行一次攻击 */
+    public executeAttack() {
+        this.enemyAttack.executeAttack();
+    }
+
     /** 怪物回收 */
     public recycle() {
         // app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
@@ -209,6 +228,17 @@ export class EnemyController extends BaseWindow {
 
     protected onDestroy() {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+    }
+
+    /** 根据配置获取敌人攻击组件 */
+    private _resolveEnemyAttackComponent() {
+        const bulletId = Number(this.enemyData.useBulletId);
+        if (Number.isFinite(bulletId)) {
+            if (bulletId > 0) {
+                return this.getComponent(EnemyRangedAttack) || this.node.addComponent(EnemyRangedAttack);
+            }
+        }
+        return this.getComponent(EnemyMeleeAttack) || this.node.addComponent(EnemyMeleeAttack);
     }
 
 }

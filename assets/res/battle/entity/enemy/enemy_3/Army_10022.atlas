@@ -1,0 +1,181 @@
+
+Army_10022.png
+size: 288,520
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Dead
+  rotate: true
+  xy: 283, 435
+  size: 83, 5
+  orig: 83, 5
+  offset: 0, 0
+  index: -1
+Dead1
+  rotate: true
+  xy: 211, 211
+  size: 83, 44
+  orig: 83, 44
+  offset: 0, 0
+  index: -1
+archer1
+  rotate: false
+  xy: 0, 166
+  size: 120, 126
+  orig: 120, 128
+  offset: 0, 0
+  index: -1
+archer10
+  rotate: false
+  xy: 136, 21
+  size: 76, 69
+  orig: 76, 69
+  offset: 0, 0
+  index: -1
+archer12
+  rotate: false
+  xy: 96, 294
+  size: 147, 33
+  orig: 147, 33
+  offset: 0, 0
+  index: -1
+archer15
+  rotate: true
+  xy: 272, 24
+  size: 79, 15
+  orig: 79, 15
+  offset: 0, 0
+  index: -1
+archer16
+  rotate: true
+  xy: 253, 387
+  size: 48, 24
+  orig: 48, 24
+  offset: 0, 0
+  index: -1
+archer16_2
+  rotate: true
+  xy: 253, 435
+  size: 83, 30
+  orig: 83, 30
+  offset: 0, 0
+  index: -1
+archer17
+  rotate: false
+  xy: 211, 197
+  size: 31, 14
+  orig: 31, 14
+  offset: 0, 0
+  index: -1
+archer17_1
+  rotate: true
+  xy: 255, 211
+  size: 31, 25
+  orig: 31, 25
+  offset: 0, 0
+  index: -1
+archer17_8
+  rotate: false
+  xy: 73, 9
+  size: 31, 25
+  orig: 31, 25
+  offset: 0, 0
+  index: -1
+archer18
+  rotate: true
+  xy: 0, 40
+  size: 126, 81
+  orig: 130, 81
+  offset: 3, 0
+  index: -1
+archer19
+  rotate: false
+  xy: 212, 13
+  size: 60, 90
+  orig: 60, 90
+  offset: 0, 0
+  index: -1
+archer3
+  rotate: false
+  xy: 120, 190
+  size: 91, 104
+  orig: 91, 107
+  offset: 0, 3
+  index: -1
+archer3_1
+  rotate: true
+  xy: 81, 34
+  size: 132, 55
+  orig: 132, 55
+  offset: 0, 0
+  index: -1
+archer3_2
+  rotate: true
+  xy: 136, 90
+  size: 100, 67
+  orig: 100, 67
+  offset: 0, 0
+  index: -1
+archer4
+  rotate: false
+  xy: 248, 299
+  size: 40, 73
+  orig: 40, 73
+  offset: 0, 0
+  index: -1
+archer5
+  rotate: true
+  xy: 0, 0
+  size: 40, 73
+  orig: 40, 73
+  offset: 0, 0
+  index: -1
+archer7
+  rotate: false
+  xy: 104, 15
+  size: 18, 19
+  orig: 18, 19
+  offset: 0, 0
+  index: -1
+archer8
+  rotate: false
+  xy: 255, 242
+  size: 30, 26
+  orig: 30, 26
+  offset: 0, 0
+  index: -1
+erduo
+  rotate: false
+  xy: 255, 268
+  size: 31, 31
+  orig: 31, 31
+  offset: 0, 0
+  index: -1
+jiantong
+  rotate: true
+  xy: 203, 103
+  size: 87, 85
+  orig: 87, 85
+  offset: 0, 0
+  index: -1
+maozi
+  rotate: false
+  xy: 96, 372
+  size: 157, 146
+  orig: 157, 146
+  offset: 0, 0
+  index: -1
+wuqi
+  rotate: false
+  xy: 0, 292
+  size: 96, 226
+  orig: 96, 226
+  offset: 0, 0
+  index: -1
+yingzi
+  rotate: false
+  xy: 96, 327
+  size: 152, 45
+  orig: 152, 45
+  offset: 0, 0
+  index: -1
