@@ -360,6 +360,39 @@ export class HeroStats extends BaseWindow {
         }
     }
 
+    /** 计算持续效果最终持续时间 */
+    public buildTimedEffectDuration(baseDuration: number) {
+        return Math.max(
+            0,
+            this._applyPercentBonus(
+                baseDuration,
+                this._durationAddValue + this._timedEffectModifiers.durationAddValue,
+                this._durationAddPercent + this._timedEffectModifiers.durationAddPercent,
+            ),
+        );
+    }
+
+    /** 计算技能范围最终数值 */
+    public buildSkillRangeValue(baseValue: number) {
+        return Math.max(
+            0,
+            this._applyPercentBonus(
+                baseValue,
+                this._skillRangeAddValue + this._timedEffectModifiers.skillRangeAddValue,
+                this._skillRangeAddPercent + this._timedEffectModifiers.skillRangeAddPercent,
+            ),
+        );
+    }
+
+    /** 计算主动技能最终冷却时间 */
+    public buildActiveSkillCooldown(baseCooldown: number) {
+        const finalCooldown = baseCooldown
+            - this._coolDownReduce
+            - this._timedEffectModifiers.coolDownReduceAddValue
+            - baseCooldown * (this._coolDownReducePercent + this._timedEffectModifiers.coolDownReduceAddPercent) / 100;
+        return Math.max(0, finalCooldown);
+    }
+
     /**
      * 更新血量（发出血量更新事件通知 UI 层）
      */

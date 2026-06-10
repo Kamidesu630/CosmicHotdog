@@ -5,6 +5,7 @@ import './bullet/piercingBullet';
 import app from '../../app';
 import { HeroStats } from '../entity/hero/heroStats';
 import { bulletBase } from './base/bulletBase';
+import { SkillHitRuntime } from '../../cfg/skillRuntimeData';
 
 const { ccclass } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
@@ -205,16 +206,39 @@ export class PrimaryWeapon extends WeaponBase {
         bulletScript.flyDistance = this.bulletData.flyDistance;
         bulletScript.hitRadius = this.bulletData.hitRadius;
         bulletScript.skillHitId = Number(this.bulletData.skillHitId) | 0;
+        bulletScript.skillHitLength = 0;
+        bulletScript.skillHitWidth = 0;
 
         /** 配置表字段当前使用 damageRang，这里兼容到运行时 damageRange */
         if (this.bulletData.damageRang > 0) {
-            bulletScript.damageRange = this.bulletData.damageRang;
+            bulletScript.damageRange = this.entityProperty.buildSkillRangeValue(this.bulletData.damageRang);
         } else {
             bulletScript.damageRange = 0;
         }
+        this._applyBulletSkillRangeProfile(bulletScript);
 
         /** 调用 2D 子弹初始化接口，开始飞行与命中判定 */
         bulletScript.initBullet(direction,this.campId);
+    }
+
+    /** 应用弹丸技能范围快照 */
+    private _applyBulletSkillRangeProfile(bulletScript: bulletBase) {
+        const safeSkillHitId = bulletScript.skillHitId | 0;
+        if (safeSkillHitId <= 0) {
+            return;
+        }
+
+        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
+        this._fillBulletSkillRangeSnapshot(bulletScript, hitRuntime);
+    }
+
+    /** 填充弹丸 rect 命中范围快照 */
+    private _fillBulletSkillRangeSnapshot(bulletScript: bulletBase, hitRuntime: SkillHitRuntime) {
+        if (hitRuntime.hitKey !== 'rect') {
+            return;
+        }
+        bulletScript.skillHitLength = this.entityProperty.buildSkillRangeValue(hitRuntime.length);
+        bulletScript.skillHitWidth = this.entityProperty.buildSkillRangeValue(hitRuntime.width);
     }
 
     /** 按配置读取弹丸脚本 */

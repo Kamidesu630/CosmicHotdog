@@ -3,6 +3,7 @@ import { SkillRuntime } from '../../../../cfg/skillRuntimeData';
 
 /** 技能目标关系 */
 export enum BattleSkillTargetRelation {
+    SELF = 'self',
     ALLY = 'ally',
     ALLY_EXCEPT_SELF = 'allyExceptSelf',
     ENEMY = 'enemy',
@@ -27,6 +28,7 @@ export interface BattleSkillTriggerState {
     elapsedTime: number;
     killEnemyCount: number;
     readyCastCount: number;
+    activeCooldownDuration: number;
 }
 
 /** 技能来源注册参数 */

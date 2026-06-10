@@ -5,6 +5,7 @@ import { SkillRuntime } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
 import { bulletBase } from '../../../weapon/base/bulletBase';
+import { HeroStats } from '../../../entity/hero/heroStats';
 import '../../../weapon/bullet/primaryBullet';
 import '../../../weapon/bullet/piercingBullet';
 import {
@@ -125,6 +126,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (skillSource.skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
             throw new Error(`[BattleSkillSystem] 当前技能不是手动施法模式: skillId=${skillId}, castMode=${skillSource.skillRuntime.castMode}`);
         }
+        this.syncActiveSkillCooldown(skillSource);
         return this._skillTriggerResolver.getManualCooldownProgress(skillSource);
     }
 
@@ -152,6 +154,7 @@ export class BattleSkillSystem extends BaseWindow {
                 elapsedTime: 0,
                 killEnemyCount: 0,
                 readyCastCount: 1,
+                activeCooldownDuration: 0,
             },
         };
         void this.castReadySkill(tempSkillSource);
@@ -164,6 +167,7 @@ export class BattleSkillSystem extends BaseWindow {
 
         const runtimeIterator = this._skillSourceMap.values();
         for (const skillSource of runtimeIterator) {
+            this.syncActiveSkillCooldown(skillSource);
             this._skillTriggerResolver.updateTriggerState(skillSource, deltaTime);
             if (skillSource.skillRuntime.castMode !== BattleSkillCastMode.AUTO) {
                 continue;
@@ -187,6 +191,7 @@ export class BattleSkillSystem extends BaseWindow {
                 elapsedTime: 0,
                 killEnemyCount: 0,
                 readyCastCount: 0,
+                activeCooldownDuration: 0,
             },
         });
     }
@@ -225,7 +230,8 @@ export class BattleSkillSystem extends BaseWindow {
     /** 执行一次已就绪技能 */
     private async castReadySkill(skillSource: BattleSkillSourceRuntime) {
         const castResult = this._skillCastResolver.resolveCastResult(skillSource);
-        this._skillTriggerResolver.consumeReadyCast(skillSource);
+        const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
+        this._skillTriggerResolver.consumeReadyCast(skillSource, activeCooldownDuration);
         if (castResult === null) {
             return;
         }
@@ -298,8 +304,11 @@ export class BattleSkillSystem extends BaseWindow {
         bulletScript.flyDistance = Number(bulletData.flyDistance);
         bulletScript.hitRadius = Number(bulletData.hitRadius || 0);
         bulletScript.skillHitId = Number(bulletData.skillHitId || skillSource.skillRuntime.hitId || 0);
+        bulletScript.skillHitLength = 0;
+        bulletScript.skillHitWidth = 0;
+        this.applyProjectileSkillRangeProfile(bulletScript, casterRuntime.stats as HeroStats);
         this.alignProjectileFlyDistanceWithSkillHit(bulletScript);
-        bulletScript.damageRange = Number(bulletData.damageRang || 0);
+        bulletScript.damageRange = this.buildProjectileExplosionRange(Number(bulletData.damageRang || 0), casterRuntime.stats as HeroStats);
         bulletScript.skillEffectList = skillSource.skillRuntime.effectList;
         bulletScript.skillEffectContext = {
             sourceType: 'skill',
@@ -375,14 +384,46 @@ export class BattleSkillSystem extends BaseWindow {
         }
 
         const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
-        if (hitRuntime.hitKey !== 'line') {
+        if (hitRuntime.hitKey !== 'rect') {
             return;
         }
-        if (hitRuntime.length <= 0) {
-            throw new Error(`[BattleSkillSystem] line 技能命中长度非法: hitId=${hitRuntime.hitId}, length=${hitRuntime.length}`);
+        const hitLength = bulletScript.skillHitLength > 0 ? bulletScript.skillHitLength : hitRuntime.length;
+        if (hitLength <= 0) {
+            throw new Error(`[BattleSkillSystem] rect 技能命中长度非法: hitId=${hitRuntime.hitId}, length=${hitLength}`);
         }
 
-        bulletScript.flyDistance = Math.min(bulletScript.flyDistance, hitRuntime.length);
+        bulletScript.flyDistance = Math.min(bulletScript.flyDistance, hitLength);
+    }
+
+    /** 应用投射物技能范围快照 */
+    private applyProjectileSkillRangeProfile(bulletScript: bulletBase, heroStats: HeroStats) {
+        if (!(heroStats instanceof HeroStats)) {
+            return;
+        }
+
+        const safeSkillHitId = bulletScript.skillHitId | 0;
+        if (safeSkillHitId <= 0) {
+            return;
+        }
+
+        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
+        if (hitRuntime.hitKey !== 'rect') {
+            return;
+        }
+
+        bulletScript.skillHitLength = heroStats.buildSkillRangeValue(hitRuntime.length);
+        bulletScript.skillHitWidth = heroStats.buildSkillRangeValue(hitRuntime.width);
+    }
+
+    /** 计算投射物爆炸范围 */
+    private buildProjectileExplosionRange(baseRange: number, heroStats: HeroStats) {
+        if (baseRange <= 0) {
+            return 0;
+        }
+        if (!(heroStats instanceof HeroStats)) {
+            return baseRange;
+        }
+        return heroStats.buildSkillRangeValue(baseRange);
     }
 
     /** 读取投射物发射世界坐标 */
@@ -434,5 +475,39 @@ export class BattleSkillSystem extends BaseWindow {
             return;
         }
         throw new Error(`[BattleSkillSystem] 未支持的施法模式: skillId=${skillRuntime.skillId}, castMode=${skillRuntime.castMode}`);
+    }
+
+    /** 计算本次主动技能释放后的冷却时长 */
+    private buildActiveSkillCooldown(skillSource: BattleSkillSourceRuntime) {
+        const triggerRuntime = skillSource.skillRuntime.triggerRuntime;
+        const baseCooldown = triggerRuntime.value;
+        if (triggerRuntime.triggerKey !== 'activeCast') {
+            return 0;
+        }
+        if (baseCooldown <= 0) {
+            return 0;
+        }
+
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (!casterRuntime) {
+            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算技能冷却: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        if (!(casterRuntime.stats instanceof HeroStats)) {
+            return baseCooldown;
+        }
+        return casterRuntime.stats.buildActiveSkillCooldown(baseCooldown);
+    }
+
+    /** 同步正在冷却中的主动技能时长 */
+    private syncActiveSkillCooldown(skillSource: BattleSkillSourceRuntime) {
+        if (skillSource.skillRuntime.triggerRuntime.triggerKey !== 'activeCast') {
+            return;
+        }
+        if (skillSource.triggerState.readyCastCount > 0) {
+            return;
+        }
+
+        const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
+        this._skillTriggerResolver.syncActiveCooldownDuration(skillSource, activeCooldownDuration);
     }
 }

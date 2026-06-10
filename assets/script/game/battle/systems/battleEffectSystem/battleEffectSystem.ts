@@ -214,12 +214,20 @@ export class BattleEffectSystem extends BaseWindow {
         if (!targetRuntime) {
             throw new Error(`[BattleEffectSystem] 持续效果目标未注册: effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
         }
+        const heroStats = targetRuntime.stats as HeroStats;
+        if (!(heroStats instanceof HeroStats)) {
+            throw new Error(`[BattleEffectSystem] 持续效果目标不是 HeroStats: effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
+        }
+        const finalDuration = heroStats.buildTimedEffectDuration(effectRuntime.duration);
+        if (finalDuration <= 0) {
+            return;
+        }
 
         this._timedEffectList.push({
             unitId: targetRuntime.unitId,
             effectKey: effectRuntime.effectKey,
             value: effectRuntime.value,
-            remainingDuration: effectRuntime.duration,
+            remainingDuration: finalDuration,
         });
 
         const dirtyUnitIdSet: Set<number> = new Set();

@@ -1,12 +1,19 @@
 import { Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BattleUnitRuntime } from '../unitRegistrySystem';
+import { HeroStats } from '../../../entity/hero/heroStats';
 import { BattleSkillCastResult, BattleSkillSourceRuntime, BattleSkillTargetRelation } from './battleSkillTypes';
 
 /** 技能命中解析器 */
 export class SkillHitResolver {
     /** 目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
+
+    /** 技能命中矩形方向右向量缓存 */
+    private _rightDirection: Vec3 = new Vec3();
+
+    /** 技能命中目标方向缓存 */
+    private _targetDirection: Vec3 = new Vec3();
 
     /**
      * 解析命中目标列表
@@ -18,6 +25,15 @@ export class SkillHitResolver {
         if (hitRuntime.hitKey === 'circle') {
             return this.resolveCircleHitTargetList(skillSource, castResult);
         }
+        if (hitRuntime.hitKey === 'rect') {
+            return this.resolveRectHitTargetList(skillSource, castResult);
+        }
+        if (hitRuntime.hitKey === 'sector') {
+            return this.resolveSectorHitTargetList(skillSource, castResult);
+        }
+        if (hitRuntime.hitKey === 'point') {
+            return this.resolvePointHitTargetList(skillSource, castResult);
+        }
 
         throw new Error(`[SkillHitResolver] 未处理的命中类型: hitKey=${hitRuntime.hitKey}, skillId=${skillSource.skillRuntime.skillId}`);
     }
@@ -25,7 +41,7 @@ export class SkillHitResolver {
     /** 解析圆形命中目标列表 */
     private resolveCircleHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
-        const hitRadius = skillSource.skillRuntime.hitRuntime.radius;
+        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
         if (hitRadius <= 0) {
             throw new Error(`[SkillHitResolver] 圆形命中半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
         }
@@ -49,6 +65,116 @@ export class SkillHitResolver {
         return targetNodeList;
     }
 
+    /** 解析矩形命中目标列表 */
+    private resolveRectHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
+        const hitLength = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.length);
+        const hitWidth = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.width);
+        if (hitLength <= 0) {
+            throw new Error(`[SkillHitResolver] 矩形命中长度必须大于0: skillId=${skillSource.skillRuntime.skillId}, length=${hitLength}`);
+        }
+        if (hitWidth <= 0) {
+            throw new Error(`[SkillHitResolver] 矩形命中宽度必须大于0: skillId=${skillSource.skillRuntime.skillId}, width=${hitWidth}`);
+        }
+        if (castResult.castDirection.lengthSqr() <= 0) {
+            throw new Error(`[SkillHitResolver] 矩形命中方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+        }
+
+        const halfWidth = hitWidth * 0.5;
+        this._rightDirection.set(-castResult.castDirection.y, castResult.castDirection.x, 0);
+
+        const targetNodeList: Node[] = [];
+        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
+        for (let i = 0; i < unitList.length; i++) {
+            const unitRuntime = unitList[i];
+            if (!this.matchTargetRelation(skillSource, unitRuntime, targetRelation)) {
+                continue;
+            }
+
+            this.readUnitWorldPosition(unitRuntime, this._targetWorldPosition);
+            const offsetX = this._targetWorldPosition.x - castResult.centerWorldPosition.x;
+            const offsetY = this._targetWorldPosition.y - castResult.centerWorldPosition.y;
+            const forwardDistance = offsetX * castResult.castDirection.x + offsetY * castResult.castDirection.y;
+            if (forwardDistance < 0 || forwardDistance > hitLength) {
+                continue;
+            }
+
+            const lateralDistance = Math.abs(offsetX * this._rightDirection.x + offsetY * this._rightDirection.y);
+            if (lateralDistance > halfWidth) {
+                continue;
+            }
+
+            targetNodeList.push(unitRuntime.node);
+        }
+        return targetNodeList;
+    }
+
+    /** 解析点命中目标列表 */
+    private resolvePointHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        const targetNode = castResult.targetNode;
+        if (targetNode === null) {
+            throw new Error(`[SkillHitResolver] point 命中需要明确目标节点: skillId=${skillSource.skillRuntime.skillId}`);
+        }
+
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (!targetRuntime) {
+            throw new Error(`[SkillHitResolver] point 命中目标未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${targetNode.name}`);
+        }
+
+        const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
+        if (!this.matchTargetRelation(skillSource, targetRuntime, targetRelation)) {
+            throw new Error(`[SkillHitResolver] point 命中目标关系不匹配: skillId=${skillSource.skillRuntime.skillId}, targetNode=${targetNode.name}, targetRelation=${targetRelation}`);
+        }
+
+        return [targetNode];
+    }
+
+    /** 解析扇形命中目标列表 */
+    private resolveSectorHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
+        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
+        const hitAngle = skillSource.skillRuntime.hitRuntime.angle;
+        if (hitRadius <= 0) {
+            throw new Error(`[SkillHitResolver] 扇形命中半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
+        }
+        if (hitAngle <= 0) {
+            throw new Error(`[SkillHitResolver] 扇形命中角度必须大于0: skillId=${skillSource.skillRuntime.skillId}, angle=${hitAngle}`);
+        }
+        if (castResult.castDirection.lengthSqr() <= 0) {
+            throw new Error(`[SkillHitResolver] 扇形命中方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+        }
+
+        const cosHalfAngle = Math.cos(hitAngle * 0.5 * Math.PI / 180);
+        const targetNodeList: Node[] = [];
+        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
+        for (let i = 0; i < unitList.length; i++) {
+            const unitRuntime = unitList[i];
+            if (!this.matchTargetRelation(skillSource, unitRuntime, targetRelation)) {
+                continue;
+            }
+
+            this.readUnitWorldPosition(unitRuntime, this._targetWorldPosition);
+            Vec3.subtract(this._targetDirection, this._targetWorldPosition, castResult.centerWorldPosition);
+            const distance = this._targetDirection.length();
+            if (distance > hitRadius) {
+                continue;
+            }
+            if (distance <= 0) {
+                targetNodeList.push(unitRuntime.node);
+                continue;
+            }
+
+            this._targetDirection.normalize();
+            const dotValue = Vec3.dot(this._targetDirection, castResult.castDirection);
+            if (dotValue < cosHalfAngle) {
+                continue;
+            }
+
+            targetNodeList.push(unitRuntime.node);
+        }
+        return targetNodeList;
+    }
+
     /** 判断目标关系是否匹配 */
     private matchTargetRelation(
         skillSource: BattleSkillSourceRuntime,
@@ -56,6 +182,9 @@ export class SkillHitResolver {
         targetRelation: BattleSkillTargetRelation,
     ) {
         const sourceCampId = skillSource.campId;
+        if (targetRelation === BattleSkillTargetRelation.SELF) {
+            return unitRuntime.node === skillSource.casterNode;
+        }
         if (targetRelation === BattleSkillTargetRelation.ALLY) {
             return unitRuntime.campId === sourceCampId;
         }
@@ -78,5 +207,17 @@ export class SkillHitResolver {
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, out);
+    }
+
+    /** 计算技能范围最终值 */
+    private buildSkillRangeValue(skillSource: BattleSkillSourceRuntime, baseValue: number) {
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (!casterRuntime) {
+            throw new Error(`[SkillHitResolver] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        if (!(casterRuntime.stats instanceof HeroStats)) {
+            return baseValue;
+        }
+        return casterRuntime.stats.buildSkillRangeValue(baseValue);
     }
 }

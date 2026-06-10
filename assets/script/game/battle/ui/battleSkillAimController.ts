@@ -352,10 +352,13 @@ export class BattleSkillAimController {
 
     /** 根据命中配置选择指示器对象池键 */
     private buildIndicatorPoolKey(hitRuntime: SkillHitRuntime) {
-        if (hitRuntime.hitKey === 'line') {
+        if (hitRuntime.hitKey === 'rect') {
             return 'skillType_Line';
         }
         if (hitRuntime.hitKey === 'circle') {
+            return 'skillType_Circle';
+        }
+        if (hitRuntime.hitKey === 'point') {
             return 'skillType_Circle';
         }
         throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: hitKey=${hitRuntime.hitKey}`);
@@ -363,9 +366,9 @@ export class BattleSkillAimController {
 
     /** 应用指示器尺寸 */
     private applyIndicatorSize(hitRuntime: SkillHitRuntime, indicatorView: ShowSkillIndicator) {
-        if (hitRuntime.hitKey === 'line') {
+        if (hitRuntime.hitKey === 'rect') {
             if (hitRuntime.length <= 0 || hitRuntime.width <= 0) {
-                throw new Error(`[BattleSkillAimController] 直线技能指示器尺寸非法: hitId=${hitRuntime.hitId}`);
+                throw new Error(`[BattleSkillAimController] 矩形技能指示器尺寸非法: hitId=${hitRuntime.hitId}`);
             }
             indicatorView.setSize(hitRuntime.length, hitRuntime.width);
             return;
@@ -377,6 +380,11 @@ export class BattleSkillAimController {
             }
             const diameter = hitRuntime.radius * 2;
             indicatorView.setSize(diameter, diameter);
+            return;
+        }
+
+        if (hitRuntime.hitKey === 'point') {
+            indicatorView.setSize(80, 80);
             return;
         }
 

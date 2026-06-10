@@ -38,11 +38,25 @@ export class SkillTriggerResolver {
     }
 
     /** 消耗一次可释放次数 */
-    public consumeReadyCast(skillSource: BattleSkillSourceRuntime) {
+    public consumeReadyCast(skillSource: BattleSkillSourceRuntime, activeCooldownDuration: number) {
         if (skillSource.triggerState.readyCastCount <= 0) {
             throw new Error(`[SkillTriggerResolver] 技能可释放次数不足: skillId=${skillSource.skillRuntime.skillId}`);
         }
         skillSource.triggerState.readyCastCount -= 1;
+        if (skillSource.skillRuntime.triggerRuntime.triggerKey !== 'activeCast') {
+            return;
+        }
+
+        skillSource.triggerState.elapsedTime = 0;
+        if (skillSource.triggerState.readyCastCount > 0) {
+            skillSource.triggerState.activeCooldownDuration = 0;
+            return;
+        }
+
+        skillSource.triggerState.activeCooldownDuration = activeCooldownDuration;
+        if (activeCooldownDuration <= 0) {
+            skillSource.triggerState.readyCastCount += 1;
+        }
     }
 
     /** 获取手动技能当前冷却遮罩进度，0 表示冷却完成 */
@@ -55,9 +69,9 @@ export class SkillTriggerResolver {
             return 0;
         }
 
-        const cooldownSec = triggerRuntime.value;
+        const cooldownSec = this.readCurrentActiveCooldown(skillSource);
         if (cooldownSec <= 0) {
-            throw new Error(`[SkillTriggerResolver] 主动触发冷却必须大于0: skillId=${skillSource.skillRuntime.skillId}, value=${cooldownSec}`);
+            return 0;
         }
 
         const progress = (cooldownSec - skillSource.triggerState.elapsedTime) / cooldownSec;
@@ -70,11 +84,44 @@ export class SkillTriggerResolver {
         return progress;
     }
 
+    /** 同步主动技能当前冷却时长，并按进度比例重算已流逝时间 */
+    public syncActiveCooldownDuration(skillSource: BattleSkillSourceRuntime, nextCooldownDuration: number) {
+        const triggerRuntime = skillSource.skillRuntime.triggerRuntime;
+        if (triggerRuntime.triggerKey !== 'activeCast') {
+            return;
+        }
+        if (skillSource.triggerState.readyCastCount > 0) {
+            skillSource.triggerState.activeCooldownDuration = 0;
+            skillSource.triggerState.elapsedTime = 0;
+            return;
+        }
+
+        const previousCooldownDuration = this.readCurrentActiveCooldown(skillSource);
+        skillSource.triggerState.activeCooldownDuration = nextCooldownDuration;
+        if (nextCooldownDuration <= 0) {
+            skillSource.triggerState.readyCastCount += 1;
+            skillSource.triggerState.elapsedTime = 0;
+            skillSource.triggerState.activeCooldownDuration = 0;
+            return;
+        }
+        if (previousCooldownDuration <= 0) {
+            skillSource.triggerState.elapsedTime = 0;
+            return;
+        }
+
+        skillSource.triggerState.elapsedTime = skillSource.triggerState.elapsedTime * nextCooldownDuration / previousCooldownDuration;
+    }
+
     /** 推进主动冷却触发 */
     private updateActiveCastTrigger(skillSource: BattleSkillSourceRuntime, deltaTime: number) {
-        const triggerRuntime = skillSource.skillRuntime.triggerRuntime;
+        if (skillSource.triggerState.readyCastCount > 0) {
+            skillSource.triggerState.elapsedTime = 0;
+            skillSource.triggerState.activeCooldownDuration = 0;
+            return;
+        }
+
         skillSource.triggerState.elapsedTime += deltaTime;
-        const cooldownSec = triggerRuntime.value;
+        const cooldownSec = this.readCurrentActiveCooldown(skillSource);
         if (cooldownSec <= 0) {
             throw new Error(`[SkillTriggerResolver] 主动触发冷却必须大于0: skillId=${skillSource.skillRuntime.skillId}, value=${cooldownSec}`);
         }
@@ -82,6 +129,7 @@ export class SkillTriggerResolver {
         while (skillSource.triggerState.elapsedTime >= cooldownSec) {
             skillSource.triggerState.elapsedTime -= cooldownSec;
             skillSource.triggerState.readyCastCount += 1;
+            skillSource.triggerState.activeCooldownDuration = 0;
         }
     }
 
@@ -99,5 +147,13 @@ export class SkillTriggerResolver {
             skillSource.triggerState.killEnemyCount -= needKillCount;
             skillSource.triggerState.readyCastCount += 1;
         }
+    }
+
+    /** 读取当前主动技能冷却时长 */
+    private readCurrentActiveCooldown(skillSource: BattleSkillSourceRuntime) {
+        if (skillSource.triggerState.activeCooldownDuration > 0) {
+            return skillSource.triggerState.activeCooldownDuration;
+        }
+        return skillSource.skillRuntime.triggerRuntime.value;
     }
 }

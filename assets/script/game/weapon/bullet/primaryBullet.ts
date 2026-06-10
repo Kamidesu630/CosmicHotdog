@@ -203,14 +203,15 @@ export class PrimaryBullet extends bulletBase {
 
     /** 应用技能命中配置 */
     private _applySkillHitProfile(hitRuntime: SkillHitRuntime) {
-        if (hitRuntime.hitKey !== 'line') {
+        if (hitRuntime.hitKey !== 'rect') {
             return;
         }
-        if (hitRuntime.length <= 0) {
-            throw new Error(`[PrimaryBullet] line 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${hitRuntime.length}`);
+        const skillHitLength = this.skillHitLength > 0 ? this.skillHitLength : hitRuntime.length;
+        if (skillHitLength <= 0) {
+            throw new Error(`[PrimaryBullet] rect 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${skillHitLength}`);
         }
 
-        this.flyDistance = Math.min(this.flyDistance, hitRuntime.length);
+        this.flyDistance = Math.min(this.flyDistance, skillHitLength);
     }
 
     /** 回收当前弹丸 */

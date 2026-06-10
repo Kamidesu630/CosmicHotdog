@@ -36,6 +36,12 @@ export class bulletBase extends BaseWindow {
     /** 范围伤害半径 */
     public damageRange: number = 0;
 
+    /** 技能 rect 命中最终长度快照，0 表示沿用命中配置 */
+    public skillHitLength: number = 0;
+
+    /** 技能 rect 命中最终宽度快照，0 表示沿用命中配置 */
+    public skillHitWidth: number = 0;
+
     /** 技能效果列表，为空表示沿用普通弹丸伤害逻辑 */
     public skillEffectList: EffectRuntime[] | null = null;
 

@@ -35,10 +35,10 @@ export class PiercingBullet extends bulletBase {
     /** 已命中的单位编号集合，保证同一目标只受击一次 */
     private _hitUnitIdSet: Set<number> = new Set<number>();
 
-    /** 是否启用技能 line 命中扫描 */
-    private _useSkillLineHit: boolean = false;
+    /** 是否启用技能 rect 命中扫描 */
+    private _useSkillRectHit: boolean = false;
 
-    /** 技能 line 命中宽度 */
+    /** 技能 rect 命中宽度 */
     private _skillHitWidth: number = 0;
 
     /** 弹丸所属阵营 */
@@ -61,7 +61,7 @@ export class PiercingBullet extends bulletBase {
         this._isFlying = false;
         this._isEnding = false;
         this._hitUnitIdSet.clear();
-        this._useSkillLineHit = false;
+        this._useSkillRectHit = false;
         this._skillHitWidth = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
@@ -139,8 +139,8 @@ export class PiercingBullet extends bulletBase {
 
     /** 检查本帧穿透命中的全部敌方单位 */
     private _checkHit() {
-        if (this._useSkillLineHit) {
-            this._checkSkillLineHit();
+        if (this._useSkillRectHit) {
+            this._checkSkillRectHit();
             return;
         }
 
@@ -160,8 +160,8 @@ export class PiercingBullet extends bulletBase {
         }
     }
 
-    /** 按技能 line 命中配置扫描沿途目标 */
-    private _checkSkillLineHit() {
+    /** 按技能 rect 命中配置扫描沿途目标 */
+    private _checkSkillRectHit() {
         if (this._frameHitLength <= 0) {
             return;
         }
@@ -247,7 +247,7 @@ export class PiercingBullet extends bulletBase {
         }
     }
 
-    /** 根据技能命中配置决定是否启用 line 扫描 */
+    /** 根据技能命中配置决定是否启用 rect 扫描 */
     private _applySkillHitProfileIfNeeded() {
         const safeSkillHitId = this.skillHitId | 0;
         if (safeSkillHitId <= 0) {
@@ -260,18 +260,21 @@ export class PiercingBullet extends bulletBase {
 
     /** 应用技能命中配置 */
     private _applySkillHitProfile(hitRuntime: SkillHitRuntime) {
-        if (hitRuntime.hitKey !== 'line') {
-            throw new Error(`[PiercingBullet] 当前仅支持 line 技能命中扫描: hitId=${hitRuntime.hitId}, hitKey=${hitRuntime.hitKey}`);
+        if (hitRuntime.hitKey !== 'rect') {
+            throw new Error(`[PiercingBullet] 当前仅支持 rect 技能命中扫描: hitId=${hitRuntime.hitId}, hitKey=${hitRuntime.hitKey}`);
         }
-        if (hitRuntime.length <= 0) {
-            throw new Error(`[PiercingBullet] line 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${hitRuntime.length}`);
+        const skillHitLength = this.skillHitLength > 0 ? this.skillHitLength : hitRuntime.length;
+        const skillHitWidth = this.skillHitWidth > 0 ? this.skillHitWidth : hitRuntime.width;
+        if (skillHitLength <= 0) {
+            throw new Error(`[PiercingBullet] rect 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${skillHitLength}`);
         }
-        if (hitRuntime.width <= 0) {
-            throw new Error(`[PiercingBullet] line 命中宽度必须大于0: hitId=${hitRuntime.hitId}, width=${hitRuntime.width}`);
+        if (skillHitWidth <= 0) {
+            throw new Error(`[PiercingBullet] rect 命中宽度必须大于0: hitId=${hitRuntime.hitId}, width=${skillHitWidth}`);
         }
 
-        this._useSkillLineHit = true;
-        this._skillHitWidth = hitRuntime.width;
+        this._useSkillRectHit = true;
+        this.flyDistance = Math.min(this.flyDistance, skillHitLength);
+        this._skillHitWidth = skillHitWidth;
     }
 
     /** 回收当前弹丸 */
@@ -281,7 +284,7 @@ export class PiercingBullet extends bulletBase {
         this._travelDistance = 0;
         this._frameHitLength = 0;
         this._hitUnitIdSet.clear();
-        this._useSkillLineHit = false;
+        this._useSkillRectHit = false;
         this._skillHitWidth = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
