@@ -76,27 +76,18 @@ export class BattleEffectSystem extends BaseWindow {
     /** 执行加经验效果 */
     private applyAddExp(effectRuntime: EffectRuntime, targetNode: Node) {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-        if (unitRuntime === null) {
-            throw new Error(`[BattleEffectSystem] 经验效果目标未注册: node=${targetNode.name}`);
-        }
         unitRuntime.stats.updateExperience(effectRuntime.value);
     }
 
     /** 执行回血效果 */
     private applyAreaHeal(effectRuntime: EffectRuntime, targetNode: Node) {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-        if (unitRuntime === null) {
-            throw new Error(`[BattleEffectSystem] 回血效果目标未注册: node=${targetNode.name}`);
-        }
         unitRuntime.stats.heal(effectRuntime.value);
     }
 
     /** 执行直接伤害效果 */
     private applyDamage(effectRuntime: EffectRuntime, targetNode: Node) {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-        if (unitRuntime === null) {
-            throw new Error(`[BattleEffectSystem] 伤害效果目标未注册: node=${targetNode.name}`);
-        }
         unitRuntime.stats.takeDamage(effectRuntime.value);
     }
 

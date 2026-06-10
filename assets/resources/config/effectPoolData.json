@@ -33,5 +33,195 @@
     "effectPoolId ": 6,
     "name": "伤害冲击MAX",
     "effectId": 5
+  },
+  "8": {
+    "effectPoolId ": 7,
+    "name": "杀戮加速",
+    "effectId": 3
+  },
+  "9": {
+    "effectPoolId ": 7,
+    "name": "杀戮加速",
+    "effectId": 3
+  },
+  "10": {
+    "effectPoolId ": 8,
+    "name": "攻击",
+    "effectId": 6
+  },
+  "11": {
+    "effectPoolId ": 9,
+    "name": "暴击率",
+    "effectId": 7
+  },
+  "12": {
+    "effectPoolId ": 10,
+    "name": "暴击伤害",
+    "effectId": 8
+  },
+  "13": {
+    "effectPoolId ": 11,
+    "name": "最大生命",
+    "effectId": 9
+  },
+  "14": {
+    "effectPoolId ": 12,
+    "name": "护甲",
+    "effectId": 10
+  },
+  "15": {
+    "effectPoolId ": 13,
+    "name": "移动速度",
+    "effectId": 11
+  },
+  "16": {
+    "effectPoolId ": 14,
+    "name": "攻击速度",
+    "effectId": 12
+  },
+  "17": {
+    "effectPoolId ": 15,
+    "name": "攻击范围",
+    "effectId": 13
+  },
+  "18": {
+    "effectPoolId ": 16,
+    "name": "技能范围",
+    "effectId": 14
+  },
+  "19": {
+    "effectPoolId ": 17,
+    "name": "持续时间",
+    "effectId": 15
+  },
+  "20": {
+    "effectPoolId ": 18,
+    "name": "冷却缩减",
+    "effectId": 16
+  },
+  "21": {
+    "effectPoolId ": 19,
+    "name": "飞弹数量",
+    "effectId": 17
+  },
+  "22": {
+    "effectPoolId ": 20,
+    "name": "飞弹速度",
+    "effectId": 18
+  },
+  "23": {
+    "effectPoolId ": 21,
+    "name": "穿透次数",
+    "effectId": 19
+  },
+  "24": {
+    "effectPoolId ": 22,
+    "name": "反弹次数",
+    "effectId": 20
+  },
+  "25": {
+    "effectPoolId ": 23,
+    "name": "经验获取",
+    "effectId": 21
+  },
+  "26": {
+    "effectPoolId ": 24,
+    "name": "拾取范围",
+    "effectId": 22
+  },
+  "27": {
+    "effectPoolId ": 25,
+    "name": "生命偷取",
+    "effectId": 23
+  },
+  "28": {
+    "effectPoolId ": 26,
+    "name": "攻击",
+    "effectId": 24
+  },
+  "29": {
+    "effectPoolId ": 27,
+    "name": "暴击率",
+    "effectId": 25
+  },
+  "30": {
+    "effectPoolId ": 28,
+    "name": "暴击伤害",
+    "effectId": 26
+  },
+  "31": {
+    "effectPoolId ": 29,
+    "name": "最大生命",
+    "effectId": 27
+  },
+  "32": {
+    "effectPoolId ": 30,
+    "name": "护甲",
+    "effectId": 28
+  },
+  "33": {
+    "effectPoolId ": 31,
+    "name": "移动速度",
+    "effectId": 29
+  },
+  "34": {
+    "effectPoolId ": 32,
+    "name": "攻击速度",
+    "effectId": 30
+  },
+  "35": {
+    "effectPoolId ": 33,
+    "name": "攻击范围",
+    "effectId": 31
+  },
+  "36": {
+    "effectPoolId ": 34,
+    "name": "技能范围",
+    "effectId": 32
+  },
+  "37": {
+    "effectPoolId ": 35,
+    "name": "持续时间",
+    "effectId": 33
+  },
+  "38": {
+    "effectPoolId ": 36,
+    "name": "冷却缩减",
+    "effectId": 34
+  },
+  "39": {
+    "effectPoolId ": 37,
+    "name": "飞弹数量",
+    "effectId": 35
+  },
+  "40": {
+    "effectPoolId ": 38,
+    "name": "飞弹速度",
+    "effectId": 36
+  },
+  "41": {
+    "effectPoolId ": 39,
+    "name": "穿透次数",
+    "effectId": 37
+  },
+  "42": {
+    "effectPoolId ": 40,
+    "name": "反弹次数",
+    "effectId": 38
+  },
+  "43": {
+    "effectPoolId ": 41,
+    "name": "经验获取",
+    "effectId": 39
+  },
+  "44": {
+    "effectPoolId ": 42,
+    "name": "拾取范围",
+    "effectId": 40
+  },
+  "45": {
+    "effectPoolId ": 43,
+    "name": "生命偷取",
+    "effectId": 41
   }
 }

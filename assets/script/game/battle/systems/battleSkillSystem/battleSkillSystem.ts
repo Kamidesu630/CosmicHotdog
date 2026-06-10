@@ -342,7 +342,7 @@ export class BattleSkillSystem extends BaseWindow {
         await app.objectPoolManager.registerConfigByPath(
             bulletKey,
             String(bulletData.prefab).trim(),
-            20,
+            5,
             9999,
             String(bulletData.bundle || '').trim(),
             String(bulletData.scriptName).trim(),
