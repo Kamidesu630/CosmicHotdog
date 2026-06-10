@@ -11,6 +11,7 @@ import { ObjectPoolManager } from './framework/manager/objectPoolManager';
 import { LocalizationMgr } from './framework/manager/i18n/localizationMgr';
 import { CombatData } from './model/combatData';
 import { DataConfig } from './cfg/dataConfig';
+import { EntryRuntimeData } from './cfg/entryRuntimeData';
 import { EffectRuntimeData } from './cfg/effectRuntimeData';
 import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
@@ -49,6 +50,8 @@ class App{
     private _dataConfig!:DataConfig;
     /**通用效果运行时整理器 */
     private _effectRuntimeData!:EffectRuntimeData;
+    /**词条运行时整理器 */
+    private _entryRuntimeData!:EntryRuntimeData;
     /**英雄运行时整理器 */
     private _heroRuntimeData!:HeroRuntimeData;
     /**物品运行时整理器 */
@@ -80,6 +83,7 @@ class App{
         this._combatData = new CombatData();
         this._dataConfig = DataConfig.instance;
         this._effectRuntimeData = new EffectRuntimeData(this._dataConfig);
+        this._entryRuntimeData = new EntryRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._skillRuntimeData = new SkillRuntimeData(this._dataConfig, this._effectRuntimeData);
@@ -180,6 +184,11 @@ class App{
     /**获取通用效果运行时整理器 */
     public get effectRuntimeData(): EffectRuntimeData {
         return this._effectRuntimeData;
+    }
+
+    /**获取词条运行时整理器 */
+    public get entryRuntimeData(): EntryRuntimeData {
+        return this._entryRuntimeData;
     }
 
     /**获取英雄运行时整理器 */
