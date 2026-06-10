@@ -22,6 +22,8 @@ interface HeroRow {
     speed: number;
     /** 生命值 */
     health: number;
+    /** 护甲 */
+    armor: number;
     /** 使用武器编号 */
     useWeapon: number;
     /** 经验组编号 */
@@ -76,6 +78,8 @@ export interface HeroRuntime {
     speed: number;
     /** 最大生命值 */
     health: number;
+    /** 护甲 */
+    armor: number;
     /** 使用武器编号 */
     useWeapon: number;
     /** 使用技能编号列表 */
@@ -317,6 +321,7 @@ export class HeroRuntimeData {
                 size: Number(heroRow.size),
                 speed: Number(heroRow.speed),
                 health: Number(heroRow.health),
+                armor: Number(heroRow.armor),
                 useWeapon: Number(heroRow.useWeapon),
                 useSkillList: this.readUseSkillIdList(heroRow, 'heroData', heroRowKey),
                 pickupRadius: Number(heroRow.pickupRadius),

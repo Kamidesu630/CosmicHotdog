@@ -10,6 +10,7 @@
     "size": 25,
     "speed": 150,
     "health": 100,
+    "armor": 5,
     "useWeapon": 1,
     "useSkill_1": 2,
     "useSkill_2": 3,

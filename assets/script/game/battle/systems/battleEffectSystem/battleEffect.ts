@@ -13,6 +13,7 @@ export interface EffectApplyContext {
 
 @ccclass('BattleEffect')
 export class BattleEffect {
+    //==================================全局通用类效果=================================================
     /** 执行加金币效果 */
     public applyAddGold(effectRuntime: EffectRuntime) {
         app.userModel.gold = app.userModel.gold + effectRuntime.value;
@@ -35,5 +36,11 @@ export class BattleEffect {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         unitRuntime.stats.takeDamage(effectRuntime.value);
     }
+
+    //==================================直接数值提升类效果=================================================
+    /** 执行攻击力提升效果 */
+    public applyAttack(effectRuntime: EffectRuntime, targetNode: Node) {
+    }
+    //==================================数值提升百分比类效果=================================================
 
 }

@@ -26,36 +26,44 @@ export class HeroStats extends BaseWindow {
     /**英雄数据*/
     heroData:HeroRuntime;
 
-    /**速度*/
-    speed: number = 1;
-
-    /**最大生命值*/
-    maxHealth: number = 1;
-
     /**英雄当前经验*/
-    experience: number = 0;
+    private experience: number = 0;
 
     /**升级下一级经验*/
-    nextLevelExp: number = 0;
+    private nextLevelExp: number = 0;
 
     /**当前等级*/
-    level: number = 1;
-
-    /**拾取半径*/
-    pickupRadius: number = 0;
+    private level: number = 1;
 
     /**单位体积*/
-    size: number = 1;
+    private _size: number = 1;
 
     /**使用的经验组*/
-    expGroupList: HeroLevelRuntime[] = [];
+    private expGroupList: HeroLevelRuntime[] = [];
 
     /**基础攻击*/
-    baseAttack: number = 1;
+    private _baseAttack: number = 1;
     /**基础暴击率*/
-    baseCritRate: number = 1;
+    private _baseCritRate: number = 1;
     /**基础暴击伤害*/
-    baseCritDamage: number = 1;
+    private _baseCritDamage: number = 1;
+    /**基础护甲值*/
+    private _baseArmor: number = 0;
+    /**基础移动速度*/
+    private _baseSpeed: number = 1;
+    /**基础拾取半径*/
+    private _basePickupRadius: number = 0;
+    /**基础最大生命值*/
+    private _baseMaxHealth: number = 1;
+
+    /**护甲固定加成*/
+    private _armor: number = 0;
+
+    /**护甲百分比加成*/
+    private _armorPercent: number = 0;
+
+    /**护甲常数*/
+    private armorConstant: number = 100;
 
     /**攻击固定加成值*/
     private _attackAddValue: number = 0;
@@ -120,14 +128,15 @@ export class HeroStats extends BaseWindow {
 
     /**初始化英雄属性*/
     public initHeroAttribute(){ 
-        this.baseAttack = this.heroData.baseAttack;
-        this.baseCritRate = this.heroData.baseCritRate;
-        this.baseCritDamage = this.heroData.baseCritDamage;
-        this.size = this.heroData.size;
+        this._baseAttack = this.heroData.baseAttack;
+        this._baseCritRate = this.heroData.baseCritRate;
+        this._baseCritDamage = this.heroData.baseCritDamage;
+        this._size = this.heroData.size;
+        this._baseArmor = this.heroData.armor;
         this._resetBattleAttributeModifiers();
-        this.speed = this.heroData.speed;
-        this.maxHealth = this.heroData.health;
-        this.pickupRadius = this.heroData.pickupRadius;
+        this._baseSpeed = this.heroData.speed;
+        this._baseMaxHealth = this.heroData.health;
+        this._basePickupRadius = this.heroData.pickupRadius;
 
         // 初始化生命值
         this._currentHealth = this.maxHealth;
@@ -169,7 +178,12 @@ export class HeroStats extends BaseWindow {
      */
     public async takeDamage(damage: number){
         
-        this.currentHp = this._currentHealth - damage;
+        //计算护甲值（基础护甲+护甲加成 + 百分比护甲值）
+        const finalArmor = (this._baseArmor + this._armor) * (1 + this._armorPercent / 100);
+        const damageReduction = finalArmor / (finalArmor + this.armorConstant);
+        const finalDamage = damage * (1 - damageReduction);
+
+        this.currentHp = this._currentHealth - finalDamage;
         // this.hitFlashRed(); // 播放受击闪红动画
         
         if (this._currentHealth <= 0) {
@@ -232,24 +246,39 @@ export class HeroStats extends BaseWindow {
         this.showHpUi();
     }
 
+    /**获得角色体积*/
+    public get size(): number {
+        return this._size;
+    }
+
+    /**获得角色移动速度*/
+    public get speed(): number {
+        return this._baseSpeed;
+    }
+
     /**获得血量*/
     public get currentHp(): number {
         return this._currentHealth;
     }
 
+    /**获得最大血量*/
+    public get maxHealth(): number {
+        return this._baseMaxHealth;
+    }
+
     /** 获取当前攻击力 */
     public get currentAttack(): number {
-        return this._applyPercentBonus(this.baseAttack, this._attackAddValue, this._attackAddPercent);
+        return this._applyPercentBonus(this._baseAttack, this._attackAddValue, this._attackAddPercent);
     }
 
     /** 获取当前暴击率 */
     public get currentCritRate(): number {
-        return this._applyPercentBonus(this.baseCritRate, this._critRateAddValue, this._critRateAddPercent);
+        return this._applyPercentBonus(this._baseCritRate, this._critRateAddValue, this._critRateAddPercent);
     }
 
     /** 获取当前暴击伤害 */
     public get currentCritDamage(): number {
-        return this._applyPercentBonus(this.baseCritDamage, this._critDamageAddValue, this._critDamageAddPercent);
+        return this._applyPercentBonus(this._baseCritDamage, this._critDamageAddValue, this._critDamageAddPercent);
     }
 
     /** 获取当前攻击间隔修正值 */
