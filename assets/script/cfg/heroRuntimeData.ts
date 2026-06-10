@@ -30,6 +30,8 @@ interface HeroRow {
     expGroupId: number;
     /** 拾取半径 */
     pickupRadius: number;
+    /** 基础攻击动画速度 */
+    baseAttackAnim: number;
 }
 
 /** 英雄经验原始配置 */
@@ -94,6 +96,8 @@ export interface HeroRuntime {
     levelMap: Map<number, HeroLevelRuntime>;
     /** 最大等级 */
     maxLevel: number;
+    /** 基础攻击动画速度 */
+    baseAttackAnim: number;
 }
 
 export class HeroRuntimeData {
@@ -323,6 +327,7 @@ export class HeroRuntimeData {
                 health: Number(heroRow.health),
                 armor: Number(heroRow.armor),
                 useWeapon: Number(heroRow.useWeapon),
+                baseAttackAnim: Number(heroRow.baseAttackAnim),
                 useSkillList: this.readUseSkillIdList(heroRow, 'heroData', heroRowKey),
                 pickupRadius: Number(heroRow.pickupRadius),
                 expGroupId: expGroupId,

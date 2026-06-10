@@ -114,16 +114,15 @@ export class HeroController extends BaseWindow {
         // 初始化动画组件
         this.heroAnimationScript = this.views["heroAnim"].addComponent(HeroAnimation);
         this.heroAnimationScript.heroStatsScript = this.heroStatsScript;
+        this.heroWeaponScript = this.node.addComponent(HeroWeapon);
+        this.heroWeaponScript.heroControllerScript = this;
+        this.heroAnimationScript.heroWeaponScript = this.heroWeaponScript;
         this.heroAnimationScript.initUI();
         
         // 初始化英雄移动脚本
         this.heroMoveScript = this.node.addComponent(HeroMove);
         this.heroMoveScript.heroStatsScript = this.heroStatsScript;
         this.heroMoveScript.initUI();
-
-        // 初始化英雄武器脚本
-        this.heroWeaponScript = this.node.addComponent(HeroWeapon);
-        this.heroWeaponScript.heroControllerScript = this;
 
         // 初始化英雄索敌逻辑
         this.heroBattleScript = this.node.addComponent(HeroBattle);

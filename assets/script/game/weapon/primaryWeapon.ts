@@ -112,6 +112,11 @@ export class PrimaryWeapon extends WeaponBase {
         return this._buildShotCombatData().attackRange;
     }
 
+    /** 获取当前武器最终攻击间隔 */
+    public getCurrentAttackInterval() {
+        return this._buildShotCombatData().attackInterval;
+    }
+
     /**
      * 通过目标节点发射子弹
      * 外部如果直接拿到敌人节点，可调用这个函数

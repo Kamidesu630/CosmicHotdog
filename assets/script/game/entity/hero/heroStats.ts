@@ -111,6 +111,11 @@ export class HeroStats extends BattleAttributeStats {
         return this.level;
     }
 
+    /** 获取基础攻击动画时长 */
+    public get baseAttackAnim(): number {
+        return this.heroData.baseAttackAnim;
+    }
+
     /** 受击闪红 */
     public hitFlashRed() {
         if (this._flashRed) {

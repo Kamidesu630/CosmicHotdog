@@ -2,6 +2,7 @@ import { _decorator, Node, sp } from 'cc';
 import { HeroEventType } from './heroEvent';
 import { HeroController } from './heroController';
 import { HeroStats } from './heroStats';
+import { HeroWeapon } from './heroWeapon';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -37,6 +38,9 @@ export class HeroAnimation extends BaseWindow {
 
     /** 英雄数值脚本 */
     public heroStatsScript: HeroStats = null;
+
+    /** 英雄武器脚本 */
+    public heroWeaponScript: HeroWeapon = null;
 
     /** 动画恢复时使用的时间缩放 */
     private _resumeTimeScale: number = 1;
@@ -92,12 +96,14 @@ export class HeroAnimation extends BaseWindow {
     /** 播放站立攻击动画 */
     public playAttackAnimation() {
         this._animationComponent.setAnimation(1, this.ANIM_ATTACK, false);
+        this._resumeTimeScale = this._buildAttackAnimationTimeScale();
         this._syncAnimationTimeScale();
     }
 
     /**播放跑步射击动画*/
     public playRunShootAnimation(){
         this._animationComponent.setAnimation(1, this.ANIM_RUN_ATTACK, false);
+        this._resumeTimeScale = this._buildAttackAnimationTimeScale();
         this._syncAnimationTimeScale();
     }
 
@@ -181,10 +187,29 @@ export class HeroAnimation extends BaseWindow {
     private _buildMoveAnimationTimeScale() {
         const baseSpeed = this.heroStatsScript.baseSpeed;
         if (baseSpeed <= 0) {
-            return 1;
+            throw new Error('[HeroAnimation] 基础移动速度必须大于0');
         }
 
         return this.heroStatsScript.speed / baseSpeed;
+    }
+
+    /** 按当前攻击间隔构建攻击动画倍率 */
+    private _buildAttackAnimationTimeScale() {
+        const baseAttackAnim = this.heroStatsScript.baseAttackAnim;
+        if (baseAttackAnim <= 0) {
+            throw new Error('[HeroAnimation] 基础攻击动画时长必须大于0');
+        }
+
+        const currentAttackInterval = this.heroWeaponScript.getCurrentWeaponAttackInterval();
+        if (currentAttackInterval <= 0) {
+            throw new Error('[HeroAnimation] 当前武器攻击间隔必须大于0');
+        }
+
+        if (currentAttackInterval >= baseAttackAnim) {
+            return 1;
+        }
+
+        return baseAttackAnim / currentAttackInterval;
     }
 
 

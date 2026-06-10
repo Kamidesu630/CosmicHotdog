@@ -82,6 +82,13 @@ export class HeroWeapon extends BaseWindow {
         return 0;
     }
 
+    /** 获取当前武器最终攻击间隔 */
+    public getCurrentWeaponAttackInterval(): number {
+        if (this.currentWeaponScript) {
+            return this.currentWeaponScript.getCurrentAttackInterval();
+        }
+    }
+
     /** 当前武器是否完成攻击冷却 */
     public canAttack(): boolean {
         if (this.currentWeaponScript) {

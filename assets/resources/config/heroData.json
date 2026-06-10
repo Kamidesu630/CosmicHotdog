@@ -15,6 +15,7 @@
     "useSkill_1": 2,
     "useSkill_2": 3,
     "expGroupId": 1,
-    "pickupRadius": 250
+    "pickupRadius": 250,
+    "baseAttackAnim": 0.5
   }
 }
