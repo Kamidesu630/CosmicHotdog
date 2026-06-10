@@ -8,6 +8,70 @@ import { AppEventType } from '../../../appEventType';
 
 const { ccclass, property } = _decorator;
 
+/** 英雄临时效果汇总值 */
+export interface TimedHeroEffectModifiers {
+    /** 经验固定加成 */
+    experienceAddValue: number;
+    /** 经验百分比加成 */
+    experienceAddPercent: number;
+    /** 攻击固定加成 */
+    attackAddValue: number;
+    /** 攻击百分比加成 */
+    attackAddPercent: number;
+    /** 暴击率固定加成 */
+    critRateAddValue: number;
+    /** 暴击率百分比加成 */
+    critRateAddPercent: number;
+    /** 暴击伤害固定加成 */
+    critDamageAddValue: number;
+    /** 暴击伤害百分比加成 */
+    critDamageAddPercent: number;
+    /** 最大生命值固定加成 */
+    maxHealthAddValue: number;
+    /** 最大生命值百分比加成 */
+    maxHealthAddPercent: number;
+    /** 护甲固定加成 */
+    armorAddValue: number;
+    /** 护甲百分比加成 */
+    armorAddPercent: number;
+    /** 速度固定加成 */
+    speedAddValue: number;
+    /** 速度百分比加成 */
+    speedAddPercent: number;
+    /** 攻击间隔固定修正 */
+    attackIntervalAddValue: number;
+    /** 攻击间隔百分比修正 */
+    attackIntervalAddPercent: number;
+    /** 攻击范围固定加成 */
+    attackRangeAddValue: number;
+    /** 攻击范围百分比加成 */
+    attackRangeAddPercent: number;
+    /** 技能范围固定加成 */
+    skillRangeAddValue: number;
+    /** 技能范围百分比加成 */
+    skillRangeAddPercent: number;
+    /** 持续时间固定加成 */
+    durationAddValue: number;
+    /** 持续时间百分比加成 */
+    durationAddPercent: number;
+    /** 冷却缩减固定加成 */
+    coolDownReduceAddValue: number;
+    /** 冷却缩减百分比加成 */
+    coolDownReduceAddPercent: number;
+    /** 弹丸数量固定加成 */
+    bulletNumAddValue: number;
+    /** 弹丸数量百分比加成 */
+    bulletNumAddPercent: number;
+    /** 飞弹速度固定加成 */
+    projectileSpeedAddValue: number;
+    /** 飞弹速度百分比加成 */
+    projectileSpeedAddPercent: number;
+    /** 拾取范围固定加成 */
+    pickupRadiusAddValue: number;
+    /** 拾取范围百分比加成 */
+    pickupRadiusAddPercent: number;
+}
+
 /**
  * HeroStats - 英雄数值/状态
  *
@@ -157,6 +221,9 @@ export class HeroStats extends BaseWindow {
     /**血条激活节点*/
     public hpUiNode: {node: Node, script: any} = null;
 
+    /** 临时效果汇总值 */
+    private _timedEffectModifiers: TimedHeroEffectModifiers = HeroStats.createEmptyTimedEffectModifiers();
+
     constructor(){
         super();
     }
@@ -205,7 +272,7 @@ export class HeroStats extends BaseWindow {
 
     /**更新经验值*/
     public updateExperience(exp: number) {
-        const finalExp = exp > 0 ? this._applyIntegerPercentBonus(exp, this._experienceAddValue, this._experienceAddPercent) : exp;
+        const finalExp = exp > 0 ? this._applyIntegerPercentBonus(exp, this.experienceAddValue, this.experienceAddPercent) : exp;
         this.experience += finalExp;
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT,this.experience,this.nextLevelExp,this.level);
         this.checkLevelUp();
@@ -224,7 +291,7 @@ export class HeroStats extends BaseWindow {
     public async takeDamage(damage: number){
         
         //计算护甲值（基础护甲+护甲加成 + 百分比护甲值）
-        const finalArmor = (this._baseArmor + this._armorAddValue) * (1 + this._armorPercent / 100);
+        const finalArmor = this.armor;
         const damageReduction = finalArmor / (finalArmor + this.armorConstant);
         const finalDamage = damage * (1 - damageReduction);
 
@@ -283,6 +350,16 @@ export class HeroStats extends BaseWindow {
         this.currentHp = this.maxHealth;
     }
 
+    /** 覆盖当前临时效果汇总值 */
+    public setTimedEffectModifiers(modifiers: TimedHeroEffectModifiers) {
+        const oldMaxHealth = this.maxHealth;
+        this._timedEffectModifiers = modifiers;
+        const newMaxHealth = this.maxHealth;
+        if (oldMaxHealth !== newMaxHealth) {
+            this._syncCurrentHealthByMaxHealthRatio(oldMaxHealth);
+        }
+    }
+
     /**
      * 更新血量（发出血量更新事件通知 UI 层）
      */
@@ -313,17 +390,21 @@ export class HeroStats extends BaseWindow {
 
     /** 获取经验固定加成 */
     public get experienceAddValue(): number {
-        return this._experienceAddValue;
+        return this._experienceAddValue + this._timedEffectModifiers.experienceAddValue;
     }
 
     /** 获取经验百分比加成 */
     public get experienceAddPercent(): number {
-        return this._experienceAddPercent;
+        return this._experienceAddPercent + this._timedEffectModifiers.experienceAddPercent;
     }
 
     /**获得角色移动速度*/
     public get speed(): number {
-        return this._applyPercentBonus(this._baseSpeed, this._speedAddValue, this._speedAddPercent);
+        return this._applyPercentBonus(
+            this._baseSpeed,
+            this._speedAddValue + this._timedEffectModifiers.speedAddValue,
+            this._speedAddPercent + this._timedEffectModifiers.speedAddPercent,
+        );
     }
 
     /**获得血量*/
@@ -333,57 +414,90 @@ export class HeroStats extends BaseWindow {
 
     /**获得最大血量*/
     public get maxHealth(): number {
-        return this._applyPercentBonus(this._baseMaxHealth, this._maxHealthAddValue, this._maxHealthAddPercent);
+        return this._applyPercentBonus(
+            this._baseMaxHealth,
+            this._maxHealthAddValue + this._timedEffectModifiers.maxHealthAddValue,
+            this._maxHealthAddPercent + this._timedEffectModifiers.maxHealthAddPercent,
+        );
     }
 
     /**获取拾取半径*/
     public get pickupRadius(): number {
-        return this._applyPercentBonus(this._basePickupRadius, this._pickupRadiusAddValue, this._pickupRadiusAddPercent);
+        return this._applyPercentBonus(
+            this._basePickupRadius,
+            this._pickupRadiusAddValue + this._timedEffectModifiers.pickupRadiusAddValue,
+            this._pickupRadiusAddPercent + this._timedEffectModifiers.pickupRadiusAddPercent,
+        );
     }
 
     /** 获取当前最终护甲值 */
     public get armor(): number {
-        return (this._baseArmor + this._armorAddValue) * (1 + this._armorPercent / 100);
+        return (this._baseArmor + this._armorAddValue + this._timedEffectModifiers.armorAddValue)
+            * (1 + (this._armorPercent + this._timedEffectModifiers.armorAddPercent) / 100);
     }
 
     /** 获取当前攻击力 */
     public get currentAttack(): number {
-        return this._applyPercentBonus(this._baseAttack, this._attackAddValue, this._attackAddPercent);
+        return this._applyPercentBonus(
+            this._baseAttack,
+            this._attackAddValue + this._timedEffectModifiers.attackAddValue,
+            this._attackAddPercent + this._timedEffectModifiers.attackAddPercent,
+        );
     }
 
     /** 获取当前暴击率 */
     public get currentCritRate(): number {
-        return this._applyPercentBonus(this._baseCritRate, this._critRateAddValue, this._critRateAddPercent);
+        return this._applyPercentBonus(
+            this._baseCritRate,
+            this._critRateAddValue + this._timedEffectModifiers.critRateAddValue,
+            this._critRateAddPercent + this._timedEffectModifiers.critRateAddPercent,
+        );
     }
 
     /** 获取当前暴击伤害 */
     public get currentCritDamage(): number {
-        return this._applyPercentBonus(this._baseCritDamage, this._critDamageAddValue, this._critDamageAddPercent);
+        return this._applyPercentBonus(
+            this._baseCritDamage,
+            this._critDamageAddValue + this._timedEffectModifiers.critDamageAddValue,
+            this._critDamageAddPercent + this._timedEffectModifiers.critDamageAddPercent,
+        );
     }
 
     /** 获取当前攻击间隔修正值 */
     public get currentAttackInterval(): number {
-        return this._attackIntervalAddValue;
+        return this._attackIntervalAddValue + this._timedEffectModifiers.attackIntervalAddValue;
     }
 
     /** 获取当前攻击间隔百分比修正值 */
     public get currentAttackIntervalPercent(): number {
-        return this._attackIntervalAddPercent;
+        return this._attackIntervalAddPercent + this._timedEffectModifiers.attackIntervalAddPercent;
     }
 
     /** 获取当前攻击范围最终值 */
     public get currentAttackRange(): number {
-        return this._applyPercentBonus(0, this._attackRangeAddValue, this._attackRangeAddPercent);
+        return this._applyPercentBonus(
+            0,
+            this._attackRangeAddValue + this._timedEffectModifiers.attackRangeAddValue,
+            this._attackRangeAddPercent + this._timedEffectModifiers.attackRangeAddPercent,
+        );
     }
 
     /** 获取当前弹丸数量最终修正值 */
     public get currentBulletNum(): number {
-        return this._applyIntegerPercentBonus(0, this._bulletNumAddValue, this._bulletNumAddPercent);
+        return this._applyIntegerPercentBonus(
+            0,
+            this._bulletNumAddValue + this._timedEffectModifiers.bulletNumAddValue,
+            this._bulletNumAddPercent + this._timedEffectModifiers.bulletNumAddPercent,
+        );
     }
 
     /** 获取当前飞弹速度最终修正值 */
     public get projectileSpeed(): number {
-        return this._applyPercentBonus(0, this._projectileSpeedAddValue, this._projectileSpeedAddPercent);
+        return this._applyPercentBonus(
+            0,
+            this._projectileSpeedAddValue + this._timedEffectModifiers.projectileSpeedAddValue,
+            this._projectileSpeedAddPercent + this._timedEffectModifiers.projectileSpeedAddPercent,
+        );
     }
 
     /** 获取攻击固定加成值 */
@@ -398,17 +512,29 @@ export class HeroStats extends BaseWindow {
 
     /** 获取当前技能范围最终修正值 */
     public get skillRange(): number {
-        return this._applyPercentBonus(0, this._skillRangeAddValue, this._skillRangeAddPercent);
+        return this._applyPercentBonus(
+            0,
+            this._skillRangeAddValue + this._timedEffectModifiers.skillRangeAddValue,
+            this._skillRangeAddPercent + this._timedEffectModifiers.skillRangeAddPercent,
+        );
     }
 
     /** 获取当前冷却缩减最终修正值 */
     public get coolDownReduce(): number {
-        return this._applyPercentBonus(0, this._coolDownReduce, this._coolDownReducePercent);
+        return this._applyPercentBonus(
+            0,
+            this._coolDownReduce + this._timedEffectModifiers.coolDownReduceAddValue,
+            this._coolDownReducePercent + this._timedEffectModifiers.coolDownReduceAddPercent,
+        );
     }
 
     /** 获取当前持续时间最终修正值 */
     public get duration(): number {
-        return this._applyPercentBonus(0, this._durationAddValue, this._durationAddPercent);
+        return this._applyPercentBonus(
+            0,
+            this._durationAddValue + this._timedEffectModifiers.durationAddValue,
+            this._durationAddPercent + this._timedEffectModifiers.durationAddPercent,
+        );
     }
 
     /** 获取暴击率固定加成值 */
@@ -687,7 +813,47 @@ export class HeroStats extends BaseWindow {
 
     /** 最大生命值变化后，按原生命比例同步当前生命值 */
     private _syncCurrentHealthByMaxHealthRatio(oldMaxHealth: number) {
+        if (oldMaxHealth <= 0) {
+            this.currentHp = this.maxHealth;
+            return;
+        }
         const currentHealthRatio = this._currentHealth / oldMaxHealth;
         this.currentHp = this.maxHealth * currentHealthRatio;
+    }
+
+    /** 创建空的临时效果汇总值 */
+    public static createEmptyTimedEffectModifiers(): TimedHeroEffectModifiers {
+        return {
+            experienceAddValue: 0,
+            experienceAddPercent: 0,
+            attackAddValue: 0,
+            attackAddPercent: 0,
+            critRateAddValue: 0,
+            critRateAddPercent: 0,
+            critDamageAddValue: 0,
+            critDamageAddPercent: 0,
+            maxHealthAddValue: 0,
+            maxHealthAddPercent: 0,
+            armorAddValue: 0,
+            armorAddPercent: 0,
+            speedAddValue: 0,
+            speedAddPercent: 0,
+            attackIntervalAddValue: 0,
+            attackIntervalAddPercent: 0,
+            attackRangeAddValue: 0,
+            attackRangeAddPercent: 0,
+            skillRangeAddValue: 0,
+            skillRangeAddPercent: 0,
+            durationAddValue: 0,
+            durationAddPercent: 0,
+            coolDownReduceAddValue: 0,
+            coolDownReduceAddPercent: 0,
+            bulletNumAddValue: 0,
+            bulletNumAddPercent: 0,
+            projectileSpeedAddValue: 0,
+            projectileSpeedAddPercent: 0,
+            pickupRadiusAddValue: 0,
+            pickupRadiusAddPercent: 0,
+        };
     }
 }

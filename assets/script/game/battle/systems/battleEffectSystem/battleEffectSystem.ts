@@ -2,6 +2,7 @@ import { _decorator, Node } from 'cc';
 import app from '../../../../app';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
+import { HeroStats, TimedHeroEffectModifiers } from '../../../entity/hero/heroStats';
 import { BattleEffect } from './battleEffect';
 
 const { ccclass } = _decorator;
@@ -13,10 +14,25 @@ export interface EffectApplyContext {
     casterNode: Node;
 }
 
+/** 持续效果实例 */
+interface TimedEffectInstance {
+    /** 目标单位编号 */
+    unitId: number;
+    /** 效果键 */
+    effectKey: string;
+    /** 效果值 */
+    value: number;
+    /** 剩余持续时间 */
+    remainingDuration: number;
+}
+
 @ccclass('BattleEffectSystem')
 export class BattleEffectSystem extends BaseWindow {
     /**战斗效果脚本*/
     public battleEffect: BattleEffect = null;
+
+    /** 持续效果实例列表 */
+    private _timedEffectList: TimedEffectInstance[] = [];
     constructor() {
         super();
     }
@@ -24,6 +40,32 @@ export class BattleEffectSystem extends BaseWindow {
     public initUI(data?: unknown): void {
         super.initUI();
         this.battleEffect = new BattleEffect();
+    }
+
+    protected update(dt: number): void {
+        if (this._timedEffectList.length === 0) {
+            return;
+        }
+
+        const dirtyUnitIdSet: Set<number> = new Set();
+        for (let i = this._timedEffectList.length - 1; i >= 0; i--) {
+            const timedEffect = this._timedEffectList[i];
+            const unitRuntime = app.combatData.unitRegistrySystem.getUnit(timedEffect.unitId);
+            if (!unitRuntime) {
+                this._timedEffectList.splice(i, 1);
+                continue;
+            }
+
+            timedEffect.remainingDuration -= dt;
+            dirtyUnitIdSet.add(timedEffect.unitId);
+            if (timedEffect.remainingDuration > 0) {
+                continue;
+            }
+
+            this._timedEffectList.splice(i, 1);
+        }
+
+        this.refreshTimedEffectModifiers(dirtyUnitIdSet);
     }
 
     /** 执行效果列表 */
@@ -46,7 +88,8 @@ export class BattleEffectSystem extends BaseWindow {
         targetNode: Node,
     ) {
         if (effectRuntime.duration > 0) {
-            throw new Error(`[BattleEffectSystem] 暂未实现持续效果: effectKey=${effectRuntime.effectKey}, duration=${effectRuntime.duration}`);
+            this.applyTimedEffect(effectRuntime, context, targetNode);
+            return;
         }
 
         switch (effectRuntime.effectKey) {
@@ -157,10 +200,199 @@ export class BattleEffectSystem extends BaseWindow {
         throw new Error(`[BattleEffectSystem] 未处理的效果类型: effectKey=${effectRuntime.effectKey}, sourceType=${context.sourceType}, sourceId=${context.sourceId}`);
     }
 
+    /** 执行持续效果 */
+    private applyTimedEffect(
+        effectRuntime: EffectRuntime,
+        context: EffectApplyContext,
+        targetNode: Node,
+    ) {
+        if (!this.isTimedStatEffect(effectRuntime.effectKey)) {
+            throw new Error(`[BattleEffectSystem] 持续效果暂不支持该类型: effectKey=${effectRuntime.effectKey}, sourceType=${context.sourceType}, sourceId=${context.sourceId}`);
+        }
+
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (!targetRuntime) {
+            throw new Error(`[BattleEffectSystem] 持续效果目标未注册: effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
+        }
+
+        this._timedEffectList.push({
+            unitId: targetRuntime.unitId,
+            effectKey: effectRuntime.effectKey,
+            value: effectRuntime.value,
+            remainingDuration: effectRuntime.duration,
+        });
+
+        const dirtyUnitIdSet: Set<number> = new Set();
+        dirtyUnitIdSet.add(targetRuntime.unitId);
+        this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+    }
+
     /** 检查生效目标节点 */
     private ensureTargetNode(targetNode: Node) {
         if (!targetNode) {
             throw new Error('[BattleEffectSystem] targetNode 为空');
+        }
+    }
+
+    /** 是否为支持持续的属性效果 */
+    private isTimedStatEffect(effectKey: string) {
+        switch (effectKey) {
+            case 'addAttack':
+            case 'addCritRate':
+            case 'addCritDamage':
+            case 'addMaxHp':
+            case 'addArmor':
+            case 'addMoveSpeed':
+            case 'addAttackSpeed':
+            case 'addAttackRange':
+            case 'addSkillRange':
+            case 'addDuration':
+            case 'addCooldownReduce':
+            case 'addProjectileCount':
+            case 'addProjectileSpeed':
+            case 'addExpGain':
+            case 'addPickupRange':
+            case 'addAttackPct':
+            case 'addCritRatePct':
+            case 'addCritDamagePct':
+            case 'addMaxHpPct':
+            case 'addArmorPct':
+            case 'addMoveSpeedPct':
+            case 'addAttackSpeedPct':
+            case 'addAttackRangePct':
+            case 'addSkillRangePct':
+            case 'addDurationPct':
+            case 'addCooldownReducePct':
+            case 'addProjectileCountPct':
+            case 'addProjectileSpeedPct':
+            case 'addExpGainPct':
+            case 'addPickupRangePct':
+                return true;
+        }
+        return false;
+    }
+
+    /** 刷新指定单位的持续效果汇总值 */
+    private refreshTimedEffectModifiers(dirtyUnitIdSet: Set<number>) {
+        const dirtyUnitIdList = Array.from(dirtyUnitIdSet.values());
+        for (let i = 0; i < dirtyUnitIdList.length; i++) {
+            const unitId = dirtyUnitIdList[i];
+            const unitRuntime = app.combatData.unitRegistrySystem.getUnit(unitId);
+            if (!unitRuntime) {
+                continue;
+            }
+
+            const heroStats = unitRuntime.stats as HeroStats;
+            if (!(heroStats instanceof HeroStats)) {
+                throw new Error(`[BattleEffectSystem] 持续效果目标不是 HeroStats: unitId=${unitId}`);
+            }
+
+            const modifiers = HeroStats.createEmptyTimedEffectModifiers();
+            for (let effectIndex = 0; effectIndex < this._timedEffectList.length; effectIndex++) {
+                const timedEffect = this._timedEffectList[effectIndex];
+                if (timedEffect.unitId !== unitId) {
+                    continue;
+                }
+                this.accumulateTimedEffectModifier(modifiers, timedEffect);
+            }
+
+            heroStats.setTimedEffectModifiers(modifiers);
+        }
+    }
+
+    /** 汇总单条持续效果 */
+    private accumulateTimedEffectModifier(modifiers: TimedHeroEffectModifiers, timedEffect: TimedEffectInstance) {
+        switch (timedEffect.effectKey) {
+            case 'addAttack':
+                modifiers.attackAddValue += timedEffect.value;
+                return;
+            case 'addCritRate':
+                modifiers.critRateAddValue += timedEffect.value;
+                return;
+            case 'addCritDamage':
+                modifiers.critDamageAddValue += timedEffect.value;
+                return;
+            case 'addMaxHp':
+                modifiers.maxHealthAddValue += timedEffect.value;
+                return;
+            case 'addArmor':
+                modifiers.armorAddValue += timedEffect.value;
+                return;
+            case 'addMoveSpeed':
+                modifiers.speedAddValue += timedEffect.value;
+                return;
+            case 'addAttackSpeed':
+                modifiers.attackIntervalAddValue -= timedEffect.value;
+                return;
+            case 'addAttackRange':
+                modifiers.attackRangeAddValue += timedEffect.value;
+                return;
+            case 'addSkillRange':
+                modifiers.skillRangeAddValue += timedEffect.value;
+                return;
+            case 'addDuration':
+                modifiers.durationAddValue += timedEffect.value;
+                return;
+            case 'addCooldownReduce':
+                modifiers.coolDownReduceAddValue += timedEffect.value;
+                return;
+            case 'addProjectileCount':
+                modifiers.bulletNumAddValue += timedEffect.value;
+                return;
+            case 'addProjectileSpeed':
+                modifiers.projectileSpeedAddValue += timedEffect.value;
+                return;
+            case 'addExpGain':
+                modifiers.experienceAddValue += timedEffect.value;
+                return;
+            case 'addPickupRange':
+                modifiers.pickupRadiusAddValue += timedEffect.value;
+                return;
+            case 'addAttackPct':
+                modifiers.attackAddPercent += timedEffect.value;
+                return;
+            case 'addCritRatePct':
+                modifiers.critRateAddPercent += timedEffect.value;
+                return;
+            case 'addCritDamagePct':
+                modifiers.critDamageAddPercent += timedEffect.value;
+                return;
+            case 'addMaxHpPct':
+                modifiers.maxHealthAddPercent += timedEffect.value;
+                return;
+            case 'addArmorPct':
+                modifiers.armorAddPercent += timedEffect.value;
+                return;
+            case 'addMoveSpeedPct':
+                modifiers.speedAddPercent += timedEffect.value;
+                return;
+            case 'addAttackSpeedPct':
+                modifiers.attackIntervalAddPercent -= timedEffect.value;
+                return;
+            case 'addAttackRangePct':
+                modifiers.attackRangeAddPercent += timedEffect.value;
+                return;
+            case 'addSkillRangePct':
+                modifiers.skillRangeAddPercent += timedEffect.value;
+                return;
+            case 'addDurationPct':
+                modifiers.durationAddPercent += timedEffect.value;
+                return;
+            case 'addCooldownReducePct':
+                modifiers.coolDownReduceAddPercent += timedEffect.value;
+                return;
+            case 'addProjectileCountPct':
+                modifiers.bulletNumAddPercent += timedEffect.value;
+                return;
+            case 'addProjectileSpeedPct':
+                modifiers.projectileSpeedAddPercent += timedEffect.value;
+                return;
+            case 'addExpGainPct':
+                modifiers.experienceAddPercent += timedEffect.value;
+                return;
+            case 'addPickupRangePct':
+                modifiers.pickupRadiusAddPercent += timedEffect.value;
+                return;
         }
     }
 }

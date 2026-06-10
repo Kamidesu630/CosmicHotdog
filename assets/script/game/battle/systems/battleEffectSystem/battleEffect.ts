@@ -17,6 +17,12 @@ export class BattleEffect {
     /** 获取目标英雄属性脚本 */
     private getHeroStats(targetNode: Node) {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (!unitRuntime) {
+            throw new Error(`[BattleEffect] 目标节点未注册到单位系统: node=${targetNode.name}`);
+        }
+        if (!(unitRuntime.stats instanceof HeroStats)) {
+            throw new Error(`[BattleEffect] 目标节点数值脚本不是 HeroStats: node=${targetNode.name}`);
+        }
         return unitRuntime.stats as HeroStats;
     }
 
