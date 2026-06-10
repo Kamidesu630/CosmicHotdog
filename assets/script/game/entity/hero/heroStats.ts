@@ -32,6 +32,12 @@ export class HeroStats extends BaseWindow {
     /**升级下一级经验*/
     private nextLevelExp: number = 0;
 
+    /**经验固定加成*/
+    private _experienceAddValue: number = 0;
+
+    /**经验百分比加成*/
+    private _experienceAddPercent: number = 0;
+
     /**当前等级*/
     private level: number = 1;
 
@@ -57,7 +63,7 @@ export class HeroStats extends BaseWindow {
     private _baseMaxHealth: number = 1;
 
     /**护甲固定加成*/
-    private _armor: number = 0;
+    private _armorAddValue: number = 0;
 
     /**护甲百分比加成*/
     private _armorPercent: number = 0;
@@ -65,11 +71,22 @@ export class HeroStats extends BaseWindow {
     /**护甲常数*/
     private armorConstant: number = 100;
 
+    /**速度固定加成值*/
+    private _speedAddValue: number = 0;
+
+    /**速度百分比加成*/
+    private _speedAddPercent: number = 0;
+
     /**攻击固定加成值*/
     private _attackAddValue: number = 0;
 
     /**攻击百分比加成*/
     private _attackAddPercent: number = 0;
+
+    /**持续时间固定加成*/
+    private _durationAddValue: number = 0;
+    /**持续时间百分比加成*/
+    private _durationAddPercent: number = 0;
 
     /**暴击率固定加成值*/
     private _critRateAddValue: number = 0;
@@ -101,8 +118,19 @@ export class HeroStats extends BaseWindow {
     /**弹丸数量百分比加成*/
     private _bulletNumAddPercent: number = 0;
 
+    /**最大生命值固定加成*/
+    private _maxHealthAddValue: number = 0;
+
+    /**最大生命值百分比加成*/
+    private _maxHealthAddPercent: number = 0;
+
     /**当前生命值*/
     private _currentHealth: number = 1;
+
+    /**拾取范围固定加成*/
+    private _pickupRadiusAddValue: number = 0;
+    /**拾取范围百分比加成*/
+    private _pickupRadiusAddPercent: number = 0;
 
     /**是否触发过死亡事件*/
     private _isDeathEvent: boolean = false;
@@ -161,7 +189,8 @@ export class HeroStats extends BaseWindow {
 
     /**更新经验值*/
     public updateExperience(exp: number) {
-        this.experience += exp;
+        const finalExp = exp > 0 ? this._applyIntegerPercentBonus(exp, this._experienceAddValue, this._experienceAddPercent) : exp;
+        this.experience += finalExp;
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT,this.experience,this.nextLevelExp,this.level);
         this.checkLevelUp();
     }
@@ -179,7 +208,7 @@ export class HeroStats extends BaseWindow {
     public async takeDamage(damage: number){
         
         //计算护甲值（基础护甲+护甲加成 + 百分比护甲值）
-        const finalArmor = (this._baseArmor + this._armor) * (1 + this._armorPercent / 100);
+        const finalArmor = (this._baseArmor + this._armorAddValue) * (1 + this._armorPercent / 100);
         const damageReduction = finalArmor / (finalArmor + this.armorConstant);
         const finalDamage = damage * (1 - damageReduction);
 
@@ -242,7 +271,7 @@ export class HeroStats extends BaseWindow {
      * 更新血量（发出血量更新事件通知 UI 层）
      */
     set currentHp(val: number) {
-        this._currentHealth = val;
+        this._currentHealth = Math.max(0, Math.min(val, this.maxHealth));
         this.showHpUi();
     }
 
@@ -251,9 +280,34 @@ export class HeroStats extends BaseWindow {
         return this._size;
     }
 
+    /** 获取当前经验 */
+    public get currentExperience(): number {
+        return this.experience;
+    }
+
+    /** 获取下一级升级所需经验 */
+    public get currentNextLevelExp(): number {
+        return this.nextLevelExp;
+    }
+
+    /** 获取当前等级 */
+    public get currentLevel(): number {
+        return this.level;
+    }
+
+    /** 获取经验固定加成 */
+    public get experienceAddValue(): number {
+        return this._experienceAddValue;
+    }
+
+    /** 获取经验百分比加成 */
+    public get experienceAddPercent(): number {
+        return this._experienceAddPercent;
+    }
+
     /**获得角色移动速度*/
     public get speed(): number {
-        return this._baseSpeed;
+        return this._applyPercentBonus(this._baseSpeed, this._speedAddValue, this._speedAddPercent);
     }
 
     /**获得血量*/
@@ -263,7 +317,17 @@ export class HeroStats extends BaseWindow {
 
     /**获得最大血量*/
     public get maxHealth(): number {
-        return this._baseMaxHealth;
+        return this._applyPercentBonus(this._baseMaxHealth, this._maxHealthAddValue, this._maxHealthAddPercent);
+    }
+
+    /**获取拾取半径*/
+    public get pickupRadius(): number {
+        return this._applyPercentBonus(this._basePickupRadius, this._pickupRadiusAddValue, this._pickupRadiusAddPercent);
+    }
+
+    /** 获取当前最终护甲值 */
+    public get armor(): number {
+        return (this._baseArmor + this._armorAddValue) * (1 + this._armorPercent / 100);
     }
 
     /** 获取当前攻击力 */
@@ -309,6 +373,11 @@ export class HeroStats extends BaseWindow {
     /** 获取攻击百分比加成 */
     public get attackAddPercent(): number {
         return this._attackAddPercent;
+    }
+
+    /** 获取当前持续时间最终修正值 */
+    public get duration(): number {
+        return this._applyPercentBonus(0, this._durationAddValue, this._durationAddPercent);
     }
 
     /** 获取暴击率固定加成值 */
@@ -360,6 +429,16 @@ export class HeroStats extends BaseWindow {
     public get bulletNumAddPercent(): number {
         return this._bulletNumAddPercent;
     }
+
+    /** 获取最大生命值固定加成 */
+    public get maxHealthAddValue(): number {
+        return this._maxHealthAddValue;
+    }
+
+    /** 获取最大生命值百分比加成 */
+    public get maxHealthAddPercent(): number {
+        return this._maxHealthAddPercent;
+    }
     /**受击闪红*/
     public hitFlashRed() {
         if(this._flashRed){
@@ -369,8 +448,16 @@ export class HeroStats extends BaseWindow {
 
     /** 重置全部战斗属性修正值 */
     private _resetBattleAttributeModifiers() {
+        this._experienceAddValue = 0;
+        this._experienceAddPercent = 0;
+        this._speedAddValue = 0;
+        this._speedAddPercent = 0;
+        this._armorAddValue = 0;
+        this._armorPercent = 0;
         this._attackAddValue = 0;
         this._attackAddPercent = 0;
+        this._durationAddValue = 0;
+        this._durationAddPercent = 0;
         this._critRateAddValue = 0;
         this._critRateAddPercent = 0;
         this._critDamageAddValue = 0;
@@ -381,6 +468,40 @@ export class HeroStats extends BaseWindow {
         this._attackRangeAddPercent = 0;
         this._bulletNumAddValue = 0;
         this._bulletNumAddPercent = 0;
+        this._maxHealthAddValue = 0;
+        this._maxHealthAddPercent = 0;
+        this._pickupRadiusAddValue = 0;
+        this._pickupRadiusAddPercent = 0;
+    }
+
+    /** 叠加经验固定值 */
+    public addExperience(addValue: number) {
+        this._experienceAddValue += addValue;
+    }
+
+    /** 叠加经验百分比 */
+    public addExperiencePercent(addPercent: number) {
+        this._experienceAddPercent += addPercent;
+    }
+
+    /** 叠加速度固定值 */
+    public addSpeed(addValue: number) {
+        this._speedAddValue += addValue;
+    }
+
+    /** 叠加速度百分比 */
+    public addSpeedPercent(addPercent: number) {
+        this._speedAddPercent += addPercent;
+    }
+
+    /** 叠加护甲固定值 */
+    public addArmor(addValue: number) {
+        this._armorAddValue += addValue;
+    }
+
+    /** 叠加护甲百分比 */
+    public addArmorPercent(addPercent: number) {
+        this._armorPercent += addPercent;
     }
 
     /** 叠加攻击固定值 */
@@ -443,6 +564,30 @@ export class HeroStats extends BaseWindow {
         this._bulletNumAddPercent += addPercent;
     }
 
+    /** 叠加最大生命值固定值，并按当前血量比例同步生命值 */
+    public addMaxHealth(addValue: number) {
+        const oldMaxHealth = this.maxHealth;
+        this._maxHealthAddValue += addValue;
+        this._syncCurrentHealthByMaxHealthRatio(oldMaxHealth);
+    }
+
+    /** 叠加最大生命值百分比，并按当前血量比例同步生命值 */
+    public addMaxHealthPercent(addPercent: number) {
+        const oldMaxHealth = this.maxHealth;
+        this._maxHealthAddPercent += addPercent;
+        this._syncCurrentHealthByMaxHealthRatio(oldMaxHealth);
+    }
+
+    /** 叠加拾取范围固定值 */
+    public addPickupRadius(addValue: number) {
+        this._pickupRadiusAddValue += addValue;
+    }
+
+    /** 叠加拾取范围百分比 */
+    public addPickupRadiusPercent(addPercent: number) {
+        this._pickupRadiusAddPercent += addPercent;
+    }
+
     /** 按百分比计算浮点型最终值 */
     private _applyPercentBonus(baseValue: number, addValue: number, addPercent: number) {
         return (baseValue + addValue) * (100 + addPercent) / 100;
@@ -451,5 +596,11 @@ export class HeroStats extends BaseWindow {
     /** 按百分比计算整型最终值 */
     private _applyIntegerPercentBonus(baseValue: number, addValue: number, addPercent: number) {
         return Math.floor((baseValue + addValue) * (100 + addPercent) / 100);
+    }
+
+    /** 最大生命值变化后，按原生命比例同步当前生命值 */
+    private _syncCurrentHealthByMaxHealthRatio(oldMaxHealth: number) {
+        const currentHealthRatio = this._currentHealth / oldMaxHealth;
+        this.currentHp = this.maxHealth * currentHealthRatio;
     }
 }

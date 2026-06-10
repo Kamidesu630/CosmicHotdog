@@ -101,9 +101,9 @@ export class BattleCommon extends BaseWindow {
         this.updateGold();
         if (app.combatData.heroData.stats) {
             this.updateExp(
-                app.combatData.heroData.stats.experience,
-                app.combatData.heroData.stats.nextLevelExp,
-                app.combatData.heroData.stats.level,
+                app.combatData.heroData.stats.currentExperience,
+                app.combatData.heroData.stats.currentNextLevelExp,
+                app.combatData.heroData.stats.currentLevel,
             );
         }
     }
