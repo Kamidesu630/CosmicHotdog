@@ -127,10 +127,8 @@ export class HeroAnimation extends BaseWindow {
         }
 
         const animationName = animation.name;
-        if (animationName !== this.ANIM_ATTACK) {
-            if (animationName !== this.ANIM_RUN_ATTACK) {
-                return;
-            }
+        if (animationName !== this.ANIM_ATTACK && animationName !== this.ANIM_RUN_ATTACK) {
+            return;
         }
 
         const heroController = app.combatData.heroData.node.getComponent(HeroController);

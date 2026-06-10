@@ -207,7 +207,7 @@ export class BattleSkillAimController {
         this._isAiming = true;
         this._aimingSkillId = skillId;
         this._aimingSlotNode = slotNode;
-        app.commonModel.gameStatus = false;
+        // app.commonModel.gameStatus = false;
 
         if (this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
             app.combatData.skillAimDirection = this._aimDirection;
