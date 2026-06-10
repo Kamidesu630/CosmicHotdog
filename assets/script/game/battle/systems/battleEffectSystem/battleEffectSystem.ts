@@ -2,6 +2,7 @@ import { _decorator, Node } from 'cc';
 import app from '../../../../app';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
+import { BattleEffect } from './battleEffect';
 
 const { ccclass } = _decorator;
 
@@ -14,12 +15,15 @@ export interface EffectApplyContext {
 
 @ccclass('BattleEffectSystem')
 export class BattleEffectSystem extends BaseWindow {
+    /**战斗效果脚本*/
+    public battleEffect: BattleEffect = null;
     constructor() {
         super();
     }
 
     public initUI(data?: unknown): void {
         super.initUI();
+        this.battleEffect = new BattleEffect();
     }
 
     /** 执行效果列表 */
@@ -46,49 +50,26 @@ export class BattleEffectSystem extends BaseWindow {
         }
 
         if (effectRuntime.effectKey === 'addGold') {
-            this.applyAddGold(effectRuntime);
+            this.battleEffect.applyAddGold(effectRuntime);
             return;
         }
 
         if (effectRuntime.effectKey === 'addExp') {
-            this.applyAddExp(effectRuntime, targetNode);
+            this.battleEffect.applyAddExp(effectRuntime, targetNode);
             return;
         }
 
         if (effectRuntime.effectKey === 'addHeal') {
-            this.applyAreaHeal(effectRuntime, targetNode);
+            this.battleEffect.applyAreaHeal(effectRuntime, targetNode);
             return;
         }
 
         if (effectRuntime.effectKey === 'damage') {
-            this.applyDamage(effectRuntime, targetNode);
+            this.battleEffect.applyDamage(effectRuntime, targetNode);
             return;
         }
 
         throw new Error(`[BattleEffectSystem] 未处理的效果类型: effectKey=${effectRuntime.effectKey}, sourceType=${context.sourceType}, sourceId=${context.sourceId}`);
-    }
-
-    /** 执行加金币效果 */
-    private applyAddGold(effectRuntime: EffectRuntime) {
-        app.userModel.gold = app.userModel.gold + effectRuntime.value;
-    }
-
-    /** 执行加经验效果 */
-    private applyAddExp(effectRuntime: EffectRuntime, targetNode: Node) {
-        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-        unitRuntime.stats.updateExperience(effectRuntime.value);
-    }
-
-    /** 执行回血效果 */
-    private applyAreaHeal(effectRuntime: EffectRuntime, targetNode: Node) {
-        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-        unitRuntime.stats.heal(effectRuntime.value);
-    }
-
-    /** 执行直接伤害效果 */
-    private applyDamage(effectRuntime: EffectRuntime, targetNode: Node) {
-        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-        unitRuntime.stats.takeDamage(effectRuntime.value);
     }
 
     /** 检查生效目标节点 */
