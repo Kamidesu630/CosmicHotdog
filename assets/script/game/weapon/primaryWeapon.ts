@@ -201,7 +201,7 @@ export class PrimaryWeapon extends WeaponBase {
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
         bulletScript.critDamage = shotCombatData.critDamage;
-        bulletScript.flySpeed = this.bulletData.flySpeed;
+        bulletScript.flySpeed = this.bulletData.flySpeed + this.entityProperty.projectileSpeed;
         bulletScript.flyDistance = this.bulletData.flyDistance;
         bulletScript.hitRadius = this.bulletData.hitRadius;
         bulletScript.skillHitId = Number(this.bulletData.skillHitId) | 0;

@@ -83,6 +83,16 @@ export class HeroStats extends BaseWindow {
     /**攻击百分比加成*/
     private _attackAddPercent: number = 0;
 
+    /**技能范围固定加成*/
+    private _skillRangeAddValue: number = 0;
+    /**技能范围百分比加成*/
+    private _skillRangeAddPercent: number = 0;
+
+    /**冷却缩减固定加成*/
+    private _coolDownReduce: number = 0;
+    /**冷却缩减百分比加成*/
+    private _coolDownReducePercent: number = 0;
+
     /**持续时间固定加成*/
     private _durationAddValue: number = 0;
     /**持续时间百分比加成*/
@@ -117,6 +127,12 @@ export class HeroStats extends BaseWindow {
 
     /**弹丸数量百分比加成*/
     private _bulletNumAddPercent: number = 0;
+
+    /**飞弹速度固定加成值*/
+    private _projectileSpeedAddValue: number = 0;
+
+    /**飞弹速度百分比加成*/
+    private _projectileSpeedAddPercent: number = 0;
 
     /**最大生命值固定加成*/
     private _maxHealthAddValue: number = 0;
@@ -365,6 +381,11 @@ export class HeroStats extends BaseWindow {
         return this._applyIntegerPercentBonus(0, this._bulletNumAddValue, this._bulletNumAddPercent);
     }
 
+    /** 获取当前飞弹速度最终修正值 */
+    public get projectileSpeed(): number {
+        return this._applyPercentBonus(0, this._projectileSpeedAddValue, this._projectileSpeedAddPercent);
+    }
+
     /** 获取攻击固定加成值 */
     public get attackAddValue(): number {
         return this._attackAddValue;
@@ -373,6 +394,16 @@ export class HeroStats extends BaseWindow {
     /** 获取攻击百分比加成 */
     public get attackAddPercent(): number {
         return this._attackAddPercent;
+    }
+
+    /** 获取当前技能范围最终修正值 */
+    public get skillRange(): number {
+        return this._applyPercentBonus(0, this._skillRangeAddValue, this._skillRangeAddPercent);
+    }
+
+    /** 获取当前冷却缩减最终修正值 */
+    public get coolDownReduce(): number {
+        return this._applyPercentBonus(0, this._coolDownReduce, this._coolDownReducePercent);
     }
 
     /** 获取当前持续时间最终修正值 */
@@ -430,6 +461,16 @@ export class HeroStats extends BaseWindow {
         return this._bulletNumAddPercent;
     }
 
+    /** 获取飞弹速度固定加成值 */
+    public get projectileSpeedAddValue(): number {
+        return this._projectileSpeedAddValue;
+    }
+
+    /** 获取飞弹速度百分比加成 */
+    public get projectileSpeedAddPercent(): number {
+        return this._projectileSpeedAddPercent;
+    }
+
     /** 获取最大生命值固定加成 */
     public get maxHealthAddValue(): number {
         return this._maxHealthAddValue;
@@ -456,6 +497,10 @@ export class HeroStats extends BaseWindow {
         this._armorPercent = 0;
         this._attackAddValue = 0;
         this._attackAddPercent = 0;
+        this._skillRangeAddValue = 0;
+        this._skillRangeAddPercent = 0;
+        this._coolDownReduce = 0;
+        this._coolDownReducePercent = 0;
         this._durationAddValue = 0;
         this._durationAddPercent = 0;
         this._critRateAddValue = 0;
@@ -468,6 +513,8 @@ export class HeroStats extends BaseWindow {
         this._attackRangeAddPercent = 0;
         this._bulletNumAddValue = 0;
         this._bulletNumAddPercent = 0;
+        this._projectileSpeedAddValue = 0;
+        this._projectileSpeedAddPercent = 0;
         this._maxHealthAddValue = 0;
         this._maxHealthAddPercent = 0;
         this._pickupRadiusAddValue = 0;
@@ -512,6 +559,36 @@ export class HeroStats extends BaseWindow {
     /** 叠加攻击百分比 */
     public addAttackPercent(addPercent: number) {
         this._attackAddPercent += addPercent;
+    }
+
+    /** 叠加技能范围固定值 */
+    public addSkillRange(addValue: number) {
+        this._skillRangeAddValue += addValue;
+    }
+
+    /** 叠加技能范围百分比 */
+    public addSkillRangePercent(addPercent: number) {
+        this._skillRangeAddPercent += addPercent;
+    }
+
+    /** 叠加冷却缩减固定值 */
+    public addCoolDownReduce(addValue: number) {
+        this._coolDownReduce += addValue;
+    }
+
+    /** 叠加冷却缩减百分比 */
+    public addCoolDownReducePercent(addPercent: number) {
+        this._coolDownReducePercent += addPercent;
+    }
+
+    /** 叠加持续时间固定值 */
+    public addDuration(addValue: number) {
+        this._durationAddValue += addValue;
+    }
+
+    /** 叠加持续时间百分比 */
+    public addDurationPercent(addPercent: number) {
+        this._durationAddPercent += addPercent;
     }
 
     /** 叠加暴击率固定值 */
@@ -562,6 +639,16 @@ export class HeroStats extends BaseWindow {
     /** 叠加弹丸数量百分比 */
     public addBulletNumPercent(addPercent: number) {
         this._bulletNumAddPercent += addPercent;
+    }
+
+    /** 叠加飞弹速度固定值 */
+    public addProjectileSpeed(addValue: number) {
+        this._projectileSpeedAddValue += addValue;
+    }
+
+    /** 叠加飞弹速度百分比 */
+    public addProjectileSpeedPercent(addPercent: number) {
+        this._projectileSpeedAddPercent += addPercent;
     }
 
     /** 叠加最大生命值固定值，并按当前血量比例同步生命值 */
