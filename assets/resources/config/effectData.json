@@ -170,8 +170,8 @@
   "29": {
     "name": "移动速度（百分比）",
     "effectKey": "addMoveSpeedPct",
-    "value": 20,
-    "duration": 0
+    "value": 150,
+    "duration": 2
   },
   "30": {
     "name": "攻击速度（百分比）",
@@ -200,8 +200,8 @@
   "34": {
     "name": "冷却缩减（百分比）",
     "effectKey": "addCooldownReducePct",
-    "value": 20,
-    "duration": 0
+    "value": 150,
+    "duration": 2
   },
   "35": {
     "name": "飞弹数量（百分比）",

@@ -1,6 +1,7 @@
 import { _decorator, Animation } from 'cc';
 import type { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import type { EffectApplyContext } from '../../battle/systems/battleEffectSystem/battleEffectSystem';
+import type { Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -47,6 +48,9 @@ export class bulletBase extends BaseWindow {
 
     /** 技能效果上下文 */
     public skillEffectContext: EffectApplyContext | null = null;
+
+    /** 弹丸施法者节点 */
+    public casterNode: Node | null = null;
 
     /** 缓存飞行动画组件 */
     public flyAnim: Animation = null;

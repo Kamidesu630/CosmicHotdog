@@ -223,5 +223,15 @@
     "effectPoolId ": 43,
     "name": "生命偷取",
     "effectId": 41
+  },
+  "46": {
+    "effectPoolId ": 44,
+    "name": "移动速度",
+    "effectId": 29
+  },
+  "47": {
+    "effectPoolId ": 44,
+    "name": "冷却缩减",
+    "effectId": 34
   }
 }

@@ -37,7 +37,7 @@
     "targetId": 1,
     "hitId": 5,
     "castId": 1,
-    "effectPoolId": 7,
+    "effectPoolId": 44,
     "castMode": "auto",
     "targetRelation": "self"
   }

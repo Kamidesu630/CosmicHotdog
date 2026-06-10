@@ -36,6 +36,9 @@ export class EnemyStats extends BattleAttributeStats {
     /** 是否已经死亡 */
     private _isDead: boolean = false;
 
+    /** 最后一次伤害来源节点 */
+    private _lastDamageCasterNode: Node = null;
+
     constructor() {
         super();
     }
@@ -54,6 +57,7 @@ export class EnemyStats extends BattleAttributeStats {
     public initEnemyAttribute() {
         this._isDead = false;
         this.hpUiNode = null;
+        this._lastDamageCasterNode = null;
         this._baseSpeed = this.readEnemyNumber('speed');
         this._baseMaxHealth = this.readEnemyNumber('health');
         this._baseAttack = this.readEnemyNumber('attack');
@@ -71,11 +75,12 @@ export class EnemyStats extends BattleAttributeStats {
     }
 
     /** 受到伤害 */
-    public takeDamage(damage: number) {
+    public takeDamage(damage: number, casterNode?: Node) {
         if (this._isDead) {
             return;
         }
-        super.takeDamage(damage);
+        this._lastDamageCasterNode = casterNode || null;
+        super.takeDamage(damage, casterNode);
     }
 
     /** 回复生命值 */
@@ -115,6 +120,9 @@ export class EnemyStats extends BattleAttributeStats {
             hpUiNode.script.playZeroAndRecycle();
         }
 
+        if (this._lastDamageCasterNode !== null) {
+            app.combatData.battleSkillSystem.notifyEnemyKilled(this._lastDamageCasterNode, 1);
+        }
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.spawnDeathDrops();
         this.enemyController.die();

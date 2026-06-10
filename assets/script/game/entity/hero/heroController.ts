@@ -163,8 +163,12 @@ export class HeroController extends BaseWindow {
         for (let i = 0; i < useSkillList.length; i++) {
             const skillId = useSkillList[i];
             const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
-            if (skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
-                continue;
+            if (
+                skillRuntime.castMode !== BattleSkillCastMode.MANUAL
+                && skillRuntime.castMode !== BattleSkillCastMode.AUTO
+                && skillRuntime.castMode !== BattleSkillCastMode.PASSIVE
+            ) {
+                throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${skillId}, castMode=${skillRuntime.castMode}`);
             }
             app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
             this._registeredSkillIdList.push(skillId);

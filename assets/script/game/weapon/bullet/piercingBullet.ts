@@ -65,6 +65,7 @@ export class PiercingBullet extends bulletBase {
         this._skillHitWidth = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
+        this.casterNode = null;
 
         if (!this.isInit) {
             this.flyAnim = this.views['fly'].getComponent(Animation);
@@ -74,7 +75,9 @@ export class PiercingBullet extends bulletBase {
 
         this.views['fly'].active = true;
         this.views['boom'].active = false;
-        this.flyAnim.play();
+        if(this.flyAnim){
+            this.flyAnim.play();
+        }
         this._syncBulletAnimationPauseState();
     }
 
@@ -194,7 +197,7 @@ export class PiercingBullet extends bulletBase {
             return;
         }
 
-        runtime.stats.takeDamage(this._buildDamageValue());
+        runtime.stats.takeDamage(this._buildDamageValue(), this.casterNode || undefined);
     }
 
     /** 检查最大飞行距离，达到终点后再爆炸回收 */
@@ -288,6 +291,7 @@ export class PiercingBullet extends bulletBase {
         this._skillHitWidth = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
+        this.casterNode = null;
         this.views['fly'].active = false;
         this.views['boom'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);

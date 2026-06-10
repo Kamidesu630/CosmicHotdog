@@ -13,6 +13,7 @@ export enum BattleSkillTargetRelation {
 export enum BattleSkillCastMode {
     AUTO = 'auto',
     MANUAL = 'manual',
+    PASSIVE = 'passive',
 }
 
 /** 技能执行类型 */

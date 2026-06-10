@@ -1,4 +1,4 @@
-import { _decorator } from 'cc';
+import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -437,7 +437,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 造成伤害 */
-    public takeDamage(damage: number) {
+    public takeDamage(damage: number, casterNode?: Node) {
         const finalArmor = this.armor;
         const damageReduction = finalArmor / (finalArmor + this.armorConstant);
         const finalDamage = damage * (1 - damageReduction);

@@ -204,6 +204,7 @@ export class PrimaryWeapon extends WeaponBase {
 
         /** 写入基础弹丸数值，供子弹运行时直接使用 */
         bulletScript.poolKey = this.bulletData.key;
+        bulletScript.casterNode = this.node;
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
         bulletScript.critDamage = shotCombatData.critDamage;

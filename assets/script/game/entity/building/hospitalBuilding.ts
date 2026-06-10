@@ -34,10 +34,10 @@ export class HospitalBuilding extends BaseWindow {
         if (this.buildingController.buildingData.skillId === 0) {
             return;
         }
-        const skillData = app.skillRuntimeData.getSkillRuntime(this.buildingController.buildingData.skillId);
-        this.skillData = skillData;
+        // const skillData = app.skillRuntimeData.getSkillRuntime(this.buildingController.buildingData.skillId);
+        // this.skillData = skillData;
 
-        this.registerBattleSkill();
+        // this.registerBattleSkill();
     }
 
     /** 注册战斗技能来源 */

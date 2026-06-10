@@ -58,9 +58,9 @@ export class BattleEffect {
     }
 
     /** 执行直接伤害效果 */
-    public applyDamage(effectRuntime: EffectRuntime, targetNode: Node) {
+    public applyDamage(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
         const attributeStats = this.getAttributeStats(targetNode);
-        attributeStats.takeDamage(effectRuntime.value);
+        attributeStats.takeDamage(effectRuntime.value, context.casterNode);
     }
 
     //==================================直接数值提升类效果=================================================

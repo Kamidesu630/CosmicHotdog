@@ -182,7 +182,7 @@ export class BattleSkillSystem extends BaseWindow {
     private registerSkillSource(config: BattleSkillSourceConfig) {
         this.ensureSupportedCastMode(config.skillRuntime);
         const sourceKey = this.buildSourceKey(config.casterNode, config.skillRuntime.skillId);
-        this._skillSourceMap.set(sourceKey, {
+        const skillSource: BattleSkillSourceRuntime = {
             sourceKey: sourceKey,
             casterNode: config.casterNode,
             campId: config.campId,
@@ -193,7 +193,13 @@ export class BattleSkillSystem extends BaseWindow {
                 readyCastCount: 0,
                 activeCooldownDuration: 0,
             },
-        });
+        };
+        this._skillSourceMap.set(sourceKey, skillSource);
+
+        if (config.skillRuntime.castMode === BattleSkillCastMode.PASSIVE) {
+            skillSource.triggerState.readyCastCount = 1;
+            void this.castReadySkill(skillSource);
+        }
     }
 
     /** 注册暂停恢复事件 */
@@ -465,6 +471,9 @@ export class BattleSkillSystem extends BaseWindow {
             return;
         }
         if (skillRuntime.castMode === BattleSkillCastMode.MANUAL) {
+            return;
+        }
+        if (skillRuntime.castMode === BattleSkillCastMode.PASSIVE) {
             return;
         }
         throw new Error(`[BattleSkillSystem] 未支持的施法模式: skillId=${skillRuntime.skillId}, castMode=${skillRuntime.castMode}`);

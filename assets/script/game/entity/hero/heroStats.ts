@@ -155,10 +155,10 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 血量归零后执行玩家死亡链路 */
     protected onCurrentHealthZero() {
-        if (this._isDead) {
-            return;
-        }
-        this._isDead = true;
-        app.commonModel.gameStatus = false;
+        // if (this._isDead) {
+        //     return;
+        // }
+        // this._isDead = true;
+        // app.commonModel.gameStatus = false;
     }
 }

@@ -107,7 +107,7 @@ export class BattleEffectSystem extends BaseWindow {
                 this.battleEffect.applyAreaHeal(effectRuntime, targetNode);
                 return;
             case 'damage':
-                this.battleEffect.applyDamage(effectRuntime, targetNode);
+                this.battleEffect.applyDamage(effectRuntime, targetNode, context);
                 return;
             case 'addAttack':
                 this.battleEffect.applyAttack(effectRuntime, targetNode);
