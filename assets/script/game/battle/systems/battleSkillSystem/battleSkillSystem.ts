@@ -3,7 +3,7 @@ import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { SkillRuntime } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { EffectApplyContext } from '../battleEffectSystem';
+import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
 import { bulletBase } from '../../../weapon/base/bulletBase';
 import '../../../weapon/bullet/primaryBullet';
 import '../../../weapon/bullet/piercingBullet';

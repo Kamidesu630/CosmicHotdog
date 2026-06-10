@@ -1,6 +1,6 @@
 import { _decorator, Animation } from 'cc';
 import type { EffectRuntime } from '../../../cfg/effectRuntimeData';
-import type { EffectApplyContext } from '../../battle/systems/battleEffectSystem';
+import type { EffectApplyContext } from '../../battle/systems/battleEffectSystem/battleEffectSystem';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';

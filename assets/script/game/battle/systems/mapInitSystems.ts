@@ -1,7 +1,7 @@
 import { _decorator, instantiate, Node, PolygonCollider2D, Prefab, UITransform, Vec2, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
-import { BattleEffectSystem } from './battleEffectSystem';
+import { BattleEffectSystem } from './battleEffectSystem/battleEffectSystem';
 import { BattleItemSystem } from './battleItemSystem';
 import { BattleSkillSystem } from './battleSkillSystem/battleSkillSystem';
 import { DropRegistrySystem } from './dropRegistrySystem';

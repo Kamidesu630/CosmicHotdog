@@ -1,7 +1,7 @@
 import { _decorator, Node } from 'cc';
-import app from '../../../app';
-import { EffectRuntime } from '../../../cfg/effectRuntimeData';
-import { BaseWindow } from '../../../framework/base/baseWindow';
+import app from '../../../../app';
+import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
+import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
 

@@ -2,7 +2,7 @@ import { _decorator, Node } from 'cc';
 import app from '../../../app';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { EffectApplyContext } from './battleEffectSystem';
+import { EffectApplyContext } from './battleEffectSystem/battleEffectSystem';
 
 const { ccclass } = _decorator;
 
