@@ -2,14 +2,19 @@
   "1": {
     "poolGroupId": 1,
     "enemyId": 1,
-    "weight": 100
+    "weight": 70
   },
   "2": {
+    "poolGroupId": 1,
+    "enemyId": 3,
+    "weight": 30
+  },
+  "3": {
     "poolGroupId": 2,
     "enemyId": 2,
     "weight": 100
   },
-  "3": {
+  "4": {
     "poolGroupId": 3,
     "enemyId": 3,
     "weight": 100

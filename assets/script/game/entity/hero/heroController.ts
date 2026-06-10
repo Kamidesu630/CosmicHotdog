@@ -113,6 +113,7 @@ export class HeroController extends BaseWindow {
 
         // 初始化动画组件
         this.heroAnimationScript = this.views["heroAnim"].addComponent(HeroAnimation);
+        this.heroAnimationScript.heroStatsScript = this.heroStatsScript;
         this.heroAnimationScript.initUI();
         
         // 初始化英雄移动脚本
@@ -227,6 +228,7 @@ export class HeroController extends BaseWindow {
 
         const isMoving = this.heroMoveScript.isMoving;
         if (isMoving) {
+            this.heroAnimationScript.syncMoveAnimationSpeed();
             this.setStatus(HeroStatus.RUN);
             return;
         }

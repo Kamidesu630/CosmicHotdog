@@ -1,6 +1,7 @@
 import { _decorator, Node, sp } from 'cc';
 import { HeroEventType } from './heroEvent';
 import { HeroController } from './heroController';
+import { HeroStats } from './heroStats';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -33,6 +34,9 @@ export class HeroAnimation extends BaseWindow {
     // ==================== 组件与状态 ====================
     /** spine动画组件 */
     private _animationComponent: sp.Skeleton;
+
+    /** 英雄数值脚本 */
+    public heroStatsScript: HeroStats = null;
 
     /** 动画恢复时使用的时间缩放 */
     private _resumeTimeScale: number = 1;
@@ -74,12 +78,14 @@ export class HeroAnimation extends BaseWindow {
     /** 播放待机动画 */
     public playIdleAnimation() {
         this._animationComponent.setAnimation(1, this.ANIM_IDLE, true);
+        this._resumeTimeScale = 1;
         this._syncAnimationTimeScale();
     }
 
     /** 播放跑动动画 */
     public playRunAnimation() {
         this._animationComponent.setAnimation(1, this.ANIM_RUN, true);
+        this._resumeTimeScale = this._buildMoveAnimationTimeScale();
         this._syncAnimationTimeScale();
     }
 
@@ -142,6 +148,26 @@ export class HeroAnimation extends BaseWindow {
         this._animationComponent.timeScale = this._resumeTimeScale;
     }
 
+    /** 同步跑动动画速度 */
+    public syncMoveAnimationSpeed() {
+        const entry = this._animationComponent.getCurrent(1);
+        if (!entry) {
+            return;
+        }
+
+        const animation = entry.animation;
+        if (!animation) {
+            return;
+        }
+
+        if (animation.name !== this.ANIM_RUN) {
+            return;
+        }
+
+        this._resumeTimeScale = this._buildMoveAnimationTimeScale();
+        this._syncAnimationTimeScale();
+    }
+
     /** 同步当前暂停状态到 spine 播放速度 */
     private _syncAnimationTimeScale() {
         if (this._isPaused) {
@@ -149,6 +175,16 @@ export class HeroAnimation extends BaseWindow {
             return;
         }
         this._animationComponent.timeScale = this._resumeTimeScale;
+    }
+
+    /** 按当前移动速度构建跑动动画倍率 */
+    private _buildMoveAnimationTimeScale() {
+        const baseSpeed = this.heroStatsScript.baseSpeed;
+        if (baseSpeed <= 0) {
+            return 1;
+        }
+
+        return this.heroStatsScript.speed / baseSpeed;
     }
 
 

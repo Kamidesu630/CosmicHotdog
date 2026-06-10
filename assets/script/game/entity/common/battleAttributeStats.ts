@@ -289,6 +289,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
         );
     }
 
+    /** 获取基础移动速度 */
+    public get baseSpeed(): number {
+        return this._baseSpeed;
+    }
+
     /** 获取最大生命值 */
     public get maxHealth(): number {
         return this._applyPercentBonus(
