@@ -643,38 +643,38 @@
   },
   "108": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCountPct",
-    "value": 10,
+    "effectKey": "addProjectileCount",
+    "value": 1,
     "duration": 0
   },
   "109": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCountPct",
-    "value": 20,
+    "effectKey": "addProjectileCount",
+    "value": 2,
     "duration": 0
   },
   "110": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCountPct",
-    "value": 30,
+    "effectKey": "addProjectileCount",
+    "value": 3,
     "duration": 0
   },
   "111": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCountPct",
-    "value": 40,
+    "effectKey": "addProjectileCount",
+    "value": 4,
     "duration": 0
   },
   "112": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCountPct",
-    "value": 50,
+    "effectKey": "addProjectileCount",
+    "value": 5,
     "duration": 0
   },
   "113": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCountPct",
-    "value": 60,
+    "effectKey": "addProjectileCount",
+    "value": 6,
     "duration": 0
   },
   "114": {

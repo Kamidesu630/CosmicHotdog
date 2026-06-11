@@ -172,7 +172,7 @@ export class EntrySelectWindow extends BaseWindow {
         /** 效果名称文本 */
         const effectNameText = this.buildEffectNameText(entryLevelRuntime.effectList);
         /** 效果数值文本 */
-        const effectValueText = this.buildEffectValueText(entryLevelRuntime.effectList);
+        const effectValueText = this.buildEffectValueText(statsEntryCandidate);
         /** 词条图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             entryLevelRuntime.icon + '/spriteFrame',
@@ -251,20 +251,43 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     /** 构建效果数值文本 */
-    private buildEffectValueText(effectList: EffectRuntime[]) {
+    private buildEffectValueText(statsEntryCandidate: StatsEntryCandidate) {
+        /** 当前等级效果列表 */
+        let currentEffectList: EffectRuntime[] = [];
+        if (statsEntryCandidate.currentLevel > 0) {
+            /** 当前等级运行时数据 */
+            const currentEntryLevelRuntime = statsEntryCandidate.entryRuntime.levelMap.get(statsEntryCandidate.currentLevel);
+            currentEffectList = currentEntryLevelRuntime.effectList;
+        }
         /** 效果数值列表 */
         const effectValueList: string[] = [];
-        for (let i = 0; i < effectList.length; i++) {
-            /** 当前效果 */
-            const effectRuntime = effectList[i];
-            /** 数值前缀 */
-            let valueText = `+${effectRuntime.value}`;
-            if (this.isPercentEffect(effectRuntime.effectKey)) {
-                valueText += '%';
-            }
-            effectValueList.push(valueText);
+        for (let i = 0; i < statsEntryCandidate.entryLevelRuntime.effectList.length; i++) {
+            /** 当前等级效果 */
+            const currentEffectRuntime = currentEffectList[i];
+            /** 目标等级效果 */
+            const nextEffectRuntime = statsEntryCandidate.entryLevelRuntime.effectList[i];
+            /** 旧数值文本 */
+            const currentValueText = this.buildSingleEffectValueText(currentEffectRuntime, nextEffectRuntime.effectKey);
+            /** 新数值文本 */
+            const nextValueText = this.buildSingleEffectValueText(nextEffectRuntime, nextEffectRuntime.effectKey);
+            effectValueList.push(`<b>${currentValueText} &gt; <color=#F35E18>${nextValueText}</color></b>`);
         }
         return effectValueList.join('\n');
+    }
+
+    /** 构建单条效果数值文本 */
+    private buildSingleEffectValueText(effectRuntime: EffectRuntime | undefined, effectKey: string) {
+        /** 效果数值 */
+        let effectValue = 0;
+        if (effectRuntime !== undefined) {
+            effectValue = effectRuntime.value;
+        }
+        /** 数值前缀 */
+        let valueText = `${effectValue}`;
+        if (this.isPercentEffect(effectKey)) {
+            valueText += '%';
+        }
+        return valueText;
     }
 
     /** 判断是否为百分比效果 */
