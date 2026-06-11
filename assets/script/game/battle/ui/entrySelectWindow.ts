@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Prefab, RichText, Sprite, SpriteFrame } from 'cc';
+import { _decorator, instantiate, Label, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { EntryLevelRuntime, EntryRuntime } from '../../../cfg/entryRuntimeData';
@@ -66,11 +66,11 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < this._statsEntryCandidateList.length; i++) {
             /** 当前候选词条 */
             const statsEntryCandidate = this._statsEntryCandidateList[i];
-            await this.loadStatsEntryWindow(statsEntryCandidate);
+            await this.loadStatsEntryWindow(statsEntryCandidate, i);
         }
     }
 
-    /** 选择属性词条候选 */
+    /** 选择使用属性词条候选 */
     public selectStatsEntryCandidate(candidateIndex: number) {
         /** 安全下标 */
         const safeCandidateIndex = candidateIndex | 0;
@@ -82,7 +82,7 @@ export class EntrySelectWindow extends BaseWindow {
 
         this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
         app.commonModel.gameStatus = true;
-        this.closeSelf();
+        this.hidePopUpWindowAnimation();
     }
 
     /** 构建属性词条候选列表 */
@@ -143,7 +143,10 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     /**动态加载属性词条*/
-    public async loadStatsEntryWindow(statsEntryCandidate: StatsEntryCandidate): Promise<void> {
+    public async loadStatsEntryWindow(
+        statsEntryCandidate: StatsEntryCandidate,
+        candidateIndex: number,
+    ): Promise<void> {
         const node = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/common/entrySelectStats',
             Prefab,
@@ -151,6 +154,9 @@ export class EntrySelectWindow extends BaseWindow {
         );
         const entryNode = instantiate(node);
         this.views['root'].addChild(entryNode);
+        this.bindClickEvent(entryNode, () => {
+            this.selectStatsEntryCandidate(candidateIndex);
+        });
 
         /** 词条运行时数据 */
         const entryRuntime = statsEntryCandidate.entryRuntime;
@@ -262,5 +268,13 @@ export class EntrySelectWindow extends BaseWindow {
         return false;
     }
 
-
+    /**播放关闭弹窗动画并销毁 */
+    public hidePopUpWindowAnimation() {
+        tween(this.node)
+            .to(0.3, { scale: new Vec3(0, 0, 0) }, { easing: "backInOut" })
+            .call(() => {
+                this.node.destroy();
+            })
+            .start();
+    }
 } 

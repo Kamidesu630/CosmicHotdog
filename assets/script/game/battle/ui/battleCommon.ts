@@ -4,6 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleSkillAimController } from './battleSkillAimController';
 import { BattleSkillCastMode } from '../systems/battleSkillSystem/battleSkillTypes';
+import { StatusIconList } from './statusIconList';
 
 const { ccclass } = _decorator;
 
@@ -84,6 +85,8 @@ export class BattleCommon extends BaseWindow {
         this.views['gold'] = null;
         this.views['exp'] = null;
         this.views['skill'] = null;
+        this.views['entrySelect'] = null;
+        this.views['statsList'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -95,6 +98,8 @@ export class BattleCommon extends BaseWindow {
     public addListener() {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
+        app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
+        this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.initSkillSlot();
         }
@@ -106,6 +111,12 @@ export class BattleCommon extends BaseWindow {
                 app.combatData.heroData.stats.currentLevel,
             );
         }
+    }
+
+    /**初始化状态栏图标*/
+    private initStatusIcon() {
+        const script = this.views['statsList'].addComponent(StatusIconList);
+        script.initUI();
     }
 
     /** 更新金币 */
@@ -395,5 +406,10 @@ export class BattleCommon extends BaseWindow {
             this._skillAimController = null;
         }
         super.onDestroy();
+    }
+
+    /** 开启属性三选一窗口 */
+    public openAttributeThreeWindow() {
+        app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW,this.views['entrySelect'],2);
     }
 }
