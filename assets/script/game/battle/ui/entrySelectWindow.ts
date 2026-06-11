@@ -89,6 +89,10 @@ export class EntrySelectWindow extends BaseWindow {
     private buildStatsEntryCandidateList(selectCount: number) {
         /** 英雄属性脚本 */
         const heroStats = this.getHeroStats();
+        /** 当前已拥有词条组数量 */
+        const ownedEntryTypeCount = heroStats.entryTypeCount;
+        /** 是否已经达到词条组上限 */
+        const isEntryTypeLimitReached = ownedEntryTypeCount >= heroStats.entryTypeLimit;
         /** 基础词条列表 */
         const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
         /** 待抽取候选池 */
@@ -98,6 +102,9 @@ export class EntrySelectWindow extends BaseWindow {
             const entryRuntime = entryRuntimeList[i];
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
+            if (isEntryTypeLimitReached && currentLevel <= 0) {
+                continue;
+            }
             /** 下一可抽等级 */
             const nextLevel = currentLevel + 1;
             if (nextLevel > entryRuntime.maxLevel) {

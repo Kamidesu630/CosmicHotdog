@@ -5,6 +5,7 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleSkillAimController } from './battleSkillAimController';
 import { BattleSkillCastMode } from '../systems/battleSkillSystem/battleSkillTypes';
 import { StatusIconList } from './statusIconList';
+import { HeroStats } from '../../entity/hero/heroStats';
 
 const { ccclass } = _decorator;
 
@@ -80,6 +81,9 @@ export class BattleCommon extends BaseWindow {
     /** 技能瞄准控制器 */
     private _skillAimController: BattleSkillAimController = null;
 
+    /** 属性状态栏脚本 */
+    private _statusIconList: StatusIconList = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -99,6 +103,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
+        app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.initSkillSlot();
@@ -115,8 +120,15 @@ export class BattleCommon extends BaseWindow {
 
     /**初始化状态栏图标*/
     private initStatusIcon() {
-        const script = this.views['statsList'].addComponent(StatusIconList);
-        script.initUI();
+        this._statusIconList = this.views['statsList'].addComponent(StatusIconList);
+        this._statusIconList.initUI();
+        // this.refreshEntryStatusIconList();
+    }
+
+    /** 刷新属性状态栏 */
+    private refreshEntryStatusIconList() {
+        const heroStats = app.combatData.heroData.stats as HeroStats;
+        this._statusIconList.refreshStatusIconList(heroStats);
     }
 
     /** 更新金币 */
@@ -401,6 +413,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     protected onDestroy(): void {
+        app.notification.off(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         if (this._skillAimController !== null) {
             this._skillAimController.destroy();
             this._skillAimController = null;

@@ -66,6 +66,8 @@ export enum AppEventType {
     //=======================局内通知===============================
     /**更新玩家经验*/
     UPDATE_EXP_EVENT = "UPDATE_EXP_EVENT",
+    /**刷新属性状态栏*/
+    UPDATE_ENTRY_STATUS_EVENT = "UPDATE_ENTRY_STATUS_EVENT",
     /**触发属性三选一奖励*/
     TRIGGER_ATTRIBUTE_THREE_EVENT = "TRIGGER_ATTRIBUTE_THREE_EVENT",
     /**触发武器三选一奖励*/

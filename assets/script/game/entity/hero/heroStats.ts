@@ -30,6 +30,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 当前等级 */
     private level: number = 1;
 
+    /** 本局可获得的词条组上限 */
+    public entryTypeLimit: number = 6;
+
     /** 使用的经验组 */
     private expGroupList: HeroLevelRuntime[] = [];
 
@@ -41,6 +44,12 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 英雄已拥有词条等级索引 */
     private _entryLevelMap: Map<number, number> = new Map();
+
+    /** 英雄词条状态位索引 */
+    private _entryStatusSlotMap: Map<number, number> = new Map();
+
+    /** 状态位对应词条索引 */
+    private _statusSlotEntryMap: Map<number, number> = new Map();
 
     /** 是否死亡 */
     private _isDead: boolean = false;
@@ -76,6 +85,8 @@ export class HeroStats extends BattleAttributeStats {
         this.level = 1;
         this.nextLevelExp = this.expGroupList[this.level - 1].needExp;
         this._entryLevelMap.clear();
+        this._entryStatusSlotMap.clear();
+        this._statusSlotEntryMap.clear();
         this.updateExperience(0);
     }
 
@@ -143,6 +154,21 @@ export class HeroStats extends BattleAttributeStats {
         return this._entryLevelMap;
     }
 
+    /** 获取当前已拥有词条组数量 */
+    public get entryTypeCount() {
+        return this._entryLevelMap.size;
+    }
+
+    /** 获取词条状态位索引 */
+    public get entryStatusSlotMap() {
+        return this._entryStatusSlotMap;
+    }
+
+    /** 获取状态位词条索引 */
+    public get statusSlotEntryMap() {
+        return this._statusSlotEntryMap;
+    }
+
     /** 应用词条奖励 */
     public applyEntryLevelReward(entryLevelRuntime: EntryLevelRuntime) {
         /** 词条编号 */
@@ -157,6 +183,7 @@ export class HeroStats extends BattleAttributeStats {
             throw new Error(`[HeroStats] 词条升级等级非法: entryId=${entryId}, currentLevel=${currentLevel}, targetLevel=${targetLevel}, expectedLevel=${expectedLevel}`);
         }
 
+        this.allocateEntryStatusSlot(entryId);
         this._entryLevelMap.set(entryId, targetLevel);
         app.combatData.battleEffectSystem.applyEffectList(
             entryLevelRuntime.effectList,
@@ -167,6 +194,27 @@ export class HeroStats extends BattleAttributeStats {
             },
             this.node,
         );
+        app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
+    }
+
+    /** 为词条组分配状态栏槽位 */
+    private allocateEntryStatusSlot(entryId: number) {
+        const currentStatusSlotId = this._entryStatusSlotMap.get(entryId);
+        if (currentStatusSlotId !== undefined) {
+            return;
+        }
+
+        for (let i = 1; i <= this.entryTypeLimit; i++) {
+            const bindEntryId = this._statusSlotEntryMap.get(i);
+            if (bindEntryId !== undefined) {
+                continue;
+            }
+            this._entryStatusSlotMap.set(entryId, i);
+            this._statusSlotEntryMap.set(i, entryId);
+            return;
+        }
+
+        throw new Error(`[HeroStats] 词条组状态栏槽位不足: entryId=${entryId}, entryTypeLimit=${this.entryTypeLimit}`);
     }
 
     /** 受击闪红 */
