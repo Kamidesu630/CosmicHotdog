@@ -5,7 +5,14 @@
   },
   "2": {
     "castId": 2,
-    "castTypeKey": "projectile"
+    "castTypeKey": "projectile",
+    "projectileCount": 1,
+    "waveCount": 1,
+    "waveInterval": 0,
+    "spawnMode": "single",
+    "spawnCenterType": "self",
+    "fallbackCenterType": "self",
+    "directionMode": "castDirection"
   },
   "3": {
     "castId": 3,
@@ -14,5 +21,17 @@
   "4": {
     "castId": 4,
     "castTypeKey": "area"
+  },
+  "5": {
+    "castId": 5,
+    "castTypeKey": "projectile",
+    "projectileCount": 1,
+    "waveCount": 50,
+    "waveInterval": 0.05,
+    "spawnMode": "randomInCircle",
+    "spawnCenterType": "target",
+    "fallbackCenterType": "self",
+    "directionMode": "random",
+    "landingPointMode": "randomInCircle"
   }
 }

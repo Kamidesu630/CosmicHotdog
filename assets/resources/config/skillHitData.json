@@ -25,5 +25,10 @@
   "5": {
     "hitId": 5,
     "hitKey": "point"
+  },
+  "6": {
+    "hitId": 6,
+    "hitKey": "circle",
+    "radius": 300
   }
 }

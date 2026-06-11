@@ -23,5 +23,10 @@
     "triggerId": 5,
     "triggerKey": "activeCast",
     "value": 10
+  },
+  "6": {
+    "triggerId": 6,
+    "triggerKey": "activeCast",
+    "value": 3
   }
 }

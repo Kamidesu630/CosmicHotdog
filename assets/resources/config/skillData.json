@@ -40,5 +40,20 @@
     "effectPoolId": 44,
     "castMode": "auto",
     "targetRelation": "self"
-  }
+  },
+  "5": {
+    "name": "火箭风暴",
+    "triggerId": 6,
+    "targetId": 2,
+    "hitId": 6,
+    "castId": 5,
+    "bulletId": 1,
+    "effectPoolId": 5,
+    "castMode": "auto",
+    "targetRelation": "enemy"
+  },
+  "6": {},
+  "7": {},
+  "8": {},
+  "9": {}
 }
