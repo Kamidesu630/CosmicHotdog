@@ -84,6 +84,8 @@ export class HeroStats extends BattleAttributeStats {
         this.experience -= this.nextLevelExp;
         this.nextLevelExp = expGroup.needExp;
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
+        app.commonModel.gameStatus = false;
+        app.uiMgr.showWindow(AppEventType.GAME_REWARD_THREE_WINDOW,2);
     }
 
     /** 更新经验值 */

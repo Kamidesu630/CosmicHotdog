@@ -176,7 +176,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "c802cf27-1cd9-405f-9042-30b88f470f72@f9941",
+      "__uuid__": "3445fc5f-7a14-48d0-9b6e-266928df60d9@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -435,6 +435,8 @@
       "__id__": 0
     },
     "fileId": "147wUJFEZMh5B3CW0n9XLM",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -501,7 +503,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 30,
+      "width": 15,
       "height": 50.4
     },
     "_anchorPoint": {
@@ -537,7 +539,7 @@
       "b": 0,
       "a": 255
     },
-    "_string": "等级",
+    "_string": "新",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 15,
@@ -778,7 +780,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 2.808,
+      "x": 0,
       "y": -47.777,
       "z": 0
     },

@@ -7,6 +7,10 @@ interface EntryRow extends DataConfigRow {
     key: string;
     /** 词条名称 */
     name: string;
+    /** bundle名 */
+    bundle: string;
+    /** 词条图标 */
+    icon: string;
     /** 抽取权重 */
     weight: number;
     /** 最大等级 */
@@ -45,6 +49,10 @@ export interface EntryRuntime {
     key: string;
     /** 词条名称 */
     name: string;
+    /** bundle名 */
+    bundle: string;
+    /** 词条图标 */
+    icon: string;
     /** 抽取权重 */
     weight: number;
     /** 最大等级 */
@@ -276,6 +284,8 @@ export class EntryRuntimeData {
                 entryId: entryId,
                 key: this.parseRequiredString(entryRow.key, 'entryData', `${entryId}`, 'key'),
                 name: this.parseRequiredString(entryRow.name, 'entryData', `${entryId}`, 'name'),
+                bundle: this.parseRequiredString(entryRow.description, 'entryData', `${entryId}`, 'bundle'),
+                icon: this.parseRequiredString(entryRow.icon, 'entryData', `${entryId}`, 'icon'),
                 weight: this.parseRequiredNumber(entryRow.weight, 'entryData', `${entryId}`, true, 'weight'),
                 maxLevel: maxLevel,
                 levelList: entryLevelRuntimeList,
