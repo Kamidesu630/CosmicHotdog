@@ -52,6 +52,7 @@ export class WeaponBase extends BaseWindow {
             return;
         }
         this.updateAttackCooldown(dt);
+        this.onWeaponUpdate(dt);
     }
 
      /**
@@ -94,4 +95,7 @@ export class WeaponBase extends BaseWindow {
     public attackCooldown(attackInterval: number = this.attackInterval) {
         this._time = attackInterval;
     }
+
+    /** 武器运行时更新钩子 */
+    protected onWeaponUpdate(dt: number) {}
 } 

@@ -9,6 +9,8 @@
     "attackInterval": 0.7,
     "bulletNum": 3,
     "useBulletId": 1,
-    "angle": 6
+    "angle": 6,
+    "shotCount": 3,
+    "shotInterval": 0.1
   }
 }

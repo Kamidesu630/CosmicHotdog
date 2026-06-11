@@ -21,6 +21,10 @@ interface ShotCombatData {
     critDamage: number;
     /** 本次发射攻击间隔 */
     attackInterval: number;
+    /** 本组射击次数 */
+    shotCount: number;
+    /** 本组射击间隔 */
+    shotInterval: number;
     /** 本次发射攻击范围 */
     attackRange: number;
     /** 本次发射弹丸数量 */
@@ -41,6 +45,9 @@ export class PrimaryWeapon extends WeaponBase {
     /** 目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
 
+    /** 组内保底目标坐标缓存 */
+    private _burstFallbackWorldPosition: Vec3 = new Vec3();
+
     /** 属性脚本 */
     public entityProperty: HeroStats = null;
 
@@ -49,6 +56,24 @@ export class PrimaryWeapon extends WeaponBase {
 
     /**角色受击位置*/
     public damagePos: Node = null;
+
+    /** 当前是否正在执行一组射击 */
+    private _isBurstShooting: boolean = false;
+
+    /** 当前是否正在异步生成组内子弹 */
+    private _isBurstShotSpawning: boolean = false;
+
+    /** 本组剩余射击次数 */
+    private _remainingBurstShotCount: number = 0;
+
+    /** 下一次组内射击倒计时 */
+    private _nextBurstShotTimer: number = 0;
+
+    /** 本组目标节点缓存 */
+    private _burstTargetNode: Node = null;
+
+    /** 本组战斗快照 */
+    private _burstShotCombatData: ShotCombatData = null;
 
     constructor(){
         super();
@@ -90,21 +115,8 @@ export class PrimaryWeapon extends WeaponBase {
      * @param targetWorldPos 目标世界坐标
      */
     public async shoot(targetWorldPos: Vec3) {
-        if (!this.isAttackable) {
-            return false;
-        }
-
         this._targetWorldPosition.set(targetWorldPos);
-        this.damagePos.getWorldPosition(this._fireWorldPosition);
-
-        Vec3.subtract(this._singleBulletDirection, this._targetWorldPosition, this._fireWorldPosition);
-
-        this._singleBulletDirection.normalize();
-
-        const shotCombatData = this._buildShotCombatData();
-        await this._spawnBulletsByDirection(this._singleBulletDirection, shotCombatData);
-        this.attackCooldown(shotCombatData.attackInterval);
-        return true;
+        return this._startBurstShoot(null, this._targetWorldPosition);
     }
 
     /** 获取当前武器攻击范围 */
@@ -125,7 +137,12 @@ export class PrimaryWeapon extends WeaponBase {
     public async shootByTargetNode(targetNode: Node) {
         const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(targetNode);
         damagePos.getWorldPosition(this._targetWorldPosition);
-        return this.shoot(this._targetWorldPosition);
+        return this._startBurstShoot(targetNode, this._targetWorldPosition);
+    }
+
+    /** 当前武器是否可起手新一组攻击 */
+    public get isAttackable(): boolean {
+        return !this._isBurstShooting && super.isAttackable;
     }
 
     /**
@@ -149,6 +166,126 @@ export class PrimaryWeapon extends WeaponBase {
             const angleOffset = startOffset + i * this.angle;
             await this._spawnSingleBullet(direction, angleOffset, shotCombatData);
         }
+    }
+
+    /** 启动一组射击 */
+    private async _startBurstShoot(targetNode: Node, targetWorldPos: Vec3) {
+        if (!this.isAttackable) {
+            return false;
+        }
+
+        const shotCombatData = this._buildShotCombatData();
+        this._burstTargetNode = targetNode;
+        this._burstFallbackWorldPosition.set(targetWorldPos);
+        this._burstShotCombatData = shotCombatData;
+        this._isBurstShooting = true;
+        this._remainingBurstShotCount = shotCombatData.shotCount;
+        this._nextBurstShotTimer = 0;
+
+        await this._fireNextBurstShot();
+        return true;
+    }
+
+    /** 武器每帧更新 */
+    protected onWeaponUpdate(dt: number) {
+        if (!this._isBurstShooting) {
+            return;
+        }
+
+        if (this._isBurstShotSpawning) {
+            return;
+        }
+
+        if (this._remainingBurstShotCount <= 0) {
+            this._finishBurstShoot();
+            return;
+        }
+
+        this._nextBurstShotTimer -= dt;
+        if (this._nextBurstShotTimer > 0) {
+            return;
+        }
+
+        void this._fireNextBurstShot();
+    }
+
+    /** 执行本组下一次射击 */
+    private async _fireNextBurstShot() {
+        if (!this._isBurstShooting) {
+            return;
+        }
+
+        if (this._remainingBurstShotCount <= 0) {
+            this._finishBurstShoot();
+            return;
+        }
+
+        this._isBurstShotSpawning = true;
+        try {
+            this._prepareCurrentShotTarget();
+            this.damagePos.getWorldPosition(this._fireWorldPosition);
+            Vec3.subtract(this._singleBulletDirection, this._targetWorldPosition, this._fireWorldPosition);
+            this._singleBulletDirection.normalize();
+            await this._spawnBulletsByDirection(this._singleBulletDirection, this._burstShotCombatData);
+            this._remainingBurstShotCount--;
+
+            if (this._remainingBurstShotCount > 0) {
+                this._nextBurstShotTimer += this._burstShotCombatData.shotInterval;
+                return;
+            }
+
+            this._finishBurstShoot();
+        } finally {
+            this._isBurstShotSpawning = false;
+        }
+    }
+
+    /** 准备当前这一次射击使用的目标 */
+    private _prepareCurrentShotTarget() {
+        if (this._burstTargetNode && this._isBurstTargetAvailable(this._burstTargetNode)) {
+            const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this._burstTargetNode);
+            damagePos.getWorldPosition(this._targetWorldPosition);
+            this._burstFallbackWorldPosition.set(this._targetWorldPosition);
+            return;
+        }
+
+        const nextTargetNode = app.combatData.unitRegistrySystem.findNearestEnemyNode(
+            this.node,
+            this._burstShotCombatData.attackRange,
+        );
+        if (nextTargetNode) {
+            this._burstTargetNode = nextTargetNode;
+            const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(nextTargetNode);
+            damagePos.getWorldPosition(this._targetWorldPosition);
+            this._burstFallbackWorldPosition.set(this._targetWorldPosition);
+            return;
+        }
+
+        this._burstTargetNode = null;
+        this._targetWorldPosition.set(this._burstFallbackWorldPosition);
+    }
+
+    /** 检查组内目标是否仍可用 */
+    private _isBurstTargetAvailable(targetNode: Node) {
+        if (!targetNode.isValid) {
+            return false;
+        }
+
+        if (!targetNode.active) {
+            return false;
+        }
+
+        return app.combatData.unitRegistrySystem.getUnitByNode(targetNode) !== null;
+    }
+
+    /** 完成整组射击并进入冷却 */
+    private _finishBurstShoot() {
+        this._isBurstShooting = false;
+        this._remainingBurstShotCount = 0;
+        this._nextBurstShotTimer = 0;
+        this._burstTargetNode = null;
+        this.attackCooldown(this._burstShotCombatData.attackInterval);
+        this._burstShotCombatData = null;
     }
 
     /**
@@ -272,6 +409,8 @@ export class PrimaryWeapon extends WeaponBase {
     private _buildShotCombatData(): ShotCombatData {
         const attackIntervalBase = this.weaponData.attackInterval + this.entityProperty.currentAttackInterval;
         const attackInterval = Math.max(0.03, attackIntervalBase * (100 + this.entityProperty.currentAttackIntervalPercent) / 100);
+        const shotCount = Math.max(1, this.entityProperty.buildShotCountValue(this.weaponData.shotCount));
+        const shotInterval = Math.max(0, Number(this.weaponData.shotInterval) || 0);
         const attackRange = Math.max(0, this.weaponData.attackRange + this.entityProperty.currentAttackRange);
         const bulletNum = Math.max(1, this.weaponData.bulletNum + this.entityProperty.currentBulletNum);
         return {
@@ -279,6 +418,8 @@ export class PrimaryWeapon extends WeaponBase {
             critRate: this.entityProperty.currentCritRate + this.weaponData.critRate,
             critDamage: this.entityProperty.currentCritDamage + this.weaponData.critDamage,
             attackInterval: attackInterval,
+            shotCount: shotCount,
+            shotInterval: shotInterval,
             attackRange: attackRange,
             bulletNum: bulletNum,
         };

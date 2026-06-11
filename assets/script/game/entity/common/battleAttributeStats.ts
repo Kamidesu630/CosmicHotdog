@@ -57,6 +57,10 @@ export interface TimedAttributeModifiers {
     bulletNumAddValue: number;
     /** 弹丸数量百分比加成 */
     bulletNumAddPercent: number;
+    /** 组内射击次数固定加成 */
+    shotCountAddValue: number;
+    /** 组内射击次数百分比加成 */
+    shotCountAddPercent: number;
     /** 飞弹速度固定加成 */
     projectileSpeedAddValue: number;
     /** 飞弹速度百分比加成 */
@@ -96,6 +100,8 @@ export function createEmptyTimedAttributeModifiers(): TimedAttributeModifiers {
         coolDownReduceAddPercent: 0,
         bulletNumAddValue: 0,
         bulletNumAddPercent: 0,
+        shotCountAddValue: 0,
+        shotCountAddPercent: 0,
         projectileSpeedAddValue: 0,
         projectileSpeedAddPercent: 0,
         pickupRadiusAddValue: 0,
@@ -223,6 +229,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 弹丸数量百分比加成 */
     protected _bulletNumAddPercent: number = 0;
+
+    /** 组内射击次数固定加成值 */
+    protected _shotCountAddValue: number = 0;
+
+    /** 组内射击次数百分比加成 */
+    protected _shotCountAddPercent: number = 0;
 
     /** 飞弹速度固定加成值 */
     protected _projectileSpeedAddValue: number = 0;
@@ -400,6 +412,15 @@ export abstract class BattleAttributeStats extends BaseWindow {
         );
     }
 
+    /** 获取当前组内射击次数最终修正值 */
+    public get currentShotCount(): number {
+        return this._applyIntegerPercentBonus(
+            0,
+            this._shotCountAddValue + this._timedEffectModifiers.shotCountAddValue,
+            this._shotCountAddPercent + this._timedEffectModifiers.shotCountAddPercent,
+        );
+    }
+
     /** 获取当前飞弹速度最终修正值 */
     public get projectileSpeed(): number {
         return this._applyPercentBonus(
@@ -493,6 +514,15 @@ export abstract class BattleAttributeStats extends BaseWindow {
         return Math.max(0, finalCooldown);
     }
 
+    /** 计算武器一组射击次数最终数值 */
+    public buildShotCountValue(baseValue: number) {
+        return this._applyIntegerPercentBonus(
+            baseValue,
+            this._shotCountAddValue + this._timedEffectModifiers.shotCountAddValue,
+            this._shotCountAddPercent + this._timedEffectModifiers.shotCountAddPercent,
+        );
+    }
+
     /** 重置通用属性修正状态 */
     protected _resetBattleAttributeState() {
         this._resetBattleAttributeModifiers();
@@ -525,6 +555,8 @@ export abstract class BattleAttributeStats extends BaseWindow {
         this._attackRangeAddPercent = 0;
         this._bulletNumAddValue = 0;
         this._bulletNumAddPercent = 0;
+        this._shotCountAddValue = 0;
+        this._shotCountAddPercent = 0;
         this._projectileSpeedAddValue = 0;
         this._projectileSpeedAddPercent = 0;
         this._maxHealthAddValue = 0;
@@ -651,6 +683,16 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 叠加弹丸数量百分比 */
     public addBulletNumPercent(addPercent: number) {
         this._bulletNumAddPercent += addPercent;
+    }
+
+    /** 叠加组内射击次数固定值 */
+    public addShotCount(addValue: number) {
+        this._shotCountAddValue += addValue;
+    }
+
+    /** 叠加组内射击次数百分比 */
+    public addShotCountPercent(addPercent: number) {
+        this._shotCountAddPercent += addPercent;
     }
 
     /** 叠加飞弹速度固定值 */

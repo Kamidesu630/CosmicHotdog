@@ -237,421 +237,421 @@
   "48": {
     "effectPoolId ": 45,
     "name": "攻击力UP",
-    "effectId": 42
+    "effectId": 43
   },
   "49": {
     "effectPoolId ": 46,
     "name": "攻击力UP",
-    "effectId": 43
+    "effectId": 44
   },
   "50": {
     "effectPoolId ": 47,
     "name": "攻击力UP",
-    "effectId": 44
+    "effectId": 45
   },
   "51": {
     "effectPoolId ": 48,
     "name": "攻击力UP",
-    "effectId": 45
+    "effectId": 46
   },
   "52": {
     "effectPoolId ": 49,
     "name": "攻击力UP",
-    "effectId": 46
+    "effectId": 47
   },
   "53": {
     "effectPoolId ": 50,
     "name": "攻击力UP",
-    "effectId": 47
+    "effectId": 48
   },
   "54": {
     "effectPoolId ": 51,
     "name": "护甲UP",
-    "effectId": 48
+    "effectId": 49
   },
   "55": {
     "effectPoolId ": 52,
     "name": "护甲UP",
-    "effectId": 49
+    "effectId": 50
   },
   "56": {
     "effectPoolId ": 53,
     "name": "护甲UP",
-    "effectId": 50
+    "effectId": 51
   },
   "57": {
     "effectPoolId ": 54,
     "name": "护甲UP",
-    "effectId": 51
+    "effectId": 52
   },
   "58": {
     "effectPoolId ": 55,
     "name": "护甲UP",
-    "effectId": 52
+    "effectId": 53
   },
   "59": {
     "effectPoolId ": 56,
     "name": "护甲UP",
-    "effectId": 53
+    "effectId": 54
   },
   "60": {
     "effectPoolId ": 57,
     "name": "暴击率UP",
-    "effectId": 54
+    "effectId": 55
   },
   "61": {
     "effectPoolId ": 58,
     "name": "暴击率UP",
-    "effectId": 55
+    "effectId": 56
   },
   "62": {
     "effectPoolId ": 59,
     "name": "暴击率UP",
-    "effectId": 56
+    "effectId": 57
   },
   "63": {
     "effectPoolId ": 60,
     "name": "暴击率UP",
-    "effectId": 57
+    "effectId": 58
   },
   "64": {
     "effectPoolId ": 61,
     "name": "暴击率UP",
-    "effectId": 58
+    "effectId": 59
   },
   "65": {
     "effectPoolId ": 62,
     "name": "暴击率UP",
-    "effectId": 59
+    "effectId": 60
   },
   "66": {
     "effectPoolId ": 63,
     "name": "暴击伤害UP",
-    "effectId": 60
+    "effectId": 61
   },
   "67": {
     "effectPoolId ": 64,
     "name": "暴击伤害UP",
-    "effectId": 61
+    "effectId": 62
   },
   "68": {
     "effectPoolId ": 65,
     "name": "暴击伤害UP",
-    "effectId": 62
+    "effectId": 63
   },
   "69": {
     "effectPoolId ": 66,
     "name": "暴击伤害UP",
-    "effectId": 63
+    "effectId": 64
   },
   "70": {
     "effectPoolId ": 67,
     "name": "暴击伤害UP",
-    "effectId": 64
+    "effectId": 65
   },
   "71": {
     "effectPoolId ": 68,
     "name": "暴击伤害UP",
-    "effectId": 65
+    "effectId": 66
   },
   "72": {
     "effectPoolId ": 69,
     "name": "最大生命值UP",
-    "effectId": 66
+    "effectId": 67
   },
   "73": {
     "effectPoolId ": 70,
     "name": "最大生命值UP",
-    "effectId": 67
+    "effectId": 68
   },
   "74": {
     "effectPoolId ": 71,
     "name": "最大生命值UP",
-    "effectId": 68
+    "effectId": 69
   },
   "75": {
     "effectPoolId ": 72,
     "name": "最大生命值UP",
-    "effectId": 69
+    "effectId": 70
   },
   "76": {
     "effectPoolId ": 73,
     "name": "最大生命值UP",
-    "effectId": 70
+    "effectId": 71
   },
   "77": {
     "effectPoolId ": 74,
     "name": "最大生命值UP",
-    "effectId": 71
+    "effectId": 72
   },
   "78": {
     "effectPoolId ": 75,
     "name": "移动速度UP",
-    "effectId": 72
+    "effectId": 73
   },
   "79": {
     "effectPoolId ": 76,
     "name": "移动速度UP",
-    "effectId": 73
+    "effectId": 74
   },
   "80": {
     "effectPoolId ": 77,
     "name": "移动速度UP",
-    "effectId": 74
+    "effectId": 75
   },
   "81": {
     "effectPoolId ": 78,
     "name": "移动速度UP",
-    "effectId": 75
+    "effectId": 76
   },
   "82": {
     "effectPoolId ": 79,
     "name": "移动速度UP",
-    "effectId": 76
+    "effectId": 77
   },
   "83": {
     "effectPoolId ": 80,
     "name": "移动速度UP",
-    "effectId": 77
+    "effectId": 78
   },
   "84": {
     "effectPoolId ": 81,
     "name": "攻击速度UP",
-    "effectId": 78
+    "effectId": 79
   },
   "85": {
     "effectPoolId ": 82,
     "name": "攻击速度UP",
-    "effectId": 79
+    "effectId": 80
   },
   "86": {
     "effectPoolId ": 83,
     "name": "攻击速度UP",
-    "effectId": 80
+    "effectId": 81
   },
   "87": {
     "effectPoolId ": 84,
     "name": "攻击速度UP",
-    "effectId": 81
+    "effectId": 82
   },
   "88": {
     "effectPoolId ": 85,
     "name": "攻击速度UP",
-    "effectId": 82
+    "effectId": 83
   },
   "89": {
     "effectPoolId ": 86,
     "name": "攻击速度UP",
-    "effectId": 83
+    "effectId": 84
   },
   "90": {
     "effectPoolId ": 87,
     "name": "攻击范围UP",
-    "effectId": 84
+    "effectId": 85
   },
   "91": {
     "effectPoolId ": 88,
     "name": "攻击范围UP",
-    "effectId": 85
+    "effectId": 86
   },
   "92": {
     "effectPoolId ": 89,
     "name": "攻击范围UP",
-    "effectId": 86
+    "effectId": 87
   },
   "93": {
     "effectPoolId ": 90,
     "name": "攻击范围UP",
-    "effectId": 87
+    "effectId": 88
   },
   "94": {
     "effectPoolId ": 91,
     "name": "攻击范围UP",
-    "effectId": 88
+    "effectId": 89
   },
   "95": {
     "effectPoolId ": 92,
     "name": "攻击范围UP",
-    "effectId": 89
+    "effectId": 90
   },
   "96": {
     "effectPoolId ": 93,
     "name": "技能范围UP",
-    "effectId": 90
+    "effectId": 91
   },
   "97": {
     "effectPoolId ": 94,
     "name": "技能范围UP",
-    "effectId": 91
+    "effectId": 92
   },
   "98": {
     "effectPoolId ": 95,
     "name": "技能范围UP",
-    "effectId": 92
+    "effectId": 93
   },
   "99": {
     "effectPoolId ": 96,
     "name": "技能范围UP",
-    "effectId": 93
+    "effectId": 94
   },
   "100": {
     "effectPoolId ": 97,
     "name": "技能范围UP",
-    "effectId": 94
+    "effectId": 95
   },
   "101": {
     "effectPoolId ": 98,
     "name": "技能范围UP",
-    "effectId": 95
+    "effectId": 96
   },
   "102": {
     "effectPoolId ": 99,
     "name": "持续时间UP",
-    "effectId": 96
+    "effectId": 97
   },
   "103": {
     "effectPoolId ": 100,
     "name": "持续时间UP",
-    "effectId": 97
+    "effectId": 98
   },
   "104": {
     "effectPoolId ": 101,
     "name": "持续时间UP",
-    "effectId": 98
+    "effectId": 99
   },
   "105": {
     "effectPoolId ": 102,
     "name": "持续时间UP",
-    "effectId": 99
+    "effectId": 100
   },
   "106": {
     "effectPoolId ": 103,
     "name": "持续时间UP",
-    "effectId": 100
+    "effectId": 101
   },
   "107": {
     "effectPoolId ": 104,
     "name": "持续时间UP",
-    "effectId": 101
+    "effectId": 102
   },
   "108": {
     "effectPoolId ": 105,
     "name": "冷却缩减UP",
-    "effectId": 102
+    "effectId": 103
   },
   "109": {
     "effectPoolId ": 106,
     "name": "冷却缩减UP",
-    "effectId": 103
+    "effectId": 104
   },
   "110": {
     "effectPoolId ": 107,
     "name": "冷却缩减UP",
-    "effectId": 104
+    "effectId": 105
   },
   "111": {
     "effectPoolId ": 108,
     "name": "冷却缩减UP",
-    "effectId": 105
+    "effectId": 106
   },
   "112": {
     "effectPoolId ": 109,
     "name": "冷却缩减UP",
-    "effectId": 106
+    "effectId": 107
   },
   "113": {
     "effectPoolId ": 110,
     "name": "冷却缩减UP",
-    "effectId": 107
+    "effectId": 108
   },
   "114": {
     "effectPoolId ": 111,
     "name": "弹道数量UP",
-    "effectId": 108
+    "effectId": 109
   },
   "115": {
     "effectPoolId ": 112,
     "name": "弹道数量UP",
-    "effectId": 109
+    "effectId": 110
   },
   "116": {
     "effectPoolId ": 113,
     "name": "弹道数量UP",
-    "effectId": 110
+    "effectId": 111
   },
   "117": {
     "effectPoolId ": 114,
     "name": "弹道数量UP",
-    "effectId": 111
+    "effectId": 112
   },
   "118": {
     "effectPoolId ": 115,
     "name": "弹道数量UP",
-    "effectId": 112
+    "effectId": 113
   },
   "119": {
     "effectPoolId ": 116,
     "name": "弹道数量UP",
-    "effectId": 113
+    "effectId": 114
   },
   "120": {
     "effectPoolId ": 117,
     "name": "经验获取UP",
-    "effectId": 114
+    "effectId": 115
   },
   "121": {
     "effectPoolId ": 118,
     "name": "经验获取UP",
-    "effectId": 115
+    "effectId": 116
   },
   "122": {
     "effectPoolId ": 119,
     "name": "经验获取UP",
-    "effectId": 116
+    "effectId": 117
   },
   "123": {
     "effectPoolId ": 120,
     "name": "经验获取UP",
-    "effectId": 117
+    "effectId": 118
   },
   "124": {
     "effectPoolId ": 121,
     "name": "经验获取UP",
-    "effectId": 118
+    "effectId": 119
   },
   "125": {
     "effectPoolId ": 122,
     "name": "经验获取UP",
-    "effectId": 119
+    "effectId": 120
   },
   "126": {
     "effectPoolId ": 123,
     "name": "拾取范围UP",
-    "effectId": 120
+    "effectId": 121
   },
   "127": {
     "effectPoolId ": 124,
     "name": "拾取范围UP",
-    "effectId": 121
+    "effectId": 122
   },
   "128": {
     "effectPoolId ": 125,
     "name": "拾取范围UP",
-    "effectId": 122
+    "effectId": 123
   },
   "129": {
     "effectPoolId ": 126,
     "name": "拾取范围UP",
-    "effectId": 123
+    "effectId": 124
   },
   "130": {
     "effectPoolId ": 127,
     "name": "拾取范围UP",
-    "effectId": 124
+    "effectId": 125
   },
   "131": {
     "effectPoolId ": 128,
     "name": "拾取范围UP",
-    "effectId": 125
+    "effectId": 126
   }
 }

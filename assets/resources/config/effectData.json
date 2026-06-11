@@ -246,504 +246,510 @@
     "duration": 0
   },
   "42": {
-    "name": "攻击力",
-    "effectKey": "addAttackPct",
-    "value": 10,
+    "name": "射击次数（百分比）",
+    "effectKey": "addShotCountPct",
+    "value": 20,
     "duration": 0
   },
   "43": {
     "name": "攻击力",
     "effectKey": "addAttackPct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "44": {
     "name": "攻击力",
     "effectKey": "addAttackPct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "45": {
     "name": "攻击力",
     "effectKey": "addAttackPct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "46": {
     "name": "攻击力",
     "effectKey": "addAttackPct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "47": {
     "name": "攻击力",
     "effectKey": "addAttackPct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "48": {
-    "name": "护甲",
-    "effectKey": "addArmorPct",
-    "value": 10,
+    "name": "攻击力",
+    "effectKey": "addAttackPct",
+    "value": 60,
     "duration": 0
   },
   "49": {
     "name": "护甲",
     "effectKey": "addArmorPct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "50": {
     "name": "护甲",
     "effectKey": "addArmorPct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "51": {
     "name": "护甲",
     "effectKey": "addArmorPct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "52": {
     "name": "护甲",
     "effectKey": "addArmorPct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "53": {
     "name": "护甲",
     "effectKey": "addArmorPct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "54": {
-    "name": "暴击率",
-    "effectKey": "addCritRatePct",
-    "value": 10,
+    "name": "护甲",
+    "effectKey": "addArmorPct",
+    "value": 60,
     "duration": 0
   },
   "55": {
     "name": "暴击率",
     "effectKey": "addCritRatePct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "56": {
     "name": "暴击率",
     "effectKey": "addCritRatePct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "57": {
     "name": "暴击率",
     "effectKey": "addCritRatePct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "58": {
     "name": "暴击率",
     "effectKey": "addCritRatePct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "59": {
     "name": "暴击率",
     "effectKey": "addCritRatePct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "60": {
-    "name": "暴击伤害",
-    "effectKey": "addCritDamagePct",
-    "value": 10,
+    "name": "暴击率",
+    "effectKey": "addCritRatePct",
+    "value": 60,
     "duration": 0
   },
   "61": {
     "name": "暴击伤害",
     "effectKey": "addCritDamagePct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "62": {
     "name": "暴击伤害",
     "effectKey": "addCritDamagePct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "63": {
     "name": "暴击伤害",
     "effectKey": "addCritDamagePct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "64": {
     "name": "暴击伤害",
     "effectKey": "addCritDamagePct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "65": {
     "name": "暴击伤害",
     "effectKey": "addCritDamagePct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "66": {
-    "name": "最大生命值",
-    "effectKey": "addMaxHpPct",
-    "value": 10,
+    "name": "暴击伤害",
+    "effectKey": "addCritDamagePct",
+    "value": 60,
     "duration": 0
   },
   "67": {
     "name": "最大生命值",
     "effectKey": "addMaxHpPct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "68": {
     "name": "最大生命值",
     "effectKey": "addMaxHpPct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "69": {
     "name": "最大生命值",
     "effectKey": "addMaxHpPct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "70": {
     "name": "最大生命值",
     "effectKey": "addMaxHpPct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "71": {
     "name": "最大生命值",
     "effectKey": "addMaxHpPct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "72": {
-    "name": "移动速度",
-    "effectKey": "addMoveSpeedPct",
-    "value": 10,
+    "name": "最大生命值",
+    "effectKey": "addMaxHpPct",
+    "value": 60,
     "duration": 0
   },
   "73": {
     "name": "移动速度",
     "effectKey": "addMoveSpeedPct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "74": {
     "name": "移动速度",
     "effectKey": "addMoveSpeedPct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "75": {
     "name": "移动速度",
     "effectKey": "addMoveSpeedPct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "76": {
     "name": "移动速度",
     "effectKey": "addMoveSpeedPct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "77": {
     "name": "移动速度",
     "effectKey": "addMoveSpeedPct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "78": {
-    "name": "攻击速度",
-    "effectKey": "addAttackSpeedPct",
-    "value": 10,
+    "name": "移动速度",
+    "effectKey": "addMoveSpeedPct",
+    "value": 60,
     "duration": 0
   },
   "79": {
     "name": "攻击速度",
     "effectKey": "addAttackSpeedPct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "80": {
     "name": "攻击速度",
     "effectKey": "addAttackSpeedPct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "81": {
     "name": "攻击速度",
     "effectKey": "addAttackSpeedPct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "82": {
     "name": "攻击速度",
     "effectKey": "addAttackSpeedPct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "83": {
     "name": "攻击速度",
     "effectKey": "addAttackSpeedPct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "84": {
-    "name": "攻击范围",
-    "effectKey": "addAttackRangePct",
-    "value": 10,
+    "name": "攻击速度",
+    "effectKey": "addAttackSpeedPct",
+    "value": 60,
     "duration": 0
   },
   "85": {
     "name": "攻击范围",
     "effectKey": "addAttackRangePct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "86": {
     "name": "攻击范围",
     "effectKey": "addAttackRangePct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "87": {
     "name": "攻击范围",
     "effectKey": "addAttackRangePct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "88": {
     "name": "攻击范围",
     "effectKey": "addAttackRangePct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "89": {
     "name": "攻击范围",
     "effectKey": "addAttackRangePct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "90": {
-    "name": "技能范围",
-    "effectKey": "addSkillRangePct",
-    "value": 10,
+    "name": "攻击范围",
+    "effectKey": "addAttackRangePct",
+    "value": 60,
     "duration": 0
   },
   "91": {
     "name": "技能范围",
     "effectKey": "addSkillRangePct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "92": {
     "name": "技能范围",
     "effectKey": "addSkillRangePct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "93": {
     "name": "技能范围",
     "effectKey": "addSkillRangePct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "94": {
     "name": "技能范围",
     "effectKey": "addSkillRangePct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "95": {
     "name": "技能范围",
     "effectKey": "addSkillRangePct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "96": {
-    "name": "持续时间",
-    "effectKey": "addDurationPct",
-    "value": 10,
+    "name": "技能范围",
+    "effectKey": "addSkillRangePct",
+    "value": 60,
     "duration": 0
   },
   "97": {
     "name": "持续时间",
     "effectKey": "addDurationPct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "98": {
     "name": "持续时间",
     "effectKey": "addDurationPct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "99": {
     "name": "持续时间",
     "effectKey": "addDurationPct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "100": {
     "name": "持续时间",
     "effectKey": "addDurationPct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "101": {
     "name": "持续时间",
     "effectKey": "addDurationPct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "102": {
-    "name": "冷却缩减",
-    "effectKey": "addCooldownReducePct",
-    "value": 10,
+    "name": "持续时间",
+    "effectKey": "addDurationPct",
+    "value": 60,
     "duration": 0
   },
   "103": {
     "name": "冷却缩减",
     "effectKey": "addCooldownReducePct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "104": {
     "name": "冷却缩减",
     "effectKey": "addCooldownReducePct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "105": {
     "name": "冷却缩减",
     "effectKey": "addCooldownReducePct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "106": {
     "name": "冷却缩减",
     "effectKey": "addCooldownReducePct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "107": {
     "name": "冷却缩减",
     "effectKey": "addCooldownReducePct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "108": {
-    "name": "弹道数量",
-    "effectKey": "addProjectileCount",
-    "value": 1,
+    "name": "冷却缩减",
+    "effectKey": "addCooldownReducePct",
+    "value": 60,
     "duration": 0
   },
   "109": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCount",
-    "value": 2,
+    "effectKey": "addShotCount",
+    "value": 1,
     "duration": 0
   },
   "110": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCount",
-    "value": 3,
+    "effectKey": "addShotCount",
+    "value": 2,
     "duration": 0
   },
   "111": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCount",
-    "value": 4,
+    "effectKey": "addShotCount",
+    "value": 3,
     "duration": 0
   },
   "112": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCount",
-    "value": 5,
+    "effectKey": "addShotCount",
+    "value": 4,
     "duration": 0
   },
   "113": {
     "name": "弹道数量",
-    "effectKey": "addProjectileCount",
-    "value": 6,
+    "effectKey": "addShotCount",
+    "value": 5,
     "duration": 0
   },
   "114": {
-    "name": "经验获取",
-    "effectKey": "addExpGainPct",
-    "value": 10,
+    "name": "弹道数量",
+    "effectKey": "addShotCount",
+    "value": 6,
     "duration": 0
   },
   "115": {
     "name": "经验获取",
     "effectKey": "addExpGainPct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "116": {
     "name": "经验获取",
     "effectKey": "addExpGainPct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "117": {
     "name": "经验获取",
     "effectKey": "addExpGainPct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "118": {
     "name": "经验获取",
     "effectKey": "addExpGainPct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "119": {
     "name": "经验获取",
     "effectKey": "addExpGainPct",
-    "value": 60,
+    "value": 50,
     "duration": 0
   },
   "120": {
-    "name": "拾取范围",
-    "effectKey": "addPickupRangePct",
-    "value": 10,
+    "name": "经验获取",
+    "effectKey": "addExpGainPct",
+    "value": 60,
     "duration": 0
   },
   "121": {
     "name": "拾取范围",
     "effectKey": "addPickupRangePct",
-    "value": 20,
+    "value": 10,
     "duration": 0
   },
   "122": {
     "name": "拾取范围",
     "effectKey": "addPickupRangePct",
-    "value": 30,
+    "value": 20,
     "duration": 0
   },
   "123": {
     "name": "拾取范围",
     "effectKey": "addPickupRangePct",
-    "value": 40,
+    "value": 30,
     "duration": 0
   },
   "124": {
     "name": "拾取范围",
     "effectKey": "addPickupRangePct",
-    "value": 50,
+    "value": 40,
     "duration": 0
   },
   "125": {
+    "name": "拾取范围",
+    "effectKey": "addPickupRangePct",
+    "value": 50,
+    "duration": 0
+  },
+  "126": {
     "name": "拾取范围",
     "effectKey": "addPickupRangePct",
     "value": 60,
