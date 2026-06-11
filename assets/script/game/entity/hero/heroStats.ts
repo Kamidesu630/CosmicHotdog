@@ -2,6 +2,7 @@ import { _decorator, Animation, Node } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { EntryLevelRuntime } from '../../../cfg/entryRuntimeData';
+import { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import { HeroLevelRuntime, HeroRuntime } from '../../../cfg/heroRuntimeData';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
@@ -184,6 +185,20 @@ export class HeroStats extends BattleAttributeStats {
         }
 
         this.allocateEntryStatusSlot(entryId);
+        if (currentLevel > 0) {
+            /** 当前等级运行时数据 */
+            const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(entryId).levelMap.get(currentLevel);
+            app.combatData.battleEffectSystem.applyEffectList(
+                this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                {
+                    sourceType: 'entry',
+                    sourceId: entryId,
+                    casterNode: this.node,
+                },
+                this.node,
+            );
+        }
+
         this._entryLevelMap.set(entryId, targetLevel);
         app.combatData.battleEffectSystem.applyEffectList(
             entryLevelRuntime.effectList,
@@ -195,6 +210,24 @@ export class HeroStats extends BattleAttributeStats {
             this.node,
         );
         app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
+    }
+
+    /** 构建词条反向效果列表 */
+    private buildNegativeEffectList(effectList: EffectRuntime[]) {
+        /** 反向效果列表 */
+        const negativeEffectList: EffectRuntime[] = [];
+        for (let i = 0; i < effectList.length; i++) {
+            /** 当前效果 */
+            const effectRuntime = effectList[i];
+            negativeEffectList.push({
+                effectId: effectRuntime.effectId,
+                name: effectRuntime.name,
+                effectKey: effectRuntime.effectKey,
+                value: -effectRuntime.value,
+                duration: effectRuntime.duration,
+            });
+        }
+        return negativeEffectList;
     }
 
     /** 为词条组分配状态栏槽位 */
