@@ -1,28 +1,20 @@
 import { DataConfig, DataConfigRow } from './dataConfig';
 import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 
-/** 词条主表原始配置 */
-interface EntryRow extends DataConfigRow {
-    /** 词条键 */
-    key: string;
+/** 词条原始配置 */
+interface OptionRow extends DataConfigRow {
+    /** 词条稳定键 */
+    entryKey: string;
     /** 词条名称 */
     name: string;
-    /** bundle名 */
+    /** 图标所在bundle */
     bundle: string;
-    /** 词条图标 */
+    /** 图标路径 */
     icon: string;
-    /** 抽取权重 */
-    weight: number;
-    /** 最大等级 */
-    maxLevel: number;
-}
-
-/** 词条等级表原始配置 */
-interface EntryLevelRow extends DataConfigRow {
-    /** 词条编号 */
-    entryId: number;
     /** 等级 */
     level: number;
+    /** 抽取权重 */
+    weight: number;
     /** 效果池编号 */
     effectPoolId: number;
 }
@@ -33,8 +25,16 @@ export interface EntryLevelRuntime {
     rowId: number;
     /** 词条编号 */
     entryId: number;
+    /** 词条名称 */
+    name: string;
     /** 等级 */
     level: number;
+    /** 图标所在bundle */
+    bundle: string;
+    /** 图标路径 */
+    icon: string;
+    /** 当前等级抽取权重 */
+    weight: number;
     /** 效果池编号 */
     effectPoolId: number;
     /** 效果列表 */
@@ -45,16 +45,10 @@ export interface EntryLevelRuntime {
 export interface EntryRuntime {
     /** 词条编号 */
     entryId: number;
-    /** 词条键 */
+    /** 词条稳定键 */
     key: string;
     /** 词条名称 */
     name: string;
-    /** bundle名 */
-    bundle: string;
-    /** 词条图标 */
-    icon: string;
-    /** 抽取权重 */
-    weight: number;
     /** 最大等级 */
     maxLevel: number;
     /** 等级配置列表 */
@@ -98,12 +92,11 @@ export class EntryRuntimeData {
 
     /**
      * 获取词条运行时数据
-     * @param entryId 词条编号，对应 entryData 表主键
+     * @param entryId 词条编号，对应 optionData 分组后的词条编号
      * @returns EntryRuntime 词条运行时结构
      * - `entryId`：词条编号
-     * - `key`：词条唯一键
+     * - `key`：词条稳定键
      * - `name`：词条名称
-     * - `weight`：词条抽取权重
      * - `maxLevel`：词条最大等级
      * - `levelList`：当前词条全部等级配置列表
      * - `levelMap`：按等级索引的等级配置
@@ -123,11 +116,15 @@ export class EntryRuntimeData {
 
     /**
      * 获取词条等级配置列表
-     * @param entryId 词条编号，对应 entryData 表主键
+     * @param entryId 词条编号，对应 optionData 分组后的词条编号
      * @returns EntryLevelRuntime[] 当前词条的等级配置列表
-     * - `rowId`：entryLevelData 配置行编号
+     * - `rowId`：optionData 配置行编号
      * - `entryId`：词条编号
+     * - `name`：词条名称
      * - `level`：等级
+     * - `bundle`：图标所在 bundle 名
+     * - `icon`：图标资源路径
+     * - `weight`：当前等级抽取权重
      * - `effectPoolId`：效果池编号
      * - `effectList`：当前等级对应的效果列表
      */
@@ -166,41 +163,71 @@ export class EntryRuntimeData {
         return this._entryLevelRuntimeMapByEntryId;
     }
 
+    /**
+     * 获取全部词条运行时列表
+     * @returns EntryRuntime[]
+     * - 每一项都是单条 EntryRuntime 词条结构
+     * - 列表顺序与 optionData 首次出现顺序一致
+     */
+    public get entryRuntimeList() {
+        this.ensureReady();
+        return Array.from(this._entryRuntimeMap.values());
+    }
+
     /** 构建完整运行时缓存 */
     private buildRuntimeData() {
-        /** 词条主表 */
-        const entryList = this._dataConfig.getList<EntryRow>('entryData');
-        /** 词条等级表 */
-        const entryLevelList = this._dataConfig.getList<EntryLevelRow>('entryLevelData');
+        /** 词条原始配置表 */
+        const optionTable = this._dataConfig.getTable<Record<string, OptionRow>>('optionData');
         /** 效果池运行时索引 */
         const effectPoolRuntimeMap = this._effectRuntimeData.effectPoolRuntimeMap;
 
-        this._entryLevelRuntimeMapByEntryId = this.buildEntryLevelRuntimeMapByEntryId(entryLevelList, effectPoolRuntimeMap);
-        this._entryRuntimeMap = this.buildEntryRuntimeMap(entryList, this._entryLevelRuntimeMapByEntryId);
+        this._entryLevelRuntimeMapByEntryId = this.buildEntryLevelRuntimeMapByEntryId(optionTable, effectPoolRuntimeMap);
+        this._entryRuntimeMap = this.buildEntryRuntimeMap(optionTable, this._entryLevelRuntimeMapByEntryId);
     }
 
     /** 构建词条等级运行时索引 */
     private buildEntryLevelRuntimeMapByEntryId(
-        entryLevelList: EntryLevelRow[],
+        optionTable: Record<string, OptionRow>,
         effectPoolRuntimeMap: Map<number, EffectRuntime[]>,
     ) {
         /** 词条等级运行时索引 */
         const entryLevelRuntimeMapByEntryId: Map<number, EntryLevelRuntime[]> = new Map();
-        for (let i = 0; i < entryLevelList.length; i++) {
+        /** 词条编号索引 */
+        const entryIdMapByKey: Map<string, number> = new Map();
+        /** 配置行编号列表 */
+        const optionRowKeyList = Object.keys(optionTable);
+        optionRowKeyList.sort((left, right) => Number(left) - Number(right));
+        for (let i = 0; i < optionRowKeyList.length; i++) {
+            /** 当前配置键 */
+            const optionRowKey = optionRowKeyList[i];
             /** 当前词条等级配置 */
-            const entryLevelRow = entryLevelList[i];
+            const optionRow = optionTable[optionRowKey];
             /** 配置行编号 */
-            const rowId = this.parseRequiredNumber(entryLevelRow.id, 'entryLevelData', `${i + 1}`, true, 'id');
+            const rowId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'id');
+            /** 词条稳定键 */
+            const entryKey = this.parseRequiredString(optionRow.entryKey, 'optionData', optionRowKey, 'entryKey');
+            /** 词条名称 */
+            const name = this.parseRequiredString(optionRow.name, 'optionData', optionRowKey, 'name');
             /** 词条编号 */
-            const entryId = this.parseRequiredNumber(entryLevelRow.entryId, 'entryLevelData', `${rowId}`, true, 'entryId');
+            let entryId = entryIdMapByKey.get(entryKey);
+            if (entryId === undefined) {
+                entryId = rowId;
+                entryIdMapByKey.set(entryKey, entryId);
+            }
             /** 等级 */
-            const level = this.parseRequiredNumber(entryLevelRow.level, 'entryLevelData', `${rowId}`, true, 'level');
+            const level = this.parseRequiredNumber(optionRow.level, 'optionData', optionRowKey, true, 'level');
+            /** 图标所在bundle */
+            const bundle = this.parseRequiredString(optionRow.bundle, 'optionData', optionRowKey, 'bundle');
+            /** 图标路径 */
+            const icon = this.parseRequiredString(optionRow.icon, 'optionData', optionRowKey, 'icon');
+            /** 当前等级抽取权重 */
+            const weight = this.parseRequiredNumber(optionRow.weight, 'optionData', optionRowKey, true, 'weight');
             /** 效果池编号 */
-            const effectPoolId = this.parseRequiredNumber(entryLevelRow.effectPoolId, 'entryLevelData', `${rowId}`, true, 'effectPoolId');
+            const effectPoolId = this.parseRequiredNumber(optionRow.effectPoolId, 'optionData', optionRowKey, true, 'effectPoolId');
             /** 效果列表 */
             const effectRuntimeList = effectPoolRuntimeMap.get(effectPoolId);
             if (!effectRuntimeList) {
-                throw new Error(`[EntryRuntimeData] 词条效果池不存在: table=entryLevelData, row=${rowId}, effectPoolId=${effectPoolId}`);
+                throw new Error(`[EntryRuntimeData] 词条效果池不存在: table=optionData, row=${rowId}, effectPoolId=${effectPoolId}`);
             }
 
             let entryLevelRuntimeList = entryLevelRuntimeMapByEntryId.get(entryId);
@@ -213,14 +240,18 @@ export class EntryRuntimeData {
                 /** 当前已存在等级配置 */
                 const currentEntryLevelRuntime = entryLevelRuntimeList[j];
                 if (currentEntryLevelRuntime.level === level) {
-                    throw new Error(`[EntryRuntimeData] 词条等级重复: table=entryLevelData, row=${rowId}, entryId=${entryId}, level=${level}`);
+                    throw new Error(`[EntryRuntimeData] 词条等级重复: table=optionData, row=${rowId}, entryId=${entryId}, level=${level}`);
                 }
             }
 
             entryLevelRuntimeList.push({
                 rowId: rowId,
                 entryId: entryId,
+                name: name,
                 level: level,
+                bundle: bundle,
+                icon: icon,
+                weight: weight,
                 effectPoolId: effectPoolId,
                 effectList: effectRuntimeList,
             });
@@ -241,7 +272,7 @@ export class EntryRuntimeData {
                 /** 期望等级 */
                 const expectedLevel = j + 1;
                 if (entryLevelRuntime.level !== expectedLevel) {
-                    throw new Error(`[EntryRuntimeData] 词条等级不连续: table=entryLevelData, entryId=${entryId}, level=${entryLevelRuntime.level}, expectedLevel=${expectedLevel}`);
+                    throw new Error(`[EntryRuntimeData] 词条等级不连续: table=optionData, entryId=${entryId}, level=${entryLevelRuntime.level}, expectedLevel=${expectedLevel}`);
                 }
             }
         }
@@ -251,25 +282,20 @@ export class EntryRuntimeData {
 
     /** 构建词条运行时索引 */
     private buildEntryRuntimeMap(
-        entryList: EntryRow[],
+        optionTable: Record<string, OptionRow>,
         entryLevelRuntimeMapByEntryId: Map<number, EntryLevelRuntime[]>,
     ) {
         /** 词条运行时索引 */
         const entryRuntimeMap: Map<number, EntryRuntime> = new Map();
-        for (let i = 0; i < entryList.length; i++) {
-            /** 当前词条配置 */
-            const entryRow = entryList[i];
-            /** 词条编号 */
-            const entryId = this.parseRequiredNumber(entryRow.id, 'entryData', `${i + 1}`, true, 'id');
-            /** 最大等级 */
-            const maxLevel = this.parseRequiredNumber(entryRow.maxLevel, 'entryData', `${entryId}`, true, 'maxLevel');
+        /** 词条编号列表 */
+        const entryIdList = Array.from(entryLevelRuntimeMapByEntryId.keys());
+        for (let i = 0; i < entryIdList.length; i++) {
+            /** 当前词条编号 */
+            const entryId = entryIdList[i];
             /** 等级运行时列表 */
             const entryLevelRuntimeList = entryLevelRuntimeMapByEntryId.get(entryId);
             if (!entryLevelRuntimeList) {
-                throw new Error(`[EntryRuntimeData] 词条等级配置不存在: table=entryData, row=${entryId}, entryId=${entryId}`);
-            }
-            if (entryLevelRuntimeList.length !== maxLevel) {
-                throw new Error(`[EntryRuntimeData] 词条最大等级与等级表数量不一致: table=entryData, row=${entryId}, entryId=${entryId}, maxLevel=${maxLevel}, levelCount=${entryLevelRuntimeList.length}`);
+                throw new Error(`[EntryRuntimeData] 词条等级配置不存在: table=optionData, entryId=${entryId}`);
             }
 
             /** 词条等级索引 */
@@ -279,14 +305,21 @@ export class EntryRuntimeData {
                 const entryLevelRuntime = entryLevelRuntimeList[j];
                 levelMap.set(entryLevelRuntime.level, entryLevelRuntime);
             }
+            /** 当前词条首级配置 */
+            const firstLevelRuntime = entryLevelRuntimeList[0];
+            /** 最大等级 */
+            const maxLevel = entryLevelRuntimeList[entryLevelRuntimeList.length - 1].level;
+            /** 对应配置行编号 */
+            const rowId = firstLevelRuntime.rowId;
+            /** 当前词条原始配置 */
+            const optionRow = optionTable[`${rowId}`];
+            /** 词条稳定键 */
+            const entryKey = this.parseRequiredString(optionRow.entryKey, 'optionData', `${rowId}`, 'entryKey');
 
             entryRuntimeMap.set(entryId, {
                 entryId: entryId,
-                key: this.parseRequiredString(entryRow.key, 'entryData', `${entryId}`, 'key'),
-                name: this.parseRequiredString(entryRow.name, 'entryData', `${entryId}`, 'name'),
-                bundle: this.parseRequiredString(entryRow.description, 'entryData', `${entryId}`, 'bundle'),
-                icon: this.parseRequiredString(entryRow.icon, 'entryData', `${entryId}`, 'icon'),
-                weight: this.parseRequiredNumber(entryRow.weight, 'entryData', `${entryId}`, true, 'weight'),
+                key: entryKey,
+                name: firstLevelRuntime.name,
                 maxLevel: maxLevel,
                 levelList: entryLevelRuntimeList,
                 levelMap: levelMap,

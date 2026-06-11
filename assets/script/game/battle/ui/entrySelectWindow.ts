@@ -1,7 +1,22 @@
-import { _decorator, Prefab } from 'cc';
+import { _decorator, instantiate, Label, Prefab, RichText, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
-const { ccclass, property } = _decorator;
+import { EntryLevelRuntime, EntryRuntime } from '../../../cfg/entryRuntimeData';
+import { EffectRuntime } from '../../../cfg/effectRuntimeData';
+import { HeroStats } from '../../entity/hero/heroStats';
+const { ccclass } = _decorator;
+
+/** 属性词条候选数据 */
+interface StatsEntryCandidate {
+    /** 词条运行时数据 */
+    entryRuntime: EntryRuntime;
+    /** 词条等级运行时数据 */
+    entryLevelRuntime: EntryLevelRuntime;
+    /** 当前已拥有等级 */
+    currentLevel: number;
+    /** 即将展示等级 */
+    nextLevel: number;
+}
 
 /** 窗口模式 */
 export enum entryWindowModel {
@@ -14,6 +29,10 @@ export enum entryWindowModel {
 export class EntrySelectWindow extends BaseWindow {
     /**池子模式*/
     public model: entryWindowModel = entryWindowModel.stats;
+
+    /** 当前展示的属性词条候选列表 */
+    private _statsEntryCandidateList: StatsEntryCandidate[] = [];
+
     constructor(){
         super();
         this.views['root'] = null;
@@ -22,17 +41,226 @@ export class EntrySelectWindow extends BaseWindow {
     public initUI(data?: any): void {
         super.initUI();
         this.addListener(data);
+        this.initializeWindow();
     }
     
     public addListener(data){
-        this.model = data;
+        this.model = Number(data) as entryWindowModel;
     }
 
-    /**动态加载词条*/
-    public async loadEntryWindow(entryId: number): Promise<void> {
-        const node = await app.loadResMgr.loadAsset<Prefab>
+    /** 初始化窗口内容 */
+    private async initializeWindow() {
+        switch (this.model) {
+            case entryWindowModel.stats:
+                await this.initializeStatsEntryWindow();
+                return;
+            case entryWindowModel.weapon:
+            case entryWindowModel.mixing:
+                return;
+        }
     }
 
+    /** 初始化属性词条三选一 */
+    private async initializeStatsEntryWindow(): Promise<void> {
+        this._statsEntryCandidateList = this.buildStatsEntryCandidateList(3);
+        for (let i = 0; i < this._statsEntryCandidateList.length; i++) {
+            /** 当前候选词条 */
+            const statsEntryCandidate = this._statsEntryCandidateList[i];
+            await this.loadStatsEntryWindow(statsEntryCandidate);
+        }
+    }
+
+    /** 选择属性词条候选 */
+    public selectStatsEntryCandidate(candidateIndex: number) {
+        /** 安全下标 */
+        const safeCandidateIndex = candidateIndex | 0;
+        /** 目标候选词条 */
+        const statsEntryCandidate = this._statsEntryCandidateList[safeCandidateIndex];
+        if (!statsEntryCandidate) {
+            throw new Error(`[EntrySelectWindow] 属性词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+        }
+
+        this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+        app.commonModel.gameStatus = true;
+        this.closeSelf();
+    }
+
+    /** 构建属性词条候选列表 */
+    private buildStatsEntryCandidateList(selectCount: number) {
+        /** 英雄属性脚本 */
+        const heroStats = this.getHeroStats();
+        /** 基础词条列表 */
+        const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
+        /** 待抽取候选池 */
+        const remainCandidateList: StatsEntryCandidate[] = [];
+        for (let i = 0; i < entryRuntimeList.length; i++) {
+            /** 当前词条运行时数据 */
+            const entryRuntime = entryRuntimeList[i];
+            /** 当前拥有等级 */
+            const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
+            /** 下一可抽等级 */
+            const nextLevel = currentLevel + 1;
+            if (nextLevel > entryRuntime.maxLevel) {
+                continue;
+            }
+
+            /** 下一等级运行时数据 */
+            const entryLevelRuntime = entryRuntime.levelMap.get(nextLevel);
+            if (!entryLevelRuntime) {
+                throw new Error(`[EntrySelectWindow] 词条等级配置不存在: entryId=${entryRuntime.entryId}, nextLevel=${nextLevel}`);
+            }
+
+            remainCandidateList.push({
+                entryRuntime: entryRuntime,
+                entryLevelRuntime: entryLevelRuntime,
+                currentLevel: currentLevel,
+                nextLevel: nextLevel,
+            });
+        }
+
+        /** 实际抽取数量 */
+        let finalSelectCount = selectCount | 0;
+        if (finalSelectCount > remainCandidateList.length) {
+            finalSelectCount = remainCandidateList.length;
+        }
+        if (finalSelectCount <= 0) {
+            throw new Error('[EntrySelectWindow] 当前没有可抽取的属性词条');
+        }
+
+        /** 最终候选列表 */
+        const selectedCandidateList: StatsEntryCandidate[] = [];
+        for (let i = 0; i < finalSelectCount; i++) {
+            /** 当前总权重 */
+            const totalWeight = this.calculateTotalWeight(remainCandidateList);
+            /** 命中下标 */
+            const selectedIndex = this.selectCandidateIndexByWeight(remainCandidateList, totalWeight);
+            /** 命中候选词条 */
+            const selectedCandidate = remainCandidateList[selectedIndex];
+            selectedCandidateList.push(selectedCandidate);
+            remainCandidateList.splice(selectedIndex, 1);
+        }
+        return selectedCandidateList;
+    }
+
+    /**动态加载属性词条*/
+    public async loadStatsEntryWindow(statsEntryCandidate: StatsEntryCandidate): Promise<void> {
+        const node = await app.loadResMgr.loadAsset<Prefab>(
+            'prefab/common/entrySelectStats',
+            Prefab,
+            'battleCommon'
+        );
+        const entryNode = instantiate(node);
+        this.views['root'].addChild(entryNode);
+
+        /** 词条运行时数据 */
+        const entryRuntime = statsEntryCandidate.entryRuntime;
+        /** 词条等级运行时数据 */
+        const entryLevelRuntime = statsEntryCandidate.entryLevelRuntime;
+        /** 效果名称文本 */
+        const effectNameText = this.buildEffectNameText(entryLevelRuntime.effectList);
+        /** 效果数值文本 */
+        const effectValueText = this.buildEffectValueText(entryLevelRuntime.effectList);
+        /** 词条图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            entryLevelRuntime.icon + '/spriteFrame',
+            SpriteFrame,
+            entryLevelRuntime.bundle,
+        );
+
+        // 初始化词条等级
+        const level = entryNode.getChildByName('level').getComponent(Label);
+        if (statsEntryCandidate.currentLevel <= 0) {
+            level.string = '新';
+        } else {
+            level.string = `Lv.${statsEntryCandidate.nextLevel}`;
+        }
+
+        // 初始化词条图标
+        const icon = entryNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
+        icon.spriteFrame = iconSpriteFrame;
+
+        // 初始化词条名称
+        const name = entryNode.getChildByName('txt').getComponent(Label);
+        name.string = entryRuntime.name;
+
+        // 变化属性名
+        const statsName = entryNode.getChildByName('txt_1').getComponent(Label);
+        statsName.string = effectNameText;
+
+        // 变化属性
+        const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
+        stats.string = effectValueText;
+    }
+
+    /** 获取英雄属性脚本 */
+    private getHeroStats() {
+        /** 当前英雄属性脚本 */
+        const heroStats = app.combatData.heroData.stats;
+        if (!(heroStats instanceof HeroStats)) {
+            throw new Error('[EntrySelectWindow] 当前英雄属性脚本不存在');
+        }
+        return heroStats;
+    }
+
+    /** 计算候选池总权重 */
+    private calculateTotalWeight(candidateList: StatsEntryCandidate[]) {
+        /** 总权重 */
+        let totalWeight = 0;
+        for (let i = 0; i < candidateList.length; i++) {
+            totalWeight += candidateList[i].entryLevelRuntime.weight;
+        }
+        return totalWeight;
+    }
+
+    /** 按权重随机选出候选下标 */
+    private selectCandidateIndexByWeight(candidateList: StatsEntryCandidate[], totalWeight: number) {
+        /** 随机权重 */
+        const randomWeight = Math.random() * totalWeight;
+        /** 权重游标 */
+        let weightCursor = 0;
+        for (let i = 0; i < candidateList.length; i++) {
+            weightCursor += candidateList[i].entryLevelRuntime.weight;
+            if (randomWeight <= weightCursor) {
+                return i;
+            }
+        }
+        return candidateList.length - 1;
+    }
+
+    /** 构建效果名称文本 */
+    private buildEffectNameText(effectList: EffectRuntime[]) {
+        /** 效果名称列表 */
+        const effectNameList: string[] = [];
+        for (let i = 0; i < effectList.length; i++) {
+            effectNameList.push(effectList[i].name);
+        }
+        return effectNameList.join('\n');
+    }
+
+    /** 构建效果数值文本 */
+    private buildEffectValueText(effectList: EffectRuntime[]) {
+        /** 效果数值列表 */
+        const effectValueList: string[] = [];
+        for (let i = 0; i < effectList.length; i++) {
+            /** 当前效果 */
+            const effectRuntime = effectList[i];
+            /** 数值前缀 */
+            let valueText = `+${effectRuntime.value}`;
+            if (this.isPercentEffect(effectRuntime.effectKey)) {
+                valueText += '%';
+            }
+            effectValueList.push(valueText);
+        }
+        return effectValueList.join('\n');
+    }
+
+    /** 判断是否为百分比效果 */
+    private isPercentEffect(effectKey: string) {
+        if (effectKey.indexOf('Pct') >= 0) {
+            return true;
+        }
+        return false;
+    }
 
 
 } 

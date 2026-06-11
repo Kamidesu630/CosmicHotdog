@@ -1,6 +1,7 @@
 import { _decorator, Animation, Node } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { EntryLevelRuntime } from '../../../cfg/entryRuntimeData';
 import { HeroLevelRuntime, HeroRuntime } from '../../../cfg/heroRuntimeData';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
@@ -38,6 +39,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 血条激活节点 */
     public hpUiNode: { node: Node, script: HpBar } = null;
 
+    /** 英雄已拥有词条等级索引 */
+    private _entryLevelMap: Map<number, number> = new Map();
+
     /** 是否死亡 */
     private _isDead: boolean = false;
 
@@ -71,6 +75,7 @@ export class HeroStats extends BattleAttributeStats {
         this.expGroupList = app.heroRuntimeData.getHeroLevelRuntimeList(this.heroData.expGroupId);
         this.level = 1;
         this.nextLevelExp = this.expGroupList[this.level - 1].needExp;
+        this._entryLevelMap.clear();
         this.updateExperience(0);
     }
 
@@ -119,6 +124,49 @@ export class HeroStats extends BattleAttributeStats {
     /** 获取基础攻击动画时长 */
     public get baseAttackAnim(): number {
         return this.heroData.baseAttackAnim;
+    }
+
+    /** 获取指定词条当前等级 */
+    public getEntryLevel(entryId: number) {
+        /** 安全词条编号 */
+        const safeEntryId = entryId | 0;
+        /** 当前词条等级 */
+        const currentLevel = this._entryLevelMap.get(safeEntryId);
+        if (currentLevel === undefined) {
+            return 0;
+        }
+        return currentLevel;
+    }
+
+    /** 获取词条等级索引 */
+    public get entryLevelMap() {
+        return this._entryLevelMap;
+    }
+
+    /** 应用词条奖励 */
+    public applyEntryLevelReward(entryLevelRuntime: EntryLevelRuntime) {
+        /** 词条编号 */
+        const entryId = entryLevelRuntime.entryId | 0;
+        /** 当前词条等级 */
+        const currentLevel = this.getEntryLevel(entryId);
+        /** 目标等级 */
+        const targetLevel = entryLevelRuntime.level | 0;
+        /** 期望等级 */
+        const expectedLevel = currentLevel + 1;
+        if (targetLevel !== expectedLevel) {
+            throw new Error(`[HeroStats] 词条升级等级非法: entryId=${entryId}, currentLevel=${currentLevel}, targetLevel=${targetLevel}, expectedLevel=${expectedLevel}`);
+        }
+
+        this._entryLevelMap.set(entryId, targetLevel);
+        app.combatData.battleEffectSystem.applyEffectList(
+            entryLevelRuntime.effectList,
+            {
+                sourceType: 'entry',
+                sourceId: entryId,
+                casterNode: this.node,
+            },
+            this.node,
+        );
     }
 
     /** 受击闪红 */
