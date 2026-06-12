@@ -28,10 +28,12 @@
     "projectileCount": 1,
     "waveCount": 50,
     "waveInterval": 0.05,
-    "spawnMode": "randomInCircle",
-    "spawnCenterType": "target",
+    "spawnMode": "single",
+    "spawnRadius": 75,
+    "spawnCenterType": "self",
     "fallbackCenterType": "self",
     "directionMode": "random",
-    "landingPointMode": "randomInCircle"
+    "landingPointMode": "randomInCircle",
+    "noneSpawnPattern": "self"
   }
 }

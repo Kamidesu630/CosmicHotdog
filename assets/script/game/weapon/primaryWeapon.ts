@@ -2,6 +2,7 @@ import { _decorator, Component, js, Node, Vec3 } from 'cc';
 import { WeaponBase } from './base/weaponBase';
 import './bullet/primaryBullet';
 import './bullet/piercingBullet';
+import './bullet/missileBullet';
 import app from '../../app';
 import { HeroStats } from '../entity/hero/heroStats';
 import { bulletBase } from './base/bulletBase';
@@ -312,7 +313,7 @@ export class PrimaryWeapon extends WeaponBase {
         bulletNode.angle = bulletAngle;
 
         /** 这里预留子弹初始化入口，后续在子弹脚本里接飞行、碰撞、伤害即可 */
-        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData);
+        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData, this._burstTargetNode, this._targetWorldPosition);
     }
 
     /**
@@ -335,13 +336,22 @@ export class PrimaryWeapon extends WeaponBase {
      * @param bulletNode 子弹节点
      * @param direction 子弹方向
      * @param shotCombatData 本次发射战斗快照
+     * @param targetNode 当前锁定目标节点
+     * @param targetWorldPosition 当前目标世界坐标
      */
-    private _initializeBulletNode(bulletNode: Node, direction: Vec3, shotCombatData: ShotCombatData) {
+    private _initializeBulletNode(
+        bulletNode: Node,
+        direction: Vec3,
+        shotCombatData: ShotCombatData,
+        targetNode: Node | null,
+        targetWorldPosition: Vec3,
+    ) {
         const bulletScript = this._getBulletScript(bulletNode);
 
         /** 写入基础弹丸数值，供子弹运行时直接使用 */
         bulletScript.poolKey = this.bulletData.key;
         bulletScript.casterNode = this.node;
+        bulletScript.setTargetData(targetNode, targetWorldPosition);
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
         bulletScript.critDamage = shotCombatData.critDamage;

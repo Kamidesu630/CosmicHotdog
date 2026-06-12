@@ -47,13 +47,9 @@
     "targetId": 2,
     "hitId": 6,
     "castId": 5,
-    "bulletId": 1,
+    "bulletId": 5,
     "effectPoolId": 5,
     "castMode": "auto",
     "targetRelation": "enemy"
-  },
-  "6": {},
-  "7": {},
-  "8": {},
-  "9": {}
+  }
 }

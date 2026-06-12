@@ -8,10 +8,16 @@ import { bulletBase } from '../../../weapon/base/bulletBase';
 import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import '../../../weapon/bullet/primaryBullet';
 import '../../../weapon/bullet/piercingBullet';
+import '../../../weapon/bullet/missileBullet';
 import {
     BattleSkillCastMode,
     BattleSkillCastResult,
     BattleSkillCastTypeKey,
+    BattleSkillProjectileCenterType,
+    BattleSkillProjectileDirectionMode,
+    BattleSkillProjectileLandingPointMode,
+    BattleSkillProjectileNoneSpawnPattern,
+    BattleSkillProjectileSpawnMode,
     BattleSkillSourceConfig,
     BattleSkillSourceRuntime,
 } from './battleSkillTypes';
@@ -21,6 +27,7 @@ import { SkillHitResolver } from './skillHitResolver';
 
 const { ccclass } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
+const FULL_CIRCLE_RADIAN = Math.PI * 2;
 
 interface BulletRow {
     key: string;
@@ -56,6 +63,15 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 技能投射物方向缓存 */
     private _projectileDirection: Vec3 = new Vec3();
+
+    /** 技能投射物出生中心缓存 */
+    private _projectileSpawnCenterWorldPosition: Vec3 = new Vec3();
+
+    /** 技能投射物落点缓存 */
+    private _projectileLandingWorldPosition: Vec3 = new Vec3();
+
+    /** 技能投射物出生随机偏移缓存 */
+    private _projectileSpawnOffset: Vec3 = new Vec3();
 
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
@@ -155,6 +171,7 @@ export class BattleSkillSystem extends BaseWindow {
                 killEnemyCount: 0,
                 readyCastCount: 1,
                 activeCooldownDuration: 0,
+                isCasting: false,
             },
         };
         void this.castReadySkill(tempSkillSource);
@@ -172,7 +189,10 @@ export class BattleSkillSystem extends BaseWindow {
             if (skillSource.skillRuntime.castMode !== BattleSkillCastMode.AUTO) {
                 continue;
             }
-            while (skillSource.triggerState.readyCastCount > 0) {
+            if (skillSource.triggerState.isCasting) {
+                continue;
+            }
+            if (skillSource.triggerState.readyCastCount > 0) {
                 void this.castReadySkill(skillSource);
             }
         }
@@ -192,6 +212,7 @@ export class BattleSkillSystem extends BaseWindow {
                 killEnemyCount: 0,
                 readyCastCount: 0,
                 activeCooldownDuration: 0,
+                isCasting: false,
             },
         };
         this._skillSourceMap.set(sourceKey, skillSource);
@@ -235,22 +256,34 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 执行一次已就绪技能 */
     private async castReadySkill(skillSource: BattleSkillSourceRuntime) {
-        const castResult = this._skillCastResolver.resolveCastResult(skillSource);
-        const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
-        this._skillTriggerResolver.consumeReadyCast(skillSource, activeCooldownDuration);
+        if (skillSource.triggerState.isCasting) {
+            return;
+        }
+
+        let castResult = this._skillCastResolver.resolveCastResult(skillSource);
+        if (castResult === null) {
+            castResult = this.buildProjectileFallbackCastResult(skillSource, 0, 1);
+        }
         if (castResult === null) {
             return;
         }
 
+        skillSource.triggerState.isCasting = true;
         const castTypeKey = skillSource.skillRuntime.castRuntime.castTypeKey as BattleSkillCastTypeKey;
-        if (castTypeKey === BattleSkillCastTypeKey.INSTANT) {
-            this.applyInstantSkill(skillSource, castResult);
-            return;
-        }
+        try {
+            if (castTypeKey === BattleSkillCastTypeKey.INSTANT) {
+                this.applyInstantSkill(skillSource, castResult);
+                this.consumeSkillReadyCast(skillSource);
+                return;
+            }
 
-        if (castTypeKey === BattleSkillCastTypeKey.PROJECTILE) {
-            await this.castProjectileSkill(skillSource, castResult);
-            return;
+            if (castTypeKey === BattleSkillCastTypeKey.PROJECTILE) {
+                await this.castProjectileSkill(skillSource, castResult);
+                this.consumeSkillReadyCast(skillSource);
+                return;
+            }
+        } finally {
+            skillSource.triggerState.isCasting = false;
         }
 
         throw new Error(`[BattleSkillSystem] 当前未实现该技能执行类型: skillId=${skillSource.skillRuntime.skillId}, castTypeKey=${castTypeKey}`);
@@ -272,6 +305,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 执行投射物技能 */
     private async castProjectileSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        const castRuntime = skillSource.skillRuntime.castRuntime;
         const bulletId = skillSource.skillRuntime.bulletId | 0;
         if (bulletId <= 0) {
             throw new Error(`[BattleSkillSystem] 投射物技能缺少 bulletId: skillId=${skillSource.skillRuntime.skillId}`);
@@ -280,48 +314,380 @@ export class BattleSkillSystem extends BaseWindow {
         const bulletData = this.getSkillBulletData(bulletId);
         await this.ensureSkillBulletPoolRegistered(bulletData);
 
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (!casterRuntime) {
+            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+
+        const attributeStats = this.getAttributeStats(casterRuntime.stats);
+        const projectileCount = this.buildProjectileCount(castRuntime.projectileCount);
+        const waveCount = this.buildWaveCount(castRuntime.waveCount);
+        const waveInterval = this.buildWaveInterval(castRuntime.waveInterval);
+        let currentCastResult = castResult;
+        for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
+            currentCastResult = this.refreshProjectileCastResultIfNeeded(skillSource, currentCastResult, waveIndex, waveCount);
+            for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
+                await this.spawnSingleProjectileSkill(
+                    skillSource,
+                    currentCastResult,
+                    bulletData,
+                    attributeStats,
+                    projectileIndex,
+                );
+            }
+            if (waveIndex >= waveCount - 1) {
+                continue;
+            }
+            if (waveInterval <= 0) {
+                continue;
+            }
+            await this.waitSeconds(waveInterval);
+        }
+    }
+
+    /** 当原中心目标失效后，刷新后续投射物使用的施法结果 */
+    private refreshProjectileCastResultIfNeeded(
+        skillSource: BattleSkillSourceRuntime,
+        currentCastResult: BattleSkillCastResult,
+        waveIndex: number,
+        waveCount: number,
+    ) {
+        if (this.isProjectileCastTargetAvailable(currentCastResult)) {
+            return currentCastResult;
+        }
+
+        let nextCastResult = this._skillCastResolver.resolveCastResult(skillSource);
+        if (nextCastResult === null) {
+            nextCastResult = this.buildProjectileFallbackCastResult(skillSource, waveIndex, waveCount);
+        }
+        if (nextCastResult === null) {
+            return currentCastResult;
+        }
+        return nextCastResult;
+    }
+
+    /** 判断当前投射物中心目标是否仍然可用 */
+    private isProjectileCastTargetAvailable(castResult: BattleSkillCastResult) {
+        const targetNode = castResult.targetNode;
+        if (targetNode === null) {
+            return true;
+        }
+        if (!targetNode.isValid) {
+            return false;
+        }
+        return app.combatData.unitRegistrySystem.getUnitByNode(targetNode) !== null;
+    }
+
+    /** 生成单个技能投射物 */
+    private async spawnSingleProjectileSkill(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        bulletData: BulletRow,
+        attributeStats: BattleAttributeStats,
+        projectileIndex: number,
+    ) {
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             bulletData.key,
             null,
             app.combatData.worldRoot.bulletRoot,
         );
         const bulletScript = this.getBulletScript(bulletNode, bulletData);
+        const castRuntime = skillSource.skillRuntime.castRuntime;
 
-        this.readProjectileSpawnWorldPosition(skillSource, this._projectileSpawnWorldPosition);
-        this._projectileDirection.set(castResult.castDirection);
-        if (this._projectileDirection.lengthSqr() <= 0) {
-            throw new Error(`[BattleSkillSystem] 投射物技能方向为空: skillId=${skillSource.skillRuntime.skillId}`);
-        }
-        this._projectileDirection.normalize();
+        this.buildProjectileSpawnWorldPosition(skillSource, castResult, castRuntime.spawnCenterType, this._projectileSpawnCenterWorldPosition);
+        this.applyProjectileSpawnMode(castRuntime.spawnMode, castRuntime.spawnRadius, this._projectileSpawnCenterWorldPosition, projectileIndex, this._projectileSpawnWorldPosition);
+
+        const hasLandingPoint = this.tryBuildProjectileLandingWorldPosition(
+            skillSource,
+            castResult,
+            castRuntime.spawnRadius,
+            castRuntime.landingPointMode,
+            this._projectileLandingWorldPosition,
+        );
+        this.buildProjectileDirection(
+            skillSource,
+            castResult,
+            castRuntime.directionMode,
+            hasLandingPoint,
+            this._projectileSpawnWorldPosition,
+            this._projectileLandingWorldPosition,
+            this._projectileDirection,
+        );
 
         bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
         bulletNode.angle = Math.atan2(this._projectileDirection.y, this._projectileDirection.x) * RADIAN_TO_DEGREE;
-
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (!casterRuntime) {
-            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
-        }
-
         bulletScript.poolKey = bulletData.key;
-        bulletScript.attack = this.readNumberProperty(casterRuntime.stats, 'currentAttack', 'projectile_attack');
-        bulletScript.critRate = this.readNumberProperty(casterRuntime.stats, 'currentCritRate', 'projectile_crit_rate');
-        bulletScript.critDamage = this.readNumberProperty(casterRuntime.stats, 'currentCritDamage', 'projectile_crit_damage');
+        if (hasLandingPoint) {
+            bulletScript.setTargetData(castResult.targetNode, this._projectileLandingWorldPosition);
+        } else {
+            bulletScript.setTargetData(castResult.targetNode, castResult.targetWorldPosition);
+        }
+        bulletScript.attack = this.readNumberProperty(attributeStats, 'currentAttack', 'projectile_attack');
+        bulletScript.critRate = this.readNumberProperty(attributeStats, 'currentCritRate', 'projectile_crit_rate');
+        bulletScript.critDamage = this.readNumberProperty(attributeStats, 'currentCritDamage', 'projectile_crit_damage');
         bulletScript.flySpeed = Number(bulletData.flySpeed);
         bulletScript.flyDistance = Number(bulletData.flyDistance);
         bulletScript.hitRadius = Number(bulletData.hitRadius || 0);
         bulletScript.skillHitId = Number(bulletData.skillHitId || skillSource.skillRuntime.hitId || 0);
         bulletScript.skillHitLength = 0;
         bulletScript.skillHitWidth = 0;
-        this.applyProjectileSkillRangeProfile(bulletScript, this.getAttributeStats(casterRuntime.stats));
+        this.applyProjectileSkillRangeProfile(bulletScript, attributeStats);
+        if (hasLandingPoint) {
+            const landingDistance = Vec3.distance(this._projectileSpawnWorldPosition, this._projectileLandingWorldPosition);
+            bulletScript.flyDistance = Math.min(bulletScript.flyDistance, landingDistance);
+        }
         this.alignProjectileFlyDistanceWithSkillHit(bulletScript);
-        bulletScript.damageRange = this.buildProjectileExplosionRange(Number(bulletData.damageRang || 0), this.getAttributeStats(casterRuntime.stats));
+        bulletScript.damageRange = this.buildProjectileExplosionRange(Number(bulletData.damageRang || 0), attributeStats);
         bulletScript.skillEffectList = skillSource.skillRuntime.effectList;
         bulletScript.skillEffectContext = {
             sourceType: 'skill',
             sourceId: skillSource.skillRuntime.skillId,
             casterNode: skillSource.casterNode,
         };
+        bulletScript.casterNode = skillSource.casterNode;
         bulletScript.initBullet(this._projectileDirection, skillSource.campId);
+    }
+
+    /** 生成投射物出生点 */
+    private buildProjectileSpawnWorldPosition(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        spawnCenterType: string,
+        out: Vec3,
+    ) {
+        const centerType = spawnCenterType || BattleSkillProjectileCenterType.SELF;
+        if (centerType === BattleSkillProjectileCenterType.SELF) {
+            this.readProjectileSpawnWorldPosition(skillSource, out);
+            return;
+        }
+        if (centerType === BattleSkillProjectileCenterType.TARGET) {
+            out.set(castResult.centerWorldPosition);
+            return;
+        }
+
+        throw new Error(`[BattleSkillSystem] 未支持的投射物出生中心类型: skillId=${skillSource.skillRuntime.skillId}, spawnCenterType=${centerType}`);
+    }
+
+    /** 应用投射物出生模式 */
+    private applyProjectileSpawnMode(
+        spawnMode: string,
+        spawnRadius: number,
+        spawnCenterWorldPosition: Vec3,
+        projectileIndex: number,
+        out: Vec3,
+    ) {
+        const safeSpawnMode = spawnMode || BattleSkillProjectileSpawnMode.SINGLE;
+        out.set(spawnCenterWorldPosition);
+        if (safeSpawnMode === BattleSkillProjectileSpawnMode.SINGLE) {
+            return;
+        }
+        if (safeSpawnMode === BattleSkillProjectileSpawnMode.RANDOM_IN_CIRCLE) {
+            const safeSpawnRadius = Math.max(0, spawnRadius);
+            const randomAngle = Math.random() * FULL_CIRCLE_RADIAN + projectileIndex * 0.17;
+            const randomRadius = Math.sqrt(Math.random()) * safeSpawnRadius;
+            this._projectileSpawnOffset.set(
+                Math.cos(randomAngle) * randomRadius,
+                Math.sin(randomAngle) * randomRadius,
+                0,
+            );
+            out.add(this._projectileSpawnOffset);
+            return;
+        }
+
+        throw new Error(`[BattleSkillSystem] 未支持的投射物出生模式: spawnMode=${safeSpawnMode}`);
+    }
+
+    /** 尝试构建投射物落点 */
+    private tryBuildProjectileLandingWorldPosition(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        spawnRadius: number,
+        landingPointMode: string,
+        out: Vec3,
+    ) {
+        const safeLandingPointMode = landingPointMode || BattleSkillProjectileLandingPointMode.NONE;
+        if (safeLandingPointMode === BattleSkillProjectileLandingPointMode.NONE) {
+            return false;
+        }
+        if (safeLandingPointMode === BattleSkillProjectileLandingPointMode.RANDOM_IN_CIRCLE) {
+            this.sampleRandomPointInCircle(castResult.centerWorldPosition, spawnRadius, out);
+            return true;
+        }
+
+        throw new Error(`[BattleSkillSystem] 未支持的投射物落点模式: landingPointMode=${safeLandingPointMode}`);
+    }
+
+    /** 围绕指定中心点随机采样圆形落点 */
+    private sampleRandomPointInCircle(centerWorldPosition: Vec3, radius: number, out: Vec3) {
+        const safeRadius = Number(radius);
+        if (!Number.isFinite(safeRadius) || safeRadius < 0) {
+            throw new Error(`[BattleSkillSystem] 随机落点半径非法: radius=${radius}`);
+        }
+
+        const randomAngle = Math.random() * FULL_CIRCLE_RADIAN;
+        const randomRadius = Math.sqrt(Math.random()) * safeRadius;
+        out.set(centerWorldPosition);
+        out.x += Math.cos(randomAngle) * randomRadius;
+        out.y += Math.sin(randomAngle) * randomRadius;
+    }
+
+    /** 构建投射物飞行方向 */
+    private buildProjectileDirection(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        directionMode: string,
+        hasLandingPoint: boolean,
+        spawnWorldPosition: Vec3,
+        landingWorldPosition: Vec3,
+        out: Vec3,
+    ) {
+        const safeDirectionMode = directionMode || BattleSkillProjectileDirectionMode.CAST_DIRECTION;
+        if (safeDirectionMode === BattleSkillProjectileDirectionMode.CAST_DIRECTION) {
+            out.set(castResult.castDirection);
+            if (out.lengthSqr() <= 0) {
+                throw new Error(`[BattleSkillSystem] 投射物技能方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+            }
+            out.normalize();
+            return;
+        }
+        if (safeDirectionMode === BattleSkillProjectileDirectionMode.RANDOM) {
+            const randomAngle = Math.random() * FULL_CIRCLE_RADIAN;
+            out.set(Math.cos(randomAngle), Math.sin(randomAngle), 0);
+            return;
+        }
+        if (safeDirectionMode === BattleSkillProjectileDirectionMode.TO_LANDING_POINT) {
+            if (!hasLandingPoint) {
+                throw new Error(`[BattleSkillSystem] toLandingPoint 方向模式需要明确落点: skillId=${skillSource.skillRuntime.skillId}`);
+            }
+            Vec3.subtract(out, landingWorldPosition, spawnWorldPosition);
+            if (out.lengthSqr() <= 0) {
+                throw new Error(`[BattleSkillSystem] 投射物落点与出生点重合: skillId=${skillSource.skillRuntime.skillId}`);
+            }
+            out.normalize();
+            return;
+        }
+
+        throw new Error(`[BattleSkillSystem] 未支持的投射物方向模式: skillId=${skillSource.skillRuntime.skillId}, directionMode=${safeDirectionMode}`);
+    }
+
+    /** 构建投射物数量 */
+    private buildProjectileCount(projectileCount: number) {
+        const safeProjectileCount = projectileCount | 0;
+        if (safeProjectileCount <= 0) {
+            return 1;
+        }
+        return safeProjectileCount;
+    }
+
+    /** 构建波次数量 */
+    private buildWaveCount(waveCount: number) {
+        const safeWaveCount = waveCount | 0;
+        if (safeWaveCount <= 0) {
+            return 1;
+        }
+        return safeWaveCount;
+    }
+
+    /** 构建波次间隔 */
+    private buildWaveInterval(waveInterval: number) {
+        if (waveInterval <= 0) {
+            return 0;
+        }
+        return waveInterval;
+    }
+
+    /** 构建投射物回退施法结果 */
+    private buildProjectileFallbackCastResult(
+        skillSource: BattleSkillSourceRuntime,
+        waveIndex: number,
+        waveCount: number,
+    ) {
+        const castRuntime = skillSource.skillRuntime.castRuntime;
+        if (castRuntime.castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
+            return null;
+        }
+        if (castRuntime.noneSpawnPattern === BattleSkillProjectileNoneSpawnPattern.ORBIT_SELF) {
+            return this.buildRandomCircleEdgeFallbackCastResult(skillSource);
+        }
+        const fallbackCenterType = castRuntime.fallbackCenterType || BattleSkillProjectileCenterType.SELF;
+        if (fallbackCenterType === BattleSkillProjectileCenterType.SELF) {
+            return this._skillCastResolver.buildSelfCastResult(skillSource);
+        }
+        return null;
+    }
+
+    /** 构建无目标时在自身周围圆周随机一点的回退施法结果 */
+    private buildRandomCircleEdgeFallbackCastResult(skillSource: BattleSkillSourceRuntime) {
+        const selfCastResult = this._skillCastResolver.buildSelfCastResult(skillSource);
+        const orbitRadius = this.buildNoTargetOrbitRadius(skillSource);
+        const orbitAngle = Math.random() * FULL_CIRCLE_RADIAN;
+        this._projectileLandingWorldPosition.set(selfCastResult.centerWorldPosition);
+        this._projectileLandingWorldPosition.x += Math.cos(orbitAngle) * orbitRadius;
+        this._projectileLandingWorldPosition.y += Math.sin(orbitAngle) * orbitRadius;
+
+        const castDirection = this._projectileDirection;
+        Vec3.subtract(castDirection, this._projectileLandingWorldPosition, selfCastResult.centerWorldPosition);
+        if (castDirection.lengthSqr() > 0) {
+            castDirection.normalize();
+        } else {
+            castDirection.set(1, 0, 0);
+        }
+
+        return {
+            centerNode: selfCastResult.centerNode,
+            centerWorldPosition: this._projectileLandingWorldPosition.clone(),
+            targetNode: null,
+            targetWorldPosition: this._projectileLandingWorldPosition.clone(),
+            castDirection: castDirection.clone(),
+        };
+    }
+
+    /** 计算无目标绕自身释放的轨道半径 */
+    private buildNoTargetOrbitRadius(skillSource: BattleSkillSourceRuntime) {
+        const hitRuntime = skillSource.skillRuntime.hitRuntime;
+        if (hitRuntime.hitKey !== 'circle') {
+            throw new Error(`[BattleSkillSystem] noneSpawnPattern=self 仅支持 circle 命中: skillId=${skillSource.skillRuntime.skillId}, hitKey=${hitRuntime.hitKey}`);
+        }
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (!casterRuntime) {
+            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        const attributeStats = this.getAttributeStats(casterRuntime.stats);
+        return attributeStats.buildSkillRangeValue(hitRuntime.radius) * 0.5;
+    }
+
+    /** 等待指定秒数 */
+    private waitSeconds(seconds: number) {
+        return new Promise<void>((resolve) => {
+            if (seconds <= 0) {
+                resolve();
+                return;
+            }
+
+            /** 目标累计秒数 */
+            const targetSeconds = seconds;
+            /** 已累计的战斗进行秒数 */
+            let elapsedSeconds = 0;
+            /** 上一帧时间戳 */
+            let lastTimestamp = Date.now();
+            /** 定时器句柄 */
+            const timer = setInterval(() => {
+                const nowTimestamp = Date.now();
+                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
+                lastTimestamp = nowTimestamp;
+                if (this._isPaused || !app.commonModel.gameStatus) {
+                    return;
+                }
+
+                elapsedSeconds += deltaSeconds;
+                if (elapsedSeconds < targetSeconds) {
+                    return;
+                }
+
+                clearInterval(timer);
+                resolve();
+            }, 16);
+        });
     }
 
     /** 获取技能投射物配置 */
@@ -495,6 +861,12 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算技能冷却: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
         return this.getAttributeStats(casterRuntime.stats).buildActiveSkillCooldown(baseCooldown);
+    }
+
+    /** 消耗一次技能释放次数，并在完整释放后进入冷却 */
+    private consumeSkillReadyCast(skillSource: BattleSkillSourceRuntime) {
+        const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
+        this._skillTriggerResolver.consumeReadyCast(skillSource, activeCooldownDuration);
     }
 
     /** 同步正在冷却中的主动技能时长 */

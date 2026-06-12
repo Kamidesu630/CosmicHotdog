@@ -31,6 +31,16 @@ interface SkillTargetRow {
 interface SkillCastRow {
     castId: number;
     castTypeKey: string;
+    projectileCount?: number;
+    waveCount?: number;
+    waveInterval?: number;
+    spawnMode?: string;
+    spawnRadius?: number;
+    spawnCenterType?: string;
+    fallbackCenterType?: string;
+    noneSpawnPattern?: string;
+    directionMode?: string;
+    landingPointMode?: string;
 }
 
 /** 技能命中表原始配置 */
@@ -57,6 +67,16 @@ export interface SkillTargetRuntime {
 export interface SkillCastRuntime {
     castId: number;
     castTypeKey: string;
+    projectileCount: number;
+    waveCount: number;
+    waveInterval: number;
+    spawnMode: string;
+    spawnRadius: number;
+    spawnCenterType: string;
+    fallbackCenterType: string;
+    noneSpawnPattern: string;
+    directionMode: string;
+    landingPointMode: string;
 }
 
 export interface SkillHitRuntime {
@@ -228,6 +248,16 @@ export class SkillRuntimeData {
             castRuntimeMap.set(castId, {
                 castId: castId,
                 castTypeKey: this.readRequiredStringField(castRow, 'castTypeKey', 'skillCastData', castRowKey),
+                projectileCount: this.readOptionalNumberField(castRow, 'projectileCount', 'skillCastData', castRowKey),
+                waveCount: this.readOptionalNumberField(castRow, 'waveCount', 'skillCastData', castRowKey),
+                waveInterval: this.readOptionalNumberField(castRow, 'waveInterval', 'skillCastData', castRowKey),
+                spawnMode: this.readOptionalStringField(castRow, 'spawnMode', 'skillCastData', castRowKey),
+                spawnRadius: this.readOptionalNumberField(castRow, 'spawnRadius', 'skillCastData', castRowKey),
+                spawnCenterType: this.readOptionalStringField(castRow, 'spawnCenterType', 'skillCastData', castRowKey),
+                fallbackCenterType: this.readOptionalStringField(castRow, 'fallbackCenterType', 'skillCastData', castRowKey),
+                noneSpawnPattern: this.readOptionalStringField(castRow, 'noneSpawnPattern', 'skillCastData', castRowKey),
+                directionMode: this.readOptionalStringField(castRow, 'directionMode', 'skillCastData', castRowKey),
+                landingPointMode: this.readOptionalStringField(castRow, 'landingPointMode', 'skillCastData', castRowKey),
             });
         }
         return castRuntimeMap;
@@ -252,6 +282,29 @@ export class SkillRuntimeData {
             });
         }
         return hitRuntimeMap;
+    }
+
+    /** 读取可选字符串字段，不存在时返回空字符串 */
+    private readOptionalStringField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        const rowRecord = row as { [key: string]: unknown };
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            const rawValue = rowRecord[fieldKey];
+            if (rawValue === '' || rawValue === null || rawValue === undefined) {
+                return '';
+            }
+            return this.parseRequiredString(rawValue, tableName, rowKey, fieldName);
+        }
+        return '';
     }
 
     /** 构建技能运行时索引 */

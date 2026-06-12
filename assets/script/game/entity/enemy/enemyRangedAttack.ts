@@ -4,6 +4,7 @@ import { SkillHitRuntime } from '../../../cfg/skillRuntimeData';
 import { bulletBase } from '../../weapon/base/bulletBase';
 import '../../weapon/bullet/piercingBullet';
 import '../../weapon/bullet/primaryBullet';
+import '../../weapon/bullet/missileBullet';
 import { EnemyAttackBase } from './enemyAttackBase';
 
 const { ccclass } = _decorator;
@@ -154,14 +155,21 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         /** 当前弹丸朝向角 */
         const bulletAngle = Math.atan2(bulletDirection.y, bulletDirection.x) * RADIAN_TO_DEGREE;
         bulletNode.angle = bulletAngle;
-        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData);
+        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData, this.enemyBrain.attackTarget, this._targetWorldPosition);
     }
 
     /** 初始化弹丸运行时数据 */
-    private _initializeBulletNode(bulletNode: Node, direction: Vec3, shotCombatData: EnemyShotCombatData) {
+    private _initializeBulletNode(
+        bulletNode: Node,
+        direction: Vec3,
+        shotCombatData: EnemyShotCombatData,
+        targetNode: Node | null,
+        targetWorldPosition: Vec3,
+    ) {
         /** 当前弹丸脚本实例 */
         const bulletScript = this._getBulletScript(bulletNode);
         bulletScript.poolKey = this._bulletData.key;
+        bulletScript.setTargetData(targetNode, targetWorldPosition);
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
         bulletScript.critDamage = shotCombatData.critDamage;

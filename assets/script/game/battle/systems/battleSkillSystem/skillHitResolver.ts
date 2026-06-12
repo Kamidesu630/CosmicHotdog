@@ -15,6 +15,9 @@ export class SkillHitResolver {
     /** 技能命中目标方向缓存 */
     private _targetDirection: Vec3 = new Vec3();
 
+    /** 技能随机落点偏移缓存 */
+    private _randomOffset: Vec3 = new Vec3();
+
     /**
      * 解析命中目标列表
      * @param skillSource 技能来源运行时
@@ -36,6 +39,29 @@ export class SkillHitResolver {
         }
 
         throw new Error(`[SkillHitResolver] 未处理的命中类型: hitKey=${hitRuntime.hitKey}, skillId=${skillSource.skillRuntime.skillId}`);
+    }
+
+    /** 在技能命中区域内随机采样一个世界坐标 */
+    public sampleRandomPointInHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
+        const hitRuntime = skillSource.skillRuntime.hitRuntime;
+        if (hitRuntime.hitKey === 'circle') {
+            this.sampleRandomPointInCircleHitArea(skillSource, castResult, out);
+            return;
+        }
+        if (hitRuntime.hitKey === 'rect') {
+            this.sampleRandomPointInRectHitArea(skillSource, castResult, out);
+            return;
+        }
+        if (hitRuntime.hitKey === 'sector') {
+            this.sampleRandomPointInSectorHitArea(skillSource, castResult, out);
+            return;
+        }
+        if (hitRuntime.hitKey === 'point') {
+            out.set(castResult.targetWorldPosition);
+            return;
+        }
+
+        throw new Error(`[SkillHitResolver] 未处理的随机落点命中类型: hitKey=${hitRuntime.hitKey}, skillId=${skillSource.skillRuntime.skillId}`);
     }
 
     /** 解析圆形命中目标列表 */
@@ -173,6 +199,73 @@ export class SkillHitResolver {
             targetNodeList.push(unitRuntime.node);
         }
         return targetNodeList;
+    }
+
+    /** 在圆形命中区内随机采样 */
+    private sampleRandomPointInCircleHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
+        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
+        if (hitRadius <= 0) {
+            throw new Error(`[SkillHitResolver] 圆形随机落点半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
+        }
+
+        const randomAngle = Math.random() * Math.PI * 2;
+        const randomRadius = Math.sqrt(Math.random()) * hitRadius;
+        out.set(castResult.centerWorldPosition);
+        out.x += Math.cos(randomAngle) * randomRadius;
+        out.y += Math.sin(randomAngle) * randomRadius;
+    }
+
+    /** 在矩形命中区内随机采样 */
+    private sampleRandomPointInRectHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
+        const hitLength = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.length);
+        const hitWidth = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.width);
+        if (hitLength <= 0) {
+            throw new Error(`[SkillHitResolver] 矩形随机落点长度必须大于0: skillId=${skillSource.skillRuntime.skillId}, length=${hitLength}`);
+        }
+        if (hitWidth <= 0) {
+            throw new Error(`[SkillHitResolver] 矩形随机落点宽度必须大于0: skillId=${skillSource.skillRuntime.skillId}, width=${hitWidth}`);
+        }
+        if (castResult.castDirection.lengthSqr() <= 0) {
+            throw new Error(`[SkillHitResolver] 矩形随机落点方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+        }
+
+        this._rightDirection.set(-castResult.castDirection.y, castResult.castDirection.x, 0);
+        out.set(castResult.centerWorldPosition);
+        const forwardDistance = Math.random() * hitLength;
+        const lateralDistance = (Math.random() - 0.5) * hitWidth;
+        out.x += castResult.castDirection.x * forwardDistance + this._rightDirection.x * lateralDistance;
+        out.y += castResult.castDirection.y * forwardDistance + this._rightDirection.y * lateralDistance;
+    }
+
+    /** 在扇形命中区内随机采样 */
+    private sampleRandomPointInSectorHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
+        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
+        const hitAngle = skillSource.skillRuntime.hitRuntime.angle;
+        if (hitRadius <= 0) {
+            throw new Error(`[SkillHitResolver] 扇形随机落点半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
+        }
+        if (hitAngle <= 0) {
+            throw new Error(`[SkillHitResolver] 扇形随机落点角度必须大于0: skillId=${skillSource.skillRuntime.skillId}, angle=${hitAngle}`);
+        }
+        if (castResult.castDirection.lengthSqr() <= 0) {
+            throw new Error(`[SkillHitResolver] 扇形随机落点方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+        }
+
+        const randomRadius = Math.sqrt(Math.random()) * hitRadius;
+        const halfAngleRadian = hitAngle * 0.5 * Math.PI / 180;
+        const randomAngle = (Math.random() * 2 - 1) * halfAngleRadian;
+        const cosValue = Math.cos(randomAngle);
+        const sinValue = Math.sin(randomAngle);
+        this._rightDirection.set(-castResult.castDirection.y, castResult.castDirection.x, 0);
+        this._randomOffset.set(
+            castResult.castDirection.x * cosValue + this._rightDirection.x * sinValue,
+            castResult.castDirection.y * cosValue + this._rightDirection.y * sinValue,
+            0,
+        );
+
+        out.set(castResult.centerWorldPosition);
+        out.x += this._randomOffset.x * randomRadius;
+        out.y += this._randomOffset.y * randomRadius;
     }
 
     /** 判断目标关系是否匹配 */

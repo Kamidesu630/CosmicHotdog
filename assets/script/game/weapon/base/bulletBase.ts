@@ -1,4 +1,4 @@
-import { _decorator, Animation } from 'cc';
+import { _decorator, Animation, Vec3 } from 'cc';
 import type { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import type { EffectApplyContext } from '../../battle/systems/battleEffectSystem/battleEffectSystem';
 import type { Node } from 'cc';
@@ -52,6 +52,12 @@ export class bulletBase extends BaseWindow {
     /** 弹丸施法者节点 */
     public casterNode: Node | null = null;
 
+    /** 导弹锁定目标节点 */
+    public targetNode: Node | null = null;
+
+    /** 导弹目标世界坐标缓存 */
+    public targetWorldPosition: Vec3 = new Vec3();
+
     /** 缓存飞行动画组件 */
     public flyAnim: Animation = null;
 
@@ -70,6 +76,16 @@ export class bulletBase extends BaseWindow {
     public initUI(data?: unknown): void {
         super.initUI();
         this._registerPauseListener();
+    }
+
+    /**
+     * 写入导弹目标数据
+     * @param targetNode 导弹锁定目标节点
+     * @param targetWorldPosition 导弹目标世界坐标
+     */
+    public setTargetData(targetNode: Node | null, targetWorldPosition: Vec3) {
+        this.targetNode = targetNode;
+        this.targetWorldPosition.set(targetWorldPosition);
     }
 
     /** 注册暂停恢复事件 */

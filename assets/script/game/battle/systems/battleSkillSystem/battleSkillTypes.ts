@@ -24,12 +24,44 @@ export enum BattleSkillCastTypeKey {
     AREA = 'area',
 }
 
+/** 技能投射物出生模式 */
+export enum BattleSkillProjectileSpawnMode {
+    SINGLE = 'single',
+    RANDOM_IN_CIRCLE = 'randomInCircle',
+}
+
+/** 技能投射物出生中心类型 */
+export enum BattleSkillProjectileCenterType {
+    SELF = 'self',
+    TARGET = 'target',
+}
+
+/** 技能投射物初始方向模式 */
+export enum BattleSkillProjectileDirectionMode {
+    CAST_DIRECTION = 'castDirection',
+    RANDOM = 'random',
+    TO_LANDING_POINT = 'toLandingPoint',
+}
+
+/** 技能投射物落点模式 */
+export enum BattleSkillProjectileLandingPointMode {
+    NONE = '',
+    RANDOM_IN_CIRCLE = 'randomInCircle',
+}
+
+/** 无目标时的发射模式 */
+export enum BattleSkillProjectileNoneSpawnPattern {
+    NONE = '',
+    ORBIT_SELF = 'self',
+}
+
 /** 技能触发运行时状态 */
 export interface BattleSkillTriggerState {
     elapsedTime: number;
     killEnemyCount: number;
     readyCastCount: number;
     activeCooldownDuration: number;
+    isCasting: boolean;
 }
 
 /** 技能来源注册参数 */

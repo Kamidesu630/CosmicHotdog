@@ -20,7 +20,7 @@ export class SkillCastResolver {
     public resolveCastResult(skillSource: BattleSkillSourceRuntime) {
         const targetRuntime = skillSource.skillRuntime.targetRuntime;
         if (targetRuntime.targetKey === 'self') {
-            return this.resolveSelfCast(skillSource);
+            return this.buildSelfCastResult(skillSource);
         }
 
         if (targetRuntime.targetKey === 'nearestEnemy') {
@@ -32,6 +32,11 @@ export class SkillCastResolver {
         }
 
         throw new Error(`[SkillCastResolver] 未处理的目标类型: targetKey=${targetRuntime.targetKey}, skillId=${skillSource.skillRuntime.skillId}`);
+    }
+
+    /** 构建以施法者自身为中心的施法结果 */
+    public buildSelfCastResult(skillSource: BattleSkillSourceRuntime): BattleSkillCastResult {
+        return this.resolveSelfCast(skillSource);
     }
 
     /** 解析自身施法 */
