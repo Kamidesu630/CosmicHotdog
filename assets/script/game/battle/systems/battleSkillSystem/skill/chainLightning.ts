@@ -60,12 +60,16 @@ export class ChainLightning {
             if (currentTargetNode === null) {
                 return;
             }
+            if (!currentTargetNode.isValid) {
+                return;
+            }
 
             /** 当前目标运行时 */
             const currentTargetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(currentTargetNode);
             if (currentTargetRuntime === null) {
                 return;
             }
+
             if (jumpIndex === 0) {
                 this.readCasterWorldPosition(skillSource, this._previousTargetWorldPosition);
             } else {
@@ -109,6 +113,9 @@ export class ChainLightning {
     private resolveFirstTargetNode(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const firstTargetNode = castResult.targetNode;
         if (firstTargetNode === null) {
+            return null;
+        }
+        if (!firstTargetNode.isValid) {
             return null;
         }
 
@@ -205,6 +212,9 @@ export class ChainLightning {
         for (let i = 0; i < unitList.length; i++) {
             /** 当前候选单位 */
             const unitRuntime = unitList[i];
+            if (!unitRuntime.node.isValid) {
+                continue;
+            }
             if (unitRuntime.campId === campId) {
                 continue;
             }
@@ -311,6 +321,10 @@ export class ChainLightning {
     /** 读取单位世界坐标 */
     private readUnitWorldPosition(unitRuntime: BattleUnitRuntime, out: Vec3) {
         if (unitRuntime.damagePos !== null) {
+            if (!unitRuntime.damagePos.isValid) {
+                app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, out);
+                return;
+            }
             unitRuntime.damagePos.getWorldPosition(out);
             return;
         }
