@@ -1,4 +1,4 @@
-import { _decorator, Button, instantiate, Label, Node, Sprite } from 'cc';
+import { _decorator, Button, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -18,6 +18,8 @@ interface SkillSlotRuntime {
     cooldownSprite: Sprite;
     /** 技能名称文本 */
     label: Label;
+    /** 技能图标组件 */
+    iconSprite: Sprite;
     /** 技能编号 */
     skillId: number;
 }
@@ -68,6 +70,9 @@ export class BattleCommon extends BaseWindow {
 
     /** 技能槽是否已经完成初始化 */
     private _isSkillSlotInitialized: boolean = false;
+
+    /** 技能图标刷新批次号 */
+    private _skillSlotIconLoadVersion: number = 0;
 
     /** 金币过渡速度 */
     private _goldSmoothSpeed: number = 5;
@@ -290,6 +295,8 @@ export class BattleCommon extends BaseWindow {
     /** 初始化技能槽绑定 */
     private initSkillSlot() {
         this._isSkillSlotInitialized = true;
+        this._skillSlotIconLoadVersion += 1;
+        const currentIconLoadVersion = this._skillSlotIconLoadVersion;
         const heroStats = app.combatData.heroData.stats;
         const heroData = heroStats.heroData;
         const manualSkillIdList = this.buildManualSkillIdList(heroData.useSkillList);
@@ -309,19 +316,42 @@ export class BattleCommon extends BaseWindow {
             const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
             const label = slotNode.getChildByName('Label').getComponent(Label);
             const cooldownSprite = slotNode.getChildByName('cooldown').getComponent(Sprite);
+            const icon = slotNode.getChildByName('img').getComponent(Sprite);
             const button = slotNode.getComponent(Button);
             label.string = skillRuntime.name;
             slotNode.active = true;
+            this.loadSkillSlotIcon(icon, skillRuntime, currentIconLoadVersion);
             this._skillSlotRuntimeList.push({
                 slotNode: slotNode,
                 button: button,
                 cooldownSprite: cooldownSprite,
                 label: label,
+                iconSprite: icon,
                 skillId: skillId,
             });
             this._skillAimController.bindSkillSlot(slotNode, skillId);
         }
         this.refreshSkillCooldown();
+    }
+
+    /** 加载技能槽图标 */
+    private async loadSkillSlotIcon(iconSprite: Sprite, skillRuntime: { skillId: number, bundle: string, icon: string }, loadVersion: number) {
+        /** 技能图标资源包名 */
+        const bundleName = skillRuntime.bundle.trim();
+
+        /** 技能图标资源路径 */
+        const iconPath = skillRuntime.icon.trim();
+
+        /** 技能图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            iconPath + '/spriteFrame',
+            SpriteFrame,
+            bundleName,
+        );
+        if (loadVersion !== this._skillSlotIconLoadVersion) {
+            return;
+        }
+        iconSprite.spriteFrame = iconSpriteFrame;
     }
 
     /** 按技能数量补齐技能槽节点，模板固定使用 skill_1 */
@@ -340,9 +370,6 @@ export class BattleCommon extends BaseWindow {
 
         /** 技能槽模板节点 */
         const templateNode = skillRoot.getChildByName('skill_1');
-        if (templateNode === null) {
-            throw new Error('[BattleCommon] 缺少技能槽模板节点 skill_1，无法自动克隆技能按钮');
-        }
 
         for (let i = slotNodeList.length; i < needCount; i++) {
             /** 新克隆的技能槽节点 */

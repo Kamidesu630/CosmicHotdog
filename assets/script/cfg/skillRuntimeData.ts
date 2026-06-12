@@ -11,6 +11,8 @@ interface SkillRow {
     hitId: number;
     bulletId?: number;
     effectPoolId: number;
+    bundle?: string;
+    icon?: string;
     castMode: string;
     targetRelation: string;
     specialSkillId?: number;
@@ -101,6 +103,8 @@ export interface SkillRuntime {
     hitId: number;
     bulletId: number;
     effectPoolId: number;
+    bundle: string;
+    icon: string;
     castMode: string;
     targetRelation: string;
     specialSkillId: number;
@@ -346,6 +350,8 @@ export class SkillRuntimeData {
             const hitId = this.readRequiredNumberField(skillRow, 'hitId', 'skillData', skillRowKey);
             const bulletId = this.readOptionalNumberField(skillRow, 'bulletId', 'skillData', skillRowKey);
             const effectPoolId = this.readRequiredNumberField(skillRow, 'effectPoolId', 'skillData', skillRowKey);
+            const bundle = this.readOptionalStringField(skillRow, 'bundle', 'skillData', skillRowKey);
+            const icon = this.readOptionalStringField(skillRow, 'icon', 'skillData', skillRowKey);
             const castMode = this.readRequiredStringField(skillRow, 'castMode', 'skillData', skillRowKey);
             const targetRelation = this.readRequiredStringField(skillRow, 'targetRelation', 'skillData', skillRowKey);
             const specialSkillId = this.readOptionalNumberField(skillRow, 'specialSkillId', 'skillData', skillRowKey);
@@ -387,6 +393,8 @@ export class SkillRuntimeData {
                 hitId: hitId,
                 bulletId: bulletId,
                 effectPoolId: effectPoolId,
+                bundle: bundle,
+                icon: icon,
                 castMode: castMode,
                 targetRelation: targetRelation,
                 specialSkillId: specialSkillId,

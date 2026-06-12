@@ -17,6 +17,8 @@
     "castId": 2,
     "bulletId": 2,
     "effectPoolId": 5,
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_skill_1",
     "castMode": "manual",
     "targetRelation": "enemy"
   },
@@ -28,6 +30,8 @@
     "castId": 2,
     "bulletId": 3,
     "effectPoolId": 6,
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_skill_2",
     "castMode": "manual",
     "targetRelation": "enemy"
   },
