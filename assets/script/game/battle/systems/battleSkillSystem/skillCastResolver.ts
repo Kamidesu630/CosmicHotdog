@@ -39,27 +39,13 @@ export class SkillCastResolver {
         return this.resolveSelfCast(skillSource);
     }
 
-    /** 解析自身施法 */
-    private resolveSelfCast(skillSource: BattleSkillSourceRuntime): BattleSkillCastResult {
-        this.readCasterWorldPosition(skillSource, this._centerWorldPosition);
-        this._targetWorldPosition.set(this._centerWorldPosition);
-        this._castDirection.set(0, 0, 0);
-        return {
-            centerNode: skillSource.casterNode,
-            centerWorldPosition: this._centerWorldPosition.clone(),
-            targetNode: skillSource.casterNode,
-            targetWorldPosition: this._targetWorldPosition.clone(),
-            castDirection: this._castDirection.clone(),
-        };
-    }
-
-    /** 解析最近敌人施法 */
-    private resolveNearestEnemyCast(skillSource: BattleSkillSourceRuntime) {
+    /** 按最大距离限制构建最近敌人施法结果 */
+    public buildNearestEnemyCastResultByMaxDistance(skillSource: BattleSkillSourceRuntime, maxDistance: number) {
         this.readCasterWorldPosition(skillSource, this._centerWorldPosition);
         const targetNode = app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition(
             this._centerWorldPosition,
             skillSource.campId,
-            Number.MAX_SAFE_INTEGER,
+            maxDistance,
         );
         if (targetNode === null) {
             return null;
@@ -80,9 +66,44 @@ export class SkillCastResolver {
         };
     }
 
+    /** 解析自身施法 */
+    private resolveSelfCast(skillSource: BattleSkillSourceRuntime): BattleSkillCastResult {
+        this.readCasterWorldPosition(skillSource, this._centerWorldPosition);
+        this._targetWorldPosition.set(this._centerWorldPosition);
+        this._castDirection.set(0, 0, 0);
+        return {
+            centerNode: skillSource.casterNode,
+            centerWorldPosition: this._centerWorldPosition.clone(),
+            targetNode: skillSource.casterNode,
+            targetWorldPosition: this._targetWorldPosition.clone(),
+            castDirection: this._castDirection.clone(),
+        };
+    }
+
+    /** 解析最近敌人施法 */
+    private resolveNearestEnemyCast(skillSource: BattleSkillSourceRuntime) {
+        return this.buildNearestEnemyCastResultByMaxDistance(skillSource, Number.MAX_SAFE_INTEGER);
+    }
+
     /** 解析瞄准方向施法 */
     private resolveAimDirectionCast(skillSource: BattleSkillSourceRuntime): BattleSkillCastResult {
         this.readCasterWorldPosition(skillSource, this._centerWorldPosition);
+
+        const manualAimDirection = skillSource.manualAimDirection;
+        if (manualAimDirection !== null && manualAimDirection.lengthSqr() > 0) {
+            this._castDirection.set(manualAimDirection);
+            this._castDirection.normalize();
+            this._targetWorldPosition.set(this._centerWorldPosition);
+            this._targetWorldPosition.add(this._castDirection);
+
+            return {
+                centerNode: skillSource.casterNode,
+                centerWorldPosition: this._centerWorldPosition.clone(),
+                targetNode: null,
+                targetWorldPosition: this._targetWorldPosition.clone(),
+                castDirection: this._castDirection.clone(),
+            };
+        }
 
         const skillAimDirection = app.combatData.skillAimDirection;
         if (skillAimDirection.lengthSqr() > 0) {

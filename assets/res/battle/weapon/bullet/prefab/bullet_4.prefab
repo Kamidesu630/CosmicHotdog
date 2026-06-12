@@ -76,7 +76,7 @@
         "__id__": 3
       }
     ],
-    "_active": false,
+    "_active": true,
     "_components": [
       {
         "__id__": 9
@@ -218,7 +218,7 @@
       "a": 255
     },
     "_preview": false,
-    "_fadeTime": 1,
+    "_fadeTime": 0.3,
     "_minSeg": 1,
     "_stroke": 6,
     "_texture": {

@@ -137,7 +137,7 @@ export class BattleSkillSystem extends BaseWindow {
     }
 
     /** 释放一次手动技能 */
-    public castManualSkill(casterNode: Node, skillId: number) {
+    public castManualSkill(casterNode: Node, skillId: number, aimDirection: Vec3) {
         const skillSource = this.getRegisteredSkillSource(casterNode, skillId);
         if (skillSource.skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
             throw new Error(`[BattleSkillSystem] 当前技能不是手动施法模式: skillId=${skillId}, castMode=${skillSource.skillRuntime.castMode}`);
@@ -145,6 +145,13 @@ export class BattleSkillSystem extends BaseWindow {
         if (skillSource.triggerState.readyCastCount <= 0) {
             throw new Error(`[BattleSkillSystem] 手动技能尚未准备完成: skillId=${skillId}`);
         }
+        if (aimDirection.lengthSqr() <= 0) {
+            throw new Error(`[BattleSkillSystem] 手动技能缺少有效的瞄准方向: skillId=${skillId}`);
+        }
+        if (skillSource.manualAimDirection === null) {
+            skillSource.manualAimDirection = new Vec3();
+        }
+        skillSource.manualAimDirection.set(aimDirection);
         void this.castReadySkill(skillSource);
     }
 
@@ -178,6 +185,7 @@ export class BattleSkillSystem extends BaseWindow {
             casterNode: casterNode,
             campId: campId,
             skillRuntime: skillRuntime,
+            manualAimDirection: null,
             triggerState: {
                 elapsedTime: 0,
                 killEnemyCount: 0,
@@ -219,6 +227,7 @@ export class BattleSkillSystem extends BaseWindow {
             casterNode: config.casterNode,
             campId: config.campId,
             skillRuntime: config.skillRuntime,
+            manualAimDirection: null,
             triggerState: {
                 elapsedTime: 0,
                 killEnemyCount: 0,
@@ -301,6 +310,7 @@ export class BattleSkillSystem extends BaseWindow {
                 return;
             }
         } finally {
+            skillSource.manualAimDirection = null;
             skillSource.triggerState.isCasting = false;
         }
 
@@ -358,6 +368,20 @@ export class BattleSkillSystem extends BaseWindow {
         const projectileCount = this.buildProjectileCount(castRuntime.projectileCount);
         const waveCount = this.buildWaveCount(castRuntime.waveCount);
         const waveInterval = this.buildWaveInterval(castRuntime.waveInterval);
+        const duration = this.buildProjectileCastDuration(castRuntime.duration);
+        if (duration > 0 && skillSource.skillRuntime.targetRuntime.targetKey === 'nearestEnemy') {
+            await this.castProjectileSkillWithinDuration(
+                skillSource,
+                bulletData,
+                attributeStats,
+                projectileCount,
+                waveCount,
+                waveInterval,
+                duration,
+            );
+            return;
+        }
+
         let currentCastResult = castResult;
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
             currentCastResult = this.refreshProjectileCastResultIfNeeded(skillSource, currentCastResult, waveIndex, waveCount);
@@ -380,6 +404,69 @@ export class BattleSkillSystem extends BaseWindow {
         }
     }
 
+    /** 在持续时间窗口内执行投射物技能 */
+    private async castProjectileSkillWithinDuration(
+        skillSource: BattleSkillSourceRuntime,
+        bulletData: BulletRow,
+        attributeStats: BattleAttributeStats,
+        projectileCount: number,
+        waveCount: number,
+        waveInterval: number,
+        duration: number,
+    ) {
+        let firedWaveCount = 0;
+        let elapsedDuration = 0;
+        let currentCastResult = this.buildProjectileNoTargetCastResult(skillSource);
+        while (elapsedDuration <= duration && firedWaveCount < waveCount) {
+            currentCastResult = this.refreshProjectileDurationCastResult(skillSource, currentCastResult);
+            if (this.isProjectileCastTargetAvailable(skillSource, currentCastResult)) {
+                for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
+                    await this.spawnSingleProjectileSkill(
+                        skillSource,
+                        currentCastResult,
+                        bulletData,
+                        attributeStats,
+                        projectileIndex,
+                    );
+                }
+                firedWaveCount += 1;
+            }
+
+            if (firedWaveCount >= waveCount) {
+                break;
+            }
+            if (waveInterval <= 0) {
+                break;
+            }
+            if (elapsedDuration + waveInterval > duration) {
+                break;
+            }
+
+            await this.waitSeconds(waveInterval);
+            elapsedDuration += waveInterval;
+        }
+    }
+
+    /** 在持续时间窗口内刷新投射物施法结果，无目标时不回退到自身轰炸 */
+    private refreshProjectileDurationCastResult(
+        skillSource: BattleSkillSourceRuntime,
+        currentCastResult: BattleSkillCastResult,
+    ) {
+        const nextCastResult = this.resolveProjectileCastResultInRange(skillSource);
+        if (this.isProjectileCastTargetAvailable(skillSource, currentCastResult)) {
+            if (currentCastResult.targetNode !== null || nextCastResult === null) {
+                return currentCastResult;
+            }
+        }
+        if (nextCastResult !== null) {
+            return nextCastResult;
+        }
+        if (skillSource.skillRuntime.castRuntime.noneSpawnPattern === BattleSkillProjectileNoneSpawnPattern.ORBIT_SELF) {
+            return this.buildNoTargetSelfFallbackCastResult(skillSource);
+        }
+        return this.buildProjectileNoTargetCastResult(skillSource);
+    }
+
     /** 当原中心目标失效后，刷新后续投射物使用的施法结果 */
     private refreshProjectileCastResultIfNeeded(
         skillSource: BattleSkillSourceRuntime,
@@ -387,30 +474,93 @@ export class BattleSkillSystem extends BaseWindow {
         waveIndex: number,
         waveCount: number,
     ) {
-        if (this.isProjectileCastTargetAvailable(currentCastResult)) {
-            return currentCastResult;
+        let nextCastResult = this.resolveProjectileCastResultInRange(skillSource);
+        if (this.isProjectileCastTargetAvailable(skillSource, currentCastResult)) {
+            if (currentCastResult.targetNode !== null || nextCastResult === null) {
+                return currentCastResult;
+            }
         }
 
-        let nextCastResult = this._skillCastResolver.resolveCastResult(skillSource);
         if (nextCastResult === null) {
             nextCastResult = this.buildProjectileFallbackCastResult(skillSource, waveIndex, waveCount);
         }
         if (nextCastResult === null) {
-            return currentCastResult;
+            return this.buildProjectileNoTargetCastResult(skillSource);
         }
         return nextCastResult;
     }
 
+    /** 解析当前投射物技能可用的范围内目标 */
+    private resolveProjectileCastResultInRange(skillSource: BattleSkillSourceRuntime) {
+        const targetKey = skillSource.skillRuntime.targetRuntime.targetKey;
+        if (targetKey !== 'nearestEnemy') {
+            return this._skillCastResolver.resolveCastResult(skillSource);
+        }
+
+        const hitRuntime = skillSource.skillRuntime.hitRuntime;
+        if (hitRuntime.hitKey !== 'circle') {
+            return this._skillCastResolver.resolveCastResult(skillSource);
+        }
+
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (!casterRuntime) {
+            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        const attributeStats = this.getAttributeStats(casterRuntime.stats);
+        const searchRadius = attributeStats.buildSkillRangeValue(hitRuntime.radius);
+        if (searchRadius <= 0) {
+            throw new Error(`[BattleSkillSystem] circle 索敌半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${searchRadius}`);
+        }
+
+        return this._skillCastResolver.buildNearestEnemyCastResultByMaxDistance(skillSource, searchRadius);
+    }
+
     /** 判断当前投射物中心目标是否仍然可用 */
-    private isProjectileCastTargetAvailable(castResult: BattleSkillCastResult) {
+    private isProjectileCastTargetAvailable(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+    ) {
         const targetNode = castResult.targetNode;
         if (targetNode === null) {
-            return true;
+            return false;
         }
         if (!targetNode.isValid) {
             return false;
         }
-        return app.combatData.unitRegistrySystem.getUnitByNode(targetNode) !== null;
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            return false;
+        }
+
+        const hitRuntime = skillSource.skillRuntime.hitRuntime;
+        if (hitRuntime.hitKey !== 'circle') {
+            return true;
+        }
+        const searchRadius = this.readProjectileSearchRadius(skillSource);
+
+        this.readProjectileSpawnWorldPosition(skillSource, this._projectileSpawnWorldPosition);
+        if (targetRuntime.damagePos !== null) {
+            targetRuntime.damagePos.getWorldPosition(this._projectileLandingWorldPosition);
+        } else {
+            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._projectileLandingWorldPosition);
+        }
+        const distance = Vec3.distance(this._projectileSpawnWorldPosition, this._projectileLandingWorldPosition);
+        return distance <= searchRadius;
+    }
+
+    /** 读取当前投射物技能索敌半径 */
+    private readProjectileSearchRadius(skillSource: BattleSkillSourceRuntime) {
+        const hitRuntime = skillSource.skillRuntime.hitRuntime;
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (!casterRuntime) {
+            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        const attributeStats = this.getAttributeStats(casterRuntime.stats);
+        const searchRadius = attributeStats.buildSkillRangeValue(hitRuntime.radius);
+        if (searchRadius <= 0) {
+            throw new Error(`[BattleSkillSystem] circle 索敌半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${searchRadius}`);
+        }
+        return searchRadius;
     }
 
     /** 生成单个技能投射物 */
@@ -545,6 +695,11 @@ export class BattleSkillSystem extends BaseWindow {
             return false;
         }
         if (safeLandingPointMode === BattleSkillProjectileLandingPointMode.RANDOM_IN_CIRCLE) {
+            if (skillSource.skillRuntime.castRuntime.noneSpawnPattern === BattleSkillProjectileNoneSpawnPattern.ORBIT_SELF
+                && castResult.targetNode === null) {
+                this.sampleRandomPointInRingAroundSelf(skillSource, castResult.centerWorldPosition, out);
+                return true;
+            }
             this.sampleRandomPointInCircle(castResult.centerWorldPosition, spawnRadius, out);
             return true;
         }
@@ -561,6 +716,28 @@ export class BattleSkillSystem extends BaseWindow {
 
         const randomAngle = Math.random() * FULL_CIRCLE_RADIAN;
         const randomRadius = Math.sqrt(Math.random()) * safeRadius;
+        out.set(centerWorldPosition);
+        out.x += Math.cos(randomAngle) * randomRadius;
+        out.y += Math.sin(randomAngle) * randomRadius;
+    }
+
+    /** 无目标时围绕自身圆环随机采样落点 */
+    private sampleRandomPointInRingAroundSelf(
+        skillSource: BattleSkillSourceRuntime,
+        centerWorldPosition: Vec3,
+        out: Vec3,
+    ) {
+        const castRuntime = skillSource.skillRuntime.castRuntime;
+        const maxRadius = Math.max(0, castRuntime.spawnRadius);
+        const minRadius = Math.min(75, maxRadius);
+        if (maxRadius <= 0) {
+            throw new Error(`[BattleSkillSystem] 自保轰炸半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${maxRadius}`);
+        }
+
+        const randomAngle = Math.random() * FULL_CIRCLE_RADIAN;
+        const minRadiusSqr = minRadius * minRadius;
+        const maxRadiusSqr = maxRadius * maxRadius;
+        const randomRadius = Math.sqrt(Math.random() * (maxRadiusSqr - minRadiusSqr) + minRadiusSqr);
         out.set(centerWorldPosition);
         out.x += Math.cos(randomAngle) * randomRadius;
         out.y += Math.sin(randomAngle) * randomRadius;
@@ -641,9 +818,6 @@ export class BattleSkillSystem extends BaseWindow {
         if (castRuntime.castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
             return null;
         }
-        if (castRuntime.noneSpawnPattern === BattleSkillProjectileNoneSpawnPattern.ORBIT_SELF) {
-            return this.buildRandomCircleEdgeFallbackCastResult(skillSource);
-        }
         const fallbackCenterType = castRuntime.fallbackCenterType || BattleSkillProjectileCenterType.SELF;
         if (fallbackCenterType === BattleSkillProjectileCenterType.SELF) {
             return this._skillCastResolver.buildSelfCastResult(skillSource);
@@ -651,44 +825,29 @@ export class BattleSkillSystem extends BaseWindow {
         return null;
     }
 
-    /** 构建无目标时在自身周围圆周随机一点的回退施法结果 */
-    private buildRandomCircleEdgeFallbackCastResult(skillSource: BattleSkillSourceRuntime) {
+    /** 构建无目标时的占位施法结果 */
+    private buildProjectileNoTargetCastResult(skillSource: BattleSkillSourceRuntime) {
         const selfCastResult = this._skillCastResolver.buildSelfCastResult(skillSource);
-        const orbitRadius = this.buildNoTargetOrbitRadius(skillSource);
-        const orbitAngle = Math.random() * FULL_CIRCLE_RADIAN;
-        this._projectileLandingWorldPosition.set(selfCastResult.centerWorldPosition);
-        this._projectileLandingWorldPosition.x += Math.cos(orbitAngle) * orbitRadius;
-        this._projectileLandingWorldPosition.y += Math.sin(orbitAngle) * orbitRadius;
-
-        const castDirection = this._projectileDirection;
-        Vec3.subtract(castDirection, this._projectileLandingWorldPosition, selfCastResult.centerWorldPosition);
-        if (castDirection.lengthSqr() > 0) {
-            castDirection.normalize();
-        } else {
-            castDirection.set(1, 0, 0);
-        }
-
         return {
             centerNode: selfCastResult.centerNode,
-            centerWorldPosition: this._projectileLandingWorldPosition.clone(),
+            centerWorldPosition: selfCastResult.centerWorldPosition.clone(),
             targetNode: null,
-            targetWorldPosition: this._projectileLandingWorldPosition.clone(),
-            castDirection: castDirection.clone(),
+            targetWorldPosition: selfCastResult.targetWorldPosition.clone(),
+            castDirection: selfCastResult.castDirection.clone(),
         };
     }
 
-    /** 计算无目标绕自身释放的轨道半径 */
-    private buildNoTargetOrbitRadius(skillSource: BattleSkillSourceRuntime) {
-        const hitRuntime = skillSource.skillRuntime.hitRuntime;
-        if (hitRuntime.hitKey !== 'circle') {
-            throw new Error(`[BattleSkillSystem] noneSpawnPattern=self 仅支持 circle 命中: skillId=${skillSource.skillRuntime.skillId}, hitKey=${hitRuntime.hitKey}`);
+    /** 构建无目标时以自身为中心的自保施法结果 */
+    private buildNoTargetSelfFallbackCastResult(skillSource: BattleSkillSourceRuntime) {
+        return this.buildProjectileNoTargetCastResult(skillSource);
+    }
+
+    /** 计算投射物持续释放时长 */
+    private buildProjectileCastDuration(duration: number) {
+        if (duration <= 0) {
+            return 0;
         }
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (!casterRuntime) {
-            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        const attributeStats = this.getAttributeStats(casterRuntime.stats);
-        return attributeStats.buildSkillRangeValue(hitRuntime.radius) * 0.5;
+        return duration;
     }
 
     /** 等待指定秒数 */

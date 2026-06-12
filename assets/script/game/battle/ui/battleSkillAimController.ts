@@ -262,7 +262,7 @@ export class BattleSkillAimController {
             if (shouldCast) {
                 app.combatData.skillAimDirection = aimDirection;
                 app.commonModel.gameStatus = true;
-                app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId);
+                app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId, aimDirection);
             }
         } finally {
             app.combatData.skillAimDirection = Vec3.ZERO;

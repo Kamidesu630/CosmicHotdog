@@ -36,6 +36,7 @@ interface SkillCastRow {
     projectileCount?: number;
     waveCount?: number;
     waveInterval?: number;
+    duration?: number;
     spawnMode?: string;
     spawnRadius?: number;
     spawnCenterType?: string;
@@ -72,6 +73,7 @@ export interface SkillCastRuntime {
     projectileCount: number;
     waveCount: number;
     waveInterval: number;
+    duration: number;
     spawnMode: string;
     spawnRadius: number;
     spawnCenterType: string;
@@ -265,6 +267,7 @@ export class SkillRuntimeData {
                 projectileCount: this.readOptionalNumberField(castRow, 'projectileCount', 'skillCastData', castRowKey),
                 waveCount: this.readOptionalNumberField(castRow, 'waveCount', 'skillCastData', castRowKey),
                 waveInterval: this.readOptionalNumberField(castRow, 'waveInterval', 'skillCastData', castRowKey),
+                duration: this.readOptionalNumberField(castRow, 'duration', 'skillCastData', castRowKey),
                 spawnMode: this.readOptionalStringField(castRow, 'spawnMode', 'skillCastData', castRowKey),
                 spawnRadius: this.readOptionalNumberField(castRow, 'spawnRadius', 'skillCastData', castRowKey),
                 spawnCenterType: this.readOptionalStringField(castRow, 'spawnCenterType', 'skillCastData', castRowKey),
