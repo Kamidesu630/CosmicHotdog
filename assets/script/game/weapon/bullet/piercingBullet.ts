@@ -189,6 +189,10 @@ export class PiercingBullet extends bulletBase {
 
     /** 对单个单位结算伤害 */
     private _dealDamageToRuntime(runtime: BattleUnitRuntime) {
+        if (!this.canApplyDamageToRuntime(runtime)) {
+            return;
+        }
+
         if (this.skillEffectList !== null) {
             if (this.skillEffectContext === null) {
                 throw new Error('[PiercingBullet] skillEffectList 已设置但 skillEffectContext 为空');

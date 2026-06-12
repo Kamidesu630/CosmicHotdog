@@ -5,6 +5,7 @@ import type { Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import type { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 
 const { ccclass } = _decorator;
 
@@ -131,5 +132,15 @@ export class bulletBase extends BaseWindow {
                 this.boomAnim.resume();
             }
         }
+    }
+
+    /** 判断当前目标是否仍可接受本次弹丸结算 */
+    protected canApplyDamageToRuntime(runtime: BattleUnitRuntime) {
+        const currentRuntime = app.combatData.unitRegistrySystem.getUnit(runtime.unitId);
+        if (currentRuntime !== runtime) {
+            return false;
+        }
+
+        return !runtime.stats.isDead;
     }
 }
