@@ -30,5 +30,10 @@
     "hitId": 6,
     "hitKey": "circle",
     "radius": 600
+  },
+  "7": {
+    "hitId": 7,
+    "hitKey": "circle",
+    "radius": 500
   }
 }

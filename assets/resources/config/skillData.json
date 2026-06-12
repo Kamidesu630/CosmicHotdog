@@ -51,5 +51,15 @@
     "effectPoolId": 5,
     "castMode": "auto",
     "targetRelation": "enemy"
+  },
+  "6": {
+    "name": "连锁闪电",
+    "triggerId": 7,
+    "targetId": 2,
+    "hitId": 7,
+    "castId": 1,
+    "effectPoolId": 5,
+    "castMode": "auto",
+    "targetRelation": "enemy"
   }
 }

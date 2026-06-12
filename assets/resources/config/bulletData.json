@@ -49,9 +49,9 @@
     "bundle": "bullet",
     "prefab": "prefab/bullet_4",
     "flyDistance": 1500,
-    "flySpeed": 600,
-    "damageRang": 40,
-    "hitRadius": 10,
+    "flySpeed": 750,
+    "damageRang": 20,
+    "hitRadius": 20,
     "scriptName": "MissileBullet"
   }
 }

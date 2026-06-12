@@ -1,0 +1,13 @@
+{
+  "1": {
+    "specialSkillId": 1,
+    "name": "连锁闪电",
+    "scriptName": "ChainLightning",
+    "jumpCount": 5,
+    "jumpRadius": 500,
+    "damageDecay": 0.2,
+    "jumpInterval": 0.05,
+    "effectBundle": "skillEffect",
+    "effectPrefab": "prefab/lightning"
+  }
+}
