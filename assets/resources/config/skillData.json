@@ -60,6 +60,7 @@
     "castId": 1,
     "effectPoolId": 5,
     "castMode": "auto",
-    "targetRelation": "enemy"
+    "targetRelation": "enemy",
+    "specialSkillId": 1
   }
 }
