@@ -6,7 +6,7 @@
     "hitId": 1,
     "castId": 1,
     "effectPoolId": 4,
-    "castMode": "auto",
+    "castModeId": 1,
     "targetRelation": "allyExceptSelf"
   },
   "2": {
@@ -19,7 +19,7 @@
     "castId": 2,
     "bulletId": 2,
     "effectPoolId": 5,
-    "castMode": "manual",
+    "castModeId": 2,
     "targetRelation": "enemy"
   },
   "3": {
@@ -32,7 +32,7 @@
     "castId": 2,
     "bulletId": 3,
     "effectPoolId": 6,
-    "castMode": "manual",
+    "castModeId": 3,
     "targetRelation": "enemy"
   },
   "4": {
@@ -42,7 +42,7 @@
     "hitId": 5,
     "castId": 1,
     "effectPoolId": 44,
-    "castMode": "auto",
+    "castModeId": 4,
     "targetRelation": "self"
   },
   "5": {
@@ -53,7 +53,7 @@
     "castId": 5,
     "bulletId": 5,
     "effectPoolId": 5,
-    "castMode": "auto",
+    "castModeId": 5,
     "targetRelation": "enemy"
   },
   "6": {
@@ -63,7 +63,7 @@
     "hitId": 7,
     "castId": 1,
     "effectPoolId": 5,
-    "castMode": "auto",
+    "castModeId": 6,
     "targetRelation": "enemy",
     "specialSkillId": 1
   },
@@ -71,11 +71,11 @@
     "name": "列车冲刺",
     "triggerId": 3,
     "targetId": 2,
-    "hitId": 7,
+    "hitId": 8,
     "castId": 6,
     "bulletId": 2,
     "effectPoolId": 5,
-    "castMode": "auto",
+    "castModeId": 7,
     "targetRelation": "enemy"
   }
 }

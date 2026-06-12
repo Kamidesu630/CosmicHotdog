@@ -9,11 +9,11 @@ interface SkillRow {
     targetId: number;
     castId: number;
     hitId: number;
+    castModeId: number;
     bulletId?: number;
     effectPoolId: number;
     bundle?: string;
     icon?: string;
-    castMode: string;
     targetRelation: string;
     specialSkillId?: number;
 }
@@ -46,6 +46,13 @@ interface SkillCastRow {
     noneSpawnPattern?: string;
     directionMode?: string;
     landingPointMode?: string;
+}
+
+/** 技能施法模式原始配置 */
+interface SkillCastModeRow {
+    castModeId: number;
+    castMode: string;
+    range?: number;
 }
 
 /** 技能命中表原始配置 */
@@ -94,6 +101,12 @@ export interface SkillHitRuntime {
     angle: number;
 }
 
+export interface SkillCastModeRuntime {
+    castModeId: number;
+    castMode: string;
+    range: number;
+}
+
 export interface SkillRuntime {
     skillId: number;
     name: string;
@@ -101,16 +114,19 @@ export interface SkillRuntime {
     targetId: number;
     castId: number;
     hitId: number;
+    castModeId: number;
     bulletId: number;
     effectPoolId: number;
     bundle: string;
     icon: string;
     castMode: string;
+    searchRange: number;
     targetRelation: string;
     specialSkillId: number;
     triggerRuntime: SkillTriggerRuntime;
     targetRuntime: SkillTargetRuntime;
     castRuntime: SkillCastRuntime;
+    castModeRuntime: SkillCastModeRuntime;
     hitRuntime: SkillHitRuntime;
     effectList: EffectRuntime[];
 }
@@ -139,6 +155,9 @@ export class SkillRuntimeData {
 
     /** 技能执行运行时索引 */
     private _skillCastRuntimeMap: Map<number, SkillCastRuntime> = new Map();
+
+    /** 技能施法模式运行时索引 */
+    private _skillCastModeRuntimeMap: Map<number, SkillCastModeRuntime> = new Map();
 
     /** 技能命中运行时索引 */
     private _skillHitRuntimeMap: Map<number, SkillHitRuntime> = new Map();
@@ -202,6 +221,7 @@ export class SkillRuntimeData {
         const triggerTable = this._dataConfig.getTable<Record<string, SkillTriggerRow>>('skillTriggerData');
         const targetTable = this._dataConfig.getTable<Record<string, SkillTargetRow>>('skillTargetData');
         const castTable = this._dataConfig.getTable<Record<string, SkillCastRow>>('skillCastData');
+        const castModeTable = this._dataConfig.getTable<Record<string, SkillCastModeRow>>('castModeData');
         const hitTable = this._dataConfig.getTable<Record<string, SkillHitRow>>('skillHitData');
         const effectPoolRuntimeMap = this._effectRuntimeData.effectPoolRuntimeMap;
         const specialSkillRuntimeMap = this._specialSkillRuntimeData.specialSkillRuntimeMap;
@@ -209,12 +229,14 @@ export class SkillRuntimeData {
         this._skillTriggerRuntimeMap = this.buildSkillTriggerRuntimeMap(triggerTable);
         this._skillTargetRuntimeMap = this.buildSkillTargetRuntimeMap(targetTable);
         this._skillCastRuntimeMap = this.buildSkillCastRuntimeMap(castTable);
+        this._skillCastModeRuntimeMap = this.buildSkillCastModeRuntimeMap(castModeTable);
         this._skillHitRuntimeMap = this.buildSkillHitRuntimeMap(hitTable);
         this._skillRuntimeMap = this.buildSkillRuntimeMap(
             skillTable,
             this._skillTriggerRuntimeMap,
             this._skillTargetRuntimeMap,
             this._skillCastRuntimeMap,
+            this._skillCastModeRuntimeMap,
             this._skillHitRuntimeMap,
             effectPoolRuntimeMap,
             specialSkillRuntimeMap,
@@ -305,6 +327,27 @@ export class SkillRuntimeData {
         return hitRuntimeMap;
     }
 
+    /** 构建技能施法模式运行时索引 */
+    private buildSkillCastModeRuntimeMap(castModeTable: Record<string, SkillCastModeRow>) {
+        const castModeRuntimeMap: Map<number, SkillCastModeRuntime> = new Map();
+        const castModeRowKeyList = Object.keys(castModeTable);
+        for (let i = 0; i < castModeRowKeyList.length; i++) {
+            const castModeRowKey = castModeRowKeyList[i];
+            const castModeRow = castModeTable[castModeRowKey];
+            const castModeId = this.readRequiredNumberField(castModeRow, 'castModeId', 'castModeData', castModeRowKey);
+            if (castModeRuntimeMap.has(castModeId)) {
+                throw new Error(`[SkillRuntimeData] 技能施法模式编号重复: table=castModeData, row=${castModeRowKey}, castModeId=${castModeId}`);
+            }
+
+            castModeRuntimeMap.set(castModeId, {
+                castModeId: castModeId,
+                castMode: this.readRequiredStringField(castModeRow, 'castMode', 'castModeData', castModeRowKey),
+                range: this.readOptionalNumberField(castModeRow, 'range', 'castModeData', castModeRowKey),
+            });
+        }
+        return castModeRuntimeMap;
+    }
+
     /** 读取可选字符串字段，不存在时返回空字符串 */
     private readOptionalStringField(
         row: object,
@@ -334,6 +377,7 @@ export class SkillRuntimeData {
         triggerRuntimeMap: Map<number, SkillTriggerRuntime>,
         targetRuntimeMap: Map<number, SkillTargetRuntime>,
         castRuntimeMap: Map<number, SkillCastRuntime>,
+        castModeRuntimeMap: Map<number, SkillCastModeRuntime>,
         hitRuntimeMap: Map<number, SkillHitRuntime>,
         effectPoolRuntimeMap: Map<number, EffectRuntime[]>,
         specialSkillRuntimeMap: Map<number, unknown>,
@@ -348,11 +392,11 @@ export class SkillRuntimeData {
             const targetId = this.readRequiredNumberField(skillRow, 'targetId', 'skillData', skillRowKey);
             const castId = this.readRequiredNumberField(skillRow, 'castId', 'skillData', skillRowKey);
             const hitId = this.readRequiredNumberField(skillRow, 'hitId', 'skillData', skillRowKey);
+            const castModeId = this.readRequiredNumberField(skillRow, 'castModeId', 'skillData', skillRowKey);
             const bulletId = this.readOptionalNumberField(skillRow, 'bulletId', 'skillData', skillRowKey);
             const effectPoolId = this.readRequiredNumberField(skillRow, 'effectPoolId', 'skillData', skillRowKey);
             const bundle = this.readOptionalStringField(skillRow, 'bundle', 'skillData', skillRowKey);
             const icon = this.readOptionalStringField(skillRow, 'icon', 'skillData', skillRowKey);
-            const castMode = this.readRequiredStringField(skillRow, 'castMode', 'skillData', skillRowKey);
             const targetRelation = this.readRequiredStringField(skillRow, 'targetRelation', 'skillData', skillRowKey);
             const specialSkillId = this.readOptionalNumberField(skillRow, 'specialSkillId', 'skillData', skillRowKey);
 
@@ -369,6 +413,11 @@ export class SkillRuntimeData {
             const castRuntime = castRuntimeMap.get(castId);
             if (!castRuntime) {
                 throw new Error(`[SkillRuntimeData] 技能执行配置不存在: table=skillData, row=${skillRowKey}, castId=${castId}`);
+            }
+
+            const castModeRuntime = castModeRuntimeMap.get(castModeId);
+            if (!castModeRuntime) {
+                throw new Error(`[SkillRuntimeData] 技能施法模式配置不存在: table=skillData, row=${skillRowKey}, castModeId=${castModeId}`);
             }
 
             const hitRuntime = hitRuntimeMap.get(hitId);
@@ -391,16 +440,19 @@ export class SkillRuntimeData {
                 targetId: targetId,
                 castId: castId,
                 hitId: hitId,
+                castModeId: castModeId,
                 bulletId: bulletId,
                 effectPoolId: effectPoolId,
                 bundle: bundle,
                 icon: icon,
-                castMode: castMode,
+                castMode: castModeRuntime.castMode,
+                searchRange: castModeRuntime.range,
                 targetRelation: targetRelation,
                 specialSkillId: specialSkillId,
                 triggerRuntime: triggerRuntime,
                 targetRuntime: targetRuntime,
                 castRuntime: castRuntime,
+                castModeRuntime: castModeRuntime,
                 hitRuntime: hitRuntime,
                 effectList: effectRuntimeList,
             });

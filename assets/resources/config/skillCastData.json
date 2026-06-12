@@ -1,7 +1,9 @@
 {
   "1": {
     "castId": 1,
-    "castTypeKey": "instant"
+    "castTypeKey": "instant",
+    "spawnCenterType": "self",
+    "fallbackCenterType": "self"
   },
   "2": {
     "castId": 2,
@@ -35,7 +37,7 @@
     "fallbackCenterType": "self",
     "directionMode": "random",
     "landingPointMode": "randomInCircle",
-    "noneSpawnPattern": "none"
+    "noneSpawnPattern": "self"
   },
   "6": {
     "castId": 6,

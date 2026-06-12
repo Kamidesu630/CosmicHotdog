@@ -82,7 +82,11 @@ export class SkillCastResolver {
 
     /** 解析最近敌人施法 */
     private resolveNearestEnemyCast(skillSource: BattleSkillSourceRuntime) {
-        return this.buildNearestEnemyCastResultByMaxDistance(skillSource, Number.MAX_SAFE_INTEGER);
+        const searchRange = skillSource.skillRuntime.searchRange;
+        if (searchRange <= 0) {
+            return this.buildSelfCastResult(skillSource);
+        }
+        return this.buildNearestEnemyCastResultByMaxDistance(skillSource, searchRange);
     }
 
     /** 解析瞄准方向施法 */
