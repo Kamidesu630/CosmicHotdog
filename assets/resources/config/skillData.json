@@ -11,27 +11,27 @@
   },
   "2": {
     "name": "贯穿攻击",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_skill_1",
     "triggerId": 4,
     "targetId": 5,
     "hitId": 2,
     "castId": 2,
     "bulletId": 2,
     "effectPoolId": 5,
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skill_1",
     "castMode": "manual",
     "targetRelation": "enemy"
   },
   "3": {
     "name": "aoe爆炸攻击",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_skill_2",
     "triggerId": 5,
     "targetId": 5,
     "hitId": 4,
     "castId": 2,
     "bulletId": 3,
     "effectPoolId": 6,
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skill_2",
     "castMode": "manual",
     "targetRelation": "enemy"
   },
@@ -66,5 +66,16 @@
     "castMode": "auto",
     "targetRelation": "enemy",
     "specialSkillId": 1
+  },
+  "7": {
+    "name": "列车冲刺",
+    "triggerId": 3,
+    "targetId": 2,
+    "hitId": 7,
+    "castId": 6,
+    "bulletId": 2,
+    "effectPoolId": 5,
+    "castMode": "auto",
+    "targetRelation": "enemy"
   }
 }

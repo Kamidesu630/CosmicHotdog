@@ -36,5 +36,19 @@
     "directionMode": "random",
     "landingPointMode": "randomInCircle",
     "noneSpawnPattern": "none"
+  },
+  "6": {
+    "castId": 6,
+    "castTypeKey": "projectile",
+    "projectileCount": 1,
+    "waveCount": 1,
+    "waveInterval": 0,
+    "spawnMode": "single",
+    "spawnRadius": 100,
+    "spawnCenterType": "self",
+    "fallbackCenterType": "self",
+    "directionMode": "toCenter",
+    "landingPointMode": "targetPosition",
+    "noneSpawnPattern": "self"
   }
 }

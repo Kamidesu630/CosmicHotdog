@@ -40,6 +40,7 @@ export enum BattleSkillProjectileCenterType {
 export enum BattleSkillProjectileDirectionMode {
     CAST_DIRECTION = 'castDirection',
     RANDOM = 'random',
+    TO_CENTER = 'toCenter',
     TO_LANDING_POINT = 'toLandingPoint',
 }
 
@@ -47,6 +48,7 @@ export enum BattleSkillProjectileDirectionMode {
 export enum BattleSkillProjectileLandingPointMode {
     NONE = '',
     RANDOM_IN_CIRCLE = 'randomInCircle',
+    TARGET_POSITION = 'targetPosition',
 }
 
 /** 无目标时的发射模式 */

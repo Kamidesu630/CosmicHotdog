@@ -690,17 +690,22 @@ export class BattleSkillSystem extends BaseWindow {
         landingPointMode: string,
         out: Vec3,
     ) {
+        if (skillSource.skillRuntime.castRuntime.noneSpawnPattern === BattleSkillProjectileNoneSpawnPattern.ORBIT_SELF
+            && castResult.targetNode === null) {
+            this.sampleRandomPointInRingAroundSelf(skillSource, castResult.centerWorldPosition, out);
+            return true;
+        }
+
         const safeLandingPointMode = landingPointMode || BattleSkillProjectileLandingPointMode.NONE;
         if (safeLandingPointMode === BattleSkillProjectileLandingPointMode.NONE) {
             return false;
         }
         if (safeLandingPointMode === BattleSkillProjectileLandingPointMode.RANDOM_IN_CIRCLE) {
-            if (skillSource.skillRuntime.castRuntime.noneSpawnPattern === BattleSkillProjectileNoneSpawnPattern.ORBIT_SELF
-                && castResult.targetNode === null) {
-                this.sampleRandomPointInRingAroundSelf(skillSource, castResult.centerWorldPosition, out);
-                return true;
-            }
             this.sampleRandomPointInCircle(castResult.centerWorldPosition, spawnRadius, out);
+            return true;
+        }
+        if (safeLandingPointMode === BattleSkillProjectileLandingPointMode.TARGET_POSITION) {
+            out.set(castResult.targetWorldPosition);
             return true;
         }
 
@@ -767,6 +772,22 @@ export class BattleSkillSystem extends BaseWindow {
             out.set(Math.cos(randomAngle), Math.sin(randomAngle), 0);
             return;
         }
+        if (safeDirectionMode === BattleSkillProjectileDirectionMode.TO_CENTER) {
+            if (castResult.targetNode === null) {
+                if (!hasLandingPoint) {
+                    throw new Error(`[BattleSkillSystem] toCenter 无目标时需要明确落点: skillId=${skillSource.skillRuntime.skillId}`);
+                }
+                Vec3.subtract(out, landingWorldPosition, spawnWorldPosition);
+            }
+            else {
+                Vec3.subtract(out, castResult.centerWorldPosition, spawnWorldPosition);
+            }
+            if (out.lengthSqr() <= 0) {
+                throw new Error(`[BattleSkillSystem] 投射物中心点与出生点重合: skillId=${skillSource.skillRuntime.skillId}`);
+            }
+            out.normalize();
+            return;
+        }
         if (safeDirectionMode === BattleSkillProjectileDirectionMode.TO_LANDING_POINT) {
             if (!hasLandingPoint) {
                 throw new Error(`[BattleSkillSystem] toLandingPoint 方向模式需要明确落点: skillId=${skillSource.skillRuntime.skillId}`);
@@ -820,6 +841,9 @@ export class BattleSkillSystem extends BaseWindow {
         }
         const fallbackCenterType = castRuntime.fallbackCenterType || BattleSkillProjectileCenterType.SELF;
         if (fallbackCenterType === BattleSkillProjectileCenterType.SELF) {
+            if (castRuntime.noneSpawnPattern === BattleSkillProjectileNoneSpawnPattern.ORBIT_SELF) {
+                return this.buildNoTargetSelfFallbackCastResult(skillSource);
+            }
             return this._skillCastResolver.buildSelfCastResult(skillSource);
         }
         return null;
