@@ -116,6 +116,10 @@ export class PrimaryWeapon extends WeaponBase {
      * @param targetWorldPos 目标世界坐标
      */
     public async shoot(targetWorldPos: Vec3) {
+        if (!this.isAttackable) {
+            return false;
+        }
+
         this._targetWorldPosition.set(targetWorldPos);
         return this._startBurstShoot(null, this._targetWorldPosition);
     }
@@ -139,11 +143,6 @@ export class PrimaryWeapon extends WeaponBase {
         const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(targetNode);
         damagePos.getWorldPosition(this._targetWorldPosition);
         return this._startBurstShoot(targetNode, this._targetWorldPosition);
-    }
-
-    /** 当前武器是否可起手新一组攻击 */
-    public get isAttackable(): boolean {
-        return !this._isBurstShooting && super.isAttackable;
     }
 
     /**
@@ -176,13 +175,14 @@ export class PrimaryWeapon extends WeaponBase {
         }
 
         const shotCombatData = this._buildShotCombatData();
+        const burstTotalDuration = this._buildBurstTotalDuration(shotCombatData);
         this._burstTargetNode = targetNode;
         this._burstFallbackWorldPosition.set(targetWorldPos);
         this._burstShotCombatData = shotCombatData;
         this._isBurstShooting = true;
         this._remainingBurstShotCount = shotCombatData.shotCount;
         this._nextBurstShotTimer = 0;
-
+        this.attackCooldown(burstTotalDuration);
         await this._fireNextBurstShot();
         return true;
     }
@@ -243,18 +243,20 @@ export class PrimaryWeapon extends WeaponBase {
 
     /** 准备当前这一次射击使用的目标 */
     private _prepareCurrentShotTarget() {
-        if (this._burstTargetNode && this._isBurstTargetAvailable(this._burstTargetNode)) {
-            const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this._burstTargetNode);
-            damagePos.getWorldPosition(this._targetWorldPosition);
-            this._burstFallbackWorldPosition.set(this._targetWorldPosition);
-            return;
+        if (this._burstTargetNode !== null) {
+            if (this._isBurstTargetAvailable(this._burstTargetNode)) {
+                const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this._burstTargetNode);
+                damagePos.getWorldPosition(this._targetWorldPosition);
+                this._burstFallbackWorldPosition.set(this._targetWorldPosition);
+                return;
+            }
         }
 
         const nextTargetNode = app.combatData.unitRegistrySystem.findNearestEnemyNode(
             this.node,
             this._burstShotCombatData.attackRange,
         );
-        if (nextTargetNode) {
+        if (nextTargetNode !== null) {
             this._burstTargetNode = nextTargetNode;
             const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(nextTargetNode);
             damagePos.getWorldPosition(this._targetWorldPosition);
@@ -279,14 +281,23 @@ export class PrimaryWeapon extends WeaponBase {
         return app.combatData.unitRegistrySystem.getUnitByNode(targetNode) !== null;
     }
 
-    /** 完成整组射击并进入冷却 */
+    /** 完成整组射击 */
     private _finishBurstShoot() {
+        if (!this._isBurstShooting) {
+            return;
+        }
+
         this._isBurstShooting = false;
         this._remainingBurstShotCount = 0;
         this._nextBurstShotTimer = 0;
         this._burstTargetNode = null;
-        this.attackCooldown(this._burstShotCombatData.attackInterval);
         this._burstShotCombatData = null;
+    }
+
+    /** 计算整组锁定总时长 */
+    private _buildBurstTotalDuration(shotCombatData: ShotCombatData) {
+        const extraShotDuration = Math.max(0, shotCombatData.shotCount - 1) * shotCombatData.shotInterval;
+        return extraShotDuration + shotCombatData.attackInterval;
     }
 
     /**
@@ -313,7 +324,7 @@ export class PrimaryWeapon extends WeaponBase {
         bulletNode.angle = bulletAngle;
 
         /** 这里预留子弹初始化入口，后续在子弹脚本里接飞行、碰撞、伤害即可 */
-        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData, this._burstTargetNode, this._targetWorldPosition);
+        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData);
     }
 
     /**
@@ -336,22 +347,17 @@ export class PrimaryWeapon extends WeaponBase {
      * @param bulletNode 子弹节点
      * @param direction 子弹方向
      * @param shotCombatData 本次发射战斗快照
-     * @param targetNode 当前锁定目标节点
-     * @param targetWorldPosition 当前目标世界坐标
      */
     private _initializeBulletNode(
         bulletNode: Node,
         direction: Vec3,
         shotCombatData: ShotCombatData,
-        targetNode: Node | null,
-        targetWorldPosition: Vec3,
     ) {
         const bulletScript = this._getBulletScript(bulletNode);
 
         /** 写入基础弹丸数值，供子弹运行时直接使用 */
         bulletScript.poolKey = this.bulletData.key;
         bulletScript.casterNode = this.node;
-        bulletScript.setTargetData(targetNode, targetWorldPosition);
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
         bulletScript.critDamage = shotCombatData.critDamage;

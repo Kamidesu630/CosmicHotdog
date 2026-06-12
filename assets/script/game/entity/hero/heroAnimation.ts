@@ -215,5 +215,3 @@ export class HeroAnimation extends BaseWindow {
 
 
 
-
-

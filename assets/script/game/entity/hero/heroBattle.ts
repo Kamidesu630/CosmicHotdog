@@ -124,26 +124,25 @@ export class HeroBattle extends BaseWindow {
     checkTargetUnlock() {
         // 检查目标是否无效或已死亡
         if (!this.target || !this.target.isValid || !this.target.active) {
-            this.clearTarget(this._isWaitingShootEvent);
+            this.clearTarget(this._isWaitingShootEvent, 'target_invalid');
             return;
         }
 
         const targetUnit = app.combatData.unitRegistrySystem.getUnitByNode(this.target);
         if (targetUnit === null) {
-            this.clearTarget(this._isWaitingShootEvent);
+            this.clearTarget(this._isWaitingShootEvent, 'target_unregistered');
             return;
         }
 
         const attackRange = this.heroWeaponScript.getCurrentWeaponAttackRange();
-
-        const targetWorldPosition = this.target.getWorldPosition();
-        const playerWorldPosition = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
-            this.node
-        );
+        const targetWorldPosition = new Vec3();
+        targetUnit.damagePos.getWorldPosition(targetWorldPosition);
+        const playerWorldPosition = new Vec3();
+        app.combatData.unitRegistrySystem.getDamagePosByNode(this.node).getWorldPosition(playerWorldPosition);
         const distance = Vec3.distance(playerWorldPosition, targetWorldPosition);
 
         if (distance > attackRange) {
-            this.clearTarget(this._isWaitingShootEvent);
+            this.clearTarget(this._isWaitingShootEvent, `out_of_range distance=${distance.toFixed(2)} attackRange=${attackRange.toFixed(2)}`);
         }
         else {
             this.tryStartAttackAnimation();
@@ -151,7 +150,7 @@ export class HeroBattle extends BaseWindow {
     }
 
     /**清空目标*/
-    clearTarget(keepPendingShoot: boolean = false) {
+    clearTarget(keepPendingShoot: boolean = false, reason: string = 'manual_clear') {
         const hadTarget = this.target !== null;
         this.target = null;
         this._isInBattle = false;
@@ -230,7 +229,7 @@ export class HeroBattle extends BaseWindow {
     private cachePendingShootData() {
         const targetUnit = app.combatData.unitRegistrySystem.getUnitByNode(this.target);
         if (targetUnit === null) {
-            this.clearTarget();
+            this.clearTarget(false, 'cache_pending_target_unregistered');
             return false;
         }
 
