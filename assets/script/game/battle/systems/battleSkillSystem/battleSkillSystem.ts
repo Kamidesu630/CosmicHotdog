@@ -2,6 +2,7 @@ import { _decorator, Component, js, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { SkillRuntime } from '../../../../cfg/skillRuntimeData';
+import { SpecialSkillRuntime } from '../../../../cfg/specialSkillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
 import { bulletBase } from '../../../weapon/base/bulletBase';
@@ -9,6 +10,7 @@ import { BattleAttributeStats } from '../../../entity/common/battleAttributeStat
 import '../../../weapon/bullet/primaryBullet';
 import '../../../weapon/bullet/piercingBullet';
 import '../../../weapon/bullet/missileBullet';
+import { ChainLightning } from './skill/chainLightning';
 import {
     BattleSkillCastMode,
     BattleSkillCastResult,
@@ -41,6 +43,12 @@ interface BulletRow {
     scriptName: string;
 }
 
+/** 特殊技能执行器接口 */
+interface SpecialSkillExecutor {
+    /** 执行一次特殊技能 */
+    cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, specialSkillRuntime: SpecialSkillRuntime): Promise<void>;
+}
+
 @ccclass('BattleSkillSystem')
 export class BattleSkillSystem extends BaseWindow {
     /** 技能来源索引 */
@@ -57,6 +65,9 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 技能命中解析器 */
     private _skillHitResolver: SkillHitResolver = new SkillHitResolver();
+
+    /** 特殊技能执行器索引 */
+    private _specialSkillExecutorMap: Map<string, SpecialSkillExecutor> = new Map();
 
     /** 技能投射物发射坐标缓存 */
     private _projectileSpawnWorldPosition: Vec3 = new Vec3();
@@ -81,6 +92,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     constructor() {
         super();
+        this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning());
     }
 
     public initUI(data?: unknown): void {
@@ -271,6 +283,12 @@ export class BattleSkillSystem extends BaseWindow {
         skillSource.triggerState.isCasting = true;
         const castTypeKey = skillSource.skillRuntime.castRuntime.castTypeKey as BattleSkillCastTypeKey;
         try {
+            if (skillSource.skillRuntime.specialSkillId > 0) {
+                await this.castSpecialSkill(skillSource, castResult);
+                this.consumeSkillReadyCast(skillSource);
+                return;
+            }
+
             if (castTypeKey === BattleSkillCastTypeKey.INSTANT) {
                 this.applyInstantSkill(skillSource, castResult);
                 this.consumeSkillReadyCast(skillSource);
@@ -287,6 +305,23 @@ export class BattleSkillSystem extends BaseWindow {
         }
 
         throw new Error(`[BattleSkillSystem] 当前未实现该技能执行类型: skillId=${skillSource.skillRuntime.skillId}, castTypeKey=${castTypeKey}`);
+    }
+
+    /** 执行特殊技能 */
+    private async castSpecialSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        const specialSkillId = skillSource.skillRuntime.specialSkillId | 0;
+        if (specialSkillId <= 0) {
+            throw new Error(`[BattleSkillSystem] 特殊技能编号非法: skillId=${skillSource.skillRuntime.skillId}, specialSkillId=${specialSkillId}`);
+        }
+
+        const specialSkillRuntime = app.specialSkillRuntimeData.getSpecialSkillRuntime(specialSkillId);
+        const scriptName = specialSkillRuntime.scriptName;
+        const specialSkillExecutor = this._specialSkillExecutorMap.get(scriptName);
+        if (!specialSkillExecutor) {
+            throw new Error(`[BattleSkillSystem] 特殊技能执行器未注册: skillId=${skillSource.skillRuntime.skillId}, scriptName=${scriptName}`);
+        }
+
+        await specialSkillExecutor.cast(skillSource, castResult, specialSkillRuntime);
     }
 
     /** 执行瞬发技能 */

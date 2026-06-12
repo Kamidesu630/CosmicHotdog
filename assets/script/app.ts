@@ -15,6 +15,7 @@ import { EntryRuntimeData } from './cfg/entryRuntimeData';
 import { EffectRuntimeData } from './cfg/effectRuntimeData';
 import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
+import { SpecialSkillRuntimeData } from './cfg/specialSkillRuntimeData';
 import { SkillRuntimeData } from './cfg/skillRuntimeData';
 
 const { ccclass, property } = _decorator;
@@ -56,6 +57,8 @@ class App{
     private _heroRuntimeData!:HeroRuntimeData;
     /**物品运行时整理器 */
     private _itemRuntimeData!:ItemRuntimeData;
+    /**特殊技能运行时整理器 */
+    private _specialSkillRuntimeData!:SpecialSkillRuntimeData;
     /**技能运行时整理器 */
     private _skillRuntimeData!:SkillRuntimeData;
 
@@ -86,7 +89,8 @@ class App{
         this._entryRuntimeData = new EntryRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData);
-        this._skillRuntimeData = new SkillRuntimeData(this._dataConfig, this._effectRuntimeData);
+        this._specialSkillRuntimeData = new SpecialSkillRuntimeData(this._dataConfig);
+        this._skillRuntimeData = new SkillRuntimeData(this._dataConfig, this._effectRuntimeData, this._specialSkillRuntimeData);
         this._objectPoolManager = new ObjectPoolManager();
 
         this._globalFunc = new GlobalFunc();
@@ -199,6 +203,11 @@ class App{
     /**获取物品运行时整理器 */
     public get itemRuntimeData(): ItemRuntimeData {
         return this._itemRuntimeData;
+    }
+
+    /**获取特殊技能运行时整理器 */
+    public get specialSkillRuntimeData(): SpecialSkillRuntimeData {
+        return this._specialSkillRuntimeData;
     }
 
     /**获取技能运行时整理器 */

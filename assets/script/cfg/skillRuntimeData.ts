@@ -1,5 +1,6 @@
 import { DataConfig } from './dataConfig';
 import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
+import { SpecialSkillRuntimeData } from './specialSkillRuntimeData';
 
 /** 技能主表原始配置 */
 interface SkillRow {
@@ -12,6 +13,7 @@ interface SkillRow {
     effectPoolId: number;
     castMode: string;
     targetRelation: string;
+    specialSkillId?: number;
 }
 
 /** 技能触发表原始配置 */
@@ -99,6 +101,7 @@ export interface SkillRuntime {
     effectPoolId: number;
     castMode: string;
     targetRelation: string;
+    specialSkillId: number;
     triggerRuntime: SkillTriggerRuntime;
     targetRuntime: SkillTargetRuntime;
     castRuntime: SkillCastRuntime;
@@ -112,6 +115,9 @@ export class SkillRuntimeData {
 
     /** 通用效果运行时整理器 */
     private _effectRuntimeData: EffectRuntimeData;
+
+    /** 特殊技能运行时整理器 */
+    private _specialSkillRuntimeData: SpecialSkillRuntimeData;
 
     /** 是否已经初始化完成 */
     private _isReady = false;
@@ -131,9 +137,14 @@ export class SkillRuntimeData {
     /** 技能命中运行时索引 */
     private _skillHitRuntimeMap: Map<number, SkillHitRuntime> = new Map();
 
-    constructor(dataConfig: DataConfig, effectRuntimeData: EffectRuntimeData) {
+    constructor(
+        dataConfig: DataConfig,
+        effectRuntimeData: EffectRuntimeData,
+        specialSkillRuntimeData: SpecialSkillRuntimeData,
+    ) {
         this._dataConfig = dataConfig;
         this._effectRuntimeData = effectRuntimeData;
+        this._specialSkillRuntimeData = specialSkillRuntimeData;
     }
 
     /** 确保技能运行时整理完成 */
@@ -144,6 +155,7 @@ export class SkillRuntimeData {
 
         await this._dataConfig.ensureLoaded();
         await this._effectRuntimeData.ensureInitialized();
+        await this._specialSkillRuntimeData.ensureInitialized();
         this.buildRuntimeData();
         this._isReady = true;
     }
@@ -186,6 +198,7 @@ export class SkillRuntimeData {
         const castTable = this._dataConfig.getTable<Record<string, SkillCastRow>>('skillCastData');
         const hitTable = this._dataConfig.getTable<Record<string, SkillHitRow>>('skillHitData');
         const effectPoolRuntimeMap = this._effectRuntimeData.effectPoolRuntimeMap;
+        const specialSkillRuntimeMap = this._specialSkillRuntimeData.specialSkillRuntimeMap;
 
         this._skillTriggerRuntimeMap = this.buildSkillTriggerRuntimeMap(triggerTable);
         this._skillTargetRuntimeMap = this.buildSkillTargetRuntimeMap(targetTable);
@@ -198,6 +211,7 @@ export class SkillRuntimeData {
             this._skillCastRuntimeMap,
             this._skillHitRuntimeMap,
             effectPoolRuntimeMap,
+            specialSkillRuntimeMap,
         );
     }
 
@@ -315,6 +329,7 @@ export class SkillRuntimeData {
         castRuntimeMap: Map<number, SkillCastRuntime>,
         hitRuntimeMap: Map<number, SkillHitRuntime>,
         effectPoolRuntimeMap: Map<number, EffectRuntime[]>,
+        specialSkillRuntimeMap: Map<number, unknown>,
     ) {
         const skillRuntimeMap: Map<number, SkillRuntime> = new Map();
         const skillRowKeyList = Object.keys(skillTable);
@@ -330,6 +345,7 @@ export class SkillRuntimeData {
             const effectPoolId = this.readRequiredNumberField(skillRow, 'effectPoolId', 'skillData', skillRowKey);
             const castMode = this.readRequiredStringField(skillRow, 'castMode', 'skillData', skillRowKey);
             const targetRelation = this.readRequiredStringField(skillRow, 'targetRelation', 'skillData', skillRowKey);
+            const specialSkillId = this.readOptionalNumberField(skillRow, 'specialSkillId', 'skillData', skillRowKey);
 
             const triggerRuntime = triggerRuntimeMap.get(triggerId);
             if (!triggerRuntime) {
@@ -355,6 +371,9 @@ export class SkillRuntimeData {
             if (!effectRuntimeList) {
                 throw new Error(`[SkillRuntimeData] 技能效果池不存在: table=skillData, row=${skillRowKey}, effectPoolId=${effectPoolId}`);
             }
+            if (specialSkillId > 0 && !specialSkillRuntimeMap.has(specialSkillId)) {
+                throw new Error(`[SkillRuntimeData] 特殊技能配置不存在: table=skillData, row=${skillRowKey}, specialSkillId=${specialSkillId}`);
+            }
 
             skillRuntimeMap.set(skillId, {
                 skillId: skillId,
@@ -367,6 +386,7 @@ export class SkillRuntimeData {
                 effectPoolId: effectPoolId,
                 castMode: castMode,
                 targetRelation: targetRelation,
+                specialSkillId: specialSkillId,
                 triggerRuntime: triggerRuntime,
                 targetRuntime: targetRuntime,
                 castRuntime: castRuntime,
