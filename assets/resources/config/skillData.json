@@ -73,7 +73,7 @@
     "targetId": 2,
     "hitId": 8,
     "castId": 6,
-    "bulletId": 2,
+    "bulletId": 6,
     "effectPoolId": 5,
     "castModeId": 7,
     "targetRelation": "enemy"

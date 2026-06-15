@@ -53,5 +53,16 @@
     "damageRang": 20,
     "hitRadius": 20,
     "scriptName": "MissileBullet"
+  },
+  "6": {
+    "key": "bullet_4",
+    "name": "测试卡车",
+    "bundle": "bullet",
+    "prefab": "prefab/bullet_5",
+    "flyDistance": 1500,
+    "flySpeed": 750,
+    "damageRang": 0,
+    "hitRadius": 20,
+    "scriptName": "PiercingBullet"
   }
 }
