@@ -65,7 +65,9 @@
     "effectPoolId": 5,
     "castModeId": 6,
     "targetRelation": "enemy",
-    "specialSkillId": 1
+    "specialSkillId": 1,
+    "effectBundle": "skillEffect",
+    "effectPrefab": "prefab/lightning"
   },
   "7": {
     "name": "列车冲刺",
@@ -77,8 +79,7 @@
     "effectPoolId": 5,
     "castModeId": 7,
     "targetRelation": "enemy",
-    "effectBundle": "skillEffect",
-    "effectPrefab": "prefab/lightning"
+    "specialSkillId": 3
   },
   "8": {
     "name": "扇形火焰喷射",

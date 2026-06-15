@@ -92,3 +92,11 @@ export interface BattleSkillCastResult {
     targetWorldPosition: Vec3;
     castDirection: Vec3;
 }
+
+/** 特殊投射物单发几何结果 */
+export interface BattleSkillSpecialProjectileResult {
+    spawnWorldPosition: Vec3;
+    landingWorldPosition: Vec3;
+    direction: Vec3;
+    hasLandingPoint: boolean;
+}

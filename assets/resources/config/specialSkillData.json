@@ -13,5 +13,10 @@
     "name": "火焰喷射",
     "scriptName": "FlameCone",
     "minRadius": 30
+  },
+  "3": {
+    "specialSkillId": 3,
+    "name": "星穹列车",
+    "scriptName": "TrainCharge"
   }
 }

@@ -12,6 +12,7 @@ import {
     BattleSkillProjectileLandingPointMode,
     BattleSkillProjectileNoneSpawnPattern,
     BattleSkillProjectileSpawnMode,
+    BattleSkillSpecialProjectileResult,
     BattleSkillSourceRuntime,
 } from './battleSkillTypes';
 import { SkillCastResolver } from './skillCastResolver';
@@ -31,6 +32,12 @@ export interface SkillProjectileBulletRow {
 interface BattleSkillProjectileCasterOptions {
     resolveSkillCastResult: (skillSource: BattleSkillSourceRuntime) => BattleSkillCastResult | null;
     readSkillSearchRange: (skillSource: BattleSkillSourceRuntime) => number;
+    buildSpecialProjectileResult: (
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        projectileIndex: number,
+        waveIndex: number,
+    ) => BattleSkillSpecialProjectileResult | null;
     isPaused: () => boolean;
 }
 
@@ -114,6 +121,7 @@ export class BattleSkillProjectileCaster {
                     bulletData,
                     attributeStats,
                     projectileIndex,
+                    waveIndex,
                 );
             }
             if (waveIndex >= waveCount - 1) {
@@ -149,6 +157,7 @@ export class BattleSkillProjectileCaster {
                         bulletData,
                         attributeStats,
                         projectileIndex,
+                        firedWaveCount,
                     );
                 }
                 firedWaveCount += 1;
@@ -259,6 +268,7 @@ export class BattleSkillProjectileCaster {
         bulletData: SkillProjectileBulletRow,
         attributeStats: BattleAttributeStats,
         projectileIndex: number,
+        waveIndex: number,
     ) {
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             bulletData.key,
@@ -267,26 +277,39 @@ export class BattleSkillProjectileCaster {
         );
         const bulletScript = this.getBulletScript(bulletNode, bulletData);
         const castRuntime = skillSource.skillRuntime.castRuntime;
-
-        this.buildProjectileSpawnWorldPosition(skillSource, castResult, castRuntime.spawnCenterType, this._projectileSpawnCenterWorldPosition);
-        this.applyProjectileSpawnMode(castRuntime.spawnMode, castRuntime.spawnRadius, this._projectileSpawnCenterWorldPosition, projectileIndex, this._projectileSpawnWorldPosition);
-
-        const hasLandingPoint = this.tryBuildProjectileLandingWorldPosition(
+        const specialProjectileResult = this._options.buildSpecialProjectileResult(
             skillSource,
             castResult,
-            castRuntime.spawnRadius,
-            castRuntime.landingPointMode,
-            this._projectileLandingWorldPosition,
+            projectileIndex,
+            waveIndex,
         );
-        this.buildProjectileDirection(
-            skillSource,
-            castResult,
-            castRuntime.directionMode,
-            hasLandingPoint,
-            this._projectileSpawnWorldPosition,
-            this._projectileLandingWorldPosition,
-            this._projectileDirection,
-        );
+        let hasLandingPoint = false;
+        if (specialProjectileResult !== null) {
+            this._projectileSpawnWorldPosition.set(specialProjectileResult.spawnWorldPosition);
+            this._projectileLandingWorldPosition.set(specialProjectileResult.landingWorldPosition);
+            this._projectileDirection.set(specialProjectileResult.direction);
+            hasLandingPoint = specialProjectileResult.hasLandingPoint;
+        } else {
+            this.buildProjectileSpawnWorldPosition(skillSource, castResult, castRuntime.spawnCenterType, this._projectileSpawnCenterWorldPosition);
+            this.applyProjectileSpawnMode(castRuntime.spawnMode, castRuntime.spawnRadius, this._projectileSpawnCenterWorldPosition, projectileIndex, this._projectileSpawnWorldPosition);
+
+            hasLandingPoint = this.tryBuildProjectileLandingWorldPosition(
+                skillSource,
+                castResult,
+                castRuntime.spawnRadius,
+                castRuntime.landingPointMode,
+                this._projectileLandingWorldPosition,
+            );
+            this.buildProjectileDirection(
+                skillSource,
+                castResult,
+                castRuntime.directionMode,
+                hasLandingPoint,
+                this._projectileSpawnWorldPosition,
+                this._projectileLandingWorldPosition,
+                this._projectileDirection,
+            );
+        }
 
         bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
         bulletNode.angle = Math.atan2(this._projectileDirection.y, this._projectileDirection.x) * RADIAN_TO_DEGREE;

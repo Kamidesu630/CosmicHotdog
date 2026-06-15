@@ -11,11 +11,13 @@ import '../../../weapon/bullet/piercingBullet';
 import '../../../weapon/bullet/missileBullet';
 import { ChainLightning } from './skill/chainLightning';
 import { FlameCone } from './skill/flameCone';
+import { TrainCharge } from './skill/trainCharge';
 import {
     BattleSkillCastMode,
     BattleSkillCastResult,
     BattleSkillCastTypeKey,
     BattleSkillSourceConfig,
+    BattleSkillSpecialProjectileResult,
     BattleSkillSourceRuntime,
 } from './battleSkillTypes';
 import { BattleSkillProjectileCaster } from './battleSkillProjectileCaster';
@@ -30,6 +32,18 @@ const { ccclass } = _decorator;
 interface SpecialSkillExecutor {
     /** 执行一次特殊技能 */
     cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, specialSkillRuntime: SpecialSkillRuntime): Promise<void>;
+}
+
+/** 特殊投射物单发执行器接口 */
+interface SpecialProjectileExecutor {
+    /** 构建单发投射物几何结果 */
+    buildProjectileResult(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        specialSkillRuntime: SpecialSkillRuntime,
+        projectileIndex: number,
+        waveIndex: number,
+    ): BattleSkillSpecialProjectileResult;
 }
 
 @ccclass('BattleSkillSystem')
@@ -55,6 +69,9 @@ export class BattleSkillSystem extends BaseWindow {
     /** 特殊技能执行器索引 */
     private _specialSkillExecutorMap: Map<string, SpecialSkillExecutor> = new Map();
 
+    /** 特殊投射物单发执行器索引 */
+    private _specialProjectileExecutorMap: Map<string, SpecialProjectileExecutor> = new Map();
+
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
 
@@ -70,10 +87,17 @@ export class BattleSkillSystem extends BaseWindow {
         this._projectileCaster = new BattleSkillProjectileCaster({
             resolveSkillCastResult: (skillSource) => this.resolveSkillCastResult(skillSource),
             readSkillSearchRange: (skillSource) => this.readSkillSearchRange(skillSource),
+            buildSpecialProjectileResult: (skillSource, castResult, projectileIndex, waveIndex) => this.buildSpecialProjectileResult(
+                skillSource,
+                castResult,
+                projectileIndex,
+                waveIndex,
+            ),
             isPaused: () => this._isPaused,
         });
         this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning());
         this._specialSkillExecutorMap.set('FlameCone', new FlameCone());
+        this._specialProjectileExecutorMap.set('TrainCharge', new TrainCharge());
     }
 
     public initUI(data?: unknown): void {
@@ -265,19 +289,24 @@ export class BattleSkillSystem extends BaseWindow {
         const castTypeKey = skillSource.skillRuntime.castRuntime.castTypeKey as BattleSkillCastTypeKey;
         let castResult = this.resolveSkillCastResult(skillSource);
         if (castResult === null) {
-            if (skillSource.skillRuntime.specialSkillId > 0) {
-                castResult = this._skillCastResolver.buildSelfCastResult(skillSource);
-            } else {
-                if (castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
+            if (castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
+                if (skillSource.skillRuntime.specialSkillId > 0) {
+                    castResult = this._skillCastResolver.buildSelfCastResult(skillSource);
+                } else {
                     return;
                 }
-                castResult = this.buildProjectileNoTargetCastResult(skillSource);
+            } else {
+                if (skillSource.skillRuntime.specialSkillId > 0) {
+                    castResult = this._skillCastResolver.buildSelfCastResult(skillSource);
+                } else {
+                    castResult = this.buildProjectileNoTargetCastResult(skillSource);
+                }
             }
         }
 
         skillSource.triggerState.isCasting = true;
         try {
-            if (skillSource.skillRuntime.specialSkillId > 0) {
+            if (skillSource.skillRuntime.specialSkillId > 0 && castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
                 await this.castSpecialSkill(skillSource, castResult);
                 this.consumeSkillReadyCast(skillSource);
                 return;
@@ -342,6 +371,33 @@ export class BattleSkillSystem extends BaseWindow {
     /** 执行投射物技能 */
     private async castProjectileSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         await this._projectileCaster.castSkill(skillSource, castResult);
+    }
+
+    /** 构建特殊投射物单发几何结果 */
+    private buildSpecialProjectileResult(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        projectileIndex: number,
+        waveIndex: number,
+    ) {
+        const specialSkillId = skillSource.skillRuntime.specialSkillId | 0;
+        if (specialSkillId <= 0) {
+            return null;
+        }
+
+        const specialSkillRuntime = app.specialSkillRuntimeData.getSpecialSkillRuntime(specialSkillId);
+        const specialProjectileExecutor = this._specialProjectileExecutorMap.get(specialSkillRuntime.scriptName);
+        if (!specialProjectileExecutor) {
+            return null;
+        }
+
+        return specialProjectileExecutor.buildProjectileResult(
+            skillSource,
+            castResult,
+            specialSkillRuntime,
+            projectileIndex,
+            waveIndex,
+        );
     }
 
     /** 执行持续伤害技能 */

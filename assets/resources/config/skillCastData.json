@@ -51,11 +51,6 @@
     "waveCount": 1,
     "waveInterval": 0,
     "spawnMode": "single",
-    "spawnRadius": 100,
-    "spawnCenterType": "self",
-    "fallbackCenterType": "self",
-    "directionMode": "toCenter",
-    "landingPointMode": "targetPosition",
-    "noneSpawnPattern": "self"
+    "spawnRadius": 300
   }
 }
