@@ -76,6 +76,21 @@
     "bulletId": 6,
     "effectPoolId": 5,
     "castModeId": 7,
-    "targetRelation": "enemy"
+    "targetRelation": "enemy",
+    "effectBundle": "skillEffect",
+    "effectPrefab": "prefab/lightning"
+  },
+  "8": {
+    "name": "扇形火焰喷射",
+    "triggerId": 6,
+    "targetId": 2,
+    "hitId": 3,
+    "castId": 4,
+    "effectPoolId": 5,
+    "castModeId": 8,
+    "targetRelation": "enemy",
+    "specialSkillId": 2,
+    "effectBundle": "skillEffect",
+    "effectPrefab": "prefab/fire"
   }
 }

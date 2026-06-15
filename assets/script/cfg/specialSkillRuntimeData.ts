@@ -9,17 +9,15 @@ interface SpecialSkillRow {
     /** 特殊技能脚本名 */
     scriptName: string;
     /** 最大跳跃次数 */
-    jumpCount: number;
+    jumpCount?: number;
     /** 单次跳跃半径 */
-    jumpRadius: number;
+    jumpRadius?: number;
     /** 每跳伤害衰减比例 */
-    damageDecay: number;
+    damageDecay?: number;
     /** 相邻两跳的时间间隔 */
-    jumpInterval: number;
-    /** 表现资源所在 bundle */
-    effectBundle?: string;
-    /** 表现资源预制体路径 */
-    effectPrefab?: string;
+    jumpInterval?: number;
+    /** 扇形最小半径 */
+    minRadius?: number;
 }
 
 /** 特殊技能运行时数据 */
@@ -38,10 +36,8 @@ export interface SpecialSkillRuntime {
     damageDecay: number;
     /** 相邻两跳的时间间隔 */
     jumpInterval: number;
-    /** 表现资源所在 bundle */
-    effectBundle: string;
-    /** 表现资源预制体路径 */
-    effectPrefab: string;
+    /** 扇形最小半径 */
+    minRadius: number;
 }
 
 /** 特殊技能运行时整理器 */
@@ -115,18 +111,15 @@ export class SpecialSkillRuntimeData {
             /** 特殊技能名称 */
             const name = this.readRequiredStringField(specialSkillRow, 'name', 'specialSkillData', specialSkillRowKey);
             /** 最大跳跃次数 */
-            const jumpCount = this.readRequiredNumberField(specialSkillRow, 'jumpCount', 'specialSkillData', specialSkillRowKey);
+            const jumpCount = this.readOptionalNumberField(specialSkillRow, 'jumpCount', 'specialSkillData', specialSkillRowKey);
             /** 单次跳跃半径 */
-            const jumpRadius = this.readRequiredNumberField(specialSkillRow, 'jumpRadius', 'specialSkillData', specialSkillRowKey);
+            const jumpRadius = this.readOptionalNumberField(specialSkillRow, 'jumpRadius', 'specialSkillData', specialSkillRowKey);
             /** 每跳伤害衰减比例 */
-            const damageDecay = this.readRequiredNumberField(specialSkillRow, 'damageDecay', 'specialSkillData', specialSkillRowKey, false);
+            const damageDecay = this.readOptionalNumberField(specialSkillRow, 'damageDecay', 'specialSkillData', specialSkillRowKey);
             /** 相邻两跳的时间间隔 */
-            const jumpInterval = this.readRequiredNumberField(specialSkillRow, 'jumpInterval', 'specialSkillData', specialSkillRowKey, false);
-            /** 表现资源 bundle */
-            const effectBundle = this.readOptionalStringField(specialSkillRow, 'effectBundle', 'specialSkillData', specialSkillRowKey);
-            /** 表现资源 prefab */
-            const effectPrefab = this.readOptionalStringField(specialSkillRow, 'effectPrefab', 'specialSkillData', specialSkillRowKey);
-
+            const jumpInterval = this.readOptionalNumberField(specialSkillRow, 'jumpInterval', 'specialSkillData', specialSkillRowKey);
+            /** 扇形最小半径 */
+            const minRadius = this.readOptionalNumberField(specialSkillRow, 'minRadius', 'specialSkillData', specialSkillRowKey);
             if (specialSkillRuntimeMap.has(specialSkillId)) {
                 throw new Error(`[SpecialSkillRuntimeData] 特殊技能编号重复: table=specialSkillData, row=${specialSkillRowKey}, specialSkillId=${specialSkillId}`);
             }
@@ -139,8 +132,7 @@ export class SpecialSkillRuntimeData {
                 jumpRadius: jumpRadius,
                 damageDecay: damageDecay,
                 jumpInterval: jumpInterval,
-                effectBundle: effectBundle,
-                effectPrefab: effectPrefab,
+                minRadius: minRadius,
             });
         }
         return specialSkillRuntimeMap;
@@ -191,8 +183,8 @@ export class SpecialSkillRuntimeData {
         throw new Error(`[SpecialSkillRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }
 
-    /** 读取可选字符串字段 */
-    private readOptionalStringField(
+    /** 读取可选数字字段，不存在时返回 0 */
+    private readOptionalNumberField(
         row: object,
         fieldName: string,
         tableName: string,
@@ -210,11 +202,11 @@ export class SpecialSkillRuntimeData {
             }
             const rawValue = rowRecord[fieldKey];
             if (rawValue === '' || rawValue === null || rawValue === undefined) {
-                return '';
+                return 0;
             }
-            return this.parseRequiredString(rawValue, tableName, rowKey, fieldName);
+            return this.parseRequiredNumber(rawValue, tableName, rowKey, fieldName, false);
         }
-        return '';
+        return 0;
     }
 
     /** 解析必填数字字段 */

@@ -22,7 +22,12 @@
   },
   "4": {
     "castId": 4,
-    "castTypeKey": "area"
+    "castTypeKey": "dot",
+    "waveInterval": 0.5,
+    "duration": 3,
+    "spawnCenterType": "self",
+    "fallbackCenterType": "self",
+    "directionMode": "castDirection"
   },
   "5": {
     "castId": 5,
@@ -32,7 +37,7 @@
     "waveInterval": 0.05,
     "duration": 3,
     "spawnMode": "single",
-    "spawnRadius": 75,
+    "spawnRadius": 100,
     "spawnCenterType": "self",
     "fallbackCenterType": "self",
     "directionMode": "random",

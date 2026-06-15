@@ -19,6 +19,7 @@ export enum BattleSkillCastMode {
 /** 技能执行类型 */
 export enum BattleSkillCastTypeKey {
     INSTANT = 'instant',
+    DOT = 'dot',
     PROJECTILE = 'projectile',
     DASH = 'dash',
     AREA = 'area',

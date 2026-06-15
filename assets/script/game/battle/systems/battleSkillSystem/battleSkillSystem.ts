@@ -10,6 +10,7 @@ import '../../../weapon/bullet/primaryBullet';
 import '../../../weapon/bullet/piercingBullet';
 import '../../../weapon/bullet/missileBullet';
 import { ChainLightning } from './skill/chainLightning';
+import { FlameCone } from './skill/flameCone';
 import {
     BattleSkillCastMode,
     BattleSkillCastResult,
@@ -21,6 +22,7 @@ import { BattleSkillProjectileCaster } from './battleSkillProjectileCaster';
 import { SkillTriggerResolver } from './skillTriggerResolver';
 import { SkillCastResolver } from './skillCastResolver';
 import { SkillHitResolver } from './skillHitResolver';
+import { BattleSkillDotCaster } from './battleSkillDotCaster';
 
 const { ccclass } = _decorator;
 
@@ -47,6 +49,9 @@ export class BattleSkillSystem extends BaseWindow {
     /** 技能投射物执行器 */
     private _projectileCaster: BattleSkillProjectileCaster;
 
+    /** 持续伤害技能执行器 */
+    private _dotCaster: BattleSkillDotCaster;
+
     /** 特殊技能执行器索引 */
     private _specialSkillExecutorMap: Map<string, SpecialSkillExecutor> = new Map();
 
@@ -58,12 +63,17 @@ export class BattleSkillSystem extends BaseWindow {
 
     constructor() {
         super();
+        this._dotCaster = new BattleSkillDotCaster({
+            resolveSkillCastResult: (skillSource) => this.resolveSkillCastResult(skillSource),
+            isPaused: () => this._isPaused,
+        });
         this._projectileCaster = new BattleSkillProjectileCaster({
             resolveSkillCastResult: (skillSource) => this.resolveSkillCastResult(skillSource),
             readSkillSearchRange: (skillSource) => this.readSkillSearchRange(skillSource),
             isPaused: () => this._isPaused,
         });
         this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning());
+        this._specialSkillExecutorMap.set('FlameCone', new FlameCone());
     }
 
     public initUI(data?: unknown): void {
@@ -255,10 +265,14 @@ export class BattleSkillSystem extends BaseWindow {
         const castTypeKey = skillSource.skillRuntime.castRuntime.castTypeKey as BattleSkillCastTypeKey;
         let castResult = this.resolveSkillCastResult(skillSource);
         if (castResult === null) {
-            if (castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
-                return;
+            if (skillSource.skillRuntime.specialSkillId > 0) {
+                castResult = this._skillCastResolver.buildSelfCastResult(skillSource);
+            } else {
+                if (castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
+                    return;
+                }
+                castResult = this.buildProjectileNoTargetCastResult(skillSource);
             }
-            castResult = this.buildProjectileNoTargetCastResult(skillSource);
         }
 
         skillSource.triggerState.isCasting = true;
@@ -271,6 +285,12 @@ export class BattleSkillSystem extends BaseWindow {
 
             if (castTypeKey === BattleSkillCastTypeKey.INSTANT) {
                 this.applyInstantSkill(skillSource, castResult);
+                this.consumeSkillReadyCast(skillSource);
+                return;
+            }
+
+            if (castTypeKey === BattleSkillCastTypeKey.DOT) {
+                await this.castDotSkill(skillSource, castResult);
                 this.consumeSkillReadyCast(skillSource);
                 return;
             }
@@ -322,6 +342,11 @@ export class BattleSkillSystem extends BaseWindow {
     /** 执行投射物技能 */
     private async castProjectileSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         await this._projectileCaster.castSkill(skillSource, castResult);
+    }
+
+    /** 执行持续伤害技能 */
+    private async castDotSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        await this._dotCaster.cast(skillSource, castResult);
     }
 
     /** 构建投射物无目标时的占位施法结果，避免把目标错误兜底成自己 */

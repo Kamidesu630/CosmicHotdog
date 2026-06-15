@@ -6,8 +6,12 @@
     "jumpCount": 5,
     "jumpRadius": 500,
     "damageDecay": 0.2,
-    "jumpInterval": 0.05,
-    "effectBundle": "skillEffect",
-    "effectPrefab": "prefab/lightning"
+    "jumpInterval": 0.05
+  },
+  "2": {
+    "specialSkillId": 2,
+    "name": "火焰喷射",
+    "scriptName": "FlameCone",
+    "minRadius": 30
   }
 }

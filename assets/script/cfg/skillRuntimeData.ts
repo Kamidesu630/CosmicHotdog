@@ -16,6 +16,8 @@ interface SkillRow {
     icon?: string;
     targetRelation: string;
     specialSkillId?: number;
+    effectBundle?: string;
+    effectPrefab?: string;
 }
 
 /** 技能触发表原始配置 */
@@ -131,6 +133,8 @@ export interface SkillRuntime {
     searchRange: number;
     targetRelation: string;
     specialSkillId: number;
+    effectBundle: string;
+    effectPrefab: string;
     triggerRuntime: SkillTriggerRuntime;
     targetRuntime: SkillTargetRuntime;
     castRuntime: SkillCastRuntime;
@@ -411,6 +415,8 @@ export class SkillRuntimeData {
             const icon = this.readOptionalStringField(skillRow, 'icon', 'skillData', skillRowKey);
             const targetRelation = this.readRequiredStringField(skillRow, 'targetRelation', 'skillData', skillRowKey);
             const specialSkillId = this.readOptionalNumberField(skillRow, 'specialSkillId', 'skillData', skillRowKey);
+            const effectBundle = this.readOptionalStringField(skillRow, 'effectBundle', 'skillData', skillRowKey);
+            const effectPrefab = this.readOptionalStringField(skillRow, 'effectPrefab', 'skillData', skillRowKey);
 
             const triggerRuntime = triggerRuntimeMap.get(triggerId);
             if (!triggerRuntime) {
@@ -461,6 +467,8 @@ export class SkillRuntimeData {
                 searchRange: castModeRuntime.range,
                 targetRelation: targetRelation,
                 specialSkillId: specialSkillId,
+                effectBundle: effectBundle,
+                effectPrefab: effectPrefab,
                 triggerRuntime: triggerRuntime,
                 targetRuntime: targetRuntime,
                 castRuntime: castRuntime,

@@ -77,7 +77,7 @@ export class ChainLightning {
             }
             this.readUnitWorldPosition(currentTargetRuntime, this._currentTargetWorldPosition);
             await this.playLightningEffect(
-                specialSkillRuntime,
+                skillSource,
                 this._previousTargetWorldPosition,
                 this._currentTargetWorldPosition,
             );
@@ -240,12 +240,12 @@ export class ChainLightning {
 
     /** 播放单段闪电特效 */
     private async playLightningEffect(
-        specialSkillRuntime: SpecialSkillRuntime,
+        skillSource: BattleSkillSourceRuntime,
         fromWorldPosition: Vec3,
         toWorldPosition: Vec3,
     ) {
-        const effectBundle = specialSkillRuntime.effectBundle.trim();
-        const effectPrefabPath = specialSkillRuntime.effectPrefab.trim();
+        const effectBundle = skillSource.skillRuntime.effectBundle.trim();
+        const effectPrefabPath = skillSource.skillRuntime.effectPrefab.trim();
         if (effectBundle.length <= 0 || effectPrefabPath.length <= 0) {
             return;
         }

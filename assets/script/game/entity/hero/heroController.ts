@@ -90,6 +90,7 @@ export class HeroController extends BaseWindow {
         super();
         this.views["heroAnim"] = null;
         this.views['damagePos'] = null;
+        this.views['effect'] = null;
     }
 
     public initUI(data?: any) {
@@ -135,6 +136,7 @@ export class HeroController extends BaseWindow {
         }
 
         app.combatData.heroData.stats = this.heroStatsScript;
+        app.combatData.heroData.effectNode = this.views['effect'];
         this.registerUnit();
         this.registerHeroSkill();
         this.heroWeaponScript.initUI();
