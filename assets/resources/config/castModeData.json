@@ -7,12 +7,18 @@
   "2": {
     "castModeId": 2,
     "castMode": "manual",
-    "range": 0
+    "range": 0,
+    "manualShape": "rect",
+    "length": 600,
+    "width": 100
   },
   "3": {
     "castModeId": 3,
     "castMode": "manual",
-    "range": 0
+    "range": 0,
+    "manualShape": "rect",
+    "length": 900,
+    "width": 50
   },
   "4": {
     "castModeId": 4,

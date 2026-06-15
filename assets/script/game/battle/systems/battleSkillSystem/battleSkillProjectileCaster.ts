@@ -2,6 +2,7 @@ import { Component, js, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import { bulletBase } from '../../../weapon/base/bulletBase';
+import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
 import {
     BattleSkillCastResult,
     BattleSkillCastTypeKey,
@@ -297,12 +298,21 @@ export class BattleSkillProjectileCaster {
         bulletScript.attack = this.readNumberProperty(attributeStats, 'currentAttack', 'projectile_attack');
         bulletScript.critRate = this.readNumberProperty(attributeStats, 'currentCritRate', 'projectile_crit_rate');
         bulletScript.critDamage = this.readNumberProperty(attributeStats, 'currentCritDamage', 'projectile_crit_damage');
+        const effectContext: EffectApplyContext = {
+            sourceType: 'skill',
+            sourceId: skillSource.skillRuntime.skillId,
+            casterNode: skillSource.casterNode,
+        };
+        bulletScript.skillEffectList = skillSource.skillRuntime.effectList;
+        bulletScript.skillEffectContext = effectContext;
+        bulletScript.casterNode = skillSource.casterNode;
         bulletScript.flySpeed = Number(bulletData.flySpeed);
         bulletScript.flyDistance = Number(bulletData.flyDistance);
         bulletScript.hitRadius = Number(bulletData.hitRadius || 0);
         bulletScript.skillHitId = Number(bulletData.skillHitId || skillSource.skillRuntime.hitId || 0);
         bulletScript.skillHitLength = 0;
         bulletScript.skillHitWidth = 0;
+        bulletScript.skillHitRadius = 0;
         this.applyProjectileSkillRangeProfile(bulletScript, attributeStats);
         if (hasLandingPoint) {
             const landingDistance = Vec3.distance(this._projectileSpawnWorldPosition, this._projectileLandingWorldPosition);
@@ -667,6 +677,10 @@ export class BattleSkillProjectileCaster {
         }
 
         const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
+        if (hitRuntime.hitKey === 'circle') {
+            bulletScript.skillHitRadius = attributeStats.buildSkillRangeValue(hitRuntime.radius);
+            return;
+        }
         if (hitRuntime.hitKey !== 'rect') {
             return;
         }

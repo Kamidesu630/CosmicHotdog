@@ -78,10 +78,13 @@ export class BattleEffectSystem extends BaseWindow {
         context: EffectApplyContext,
         targetNode: Node,
     ) {
-        this.ensureTargetNode(targetNode);
+        const targetRuntime = this.ensureTargetNode(targetNode);
+        if (targetRuntime === null) {
+            return;
+        }
         for (let i = 0; i < effectList.length; i++) {
             const effectRuntime = effectList[i];
-            this.applySingleEffect(effectRuntime, context, targetNode);
+            this.applySingleEffect(effectRuntime, context, targetRuntime.node);
         }
     }
 
@@ -247,6 +250,21 @@ export class BattleEffectSystem extends BaseWindow {
         if (!targetNode) {
             throw new Error('[BattleEffectSystem] targetNode 为空');
         }
+        if (!targetNode.isValid) {
+            return null;
+        }
+
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (!targetRuntime) {
+            return null;
+        }
+        if (!(targetRuntime.stats instanceof BattleAttributeStats)) {
+            return targetRuntime;
+        }
+        if (targetRuntime.stats.isDead) {
+            return null;
+        }
+        return targetRuntime;
     }
 
     /** 是否为支持持续的属性效果 */

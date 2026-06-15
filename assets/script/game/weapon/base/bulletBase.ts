@@ -44,6 +44,9 @@ export class bulletBase extends BaseWindow {
     /** 技能 rect 命中最终宽度快照，0 表示沿用命中配置 */
     public skillHitWidth: number = 0;
 
+    /** 技能 circle 命中最终半径快照，0 表示沿用命中配置 */
+    public skillHitRadius: number = 0;
+
     /** 技能效果列表，为空表示沿用普通弹丸伤害逻辑 */
     public skillEffectList: EffectRuntime[] | null = null;
 
@@ -136,11 +139,21 @@ export class bulletBase extends BaseWindow {
 
     /** 判断当前目标是否仍可接受本次弹丸结算 */
     protected canApplyDamageToRuntime(runtime: BattleUnitRuntime) {
+        if (!runtime) {
+            return false;
+        }
         const currentRuntime = app.combatData.unitRegistrySystem.getUnit(runtime.unitId);
         if (currentRuntime !== runtime) {
             return false;
         }
+        if (runtime.stats === null || runtime.stats === undefined) {
+            return false;
+        }
 
-        return !runtime.stats.isDead;
+        const rawIsDead = (runtime.stats as { isDead?: unknown }).isDead;
+        if (typeof rawIsDead !== 'boolean') {
+            throw new Error(`[bulletBase] 目标数值脚本缺少 isDead 状态: unitId=${runtime.unitId}, node=${runtime.node.name}`);
+        }
+        return !rawIsDead;
     }
 }

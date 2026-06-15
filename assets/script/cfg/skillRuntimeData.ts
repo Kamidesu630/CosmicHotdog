@@ -53,6 +53,10 @@ interface SkillCastModeRow {
     castModeId: number;
     castMode: string;
     range?: number;
+    manualShape?: string;
+    length?: number;
+    width?: number;
+    radius?: number;
 }
 
 /** 技能命中表原始配置 */
@@ -105,6 +109,10 @@ export interface SkillCastModeRuntime {
     castModeId: number;
     castMode: string;
     range: number;
+    manualShape: string;
+    length: number;
+    width: number;
+    radius: number;
 }
 
 export interface SkillRuntime {
@@ -343,6 +351,10 @@ export class SkillRuntimeData {
                 castModeId: castModeId,
                 castMode: this.readRequiredStringField(castModeRow, 'castMode', 'castModeData', castModeRowKey),
                 range: this.readOptionalNumberField(castModeRow, 'range', 'castModeData', castModeRowKey),
+                manualShape: this.readOptionalStringField(castModeRow, 'manualShape', 'castModeData', castModeRowKey),
+                length: this.readOptionalNumberField(castModeRow, 'length', 'castModeData', castModeRowKey),
+                width: this.readOptionalNumberField(castModeRow, 'width', 'castModeData', castModeRowKey),
+                radius: this.readOptionalNumberField(castModeRow, 'radius', 'castModeData', castModeRowKey),
             });
         }
         return castModeRuntimeMap;

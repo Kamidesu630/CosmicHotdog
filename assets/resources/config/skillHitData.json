@@ -2,8 +2,7 @@
   "1": {
     "hitId": 1,
     "hitKey": "circle",
-    "radius": 500,
-    "count": 999
+    "radius": 500
   },
   "2": {
     "hitId": 2,
@@ -19,14 +18,12 @@
   },
   "4": {
     "hitId": 4,
-    "hitKey": "rect",
-    "length": 900,
-    "width": 50
+    "hitKey": "circle",
+    "radius": 100
   },
   "5": {
     "hitId": 5,
-    "hitKey": "point",
-    "count": 1
+    "hitKey": "point"
   },
   "6": {
     "hitId": 6,

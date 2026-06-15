@@ -210,6 +210,13 @@ export class PrimaryBullet extends bulletBase {
 
     /** 应用技能命中配置 */
     private _applySkillHitProfile(hitRuntime: SkillHitRuntime) {
+        if (hitRuntime.hitKey === 'circle') {
+            const skillHitRadius = this.skillHitRadius > 0 ? this.skillHitRadius : hitRuntime.radius;
+            if (skillHitRadius > 0) {
+                this.damageRange = skillHitRadius;
+            }
+            return;
+        }
         if (hitRuntime.hitKey !== 'rect') {
             return;
         }
