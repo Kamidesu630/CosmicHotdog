@@ -52,8 +52,6 @@ export class HeroStats extends BattleAttributeStats {
     /** 状态位对应词条索引 */
     private _statusSlotEntryMap: Map<number, number> = new Map();
 
-    /** 是否死亡 */
-    private _isDead: boolean = false;
 
     constructor() {
         super();
@@ -286,6 +284,7 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 血量归零后执行玩家死亡链路 */
     protected onCurrentHealthZero() {
+        this.currentHp = 10;
         // if (this._isDead) {
         //     return;
         // }
