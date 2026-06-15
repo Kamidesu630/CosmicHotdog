@@ -35,9 +35,6 @@ export class HpBar extends BaseWindow {
     /**血条持续时间*/
     private _hideTime: number = 3;
 
-    /**是否等待下一帧回收*/
-    private _isPendingRecycle: boolean = false;
-
     constructor() {
         super();
 
@@ -61,7 +58,6 @@ export class HpBar extends BaseWindow {
         this._curHp = data.curHp;
 
         this._offset = this._getDefaultOffset(this._type);
-        this._isPendingRecycle = false;
         this.addListener();
     }
 
@@ -79,10 +75,6 @@ export class HpBar extends BaseWindow {
      * 刷新血量
      */
     public refreshHp(curHp: number, maxHp?: number) {
-        if (this._isPendingRecycle) {
-            return;
-        }
-
         if (maxHp !== undefined) {
             this._maxHp = Math.max(1, maxHp);
         }
@@ -93,15 +85,6 @@ export class HpBar extends BaseWindow {
 
         const sprite = this.views["fill"].getComponent(Sprite);
         sprite.fillRange = ratio;
-    }
-
-    /**播放归零表现并在下一帧回收*/
-    public playZeroAndRecycle() {
-        this._isPendingRecycle = true;
-        this._curHp = 0;
-
-        const sprite = this.views["fill"].getComponent(Sprite);
-        sprite.fillRange = 0;
     }
 
     /**
@@ -115,11 +98,6 @@ export class HpBar extends BaseWindow {
      * 每帧跟随目标
      */
     protected update(dt: number) {
-        if (this._isPendingRecycle) {
-            this.recycleSelf();
-            return;
-        }
-
         this._countDown -= dt;
 
         if (!this._target || !this._target.isValid || this._countDown <= 0) {
@@ -209,7 +187,6 @@ export class HpBar extends BaseWindow {
         this._ownerStats = null;
         this._curHp = 1;
         this._maxHp = 1;
-        this._isPendingRecycle = false;
 
         app.objectPoolManager.recycle('hpBar', this.node);
     }

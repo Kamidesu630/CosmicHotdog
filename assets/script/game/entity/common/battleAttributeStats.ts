@@ -1,5 +1,6 @@
 import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { ShowNumber } from '../../battle/ui/showNumber';
 
 const { ccclass } = _decorator;
 
@@ -458,11 +459,13 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 造成伤害 */
-    public takeDamage(damage: number, casterNode?: Node) {
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
         const finalArmor = this.armor;
         const damageReduction = finalArmor / (finalArmor + this.armorConstant);
         const finalDamage = damage * (1 - damageReduction);
+        ShowNumber.showDamage(this.node, finalDamage, isCritical);
         this.currentHp = this._currentHealth - finalDamage;
+        return finalDamage;
     }
 
     /** 回复生命值 */

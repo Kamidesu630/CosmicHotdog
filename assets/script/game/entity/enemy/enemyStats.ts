@@ -75,12 +75,12 @@ export class EnemyStats extends BattleAttributeStats {
     }
 
     /** 受到伤害 */
-    public takeDamage(damage: number, casterNode?: Node) {
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
         if (this._isDead) {
-            return;
+            return 0;
         }
         this._lastDamageCasterNode = casterNode || null;
-        super.takeDamage(damage, casterNode);
+        return super.takeDamage(damage, casterNode, isCritical);
     }
 
     /** 回复生命值 */
@@ -117,7 +117,7 @@ export class EnemyStats extends BattleAttributeStats {
         if (this.hpUiNode) {
             const hpUiNode = this.hpUiNode;
             this.hpUiNode = null;
-            hpUiNode.script.playZeroAndRecycle();
+            hpUiNode.script.recycleSelf();
         }
 
         if (this._lastDamageCasterNode !== null) {

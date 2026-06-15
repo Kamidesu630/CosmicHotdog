@@ -9,6 +9,14 @@ import type { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem'
 
 const { ccclass } = _decorator;
 
+/** 单次伤害结算结果 */
+export interface BulletDamageResult {
+    /** 本次伤害数值 */
+    damage: number;
+    /** 本次是否暴击 */
+    isCritical: boolean;
+}
+
 @ccclass('bulletBase')
 export class bulletBase extends BaseWindow {
     /** 对象池键名 */
@@ -155,5 +163,46 @@ export class bulletBase extends BaseWindow {
             throw new Error(`[bulletBase] 目标数值脚本缺少 isDead 状态: unitId=${runtime.unitId}, node=${runtime.node.name}`);
         }
         return !rawIsDead;
+    }
+
+    /** 构建本次弹丸最终伤害结果 */
+    protected buildDamageResult(): BulletDamageResult {
+        /** 当前是否暴击 */
+        const isCritical = Math.random() * 100 < this.critRate;
+        if (!isCritical) {
+            return {
+                damage: this.attack,
+                isCritical: false,
+            };
+        }
+
+        return {
+            damage: this.attack * (100 + this.critDamage) / 100,
+            isCritical: true,
+        };
+    }
+
+    /** 对单个单位结算弹丸伤害 */
+    protected applyDamageToRuntime(runtime: BattleUnitRuntime) {
+        if (!this.canApplyDamageToRuntime(runtime)) {
+            return;
+        }
+
+        if (this.skillEffectList !== null) {
+            if (this.skillEffectContext === null) {
+                throw new Error(`[${this.constructor.name}] skillEffectList 已设置但 skillEffectContext 为空`);
+            }
+            app.combatData.battleEffectSystem.applyEffectList(this.skillEffectList, this.skillEffectContext, runtime.node);
+            return;
+        }
+
+        /** 当前伤害结果 */
+        const damageResult = this.buildDamageResult();
+        /** 当前施法者节点 */
+        let casterNode: Node | undefined = undefined;
+        if (this.casterNode !== null) {
+            casterNode = this.casterNode;
+        }
+        runtime.stats.takeDamage(damageResult.damage, casterNode, damageResult.isCritical);
     }
 }

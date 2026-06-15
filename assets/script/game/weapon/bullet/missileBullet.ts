@@ -226,36 +226,9 @@ export class MissileBullet extends bulletBase {
         );
 
         for (let i = 0; i < targetList.length; i++) {
-            this._dealDamageToRuntime(targetList[i]);
+            this.applyDamageToRuntime(targetList[i]);
         }
     }
-
-    /** 对单个单位结算伤害 */
-    private _dealDamageToRuntime(runtime: BattleUnitRuntime) {
-        if (!this.canApplyDamageToRuntime(runtime)) {
-            return;
-        }
-
-        if (this.skillEffectList !== null) {
-            if (this.skillEffectContext === null) {
-                throw new Error('[MissileBullet] skillEffectList 已设置但 skillEffectContext 为空');
-            }
-            app.combatData.battleEffectSystem.applyEffectList(this.skillEffectList, this.skillEffectContext, runtime.node);
-            return;
-        }
-
-        runtime.stats.takeDamage(this._buildDamageValue(), this.casterNode || undefined);
-    }
-
-    /** 计算最终伤害值 */
-    private _buildDamageValue() {
-        const isCritical = Math.random() * 100 < this.critRate;
-        if (!isCritical) {
-            return this.attack;
-        }
-        return this.attack * (100 + this.critDamage) / 100;
-    }
-
     /** 回收当前导弹 */
     private _recycle() {
         this._isEnding = true;

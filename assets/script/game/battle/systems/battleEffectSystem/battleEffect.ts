@@ -60,7 +60,40 @@ export class BattleEffect {
     /** 执行直接伤害效果 */
     public applyDamage(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
         const attributeStats = this.getAttributeStats(targetNode);
-        attributeStats.takeDamage(effectRuntime.value, context.casterNode);
+        const damageResult = this.buildDamageResult(effectRuntime.value, context);
+        attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical);
+    }
+
+    /** 构建本次效果伤害结果 */
+    private buildDamageResult(baseDamage: number, context: EffectApplyContext) {
+        if (context.sourceType !== 'skill') {
+            return {
+                damage: baseDamage,
+                isCritical: false,
+            };
+        }
+
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(context.casterNode);
+        if (!casterRuntime) {
+            throw new Error(`[BattleEffect] 技能施法者未注册到单位系统: sourceId=${context.sourceId}, node=${context.casterNode.name}`);
+        }
+        if (!(casterRuntime.stats instanceof BattleAttributeStats)) {
+            throw new Error(`[BattleEffect] 技能施法者数值脚本不支持暴击计算: sourceId=${context.sourceId}, node=${context.casterNode.name}`);
+        }
+
+        const casterStats = casterRuntime.stats as BattleAttributeStats;
+        const isCritical = Math.random() * 100 < casterStats.currentCritRate;
+        if (!isCritical) {
+            return {
+                damage: baseDamage,
+                isCritical: false,
+            };
+        }
+
+        return {
+            damage: baseDamage * (100 + casterStats.currentCritDamage) / 100,
+            isCritical: true,
+        };
     }
 
     //==================================直接数值提升类效果=================================================

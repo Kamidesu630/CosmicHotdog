@@ -159,7 +159,7 @@ export class PiercingBullet extends bulletBase {
                 continue;
             }
             this._hitUnitIdSet.add(runtime.unitId);
-            this._dealDamageToRuntime(runtime);
+            this.applyDamageToRuntime(runtime);
         }
     }
 
@@ -183,25 +183,8 @@ export class PiercingBullet extends bulletBase {
                 continue;
             }
             this._hitUnitIdSet.add(runtime.unitId);
-            this._dealDamageToRuntime(runtime);
+            this.applyDamageToRuntime(runtime);
         }
-    }
-
-    /** 对单个单位结算伤害 */
-    private _dealDamageToRuntime(runtime: BattleUnitRuntime) {
-        if (!this.canApplyDamageToRuntime(runtime)) {
-            return;
-        }
-
-        if (this.skillEffectList !== null) {
-            if (this.skillEffectContext === null) {
-                throw new Error('[PiercingBullet] skillEffectList 已设置但 skillEffectContext 为空');
-            }
-            app.combatData.battleEffectSystem.applyEffectList(this.skillEffectList, this.skillEffectContext, runtime.node);
-            return;
-        }
-
-        runtime.stats.takeDamage(this._buildDamageValue(), this.casterNode || undefined);
     }
 
     /** 检查最大飞行距离，达到终点后再爆炸回收 */
@@ -228,15 +211,6 @@ export class PiercingBullet extends bulletBase {
         });
     }
 
-    /** 结算本次命中的最终伤害 */
-    private _buildDamageValue() {
-        const isCritical = Math.random() * 100 < this.critRate;
-        if (!isCritical) {
-            return this.attack;
-        }
-        return this.attack * (100 + this.critDamage) / 100;
-    }
-
     /** 到达终点后按配置触发一次爆炸范围伤害 */
     private _applyExplosionDamageAtEndPoint() {
         if (this.damageRange <= 0) {
@@ -250,7 +224,7 @@ export class PiercingBullet extends bulletBase {
         );
 
         for (let i = 0; i < targetList.length; i++) {
-            this._dealDamageToRuntime(targetList[i]);
+            this.applyDamageToRuntime(targetList[i]);
         }
     }
 
