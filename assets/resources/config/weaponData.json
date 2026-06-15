@@ -7,7 +7,7 @@
     "critDamage": 50,
     "attackRange": 300,
     "attackInterval": 0.7,
-    "bulletNum": 3,
+    "bulletNum": 1,
     "useBulletId": 1,
     "angle": 6,
     "shotCount": 3,

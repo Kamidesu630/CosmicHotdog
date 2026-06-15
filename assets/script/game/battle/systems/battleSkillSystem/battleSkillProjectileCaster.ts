@@ -1,5 +1,6 @@
 import { Component, js, Node, Vec3 } from 'cc';
 import app from '../../../../app';
+import { SkillHitRuntime } from '../../../../cfg/skillRuntimeData';
 import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import { bulletBase } from '../../../weapon/base/bulletBase';
 import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
@@ -314,7 +315,7 @@ export class BattleSkillProjectileCaster {
         bulletScript.skillHitWidth = 0;
         bulletScript.skillHitRadius = 0;
         this.applyProjectileSkillRangeProfile(bulletScript, attributeStats);
-        if (hasLandingPoint) {
+        if (hasLandingPoint && this.shouldClampFlyDistanceByLandingPoint(bulletScript)) {
             const landingDistance = Vec3.distance(this._projectileSpawnWorldPosition, this._projectileLandingWorldPosition);
             bulletScript.flyDistance = Math.min(bulletScript.flyDistance, landingDistance);
         }
@@ -652,12 +653,10 @@ export class BattleSkillProjectileCaster {
 
     /** 让技能投射物最大飞行距离与技能命中配置保持一致 */
     private alignProjectileFlyDistanceWithSkillHit(bulletScript: bulletBase) {
-        const safeSkillHitId = bulletScript.skillHitId | 0;
-        if (safeSkillHitId <= 0) {
+        const hitRuntime = this.tryReadSkillHitRuntimeByBullet(bulletScript);
+        if (hitRuntime === null) {
             return;
         }
-
-        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
         if (hitRuntime.hitKey !== 'rect') {
             return;
         }
@@ -669,14 +668,21 @@ export class BattleSkillProjectileCaster {
         bulletScript.flyDistance = Math.min(bulletScript.flyDistance, hitLength);
     }
 
+    /** 判断当前技能弹是否应该被落点距离截断飞行长度 */
+    private shouldClampFlyDistanceByLandingPoint(bulletScript: bulletBase) {
+        const hitRuntime = this.tryReadSkillHitRuntimeByBullet(bulletScript);
+        if (hitRuntime === null) {
+            return true;
+        }
+        return !this.isDirectionDrivenProjectileHit(hitRuntime);
+    }
+
     /** 应用投射物技能范围快照 */
     private applyProjectileSkillRangeProfile(bulletScript: bulletBase, attributeStats: BattleAttributeStats) {
-        const safeSkillHitId = bulletScript.skillHitId | 0;
-        if (safeSkillHitId <= 0) {
+        const hitRuntime = this.tryReadSkillHitRuntimeByBullet(bulletScript);
+        if (hitRuntime === null) {
             return;
         }
-
-        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
         if (hitRuntime.hitKey === 'circle') {
             bulletScript.skillHitRadius = attributeStats.buildSkillRangeValue(hitRuntime.radius);
             return;
@@ -687,6 +693,20 @@ export class BattleSkillProjectileCaster {
 
         bulletScript.skillHitLength = attributeStats.buildSkillRangeValue(hitRuntime.length);
         bulletScript.skillHitWidth = attributeStats.buildSkillRangeValue(hitRuntime.width);
+    }
+
+    /** 读取当前技能弹对应的命中运行时，未绑定技能命中时返回 null */
+    private tryReadSkillHitRuntimeByBullet(bulletScript: bulletBase) {
+        const safeSkillHitId = bulletScript.skillHitId | 0;
+        if (safeSkillHitId <= 0) {
+            return null;
+        }
+        return app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
+    }
+
+    /** 判断该命中形态是否属于“方向驱动”的直线投射物 */
+    private isDirectionDrivenProjectileHit(hitRuntime: SkillHitRuntime) {
+        return hitRuntime.hitKey === 'rect';
     }
 
     /** 计算投射物爆炸范围 */

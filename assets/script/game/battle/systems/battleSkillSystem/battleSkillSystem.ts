@@ -258,7 +258,7 @@ export class BattleSkillSystem extends BaseWindow {
             if (castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
                 return;
             }
-            castResult = this._skillCastResolver.buildSelfCastResult(skillSource);
+            castResult = this.buildProjectileNoTargetCastResult(skillSource);
         }
 
         skillSource.triggerState.isCasting = true;
@@ -322,6 +322,18 @@ export class BattleSkillSystem extends BaseWindow {
     /** 执行投射物技能 */
     private async castProjectileSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         await this._projectileCaster.castSkill(skillSource, castResult);
+    }
+
+    /** 构建投射物无目标时的占位施法结果，避免把目标错误兜底成自己 */
+    private buildProjectileNoTargetCastResult(skillSource: BattleSkillSourceRuntime) {
+        const selfCastResult = this._skillCastResolver.buildSelfCastResult(skillSource);
+        return {
+            centerNode: selfCastResult.centerNode,
+            centerWorldPosition: selfCastResult.centerWorldPosition.clone(),
+            targetNode: null,
+            targetWorldPosition: selfCastResult.targetWorldPosition.clone(),
+            castDirection: selfCastResult.castDirection.clone(),
+        };
     }
 
     /** 构建技能来源唯一键 */
