@@ -1,0 +1,80 @@
+{
+  "1": {
+    "skillEffectId": 1,
+    "effectId": 4,
+    "value": 50,
+    "duration": 0
+  },
+  "2": {
+    "skillEffectId": 2,
+    "effectId": 4,
+    "value": 5000,
+    "duration": 0
+  },
+  "3": {
+    "skillEffectId": 3,
+    "effectId": 34,
+    "value": 150,
+    "duration": 2
+  },
+  "4": {
+    "skillEffectId": 3,
+    "effectId": 29,
+    "value": 150,
+    "duration": 2
+  },
+  "5": {
+    "skillEffectId": 4,
+    "effectId": 4,
+    "value": [
+      45,
+      50,
+      55,
+      60,
+      65
+    ],
+    "duration": 0
+  },
+  "6": {
+    "skillEffectId": 5,
+    "effectId": 4,
+    "value": [
+      100,
+      190,
+      280,
+      370,
+      460
+    ],
+    "duration": 0
+  },
+  "7": {
+    "skillEffectId": 6,
+    "effectId": 4,
+    "value": [
+      150,
+      325,
+      500,
+      675,
+      850
+    ],
+    "duration": 0
+  },
+  "8": {
+    "skillEffectId": 7,
+    "effectId": 4,
+    "value": [
+      20,
+      45,
+      70,
+      95,
+      120
+    ],
+    "duration": 0
+  },
+  "9": {
+    "skillEffectId": 8,
+    "effectId": 3,
+    "value": 20,
+    "duration": 0
+  }
+}

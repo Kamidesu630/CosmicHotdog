@@ -33,6 +33,7 @@ export class ChainLightning {
         castResult: BattleSkillCastResult,
         specialSkillRuntime: SpecialSkillRuntime,
     ) {
+        const baseEffectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
         /** 首个命中目标 */
         const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
         if (firstTargetNode === null) {
@@ -64,8 +65,6 @@ export class ChainLightning {
                 'jumpInterval',
             ),
         );
-        /** 基础技能伤害 */
-        const baseDamageValue = this.readSkillDamageValue(skillSource);
         /** 已命中单位集合 */
         const hitUnitIdSet: Set<number> = new Set();
         /** 当前目标节点 */
@@ -104,7 +103,7 @@ export class ChainLightning {
                 'damageDecay',
             );
             const jumpEffectList = this.buildJumpEffectList(
-                skillSource.skillRuntime.effectList,
+                baseEffectList,
                 jumpDamageDecay,
                 jumpIndex,
             );
@@ -113,7 +112,6 @@ export class ChainLightning {
                 sourceType: 'skill',
                 sourceId: skillSource.skillRuntime.skillId,
                 casterNode: skillSource.casterNode,
-                damageValueOverride: this.buildJumpDamageValue(baseDamageValue, jumpDamageDecay, jumpIndex),
             };
             app.combatData.battleEffectSystem.applyEffectList(jumpEffectList, effectContext, currentTargetNode);
 
@@ -220,19 +218,6 @@ export class ChainLightning {
             });
         }
         return this._jumpEffectList;
-    }
-
-    /** 构建当前跳数使用的技能伤害值 */
-    private buildJumpDamageValue(baseDamageValue: number | null, damageDecay: number, jumpIndex: number) {
-        if (baseDamageValue === null) {
-            return null;
-        }
-        if (jumpIndex <= 0 || damageDecay <= 0) {
-            return baseDamageValue;
-        }
-        /** 单跳保留比例 */
-        const retainFactor = Math.max(0, 1 - damageDecay);
-        return baseDamageValue * Math.pow(retainFactor, jumpIndex);
     }
 
     /** 查找下一跳目标 */
@@ -387,18 +372,6 @@ export class ChainLightning {
             throw new Error(`[ChainLightning] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
-    }
-
-    /** 读取技能当前等级伤害值，未配置时返回 null */
-    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
-        if (skillSource.skillRuntime.damage === null) {
-            return null;
-        }
-        return app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.damage,
-            skillSource.skillLevel,
-            'damage',
-        );
     }
 
     /** 等待指定秒数 */

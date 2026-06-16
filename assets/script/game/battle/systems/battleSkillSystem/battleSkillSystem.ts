@@ -384,6 +384,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 执行瞬发技能 */
     private applyInstantSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        const effectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
         const targetNodeList = this._skillHitResolver.resolveHitTargetList(skillSource, castResult);
         for (let i = 0; i < targetNodeList.length; i++) {
             const targetNode = targetNodeList[i];
@@ -391,9 +392,8 @@ export class BattleSkillSystem extends BaseWindow {
                 sourceType: 'skill',
                 sourceId: skillSource.skillRuntime.skillId,
                 casterNode: skillSource.casterNode,
-                damageValueOverride: this.readSkillDamageValue(skillSource),
             };
-            app.combatData.battleEffectSystem.applyEffectList(skillSource.skillRuntime.effectList, context, targetNode);
+            app.combatData.battleEffectSystem.applyEffectList(effectList, context, targetNode);
         }
     }
 
@@ -561,15 +561,4 @@ export class BattleSkillSystem extends BaseWindow {
         );
     }
 
-    /** 读取技能当前等级伤害值，未配置时返回 null */
-    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
-        if (skillSource.skillRuntime.damage === null) {
-            return null;
-        }
-        return app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.damage,
-            skillSource.skillLevel,
-            'damage',
-        );
-    }
 }

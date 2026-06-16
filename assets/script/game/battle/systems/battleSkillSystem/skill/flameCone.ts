@@ -158,6 +158,7 @@ export class FlameCone {
         castResult: BattleSkillCastResult,
         minRadius: number,
     ) {
+        const effectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
         /** 命中目标列表 */
         const targetNodeList = this._skillHitResolver.resolveHitTargetList(skillSource, castResult);
         /** 效果上下文 */
@@ -165,7 +166,6 @@ export class FlameCone {
             sourceType: 'skill',
             sourceId: skillSource.skillRuntime.skillId,
             casterNode: skillSource.casterNode,
-            damageValueOverride: this.readSkillDamageValue(skillSource),
         };
 
         for (let i = 0; i < targetNodeList.length; i++) {
@@ -178,7 +178,7 @@ export class FlameCone {
                     continue;
                 }
             }
-            app.combatData.battleEffectSystem.applyEffectList(skillSource.skillRuntime.effectList, effectContext, targetNode);
+            app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetNode);
         }
     }
 
@@ -431,18 +431,6 @@ export class FlameCone {
             throw new Error(`[FlameCone] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
-    }
-
-    /** 读取技能当前等级伤害值，未配置时返回 null */
-    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
-        if (skillSource.skillRuntime.damage === null) {
-            return null;
-        }
-        return app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.damage,
-            skillSource.skillLevel,
-            'damage',
-        );
     }
 
     /** 等待指定秒数 */

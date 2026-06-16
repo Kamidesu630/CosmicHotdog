@@ -327,9 +327,8 @@ export class BattleSkillProjectileCaster {
             sourceType: 'skill',
             sourceId: skillSource.skillRuntime.skillId,
             casterNode: skillSource.casterNode,
-            damageValueOverride: this.readSkillDamageValue(skillSource),
         };
-        bulletScript.skillEffectList = skillSource.skillRuntime.effectList;
+        bulletScript.skillEffectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.flySpeed = Number(bulletData.flySpeed);
@@ -755,18 +754,6 @@ export class BattleSkillProjectileCaster {
     /** 读取技能施法阶段当前等级数值 */
     private readCastRuntimeNumberValue(skillSource: BattleSkillSourceRuntime, levelValue: number | number[], fieldName: string) {
         return app.skillRuntimeData.resolveSkillLevelNumberValue(levelValue, skillSource.skillLevel, fieldName);
-    }
-
-    /** 读取技能当前等级伤害值，未配置时返回 null */
-    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
-        if (skillSource.skillRuntime.damage === null) {
-            return null;
-        }
-        return app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.damage,
-            skillSource.skillLevel,
-            'damage',
-        );
     }
 
     /** 读取投射物发射世界坐标 */

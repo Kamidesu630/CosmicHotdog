@@ -4,10 +4,10 @@
     "isUpgrade": false,
     "triggerKey": "activeCast",
     "triggerValue": 0.5,
+    "skillEffectId": 8,
     "targetKey": "self",
     "hitId": 1,
     "castId": 1,
-    "effectId": 3,
     "castModeId": 1,
     "targetRelation": "allyExceptSelf"
   },
@@ -18,12 +18,11 @@
     "isUpgrade": false,
     "triggerKey": "activeCast",
     "triggerValue": 7,
-    "damage": 50,
+    "skillEffectId": 1,
     "targetKey": "aimDirection",
     "hitId": 2,
     "castId": 2,
     "bulletId": 2,
-    "effectId": 4,
     "castModeId": 2,
     "targetRelation": "enemy",
     "specialSkillId": 6
@@ -35,12 +34,11 @@
     "isUpgrade": false,
     "triggerKey": "activeCast",
     "triggerValue": 10,
-    "damage": 5000,
+    "skillEffectId": 2,
     "targetKey": "aimDirection",
     "hitId": 4,
     "castId": 2,
     "bulletId": 3,
-    "effectId": 4,
     "castModeId": 3,
     "targetRelation": "enemy",
     "specialSkillId": 5
@@ -50,13 +48,10 @@
     "isUpgrade": false,
     "triggerKey": "killEnemyCount",
     "triggerValue": 20,
+    "skillEffectId": 3,
     "targetKey": "self",
     "hitId": 5,
     "castId": 1,
-    "effectId": [
-      43,
-      44
-    ],
     "castModeId": 4,
     "targetRelation": "self"
   },
@@ -71,18 +66,11 @@
       0.65,
       0.5
     ],
-    "damage": [
-      45,
-      50,
-      55,
-      60,
-      65
-    ],
+    "skillEffectId": 4,
     "targetKey": "nearestEnemy",
     "hitId": 6,
     "castId": 5,
     "bulletId": 5,
-    "effectId": 4,
     "castModeId": 5,
     "targetRelation": "enemy",
     "specialSkillId": 4
@@ -98,17 +86,10 @@
       2.5,
       2.5
     ],
-    "damage": [
-      100,
-      190,
-      280,
-      370,
-      460
-    ],
+    "skillEffectId": 5,
     "targetKey": "nearestEnemy",
     "hitId": 7,
     "castId": 1,
-    "effectId": 4,
     "castModeId": 6,
     "targetRelation": "enemy",
     "specialSkillId": 1,
@@ -126,18 +107,11 @@
       6,
       5
     ],
-    "damage": [
-      150,
-      325,
-      500,
-      675,
-      850
-    ],
+    "skillEffectId": 6,
     "targetKey": "nearestEnemy",
     "hitId": 8,
     "castId": 6,
     "bulletId": 6,
-    "effectId": 4,
     "castModeId": 7,
     "targetRelation": "enemy",
     "specialSkillId": 3
@@ -147,17 +121,10 @@
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": 3,
-    "damage": [
-      20,
-      45,
-      70,
-      95,
-      120
-    ],
+    "skillEffectId": 7,
     "targetKey": "nearestEnemy",
     "hitId": 3,
     "castId": 4,
-    "effectId": 4,
     "castModeId": 8,
     "targetRelation": "enemy",
     "specialSkillId": 2,

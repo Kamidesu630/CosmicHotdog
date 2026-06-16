@@ -9,19 +9,26 @@ interface SkillRow {
     isUpgrade?: boolean;
     triggerKey: string;
     triggerValue: LevelNumberValue;
-    damage?: LevelNumberValue;
+    skillEffectId: number;
     targetKey: string;
     castId: number;
     hitId: number;
     castModeId: number;
     bulletId?: number;
-    effectId: number | number[];
     bundle?: string;
     icon?: string;
     targetRelation: string;
     specialSkillId?: number;
     effectBundle?: string;
     effectPrefab?: string;
+}
+
+/** 技能效果实例原始配置 */
+interface SkillEffectRow {
+    skillEffectId: number;
+    effectId: number;
+    value: LevelNumberValue;
+    duration: LevelNumberValue;
 }
 
 /** 技能执行表原始配置 */
@@ -110,6 +117,7 @@ export interface SkillRuntime {
     skillId: number;
     name: string;
     isUpgrade: boolean;
+    skillEffectId: number;
     castId: number;
     hitId: number;
     castModeId: number;
@@ -117,7 +125,6 @@ export interface SkillRuntime {
     effectIdList: number[];
     bundle: string;
     icon: string;
-    damage: LevelNumberValue | null;
     castMode: string;
     searchRange: LevelNumberValue;
     targetRelation: string;
@@ -129,7 +136,16 @@ export interface SkillRuntime {
     castRuntime: SkillCastRuntime;
     castModeRuntime: SkillCastModeRuntime;
     hitRuntime: SkillHitRuntime;
-    effectList: EffectRuntime[];
+    skillEffectList: SkillEffectLevelRuntime[];
+}
+
+/** 技能效果等级运行时数据 */
+export interface SkillEffectLevelRuntime {
+    effectId: number;
+    name: string;
+    effectKey: string;
+    value: LevelNumberValue;
+    duration: LevelNumberValue;
 }
 
 export class SkillRuntimeData {
@@ -203,6 +219,26 @@ export class SkillRuntimeData {
         return this._skillRuntimeMap;
     }
 
+    /** 按技能等级构建最终效果列表 */
+    public buildSkillEffectList(skillRuntime: SkillRuntime, skillLevel: number) {
+        this.ensureReady();
+
+        /** 当前技能效果列表 */
+        const effectList: EffectRuntime[] = [];
+        for (let i = 0; i < skillRuntime.skillEffectList.length; i++) {
+            /** 当前技能效果 */
+            const skillEffectRuntime = skillRuntime.skillEffectList[i];
+            effectList.push({
+                effectId: skillEffectRuntime.effectId,
+                name: skillEffectRuntime.name,
+                effectKey: skillEffectRuntime.effectKey,
+                value: this.resolveSkillLevelNumberValue(skillEffectRuntime.value, skillLevel, `skillEffect.value.${skillEffectRuntime.effectId}`),
+                duration: this.resolveSkillLevelNumberValue(skillEffectRuntime.duration, skillLevel, `skillEffect.duration.${skillEffectRuntime.effectId}`),
+            });
+        }
+        return effectList;
+    }
+
     /** 获取单个命中运行时数据 */
     public getSkillHitRuntime(hitId: number) {
         this.ensureReady();
@@ -218,11 +254,13 @@ export class SkillRuntimeData {
     /** 构建完整运行时缓存 */
     private buildRuntimeData() {
         const skillTable = this._dataConfig.getTable<Record<string, SkillRow>>('skillData');
+        const skillEffectTable = this._dataConfig.getTable<Record<string, SkillEffectRow>>('skillEffectData');
         const castTable = this._dataConfig.getTable<Record<string, SkillCastRow>>('skillCastData');
         const castModeTable = this._dataConfig.getTable<Record<string, SkillCastModeRow>>('castModeData');
         const hitTable = this._dataConfig.getTable<Record<string, SkillHitRow>>('skillHitData');
         const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
         const specialSkillRuntimeMap = this._specialSkillRuntimeData.specialSkillRuntimeMap;
+        const skillEffectMapByGroupId = this.buildSkillEffectMapByGroupId(skillEffectTable, effectRuntimeMap);
 
         this._skillCastRuntimeMap = this.buildSkillCastRuntimeMap(castTable);
         this._skillCastModeRuntimeMap = this.buildSkillCastModeRuntimeMap(castModeTable);
@@ -232,7 +270,7 @@ export class SkillRuntimeData {
             this._skillCastRuntimeMap,
             this._skillCastModeRuntimeMap,
             this._skillHitRuntimeMap,
-            effectRuntimeMap,
+            skillEffectMapByGroupId,
             specialSkillRuntimeMap,
         );
     }
@@ -340,7 +378,7 @@ export class SkillRuntimeData {
         castRuntimeMap: Map<number, SkillCastRuntime>,
         castModeRuntimeMap: Map<number, SkillCastModeRuntime>,
         hitRuntimeMap: Map<number, SkillHitRuntime>,
-        effectRuntimeMap: Map<number, EffectRuntime>,
+        skillEffectMapByGroupId: Map<number, SkillEffectLevelRuntime[]>,
         specialSkillRuntimeMap: Map<number, unknown>,
     ) {
         const skillRuntimeMap: Map<number, SkillRuntime> = new Map();
@@ -352,13 +390,12 @@ export class SkillRuntimeData {
             const isUpgrade = this.readOptionalBooleanField(skillRow, 'isUpgrade', 'skillData', skillRowKey);
             const triggerKey = this.readRequiredStringField(skillRow, 'triggerKey', 'skillData', skillRowKey);
             const triggerValue = this.readRequiredLevelNumberField(skillRow, 'triggerValue', 'skillData', skillRowKey);
-            const damage = this.readOptionalNullableLevelNumberField(skillRow, 'damage', 'skillData', skillRowKey);
+            const skillEffectId = this.readRequiredNumberField(skillRow, 'skillEffectId', 'skillData', skillRowKey);
             const targetKey = this.readRequiredStringField(skillRow, 'targetKey', 'skillData', skillRowKey);
             const castId = this.readRequiredNumberField(skillRow, 'castId', 'skillData', skillRowKey);
             const hitId = this.readRequiredNumberField(skillRow, 'hitId', 'skillData', skillRowKey);
             const castModeId = this.readRequiredNumberField(skillRow, 'castModeId', 'skillData', skillRowKey);
             const bulletId = this.readOptionalNumberField(skillRow, 'bulletId', 'skillData', skillRowKey);
-            const effectIdList = this.readRequiredEffectIdListField(skillRow, 'effectId', 'skillData', skillRowKey);
             const bundle = this.readOptionalStringField(skillRow, 'bundle', 'skillData', skillRowKey);
             const icon = this.readOptionalStringField(skillRow, 'icon', 'skillData', skillRowKey);
             const targetRelation = this.readRequiredStringField(skillRow, 'targetRelation', 'skillData', skillRowKey);
@@ -389,23 +426,24 @@ export class SkillRuntimeData {
                 throw new Error(`[SkillRuntimeData] 技能命中配置不存在: table=skillData, row=${skillRowKey}, hitId=${hitId}`);
             }
 
-            const effectRuntimeList: EffectRuntime[] = [];
-            for (let j = 0; j < effectIdList.length; j++) {
-                const effectId = effectIdList[j];
-                const effectRuntime = effectRuntimeMap.get(effectId);
-                if (!effectRuntime) {
-                    throw new Error(`[SkillRuntimeData] 技能效果不存在: table=skillData, row=${skillRowKey}, effectId=${effectId}`);
-                }
-                effectRuntimeList.push(effectRuntime);
+            const skillEffectList = skillEffectMapByGroupId.get(skillEffectId);
+            if (!skillEffectList) {
+                throw new Error(`[SkillRuntimeData] 技能效果实例组不存在: table=skillData, row=${skillRowKey}, skillEffectId=${skillEffectId}`);
             }
             if (specialSkillId > 0 && !specialSkillRuntimeMap.has(specialSkillId)) {
                 throw new Error(`[SkillRuntimeData] 特殊技能配置不存在: table=skillData, row=${skillRowKey}, specialSkillId=${specialSkillId}`);
+            }
+
+            const effectIdList: number[] = [];
+            for (let j = 0; j < skillEffectList.length; j++) {
+                effectIdList.push(skillEffectList[j].effectId);
             }
 
             skillRuntimeMap.set(skillId, {
                 skillId: skillId,
                 name: this.readRequiredStringField(skillRow, 'name', 'skillData', skillRowKey),
                 isUpgrade: isUpgrade,
+                skillEffectId: skillEffectId,
                 castId: castId,
                 hitId: hitId,
                 castModeId: castModeId,
@@ -413,7 +451,6 @@ export class SkillRuntimeData {
                 effectIdList: effectIdList,
                 bundle: bundle,
                 icon: icon,
-                damage: damage,
                 castMode: castModeRuntime.castMode,
                 searchRange: castModeRuntime.range,
                 targetRelation: targetRelation,
@@ -425,10 +462,45 @@ export class SkillRuntimeData {
                 castRuntime: castRuntime,
                 castModeRuntime: castModeRuntime,
                 hitRuntime: hitRuntime,
-                effectList: effectRuntimeList,
+                skillEffectList: skillEffectList,
             });
         }
         return skillRuntimeMap;
+    }
+
+    /** 构建按效果实例组分组的技能效果索引 */
+    private buildSkillEffectMapByGroupId(
+        skillEffectTable: Record<string, SkillEffectRow>,
+        effectRuntimeMap: Map<number, EffectRuntime>,
+    ) {
+        const skillEffectMapByGroupId: Map<number, SkillEffectLevelRuntime[]> = new Map();
+        const skillEffectRowKeyList = Object.keys(skillEffectTable);
+        skillEffectRowKeyList.sort((left, right) => Number(left) - Number(right));
+        for (let i = 0; i < skillEffectRowKeyList.length; i++) {
+            const skillEffectRowKey = skillEffectRowKeyList[i];
+            const skillEffectRow = skillEffectTable[skillEffectRowKey];
+            const skillEffectId = this.readRequiredNumberField(skillEffectRow, 'skillEffectId', 'skillEffectData', skillEffectRowKey);
+            const effectId = this.readRequiredNumberField(skillEffectRow, 'effectId', 'skillEffectData', skillEffectRowKey);
+            const effectTemplate = effectRuntimeMap.get(effectId);
+            if (!effectTemplate) {
+                throw new Error(`[SkillRuntimeData] 技能效果模板不存在: table=skillEffectData, row=${skillEffectRowKey}, effectId=${effectId}`);
+            }
+
+            let skillEffectList = skillEffectMapByGroupId.get(skillEffectId);
+            if (!skillEffectList) {
+                skillEffectList = [];
+                skillEffectMapByGroupId.set(skillEffectId, skillEffectList);
+            }
+
+            skillEffectList.push({
+                effectId: effectId,
+                name: effectTemplate.name,
+                effectKey: effectTemplate.effectKey,
+                value: parseLevelNumberValue(skillEffectRow.value, 'skillEffectData', skillEffectRowKey, 'value'),
+                duration: parseLevelNumberValue(skillEffectRow.duration, 'skillEffectData', skillEffectRowKey, 'duration'),
+            });
+        }
+        return skillEffectMapByGroupId;
     }
 
     /** 读取允许尾部空格的必填数字字段 */
@@ -446,40 +518,6 @@ export class SkillRuntimeData {
                 continue;
             }
             return this.parseRequiredNumber(rowRecord[fieldKey], tableName, rowKey, false, fieldName);
-        }
-        throw new Error(`[SkillRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-    }
-
-    /** 读取允许尾部空格的必填效果编号字段 */
-    private readRequiredEffectIdListField(
-        row: object,
-        fieldName: string,
-        tableName: string,
-        rowKey: string,
-    ) {
-        const rowRecord = row as { [key: string]: unknown };
-        const fieldKeyList = Object.keys(rowRecord);
-        for (let i = 0; i < fieldKeyList.length; i++) {
-            const fieldKey = fieldKeyList[i];
-            if (fieldKey.trim() !== fieldName) {
-                continue;
-            }
-
-            const rawValue = rowRecord[fieldKey];
-            if (Array.isArray(rawValue)) {
-                if (rawValue.length <= 0) {
-                    throw new Error(`[SkillRuntimeData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-                }
-
-                const effectIdList: number[] = [];
-                for (let j = 0; j < rawValue.length; j++) {
-                    const currentValue = rawValue[j];
-                    effectIdList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, true, `${fieldName}[${j}]`));
-                }
-                return effectIdList;
-            }
-
-            return [this.parseRequiredNumber(rawValue, tableName, rowKey, true, fieldName)];
         }
         throw new Error(`[SkillRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }
@@ -601,29 +639,6 @@ export class SkillRuntimeData {
             return parseLevelNumberValue(rawValue, tableName, rowKey, fieldName);
         }
         return 0;
-    }
-
-    /** 读取可选可空等级数字字段，不存在时返回 null */
-    private readOptionalNullableLevelNumberField(
-        row: object,
-        fieldName: string,
-        tableName: string,
-        rowKey: string,
-    ) {
-        const rowRecord = row as { [key: string]: unknown };
-        const fieldKeyList = Object.keys(rowRecord);
-        for (let i = 0; i < fieldKeyList.length; i++) {
-            const fieldKey = fieldKeyList[i];
-            if (fieldKey.trim() !== fieldName) {
-                continue;
-            }
-            const rawValue = rowRecord[fieldKey];
-            if (rawValue === '' || rawValue === null || rawValue === undefined) {
-                return null;
-            }
-            return parseLevelNumberValue(rawValue, tableName, rowKey, fieldName);
-        }
-        return null;
     }
 
     /** 解析必填数字字段 */
