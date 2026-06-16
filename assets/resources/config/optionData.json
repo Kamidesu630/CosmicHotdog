@@ -4,593 +4,340 @@
     "entryKey": "attack",
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_attack",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 45
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 24,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "2": {
-    "name": "攻击力",
-    "entryKey": "attack",
+    "name": "护甲",
+    "entryKey": "armor",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_attack",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 46
+    "icon": "icon/icon_battleCommon_armor",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 28,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "3": {
-    "name": "攻击力",
-    "entryKey": "attack",
+    "name": "暴击率",
+    "entryKey": "critRate",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_attack",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 47
+    "icon": "icon/icon_battleCommon_critRate",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 25,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "4": {
-    "name": "攻击力",
-    "entryKey": "attack",
+    "name": "最大生命值",
+    "entryKey": "maxHp",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_attack",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 48
+    "icon": "icon/icon_battleCommon_maxHp",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 27,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "5": {
-    "name": "攻击力",
-    "entryKey": "attack",
+    "name": "移动速度",
+    "entryKey": "moveSpeed",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_attack",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 49
+    "icon": "icon/icon_battleCommon_moveSpeed",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 29,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "6": {
-    "name": "攻击力",
-    "entryKey": "attack",
+    "name": "技能范围",
+    "entryKey": "skillRange",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_attack",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 50
+    "icon": "icon/icon_battleCommon_skillRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 32,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "7": {
-    "name": "护甲",
-    "entryKey": "armor",
+    "name": "持续时间",
+    "entryKey": "duration",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_armor",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 51
+    "icon": "icon/icon_battleCommon_duration",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 33,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "8": {
-    "name": "护甲",
-    "entryKey": "armor",
+    "name": "冷却缩减",
+    "entryKey": "cooldownReduce",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_armor",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 52
+    "icon": "icon/icon_battleCommon_cooldownReduce",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 34,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "9": {
-    "name": "护甲",
-    "entryKey": "armor",
+    "name": "弹道数量",
+    "entryKey": "projectileCount",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_armor",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 53
+    "icon": "icon/icon_battleCommon_projectileCount",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 35,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "10": {
-    "name": "护甲",
-    "entryKey": "armor",
+    "name": "经验获取",
+    "entryKey": "expGain",
     "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_armor",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 54
+    "icon": "icon/icon_battleCommon_expGain",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 39,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   },
   "11": {
-    "name": "护甲",
-    "entryKey": "armor",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_armor",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 55
-  },
-  "12": {
-    "name": "护甲",
-    "entryKey": "armor",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_armor",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 56
-  },
-  "13": {
-    "name": "暴击率",
-    "entryKey": "critRate",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_critRate",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 57
-  },
-  "14": {
-    "name": "暴击率",
-    "entryKey": "critRate",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_critRate",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 58
-  },
-  "15": {
-    "name": "暴击率",
-    "entryKey": "critRate",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_critRate",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 59
-  },
-  "16": {
-    "name": "暴击率",
-    "entryKey": "critRate",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_critRate",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 60
-  },
-  "17": {
-    "name": "暴击率",
-    "entryKey": "critRate",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_critRate",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 61
-  },
-  "18": {
-    "name": "暴击率",
-    "entryKey": "critRate",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_critRate",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 62
-  },
-  "19": {
-    "name": "最大生命值",
-    "entryKey": "maxHp",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_maxHp",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 69
-  },
-  "20": {
-    "name": "最大生命值",
-    "entryKey": "maxHp",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_maxHp",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 70
-  },
-  "21": {
-    "name": "最大生命值",
-    "entryKey": "maxHp",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_maxHp",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 71
-  },
-  "22": {
-    "name": "最大生命值",
-    "entryKey": "maxHp",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_maxHp",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 72
-  },
-  "23": {
-    "name": "最大生命值",
-    "entryKey": "maxHp",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_maxHp",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 73
-  },
-  "24": {
-    "name": "最大生命值",
-    "entryKey": "maxHp",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_maxHp",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 74
-  },
-  "25": {
-    "name": "移动速度",
-    "entryKey": "moveSpeed",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_moveSpeed",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 75
-  },
-  "26": {
-    "name": "移动速度",
-    "entryKey": "moveSpeed",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_moveSpeed",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 76
-  },
-  "27": {
-    "name": "移动速度",
-    "entryKey": "moveSpeed",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_moveSpeed",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 77
-  },
-  "28": {
-    "name": "移动速度",
-    "entryKey": "moveSpeed",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_moveSpeed",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 78
-  },
-  "29": {
-    "name": "移动速度",
-    "entryKey": "moveSpeed",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_moveSpeed",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 79
-  },
-  "30": {
-    "name": "移动速度",
-    "entryKey": "moveSpeed",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_moveSpeed",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 80
-  },
-  "31": {
-    "name": "技能范围",
-    "entryKey": "skillRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skillRange",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 93
-  },
-  "32": {
-    "name": "技能范围",
-    "entryKey": "skillRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skillRange",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 94
-  },
-  "33": {
-    "name": "技能范围",
-    "entryKey": "skillRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skillRange",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 95
-  },
-  "34": {
-    "name": "技能范围",
-    "entryKey": "skillRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skillRange",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 96
-  },
-  "35": {
-    "name": "技能范围",
-    "entryKey": "skillRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skillRange",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 97
-  },
-  "36": {
-    "name": "技能范围",
-    "entryKey": "skillRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skillRange",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 98
-  },
-  "37": {
-    "name": "持续时间",
-    "entryKey": "duration",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_duration",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 99
-  },
-  "38": {
-    "name": "持续时间",
-    "entryKey": "duration",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_duration",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 100
-  },
-  "39": {
-    "name": "持续时间",
-    "entryKey": "duration",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_duration",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 101
-  },
-  "40": {
-    "name": "持续时间",
-    "entryKey": "duration",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_duration",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 102
-  },
-  "41": {
-    "name": "持续时间",
-    "entryKey": "duration",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_duration",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 103
-  },
-  "42": {
-    "name": "持续时间",
-    "entryKey": "duration",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_duration",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 104
-  },
-  "43": {
-    "name": "冷却缩减",
-    "entryKey": "cooldownReduce",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_cooldownReduce",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 105
-  },
-  "44": {
-    "name": "冷却缩减",
-    "entryKey": "cooldownReduce",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_cooldownReduce",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 106
-  },
-  "45": {
-    "name": "冷却缩减",
-    "entryKey": "cooldownReduce",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_cooldownReduce",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 107
-  },
-  "46": {
-    "name": "冷却缩减",
-    "entryKey": "cooldownReduce",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_cooldownReduce",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 108
-  },
-  "47": {
-    "name": "冷却缩减",
-    "entryKey": "cooldownReduce",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_cooldownReduce",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 109
-  },
-  "48": {
-    "name": "冷却缩减",
-    "entryKey": "cooldownReduce",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_cooldownReduce",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 110
-  },
-  "49": {
-    "name": "弹道数量",
-    "entryKey": "projectileCount",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_projectileCount",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 111
-  },
-  "50": {
-    "name": "弹道数量",
-    "entryKey": "projectileCount",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_projectileCount",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 112
-  },
-  "51": {
-    "name": "弹道数量",
-    "entryKey": "projectileCount",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_projectileCount",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 113
-  },
-  "52": {
-    "name": "弹道数量",
-    "entryKey": "projectileCount",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_projectileCount",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 114
-  },
-  "53": {
-    "name": "弹道数量",
-    "entryKey": "projectileCount",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_projectileCount",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 115
-  },
-  "54": {
-    "name": "弹道数量",
-    "entryKey": "projectileCount",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_projectileCount",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 116
-  },
-  "55": {
-    "name": "经验获取",
-    "entryKey": "expGain",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_expGain",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 117
-  },
-  "56": {
-    "name": "经验获取",
-    "entryKey": "expGain",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_expGain",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 118
-  },
-  "57": {
-    "name": "经验获取",
-    "entryKey": "expGain",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_expGain",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 119
-  },
-  "58": {
-    "name": "经验获取",
-    "entryKey": "expGain",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_expGain",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 120
-  },
-  "59": {
-    "name": "经验获取",
-    "entryKey": "expGain",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_expGain",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 121
-  },
-  "60": {
-    "name": "经验获取",
-    "entryKey": "expGain",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_expGain",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 122
-  },
-  "61": {
     "name": "拾取范围",
     "entryKey": "pickupRange",
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_pickupRange",
-    "level": 1,
-    "weight": 100,
-    "effectPoolId": 123
-  },
-  "62": {
-    "name": "拾取范围",
-    "entryKey": "pickupRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_pickupRange",
-    "level": 2,
-    "weight": 100,
-    "effectPoolId": 124
-  },
-  "63": {
-    "name": "拾取范围",
-    "entryKey": "pickupRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_pickupRange",
-    "level": 3,
-    "weight": 100,
-    "effectPoolId": 125
-  },
-  "64": {
-    "name": "拾取范围",
-    "entryKey": "pickupRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_pickupRange",
-    "level": 4,
-    "weight": 100,
-    "effectPoolId": 126
-  },
-  "65": {
-    "name": "拾取范围",
-    "entryKey": "pickupRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_pickupRange",
-    "level": 5,
-    "weight": 100,
-    "effectPoolId": 127
-  },
-  "66": {
-    "name": "拾取范围",
-    "entryKey": "pickupRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_pickupRange",
-    "level": 6,
-    "weight": 100,
-    "effectPoolId": 128
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 40,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   }
 }

@@ -6,7 +6,9 @@
     "icon": "icon/gold",
     "prefab": "prefab/common/gold",
     "itemType": "currency",
-    "effectPoolId ": 1,
+    "effectId ": [
+      1
+    ],
     "quality": 1,
     "stackLimit": 999999
   },
@@ -17,7 +19,7 @@
     "icon": "icon/exp",
     "prefab": "prefab/common/exp",
     "itemType": "exp",
-    "effectPoolId ": 2,
+    "effectId ": 2,
     "quality": 1,
     "stackLimit": 999999
   }

@@ -12,14 +12,6 @@ interface EffectRow {
     duration: number;
 }
 
-/** 效果池原始配置 */
-interface EffectPoolRow {
-    /** 效果名称 */
-    name: string;
-    /** 效果编号 */
-    effectId: number;
-}
-
 /** 效果运行时数据
  * - `effectId`：效果编号
  * - `name`：效果名称
@@ -49,9 +41,6 @@ export class EffectRuntimeData {
 
     /** 效果运行时索引 */
     private _effectRuntimeMap: Map<number, EffectRuntime> = new Map();
-
-    /** 效果池运行时索引 */
-    private _effectPoolRuntimeMap: Map<number, EffectRuntime[]> = new Map();
 
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
@@ -91,26 +80,6 @@ export class EffectRuntimeData {
     }
 
     /**
-     * 获取效果池运行时数据
-     * @param effectPoolId 效果池编号，对应 effectPoolData 表中的 effectPoolId
-     * @returns EffectRuntime[] 效果池运行时列表
-     * - 每一项都是单条 EffectRuntime 效果结构
-     * - 列表顺序与 effectPoolData 配表顺序一致
-     */
-    public getEffectPoolRuntime(effectPoolId: number) {
-        this.ensureReady();
-
-        /** 安全效果池编号 */
-        const safeEffectPoolId = effectPoolId | 0;
-        /** 目标效果池运行时数据 */
-        const effectPoolRuntime = this._effectPoolRuntimeMap.get(safeEffectPoolId);
-        if (!effectPoolRuntime) {
-            throw new Error(`[EffectRuntimeData] 效果池运行时数据不存在: effectPoolId=${safeEffectPoolId}`);
-        }
-        return effectPoolRuntime;
-    }
-
-    /**
      * 获取全部效果运行时索引
      * @returns Map<number, EffectRuntime>
      * - key：效果编号 effectId
@@ -121,26 +90,12 @@ export class EffectRuntimeData {
         return this._effectRuntimeMap;
     }
 
-    /**
-     * 获取全部效果池运行时索引
-     * @returns Map<number, EffectRuntime[]>
-     * - key：效果池编号 effectPoolId
-     * - value：EffectRuntime[] 效果列表
-     */
-    public get effectPoolRuntimeMap() {
-        this.ensureReady();
-        return this._effectPoolRuntimeMap;
-    }
-
     /** 构建完整运行时缓存 */
     private buildRuntimeData() {
         /** 效果原始配置表 */
         const effectTable = this._dataConfig.getTable<Record<string, EffectRow>>('effectData');
-        /** 效果池原始配置表 */
-        const effectPoolTable = this._dataConfig.getTable<Record<string, EffectPoolRow>>('effectPoolData');
 
         this._effectRuntimeMap = this.buildEffectRuntimeMap(effectTable);
-        this._effectPoolRuntimeMap = this.buildEffectPoolRuntimeMap(effectPoolTable, this._effectRuntimeMap);
     }
 
     /** 构建效果运行时索引 */
@@ -166,63 +121,6 @@ export class EffectRuntimeData {
             });
         }
         return effectRuntimeMap;
-    }
-
-    /** 构建效果池运行时索引 */
-    private buildEffectPoolRuntimeMap(
-        effectPoolTable: Record<string, EffectPoolRow>,
-        effectRuntimeMap: Map<number, EffectRuntime>,
-    ) {
-        /** 效果池运行时索引 */
-        const effectPoolRuntimeMap: Map<number, EffectRuntime[]> = new Map();
-        /** 效果池配置键列表 */
-        const effectPoolRowKeyList = Object.keys(effectPoolTable);
-        for (let i = 0; i < effectPoolRowKeyList.length; i++) {
-            /** 效果池配置键 */
-            const effectPoolRowKey = effectPoolRowKeyList[i];
-            /** 效果池配置 */
-            const effectPoolRow = effectPoolTable[effectPoolRowKey];
-            /** 效果池编号 */
-            const effectPoolId = this.readRequiredNumberField(effectPoolRow, 'effectPoolId', 'effectPoolData', effectPoolRowKey);
-            /** 效果编号 */
-            const effectId = this.parseRequiredNumber(effectPoolRow.effectId, 'effectPoolData', effectPoolRowKey, true);
-            /** 目标效果运行时数据 */
-            const effectRuntime = effectRuntimeMap.get(effectId);
-            if (!effectRuntime) {
-                throw new Error(`[EffectRuntimeData] 效果不存在: table=effectPoolData, row=${effectPoolRowKey}, effectId=${effectId}`);
-            }
-
-            let effectRuntimeList = effectPoolRuntimeMap.get(effectPoolId);
-            if (!effectRuntimeList) {
-                effectRuntimeList = [];
-                effectPoolRuntimeMap.set(effectPoolId, effectRuntimeList);
-            }
-
-            effectRuntimeList.push(effectRuntime);
-        }
-        return effectPoolRuntimeMap;
-    }
-
-    /** 读取允许存在尾部空格的必填数字字段 */
-    private readRequiredNumberField(
-        row: object,
-        fieldName: string,
-        tableName: string,
-        rowKey: string,
-    ) {
-        /** 行数据键值对象 */
-        const rowRecord = row as { [key: string]: unknown };
-        /** 字段键列表 */
-        const fieldKeyList = Object.keys(rowRecord);
-        for (let i = 0; i < fieldKeyList.length; i++) {
-            /** 当前字段键 */
-            const fieldKey = fieldKeyList[i];
-            if (fieldKey.trim() !== fieldName) {
-                continue;
-            }
-            return this.parseRequiredNumber(rowRecord[fieldKey], tableName, rowKey, false, fieldName);
-        }
-        throw new Error(`[EffectRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }
 
     /** 解析必填数字字段 */

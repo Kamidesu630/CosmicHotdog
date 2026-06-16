@@ -15,6 +15,8 @@ interface ItemRow {
     prefab: string;
     /** 物品类型 */
     itemType: string;
+    /** 效果编号，支持单值或数组 */
+    effectId: number | number[];
     /** 品质 */
     quality: number;
     /** 堆叠上限 */
@@ -51,8 +53,8 @@ export interface ItemRuntime {
     prefab: string;
     /** 物品类型 */
     itemType: string;
-    /** 效果池编号 */
-    effectPoolId: number;
+    /** 效果编号列表 */
+    effectIdList: number[];
     /** 品质 */
     quality: number;
     /** 堆叠上限 */
@@ -212,10 +214,10 @@ export class ItemRuntimeData {
         const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('itemData');
         /** 掉落池原始配置表 */
         const dropPoolItemTable = this._dataConfig.getTable<Record<string, DropPoolItemRow>>('dropPoolItemData');
-        /** 效果池运行时索引 */
-        const effectPoolRuntimeMap = this._effectRuntimeData.effectPoolRuntimeMap;
+        /** 效果运行时索引 */
+        const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
 
-        this._itemRuntimeMap = this.buildItemRuntimeMap(itemTable, effectPoolRuntimeMap);
+        this._itemRuntimeMap = this.buildItemRuntimeMap(itemTable, effectRuntimeMap);
         this._dropPoolRuntimeMap = this.buildDropPoolRuntimeMap(dropPoolItemTable, this._itemRuntimeMap);
         this._itemIdListByTypeMap = this.buildItemIdListByTypeMap(this._itemRuntimeMap);
     }
@@ -223,7 +225,7 @@ export class ItemRuntimeData {
     /** 构建物品运行时索引 */
     private buildItemRuntimeMap(
         itemTable: Record<string, ItemRow>,
-        effectPoolRuntimeMap: Map<number, EffectRuntime[]>,
+        effectRuntimeMap: Map<number, EffectRuntime>,
     ) {
         /** 物品运行时索引 */
         const itemRuntimeMap: Map<number, ItemRuntime> = new Map();
@@ -236,12 +238,19 @@ export class ItemRuntimeData {
             const itemRow = itemTable[itemRowKey];
             /** 物品编号 */
             const itemId = this.parseRequiredNumber(itemRowKey, 'itemData', itemRowKey, true);
-            /** 效果池编号 */
-            const effectPoolId = this.readRequiredNumberField(itemRow, 'effectPoolId', 'itemData', itemRowKey);
+            /** 效果编号列表 */
+            const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'itemData', itemRowKey);
             /** 目标效果列表 */
-            const effectRuntimeList = effectPoolRuntimeMap.get(effectPoolId);
-            if (!effectRuntimeList) {
-                throw new Error(`[ItemRuntimeData] 物品效果池不存在: table=itemData, row=${itemRowKey}, effectPoolId=${effectPoolId}`);
+            const effectRuntimeList: EffectRuntime[] = [];
+            for (let j = 0; j < effectIdList.length; j++) {
+                /** 当前效果编号 */
+                const effectId = effectIdList[j];
+                /** 当前效果运行时数据 */
+                const effectRuntime = effectRuntimeMap.get(effectId);
+                if (!effectRuntime) {
+                    throw new Error(`[ItemRuntimeData] 物品效果不存在: table=itemData, row=${itemRowKey}, effectId=${effectId}`);
+                }
+                effectRuntimeList.push(effectRuntime);
             }
 
             itemRuntimeMap.set(itemId, {
@@ -252,7 +261,7 @@ export class ItemRuntimeData {
                 icon: String(itemRow.icon),
                 prefab: String(itemRow.prefab),
                 itemType: String(itemRow.itemType),
-                effectPoolId: effectPoolId,
+                effectIdList: effectIdList,
                 quality: Number(itemRow.quality),
                 stackLimit: Number(itemRow.stackLimit),
                 effectList: effectRuntimeList,
@@ -361,8 +370,8 @@ export class ItemRuntimeData {
         return numberValue | 0;
     }
 
-    /** 读取允许存在尾部空格的必填数字字段 */
-    private readRequiredNumberField(
+    /** 读取允许存在尾部空格的必填效果编号字段 */
+    private readRequiredEffectIdListField(
         row: object,
         fieldName: string,
         tableName: string,
@@ -378,7 +387,24 @@ export class ItemRuntimeData {
             if (fieldKey.trim() !== fieldName) {
                 continue;
             }
-            return this.parseRequiredNumber(rowRecord[fieldKey], tableName, rowKey, false, fieldName);
+            /** 原始效果字段 */
+            const rawValue = rowRecord[fieldKey];
+            if (Array.isArray(rawValue)) {
+                if (rawValue.length <= 0) {
+                    throw new Error(`[ItemRuntimeData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+                }
+
+                /** 效果编号列表 */
+                const effectIdList: number[] = [];
+                for (let j = 0; j < rawValue.length; j++) {
+                    /** 当前数组项 */
+                    const currentValue = rawValue[j];
+                    effectIdList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, true, `${fieldName}[${j}]`));
+                }
+                return effectIdList;
+            }
+
+            return [this.parseRequiredNumber(rawValue, tableName, rowKey, true, fieldName)];
         }
         throw new Error(`[ItemRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }

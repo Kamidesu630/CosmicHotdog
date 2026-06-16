@@ -7,7 +7,7 @@
     "targetKey": "self",
     "hitId": 1,
     "castId": 1,
-    "effectPoolId": 4,
+    "effectId": 3,
     "castModeId": 1,
     "targetRelation": "allyExceptSelf"
   },
@@ -23,7 +23,7 @@
     "hitId": 2,
     "castId": 2,
     "bulletId": 2,
-    "effectPoolId": 5,
+    "effectId": 4,
     "castModeId": 2,
     "targetRelation": "enemy",
     "specialSkillId": 6
@@ -40,7 +40,7 @@
     "hitId": 4,
     "castId": 2,
     "bulletId": 3,
-    "effectPoolId": 5,
+    "effectId": 4,
     "castModeId": 3,
     "targetRelation": "enemy",
     "specialSkillId": 5
@@ -53,7 +53,10 @@
     "targetKey": "self",
     "hitId": 5,
     "castId": 1,
-    "effectPoolId": 44,
+    "effectId": [
+      29,
+      34
+    ],
     "castModeId": 4,
     "targetRelation": "self"
   },
@@ -79,7 +82,7 @@
     "hitId": 6,
     "castId": 5,
     "bulletId": 5,
-    "effectPoolId": 5,
+    "effectId": 4,
     "castModeId": 5,
     "targetRelation": "enemy",
     "specialSkillId": 4
@@ -105,7 +108,7 @@
     "targetKey": "nearestEnemy",
     "hitId": 7,
     "castId": 1,
-    "effectPoolId": 5,
+    "effectId": 4,
     "castModeId": 6,
     "targetRelation": "enemy",
     "specialSkillId": 1,
@@ -134,7 +137,7 @@
     "hitId": 8,
     "castId": 6,
     "bulletId": 6,
-    "effectPoolId": 5,
+    "effectId": 4,
     "castModeId": 7,
     "targetRelation": "enemy",
     "specialSkillId": 3
@@ -154,7 +157,7 @@
     "targetKey": "nearestEnemy",
     "hitId": 3,
     "castId": 4,
-    "effectPoolId": 5,
+    "effectId": 4,
     "castModeId": 8,
     "targetRelation": "enemy",
     "specialSkillId": 2,

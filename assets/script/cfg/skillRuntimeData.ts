@@ -15,7 +15,7 @@ interface SkillRow {
     hitId: number;
     castModeId: number;
     bulletId?: number;
-    effectPoolId: number;
+    effectId: number | number[];
     bundle?: string;
     icon?: string;
     targetRelation: string;
@@ -114,7 +114,7 @@ export interface SkillRuntime {
     hitId: number;
     castModeId: number;
     bulletId: number;
-    effectPoolId: number;
+    effectIdList: number[];
     bundle: string;
     icon: string;
     damage: LevelNumberValue | null;
@@ -221,7 +221,7 @@ export class SkillRuntimeData {
         const castTable = this._dataConfig.getTable<Record<string, SkillCastRow>>('skillCastData');
         const castModeTable = this._dataConfig.getTable<Record<string, SkillCastModeRow>>('castModeData');
         const hitTable = this._dataConfig.getTable<Record<string, SkillHitRow>>('skillHitData');
-        const effectPoolRuntimeMap = this._effectRuntimeData.effectPoolRuntimeMap;
+        const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
         const specialSkillRuntimeMap = this._specialSkillRuntimeData.specialSkillRuntimeMap;
 
         this._skillCastRuntimeMap = this.buildSkillCastRuntimeMap(castTable);
@@ -232,7 +232,7 @@ export class SkillRuntimeData {
             this._skillCastRuntimeMap,
             this._skillCastModeRuntimeMap,
             this._skillHitRuntimeMap,
-            effectPoolRuntimeMap,
+            effectRuntimeMap,
             specialSkillRuntimeMap,
         );
     }
@@ -340,7 +340,7 @@ export class SkillRuntimeData {
         castRuntimeMap: Map<number, SkillCastRuntime>,
         castModeRuntimeMap: Map<number, SkillCastModeRuntime>,
         hitRuntimeMap: Map<number, SkillHitRuntime>,
-        effectPoolRuntimeMap: Map<number, EffectRuntime[]>,
+        effectRuntimeMap: Map<number, EffectRuntime>,
         specialSkillRuntimeMap: Map<number, unknown>,
     ) {
         const skillRuntimeMap: Map<number, SkillRuntime> = new Map();
@@ -358,7 +358,7 @@ export class SkillRuntimeData {
             const hitId = this.readRequiredNumberField(skillRow, 'hitId', 'skillData', skillRowKey);
             const castModeId = this.readRequiredNumberField(skillRow, 'castModeId', 'skillData', skillRowKey);
             const bulletId = this.readOptionalNumberField(skillRow, 'bulletId', 'skillData', skillRowKey);
-            const effectPoolId = this.readRequiredNumberField(skillRow, 'effectPoolId', 'skillData', skillRowKey);
+            const effectIdList = this.readRequiredEffectIdListField(skillRow, 'effectId', 'skillData', skillRowKey);
             const bundle = this.readOptionalStringField(skillRow, 'bundle', 'skillData', skillRowKey);
             const icon = this.readOptionalStringField(skillRow, 'icon', 'skillData', skillRowKey);
             const targetRelation = this.readRequiredStringField(skillRow, 'targetRelation', 'skillData', skillRowKey);
@@ -389,9 +389,14 @@ export class SkillRuntimeData {
                 throw new Error(`[SkillRuntimeData] 技能命中配置不存在: table=skillData, row=${skillRowKey}, hitId=${hitId}`);
             }
 
-            const effectRuntimeList = effectPoolRuntimeMap.get(effectPoolId);
-            if (!effectRuntimeList) {
-                throw new Error(`[SkillRuntimeData] 技能效果池不存在: table=skillData, row=${skillRowKey}, effectPoolId=${effectPoolId}`);
+            const effectRuntimeList: EffectRuntime[] = [];
+            for (let j = 0; j < effectIdList.length; j++) {
+                const effectId = effectIdList[j];
+                const effectRuntime = effectRuntimeMap.get(effectId);
+                if (!effectRuntime) {
+                    throw new Error(`[SkillRuntimeData] 技能效果不存在: table=skillData, row=${skillRowKey}, effectId=${effectId}`);
+                }
+                effectRuntimeList.push(effectRuntime);
             }
             if (specialSkillId > 0 && !specialSkillRuntimeMap.has(specialSkillId)) {
                 throw new Error(`[SkillRuntimeData] 特殊技能配置不存在: table=skillData, row=${skillRowKey}, specialSkillId=${specialSkillId}`);
@@ -405,7 +410,7 @@ export class SkillRuntimeData {
                 hitId: hitId,
                 castModeId: castModeId,
                 bulletId: bulletId,
-                effectPoolId: effectPoolId,
+                effectIdList: effectIdList,
                 bundle: bundle,
                 icon: icon,
                 damage: damage,
@@ -441,6 +446,40 @@ export class SkillRuntimeData {
                 continue;
             }
             return this.parseRequiredNumber(rowRecord[fieldKey], tableName, rowKey, false, fieldName);
+        }
+        throw new Error(`[SkillRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+    }
+
+    /** 读取允许尾部空格的必填效果编号字段 */
+    private readRequiredEffectIdListField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        const rowRecord = row as { [key: string]: unknown };
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+
+            const rawValue = rowRecord[fieldKey];
+            if (Array.isArray(rawValue)) {
+                if (rawValue.length <= 0) {
+                    throw new Error(`[SkillRuntimeData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+                }
+
+                const effectIdList: number[] = [];
+                for (let j = 0; j < rawValue.length; j++) {
+                    const currentValue = rawValue[j];
+                    effectIdList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, true, `${fieldName}[${j}]`));
+                }
+                return effectIdList;
+            }
+
+            return [this.parseRequiredNumber(rawValue, tableName, rowKey, true, fieldName)];
         }
         throw new Error(`[SkillRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }
