@@ -9,6 +9,9 @@ import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillT
 
 /** 连锁闪电特殊技能执行器 */
 export class ChainLightning {
+    /** 连锁闪电施法闪光对象池键 */
+    private static readonly CAST_LIGHT_POOL_KEY = 'light';
+
     /** 当前跳点坐标缓存 */
     private _currentTargetWorldPosition: Vec3 = new Vec3();
 
@@ -34,6 +37,7 @@ export class ChainLightning {
         specialSkillRuntime: SpecialSkillRuntime,
     ) {
         const baseEffectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
+        await this.playCastLightEffect();
         /** 首个命中目标 */
         const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
         if (firstTargetNode === null) {
@@ -312,6 +316,32 @@ export class ChainLightning {
         setTimeout(() => {
             if (effectNode.isValid) {
                 effectNode.destroy();
+            }
+        }, Math.max(1, Math.ceil(lifeSeconds * 1000)));
+    }
+
+    /** 播放施法瞬间闪光特效 */
+    private async playCastLightEffect() {
+        /** 玩家特效挂点 */
+        const effectRootNode = app.combatData.heroData.effectNode;
+        if (effectRootNode === null) {
+            throw new Error('[ChainLightning] 玩家闪电挂点 effectNode 未初始化');
+        }
+
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            ChainLightning.CAST_LIGHT_POOL_KEY,
+            null,
+            effectRootNode,
+        );
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setPosition(0, 0, 0);
+        effectNode.setScale(1, 1, 1);
+
+        const lifeSeconds = this.playEffectAnimation(effectNode);
+        setTimeout(() => {
+            if (effectNode.isValid) {
+                app.objectPoolManager.recycle(ChainLightning.CAST_LIGHT_POOL_KEY, effectNode);
             }
         }, Math.max(1, Math.ceil(lifeSeconds * 1000)));
     }
