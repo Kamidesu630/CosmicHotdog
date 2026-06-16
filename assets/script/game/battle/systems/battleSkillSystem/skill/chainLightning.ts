@@ -12,6 +12,9 @@ export class ChainLightning {
     /** 连锁闪电施法闪光对象池键 */
     private static readonly CAST_LIGHT_POOL_KEY = 'light';
 
+    /** 连锁闪电施法闪光对象池注册任务 */
+    private static _castLightPoolRegisterTask: Promise<void> | null = null;
+
     /** 当前跳点坐标缓存 */
     private _currentTargetWorldPosition: Vec3 = new Vec3();
 
@@ -37,6 +40,7 @@ export class ChainLightning {
         specialSkillRuntime: SpecialSkillRuntime,
     ) {
         const baseEffectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
+        await this.ensureCastLightPoolRegistered();
         await this.playCastLightEffect();
         /** 首个命中目标 */
         const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
@@ -318,6 +322,20 @@ export class ChainLightning {
                 effectNode.destroy();
             }
         }, Math.max(1, Math.ceil(lifeSeconds * 1000)));
+    }
+
+    /** 确保施法闪光对象池已经完成注册 */
+    private async ensureCastLightPoolRegistered() {
+        if (ChainLightning._castLightPoolRegisterTask === null) {
+            ChainLightning._castLightPoolRegisterTask = app.objectPoolManager.registerConfigByPath(
+                ChainLightning.CAST_LIGHT_POOL_KEY,
+                'prefab/light',
+                1,
+                9999,
+                'skillEffect',
+            );
+        }
+        await ChainLightning._castLightPoolRegisterTask;
     }
 
     /** 播放施法瞬间闪光特效 */

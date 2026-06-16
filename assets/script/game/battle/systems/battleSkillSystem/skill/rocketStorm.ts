@@ -1,4 +1,4 @@
-import { Vec3 } from 'cc';
+import { Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { SpecialSkillRuntime } from '../../../../../cfg/specialSkillRuntimeData';
 import {
@@ -8,9 +8,27 @@ import {
 } from '../battleSkillTypes';
 
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
+const FOLLOWER_DRONE_POOL_KEY = 'followerDrone';
+const FOLLOWER_DRONE_PREFAB_PATH = 'prefab/followerDrone';
+const FOLLOWER_DRONE_BUNDLE = 'skillEffect';
+const FOLLOWER_DRONE_IN_ANIM = 'followerDroneIn';
+const FOLLOWER_DRONE_FLY_ANIM = 'followerDroneFly';
+const FOLLOWER_DRONE_OUT_ANIM = 'followerDroneOut';
+
+interface FollowerDroneRuntime {
+    /** 无人机根节点 */
+    droneNode: Node;
+    /** 无人机发射挂点 */
+    imgNode: Node;
+    /** 无人机动画组件 */
+    animation: Animation;
+}
 
 /** 火箭风暴特殊投射物几何执行器 */
 export class RocketStorm {
+    /** 跟随无人机对象池注册任务 */
+    private static _poolRegisterTask: Promise<void> | null = null;
+
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
 
@@ -25,6 +43,9 @@ export class RocketStorm {
 
     /** 单发结果缓存 */
     private _projectileResult: BattleSkillSpecialProjectileResult;
+
+    /** 当前活跃无人机索引 */
+    private _followerDroneRuntimeMap: Map<string, FollowerDroneRuntime> = new Map();
 
     constructor() {
         this._projectileResult = {
@@ -52,7 +73,7 @@ export class RocketStorm {
             throw new Error(`[RocketStorm] 火箭风暴随机落点半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, spawnRadius=${spawnRadius}`);
         }
 
-        this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
+        this.readProjectileSpawnWorldPosition(skillSource, this._casterWorldPosition);
         this.readTargetCenterWorldPosition(skillSource, castResult, this._targetCenterWorldPosition);
         this.sampleRandomPointInCircle(
             this._targetCenterWorldPosition,
@@ -70,6 +91,61 @@ export class RocketStorm {
         return this._projectileResult;
     }
 
+    /** 技能开始时挂载跟随无人机 */
+    public async onCastStart(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ) {
+        void castResult;
+        void specialSkillRuntime;
+
+        const cachedRuntime = this._followerDroneRuntimeMap.get(skillSource.sourceKey);
+        if (cachedRuntime !== undefined) {
+            await this.recycleFollowerDrone(skillSource.sourceKey);
+        }
+
+        await this.ensureFollowerDronePoolRegistered();
+
+        /** 玩家特效挂点 */
+        const effectRootNode = app.combatData.heroData.effectNode;
+        if (effectRootNode === null) {
+            throw new Error('[RocketStorm] 玩家无人机挂点 effectNode 未初始化');
+        }
+
+        const droneNode = await app.objectPoolManager.spawnAndInit(
+            FOLLOWER_DRONE_POOL_KEY,
+            null,
+            effectRootNode,
+        );
+        droneNode.active = true;
+        droneNode.angle = 0;
+        droneNode.setPosition(0, 0, 0);
+        droneNode.setScale(1, 1, 1);
+
+        const imgNode = droneNode.getChildByName('img') as Node;
+        const animation = imgNode.getComponent(Animation) as Animation;
+        this._followerDroneRuntimeMap.set(skillSource.sourceKey, {
+            droneNode: droneNode,
+            imgNode: imgNode,
+            animation: animation,
+        });
+
+        await this.playAnimationAndWait(animation, FOLLOWER_DRONE_IN_ANIM);
+        animation.play(FOLLOWER_DRONE_FLY_ANIM);
+    }
+
+    /** 技能结束时播放退场并回收跟随无人机 */
+    public async onCastEnd(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ) {
+        void castResult;
+        void specialSkillRuntime;
+        await this.recycleFollowerDrone(skillSource.sourceKey);
+    }
+
     /** 读取施法者世界坐标 */
     private readCasterWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
@@ -82,6 +158,15 @@ export class RocketStorm {
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);
+    }
+
+    /** 读取当前导弹发射世界坐标 */
+    private readProjectileSpawnWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
+        const droneRuntime = this._followerDroneRuntimeMap.get(skillSource.sourceKey);
+        if (droneRuntime === undefined) {
+            throw new Error(`[RocketStorm] 火箭风暴无人机未创建: skillId=${skillSource.skillRuntime.skillId}, sourceKey=${skillSource.sourceKey}`);
+        }
+        droneRuntime.imgNode.getWorldPosition(out);
     }
 
     /** 读取本发导弹的目标中心坐标，无敌人时回退到施法者自身 */
@@ -129,5 +214,45 @@ export class RocketStorm {
     private buildRandomDirection(projectileIndex: number, waveIndex: number, out: Vec3) {
         const randomAngle = Math.random() * FULL_CIRCLE_RADIAN + projectileIndex * 0.19 + waveIndex * 0.29;
         out.set(Math.cos(randomAngle), Math.sin(randomAngle), 0);
+    }
+
+    /** 确保跟随无人机对象池已经注册 */
+    private async ensureFollowerDronePoolRegistered() {
+        if (RocketStorm._poolRegisterTask === null) {
+            RocketStorm._poolRegisterTask = app.objectPoolManager.registerConfigByPath(
+                FOLLOWER_DRONE_POOL_KEY,
+                FOLLOWER_DRONE_PREFAB_PATH,
+                1,
+                9999,
+                FOLLOWER_DRONE_BUNDLE,
+            );
+        }
+        await RocketStorm._poolRegisterTask;
+    }
+
+    /** 播放指定动画并等待播放结束 */
+    private playAnimationAndWait(animation: Animation, clipName: string) {
+        return new Promise<void>((resolve) => {
+            const onFinished = () => {
+                animation.off(Animation.EventType.FINISHED, onFinished);
+                resolve();
+            };
+            animation.on(Animation.EventType.FINISHED, onFinished);
+            animation.play(clipName);
+        });
+    }
+
+    /** 播放退场动画并回收无人机 */
+    private async recycleFollowerDrone(sourceKey: string) {
+        const droneRuntime = this._followerDroneRuntimeMap.get(sourceKey);
+        if (droneRuntime === undefined) {
+            return;
+        }
+
+        this._followerDroneRuntimeMap.delete(sourceKey);
+        await this.playAnimationAndWait(droneRuntime.animation, FOLLOWER_DRONE_OUT_ANIM);
+        if (droneRuntime.droneNode.isValid) {
+            app.objectPoolManager.recycle(FOLLOWER_DRONE_POOL_KEY, droneRuntime.droneNode);
+        }
     }
 }

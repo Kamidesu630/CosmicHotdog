@@ -39,6 +39,20 @@ interface SpecialSkillExecutor {
 
 /** 特殊投射物单发执行器接口 */
 interface SpecialProjectileExecutor {
+    /** 技能整体开始前的表现入口 */
+    onCastStart?(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ): Promise<void>;
+
+    /** 技能整体结束后的表现入口 */
+    onCastEnd?(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ): Promise<void>;
+
     /** 构建单发投射物几何结果 */
     buildProjectileResult(
         skillSource: BattleSkillSourceRuntime,
@@ -399,7 +413,18 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 执行投射物技能 */
     private async castProjectileSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        await this._projectileCaster.castSkill(skillSource, castResult);
+        const specialProjectileExecutor = this.getSpecialProjectileExecutor(skillSource);
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        try {
+            if (specialProjectileExecutor !== null && specialSkillRuntime !== null && specialProjectileExecutor.onCastStart !== undefined) {
+                await specialProjectileExecutor.onCastStart(skillSource, castResult, specialSkillRuntime);
+            }
+            await this._projectileCaster.castSkill(skillSource, castResult);
+        } finally {
+            if (specialProjectileExecutor !== null && specialSkillRuntime !== null && specialProjectileExecutor.onCastEnd !== undefined) {
+                await specialProjectileExecutor.onCastEnd(skillSource, castResult, specialSkillRuntime);
+            }
+        }
     }
 
     /** 构建特殊投射物单发几何结果 */
@@ -409,14 +434,13 @@ export class BattleSkillSystem extends BaseWindow {
         projectileIndex: number,
         waveIndex: number,
     ) {
-        const specialSkillId = skillSource.skillRuntime.specialSkillId | 0;
-        if (specialSkillId <= 0) {
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        if (specialSkillRuntime === null) {
             return null;
         }
 
-        const specialSkillRuntime = app.specialSkillRuntimeData.getSpecialSkillRuntime(specialSkillId);
-        const specialProjectileExecutor = this._specialProjectileExecutorMap.get(specialSkillRuntime.scriptName);
-        if (!specialProjectileExecutor) {
+        const specialProjectileExecutor = this.getSpecialProjectileExecutor(skillSource);
+        if (specialProjectileExecutor === null) {
             return null;
         }
 
@@ -427,6 +451,29 @@ export class BattleSkillSystem extends BaseWindow {
             projectileIndex,
             waveIndex,
         );
+    }
+
+    /** 获取技能特殊投射物执行器 */
+    private getSpecialProjectileExecutor(skillSource: BattleSkillSourceRuntime) {
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        if (specialSkillRuntime === null) {
+            return null;
+        }
+
+        const specialProjectileExecutor = this._specialProjectileExecutorMap.get(specialSkillRuntime.scriptName);
+        if (specialProjectileExecutor === undefined) {
+            return null;
+        }
+        return specialProjectileExecutor;
+    }
+
+    /** 获取技能特殊运行时数据 */
+    private getSkillSpecialRuntime(skillSource: BattleSkillSourceRuntime) {
+        const specialSkillId = skillSource.skillRuntime.specialSkillId | 0;
+        if (specialSkillId <= 0) {
+            return null;
+        }
+        return app.specialSkillRuntimeData.getSpecialSkillRuntime(specialSkillId);
     }
 
     /** 执行持续伤害技能 */
