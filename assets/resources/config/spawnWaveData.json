@@ -2,105 +2,157 @@
   "1": {
     "stageId": 1,
     "wave": 1,
-    "interval": 5,
-    "spawnType": "normal",
-    "count": 20,
-    "poolGroupId": 1
+    "startTime": 5,
+    "enemyId": [
+      1,
+      2
+    ],
+    "count": [
+      20,
+      10
+    ],
+    "duration": 5,
+    "baseMultiplier": 1
   },
   "2": {
     "stageId": 1,
-    "wave": 1,
-    "interval": 5,
-    "spawnType": "normal",
-    "count": 20,
-    "poolGroupId": 3
+    "wave": 2,
+    "startTime": 20,
+    "enemyId": [
+      1,
+      2
+    ],
+    "count": [
+      30,
+      10
+    ],
+    "duration": 5,
+    "baseMultiplier": 1.2
   },
   "3": {
     "stageId": 1,
-    "wave": 2,
-    "interval": 15,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
+    "wave": 3,
+    "startTime": 40,
+    "enemyId": [
+      1,
+      2,
+      3
+    ],
+    "count": [
+      30,
+      10,
+      1
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.4
   },
   "4": {
     "stageId": 1,
-    "wave": 3,
-    "interval": 20,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
+    "wave": 4,
+    "startTime": 60,
+    "enemyId": [
+      1,
+      2
+    ],
+    "count": [
+      30,
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.6
   },
   "5": {
     "stageId": 1,
-    "wave": 3,
-    "interval": 20,
-    "spawnType": "elite",
-    "count": 1,
-    "poolGroupId": 2
+    "wave": 5,
+    "startTime": 80,
+    "enemyId": [
+      1,
+      2
+    ],
+    "count": [
+      40,
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.8
   },
   "6": {
     "stageId": 1,
-    "wave": 4,
-    "interval": 20,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
+    "wave": 6,
+    "startTime": 100,
+    "enemyId": [
+      1,
+      2
+    ],
+    "count": [
+      50,
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.9999999999999998
   },
   "7": {
     "stageId": 1,
-    "wave": 5,
-    "interval": 20,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
+    "wave": 7,
+    "startTime": 120,
+    "enemyId": [
+      1,
+      2,
+      3
+    ],
+    "count": [
+      30,
+      20,
+      1
+    ],
+    "duration": 20,
+    "baseMultiplier": 2.1999999999999997
   },
   "8": {
     "stageId": 1,
-    "wave": 6,
-    "interval": 20,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
+    "wave": 8,
+    "startTime": 150,
+    "enemyId": [
+      1,
+      2
+    ],
+    "count": [
+      30,
+      30
+    ],
+    "duration": 20,
+    "baseMultiplier": 2.3999999999999995
   },
   "9": {
     "stageId": 1,
-    "wave": 7,
-    "interval": 20,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
+    "wave": 9,
+    "startTime": 180,
+    "enemyId": [
+      1,
+      2
+    ],
+    "count": [
+      50,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 2.5999999999999996
   },
   "10": {
     "stageId": 1,
-    "wave": 7,
-    "interval": 20,
-    "spawnType": "elite",
-    "count": 1,
-    "poolGroupId": 2
-  },
-  "11": {
-    "stageId": 1,
-    "wave": 8,
-    "interval": 20,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
-  },
-  "12": {
-    "stageId": 1,
-    "wave": 9,
-    "interval": 20,
-    "spawnType": "normal",
-    "count": 30,
-    "poolGroupId": 1
-  },
-  "13": {
-    "stageId": 1,
     "wave": 10,
-    "interval": 60,
-    "spawnType": "boss",
-    "count": 1,
-    "poolGroupId": 2
+    "startTime": 200,
+    "enemyId": [
+      1,
+      2,
+      3
+    ],
+    "count": [
+      30,
+      20,
+      5
+    ],
+    "duration": 20,
+    "baseMultiplier": 2.8
   }
 }

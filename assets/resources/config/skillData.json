@@ -4,7 +4,7 @@
     "isUpgrade": false,
     "triggerKey": "activeCast",
     "triggerValue": 0.5,
-    "skillEffectId": 8,
+    "skillEffectId": 3,
     "targetKey": "self",
     "hitId": 1,
     "castId": 1,

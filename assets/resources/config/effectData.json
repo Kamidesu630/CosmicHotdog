@@ -250,17 +250,5 @@
     "effectKey": "addShotCountPct",
     "value": 0,
     "duration": 0
-  },
-  "43": {
-    "name": "移动速度（百分比）",
-    "effectKey": "addMoveSpeedPct",
-    "value": 150,
-    "duration": 2
-  },
-  "44": {
-    "name": "冷却缩减（百分比）",
-    "effectKey": "addCooldownReducePct",
-    "value": 150,
-    "duration": 2
   }
 }

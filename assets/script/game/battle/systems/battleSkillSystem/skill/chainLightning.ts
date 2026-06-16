@@ -149,6 +149,7 @@ export class ChainLightning {
             return null;
         }
         if (targetRuntime.campId === skillSource.campId) {
+            return null;
             throw new Error(`[ChainLightning] 连锁闪电首目标阵营非法: skillId=${skillSource.skillRuntime.skillId}, targetNode=${firstTargetNode.name}`);
         }
         return firstTargetNode;

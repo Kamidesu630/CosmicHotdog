@@ -58,16 +58,17 @@ export class EnemyStats extends BattleAttributeStats {
         this._isDead = false;
         this.hpUiNode = null;
         this._lastDamageCasterNode = null;
+        const baseMultiplier = this.readBaseMultiplier();
         this._baseSpeed = this.readEnemyNumber('speed');
-        this._baseMaxHealth = this.readEnemyNumber('health');
-        this._baseAttack = this.readEnemyNumber('attack');
+        this._baseMaxHealth = this.readEnemyNumber('health') * baseMultiplier;
+        this._baseAttack = this.readEnemyNumber('attack') * baseMultiplier;
         this._baseAttackInterval = this.readEnemyNumber('attackInterval');
         this._baseChaseRange = this.readEnemyNumber('chaseRange');
         this._baseAttackRange = this.readEnemyNumber('attackRange');
         this._size = this.readEnemyNumber('size');
         this._baseCritRate = this.readEnemyOptionalNumber('critRate', 0);
         this._baseCritDamage = this.readEnemyOptionalNumber('critDamage', 0);
-        this._baseArmor = this.readEnemyOptionalNumber('armor', 0);
+        this._baseArmor = this.readEnemyOptionalNumber('armor', 0) * baseMultiplier;
         this._baseSkillRange = this.readEnemyOptionalNumber('skillRange', 0);
         this._basePickupRadius = this.readEnemyOptionalNumber('pickupRadius', 0);
         this._resetBattleAttributeState();
@@ -309,6 +310,15 @@ export class EnemyStats extends BattleAttributeStats {
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
             throw new Error(`[EnemyStats] 怪物可选数值配置非法: key=${key}, enemy=${this.enemyController.enemyData.name}, value=${rawValue}`);
+        }
+        return numberValue;
+    }
+
+    /** 读取怪物基础倍率 */
+    private readBaseMultiplier() {
+        const numberValue = Number(this.enemyController.baseMultiplier);
+        if (!Number.isFinite(numberValue) || numberValue <= 0) {
+            throw new Error(`[EnemyStats] 怪物基础倍率非法: enemy=${this.enemyController.enemyData.name}, baseMultiplier=${this.enemyController.baseMultiplier}`);
         }
         return numberValue;
     }

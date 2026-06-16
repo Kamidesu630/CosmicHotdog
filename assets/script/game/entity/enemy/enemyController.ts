@@ -69,6 +69,9 @@ export class EnemyController extends BaseWindow {
     /** 单位唯一编号 */
     private _unitId: number = 0;
 
+    /** 数值基数 */
+    public baseMultiplier: number = 1;
+
     constructor() {
         super();
         this.views['enemyAnim'] = null;
@@ -83,6 +86,7 @@ export class EnemyController extends BaseWindow {
     /** 初始化各项脚本 */
     public addListener(data?: any) {
         this.enemyData = data;
+        this.baseMultiplier = this.readBaseMultiplier(data);
 
         this.respawnCount += 1;
         this.node.active = true;
@@ -220,7 +224,7 @@ export class EnemyController extends BaseWindow {
     /** 怪物回收 */
     public recycle() {
         // app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
-        app.objectPoolManager.recycle(this.enemyData.name, this.node);
+        app.objectPoolManager.recycle(this.readPoolKey(), this.node);
         this.targetLoock = false;
         this._isBusy = false;
         this._status = EnemyStatus.IDLE;
@@ -239,6 +243,28 @@ export class EnemyController extends BaseWindow {
             }
         }
         return this.getComponent(EnemyMeleeAttack) || this.node.addComponent(EnemyMeleeAttack);
+    }
+
+    /** 读取怪物基础倍率 */
+    private readBaseMultiplier(data: { [key: string]: unknown }) {
+        const rawValue = data.baseMultiplier;
+        if (rawValue === undefined || rawValue === null || rawValue === '') {
+            return 1;
+        }
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue) || numberValue <= 0) {
+            throw new Error(`[EnemyController] 怪物基础倍率非法: enemy=${data.name}, baseMultiplier=${rawValue}`);
+        }
+        return numberValue;
+    }
+
+    /** 读取怪物对象池键 */
+    private readPoolKey() {
+        const poolKey = String(this.enemyData.key).trim();
+        if (poolKey.length <= 0) {
+            throw new Error(`[EnemyController] 怪物对象池键为空: enemy=${this.enemyData.name}`);
+        }
+        return poolKey;
     }
 
 }

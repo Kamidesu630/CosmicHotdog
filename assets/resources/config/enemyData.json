@@ -8,6 +8,7 @@
     "speed": 120,
     "attack": 10,
     "attackRange": 50,
+    "armor": 15,
     "attackInterval": 1,
     "chaseRange": 99999,
     "health": 100,
@@ -16,22 +17,6 @@
     "useBulletId": 0
   },
   "2": {
-    "key": "enemy_2",
-    "name": "测试BOSS",
-    "bundle": "enemy_2",
-    "prefab": "prefab/enemy",
-    "scriptName": "EnemyController",
-    "speed": 80,
-    "attack": 50,
-    "attackRange": 100,
-    "attackInterval": 2,
-    "chaseRange": 99999,
-    "health": 300,
-    "size": 25,
-    "dropPoolId": 1,
-    "useBulletId": 0
-  },
-  "3": {
     "key": "enemy_3",
     "name": "测试远程怪物",
     "bundle": "enemy_3",
@@ -40,6 +25,7 @@
     "speed": 110,
     "attack": 10,
     "attackRange": 400,
+    "armor": 5,
     "attackInterval": 1,
     "chaseRange": 99999,
     "health": 75,
@@ -48,5 +34,22 @@
     "useBulletId": 4,
     "bulletNum": 1,
     "angle": 12
+  },
+  "3": {
+    "key": "enemy_2",
+    "name": "测试BOSS",
+    "bundle": "enemy_2",
+    "prefab": "prefab/enemy",
+    "scriptName": "EnemyController",
+    "speed": 80,
+    "attack": 50,
+    "attackRange": 100,
+    "armor": 30,
+    "attackInterval": 2,
+    "chaseRange": 99999,
+    "health": 300,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 0
   }
 }
