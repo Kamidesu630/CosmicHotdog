@@ -5,6 +5,7 @@ import { HeroWeapon } from './heroWeapon';
 import { HeroBattle } from './heroBattle';
 import { HeroMove } from './heroMove';
 import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { HeroRuntime } from '../../../cfg/heroRuntimeData';
@@ -137,6 +138,7 @@ export class HeroController extends BaseWindow {
 
         app.combatData.heroData.stats = this.heroStatsScript;
         app.combatData.heroData.effectNode = this.views['effect'];
+        this.syncCurrentSkillListFromTemplate();
         this.registerUnit();
         this.registerHeroSkill();
         this.heroWeaponScript.initUI();
@@ -160,8 +162,8 @@ export class HeroController extends BaseWindow {
 
     /** 注册英雄持有的手动技能来源 */
     private registerHeroSkill() {
-        const useSkillList = this.heroData.useSkillList;
         this._registeredSkillIdList.length = 0;
+        const useSkillList = this.readCurrentSkillList();
         for (let i = 0; i < useSkillList.length; i++) {
             const skillId = useSkillList[i];
             const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
@@ -175,6 +177,75 @@ export class HeroController extends BaseWindow {
             app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
             this._registeredSkillIdList.push(skillId);
         }
+        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+    }
+
+    /** 用英雄模板技能列表同步当前持有技能列表 */
+    private syncCurrentSkillListFromTemplate() {
+        app.combatData.heroData.currentSkillList = this.heroData.useSkillList.slice();
+    }
+
+    /** 读取当前英雄持有技能列表，为空时回退到英雄模板 */
+    private readCurrentSkillList() {
+        const currentSkillList = app.combatData.heroData.currentSkillList;
+        if (currentSkillList.length > 0) {
+            return currentSkillList;
+        }
+        this.syncCurrentSkillListFromTemplate();
+        return app.combatData.heroData.currentSkillList;
+    }
+
+    /** 新增一个英雄技能 */
+    public addHeroSkill(skillId: number) {
+        const currentSkillList = this.readCurrentSkillList();
+        for (let i = 0; i < currentSkillList.length; i++) {
+            if (currentSkillList[i] !== skillId) {
+                continue;
+            }
+            return;
+        }
+
+        const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
+        if (
+            skillRuntime.castMode !== BattleSkillCastMode.MANUAL
+            && skillRuntime.castMode !== BattleSkillCastMode.AUTO
+            && skillRuntime.castMode !== BattleSkillCastMode.PASSIVE
+        ) {
+            throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${skillId}, castMode=${skillRuntime.castMode}`);
+        }
+
+        currentSkillList.push(skillId);
+        app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
+        this._registeredSkillIdList.push(skillId);
+        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+    }
+
+    /** 移除一个英雄技能 */
+    public removeHeroSkill(skillId: number) {
+        const currentSkillList = this.readCurrentSkillList();
+        let removeSkillIndex = -1;
+        for (let i = 0; i < currentSkillList.length; i++) {
+            if (currentSkillList[i] !== skillId) {
+                continue;
+            }
+            removeSkillIndex = i;
+            break;
+        }
+        if (removeSkillIndex < 0) {
+            return;
+        }
+
+        currentSkillList.splice(removeSkillIndex, 1);
+        app.combatData.battleSkillSystem.unregisterSkillById(this.node, skillId);
+
+        for (let i = 0; i < this._registeredSkillIdList.length; i++) {
+            if (this._registeredSkillIdList[i] !== skillId) {
+                continue;
+            }
+            this._registeredSkillIdList.splice(i, 1);
+            break;
+        }
+        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
     }
 
     /** 进入攻击状态，由战斗逻辑统一请求 */

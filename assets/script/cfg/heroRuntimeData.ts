@@ -32,6 +32,8 @@ interface HeroRow {
     pickupRadius: number;
     /** 基础攻击动画速度 */
     baseAttackAnim: number;
+    /** 使用技能编号列表 */
+    useSkill?: number[];
 }
 
 /** 英雄经验原始配置 */
@@ -142,7 +144,7 @@ export class HeroRuntimeData {
      * - `speed`：英雄移动速度
      * - `health`：英雄最大生命值
      * - `useWeapon`：英雄初始武器编号
-     * - `useSkillList`：英雄初始技能编号列表，按 useSkill_1、useSkill_2 顺序整理
+     * - `useSkillList`：英雄初始技能编号列表
      * - `expGroupId`：英雄经验组编号
      * - `levelList`：当前经验组等级配置列表
      * - `levelMap`：按等级索引的等级配置
@@ -339,7 +341,7 @@ export class HeroRuntimeData {
         return heroRuntimeMap;
     }
 
-    /** 读取英雄技能编号列表，支持 useSkill_1、useSkill_2 这类动态字段 */
+    /** 读取英雄技能编号列表，优先读取 useSkill 数组字段 */
     private readUseSkillIdList(
         row: object,
         tableName: string,
@@ -347,6 +349,19 @@ export class HeroRuntimeData {
     ) {
         /** 行数据键值对对象 */
         const rowRecord = row as { [key: string]: unknown };
+        /** useSkill 原始值 */
+        const useSkillValue = rowRecord.useSkill;
+        if (Array.isArray(useSkillValue)) {
+            /** 技能编号列表 */
+            const useSkillList: number[] = [];
+            for (let i = 0; i < useSkillValue.length; i++) {
+                /** 当前技能编号 */
+                const skillId = this.parseRequiredNumber(useSkillValue[i], tableName, rowKey, true, `useSkill[${i}]`);
+                useSkillList.push(skillId);
+            }
+            return useSkillList;
+        }
+
         /** 技能字段数据列表 */
         const skillFieldList: { order: number, fieldKey: string, skillId: number }[] = [];
         /** 字段键列表 */

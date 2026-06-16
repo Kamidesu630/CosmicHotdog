@@ -109,6 +109,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
+        app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillSlot, this);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.initSkillSlot();
@@ -297,9 +298,7 @@ export class BattleCommon extends BaseWindow {
         this._isSkillSlotInitialized = true;
         this._skillSlotIconLoadVersion += 1;
         const currentIconLoadVersion = this._skillSlotIconLoadVersion;
-        const heroStats = app.combatData.heroData.stats;
-        const heroData = heroStats.heroData;
-        const manualSkillIdList = this.buildManualSkillIdList(heroData.useSkillList);
+        const manualSkillIdList = this.buildManualSkillIdList(this.readCurrentHeroSkillList());
         this.ensureSkillSlotCount(manualSkillIdList.length);
         const slotNodeList = this.getSkillSlotNodeList();
 
@@ -332,6 +331,16 @@ export class BattleCommon extends BaseWindow {
             this._skillAimController.bindSkillSlot(slotNode, skillId);
         }
         this.refreshSkillCooldown();
+    }
+
+    /** 刷新英雄技能栏 */
+    private refreshHeroSkillSlot() {
+        if (!app.combatData.heroData.stats) {
+            return;
+        }
+        this._skillAimController.destroy();
+        this._skillAimController = new BattleSkillAimController(this.refreshSkillCooldown.bind(this));
+        this.initSkillSlot();
     }
 
     /** 加载技能槽图标 */
@@ -393,6 +402,20 @@ export class BattleCommon extends BaseWindow {
         return manualSkillIdList;
     }
 
+    /** 读取当前英雄持有技能列表，为空时回退到英雄模板 */
+    private readCurrentHeroSkillList() {
+        const currentSkillList = app.combatData.heroData.currentSkillList;
+        if (currentSkillList.length > 0) {
+            return currentSkillList;
+        }
+        const heroStats = app.combatData.heroData.stats;
+        if (!heroStats) {
+            return currentSkillList;
+        }
+        app.combatData.heroData.currentSkillList = heroStats.heroData.useSkillList.slice();
+        return app.combatData.heroData.currentSkillList;
+    }
+
     /** 获取技能槽节点列表 */
     private getSkillSlotNodeList() {
         const skillRoot = this.views['skill'];
@@ -441,6 +464,7 @@ export class BattleCommon extends BaseWindow {
 
     protected onDestroy(): void {
         app.notification.off(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
+        app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillSlot, this);
         if (this._skillAimController !== null) {
             this._skillAimController.destroy();
             this._skillAimController = null;

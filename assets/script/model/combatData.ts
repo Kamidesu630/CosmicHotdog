@@ -64,11 +64,13 @@ export class CombatData{
     private _heroData:{
         stats:HeroStats,
         node:Node,
-        effectNode:Node
+        effectNode:Node,
+        currentSkillList:number[]
     } = {
         stats:null,
         node:null,
-        effectNode:null
+        effectNode:null,
+        currentSkillList:[]
     };
 
 
@@ -76,7 +78,8 @@ export class CombatData{
     set heroData(val:{
         stats:HeroStats,
         node:Node,
-        effectNode:Node
+        effectNode:Node,
+        currentSkillList:number[]
     }){
         this._heroData = val;
     }
@@ -85,7 +88,8 @@ export class CombatData{
     get heroData():{
         stats:HeroStats,
         node:Node,
-        effectNode:Node
+        effectNode:Node,
+        currentSkillList:number[]
     }{
         return this._heroData;
     }
