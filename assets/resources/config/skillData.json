@@ -54,8 +54,8 @@
     "hitId": 5,
     "castId": 1,
     "effectId": [
-      29,
-      34
+      43,
+      44
     ],
     "castModeId": 4,
     "targetRelation": "self"
