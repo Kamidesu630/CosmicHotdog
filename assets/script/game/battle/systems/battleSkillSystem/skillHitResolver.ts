@@ -67,7 +67,14 @@ export class SkillHitResolver {
     /** 解析圆形命中目标列表 */
     private resolveCircleHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
-        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
+        const hitRadius = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.radius,
+                skillSource.skillLevel,
+                'hit.radius',
+            ),
+        );
         if (hitRadius <= 0) {
             throw new Error(`[SkillHitResolver] 圆形命中半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
         }
@@ -94,8 +101,22 @@ export class SkillHitResolver {
     /** 解析矩形命中目标列表 */
     private resolveRectHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
-        const hitLength = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.length);
-        const hitWidth = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.width);
+        const hitLength = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.length,
+                skillSource.skillLevel,
+                'hit.length',
+            ),
+        );
+        const hitWidth = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.width,
+                skillSource.skillLevel,
+                'hit.width',
+            ),
+        );
         if (hitLength <= 0) {
             throw new Error(`[SkillHitResolver] 矩形命中长度必须大于0: skillId=${skillSource.skillRuntime.skillId}, length=${hitLength}`);
         }
@@ -158,8 +179,19 @@ export class SkillHitResolver {
     /** 解析扇形命中目标列表 */
     private resolveSectorHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
-        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
-        const hitAngle = skillSource.skillRuntime.hitRuntime.angle;
+        const hitRadius = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.radius,
+                skillSource.skillLevel,
+                'hit.radius',
+            ),
+        );
+        const hitAngle = app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.hitRuntime.angle,
+            skillSource.skillLevel,
+            'hit.angle',
+        );
         if (hitRadius <= 0) {
             throw new Error(`[SkillHitResolver] 扇形命中半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
         }
@@ -203,7 +235,14 @@ export class SkillHitResolver {
 
     /** 在圆形命中区内随机采样 */
     private sampleRandomPointInCircleHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
-        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
+        const hitRadius = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.radius,
+                skillSource.skillLevel,
+                'hit.radius',
+            ),
+        );
         if (hitRadius <= 0) {
             throw new Error(`[SkillHitResolver] 圆形随机落点半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
         }
@@ -217,8 +256,22 @@ export class SkillHitResolver {
 
     /** 在矩形命中区内随机采样 */
     private sampleRandomPointInRectHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
-        const hitLength = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.length);
-        const hitWidth = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.width);
+        const hitLength = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.length,
+                skillSource.skillLevel,
+                'hit.length',
+            ),
+        );
+        const hitWidth = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.width,
+                skillSource.skillLevel,
+                'hit.width',
+            ),
+        );
         if (hitLength <= 0) {
             throw new Error(`[SkillHitResolver] 矩形随机落点长度必须大于0: skillId=${skillSource.skillRuntime.skillId}, length=${hitLength}`);
         }
@@ -239,8 +292,19 @@ export class SkillHitResolver {
 
     /** 在扇形命中区内随机采样 */
     private sampleRandomPointInSectorHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
-        const hitRadius = this.buildSkillRangeValue(skillSource, skillSource.skillRuntime.hitRuntime.radius);
-        const hitAngle = skillSource.skillRuntime.hitRuntime.angle;
+        const hitRadius = this.buildSkillRangeValue(
+            skillSource,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.hitRuntime.radius,
+                skillSource.skillLevel,
+                'hit.radius',
+            ),
+        );
+        const hitAngle = app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.hitRuntime.angle,
+            skillSource.skillLevel,
+            'hit.angle',
+        );
         if (hitRadius <= 0) {
             throw new Error(`[SkillHitResolver] 扇形随机落点半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
         }

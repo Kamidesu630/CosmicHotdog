@@ -40,17 +40,32 @@ export class ChainLightning {
         }
 
         /** 最大跳跃次数 */
-        const jumpCount = this.buildJumpCount(specialSkillRuntime.jumpCount);
+        const jumpCount = this.buildJumpCount(
+            app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
+                specialSkillRuntime.jumpCount,
+                skillSource.skillLevel,
+                'jumpCount',
+            ),
+        );
         /** 跳跃半径 */
-        const jumpRadius = this.buildJumpRadius(skillSource, specialSkillRuntime.jumpRadius);
+        const jumpRadius = this.buildJumpRadius(
+            skillSource,
+            app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
+                specialSkillRuntime.jumpRadius,
+                skillSource.skillLevel,
+                'jumpRadius',
+            ),
+        );
         /** 跳跃间隔 */
-        const jumpInterval = this.buildJumpInterval(specialSkillRuntime.jumpInterval);
-        /** 效果上下文 */
-        const effectContext: EffectApplyContext = {
-            sourceType: 'skill',
-            sourceId: skillSource.skillRuntime.skillId,
-            casterNode: skillSource.casterNode,
-        };
+        const jumpInterval = this.buildJumpInterval(
+            app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
+                specialSkillRuntime.jumpInterval,
+                skillSource.skillLevel,
+                'jumpInterval',
+            ),
+        );
+        /** 基础技能伤害 */
+        const baseDamageValue = this.readSkillDamageValue(skillSource);
         /** 已命中单位集合 */
         const hitUnitIdSet: Set<number> = new Set();
         /** 当前目标节点 */
@@ -83,11 +98,23 @@ export class ChainLightning {
             );
             hitUnitIdSet.add(currentTargetRuntime.unitId);
 
+            const jumpDamageDecay = app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
+                specialSkillRuntime.damageDecay,
+                skillSource.skillLevel,
+                'damageDecay',
+            );
             const jumpEffectList = this.buildJumpEffectList(
                 skillSource.skillRuntime.effectList,
-                specialSkillRuntime.damageDecay,
+                jumpDamageDecay,
                 jumpIndex,
             );
+            /** 效果上下文 */
+            const effectContext: EffectApplyContext = {
+                sourceType: 'skill',
+                sourceId: skillSource.skillRuntime.skillId,
+                casterNode: skillSource.casterNode,
+                damageValueOverride: this.buildJumpDamageValue(baseDamageValue, jumpDamageDecay, jumpIndex),
+            };
             app.combatData.battleEffectSystem.applyEffectList(jumpEffectList, effectContext, currentTargetNode);
 
             if (jumpIndex >= jumpCount - 1) {
@@ -193,6 +220,19 @@ export class ChainLightning {
             });
         }
         return this._jumpEffectList;
+    }
+
+    /** 构建当前跳数使用的技能伤害值 */
+    private buildJumpDamageValue(baseDamageValue: number | null, damageDecay: number, jumpIndex: number) {
+        if (baseDamageValue === null) {
+            return null;
+        }
+        if (jumpIndex <= 0 || damageDecay <= 0) {
+            return baseDamageValue;
+        }
+        /** 单跳保留比例 */
+        const retainFactor = Math.max(0, 1 - damageDecay);
+        return baseDamageValue * Math.pow(retainFactor, jumpIndex);
     }
 
     /** 查找下一跳目标 */
@@ -347,6 +387,18 @@ export class ChainLightning {
             throw new Error(`[ChainLightning] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
+    }
+
+    /** 读取技能当前等级伤害值，未配置时返回 null */
+    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
+        if (skillSource.skillRuntime.damage === null) {
+            return null;
+        }
+        return app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.damage,
+            skillSource.skillLevel,
+            'damage',
+        );
     }
 
     /** 等待指定秒数 */

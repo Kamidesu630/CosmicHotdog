@@ -43,9 +43,13 @@ export class BattleSkillDotCaster {
         }
 
         /** 每跳间隔秒数 */
-        const tickInterval = this.buildTickInterval(castRuntime.waveInterval);
+        const tickInterval = this.buildTickInterval(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(castRuntime.waveInterval, skillSource.skillLevel, 'cast.waveInterval'),
+        );
         /** 持续总时长秒数 */
-        const duration = this.buildDuration(castRuntime.duration);
+        const duration = this.buildDuration(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(castRuntime.duration, skillSource.skillLevel, 'cast.duration'),
+        );
         /** 已累计持续时间 */
         let elapsedDuration = 0;
         /** 当前施法结果 */
@@ -83,6 +87,7 @@ export class BattleSkillDotCaster {
             sourceType: 'skill',
             sourceId: skillSource.skillRuntime.skillId,
             casterNode: skillSource.casterNode,
+            damageValueOverride: this.readSkillDamageValue(skillSource),
         };
 
         for (let i = 0; i < targetNodeList.length; i++) {
@@ -144,6 +149,18 @@ export class BattleSkillDotCaster {
             return;
         }
         skillSource.casterNode.getWorldPosition(out);
+    }
+
+    /** 读取技能当前等级伤害值，未配置时返回 null */
+    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
+        if (skillSource.skillRuntime.damage === null) {
+            return null;
+        }
+        return app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.damage,
+            skillSource.skillLevel,
+            'damage',
+        );
     }
 
     /** 等待指定秒数 */

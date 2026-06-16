@@ -185,7 +185,10 @@ export class PrimaryBullet extends bulletBase {
     /** 应用技能命中配置 */
     private _applySkillHitProfile(hitRuntime: SkillHitRuntime) {
         if (hitRuntime.hitKey === 'circle') {
-            const skillHitRadius = this.skillHitRadius > 0 ? this.skillHitRadius : hitRuntime.radius;
+            let skillHitRadius = this.skillHitRadius;
+            if (skillHitRadius <= 0) {
+                skillHitRadius = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.radius, 1, 'hit.radius');
+            }
             if (skillHitRadius > 0) {
                 this.damageRange = skillHitRadius;
             }
@@ -194,7 +197,10 @@ export class PrimaryBullet extends bulletBase {
         if (hitRuntime.hitKey !== 'rect') {
             return;
         }
-        const skillHitLength = this.skillHitLength > 0 ? this.skillHitLength : hitRuntime.length;
+        let skillHitLength = this.skillHitLength;
+        if (skillHitLength <= 0) {
+            skillHitLength = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length');
+        }
         if (skillHitLength <= 0) {
             throw new Error(`[PrimaryBullet] rect 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${skillHitLength}`);
         }

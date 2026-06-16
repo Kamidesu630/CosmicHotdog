@@ -231,8 +231,12 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         if (hitRuntime.hitKey !== 'rect') {
             return;
         }
-        bulletScript.skillHitLength = this.enemyStats.buildSkillRangeValue(hitRuntime.length);
-        bulletScript.skillHitWidth = this.enemyStats.buildSkillRangeValue(hitRuntime.width);
+        bulletScript.skillHitLength = this.enemyStats.buildSkillRangeValue(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length'),
+        );
+        bulletScript.skillHitWidth = this.enemyStats.buildSkillRangeValue(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, 1, 'hit.width'),
+        );
     }
 
     /** 组装一次远程攻击快照 */

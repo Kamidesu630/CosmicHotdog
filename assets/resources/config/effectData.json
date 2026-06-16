@@ -20,7 +20,7 @@
   "4": {
     "name": "直接伤害",
     "effectKey": "damage",
-    "value": 50,
+    "value": 0,
     "duration": 0
   },
   "5": {

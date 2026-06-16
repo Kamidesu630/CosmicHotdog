@@ -18,13 +18,25 @@
     "castId": 4,
     "castTypeKey": "dot",
     "waveInterval": 0.5,
-    "duration": 3
+    "duration": [
+      8,
+      8.5,
+      9,
+      9.5,
+      10
+    ]
   },
   "5": {
     "castId": 5,
     "castTypeKey": "projectile",
     "projectileCount": 1,
-    "waveCount": 50,
+    "waveCount": [
+      1,
+      1,
+      2,
+      2,
+      3
+    ],
     "waveInterval": 0.05,
     "duration": 3
   },

@@ -16,6 +16,7 @@ export interface EffectApplyContext {
     sourceType: string;
     sourceId: number;
     casterNode: Node;
+    damageValueOverride?: unknown;
 }
 
 /** 持续效果实例 */

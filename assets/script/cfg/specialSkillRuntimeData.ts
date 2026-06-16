@@ -1,4 +1,5 @@
 import { DataConfig } from './dataConfig';
+import { LevelNumberValue, parseLevelNumberValue, resolveLevelNumberValue } from './levelValueResolver';
 
 /** 特殊技能原始配置 */
 interface SpecialSkillRow {
@@ -9,17 +10,17 @@ interface SpecialSkillRow {
     /** 特殊技能脚本名 */
     scriptName: string;
     /** 最大跳跃次数 */
-    jumpCount?: number;
+    jumpCount?: LevelNumberValue;
     /** 单次跳跃半径 */
-    jumpRadius?: number;
+    jumpRadius?: LevelNumberValue;
     /** 每跳伤害衰减比例 */
-    damageDecay?: number;
+    damageDecay?: LevelNumberValue;
     /** 相邻两跳的时间间隔 */
-    jumpInterval?: number;
+    jumpInterval?: LevelNumberValue;
     /** 扇形最小半径 */
-    minRadius?: number;
+    minRadius?: LevelNumberValue;
     /** 投射物随机半径 */
-    spawnRadius?: number;
+    spawnRadius?: LevelNumberValue;
 }
 
 /** 特殊技能运行时数据 */
@@ -31,17 +32,17 @@ export interface SpecialSkillRuntime {
     /** 特殊技能脚本名 */
     scriptName: string;
     /** 最大跳跃次数 */
-    jumpCount: number;
+    jumpCount: LevelNumberValue;
     /** 单次跳跃半径 */
-    jumpRadius: number;
+    jumpRadius: LevelNumberValue;
     /** 每跳伤害衰减比例 */
-    damageDecay: number;
+    damageDecay: LevelNumberValue;
     /** 相邻两跳的时间间隔 */
-    jumpInterval: number;
+    jumpInterval: LevelNumberValue;
     /** 扇形最小半径 */
-    minRadius: number;
+    minRadius: LevelNumberValue;
     /** 投射物随机半径 */
-    spawnRadius: number;
+    spawnRadius: LevelNumberValue;
 }
 
 /** 特殊技能运行时整理器 */
@@ -90,6 +91,11 @@ export class SpecialSkillRuntimeData {
         return this._specialSkillRuntimeMap;
     }
 
+    /** 按技能等级读取特殊技能数值字段 */
+    public resolveSpecialSkillLevelNumberValue(levelValue: LevelNumberValue, skillLevel: number, fieldName: string) {
+        return resolveLevelNumberValue(levelValue, skillLevel, 'specialSkillData', fieldName);
+    }
+
     /** 构建完整运行时缓存 */
     private buildRuntimeData() {
         /** 特殊技能原始配置表 */
@@ -115,17 +121,17 @@ export class SpecialSkillRuntimeData {
             /** 特殊技能名称 */
             const name = this.readRequiredStringField(specialSkillRow, 'name', 'specialSkillData', specialSkillRowKey);
             /** 最大跳跃次数 */
-            const jumpCount = this.readOptionalNumberField(specialSkillRow, 'jumpCount', 'specialSkillData', specialSkillRowKey);
+            const jumpCount = this.readOptionalLevelNumberField(specialSkillRow, 'jumpCount', 'specialSkillData', specialSkillRowKey);
             /** 单次跳跃半径 */
-            const jumpRadius = this.readOptionalNumberField(specialSkillRow, 'jumpRadius', 'specialSkillData', specialSkillRowKey);
+            const jumpRadius = this.readOptionalLevelNumberField(specialSkillRow, 'jumpRadius', 'specialSkillData', specialSkillRowKey);
             /** 每跳伤害衰减比例 */
-            const damageDecay = this.readOptionalNumberField(specialSkillRow, 'damageDecay', 'specialSkillData', specialSkillRowKey);
+            const damageDecay = this.readOptionalLevelNumberField(specialSkillRow, 'damageDecay', 'specialSkillData', specialSkillRowKey);
             /** 相邻两跳的时间间隔 */
-            const jumpInterval = this.readOptionalNumberField(specialSkillRow, 'jumpInterval', 'specialSkillData', specialSkillRowKey);
+            const jumpInterval = this.readOptionalLevelNumberField(specialSkillRow, 'jumpInterval', 'specialSkillData', specialSkillRowKey);
             /** 扇形最小半径 */
-            const minRadius = this.readOptionalNumberField(specialSkillRow, 'minRadius', 'specialSkillData', specialSkillRowKey);
+            const minRadius = this.readOptionalLevelNumberField(specialSkillRow, 'minRadius', 'specialSkillData', specialSkillRowKey);
             /** 投射物随机半径 */
-            const spawnRadius = this.readOptionalNumberField(specialSkillRow, 'spawnRadius', 'specialSkillData', specialSkillRowKey);
+            const spawnRadius = this.readOptionalLevelNumberField(specialSkillRow, 'spawnRadius', 'specialSkillData', specialSkillRowKey);
             if (specialSkillRuntimeMap.has(specialSkillId)) {
                 throw new Error(`[SpecialSkillRuntimeData] 特殊技能编号重复: table=specialSkillData, row=${specialSkillRowKey}, specialSkillId=${specialSkillId}`);
             }
@@ -212,6 +218,32 @@ export class SpecialSkillRuntimeData {
                 return 0;
             }
             return this.parseRequiredNumber(rawValue, tableName, rowKey, fieldName, false);
+        }
+        return 0;
+    }
+
+    /** 读取可选等级数字字段，不存在时返回 0 */
+    private readOptionalLevelNumberField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        /** 行数据键值对象 */
+        const rowRecord = row as { [key: string]: unknown };
+        /** 字段键列表 */
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            /** 当前字段键 */
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            const rawValue = rowRecord[fieldKey];
+            if (rawValue === '' || rawValue === null || rawValue === undefined) {
+                return 0;
+            }
+            return parseLevelNumberValue(rawValue, tableName, rowKey, fieldName);
         }
         return 0;
     }

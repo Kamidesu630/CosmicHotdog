@@ -396,8 +396,12 @@ export class PrimaryWeapon extends WeaponBase {
         if (hitRuntime.hitKey !== 'rect') {
             return;
         }
-        bulletScript.skillHitLength = this.entityProperty.buildSkillRangeValue(hitRuntime.length);
-        bulletScript.skillHitWidth = this.entityProperty.buildSkillRangeValue(hitRuntime.width);
+        bulletScript.skillHitLength = this.entityProperty.buildSkillRangeValue(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length'),
+        );
+        bulletScript.skillHitWidth = this.entityProperty.buildSkillRangeValue(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, 1, 'hit.width'),
+        );
     }
 
     /** 按配置读取弹丸脚本 */

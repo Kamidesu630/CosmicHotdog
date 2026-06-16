@@ -375,19 +375,21 @@ export class BattleSkillAimController {
         castModeRuntime: SkillCastModeRuntime,
         indicatorView: ShowSkillIndicator,
     ) {
+        /** 当前技能等级 */
+        const skillLevel = app.combatData.battleSkillSystem.getSkillLevel(app.combatData.heroData.node, this._aimingSkillId);
         let manualShape = castModeRuntime.manualShape;
         if (manualShape === '') {
             manualShape = hitRuntime.hitKey;
         }
 
         if (manualShape === 'rect') {
-            let indicatorLength = castModeRuntime.length;
+            let indicatorLength = app.skillRuntimeData.resolveSkillLevelNumberValue(castModeRuntime.length, skillLevel, 'castMode.length');
             if (indicatorLength <= 0) {
-                indicatorLength = hitRuntime.length;
+                indicatorLength = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, skillLevel, 'hit.length');
             }
-            let indicatorWidth = castModeRuntime.width;
+            let indicatorWidth = app.skillRuntimeData.resolveSkillLevelNumberValue(castModeRuntime.width, skillLevel, 'castMode.width');
             if (indicatorWidth <= 0) {
-                indicatorWidth = hitRuntime.width;
+                indicatorWidth = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, skillLevel, 'hit.width');
             }
             if (indicatorLength <= 0 || indicatorWidth <= 0) {
                 throw new Error(`[BattleSkillAimController] 矩形技能指示器尺寸非法: hitId=${hitRuntime.hitId}`);
@@ -397,9 +399,9 @@ export class BattleSkillAimController {
         }
 
         if (manualShape === 'circle') {
-            let indicatorRadius = castModeRuntime.radius;
+            let indicatorRadius = app.skillRuntimeData.resolveSkillLevelNumberValue(castModeRuntime.radius, skillLevel, 'castMode.radius');
             if (indicatorRadius <= 0) {
-                indicatorRadius = hitRuntime.radius;
+                indicatorRadius = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.radius, skillLevel, 'hit.radius');
             }
             if (indicatorRadius <= 0) {
                 throw new Error(`[BattleSkillAimController] 圆形技能指示器半径非法: hitId=${hitRuntime.hitId}`);
@@ -410,7 +412,7 @@ export class BattleSkillAimController {
         }
 
         if (manualShape === 'point') {
-            let indicatorRadius = castModeRuntime.radius;
+            let indicatorRadius = app.skillRuntimeData.resolveSkillLevelNumberValue(castModeRuntime.radius, skillLevel, 'castMode.radius');
             if (indicatorRadius <= 0) {
                 indicatorRadius = 40;
             }

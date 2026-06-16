@@ -44,7 +44,11 @@ export class TrainCharge {
         waveIndex: number,
     ) {
         const targetNode = castResult.targetNode;
-        const spawnRadius = specialSkillRuntime.spawnRadius;
+        const spawnRadius = app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
+            specialSkillRuntime.spawnRadius,
+            skillSource.skillLevel,
+            'spawnRadius',
+        );
         if (spawnRadius <= 0) {
             throw new Error(`[TrainCharge] 列车冲刺圆周采样半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, spawnRadius=${spawnRadius}`);
         }

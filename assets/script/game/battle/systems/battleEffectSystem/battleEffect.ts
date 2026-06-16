@@ -11,6 +11,7 @@ export interface EffectApplyContext {
     sourceType: string;
     sourceId: number;
     casterNode: Node;
+    damageValueOverride?: unknown;
 }
 
 @ccclass('BattleEffect')
@@ -60,8 +61,45 @@ export class BattleEffect {
     /** 执行直接伤害效果 */
     public applyDamage(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
         const attributeStats = this.getAttributeStats(targetNode);
-        const damageResult = this.buildDamageResult(effectRuntime.value, context);
+        const baseDamage = this.resolveDamageBaseValue(effectRuntime.value, context);
+        const damageResult = this.buildDamageResult(baseDamage, context);
         attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical);
+    }
+
+    /** 解析本次效果最终基础伤害 */
+    private resolveDamageBaseValue(defaultDamageValue: number, context: EffectApplyContext) {
+        const overrideValue = context.damageValueOverride;
+        if (overrideValue === undefined || overrideValue === null || overrideValue === '') {
+            return defaultDamageValue;
+        }
+        if (typeof overrideValue === 'number') {
+            return overrideValue;
+        }
+        if (Array.isArray(overrideValue)) {
+            if (context.sourceType !== 'skill') {
+                throw new Error(`[BattleEffect] 非技能来源的 damageValueOverride 不允许使用数组: sourceType=${context.sourceType}, sourceId=${context.sourceId}`);
+            }
+            if (overrideValue.length <= 0) {
+                throw new Error(`[BattleEffect] 技能伤害数组不能为空: sourceId=${context.sourceId}`);
+            }
+
+            const skillLevel = app.combatData.battleSkillSystem.getSkillLevel(context.casterNode, context.sourceId);
+            const levelIndex = Math.max(0, (skillLevel | 0) - 1);
+            if (levelIndex < overrideValue.length) {
+                return this.parseDamageNumber(overrideValue[levelIndex], context);
+            }
+            return this.parseDamageNumber(overrideValue[overrideValue.length - 1], context);
+        }
+        return this.parseDamageNumber(overrideValue, context);
+    }
+
+    /** 解析单个伤害数值 */
+    private parseDamageNumber(rawValue: unknown, context: EffectApplyContext) {
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue)) {
+            throw new Error(`[BattleEffect] 伤害数值非法: sourceType=${context.sourceType}, sourceId=${context.sourceId}, value=${rawValue}`);
+        }
+        return numberValue;
     }
 
     /** 构建本次效果伤害结果 */

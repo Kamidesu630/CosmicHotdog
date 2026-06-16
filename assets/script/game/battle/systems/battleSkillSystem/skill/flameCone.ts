@@ -69,11 +69,29 @@ export class FlameCone {
         specialSkillRuntime: SpecialSkillRuntime,
     ) {
         /** 伤害间隔 */
-        const tickInterval = this.buildTickInterval(skillSource.skillRuntime.castRuntime.waveInterval);
+        const tickInterval = this.buildTickInterval(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.castRuntime.waveInterval,
+                skillSource.skillLevel,
+                'cast.waveInterval',
+            ),
+        );
         /** 持续时间 */
-        const duration = this.buildDuration(skillSource.skillRuntime.castRuntime.duration);
+        const duration = this.buildDuration(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.castRuntime.duration,
+                skillSource.skillLevel,
+                'cast.duration',
+            ),
+        );
         /** 最小半径 */
-        const minRadius = this.buildMinRadius(specialSkillRuntime.minRadius);
+        const minRadius = this.buildMinRadius(
+            app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
+                specialSkillRuntime.minRadius,
+                skillSource.skillLevel,
+                'minRadius',
+            ),
+        );
         /** 特效节点 */
         const effectNode = await this.createEffectNode(skillSource);
         /** 特效挂点节点 */
@@ -147,6 +165,7 @@ export class FlameCone {
             sourceType: 'skill',
             sourceId: skillSource.skillRuntime.skillId,
             casterNode: skillSource.casterNode,
+            damageValueOverride: this.readSkillDamageValue(skillSource),
         };
 
         for (let i = 0; i < targetNodeList.length; i++) {
@@ -354,7 +373,11 @@ export class FlameCone {
     /** 构建索敌范围 */
     private buildSearchRange(skillSource: BattleSkillSourceRuntime) {
         /** 基础索敌范围 */
-        const baseSearchRange = skillSource.skillRuntime.searchRange;
+        const baseSearchRange = app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.searchRange,
+            skillSource.skillLevel,
+            'searchRange',
+        );
         if (baseSearchRange <= 0) {
             throw new Error(`[FlameCone] 火焰索敌范围必须大于0: skillId=${skillSource.skillRuntime.skillId}, range=${baseSearchRange}`);
         }
@@ -408,6 +431,18 @@ export class FlameCone {
             throw new Error(`[FlameCone] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
+    }
+
+    /** 读取技能当前等级伤害值，未配置时返回 null */
+    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
+        if (skillSource.skillRuntime.damage === null) {
+            return null;
+        }
+        return app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.damage,
+            skillSource.skillLevel,
+            'damage',
+        );
     }
 
     /** 等待指定秒数 */

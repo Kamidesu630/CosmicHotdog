@@ -13,7 +13,9 @@
   "3": {
     "hitId": 3,
     "hitKey": "sector",
-    "radius": 500,
+    "radius": [
+      725775825875925
+    ],
     "angle": 60
   },
   "4": {
@@ -28,7 +30,7 @@
   "6": {
     "hitId": 6,
     "hitKey": "circle",
-    "radius": 600
+    "radius": 50
   },
   "7": {
     "hitId": 7,

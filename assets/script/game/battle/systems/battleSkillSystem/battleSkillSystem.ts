@@ -127,6 +127,26 @@ export class BattleSkillSystem extends BaseWindow {
         this._skillSourceMap.delete(sourceKey);
     }
 
+    /** 设置技能当前等级 */
+    public setSkillLevel(casterNode: Node, skillId: number, skillLevel: number) {
+        const skillSource = this.getRegisteredSkillSource(casterNode, skillId);
+        const safeSkillLevel = skillLevel | 0;
+        if (safeSkillLevel <= 0) {
+            throw new Error(`[BattleSkillSystem] 技能等级必须大于0: skillId=${skillId}, skillLevel=${skillLevel}`);
+        }
+        if (!skillSource.skillRuntime.isUpgrade && safeSkillLevel > 1) {
+            throw new Error(`[BattleSkillSystem] 当前技能不可升级: skillId=${skillId}, skillLevel=${safeSkillLevel}`);
+        }
+        skillSource.skillLevel = safeSkillLevel;
+        this.syncActiveSkillCooldown(skillSource);
+    }
+
+    /** 获取技能当前等级 */
+    public getSkillLevel(casterNode: Node, skillId: number) {
+        const skillSource = this.getRegisteredSkillSource(casterNode, skillId);
+        return skillSource.skillLevel;
+    }
+
     /** 通知指定施法者完成一次击杀 */
     public notifyEnemyKilled(casterNode: Node, addCount: number = 1) {
         const runtimeIterator = this._skillSourceMap.values();
@@ -134,7 +154,7 @@ export class BattleSkillSystem extends BaseWindow {
             if (skillSource.casterNode !== casterNode) {
                 continue;
             }
-            this._skillTriggerResolver.notifyEnemyKilled(skillSource, addCount);
+            this._skillTriggerResolver.notifyEnemyKilled(skillSource, addCount, this.readSkillTriggerValue(skillSource));
         }
     }
 
@@ -173,7 +193,7 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 当前技能不是手动施法模式: skillId=${skillId}, castMode=${skillSource.skillRuntime.castMode}`);
         }
         this.syncActiveSkillCooldown(skillSource);
-        return this._skillTriggerResolver.getManualCooldownProgress(skillSource);
+        return this._skillTriggerResolver.getManualCooldownProgress(skillSource, this.readSkillTriggerValue(skillSource));
     }
 
     /** 按技能编号执行技能效果入口 */
@@ -196,6 +216,7 @@ export class BattleSkillSystem extends BaseWindow {
             casterNode: casterNode,
             campId: campId,
             skillRuntime: skillRuntime,
+            skillLevel: 1,
             manualAimDirection: null,
             triggerState: {
                 elapsedTime: 0,
@@ -216,7 +237,7 @@ export class BattleSkillSystem extends BaseWindow {
         const runtimeIterator = this._skillSourceMap.values();
         for (const skillSource of runtimeIterator) {
             this.syncActiveSkillCooldown(skillSource);
-            this._skillTriggerResolver.updateTriggerState(skillSource, deltaTime);
+            this._skillTriggerResolver.updateTriggerState(skillSource, deltaTime, this.readSkillTriggerValue(skillSource));
             if (skillSource.skillRuntime.castMode !== BattleSkillCastMode.AUTO) {
                 continue;
             }
@@ -238,6 +259,7 @@ export class BattleSkillSystem extends BaseWindow {
             casterNode: config.casterNode,
             campId: config.campId,
             skillRuntime: config.skillRuntime,
+            skillLevel: 1,
             manualAimDirection: null,
             triggerState: {
                 elapsedTime: 0,
@@ -369,6 +391,7 @@ export class BattleSkillSystem extends BaseWindow {
                 sourceType: 'skill',
                 sourceId: skillSource.skillRuntime.skillId,
                 casterNode: skillSource.casterNode,
+                damageValueOverride: this.readSkillDamageValue(skillSource),
             };
             app.combatData.battleEffectSystem.applyEffectList(skillSource.skillRuntime.effectList, context, targetNode);
         }
@@ -469,7 +492,7 @@ export class BattleSkillSystem extends BaseWindow {
     /** 计算本次主动技能释放后的冷却时长 */
     private buildActiveSkillCooldown(skillSource: BattleSkillSourceRuntime) {
         const triggerRuntime = skillSource.skillRuntime.triggerRuntime;
-        const baseCooldown = triggerRuntime.value;
+        const baseCooldown = this.readSkillTriggerValue(skillSource);
         if (triggerRuntime.triggerKey !== 'activeCast') {
             return 0;
         }
@@ -500,7 +523,7 @@ export class BattleSkillSystem extends BaseWindow {
         }
 
         const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
-        this._skillTriggerResolver.syncActiveCooldownDuration(skillSource, activeCooldownDuration);
+        this._skillTriggerResolver.syncActiveCooldownDuration(skillSource, activeCooldownDuration, this.readSkillTriggerValue(skillSource));
     }
 
     /** 获取可参与战斗属性计算的数值脚本 */
@@ -513,7 +536,11 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 读取自动技能索敌半径 */
     private readSkillSearchRange(skillSource: BattleSkillSourceRuntime) {
-        const baseSearchRange = skillSource.skillRuntime.searchRange;
+        const baseSearchRange = app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.searchRange,
+            skillSource.skillLevel,
+            'searchRange',
+        );
         if (baseSearchRange <= 0) {
             return 0;
         }
@@ -523,5 +550,26 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算索敌范围: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
         return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseSearchRange);
+    }
+
+    /** 读取技能当前等级触发值 */
+    private readSkillTriggerValue(skillSource: BattleSkillSourceRuntime) {
+        return app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.triggerRuntime.value,
+            skillSource.skillLevel,
+            'triggerValue',
+        );
+    }
+
+    /** 读取技能当前等级伤害值，未配置时返回 null */
+    private readSkillDamageValue(skillSource: BattleSkillSourceRuntime) {
+        if (skillSource.skillRuntime.damage === null) {
+            return null;
+        }
+        return app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.damage,
+            skillSource.skillLevel,
+            'damage',
+        );
     }
 }

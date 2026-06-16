@@ -116,7 +116,7 @@ function convertExcelFiles(files: string[], outputPath: string, generateTypes: b
 
             workbook.SheetNames.forEach((sheetName: string) => {
                 const worksheet = workbook.Sheets[sheetName];
-                const rawData = XLSX.utils.sheet_to_json(worksheet);
+                const rawData = XLSX.utils.sheet_to_json(worksheet, { raw: false });
 
                 // 智能处理Excel数据，转换为键值对对象格式
                 const processedData = processExcelData(rawData);
@@ -150,6 +150,123 @@ function convertExcelFiles(files: string[], outputPath: string, generateTypes: b
     });
 }
 
+function parseExcelCellValue(value: any, fieldType: any): any {
+    if (value === undefined || value === null || value === '') {
+        return value;
+    }
+
+    if (typeof value !== 'string') {
+        return value;
+    }
+
+    const trimmedType = typeof fieldType === 'string' ? fieldType.trim().toLowerCase() : '';
+    const trimmedValue = value.trim();
+
+    if (trimmedValue === '') {
+        return value;
+    }
+
+    if (isArrayFieldType(trimmedType)) {
+        return parseArrayValueByType(trimmedValue, trimmedType);
+    }
+
+    if (isPureNumberArrayText(trimmedValue)) {
+        return parseNumberArrayText(trimmedValue);
+    }
+
+    return value;
+}
+
+function isArrayFieldType(fieldType: string): boolean {
+    if (fieldType === '') {
+        return false;
+    }
+
+    if (fieldType.includes('[]')) {
+        return true;
+    }
+
+    if (fieldType.includes('array')) {
+        return true;
+    }
+
+    if (fieldType.includes('list')) {
+        return true;
+    }
+
+    return false;
+}
+
+function parseArrayValueByType(value: string, fieldType: string): any[] {
+    const parts = splitArrayParts(value);
+
+    if (fieldType.includes('number')) {
+        return parts.map((part) => {
+            const parsedNumber = Number(part);
+            if (Number.isNaN(parsedNumber)) {
+                throw new Error(`数组字段数值解析失败，原始值: ${value}`);
+            }
+            return parsedNumber;
+        });
+    }
+
+    if (fieldType.includes('boolean')) {
+        return parts.map((part) => {
+            const lowerPart = part.toLowerCase();
+            if (lowerPart === 'true' || lowerPart === '1') {
+                return true;
+            }
+            if (lowerPart === 'false' || lowerPart === '0') {
+                return false;
+            }
+            throw new Error(`数组字段布尔解析失败，原始值: ${value}`);
+        });
+    }
+
+    return parts;
+}
+
+function splitArrayParts(value: string): string[] {
+    return value.split(',').map((part) => part.trim()).filter((part) => part !== '');
+}
+
+function isPureNumberArrayText(value: string): boolean {
+    return /^-?\d+(\.\d+)?(\s*,\s*-?\d+(\.\d+)?)*$/.test(value);
+}
+
+function parseNumberArrayText(value: string): number[] {
+    return splitArrayParts(value).map((part) => Number(part));
+}
+
+function inferTypeScriptType(value: any): string {
+    if (Array.isArray(value)) {
+        if (value.length === 0) {
+            return 'any[]';
+        }
+
+        const itemType = inferTypeScriptType(value[0]);
+        return `${itemType}[]`;
+    }
+
+    if (typeof value === 'string') {
+        return 'string';
+    }
+
+    if (typeof value === 'number') {
+        return 'number';
+    }
+
+    if (typeof value === 'boolean') {
+        return 'boolean';
+    }
+
+    if (value instanceof Date) {
+        return 'Date';
+    }
+
+    return 'any';
+}
+
 function generateTypeDefinition(jsonData: any[], outputPath: string, baseName: string, sheetName: string, hasMultipleSheets: boolean) {
     try {
         const sampleRow = jsonData[0];
@@ -162,17 +279,7 @@ function generateTypeDefinition(jsonData: any[], outputPath: string, baseName: s
 
         Object.keys(sampleRow).forEach(key => {
             const value = sampleRow[key];
-            let type = 'any';
-
-            if (typeof value === 'string') {
-                type = 'string';
-            } else if (typeof value === 'number') {
-                type = 'number';
-            } else if (typeof value === 'boolean') {
-                type = 'boolean';
-            } else if (value instanceof Date) {
-                type = 'Date';
-            }
+            const type = inferTypeScriptType(value);
 
             // 智能处理属性名：保持有效标识符，转换中文为拼音或使用引号
             const cleanKey = generateValidPropertyName(key);
@@ -249,6 +356,18 @@ function processExcelData(rawData: any[]): Record<string, any> {
 
     console.log('[Excel Plugin] Using KEY field:', keyFieldName);
 
+    const typeRow = rawData[1];
+    const fieldTypeMap: Record<string, string> = {};
+
+    if (typeRow) {
+        fieldNames.forEach(fieldName => {
+            const fieldTypeValue = typeRow[fieldName];
+            if (typeof fieldTypeValue === 'string' && fieldTypeValue.trim() !== '') {
+                fieldTypeMap[fieldName] = fieldTypeValue.trim();
+            }
+        });
+    }
+
     // 过滤数据行：跳过中文注释和类型说明，只处理实际数据
     const dataRows = rawData.filter((row, index) => {
         if (index < 2) return false; // 跳过第2行中文注释和第3行类型说明
@@ -278,7 +397,7 @@ function processExcelData(rawData: any[]): Record<string, any> {
 
             // 添加到数据对象
             if (value !== undefined && value !== null && value !== '') {
-                dataObject[fieldName] = value;
+                dataObject[fieldName] = parseExcelCellValue(value, fieldTypeMap[fieldName]);
             }
         });
 
@@ -309,17 +428,7 @@ function generateTypeDefinitionForObject(data: Record<string, any>, outputPath: 
 
         Object.keys(sampleObject).forEach(key => {
             const value = sampleObject[key];
-            let type = 'any';
-
-            if (typeof value === 'string') {
-                type = 'string';
-            } else if (typeof value === 'number') {
-                type = 'number';
-            } else if (typeof value === 'boolean') {
-                type = 'boolean';
-            } else if (value instanceof Date) {
-                type = 'Date';
-            }
+            const type = inferTypeScriptType(value);
 
             const cleanKey = generateValidPropertyName(key);
             typeContent += `  ${cleanKey}: ${type};\n`;

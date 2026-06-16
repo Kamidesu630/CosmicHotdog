@@ -3,7 +3,13 @@
     "specialSkillId": 1,
     "name": "连锁闪电",
     "scriptName": "ChainLightning",
-    "jumpCount": 5,
+    "jumpCount": [
+      5,
+      5,
+      7,
+      7,
+      9
+    ],
     "jumpRadius": 500,
     "damageDecay": 0.2,
     "jumpInterval": 0.05
@@ -24,7 +30,7 @@
     "specialSkillId": 4,
     "name": "火箭风暴",
     "scriptName": "RocketStorm",
-    "spawnRadius": 100
+    "spawnRadius": 50
   },
   "5": {
     "specialSkillId": 5,

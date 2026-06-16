@@ -244,8 +244,14 @@ export class PiercingBullet extends bulletBase {
         if (hitRuntime.hitKey !== 'rect') {
             throw new Error(`[PiercingBullet] 当前仅支持 rect 技能命中扫描: hitId=${hitRuntime.hitId}, hitKey=${hitRuntime.hitKey}`);
         }
-        const skillHitLength = this.skillHitLength > 0 ? this.skillHitLength : hitRuntime.length;
-        const skillHitWidth = this.skillHitWidth > 0 ? this.skillHitWidth : hitRuntime.width;
+        let skillHitLength = this.skillHitLength;
+        if (skillHitLength <= 0) {
+            skillHitLength = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length');
+        }
+        let skillHitWidth = this.skillHitWidth;
+        if (skillHitWidth <= 0) {
+            skillHitWidth = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, 1, 'hit.width');
+        }
         if (skillHitLength <= 0) {
             throw new Error(`[PiercingBullet] rect 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${skillHitLength}`);
         }

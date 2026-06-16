@@ -50,7 +50,7 @@
     "prefab": "prefab/bullet_4",
     "flyDistance": 1500,
     "flySpeed": 750,
-    "damageRang": 20,
+    "damageRang": 50,
     "hitRadius": 20,
     "scriptName": "MissileBullet"
   },

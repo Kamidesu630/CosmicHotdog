@@ -80,6 +80,7 @@ export interface BattleSkillSourceRuntime {
     casterNode: Node;
     campId: number;
     skillRuntime: SkillRuntime;
+    skillLevel: number;
     manualAimDirection: Vec3 | null;
     triggerState: BattleSkillTriggerState;
 }
