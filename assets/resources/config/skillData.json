@@ -20,7 +20,8 @@
     "bulletId": 2,
     "effectPoolId": 5,
     "castModeId": 2,
-    "targetRelation": "enemy"
+    "targetRelation": "enemy",
+    "specialSkillId": 6
   },
   "3": {
     "name": "aoe爆炸攻击",
@@ -33,7 +34,8 @@
     "bulletId": 3,
     "effectPoolId": 6,
     "castModeId": 3,
-    "targetRelation": "enemy"
+    "targetRelation": "enemy",
+    "specialSkillId": 5
   },
   "4": {
     "name": "杀戮加速",
@@ -54,7 +56,8 @@
     "bulletId": 5,
     "effectPoolId": 5,
     "castModeId": 5,
-    "targetRelation": "enemy"
+    "targetRelation": "enemy",
+    "specialSkillId": 4
   },
   "6": {
     "name": "连锁闪电",

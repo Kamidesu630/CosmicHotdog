@@ -17,6 +17,23 @@
   "3": {
     "specialSkillId": 3,
     "name": "星穹列车",
-    "scriptName": "TrainCharge"
+    "scriptName": "TrainCharge",
+    "spawnRadius": 300
+  },
+  "4": {
+    "specialSkillId": 4,
+    "name": "火箭风暴",
+    "scriptName": "RocketStorm",
+    "spawnRadius": 100
+  },
+  "5": {
+    "specialSkillId": 5,
+    "name": "爆炸投射物",
+    "scriptName": "ExplodeProjectile"
+  },
+  "6": {
+    "specialSkillId": 6,
+    "name": "穿透投射物",
+    "scriptName": "PierceProjectile"
   }
 }

@@ -10,7 +10,10 @@ import '../../../weapon/bullet/primaryBullet';
 import '../../../weapon/bullet/piercingBullet';
 import '../../../weapon/bullet/missileBullet';
 import { ChainLightning } from './skill/chainLightning';
+import { ExplodeProjectile } from './skill/explodeProjectile';
 import { FlameCone } from './skill/flameCone';
+import { PierceProjectile } from './skill/pierceProjectile';
+import { RocketStorm } from './skill/rocketStorm';
 import { TrainCharge } from './skill/trainCharge';
 import {
     BattleSkillCastMode,
@@ -97,6 +100,9 @@ export class BattleSkillSystem extends BaseWindow {
         });
         this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning());
         this._specialSkillExecutorMap.set('FlameCone', new FlameCone());
+        this._specialProjectileExecutorMap.set('ExplodeProjectile', new ExplodeProjectile());
+        this._specialProjectileExecutorMap.set('PierceProjectile', new PierceProjectile());
+        this._specialProjectileExecutorMap.set('RocketStorm', new RocketStorm());
         this._specialProjectileExecutorMap.set('TrainCharge', new TrainCharge());
     }
 

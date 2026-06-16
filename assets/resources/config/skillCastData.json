@@ -10,11 +10,7 @@
     "castTypeKey": "projectile",
     "projectileCount": 1,
     "waveCount": 1,
-    "waveInterval": 0,
-    "spawnMode": "single",
-    "spawnCenterType": "self",
-    "fallbackCenterType": "self",
-    "directionMode": "castDirection"
+    "waveInterval": 0
   },
   "3": {
     "castId": 3,
@@ -35,22 +31,13 @@
     "projectileCount": 1,
     "waveCount": 50,
     "waveInterval": 0.05,
-    "duration": 3,
-    "spawnMode": "single",
-    "spawnRadius": 100,
-    "spawnCenterType": "self",
-    "fallbackCenterType": "self",
-    "directionMode": "random",
-    "landingPointMode": "randomInCircle",
-    "noneSpawnPattern": "self"
+    "duration": 3
   },
   "6": {
     "castId": 6,
     "castTypeKey": "projectile",
     "projectileCount": 1,
     "waveCount": 1,
-    "waveInterval": 0,
-    "spawnMode": "single",
-    "spawnRadius": 300
+    "waveInterval": 0
   }
 }

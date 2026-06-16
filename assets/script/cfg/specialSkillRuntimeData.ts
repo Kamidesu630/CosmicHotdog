@@ -18,6 +18,8 @@ interface SpecialSkillRow {
     jumpInterval?: number;
     /** 扇形最小半径 */
     minRadius?: number;
+    /** 投射物随机半径 */
+    spawnRadius?: number;
 }
 
 /** 特殊技能运行时数据 */
@@ -38,6 +40,8 @@ export interface SpecialSkillRuntime {
     jumpInterval: number;
     /** 扇形最小半径 */
     minRadius: number;
+    /** 投射物随机半径 */
+    spawnRadius: number;
 }
 
 /** 特殊技能运行时整理器 */
@@ -120,6 +124,8 @@ export class SpecialSkillRuntimeData {
             const jumpInterval = this.readOptionalNumberField(specialSkillRow, 'jumpInterval', 'specialSkillData', specialSkillRowKey);
             /** 扇形最小半径 */
             const minRadius = this.readOptionalNumberField(specialSkillRow, 'minRadius', 'specialSkillData', specialSkillRowKey);
+            /** 投射物随机半径 */
+            const spawnRadius = this.readOptionalNumberField(specialSkillRow, 'spawnRadius', 'specialSkillData', specialSkillRowKey);
             if (specialSkillRuntimeMap.has(specialSkillId)) {
                 throw new Error(`[SpecialSkillRuntimeData] 特殊技能编号重复: table=specialSkillData, row=${specialSkillRowKey}, specialSkillId=${specialSkillId}`);
             }
@@ -133,6 +139,7 @@ export class SpecialSkillRuntimeData {
                 damageDecay: damageDecay,
                 jumpInterval: jumpInterval,
                 minRadius: minRadius,
+                spawnRadius: spawnRadius,
             });
         }
         return specialSkillRuntimeMap;
