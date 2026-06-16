@@ -1,9 +1,7 @@
 {
   "1": {
     "castId": 1,
-    "castTypeKey": "instant",
-    "spawnCenterType": "self",
-    "fallbackCenterType": "self"
+    "castTypeKey": "instant"
   },
   "2": {
     "castId": 2,
@@ -20,10 +18,7 @@
     "castId": 4,
     "castTypeKey": "dot",
     "waveInterval": 0.5,
-    "duration": 3,
-    "spawnCenterType": "self",
-    "fallbackCenterType": "self",
-    "directionMode": "castDirection"
+    "duration": 3
   },
   "5": {
     "castId": 5,
