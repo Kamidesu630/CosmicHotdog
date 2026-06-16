@@ -66,6 +66,12 @@
       0.65,
       0.5
     ],
+    "affectedEntryIdList": [
+      1,
+      8,
+      3,
+      9
+    ],
     "skillEffectId": 4,
     "targetKey": "nearestEnemy",
     "hitId": 6,
@@ -85,6 +91,12 @@
       4,
       2.5,
       2.5
+    ],
+    "affectedEntryIdList": [
+      1,
+      9,
+      8,
+      3
     ],
     "skillEffectId": 5,
     "targetKey": "nearestEnemy",
@@ -107,6 +119,11 @@
       6,
       5
     ],
+    "affectedEntryIdList": [
+      1,
+      8,
+      3
+    ],
     "skillEffectId": 6,
     "targetKey": "nearestEnemy",
     "hitId": 8,
@@ -121,6 +138,12 @@
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": 3,
+    "affectedEntryIdList": [
+      1,
+      3,
+      7,
+      8
+    ],
     "skillEffectId": 7,
     "targetKey": "nearestEnemy",
     "hitId": 3,

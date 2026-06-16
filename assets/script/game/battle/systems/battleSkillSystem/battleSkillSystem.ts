@@ -504,7 +504,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (!casterRuntime) {
             throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算技能冷却: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
-        return this.getAttributeStats(casterRuntime.stats).buildActiveSkillCooldown(baseCooldown);
+        return this.getAttributeStats(casterRuntime.stats).buildActiveSkillCooldown(baseCooldown, skillSource.skillRuntime);
     }
 
     /** 消耗一次技能释放次数，并在完整释放后进入冷却 */
@@ -549,7 +549,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (!casterRuntime) {
             throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算索敌范围: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
-        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseSearchRange);
+        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseSearchRange, skillSource.skillRuntime);
     }
 
     /** 读取技能当前等级触发值 */

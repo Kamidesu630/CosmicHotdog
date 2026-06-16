@@ -1,4 +1,6 @@
 import { _decorator, Node } from 'cc';
+import type { SkillRuntime } from '../../../cfg/skillRuntimeData';
+import { hasSkillAffectAttribute, hasSkillAffectedEntryId, SkillAffectAttribute } from '../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { ShowNumber } from '../../battle/ui/showNumber';
 
@@ -497,7 +499,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算技能范围最终数值 */
-    public buildSkillRangeValue(baseValue: number) {
+    public buildSkillRangeValue(baseValue: number, skillRuntime?: SkillRuntime) {
+        if (skillRuntime !== undefined && !hasSkillAffectAttribute(skillRuntime, SkillAffectAttribute.RANGE)) {
+            return Math.max(0, baseValue);
+        }
         return Math.max(
             0,
             this._applyPercentBonus(
@@ -509,12 +514,86 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算主动技能最终冷却时间 */
-    public buildActiveSkillCooldown(baseCooldown: number) {
+    public buildActiveSkillCooldown(baseCooldown: number, skillRuntime?: SkillRuntime) {
+        if (skillRuntime !== undefined && skillRuntime.affectedEntryIdList.length > 0) {
+            if (!hasSkillAffectedEntryId(skillRuntime, 8)) {
+                return Math.max(0, baseCooldown);
+            }
+
+            /** 冷却固定缩减 */
+            const cooldownReduceValue = this.getEntryEffectValue(8, 'addCooldownReduce');
+            /** 冷却百分比缩减 */
+            const cooldownReducePercent = this.getEntryEffectValue(8, 'addCooldownReducePct');
+            const finalCooldown = baseCooldown
+                - cooldownReduceValue
+                - baseCooldown * cooldownReducePercent / 100;
+            return Math.max(0, finalCooldown);
+        }
+        if (skillRuntime !== undefined && !hasSkillAffectAttribute(skillRuntime, SkillAffectAttribute.COOLDOWN)) {
+            return Math.max(0, baseCooldown);
+        }
         const finalCooldown = baseCooldown
             - this._coolDownReduce
             - this._timedEffectModifiers.coolDownReduceAddValue
             - baseCooldown * (this._coolDownReducePercent + this._timedEffectModifiers.coolDownReduceAddPercent) / 100;
         return Math.max(0, finalCooldown);
+    }
+
+    /** 计算技能最终暴击率，直接读取玩家当前暴击率 */
+    public buildSkillCritRate(skillRuntime?: SkillRuntime) {
+        return this.currentCritRate;
+    }
+
+    /** 计算技能最终暴击伤害，直接读取玩家当前暴击伤害 */
+    public buildSkillCritDamage() {
+        return this.currentCritDamage;
+    }
+
+    /** 计算技能最终伤害，按技能绑定的攻击词条追加百分比加成 */
+    public buildSkillFinalDamage(skillRuntime: SkillRuntime, baseDamage: number) {
+        if (!hasSkillAffectedEntryId(skillRuntime, 1)) {
+            return baseDamage;
+        }
+
+        /** 攻击词条百分比加成 */
+        const attackPercent = this.getEntryEffectValue(1, 'addAttackPct');
+        if (attackPercent === 0) {
+            return baseDamage;
+        }
+        return baseDamage * (100 + attackPercent) / 100;
+    }
+
+    /** 计算技能数量型字段最终值，按技能绑定的弹道数量词条追加固定值 */
+    public buildSkillCountValue(skillRuntime: SkillRuntime, baseValue: number) {
+        if (baseValue <= 0) {
+            return baseValue;
+        }
+        if (!hasSkillAffectedEntryId(skillRuntime, 9)) {
+            return baseValue;
+        }
+
+        /** 数量型词条固定加成 */
+        const countAddValue = this.getEntryLevelValue(9);
+        if (countAddValue <= 0) {
+            return baseValue;
+        }
+        return baseValue + Math.floor(countAddValue);
+    }
+
+    /** 计算技能持续时间最终值，按技能绑定的持续时间词条追加加成 */
+    public buildSkillDurationValue(skillRuntime: SkillRuntime, baseDuration: number) {
+        if (baseDuration <= 0) {
+            return baseDuration;
+        }
+        if (!hasSkillAffectedEntryId(skillRuntime, 7)) {
+            return baseDuration;
+        }
+
+        /** 持续时间固定加成 */
+        const durationAddValue = this.getEntryEffectValue(7, 'addDuration');
+        /** 持续时间百分比加成 */
+        const durationAddPercent = this.getEntryEffectValue(7, 'addDurationPct');
+        return Math.max(0, this._applyPercentBonus(baseDuration, durationAddValue, durationAddPercent));
     }
 
     /** 计算武器一组射击次数最终数值 */
@@ -758,5 +837,15 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
         const currentHealthRatio = this._currentHealth / oldMaxHealth;
         this.currentHp = this.maxHealth * currentHealthRatio;
+    }
+
+    /** 读取指定词条当前效果值，默认无词条系统时返回 0 */
+    protected getEntryEffectValue(entryId: number, effectKey: string) {
+        return 0;
+    }
+
+    /** 读取指定词条当前等级主数值，默认无词条系统时返回 0 */
+    protected getEntryLevelValue(entryId: number) {
+        return 0;
     }
 }

@@ -3,6 +3,18 @@ import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 import { LevelNumberValue, parseLevelNumberValue, resolveLevelNumberValue } from './levelValueResolver';
 import { SpecialSkillRuntimeData } from './specialSkillRuntimeData';
 
+/** 技能可受影响属性位标记 */
+export const enum SkillAffectAttribute {
+    /** 不受任何属性影响 */
+    NONE = 0,
+    /** 技能范围类属性 */
+    RANGE = 1 << 0,
+    /** 技能冷却类属性 */
+    COOLDOWN = 1 << 1,
+    /** 技能暴击类属性 */
+    CRIT = 1 << 2,
+}
+
 /** 技能主表原始配置 */
 interface SkillRow {
     name: string;
@@ -21,6 +33,10 @@ interface SkillRow {
     specialSkillId?: number;
     effectBundle?: string;
     effectPrefab?: string;
+    /** 技能受影响属性列表，使用 | 分隔 */
+    affectedAttr?: string;
+    /** 技能受影响词条编号列表 */
+    affectedEntryIdList?: number[];
 }
 
 /** 技能效果实例原始配置 */
@@ -131,12 +147,32 @@ export interface SkillRuntime {
     specialSkillId: number;
     effectBundle: string;
     effectPrefab: string;
+    /** 技能受影响属性位标记 */
+    affectedAttrMask: SkillAffectAttribute;
+    /** 技能受影响词条编号列表 */
+    affectedEntryIdList: number[];
     triggerRuntime: SkillTriggerRuntime;
     targetRuntime: SkillTargetRuntime;
     castRuntime: SkillCastRuntime;
     castModeRuntime: SkillCastModeRuntime;
     hitRuntime: SkillHitRuntime;
     skillEffectList: SkillEffectLevelRuntime[];
+}
+
+/** 判断技能是否受指定属性影响 */
+export function hasSkillAffectAttribute(skillRuntime: SkillRuntime, attribute: SkillAffectAttribute) {
+    return (skillRuntime.affectedAttrMask & attribute) !== 0;
+}
+
+/** 判断技能是否受指定词条影响 */
+export function hasSkillAffectedEntryId(skillRuntime: SkillRuntime, entryId: number) {
+    const safeEntryId = entryId | 0;
+    for (let i = 0; i < skillRuntime.affectedEntryIdList.length; i++) {
+        if ((skillRuntime.affectedEntryIdList[i] | 0) === safeEntryId) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /** 技能效果等级运行时数据 */
@@ -402,6 +438,10 @@ export class SkillRuntimeData {
             const specialSkillId = this.readOptionalNumberField(skillRow, 'specialSkillId', 'skillData', skillRowKey);
             const effectBundle = this.readOptionalStringField(skillRow, 'effectBundle', 'skillData', skillRowKey);
             const effectPrefab = this.readOptionalStringField(skillRow, 'effectPrefab', 'skillData', skillRowKey);
+            /** 技能受影响属性位标记 */
+            const affectedAttrMask = this.readOptionalSkillAffectAttributeField(skillRow, 'affectedAttr', 'skillData', skillRowKey);
+            /** 技能受影响词条编号列表 */
+            const affectedEntryIdList = this.readOptionalNumberArrayField(skillRow, 'affectedEntryIdList', 'skillData', skillRowKey);
 
             const triggerRuntime: SkillTriggerRuntime = {
                 triggerKey: triggerKey,
@@ -457,6 +497,8 @@ export class SkillRuntimeData {
                 specialSkillId: specialSkillId,
                 effectBundle: effectBundle,
                 effectPrefab: effectPrefab,
+                affectedAttrMask: affectedAttrMask,
+                affectedEntryIdList: affectedEntryIdList,
                 triggerRuntime: triggerRuntime,
                 targetRuntime: targetRuntime,
                 castRuntime: castRuntime,
@@ -618,6 +660,54 @@ export class SkillRuntimeData {
         return 0;
     }
 
+    /** 读取可选技能受影响属性字段，不存在时返回 NONE */
+    private readOptionalSkillAffectAttributeField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        const rawValue = this.readOptionalStringField(row, fieldName, tableName, rowKey);
+        if (rawValue.length <= 0) {
+            return SkillAffectAttribute.NONE;
+        }
+        return this.parseSkillAffectAttributeMask(rawValue, tableName, rowKey, fieldName);
+    }
+
+    /** 读取可选数字数组字段，不存在时返回空数组 */
+    private readOptionalNumberArrayField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        const rowRecord = row as { [key: string]: unknown };
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            const rawValue = rowRecord[fieldKey];
+            if (rawValue === '' || rawValue === null || rawValue === undefined) {
+                return [];
+            }
+            if (!Array.isArray(rawValue)) {
+                throw new Error(`[SkillRuntimeData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+            }
+
+            /** 数字数组结果 */
+            const numberList: number[] = [];
+            for (let j = 0; j < rawValue.length; j++) {
+                /** 当前数组项 */
+                const currentValue = rawValue[j];
+                numberList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, false, `${fieldName}[${j}]`));
+            }
+            return numberList;
+        }
+        return [];
+    }
+
     /** 读取可选等级数字字段，不存在时返回 0 */
     private readOptionalLevelNumberField(
         row: object,
@@ -671,6 +761,41 @@ export class SkillRuntimeData {
             throw new Error(`[SkillRuntimeData] 配置字段不能为空字符串: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
         return stringValue;
+    }
+
+    /** 解析技能受影响属性位标记 */
+    private parseSkillAffectAttributeMask(
+        rawValue: string,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+    ) {
+        /** 属性名称列表 */
+        const attributeNameList = rawValue.split('|');
+        /** 属性位标记结果 */
+        let attributeMask = SkillAffectAttribute.NONE;
+        for (let i = 0; i < attributeNameList.length; i++) {
+            /** 当前属性名称 */
+            const attributeName = attributeNameList[i].trim();
+            if (attributeName.length <= 0) {
+                continue;
+            }
+            if (attributeName === 'range') {
+                attributeMask |= SkillAffectAttribute.RANGE;
+                continue;
+            }
+            if (attributeName === 'cooldown') {
+                attributeMask |= SkillAffectAttribute.COOLDOWN;
+                continue;
+            }
+            if (attributeName === 'crit') {
+                attributeMask |= SkillAffectAttribute.CRIT;
+                continue;
+            }
+
+            throw new Error(`[SkillRuntimeData] 未支持的技能受影响属性: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${attributeName}`);
+        }
+        return attributeMask;
     }
 
     /** 确保当前实例已经完成初始化 */

@@ -68,6 +68,13 @@ export class FlameCone {
         castResult: BattleSkillCastResult,
         specialSkillRuntime: SpecialSkillRuntime,
     ) {
+        /** 施法者运行时 */
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[FlameCone] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        /** 施法者属性脚本 */
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
         /** 伤害间隔 */
         const tickInterval = this.buildTickInterval(
             app.skillRuntimeData.resolveSkillLevelNumberValue(
@@ -78,6 +85,8 @@ export class FlameCone {
         );
         /** 持续时间 */
         const duration = this.buildDuration(
+            skillSource,
+            attributeStats,
             app.skillRuntimeData.resolveSkillLevelNumberValue(
                 skillSource.skillRuntime.castRuntime.duration,
                 skillSource.skillLevel,
@@ -355,11 +364,15 @@ export class FlameCone {
     }
 
     /** 构建持续时间 */
-    private buildDuration(duration: number) {
+    private buildDuration(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        duration: number,
+    ) {
         if (duration <= 0) {
             throw new Error(`[FlameCone] 火焰持续时间必须大于0: duration=${duration}`);
         }
-        return duration;
+        return attributeStats.buildSkillDurationValue(skillSource.skillRuntime, duration);
     }
 
     /** 构建最小半径 */
@@ -388,7 +401,10 @@ export class FlameCone {
             throw new Error(`[FlameCone] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
 
-        return this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId).buildSkillRangeValue(baseSearchRange);
+        return this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId).buildSkillRangeValue(
+            baseSearchRange,
+            skillSource.skillRuntime,
+        );
     }
 
     /** 读取施法者世界坐标 */

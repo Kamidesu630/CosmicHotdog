@@ -1,5 +1,6 @@
 import { Node, Vec3 } from 'cc';
 import app from '../../../../app';
+import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import { BattleSkillCastResult, BattleSkillCastTypeKey, BattleSkillProjectileCenterType, BattleSkillSourceRuntime } from './battleSkillTypes';
 import { SkillHitResolver } from './skillHitResolver';
 import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
@@ -42,12 +43,22 @@ export class BattleSkillDotCaster {
             throw new Error(`[BattleSkillDotCaster] 当前施法类型不是 dot: skillId=${skillSource.skillRuntime.skillId}, castTypeKey=${castTypeKey}`);
         }
 
+        /** 施法者运行时 */
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[BattleSkillDotCaster] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        /** 施法者属性脚本 */
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
+
         /** 每跳间隔秒数 */
         const tickInterval = this.buildTickInterval(
             app.skillRuntimeData.resolveSkillLevelNumberValue(castRuntime.waveInterval, skillSource.skillLevel, 'cast.waveInterval'),
         );
         /** 持续总时长秒数 */
         const duration = this.buildDuration(
+            skillSource,
+            attributeStats,
             app.skillRuntimeData.resolveSkillLevelNumberValue(castRuntime.duration, skillSource.skillLevel, 'cast.duration'),
         );
         /** 已累计持续时间 */
@@ -130,11 +141,15 @@ export class BattleSkillDotCaster {
     }
 
     /** 构建持续总时长 */
-    private buildDuration(duration: number) {
+    private buildDuration(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        duration: number,
+    ) {
         if (duration <= 0) {
             throw new Error(`[BattleSkillDotCaster] 持续伤害时长必须大于0: duration=${duration}`);
         }
-        return duration;
+        return attributeStats.buildSkillDurationValue(skillSource.skillRuntime, duration);
     }
 
     /** 读取施法者世界坐标 */
@@ -149,6 +164,14 @@ export class BattleSkillDotCaster {
             return;
         }
         skillSource.casterNode.getWorldPosition(out);
+    }
+
+    /** 获取支持战斗属性计算的数值脚本 */
+    private getAttributeStats(stats: unknown, skillId: number) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error(`[BattleSkillDotCaster] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
+        }
+        return stats as BattleAttributeStats;
     }
 
     /** 等待指定秒数 */

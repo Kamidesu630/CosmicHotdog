@@ -120,16 +120,29 @@ export class BattleEffect {
         }
 
         const casterStats = casterRuntime.stats as BattleAttributeStats;
-        const isCritical = Math.random() * 100 < casterStats.currentCritRate;
-        if (!isCritical) {
+        /** 技能运行时配置 */
+        const skillRuntime = app.skillRuntimeData.getSkillRuntime(context.sourceId);
+        /** 当前技能最终暴击率 */
+        const skillCritRate = casterStats.buildSkillCritRate(skillRuntime);
+        if (skillCritRate <= 0) {
             return {
-                damage: baseDamage,
+                damage: casterStats.buildSkillFinalDamage(skillRuntime, baseDamage),
                 isCritical: false,
             };
         }
 
+        const isCritical = Math.random() * 100 < skillCritRate;
+        if (!isCritical) {
+            return {
+                damage: casterStats.buildSkillFinalDamage(skillRuntime, baseDamage),
+                isCritical: false,
+            };
+        }
+
+        /** 暴击后的技能伤害 */
+        const criticalDamage = baseDamage * (100 + casterStats.buildSkillCritDamage()) / 100;
         return {
-            damage: baseDamage * (100 + casterStats.currentCritDamage) / 100,
+            damage: casterStats.buildSkillFinalDamage(skillRuntime, criticalDamage),
             isCritical: true,
         };
     }

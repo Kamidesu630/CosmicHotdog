@@ -372,7 +372,7 @@ export class SkillHitResolver {
         if (!casterRuntime) {
             throw new Error(`[SkillHitResolver] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
-        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseValue);
+        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseValue, skillSource.skillRuntime);
     }
 
     /** 获取可参与战斗属性计算的数值脚本 */

@@ -42,6 +42,7 @@ export class ChainLightning {
 
         /** 最大跳跃次数 */
         const jumpCount = this.buildJumpCount(
+            skillSource,
             app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
                 specialSkillRuntime.jumpCount,
                 skillSource.skillLevel,
@@ -156,12 +157,19 @@ export class ChainLightning {
     }
 
     /** 构建最大跳跃次数 */
-    private buildJumpCount(jumpCount: number) {
+    private buildJumpCount(skillSource: BattleSkillSourceRuntime, jumpCount: number) {
         const safeJumpCount = jumpCount | 0;
         if (safeJumpCount <= 0) {
             throw new Error(`[ChainLightning] 跳跃次数必须大于0: jumpCount=${jumpCount}`);
         }
-        return safeJumpCount;
+
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
+        return attributeStats.buildSkillCountValue(skillSource.skillRuntime, safeJumpCount);
     }
 
     /** 构建跳跃半径 */
@@ -176,7 +184,7 @@ export class ChainLightning {
         }
 
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
-        return attributeStats.buildSkillRangeValue(jumpRadius);
+        return attributeStats.buildSkillRangeValue(jumpRadius, skillSource.skillRuntime);
     }
 
     /** 构建跳跃间隔 */

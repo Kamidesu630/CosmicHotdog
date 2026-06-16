@@ -95,9 +95,17 @@ export class BattleSkillProjectileCaster {
 
         const attributeStats = this.getAttributeStats(casterRuntime.stats);
         const projectileCount = this.buildProjectileCount(this.readCastRuntimeNumberValue(skillSource, castRuntime.projectileCount, 'cast.projectileCount'));
-        const waveCount = this.buildWaveCount(this.readCastRuntimeNumberValue(skillSource, castRuntime.waveCount, 'cast.waveCount'));
+        const waveCount = this.buildWaveCount(
+            skillSource,
+            attributeStats,
+            this.readCastRuntimeNumberValue(skillSource, castRuntime.waveCount, 'cast.waveCount'),
+        );
         const waveInterval = this.buildWaveInterval(this.readCastRuntimeNumberValue(skillSource, castRuntime.waveInterval, 'cast.waveInterval'));
-        const duration = this.buildProjectileCastDuration(this.readCastRuntimeNumberValue(skillSource, castRuntime.duration, 'cast.duration'));
+        const duration = this.buildProjectileCastDuration(
+            skillSource,
+            attributeStats,
+            this.readCastRuntimeNumberValue(skillSource, castRuntime.duration, 'cast.duration'),
+        );
         if (duration > 0 && skillSource.skillRuntime.targetRuntime.targetKey === 'nearestEnemy') {
             await this.castProjectileSkillWithinDuration(
                 skillSource,
@@ -320,9 +328,9 @@ export class BattleSkillProjectileCaster {
         } else {
             bulletScript.setTargetData(castResult.targetNode, castResult.targetWorldPosition);
         }
-        bulletScript.attack = this.readNumberProperty(attributeStats, 'currentAttack', 'projectile_attack');
-        bulletScript.critRate = this.readNumberProperty(attributeStats, 'currentCritRate', 'projectile_crit_rate');
-        bulletScript.critDamage = this.readNumberProperty(attributeStats, 'currentCritDamage', 'projectile_crit_damage');
+        bulletScript.attack = 0;
+        bulletScript.critRate = attributeStats.buildSkillCritRate(skillSource.skillRuntime);
+        bulletScript.critDamage = attributeStats.buildSkillCritDamage();
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
             sourceId: skillSource.skillRuntime.skillId,
@@ -344,7 +352,11 @@ export class BattleSkillProjectileCaster {
             bulletScript.flyDistance = Math.min(bulletScript.flyDistance, landingDistance);
         }
         this.alignProjectileFlyDistanceWithSkillHit(bulletScript);
-        bulletScript.damageRange = this.buildProjectileExplosionRange(Number(bulletData.damageRang || 0), attributeStats);
+        bulletScript.damageRange = this.buildProjectileExplosionRange(
+            skillSource,
+            Number(bulletData.damageRang || 0),
+            attributeStats,
+        );
         bulletScript.initBullet(this._projectileDirection, skillSource.campId);
     }
 
@@ -527,12 +539,16 @@ export class BattleSkillProjectileCaster {
     }
 
     /** 构建波次数量 */
-    private buildWaveCount(waveCount: number) {
+    private buildWaveCount(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        waveCount: number,
+    ) {
         const safeWaveCount = waveCount | 0;
         if (safeWaveCount <= 0) {
             return 1;
         }
-        return safeWaveCount;
+        return attributeStats.buildSkillCountValue(skillSource.skillRuntime, safeWaveCount);
     }
 
     /** 构建波次间隔 */
@@ -581,11 +597,15 @@ export class BattleSkillProjectileCaster {
     }
 
     /** 计算投射物持续释放时长 */
-    private buildProjectileCastDuration(duration: number) {
+    private buildProjectileCastDuration(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        duration: number,
+    ) {
         if (duration <= 0) {
             return 0;
         }
-        return duration;
+        return attributeStats.buildSkillDurationValue(skillSource.skillRuntime, duration);
     }
 
     /** 等待指定秒数 */
@@ -714,6 +734,7 @@ export class BattleSkillProjectileCaster {
         if (hitRuntime.hitKey === 'circle') {
             bulletScript.skillHitRadius = attributeStats.buildSkillRangeValue(
                 app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.radius, skillSource.skillLevel, 'hit.radius'),
+                skillSource.skillRuntime,
             );
             return;
         }
@@ -723,9 +744,11 @@ export class BattleSkillProjectileCaster {
 
         bulletScript.skillHitLength = attributeStats.buildSkillRangeValue(
             app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, skillSource.skillLevel, 'hit.length'),
+            skillSource.skillRuntime,
         );
         bulletScript.skillHitWidth = attributeStats.buildSkillRangeValue(
             app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, skillSource.skillLevel, 'hit.width'),
+            skillSource.skillRuntime,
         );
     }
 
@@ -744,16 +767,15 @@ export class BattleSkillProjectileCaster {
     }
 
     /** 计算投射物爆炸范围 */
-    private buildProjectileExplosionRange(baseRange: number, attributeStats: BattleAttributeStats) {
+    private buildProjectileExplosionRange(
+        skillSource: BattleSkillSourceRuntime,
+        baseRange: number,
+        attributeStats: BattleAttributeStats,
+    ) {
         if (baseRange <= 0) {
             return 0;
         }
-        return attributeStats.buildSkillRangeValue(baseRange);
-    }
-
-    /** 读取技能施法阶段当前等级数值 */
-    private readCastRuntimeNumberValue(skillSource: BattleSkillSourceRuntime, levelValue: number | number[], fieldName: string) {
-        return app.skillRuntimeData.resolveSkillLevelNumberValue(levelValue, skillSource.skillLevel, fieldName);
+        return attributeStats.buildSkillRangeValue(baseRange, skillSource.skillRuntime);
     }
 
     /** 读取投射物发射世界坐标 */
@@ -779,13 +801,8 @@ export class BattleSkillProjectileCaster {
         return stats as BattleAttributeStats;
     }
 
-    /** 读取数值属性 */
-    private readNumberProperty(target: object, propertyName: string, label: string) {
-        const rawValue = (target as { [key: string]: unknown })[propertyName];
-        const numberValue = Number(rawValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[BattleSkillProjectileCaster] ${label} is not a valid number: property=${propertyName}, value=${rawValue}`);
-        }
-        return numberValue;
+    /** 读取技能施法阶段当前等级数值 */
+    private readCastRuntimeNumberValue(skillSource: BattleSkillSourceRuntime, levelValue: number | number[], fieldName: string) {
+        return app.skillRuntimeData.resolveSkillLevelNumberValue(levelValue, skillSource.skillLevel, fieldName);
     }
 }

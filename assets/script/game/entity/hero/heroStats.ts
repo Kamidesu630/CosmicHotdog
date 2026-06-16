@@ -52,6 +52,12 @@ export class HeroStats extends BattleAttributeStats {
     /** 状态位对应词条索引 */
     private _statusSlotEntryMap: Map<number, number> = new Map();
 
+    /** 词条效果键值缓存 */
+    private _entryEffectValueMap: Map<number, Map<string, number>> = new Map();
+
+    /** 词条主数值缓存 */
+    private _entryLevelValueMap: Map<number, number> = new Map();
+
 
     constructor() {
         super();
@@ -86,6 +92,8 @@ export class HeroStats extends BattleAttributeStats {
         this._entryLevelMap.clear();
         this._entryStatusSlotMap.clear();
         this._statusSlotEntryMap.clear();
+        this._entryEffectValueMap.clear();
+        this._entryLevelValueMap.clear();
         this.updateExperience(0);
     }
 
@@ -198,6 +206,7 @@ export class HeroStats extends BattleAttributeStats {
         }
 
         this._entryLevelMap.set(entryId, targetLevel);
+        this.refreshEntryEffectCache(entryId);
         app.combatData.battleEffectSystem.applyEffectList(
             entryLevelRuntime.effectList,
             {
@@ -208,6 +217,30 @@ export class HeroStats extends BattleAttributeStats {
             this.node,
         );
         app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
+    }
+
+    /** 读取指定词条当前效果值 */
+    protected getEntryEffectValue(entryId: number, effectKey: string) {
+        const safeEntryId = entryId | 0;
+        const effectValueMap = this._entryEffectValueMap.get(safeEntryId);
+        if (effectValueMap === undefined) {
+            return 0;
+        }
+        const effectValue = effectValueMap.get(effectKey);
+        if (effectValue === undefined) {
+            return 0;
+        }
+        return effectValue;
+    }
+
+    /** 读取指定词条当前等级主数值 */
+    protected getEntryLevelValue(entryId: number) {
+        const safeEntryId = entryId | 0;
+        const effectValue = this._entryLevelValueMap.get(safeEntryId);
+        if (effectValue === undefined) {
+            return 0;
+        }
+        return effectValue;
     }
 
     /** 构建词条反向效果列表 */
@@ -226,6 +259,37 @@ export class HeroStats extends BattleAttributeStats {
             });
         }
         return negativeEffectList;
+    }
+
+    /** 刷新指定词条缓存值 */
+    private refreshEntryEffectCache(entryId: number) {
+        const safeEntryId = entryId | 0;
+        const currentLevel = this.getEntryLevel(safeEntryId);
+        if (currentLevel <= 0) {
+            this._entryEffectValueMap.delete(safeEntryId);
+            this._entryLevelValueMap.delete(safeEntryId);
+            return;
+        }
+
+        const entryRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId);
+        const entryLevelRuntime = entryRuntime.levelMap.get(currentLevel);
+        if (entryLevelRuntime === undefined) {
+            throw new Error(`[HeroStats] 词条等级配置不存在: entryId=${safeEntryId}, level=${currentLevel}`);
+        }
+
+        const effectValueMap: Map<string, number> = new Map();
+        for (let i = 0; i < entryLevelRuntime.effectList.length; i++) {
+            const effectRuntime = entryLevelRuntime.effectList[i];
+            const currentValue = effectValueMap.get(effectRuntime.effectKey);
+            if (currentValue === undefined) {
+                effectValueMap.set(effectRuntime.effectKey, effectRuntime.value);
+                continue;
+            }
+            effectValueMap.set(effectRuntime.effectKey, currentValue + effectRuntime.value);
+        }
+
+        this._entryEffectValueMap.set(safeEntryId, effectValueMap);
+        this._entryLevelValueMap.set(safeEntryId, entryLevelRuntime.effectValue);
     }
 
     /** 为词条组分配状态栏槽位 */
