@@ -47,7 +47,6 @@ export class PiercingBullet extends bulletBase {
     constructor() {
         super();
         this.views['fly'] = null;
-        this.views['boom'] = null;
     }
 
     public initUI(data?: unknown): void {
@@ -74,7 +73,6 @@ export class PiercingBullet extends bulletBase {
         }
 
         this.views['fly'].active = false;
-        this.views['boom'].active = false;
         this._syncBulletAnimationPauseState();
     }
 
@@ -274,7 +272,6 @@ export class PiercingBullet extends bulletBase {
         this.casterNode = null;
         this.hitEffectKey = '';
         this.views['fly'].active = false;
-        this.views['boom'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 }

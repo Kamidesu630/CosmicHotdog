@@ -40,6 +40,8 @@ export class AppBoot extends BaseSceneBoot {
         await app.specialSkillRuntimeData.ensureInitialized();
         /** 启动阶段同步整理技能运行时配置，尽早暴露配表问题 */
         await app.skillRuntimeData.ensureInitialized();
+        /** 启动阶段同步整理武器词条运行时配置，尽早暴露配表问题 */
+        await app.weaponEntryRuntimeData.ensureInitialized();
 
         this.initInteract();
     }

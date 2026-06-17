@@ -57,6 +57,8 @@
   },
   "5": {
     "name": "UWVU魔爆炮",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_4",
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": [
@@ -83,6 +85,8 @@
   },
   "6": {
     "name": "斯塔提克之剑",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_3",
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": [
@@ -110,6 +114,8 @@
   },
   "7": {
     "name": "都市最终列车",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_2",
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": [
@@ -135,6 +141,8 @@
   },
   "8": {
     "name": "兔兔机关枪",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_6",
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": 3,
@@ -156,6 +164,8 @@
   },
   "9": {
     "name": "旋风切割器",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_5",
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": 3,
@@ -179,6 +189,8 @@
   },
   "10": {
     "name": "符文打击",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_1",
     "isUpgrade": true,
     "triggerKey": "activeCast",
     "triggerValue": 2.5,

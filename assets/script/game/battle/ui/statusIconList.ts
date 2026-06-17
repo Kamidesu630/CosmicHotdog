@@ -9,6 +9,9 @@ export class StatusIconList extends BaseWindow {
     /** 状态栏节点索引 */
     private _statusMap: Map<number, Node> = new Map();
 
+    /** 初始化任务 */
+    private _initTask: Promise<void> = null;
+
     constructor(){
         super();
     }
@@ -19,11 +22,14 @@ export class StatusIconList extends BaseWindow {
     }
     
     public addListener(){
-        this.initStatusIcon();
+        this._initTask = this.initStatusIcon();
     }
 
     /** 初始化状态栏 */
     public async initStatusIcon(){
+        if (this._statusMap.size > 0) {
+            return;
+        }
         const statusIcon = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/common/statusIcon',
             Prefab,
@@ -39,6 +45,7 @@ export class StatusIconList extends BaseWindow {
 
     /** 刷新整个属性状态栏 */
     public async refreshStatusIconList(heroStats: HeroStats) {
+        await this.ensureInitialized();
         for (let i = 1; i <= heroStats.entryTypeLimit; i++) {
             const entryId = heroStats.statusSlotEntryMap.get(i);
             if (entryId === undefined) {
@@ -53,6 +60,26 @@ export class StatusIconList extends BaseWindow {
                 throw new Error(`[StatusIconList] 词条等级配置不存在: entryId=${entryId}, level=${currentLevel}`);
             }
             await this.updateEntryIcon(i, entryLevelRuntime.bundle, entryLevelRuntime.icon, currentLevel);
+        }
+    }
+
+    /** 刷新整个武器图标栏 */
+    public async refreshWeaponIconList(heroStats: HeroStats) {
+        await this.ensureInitialized();
+        const weaponSkillLevelMap = heroStats.weaponSkillLevelMap;
+        const skillIdList = Array.from(weaponSkillLevelMap.keys());
+        await this.ensureIconCount(skillIdList.length);
+
+        for (let i = 1; i <= this._statusMap.size; i++) {
+            if (i > skillIdList.length) {
+                this.clearEntryIcon(i);
+                continue;
+            }
+
+            const skillId = skillIdList[i - 1];
+            const skillLevel = heroStats.getWeaponSkillLevel(skillId);
+            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
+            await this.updateEntryIcon(i, skillRuntime.bundle, skillRuntime.icon, skillLevel);
         }
     }
 
@@ -81,6 +108,34 @@ export class StatusIconList extends BaseWindow {
         const statusIcon = this._statusMap.get(statusId);
         const activeIcon = statusIcon.getChildByName('active');
         activeIcon.active = false;
+    }
+
+    /** 按数量补齐图标节点 */
+    private async ensureIconCount(needCount: number) {
+        if (needCount <= this._statusMap.size) {
+            return;
+        }
+
+        const statusIconPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            'prefab/common/statusIcon',
+            Prefab,
+            'battleCommon'
+        );
+        for (let i = this._statusMap.size; i < needCount; i++) {
+            const newStatusIcon = instantiate(statusIconPrefab);
+            this.node.addChild(newStatusIcon);
+            this._statusMap.set(i + 1, newStatusIcon);
+        }
+    }
+
+    /** 确保状态栏节点初始化完成 */
+    private async ensureInitialized() {
+        if (this._initTask) {
+            await this._initTask;
+            return;
+        }
+        this._initTask = this.initStatusIcon();
+        await this._initTask;
     }
 
 } 

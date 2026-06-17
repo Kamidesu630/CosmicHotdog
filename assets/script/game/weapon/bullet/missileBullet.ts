@@ -42,7 +42,6 @@ export class MissileBullet extends bulletBase {
     constructor() {
         super();
         this.views['fly'] = null;
-        this.views['boom'] = null;
     }
 
     public initUI(data?: unknown): void {
@@ -68,7 +67,6 @@ export class MissileBullet extends bulletBase {
         }
 
         this.views['fly'].active = false;
-        this.views['boom'].active = false;
         this._syncBulletAnimationPauseState();
     }
 
@@ -238,7 +236,6 @@ export class MissileBullet extends bulletBase {
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
         this.views['fly'].active = false;
-        this.views['boom'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 }

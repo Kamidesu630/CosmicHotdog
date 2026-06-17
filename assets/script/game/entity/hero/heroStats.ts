@@ -4,6 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { EntryLevelRuntime } from '../../../cfg/entryRuntimeData';
 import { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import { HeroLevelRuntime, HeroRuntime } from '../../../cfg/heroRuntimeData';
+import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 
@@ -61,6 +62,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 词条主数值缓存 */
     private _entryLevelValueMap: Map<number, number> = new Map();
 
+    /** 英雄武器技能等级索引 */
+    private _weaponSkillLevelMap: Map<number, number> = new Map();
+
 
     constructor() {
         super();
@@ -98,6 +102,8 @@ export class HeroStats extends BattleAttributeStats {
         this._statusSlotEntryMap.clear();
         this._entryEffectValueMap.clear();
         this._entryLevelValueMap.clear();
+        this._weaponSkillLevelMap.clear();
+        this.initializeWeaponSkillLevelMap();
         this.updateExperience(0);
     }
 
@@ -124,6 +130,10 @@ export class HeroStats extends BattleAttributeStats {
         }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
         app.commonModel.gameStatus = false;
+        if (this.level % 2 === 0) {
+            app.notification.emit(AppEventType.TRIGGER_WEAPON_THREE_EVENT);
+            return;
+        }
         app.notification.emit(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT);
     }
 
@@ -188,6 +198,21 @@ export class HeroStats extends BattleAttributeStats {
         return this._entryLevelMap.size;
     }
 
+    /** 获取武器技能等级索引 */
+    public get weaponSkillLevelMap() {
+        return this._weaponSkillLevelMap;
+    }
+
+    /** 获取指定武器技能当前等级 */
+    public getWeaponSkillLevel(skillId: number) {
+        const safeSkillId = skillId | 0;
+        const currentLevel = this._weaponSkillLevelMap.get(safeSkillId);
+        if (currentLevel === undefined) {
+            return 0;
+        }
+        return currentLevel;
+    }
+
     /** 获取词条状态位索引 */
     public get entryStatusSlotMap() {
         return this._entryStatusSlotMap;
@@ -239,6 +264,19 @@ export class HeroStats extends BattleAttributeStats {
             this.node,
         );
         app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
+    }
+
+    /** 应用武器词条奖励 */
+    public applyWeaponEntryReward(weaponEntryLevelRuntime: WeaponEntryLevelRuntime) {
+        const safeSkillId = weaponEntryLevelRuntime.skillId | 0;
+        const currentLevel = this.getWeaponSkillLevel(safeSkillId);
+        const targetLevel = weaponEntryLevelRuntime.level | 0;
+        const expectedLevel = currentLevel + 1;
+        if (targetLevel !== expectedLevel) {
+            throw new Error(`[HeroStats] 武器技能升级等级非法: skillId=${safeSkillId}, currentLevel=${currentLevel}, targetLevel=${targetLevel}, expectedLevel=${expectedLevel}`);
+        }
+
+        this._weaponSkillLevelMap.set(safeSkillId, targetLevel);
     }
 
     /** 读取指定词条当前效果值 */
@@ -376,5 +414,22 @@ export class HeroStats extends BattleAttributeStats {
         // }
         // this._isDead = true;
         // app.commonModel.gameStatus = false;
+    }
+
+    /** 初始化初始武器技能等级 */
+    private initializeWeaponSkillLevelMap() {
+        const useSkillList = this.heroData.useSkillList;
+        const weaponSkillIdSet: Set<number> = new Set();
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            weaponSkillIdSet.add(weaponEntryRuntimeList[i].skillId);
+        }
+        for (let i = 0; i < useSkillList.length; i++) {
+            const skillId = useSkillList[i];
+            if (!weaponSkillIdSet.has(skillId)) {
+                continue;
+            }
+            this._weaponSkillLevelMap.set(skillId, 1);
+        }
     }
 }

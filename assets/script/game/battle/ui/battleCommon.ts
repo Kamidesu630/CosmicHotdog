@@ -89,6 +89,9 @@ export class BattleCommon extends BaseWindow {
     /** 属性状态栏脚本 */
     private _statusIconList: StatusIconList = null;
 
+    /** 武器状态栏脚本 */
+    private _weaponIconList: StatusIconList = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -109,11 +112,13 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
+        app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
-        app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillSlot, this);
+        app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.initSkillSlot();
+            void this.refreshWeaponIconList();
         }
         this.updateGold();
         if (app.combatData.heroData.stats) {
@@ -129,7 +134,8 @@ export class BattleCommon extends BaseWindow {
     private initStatusIcon() {
         this._statusIconList = this.views['statsList'].addComponent(StatusIconList);
         this._statusIconList.initUI();
-        // this.refreshEntryStatusIconList();
+        this._weaponIconList = this.views['weaponList'].addComponent(StatusIconList);
+        this._weaponIconList.initUI();
     }
 
     /** 刷新属性状态栏 */
@@ -339,13 +345,14 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 刷新英雄技能栏 */
-    private refreshHeroSkillSlot() {
+    private refreshHeroSkillDisplay() {
         if (!app.combatData.heroData.stats) {
             return;
         }
         this._skillAimController.destroy();
         this._skillAimController = new BattleSkillAimController(this.refreshSkillCooldown.bind(this));
         this.initSkillSlot();
+        void this.refreshWeaponIconList();
     }
 
     /** 加载技能槽图标 */
@@ -421,6 +428,12 @@ export class BattleCommon extends BaseWindow {
         return app.combatData.heroData.currentSkillList;
     }
 
+    /** 刷新武器图标栏 */
+    private async refreshWeaponIconList() {
+        const heroStats = app.combatData.heroData.stats as HeroStats;
+        await this._weaponIconList.refreshWeaponIconList(heroStats);
+    }
+
     /** 获取技能槽节点列表 */
     private getSkillSlotNodeList() {
         const skillRoot = this.views['skill'];
@@ -469,7 +482,8 @@ export class BattleCommon extends BaseWindow {
 
     protected onDestroy(): void {
         app.notification.off(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
-        app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillSlot, this);
+        app.notification.off(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
+        app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
         if (this._skillAimController !== null) {
             this._skillAimController.destroy();
             this._skillAimController = null;
@@ -480,5 +494,10 @@ export class BattleCommon extends BaseWindow {
     /** 开启属性三选一窗口 */
     public openAttributeThreeWindow() {
         app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW,this.views['entrySelect'],2);
+    }
+
+    /** 开启武器三选一窗口 */
+    public openWeaponThreeWindow() {
+        app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], 1);
     }
 }

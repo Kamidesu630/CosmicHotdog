@@ -65,12 +65,14 @@ export class CombatData{
         stats:HeroStats,
         node:Node,
         effectNode:Node,
-        currentSkillList:number[]
+        currentSkillList:number[],
+        currentSkillLevelMap: Map<number, number>
     } = {
         stats:null,
         node:null,
         effectNode:null,
-        currentSkillList:[]
+        currentSkillList:[],
+        currentSkillLevelMap: new Map()
     };
 
 
@@ -79,7 +81,8 @@ export class CombatData{
         stats:HeroStats,
         node:Node,
         effectNode:Node,
-        currentSkillList:number[]
+        currentSkillList:number[],
+        currentSkillLevelMap: Map<number, number>
     }){
         this._heroData = val;
     }
@@ -89,7 +92,8 @@ export class CombatData{
         stats:HeroStats,
         node:Node,
         effectNode:Node,
-        currentSkillList:number[]
+        currentSkillList:number[],
+        currentSkillLevelMap: Map<number, number>
     }{
         return this._heroData;
     }
