@@ -54,11 +54,8 @@ export class PrimaryBullet extends bulletBase {
             this.isInit = true;
         }
 
-        this.views['fly'].active = true;
+        this.views['fly'].active = false;
         this.views['boom'].active = false;
-        if(this.flyAnim){
-            this.flyAnim.play();
-        }
         this._syncBulletAnimationPauseState();
     }
 
@@ -75,6 +72,11 @@ export class PrimaryBullet extends bulletBase {
         this._isFlying = true;
         this.campId = campId;
         this._applySkillHitProfileIfNeeded();
+        this.views['fly'].active = true;
+        if(this.flyAnim){
+            this.flyAnim.play();
+        }
+        this._syncBulletAnimationPauseState();
     }
 
     protected update(dt: number) {
