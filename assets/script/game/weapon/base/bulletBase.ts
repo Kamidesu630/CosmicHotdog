@@ -22,6 +22,9 @@ export class bulletBase extends BaseWindow {
     /** 对象池键名 */
     public poolKey: string = '';
 
+    /** 命中特效对象池键名 */
+    public hitEffectKey: string = '';
+
     /** 飞行距离 */
     public flyDistance: number = 0;
 
@@ -69,6 +72,9 @@ export class bulletBase extends BaseWindow {
 
     /** 导弹目标世界坐标缓存 */
     public targetWorldPosition: Vec3 = new Vec3();
+
+    /** 命中特效世界坐标快照 */
+    protected _hitEffectWorldPosition: Vec3 = new Vec3();
 
     /** 缓存飞行动画组件 */
     public flyAnim: Animation = null;
@@ -204,5 +210,26 @@ export class bulletBase extends BaseWindow {
             casterNode = this.casterNode;
         }
         runtime.stats.takeDamage(damageResult.damage, casterNode, damageResult.isCritical);
+    }
+
+    /** 在当前节点位置播放命中特效 */
+    protected playHitEffectAtCurrentPosition() {
+        this.node.getWorldPosition(this._hitEffectWorldPosition);
+        this.playHitEffectAtWorldPosition(this._hitEffectWorldPosition);
+    }
+
+    /** 在指定世界坐标播放命中特效 */
+    protected playHitEffectAtWorldPosition(worldPosition: Vec3) {
+        if (!this.hitEffectKey) {
+            throw new Error(`[${this.constructor.name}] 命中特效对象池键为空: bulletPoolKey=${this.poolKey}, node=${this.node.name}`);
+        }
+
+        /** 命中特效位置快照，避免异步出池前坐标被复用修改 */
+        const hitEffectWorldPosition = new Vec3(worldPosition.x, worldPosition.y, worldPosition.z);
+        void app.objectPoolManager.spawnEffectAndRecycle(
+            this.hitEffectKey,
+            app.combatData.worldRoot.effectRoot,
+            hitEffectWorldPosition,
+        );
     }
 }

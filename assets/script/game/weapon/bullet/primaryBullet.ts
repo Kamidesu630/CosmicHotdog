@@ -47,10 +47,10 @@ export class PrimaryBullet extends bulletBase {
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
+        this.hitEffectKey = '';
 
         if (!this.isInit) {
             this.flyAnim = this.views['fly'].getComponent(Animation);
-            this.boomAnim = this.views['boom'].getComponent(Animation);
             this.isInit = true;
         }
 
@@ -152,14 +152,8 @@ export class PrimaryBullet extends bulletBase {
 
     /** 播放命中动画特效 */
     private _playHitEffect() {
-        this.views['fly'].active = false;
-        this.views['boom'].active = true;
-        this.boomAnim.play();
-        this._syncBulletAnimationPauseState();
-
-        this.boomAnim.once(Animation.EventType.FINISHED, () => {
-            this._recycle();
-        });
+        this.playHitEffectAtCurrentPosition();
+        this._recycle();
     }
 
     /** 检查最大飞行距离 */
@@ -215,6 +209,7 @@ export class PrimaryBullet extends bulletBase {
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
+        this.hitEffectKey = '';
         this.views['fly'].active = false;
         this.views['boom'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);

@@ -332,8 +332,7 @@ export class OrbitSword {
     private async playCommonHitEffect(targetRuntime: BattleUnitRuntime) {
         /** 受击点世界坐标 */
         const hitWorldPosition = targetRuntime.damagePos.getWorldPosition(this._targetWorldPosition);
-        await app.objectPoolManager.spawnAndInit(
-            COMMON_HIT_EFFECT_POOL_KEY,
+        await app.objectPoolManager.spawnEffectAndRecycle(
             COMMON_HIT_EFFECT_POOL_KEY,
             app.combatData.worldRoot.effectRoot,
             hitWorldPosition,

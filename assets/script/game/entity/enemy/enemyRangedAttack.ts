@@ -34,9 +34,6 @@ interface EnemyShotCombatData {
  */
 @ccclass('EnemyRangedAttack')
 export class EnemyRangedAttack extends EnemyAttackBase {
-    /** 已发起的弹丸池注册任务 */
-    private static _bulletRegisterTaskMap: Map<string, Promise<void>> = new Map();
-
     /** 当前远程怪物使用的弹丸配置 */
     private _bulletData: any = null;
 
@@ -88,7 +85,6 @@ export class EnemyRangedAttack extends EnemyAttackBase {
 
         this._angle = angle;
         this._baseBulletNum = Math.max(1, Math.floor(bulletNum));
-        this._ensureBulletPoolRegistered();
     }
 
     public async executeAttack() {
@@ -102,28 +98,8 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         await this._spawnBulletsByDirection(this._singleBulletDirection, shotCombatData);
     }
 
-    /** 确保弹丸对象池已注册 */
-    private _ensureBulletPoolRegistered() {
-        const registerKey = this._bulletData.key;
-        let registerTask = EnemyRangedAttack._bulletRegisterTaskMap.get(registerKey);
-        if (registerTask === undefined) {
-            registerTask = app.objectPoolManager.registerConfigByPath(
-                this._bulletData.key,
-                this._bulletData.prefab,
-                20,
-                9999,
-                this._bulletData.bundle,
-                this._bulletData.scriptName,
-            );
-            EnemyRangedAttack._bulletRegisterTaskMap.set(registerKey, registerTask);
-        }
-        return registerTask;
-    }
-
     /** 按方向生成弹丸 */
     private async _spawnBulletsByDirection(direction: Vec3, shotCombatData: EnemyShotCombatData) {
-        await this._ensureBulletPoolRegistered();
-
         const bulletCount = shotCombatData.bulletNum;
         if (bulletCount === 1) {
             await this._spawnSingleBullet(direction, 0, shotCombatData);
@@ -169,6 +145,7 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         /** 当前弹丸脚本实例 */
         const bulletScript = this._getBulletScript(bulletNode);
         bulletScript.poolKey = this._bulletData.key;
+        bulletScript.hitEffectKey = this._readHitEffectKey();
         bulletScript.setTargetData(targetNode, targetWorldPosition);
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
@@ -212,6 +189,16 @@ export class EnemyRangedAttack extends EnemyAttackBase {
             throw new Error(`[EnemyRangedAttack] 弹丸节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${this._bulletData.key}`);
         }
         return bulletScript;
+    }
+
+    /** 读取命中特效对象池键 */
+    private _readHitEffectKey() {
+        /** 当前命中特效对象池键 */
+        const hitEffectKey = String(this._bulletData.hitKey || '').trim();
+        if (!hitEffectKey) {
+            throw new Error(`[EnemyRangedAttack] 弹丸配置缺少 hitKey: enemy=${this.enemyController.enemyData.name}, bulletKey=${this._bulletData.key}`);
+        }
+        return hitEffectKey;
     }
 
     /** 应用弹丸技能范围快照 */

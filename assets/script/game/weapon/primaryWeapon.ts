@@ -100,14 +100,6 @@ export class PrimaryWeapon extends WeaponBase {
         this.bulletData = bulletData[String(this.weaponData.useBulletId)];
         this.damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this.node);
 
-        await app.objectPoolManager.registerConfigByPath(
-            this.bulletData.key, 
-            this.bulletData.prefab, 
-            50, 
-            9999,
-            this.bulletData.bundle,
-            this.bulletData.scriptName
-        );
     }
 
     /**
@@ -357,6 +349,7 @@ export class PrimaryWeapon extends WeaponBase {
 
         /** 写入基础弹丸数值，供子弹运行时直接使用 */
         bulletScript.poolKey = this.bulletData.key;
+        bulletScript.hitEffectKey = this._readHitEffectKey();
         bulletScript.casterNode = this.node;
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
@@ -423,6 +416,15 @@ export class PrimaryWeapon extends WeaponBase {
             throw new Error(`[PrimaryWeapon] 弹丸节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${this.bulletData.key}`);
         }
         return bulletScript;
+    }
+
+    /** 读取命中特效对象池键 */
+    private _readHitEffectKey() {
+        const hitEffectKey = String(this.bulletData.hitKey || '').trim();
+        if (!hitEffectKey) {
+            throw new Error(`[PrimaryWeapon] 弹丸配置缺少 hitKey: bulletId=${this.weaponData.useBulletId}, key=${this.bulletData.key}`);
+        }
+        return hitEffectKey;
     }
 
     /** 组装本次发射战斗快照 */

@@ -58,12 +58,12 @@ export class MissileBullet extends bulletBase {
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
+        this.hitEffectKey = '';
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
 
         if (!this.isInit) {
             this.flyAnim = this.views['fly'].getComponent(Animation);
-            this.boomAnim = this.views['boom'].getComponent(Animation);
             this.isInit = true;
         }
 
@@ -198,14 +198,8 @@ export class MissileBullet extends bulletBase {
         this._isEnding = true;
         this._isFlying = false;
         this._applyExplosionDamage();
-        this.views['fly'].active = false;
-        this.views['boom'].active = true;
-        this.boomAnim.play();
-        this._syncBulletAnimationPauseState();
-
-        this.boomAnim.once(Animation.EventType.FINISHED, () => {
-            this._recycle();
-        });
+        this.playHitEffectAtWorldPosition(this.targetWorldPosition);
+        this._recycle();
     }
 
     /** 对爆炸范围内全部敌人结算伤害 */
@@ -238,6 +232,7 @@ export class MissileBullet extends bulletBase {
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
+        this.hitEffectKey = '';
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
         this.views['fly'].active = false;

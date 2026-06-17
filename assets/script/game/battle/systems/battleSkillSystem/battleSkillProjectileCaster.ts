@@ -19,7 +19,9 @@ import { SkillCastResolver } from './skillCastResolver';
 
 export interface SkillProjectileBulletRow {
     key: string;
+    hitKey?: string;
     prefab: string;
+    hitPrefab?: string;
     bundle: string;
     flySpeed: number;
     flyDistance: number;
@@ -48,6 +50,8 @@ const FULL_CIRCLE_RADIAN = Math.PI * 2;
 export class BattleSkillProjectileCaster {
     /** 已注册的技能弹对象池键集合 */
     private _registeredSkillBulletKeySet: Set<string> = new Set();
+    /** 已注册的技能弹命中特效对象池键集合 */
+    private _registeredSkillHitEffectKeySet: Set<string> = new Set();
 
     /** 技能目标解析器 */
     private _skillCastResolver: SkillCastResolver = new SkillCastResolver();
@@ -323,6 +327,7 @@ export class BattleSkillProjectileCaster {
         bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
         bulletNode.angle = Math.atan2(this._projectileDirection.y, this._projectileDirection.x) * RADIAN_TO_DEGREE;
         bulletScript.poolKey = bulletData.key;
+        bulletScript.hitEffectKey = this.readHitEffectKey(bulletData);
         if (hasLandingPoint) {
             bulletScript.setTargetData(castResult.targetNode, this._projectileLandingWorldPosition);
         } else {
@@ -646,6 +651,7 @@ export class BattleSkillProjectileCaster {
         }
 
         const bulletKey = String(bulletData.key || '').trim();
+        const hitEffectKey = String(bulletData.hitKey || '').trim();
         const prefabPath = String(bulletData.prefab || '').trim();
         const scriptName = String(bulletData.scriptName || '').trim();
         if (!bulletKey) {
@@ -656,6 +662,9 @@ export class BattleSkillProjectileCaster {
         }
         if (!scriptName) {
             throw new Error(`[BattleSkillProjectileCaster] 技能投射物配置缺少 scriptName: bulletId=${bulletId}, key=${bulletKey}`);
+        }
+        if (!hitEffectKey) {
+            throw new Error(`[BattleSkillProjectileCaster] 技能投射物配置缺少 hitKey: bulletId=${bulletId}, key=${bulletKey}`);
         }
         return bulletData;
     }
@@ -676,6 +685,26 @@ export class BattleSkillProjectileCaster {
             String(bulletData.scriptName).trim(),
         );
         this._registeredSkillBulletKeySet.add(bulletKey);
+
+        const hitEffectKey = this.readHitEffectKey(bulletData);
+        if (this._registeredSkillHitEffectKeySet.has(hitEffectKey)) {
+            return;
+        }
+
+        const hitPrefabPath = String(bulletData.hitPrefab || '').trim();
+        if (!hitPrefabPath) {
+            this._registeredSkillHitEffectKeySet.add(hitEffectKey);
+            return;
+        }
+
+        await app.objectPoolManager.registerConfigByPath(
+            hitEffectKey,
+            hitPrefabPath,
+            5,
+            9999,
+            String(bulletData.bundle || '').trim(),
+        );
+        this._registeredSkillHitEffectKeySet.add(hitEffectKey);
     }
 
     /** 获取弹丸脚本 */
@@ -693,6 +722,15 @@ export class BattleSkillProjectileCaster {
             throw new Error(`[BattleSkillProjectileCaster] 技能投射物节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${bulletData.key}`);
         }
         return bulletScript;
+    }
+
+    /** 读取技能投射物命中特效对象池键 */
+    private readHitEffectKey(bulletData: SkillProjectileBulletRow) {
+        const hitEffectKey = String(bulletData.hitKey || '').trim();
+        if (!hitEffectKey) {
+            throw new Error(`[BattleSkillProjectileCaster] 技能投射物配置缺少 hitKey: bulletKey=${bulletData.key}`);
+        }
+        return hitEffectKey;
     }
 
     /** 让技能投射物最大飞行距离与技能命中配置保持一致 */

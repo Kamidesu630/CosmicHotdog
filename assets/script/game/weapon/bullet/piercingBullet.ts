@@ -66,10 +66,10 @@ export class PiercingBullet extends bulletBase {
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
+        this.hitEffectKey = '';
 
         if (!this.isInit) {
             this.flyAnim = this.views['fly'].getComponent(Animation);
-            this.boomAnim = this.views['boom'].getComponent(Animation);
             this.isInit = true;
         }
 
@@ -201,14 +201,8 @@ export class PiercingBullet extends bulletBase {
         this._isEnding = true;
         this._isFlying = false;
         this._applyExplosionDamageAtEndPoint();
-        this.views['fly'].active = false;
-        this.views['boom'].active = true;
-        this.boomAnim.play();
-        this._syncBulletAnimationPauseState();
-
-        this.boomAnim.once(Animation.EventType.FINISHED, () => {
-            this._recycle();
-        });
+        this.playHitEffectAtCurrentPosition();
+        this._recycle();
     }
 
     /** 到达终点后按配置触发一次爆炸范围伤害 */
@@ -276,6 +270,7 @@ export class PiercingBullet extends bulletBase {
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
+        this.hitEffectKey = '';
         this.views['fly'].active = false;
         this.views['boom'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);

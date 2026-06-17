@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.AnimationClip",
-    "_name": "flyFireBoom_2",
+    "_name": "commonHitAnim",
     "_objFlags": 0,
     "__editorExtras__": {
       "embeddedPlayerGroups": []
@@ -11,7 +11,7 @@
     "speed": 0.5,
     "wrapMode": 1,
     "enableTrsBlending": false,
-    "_duration": 0.11666666666666667,
+    "_duration": 0.13333333333333333,
     "_hash": 500763545,
     "_tracks": [
       {
@@ -67,37 +67,39 @@
       0.05,
       0.06666666666666667,
       0.08333333333333333,
-      0.1
+      0.1,
+      0.11666666666666667
     ],
     "_values": [
       {
-        "__uuid__": "8353fe2f-712d-465c-95af-cf6bf0552a0c@f9941",
+        "__uuid__": "3b83137f-4af7-4b15-be19-981c2484aab3@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "c50c397d-9e3f-4e60-afd6-e2d266d1b74d@f9941",
+        "__uuid__": "82e3c812-b01b-4b65-9290-9334f7d2b8a8@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "c93168cc-a673-4e9c-b3d1-e8794876e767@f9941",
+        "__uuid__": "c7459dca-707b-416f-92a1-4f8e69cb9091@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "adf037e4-f394-45d9-9e6a-231d32a2eb09@f9941",
+        "__uuid__": "3465a385-de8e-4eb1-991d-86f6938589a7@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "5ee52b97-3fe4-48e2-808f-4ae001ac9da0@f9941",
+        "__uuid__": "4f23a06f-8d67-4328-9f79-4155612414d0@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "d564bc0e-13a0-48a1-8e0b-33c790d5681a@f9941",
+        "__uuid__": "bcc41c28-2740-4067-964c-60902a8105f6@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "ed167afc-57f6-49c0-ba01-77a771ed5189@f9941",
+        "__uuid__": "affbaee7-757a-4e89-83fb-92b1cd58d0d3@f9941",
         "__expectedType__": "cc.SpriteFrame"
-      }
+      },
+      null
     ]
   },
   {

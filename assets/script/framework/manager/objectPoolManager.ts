@@ -19,6 +19,7 @@
  * - registerConfig：运行时直接使用 Prefab 注册对象池配置，可指定预热数量、最大容量、脚本类名
  * - registerConfigByPath：运行时通过资源路径加载 Prefab 后注册对象池配置
  * - spawnAndInit：从对象池取出节点，若池为空则实例化，并自动调用缓存脚本的 initUI
+ * - spawnEffectAndRecycle：创建特效节点并播放节点树内全部默认动画，按最长时长自动回收
  * - recycle：将节点回收到对象池；若超过最大容量则直接销毁
  * - clearAllPools：清空对象池缓存节点、后台预热队列与运行时缓存；可选连配置一起清空
  *
@@ -96,14 +97,20 @@ export class ObjectPoolManager extends Component {
 
     /** 组件缓存：避免频繁 getComponent */
     private _animationCache: WeakMap<Node, Animation | null> = new WeakMap();
+    /** 节点树动画列表缓存：避免重复递归扫描 */
+    private _animationListCache: WeakMap<Node, Animation[]> = new WeakMap();
     /** 池对象脚本缓存：避免重复查找或重复挂载 */
     private _scriptCache: WeakMap<Node, Component | null> = new WeakMap();
+    /** 自动回收令牌缓存：避免同一节点重复回收 */
+    private _autoRecycleTokenCache: WeakMap<Node, number> = new WeakMap();
     /** 分帧预热任务队列 */
     private _warmQueue: Array<() => void> = [];
     /** 分帧预热任务是否正在执行 */
     private _isWarmQueueRunning = false;
     /** 分帧预热队列版本号，用于中断旧任务 */
     private _warmQueueVersion = 0;
+    /** 自动回收令牌自增序号 */
+    private _autoRecycleTokenSeed = 0;
 
     /**
      * 初始化：构建配置映射
@@ -243,6 +250,28 @@ export class ObjectPoolManager extends Component {
     }
 
     /**
+     * 创建特效并按最长默认动画时长自动回收
+     *
+     * @param key 对象池键名
+     * @param parent 父节点
+     * @param position 节点位置
+     *
+     * 作用：
+     * - 复用 spawnAndInit 生成或复用特效节点
+     * - 播放节点及其子节点上的全部 Animation 默认动画
+     * - 以最长动画时长为准，在播放结束后统一回收节点
+     */
+    public async spawnEffectAndRecycle(key: PoolItemKey, parent?: Node, position?: Vec3) {
+        const node = await this.spawnAndInit(key, undefined, parent, position);
+        const longestDuration = this._playAllDefaultAnimations(node);
+        const recycleToken = this._createAutoRecycleToken(node);
+        this.scheduleOnce(() => {
+            this._tryAutoRecycle(key, node, recycleToken);
+        }, longestDuration);
+        return node;
+    }
+
+    /**
      * 回收实例到对象池
      *
      * @param key 对象池键名
@@ -255,6 +284,7 @@ export class ObjectPoolManager extends Component {
      */
     public recycle(key: PoolItemKey, node: Node) {
         if (!node) return;
+        this._invalidateAutoRecycleToken(node);
 
         const config = this._configMap.get(key);
         const pool = this._ensurePool(key);
@@ -296,7 +326,10 @@ export class ObjectPoolManager extends Component {
         this._warmQueueVersion++;
         this._isWarmQueueRunning = false;
         this._animationCache = new WeakMap();
+        this._animationListCache = new WeakMap();
         this._scriptCache = new WeakMap();
+        this._autoRecycleTokenCache = new WeakMap();
+        this._autoRecycleTokenSeed = 0;
 
         if (clearConfigs) {
             this.poolItemConfigs.length = 0;
@@ -441,6 +474,136 @@ export class ObjectPoolManager extends Component {
     }
 
     /**
+     * 播放节点树内全部默认动画，并返回最长时长
+     *
+     * 作用：
+     * - 使用节点树动画缓存，避免重复递归扫描
+     * - 按全部 Animation 的默认片段计算统一回收时机
+     */
+    private _playAllDefaultAnimations(rootNode: Node) {
+        const animationList = this._getAnimationList(rootNode);
+        if (animationList.length === 0) {
+            throw new Error(`[ObjectPoolManager] 特效节点缺少 Animation 组件，keyNode=${rootNode.name}`);
+        }
+
+        let longestDuration = 0;
+        for (let i = 0; i < animationList.length; i++) {
+            const animation = animationList[i];
+            const duration = this._playDefaultAnimationAndGetDuration(animation);
+            if (duration > longestDuration) {
+                longestDuration = duration;
+            }
+        }
+
+        return longestDuration;
+    }
+
+    /**
+     * 读取并缓存节点树内全部动画组件
+     *
+     * 作用：
+     * - 首次递归收集整棵节点树上的 Animation
+     * - 后续对象复用时直接复用缓存结果
+     */
+    private _getAnimationList(rootNode: Node) {
+        const cachedAnimationList = this._animationListCache.get(rootNode);
+        if (cachedAnimationList) {
+            return cachedAnimationList;
+        }
+
+        /** 当前节点树动画列表 */
+        const animationList: Animation[] = [];
+        this._collectAnimations(rootNode, animationList);
+        this._animationListCache.set(rootNode, animationList);
+        return animationList;
+    }
+
+    /**
+     * 递归收集节点树上的动画组件
+     *
+     * 作用：
+     * - 复用单节点动画缓存，减少重复 getComponent
+     * - 将全部 Animation 聚合到同一个数组，供批量播放
+     */
+    private _collectAnimations(node: Node, animationList: Animation[]) {
+        const animation = this._getNodeAnimation(node);
+        if (animation !== null) {
+            animationList.push(animation);
+        }
+
+        for (let i = 0; i < node.children.length; i++) {
+            this._collectAnimations(node.children[i], animationList);
+        }
+    }
+
+    /**
+     * 播放默认动画并返回播放时长
+     *
+     * 作用：
+     * - 统一用默认片段作为特效生命周期依据
+     * - 若配置缺少默认片段，则直接暴露错误
+     */
+    private _playDefaultAnimationAndGetDuration(animation: Animation) {
+        const defaultClip = animation.defaultClip;
+        if (defaultClip === null) {
+            throw new Error(`[ObjectPoolManager] Animation 缺少 defaultClip，node=${animation.node.name}`);
+        }
+
+        animation.play();
+        const animationState = animation.getState(defaultClip.name);
+        if (animationState === null) {
+            return defaultClip.duration;
+        }
+
+        const playSpeed = Math.abs(animationState.speed);
+        if (playSpeed <= 0) {
+            return animationState.duration;
+        }
+
+        return animationState.duration / playSpeed;
+    }
+
+    /**
+     * 生成自动回收令牌
+     *
+     * 作用：
+     * - 每次播放特效时刷新令牌
+     * - 用于拦截旧回调对已复用节点的重复回收
+     */
+    private _createAutoRecycleToken(node: Node) {
+        this._autoRecycleTokenSeed++;
+        const recycleToken = this._autoRecycleTokenSeed;
+        this._autoRecycleTokenCache.set(node, recycleToken);
+        return recycleToken;
+    }
+
+    /**
+     * 使节点当前自动回收令牌失效
+     *
+     * 作用：
+     * - 手动回收或提前回收时，阻断旧的延时回收回调
+     */
+    private _invalidateAutoRecycleToken(node: Node) {
+        this._autoRecycleTokenSeed++;
+        this._autoRecycleTokenCache.set(node, this._autoRecycleTokenSeed);
+    }
+
+    /**
+     * 尝试执行自动回收
+     *
+     * 作用：
+     * - 仅允许最新令牌触发回收
+     * - 避免旧的延时回调回收已重新出池的节点
+     */
+    private _tryAutoRecycle(key: PoolItemKey, node: Node, recycleToken: number) {
+        const currentRecycleToken = this._autoRecycleTokenCache.get(node);
+        if (currentRecycleToken !== recycleToken) {
+            return;
+        }
+        this.recycle(key, node);
+    }
+
+    /**
      * 停止节点及其子节点上的 Animation
      *
      * 作用：
@@ -450,17 +613,29 @@ export class ObjectPoolManager extends Component {
     private _stopAllAnimations(node: Node) {
         if (!node) return;
 
-        let anim = this._animationCache.get(node);
-        if (anim === undefined) {
-            anim = node.getComponent(Animation);
-            this._animationCache.set(node, anim);
-        }
-        if (anim) {
-            anim.stop();
+        const animation = this._getNodeAnimation(node);
+        if (animation !== null) {
+            animation.stop();
         }
 
         for (let i = 0; i < node.children.length; i++) {
             this._stopAllAnimations(node.children[i]);
         }
+    }
+
+    /**
+     * 读取单节点动画组件并建立缓存
+     *
+     * 作用：
+     * - 统一管理单节点 Animation 查询
+     * - 为停止动画与递归收集复用同一份缓存
+     */
+    private _getNodeAnimation(node: Node) {
+        let animation = this._animationCache.get(node);
+        if (animation === undefined) {
+            animation = node.getComponent(Animation);
+            this._animationCache.set(node, animation);
+        }
+        return animation;
     }
 }

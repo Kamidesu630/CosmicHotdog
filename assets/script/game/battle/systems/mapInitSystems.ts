@@ -77,19 +77,20 @@ export class MapInitSystems extends BaseWindow {
     public async loadObjectPool(){
         await app.itemRuntimeData.ensureInitialized();
 
+        /** 对象池注册任务列表 */
+        const registerTaskList: Promise<void>[] = [];
         //动态预加载血条
-        await app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,9999,'battleCommon','HpBar');
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,9999,'battleCommon','HpBar'));
         //动态预加载可视化数值
-        await app.objectPoolManager.registerConfigByPath('showNumber','prefab/common/showNumber',20,9999,'battleCommon','ShowNumber');
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('showNumber','prefab/common/showNumber',20,9999,'battleCommon','ShowNumber'));
         //预加载通用命中特效
-        await app.objectPoolManager.registerConfigByPath('commonHitEffect','prefab/commonHitEffect',20,9999,'skillEffect','AnimationPlay');
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','prefab/commonHitEffect',20,9999,'skillEffect'));
         //预加载技能指示器
-        await app.objectPoolManager.registerConfigByPath('skillType_Circle','prefab/skill/skillType_Circle',1,1,'battleCommon','ShowSkillIndicator');
-        await app.objectPoolManager.registerConfigByPath('skillType_Line','prefab/skill/skillType_Line',1,1,'battleCommon','ShowSkillIndicator');
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('skillType_Circle','prefab/skill/skillType_Circle',1,1,'battleCommon','ShowSkillIndicator'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('skillType_Line','prefab/skill/skillType_Line',1,1,'battleCommon','ShowSkillIndicator'));
+        await this._preloadBattleBulletPools(registerTaskList);
         /** 全部物品运行时列表 */
         const itemRuntimeList = Array.from(app.itemRuntimeData.itemRuntimeMap.values());
-        /** 物品对象池注册任务列表 */
-        const registerTaskList: Promise<void>[] = [];
         for (let i = 0; i < itemRuntimeList.length; i++) {
             /** 当前物品运行时数据 */
             const itemRuntime = itemRuntimeList[i];
@@ -104,6 +105,7 @@ export class MapInitSystems extends BaseWindow {
                 )
             );
         }
+        await Promise.all(registerTaskList);
     }
     /**初始化英雄角色*/
     public async initHero(){ 
@@ -146,6 +148,193 @@ export class MapInitSystems extends BaseWindow {
         const node = instantiate(prefab);
         parent.addChild(node);
         node.setPosition(0, 0, 0);
+    }
+
+    /** 预加载本局玩家与敌人会用到的子弹与命中特效 */
+    private _preloadBattleBulletPools(registerTaskList: Promise<void>[]) {
+        /** 本局子弹预热配置列表 */
+        const battleBulletDataList = this._collectBattleBulletDataList();
+        /** 已注册的子弹对象池键集合 */
+        const registeredBulletKeySet: Set<string> = new Set<string>();
+        /** 命中特效配置索引 */
+        const hitEffectConfigMap: Map<string, { prefabPath: string; bundleName: string; warmCount: number }> = new Map();
+        for (let i = 0; i < battleBulletDataList.length; i++) {
+            /** 当前子弹预热配置 */
+            const battleBulletConfig = battleBulletDataList[i];
+            /** 当前子弹配置 */
+            const bulletData = battleBulletConfig.bulletData;
+            /** 当前子弹对象池键 */
+            const bulletKey = this._readRequiredStringField(bulletData, 'key', 'MapInitSystems 子弹配置');
+            if (!registeredBulletKeySet.has(bulletKey)) {
+                /** 当前子弹预热数量 */
+                const bulletWarmCount = battleBulletConfig.warmCount;
+                registerTaskList.push(
+                    app.objectPoolManager.registerConfigByPath(
+                        bulletKey,
+                        this._readRequiredStringField(bulletData, 'prefab', 'MapInitSystems 子弹配置'),
+                        bulletWarmCount,
+                        9999,
+                        this._readRequiredStringField(bulletData, 'bundle', 'MapInitSystems 子弹配置'),
+                        this._readRequiredStringField(bulletData, 'scriptName', 'MapInitSystems 子弹配置'),
+                    )
+                );
+                registeredBulletKeySet.add(bulletKey);
+            }
+
+            this._mergeHitEffectConfig(hitEffectConfigMap, bulletData, battleBulletConfig.warmCount);
+        }
+
+        const hitEffectKeyList = Array.from(hitEffectConfigMap.keys());
+        for (let i = 0; i < hitEffectKeyList.length; i++) {
+            /** 当前命中特效对象池键 */
+            const hitEffectKey = hitEffectKeyList[i];
+            /** 当前命中特效配置 */
+            const hitEffectConfig = hitEffectConfigMap.get(hitEffectKey);
+            if (!hitEffectConfig) {
+                throw new Error(`[MapInitSystems] 命中特效配置读取失败: hitKey=${hitEffectKey}`);
+            }
+            registerTaskList.push(
+                app.objectPoolManager.registerConfigByPath(
+                    hitEffectKey,
+                    hitEffectConfig.prefabPath,
+                    hitEffectConfig.warmCount,
+                    9999,
+                    hitEffectConfig.bundleName,
+                )
+            );
+        }
+    }
+
+    /** 收集本局玩家与敌人会用到的子弹配置 */
+    private _collectBattleBulletDataList() {
+        /** 子弹配置表 */
+        const bulletTable = app.dataConfig.getTable<Record<string, any>>('bulletData');
+        /** 武器配置表 */
+        const weaponTable = app.dataConfig.getTable<Record<string, any>>('weaponData');
+        /** 怪物配置表 */
+        const enemyTable = app.dataConfig.getTable<Record<string, any>>('enemyData');
+        /** 刷怪波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, any>>('spawnWaveData');
+        /** 当前英雄ID */
+        const useHeroId = app.userModel.useHeroId;
+        /** 当前英雄运行时 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(useHeroId);
+        /** 当前武器配置 */
+        const weaponData = weaponTable[String(heroRuntime.useWeapon)];
+        if (!weaponData) {
+            throw new Error(`[MapInitSystems] 英雄武器配置不存在: heroId=${useHeroId}, weaponId=${heroRuntime.useWeapon}`);
+        }
+
+        /** 本局全部子弹预热配置列表 */
+        const battleBulletDataList: Array<{ bulletData: any; warmCount: number }> = [];
+        this._pushBulletDataById(battleBulletDataList, bulletTable, Number(weaponData.useBulletId), '玩家武器', 50);
+
+        const spawnWaveKeyList = Object.keys(spawnWaveTable);
+        for (let i = 0; i < spawnWaveKeyList.length; i++) {
+            /** 当前波次键 */
+            const waveKey = spawnWaveKeyList[i];
+            /** 当前波次配置 */
+            const waveData = spawnWaveTable[waveKey];
+            if (Number(waveData.stageId) !== Number(this._mapData.stageId)) {
+                continue;
+            }
+
+            /** 当前波次怪物ID列表 */
+            const enemyIdList = waveData.enemyId;
+            for (let j = 0; j < enemyIdList.length; j++) {
+                /** 当前怪物ID */
+                const enemyId = Number(enemyIdList[j]);
+                /** 当前怪物配置 */
+                const enemyData = enemyTable[String(enemyId)];
+                if (!enemyData) {
+                    throw new Error(`[MapInitSystems] 刷怪关联怪物配置不存在: stageId=${this._mapData.stageId}, wave=${waveData.wave}, enemyId=${enemyId}`);
+                }
+
+                this._pushBulletDataById(
+                    battleBulletDataList,
+                    bulletTable,
+                    Number(enemyData.useBulletId),
+                    `关卡怪物 enemyId=${enemyId}`,
+                    20,
+                );
+            }
+        }
+
+        return battleBulletDataList;
+    }
+
+    /** 按子弹ID压入本局子弹配置列表 */
+    private _pushBulletDataById(
+        battleBulletDataList: Array<{ bulletData: any; warmCount: number }>,
+        bulletTable: Record<string, any>,
+        bulletId: number,
+        sourceLabel: string,
+        warmCount: number,
+    ) {
+        if (!Number.isFinite(bulletId) || bulletId <= 0) {
+            return;
+        }
+
+        /** 当前子弹配置 */
+        const bulletData = bulletTable[String(bulletId)];
+        if (!bulletData) {
+            throw new Error(`[MapInitSystems] ${sourceLabel} 关联子弹配置不存在: bulletId=${bulletId}`);
+        }
+        battleBulletDataList.push({
+            bulletData: bulletData,
+            warmCount: warmCount,
+        });
+    }
+
+    /** 合并命中特效配置并校验复用关系 */
+    private _mergeHitEffectConfig(
+        hitEffectConfigMap: Map<string, { prefabPath: string; bundleName: string; warmCount: number }>,
+        bulletData: any,
+        warmCount: number,
+    ) {
+        /** 当前命中特效对象池键 */
+        const hitEffectKey = this._readRequiredStringField(bulletData, 'hitKey', 'MapInitSystems 子弹命中特效配置');
+        /** 当前命中特效预制体路径 */
+        const hitPrefabPath = String(bulletData.hitPrefab || '').trim();
+        /** 当前资源包名 */
+        const bundleName = this._readRequiredStringField(bulletData, 'bundle', 'MapInitSystems 子弹命中特效配置');
+        /** 当前命中特效预热数量 */
+        const hitWarmCount = warmCount;
+        /** 已存在的命中特效配置 */
+        const existedConfig = hitEffectConfigMap.get(hitEffectKey);
+        if (existedConfig) {
+            if (hitPrefabPath) {
+                if (existedConfig.prefabPath !== hitPrefabPath) {
+                    throw new Error(`[MapInitSystems] 命中特效复用配置冲突: hitKey=${hitEffectKey}, existedPrefab=${existedConfig.prefabPath}, currentPrefab=${hitPrefabPath}`);
+                }
+                if (existedConfig.bundleName !== bundleName) {
+                    throw new Error(`[MapInitSystems] 命中特效资源包配置冲突: hitKey=${hitEffectKey}, existedBundle=${existedConfig.bundleName}, currentBundle=${bundleName}`);
+                }
+            }
+            if (hitWarmCount > existedConfig.warmCount) {
+                existedConfig.warmCount = hitWarmCount;
+            }
+            return;
+        }
+
+        if (!hitPrefabPath) {
+            throw new Error(`[MapInitSystems] 首次注册命中特效缺少 hitPrefab: bulletKey=${bulletData.key}, hitKey=${hitEffectKey}`);
+        }
+
+        hitEffectConfigMap.set(hitEffectKey, {
+            prefabPath: hitPrefabPath,
+            bundleName: bundleName,
+            warmCount: hitWarmCount,
+        });
+    }
+
+    /** 读取必填字符串字段 */
+    private _readRequiredStringField(rawData: any, fieldName: string, sourceLabel: string) {
+        const fieldValue = String(rawData[fieldName] || '').trim();
+        if (!fieldValue) {
+            throw new Error(`[${sourceLabel}] 缺少 ${fieldName}: dataKey=${rawData.key || rawData.name || 'unknown'}`);
+        }
+        return fieldValue;
     }
 
     /** 初始化地图寻路系统 */
