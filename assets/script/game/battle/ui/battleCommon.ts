@@ -96,6 +96,7 @@ export class BattleCommon extends BaseWindow {
         this.views['skill'] = null;
         this.views['entrySelect'] = null;
         this.views['statsList'] = null;
+        this.views['weaponList'] = null;
     }
 
     public initUI(data?: unknown) {
