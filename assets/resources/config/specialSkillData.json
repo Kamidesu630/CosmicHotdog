@@ -46,5 +46,10 @@
     "specialSkillId": 7,
     "name": "旋风切割",
     "scriptName": "OrbitSword"
+  },
+  "8": {
+    "specialSkillId": 8,
+    "name": "符文打击",
+    "scriptName": "RuneStrike"
   }
 }

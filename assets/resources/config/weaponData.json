@@ -5,7 +5,7 @@
     "attack": 50,
     "critRate": 20,
     "critDamage": 50,
-    "attackRange": 300,
+    "attackRange": 0,
     "attackInterval": 0.7,
     "bulletNum": 1,
     "useBulletId": 1,

@@ -74,5 +74,18 @@
     "damageRang": 0,
     "hitRadius": 20,
     "scriptName": "PiercingBullet"
+  },
+  "7": {
+    "key": "skill_bullet_runeStrike",
+    "hitKey": "bullet_hit",
+    "name": "符文打击弹丸",
+    "bundle": "bullet",
+    "prefab": "prefab/bullet",
+    "hitPrefab": "hitPrefab/bullet_hit",
+    "flyDistance": 1500,
+    "flySpeed": 750,
+    "damageRang": 0,
+    "hitRadius": 20,
+    "scriptName": "RuneStrikeBullet"
   }
 }

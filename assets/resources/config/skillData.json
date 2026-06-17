@@ -176,5 +176,25 @@
     "specialSkillId": 7,
     "effectBundle": "skillEffect",
     "effectPrefab": "prefab/followerSword"
+  },
+  "10": {
+    "name": "符文打击",
+    "isUpgrade": true,
+    "triggerKey": "activeCast",
+    "triggerValue": 2.5,
+    "affectedEntryIdList": [
+      1,
+      3,
+      8,
+      9
+    ],
+    "skillEffectId": 10,
+    "targetKey": "nearestEnemy",
+    "hitId": 8,
+    "castId": 8,
+    "bulletId": 7,
+    "castModeId": 10,
+    "targetRelation": "enemy",
+    "specialSkillId": 8
   }
 }

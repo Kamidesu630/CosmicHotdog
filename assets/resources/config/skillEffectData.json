@@ -88,5 +88,17 @@
       60
     ],
     "duration": 0
+  },
+  "11": {
+    "skillEffectId": 10,
+    "effectId": 4,
+    "value": [
+      60,
+      80,
+      100,
+      120,
+      140
+    ],
+    "duration": 0
   }
 }

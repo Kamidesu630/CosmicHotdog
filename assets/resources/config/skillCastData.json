@@ -66,5 +66,12 @@
       9,
       9
     ]
+  },
+  "8": {
+    "castId": 8,
+    "castTypeKey": "projectile",
+    "projectileCount": 1,
+    "waveCount": 3,
+    "waveInterval": 0.05
   }
 }

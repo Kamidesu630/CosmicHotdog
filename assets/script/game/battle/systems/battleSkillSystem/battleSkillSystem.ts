@@ -15,6 +15,7 @@ import { FlameCone } from './skill/flameCone';
 import { OrbitSword } from './skill/orbitSword';
 import { PierceProjectile } from './skill/pierceProjectile';
 import { RocketStorm } from './skill/rocketStorm';
+import { RuneStrike } from './skill/runeStrike';
 import { TrainCharge } from './skill/trainCharge';
 import {
     BattleSkillCastMode,
@@ -116,6 +117,7 @@ export class BattleSkillSystem extends BaseWindow {
         this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning());
         this._specialSkillExecutorMap.set('FlameCone', new FlameCone());
         this._specialSkillExecutorMap.set('OrbitSword', new OrbitSword());
+        this._specialSkillExecutorMap.set('RuneStrike', new RuneStrike());
         this._specialProjectileExecutorMap.set('ExplodeProjectile', new ExplodeProjectile());
         this._specialProjectileExecutorMap.set('PierceProjectile', new PierceProjectile());
         this._specialProjectileExecutorMap.set('RocketStorm', new RocketStorm());

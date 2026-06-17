@@ -41,5 +41,10 @@
     "hitKey": "rect",
     "length": 700,
     "width": 200
+  },
+  "8": {
+    "hitId": 8,
+    "hitKey": "circle",
+    "radius": 20
   }
 }
