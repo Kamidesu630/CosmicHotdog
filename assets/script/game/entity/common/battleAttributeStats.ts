@@ -500,6 +500,17 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 计算技能范围最终数值 */
     public buildSkillRangeValue(baseValue: number, skillRuntime?: SkillRuntime) {
+        if (skillRuntime !== undefined && skillRuntime.affectedEntryIdList.length > 0) {
+            if (!hasSkillAffectedEntryId(skillRuntime, 6)) {
+                return Math.max(0, baseValue);
+            }
+
+            /** 技能范围固定加成 */
+            const skillRangeAddValue = this.getEntryEffectValue(6, 'addSkillRange');
+            /** 技能范围百分比加成 */
+            const skillRangeAddPercent = this.getEntryEffectValue(6, 'addSkillRangePct');
+            return Math.max(0, this._applyPercentBonus(baseValue, skillRangeAddValue, skillRangeAddPercent));
+        }
         if (skillRuntime !== undefined && !hasSkillAffectAttribute(skillRuntime, SkillAffectAttribute.RANGE)) {
             return Math.max(0, baseValue);
         }

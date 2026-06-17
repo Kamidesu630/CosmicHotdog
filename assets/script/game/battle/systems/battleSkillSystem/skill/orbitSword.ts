@@ -1,0 +1,376 @@
+import { instantiate, Node, Prefab, tween, Vec3 } from 'cc';
+import app from '../../../../../app';
+import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { SpecialSkillRuntime } from '../../../../../cfg/specialSkillRuntimeData';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
+import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { BattleUnitRuntime } from '../../unitRegistrySystem';
+import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
+
+/** 环绕剑刷新步长秒数 */
+const ORBIT_SWORD_UPDATE_INTERVAL = 1 / 60;
+/** 环绕剑每秒旋转角速度 */
+const ORBIT_SWORD_ROTATE_SPEED = 360;
+/** 环绕剑出场缩放时长 */
+const ORBIT_SWORD_SCALE_IN_DURATION = 0.25;
+/** 环绕剑命中判定半径 */
+const ORBIT_SWORD_HIT_RADIUS = 75;
+
+interface OrbitSwordInstance {
+    /** 单把剑根节点 */
+    rootNode: Node;
+    /** 真正带半径偏移的剑节点 */
+    swordNode: Node;
+    /** 当前是否已经出场 */
+    isSpawned: boolean;
+    /** 当前正在接触的目标编号集合 */
+    touchingUnitIdSet: Set<number>;
+}
+
+/** 旋风切割特殊技能执行器 */
+export class OrbitSword {
+    /** 预制体缓存 */
+    private _prefabCacheMap: Map<string, Prefab> = new Map();
+
+    /** 剑世界坐标缓存 */
+    private _swordWorldPosition: Vec3 = new Vec3();
+
+    /** 候选目标世界坐标缓存 */
+    private _targetWorldPosition: Vec3 = new Vec3();
+
+    /** 执行一次环绕剑技能 */
+    public async cast(
+        skillSource: BattleSkillSourceRuntime,
+        castResult: BattleSkillCastResult,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ) {
+        void castResult;
+        void specialSkillRuntime;
+
+        /** 表现资源 bundle */
+        const effectBundle = skillSource.skillRuntime.effectBundle.trim();
+        /** 表现资源 prefab 路径 */
+        const effectPrefabPath = skillSource.skillRuntime.effectPrefab.trim();
+        if (effectBundle.length <= 0 || effectPrefabPath.length <= 0) {
+            throw new Error(`[OrbitSword] 环绕剑特效资源未配置: skillId=${skillSource.skillRuntime.skillId}`);
+        }
+
+        /** 玩家特效挂点 */
+        const effectRootNode = app.combatData.heroData.effectNode;
+        if (effectRootNode === null) {
+            throw new Error('[OrbitSword] 玩家环绕剑挂点 effectNode 未初始化');
+        }
+
+        /** 施法者运行时 */
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[OrbitSword] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+        }
+
+        /** 施法者属性脚本 */
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
+        /** 最终剑数量 */
+        const swordCount = this.buildSwordCount(
+            skillSource,
+            attributeStats,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.castRuntime.waveCount,
+                skillSource.skillLevel,
+                'cast.waveCount',
+            ),
+        );
+        /** 最终持续时间 */
+        const duration = this.buildDuration(
+            skillSource,
+            attributeStats,
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.castRuntime.duration,
+                skillSource.skillLevel,
+                'cast.duration',
+            ),
+        );
+        /** 命中效果列表 */
+        const effectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
+        /** 效果上下文 */
+        const effectContext: EffectApplyContext = {
+            sourceType: 'skill',
+            sourceId: skillSource.skillRuntime.skillId,
+            casterNode: skillSource.casterNode,
+        };
+        /** 剑预制体 */
+        const swordPrefab = await this.loadSwordPrefab(effectBundle, effectPrefabPath);
+        /** 环绕根节点 */
+        const orbitRootNode = new Node('orbitSwordRoot');
+        orbitRootNode.parent = effectRootNode;
+        orbitRootNode.active = true;
+        orbitRootNode.angle = 0;
+        orbitRootNode.setPosition(0, 0, 0);
+        orbitRootNode.setScale(1, 1, 1);
+
+        /** 当前全部环绕剑实例 */
+        const swordInstanceList = this.createSwordInstanceList(
+            orbitRootNode,
+            swordPrefab,
+            swordCount,
+        );
+        /** 基础半径 */
+        const baseOrbitRadius = swordInstanceList[0].swordNode.position.y;
+        /** 最终半径 */
+        const finalOrbitRadius = attributeStats.buildSkillRangeValue(baseOrbitRadius, skillSource.skillRuntime);
+        this.applyOrbitRadius(swordInstanceList, finalOrbitRadius);
+
+        /** 相邻两把剑的基础夹角 */
+        const angleStep = 360 / swordCount;
+        /** 相邻两把剑的出场间隔 */
+        const spawnInterval = this.buildSpawnInterval(angleStep);
+
+        /** 已累计持续时间 */
+        let elapsedDuration = 0;
+        /** 下一把剑出场时间 */
+        let nextSpawnTime = spawnInterval;
+        /** 下一把待出场剑索引 */
+        let nextSpawnIndex = 1;
+
+        try {
+            this.spawnSingleSword(swordInstanceList[0]);
+            while (elapsedDuration <= duration) {
+                const deltaSeconds = await this.waitSeconds(ORBIT_SWORD_UPDATE_INTERVAL);
+                elapsedDuration += deltaSeconds;
+                orbitRootNode.angle += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
+
+                while (nextSpawnIndex < swordInstanceList.length && elapsedDuration >= nextSpawnTime) {
+                    this.spawnSingleSword(swordInstanceList[nextSpawnIndex]);
+                    nextSpawnIndex += 1;
+                    nextSpawnTime = spawnInterval * nextSpawnIndex;
+                }
+
+                this.tryApplySwordHit(
+                    skillSource,
+                    effectList,
+                    effectContext,
+                    swordInstanceList,
+                );
+            }
+        } finally {
+            if (orbitRootNode.isValid) {
+                orbitRootNode.destroy();
+            }
+        }
+    }
+
+    /** 创建全部环绕剑实例 */
+    private createSwordInstanceList(
+        orbitRootNode: Node,
+        swordPrefab: Prefab,
+        swordCount: number,
+    ) {
+        /** 当前实例列表 */
+        const swordInstanceList: OrbitSwordInstance[] = [];
+        /** 单把剑角度步进 */
+        const angleStep = 360 / swordCount;
+        for (let i = 0; i < swordCount; i++) {
+            /** 当前剑根节点 */
+            const rootNode = instantiate(swordPrefab);
+            rootNode.parent = orbitRootNode;
+            rootNode.active = false;
+            rootNode.angle = angleStep * i;
+            rootNode.setPosition(0, 0, 0);
+            rootNode.setScale(0, 0, 1);
+
+            /** 当前剑表现节点 */
+            const swordNode = rootNode.getChildByName('sword') as Node;
+            swordInstanceList.push({
+                rootNode: rootNode,
+                swordNode: swordNode,
+                isSpawned: false,
+                touchingUnitIdSet: new Set(),
+            });
+        }
+        return swordInstanceList;
+    }
+
+    /** 应用最终环绕半径 */
+    private applyOrbitRadius(swordInstanceList: OrbitSwordInstance[], orbitRadius: number) {
+        for (let i = 0; i < swordInstanceList.length; i++) {
+            const swordNode = swordInstanceList[i].swordNode;
+            swordNode.setPosition(0, orbitRadius, 0);
+        }
+    }
+
+    /** 让单把剑出场 */
+    private spawnSingleSword(swordInstance: OrbitSwordInstance) {
+        if (swordInstance.isSpawned) {
+            return;
+        }
+
+        swordInstance.isSpawned = true;
+        swordInstance.rootNode.active = true;
+        swordInstance.rootNode.setScale(0, 0, 1);
+        tween(swordInstance.rootNode)
+            .to(ORBIT_SWORD_SCALE_IN_DURATION, {
+                scale: new Vec3(1, 1, 1),
+            })
+            .start();
+    }
+
+    /** 尝试让已经出场的剑按“进入接触时”结算一次伤害 */
+    private tryApplySwordHit(
+        skillSource: BattleSkillSourceRuntime,
+        effectList: EffectRuntime[],
+        effectContext: EffectApplyContext,
+        swordInstanceList: OrbitSwordInstance[],
+    ) {
+        for (let i = 0; i < swordInstanceList.length; i++) {
+            /** 当前剑实例 */
+            const swordInstance = swordInstanceList[i];
+            if (!swordInstance.isSpawned) {
+                continue;
+            }
+
+            swordInstance.swordNode.getWorldPosition(this._swordWorldPosition);
+            /** 当前正在接触的目标列表 */
+            const targetRuntimeList = this.findEnemyListInSwordRange(skillSource.campId, this._swordWorldPosition);
+            /** 本帧接触目标编号集合 */
+            const currentTouchingUnitIdSet: Set<number> = new Set();
+            for (let j = 0; j < targetRuntimeList.length; j++) {
+                /** 当前接触目标 */
+                const targetRuntime = targetRuntimeList[j];
+                currentTouchingUnitIdSet.add(targetRuntime.unitId);
+                if (swordInstance.touchingUnitIdSet.has(targetRuntime.unitId)) {
+                    continue;
+                }
+                app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetRuntime.node);
+            }
+
+            swordInstance.touchingUnitIdSet = currentTouchingUnitIdSet;
+        }
+    }
+
+    /** 查找当前剑判定范围内全部敌人 */
+    private findEnemyListInSwordRange(campId: number, swordWorldPosition: Vec3) {
+        /** 全部单位列表 */
+        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
+        /** 当前命中目标列表 */
+        const targetRuntimeList: BattleUnitRuntime[] = [];
+        for (let i = 0; i < unitList.length; i++) {
+            /** 当前候选单位 */
+            const unitRuntime = unitList[i];
+            if (unitRuntime.campId === campId) {
+                continue;
+            }
+            if (!unitRuntime.node.active) {
+                continue;
+            }
+
+            this.readUnitWorldPosition(unitRuntime, this._targetWorldPosition);
+            const distance = Vec3.distance(swordWorldPosition, this._targetWorldPosition);
+            if (distance > ORBIT_SWORD_HIT_RADIUS) {
+                continue;
+            }
+            targetRuntimeList.push(unitRuntime);
+        }
+        return targetRuntimeList;
+    }
+
+    /** 构建最终剑数量 */
+    private buildSwordCount(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        swordCount: number,
+    ) {
+        const safeSwordCount = swordCount | 0;
+        if (safeSwordCount <= 0) {
+            throw new Error(`[OrbitSword] 环绕剑数量必须大于0: swordCount=${swordCount}`);
+        }
+        return attributeStats.buildSkillCountValue(skillSource.skillRuntime, safeSwordCount);
+    }
+
+    /** 构建最终持续时间 */
+    private buildDuration(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        duration: number,
+    ) {
+        if (duration <= 0) {
+            throw new Error(`[OrbitSword] 环绕剑持续时间必须大于0: duration=${duration}`);
+        }
+        return attributeStats.buildSkillDurationValue(skillSource.skillRuntime, duration);
+    }
+
+    /** 按当前夹角与旋转速度换算出场间隔 */
+    private buildSpawnInterval(angleStep: number) {
+        if (angleStep <= 0) {
+            throw new Error(`[OrbitSword] 环绕剑夹角必须大于0: angleStep=${angleStep}`);
+        }
+        return angleStep / ORBIT_SWORD_ROTATE_SPEED;
+    }
+
+    /** 加载环绕剑预制体 */
+    private async loadSwordPrefab(effectBundle: string, effectPrefabPath: string) {
+        /** 资源缓存键 */
+        const cacheKey = `${effectBundle}:${effectPrefabPath}`;
+        /** 缓存预制体 */
+        const cachedPrefab = this._prefabCacheMap.get(cacheKey);
+        if (cachedPrefab !== undefined) {
+            return cachedPrefab;
+        }
+
+        /** 当前预制体 */
+        const prefab = await app.loadResMgr.loadAsset<Prefab>(
+            effectPrefabPath,
+            Prefab,
+            effectBundle,
+        );
+        this._prefabCacheMap.set(cacheKey, prefab);
+        return prefab;
+    }
+
+    /** 读取单位世界坐标 */
+    private readUnitWorldPosition(unitRuntime: BattleUnitRuntime, out: Vec3) {
+        if (unitRuntime.damagePos !== null) {
+            if (!unitRuntime.damagePos.isValid) {
+                app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, out);
+                return;
+            }
+            unitRuntime.damagePos.getWorldPosition(out);
+            return;
+        }
+
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, out);
+    }
+
+    /** 获取支持战斗属性计算的数值脚本 */
+    private getAttributeStats(stats: unknown, skillId: number) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error(`[OrbitSword] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
+        }
+        return stats as BattleAttributeStats;
+    }
+
+    /** 等待指定秒数 */
+    private waitSeconds(seconds: number) {
+        return new Promise<number>((resolve) => {
+            /** 已累计战斗秒数 */
+            let elapsedSeconds = 0;
+            /** 上一帧时间戳 */
+            let lastTimestamp = Date.now();
+            /** 定时器句柄 */
+            const timer = setInterval(() => {
+                const nowTimestamp = Date.now();
+                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
+                lastTimestamp = nowTimestamp;
+                if (!app.commonModel.gameStatus) {
+                    return;
+                }
+
+                elapsedSeconds += deltaSeconds;
+                if (elapsedSeconds < seconds) {
+                    return;
+                }
+
+                clearInterval(timer);
+                resolve(elapsedSeconds);
+            }, 16);
+        });
+    }
+}

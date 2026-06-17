@@ -217,7 +217,7 @@
     "_preview": false,
     "_fadeTime": 0.5,
     "_minSeg": 1,
-    "_stroke": 15,
+    "_stroke": 12,
     "_texture": {
       "__uuid__": "78249b8f-43f7-4519-9001-b41322e0637e@6c48a",
       "__expectedType__": "cc.Texture2D"

@@ -173,7 +173,7 @@
     "castId": 7,
     "castModeId": 9,
     "targetRelation": "enemy",
-    "specialSkillId": 2,
+    "specialSkillId": 7,
     "effectBundle": "skillEffect",
     "effectPrefab": "prefab/followerSword"
   }

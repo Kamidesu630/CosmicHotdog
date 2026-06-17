@@ -41,5 +41,10 @@
     "specialSkillId": 6,
     "name": "穿透投射物",
     "scriptName": "PierceProjectile"
+  },
+  "7": {
+    "specialSkillId": 7,
+    "name": "旋风切割",
+    "scriptName": "OrbitSword"
   }
 }

@@ -12,6 +12,7 @@ import '../../../weapon/bullet/missileBullet';
 import { ChainLightning } from './skill/chainLightning';
 import { ExplodeProjectile } from './skill/explodeProjectile';
 import { FlameCone } from './skill/flameCone';
+import { OrbitSword } from './skill/orbitSword';
 import { PierceProjectile } from './skill/pierceProjectile';
 import { RocketStorm } from './skill/rocketStorm';
 import { TrainCharge } from './skill/trainCharge';
@@ -114,6 +115,7 @@ export class BattleSkillSystem extends BaseWindow {
         });
         this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning());
         this._specialSkillExecutorMap.set('FlameCone', new FlameCone());
+        this._specialSkillExecutorMap.set('OrbitSword', new OrbitSword());
         this._specialProjectileExecutorMap.set('ExplodeProjectile', new ExplodeProjectile());
         this._specialProjectileExecutorMap.set('PierceProjectile', new PierceProjectile());
         this._specialProjectileExecutorMap.set('RocketStorm', new RocketStorm());
@@ -348,7 +350,7 @@ export class BattleSkillSystem extends BaseWindow {
 
         skillSource.triggerState.isCasting = true;
         try {
-            if (skillSource.skillRuntime.specialSkillId > 0 && castTypeKey !== BattleSkillCastTypeKey.PROJECTILE) {
+            if (this.hasSpecialSkillExecutor(skillSource)) {
                 await this.castSpecialSkill(skillSource, castResult);
                 this.consumeSkillReadyCast(skillSource);
                 return;
@@ -474,6 +476,15 @@ export class BattleSkillSystem extends BaseWindow {
             return null;
         }
         return app.specialSkillRuntimeData.getSpecialSkillRuntime(specialSkillId);
+    }
+
+    /** 判断当前技能是否挂载了特殊技能执行器 */
+    private hasSpecialSkillExecutor(skillSource: BattleSkillSourceRuntime) {
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        if (specialSkillRuntime === null) {
+            return false;
+        }
+        return this._specialSkillExecutorMap.has(specialSkillRuntime.scriptName);
     }
 
     /** 执行持续伤害技能 */
