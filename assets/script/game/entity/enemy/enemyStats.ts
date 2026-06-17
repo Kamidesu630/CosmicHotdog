@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DropItemInitData } from '../../battle/common/dropItem';
@@ -38,6 +38,9 @@ export class EnemyStats extends BattleAttributeStats {
 
     /** 最后一次伤害来源节点 */
     private _lastDamageCasterNode: Node = null;
+
+    /** 动画组件 */
+    private _animation:Animation = null;
 
     constructor() {
         super();
@@ -81,6 +84,7 @@ export class EnemyStats extends BattleAttributeStats {
             return 0;
         }
         this._lastDamageCasterNode = casterNode || null;
+        this.hitFlashRed();
         return super.takeDamage(damage, casterNode, isCritical);
     }
 
@@ -321,5 +325,13 @@ export class EnemyStats extends BattleAttributeStats {
             throw new Error(`[EnemyStats] 怪物基础倍率非法: enemy=${this.enemyController.enemyData.name}, baseMultiplier=${this.enemyController.baseMultiplier}`);
         }
         return numberValue;
+    }
+
+    /** 播放受击闪红 */
+    private hitFlashRed() {
+        if(!this._animation){
+            this._animation = this.node.getComponent(Animation);
+        }
+        this._animation.play('commonHitRed');
     }
 }

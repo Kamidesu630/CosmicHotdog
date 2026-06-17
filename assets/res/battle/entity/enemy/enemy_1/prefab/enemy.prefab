@@ -32,10 +32,13 @@
     "_components": [
       {
         "__id__": 22
+      },
+      {
+        "__id__": 24
       }
     ],
     "_prefab": {
-      "__id__": 24
+      "__id__": 26
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -545,6 +548,35 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "7bSc8EkjRIIb2bTJW9IOvt"
+  },
+  {
+    "__type__": "cc.Animation",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 25
+    },
+    "playOnLoad": false,
+    "_clips": [
+      {
+        "__uuid__": "10cd3468-3781-43b4-8811-796147e986e5",
+        "__expectedType__": "cc.AnimationClip"
+      }
+    ],
+    "_defaultClip": {
+      "__uuid__": "10cd3468-3781-43b4-8811-796147e986e5",
+      "__expectedType__": "cc.AnimationClip"
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "76MUhCm75LpqhKCglag/9o"
   },
   {
     "__type__": "cc.PrefabInfo",
