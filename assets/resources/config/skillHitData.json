@@ -1,31 +1,35 @@
 {
   "1": {
     "hitId": 1,
-    "hitKey": "circle",
-    "radius": 500
+    "hitKey": "point"
   },
   "2": {
     "hitId": 2,
+    "hitKey": "circle",
+    "radius": 500
+  },
+  "3": {
+    "hitId": 3,
     "hitKey": "rect",
     "length": 600,
     "width": 100
   },
-  "3": {
-    "hitId": 3,
+  "4": {
+    "hitId": 4,
     "hitKey": "sector",
     "radius": [
-      725775825875925
+      725,
+      775,
+      825,
+      875,
+      925
     ],
     "angle": 60
   },
-  "4": {
-    "hitId": 4,
-    "hitKey": "circle",
-    "radius": 100
-  },
   "5": {
     "hitId": 5,
-    "hitKey": "point"
+    "hitKey": "circle",
+    "radius": 100
   },
   "6": {
     "hitId": 6,
@@ -34,10 +38,6 @@
   },
   "7": {
     "hitId": 7,
-    "hitKey": "point"
-  },
-  "8": {
-    "hitId": 8,
     "hitKey": "rect",
     "length": 700,
     "width": 200

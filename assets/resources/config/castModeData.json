@@ -44,5 +44,10 @@
     "castModeId": 8,
     "castMode": "auto",
     "range": 400
+  },
+  "9": {
+    "castModeId": 9,
+    "castMode": "auto",
+    "range": 0
   }
 }

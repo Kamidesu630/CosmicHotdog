@@ -76,5 +76,17 @@
     "effectId": 3,
     "value": 20,
     "duration": 0
+  },
+  "10": {
+    "skillEffectId": 9,
+    "effectId": 4,
+    "value": [
+      50,
+      50,
+      55,
+      55,
+      60
+    ],
+    "duration": 0
   }
 }

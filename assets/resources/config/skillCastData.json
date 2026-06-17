@@ -46,5 +46,25 @@
     "projectileCount": 1,
     "waveCount": 1,
     "waveInterval": 0
+  },
+  "7": {
+    "castId": 7,
+    "castTypeKey": "projectile",
+    "projectileCount": 1,
+    "waveCount": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "waveInterval": 0,
+    "duration": [
+      7,
+      8,
+      8,
+      9,
+      9
+    ]
   }
 }
