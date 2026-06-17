@@ -72,6 +72,131 @@
   "15": {
     "expGroupId": 1,
     "level": 15,
-    "needExp": 0
+    "needExp": 800
+  },
+  "16": {
+    "expGroupId": 1,
+    "level": 16,
+    "needExp": 850
+  },
+  "17": {
+    "expGroupId": 1,
+    "level": 17,
+    "needExp": 900
+  },
+  "18": {
+    "expGroupId": 1,
+    "level": 18,
+    "needExp": 950
+  },
+  "19": {
+    "expGroupId": 1,
+    "level": 19,
+    "needExp": 1000
+  },
+  "20": {
+    "expGroupId": 1,
+    "level": 20,
+    "needExp": 1050
+  },
+  "21": {
+    "expGroupId": 1,
+    "level": 21,
+    "needExp": 1100
+  },
+  "22": {
+    "expGroupId": 1,
+    "level": 22,
+    "needExp": 1150
+  },
+  "23": {
+    "expGroupId": 1,
+    "level": 23,
+    "needExp": 1200
+  },
+  "24": {
+    "expGroupId": 1,
+    "level": 24,
+    "needExp": 1250
+  },
+  "25": {
+    "expGroupId": 1,
+    "level": 25,
+    "needExp": 1300
+  },
+  "26": {
+    "expGroupId": 1,
+    "level": 26,
+    "needExp": 1350
+  },
+  "27": {
+    "expGroupId": 1,
+    "level": 27,
+    "needExp": 1400
+  },
+  "28": {
+    "expGroupId": 1,
+    "level": 28,
+    "needExp": 1450
+  },
+  "29": {
+    "expGroupId": 1,
+    "level": 29,
+    "needExp": 1500
+  },
+  "30": {
+    "expGroupId": 1,
+    "level": 30,
+    "needExp": 1550
+  },
+  "31": {
+    "expGroupId": 1,
+    "level": 31,
+    "needExp": 1600
+  },
+  "32": {
+    "expGroupId": 1,
+    "level": 32,
+    "needExp": 1650
+  },
+  "33": {
+    "expGroupId": 1,
+    "level": 33,
+    "needExp": 1700
+  },
+  "34": {
+    "expGroupId": 1,
+    "level": 34,
+    "needExp": 1750
+  },
+  "35": {
+    "expGroupId": 1,
+    "level": 35,
+    "needExp": 1800
+  },
+  "36": {
+    "expGroupId": 1,
+    "level": 36,
+    "needExp": 1850
+  },
+  "37": {
+    "expGroupId": 1,
+    "level": 37,
+    "needExp": 1900
+  },
+  "38": {
+    "expGroupId": 1,
+    "level": 38,
+    "needExp": 1950
+  },
+  "39": {
+    "expGroupId": 1,
+    "level": 39,
+    "needExp": 2000
+  },
+  "40": {
+    "expGroupId": 1,
+    "level": 40,
+    "needExp": 2050
   }
 }
