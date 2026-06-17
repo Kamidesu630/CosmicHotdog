@@ -15,6 +15,8 @@ const ORBIT_SWORD_ROTATE_SPEED = 360;
 const ORBIT_SWORD_SCALE_IN_DURATION = 0.25;
 /** 环绕剑命中判定半径 */
 const ORBIT_SWORD_HIT_RADIUS = 75;
+/** 通用命中特效对象池键 */
+const COMMON_HIT_EFFECT_POOL_KEY = 'commonHitEffect';
 
 interface OrbitSwordInstance {
     /** 单把剑根节点 */
@@ -240,6 +242,7 @@ export class OrbitSword {
                     continue;
                 }
                 app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetRuntime.node);
+                void this.playCommonHitEffect(targetRuntime);
             }
 
             swordInstance.touchingUnitIdSet = currentTouchingUnitIdSet;
@@ -323,6 +326,18 @@ export class OrbitSword {
         );
         this._prefabCacheMap.set(cacheKey, prefab);
         return prefab;
+    }
+
+    /** 在目标受击点播放通用命中特效 */
+    private async playCommonHitEffect(targetRuntime: BattleUnitRuntime) {
+        /** 受击点世界坐标 */
+        const hitWorldPosition = targetRuntime.damagePos.getWorldPosition(this._targetWorldPosition);
+        await app.objectPoolManager.spawnAndInit(
+            COMMON_HIT_EFFECT_POOL_KEY,
+            COMMON_HIT_EFFECT_POOL_KEY,
+            app.combatData.worldRoot.effectRoot,
+            hitWorldPosition,
+        );
     }
 
     /** 读取单位世界坐标 */

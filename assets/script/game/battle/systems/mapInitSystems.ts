@@ -81,6 +81,8 @@ export class MapInitSystems extends BaseWindow {
         await app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,9999,'battleCommon','HpBar');
         //动态预加载可视化数值
         await app.objectPoolManager.registerConfigByPath('showNumber','prefab/common/showNumber',20,9999,'battleCommon','ShowNumber');
+        //预加载通用命中特效
+        await app.objectPoolManager.registerConfigByPath('commonHitEffect','prefab/commonHitEffect',20,9999,'skillEffect','AnimationPlay');
         //预加载技能指示器
         await app.objectPoolManager.registerConfigByPath('skillType_Circle','prefab/skill/skillType_Circle',1,1,'battleCommon','ShowSkillIndicator');
         await app.objectPoolManager.registerConfigByPath('skillType_Line','prefab/skill/skillType_Line',1,1,'battleCommon','ShowSkillIndicator');
