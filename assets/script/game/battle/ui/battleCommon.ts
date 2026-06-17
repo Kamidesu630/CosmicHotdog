@@ -270,6 +270,10 @@ export class BattleCommon extends BaseWindow {
 
     /** 刷新经验文本 */
     private refreshExpText(experience: number, nextLevelExp: number) {
+        if (nextLevelExp <= 0) {
+            this._expText.string = '-/-';
+            return;
+        }
         this._expText.string = experience + ' / ' + nextLevelExp;
     }
 
@@ -281,7 +285,7 @@ export class BattleCommon extends BaseWindow {
     /** 构建经验进度值 */
     private buildExpProgress(experience: number, nextLevelExp: number) {
         if (nextLevelExp <= 0) {
-            return 0;
+            return 1;
         }
         const progress = experience / nextLevelExp;
         if (progress < 0) {

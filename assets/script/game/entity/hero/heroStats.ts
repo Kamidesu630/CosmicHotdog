@@ -31,6 +31,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 当前等级 */
     private level: number = 1;
 
+    /** 当前经验组最大等级 */
+    private maxLevel: number = 1;
+
     /** 本局可获得的词条组上限 */
     public entryTypeLimit: number = 6;
 
@@ -88,6 +91,7 @@ export class HeroStats extends BattleAttributeStats {
 
         this.expGroupList = app.heroRuntimeData.getHeroLevelRuntimeList(this.heroData.expGroupId);
         this.level = 1;
+        this.maxLevel = this.expGroupList[this.expGroupList.length - 1].level;
         this.nextLevelExp = this.expGroupList[this.level - 1].needExp;
         this._entryLevelMap.clear();
         this._entryStatusSlotMap.clear();
@@ -99,13 +103,25 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 判断玩家是否升级 */
     public checkLevelUp() {
+        if (this.level >= this.maxLevel) {
+            this.experience = 0;
+            this.nextLevelExp = 0;
+            app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
+            return;
+        }
         if (this.experience < this.nextLevelExp) {
             return;
         }
         const expGroup = this.expGroupList[this.level];
         this.level += 1;
         this.experience -= this.nextLevelExp;
-        this.nextLevelExp = expGroup.needExp;
+        if (this.level >= this.maxLevel) {
+            this.experience = 0;
+            this.nextLevelExp = 0;
+        }
+        else {
+            this.nextLevelExp = expGroup.needExp;
+        }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
         app.commonModel.gameStatus = false;
         app.notification.emit(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT);
@@ -113,6 +129,12 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 更新经验值 */
     public updateExperience(exp: number) {
+        if (this.level >= this.maxLevel) {
+            this.experience = 0;
+            this.nextLevelExp = 0;
+            app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
+            return;
+        }
         const finalExp = exp > 0 ? this._applyIntegerPercentBonus(exp, this.experienceAddValue, this.experienceAddPercent) : exp;
         this.experience += finalExp;
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
