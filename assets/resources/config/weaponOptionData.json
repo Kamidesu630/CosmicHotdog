@@ -1,0 +1,86 @@
+{
+  "1": {
+    "name": "旋风切割器",
+    "entryKey": "weapon_skill_1",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_5",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": "100,100,100,100,100,100,"
+  },
+  "2": {
+    "name": "UWVU魔爆炮",
+    "entryKey": "weapon_skill_2",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_4",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": "100,100,100,100,100,100,"
+  },
+  "3": {
+    "name": "斯塔提克之剑",
+    "entryKey": "weapon_skill_3",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_3",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": "100,100,100,100,100,100,"
+  },
+  "4": {
+    "name": "都市最终列车",
+    "entryKey": "weapon_skill_4",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_2",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": "100,100,100,100,100,100,"
+  },
+  "5": {
+    "name": "兔兔机关枪",
+    "entryKey": "weapon_skill_5",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_6",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": "100,100,100,100,100,100,"
+  },
+  "6": {
+    "name": "符文打击",
+    "entryKey": "weapon_skill_6",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_weapon_1",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": "100,100,100,100,100,100,"
+  }
+}
