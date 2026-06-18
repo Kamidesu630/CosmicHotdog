@@ -286,7 +286,7 @@ export class BattleCommon extends BaseWindow {
 
     /** 刷新等级文本 */
     private refreshLevelText(level: number) {
-        this._levelText.string = 'Lv. ' + level;
+        this._levelText.string = '' + level;
     }
 
     /** 构建经验进度值 */

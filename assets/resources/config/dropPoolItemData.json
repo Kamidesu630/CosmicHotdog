@@ -10,7 +10,7 @@
     "dropPoolId": 1,
     "itemId": 2,
     "weight": 100,
-    "minCount": 1,
-    "maxCount": 1
+    "minCount": 2,
+    "maxCount": 5
   }
 }
