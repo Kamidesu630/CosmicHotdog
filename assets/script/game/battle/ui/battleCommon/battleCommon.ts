@@ -1,0 +1,155 @@
+import { _decorator } from 'cc';
+import app from '../../../../app';
+import { AppEventType } from '../../../../appEventType';
+import { BaseWindow } from '../../../../framework/base/baseWindow';
+import { StatusIconList } from './statusIconList';
+import { HeroStats } from '../../../entity/hero/heroStats';
+import { GoldPanel } from './goldPanel';
+import { ExpPanel } from './expPanel';
+import { SkillPanel } from './skillPanel';
+import { TimerPanel } from './timerPanel';
+
+const { ccclass } = _decorator;
+
+@ccclass('BattleCommon')
+export class BattleCommon extends BaseWindow {
+    /** 属性状态栏脚本 */
+    private _statusIconList: StatusIconList = null;
+
+    /** 武器状态栏脚本 */
+    private _weaponIconList: StatusIconList = null;
+
+    /** 金币面板 */
+    private _goldPanel: GoldPanel = null;
+
+    /** 经验面板 */
+    private _expPanel: ExpPanel = null;
+
+    /** 技能面板 */
+    private _skillPanel: SkillPanel = null;
+
+    /** 局内计时面板 */
+    private _timerPanel: TimerPanel = null;
+
+    constructor() {
+        super();
+        this.views['gold'] = null;
+        this.views['exp'] = null;
+        this.views['skill'] = null;
+        this.views['entrySelect'] = null;
+        this.views['statsList'] = null;
+        this.views['weaponList'] = null;
+        this.views['listBtn'] = null;
+        this.views['expand'] = null;
+        this.views['battleTime'] = null;
+    }
+
+    public initUI(data?: unknown) {
+        super.initUI();
+        this._goldPanel = new GoldPanel(this.views['gold']);
+        this._expPanel = new ExpPanel(this.views['exp']);
+        this._skillPanel = new SkillPanel(this.views['skill']);
+        this._timerPanel = new TimerPanel(this.views['battleTime']);
+        this.addListener();
+    }
+
+    public addListener() {
+        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
+        app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
+        app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
+        app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
+        app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
+        this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute);
+        this.initStatusIcon();
+        if (app.combatData.heroData.stats) {
+            this._skillPanel.init();
+            void this.refreshWeaponIconList();
+        }
+        this._goldPanel.init();
+        this.updateGold();
+        let experience = 0;
+        let nextLevelExp = 1;
+        let level = 1;
+        if (app.combatData.heroData.stats) {
+            experience = app.combatData.heroData.stats.currentExperience;
+            nextLevelExp = app.combatData.heroData.stats.currentNextLevelExp;
+            level = app.combatData.heroData.stats.currentLevel;
+        }
+        this._expPanel.init(experience, nextLevelExp, level);
+        this._timerPanel.init();
+    }
+
+    /**初始化状态栏图标*/
+    private initStatusIcon() {
+        this._statusIconList = this.views['statsList'].addComponent(StatusIconList);
+        this._statusIconList.initUI('stats');
+        this._weaponIconList = this.views['weaponList'].addComponent(StatusIconList);
+        this._weaponIconList.initUI('weapon');
+    }
+
+    /** 刷新属性状态栏 */
+    private refreshEntryStatusIconList() {
+        const heroStats = app.combatData.heroData.stats as HeroStats;
+        this._statusIconList.refreshStatusIconList(heroStats);
+    }
+
+    /** 更新金币 */
+    public updateGold() {
+        this._goldPanel.updateGold();
+    }
+
+    /** 更新经验 */
+    public updateExp(experience: number, nextLevelExp: number, level: number) {
+        this._expPanel.updateExp(experience, nextLevelExp, level);
+    }
+
+    protected update(dt: number): void {
+        this._timerPanel.tick(dt);
+        this._goldPanel.tick(dt);
+        this._expPanel.tick(dt);
+        this._skillPanel.tick(dt);
+    }
+
+    /** 刷新英雄技能栏 */
+    private refreshHeroSkillDisplay() {
+        if (!app.combatData.heroData.stats) {
+            return;
+        }
+        this._skillPanel.refreshHeroSkillDisplay();
+        void this.refreshWeaponIconList();
+    }
+
+    protected onDestroy(): void {
+        app.notification.off(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        app.notification.off(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
+        app.notification.off(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
+        app.notification.off(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
+        app.notification.off(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
+        app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
+        this._skillPanel.destroy();
+        super.onDestroy();
+    }
+
+    /** 刷新武器图标栏 */
+    private async refreshWeaponIconList() {
+        const heroStats = app.combatData.heroData.stats as HeroStats;
+        await this._weaponIconList.refreshWeaponIconList(heroStats);
+    }
+
+    /** 开启属性三选一窗口 */
+    public openAttributeThreeWindow() {
+        app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW,this.views['entrySelect'],2);
+    }
+
+    /** 开启武器三选一窗口 */
+    public openWeaponThreeWindow() {
+        app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], 1);
+    }
+
+    /**显示扩展属性栏*/
+    public showExtendAttribute() {
+        const expand = this.views['expand'];
+        expand.active = !expand.active;
+    }
+}

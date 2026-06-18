@@ -1,7 +1,7 @@
 import { EventTouch, Node, Vec3 } from 'cc';
-import app from '../../../app';
-import { SkillCastModeRuntime, SkillHitRuntime } from '../../../cfg/skillRuntimeData';
-import { ShowSkillIndicator } from './showSkillIndicator';
+import app from '../../../../app';
+import { SkillCastModeRuntime, SkillHitRuntime } from '../../../../cfg/skillRuntimeData';
+import { ShowSkillIndicator } from '../showSkillIndicator';
 
 /** 技能瞄准控制器 */
 export class BattleSkillAimController {

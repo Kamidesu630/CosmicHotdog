@@ -1,7 +1,7 @@
 import { _decorator, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
-import { BaseWindow } from '../../../framework/base/baseWindow';
-import app from '../../../app';
-import { HeroStats } from '../../entity/hero/heroStats';
+import { BaseWindow } from '../../../../framework/base/baseWindow';
+import app from '../../../../app';
+import { HeroStats } from '../../../entity/hero/heroStats';
 const { ccclass, property } = _decorator;
 
 /** 状态栏类型 */
