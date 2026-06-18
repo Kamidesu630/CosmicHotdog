@@ -68,7 +68,7 @@ export class StatusIconList extends BaseWindow {
         await this.ensureInitialized();
         const weaponSkillLevelMap = heroStats.weaponSkillLevelMap;
         const skillIdList = Array.from(weaponSkillLevelMap.keys());
-        await this.ensureIconCount(skillIdList.length);
+        await this.ensureWeaponIconCount(skillIdList.length);
 
         for (let i = 1; i <= this._statusMap.size; i++) {
             if (i > skillIdList.length) {
@@ -118,6 +118,24 @@ export class StatusIconList extends BaseWindow {
 
         const statusIconPrefab = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/common/statusIcon',
+            Prefab,
+            'battleCommon'
+        );
+        for (let i = this._statusMap.size; i < needCount; i++) {
+            const newStatusIcon = instantiate(statusIconPrefab);
+            this.node.addChild(newStatusIcon);
+            this._statusMap.set(i + 1, newStatusIcon);
+        }
+    }
+
+    /** 按数量补齐武器图标节点 */
+    private async ensureWeaponIconCount(needCount: number) {
+        if (needCount <= this._statusMap.size) {
+            return;
+        }
+
+        const statusIconPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            'prefab/common/weaponIcon',
             Prefab,
             'battleCommon'
         );

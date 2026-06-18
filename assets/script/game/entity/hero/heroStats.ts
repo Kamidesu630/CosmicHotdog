@@ -38,6 +38,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 本局可获得的词条组上限 */
     public entryTypeLimit: number = 6;
 
+    /** 本局可获得的武器词条组上限 */
+    public weaponEntryTypeLimit: number = 5;
+
     /** 使用的经验组 */
     private expGroupList: HeroLevelRuntime[] = [];
 
@@ -201,6 +204,11 @@ export class HeroStats extends BattleAttributeStats {
     /** 获取武器技能等级索引 */
     public get weaponSkillLevelMap() {
         return this._weaponSkillLevelMap;
+    }
+
+    /** 获取当前已拥有武器词条组数量 */
+    public get weaponEntryTypeCount() {
+        return this._weaponSkillLevelMap.size;
     }
 
     /** 获取指定武器技能当前等级 */

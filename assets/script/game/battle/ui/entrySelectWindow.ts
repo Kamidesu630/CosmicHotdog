@@ -197,11 +197,18 @@ export class EntrySelectWindow extends BaseWindow {
     /** 构建武器词条候选列表 */
     private buildWeaponEntryCandidateList(selectCount: number) {
         const heroStats = this.getHeroStats();
+        /** 当前已拥有武器词条组数量 */
+        const ownedWeaponEntryTypeCount = heroStats.weaponEntryTypeCount;
+        /** 是否已经达到武器词条组上限 */
+        const isWeaponEntryTypeLimitReached = ownedWeaponEntryTypeCount >= heroStats.weaponEntryTypeLimit;
         const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
         const remainCandidateList: WeaponEntryCandidate[] = [];
         for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
             const weaponEntryRuntime = weaponEntryRuntimeList[i];
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
+            if (isWeaponEntryTypeLimitReached && currentLevel <= 0) {
+                continue;
+            }
             const nextLevel = currentLevel + 1;
             if (nextLevel > weaponEntryRuntime.maxLevel) {
                 continue;
