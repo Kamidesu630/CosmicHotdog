@@ -16,8 +16,8 @@ interface SkillSlotRuntime {
     button: Button;
     /** 冷却遮罩组件 */
     cooldownSprite: Sprite;
-    /** 技能名称文本 */
-    label: Label;
+    /** 冷却时间文本 */
+    timeText: Label;
     /** 技能图标组件 */
     iconSprite: Sprite;
     /** 技能编号 */
@@ -92,6 +92,9 @@ export class BattleCommon extends BaseWindow {
     /** 武器状态栏脚本 */
     private _weaponIconList: StatusIconList = null;
 
+    /**局内倒计时文本组件*/
+    private _timeText: Label = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -100,6 +103,9 @@ export class BattleCommon extends BaseWindow {
         this.views['entrySelect'] = null;
         this.views['statsList'] = null;
         this.views['weaponList'] = null;
+        this.views['listBtn'] = null;
+        this.views['expand'] = null;
+        this.views['time'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -115,6 +121,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
+        this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.initSkillSlot();
@@ -133,9 +140,9 @@ export class BattleCommon extends BaseWindow {
     /**初始化状态栏图标*/
     private initStatusIcon() {
         this._statusIconList = this.views['statsList'].addComponent(StatusIconList);
-        this._statusIconList.initUI();
+        this._statusIconList.initUI('stats');
         this._weaponIconList = this.views['weaponList'].addComponent(StatusIconList);
-        this._weaponIconList.initUI();
+        this._weaponIconList.initUI('weapon');
     }
 
     /** 刷新属性状态栏 */
@@ -323,19 +330,20 @@ export class BattleCommon extends BaseWindow {
             }
 
             const skillId = manualSkillIdList[i];
-            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
-            const label = slotNode.getChildByName('Label').getComponent(Label);
             const cooldownSprite = slotNode.getChildByName('cooldown').getComponent(Sprite);
             const icon = slotNode.getChildByName('img').getComponent(Sprite);
             const button = slotNode.getComponent(Button);
-            label.string = skillRuntime.name;
+            const time = slotNode.getChildByName('time').getComponent(Label);
+            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
             slotNode.active = true;
+            time.node.active = false;
+            time.string = '';
             this.loadSkillSlotIcon(icon, skillRuntime, currentIconLoadVersion);
             this._skillSlotRuntimeList.push({
                 slotNode: slotNode,
                 button: button,
                 cooldownSprite: cooldownSprite,
-                label: label,
+                timeText: time,
                 iconSprite: icon,
                 skillId: skillId,
             });
@@ -462,22 +470,39 @@ export class BattleCommon extends BaseWindow {
         for (let i = 0; i < this._skillSlotRuntimeList.length; i++) {
             const skillSlotRuntime = this._skillSlotRuntimeList[i];
             const coolDown = app.combatData.battleSkillSystem.getManualSkillCooldownProgress(heroNode, skillSlotRuntime.skillId);
-            this.updateSkillCoolDown(skillSlotRuntime, coolDown);
+            const cooldownRemaining = app.combatData.battleSkillSystem.getManualSkillCooldownRemaining(heroNode, skillSlotRuntime.skillId);
+            this.updateSkillCoolDown(skillSlotRuntime, coolDown, cooldownRemaining);
         }
     }
 
     /** 更新可视化技能冷却 */
-    public updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number) {
+    public updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number, cooldownRemaining: number) {
         skillSlotRuntime.cooldownSprite.fillRange = coolDown;
         if (coolDown > 0) {
+            skillSlotRuntime.timeText.node.active = true;
+            skillSlotRuntime.timeText.string = this.formatSkillCooldownText(cooldownRemaining);
             skillSlotRuntime.button.interactable = false;
             return;
         }
+        skillSlotRuntime.timeText.node.active = false;
+        skillSlotRuntime.timeText.string = '';
         if (this._skillAimController.isAiming) {
             skillSlotRuntime.button.interactable = this._skillAimController.isCurrentAimSlot(skillSlotRuntime.slotNode);
             return;
         }
         skillSlotRuntime.button.interactable = true;
+    }
+
+    /** 格式化技能冷却显示文本 */
+    private formatSkillCooldownText(cooldownRemaining: number) {
+        if (cooldownRemaining <= 0) {
+            return '';
+        }
+        if (cooldownRemaining >= 10) {
+            return `${Math.ceil(cooldownRemaining)}`;
+        }
+        const displayValue = Math.ceil(cooldownRemaining * 10) / 10;
+        return displayValue.toFixed(1);
     }
 
     protected onDestroy(): void {
@@ -499,5 +524,18 @@ export class BattleCommon extends BaseWindow {
     /** 开启武器三选一窗口 */
     public openWeaponThreeWindow() {
         app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], 1);
+    }
+
+    /**显示扩展属性栏*/
+    public showExtendAttribute() {
+        const expand = this.views['expand'];
+        expand.active = !expand.active;
+    }
+
+    /**局内时间计时*/
+    public updateTime(dt: number) {
+        if(!this._timeText){
+            this._timeText = this.views['time'].getChildByName('txt').getComponent(Label);
+        }
     }
 }

@@ -214,6 +214,16 @@ export class BattleSkillSystem extends BaseWindow {
         return this._skillTriggerResolver.getManualCooldownProgress(skillSource, this.readSkillTriggerValue(skillSource));
     }
 
+    /** 获取手动技能当前剩余冷却秒数，0 表示冷却完成 */
+    public getManualSkillCooldownRemaining(casterNode: Node, skillId: number) {
+        const skillSource = this.getRegisteredSkillSource(casterNode, skillId);
+        if (skillSource.skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
+            throw new Error(`[BattleSkillSystem] 当前技能不是手动施法模式: skillId=${skillId}, castMode=${skillSource.skillRuntime.castMode}`);
+        }
+        this.syncActiveSkillCooldown(skillSource);
+        return this._skillTriggerResolver.getManualCooldownRemaining(skillSource, this.readSkillTriggerValue(skillSource));
+    }
+
     /** 按技能编号执行技能效果入口 */
     public async applySkillById(skillId: number, casterNode: Node, campId: number) {
         await app.skillRuntimeData.ensureInitialized();

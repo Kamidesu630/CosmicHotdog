@@ -4,6 +4,11 @@ import app from '../../../app';
 import { HeroStats } from '../../entity/hero/heroStats';
 const { ccclass, property } = _decorator;
 
+/** 状态栏类型 */
+export enum expandType {
+    weapon = 'weapon',
+    stats = 'stats',
+}
 @ccclass('StatusIconList')
 export class StatusIconList extends BaseWindow {
     /** 状态栏节点索引 */
@@ -12,12 +17,17 @@ export class StatusIconList extends BaseWindow {
     /** 初始化任务 */
     private _initTask: Promise<void> = null;
 
+    /**列表类型*/
+    public expandType: expandType = expandType.stats;
+
+
     constructor(){
         super();
     }
 
     public initUI(data?: any): void {
         super.initUI();
+        this.expandType = data;
         this.addListener();
     }
     
@@ -30,16 +40,31 @@ export class StatusIconList extends BaseWindow {
         if (this._statusMap.size > 0) {
             return;
         }
-        const statusIcon = await app.loadResMgr.loadAsset<Prefab>(
-            'prefab/common/statusIcon',
-            Prefab,
-            'battleCommon'
-        );
+        if(this.expandType === expandType.stats){
+            const statusIcon = await app.loadResMgr.loadAsset<Prefab>(
+                'prefab/common/statusIcon',
+                Prefab,
+                'battleCommon'
+            );
 
-        for(let i = 0; i < 6; i++){
-            const newStatusIcon = instantiate(statusIcon);
-            this.node.addChild(newStatusIcon);
-            this._statusMap.set(i + 1, newStatusIcon);
+            for(let i = 0; i < app.combatData.heroData.stats.entryTypeLimit; i++){
+                const newStatusIcon = instantiate(statusIcon);
+                this.node.addChild(newStatusIcon);
+                this._statusMap.set(i + 1, newStatusIcon);
+            }
+        }
+        else if(this.expandType === expandType.weapon){
+            const statusIcon = await app.loadResMgr.loadAsset<Prefab>(
+                'prefab/common/weaponIcon',
+                Prefab,
+                'battleCommon'
+            );
+
+            for(let i = 0; i < app.combatData.heroData.stats.weaponEntryTypeLimit; i++){
+                const newStatusIcon = instantiate(statusIcon);
+                this.node.addChild(newStatusIcon);
+                this._statusMap.set(i + 1, newStatusIcon);
+            }
         }
     }
 

@@ -83,6 +83,28 @@ export class SkillTriggerResolver {
         return progress;
     }
 
+    /** 获取手动技能当前剩余冷却秒数，0 表示冷却完成 */
+    public getManualCooldownRemaining(skillSource: BattleSkillSourceRuntime, triggerValue: number) {
+        const triggerRuntime = skillSource.skillRuntime.triggerRuntime;
+        if (triggerRuntime.triggerKey !== 'activeCast') {
+            throw new Error(`[SkillTriggerResolver] 当前手动技能触发类型不支持剩余冷却查询: triggerKey=${triggerRuntime.triggerKey}, skillId=${skillSource.skillRuntime.skillId}`);
+        }
+        if (skillSource.triggerState.readyCastCount > 0) {
+            return 0;
+        }
+
+        const cooldownSec = this.readCurrentActiveCooldown(skillSource, triggerValue);
+        if (cooldownSec <= 0) {
+            return 0;
+        }
+
+        const remainingTime = cooldownSec - skillSource.triggerState.elapsedTime;
+        if (remainingTime <= 0) {
+            return 0;
+        }
+        return remainingTime;
+    }
+
     /** 同步主动技能当前冷却时长，并按进度比例重算已流逝时间 */
     public syncActiveCooldownDuration(skillSource: BattleSkillSourceRuntime, nextCooldownDuration: number, triggerValue: number) {
         const triggerRuntime = skillSource.skillRuntime.triggerRuntime;
