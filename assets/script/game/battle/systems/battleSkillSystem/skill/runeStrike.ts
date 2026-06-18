@@ -6,6 +6,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { RuneStrikeBullet } from '../../../../weapon/bullet/runeStrikeBullet';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
+import { SkillCastResolver } from '../skillCastResolver';
 
 interface SkillProjectileBulletRow {
     key: string;
@@ -23,6 +24,15 @@ interface SkillProjectileBulletRow {
 
 /** 符文打击特殊技能执行器 */
 export class RuneStrike {
+    /** 单波子弹固定间隔 */
+    private _projectileInterval: number = 0.05;
+
+    /** 波次固定间隔 */
+    private _waveInterval: number = 0.1;
+
+    /** 技能目标解析器 */
+    private _skillCastResolver: SkillCastResolver = new SkillCastResolver();
+
     /** 已注册弹丸对象池键集合 */
     private _registeredBulletKeySet: Set<string> = new Set<string>();
 
@@ -59,23 +69,20 @@ export class RuneStrike {
             throw new Error(`[RuneStrike] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
-        this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
-        const lockedTargetNode = this.buildLockedTargetData(skillSource, castResult, bulletData);
-
-        const shotCount = this.buildShotCount(
+        const projectileCount = this.buildProjectileCount(
+            app.skillRuntimeData.resolveSkillLevelNumberValue(
+                skillSource.skillRuntime.castRuntime.projectileCount,
+                skillSource.skillLevel,
+                'cast.projectileCount',
+            ),
+        );
+        const waveCount = this.buildWaveCount(
             skillSource,
             attributeStats,
             app.skillRuntimeData.resolveSkillLevelNumberValue(
                 skillSource.skillRuntime.castRuntime.waveCount,
                 skillSource.skillLevel,
                 'cast.waveCount',
-            ),
-        );
-        const shotInterval = this.buildShotInterval(
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.castRuntime.waveInterval,
-                skillSource.skillLevel,
-                'cast.waveInterval',
             ),
         );
         const effectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
@@ -85,22 +92,28 @@ export class RuneStrike {
             casterNode: skillSource.casterNode,
         };
 
-        for (let i = 0; i < shotCount; i++) {
-            await this.spawnRuneStrikeBullet(
-                skillSource,
-                bulletData,
-                effectList,
-                effectContext,
-                lockedTargetNode,
-                i === 0,
-            );
-            if (i >= shotCount - 1) {
+        for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
+            const waveCastResult = this.resolveWaveCastResult(skillSource, attributeStats, castResult);
+            const lockedTargetNode = this.buildLockedTargetData(skillSource, waveCastResult, bulletData);
+            for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
+                await this.spawnRuneStrikeBullet(
+                    skillSource,
+                    bulletData,
+                    effectList,
+                    effectContext,
+                    lockedTargetNode,
+                    projectileIndex === 0,
+                );
+                if (projectileIndex >= projectileCount - 1) {
+                    continue;
+                }
+                await this.waitSeconds(this._projectileInterval);
+            }
+
+            if (waveIndex >= waveCount - 1) {
                 continue;
             }
-            if (shotInterval <= 0) {
-                continue;
-            }
-            await this.waitSeconds(shotInterval);
+            await this.waitSeconds(this._waveInterval);
         }
     }
 
@@ -110,6 +123,7 @@ export class RuneStrike {
         castResult: BattleSkillCastResult,
         bulletData: SkillProjectileBulletRow,
     ) {
+        this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         const targetNode = castResult.targetNode;
         if (targetNode !== null && targetNode !== skillSource.casterNode) {
             this._lockedImpactWorldPosition.set(castResult.targetWorldPosition);
@@ -133,6 +147,28 @@ export class RuneStrike {
         return null;
     }
 
+    /** 解析当前波次施法结果 */
+    private resolveWaveCastResult(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        fallbackCastResult: BattleSkillCastResult,
+    ) {
+        if (skillSource.skillRuntime.targetRuntime.targetKey !== 'nearestEnemy') {
+            return fallbackCastResult;
+        }
+
+        const searchRange = this.buildSearchRange(skillSource, attributeStats);
+        if (searchRange <= 0) {
+            return fallbackCastResult;
+        }
+
+        const currentCastResult = this._skillCastResolver.buildNearestEnemyCastResultByMaxDistance(skillSource, searchRange);
+        if (currentCastResult === null) {
+            return fallbackCastResult;
+        }
+        return currentCastResult;
+    }
+
     /** 生成单发符文打击弹丸 */
     private async spawnRuneStrikeBullet(
         skillSource: BattleSkillSourceRuntime,
@@ -147,6 +183,7 @@ export class RuneStrike {
             null,
             app.combatData.worldRoot.bulletRoot,
         );
+        this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         bulletNode.setWorldPosition(this._casterWorldPosition);
         bulletNode.angle = Math.atan2(this._lockedDirection.y, this._lockedDirection.x) * 180 / Math.PI;
 
@@ -168,25 +205,42 @@ export class RuneStrike {
         bulletScript.initBullet(this._lockedDirection, skillSource.campId);
     }
 
-    /** 构建发射次数 */
-    private buildShotCount(
+    /** 构建单波子弹数 */
+    private buildProjectileCount(projectileCount: number) {
+        const safeProjectileCount = projectileCount | 0;
+        if (safeProjectileCount <= 0) {
+            throw new Error(`[RuneStrike] 单波子弹数必须大于0: projectileCount=${projectileCount}`);
+        }
+        return safeProjectileCount;
+    }
+
+    /** 构建波次数量 */
+    private buildWaveCount(
         skillSource: BattleSkillSourceRuntime,
         attributeStats: BattleAttributeStats,
         waveCount: number,
     ) {
         const safeWaveCount = waveCount | 0;
         if (safeWaveCount <= 0) {
-            throw new Error(`[RuneStrike] 发射次数必须大于0: skillId=${skillSource.skillRuntime.skillId}, waveCount=${waveCount}`);
+            throw new Error(`[RuneStrike] 波次数必须大于0: skillId=${skillSource.skillRuntime.skillId}, waveCount=${waveCount}`);
         }
         return attributeStats.buildSkillCountValue(skillSource.skillRuntime, safeWaveCount);
     }
 
-    /** 构建发射间隔 */
-    private buildShotInterval(waveInterval: number) {
-        if (waveInterval < 0) {
-            throw new Error(`[RuneStrike] 发射间隔不能小于0: waveInterval=${waveInterval}`);
+    /** 构建当前技能索敌半径 */
+    private buildSearchRange(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+    ) {
+        const baseSearchRange = app.skillRuntimeData.resolveSkillLevelNumberValue(
+            skillSource.skillRuntime.searchRange,
+            skillSource.skillLevel,
+            'searchRange',
+        );
+        if (baseSearchRange <= 0) {
+            return 0;
         }
-        return waveInterval;
+        return attributeStats.buildSkillRangeValue(baseSearchRange, skillSource.skillRuntime);
     }
 
     /** 构建随机方向 */

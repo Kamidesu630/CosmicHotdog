@@ -70,7 +70,7 @@
   "8": {
     "castId": 8,
     "castTypeKey": "projectile",
-    "projectileCount": 1,
+    "projectileCount": 3,
     "waveCount": [
       3,
       4,
@@ -79,6 +79,6 @@
       7,
       7
     ],
-    "waveInterval": 0.05
+    "waveInterval": 0.1
   }
 }
