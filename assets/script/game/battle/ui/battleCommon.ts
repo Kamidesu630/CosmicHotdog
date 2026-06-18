@@ -95,6 +95,12 @@ export class BattleCommon extends BaseWindow {
     /**局内倒计时文本组件*/
     private _timeText: Label = null;
 
+    /** 局内累计时间 */
+    private _battleElapsedTime: number = 0;
+
+    /** 当前显示的整秒值 */
+    private _displayBattleElapsedSecond: number = -1;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -105,7 +111,7 @@ export class BattleCommon extends BaseWindow {
         this.views['weaponList'] = null;
         this.views['listBtn'] = null;
         this.views['expand'] = null;
-        this.views['time'] = null;
+        this.views['battleTime'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -135,6 +141,7 @@ export class BattleCommon extends BaseWindow {
                 app.combatData.heroData.stats.currentLevel,
             );
         }
+        this.initBattleTime();
     }
 
     /**初始化状态栏图标*/
@@ -206,10 +213,55 @@ export class BattleCommon extends BaseWindow {
         if (!this._isSkillSlotInitialized && app.combatData.heroData.stats) {
             this.initSkillSlot();
         }
+        this.updateBattleTime(dt);
         this.updateGoldTransition(dt);
         this.updateExpTransition(dt);
         this.refreshSkillCooldown();
         this._skillAimController.update(dt);
+    }
+
+    /** 初始化局内计时显示 */
+    private initBattleTime() {
+        this._timeText = this.views['battleTime'].getChildByName('txt').getComponent(Label);
+        this._battleElapsedTime = 0;
+        this._displayBattleElapsedSecond = -1;
+        this.refreshBattleTimeText(0);
+    }
+
+    /** 更新局内计时 */
+    private updateBattleTime(dt: number) {
+        if (this._timeText == null) {
+            this.initBattleTime();
+        }
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
+
+        this._battleElapsedTime += dt;
+        const currentElapsedSecond = Math.floor(this._battleElapsedTime);
+        if (currentElapsedSecond === this._displayBattleElapsedSecond) {
+            return;
+        }
+
+        this.refreshBattleTimeText(currentElapsedSecond);
+    }
+
+    /** 刷新局内计时文本 */
+    private refreshBattleTimeText(totalSecond: number) {
+        const safeTotalSecond = Math.max(0, totalSecond | 0);
+        const minute = Math.floor(safeTotalSecond / 60);
+        const second = safeTotalSecond % 60;
+        this._displayBattleElapsedSecond = safeTotalSecond;
+        this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
+    }
+
+    /** 格式化双位时间数字 */
+    private formatTimeNumber(value: number) {
+        const safeValue = Math.max(0, value | 0);
+        if (safeValue >= 10) {
+            return `${safeValue}`;
+        }
+        return `0${safeValue}`;
     }
 
     /** 更新金币过渡 */
@@ -530,12 +582,5 @@ export class BattleCommon extends BaseWindow {
     public showExtendAttribute() {
         const expand = this.views['expand'];
         expand.active = !expand.active;
-    }
-
-    /**局内时间计时*/
-    public updateTime(dt: number) {
-        if(!this._timeText){
-            this._timeText = this.views['time'].getChildByName('txt').getComponent(Label);
-        }
     }
 }
