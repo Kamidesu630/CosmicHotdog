@@ -23,6 +23,8 @@ export enum AppEventType {
     GAME_PROP_WINDOW = "GAME_PROP_WINDOW",
     /**关卡信息窗口*/
     GAME_LEVEL_WINDOW = "GAME_LEVEL_WINDOW",
+    /**初始化游戏*/
+    GAME_INIT_GAME = "GAME_INIT_GAME",
     /**提示窗口 */
     GAME_TIPS_WINDOW = "GAME_TIPS_WINDOW",
     /**开始窗口 */
@@ -35,6 +37,14 @@ export enum AppEventType {
     GAME_BATTLE_COMMON_UI_WINDOW = "GAME_BATTLE_COMMON_UI_WINDOW",
     /**奖励三选一窗口*/
     GAME_REWARD_THREE_WINDOW = "GAME_REWARD_THREE_WINDOW",
+    /**游戏结束*/
+    GAME_OVER_EVENT = "GAME_OVER_EVENT",
+    /**游戏结束窗口*/
+    GAME_OVER_WINDOW = "GAME_OVER_WINDOW",
+    /**游戏胜利*/
+    GAME_VICTORY_EVENT = "GAME_VICTORY_EVENT",
+    /**游戏胜利窗口*/
+    GAME_VICTORY_WINDOW = "GAME_VICTORY_WINDOW",
 
 
 
@@ -56,8 +66,6 @@ export enum AppEventType {
     GAME_START = "GAME_START",
     /**更新玩家血量*/
     UPDATE_HP_EVENT = "UPDATE_HP_EVENT",
-    /**游戏结束*/
-    GAME_OVER_EVENT = "GAME_OVER_EVENT",
     /** 更新玩家皮肤数据 */
     UPDATE_SKIN_EVENT = "UPDATE_SKIN_EVENT",
     /**更新玩家道具数量*/

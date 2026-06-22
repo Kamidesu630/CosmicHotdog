@@ -16,10 +16,16 @@ export class GameView extends BaseView {
     /**添加监听事件 */
     private addListener(){
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW,this.startNormalGame,this);
+        app.notification.on(AppEventType.GAME_INIT_GAME,this.initHome,this);
     }
 
     /**初始化游戏*/
     private async initHome(){
+        
+        this.node.children.forEach((node) => {
+            node.destroy();
+        });
+
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW,);
     }
 

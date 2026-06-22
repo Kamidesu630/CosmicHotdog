@@ -416,12 +416,10 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 血量归零后执行玩家死亡链路 */
     protected onCurrentHealthZero() {
-        this.currentHp = 10;
-        // if (this._isDead) {
-        //     return;
-        // }
-        // this._isDead = true;
-        // app.commonModel.gameStatus = false;
+        if (this.isDead) {
+            app.commonModel.gameStatus = false;
+            return;
+        }
     }
 
     /** 初始化初始武器技能等级 */

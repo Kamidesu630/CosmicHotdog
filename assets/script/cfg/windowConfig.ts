@@ -3,9 +3,11 @@ import { AppEventType } from "../appEventType";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { EntrySelectWindow } from "../game/battle/ui/entrySelectWindow";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
+import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { StartWindow } from "../game/window/startWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
+import { VictoryWindow } from "../game/window/victoryWindow";
 
 
 /**窗口配置表类型 */
@@ -114,6 +116,22 @@ export class WindowConfig {
             prefabPath:"prefab/window/entrySelectWindow",
             bundleName:"battleCommon",
             script:EntrySelectWindow,
+            isPopUpAnim:true,
+        })
+        // 失败结算界面
+        this.addConfig({
+            eventName:AppEventType.GAME_OVER_WINDOW,
+            prefabPath:"prefab/window/overWindow",
+            bundleName:"overWindow",
+            script:OverWindow,
+            isPopUpAnim:true,
+        })
+        // 胜利结算界面
+        this.addConfig({
+            eventName:AppEventType.GAME_VICTORY_WINDOW,
+            prefabPath:"prefab/window/victoryWindow",
+            bundleName:"victoryWindow",
+            script:VictoryWindow,
             isPopUpAnim:true,
         })
     }
