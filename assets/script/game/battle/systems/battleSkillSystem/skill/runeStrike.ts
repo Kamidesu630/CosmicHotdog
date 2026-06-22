@@ -4,9 +4,8 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { SpecialSkillRuntime } from '../../../../../cfg/specialSkillRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
-import { RuneStrikeBullet } from '../../../../weapon/bullet/runeStrikeBullet';
+import { RuneStrikeBullet, RuneStrikeWaveImpactRuntime } from '../../../../weapon/bullet/runeStrikeBullet';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
-import { SkillCastResolver } from '../skillCastResolver';
 
 interface SkillProjectileBulletRow {
     key: string;
@@ -29,9 +28,6 @@ export class RuneStrike {
 
     /** 波次固定间隔 */
     private _waveInterval: number = 0.1;
-
-    /** 技能目标解析器 */
-    private _skillCastResolver: SkillCastResolver = new SkillCastResolver();
 
     /** 已注册弹丸对象池键集合 */
     private _registeredBulletKeySet: Set<string> = new Set<string>();
@@ -92,9 +88,17 @@ export class RuneStrike {
             casterNode: skillSource.casterNode,
         };
 
+        const lockedTargetNode = this.buildLockedTargetData(skillSource, castResult, bulletData);
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
-            const waveCastResult = this.resolveWaveCastResult(skillSource, attributeStats, castResult);
-            const lockedTargetNode = this.buildLockedTargetData(skillSource, waveCastResult, bulletData);
+            /** 当前波次共享命中结果 */
+            const waveImpactRuntime: RuneStrikeWaveImpactRuntime = {
+                hasImpact: false,
+                impactWorldPosition: new Vec3(
+                    this._lockedImpactWorldPosition.x,
+                    this._lockedImpactWorldPosition.y,
+                    this._lockedImpactWorldPosition.z,
+                ),
+            };
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
                 await this.spawnRuneStrikeBullet(
                     skillSource,
@@ -103,6 +107,7 @@ export class RuneStrike {
                     effectContext,
                     lockedTargetNode,
                     projectileIndex === 0,
+                    waveImpactRuntime,
                 );
                 if (projectileIndex >= projectileCount - 1) {
                     continue;
@@ -147,28 +152,6 @@ export class RuneStrike {
         return null;
     }
 
-    /** 解析当前波次施法结果 */
-    private resolveWaveCastResult(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-        fallbackCastResult: BattleSkillCastResult,
-    ) {
-        if (skillSource.skillRuntime.targetRuntime.targetKey !== 'nearestEnemy') {
-            return fallbackCastResult;
-        }
-
-        const searchRange = this.buildSearchRange(skillSource, attributeStats);
-        if (searchRange <= 0) {
-            return fallbackCastResult;
-        }
-
-        const currentCastResult = this._skillCastResolver.buildNearestEnemyCastResultByMaxDistance(skillSource, searchRange);
-        if (currentCastResult === null) {
-            return fallbackCastResult;
-        }
-        return currentCastResult;
-    }
-
     /** 生成单发符文打击弹丸 */
     private async spawnRuneStrikeBullet(
         skillSource: BattleSkillSourceRuntime,
@@ -177,6 +160,7 @@ export class RuneStrike {
         effectContext: EffectApplyContext,
         lockedTargetNode: Node | null,
         shouldDealDamage: boolean,
+        waveImpactRuntime: RuneStrikeWaveImpactRuntime,
     ) {
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             bulletData.key,
@@ -192,8 +176,9 @@ export class RuneStrike {
         bulletScript.hitEffectKey = this.readHitEffectKey(bulletData);
         bulletScript.flySpeed = Number(bulletData.flySpeed);
         bulletScript.hitRadius = Number(bulletData.hitRadius || 0);
-        bulletScript.flyDistance = Vec3.distance(this._casterWorldPosition, this._lockedImpactWorldPosition);
+        bulletScript.flyDistance = Number(bulletData.flyDistance);
         bulletScript.shouldDealDamage = shouldDealDamage;
+        bulletScript.waveImpactRuntime = waveImpactRuntime;
         bulletScript.skillEffectList = null;
         bulletScript.skillEffectContext = null;
         if (shouldDealDamage) {
@@ -225,22 +210,6 @@ export class RuneStrike {
             throw new Error(`[RuneStrike] 波次数必须大于0: skillId=${skillSource.skillRuntime.skillId}, waveCount=${waveCount}`);
         }
         return attributeStats.buildSkillCountValue(skillSource.skillRuntime, safeWaveCount);
-    }
-
-    /** 构建当前技能索敌半径 */
-    private buildSearchRange(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-    ) {
-        const baseSearchRange = app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.searchRange,
-            skillSource.skillLevel,
-            'searchRange',
-        );
-        if (baseSearchRange <= 0) {
-            return 0;
-        }
-        return attributeStats.buildSkillRangeValue(baseSearchRange, skillSource.skillRuntime);
     }
 
     /** 构建随机方向 */

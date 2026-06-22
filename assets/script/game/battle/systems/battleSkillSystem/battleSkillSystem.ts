@@ -302,6 +302,11 @@ export class BattleSkillSystem extends BaseWindow {
         if (config.skillRuntime.castMode === BattleSkillCastMode.PASSIVE) {
             skillSource.triggerState.readyCastCount = 1;
             void this.castReadySkill(skillSource);
+            return;
+        }
+
+        if (config.skillRuntime.triggerRuntime.triggerKey === 'activeCast') {
+            skillSource.triggerState.readyCastCount = 1;
         }
     }
 

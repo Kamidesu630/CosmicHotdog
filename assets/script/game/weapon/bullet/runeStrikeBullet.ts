@@ -5,6 +5,14 @@ import { bulletBase } from '../base/bulletBase';
 
 const { ccclass } = _decorator;
 
+/** 符文打击单波共享命中结果 */
+export interface RuneStrikeWaveImpactRuntime {
+    /** 当前波次是否已经产生命中点 */
+    hasImpact: boolean;
+    /** 当前波次共享命中坐标 */
+    impactWorldPosition: Vec3;
+}
+
 @ccclass('RuneStrikeBullet')
 export class RuneStrikeBullet extends bulletBase {
     /** 弹丸飞行方向 */
@@ -28,11 +36,14 @@ export class RuneStrikeBullet extends bulletBase {
     /** 当前弹丸所属阵营 */
     public campId: number = 0;
 
-    /** 本发是否在爆点结算一次伤害 */
+    /** 本发是否参与碰撞与伤害结算 */
     public shouldDealDamage: boolean = false;
 
-    /** 爆点抵达判定距离 */
-    private _arriveThreshold: number = 16;
+    /** 当前波次共享命中结果 */
+    public waveImpactRuntime: RuneStrikeWaveImpactRuntime = null;
+
+    /** 共享命中点抵达判定距离 */
+    private _sharedImpactArriveThreshold: number = 16;
 
     constructor() {
         super();
@@ -51,6 +62,7 @@ export class RuneStrikeBullet extends bulletBase {
         this._isEnding = false;
         this.campId = 0;
         this.shouldDealDamage = false;
+        this.waveImpactRuntime = null;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
@@ -98,7 +110,7 @@ export class RuneStrikeBullet extends bulletBase {
 
         this._move(dt);
         this._checkHitOnFlight();
-        this._checkArriveTarget();
+        this._checkSharedImpactArrive();
         this._checkFlyDistance();
     }
 
@@ -122,18 +134,6 @@ export class RuneStrikeBullet extends bulletBase {
         this.node.setWorldPosition(this._worldPosition);
     }
 
-    /** 检查是否已抵达锁定爆点 */
-    private _checkArriveTarget() {
-        this.node.getWorldPosition(this._worldPosition);
-        const distance = Vec3.distance(this._worldPosition, this.targetWorldPosition);
-        if (distance > this._arriveThreshold) {
-            return;
-        }
-
-        this.node.setWorldPosition(this.targetWorldPosition);
-        this._explode();
-    }
-
     /** 检查飞行途中是否命中目标 */
     private _checkHitOnFlight() {
         if (!this.shouldDealDamage) {
@@ -148,8 +148,33 @@ export class RuneStrikeBullet extends bulletBase {
         if (hitRuntime === null) {
             return;
         }
+        if (!this.canApplyDamageToRuntime(hitRuntime)) {
+            return;
+        }
 
         this._explodeAtRuntime(hitRuntime);
+    }
+
+    /** 检查是否已抵达同波共享命中点 */
+    private _checkSharedImpactArrive() {
+        if (this.shouldDealDamage) {
+            return;
+        }
+        if (this.waveImpactRuntime === null) {
+            return;
+        }
+        if (!this.waveImpactRuntime.hasImpact) {
+            return;
+        }
+
+        this.node.getWorldPosition(this._worldPosition);
+        const distance = Vec3.distance(this._worldPosition, this.waveImpactRuntime.impactWorldPosition);
+        if (distance > this._sharedImpactArriveThreshold) {
+            return;
+        }
+
+        this.node.setWorldPosition(this.waveImpactRuntime.impactWorldPosition);
+        this._explode();
     }
 
     /** 检查最大飞行距离 */
@@ -158,11 +183,10 @@ export class RuneStrikeBullet extends bulletBase {
             return;
         }
 
-        this.node.setWorldPosition(this.targetWorldPosition);
         this._explode();
     }
 
-    /** 在锁定爆点完成爆炸 */
+    /** 在当前飞行位置完成爆炸 */
     private _explode() {
         if (this._isEnding) {
             return;
@@ -170,8 +194,7 @@ export class RuneStrikeBullet extends bulletBase {
 
         this._isEnding = true;
         this._isFlying = false;
-        this._applyRuneStrikeDamage();
-        this.playHitEffectAtWorldPosition(this.targetWorldPosition);
+        this.playHitEffectAtCurrentPosition();
         this._recycle();
     }
 
@@ -187,50 +210,15 @@ export class RuneStrikeBullet extends bulletBase {
         else {
             app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this.targetWorldPosition);
         }
+        if (this.waveImpactRuntime !== null) {
+            this.waveImpactRuntime.hasImpact = true;
+            this.waveImpactRuntime.impactWorldPosition.set(this.targetWorldPosition);
+        }
         this.node.setWorldPosition(this.targetWorldPosition);
+        if (this.shouldDealDamage) {
+            this.applyDamageToRuntime(targetRuntime);
+        }
         this._explode();
-    }
-
-    /** 仅首发在爆点附近命中目标时结算伤害 */
-    private _applyRuneStrikeDamage() {
-        if (!this.shouldDealDamage) {
-            return;
-        }
-        if (this.targetNode === null) {
-            return;
-        }
-        if (this.skillEffectList === null) {
-            return;
-        }
-        if (this.skillEffectContext === null) {
-            throw new Error('[RuneStrikeBullet] 首发伤害效果上下文为空');
-        }
-
-        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.targetNode);
-        if (targetRuntime === null) {
-            return;
-        }
-        if (!this.canApplyDamageToRuntime(targetRuntime)) {
-            return;
-        }
-
-        if (targetRuntime.damagePos !== null) {
-            targetRuntime.damagePos.getWorldPosition(this._worldPosition);
-        }
-        else {
-            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._worldPosition);
-        }
-
-        const distance = Vec3.distance(this._worldPosition, this.targetWorldPosition);
-        if (distance > this.hitRadius) {
-            return;
-        }
-
-        app.combatData.battleEffectSystem.applyEffectList(
-            this.skillEffectList,
-            this.skillEffectContext,
-            targetRuntime.node,
-        );
     }
 
     /** 回收当前弹丸 */
