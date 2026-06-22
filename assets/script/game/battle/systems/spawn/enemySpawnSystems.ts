@@ -82,6 +82,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 是否已经注册暂停事件 */
     private _isPauseListenerRegistered: boolean = false;
 
+    /** 怪物数量日志累计时间 */
+    private _enemyCountLogElapsed: number = 0;
+
     constructor() {
         super();
     }
@@ -170,6 +173,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this.isFinished = false;
         this.isProcessingSpawn = false;
         this._hasTriggeredVictory = false;
+        this._enemyCountLogElapsed = 0;
     }
 
     update(dt: number) {
@@ -181,6 +185,7 @@ export class EnemySpawnSystems extends BaseWindow {
         }
 
         this.checkVictoryCondition();
+        this.updateEnemyCountLog(dt);
         if (this.isFinished) {
             return;
         }
@@ -191,6 +196,18 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
         void this.processActiveWaveList();
+    }
+
+    /** 每秒打印一次场上怪物数量 */
+    private updateEnemyCountLog(dt: number) {
+        this._enemyCountLogElapsed += dt;
+        if (this._enemyCountLogElapsed < 1) {
+            return;
+        }
+
+        const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        console.log(`[EnemySpawnSystems] 场上怪物数量=${enemyList.length}`);
+        this._enemyCountLogElapsed -= Math.floor(this._enemyCountLogElapsed);
     }
 
     /** 激活所有到时波次 */

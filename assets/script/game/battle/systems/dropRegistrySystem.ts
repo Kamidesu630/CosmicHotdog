@@ -26,6 +26,8 @@ export interface DropRuntime {
     worldPosition: Vec3;
     /** 是否正在被拾取 */
     isPicking: boolean;
+    /** 已存在时间 */
+    elapsedLifetime: number;
 }
 
 @ccclass('DropRegistrySystem')
@@ -42,8 +44,25 @@ export class DropRegistrySystem extends BaseWindow {
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
 
+    /** 超时待回收掉落缓存 */
+    private _expiredDropList: DropRuntime[] = [];
+
+    /** 掉落物自动回收时长 */
+    private _dropAutoRecycleDelaySec: number = 10;
+
     public initUI(data?: any): void {
         super.initUI(data);
+    }
+
+    update(dt: number) {
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
+        if (this._dropMap.size <= 0) {
+            return;
+        }
+
+        this.recycleExpiredDrops(dt);
     }
 
     /**
@@ -85,6 +104,7 @@ export class DropRegistrySystem extends BaseWindow {
             dropItem: dropItem,
             worldPosition: worldPosition,
             isPicking: false,
+            elapsedLifetime: 0,
         };
 
         this._dropMap.set(dropId, runtime);
@@ -170,6 +190,7 @@ export class DropRegistrySystem extends BaseWindow {
     public clearAllDrops() {
         this._dropMap.clear();
         this._nodeDropIdMap.clear();
+        this._expiredDropList.length = 0;
     }
 
     protected onDestroy() {
@@ -187,5 +208,24 @@ export class DropRegistrySystem extends BaseWindow {
             }
             runtime.dropItem.recycleSelf();
         });
+    }
+
+    /** 回收超时未拾取的掉落物 */
+    private recycleExpiredDrops(dt: number) {
+        this._expiredDropList.length = 0;
+
+        const runtimeIterator = this._dropMap.values();
+        for (const runtime of runtimeIterator) {
+            runtime.elapsedLifetime += dt;
+            if (runtime.elapsedLifetime < this._dropAutoRecycleDelaySec) {
+                continue;
+            }
+
+            this._expiredDropList.push(runtime);
+        }
+
+        for (let i = 0; i < this._expiredDropList.length; i++) {
+            this._expiredDropList[i].dropItem.recycleSelf();
+        }
     }
 }
