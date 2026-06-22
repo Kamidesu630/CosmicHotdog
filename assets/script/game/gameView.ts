@@ -1,36 +1,40 @@
-import { _decorator, Component, instantiate, Node, Prefab } from 'cc';
+import { _decorator, instantiate, Prefab } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
 import { MapInitSystems } from './battle/systems/mapInitSystems';
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 @ccclass('GameView')
 export class GameView extends BaseView {
-
     public async initUI(data?: any): Promise<void> {
         this.initHome();
         this.addListener();
     }
 
     /**添加监听事件 */
-    private addListener(){
-        app.notification.on(AppEventType.GAME_BATTLE_WINDOW,this.startNormalGame,this);
-        app.notification.on(AppEventType.GAME_INIT_GAME,this.initHome,this);
+    private addListener() {
+        app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.startNormalGame, this);
+        app.notification.on(AppEventType.GAME_INIT_GAME, this.initHome, this);
+        app.notification.on(AppEventType.GAME_RESTART_EVENT, this.restartGame, this);
+        app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
     }
 
     /**初始化游戏*/
-    private async initHome(){
-        
+    private async initHome() {
+        this.clearChild();
+        await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
+    }
+
+    /**清理子节点*/
+    public clearChild() {
         this.node.children.forEach((node) => {
             node.destroy();
         });
-
-        await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW,);
     }
 
     /**启动正常游戏模式*/
-    public async startNormalGame(){
+    public async startNormalGame() {
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/world/world',
             Prefab
@@ -41,13 +45,21 @@ export class GameView extends BaseView {
 
         const mapInitScript = world.addComponent(MapInitSystems);
         mapInitScript.initUI();
-        
-        await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW,this.node);
-        await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW,this.node);
+
+        await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
+        await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
     }
 
+    /** 重开当前战斗 */
+    private async restartGame() {
+        app.commonModel.gameStatus = false;
+        this.clearChild();
+        await this.startNormalGame();
+    }
 
-
+    /** 统一处理失败结算界面 */
+    private onGameOver() {
+        app.commonModel.gameStatus = false;
+        void app.uiMgr.showWindow(AppEventType.GAME_OVER_WINDOW);
+    }
 }
-
-

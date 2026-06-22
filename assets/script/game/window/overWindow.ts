@@ -1,4 +1,4 @@
-﻿import { _decorator, Label, RichText } from 'cc';
+import { _decorator } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -26,21 +26,22 @@ export class OverWindow extends BaseWindow {
         this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
     }
 
-    // 重试游戏
+    /** 重试游戏 */
     private retryGame() {
+        this.closeSelf();
+        app.notification.emit(AppEventType.GAME_RESTART_EVENT);
     }
 
-    // 复活角色
+    /** 复活角色 */
     private reviveHero() {
+        app.combatData.heroData.stats.resetStats();
+        app.commonModel.gameStatus = true;
+        this.closeSelf();
     }
 
     /** 点击返回主页 */
     public onClickHome() {
         this.closeSelf();
-        app.uiMgr.showResidenWindow(AppEventType.GAME_INIT_GAME);
+        app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
-
 }
-
-
-

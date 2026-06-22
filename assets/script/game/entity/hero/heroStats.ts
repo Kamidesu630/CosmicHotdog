@@ -50,6 +50,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 血条激活节点 */
     public hpUiNode: { node: Node, script: HpBar } = null;
 
+    /** 是否已经处理过死亡 */
+    private _isDead: boolean = false;
+
     /** 英雄已拥有词条等级索引 */
     private _entryLevelMap: Map<number, number> = new Map();
 
@@ -85,6 +88,7 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 初始化英雄属性 */
     public initHeroAttribute() {
+        this._isDead = false;
         this._baseAttack = this.heroData.baseAttack;
         this._baseCritRate = this.heroData.baseCritRate;
         this._baseCritDamage = this.heroData.baseCritDamage;
@@ -156,7 +160,24 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 重置英雄状态 */
     public resetStats() {
+        this._isDead = false;
         this.currentHp = this.maxHealth;
+    }
+
+    /** 受到伤害 */
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
+        if (this._isDead) {
+            return 0;
+        }
+        return super.takeDamage(damage, casterNode, isCritical);
+    }
+
+    /** 回复生命值 */
+    public heal(amount: number) {
+        if (this._isDead) {
+            return;
+        }
+        super.heal(amount);
     }
 
     /** 获取当前经验 */
@@ -416,10 +437,12 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 血量归零后执行玩家死亡链路 */
     protected onCurrentHealthZero() {
-        if (this.isDead) {
-            app.commonModel.gameStatus = false;
+        if (this._isDead) {
             return;
         }
+        this._isDead = true;
+        app.commonModel.gameStatus = false;
+        app.notification.emit(AppEventType.GAME_OVER_EVENT);
     }
 
     /** 初始化初始武器技能等级 */
