@@ -18,6 +18,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_INIT_GAME, this.initHome, this);
         app.notification.on(AppEventType.GAME_RESTART_EVENT, this.restartGame, this);
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
+        app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
     }
 
     /**初始化游戏*/
@@ -61,5 +62,11 @@ export class GameView extends BaseView {
     private onGameOver() {
         app.commonModel.gameStatus = false;
         void app.uiMgr.showWindow(AppEventType.GAME_OVER_WINDOW);
+    }
+
+    /** 统一处理胜利结算界面 */
+    private onGameVictory() {
+        app.commonModel.gameStatus = false;
+        void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_WINDOW);
     }
 }

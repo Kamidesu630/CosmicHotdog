@@ -55,6 +55,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 是否正在处理刷怪 */
     private isProcessingSpawn: boolean = false;
 
+    /** 是否已经触发过胜利事件 */
+    private _hasTriggeredVictory: boolean = false;
+
     /** 玩家世界坐标缓存 */
     private heroWorldPosition: Vec3 = new Vec3();
 
@@ -166,13 +169,19 @@ export class EnemySpawnSystems extends BaseWindow {
         this.activeWaveStateList = [];
         this.isFinished = false;
         this.isProcessingSpawn = false;
+        this._hasTriggeredVictory = false;
     }
 
     update(dt: number) {
-        if (!this.isReady || this.isFinished || this._isPaused || !app.commonModel.gameStatus) {
+        if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
         if (!app.combatData.heroData.node) {
+            return;
+        }
+
+        this.checkVictoryCondition();
+        if (this.isFinished) {
             return;
         }
 
@@ -286,6 +295,27 @@ export class EnemySpawnSystems extends BaseWindow {
             return waveRuntime.startTime;
         }
         return waveRuntime.startTime + enemySpawnRuntime.spawnInterval * spawnedCount;
+    }
+
+    /** 检查当前关卡胜利条件 */
+    private checkVictoryCondition() {
+        if (this._hasTriggeredVictory) {
+            return;
+        }
+        if (!this.isDefaultVictoryConditionReached()) {
+            return;
+        }
+        this._hasTriggeredVictory = true;
+        app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+    }
+
+    /** 默认胜利条件：最后一波已刷完且场上已无敌人 */
+    private isDefaultVictoryConditionReached() {
+        if (!this.isFinished) {
+            return false;
+        }
+        const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        return enemyList.length <= 0;
     }
 
     /** 查找可生成的世界坐标 */

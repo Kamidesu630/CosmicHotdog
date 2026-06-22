@@ -73,10 +73,7 @@ export class BattleSkillAimController {
     /** 绑定一个技能按钮 */
     public bindSkillSlot(slotNode: Node, skillId: number) {
         this._slotSkillIdMap.set(slotNode, skillId);
-        slotNode.off(Node.EventType.TOUCH_START, this.onSlotTouchStart, this);
-        slotNode.off(Node.EventType.TOUCH_MOVE, this.onSlotTouchMove, this);
-        slotNode.off(Node.EventType.TOUCH_END, this.onSlotTouchEnd, this);
-        slotNode.off(Node.EventType.TOUCH_CANCEL, this.onSlotTouchCancel, this);
+        this.unbindSkillSlotEvent(slotNode);
         slotNode.on(Node.EventType.TOUCH_START, this.onSlotTouchStart, this);
         slotNode.on(Node.EventType.TOUCH_MOVE, this.onSlotTouchMove, this);
         slotNode.on(Node.EventType.TOUCH_END, this.onSlotTouchEnd, this);
@@ -87,10 +84,7 @@ export class BattleSkillAimController {
     public clearSlotBinding() {
         const slotNodeIterator = this._slotSkillIdMap.keys();
         for (const slotNode of slotNodeIterator) {
-            slotNode.off(Node.EventType.TOUCH_START, this.onSlotTouchStart, this);
-            slotNode.off(Node.EventType.TOUCH_MOVE, this.onSlotTouchMove, this);
-            slotNode.off(Node.EventType.TOUCH_END, this.onSlotTouchEnd, this);
-            slotNode.off(Node.EventType.TOUCH_CANCEL, this.onSlotTouchCancel, this);
+            this.unbindSkillSlotEvent(slotNode);
         }
         this._slotSkillIdMap.clear();
     }
@@ -115,6 +109,17 @@ export class BattleSkillAimController {
         this._aimingSlotNode = null;
         this._trackingTouchId = -1;
         this._hasTouchPosition = false;
+    }
+
+    /** 解绑单个技能按钮事件 */
+    private unbindSkillSlotEvent(slotNode: Node) {
+        if (slotNode === null || !slotNode.isValid) {
+            return;
+        }
+        slotNode.off(Node.EventType.TOUCH_START, this.onSlotTouchStart, this);
+        slotNode.off(Node.EventType.TOUCH_MOVE, this.onSlotTouchMove, this);
+        slotNode.off(Node.EventType.TOUCH_END, this.onSlotTouchEnd, this);
+        slotNode.off(Node.EventType.TOUCH_CANCEL, this.onSlotTouchCancel, this);
     }
 
     /** 技能按钮按下 */
