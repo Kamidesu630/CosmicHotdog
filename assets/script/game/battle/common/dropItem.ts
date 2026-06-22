@@ -1,5 +1,6 @@
 import { _decorator, Node, Tween, tween, Vec3 } from 'cc';
 import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -70,12 +71,19 @@ export class DropItem extends BaseWindow {
     /** 拾取结束缩放缓存 */
     private _pickupEndScale: Vec3 = new Vec3(0.3, 0.3, 1);
 
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
+    /** 是否已经注册暂停事件 */
+    private _isPauseListenerRegistered: boolean = false;
+
     constructor() {
         super();
     }
 
     public initUI(data?: any): void {
         super.initUI();
+        this.registerPauseListener();
         const initData = data as DropItemInitData;
         this.resetRuntimeState();
         this.initDropData(initData);
@@ -179,6 +187,7 @@ export class DropItem extends BaseWindow {
         this._poolKey = '';
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
+        this.syncTweenPauseState();
     }
 
     /** 重置子节点局部坐标 */
@@ -190,9 +199,49 @@ export class DropItem extends BaseWindow {
     }
 
     protected onDestroy() {
+        if (this._isPauseListenerRegistered) {
+            app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
+            app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
+            this._isPauseListenerRegistered = false;
+        }
         if (app.combatData.dropRegistrySystem) {
             app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
         }
+    }
+
+    /** 注册暂停恢复事件 */
+    private registerPauseListener() {
+        this._isPaused = !app.commonModel.gameStatus;
+        if (this._isPauseListenerRegistered) {
+            this.syncTweenPauseState();
+            return;
+        }
+
+        app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
+        this._isPauseListenerRegistered = true;
+        this.syncTweenPauseState();
+    }
+
+    /** 游戏暂停 */
+    private onGamePause() {
+        this._isPaused = true;
+        this.syncTweenPauseState();
+    }
+
+    /** 游戏恢复 */
+    private onGameStart() {
+        this._isPaused = false;
+        this.syncTweenPauseState();
+    }
+
+    /** 同步掉落物 Tween 暂停状态 */
+    private syncTweenPauseState() {
+        if (this._isPaused) {
+            Tween.pauseAllByTarget(this.node);
+            return;
+        }
+        Tween.resumeAllByTarget(this.node);
     }
 
     /**

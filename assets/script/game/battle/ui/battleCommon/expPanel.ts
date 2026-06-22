@@ -67,6 +67,8 @@ export class ExpPanel {
             this._displayExp = 0;
             this._displayNextLevelExp = nextLevelExp;
             this._displayExpProgress = 0;
+            this.refreshExpText(this._displayExp, this._displayNextLevelExp);
+            this.updateExpProgress(this._displayExpProgress);
         }
 
         this._targetExp = experience;

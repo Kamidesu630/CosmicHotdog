@@ -8,6 +8,7 @@ import { GoldPanel } from './goldPanel';
 import { ExpPanel } from './expPanel';
 import { SkillPanel } from './skillPanel';
 import { TimerPanel } from './timerPanel';
+import { EntrySelectWindowInitData, entryWindowModel } from '../entrySelectWindow';
 
 const { ccclass } = _decorator;
 
@@ -30,6 +31,12 @@ export class BattleCommon extends BaseWindow {
 
     /** 局内计时面板 */
     private _timerPanel: TimerPanel = null;
+
+    /** 奖励窗口队列 */
+    private _rewardWindowQueue: entryWindowModel[] = [];
+
+    /** 当前是否正在显示奖励窗口 */
+    private _isRewardWindowShowing: boolean = false;
 
     constructor() {
         super();
@@ -139,17 +146,52 @@ export class BattleCommon extends BaseWindow {
 
     /** 开启属性三选一窗口 */
     public openAttributeThreeWindow() {
-        app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW,this.views['entrySelect'],2);
+        this.enqueueRewardWindow(entryWindowModel.stats);
     }
 
     /** 开启武器三选一窗口 */
     public openWeaponThreeWindow() {
-        app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], 1);
+        this.enqueueRewardWindow(entryWindowModel.weapon);
     }
 
     /**显示扩展属性栏*/
     public showExtendAttribute() {
         const expand = this.views['expand'];
         expand.active = !expand.active;
+    }
+
+    /** 奖励窗口入队 */
+    private enqueueRewardWindow(windowMode: entryWindowModel) {
+        this._rewardWindowQueue.push(windowMode);
+        this.tryShowNextRewardWindow();
+    }
+
+    /** 尝试显示下一个奖励窗口 */
+    private tryShowNextRewardWindow() {
+        if (this._isRewardWindowShowing) {
+            return;
+        }
+        if (this._rewardWindowQueue.length <= 0) {
+            app.commonModel.gameStatus = true;
+            return;
+        }
+
+        this._isRewardWindowShowing = true;
+        app.commonModel.gameStatus = false;
+
+        /** 当前待展示窗口模式 */
+        const windowMode = this._rewardWindowQueue.shift() as entryWindowModel;
+        /** 奖励窗口初始化参数 */
+        const initData: EntrySelectWindowInitData = {
+            mode: windowMode,
+            onClosed: this.onRewardWindowClosed.bind(this),
+        };
+        void app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], initData);
+    }
+
+    /** 当前奖励窗口关闭完成 */
+    private onRewardWindowClosed() {
+        this._isRewardWindowShowing = false;
+        this.tryShowNextRewardWindow();
     }
 }

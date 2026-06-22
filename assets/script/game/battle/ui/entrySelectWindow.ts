@@ -32,6 +32,14 @@ interface WeaponEntryCandidate {
     nextLevel: number;
 }
 
+/** 奖励窗口初始化参数 */
+export interface EntrySelectWindowInitData {
+    /** 奖励窗口模式 */
+    mode: entryWindowModel;
+    /** 窗口关闭完成回调 */
+    onClosed?: () => void;
+}
+
 /** 窗口模式 */
 export enum entryWindowModel {
     weapon = 1,
@@ -43,6 +51,9 @@ export enum entryWindowModel {
 export class EntrySelectWindow extends BaseWindow {
     /**池子模式*/
     public model: entryWindowModel = entryWindowModel.stats;
+
+    /** 窗口关闭完成回调 */
+    private _onClosed: (() => void) | null = null;
 
     /** 当前展示的属性词条候选列表 */
     private _statsEntryCandidateList: StatsEntryCandidate[] = [];
@@ -62,7 +73,19 @@ export class EntrySelectWindow extends BaseWindow {
     }
     
     public addListener(data){
-        this.model = Number(data) as entryWindowModel;
+        if (typeof data === 'number') {
+            this.model = Number(data) as entryWindowModel;
+            this._onClosed = null;
+            return;
+        }
+
+        const initData = data as EntrySelectWindowInitData;
+        this.model = Number(initData.mode) as entryWindowModel;
+        if (typeof initData.onClosed === 'function') {
+            this._onClosed = initData.onClosed;
+            return;
+        }
+        this._onClosed = null;
     }
 
     /** 初始化窗口内容 */
@@ -100,7 +123,6 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
-        app.commonModel.gameStatus = true;
         this.hidePopUpWindowAnimation();
     }
 
@@ -126,7 +148,6 @@ export class EntrySelectWindow extends BaseWindow {
             weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
             weaponEntryCandidate.weaponEntryLevelRuntime.level,
         );
-        app.commonModel.gameStatus = true;
         this.hidePopUpWindowAnimation();
     }
 
@@ -484,6 +505,9 @@ export class EntrySelectWindow extends BaseWindow {
         tween(this.node)
             .to(0.3, { scale: new Vec3(0, 0, 0) }, { easing: "backInOut" })
             .call(() => {
+                if (this._onClosed !== null) {
+                    this._onClosed();
+                }
                 this.node.destroy();
             })
             .start();
