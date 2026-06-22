@@ -17,6 +17,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.startNormalGame, this);
         app.notification.on(AppEventType.GAME_INIT_GAME, this.initHome, this);
         app.notification.on(AppEventType.GAME_RESTART_EVENT, this.restartGame, this);
+        app.notification.on(AppEventType.GAME_OPEN_SETTING_EVENT, this.openSettingWindow, this);
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
     }
@@ -56,6 +57,15 @@ export class GameView extends BaseView {
         app.commonModel.gameStatus = false;
         this.clearChild();
         await this.startNormalGame();
+    }
+
+    /** 打开全局共享设置界面 */
+    private openSettingWindow(data?: any) {
+        const initData = data || Object.create(null);
+        if (initData.pauseGame === true) {
+            app.commonModel.gameStatus = false;
+        }
+        void app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
     }
 
     /** 统一处理失败结算界面 */

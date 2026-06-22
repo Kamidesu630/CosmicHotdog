@@ -27,6 +27,8 @@ export enum AppEventType {
     GAME_INIT_GAME = "GAME_INIT_GAME",
     /**重开当前战斗*/
     GAME_RESTART_EVENT = "GAME_RESTART_EVENT",
+    /**打开设置界面*/
+    GAME_OPEN_SETTING_EVENT = "GAME_OPEN_SETTING_EVENT",
     /**提示窗口 */
     GAME_TIPS_WINDOW = "GAME_TIPS_WINDOW",
     /**开始窗口 */

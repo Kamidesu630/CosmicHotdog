@@ -27,7 +27,11 @@ export class TopWindow extends BaseWindow {
 
     //点击设置
     public onClickSetting(){
-        app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, { source: 'battle' });
+        app.notification.emit(AppEventType.GAME_OPEN_SETTING_EVENT, {
+            source: 'battle',
+            pauseGame: true,
+            resumeGameOnClose: true,
+        });
     }
 
     /**更新金币数量*/

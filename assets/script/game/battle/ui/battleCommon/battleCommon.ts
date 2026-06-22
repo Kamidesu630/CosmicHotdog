@@ -49,6 +49,7 @@ export class BattleCommon extends BaseWindow {
         this.views['listBtn'] = null;
         this.views['expand'] = null;
         this.views['battleTime'] = null;
+        this.views['stopBtn'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -67,7 +68,8 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
-        this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute);
+        this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
+        this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this._skillPanel.init();
@@ -194,4 +196,14 @@ export class BattleCommon extends BaseWindow {
         this._isRewardWindowShowing = false;
         this.tryShowNextRewardWindow();
     }
+
+    /** 游戏暂停设置界面 */
+    public pauseGameSetting() {
+        app.notification.emit(AppEventType.GAME_OPEN_SETTING_EVENT, {
+            source: 'battle',
+            pauseGame: true,
+            resumeGameOnClose: true,
+        });
+    }
+    
 }

@@ -30,7 +30,11 @@ export class StartWindow extends BaseWindow {
 
     // 点击设置
     public onClickSetting() {
-        app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, { source: 'home' });
+        app.notification.emit(AppEventType.GAME_OPEN_SETTING_EVENT, {
+            source: 'home',
+            pauseGame: false,
+            resumeGameOnClose: false,
+        });
     }
 
 } 
