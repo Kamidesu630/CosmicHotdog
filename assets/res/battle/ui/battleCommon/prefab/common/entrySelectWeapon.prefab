@@ -766,7 +766,7 @@
       "__id__": 1
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 31
@@ -780,7 +780,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 2.808,
+      "x": 0,
       "y": -47.777,
       "z": 0
     },
@@ -833,7 +833,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "4fKzPHc1NKeJ+qE63gbJ6y"
+    "fileId": "d2UnXhS6JKwokC82M6ESXz"
   },
   {
     "__type__": "cc.Label",
@@ -901,7 +901,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "2a2NRZLDNEKq7YIESPoeHV"
+    "fileId": "44Fm8WHKlEo5DN/u0ZD12O"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -911,7 +911,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "73Tr0fHm1EfLJxUEXkbJ+J",
+    "fileId": "fb0DdXHulDMZbOMxnEs3aQ",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
@@ -940,7 +940,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -88.647,
+      "y": -38.429,
       "z": 0
     },
     "_lrot": {
@@ -980,19 +980,19 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 44.4921875,
-      "height": 50.4
+      "width": 170,
+      "height": 54.239999999999995
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
       "x": 0.5,
-      "y": 0.5
+      "y": 1
     },
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "ffo+4vqKBEGI0+KEbYNxNH"
+    "fileId": "039WcEZ+RAQrFbXz9N/uRO"
   },
   {
     "__type__": "cc.RichText",
@@ -1006,11 +1006,11 @@
     "__prefab": {
       "__id__": 40
     },
-    "_lineHeight": 40,
-    "_string": "5555",
+    "_lineHeight": 24,
+    "_string": "冷却:5→6  伤害:5→6\n飞弹:5→6  弹射:5→6",
     "_horizontalAlign": 1,
-    "_verticalAlign": 1,
-    "_fontSize": 20,
+    "_verticalAlign": 0,
+    "_fontSize": 15,
     "_fontColor": {
       "__type__": "cc.Color",
       "r": 0,
@@ -1018,7 +1018,7 @@
       "b": 0,
       "a": 255
     },
-    "_maxWidth": 0,
+    "_maxWidth": 170,
     "_fontFamily": "Arial",
     "_font": null,
     "_isSystemFontUsed": true,
@@ -1030,7 +1030,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "75FCeYcS1C176ATHcSlFYm"
+    "fileId": "101XLGA31JAaaBk5tw7cBL"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -1040,7 +1040,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "41c9TB4NxFmbErVf0f/eO9",
+    "fileId": "9dgfWYPzRMzrRrZkTgz9Vc",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null

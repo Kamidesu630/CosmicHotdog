@@ -2,6 +2,7 @@
   "1": {
     "name": "范围回血",
     "isUpgrade": false,
+    "desc": "每0.5秒，以自身为中心为范围内友方回复20点生命值。",
     "triggerKey": "activeCast",
     "triggerValue": 0.5,
     "skillEffectId": 8,
@@ -16,6 +17,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_skill_1",
     "isUpgrade": false,
+    "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成50点伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 7,
     "skillEffectId": 1,
@@ -32,6 +34,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_skill_2",
     "isUpgrade": false,
+    "desc": "每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 10,
     "skillEffectId": 2,
@@ -46,6 +49,7 @@
   "4": {
     "name": "杀戮加速",
     "isUpgrade": false,
+    "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。",
     "triggerKey": "killEnemyCount",
     "triggerValue": 20,
     "skillEffectId": 3,
@@ -60,6 +64,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_weapon_4",
     "isUpgrade": true,
+    "desc": "每{triggerValue}秒，对最近敌人，发射{waveCount}枚火箭轰炸。对命中的敌人造成伤害。",
     "triggerKey": "activeCast",
     "triggerValue": [
       1,
@@ -88,6 +93,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_weapon_3",
     "isUpgrade": true,
+    "desc": "每{triggerValue}秒，对最近敌人释放闪电，并在附近敌人间连锁弹射。",
     "triggerKey": "activeCast",
     "triggerValue": [
       5.5,
@@ -117,6 +123,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_weapon_2",
     "isUpgrade": true,
+    "desc": "每{triggerValue}秒，对最近敌人，召来一辆列车从目标周围冲锋穿过，对路径上的敌人造成伤害。",
     "triggerKey": "activeCast",
     "triggerValue": [
       9,
@@ -144,6 +151,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_weapon_6",
     "isUpgrade": true,
+    "desc": "每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。",
     "triggerKey": "activeCast",
     "triggerValue": 3,
     "affectedEntryIdList": [
@@ -167,6 +175,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_weapon_5",
     "isUpgrade": true,
+    "desc": "每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。",
     "triggerKey": "activeCast",
     "triggerValue": 3,
     "affectedEntryIdList": [
@@ -192,6 +201,7 @@
     "bundle": "battleCommon",
     "icon": "icon/icon_battleCommon_weapon_1",
     "isUpgrade": true,
+    "desc": "每{triggerValue}秒，对最近敌人，连续发射{waveCount}波符文弹。命中时造成伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 2.5,
     "affectedEntryIdList": [

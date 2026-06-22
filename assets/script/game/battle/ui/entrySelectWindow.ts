@@ -3,6 +3,8 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { EntryLevelRuntime, EntryRuntime } from '../../../cfg/entryRuntimeData';
 import { EffectRuntime } from '../../../cfg/effectRuntimeData';
+import { LevelNumberValue } from '../../../cfg/levelValueResolver';
+import { SkillRuntime } from '../../../cfg/skillRuntimeData';
 import { WeaponEntryLevelRuntime, WeaponEntryRuntime } from '../../../cfg/weaponEntryRuntimeData';
 import { HeroController } from '../../entity/hero/heroController';
 import { HeroStats } from '../../entity/hero/heroStats';
@@ -361,8 +363,8 @@ export class EntrySelectWindow extends BaseWindow {
         const name = entryNode.getChildByName('txt').getComponent(Label);
         name.string = weaponEntryRuntime.name;
 
-        const statsName = entryNode.getChildByName('txt_1').getComponent(Label);
-        statsName.string = skillRuntime.name;
+        // const statsName = entryNode.getChildByName('txt_1').getComponent(Label);
+        // statsName.string = skillRuntime.name;
 
         const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
         stats.string = this.buildWeaponLevelText(weaponEntryCandidate);
@@ -471,10 +473,192 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 构建武器等级文本 */
     private buildWeaponLevelText(weaponEntryCandidate: WeaponEntryCandidate) {
+        /** 技能运行时数据 */
+        const skillRuntime = app.skillRuntimeData.getSkillRuntime(weaponEntryCandidate.weaponEntryLevelRuntime.skillId);
         if (weaponEntryCandidate.currentLevel <= 0) {
-            return `<b>解锁 <color=#F35E18>Lv.${weaponEntryCandidate.nextLevel}</color></b>`;
+            return this.buildWeaponUnlockDescText(skillRuntime, weaponEntryCandidate.nextLevel);
         }
-        return `<b>Lv.${weaponEntryCandidate.currentLevel} &gt; <color=#F35E18>Lv.${weaponEntryCandidate.nextLevel}</color></b>`;
+        /** 技能对比条目列表 */
+        const compareItemTextList = this.buildWeaponCompareItemTextList(skillRuntime, weaponEntryCandidate.currentLevel, weaponEntryCandidate.nextLevel);
+        if (compareItemTextList.length <= 0) {
+            return `<b>Lv.${weaponEntryCandidate.currentLevel} &gt; <color=#F35E18>Lv.${weaponEntryCandidate.nextLevel}</color></b>`;
+        }
+
+        /** 武器对比行文本列表 */
+        const compareLineTextList: string[] = [];
+        for (let i = 0; i < compareItemTextList.length; i += 2) {
+            const leftText = compareItemTextList[i];
+            const rightText = compareItemTextList[i + 1];
+            if (rightText === undefined) {
+                compareLineTextList.push(`<b>${leftText}</b>`);
+                continue;
+            }
+            compareLineTextList.push(`<b>${leftText}  ${rightText}</b>`);
+        }
+        return compareLineTextList.join('\n');
+    }
+
+    /** 构建武器新解锁说明文本 */
+    private buildWeaponUnlockDescText(skillRuntime: SkillRuntime, skillLevel: number) {
+        /** 技能说明模板 */
+        const descTemplate = skillRuntime.desc.trim();
+        if (descTemplate.length <= 0) {
+            return `<b>解锁 <color=#F35E18>Lv.${skillLevel}</color></b>`;
+        }
+
+        /** 技能最终效果列表 */
+        const effectList = app.skillRuntimeData.buildSkillEffectList(skillRuntime, skillLevel);
+        /** 说明变量映射 */
+        const placeholderValueMap: Map<string, string> = new Map();
+
+        placeholderValueMap.set('triggerValue', this.formatCompareNumber(app.skillRuntimeData.resolveSkillLevelNumberValue(skillRuntime.triggerRuntime.value, skillLevel, 'desc.triggerValue')));
+        this.tryAppendSkillDescLevelValue(placeholderValueMap, 'waveCount', skillRuntime.castRuntime.waveCount, skillLevel);
+        this.tryAppendSkillDescLevelValue(placeholderValueMap, 'duration', skillRuntime.castRuntime.duration, skillLevel);
+        this.tryAppendSkillDescLevelValue(placeholderValueMap, 'projectileCount', skillRuntime.castRuntime.projectileCount, skillLevel);
+        this.tryAppendSkillDescLevelValue(placeholderValueMap, 'range', skillRuntime.castModeRuntime.range, skillLevel);
+        this.tryAppendSkillDescLevelValue(placeholderValueMap, 'radius', skillRuntime.hitRuntime.radius, skillLevel);
+        this.tryAppendSkillDescLevelValue(placeholderValueMap, 'length', skillRuntime.hitRuntime.length, skillLevel);
+        this.tryAppendSkillDescLevelValue(placeholderValueMap, 'width', skillRuntime.hitRuntime.width, skillLevel);
+
+        for (let i = 0; i < effectList.length; i++) {
+            const effectRuntime = effectList[i];
+            if (effectRuntime.effectKey === 'damage') {
+                placeholderValueMap.set('damage', this.formatCompareNumber(effectRuntime.value));
+                continue;
+            }
+            if (effectRuntime.effectKey === 'addHeal') {
+                placeholderValueMap.set('heal', this.formatCompareNumber(effectRuntime.value));
+            }
+        }
+
+        if (skillRuntime.specialSkillId > 0) {
+            /** 特殊技能运行时数据 */
+            const specialSkillRuntime = app.specialSkillRuntimeData.getSpecialSkillRuntime(skillRuntime.specialSkillId);
+            this.tryAppendSpecialSkillDescLevelValue(placeholderValueMap, 'jumpCount', specialSkillRuntime.jumpCount, skillLevel);
+            this.tryAppendSpecialSkillDescLevelValue(placeholderValueMap, 'jumpRadius', specialSkillRuntime.jumpRadius, skillLevel);
+            this.tryAppendSpecialSkillDescLevelValue(placeholderValueMap, 'spawnRadius', specialSkillRuntime.spawnRadius, skillLevel);
+            this.tryAppendSpecialSkillDescLevelValue(placeholderValueMap, 'minRadius', specialSkillRuntime.minRadius, skillLevel);
+        }
+
+        /** 占位符键列表 */
+        const placeholderKeyList = Array.from(placeholderValueMap.keys());
+        /** 最终说明文本 */
+        let finalDescText = descTemplate;
+        for (let i = 0; i < placeholderKeyList.length; i++) {
+            const placeholderKey = placeholderKeyList[i];
+            const placeholderValue = placeholderValueMap.get(placeholderKey) as string;
+            finalDescText = finalDescText.replace(new RegExp(`\\{${placeholderKey}\\}`, 'g'), placeholderValue);
+        }
+        return `<b>${finalDescText}</b>`;
+    }
+
+    /** 构建武器技能对比条目文本列表 */
+    private buildWeaponCompareItemTextList(skillRuntime: SkillRuntime, currentLevel: number, nextLevel: number) {
+        /** 对比条目文本列表 */
+        const compareItemTextList: string[] = [];
+
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '冷却', skillRuntime.triggerRuntime.value, currentLevel, nextLevel);
+
+        for (let i = 0; i < skillRuntime.skillEffectList.length; i++) {
+            const effectRuntime = skillRuntime.skillEffectList[i];
+            this.appendWeaponCompareItemByLevelValue(compareItemTextList, effectRuntime.name, effectRuntime.value, currentLevel, nextLevel, effectRuntime.effectKey);
+            this.appendWeaponCompareItemByLevelValue(compareItemTextList, `${effectRuntime.name}时间`, effectRuntime.duration, currentLevel, nextLevel);
+        }
+
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '飞弹', skillRuntime.castRuntime.projectileCount, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '波次', skillRuntime.castRuntime.waveCount, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '间隔', skillRuntime.castRuntime.waveInterval, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '持续', skillRuntime.castRuntime.duration, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '范围', skillRuntime.castModeRuntime.range, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '长度', skillRuntime.castModeRuntime.length, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '宽度', skillRuntime.castModeRuntime.width, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '半径', skillRuntime.castModeRuntime.radius, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '命中半径', skillRuntime.hitRuntime.radius, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '命中长度', skillRuntime.hitRuntime.length, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '命中宽度', skillRuntime.hitRuntime.width, currentLevel, nextLevel);
+        this.appendWeaponCompareItemByLevelValue(compareItemTextList, '角度', skillRuntime.hitRuntime.angle, currentLevel, nextLevel);
+
+        return compareItemTextList;
+    }
+
+    /** 追加单条武器技能等级对比文案 */
+    private appendWeaponCompareItemByLevelValue(
+        compareItemTextList: string[],
+        label: string,
+        levelValue: LevelNumberValue,
+        currentLevel: number,
+        nextLevel: number,
+        effectKey: string = '',
+    ) {
+        if (!Array.isArray(levelValue)) {
+            return;
+        }
+
+        /** 当前等级旧值 */
+        let currentValue = 0;
+        if (currentLevel > 0) {
+            currentValue = app.skillRuntimeData.resolveSkillLevelNumberValue(levelValue, currentLevel, label);
+        }
+        /** 目标等级新值 */
+        const nextValue = app.skillRuntimeData.resolveSkillLevelNumberValue(levelValue, nextLevel, label);
+        /** 旧值文本 */
+        const currentValueText = this.buildSkillCompareValueText(currentValue, effectKey);
+        /** 新值文本 */
+        const nextValueText = this.buildSkillCompareValueText(nextValue, effectKey);
+        compareItemTextList.push(`${label}:${currentValueText}&gt;<color=#F35E18>${nextValueText}</color>`);
+    }
+
+    /** 追加技能说明用等级数值 */
+    private tryAppendSkillDescLevelValue(
+        placeholderValueMap: Map<string, string>,
+        placeholderKey: string,
+        levelValue: LevelNumberValue,
+        skillLevel: number,
+    ) {
+        if (Array.isArray(levelValue)) {
+            const resolvedValue = app.skillRuntimeData.resolveSkillLevelNumberValue(levelValue, skillLevel, `desc.${placeholderKey}`);
+            placeholderValueMap.set(placeholderKey, this.formatCompareNumber(resolvedValue));
+            return;
+        }
+        if (typeof levelValue === 'number' && levelValue > 0) {
+            placeholderValueMap.set(placeholderKey, this.formatCompareNumber(levelValue));
+        }
+    }
+
+    /** 追加特殊技能说明用等级数值 */
+    private tryAppendSpecialSkillDescLevelValue(
+        placeholderValueMap: Map<string, string>,
+        placeholderKey: string,
+        levelValue: LevelNumberValue,
+        skillLevel: number,
+    ) {
+        if (Array.isArray(levelValue)) {
+            const resolvedValue = app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(levelValue, skillLevel, `desc.${placeholderKey}`);
+            placeholderValueMap.set(placeholderKey, this.formatCompareNumber(resolvedValue));
+            return;
+        }
+        if (typeof levelValue === 'number' && levelValue > 0) {
+            placeholderValueMap.set(placeholderKey, this.formatCompareNumber(levelValue));
+        }
+    }
+
+    /** 构建技能对比数值文本 */
+    private buildSkillCompareValueText(value: number, effectKey: string) {
+        /** 格式化后数值文本 */
+        let valueText = `${this.formatCompareNumber(value)}`;
+        if (this.isPercentEffect(effectKey)) {
+            valueText += '%';
+        }
+        return valueText;
+    }
+
+    /** 格式化对比数字文本 */
+    private formatCompareNumber(value: number) {
+        if (Math.abs(value - Math.round(value)) <= 0.001) {
+            return `${Math.round(value)}`;
+        }
+        const fixedValue = Math.round(value * 100) / 100;
+        return `${fixedValue}`;
     }
 
     /** 构建单条效果数值文本 */

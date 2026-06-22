@@ -18,6 +18,7 @@ export const enum SkillAffectAttribute {
 /** 技能主表原始配置 */
 interface SkillRow {
     name: string;
+    desc?: string;
     isUpgrade?: boolean;
     triggerKey: string;
     triggerValue: LevelNumberValue;
@@ -132,6 +133,7 @@ export interface SkillCastModeRuntime {
 export interface SkillRuntime {
     skillId: number;
     name: string;
+    desc: string;
     isUpgrade: boolean;
     skillEffectId: number;
     castId: number;
@@ -424,6 +426,7 @@ export class SkillRuntimeData {
             const skillRow = skillTable[skillRowKey];
             const skillId = this.parseRequiredNumber(skillRowKey, 'skillData', skillRowKey, true);
             const isUpgrade = this.readOptionalBooleanField(skillRow, 'isUpgrade', 'skillData', skillRowKey);
+            const desc = this.readOptionalStringField(skillRow, 'desc', 'skillData', skillRowKey);
             const triggerKey = this.readRequiredStringField(skillRow, 'triggerKey', 'skillData', skillRowKey);
             const triggerValue = this.readRequiredLevelNumberField(skillRow, 'triggerValue', 'skillData', skillRowKey);
             const skillEffectId = this.readRequiredNumberField(skillRow, 'skillEffectId', 'skillData', skillRowKey);
@@ -482,6 +485,7 @@ export class SkillRuntimeData {
             skillRuntimeMap.set(skillId, {
                 skillId: skillId,
                 name: this.readRequiredStringField(skillRow, 'name', 'skillData', skillRowKey),
+                desc: desc,
                 isUpgrade: isUpgrade,
                 skillEffectId: skillEffectId,
                 castId: castId,
