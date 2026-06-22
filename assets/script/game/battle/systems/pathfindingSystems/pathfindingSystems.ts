@@ -5,8 +5,9 @@
  * 3. `setStaticBlocked` 用于写入地形阻塞，`addDynamicBlockByGrid` / `moveDynamicBlockByGrid` / `removeDynamicBlockBySource`
  *    用于维护玩家、怪物、机关等动态占位。
  * 4. 外部寻路仍然直接调用 `queryPathByWorld` 或 `findPathByWorld`，返回的世界坐标为格子中心点。
- * 5. 建筑占地会先按棱形格与多边形相交结果采样，再自动裁剪毛刺并补齐为完整棱形区域。
- * 6. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化棱形格和阻塞状态。
+ * 5. 地图级 PolygonCollider2D 禁行区支持严格采样：按多边形命中的原始格子直接阻塞，不自动补齐规则外形。
+ * 6. 建筑占地默认仍走规则化采样：会先按棱形格与多边形相交结果采样，再自动裁剪毛刺并补齐为完整区域。
+ * 7. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化棱形格和阻塞状态。
  */
 import { _decorator, UITransform, Vec2, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -103,12 +104,22 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /**
+     * 批量设置整张地图的基础静态阻塞
+     * @param blocked `true` 表示整张地图默认不可走，`false` 表示整张地图默认可走
+     */
+    public fillStaticBlocked(blocked: boolean): void {
+        this._blockMap.fillStaticBlocked(blocked);
+        this.refreshDebugGridIfNeeded();
+    }
+
+    /**
      * 按世界坐标多边形添加运行时静态阻塞
      * @param worldPoints 多边形顶点列表，使用世界坐标
      * @param sourceId 阻塞来源唯一标识，用于后续精准移除
+     * @param normalizeFootprint `true` 表示将采样结果规则化为完整区域，`false` 表示按原始命中格严格生效
      */
-    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string): void {
-        this._blockMap.addStaticBlockByWorldPolygon(worldPoints, sourceId);
+    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string, normalizeFootprint: boolean = true): void {
+        this._blockMap.addStaticBlockByWorldPolygon(worldPoints, sourceId, normalizeFootprint);
         this.refreshDebugGridIfNeeded();
     }
 
@@ -125,9 +136,10 @@ export class PathfindingSystems extends BaseWindow {
      * 按世界坐标多边形批量设置静态阻塞
      * @param worldPoints 多边形顶点列表，使用世界坐标
      * @param blocked `true` 表示覆盖区域设为阻塞，`false` 表示恢复可走
+     * @param normalizeFootprint `true` 表示将采样结果规则化为完整区域，`false` 表示按原始命中格严格生效
      */
-    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean): void {
-        this._blockMap.setStaticBlockedByWorldPolygon(worldPoints, blocked);
+    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean, normalizeFootprint: boolean = true): void {
+        this._blockMap.setStaticBlockedByWorldPolygon(worldPoints, blocked, normalizeFootprint);
         this.refreshDebugGridIfNeeded();
     }
 

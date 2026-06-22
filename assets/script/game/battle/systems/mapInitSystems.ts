@@ -66,6 +66,7 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleItemSystem();
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems();
+        this.initMapTerrainWalkableArea(mapNode);
         await this.initHero();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
@@ -345,6 +346,31 @@ export class MapInitSystems extends BaseWindow {
         // script.showDebugGrid();
     }
 
+    /**
+     * 初始化地图地形禁行区域
+     * 规则：
+     * - 地图 prefab 下挂载的 PolygonCollider2D 统一视为禁行区；
+     * - 地图禁行区按原始命中格严格生效，不走建筑占地那套规则化补齐逻辑；
+     * - 未配置任何 PolygonCollider2D 时，保持整张地图矩形区域默认可走。
+     */
+    public initMapTerrainWalkableArea(mapNode: Node): void {
+        /** 地图节点下全部多边形碰撞器 */
+        const polygonColliderList = mapNode.getComponentsInChildren(PolygonCollider2D);
+        if (polygonColliderList.length <= 0) {
+            return;
+        }
+
+        /** 寻路系统实例 */
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        for (let i = 0; i < polygonColliderList.length; i++) {
+            /** 当前地图区域碰撞器 */
+            const polygonCollider = polygonColliderList[i];
+            /** 当前区域世界坐标多边形 */
+            const worldPoints = this._collectPolygonWorldPoints(polygonCollider);
+            pathfindingSystems.setStaticBlockedByWorldPolygon(worldPoints, true, false);
+        }
+    }
+
     /** 初始化单位注册系统 */
     public initUnitRegistrySystem() {
         const script = this.node.addComponent(UnitRegistrySystem);
@@ -452,8 +478,17 @@ export class MapInitSystems extends BaseWindow {
         if (!polygonCollider) {
             throw new Error(`[MapInitSystems] 建筑缺少 PolygonCollider2D，node=${buildingNode.name}`);
         }
-        /** 当前建筑变换组件 */
-        const uiTransform = buildingNode.getComponent(UITransform);
+        /** 世界坐标多边形点列表 */
+        const worldPoints = this._collectPolygonWorldPoints(polygonCollider);
+        app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, staticBlockSourceId);
+    }
+
+    /** 采集碰撞器世界坐标多边形 */
+    private _collectPolygonWorldPoints(polygonCollider: PolygonCollider2D): Vec2[] {
+        /** 当前碰撞器节点 */
+        const colliderNode = polygonCollider.node;
+        /** 当前变换组件 */
+        const uiTransform = colliderNode.getComponent(UITransform);
         /** 碰撞器局部点列表 */
         const localPoints = polygonCollider.points;
         /** 世界坐标多边形点列表 */
@@ -465,7 +500,7 @@ export class MapInitSystems extends BaseWindow {
             const worldPoint = uiTransform.convertToWorldSpaceAR(new Vec3(localPoint.x, localPoint.y, 0));
             worldPoints[i] = new Vec2(worldPoint.x, worldPoint.y);
         }
-        app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, staticBlockSourceId);
+        return worldPoints;
     }
 
 

@@ -42,10 +42,15 @@ export class PathfindingBlockMap {
         this._staticWalkable[idx] = blocked ? 0 : 1;
     }
 
+    /** 批量设置全部基础静态可走状态 */
+    public fillStaticBlocked(blocked: boolean): void {
+        this._staticWalkable.fill(blocked ? 0 : 1);
+    }
+
     /** 按世界坐标多边形添加运行时静态阻塞 */
-    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string): void {
+    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string, normalizeFootprint: boolean = true): void {
         /** 该多边形覆盖到的格子索引列表 */
-        const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints);
+        const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints, normalizeFootprint);
         /** 旧占地格子列表 */
         const oldCellIndexList = this._staticSourceMap.get(sourceId);
         if (oldCellIndexList !== undefined) {
@@ -71,9 +76,9 @@ export class PathfindingBlockMap {
     }
 
     /** 按世界坐标多边形批量设置静态阻塞 */
-    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean): void {
+    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean, normalizeFootprint: boolean = true): void {
         /** 该多边形覆盖到的格子索引列表 */
-        const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints);
+        const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints, normalizeFootprint);
         for (let i = 0; i < coveredCellIndexList.length; i++) {
             /** 当前格子索引 */
             const cellIndex = coveredCellIndexList[i];
@@ -236,7 +241,7 @@ export class PathfindingBlockMap {
     }
 
     /** 收集世界坐标多边形覆盖到的全部格子索引 */
-    private collectPolygonCellIndexes(worldPoints: Vec2[]): number[] {
+    private collectPolygonCellIndexes(worldPoints: Vec2[], normalizeFootprint: boolean): number[] {
         /** 多边形棱形坐标最小 X */
         let minDiamondX = 2147483647;
         /** 多边形棱形坐标最大 X */
@@ -292,7 +297,22 @@ export class PathfindingBlockMap {
         if (rawGridList.length <= 0) {
             return [];
         }
+        if (!normalizeFootprint) {
+            return this.collectRawCellIndexes(rawGridList);
+        }
         return this.normalizeFootprintCellIndexes(rawGridList);
+    }
+
+    /** 原样保留多边形采样到的格子列表，不做补齐与裁边 */
+    private collectRawCellIndexes(rawGridList: GridCoord[]): number[] {
+        /** 原样采样后的格子索引列表 */
+        const rawCellIndexList: number[] = new Array<number>(rawGridList.length);
+        for (let i = 0; i < rawGridList.length; i++) {
+            /** 当前格子 */
+            const grid = rawGridList[i];
+            rawCellIndexList[i] = this._grid.toIndex(grid.x, grid.y);
+        }
+        return rawCellIndexList;
     }
 
     /** 规则化占地草图，裁掉毛刺并补齐为完整棱形 */
