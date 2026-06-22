@@ -6,6 +6,8 @@ interface MapRow {
     name: string;
     /** 关卡编号 */
     stageId: number;
+    /** 场上敌人最大数量 */
+    enemyMaxCount: number;
 }
 
 /** 波次配置 */
@@ -20,10 +22,10 @@ interface SpawnWaveRow {
     enemyId: number[];
     /** 对应怪物数量列表 */
     count: number[];
-    /** 本波持续时间 */
-    duration: number;
-    /** 本波怪物基础倍率 */
-    baseMultiplier: number;
+    /** 对应怪物持续时间列表 */
+    duration: number[];
+    /** 对应怪物基础倍率列表 */
+    baseMultiplier: number[];
 }
 
 /** 单种怪物的波次运行时数据 */
@@ -32,6 +34,10 @@ export interface SpawnEnemyRuntime {
     enemyId: number;
     /** 本波该怪物总数量 */
     count: number;
+    /** 本波该怪物持续时间 */
+    duration: number;
+    /** 本波该怪物基础倍率 */
+    baseMultiplier: number;
     /** 单只怪物生成间隔 */
     spawnInterval: number;
 }
@@ -42,10 +48,6 @@ export interface SpawnWaveRuntime {
     wave: number;
     /** 开局后开始刷新的绝对时间 */
     startTime: number;
-    /** 本波持续时间 */
-    duration: number;
-    /** 本波怪物基础倍率 */
-    baseMultiplier: number;
     /** 当前波次的全部怪物配置 */
     enemySpawnList: SpawnEnemyRuntime[];
     /** 当前波次怪物总量 */
@@ -72,6 +74,8 @@ export interface SpawnStageRuntime {
     mapId: number;
     /** 关卡名称 */
     name: string;
+    /** 场上敌人最大数量 */
+    enemyMaxCount: number;
     /** 波次列表 */
     waveList: SpawnWaveRuntime[];
     /** 波次索引 */
@@ -136,6 +140,7 @@ export class EnemySpawnData {
                 stageId: stageId,
                 mapId: mapId,
                 name: String(mapRow.name),
+                enemyMaxCount: this.parseRequiredPositiveNumber(mapRow.enemyMaxCount, 'mapData', mapKey, 'enemyMaxCount'),
                 waveList: [],
                 waveMap: new Map(),
                 warmupSummary: {
@@ -181,36 +186,34 @@ export class EnemySpawnData {
     private buildWaveRuntime(waveKey: string, waveRow: SpawnWaveRow) {
         const wave = Number(waveRow.wave);
         const startTime = Number(waveRow.startTime);
-        const duration = Number(waveRow.duration);
-        const baseMultiplier = Number(waveRow.baseMultiplier);
         if (!Number.isFinite(wave) || wave <= 0) {
             throw new Error(`[EnemySpawnData] 波次编号非法: row=${waveKey}, wave=${waveRow.wave}`);
         }
         if (!Number.isFinite(startTime) || startTime < 0) {
             throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
         }
-        if (!Number.isFinite(duration) || duration < 0) {
-            throw new Error(`[EnemySpawnData] 波次持续时间非法: row=${waveKey}, duration=${waveRow.duration}`);
-        }
-        if (!Number.isFinite(baseMultiplier) || baseMultiplier <= 0) {
-            throw new Error(`[EnemySpawnData] 波次基础倍率非法: row=${waveKey}, baseMultiplier=${waveRow.baseMultiplier}`);
-        }
 
-        const enemyIdList = this.parseRequiredNumberArray(waveRow.enemyId, 'spawnWaveData', waveKey, 'enemyId', true);
-        const countList = this.parseRequiredNumberArray(waveRow.count, 'spawnWaveData', waveKey, 'count', true);
-        if (enemyIdList.length !== countList.length) {
-            throw new Error(`[EnemySpawnData] enemyId 与 count 长度不一致: row=${waveKey}, enemyId.length=${enemyIdList.length}, count.length=${countList.length}`);
-        }
+        const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWaveData', waveKey, 'enemyId', true);
+        const countList = this.parseRequiredIntegerArray(waveRow.count, 'spawnWaveData', waveKey, 'count', true);
+        const durationList = this.parseRequiredNumberArray(waveRow.duration, 'spawnWaveData', waveKey, 'duration', false);
+        const baseMultiplierList = this.parseRequiredNumberArray(waveRow.baseMultiplier, 'spawnWaveData', waveKey, 'baseMultiplier', true);
+        this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'count', countList.length);
+        this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'duration', durationList.length);
+        this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'baseMultiplier', baseMultiplierList.length);
 
         const enemySpawnList: SpawnEnemyRuntime[] = [];
         let totalCount = 0;
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
             const count = countList[i];
+            const duration = durationList[i];
+            const baseMultiplier = baseMultiplierList[i];
             const spawnInterval = count > 0 && duration > 0 ? duration / count : 0;
             enemySpawnList.push({
                 enemyId: enemyId,
                 count: count,
+                duration: duration,
+                baseMultiplier: baseMultiplier,
                 spawnInterval: spawnInterval,
             });
             totalCount += count;
@@ -219,8 +222,6 @@ export class EnemySpawnData {
         return {
             wave: wave,
             startTime: startTime,
-            duration: duration,
-            baseMultiplier: baseMultiplier,
             enemySpawnList: enemySpawnList,
             totalCount: totalCount,
         };
@@ -267,8 +268,8 @@ export class EnemySpawnData {
         return left - right;
     }
 
-    /** 解析必填数字数组 */
-    private parseRequiredNumberArray(
+    /** 解析必填整数数组 */
+    private parseRequiredIntegerArray(
         rawValue: unknown,
         tableName: string,
         rowKey: string,
@@ -294,6 +295,63 @@ export class EnemySpawnData {
             numberList.push(currentValue | 0);
         }
         return numberList;
+    }
+
+    /** 解析必填数字数组 */
+    private parseRequiredNumberArray(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+        mustBePositive: boolean,
+    ) {
+        if (!Array.isArray(rawValue)) {
+            throw new Error(`[EnemySpawnData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        if (rawValue.length <= 0) {
+            throw new Error(`[EnemySpawnData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+        }
+
+        const numberList: number[] = [];
+        for (let i = 0; i < rawValue.length; i++) {
+            const currentValue = Number(rawValue[i]);
+            if (!Number.isFinite(currentValue)) {
+                throw new Error(`[EnemySpawnData] 配置数组存在非法数字: table=${tableName}, row=${rowKey}, field=${fieldName}, index=${i}, value=${rawValue[i]}`);
+            }
+            if (mustBePositive && currentValue <= 0) {
+                throw new Error(`[EnemySpawnData] 配置数组项必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, index=${i}, value=${currentValue}`);
+            }
+            numberList.push(currentValue);
+        }
+        return numberList;
+    }
+
+    /** 校验两个配置数组长度一致 */
+    private assertSameArrayLength(
+        rowKey: string,
+        leftFieldName: string,
+        leftLength: number,
+        rightFieldName: string,
+        rightLength: number,
+    ) {
+        if (leftLength === rightLength) {
+            return;
+        }
+        throw new Error(`[EnemySpawnData] 配置数组长度不一致: row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`);
+    }
+
+    /** 解析必填正整数配置 */
+    private parseRequiredPositiveNumber(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+    ) {
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue) || numberValue <= 0) {
+            throw new Error(`[EnemySpawnData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        return numberValue | 0;
     }
 
     /** 获取当前关卡运行时数据 */

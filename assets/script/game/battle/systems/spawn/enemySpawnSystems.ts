@@ -85,6 +85,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 怪物数量日志累计时间 */
     private _enemyCountLogElapsed: number = 0;
 
+    /** 场上敌人数量上限 */
+    private _enemyMaxCount: number = 0;
+
     constructor() {
         super();
     }
@@ -128,6 +131,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
         this.enemyAllData = app.dataConfig.getTable('enemyData');
         this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
+        this._enemyMaxCount = this.currentStageRuntime.enemyMaxCount;
         await this.loadObjectPool();
         this.resetWaveState();
         this.isReady = true;
@@ -149,7 +153,7 @@ export class EnemySpawnSystems extends BaseWindow {
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
             const enemyData = this.enemyAllData[String(enemyId)];
-            const warmCount = enemyWarmupCountMap.get(enemyId) || 0;
+            const warmCount = Math.min(enemyWarmupCountMap.get(enemyId) || 0, this._enemyMaxCount);
             loadTaskList.push(
                 app.objectPoolManager.registerConfigByPath(
                     String(enemyData.key),
@@ -205,8 +209,7 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
 
-        const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
-        console.log(`[EnemySpawnSystems] 场上怪物数量=${enemyList.length}`);
+        console.log(`[EnemySpawnSystems] 场上怪物数量=${this.getCurrentEnemyCount()}`);
         this._enemyCountLogElapsed -= Math.floor(this._enemyCountLogElapsed);
     }
 
@@ -276,17 +279,22 @@ export class EnemySpawnSystems extends BaseWindow {
             const enemyState = activeWaveState.enemyStateList[i];
             while (enemyState.spawnedCount < enemyState.enemySpawnRuntime.count && enemyState.nextSpawnTime <= this.elapsedBattleTime) {
                 await this.waitUntilGameResumed();
+                if (this.hasReachedEnemyMaxCount()) {
+                    return;
+                }
                 const spawnPosition = this.findSpawnWorldPosition(enemyState.enemySpawnRuntime.enemyId);
                 if (spawnPosition !== null) {
                     await this.spawnEnemy(
                         enemyState.enemySpawnRuntime.enemyId,
                         spawnPosition,
-                        activeWaveState.waveRuntime.baseMultiplier,
+                        enemyState.enemySpawnRuntime.baseMultiplier,
                     );
+                    enemyState.spawnedCount += 1;
+                    enemyState.nextSpawnTime = this.buildNextSpawnTime(activeWaveState.waveRuntime, enemyState.enemySpawnRuntime, enemyState.spawnedCount);
+                    continue;
                 }
 
-                enemyState.spawnedCount += 1;
-                enemyState.nextSpawnTime = this.buildNextSpawnTime(activeWaveState.waveRuntime, enemyState.enemySpawnRuntime, enemyState.spawnedCount);
+                return;
             }
         }
     }
@@ -331,8 +339,18 @@ export class EnemySpawnSystems extends BaseWindow {
         if (!this.isFinished) {
             return false;
         }
+        return this.getCurrentEnemyCount() <= 0;
+    }
+
+    /** 当前场上敌人数量是否达到上限 */
+    private hasReachedEnemyMaxCount() {
+        return this.getCurrentEnemyCount() >= this._enemyMaxCount;
+    }
+
+    /** 获取当前场上敌人数量 */
+    private getCurrentEnemyCount() {
         const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
-        return enemyList.length <= 0;
+        return enemyList.length;
     }
 
     /** 查找可生成的世界坐标 */
@@ -421,7 +439,6 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
 
-        const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
-        console.log(`[EnemySpawnSystems] ${phase} wave=${wave}, enemyCount=${enemyList.length}`);
+        console.log(`[EnemySpawnSystems] ${phase} wave=${wave}, enemyCount=${this.getCurrentEnemyCount()}`);
     }
 }

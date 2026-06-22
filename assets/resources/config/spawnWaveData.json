@@ -9,8 +9,12 @@
     "count": [
       5
     ],
-    "duration": 3,
-    "baseMultiplier": 0.7
+    "duration": [
+      3
+    ],
+    "baseMultiplier": [
+      0.7
+    ]
   },
   "2": {
     "stageId": 1,
@@ -22,8 +26,12 @@
     "count": [
       7
     ],
-    "duration": 7,
-    "baseMultiplier": 0.7
+    "duration": [
+      7
+    ],
+    "baseMultiplier": [
+      0.7
+    ]
   },
   "3": {
     "stageId": 1,
@@ -35,8 +43,12 @@
     "count": [
       10
     ],
-    "duration": 10,
-    "baseMultiplier": 0.7
+    "duration": [
+      10
+    ],
+    "baseMultiplier": [
+      0.7
+    ]
   },
   "4": {
     "stageId": 1,
@@ -50,8 +62,14 @@
       5,
       5
     ],
-    "duration": 10,
-    "baseMultiplier": 0.7
+    "duration": [
+      10,
+      10
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "5": {
     "stageId": 1,
@@ -65,8 +83,14 @@
       10,
       5
     ],
-    "duration": 15,
-    "baseMultiplier": 0.7
+    "duration": [
+      15,
+      15
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "6": {
     "stageId": 1,
@@ -80,8 +104,14 @@
       15,
       10
     ],
-    "duration": 20,
-    "baseMultiplier": 0.7
+    "duration": [
+      20,
+      20
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "7": {
     "stageId": 1,
@@ -95,8 +125,14 @@
       20,
       10
     ],
-    "duration": 25,
-    "baseMultiplier": 0.7
+    "duration": [
+      25,
+      25
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "8": {
     "stageId": 1,
@@ -110,8 +146,14 @@
       25,
       10
     ],
-    "duration": 26,
-    "baseMultiplier": 0.7
+    "duration": [
+      26,
+      26
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "9": {
     "stageId": 1,
@@ -125,8 +167,14 @@
       25,
       15
     ],
-    "duration": 27,
-    "baseMultiplier": 0.7
+    "duration": [
+      27,
+      27
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "10": {
     "stageId": 1,
@@ -140,8 +188,14 @@
       30,
       15
     ],
-    "duration": 28,
-    "baseMultiplier": 0.7
+    "duration": [
+      28,
+      28
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "11": {
     "stageId": 1,
@@ -155,8 +209,14 @@
       30,
       10
     ],
-    "duration": 29,
-    "baseMultiplier": 0.7
+    "duration": [
+      29,
+      29
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "12": {
     "stageId": 1,
@@ -170,8 +230,14 @@
       35,
       10
     ],
-    "duration": 30,
-    "baseMultiplier": 0.7
+    "duration": [
+      30,
+      30
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "13": {
     "stageId": 1,
@@ -185,8 +251,14 @@
       40,
       15
     ],
-    "duration": 31,
-    "baseMultiplier": 0.7
+    "duration": [
+      30,
+      30
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "14": {
     "stageId": 1,
@@ -200,8 +272,14 @@
       40,
       20
     ],
-    "duration": 32,
-    "baseMultiplier": 0.7
+    "duration": [
+      30,
+      30
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "15": {
     "stageId": 1,
@@ -215,8 +293,14 @@
       50,
       20
     ],
-    "duration": 33,
-    "baseMultiplier": 0.7
+    "duration": [
+      30,
+      30
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "16": {
     "stageId": 1,
@@ -230,8 +314,14 @@
       50,
       15
     ],
-    "duration": 34,
-    "baseMultiplier": 0.7
+    "duration": [
+      30,
+      30
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "17": {
     "stageId": 1,
@@ -245,8 +335,14 @@
       50,
       20
     ],
-    "duration": 35,
-    "baseMultiplier": 0.7
+    "duration": [
+      30,
+      30
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   },
   "18": {
     "stageId": 1,
@@ -260,7 +356,13 @@
       50,
       30
     ],
-    "duration": 36,
-    "baseMultiplier": 0.7
+    "duration": [
+      30,
+      30
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7
+    ]
   }
 }
