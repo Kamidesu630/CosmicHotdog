@@ -2,8 +2,8 @@
   "1": {
     "name": "攻击力",
     "entryKey": "attack",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_attack",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
     "level": [
       1,
       2,
@@ -33,8 +33,8 @@
   "2": {
     "name": "护甲",
     "entryKey": "armor",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_armor",
+    "bundle": "common",
+    "icon": "icon/icon_common_armor",
     "level": [
       1,
       2,
@@ -64,8 +64,8 @@
   "3": {
     "name": "暴击率",
     "entryKey": "critRate",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_critRate",
+    "bundle": "common",
+    "icon": "icon/icon_common_critRate",
     "level": [
       1,
       2,
@@ -95,8 +95,8 @@
   "4": {
     "name": "最大生命值",
     "entryKey": "maxHp",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_maxHp",
+    "bundle": "common",
+    "icon": "icon/icon_common_maxHp",
     "level": [
       1,
       2,
@@ -126,8 +126,8 @@
   "5": {
     "name": "移动速度",
     "entryKey": "moveSpeed",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_moveSpeed",
+    "bundle": "common",
+    "icon": "icon/icon_common_moveSpeed",
     "level": [
       1,
       2,
@@ -157,8 +157,8 @@
   "6": {
     "name": "技能范围",
     "entryKey": "skillRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_skillRange",
+    "bundle": "common",
+    "icon": "icon/icon_common_skillRange",
     "level": [
       1,
       2,
@@ -188,8 +188,8 @@
   "7": {
     "name": "持续时间",
     "entryKey": "duration",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_duration",
+    "bundle": "common",
+    "icon": "icon/icon_common_duration",
     "level": [
       1,
       2,
@@ -219,8 +219,8 @@
   "8": {
     "name": "冷却缩减",
     "entryKey": "cooldownReduce",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_cooldownReduce",
+    "bundle": "common",
+    "icon": "icon/icon_common_cooldownReduce",
     "level": [
       1,
       2,
@@ -250,8 +250,8 @@
   "9": {
     "name": "弹道数量",
     "entryKey": "projectileCount",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_projectileCount",
+    "bundle": "common",
+    "icon": "icon/icon_common_projectileCount",
     "level": [
       1,
       2,
@@ -268,7 +268,7 @@
       100,
       100
     ],
-    "effectId": 17,
+    "effectId": 35,
     "value": [
       1,
       2,
@@ -281,8 +281,8 @@
   "10": {
     "name": "经验获取",
     "entryKey": "expGain",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_expGain",
+    "bundle": "common",
+    "icon": "icon/icon_common_expGain",
     "level": [
       1,
       2,
@@ -312,8 +312,8 @@
   "11": {
     "name": "拾取范围",
     "entryKey": "pickupRange",
-    "bundle": "battleCommon",
-    "icon": "icon/icon_battleCommon_pickupRange",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
     "level": [
       1,
       2,

@@ -5,6 +5,7 @@ import { EntrySelectWindow } from "../game/battle/ui/entrySelectWindow";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
+import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
 import { StartWindow } from "../game/window/startWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
@@ -132,6 +133,14 @@ export class WindowConfig {
             prefabPath:"prefab/window/victoryWindow",
             bundleName:"victoryWindow",
             script:VictoryWindow,
+            isPopUpAnim:true,
+        })
+        // 商店升级界面
+        this.addConfig({
+            eventName:AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,
+            prefabPath:"prefab/window/shopUpgradeWindow",
+            bundleName:"shopUpgradeWindow",
+            script:ShopUpgradeWindow,
             isPopUpAnim:true,
         })
     }
