@@ -1,0 +1,332 @@
+{
+  "1": {
+    "name": "攻击力",
+    "entryKey": "attack",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_attack",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "2": {
+    "name": "护甲",
+    "entryKey": "armor",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_armor",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "3": {
+    "name": "暴击率",
+    "entryKey": "critRate",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_critRate",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "4": {
+    "name": "最大生命值",
+    "entryKey": "maxHp",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_maxHp",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "5": {
+    "name": "移动速度",
+    "entryKey": "moveSpeed",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_moveSpeed",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "6": {
+    "name": "技能范围",
+    "entryKey": "skillRange",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_skillRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "7": {
+    "name": "持续时间",
+    "entryKey": "duration",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_duration",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "8": {
+    "name": "冷却缩减",
+    "entryKey": "cooldownReduce",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_cooldownReduce",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "9": {
+    "name": "弹道数量",
+    "entryKey": "projectileCount",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_projectileCount",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "10": {
+    "name": "经验获取",
+    "entryKey": "expGain",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_expGain",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "11": {
+    "name": "拾取范围",
+    "entryKey": "pickupRange",
+    "bundle": "battleCommon",
+    "icon": "icon/icon_battleCommon_pickupRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "cost": [
+      10,
+      20,
+      40,
+      80,
+      160,
+      320
+    ],
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  }
+}

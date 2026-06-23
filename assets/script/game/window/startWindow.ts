@@ -13,6 +13,7 @@ export class StartWindow extends BaseWindow {
         this.views["setting"] = null;
         this.views["startBtn"] = null;
         this.views['gold'] = null;
+        this.views['btn_2'] = null;
     }
 
     public initUI(data?: any) {
@@ -23,6 +24,8 @@ export class StartWindow extends BaseWindow {
     public addListener(data?:any){
         this.bindClickEvent(this.views['setting'].getChildByName('btn'), this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.startNormalGame1,true);
+        this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.openShopAttributeWindow);
+        
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
     }
@@ -48,6 +51,11 @@ export class StartWindow extends BaseWindow {
             this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
         }
         this._goldText.string = app.userModel.gold.toString();
+    }
+
+    /**开启商店属性窗口*/
+    public openShopAttributeWindow() {
+        app.uiMgr.showWindow(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
     }
 
 } 
