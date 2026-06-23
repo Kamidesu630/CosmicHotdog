@@ -7,8 +7,6 @@ export enum AppEventType {
     MSG_UPDATE_ISEFFECT = "MSG_UPDATE_ISEFFECT",
     /**更新是否启用震动 */
     MSG_UPDATE_ISVIBRATION = "MSG_UPDATE_ISVIBRATION",
-    /**更新是否使用夜间模式*/
-    MSG_UPDATE_ISNIGHTMODE = "MSG_UPDATE_ISNIGHTMODE",
 
 
 
@@ -72,10 +70,6 @@ export enum AppEventType {
     GAME_START = "GAME_START",
     /**更新玩家血量*/
     UPDATE_HP_EVENT = "UPDATE_HP_EVENT",
-    /** 更新玩家皮肤数据 */
-    UPDATE_SKIN_EVENT = "UPDATE_SKIN_EVENT",
-    /**更新玩家道具数量*/
-    UPDATE_ITEM_EVENT = "UPDATE_ITEM_EVENT",
     /**更新玩家英雄局外养成数据*/
     UPDATE_HERO_PROFILE_EVENT = "UPDATE_HERO_PROFILE_EVENT",
 

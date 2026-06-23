@@ -25,7 +25,6 @@ export class SettingWindow extends BaseWindow {
         this.views['musicBtn'] = null;
         this.views['soundBtn'] = null;
         this.views['vibrationBtn'] = null;
-        this.views['nightModeBtn'] = null;
     }
 
     public initUI(data?: SettingWindowInitData): void {
@@ -64,10 +63,6 @@ export class SettingWindow extends BaseWindow {
         const vibration = this.views['vibrationBtn'].getChildByName('btn');
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         this.bindClickEvent(vibration, this.vibrationControl);
-
-        const nightMode = this.views['nightModeBtn'].getChildByName('btn');
-        this.setButtonState(this.views['nightModeBtn'], app.userModel.isNightMode);
-        this.bindClickEvent(nightMode, this.nightModeControl);
     }
 
     /**关闭设置窗口*/
@@ -97,13 +92,6 @@ export class SettingWindow extends BaseWindow {
         app.userModel.isVibration = !app.userModel.isVibration;
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         console.log(`[SettingWindow] 震动控制: ${app.userModel.isVibration}`);
-    }
-
-    /**夜间模式控制*/
-    public nightModeControl() {
-        app.userModel.isNightMode = !app.userModel.isNightMode;
-        this.setButtonState(this.views['nightModeBtn'], app.userModel.isNightMode);
-        console.log(`[SettingWindow] 夜间模式控制: ${app.userModel.isNightMode}`);
     }
 
     /**设置按钮状态*/

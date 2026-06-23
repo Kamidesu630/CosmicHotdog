@@ -1,20 +1,6 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
 
-export interface PlayerSkinItemData {
-    /** 皮肤ID */
-    id: number;
-    /** 是否已解锁 */
-    unlocked: boolean;
-}
-
-export interface PlayerSkinData {
-    /** 玩家皮肤数据数组（一个皮肤ID对应一条数据） */
-    skinDataList: PlayerSkinItemData[];
-    /** 当前使用皮肤ID */
-    currentSkinId: number;
-}
-
 export interface PlayerHeroAttributeUpgradeData {
     /**属性键*/
     entryKey: string;
@@ -166,33 +152,6 @@ export class UserModel{
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
 
-    /** 玩家背包道具数量 */
-    private _item: {[key: string]: number} = {};
-    /**设置玩家背包道具数量*/
-    public set item(val: {[key: string]: number}) {
-        this._item = val;
-        app.notification.emit(AppEventType.UPDATE_ITEM_EVENT);
-    }
-    /**获取玩家背包道具数量*/
-    public get item(): {[key: string]: number} {
-        return this._item;
-    }
-
-    /**玩家皮肤数据（皮肤数据数组 + 当前使用皮肤）*/
-    private _skin: PlayerSkinData = {
-        skinDataList: [{ id: 1, unlocked: true }],
-        currentSkinId: 1,
-    };
-    /**设置玩家皮肤数据*/
-    public set skin(val: PlayerSkinData) {
-        this._skin = val;
-        app.notification.emit(AppEventType.UPDATE_SKIN_EVENT);
-    }
-    /**获取玩家皮肤数据*/
-    public get skin(): PlayerSkinData {
-        return this._skin;
-    }
-
     /**背景音乐状态*/
     private _isMusic: boolean = true;
     /**设置背景音乐状态*/
@@ -216,17 +175,6 @@ export class UserModel{
     public get isSound(): boolean {
         return this._isSound;
     }
-    /**夜间模式状态*/
-    private _isNightMode: boolean = false;
-    /**设置夜间模式状态*/
-    public set isNightMode(val: boolean) {
-        this._isNightMode = val;
-        app.notification.emit(AppEventType.MSG_UPDATE_ISNIGHTMODE);
-    }
-    /**获取夜间模式状态*/
-    public get isNightMode(): boolean {
-        return this._isNightMode;
-    }
     /**震动状态*/
     private _isVibration: boolean = true;
     /**设置震动状态*/
@@ -248,16 +196,5 @@ export class UserModel{
     /**获取玩家关卡*/
     public get level(): number {
         return this._level;
-    }
-
-    /** 色盲花纹显示开关（默认关闭）。 */
-    private _isColorPattern: boolean = false;
-    /** 设置色盲花纹显示开关。 */
-    public set isColorPattern(val: boolean) {
-        this._isColorPattern = !!val;
-    }
-    /** 获取色盲花纹显示开关。 */
-    public get isColorPattern(): boolean {
-        return this._isColorPattern;
     }
 }
