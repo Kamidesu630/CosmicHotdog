@@ -4,6 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { EntryLevelRuntime } from '../../../cfg/entryRuntimeData';
 import { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import { HeroLevelRuntime, HeroRuntime } from '../../../cfg/heroRuntimeData';
+import { GameOverReason } from '../../../model/combatData';
 import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
@@ -441,6 +442,7 @@ export class HeroStats extends BattleAttributeStats {
             return;
         }
         this._isDead = true;
+        app.combatData.gameOverReason = GameOverReason.HERO_DEAD;
         app.commonModel.gameStatus = false;
         app.notification.emit(AppEventType.GAME_OVER_EVENT);
     }

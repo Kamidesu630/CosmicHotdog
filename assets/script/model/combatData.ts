@@ -10,6 +10,16 @@ import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
 import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 
+/** 游戏结束原因 */
+export enum GameOverReason {
+    /** 无结束原因 */
+    NONE = '',
+    /** 玩家角色死亡 */
+    HERO_DEAD = 'hero_dead',
+    /** 倒计时归零 */
+    TIME_OUT = 'time_out',
+}
+
 export class CombatData{
     /**摇杆数据*/
     private _joystickData:{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3} = {
@@ -184,6 +194,39 @@ export class CombatData{
     /** 获取掉落注册系统 */
     public get dropRegistrySystem(): DropRegistrySystem {
         return this._dropRegistrySystem;
+    }
+
+    /** 当前战斗剩余时间 */
+    private _battleRemainTime:number = 0;
+    /** 设置当前战斗剩余时间 */
+    public set battleRemainTime(val:number) {
+        this._battleRemainTime = val;
+    }
+    /** 获取当前战斗剩余时间 */
+    public get battleRemainTime():number {
+        return this._battleRemainTime;
+    }
+
+    /** 当前战斗结束原因 */
+    private _gameOverReason:GameOverReason = GameOverReason.NONE;
+    /** 设置当前战斗结束原因 */
+    public set gameOverReason(val:GameOverReason) {
+        this._gameOverReason = val;
+    }
+    /** 获取当前战斗结束原因 */
+    public get gameOverReason():GameOverReason {
+        return this._gameOverReason;
+    }
+
+    /** 是否请求重置失败预警显示 */
+    private _resetGameOverWarningRequested:boolean = false;
+    /** 设置是否请求重置失败预警显示 */
+    public set resetGameOverWarningRequested(val:boolean) {
+        this._resetGameOverWarningRequested = val;
+    }
+    /** 获取是否请求重置失败预警显示 */
+    public get resetGameOverWarningRequested():boolean {
+        return this._resetGameOverWarningRequested;
     }
 
 }

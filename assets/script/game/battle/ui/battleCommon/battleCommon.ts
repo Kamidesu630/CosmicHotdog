@@ -49,6 +49,7 @@ export class BattleCommon extends BaseWindow {
         this.views['listBtn'] = null;
         this.views['expand'] = null;
         this.views['battleTime'] = null;
+        this.views['waringTime'] = null;
         this.views['stopBtn'] = null;
     }
 
@@ -57,7 +58,7 @@ export class BattleCommon extends BaseWindow {
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
         this._skillPanel = new SkillPanel(this.views['skill']);
-        this._timerPanel = new TimerPanel(this.views['battleTime']);
+        this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this.addListener();
     }
 
@@ -205,5 +206,4 @@ export class BattleCommon extends BaseWindow {
             resumeGameOnClose: true,
         });
     }
-    
 }

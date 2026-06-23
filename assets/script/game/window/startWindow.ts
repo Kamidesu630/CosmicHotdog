@@ -12,7 +12,7 @@ export class StartWindow extends BaseWindow {
         this.views["startBtn"] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener(data);
     }
