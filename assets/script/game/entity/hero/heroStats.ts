@@ -11,6 +11,14 @@ import { BattleAttributeStats } from '../common/battleAttributeStats';
 
 const { ccclass } = _decorator;
 
+/**局外属性商店配置*/
+interface ShopUpgradeConfig {
+    /**属性键*/
+    entryKey: string;
+    /**属性数值列表*/
+    value: number[];
+}
+
 /**
  * HeroStats - 英雄数值/状态
  *
@@ -99,6 +107,7 @@ export class HeroStats extends BattleAttributeStats {
         this._baseMaxHealth = this.heroData.health;
         this._basePickupRadius = this.heroData.pickupRadius;
         this._resetBattleAttributeState();
+        this.applyOutGameAttributeUpgrade();
         this._currentHealth = this.maxHealth;
 
         this.expGroupList = app.heroRuntimeData.getHeroLevelRuntimeList(this.heroData.expGroupId);
@@ -113,6 +122,83 @@ export class HeroStats extends BattleAttributeStats {
         this._weaponSkillLevelMap.clear();
         this.initializeWeaponSkillLevelMap();
         this.updateExperience(0);
+    }
+
+    /**应用局外属性购买加成*/
+    private applyOutGameAttributeUpgrade() {
+        /**属性商店配置表*/
+        const shopUpgradeTable = app.dataConfig.getTable<{ [key: string]: ShopUpgradeConfig }>('shopUpgradeData');
+        /**属性商店配置键列表*/
+        const configKeyList = Object.keys(shopUpgradeTable);
+        for (let i = 0; i < configKeyList.length; i++) {
+            /**当前配置键*/
+            const configKey = configKeyList[i];
+            /**当前属性商店配置*/
+            const config = shopUpgradeTable[configKey];
+            /**当前英雄该属性已购买等级*/
+            const currentLevel = app.userModel.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
+            if (currentLevel <= 0) {
+                continue;
+            }
+
+            /**目标数值下标*/
+            let valueIndex = currentLevel - 1;
+            if (valueIndex >= config.value.length) {
+                valueIndex = config.value.length - 1;
+            }
+            /**当前等级总加成值*/
+            const finalValue = config.value[valueIndex];
+            this.applyOutGameAttributeValue(config.entryKey, finalValue);
+        }
+    }
+
+    /**按属性键应用局外属性数值*/
+    private applyOutGameAttributeValue(entryKey: string, value: number) {
+        if (entryKey === 'attack') {
+            this.addAttack(value);
+            return;
+        }
+        if (entryKey === 'armor') {
+            this.addArmor(value);
+            return;
+        }
+        if (entryKey === 'critRate') {
+            this.addCritRate(value);
+            return;
+        }
+        if (entryKey === 'maxHp') {
+            this.addMaxHealth(value);
+            return;
+        }
+        if (entryKey === 'moveSpeed') {
+            this.addSpeed(value);
+            return;
+        }
+        if (entryKey === 'skillRange') {
+            this.addSkillRange(value);
+            return;
+        }
+        if (entryKey === 'duration') {
+            this.addDuration(value);
+            return;
+        }
+        if (entryKey === 'cooldownReduce') {
+            this.addCoolDownReduce(value);
+            return;
+        }
+        if (entryKey === 'projectileCount') {
+            this.addBulletNum(value);
+            return;
+        }
+        if (entryKey === 'expGain') {
+            this.addExperience(value);
+            return;
+        }
+        if (entryKey === 'pickupRange') {
+            this.addPickupRadius(value);
+            return;
+        }
+        throw new Error(`[HeroStats] 未支持的局外属性商店键: entryKey=${entryKey}`);
     }
 
     /** 判断玩家是否升级 */

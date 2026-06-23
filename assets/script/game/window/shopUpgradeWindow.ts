@@ -87,6 +87,10 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**初始化属性栏*/
     public async initAttributeBar(node:Node, config: ShopUpgradeConfig) {
+        /**当前英雄该商品已购买等级*/
+        const currentLevel = app.userModel.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
+        /**当前展示配置下标*/
+        const displayLevelIndex = this.buildDisplayLevelIndex(config, currentLevel);
         const icon = node.getChildByName('icon').getComponent(Sprite);
         const txt = node.getChildByName('txt_1').getComponent(RichText);
         const gold = node.getChildByName('btn').getChildByName('txt_1').getComponent(Label);
@@ -98,9 +102,9 @@ export class ShopUpgradeWindow extends BaseWindow {
             config.bundle,
         );
         icon.spriteFrame = iconSpriteFrame;
-        gold.string = `${config.cost[0]}`;
-        txt.string = this.buildAttributeDescText(config.desc, config.value[0]);
-        this.initializeLevelList(levelList, levelTemplate, config.level.length, 0);
+        gold.string = `${config.cost[displayLevelIndex]}`;
+        txt.string = this.buildAttributeDescText(config.desc, config.value[displayLevelIndex]);
+        this.initializeLevelList(levelList, levelTemplate, config.level.length, currentLevel);
     }
 
     /**构建属性商店配置列表*/
@@ -166,5 +170,16 @@ export class ShopUpgradeWindow extends BaseWindow {
         /**替换后的描述文本*/
         const descText = descTemplate.replace('{value}', valueText);
         return `<b>${descText}</b>`;
+    }
+
+    /**构建当前展示配置下标*/
+    private buildDisplayLevelIndex(config: ShopUpgradeConfig, currentLevel: number) {
+        if (currentLevel <= 0) {
+            return 0;
+        }
+        if (currentLevel >= config.value.length) {
+            return config.value.length - 1;
+        }
+        return currentLevel;
     }
 }

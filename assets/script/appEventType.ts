@@ -76,6 +76,8 @@ export enum AppEventType {
     UPDATE_SKIN_EVENT = "UPDATE_SKIN_EVENT",
     /**更新玩家道具数量*/
     UPDATE_ITEM_EVENT = "UPDATE_ITEM_EVENT",
+    /**更新玩家英雄局外养成数据*/
+    UPDATE_HERO_PROFILE_EVENT = "UPDATE_HERO_PROFILE_EVENT",
 
     //=======================局内通知===============================
     /**更新玩家经验*/
