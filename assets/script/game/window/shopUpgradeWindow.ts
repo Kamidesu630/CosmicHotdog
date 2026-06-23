@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, instantiate, Label, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -33,6 +33,9 @@ export class ShopUpgradeWindow extends BaseWindow {
     /**属性商店配置列表*/
     private _shopUpgradeConfigList: ShopUpgradeConfig[] = [];
 
+    /**属性商店节点列表*/
+    private _attributeBarNodeList: Node[] = [];
+
     constructor() {
         super();
         this.views['home'] = null;
@@ -49,6 +52,7 @@ export class ShopUpgradeWindow extends BaseWindow {
     public addListener() {
         this.bindClickEvent(this.views["home"].getChildByName('btn'),this.onClickHome);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPurchaseList, this);
         this.updateGold();
     }
 
@@ -68,10 +72,13 @@ export class ShopUpgradeWindow extends BaseWindow {
     /**初始化购买列表*/
     private async initializePurchaseList() {
         this._shopUpgradeConfigList = this.buildShopUpgradeConfigList();
+        this._attributeBarNodeList.length = 0;
         const templateNode = this.views['content'].getChildByName('stats');
+        this._attributeBarNodeList.push(templateNode);
         await this.initAttributeBar(templateNode, this._shopUpgradeConfigList[0]);
         for (let i = 1; i < this._shopUpgradeConfigList.length; i++) {
             const newNode = this.clonePurchaseListNode();
+            this._attributeBarNodeList.push(newNode);
             await this.initAttributeBar(newNode, this._shopUpgradeConfigList[i]);
         }
         this.updateContentHeight(templateNode);
@@ -89,11 +96,16 @@ export class ShopUpgradeWindow extends BaseWindow {
     public async initAttributeBar(node:Node, config: ShopUpgradeConfig) {
         /**当前英雄该商品已购买等级*/
         const currentLevel = app.userModel.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
+        /**是否已经满级*/
+        const isMaxLevel = currentLevel >= config.level.length;
         /**当前展示配置下标*/
         const displayLevelIndex = this.buildDisplayLevelIndex(config, currentLevel);
         const icon = node.getChildByName('icon').getComponent(Sprite);
         const txt = node.getChildByName('txt_1').getComponent(RichText);
-        const gold = node.getChildByName('btn').getChildByName('txt_1').getComponent(Label);
+        const btnNode = node.getChildByName('btn');
+        const buyText = btnNode.getChildByName('txt').getComponent(Label);
+        const gold = btnNode.getChildByName('txt_1').getComponent(Label);
+        const button = btnNode.getComponent(Button);
         const levelList = node.getChildByName('levelList');
         const levelTemplate = levelList.getChildByName('level');
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
@@ -102,9 +114,22 @@ export class ShopUpgradeWindow extends BaseWindow {
             config.bundle,
         );
         icon.spriteFrame = iconSpriteFrame;
-        gold.string = `${config.cost[displayLevelIndex]}`;
         txt.string = this.buildAttributeDescText(config.desc, config.value[displayLevelIndex]);
         this.initializeLevelList(levelList, levelTemplate, config.level.length, currentLevel);
+        btnNode.targetOff(this);
+        if (isMaxLevel) {
+            btnNode.active = false;
+            return;
+        }
+
+        btnNode.active = true;
+        buyText.string = '购买';
+        gold.string = `${config.cost[displayLevelIndex]}`;
+        button.interactable = true;
+        btnNode.on(Node.EventType.TOUCH_END, () => {
+            this.onClickPurchase(node, config);
+            app.audioMgr.playClickClip();
+        }, this);
     }
 
     /**构建属性商店配置列表*/
@@ -181,5 +206,45 @@ export class ShopUpgradeWindow extends BaseWindow {
             return config.value.length - 1;
         }
         return currentLevel;
+    }
+
+    /**刷新购买列表显示*/
+    private refreshPurchaseList() {
+        void this.refreshPurchaseListAsync();
+    }
+
+    /**异步刷新购买列表显示*/
+    private async refreshPurchaseListAsync() {
+        for (let i = 0; i < this._shopUpgradeConfigList.length; i++) {
+            /**当前属性栏节点*/
+            const attributeBarNode = this._attributeBarNodeList[i];
+            /**当前属性商店配置*/
+            const config = this._shopUpgradeConfigList[i];
+            await this.initAttributeBar(attributeBarNode, config);
+        }
+    }
+
+    /**点击购买属性升级*/
+    private async onClickPurchase(node: Node, config: ShopUpgradeConfig) {
+        /**当前英雄编号*/
+        const currentHeroId = app.userModel.useHeroId;
+        /**当前已购买等级*/
+        const currentLevel = app.userModel.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
+        if (currentLevel >= config.level.length) {
+            void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
+            return;
+        }
+
+        /**当前购买配置下标*/
+        const displayLevelIndex = this.buildDisplayLevelIndex(config, currentLevel);
+        /**当前购买价格*/
+        const currentCost = config.cost[displayLevelIndex];
+        if (app.userModel.gold < currentCost) {
+            void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
+            return;
+        }
+
+        app.userModel.gold = app.userModel.gold - currentCost;
+        app.userModel.setHeroAttributeUpgradeLevel(currentHeroId, config.entryKey, currentLevel + 1);
     }
 }
