@@ -1,4 +1,4 @@
-import { _decorator } from 'cc';
+import { _decorator, Label } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -8,6 +8,8 @@ const { ccclass } = _decorator;
 
 @ccclass('overWindow')
 export class OverWindow extends BaseWindow {
+    /**缓存金币文本组件*/
+    private _goldText: Label = null;
 
     constructor() {
         super();
@@ -15,6 +17,7 @@ export class OverWindow extends BaseWindow {
         this.views['btn_2'] = null;
         this.views['btn_3'] = null;
         this.views['home'] = null;
+        this.views['gold'] = null;
     }
 
     public initUI(data?: any): void {
@@ -28,6 +31,8 @@ export class OverWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.reviveHero);
         this.bindClickEvent(this.views['btn_3'].getChildByName('btn'), this.reviveAddTime);
         this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
+        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        this.updateGold();
     }
 
     /** 重试游戏 */
@@ -66,4 +71,14 @@ export class OverWindow extends BaseWindow {
         this.views['btn_2'].active = gameOverReason === GameOverReason.HERO_DEAD;
         this.views['btn_3'].active = gameOverReason === GameOverReason.TIME_OUT;
     }
+
+    /**更新持有金币*/
+    public updateGold() {
+        if (!this._goldText) {
+            this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
+        }
+        this._goldText.string = app.userModel.gold.toString();
+    }
+
+
 }

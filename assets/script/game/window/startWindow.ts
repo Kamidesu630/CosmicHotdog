@@ -1,4 +1,4 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, Label, Node } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -6,10 +6,13 @@ const { ccclass, property } = _decorator;
 
 @ccclass('startWindow')
 export class StartWindow extends BaseWindow {
+    /**缓存金币文本组件*/
+    private _goldText: Label = null;
     constructor(){
         super();
         this.views["setting"] = null;
         this.views["startBtn"] = null;
+        this.views['gold'] = null;
     }
 
     public initUI(data?: any) {
@@ -20,6 +23,8 @@ export class StartWindow extends BaseWindow {
     public addListener(data?:any){
         this.bindClickEvent(this.views['setting'].getChildByName('btn'), this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.startNormalGame1,true);
+        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        this.updateGold();
     }
 
     // 开启常规局内游戏窗口
@@ -35,6 +40,14 @@ export class StartWindow extends BaseWindow {
             pauseGame: false,
             resumeGameOnClose: false,
         });
+    }
+
+    /**更新持有金币*/
+    public updateGold() {
+        if (!this._goldText) {
+            this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
+        }
+        this._goldText.string = app.userModel.gold.toString();
     }
 
 } 

@@ -1,4 +1,4 @@
-import { _decorator } from 'cc';
+import { _decorator, Label } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -6,11 +6,14 @@ const { ccclass } = _decorator;
 
 @ccclass('victoryWindow')
 export class VictoryWindow extends BaseWindow {
+    /**缓存金币文本组件*/
+    private _goldText: Label = null;
     constructor() {
         super();
         this.views['btn_1'] = null;
         this.views['btn_2'] = null;
         this.views['home'] = null;
+        this.views['gold'] = null;
     }
 
     public initUI(data?: any): void {
@@ -22,6 +25,8 @@ export class VictoryWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.nextLevel);
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
+        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        this.updateGold();
     }
 
     /** 触发下一关关卡 */
@@ -36,5 +41,13 @@ export class VictoryWindow extends BaseWindow {
     public onClickHome() {
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
+    }
+
+    /**更新持有金币*/
+    public updateGold() {
+        if (!this._goldText) {
+            this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
+        }
+        this._goldText.string = app.userModel.gold.toString();
     }
 }
