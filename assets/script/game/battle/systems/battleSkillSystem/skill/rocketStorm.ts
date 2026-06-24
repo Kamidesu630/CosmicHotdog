@@ -173,9 +173,6 @@ export class RocketStorm {
     /** 读取当前导弹发射世界坐标 */
     private readProjectileSpawnWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
         const droneRuntime = this._followerDroneRuntimeMap.get(skillSource.sourceKey);
-        if (droneRuntime === undefined) {
-            throw new Error(`[RocketStorm] 火箭风暴无人机未创建: skillId=${skillSource.skillRuntime.skillId}, sourceKey=${skillSource.sourceKey}`);
-        }
         droneRuntime.imgNode.getWorldPosition(out);
     }
 
@@ -193,7 +190,7 @@ export class RocketStorm {
 
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         if (targetRuntime === null) {
-            throw new Error(`[RocketStorm] 火箭风暴目标未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${targetNode.name}`);
+            return;
         }
 
         if (targetRuntime.damagePos !== null) {
