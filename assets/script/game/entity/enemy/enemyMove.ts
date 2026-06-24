@@ -33,6 +33,9 @@ export class EnemyMove extends BaseWindow {
     /** 邻居分离权重 */
     private readonly _avoidanceWeight: number = 0.65;
 
+    /** 邻居避障有效邻居数上限，超过后直接熔断本轮避障 */
+    private readonly _maxAvoidanceNeighborCount: number = 30;
+
     /** 是否正在移动 */
     private _isMoving: boolean = false;
 
@@ -472,6 +475,10 @@ export class EnemyMove extends BaseWindow {
             avoidanceDirection.x += (deltaX / distance) * weight;
             avoidanceDirection.y += (deltaY / distance) * weight;
             neighborCount += 1;
+            if (neighborCount > this._maxAvoidanceNeighborCount) {
+                this._cachedAvoidanceDirection.set(0, 0, 0);
+                return null;
+            }
         }
 
         if (neighborCount === 0) {
