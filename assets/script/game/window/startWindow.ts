@@ -23,17 +23,16 @@ export class StartWindow extends BaseWindow {
     
     public addListener(data?:any){
         this.bindClickEvent(this.views['setting'].getChildByName('btn'), this.onClickSetting,true);
-        this.bindClickEvent(this.views["startBtn"],this.startNormalGame1,true);
+        this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.openShopAttributeWindow);
-        
+        app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
     }
 
     // 开启常规局内游戏窗口
-    public startNormalGame1(){
-        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
-        this.closeSelf();
+    public openSceleMap(){
+        app.uiMgr.showWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
     }
 
     // 点击设置
@@ -56,6 +55,11 @@ export class StartWindow extends BaseWindow {
     /**开启商店属性窗口*/
     public openShopAttributeWindow() {
         app.uiMgr.showWindow(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
+    }
+
+    /**游戏启动销毁窗口*/
+    public closeStartWindow() {
+        this.closeSelf();
     }
 
 } 

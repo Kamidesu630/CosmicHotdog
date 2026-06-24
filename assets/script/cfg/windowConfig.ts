@@ -3,6 +3,7 @@ import { AppEventType } from "../appEventType";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { EntrySelectWindow } from "../game/battle/ui/entrySelectWindow";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
+import { BattlePrepWindow } from "../game/window/battlePrepWindow";
 import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
@@ -141,6 +142,14 @@ export class WindowConfig {
             prefabPath:"prefab/window/shopUpgradeWindow",
             bundleName:"shopUpgradeWindow",
             script:ShopUpgradeWindow,
+            isPopUpAnim:true,
+        })
+        // 战斗准备界面
+        this.addConfig({
+            eventName:AppEventType.GAME_BATTLE_PREP_WINDOW,
+            prefabPath:"prefab/window/battlePrepWindow",
+            bundleName:"battlePrepWindow",
+            script:BattlePrepWindow,
             isPopUpAnim:true,
         })
     }
