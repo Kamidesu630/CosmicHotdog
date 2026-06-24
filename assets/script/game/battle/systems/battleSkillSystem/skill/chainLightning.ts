@@ -6,9 +6,13 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
+import { BattleFrameTimer } from '../battleFrameTimer';
 
 /** 连锁闪电特殊技能执行器 */
 export class ChainLightning {
+    /** 战斗帧计时器 */
+    private _timer: BattleFrameTimer;
+
     /** 连锁闪电施法闪光对象池键 */
     private static readonly CAST_LIGHT_POOL_KEY = 'light';
 
@@ -32,6 +36,10 @@ export class ChainLightning {
 
     /** 闪电特效预制体缓存 */
     private _effectPrefabMap: Map<string, Prefab> = new Map();
+
+    constructor(timer: BattleFrameTimer) {
+        this._timer = timer;
+    }
 
     /** 执行连锁闪电 */
     public async cast(
@@ -138,7 +146,10 @@ export class ChainLightning {
                 return;
             }
             if (jumpInterval > 0) {
-                await this.waitSeconds(jumpInterval);
+                const hasWaitCompleted = await this._timer.wait(jumpInterval);
+                if (!hasWaitCompleted) {
+                    return;
+                }
             }
         }
     }
@@ -317,11 +328,7 @@ export class ChainLightning {
         imgNode.setScale(effectLength / baseWidth, imgScale.y, imgScale.z);
 
         const lifeSeconds = this.playEffectAnimation(effectNode);
-        setTimeout(() => {
-            if (effectNode.isValid) {
-                effectNode.destroy();
-            }
-        }, Math.max(1, Math.ceil(lifeSeconds * 1000)));
+        void this.destroyEffectNodeLater(effectNode, lifeSeconds);
     }
 
     /** 确保施法闪光对象池已经完成注册 */
@@ -357,11 +364,7 @@ export class ChainLightning {
         effectNode.setScale(1, 1, 1);
 
         const lifeSeconds = this.playEffectAnimation(effectNode);
-        setTimeout(() => {
-            if (effectNode.isValid) {
-                app.objectPoolManager.recycle(ChainLightning.CAST_LIGHT_POOL_KEY, effectNode);
-            }
-        }, Math.max(1, Math.ceil(lifeSeconds * 1000)));
+        void this.recycleCastLightLater(effectNode, lifeSeconds);
     }
 
     /** 加载闪电特效预制体 */
@@ -431,30 +434,25 @@ export class ChainLightning {
         return stats as BattleAttributeStats;
     }
 
-    /** 等待指定秒数 */
-    private waitSeconds(seconds: number) {
-        return new Promise<void>((resolve) => {
-            /** 已累计战斗秒数 */
-            let elapsedSeconds = 0;
-            /** 上一帧时间戳 */
-            let lastTimestamp = Date.now();
-            /** 定时器句柄 */
-            const timer = setInterval(() => {
-                const nowTimestamp = Date.now();
-                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
-                lastTimestamp = nowTimestamp;
-                if (!app.commonModel.gameStatus) {
-                    return;
-                }
+    /** 延迟销毁闪电特效节点 */
+    private async destroyEffectNodeLater(effectNode: Node, delaySeconds: number) {
+        const hasWaitCompleted = await this._timer.wait(delaySeconds);
+        if (!hasWaitCompleted) {
+            return;
+        }
+        if (effectNode.isValid) {
+            effectNode.destroy();
+        }
+    }
 
-                elapsedSeconds += deltaSeconds;
-                if (elapsedSeconds < seconds) {
-                    return;
-                }
-
-                clearInterval(timer);
-                resolve();
-            }, 16);
-        });
+    /** 延迟回收施法闪光特效 */
+    private async recycleCastLightLater(effectNode: Node, delaySeconds: number) {
+        const hasWaitCompleted = await this._timer.wait(delaySeconds);
+        if (!hasWaitCompleted) {
+            return;
+        }
+        if (effectNode.isValid) {
+            app.objectPoolManager.recycle(ChainLightning.CAST_LIGHT_POOL_KEY, effectNode);
+        }
     }
 }

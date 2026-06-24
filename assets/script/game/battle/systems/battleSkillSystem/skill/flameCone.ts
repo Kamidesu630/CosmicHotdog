@@ -4,6 +4,7 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
+import { BattleFrameTimer } from '../battleFrameTimer';
 import { SkillHitResolver } from '../skillHitResolver';
 import { SpecialSkillRuntime } from '../../../../../cfg/specialSkillRuntimeData';
 
@@ -22,6 +23,9 @@ const DEFAULT_FLAME_DIRECTION_Y = 0;
 
 /** 火焰喷射特殊技能执行器 */
 export class FlameCone {
+    /** 战斗帧计时器 */
+    private _timer: BattleFrameTimer;
+
     /** 火焰特效预制体缓存 */
     private _effectPrefabMap: Map<string, Prefab> = new Map();
 
@@ -52,7 +56,8 @@ export class FlameCone {
     /** 当前施法结果缓存 */
     private _castResult: BattleSkillCastResult;
 
-    constructor() {
+    constructor(timer: BattleFrameTimer) {
+        this._timer = timer;
         this._castResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -119,7 +124,10 @@ export class FlameCone {
         try {
             while (elapsedDuration <= duration) {
                 /** 本帧真实增量 */
-                const deltaSeconds = await this.waitSeconds(FLAME_UPDATE_INTERVAL);
+                const deltaSeconds = await this._timer.waitAndMeasure(FLAME_UPDATE_INTERVAL);
+                if (deltaSeconds < 0) {
+                    return;
+                }
                 elapsedDuration += deltaSeconds;
                 elapsedTickDuration += deltaSeconds;
 
@@ -447,32 +455,5 @@ export class FlameCone {
             throw new Error(`[FlameCone] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
-    }
-
-    /** 等待指定秒数 */
-    private waitSeconds(seconds: number) {
-        return new Promise<number>((resolve) => {
-            /** 已累计战斗秒数 */
-            let elapsedSeconds = 0;
-            /** 上一帧时间戳 */
-            let lastTimestamp = Date.now();
-            /** 定时器句柄 */
-            const timer = setInterval(() => {
-                const nowTimestamp = Date.now();
-                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
-                lastTimestamp = nowTimestamp;
-                if (!app.commonModel.gameStatus) {
-                    return;
-                }
-
-                elapsedSeconds += deltaSeconds;
-                if (elapsedSeconds < seconds) {
-                    return;
-                }
-
-                clearInterval(timer);
-                resolve(elapsedSeconds);
-            }, 16);
-        });
     }
 }

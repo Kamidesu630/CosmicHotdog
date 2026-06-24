@@ -15,6 +15,7 @@ import {
     BattleSkillSpecialProjectileResult,
     BattleSkillSourceRuntime,
 } from './battleSkillTypes';
+import { BattleFrameTimer } from './battleFrameTimer';
 import { SkillCastResolver } from './skillCastResolver';
 
 export interface SkillProjectileBulletRow {
@@ -41,6 +42,7 @@ interface BattleSkillProjectileCasterOptions {
         waveIndex: number,
     ) => BattleSkillSpecialProjectileResult | null;
     isPaused: () => boolean;
+    timer: BattleFrameTimer;
 }
 
 const RADIAN_TO_DEGREE = 180 / Math.PI;
@@ -142,7 +144,10 @@ export class BattleSkillProjectileCaster {
             if (waveInterval <= 0) {
                 continue;
             }
-            await this.waitSeconds(waveInterval);
+            const hasWaitCompleted = await this._options.timer.wait(waveInterval);
+            if (!hasWaitCompleted) {
+                return;
+            }
         }
     }
 
@@ -185,7 +190,10 @@ export class BattleSkillProjectileCaster {
                 break;
             }
 
-            await this.waitSeconds(waveInterval);
+            const hasWaitCompleted = await this._options.timer.wait(waveInterval);
+            if (!hasWaitCompleted) {
+                return;
+            }
             elapsedDuration += waveInterval;
         }
     }
@@ -612,36 +620,6 @@ export class BattleSkillProjectileCaster {
         }
         return attributeStats.buildSkillDurationValue(skillSource.skillRuntime, duration);
     }
-
-    /** 等待指定秒数 */
-    private waitSeconds(seconds: number) {
-        return new Promise<void>((resolve) => {
-            if (seconds <= 0) {
-                resolve();
-                return;
-            }
-
-            let elapsedSeconds = 0;
-            let lastTimestamp = Date.now();
-            const timer = setInterval(() => {
-                const nowTimestamp = Date.now();
-                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
-                lastTimestamp = nowTimestamp;
-                if (this._options.isPaused() || !app.commonModel.gameStatus) {
-                    return;
-                }
-
-                elapsedSeconds += deltaSeconds;
-                if (elapsedSeconds < seconds) {
-                    return;
-                }
-
-                clearInterval(timer);
-                resolve();
-            }, 16);
-        });
-    }
-
     /** 获取技能投射物配置 */
     private getSkillBulletData(bulletId: number) {
         const bulletTable = app.dataConfig.getTable<Record<string, SkillProjectileBulletRow>>('bulletData');

@@ -6,6 +6,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { RuneStrikeBullet, RuneStrikeWaveImpactRuntime } from '../../../../weapon/bullet/runeStrikeBullet';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
+import { BattleFrameTimer } from '../battleFrameTimer';
 
 interface SkillProjectileBulletRow {
     key: string;
@@ -23,6 +24,9 @@ interface SkillProjectileBulletRow {
 
 /** 符文打击特殊技能执行器 */
 export class RuneStrike {
+    /** 战斗帧计时器 */
+    private _timer: BattleFrameTimer;
+
     /** 单波子弹固定间隔 */
     private _projectileInterval: number = 0.05;
 
@@ -43,6 +47,10 @@ export class RuneStrike {
 
     /** 锁定飞行方向缓存 */
     private _lockedDirection: Vec3 = new Vec3();
+
+    constructor(timer: BattleFrameTimer) {
+        this._timer = timer;
+    }
 
     /** 执行符文打击 */
     public async cast(
@@ -112,13 +120,19 @@ export class RuneStrike {
                 if (projectileIndex >= projectileCount - 1) {
                     continue;
                 }
-                await this.waitSeconds(this._projectileInterval);
+                const hasProjectileWaitCompleted = await this._timer.wait(this._projectileInterval);
+                if (!hasProjectileWaitCompleted) {
+                    return;
+                }
             }
 
             if (waveIndex >= waveCount - 1) {
                 continue;
             }
-            await this.waitSeconds(this._waveInterval);
+            const hasWaveWaitCompleted = await this._timer.wait(this._waveInterval);
+            if (!hasWaveWaitCompleted) {
+                return;
+            }
         }
     }
 
@@ -321,34 +335,5 @@ export class RuneStrike {
             throw new Error(`[RuneStrike] 技能弹丸配置缺少 hitKey: bulletKey=${bulletData.key}`);
         }
         return hitEffectKey;
-    }
-
-    /** 等待指定秒数 */
-    private waitSeconds(seconds: number) {
-        return new Promise<void>((resolve) => {
-            if (seconds <= 0) {
-                resolve();
-                return;
-            }
-
-            let elapsedSeconds = 0;
-            let lastTimestamp = Date.now();
-            const timer = setInterval(() => {
-                const nowTimestamp = Date.now();
-                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
-                lastTimestamp = nowTimestamp;
-                if (!app.commonModel.gameStatus) {
-                    return;
-                }
-
-                elapsedSeconds += deltaSeconds;
-                if (elapsedSeconds < seconds) {
-                    return;
-                }
-
-                clearInterval(timer);
-                resolve();
-            }, 16);
-        });
     }
 }

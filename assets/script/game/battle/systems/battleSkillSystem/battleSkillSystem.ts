@@ -25,6 +25,7 @@ import {
     BattleSkillSpecialProjectileResult,
     BattleSkillSourceRuntime,
 } from './battleSkillTypes';
+import { BattleFrameTimerRunner } from './battleFrameTimer';
 import { BattleSkillProjectileCaster } from './battleSkillProjectileCaster';
 import { SkillTriggerResolver } from './skillTriggerResolver';
 import { SkillCastResolver } from './skillCastResolver';
@@ -91,6 +92,9 @@ export class BattleSkillSystem extends BaseWindow {
     /** 特殊投射物单发执行器索引 */
     private _specialProjectileExecutorMap: Map<string, SpecialProjectileExecutor> = new Map();
 
+    /** 战斗技能帧计时器 */
+    private _battleFrameTimer: BattleFrameTimerRunner = new BattleFrameTimerRunner();
+
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
 
@@ -102,6 +106,7 @@ export class BattleSkillSystem extends BaseWindow {
         this._dotCaster = new BattleSkillDotCaster({
             resolveSkillCastResult: (skillSource) => this.resolveSkillCastResult(skillSource),
             isPaused: () => this._isPaused,
+            timer: this._battleFrameTimer,
         });
         this._projectileCaster = new BattleSkillProjectileCaster({
             resolveSkillCastResult: (skillSource) => this.resolveSkillCastResult(skillSource),
@@ -113,11 +118,12 @@ export class BattleSkillSystem extends BaseWindow {
                 waveIndex,
             ),
             isPaused: () => this._isPaused,
+            timer: this._battleFrameTimer,
         });
-        this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning());
-        this._specialSkillExecutorMap.set('FlameCone', new FlameCone());
-        this._specialSkillExecutorMap.set('OrbitSword', new OrbitSword());
-        this._specialSkillExecutorMap.set('RuneStrike', new RuneStrike());
+        this._specialSkillExecutorMap.set('ChainLightning', new ChainLightning(this._battleFrameTimer));
+        this._specialSkillExecutorMap.set('FlameCone', new FlameCone(this._battleFrameTimer));
+        this._specialSkillExecutorMap.set('OrbitSword', new OrbitSword(this._battleFrameTimer));
+        this._specialSkillExecutorMap.set('RuneStrike', new RuneStrike(this._battleFrameTimer));
         this._specialProjectileExecutorMap.set('ExplodeProjectile', new ExplodeProjectile());
         this._specialProjectileExecutorMap.set('PierceProjectile', new PierceProjectile());
         this._specialProjectileExecutorMap.set('RocketStorm', new RocketStorm());
@@ -261,6 +267,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
+        this._battleFrameTimer.update(deltaTime);
 
         const runtimeIterator = this._skillSourceMap.values();
         for (const skillSource of runtimeIterator) {
@@ -333,6 +340,7 @@ export class BattleSkillSystem extends BaseWindow {
     }
 
     protected onDestroy(): void {
+        this._battleFrameTimer.cancelAll();
         if (this._isPauseListenerRegistered) {
             app.notification.off(AppEventType.GAME_PAUSE, this._onGamePause, this);
             app.notification.off(AppEventType.GAME_START, this._onGameStart, this);
@@ -369,6 +377,9 @@ export class BattleSkillSystem extends BaseWindow {
         try {
             if (this.hasSpecialSkillExecutor(skillSource)) {
                 await this.castSpecialSkill(skillSource, castResult);
+                if (!this.isSkillSourceActiveAfterAwait(skillSource)) {
+                    return;
+                }
                 this.consumeSkillReadyCast(skillSource);
                 return;
             }
@@ -381,12 +392,18 @@ export class BattleSkillSystem extends BaseWindow {
 
             if (castTypeKey === BattleSkillCastTypeKey.DOT) {
                 await this.castDotSkill(skillSource, castResult);
+                if (!this.isSkillSourceActiveAfterAwait(skillSource)) {
+                    return;
+                }
                 this.consumeSkillReadyCast(skillSource);
                 return;
             }
 
             if (castTypeKey === BattleSkillCastTypeKey.PROJECTILE) {
                 await this.castProjectileSkill(skillSource, castResult);
+                if (!this.isSkillSourceActiveAfterAwait(skillSource)) {
+                    return;
+                }
                 this.consumeSkillReadyCast(skillSource);
                 return;
             }
@@ -574,10 +591,16 @@ export class BattleSkillSystem extends BaseWindow {
         if (baseCooldown <= 0) {
             return 0;
         }
+        if (skillSource.casterNode === null) {
+            return 0;
+        }
+        if (!skillSource.casterNode.isValid) {
+            return 0;
+        }
 
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (!casterRuntime) {
-            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算技能冷却: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+            return 0;
         }
         return this.getAttributeStats(casterRuntime.stats).buildActiveSkillCooldown(baseCooldown, skillSource.skillRuntime);
     }
@@ -599,6 +622,27 @@ export class BattleSkillSystem extends BaseWindow {
 
         const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
         this._skillTriggerResolver.syncActiveCooldownDuration(skillSource, activeCooldownDuration, this.readSkillTriggerValue(skillSource));
+    }
+
+    /** 异步技能返回后，确认技能来源仍然处于有效战斗上下文中 */
+    private isSkillSourceActiveAfterAwait(skillSource: BattleSkillSourceRuntime) {
+        if (!this.node) {
+            return false;
+        }
+        if (!this.node.isValid) {
+            return false;
+        }
+        if (skillSource.casterNode === null) {
+            return false;
+        }
+        if (!skillSource.casterNode.isValid) {
+            return false;
+        }
+        const registeredSkillSource = this._skillSourceMap.get(skillSource.sourceKey);
+        if (registeredSkillSource === undefined) {
+            return true;
+        }
+        return registeredSkillSource === skillSource;
     }
 
     /** 获取可参与战斗属性计算的数值脚本 */

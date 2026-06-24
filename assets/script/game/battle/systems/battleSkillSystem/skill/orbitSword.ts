@@ -6,6 +6,7 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
+import { BattleFrameTimer } from '../battleFrameTimer';
 
 /** 环绕剑刷新步长秒数 */
 const ORBIT_SWORD_UPDATE_INTERVAL = 1 / 60;
@@ -31,6 +32,9 @@ interface OrbitSwordInstance {
 
 /** 旋风切割特殊技能执行器 */
 export class OrbitSword {
+    /** 战斗帧计时器 */
+    private _timer: BattleFrameTimer;
+
     /** 预制体缓存 */
     private _prefabCacheMap: Map<string, Prefab> = new Map();
 
@@ -39,6 +43,10 @@ export class OrbitSword {
 
     /** 候选目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
+
+    constructor(timer: BattleFrameTimer) {
+        this._timer = timer;
+    }
 
     /** 执行一次环绕剑技能 */
     public async cast(
@@ -136,7 +144,10 @@ export class OrbitSword {
         try {
             this.spawnSingleSword(swordInstanceList[0]);
             while (elapsedDuration <= duration) {
-                const deltaSeconds = await this.waitSeconds(ORBIT_SWORD_UPDATE_INTERVAL);
+                const deltaSeconds = await this._timer.waitAndMeasure(ORBIT_SWORD_UPDATE_INTERVAL);
+                if (deltaSeconds < 0) {
+                    return;
+                }
                 elapsedDuration += deltaSeconds;
                 orbitRootNode.angle += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
 
@@ -359,32 +370,5 @@ export class OrbitSword {
             throw new Error(`[OrbitSword] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
-    }
-
-    /** 等待指定秒数 */
-    private waitSeconds(seconds: number) {
-        return new Promise<number>((resolve) => {
-            /** 已累计战斗秒数 */
-            let elapsedSeconds = 0;
-            /** 上一帧时间戳 */
-            let lastTimestamp = Date.now();
-            /** 定时器句柄 */
-            const timer = setInterval(() => {
-                const nowTimestamp = Date.now();
-                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
-                lastTimestamp = nowTimestamp;
-                if (!app.commonModel.gameStatus) {
-                    return;
-                }
-
-                elapsedSeconds += deltaSeconds;
-                if (elapsedSeconds < seconds) {
-                    return;
-                }
-
-                clearInterval(timer);
-                resolve(elapsedSeconds);
-            }, 16);
-        });
     }
 }

@@ -2,12 +2,14 @@ import { Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import { BattleSkillCastResult, BattleSkillCastTypeKey, BattleSkillProjectileCenterType, BattleSkillSourceRuntime } from './battleSkillTypes';
+import { BattleFrameTimer } from './battleFrameTimer';
 import { SkillHitResolver } from './skillHitResolver';
 import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
 
 interface BattleSkillDotCasterOptions {
     resolveSkillCastResult: (skillSource: BattleSkillSourceRuntime) => BattleSkillCastResult | null;
     isPaused: () => boolean;
+    timer: BattleFrameTimer;
 }
 
 /** 持续伤害技能执行器 */
@@ -78,7 +80,10 @@ export class BattleSkillDotCaster {
                 return;
             }
 
-            await this.waitSeconds(tickInterval);
+            const hasWaitCompleted = await this._options.timer.wait(tickInterval);
+            if (!hasWaitCompleted) {
+                return;
+            }
             elapsedDuration += tickInterval;
             const nextCastResult = this._options.resolveSkillCastResult(skillSource);
             if (nextCastResult === null) {
@@ -172,37 +177,5 @@ export class BattleSkillDotCaster {
             throw new Error(`[BattleSkillDotCaster] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
-    }
-
-    /** 等待指定秒数 */
-    private waitSeconds(seconds: number) {
-        return new Promise<void>((resolve) => {
-            if (seconds <= 0) {
-                resolve();
-                return;
-            }
-
-            /** 已累计秒数 */
-            let elapsedSeconds = 0;
-            /** 上一帧时间戳 */
-            let lastTimestamp = Date.now();
-            /** 定时器句柄 */
-            const timer = setInterval(() => {
-                const nowTimestamp = Date.now();
-                const deltaSeconds = (nowTimestamp - lastTimestamp) / 1000;
-                lastTimestamp = nowTimestamp;
-                if (this._options.isPaused() || !app.commonModel.gameStatus) {
-                    return;
-                }
-
-                elapsedSeconds += deltaSeconds;
-                if (elapsedSeconds < seconds) {
-                    return;
-                }
-
-                clearInterval(timer);
-                resolve();
-            }, 16);
-        });
     }
 }
