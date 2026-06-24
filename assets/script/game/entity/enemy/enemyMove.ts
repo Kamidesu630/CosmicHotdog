@@ -21,6 +21,9 @@ const { ccclass } = _decorator;
  */
 @ccclass('EnemyMove')
 export class EnemyMove extends BaseWindow {
+    /** 直线视线检测间隔 */
+    private readonly _lineOfSightCheckInterval: number = 0.15;
+
     /** 邻居分离计算间隔 */
     private readonly _avoidanceInterval: number = 0.12;
 
@@ -44,6 +47,12 @@ export class EnemyMove extends BaseWindow {
 
     /** 当前路径点索引 */
     private _pathIndex: number = 0;
+
+    /** 当前是否处于直线追击模式 */
+    private _isDirectChase: boolean = false;
+
+    /** 是否已收到移动目标 */
+    private _hasMoveTarget: boolean = false;
 
     /** 关联的怪物数值脚本 */
     public enemyStats: EnemyStats = null;
@@ -79,8 +88,13 @@ export class EnemyMove extends BaseWindow {
     /** 地图边界裁剪后的本地坐标缓存 */
     private _clampedLocalPosition: Vec3 = new Vec3();
 
+    /** 最近一次请求的目标世界坐标缓存 */
+    private _requestedTargetWorldPosition: Vec3 = new Vec3();
+
     /** 邻居分离计时器 */
     private _avoidanceTimer: number = 0;
+    /** 直线视线重评估计时器 */
+    private _lineOfSightCheckTimer: number = 0;
 
     constructor(){
         super();
@@ -99,12 +113,22 @@ export class EnemyMove extends BaseWindow {
         if (!this._isMoving || !app.commonModel.gameStatus) {
             return;
         }
+        if (this._lineOfSightCheckTimer > 0) {
+            this._lineOfSightCheckTimer -= dt;
+        }
+        if (this._isDirectChase) {
+            this._setTargetWorldPositionAsLocal(this._requestedTargetWorldPosition);
+        }
 
         const currentPos = this.node.position;
         const direction = this._moveDirection;
         Vec3.subtract(direction, this._targetPosition, currentPos);
         const distance = direction.length();
         if (distance <= 0.0001) {
+            if (this._isDirectChase) {
+                this._applyEnemyPosition(this._targetPosition);
+                return;
+            }
             this._advancePath();
             return;
         }
@@ -155,6 +179,11 @@ export class EnemyMove extends BaseWindow {
                 }
 
                 if (!this._tryMoveToCandidateLocalPos(nextPos)) {
+                    if (this._isDirectChase) {
+                        this._lineOfSightCheckTimer = 0;
+                        this._refreshMovePlan();
+                        return;
+                    }
                     this._advancePath();
                     return;
                 }
@@ -164,6 +193,9 @@ export class EnemyMove extends BaseWindow {
         this._updateFacingByDirection(direction);
         this._applyEnemyPosition(nextPos);
 
+        if (this._isDirectChase) {
+            return;
+        }
         if (Vec3.distance(this.node.position, this._targetPosition) <= 0.01) {
             this._advancePath();
         }
@@ -177,21 +209,19 @@ export class EnemyMove extends BaseWindow {
             return;
         }
 
-        const startPos = this.node.getWorldPosition();
-        const result = pathfindingSystems.queryPathByWorldWithRadius(startPos, targetWorldPosition, this.enemyStats.size);
-        this._onArriveCallback = onArrive;
-
-        if (!result.success || result.worldPath.length === 0) {
-            this._isMoving = false;
-            if (this._onArriveCallback) {
-                this._onArriveCallback();
-            }
-            return;
+        this._requestedTargetWorldPosition.set(targetWorldPosition);
+        if (onArrive !== undefined) {
+            this._onArriveCallback = onArrive;
         }
-
-        this._path = result.worldPath;
-        this._pathIndex = this._path.length > 1 ? 1 : 0;
-        this._setNextWaypointAsTarget();
+        this._hasMoveTarget = true;
+        if (this._lineOfSightCheckTimer <= 0 || !this._isMoving) {
+            if (!this._refreshMovePlan()) {
+                return;
+            }
+            this._lineOfSightCheckTimer = this._lineOfSightCheckInterval;
+        } else if (this._isDirectChase) {
+            this._setTargetWorldPositionAsLocal(this._requestedTargetWorldPosition);
+        }
         this._isMoving = true;
     }
 
@@ -215,10 +245,13 @@ export class EnemyMove extends BaseWindow {
     /** 立即停止当前移动 */
     public stop() {
         this._isMoving = false;
+        this._isDirectChase = false;
+        this._hasMoveTarget = false;
         this._path = [];
         this._pathIndex = 0;
         this._onArriveCallback = null;
         this._avoidanceTimer = 0;
+        this._lineOfSightCheckTimer = 0;
         this._cachedAvoidanceDirection.set(0, 0, 0);
     }
 
@@ -253,6 +286,50 @@ export class EnemyMove extends BaseWindow {
         }
 
         this._setNextWaypointAsTarget();
+    }
+
+    /** 按当前目标刷新一次移动方案：优先直追，否则回退到 A* */
+    private _refreshMovePlan() {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        this.node.getWorldPosition(this._worldPosition);
+
+        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.enemyStats.size)) {
+            this._isDirectChase = true;
+            this._path = [];
+            this._pathIndex = 0;
+            this._setTargetWorldPositionAsLocal(this._requestedTargetWorldPosition);
+            this._isMoving = true;
+            return true;
+        }
+
+        const result = pathfindingSystems.queryPathByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.enemyStats.size);
+        if (!result.success || result.worldPath.length === 0) {
+            this._isDirectChase = false;
+            this._isMoving = false;
+            const callback = this._onArriveCallback;
+            this._onArriveCallback = null;
+            if (callback) {
+                callback();
+            }
+            return false;
+        }
+
+        this._isDirectChase = false;
+        this._path = result.worldPath;
+        this._pathIndex = this._path.length > 1 ? 1 : 0;
+        this._setNextWaypointAsTarget();
+        this._isMoving = true;
+        return true;
+    }
+
+    /** 将目标世界坐标设置为当前本地移动目标 */
+    private _setTargetWorldPositionAsLocal(targetWorldPos: Vec3) {
+        const parent = this.node.parent;
+        if (parent) {
+            parent.inverseTransformPoint(this._targetPosition, targetWorldPos);
+            return;
+        }
+        this._targetPosition.set(targetWorldPos);
     }
 
     /** 按当前移动方向更新朝向 */

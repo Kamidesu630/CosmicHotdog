@@ -18,6 +18,8 @@ export class PathfindingBlockMap {
 
     /** 地图边缘格最小保留重叠比例 */
     private _mapCellMinOverlapRatio: number = 0.5;
+    /** 直线视线采样世界坐标缓存 */
+    private _lineSampleWorldPosition: Vec3 = new Vec3();
 
     constructor(private readonly _grid: PathfindingGrid) {
     }
@@ -217,6 +219,44 @@ export class PathfindingBlockMap {
         }
         const worldPos = this._grid.gridToWorld(gridX, gridY);
         return this.isWalkableWorldWithRadius(worldPos, radius);
+    }
+
+    /** 判断两点之间是否存在可直线通过的通道 */
+    public hasLineOfSightByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): boolean {
+        if (!this.isWalkableWorldWithRadius(startWorldPos, radius)) {
+            return false;
+        }
+        if (!this.isWalkableWorldWithRadius(endWorldPos, radius)) {
+            return false;
+        }
+
+        /** 线段位移 X */
+        const deltaX = endWorldPos.x - startWorldPos.x;
+        /** 线段位移 Y */
+        const deltaY = endWorldPos.y - startWorldPos.y;
+        /** 线段长度 */
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+        if (distance <= 0.0001) {
+            return true;
+        }
+
+        /** 单次采样的最大步长 */
+        const maxStepDistance = Math.min(this._grid.cellWidth, this._grid.cellHeight) * 0.5;
+        /** 采样总次数 */
+        const sampleCount = Math.max(1, Math.ceil(distance / maxStepDistance));
+        for (let i = 1; i < sampleCount; i++) {
+            /** 当前采样插值 */
+            const t = i / sampleCount;
+            this._lineSampleWorldPosition.set(
+                startWorldPos.x + deltaX * t,
+                startWorldPos.y + deltaY * t,
+                startWorldPos.z + (endWorldPos.z - startWorldPos.z) * t
+            );
+            if (!this.isWalkableWorldWithRadius(this._lineSampleWorldPosition, radius)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 当前格是否存在静态阻塞 */

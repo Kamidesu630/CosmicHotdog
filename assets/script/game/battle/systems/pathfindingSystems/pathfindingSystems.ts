@@ -234,6 +234,17 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /**
+     * 判断两点之间是否可以直线通过
+     * @param startWorldPos 起点世界坐标
+     * @param endWorldPos 终点世界坐标
+     * @param radius 单位体积半径
+     * @returns `true` 表示整条连线都处于可通过区域
+     */
+    public hasLineOfSightByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): boolean {
+        return this._blockMap.hasLineOfSightByWorldWithRadius(startWorldPos, endWorldPos, radius);
+    }
+
+    /**
      * 将世界坐标夹到地图边界内
      * @param worldPos 原始世界坐标
      * @param radius 单位体积半径
