@@ -267,12 +267,12 @@ export class BattleSkillAimController {
         try {
             if (shouldCast) {
                 app.combatData.skillAimDirection = aimDirection;
-                app.commonModel.gameStatus = true;
+                // app.commonModel.gameStatus = true;
                 app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId, aimDirection);
             }
         } finally {
             app.combatData.skillAimDirection = Vec3.ZERO;
-            app.commonModel.gameStatus = true;
+            // app.commonModel.gameStatus = true;
             this._refreshCooldownCallback();
             this.clearTouchState();
         }
@@ -285,7 +285,7 @@ export class BattleSkillAimController {
         this._aimingSlotNode = null;
         this.hideIndicator();
         app.combatData.skillAimDirection = Vec3.ZERO;
-        app.commonModel.gameStatus = true;
+        // app.commonModel.gameStatus = true;
         this.clearTouchState();
     }
 
