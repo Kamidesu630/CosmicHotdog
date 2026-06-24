@@ -22,7 +22,7 @@
     "flyDistance": 1500,
     "flySpeed": 750,
     "damageRang": 0,
-    "hitRadius": 20,
+    "hitRadius": 50,
     "scriptName": "PiercingBullet"
   },
   "3": {
@@ -34,8 +34,8 @@
     "hitPrefab": "hitPrefab/bullet_hit_big",
     "flyDistance": 1500,
     "flySpeed": 750,
-    "damageRang": 100,
-    "hitRadius": 50,
+    "damageRang": 0,
+    "hitRadius": 100,
     "scriptName": "PrimaryBullet"
   },
   "4": {

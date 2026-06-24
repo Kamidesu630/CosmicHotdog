@@ -17,7 +17,7 @@
     "bundle": "common",
     "icon": "icon/icon_common_skill_1",
     "isUpgrade": false,
-    "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成50点伤害。",
+    "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 7,
     "skillEffectId": 1,
@@ -64,7 +64,7 @@
     "bundle": "common",
     "icon": "icon/icon_common_weapon_4",
     "isUpgrade": true,
-    "desc": "获得后召唤常驻无人机。每次冷却完成后，若附近存在目标，则立刻发射{waveCount}轮火箭轰炸。",
+    "desc": "每{triggerValue}秒，对最近敌人，发射{waveCount}枚火箭轰炸。对命中的敌人造成伤害。",
     "triggerKey": "activeCast",
     "triggerValue": [
       1,
