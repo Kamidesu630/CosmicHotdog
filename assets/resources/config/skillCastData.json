@@ -37,8 +37,7 @@
       2,
       3
     ],
-    "waveInterval": 0.05,
-    "duration": 3
+    "waveInterval": 0.05
   },
   "6": {
     "castId": 6,

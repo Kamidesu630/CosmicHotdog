@@ -30,7 +30,7 @@
     "specialSkillId": 4,
     "name": "火箭风暴",
     "scriptName": "RocketStorm",
-    "spawnRadius": 50
+    "spawnRadius": 10
   },
   "5": {
     "specialSkillId": 5,

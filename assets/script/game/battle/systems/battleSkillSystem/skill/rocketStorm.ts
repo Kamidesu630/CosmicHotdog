@@ -13,7 +13,6 @@ const FOLLOWER_DRONE_PREFAB_PATH = 'prefab/followerDrone';
 const FOLLOWER_DRONE_BUNDLE = 'skillEffect';
 const FOLLOWER_DRONE_IN_ANIM = 'followerDroneIn';
 const FOLLOWER_DRONE_FLY_ANIM = 'followerDroneFly';
-const FOLLOWER_DRONE_OUT_ANIM = 'followerDroneOut';
 
 interface FollowerDroneRuntime {
     /** 无人机根节点 */
@@ -91,20 +90,13 @@ export class RocketStorm {
         return this._projectileResult;
     }
 
-    /** 技能开始时挂载跟随无人机 */
-    public async onCastStart(
+    /** 技能来源注册后挂载常驻无人机 */
+    public async onSkillSourceRegistered(
         skillSource: BattleSkillSourceRuntime,
-        castResult: BattleSkillCastResult,
         specialSkillRuntime: SpecialSkillRuntime,
     ) {
-        void castResult;
         void specialSkillRuntime;
-
-        const cachedRuntime = this._followerDroneRuntimeMap.get(skillSource.sourceKey);
-        if (cachedRuntime !== undefined) {
-            await this.recycleFollowerDrone(skillSource.sourceKey);
-        }
-
+        this.recycleFollowerDroneImmediately(skillSource.sourceKey);
         await this.ensureFollowerDronePoolRegistered();
 
         /** 玩家特效挂点 */
@@ -135,15 +127,33 @@ export class RocketStorm {
         animation.play(FOLLOWER_DRONE_FLY_ANIM);
     }
 
-    /** 技能结束时播放退场并回收跟随无人机 */
-    public async onCastEnd(
+    /** 技能来源注销前回收常驻无人机 */
+    public onSkillSourceUnregistered(
         skillSource: BattleSkillSourceRuntime,
-        castResult: BattleSkillCastResult,
         specialSkillRuntime: SpecialSkillRuntime,
     ) {
-        void castResult;
         void specialSkillRuntime;
-        await this.recycleFollowerDrone(skillSource.sourceKey);
+        this.recycleFollowerDroneImmediately(skillSource.sourceKey);
+    }
+
+    /** 技能注册后先进入冷却 */
+    public shouldStartCooldownOnRegister(
+        skillSource: BattleSkillSourceRuntime,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ) {
+        void skillSource;
+        void specialSkillRuntime;
+        return true;
+    }
+
+    /** 无目标时不允许释放火箭风暴 */
+    public canCastWithoutTarget(
+        skillSource: BattleSkillSourceRuntime,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ) {
+        void skillSource;
+        void specialSkillRuntime;
+        return false;
     }
 
     /** 读取施法者世界坐标 */
@@ -242,15 +252,14 @@ export class RocketStorm {
         });
     }
 
-    /** 播放退场动画并回收无人机 */
-    private async recycleFollowerDrone(sourceKey: string) {
+    /** 立即回收无人机，避免技能卸载后残留常驻表现 */
+    private recycleFollowerDroneImmediately(sourceKey: string) {
         const droneRuntime = this._followerDroneRuntimeMap.get(sourceKey);
         if (droneRuntime === undefined) {
             return;
         }
 
         this._followerDroneRuntimeMap.delete(sourceKey);
-        await this.playAnimationAndWait(droneRuntime.animation, FOLLOWER_DRONE_OUT_ANIM);
         if (droneRuntime.droneNode.isValid) {
             app.objectPoolManager.recycle(FOLLOWER_DRONE_POOL_KEY, droneRuntime.droneNode);
         }

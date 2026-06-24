@@ -42,6 +42,30 @@ interface SpecialSkillExecutor {
 
 /** 特殊投射物单发执行器接口 */
 interface SpecialProjectileExecutor {
+    /** 技能来源注册后的常驻表现入口 */
+    onSkillSourceRegistered?(
+        skillSource: BattleSkillSourceRuntime,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ): Promise<void>;
+
+    /** 技能来源注销前的常驻表现清理入口 */
+    onSkillSourceUnregistered?(
+        skillSource: BattleSkillSourceRuntime,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ): void;
+
+    /** 是否在注册后立刻进入冷却，而不是直接获得一次可释放次数 */
+    shouldStartCooldownOnRegister?(
+        skillSource: BattleSkillSourceRuntime,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ): boolean;
+
+    /** 无目标时是否允许本次投射物技能继续释放 */
+    canCastWithoutTarget?(
+        skillSource: BattleSkillSourceRuntime,
+        specialSkillRuntime: SpecialSkillRuntime,
+    ): boolean;
+
     /** 技能整体开始前的表现入口 */
     onCastStart?(
         skillSource: BattleSkillSourceRuntime,
@@ -148,6 +172,12 @@ export class BattleSkillSystem extends BaseWindow {
     /** 按技能编号注销一个技能来源 */
     public unregisterSkillById(casterNode: Node, skillId: number) {
         const sourceKey = this.buildSourceKey(casterNode, skillId);
+        const skillSource = this._skillSourceMap.get(sourceKey);
+        if (skillSource === undefined) {
+            return;
+        }
+
+        this.invokeSpecialProjectileSourceUnregistered(skillSource);
         this._skillSourceMap.delete(sourceKey);
     }
 
@@ -305,6 +335,7 @@ export class BattleSkillSystem extends BaseWindow {
             },
         };
         this._skillSourceMap.set(sourceKey, skillSource);
+        this.invokeSpecialProjectileSourceRegistered(skillSource);
 
         if (config.skillRuntime.castMode === BattleSkillCastMode.PASSIVE) {
             skillSource.triggerState.readyCastCount = 1;
@@ -313,6 +344,14 @@ export class BattleSkillSystem extends BaseWindow {
         }
 
         if (config.skillRuntime.triggerRuntime.triggerKey === 'activeCast') {
+            if (this.shouldSkillStartCooldownOnRegister(skillSource)) {
+                const activeCooldownDuration = this.buildActiveSkillCooldown(skillSource);
+                if (activeCooldownDuration > 0) {
+                    skillSource.triggerState.activeCooldownDuration = activeCooldownDuration;
+                    return;
+                }
+            }
+
             skillSource.triggerState.readyCastCount = 1;
         }
     }
@@ -340,6 +379,11 @@ export class BattleSkillSystem extends BaseWindow {
     }
 
     protected onDestroy(): void {
+        const runtimeIterator = this._skillSourceMap.values();
+        for (const skillSource of runtimeIterator) {
+            this.invokeSpecialProjectileSourceUnregistered(skillSource);
+        }
+        this._skillSourceMap.clear();
         this._battleFrameTimer.cancelAll();
         if (this._isPauseListenerRegistered) {
             app.notification.off(AppEventType.GAME_PAUSE, this._onGamePause, this);
@@ -366,6 +410,9 @@ export class BattleSkillSystem extends BaseWindow {
                 }
             } else {
                 if (skillSource.skillRuntime.specialSkillId > 0) {
+                    if (!this.canSpecialProjectileCastWithoutTarget(skillSource)) {
+                        return;
+                    }
                     castResult = this._skillCastResolver.buildSelfCastResult(skillSource);
                 } else {
                     castResult = this.buildProjectileNoTargetCastResult(skillSource);
@@ -501,6 +548,81 @@ export class BattleSkillSystem extends BaseWindow {
             return null;
         }
         return specialProjectileExecutor;
+    }
+
+    /** 技能来源注册后，触发特殊投射物常驻表现 */
+    private invokeSpecialProjectileSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        if (specialSkillRuntime === null) {
+            return;
+        }
+
+        const specialProjectileExecutor = this.getSpecialProjectileExecutor(skillSource);
+        if (specialProjectileExecutor === null) {
+            return;
+        }
+        if (specialProjectileExecutor.onSkillSourceRegistered === undefined) {
+            return;
+        }
+
+        specialProjectileExecutor.onSkillSourceRegistered(skillSource, specialSkillRuntime).catch((error) => {
+            console.warn(
+                `[BattleSkillSystem] 特殊投射物注册表现执行失败: skillId=${skillSource.skillRuntime.skillId}, scriptName=${specialSkillRuntime.scriptName}`,
+                error,
+            );
+        });
+    }
+
+    /** 技能来源注销前，触发特殊投射物常驻表现清理 */
+    private invokeSpecialProjectileSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        if (specialSkillRuntime === null) {
+            return;
+        }
+
+        const specialProjectileExecutor = this.getSpecialProjectileExecutor(skillSource);
+        if (specialProjectileExecutor === null) {
+            return;
+        }
+        if (specialProjectileExecutor.onSkillSourceUnregistered === undefined) {
+            return;
+        }
+
+        specialProjectileExecutor.onSkillSourceUnregistered(skillSource, specialSkillRuntime);
+    }
+
+    /** 判断技能注册后是否应该先进入冷却 */
+    private shouldSkillStartCooldownOnRegister(skillSource: BattleSkillSourceRuntime) {
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        if (specialSkillRuntime === null) {
+            return false;
+        }
+
+        const specialProjectileExecutor = this.getSpecialProjectileExecutor(skillSource);
+        if (specialProjectileExecutor === null) {
+            return false;
+        }
+        if (specialProjectileExecutor.shouldStartCooldownOnRegister === undefined) {
+            return false;
+        }
+        return specialProjectileExecutor.shouldStartCooldownOnRegister(skillSource, specialSkillRuntime);
+    }
+
+    /** 判断特殊投射物在无目标时是否允许继续释放 */
+    private canSpecialProjectileCastWithoutTarget(skillSource: BattleSkillSourceRuntime) {
+        const specialSkillRuntime = this.getSkillSpecialRuntime(skillSource);
+        if (specialSkillRuntime === null) {
+            return true;
+        }
+
+        const specialProjectileExecutor = this.getSpecialProjectileExecutor(skillSource);
+        if (specialProjectileExecutor === null) {
+            return true;
+        }
+        if (specialProjectileExecutor.canCastWithoutTarget === undefined) {
+            return true;
+        }
+        return specialProjectileExecutor.canCastWithoutTarget(skillSource, specialSkillRuntime);
     }
 
     /** 获取技能特殊运行时数据 */

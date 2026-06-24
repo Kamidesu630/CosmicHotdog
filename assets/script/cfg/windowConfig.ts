@@ -150,7 +150,6 @@ export class WindowConfig {
             prefabPath:"prefab/window/battlePrepWindow",
             bundleName:"battlePrepWindow",
             script:BattlePrepWindow,
-            isPopUpAnim:true,
         })
     }
 }
