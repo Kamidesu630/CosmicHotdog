@@ -486,14 +486,8 @@ export class EntrySelectWindow extends BaseWindow {
 
         /** 武器对比行文本列表 */
         const compareLineTextList: string[] = [];
-        for (let i = 0; i < compareItemTextList.length; i += 2) {
-            const leftText = compareItemTextList[i];
-            const rightText = compareItemTextList[i + 1];
-            if (rightText === undefined) {
-                compareLineTextList.push(`<b>${leftText}</b>`);
-                continue;
-            }
-            compareLineTextList.push(`<b>${leftText}  ${rightText}</b>`);
+        for (let i = 0; i < compareItemTextList.length; i++) {
+            compareLineTextList.push(`<b>${compareItemTextList[i]}</b>`);
         }
         return compareLineTextList.join('\n');
     }

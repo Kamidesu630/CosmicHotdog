@@ -943,7 +943,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -38.429,
+      "y": -30.036,
       "z": 0
     },
     "_lrot": {
@@ -984,7 +984,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 170,
-      "height": 54.239999999999995
+      "height": 102.24
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1010,9 +1010,9 @@
       "__id__": 40
     },
     "_lineHeight": 24,
-    "_string": "冷却:5→6  伤害:5→6\n飞弹:5→6  弹射:5→6",
+    "_string": "冷却:5→6 \n伤害:5→6\n飞弹:5→6 \n弹射:5→6",
     "_horizontalAlign": 1,
-    "_verticalAlign": 0,
+    "_verticalAlign": 1,
     "_fontSize": 15,
     "_fontColor": {
       "__type__": "cc.Color",
