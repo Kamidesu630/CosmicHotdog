@@ -1,0 +1,526 @@
+import { _decorator, Vec2, Vec3 } from 'cc';
+import { BaseWindow } from '../../../framework/base/baseWindow';
+
+const { ccclass } = _decorator;
+
+/** 多边形边缓存 */
+interface PlayerCollisionEdge {
+    /** 边起点 X */
+    startX: number;
+    /** 边起点 Y */
+    startY: number;
+    /** 边终点 X */
+    endX: number;
+    /** 边终点 Y */
+    endY: number;
+    /** 外法线 X */
+    normalX: number;
+    /** 外法线 Y */
+    normalY: number;
+}
+
+/** 障碍缓存 */
+interface PlayerCollisionObstacle {
+    /** 障碍来源 ID */
+    sourceId: string;
+    /** 世界坐标多边形点列表 */
+    worldPoints: Vec2[];
+    /** 边缓存 */
+    edgeList: PlayerCollisionEdge[];
+    /** 包围盒最小 X */
+    minX: number;
+    /** 包围盒最大 X */
+    maxX: number;
+    /** 包围盒最小 Y */
+    minY: number;
+    /** 包围盒最大 Y */
+    maxY: number;
+}
+
+/** 碰撞结果缓存 */
+interface PlayerCollisionHitResult {
+    /** 是否命中 */
+    hit: boolean;
+    /** 碰撞法线 X */
+    normalX: number;
+    /** 碰撞法线 Y */
+    normalY: number;
+    /** 穿透深度 */
+    penetration: number;
+}
+
+@ccclass('PlayerCollisionSystem')
+export class PlayerCollisionSystem extends BaseWindow {
+    /** 地图半宽 */
+    private _halfMapWidth: number = 0;
+    /** 地图半高 */
+    private _halfMapHeight: number = 0;
+
+    /** 玩家障碍缓存表 */
+    private _obstacleMap: Map<string, PlayerCollisionObstacle> = new Map<string, PlayerCollisionObstacle>();
+    /** 玩家障碍顺序列表 */
+    private _obstacleList: PlayerCollisionObstacle[] = [];
+
+    /** 单次解算最大迭代次数 */
+    private _maxResolveIteration: number = 3;
+    /** 命中结果缓存 */
+    private _hitResult: PlayerCollisionHitResult = { hit: false, normalX: 0, normalY: 0, penetration: 0 };
+    /** 剩余位移缓存 */
+    private _remainingOffset: Vec3 = new Vec3();
+    /** 候选位置缓存 */
+    private _candidatePosition: Vec3 = new Vec3();
+    /** 修正位置缓存 */
+    private _resolvedPosition: Vec3 = new Vec3();
+    /** 最近点缓存 */
+    private _closestPointCache: Vec2 = new Vec2();
+
+    constructor() {
+        super();
+    }
+
+    public initUI(data?: unknown): void {
+        super.initUI();
+        this.addListener();
+    }
+
+    public addListener(): void {
+    }
+
+    /** 初始化地图矩形边界 */
+    public initMapBounds(mapWidth: number, mapHeight: number): void {
+        this._halfMapWidth = mapWidth * 0.5;
+        this._halfMapHeight = mapHeight * 0.5;
+    }
+
+    /** 注册或更新玩家碰撞障碍 */
+    public registerObstacle(sourceId: string, worldPoints: Vec2[]): void {
+        const obstacle = this._buildObstacle(sourceId, worldPoints);
+        const oldObstacle = this._obstacleMap.get(sourceId);
+        if (oldObstacle !== undefined) {
+            const oldIndex = this._obstacleList.indexOf(oldObstacle);
+            if (oldIndex >= 0) {
+                this._obstacleList[oldIndex] = obstacle;
+            }
+            this._obstacleMap.set(sourceId, obstacle);
+            return;
+        }
+
+        this._obstacleMap.set(sourceId, obstacle);
+        this._obstacleList.push(obstacle);
+    }
+
+    /** 移除玩家碰撞障碍 */
+    public unregisterObstacle(sourceId: string): void {
+        const obstacle = this._obstacleMap.get(sourceId);
+        if (obstacle === undefined) {
+            return;
+        }
+
+        const index = this._obstacleList.indexOf(obstacle);
+        if (index >= 0) {
+            this._obstacleList.splice(index, 1);
+        }
+        this._obstacleMap.delete(sourceId);
+    }
+
+    /** 清空全部玩家碰撞障碍 */
+    public clearObstacle(): void {
+        this._obstacleMap.clear();
+        this._obstacleList.length = 0;
+    }
+
+    /** 解析玩家世界坐标移动并保留切向速度 */
+    public resolveWorldMovement(currentWorldPos: Vec3, desiredWorldPos: Vec3, radius: number, outWorldPos: Vec3): Vec3 {
+        this._remainingOffset.set(
+            desiredWorldPos.x - currentWorldPos.x,
+            desiredWorldPos.y - currentWorldPos.y,
+            0
+        );
+        this._resolvedPosition.set(currentWorldPos);
+
+        for (let i = 0; i < this._maxResolveIteration; i++) {
+            if (this._remainingOffset.lengthSqr() <= 0.000001) {
+                break;
+            }
+
+            this._candidatePosition.set(
+                this._resolvedPosition.x + this._remainingOffset.x,
+                this._resolvedPosition.y + this._remainingOffset.y,
+                currentWorldPos.z
+            );
+            this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
+
+            this._findCollision(this._resolvedPosition, this._candidatePosition, radius, this._hitResult);
+            if (!this._hitResult.hit) {
+                this._resolvedPosition.set(this._candidatePosition);
+                break;
+            }
+
+            this._candidatePosition.x += this._hitResult.normalX * this._hitResult.penetration;
+            this._candidatePosition.y += this._hitResult.normalY * this._hitResult.penetration;
+            this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
+            this._resolvedPosition.set(this._candidatePosition);
+
+            this._remainingOffset.set(
+                desiredWorldPos.x - this._resolvedPosition.x,
+                desiredWorldPos.y - this._resolvedPosition.y,
+                0
+            );
+
+            /** 剩余位移在法线方向上的速度分量 */
+            const normalVelocity = this._remainingOffset.x * this._hitResult.normalX + this._remainingOffset.y * this._hitResult.normalY;
+            if (normalVelocity >= 0) {
+                continue;
+            }
+
+            this._remainingOffset.x -= this._hitResult.normalX * normalVelocity;
+            this._remainingOffset.y -= this._hitResult.normalY * normalVelocity;
+        }
+
+        outWorldPos.set(this._resolvedPosition);
+        outWorldPos.z = currentWorldPos.z;
+        return outWorldPos;
+    }
+
+    /** 构建障碍缓存 */
+    private _buildObstacle(sourceId: string, worldPoints: Vec2[]): PlayerCollisionObstacle {
+        /** 顶点拷贝列表 */
+        const pointList: Vec2[] = new Array<Vec2>(worldPoints.length);
+        /** 包围盒最小 X */
+        let minX = worldPoints[0].x;
+        /** 包围盒最大 X */
+        let maxX = worldPoints[0].x;
+        /** 包围盒最小 Y */
+        let minY = worldPoints[0].y;
+        /** 包围盒最大 Y */
+        let maxY = worldPoints[0].y;
+        /** 多边形有向面积 */
+        let signedArea = 0;
+        for (let i = 0; i < worldPoints.length; i++) {
+            /** 当前顶点 */
+            const point = worldPoints[i];
+            pointList[i] = new Vec2(point.x, point.y);
+            if (point.x < minX) {
+                minX = point.x;
+            }
+            if (point.x > maxX) {
+                maxX = point.x;
+            }
+            if (point.y < minY) {
+                minY = point.y;
+            }
+            if (point.y > maxY) {
+                maxY = point.y;
+            }
+
+            /** 下一个顶点 */
+            const nextPoint = worldPoints[(i + 1) % worldPoints.length];
+            signedArea += point.x * nextPoint.y - nextPoint.x * point.y;
+        }
+
+        /** 是否为逆时针顶点序 */
+        const isCounterClockwise = signedArea > 0;
+        /** 边缓存列表 */
+        const edgeList: PlayerCollisionEdge[] = new Array<PlayerCollisionEdge>(worldPoints.length);
+        for (let i = 0; i < worldPoints.length; i++) {
+            /** 当前顶点 */
+            const start = pointList[i];
+            /** 下一顶点 */
+            const end = pointList[(i + 1) % pointList.length];
+            /** 边向量 X */
+            const edgeX = end.x - start.x;
+            /** 边向量 Y */
+            const edgeY = end.y - start.y;
+            /** 外法线原始 X */
+            let normalX = isCounterClockwise ? edgeY : -edgeY;
+            /** 外法线原始 Y */
+            let normalY = isCounterClockwise ? -edgeX : edgeX;
+            /** 外法线长度 */
+            const normalLength = Math.sqrt(normalX * normalX + normalY * normalY);
+            if (normalLength > 0.000001) {
+                normalX /= normalLength;
+                normalY /= normalLength;
+            } else {
+                normalX = 0;
+                normalY = 0;
+            }
+
+            edgeList[i] = {
+                startX: start.x,
+                startY: start.y,
+                endX: end.x,
+                endY: end.y,
+                normalX: normalX,
+                normalY: normalY,
+            };
+        }
+
+        return {
+            sourceId: sourceId,
+            worldPoints: pointList,
+            edgeList: edgeList,
+            minX: minX,
+            maxX: maxX,
+            minY: minY,
+            maxY: maxY,
+        };
+    }
+
+    /** 将世界坐标夹到地图矩形边界内 */
+    private _clampInsideMapBounds(worldPos: Vec3, radius: number, outWorldPos: Vec3): void {
+        /** 左边界 */
+        const minX = -this._halfMapWidth + radius;
+        /** 右边界 */
+        const maxX = this._halfMapWidth - radius;
+        /** 下边界 */
+        const minY = -this._halfMapHeight + radius;
+        /** 上边界 */
+        const maxY = this._halfMapHeight - radius;
+
+        let clampedX = worldPos.x;
+        if (minX <= maxX) {
+            if (clampedX < minX) {
+                clampedX = minX;
+            } else if (clampedX > maxX) {
+                clampedX = maxX;
+            }
+        } else {
+            clampedX = 0;
+        }
+
+        let clampedY = worldPos.y;
+        if (minY <= maxY) {
+            if (clampedY < minY) {
+                clampedY = minY;
+            } else if (clampedY > maxY) {
+                clampedY = maxY;
+            }
+        } else {
+            clampedY = 0;
+        }
+
+        outWorldPos.set(clampedX, clampedY, worldPos.z);
+    }
+
+    /** 查找候选位置是否压入障碍 */
+    private _findCollision(fromWorldPos: Vec3, candidateWorldPos: Vec3, radius: number, outHitResult: PlayerCollisionHitResult): void {
+        outHitResult.hit = false;
+        outHitResult.normalX = 0;
+        outHitResult.normalY = 0;
+        outHitResult.penetration = 0;
+
+        /** 扫掠包围盒最小 X */
+        const sweepMinX = Math.min(fromWorldPos.x, candidateWorldPos.x) - radius;
+        /** 扫掠包围盒最大 X */
+        const sweepMaxX = Math.max(fromWorldPos.x, candidateWorldPos.x) + radius;
+        /** 扫掠包围盒最小 Y */
+        const sweepMinY = Math.min(fromWorldPos.y, candidateWorldPos.y) - radius;
+        /** 扫掠包围盒最大 Y */
+        const sweepMaxY = Math.max(fromWorldPos.y, candidateWorldPos.y) + radius;
+
+        for (let i = 0; i < this._obstacleList.length; i++) {
+            /** 当前障碍 */
+            const obstacle = this._obstacleList[i];
+            if (!this._isAabbOverlap(sweepMinX, sweepMaxX, sweepMinY, sweepMaxY, obstacle)) {
+                continue;
+            }
+
+            this._tryResolveCircleVsPolygon(candidateWorldPos.x, candidateWorldPos.y, radius, obstacle, outHitResult);
+        }
+    }
+
+    /** 判断扫掠包围盒是否和障碍包围盒相交 */
+    private _isAabbOverlap(
+        minX: number,
+        maxX: number,
+        minY: number,
+        maxY: number,
+        obstacle: PlayerCollisionObstacle
+    ): boolean {
+        if (maxX < obstacle.minX) {
+            return false;
+        }
+        if (minX > obstacle.maxX) {
+            return false;
+        }
+        if (maxY < obstacle.minY) {
+            return false;
+        }
+        if (minY > obstacle.maxY) {
+            return false;
+        }
+        return true;
+    }
+
+    /** 计算圆形与多边形的穿透信息 */
+    private _tryResolveCircleVsPolygon(
+        centerX: number,
+        centerY: number,
+        radius: number,
+        obstacle: PlayerCollisionObstacle,
+        outHitResult: PlayerCollisionHitResult
+    ): void {
+        /** 是否在多边形内部 */
+        const insidePolygon = this._isPointInsidePolygon(centerX, centerY, obstacle.worldPoints);
+        /** 最近边距离平方 */
+        let nearestDistanceSq = 2147483647;
+        /** 最近边索引 */
+        let nearestEdgeIndex = -1;
+        /** 最近点 X */
+        let nearestPointX = 0;
+        /** 最近点 Y */
+        let nearestPointY = 0;
+
+        for (let i = 0; i < obstacle.edgeList.length; i++) {
+            /** 当前边 */
+            const edge = obstacle.edgeList[i];
+            this._getClosestPointOnSegment(centerX, centerY, edge.startX, edge.startY, edge.endX, edge.endY, this._closestPointCache);
+            /** 与当前边最近点的 X 偏移 */
+            const deltaX = centerX - this._closestPointCache.x;
+            /** 与当前边最近点的 Y 偏移 */
+            const deltaY = centerY - this._closestPointCache.y;
+            /** 当前距离平方 */
+            const distanceSq = deltaX * deltaX + deltaY * deltaY;
+            if (distanceSq >= nearestDistanceSq) {
+                continue;
+            }
+
+            nearestDistanceSq = distanceSq;
+            nearestEdgeIndex = i;
+            nearestPointX = this._closestPointCache.x;
+            nearestPointY = this._closestPointCache.y;
+        }
+
+        if (nearestEdgeIndex < 0) {
+            return;
+        }
+
+        /** 最近边 */
+        const nearestEdge = obstacle.edgeList[nearestEdgeIndex];
+        /** 最近距离 */
+        const nearestDistance = Math.sqrt(nearestDistanceSq);
+        /** 当前法线 X */
+        let normalX = nearestEdge.normalX;
+        /** 当前法线 Y */
+        let normalY = nearestEdge.normalY;
+        /** 当前穿透深度 */
+        let penetration = 0;
+
+        if (insidePolygon) {
+            penetration = radius + nearestDistance;
+        } else {
+            if (nearestDistance >= radius) {
+                return;
+            }
+            penetration = radius - nearestDistance;
+            if (nearestDistance > 0.000001) {
+                normalX = (centerX - nearestPointX) / nearestDistance;
+                normalY = (centerY - nearestPointY) / nearestDistance;
+            }
+        }
+
+        if (!outHitResult.hit || penetration > outHitResult.penetration) {
+            outHitResult.hit = true;
+            outHitResult.normalX = normalX;
+            outHitResult.normalY = normalY;
+            outHitResult.penetration = penetration + 0.001;
+        }
+    }
+
+    /** 计算点到线段的最近点 */
+    private _getClosestPointOnSegment(
+        pointX: number,
+        pointY: number,
+        startX: number,
+        startY: number,
+        endX: number,
+        endY: number,
+        outPoint: Vec2
+    ): void {
+        /** 线段向量 X */
+        const segmentX = endX - startX;
+        /** 线段向量 Y */
+        const segmentY = endY - startY;
+        /** 点相对起点向量 X */
+        const pointOffsetX = pointX - startX;
+        /** 点相对起点向量 Y */
+        const pointOffsetY = pointY - startY;
+        /** 线段长度平方 */
+        const segmentLengthSq = segmentX * segmentX + segmentY * segmentY;
+        if (segmentLengthSq <= 0.000001) {
+            outPoint.set(startX, startY);
+            return;
+        }
+
+        /** 在线段上的投影参数 */
+        let projection = (pointOffsetX * segmentX + pointOffsetY * segmentY) / segmentLengthSq;
+        if (projection < 0) {
+            projection = 0;
+        } else if (projection > 1) {
+            projection = 1;
+        }
+
+        outPoint.set(
+            startX + segmentX * projection,
+            startY + segmentY * projection
+        );
+    }
+
+    /** 射线法判断点是否位于多边形内 */
+    private _isPointInsidePolygon(pointX: number, pointY: number, polygonPoints: Vec2[]): boolean {
+        /** 是否位于多边形内部 */
+        let inside = false;
+        for (let i = 0, j = polygonPoints.length - 1; i < polygonPoints.length; j = i++) {
+            /** 当前顶点 */
+            const pointI = polygonPoints[i];
+            /** 上一个顶点 */
+            const pointJ = polygonPoints[j];
+            if (this._isPointOnSegment(pointX, pointY, pointJ.x, pointJ.y, pointI.x, pointI.y)) {
+                return true;
+            }
+
+            const hasCross = (pointI.y > pointY) !== (pointJ.y > pointY);
+            if (!hasCross) {
+                continue;
+            }
+
+            const crossX = (pointJ.x - pointI.x) * (pointY - pointI.y) / (pointJ.y - pointI.y) + pointI.x;
+            if (pointX < crossX) {
+                inside = !inside;
+            }
+        }
+        return inside;
+    }
+
+    /** 判断点是否在线段上 */
+    private _isPointOnSegment(
+        pointX: number,
+        pointY: number,
+        startX: number,
+        startY: number,
+        endX: number,
+        endY: number
+    ): boolean {
+        /** 叉积结果 */
+        const cross = (endX - startX) * (pointY - startY) - (endY - startY) * (pointX - startX);
+        if (Math.abs(cross) > 0.0001) {
+            return false;
+        }
+
+        /** 线段最小 X */
+        const minX = Math.min(startX, endX);
+        /** 线段最大 X */
+        const maxX = Math.max(startX, endX);
+        /** 线段最小 Y */
+        const minY = Math.min(startY, endY);
+        /** 线段最大 Y */
+        const maxY = Math.max(startY, endY);
+        if (pointX < minX || pointX > maxX) {
+            return false;
+        }
+        if (pointY < minY || pointY > maxY) {
+            return false;
+        }
+        return true;
+    }
+}

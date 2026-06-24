@@ -5,6 +5,7 @@ import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem/ba
 import { BattleItemSystem } from "../game/battle/systems/battleItemSystem";
 import { BattleSkillSystem } from "../game/battle/systems/battleSkillSystem/battleSkillSystem";
 import { DropRegistrySystem } from "../game/battle/systems/dropRegistrySystem";
+import { PlayerCollisionSystem } from "../game/battle/systems/playerCollisionSystem";
 import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
 import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
 import { HeroStats } from "../game/entity/hero/heroStats";
@@ -128,6 +129,17 @@ export class CombatData{
     /** 获取寻路系统 */
     public get mapPathfindingSystems():PathfindingSystems{
         return this._mapPathfindingSystems;
+    }
+
+    /** 玩家碰撞系统 */
+    private _playerCollisionSystem: PlayerCollisionSystem = null;
+    /** 设置玩家碰撞系统 */
+    public set playerCollisionSystem(val: PlayerCollisionSystem) {
+        this._playerCollisionSystem = val;
+    }
+    /** 获取玩家碰撞系统 */
+    public get playerCollisionSystem(): PlayerCollisionSystem {
+        return this._playerCollisionSystem;
     }
 
     /** 单位注册系统 */

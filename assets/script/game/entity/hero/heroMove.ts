@@ -29,8 +29,14 @@ export class HeroMove extends BaseWindow {
 
     /** 玩家世界坐标缓存，避免重复创建 Vec3 */
     private _heroWorldPosition: Vec3 = new Vec3();
+    /** 玩家当前本地坐标对应世界坐标缓存 */
+    private _currentWorldPosition: Vec3 = new Vec3();
     /** 候选本地坐标对应的世界坐标缓存 */
     private _candidateWorldPosition: Vec3 = new Vec3();
+    /** 玩家碰撞修正后的世界坐标缓存 */
+    private _resolvedWorldPosition: Vec3 = new Vec3();
+    /** 玩家碰撞修正后的本地坐标缓存 */
+    private _resolvedLocalPosition: Vec3 = new Vec3();
     /** 地图边界裁剪后的世界坐标缓存 */
     private _clampedWorldPosition: Vec3 = new Vec3();
     /** 地图边界裁剪后的本地坐标缓存 */
@@ -144,6 +150,11 @@ export class HeroMove extends BaseWindow {
         const currentPos = this.node.getPosition();
 
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        const playerCollisionSystem = app.combatData.playerCollisionSystem;
+        if (playerCollisionSystem) {
+            this._moveWithPlayerCollision(currentPos, this._moveOffsetCache);
+            return;
+        }
         if (pathfindingSystems) {
             this._moveWithDiamondSlide(currentPos, this._moveOffsetCache);
             return;
@@ -173,6 +184,57 @@ export class HeroMove extends BaseWindow {
             worldPos = localPos.clone();
         }
         return pathfindingSystems.isWalkableWorldWithRadius(worldPos, this.heroStatsScript.size);
+    }
+
+    /** 使用玩家几何碰撞系统执行平滑滑墙 */
+    private _moveWithPlayerCollision(startPos: Vec3, totalOffset: Vec3) {
+        /** 本帧总位移长度 */
+        const moveDistance = totalOffset.length();
+        /** 分步次数，避免单步穿入过深导致贴边抖动 */
+        const stepCount = Math.max(1, Math.ceil(moveDistance / this._maxMoveStepDistance));
+
+        Vec3.copy(this._desiredPosCache, startPos);
+        Vec3.multiplyScalar(this._stepOffsetCache, totalOffset, 1 / stepCount);
+
+        for (let i = 0; i < stepCount; i++) {
+            this._resolveOneStepByPlayerCollision(this._desiredPosCache, this._stepOffsetCache);
+        }
+
+        if (this._desiredPosCache.x === startPos.x && this._desiredPosCache.y === startPos.y) {
+            return;
+        }
+        this._applyHeroPosition(this._desiredPosCache);
+    }
+
+    /** 使用玩家碰撞系统解析单个子步位移 */
+    private _resolveOneStepByPlayerCollision(currentLocalPos: Vec3, stepOffset: Vec3) {
+        /** 玩家碰撞系统实例 */
+        const playerCollisionSystem = app.combatData.playerCollisionSystem;
+        const parent = this.node.parent;
+        if (parent) {
+            Vec3.transformMat4(this._currentWorldPosition, currentLocalPos, parent.worldMatrix);
+        } else {
+            this._currentWorldPosition.set(currentLocalPos);
+        }
+
+        this._candidateWorldPosition.set(
+            this._currentWorldPosition.x + stepOffset.x,
+            this._currentWorldPosition.y + stepOffset.y,
+            this._currentWorldPosition.z
+        );
+        playerCollisionSystem.resolveWorldMovement(
+            this._currentWorldPosition,
+            this._candidateWorldPosition,
+            this.heroStatsScript.size,
+            this._resolvedWorldPosition
+        );
+
+        if (parent) {
+            parent.inverseTransformPoint(this._resolvedLocalPosition, this._resolvedWorldPosition);
+        } else {
+            this._resolvedLocalPosition.set(this._resolvedWorldPosition);
+        }
+        Vec3.copy(currentLocalPos, this._resolvedLocalPosition);
     }
 
     /** 应用玩家位置并同步到单位注册表缓存 */
@@ -305,5 +367,4 @@ export class HeroMove extends BaseWindow {
 
 
 }
-
 

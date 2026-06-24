@@ -12,6 +12,7 @@ import { EnemySpawnSystems } from './spawn/enemySpawnSystems';
 import { BuildingController, BuildingData, BuildingInitParams } from '../../entity/building/buildingController';
 import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
+import { PlayerCollisionSystem } from './playerCollisionSystem';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -66,6 +67,7 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleItemSystem();
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems();
+        this.initPlayerCollisionSystem(mapNode);
         this.initMapTerrainWalkableArea(mapNode);
         await this.initHero();
         await this.loadObjectPool();
@@ -346,6 +348,18 @@ export class MapInitSystems extends BaseWindow {
         // script.showDebugGrid();
     }
 
+    /** 初始化玩家几何碰撞系统 */
+    public initPlayerCollisionSystem(mapNode: Node): void {
+        /** 地图变换组件 */
+        const uiTransform = mapNode.getComponent(UITransform);
+        /** 玩家碰撞系统实例 */
+        const script = this.node.addComponent(PlayerCollisionSystem);
+        app.combatData.playerCollisionSystem = script;
+        script.initUI();
+        script.initMapBounds(uiTransform.width, uiTransform.height);
+        script.clearObstacle();
+    }
+
     /**
      * 初始化地图地形禁行区域
      * 规则：
@@ -362,12 +376,15 @@ export class MapInitSystems extends BaseWindow {
 
         /** 寻路系统实例 */
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        /** 玩家碰撞系统实例 */
+        const playerCollisionSystem = app.combatData.playerCollisionSystem;
         for (let i = 0; i < polygonColliderList.length; i++) {
             /** 当前地图区域碰撞器 */
             const polygonCollider = polygonColliderList[i];
             /** 当前区域世界坐标多边形 */
             const worldPoints = this._collectPolygonWorldPoints(polygonCollider);
             pathfindingSystems.setStaticBlockedByWorldPolygon(worldPoints, true, false);
+            playerCollisionSystem.registerObstacle(`mapTerrain_${polygonCollider.uuid}`, worldPoints);
         }
     }
 
@@ -455,9 +472,8 @@ export class MapInitSystems extends BaseWindow {
             buildingNode.setRotation(marker.node.rotation);
             buildingNode.setScale(marker.node.scale);
             buildingNode.name = marker.node.name;
-            /** 当前建筑静态占地来源ID */
-            const staticBlockSourceId = `building_${buildingNode.uuid}`;
-            this._registerBuildingBlockedArea(buildingNode, staticBlockSourceId);
+            /** 当前建筑静态占地来源ID列表 */
+            const staticBlockSourceIdList = this._registerBuildingBlockedArea(buildingNode);
 
             /** 当前建筑控制器 */
             const buildingController = buildingNode.addComponent(BuildingController);
@@ -465,22 +481,34 @@ export class MapInitSystems extends BaseWindow {
             const initParams: BuildingInitParams = {
                 marker,
                 buildingId,
-                staticBlockSourceId,
+                staticBlockSourceIdList,
             };
             buildingController.initUI(initParams);
         }
     }
 
     /** 注册建筑占地区域到寻路系统 */
-    private _registerBuildingBlockedArea(buildingNode: Node, staticBlockSourceId: string): void {
-        /** 当前建筑碰撞器 */
-        const polygonCollider = buildingNode.getComponent(PolygonCollider2D);
-        if (!polygonCollider) {
+    private _registerBuildingBlockedArea(buildingNode: Node): string[] {
+        /** 当前建筑全部碰撞器 */
+        const polygonColliderList = buildingNode.getComponents(PolygonCollider2D);
+        if (polygonColliderList.length <= 0) {
             throw new Error(`[MapInitSystems] 建筑缺少 PolygonCollider2D，node=${buildingNode.name}`);
         }
-        /** 世界坐标多边形点列表 */
-        const worldPoints = this._collectPolygonWorldPoints(polygonCollider);
-        app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, staticBlockSourceId);
+
+        /** 建筑静态占地来源ID列表 */
+        const staticBlockSourceIdList: string[] = new Array<string>(polygonColliderList.length);
+        for (let i = 0; i < polygonColliderList.length; i++) {
+            /** 当前建筑碰撞器 */
+            const polygonCollider = polygonColliderList[i];
+            /** 当前静态占地来源ID */
+            const staticBlockSourceId = `building_${buildingNode.uuid}_${polygonCollider.uuid}`;
+            /** 世界坐标多边形点列表 */
+            const worldPoints = this._collectPolygonWorldPoints(polygonCollider);
+            app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, staticBlockSourceId);
+            app.combatData.playerCollisionSystem.registerObstacle(staticBlockSourceId, worldPoints);
+            staticBlockSourceIdList[i] = staticBlockSourceId;
+        }
+        return staticBlockSourceIdList;
     }
 
     /** 采集碰撞器世界坐标多边形 */

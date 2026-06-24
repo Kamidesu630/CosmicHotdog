@@ -78,8 +78,8 @@ export interface BuildingInitParams {
     marker: BuildingMarker;
     /** 建筑ID */
     buildingId: number;
-    /** 寻路静态占地来源ID */
-    staticBlockSourceId: string;
+    /** 寻路静态占地来源ID列表 */
+    staticBlockSourceIdList: string[];
 }
 
 @ccclass('BuildingController')
@@ -94,8 +94,8 @@ export class BuildingController extends BaseWindow {
     public buildingData: BuildingData = null;
     /** 建筑标记组件 */
     public buildingMarker: BuildingMarker = null;
-    /** 寻路静态占地来源ID */
-    public staticBlockSourceId: string = '';
+    /** 寻路静态占地来源ID列表 */
+    public staticBlockSourceIdList: string[] = [];
     /** 是否已清理建筑占地 */
     private _hasClearedStaticBlock: boolean = false;
     /** 建筑单位编号 */
@@ -128,7 +128,7 @@ export class BuildingController extends BaseWindow {
 
         this.buildingId = buildingId;
         this.buildingMarker = data.marker;
-        this.staticBlockSourceId = data.staticBlockSourceId;
+        this.staticBlockSourceIdList = data.staticBlockSourceIdList;
         this.buildingData = {
             ...buildingData,
             buildingType: buildingData.type as BuildingType,
@@ -163,7 +163,12 @@ export class BuildingController extends BaseWindow {
         if (this._hasClearedStaticBlock) {
             return;
         }
-        app.combatData.mapPathfindingSystems.removeStaticBlockBySource(this.staticBlockSourceId);
+        for (let i = 0; i < this.staticBlockSourceIdList.length; i++) {
+            /** 当前静态占地来源ID */
+            const staticBlockSourceId = this.staticBlockSourceIdList[i];
+            app.combatData.mapPathfindingSystems.removeStaticBlockBySource(staticBlockSourceId);
+            app.combatData.playerCollisionSystem.unregisterObstacle(staticBlockSourceId);
+        }
         this._hasClearedStaticBlock = true;
     }
 
