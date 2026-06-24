@@ -58,7 +58,7 @@ export class HeroMove extends BaseWindow {
 
     constructor(){
         super();
-        this.views["heroAnim"] = null;
+        this.views["root"] = null;
     }
 
     public initUI(data?: any) {
@@ -114,7 +114,7 @@ export class HeroMove extends BaseWindow {
      */
     public executeMove(deltaTime: number, moveDir: Vec3) {
         const moveDirX = moveDir.x;
-        const hero = this.views["heroAnim"];
+        const hero = this.views["root"];
         const heroScale = hero.getScale();
         if(moveDirX < 0){
             hero.setScale(new Vec3(-(Math.abs(heroScale.x)), heroScale.y, heroScale.z));
