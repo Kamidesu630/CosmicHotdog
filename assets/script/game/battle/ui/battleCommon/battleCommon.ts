@@ -51,6 +51,8 @@ export class BattleCommon extends BaseWindow {
         this.views['battleTime'] = null;
         this.views['waringTime'] = null;
         this.views['stopBtn'] = null;
+
+        this.views['Button'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -71,6 +73,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
+        this.bindClickEvent(this.views['Button'], this.victory,true);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this._skillPanel.init();
@@ -205,5 +208,10 @@ export class BattleCommon extends BaseWindow {
             pauseGame: true,
             resumeGameOnClose: true,
         });
+    }
+
+    /**直接胜利*/
+    public victory() {
+        app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
     }
 }

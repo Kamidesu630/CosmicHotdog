@@ -77,6 +77,6 @@ export class GameView extends BaseView {
     /** 统一处理胜利结算界面 */
     private onGameVictory() {
         app.commonModel.gameStatus = false;
-        void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_WINDOW);
+        void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
 }

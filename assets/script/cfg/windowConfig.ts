@@ -9,6 +9,7 @@ import { SettingWindow } from "../game/window/settingWindow";
 import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
 import { StartWindow } from "../game/window/startWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
+import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
 
 
@@ -134,7 +135,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/victoryWindow",
             bundleName:"victoryWindow",
             script:VictoryWindow,
-            isPopUpAnim:true,
+            isBottomAnimation:true,
         })
         // 商店升级界面
         this.addConfig({
@@ -150,6 +151,13 @@ export class WindowConfig {
             prefabPath:"prefab/window/battlePrepWindow",
             bundleName:"battlePrepWindow",
             script:BattlePrepWindow,
+        })
+        // 胜利过渡界面窗口
+        this.addConfig({
+            eventName:AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
+            prefabPath:"prefab/window/victoryAnim",
+            bundleName:"victoryWindow",
+            script:VictoryAnimWindow,
         })
     }
 }
