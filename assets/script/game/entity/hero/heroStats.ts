@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node } from 'cc';
+import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { EntryLevelRuntime } from '../../../cfg/entryRuntimeData';
@@ -79,6 +79,9 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 英雄武器技能等级索引 */
     private _weaponSkillLevelMap: Map<number, number> = new Map();
+
+    /** 玩家死亡世界坐标缓存 */
+    private _heroDeathWorldPosition: Vec3 = new Vec3();
 
 
     constructor() {
@@ -524,6 +527,8 @@ export class HeroStats extends BattleAttributeStats {
             return;
         }
         this._isDead = true;
+        this.node.getWorldPosition(this._heroDeathWorldPosition);
+        app.combatData.heroDeathWorldPosition = this._heroDeathWorldPosition;
         app.combatData.gameOverReason = GameOverReason.HERO_DEAD;
         app.commonModel.gameStatus = false;
         app.notification.emit(AppEventType.GAME_OVER_EVENT);

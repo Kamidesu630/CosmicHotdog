@@ -1,8 +1,9 @@
-import { _decorator, Label, RichText } from 'cc';
+import { _decorator, Label, RichText, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { GameOverReason } from '../../model/combatData';
+import { HeroController } from '../entity/hero/heroController';
 
 const { ccclass } = _decorator;
 
@@ -45,6 +46,14 @@ export class OverWindow extends BaseWindow {
 
     /** 复活角色 */
     private reviveHero() {
+        /** 最近复活点世界坐标 */
+        const respawnWorldPosition = this.findNearestRespawnWorldPosition();
+        /** 当前英雄控制器 */
+        const heroController = app.combatData.heroData.node.getComponent(HeroController);
+        if (!(heroController instanceof HeroController)) {
+            throw new Error('[OverWindow] 当前英雄控制器不存在，无法执行复活传送');
+        }
+        heroController.heroMoveScript.teleportToWorldPosition(respawnWorldPosition);
         app.combatData.heroData.stats.resetStats();
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = true;
@@ -88,6 +97,34 @@ export class OverWindow extends BaseWindow {
         const clearSecond = Math.max(0, time | 0);
         const timeText = this.views['timeText'].getComponent(RichText);
         timeText.string = `<b><color=#ffffff>通关时间：</color><color=#ff0000>${clearSecond}秒</color></b>`;
+    }
+
+    /** 查找距离死亡点最近的复活点 */
+    private findNearestRespawnWorldPosition() {
+        /** 复活点世界坐标列表 */
+        const respawnWorldPositionList = app.combatData.respawnWorldPositionList;
+        if (respawnWorldPositionList.length <= 0) {
+            throw new Error('[OverWindow] 当前关卡没有可用复活点');
+        }
+
+        /** 玩家死亡世界坐标 */
+        const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
+        /** 最近复活点 */
+        let nearestRespawnWorldPosition = respawnWorldPositionList[0];
+        /** 最近距离平方 */
+        let nearestDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, nearestRespawnWorldPosition);
+        for (let i = 1; i < respawnWorldPositionList.length; i++) {
+            /** 当前复活点世界坐标 */
+            const currentRespawnWorldPosition = respawnWorldPositionList[i];
+            /** 当前距离平方 */
+            const currentDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, currentRespawnWorldPosition);
+            if (currentDistanceSq >= nearestDistanceSq) {
+                continue;
+            }
+            nearestDistanceSq = currentDistanceSq;
+            nearestRespawnWorldPosition = currentRespawnWorldPosition;
+        }
+        return nearestRespawnWorldPosition;
     }
 
 

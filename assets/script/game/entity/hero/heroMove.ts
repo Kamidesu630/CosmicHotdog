@@ -365,6 +365,17 @@ export class HeroMove extends BaseWindow {
         return this._isMoving;
     }
 
+    /** 传送到指定世界坐标 */
+    public teleportToWorldPosition(worldPosition: Vec3) {
+        /** 父节点 */
+        const parent = this.node.parent;
+        if (parent) {
+            parent.inverseTransformPoint(this._resolvedLocalPosition, worldPosition);
+            this._applyHeroPosition(this._resolvedLocalPosition);
+            return;
+        }
+        this._applyHeroPosition(worldPosition);
+    }
+
 
 }
-

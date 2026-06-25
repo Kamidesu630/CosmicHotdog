@@ -241,4 +241,26 @@ export class CombatData{
         return this._resetGameOverWarningRequested;
     }
 
+    /** 复活点世界坐标列表 */
+    private _respawnWorldPositionList: Vec3[] = [];
+    /** 设置复活点世界坐标列表 */
+    public set respawnWorldPositionList(val: Vec3[]) {
+        this._respawnWorldPositionList = val;
+    }
+    /** 获取复活点世界坐标列表 */
+    public get respawnWorldPositionList(): Vec3[] {
+        return this._respawnWorldPositionList;
+    }
+
+    /** 玩家死亡世界坐标 */
+    private _heroDeathWorldPosition: Vec3 = new Vec3();
+    /** 设置玩家死亡世界坐标 */
+    public set heroDeathWorldPosition(val: Vec3) {
+        this._heroDeathWorldPosition.set(val);
+    }
+    /** 获取玩家死亡世界坐标 */
+    public get heroDeathWorldPosition(): Vec3 {
+        return this._heroDeathWorldPosition;
+    }
+
 }

@@ -18,6 +18,8 @@ const { ccclass } = _decorator;
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
     private _mapData:any = null;
+    // 复活点父节点
+    private _resurgence:Node = null;
     constructor(){
         super();
         this.views['worldRoot'] = null;
@@ -59,6 +61,11 @@ export class MapInitSystems extends BaseWindow {
         const mapNode = instantiate(mapPrefab);
         this.views['mapRoot'].addChild(mapNode);
         mapNode.setPosition(0, 0, 0);
+        this._resurgence = mapNode.getChildByName('resurgence');
+        if (this._resurgence === null) {
+            throw new Error('[MapInitSystems] 地图缺少复活点父节点 resurgence');
+        }
+        this.cacheRespawnWorldPositionList();
 
         this.initSorting2DSystem();
         this.initUnitRegistrySystem();
@@ -74,6 +81,43 @@ export class MapInitSystems extends BaseWindow {
         await this.initEnemySpawnerSystems();
         await this.initBuildingSystems(mapNode);
         app.commonModel.gameStatus = true;
+    }
+
+    /** 缓存地图复活点世界坐标列表 */
+    private cacheRespawnWorldPositionList() {
+        /** 复活点子节点列表 */
+        const childList = this._resurgence.children;
+        /** 复活点节点列表 */
+        const respawnNodeList: Node[] = [];
+        for (let i = 0; i < childList.length; i++) {
+            /** 当前子节点 */
+            const childNode = childList[i];
+            if (!/^pos_\d+$/.test(childNode.name)) {
+                continue;
+            }
+            respawnNodeList.push(childNode);
+        }
+        if (respawnNodeList.length <= 0) {
+            throw new Error('[MapInitSystems] resurgence 下缺少合法复活点节点 pos_1~pos_x');
+        }
+
+        respawnNodeList.sort((leftNode, rightNode) => {
+            /** 左侧序号 */
+            const leftIndex = Number(leftNode.name.replace('pos_', ''));
+            /** 右侧序号 */
+            const rightIndex = Number(rightNode.name.replace('pos_', ''));
+            return leftIndex - rightIndex;
+        });
+
+        /** 复活点世界坐标列表 */
+        const respawnWorldPositionList: Vec3[] = new Array<Vec3>(respawnNodeList.length);
+        for (let i = 0; i < respawnNodeList.length; i++) {
+            /** 当前复活点世界坐标 */
+            const worldPosition = new Vec3();
+            respawnNodeList[i].getWorldPosition(worldPosition);
+            respawnWorldPositionList[i] = worldPosition;
+        }
+        app.combatData.respawnWorldPositionList = respawnWorldPositionList;
     }
 
     /**对象池预热*/
@@ -123,7 +167,12 @@ export class MapInitSystems extends BaseWindow {
 
         this.views['entityRoot'].addChild(player);
 
-        player.setPosition(0, 0, 0);
+        /** 初始出生点世界坐标 */
+        const initialRespawnWorldPosition = app.combatData.respawnWorldPositionList[0];
+        /** 初始出生点本地坐标 */
+        const initialRespawnLocalPosition = new Vec3();
+        this.views['entityRoot'].inverseTransformPoint(initialRespawnLocalPosition, initialRespawnWorldPosition);
+        player.setPosition(initialRespawnLocalPosition);
 
         const useHeroId = app.userModel.useHeroId;
         const heroData = app.heroRuntimeData.getHeroRuntime(useHeroId);
