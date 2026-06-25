@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.Prefab",
-    "_name": "fire",
+    "_name": "machine",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_native": "",
@@ -13,7 +13,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "fire",
+    "_name": "machine",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": null,
@@ -86,21 +86,21 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 24.05,
-      "y": 13.883,
+      "x": -148.058,
+      "y": -9.323,
       "z": 0
     },
     "_lrot": {
       "__type__": "cc.Quat",
       "x": 0,
       "y": 0,
-      "z": 0,
-      "w": 1
+      "z": 0.7071067811865475,
+      "w": 0.7071067811865476
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.632,
-      "y": 1.728,
+      "x": 1,
+      "y": 1,
       "z": 1
     },
     "_mobility": 0,
@@ -109,7 +109,7 @@
       "__type__": "cc.Vec3",
       "x": 0,
       "y": 0,
-      "z": 0
+      "z": 90
     },
     "_id": ""
   },
@@ -127,12 +127,12 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 528,
-      "height": 280
+      "width": 300,
+      "height": 400
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 1,
+      "x": 0.5,
       "y": 0.5
     },
     "_id": ""
@@ -164,7 +164,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "eea989a3-6489-4dca-a53e-43c9e77cbdbf@f9941",
+      "__uuid__": "c8fa7532-e522-43a2-ab6a-83b9900f5961@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,

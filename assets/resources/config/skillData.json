@@ -168,7 +168,7 @@
     "targetRelation": "enemy",
     "specialSkillId": 2,
     "effectBundle": "skillEffect",
-    "effectPrefab": "prefab/fire"
+    "effectPrefab": "prefab/machine"
   },
   "9": {
     "name": "旋风切割器",
