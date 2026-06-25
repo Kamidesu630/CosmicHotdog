@@ -92,8 +92,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 10.416,
-      "y": 0,
+      "x": -3.473,
+      "y": -6.955,
       "z": 0
     },
     "_lrot": {
@@ -105,9 +105,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1.816,
-      "y": 1.816,
-      "z": 1.816
+      "x": 1.123,
+      "y": 1.123,
+      "z": 1.123
     },
     "_mobility": 0,
     "_layer": 1,
@@ -229,8 +229,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
+      "x": -8.889,
+      "y": -2.222,
       "z": 0
     },
     "_lrot": {
@@ -242,9 +242,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 0.577,
+      "y": 0.577,
+      "z": 0.577
     },
     "_mobility": 0,
     "_layer": 1,
@@ -282,8 +282,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 99.43,
+      "x": 6.277,
+      "y": 85.184,
       "z": 0
     },
     "_lrot": {
@@ -297,7 +297,7 @@
       "__type__": "cc.Vec3",
       "x": 1,
       "y": 1,
-      "z": 1
+      "z": 0.729
     },
     "_mobility": 0,
     "_layer": 1,
@@ -323,7 +323,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 163,
+      "width": 204,
       "height": 207
     },
     "_anchorPoint": {
@@ -360,7 +360,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "55263661-1fcb-440e-bafb-5149461ad430@f9941",
+      "__uuid__": "0254c82f-7dbd-4459-9dc2-f055c91515fa@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -413,10 +413,7 @@
         "__expectedType__": "cc.AnimationClip"
       }
     ],
-    "_defaultClip": {
-      "__uuid__": "6bea050e-15ff-4632-8cd9-51a50f551dff",
-      "__expectedType__": "cc.AnimationClip"
-    },
+    "_defaultClip": null,
     "_id": ""
   },
   {
@@ -497,8 +494,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 4.773,
-      "y": 89.535,
+      "x": -4.116,
+      "y": 33.423,
       "z": 0
     },
     "_lrot": {

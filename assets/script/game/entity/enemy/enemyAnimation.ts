@@ -1,4 +1,4 @@
-import { _decorator, Animation, sp } from 'cc';
+import { _decorator, Animation, AnimationState, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -19,10 +19,13 @@ const { ccclass } = _decorator;
 @ccclass('EnemyAnimation')
 export class EnemyAnimation extends BaseWindow {
     /**spine组件实例*/
-    private _animationComponent: sp.Skeleton = null;
+    private _spineComponent: sp.Skeleton = null;
 
-    /**动画组件缓存*/
-    private _animation: Animation = null;
+    /**序列帧动画组件实例*/
+    private _clipAnimation: Animation = null;
+
+    /**是否使用动画组件驱动*/
+    private _useClipAnimation: boolean = false;
 
     /**动画恢复时使用的时间缩放*/
     private _resumeTimeScale: number = 1;
@@ -38,6 +41,12 @@ export class EnemyAnimation extends BaseWindow {
 
     /**攻击判定累计计时*/
     private _attackElapsedSec: number = 0;
+
+    /**一次性动画完成后的回调动作名*/
+    private _finishedAnimationName: string = '';
+
+    /**一次性动画完成后的回调函数*/
+    private _finishedCallback: () => void = null;
 
     // 定义动画片段的名称常量，方便管理和修改
 
@@ -83,14 +92,29 @@ export class EnemyAnimation extends BaseWindow {
     }
 
     public addListener(){
-        // 获取动画组件
-        this._animationComponent = this.node.getComponent(sp.Skeleton);
+        this._useClipAnimation = this.readUseClipAnimation();
+        if (this._useClipAnimation) {
+            this._clipAnimation = this.node.getComponent(Animation);
+            if (this._clipAnimation === null) {
+                throw new Error(`[EnemyAnimation] 怪物缺少 Animation 组件: enemy=${this.enemyController.enemyData.name}`);
+            }
+            this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
+            this._spineComponent = null;
+        } else {
+            this._spineComponent = this.node.getComponent(sp.Skeleton);
+            if (this._spineComponent === null) {
+                throw new Error(`[EnemyAnimation] 怪物缺少 sp.Skeleton 组件: enemy=${this.enemyController.enemyData.name}`);
+            }
+            this._spineComponent.setCompleteListener(null);
+            this._clipAnimation = null;
+        }
         this.unscheduleAllCallbacks();
-        this._animationComponent.setCompleteListener(null);
         this._isAttackPending = false;
         this._attackElapsedSec = 0;
         this._isPaused = !app.commonModel.gameStatus;
         this._resumeTimeScale = 1;
+        this._finishedAnimationName = '';
+        this._finishedCallback = null;
         // this.breathScale();
         if(!this.notificationBoolean){
             app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
@@ -120,16 +144,14 @@ export class EnemyAnimation extends BaseWindow {
      * @description 播放待机动画
      */
     public playIdleAnimation() {
-        this._animationComponent.setAnimation(1,this.ANIM_IDLE,true);
-        this._syncAnimationTimeScale();
+        this.playLoopAnimation(this.ANIM_IDLE);
     }
 
     /**
      * @description 播放跑动动画
      */
     public playRunAnimation() {
-        this._animationComponent.setAnimation(1,this.ANIM_MOVE,true);
-        this._syncAnimationTimeScale();
+        this.playLoopAnimation(this.ANIM_MOVE);
     }
 
     /**
@@ -137,21 +159,7 @@ export class EnemyAnimation extends BaseWindow {
      * @param onFinished 动画播放完毕后执行的可选回调
      */
     public playDeathAnimation(onFinished?: () => void) {
-        this._animationComponent.setAnimation(1, this.ANIM_DEATH, false);
-        this._syncAnimationTimeScale();
-
-        // 监听完成事件
-        this._animationComponent.setCompleteListener((trackEntry: any) => {
-            if (!trackEntry.animation) {
-                return;
-            }
-            if (trackEntry.animation.name === this.ANIM_DEATH) {
-                if (onFinished) {
-                    onFinished();
-                }
-                this._animationComponent.setCompleteListener(null); // 移除监听
-            }
-        });
+        this.playOnceAnimation(this.ANIM_DEATH, onFinished);
     }
     
 
@@ -160,23 +168,9 @@ export class EnemyAnimation extends BaseWindow {
      * @param onFinished 动画播放完毕后执行的可选回调
      */
     public playAttackAnimation(onFinished?: () => void) {
-        this._animationComponent.setAnimation(1, this.ANIM_ATTACK, false);
-        this._syncAnimationTimeScale();
+        this.playOnceAnimation(this.ANIM_ATTACK, onFinished);
         this._isAttackPending = true;
         this._attackElapsedSec = 0;
-
-        // 监听完成事件
-        this._animationComponent.setCompleteListener((trackEntry: any) => {
-            if (!trackEntry.animation) {
-                return;
-            }
-            if (trackEntry.animation.name === this.ANIM_ATTACK) {
-                if (onFinished) {
-                    onFinished();
-                }
-                this._animationComponent.setCompleteListener(null); // 移除监听
-            }
-        });
     }
 
     /**攻击命中帧回调*/
@@ -187,31 +181,116 @@ export class EnemyAnimation extends BaseWindow {
     /**暂停动画*/
     public pauseAnimation() {
         this._isPaused = true;
-        if (this._animationComponent.timeScale > 0) {
-            this._resumeTimeScale = this._animationComponent.timeScale;
+        if (this._useClipAnimation) {
+            this._clipAnimation.pause();
+            return;
         }
-        this._animationComponent.timeScale = 0;
+        if (this._spineComponent.timeScale > 0) {
+            this._resumeTimeScale = this._spineComponent.timeScale;
+        }
+        this._spineComponent.timeScale = 0;
     }
 
     /**播放动画*/
     public resumeAnimation() {
         this._isPaused = false;
-        this._animationComponent.timeScale = this._resumeTimeScale;
+        if (this._useClipAnimation) {
+            this._clipAnimation.resume();
+            return;
+        }
+        this._spineComponent.timeScale = this._resumeTimeScale;
     }
 
     /**同步当前暂停状态到 spine 播放速度*/
     private _syncAnimationTimeScale() {
-        if (this._isPaused) {
-            this._animationComponent.timeScale = 0;
+        if (this._useClipAnimation) {
+            if (this._isPaused) {
+                this._clipAnimation.pause();
+                return;
+            }
+            this._clipAnimation.resume();
             return;
         }
-        this._animationComponent.timeScale = this._resumeTimeScale;
+        if (this._isPaused) {
+            this._spineComponent.timeScale = 0;
+            return;
+        }
+        this._spineComponent.timeScale = this._resumeTimeScale;
     }
 
-    /**获取动画组件*/
-    private animationComponent() {
-        if(!this._animation){
-            this._animation = this.node.getComponent(Animation);
+    /**播放循环动画*/
+    private playLoopAnimation(animationName: string) {
+        this.clearFinishedCallback();
+        if (this._useClipAnimation) {
+            this.playClipAnimation(animationName);
+            return;
         }
+        this._spineComponent.setAnimation(1, animationName, true);
+        this._syncAnimationTimeScale();
+    }
+
+    /**播放一次性动画*/
+    private playOnceAnimation(animationName: string, onFinished?: () => void) {
+        this.clearFinishedCallback();
+        this._finishedAnimationName = animationName;
+        this._finishedCallback = onFinished || null;
+        if (this._useClipAnimation) {
+            this._clipAnimation.on(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
+            this.playClipAnimation(animationName);
+            return;
+        }
+        this._spineComponent.setAnimation(1, animationName, false);
+        this._spineComponent.setCompleteListener(this.onSpineAnimationFinished.bind(this));
+        this._syncAnimationTimeScale();
+    }
+
+    /**播放动画组件剪辑*/
+    private playClipAnimation(animationName: string) {
+        const animationState = this._clipAnimation.getState(animationName);
+        if (animationState === null) {
+            throw new Error(`[EnemyAnimation] 怪物缺少动画剪辑: enemy=${this.enemyController.enemyData.name}, clip=${animationName}`);
+        }
+        this._clipAnimation.play(animationName);
+        this._syncAnimationTimeScale();
+    }
+
+    /**spine 动画播放完成回调*/
+    private onSpineAnimationFinished(trackEntry: sp.spine.TrackEntry) {
+        if (trackEntry.animation.name !== this._finishedAnimationName) {
+            return;
+        }
+        const finishedCallback = this._finishedCallback;
+        this.clearFinishedCallback();
+        if (finishedCallback !== null) {
+            finishedCallback();
+        }
+    }
+
+    /**动画组件播放完成回调*/
+    private onClipAnimationFinished(animationState: AnimationState) {
+        if (animationState.name !== this._finishedAnimationName) {
+            return;
+        }
+        const finishedCallback = this._finishedCallback;
+        this.clearFinishedCallback();
+        if (finishedCallback !== null) {
+            finishedCallback();
+        }
+    }
+
+    /**清理一次性动画回调*/
+    private clearFinishedCallback() {
+        this._finishedAnimationName = '';
+        this._finishedCallback = null;
+        if (this._useClipAnimation) {
+            this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
+            return;
+        }
+        this._spineComponent.setCompleteListener(null);
+    }
+
+    /**读取是否使用动画组件驱动*/
+    private readUseClipAnimation() {
+        return this.enemyController.enemyData.animation === true;
     }
 }

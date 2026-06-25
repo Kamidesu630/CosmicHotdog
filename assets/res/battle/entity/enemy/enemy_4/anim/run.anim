@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.AnimationClip",
-    "_name": "run",
+    "_name": "idle",
     "_objFlags": 0,
     "__editorExtras__": {
       "embeddedPlayerGroups": []
@@ -11,7 +11,7 @@
     "speed": 0.4,
     "wrapMode": 2,
     "enableTrsBlending": false,
-    "_duration": 0.016666666666666666,
+    "_duration": 0.13333333333333333,
     "_hash": 500763545,
     "_tracks": [
       {
@@ -64,11 +64,46 @@
   {
     "__type__": "cc.ObjectCurve",
     "_times": [
-      0
+      0,
+      0.016666666666666666,
+      0.03333333333333333,
+      0.05,
+      0.06666666666666667,
+      0.08333333333333333,
+      0.1,
+      0.11666666666666667
     ],
     "_values": [
       {
-        "__uuid__": "55263661-1fcb-440e-bafb-5149461ad430@f9941",
+        "__uuid__": "0254c82f-7dbd-4459-9dc2-f055c91515fa@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "3303ed1d-3fb1-49ba-88e9-9c5df6333722@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "b03f191a-6645-455a-914b-7d1b1d408c0e@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "cdd70c37-f79b-45c1-926e-789da2ad203f@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "148d407e-c185-4033-8957-0d4cf9b1f4d9@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "61066d2d-bce0-4fab-96dc-80f9dcfd2e1f@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "29d05d3d-9b4d-42f3-b3f3-ca25c18dd23e@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "7a83ead5-3bf0-44d3-82f9-4e5955f9dcad@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
     ]
