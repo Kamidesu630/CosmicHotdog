@@ -61,6 +61,7 @@ export class TimerPanel {
         this._warningTimeText = this._warningRoot.getChildByName('time').getComponent(Label);
         this._warningAnimation = this._warningRoot.getComponent(Animation);
         this._battleElapsedTime = 0;
+        app.commonModel.battleElapsedSecond = 0;
         this._displayBattleElapsedSecond = -1;
         this._displayWarningRemainSecond = -1;
         this._isWarningShowing = false;
@@ -115,6 +116,7 @@ export class TimerPanel {
         const minute = Math.floor(safeTotalSecond / 60);
         const second = safeTotalSecond % 60;
         this._displayBattleElapsedSecond = safeTotalSecond;
+        app.commonModel.battleElapsedSecond = safeTotalSecond;
         this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
     }
 

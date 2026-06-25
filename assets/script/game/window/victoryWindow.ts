@@ -1,4 +1,4 @@
-import { _decorator, Label } from 'cc';
+import { _decorator, Label, RichText } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -14,11 +14,13 @@ export class VictoryWindow extends BaseWindow {
         this.views['btn_2'] = null;
         this.views['home'] = null;
         this.views['gold'] = null;
+        this.views['timeText'] = null;
     }
 
     public initUI(data?: any): void {
         super.initUI();
         this.addListener();
+        this.updateTime(app.commonModel.battleElapsedSecond);
     }
 
     public addListener() {
@@ -49,5 +51,13 @@ export class VictoryWindow extends BaseWindow {
             this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
         }
         this._goldText.string = app.userModel.gold.toString();
+    }
+
+    /**更新通关时间*/
+    public updateTime(time: number) {
+        /** 通关耗时整秒数 */
+        const clearSecond = Math.max(0, time | 0);
+        const timeText = this.views['timeText'].getComponent(RichText);
+        timeText.string = `<b><color=#ffffff>通关时间：</color><color=#ff0000>${clearSecond}秒</color></b>`;
     }
 }

@@ -5,6 +5,8 @@ import { AppEventType } from "../appEventType";
 export class CommonModel{
     /**游戏场景*/
     private _gameScene:Node = null;
+    /** 战斗累计整秒数 */
+    private _battleElapsedSecond: number = 0;
     /**游戏场景*/
     set gameScene(val:Node) {
         this._gameScene = val;
@@ -43,5 +45,15 @@ export class CommonModel{
     /**获取游戏状态*/
     get gameStatus(){
         return this._gameStatus;
+    }
+
+    /** 设置战斗累计整秒数 */
+    set battleElapsedSecond(val: number) {
+        this._battleElapsedSecond = val;
+    }
+
+    /** 获取战斗累计整秒数 */
+    get battleElapsedSecond() {
+        return this._battleElapsedSecond;
     }
 }
