@@ -14,7 +14,8 @@
     "health": 100,
     "size": 25,
     "dropPoolId": 1,
-    "useBulletId": 0
+    "useBulletId": 0,
+    "animation": true
   },
   "2": {
     "key": "enemy_3",
@@ -33,7 +34,8 @@
     "dropPoolId": 1,
     "useBulletId": 4,
     "bulletNum": 1,
-    "angle": 12
+    "angle": 12,
+    "animation": true
   },
   "3": {
     "key": "enemy_2",
@@ -51,23 +53,5 @@
     "size": 25,
     "dropPoolId": 1,
     "useBulletId": 0
-  },
-  "4": {
-    "key": "enemy_4",
-    "name": "测试怪物",
-    "bundle": "enemy_4",
-    "prefab": "prefab/enemy",
-    "scriptName": "EnemyController",
-    "speed": 130,
-    "attack": 10,
-    "attackRange": 50,
-    "armor": 0,
-    "attackInterval": 1,
-    "chaseRange": 99999,
-    "health": 100,
-    "size": 25,
-    "dropPoolId": 1,
-    "useBulletId": 0,
-    "animation": true
   }
 }

@@ -1,4 +1,4 @@
-import { _decorator, Animation, AnimationState, sp } from 'cc';
+import { _decorator, Animation, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -126,6 +126,9 @@ export class EnemyAnimation extends BaseWindow {
     }
 
     protected update(dt: number) {
+        if (this._useClipAnimation) {
+            return;
+        }
         if (!this._isAttackPending || this._isPaused) {
             return;
         }
@@ -169,6 +172,11 @@ export class EnemyAnimation extends BaseWindow {
      */
     public playAttackAnimation(onFinished?: () => void) {
         this.playOnceAnimation(this.ANIM_ATTACK, onFinished);
+        if (this._useClipAnimation) {
+            this._isAttackPending = false;
+            this._attackElapsedSec = 0;
+            return;
+        }
         this._isAttackPending = true;
         this._attackElapsedSec = 0;
     }
@@ -176,6 +184,11 @@ export class EnemyAnimation extends BaseWindow {
     /**攻击命中帧回调*/
     public onAttack(){
         this.enemyController.executeAttack();
+    }
+
+    /**动画事件触发攻击判定*/
+    public onAttackTrigger() {
+        this.onAttack();
     }
 
     /**暂停动画*/
@@ -267,10 +280,7 @@ export class EnemyAnimation extends BaseWindow {
     }
 
     /**动画组件播放完成回调*/
-    private onClipAnimationFinished(animationState: AnimationState) {
-        if (animationState.name !== this._finishedAnimationName) {
-            return;
-        }
+    private onClipAnimationFinished() {
         const finishedCallback = this._finishedCallback;
         this.clearFinishedCallback();
         if (finishedCallback !== null) {
@@ -293,4 +303,5 @@ export class EnemyAnimation extends BaseWindow {
     private readUseClipAnimation() {
         return this.enemyController.enemyData.animation === true;
     }
+
 }

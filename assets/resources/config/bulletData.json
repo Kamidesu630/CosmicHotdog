@@ -40,11 +40,10 @@
   },
   "4": {
     "key": "bullet_2",
-    "hitKey": "bullet_3_hit",
+    "hitKey": "bullet_hit",
     "name": "测试敌人弹丸",
     "bundle": "bullet",
     "prefab": "prefab/bullet_3",
-    "hitPrefab": "hitPrefab/bullet_3_hit",
     "flyDistance": 700,
     "flySpeed": 450,
     "damageRang": 0,
