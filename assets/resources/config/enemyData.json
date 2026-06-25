@@ -51,5 +51,23 @@
     "size": 25,
     "dropPoolId": 1,
     "useBulletId": 0
+  },
+  "4": {
+    "key": "enemy_4",
+    "name": "测试怪物",
+    "bundle": "enemy_4",
+    "prefab": "prefab/enemy",
+    "scriptName": "EnemyController",
+    "speed": 130,
+    "attack": 10,
+    "attackRange": 50,
+    "armor": 0,
+    "attackInterval": 1,
+    "chaseRange": 99999,
+    "health": 100,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 0,
+    "animation": true
   }
 }

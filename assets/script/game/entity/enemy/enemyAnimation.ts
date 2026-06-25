@@ -1,4 +1,4 @@
-import { _decorator, sp } from 'cc';
+import { _decorator, Animation, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -20,6 +20,9 @@ const { ccclass } = _decorator;
 export class EnemyAnimation extends BaseWindow {
     /**spine组件实例*/
     private _animationComponent: sp.Skeleton = null;
+
+    /**动画组件缓存*/
+    private _animation: Animation = null;
 
     /**动画恢复时使用的时间缩放*/
     private _resumeTimeScale: number = 1;
@@ -203,5 +206,12 @@ export class EnemyAnimation extends BaseWindow {
             return;
         }
         this._animationComponent.timeScale = this._resumeTimeScale;
+    }
+
+    /**获取动画组件*/
+    private animationComponent() {
+        if(!this._animation){
+            this._animation = this.node.getComponent(Animation);
+        }
     }
 }
