@@ -22,11 +22,11 @@ export class VictoryWindow extends BaseWindow {
     }
 
     public addListener() {
-        this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.nextLevel);
-        this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
+        // this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.nextLevel);
+        // this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
-        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
-        this.updateGold();
+        // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        // this.updateGold();
     }
 
     /** 触发下一关关卡 */

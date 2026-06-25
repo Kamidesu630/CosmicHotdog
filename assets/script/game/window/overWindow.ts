@@ -27,12 +27,12 @@ export class OverWindow extends BaseWindow {
     }
 
     public addListener() {
-        this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.retryGame);
+        // this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.retryGame);
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.reviveHero);
         this.bindClickEvent(this.views['btn_3'].getChildByName('btn'), this.reviveAddTime);
-        this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
-        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
-        this.updateGold();
+        this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
+        // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        // this.updateGold();
     }
 
     /** 重试游戏 */
