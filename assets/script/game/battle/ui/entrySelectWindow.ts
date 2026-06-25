@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { EntryLevelRuntime, EntryRuntime } from '../../../cfg/entryRuntimeData';
@@ -34,6 +34,26 @@ interface WeaponEntryCandidate {
     nextLevel: number;
 }
 
+/** 混合词条候选类型 */
+enum MixedEntryCandidateType {
+    /** 属性词条 */
+    stats = 1,
+    /** 武器词条 */
+    weapon = 2,
+}
+
+/** 混合词条候选数据 */
+interface MixedEntryCandidate {
+    /** 候选类型 */
+    type: MixedEntryCandidateType;
+    /** 抽取权重 */
+    weight: number;
+    /** 属性词条候选 */
+    statsEntryCandidate: StatsEntryCandidate | null;
+    /** 武器词条候选 */
+    weaponEntryCandidate: WeaponEntryCandidate | null;
+}
+
 /** 奖励窗口初始化参数 */
 export interface EntrySelectWindowInitData {
     /** 奖励窗口模式 */
@@ -62,6 +82,9 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 当前展示的武器词条候选列表 */
     private _weaponEntryCandidateList: WeaponEntryCandidate[] = [];
+
+    /** 当前展示的混合词条候选列表 */
+    private _mixedEntryCandidateList: MixedEntryCandidate[] = [];
 
     constructor(){
         super();
@@ -100,6 +123,7 @@ export class EntrySelectWindow extends BaseWindow {
                 await this.initializeWeaponEntryWindow();
                 return;
             case entryWindowModel.mixing:
+                await this.initializeMixedEntryWindow();
                 return;
         }
     }
@@ -153,8 +177,61 @@ export class EntrySelectWindow extends BaseWindow {
         this.hidePopUpWindowAnimation();
     }
 
+    /** 初始化混合词条三选一 */
+    private async initializeMixedEntryWindow(): Promise<void> {
+        this._mixedEntryCandidateList = this.buildMixedEntryCandidateList(3);
+        for (let i = 0; i < this._mixedEntryCandidateList.length; i++) {
+            /** 当前混合候选词条 */
+            const mixedEntryCandidate = this._mixedEntryCandidateList[i];
+            await this.loadMixedEntryWindow(mixedEntryCandidate, i);
+        }
+    }
+
+    /** 选择使用混合词条候选 */
+    public selectMixedEntryCandidate(candidateIndex: number) {
+        /** 安全下标 */
+        const safeCandidateIndex = candidateIndex | 0;
+        /** 目标混合候选词条 */
+        const mixedEntryCandidate = this._mixedEntryCandidateList[safeCandidateIndex];
+        if (!mixedEntryCandidate) {
+            throw new Error(`[EntrySelectWindow] 混合词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+        }
+
+        if (mixedEntryCandidate.type === MixedEntryCandidateType.stats) {
+            const statsEntryCandidate = mixedEntryCandidate.statsEntryCandidate;
+            if (statsEntryCandidate === null) {
+                throw new Error(`[EntrySelectWindow] 混合属性词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+            }
+            this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+            this.hidePopUpWindowAnimation();
+            return;
+        }
+
+        if (mixedEntryCandidate.type === MixedEntryCandidateType.weapon) {
+            const weaponEntryCandidate = mixedEntryCandidate.weaponEntryCandidate;
+            if (weaponEntryCandidate === null) {
+                throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+            }
+            this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
+            this.getHeroController().addOrUpgradeHeroSkill(
+                weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
+                weaponEntryCandidate.weaponEntryLevelRuntime.level,
+            );
+            this.hidePopUpWindowAnimation();
+            return;
+        }
+
+        throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
+    }
+
     /** 构建属性词条候选列表 */
     private buildStatsEntryCandidateList(selectCount: number) {
+        const remainCandidateList = this.buildStatsEntryRemainCandidateList();
+        return this.selectStatsEntryCandidateList(remainCandidateList, selectCount);
+    }
+
+    /** 构建属性词条待抽池 */
+    private buildStatsEntryRemainCandidateList() {
         /** 英雄属性脚本 */
         const heroStats = this.getHeroStats();
         /** 当前已拥有词条组数量 */
@@ -193,6 +270,11 @@ export class EntrySelectWindow extends BaseWindow {
             });
         }
 
+        return remainCandidateList;
+    }
+
+    /** 从属性词条待抽池选出候选 */
+    private selectStatsEntryCandidateList(remainCandidateList: StatsEntryCandidate[], selectCount: number) {
         /** 实际抽取数量 */
         let finalSelectCount = selectCount | 0;
         if (finalSelectCount > remainCandidateList.length) {
@@ -219,6 +301,12 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 构建武器词条候选列表 */
     private buildWeaponEntryCandidateList(selectCount: number) {
+        const remainCandidateList = this.buildWeaponEntryRemainCandidateList();
+        return this.selectWeaponEntryCandidateList(remainCandidateList, selectCount);
+    }
+
+    /** 构建武器词条待抽池 */
+    private buildWeaponEntryRemainCandidateList() {
         const heroStats = this.getHeroStats();
         /** 当前已拥有武器词条组数量 */
         const ownedWeaponEntryTypeCount = heroStats.weaponEntryTypeCount;
@@ -250,6 +338,11 @@ export class EntrySelectWindow extends BaseWindow {
             });
         }
 
+        return remainCandidateList;
+    }
+
+    /** 从武器词条待抽池选出候选 */
+    private selectWeaponEntryCandidateList(remainCandidateList: WeaponEntryCandidate[], selectCount: number) {
         let finalSelectCount = selectCount | 0;
         if (finalSelectCount > remainCandidateList.length) {
             finalSelectCount = remainCandidateList.length;
@@ -262,6 +355,59 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < finalSelectCount; i++) {
             const totalWeight = this.calculateWeaponTotalWeight(remainCandidateList);
             const selectedIndex = this.selectWeaponCandidateIndexByWeight(remainCandidateList, totalWeight);
+            const selectedCandidate = remainCandidateList[selectedIndex];
+            selectedCandidateList.push(selectedCandidate);
+            remainCandidateList.splice(selectedIndex, 1);
+        }
+        return selectedCandidateList;
+    }
+
+    /** 构建混合词条候选列表 */
+    private buildMixedEntryCandidateList(selectCount: number) {
+        /** 属性词条待抽池 */
+        const statsRemainCandidateList = this.buildStatsEntryRemainCandidateList();
+        /** 武器词条待抽池 */
+        const weaponRemainCandidateList = this.buildWeaponEntryRemainCandidateList();
+        /** 混合待抽池 */
+        const remainCandidateList: MixedEntryCandidate[] = [];
+
+        for (let i = 0; i < statsRemainCandidateList.length; i++) {
+            const statsEntryCandidate = statsRemainCandidateList[i];
+            remainCandidateList.push({
+                type: MixedEntryCandidateType.stats,
+                weight: statsEntryCandidate.entryLevelRuntime.weight,
+                statsEntryCandidate: statsEntryCandidate,
+                weaponEntryCandidate: null,
+            });
+        }
+
+        for (let i = 0; i < weaponRemainCandidateList.length; i++) {
+            const weaponEntryCandidate = weaponRemainCandidateList[i];
+            remainCandidateList.push({
+                type: MixedEntryCandidateType.weapon,
+                weight: weaponEntryCandidate.weaponEntryLevelRuntime.weight,
+                statsEntryCandidate: null,
+                weaponEntryCandidate: weaponEntryCandidate,
+            });
+        }
+
+        /** 实际抽取数量 */
+        let finalSelectCount = selectCount | 0;
+        if (finalSelectCount > remainCandidateList.length) {
+            finalSelectCount = remainCandidateList.length;
+        }
+        if (finalSelectCount <= 0) {
+            throw new Error('[EntrySelectWindow] 当前没有可抽取的混合词条');
+        }
+
+        /** 最终混合候选列表 */
+        const selectedCandidateList: MixedEntryCandidate[] = [];
+        for (let i = 0; i < finalSelectCount; i++) {
+            /** 当前总权重 */
+            const totalWeight = this.calculateMixedTotalWeight(remainCandidateList);
+            /** 命中下标 */
+            const selectedIndex = this.selectMixedCandidateIndexByWeight(remainCandidateList, totalWeight);
+            /** 命中候选词条 */
             const selectedCandidate = remainCandidateList[selectedIndex];
             selectedCandidateList.push(selectedCandidate);
             remainCandidateList.splice(selectedIndex, 1);
@@ -284,45 +430,7 @@ export class EntrySelectWindow extends BaseWindow {
         this.bindClickEvent(entryNode, () => {
             this.selectStatsEntryCandidate(candidateIndex);
         });
-
-        /** 词条运行时数据 */
-        const entryRuntime = statsEntryCandidate.entryRuntime;
-        /** 词条等级运行时数据 */
-        const entryLevelRuntime = statsEntryCandidate.entryLevelRuntime;
-        /** 效果名称文本 */
-        const effectNameText = this.buildEffectNameText(entryLevelRuntime.effectList);
-        /** 效果数值文本 */
-        const effectValueText = this.buildEffectValueText(statsEntryCandidate);
-        /** 词条图标资源 */
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            entryLevelRuntime.icon + '/spriteFrame',
-            SpriteFrame,
-            entryLevelRuntime.bundle,
-        );
-
-        // 初始化词条等级
-        const level = entryNode.getChildByName('level').getComponent(Label);
-        if (statsEntryCandidate.currentLevel <= 0) {
-            level.string = '新';
-        } else {
-            level.string = `Lv.${statsEntryCandidate.nextLevel}`;
-        }
-
-        // 初始化词条图标
-        const icon = entryNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
-        icon.spriteFrame = iconSpriteFrame;
-
-        // 初始化词条名称
-        const name = entryNode.getChildByName('txt').getComponent(Label);
-        name.string = entryRuntime.name;
-
-        // 变化属性名
-        const statsName = entryNode.getChildByName('txt_1').getComponent(Label);
-        statsName.string = effectNameText;
-
-        // 变化属性
-        const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
-        stats.string = effectValueText;
+        await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
     }
 
     /** 动态加载武器词条 */
@@ -340,34 +448,53 @@ export class EntrySelectWindow extends BaseWindow {
         this.bindClickEvent(entryNode, () => {
             this.selectWeaponEntryCandidate(candidateIndex);
         });
+        await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
+    }
 
-        const weaponEntryRuntime = weaponEntryCandidate.weaponEntryRuntime;
-        const weaponEntryLevelRuntime = weaponEntryCandidate.weaponEntryLevelRuntime;
-        const skillRuntime = app.skillRuntimeData.getSkillRuntime(weaponEntryLevelRuntime.skillId);
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            weaponEntryLevelRuntime.icon + '/spriteFrame',
-            SpriteFrame,
-            weaponEntryLevelRuntime.bundle,
-        );
-
-        const level = entryNode.getChildByName('level').getComponent(Label);
-        if (weaponEntryCandidate.currentLevel <= 0) {
-            level.string = '新';
-        } else {
-            level.string = `Lv.${weaponEntryCandidate.nextLevel}`;
+    /** 动态加载混合词条 */
+    public async loadMixedEntryWindow(
+        mixedEntryCandidate: MixedEntryCandidate,
+        candidateIndex: number,
+    ): Promise<void> {
+        if (mixedEntryCandidate.type === MixedEntryCandidateType.stats) {
+            const statsEntryCandidate = mixedEntryCandidate.statsEntryCandidate;
+            if (statsEntryCandidate === null) {
+                throw new Error(`[EntrySelectWindow] 混合属性词条候选不存在: candidateIndex=${candidateIndex}`);
+            }
+            const node = await app.loadResMgr.loadAsset<Prefab>(
+                'prefab/common/entrySelectStats',
+                Prefab,
+                'battleCommon'
+            );
+            const entryNode = instantiate(node);
+            this.views['root'].addChild(entryNode);
+            this.bindClickEvent(entryNode, () => {
+                this.selectMixedEntryCandidate(candidateIndex);
+            });
+            await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
+            return;
         }
 
-        const icon = entryNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
-        icon.spriteFrame = iconSpriteFrame;
+        if (mixedEntryCandidate.type === MixedEntryCandidateType.weapon) {
+            const weaponEntryCandidate = mixedEntryCandidate.weaponEntryCandidate;
+            if (weaponEntryCandidate === null) {
+                throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${candidateIndex}`);
+            }
+            const node = await app.loadResMgr.loadAsset<Prefab>(
+                'prefab/common/entrySelectWeapon',
+                Prefab,
+                'battleCommon'
+            );
+            const entryNode = instantiate(node);
+            this.views['root'].addChild(entryNode);
+            this.bindClickEvent(entryNode, () => {
+                this.selectMixedEntryCandidate(candidateIndex);
+            });
+            await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
+            return;
+        }
 
-        const name = entryNode.getChildByName('txt').getComponent(Label);
-        name.string = weaponEntryRuntime.name;
-
-        // const statsName = entryNode.getChildByName('txt_1').getComponent(Label);
-        // statsName.string = skillRuntime.name;
-
-        const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
-        stats.string = this.buildWeaponLevelText(weaponEntryCandidate);
+        throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
     }
 
     /** 获取英雄属性脚本 */
@@ -389,12 +516,98 @@ export class EntrySelectWindow extends BaseWindow {
         return heroController;
     }
 
+    /** 填充属性词条节点内容 */
+    private async fillStatsEntryNode(entryNode: Node, statsEntryCandidate: StatsEntryCandidate): Promise<void> {
+        /** 词条运行时数据 */
+        const entryRuntime = statsEntryCandidate.entryRuntime;
+        /** 词条等级运行时数据 */
+        const entryLevelRuntime = statsEntryCandidate.entryLevelRuntime;
+        /** 效果名称文本 */
+        const effectNameText = this.buildEffectNameText(entryLevelRuntime.effectList);
+        /** 效果数值文本 */
+        const effectValueText = this.buildEffectValueText(statsEntryCandidate);
+        /** 词条图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            entryLevelRuntime.icon + '/spriteFrame',
+            SpriteFrame,
+            entryLevelRuntime.bundle,
+        );
+
+        /** 词条等级文本 */
+        const level = entryNode.getChildByName('level').getComponent(Label);
+        if (statsEntryCandidate.currentLevel <= 0) {
+            level.string = '新';
+        } else {
+            level.string = `Lv.${statsEntryCandidate.nextLevel}`;
+        }
+
+        /** 词条图标 */
+        const icon = entryNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
+        icon.spriteFrame = iconSpriteFrame;
+
+        /** 词条名称 */
+        const name = entryNode.getChildByName('txt').getComponent(Label);
+        name.string = entryRuntime.name;
+
+        /** 变化属性名 */
+        const statsName = entryNode.getChildByName('txt_1').getComponent(Label);
+        statsName.string = effectNameText;
+
+        /** 变化属性 */
+        const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
+        stats.string = effectValueText;
+    }
+
+    /** 填充武器词条节点内容 */
+    private async fillWeaponEntryNode(entryNode: Node, weaponEntryCandidate: WeaponEntryCandidate): Promise<void> {
+        /** 武器词条运行时数据 */
+        const weaponEntryRuntime = weaponEntryCandidate.weaponEntryRuntime;
+        /** 武器词条等级运行时数据 */
+        const weaponEntryLevelRuntime = weaponEntryCandidate.weaponEntryLevelRuntime;
+        /** 词条图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            weaponEntryLevelRuntime.icon + '/spriteFrame',
+            SpriteFrame,
+            weaponEntryLevelRuntime.bundle,
+        );
+
+        /** 词条等级文本 */
+        const level = entryNode.getChildByName('level').getComponent(Label);
+        if (weaponEntryCandidate.currentLevel <= 0) {
+            level.string = '新';
+        } else {
+            level.string = `Lv.${weaponEntryCandidate.nextLevel}`;
+        }
+
+        /** 词条图标 */
+        const icon = entryNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
+        icon.spriteFrame = iconSpriteFrame;
+
+        /** 词条名称 */
+        const name = entryNode.getChildByName('txt').getComponent(Label);
+        name.string = weaponEntryRuntime.name;
+
+        /** 武器描述文本 */
+        const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
+        stats.string = this.buildWeaponLevelText(weaponEntryCandidate);
+    }
+
     /** 计算候选池总权重 */
     private calculateTotalWeight(candidateList: StatsEntryCandidate[]) {
         /** 总权重 */
         let totalWeight = 0;
         for (let i = 0; i < candidateList.length; i++) {
             totalWeight += candidateList[i].entryLevelRuntime.weight;
+        }
+        return totalWeight;
+    }
+
+    /** 计算混合候选池总权重 */
+    private calculateMixedTotalWeight(candidateList: MixedEntryCandidate[]) {
+        /** 总权重 */
+        let totalWeight = 0;
+        for (let i = 0; i < candidateList.length; i++) {
+            totalWeight += candidateList[i].weight;
         }
         return totalWeight;
     }
@@ -416,6 +629,21 @@ export class EntrySelectWindow extends BaseWindow {
         let weightCursor = 0;
         for (let i = 0; i < candidateList.length; i++) {
             weightCursor += candidateList[i].entryLevelRuntime.weight;
+            if (randomWeight <= weightCursor) {
+                return i;
+            }
+        }
+        return candidateList.length - 1;
+    }
+
+    /** 按权重随机选出混合候选下标 */
+    private selectMixedCandidateIndexByWeight(candidateList: MixedEntryCandidate[], totalWeight: number) {
+        /** 随机权重 */
+        const randomWeight = Math.random() * totalWeight;
+        /** 权重游标 */
+        let weightCursor = 0;
+        for (let i = 0; i < candidateList.length; i++) {
+            weightCursor += candidateList[i].weight;
             if (randomWeight <= weightCursor) {
                 return i;
             }

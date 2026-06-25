@@ -69,6 +69,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
+        app.notification.on(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
@@ -139,6 +140,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.off(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
         app.notification.off(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
+        app.notification.off(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
         app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
         this._skillPanel.destroy();
         super.onDestroy();
@@ -158,6 +160,11 @@ export class BattleCommon extends BaseWindow {
     /** 开启武器三选一窗口 */
     public openWeaponThreeWindow() {
         this.enqueueRewardWindow(entryWindowModel.weapon);
+    }
+
+    /** 开启混合三选一窗口 */
+    public openMixedThreeWindow() {
+        this.enqueueRewardWindow(entryWindowModel.mixing);
     }
 
     /**显示扩展属性栏*/
