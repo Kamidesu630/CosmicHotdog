@@ -4,351 +4,98 @@
     "entryKey": "attack",
     "bundle": "common",
     "icon": "icon/icon_common_attack",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%攻击力",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 24,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "attackUpgrade"
   },
   "2": {
     "name": "护甲",
     "entryKey": "armor",
     "bundle": "common",
     "icon": "icon/icon_common_armor",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%护甲",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 28,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "armorUpgrade"
   },
   "3": {
     "name": "暴击率",
     "entryKey": "critRate",
     "bundle": "common",
     "icon": "icon/icon_common_critRate",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%暴击率",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 25,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "critRateUpgrade"
   },
   "4": {
     "name": "最大生命值",
     "entryKey": "maxHp",
     "bundle": "common",
     "icon": "icon/icon_common_maxHp",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%最大生命值",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 27,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "maxHpUpgrade"
   },
   "5": {
     "name": "移动速度",
     "entryKey": "moveSpeed",
     "bundle": "common",
     "icon": "icon/icon_common_moveSpeed",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%移动速度",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 29,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "moveSpeedUpgrade"
   },
   "6": {
     "name": "技能范围",
     "entryKey": "skillRange",
     "bundle": "common",
     "icon": "icon/icon_common_skillRange",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%技能范围",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 32,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "skillRangeUpgrade"
   },
   "7": {
     "name": "持续时间",
     "entryKey": "duration",
     "bundle": "common",
     "icon": "icon/icon_common_duration",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%持续时间",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 33,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "durationUpgrade"
   },
   "8": {
     "name": "冷却缩减",
     "entryKey": "cooldownReduce",
     "bundle": "common",
     "icon": "icon/icon_common_cooldownReduce",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%冷却缩减",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 34,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "cooldownReduceUpgrade"
   },
   "9": {
     "name": "弹道数量",
     "entryKey": "projectileCount",
     "bundle": "common",
     "icon": "icon/icon_common_projectileCount",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}点弹道数量",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 17,
-    "value": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ]
+    "upgradeTable": "projectileCountUpgrade"
   },
   "10": {
     "name": "经验获取",
     "entryKey": "expGain",
     "bundle": "common",
     "icon": "icon/icon_common_expGain",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%经验加成",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 39,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "expGainUpgrade"
   },
   "11": {
     "name": "拾取范围",
     "entryKey": "pickupRange",
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
-    "level": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6
-    ],
     "desc": "提升{value}%拾取范围",
-    "cost": [
-      10,
-      20,
-      40,
-      80,
-      160,
-      320
-    ],
     "effectId": 40,
-    "value": [
-      10,
-      20,
-      30,
-      40,
-      50,
-      60
-    ]
+    "upgradeTable": "pickupRangeUpgrade"
   }
 }

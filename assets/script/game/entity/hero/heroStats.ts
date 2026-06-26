@@ -9,18 +9,9 @@ import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
 import { EffectApplyContext } from '../../battle/systems/battleEffectSystem/battleEffectSystem';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
+import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../../cfg/shopUpgradeConfig';
 
 const { ccclass } = _decorator;
-
-/**局外属性商店配置*/
-interface ShopUpgradeConfig {
-    /**属性键*/
-    entryKey: string;
-    /**效果编号*/
-    effectId: number;
-    /**属性数值列表*/
-    value: number[];
-}
 
 /**
  * HeroStats - 英雄数值/状态
@@ -140,31 +131,22 @@ export class HeroStats extends BattleAttributeStats {
 
     /**应用局外属性购买加成*/
     private applyOutGameAttributeUpgrade() {
-        /**属性商店配置表*/
-        const shopUpgradeTable = app.dataConfig.getTable<{ [key: string]: ShopUpgradeConfig }>('shopUpgradeData');
-        /**属性商店配置键列表*/
-        const configKeyList = Object.keys(shopUpgradeTable);
+        /**属性商店完整配置列表*/
+        const shopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
         /**局外加成效果列表*/
         const effectList: EffectRuntime[] = [];
-        for (let i = 0; i < configKeyList.length; i++) {
-            /**当前配置键*/
-            const configKey = configKeyList[i];
+        for (let i = 0; i < shopUpgradeConfigList.length; i++) {
             /**当前属性商店配置*/
-            const config = shopUpgradeTable[configKey];
+            const config = shopUpgradeConfigList[i];
             /**当前英雄该属性已购买等级*/
             const currentLevel = app.userModel.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
             if (currentLevel <= 0) {
                 continue;
             }
 
-            /**目标数值下标*/
-            let valueIndex = currentLevel - 1;
-            if (valueIndex >= config.value.length) {
-                valueIndex = config.value.length - 1;
-            }
             /**当前等级总加成值*/
-            const finalValue = config.value[valueIndex];
-            this.collectOutGameEntryEquivalentValue(configKey, config, finalValue);
+            const finalValue = getShopUpgradeLevelConfigByLevel(config, currentLevel).value;
+            this.collectOutGameEntryEquivalentValue(config, finalValue);
             effectList.push(this.buildOutGameEffectRuntime(config, finalValue));
         }
 
@@ -182,14 +164,9 @@ export class HeroStats extends BattleAttributeStats {
     }
 
     /**收集局外加成对应的词条等效数值*/
-    private collectOutGameEntryEquivalentValue(configKey: string, config: ShopUpgradeConfig, value: number) {
+    private collectOutGameEntryEquivalentValue(config: ShopUpgradeConfig, value: number) {
         /** 局外词条编号 */
-        const outGameEntryId = Number(configKey);
-        if (!Number.isFinite(outGameEntryId)) {
-            throw new Error(`[HeroStats] 局外属性商店配置编号非法: configKey=${configKey}`);
-        }
-
-        const safeEntryId = outGameEntryId | 0;
+        const safeEntryId = config.configId;
         const effectTemplate = app.effectRuntimeData.getEffectRuntime(config.effectId);
         if (safeEntryId === 9) {
             this._outGameEntryLevelValueMap.set(safeEntryId, Math.floor(value));

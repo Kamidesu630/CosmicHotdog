@@ -2,30 +2,9 @@ import { _decorator, Button, instantiate, Label, Node, RichText, Sprite, SpriteF
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
 
 const { ccclass } = _decorator;
-
-/**商店升级单条配置*/
-interface ShopUpgradeConfig {
-    /**属性名称*/
-    name: string;
-    /**属性键*/
-    entryKey: string;
-    /**效果编号*/
-    effectId: number;
-    /**图标所在bundle*/
-    bundle: string;
-    /**图标资源路径*/
-    icon: string;
-    /**等级列表*/
-    level: number[];
-    /**描述模板*/
-    desc: string;
-    /**金币消耗列表*/
-    cost: number[];
-    /**属性数值列表*/
-    value: number[];
-}
 
 @ccclass('shopUpgradeWindow')
 export class ShopUpgradeWindow extends BaseWindow {
@@ -99,25 +78,24 @@ export class ShopUpgradeWindow extends BaseWindow {
         /**当前英雄该商品已购买等级*/
         const currentLevel = app.userModel.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
         /**是否已经满级*/
-        const isMaxLevel = currentLevel >= config.level.length;
-        /**当前展示配置下标*/
-        const displayLevelIndex = this.buildDisplayLevelIndex(config, currentLevel);
+        const isMaxLevel = currentLevel >= config.levelConfigList.length;
+        /**当前展示升级配置*/
+        const displayLevelConfig = getShopUpgradeDisplayLevelConfig(config, currentLevel);
         const icon = node.getChildByName('icon').getComponent(Sprite);
         const txt = node.getChildByName('txt_1').getComponent(RichText);
+        const levelText = node.getChildByName('level').getComponent(Label);
         const btnNode = node.getChildByName('btn');
         const buyText = btnNode.getChildByName('txt').getComponent(Label);
         const gold = btnNode.getChildByName('txt_1').getComponent(Label);
         const button = btnNode.getComponent(Button);
-        const levelList = node.getChildByName('levelList');
-        const levelTemplate = levelList.getChildByName('level');
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             `${config.icon}/spriteFrame`,
             SpriteFrame,
             config.bundle,
         );
         icon.spriteFrame = iconSpriteFrame;
-        txt.string = this.buildAttributeDescText(config.desc, config.value[displayLevelIndex]);
-        this.initializeLevelList(levelList, levelTemplate, config.level.length, currentLevel);
+        txt.string = this.buildAttributeDescText(config.desc, displayLevelConfig.value);
+        levelText.string = this.buildLevelText(currentLevel);
         btnNode.targetOff(this);
         if (isMaxLevel) {
             btnNode.active = false;
@@ -126,7 +104,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
         btnNode.active = true;
         buyText.string = '购买';
-        gold.string = `${config.cost[displayLevelIndex]}`;
+        gold.string = `${displayLevelConfig.cost}`;
         button.interactable = true;
         btnNode.on(Node.EventType.TOUCH_END, () => {
             this.onClickPurchase(node, config);
@@ -136,22 +114,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**构建属性商店配置列表*/
     private buildShopUpgradeConfigList() {
-        /**属性商店原始配置表*/
-        const shopUpgradeTable = app.dataConfig.getTable<{ [key: string]: ShopUpgradeConfig }>('shopUpgradeData');
-        /**属性商店配置键列表*/
-        const configKeyList = Object.keys(shopUpgradeTable);
-        configKeyList.sort((leftKey, rightKey) => Number(leftKey) - Number(rightKey));
-
-        /**排序后的属性商店配置列表*/
-        const configList: ShopUpgradeConfig[] = [];
-        for (let i = 0; i < configKeyList.length; i++) {
-            /**当前配置键*/
-            const configKey = configKeyList[i];
-            /**当前属性商店配置*/
-            const config = shopUpgradeTable[configKey];
-            configList.push(config);
-        }
-        return configList;
+        return buildShopUpgradeConfigList(app.dataConfig);
     }
 
     /**按列表数量刷新内容容器高度*/
@@ -167,29 +130,6 @@ export class ShopUpgradeWindow extends BaseWindow {
         contentTransform.setContentSize(contentTransform.contentSize.width, totalHeight);
     }
 
-    /**初始化等级点列表*/
-    private initializeLevelList(levelList: Node, levelTemplate: Node, maxLevel: number, currentLevel: number) {
-        this.syncLevelNodeCount(levelList, levelTemplate, maxLevel);
-        for (let i = 0; i < levelList.children.length; i++) {
-            /**当前等级点节点*/
-            const levelNode = levelList.children[i];
-            /**点亮覆盖节点*/
-            const activeNode = levelNode.getChildByName('img_2');
-            activeNode.active = i < currentLevel;
-        }
-    }
-
-    /**同步等级点数量*/
-    private syncLevelNodeCount(levelList: Node, levelTemplate: Node, maxLevel: number) {
-        while (levelList.children.length < maxLevel) {
-            const newLevelNode = instantiate(levelTemplate);
-            levelList.addChild(newLevelNode);
-        }
-        while (levelList.children.length > maxLevel) {
-            levelList.children[levelList.children.length - 1].destroy();
-        }
-    }
-
     /**构建属性说明富文本*/
     private buildAttributeDescText(descTemplate: string, value: number) {
         /**高亮后的数值文本*/
@@ -199,15 +139,11 @@ export class ShopUpgradeWindow extends BaseWindow {
         return `<b>${descText}</b>`;
     }
 
-    /**构建当前展示配置下标*/
-    private buildDisplayLevelIndex(config: ShopUpgradeConfig, currentLevel: number) {
-        if (currentLevel <= 0) {
-            return 0;
-        }
-        if (currentLevel >= config.value.length) {
-            return config.value.length - 1;
-        }
-        return currentLevel;
+    /**构建等级文本*/
+    private buildLevelText(currentLevel: number) {
+        /**当前展示等级*/
+        const displayLevel = Math.max(0, currentLevel | 0);
+        return `Lv.${displayLevel}`;
     }
 
     /**刷新购买列表显示*/
@@ -232,15 +168,13 @@ export class ShopUpgradeWindow extends BaseWindow {
         const currentHeroId = app.userModel.useHeroId;
         /**当前已购买等级*/
         const currentLevel = app.userModel.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
-        if (currentLevel >= config.level.length) {
+        if (currentLevel >= config.levelConfigList.length) {
             void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
             return;
         }
 
-        /**当前购买配置下标*/
-        const displayLevelIndex = this.buildDisplayLevelIndex(config, currentLevel);
         /**当前购买价格*/
-        const currentCost = config.cost[displayLevelIndex];
+        const currentCost = getShopUpgradeDisplayLevelConfig(config, currentLevel).cost;
         if (app.userModel.gold < currentCost) {
             void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
             return;
