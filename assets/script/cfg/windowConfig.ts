@@ -8,6 +8,7 @@ import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
 import { StartWindow } from "../game/window/startWindow";
+import { TaskWindow } from "../game/window/taskWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
 import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
@@ -158,6 +159,15 @@ export class WindowConfig {
             prefabPath:"prefab/window/victoryAnim",
             bundleName:"victoryWindow",
             script:VictoryAnimWindow,
+        })
+    
+        // 任务界面
+        this.addConfig({
+            eventName:AppEventType.GAME_TASK_WINDOW,
+            prefabPath:"prefab/window/taskWindow",
+            bundleName:"taskWindow",
+            script:TaskWindow,
+            isPopUpAnim:true,
         })
     }
 }

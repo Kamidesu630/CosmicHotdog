@@ -14,6 +14,7 @@ export class StartWindow extends BaseWindow {
         this.views["startBtn"] = null;
         this.views['gold'] = null;
         this.views['btn_2'] = null;
+        this.views['btn_3'] = null;
     }
 
     public initUI(data?: any) {
@@ -25,6 +26,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['setting'].getChildByName('btn'), this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.openShopAttributeWindow);
+        this.bindClickEvent(this.views['btn_3'].getChildByName('btn'), this.openTaskWindow);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
@@ -60,6 +62,11 @@ export class StartWindow extends BaseWindow {
     /**游戏启动销毁窗口*/
     public closeStartWindow() {
         this.closeSelf();
+    }
+
+    /**开启任务系统窗口*/
+    public openTaskWindow() {
+        app.uiMgr.showWindow(AppEventType.GAME_TASK_WINDOW);
     }
 
 } 

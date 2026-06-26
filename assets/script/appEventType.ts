@@ -53,6 +53,8 @@ export enum AppEventType {
     GAME_SHOP_ATTRIBUTE_WINDOW = "GAME_SHOP_ATTRIBUTE_WINDOW",
     /**战斗准备窗口*/
     GAME_BATTLE_PREP_WINDOW = "GAME_BATTLE_PREP_WINDOW",
+    /**任务系统窗口*/
+    GAME_TASK_WINDOW = "GAME_TASK_WINDOW",
 
 
 
