@@ -206,6 +206,10 @@ export class MapInitSystems extends BaseWindow {
     private _preloadBattleBulletPools(registerTaskList: Promise<void>[]) {
         /** 本局子弹预热配置列表 */
         const battleBulletDataList = this._collectBattleBulletDataList();
+        /** 子弹配置表 */
+        const bulletTable = app.dataConfig.getTable<Record<string, any>>('bulletData');
+        /** 命中特效回退配置索引 */
+        const hitEffectFallbackConfigMap = this._buildHitEffectFallbackConfigMap(bulletTable);
         /** 已注册的子弹对象池键集合 */
         const registeredBulletKeySet: Set<string> = new Set<string>();
         /** 命中特效配置索引 */
@@ -233,7 +237,12 @@ export class MapInitSystems extends BaseWindow {
                 registeredBulletKeySet.add(bulletKey);
             }
 
-            this._mergeHitEffectConfig(hitEffectConfigMap, bulletData, battleBulletConfig.warmCount);
+            this._mergeHitEffectConfig(
+                hitEffectConfigMap,
+                hitEffectFallbackConfigMap,
+                bulletData,
+                battleBulletConfig.warmCount,
+            );
         }
 
         const hitEffectKeyList = Array.from(hitEffectConfigMap.keys());
@@ -257,29 +266,51 @@ export class MapInitSystems extends BaseWindow {
         }
     }
 
+    /** 构建命中特效回退配置索引，消除对子弹注册顺序的隐式依赖 */
+    private _buildHitEffectFallbackConfigMap(bulletTable: Record<string, any>) {
+        /** 命中特效回退配置索引 */
+        const hitEffectFallbackConfigMap: Map<string, { prefabPath: string; bundleName: string }> = new Map();
+        /** 子弹配置键列表 */
+        const bulletKeyList = Object.keys(bulletTable);
+        for (let i = 0; i < bulletKeyList.length; i++) {
+            /** 当前子弹配置 */
+            const bulletData = bulletTable[bulletKeyList[i]];
+            /** 当前命中特效对象池键 */
+            const hitEffectKey = String(bulletData.hitKey || '').trim();
+            if (!hitEffectKey) {
+                continue;
+            }
+            if (hitEffectFallbackConfigMap.has(hitEffectKey)) {
+                continue;
+            }
+
+            /** 当前命中特效预制体路径 */
+            const hitPrefabPath = String(bulletData.hitPrefab || '').trim();
+            if (!hitPrefabPath) {
+                continue;
+            }
+
+            /** 当前资源包名 */
+            const bundleName = this._readRequiredStringField(bulletData, 'bundle', 'MapInitSystems 子弹命中特效回退配置');
+            hitEffectFallbackConfigMap.set(hitEffectKey, {
+                prefabPath: hitPrefabPath,
+                bundleName: bundleName,
+            });
+        }
+        return hitEffectFallbackConfigMap;
+    }
+
     /** 收集本局玩家与敌人会用到的子弹配置 */
     private _collectBattleBulletDataList() {
         /** 子弹配置表 */
         const bulletTable = app.dataConfig.getTable<Record<string, any>>('bulletData');
-        /** 武器配置表 */
-        const weaponTable = app.dataConfig.getTable<Record<string, any>>('weaponData');
         /** 怪物配置表 */
         const enemyTable = app.dataConfig.getTable<Record<string, any>>('enemyData');
         /** 刷怪波次配置表 */
         const spawnWaveTable = app.dataConfig.getTable<Record<string, any>>('spawnWaveData');
-        /** 当前英雄ID */
-        const useHeroId = app.userModel.useHeroId;
-        /** 当前英雄运行时 */
-        const heroRuntime = app.heroRuntimeData.getHeroRuntime(useHeroId);
-        /** 当前武器配置 */
-        const weaponData = weaponTable[String(heroRuntime.useWeapon)];
-        if (!weaponData) {
-            throw new Error(`[MapInitSystems] 英雄武器配置不存在: heroId=${useHeroId}, weaponId=${heroRuntime.useWeapon}`);
-        }
 
         /** 本局全部子弹预热配置列表 */
         const battleBulletDataList: Array<{ bulletData: any; warmCount: number }> = [];
-        this._pushBulletDataById(battleBulletDataList, bulletTable, Number(weaponData.useBulletId), '玩家武器', 50);
 
         const spawnWaveKeyList = Object.keys(spawnWaveTable);
         for (let i = 0; i < spawnWaveKeyList.length; i++) {
@@ -341,15 +372,22 @@ export class MapInitSystems extends BaseWindow {
     /** 合并命中特效配置并校验复用关系 */
     private _mergeHitEffectConfig(
         hitEffectConfigMap: Map<string, { prefabPath: string; bundleName: string; warmCount: number }>,
+        hitEffectFallbackConfigMap: Map<string, { prefabPath: string; bundleName: string }>,
         bulletData: any,
         warmCount: number,
     ) {
         /** 当前命中特效对象池键 */
         const hitEffectKey = this._readRequiredStringField(bulletData, 'hitKey', 'MapInitSystems 子弹命中特效配置');
         /** 当前命中特效预制体路径 */
-        const hitPrefabPath = String(bulletData.hitPrefab || '').trim();
+        let hitPrefabPath = String(bulletData.hitPrefab || '').trim();
         /** 当前资源包名 */
-        const bundleName = this._readRequiredStringField(bulletData, 'bundle', 'MapInitSystems 子弹命中特效配置');
+        let bundleName = this._readRequiredStringField(bulletData, 'bundle', 'MapInitSystems 子弹命中特效配置');
+        /** 当前命中特效回退配置 */
+        const fallbackConfig = hitEffectFallbackConfigMap.get(hitEffectKey);
+        if (!hitPrefabPath && fallbackConfig) {
+            hitPrefabPath = fallbackConfig.prefabPath;
+            bundleName = fallbackConfig.bundleName;
+        }
         /** 当前命中特效预热数量 */
         const hitWarmCount = warmCount;
         /** 已存在的命中特效配置 */

@@ -24,8 +24,6 @@ interface HeroRow {
     health: number;
     /** 护甲 */
     armor: number;
-    /** 使用武器编号 */
-    useWeapon: number;
     /** 经验组编号 */
     expGroupId: number;
     /** 拾取半径 */
@@ -84,8 +82,6 @@ export interface HeroRuntime {
     health: number;
     /** 护甲 */
     armor: number;
-    /** 使用武器编号 */
-    useWeapon: number;
     /** 使用技能编号列表 */
     useSkillList: number[];
     /** 经验组编号 */
@@ -143,7 +139,6 @@ export class HeroRuntimeData {
      * - `baseCritDamage`：英雄基础暴击伤害
      * - `speed`：英雄移动速度
      * - `health`：英雄最大生命值
-     * - `useWeapon`：英雄初始武器编号
      * - `useSkillList`：英雄初始技能编号列表
      * - `expGroupId`：英雄经验组编号
      * - `levelList`：当前经验组等级配置列表
@@ -328,7 +323,6 @@ export class HeroRuntimeData {
                 speed: Number(heroRow.speed),
                 health: Number(heroRow.health),
                 armor: Number(heroRow.armor),
-                useWeapon: Number(heroRow.useWeapon),
                 baseAttackAnim: Number(heroRow.baseAttackAnim),
                 useSkillList: this.readUseSkillIdList(heroRow, 'heroData', heroRowKey),
                 pickupRadius: Number(heroRow.pickupRadius),

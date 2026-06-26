@@ -1,8 +1,6 @@
 import { _decorator } from 'cc';
 import { HeroAnimation } from './heroAnimation';
 import { HeroStats } from './heroStats';
-import { HeroWeapon } from './heroWeapon';
-import { HeroBattle } from './heroBattle';
 import { HeroMove } from './heroMove';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -11,35 +9,26 @@ import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { HeroRuntime } from '../../../cfg/heroRuntimeData';
 import { BattleSkillCastMode } from '../../battle/systems/battleSkillSystem/battleSkillTypes';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /**
  * HeroController - 英雄总控（装配与状态机）
  *
  * 用途
- * - 作为玩家单位的组合与中枢：装配/初始化移动(HeroMove)、战斗(HeroBattle)、数值(HeroStats)、武器(HeroWeapon)、动画(HeroAnimation)等；
- * - 统一维护英雄状态机（站立/跑动/攻击/跑攻），避免移动、战斗、动画脚本互相抢状态；
- * - 作为当前唯一的状态决策入口：平时根据移动事实刷新 `RUN/STAND`，攻击时根据战斗请求进入 `ATTACK/RUN_ATTACK`。
+ * - 作为玩家单位的组合与中枢：装配/初始化移动(HeroMove)、数值(HeroStats)、动画(HeroAnimation)等；
+ * - 统一维护英雄状态机（站立/跑动/攻击/跑攻），避免移动脚本与动画脚本互相抢状态；
+ * - 负责注册英雄初始技能与后续武器技能升级，不再承担普通攻击发弹链路；
+ * - 保留攻击动画控制接口，供后续技能系统复用。
  *
  * 当前职责拆分
  * - `HeroMove`：只负责摇杆输入、实际位移、朝向翻转，并输出 `isMoving` 这一移动事实；
- * - `HeroBattle`：只负责索敌、攻击范围判断、武器冷却判断，以及攻击起手后的开火事件等待；
- * - `HeroAnimation`：只负责播放 Spine 动画，并在攻击帧发出 `HERO_SHOOT_START`；
- * - `HeroController`：统一决定当前应播放的英雄状态动画，并维护攻击动画锁。
- *
- * 当前攻击流程
- * 1. `HeroBattle` 索敌成功，确认目标在攻击范围内，且武器冷却完成；
- * 2. `HeroBattle` 调用 `enterAttackState(...)` 请求进入 `ATTACK` 或 `RUN_ATTACK`；
- * 3. `HeroController` 加上攻击动画锁，切换到对应攻击动画；
- * 4. `HeroAnimation` 在 Spine 攻击事件帧发出 `HERO_SHOOT_START`；
- * 5. `HeroBattle` 收到事件后，按本轮缓存的目标或目标坐标真正发射子弹；
- * 6. 攻击动画完整播放结束后，`HeroAnimation` 只负责解锁；
- * 7. `HeroController.update()` 在非锁定状态下，根据 `HeroMove.isMoving` 自动恢复到 `RUN` 或 `STAND`。
+ * - `HeroAnimation`：只负责播放 Spine 动画，并根据当前速度同步跑动/攻击动画速度；
+ * - `HeroController`：统一决定当前应播放的英雄状态动画，并维护技能注册状态与攻击动画锁。
  *
  * 状态控制规则
- * - 攻击动画播放期间启用攻击动画锁，禁止被 `RUN/STAND` 覆盖；
- * - `RUN` 与 `STAND` 不再由移动脚本直接发事件驱动，而是由总控统一轮询移动事实得出；
- * - 一旦攻击已经起手，即使目标在开火帧前脱锁，本轮也会按缓存坐标发出子弹，避免空挥。
+ * - `RUN` 与 `STAND` 不由移动脚本直接发事件驱动，而是由总控统一轮询移动事实得出；
+ * - 攻击动画播放期间启用攻击动画锁，避免被 `RUN/STAND` 立刻覆盖；
+ * - 普通攻击链路已经移除，英雄是否造成伤害完全由技能系统决定。
  */
 /**
  * 英雄状态枚举
@@ -51,8 +40,8 @@ export enum HeroStatus {
     RUN = 1,
     /** 攻击 */
     ATTACK = 2,
-    /** 跑步攻击*/
-    RUN_ATTACK = 3
+    /** 跑步攻击 */
+    RUN_ATTACK = 3,
 }
 
 @ccclass('HeroController')
@@ -71,12 +60,6 @@ export class HeroController extends BaseWindow {
 
     /**角色数值脚本*/
     heroStatsScript: HeroStats = null;
-
-    /**角色装备脚本*/
-    heroWeaponScript: HeroWeapon = null;
-
-    /**角色战斗逻辑脚本*/
-    heroBattleScript: HeroBattle = null;
 
     /** 单位唯一编号 */
     private _unitId: number = 0;
@@ -116,21 +99,12 @@ export class HeroController extends BaseWindow {
         // 初始化动画组件
         this.heroAnimationScript = this.views["heroAnim"].addComponent(HeroAnimation);
         this.heroAnimationScript.heroStatsScript = this.heroStatsScript;
-        this.heroWeaponScript = this.node.addComponent(HeroWeapon);
-        this.heroWeaponScript.heroControllerScript = this;
-        this.heroAnimationScript.heroWeaponScript = this.heroWeaponScript;
         this.heroAnimationScript.initUI();
         
         // 初始化英雄移动脚本
         this.heroMoveScript = this.node.addComponent(HeroMove);
         this.heroMoveScript.heroStatsScript = this.heroStatsScript;
         this.heroMoveScript.initUI();
-
-        // 初始化英雄索敌逻辑
-        this.heroBattleScript = this.node.addComponent(HeroBattle);
-        this.heroBattleScript.heroWeaponScript = this.heroWeaponScript;
-        this.heroBattleScript.heroControllerScript = this;
-        this.heroBattleScript.initUI();
 
         this.registerUnit();
 
@@ -142,8 +116,6 @@ export class HeroController extends BaseWindow {
         app.combatData.heroData.effectNode = this.views['effect'];
         this.syncCurrentSkillListFromTemplate();
         this.registerHeroSkill();
-        this.heroWeaponScript.initUI();
-
     }
 
     /** 注册英雄单位 */
@@ -266,6 +238,16 @@ export class HeroController extends BaseWindow {
         app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
     }
 
+    /** 进入攻击状态，供技能系统或后续表现复用 */
+    public enterAttackState(isMovingAttack: boolean) {
+        this._attackAnimationLocked = true;
+        if (isMovingAttack) {
+            this.setStatus(HeroStatus.RUN_ATTACK);
+            return;
+        }
+        this.setStatus(HeroStatus.ATTACK);
+    }
+
     /** 移除一个英雄技能 */
     public removeHeroSkill(skillId: number) {
         const currentSkillList = this.readCurrentSkillList();
@@ -294,16 +276,6 @@ export class HeroController extends BaseWindow {
         app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
     }
 
-    /** 进入攻击状态，由战斗逻辑统一请求 */
-    public enterAttackState(isMovingAttack: boolean) {
-        this._attackAnimationLocked = true;
-        if (isMovingAttack) {
-            this.setStatus(HeroStatus.RUN_ATTACK);
-            return;
-        }
-        this.setStatus(HeroStatus.ATTACK);
-    }
-
     /**
      * 设置英雄状态
      * @param val 目标状态
@@ -325,7 +297,6 @@ export class HeroController extends BaseWindow {
                 this.heroAnimationScript.playAttackAnimation();
                 break;
             case HeroStatus.RUN_ATTACK:
-                // 移动射击：两种模式都播放循环 RunShoot 动画
                 this.heroAnimationScript.playRunShootAnimation();
                 break;
         }
@@ -340,11 +311,11 @@ export class HeroController extends BaseWindow {
 
     /** 非攻击阶段统一刷新基础状态，避免多处脚本互相抢状态 */
     private refreshBaseState() {
-        if (!this.heroMoveScript || !this.heroBattleScript) {
+        if (!this.heroMoveScript) {
             return;
         }
 
-        if (this._attackAnimationLocked || this.heroBattleScript.isWaitingShootEvent) {
+        if (this._attackAnimationLocked) {
             return;
         }
 
