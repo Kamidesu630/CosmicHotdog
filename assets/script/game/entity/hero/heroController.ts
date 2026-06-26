@@ -132,6 +132,8 @@ export class HeroController extends BaseWindow {
         this.heroBattleScript.heroControllerScript = this;
         this.heroBattleScript.initUI();
 
+        this.registerUnit();
+
         if(this.heroStatsScript){
             this.heroStatsScript.initUI();
         }
@@ -139,7 +141,6 @@ export class HeroController extends BaseWindow {
         app.combatData.heroData.stats = this.heroStatsScript;
         app.combatData.heroData.effectNode = this.views['effect'];
         this.syncCurrentSkillListFromTemplate();
-        this.registerUnit();
         this.registerHeroSkill();
         this.heroWeaponScript.initUI();
 

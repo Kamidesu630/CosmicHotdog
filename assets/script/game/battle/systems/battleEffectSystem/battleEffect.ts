@@ -139,10 +139,12 @@ export class BattleEffect {
             };
         }
 
-        /** 暴击后的技能伤害 */
-        const criticalDamage = baseDamage * (100 + casterStats.buildSkillCritDamage()) / 100;
+        /** 未暴击时的技能最终伤害 */
+        const normalSkillDamage = casterStats.buildSkillFinalDamage(skillRuntime, baseDamage);
+        /** 暴击后的技能最终伤害 */
+        const criticalDamage = normalSkillDamage * (100 + casterStats.buildSkillCritDamage()) / 100;
         return {
-            damage: casterStats.buildSkillFinalDamage(skillRuntime, criticalDamage),
+            damage: criticalDamage,
             isCritical: true,
         };
     }

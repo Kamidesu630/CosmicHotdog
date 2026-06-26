@@ -22,7 +22,7 @@ export interface PlayerHeroData {
 export class UserModel{
 
     /**玩家金币*/
-    private _gold: number = 0;
+    private _gold: number = 100;
 
     /**设置玩家金币*/
     public set gold(val: number) {

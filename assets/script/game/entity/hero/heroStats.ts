@@ -6,6 +6,7 @@ import { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import { HeroLevelRuntime, HeroRuntime } from '../../../cfg/heroRuntimeData';
 import { GameOverReason } from '../../../model/combatData';
 import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
+import { EffectApplyContext } from '../../battle/systems/battleEffectSystem/battleEffectSystem';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 
@@ -15,6 +16,8 @@ const { ccclass } = _decorator;
 interface ShopUpgradeConfig {
     /**属性键*/
     entryKey: string;
+    /**效果编号*/
+    effectId: number;
     /**属性数值列表*/
     value: number[];
 }
@@ -77,6 +80,12 @@ export class HeroStats extends BattleAttributeStats {
     /** 词条主数值缓存 */
     private _entryLevelValueMap: Map<number, number> = new Map();
 
+    /** 局外等效词条效果缓存 */
+    private _outGameEntryEffectValueMap: Map<number, Map<string, number>> = new Map();
+
+    /** 局外等效词条主数值缓存 */
+    private _outGameEntryLevelValueMap: Map<number, number> = new Map();
+
     /** 英雄武器技能等级索引 */
     private _weaponSkillLevelMap: Map<number, number> = new Map();
 
@@ -110,6 +119,8 @@ export class HeroStats extends BattleAttributeStats {
         this._baseMaxHealth = this.heroData.health;
         this._basePickupRadius = this.heroData.pickupRadius;
         this._resetBattleAttributeState();
+        this._outGameEntryEffectValueMap.clear();
+        this._outGameEntryLevelValueMap.clear();
         this.applyOutGameAttributeUpgrade();
         this._currentHealth = this.maxHealth;
 
@@ -133,6 +144,8 @@ export class HeroStats extends BattleAttributeStats {
         const shopUpgradeTable = app.dataConfig.getTable<{ [key: string]: ShopUpgradeConfig }>('shopUpgradeData');
         /**属性商店配置键列表*/
         const configKeyList = Object.keys(shopUpgradeTable);
+        /**局外加成效果列表*/
+        const effectList: EffectRuntime[] = [];
         for (let i = 0; i < configKeyList.length; i++) {
             /**当前配置键*/
             const configKey = configKeyList[i];
@@ -151,57 +164,57 @@ export class HeroStats extends BattleAttributeStats {
             }
             /**当前等级总加成值*/
             const finalValue = config.value[valueIndex];
-            this.applyOutGameAttributeValue(config.entryKey, finalValue);
+            this.collectOutGameEntryEquivalentValue(configKey, config, finalValue);
+            effectList.push(this.buildOutGameEffectRuntime(config, finalValue));
         }
+
+        if (effectList.length <= 0) {
+            return;
+        }
+
+        /**局外效果应用上下文*/
+        const effectContext: EffectApplyContext = {
+            sourceType: 'outGameUpgrade',
+            sourceId: 0,
+            casterNode: this.node,
+        };
+        app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, this.node);
     }
 
-    /**按属性键应用局外属性数值*/
-    private applyOutGameAttributeValue(entryKey: string, value: number) {
-        if (entryKey === 'attack') {
-            this.addAttack(value);
+    /**收集局外加成对应的词条等效数值*/
+    private collectOutGameEntryEquivalentValue(configKey: string, config: ShopUpgradeConfig, value: number) {
+        /** 局外词条编号 */
+        const outGameEntryId = Number(configKey);
+        if (!Number.isFinite(outGameEntryId)) {
+            throw new Error(`[HeroStats] 局外属性商店配置编号非法: configKey=${configKey}`);
+        }
+
+        const safeEntryId = outGameEntryId | 0;
+        const effectTemplate = app.effectRuntimeData.getEffectRuntime(config.effectId);
+        if (safeEntryId === 9) {
+            this._outGameEntryLevelValueMap.set(safeEntryId, Math.floor(value));
             return;
         }
-        if (entryKey === 'armor') {
-            this.addArmor(value);
-            return;
+
+        let effectValueMap = this._outGameEntryEffectValueMap.get(safeEntryId);
+        if (effectValueMap === undefined) {
+            effectValueMap = new Map<string, number>();
+            this._outGameEntryEffectValueMap.set(safeEntryId, effectValueMap);
         }
-        if (entryKey === 'critRate') {
-            this.addCritRate(value);
-            return;
-        }
-        if (entryKey === 'maxHp') {
-            this.addMaxHealth(value);
-            return;
-        }
-        if (entryKey === 'moveSpeed') {
-            this.addSpeed(value);
-            return;
-        }
-        if (entryKey === 'skillRange') {
-            this.addSkillRange(value);
-            return;
-        }
-        if (entryKey === 'duration') {
-            this.addDuration(value);
-            return;
-        }
-        if (entryKey === 'cooldownReduce') {
-            this.addCoolDownReduce(value);
-            return;
-        }
-        if (entryKey === 'projectileCount') {
-            this.addBulletNum(value);
-            return;
-        }
-        if (entryKey === 'expGain') {
-            this.addExperience(value);
-            return;
-        }
-        if (entryKey === 'pickupRange') {
-            this.addPickupRadius(value);
-            return;
-        }
-        throw new Error(`[HeroStats] 未支持的局外属性商店键: entryKey=${entryKey}`);
+        effectValueMap.set(effectTemplate.effectKey, value);
+    }
+
+    /**构建单条局外加成效果运行时数据*/
+    private buildOutGameEffectRuntime(config: ShopUpgradeConfig, value: number) {
+        /**局外效果模板*/
+        const effectTemplate = app.effectRuntimeData.getEffectRuntime(config.effectId);
+        return {
+            effectId: effectTemplate.effectId,
+            name: effectTemplate.name,
+            effectKey: effectTemplate.effectKey,
+            value: value,
+            duration: effectTemplate.duration,
+        };
     }
 
     /** 判断玩家是否升级 */
@@ -408,10 +421,34 @@ export class HeroStats extends BattleAttributeStats {
         return effectValue;
     }
 
+    /** 读取指定局外等效词条当前效果值 */
+    protected getOutGameEntryEffectValue(entryId: number, effectKey: string) {
+        const safeEntryId = entryId | 0;
+        const effectValueMap = this._outGameEntryEffectValueMap.get(safeEntryId);
+        if (effectValueMap === undefined) {
+            return 0;
+        }
+        const effectValue = effectValueMap.get(effectKey);
+        if (effectValue === undefined) {
+            return 0;
+        }
+        return effectValue;
+    }
+
     /** 读取指定词条当前等级主数值 */
     protected getEntryLevelValue(entryId: number) {
         const safeEntryId = entryId | 0;
         const effectValue = this._entryLevelValueMap.get(safeEntryId);
+        if (effectValue === undefined) {
+            return 0;
+        }
+        return effectValue;
+    }
+
+    /** 读取指定局外等效词条当前等级主数值 */
+    protected getOutGameEntryLevelValue(entryId: number) {
+        const safeEntryId = entryId | 0;
+        const effectValue = this._outGameEntryLevelValueMap.get(safeEntryId);
         if (effectValue === undefined) {
             return 0;
         }

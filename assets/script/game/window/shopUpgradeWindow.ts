@@ -11,6 +11,8 @@ interface ShopUpgradeConfig {
     name: string;
     /**属性键*/
     entryKey: string;
+    /**效果编号*/
+    effectId: number;
     /**图标所在bundle*/
     bundle: string;
     /**图标资源路径*/
