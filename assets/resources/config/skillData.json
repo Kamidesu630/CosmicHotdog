@@ -20,6 +20,9 @@
     "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 7,
+    "affectedEntryIdList": [
+      1
+    ],
     "skillEffectId": 1,
     "targetKey": "aimDirection",
     "hitId": 3,
@@ -37,6 +40,9 @@
     "desc": "每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 20,
+    "affectedEntryIdList": [
+      1
+    ],
     "skillEffectId": 2,
     "targetKey": "aimDirection",
     "hitId": 5,

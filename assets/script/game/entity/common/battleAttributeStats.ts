@@ -1,6 +1,6 @@
 import { _decorator, Node } from 'cc';
 import type { SkillRuntime } from '../../../cfg/skillRuntimeData';
-import { hasSkillAffectAttribute, hasSkillAffectedEntryId, SkillAffectAttribute } from '../../../cfg/skillRuntimeData';
+import { hasSkillAffectedEntryId } from '../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { ShowNumber } from '../../battle/ui/showNumber';
 import { BattleAttributeResolver, type BattleAttributeEntryValueProvider } from './battleAttributeResolver';
@@ -509,13 +509,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 计算技能范围最终数值 */
     public buildSkillRangeValue(baseValue: number, skillRuntime?: SkillRuntime) {
-        if (skillRuntime !== undefined && skillRuntime.affectedEntryIdList.length > 0) {
-            /** 是否受技能范围词条影响 */
-            const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 6);
-            return Math.max(0, BattleAttributeResolver.resolveSkillPercentScaleValue(this.buildAttributeEntryValueProvider(), baseValue, 6, 'addSkillRange', 'addSkillRangePct', isAffectedByEntry));
-        }
-        if (skillRuntime !== undefined && !hasSkillAffectAttribute(skillRuntime, SkillAffectAttribute.RANGE)) {
-            return Math.max(0, baseValue);
+        if (skillRuntime !== undefined) {
+            if (!hasSkillAffectedEntryId(skillRuntime, 6)) {
+                return Math.max(0, baseValue);
+            }
+            return Math.max(0, BattleAttributeResolver.resolveSkillPercentScaleValue(this.buildAttributeEntryValueProvider(), baseValue, 6, 'addSkillRange', 'addSkillRangePct', true));
         }
         return Math.max(
             0,
@@ -529,13 +527,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 计算主动技能最终冷却时间 */
     public buildActiveSkillCooldown(baseCooldown: number, skillRuntime?: SkillRuntime) {
-        if (skillRuntime !== undefined && skillRuntime.affectedEntryIdList.length > 0) {
-            /** 是否受冷却缩减词条影响 */
-            const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 8);
-            return Math.max(0, BattleAttributeResolver.resolveSkillCooldownScaleValue(this.buildAttributeEntryValueProvider(), baseCooldown, 8, isAffectedByEntry));
-        }
-        if (skillRuntime !== undefined && !hasSkillAffectAttribute(skillRuntime, SkillAffectAttribute.COOLDOWN)) {
-            return Math.max(0, baseCooldown);
+        if (skillRuntime !== undefined) {
+            if (!hasSkillAffectedEntryId(skillRuntime, 8)) {
+                return Math.max(0, baseCooldown);
+            }
+            return Math.max(0, BattleAttributeResolver.resolveSkillCooldownScaleValue(this.buildAttributeEntryValueProvider(), baseCooldown, 8, true));
         }
         const finalCooldown = baseCooldown
             - this._coolDownReduce
@@ -547,23 +543,31 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 计算技能最终暴击率，按局外基础池与局内词条分层结算 */
     public buildSkillCritRate(skillRuntime?: SkillRuntime) {
         if (skillRuntime === undefined) {
-            return BattleAttributeResolver.resolveSkillBasePoolValue(this.buildAttributeEntryValueProvider(), 0, this._baseCritRate, 3, 'addCritRate', 'addCritRatePct', false);
+            return this.currentCritRate;
         }
-        /** 是否受暴击率词条影响 */
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 3);
-        return BattleAttributeResolver.resolveSkillBasePoolValue(this.buildAttributeEntryValueProvider(), 0, this._baseCritRate, 3, 'addCritRate', 'addCritRatePct', isAffectedByEntry);
+        if (!hasSkillAffectedEntryId(skillRuntime, 3)) {
+            return 0;
+        }
+        return BattleAttributeResolver.resolveSkillBasePoolValue(this.buildAttributeEntryValueProvider(), 0, this._baseCritRate, 3, 'addCritRate', 'addCritRatePct', true);
     }
 
     /** 计算技能最终暴击伤害 */
-    public buildSkillCritDamage() {
+    public buildSkillCritDamage(skillRuntime?: SkillRuntime) {
+        if (skillRuntime === undefined) {
+            return this.currentCritDamage;
+        }
+        if (!hasSkillAffectedEntryId(skillRuntime, 3)) {
+            return 0;
+        }
         return this.currentCritDamage;
     }
 
     /** 计算技能最终伤害，按局外基础池与局内词条分层结算 */
     public buildSkillFinalDamage(skillRuntime: SkillRuntime, baseDamage: number) {
-        /** 是否受攻击词条影响 */
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 1);
-        return BattleAttributeResolver.resolveSkillBasePoolValue(this.buildAttributeEntryValueProvider(), baseDamage, this._baseAttack, 1, 'addAttack', 'addAttackPct', isAffectedByEntry);
+        if (!hasSkillAffectedEntryId(skillRuntime, 1)) {
+            return baseDamage;
+        }
+        return BattleAttributeResolver.resolveSkillBasePoolValue(this.buildAttributeEntryValueProvider(), baseDamage, this._baseAttack, 1, 'addAttack', 'addAttackPct', true);
     }
 
     /** 计算技能数量型字段最终值，按技能绑定的弹道数量词条追加固定值 */
@@ -571,9 +575,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (baseValue <= 0) {
             return baseValue;
         }
-        /** 是否受数量词条影响 */
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 9);
-        return BattleAttributeResolver.resolveSkillFlatCountValue(this.buildAttributeEntryValueProvider(), baseValue, 9, isAffectedByEntry);
+        if (!hasSkillAffectedEntryId(skillRuntime, 9)) {
+            return baseValue;
+        }
+        return BattleAttributeResolver.resolveSkillFlatCountValue(this.buildAttributeEntryValueProvider(), baseValue, 9, true);
     }
 
     /** 计算技能持续时间最终值，按局外基础池与局内词条分层结算 */
@@ -581,9 +586,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (baseDuration <= 0) {
             return baseDuration;
         }
-        /** 是否受持续时间词条影响 */
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 7);
-        return Math.max(0, BattleAttributeResolver.resolveSkillPercentScaleValue(this.buildAttributeEntryValueProvider(), baseDuration, 7, 'addDuration', 'addDurationPct', isAffectedByEntry));
+        if (!hasSkillAffectedEntryId(skillRuntime, 7)) {
+            return baseDuration;
+        }
+        return Math.max(0, BattleAttributeResolver.resolveSkillPercentScaleValue(this.buildAttributeEntryValueProvider(), baseDuration, 7, 'addDuration', 'addDurationPct', true));
     }
 
     /** 计算武器一组射击次数最终数值 */

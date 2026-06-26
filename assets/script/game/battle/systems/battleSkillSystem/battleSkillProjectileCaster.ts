@@ -343,7 +343,7 @@ export class BattleSkillProjectileCaster {
         }
         bulletScript.attack = 0;
         bulletScript.critRate = attributeStats.buildSkillCritRate(skillSource.skillRuntime);
-        bulletScript.critDamage = attributeStats.buildSkillCritDamage();
+        bulletScript.critDamage = attributeStats.buildSkillCritDamage(skillSource.skillRuntime);
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
             sourceId: skillSource.skillRuntime.skillId,
