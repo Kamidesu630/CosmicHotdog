@@ -1,5 +1,6 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
+import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from "../game/battle/config/battleRuleConfig";
 
 export interface PlayerHeroAttributeUpgradeData {
     /**属性键*/
@@ -20,7 +21,6 @@ export interface PlayerHeroData {
 }
 
 export class UserModel{
-
     /**玩家金币*/
     private _gold: number = 100;
 
@@ -55,6 +55,31 @@ export class UserModel{
     /**获取当前使用的英雄*/
     public get useHeroId(): number {
         return this._useHeroId;
+    }
+
+    /**当前玩家解锁词条槽*/
+    private _unlockedAttributeSlot: number = 3;
+    /**设置当前玩家解锁词条槽*/
+    public set unlockedAttributeSlot(val: number) {
+        /** 安全词条槽数量 */
+        const safeSlotCount = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, val | 0));
+        this._unlockedAttributeSlot = safeSlotCount;
+    }
+    /**获取当前玩家解锁词条槽*/
+    public get unlockedAttributeSlot(): number {
+        return this._unlockedAttributeSlot;
+    }
+    /**当前玩家解锁武器槽*/
+    private _unlockedWeaponSlot: number = 3;
+    /**设置当前玩家解锁武器槽*/
+    public set unlockedWeaponSlot(val: number) {
+        /** 安全武器槽数量 */
+        const safeSlotCount = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, val | 0));
+        this._unlockedWeaponSlot = safeSlotCount;
+    }
+    /**获取当前玩家解锁武器槽*/
+    public get unlockedWeaponSlot(): number {
+        return this._unlockedWeaponSlot;
     }
 
     /**玩家英雄局外养成数据*/

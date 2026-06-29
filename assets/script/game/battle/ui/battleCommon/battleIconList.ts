@@ -2,15 +2,15 @@ import { _decorator, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } fro
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /** 状态栏类型 */
 export enum expandType {
     weapon = 'weapon',
     stats = 'stats',
 }
-@ccclass('StatusIconList')
-export class StatusIconList extends BaseWindow {
+@ccclass('BattleIconList')
+export class BattleIconList extends BaseWindow {
     /** 状态栏节点索引 */
     private _statusMap: Map<number, Node> = new Map();
 
@@ -37,6 +37,8 @@ export class StatusIconList extends BaseWindow {
 
     /** 初始化状态栏 */
     public async initStatusIcon(){
+        /** 英雄属性脚本 */
+        const heroStats = app.combatData.heroData.stats as HeroStats;
         if (this._statusMap.size > 0) {
             return;
         }
@@ -47,7 +49,7 @@ export class StatusIconList extends BaseWindow {
                 'battleCommon'
             );
 
-            for(let i = 0; i < app.combatData.heroData.stats.entryTypeLimit; i++){
+            for(let i = 0; i < heroStats.entryTypeCapacity; i++){
                 const newStatusIcon = instantiate(statusIcon);
                 this.node.addChild(newStatusIcon);
                 this._statusMap.set(i + 1, newStatusIcon);
@@ -60,7 +62,7 @@ export class StatusIconList extends BaseWindow {
                 'battleCommon'
             );
 
-            for(let i = 0; i < app.combatData.heroData.stats.weaponEntryTypeLimit; i++){
+            for(let i = 0; i < heroStats.weaponEntryTypeCapacity; i++){
                 const newStatusIcon = instantiate(statusIcon);
                 this.node.addChild(newStatusIcon);
                 this._statusMap.set(i + 1, newStatusIcon);
@@ -71,10 +73,15 @@ export class StatusIconList extends BaseWindow {
     /** 刷新整个属性状态栏 */
     public async refreshStatusIconList(heroStats: HeroStats) {
         await this.ensureInitialized();
-        for (let i = 1; i <= heroStats.entryTypeLimit; i++) {
+        for (let i = 1; i <= heroStats.entryTypeCapacity; i++) {
+            if (i > heroStats.entryTypeLimit) {
+                this.showLockedIcon(i);
+                continue;
+            }
+
             const entryId = heroStats.statusSlotEntryMap.get(i);
             if (entryId === undefined) {
-                this.clearEntryIcon(i);
+                this.showEmptyIcon(i);
                 continue;
             }
 
@@ -82,7 +89,7 @@ export class StatusIconList extends BaseWindow {
             const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryId);
             const entryLevelRuntime = entryRuntime.levelMap.get(currentLevel);
             if (entryLevelRuntime === undefined) {
-                throw new Error(`[StatusIconList] 词条等级配置不存在: entryId=${entryId}, level=${currentLevel}`);
+                throw new Error(`[BattleIconList] 词条等级配置不存在: entryId=${entryId}, level=${currentLevel}`);
             }
             await this.updateEntryIcon(i, entryLevelRuntime.bundle, entryLevelRuntime.icon, currentLevel);
         }
@@ -93,11 +100,14 @@ export class StatusIconList extends BaseWindow {
         await this.ensureInitialized();
         const weaponSkillLevelMap = heroStats.weaponSkillLevelMap;
         const skillIdList = Array.from(weaponSkillLevelMap.keys());
-        await this.ensureWeaponIconCount(skillIdList.length);
-
         for (let i = 1; i <= this._statusMap.size; i++) {
+            if (i > heroStats.weaponEntryTypeLimit) {
+                this.showLockedIcon(i);
+                continue;
+            }
+
             if (i > skillIdList.length) {
-                this.clearEntryIcon(i);
+                this.showEmptyIcon(i);
                 continue;
             }
 
@@ -112,7 +122,9 @@ export class StatusIconList extends BaseWindow {
     public async updateEntryIcon(statusId: number, bundle: string, iconPath: string, levelValue: number) {
         const statusIcon = this._statusMap.get(statusId);
         const activeIcon = statusIcon.getChildByName('active');
+        const lockIcon = statusIcon.getChildByName('lock');
         activeIcon.active = true;
+        lockIcon.active = false;
         /** 当前词条等级图标 */
         const icon = activeIcon.getChildByName('icon').getChildByName('icon').getComponent(Sprite);
         /** 当前词条图标资源 */
@@ -135,40 +147,21 @@ export class StatusIconList extends BaseWindow {
         activeIcon.active = false;
     }
 
-    /** 按数量补齐图标节点 */
-    private async ensureIconCount(needCount: number) {
-        if (needCount <= this._statusMap.size) {
-            return;
-        }
-
-        const statusIconPrefab = await app.loadResMgr.loadAsset<Prefab>(
-            'prefab/common/statusIcon',
-            Prefab,
-            'battleCommon'
-        );
-        for (let i = this._statusMap.size; i < needCount; i++) {
-            const newStatusIcon = instantiate(statusIconPrefab);
-            this.node.addChild(newStatusIcon);
-            this._statusMap.set(i + 1, newStatusIcon);
-        }
+    /** 显示空槽图标 */
+    private showEmptyIcon(statusId: number) {
+        const statusIcon = this._statusMap.get(statusId);
+        const lockIcon = statusIcon.getChildByName('lock');
+        this.clearEntryIcon(statusId);
+        lockIcon.active = false;
     }
 
-    /** 按数量补齐武器图标节点 */
-    private async ensureWeaponIconCount(needCount: number) {
-        if (needCount <= this._statusMap.size) {
-            return;
-        }
-
-        const statusIconPrefab = await app.loadResMgr.loadAsset<Prefab>(
-            'prefab/common/weaponIcon',
-            Prefab,
-            'battleCommon'
-        );
-        for (let i = this._statusMap.size; i < needCount; i++) {
-            const newStatusIcon = instantiate(statusIconPrefab);
-            this.node.addChild(newStatusIcon);
-            this._statusMap.set(i + 1, newStatusIcon);
-        }
+    /** 显示锁定槽图标 */
+    private showLockedIcon(statusId: number) {
+        const statusIcon = this._statusMap.get(statusId);
+        const activeIcon = statusIcon.getChildByName('active');
+        const lockIcon = statusIcon.getChildByName('lock');
+        activeIcon.active = false;
+        lockIcon.active = true;
     }
 
     /** 确保状态栏节点初始化完成 */

@@ -10,6 +10,7 @@ import { EffectApplyContext } from '../../battle/systems/battleEffectSystem/batt
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../../cfg/shopUpgradeConfig';
+import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/battleRuleConfig';
 
 const { ccclass } = _decorator;
 
@@ -23,6 +24,12 @@ const { ccclass } = _decorator;
  */
 @ccclass('HeroStats')
 export class HeroStats extends BattleAttributeStats {
+    /** 词条槽固定总上限 */
+    public static readonly MAX_ENTRY_TYPE_COUNT: number = BATTLE_ENTRY_SLOT_CAPACITY;
+
+    /** 武器槽固定总上限 */
+    public static readonly MAX_WEAPON_TYPE_COUNT: number = BATTLE_WEAPON_SLOT_CAPACITY;
+
     /** 英雄数据 */
     heroData: HeroRuntime;
 
@@ -43,6 +50,12 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 本局可获得的武器词条组上限 */
     public weaponEntryTypeLimit: number = 5;
+
+    /** 词条栏固定总槽位数 */
+    public entryTypeCapacity: number = HeroStats.MAX_ENTRY_TYPE_COUNT;
+
+    /** 武器栏固定总槽位数 */
+    public weaponEntryTypeCapacity: number = HeroStats.MAX_WEAPON_TYPE_COUNT;
 
     /** 使用的经验组 */
     private expGroupList: HeroLevelRuntime[] = [];
@@ -101,6 +114,7 @@ export class HeroStats extends BattleAttributeStats {
     /** 初始化英雄属性 */
     public initHeroAttribute() {
         this._isDead = false;
+        this.syncBattleSlotLimit();
         this._baseAttack = this.heroData.baseAttack;
         this._baseCritRate = this.heroData.baseCritRate;
         this._baseCritDamage = this.heroData.baseCritDamage;
@@ -127,6 +141,16 @@ export class HeroStats extends BattleAttributeStats {
         this._weaponSkillLevelMap.clear();
         this.initializeWeaponSkillLevelMap();
         this.updateExperience(0);
+    }
+
+    /** 同步本局槽位上限 */
+    private syncBattleSlotLimit() {
+        /** 当前玩家解锁词条槽数量 */
+        const unlockedAttributeSlot = app.userModel.unlockedAttributeSlot;
+        /** 当前玩家解锁武器槽数量 */
+        const unlockedWeaponSlot = app.userModel.unlockedWeaponSlot;
+        this.entryTypeLimit = Math.max(0, Math.min(this.entryTypeCapacity, unlockedAttributeSlot | 0));
+        this.weaponEntryTypeLimit = Math.max(0, Math.min(this.weaponEntryTypeCapacity, unlockedWeaponSlot | 0));
     }
 
     /**应用局外属性购买加成*/

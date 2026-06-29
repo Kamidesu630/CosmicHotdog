@@ -2,7 +2,7 @@ import { _decorator } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { StatusIconList } from './statusIconList';
+import { BattleIconList } from './battleIconList';
 import { HeroStats } from '../../../entity/hero/heroStats';
 import { GoldPanel } from './goldPanel';
 import { ExpPanel } from './expPanel';
@@ -15,10 +15,10 @@ const { ccclass } = _decorator;
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
     /** 属性状态栏脚本 */
-    private _statusIconList: StatusIconList = null;
+    private _statusIconList: BattleIconList = null;
 
     /** 武器状态栏脚本 */
-    private _weaponIconList: StatusIconList = null;
+    private _weaponIconList: BattleIconList = null;
 
     /** 金币面板 */
     private _goldPanel: GoldPanel = null;
@@ -78,6 +78,7 @@ export class BattleCommon extends BaseWindow {
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this._skillPanel.init();
+            this.refreshEntryStatusIconList();
             void this.refreshWeaponIconList();
         }
         this._goldPanel.init();
@@ -96,9 +97,9 @@ export class BattleCommon extends BaseWindow {
 
     /**初始化状态栏图标*/
     private initStatusIcon() {
-        this._statusIconList = this.views['statsList'].addComponent(StatusIconList);
+        this._statusIconList = this.views['statsList'].addComponent(BattleIconList);
         this._statusIconList.initUI('stats');
-        this._weaponIconList = this.views['weaponList'].addComponent(StatusIconList);
+        this._weaponIconList = this.views['weaponList'].addComponent(BattleIconList);
         this._weaponIconList.initUI('weapon');
     }
 
