@@ -1,5 +1,6 @@
 {
   "1": {
+    "mapKey": "initMap",
     "name": "测试地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
