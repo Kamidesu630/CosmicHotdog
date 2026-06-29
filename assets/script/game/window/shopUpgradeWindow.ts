@@ -2,7 +2,7 @@ import { _decorator, Button, instantiate, Label, Node, RichText, Sprite, SpriteF
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
+import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
 
 const { ccclass } = _decorator;
 
@@ -94,7 +94,7 @@ export class ShopUpgradeWindow extends BaseWindow {
             config.bundle,
         );
         icon.spriteFrame = iconSpriteFrame;
-        txt.string = this.buildAttributeDescText(config.desc, displayLevelConfig.value);
+        txt.string = this.buildAttributeDescText(config, currentLevel, isMaxLevel, displayLevelConfig.value);
         levelText.string = this.buildLevelText(currentLevel);
         btnNode.targetOff(this);
         if (isMaxLevel) {
@@ -131,12 +131,27 @@ export class ShopUpgradeWindow extends BaseWindow {
     }
 
     /**构建属性说明富文本*/
-    private buildAttributeDescText(descTemplate: string, value: number) {
-        /**高亮后的数值文本*/
-        const valueText = `<color=#F35E18>${value}</color>`;
+    private buildAttributeDescText(config: ShopUpgradeConfig, currentLevel: number, isMaxLevel: boolean, nextValue: number) {
+        /**旧等级数值*/
+        const oldValue = this.getCurrentLevelValue(config, currentLevel);
+        /**描述值文本*/
+        let valueText = `<color=#F35E18>${oldValue}</color>→<color=#F35E18>${nextValue}</color>`;
+        if (isMaxLevel) {
+            valueText = `<color=#F35E18>${oldValue}</color>`;
+        }
         /**替换后的描述文本*/
-        const descText = descTemplate.replace('{value}', valueText);
+        const descText = config.desc.replace('{value}', valueText);
         return `<b>${descText}</b>`;
+    }
+
+    /**读取当前等级已生效数值*/
+    private getCurrentLevelValue(config: ShopUpgradeConfig, currentLevel: number) {
+        /**安全当前等级*/
+        const safeCurrentLevel = Math.max(0, currentLevel | 0);
+        if (safeCurrentLevel <= 0) {
+            return 0;
+        }
+        return getShopUpgradeLevelConfigByLevel(config, safeCurrentLevel).value;
     }
 
     /**构建等级文本*/
