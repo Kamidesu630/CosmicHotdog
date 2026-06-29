@@ -82,6 +82,12 @@ export class UserModel{
         return this._unlockedWeaponSlot;
     }
 
+    /** 当前玩家可用属性词条池 */
+    private _availableEntryIdList: number[] = [];
+
+    /** 当前玩家可用武器词条池 */
+    private _availableWeaponEntryIdList: number[] = [];
+
     /**玩家英雄局外养成数据*/
     private _heroList: PlayerHeroData[] = [
         {
@@ -129,6 +135,78 @@ export class UserModel{
     /**获取当前使用英雄局外养成数据*/
     public getCurrentHeroData() {
         return this.getHeroData(this._useHeroId);
+    }
+
+    /** 初始化玩家当前可用词条池 */
+    public initializeAvailableEntryPool() {
+        if (this._availableEntryIdList.length <= 0) {
+            this._availableEntryIdList = app.battleRuleConfig.getDefaultAvailableEntryIdList();
+        }
+        if (this._availableWeaponEntryIdList.length <= 0) {
+            this._availableWeaponEntryIdList = app.battleRuleConfig.getDefaultAvailableWeaponEntryIdList();
+        }
+    }
+
+    /** 获取当前玩家可用属性词条池 */
+    public get availableEntryIdList() {
+        return this._availableEntryIdList;
+    }
+
+    /** 获取当前玩家可用武器词条池 */
+    public get availableWeaponEntryIdList() {
+        return this._availableWeaponEntryIdList;
+    }
+
+    /** 判断当前玩家是否可用指定属性词条 */
+    public hasAvailableEntryId(entryId: number) {
+        /** 安全词条编号 */
+        const safeEntryId = entryId | 0;
+        for (let i = 0; i < this._availableEntryIdList.length; i++) {
+            if (this._availableEntryIdList[i] !== safeEntryId) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** 判断当前玩家是否可用指定武器词条 */
+    public hasAvailableWeaponEntryId(entryId: number) {
+        /** 安全武器词条编号 */
+        const safeEntryId = entryId | 0;
+        for (let i = 0; i < this._availableWeaponEntryIdList.length; i++) {
+            if (this._availableWeaponEntryIdList[i] !== safeEntryId) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** 解锁一个属性词条到当前可用池 */
+    public unlockAvailableEntryId(entryId: number) {
+        /** 安全词条编号 */
+        const safeEntryId = entryId | 0;
+        for (let i = 0; i < this._availableEntryIdList.length; i++) {
+            if (this._availableEntryIdList[i] !== safeEntryId) {
+                continue;
+            }
+            return;
+        }
+        this._availableEntryIdList.push(safeEntryId);
+    }
+
+    /** 解锁一个武器词条到当前可用池 */
+    public unlockAvailableWeaponEntryId(entryId: number) {
+        /** 安全武器词条编号 */
+        const safeEntryId = entryId | 0;
+        for (let i = 0; i < this._availableWeaponEntryIdList.length; i++) {
+            if (this._availableWeaponEntryIdList[i] !== safeEntryId) {
+                continue;
+            }
+            return;
+        }
+        this._availableWeaponEntryIdList.push(safeEntryId);
     }
 
     /**获取指定英雄某个属性的局外购买等级*/

@@ -18,6 +18,7 @@ import { ItemRuntimeData } from './cfg/itemRuntimeData';
 import { SpecialSkillRuntimeData } from './cfg/specialSkillRuntimeData';
 import { SkillRuntimeData } from './cfg/skillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
+import { BattleRuleConfig } from './game/battle/config/battleRuleConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -64,6 +65,8 @@ class App{
     private _skillRuntimeData!:SkillRuntimeData;
     /**武器词条运行时整理器 */
     private _weaponEntryRuntimeData!:WeaponEntryRuntimeData;
+    /**战斗规则配置 */
+    private _battleRuleConfig!:BattleRuleConfig;
 
     /**
      * 在用户同意协议前的初始化
@@ -95,6 +98,7 @@ class App{
         this._specialSkillRuntimeData = new SpecialSkillRuntimeData(this._dataConfig);
         this._skillRuntimeData = new SkillRuntimeData(this._dataConfig, this._effectRuntimeData, this._specialSkillRuntimeData);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
+        this._battleRuleConfig = new BattleRuleConfig(this._dataConfig);
         this._objectPoolManager = new ObjectPoolManager();
 
         this._globalFunc = new GlobalFunc();
@@ -222,6 +226,11 @@ class App{
     /**获取武器词条运行时整理器 */
     public get weaponEntryRuntimeData(): WeaponEntryRuntimeData {
         return this._weaponEntryRuntimeData;
+    }
+
+    /**获取战斗规则配置 */
+    public get battleRuleConfig(): BattleRuleConfig {
+        return this._battleRuleConfig;
     }
 
 }

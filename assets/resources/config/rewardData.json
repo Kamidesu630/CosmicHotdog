@@ -1,0 +1,26 @@
+{
+  "1": {
+    "name": "属性词条可用上限增加",
+    "effectKey": "addAttributeSlot",
+    "value": 0,
+    "duration": 0
+  },
+  "2": {
+    "name": "武器词条可用上限增加",
+    "effectKey": "addWeaponSlot",
+    "value": 0,
+    "duration": 0
+  },
+  "3": {
+    "name": "解锁对应武器词条",
+    "effectKey": "unlockWeaponEntry",
+    "value": 0,
+    "duration": 0
+  },
+  "4": {
+    "name": "解锁对应属性词条",
+    "effectKey": "unlockEntry",
+    "value": 0,
+    "duration": 0
+  }
+}
