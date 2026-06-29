@@ -54,10 +54,7 @@ export class EnemyBrain extends BaseWindow {
         }
 
         this._attackTimer += dt;
-        const targetWorldPosition = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
-            this._attackTarget,
-            this._attackTargetWorldPosition,
-        );
+        const targetWorldPosition = this._getAttackTargetWorldPosition();
         const distanceToPlayer = Vec3.distance(this.node.worldPosition, targetWorldPosition);
         
         // --- AI决策的优先级逻辑 ---
@@ -92,10 +89,13 @@ export class EnemyBrain extends BaseWindow {
      * 获取AI当前锁定的目标坐标
      */
     public get attackTargetPosition(): Vec3 {
-        return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
-            this._attackTarget,
-            this._attackTargetWorldPosition,
-        );
+        return this._getAttackTargetWorldPosition();
+    }
+
+    /** 获取当前攻击目标的受击点世界坐标 */
+    private _getAttackTargetWorldPosition() {
+        const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this._attackTarget);
+        return damagePos.getWorldPosition(this._attackTargetWorldPosition);
     }
 
 } 
