@@ -247,7 +247,7 @@ export class EntrySelectWindow extends BaseWindow {
             const entryRuntime = entryRuntimeList[i];
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
-            if (currentLevel <= 0 && !app.userModel.hasAvailableEntryId(entryRuntime.entryId)) {
+            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
                 continue;
             }
             if (isEntryTypeLimitReached && currentLevel <= 0) {
@@ -320,7 +320,7 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
             const weaponEntryRuntime = weaponEntryRuntimeList[i];
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
-            if (currentLevel <= 0 && !app.userModel.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
+            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
                 continue;
             }
             if (isWeaponEntryTypeLimitReached && currentLevel <= 0) {

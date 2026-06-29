@@ -2,7 +2,7 @@ import { _decorator, instantiate, Label, Layout, Node, Sprite, SpriteFrame, UITr
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { TaskDisplayData } from '../task/taskSystem';
+import { TaskDisplayData } from '../globalSystem/taskSystem';
 
 const { ccclass } = _decorator;
 

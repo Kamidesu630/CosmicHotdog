@@ -163,7 +163,7 @@ export class HeroStats extends BattleAttributeStats {
             /**当前属性商店配置*/
             const config = shopUpgradeConfigList[i];
             /**当前英雄该属性已购买等级*/
-            const currentLevel = app.userModel.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
+            const currentLevel = app.heroDataSystem.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
             if (currentLevel <= 0) {
                 continue;
             }

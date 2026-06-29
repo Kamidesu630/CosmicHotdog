@@ -20,7 +20,8 @@ import { SkillRuntimeData } from './cfg/skillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
 import { BattleRuleConfig } from './game/battle/config/battleRuleConfig';
 import { TaskRuntimeData } from './cfg/taskRuntimeData';
-import { TaskSystem } from './game/task/taskSystem';
+import { HeroDataSystem } from './game/entity/hero/heroDataSystem';
+import { TaskSystem } from './game/globalSystem/taskSystem';
 
 const { ccclass, property } = _decorator;
 
@@ -71,6 +72,8 @@ class App{
     private _battleRuleConfig!:BattleRuleConfig;
     /**任务运行时整理器 */
     private _taskRuntimeData!:TaskRuntimeData;
+    /**英雄数据访问系统 */
+    private _heroDataSystem!:HeroDataSystem;
     /**任务系统 */
     private _taskSystem!:TaskSystem;
 
@@ -106,6 +109,7 @@ class App{
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._battleRuleConfig = new BattleRuleConfig(this._dataConfig);
         this._taskRuntimeData = new TaskRuntimeData(this._dataConfig);
+        this._heroDataSystem = new HeroDataSystem(this._userModel);
         this._taskSystem = new TaskSystem(this._taskRuntimeData, this._userModel);
         this._objectPoolManager = new ObjectPoolManager();
 
@@ -244,6 +248,11 @@ class App{
     /**获取任务运行时整理器 */
     public get taskRuntimeData(): TaskRuntimeData {
         return this._taskRuntimeData;
+    }
+
+    /**获取英雄数据访问系统 */
+    public get heroDataSystem(): HeroDataSystem {
+        return this._heroDataSystem;
     }
 
     /**获取任务系统 */

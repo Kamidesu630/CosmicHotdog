@@ -76,7 +76,7 @@ export class ShopUpgradeWindow extends BaseWindow {
     /**初始化属性栏*/
     public async initAttributeBar(node:Node, config: ShopUpgradeConfig) {
         /**当前英雄该商品已购买等级*/
-        const currentLevel = app.userModel.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
+        const currentLevel = app.heroDataSystem.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
         /**是否已经满级*/
         const isMaxLevel = currentLevel >= config.levelConfigList.length;
         /**当前展示升级配置*/
@@ -182,7 +182,7 @@ export class ShopUpgradeWindow extends BaseWindow {
         /**当前英雄编号*/
         const currentHeroId = app.userModel.useHeroId;
         /**当前已购买等级*/
-        const currentLevel = app.userModel.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
+        const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
             void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
             return;
@@ -196,6 +196,6 @@ export class ShopUpgradeWindow extends BaseWindow {
         }
 
         app.userModel.gold = app.userModel.gold - currentCost;
-        app.userModel.setHeroAttributeUpgradeLevel(currentHeroId, config.entryKey, currentLevel + 1);
+        app.heroDataSystem.setHeroAttributeUpgradeLevel(currentHeroId, config.entryKey, currentLevel + 1);
     }
 }

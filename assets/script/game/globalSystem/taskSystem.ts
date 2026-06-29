@@ -1,4 +1,5 @@
 import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { TaskLineRuntime, TaskRuntimeData } from '../../cfg/taskRuntimeData';
 import { PlayerTaskProgressData, UserModel } from '../../model/userModel';
 
@@ -41,7 +42,7 @@ export class TaskSystem {
     /**任务运行时整理器*/
     private _taskRuntimeData: TaskRuntimeData;
 
-    /**玩家数据模型*/
+    /**玩家结果数据模型*/
     private _userModel: UserModel;
 
     /**是否已初始化*/
@@ -66,7 +67,7 @@ export class TaskSystem {
             const taskLineRuntime = taskLineRuntimeList[i];
             /** 首阶段编号 */
             const firstStageId = taskLineRuntime.stageList[0].stageId;
-            this._userModel.initializeTaskProgress(taskLineRuntime.taskId, firstStageId);
+            this.ensureTaskProgressData(taskLineRuntime.taskId, firstStageId);
         }
         this._isReady = true;
     }
@@ -140,7 +141,7 @@ export class TaskSystem {
             /** 当前任务线 */
             const taskLineRuntime = taskLineRuntimeList[i];
             /** 任务进度 */
-            const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
             if (!taskProgressData) {
                 throw new Error(`[TaskSystem] 任务进度不存在: taskId=${taskLineRuntime.taskId}`);
             }
@@ -160,7 +161,7 @@ export class TaskSystem {
         /** 当前任务线 */
         const taskLineRuntime = this._taskRuntimeData.getTaskLineRuntime(taskId);
         /** 当前任务进度 */
-        const taskProgressData = this._userModel.getTaskProgressData(taskId);
+        const taskProgressData = this.getTaskProgressData(taskId);
         if (!taskProgressData) {
             throw new Error(`[TaskSystem] 任务进度不存在: taskId=${taskId | 0}`);
         }
@@ -174,18 +175,21 @@ export class TaskSystem {
         /** 当前阶段 */
         const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
         this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
-        this._userModel.addClaimedTaskStageId(taskId, currentStageRuntime.stageId);
+        this.addClaimedTaskStageId(taskProgressData, currentStageRuntime.stageId);
+        this.emitTaskProgressUpdated();
 
         /** 下一阶段索引 */
         const nextStageIndex = this.getStageIndexByStageId(taskLineRuntime, currentStageRuntime.stageId) + 1;
         if (nextStageIndex >= taskLineRuntime.stageList.length) {
-            this._userModel.finishTask(taskId);
+            this.finishTask(taskProgressData);
+            this.emitTaskProgressUpdated();
             return;
         }
 
         /** 下一阶段 */
         const nextStageRuntime = taskLineRuntime.stageList[nextStageIndex];
-        this._userModel.setTaskCurrentStageId(taskId, nextStageRuntime.stageId);
+        this.setTaskCurrentStageId(taskProgressData, nextStageRuntime.stageId);
+        this.emitTaskProgressUpdated();
         this.refreshTaskClaimableState(taskLineRuntime);
     }
 
@@ -210,7 +214,7 @@ export class TaskSystem {
     /**按最大值推进任务进度*/
     private updateTaskProgressByMax(taskLineRuntime: TaskLineRuntime, currentTarget: string, currentValue: number) {
         /** 当前任务进度 */
-        const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+        const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
         if (!taskProgressData || taskProgressData.isFinished) {
             return;
         }
@@ -227,14 +231,15 @@ export class TaskSystem {
             return;
         }
 
-        this._userModel.setTaskProgressValue(taskLineRuntime.taskId, nextProgressValue);
+        this.setTaskProgressValue(taskProgressData, nextProgressValue);
+        this.emitTaskProgressUpdated();
         this.refreshTaskClaimableState(taskLineRuntime);
     }
 
     /**按累加值推进任务进度*/
     private updateTaskProgressByAdd(taskLineRuntime: TaskLineRuntime, currentTarget: string, addValue: number) {
         /** 当前任务进度 */
-        const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+        const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
         if (!taskProgressData || taskProgressData.isFinished) {
             return;
         }
@@ -247,14 +252,15 @@ export class TaskSystem {
 
         /** 新进度值 */
         const nextProgressValue = taskProgressData.progressValue + addValue;
-        this._userModel.setTaskProgressValue(taskLineRuntime.taskId, nextProgressValue);
+        this.setTaskProgressValue(taskProgressData, nextProgressValue);
+        this.emitTaskProgressUpdated();
         this.refreshTaskClaimableState(taskLineRuntime);
     }
 
     /**刷新任务当前阶段是否可领取*/
     private refreshTaskClaimableState(taskLineRuntime: TaskLineRuntime) {
         /** 当前任务进度 */
-        const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+        const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
         if (!taskProgressData || taskProgressData.isFinished) {
             return;
         }
@@ -263,12 +269,14 @@ export class TaskSystem {
         const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
         if (taskProgressData.progressValue >= currentStageRuntime.value) {
             if (!taskProgressData.isClaimable) {
-                this._userModel.setTaskClaimable(taskLineRuntime.taskId, true);
+                this.setTaskClaimable(taskProgressData, true);
+                this.emitTaskProgressUpdated();
             }
             return;
         }
         if (taskProgressData.isClaimable) {
-            this._userModel.setTaskClaimable(taskLineRuntime.taskId, false);
+            this.setTaskClaimable(taskProgressData, false);
+            this.emitTaskProgressUpdated();
         }
     }
 
@@ -287,7 +295,7 @@ export class TaskSystem {
                 app.userModel.unlockedWeaponSlot = app.userModel.unlockedWeaponSlot + safeRewardValue;
                 return;
             case 'unlockEntry':
-                app.userModel.unlockAvailableEntryId(safeRewardValue);
+                app.heroDataSystem.unlockAvailableEntryId(safeRewardValue);
                 return;
         }
         throw new Error(`[TaskSystem] 未支持的任务奖励类型: rewardKey=${rewardKey}, rewardValue=${safeRewardValue}`);
@@ -436,6 +444,86 @@ export class TaskSystem {
             throw new Error(`[TaskSystem] 地图缺少 mapKey: mapId=${mapId}`);
         }
         return mapKey;
+    }
+
+    /**确保指定任务进度已初始化*/
+    private ensureTaskProgressData(taskId: number, firstStageId: number) {
+        /** 当前任务进度结果索引 */
+        const taskProgressMap = this._userModel.taskProgressMap;
+        /** 安全任务编号 */
+        const safeTaskId = taskId | 0;
+        if (taskProgressMap[safeTaskId]) {
+            return taskProgressMap[safeTaskId];
+        }
+
+        /** 新任务进度 */
+        const taskProgressData: PlayerTaskProgressData = {
+            taskId: safeTaskId,
+            currentStageId: Math.max(0, firstStageId | 0),
+            progressValue: 0,
+            isClaimable: false,
+            claimedStageIdList: [],
+            isFinished: firstStageId <= 0,
+        };
+        taskProgressMap[safeTaskId] = taskProgressData;
+        this.emitTaskProgressUpdated();
+        return taskProgressData;
+    }
+
+    /**获取指定任务进度结果*/
+    private getTaskProgressData(taskId: number) {
+        /** 安全任务编号 */
+        const safeTaskId = taskId | 0;
+        /** 当前任务进度结果 */
+        const taskProgressData = this._userModel.taskProgressMap[safeTaskId];
+        if (!taskProgressData) {
+            throw new Error(`[TaskSystem] 任务进度不存在: taskId=${safeTaskId}`);
+        }
+        return taskProgressData;
+    }
+
+    /**设置任务当前阶段*/
+    private setTaskCurrentStageId(taskProgressData: PlayerTaskProgressData, stageId: number) {
+        taskProgressData.currentStageId = Math.max(0, stageId | 0);
+        taskProgressData.progressValue = 0;
+        taskProgressData.isClaimable = false;
+        taskProgressData.isFinished = taskProgressData.currentStageId <= 0;
+    }
+
+    /**设置任务累计进度*/
+    private setTaskProgressValue(taskProgressData: PlayerTaskProgressData, progressValue: number) {
+        taskProgressData.progressValue = Math.max(0, progressValue | 0);
+    }
+
+    /**标记任务整条完成*/
+    private finishTask(taskProgressData: PlayerTaskProgressData) {
+        taskProgressData.currentStageId = 0;
+        taskProgressData.isClaimable = false;
+        taskProgressData.isFinished = true;
+    }
+
+    /**设置任务是否可领取*/
+    private setTaskClaimable(taskProgressData: PlayerTaskProgressData, isClaimable: boolean) {
+        taskProgressData.isClaimable = isClaimable;
+    }
+
+    /**记录一个已领取阶段*/
+    private addClaimedTaskStageId(taskProgressData: PlayerTaskProgressData, stageId: number) {
+        /** 安全阶段编号 */
+        const safeStageId = stageId | 0;
+        for (let i = 0; i < taskProgressData.claimedStageIdList.length; i++) {
+            if (taskProgressData.claimedStageIdList[i] !== safeStageId) {
+                continue;
+            }
+            return;
+        }
+        taskProgressData.claimedStageIdList.push(safeStageId);
+        taskProgressData.claimedStageIdList.sort((left, right) => left - right);
+    }
+
+    /**广播任务进度刷新*/
+    private emitTaskProgressUpdated() {
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
     }
 
     /**确保任务系统已初始化*/
