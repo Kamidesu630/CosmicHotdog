@@ -1,6 +1,7 @@
 {
   "1": {
     "key": "enemy_1",
+    "typeKey": "melee",
     "name": "测试怪物",
     "bundle": "enemy_1",
     "prefab": "prefab/enemy",
@@ -19,6 +20,7 @@
   },
   "2": {
     "key": "enemy_3",
+    "typeKey": "ranged",
     "name": "测试远程怪物",
     "bundle": "enemy_3",
     "prefab": "prefab/enemy",
@@ -39,6 +41,7 @@
   },
   "3": {
     "key": "enemy_2",
+    "typeKey": "boss",
     "name": "测试BOSS",
     "bundle": "enemy_2",
     "prefab": "prefab/enemy",

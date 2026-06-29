@@ -44,6 +44,8 @@ export class AppBoot extends BaseSceneBoot {
         await app.weaponEntryRuntimeData.ensureInitialized();
         /** 启动阶段同步整理战斗规则配置，尽早暴露配表问题 */
         await app.battleRuleConfig.ensureInitialized();
+        /** 启动阶段同步整理任务配置并初始化任务进度 */
+        await app.taskSystem.ensureInitialized();
         /** 启动阶段初始化玩家当前可用词条池 */
         app.userModel.initializeAvailableEntryPool();
 

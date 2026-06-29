@@ -1,0 +1,56 @@
+{
+  "1": {
+    "bundle": "common",
+    "icon": "icon_common_task_5",
+    "group": "clearStage_1",
+    "target": "all",
+    "value": 1,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
+  },
+  "2": {
+    "bundle": "common",
+    "icon": "icon_common_task_5",
+    "group": "clearStage_1",
+    "target": "all",
+    "value": 2,
+    "rewardKey": "addGold",
+    "rewardValue": 50
+  },
+  "3": {
+    "bundle": "common",
+    "icon": "icon_common_task_5",
+    "group": "clearStage_1",
+    "target": "all",
+    "value": 3,
+    "rewardKey": "addGold",
+    "rewardValue": 100
+  },
+  "4": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "clearStage_2",
+    "target": "initMap",
+    "value": 1,
+    "rewardKey": "addGold",
+    "rewardValue": 25
+  },
+  "5": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "clearStage_2",
+    "target": "initMap",
+    "value": 2,
+    "rewardKey": "addGold",
+    "rewardValue": 50
+  },
+  "6": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "clearStage_2",
+    "target": "initMap",
+    "value": 3,
+    "rewardKey": "addGold",
+    "rewardValue": 100
+  }
+}

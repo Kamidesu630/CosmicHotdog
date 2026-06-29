@@ -1,0 +1,409 @@
+import app from '../../app';
+import { TaskLineRuntime, TaskRuntimeData } from '../../cfg/taskRuntimeData';
+import { PlayerTaskProgressData, UserModel } from '../../model/userModel';
+
+interface MapRow {
+    /**地图稳定键*/
+    mapKey: string;
+}
+
+interface EnemyRow {
+    /**怪物任务类型键*/
+    typeKey: string;
+}
+
+export interface TaskDisplayData {
+    /**任务编号*/
+    taskId: number;
+    /**任务标题*/
+    title: string;
+    /**显示描述*/
+    desc: string;
+    /**图标分包*/
+    bundle: string;
+    /**图标路径*/
+    icon: string;
+    /**奖励描述*/
+    rewardText: string;
+    /**当前进度值*/
+    progressValue: number;
+    /**目标值*/
+    targetValue: number;
+    /**是否可领取*/
+    isClaimable: boolean;
+    /**是否整条完成*/
+    isFinished: boolean;
+}
+
+export class TaskSystem {
+    /**任务运行时整理器*/
+    private _taskRuntimeData: TaskRuntimeData;
+
+    /**玩家数据模型*/
+    private _userModel: UserModel;
+
+    /**是否已初始化*/
+    private _isReady = false;
+
+    constructor(taskRuntimeData: TaskRuntimeData, userModel: UserModel) {
+        this._taskRuntimeData = taskRuntimeData;
+        this._userModel = userModel;
+    }
+
+    /**初始化任务系统*/
+    public async ensureInitialized() {
+        if (this._isReady) {
+            return;
+        }
+
+        await this._taskRuntimeData.ensureInitialized();
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 首阶段编号 */
+            const firstStageId = taskLineRuntime.stageList[0].stageId;
+            this._userModel.initializeTaskProgress(taskLineRuntime.taskId, firstStageId);
+        }
+        this._isReady = true;
+    }
+
+    /**按当前地图记录单局存活时长*/
+    public recordSurviveTimeByCurrentMap(surviveSecond: number) {
+        this.ensureReady();
+        /** 当前地图键 */
+        const currentMapKey = this.getCurrentMapKey();
+        /** 安全存活秒数 */
+        const safeSurviveSecond = Math.max(0, surviveSecond | 0);
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            if (taskLineRuntime.conditionTable !== 'surviveTime') {
+                continue;
+            }
+            this.updateTaskProgressByMax(taskLineRuntime, currentMapKey, safeSurviveSecond);
+        }
+    }
+
+    /**按击杀目标记录累计击杀次数*/
+    public recordKillEnemy(typeKey: string, addCount: number) {
+        this.ensureReady();
+        /** 安全击杀数量 */
+        const safeAddCount = Math.max(0, addCount | 0);
+        if (safeAddCount <= 0) {
+            return;
+        }
+        /** 当前目标键 */
+        const currentTypeKey = String(typeKey).trim();
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            if (taskLineRuntime.conditionTable !== 'killEnemy') {
+                continue;
+            }
+            this.updateTaskProgressByAdd(taskLineRuntime, currentTypeKey, safeAddCount);
+        }
+    }
+
+    /**按当前地图记录通关次数*/
+    public recordClearStageByCurrentMap() {
+        this.ensureReady();
+        /** 当前地图键 */
+        const currentMapKey = this.getCurrentMapKey();
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            if (taskLineRuntime.conditionTable !== 'clearStage') {
+                continue;
+            }
+            this.updateTaskProgressByAdd(taskLineRuntime, currentMapKey, 1);
+        }
+    }
+
+    /**获取任务显示列表*/
+    public getTaskDisplayDataList() {
+        this.ensureReady();
+        /** 任务显示列表 */
+        const taskDisplayDataList: TaskDisplayData[] = [];
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 任务进度 */
+            const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+            if (!taskProgressData) {
+                throw new Error(`[TaskSystem] 任务进度不存在: taskId=${taskLineRuntime.taskId}`);
+            }
+
+            /** 当前显示阶段 */
+            const currentStageRuntime = this.getDisplayStageRuntime(taskLineRuntime, taskProgressData);
+            /** 当前显示进度 */
+            const displayProgressValue = Math.min(taskProgressData.progressValue, currentStageRuntime.value);
+            taskDisplayDataList.push({
+                taskId: taskLineRuntime.taskId,
+                title: taskLineRuntime.title,
+                desc: this.buildTaskDesc(taskLineRuntime.desc, currentStageRuntime.value, displayProgressValue),
+                bundle: currentStageRuntime.bundle,
+                icon: currentStageRuntime.icon,
+                rewardText: this.buildRewardText(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue),
+                progressValue: displayProgressValue,
+                targetValue: currentStageRuntime.value,
+                isClaimable: taskProgressData.isClaimable,
+                isFinished: taskProgressData.isFinished,
+            });
+        }
+        taskDisplayDataList.sort(this.sortTaskDisplayData.bind(this));
+        return taskDisplayDataList;
+    }
+
+    /**领取指定任务当前阶段奖励*/
+    public claimTaskReward(taskId: number) {
+        this.ensureReady();
+        /** 当前任务线 */
+        const taskLineRuntime = this._taskRuntimeData.getTaskLineRuntime(taskId);
+        /** 当前任务进度 */
+        const taskProgressData = this._userModel.getTaskProgressData(taskId);
+        if (!taskProgressData) {
+            throw new Error(`[TaskSystem] 任务进度不存在: taskId=${taskId | 0}`);
+        }
+        if (taskProgressData.isFinished) {
+            return;
+        }
+        if (!taskProgressData.isClaimable) {
+            return;
+        }
+
+        /** 当前阶段 */
+        const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+        this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
+
+        /** 下一阶段索引 */
+        const nextStageIndex = this.getStageIndexByStageId(taskLineRuntime, currentStageRuntime.stageId) + 1;
+        if (nextStageIndex >= taskLineRuntime.stageList.length) {
+            this._userModel.finishTask(taskId);
+            return;
+        }
+
+        /** 下一阶段 */
+        const nextStageRuntime = taskLineRuntime.stageList[nextStageIndex];
+        this._userModel.setTaskCurrentStageId(taskId, nextStageRuntime.stageId);
+        this.refreshTaskClaimableState(taskLineRuntime);
+    }
+
+    /**根据怪物编号读取任务目标类型键*/
+    public getEnemyTaskTypeKey(enemyId: number) {
+        this.ensureReady();
+        /** 怪物配置表 */
+        const enemyTable = app.dataConfig.getTable<Record<string, EnemyRow>>('enemyData');
+        /** 怪物配置 */
+        const enemyRow = enemyTable[String(enemyId | 0)];
+        if (!enemyRow) {
+            throw new Error(`[TaskSystem] 怪物配置不存在: enemyId=${enemyId | 0}`);
+        }
+        /** 目标类型键 */
+        const typeKey = String(enemyRow.typeKey).trim();
+        if (typeKey.length <= 0) {
+            throw new Error(`[TaskSystem] 怪物缺少 typeKey: enemyId=${enemyId | 0}`);
+        }
+        return typeKey;
+    }
+
+    /**按最大值推进任务进度*/
+    private updateTaskProgressByMax(taskLineRuntime: TaskLineRuntime, currentTarget: string, currentValue: number) {
+        /** 当前任务进度 */
+        const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+        if (!taskProgressData || taskProgressData.isFinished) {
+            return;
+        }
+
+        /** 当前阶段 */
+        const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+        if (!this.isTargetMatched(currentStageRuntime.target, currentTarget)) {
+            return;
+        }
+
+        /** 新进度值 */
+        const nextProgressValue = Math.max(taskProgressData.progressValue, currentValue);
+        if (nextProgressValue === taskProgressData.progressValue) {
+            return;
+        }
+
+        this._userModel.setTaskProgressValue(taskLineRuntime.taskId, nextProgressValue);
+        this.refreshTaskClaimableState(taskLineRuntime);
+    }
+
+    /**按累加值推进任务进度*/
+    private updateTaskProgressByAdd(taskLineRuntime: TaskLineRuntime, currentTarget: string, addValue: number) {
+        /** 当前任务进度 */
+        const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+        if (!taskProgressData || taskProgressData.isFinished) {
+            return;
+        }
+
+        /** 当前阶段 */
+        const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+        if (!this.isTargetMatched(currentStageRuntime.target, currentTarget)) {
+            return;
+        }
+
+        /** 新进度值 */
+        const nextProgressValue = taskProgressData.progressValue + addValue;
+        this._userModel.setTaskProgressValue(taskLineRuntime.taskId, nextProgressValue);
+        this.refreshTaskClaimableState(taskLineRuntime);
+    }
+
+    /**刷新任务当前阶段是否可领取*/
+    private refreshTaskClaimableState(taskLineRuntime: TaskLineRuntime) {
+        /** 当前任务进度 */
+        const taskProgressData = this._userModel.getTaskProgressData(taskLineRuntime.taskId);
+        if (!taskProgressData || taskProgressData.isFinished) {
+            return;
+        }
+
+        /** 当前阶段 */
+        const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+        if (taskProgressData.progressValue >= currentStageRuntime.value) {
+            if (!taskProgressData.isClaimable) {
+                this._userModel.setTaskClaimable(taskLineRuntime.taskId, true);
+            }
+            return;
+        }
+        if (taskProgressData.isClaimable) {
+            this._userModel.setTaskClaimable(taskLineRuntime.taskId, false);
+        }
+    }
+
+    /**应用任务奖励*/
+    private applyTaskReward(rewardKey: string, rewardValue: number) {
+        /** 安全奖励值 */
+        const safeRewardValue = Math.max(0, rewardValue | 0);
+        switch (rewardKey) {
+            case 'addGold':
+                app.userModel.gold = app.userModel.gold + safeRewardValue;
+                return;
+            case 'addAttributeSlot':
+                app.userModel.unlockedAttributeSlot = app.userModel.unlockedAttributeSlot + safeRewardValue;
+                return;
+            case 'addWeaponSlot':
+                app.userModel.unlockedWeaponSlot = app.userModel.unlockedWeaponSlot + safeRewardValue;
+                return;
+            case 'unlockEntry':
+                app.userModel.unlockAvailableEntryId(safeRewardValue);
+                return;
+        }
+        throw new Error(`[TaskSystem] 未支持的任务奖励类型: rewardKey=${rewardKey}, rewardValue=${safeRewardValue}`);
+    }
+
+    /**构建任务描述文本*/
+    private buildTaskDesc(descTemplate: string, targetValue: number, progressValue: number) {
+        /** 任务描述正文 */
+        const taskDescText = descTemplate.replace('{value}', `${targetValue}`);
+        return `${taskDescText} (${progressValue}/${targetValue})`;
+    }
+
+    /**构建奖励描述文本*/
+    private buildRewardText(rewardKey: string, rewardValue: number) {
+        switch (rewardKey) {
+            case 'addGold':
+                return `奖励：金币 +${rewardValue}`;
+            case 'addAttributeSlot':
+                return `奖励：词条槽 +${rewardValue}`;
+            case 'addWeaponSlot':
+                return `奖励：武器槽 +${rewardValue}`;
+            case 'unlockEntry':
+                return `奖励：解锁词条 ${this.getEntryName(rewardValue)}`;
+        }
+        throw new Error(`[TaskSystem] 未支持的奖励文案类型: rewardKey=${rewardKey}, rewardValue=${rewardValue}`);
+    }
+
+    /**读取词条名称*/
+    private getEntryName(entryId: number) {
+        /** 词条运行时 */
+        const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryId);
+        return entryRuntime.name;
+    }
+
+    /**获取当前显示阶段*/
+    private getDisplayStageRuntime(taskLineRuntime: TaskLineRuntime, taskProgressData: PlayerTaskProgressData) {
+        if (taskProgressData.isFinished) {
+            return taskLineRuntime.stageList[taskLineRuntime.stageList.length - 1];
+        }
+        return this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+    }
+
+    /**根据阶段编号获取当前阶段运行时*/
+    private getCurrentStageRuntime(taskLineRuntime: TaskLineRuntime, stageId: number) {
+        /** 当前阶段索引 */
+        const currentStageIndex = this.getStageIndexByStageId(taskLineRuntime, stageId);
+        if (currentStageIndex < 0) {
+            throw new Error(`[TaskSystem] 任务阶段不存在: taskId=${taskLineRuntime.taskId}, stageId=${stageId}`);
+        }
+        return taskLineRuntime.stageList[currentStageIndex];
+    }
+
+    /**根据阶段编号获取索引*/
+    private getStageIndexByStageId(taskLineRuntime: TaskLineRuntime, stageId: number) {
+        /** 安全阶段编号 */
+        const safeStageId = stageId | 0;
+        for (let i = 0; i < taskLineRuntime.stageList.length; i++) {
+            if (taskLineRuntime.stageList[i].stageId !== safeStageId) {
+                continue;
+            }
+            return i;
+        }
+        return -1;
+    }
+
+    /**判断任务目标是否命中*/
+    private isTargetMatched(taskTarget: string, currentTarget: string) {
+        if (taskTarget === 'all') {
+            return true;
+        }
+        return taskTarget === currentTarget;
+    }
+
+    /**排序任务显示列表，未完成在前，已完成在后*/
+    private sortTaskDisplayData(left: TaskDisplayData, right: TaskDisplayData) {
+        if (left.isFinished !== right.isFinished) {
+            if (left.isFinished) {
+                return 1;
+            }
+            return -1;
+        }
+        return left.taskId - right.taskId;
+    }
+
+    /**读取当前战斗地图键*/
+    private getCurrentMapKey() {
+        /** 地图配置表 */
+        const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
+        /** 当前地图编号 */
+        const mapId = app.combatData.mapId;
+        /** 当前地图配置 */
+        const mapRow = mapTable[String(mapId)];
+        if (!mapRow) {
+            throw new Error(`[TaskSystem] 地图配置不存在: mapId=${mapId}`);
+        }
+        /** 地图稳定键 */
+        const mapKey = String(mapRow.mapKey).trim();
+        if (mapKey.length <= 0) {
+            throw new Error(`[TaskSystem] 地图缺少 mapKey: mapId=${mapId}`);
+        }
+        return mapKey;
+    }
+
+    /**确保任务系统已初始化*/
+    private ensureReady() {
+        if (!this._isReady) {
+            throw new Error('[TaskSystem] 任务系统尚未初始化，请先调用 ensureInitialized()');
+        }
+    }
+}

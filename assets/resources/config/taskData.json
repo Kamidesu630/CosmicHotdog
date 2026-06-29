@@ -1,1 +1,50 @@
-{}
+{
+  "1": {
+    "title": "存活挑战",
+    "desc": "在任意地图中存活{value}秒",
+    "conditionTable": "surviveTime",
+    "conditionGroup": "surviveTime_1"
+  },
+  "2": {
+    "title": "存活挑战",
+    "desc": "在恐怖小镇地图中存活{value}秒",
+    "conditionTable": "surviveTime",
+    "conditionGroup": "surviveTime_2"
+  },
+  "3": {
+    "title": "击杀挑战",
+    "desc": "累计击杀任意{value}只怪物",
+    "conditionTable": "killEnemy",
+    "conditionGroup": "killEnemy_1"
+  },
+  "4": {
+    "title": "击杀挑战",
+    "desc": "累计击杀{value}只火龙",
+    "conditionTable": "killEnemy",
+    "conditionGroup": "killEnemy_2"
+  },
+  "5": {
+    "title": "击杀挑战",
+    "desc": "累计击杀{value}只丧尸",
+    "conditionTable": "killEnemy",
+    "conditionGroup": "killEnemy_3"
+  },
+  "6": {
+    "title": "击杀挑战",
+    "desc": "累计击杀{value}只Boss",
+    "conditionTable": "killEnemy",
+    "conditionGroup": "killEnemy_4"
+  },
+  "7": {
+    "title": "通关挑战",
+    "desc": "存活并完整完成{value}局游戏",
+    "conditionTable": "clearStage",
+    "conditionGroup": "clearStage_1"
+  },
+  "8": {
+    "title": "通关挑战",
+    "desc": "存活并完整完成{value}局游戏",
+    "conditionTable": "clearStage",
+    "conditionGroup": "clearStage_2"
+  }
+}

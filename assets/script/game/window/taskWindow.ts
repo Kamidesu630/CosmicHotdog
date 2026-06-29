@@ -1,19 +1,155 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, RichText, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, instantiate, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
-const { ccclass, property } = _decorator;
+import app from '../../app';
+import { AppEventType } from '../../appEventType';
+import { TaskDisplayData } from '../task/taskSystem';
+
+const { ccclass } = _decorator;
+
 @ccclass('taskWindow')
 export class TaskWindow extends BaseWindow {
+    /**任务内容容器*/
+    private _taskContentNode: Node = null;
+
+    /**任务项模板节点*/
+    private _taskTemplateNode: Node = null;
+
+    /**任务项节点列表*/
+    private _taskItemNodeList: Node[] = [];
+
+    /**任务列表布局组件*/
+    private _taskLayout: Layout = null;
+
     constructor(){
         super();
+        this.views['home'] = null;
+        this.views['taskList'] = null;
     }
 
     public initUI(data?: any): void {
         super.initUI();
+        this.cacheTaskNode();
         this.addListener();
+        void this.refreshTaskList();
     }
     
     public addListener(){
+        this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
+        app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.onTaskProgressUpdated, this);
     }
 
+    /**点击关闭窗口*/
+    private onClickHome() {
+        this.closeSelf();
+    }
 
-} 
+    /**缓存任务滚动节点*/
+    private cacheTaskNode() {
+        this._taskContentNode = this.views['taskList'].getChildByName('view').getChildByName('content');
+        this._taskTemplateNode = this._taskContentNode.getChildByName('task');
+        this._taskLayout = this._taskContentNode.getComponent(Layout);
+    }
+
+    /**任务进度变化后刷新显示*/
+    private onTaskProgressUpdated() {
+        void this.refreshTaskList();
+    }
+
+    /**刷新任务列表*/
+    private async refreshTaskList() {
+        /** 任务显示列表 */
+        const taskDisplayDataList = app.taskSystem.getTaskDisplayDataList();
+        this.ensureTaskItemCount(taskDisplayDataList.length);
+        for (let i = 0; i < taskDisplayDataList.length; i++) {
+            await this.refreshTaskItem(this._taskItemNodeList[i], taskDisplayDataList[i]);
+        }
+        this.updateTaskContentHeight();
+    }
+
+    /**确保任务项节点数量足够*/
+    private ensureTaskItemCount(needCount: number) {
+        /** 当前已存在的任务节点数量 */
+        const oldNodeCount = this._taskContentNode.children.length;
+        for (let i = oldNodeCount; i < needCount; i++) {
+            /** 新任务节点 */
+            const newTaskNode = instantiate(this._taskTemplateNode);
+            this._taskContentNode.addChild(newTaskNode);
+        }
+
+        this._taskItemNodeList.length = 0;
+        for (let i = 0; i < needCount; i++) {
+            this._taskItemNodeList.push(this._taskContentNode.children[i]);
+        }
+
+        for (let i = 0; i < this._taskContentNode.children.length; i++) {
+            /** 当前任务节点 */
+            const taskNode = this._taskContentNode.children[i];
+            taskNode.active = i < needCount;
+        }
+
+        this._taskLayout.updateLayout();
+    }
+
+    /**刷新单个任务项*/
+    private async refreshTaskItem(taskNode: Node, taskDisplayData: TaskDisplayData) {
+        /** 标题文本组件 */
+        const titleNode = taskNode.getChildByName('title');
+        /** 标题文本组件 */
+        const titleLabel = titleNode.getComponent(Label);
+        /** 进度条精灵组件 */
+        const progressSprite = taskNode.getChildByName('bar').getComponent(Sprite);
+        /** 奖励文本组件 */
+        const rewardLabel = taskNode.getChildByName('reward').getComponent(Label);
+        /** 已完成标记 */
+        const getNode = taskNode.getChildByName('icon').getChildByName('get');
+        /** 领取按钮节点 */
+        const confirmNode = taskNode.getChildByName('confirm');
+        /** 领取按钮文本组件 */
+        const confirmLabel = confirmNode.getChildByName('Label').getComponent(Label);
+        /** 图标精灵组件 */
+        const iconSprite = taskNode.getChildByName('icon').getChildByName('icon').getComponent(Sprite);
+        /** 任务进度比例 */
+        let progressRate = 1;
+        if (!taskDisplayData.isFinished) {
+            progressRate = taskDisplayData.progressValue / taskDisplayData.targetValue;
+        }
+
+        titleNode.active = true;
+        titleLabel.string = taskDisplayData.desc;
+        progressSprite.fillRange = Math.max(0, Math.min(1, progressRate));
+        rewardLabel.string = taskDisplayData.rewardText;
+        confirmLabel.string = taskDisplayData.isFinished ? '已领取' : '领取';
+        getNode.active = taskDisplayData.isFinished;
+        confirmNode.active = taskDisplayData.isClaimable;
+        confirmNode.targetOff(this);
+        if (taskDisplayData.isClaimable) {
+            this.bindClickEvent(confirmNode, () => {
+                app.taskSystem.claimTaskReward(taskDisplayData.taskId);
+            });
+        }
+
+        /** 图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            `icon/${taskDisplayData.icon}/spriteFrame`,
+            SpriteFrame,
+            taskDisplayData.bundle,
+        );
+        iconSprite.spriteFrame = iconSpriteFrame;
+    }
+
+    /**更新滚动内容高度*/
+    private updateTaskContentHeight() {
+        /** 内容区域变换组件 */
+        const contentTransform = this._taskContentNode.getComponent(UITransform);
+        /** 模板变换组件 */
+        const templateTransform = this._taskTemplateNode.getComponent(UITransform);
+        /** 布局纵向间距 */
+        const spacingY = this._taskLayout.spacingY;
+        /** 单条任务高度 */
+        const itemHeight = templateTransform.contentSize.height + spacingY;
+        /** 任务总高度 */
+        const totalHeight = Math.max(templateTransform.contentSize.height, this._taskItemNodeList.length * itemHeight);
+        contentTransform.setContentSize(contentTransform.contentSize.width, totalHeight);
+        this._taskLayout.updateLayout();
+    }
+}

@@ -128,6 +128,7 @@ export class EnemyStats extends BattleAttributeStats {
         if (this._lastDamageCasterNode !== null) {
             app.combatData.battleSkillSystem.notifyEnemyKilled(this._lastDamageCasterNode, 1);
         }
+        app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.spawnDeathDrops();
         this.enemyController.die();
@@ -325,6 +326,16 @@ export class EnemyStats extends BattleAttributeStats {
             throw new Error(`[EnemyStats] 怪物基础倍率非法: enemy=${this.enemyController.enemyData.name}, baseMultiplier=${this.enemyController.baseMultiplier}`);
         }
         return numberValue;
+    }
+
+    /** 读取怪物任务类型键 */
+    private readTaskTypeKey() {
+        /** 任务类型键 */
+        const typeKey = String(this.enemyController.enemyData.typeKey).trim();
+        if (typeKey.length <= 0) {
+            throw new Error(`[EnemyStats] 怪物缺少任务类型键: enemy=${this.enemyController.enemyData.name}`);
+        }
+        return typeKey;
     }
 
     /** 播放受击闪红 */

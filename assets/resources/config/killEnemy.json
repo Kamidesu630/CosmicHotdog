@@ -1,0 +1,173 @@
+{
+  "1": {
+    "bundle": "common",
+    "icon": "icon_common_task_3",
+    "group": "killEnemy_1",
+    "target": "all",
+    "value": 50,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 8
+  },
+  "2": {
+    "bundle": "common",
+    "icon": "icon_common_task_3",
+    "group": "killEnemy_1",
+    "target": "all",
+    "value": 100,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 9
+  },
+  "3": {
+    "bundle": "common",
+    "icon": "icon_common_task_3",
+    "group": "killEnemy_1",
+    "target": "all",
+    "value": 150,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 10
+  },
+  "4": {
+    "bundle": "common",
+    "icon": "icon_common_task_3",
+    "group": "killEnemy_1",
+    "target": "all",
+    "value": 200,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 11
+  },
+  "5": {
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "group": "killEnemy_2",
+    "target": "ranged",
+    "value": 50,
+    "rewardKey": "addWeaponSlot",
+    "rewardValue": 1
+  },
+  "6": {
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "group": "killEnemy_2",
+    "target": "ranged",
+    "value": 100,
+    "rewardKey": "addGold",
+    "rewardValue": 10
+  },
+  "7": {
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "group": "killEnemy_2",
+    "target": "ranged",
+    "value": 150,
+    "rewardKey": "addGold",
+    "rewardValue": 20
+  },
+  "8": {
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "group": "killEnemy_2",
+    "target": "ranged",
+    "value": 200,
+    "rewardKey": "addGold",
+    "rewardValue": 30
+  },
+  "9": {
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "group": "killEnemy_2",
+    "target": "ranged",
+    "value": 250,
+    "rewardKey": "addGold",
+    "rewardValue": 40
+  },
+  "10": {
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "group": "killEnemy_3",
+    "target": "melee",
+    "value": 50,
+    "rewardKey": "addWeaponSlot",
+    "rewardValue": 1
+  },
+  "11": {
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "group": "killEnemy_3",
+    "target": "melee",
+    "value": 100,
+    "rewardKey": "addGold",
+    "rewardValue": 10
+  },
+  "12": {
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "group": "killEnemy_3",
+    "target": "melee",
+    "value": 150,
+    "rewardKey": "addGold",
+    "rewardValue": 20
+  },
+  "13": {
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "group": "killEnemy_3",
+    "target": "melee",
+    "value": 200,
+    "rewardKey": "addGold",
+    "rewardValue": 30
+  },
+  "14": {
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "group": "killEnemy_3",
+    "target": "melee",
+    "value": 250,
+    "rewardKey": "addGold",
+    "rewardValue": 40
+  },
+  "15": {
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "group": "killEnemy_4",
+    "target": "boss",
+    "value": 1,
+    "rewardKey": "addGold",
+    "rewardValue": 100
+  },
+  "16": {
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "group": "killEnemy_4",
+    "target": "boss",
+    "value": 2,
+    "rewardKey": "addGold",
+    "rewardValue": 100
+  },
+  "17": {
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "group": "killEnemy_4",
+    "target": "boss",
+    "value": 3,
+    "rewardKey": "addGold",
+    "rewardValue": 100
+  },
+  "18": {
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "group": "killEnemy_4",
+    "target": "boss",
+    "value": 4,
+    "rewardKey": "addGold",
+    "rewardValue": 100
+  },
+  "19": {
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "group": "killEnemy_4",
+    "target": "boss",
+    "value": 5,
+    "rewardKey": "addGold",
+    "rewardValue": 100
+  }
+}

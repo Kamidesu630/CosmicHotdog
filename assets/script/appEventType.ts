@@ -77,6 +77,8 @@ export enum AppEventType {
     UPDATE_HP_EVENT = "UPDATE_HP_EVENT",
     /**更新玩家英雄局外养成数据*/
     UPDATE_HERO_PROFILE_EVENT = "UPDATE_HERO_PROFILE_EVENT",
+    /**更新任务进度显示*/
+    UPDATE_TASK_PROGRESS_EVENT = "UPDATE_TASK_PROGRESS_EVENT",
 
     //=======================局内通知===============================
     /**更新玩家经验*/

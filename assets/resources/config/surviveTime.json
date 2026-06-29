@@ -1,0 +1,146 @@
+{
+  "1": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 120,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
+  },
+  "2": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 180,
+    "rewardKey": "addGold",
+    "rewardValue": 10
+  },
+  "3": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 240,
+    "rewardKey": "addGold",
+    "rewardValue": 20
+  },
+  "4": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 300,
+    "rewardKey": "addGold",
+    "rewardValue": 30
+  },
+  "5": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 360,
+    "rewardKey": "addGold",
+    "rewardValue": 40
+  },
+  "6": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 420,
+    "rewardKey": "addGold",
+    "rewardValue": 50
+  },
+  "7": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 480,
+    "rewardKey": "addGold",
+    "rewardValue": 60
+  },
+  "8": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "surviveTime_1",
+    "target": "all",
+    "value": 540,
+    "rewardKey": "addGold",
+    "rewardValue": 70
+  },
+  "9": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 120,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
+  },
+  "10": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 180,
+    "rewardKey": "addGold",
+    "rewardValue": 10
+  },
+  "11": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 240,
+    "rewardKey": "addGold",
+    "rewardValue": 20
+  },
+  "12": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 300,
+    "rewardKey": "addGold",
+    "rewardValue": 30
+  },
+  "13": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 360,
+    "rewardKey": "addGold",
+    "rewardValue": 40
+  },
+  "14": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 420,
+    "rewardKey": "addGold",
+    "rewardValue": 50
+  },
+  "15": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 480,
+    "rewardKey": "addGold",
+    "rewardValue": 60
+  },
+  "16": {
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "group": "surviveTime_2",
+    "target": "initMap",
+    "value": 540,
+    "rewardKey": "addGold",
+    "rewardValue": 70
+  }
+}

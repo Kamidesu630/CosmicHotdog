@@ -19,6 +19,8 @@ import { SpecialSkillRuntimeData } from './cfg/specialSkillRuntimeData';
 import { SkillRuntimeData } from './cfg/skillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
 import { BattleRuleConfig } from './game/battle/config/battleRuleConfig';
+import { TaskRuntimeData } from './cfg/taskRuntimeData';
+import { TaskSystem } from './game/task/taskSystem';
 
 const { ccclass, property } = _decorator;
 
@@ -67,6 +69,10 @@ class App{
     private _weaponEntryRuntimeData!:WeaponEntryRuntimeData;
     /**战斗规则配置 */
     private _battleRuleConfig!:BattleRuleConfig;
+    /**任务运行时整理器 */
+    private _taskRuntimeData!:TaskRuntimeData;
+    /**任务系统 */
+    private _taskSystem!:TaskSystem;
 
     /**
      * 在用户同意协议前的初始化
@@ -99,6 +105,8 @@ class App{
         this._skillRuntimeData = new SkillRuntimeData(this._dataConfig, this._effectRuntimeData, this._specialSkillRuntimeData);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._battleRuleConfig = new BattleRuleConfig(this._dataConfig);
+        this._taskRuntimeData = new TaskRuntimeData(this._dataConfig);
+        this._taskSystem = new TaskSystem(this._taskRuntimeData, this._userModel);
         this._objectPoolManager = new ObjectPoolManager();
 
         this._globalFunc = new GlobalFunc();
@@ -231,6 +239,16 @@ class App{
     /**获取战斗规则配置 */
     public get battleRuleConfig(): BattleRuleConfig {
         return this._battleRuleConfig;
+    }
+
+    /**获取任务运行时整理器 */
+    public get taskRuntimeData(): TaskRuntimeData {
+        return this._taskRuntimeData;
+    }
+
+    /**获取任务系统 */
+    public get taskSystem(): TaskSystem {
+        return this._taskSystem;
     }
 
 }

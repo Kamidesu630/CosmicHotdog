@@ -20,6 +20,19 @@ export interface PlayerHeroData {
     attributeUpgradeList: PlayerHeroAttributeUpgradeData[];
 }
 
+export interface PlayerTaskProgressData {
+    /**任务编号*/
+    taskId: number;
+    /**当前阶段编号，0 表示整条任务线已完成*/
+    currentStageId: number;
+    /**当前累计进度*/
+    progressValue: number;
+    /**当前阶段是否可领取*/
+    isClaimable: boolean;
+    /**是否已经整条完成*/
+    isFinished: boolean;
+}
+
 export class UserModel{
     /**玩家金币*/
     private _gold: number = 100;
@@ -64,6 +77,7 @@ export class UserModel{
         /** 安全词条槽数量 */
         const safeSlotCount = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, val | 0));
         this._unlockedAttributeSlot = safeSlotCount;
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
     /**获取当前玩家解锁词条槽*/
     public get unlockedAttributeSlot(): number {
@@ -76,6 +90,7 @@ export class UserModel{
         /** 安全武器槽数量 */
         const safeSlotCount = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, val | 0));
         this._unlockedWeaponSlot = safeSlotCount;
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
     /**获取当前玩家解锁武器槽*/
     public get unlockedWeaponSlot(): number {
@@ -87,6 +102,9 @@ export class UserModel{
 
     /** 当前玩家可用武器词条池 */
     private _availableWeaponEntryIdList: number[] = [];
+
+    /** 玩家任务进度索引 */
+    private _taskProgressMap: { [taskId: number]: PlayerTaskProgressData } = Object.create(null);
 
     /**玩家英雄局外养成数据*/
     private _heroList: PlayerHeroData[] = [
@@ -194,6 +212,7 @@ export class UserModel{
             return;
         }
         this._availableEntryIdList.push(safeEntryId);
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
 
     /** 解锁一个武器词条到当前可用池 */
@@ -207,6 +226,92 @@ export class UserModel{
             return;
         }
         this._availableWeaponEntryIdList.push(safeEntryId);
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+    }
+
+    /** 获取任务进度索引 */
+    public get taskProgressMap() {
+        return this._taskProgressMap;
+    }
+
+    /** 获取指定任务进度 */
+    public getTaskProgressData(taskId: number) {
+        /** 安全任务编号 */
+        const safeTaskId = taskId | 0;
+        return this._taskProgressMap[safeTaskId] || null;
+    }
+
+    /** 初始化指定任务进度 */
+    public initializeTaskProgress(taskId: number, firstStageId: number) {
+        /** 安全任务编号 */
+        const safeTaskId = taskId | 0;
+        /** 安全首阶段编号 */
+        const safeFirstStageId = Math.max(0, firstStageId | 0);
+        /** 已存在任务进度 */
+        const oldTaskProgressData = this._taskProgressMap[safeTaskId];
+        if (oldTaskProgressData) {
+            return oldTaskProgressData;
+        }
+
+        /** 新任务进度 */
+        const taskProgressData: PlayerTaskProgressData = {
+            taskId: safeTaskId,
+            currentStageId: safeFirstStageId,
+            progressValue: 0,
+            isClaimable: false,
+            isFinished: safeFirstStageId <= 0,
+        };
+        this._taskProgressMap[safeTaskId] = taskProgressData;
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
+        return taskProgressData;
+    }
+
+    /** 设置任务当前阶段 */
+    public setTaskCurrentStageId(taskId: number, stageId: number) {
+        /** 目标任务进度 */
+        const taskProgressData = this.getRequiredTaskProgressData(taskId);
+        taskProgressData.currentStageId = Math.max(0, stageId | 0);
+        taskProgressData.isClaimable = false;
+        taskProgressData.isFinished = taskProgressData.currentStageId <= 0;
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
+    }
+
+    /** 设置任务累计进度 */
+    public setTaskProgressValue(taskId: number, progressValue: number) {
+        /** 目标任务进度 */
+        const taskProgressData = this.getRequiredTaskProgressData(taskId);
+        taskProgressData.progressValue = Math.max(0, progressValue | 0);
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
+    }
+
+    /** 标记任务整条完成 */
+    public finishTask(taskId: number) {
+        /** 目标任务进度 */
+        const taskProgressData = this.getRequiredTaskProgressData(taskId);
+        taskProgressData.currentStageId = 0;
+        taskProgressData.isClaimable = false;
+        taskProgressData.isFinished = true;
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
+    }
+
+    /** 设置任务是否可领取 */
+    public setTaskClaimable(taskId: number, isClaimable: boolean) {
+        /** 目标任务进度 */
+        const taskProgressData = this.getRequiredTaskProgressData(taskId);
+        taskProgressData.isClaimable = isClaimable;
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
+    }
+
+    /** 获取任务进度，若不存在则直接抛错 */
+    private getRequiredTaskProgressData(taskId: number) {
+        /** 安全任务编号 */
+        const safeTaskId = taskId | 0;
+        /** 目标任务进度 */
+        const taskProgressData = this._taskProgressMap[safeTaskId];
+        if (!taskProgressData) {
+            throw new Error(`[UserModel] 任务进度不存在: taskId=${safeTaskId}`);
+        }
+        return taskProgressData;
     }
 
     /**获取指定英雄某个属性的局外购买等级*/

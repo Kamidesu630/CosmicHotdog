@@ -117,6 +117,7 @@ export class TimerPanel {
         const second = safeTotalSecond % 60;
         this._displayBattleElapsedSecond = safeTotalSecond;
         app.commonModel.battleElapsedSecond = safeTotalSecond;
+        app.taskSystem.recordSurviveTimeByCurrentMap(safeTotalSecond);
         this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
     }
 
