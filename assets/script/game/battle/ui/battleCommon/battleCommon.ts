@@ -1,4 +1,4 @@
-import { _decorator } from 'cc';
+import { _decorator, Animation } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -38,6 +38,9 @@ export class BattleCommon extends BaseWindow {
     /** 当前是否正在显示奖励窗口 */
     private _isRewardWindowShowing: boolean = false;
 
+    /** 闪红动画组件 */
+    private _hitRedAnim: Animation = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -51,6 +54,7 @@ export class BattleCommon extends BaseWindow {
         this.views['battleTime'] = null;
         this.views['waringTime'] = null;
         this.views['stopBtn'] = null;
+        this.views['hitRed'] = null;
 
         this.views['Button'] = null;
     }
@@ -72,6 +76,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
+        app.notification.on(AppEventType.UPDATE_HP_LOW_EVENT, this.playOrCloseHitFlashRed, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['Button'], this.victory,true);
@@ -93,6 +98,7 @@ export class BattleCommon extends BaseWindow {
         }
         this._expPanel.init(experience, nextLevelExp, level);
         this._timerPanel.init();
+        this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
     }
 
     /**初始化状态栏图标*/
@@ -221,5 +227,17 @@ export class BattleCommon extends BaseWindow {
     /**直接胜利*/
     public victory() {
         app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+    }
+
+    /**播放或关闭闪红动画*/
+    public playOrCloseHitFlashRed(boolean: boolean) {
+        if(boolean){
+            this.views['hitRed'].active = true;
+            this._hitRedAnim.play();
+        }
+        else{
+            this.views['hitRed'].active = false;
+            this._hitRedAnim.stop();
+        }
     }
 }

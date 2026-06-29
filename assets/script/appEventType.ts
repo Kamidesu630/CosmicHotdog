@@ -85,6 +85,8 @@ export enum AppEventType {
     UPDATE_EXP_EVENT = "UPDATE_EXP_EVENT",
     /**刷新属性状态栏*/
     UPDATE_ENTRY_STATUS_EVENT = "UPDATE_ENTRY_STATUS_EVENT",
+    /**血量不足提示*/
+    UPDATE_HP_LOW_EVENT = "UPDATE_HP_LOW_EVENT",
     /**刷新英雄技能栏*/
     UPDATE_HERO_SKILL_EVENT = "UPDATE_HERO_SKILL_EVENT",
     /**触发属性三选一奖励*/

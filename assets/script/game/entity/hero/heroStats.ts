@@ -69,6 +69,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 是否已经处理过死亡 */
     private _isDead: boolean = false;
 
+    /** 当前是否处于低血量状态 */
+    private _isHpLow: boolean = false;
+
     /** 英雄已拥有词条等级索引 */
     private _entryLevelMap: Map<number, number> = new Map();
 
@@ -114,6 +117,7 @@ export class HeroStats extends BattleAttributeStats {
     /** 初始化英雄属性 */
     public initHeroAttribute() {
         this._isDead = false;
+        this._isHpLow = false;
         this.syncBattleSlotLimit();
         this._baseAttack = this.heroData.baseAttack;
         this._baseCritRate = this.heroData.baseCritRate;
@@ -261,6 +265,7 @@ export class HeroStats extends BattleAttributeStats {
     /** 重置英雄状态 */
     public resetStats() {
         this._isDead = false;
+        this._isHpLow = false;
         this.currentHp = this.maxHealth;
     }
 
@@ -534,6 +539,7 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 血量变化后刷新血条 */
     protected onCurrentHealthChanged() {
+        this.updateHpLowState();
         this.showHpUi();
     }
 
@@ -564,12 +570,24 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead) {
             return;
         }
+        this.updateHpLowState();
         this._isDead = true;
         this.node.getWorldPosition(this._heroDeathWorldPosition);
         app.combatData.heroDeathWorldPosition = this._heroDeathWorldPosition;
         app.combatData.gameOverReason = GameOverReason.HERO_DEAD;
         app.commonModel.gameStatus = false;
         app.notification.emit(AppEventType.GAME_OVER_EVENT);
+    }
+
+    /** 按 20% 阈值更新低血量事件状态 */
+    private updateHpLowState() {
+        /** 当前血量是否低于 20% */
+        const isHpLow = this.currentHp / this.maxHealth < 0.2;
+        if (this._isHpLow === isHpLow) {
+            return;
+        }
+        this._isHpLow = isHpLow;
+        app.notification.emit(AppEventType.UPDATE_HP_LOW_EVENT, isHpLow);
     }
 
     /** 初始化初始武器技能等级 */
