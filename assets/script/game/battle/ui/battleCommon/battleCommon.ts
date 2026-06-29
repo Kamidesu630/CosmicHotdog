@@ -8,7 +8,7 @@ import { GoldPanel } from './goldPanel';
 import { ExpPanel } from './expPanel';
 import { SkillPanel } from './skillPanel';
 import { TimerPanel } from './timerPanel';
-import { EntrySelectWindowInitData, entryWindowModel } from '../entrySelectWindow';
+import { EntrySelectWindow, EntrySelectWindowInitData, entryWindowModel } from '../entrySelectWindow';
 
 const { ccclass } = _decorator;
 
@@ -196,11 +196,16 @@ export class BattleCommon extends BaseWindow {
             return;
         }
 
+        /** 当前待展示窗口模式 */
+        const windowMode = this._rewardWindowQueue.shift() as entryWindowModel;
+        if (!EntrySelectWindow.hasAnySelectableCandidate(windowMode)) {
+            this.tryShowNextRewardWindow();
+            return;
+        }
+
         this._isRewardWindowShowing = true;
         app.commonModel.gameStatus = false;
 
-        /** 当前待展示窗口模式 */
-        const windowMode = this._rewardWindowQueue.shift() as entryWindowModel;
         /** 奖励窗口初始化参数 */
         const initData: EntrySelectWindowInitData = {
             mode: windowMode,

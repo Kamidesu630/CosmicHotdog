@@ -113,6 +113,29 @@ export class EntrySelectWindow extends BaseWindow {
         this._onClosed = null;
     }
 
+    /** 判断指定模式当前是否存在可抽候选 */
+    public static hasAnySelectableCandidate(mode: entryWindowModel) {
+        /** 当前英雄属性脚本 */
+        const heroStats = app.combatData.heroData.stats;
+        if (!(heroStats instanceof HeroStats)) {
+            throw new Error('[EntrySelectWindow] 当前英雄属性脚本不存在');
+        }
+
+        if (mode === entryWindowModel.stats) {
+            return this.hasAnyStatsCandidate(heroStats);
+        }
+        if (mode === entryWindowModel.weapon) {
+            return this.hasAnyWeaponCandidate(heroStats);
+        }
+        if (mode === entryWindowModel.mixing) {
+            if (this.hasAnyStatsCandidate(heroStats)) {
+                return true;
+            }
+            return this.hasAnyWeaponCandidate(heroStats);
+        }
+        throw new Error(`[EntrySelectWindow] 未支持的窗口模式: mode=${mode}`);
+    }
+
     /** 初始化窗口内容 */
     private async initializeWindow() {
         switch (this.model) {
@@ -126,6 +149,60 @@ export class EntrySelectWindow extends BaseWindow {
                 await this.initializeMixedEntryWindow();
                 return;
         }
+    }
+
+    /** 判断当前是否存在可抽属性词条 */
+    private static hasAnyStatsCandidate(heroStats: HeroStats) {
+        /** 当前已拥有词条组数量 */
+        const ownedEntryTypeCount = heroStats.entryTypeCount;
+        /** 是否已经达到词条组上限 */
+        const isEntryTypeLimitReached = ownedEntryTypeCount >= heroStats.entryTypeLimit;
+        /** 基础词条列表 */
+        const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
+        for (let i = 0; i < entryRuntimeList.length; i++) {
+            /** 当前词条运行时数据 */
+            const entryRuntime = entryRuntimeList[i];
+            /** 当前拥有等级 */
+            const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
+            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
+                continue;
+            }
+            if (isEntryTypeLimitReached && currentLevel <= 0) {
+                continue;
+            }
+            if (currentLevel + 1 > entryRuntime.maxLevel) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** 判断当前是否存在可抽武器词条 */
+    private static hasAnyWeaponCandidate(heroStats: HeroStats) {
+        /** 当前已拥有武器词条组数量 */
+        const ownedWeaponEntryTypeCount = heroStats.weaponEntryTypeCount;
+        /** 是否已经达到武器词条组上限 */
+        const isWeaponEntryTypeLimitReached = ownedWeaponEntryTypeCount >= heroStats.weaponEntryTypeLimit;
+        /** 武器词条列表 */
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            /** 当前武器词条运行时数据 */
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            /** 当前拥有等级 */
+            const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
+            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
+                continue;
+            }
+            if (isWeaponEntryTypeLimitReached && currentLevel <= 0) {
+                continue;
+            }
+            if (currentLevel + 1 > weaponEntryRuntime.maxLevel) {
+                continue;
+            }
+            return true;
+        }
+        return false;
     }
 
     /** 初始化属性词条三选一 */
