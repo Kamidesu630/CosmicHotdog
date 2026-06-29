@@ -8,7 +8,7 @@
   "2": {
     "name": "增加经验",
     "effectKey": "addExp",
-    "value": 10,
+    "value": 20,
     "duration": 0
   },
   "3": {
@@ -18,13 +18,13 @@
     "duration": 0
   },
   "4": {
-    "name": "伤害",
+    "name": "直接伤害",
     "effectKey": "damage",
     "value": 0,
     "duration": 0
   },
   "5": {
-    "name": "伤害",
+    "name": "直接伤害",
     "effectKey": "damage",
     "value": 5000,
     "duration": 0
@@ -248,6 +248,18 @@
   "42": {
     "name": "射击次数（百分比）",
     "effectKey": "addShotCountPct",
+    "value": 0,
+    "duration": 0
+  },
+  "43": {
+    "name": "属性词条可用上限增加",
+    "effectKey": "addAttributeSlot",
+    "value": 0,
+    "duration": 0
+  },
+  "44": {
+    "name": "武器词条可用上限增加",
+    "effectKey": "addWeaponSlot",
     "value": 0,
     "duration": 0
   }
