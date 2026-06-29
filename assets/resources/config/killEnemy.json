@@ -39,7 +39,7 @@
     "bundle": "common",
     "icon": "icon_common_task_4",
     "group": "killEnemy_2",
-    "target": "ranged",
+    "target": "enemy_ranged",
     "value": 50,
     "rewardKey": "addWeaponSlot",
     "rewardValue": 1
@@ -48,7 +48,7 @@
     "bundle": "common",
     "icon": "icon_common_task_4",
     "group": "killEnemy_2",
-    "target": "ranged",
+    "target": "enemy_ranged",
     "value": 100,
     "rewardKey": "addGold",
     "rewardValue": 10
@@ -57,7 +57,7 @@
     "bundle": "common",
     "icon": "icon_common_task_4",
     "group": "killEnemy_2",
-    "target": "ranged",
+    "target": "enemy_ranged",
     "value": 150,
     "rewardKey": "addGold",
     "rewardValue": 20
@@ -66,7 +66,7 @@
     "bundle": "common",
     "icon": "icon_common_task_4",
     "group": "killEnemy_2",
-    "target": "ranged",
+    "target": "enemy_ranged",
     "value": 200,
     "rewardKey": "addGold",
     "rewardValue": 30
@@ -75,7 +75,7 @@
     "bundle": "common",
     "icon": "icon_common_task_4",
     "group": "killEnemy_2",
-    "target": "ranged",
+    "target": "enemy_ranged",
     "value": 250,
     "rewardKey": "addGold",
     "rewardValue": 40
@@ -84,7 +84,7 @@
     "bundle": "common",
     "icon": "icon_common_task_6",
     "group": "killEnemy_3",
-    "target": "melee",
+    "target": "enemy_melee",
     "value": 50,
     "rewardKey": "addWeaponSlot",
     "rewardValue": 1
@@ -93,7 +93,7 @@
     "bundle": "common",
     "icon": "icon_common_task_6",
     "group": "killEnemy_3",
-    "target": "melee",
+    "target": "enemy_melee",
     "value": 100,
     "rewardKey": "addGold",
     "rewardValue": 10
@@ -102,7 +102,7 @@
     "bundle": "common",
     "icon": "icon_common_task_6",
     "group": "killEnemy_3",
-    "target": "melee",
+    "target": "enemy_melee",
     "value": 150,
     "rewardKey": "addGold",
     "rewardValue": 20
@@ -111,7 +111,7 @@
     "bundle": "common",
     "icon": "icon_common_task_6",
     "group": "killEnemy_3",
-    "target": "melee",
+    "target": "enemy_melee",
     "value": 200,
     "rewardKey": "addGold",
     "rewardValue": 30
@@ -120,7 +120,7 @@
     "bundle": "common",
     "icon": "icon_common_task_6",
     "group": "killEnemy_3",
-    "target": "melee",
+    "target": "enemy_melee",
     "value": 250,
     "rewardKey": "addGold",
     "rewardValue": 40
@@ -129,7 +129,7 @@
     "bundle": "common",
     "icon": "icon_common_task_7",
     "group": "killEnemy_4",
-    "target": "boss",
+    "target": "enemy_boss",
     "value": 1,
     "rewardKey": "addGold",
     "rewardValue": 100
@@ -138,7 +138,7 @@
     "bundle": "common",
     "icon": "icon_common_task_7",
     "group": "killEnemy_4",
-    "target": "boss",
+    "target": "enemy_boss",
     "value": 2,
     "rewardKey": "addGold",
     "rewardValue": 100
@@ -147,7 +147,7 @@
     "bundle": "common",
     "icon": "icon_common_task_7",
     "group": "killEnemy_4",
-    "target": "boss",
+    "target": "enemy_boss",
     "value": 3,
     "rewardKey": "addGold",
     "rewardValue": 100
@@ -156,7 +156,7 @@
     "bundle": "common",
     "icon": "icon_common_task_7",
     "group": "killEnemy_4",
-    "target": "boss",
+    "target": "enemy_boss",
     "value": 4,
     "rewardKey": "addGold",
     "rewardValue": 100
@@ -165,7 +165,7 @@
     "bundle": "common",
     "icon": "icon_common_task_7",
     "group": "killEnemy_4",
-    "target": "boss",
+    "target": "enemy_boss",
     "value": 5,
     "rewardKey": "addGold",
     "rewardValue": 100

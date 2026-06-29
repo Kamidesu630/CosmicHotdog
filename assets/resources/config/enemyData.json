@@ -1,7 +1,7 @@
 {
   "1": {
-    "key": "enemy_1",
-    "typeKey": "melee",
+    "key": "enemy_melee_1",
+    "typeKey": "enemy_melee",
     "name": "测试怪物",
     "bundle": "enemy_1",
     "prefab": "prefab/enemy",
@@ -19,8 +19,8 @@
     "animation": true
   },
   "2": {
-    "key": "enemy_3",
-    "typeKey": "ranged",
+    "key": "enemy_ranged_1",
+    "typeKey": "enemy_ranged",
     "name": "测试远程怪物",
     "bundle": "enemy_3",
     "prefab": "prefab/enemy",
@@ -40,8 +40,8 @@
     "animation": true
   },
   "3": {
-    "key": "enemy_2",
-    "typeKey": "boss",
+    "key": "enemy_boss_1",
+    "typeKey": "enemy_boss",
     "name": "测试BOSS",
     "bundle": "enemy_2",
     "prefab": "prefab/enemy",
@@ -56,5 +56,12 @@
     "size": 25,
     "dropPoolId": 1,
     "useBulletId": 0
+  },
+  "4": {
+    "key": "treasure_box",
+    "typeKey": "neutrality_box",
+    "name": "宝箱",
+    "bundle": "neutrality_1",
+    "prefab": "prefab/entity"
   }
 }

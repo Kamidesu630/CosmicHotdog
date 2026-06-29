@@ -43,7 +43,7 @@
   },
   "8": {
     "title": "通关挑战",
-    "desc": "存活并完整完成{value}局游戏",
+    "desc": "恐怖小镇存活并完整完成{value}局游戏",
     "conditionTable": "clearStage",
     "conditionGroup": "clearStage_2"
   }
