@@ -29,6 +29,8 @@ export interface PlayerTaskProgressData {
     progressValue: number;
     /**当前阶段是否可领取*/
     isClaimable: boolean;
+    /**已领取阶段编号列表*/
+    claimedStageIdList: number[];
     /**是否已经整条完成*/
     isFinished: boolean;
 }
@@ -259,6 +261,7 @@ export class UserModel{
             currentStageId: safeFirstStageId,
             progressValue: 0,
             isClaimable: false,
+            claimedStageIdList: [],
             isFinished: safeFirstStageId <= 0,
         };
         this._taskProgressMap[safeTaskId] = taskProgressData;
@@ -271,6 +274,7 @@ export class UserModel{
         /** 目标任务进度 */
         const taskProgressData = this.getRequiredTaskProgressData(taskId);
         taskProgressData.currentStageId = Math.max(0, stageId | 0);
+        taskProgressData.progressValue = 0;
         taskProgressData.isClaimable = false;
         taskProgressData.isFinished = taskProgressData.currentStageId <= 0;
         app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
@@ -299,6 +303,23 @@ export class UserModel{
         /** 目标任务进度 */
         const taskProgressData = this.getRequiredTaskProgressData(taskId);
         taskProgressData.isClaimable = isClaimable;
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
+    }
+
+    /** 记录一个已领取阶段 */
+    public addClaimedTaskStageId(taskId: number, stageId: number) {
+        /** 目标任务进度 */
+        const taskProgressData = this.getRequiredTaskProgressData(taskId);
+        /** 安全阶段编号 */
+        const safeStageId = stageId | 0;
+        for (let i = 0; i < taskProgressData.claimedStageIdList.length; i++) {
+            if (taskProgressData.claimedStageIdList[i] !== safeStageId) {
+                continue;
+            }
+            return;
+        }
+        taskProgressData.claimedStageIdList.push(safeStageId);
+        taskProgressData.claimedStageIdList.sort((left, right) => left - right);
         app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
     }
 

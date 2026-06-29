@@ -13,6 +13,8 @@ interface EnemyRow {
 }
 
 export interface TaskDisplayData {
+    /**阶段编号*/
+    stageId: number;
     /**任务编号*/
     taskId: number;
     /**任务标题*/
@@ -143,22 +145,10 @@ export class TaskSystem {
                 throw new Error(`[TaskSystem] 任务进度不存在: taskId=${taskLineRuntime.taskId}`);
             }
 
-            /** 当前显示阶段 */
-            const currentStageRuntime = this.getDisplayStageRuntime(taskLineRuntime, taskProgressData);
-            /** 当前显示进度 */
-            const displayProgressValue = Math.min(taskProgressData.progressValue, currentStageRuntime.value);
-            taskDisplayDataList.push({
-                taskId: taskLineRuntime.taskId,
-                title: taskLineRuntime.title,
-                desc: this.buildTaskDesc(taskLineRuntime.desc, currentStageRuntime.value, displayProgressValue),
-                bundle: currentStageRuntime.bundle,
-                icon: currentStageRuntime.icon,
-                rewardText: this.buildRewardText(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue),
-                progressValue: displayProgressValue,
-                targetValue: currentStageRuntime.value,
-                isClaimable: taskProgressData.isClaimable,
-                isFinished: taskProgressData.isFinished,
-            });
+            this.appendClaimedStageDisplayData(taskDisplayDataList, taskLineRuntime, taskProgressData);
+            if (!taskProgressData.isFinished) {
+                this.appendCurrentStageDisplayData(taskDisplayDataList, taskLineRuntime, taskProgressData);
+            }
         }
         taskDisplayDataList.sort(this.sortTaskDisplayData.bind(this));
         return taskDisplayDataList;
@@ -184,6 +174,7 @@ export class TaskSystem {
         /** 当前阶段 */
         const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
         this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
+        this._userModel.addClaimedTaskStageId(taskId, currentStageRuntime.stageId);
 
         /** 下一阶段索引 */
         const nextStageIndex = this.getStageIndexByStageId(taskLineRuntime, currentStageRuntime.stageId) + 1;
@@ -331,12 +322,56 @@ export class TaskSystem {
         return entryRuntime.name;
     }
 
-    /**获取当前显示阶段*/
-    private getDisplayStageRuntime(taskLineRuntime: TaskLineRuntime, taskProgressData: PlayerTaskProgressData) {
-        if (taskProgressData.isFinished) {
-            return taskLineRuntime.stageList[taskLineRuntime.stageList.length - 1];
+    /**追加已领取阶段显示数据*/
+    private appendClaimedStageDisplayData(
+        taskDisplayDataList: TaskDisplayData[],
+        taskLineRuntime: TaskLineRuntime,
+        taskProgressData: PlayerTaskProgressData,
+    ) {
+        for (let i = 0; i < taskProgressData.claimedStageIdList.length; i++) {
+            /** 当前已领取阶段编号 */
+            const claimedStageId = taskProgressData.claimedStageIdList[i];
+            /** 当前已领取阶段 */
+            const stageRuntime = this.getCurrentStageRuntime(taskLineRuntime, claimedStageId);
+            taskDisplayDataList.push({
+                stageId: stageRuntime.stageId,
+                taskId: taskLineRuntime.taskId,
+                title: taskLineRuntime.title,
+                desc: this.buildTaskDesc(taskLineRuntime.desc, stageRuntime.value, stageRuntime.value),
+                bundle: stageRuntime.bundle,
+                icon: stageRuntime.icon,
+                rewardText: this.buildRewardText(stageRuntime.rewardKey, stageRuntime.rewardValue),
+                progressValue: stageRuntime.value,
+                targetValue: stageRuntime.value,
+                isClaimable: false,
+                isFinished: true,
+            });
         }
-        return this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+    }
+
+    /**追加当前阶段显示数据*/
+    private appendCurrentStageDisplayData(
+        taskDisplayDataList: TaskDisplayData[],
+        taskLineRuntime: TaskLineRuntime,
+        taskProgressData: PlayerTaskProgressData,
+    ) {
+        /** 当前显示阶段 */
+        const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+        /** 当前显示进度 */
+        const displayProgressValue = Math.min(taskProgressData.progressValue, currentStageRuntime.value);
+        taskDisplayDataList.push({
+            stageId: currentStageRuntime.stageId,
+            taskId: taskLineRuntime.taskId,
+            title: taskLineRuntime.title,
+            desc: this.buildTaskDesc(taskLineRuntime.desc, currentStageRuntime.value, displayProgressValue),
+            bundle: currentStageRuntime.bundle,
+            icon: currentStageRuntime.icon,
+            rewardText: this.buildRewardText(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue),
+            progressValue: displayProgressValue,
+            targetValue: currentStageRuntime.value,
+            isClaimable: taskProgressData.isClaimable,
+            isFinished: false,
+        });
     }
 
     /**根据阶段编号获取当前阶段运行时*/
@@ -378,7 +413,10 @@ export class TaskSystem {
             }
             return -1;
         }
-        return left.taskId - right.taskId;
+        if (left.taskId !== right.taskId) {
+            return left.taskId - right.taskId;
+        }
+        return left.stageId - right.stageId;
     }
 
     /**读取当前战斗地图键*/
