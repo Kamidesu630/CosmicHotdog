@@ -410,6 +410,7 @@ export class EnemySpawnSystems extends BaseWindow {
             ...unitData,
             baseMultiplier: baseMultiplier,
             runtimeCampId: 2,
+            useHeroFallback: true,
         };
         return await app.objectPoolManager.spawnAndInit(
             String(unitData.key),

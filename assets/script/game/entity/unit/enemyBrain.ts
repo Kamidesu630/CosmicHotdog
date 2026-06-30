@@ -18,6 +18,10 @@ export class EnemyBrain extends UnitBrainBase {
 
     /** AI 的仇恨目标 */
     private _attackTarget: Node = null;
+    /** 玩家节点缓存 */
+    private _heroNode: Node = null;
+    /** 是否启用玩家兜底目标 */
+    private _useHeroFallback: boolean = false;
     /** 攻击行为的计时器 */
     private _attackTimer: number = 0;
     /** 目标世界坐标复用缓存 */
@@ -33,13 +37,15 @@ export class EnemyBrain extends UnitBrainBase {
 
     public addListener() {
         /** 通过全局数据获取玩家节点 */
-        this._attackTarget = app.combatData.heroData.node;
+        this._heroNode = app.combatData.heroData.node;
+        this._useHeroFallback = this.readUseHeroFallback();
+        this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
     }
 
     update(dt: number) {
-        /** 玩家目标不存在、单位已死亡或战斗已暂停时，不再继续决策 */
-        if (!this._attackTarget || this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
+        /** 单位已死亡或战斗已暂停时，不再继续决策 */
+        if (this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
             return;
         }
 
@@ -49,11 +55,17 @@ export class EnemyBrain extends UnitBrainBase {
         }
 
         this._attackTimer += dt;
+        this.refreshAttackTarget();
+        if (this._attackTarget === null) {
+            this.unitController.setStatus(UnitStatus.IDLE);
+            return;
+        }
+
         const targetWorldPosition = this._getAttackTargetWorldPosition();
-        const distanceToPlayer = Vec3.distance(this.node.worldPosition, targetWorldPosition);
+        const distanceToTarget = Vec3.distance(this.node.worldPosition, targetWorldPosition);
         
         /** 目标进入攻击范围且冷却结束时，立即进入攻击状态 */
-        if (distanceToPlayer <= this.unitStats.attackRange) {
+        if (distanceToTarget <= this.unitStats.attackRange) {
             if (this._attackTimer >= this.unitStats.attackInterval) {
                 this.unitController.setStatus(UnitStatus.ATTACK);
                 this._attackTimer = 0;
@@ -63,7 +75,7 @@ export class EnemyBrain extends UnitBrainBase {
             }
         }
         /** 目标不在攻击范围但仍在追击范围内时，进入追击状态 */
-        else if (distanceToPlayer <= this.unitStats.chaseRange) {
+        else if (this.shouldChaseCurrentTarget(distanceToTarget)) {
             this.unitController.setStatus(UnitStatus.CHASE);
             return;
         }
@@ -88,6 +100,57 @@ export class EnemyBrain extends UnitBrainBase {
     private _getAttackTargetWorldPosition() {
         const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this._attackTarget);
         return damagePos.getWorldPosition(this._attackTargetWorldPosition);
+    }
+
+    /** 刷新当前攻击目标 */
+    private refreshAttackTarget() {
+        const nearestTarget = app.combatData.unitRegistrySystem.findNearestEnemyNode(
+            this.node,
+            this.unitStats.chaseRange,
+        );
+        if (nearestTarget !== null) {
+            this._attackTarget = nearestTarget;
+            return;
+        }
+
+        if (this.canUseHeroFallback()) {
+            this._attackTarget = this._heroNode;
+            return;
+        }
+
+        this._attackTarget = null;
+    }
+
+    /** 判断当前目标是否应继续追击 */
+    private shouldChaseCurrentTarget(distanceToTarget: number) {
+        if (this._attackTarget === this._heroNode) {
+            return this.canUseHeroFallback();
+        }
+        return distanceToTarget <= this.unitStats.chaseRange;
+    }
+
+    /** 判断是否可使用玩家兜底目标 */
+    private canUseHeroFallback() {
+        if (!this._useHeroFallback) {
+            return false;
+        }
+        if (!this._heroNode) {
+            return false;
+        }
+
+        const heroRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this._heroNode);
+        if (heroRuntime === null) {
+            return false;
+        }
+        if (heroRuntime.campId === this.unitController.campId) {
+            return false;
+        }
+        return this._heroNode.active;
+    }
+
+    /** 读取是否启用玩家兜底目标 */
+    private readUseHeroFallback() {
+        return this.unitController.unitData.useHeroFallback === true;
     }
 
 } 

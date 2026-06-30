@@ -29,6 +29,8 @@ export interface UnitInitData {
     campId?: number;
     /** 运行时覆盖阵营 */
     runtimeCampId?: number;
+    /** 是否启用玩家兜底目标 */
+    useHeroFallback?: boolean;
     /** 其他单位配置字段 */
     [key: string]: unknown;
 }
