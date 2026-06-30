@@ -1,8 +1,8 @@
 import { _decorator } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { UnitBrainBase } from './unitBrainBase';
-import { UnitController } from './unitController';
-import { UnitStats } from './unitStats';
+import type { UnitController } from './unitController';
+import type { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
 

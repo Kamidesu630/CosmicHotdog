@@ -2,8 +2,8 @@ import { _decorator, Animation, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { UnitController } from './unitController';
-import { UnitStats } from './unitStats';
+import type { UnitController } from './unitController';
+import type { UnitStats } from './unitStats';
 import { UnitBrainBase } from './unitBrainBase';
 
 

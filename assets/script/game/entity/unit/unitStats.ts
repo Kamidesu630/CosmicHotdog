@@ -4,7 +4,7 @@ import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DropItemInitData } from '../../battle/common/dropItem';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
-import { UnitController } from './unitController';
+import type { UnitController } from './unitController';
 
 const { ccclass } = _decorator;
 

@@ -9,6 +9,7 @@ import { UnitBrainBase } from './unitBrainBase';
 import { UnitMeleeAttack } from './unitMeleeAttack';
 import { UnitMove } from './unitMove';
 import { UnitRangedAttack } from './unitRangedAttack';
+import { UnitStatus } from './unitStatus';
 import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
@@ -17,20 +18,6 @@ const { ccclass } = _decorator;
 const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     enemy: EnemyBrain,
 };
-
-/**
- * 怪物状态枚举
- */
-export enum UnitStatus {
-    /** 待机 */
-    IDLE = 0,
-    /** 追击 */
-    CHASE = 1,
-    /** 攻击 */
-    ATTACK = 2,
-    /** 死亡 */
-    DIE = 3,
-}
 
 /**
  * UnitController - 通用单位控制器

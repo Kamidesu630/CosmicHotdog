@@ -1,7 +1,7 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { UnitController } from './unitController';
-import { UnitStats } from './unitStats';
+import type { UnitController } from './unitController';
+import type { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
 

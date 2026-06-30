@@ -1,8 +1,7 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
-import { UnitController, UnitStatus } from './unitController';
 import { UnitBrainBase } from './unitBrainBase';
-import { UnitStats } from './unitStats';
+import { UnitStatus } from './unitStatus';
 
 const { ccclass } = _decorator;
 
