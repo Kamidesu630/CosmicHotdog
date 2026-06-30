@@ -264,9 +264,8 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 重置英雄状态 */
     public resetStats() {
-        this._isDead = false;
-        this._isHpLow = false;
         this.currentHp = this.maxHealth;
+        this._isDead = false;
     }
 
     /** 受到伤害 */
