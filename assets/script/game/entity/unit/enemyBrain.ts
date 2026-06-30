@@ -1,7 +1,7 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
-import { BaseWindow } from '../../../framework/base/baseWindow';
 import { UnitController, UnitStatus } from './unitController';
+import { UnitBrainBase } from './unitBrainBase';
 import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
@@ -11,14 +11,8 @@ const { ccclass } = _decorator;
  * @author: YourName
  * @date: 2024-07-26 10:00:00
  */
-@ccclass('UnitBrain')
-export class UnitBrain extends BaseWindow {
-
-    /** 关联控制器 */
-    public unitController: UnitController = null;
-
-    /** 关联的单位数值 */
-    public unitStats: UnitStats = null;
+@ccclass('EnemyBrain')
+export class EnemyBrain extends UnitBrainBase {
 
     /** AI 的仇恨目标 */
     private _attackTarget: Node = null;

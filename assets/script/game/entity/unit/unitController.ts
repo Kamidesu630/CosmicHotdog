@@ -2,15 +2,21 @@ import { _decorator } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
+import { EnemyBrain } from './enemyBrain';
 import { UnitAnimation } from './unitAnimation';
 import { UnitAttackBase } from './unitAttackBase';
-import { UnitBrain } from './unitBrain';
+import { UnitBrainBase } from './unitBrainBase';
 import { UnitMeleeAttack } from './unitMeleeAttack';
 import { UnitMove } from './unitMove';
 import { UnitRangedAttack } from './unitRangedAttack';
 import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
+
+/** 单位大脑映射 */
+const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
+    enemy: EnemyBrain,
+};
 
 /**
  * 怪物状态枚举
@@ -36,8 +42,8 @@ export enum UnitStatus {
  */
 @ccclass('UnitController')
 export class UnitController extends BaseWindow {
-    /**怪物数据*/
-    public enemyData:any = {};
+    /** 单位配置数据 */
+    public unitData: any = {};
 
     /** 动画脚本 */
     public unitAnimation: UnitAnimation = null;
@@ -46,7 +52,7 @@ export class UnitController extends BaseWindow {
     public unitMove: UnitMove = null;
 
     /** AI 决策脚本 */
-    public unitBrain: UnitBrain = null;
+    public unitBrain: UnitBrainBase = null;
 
     /** 数值脚本 */
     public unitStats: UnitStats = null;
@@ -85,7 +91,7 @@ export class UnitController extends BaseWindow {
 
     /** 初始化各项脚本 */
     public addListener(data?: any) {
-        this.enemyData = data;
+        this.unitData = data;
         this.baseMultiplier = this.readBaseMultiplier(data);
 
         this.respawnCount += 1;
@@ -100,7 +106,7 @@ export class UnitController extends BaseWindow {
         this.unitAnimation.unitStats = this.unitStats;
         this.unitAnimation.unitController = this;
 
-        this.unitBrain = this.getComponent(UnitBrain) || this.node.addComponent(UnitBrain);
+        this.unitBrain = this._resolveUnitBrainComponent();
         this.unitBrain.unitController = this;
         this.unitBrain.unitStats = this.unitStats;
         this.unitAnimation.unitBrain = this.unitBrain;
@@ -236,7 +242,7 @@ export class UnitController extends BaseWindow {
 
     /** 根据配置获取敌人攻击组件 */
     private _resolveUnitAttackComponent() {
-        const bulletId = Number(this.enemyData.useBulletId);
+        const bulletId = Number(this.unitData.useBulletId);
         if (Number.isFinite(bulletId)) {
             if (bulletId > 0) {
                 return this.getComponent(UnitRangedAttack) || this.node.addComponent(UnitRangedAttack);
@@ -253,18 +259,37 @@ export class UnitController extends BaseWindow {
         }
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue) || numberValue <= 0) {
-            throw new Error(`[UnitController] 单位基础倍率非法: enemy=${data.name}, baseMultiplier=${rawValue}`);
+            throw new Error(`[UnitController] 单位基础倍率非法: unit=${data.name}, baseMultiplier=${rawValue}`);
         }
         return numberValue;
     }
 
     /** 读取怪物对象池键 */
     private readPoolKey() {
-        const poolKey = String(this.enemyData.key).trim();
+        const poolKey = String(this.unitData.key).trim();
         if (poolKey.length <= 0) {
-            throw new Error(`[UnitController] 单位对象池键为空: enemy=${this.enemyData.name}`);
+            throw new Error(`[UnitController] 单位对象池键为空: unit=${this.unitData.name}`);
         }
         return poolKey;
+    }
+
+    /** 根据配置解析单位大脑组件 */
+    private _resolveUnitBrainComponent() {
+        const brainKey = this.readBrainKey();
+        const brainCtor = UNIT_BRAIN_MAP[brainKey];
+        if (!brainCtor) {
+            throw new Error(`[UnitController] 未注册的单位大脑: brain=${brainKey}, unit=${this.unitData.name}`);
+        }
+        return this.getComponent(brainCtor) || this.node.addComponent(brainCtor);
+    }
+
+    /** 读取单位大脑键 */
+    private readBrainKey() {
+        const brainKey = String(this.unitData.brain).trim();
+        if (brainKey.length <= 0) {
+            throw new Error(`[UnitController] 单位缺少 brain 配置: unit=${this.unitData.name}`);
+        }
+        return brainKey;
     }
 
 }

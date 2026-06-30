@@ -4,7 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { UnitController } from './unitController';
 import { UnitStats } from './unitStats';
-import { UnitBrain } from './unitBrain';
+import { UnitBrainBase } from './unitBrainBase';
 
 
 const { ccclass } = _decorator;
@@ -66,7 +66,7 @@ export class UnitAnimation extends BaseWindow {
     unitStats: UnitStats = null;
 
     /**决策脚本（用于获取当前攻击目标）*/
-    unitBrain: UnitBrain = null;
+    unitBrain: UnitBrainBase = null;
 
     /**控制器脚本（用于分发实际攻击）*/
     unitController: UnitController = null;
@@ -96,14 +96,14 @@ export class UnitAnimation extends BaseWindow {
         if (this._useClipAnimation) {
             this._clipAnimation = this.node.getComponent(Animation);
             if (this._clipAnimation === null) {
-                throw new Error(`[UnitAnimation] 单位缺少 Animation 组件: enemy=${this.unitController.enemyData.name}`);
+                throw new Error(`[UnitAnimation] 单位缺少 Animation 组件: unit=${this.unitController.unitData.name}`);
             }
             this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
             this._spineComponent = null;
         } else {
             this._spineComponent = this.node.getComponent(sp.Skeleton);
             if (this._spineComponent === null) {
-                throw new Error(`[UnitAnimation] 单位缺少 sp.Skeleton 组件: enemy=${this.unitController.enemyData.name}`);
+                throw new Error(`[UnitAnimation] 单位缺少 sp.Skeleton 组件: unit=${this.unitController.unitData.name}`);
             }
             this._spineComponent.setCompleteListener(null);
             this._clipAnimation = null;
@@ -261,7 +261,7 @@ export class UnitAnimation extends BaseWindow {
     private playClipAnimation(animationName: string) {
         const animationState = this._clipAnimation.getState(animationName);
         if (animationState === null) {
-            throw new Error(`[UnitAnimation] 单位缺少动画剪辑: enemy=${this.unitController.enemyData.name}, clip=${animationName}`);
+            throw new Error(`[UnitAnimation] 单位缺少动画剪辑: unit=${this.unitController.unitData.name}, clip=${animationName}`);
         }
         this._clipAnimation.play(animationName);
         this._syncAnimationTimeScale();
@@ -301,7 +301,7 @@ export class UnitAnimation extends BaseWindow {
 
     /**读取是否使用动画组件驱动*/
     private readUseClipAnimation() {
-        return this.unitController.enemyData.animation === true;
+        return this.unitController.unitData.animation === true;
     }
 
 }

@@ -8,8 +8,8 @@ interface MapRow {
     mapKey: string;
 }
 
-interface EnemyRow {
-    /**怪物任务类型键*/
+interface UnitRow {
+    /**单位任务类型键*/
     typeKey: string;
 }
 
@@ -197,7 +197,7 @@ export class TaskSystem {
     public getEnemyTaskTypeKey(enemyId: number) {
         this.ensureReady();
         /** 怪物配置表 */
-        const enemyTable = app.dataConfig.getTable<Record<string, EnemyRow>>('enemyData');
+        const enemyTable = app.dataConfig.getTable<Record<string, UnitRow>>('unitData');
         /** 怪物配置 */
         const enemyRow = enemyTable[String(enemyId | 0)];
         if (!enemyRow) {

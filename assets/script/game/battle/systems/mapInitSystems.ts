@@ -305,7 +305,7 @@ export class MapInitSystems extends BaseWindow {
         /** 子弹配置表 */
         const bulletTable = app.dataConfig.getTable<Record<string, any>>('bulletData');
         /** 怪物配置表 */
-        const enemyTable = app.dataConfig.getTable<Record<string, any>>('enemyData');
+        const unitTable = app.dataConfig.getTable<Record<string, any>>('unitData');
         /** 刷怪波次配置表 */
         const spawnWaveTable = app.dataConfig.getTable<Record<string, any>>('spawnWaveData');
 
@@ -328,15 +328,15 @@ export class MapInitSystems extends BaseWindow {
                 /** 当前怪物ID */
                 const enemyId = Number(enemyIdList[j]);
                 /** 当前怪物配置 */
-                const enemyData = enemyTable[String(enemyId)];
-                if (!enemyData) {
+                const unitData = unitTable[String(enemyId)];
+                if (!unitData) {
                     throw new Error(`[MapInitSystems] 刷怪关联怪物配置不存在: stageId=${this._mapData.stageId}, wave=${waveData.wave}, enemyId=${enemyId}`);
                 }
 
                 this._pushBulletDataById(
                     battleBulletDataList,
                     bulletTable,
-                    Number(enemyData.useBulletId),
+                    Number(unitData.useBulletId),
                     `关卡怪物 enemyId=${enemyId}`,
                     20,
                 );

@@ -169,7 +169,7 @@ export class UnitStats extends BattleAttributeStats {
     /** 生成死亡掉落 */
     private async spawnDeathDrops() {
         /** 当前怪物掉落池编号 */
-        const dropPoolId = this.unitController.enemyData.dropPoolId;
+        const dropPoolId = this.unitController.unitData.dropPoolId;
         if (dropPoolId <= 0) {
             return;
         }
@@ -298,23 +298,23 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 读取怪物必填数值配置 */
     private readEnemyNumber(key: string) {
-        const rawValue = this.unitController.enemyData[key];
+        const rawValue = this.unitController.unitData[key];
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(`[UnitStats] 单位数值配置非法: key=${key}, enemy=${this.unitController.enemyData.name}, value=${rawValue}`);
+            throw new Error(`[UnitStats] 单位数值配置非法: key=${key}, unit=${this.unitController.unitData.name}, value=${rawValue}`);
         }
         return numberValue;
     }
 
     /** 读取怪物可选数值配置 */
     private readEnemyOptionalNumber(key: string, defaultValue: number) {
-        const rawValue = this.unitController.enemyData[key];
+        const rawValue = this.unitController.unitData[key];
         if (rawValue === undefined || rawValue === null || rawValue === '') {
             return defaultValue;
         }
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(`[UnitStats] 单位可选数值配置非法: key=${key}, enemy=${this.unitController.enemyData.name}, value=${rawValue}`);
+            throw new Error(`[UnitStats] 单位可选数值配置非法: key=${key}, unit=${this.unitController.unitData.name}, value=${rawValue}`);
         }
         return numberValue;
     }
@@ -323,7 +323,7 @@ export class UnitStats extends BattleAttributeStats {
     private readBaseMultiplier() {
         const numberValue = Number(this.unitController.baseMultiplier);
         if (!Number.isFinite(numberValue) || numberValue <= 0) {
-            throw new Error(`[UnitStats] 单位基础倍率非法: enemy=${this.unitController.enemyData.name}, baseMultiplier=${this.unitController.baseMultiplier}`);
+            throw new Error(`[UnitStats] 单位基础倍率非法: unit=${this.unitController.unitData.name}, baseMultiplier=${this.unitController.baseMultiplier}`);
         }
         return numberValue;
     }
@@ -331,9 +331,9 @@ export class UnitStats extends BattleAttributeStats {
     /** 读取怪物任务类型键 */
     private readTaskTypeKey() {
         /** 任务类型键 */
-        const typeKey = String(this.unitController.enemyData.typeKey).trim();
+        const typeKey = String(this.unitController.unitData.typeKey).trim();
         if (typeKey.length <= 0) {
-            throw new Error(`[UnitStats] 单位缺少任务类型键: enemy=${this.unitController.enemyData.name}`);
+            throw new Error(`[UnitStats] 单位缺少任务类型键: unit=${this.unitController.unitData.name}`);
         }
         return typeKey;
     }

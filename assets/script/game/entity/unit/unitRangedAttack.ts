@@ -60,28 +60,16 @@ export class UnitRangedAttack extends UnitAttackBase {
     /** 初始化远程攻击配置 */
     private _initializeRangedConfig() {
         /** 当前怪物弹丸配置编号 */
-        const bulletId = Number(this.unitController.enemyData.useBulletId);
-        if (!Number.isFinite(bulletId) || bulletId <= 0) {
-            throw new Error(`[UnitRangedAttack] 远程单位缺少有效 useBulletId: enemy=${this.unitController.enemyData.name}, value=${this.unitController.enemyData.useBulletId}`);
-        }
+        const bulletId = Number(this.unitController.unitData.useBulletId);
 
         /** 当前远程怪物散射角度 */
-        const angle = Number(this.unitController.enemyData.angle);
-        if (!Number.isFinite(angle)) {
-            throw new Error(`[UnitRangedAttack] 远程单位 angle 非法: enemy=${this.unitController.enemyData.name}, value=${this.unitController.enemyData.angle}`);
-        }
+        const angle = Number(this.unitController.unitData.angle);
 
         /** 当前远程怪物基础弹丸数量 */
-        const bulletNum = Number(this.unitController.enemyData.bulletNum);
-        if (!Number.isFinite(bulletNum) || bulletNum <= 0) {
-            throw new Error(`[UnitRangedAttack] 远程单位 bulletNum 非法: enemy=${this.unitController.enemyData.name}, value=${this.unitController.enemyData.bulletNum}`);
-        }
+        const bulletNum = Number(this.unitController.unitData.bulletNum);
 
         const bulletTable: any = app.dataConfig.getTable('bulletData');
         this._bulletData = bulletTable[String(bulletId)];
-        if (!this._bulletData) {
-            throw new Error(`[UnitRangedAttack] 弹丸配置不存在: enemy=${this.unitController.enemyData.name}, bulletId=${bulletId}`);
-        }
 
         this._angle = angle;
         this._baseBulletNum = Math.max(1, Math.floor(bulletNum));
@@ -196,7 +184,7 @@ export class UnitRangedAttack extends UnitAttackBase {
         /** 当前命中特效对象池键 */
         const hitEffectKey = String(this._bulletData.hitKey || '').trim();
         if (!hitEffectKey) {
-            throw new Error(`[UnitRangedAttack] 弹丸配置缺少 hitKey: enemy=${this.unitController.enemyData.name}, bulletKey=${this._bulletData.key}`);
+            throw new Error(`[UnitRangedAttack] 弹丸配置缺少 hitKey: unit=${this.unitController.unitData.name}, bulletKey=${this._bulletData.key}`);
         }
         return hitEffectKey;
     }

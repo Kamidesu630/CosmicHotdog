@@ -31,8 +31,8 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 敌人生成数据 */
     private enemySpawnData: EnemySpawnData = null;
 
-    /** 敌人配置总表 */
-    private enemyAllData: Record<string, { [key: string]: unknown }> = {};
+    /** 单位配置总表 */
+    private _unitAllData: Record<string, { [key: string]: unknown }> = {};
 
     /** 当前关卡刷怪运行时数据 */
     private currentStageRuntime: SpawnStageRuntime = null;
@@ -129,7 +129,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this.enemySpawnData = new EnemySpawnData();
         this.enemySpawnData.initUI(data);
 
-        this.enemyAllData = app.dataConfig.getTable('enemyData');
+        this._unitAllData = app.dataConfig.getTable('unitData');
         this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
         this._enemyMaxCount = this.currentStageRuntime.enemyMaxCount;
         await this.loadObjectPool();
@@ -152,16 +152,16 @@ export class EnemySpawnSystems extends BaseWindow {
 
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
-            const enemyData = this.enemyAllData[String(enemyId)];
+            const unitData = this._unitAllData[String(enemyId)];
             const warmCount = Math.min(enemyWarmupCountMap.get(enemyId) || 0, this._enemyMaxCount);
             loadTaskList.push(
                 app.objectPoolManager.registerConfigByPath(
-                    String(enemyData.key),
-                    String(enemyData.prefab),
+                    String(unitData.key),
+                    String(unitData.prefab),
                     warmCount,
                     999,
-                    String(enemyData.bundle),
-                    String(enemyData.scriptName),
+                    String(unitData.bundle),
+                    'UnitController',
                 )
             );
         }
@@ -359,8 +359,8 @@ export class EnemySpawnSystems extends BaseWindow {
         const heroNode = app.combatData.heroData.node;
         const visibleSize = view.getVisibleSize();
         const minSpawnRadius = Math.max(visibleSize.width, visibleSize.height) * 0.5 + this.spawnOutsidePadding;
-        const enemyData = this.enemyAllData[String(enemyId)];
-        const enemySize = Number(enemyData.size);
+        const unitData = this._unitAllData[String(enemyId)];
+        const enemySize = Number(unitData.size);
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
 
@@ -404,13 +404,13 @@ export class EnemySpawnSystems extends BaseWindow {
         spawnWorldPosition: Vec3,
         baseMultiplier: number,
     ) {
-        const enemyData = this.enemyAllData[String(enemyId)];
+        const unitData = this._unitAllData[String(enemyId)];
         const spawnEnemyData = {
-            ...enemyData,
+            ...unitData,
             baseMultiplier: baseMultiplier,
         };
         return await app.objectPoolManager.spawnAndInit(
-            String(enemyData.key),
+            String(unitData.key),
             spawnEnemyData,
             app.combatData.worldRoot.entityRoot,
             spawnWorldPosition,

@@ -1,6 +1,6 @@
 import { _decorator } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { UnitBrain } from './unitBrain';
+import { UnitBrainBase } from './unitBrainBase';
 import { UnitController } from './unitController';
 import { UnitStats } from './unitStats';
 
@@ -23,10 +23,10 @@ export abstract class UnitAttackBase extends BaseWindow {
     public unitStats: UnitStats = null;
 
     /** 单位决策脚本 */
-    public unitBrain: UnitBrain = null;
+    public unitBrain: UnitBrainBase = null;
 
     /** 注入攻击运行时上下文 */
-    public setupAttackContext(unitController: UnitController, unitStats: UnitStats, unitBrain: UnitBrain) {
+    public setupAttackContext(unitController: UnitController, unitStats: UnitStats, unitBrain: UnitBrainBase) {
         this.unitController = unitController;
         this.unitStats = unitStats;
         this.unitBrain = unitBrain;
