@@ -2,20 +2,20 @@ import { _decorator } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
-import { EnemyAnimation } from './enemyAnimation';
-import { EnemyAttackBase } from './enemyAttackBase';
-import { EnemyBrain } from './enemyBrain';
-import { EnemyMeleeAttack } from './enemyMeleeAttack';
-import { EnemyMove } from './enemyMove';
-import { EnemyRangedAttack } from './enemyRangedAttack';
-import { EnemyStats } from './enemyStats';
+import { UnitAnimation } from './unitAnimation';
+import { UnitAttackBase } from './unitAttackBase';
+import { UnitBrain } from './unitBrain';
+import { UnitMeleeAttack } from './unitMeleeAttack';
+import { UnitMove } from './unitMove';
+import { UnitRangedAttack } from './unitRangedAttack';
+import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
 
 /**
  * 怪物状态枚举
  */
-export enum EnemyStatus {
+export enum UnitStatus {
     /** 待机 */
     IDLE = 0,
     /** 追击 */
@@ -27,35 +27,35 @@ export enum EnemyStatus {
 }
 
 /**
- * EnemyController - 怪物控制器
+ * UnitController - 通用单位控制器
  *
  * 用途
  * - 协调怪物的移动、动画、AI 决策；
  * - 维护待机、追击、攻击、死亡等基础状态；
  * - 当前版本已清理 boss 和掉落相关逻辑，仅保留普通敌人控制流程。
  */
-@ccclass('EnemyController')
-export class EnemyController extends BaseWindow {
+@ccclass('UnitController')
+export class UnitController extends BaseWindow {
     /**怪物数据*/
     public enemyData:any = {};
 
     /** 动画脚本 */
-    public enemyAnimation: EnemyAnimation = null;
+    public unitAnimation: UnitAnimation = null;
 
     /** 移动脚本 */
-    public enemyMove: EnemyMove = null;
+    public unitMove: UnitMove = null;
 
     /** AI 决策脚本 */
-    public enemyBrain: EnemyBrain = null;
+    public unitBrain: UnitBrain = null;
 
     /** 数值脚本 */
-    public enemyStats: EnemyStats = null;
+    public unitStats: UnitStats = null;
 
     /** 攻击脚本 */
-    public enemyAttack: EnemyAttackBase = null;
+    public unitAttack: UnitAttackBase = null;
 
     /** 当前状态 */
-    private _status: EnemyStatus = null;
+    private _status: UnitStatus = null;
 
     /** 行为锁 */
     private _isBusy: boolean = false;
@@ -93,32 +93,32 @@ export class EnemyController extends BaseWindow {
         this.targetLoock = false;
         this._isBusy = false;
 
-        this.enemyStats = this.getComponent(EnemyStats) || this.node.addComponent(EnemyStats);
-        this.enemyStats.enemyController = this;
+        this.unitStats = this.getComponent(UnitStats) || this.node.addComponent(UnitStats);
+        this.unitStats.unitController = this;
 
-        this.enemyAnimation = this.views['enemyAnim'].getComponent(EnemyAnimation) || this.views['enemyAnim'].addComponent(EnemyAnimation);
-        this.enemyAnimation.enemyStats = this.enemyStats;
-        this.enemyAnimation.enemyController = this;
+        this.unitAnimation = this.views['enemyAnim'].getComponent(UnitAnimation) || this.views['enemyAnim'].addComponent(UnitAnimation);
+        this.unitAnimation.unitStats = this.unitStats;
+        this.unitAnimation.unitController = this;
 
-        this.enemyBrain = this.getComponent(EnemyBrain) || this.node.addComponent(EnemyBrain);
-        this.enemyBrain.enemyController = this;
-        this.enemyBrain.enemyStats = this.enemyStats;
-        this.enemyAnimation.enemyBrain = this.enemyBrain;
+        this.unitBrain = this.getComponent(UnitBrain) || this.node.addComponent(UnitBrain);
+        this.unitBrain.unitController = this;
+        this.unitBrain.unitStats = this.unitStats;
+        this.unitAnimation.unitBrain = this.unitBrain;
 
-        this.enemyMove = this.getComponent(EnemyMove) || this.node.addComponent(EnemyMove);
-        this.enemyMove.enemyStats = this.enemyStats;
+        this.unitMove = this.getComponent(UnitMove) || this.node.addComponent(UnitMove);
+        this.unitMove.unitStats = this.unitStats;
 
-        this.enemyAttack = this._resolveEnemyAttackComponent();
-        this.enemyAttack.setupAttackContext(this, this.enemyStats, this.enemyBrain);
-        this.enemyAttack.initUI();
+        this.unitAttack = this._resolveUnitAttackComponent();
+        this.unitAttack.setupAttackContext(this, this.unitStats, this.unitBrain);
+        this.unitAttack.initUI();
         
-        this.enemyStats.initUI();
-        this.enemyBrain.initUI();
-        this.enemyMove.initUI();
-        this.enemyAnimation.initUI();
+        this.unitStats.initUI();
+        this.unitBrain.initUI();
+        this.unitMove.initUI();
+        this.unitAnimation.initUI();
         this.registerUnit();
 
-        this.setStatus(EnemyStatus.IDLE);
+        this.setStatus(UnitStatus.IDLE);
     }
 
     /** 注册怪物单位 */
@@ -128,8 +128,8 @@ export class EnemyController extends BaseWindow {
             BattleUnitType.ENEMY,
             2,
             this,
-            this.enemyStats,
-            this.enemyMove,
+            this.unitStats,
+            this.unitMove,
             this.views['damagePos'],
         );
         this._unitId = runtime.unitId;
@@ -137,14 +137,14 @@ export class EnemyController extends BaseWindow {
     }
 
     update(dt: number) {
-        if (this._isBusy || !this.enemyBrain || !this.enemyMove) {
+        if (this._isBusy || !this.unitBrain || !this.unitMove) {
             return;
         }
 
-        if (this._status === EnemyStatus.CHASE) {
-            const playerPosition = this.enemyBrain.attackTargetPosition;
-            this.enemyMove.moveTo(playerPosition);
-            this.enemyMove.faceTargetSmooth(playerPosition);
+        if (this._status === UnitStatus.CHASE) {
+            const playerPosition = this.unitBrain.attackTargetPosition;
+            this.unitMove.moveTo(playerPosition);
+            this.unitMove.faceTargetSmooth(playerPosition);
             this.targetLoock = true;
         }
     }
@@ -153,15 +153,15 @@ export class EnemyController extends BaseWindow {
      * 设置并切换怪物状态
      * @param status 要切换的状态
      */
-    public setStatus(status: EnemyStatus) {
+    public setStatus(status: UnitStatus) {
         if (this._isBusy) {
-            if (status !== EnemyStatus.DIE) {
+            if (status !== UnitStatus.DIE) {
                 return;
             }
         }
 
         if (this._status === status) {
-            if (status !== EnemyStatus.ATTACK) {
+            if (status !== UnitStatus.ATTACK) {
                 return;
             }
         }
@@ -169,33 +169,33 @@ export class EnemyController extends BaseWindow {
         this._status = status;
 
         switch (this._status) {
-            case EnemyStatus.IDLE:
-                this.enemyAnimation.playIdleAnimation();
-                this.enemyMove.stop();
+            case UnitStatus.IDLE:
+                this.unitAnimation.playIdleAnimation();
+                this.unitMove.stop();
                 this.targetLoock = false;
                 break;
-            case EnemyStatus.CHASE:
-                this.enemyMove.moveTo(this.enemyBrain.attackTargetPosition);
-                this.enemyAnimation.playRunAnimation();
+            case UnitStatus.CHASE:
+                this.unitMove.moveTo(this.unitBrain.attackTargetPosition);
+                this.unitAnimation.playRunAnimation();
                 break;
-            case EnemyStatus.ATTACK: {
+            case UnitStatus.ATTACK: {
                 this._isBusy = true;
-                this.enemyMove.stop();
+                this.unitMove.stop();
 
-                this.enemyMove.faceTarget(this.enemyBrain.attackTargetPosition);
+                this.unitMove.faceTarget(this.unitBrain.attackTargetPosition);
 
-                this.enemyAnimation.playAttackAnimation(() => {
+                this.unitAnimation.playAttackAnimation(() => {
                     this._isBusy = false;
-                    this.setStatus(EnemyStatus.IDLE);
+                    this.setStatus(UnitStatus.IDLE);
                 });
                 break;
             }
-            case EnemyStatus.DIE:
+            case UnitStatus.DIE:
                 this._isBusy = true;
-                this.enemyAnimation.playDeathAnimation(() => {
+                this.unitAnimation.playDeathAnimation(() => {
                     this.recycle();
                 });
-                this.enemyMove.stop();
+                this.unitMove.stop();
                 this.targetLoock = false;
                 break;
         }
@@ -207,18 +207,18 @@ export class EnemyController extends BaseWindow {
     }
 
     /** 获取当前状态 */
-    public getCurrentStatus(): EnemyStatus {
+    public getCurrentStatus(): UnitStatus {
         return this._status;
     }
 
     /** 怪物死亡 */
     public die() {
-        this.setStatus(EnemyStatus.DIE);
+        this.setStatus(UnitStatus.DIE);
     }
 
     /** 执行一次攻击 */
     public executeAttack() {
-        this.enemyAttack.executeAttack();
+        this.unitAttack.executeAttack();
     }
 
     /** 怪物回收 */
@@ -227,7 +227,7 @@ export class EnemyController extends BaseWindow {
         app.objectPoolManager.recycle(this.readPoolKey(), this.node);
         this.targetLoock = false;
         this._isBusy = false;
-        this._status = EnemyStatus.IDLE;
+        this._status = UnitStatus.IDLE;
     }
 
     protected onDestroy() {
@@ -235,14 +235,14 @@ export class EnemyController extends BaseWindow {
     }
 
     /** 根据配置获取敌人攻击组件 */
-    private _resolveEnemyAttackComponent() {
+    private _resolveUnitAttackComponent() {
         const bulletId = Number(this.enemyData.useBulletId);
         if (Number.isFinite(bulletId)) {
             if (bulletId > 0) {
-                return this.getComponent(EnemyRangedAttack) || this.node.addComponent(EnemyRangedAttack);
+                return this.getComponent(UnitRangedAttack) || this.node.addComponent(UnitRangedAttack);
             }
         }
-        return this.getComponent(EnemyMeleeAttack) || this.node.addComponent(EnemyMeleeAttack);
+        return this.getComponent(UnitMeleeAttack) || this.node.addComponent(UnitMeleeAttack);
     }
 
     /** 读取怪物基础倍率 */
@@ -253,7 +253,7 @@ export class EnemyController extends BaseWindow {
         }
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue) || numberValue <= 0) {
-            throw new Error(`[EnemyController] 怪物基础倍率非法: enemy=${data.name}, baseMultiplier=${rawValue}`);
+            throw new Error(`[UnitController] 单位基础倍率非法: enemy=${data.name}, baseMultiplier=${rawValue}`);
         }
         return numberValue;
     }
@@ -262,7 +262,7 @@ export class EnemyController extends BaseWindow {
     private readPoolKey() {
         const poolKey = String(this.enemyData.key).trim();
         if (poolKey.length <= 0) {
-            throw new Error(`[EnemyController] 怪物对象池键为空: enemy=${this.enemyData.name}`);
+            throw new Error(`[UnitController] 单位对象池键为空: enemy=${this.enemyData.name}`);
         }
         return poolKey;
     }

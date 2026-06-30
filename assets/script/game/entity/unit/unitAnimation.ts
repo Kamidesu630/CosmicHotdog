@@ -2,22 +2,22 @@ import { _decorator, Animation, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { EnemyController } from './enemyController';
-import { EnemyStats } from './enemyStats';
-import { EnemyBrain } from './enemyBrain';
+import { UnitController } from './unitController';
+import { UnitStats } from './unitStats';
+import { UnitBrain } from './unitBrain';
 
 
 const { ccclass } = _decorator;
 
 /**
- * EnemyAnimation - 怪物动画控制
+ * UnitAnimation - 通用单位动画控制
  *
  * 用途
  * - 统一封装待机/跑动/攻击/死亡等动画调用；
  * - 提供一次性回调（非循环动画完成后触发）；。
  */
-@ccclass('EnemyAnimation')
-export class EnemyAnimation extends BaseWindow {
+@ccclass('UnitAnimation')
+export class UnitAnimation extends BaseWindow {
     /**spine组件实例*/
     private _spineComponent: sp.Skeleton = null;
 
@@ -63,13 +63,13 @@ export class EnemyAnimation extends BaseWindow {
     private ANIM_DEATH: string = 'die';
 
     /**数值脚本*/
-    enemyStats: EnemyStats = null;
+    unitStats: UnitStats = null;
 
     /**决策脚本（用于获取当前攻击目标）*/
-    enemyBrain: EnemyBrain = null;
+    unitBrain: UnitBrain = null;
 
     /**控制器脚本（用于分发实际攻击）*/
-    enemyController: EnemyController = null;
+    unitController: UnitController = null;
     
 
     /**监听注册*/
@@ -96,14 +96,14 @@ export class EnemyAnimation extends BaseWindow {
         if (this._useClipAnimation) {
             this._clipAnimation = this.node.getComponent(Animation);
             if (this._clipAnimation === null) {
-                throw new Error(`[EnemyAnimation] 怪物缺少 Animation 组件: enemy=${this.enemyController.enemyData.name}`);
+                throw new Error(`[UnitAnimation] 单位缺少 Animation 组件: enemy=${this.unitController.enemyData.name}`);
             }
             this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
             this._spineComponent = null;
         } else {
             this._spineComponent = this.node.getComponent(sp.Skeleton);
             if (this._spineComponent === null) {
-                throw new Error(`[EnemyAnimation] 怪物缺少 sp.Skeleton 组件: enemy=${this.enemyController.enemyData.name}`);
+                throw new Error(`[UnitAnimation] 单位缺少 sp.Skeleton 组件: enemy=${this.unitController.enemyData.name}`);
             }
             this._spineComponent.setCompleteListener(null);
             this._clipAnimation = null;
@@ -183,7 +183,7 @@ export class EnemyAnimation extends BaseWindow {
 
     /**攻击命中帧回调*/
     public onAttack(){
-        this.enemyController.executeAttack();
+        this.unitController.executeAttack();
     }
 
     /**动画事件触发攻击判定*/
@@ -261,7 +261,7 @@ export class EnemyAnimation extends BaseWindow {
     private playClipAnimation(animationName: string) {
         const animationState = this._clipAnimation.getState(animationName);
         if (animationState === null) {
-            throw new Error(`[EnemyAnimation] 怪物缺少动画剪辑: enemy=${this.enemyController.enemyData.name}, clip=${animationName}`);
+            throw new Error(`[UnitAnimation] 单位缺少动画剪辑: enemy=${this.unitController.enemyData.name}, clip=${animationName}`);
         }
         this._clipAnimation.play(animationName);
         this._syncAnimationTimeScale();
@@ -301,7 +301,7 @@ export class EnemyAnimation extends BaseWindow {
 
     /**读取是否使用动画组件驱动*/
     private readUseClipAnimation() {
-        return this.enemyController.enemyData.animation === true;
+        return this.unitController.enemyData.animation === true;
     }
 
 }

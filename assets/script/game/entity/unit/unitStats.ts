@@ -4,20 +4,20 @@ import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DropItemInitData } from '../../battle/common/dropItem';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
-import { EnemyController } from './enemyController';
+import { UnitController } from './unitController';
 
 const { ccclass } = _decorator;
 
 /**
- * EnemyStats - 怪物数值/配置
+ * UnitStats - 通用单位数值/配置
  *
  * 用途
  * - 保存并初始化怪物的追击、掉落与显示相关状态；
  * - 继承通用属性底层，实现与英雄一致的 buff 结算；
  * - 负责怪物血条、死亡与掉落链路。
  */
-@ccclass('EnemyStats')
-export class EnemyStats extends BattleAttributeStats {
+@ccclass('UnitStats')
+export class UnitStats extends BattleAttributeStats {
     /** 掉落散落半径 */
     private _dropScatterRadius: number = 70;
 
@@ -28,7 +28,7 @@ export class EnemyStats extends BattleAttributeStats {
     private _baseChaseRange: number = 0;
 
     /** 状态机脚本 */
-    enemyController: EnemyController = null;
+    unitController: UnitController = null;
 
     /** 血条激活节点 */
     public hpUiNode: { node: Node, script: HpBar } = null;
@@ -131,7 +131,7 @@ export class EnemyStats extends BattleAttributeStats {
         app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.spawnDeathDrops();
-        this.enemyController.die();
+        this.unitController.die();
     }
 
     /** 显示血条 */
@@ -169,7 +169,7 @@ export class EnemyStats extends BattleAttributeStats {
     /** 生成死亡掉落 */
     private async spawnDeathDrops() {
         /** 当前怪物掉落池编号 */
-        const dropPoolId = this.enemyController.enemyData.dropPoolId;
+        const dropPoolId = this.unitController.enemyData.dropPoolId;
         if (dropPoolId <= 0) {
             return;
         }
@@ -298,32 +298,32 @@ export class EnemyStats extends BattleAttributeStats {
 
     /** 读取怪物必填数值配置 */
     private readEnemyNumber(key: string) {
-        const rawValue = this.enemyController.enemyData[key];
+        const rawValue = this.unitController.enemyData[key];
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(`[EnemyStats] 怪物数值配置非法: key=${key}, enemy=${this.enemyController.enemyData.name}, value=${rawValue}`);
+            throw new Error(`[UnitStats] 单位数值配置非法: key=${key}, enemy=${this.unitController.enemyData.name}, value=${rawValue}`);
         }
         return numberValue;
     }
 
     /** 读取怪物可选数值配置 */
     private readEnemyOptionalNumber(key: string, defaultValue: number) {
-        const rawValue = this.enemyController.enemyData[key];
+        const rawValue = this.unitController.enemyData[key];
         if (rawValue === undefined || rawValue === null || rawValue === '') {
             return defaultValue;
         }
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(`[EnemyStats] 怪物可选数值配置非法: key=${key}, enemy=${this.enemyController.enemyData.name}, value=${rawValue}`);
+            throw new Error(`[UnitStats] 单位可选数值配置非法: key=${key}, enemy=${this.unitController.enemyData.name}, value=${rawValue}`);
         }
         return numberValue;
     }
 
     /** 读取怪物基础倍率 */
     private readBaseMultiplier() {
-        const numberValue = Number(this.enemyController.baseMultiplier);
+        const numberValue = Number(this.unitController.baseMultiplier);
         if (!Number.isFinite(numberValue) || numberValue <= 0) {
-            throw new Error(`[EnemyStats] 怪物基础倍率非法: enemy=${this.enemyController.enemyData.name}, baseMultiplier=${this.enemyController.baseMultiplier}`);
+            throw new Error(`[UnitStats] 单位基础倍率非法: enemy=${this.unitController.enemyData.name}, baseMultiplier=${this.unitController.baseMultiplier}`);
         }
         return numberValue;
     }
@@ -331,9 +331,9 @@ export class EnemyStats extends BattleAttributeStats {
     /** 读取怪物任务类型键 */
     private readTaskTypeKey() {
         /** 任务类型键 */
-        const typeKey = String(this.enemyController.enemyData.typeKey).trim();
+        const typeKey = String(this.unitController.enemyData.typeKey).trim();
         if (typeKey.length <= 0) {
-            throw new Error(`[EnemyStats] 怪物缺少任务类型键: enemy=${this.enemyController.enemyData.name}`);
+            throw new Error(`[UnitStats] 单位缺少任务类型键: enemy=${this.unitController.enemyData.name}`);
         }
         return typeKey;
     }

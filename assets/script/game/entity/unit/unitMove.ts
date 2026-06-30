@@ -2,12 +2,12 @@ import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitRuntime, BattleUnitType } from '../../battle/systems/unitRegistrySystem';
-import { EnemyStats } from './enemyStats';
+import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
 
 /**
- * EnemyMove - 怪物移动组件
+ * UnitMove - 通用单位移动组件
  *
  * 用途
  * - 为怪物提供基于网格 A* 的路径跟随能力；
@@ -16,11 +16,11 @@ const { ccclass } = _decorator;
  *
  * 依赖
  * - app.combatData.mapPathfindingSystems：用于网格寻路；
- * - EnemyStats：提供移动速度；
+ * - UnitStats：提供移动速度；
  * - app.commonModel.gameStatus：为 false 时暂停 update 计算。
  */
-@ccclass('EnemyMove')
-export class EnemyMove extends BaseWindow {
+@ccclass('UnitMove')
+export class UnitMove extends BaseWindow {
     /** 直线视线检测间隔 */
     private readonly _lineOfSightCheckInterval: number = 0.15;
 
@@ -57,8 +57,8 @@ export class EnemyMove extends BaseWindow {
     /** 是否已收到移动目标 */
     private _hasMoveTarget: boolean = false;
 
-    /** 关联的怪物数值脚本 */
-    public enemyStats: EnemyStats = null;
+    /** 关联的单位数值脚本 */
+    public unitStats: UnitStats = null;
 
     /** 怪物下一帧位置复用缓存 */
     private _nextPosition: Vec3 = new Vec3();
@@ -129,14 +129,14 @@ export class EnemyMove extends BaseWindow {
         const distance = direction.length();
         if (distance <= 0.0001) {
             if (this._isDirectChase) {
-                this._applyEnemyPosition(this._targetPosition);
+                this._applyUnitPosition(this._targetPosition);
                 return;
             }
             this._advancePath();
             return;
         }
 
-        const moveSpeed = this.enemyStats.speed;
+        const moveSpeed = this.unitStats.speed;
         this._pathDirection.set(direction);
         direction.multiplyScalar(1 / distance);
         this._pathDirection.multiplyScalar(1 / distance);
@@ -194,7 +194,7 @@ export class EnemyMove extends BaseWindow {
         }
 
         this._updateFacingByDirection(direction);
-        this._applyEnemyPosition(nextPos);
+        this._applyUnitPosition(nextPos);
 
         if (this._isDirectChase) {
             return;
@@ -208,7 +208,7 @@ export class EnemyMove extends BaseWindow {
     public moveTo(targetWorldPosition: Vec3, onArrive?: () => void) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (!pathfindingSystems) {
-            console.error('[EnemyMove] mapPathfindingSystems 未初始化，无法执行寻路');
+            console.error('[UnitMove] mapPathfindingSystems 未初始化，无法执行寻路');
             return;
         }
 
@@ -279,7 +279,7 @@ export class EnemyMove extends BaseWindow {
         this._pathIndex += 1;
         if (this._pathIndex >= this._path.length) {
             this._isMoving = false;
-            this._applyEnemyPosition(this._targetPosition);
+            this._applyUnitPosition(this._targetPosition);
             const callback = this._onArriveCallback;
             this._onArriveCallback = null;
             if (callback) {
@@ -296,7 +296,7 @@ export class EnemyMove extends BaseWindow {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         this.node.getWorldPosition(this._worldPosition);
 
-        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.enemyStats.size)) {
+        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size)) {
             this._isDirectChase = true;
             this._path = [];
             this._pathIndex = 0;
@@ -305,7 +305,7 @@ export class EnemyMove extends BaseWindow {
             return true;
         }
 
-        const result = pathfindingSystems.queryPathByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.enemyStats.size);
+        const result = pathfindingSystems.queryPathByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size);
         if (!result.success || result.worldPath.length === 0) {
             this._isDirectChase = false;
             this._isMoving = false;
@@ -358,8 +358,8 @@ export class EnemyMove extends BaseWindow {
         this.views['enemy'].setScale(absScaleX, scale.y, scale.z);
     }
 
-    /** 应用怪物位置并刷新渲染排序 */
-    private _applyEnemyPosition(localPos: Vec3) {
+    /** 应用单位位置并刷新渲染排序 */
+    private _applyUnitPosition(localPos: Vec3) {
         this.node.setPosition(localPos);
         this.node.getWorldPosition(this._worldPosition);
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._worldPosition);
@@ -379,7 +379,7 @@ export class EnemyMove extends BaseWindow {
         } else {
             this._candidateWorldPosition.set(localPos);
         }
-        return pathfindingSystems.isWalkableWorldWithRadius(this._candidateWorldPosition, this.enemyStats.size);
+        return pathfindingSystems.isWalkableWorldWithRadius(this._candidateWorldPosition, this.unitStats.size);
     }
 
     /** 尝试将候选本地坐标裁到地图边界内，再判断是否可走 */
@@ -409,7 +409,7 @@ export class EnemyMove extends BaseWindow {
 
         pathfindingSystems.clampWorldPosInsideMapBounds(
             this._candidateWorldPosition,
-            this.enemyStats.size,
+            this.unitStats.size,
             this._clampedWorldPosition
         );
 
@@ -437,7 +437,7 @@ export class EnemyMove extends BaseWindow {
         this._avoidanceTimer = this._avoidanceInterval;
         this.node.getWorldPosition(this._worldPosition);
 
-        const selfSize = this.enemyStats.size;
+        const selfSize = this.unitStats.size;
         const queryRadius = selfSize * this._avoidanceRadiusScale * 2;
         const queryRadiusSq = queryRadius * queryRadius;
         const avoidanceDirection = this._avoidanceDirection;
@@ -454,7 +454,7 @@ export class EnemyMove extends BaseWindow {
                 continue;
             }
 
-            const otherStats = runtime.stats as EnemyStats;
+            const otherStats = runtime.stats as UnitStats;
             app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, this._otherWorldPosition);
 
             const deltaX = this._worldPosition.x - this._otherWorldPosition.x;

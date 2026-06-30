@@ -5,15 +5,15 @@ import { bulletBase } from '../../weapon/base/bulletBase';
 import '../../weapon/bullet/piercingBullet';
 import '../../weapon/bullet/primaryBullet';
 import '../../weapon/bullet/missileBullet';
-import { EnemyAttackBase } from './enemyAttackBase';
+import { UnitAttackBase } from './unitAttackBase';
 
 const { ccclass } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
 const DEGREE_TO_RADIAN = Math.PI / 180;
 const ENEMY_CAMP_ID = 2;
 
-/** 敌人远程攻击快照 */
-interface EnemyShotCombatData {
+/** 单位远程攻击快照 */
+interface UnitShotCombatData {
     /** 本次攻击伤害 */
     attack: number;
     /** 本次攻击暴击率 */
@@ -25,22 +25,22 @@ interface EnemyShotCombatData {
 }
 
 /**
- * EnemyRangedAttack - 敌人远程攻击脚本
+ * UnitRangedAttack - 通用单位远程攻击脚本
  *
  * 用途
  * - 根据怪物配置发射单发或散射弹丸；
  * - 复用现有弹丸对象池与弹丸脚本；
  * - 将远程行为从动画层拆出，保持职责清晰。
  */
-@ccclass('EnemyRangedAttack')
-export class EnemyRangedAttack extends EnemyAttackBase {
-    /** 当前远程怪物使用的弹丸配置 */
+@ccclass('UnitRangedAttack')
+export class UnitRangedAttack extends UnitAttackBase {
+    /** 当前远程单位使用的弹丸配置 */
     private _bulletData: any = null;
 
-    /** 当前远程怪物散射角度 */
+    /** 当前远程单位散射角度 */
     private _angle: number = 0;
 
-    /** 当前远程怪物弹丸数量 */
+    /** 当前远程单位基础弹丸数量 */
     private _baseBulletNum: number = 1;
 
     /** 单发弹丸方向缓存 */
@@ -60,27 +60,27 @@ export class EnemyRangedAttack extends EnemyAttackBase {
     /** 初始化远程攻击配置 */
     private _initializeRangedConfig() {
         /** 当前怪物弹丸配置编号 */
-        const bulletId = Number(this.enemyController.enemyData.useBulletId);
+        const bulletId = Number(this.unitController.enemyData.useBulletId);
         if (!Number.isFinite(bulletId) || bulletId <= 0) {
-            throw new Error(`[EnemyRangedAttack] 远程怪物缺少有效 useBulletId: enemy=${this.enemyController.enemyData.name}, value=${this.enemyController.enemyData.useBulletId}`);
+            throw new Error(`[UnitRangedAttack] 远程单位缺少有效 useBulletId: enemy=${this.unitController.enemyData.name}, value=${this.unitController.enemyData.useBulletId}`);
         }
 
         /** 当前远程怪物散射角度 */
-        const angle = Number(this.enemyController.enemyData.angle);
+        const angle = Number(this.unitController.enemyData.angle);
         if (!Number.isFinite(angle)) {
-            throw new Error(`[EnemyRangedAttack] 远程怪物 angle 非法: enemy=${this.enemyController.enemyData.name}, value=${this.enemyController.enemyData.angle}`);
+            throw new Error(`[UnitRangedAttack] 远程单位 angle 非法: enemy=${this.unitController.enemyData.name}, value=${this.unitController.enemyData.angle}`);
         }
 
         /** 当前远程怪物基础弹丸数量 */
-        const bulletNum = Number(this.enemyController.enemyData.bulletNum);
+        const bulletNum = Number(this.unitController.enemyData.bulletNum);
         if (!Number.isFinite(bulletNum) || bulletNum <= 0) {
-            throw new Error(`[EnemyRangedAttack] 远程怪物 bulletNum 非法: enemy=${this.enemyController.enemyData.name}, value=${this.enemyController.enemyData.bulletNum}`);
+            throw new Error(`[UnitRangedAttack] 远程单位 bulletNum 非法: enemy=${this.unitController.enemyData.name}, value=${this.unitController.enemyData.bulletNum}`);
         }
 
         const bulletTable: any = app.dataConfig.getTable('bulletData');
         this._bulletData = bulletTable[String(bulletId)];
         if (!this._bulletData) {
-            throw new Error(`[EnemyRangedAttack] 弹丸配置不存在: enemy=${this.enemyController.enemyData.name}, bulletId=${bulletId}`);
+            throw new Error(`[UnitRangedAttack] 弹丸配置不存在: enemy=${this.unitController.enemyData.name}, bulletId=${bulletId}`);
         }
 
         this._angle = angle;
@@ -88,8 +88,8 @@ export class EnemyRangedAttack extends EnemyAttackBase {
     }
 
     public async executeAttack() {
-        this.enemyController.views['damagePos'].getWorldPosition(this._fireWorldPosition);
-        this._targetWorldPosition.set(this.enemyBrain.attackTargetPosition);
+        this.unitController.views['damagePos'].getWorldPosition(this._fireWorldPosition);
+        this._targetWorldPosition.set(this.unitBrain.attackTargetPosition);
         Vec3.subtract(this._singleBulletDirection, this._targetWorldPosition, this._fireWorldPosition);
         this._singleBulletDirection.normalize();
 
@@ -99,7 +99,7 @@ export class EnemyRangedAttack extends EnemyAttackBase {
     }
 
     /** 按方向生成弹丸 */
-    private async _spawnBulletsByDirection(direction: Vec3, shotCombatData: EnemyShotCombatData) {
+    private async _spawnBulletsByDirection(direction: Vec3, shotCombatData: UnitShotCombatData) {
         const bulletCount = shotCombatData.bulletNum;
         if (bulletCount === 1) {
             await this._spawnSingleBullet(direction, 0, shotCombatData);
@@ -116,7 +116,7 @@ export class EnemyRangedAttack extends EnemyAttackBase {
     }
 
     /** 生成单颗弹丸 */
-    private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number, shotCombatData: EnemyShotCombatData) {
+    private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number, shotCombatData: UnitShotCombatData) {
         /** 当前弹丸节点 */
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             this._bulletData.key,
@@ -131,14 +131,14 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         /** 当前弹丸朝向角 */
         const bulletAngle = Math.atan2(bulletDirection.y, bulletDirection.x) * RADIAN_TO_DEGREE;
         bulletNode.angle = bulletAngle;
-        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData, this.enemyBrain.attackTarget, this._targetWorldPosition);
+        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData, this.unitBrain.attackTarget, this._targetWorldPosition);
     }
 
     /** 初始化弹丸运行时数据 */
     private _initializeBulletNode(
         bulletNode: Node,
         direction: Vec3,
-        shotCombatData: EnemyShotCombatData,
+        shotCombatData: UnitShotCombatData,
         targetNode: Node | null,
         targetWorldPosition: Vec3,
     ) {
@@ -150,7 +150,7 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         bulletScript.attack = shotCombatData.attack;
         bulletScript.critRate = shotCombatData.critRate;
         bulletScript.critDamage = shotCombatData.critDamage;
-        bulletScript.flySpeed = this._bulletData.flySpeed + this.enemyStats.projectileSpeed;
+        bulletScript.flySpeed = this._bulletData.flySpeed + this.unitStats.projectileSpeed;
         bulletScript.flyDistance = this._bulletData.flyDistance;
         bulletScript.hitRadius = this._bulletData.hitRadius;
         bulletScript.skillHitId = Number(this._bulletData.skillHitId) | 0;
@@ -158,7 +158,7 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         bulletScript.skillHitWidth = 0;
 
         if (this._bulletData.damageRang > 0) {
-            bulletScript.damageRange = this.enemyStats.buildSkillRangeValue(this._bulletData.damageRang);
+            bulletScript.damageRange = this.unitStats.buildSkillRangeValue(this._bulletData.damageRang);
         } else {
             bulletScript.damageRange = 0;
         }
@@ -172,13 +172,13 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         /** 当前弹丸脚本类名 */
         const scriptName = String(this._bulletData.scriptName).trim();
         if (!scriptName) {
-            throw new Error(`[EnemyRangedAttack] 弹丸配置缺少 scriptName: bulletKey=${this._bulletData.key}`);
+            throw new Error(`[UnitRangedAttack] 弹丸配置缺少 scriptName: bulletKey=${this._bulletData.key}`);
         }
 
         /** 当前弹丸脚本构造函数 */
         const bulletScriptCtor = js.getClassByName(scriptName) as new () => Component;
         if (!bulletScriptCtor) {
-            throw new Error(`[EnemyRangedAttack] 弹丸脚本未注册: scriptName=${scriptName}, bulletKey=${this._bulletData.key}`);
+            throw new Error(`[UnitRangedAttack] 弹丸脚本未注册: scriptName=${scriptName}, bulletKey=${this._bulletData.key}`);
         }
 
         /** 当前弹丸脚本实例 */
@@ -186,7 +186,7 @@ export class EnemyRangedAttack extends EnemyAttackBase {
             initBullet(direction: Vec3, campId: number): void;
         };
         if (!bulletScript) {
-            throw new Error(`[EnemyRangedAttack] 弹丸节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${this._bulletData.key}`);
+            throw new Error(`[UnitRangedAttack] 弹丸节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${this._bulletData.key}`);
         }
         return bulletScript;
     }
@@ -196,7 +196,7 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         /** 当前命中特效对象池键 */
         const hitEffectKey = String(this._bulletData.hitKey || '').trim();
         if (!hitEffectKey) {
-            throw new Error(`[EnemyRangedAttack] 弹丸配置缺少 hitKey: enemy=${this.enemyController.enemyData.name}, bulletKey=${this._bulletData.key}`);
+            throw new Error(`[UnitRangedAttack] 弹丸配置缺少 hitKey: enemy=${this.unitController.enemyData.name}, bulletKey=${this._bulletData.key}`);
         }
         return hitEffectKey;
     }
@@ -218,22 +218,22 @@ export class EnemyRangedAttack extends EnemyAttackBase {
         if (hitRuntime.hitKey !== 'rect') {
             return;
         }
-        bulletScript.skillHitLength = this.enemyStats.buildSkillRangeValue(
+        bulletScript.skillHitLength = this.unitStats.buildSkillRangeValue(
             app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length'),
         );
-        bulletScript.skillHitWidth = this.enemyStats.buildSkillRangeValue(
+        bulletScript.skillHitWidth = this.unitStats.buildSkillRangeValue(
             app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, 1, 'hit.width'),
         );
     }
 
     /** 组装一次远程攻击快照 */
-    private _buildShotCombatData(): EnemyShotCombatData {
+    private _buildShotCombatData(): UnitShotCombatData {
         /** 当前最终弹丸数量 */
-        const bulletNum = Math.max(1, this._baseBulletNum + this.enemyStats.currentBulletNum);
+        const bulletNum = Math.max(1, this._baseBulletNum + this.unitStats.currentBulletNum);
         return {
-            attack: this.enemyStats.currentAttack,
-            critRate: this.enemyStats.currentCritRate,
-            critDamage: this.enemyStats.currentCritDamage,
+            attack: this.unitStats.currentAttack,
+            critRate: this.unitStats.currentCritRate,
+            critDamage: this.unitStats.currentCritDamage,
             bulletNum: bulletNum,
         };
     }

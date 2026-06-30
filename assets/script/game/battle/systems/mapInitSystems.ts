@@ -186,7 +186,7 @@ export class MapInitSystems extends BaseWindow {
 
         playerScript.initUI();
 
-        // const monsetrScript = this.views['enemy'].addComponent(EnemyController);
+        // const monsetrScript = this.views['enemy'].addComponent(UnitController);
         // monsetrScript.enemyId = 1;
         // monsetrScript.initUI();
     }
