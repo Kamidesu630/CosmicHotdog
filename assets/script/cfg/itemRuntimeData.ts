@@ -17,6 +17,10 @@ interface ItemRow {
     itemType: string;
     /** 效果编号，支持单值或数组 */
     effectId: number | number[];
+    /** 效果数值，支持单值或数组 */
+    effectValue: number | number[];
+    /** 效果持续时间，支持单值或数组 */
+    effectDuration: number | number[];
     /** 品质 */
     quality: number;
     /** 堆叠上限 */
@@ -55,6 +59,10 @@ export interface ItemRuntime {
     itemType: string;
     /** 效果编号列表 */
     effectIdList: number[];
+    /** 效果数值列表，与 effectIdList 按索引一一对应 */
+    effectValueList: number[];
+    /** 效果持续时间列表，与 effectIdList 按索引一一对应 */
+    effectDurationList: number[];
     /** 品质 */
     quality: number;
     /** 堆叠上限 */
@@ -240,17 +248,33 @@ export class ItemRuntimeData {
             const itemId = this.parseRequiredNumber(itemRowKey, 'itemData', itemRowKey, true);
             /** 效果编号列表 */
             const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'itemData', itemRowKey);
+            /** 效果数值列表 */
+            const effectValueList = this.readRequiredNumberListField(itemRow, 'effectValue', 'itemData', itemRowKey, false);
+            /** 效果持续时间列表 */
+            const effectDurationList = this.readRequiredNumberListField(itemRow, 'effectDuration', 'itemData', itemRowKey, false);
+            this.ensureListLengthMatch(itemRowKey, 'effectId', effectIdList.length, 'effectValue', effectValueList.length);
+            this.ensureListLengthMatch(itemRowKey, 'effectId', effectIdList.length, 'effectDuration', effectDurationList.length);
             /** 目标效果列表 */
             const effectRuntimeList: EffectRuntime[] = [];
             for (let j = 0; j < effectIdList.length; j++) {
                 /** 当前效果编号 */
                 const effectId = effectIdList[j];
+                /** 当前效果数值 */
+                const effectValue = effectValueList[j];
+                /** 当前效果持续时间 */
+                const effectDuration = effectDurationList[j];
                 /** 当前效果运行时数据 */
                 const effectRuntime = effectRuntimeMap.get(effectId);
                 if (!effectRuntime) {
                     throw new Error(`[ItemRuntimeData] 物品效果不存在: table=itemData, row=${itemRowKey}, effectId=${effectId}`);
                 }
-                effectRuntimeList.push(effectRuntime);
+                effectRuntimeList.push({
+                    effectId: effectRuntime.effectId,
+                    name: effectRuntime.name,
+                    effectKey: effectRuntime.effectKey,
+                    value: effectValue,
+                    duration: effectDuration,
+                });
             }
 
             itemRuntimeMap.set(itemId, {
@@ -262,6 +286,8 @@ export class ItemRuntimeData {
                 prefab: String(itemRow.prefab),
                 itemType: String(itemRow.itemType),
                 effectIdList: effectIdList,
+                effectValueList: effectValueList,
+                effectDurationList: effectDurationList,
                 quality: Number(itemRow.quality),
                 stackLimit: Number(itemRow.stackLimit),
                 effectList: effectRuntimeList,
@@ -407,6 +433,63 @@ export class ItemRuntimeData {
             return [this.parseRequiredNumber(rawValue, tableName, rowKey, true, fieldName)];
         }
         throw new Error(`[ItemRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+    }
+
+    /** 读取允许存在尾部空格的必填数字列表字段 */
+    private readRequiredNumberListField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+        mustBePositive: boolean,
+    ) {
+        /** 行数据键值对象 */
+        const rowRecord = row as { [key: string]: unknown };
+        /** 字段键列表 */
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            /** 当前字段键 */
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            /** 原始数字字段 */
+            const rawValue = rowRecord[fieldKey];
+            if (Array.isArray(rawValue)) {
+                if (rawValue.length <= 0) {
+                    throw new Error(`[ItemRuntimeData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+                }
+
+                /** 数字列表 */
+                const numberList: number[] = [];
+                for (let j = 0; j < rawValue.length; j++) {
+                    /** 当前数组项 */
+                    const currentValue = rawValue[j];
+                    numberList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, mustBePositive, `${fieldName}[${j}]`));
+                }
+                return numberList;
+            }
+
+            return [this.parseRequiredNumber(rawValue, tableName, rowKey, mustBePositive, fieldName)];
+        }
+        throw new Error(`[ItemRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+    }
+
+    /** 校验两个并行配置列表长度一致 */
+    private ensureListLengthMatch(
+        rowKey: string,
+        leftFieldName: string,
+        leftLength: number,
+        rightFieldName: string,
+        rightLength: number,
+    ) {
+        if (leftLength === rightLength) {
+            return;
+        }
+
+        throw new Error(
+            `[ItemRuntimeData] 并行配置长度不一致: table=itemData, row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`,
+        );
     }
 
     /** 确保当前实例已完成整理 */

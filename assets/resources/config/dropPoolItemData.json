@@ -12,5 +12,12 @@
     "weight": 100,
     "minCount": 2,
     "maxCount": 5
+  },
+  "3": {
+    "dropPoolId": 2,
+    "itemId": 3,
+    "weight": 100,
+    "minCount": 1,
+    "maxCount": 1
   }
 }

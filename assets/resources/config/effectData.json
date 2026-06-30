@@ -2,19 +2,19 @@
   "1": {
     "name": "增加金币",
     "effectKey": "addGold",
-    "value": 10,
+    "value": 0,
     "duration": 0
   },
   "2": {
     "name": "增加经验",
     "effectKey": "addExp",
-    "value": 20,
+    "value": 0,
     "duration": 0
   },
   "3": {
     "name": "回血",
     "effectKey": "addHeal",
-    "value": 20,
+    "value": 0,
     "duration": 0
   },
   "4": {
@@ -24,9 +24,9 @@
     "duration": 0
   },
   "5": {
-    "name": "直接伤害",
-    "effectKey": "damage",
-    "value": 5000,
+    "name": "百分比生命值恢复",
+    "effectKey": "addHealPect",
+    "value": 0,
     "duration": 0
   },
   "6": {

@@ -9,6 +9,12 @@
     "effectId ": [
       1
     ],
+    "effectValue": [
+      1
+    ],
+    "effectDuration": [
+      0
+    ],
     "quality": 1,
     "stackLimit": 999999
   },
@@ -19,7 +25,34 @@
     "icon": "icon/exp",
     "prefab": "prefab/common/exp",
     "itemType": "exp",
-    "effectId ": 2,
+    "effectId ": [
+      2
+    ],
+    "effectValue": [
+      5
+    ],
+    "effectDuration": [
+      0
+    ],
+    "quality": 1,
+    "stackLimit": 999999
+  },
+  "3": {
+    "key": "heal",
+    "name": "生命值恢复",
+    "bundle": "battleCommon",
+    "icon": "icon/heal",
+    "prefab": "prefab/common/heal",
+    "itemType": "heal",
+    "effectId ": [
+      5
+    ],
+    "effectValue": [
+      20
+    ],
+    "effectDuration": [
+      0
+    ],
     "quality": 1,
     "stackLimit": 999999
   }
