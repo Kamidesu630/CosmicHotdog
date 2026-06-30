@@ -1,11 +1,15 @@
-import { _decorator, Vec3 } from 'cc';
+import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import type { UnitInitData } from '../../../entity/unit/unitController';
 import { UnitController } from '../../../entity/unit/unitController';
+import { BuildingController, type BuildingData, type BuildingInitParams } from '../../../entity/building/buildingController';
 import { MapDropData, MapDropStageRuntime, MapDropUnitRuntime, MapDropWaveRuntime } from './mapDropData';
 const { ccclass } = _decorator;
+
+/** 建筑编号起始值 */
+const BUILDING_ID_MIN = 1000;
 
 /** 激活中的单种地图掉落生成状态 */
 interface ActiveMapDropUnitState {
@@ -40,6 +44,9 @@ export class MapDropSystems extends BaseWindow {
 
     /** 单位配置总表 */
     private _unitAllData: Record<string, UnitInitData> = {};
+
+    /** 建筑配置总表 */
+    private _buildingAllData: Record<string, BuildingData> = {};
 
     /** 当前地图掉落运行时数据 */
     private currentStageRuntime: MapDropStageRuntime = null;
@@ -125,6 +132,7 @@ export class MapDropSystems extends BaseWindow {
         this.mapDropData = new MapDropData();
         this.mapDropData.initUI(data);
         this._unitAllData = app.dataConfig.getTable('unitData');
+        this._buildingAllData = app.dataConfig.getTable('buildingData');
 
         if (!this.mapDropData.hasCurrentStageRuntime()) {
             this.currentStageRuntime = null;
@@ -141,20 +149,29 @@ export class MapDropSystems extends BaseWindow {
 
     /** 预加载地图掉落单位对象池 */
     private async loadObjectPool() {
-        const unitIdList = this.mapDropData.getCurrentStageUnitIdList();
+        const spawnIdList = this.mapDropData.getCurrentStageUnitIdList();
         const warmupCountMap = this.mapDropData.getCurrentStageWarmupCountByUnitId();
         const loadTaskList: Promise<void>[] = [];
 
-        for (let i = 0; i < unitIdList.length; i++) {
-            const unitId = unitIdList[i];
-            const unitData = this._unitAllData[String(unitId)];
-            if (!unitData) {
-                throw new Error(`[MapDropSystems] 地图掉落关联单位不存在: unitId=${unitId}`);
+        for (let i = 0; i < spawnIdList.length; i++) {
+            const spawnId = spawnIdList[i];
+            if (this.isBuildingSpawnId(spawnId)) {
+                const buildingData = this._buildingAllData[String(spawnId)];
+                if (!buildingData) {
+                    throw new Error(`[MapDropSystems] 地图掉落关联建筑不存在: buildingId=${spawnId}`);
+                }
+                loadTaskList.push(app.loadResMgr.loadBundle(String(buildingData.bundle)).then(() => undefined));
+                continue;
             }
 
-            const warmCount = warmupCountMap.get(unitId);
+            const unitData = this._unitAllData[String(spawnId)];
+            if (!unitData) {
+                throw new Error(`[MapDropSystems] 地图掉落关联单位不存在: unitId=${spawnId}`);
+            }
+
+            const warmCount = warmupCountMap.get(spawnId);
             if (warmCount === undefined) {
-                throw new Error(`[MapDropSystems] 地图掉落预热数量不存在: unitId=${unitId}`);
+                throw new Error(`[MapDropSystems] 地图掉落预热数量不存在: spawnId=${spawnId}`);
             }
 
             loadTaskList.push(
@@ -308,18 +325,10 @@ export class MapDropSystems extends BaseWindow {
     }
 
     /** 全图随机查找一个可生成世界坐标 */
-    private findRandomSpawnWorldPosition(unitId: number) {
+    private findRandomSpawnWorldPosition(spawnId: number) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         const gridInfo = pathfindingSystems.getGridInfo();
-        const unitData = this._unitAllData[String(unitId)];
-        if (!unitData) {
-            throw new Error(`[MapDropSystems] 生成单位不存在: unitId=${unitId}`);
-        }
-
-        const unitSize = Number(unitData.size);
-        if (!Number.isFinite(unitSize)) {
-            throw new Error(`[MapDropSystems] 单位尺寸非法: unitId=${unitId}, size=${unitData.size}`);
-        }
+        const spawnRadius = this.resolveSpawnRadius(spawnId);
 
         const halfWidth = gridInfo.mapWidth * 0.5;
         const halfHeight = gridInfo.mapHeight * 0.5;
@@ -327,8 +336,8 @@ export class MapDropSystems extends BaseWindow {
             const spawnX = (Math.random() * 2 - 1) * halfWidth;
             const spawnY = (Math.random() * 2 - 1) * halfHeight;
             this.randomWorldPosition.set(spawnX, spawnY, 0);
-            pathfindingSystems.clampWorldPosInsideMapBounds(this.randomWorldPosition, unitSize, this.randomWorldPosition);
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this.randomWorldPosition, unitSize)) {
+            pathfindingSystems.clampWorldPosInsideMapBounds(this.randomWorldPosition, spawnRadius, this.randomWorldPosition);
+            if (!pathfindingSystems.isWalkableWorldWithRadius(this.randomWorldPosition, spawnRadius)) {
                 continue;
             }
             return this.randomWorldPosition.clone();
@@ -339,13 +348,13 @@ export class MapDropSystems extends BaseWindow {
 
     /** 生成单个地图掉落单位 */
     private async spawnMapDropUnit(unitSpawnRuntime: MapDropUnitRuntime, spawnWorldPosition: Vec3) {
-        const unitNode = await this.getMapDropUnitNode(unitSpawnRuntime.unitId, spawnWorldPosition);
+        const unitNode = await this.spawnMapDropNode(unitSpawnRuntime.unitId, spawnWorldPosition);
         unitNode.setWorldPosition(spawnWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
 
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(unitNode);
         if (unitRuntime === null) {
-            throw new Error(`[MapDropSystems] 地图掉落单位注册失败: unitId=${unitSpawnRuntime.unitId}`);
+            throw new Error(`[MapDropSystems] 地图掉落对象注册失败: spawnId=${unitSpawnRuntime.unitId}`);
         }
 
         if (unitSpawnRuntime.poolDuration <= 0) {
@@ -358,9 +367,20 @@ export class MapDropSystems extends BaseWindow {
         });
     }
 
+    /** 生成地图掉落对象 */
+    private async spawnMapDropNode(spawnId: number, spawnWorldPosition: Vec3) {
+        if (this.isBuildingSpawnId(spawnId)) {
+            return await this.spawnMapDropBuildingNode(spawnId, spawnWorldPosition);
+        }
+        return await this.getMapDropUnitNode(spawnId, spawnWorldPosition);
+    }
+
     /** 取出地图掉落单位对象 */
     private async getMapDropUnitNode(unitId: number, spawnWorldPosition: Vec3) {
         const unitData = this._unitAllData[String(unitId)];
+        if (!unitData) {
+            throw new Error(`[MapDropSystems] 生成单位不存在: unitId=${unitId}`);
+        }
         const initData: UnitInitData = {
             ...unitData,
             runtimeCampId: 2,
@@ -373,6 +393,33 @@ export class MapDropSystems extends BaseWindow {
         );
     }
 
+    /** 生成地图掉落建筑对象 */
+    private async spawnMapDropBuildingNode(buildingId: number, spawnWorldPosition: Vec3) {
+        const buildingData = this._buildingAllData[String(buildingId)];
+        if (!buildingData) {
+            throw new Error(`[MapDropSystems] 生成建筑不存在: buildingId=${buildingId}`);
+        }
+
+        await app.loadResMgr.loadBundle(String(buildingData.bundle));
+        const buildingPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            String(buildingData.prefab),
+            Prefab,
+            String(buildingData.bundle),
+        );
+        const buildingNode = instantiate(buildingPrefab);
+        app.combatData.worldRoot.entityRoot.addChild(buildingNode);
+        buildingNode.setWorldPosition(spawnWorldPosition);
+
+        const buildingController = buildingNode.addComponent(BuildingController);
+        const initParams: BuildingInitParams = {
+            marker: null,
+            buildingId: buildingId,
+            staticBlockSourceIdList: [],
+        };
+        buildingController.initUI(initParams);
+        return buildingNode;
+    }
+
     /** 回收到期单位 */
     private recycleExpiredUnits() {
         for (let i = this.activeUnitLifeList.length - 1; i >= 0; i--) {
@@ -383,12 +430,41 @@ export class MapDropSystems extends BaseWindow {
 
             const unitRuntime = app.combatData.unitRegistrySystem.getUnit(unitLife.unitId);
             if (unitRuntime) {
-                const unitController = unitRuntime.controller as UnitController;
-                unitController.recycle();
+                const controller = unitRuntime.controller;
+                if (controller instanceof UnitController) {
+                    controller.recycle();
+                } else if (controller instanceof BuildingController) {
+                    controller.destroyBuilding();
+                } else {
+                    throw new Error(`[MapDropSystems] 未支持的地图掉落回收类型: unitId=${unitLife.unitId}`);
+                }
             }
 
             this.activeUnitLifeList.splice(i, 1);
         }
+    }
+
+    /** 判断是否为建筑生成编号 */
+    private isBuildingSpawnId(spawnId: number) {
+        return spawnId >= BUILDING_ID_MIN;
+    }
+
+    /** 解析生成对象体积半径 */
+    private resolveSpawnRadius(spawnId: number) {
+        if (this.isBuildingSpawnId(spawnId)) {
+            return 0;
+        }
+
+        const unitData = this._unitAllData[String(spawnId)];
+        if (!unitData) {
+            throw new Error(`[MapDropSystems] 生成单位不存在: unitId=${spawnId}`);
+        }
+
+        const unitSize = Number(unitData.size);
+        if (!Number.isFinite(unitSize)) {
+            throw new Error(`[MapDropSystems] 单位尺寸非法: unitId=${spawnId}, size=${unitData.size}`);
+        }
+        return unitSize;
     }
 
     /** 等待下一帧 */

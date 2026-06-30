@@ -308,6 +308,8 @@ export class MapInitSystems extends BaseWindow {
         const bulletTable = app.dataConfig.getTable<Record<string, any>>('bulletData');
         /** 怪物配置表 */
         const unitTable = app.dataConfig.getTable<Record<string, any>>('unitData');
+        /** 建筑配置表 */
+        const buildingTable = app.dataConfig.getTable<Record<string, any>>('buildingData');
         /** 刷怪波次配置表 */
         const spawnWaveTable = app.dataConfig.getTable<Record<string, any>>('spawnWaveData');
         /** 地图掉落配置表 */
@@ -363,19 +365,36 @@ export class MapInitSystems extends BaseWindow {
                     /** 当前地图掉落单位ID列表 */
                     const unitIdList = mapDropRow.pool;
                     for (let j = 0; j < unitIdList.length; j++) {
-                        /** 当前单位ID */
-                        const unitId = Number(unitIdList[j]);
+                        /** 当前对象ID */
+                        const spawnId = Number(unitIdList[j]);
+                        if (spawnId >= 1000) {
+                            /** 当前建筑配置 */
+                            const buildingData = buildingTable[String(spawnId)];
+                            if (!buildingData) {
+                                throw new Error(`[MapInitSystems] 地图掉落关联建筑配置不存在: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, buildingId=${spawnId}`);
+                            }
+
+                            this._pushBulletDataById(
+                                battleBulletDataList,
+                                bulletTable,
+                                Number(buildingData.useBulletId),
+                                `地图掉落建筑 buildingId=${spawnId}`,
+                                20,
+                            );
+                            continue;
+                        }
+
                         /** 当前单位配置 */
-                        const unitData = unitTable[String(unitId)];
+                        const unitData = unitTable[String(spawnId)];
                         if (!unitData) {
-                            throw new Error(`[MapInitSystems] 地图掉落关联单位配置不存在: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, unitId=${unitId}`);
+                            throw new Error(`[MapInitSystems] 地图掉落关联单位配置不存在: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, unitId=${spawnId}`);
                         }
 
                         this._pushBulletDataById(
                             battleBulletDataList,
                             bulletTable,
                             Number(unitData.useBulletId),
-                            `地图掉落单位 unitId=${unitId}`,
+                            `地图掉落单位 unitId=${spawnId}`,
                             20,
                         );
                     }
