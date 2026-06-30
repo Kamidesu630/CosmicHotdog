@@ -17,15 +17,23 @@ const { ccclass } = _decorator;
 /** 单位大脑映射 */
 const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     enemy: EnemyBrain,
+    neutral: EnemyBrain,
+};
+
+/** 单位默认阵营映射 */
+const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
+    hero: 1,
+    enemy: 2,
+    neutral: 3,
 };
 
 /**
  * UnitController - 通用单位控制器
  *
  * 用途
- * - 协调怪物的移动、动画、AI 决策；
+ * - 协调单位的移动、动画、AI 决策；
  * - 维护待机、追击、攻击、死亡等基础状态；
- * - 当前版本已清理 boss 和掉落相关逻辑，仅保留普通敌人控制流程。
+ * - 作为通用战斗单位入口，统一挂接数值、移动、攻击与大脑组件。
  */
 @ccclass('UnitController')
 export class UnitController extends BaseWindow {
@@ -65,6 +73,12 @@ export class UnitController extends BaseWindow {
     /** 数值基数 */
     public baseMultiplier: number = 1;
 
+    /** 当前阵营编号 */
+    private _campId: number = 0;
+
+    /** 当前注册桶类型 */
+    private _registeredUnitType: BattleUnitType = BattleUnitType.ENEMY;
+
     constructor() {
         super();
         this.views['enemyAnim'] = null;
@@ -80,6 +94,8 @@ export class UnitController extends BaseWindow {
     public addListener(data?: any) {
         this.unitData = data;
         this.baseMultiplier = this.readBaseMultiplier(data);
+        this._campId = this.readCampId();
+        this._registeredUnitType = this.resolveRegisteredUnitType();
 
         this.respawnCount += 1;
         this.node.active = true;
@@ -114,12 +130,12 @@ export class UnitController extends BaseWindow {
         this.setStatus(UnitStatus.IDLE);
     }
 
-    /** 注册怪物单位 */
+    /** 注册单位运行时 */
     private registerUnit() {
         const runtime = app.combatData.unitRegistrySystem.registerUnit(
             this.node,
-            BattleUnitType.ENEMY,
-            2,
+            this._registeredUnitType,
+            this._campId,
             this,
             this.unitStats,
             this.unitMove,
@@ -143,7 +159,7 @@ export class UnitController extends BaseWindow {
     }
 
     /**
-     * 设置并切换怪物状态
+     * 设置并切换单位状态
      * @param status 要切换的状态
      */
     public setStatus(status: UnitStatus) {
@@ -204,7 +220,17 @@ export class UnitController extends BaseWindow {
         return this._status;
     }
 
-    /** 怪物死亡 */
+    /** 获取当前阵营编号 */
+    public get campId(): number {
+        return this._campId;
+    }
+
+    /** 获取当前注册桶类型 */
+    public get registeredUnitType(): BattleUnitType {
+        return this._registeredUnitType;
+    }
+
+    /** 单位死亡 */
     public die() {
         this.setStatus(UnitStatus.DIE);
     }
@@ -214,10 +240,11 @@ export class UnitController extends BaseWindow {
         this.unitAttack.executeAttack();
     }
 
-    /** 怪物回收 */
+    /** 单位回收 */
     public recycle() {
-        // app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         app.objectPoolManager.recycle(this.readPoolKey(), this.node);
+        this._unitId = 0;
         this.targetLoock = false;
         this._isBusy = false;
         this._status = UnitStatus.IDLE;
@@ -227,7 +254,7 @@ export class UnitController extends BaseWindow {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
     }
 
-    /** 根据配置获取敌人攻击组件 */
+    /** 根据配置获取单位攻击组件 */
     private _resolveUnitAttackComponent() {
         const bulletId = Number(this.unitData.useBulletId);
         if (Number.isFinite(bulletId)) {
@@ -238,7 +265,7 @@ export class UnitController extends BaseWindow {
         return this.getComponent(UnitMeleeAttack) || this.node.addComponent(UnitMeleeAttack);
     }
 
-    /** 读取怪物基础倍率 */
+    /** 读取单位基础倍率 */
     private readBaseMultiplier(data: { [key: string]: unknown }) {
         const rawValue = data.baseMultiplier;
         if (rawValue === undefined || rawValue === null || rawValue === '') {
@@ -251,7 +278,7 @@ export class UnitController extends BaseWindow {
         return numberValue;
     }
 
-    /** 读取怪物对象池键 */
+    /** 读取单位对象池键 */
     private readPoolKey() {
         const poolKey = String(this.unitData.key).trim();
         if (poolKey.length <= 0) {
@@ -262,21 +289,56 @@ export class UnitController extends BaseWindow {
 
     /** 根据配置解析单位大脑组件 */
     private _resolveUnitBrainComponent() {
-        const brainKey = this.readBrainKey();
-        const brainCtor = UNIT_BRAIN_MAP[brainKey];
+        const unitType = this.readUnitType();
+        const brainCtor = UNIT_BRAIN_MAP[unitType];
         if (!brainCtor) {
-            throw new Error(`[UnitController] 未注册的单位大脑: brain=${brainKey}, unit=${this.unitData.name}`);
+            throw new Error(`[UnitController] 未注册的单位类型大脑: unitType=${unitType}, unit=${this.unitData.name}`);
         }
         return this.getComponent(brainCtor) || this.node.addComponent(brainCtor);
     }
 
-    /** 读取单位大脑键 */
-    private readBrainKey() {
-        const brainKey = String(this.unitData.brain).trim();
-        if (brainKey.length <= 0) {
-            throw new Error(`[UnitController] 单位缺少 brain 配置: unit=${this.unitData.name}`);
+    /** 读取单位类型 */
+    private readUnitType() {
+        const unitType = String(this.unitData.unitType).trim();
+        if (unitType.length <= 0) {
+            throw new Error(`[UnitController] 单位缺少 unitType 配置: unit=${this.unitData.name}`);
         }
-        return brainKey;
+        return unitType;
+    }
+
+    /** 读取单位阵营编号 */
+    private readCampId() {
+        const rawCampId = this.unitData.campId;
+        if (rawCampId !== undefined && rawCampId !== null && rawCampId !== '') {
+            const campId = Number(rawCampId);
+            if (!Number.isFinite(campId) || campId <= 0) {
+                throw new Error(`[UnitController] 单位阵营编号非法: unit=${this.unitData.name}, campId=${rawCampId}`);
+            }
+            return Math.floor(campId);
+        }
+
+        const unitType = this.readUnitType();
+        const defaultCampId = UNIT_DEFAULT_CAMP_MAP[unitType];
+        if (defaultCampId === undefined) {
+            throw new Error(`[UnitController] 单位类型缺少默认阵营: unitType=${unitType}, unit=${this.unitData.name}`);
+        }
+        return defaultCampId;
+    }
+
+    /** 解析单位注册桶类型 */
+    private resolveRegisteredUnitType() {
+        if (this.readUnitType() === 'hero') {
+            return BattleUnitType.HERO;
+        }
+        switch (this._campId) {
+            case 1:
+                return BattleUnitType.ALLY;
+            case 2:
+                return BattleUnitType.ENEMY;
+            case 3:
+                return BattleUnitType.NEUTRAL;
+        }
+        throw new Error(`[UnitController] 未支持的单位阵营编号: unit=${this.unitData.name}, campId=${this._campId}`);
     }
 
 }

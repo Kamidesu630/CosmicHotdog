@@ -13,6 +13,8 @@ export enum BattleUnitType {
     ENEMY = 'enemy',
     /** 友军 */
     ALLY = 'ally',
+    /** 中立 */
+    NEUTRAL = 'neutral',
     /** 建筑 */
     BUILDING = 'building',
 }
@@ -543,6 +545,7 @@ export class UnitRegistrySystem extends BaseWindow {
         this._getTypeBucket(BattleUnitType.HERO);
         this._getTypeBucket(BattleUnitType.ENEMY);
         this._getTypeBucket(BattleUnitType.ALLY);
+        this._getTypeBucket(BattleUnitType.NEUTRAL);
         this._getTypeBucket(BattleUnitType.BUILDING);
     }
 

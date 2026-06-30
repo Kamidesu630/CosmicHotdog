@@ -10,7 +10,6 @@ import { UnitAttackBase } from './unitAttackBase';
 const { ccclass } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
 const DEGREE_TO_RADIAN = Math.PI / 180;
-const ENEMY_CAMP_ID = 2;
 
 /** 单位远程攻击快照 */
 interface UnitShotCombatData {
@@ -28,7 +27,7 @@ interface UnitShotCombatData {
  * UnitRangedAttack - 通用单位远程攻击脚本
  *
  * 用途
- * - 根据怪物配置发射单发或散射弹丸；
+ * - 根据单位配置发射单发或散射弹丸；
  * - 复用现有弹丸对象池与弹丸脚本；
  * - 将远程行为从动画层拆出，保持职责清晰。
  */
@@ -46,7 +45,7 @@ export class UnitRangedAttack extends UnitAttackBase {
     /** 单发弹丸方向缓存 */
     private _singleBulletDirection: Vec3 = new Vec3();
 
-    /** 当前怪物发射点世界坐标缓存 */
+    /** 当前单位发射点世界坐标缓存 */
     private _fireWorldPosition: Vec3 = new Vec3();
 
     /** 当前目标世界坐标缓存 */
@@ -59,13 +58,13 @@ export class UnitRangedAttack extends UnitAttackBase {
 
     /** 初始化远程攻击配置 */
     private _initializeRangedConfig() {
-        /** 当前怪物弹丸配置编号 */
+        /** 当前单位弹丸配置编号 */
         const bulletId = Number(this.unitController.unitData.useBulletId);
 
-        /** 当前远程怪物散射角度 */
+        /** 当前远程单位散射角度 */
         const angle = Number(this.unitController.unitData.angle);
 
-        /** 当前远程怪物基础弹丸数量 */
+        /** 当前远程单位基础弹丸数量 */
         const bulletNum = Number(this.unitController.unitData.bulletNum);
 
         const bulletTable: any = app.dataConfig.getTable('bulletData');
@@ -152,7 +151,7 @@ export class UnitRangedAttack extends UnitAttackBase {
         }
 
         this._applyBulletSkillRangeProfile(bulletScript);
-        bulletScript.initBullet(direction, ENEMY_CAMP_ID);
+        bulletScript.initBullet(direction, this.unitController.campId);
     }
 
     /** 读取弹丸脚本 */

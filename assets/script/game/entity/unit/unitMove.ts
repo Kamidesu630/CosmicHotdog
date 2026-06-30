@@ -1,7 +1,7 @@
 import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { BattleUnitRuntime, BattleUnitType } from '../../battle/systems/unitRegistrySystem';
+import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
@@ -10,7 +10,7 @@ const { ccclass } = _decorator;
  * UnitMove - 通用单位移动组件
  *
  * 用途
- * - 为怪物提供基于网格 A* 的路径跟随能力；
+ * - 为单位提供基于网格 A* 的路径跟随能力；
  * - 使用 PathfindingSystems 计算世界坐标路径，逐点前进；
  * - 在 2D 战斗场景中基于 XY 平面计算位移与朝向。
  *
@@ -60,10 +60,10 @@ export class UnitMove extends BaseWindow {
     /** 关联的单位数值脚本 */
     public unitStats: UnitStats = null;
 
-    /** 怪物下一帧位置复用缓存 */
+    /** 单位下一帧位置复用缓存 */
     private _nextPosition: Vec3 = new Vec3();
 
-    /** 怪物当前世界坐标复用缓存 */
+    /** 单位当前世界坐标复用缓存 */
     private _worldPosition: Vec3 = new Vec3();
 
     /** 邻居世界坐标复用缓存 */
@@ -443,9 +443,14 @@ export class UnitMove extends BaseWindow {
         const avoidanceDirection = this._avoidanceDirection;
         avoidanceDirection.set(0, 0, 0);
 
-        const enemyUnits = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY) as BattleUnitRuntime[];
+        const selfRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
+        if (selfRuntime === null) {
+            throw new Error('[UnitMove] 当前单位未注册到单位系统，无法执行邻居避让');
+        }
+
+        const sameTypeUnits = app.combatData.unitRegistrySystem.getUnitsByType(selfRuntime.unitType) as BattleUnitRuntime[];
         let neighborCount = 0;
-        for (const runtime of enemyUnits) {
+        for (const runtime of sameTypeUnits) {
             if (runtime.node === this.node) {
                 continue;
             }

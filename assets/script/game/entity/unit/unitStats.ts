@@ -12,9 +12,9 @@ const { ccclass } = _decorator;
  * UnitStats - 通用单位数值/配置
  *
  * 用途
- * - 保存并初始化怪物的追击、掉落与显示相关状态；
+ * - 保存并初始化单位的追击、掉落与显示相关状态；
  * - 继承通用属性底层，实现与英雄一致的 buff 结算；
- * - 负责怪物血条、死亡与掉落链路。
+ * - 负责单位血条、死亡与掉落链路。
  */
 @ccclass('UnitStats')
 export class UnitStats extends BattleAttributeStats {
@@ -53,27 +53,27 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 初始化各项脚本 */
     public addListener() {
-        this.initEnemyAttribute();
+        this.initUnitAttribute();
     }
 
-    /** 初始化怪物属性 */
-    public initEnemyAttribute() {
+    /** 初始化单位属性 */
+    public initUnitAttribute() {
         this._isDead = false;
         this.hpUiNode = null;
         this._lastDamageCasterNode = null;
         const baseMultiplier = this.readBaseMultiplier();
-        this._baseSpeed = this.readEnemyNumber('speed');
-        this._baseMaxHealth = this.readEnemyNumber('health') * baseMultiplier;
-        this._baseAttack = this.readEnemyNumber('attack') * baseMultiplier;
-        this._baseAttackInterval = this.readEnemyNumber('attackInterval');
-        this._baseChaseRange = this.readEnemyNumber('chaseRange');
-        this._baseAttackRange = this.readEnemyNumber('attackRange');
-        this._size = this.readEnemyNumber('size');
-        this._baseCritRate = this.readEnemyOptionalNumber('critRate', 0);
-        this._baseCritDamage = this.readEnemyOptionalNumber('critDamage', 0);
-        this._baseArmor = this.readEnemyOptionalNumber('armor', 0) * baseMultiplier;
-        this._baseSkillRange = this.readEnemyOptionalNumber('skillRange', 0);
-        this._basePickupRadius = this.readEnemyOptionalNumber('pickupRadius', 0);
+        this._baseSpeed = this.readUnitNumber('speed');
+        this._baseMaxHealth = this.readUnitNumber('health') * baseMultiplier;
+        this._baseAttack = this.readUnitNumber('attack') * baseMultiplier;
+        this._baseAttackInterval = this.readUnitNumber('attackInterval');
+        this._baseChaseRange = this.readUnitNumber('chaseRange');
+        this._baseAttackRange = this.readUnitNumber('attackRange');
+        this._size = this.readUnitNumber('size');
+        this._baseCritRate = this.readUnitOptionalNumber('critRate', 0);
+        this._baseCritDamage = this.readUnitOptionalNumber('critDamage', 0);
+        this._baseArmor = this.readUnitOptionalNumber('armor', 0) * baseMultiplier;
+        this._baseSkillRange = this.readUnitOptionalNumber('skillRange', 0);
+        this._basePickupRadius = this.readUnitOptionalNumber('pickupRadius', 0);
         this._resetBattleAttributeState();
         this._currentHealth = this.maxHealth;
     }
@@ -112,7 +112,7 @@ export class UnitStats extends BattleAttributeStats {
         this.showHpUi();
     }
 
-    /** 血量归零后执行怪物死亡链路 */
+    /** 血量归零后执行单位死亡链路 */
     protected onCurrentHealthZero() {
         if (this._isDead) {
             return;
@@ -126,9 +126,13 @@ export class UnitStats extends BattleAttributeStats {
         }
 
         if (this._lastDamageCasterNode !== null) {
-            app.combatData.battleSkillSystem.notifyEnemyKilled(this._lastDamageCasterNode, 1);
+            if (this.shouldReportEnemyKilled()) {
+                app.combatData.battleSkillSystem.notifyEnemyKilled(this._lastDamageCasterNode, 1);
+            }
         }
-        app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
+        if (this.shouldRecordEnemyTask()) {
+            app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
+        }
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.spawnDeathDrops();
         this.unitController.die();
@@ -144,7 +148,7 @@ export class UnitStats extends BattleAttributeStats {
             const data = {
                 target: this.node,
                 ownerStats: this,
-                type: HpBarType.ENEMY,
+                type: this.resolveHpBarType(),
                 maxHp: this.maxHealth,
                 curHp: this.currentHp,
             };
@@ -168,7 +172,7 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 生成死亡掉落 */
     private async spawnDeathDrops() {
-        /** 当前怪物掉落池编号 */
+        /** 当前单位掉落池编号 */
         const dropPoolId = this.unitController.unitData.dropPoolId;
         if (dropPoolId <= 0) {
             return;
@@ -296,8 +300,26 @@ export class UnitStats extends BattleAttributeStats {
         return minValue + Math.floor(Math.random() * (maxValue - minValue + 1));
     }
 
-    /** 读取怪物必填数值配置 */
-    private readEnemyNumber(key: string) {
+    /** 是否需要上报敌人击杀 */
+    private shouldReportEnemyKilled() {
+        return this.unitController.campId === 2;
+    }
+
+    /** 是否需要记录敌人任务 */
+    private shouldRecordEnemyTask() {
+        return this.unitController.campId === 2;
+    }
+
+    /** 解析血条显示类型 */
+    private resolveHpBarType() {
+        if (this.unitController.campId === 1) {
+            return HpBarType.PLAYER;
+        }
+        return HpBarType.ENEMY;
+    }
+
+    /** 读取单位必填数值配置 */
+    private readUnitNumber(key: string) {
         const rawValue = this.unitController.unitData[key];
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
@@ -306,8 +328,8 @@ export class UnitStats extends BattleAttributeStats {
         return numberValue;
     }
 
-    /** 读取怪物可选数值配置 */
-    private readEnemyOptionalNumber(key: string, defaultValue: number) {
+    /** 读取单位可选数值配置 */
+    private readUnitOptionalNumber(key: string, defaultValue: number) {
         const rawValue = this.unitController.unitData[key];
         if (rawValue === undefined || rawValue === null || rawValue === '') {
             return defaultValue;
@@ -319,7 +341,7 @@ export class UnitStats extends BattleAttributeStats {
         return numberValue;
     }
 
-    /** 读取怪物基础倍率 */
+    /** 读取单位基础倍率 */
     private readBaseMultiplier() {
         const numberValue = Number(this.unitController.baseMultiplier);
         if (!Number.isFinite(numberValue) || numberValue <= 0) {
@@ -328,7 +350,7 @@ export class UnitStats extends BattleAttributeStats {
         return numberValue;
     }
 
-    /** 读取怪物任务类型键 */
+    /** 读取单位任务类型键 */
     private readTaskTypeKey() {
         /** 任务类型键 */
         const typeKey = String(this.unitController.unitData.typeKey).trim();

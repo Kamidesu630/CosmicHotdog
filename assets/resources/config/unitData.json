@@ -5,7 +5,7 @@
     "name": "测试怪物",
     "bundle": "enemy_1",
     "prefab": "prefab/enemy",
-    "brain": "enemy",
+    "unitType": "enemy",
     "speed": 130,
     "attack": 10,
     "attackRange": 50,
@@ -24,7 +24,7 @@
     "name": "测试远程怪物",
     "bundle": "enemy_3",
     "prefab": "prefab/enemy",
-    "brain": "enemy",
+    "unitType": "enemy",
     "speed": 100,
     "attack": 10,
     "attackRange": 400,
@@ -45,7 +45,7 @@
     "name": "测试BOSS",
     "bundle": "enemy_2",
     "prefab": "prefab/enemy",
-    "brain": "enemy",
+    "unitType": "enemy",
     "speed": 80,
     "attack": 50,
     "attackRange": 100,
@@ -56,13 +56,5 @@
     "size": 25,
     "dropPoolId": 1,
     "useBulletId": 0
-  },
-  "4": {
-    "key": "treasure_box",
-    "typeKey": "neutrality_box",
-    "name": "宝箱",
-    "bundle": "neutrality_1",
-    "prefab": "prefab/entity",
-    "brain": "enemy"
   }
 }
