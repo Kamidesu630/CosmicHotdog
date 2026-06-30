@@ -7,13 +7,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   },
   "2": {
@@ -24,13 +21,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   },
   "3": {
@@ -41,13 +35,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   },
   "4": {
@@ -58,13 +49,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   },
   "5": {
@@ -75,13 +63,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   },
   "6": {
@@ -92,13 +77,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   },
   "7": {
@@ -109,13 +91,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   },
   "8": {
@@ -126,13 +105,10 @@
       4
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       10
-    ],
-    "poolDuration": [
-      15
     ]
   }
 }

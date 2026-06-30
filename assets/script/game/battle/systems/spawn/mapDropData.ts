@@ -25,8 +25,6 @@ interface MapDropRow {
     count: number[];
     /** 对应单位持续生成时间列表 */
     duration: number[];
-    /** 对应单个单位存活时间列表 */
-    poolDuration: number[];
 }
 
 /** 单种地图掉落运行时数据 */
@@ -37,8 +35,6 @@ export interface MapDropUnitRuntime {
     count: number;
     /** 持续生成时长 */
     duration: number;
-    /** 单个单位存活时长 */
-    poolDuration: number;
     /** 单只单位生成间隔 */
     spawnInterval: number;
 }
@@ -173,10 +169,8 @@ export class MapDropData {
         const unitIdList = this.parseRequiredIntegerArray(row.pool, 'mapDropData', rowKey, 'pool', true);
         const countList = this.parseRequiredIntegerArray(row.count, 'mapDropData', rowKey, 'count', true);
         const durationList = this.parseRequiredNumberArray(row.duration, 'mapDropData', rowKey, 'duration', false);
-        const poolDurationList = this.parseRequiredNumberArray(row.poolDuration, 'mapDropData', rowKey, 'poolDuration', false);
         this.assertSameArrayLength(rowKey, 'pool', unitIdList.length, 'count', countList.length);
         this.assertSameArrayLength(rowKey, 'pool', unitIdList.length, 'duration', durationList.length);
-        this.assertSameArrayLength(rowKey, 'pool', unitIdList.length, 'poolDuration', poolDurationList.length);
 
         const unitSpawnList: MapDropUnitRuntime[] = [];
         let totalCount = 0;
@@ -184,7 +178,6 @@ export class MapDropData {
             const unitId = unitIdList[i];
             const count = countList[i];
             const duration = durationList[i];
-            const poolDuration = poolDurationList[i];
             let spawnInterval = 0;
             if (count > 0) {
                 if (duration > 0) {
@@ -195,7 +188,6 @@ export class MapDropData {
                 unitId: unitId,
                 count: count,
                 duration: duration,
-                poolDuration: poolDuration,
                 spawnInterval: spawnInterval,
             });
             totalCount += count;

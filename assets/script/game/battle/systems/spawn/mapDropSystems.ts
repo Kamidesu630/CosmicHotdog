@@ -3,7 +3,6 @@ import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import type { UnitInitData } from '../../../entity/unit/unitController';
-import { UnitController } from '../../../entity/unit/unitController';
 import { MapDropData, MapDropStageRuntime, MapDropUnitRuntime, MapDropWaveRuntime } from './mapDropData';
 const { ccclass } = _decorator;
 
@@ -25,14 +24,6 @@ interface ActiveMapDropWaveState {
     unitStateList: ActiveMapDropUnitState[];
 }
 
-/** 存活中的地图掉落实例 */
-interface ActiveMapDropUnitLife {
-    /** 单位运行时编号 */
-    unitId: number;
-    /** 到期时间 */
-    expireTime: number;
-}
-
 @ccclass('MapDropSystems')
 export class MapDropSystems extends BaseWindow {
     /** 地图掉落数据 */
@@ -52,9 +43,6 @@ export class MapDropSystems extends BaseWindow {
 
     /** 激活中的波次列表 */
     private activeWaveStateList: ActiveMapDropWaveState[] = [];
-
-    /** 存活中的地图掉落实例列表 */
-    private activeUnitLifeList: ActiveMapDropUnitLife[] = [];
 
     /** 是否已完成初始化 */
     private isReady: boolean = false;
@@ -177,7 +165,6 @@ export class MapDropSystems extends BaseWindow {
         this.elapsedBattleTime = 0;
         this.nextWaveIndex = 0;
         this.activeWaveStateList = [];
-        this.activeUnitLifeList = [];
         this.isFinished = false;
         this.isProcessingSpawn = false;
     }
@@ -191,7 +178,6 @@ export class MapDropSystems extends BaseWindow {
         }
 
         this.elapsedBattleTime += dt;
-        this.recycleExpiredUnits();
         this.activateReadyWaveList();
         if (this.isProcessingSpawn) {
             return;
@@ -347,11 +333,6 @@ export class MapDropSystems extends BaseWindow {
         if (unitRuntime === null) {
             throw new Error(`[MapDropSystems] 地图掉落单位注册失败: unitId=${unitSpawnRuntime.unitId}`);
         }
-
-        this.activeUnitLifeList.push({
-            unitId: unitRuntime.unitId,
-            expireTime: this.elapsedBattleTime + unitSpawnRuntime.poolDuration,
-        });
     }
 
     /** 取出地图掉落单位对象 */
@@ -367,24 +348,6 @@ export class MapDropSystems extends BaseWindow {
             app.combatData.worldRoot.entityRoot,
             spawnWorldPosition,
         );
-    }
-
-    /** 回收到期单位 */
-    private recycleExpiredUnits() {
-        for (let i = this.activeUnitLifeList.length - 1; i >= 0; i--) {
-            const unitLife = this.activeUnitLifeList[i];
-            if (unitLife.expireTime > this.elapsedBattleTime) {
-                continue;
-            }
-
-            const unitRuntime = app.combatData.unitRegistrySystem.getUnit(unitLife.unitId);
-            if (unitRuntime) {
-                const unitController = unitRuntime.controller as UnitController;
-                unitController.recycle();
-            }
-
-            this.activeUnitLifeList.splice(i, 1);
-        }
     }
 
     /** 等待下一帧 */
