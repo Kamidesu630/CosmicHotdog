@@ -3,6 +3,7 @@ import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { EnemyBrain } from './enemyBrain';
+import { NeutralBrain } from './neutralBrain';
 import { UnitAnimation } from './unitAnimation';
 import { UnitAttackBase } from './unitAttackBase';
 import { UnitBrainBase } from './unitBrainBase';
@@ -14,10 +15,28 @@ import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
 
+/** 单位初始化数据 */
+export interface UnitInitData {
+    /** 单位对象池键 */
+    key: string;
+    /** 单位名称 */
+    name: string;
+    /** 单位类型 */
+    unitType: string;
+    /** 基础倍率 */
+    baseMultiplier?: number;
+    /** 配表默认阵营 */
+    campId?: number;
+    /** 运行时覆盖阵营 */
+    runtimeCampId?: number;
+    /** 其他单位配置字段 */
+    [key: string]: unknown;
+}
+
 /** 单位大脑映射 */
 const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     enemy: EnemyBrain,
-    neutral: EnemyBrain,
+    neutral: NeutralBrain,
 };
 
 /** 单位默认阵营映射 */
@@ -38,7 +57,7 @@ const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
 @ccclass('UnitController')
 export class UnitController extends BaseWindow {
     /** 单位配置数据 */
-    public unitData: any = {};
+    public unitData: UnitInitData = null;
 
     /** 动画脚本 */
     public unitAnimation: UnitAnimation = null;
@@ -85,16 +104,16 @@ export class UnitController extends BaseWindow {
         this.views['damagePos'] = null;
     }
 
-    public initUI(data?: any) {
+    public initUI(data?: UnitInitData) {
         super.initUI();
         this.addListener(data);
     }
 
     /** 初始化各项脚本 */
-    public addListener(data?: any) {
+    public addListener(data?: UnitInitData) {
         this.unitData = data;
         this.baseMultiplier = this.readBaseMultiplier(data);
-        this._campId = this.readCampId();
+        this._campId = this.readCampId(data);
         this._registeredUnitType = this.resolveRegisteredUnitType();
 
         this.respawnCount += 1;
@@ -266,9 +285,9 @@ export class UnitController extends BaseWindow {
     }
 
     /** 读取单位基础倍率 */
-    private readBaseMultiplier(data: { [key: string]: unknown }) {
+    private readBaseMultiplier(data: UnitInitData) {
         const rawValue = data.baseMultiplier;
-        if (rawValue === undefined || rawValue === null || rawValue === '') {
+        if (rawValue === undefined || rawValue === null) {
             return 1;
         }
         const numberValue = Number(rawValue);
@@ -307,14 +326,15 @@ export class UnitController extends BaseWindow {
     }
 
     /** 读取单位阵营编号 */
-    private readCampId() {
-        const rawCampId = this.unitData.campId;
-        if (rawCampId !== undefined && rawCampId !== null && rawCampId !== '') {
-            const campId = Number(rawCampId);
-            if (!Number.isFinite(campId) || campId <= 0) {
-                throw new Error(`[UnitController] 单位阵营编号非法: unit=${this.unitData.name}, campId=${rawCampId}`);
-            }
-            return Math.floor(campId);
+    private readCampId(data: UnitInitData) {
+        const runtimeCampId = data.runtimeCampId;
+        if (runtimeCampId !== undefined && runtimeCampId !== null) {
+            return this.parseCampId(runtimeCampId);
+        }
+
+        const rawCampId = data.campId;
+        if (rawCampId !== undefined && rawCampId !== null) {
+            return this.parseCampId(rawCampId);
         }
 
         const unitType = this.readUnitType();
@@ -323,6 +343,15 @@ export class UnitController extends BaseWindow {
             throw new Error(`[UnitController] 单位类型缺少默认阵营: unitType=${unitType}, unit=${this.unitData.name}`);
         }
         return defaultCampId;
+    }
+
+    /** 解析阵营编号 */
+    private parseCampId(rawCampId: unknown) {
+        const campId = Number(rawCampId);
+        if (!Number.isFinite(campId) || campId <= 0) {
+            throw new Error(`[UnitController] 单位阵营编号非法: unit=${this.unitData.name}, campId=${rawCampId}`);
+        }
+        return Math.floor(campId);
     }
 
     /** 解析单位注册桶类型 */

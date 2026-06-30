@@ -4,6 +4,7 @@ import { EnemySpawnData, SpawnEnemyRuntime, SpawnStageRuntime, SpawnWaveRuntime 
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
+import type { UnitInitData } from '../../../entity/unit/unitController';
 const { ccclass } = _decorator;
 
 /** 激活中的单种怪物生成状态 */
@@ -32,7 +33,7 @@ export class EnemySpawnSystems extends BaseWindow {
     private enemySpawnData: EnemySpawnData = null;
 
     /** 单位配置总表 */
-    private _unitAllData: Record<string, { [key: string]: unknown }> = {};
+    private _unitAllData: Record<string, UnitInitData> = {};
 
     /** 当前关卡刷怪运行时数据 */
     private currentStageRuntime: SpawnStageRuntime = null;
@@ -405,9 +406,10 @@ export class EnemySpawnSystems extends BaseWindow {
         baseMultiplier: number,
     ) {
         const unitData = this._unitAllData[String(enemyId)];
-        const spawnEnemyData = {
+        const spawnEnemyData: UnitInitData = {
             ...unitData,
             baseMultiplier: baseMultiplier,
+            runtimeCampId: 2,
         };
         return await app.objectPoolManager.spawnAndInit(
             String(unitData.key),

@@ -6,9 +6,12 @@ import { UnitStatus } from './unitStatus';
 const { ccclass } = _decorator;
 
 /**
- * @description: 怪物AI决策中心，负责根据环境和自身状态决定怪物的行为，并命令Controller切换状态。
- * @author: YourName
- * @date: 2024-07-26 10:00:00
+ * EnemyBrain - 敌对单位大脑
+ *
+ * 用途
+ * - 负责敌对单位的基础索敌、追击与攻击决策；
+ * - 当前默认将玩家作为兜底目标；
+ * - 后续可继续拆成波次敌人脑、召唤敌人脑等更细分实现。
  */
 @ccclass('EnemyBrain')
 export class EnemyBrain extends UnitBrainBase {
@@ -28,21 +31,20 @@ export class EnemyBrain extends UnitBrainBase {
         this.addListener();
     }
 
-    public addListener(){
-        // 通过全局数据获取玩家节点
+    public addListener() {
+        /** 通过全局数据获取玩家节点 */
         this._attackTarget = app.combatData.heroData.node;
         this._attackTimer = this.unitStats.attackInterval;
-
     }
 
     update(dt: number) {
+        /** 玩家目标不存在、单位已死亡或战斗已暂停时，不再继续决策 */
         if (!this._attackTarget || this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
             return;
         }
 
-        // 如果控制器正忙于一个不可打断的动作（如攻击），则大脑暂停决策
+        /** 攻击动作等不可打断状态期间，暂停大脑决策 */
         if (this.unitController.isBusy()) {
-            
             return;
         }
 
@@ -50,30 +52,27 @@ export class EnemyBrain extends UnitBrainBase {
         const targetWorldPosition = this._getAttackTargetWorldPosition();
         const distanceToPlayer = Vec3.distance(this.node.worldPosition, targetWorldPosition);
         
-        // --- AI决策的优先级逻辑 ---
-
-        // 1. 最高优先级：攻击
-        // 如果玩家在攻击范围内，并且攻击已冷却完毕
+        /** 目标进入攻击范围且冷却结束时，立即进入攻击状态 */
         if (distanceToPlayer <= this.unitStats.attackRange) {
             if (this._attackTimer >= this.unitStats.attackInterval) {
                 this.unitController.setStatus(UnitStatus.ATTACK);
-                this._attackTimer = 0; // 重置攻击计时器
+                this._attackTimer = 0;
             } else {
-                // 在攻击范围内，但正在冷却中，则原地待命
+                /** 目标虽在攻击范围内，但冷却未结束时原地待机 */
                 this.unitController.setStatus(UnitStatus.IDLE);
             }
         }
-        // 2. 第二优先级：追击
-        // 如果玩家在追击范围内（但不在攻击范围内）
+        /** 目标不在攻击范围但仍在追击范围内时，进入追击状态 */
         else if (distanceToPlayer <= this.unitStats.chaseRange) {
             this.unitController.setStatus(UnitStatus.CHASE);
+            return;
         }
+
+        /** 目标超出追击范围后，回到待机状态 */
+        this.unitController.setStatus(UnitStatus.IDLE);
     }
 
-    /**
-     * @description: 获取AI当前锁定的玩家目标
-     * @returns {Node} 节点
-     */
+    /** 获取当前锁定目标 */
     public get attackTarget(): Node {
         return this._attackTarget;
     }

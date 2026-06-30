@@ -56,5 +56,24 @@
     "size": 25,
     "dropPoolId": 1,
     "useBulletId": 0
+  },
+  "4": {
+    "key": "treasure_box_1",
+    "typeKey": "neutrality_box",
+    "name": "宝箱",
+    "bundle": "neutrality_1",
+    "prefab": "prefab/entity",
+    "unitType": "neutral",
+    "speed": 0,
+    "attack": 0,
+    "attackRange": 0,
+    "armor": 0,
+    "attackInterval": 1,
+    "chaseRange": 0,
+    "health": 50,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 0,
+    "animation": true
   }
 }
