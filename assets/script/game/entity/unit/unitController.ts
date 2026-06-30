@@ -122,6 +122,7 @@ export class UnitController extends BaseWindow {
         this.node.active = true;
         this.targetLoock = false;
         this._isBusy = false;
+        this._status = null;
 
         this.unitStats = this.getComponent(UnitStats) || this.node.addComponent(UnitStats);
         this.unitStats.unitController = this;

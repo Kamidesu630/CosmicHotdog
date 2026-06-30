@@ -98,8 +98,17 @@ export class EnemyBrain extends UnitBrainBase {
 
     /** 获取当前攻击目标的受击点世界坐标 */
     private _getAttackTargetWorldPosition() {
-        const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(this._attackTarget);
-        return damagePos.getWorldPosition(this._attackTargetWorldPosition);
+        const targetRuntime = this._readCurrentAttackTargetRuntime();
+        if (targetRuntime === null) {
+            this._attackTarget = null;
+            return this.node.getWorldPosition(this._attackTargetWorldPosition);
+        }
+
+        const damagePos = targetRuntime.damagePos;
+        if (damagePos !== null) {
+            return damagePos.getWorldPosition(this._attackTargetWorldPosition);
+        }
+        return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._attackTargetWorldPosition);
     }
 
     /** 刷新当前攻击目标 */
@@ -151,6 +160,14 @@ export class EnemyBrain extends UnitBrainBase {
     /** 读取是否启用玩家兜底目标 */
     private readUseHeroFallback() {
         return this.unitController.unitData.useHeroFallback === true;
+    }
+
+    /** 读取当前攻击目标运行时缓存，兼容目标在攻击命中前已被注销的竞态 */
+    private _readCurrentAttackTargetRuntime() {
+        if (this._attackTarget === null) {
+            return null;
+        }
+        return app.combatData.unitRegistrySystem.getUnitByNode(this._attackTarget);
     }
 
 } 

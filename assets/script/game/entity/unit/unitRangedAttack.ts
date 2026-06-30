@@ -75,6 +75,14 @@ export class UnitRangedAttack extends UnitAttackBase {
     }
 
     public async executeAttack() {
+        /** 当前攻击目标 */
+        const attackTarget = this.unitBrain.attackTarget;
+        /** 当前目标单位缓存 */
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(attackTarget);
+        if (targetRuntime === null) {
+            return;
+        }
+
         this.unitController.views['damagePos'].getWorldPosition(this._fireWorldPosition);
         this._targetWorldPosition.set(this.unitBrain.attackTargetPosition);
         Vec3.subtract(this._singleBulletDirection, this._targetWorldPosition, this._fireWorldPosition);
@@ -82,14 +90,14 @@ export class UnitRangedAttack extends UnitAttackBase {
 
         /** 当前远程攻击快照 */
         const shotCombatData = this._buildShotCombatData();
-        await this._spawnBulletsByDirection(this._singleBulletDirection, shotCombatData);
+        await this._spawnBulletsByDirection(this._singleBulletDirection, shotCombatData, targetRuntime.node);
     }
 
     /** 按方向生成弹丸 */
-    private async _spawnBulletsByDirection(direction: Vec3, shotCombatData: UnitShotCombatData) {
+    private async _spawnBulletsByDirection(direction: Vec3, shotCombatData: UnitShotCombatData, targetNode: Node) {
         const bulletCount = shotCombatData.bulletNum;
         if (bulletCount === 1) {
-            await this._spawnSingleBullet(direction, 0, shotCombatData);
+            await this._spawnSingleBullet(direction, 0, shotCombatData, targetNode);
             return;
         }
 
@@ -98,12 +106,12 @@ export class UnitRangedAttack extends UnitAttackBase {
         for (let i = 0; i < bulletCount; i++) {
             /** 当前弹丸偏移角 */
             const angleOffset = startOffset + i * this._angle;
-            await this._spawnSingleBullet(direction, angleOffset, shotCombatData);
+            await this._spawnSingleBullet(direction, angleOffset, shotCombatData, targetNode);
         }
     }
 
     /** 生成单颗弹丸 */
-    private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number, shotCombatData: UnitShotCombatData) {
+    private async _spawnSingleBullet(baseDirection: Vec3, angleOffset: number, shotCombatData: UnitShotCombatData, targetNode: Node) {
         /** 当前弹丸节点 */
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             this._bulletData.key,
@@ -118,7 +126,7 @@ export class UnitRangedAttack extends UnitAttackBase {
         /** 当前弹丸朝向角 */
         const bulletAngle = Math.atan2(bulletDirection.y, bulletDirection.x) * RADIAN_TO_DEGREE;
         bulletNode.angle = bulletAngle;
-        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData, this.unitBrain.attackTarget, this._targetWorldPosition);
+        this._initializeBulletNode(bulletNode, bulletDirection, shotCombatData, targetNode, this._targetWorldPosition);
     }
 
     /** 初始化弹丸运行时数据 */

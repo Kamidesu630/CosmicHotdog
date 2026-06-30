@@ -1,0 +1,138 @@
+{
+  "1": {
+    "stageId": 1,
+    "wave": 1,
+    "startTime": 10,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  },
+  "2": {
+    "stageId": 1,
+    "wave": 2,
+    "startTime": 30,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  },
+  "3": {
+    "stageId": 1,
+    "wave": 3,
+    "startTime": 50,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  },
+  "4": {
+    "stageId": 1,
+    "wave": 4,
+    "startTime": 70,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  },
+  "5": {
+    "stageId": 1,
+    "wave": 5,
+    "startTime": 90,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  },
+  "6": {
+    "stageId": 1,
+    "wave": 6,
+    "startTime": 110,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  },
+  "7": {
+    "stageId": 1,
+    "wave": 7,
+    "startTime": 130,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  },
+  "8": {
+    "stageId": 1,
+    "wave": 8,
+    "startTime": 150,
+    "pool": [
+      4
+    ],
+    "count": [
+      5
+    ],
+    "duration": [
+      10
+    ],
+    "poolDuration": [
+      15
+    ]
+  }
+}

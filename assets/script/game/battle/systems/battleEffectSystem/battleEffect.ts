@@ -58,6 +58,13 @@ export class BattleEffect {
         attributeStats.heal(effectRuntime.value);
     }
 
+    /** 执行按最大生命百分比回血效果 */
+    public applyHealPercent(effectRuntime: EffectRuntime, targetNode: Node) {
+        const attributeStats = this.getAttributeStats(targetNode);
+        const healAmount = attributeStats.maxHealth * effectRuntime.value / 100;
+        attributeStats.heal(healAmount);
+    }
+
     /** 执行直接伤害效果 */
     public applyDamage(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
         const attributeStats = this.getAttributeStats(targetNode);

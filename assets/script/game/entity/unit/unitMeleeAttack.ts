@@ -20,6 +20,11 @@ export class UnitMeleeAttack extends UnitAttackBase {
     public executeAttack() {
         /** 当前攻击目标 */
         const attackTarget = this.unitBrain.attackTarget;
+        /** 当前目标单位缓存 */
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(attackTarget);
+        if (targetRuntime === null) {
+            return;
+        }
         /** 当前目标受击坐标 */
         const attackTargetPosition = this.unitBrain.attackTargetPosition;
         /** 当前单位世界坐标 */
@@ -33,8 +38,6 @@ export class UnitMeleeAttack extends UnitAttackBase {
             return;
         }
 
-        /** 当前目标单位缓存 */
-        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(attackTarget);
         targetRuntime.stats.takeDamage(this.unitStats.attack);
     }
 }

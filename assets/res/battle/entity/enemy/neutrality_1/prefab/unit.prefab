@@ -282,8 +282,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 6.277,
-      "y": 48.095,
+      "x": -0.066,
+      "y": 25.684,
       "z": 0
     },
     "_lrot": {
@@ -295,9 +295,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 0.729
+      "x": 0.613,
+      "y": 0.613,
+      "z": 0.447
     },
     "_mobility": 0,
     "_layer": 1,
@@ -489,8 +489,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -2.162,
-      "y": 36.758,
+      "x": -6.39,
+      "y": 20.267,
       "z": 0
     },
     "_lrot": {
@@ -600,12 +600,12 @@
     "playOnLoad": false,
     "_clips": [
       {
-        "__uuid__": "10cd3468-3781-43b4-8811-796147e986e5",
+        "__uuid__": "7e4270f6-c834-41fe-84ae-a50e4c98a6cc",
         "__expectedType__": "cc.AnimationClip"
       }
     ],
     "_defaultClip": {
-      "__uuid__": "10cd3468-3781-43b4-8811-796147e986e5",
+      "__uuid__": "7e4270f6-c834-41fe-84ae-a50e4c98a6cc",
       "__expectedType__": "cc.AnimationClip"
     },
     "_id": ""

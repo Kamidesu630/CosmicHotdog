@@ -9,6 +9,7 @@ import { Sorting2DSystem } from './sorting2DSystem';
 import { UnitRegistrySystem } from './unitRegistrySystem';
 import { HeroController } from '../../entity/hero/heroController';
 import { EnemySpawnSystems } from './spawn/enemySpawnSystems';
+import { MapDropSystems } from './spawn/mapDropSystems';
 import { BuildingController, BuildingData, BuildingInitParams } from '../../entity/building/buildingController';
 import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
@@ -79,6 +80,7 @@ export class MapInitSystems extends BaseWindow {
         await this.initHero();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
+        await this.initMapDropSystems();
         await this.initBuildingSystems(mapNode);
         app.commonModel.gameStatus = true;
     }
@@ -308,6 +310,8 @@ export class MapInitSystems extends BaseWindow {
         const unitTable = app.dataConfig.getTable<Record<string, any>>('unitData');
         /** 刷怪波次配置表 */
         const spawnWaveTable = app.dataConfig.getTable<Record<string, any>>('spawnWaveData');
+        /** 地图掉落配置表 */
+        const mapDropTable = app.dataConfig.getTable<Record<string, any>>('mapDropData');
 
         /** 本局全部子弹预热配置列表 */
         const battleBulletDataList: Array<{ bulletData: any; warmCount: number }> = [];
@@ -340,6 +344,42 @@ export class MapInitSystems extends BaseWindow {
                     `关卡怪物 enemyId=${enemyId}`,
                     20,
                 );
+            }
+        }
+
+        const mapDropId = Number(this._mapData.mapDropId);
+        if (Number.isFinite(mapDropId)) {
+            if (mapDropId > 0) {
+                const mapDropKeyList = Object.keys(mapDropTable);
+                for (let i = 0; i < mapDropKeyList.length; i++) {
+                    /** 当前地图掉落键 */
+                    const mapDropKey = mapDropKeyList[i];
+                    /** 当前地图掉落配置 */
+                    const mapDropRow = mapDropTable[mapDropKey];
+                    if (Number(mapDropRow.stageId) !== mapDropId) {
+                        continue;
+                    }
+
+                    /** 当前地图掉落单位ID列表 */
+                    const unitIdList = mapDropRow.pool;
+                    for (let j = 0; j < unitIdList.length; j++) {
+                        /** 当前单位ID */
+                        const unitId = Number(unitIdList[j]);
+                        /** 当前单位配置 */
+                        const unitData = unitTable[String(unitId)];
+                        if (!unitData) {
+                            throw new Error(`[MapInitSystems] 地图掉落关联单位配置不存在: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, unitId=${unitId}`);
+                        }
+
+                        this._pushBulletDataById(
+                            battleBulletDataList,
+                            bulletTable,
+                            Number(unitData.useBulletId),
+                            `地图掉落单位 unitId=${unitId}`,
+                            20,
+                        );
+                    }
+                }
             }
         }
 
@@ -521,6 +561,13 @@ export class MapInitSystems extends BaseWindow {
     public async initEnemySpawnerSystems(){
         const script = this.node.addComponent(EnemySpawnSystems);
         script.initUI(this._mapData.stageId);
+        await script.waitUntilReady();
+    }
+
+    /** 初始化地图掉落生成系统 */
+    public async initMapDropSystems() {
+        const script = this.node.addComponent(MapDropSystems);
+        script.initUI(app.combatData.mapId);
         await script.waitUntilReady();
     }
 
