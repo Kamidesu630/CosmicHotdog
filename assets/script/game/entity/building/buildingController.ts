@@ -16,6 +16,9 @@ export enum BuildingType {
 
     /** 炮塔 */
     TURRET = 5,
+
+    /** 占点触发器 */
+    TRIGGER = 99,
 }
 
 /**
