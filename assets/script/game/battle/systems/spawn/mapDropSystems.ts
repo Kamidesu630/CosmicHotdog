@@ -397,6 +397,7 @@ export class MapDropSystems extends BaseWindow {
         const initData: UnitInitData = {
             ...unitData,
             runtimeCampId: 2,
+            excludeFromVictoryCondition: true,
         };
         return await app.objectPoolManager.spawnAndInit(
             String(unitData.key),

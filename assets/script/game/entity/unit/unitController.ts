@@ -31,6 +31,8 @@ export interface UnitInitData {
     runtimeCampId?: number;
     /** 是否启用玩家兜底目标 */
     useHeroFallback?: boolean;
+    /** 是否不参与主关卡胜利判定 */
+    excludeFromVictoryCondition?: boolean;
     /** 其他单位配置字段 */
     [key: string]: unknown;
 }

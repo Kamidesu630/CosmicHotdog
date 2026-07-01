@@ -351,7 +351,18 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 获取当前场上敌人数量 */
     private getCurrentEnemyCount() {
         const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
-        return enemyList.length;
+        let enemyCount = 0;
+        for (let i = 0; i < enemyList.length; i++) {
+            const enemyRuntime = enemyList[i];
+            const unitController = enemyRuntime.controller as { unitData?: { excludeFromVictoryCondition?: unknown } };
+            if (unitController.unitData) {
+                if (unitController.unitData.excludeFromVictoryCondition === true) {
+                    continue;
+                }
+            }
+            enemyCount += 1;
+        }
+        return enemyCount;
     }
 
     /** 查找可生成的世界坐标 */
