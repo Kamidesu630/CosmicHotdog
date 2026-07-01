@@ -1,0 +1,77 @@
+{
+  "1": {
+    "attributeId": 0,
+    "name": "不吃任何基础",
+    "statsKey": "none"
+  },
+  "2": {
+    "attributeId": 1,
+    "name": "吃所有基础加成",
+    "statsKey": "all"
+  },
+  "3": {
+    "attributeId": 1001,
+    "name": "攻击力",
+    "statsKey": "attack"
+  },
+  "4": {
+    "attributeId": 1002,
+    "name": "护甲",
+    "statsKey": "armor"
+  },
+  "5": {
+    "attributeId": 1003,
+    "name": "暴击率",
+    "statsKey": "critRate"
+  },
+  "6": {
+    "attributeId": 1004,
+    "name": "暴击伤害",
+    "statsKey": "critDamage"
+  },
+  "7": {
+    "attributeId": 1005,
+    "name": "最大生命值",
+    "statsKey": "maxHp"
+  },
+  "8": {
+    "attributeId": 1006,
+    "name": "移动速度",
+    "statsKey": "moveSpeed"
+  },
+  "9": {
+    "attributeId": 1007,
+    "name": "技能范围",
+    "statsKey": "skillRange"
+  },
+  "10": {
+    "attributeId": 1008,
+    "name": "持续时间",
+    "statsKey": "duration"
+  },
+  "11": {
+    "attributeId": 1009,
+    "name": "冷却缩减",
+    "statsKey": "cooldownReduce"
+  },
+  "12": {
+    "attributeId": 1010,
+    "name": "弹道数量",
+    "statsKey": "projectileCount"
+  },
+  "13": {
+    "attributeId": 1011,
+    "name": "经验获取",
+    "statsKey": "expGain"
+  },
+  "14": {
+    "attributeId": 1012,
+    "name": "拾取范围",
+    "statsKey": "pickupRange"
+  },
+  "15": {
+    "attributeId": 1013,
+    "name": "主动技能冷却",
+    "statsKey": "skillCooldown"
+  }
+}

@@ -314,6 +314,12 @@ export class BattleEffect {
         attributeStats.addCoolDownReducePercent(effectRuntime.value);
     }
 
+    /** 执行主动技能冷却提升百分比效果 */
+    public applySkillCooldownPercent(effectRuntime: EffectRuntime, targetNode: Node) {
+        const attributeStats = this.getAttributeStats(targetNode);
+        attributeStats.addSkillCooldownPercent(effectRuntime.value);
+    }
+
     /** 执行飞弹数量提升百分比效果 */
     public applyProjectileCountPercent(effectRuntime: EffectRuntime, targetNode: Node) {
         const attributeStats = this.getAttributeStats(targetNode);

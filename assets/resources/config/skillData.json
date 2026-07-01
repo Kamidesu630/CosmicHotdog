@@ -5,6 +5,9 @@
     "desc": "每0.5秒，以自身为中心为范围内友方回复20点生命值。",
     "triggerKey": "activeCast",
     "triggerValue": 0.5,
+    "affectedAttrs": [
+      0
+    ],
     "skillEffectId": 8,
     "targetKey": "self",
     "hitId": 2,
@@ -20,6 +23,9 @@
     "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 7,
+    "affectedAttrs": [
+      1001
+    ],
     "affectedEntryIdList": [
       1
     ],
@@ -40,6 +46,10 @@
     "desc": "每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 20,
+    "affectedAttrs": [
+      1001,
+      1013
+    ],
     "affectedEntryIdList": [
       1
     ],
@@ -58,6 +68,9 @@
     "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。",
     "triggerKey": "killEnemyCount",
     "triggerValue": 20,
+    "affectedAttrs": [
+      0
+    ],
     "skillEffectId": 3,
     "targetKey": "self",
     "hitId": 1,
@@ -78,6 +91,9 @@
       0.7,
       0.65,
       0.5
+    ],
+    "affectedAttrs": [
+      1
     ],
     "affectedEntryIdList": [
       1,
@@ -107,6 +123,9 @@
       4,
       2.5,
       2.5
+    ],
+    "affectedAttrs": [
+      1
     ],
     "affectedEntryIdList": [
       1,
@@ -138,6 +157,9 @@
       6,
       5
     ],
+    "affectedAttrs": [
+      1
+    ],
     "affectedEntryIdList": [
       1,
       8,
@@ -160,6 +182,9 @@
     "desc": "每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。",
     "triggerKey": "activeCast",
     "triggerValue": 3,
+    "affectedAttrs": [
+      1
+    ],
     "affectedEntryIdList": [
       1,
       3,
@@ -184,6 +209,9 @@
     "desc": "每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。",
     "triggerKey": "activeCast",
     "triggerValue": 3,
+    "affectedAttrs": [
+      1
+    ],
     "affectedEntryIdList": [
       1,
       3,
@@ -210,6 +238,9 @@
     "desc": "每{triggerValue}秒，对最近敌人，连续发射{waveCount}波符文弹。命中时造成伤害。",
     "triggerKey": "activeCast",
     "triggerValue": 2.5,
+    "affectedAttrs": [
+      1
+    ],
     "affectedEntryIdList": [
       1,
       3,

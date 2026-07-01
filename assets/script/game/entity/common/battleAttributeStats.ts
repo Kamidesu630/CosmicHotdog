@@ -1,9 +1,9 @@
 import { _decorator, Node } from 'cc';
 import type { SkillRuntime } from '../../../cfg/skillRuntimeData';
-import { hasSkillAffectedEntryId } from '../../../cfg/skillRuntimeData';
+import { hasSkillAffectedAttrKey, hasSkillAffectedEntryId } from '../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { ShowNumber } from '../../battle/ui/showNumber';
-import { BattleAttributeResolver, type BattleAttributeEntryValueProvider } from './battleAttributeResolver';
+import type { BattleAttributeEntryValueProvider } from './battleAttributeResolver';
 
 const { ccclass } = _decorator;
 
@@ -57,6 +57,8 @@ export interface TimedAttributeModifiers {
     coolDownReduceAddValue: number;
     /** 冷却缩减百分比加成 */
     coolDownReduceAddPercent: number;
+    /** 主动技能冷却百分比加成 */
+    skillCooldownAddPercent: number;
     /** 弹丸数量固定加成 */
     bulletNumAddValue: number;
     /** 弹丸数量百分比加成 */
@@ -98,6 +100,7 @@ export function createEmptyTimedAttributeModifiers(): TimedAttributeModifiers {
         durationAddPercent: 0,
         coolDownReduceAddValue: 0,
         coolDownReduceAddPercent: 0,
+        skillCooldownAddPercent: 0,
         bulletNumAddValue: 0,
         bulletNumAddPercent: 0,
         projectileSpeedAddValue: 0,
@@ -191,6 +194,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 冷却缩减百分比加成 */
     protected _coolDownReducePercent: number = 0;
+
+    /** 主动技能冷却百分比加成 */
+    protected _skillCooldownPercent: number = 0;
 
     /** 持续时间固定加成 */
     protected _durationAddValue: number = 0;
@@ -448,6 +454,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
         );
     }
 
+    /** 获取当前主动技能冷却百分比修正值 */
+    public get skillCooldownPercent(): number {
+        return this._skillCooldownPercent + this._timedEffectModifiers.skillCooldownAddPercent;
+    }
+
     /** 造成伤害 */
     public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
         const finalArmor = this.armor;
@@ -489,10 +500,20 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 计算技能范围最终数值 */
     public buildSkillRangeValue(baseValue: number, skillRuntime?: SkillRuntime) {
         if (skillRuntime !== undefined) {
-            if (!hasSkillAffectedEntryId(skillRuntime, 6)) {
+            const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'skillRange');
+            const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 6);
+            if (!isAffectedByBaseAttr && !isAffectedByEntry) {
                 return Math.max(0, baseValue);
             }
-            return Math.max(0, BattleAttributeResolver.resolveSkillPercentScaleValue(this.buildAttributeEntryValueProvider(), baseValue, 6, 'addSkillRange', 'addSkillRangePct', true));
+
+            let finalValue = baseValue;
+            if (isAffectedByBaseAttr) {
+                finalValue = this.buildBaseOnlyPercentScaleValue(baseValue, 6, 'addSkillRange', 'addSkillRangePct');
+            }
+            if (isAffectedByEntry) {
+                finalValue = this.buildEntryOnlyPercentScaleValue(finalValue, 6, 'addSkillRange', 'addSkillRangePct');
+            }
+            return Math.max(0, finalValue);
         }
         return Math.max(
             0,
@@ -507,10 +528,27 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 计算主动技能最终冷却时间 */
     public buildActiveSkillCooldown(baseCooldown: number, skillRuntime?: SkillRuntime) {
         if (skillRuntime !== undefined) {
-            if (!hasSkillAffectedEntryId(skillRuntime, 8)) {
+            const isAffectedByBaseCooldownReduce = this.isSkillAffectedByBaseAttr(skillRuntime, 'cooldownReduce');
+            const isAffectedByBaseSkillCooldown = skillRuntime.castMode === 'manual'
+                && this.isSkillAffectedByBaseAttr(skillRuntime, 'skillCooldown');
+            const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 8);
+            if (!isAffectedByBaseCooldownReduce && !isAffectedByBaseSkillCooldown && !isAffectedByEntry) {
                 return Math.max(0, baseCooldown);
             }
-            return Math.max(0, BattleAttributeResolver.resolveSkillCooldownScaleValue(this.buildAttributeEntryValueProvider(), baseCooldown, 8, true));
+
+            let finalCooldown = baseCooldown;
+            if (isAffectedByBaseCooldownReduce || isAffectedByBaseSkillCooldown) {
+                finalCooldown = this.buildBaseOnlyCooldownScaleValue(
+                    finalCooldown,
+                    8,
+                    isAffectedByBaseCooldownReduce,
+                    isAffectedByBaseSkillCooldown,
+                );
+            }
+            if (isAffectedByEntry) {
+                finalCooldown = this.buildEntryOnlyCooldownScaleValue(finalCooldown, 8);
+            }
+            return Math.max(0, finalCooldown);
         }
         const finalCooldown = baseCooldown
             - this._coolDownReduce
@@ -524,10 +562,23 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (skillRuntime === undefined) {
             return this.currentCritRate;
         }
-        if (!hasSkillAffectedEntryId(skillRuntime, 3)) {
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'critRate');
+        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 3);
+        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return 0;
         }
-        return BattleAttributeResolver.resolveSkillBasePoolValue(this.buildAttributeEntryValueProvider(), 0, this._baseCritRate, 3, 'addCritRate', 'addCritRatePct', true);
+
+        let critRateBasePool = 0;
+        if (isAffectedByBaseAttr) {
+            critRateBasePool = this.buildBaseOnlyPercentBonusValue(this._baseCritRate, 3, 'addCritRate', 'addCritRatePct');
+        } else if (isAffectedByEntry) {
+            critRateBasePool = this._baseCritRate;
+        }
+
+        if (isAffectedByEntry) {
+            return this.buildEntryOnlyPercentBonusValue(critRateBasePool, 3, 'addCritRate', 'addCritRatePct');
+        }
+        return critRateBasePool;
     }
 
     /** 计算技能最终暴击伤害 */
@@ -535,18 +586,44 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (skillRuntime === undefined) {
             return this.currentCritDamage;
         }
-        if (!hasSkillAffectedEntryId(skillRuntime, 3)) {
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'critDamage');
+        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 3);
+        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return 0;
         }
-        return this.currentCritDamage;
+
+        let critDamageBasePool = 0;
+        if (isAffectedByBaseAttr) {
+            critDamageBasePool = this.buildBaseOnlyPercentBonusValue(this._baseCritDamage, 3, 'addCritDamage', 'addCritDamagePct');
+        } else if (isAffectedByEntry) {
+            critDamageBasePool = this._baseCritDamage;
+        }
+
+        if (isAffectedByEntry) {
+            return this.buildEntryOnlyPercentBonusValue(critDamageBasePool, 3, 'addCritDamage', 'addCritDamagePct');
+        }
+        return critDamageBasePool;
     }
 
     /** 计算技能最终伤害，按局外基础池与局内词条分层结算 */
     public buildSkillFinalDamage(skillRuntime: SkillRuntime, baseDamage: number) {
-        if (!hasSkillAffectedEntryId(skillRuntime, 1)) {
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'attack');
+        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 1);
+        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return baseDamage;
         }
-        return BattleAttributeResolver.resolveSkillBasePoolValue(this.buildAttributeEntryValueProvider(), baseDamage, this._baseAttack, 1, 'addAttack', 'addAttackPct', true);
+
+        let attackBasePool = 0;
+        if (isAffectedByBaseAttr) {
+            attackBasePool = this.buildBaseOnlyPercentBonusValue(this._baseAttack, 1, 'addAttack', 'addAttackPct');
+        } else if (isAffectedByEntry) {
+            attackBasePool = this._baseAttack;
+        }
+
+        if (isAffectedByEntry) {
+            return baseDamage + this.buildEntryOnlyPercentBonusValue(attackBasePool, 1, 'addAttack', 'addAttackPct');
+        }
+        return baseDamage + attackBasePool;
     }
 
     /** 计算技能数量型字段最终值，按技能绑定的弹道数量词条追加固定值 */
@@ -554,10 +631,20 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (baseValue <= 0) {
             return baseValue;
         }
-        if (!hasSkillAffectedEntryId(skillRuntime, 9)) {
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'projectileCount');
+        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 9);
+        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return baseValue;
         }
-        return BattleAttributeResolver.resolveSkillFlatCountValue(this.buildAttributeEntryValueProvider(), baseValue, 9, true);
+
+        let finalValue = baseValue;
+        if (isAffectedByBaseAttr) {
+            finalValue = this.buildBaseOnlyFlatCountValue(baseValue, 9, 'addProjectileCount', 'addProjectileCountPct');
+        }
+        if (isAffectedByEntry) {
+            finalValue = this.buildEntryOnlyFlatCountValue(finalValue, 9);
+        }
+        return finalValue;
     }
 
     /** 计算技能持续时间最终值，按局外基础池与局内词条分层结算 */
@@ -565,10 +652,20 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (baseDuration <= 0) {
             return baseDuration;
         }
-        if (!hasSkillAffectedEntryId(skillRuntime, 7)) {
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'duration');
+        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 7);
+        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return baseDuration;
         }
-        return Math.max(0, BattleAttributeResolver.resolveSkillPercentScaleValue(this.buildAttributeEntryValueProvider(), baseDuration, 7, 'addDuration', 'addDurationPct', true));
+
+        let finalDuration = baseDuration;
+        if (isAffectedByBaseAttr) {
+            finalDuration = this.buildBaseOnlyPercentScaleValue(baseDuration, 7, 'addDuration', 'addDurationPct');
+        }
+        if (isAffectedByEntry) {
+            finalDuration = this.buildEntryOnlyPercentScaleValue(finalDuration, 7, 'addDuration', 'addDurationPct');
+        }
+        return Math.max(0, finalDuration);
     }
 
     /** 重置通用属性修正状态 */
@@ -591,6 +688,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
         this._skillRangeAddPercent = 0;
         this._coolDownReduce = 0;
         this._coolDownReducePercent = 0;
+        this._skillCooldownPercent = 0;
         this._durationAddValue = 0;
         this._durationAddPercent = 0;
         this._critRateAddValue = 0;
@@ -669,6 +767,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 叠加冷却缩减百分比 */
     public addCoolDownReducePercent(addPercent: number) {
         this._coolDownReducePercent += addPercent;
+    }
+
+    /** 叠加主动技能冷却百分比 */
+    public addSkillCooldownPercent(addPercent: number) {
+        this._skillCooldownPercent += addPercent;
     }
 
     /** 叠加持续时间固定值 */
@@ -826,6 +929,151 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 构建属性词条取值提供器 */
     protected buildAttributeEntryValueProvider(): BattleAttributeEntryValueProvider {
         return this._attributeEntryValueProvider;
+    }
+
+    /** 判断技能是否受指定基础属性影响 */
+    protected isSkillAffectedByBaseAttr(skillRuntime: SkillRuntime, statsKey: string) {
+        return hasSkillAffectedAttrKey(skillRuntime, statsKey);
+    }
+
+    /** 计算排除局内词条后的基础属性最终值 */
+    protected buildBaseOnlyPercentBonusValue(baseValue: number, entryId: number, addEffectKey: string, addPercentEffectKey: string) {
+        const totalAddValue = this.getTotalSkillEntryIndependentAddValue(addEffectKey);
+        const totalAddPercent = this.getTotalSkillEntryIndependentAddPercent(addPercentEffectKey);
+        const entryAddValue = this.getEntryEffectValue(entryId, addEffectKey);
+        const entryAddPercent = this.getEntryEffectValue(entryId, addPercentEffectKey);
+        return this._applyPercentBonus(
+            baseValue,
+            totalAddValue - entryAddValue,
+            totalAddPercent - entryAddPercent,
+        );
+    }
+
+    /** 计算仅由局内词条提供的百分比加成值 */
+    protected buildEntryOnlyPercentBonusValue(baseValue: number, entryId: number, addEffectKey: string, addPercentEffectKey: string) {
+        return this._applyPercentBonus(
+            baseValue,
+            this.getEntryEffectValue(entryId, addEffectKey),
+            this.getEntryEffectValue(entryId, addPercentEffectKey),
+        );
+    }
+
+    /** 计算排除局内词条后的目标值百分比修正结果 */
+    protected buildBaseOnlyPercentScaleValue(baseValue: number, entryId: number, addEffectKey: string, addPercentEffectKey: string) {
+        const totalAddValue = this.getTotalSkillEntryIndependentAddValue(addEffectKey);
+        const totalAddPercent = this.getTotalSkillEntryIndependentAddPercent(addPercentEffectKey);
+        const entryAddValue = this.getEntryEffectValue(entryId, addEffectKey);
+        const entryAddPercent = this.getEntryEffectValue(entryId, addPercentEffectKey);
+        return this._applyPercentBonus(
+            baseValue,
+            totalAddValue - entryAddValue,
+            totalAddPercent - entryAddPercent,
+        );
+    }
+
+    /** 计算仅由局内词条提供的目标值百分比修正结果 */
+    protected buildEntryOnlyPercentScaleValue(baseValue: number, entryId: number, addEffectKey: string, addPercentEffectKey: string) {
+        return this._applyPercentBonus(
+            baseValue,
+            this.getEntryEffectValue(entryId, addEffectKey),
+            this.getEntryEffectValue(entryId, addPercentEffectKey),
+        );
+    }
+
+    /** 计算排除局内词条后的冷却缩减结果 */
+    protected buildBaseOnlyCooldownScaleValue(
+        baseCooldown: number,
+        entryId: number,
+        includeCooldownReduce: boolean,
+        includeSkillCooldown: boolean,
+    ) {
+        let baseReducePercent = 0;
+        let baseFlatReduceValue = 0;
+        if (includeCooldownReduce) {
+            const entryReduceValue = this.getEntryEffectValue(entryId, 'addCooldownReduce');
+            const entryReducePercent = this.getEntryEffectValue(entryId, 'addCooldownReducePct');
+            baseReducePercent += this._coolDownReducePercent
+                + this._timedEffectModifiers.coolDownReduceAddPercent
+                - entryReducePercent;
+            baseFlatReduceValue += this._coolDownReduce
+                + this._timedEffectModifiers.coolDownReduceAddValue
+                - entryReduceValue;
+        }
+        if (includeSkillCooldown) {
+            baseReducePercent += this.skillCooldownPercent;
+        }
+        return baseCooldown
+            - baseFlatReduceValue
+            - baseCooldown * baseReducePercent / 100;
+    }
+
+    /** 计算仅由局内词条提供的冷却缩减结果 */
+    protected buildEntryOnlyCooldownScaleValue(baseCooldown: number, entryId: number) {
+        const reduceValue = this.getEntryEffectValue(entryId, 'addCooldownReduce');
+        const reducePercent = this.getEntryEffectValue(entryId, 'addCooldownReducePct');
+        return baseCooldown
+            - reduceValue
+            - baseCooldown * reducePercent / 100;
+    }
+
+    /** 计算排除局内词条后的数量型最终值 */
+    protected buildBaseOnlyFlatCountValue(baseValue: number, entryId: number, addEffectKey: string, addPercentEffectKey: string) {
+        const totalAddValue = this.getTotalSkillEntryIndependentAddValue(addEffectKey);
+        const totalAddPercent = this.getTotalSkillEntryIndependentAddPercent(addPercentEffectKey);
+        const entryAddValue = this.getEntryEffectValue(entryId, addEffectKey);
+        const entryAddPercent = this.getEntryEffectValue(entryId, addPercentEffectKey);
+        return this._applyIntegerPercentBonus(
+            baseValue,
+            totalAddValue - entryAddValue,
+            totalAddPercent - entryAddPercent,
+        );
+    }
+
+    /** 计算仅由局内词条提供的数量型最终值 */
+    protected buildEntryOnlyFlatCountValue(baseValue: number, entryId: number) {
+        const entryLevelValue = this.getEntryLevelValue(entryId);
+        if (entryLevelValue <= 0) {
+            return baseValue;
+        }
+        return baseValue + Math.floor(entryLevelValue);
+    }
+
+    /** 读取技能字段总固定加成值 */
+    protected getTotalSkillEntryIndependentAddValue(effectKey: string) {
+        switch (effectKey) {
+            case 'addAttack':
+                return this._attackAddValue + this._timedEffectModifiers.attackAddValue;
+            case 'addCritRate':
+                return this._critRateAddValue + this._timedEffectModifiers.critRateAddValue;
+            case 'addCritDamage':
+                return this._critDamageAddValue + this._timedEffectModifiers.critDamageAddValue;
+            case 'addSkillRange':
+                return this._skillRangeAddValue + this._timedEffectModifiers.skillRangeAddValue;
+            case 'addDuration':
+                return this._durationAddValue + this._timedEffectModifiers.durationAddValue;
+            case 'addProjectileCount':
+                return this._bulletNumAddValue + this._timedEffectModifiers.bulletNumAddValue;
+        }
+        throw new Error(`[BattleAttributeStats] 未处理的技能固定加成字段: effectKey=${effectKey}`);
+    }
+
+    /** 读取技能字段总百分比加成值 */
+    protected getTotalSkillEntryIndependentAddPercent(effectKey: string) {
+        switch (effectKey) {
+            case 'addAttackPct':
+                return this._attackAddPercent + this._timedEffectModifiers.attackAddPercent;
+            case 'addCritRatePct':
+                return this._critRateAddPercent + this._timedEffectModifiers.critRateAddPercent;
+            case 'addCritDamagePct':
+                return this._critDamageAddPercent + this._timedEffectModifiers.critDamageAddPercent;
+            case 'addSkillRangePct':
+                return this._skillRangeAddPercent + this._timedEffectModifiers.skillRangeAddPercent;
+            case 'addDurationPct':
+                return this._durationAddPercent + this._timedEffectModifiers.durationAddPercent;
+            case 'addProjectileCountPct':
+                return this._bulletNumAddPercent + this._timedEffectModifiers.bulletNumAddPercent;
+        }
+        throw new Error(`[BattleAttributeStats] 未处理的技能百分比加成字段: effectKey=${effectKey}`);
     }
 
 }

@@ -245,9 +245,9 @@
     "value": 0,
     "duration": 0
   },
-  "43": {
+  "42": {
     "name": "主动技能冷却（百分比）",
-    "effectKey": "addActiveSkillCooldownPct",
+    "effectKey": "addSkillCooldownPct",
     "value": 0,
     "duration": 0
   }

@@ -36,8 +36,17 @@ interface SkillRow {
     effectPrefab?: string;
     /** 技能受影响属性列表，使用 | 分隔 */
     affectedAttr?: string;
+    /** 技能受影响基础属性编号列表 */
+    affectedAttrs?: number[];
     /** 技能受影响词条编号列表 */
     affectedEntryIdList?: number[];
+}
+
+/** 基础属性定义表原始配置 */
+interface AttributeRow {
+    attributeId: number;
+    name: string;
+    statsKey: string;
 }
 
 /** 技能效果实例原始配置 */
@@ -151,6 +160,10 @@ export interface SkillRuntime {
     effectPrefab: string;
     /** 技能受影响属性位标记 */
     affectedAttrMask: SkillAffectAttribute;
+    /** 技能受影响基础属性编号列表 */
+    affectedAttrIdList: number[];
+    /** 技能受影响基础属性键列表 */
+    affectedAttrKeyList: string[];
     /** 技能受影响词条编号列表 */
     affectedEntryIdList: number[];
     triggerRuntime: SkillTriggerRuntime;
@@ -171,6 +184,43 @@ export function hasSkillAffectedEntryId(skillRuntime: SkillRuntime, entryId: num
     const safeEntryId = entryId | 0;
     for (let i = 0; i < skillRuntime.affectedEntryIdList.length; i++) {
         if ((skillRuntime.affectedEntryIdList[i] | 0) === safeEntryId) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** 判断技能是否不受任何基础属性影响 */
+export function hasSkillNoAffectedAttr(skillRuntime: SkillRuntime) {
+    return skillRuntime.affectedAttrIdList.length === 1 && (skillRuntime.affectedAttrIdList[0] | 0) === 0;
+}
+
+/** 判断技能是否受全部基础属性影响 */
+export function hasSkillAllAffectedAttr(skillRuntime: SkillRuntime) {
+    return skillRuntime.affectedAttrIdList.length === 1 && (skillRuntime.affectedAttrIdList[0] | 0) === 1;
+}
+
+/** 判断技能是否受指定基础属性编号影响 */
+export function hasSkillAffectedAttrId(skillRuntime: SkillRuntime, attributeId: number) {
+    const safeAttributeId = attributeId | 0;
+    if (hasSkillAllAffectedAttr(skillRuntime)) {
+        return true;
+    }
+    for (let i = 0; i < skillRuntime.affectedAttrIdList.length; i++) {
+        if ((skillRuntime.affectedAttrIdList[i] | 0) === safeAttributeId) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** 判断技能是否受指定基础属性键影响 */
+export function hasSkillAffectedAttrKey(skillRuntime: SkillRuntime, statsKey: string) {
+    if (hasSkillAllAffectedAttr(skillRuntime)) {
+        return true;
+    }
+    for (let i = 0; i < skillRuntime.affectedAttrKeyList.length; i++) {
+        if (skillRuntime.affectedAttrKeyList[i] === statsKey) {
             return true;
         }
     }
@@ -296,9 +346,11 @@ export class SkillRuntimeData {
         const castTable = this._dataConfig.getTable<Record<string, SkillCastRow>>('skillCastData');
         const castModeTable = this._dataConfig.getTable<Record<string, SkillCastModeRow>>('castModeData');
         const hitTable = this._dataConfig.getTable<Record<string, SkillHitRow>>('skillHitData');
+        const attributeTable = this._dataConfig.getTable<Record<string, AttributeRow>>('attributeData');
         const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
         const specialSkillRuntimeMap = this._specialSkillRuntimeData.specialSkillRuntimeMap;
         const skillEffectMapByGroupId = this.buildSkillEffectMapByGroupId(skillEffectTable, effectRuntimeMap);
+        const attributeStatsKeyMap = this.buildAttributeStatsKeyMap(attributeTable);
 
         this._skillCastRuntimeMap = this.buildSkillCastRuntimeMap(castTable);
         this._skillCastModeRuntimeMap = this.buildSkillCastModeRuntimeMap(castModeTable);
@@ -309,6 +361,7 @@ export class SkillRuntimeData {
             this._skillCastModeRuntimeMap,
             this._skillHitRuntimeMap,
             skillEffectMapByGroupId,
+            attributeStatsKeyMap,
             specialSkillRuntimeMap,
         );
     }
@@ -417,6 +470,7 @@ export class SkillRuntimeData {
         castModeRuntimeMap: Map<number, SkillCastModeRuntime>,
         hitRuntimeMap: Map<number, SkillHitRuntime>,
         skillEffectMapByGroupId: Map<number, SkillEffectLevelRuntime[]>,
+        attributeStatsKeyMap: Map<number, string>,
         specialSkillRuntimeMap: Map<number, unknown>,
     ) {
         const skillRuntimeMap: Map<number, SkillRuntime> = new Map();
@@ -443,6 +497,10 @@ export class SkillRuntimeData {
             const effectPrefab = this.readOptionalStringField(skillRow, 'effectPrefab', 'skillData', skillRowKey);
             /** 技能受影响属性位标记 */
             const affectedAttrMask = this.readOptionalSkillAffectAttributeField(skillRow, 'affectedAttr', 'skillData', skillRowKey);
+            /** 技能受影响基础属性编号列表 */
+            const affectedAttrIdList = this.readAffectedAttrIdList(skillRow, 'affectedAttrs', 'skillData', skillRowKey, skillId, attributeStatsKeyMap);
+            /** 技能受影响基础属性键列表 */
+            const affectedAttrKeyList = this.buildAffectedAttrKeyList(affectedAttrIdList, attributeStatsKeyMap);
             /** 技能受影响词条编号列表 */
             const affectedEntryIdList = this.readOptionalNumberArrayField(skillRow, 'affectedEntryIdList', 'skillData', skillRowKey);
 
@@ -502,6 +560,8 @@ export class SkillRuntimeData {
                 effectBundle: effectBundle,
                 effectPrefab: effectPrefab,
                 affectedAttrMask: affectedAttrMask,
+                affectedAttrIdList: affectedAttrIdList,
+                affectedAttrKeyList: affectedAttrKeyList,
                 affectedEntryIdList: affectedEntryIdList,
                 triggerRuntime: triggerRuntime,
                 targetRuntime: targetRuntime,
@@ -547,6 +607,34 @@ export class SkillRuntimeData {
             });
         }
         return skillEffectMapByGroupId;
+    }
+
+    /** 构建基础属性编号到属性键的索引 */
+    private buildAttributeStatsKeyMap(attributeTable: Record<string, AttributeRow>) {
+        /** 基础属性键索引 */
+        const attributeStatsKeyMap: Map<number, string> = new Map();
+        const attributeRowKeyList = Object.keys(attributeTable);
+        for (let i = 0; i < attributeRowKeyList.length; i++) {
+            const attributeRowKey = attributeRowKeyList[i];
+            const attributeRow = attributeTable[attributeRowKey];
+            const attributeId = this.readRequiredNumberField(attributeRow, 'attributeId', 'attributeData', attributeRowKey);
+            const statsKey = this.readRequiredStringField(attributeRow, 'statsKey', 'attributeData', attributeRowKey);
+            if (attributeStatsKeyMap.has(attributeId)) {
+                throw new Error(`[SkillRuntimeData] 基础属性编号重复: table=attributeData, row=${attributeRowKey}, attributeId=${attributeId}`);
+            }
+            attributeStatsKeyMap.set(attributeId, statsKey);
+        }
+
+        const noneStatsKey = attributeStatsKeyMap.get(0);
+        if (noneStatsKey !== 'none') {
+            throw new Error('[SkillRuntimeData] attributeData 缺少 attributeId=0 且 statsKey=none 的基础配置');
+        }
+
+        const allStatsKey = attributeStatsKeyMap.get(1);
+        if (allStatsKey !== 'all') {
+            throw new Error('[SkillRuntimeData] attributeData 缺少 attributeId=1 且 statsKey=all 的基础配置');
+        }
+        return attributeStatsKeyMap;
     }
 
     /** 读取允许尾部空格的必填数字字段 */
@@ -710,6 +798,104 @@ export class SkillRuntimeData {
             return numberList;
         }
         return [];
+    }
+
+    /** 读取技能受影响基础属性编号列表，缺失时按 [0] 处理 */
+    private readAffectedAttrIdList(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+        skillId: number,
+        attributeStatsKeyMap: Map<number, string>,
+    ) {
+        const rowRecord = row as { [key: string]: unknown };
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+
+            const rawValue = rowRecord[fieldKey];
+            if (rawValue === '' || rawValue === null || rawValue === undefined) {
+                return [0];
+            }
+            if (!Array.isArray(rawValue)) {
+                throw new Error(`[SkillRuntimeData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, skillId=${skillId}, value=${rawValue}`);
+            }
+            if (rawValue.length <= 0) {
+                return [0];
+            }
+
+            /** 基础属性编号列表 */
+            const attributeIdList: number[] = [];
+            /** 已出现的基础属性编号集合 */
+            const attributeIdSet: Set<number> = new Set();
+            for (let j = 0; j < rawValue.length; j++) {
+                const attributeId = this.parseRequiredNumber(rawValue[j], tableName, rowKey, false, `${fieldName}[${j}]`);
+                if (attributeIdSet.has(attributeId)) {
+                    throw new Error(`[SkillRuntimeData] 技能基础属性配置重复: table=${tableName}, row=${rowKey}, skillId=${skillId}, attributeId=${attributeId}`);
+                }
+                attributeIdSet.add(attributeId);
+                attributeIdList.push(attributeId);
+            }
+            this.validateAffectedAttrIdList(attributeIdList, tableName, rowKey, skillId, attributeStatsKeyMap);
+            return attributeIdList;
+        }
+        return [0];
+    }
+
+    /** 校验技能受影响基础属性编号列表是否合法 */
+    private validateAffectedAttrIdList(
+        attributeIdList: number[],
+        tableName: string,
+        rowKey: string,
+        skillId: number,
+        attributeStatsKeyMap: Map<number, string>,
+    ) {
+        if (attributeIdList.length <= 0) {
+            return;
+        }
+
+        let hasNone = false;
+        let hasAll = false;
+        for (let i = 0; i < attributeIdList.length; i++) {
+            const attributeId = attributeIdList[i] | 0;
+            if (attributeId === 0) {
+                hasNone = true;
+                continue;
+            }
+            if (attributeId === 1) {
+                hasAll = true;
+                continue;
+            }
+            if (!attributeStatsKeyMap.has(attributeId)) {
+                throw new Error(`[SkillRuntimeData] 技能基础属性编号不存在: table=${tableName}, row=${rowKey}, skillId=${skillId}, attributeId=${attributeId}`);
+            }
+        }
+
+        if (hasNone && attributeIdList.length > 1) {
+            throw new Error(`[SkillRuntimeData] 技能基础属性配置冲突，attributeId=0 不能与其他属性混用: table=${tableName}, row=${rowKey}, skillId=${skillId}`);
+        }
+        if (hasAll && attributeIdList.length > 1) {
+            throw new Error(`[SkillRuntimeData] 技能基础属性配置冲突，attributeId=1 不能与其他属性混用: table=${tableName}, row=${rowKey}, skillId=${skillId}`);
+        }
+    }
+
+    /** 构建技能受影响基础属性键列表 */
+    private buildAffectedAttrKeyList(attributeIdList: number[], attributeStatsKeyMap: Map<number, string>) {
+        /** 基础属性键列表 */
+        const affectedAttrKeyList: string[] = [];
+        for (let i = 0; i < attributeIdList.length; i++) {
+            const attributeId = attributeIdList[i] | 0;
+            const statsKey = attributeStatsKeyMap.get(attributeId);
+            if (statsKey === undefined) {
+                throw new Error(`[SkillRuntimeData] 技能基础属性键不存在: attributeId=${attributeId}`);
+            }
+            affectedAttrKeyList.push(statsKey);
+        }
+        return affectedAttrKeyList;
     }
 
     /** 读取可选等级数字字段，不存在时返回 0 */

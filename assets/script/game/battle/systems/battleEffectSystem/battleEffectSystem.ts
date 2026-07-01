@@ -194,6 +194,9 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addCooldownReducePct':
                 this.battleEffect.applyCooldownReducePercent(effectRuntime, targetNode);
                 return;
+            case 'addSkillCooldownPct':
+                this.battleEffect.applySkillCooldownPercent(effectRuntime, targetNode);
+                return;
             case 'addProjectileCountPct':
                 this.battleEffect.applyProjectileCountPercent(effectRuntime, targetNode);
                 return;
@@ -294,6 +297,7 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addSkillRangePct':
             case 'addDurationPct':
             case 'addCooldownReducePct':
+            case 'addSkillCooldownPct':
             case 'addProjectileCountPct':
             case 'addProjectileSpeedPct':
             case 'addExpGainPct':
@@ -407,6 +411,9 @@ export class BattleEffectSystem extends BaseWindow {
                 return;
             case 'addCooldownReducePct':
                 modifiers.coolDownReduceAddPercent += timedEffect.value;
+                return;
+            case 'addSkillCooldownPct':
+                modifiers.skillCooldownAddPercent += timedEffect.value;
                 return;
             case 'addProjectileCountPct':
                 modifiers.bulletNumAddPercent += timedEffect.value;
