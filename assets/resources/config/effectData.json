@@ -245,12 +245,6 @@
     "value": 0,
     "duration": 0
   },
-  "42": {
-    "name": "射击次数（百分比）",
-    "effectKey": "addShotCountPct",
-    "value": 0,
-    "duration": 0
-  },
   "43": {
     "name": "主动技能冷却（百分比）",
     "effectKey": "addActiveSkillCooldownPct",

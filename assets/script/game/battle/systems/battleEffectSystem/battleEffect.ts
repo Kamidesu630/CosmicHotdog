@@ -229,12 +229,6 @@ export class BattleEffect {
         attributeStats.addBulletNum(effectRuntime.value);
     }
 
-    /** 执行组内射击次数提升效果 */
-    public applyShotCount(effectRuntime: EffectRuntime, targetNode: Node) {
-        const attributeStats = this.getAttributeStats(targetNode);
-        attributeStats.addShotCount(effectRuntime.value);
-    }
-
     /** 执行飞弹速度提升效果 */
     public applyProjectileSpeed(effectRuntime: EffectRuntime, targetNode: Node) {
         const attributeStats = this.getAttributeStats(targetNode);
@@ -324,12 +318,6 @@ export class BattleEffect {
     public applyProjectileCountPercent(effectRuntime: EffectRuntime, targetNode: Node) {
         const attributeStats = this.getAttributeStats(targetNode);
         attributeStats.addBulletNumPercent(effectRuntime.value);
-    }
-
-    /** 执行组内射击次数提升百分比效果 */
-    public applyShotCountPercent(effectRuntime: EffectRuntime, targetNode: Node) {
-        const attributeStats = this.getAttributeStats(targetNode);
-        attributeStats.addShotCountPercent(effectRuntime.value);
     }
 
     /** 执行飞弹速度提升百分比效果 */

@@ -152,9 +152,6 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addProjectileCount':
                 this.battleEffect.applyProjectileCount(effectRuntime, targetNode);
                 return;
-            case 'addShotCount':
-                this.battleEffect.applyShotCount(effectRuntime, targetNode);
-                return;
             case 'addProjectileSpeed':
                 this.battleEffect.applyProjectileSpeed(effectRuntime, targetNode);
                 return;
@@ -199,9 +196,6 @@ export class BattleEffectSystem extends BaseWindow {
                 return;
             case 'addProjectileCountPct':
                 this.battleEffect.applyProjectileCountPercent(effectRuntime, targetNode);
-                return;
-            case 'addShotCountPct':
-                this.battleEffect.applyShotCountPercent(effectRuntime, targetNode);
                 return;
             case 'addProjectileSpeedPct':
                 this.battleEffect.applyProjectileSpeedPercent(effectRuntime, targetNode);
@@ -286,7 +280,6 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addDuration':
             case 'addCooldownReduce':
             case 'addProjectileCount':
-            case 'addShotCount':
             case 'addProjectileSpeed':
             case 'addExpGain':
             case 'addPickupRange':
@@ -302,7 +295,6 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addDurationPct':
             case 'addCooldownReducePct':
             case 'addProjectileCountPct':
-            case 'addShotCountPct':
             case 'addProjectileSpeedPct':
             case 'addExpGainPct':
             case 'addPickupRangePct':
@@ -374,9 +366,6 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addProjectileCount':
                 modifiers.bulletNumAddValue += timedEffect.value;
                 return;
-            case 'addShotCount':
-                modifiers.shotCountAddValue += timedEffect.value;
-                return;
             case 'addProjectileSpeed':
                 modifiers.projectileSpeedAddValue += timedEffect.value;
                 return;
@@ -421,9 +410,6 @@ export class BattleEffectSystem extends BaseWindow {
                 return;
             case 'addProjectileCountPct':
                 modifiers.bulletNumAddPercent += timedEffect.value;
-                return;
-            case 'addShotCountPct':
-                modifiers.shotCountAddPercent += timedEffect.value;
                 return;
             case 'addProjectileSpeedPct':
                 modifiers.projectileSpeedAddPercent += timedEffect.value;
