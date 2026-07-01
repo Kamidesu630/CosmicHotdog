@@ -173,7 +173,10 @@ export class UnitStats extends BattleAttributeStats {
     /** 生成死亡掉落 */
     private async spawnDeathDrops() {
         /** 当前单位掉落池编号 */
-        const dropPoolId = this.unitController.unitData.dropPoolId;
+        const dropPoolId = Number(this.unitController.unitData.dropPoolId);
+        if (!Number.isFinite(dropPoolId)) {
+            throw new Error(`[UnitStats] 单位掉落池编号非法: unit=${this.unitController.unitData.name}, dropPoolId=${this.unitController.unitData.dropPoolId}`);
+        }
         if (dropPoolId <= 0) {
             return;
         }
