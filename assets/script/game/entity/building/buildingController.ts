@@ -3,6 +3,7 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { HospitalBuilding } from './hospitalBuilding';
 import { TurretBuilding } from './turretBuilding';
+import { CapturePointBuilding } from './capturePointBuilding';
 import { BuildingMarker } from './buildingMarker';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 const { ccclass } = _decorator;
@@ -71,6 +72,22 @@ export class BuildingData {
     public useBulletId: number;
     /** 子弹散射角度 */
     public angle: number;
+    /** 占点圈半径 */
+    public ring: number;
+    /** 占点完成所需时长（秒） */
+    public captureDuration: number;
+    /** 是否不可被攻击索敌 */
+    public invulnerable: boolean;
+}
+
+/**
+ * 地图掉落实例生命周期控制器
+ */
+export interface BuildingMapDropLifeController {
+    /** 暂停当前实例回收计时 */
+    pauseRecycleTimer(): void;
+    /** 立即结束当前实例并执行回收 */
+    finishRecycle(): void;
 }
 
 /**
@@ -83,6 +100,8 @@ export interface BuildingInitParams {
     buildingId: number;
     /** 寻路静态占地来源ID列表 */
     staticBlockSourceIdList: string[];
+    /** 地图掉落实例生命周期控制器 */
+    mapDropLifeController?: BuildingMapDropLifeController;
 }
 
 @ccclass('BuildingController')
@@ -99,6 +118,8 @@ export class BuildingController extends BaseWindow {
     public buildingMarker: BuildingMarker = null;
     /** 寻路静态占地来源ID列表 */
     public staticBlockSourceIdList: string[] = [];
+    /** 地图掉落实例生命周期控制器 */
+    public mapDropLifeController: BuildingMapDropLifeController = null;
     /** 是否已清理建筑占地 */
     private _hasClearedStaticBlock: boolean = false;
     /** 建筑单位编号 */
@@ -132,10 +153,12 @@ export class BuildingController extends BaseWindow {
         this.buildingId = buildingId;
         this.buildingMarker = data.marker;
         this.staticBlockSourceIdList = data.staticBlockSourceIdList;
+        this.mapDropLifeController = data.mapDropLifeController || null;
         this.buildingData = {
             ...buildingData,
             buildingType: buildingData.type as BuildingType,
         };
+        /** 建筑恢复注册到全局单位系统；不可被攻击索敌由 invulnerable 配置统一控制 */
         this._registerBuildingUnit();
         this._initByType();
     }
@@ -148,6 +171,10 @@ export class BuildingController extends BaseWindow {
 
             case BuildingType.TURRET:
                 this.node.addComponent(TurretBuilding).initUI(this);
+                break;
+
+            case BuildingType.TRIGGER:
+                this.node.addComponent(CapturePointBuilding).initUI(this);
                 break;
 
             default:
@@ -197,5 +224,4 @@ export class BuildingController extends BaseWindow {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this._unitId = 0;
     }
-
 } 

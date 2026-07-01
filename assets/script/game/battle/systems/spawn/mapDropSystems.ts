@@ -4,7 +4,12 @@ import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import type { UnitInitData } from '../../../entity/unit/unitController';
 import { UnitController } from '../../../entity/unit/unitController';
-import { BuildingController, type BuildingData, type BuildingInitParams } from '../../../entity/building/buildingController';
+import {
+    BuildingController,
+    type BuildingData,
+    type BuildingInitParams,
+    type BuildingMapDropLifeController,
+} from '../../../entity/building/buildingController';
 import { MapDropData, MapDropStageRuntime, MapDropUnitRuntime, MapDropWaveRuntime } from './mapDropData';
 const { ccclass } = _decorator;
 
@@ -31,10 +36,12 @@ interface ActiveMapDropWaveState {
 
 /** 存活中的地图掉落实例 */
 interface ActiveMapDropUnitLife {
-    /** 单位运行时编号 */
-    unitId: number;
+    /** 当前实例节点 */
+    node: Node;
     /** 到期时间 */
     expireTime: number;
+    /** 是否暂停回收计时 */
+    isRecyclePaused: boolean;
 }
 
 @ccclass('MapDropSystems')
@@ -352,9 +359,11 @@ export class MapDropSystems extends BaseWindow {
         unitNode.setWorldPosition(spawnWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
 
-        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(unitNode);
-        if (unitRuntime === null) {
-            throw new Error(`[MapDropSystems] 地图掉落对象注册失败: spawnId=${unitSpawnRuntime.unitId}`);
+        if (!this.isBuildingSpawnId(unitSpawnRuntime.unitId)) {
+            const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(unitNode);
+            if (unitRuntime === null) {
+                throw new Error(`[MapDropSystems] 地图掉落对象注册失败: spawnId=${unitSpawnRuntime.unitId}`);
+            }
         }
 
         if (unitSpawnRuntime.poolDuration <= 0) {
@@ -362,13 +371,17 @@ export class MapDropSystems extends BaseWindow {
         }
 
         this.activeUnitLifeList.push({
-            unitId: unitRuntime.unitId,
+            node: unitNode,
             expireTime: this.elapsedBattleTime + unitSpawnRuntime.poolDuration,
+            isRecyclePaused: false,
         });
     }
 
     /** 生成地图掉落对象 */
-    private async spawnMapDropNode(spawnId: number, spawnWorldPosition: Vec3) {
+    private async spawnMapDropNode(
+        spawnId: number,
+        spawnWorldPosition: Vec3,
+    ) {
         if (this.isBuildingSpawnId(spawnId)) {
             return await this.spawnMapDropBuildingNode(spawnId, spawnWorldPosition);
         }
@@ -394,7 +407,10 @@ export class MapDropSystems extends BaseWindow {
     }
 
     /** 生成地图掉落建筑对象 */
-    private async spawnMapDropBuildingNode(buildingId: number, spawnWorldPosition: Vec3) {
+    private async spawnMapDropBuildingNode(
+        buildingId: number,
+        spawnWorldPosition: Vec3,
+    ) {
         const buildingData = this._buildingAllData[String(buildingId)];
         if (!buildingData) {
             throw new Error(`[MapDropSystems] 生成建筑不存在: buildingId=${buildingId}`);
@@ -410,11 +426,13 @@ export class MapDropSystems extends BaseWindow {
         app.combatData.worldRoot.entityRoot.addChild(buildingNode);
         buildingNode.setWorldPosition(spawnWorldPosition);
 
+        const mapDropLifeController = this.createMapDropLifeController(buildingNode);
         const buildingController = buildingNode.addComponent(BuildingController);
         const initParams: BuildingInitParams = {
             marker: null,
             buildingId: buildingId,
             staticBlockSourceIdList: [],
+            mapDropLifeController: mapDropLifeController,
         };
         buildingController.initUI(initParams);
         return buildingNode;
@@ -424,23 +442,15 @@ export class MapDropSystems extends BaseWindow {
     private recycleExpiredUnits() {
         for (let i = this.activeUnitLifeList.length - 1; i >= 0; i--) {
             const unitLife = this.activeUnitLifeList[i];
+            if (unitLife.isRecyclePaused) {
+                continue;
+            }
             if (unitLife.expireTime > this.elapsedBattleTime) {
                 continue;
             }
 
-            const unitRuntime = app.combatData.unitRegistrySystem.getUnit(unitLife.unitId);
-            if (unitRuntime) {
-                const controller = unitRuntime.controller;
-                if (controller instanceof UnitController) {
-                    controller.recycle();
-                } else if (controller instanceof BuildingController) {
-                    controller.destroyBuilding();
-                } else {
-                    throw new Error(`[MapDropSystems] 未支持的地图掉落回收类型: unitId=${unitLife.unitId}`);
-                }
-            }
-
             this.activeUnitLifeList.splice(i, 1);
+            this.recycleMapDropRuntimeByNode(unitLife.node);
         }
     }
 
@@ -489,5 +499,76 @@ export class MapDropSystems extends BaseWindow {
             app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
             this._isPauseListenerRegistered = false;
         }
+    }
+
+    /** 创建地图掉落实例生命周期控制器 */
+    private createMapDropLifeController(targetNode: Node): BuildingMapDropLifeController {
+        return {
+            pauseRecycleTimer: () => {
+                this.pauseMapDropRecycleTimerByNode(targetNode);
+            },
+            finishRecycle: () => {
+                this.finishMapDropLifeByNode(targetNode);
+            },
+        };
+    }
+
+    /** 按节点暂停地图掉落实例回收计时 */
+    private pauseMapDropRecycleTimerByNode(targetNode: Node) {
+        const unitLife = this.findActiveUnitLifeByNode(targetNode);
+        if (unitLife === null) {
+            return;
+        }
+
+        unitLife.isRecyclePaused = true;
+    }
+
+    /** 按节点结束地图掉落实例生命周期 */
+    private finishMapDropLifeByNode(targetNode: Node) {
+        this.removeActiveUnitLifeByNode(targetNode);
+        this.recycleMapDropRuntimeByNode(targetNode);
+    }
+
+    /** 按节点查找存活实例 */
+    private findActiveUnitLifeByNode(targetNode: Node) {
+        for (let i = 0; i < this.activeUnitLifeList.length; i++) {
+            const unitLife = this.activeUnitLifeList[i];
+            if (unitLife.node !== targetNode) {
+                continue;
+            }
+            return unitLife;
+        }
+        return null;
+    }
+
+    /** 按节点移除存活实例记录 */
+    private removeActiveUnitLifeByNode(targetNode: Node) {
+        for (let i = this.activeUnitLifeList.length - 1; i >= 0; i--) {
+            if (this.activeUnitLifeList[i].node !== targetNode) {
+                continue;
+            }
+            this.activeUnitLifeList.splice(i, 1);
+            return;
+        }
+    }
+
+    /** 按节点执行地图掉落实例回收 */
+    private recycleMapDropRuntimeByNode(targetNode: Node) {
+        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (unitRuntime !== null) {
+            const controller = unitRuntime.controller;
+            if (controller instanceof UnitController) {
+                controller.recycle();
+                return;
+            }
+        }
+
+        const buildingController = targetNode.getComponent(BuildingController);
+        if (buildingController !== null) {
+            buildingController.destroyBuilding();
+            return;
+        }
+
+        throw new Error(`[MapDropSystems] 未支持的地图掉落回收类型: node=${targetNode.name}`);
     }
 }

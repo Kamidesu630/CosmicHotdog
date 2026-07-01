@@ -13,7 +13,8 @@
     "attackInterval": 0,
     "bulletNum": 0,
     "useBulletId": 0,
-    "angle": 0
+    "angle": 0,
+    "invulnerable": false
   },
   "1002": {
     "name": "防御塔",
@@ -28,7 +29,8 @@
     "attackInterval": 1,
     "bulletNum": 5,
     "useBulletId": 1,
-    "angle": 6
+    "angle": 6,
+    "invulnerable": false
   },
   "1099": {
     "name": "占点圈",
@@ -36,7 +38,6 @@
     "prefab": "prefab/ringBuilding",
     "type": 99,
     "maxHp": 9999,
-    "ring": 100,
     "attack": 0,
     "critRate": 0,
     "critDamage": 0,
@@ -44,6 +45,9 @@
     "attackInterval": 0,
     "bulletNum": 0,
     "useBulletId": 0,
-    "angle": 0
+    "angle": 0,
+    "ring": 100,
+    "captureDuration": 10,
+    "invulnerable": true
   }
 }

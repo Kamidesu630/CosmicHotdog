@@ -291,6 +291,10 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
+            if (!this._isRuntimeTargetable(targetRuntime)) {
+                continue;
+            }
+
             if (targetRuntime.campId === selfRuntime.campId) {
                 continue;
             }
@@ -330,6 +334,10 @@ export class UnitRegistrySystem extends BaseWindow {
 
         const runtimeIterator = this._unitMap.values();
         for (const targetRuntime of runtimeIterator) {
+            if (!this._isRuntimeTargetable(targetRuntime)) {
+                continue;
+            }
+
             if (targetRuntime.campId === selfCampId) {
                 continue;
             }
@@ -368,6 +376,10 @@ export class UnitRegistrySystem extends BaseWindow {
 
         const runtimeIterator = this._unitMap.values();
         for (const targetRuntime of runtimeIterator) {
+            if (!this._isRuntimeTargetable(targetRuntime)) {
+                continue;
+            }
+
             if (targetRuntime.campId === bulletCampId) {
                 continue;
             }
@@ -404,6 +416,10 @@ export class UnitRegistrySystem extends BaseWindow {
 
         const runtimeIterator = this._unitMap.values();
         for (const targetRuntime of runtimeIterator) {
+            if (!this._isRuntimeTargetable(targetRuntime)) {
+                continue;
+            }
+
             if (targetRuntime.campId === bulletCampId) {
                 continue;
             }
@@ -474,6 +490,10 @@ export class UnitRegistrySystem extends BaseWindow {
 
         const runtimeIterator = this._unitMap.values();
         for (const targetRuntime of runtimeIterator) {
+            if (!this._isRuntimeTargetable(targetRuntime)) {
+                continue;
+            }
+
             if (targetRuntime.campId === bulletCampId) {
                 continue;
             }
@@ -560,5 +580,24 @@ export class UnitRegistrySystem extends BaseWindow {
             this._unitTypeMap.set(unitType, bucket);
         }
         return bucket;
+    }
+
+    /**
+     * 判断运行时目标是否允许参与索敌与受击判定
+     * 规则：
+     * - 节点未激活时不可参与；
+     * - 建筑配置 invulnerable=true 时，不允许被索敌或命中；
+     */
+    private _isRuntimeTargetable(targetRuntime: BattleUnitRuntime) {
+        if (!targetRuntime.node.active) {
+            return false;
+        }
+
+        const controller = targetRuntime.controller as { buildingData?: { invulnerable?: unknown } };
+        if (controller.buildingData) {
+            return controller.buildingData.invulnerable !== true;
+        }
+
+        return true;
     }
 }
