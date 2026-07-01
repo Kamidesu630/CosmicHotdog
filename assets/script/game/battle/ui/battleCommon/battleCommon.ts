@@ -1,4 +1,4 @@
-import { _decorator, Animation } from 'cc';
+import { _decorator, Animation, Sprite } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -41,6 +41,9 @@ export class BattleCommon extends BaseWindow {
     /** 闪红动画组件 */
     private _hitRedAnim: Animation = null;
 
+    /** 占领进度条填充精灵 */
+    private _captureProgressSprite: Sprite = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -55,6 +58,7 @@ export class BattleCommon extends BaseWindow {
         this.views['waringTime'] = null;
         this.views['stopBtn'] = null;
         this.views['hitRed'] = null;
+        this.views['captureBar'] = null;
 
         this.views['Button'] = null;
     }
@@ -77,6 +81,9 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
         app.notification.on(AppEventType.UPDATE_HP_LOW_EVENT, this.playOrCloseHitFlashRed, this);
+        app.notification.on(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
+        app.notification.on(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
+        app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['Button'], this.victory,true);
@@ -99,6 +106,8 @@ export class BattleCommon extends BaseWindow {
         this._expPanel.init(experience, nextLevelExp, level);
         this._timerPanel.init();
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
+        this._captureProgressSprite = this.views['captureBar'].getChildByName('bar').getComponent(Sprite);
+        this.hideCaptureProgressBar();
     }
 
     /**初始化状态栏图标*/
@@ -149,6 +158,9 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.off(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
         app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
+        app.notification.off(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
+        app.notification.off(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
+        app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -244,5 +256,26 @@ export class BattleCommon extends BaseWindow {
             this.views['hitRed'].active = false;
             this._hitRedAnim.stop();
         }
+    }
+
+    /** 显示占领进度条 */
+    private showCaptureProgressBar() {
+        this.views['captureBar'].active = true;
+        this._captureProgressSprite.fillRange = 0;
+    }
+
+    /** 更新占领进度条 */
+    private updateCaptureProgressBar(progress: number) {
+        this.views['captureBar'].active = true;
+        this._captureProgressSprite.fillRange = Math.max(0, Math.min(1, progress));
+    }
+
+    /** 隐藏占领进度条 */
+    private hideCaptureProgressBar() {
+        this.views['captureBar'].active = false;
+        if (this._captureProgressSprite === null) {
+            return;
+        }
+        this._captureProgressSprite.fillRange = 0;
     }
 }

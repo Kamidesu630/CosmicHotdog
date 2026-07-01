@@ -423,7 +423,7 @@ export class MapDropSystems extends BaseWindow {
             String(buildingData.bundle),
         );
         const buildingNode = instantiate(buildingPrefab);
-        app.combatData.worldRoot.entityRoot.addChild(buildingNode);
+        app.combatData.worldRoot.mapRoot.addChild(buildingNode);
         buildingNode.setWorldPosition(spawnWorldPosition);
 
         const mapDropLifeController = this.createMapDropLifeController(buildingNode);

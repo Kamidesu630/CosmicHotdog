@@ -101,9 +101,14 @@ export class CapturePointBuilding extends BaseWindow {
             if (this.buildingController.mapDropLifeController !== null) {
                 this.buildingController.mapDropLifeController.pauseRecycleTimer();
             }
+            app.notification.emit(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT);
         }
 
         this._captureElapsedTime += dt;
+        app.notification.emit(
+            AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT,
+            this._captureElapsedTime / this._captureDuration,
+        );
         if (this._captureElapsedTime < this._captureDuration) {
             return;
         }
@@ -117,6 +122,7 @@ export class CapturePointBuilding extends BaseWindow {
             return;
         }
         this._isFinished = true;
+        app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT);
 
         if (isSuccess) {
             app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT);

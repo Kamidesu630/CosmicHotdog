@@ -79,6 +79,12 @@ export enum AppEventType {
     UPDATE_HERO_PROFILE_EVENT = "UPDATE_HERO_PROFILE_EVENT",
     /**更新任务进度显示*/
     UPDATE_TASK_PROGRESS_EVENT = "UPDATE_TASK_PROGRESS_EVENT",
+    /**显示占领进度条*/
+    SHOW_CAPTURE_PROGRESS_EVENT = "SHOW_CAPTURE_PROGRESS_EVENT",
+    /**更新占领进度条*/
+    UPDATE_CAPTURE_PROGRESS_EVENT = "UPDATE_CAPTURE_PROGRESS_EVENT",
+    /**隐藏占领进度条*/
+    HIDE_CAPTURE_PROGRESS_EVENT = "HIDE_CAPTURE_PROGRESS_EVENT",
 
     //=======================局内通知===============================
     /**更新玩家经验*/
