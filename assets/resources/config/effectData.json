@@ -250,5 +250,11 @@
     "effectKey": "addShotCountPct",
     "value": 0,
     "duration": 0
+  },
+  "43": {
+    "name": "主动技能冷却（百分比）",
+    "effectKey": "addActiveSkillCooldownPct",
+    "value": 0,
+    "duration": 0
   }
 }
