@@ -4,7 +4,7 @@
     "wave": 1,
     "startTime": 10,
     "pool": [
-      1,
+      4,
       1099
     ],
     "count": [
@@ -25,7 +25,7 @@
     "wave": 2,
     "startTime": 30,
     "pool": [
-      1,
+      4,
       1099
     ],
     "count": [
@@ -46,7 +46,7 @@
     "wave": 3,
     "startTime": 50,
     "pool": [
-      1,
+      4,
       1099
     ],
     "count": [
@@ -67,7 +67,7 @@
     "wave": 4,
     "startTime": 70,
     "pool": [
-      1
+      4
     ],
     "count": [
       1
@@ -84,7 +84,7 @@
     "wave": 5,
     "startTime": 90,
     "pool": [
-      1
+      4
     ],
     "count": [
       1
@@ -101,7 +101,7 @@
     "wave": 6,
     "startTime": 110,
     "pool": [
-      1
+      4
     ],
     "count": [
       1
@@ -118,7 +118,7 @@
     "wave": 7,
     "startTime": 130,
     "pool": [
-      1
+      4
     ],
     "count": [
       1
@@ -135,7 +135,7 @@
     "wave": 8,
     "startTime": 150,
     "pool": [
-      1
+      4
     ],
     "count": [
       1
