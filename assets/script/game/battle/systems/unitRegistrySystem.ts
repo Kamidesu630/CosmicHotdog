@@ -587,6 +587,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * 规则：
      * - 节点未激活时不可参与；
      * - 建筑配置 invulnerable=true 时，不允许被索敌或命中；
+     * - 建筑未配置 invulnerable 或 invulnerable=false 时，允许参与索敌与命中；
      */
     private _isRuntimeTargetable(targetRuntime: BattleUnitRuntime) {
         if (!targetRuntime.node.active) {
