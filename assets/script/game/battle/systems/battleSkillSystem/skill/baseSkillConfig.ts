@@ -19,6 +19,9 @@ export abstract class BaseSkillConfig extends BaseWindow {
     /** 绑定战斗帧计时器 */
     public bindBattleFrameTimer?(timer: BattleFrameTimer): void;
 
+    /** 当前技能是否完全由脚本自身管理自动释放循环 */
+    public isSelfManagedAutoSkill?(): boolean;
+
     /** 技能来源注册后的常驻表现入口 */
     public onSkillSourceRegistered?(
         skillSource: BattleSkillSourceRuntime,

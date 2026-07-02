@@ -269,10 +269,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 技能来源注册后，触发技能脚本常驻表现 */
     private invokeSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = this.getProjectileSkillConfig(skillSource);
-        if (skillConfig === null) {
-            return;
-        }
+        const skillConfig = skillSource.skillConfig;
         if (skillConfig.onSkillSourceRegistered === undefined) {
             return;
         }
@@ -287,10 +284,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 技能来源注销前，触发技能脚本常驻表现清理 */
     private invokeSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = this.getProjectileSkillConfig(skillSource);
-        if (skillConfig === null) {
-            return;
-        }
+        const skillConfig = skillSource.skillConfig;
         if (skillConfig.onSkillSourceUnregistered === undefined) {
             return;
         }
@@ -300,10 +294,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 判断技能注册后是否应该先进入冷却 */
     private shouldSkillStartCooldownOnRegister(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = this.getProjectileSkillConfig(skillSource);
-        if (skillConfig === null) {
-            return false;
-        }
+        const skillConfig = skillSource.skillConfig;
         if (skillConfig.shouldStartCooldownOnRegister === undefined) {
             return false;
         }
@@ -312,10 +303,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 判断投射物技能在无目标时是否允许继续释放 */
     private canProjectileCastWithoutTarget(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = this.getProjectileSkillConfig(skillSource);
-        if (skillConfig === null) {
-            return true;
-        }
+        const skillConfig = skillSource.skillConfig;
         if (skillConfig.canCastWithoutTarget === undefined) {
             return true;
         }

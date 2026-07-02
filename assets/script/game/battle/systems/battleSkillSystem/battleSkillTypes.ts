@@ -84,8 +84,8 @@ export interface BattleSkillPrefabConfigPreview {
     desc: string;
     isUpgrade: boolean;
     castMode: string;
-    targetRelation: string;
     bundleName: string;
+    targetRelation?: string;
     [key: string]: unknown;
 }
 

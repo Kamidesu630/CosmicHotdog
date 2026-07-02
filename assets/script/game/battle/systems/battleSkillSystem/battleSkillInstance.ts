@@ -133,6 +133,9 @@ export class BattleSkillInstance {
 
     /** 注册后初始化首个可释放状态 */
     public initializeOnRegistered(shouldStartCooldownOnRegister: boolean) {
+        if (this.isSelfManagedAutoSkill()) {
+            return;
+        }
         if (readSkillCastMode(this._runtime.skillPreview) === BattleSkillCastMode.PASSIVE) {
             this._runtime.triggerState.readyCastCount = 1;
             void this.castReadySkill();
@@ -156,6 +159,9 @@ export class BattleSkillInstance {
 
     /** 按帧推进当前技能实例 */
     public update(deltaTime: number) {
+        if (this.isSelfManagedAutoSkill()) {
+            return;
+        }
         this.syncActiveSkillCooldown();
         this._skillTriggerResolver.updateTriggerState(this._runtime, deltaTime, this.readSkillTriggerValue());
         if (readSkillCastMode(this._runtime.skillPreview) !== BattleSkillCastMode.AUTO) {
@@ -172,6 +178,9 @@ export class BattleSkillInstance {
 
     /** 通知实例累计击杀 */
     public notifyEnemyKilled(addCount: number) {
+        if (this.isSelfManagedAutoSkill()) {
+            return;
+        }
         this._skillTriggerResolver.notifyEnemyKilled(this._runtime, addCount, this.readSkillTriggerValue());
     }
 
@@ -315,6 +324,14 @@ export class BattleSkillInstance {
     /** 判断当前技能是否走通用投射物执行链 */
     private hasProjectileCast() {
         return this._runtime.skillConfig.buildProjectileResult !== undefined;
+    }
+
+    /** 判断当前技能是否由脚本自身管理自动循环 */
+    private isSelfManagedAutoSkill() {
+        if (this._runtime.skillConfig.isSelfManagedAutoSkill === undefined) {
+            return false;
+        }
+        return this._runtime.skillConfig.isSelfManagedAutoSkill();
     }
 
     /** 构建默认触发状态 */

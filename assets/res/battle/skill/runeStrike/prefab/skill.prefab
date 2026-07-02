@@ -111,7 +111,7 @@
       "__expectedType__": "cc.Prefab"
     },
     "configHitEffectPrefab": {
-      "__uuid__": "06afd484-e655-4270-8d22-373bebb5ea17",
+      "__uuid__": "a9fb4346-9c04-4305-9239-ef71ba255e5f",
       "__expectedType__": "cc.Prefab"
     },
     "configAffectedAttrIdList": [
@@ -148,6 +148,11 @@
     ],
     "configProjectileInterval": 0.05,
     "configWaveInterval": 0.1,
+    "configProjectileFlySpeed": 750,
+    "configProjectileFlyDistance": 1500,
+    "configProjectileHitRadius": 20,
+    "configProjectileWarmCount": 8,
+    "configHitEffectWarmCount": 8,
     "_id": ""
   },
   {
