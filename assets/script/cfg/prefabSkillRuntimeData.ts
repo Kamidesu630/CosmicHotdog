@@ -155,6 +155,14 @@ interface NewSkillRow {
     iconPath?: string;
 }
 
+/** 基础属性配置行 */
+interface AttributeRow {
+    /** 属性编号 */
+    attributeId?: number;
+    /** 属性结算键 */
+    statsKey?: string;
+}
+
 /** prefab 技能定义运行时 */
 export interface PrefabSkillDefinitionRuntime {
     /** 技能编号 */
@@ -279,6 +287,7 @@ export class PrefabSkillRuntimeData {
         const iconBundle = this.readOptionalStringField(skillRow, 'iconBundle');
         const iconPath = this.readOptionalStringField(skillRow, 'iconPath');
         const finalIconBundle = iconBundle.length > 0 ? iconBundle : prefabBundle;
+        const affectedAttrKeyList = this.buildAffectedAttrKeyList(skillId, scriptPreview);
         return {
             ...scriptPreview,
             skillId: skillId,
@@ -286,7 +295,63 @@ export class PrefabSkillRuntimeData {
             iconPath: iconPath,
             bundleName: finalIconBundle,
             iconBundle: finalIconBundle,
+            affectedAttrKeyList: affectedAttrKeyList,
         };
+    }
+
+    /** 构建技能受影响基础属性结算键列表 */
+    private buildAffectedAttrKeyList(
+        skillId: number,
+        scriptPreview: BattleSkillPrefabConfigPreview,
+    ) {
+        const rawAffectedAttrIdList = scriptPreview['affectedAttrIdList'];
+        if (rawAffectedAttrIdList === undefined || rawAffectedAttrIdList === null) {
+            return [];
+        }
+        if (!Array.isArray(rawAffectedAttrIdList)) {
+            throw new Error(`[PrefabSkillRuntimeData] 技能受影响基础属性字段非法: skillId=${skillId}`);
+        }
+
+        /** 技能受影响基础属性编号列表 */
+        const affectedAttrIdList: number[] = new Array<number>(rawAffectedAttrIdList.length);
+        for (let i = 0; i < rawAffectedAttrIdList.length; i++) {
+            const attrId = Number(rawAffectedAttrIdList[i]);
+            if (!Number.isFinite(attrId)) {
+                throw new Error(`[PrefabSkillRuntimeData] 技能受影响基础属性编号非法: skillId=${skillId}, index=${i}, value=${rawAffectedAttrIdList[i]}`);
+            }
+            affectedAttrIdList[i] = attrId | 0;
+        }
+
+        /** 基础属性配置表 */
+        const attributeTable = this._dataConfig.getTable<Record<string, AttributeRow>>('attributeData');
+        /** 属性编号到结算键的映射 */
+        const attrKeyByIdMap: Map<number, string> = new Map();
+        const attributeRowKeyList = Object.keys(attributeTable);
+        for (let i = 0; i < attributeRowKeyList.length; i++) {
+            const rowKey = attributeRowKeyList[i];
+            const row = attributeTable[rowKey];
+            const attributeId = Number(row.attributeId);
+            if (!Number.isFinite(attributeId)) {
+                throw new Error(`[PrefabSkillRuntimeData] attributeData 属性编号非法: row=${rowKey}, attributeId=${row.attributeId}`);
+            }
+            const statsKey = String(row.statsKey).trim();
+            if (statsKey.length <= 0) {
+                throw new Error(`[PrefabSkillRuntimeData] attributeData 结算键为空: row=${rowKey}, attributeId=${attributeId}`);
+            }
+            attrKeyByIdMap.set(attributeId | 0, statsKey);
+        }
+
+        /** 技能受影响基础属性结算键列表 */
+        const affectedAttrKeyList: string[] = [];
+        for (let i = 0; i < affectedAttrIdList.length; i++) {
+            const attrId = affectedAttrIdList[i];
+            const statsKey = attrKeyByIdMap.get(attrId);
+            if (statsKey === undefined) {
+                throw new Error(`[PrefabSkillRuntimeData] attributeData 缺少技能受影响基础属性映射: skillId=${skillId}, attributeId=${attrId}`);
+            }
+            affectedAttrKeyList.push(statsKey);
+        }
+        return affectedAttrKeyList;
     }
 
     /** 查找技能配置脚本 */

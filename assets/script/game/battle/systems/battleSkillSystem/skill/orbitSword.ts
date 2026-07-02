@@ -93,6 +93,9 @@ export class OrbitSword extends BaseAutoSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
+    /** 当前是否待立即重置并重放 */
+    private _pendingImmediateRecast: boolean = false;
+
     constructor() {
         super();
         this.configDesc = '每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。';
@@ -163,6 +166,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         castResult: BattleSkillCastResult,
     ) {
         void castResult;
+        this._pendingImmediateRecast = false;
 
         /** 环绕剑表现预制体 */
         const swordPrefab = skillSource.skillPreview['swordEffectPrefab'] as Prefab | null;
@@ -244,6 +248,10 @@ export class OrbitSword extends BaseAutoSkillConfig {
                     return;
                 }
                 elapsedDuration += deltaSeconds;
+                if (this.hasSwordCountChanged(skillSource, swordCount)) {
+                    this._pendingImmediateRecast = true;
+                    return;
+                }
                 orbitRootNode.angle += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
 
                 while (nextSpawnIndex < swordInstanceList.length) {
@@ -279,6 +287,10 @@ export class OrbitSword extends BaseAutoSkillConfig {
             await this.cast(skillSource, this._autoCastResult);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
                 return;
+            }
+            if (this._pendingImmediateRecast) {
+                this._pendingImmediateRecast = false;
+                continue;
             }
 
             const cooldownSeconds = this.buildCooldownDuration(skillSource);
@@ -418,6 +430,23 @@ export class OrbitSword extends BaseAutoSkillConfig {
             throw new Error(`[OrbitSword] 环绕剑数量必须大于0: swordCount=${swordCount}`);
         }
         return attributeStats.buildSkillCountValue(skillSource.skillPreview, safeSwordCount);
+    }
+
+    /** 判断当前飞剑数量是否已发生变化 */
+    private hasSwordCountChanged(skillSource: BattleSkillSourceRuntime, currentSwordCount: number) {
+        const latestSwordCount = this.readCurrentSwordCount(skillSource);
+        return latestSwordCount !== currentSwordCount;
+    }
+
+    /** 读取当前应生效的飞剑数量 */
+    private readCurrentSwordCount(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[OrbitSword] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        const baseSwordCount = this.readLevelNumberConfigValue(this.configSwordCountByLevel, skillSource.skillLevel, 'swordCountByLevel');
+        return this.buildSwordCount(skillSource, attributeStats, baseSwordCount);
     }
 
     /** 构建最终持续时间 */

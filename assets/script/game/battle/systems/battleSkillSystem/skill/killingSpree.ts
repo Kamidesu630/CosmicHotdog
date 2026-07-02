@@ -41,7 +41,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
     @property({
         type: CCFloat,
         displayName: '冷却缩减%',
-        tooltip: '触发后技能冷却缩减提升百分比',
+        tooltip: '触发后主动技能冷却缩减提升百分比',
     })
     public configCooldownReducePercent: number = 150;
 
