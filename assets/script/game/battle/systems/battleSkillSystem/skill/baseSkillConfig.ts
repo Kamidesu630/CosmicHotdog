@@ -18,6 +18,22 @@ export enum BattleSkillCastMode {
     PASSIVE = 'passive',
 }
 
+/** 主动技能瞄准器形状 */
+export enum BattleManualSkillIndicatorShape {
+    RECT = 'rect',
+    CIRCLE = 'circle',
+}
+
+/** 主动技能瞄准器尺寸 */
+export interface BattleManualSkillIndicatorSize {
+    /** 矩形长度 */
+    length: number;
+    /** 矩形宽度 */
+    width: number;
+    /** 圆形半径 */
+    radius: number;
+}
+
 /** 技能预制体预览配置 */
 export interface BattleSkillPrefabConfigPreview {
     /** 技能编号 */

@@ -3,7 +3,14 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
-import { BaseSkillConfig, BattleSkillCastResult, BattleSkillScriptProjectileResult, BattleSkillSourceRuntime } from './baseSkillConfig';
+import {
+    BattleManualSkillIndicatorShape,
+    BattleManualSkillIndicatorSize,
+    BattleSkillCastResult,
+    BattleSkillScriptProjectileResult,
+    BattleSkillSourceRuntime,
+} from './baseSkillConfig';
+import { BaseManualSkillConfig } from './baseManualSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -15,7 +22,7 @@ enum ExplodeProjectileConfigCastMode {
 
 /** 爆炸投射物技能几何执行器 */
 @ccclass('ExplodeProjectile')
-export class ExplodeProjectile extends BaseSkillConfig {
+export class ExplodeProjectile extends BaseManualSkillConfig {
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
 
@@ -125,8 +132,8 @@ export class ExplodeProjectile extends BaseSkillConfig {
     /** 飞行距离 */
     @property({
         type: CCFloat,
-        displayName: '飞行距离',
-        tooltip: '爆炸弹最大飞行距离',
+        displayName: '最大飞行距离',
+        tooltip: '瞄准方向终点距离，未命中目标时飞到该距离后爆炸',
     })
     public configFlyDistance: number = 1500;
 
@@ -146,6 +153,14 @@ export class ExplodeProjectile extends BaseSkillConfig {
     })
     public configExplosionRadius: number = 250;
 
+    /** 沿途命中判定半径 */
+    @property({
+        type: CCFloat,
+        displayName: '沿途命中半径',
+        tooltip: '弹丸飞行途中检测敌人的圆形判定半径，命中后立即爆炸',
+    })
+    public configTouchHitRadius: number = 80;
+
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
 
@@ -154,12 +169,31 @@ export class ExplodeProjectile extends BaseSkillConfig {
 
     constructor() {
         super();
+        this.configIndicatorShape = 'rect' as never;
+        this.configIndicatorRectLength = this.configFlyDistance;
+        this.configIndicatorRectWidth = this.configTouchHitRadius * 2;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
             direction: new Vec3(),
             hasLandingPoint: false,
         };
+    }
+
+    /** 读取主动技能瞄准器形状 */
+    public getManualIndicatorShape() {
+        return BattleManualSkillIndicatorShape.RECT;
+    }
+
+    /** 读取主动技能瞄准器尺寸 */
+    public getManualIndicatorSize(skillLevel: number) {
+        void skillLevel;
+        const indicatorSize: BattleManualSkillIndicatorSize = {
+            length: this.configFlyDistance,
+            width: this.configTouchHitRadius * 2,
+            radius: 0,
+        };
+        return indicatorSize;
     }
 
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
@@ -183,11 +217,8 @@ export class ExplodeProjectile extends BaseSkillConfig {
             damage: this.configDamage,
             flyDistance: this.configFlyDistance,
             flySpeed: this.configFlySpeed,
-            manualShape: 'circle',
-            hitKey: 'circle',
-            castRadius: this.configExplosionRadius,
-            hitRadius: this.configExplosionRadius,
             explosionRadius: this.configExplosionRadius,
+            hitRadius: this.configExplosionRadius,
         };
     }
 
@@ -214,8 +245,12 @@ export class ExplodeProjectile extends BaseSkillConfig {
 
         this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         this._projectileResult.spawnWorldPosition.set(this._casterWorldPosition);
-        this._projectileResult.landingWorldPosition.set(castResult.targetWorldPosition);
         this._projectileResult.direction.set(castResult.castDirection);
+        this._projectileResult.landingWorldPosition.set(
+            this._casterWorldPosition.x + this._projectileResult.direction.x * this.configFlyDistance,
+            this._casterWorldPosition.y + this._projectileResult.direction.y * this.configFlyDistance,
+            this._casterWorldPosition.z,
+        );
         this._projectileResult.hasLandingPoint = false;
         return this._projectileResult;
     }
@@ -245,8 +280,9 @@ export class ExplodeProjectile extends BaseSkillConfig {
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.flySpeed = this.configFlySpeed;
         bulletScript.flyDistance = this.configFlyDistance;
-        bulletScript.hitRadius = 20;
+        bulletScript.hitRadius = this.configTouchHitRadius;
         bulletScript.damageRange = this.configExplosionRadius;
+        bulletScript.explodeOnTouchTarget = true;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList();
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);

@@ -3,7 +3,12 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
-import { BaseSkillConfig, BattleSkillCastResult, BattleSkillScriptProjectileResult, BattleSkillSourceRuntime } from './baseSkillConfig';
+import {
+    BattleSkillCastResult,
+    BattleSkillScriptProjectileResult,
+    BattleSkillSourceRuntime,
+} from './baseSkillConfig';
+import { BaseManualSkillConfig } from './baseManualSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -15,7 +20,7 @@ enum PierceProjectileConfigCastMode {
 
 /** 穿透投射物技能几何执行器 */
 @ccclass('PierceProjectile')
-export class PierceProjectile extends BaseSkillConfig {
+export class PierceProjectile extends BaseManualSkillConfig {
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
 
@@ -162,6 +167,9 @@ export class PierceProjectile extends BaseSkillConfig {
 
     constructor() {
         super();
+        this.configIndicatorShape = 'rect' as never;
+        this.configIndicatorRectLength = this.configHitLength;
+        this.configIndicatorRectWidth = this.configHitWidth;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
@@ -191,10 +199,7 @@ export class PierceProjectile extends BaseSkillConfig {
             damage: this.configDamage,
             flyDistance: this.configFlyDistance,
             flySpeed: this.configFlySpeed,
-            manualShape: 'rect',
             hitKey: 'rect',
-            castLength: this.configHitLength,
-            castWidth: this.configHitWidth,
             hitWidth: this.configHitWidth,
             hitLength: this.configHitLength,
         };

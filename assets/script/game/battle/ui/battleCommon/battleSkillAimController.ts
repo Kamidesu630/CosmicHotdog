@@ -1,7 +1,10 @@
 import { EventTouch, Node, Vec3 } from 'cc';
 import app from '../../../../app';
-import { readSkillPreviewLevelNumberValue, readSkillPreviewString } from '../../../../cfg/prefabSkillRuntimeData';
-import { BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
+import {
+    BattleManualSkillIndicatorShape,
+    BattleManualSkillIndicatorSize,
+} from '../../systems/battleSkillSystem/skill/baseSkillConfig';
+import { BaseManualSkillConfig } from '../../systems/battleSkillSystem/skill/baseManualSkillConfig';
 import { ShowSkillIndicator } from '../showSkillIndicator';
 
 /** 技能瞄准控制器 */
@@ -92,6 +95,7 @@ export class BattleSkillAimController {
 
     /** 每帧推进瞄准控制 */
     public update(dt: number) {
+        void dt;
         if (!this._isAiming) {
             return;
         }
@@ -205,14 +209,13 @@ export class BattleSkillAimController {
             return;
         }
 
-        const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-        const poolKey = this.buildIndicatorPoolKey(skillPreview);
+        const manualSkillConfig = app.combatData.battleSkillSystem.getManualSkillConfig(heroNode, skillId);
+        const poolKey = this.buildIndicatorPoolKey(manualSkillConfig);
         const requestId = ++this._indicatorRequestId;
 
         this._isAiming = true;
         this._aimingSkillId = skillId;
         this._aimingSlotNode = slotNode;
-        // app.commonModel.gameStatus = false;
 
         if (this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
             app.combatData.skillAimDirection = this._aimDirection;
@@ -240,7 +243,7 @@ export class BattleSkillAimController {
             }
 
             this._skillIndicatorPoolKey = poolKey;
-            this.applyIndicatorSize(skillPreview, this._skillIndicatorView);
+            this.applyIndicatorSize(manualSkillConfig, this._skillIndicatorView);
             this.refreshIndicatorByAimDirection();
         } catch (error) {
             if (indicatorNode !== null) {
@@ -266,12 +269,10 @@ export class BattleSkillAimController {
         try {
             if (shouldCast) {
                 app.combatData.skillAimDirection = aimDirection;
-                // app.commonModel.gameStatus = true;
                 app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId, aimDirection);
             }
         } finally {
             app.combatData.skillAimDirection = Vec3.ZERO;
-            // app.commonModel.gameStatus = true;
             this._refreshCooldownCallback();
             this.clearTouchState();
         }
@@ -284,7 +285,6 @@ export class BattleSkillAimController {
         this._aimingSlotNode = null;
         this.hideIndicator();
         app.combatData.skillAimDirection = Vec3.ZERO;
-        // app.commonModel.gameStatus = true;
         this.clearTouchState();
     }
 
@@ -355,76 +355,67 @@ export class BattleSkillAimController {
         app.combatData.heroData.node.getWorldPosition(out);
     }
 
-    /** 根据命中配置选择指示器对象池键 */
-    private buildIndicatorPoolKey(skillPreview: BattleSkillPrefabConfigPreview) {
-        let manualShape = readSkillPreviewString(skillPreview, 'manualShape');
-        if (manualShape === '') {
-            manualShape = readSkillPreviewString(skillPreview, 'hitKey');
-        }
-        if (manualShape === 'rect') {
+    /** 根据主动技能配置选择指示器对象池键 */
+    private buildIndicatorPoolKey(skillConfig: BaseManualSkillConfig) {
+        const manualShape = skillConfig.getManualIndicatorShape();
+        if (manualShape === BattleManualSkillIndicatorShape.RECT) {
             return 'skillType_Line';
         }
-        if (manualShape === 'circle') {
+        if (manualShape === BattleManualSkillIndicatorShape.CIRCLE) {
             return 'skillType_Circle';
         }
-        if (manualShape === 'point') {
-            return 'skillType_Circle';
-        }
-        throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: manualShape=${manualShape}, hitKey=${readSkillPreviewString(skillPreview, 'hitKey')}`);
+        throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: manualShape=${manualShape}`);
     }
 
     /** 应用指示器尺寸 */
     private applyIndicatorSize(
-        skillPreview: BattleSkillPrefabConfigPreview,
+        skillConfig: BaseManualSkillConfig,
         indicatorView: ShowSkillIndicator,
     ) {
-        /** 当前技能等级 */
-        const skillLevel = app.combatData.battleSkillSystem.getSkillLevel(app.combatData.heroData.node, this._aimingSkillId);
-        let manualShape = readSkillPreviewString(skillPreview, 'manualShape');
-        if (manualShape === '') {
-            manualShape = readSkillPreviewString(skillPreview, 'hitKey');
-        }
+        const skillLevel = app.combatData.battleSkillSystem.getSkillLevel(
+            app.combatData.heroData.node,
+            this._aimingSkillId,
+        );
+        const manualShape = skillConfig.getManualIndicatorShape();
+        const indicatorSize = skillConfig.getManualIndicatorSize(skillLevel);
 
-        if (manualShape === 'rect') {
-            let indicatorLength = readSkillPreviewLevelNumberValue(skillPreview, 'castLength', skillLevel);
-            if (indicatorLength <= 0) {
-                indicatorLength = readSkillPreviewLevelNumberValue(skillPreview, 'hitLength', skillLevel);
-            }
-            let indicatorWidth = readSkillPreviewLevelNumberValue(skillPreview, 'castWidth', skillLevel);
-            if (indicatorWidth <= 0) {
-                indicatorWidth = readSkillPreviewLevelNumberValue(skillPreview, 'hitWidth', skillLevel);
-            }
-            if (indicatorLength <= 0 || indicatorWidth <= 0) {
-                throw new Error(`[BattleSkillAimController] 矩形技能指示器尺寸非法: skillId=${skillPreview.skillId}`);
-            }
-            indicatorView.setSize(indicatorLength, indicatorWidth);
+        if (manualShape === BattleManualSkillIndicatorShape.RECT) {
+            this.applyRectIndicatorSize(indicatorSize, indicatorView);
             return;
         }
 
-        if (manualShape === 'circle') {
-            let indicatorRadius = readSkillPreviewLevelNumberValue(skillPreview, 'castRadius', skillLevel);
-            if (indicatorRadius <= 0) {
-                indicatorRadius = readSkillPreviewLevelNumberValue(skillPreview, 'hitRadius', skillLevel);
-            }
-            if (indicatorRadius <= 0) {
-                throw new Error(`[BattleSkillAimController] 圆形技能指示器半径非法: skillId=${skillPreview.skillId}`);
-            }
-            const diameter = indicatorRadius * 2;
-            indicatorView.setSize(diameter, diameter);
+        if (manualShape === BattleManualSkillIndicatorShape.CIRCLE) {
+            this.applyCircleIndicatorSize(indicatorSize, indicatorView);
             return;
         }
 
-        if (manualShape === 'point') {
-            let indicatorRadius = readSkillPreviewLevelNumberValue(skillPreview, 'castRadius', skillLevel);
-            if (indicatorRadius <= 0) {
-                indicatorRadius = 40;
-            }
-            const diameter = indicatorRadius * 2;
-            indicatorView.setSize(diameter, diameter);
-            return;
-        }
+        throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: manualShape=${manualShape}`);
+    }
 
-        throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: manualShape=${manualShape}, hitKey=${readSkillPreviewString(skillPreview, 'hitKey')}`);
+    /** 应用矩形指示器尺寸 */
+    private applyRectIndicatorSize(
+        indicatorSize: BattleManualSkillIndicatorSize,
+        indicatorView: ShowSkillIndicator,
+    ) {
+        const indicatorLength = indicatorSize.length;
+        const indicatorWidth = indicatorSize.width;
+        if (indicatorLength <= 0 || indicatorWidth <= 0) {
+            throw new Error(`[BattleSkillAimController] 矩形技能指示器尺寸非法: skillId=${this._aimingSkillId}`);
+        }
+        indicatorView.setSize(indicatorLength, indicatorWidth);
+    }
+
+    /** 应用圆形指示器尺寸 */
+    private applyCircleIndicatorSize(
+        indicatorSize: BattleManualSkillIndicatorSize,
+        indicatorView: ShowSkillIndicator,
+    ) {
+        const indicatorRadius = indicatorSize.radius;
+        if (indicatorRadius <= 0) {
+            throw new Error(`[BattleSkillAimController] 圆形技能指示器半径非法: skillId=${this._aimingSkillId}`);
+        }
+        const diameter = indicatorRadius * 2;
+        indicatorView.setSize(diameter, diameter);
     }
 
     /** 隐藏技能指示器 */

@@ -1019,9 +1019,6 @@ export class EntrySelectWindow extends BaseWindow {
         if (skillPreview['explosionRadius'] !== undefined) {
             return 'explosionRadius';
         }
-        if (skillPreview['castRadius'] !== undefined) {
-            return 'castRadius';
-        }
         return '';
     }
 
@@ -1030,9 +1027,6 @@ export class EntrySelectWindow extends BaseWindow {
         if (skillPreview['hitLength'] !== undefined) {
             return 'hitLength';
         }
-        if (skillPreview['castLength'] !== undefined) {
-            return 'castLength';
-        }
         return '';
     }
 
@@ -1040,9 +1034,6 @@ export class EntrySelectWindow extends BaseWindow {
     private resolveWidthFieldName(skillPreview: BattleSkillPrefabConfigPreview) {
         if (skillPreview['hitWidth'] !== undefined) {
             return 'hitWidth';
-        }
-        if (skillPreview['castWidth'] !== undefined) {
-            return 'castWidth';
         }
         return '';
     }

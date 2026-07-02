@@ -7,6 +7,7 @@ import {
     BattleSkillCastResult,
     BattleSkillSourceRuntime,
 } from './skill/baseSkillConfig';
+import { BaseManualSkillConfig } from './skill/baseManualSkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -116,6 +117,16 @@ export class BattleSkillSystem extends BaseWindow {
     public canManualCast(casterNode: Node, skillId: number) {
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
         return record.skillConfig.isManualCastSkill();
+    }
+
+    /** 读取主动技能配置脚本 */
+    public getManualSkillConfig(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        const skillConfig = record.skillConfig;
+        if (!(skillConfig instanceof BaseManualSkillConfig)) {
+            throw new Error(`[BattleSkillSystem] 当前技能不是主动技能配置: skillId=${skillId}`);
+        }
+        return skillConfig;
     }
 
     /** 手动释放技能 */
