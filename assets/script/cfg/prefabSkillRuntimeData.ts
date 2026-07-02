@@ -53,10 +53,11 @@ export function readSkillPreviewNumberArray(skillPreview: BattleSkillPrefabConfi
 
 /** 按等级读取预览数值 */
 export function readSkillPreviewLevelNumberValue(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string, skillLevel: number) {
-    const levelArray = readSkillPreviewNumberArray(skillPreview, fieldName);
-    if (levelArray.length <= 0) {
+    const rawValue = skillPreview[fieldName];
+    if (!Array.isArray(rawValue)) {
         return readSkillPreviewNumber(skillPreview, fieldName);
     }
+    const levelArray = readSkillPreviewNumberArray(skillPreview, fieldName);
     const safeSkillLevel = skillLevel | 0;
     if (safeSkillLevel <= 0) {
         throw new Error(`[PrefabSkillRuntimeData] 技能等级非法: skillId=${skillPreview.skillId}, field=${fieldName}, skillLevel=${skillLevel}`);
