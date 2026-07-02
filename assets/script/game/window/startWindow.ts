@@ -2,6 +2,7 @@ import { _decorator, Label, Node } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { LocalCacheModule } from '../../framework/manager/localCacheMgr';
 const { ccclass, property } = _decorator;
 
 @ccclass('startWindow')
@@ -20,6 +21,8 @@ export class StartWindow extends BaseWindow {
         this.views['setting'] = null;
         this.views['mail'] = null;
         this.views['task'] = null;
+
+        this.views['but_cache'] = null;
     }
 
     public initUI(data?: any) {
@@ -32,6 +35,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
         this.bindClickEvent(this.views['stats'].getChildByName('btn'), this.openShopAttributeWindow);
         this.bindClickEvent(this.views['task'].getChildByName('btn'), this.openTaskWindow);
+        this.bindClickEvent(this.views['but_cache'], this.clearCacheAndRestartGame, true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
@@ -72,6 +76,11 @@ export class StartWindow extends BaseWindow {
     /**开启任务系统窗口*/
     public openTaskWindow() {
         app.uiMgr.showWindow(AppEventType.GAME_TASK_WINDOW);
+    }
+
+    /**清理用户缓存*/
+    public clearCacheAndRestartGame() {
+        app.localCacheMgr.clearModule(LocalCacheModule.USER);
     }
 
 } 

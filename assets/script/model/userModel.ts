@@ -1,5 +1,6 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
+import { LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
 import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from "../game/battle/config/battleRuleConfig";
 
 export interface PlayerHeroAttributeUpgradeData {
@@ -35,13 +36,67 @@ export interface PlayerTaskProgressData {
     isFinished: boolean;
 }
 
+/** 用户本地设置缓存 */
+interface UserSettingCacheData {
+    /**背景音乐开关*/
+    isMusic: boolean;
+    /**音效开关*/
+    isSound: boolean;
+    /**震动开关*/
+    isVibration: boolean;
+}
+
+/** 用户本地进度缓存 */
+interface UserProgressCacheData {
+    /**玩家金币*/
+    gold: number;
+    /**玩家体力*/
+    physical: { physical: number; maxPhysical: number; time: number };
+    /**当前使用英雄编号*/
+    useHeroId: number;
+    /**当前玩家解锁词条槽*/
+    unlockedAttributeSlot: number;
+    /**当前玩家解锁武器槽*/
+    unlockedWeaponSlot: number;
+    /**玩家英雄局外养成数据*/
+    heroList: PlayerHeroData[];
+    /**当前玩家可用属性词条池*/
+    availableEntryIdList: number[];
+    /**当前玩家可用武器词条池*/
+    availableWeaponEntryIdList: number[];
+    /**当前玩家任务进度结果*/
+    taskProgressMap: { [taskId: number]: PlayerTaskProgressData };
+    /**玩家关卡*/
+    level: number;
+}
+
+/** 用户本地缓存快照 */
+interface UserCacheSnapshot {
+    /**缓存版本*/
+    version: number;
+    /**用户设置*/
+    setting: UserSettingCacheData;
+    /**用户进度*/
+    progress: UserProgressCacheData;
+}
+
 export class UserModel{
+    /** 用户缓存版本 */
+    private static readonly CACHE_VERSION = 1;
+
+    /** 用户缓存键 */
+    private static readonly CACHE_KEY = 'snapshot';
+
+    /** 全局本地缓存管理器 */
+    private _localCacheMgr: LocalCacheMgr = null;
+
     /**玩家金币*/
     private _gold: number = 100;
 
     /**设置玩家金币*/
     public set gold(val: number) {
         this._gold = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
     }
     /**获取玩家金币*/
@@ -54,6 +109,7 @@ export class UserModel{
     /**设置玩家体力*/
     public set physical(val: {physical: number, maxPhysical: number,time:number}) {
         this._physical = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.GAME_UPDATE_PHYSICAL);
     }
     /**获取玩家体力*/
@@ -66,6 +122,7 @@ export class UserModel{
     /**设置当前使用的英雄*/
     public set useHeroId(val: number) {
         this._useHeroId = val;
+        this.saveToLocalCache();
     }
     /**获取当前使用的英雄*/
     public get useHeroId(): number {
@@ -79,6 +136,7 @@ export class UserModel{
         /** 安全词条槽数量 */
         const safeSlotCount = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, val | 0));
         this._unlockedAttributeSlot = safeSlotCount;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
     /**获取当前玩家解锁词条槽*/
@@ -92,6 +150,7 @@ export class UserModel{
         /** 安全武器槽数量 */
         const safeSlotCount = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, val | 0));
         this._unlockedWeaponSlot = safeSlotCount;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
     /**获取当前玩家解锁武器槽*/
@@ -121,6 +180,7 @@ export class UserModel{
     /**设置玩家英雄局外养成数据*/
     public set heroList(val: PlayerHeroData[]) {
         this._heroList = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
     /**获取玩家英雄局外养成数据*/
@@ -136,6 +196,7 @@ export class UserModel{
     /** 设置当前玩家可用属性词条池 */
     public set availableEntryIdList(val: number[]) {
         this._availableEntryIdList = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
 
@@ -147,6 +208,7 @@ export class UserModel{
     /** 设置当前玩家可用武器词条池 */
     public set availableWeaponEntryIdList(val: number[]) {
         this._availableWeaponEntryIdList = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
 
@@ -158,6 +220,7 @@ export class UserModel{
     /** 设置当前玩家任务进度结果 */
     public set taskProgressMap(val: { [taskId: number]: PlayerTaskProgressData }) {
         this._taskProgressMap = val;
+        this.saveToLocalCache();
     }
 
     /**背景音乐状态*/
@@ -165,6 +228,7 @@ export class UserModel{
     /**设置背景音乐状态*/
     public set isMusic(val: boolean) {
         this._isMusic = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.MSG_UPDATE_ISMUSIC);
     }
     /**获取背景音乐状态*/
@@ -177,6 +241,7 @@ export class UserModel{
     /**设置音效状态*/
     public set isSound(val: boolean) {
         this._isSound = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.MSG_UPDATE_ISEFFECT);
     }
     /**获取音效状态*/
@@ -188,6 +253,7 @@ export class UserModel{
     /**设置震动状态*/
     public set isVibration(val: boolean) {
         this._isVibration = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.MSG_UPDATE_ISVIBRATION);
     }
     /**获取震动状态*/
@@ -199,10 +265,231 @@ export class UserModel{
     private _level: number = 1;
     /***设置玩家关卡*/
     public set level(val: number) {
+        this._level = val;
+        this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_LEVEL_RECORD_EVENT);
     }
     /**获取玩家关卡*/
     public get level(): number {
         return this._level;
+    }
+
+    /** 从本地缓存恢复用户数据 */
+    public loadFromLocalCache(localCacheMgr: LocalCacheMgr) {
+        this._localCacheMgr = localCacheMgr;
+        /** 默认缓存快照 */
+        const defaultSnapshot = this.createDefaultCacheSnapshot();
+        /** 当前缓存快照 */
+        const cacheSnapshot = localCacheMgr.getObject<UserCacheSnapshot>(
+            LocalCacheModule.USER,
+            UserModel.CACHE_KEY,
+            defaultSnapshot,
+        );
+
+        if (cacheSnapshot.version !== UserModel.CACHE_VERSION) {
+            console.warn(
+                `[UserModel] 本地缓存版本不匹配，已重置为默认值: version=${cacheSnapshot.version}, expected=${UserModel.CACHE_VERSION}`,
+            );
+            this.saveSnapshotToLocalCache(defaultSnapshot);
+            return;
+        }
+        if (!this.isSnapshotStructValid(cacheSnapshot)) {
+            console.warn('[UserModel] 本地缓存结构非法，已重置为默认值');
+            this.saveSnapshotToLocalCache(defaultSnapshot);
+            return;
+        }
+
+        this.applySettingCacheData(cacheSnapshot.setting);
+        this.applyProgressCacheData(cacheSnapshot.progress);
+    }
+
+    /** 主动保存当前用户数据到本地缓存 */
+    public saveToLocalCache() {
+        if (!this._localCacheMgr) {
+            return;
+        }
+        this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
+    }
+
+    /** 生成默认缓存快照 */
+    private createDefaultCacheSnapshot(): UserCacheSnapshot {
+        return {
+            version: UserModel.CACHE_VERSION,
+            setting: {
+                isMusic: true,
+                isSound: true,
+                isVibration: true,
+            },
+            progress: {
+                gold: 100,
+                physical: { physical: 100, maxPhysical: 120, time: 0 },
+                useHeroId: 1,
+                unlockedAttributeSlot: 3,
+                unlockedWeaponSlot: 3,
+                heroList: [
+                    {
+                        heroId: 1,
+                        unlocked: true,
+                        outGameLevel: 0,
+                        attributeUpgradeList: [],
+                    },
+                ],
+                availableEntryIdList: [],
+                availableWeaponEntryIdList: [],
+                taskProgressMap: Object.create(null),
+                level: 1,
+            },
+        };
+    }
+
+    /** 构建当前缓存快照 */
+    private buildCacheSnapshot(): UserCacheSnapshot {
+        return {
+            version: UserModel.CACHE_VERSION,
+            setting: {
+                isMusic: this._isMusic,
+                isSound: this._isSound,
+                isVibration: this._isVibration,
+            },
+            progress: {
+                gold: this._gold,
+                physical: {
+                    physical: this._physical.physical,
+                    maxPhysical: this._physical.maxPhysical,
+                    time: this._physical.time,
+                },
+                useHeroId: this._useHeroId,
+                unlockedAttributeSlot: this._unlockedAttributeSlot,
+                unlockedWeaponSlot: this._unlockedWeaponSlot,
+                heroList: this.cloneHeroList(this._heroList),
+                availableEntryIdList: this._availableEntryIdList.slice(),
+                availableWeaponEntryIdList: this._availableWeaponEntryIdList.slice(),
+                taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
+                level: this._level,
+            },
+        };
+    }
+
+    /** 应用设置缓存 */
+    private applySettingCacheData(settingCacheData: UserSettingCacheData) {
+        this._isMusic = settingCacheData.isMusic === true;
+        this._isSound = settingCacheData.isSound === true;
+        this._isVibration = settingCacheData.isVibration === true;
+    }
+
+    /** 应用进度缓存 */
+    private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        this._gold = Math.max(0, progressCacheData.gold | 0);
+        this._physical = {
+            physical: Math.max(0, progressCacheData.physical.physical | 0),
+            maxPhysical: Math.max(0, progressCacheData.physical.maxPhysical | 0),
+            time: Math.max(0, progressCacheData.physical.time | 0),
+        };
+        this._useHeroId = Math.max(1, progressCacheData.useHeroId | 0);
+        this._unlockedAttributeSlot = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, progressCacheData.unlockedAttributeSlot | 0));
+        this._unlockedWeaponSlot = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, progressCacheData.unlockedWeaponSlot | 0));
+        this._heroList = this.cloneHeroList(progressCacheData.heroList);
+        this._availableEntryIdList = this.cloneNumberList(progressCacheData.availableEntryIdList);
+        this._availableWeaponEntryIdList = this.cloneNumberList(progressCacheData.availableWeaponEntryIdList);
+        this._taskProgressMap = this.cloneTaskProgressMap(progressCacheData.taskProgressMap);
+        this._level = Math.max(1, progressCacheData.level | 0);
+    }
+
+    /** 保存缓存快照 */
+    private saveSnapshotToLocalCache(cacheSnapshot: UserCacheSnapshot) {
+        this._localCacheMgr.setObject(LocalCacheModule.USER, UserModel.CACHE_KEY, cacheSnapshot);
+    }
+
+    /** 校验缓存结构是否可用 */
+    private isSnapshotStructValid(cacheSnapshot: UserCacheSnapshot) {
+        if (!cacheSnapshot.setting) {
+            return false;
+        }
+        if (!cacheSnapshot.progress) {
+            return false;
+        }
+        if (!cacheSnapshot.progress.physical) {
+            return false;
+        }
+        if (!Array.isArray(cacheSnapshot.progress.heroList)) {
+            return false;
+        }
+        if (!Array.isArray(cacheSnapshot.progress.availableEntryIdList)) {
+            return false;
+        }
+        if (!Array.isArray(cacheSnapshot.progress.availableWeaponEntryIdList)) {
+            return false;
+        }
+        if (!cacheSnapshot.progress.taskProgressMap) {
+            return false;
+        }
+        return true;
+    }
+
+    /** 克隆英雄列表 */
+    private cloneHeroList(heroList: PlayerHeroData[]) {
+        /** 新英雄列表 */
+        const nextHeroList: PlayerHeroData[] = [];
+        for (let i = 0; i < heroList.length; i++) {
+            /** 当前英雄数据 */
+            const heroData = heroList[i];
+            nextHeroList.push({
+                heroId: heroData.heroId | 0,
+                unlocked: heroData.unlocked === true,
+                outGameLevel: Math.max(0, heroData.outGameLevel | 0),
+                attributeUpgradeList: this.cloneAttributeUpgradeList(heroData.attributeUpgradeList),
+            });
+        }
+        return nextHeroList;
+    }
+
+    /** 克隆英雄属性升级列表 */
+    private cloneAttributeUpgradeList(attributeUpgradeList: PlayerHeroAttributeUpgradeData[]) {
+        /** 新属性升级列表 */
+        const nextAttributeUpgradeList: PlayerHeroAttributeUpgradeData[] = [];
+        for (let i = 0; i < attributeUpgradeList.length; i++) {
+            /** 当前属性升级数据 */
+            const attributeUpgradeData = attributeUpgradeList[i];
+            nextAttributeUpgradeList.push({
+                entryKey: String(attributeUpgradeData.entryKey),
+                level: Math.max(0, attributeUpgradeData.level | 0),
+            });
+        }
+        return nextAttributeUpgradeList;
+    }
+
+    /** 克隆数字列表 */
+    private cloneNumberList(numList: number[]) {
+        /** 新数字列表 */
+        const nextNumList: number[] = [];
+        for (let i = 0; i < numList.length; i++) {
+            nextNumList.push(numList[i] | 0);
+        }
+        return nextNumList;
+    }
+
+    /** 克隆任务进度映射 */
+    private cloneTaskProgressMap(taskProgressMap: { [taskId: number]: PlayerTaskProgressData }) {
+        /** 新任务进度映射 */
+        const nextTaskProgressMap: { [taskId: number]: PlayerTaskProgressData } = Object.create(null);
+        /** 任务编号列表 */
+        const taskIdList = Object.keys(taskProgressMap);
+        for (let i = 0; i < taskIdList.length; i++) {
+            /** 当前任务编号 */
+            const taskId = taskIdList[i];
+            /** 当前任务进度 */
+            const taskProgressData = taskProgressMap[taskId];
+            /** 安全任务编号 */
+            const safeTaskId = Math.max(0, taskProgressData.taskId | 0);
+            nextTaskProgressMap[safeTaskId] = {
+                taskId: safeTaskId,
+                currentStageId: Math.max(0, taskProgressData.currentStageId | 0),
+                progressValue: Math.max(0, taskProgressData.progressValue | 0),
+                isClaimable: taskProgressData.isClaimable === true,
+                claimedStageIdList: this.cloneNumberList(taskProgressData.claimedStageIdList),
+                isFinished: taskProgressData.isFinished === true,
+            };
+        }
+        return nextTaskProgressMap;
     }
 }

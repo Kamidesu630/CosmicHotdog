@@ -523,6 +523,7 @@ export class TaskSystem {
 
     /**广播任务进度刷新*/
     private emitTaskProgressUpdated() {
+        app.userModel.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
     }
 

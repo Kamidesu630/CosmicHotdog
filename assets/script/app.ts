@@ -21,6 +21,7 @@ import { BattleRuleConfig } from './game/battle/config/battleRuleConfig';
 import { TaskRuntimeData } from './cfg/taskRuntimeData';
 import { HeroDataSystem } from './game/entity/hero/heroDataSystem';
 import { TaskSystem } from './game/globalSystem/taskSystem';
+import { LocalCacheMgr } from './framework/manager/localCacheMgr';
 
 const { ccclass, property } = _decorator;
 
@@ -74,6 +75,8 @@ class App{
     private _heroDataSystem!:HeroDataSystem;
     /**任务系统 */
     private _taskSystem!:TaskSystem;
+    /**全局本地缓存管理器 */
+    private _localCacheMgr!: LocalCacheMgr;
 
     /**
      * 在用户同意协议前的初始化
@@ -93,8 +96,11 @@ class App{
         // this._hasInit = true;
         this._uiMgr = new UIMgr();
         this._loadResMgr = new LoadResMgr();
+        this._localCacheMgr = new LocalCacheMgr();
+        this._localCacheMgr.init('cosmic_hotdog');
 
         this._userModel = new UserModel();
+        this._userModel.loadFromLocalCache(this._localCacheMgr);
         this._commonModel = new CommonModel();
         this._combatData = new CombatData();
         this._dataConfig = DataConfig.instance;
@@ -251,6 +257,11 @@ class App{
     /**获取任务系统 */
     public get taskSystem(): TaskSystem {
         return this._taskSystem;
+    }
+
+    /**获取全局本地缓存管理器 */
+    public get localCacheMgr(): LocalCacheMgr {
+        return this._localCacheMgr;
     }
 
 }
