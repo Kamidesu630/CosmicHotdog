@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.Prefab",
-    "_name": "hit",
+    "_name": "bullet_hit",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_native": "",
@@ -13,7 +13,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "hit",
+    "_name": "bullet_hit",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": null,
@@ -99,8 +99,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": -4,
-      "y": 4,
+      "x": 0.5,
+      "y": 0.5,
       "z": 0.194
     },
     "_mobility": 0,
@@ -127,8 +127,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 73,
-      "height": 49
+      "width": 132,
+      "height": 135
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -164,12 +164,12 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "d6cd1605-6831-4935-b25d-ab760047bf74@f9941",
+      "__uuid__": "1d764c99-62ef-4f75-8154-0c49a1470e1f@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 0,
+    "_sizeMode": 1,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -177,7 +177,7 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": false,
+    "_isTrimmedMode": true,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""
@@ -201,12 +201,12 @@
     "playOnLoad": false,
     "_clips": [
       {
-        "__uuid__": "dfbe1d25-22f9-4183-8c9c-0076928fe729",
+        "__uuid__": "33a6b15e-4a3b-4de5-aa37-8b3aafb1bec5",
         "__expectedType__": "cc.AnimationClip"
       }
     ],
     "_defaultClip": {
-      "__uuid__": "dfbe1d25-22f9-4183-8c9c-0076928fe729",
+      "__uuid__": "33a6b15e-4a3b-4de5-aa37-8b3aafb1bec5",
       "__expectedType__": "cc.AnimationClip"
     },
     "_id": ""

@@ -1793,7 +1793,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_2",
+    "_name": "shop",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -2221,7 +2221,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_1",
+    "_name": "role",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -2647,7 +2647,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_3",
+    "_name": "stats",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -3176,7 +3176,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_1",
+    "_name": "setting",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -3602,7 +3602,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_2",
+    "_name": "mail",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -4028,7 +4028,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_3",
+    "_name": "task",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

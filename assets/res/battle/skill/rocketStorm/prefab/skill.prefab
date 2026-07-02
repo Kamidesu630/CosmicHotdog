@@ -111,11 +111,11 @@
       "__expectedType__": "cc.Prefab"
     },
     "configProjectilePrefab": {
-      "__uuid__": "1b0fb996-4272-462c-9c70-b8195d17c6a4",
+      "__uuid__": "bdc27440-c797-4149-b0ed-7a27822ef6ec",
       "__expectedType__": "cc.Prefab"
     },
     "configHitEffectPrefab": {
-      "__uuid__": "d0307033-2a0f-4c3a-9c20-0460ecfdf774",
+      "__uuid__": "0704243c-c5bd-48b4-bb1b-9aea0320bb7e",
       "__expectedType__": "cc.Prefab"
     },
     "configAffectedAttrIdList": [

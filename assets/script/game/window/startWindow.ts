@@ -13,8 +13,13 @@ export class StartWindow extends BaseWindow {
         this.views["setting"] = null;
         this.views["startBtn"] = null;
         this.views['gold'] = null;
-        this.views['btn_2'] = null;
-        this.views['btn_3'] = null;
+
+        this.views['shop'] = null;
+        this.views['role'] = null;
+        this.views['stats'] = null;
+        this.views['setting'] = null;
+        this.views['mail'] = null;
+        this.views['task'] = null;
     }
 
     public initUI(data?: any) {
@@ -25,8 +30,8 @@ export class StartWindow extends BaseWindow {
     public addListener(data?:any){
         this.bindClickEvent(this.views['setting'].getChildByName('btn'), this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
-        this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.openShopAttributeWindow);
-        this.bindClickEvent(this.views['btn_3'].getChildByName('btn'), this.openTaskWindow);
+        this.bindClickEvent(this.views['stats'].getChildByName('btn'), this.openShopAttributeWindow);
+        this.bindClickEvent(this.views['task'].getChildByName('btn'), this.openTaskWindow);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();

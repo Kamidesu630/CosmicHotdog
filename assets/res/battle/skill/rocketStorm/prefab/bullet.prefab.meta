@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "16eee776-9f21-44c0-9e7b-20d6ef1e8d45",
+  "uuid": "bdc27440-c797-4149-b0ed-7a27822ef6ec",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "hit"
+    "syncNodeName": "bullet"
   }
 }
