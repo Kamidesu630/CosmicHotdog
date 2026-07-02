@@ -99,21 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 9,
-    "configSkillName": "旋风切割器",
-    "configIconPath": "icon/icon_common_weapon_5",
     "configDesc": "每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。",
-    "configIsUpgrade": true,
-    "configCastMode": 0,
-    "configBundleName": "common",
-    "configSwordEffectPrefab": {
-      "__uuid__": "4f97b978-3c62-499c-b464-dd1eb92f518e",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configHitEffectPrefab": {
-      "__uuid__": "6255f8e4-55a6-4335-9872-c09c9a5d8fef",
-      "__expectedType__": "cc.Prefab"
-    },
     "configAffectedAttrIdList": [
       1
     ],
@@ -139,6 +125,15 @@
       55,
       60
     ],
+    "configSearchRange": 0,
+    "configSwordEffectPrefab": {
+      "__uuid__": "4f97b978-3c62-499c-b464-dd1eb92f518e",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configHitEffectPrefab": {
+      "__uuid__": "6255f8e4-55a6-4335-9872-c09c9a5d8fef",
+      "__expectedType__": "cc.Prefab"
+    },
     "configSwordCountByLevel": [
       2,
       3,

@@ -169,6 +169,19 @@ export class RuneStrike extends BaseAutoSkillConfig {
     public buildPrefabConfigPreview() {
         return {
             ...this.buildBasePrefabConfigPreview(),
+            targetRelation: 'enemy',
+            targetKey: 'nearestEnemy',
+            triggerKey: 'activeCast',
+            projectilePrefab: this.configProjectilePrefab,
+            hitEffectPrefab: this.configHitEffectPrefab,
+            searchRange: this.configSearchRange,
+            projectileCount: this.configProjectileCount,
+            waveCountByLevel: this.configWaveCountByLevel.slice(),
+            projectileInterval: this.configProjectileInterval,
+            waveInterval: this.configWaveInterval,
+            projectileFlySpeed: this.configProjectileFlySpeed,
+            projectileFlyDistance: this.configProjectileFlyDistance,
+            projectileHitRadius: this.configProjectileHitRadius,
         };
     }
 

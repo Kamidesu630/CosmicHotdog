@@ -13,7 +13,7 @@ const { ccclass, property } = _decorator;
 /** 环绕剑刷新步长秒数 */
 const ORBIT_SWORD_UPDATE_INTERVAL = 1 / 60;
 /** 环绕剑每秒旋转角速度 */
-const ORBIT_SWORD_ROTATE_SPEED = 360;
+const ORBIT_SWORD_ROTATE_SPEED = 720;
 /** 环绕剑出场缩放时长 */
 const ORBIT_SWORD_SCALE_IN_DURATION = 0.25;
 /** 环绕剑命中判定半径 */

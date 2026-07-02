@@ -257,15 +257,24 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 构建技能来源运行时 */
     private buildSkillSourceRuntime(record: BattleSkillRecord) {
-        return {
+        const skillSource = {
             sourceKey: record.sourceKey,
             casterNode: record.casterNode,
             campId: record.campId,
             skillId: record.skillId,
-            skillPreview: app.prefabSkillRuntimeData.getSkillPreview(record.skillId),
             skillConfig: record.skillConfig,
-            skillLevel: record.skillLevel,
         } as BattleSkillSourceRuntime;
+        Object.defineProperty(skillSource, 'skillPreview', {
+            configurable: true,
+            enumerable: true,
+            get: () => app.prefabSkillRuntimeData.getSkillPreview(record.skillId),
+        });
+        Object.defineProperty(skillSource, 'skillLevel', {
+            configurable: true,
+            enumerable: true,
+            get: () => record.skillLevel,
+        });
+        return skillSource;
     }
 
     /** 构建手动施法结果 */
