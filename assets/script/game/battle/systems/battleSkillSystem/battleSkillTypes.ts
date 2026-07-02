@@ -1,7 +1,7 @@
 import { Node, Vec3 } from 'cc';
-import type { BaseSkillConfig } from './skill/baseSkillConfig';
+import { BaseSkillConfig } from './skill/baseSkillConfig';
 
-/** 技能目标关系 */
+/** 技能目标阵营关系 */
 export enum BattleSkillTargetRelation {
     SELF = 'self',
     ALLY = 'ally',
@@ -16,105 +16,86 @@ export enum BattleSkillCastMode {
     PASSIVE = 'passive',
 }
 
-/** 技能执行类型 */
-export enum BattleSkillCastTypeKey {
-    INSTANT = 'instant',
-    DOT = 'dot',
-    PROJECTILE = 'projectile',
-    DASH = 'dash',
-    AREA = 'area',
-}
-
-/** 技能投射物出生模式 */
-export enum BattleSkillProjectileSpawnMode {
-    SINGLE = 'single',
-    RANDOM_IN_CIRCLE = 'randomInCircle',
-}
-
-/** 技能投射物出生中心类型 */
-export enum BattleSkillProjectileCenterType {
-    SELF = 'self',
-    TARGET = 'target',
-}
-
-/** 技能投射物初始方向模式 */
-export enum BattleSkillProjectileDirectionMode {
-    CAST_DIRECTION = 'castDirection',
-    RANDOM = 'random',
-    TO_CENTER = 'toCenter',
-    TO_LANDING_POINT = 'toLandingPoint',
-}
-
-/** 技能投射物落点模式 */
-export enum BattleSkillProjectileLandingPointMode {
-    NONE = '',
-    RANDOM_IN_CIRCLE = 'randomInCircle',
-    TARGET_POSITION = 'targetPosition',
-}
-
-/** 无目标时的发射模式 */
-export enum BattleSkillProjectileNoneSpawnPattern {
-    NONE = '',
-    ORBIT_SELF = 'self',
-}
-
-/** 技能触发运行时状态 */
+/** 技能触发状态 */
 export interface BattleSkillTriggerState {
+    /** 已累计经过时间 */
     elapsedTime: number;
+    /** 已击杀数量 */
     killEnemyCount: number;
+    /** 就绪施法次数 */
     readyCastCount: number;
+    /** 当前主动冷却时长 */
     activeCooldownDuration: number;
+    /** 当前是否正在施法 */
     isCasting: boolean;
 }
 
-/** 技能来源注册参数 */
-export interface BattleSkillSourceConfig {
-    casterNode: Node;
-    campId: number;
-    skillId: number;
-    skillPreview: BattleSkillPrefabConfigPreview;
-    skillConfig: BaseSkillConfig;
-}
-
-/** 技能预制体配置预览 */
+/** 技能预制体预览配置 */
 export interface BattleSkillPrefabConfigPreview {
+    /** 技能编号 */
     skillId: number;
+    /** 技能名称 */
     skillName: string;
+    /** 技能图标路径 */
     iconPath: string;
+    /** 技能描述 */
     desc: string;
+    /** 是否可升级 */
     isUpgrade: boolean;
+    /** 施法模式 */
     castMode: string;
+    /** 资源分包名 */
     bundleName: string;
+    /** 目标关系 */
     targetRelation?: string;
+    /** 额外配置字段 */
     [key: string]: unknown;
 }
 
-/** 技能来源运行时 */
+/** 技能运行时来源配置 */
 export interface BattleSkillSourceRuntime {
+    /** 来源唯一键 */
     sourceKey: string;
+    /** 施法者节点 */
     casterNode: Node;
+    /** 阵营编号 */
     campId: number;
+    /** 技能编号 */
     skillId: number;
+    /** 技能预览配置 */
     skillPreview: BattleSkillPrefabConfigPreview;
+    /** 技能脚本实例 */
     skillConfig: BaseSkillConfig;
+    /** 技能等级 */
     skillLevel: number;
-    manualAimDirection: Vec3 | null;
+    /** 当前瞄准方向 */
+    manualAimDirection: Vec3;
+    /** 触发状态 */
     triggerState: BattleSkillTriggerState;
 }
 
-/** 技能目标解析结果 */
+/** 技能施法几何结果 */
 export interface BattleSkillCastResult {
+    /** 施法中心节点 */
     centerNode: Node;
+    /** 施法中心世界坐标 */
     centerWorldPosition: Vec3;
+    /** 目标节点 */
     targetNode: Node | null;
+    /** 目标世界坐标 */
     targetWorldPosition: Vec3;
+    /** 施法方向 */
     castDirection: Vec3;
 }
 
-/** 技能脚本定制的单发投射物几何结果 */
+/** 单发投射物几何结果 */
 export interface BattleSkillScriptProjectileResult {
+    /** 出生世界坐标 */
     spawnWorldPosition: Vec3;
+    /** 落点世界坐标 */
     landingWorldPosition: Vec3;
+    /** 朝向方向 */
     direction: Vec3;
+    /** 是否存在落点 */
     hasLandingPoint: boolean;
 }

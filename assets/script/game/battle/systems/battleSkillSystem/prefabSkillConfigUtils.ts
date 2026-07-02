@@ -1,285 +1,236 @@
-import app from '../../../../app';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
-import { resolveLevelNumberValue } from '../../../../cfg/levelValueResolver';
-import { BattleSkillCastMode, BattleSkillPrefabConfigPreview } from './battleSkillTypes';
+import { BattleSkillCastMode, BattleSkillPrefabConfigPreview, BattleSkillTargetRelation } from './battleSkillTypes';
 
-interface AttributeRow {
-    attributeId: number;
-    statsKey: string;
-}
-
-/** 读取技能预览字符串字段 */
-export function readSkillPreviewString(preview: BattleSkillPrefabConfigPreview, fieldName: string) {
-    const rawValue = preview[fieldName];
+/** 读取预览字符串字段 */
+export function readSkillPreviewString(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string) {
+    const rawValue = skillPreview[fieldName];
     if (rawValue === undefined || rawValue === null) {
         return '';
     }
-    return String(rawValue).trim();
+    return String(rawValue);
 }
 
-/** 读取技能预览数字字段 */
-export function readSkillPreviewNumber(preview: BattleSkillPrefabConfigPreview, fieldName: string) {
-    const rawValue = preview[fieldName];
+/** 读取预览数字字段 */
+export function readSkillPreviewNumber(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string) {
+    const rawValue = skillPreview[fieldName];
+    if (rawValue === undefined || rawValue === null || rawValue === '') {
+        return 0;
+    }
     const numberValue = Number(rawValue);
     if (!Number.isFinite(numberValue)) {
-        throw new Error(`[PrefabSkillConfigUtils] 技能预览数字字段非法: field=${fieldName}, value=${rawValue}`);
+        throw new Error(`[prefabSkillConfigUtils] 技能预览数字字段非法: skillId=${skillPreview.skillId}, field=${fieldName}, value=${rawValue}`);
     }
     return numberValue;
 }
 
-/** 按技能等级读取技能预览数字字段 */
-export function readSkillPreviewLevelNumberValue(preview: BattleSkillPrefabConfigPreview, fieldName: string, skillLevel: number) {
-    const rawValue = preview[fieldName];
-    if (Array.isArray(rawValue)) {
-        /** 技能预览等级数值列表 */
-        const levelValue = readSkillPreviewNumberArray(preview, fieldName);
-        return resolveLevelNumberValue(levelValue, skillLevel, 'prefabSkillPreview', fieldName);
+/** 读取预览数组数字字段 */
+export function readSkillPreviewNumberArray(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string) {
+    const rawValue = skillPreview[fieldName];
+    if (rawValue === undefined || rawValue === null) {
+        return [];
     }
-    return readSkillPreviewNumber(preview, fieldName);
-}
-
-/** 读取技能预览数字数组字段 */
-export function readSkillPreviewNumberArray(preview: BattleSkillPrefabConfigPreview, fieldName: string) {
-    const rawValue = preview[fieldName];
     if (!Array.isArray(rawValue)) {
-        throw new Error(`[PrefabSkillConfigUtils] 技能预览数字数组字段非法: field=${fieldName}, value=${rawValue}`);
+        throw new Error(`[prefabSkillConfigUtils] 技能预览数组字段非法: skillId=${skillPreview.skillId}, field=${fieldName}`);
     }
-
-    /** 技能预览数字数组 */
-    const numberList: number[] = [];
+    const result: number[] = new Array<number>(rawValue.length);
     for (let i = 0; i < rawValue.length; i++) {
         const numberValue = Number(rawValue[i]);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(`[PrefabSkillConfigUtils] 技能预览数字数组字段项非法: field=${fieldName}, index=${i}, value=${rawValue[i]}`);
+            throw new Error(`[prefabSkillConfigUtils] 技能预览数组项非法: skillId=${skillPreview.skillId}, field=${fieldName}, value=${rawValue[i]}`);
         }
-        numberList.push(numberValue);
+        result[i] = numberValue;
     }
-    return numberList;
+    return result;
 }
 
-/** 读取技能图标分包 */
-export function readSkillIconBundle(preview: BattleSkillPrefabConfigPreview) {
-    return readSkillPreviewString(preview, 'bundleName');
+/** 按等级读取预览数值 */
+export function readSkillPreviewLevelNumberValue(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string, skillLevel: number) {
+    const levelArray = readSkillPreviewNumberArray(skillPreview, fieldName);
+    if (levelArray.length <= 0) {
+        return readSkillPreviewNumber(skillPreview, fieldName);
+    }
+    const safeSkillLevel = skillLevel | 0;
+    if (safeSkillLevel <= 0) {
+        throw new Error(`[prefabSkillConfigUtils] 技能等级非法: skillId=${skillPreview.skillId}, field=${fieldName}, skillLevel=${skillLevel}`);
+    }
+    const levelIndex = Math.min(levelArray.length - 1, safeSkillLevel - 1);
+    return levelArray[levelIndex];
 }
 
-/** 读取技能图标路径 */
-export function readSkillIconPath(preview: BattleSkillPrefabConfigPreview) {
-    return readSkillPreviewString(preview, 'iconPath');
+/** 读取图标分包 */
+export function readSkillIconBundle(skillPreview: BattleSkillPrefabConfigPreview) {
+    const iconBundle = readSkillPreviewString(skillPreview, 'iconBundle');
+    if (iconBundle.length > 0) {
+        return iconBundle;
+    }
+    return readSkillPreviewString(skillPreview, 'bundleName');
 }
 
-/** 读取技能施法模式 */
-export function readSkillCastMode(preview: BattleSkillPrefabConfigPreview) {
-    const castMode = readSkillPreviewString(preview, 'castMode');
-    if (castMode !== BattleSkillCastMode.AUTO && castMode !== BattleSkillCastMode.MANUAL && castMode !== BattleSkillCastMode.PASSIVE) {
-        throw new Error(`[PrefabSkillConfigUtils] 技能施法模式非法: castMode=${castMode}, skillId=${preview.skillId}`);
+/** 读取图标路径 */
+export function readSkillIconPath(skillPreview: BattleSkillPrefabConfigPreview) {
+    return readSkillPreviewString(skillPreview, 'iconPath');
+}
+
+/** 读取施法模式 */
+export function readSkillCastMode(skillPreview: BattleSkillPrefabConfigPreview) {
+    const castMode = readSkillPreviewString(skillPreview, 'castMode');
+    if (
+        castMode !== BattleSkillCastMode.AUTO
+        && castMode !== BattleSkillCastMode.MANUAL
+        && castMode !== BattleSkillCastMode.PASSIVE
+    ) {
+        throw new Error(`[prefabSkillConfigUtils] 技能施法模式非法: skillId=${skillPreview.skillId}, castMode=${castMode}`);
     }
     return castMode;
 }
 
-/** 读取技能目标类型 */
-export function readSkillTargetKey(preview: BattleSkillPrefabConfigPreview) {
-    return readSkillPreviewString(preview, 'targetKey');
-}
-
-/** 读取技能触发类型 */
-export function readSkillTriggerKey(preview: BattleSkillPrefabConfigPreview) {
-    return readSkillPreviewString(preview, 'triggerKey');
-}
-
-/** 读取技能目标关系 */
-export function readSkillTargetRelation(preview: BattleSkillPrefabConfigPreview) {
-    return readSkillPreviewString(preview, 'targetRelation');
-}
-
-/** 按等级读取技能触发值 */
-export function readSkillTriggerValue(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    if (preview['cooldownByLevel'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'cooldownByLevel', skillLevel);
+/** 读取目标关系 */
+export function readSkillTargetRelation(skillPreview: BattleSkillPrefabConfigPreview) {
+    const targetRelation = readSkillPreviewString(skillPreview, 'targetRelation');
+    if (targetRelation.length <= 0) {
+        return BattleSkillTargetRelation.ENEMY;
     }
-    if (preview['cooldown'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'cooldown', skillLevel);
+    return targetRelation;
+}
+
+/** 读取目标类型字段 */
+export function readSkillTargetKey(skillPreview: BattleSkillPrefabConfigPreview) {
+    return readSkillPreviewString(skillPreview, 'targetKey');
+}
+
+/** 读取触发类型字段 */
+export function readSkillTriggerKey(skillPreview: BattleSkillPrefabConfigPreview) {
+    return readSkillPreviewString(skillPreview, 'triggerKey');
+}
+
+/** 读取触发数值 */
+export function readSkillTriggerValue(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    return readSkillPreviewLevelNumberValue(skillPreview, 'triggerValue', skillLevel);
+}
+
+/** 读取命中形状字段 */
+export function readSkillHitKey(skillPreview: BattleSkillPrefabConfigPreview) {
+    return readSkillPreviewString(skillPreview, 'hitKey');
+}
+
+/** 读取命中半径 */
+export function readSkillHitRadius(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    return readSkillPreviewLevelNumberValue(skillPreview, 'hitRadius', skillLevel);
+}
+
+/** 读取命中长度 */
+export function readSkillHitLength(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    return readSkillPreviewLevelNumberValue(skillPreview, 'hitLength', skillLevel);
+}
+
+/** 读取命中宽度 */
+export function readSkillHitWidth(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    return readSkillPreviewLevelNumberValue(skillPreview, 'hitWidth', skillLevel);
+}
+
+/** 读取命中角度 */
+export function readSkillHitAngle(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    const levelValue = readSkillPreviewLevelNumberValue(skillPreview, 'hitAngle', skillLevel);
+    if (levelValue > 0) {
+        return levelValue;
     }
-    if (preview['killCountTrigger'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'killCountTrigger', skillLevel);
+    return readSkillPreviewNumber(skillPreview, 'angle');
+}
+
+/** 读取旧子弹编号 */
+export function readSkillBulletId(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    return readSkillPreviewLevelNumberValue(skillPreview, 'bulletId', skillLevel);
+}
+
+/** 读取投射物数量 */
+export function readSkillProjectileCount(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    let projectileCount = readSkillPreviewLevelNumberValue(skillPreview, 'projectileCountByLevel', skillLevel);
+    if (projectileCount > 0) {
+        return projectileCount;
     }
-    throw new Error(`[PrefabSkillConfigUtils] 技能预览缺少触发值字段: skillId=${preview.skillId}`);
-}
-
-/** 读取技能命中类型 */
-export function readSkillHitKey(preview: BattleSkillPrefabConfigPreview) {
-    return readSkillPreviewString(preview, 'hitKey');
-}
-
-/** 按等级读取技能命中半径 */
-export function readSkillHitRadius(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    return readSkillPreviewLevelNumberValue(preview, 'hitRadius', skillLevel);
-}
-
-/** 按等级读取技能命中长度 */
-export function readSkillHitLength(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    return readSkillPreviewLevelNumberValue(preview, 'hitLength', skillLevel);
-}
-
-/** 按等级读取技能命中宽度 */
-export function readSkillHitWidth(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    return readSkillPreviewLevelNumberValue(preview, 'hitWidth', skillLevel);
-}
-
-/** 按等级读取技能命中角度 */
-export function readSkillHitAngle(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    return readSkillPreviewLevelNumberValue(preview, 'angle', skillLevel);
-}
-
-/** 按等级读取投射物编号 */
-export function readSkillBulletId(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    return readSkillPreviewLevelNumberValue(preview, 'bulletId', skillLevel) | 0;
-}
-
-/** 按等级读取单次投射物数量 */
-export function readSkillProjectileCount(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    if (preview['projectileCountByLevel'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'projectileCountByLevel', skillLevel);
-    }
-    if (preview['projectileCount'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'projectileCount', skillLevel);
-    }
-    return 1;
-}
-
-/** 按等级读取波次数量 */
-export function readSkillWaveCount(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    if (preview['waveCountByLevel'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'waveCountByLevel', skillLevel);
-    }
-    if (preview['waveCount'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'waveCount', skillLevel);
+    projectileCount = readSkillPreviewNumber(skillPreview, 'projectileCount');
+    if (projectileCount > 0) {
+        return projectileCount;
     }
     return 1;
 }
 
-/** 按等级读取波次间隔 */
-export function readSkillWaveInterval(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    if (preview['waveIntervalByLevel'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'waveIntervalByLevel', skillLevel);
+/** 读取波次数量 */
+export function readSkillWaveCount(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    let waveCount = readSkillPreviewLevelNumberValue(skillPreview, 'waveCountByLevel', skillLevel);
+    if (waveCount > 0) {
+        return waveCount;
     }
-    if (preview['waveInterval'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'waveInterval', skillLevel);
+    waveCount = readSkillPreviewNumber(skillPreview, 'waveCount');
+    if (waveCount > 0) {
+        return waveCount;
     }
-    return 0;
+    return 1;
 }
 
-/** 读取技能受影响基础属性编号列表 */
-export function readSkillAffectedAttrIdList(preview: BattleSkillPrefabConfigPreview) {
-    const rawValue = preview['affectedAttrIdList'];
-    if (rawValue === undefined) {
-        return [];
+/** 读取波次间隔 */
+export function readSkillWaveInterval(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    const levelValue = readSkillPreviewLevelNumberValue(skillPreview, 'waveIntervalByLevel', skillLevel);
+    if (levelValue > 0) {
+        return levelValue;
     }
-    return readSkillPreviewNumberArray(preview, 'affectedAttrIdList');
+    return readSkillPreviewNumber(skillPreview, 'waveInterval');
 }
 
-/** 读取技能受影响词条编号列表 */
-export function readSkillAffectedEntryIdList(preview: BattleSkillPrefabConfigPreview) {
-    const rawValue = preview['affectedEntryIdList'];
-    if (rawValue === undefined) {
-        return [];
-    }
-    return readSkillPreviewNumberArray(preview, 'affectedEntryIdList');
+/** 读取受影响属性编号列表 */
+export function readSkillAffectedAttrIdList(skillPreview: BattleSkillPrefabConfigPreview) {
+    return readSkillPreviewNumberArray(skillPreview, 'affectedAttrIdList');
 }
 
-/** 判断技能是否受指定词条影响 */
-export function hasPreviewAffectedEntryId(preview: BattleSkillPrefabConfigPreview, entryId: number) {
-    const affectedEntryIdList = readSkillAffectedEntryIdList(preview);
-    const safeEntryId = entryId | 0;
-    for (let i = 0; i < affectedEntryIdList.length; i++) {
-        if ((affectedEntryIdList[i] | 0) === safeEntryId) {
+/** 读取受影响词条编号列表 */
+export function readSkillAffectedEntryIdList(skillPreview: BattleSkillPrefabConfigPreview) {
+    return readSkillPreviewNumberArray(skillPreview, 'affectedEntryIdList');
+}
+
+/** 是否命中指定词条 */
+export function hasPreviewAffectedEntryId(skillPreview: BattleSkillPrefabConfigPreview, entryId: number) {
+    const entryIdList = readSkillAffectedEntryIdList(skillPreview);
+    for (let i = 0; i < entryIdList.length; i++) {
+        if ((entryIdList[i] | 0) === (entryId | 0)) {
             return true;
         }
     }
     return false;
 }
 
-/** 判断技能是否受指定基础属性键影响 */
-export function hasPreviewAffectedAttrKey(preview: BattleSkillPrefabConfigPreview, statsKey: string) {
-    const affectedAttrIdList = readSkillAffectedAttrIdList(preview);
-    if (affectedAttrIdList.length <= 0) {
+/** 是否命中指定属性键 */
+export function hasPreviewAffectedAttrKey(skillPreview: BattleSkillPrefabConfigPreview, attrKey: string) {
+    const attrIdList = readSkillAffectedAttrIdList(skillPreview);
+    if (attrIdList.length <= 0) {
         return false;
     }
-    if (affectedAttrIdList.length === 1 && (affectedAttrIdList[0] | 0) === 1) {
+    if ((attrIdList[0] | 0) === 1) {
         return true;
     }
-
-    /** 基础属性配置表 */
-    const attributeTable = app.dataConfig.getTable<Record<string, AttributeRow>>('attributeData');
-    const attributeRowKeyList = Object.keys(attributeTable);
-    for (let i = 0; i < affectedAttrIdList.length; i++) {
-        const affectedAttrId = affectedAttrIdList[i] | 0;
-        for (let j = 0; j < attributeRowKeyList.length; j++) {
-            const attributeRow = attributeTable[attributeRowKeyList[j]];
-            if ((Number(attributeRow.attributeId) | 0) !== affectedAttrId) {
-                continue;
-            }
-            if (String(attributeRow.statsKey).trim() === statsKey) {
-                return true;
-            }
+    const affectedAttrKeyList = skillPreview['affectedAttrKeyList'];
+    if (!Array.isArray(affectedAttrKeyList)) {
+        return false;
+    }
+    for (let i = 0; i < affectedAttrKeyList.length; i++) {
+        if (String(affectedAttrKeyList[i]) === attrKey) {
+            return true;
         }
     }
     return false;
 }
 
-/** 按技能等级构建预览效果列表 */
-export function buildSkillPreviewEffectList(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    /** 技能效果列表 */
+/** 构建技能伤害效果列表 */
+export function buildSkillPreviewEffectList(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
     const effectList: EffectRuntime[] = [];
-    appendSkillPreviewEffectByField(effectList, preview, skillLevel, 'damage', 'damage', 0);
-    appendSkillPreviewEffectByField(effectList, preview, skillLevel, 'heal', 'addHeal', 0);
-    appendSkillPreviewEffectByField(effectList, preview, skillLevel, 'moveSpeedPercent', 'addMoveSpeedPct', readTimedDuration(preview, skillLevel));
-    appendSkillPreviewEffectByField(effectList, preview, skillLevel, 'cooldownReducePercent', 'addCooldownReducePct', readTimedDuration(preview, skillLevel));
+    const damageValue = readSkillPreviewLevelNumberValue(skillPreview, 'damageByLevel', skillLevel);
+    if (damageValue > 0) {
+        effectList.push({
+            effectId: 0,
+            name: 'skillDamage',
+            effectKey: 'damage',
+            value: damageValue,
+            duration: 0,
+        });
+    }
     return effectList;
-}
-
-/** 追加单个预览效果 */
-function appendSkillPreviewEffectByField(
-    effectList: EffectRuntime[],
-    preview: BattleSkillPrefabConfigPreview,
-    skillLevel: number,
-    fieldName: string,
-    effectKey: string,
-    duration: number,
-) {
-    if (preview[fieldName] === undefined) {
-        return;
-    }
-    const effectTemplate = findEffectTemplateByKey(effectKey);
-    const effectValue = readSkillPreviewLevelNumberValue(preview, fieldName, skillLevel);
-    effectList.push({
-        effectId: effectTemplate.effectId,
-        name: effectTemplate.name,
-        effectKey: effectTemplate.effectKey,
-        value: effectValue,
-        duration: duration,
-    });
-}
-
-/** 读取持续效果时长 */
-function readTimedDuration(preview: BattleSkillPrefabConfigPreview, skillLevel: number) {
-    if (preview['buffDuration'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'buffDuration', skillLevel);
-    }
-    if (preview['durationByLevel'] !== undefined) {
-        return readSkillPreviewLevelNumberValue(preview, 'durationByLevel', skillLevel);
-    }
-    return 0;
-}
-
-/** 按效果键查找效果模板 */
-function findEffectTemplateByKey(effectKey: string) {
-    const effectRuntimeMap = app.effectRuntimeData.effectRuntimeMap;
-    const effectRuntimeList = Array.from(effectRuntimeMap.values());
-    for (let i = 0; i < effectRuntimeList.length; i++) {
-        const effectRuntime = effectRuntimeList[i];
-        if (effectRuntime.effectKey === effectKey) {
-            return effectRuntime;
-        }
-    }
-    throw new Error(`[PrefabSkillConfigUtils] 效果模板不存在: effectKey=${effectKey}`);
 }

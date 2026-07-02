@@ -178,14 +178,63 @@ export class OrbitSword extends BaseSkillConfig {
     /** 候选目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
 
+    /** 自动施法结果缓存 */
+    private _autoCastResult: BattleSkillCastResult;
+
+    /** 当前自动循环版本号 */
+    private _autoCastLoopVersion: number = 0;
+
+    /** 当前是否正在自动施法 */
+    private _isAutoCasting: boolean = false;
+
     constructor(timer: BattleFrameTimer | null = null) {
         super();
         this._timer = timer;
+        this._autoCastResult = {
+            centerNode: null,
+            centerWorldPosition: new Vec3(),
+            targetNode: null,
+            targetWorldPosition: new Vec3(),
+            castDirection: new Vec3(1, 0, 0),
+        };
     }
 
     /** 绑定战斗帧计时器 */
     public bindBattleFrameTimer(timer: BattleFrameTimer) {
         this._timer = timer;
+    }
+
+    /** 当前技能是否由脚本自管自动循环 */
+    public isSelfManagedAutoSkill() {
+        return this.configCastMode === OrbitSwordConfigCastMode.AUTO;
+    }
+
+    /** 注册后启动自动循环 */
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        if (!this.isSelfManagedAutoSkill()) {
+            return;
+        }
+        if (this._isAutoCasting) {
+            return;
+        }
+
+        this._isAutoCasting = true;
+        this._autoCastLoopVersion += 1;
+        const loopVersion = this._autoCastLoopVersion;
+        try {
+            await this.runAutoCastLoop(skillSource, loopVersion);
+        } finally {
+            if (this._autoCastLoopVersion === loopVersion) {
+                this._isAutoCasting = false;
+            }
+        }
+    }
+
+    /** 注销时停止自动循环 */
+    public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
+        void skillSource;
+        this._autoCastLoopVersion += 1;
+        this._isAutoCasting = false;
     }
 
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
@@ -310,7 +359,10 @@ export class OrbitSword extends BaseSkillConfig {
                 elapsedDuration += deltaSeconds;
                 orbitRootNode.angle += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
 
-                while (nextSpawnIndex < swordInstanceList.length && elapsedDuration >= nextSpawnTime) {
+                while (nextSpawnIndex < swordInstanceList.length) {
+                    if (elapsedDuration < nextSpawnTime) {
+                        break;
+                    }
                     this.spawnSingleSword(swordInstanceList[nextSpawnIndex]);
                     nextSpawnIndex += 1;
                     nextSpawnTime = spawnInterval * nextSpawnIndex;
@@ -326,6 +378,29 @@ export class OrbitSword extends BaseSkillConfig {
         } finally {
             if (orbitRootNode.isValid) {
                 orbitRootNode.destroy();
+            }
+        }
+    }
+
+    /** 自动释放循环 */
+    private async runAutoCastLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            this._autoCastResult.centerNode = skillSource.casterNode;
+            this._autoCastResult.targetNode = null;
+            this._autoCastResult.targetWorldPosition.set(0, 0, 0);
+            this._autoCastResult.castDirection.set(1, 0, 0);
+            await this.cast(skillSource, this._autoCastResult);
+            if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+                return;
+            }
+
+            const cooldownSeconds = this.buildCooldownDuration(skillSource);
+            if (cooldownSeconds <= 0) {
+                continue;
+            }
+            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            if (!hasWaitCompleted) {
+                return;
             }
         }
     }
@@ -470,6 +545,23 @@ export class OrbitSword extends BaseSkillConfig {
         return attributeStats.buildSkillDurationValue(skillSource.skillPreview, duration);
     }
 
+    /** 构建自动冷却 */
+    private buildCooldownDuration(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[OrbitSword] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        const baseCooldown = this.readLevelNumberConfigValue(this.configCooldownByLevel, skillSource.skillLevel, 'cooldownByLevel');
+        if (baseCooldown < 0) {
+            throw new Error(`[OrbitSword] 技能冷却时间不能小于0: cooldown=${baseCooldown}`);
+        }
+        if (baseCooldown <= 0) {
+            return 0;
+        }
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+    }
+
     /** 按技能等级读取脚本配置数值 */
     private readLevelNumberConfigValue(levelValue: number | number[], skillLevel: number, fieldName: string) {
         if (Array.isArray(levelValue)) {
@@ -521,5 +613,22 @@ export class OrbitSword extends BaseSkillConfig {
             throw new Error(`[OrbitSword] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
+    }
+
+    /** 判断自动循环是否仍然有效 */
+    private isAutoCastLoopActive(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        if (this._autoCastLoopVersion !== loopVersion) {
+            return false;
+        }
+        if (!this._isAutoCasting) {
+            return false;
+        }
+        if (!skillSource.casterNode.isValid) {
+            return false;
+        }
+        if (!this.node.isValid) {
+            return false;
+        }
+        return true;
     }
 }

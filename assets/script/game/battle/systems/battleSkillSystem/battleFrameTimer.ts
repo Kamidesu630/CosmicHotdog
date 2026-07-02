@@ -1,115 +1,110 @@
-/** 帧等待任务返回类型 */
-interface BattleFrameWaitTask {
-    /** 剩余等待秒数 */
-    remainingSeconds: number;
-    /** 已累计等待秒数 */
-    elapsedSeconds: number;
-    /** 完成回调 */
-    resolve: (completed: boolean) => void;
+/** 帧计时等待结果 */
+interface BattleFrameTimerTask {
+    /** 剩余等待时间 */
+    remainSeconds: number;
+    /** 原始等待时间 */
+    totalSeconds: number;
+    /** 是否需要回传真实耗时 */
+    measureElapsed: boolean;
+    /** Promise 结束回调 */
+    resolve: ((result: boolean) => void) | ((result: number) => void);
 }
 
-/** 帧测量任务返回类型 */
-interface BattleFrameMeasureTask {
-    /** 剩余等待秒数 */
-    remainingSeconds: number;
-    /** 已累计等待秒数 */
-    elapsedSeconds: number;
-    /** 完成回调 */
-    resolve: (elapsedSeconds: number) => void;
-}
-
-/** 战斗帧计时器接口 */
+/** 技能脚本使用的帧计时器接口 */
 export interface BattleFrameTimer {
-    /** 等待指定秒数，返回是否正常完成 */
+    /** 等待一段秒数，返回是否正常等待完成 */
     wait(seconds: number): Promise<boolean>;
-    /** 等待指定秒数并返回真实累计秒数，取消时返回 -1 */
+
+    /** 等待一段秒数，并返回本次真实经过时间 */
     waitAndMeasure(seconds: number): Promise<number>;
 }
 
-/** 基于 BattleSkillSystem.update 驱动的帧计时器 */
+/** 基于 BattleSkillSystem.update 推进的技能帧计时器 */
 export class BattleFrameTimerRunner implements BattleFrameTimer {
-    /** 普通等待任务列表 */
-    private _waitTaskList: BattleFrameWaitTask[] = [];
+    /** 当前所有等待任务 */
+    private _taskList: BattleFrameTimerTask[] = [];
 
-    /** 需要回传真实累计时间的等待任务列表 */
-    private _measureTaskList: BattleFrameMeasureTask[] = [];
-
-    /** 等待指定秒数，返回是否正常完成 */
+    /** 等待指定秒数 */
     public wait(seconds: number) {
-        const safeSeconds = Math.max(0, seconds);
+        const safeSeconds = Number(seconds);
+        if (!Number.isFinite(safeSeconds)) {
+            throw new Error(`[BattleFrameTimerRunner] 等待秒数非法: seconds=${seconds}`);
+        }
+        if (safeSeconds <= 0) {
+            return Promise.resolve(true);
+        }
         return new Promise<boolean>((resolve) => {
-            if (safeSeconds <= 0) {
-                resolve(true);
-                return;
-            }
-            this._waitTaskList.push({
-                remainingSeconds: safeSeconds,
-                elapsedSeconds: 0,
+            this._taskList.push({
+                remainSeconds: safeSeconds,
+                totalSeconds: safeSeconds,
+                measureElapsed: false,
                 resolve: resolve,
             });
         });
     }
 
-    /** 等待指定秒数并返回真实累计秒数，取消时返回 -1 */
+    /** 等待并返回真实经过时间 */
     public waitAndMeasure(seconds: number) {
-        const safeSeconds = Math.max(0, seconds);
+        const safeSeconds = Number(seconds);
+        if (!Number.isFinite(safeSeconds)) {
+            throw new Error(`[BattleFrameTimerRunner] 等待秒数非法: seconds=${seconds}`);
+        }
+        if (safeSeconds <= 0) {
+            return Promise.resolve(0);
+        }
         return new Promise<number>((resolve) => {
-            if (safeSeconds <= 0) {
-                resolve(0);
-                return;
-            }
-            this._measureTaskList.push({
-                remainingSeconds: safeSeconds,
-                elapsedSeconds: 0,
+            this._taskList.push({
+                remainSeconds: safeSeconds,
+                totalSeconds: safeSeconds,
+                measureElapsed: true,
                 resolve: resolve,
             });
         });
     }
 
-    /** 由外部 update 驱动推进全部等待任务 */
+    /** 推进计时器 */
     public update(deltaTime: number) {
-        this._updateWaitTaskList(deltaTime);
-        this._updateMeasureTaskList(deltaTime);
+        if (!Number.isFinite(deltaTime)) {
+            throw new Error(`[BattleFrameTimerRunner] 帧增量非法: deltaTime=${deltaTime}`);
+        }
+        if (deltaTime <= 0) {
+            return;
+        }
+        if (this._taskList.length <= 0) {
+            return;
+        }
+
+        for (let i = this._taskList.length - 1; i >= 0; i--) {
+            const task = this._taskList[i];
+            task.remainSeconds -= deltaTime;
+            if (task.remainSeconds > 0) {
+                continue;
+            }
+
+            this._taskList.splice(i, 1);
+            if (task.measureElapsed) {
+                (task.resolve as (result: number) => void)(task.totalSeconds);
+                continue;
+            }
+            (task.resolve as (result: boolean) => void)(true);
+        }
     }
 
-    /** 取消全部未完成等待任务 */
+    /** 取消全部等待任务 */
     public cancelAll() {
-        for (let i = 0; i < this._waitTaskList.length; i++) {
-            this._waitTaskList[i].resolve(false);
+        if (this._taskList.length <= 0) {
+            return;
         }
-        this._waitTaskList.length = 0;
 
-        for (let i = 0; i < this._measureTaskList.length; i++) {
-            this._measureTaskList[i].resolve(-1);
-        }
-        this._measureTaskList.length = 0;
-    }
-
-    /** 推进普通等待任务 */
-    private _updateWaitTaskList(deltaTime: number) {
-        for (let i = this._waitTaskList.length - 1; i >= 0; i--) {
-            const waitTask = this._waitTaskList[i];
-            waitTask.remainingSeconds -= deltaTime;
-            waitTask.elapsedSeconds += deltaTime;
-            if (waitTask.remainingSeconds > 0) {
+        const taskList = this._taskList.slice();
+        this._taskList.length = 0;
+        for (let i = 0; i < taskList.length; i++) {
+            const task = taskList[i];
+            if (task.measureElapsed) {
+                (task.resolve as (result: number) => void)(-1);
                 continue;
             }
-            this._waitTaskList.splice(i, 1);
-            waitTask.resolve(true);
-        }
-    }
-
-    /** 推进测量等待任务 */
-    private _updateMeasureTaskList(deltaTime: number) {
-        for (let i = this._measureTaskList.length - 1; i >= 0; i--) {
-            const measureTask = this._measureTaskList[i];
-            measureTask.remainingSeconds -= deltaTime;
-            measureTask.elapsedSeconds += deltaTime;
-            if (measureTask.remainingSeconds > 0) {
-                continue;
-            }
-            this._measureTaskList.splice(i, 1);
-            measureTask.resolve(measureTask.elapsedSeconds);
+            (task.resolve as (result: boolean) => void)(false);
         }
     }
 }

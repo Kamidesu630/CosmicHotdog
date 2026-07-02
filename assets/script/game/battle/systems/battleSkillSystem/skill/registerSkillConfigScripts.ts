@@ -7,3 +7,6 @@ import './rabbitGun';
 import './rocketStorm';
 import './runeStrike';
 import './trainCharge';
+import '../../../../weapon/bullet/missileBullet';
+import '../../../../weapon/bullet/piercingBullet';
+import '../../../../weapon/bullet/runeStrikeBullet';

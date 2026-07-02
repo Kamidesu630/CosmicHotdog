@@ -2,491 +2,292 @@ import { _decorator, instantiate, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { EffectApplyContext } from '../battleEffectSystem/battleEffectSystem';
-import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
-import '../../../weapon/bullet/primaryBullet';
-import '../../../weapon/bullet/piercingBullet';
-import '../../../weapon/bullet/missileBullet';
-import { BattleSkillInstance } from './battleSkillInstance';
-import {
-    BattleSkillCastMode,
-    BattleSkillCastResult,
-    BattleSkillSourceRuntime,
-} from './battleSkillTypes';
-import { BaseSkillConfig } from './skill/baseSkillConfig';
 import { BattleFrameTimerRunner } from './battleFrameTimer';
-import { BattleSkillProjectileCaster } from './battleSkillProjectileCaster';
-import {
-    buildSkillPreviewEffectList,
-    readSkillCastMode,
-    readSkillPreviewLevelNumberValue,
-    readSkillTargetKey,
-    readSkillTriggerKey,
-    readSkillTriggerValue,
-} from './prefabSkillConfigUtils';
-import { SkillTriggerResolver } from './skillTriggerResolver';
-import { SkillCastResolver } from './skillCastResolver';
-import { SkillHitResolver } from './skillHitResolver';
+import { BattleSkillCastMode, BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime, BattleSkillTriggerState } from './battleSkillTypes';
+import { readSkillCastMode } from './prefabSkillConfigUtils';
+import { BaseSkillConfig } from './skill/baseSkillConfig';
 
 const { ccclass } = _decorator;
 
+/** 技能注册记录 */
+interface BattleSkillRecord {
+    /** 来源唯一键 */
+    sourceKey: string;
+    /** 施法者节点 */
+    casterNode: Node;
+    /** 阵营编号 */
+    campId: number;
+    /** 技能编号 */
+    skillId: number;
+    /** 技能等级 */
+    skillLevel: number;
+    /** 预览配置 */
+    skillPreview: BattleSkillPrefabConfigPreview;
+    /** 技能脚本节点 */
+    configNode: Node;
+    /** 技能脚本实例 */
+    skillConfig: BaseSkillConfig;
+    /** 手动瞄准方向缓存 */
+    manualAimDirection: Vec3;
+    /** 触发状态缓存 */
+    triggerState: BattleSkillTriggerState;
+}
+
+/** 全新技能实例管理器，只负责加载、缓存、入口调度 */
 @ccclass('BattleSkillSystem')
 export class BattleSkillSystem extends BaseWindow {
-    /** 技能实例索引 */
-    private _skillInstanceMap: Map<string, BattleSkillInstance> = new Map();
-
-    /** 技能触发解析器 */
-    private _skillTriggerResolver: SkillTriggerResolver = new SkillTriggerResolver();
-
-    /** 技能目标解析器 */
-    private _skillCastResolver: SkillCastResolver = new SkillCastResolver();
-
-    /** 技能命中解析器 */
-    private _skillHitResolver: SkillHitResolver = new SkillHitResolver();
-
-    /** 技能投射物执行器 */
-    private _projectileCaster: BattleSkillProjectileCaster;
-
-    /** 战斗技能帧计时器 */
+    /** 技能帧计时器 */
     private _battleFrameTimer: BattleFrameTimerRunner = new BattleFrameTimerRunner();
 
-    /** 当前是否处于暂停状态 */
+    /** 技能来源记录索引 */
+    private _skillRecordMap: Map<string, BattleSkillRecord> = new Map();
+
+    /** 当前是否暂停 */
     private _isPaused: boolean = false;
 
-    /** 是否已经注册暂停事件 */
-    private _isPauseListenerRegistered: boolean = false;
+    /** 世界坐标缓存 */
+    private _worldPositionCache: Vec3 = new Vec3();
 
-    constructor() {
-        super();
-        this._projectileCaster = new BattleSkillProjectileCaster({
-            resolveSkillCastResult: (skillSource) => this.resolveSkillCastResult(skillSource),
-            readSkillSearchRange: (skillSource) => this.readSkillSearchRange(skillSource),
-            buildScriptProjectileResult: (skillSource, castResult, projectileIndex, waveIndex) => this.buildProjectileResult(
-                skillSource,
-                castResult,
-                projectileIndex,
-                waveIndex,
-            ),
-            isPaused: () => this._isPaused,
-            timer: this._battleFrameTimer,
-        });
+    /** 默认目标坐标缓存 */
+    private _targetWorldPositionCache: Vec3 = new Vec3();
+
+    /** 默认施法方向缓存 */
+    private _directionCache: Vec3 = new Vec3();
+
+    public initUI() {
+        super.initUI();
+        this._isPaused = !app.commonModel.gameStatus;
+        app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
     }
 
-    public initUI(data?: unknown): void {
-        super.initUI(data);
-        this._registerPauseListener();
-    }
-
-    /** 按技能编号注册一个技能来源 */
+    /** 注册技能实例 */
     public registerSkillById(casterNode: Node, campId: number, skillId: number) {
-        const skillInstance = this.createSkillInstance({
+        const sourceKey = this.buildSourceKey(casterNode, skillId);
+        if (this._skillRecordMap.has(sourceKey)) {
+            throw new Error(`[BattleSkillSystem] 技能已重复注册: sourceKey=${sourceKey}`);
+        }
+
+        const skillDefinition = app.prefabSkillRuntimeData.getSkillDefinition(skillId);
+        const configNode = instantiate(skillDefinition.prefab);
+        const skillConfig = this.findSkillConfig(configNode, skillId);
+        if (skillConfig.bindBattleFrameTimer) {
+            skillConfig.bindBattleFrameTimer(this._battleFrameTimer);
+        }
+
+        const record: BattleSkillRecord = {
+            sourceKey: sourceKey,
             casterNode: casterNode,
-            campId: campId,
-            skillId: skillId,
-            skillPreview: app.prefabSkillRuntimeData.getSkillPreview(skillId),
-        });
-        this._skillInstanceMap.set(skillInstance.runtime.sourceKey, skillInstance);
-        this.invokeSkillSourceRegistered(skillInstance.runtime);
-        skillInstance.initializeOnRegistered(this.shouldSkillStartCooldownOnRegister(skillInstance.runtime));
+            campId: campId | 0,
+            skillId: skillId | 0,
+            skillLevel: 1,
+            skillPreview: skillDefinition.preview,
+            configNode: configNode,
+            skillConfig: skillConfig,
+            manualAimDirection: new Vec3(1, 0, 0),
+            triggerState: {
+                elapsedTime: 0,
+                killEnemyCount: 0,
+                readyCastCount: 0,
+                activeCooldownDuration: 0,
+                isCasting: false,
+            },
+        };
+        this._skillRecordMap.set(sourceKey, record);
+
+        const skillSource = this.buildSkillSourceRuntime(record);
+        if (skillConfig.onSkillSourceRegistered) {
+            void skillConfig.onSkillSourceRegistered(skillSource);
+        }
     }
 
-    /** 按技能编号注销一个技能来源 */
+    /** 注销技能实例 */
     public unregisterSkillById(casterNode: Node, skillId: number) {
         const sourceKey = this.buildSourceKey(casterNode, skillId);
-        const skillInstance = this._skillInstanceMap.get(sourceKey);
-        if (skillInstance === undefined) {
-            return;
+        const record = this.requireSkillRecord(sourceKey);
+        const skillSource = this.buildSkillSourceRuntime(record);
+        if (record.skillConfig.onSkillSourceUnregistered) {
+            record.skillConfig.onSkillSourceUnregistered(skillSource);
+        }
+        if (record.configNode.isValid) {
+            record.configNode.destroy();
+        }
+        this._skillRecordMap.delete(sourceKey);
+    }
+
+    /** 设置技能等级 */
+    public setSkillLevel(casterNode: Node, skillId: number, skillLevel: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        const safeSkillLevel = skillLevel | 0;
+        if (safeSkillLevel <= 0) {
+            throw new Error(`[BattleSkillSystem] 技能等级非法: skillId=${skillId}, skillLevel=${skillLevel}`);
+        }
+        record.skillLevel = safeSkillLevel;
+    }
+
+    /** 获取技能等级 */
+    public getSkillLevel(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        return record.skillLevel;
+    }
+
+    /** 是否允许手动释放 */
+    public canManualCast(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        return readSkillCastMode(record.skillPreview) === BattleSkillCastMode.MANUAL;
+    }
+
+    /** 手动释放技能 */
+    public castManualSkill(casterNode: Node, skillId: number, aimDirection: Vec3) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        if (readSkillCastMode(record.skillPreview) !== BattleSkillCastMode.MANUAL) {
+            throw new Error(`[BattleSkillSystem] 非手动技能不可手动释放: skillId=${skillId}`);
+        }
+        if (!record.skillConfig.cast) {
+            throw new Error(`[BattleSkillSystem] 技能脚本未实现 cast 入口: skillId=${skillId}`);
         }
 
-        this.invokeSkillSourceUnregistered(skillInstance.runtime);
-        skillInstance.destroy();
-        this._skillInstanceMap.delete(sourceKey);
+        record.manualAimDirection.set(aimDirection);
+        const skillSource = this.buildSkillSourceRuntime(record);
+        const castResult = this.buildManualCastResult(record, aimDirection);
+        void record.skillConfig.cast(skillSource, castResult);
     }
 
-    /** 设置技能当前等级 */
-    public setSkillLevel(casterNode: Node, skillId: number, skillLevel: number) {
-        const skillInstance = this.getRegisteredSkillInstance(casterNode, skillId);
-        skillInstance.setSkillLevel(skillLevel);
+    /** 手动技能冷却进度，当前统一由技能脚本自管，管理器返回 0 */
+    public getManualSkillCooldownProgress(casterNode: Node, skillId: number) {
+        this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        return 0;
     }
 
-    /** 获取技能当前等级 */
-    public getSkillLevel(casterNode: Node, skillId: number) {
-        return this.getRegisteredSkillInstance(casterNode, skillId).getSkillLevel();
+    /** 手动技能剩余冷却，当前统一由技能脚本自管，管理器返回 0 */
+    public getManualSkillCooldownRemaining(casterNode: Node, skillId: number) {
+        this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        return 0;
     }
 
-    /** 通知指定施法者完成一次击杀 */
-    public notifyEnemyKilled(casterNode: Node, addCount: number = 1) {
-        const instanceIterator = this._skillInstanceMap.values();
-        for (const skillInstance of instanceIterator) {
-            if (skillInstance.runtime.casterNode !== casterNode) {
+    /** 击杀通知入口，当前仅累积状态 */
+    public notifyEnemyKilled(casterNode: Node, campId: number) {
+        const recordList = Array.from(this._skillRecordMap.values());
+        for (let i = 0; i < recordList.length; i++) {
+            const record = recordList[i];
+            if (record.casterNode !== casterNode) {
                 continue;
             }
-            skillInstance.notifyEnemyKilled(addCount);
+            if (record.campId !== (campId | 0)) {
+                continue;
+            }
+            record.triggerState.killEnemyCount += 1;
+            if (record.skillConfig.onKillEnemy) {
+                void record.skillConfig.onKillEnemy(this.buildSkillSourceRuntime(record), 1);
+            }
         }
     }
 
-    /** 判断手动技能当前是否可释放 */
-    public canManualCast(casterNode: Node, skillId: number) {
-        return this.getRegisteredSkillInstance(casterNode, skillId).canManualCast();
-    }
-
-    /** 释放一次手动技能 */
-    public castManualSkill(casterNode: Node, skillId: number, aimDirection: Vec3) {
-        this.getRegisteredSkillInstance(casterNode, skillId).castManualSkill(aimDirection);
-    }
-
-    /** 获取手动技能当前冷却遮罩进度，0 表示冷却完成 */
-    public getManualSkillCooldownProgress(casterNode: Node, skillId: number) {
-        return this.getRegisteredSkillInstance(casterNode, skillId).getManualSkillCooldownProgress();
-    }
-
-    /** 获取手动技能当前剩余冷却秒数，0 表示冷却完成 */
-    public getManualSkillCooldownRemaining(casterNode: Node, skillId: number) {
-        return this.getRegisteredSkillInstance(casterNode, skillId).getManualSkillCooldownRemaining();
-    }
-
-    /** 按技能编号执行技能效果入口 */
-    public async applySkillById(skillId: number, casterNode: Node, campId: number) {
-        const tempSkillInstance = this.createSkillInstance({
-            casterNode: casterNode,
-            campId: campId,
-            skillId: skillId,
-            skillPreview: app.prefabSkillRuntimeData.getSkillPreview(skillId),
-        });
-        tempSkillInstance.castOnce().finally(() => {
-            tempSkillInstance.destroy();
-        });
-    }
-
-    protected update(deltaTime: number) {
-        if (this._isPaused || !app.commonModel.gameStatus) {
-            return;
-        }
-        this._battleFrameTimer.update(deltaTime);
-
-        const instanceIterator = this._skillInstanceMap.values();
-        for (const skillInstance of instanceIterator) {
-            skillInstance.update(deltaTime);
-        }
-    }
-
-    /** 注册暂停恢复事件 */
-    private _registerPauseListener() {
-        this._isPaused = !app.commonModel.gameStatus;
-        if (this._isPauseListenerRegistered) {
-            return;
-        }
-
-        app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
-        app.notification.on(AppEventType.GAME_START, this._onGameStart, this);
-        this._isPauseListenerRegistered = true;
-    }
-
-    /** 游戏暂停 */
-    private _onGamePause() {
+    /** 暂停通知 */
+    private onGamePause() {
         this._isPaused = true;
     }
 
-    /** 游戏恢复 */
-    private _onGameStart() {
+    /** 恢复通知 */
+    private onGameStart() {
         this._isPaused = false;
     }
 
-    protected onDestroy(): void {
-        const instanceIterator = this._skillInstanceMap.values();
-        for (const skillInstance of instanceIterator) {
-            this.invokeSkillSourceUnregistered(skillInstance.runtime);
-            skillInstance.destroy();
+    /** 帧推进 */
+    protected update(deltaTime: number) {
+        if (this._isPaused) {
+            return;
         }
-        this._skillInstanceMap.clear();
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
+        this._battleFrameTimer.update(deltaTime);
+    }
+
+    protected onDestroy() {
+        app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
+
+        const recordList = Array.from(this._skillRecordMap.values());
+        for (let i = 0; i < recordList.length; i++) {
+            const record = recordList[i];
+            const skillSource = this.buildSkillSourceRuntime(record);
+            if (record.skillConfig.onSkillSourceUnregistered) {
+                record.skillConfig.onSkillSourceUnregistered(skillSource);
+            }
+            if (record.configNode.isValid) {
+                record.configNode.destroy();
+            }
+        }
+        this._skillRecordMap.clear();
         this._battleFrameTimer.cancelAll();
-        if (this._isPauseListenerRegistered) {
-            app.notification.off(AppEventType.GAME_PAUSE, this._onGamePause, this);
-            app.notification.off(AppEventType.GAME_START, this._onGameStart, this);
-            this._isPauseListenerRegistered = false;
-        }
-        super.onDestroy();
     }
 
-    /** 执行技能脚本自定义释放 */
-    private async castSkillScript(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        const skillConfig = skillSource.skillConfig;
-        if (skillConfig.cast === undefined) {
-            throw new Error(`[BattleSkillSystem] 技能组件缺少 cast 实现: skillId=${skillSource.skillId}, script=${skillConfig.constructor.name}`);
-        }
-        await skillConfig.cast(skillSource, castResult);
-    }
-
-    /** 执行瞬发技能 */
-    private applyInstantSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
-        const targetNodeList = this._skillHitResolver.resolveHitTargetList(skillSource, castResult);
-        for (let i = 0; i < targetNodeList.length; i++) {
-            const targetNode = targetNodeList[i];
-            const context: EffectApplyContext = {
-                sourceType: 'skill',
-                sourceId: skillSource.skillId,
-                casterNode: skillSource.casterNode,
-            };
-            app.combatData.battleEffectSystem.applyEffectList(effectList, context, targetNode);
-        }
-    }
-
-    /** 执行投射物技能 */
-    private async castProjectileSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        const skillConfig = this.getProjectileSkillConfig(skillSource);
-        try {
-            if (skillConfig !== null && skillConfig.onCastStart !== undefined) {
-                await skillConfig.onCastStart(skillSource, castResult);
-            }
-            await this._projectileCaster.castSkill(skillSource, castResult);
-        } finally {
-            if (skillConfig !== null && skillConfig.onCastEnd !== undefined) {
-                await skillConfig.onCastEnd(skillSource, castResult);
-            }
-        }
-    }
-
-    /** 构建投射物单发几何结果 */
-    private buildProjectileResult(
-        skillSource: BattleSkillSourceRuntime,
-        castResult: BattleSkillCastResult,
-        projectileIndex: number,
-        waveIndex: number,
-    ) {
-        const skillConfig = this.getProjectileSkillConfig(skillSource);
-        if (skillConfig === null) {
-            return null;
-        }
-
-        return skillConfig.buildProjectileResult(
-            skillSource,
-            castResult,
-            projectileIndex,
-            waveIndex,
-        );
-    }
-
-    /** 技能来源注册后，触发技能脚本常驻表现 */
-    private invokeSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = skillSource.skillConfig;
-        if (skillConfig.onSkillSourceRegistered === undefined) {
-            return;
-        }
-
-        skillConfig.onSkillSourceRegistered(skillSource).catch((error) => {
-            console.warn(
-                `[BattleSkillSystem] 技能组件注册表现执行失败: skillId=${skillSource.skillId}, script=${skillConfig.constructor.name}`,
-                error,
-            );
-        });
-    }
-
-    /** 技能来源注销前，触发技能脚本常驻表现清理 */
-    private invokeSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = skillSource.skillConfig;
-        if (skillConfig.onSkillSourceUnregistered === undefined) {
-            return;
-        }
-
-        skillConfig.onSkillSourceUnregistered(skillSource);
-    }
-
-    /** 判断技能注册后是否应该先进入冷却 */
-    private shouldSkillStartCooldownOnRegister(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = skillSource.skillConfig;
-        if (skillConfig.shouldStartCooldownOnRegister === undefined) {
-            return false;
-        }
-        return skillConfig.shouldStartCooldownOnRegister(skillSource);
-    }
-
-    /** 判断投射物技能在无目标时是否允许继续释放 */
-    private canProjectileCastWithoutTarget(skillSource: BattleSkillSourceRuntime) {
-        const skillConfig = skillSource.skillConfig;
-        if (skillConfig.canCastWithoutTarget === undefined) {
-            return true;
-        }
-        return skillConfig.canCastWithoutTarget(skillSource);
-    }
-
-    /** 判断当前技能是否实现了脚本自定义释放 */
-    private hasSkillScriptCast(skillSource: BattleSkillSourceRuntime) {
-        return skillSource.skillConfig.cast !== undefined;
-    }
-
-    /** 构建投射物无目标时的占位施法结果，避免把目标错误兜底成自己 */
-    private buildProjectileNoTargetCastResult(skillSource: BattleSkillSourceRuntime) {
-        const selfCastResult = this._skillCastResolver.buildSelfCastResult(skillSource);
-        return {
-            centerNode: selfCastResult.centerNode,
-            centerWorldPosition: selfCastResult.centerWorldPosition.clone(),
-            targetNode: null,
-            targetWorldPosition: selfCastResult.targetWorldPosition.clone(),
-            castDirection: selfCastResult.castDirection.clone(),
-        };
-    }
-
-    /** 获取已注册技能实例 */
-    private getRegisteredSkillInstance(casterNode: Node, skillId: number) {
-        const sourceKey = this.buildSourceKey(casterNode, skillId);
-        const skillInstance = this._skillInstanceMap.get(sourceKey);
-        if (skillInstance === undefined) {
-            throw new Error(`[BattleSkillSystem] 技能来源未注册: skillId=${skillId}, node=${casterNode.name}`);
-        }
-        return skillInstance;
-    }
-
-    /** 读取投射物技能组件 */
-    private getProjectileSkillConfig(skillSource: BattleSkillSourceRuntime) {
-        if (skillSource.skillConfig.buildProjectileResult === undefined) {
-            return null;
-        }
-        return skillSource.skillConfig;
-    }
-
-    /** 检查施法模式是否受支持 */
-    private ensureSupportedCastMode(skillPreview: ReturnType<typeof app.prefabSkillRuntimeData.getSkillPreview>) {
-        const castMode = readSkillCastMode(skillPreview);
-        if (castMode === BattleSkillCastMode.AUTO) {
-            return;
-        }
-        if (castMode === BattleSkillCastMode.MANUAL) {
-            return;
-        }
-        if (castMode === BattleSkillCastMode.PASSIVE) {
-            return;
-        }
-        throw new Error(`[BattleSkillSystem] 未支持的施法模式: skillId=${skillPreview.skillId}, castMode=${castMode}`);
-    }
-
-    /** 统一解析技能施法结果，保证索敌范围始终由施法模式表驱动 */
-    private resolveSkillCastResult(skillSource: BattleSkillSourceRuntime) {
-        const targetKey = readSkillTargetKey(skillSource.skillPreview);
-        if (targetKey !== 'nearestEnemy') {
-            return this._skillCastResolver.resolveCastResult(skillSource);
-        }
-
-        const searchRadius = this.readSkillSearchRange(skillSource);
-        if (searchRadius <= 0) {
-            return this._skillCastResolver.buildSelfCastResult(skillSource);
-        }
-        return this._skillCastResolver.buildNearestEnemyCastResultByMaxDistance(skillSource, searchRadius);
-    }
-
-    /** 计算本次主动技能释放后的冷却时长 */
-    private buildActiveSkillCooldown(skillSource: BattleSkillSourceRuntime) {
-        const baseCooldown = this.readSkillTriggerValue(skillSource);
-        if (readSkillTriggerKey(skillSource.skillPreview) !== 'activeCast') {
-            return 0;
-        }
-        if (baseCooldown <= 0) {
-            return 0;
-        }
-        if (!skillSource.casterNode.isValid) {
-            return 0;
-        }
-
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            return 0;
-        }
-        return this.getAttributeStats(casterRuntime.stats).buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
-    }
-
-    /** 异步技能返回后，确认技能来源仍然处于有效战斗上下文中 */
-    private isSkillSourceActiveAfterAwait(skillSource: BattleSkillSourceRuntime) {
-        if (!this.node.isValid) {
-            return false;
-        }
-        if (!skillSource.casterNode.isValid) {
-            return false;
-        }
-        const registeredSkillInstance = this._skillInstanceMap.get(skillSource.sourceKey);
-        if (registeredSkillInstance === undefined) {
-            return true;
-        }
-        return registeredSkillInstance.runtime === skillSource;
-    }
-
-    /** 获取可参与战斗属性计算的数值脚本 */
-    private getAttributeStats(stats: unknown) {
-        if (!(stats instanceof BattleAttributeStats)) {
-            throw new Error('[BattleSkillSystem] 施法者数值脚本不支持战斗属性计算');
-        }
-        return stats as BattleAttributeStats;
-    }
-
-    /** 读取自动技能索敌半径 */
-    private readSkillSearchRange(skillSource: BattleSkillSourceRuntime) {
-        const baseSearchRange = readSkillPreviewLevelNumberValue(skillSource.skillPreview, 'searchRange', skillSource.skillLevel);
-        if (baseSearchRange <= 0) {
-            return 0;
-        }
-
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[BattleSkillSystem] 技能施法者未注册到单位系统，无法计算索敌范围: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseSearchRange, skillSource.skillPreview);
-    }
-
-    /** 读取技能当前等级触发值 */
-    private readSkillTriggerValue(skillSource: BattleSkillSourceRuntime) {
-        return readSkillTriggerValue(skillSource.skillPreview, skillSource.skillLevel);
-    }
-
-    /** 构建技能来源唯一键 */
+    /** 构建来源唯一键 */
     private buildSourceKey(casterNode: Node, skillId: number) {
-        return `${casterNode.uuid}_${skillId}`;
+        return `${casterNode.uuid}_${skillId | 0}`;
     }
 
-    /** 创建技能配置组件实例 */
-    private createSkillConfig(skillId: number) {
-        const skillDefinition = app.prefabSkillRuntimeData.getSkillDefinition(skillId);
-        const skillNode = instantiate(skillDefinition.prefab);
-        const skillConfig = skillNode.getComponent(BaseSkillConfig);
+    /** 查找技能脚本 */
+    private findSkillConfig(configNode: Node, skillId: number) {
+        const skillConfig = configNode.getComponent(BaseSkillConfig);
         if (skillConfig === null) {
-            throw new Error(`[BattleSkillSystem] 技能 prefab 根节点缺少 BaseSkillConfig 组件: skillId=${skillId}, path=${skillDefinition.prefabPath}`);
-        }
-        if (skillConfig.bindBattleFrameTimer !== undefined) {
-            skillConfig.bindBattleFrameTimer(this._battleFrameTimer);
+            throw new Error(`[BattleSkillSystem] 技能 prefab 根节点缺少 BaseSkillConfig: skillId=${skillId}`);
         }
         return skillConfig;
     }
 
-    /** 创建单个技能实例 */
-    private createSkillInstance(config: {
-        casterNode: Node;
-        campId: number;
-        skillId: number;
-        skillPreview: ReturnType<typeof app.prefabSkillRuntimeData.getSkillPreview>;
-    }) {
-        this.ensureSupportedCastMode(config.skillPreview);
-        const skillConfig = this.createSkillConfig(config.skillId);
-        return new BattleSkillInstance(
-            {
-                sourceKey: this.buildSourceKey(config.casterNode, config.skillId),
-                casterNode: config.casterNode,
-                campId: config.campId,
-                skillId: config.skillId,
-                skillPreview: config.skillPreview,
-                skillConfig: skillConfig,
-            },
-            this._skillTriggerResolver,
-            {
-                resolveSkillCastResult: (skillSource) => this.resolveSkillCastResult(skillSource),
-                buildSelfCastResult: (skillSource) => this._skillCastResolver.buildSelfCastResult(skillSource),
-                canProjectileCastWithoutTarget: (skillSource) => this.canProjectileCastWithoutTarget(skillSource),
-                hasSkillScriptCast: (skillSource) => this.hasSkillScriptCast(skillSource),
-                castSkillScript: (skillSource, castResult) => this.castSkillScript(skillSource, castResult),
-                applyInstantSkill: (skillSource, castResult) => this.applyInstantSkill(skillSource, castResult),
-                castProjectileSkill: (skillSource, castResult) => this.castProjectileSkill(skillSource, castResult),
-                buildProjectileNoTargetCastResult: (skillSource) => this.buildProjectileNoTargetCastResult(skillSource),
-                isSkillSourceActiveAfterAwait: (skillSource) => this.isSkillSourceActiveAfterAwait(skillSource),
-                buildActiveSkillCooldown: (skillSource) => this.buildActiveSkillCooldown(skillSource),
-                readSkillTriggerValue: (skillSource) => this.readSkillTriggerValue(skillSource),
-            },
-        );
+    /** 构建技能来源运行时 */
+    private buildSkillSourceRuntime(record: BattleSkillRecord) {
+        return {
+            sourceKey: record.sourceKey,
+            casterNode: record.casterNode,
+            campId: record.campId,
+            skillId: record.skillId,
+            skillPreview: record.skillPreview,
+            skillConfig: record.skillConfig,
+            skillLevel: record.skillLevel,
+            manualAimDirection: record.manualAimDirection,
+            triggerState: record.triggerState,
+        } as BattleSkillSourceRuntime;
+    }
+
+    /** 构建手动施法结果 */
+    private buildManualCastResult(record: BattleSkillRecord, aimDirection: Vec3) {
+        this.readCasterWorldPosition(record.casterNode, this._worldPositionCache);
+        this._directionCache.set(aimDirection);
+        if (this._directionCache.lengthSqr() <= 0) {
+            this._directionCache.set(1, 0, 0);
+        } else {
+            this._directionCache.normalize();
+        }
+        this._targetWorldPositionCache.set(this._worldPositionCache);
+        this._targetWorldPositionCache.add(this._directionCache);
+        return {
+            centerNode: record.casterNode,
+            centerWorldPosition: new Vec3(this._worldPositionCache.x, this._worldPositionCache.y, this._worldPositionCache.z),
+            targetNode: null,
+            targetWorldPosition: new Vec3(this._targetWorldPositionCache.x, this._targetWorldPositionCache.y, this._targetWorldPositionCache.z),
+            castDirection: new Vec3(this._directionCache.x, this._directionCache.y, this._directionCache.z),
+        } as BattleSkillCastResult;
+    }
+
+    /** 读取施法者世界坐标 */
+    private readCasterWorldPosition(casterNode: Node, out: Vec3) {
+        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(casterNode);
+        if (unitRuntime !== null) {
+            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterNode, out);
+            return;
+        }
+        casterNode.getWorldPosition(out);
+    }
+
+    /** 读取技能记录 */
+    private requireSkillRecord(sourceKey: string) {
+        const record = this._skillRecordMap.get(sourceKey);
+        if (!record) {
+            throw new Error(`[BattleSkillSystem] 技能未注册: sourceKey=${sourceKey}`);
+        }
+        return record;
     }
 }

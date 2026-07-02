@@ -1,4 +1,8 @@
 import { _decorator, CCFloat, CCInteger, Enum, Prefab } from 'cc';
+import app from '../../../../../app';
+import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { BattleSkillSourceRuntime } from '../battleSkillTypes';
 import { BaseSkillConfig } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
@@ -12,6 +16,9 @@ enum KillingSpreeConfigCastMode {
 /** 杀戮加速技能配置原型 */
 @ccclass('KillingSpree')
 export class KillingSpree extends BaseSkillConfig {
+    /** 当前累计击杀数量 */
+    private _accumulatedKillCount: number = 0;
+
     /** 技能编号 */
     @property({
         type: CCInteger,
@@ -132,5 +139,86 @@ export class KillingSpree extends BaseSkillConfig {
             cooldownReducePercent: this.configCooldownReducePercent,
             buffDuration: this.configBuffDuration,
         };
+    }
+
+    /** 技能注册时清空累计状态 */
+    public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        void skillSource;
+        this._accumulatedKillCount = 0;
+        return Promise.resolve();
+    }
+
+    /** 技能卸载时清空累计状态 */
+    public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
+        void skillSource;
+        this._accumulatedKillCount = 0;
+    }
+
+    /** 击杀达标后自动触发增益 */
+    public onKillEnemy(skillSource: BattleSkillSourceRuntime, killCount: number) {
+        const safeKillCount = killCount | 0;
+        if (safeKillCount <= 0) {
+            throw new Error(`[KillingSpree] 击杀数量非法: killCount=${killCount}`);
+        }
+
+        const triggerCount = this.configKillCountTrigger | 0;
+        if (triggerCount <= 0) {
+            throw new Error(`[KillingSpree] 触发击杀数非法: triggerCount=${this.configKillCountTrigger}`);
+        }
+
+        this._accumulatedKillCount += safeKillCount;
+        while (this._accumulatedKillCount >= triggerCount) {
+            this._accumulatedKillCount -= triggerCount;
+            this.triggerBuff(skillSource);
+        }
+    }
+
+    /** 触发一次杀戮被动增益 */
+    private triggerBuff(skillSource: BattleSkillSourceRuntime) {
+        const effectList = this.buildBuffEffectList();
+        const effectContext: EffectApplyContext = {
+            sourceType: 'skill',
+            sourceId: skillSource.skillId,
+            casterNode: skillSource.casterNode,
+        };
+        app.combatData.battleEffectSystem.applyEffectList(
+            effectList,
+            effectContext,
+            skillSource.casterNode,
+        );
+    }
+
+    /** 构建被动增益效果列表 */
+    private buildBuffEffectList() {
+        const buffDuration = this.configBuffDuration;
+        if (buffDuration <= 0) {
+            throw new Error(`[KillingSpree] Buff 持续时间必须大于0: duration=${buffDuration}`);
+        }
+
+        const moveSpeedPercent = this.configMoveSpeedPercent;
+        const cooldownReducePercent = this.configCooldownReducePercent;
+        const effectList: EffectRuntime[] = [];
+        if (moveSpeedPercent !== 0) {
+            effectList.push({
+                effectId: 0,
+                name: 'killingSpreeMoveSpeed',
+                effectKey: 'addMoveSpeedPct',
+                value: moveSpeedPercent,
+                duration: buffDuration,
+            });
+        }
+        if (cooldownReducePercent !== 0) {
+            effectList.push({
+                effectId: 0,
+                name: 'killingSpreeCooldown',
+                effectKey: 'addSkillCooldownPct',
+                value: cooldownReducePercent,
+                duration: buffDuration,
+            });
+        }
+        if (effectList.length <= 0) {
+            throw new Error('[KillingSpree] 被动增益效果列表为空');
+        }
+        return effectList;
     }
 }

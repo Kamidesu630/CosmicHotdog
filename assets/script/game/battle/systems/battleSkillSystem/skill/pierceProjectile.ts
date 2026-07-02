@@ -1,5 +1,8 @@
-import { _decorator, CCFloat, CCInteger, Enum, Prefab, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, Enum, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import {
     BattleSkillCastResult,
     BattleSkillScriptProjectileResult,
@@ -18,6 +21,12 @@ enum PierceProjectileConfigCastMode {
 /** 穿透投射物技能几何执行器 */
 @ccclass('PierceProjectile')
 export class PierceProjectile extends BaseSkillConfig {
+    /** 已注册弹丸对象池键集合 */
+    private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
+
+    /** 已注册命中特效对象池键集合 */
+    private _registeredHitEffectPoolKeySet: Set<string> = new Set<string>();
+
     /** 技能编号 */
     @property({
         type: CCInteger,
@@ -225,6 +234,42 @@ export class PierceProjectile extends BaseSkillConfig {
         return this._projectileResult;
     }
 
+    /** 注册时预注册对象池 */
+    public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        return Promise.resolve();
+    }
+
+    /** 手动触发一次穿透投射物 */
+    public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
+        const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
+        const hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
+        const bulletNode = await app.objectPoolManager.spawnAndInit(
+            projectilePoolKey,
+            null,
+            app.combatData.worldRoot.bulletRoot,
+        );
+        bulletNode.setWorldPosition(projectileResult.spawnWorldPosition);
+        bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
+
+        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        bulletScript.poolKey = projectilePoolKey;
+        bulletScript.hitEffectKey = hitEffectKey;
+        bulletScript.flySpeed = this.configFlySpeed;
+        bulletScript.flyDistance = this.configFlyDistance;
+        bulletScript.hitRadius = 20;
+        bulletScript.damageRange = 0;
+        bulletScript.skillHitLength = this.configHitLength;
+        bulletScript.skillHitWidth = this.configHitWidth;
+        bulletScript.casterNode = skillSource.casterNode;
+        bulletScript.skillEffectList = this.buildEffectList();
+        bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
+        bulletScript.setTargetData(null, projectileResult.landingWorldPosition);
+        bulletScript.initBullet(projectileResult.direction, skillSource.campId);
+    }
+
     /** 读取施法者世界坐标 */
     private readCasterWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
@@ -237,5 +282,83 @@ export class PierceProjectile extends BaseSkillConfig {
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);
+    }
+
+    /** 构建伤害效果列表 */
+    private buildEffectList() {
+        const damageValue = this.configDamage;
+        if (damageValue <= 0) {
+            throw new Error(`[PierceProjectile] 伤害必须大于0: damage=${damageValue}`);
+        }
+        const effectList: EffectRuntime[] = [{
+            effectId: 0,
+            name: 'pierceProjectileDamage',
+            effectKey: 'damage',
+            value: damageValue,
+            duration: 0,
+        }];
+        return effectList;
+    }
+
+    /** 构建效果上下文 */
+    private buildEffectContext(skillSource: BattleSkillSourceRuntime) {
+        const effectContext: EffectApplyContext = {
+            sourceType: 'skill',
+            sourceId: skillSource.skillId,
+            casterNode: skillSource.casterNode,
+        };
+        return effectContext;
+    }
+
+    /** 确保弹丸对象池已注册 */
+    private ensureProjectilePoolRegistered(skillId: number) {
+        const projectilePoolKey = this.buildProjectilePoolKey(skillId);
+        if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
+            if (this.configProjectilePrefab === null) {
+                throw new Error(`[PierceProjectile] 弹丸预制体未配置: skillId=${skillId}`);
+            }
+            app.objectPoolManager.registerConfig(
+                projectilePoolKey,
+                this.configProjectilePrefab,
+                4,
+                9999,
+                'PiercingBullet',
+            );
+            this._registeredProjectilePoolKeySet.add(projectilePoolKey);
+        }
+
+        const hitEffectPoolKey = this.buildHitEffectPoolKey(skillId);
+        if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
+            return;
+        }
+        if (this.configHitEffectPrefab === null) {
+            throw new Error(`[PierceProjectile] 命中特效预制体未配置: skillId=${skillId}`);
+        }
+        app.objectPoolManager.registerConfig(
+            hitEffectPoolKey,
+            this.configHitEffectPrefab,
+            4,
+            9999,
+        );
+        this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
+    }
+
+    /** 读取穿透弹脚本 */
+    private getBulletScript(bulletNode: Node, skillId: number) {
+        const bulletScript = bulletNode.getComponent(PiercingBullet);
+        if (bulletScript === null) {
+            throw new Error(`[PierceProjectile] 弹丸节点缺少 PiercingBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
+        }
+        return bulletScript;
+    }
+
+    /** 构建弹丸对象池键 */
+    private buildProjectilePoolKey(skillId: number) {
+        return `skill_${skillId}_pierceProjectile_bullet`;
+    }
+
+    /** 构建命中特效对象池键 */
+    private buildHitEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_pierceProjectile_hit`;
     }
 }

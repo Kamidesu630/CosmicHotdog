@@ -214,6 +214,12 @@ export class RabbitGun extends BaseSkillConfig {
     /** 当前施法结果缓存 */
     private _castResult: BattleSkillCastResult;
 
+    /** 当前自动循环版本号 */
+    private _autoCastLoopVersion: number = 0;
+
+    /** 当前是否正在自动施法 */
+    private _isAutoCasting: boolean = false;
+
     constructor(timer: BattleFrameTimer | null = null) {
         super();
         this._timer = timer;
@@ -229,6 +235,39 @@ export class RabbitGun extends BaseSkillConfig {
     /** 绑定战斗帧计时器 */
     public bindBattleFrameTimer(timer: BattleFrameTimer) {
         this._timer = timer;
+    }
+
+    /** 当前技能是否由脚本自管自动循环 */
+    public isSelfManagedAutoSkill() {
+        return this.configCastMode === RabbitGunConfigCastMode.AUTO;
+    }
+
+    /** 注册后启动自动循环 */
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        if (!this.isSelfManagedAutoSkill()) {
+            return;
+        }
+        if (this._isAutoCasting) {
+            return;
+        }
+
+        this._isAutoCasting = true;
+        this._autoCastLoopVersion += 1;
+        const loopVersion = this._autoCastLoopVersion;
+        try {
+            await this.runAutoCastLoop(skillSource, loopVersion);
+        } finally {
+            if (this._autoCastLoopVersion === loopVersion) {
+                this._isAutoCasting = false;
+            }
+        }
+    }
+
+    /** 注销时停止自动循环 */
+    public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
+        void skillSource;
+        this._autoCastLoopVersion += 1;
+        this._isAutoCasting = false;
     }
 
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
@@ -350,8 +389,33 @@ export class RabbitGun extends BaseSkillConfig {
                 }
             }
         } finally {
-            if (effectNode !== null && effectNode.isValid) {
-                effectNode.destroy();
+            if (effectNode !== null) {
+                if (effectNode.isValid) {
+                    effectNode.destroy();
+                }
+            }
+        }
+    }
+
+    /** 自动释放循环 */
+    private async runAutoCastLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            this._castResult.centerNode = skillSource.casterNode;
+            this._castResult.targetNode = null;
+            this._castResult.targetWorldPosition.set(0, 0, 0);
+            this._castResult.castDirection.set(1, 0, 0);
+            await this.cast(skillSource, this._castResult);
+            if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+                return;
+            }
+
+            const cooldownSeconds = this.buildCooldownDuration(skillSource);
+            if (cooldownSeconds <= 0) {
+                continue;
+            }
+            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            if (!hasWaitCompleted) {
+                return;
             }
         }
     }
@@ -552,6 +616,23 @@ export class RabbitGun extends BaseSkillConfig {
         return attributeStats.buildSkillDurationValue(skillSource.skillPreview, duration);
     }
 
+    /** 构建自动冷却 */
+    private buildCooldownDuration(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[RabbitGun] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        const baseCooldown = this.readLevelNumberConfigValue(this.configCooldownByLevel, skillSource.skillLevel, 'cooldownByLevel');
+        if (baseCooldown < 0) {
+            throw new Error(`[RabbitGun] 技能冷却时间不能小于0: cooldown=${baseCooldown}`);
+        }
+        if (baseCooldown <= 0) {
+            return 0;
+        }
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+    }
+
     /** 构建最小半径 */
     private buildMinRadius(minRadius: number) {
         if (minRadius < 0) {
@@ -632,5 +713,22 @@ export class RabbitGun extends BaseSkillConfig {
             throw new Error(`[RabbitGun] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
+    }
+
+    /** 判断自动循环是否仍然有效 */
+    private isAutoCastLoopActive(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        if (this._autoCastLoopVersion !== loopVersion) {
+            return false;
+        }
+        if (!this._isAutoCasting) {
+            return false;
+        }
+        if (!skillSource.casterNode.isValid) {
+            return false;
+        }
+        if (!this.node.isValid) {
+            return false;
+        }
+        return true;
     }
 }

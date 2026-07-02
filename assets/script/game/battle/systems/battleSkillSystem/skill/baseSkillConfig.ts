@@ -32,6 +32,12 @@ export abstract class BaseSkillConfig extends BaseWindow {
         skillSource: BattleSkillSourceRuntime,
     ): void;
 
+    /** 技能来源所属单位击杀敌人后的回调 */
+    public onKillEnemy?(
+        skillSource: BattleSkillSourceRuntime,
+        killCount: number,
+    ): Promise<void> | void;
+
     /** 是否在注册后立刻进入冷却，而不是直接获得一次可释放次数 */
     public shouldStartCooldownOnRegister?(
         skillSource: BattleSkillSourceRuntime,
