@@ -436,9 +436,8 @@ export class RabbitGun extends BaseSkillConfig {
 
     /** 创建火焰特效节点 */
     private async createEffectNode(skillSource: BattleSkillSourceRuntime) {
-        /** 表现资源 bundle */
+        /** 火焰特效预制体 */
         const effectPrefab = skillSource.skillPreview['sustainEffectPrefab'] as Prefab | null;
-        /** 表现资源 prefab 路径 */
         if (effectPrefab === null) {
             throw new Error(`[RabbitGun] 火焰特效资源未配置: skillId=${skillSource.skillId}`);
         }

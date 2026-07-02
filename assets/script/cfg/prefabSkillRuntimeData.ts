@@ -1,4 +1,4 @@
-import { instantiate, Prefab } from 'cc';
+import { instantiate, Node, Prefab } from 'cc';
 import { LoadResMgr } from '../framework/manager/loadResMgr';
 import { DataConfig } from './dataConfig';
 import { BattleSkillPrefabConfigPreview } from '../game/battle/systems/battleSkillSystem/battleSkillTypes';

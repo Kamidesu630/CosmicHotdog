@@ -228,9 +228,8 @@ export class OrbitSword extends BaseSkillConfig {
     ) {
         void castResult;
 
-        /** 表现资源 bundle */
+        /** 环绕剑表现预制体 */
         const swordPrefab = skillSource.skillPreview['swordEffectPrefab'] as Prefab | null;
-        /** 表现资源 prefab 路径 */
         if (swordPrefab === null) {
             throw new Error(`[OrbitSword] 环绕剑特效资源未配置: skillId=${skillSource.skillId}`);
         }
@@ -269,7 +268,6 @@ export class OrbitSword extends BaseSkillConfig {
             sourceId: skillSource.skillId,
             casterNode: skillSource.casterNode,
         };
-        /** 剑预制体 */
         /** 环绕根节点 */
         const orbitRootNode = new Node('orbitSwordRoot');
         orbitRootNode.parent = effectRootNode;
@@ -490,17 +488,6 @@ export class OrbitSword extends BaseSkillConfig {
             throw new Error(`[OrbitSword] 环绕剑夹角必须大于0: angleStep=${angleStep}`);
         }
         return angleStep / ORBIT_SWORD_ROTATE_SPEED;
-    }
-
-    /** 加载环绕剑预制体 */
-    private async loadSwordPrefab(effectBundle: string, effectPrefabPath: string) {
-        void effectBundle;
-        void effectPrefabPath;
-        throw new Error('[OrbitSword] loadSwordPrefab 已废弃，不应再被调用');
-        /** 资源缓存键 */
-        /** 缓存预制体 */
-
-        /** 当前预制体 */
     }
 
     /** 在目标受击点播放通用命中特效 */
