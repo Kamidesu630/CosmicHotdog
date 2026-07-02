@@ -1,7 +1,7 @@
-import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, Node, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 
 /** 技能目标阵营关系 */
 export enum BattleSkillTargetRelation {
@@ -115,6 +115,46 @@ interface SkillWaitTask {
 /** 技能预制体配置基类 */
 @ccclass('BaseSkillConfig')
 export abstract class BaseSkillConfig extends BaseWindow {
+    /** 技能说明 */
+    @property({
+        displayName: '技能说明',
+        multiline: true,
+        tooltip: '用于直接对照文案与参数是否一致',
+    })
+    public configDesc: string = '';
+
+    /** 受影响基础属性编号列表 */
+    @property({
+        type: [CCInteger],
+        displayName: '受影响基础属性ID',
+        tooltip: '当前技能会被这些基础属性放大或改变',
+    })
+    public configAffectedAttrIdList: number[] = [];
+
+    /** 受影响词条编号列表 */
+    @property({
+        type: [CCInteger],
+        displayName: '受影响词条ID',
+        tooltip: '当前技能会被这些武器词条放大或改变',
+    })
+    public configAffectedEntryIdList: number[] = [];
+
+    /** 每级冷却时间 */
+    @property({
+        type: [CCFloat],
+        displayName: '冷却时间',
+        tooltip: '按技能等级配置的释放冷却秒数',
+    })
+    public configCooldownByLevel: number[] = [];
+
+    /** 每级基础伤害 */
+    @property({
+        type: [CCFloat],
+        displayName: '伤害数值',
+        tooltip: '按技能等级配置的基础伤害',
+    })
+    public configDamageByLevel: number[] = [];
+
     /** 预制体配置快照缓存 */
     private _prefabConfigPreviewCache: BattleSkillPrefabConfigPreview | null = null;
 
@@ -123,6 +163,12 @@ export abstract class BaseSkillConfig extends BaseWindow {
 
     /** 构建当前预制体配置快照 */
     public abstract buildPrefabConfigPreview(): BattleSkillPrefabConfigPreview;
+
+    /** 读取当前技能固定施法模式 */
+    protected abstract getSkillCastMode(): BattleSkillCastMode;
+
+    /** 当前技能是否允许升级 */
+    protected abstract getSkillIsUpgrade(): boolean;
 
     /** 读取当前技能预制体配置快照缓存 */
     public getPrefabConfigPreview() {
@@ -135,8 +181,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
 
     /** 当前技能是否允许手动释放 */
     public isManualCastSkill() {
-        const castMode = this.getPrefabConfigPreview().castMode;
-        return castMode === BattleSkillCastMode.MANUAL;
+        return this.getSkillCastMode() === BattleSkillCastMode.MANUAL;
     }
 
     /** 当前技能是否完全由脚本自身管理自动释放循环 */
@@ -276,6 +321,42 @@ export abstract class BaseSkillConfig extends BaseWindow {
                 resolve: resolve,
             });
         });
+    }
+
+    /** 构建公共技能预览字段 */
+    protected buildBasePrefabConfigPreview() {
+        const preview: BattleSkillPrefabConfigPreview = {
+            skillId: 0,
+            skillName: '',
+            iconPath: '',
+            desc: this.configDesc,
+            isUpgrade: this.getSkillIsUpgrade(),
+            castMode: this.getSkillCastMode(),
+            bundleName: '',
+            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
+            affectedEntryIdList: this.configAffectedEntryIdList.slice(),
+        };
+        if (this.configCooldownByLevel.length > 0) {
+            preview['cooldownByLevel'] = this.configCooldownByLevel.slice();
+        }
+        if (this.configDamageByLevel.length > 0) {
+            preview['damageByLevel'] = this.configDamageByLevel.slice();
+        }
+        return preview;
+    }
+
+    /** 按等级读取公共数组数值 */
+    protected readLevelNumberConfigValue(levelValue: number[], skillLevel: number, fieldName: string) {
+        const safeSkillLevel = skillLevel | 0;
+        const levelIndex = safeSkillLevel - 1;
+        if (levelIndex < 0 || levelIndex >= levelValue.length) {
+            throw new Error(`[BaseSkillConfig] 技能等级超出配置范围: field=${fieldName}, skillLevel=${skillLevel}`);
+        }
+        const value = Number(levelValue[levelIndex]);
+        if (!Number.isFinite(value)) {
+            throw new Error(`[BaseSkillConfig] 技能配置字段不是数字: field=${fieldName}, skillLevel=${skillLevel}, value=${levelValue[levelIndex]}`);
+        }
+        return value;
     }
 
     protected onDestroy() {

@@ -1,47 +1,63 @@
 {
+  "1": {
+    "name": "贯穿攻击",
+    "skillBundle": "skill",
+    "skillPath": "pierceProjectile/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_1"
+  },
   "2": {
-    "skillId": 2,
-    "prefabBundle": "skill",
-    "prefabPath": "pierceProjectile/prefab/skill"
+    "name": "aoe爆炸攻击",
+    "skillBundle": "skill",
+    "skillPath": "explodeProjectile/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_2"
   },
   "3": {
-    "skillId": 3,
-    "prefabBundle": "skill",
-    "prefabPath": "explodeProjectile/prefab/skill"
+    "name": "杀戮加速",
+    "skillBundle": "skill",
+    "skillPath": "killingSpree/prefab/skill"
   },
   "4": {
-    "skillId": 4,
-    "prefabBundle": "skill",
-    "prefabPath": "killingSpree/prefab/skill"
+    "name": "UWVU魔爆炮",
+    "skillBundle": "skill",
+    "skillPath": "rocketStorm/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_weapon_4"
   },
   "5": {
-    "skillId": 5,
-    "prefabBundle": "skill",
-    "prefabPath": "rocketStorm/prefab/skill"
+    "name": "斯塔提克之剑",
+    "skillBundle": "skill",
+    "skillPath": "chainLightning/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_weapon_3"
   },
   "6": {
-    "skillId": 6,
-    "prefabBundle": "skill",
-    "prefabPath": "chainLightning/prefab/skill"
+    "name": "都市最终列车",
+    "skillBundle": "skill",
+    "skillPath": "trainCharge/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_weapon_2"
   },
   "7": {
-    "skillId": 7,
-    "prefabBundle": "skill",
-    "prefabPath": "trainCharge/prefab/skill"
+    "name": "兔兔机关枪",
+    "skillBundle": "skill",
+    "skillPath": "rabbitGun/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_weapon_6"
   },
   "8": {
-    "skillId": 8,
-    "prefabBundle": "skill",
-    "prefabPath": "rabbitGun/prefab/skill"
+    "name": "旋风切割器",
+    "skillBundle": "skill",
+    "skillPath": "orbitSword/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_weapon_5"
   },
   "9": {
-    "skillId": 9,
-    "prefabBundle": "skill",
-    "prefabPath": "orbitSword/prefab/skill"
-  },
-  "10": {
-    "skillId": 10,
-    "prefabBundle": "skill",
-    "prefabPath": "runeStrike/prefab/skill"
+    "name": "符文打击",
+    "skillBundle": "skill",
+    "skillPath": "runeStrike/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_weapon_1"
   }
 }

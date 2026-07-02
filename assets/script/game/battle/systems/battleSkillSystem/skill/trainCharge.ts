@@ -1,18 +1,17 @@
-import { _decorator, CCFloat, CCInteger, Enum, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import {
-    BaseSkillConfig,
     BattleSkillCastResult,
     BattleSkillPrefabConfigPreview,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
+import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -25,67 +24,9 @@ const TRAIN_PROJECTILE_FLY_SPEED = 1800;
 /** 列车终点命中特效对象池键 */
 const TRAIN_HIT_EFFECT_POOL_KEY = 'commonHitEffect';
 
-/** 技能释放模式配置 */
-enum TrainChargeConfigCastMode {
-    AUTO = 0,
-    MANUAL = 1,
-}
-
 /** 列车冲刺脚本投射物几何执行器 */
 @ccclass('TrainCharge')
-export class TrainCharge extends BaseSkillConfig {
-    /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '当前配置预制体对应的技能ID，仅用于配置预览',
-    })
-    public configSkillId: number = 7;
-
-    /** 技能名称 */
-    @property({
-        displayName: '技能名称',
-        tooltip: '用于策划识别当前技能配置',
-    })
-    public configSkillName: string = '都市最终列车';
-
-    /** 技能图标路径 */
-    @property({
-        displayName: '技能图标路径',
-        tooltip: '大厅或战斗界面的技能图标资源路径',
-    })
-    public configIconPath: string = 'icon/icon_common_weapon_2';
-
-    /** 技能说明 */
-    @property({
-        displayName: '技能说明',
-        multiline: true,
-        tooltip: '用于直接对照文案与参数是否一致',
-    })
-    public configDesc: string = '每{triggerValue}秒，对最近敌人，召来一辆列车从目标周围冲锋穿过，对路径上的敌人造成伤害。';
-
-    /** 是否可升级 */
-    @property({
-        displayName: '是否可升级',
-        tooltip: '当前技能是否允许在局内升级',
-    })
-    public configIsUpgrade: boolean = true;
-
-    /** 释放模式 */
-    @property({
-        displayName: '释放模式',
-        type: Enum(TrainChargeConfigCastMode),
-        tooltip: '当前原型只保留自动与手动两种释放方式',
-    })
-    public configCastMode: TrainChargeConfigCastMode = TrainChargeConfigCastMode.AUTO;
-
-    /** 图标资源分包 */
-    @property({
-        displayName: '图标分包',
-        tooltip: '当前技能图标所在分包',
-    })
-    public configBundleName: string = 'common';
-
+export class TrainCharge extends BaseAutoSkillConfig {
     /** 列车表现预制体 */
     @property({
         type: Prefab,
@@ -93,46 +34,6 @@ export class TrainCharge extends BaseSkillConfig {
         tooltip: '拖入列车冲刺实际使用的表现预制体',
     })
     public configTrainEffectPrefab: Prefab | null = null;
-
-    /** 受影响基础属性编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响基础属性ID',
-        tooltip: '1 代表吃全部基础属性；当前沿用旧配表含义',
-    })
-    public configAffectedAttrIdList: number[] = [1];
-
-    /** 受影响词条编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响词条ID',
-        tooltip: '当前技能会被这些武器词条放大或改变',
-    })
-    public configAffectedEntryIdList: number[] = [1, 8, 3];
-
-    /** 每级冷却时间 */
-    @property({
-        type: [CCFloat],
-        displayName: '冷却时间',
-        tooltip: '按技能等级配置的主动释放冷却秒数',
-    })
-    public configCooldownByLevel: number[] = [9, 8, 7, 6, 5];
-
-    /** 每级基础伤害 */
-    @property({
-        type: [CCFloat],
-        displayName: '伤害数值',
-        tooltip: '列车命中时使用的基础伤害',
-    })
-    public configDamageByLevel: number[] = [150, 325, 500, 675, 850];
-
-    /** 自动索敌范围 */
-    @property({
-        type: CCFloat,
-        displayName: '索敌范围',
-        tooltip: '优先锁定最近敌人的最大搜索半径',
-    })
-    public configSearchRange: number = 500;
 
     /** 碰撞长度 */
     @property({
@@ -190,6 +91,12 @@ export class TrainCharge extends BaseSkillConfig {
 
     constructor() {
         super();
+        this.configDesc = '每{triggerValue}秒，对最近敌人，召来一辆列车从目标周围冲锋穿过，对路径上的敌人造成伤害。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [1, 8, 3];
+        this.configCooldownByLevel = [9, 8, 7, 6, 5];
+        this.configDamageByLevel = [150, 325, 500, 675, 850];
+        this.configSearchRange = 500;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -207,7 +114,7 @@ export class TrainCharge extends BaseSkillConfig {
 
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
-        return this.configCastMode === TrainChargeConfigCastMode.AUTO;
+        return true;
     }
 
     /** 技能来源注册后预热对象池并启动自动循环 */
@@ -242,34 +149,16 @@ export class TrainCharge extends BaseSkillConfig {
     /** 构建当前预制体配置快照 */
     public buildPrefabConfigPreview() {
         return {
-            skillId: this.configSkillId,
-            skillName: this.configSkillName,
-            iconPath: this.configIconPath,
-            desc: this.configDesc,
-            isUpgrade: this.configIsUpgrade,
-            castMode: this.buildConfigCastModeName(),
+            ...this.buildBasePrefabConfigPreview(),
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            bundleName: this.configBundleName,
             trainEffectPrefab: this.configTrainEffectPrefab,
-            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
-            affectedEntryIdList: this.configAffectedEntryIdList.slice(),
-            cooldownByLevel: this.configCooldownByLevel.slice(),
-            damageByLevel: this.configDamageByLevel.slice(),
             searchRange: this.configSearchRange,
             hitLength: this.configHitLength,
             hitWidth: this.configHitWidth,
             spawnRadius: this.configSpawnRadius,
         };
-    }
-
-    /** 把当前枚举释放模式转换成运行时更容易消费的字符串 */
-    private buildConfigCastModeName() {
-        if (this.configCastMode === TrainChargeConfigCastMode.MANUAL) {
-            return 'manual';
-        }
-        return 'auto';
     }
 
     /** 执行一次列车冲刺 */
@@ -494,29 +383,9 @@ export class TrainCharge extends BaseSkillConfig {
     /** 构建供属性系统使用的最小技能预览 */
     private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
         return {
-            skillId: this.configSkillId,
-            skillName: this.configSkillName,
-            iconPath: this.configIconPath,
-            desc: this.configDesc,
-            isUpgrade: this.configIsUpgrade,
-            castMode: this.buildConfigCastModeName(),
+            ...this.buildBasePrefabConfigPreview(),
             targetRelation: 'enemy',
-            bundleName: this.configBundleName,
-            affectedAttrIdList: this.configAffectedAttrIdList,
-            affectedEntryIdList: this.configAffectedEntryIdList,
         };
-    }
-
-    /** 按技能等级读取脚本配置数值 */
-    private readLevelNumberConfigValue(levelValue: number | number[], skillLevel: number, fieldName: string) {
-        if (Array.isArray(levelValue)) {
-            return resolveLevelNumberValue(levelValue, skillLevel, 'trainCharge', fieldName);
-        }
-        const numberValue = Number(levelValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[TrainCharge] 技能脚本配置字段不是数字: field=${fieldName}, value=${levelValue}`);
-        }
-        return numberValue;
     }
 
     /** 构建无敌人时的回退目标点 */

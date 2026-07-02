@@ -1,6 +1,7 @@
 import { _decorator, CCFloat, Enum } from 'cc';
 import {
     BaseSkillConfig,
+    BattleSkillCastMode,
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
 } from './baseSkillConfig';
@@ -70,5 +71,15 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
     /** 当前技能是否允许手动释放 */
     public isManualCastSkill() {
         return true;
+    }
+
+    /** 主动技能固定返回手动施法 */
+    protected getSkillCastMode() {
+        return BattleSkillCastMode.MANUAL;
+    }
+
+    /** 主动技能默认不可升级 */
+    protected getSkillIsUpgrade() {
+        return false;
     }
 }

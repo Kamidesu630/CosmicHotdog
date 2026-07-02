@@ -1,12 +1,12 @@
-import { _decorator, CCFloat, CCInteger, Enum, instantiate, Node, Prefab, tween, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, instantiate, Node, Prefab, tween, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
-import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { BaseSkillConfig, BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -32,66 +32,9 @@ interface OrbitSwordInstance {
     touchingUnitIdSet: Set<number>;
 }
 
-/** 技能释放模式配置 */
-enum OrbitSwordConfigCastMode {
-    AUTO = 0,
-    MANUAL = 1,
-}
-
 /** 旋风切割技能脚本执行器 */
 @ccclass('OrbitSword')
-export class OrbitSword extends BaseSkillConfig {
-    /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '当前配置预制体对应的技能ID，仅用于配置预览',
-    })
-    public configSkillId: number = 9;
-
-    /** 技能名称 */
-    @property({
-        displayName: '技能名称',
-        tooltip: '用于策划识别当前技能配置',
-    })
-    public configSkillName: string = '旋风切割器';
-
-    /** 技能图标路径 */
-    @property({
-        displayName: '技能图标路径',
-        tooltip: '大厅或战斗界面的技能图标资源路径',
-    })
-    public configIconPath: string = 'icon/icon_common_weapon_5';
-
-    /** 技能说明 */
-    @property({
-        displayName: '技能说明',
-        multiline: true,
-        tooltip: '用于直接对照文案与参数是否一致',
-    })
-    public configDesc: string = '每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。';
-
-    /** 是否可升级 */
-    @property({
-        displayName: '是否可升级',
-        tooltip: '当前技能是否允许在局内升级',
-    })
-    public configIsUpgrade: boolean = true;
-
-    /** 释放模式 */
-    @property({
-        displayName: '释放模式',
-        type: Enum(OrbitSwordConfigCastMode),
-        tooltip: '当前原型只保留自动与手动两种释放方式',
-    })
-    public configCastMode: OrbitSwordConfigCastMode = OrbitSwordConfigCastMode.AUTO;
-
-    /** 图标资源分包 */
-    @property({
-        displayName: '图标分包',
-        tooltip: '当前技能图标所在分包',
-    })
-    public configBundleName: string = 'common';
+export class OrbitSword extends BaseAutoSkillConfig {
 
     /** 飞剑表现预制体 */
     @property({
@@ -108,38 +51,6 @@ export class OrbitSword extends BaseSkillConfig {
         tooltip: '拖入飞剑命中敌人时播放的受击特效',
     })
     public configHitEffectPrefab: Prefab | null = null;
-
-    /** 受影响基础属性编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响基础属性ID',
-        tooltip: '1 代表吃全部基础属性；当前沿用旧配表含义',
-    })
-    public configAffectedAttrIdList: number[] = [1];
-
-    /** 受影响词条编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响词条ID',
-        tooltip: '当前技能会被这些武器词条放大或改变',
-    })
-    public configAffectedEntryIdList: number[] = [1, 3, 8, 6, 9, 7];
-
-    /** 每级冷却时间 */
-    @property({
-        type: [CCFloat],
-        displayName: '冷却时间',
-        tooltip: '按技能等级配置的主动释放冷却秒数',
-    })
-    public configCooldownByLevel: number[] = [3, 3, 3, 3, 3];
-
-    /** 每级基础伤害 */
-    @property({
-        type: [CCFloat],
-        displayName: '伤害数值',
-        tooltip: '每把飞剑命中时使用的基础伤害',
-    })
-    public configDamageByLevel: number[] = [50, 50, 55, 55, 60];
 
     /** 每级飞剑数量 */
     @property({
@@ -184,6 +95,11 @@ export class OrbitSword extends BaseSkillConfig {
 
     constructor() {
         super();
+        this.configDesc = '每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [1, 3, 8, 6, 9, 7];
+        this.configCooldownByLevel = [3, 3, 3, 3, 3];
+        this.configDamageByLevel = [50, 50, 55, 55, 60];
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -195,7 +111,7 @@ export class OrbitSword extends BaseSkillConfig {
 
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
-        return this.configCastMode === OrbitSwordConfigCastMode.AUTO;
+        return true;
     }
 
     /** 注册后启动自动循环 */
@@ -229,34 +145,16 @@ export class OrbitSword extends BaseSkillConfig {
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
     public buildPrefabConfigPreview() {
         return {
-            skillId: this.configSkillId,
-            skillName: this.configSkillName,
-            iconPath: this.configIconPath,
-            desc: this.configDesc,
-            isUpgrade: this.configIsUpgrade,
-            castMode: this.buildConfigCastModeName(),
+            ...this.buildBasePrefabConfigPreview(),
             targetRelation: 'enemy',
             targetKey: 'self',
             triggerKey: 'activeCast',
-            bundleName: this.configBundleName,
             swordEffectPrefab: this.configSwordEffectPrefab,
             hitEffectPrefab: this.configHitEffectPrefab,
-            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
-            affectedEntryIdList: this.configAffectedEntryIdList.slice(),
-            cooldownByLevel: this.configCooldownByLevel.slice(),
-            damageByLevel: this.configDamageByLevel.slice(),
             swordCountByLevel: this.configSwordCountByLevel.slice(),
             durationByLevel: this.configDurationByLevel.slice(),
             hitRadius: this.configHitRadius,
         };
-    }
-
-    /** 把当前枚举释放模式转换成运行时更容易消费的字符串 */
-    private buildConfigCastModeName() {
-        if (this.configCastMode === OrbitSwordConfigCastMode.MANUAL) {
-            return 'manual';
-        }
-        return 'auto';
     }
 
     /** 执行一次环绕剑技能 */
@@ -549,18 +447,6 @@ export class OrbitSword extends BaseSkillConfig {
             return 0;
         }
         return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
-    }
-
-    /** 按技能等级读取脚本配置数值 */
-    private readLevelNumberConfigValue(levelValue: number | number[], skillLevel: number, fieldName: string) {
-        if (Array.isArray(levelValue)) {
-            return resolveLevelNumberValue(levelValue, skillLevel, 'orbitSword', fieldName);
-        }
-        const numberValue = Number(levelValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[OrbitSword] 技能脚本配置字段不是数字: field=${fieldName}, value=${levelValue}`);
-        }
-        return numberValue;
     }
 
     /** 按当前夹角与旋转速度换算出场间隔 */

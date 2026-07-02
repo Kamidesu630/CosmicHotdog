@@ -99,21 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 8,
-    "configSkillName": "兔兔机关枪",
-    "configIconPath": "icon/icon_common_weapon_6",
     "configDesc": "每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。",
-    "configIsUpgrade": true,
-    "configCastMode": 0,
-    "configBundleName": "common",
-    "configSustainEffectPrefab": {
-      "__uuid__": "338f3f08-5e48-4232-81bc-3f190a0cd151",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configCastEffectPrefab": {
-      "__uuid__": "11b3614f-befa-4aec-ac0e-886857355a1e",
-      "__expectedType__": "cc.Prefab"
-    },
     "configAffectedAttrIdList": [
       1
     ],
@@ -137,6 +123,14 @@
       95,
       120
     ],
+    "configSustainEffectPrefab": {
+      "__uuid__": "338f3f08-5e48-4232-81bc-3f190a0cd151",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configCastEffectPrefab": {
+      "__uuid__": "11b3614f-befa-4aec-ac0e-886857355a1e",
+      "__expectedType__": "cc.Prefab"
+    },
     "configSearchRange": 400,
     "configDurationByLevel": [
       8,

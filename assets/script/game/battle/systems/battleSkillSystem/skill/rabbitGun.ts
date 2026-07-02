@@ -1,11 +1,11 @@
-import { _decorator, Animation, CCFloat, CCInteger, Enum, instantiate, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, CCInteger, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
-import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { BaseSkillConfig, BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -22,67 +22,9 @@ const DEFAULT_FLAME_DIRECTION_X = 1;
 /** 无摇杆历史输入时的默认喷射方向 */
 const DEFAULT_FLAME_DIRECTION_Y = 0;
 
-/** 技能释放模式配置 */
-enum RabbitGunConfigCastMode {
-    AUTO = 0,
-    MANUAL = 1,
-}
-
 /** 兔兔机关枪技能脚本执行器 */
 @ccclass('RabbitGun')
-export class RabbitGun extends BaseSkillConfig {
-    /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '当前配置预制体对应的技能ID，仅用于配置预览',
-    })
-    public configSkillId: number = 8;
-
-    /** 技能名称 */
-    @property({
-        displayName: '技能名称',
-        tooltip: '用于策划识别当前技能配置',
-    })
-    public configSkillName: string = '兔兔机关枪';
-
-    /** 技能图标路径 */
-    @property({
-        displayName: '技能图标路径',
-        tooltip: '大厅或战斗界面的技能图标资源路径',
-    })
-    public configIconPath: string = 'icon/icon_common_weapon_6';
-
-    /** 技能说明 */
-    @property({
-        displayName: '技能说明',
-        multiline: true,
-        tooltip: '用于直接对照文案与参数是否一致',
-    })
-    public configDesc: string = '每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。';
-
-    /** 是否可升级 */
-    @property({
-        displayName: '是否可升级',
-        tooltip: '当前技能是否允许在局内升级',
-    })
-    public configIsUpgrade: boolean = true;
-
-    /** 释放模式 */
-    @property({
-        displayName: '释放模式',
-        type: Enum(RabbitGunConfigCastMode),
-        tooltip: '当前原型只保留自动与手动两种释放方式',
-    })
-    public configCastMode: RabbitGunConfigCastMode = RabbitGunConfigCastMode.AUTO;
-
-    /** 图标资源分包 */
-    @property({
-        displayName: '图标分包',
-        tooltip: '当前技能图标所在分包',
-    })
-    public configBundleName: string = 'common';
-
+export class RabbitGun extends BaseAutoSkillConfig {
     /** 持续喷射特效预制体 */
     @property({
         type: Prefab,
@@ -98,46 +40,6 @@ export class RabbitGun extends BaseSkillConfig {
         tooltip: '拖入兔兔机关枪开始释放时播放的起手特效预制体',
     })
     public configCastEffectPrefab: Prefab | null = null;
-
-    /** 受影响基础属性编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响基础属性ID',
-        tooltip: '1 代表吃全部基础属性；当前沿用旧配表含义',
-    })
-    public configAffectedAttrIdList: number[] = [1];
-
-    /** 受影响词条编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响词条ID',
-        tooltip: '当前技能会被这些武器词条放大或改变',
-    })
-    public configAffectedEntryIdList: number[] = [1, 3, 7, 8];
-
-    /** 每级冷却时间 */
-    @property({
-        type: [CCFloat],
-        displayName: '冷却时间',
-        tooltip: '按技能等级配置的主动释放冷却秒数',
-    })
-    public configCooldownByLevel: number[] = [3, 3, 3, 3, 3];
-
-    /** 每级基础伤害 */
-    @property({
-        type: [CCFloat],
-        displayName: '伤害数值',
-        tooltip: '每次喷射命中时使用的基础伤害',
-    })
-    public configDamageByLevel: number[] = [20, 45, 70, 95, 120];
-
-    /** 自动索敌范围 */
-    @property({
-        type: CCFloat,
-        displayName: '索敌范围',
-        tooltip: '优先锁定最近敌人的最大搜索半径',
-    })
-    public configSearchRange: number = 400;
 
     /** 每级持续时间 */
     @property({
@@ -213,6 +115,12 @@ export class RabbitGun extends BaseSkillConfig {
 
     constructor() {
         super();
+        this.configDesc = '每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [1, 3, 7, 8];
+        this.configCooldownByLevel = [3, 3, 3, 3, 3];
+        this.configDamageByLevel = [20, 45, 70, 95, 120];
+        this.configSearchRange = 400;
         this._castResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -224,7 +132,7 @@ export class RabbitGun extends BaseSkillConfig {
 
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
-        return this.configCastMode === RabbitGunConfigCastMode.AUTO;
+        return true;
     }
 
     /** 注册后启动自动循环 */
@@ -258,22 +166,12 @@ export class RabbitGun extends BaseSkillConfig {
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
     public buildPrefabConfigPreview() {
         return {
-            skillId: this.configSkillId,
-            skillName: this.configSkillName,
-            iconPath: this.configIconPath,
-            desc: this.configDesc,
-            isUpgrade: this.configIsUpgrade,
-            castMode: this.buildConfigCastModeName(),
+            ...this.buildBasePrefabConfigPreview(),
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            bundleName: this.configBundleName,
             sustainEffectPrefab: this.configSustainEffectPrefab,
             castEffectPrefab: this.configCastEffectPrefab,
-            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
-            affectedEntryIdList: this.configAffectedEntryIdList.slice(),
-            cooldownByLevel: this.configCooldownByLevel.slice(),
-            damageByLevel: this.configDamageByLevel.slice(),
             searchRange: this.configSearchRange,
             durationByLevel: this.configDurationByLevel.slice(),
             tickInterval: this.configTickInterval,
@@ -281,14 +179,6 @@ export class RabbitGun extends BaseSkillConfig {
             angle: this.configAngle,
             minRadius: this.configMinRadius,
         };
-    }
-
-    /** 把当前枚举释放模式转换成运行时更容易消费的字符串 */
-    private buildConfigCastModeName() {
-        if (this.configCastMode === RabbitGunConfigCastMode.MANUAL) {
-            return 'manual';
-        }
-        return 'auto';
     }
 
     /** 执行火焰喷射 */
@@ -696,18 +586,6 @@ export class RabbitGun extends BaseSkillConfig {
             baseSearchRange,
             skillSource.skillPreview,
         );
-    }
-
-    /** 按技能等级读取脚本配置数值 */
-    private readLevelNumberConfigValue(levelValue: number | number[], skillLevel: number, fieldName: string) {
-        if (Array.isArray(levelValue)) {
-            return resolveLevelNumberValue(levelValue, skillLevel, 'rabbitGun', fieldName);
-        }
-        const numberValue = Number(levelValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[RabbitGun] 技能脚本配置字段不是数字: field=${fieldName}, value=${levelValue}`);
-        }
-        return numberValue;
     }
 
     /** 读取施法者世界坐标 */

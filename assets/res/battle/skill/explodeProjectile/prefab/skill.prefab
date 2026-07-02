@@ -99,17 +99,24 @@
     "__prefab": {
       "__id__": 5
     },
+    "configDesc": "每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
+    "configAffectedAttrIdList": [
+      1001,
+      1013
+    ],
+    "configAffectedEntryIdList": [
+      1
+    ],
+    "configCooldownByLevel": [
+      20
+    ],
+    "configDamageByLevel": [
+      5000
+    ],
     "configIndicatorShape": "rect",
     "configIndicatorRectLength": 900,
     "configIndicatorRectWidth": 50,
     "configIndicatorCircleRadius": 250,
-    "configSkillId": 3,
-    "configSkillName": "aoe爆炸攻击",
-    "configIconPath": "icon/icon_common_skill_2",
-    "configDesc": "每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
-    "configIsUpgrade": false,
-    "configCastMode": 1,
-    "configBundleName": "common",
     "configProjectilePrefab": {
       "__uuid__": "1b0fb996-4272-462c-9c70-b8195d17c6a4",
       "__expectedType__": "cc.Prefab"
@@ -118,15 +125,6 @@
       "__uuid__": "d0307033-2a0f-4c3a-9c20-0460ecfdf774",
       "__expectedType__": "cc.Prefab"
     },
-    "configAffectedAttrIdList": [
-      1001,
-      1013
-    ],
-    "configAffectedEntryIdList": [
-      1
-    ],
-    "configCooldown": 20,
-    "configDamage": 5000,
     "configFlyDistance": 900,
     "configFlySpeed": 750,
     "configExplosionRadius": 250,

@@ -12,10 +12,10 @@
     "health": 100,
     "armor": 5,
     "useSkill": [
-      4,
-      2,
       3,
-      10
+      1,
+      2,
+      9
     ],
     "expGroupId": 1,
     "pickupRadius": 250,

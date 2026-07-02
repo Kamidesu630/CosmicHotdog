@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, CCInteger, Enum, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
@@ -7,12 +7,12 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
 import {
-    BaseSkillConfig,
     BattleSkillCastResult,
     BattleSkillPrefabConfigPreview,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
+import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -48,66 +48,9 @@ interface FollowerDroneRuntime {
     animation: Animation;
 }
 
-/** 技能释放模式配置 */
-enum RocketStormConfigCastMode {
-    AUTO = 0,
-    MANUAL = 1,
-}
-
 /** 火箭风暴脚本投射物几何执行器 */
 @ccclass('RocketStorm')
-export class RocketStorm extends BaseSkillConfig {
-    /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '当前配置预制体对应的技能ID，仅用于配置预览',
-    })
-    public configSkillId: number = 5;
-
-    /** 技能名称 */
-    @property({
-        displayName: '技能名称',
-        tooltip: '用于策划识别当前技能配置',
-    })
-    public configSkillName: string = 'UWVU魔爆炮';
-
-    /** 技能图标路径 */
-    @property({
-        displayName: '技能图标路径',
-        tooltip: '大厅或战斗界面的技能图标资源路径',
-    })
-    public configIconPath: string = 'icon/icon_common_weapon_4';
-
-    /** 技能说明 */
-    @property({
-        displayName: '技能说明',
-        multiline: true,
-        tooltip: '用于直接对照文案与参数是否一致',
-    })
-    public configDesc: string = '每{triggerValue}秒，对最近敌人，发射{waveCount}枚火箭轰炸。对命中的敌人造成伤害。';
-
-    /** 是否可升级 */
-    @property({
-        displayName: '是否可升级',
-        tooltip: '当前技能是否允许在局内升级',
-    })
-    public configIsUpgrade: boolean = true;
-
-    /** 释放模式 */
-    @property({
-        displayName: '释放模式',
-        type: Enum(RocketStormConfigCastMode),
-        tooltip: '当前原型只保留自动与手动两种释放方式',
-    })
-    public configCastMode: RocketStormConfigCastMode = RocketStormConfigCastMode.AUTO;
-
-    /** 图标资源分包 */
-    @property({
-        displayName: '图标分包',
-        tooltip: '当前技能图标所在分包',
-    })
-    public configBundleName: string = 'common';
+export class RocketStorm extends BaseAutoSkillConfig {
 
     /** 常驻无人机特效 */
     @property({
@@ -132,46 +75,6 @@ export class RocketStorm extends BaseSkillConfig {
         tooltip: '拖入火箭命中时播放的特效预制体',
     })
     public configHitEffectPrefab: Prefab | null = null;
-
-    /** 受影响基础属性编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响基础属性ID',
-        tooltip: '1 代表吃全部基础属性；当前沿用旧配表含义',
-    })
-    public configAffectedAttrIdList: number[] = [1];
-
-    /** 受影响词条编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响词条ID',
-        tooltip: '当前技能会被这些武器词条放大或改变',
-    })
-    public configAffectedEntryIdList: number[] = [1, 8, 3, 9];
-
-    /** 每级冷却时间 */
-    @property({
-        type: [CCFloat],
-        displayName: '冷却时间',
-        tooltip: '按技能等级配置的主动释放冷却秒数',
-    })
-    public configCooldownByLevel: number[] = [1, 0.85, 0.7, 0.65, 0.5];
-
-    /** 每级基础伤害 */
-    @property({
-        type: [CCFloat],
-        displayName: '伤害数值',
-        tooltip: '每枚火箭命中时使用的基础伤害',
-    })
-    public configDamageByLevel: number[] = [45, 50, 55, 60, 65];
-
-    /** 自动索敌范围 */
-    @property({
-        type: CCFloat,
-        displayName: '索敌范围',
-        tooltip: '优先锁定最近敌人的最大搜索半径',
-    })
-    public configSearchRange: number = 600;
 
     /** 单轮发射数量 */
     @property({
@@ -243,6 +146,12 @@ export class RocketStorm extends BaseSkillConfig {
 
     constructor() {
         super();
+        this.configDesc = '每{triggerValue}秒，对最近敌人，发射{waveCount}枚火箭轰炸。对命中的敌人造成伤害。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [1, 8, 3, 9];
+        this.configCooldownByLevel = [1, 0.85, 0.7, 0.65, 0.5];
+        this.configDamageByLevel = [45, 50, 55, 60, 65];
+        this.configSearchRange = 600;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -260,7 +169,7 @@ export class RocketStorm extends BaseSkillConfig {
 
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
-        return this.configCastMode === RocketStormConfigCastMode.AUTO;
+        return true;
     }
 
     /** 技能来源注册后挂载无人机并启动自动循环 */
@@ -325,37 +234,19 @@ export class RocketStorm extends BaseSkillConfig {
     /** 构建当前预制体配置快照 */
     public buildPrefabConfigPreview() {
         return {
-            skillId: this.configSkillId,
-            skillName: this.configSkillName,
-            iconPath: this.configIconPath,
-            desc: this.configDesc,
-            isUpgrade: this.configIsUpgrade,
-            castMode: this.buildConfigCastModeName(),
+            ...this.buildBasePrefabConfigPreview(),
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            bundleName: this.configBundleName,
             droneEffectPrefab: this.configDroneEffectPrefab,
             projectilePrefab: this.configProjectilePrefab,
             hitEffectPrefab: this.configHitEffectPrefab,
-            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
-            affectedEntryIdList: this.configAffectedEntryIdList.slice(),
-            cooldownByLevel: this.configCooldownByLevel.slice(),
-            damageByLevel: this.configDamageByLevel.slice(),
             searchRange: this.configSearchRange,
             projectileCount: this.configProjectileCount,
             waveCountByLevel: this.configWaveCountByLevel.slice(),
             waveInterval: this.configWaveInterval,
             spawnRadius: this.configSpawnRadius,
         };
-    }
-
-    /** 把当前枚举释放模式转换成运行时更容易消费的字符串 */
-    private buildConfigCastModeName() {
-        if (this.configCastMode === RocketStormConfigCastMode.MANUAL) {
-            return 'manual';
-        }
-        return 'auto';
     }
 
     /** 执行一次火箭风暴 */
@@ -649,29 +540,9 @@ export class RocketStorm extends BaseSkillConfig {
     /** 构建供属性系统使用的最小技能预览 */
     private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
         return {
-            skillId: this.configSkillId,
-            skillName: this.configSkillName,
-            iconPath: this.configIconPath,
-            desc: this.configDesc,
-            isUpgrade: this.configIsUpgrade,
-            castMode: this.buildConfigCastModeName(),
+            ...this.buildBasePrefabConfigPreview(),
             targetRelation: 'enemy',
-            bundleName: this.configBundleName,
-            affectedAttrIdList: this.configAffectedAttrIdList,
-            affectedEntryIdList: this.configAffectedEntryIdList,
         };
-    }
-
-    /** 按技能等级读取脚本配置数值 */
-    private readLevelNumberConfigValue(levelValue: number | number[], skillLevel: number, fieldName: string) {
-        if (Array.isArray(levelValue)) {
-            return resolveLevelNumberValue(levelValue, skillLevel, 'rocketStorm', fieldName);
-        }
-        const numberValue = Number(levelValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[RocketStorm] 技能脚本配置字段不是数字: field=${fieldName}, value=${levelValue}`);
-        }
-        return numberValue;
     }
 
     /** 读取施法者世界坐标 */

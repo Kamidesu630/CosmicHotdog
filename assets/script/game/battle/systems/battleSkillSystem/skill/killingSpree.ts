@@ -1,74 +1,17 @@
-import { _decorator, CCFloat, CCInteger, Enum, Prefab } from 'cc';
+import { _decorator, CCFloat, CCInteger, Prefab } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
-import { BaseSkillConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
 
-/** 技能释放模式配置 */
-enum KillingSpreeConfigCastMode {
-    AUTO = 0,
-    MANUAL = 1,
-}
-
 /** 杀戮加速技能配置原型 */
 @ccclass('KillingSpree')
-export class KillingSpree extends BaseSkillConfig {
+export class KillingSpree extends BaseAutoSkillConfig {
     /** 当前累计击杀数量 */
     private _accumulatedKillCount: number = 0;
-
-    /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '当前配置预制体对应的技能ID，仅用于配置预览',
-    })
-    public configSkillId: number = 4;
-
-    /** 技能名称 */
-    @property({
-        displayName: '技能名称',
-        tooltip: '用于策划识别当前技能配置',
-    })
-    public configSkillName: string = '杀戮加速';
-
-    /** 技能图标路径 */
-    @property({
-        displayName: '技能图标路径',
-        tooltip: '大厅或战斗界面的技能图标资源路径',
-    })
-    public configIconPath: string = '';
-
-    /** 技能说明 */
-    @property({
-        displayName: '技能说明',
-        multiline: true,
-        tooltip: '用于直接对照文案与参数是否一致',
-    })
-    public configDesc: string = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。';
-
-    /** 是否可升级 */
-    @property({
-        displayName: '是否可升级',
-        tooltip: '当前技能是否允许在局内升级',
-    })
-    public configIsUpgrade: boolean = false;
-
-    /** 释放模式 */
-    @property({
-        displayName: '释放模式',
-        type: Enum(KillingSpreeConfigCastMode),
-        tooltip: '被动触发后自动生效，这里仅保留统一展示格式',
-    })
-    public configCastMode: KillingSpreeConfigCastMode = KillingSpreeConfigCastMode.AUTO;
-
-    /** 图标资源分包 */
-    @property({
-        displayName: '图标分包',
-        tooltip: '当前技能图标所在分包',
-    })
-    public configBundleName: string = '';
 
     /** 触发特效预制体 */
     @property({
@@ -77,14 +20,6 @@ export class KillingSpree extends BaseSkillConfig {
         tooltip: '拖入杀戮加速触发时播放的特效预制体',
     })
     public configCastEffectPrefab: Prefab | null = null;
-
-    /** 受影响基础属性编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响基础属性ID',
-        tooltip: '当前沿用旧配表含义',
-    })
-    public configAffectedAttrIdList: number[] = [0];
 
     /** 触发击杀数 */
     @property({
@@ -118,21 +53,20 @@ export class KillingSpree extends BaseSkillConfig {
     })
     public configBuffDuration: number = 2;
 
+    constructor() {
+        super();
+        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。';
+        this.configAffectedAttrIdList = [0];
+    }
+
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
     public buildPrefabConfigPreview() {
         return {
-            skillId: this.configSkillId,
-            skillName: this.configSkillName,
-            iconPath: this.configIconPath,
-            desc: this.configDesc,
-            isUpgrade: this.configIsUpgrade,
-            castMode: this.configCastMode === KillingSpreeConfigCastMode.MANUAL ? 'manual' : 'auto',
+            ...this.buildBasePrefabConfigPreview(),
             targetRelation: 'self',
             targetKey: 'self',
             triggerKey: 'killEnemyCount',
-            bundleName: this.configBundleName,
             castEffectPrefab: this.configCastEffectPrefab,
-            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
             killCountTrigger: this.configKillCountTrigger,
             moveSpeedPercent: this.configMoveSpeedPercent,
             cooldownReducePercent: this.configCooldownReducePercent,

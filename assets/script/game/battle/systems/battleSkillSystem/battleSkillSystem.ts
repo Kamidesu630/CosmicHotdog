@@ -262,7 +262,7 @@ export class BattleSkillSystem extends BaseWindow {
             casterNode: record.casterNode,
             campId: record.campId,
             skillId: record.skillId,
-            skillPreview: record.skillConfig.getPrefabConfigPreview(),
+            skillPreview: app.prefabSkillRuntimeData.getSkillPreview(record.skillId),
             skillConfig: record.skillConfig,
             skillLevel: record.skillLevel,
         } as BattleSkillSourceRuntime;
