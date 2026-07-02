@@ -206,7 +206,11 @@ export class RuneStrike extends BaseAutoSkillConfig {
             if (cooldownSeconds <= 0) {
                 continue;
             }
-            const hasWaitCompleted = await this.waitForSeconds(cooldownSeconds);
+            const hasWaitCompleted = await this.waitForDynamicCooldown(
+                cooldownSeconds,
+                () => this.isAutoCastLoopActive(skillSource, loopVersion),
+                () => this.buildCooldownDuration(skillSource),
+            );
             if (!hasWaitCompleted) {
                 return;
             }

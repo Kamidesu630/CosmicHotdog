@@ -2,6 +2,8 @@ import { _decorator, CCFloat } from 'cc';
 import { BaseSkillConfig, BattleSkillCastMode } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
+/** 自动技能动态冷却推进步长 */
+const AUTO_SKILL_COOLDOWN_STEP = 1 / 60;
 
 /** 自动技能基类，统一自动触发与可升级约定 */
 @ccclass('BaseAutoSkillConfig')
@@ -21,6 +23,37 @@ export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
 
     /** 自动技能默认可升级 */
     protected getSkillIsUpgrade() {
+        return true;
+    }
+
+    /** 按当前实时冷却缩减动态等待技能冷却 */
+    protected async waitForDynamicCooldown(
+        cooldownSeconds: number,
+        isCooldownActive: () => boolean,
+        readCurrentCooldownSeconds: () => number,
+    ) {
+        if (cooldownSeconds <= 0) {
+            return true;
+        }
+
+        /** 当前冷却进度 */
+        let cooldownProgress = 0;
+        while (cooldownProgress < 1) {
+            if (!isCooldownActive()) {
+                return false;
+            }
+
+            const currentCooldownSeconds = readCurrentCooldownSeconds();
+            if (currentCooldownSeconds <= 0) {
+                return true;
+            }
+
+            const deltaSeconds = await this.waitForSecondsAndMeasure(AUTO_SKILL_COOLDOWN_STEP);
+            if (deltaSeconds < 0) {
+                return false;
+            }
+            cooldownProgress += deltaSeconds / currentCooldownSeconds;
+        }
         return true;
     }
 }

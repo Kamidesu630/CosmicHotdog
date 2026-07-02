@@ -35,6 +35,10 @@ interface BattleSkillRecord {
     manualCooldownTotal: number;
     /** 手动技能剩余冷却时长 */
     manualCooldownRemaining: number;
+    /** 手动技能基础冷却时长 */
+    manualCooldownBase: number;
+    /** 手动技能冷却进度比例 */
+    manualCooldownProgress: number;
 }
 
 /** 全新技能实例管理器，只负责加载、缓存、入口调度 */
@@ -83,6 +87,8 @@ export class BattleSkillSystem extends BaseWindow {
             skillConfig: skillConfig,
             manualCooldownTotal: 0,
             manualCooldownRemaining: 0,
+            manualCooldownBase: 0,
+            manualCooldownProgress: 0,
         };
         this._skillRecordMap.set(sourceKey, record);
 
@@ -309,14 +315,17 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 启动主动技能冷却 */
     private startManualCooldown(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
-        const cooldownSeconds = this.buildManualCooldownSeconds(record, skillSource);
-        if (cooldownSeconds <= 0) {
+        const baseCooldown = this.readManualBaseCooldownSeconds(record, skillSource);
+        if (baseCooldown <= 0) {
             record.manualCooldownTotal = 0;
             record.manualCooldownRemaining = 0;
+            record.manualCooldownBase = 0;
+            record.manualCooldownProgress = 0;
             return;
         }
-        record.manualCooldownTotal = cooldownSeconds;
-        record.manualCooldownRemaining = cooldownSeconds;
+        record.manualCooldownBase = baseCooldown;
+        record.manualCooldownProgress = 0;
+        this.refreshManualCooldownState(record, skillSource);
     }
 
     /** 逐帧推进主动技能冷却 */
@@ -324,16 +333,32 @@ export class BattleSkillSystem extends BaseWindow {
         if (record.manualCooldownRemaining <= 0) {
             return;
         }
-        record.manualCooldownRemaining -= deltaTime;
-        if (record.manualCooldownRemaining > 0) {
+        if (deltaTime <= 0) {
             return;
         }
-        record.manualCooldownRemaining = 0;
-        record.manualCooldownTotal = 0;
+        const skillSource = this.buildSkillSourceRuntime(record);
+        const currentCooldownTotal = this.buildManualCooldownSeconds(record, skillSource);
+        if (currentCooldownTotal <= 0) {
+            record.manualCooldownRemaining = 0;
+            record.manualCooldownTotal = 0;
+            record.manualCooldownBase = 0;
+            record.manualCooldownProgress = 1;
+            return;
+        }
+
+        record.manualCooldownProgress += deltaTime / currentCooldownTotal;
+        if (record.manualCooldownProgress >= 1) {
+            record.manualCooldownProgress = 1;
+            record.manualCooldownRemaining = 0;
+            record.manualCooldownTotal = 0;
+            record.manualCooldownBase = 0;
+            return;
+        }
+        this.refreshManualCooldownState(record, skillSource);
     }
 
-    /** 计算主动技能最终冷却时间 */
-    private buildManualCooldownSeconds(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
+    /** 读取主动技能基础冷却时间 */
+    private readManualBaseCooldownSeconds(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
         const skillPreview = skillSource.skillPreview;
         let baseCooldown = 0;
         if (skillPreview['cooldownByLevel'] !== undefined) {
@@ -348,6 +373,15 @@ export class BattleSkillSystem extends BaseWindow {
         if (baseCooldown < 0) {
             throw new Error(`[BattleSkillSystem] 主动技能冷却时间不能小于0: skillId=${record.skillId}, cooldown=${baseCooldown}`);
         }
+        return baseCooldown;
+    }
+
+    /** 计算主动技能最终冷却时间 */
+    private buildManualCooldownSeconds(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
+        const skillPreview = skillSource.skillPreview;
+        const baseCooldown = record.manualCooldownBase > 0
+            ? record.manualCooldownBase
+            : this.readManualBaseCooldownSeconds(record, skillSource);
 
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(record.casterNode);
         if (unitRuntime === null) {
@@ -357,6 +391,20 @@ export class BattleSkillSystem extends BaseWindow {
             return baseCooldown;
         }
         return unitRuntime.stats.buildActiveSkillCooldown(baseCooldown, skillPreview);
+    }
+
+    /** 刷新主动技能当前冷却显示状态 */
+    private refreshManualCooldownState(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
+        const currentCooldownTotal = this.buildManualCooldownSeconds(record, skillSource);
+        if (currentCooldownTotal <= 0) {
+            record.manualCooldownTotal = 0;
+            record.manualCooldownRemaining = 0;
+            record.manualCooldownBase = 0;
+            record.manualCooldownProgress = 1;
+            return;
+        }
+        record.manualCooldownTotal = currentCooldownTotal;
+        record.manualCooldownRemaining = currentCooldownTotal * (1 - record.manualCooldownProgress);
     }
 
     /** 读取技能记录 */
