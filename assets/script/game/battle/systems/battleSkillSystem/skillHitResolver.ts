@@ -3,6 +3,14 @@ import app from '../../../../app';
 import { BattleUnitRuntime } from '../unitRegistrySystem';
 import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import { BattleSkillCastResult, BattleSkillSourceRuntime, BattleSkillTargetRelation } from './battleSkillTypes';
+import {
+    readSkillHitAngle,
+    readSkillHitKey,
+    readSkillHitLength,
+    readSkillHitRadius,
+    readSkillHitWidth,
+    readSkillTargetRelation,
+} from './prefabSkillConfigUtils';
 
 /** 技能命中解析器 */
 export class SkillHitResolver {
@@ -24,59 +32,55 @@ export class SkillHitResolver {
      * @param castResult 技能目标解析结果
      */
     public resolveHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        const hitRuntime = skillSource.skillRuntime.hitRuntime;
-        if (hitRuntime.hitKey === 'circle') {
+        const hitKey = readSkillHitKey(skillSource.skillPreview);
+        if (hitKey === 'circle') {
             return this.resolveCircleHitTargetList(skillSource, castResult);
         }
-        if (hitRuntime.hitKey === 'rect') {
+        if (hitKey === 'rect') {
             return this.resolveRectHitTargetList(skillSource, castResult);
         }
-        if (hitRuntime.hitKey === 'sector') {
+        if (hitKey === 'sector') {
             return this.resolveSectorHitTargetList(skillSource, castResult);
         }
-        if (hitRuntime.hitKey === 'point') {
+        if (hitKey === 'point') {
             return this.resolvePointHitTargetList(skillSource, castResult);
         }
 
-        throw new Error(`[SkillHitResolver] 未处理的命中类型: hitKey=${hitRuntime.hitKey}, skillId=${skillSource.skillRuntime.skillId}`);
+        throw new Error(`[SkillHitResolver] 未处理的命中类型: hitKey=${hitKey}, skillId=${skillSource.skillId}`);
     }
 
     /** 在技能命中区域内随机采样一个世界坐标 */
     public sampleRandomPointInHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
-        const hitRuntime = skillSource.skillRuntime.hitRuntime;
-        if (hitRuntime.hitKey === 'circle') {
+        const hitKey = readSkillHitKey(skillSource.skillPreview);
+        if (hitKey === 'circle') {
             this.sampleRandomPointInCircleHitArea(skillSource, castResult, out);
             return;
         }
-        if (hitRuntime.hitKey === 'rect') {
+        if (hitKey === 'rect') {
             this.sampleRandomPointInRectHitArea(skillSource, castResult, out);
             return;
         }
-        if (hitRuntime.hitKey === 'sector') {
+        if (hitKey === 'sector') {
             this.sampleRandomPointInSectorHitArea(skillSource, castResult, out);
             return;
         }
-        if (hitRuntime.hitKey === 'point') {
+        if (hitKey === 'point') {
             out.set(castResult.targetWorldPosition);
             return;
         }
 
-        throw new Error(`[SkillHitResolver] 未处理的随机落点命中类型: hitKey=${hitRuntime.hitKey}, skillId=${skillSource.skillRuntime.skillId}`);
+        throw new Error(`[SkillHitResolver] 未处理的随机落点命中类型: hitKey=${hitKey}, skillId=${skillSource.skillId}`);
     }
 
     /** 解析圆形命中目标列表 */
     private resolveCircleHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
+        const targetRelation = readSkillTargetRelation(skillSource.skillPreview) as BattleSkillTargetRelation;
         const hitRadius = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.radius,
-                skillSource.skillLevel,
-                'hit.radius',
-            ),
+            readSkillHitRadius(skillSource.skillPreview, skillSource.skillLevel),
         );
         if (hitRadius <= 0) {
-            throw new Error(`[SkillHitResolver] 圆形命中半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
+            throw new Error(`[SkillHitResolver] 圆形命中半径必须大于0: skillId=${skillSource.skillId}, radius=${hitRadius}`);
         }
 
         const targetNodeList: Node[] = [];
@@ -100,31 +104,23 @@ export class SkillHitResolver {
 
     /** 解析矩形命中目标列表 */
     private resolveRectHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
+        const targetRelation = readSkillTargetRelation(skillSource.skillPreview) as BattleSkillTargetRelation;
         const hitLength = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.length,
-                skillSource.skillLevel,
-                'hit.length',
-            ),
+            readSkillHitLength(skillSource.skillPreview, skillSource.skillLevel),
         );
         const hitWidth = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.width,
-                skillSource.skillLevel,
-                'hit.width',
-            ),
+            readSkillHitWidth(skillSource.skillPreview, skillSource.skillLevel),
         );
         if (hitLength <= 0) {
-            throw new Error(`[SkillHitResolver] 矩形命中长度必须大于0: skillId=${skillSource.skillRuntime.skillId}, length=${hitLength}`);
+            throw new Error(`[SkillHitResolver] 矩形命中长度必须大于0: skillId=${skillSource.skillId}, length=${hitLength}`);
         }
         if (hitWidth <= 0) {
-            throw new Error(`[SkillHitResolver] 矩形命中宽度必须大于0: skillId=${skillSource.skillRuntime.skillId}, width=${hitWidth}`);
+            throw new Error(`[SkillHitResolver] 矩形命中宽度必须大于0: skillId=${skillSource.skillId}, width=${hitWidth}`);
         }
         if (castResult.castDirection.lengthSqr() <= 0) {
-            throw new Error(`[SkillHitResolver] 矩形命中方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+            throw new Error(`[SkillHitResolver] 矩形命中方向为空: skillId=${skillSource.skillId}`);
         }
 
         const halfWidth = hitWidth * 0.5;
@@ -160,17 +156,17 @@ export class SkillHitResolver {
     private resolvePointHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const targetNode = castResult.targetNode;
         if (targetNode === null) {
-            throw new Error(`[SkillHitResolver] point 命中需要明确目标节点: skillId=${skillSource.skillRuntime.skillId}`);
+            throw new Error(`[SkillHitResolver] point 命中需要明确目标节点: skillId=${skillSource.skillId}`);
         }
 
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         if (!targetRuntime) {
-            throw new Error(`[SkillHitResolver] point 命中目标未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${targetNode.name}`);
+            throw new Error(`[SkillHitResolver] point 命中目标未注册到单位系统: skillId=${skillSource.skillId}, node=${targetNode.name}`);
         }
 
-        const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
+        const targetRelation = readSkillTargetRelation(skillSource.skillPreview) as BattleSkillTargetRelation;
         if (!this.matchTargetRelation(skillSource, targetRuntime, targetRelation)) {
-            throw new Error(`[SkillHitResolver] point 命中目标关系不匹配: skillId=${skillSource.skillRuntime.skillId}, targetNode=${targetNode.name}, targetRelation=${targetRelation}`);
+            throw new Error(`[SkillHitResolver] point 命中目标关系不匹配: skillId=${skillSource.skillId}, targetNode=${targetNode.name}, targetRelation=${targetRelation}`);
         }
 
         return [targetNode];
@@ -178,28 +174,20 @@ export class SkillHitResolver {
 
     /** 解析扇形命中目标列表 */
     private resolveSectorHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        const targetRelation = skillSource.skillRuntime.targetRelation as BattleSkillTargetRelation;
+        const targetRelation = readSkillTargetRelation(skillSource.skillPreview) as BattleSkillTargetRelation;
         const hitRadius = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.radius,
-                skillSource.skillLevel,
-                'hit.radius',
-            ),
+            readSkillHitRadius(skillSource.skillPreview, skillSource.skillLevel),
         );
-        const hitAngle = app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.hitRuntime.angle,
-            skillSource.skillLevel,
-            'hit.angle',
-        );
+        const hitAngle = readSkillHitAngle(skillSource.skillPreview, skillSource.skillLevel);
         if (hitRadius <= 0) {
-            throw new Error(`[SkillHitResolver] 扇形命中半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
+            throw new Error(`[SkillHitResolver] 扇形命中半径必须大于0: skillId=${skillSource.skillId}, radius=${hitRadius}`);
         }
         if (hitAngle <= 0) {
-            throw new Error(`[SkillHitResolver] 扇形命中角度必须大于0: skillId=${skillSource.skillRuntime.skillId}, angle=${hitAngle}`);
+            throw new Error(`[SkillHitResolver] 扇形命中角度必须大于0: skillId=${skillSource.skillId}, angle=${hitAngle}`);
         }
         if (castResult.castDirection.lengthSqr() <= 0) {
-            throw new Error(`[SkillHitResolver] 扇形命中方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+            throw new Error(`[SkillHitResolver] 扇形命中方向为空: skillId=${skillSource.skillId}`);
         }
 
         const cosHalfAngle = Math.cos(hitAngle * 0.5 * Math.PI / 180);
@@ -237,14 +225,10 @@ export class SkillHitResolver {
     private sampleRandomPointInCircleHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
         const hitRadius = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.radius,
-                skillSource.skillLevel,
-                'hit.radius',
-            ),
+            readSkillHitRadius(skillSource.skillPreview, skillSource.skillLevel),
         );
         if (hitRadius <= 0) {
-            throw new Error(`[SkillHitResolver] 圆形随机落点半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
+            throw new Error(`[SkillHitResolver] 圆形随机落点半径必须大于0: skillId=${skillSource.skillId}, radius=${hitRadius}`);
         }
 
         const randomAngle = Math.random() * Math.PI * 2;
@@ -258,28 +242,20 @@ export class SkillHitResolver {
     private sampleRandomPointInRectHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
         const hitLength = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.length,
-                skillSource.skillLevel,
-                'hit.length',
-            ),
+            readSkillHitLength(skillSource.skillPreview, skillSource.skillLevel),
         );
         const hitWidth = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.width,
-                skillSource.skillLevel,
-                'hit.width',
-            ),
+            readSkillHitWidth(skillSource.skillPreview, skillSource.skillLevel),
         );
         if (hitLength <= 0) {
-            throw new Error(`[SkillHitResolver] 矩形随机落点长度必须大于0: skillId=${skillSource.skillRuntime.skillId}, length=${hitLength}`);
+            throw new Error(`[SkillHitResolver] 矩形随机落点长度必须大于0: skillId=${skillSource.skillId}, length=${hitLength}`);
         }
         if (hitWidth <= 0) {
-            throw new Error(`[SkillHitResolver] 矩形随机落点宽度必须大于0: skillId=${skillSource.skillRuntime.skillId}, width=${hitWidth}`);
+            throw new Error(`[SkillHitResolver] 矩形随机落点宽度必须大于0: skillId=${skillSource.skillId}, width=${hitWidth}`);
         }
         if (castResult.castDirection.lengthSqr() <= 0) {
-            throw new Error(`[SkillHitResolver] 矩形随机落点方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+            throw new Error(`[SkillHitResolver] 矩形随机落点方向为空: skillId=${skillSource.skillId}`);
         }
 
         this._rightDirection.set(-castResult.castDirection.y, castResult.castDirection.x, 0);
@@ -294,25 +270,17 @@ export class SkillHitResolver {
     private sampleRandomPointInSectorHitArea(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult, out: Vec3) {
         const hitRadius = this.buildSkillRangeValue(
             skillSource,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.hitRuntime.radius,
-                skillSource.skillLevel,
-                'hit.radius',
-            ),
+            readSkillHitRadius(skillSource.skillPreview, skillSource.skillLevel),
         );
-        const hitAngle = app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.hitRuntime.angle,
-            skillSource.skillLevel,
-            'hit.angle',
-        );
+        const hitAngle = readSkillHitAngle(skillSource.skillPreview, skillSource.skillLevel);
         if (hitRadius <= 0) {
-            throw new Error(`[SkillHitResolver] 扇形随机落点半径必须大于0: skillId=${skillSource.skillRuntime.skillId}, radius=${hitRadius}`);
+            throw new Error(`[SkillHitResolver] 扇形随机落点半径必须大于0: skillId=${skillSource.skillId}, radius=${hitRadius}`);
         }
         if (hitAngle <= 0) {
-            throw new Error(`[SkillHitResolver] 扇形随机落点角度必须大于0: skillId=${skillSource.skillRuntime.skillId}, angle=${hitAngle}`);
+            throw new Error(`[SkillHitResolver] 扇形随机落点角度必须大于0: skillId=${skillSource.skillId}, angle=${hitAngle}`);
         }
         if (castResult.castDirection.lengthSqr() <= 0) {
-            throw new Error(`[SkillHitResolver] 扇形随机落点方向为空: skillId=${skillSource.skillRuntime.skillId}`);
+            throw new Error(`[SkillHitResolver] 扇形随机落点方向为空: skillId=${skillSource.skillId}`);
         }
 
         const randomRadius = Math.sqrt(Math.random()) * hitRadius;
@@ -370,9 +338,9 @@ export class SkillHitResolver {
     private buildSkillRangeValue(skillSource: BattleSkillSourceRuntime, baseValue: number) {
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (!casterRuntime) {
-            throw new Error(`[SkillHitResolver] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+            throw new Error(`[SkillHitResolver] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
-        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseValue, skillSource.skillRuntime);
+        return this.getAttributeStats(casterRuntime.stats).buildSkillRangeValue(baseValue, skillSource.skillPreview);
     }
 
     /** 获取可参与战斗属性计算的数值脚本 */

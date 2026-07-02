@@ -2,6 +2,7 @@ import { _decorator, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } fro
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
+import { readSkillIconBundle, readSkillIconPath } from '../../systems/battleSkillSystem/prefabSkillConfigUtils';
 const { ccclass } = _decorator;
 
 /** 状态栏类型 */
@@ -113,8 +114,8 @@ export class BattleIconList extends BaseWindow {
 
             const skillId = skillIdList[i - 1];
             const skillLevel = heroStats.getWeaponSkillLevel(skillId);
-            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
-            await this.updateEntryIcon(i, skillRuntime.bundle, skillRuntime.icon, skillLevel);
+            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
+            await this.updateEntryIcon(i, readSkillIconBundle(skillPreview), readSkillIconPath(skillPreview), skillLevel);
         }
     }
 

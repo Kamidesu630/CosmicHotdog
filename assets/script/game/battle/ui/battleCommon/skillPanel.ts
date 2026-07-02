@@ -1,7 +1,8 @@
 import { Button, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
-import { BattleSkillCastMode } from '../../systems/battleSkillSystem/battleSkillTypes';
+import { BattleSkillCastMode, BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/battleSkillTypes';
 import { BattleSkillAimController } from './battleSkillAimController';
+import { readSkillCastMode, readSkillIconBundle, readSkillIconPath } from '../../systems/battleSkillSystem/prefabSkillConfigUtils';
 
 /** 技能槽运行时数据 */
 interface SkillSlotRuntime {
@@ -98,11 +99,11 @@ export class SkillPanel {
             const icon = slotNode.getChildByName('img').getComponent(Sprite);
             const button = slotNode.getComponent(Button);
             const time = slotNode.getChildByName('time').getComponent(Label);
-            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
+            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
             slotNode.active = true;
             time.node.active = false;
             time.string = '';
-            this.loadSkillSlotIcon(icon, skillRuntime, currentIconLoadVersion);
+            this.loadSkillSlotIcon(icon, skillPreview, currentIconLoadVersion);
             this._skillSlotRuntimeList.push({
                 slotNode: slotNode,
                 button: button,
@@ -116,12 +117,12 @@ export class SkillPanel {
     }
 
     /** 加载技能槽图标 */
-    private async loadSkillSlotIcon(iconSprite: Sprite, skillRuntime: { skillId: number, bundle: string, icon: string }, loadVersion: number) {
+    private async loadSkillSlotIcon(iconSprite: Sprite, skillPreview: BattleSkillPrefabConfigPreview, loadVersion: number) {
         /** 技能图标资源包名 */
-        const bundleName = skillRuntime.bundle.trim();
+        const bundleName = readSkillIconBundle(skillPreview);
 
         /** 技能图标资源路径 */
-        const iconPath = skillRuntime.icon.trim();
+        const iconPath = readSkillIconPath(skillPreview);
 
         /** 技能图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
@@ -163,8 +164,8 @@ export class SkillPanel {
         const manualSkillIdList: number[] = [];
         for (let i = 0; i < useSkillList.length; i++) {
             const skillId = useSkillList[i];
-            const skillRuntime = app.skillRuntimeData.getSkillRuntime(skillId);
-            if (skillRuntime.castMode !== BattleSkillCastMode.MANUAL) {
+            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
+            if (readSkillCastMode(skillPreview) !== BattleSkillCastMode.MANUAL) {
                 continue;
             }
             manualSkillIdList.push(skillId);

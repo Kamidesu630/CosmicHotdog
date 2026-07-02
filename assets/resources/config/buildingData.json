@@ -4,7 +4,7 @@
     "bundle": "building_1",
     "prefab": "prefab/building_1",
     "type": 1,
-    "skillId": 1,
+    "skillId": 0,
     "maxHp": 500,
     "attack": 0,
     "critRate": 0,

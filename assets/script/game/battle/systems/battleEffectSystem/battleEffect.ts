@@ -127,13 +127,13 @@ export class BattleEffect {
         }
 
         const casterStats = casterRuntime.stats as BattleAttributeStats;
-        /** 技能运行时配置 */
-        const skillRuntime = app.skillRuntimeData.getSkillRuntime(context.sourceId);
+        /** 技能预览配置 */
+        const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(context.sourceId);
         /** 当前技能最终暴击率 */
-        const skillCritRate = casterStats.buildSkillCritRate(skillRuntime);
+        const skillCritRate = casterStats.buildSkillCritRate(skillPreview);
         if (skillCritRate <= 0) {
             return {
-                damage: casterStats.buildSkillFinalDamage(skillRuntime, baseDamage),
+                damage: casterStats.buildSkillFinalDamage(skillPreview, baseDamage),
                 isCritical: false,
             };
         }
@@ -141,15 +141,15 @@ export class BattleEffect {
         const isCritical = Math.random() * 100 < skillCritRate;
         if (!isCritical) {
             return {
-                damage: casterStats.buildSkillFinalDamage(skillRuntime, baseDamage),
+                damage: casterStats.buildSkillFinalDamage(skillPreview, baseDamage),
                 isCritical: false,
             };
         }
 
         /** 未暴击时的技能最终伤害 */
-        const normalSkillDamage = casterStats.buildSkillFinalDamage(skillRuntime, baseDamage);
+        const normalSkillDamage = casterStats.buildSkillFinalDamage(skillPreview, baseDamage);
         /** 暴击后的技能最终伤害 */
-        const criticalDamage = normalSkillDamage * (100 + casterStats.buildSkillCritDamage(skillRuntime)) / 100;
+        const criticalDamage = normalSkillDamage * (100 + casterStats.buildSkillCritDamage(skillPreview)) / 100;
         return {
             damage: criticalDamage,
             isCritical: true,

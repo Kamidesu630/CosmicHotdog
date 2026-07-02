@@ -1,8 +1,6 @@
 import { _decorator } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BuildingController } from './buildingController';
-import { SkillRuntime } from '../../../cfg/skillRuntimeData';
-import app from '../../../app';
 const { ccclass } = _decorator;
 
 
@@ -12,8 +10,6 @@ export class HospitalBuilding extends BaseWindow {
     public buildingController: BuildingController = null;
     /** 激活建筑效果 */
     public avtiveEffect: boolean = false;
-    /**技能数据*/
-    public skillData:SkillRuntime = null;
 
     constructor(){
         super();
@@ -34,29 +30,7 @@ export class HospitalBuilding extends BaseWindow {
         if (this.buildingController.buildingData.skillId === 0) {
             return;
         }
-        // const skillData = app.skillRuntimeData.getSkillRuntime(this.buildingController.buildingData.skillId);
-        // this.skillData = skillData;
-
-        // this.registerBattleSkill();
-    }
-
-    /** 注册战斗技能来源 */
-    private registerBattleSkill() {
-        if (this.skillData === null) {
-            return;
-        }
-        app.combatData.battleSkillSystem.registerSkillById(
-            this.node, 
-            this.buildingController.campId, 
-            this.skillData.skillId
-        );
-    }
-
-    protected onDestroy() {
-        if (this.skillData === null) {
-            return;
-        }
-        app.combatData.battleSkillSystem.unregisterSkillById(this.node, this.skillData.skillId);
+        throw new Error(`[HospitalBuilding] 当前建筑技能已移除旧版兼容，请重新制作新技能 prefab: buildingId=${this.buildingController.buildingId}, skillId=${this.buildingController.buildingData.skillId}`);
     }
 
 } 

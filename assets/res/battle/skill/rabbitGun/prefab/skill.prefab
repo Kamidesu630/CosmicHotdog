@@ -1,0 +1,176 @@
+[
+  {
+    "__type__": "cc.Prefab",
+    "_name": "skill",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_native": "",
+    "data": {
+      "__id__": 1
+    },
+    "optimizationPolicy": 0,
+    "persistent": false
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "skill",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": null,
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 2
+      },
+      {
+        "__id__": 4
+      }
+    ],
+    "_prefab": {
+      "__id__": 6
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 3
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 100,
+      "height": 100
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "aac1bMs6xMcoNqXtGxxMut"
+  },
+  {
+    "__type__": "5df0a4RRttPtI8GPFNXnnEB",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 5
+    },
+    "configSkillId": 8,
+    "configSkillName": "兔兔机关枪",
+    "configIconPath": "icon/icon_common_weapon_6",
+    "configDesc": "每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。",
+    "configIsUpgrade": true,
+    "configCastMode": 0,
+    "configBundleName": "common",
+    "configSustainEffectPrefab": {
+      "__uuid__": "338f3f08-5e48-4232-81bc-3f190a0cd151",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configCastEffectPrefab": {
+      "__uuid__": "11b3614f-befa-4aec-ac0e-886857355a1e",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configAffectedAttrIdList": [
+      1
+    ],
+    "configAffectedEntryIdList": [
+      1,
+      3,
+      7,
+      8
+    ],
+    "configCooldownByLevel": [
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "configDamageByLevel": [
+      20,
+      45,
+      70,
+      95,
+      120
+    ],
+    "configSearchRange": 400,
+    "configDurationByLevel": [
+      8,
+      8.5,
+      9,
+      9.5,
+      10
+    ],
+    "configTickInterval": 0.25,
+    "configRadiusByLevel": [
+      225,
+      275,
+      325,
+      375,
+      425
+    ],
+    "configAngle": 60,
+    "configMinRadius": 30,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "13glY6ot9LwJct7SRYHEK1"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "1bsQnkqGRIA6/tefHsP/AD",
+    "instance": null,
+    "targetOverrides": null
+  }
+]

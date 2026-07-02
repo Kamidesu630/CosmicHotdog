@@ -1,0 +1,47 @@
+{
+  "2": {
+    "skillId": 2,
+    "prefabBundle": "skill",
+    "prefabPath": "pierceProjectile/prefab/skill"
+  },
+  "3": {
+    "skillId": 3,
+    "prefabBundle": "skill",
+    "prefabPath": "explodeProjectile/prefab/skill"
+  },
+  "4": {
+    "skillId": 4,
+    "prefabBundle": "skill",
+    "prefabPath": "killingSpree/prefab/skill"
+  },
+  "5": {
+    "skillId": 5,
+    "prefabBundle": "skill",
+    "prefabPath": "rocketStorm/prefab/skill"
+  },
+  "6": {
+    "skillId": 6,
+    "prefabBundle": "skill",
+    "prefabPath": "chainLightning/prefab/skill"
+  },
+  "7": {
+    "skillId": 7,
+    "prefabBundle": "skill",
+    "prefabPath": "trainCharge/prefab/skill"
+  },
+  "8": {
+    "skillId": 8,
+    "prefabBundle": "skill",
+    "prefabPath": "rabbitGun/prefab/skill"
+  },
+  "9": {
+    "skillId": 9,
+    "prefabBundle": "skill",
+    "prefabPath": "orbitSword/prefab/skill"
+  },
+  "10": {
+    "skillId": 10,
+    "prefabBundle": "skill",
+    "prefabPath": "runeStrike/prefab/skill"
+  }
+}

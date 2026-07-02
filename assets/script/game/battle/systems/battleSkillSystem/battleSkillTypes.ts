@@ -1,5 +1,5 @@
 import { Node, Vec3 } from 'cc';
-import { SkillRuntime } from '../../../../cfg/skillRuntimeData';
+import type { BaseSkillConfig } from './skill/baseSkillConfig';
 
 /** 技能目标关系 */
 export enum BattleSkillTargetRelation {
@@ -71,7 +71,22 @@ export interface BattleSkillTriggerState {
 export interface BattleSkillSourceConfig {
     casterNode: Node;
     campId: number;
-    skillRuntime: SkillRuntime;
+    skillId: number;
+    skillPreview: BattleSkillPrefabConfigPreview;
+    skillConfig: BaseSkillConfig;
+}
+
+/** 技能预制体配置预览 */
+export interface BattleSkillPrefabConfigPreview {
+    skillId: number;
+    skillName: string;
+    iconPath: string;
+    desc: string;
+    isUpgrade: boolean;
+    castMode: string;
+    targetRelation: string;
+    bundleName: string;
+    [key: string]: unknown;
 }
 
 /** 技能来源运行时 */
@@ -79,7 +94,9 @@ export interface BattleSkillSourceRuntime {
     sourceKey: string;
     casterNode: Node;
     campId: number;
-    skillRuntime: SkillRuntime;
+    skillId: number;
+    skillPreview: BattleSkillPrefabConfigPreview;
+    skillConfig: BaseSkillConfig;
     skillLevel: number;
     manualAimDirection: Vec3 | null;
     triggerState: BattleSkillTriggerState;
@@ -94,8 +111,8 @@ export interface BattleSkillCastResult {
     castDirection: Vec3;
 }
 
-/** 特殊投射物单发几何结果 */
-export interface BattleSkillSpecialProjectileResult {
+/** 技能脚本定制的单发投射物几何结果 */
+export interface BattleSkillScriptProjectileResult {
     spawnWorldPosition: Vec3;
     landingWorldPosition: Vec3;
     direction: Vec3;

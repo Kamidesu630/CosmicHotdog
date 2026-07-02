@@ -15,8 +15,7 @@ import { EntryRuntimeData } from './cfg/entryRuntimeData';
 import { EffectRuntimeData } from './cfg/effectRuntimeData';
 import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
-import { SpecialSkillRuntimeData } from './cfg/specialSkillRuntimeData';
-import { SkillRuntimeData } from './cfg/skillRuntimeData';
+import { PrefabSkillRuntimeData } from './cfg/prefabSkillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
 import { BattleRuleConfig } from './game/battle/config/battleRuleConfig';
 import { TaskRuntimeData } from './cfg/taskRuntimeData';
@@ -62,10 +61,9 @@ class App{
     private _heroRuntimeData!:HeroRuntimeData;
     /**物品运行时整理器 */
     private _itemRuntimeData!:ItemRuntimeData;
-    /**特殊技能运行时整理器 */
-    private _specialSkillRuntimeData!:SpecialSkillRuntimeData;
+    /**技能 prefab 运行时整理器 */
+    private _prefabSkillRuntimeData!:PrefabSkillRuntimeData;
     /**技能运行时整理器 */
-    private _skillRuntimeData!:SkillRuntimeData;
     /**武器词条运行时整理器 */
     private _weaponEntryRuntimeData!:WeaponEntryRuntimeData;
     /**战斗规则配置 */
@@ -104,8 +102,7 @@ class App{
         this._entryRuntimeData = new EntryRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData);
-        this._specialSkillRuntimeData = new SpecialSkillRuntimeData(this._dataConfig);
-        this._skillRuntimeData = new SkillRuntimeData(this._dataConfig, this._effectRuntimeData, this._specialSkillRuntimeData);
+        this._prefabSkillRuntimeData = new PrefabSkillRuntimeData(this._dataConfig, this._loadResMgr);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._battleRuleConfig = new BattleRuleConfig(this._dataConfig);
         this._taskRuntimeData = new TaskRuntimeData(this._dataConfig);
@@ -225,16 +222,12 @@ class App{
         return this._itemRuntimeData;
     }
 
-    /**获取特殊技能运行时整理器 */
-    public get specialSkillRuntimeData(): SpecialSkillRuntimeData {
-        return this._specialSkillRuntimeData;
+    /**获取技能 prefab 运行时整理器 */
+    public get prefabSkillRuntimeData(): PrefabSkillRuntimeData {
+        return this._prefabSkillRuntimeData;
     }
 
     /**获取技能运行时整理器 */
-    public get skillRuntimeData(): SkillRuntimeData {
-        return this._skillRuntimeData;
-    }
-
     /**获取武器词条运行时整理器 */
     public get weaponEntryRuntimeData(): WeaponEntryRuntimeData {
         return this._weaponEntryRuntimeData;

@@ -1,8 +1,8 @@
 import { _decorator, Node } from 'cc';
-import type { SkillRuntime } from '../../../cfg/skillRuntimeData';
-import { hasSkillAffectedAttrKey, hasSkillAffectedEntryId } from '../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { ShowNumber } from '../../battle/ui/showNumber';
+import type { BattleSkillPrefabConfigPreview } from '../../battle/systems/battleSkillSystem/battleSkillTypes';
+import { hasPreviewAffectedAttrKey, hasPreviewAffectedEntryId, readSkillCastMode } from '../../battle/systems/battleSkillSystem/prefabSkillConfigUtils';
 import type { BattleAttributeEntryValueProvider } from './battleAttributeResolver';
 
 const { ccclass } = _decorator;
@@ -498,10 +498,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算技能范围最终数值 */
-    public buildSkillRangeValue(baseValue: number, skillRuntime?: SkillRuntime) {
-        if (skillRuntime !== undefined) {
-            const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'skillRange');
-            const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 6);
+    public buildSkillRangeValue(baseValue: number, skillPreview?: BattleSkillPrefabConfigPreview) {
+        if (skillPreview !== undefined) {
+            const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'skillRange');
+            const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 6);
             if (!isAffectedByBaseAttr && !isAffectedByEntry) {
                 return Math.max(0, baseValue);
             }
@@ -526,12 +526,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算主动技能最终冷却时间 */
-    public buildActiveSkillCooldown(baseCooldown: number, skillRuntime?: SkillRuntime) {
-        if (skillRuntime !== undefined) {
-            const isAffectedByBaseCooldownReduce = this.isSkillAffectedByBaseAttr(skillRuntime, 'cooldownReduce');
-            const isAffectedByBaseSkillCooldown = skillRuntime.castMode === 'manual'
-                && this.isSkillAffectedByBaseAttr(skillRuntime, 'skillCooldown');
-            const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 8);
+    public buildActiveSkillCooldown(baseCooldown: number, skillPreview?: BattleSkillPrefabConfigPreview) {
+        if (skillPreview !== undefined) {
+            const isAffectedByBaseCooldownReduce = this.isSkillAffectedByBaseAttr(skillPreview, 'cooldownReduce');
+            const isAffectedByBaseSkillCooldown = readSkillCastMode(skillPreview) === 'manual'
+                && this.isSkillAffectedByBaseAttr(skillPreview, 'skillCooldown');
+            const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 8);
             if (!isAffectedByBaseCooldownReduce && !isAffectedByBaseSkillCooldown && !isAffectedByEntry) {
                 return Math.max(0, baseCooldown);
             }
@@ -558,12 +558,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算技能最终暴击率，按局外基础池与局内词条分层结算 */
-    public buildSkillCritRate(skillRuntime?: SkillRuntime) {
-        if (skillRuntime === undefined) {
+    public buildSkillCritRate(skillPreview?: BattleSkillPrefabConfigPreview) {
+        if (skillPreview === undefined) {
             return this.currentCritRate;
         }
-        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'critRate');
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 3);
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'critRate');
+        const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 3);
         if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return 0;
         }
@@ -582,12 +582,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算技能最终暴击伤害 */
-    public buildSkillCritDamage(skillRuntime?: SkillRuntime) {
-        if (skillRuntime === undefined) {
+    public buildSkillCritDamage(skillPreview?: BattleSkillPrefabConfigPreview) {
+        if (skillPreview === undefined) {
             return this.currentCritDamage;
         }
-        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'critDamage');
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 3);
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'critDamage');
+        const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 3);
         if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return 0;
         }
@@ -606,9 +606,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算技能最终伤害，按局外基础池与局内词条分层结算 */
-    public buildSkillFinalDamage(skillRuntime: SkillRuntime, baseDamage: number) {
-        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'attack');
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 1);
+    public buildSkillFinalDamage(skillPreview: BattleSkillPrefabConfigPreview, baseDamage: number) {
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'attack');
+        const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 1);
         if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return baseDamage;
         }
@@ -627,12 +627,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算技能数量型字段最终值，按技能绑定的弹道数量词条追加固定值 */
-    public buildSkillCountValue(skillRuntime: SkillRuntime, baseValue: number) {
+    public buildSkillCountValue(skillPreview: BattleSkillPrefabConfigPreview, baseValue: number) {
         if (baseValue <= 0) {
             return baseValue;
         }
-        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'projectileCount');
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 9);
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'projectileCount');
+        const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 9);
         if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return baseValue;
         }
@@ -648,12 +648,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 计算技能持续时间最终值，按局外基础池与局内词条分层结算 */
-    public buildSkillDurationValue(skillRuntime: SkillRuntime, baseDuration: number) {
+    public buildSkillDurationValue(skillPreview: BattleSkillPrefabConfigPreview, baseDuration: number) {
         if (baseDuration <= 0) {
             return baseDuration;
         }
-        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntime, 'duration');
-        const isAffectedByEntry = hasSkillAffectedEntryId(skillRuntime, 7);
+        const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'duration');
+        const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 7);
         if (!isAffectedByBaseAttr && !isAffectedByEntry) {
             return baseDuration;
         }
@@ -932,8 +932,8 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 判断技能是否受指定基础属性影响 */
-    protected isSkillAffectedByBaseAttr(skillRuntime: SkillRuntime, statsKey: string) {
-        return hasSkillAffectedAttrKey(skillRuntime, statsKey);
+    protected isSkillAffectedByBaseAttr(skillPreview: BattleSkillPrefabConfigPreview, statsKey: string) {
+        return hasPreviewAffectedAttrKey(skillPreview, statsKey);
     }
 
     /** 计算排除局内词条后的基础属性最终值 */

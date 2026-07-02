@@ -1,6 +1,5 @@
 import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../app';
-import { SkillHitRuntime } from '../../../cfg/skillRuntimeData';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
 
@@ -167,39 +166,14 @@ export class PrimaryBullet extends bulletBase {
 
     /** 根据技能命中配置修正技能弹丸有效射程 */
     private _applySkillHitProfileIfNeeded() {
-        const safeSkillHitId = this.skillHitId | 0;
-        if (safeSkillHitId <= 0) {
+        if (this.skillHitRadius > 0) {
+            this.damageRange = this.skillHitRadius;
             return;
         }
-
-        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
-        this._applySkillHitProfile(hitRuntime);
-    }
-
-    /** 应用技能命中配置 */
-    private _applySkillHitProfile(hitRuntime: SkillHitRuntime) {
-        if (hitRuntime.hitKey === 'circle') {
-            let skillHitRadius = this.skillHitRadius;
-            if (skillHitRadius <= 0) {
-                skillHitRadius = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.radius, 1, 'hit.radius');
-            }
-            if (skillHitRadius > 0) {
-                this.damageRange = skillHitRadius;
-            }
+        if (this.skillHitLength <= 0) {
             return;
         }
-        if (hitRuntime.hitKey !== 'rect') {
-            return;
-        }
-        let skillHitLength = this.skillHitLength;
-        if (skillHitLength <= 0) {
-            skillHitLength = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length');
-        }
-        if (skillHitLength <= 0) {
-            throw new Error(`[PrimaryBullet] rect 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${skillHitLength}`);
-        }
-
-        this.flyDistance = Math.min(this.flyDistance, skillHitLength);
+        this.flyDistance = Math.min(this.flyDistance, this.skillHitLength);
     }
 
     /** 回收当前弹丸 */

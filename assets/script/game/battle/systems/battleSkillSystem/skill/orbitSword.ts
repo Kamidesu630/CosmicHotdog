@@ -1,12 +1,16 @@
-import { instantiate, Node, Prefab, tween, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, Enum, instantiate, Node, Prefab, tween, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { SpecialSkillRuntime } from '../../../../../cfg/specialSkillRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
 import { BattleFrameTimer } from '../battleFrameTimer';
+import { buildSkillPreviewEffectList } from '../prefabSkillConfigUtils';
+import { BaseSkillConfig } from './baseSkillConfig';
+
+const { ccclass, property } = _decorator;
 
 /** 环绕剑刷新步长秒数 */
 const ORBIT_SWORD_UPDATE_INTERVAL = 1 / 60;
@@ -30,13 +34,143 @@ interface OrbitSwordInstance {
     touchingUnitIdSet: Set<number>;
 }
 
-/** 旋风切割特殊技能执行器 */
-export class OrbitSword {
+/** 技能释放模式配置 */
+enum OrbitSwordConfigCastMode {
+    AUTO = 0,
+    MANUAL = 1,
+}
+
+/** 旋风切割技能脚本执行器 */
+@ccclass('OrbitSword')
+export class OrbitSword extends BaseSkillConfig {
+    /** 技能编号 */
+    @property({
+        type: CCInteger,
+        displayName: '技能编号',
+        tooltip: '当前配置预制体对应的技能ID，仅用于配置预览',
+    })
+    public configSkillId: number = 9;
+
+    /** 技能名称 */
+    @property({
+        displayName: '技能名称',
+        tooltip: '用于策划识别当前技能配置',
+    })
+    public configSkillName: string = '旋风切割器';
+
+    /** 技能图标路径 */
+    @property({
+        displayName: '技能图标路径',
+        tooltip: '大厅或战斗界面的技能图标资源路径',
+    })
+    public configIconPath: string = 'icon/icon_common_weapon_5';
+
+    /** 技能说明 */
+    @property({
+        displayName: '技能说明',
+        multiline: true,
+        tooltip: '用于直接对照文案与参数是否一致',
+    })
+    public configDesc: string = '每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。';
+
+    /** 是否可升级 */
+    @property({
+        displayName: '是否可升级',
+        tooltip: '当前技能是否允许在局内升级',
+    })
+    public configIsUpgrade: boolean = true;
+
+    /** 释放模式 */
+    @property({
+        displayName: '释放模式',
+        type: Enum(OrbitSwordConfigCastMode),
+        tooltip: '当前原型只保留自动与手动两种释放方式',
+    })
+    public configCastMode: OrbitSwordConfigCastMode = OrbitSwordConfigCastMode.AUTO;
+
+    /** 图标资源分包 */
+    @property({
+        displayName: '图标分包',
+        tooltip: '当前技能图标所在分包',
+    })
+    public configBundleName: string = 'common';
+
+    /** 飞剑表现预制体 */
+    @property({
+        type: Prefab,
+        displayName: '飞剑表现预制体',
+        tooltip: '拖入环绕飞剑实际使用的表现预制体',
+    })
+    public configSwordEffectPrefab: Prefab | null = null;
+
+    /** 命中特效预制体 */
+    @property({
+        type: Prefab,
+        displayName: '命中特效预制体',
+        tooltip: '拖入飞剑命中敌人时播放的受击特效',
+    })
+    public configHitEffectPrefab: Prefab | null = null;
+
+    /** 受影响基础属性编号列表 */
+    @property({
+        type: [CCInteger],
+        displayName: '受影响基础属性ID',
+        tooltip: '1 代表吃全部基础属性；当前沿用旧配表含义',
+    })
+    public configAffectedAttrIdList: number[] = [1];
+
+    /** 受影响词条编号列表 */
+    @property({
+        type: [CCInteger],
+        displayName: '受影响词条ID',
+        tooltip: '当前技能会被这些武器词条放大或改变',
+    })
+    public configAffectedEntryIdList: number[] = [1, 3, 8, 6, 9, 7];
+
+    /** 每级冷却时间 */
+    @property({
+        type: [CCFloat],
+        displayName: '冷却时间',
+        tooltip: '按技能等级配置的主动释放冷却秒数',
+    })
+    public configCooldownByLevel: number[] = [3, 3, 3, 3, 3];
+
+    /** 每级基础伤害 */
+    @property({
+        type: [CCFloat],
+        displayName: '伤害数值',
+        tooltip: '每把飞剑命中时使用的基础伤害',
+    })
+    public configDamageByLevel: number[] = [50, 50, 55, 55, 60];
+
+    /** 每级飞剑数量 */
+    @property({
+        type: [CCInteger],
+        displayName: '飞剑数量',
+        tooltip: '每次召唤后围绕自身存在的飞剑数量',
+    })
+    public configSwordCountByLevel: number[] = [2, 3, 4, 5, 6];
+
+    /** 每级持续时间 */
+    @property({
+        type: [CCFloat],
+        displayName: '持续时间',
+        tooltip: '飞剑持续存在并旋转攻击的时间',
+    })
+    public configDurationByLevel: number[] = [7, 8, 8, 9, 9];
+
+    /** 单次命中半径 */
+    @property({
+        type: CCFloat,
+        displayName: '命中半径',
+        tooltip: '单把飞剑接触敌人时的判定半径',
+    })
+    public configHitRadius: number = 75;
+
     /** 战斗帧计时器 */
     private _timer: BattleFrameTimer;
 
     /** 预制体缓存 */
-    private _prefabCacheMap: Map<string, Prefab> = new Map();
 
     /** 剑世界坐标缓存 */
     private _swordWorldPosition: Vec3 = new Vec3();
@@ -44,25 +178,61 @@ export class OrbitSword {
     /** 候选目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
 
-    constructor(timer: BattleFrameTimer) {
+    constructor(timer: BattleFrameTimer | null = null) {
+        super();
         this._timer = timer;
+    }
+
+    /** 绑定战斗帧计时器 */
+    public bindBattleFrameTimer(timer: BattleFrameTimer) {
+        this._timer = timer;
+    }
+
+    /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
+    public buildPrefabConfigPreview() {
+        return {
+            skillId: this.configSkillId,
+            skillName: this.configSkillName,
+            iconPath: this.configIconPath,
+            desc: this.configDesc,
+            isUpgrade: this.configIsUpgrade,
+            castMode: this.buildConfigCastModeName(),
+            targetRelation: 'enemy',
+            targetKey: 'self',
+            triggerKey: 'activeCast',
+            bundleName: this.configBundleName,
+            swordEffectPrefab: this.configSwordEffectPrefab,
+            hitEffectPrefab: this.configHitEffectPrefab,
+            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
+            affectedEntryIdList: this.configAffectedEntryIdList.slice(),
+            cooldownByLevel: this.configCooldownByLevel.slice(),
+            damageByLevel: this.configDamageByLevel.slice(),
+            swordCountByLevel: this.configSwordCountByLevel.slice(),
+            durationByLevel: this.configDurationByLevel.slice(),
+            hitRadius: this.configHitRadius,
+        };
+    }
+
+    /** 把当前枚举释放模式转换成运行时更容易消费的字符串 */
+    private buildConfigCastModeName() {
+        if (this.configCastMode === OrbitSwordConfigCastMode.MANUAL) {
+            return 'manual';
+        }
+        return 'auto';
     }
 
     /** 执行一次环绕剑技能 */
     public async cast(
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
-        specialSkillRuntime: SpecialSkillRuntime,
     ) {
         void castResult;
-        void specialSkillRuntime;
 
         /** 表现资源 bundle */
-        const effectBundle = skillSource.skillRuntime.effectBundle.trim();
+        const swordPrefab = skillSource.skillPreview['swordEffectPrefab'] as Prefab | null;
         /** 表现资源 prefab 路径 */
-        const effectPrefabPath = skillSource.skillRuntime.effectPrefab.trim();
-        if (effectBundle.length <= 0 || effectPrefabPath.length <= 0) {
-            throw new Error(`[OrbitSword] 环绕剑特效资源未配置: skillId=${skillSource.skillRuntime.skillId}`);
+        if (swordPrefab === null) {
+            throw new Error(`[OrbitSword] 环绕剑特效资源未配置: skillId=${skillSource.skillId}`);
         }
 
         /** 玩家特效挂点 */
@@ -74,41 +244,32 @@ export class OrbitSword {
         /** 施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
-            throw new Error(`[OrbitSword] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+            throw new Error(`[OrbitSword] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
 
         /** 施法者属性脚本 */
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         /** 最终剑数量 */
         const swordCount = this.buildSwordCount(
             skillSource,
             attributeStats,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.castRuntime.waveCount,
-                skillSource.skillLevel,
-                'cast.waveCount',
-            ),
+            this.readLevelNumberConfigValue(this.configSwordCountByLevel, skillSource.skillLevel, 'swordCountByLevel'),
         );
         /** 最终持续时间 */
         const duration = this.buildDuration(
             skillSource,
             attributeStats,
-            app.skillRuntimeData.resolveSkillLevelNumberValue(
-                skillSource.skillRuntime.castRuntime.duration,
-                skillSource.skillLevel,
-                'cast.duration',
-            ),
+            this.readLevelNumberConfigValue(this.configDurationByLevel, skillSource.skillLevel, 'durationByLevel'),
         );
         /** 命中效果列表 */
-        const effectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
+        const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         /** 效果上下文 */
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
-            sourceId: skillSource.skillRuntime.skillId,
+            sourceId: skillSource.skillId,
             casterNode: skillSource.casterNode,
         };
         /** 剑预制体 */
-        const swordPrefab = await this.loadSwordPrefab(effectBundle, effectPrefabPath);
         /** 环绕根节点 */
         const orbitRootNode = new Node('orbitSwordRoot');
         orbitRootNode.parent = effectRootNode;
@@ -126,7 +287,7 @@ export class OrbitSword {
         /** 基础半径 */
         const baseOrbitRadius = swordInstanceList[0].swordNode.position.y;
         /** 最终半径 */
-        const finalOrbitRadius = attributeStats.buildSkillRangeValue(baseOrbitRadius, skillSource.skillRuntime);
+        const finalOrbitRadius = attributeStats.buildSkillRangeValue(baseOrbitRadius, skillSource.skillPreview);
         this.applyOrbitRadius(swordInstanceList, finalOrbitRadius);
 
         /** 相邻两把剑的基础夹角 */
@@ -296,7 +457,7 @@ export class OrbitSword {
         if (safeSwordCount <= 0) {
             throw new Error(`[OrbitSword] 环绕剑数量必须大于0: swordCount=${swordCount}`);
         }
-        return attributeStats.buildSkillCountValue(skillSource.skillRuntime, safeSwordCount);
+        return attributeStats.buildSkillCountValue(skillSource.skillPreview, safeSwordCount);
     }
 
     /** 构建最终持续时间 */
@@ -308,7 +469,19 @@ export class OrbitSword {
         if (duration <= 0) {
             throw new Error(`[OrbitSword] 环绕剑持续时间必须大于0: duration=${duration}`);
         }
-        return attributeStats.buildSkillDurationValue(skillSource.skillRuntime, duration);
+        return attributeStats.buildSkillDurationValue(skillSource.skillPreview, duration);
+    }
+
+    /** 按技能等级读取脚本配置数值 */
+    private readLevelNumberConfigValue(levelValue: number | number[], skillLevel: number, fieldName: string) {
+        if (Array.isArray(levelValue)) {
+            return resolveLevelNumberValue(levelValue, skillLevel, 'orbitSword', fieldName);
+        }
+        const numberValue = Number(levelValue);
+        if (!Number.isFinite(numberValue)) {
+            throw new Error(`[OrbitSword] 技能脚本配置字段不是数字: field=${fieldName}, value=${levelValue}`);
+        }
+        return numberValue;
     }
 
     /** 按当前夹角与旋转速度换算出场间隔 */
@@ -321,22 +494,13 @@ export class OrbitSword {
 
     /** 加载环绕剑预制体 */
     private async loadSwordPrefab(effectBundle: string, effectPrefabPath: string) {
+        void effectBundle;
+        void effectPrefabPath;
+        throw new Error('[OrbitSword] loadSwordPrefab 已废弃，不应再被调用');
         /** 资源缓存键 */
-        const cacheKey = `${effectBundle}:${effectPrefabPath}`;
         /** 缓存预制体 */
-        const cachedPrefab = this._prefabCacheMap.get(cacheKey);
-        if (cachedPrefab !== undefined) {
-            return cachedPrefab;
-        }
 
         /** 当前预制体 */
-        const prefab = await app.loadResMgr.loadAsset<Prefab>(
-            effectPrefabPath,
-            Prefab,
-            effectBundle,
-        );
-        this._prefabCacheMap.set(cacheKey, prefab);
-        return prefab;
     }
 
     /** 在目标受击点播放通用命中特效 */

@@ -1,6 +1,7 @@
 import { Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './battleSkillTypes';
+import { readSkillPreviewLevelNumberValue, readSkillTargetKey } from './prefabSkillConfigUtils';
 
 /** 技能目标解析器 */
 export class SkillCastResolver {
@@ -18,20 +19,20 @@ export class SkillCastResolver {
      * @param skillSource 技能来源运行时
      */
     public resolveCastResult(skillSource: BattleSkillSourceRuntime) {
-        const targetRuntime = skillSource.skillRuntime.targetRuntime;
-        if (targetRuntime.targetKey === 'self') {
+        const targetKey = readSkillTargetKey(skillSource.skillPreview);
+        if (targetKey === 'self') {
             return this.buildSelfCastResult(skillSource);
         }
 
-        if (targetRuntime.targetKey === 'nearestEnemy') {
+        if (targetKey === 'nearestEnemy') {
             return this.resolveNearestEnemyCast(skillSource);
         }
 
-        if (targetRuntime.targetKey === 'aimDirection') {
+        if (targetKey === 'aimDirection') {
             return this.resolveAimDirectionCast(skillSource);
         }
 
-        throw new Error(`[SkillCastResolver] 未处理的目标类型: targetKey=${targetRuntime.targetKey}, skillId=${skillSource.skillRuntime.skillId}`);
+        throw new Error(`[SkillCastResolver] 未处理的目标类型: targetKey=${targetKey}, skillId=${skillSource.skillId}`);
     }
 
     /** 构建以施法者自身为中心的施法结果 */
@@ -82,11 +83,7 @@ export class SkillCastResolver {
 
     /** 解析最近敌人施法 */
     private resolveNearestEnemyCast(skillSource: BattleSkillSourceRuntime) {
-        const searchRange = app.skillRuntimeData.resolveSkillLevelNumberValue(
-            skillSource.skillRuntime.searchRange,
-            skillSource.skillLevel,
-            'searchRange',
-        );
+        const searchRange = readSkillPreviewLevelNumberValue(skillSource.skillPreview, 'searchRange', skillSource.skillLevel);
         if (searchRange <= 0) {
             return this.buildSelfCastResult(skillSource);
         }
@@ -131,7 +128,7 @@ export class SkillCastResolver {
 
         const joystickDirection = app.combatData.joystickData.joystickDir;
         if (joystickDirection.lengthSqr() <= 0) {
-            throw new Error(`[SkillCastResolver] 瞄准方向为空，无法释放技能: skillId=${skillSource.skillRuntime.skillId}`);
+            throw new Error(`[SkillCastResolver] 瞄准方向为空，无法释放技能: skillId=${skillSource.skillId}`);
         }
 
         this._castDirection.set(joystickDirection);
@@ -152,7 +149,7 @@ export class SkillCastResolver {
     private readCasterWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (!casterRuntime) {
-            throw new Error(`[SkillCastResolver] 施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+            throw new Error(`[SkillCastResolver] 施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
 
         if (casterRuntime.damagePos !== null) {

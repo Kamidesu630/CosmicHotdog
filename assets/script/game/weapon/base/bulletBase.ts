@@ -43,9 +43,6 @@ export class bulletBase extends BaseWindow {
     /** 命中判定半径 */
     public hitRadius: number = 0;
 
-    /** 技能命中配置编号，0 表示使用普通弹丸判定 */
-    public skillHitId: number = 0;
-
     /** 范围伤害半径 */
     public damageRange: number = 0;
 

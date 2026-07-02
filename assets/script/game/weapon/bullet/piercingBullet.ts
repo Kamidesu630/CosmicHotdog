@@ -1,6 +1,5 @@
 import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../app';
-import { SkillHitRuntime } from '../../../cfg/skillRuntimeData';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
 
@@ -224,38 +223,16 @@ export class PiercingBullet extends bulletBase {
 
     /** 根据技能命中配置决定是否启用 rect 扫描 */
     private _applySkillHitProfileIfNeeded() {
-        const safeSkillHitId = this.skillHitId | 0;
-        if (safeSkillHitId <= 0) {
+        if (this.skillHitLength <= 0) {
             return;
         }
-
-        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
-        this._applySkillHitProfile(hitRuntime);
-    }
-
-    /** 应用技能命中配置 */
-    private _applySkillHitProfile(hitRuntime: SkillHitRuntime) {
-        if (hitRuntime.hitKey !== 'rect') {
-            throw new Error(`[PiercingBullet] 当前仅支持 rect 技能命中扫描: hitId=${hitRuntime.hitId}, hitKey=${hitRuntime.hitKey}`);
-        }
-        let skillHitLength = this.skillHitLength;
-        if (skillHitLength <= 0) {
-            skillHitLength = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length');
-        }
-        let skillHitWidth = this.skillHitWidth;
-        if (skillHitWidth <= 0) {
-            skillHitWidth = app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, 1, 'hit.width');
-        }
-        if (skillHitLength <= 0) {
-            throw new Error(`[PiercingBullet] rect 命中长度必须大于0: hitId=${hitRuntime.hitId}, length=${skillHitLength}`);
-        }
-        if (skillHitWidth <= 0) {
-            throw new Error(`[PiercingBullet] rect 命中宽度必须大于0: hitId=${hitRuntime.hitId}, width=${skillHitWidth}`);
+        if (this.skillHitWidth <= 0) {
+            throw new Error(`[PiercingBullet] rect 命中宽度必须大于0: length=${this.skillHitLength}, width=${this.skillHitWidth}`);
         }
 
         this._useSkillRectHit = true;
-        this.flyDistance = Math.min(this.flyDistance, skillHitLength);
-        this._skillHitWidth = skillHitWidth;
+        this.flyDistance = Math.min(this.flyDistance, this.skillHitLength);
+        this._skillHitWidth = this.skillHitWidth;
     }
 
     /** 回收当前弹丸 */

@@ -1,15 +1,165 @@
-import { Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, CCInteger, Enum, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { SpecialSkillRuntime } from '../../../../../cfg/specialSkillRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
 import { BattleFrameTimer } from '../battleFrameTimer';
+import { buildSkillPreviewEffectList } from '../prefabSkillConfigUtils';
+import { BaseSkillConfig } from './baseSkillConfig';
 
-/** 连锁闪电特殊技能执行器 */
-export class ChainLightning {
+const { ccclass, property } = _decorator;
+
+/** 技能释放模式配置 */
+enum ChainLightningConfigCastMode {
+    AUTO = 0,
+    MANUAL = 1,
+}
+
+/** 连锁闪电技能脚本执行器 */
+@ccclass('ChainLightning')
+export class ChainLightning extends BaseSkillConfig {
+    /** 技能编号 */
+    @property({
+        type: CCInteger,
+        displayName: '技能编号',
+        tooltip: '当前配置预制体对应的技能ID，仅用于配置预览',
+    })
+    public configSkillId: number = 6;
+
+    /** 技能名称 */
+    @property({
+        displayName: '技能名称',
+        tooltip: '用于策划识别当前技能配置',
+    })
+    public configSkillName: string = '斯塔提克之剑';
+
+    /** 技能图标路径 */
+    @property({
+        displayName: '技能图标路径',
+        tooltip: '大厅或战斗界面的技能图标资源路径',
+    })
+    public configIconPath: string = 'icon/icon_common_weapon_3';
+
+    /** 技能说明 */
+    @property({
+        displayName: '技能说明',
+        multiline: true,
+        tooltip: '用于直接对照文案与参数是否一致',
+    })
+    public configDesc: string = '每{triggerValue}秒，对最近敌人释放闪电，并在附近敌人间连锁弹射。';
+
+    /** 是否可升级 */
+    @property({
+        displayName: '是否可升级',
+        tooltip: '当前技能是否允许在局内升级',
+    })
+    public configIsUpgrade: boolean = true;
+
+    /** 释放模式 */
+    @property({
+        displayName: '释放模式',
+        type: Enum(ChainLightningConfigCastMode),
+        tooltip: '当前原型只保留自动与手动两种释放方式',
+    })
+    public configCastMode: ChainLightningConfigCastMode = ChainLightningConfigCastMode.AUTO;
+
+    /** 技能资源分包 */
+    @property({
+        displayName: '技能分包',
+        tooltip: '图标或配置资源所在分包',
+    })
+    public configBundleName: string = 'common';
+
+    /** 连锁闪电表现预制体 */
+    @property({
+        type: Prefab,
+        displayName: '闪电链接特效',
+        tooltip: '拖入连锁闪电每一段链接使用的表现预制体',
+    })
+    public configLightningEffectPrefab: Prefab | null = null;
+
+    /** 触发闪光表现预制体 */
+    @property({
+        type: Prefab,
+        displayName: '触发技能特效',
+        tooltip: '拖入施法瞬间播放的闪光或起手特效预制体',
+    })
+    public configCastEffectPrefab: Prefab | null = null;
+
+    /** 受影响基础属性编号列表 */
+    @property({
+        type: [CCInteger],
+        displayName: '受影响基础属性ID',
+        tooltip: '1 代表吃全部基础属性；当前沿用旧配表含义',
+    })
+    public configAffectedAttrIdList: number[] = [1];
+
+    /** 受影响词条编号列表 */
+    @property({
+        type: [CCInteger],
+        displayName: '受影响词条ID',
+        tooltip: '当前技能会被这些武器词条放大或改变',
+    })
+    public configAffectedEntryIdList: number[] = [1, 9, 8, 3];
+
+    /** 每级冷却时间 */
+    @property({
+        type: [CCFloat],
+        displayName: '冷却时间',
+        tooltip: '按技能等级配置的主动释放冷却秒数',
+    })
+    public configCooldownByLevel: number[] = [5.5, 4, 4, 2.5, 2.5];
+
+    /** 每级基础伤害 */
+    @property({
+        type: [CCFloat],
+        displayName: '伤害数值',
+        tooltip: '每次闪电命中时使用的基础伤害',
+    })
+    public configDamageByLevel: number[] = [100, 190, 280, 370, 460];
+
+    /** 自动索敌范围 */
+    @property({
+        type: CCFloat,
+        displayName: '索敌范围',
+        tooltip: '优先锁定最近敌人的最大搜索半径',
+    })
+    public configSearchRange: number = 600;
+
+    /** 每级最大弹射次数 */
+    @property({
+        type: [CCInteger],
+        displayName: '弹射次数',
+        tooltip: '每次施法最多连锁到多少个敌人',
+    })
+    public configJumpCountByLevel: number[] = [5, 5, 7, 7, 9];
+
+    /** 连锁搜索半径 */
+    @property({
+        type: CCFloat,
+        displayName: '弹射半径',
+        tooltip: '每次从当前目标继续搜索下一个目标的最大半径',
+    })
+    public configJumpRadius: number = 500;
+
+    /** 每跳伤害衰减 */
+    @property({
+        type: CCFloat,
+        displayName: '伤害衰减',
+        tooltip: '每次后续弹射相对上一跳的伤害衰减比例',
+    })
+    public configDamageDecay: number = 0.2;
+
+    /** 相邻两跳的间隔 */
+    @property({
+        type: CCFloat,
+        displayName: '弹射间隔',
+        tooltip: '相邻两次弹射之间的等待时间',
+    })
+    public configJumpInterval: number = 0.05;
+
     /** 战斗帧计时器 */
     private _timer: BattleFrameTimer;
 
@@ -35,19 +185,58 @@ export class ChainLightning {
     private _jumpEffectList: EffectRuntime[] = [];
 
     /** 闪电特效预制体缓存 */
-    private _effectPrefabMap: Map<string, Prefab> = new Map();
 
-    constructor(timer: BattleFrameTimer) {
+    constructor(timer: BattleFrameTimer | null = null) {
+        super();
         this._timer = timer;
+    }
+
+    /** 绑定战斗帧计时器 */
+    public bindBattleFrameTimer(timer: BattleFrameTimer) {
+        this._timer = timer;
+    }
+
+    /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
+    public buildPrefabConfigPreview() {
+        return {
+            skillId: this.configSkillId,
+            skillName: this.configSkillName,
+            iconPath: this.configIconPath,
+            desc: this.configDesc,
+            isUpgrade: this.configIsUpgrade,
+            castMode: this.buildConfigCastModeName(),
+            targetRelation: 'enemy',
+            targetKey: 'nearestEnemy',
+            triggerKey: 'activeCast',
+            bundleName: this.configBundleName,
+            lightningEffectPrefab: this.configLightningEffectPrefab,
+            castEffectPrefab: this.configCastEffectPrefab,
+            affectedAttrIdList: this.configAffectedAttrIdList.slice(),
+            affectedEntryIdList: this.configAffectedEntryIdList.slice(),
+            cooldownByLevel: this.configCooldownByLevel.slice(),
+            damageByLevel: this.configDamageByLevel.slice(),
+            searchRange: this.configSearchRange,
+            jumpCountByLevel: this.configJumpCountByLevel.slice(),
+            jumpRadius: this.configJumpRadius,
+            damageDecay: this.configDamageDecay,
+            jumpInterval: this.configJumpInterval,
+        };
+    }
+
+    /** 把当前枚举释放模式转换成运行时更容易消费的字符串 */
+    private buildConfigCastModeName() {
+        if (this.configCastMode === ChainLightningConfigCastMode.MANUAL) {
+            return 'manual';
+        }
+        return 'auto';
     }
 
     /** 执行连锁闪电 */
     public async cast(
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
-        specialSkillRuntime: SpecialSkillRuntime,
     ) {
-        const baseEffectList = app.skillRuntimeData.buildSkillEffectList(skillSource.skillRuntime, skillSource.skillLevel);
+        const baseEffectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         await this.ensureCastLightPoolRegistered();
         await this.playCastLightEffect();
         /** 首个命中目标 */
@@ -59,28 +248,16 @@ export class ChainLightning {
         /** 最大跳跃次数 */
         const jumpCount = this.buildJumpCount(
             skillSource,
-            app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
-                specialSkillRuntime.jumpCount,
-                skillSource.skillLevel,
-                'jumpCount',
-            ),
+            this.readLevelNumberConfigValue(this.configJumpCountByLevel, skillSource.skillLevel, 'jumpCountByLevel'),
         );
         /** 跳跃半径 */
         const jumpRadius = this.buildJumpRadius(
             skillSource,
-            app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
-                specialSkillRuntime.jumpRadius,
-                skillSource.skillLevel,
-                'jumpRadius',
-            ),
+            this.configJumpRadius,
         );
         /** 跳跃间隔 */
         const jumpInterval = this.buildJumpInterval(
-            app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
-                specialSkillRuntime.jumpInterval,
-                skillSource.skillLevel,
-                'jumpInterval',
-            ),
+            this.configJumpInterval,
         );
         /** 已命中单位集合 */
         const hitUnitIdSet: Set<number> = new Set();
@@ -114,11 +291,7 @@ export class ChainLightning {
             );
             hitUnitIdSet.add(currentTargetRuntime.unitId);
 
-            const jumpDamageDecay = app.specialSkillRuntimeData.resolveSpecialSkillLevelNumberValue(
-                specialSkillRuntime.damageDecay,
-                skillSource.skillLevel,
-                'damageDecay',
-            );
+            const jumpDamageDecay = this.configDamageDecay;
             const jumpEffectList = this.buildJumpEffectList(
                 baseEffectList,
                 jumpDamageDecay,
@@ -127,7 +300,7 @@ export class ChainLightning {
             /** 效果上下文 */
             const effectContext: EffectApplyContext = {
                 sourceType: 'skill',
-                sourceId: skillSource.skillRuntime.skillId,
+                sourceId: skillSource.skillId,
                 casterNode: skillSource.casterNode,
             };
             app.combatData.battleEffectSystem.applyEffectList(jumpEffectList, effectContext, currentTargetNode);
@@ -170,7 +343,7 @@ export class ChainLightning {
         }
         if (targetRuntime.campId === skillSource.campId) {
             return null;
-            throw new Error(`[ChainLightning] 连锁闪电首目标阵营非法: skillId=${skillSource.skillRuntime.skillId}, targetNode=${firstTargetNode.name}`);
+            throw new Error(`[ChainLightning] 连锁闪电首目标阵营非法: skillId=${skillSource.skillId}, targetNode=${firstTargetNode.name}`);
         }
         return firstTargetNode;
     }
@@ -184,11 +357,11 @@ export class ChainLightning {
 
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
-            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
 
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
-        return attributeStats.buildSkillCountValue(skillSource.skillRuntime, safeJumpCount);
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        return attributeStats.buildSkillCountValue(skillSource.skillPreview, safeJumpCount);
     }
 
     /** 构建跳跃半径 */
@@ -199,11 +372,11 @@ export class ChainLightning {
 
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
-            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
 
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillRuntime.skillId);
-        return attributeStats.buildSkillRangeValue(jumpRadius, skillSource.skillRuntime);
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        return attributeStats.buildSkillRangeValue(jumpRadius, skillSource.skillPreview);
     }
 
     /** 构建跳跃间隔 */
@@ -297,13 +470,10 @@ export class ChainLightning {
         fromWorldPosition: Vec3,
         toWorldPosition: Vec3,
     ) {
-        const effectBundle = skillSource.skillRuntime.effectBundle.trim();
-        const effectPrefabPath = skillSource.skillRuntime.effectPrefab.trim();
-        if (effectBundle.length <= 0 || effectPrefabPath.length <= 0) {
+        const effectPrefab = skillSource.skillPreview['lightningEffectPrefab'] as Prefab | null;
+        if (effectPrefab === null) {
             return;
         }
-
-        const effectPrefab = await this.loadEffectPrefab(effectBundle, effectPrefabPath);
         const effectNode = instantiate(effectPrefab);
         effectNode.parent = app.combatData.worldRoot.effectRoot;
         effectNode.active = true;
@@ -336,10 +506,10 @@ export class ChainLightning {
         if (ChainLightning._castLightPoolRegisterTask === null) {
             ChainLightning._castLightPoolRegisterTask = app.objectPoolManager.registerConfigByPath(
                 ChainLightning.CAST_LIGHT_POOL_KEY,
-                'prefab/light',
+                'chainLightning/prefab/frame_2',
                 1,
                 9999,
-                'skillEffect',
+                'skill',
             );
         }
         await ChainLightning._castLightPoolRegisterTask;
@@ -368,21 +538,6 @@ export class ChainLightning {
     }
 
     /** 加载闪电特效预制体 */
-    private async loadEffectPrefab(effectBundle: string, effectPrefabPath: string) {
-        const cacheKey = `${effectBundle}:${effectPrefabPath}`;
-        const cachedPrefab = this._effectPrefabMap.get(cacheKey);
-        if (cachedPrefab !== undefined) {
-            return cachedPrefab;
-        }
-
-        const effectPrefab = await app.loadResMgr.loadAsset<Prefab>(
-            effectPrefabPath,
-            Prefab,
-            effectBundle,
-        );
-        this._effectPrefabMap.set(cacheKey, effectPrefab);
-        return effectPrefab;
-    }
 
     /** 播放闪电特效动画并返回生命周期秒数 */
     private playEffectAnimation(effectNode: Node) {
@@ -421,7 +576,7 @@ export class ChainLightning {
     private readCasterWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
-            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillRuntime.skillId}, node=${skillSource.casterNode.name}`);
+            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
         this.readUnitWorldPosition(casterRuntime, out);
     }
@@ -432,6 +587,20 @@ export class ChainLightning {
             throw new Error(`[ChainLightning] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
         }
         return stats as BattleAttributeStats;
+    }
+
+    /** 读取按等级配置的数组数值 */
+    private readLevelNumberConfigValue(levelValue: number[], skillLevel: number, fieldName: string) {
+        const safeSkillLevel = skillLevel | 0;
+        const levelIndex = safeSkillLevel - 1;
+        if (levelIndex < 0 || levelIndex >= levelValue.length) {
+            throw new Error(`[ChainLightning] 技能等级超出配置范围: field=${fieldName}, skillLevel=${skillLevel}`);
+        }
+        const value = Number(levelValue[levelIndex]);
+        if (!Number.isFinite(value)) {
+            throw new Error(`[ChainLightning] 技能配置字段不是数字: field=${fieldName}, skillLevel=${skillLevel}, value=${levelValue[levelIndex]}`);
+        }
+        return value;
     }
 
     /** 延迟销毁闪电特效节点 */

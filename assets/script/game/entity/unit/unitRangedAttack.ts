@@ -1,6 +1,5 @@
 import { _decorator, Component, js, Node, Vec3 } from 'cc';
 import app from '../../../app';
-import { SkillHitRuntime } from '../../../cfg/skillRuntimeData';
 import { bulletBase } from '../../weapon/base/bulletBase';
 import '../../weapon/bullet/piercingBullet';
 import '../../weapon/bullet/primaryBullet';
@@ -148,7 +147,7 @@ export class UnitRangedAttack extends UnitAttackBase {
         bulletScript.flySpeed = this._bulletData.flySpeed + this.unitStats.projectileSpeed;
         bulletScript.flyDistance = this._bulletData.flyDistance;
         bulletScript.hitRadius = this._bulletData.hitRadius;
-        bulletScript.skillHitId = Number(this._bulletData.skillHitId) | 0;
+        bulletScript.skillHitRadius = 0;
         bulletScript.skillHitLength = 0;
         bulletScript.skillHitWidth = 0;
 
@@ -158,7 +157,6 @@ export class UnitRangedAttack extends UnitAttackBase {
             bulletScript.damageRange = 0;
         }
 
-        this._applyBulletSkillRangeProfile(bulletScript);
         bulletScript.initBullet(direction, this.unitController.campId);
     }
 
@@ -194,31 +192,6 @@ export class UnitRangedAttack extends UnitAttackBase {
             throw new Error(`[UnitRangedAttack] 弹丸配置缺少 hitKey: unit=${this.unitController.unitData.name}, bulletKey=${this._bulletData.key}`);
         }
         return hitEffectKey;
-    }
-
-    /** 应用弹丸技能范围快照 */
-    private _applyBulletSkillRangeProfile(bulletScript: bulletBase) {
-        const safeSkillHitId = bulletScript.skillHitId | 0;
-        if (safeSkillHitId <= 0) {
-            return;
-        }
-
-        /** 当前技能命中运行时 */
-        const hitRuntime = app.skillRuntimeData.getSkillHitRuntime(safeSkillHitId);
-        this._fillBulletSkillRangeSnapshot(bulletScript, hitRuntime);
-    }
-
-    /** 填充弹丸矩形命中范围快照 */
-    private _fillBulletSkillRangeSnapshot(bulletScript: bulletBase, hitRuntime: SkillHitRuntime) {
-        if (hitRuntime.hitKey !== 'rect') {
-            return;
-        }
-        bulletScript.skillHitLength = this.unitStats.buildSkillRangeValue(
-            app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.length, 1, 'hit.length'),
-        );
-        bulletScript.skillHitWidth = this.unitStats.buildSkillRangeValue(
-            app.skillRuntimeData.resolveSkillLevelNumberValue(hitRuntime.width, 1, 'hit.width'),
-        );
     }
 
     /** 组装一次远程攻击快照 */
