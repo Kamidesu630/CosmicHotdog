@@ -76,6 +76,7 @@ export class HeroController extends BaseWindow {
         this.views["heroAnim"] = null;
         this.views['damagePos'] = null;
         this.views['effect'] = null;
+        this.views['effectMount'] = null;
     }
 
     public initUI(data?: any) {
@@ -115,6 +116,7 @@ export class HeroController extends BaseWindow {
 
         app.combatData.heroData.stats = this.heroStatsScript;
         app.combatData.heroData.effectNode = this.views['effect'];
+        app.combatData.heroData.effectMount = this.views['effectMount'];
         this.syncCurrentSkillListFromTemplate();
         this.registerHeroSkill();
     }

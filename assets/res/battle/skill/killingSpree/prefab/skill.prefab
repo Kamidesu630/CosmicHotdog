@@ -99,20 +99,18 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 4,
-    "configSkillName": "杀戮加速",
-    "configIconPath": "",
     "configDesc": "每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。",
-    "configIsUpgrade": false,
-    "configCastMode": 0,
-    "configBundleName": "",
+    "configAffectedAttrIdList": [
+      0
+    ],
+    "configAffectedEntryIdList": [],
+    "configCooldownByLevel": [],
+    "configDamageByLevel": [],
+    "configSearchRange": 0,
     "configCastEffectPrefab": {
       "__uuid__": "71dc1641-c593-4037-890e-0813ba4aa224",
       "__expectedType__": "cc.Prefab"
     },
-    "configAffectedAttrIdList": [
-      0
-    ],
     "configKillCountTrigger": 20,
     "configMoveSpeedPercent": 150,
     "configCooldownReducePercent": 150,

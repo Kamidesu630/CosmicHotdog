@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Prefab } from 'cc';
+import { _decorator, Animation, CCFloat, CCInteger, Node, Prefab } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -7,11 +7,24 @@ import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
 
+/** 杀戮加速触发特效对象池键 */
+const KILLING_SPREE_CAST_EFFECT_POOL_KEY = 'killingSpreeCastEffect';
+/** 杀戮加速触发特效预热数量 */
+const KILLING_SPREE_CAST_EFFECT_WARM_COUNT = 2;
+
+interface KillingSpreeEffectRuntime {
+    /** 特效节点 */
+    effectNode: Node;
+}
+
 /** 杀戮加速技能配置原型 */
 @ccclass('KillingSpree')
 export class KillingSpree extends BaseAutoSkillConfig {
     /** 当前累计击杀数量 */
     private _accumulatedKillCount: number = 0;
+
+    /** 当前激活中的触发特效列表 */
+    private _activeEffectRuntimeList: KillingSpreeEffectRuntime[] = [];
 
     /** 触发特效预制体 */
     @property({
@@ -78,6 +91,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
     public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         void skillSource;
         this._accumulatedKillCount = 0;
+        this.ensureCastEffectPoolRegistered();
         return Promise.resolve();
     }
 
@@ -85,6 +99,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
         void skillSource;
         this._accumulatedKillCount = 0;
+        this.recycleAllActiveCastEffects();
     }
 
     /** 击杀达标后自动触发增益 */
@@ -119,6 +134,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
             effectContext,
             skillSource.casterNode,
         );
+        void this.playCastEffectForDuration(skillSource, effectList[0].duration);
     }
 
     /** 构建被动增益效果列表 */
@@ -153,5 +169,82 @@ export class KillingSpree extends BaseAutoSkillConfig {
             throw new Error('[KillingSpree] 被动增益效果列表为空');
         }
         return effectList;
+    }
+
+    /** 确保触发特效对象池已注册 */
+    private ensureCastEffectPoolRegistered() {
+        const effectPrefab = this.configCastEffectPrefab;
+        if (effectPrefab === null) {
+            return;
+        }
+        app.objectPoolManager.registerConfig(
+            KILLING_SPREE_CAST_EFFECT_POOL_KEY,
+            effectPrefab,
+            KILLING_SPREE_CAST_EFFECT_WARM_COUNT,
+            8,
+        );
+    }
+
+    /** 播放触发特效并在持续时间结束后回收 */
+    private async playCastEffectForDuration(skillSource: BattleSkillSourceRuntime, duration: number) {
+        const effectPrefab = this.configCastEffectPrefab;
+        if (effectPrefab === null) {
+            throw new Error(`[KillingSpree] 触发技能特效预制体未配置: skillId=${skillSource.skillId}`);
+        }
+        /** 特效挂点 */
+        const effectMountNode = app.combatData.heroData.effectMount;
+        if (effectMountNode === null) {
+            throw new Error('[KillingSpree] 玩家技能触发挂点 effectMount 未初始化');
+        }
+
+        /** 特效节点 */
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            KILLING_SPREE_CAST_EFFECT_POOL_KEY,
+            undefined,
+            effectMountNode,
+        );
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setPosition(0, 0, 0);
+        effectNode.setScale(1, 1, 1);
+        this.playCastEffectAnimation(effectNode);
+
+        /** 当前特效运行时 */
+        const effectRuntime: KillingSpreeEffectRuntime = {
+            effectNode: effectNode,
+        };
+        this._activeEffectRuntimeList.push(effectRuntime);
+
+        const hasWaitCompleted = await this.waitForSeconds(duration);
+        if (!hasWaitCompleted) {
+            return;
+        }
+        this.recycleCastEffectRuntime(effectRuntime);
+    }
+
+    /** 回收全部激活中的触发特效 */
+    private recycleAllActiveCastEffects() {
+        for (let i = this._activeEffectRuntimeList.length - 1; i >= 0; i--) {
+            this.recycleCastEffectRuntime(this._activeEffectRuntimeList[i]);
+        }
+    }
+
+    /** 回收单个触发特效运行时 */
+    private recycleCastEffectRuntime(effectRuntime: KillingSpreeEffectRuntime) {
+        const effectIndex = this._activeEffectRuntimeList.indexOf(effectRuntime);
+        if (effectIndex < 0) {
+            return;
+        }
+        this._activeEffectRuntimeList.splice(effectIndex, 1);
+        app.objectPoolManager.recycle(KILLING_SPREE_CAST_EFFECT_POOL_KEY, effectRuntime.effectNode);
+    }
+
+    /** 播放触发特效动画 */
+    private playCastEffectAnimation(effectNode: Node) {
+        const animation = effectNode.getComponentInChildren(Animation);
+        if (animation === null) {
+            return;
+        }
+        animation.play();
     }
 }
