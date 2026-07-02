@@ -7,13 +7,12 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import {
+    BaseSkillConfig,
     BattleSkillCastResult,
     BattleSkillPrefabConfigPreview,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
-} from '../battleSkillTypes';
-import { BattleFrameTimer } from '../battleFrameTimer';
-import { BaseSkillConfig } from './baseSkillConfig';
+} from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -159,9 +158,6 @@ export class TrainCharge extends BaseSkillConfig {
     })
     public configSpawnRadius: number = 300;
 
-    /** 战斗帧计时器 */
-    private _timer: BattleFrameTimer;
-
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
 
@@ -192,9 +188,8 @@ export class TrainCharge extends BaseSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
-    constructor(timer: BattleFrameTimer | null = null) {
+    constructor() {
         super();
-        this._timer = timer;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -208,11 +203,6 @@ export class TrainCharge extends BaseSkillConfig {
             direction: new Vec3(),
             hasLandingPoint: true,
         };
-    }
-
-    /** 绑定战斗帧计时器 */
-    public bindBattleFrameTimer(timer: BattleFrameTimer) {
-        this._timer = timer;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -367,7 +357,7 @@ export class TrainCharge extends BaseSkillConfig {
             if (cooldownSeconds <= 0) {
                 continue;
             }
-            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            const hasWaitCompleted = await this.waitForSeconds(cooldownSeconds);
             if (!hasWaitCompleted) {
                 return;
             }

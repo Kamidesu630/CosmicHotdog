@@ -7,8 +7,8 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { HeroRuntime } from '../../../cfg/heroRuntimeData';
-import { BattleSkillCastMode } from '../../battle/systems/battleSkillSystem/battleSkillTypes';
-import { readSkillCastMode } from '../../battle/systems/battleSkillSystem/prefabSkillConfigUtils';
+import { readSkillCastMode } from '../../../cfg/prefabSkillRuntimeData';
+import { BattleSkillCastMode } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -142,12 +142,12 @@ export class HeroController extends BaseWindow {
             const skillId = useSkillList[i];
             const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
             const castMode = readSkillCastMode(skillPreview);
-            if (
-                castMode !== BattleSkillCastMode.MANUAL
-                && castMode !== BattleSkillCastMode.AUTO
-                && castMode !== BattleSkillCastMode.PASSIVE
-            ) {
-                throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${skillId}, castMode=${castMode}`);
+            if (castMode !== BattleSkillCastMode.MANUAL) {
+                if (castMode !== BattleSkillCastMode.AUTO) {
+                    if (castMode !== BattleSkillCastMode.PASSIVE) {
+                        throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${skillId}, castMode=${castMode}`);
+                    }
+                }
             }
             app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
             const currentSkillLevel = app.combatData.heroData.currentSkillLevelMap.get(skillId);
@@ -199,12 +199,12 @@ export class HeroController extends BaseWindow {
 
         const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
         const castMode = readSkillCastMode(skillPreview);
-        if (
-            castMode !== BattleSkillCastMode.MANUAL
-            && castMode !== BattleSkillCastMode.AUTO
-            && castMode !== BattleSkillCastMode.PASSIVE
-        ) {
-            throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${skillId}, castMode=${castMode}`);
+        if (castMode !== BattleSkillCastMode.MANUAL) {
+            if (castMode !== BattleSkillCastMode.AUTO) {
+                if (castMode !== BattleSkillCastMode.PASSIVE) {
+                    throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${skillId}, castMode=${castMode}`);
+                }
+            }
         }
 
         currentSkillList.push(skillId);

@@ -1,23 +1,127 @@
-import { _decorator } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
-import {
-    BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
-    BattleSkillSourceRuntime,
-    BattleSkillScriptProjectileResult,
-} from '../battleSkillTypes';
-import { BattleFrameTimer } from '../battleFrameTimer';
 
 const { ccclass } = _decorator;
+
+/** 技能目标阵营关系 */
+export enum BattleSkillTargetRelation {
+    SELF = 'self',
+    ALLY = 'ally',
+    ALLY_EXCEPT_SELF = 'allyExceptSelf',
+    ENEMY = 'enemy',
+}
+
+/** 技能施法模式 */
+export enum BattleSkillCastMode {
+    AUTO = 'auto',
+    MANUAL = 'manual',
+    PASSIVE = 'passive',
+}
+
+/** 技能预制体预览配置 */
+export interface BattleSkillPrefabConfigPreview {
+    /** 技能编号 */
+    skillId: number;
+    /** 技能名称 */
+    skillName: string;
+    /** 技能图标路径 */
+    iconPath: string;
+    /** 技能描述 */
+    desc: string;
+    /** 是否可升级 */
+    isUpgrade: boolean;
+    /** 施法模式 */
+    castMode: string;
+    /** 资源分包名 */
+    bundleName: string;
+    /** 目标关系 */
+    targetRelation?: string;
+    /** 额外配置字段 */
+    [key: string]: unknown;
+}
+
+/** 技能运行时来源配置 */
+export interface BattleSkillSourceRuntime {
+    /** 来源唯一键 */
+    sourceKey: string;
+    /** 施法者节点 */
+    casterNode: Node;
+    /** 阵营编号 */
+    campId: number;
+    /** 技能编号 */
+    skillId: number;
+    /** 技能预览配置 */
+    skillPreview: BattleSkillPrefabConfigPreview;
+    /** 技能脚本实例 */
+    skillConfig: BaseSkillConfig;
+    /** 技能等级 */
+    skillLevel: number;
+}
+
+/** 技能施法几何结果 */
+export interface BattleSkillCastResult {
+    /** 施法中心节点 */
+    centerNode: Node;
+    /** 施法中心世界坐标 */
+    centerWorldPosition: Vec3;
+    /** 目标节点 */
+    targetNode: Node | null;
+    /** 目标世界坐标 */
+    targetWorldPosition: Vec3;
+    /** 施法方向 */
+    castDirection: Vec3;
+}
+
+/** 单发投射物几何结果 */
+export interface BattleSkillScriptProjectileResult {
+    /** 出生世界坐标 */
+    spawnWorldPosition: Vec3;
+    /** 落点世界坐标 */
+    landingWorldPosition: Vec3;
+    /** 朝向方向 */
+    direction: Vec3;
+    /** 是否存在落点 */
+    hasLandingPoint: boolean;
+}
+
+/** 技能脚本内部等待任务 */
+interface SkillWaitTask {
+    /** 剩余等待时间 */
+    remainSeconds: number;
+    /** 原始等待时间 */
+    totalSeconds: number;
+    /** 是否需要回传真实耗时 */
+    measureElapsed: boolean;
+    /** Promise 结束回调 */
+    resolve: ((result: boolean) => void) | ((result: number) => void);
+}
 
 /** 技能预制体配置基类 */
 @ccclass('BaseSkillConfig')
 export abstract class BaseSkillConfig extends BaseWindow {
+    /** 预制体配置快照缓存 */
+    private _prefabConfigPreviewCache: BattleSkillPrefabConfigPreview | null = null;
+
+    /** 当前全部等待任务 */
+    private _waitTaskList: SkillWaitTask[] = [];
+
     /** 构建当前预制体配置快照 */
     public abstract buildPrefabConfigPreview(): BattleSkillPrefabConfigPreview;
 
-    /** 绑定战斗帧计时器 */
-    public bindBattleFrameTimer?(timer: BattleFrameTimer): void;
+    /** 读取当前技能预制体配置快照缓存 */
+    public getPrefabConfigPreview() {
+        if (this._prefabConfigPreviewCache !== null) {
+            return this._prefabConfigPreviewCache;
+        }
+        this._prefabConfigPreviewCache = this.buildPrefabConfigPreview();
+        return this._prefabConfigPreviewCache;
+    }
+
+    /** 当前技能是否允许手动释放 */
+    public isManualCastSkill() {
+        const castMode = this.getPrefabConfigPreview().castMode;
+        return castMode === BattleSkillCastMode.MANUAL;
+    }
 
     /** 当前技能是否完全由脚本自身管理自动释放循环 */
     public isSelfManagedAutoSkill?(): boolean;
@@ -73,4 +177,93 @@ export abstract class BaseSkillConfig extends BaseWindow {
         projectileIndex: number,
         waveIndex: number,
     ): BattleSkillScriptProjectileResult;
+
+    /** 技能系统逐帧推进等待队列 */
+    public updateSkillWaitTask(deltaTime: number) {
+        if (!Number.isFinite(deltaTime)) {
+            throw new Error(`[BaseSkillConfig] 帧增量非法: deltaTime=${deltaTime}`);
+        }
+        if (deltaTime <= 0) {
+            return;
+        }
+        if (this._waitTaskList.length <= 0) {
+            return;
+        }
+
+        for (let i = this._waitTaskList.length - 1; i >= 0; i--) {
+            const task = this._waitTaskList[i];
+            task.remainSeconds -= deltaTime;
+            if (task.remainSeconds > 0) {
+                continue;
+            }
+
+            this._waitTaskList.splice(i, 1);
+            if (task.measureElapsed) {
+                (task.resolve as (result: number) => void)(task.totalSeconds);
+                continue;
+            }
+            (task.resolve as (result: boolean) => void)(true);
+        }
+    }
+
+    /** 取消当前技能脚本全部等待任务 */
+    public cancelAllSkillWaitTask() {
+        if (this._waitTaskList.length <= 0) {
+            return;
+        }
+
+        const waitTaskList = this._waitTaskList.slice();
+        this._waitTaskList.length = 0;
+        for (let i = 0; i < waitTaskList.length; i++) {
+            const task = waitTaskList[i];
+            if (task.measureElapsed) {
+                (task.resolve as (result: number) => void)(-1);
+                continue;
+            }
+            (task.resolve as (result: boolean) => void)(false);
+        }
+    }
+
+    /** 等待一段秒数 */
+    protected waitForSeconds(seconds: number) {
+        const safeSeconds = Number(seconds);
+        if (!Number.isFinite(safeSeconds)) {
+            throw new Error(`[BaseSkillConfig] 等待秒数非法: seconds=${seconds}`);
+        }
+        if (safeSeconds <= 0) {
+            return Promise.resolve(true);
+        }
+        return new Promise<boolean>((resolve) => {
+            this._waitTaskList.push({
+                remainSeconds: safeSeconds,
+                totalSeconds: safeSeconds,
+                measureElapsed: false,
+                resolve: resolve,
+            });
+        });
+    }
+
+    /** 等待一段秒数并回传真实耗时 */
+    protected waitForSecondsAndMeasure(seconds: number) {
+        const safeSeconds = Number(seconds);
+        if (!Number.isFinite(safeSeconds)) {
+            throw new Error(`[BaseSkillConfig] 等待秒数非法: seconds=${seconds}`);
+        }
+        if (safeSeconds <= 0) {
+            return Promise.resolve(0);
+        }
+        return new Promise<number>((resolve) => {
+            this._waitTaskList.push({
+                remainSeconds: safeSeconds,
+                totalSeconds: safeSeconds,
+                measureElapsed: true,
+                resolve: resolve,
+            });
+        });
+    }
+
+    protected onDestroy() {
+        this.cancelAllSkillWaitTask();
+        super.onDestroy();
+    }
 }

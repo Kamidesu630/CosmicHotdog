@@ -5,9 +5,7 @@ import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { RuneStrikeBullet, RuneStrikeWaveImpactRuntime } from '../../../../weapon/bullet/runeStrikeBullet';
-import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from '../battleSkillTypes';
-import { BattleFrameTimer } from '../battleFrameTimer';
-import { BaseSkillConfig } from './baseSkillConfig';
+import { BaseSkillConfig, BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -200,9 +198,6 @@ export class RuneStrike extends BaseSkillConfig {
     })
     public configHitEffectWarmCount: number = 8;
 
-    /** 战斗帧计时器 */
-    private _timer: BattleFrameTimer;
-
     /** 已注册弹丸对象池键集合 */
     private _registeredBulletKeySet: Set<string> = new Set<string>();
 
@@ -224,14 +219,8 @@ export class RuneStrike extends BaseSkillConfig {
     /** 当前是否已经启动自动循环 */
     private _isAutoCasting: boolean = false;
 
-    constructor(timer: BattleFrameTimer | null = null) {
+    constructor() {
         super();
-        this._timer = timer;
-    }
-
-    /** 绑定战斗帧计时器 */
-    public bindBattleFrameTimer(timer: BattleFrameTimer) {
-        this._timer = timer;
     }
 
     /** 当前技能是否由脚本自身管理自动释放循环 */
@@ -310,7 +299,7 @@ export class RuneStrike extends BaseSkillConfig {
             if (cooldownSeconds <= 0) {
                 continue;
             }
-            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            const hasWaitCompleted = await this.waitForSeconds(cooldownSeconds);
             if (!hasWaitCompleted) {
                 return;
             }
@@ -368,7 +357,7 @@ export class RuneStrike extends BaseSkillConfig {
                 if (projectileIndex >= projectileCount - 1) {
                     continue;
                 }
-                const hasProjectileWaitCompleted = await this._timer.wait(projectileInterval);
+                const hasProjectileWaitCompleted = await this.waitForSeconds(projectileInterval);
                 if (!hasProjectileWaitCompleted) {
                     return;
                 }
@@ -377,7 +366,7 @@ export class RuneStrike extends BaseSkillConfig {
             if (waveIndex >= waveCount - 1) {
                 continue;
             }
-            const hasWaveWaitCompleted = await this._timer.wait(waveInterval);
+            const hasWaveWaitCompleted = await this.waitForSeconds(waveInterval);
             if (!hasWaveWaitCompleted) {
                 return;
             }

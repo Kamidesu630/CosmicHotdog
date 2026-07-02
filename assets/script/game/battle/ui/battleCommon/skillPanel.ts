@@ -1,8 +1,8 @@
 import { Button, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
-import { BattleSkillCastMode, BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/battleSkillTypes';
+import { readSkillCastMode, readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
+import { BattleSkillCastMode, BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { BattleSkillAimController } from './battleSkillAimController';
-import { readSkillCastMode, readSkillIconBundle, readSkillIconPath } from '../../systems/battleSkillSystem/prefabSkillConfigUtils';
 
 /** 技能槽运行时数据 */
 interface SkillSlotRuntime {
@@ -50,8 +50,10 @@ export class SkillPanel {
 
     /** 逐帧刷新技能面板 */
     public tick(dt: number) {
-        if (!this._isSkillSlotInitialized && app.combatData.heroData.stats) {
-            this.initSkillSlot();
+        if (!this._isSkillSlotInitialized) {
+            if (app.combatData.heroData.stats) {
+                this.initSkillSlot();
+            }
         }
         this.refreshSkillCooldown();
         this._skillAimController.update(dt);

@@ -2,10 +2,11 @@ import { _decorator, instantiate, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { BattleFrameTimerRunner } from './battleFrameTimer';
-import { BattleSkillCastMode, BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime, BattleSkillTriggerState } from './battleSkillTypes';
-import { readSkillCastMode } from './prefabSkillConfigUtils';
-import { BaseSkillConfig } from './skill/baseSkillConfig';
+import {
+    BaseSkillConfig,
+    BattleSkillCastResult,
+    BattleSkillSourceRuntime,
+} from './skill/baseSkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -21,24 +22,15 @@ interface BattleSkillRecord {
     skillId: number;
     /** 技能等级 */
     skillLevel: number;
-    /** 预览配置 */
-    skillPreview: BattleSkillPrefabConfigPreview;
     /** 技能脚本节点 */
     configNode: Node;
     /** 技能脚本实例 */
     skillConfig: BaseSkillConfig;
-    /** 手动瞄准方向缓存 */
-    manualAimDirection: Vec3;
-    /** 触发状态缓存 */
-    triggerState: BattleSkillTriggerState;
 }
 
 /** 全新技能实例管理器，只负责加载、缓存、入口调度 */
 @ccclass('BattleSkillSystem')
 export class BattleSkillSystem extends BaseWindow {
-    /** 技能帧计时器 */
-    private _battleFrameTimer: BattleFrameTimerRunner = new BattleFrameTimerRunner();
-
     /** 技能来源记录索引 */
     private _skillRecordMap: Map<string, BattleSkillRecord> = new Map();
 
@@ -71,9 +63,6 @@ export class BattleSkillSystem extends BaseWindow {
         const skillDefinition = app.prefabSkillRuntimeData.getSkillDefinition(skillId);
         const configNode = instantiate(skillDefinition.prefab);
         const skillConfig = this.findSkillConfig(configNode, skillId);
-        if (skillConfig.bindBattleFrameTimer) {
-            skillConfig.bindBattleFrameTimer(this._battleFrameTimer);
-        }
 
         const record: BattleSkillRecord = {
             sourceKey: sourceKey,
@@ -81,17 +70,8 @@ export class BattleSkillSystem extends BaseWindow {
             campId: campId | 0,
             skillId: skillId | 0,
             skillLevel: 1,
-            skillPreview: skillDefinition.preview,
             configNode: configNode,
             skillConfig: skillConfig,
-            manualAimDirection: new Vec3(1, 0, 0),
-            triggerState: {
-                elapsedTime: 0,
-                killEnemyCount: 0,
-                readyCastCount: 0,
-                activeCooldownDuration: 0,
-                isCasting: false,
-            },
         };
         this._skillRecordMap.set(sourceKey, record);
 
@@ -109,6 +89,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (record.skillConfig.onSkillSourceUnregistered) {
             record.skillConfig.onSkillSourceUnregistered(skillSource);
         }
+        record.skillConfig.cancelAllSkillWaitTask();
         if (record.configNode.isValid) {
             record.configNode.destroy();
         }
@@ -134,20 +115,19 @@ export class BattleSkillSystem extends BaseWindow {
     /** 是否允许手动释放 */
     public canManualCast(casterNode: Node, skillId: number) {
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
-        return readSkillCastMode(record.skillPreview) === BattleSkillCastMode.MANUAL;
+        return record.skillConfig.isManualCastSkill();
     }
 
     /** 手动释放技能 */
     public castManualSkill(casterNode: Node, skillId: number, aimDirection: Vec3) {
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
-        if (readSkillCastMode(record.skillPreview) !== BattleSkillCastMode.MANUAL) {
+        if (!record.skillConfig.isManualCastSkill()) {
             throw new Error(`[BattleSkillSystem] 非手动技能不可手动释放: skillId=${skillId}`);
         }
         if (!record.skillConfig.cast) {
             throw new Error(`[BattleSkillSystem] 技能脚本未实现 cast 入口: skillId=${skillId}`);
         }
 
-        record.manualAimDirection.set(aimDirection);
         const skillSource = this.buildSkillSourceRuntime(record);
         const castResult = this.buildManualCastResult(record, aimDirection);
         void record.skillConfig.cast(skillSource, castResult);
@@ -176,7 +156,6 @@ export class BattleSkillSystem extends BaseWindow {
             if (record.campId !== (campId | 0)) {
                 continue;
             }
-            record.triggerState.killEnemyCount += 1;
             if (record.skillConfig.onKillEnemy) {
                 void record.skillConfig.onKillEnemy(this.buildSkillSourceRuntime(record), 1);
             }
@@ -201,7 +180,10 @@ export class BattleSkillSystem extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        this._battleFrameTimer.update(deltaTime);
+        const recordList = Array.from(this._skillRecordMap.values());
+        for (let i = 0; i < recordList.length; i++) {
+            recordList[i].skillConfig.updateSkillWaitTask(deltaTime);
+        }
     }
 
     protected onDestroy() {
@@ -215,12 +197,12 @@ export class BattleSkillSystem extends BaseWindow {
             if (record.skillConfig.onSkillSourceUnregistered) {
                 record.skillConfig.onSkillSourceUnregistered(skillSource);
             }
+            record.skillConfig.cancelAllSkillWaitTask();
             if (record.configNode.isValid) {
                 record.configNode.destroy();
             }
         }
         this._skillRecordMap.clear();
-        this._battleFrameTimer.cancelAll();
     }
 
     /** 构建来源唯一键 */
@@ -244,11 +226,9 @@ export class BattleSkillSystem extends BaseWindow {
             casterNode: record.casterNode,
             campId: record.campId,
             skillId: record.skillId,
-            skillPreview: record.skillPreview,
+            skillPreview: record.skillConfig.getPrefabConfigPreview(),
             skillConfig: record.skillConfig,
             skillLevel: record.skillLevel,
-            manualAimDirection: record.manualAimDirection,
-            triggerState: record.triggerState,
         } as BattleSkillSourceRuntime;
     }
 

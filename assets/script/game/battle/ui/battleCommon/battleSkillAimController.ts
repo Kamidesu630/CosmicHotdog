@@ -1,7 +1,7 @@
 import { EventTouch, Node, Vec3 } from 'cc';
 import app from '../../../../app';
-import { BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/battleSkillTypes';
-import { readSkillPreviewLevelNumberValue, readSkillPreviewString } from '../../systems/battleSkillSystem/prefabSkillConfigUtils';
+import { readSkillPreviewLevelNumberValue, readSkillPreviewString } from '../../../../cfg/prefabSkillRuntimeData';
+import { BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { ShowSkillIndicator } from '../showSkillIndicator';
 
 /** 技能瞄准控制器 */
@@ -429,8 +429,10 @@ export class BattleSkillAimController {
 
     /** 隐藏技能指示器 */
     private hideIndicator() {
-        if (this._skillIndicatorNode !== null && this._skillIndicatorView !== null) {
-            app.objectPoolManager.recycle(this._skillIndicatorPoolKey, this._skillIndicatorNode);
+        if (this._skillIndicatorNode !== null) {
+            if (this._skillIndicatorView !== null) {
+                app.objectPoolManager.recycle(this._skillIndicatorPoolKey, this._skillIndicatorNode);
+            }
         }
         this._skillIndicatorNode = null;
         this._skillIndicatorView = null;

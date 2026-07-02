@@ -7,13 +7,12 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
 import {
+    BaseSkillConfig,
     BattleSkillCastResult,
     BattleSkillPrefabConfigPreview,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
-} from '../battleSkillTypes';
-import { BattleFrameTimer } from '../battleFrameTimer';
-import { BaseSkillConfig } from './baseSkillConfig';
+} from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -209,9 +208,6 @@ export class RocketStorm extends BaseSkillConfig {
     /** 跟随无人机对象池注册任务 */
     private static _poolRegisterTask: Promise<void> | null = null;
 
-    /** 战斗帧计时器 */
-    private _timer: BattleFrameTimer;
-
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
 
@@ -245,9 +241,8 @@ export class RocketStorm extends BaseSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
-    constructor(timer: BattleFrameTimer | null = null) {
+    constructor() {
         super();
-        this._timer = timer;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -261,11 +256,6 @@ export class RocketStorm extends BaseSkillConfig {
             direction: new Vec3(),
             hasLandingPoint: true,
         };
-    }
-
-    /** 绑定战斗帧计时器 */
-    public bindBattleFrameTimer(timer: BattleFrameTimer) {
-        this._timer = timer;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -412,7 +402,7 @@ export class RocketStorm extends BaseSkillConfig {
             if (waveIndex >= waveCount - 1) {
                 continue;
             }
-            const hasWaitCompleted = await this._timer.wait(waveInterval);
+            const hasWaitCompleted = await this.waitForSeconds(waveInterval);
             if (!hasWaitCompleted) {
                 return;
             }
@@ -464,7 +454,7 @@ export class RocketStorm extends BaseSkillConfig {
             if (cooldownSeconds <= 0) {
                 continue;
             }
-            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            const hasWaitCompleted = await this.waitForSeconds(cooldownSeconds);
             if (!hasWaitCompleted) {
                 return;
             }

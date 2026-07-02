@@ -4,8 +4,8 @@ import app from '../../../app';
 import { EntryLevelRuntime, EntryRuntime } from '../../../cfg/entryRuntimeData';
 import { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import { resolveLevelNumberValue } from '../../../cfg/levelValueResolver';
-import { BattleSkillPrefabConfigPreview } from '../systems/battleSkillSystem/battleSkillTypes';
-import { readSkillPreviewLevelNumberValue, readSkillPreviewString } from '../systems/battleSkillSystem/prefabSkillConfigUtils';
+import { readSkillPreviewLevelNumberValue, readSkillPreviewString } from '../../../cfg/prefabSkillRuntimeData';
+import { BattleSkillPrefabConfigPreview } from '../systems/battleSkillSystem/skill/baseSkillConfig';
 import { WeaponEntryLevelRuntime, WeaponEntryRuntime } from '../../../cfg/weaponEntryRuntimeData';
 import { HeroController } from '../../entity/hero/heroController';
 import { HeroStats } from '../../entity/hero/heroStats';
@@ -165,11 +165,15 @@ export class EntrySelectWindow extends BaseWindow {
             const entryRuntime = entryRuntimeList[i];
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
-            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
-                continue;
+            if (currentLevel <= 0) {
+                if (!app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
+                    continue;
+                }
             }
-            if (isEntryTypeLimitReached && currentLevel <= 0) {
-                continue;
+            if (isEntryTypeLimitReached) {
+                if (currentLevel <= 0) {
+                    continue;
+                }
             }
             if (currentLevel + 1 > entryRuntime.maxLevel) {
                 continue;
@@ -192,11 +196,15 @@ export class EntrySelectWindow extends BaseWindow {
             const weaponEntryRuntime = weaponEntryRuntimeList[i];
             /** 当前拥有等级 */
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
-            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
-                continue;
+            if (currentLevel <= 0) {
+                if (!app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
+                    continue;
+                }
             }
-            if (isWeaponEntryTypeLimitReached && currentLevel <= 0) {
-                continue;
+            if (isWeaponEntryTypeLimitReached) {
+                if (currentLevel <= 0) {
+                    continue;
+                }
             }
             if (currentLevel + 1 > weaponEntryRuntime.maxLevel) {
                 continue;
@@ -325,11 +333,15 @@ export class EntrySelectWindow extends BaseWindow {
             const entryRuntime = entryRuntimeList[i];
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
-            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
-                continue;
+            if (currentLevel <= 0) {
+                if (!app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
+                    continue;
+                }
             }
-            if (isEntryTypeLimitReached && currentLevel <= 0) {
-                continue;
+            if (isEntryTypeLimitReached) {
+                if (currentLevel <= 0) {
+                    continue;
+                }
             }
             /** 下一可抽等级 */
             const nextLevel = currentLevel + 1;
@@ -398,11 +410,15 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
             const weaponEntryRuntime = weaponEntryRuntimeList[i];
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
-            if (currentLevel <= 0 && !app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
-                continue;
+            if (currentLevel <= 0) {
+                if (!app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
+                    continue;
+                }
             }
-            if (isWeaponEntryTypeLimitReached && currentLevel <= 0) {
-                continue;
+            if (isWeaponEntryTypeLimitReached) {
+                if (currentLevel <= 0) {
+                    continue;
+                }
             }
             const nextLevel = currentLevel + 1;
             if (nextLevel > weaponEntryRuntime.maxLevel) {

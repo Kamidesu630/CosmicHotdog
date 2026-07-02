@@ -1,14 +1,12 @@
 import { _decorator, CCFloat, CCInteger, Enum, instantiate, Node, Prefab, tween, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
 import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
-import { BattleFrameTimer } from '../battleFrameTimer';
-import { buildSkillPreviewEffectList } from '../prefabSkillConfigUtils';
-import { BaseSkillConfig } from './baseSkillConfig';
+import { BaseSkillConfig, BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -167,9 +165,6 @@ export class OrbitSword extends BaseSkillConfig {
     })
     public configHitRadius: number = 75;
 
-    /** 战斗帧计时器 */
-    private _timer: BattleFrameTimer;
-
     /** 预制体缓存 */
 
     /** 剑世界坐标缓存 */
@@ -187,9 +182,8 @@ export class OrbitSword extends BaseSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
-    constructor(timer: BattleFrameTimer | null = null) {
+    constructor() {
         super();
-        this._timer = timer;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -197,11 +191,6 @@ export class OrbitSword extends BaseSkillConfig {
             targetWorldPosition: new Vec3(),
             castDirection: new Vec3(1, 0, 0),
         };
-    }
-
-    /** 绑定战斗帧计时器 */
-    public bindBattleFrameTimer(timer: BattleFrameTimer) {
-        this._timer = timer;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -352,7 +341,7 @@ export class OrbitSword extends BaseSkillConfig {
         try {
             this.spawnSingleSword(swordInstanceList[0]);
             while (elapsedDuration <= duration) {
-                const deltaSeconds = await this._timer.waitAndMeasure(ORBIT_SWORD_UPDATE_INTERVAL);
+                const deltaSeconds = await this.waitForSecondsAndMeasure(ORBIT_SWORD_UPDATE_INTERVAL);
                 if (deltaSeconds < 0) {
                     return;
                 }
@@ -398,7 +387,7 @@ export class OrbitSword extends BaseSkillConfig {
             if (cooldownSeconds <= 0) {
                 continue;
             }
-            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            const hasWaitCompleted = await this.waitForSeconds(cooldownSeconds);
             if (!hasWaitCompleted) {
                 return;
             }

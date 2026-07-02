@@ -1,14 +1,11 @@
 import { _decorator, Animation, CCFloat, CCInteger, Enum, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
 import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
-import { BattleFrameTimer } from '../battleFrameTimer';
-import { buildSkillPreviewEffectList } from '../prefabSkillConfigUtils';
-import { SkillHitResolver } from '../skillHitResolver';
-import { BaseSkillConfig } from './baseSkillConfig';
+import { BaseSkillConfig, BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -182,13 +179,7 @@ export class RabbitGun extends BaseSkillConfig {
     })
     public configMinRadius: number = 30;
 
-    /** 战斗帧计时器 */
-    private _timer: BattleFrameTimer;
-
     /** 火焰特效预制体缓存 */
-
-    /** 命中解析器 */
-    private _skillHitResolver: SkillHitResolver = new SkillHitResolver();
 
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
@@ -220,9 +211,8 @@ export class RabbitGun extends BaseSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
-    constructor(timer: BattleFrameTimer | null = null) {
+    constructor() {
         super();
-        this._timer = timer;
         this._castResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -230,11 +220,6 @@ export class RabbitGun extends BaseSkillConfig {
             targetWorldPosition: new Vec3(),
             castDirection: new Vec3(),
         };
-    }
-
-    /** 绑定战斗帧计时器 */
-    public bindBattleFrameTimer(timer: BattleFrameTimer) {
-        this._timer = timer;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -350,7 +335,7 @@ export class RabbitGun extends BaseSkillConfig {
         try {
             while (elapsedDuration <= duration) {
                 /** 本帧真实增量 */
-                const deltaSeconds = await this._timer.waitAndMeasure(FLAME_UPDATE_INTERVAL);
+                const deltaSeconds = await this.waitForSecondsAndMeasure(FLAME_UPDATE_INTERVAL);
                 if (deltaSeconds < 0) {
                     return;
                 }
@@ -413,7 +398,7 @@ export class RabbitGun extends BaseSkillConfig {
             if (cooldownSeconds <= 0) {
                 continue;
             }
-            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            const hasWaitCompleted = await this.waitForSeconds(cooldownSeconds);
             if (!hasWaitCompleted) {
                 return;
             }
@@ -428,7 +413,7 @@ export class RabbitGun extends BaseSkillConfig {
     ) {
         const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         /** 命中目标列表 */
-        const targetNodeList = this._skillHitResolver.resolveHitTargetList(skillSource, castResult);
+        const targetNodeList = this.resolveHitTargetList(skillSource, castResult);
         /** 效果上下文 */
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
@@ -448,6 +433,58 @@ export class RabbitGun extends BaseSkillConfig {
             }
             app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetNode);
         }
+    }
+
+    /** 解析当前火焰命中的目标列表 */
+    private resolveHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        /** 当前命中半径 */
+        const hitRadius = this.readLevelNumberConfigValue(this.configRadiusByLevel, skillSource.skillLevel, 'radiusByLevel');
+        if (hitRadius <= 0) {
+            throw new Error(`[RabbitGun] 火焰命中半径必须大于0: radius=${hitRadius}`);
+        }
+        /** 当前命中角度 */
+        const hitAngle = this.configAngle;
+        if (hitAngle <= 0) {
+            throw new Error(`[RabbitGun] 火焰命中角度必须大于0: angle=${hitAngle}`);
+        }
+        if (castResult.castDirection.lengthSqr() <= 0) {
+            throw new Error(`[RabbitGun] 火焰缺少有效施法方向: skillId=${skillSource.skillId}`);
+        }
+
+        /** 当前目标节点列表 */
+        const targetNodeList: Node[] = [];
+        /** 当前全部单位列表 */
+        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
+        for (let i = 0; i < unitList.length; i++) {
+            /** 当前候选单位 */
+            const unitRuntime = unitList[i];
+            if (unitRuntime.campId === skillSource.campId) {
+                continue;
+            }
+            if (!unitRuntime.node.active) {
+                continue;
+            }
+
+            this.readUnitWorldPosition(unitRuntime, this._targetWorldPosition);
+            const offsetX = this._targetWorldPosition.x - castResult.centerWorldPosition.x;
+            const offsetY = this._targetWorldPosition.y - castResult.centerWorldPosition.y;
+            const distance = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
+            if (distance > hitRadius) {
+                continue;
+            }
+            if (distance <= 0) {
+                targetNodeList.push(unitRuntime.node);
+                continue;
+            }
+
+            const dot = (offsetX * castResult.castDirection.x + offsetY * castResult.castDirection.y) / distance;
+            const angle = Math.acos(Math.max(-1, Math.min(1, dot))) * RADIAN_TO_DEGREE;
+            if (angle > hitAngle * 0.5) {
+                continue;
+            }
+            targetNodeList.push(unitRuntime.node);
+        }
+        return targetNodeList;
     }
 
     /** 尝试解析当前火焰优先方向 */

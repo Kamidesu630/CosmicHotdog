@@ -3,12 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
-import {
-    BattleSkillCastResult,
-    BattleSkillScriptProjectileResult,
-    BattleSkillSourceRuntime,
-} from '../battleSkillTypes';
-import { BaseSkillConfig } from './baseSkillConfig';
+import { BaseSkillConfig, BattleSkillCastResult, BattleSkillScriptProjectileResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
 

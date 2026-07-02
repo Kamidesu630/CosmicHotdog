@@ -2,7 +2,7 @@ import { _decorator, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } fro
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
-import { readSkillIconBundle, readSkillIconPath } from '../../systems/battleSkillSystem/prefabSkillConfigUtils';
+import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
 const { ccclass } = _decorator;
 
 /** 状态栏类型 */

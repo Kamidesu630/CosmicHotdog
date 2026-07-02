@@ -1,13 +1,11 @@
 import { _decorator, Animation, CCFloat, CCInteger, Enum, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { BattleSkillCastResult, BattleSkillSourceRuntime } from '../battleSkillTypes';
-import { BattleFrameTimer } from '../battleFrameTimer';
-import { buildSkillPreviewEffectList } from '../prefabSkillConfigUtils';
-import { BaseSkillConfig } from './baseSkillConfig';
+import { BaseSkillConfig, BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -160,9 +158,6 @@ export class ChainLightning extends BaseSkillConfig {
     })
     public configJumpInterval: number = 0.05;
 
-    /** 战斗帧计时器 */
-    private _timer: BattleFrameTimer;
-
     /** 连锁闪电施法闪光对象池键 */
     private static readonly CAST_LIGHT_POOL_KEY = 'light';
 
@@ -195,9 +190,8 @@ export class ChainLightning extends BaseSkillConfig {
 
     /** 闪电特效预制体缓存 */
 
-    constructor(timer: BattleFrameTimer | null = null) {
+    constructor() {
         super();
-        this._timer = timer;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -205,11 +199,6 @@ export class ChainLightning extends BaseSkillConfig {
             targetWorldPosition: new Vec3(),
             castDirection: new Vec3(),
         };
-    }
-
-    /** 绑定战斗帧计时器 */
-    public bindBattleFrameTimer(timer: BattleFrameTimer) {
-        this._timer = timer;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -368,7 +357,7 @@ export class ChainLightning extends BaseSkillConfig {
                 return;
             }
             if (jumpInterval > 0) {
-                const hasWaitCompleted = await this._timer.wait(jumpInterval);
+                const hasWaitCompleted = await this.waitForSeconds(jumpInterval);
                 if (!hasWaitCompleted) {
                     return;
                 }
@@ -391,7 +380,7 @@ export class ChainLightning extends BaseSkillConfig {
             if (cooldownSeconds <= 0) {
                 continue;
             }
-            const hasWaitCompleted = await this._timer.wait(cooldownSeconds);
+            const hasWaitCompleted = await this.waitForSeconds(cooldownSeconds);
             if (!hasWaitCompleted) {
                 return;
             }
@@ -743,7 +732,7 @@ export class ChainLightning extends BaseSkillConfig {
 
     /** 延迟销毁闪电特效节点 */
     private async destroyEffectNodeLater(effectNode: Node, delaySeconds: number) {
-        const hasWaitCompleted = await this._timer.wait(delaySeconds);
+        const hasWaitCompleted = await this.waitForSeconds(delaySeconds);
         if (!hasWaitCompleted) {
             return;
         }
@@ -754,7 +743,7 @@ export class ChainLightning extends BaseSkillConfig {
 
     /** 延迟回收施法闪光特效 */
     private async recycleCastLightLater(effectNode: Node, delaySeconds: number) {
-        const hasWaitCompleted = await this._timer.wait(delaySeconds);
+        const hasWaitCompleted = await this.waitForSeconds(delaySeconds);
         if (!hasWaitCompleted) {
             return;
         }

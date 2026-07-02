@@ -1,8 +1,8 @@
 import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { ShowNumber } from '../../battle/ui/showNumber';
-import type { BattleSkillPrefabConfigPreview } from '../../battle/systems/battleSkillSystem/battleSkillTypes';
-import { hasPreviewAffectedAttrKey, hasPreviewAffectedEntryId, readSkillCastMode } from '../../battle/systems/battleSkillSystem/prefabSkillConfigUtils';
+import type { BattleSkillPrefabConfigPreview } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
+import { hasPreviewAffectedAttrKey, hasPreviewAffectedEntryId, readSkillCastMode } from '../../../cfg/prefabSkillRuntimeData';
 import type { BattleAttributeEntryValueProvider } from './battleAttributeResolver';
 
 const { ccclass } = _decorator;
@@ -502,8 +502,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (skillPreview !== undefined) {
             const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'skillRange');
             const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 6);
-            if (!isAffectedByBaseAttr && !isAffectedByEntry) {
-                return Math.max(0, baseValue);
+            if (!isAffectedByBaseAttr) {
+                if (!isAffectedByEntry) {
+                    return Math.max(0, baseValue);
+                }
             }
 
             let finalValue = baseValue;
@@ -529,11 +531,17 @@ export abstract class BattleAttributeStats extends BaseWindow {
     public buildActiveSkillCooldown(baseCooldown: number, skillPreview?: BattleSkillPrefabConfigPreview) {
         if (skillPreview !== undefined) {
             const isAffectedByBaseCooldownReduce = this.isSkillAffectedByBaseAttr(skillPreview, 'cooldownReduce');
-            const isAffectedByBaseSkillCooldown = readSkillCastMode(skillPreview) === 'manual'
-                && this.isSkillAffectedByBaseAttr(skillPreview, 'skillCooldown');
+            let isAffectedByBaseSkillCooldown = false;
+            if (readSkillCastMode(skillPreview) === 'manual') {
+                isAffectedByBaseSkillCooldown = this.isSkillAffectedByBaseAttr(skillPreview, 'skillCooldown');
+            }
             const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 8);
-            if (!isAffectedByBaseCooldownReduce && !isAffectedByBaseSkillCooldown && !isAffectedByEntry) {
-                return Math.max(0, baseCooldown);
+            if (!isAffectedByBaseCooldownReduce) {
+                if (!isAffectedByBaseSkillCooldown) {
+                    if (!isAffectedByEntry) {
+                        return Math.max(0, baseCooldown);
+                    }
+                }
             }
 
             let finalCooldown = baseCooldown;
@@ -564,8 +572,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
         const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'critRate');
         const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 3);
-        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
-            return 0;
+        if (!isAffectedByBaseAttr) {
+            if (!isAffectedByEntry) {
+                return 0;
+            }
         }
 
         let critRateBasePool = 0;
@@ -588,8 +598,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
         const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'critDamage');
         const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 3);
-        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
-            return 0;
+        if (!isAffectedByBaseAttr) {
+            if (!isAffectedByEntry) {
+                return 0;
+            }
         }
 
         let critDamageBasePool = 0;
@@ -609,8 +621,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
     public buildSkillFinalDamage(skillPreview: BattleSkillPrefabConfigPreview, baseDamage: number) {
         const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'attack');
         const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 1);
-        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
-            return baseDamage;
+        if (!isAffectedByBaseAttr) {
+            if (!isAffectedByEntry) {
+                return baseDamage;
+            }
         }
 
         let attackBasePool = 0;
@@ -633,8 +647,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
         const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'projectileCount');
         const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 9);
-        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
-            return baseValue;
+        if (!isAffectedByBaseAttr) {
+            if (!isAffectedByEntry) {
+                return baseValue;
+            }
         }
 
         let finalValue = baseValue;
@@ -654,8 +670,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
         const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'duration');
         const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 7);
-        if (!isAffectedByBaseAttr && !isAffectedByEntry) {
-            return baseDuration;
+        if (!isAffectedByBaseAttr) {
+            if (!isAffectedByEntry) {
+                return baseDuration;
+            }
         }
 
         let finalDuration = baseDuration;
