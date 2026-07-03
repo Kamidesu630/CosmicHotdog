@@ -85,6 +85,8 @@ export enum AppEventType {
     UPDATE_CAPTURE_PROGRESS_EVENT = "UPDATE_CAPTURE_PROGRESS_EVENT",
     /**隐藏占领进度条*/
     HIDE_CAPTURE_PROGRESS_EVENT = "HIDE_CAPTURE_PROGRESS_EVENT",
+    /**引导箭头控制事件*/
+    GUIDE_ARROW_CONTROL_EVENT = "GUIDE_ARROW_CONTROL_EVENT",
 
     //=======================局内通知===============================
     /**更新玩家经验*/

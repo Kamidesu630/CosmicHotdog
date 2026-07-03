@@ -9,6 +9,7 @@ import { ExpPanel } from './expPanel';
 import { SkillPanel } from './skillPanel';
 import { TimerPanel } from './timerPanel';
 import { EntrySelectWindow, EntrySelectWindowInitData, entryWindowModel } from '../entrySelectWindow';
+import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
 
 const { ccclass } = _decorator;
 
@@ -59,6 +60,7 @@ export class BattleCommon extends BaseWindow {
         this.views['stopBtn'] = null;
         this.views['hitRed'] = null;
         this.views['captureBar'] = null;
+        this.views['guideArrowRang'] = null;
 
         this.views['Button'] = null;
     }
@@ -69,7 +71,28 @@ export class BattleCommon extends BaseWindow {
         this._expPanel = new ExpPanel(this.views['exp']);
         this._skillPanel = new SkillPanel(this.views['skill']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
+        this.initGuideArrowSystem();
         this.addListener();
+    }
+
+    /** 初始化引导箭头系统 */
+    private initGuideArrowSystem() {
+        /** 引导范围节点 */
+        const guideArrowRangeNode = this.views['guideArrowRang'];
+        /** 引导箭头系统脚本 */
+        let guideArrowSystem = guideArrowRangeNode.getComponent(GuideArrowSystem);
+        if (guideArrowSystem === null) {
+            guideArrowSystem = guideArrowRangeNode.addComponent(GuideArrowSystem);
+        }
+        /** 引导箭头注册配置列表 */
+        const guideConfigList: GuideArrowRegisterConfig[] = [
+            {
+                guideKey: 'capture_1099',
+                targetBuildingId: 1099,
+                arrowNodeName: 'guideArrow',
+            },
+        ];
+        guideArrowSystem.initUI(guideConfigList);
     }
 
     public addListener() {

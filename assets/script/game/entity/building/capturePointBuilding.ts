@@ -3,7 +3,11 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import type { BuildingController } from './buildingController';
+import { GuideArrowControlEvent, GuideArrowControlState } from '../../battle/ui/battleCommon/guideArrowSystem';
 const { ccclass } = _decorator;
+
+/** 占点圈引导键 */
+const CAPTURE_GUIDE_KEY = 'capture_1099';
 
 @ccclass('CapturePointBuilding')
 export class CapturePointBuilding extends BaseWindow {
@@ -101,6 +105,12 @@ export class CapturePointBuilding extends BaseWindow {
             if (this.buildingController.mapDropLifeController !== null) {
                 this.buildingController.mapDropLifeController.pauseRecycleTimer();
             }
+            /** 引导箭头控制事件 */
+            const guideEventData: GuideArrowControlEvent = {
+                guideKey: CAPTURE_GUIDE_KEY,
+                state: GuideArrowControlState.HIDE,
+            };
+            app.notification.emit(AppEventType.GUIDE_ARROW_CONTROL_EVENT, guideEventData);
             app.notification.emit(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT);
         }
 
@@ -122,6 +132,12 @@ export class CapturePointBuilding extends BaseWindow {
             return;
         }
         this._isFinished = true;
+        /** 引导箭头控制事件 */
+        const guideEventData: GuideArrowControlEvent = {
+            guideKey: CAPTURE_GUIDE_KEY,
+            state: GuideArrowControlState.COMPLETE,
+        };
+        app.notification.emit(AppEventType.GUIDE_ARROW_CONTROL_EVENT, guideEventData);
         app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT);
 
         if (isSuccess) {
