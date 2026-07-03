@@ -8,7 +8,7 @@ const { ccclass } = _decorator;
 @ccclass('GameView')
 export class GameView extends BaseView {
     public async initUI(data?: any): Promise<void> {
-        this.initHome();
+        await this.initHome();
         this.addListener();
     }
 
@@ -37,6 +37,8 @@ export class GameView extends BaseView {
 
     /**启动正常游戏模式*/
     public async startNormalGame() {
+        app.uiMgr.showLoadingGameWindow();
+
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/world/world',
             Prefab
@@ -50,6 +52,8 @@ export class GameView extends BaseView {
 
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
+        await mapInitScript.waitUntilReady();
+        app.uiMgr.completeLoadingGameWindow();
     }
 
     /** 重开当前战斗 */

@@ -19,6 +19,8 @@ const { ccclass } = _decorator;
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
     private _mapData:any = null;
+    /** 地图初始化任务 */
+    private _initMapTask: Promise<void> = null;
     // 复活点父节点
     private _resurgence:Node = null;
     constructor(){
@@ -39,7 +41,15 @@ export class MapInitSystems extends BaseWindow {
     }
     
     public addListener(){
-        this.initMap();
+        this._initMapTask = this.initMap();
+    }
+
+    /** 等待地图初始化完成 */
+    public async waitUntilReady() {
+        if (this._initMapTask === null) {
+            throw new Error('[MapInitSystems] 地图初始化任务尚未创建');
+        }
+        await this._initMapTask;
     }
 
     /**初始化地图*/
@@ -443,9 +453,11 @@ export class MapInitSystems extends BaseWindow {
         let bundleName = this._readRequiredStringField(bulletData, 'bundle', 'MapInitSystems 子弹命中特效配置');
         /** 当前命中特效回退配置 */
         const fallbackConfig = hitEffectFallbackConfigMap.get(hitEffectKey);
-        if (!hitPrefabPath && fallbackConfig) {
-            hitPrefabPath = fallbackConfig.prefabPath;
-            bundleName = fallbackConfig.bundleName;
+        if (!hitPrefabPath) {
+            if (fallbackConfig) {
+                hitPrefabPath = fallbackConfig.prefabPath;
+                bundleName = fallbackConfig.bundleName;
+            }
         }
         /** 当前命中特效预热数量 */
         const hitWarmCount = warmCount;

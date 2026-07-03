@@ -1,89 +1,112 @@
-﻿import { _decorator, Label, Sprite, UITransform } from 'cc';
+import { _decorator, Label, Node, Sprite } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
-import app from '../../app';
-import { AppEventType } from '../../appEventType';
 const { ccclass } = _decorator;
-
-interface LoadingProgressPayload {
-    /** 已完成数量 */
-    finished?: number;
-    /** 总数量 */
-    total?: number;
-}
 
 @ccclass('loadingGameWindow')
 export class LoadingGameWindow extends BaseWindow {
-    /** 是否已绑定进度监听，避免重复监听 */
-    private _hasBindProgressListener = false;
+    /** 是否已完成界面初始化 */
+    private _hasInitUi = false;
+    /** 当前进度值 */
+    private _progressValue = 0;
+    /** 假进度上限 */
+    private _fakeProgressMax = 0.9;
+    /** 假进度推进速度 */
+    private _fakeProgressSpeed = 0.35;
+    /** 进度根节点 */
+    private _progressNode: Node = null;
+    /** 进度条组件 */
+    private _progressBar: Sprite = null;
+    /** 百分比文本组件 */
+    private _progressLabel: Label = null;
 
     constructor() {
         super();
         this.views['progress'] = null;
     }
 
+    protected onLoad(): void {
+        if (this.node.active) {
+            this.initUI();
+        }
+    }
+
+    protected onDisable(): void {
+        this.unschedule(this.updateFakeProgress);
+    }
+
     public initUI(data?: any): void {
         super.initUI(data);
-        this.addListener();
-        this.updateProgressByValue(0, 1);
+        if (!this._hasInitUi) {
+            this.initProgressView();
+            this._hasInitUi = true;
+        }
+        this.startFakeProgress();
     }
 
-    public addListener() {
-        if (this._hasBindProgressListener) {
-            return;
-        }
-        this._hasBindProgressListener = true;
-        app.notification.on(AppEventType.MSG_UPDATE_LOADING_PROGRESS, this.onLoadingProgress, this);
+    /** 开始假进度 */
+    public startFakeProgress(): void {
+        this.unschedule(this.updateFakeProgress);
+        this._progressValue = 0;
+        this.updateProgressByRatio(0);
+        this.schedule(this.updateFakeProgress, 0);
     }
 
-    /** 处理外部进度事件 */
-    private onLoadingProgress(arg1?: LoadingProgressPayload | number, arg2?: number): void {
-        // 优先处理对象参数，兼容事件负载结构。
-        if (typeof arg1 === 'object' && arg1) {
-            const finished = Number(arg1.finished ?? 0);
-            const total = Number(arg1.total ?? 1);
-            this.updateProgressByValue(finished, total);
-            return;
-        }
-
-        // 兼容历史参数顺序差异：可能是 (finished, total) 或 (total, finished)。
-        const n1 = Number(arg1 ?? 0);
-        const n2 = Number(arg2 ?? 1);
-        const isTotalFirst = n1 >= n2;
-        const finished = isTotalFirst ? n2 : n1;
-        const total = isTotalFirst ? n1 : n2;
-        this.updateProgressByValue(finished, total);
+    /** 直接补满并隐藏 */
+    public completeAndHide(): void {
+        this.unschedule(this.updateFakeProgress);
+        this._progressValue = 1;
+        this.updateProgressByRatio(1);
+        this.scheduleOnce(this.hideSelf, 0.12);
     }
 
-    /** 更新进度条、进度图标和百分比文本 */
-    private updateProgressByValue(finished: number, total: number): void {
-        const progressNode = this.views['progress'];
-        if (!progressNode) {
+    /** 初始化进度条节点引用 */
+    private initProgressView(): void {
+        this._progressNode = this.views['progress'];
+        if (this._progressNode === null) {
+            throw new Error('[LoadingGameWindow] 缺少 progress 节点');
+        }
+
+        const progressBarNode = this._progressNode.getChildByName('bar');
+        if (progressBarNode === null) {
+            throw new Error('[LoadingGameWindow] progress 缺少 bar 节点');
+        }
+        this._progressBar = progressBarNode.getComponent(Sprite);
+        if (this._progressBar === null) {
+            throw new Error('[LoadingGameWindow] progress/bar 缺少 Sprite 组件');
+        }
+
+        const progressTxtNode = this._progressNode.getChildByName('txt');
+        if (progressTxtNode === null) {
+            throw new Error('[LoadingGameWindow] progress 缺少 txt 节点');
+        }
+        this._progressLabel = progressTxtNode.getComponent(Label);
+        if (this._progressLabel === null) {
+            throw new Error('[LoadingGameWindow] progress/txt 缺少 Label 组件');
+        }
+    }
+
+    /** 匀速推进假进度 */
+    private updateFakeProgress(dt: number): void {
+        const nextProgress = this._progressValue + dt * this._fakeProgressSpeed;
+        if (nextProgress >= this._fakeProgressMax) {
+            this._progressValue = this._fakeProgressMax;
+            this.updateProgressByRatio(this._progressValue);
+            this.unschedule(this.updateFakeProgress);
             return;
         }
+        this._progressValue = nextProgress;
+        this.updateProgressByRatio(this._progressValue);
+    }
 
-        const progressBar = progressNode.getChildByName('bar')?.getComponent(Sprite);
-        const progressBg = progressNode.getChildByName('barBg') || progressNode.getChildByName('bg');
-        const progressIcon = progressNode.getChildByName('icon');
-        if (!progressBar || !progressBg || !progressIcon) {
-            return;
-        }
+    /** 更新进度显示 */
+    private updateProgressByRatio(ratio: number): void {
+        const safeRatio = Math.max(0, Math.min(1, ratio));
+        this._progressBar.fillRange = safeRatio;
+        this._progressLabel.string = `${Math.round(safeRatio * 100)}%`;
+    }
 
-        const safeFinished = Number.isFinite(finished) ? Math.max(0, finished) : 0;
-        const safeTotal = Number.isFinite(total) ? Math.max(1, total) : 1;
-        const ratio = Math.max(0, Math.min(1, safeFinished / safeTotal));
-        progressBar.fillRange = ratio;
-
-        const bgTransform = progressBg.getComponent(UITransform);
-        const bgAnchorX = bgTransform?.anchorX ?? 0.5;
-        const width = bgTransform?.width || 0;
-        const iconPos = progressIcon.getPosition();
-        const leftX = progressBg.position.x - width * bgAnchorX;
-        progressIcon.setPosition(leftX + width * ratio, iconPos.y, iconPos.z);
-
-        // 更新百分比文本。
-        const label = progressNode.getChildByName('txt')?.getComponent(Label);
-        if (label) {
-            label.string = `${Math.round(ratio * 100)}%`;
-        }
+    /** 隐藏自身 */
+    private hideSelf(): void {
+        this.node.active = false;
     }
 }

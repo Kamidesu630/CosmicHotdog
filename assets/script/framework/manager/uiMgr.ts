@@ -158,7 +158,10 @@ export class UIMgr extends BaseMgr {
     ): Promise<BaseWindow> {
         const config = this.windowConfig.getWindowConfig(eventName);
         const requiredBundleNameList: string[] = [];
-        const configBundleName = (config?.bundleName || '').trim();
+        let configBundleName = '';
+        if (config) {
+            configBundleName = String(config.bundleName || '').trim();
+        }
         if (configBundleName) {
             requiredBundleNameList.push(configBundleName);
         }
@@ -250,9 +253,11 @@ export class UIMgr extends BaseMgr {
             const safeDelayMs = Math.max(0, delayMs ?? this._loadingShowDelayMs);
             this._loadingShowTimer = setTimeout(() => {
                 this._loadingShowTimer = null;
-                if (this._loadingRefCount > 0 && loadingNode) {
-                    loadingNode.active = true;
-                    this._loadingShowStartMs = Date.now();
+                if (this._loadingRefCount > 0) {
+                    if (loadingNode) {
+                        loadingNode.active = true;
+                        this._loadingShowStartMs = Date.now();
+                    }
                 }
             }, safeDelayMs);
         }
@@ -302,8 +307,10 @@ export class UIMgr extends BaseMgr {
 
         this._loadingHideTimer = setTimeout(() => {
             this._loadingHideTimer = null;
-            if (this._loadingRefCount <= 0 && loadingNode) {
-                loadingNode.active = false;
+            if (this._loadingRefCount <= 0) {
+                if (loadingNode) {
+                    loadingNode.active = false;
+                }
             }
         }, delayMs);
     }
@@ -334,7 +341,23 @@ export class UIMgr extends BaseMgr {
         const window = this.topWindowNode.getChildByName('loadingGameWindow');
         if (window) {
             window.active = true;
-            window.getComponent(LoadingGameWindow)?.initUI();
+            const loadingGameWindow = window.getComponent(LoadingGameWindow);
+            if (loadingGameWindow === null) {
+                throw new Error('[UIMgr] loadingGameWindow 节点缺少 LoadingGameWindow 组件');
+            }
+            loadingGameWindow.initUI();
+        }
+    }
+
+    /** 补满并隐藏游戏初始载入进度条界面 */
+    public completeLoadingGameWindow() {
+        const window = this.topWindowNode.getChildByName('loadingGameWindow');
+        if (window) {
+            const loadingGameWindow = window.getComponent(LoadingGameWindow);
+            if (loadingGameWindow === null) {
+                throw new Error('[UIMgr] loadingGameWindow 节点缺少 LoadingGameWindow 组件');
+            }
+            loadingGameWindow.completeAndHide();
         }
     }
 
@@ -348,20 +371,52 @@ export class UIMgr extends BaseMgr {
 
     /** 获取 topWindowNode 下的 loading 节点 */
     private getLoadingNode() {
-        return this.topWindowNode?.getChildByName('loading') || null;
+        const topWindowNode = this.topWindowNode;
+        if (topWindowNode === null) {
+            return null;
+        }
+        const loadingNode = topWindowNode.getChildByName('loading');
+        if (loadingNode === null) {
+            return null;
+        }
+        return loadingNode;
     }
 
     /** 当前场景的 windowNode 节点 */
-    public get windowNode() { return this.canvasNode?.getChildByName('windowNode'); }
+    public get windowNode() {
+        const canvasNode = this.canvasNode;
+        if (canvasNode === null) {
+            return null;
+        }
+        return canvasNode.getChildByName('windowNode');
+    }
     /** 当前场景的 topWindowNode 节点 */
-    public get topWindowNode() { return this.canvasNode?.getChildByName('topWindowNode'); }
+    public get topWindowNode() {
+        const canvasNode = this.canvasNode;
+        if (canvasNode === null) {
+            return null;
+        }
+        return canvasNode.getChildByName('topWindowNode');
+    }
 
     /** 显示常驻视图 */
-    public get residentWindowNode() { return this.windowNode?.getChildByName('residentWindowNode'); }
+    public get residentWindowNode() {
+        const windowNode = this.windowNode;
+        if (windowNode === null) {
+            return null;
+        }
+        return windowNode.getChildByName('residentWindowNode');
+    }
     /** 当前场景的 canvas 节点 */
     private get canvasNode() { return director.getScene()!.getChildByName('Canvas'); }
     /** persistRoot 节点下的 Canvas 节点，常驻节点 */
-    private get persistCanvasNode() { return director.getScene()!.getChildByName('persistRootNode')?.getChildByName('Canvas'); }
+    private get persistCanvasNode() {
+        const persistRootNode = director.getScene()!.getChildByName('persistRootNode');
+        if (persistRootNode === null) {
+            return null;
+        }
+        return persistRootNode.getChildByName('Canvas');
+    }
 }
 
 

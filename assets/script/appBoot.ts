@@ -48,20 +48,21 @@ export class AppBoot extends BaseSceneBoot {
         /** 启动阶段初始化玩家当前可用词条池 */
         app.heroDataSystem.initializeAvailableEntryPool();
 
-        this.initInteract();
+        await this.initInteract();
+        app.uiMgr.completeLoadingGameWindow();
     }
 
     //加载完成时执行
     onLoadComplete(assets:any):any{}
 
     /**初始化游戏交互内容*/
-    initInteract(){
-        this.showMainView();
+    async initInteract(){
+        await this.showMainView();
     }
 
     /**显示主页面 */
-    showMainView(){
+    async showMainView(){
         this.GameUiController = this.gameView.addComponent(GameView);
-        this.GameUiController.initUI();
+        await this.GameUiController.initUI();
     }
 }
