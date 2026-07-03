@@ -23,7 +23,7 @@ const { ccclass } = _decorator;
  *
  * 当前职责拆分
  * - `HeroMove`：只负责摇杆输入、实际位移、朝向翻转，并输出 `isMoving` 这一移动事实；
- * - `HeroAnimation`：只负责播放 Spine 动画，并根据当前速度同步跑动/攻击动画速度；
+ * - `HeroAnimation`：负责播放骨骼或动画剪辑，并维护对应的暂停/完成回调；
  * - `HeroController`：统一决定当前应播放的英雄状态动画，并维护技能注册状态与攻击动画锁。
  *
  * 状态控制规则

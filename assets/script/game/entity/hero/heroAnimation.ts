@@ -1,4 +1,4 @@
-import { _decorator, Node, sp } from 'cc';
+import { _decorator, Animation, AnimationState, Node, sp } from 'cc';
 import { HeroController } from './heroController';
 import { HeroStats } from './heroStats';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -33,6 +33,18 @@ export class HeroAnimation extends BaseWindow {
     /** spine动画组件 */
     private _animationComponent: sp.Skeleton;
 
+    /** 动画剪辑组件 */
+    private _clipAnimation: Animation = null;
+
+    /** 是否启用动画剪辑驱动 */
+    private _useClipAnimation: boolean = false;
+
+    /** 一次性动画完成后的回调动作名 */
+    private _finishedAnimationName: string = '';
+
+    /** 是否已注册动画完成监听 */
+    private _hasBindFinishedListener: boolean = false;
+
     /** 英雄数值脚本 */
     public heroStatsScript: HeroStats = null;
 
@@ -54,12 +66,22 @@ export class HeroAnimation extends BaseWindow {
         this.addListener();
     }
     public addListener(){
-        this._animationComponent = this.node.getComponent(sp.Skeleton)!;
+        this._useClipAnimation = this.heroStatsScript.heroData.useFrameAnimation;
+        if (this._useClipAnimation) {
+            this._clipAnimation = this.node.getComponent(Animation);
+            
+            this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
+            this._animationComponent = null;
+        } else {
+            this._animationComponent = this.node.getComponent(sp.Skeleton);
+
+            this._animationComponent.setCompleteListener(null);
+            this._clipAnimation = null;
+        }
         this._isPaused = !app.commonModel.gameStatus;
         this._resumeTimeScale = 1;
-        this._animationComponent.setCompleteListener((entry) => {
-            this.onAnimationComplete(entry);
-        });
+        this._finishedAnimationName = '';
+        this._hasBindFinishedListener = false;
         app.notification.on(AppEventType.GAME_PAUSE, this.pauseAnimation, this);
         app.notification.on(AppEventType.GAME_START, this.resumeAnimation, this);
         this._syncAnimationTimeScale();
@@ -67,35 +89,31 @@ export class HeroAnimation extends BaseWindow {
 
     /** 播放待机动画 */
     public playIdleAnimation() {
-        this._animationComponent.setAnimation(1, this.ANIM_IDLE, true);
-        this._resumeTimeScale = 1;
-        this._syncAnimationTimeScale();
+        this.playLoopAnimation(this.ANIM_IDLE, 1);
     }
 
     /** 播放跑动动画 */
     public playRunAnimation() {
-        this._animationComponent.setAnimation(1, this.ANIM_RUN, true);
-        this._resumeTimeScale = this._buildMoveAnimationTimeScale();
-        this._syncAnimationTimeScale();
+        this.playLoopAnimation(this.ANIM_RUN, this._buildMoveAnimationTimeScale());
     }
 
     /** 播放站立攻击动画 */
     public playAttackAnimation() {
-        this._animationComponent.setAnimation(1, this.ANIM_ATTACK, false);
-        this._resumeTimeScale = this._buildAttackAnimationTimeScale();
-        this._syncAnimationTimeScale();
+        this.playOnceAnimation(this.ANIM_ATTACK, this._buildAttackAnimationTimeScale());
     }
 
     /** 播放跑步攻击动画 */
     public playRunShootAnimation(){
-        this._animationComponent.setAnimation(1, this.ANIM_RUN_ATTACK, false);
-        this._resumeTimeScale = this._buildAttackAnimationTimeScale();
-        this._syncAnimationTimeScale();
+        this.playOnceAnimation(this.ANIM_RUN_ATTACK, this._buildAttackAnimationTimeScale());
     }
 
     /**暂停动画*/
     public pauseAnimation() {
         this._isPaused = true;
+        if (this._useClipAnimation) {
+            this._clipAnimation.pause();
+            return;
+        }
         if (this._animationComponent.timeScale > 0) {
             this._resumeTimeScale = this._animationComponent.timeScale;
         }
@@ -105,11 +123,18 @@ export class HeroAnimation extends BaseWindow {
     /**播放动画*/
     public resumeAnimation() {
         this._isPaused = false;
+        if (this._useClipAnimation) {
+            this._clipAnimation.resume();
+            return;
+        }
         this._animationComponent.timeScale = this._resumeTimeScale;
     }
 
     /** 同步跑动动画速度 */
     public syncMoveAnimationSpeed() {
+        if (this._useClipAnimation) {
+            return;
+        }
         const entry = this._animationComponent.getCurrent(1);
         if (!entry) {
             return;
@@ -128,28 +153,16 @@ export class HeroAnimation extends BaseWindow {
         this._syncAnimationTimeScale();
     }
 
-    /** 攻击动画播放完成后解除攻击锁 */
-    private onAnimationComplete(entry: sp.spine.TrackEntry) {
-        if (entry.trackIndex !== 1) {
-            return;
-        }
-
-        const animation = entry.animation;
-        if (!animation) {
-            return;
-        }
-
-        const animationName = animation.name;
-        if (animationName !== this.ANIM_ATTACK && animationName !== this.ANIM_RUN_ATTACK) {
-            return;
-        }
-
-        const heroController = app.combatData.heroData.node.getComponent(HeroController);
-        heroController.unlockAttackAnimation();
-    }
-
-    /** 同步当前暂停状态到 spine 播放速度 */
+    /** 同步当前暂停状态到动画播放速度 */
     private _syncAnimationTimeScale() {
+        if (this._useClipAnimation) {
+            if (this._isPaused) {
+                this._clipAnimation.pause();
+                return;
+            }
+            this._clipAnimation.resume();
+            return;
+        }
         if (this._isPaused) {
             this._animationComponent.timeScale = 0;
             return;
@@ -160,9 +173,6 @@ export class HeroAnimation extends BaseWindow {
     /** 按当前移动速度构建跑动动画倍率 */
     private _buildMoveAnimationTimeScale() {
         const baseSpeed = this.heroStatsScript.baseSpeed;
-        if (baseSpeed <= 0) {
-            throw new Error('[HeroAnimation] 基础移动速度必须大于0');
-        }
 
         return this.heroStatsScript.speed / baseSpeed;
     }
@@ -170,11 +180,88 @@ export class HeroAnimation extends BaseWindow {
     /** 按基础攻击动画时长构建攻击动画倍率 */
     private _buildAttackAnimationTimeScale() {
         const baseAttackAnim = this.heroStatsScript.baseAttackAnim;
-        if (baseAttackAnim <= 0) {
-            throw new Error('[HeroAnimation] 基础攻击动画时长必须大于0');
-        }
 
         return 1 / baseAttackAnim;
+    }
+
+    /** 播放循环动画 */
+    private playLoopAnimation(animationName: string, timeScale: number) {
+        this.clearFinishedAnimationName();
+        if (this._useClipAnimation) {
+            this.playClipAnimation(animationName);
+            this._syncAnimationTimeScale();
+            return;
+        }
+        this._resumeTimeScale = timeScale;
+        this._animationComponent.setAnimation(1, animationName, true);
+        this._syncAnimationTimeScale();
+    }
+
+    /** 播放一次性动画 */
+    private playOnceAnimation(animationName: string, timeScale: number) {
+        this._finishedAnimationName = animationName;
+        if (this._useClipAnimation) {
+            if (!this._hasBindFinishedListener) {
+                this._clipAnimation.on(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
+                this._hasBindFinishedListener = true;
+            }
+            this.playClipAnimation(animationName);
+            this._syncAnimationTimeScale();
+            return;
+        }
+        this._resumeTimeScale = timeScale;
+        this._animationComponent.setAnimation(1, animationName, false);
+        this._animationComponent.setCompleteListener(this.onSpineAnimationFinished.bind(this));
+        this._syncAnimationTimeScale();
+    }
+
+    /** 播放动画剪辑 */
+    private playClipAnimation(animationName: string) {
+        const animationState = this._clipAnimation.getState(animationName);
+        if (animationState === null) {
+            throw new Error(`[HeroAnimation] heroAnim 节点缺少动画剪辑: clip=${animationName}`);
+        }
+        this._clipAnimation.play(animationName);
+    }
+
+    /** spine 动画完成回调 */
+    private onSpineAnimationFinished(entry: sp.spine.TrackEntry) {
+        if (entry.trackIndex !== 1) {
+            return;
+        }
+
+        const animation = entry.animation;
+        if (!animation) {
+            return;
+        }
+        if (animation.name !== this._finishedAnimationName) {
+            return;
+        }
+        this.clearFinishedAnimationName();
+        this.unlockHeroAttackAnimation();
+    }
+
+    /** 动画剪辑完成回调 */
+    private onClipAnimationFinished(type: Animation.EventType, state: AnimationState) {
+        if (state.name !== this._finishedAnimationName) {
+            return;
+        }
+        this.clearFinishedAnimationName();
+        this.unlockHeroAttackAnimation();
+    }
+
+    /** 清理一次性动画名 */
+    private clearFinishedAnimationName() {
+        this._finishedAnimationName = '';
+        if (!this._useClipAnimation) {
+            this._animationComponent.setCompleteListener(null);
+        }
+    }
+
+    /** 解除英雄攻击动画锁 */
+    private unlockHeroAttackAnimation() {
+        const heroController = app.combatData.heroData.node.getComponent(HeroController);
+        heroController.unlockAttackAnimation();
     }
 
 }

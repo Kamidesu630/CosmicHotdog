@@ -30,6 +30,8 @@ interface HeroRow {
     pickupRadius: number;
     /** 基础攻击动画速度 */
     baseAttackAnim: number;
+    /** 是否启用动画剪辑驱动 */
+    animation?: boolean;
     /** 使用技能编号列表 */
     useSkill?: number[];
 }
@@ -96,6 +98,8 @@ export interface HeroRuntime {
     maxLevel: number;
     /** 基础攻击动画速度 */
     baseAttackAnim: number;
+    /** 是否启用动画剪辑驱动 */
+    useFrameAnimation: boolean;
 }
 
 export class HeroRuntimeData {
@@ -324,6 +328,7 @@ export class HeroRuntimeData {
                 health: Number(heroRow.health),
                 armor: Number(heroRow.armor),
                 baseAttackAnim: Number(heroRow.baseAttackAnim),
+                useFrameAnimation: heroRow.animation === true,
                 useSkillList: this.readUseSkillIdList(heroRow, 'heroData', heroRowKey),
                 pickupRadius: Number(heroRow.pickupRadius),
                 expGroupId: expGroupId,
