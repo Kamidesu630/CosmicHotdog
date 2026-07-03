@@ -1,4 +1,5 @@
 import { _decorator, CCFloat } from 'cc';
+import app from '../../../../../app';
 import { BaseSkillConfig, BattleSkillCastMode } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
@@ -53,6 +54,20 @@ export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
                 return false;
             }
             cooldownProgress += deltaSeconds / currentCooldownSeconds;
+        }
+        return true;
+    }
+
+    /** 等待游戏进入运行状态 */
+    protected async waitForGameRunning(isAutoCastActive: () => boolean) {
+        while (!app.commonModel.gameStatus) {
+            if (!isAutoCastActive()) {
+                return false;
+            }
+            const hasWaitCompleted = await this.waitForSeconds(AUTO_SKILL_COOLDOWN_STEP);
+            if (!hasWaitCompleted) {
+                return false;
+            }
         }
         return true;
     }

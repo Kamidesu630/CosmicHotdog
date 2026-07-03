@@ -301,6 +301,10 @@ export class RabbitGun extends BaseAutoSkillConfig {
     /** 自动释放循环 */
     private async runAutoCastLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
         while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            const hasGameStarted = await this.waitForGameRunning(() => this.isAutoCastLoopActive(skillSource, loopVersion));
+            if (!hasGameStarted) {
+                return;
+            }
             this._castResult.centerNode = skillSource.casterNode;
             this._castResult.targetNode = null;
             this._castResult.targetWorldPosition.set(0, 0, 0);

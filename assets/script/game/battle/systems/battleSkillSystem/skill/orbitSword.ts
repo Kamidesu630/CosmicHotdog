@@ -280,6 +280,10 @@ export class OrbitSword extends BaseAutoSkillConfig {
     /** 自动释放循环 */
     private async runAutoCastLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
         while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            const hasGameStarted = await this.waitForGameRunning(() => this.isAutoCastLoopActive(skillSource, loopVersion));
+            if (!hasGameStarted) {
+                return;
+            }
             this._autoCastResult.centerNode = skillSource.casterNode;
             this._autoCastResult.targetNode = null;
             this._autoCastResult.targetWorldPosition.set(0, 0, 0);

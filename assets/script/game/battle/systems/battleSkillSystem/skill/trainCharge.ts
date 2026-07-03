@@ -241,6 +241,10 @@ export class TrainCharge extends BaseAutoSkillConfig {
     /** 自动释放循环 */
     private async runAutoCastLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
         while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            const hasGameStarted = await this.waitForGameRunning(() => this.isAutoCastLoopActive(skillSource, loopVersion));
+            if (!hasGameStarted) {
+                return;
+            }
             const castResult = this.buildAutoCastResult(skillSource);
             await this.cast(skillSource, castResult);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {

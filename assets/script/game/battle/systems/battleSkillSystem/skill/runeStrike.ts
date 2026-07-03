@@ -197,6 +197,10 @@ export class RuneStrike extends BaseAutoSkillConfig {
     /** 执行自动释放循环 */
     private async runAutoCastLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
         while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            const hasGameStarted = await this.waitForGameRunning(() => this.isAutoCastLoopActive(skillSource, loopVersion));
+            if (!hasGameStarted) {
+                return;
+            }
             await this.castSingleCycle(skillSource);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
                 return;
