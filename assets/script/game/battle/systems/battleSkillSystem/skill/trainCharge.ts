@@ -183,14 +183,19 @@ export class TrainCharge extends BaseAutoSkillConfig {
         }
         /** 当前属性脚本 */
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        /** 当前最终命中长度 */
+        const finalHitLength = this.buildHitLength(skillSource, attributeStats);
+        /** 当前最终命中宽度 */
+        const finalHitWidth = this.buildHitWidth(skillSource, attributeStats);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = TRAIN_HIT_EFFECT_POOL_KEY;
-        bulletScript.flySpeed = this.buildProjectileFlySpeed();
-        bulletScript.flyDistance = this.buildHitLength(skillSource, attributeStats);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed(projectileResult);
+        bulletScript.flyDistance = finalHitLength;
         bulletScript.hitRadius = 20;
         bulletScript.damageRange = 0;
-        bulletScript.skillHitLength = this.buildHitLength(skillSource, attributeStats);
-        bulletScript.skillHitWidth = this.buildHitWidth(skillSource, attributeStats);
+        bulletScript.skillHitLength = finalHitLength;
+        bulletScript.skillHitWidth = finalHitWidth;
+        bulletScript.projectileVisualScale = this.buildTrainProjectileVisualScale(finalHitLength, finalHitWidth);
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource, attributeStats);
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
@@ -346,8 +351,30 @@ export class TrainCharge extends BaseAutoSkillConfig {
     }
 
     /** 构建弹丸飞行速度 */
-    private buildProjectileFlySpeed() {
-        return TRAIN_PROJECTILE_FLY_SPEED;
+    private buildProjectileFlySpeed(projectileResult: BattleSkillScriptProjectileResult) {
+        return this.buildProjectileFlySpeedByDuration(
+            projectileResult.spawnWorldPosition,
+            projectileResult.landingWorldPosition,
+            TRAIN_PROJECTILE_FLY_SPEED,
+        );
+    }
+
+    /** 构建列车表现缩放 */
+    private buildTrainProjectileVisualScale(finalHitLength: number, finalHitWidth: number) {
+        if (!this.shouldUseProjectileEffectScale()) {
+            return 1;
+        }
+        const baseHitLength = this.configHitLength;
+        if (baseHitLength <= 0) {
+            throw new Error(`[TrainCharge] 基础碰撞长度必须大于0: hitLength=${baseHitLength}`);
+        }
+        const baseHitWidth = this.configHitWidth;
+        if (baseHitWidth <= 0) {
+            throw new Error(`[TrainCharge] 基础碰撞宽度必须大于0: hitWidth=${baseHitWidth}`);
+        }
+        const lengthScale = finalHitLength / baseHitLength;
+        const widthScale = finalHitWidth / baseHitWidth;
+        return (lengthScale + widthScale) * 0.5;
     }
 
     /** 构建伤害效果列表 */

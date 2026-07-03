@@ -81,6 +81,24 @@ export class RabbitGun extends BaseAutoSkillConfig {
     })
     public configMinRadius: number = 30;
 
+    /** 是否启用扇形区域特效比例缩放 */
+    @property({
+        displayName: '扇形特效比例缩放',
+        tooltip: '勾选后，按最终扇形半径与特效原始半径的比例缩放持续喷射特效根节点',
+    })
+    public configEnableSectorEffectScale: boolean = false;
+
+    /** 扇形特效原始半径 */
+    @property({
+        type: CCFloat,
+        displayName: '扇形特效原始半径',
+        tooltip: '持续喷射扇形特效在未缩放时覆盖的原始半径',
+        visible(this: RabbitGun) {
+            return this.configEnableSectorEffectScale;
+        },
+    })
+    public configSectorEffectBaseRadius: number = 225;
+
     /** 火焰特效预制体缓存 */
 
     /** 施法者世界坐标缓存 */
@@ -178,6 +196,8 @@ export class RabbitGun extends BaseAutoSkillConfig {
             radiusByLevel: this.configRadiusByLevel.slice(),
             angle: this.configAngle,
             minRadius: this.configMinRadius,
+            enableSectorEffectScale: this.configEnableSectorEffectScale,
+            sectorEffectBaseRadius: this.configSectorEffectBaseRadius,
         };
     }
 
@@ -207,8 +227,14 @@ export class RabbitGun extends BaseAutoSkillConfig {
         const minRadius = this.buildMinRadius(
             this.configMinRadius,
         );
+        /** 最终命中半径 */
+        const finalHitRadius = this.buildHitRadius(
+            skillSource,
+            attributeStats,
+            this.readLevelNumberConfigValue(this.configRadiusByLevel, skillSource.skillLevel, 'radiusByLevel'),
+        );
         /** 特效节点 */
-        const effectNode = await this.createEffectNode(skillSource);
+        const effectNode = await this.createEffectNode(skillSource, finalHitRadius);
         /** 特效挂点节点 */
         const effectRootNode = app.combatData.heroData.effectNode;
         /** 已累计持续时间 */
@@ -448,7 +474,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
     }
 
     /** 创建火焰特效节点 */
-    private async createEffectNode(skillSource: BattleSkillSourceRuntime) {
+    private async createEffectNode(skillSource: BattleSkillSourceRuntime, finalHitRadius: number) {
         /** 火焰特效预制体 */
         const effectPrefab = skillSource.skillPreview['sustainEffectPrefab'] as Prefab | null;
         if (effectPrefab === null) {
@@ -464,10 +490,26 @@ export class RabbitGun extends BaseAutoSkillConfig {
         const effectNode = instantiate(effectPrefab);
         effectNode.parent = app.combatData.worldRoot.effectRoot;
         effectNode.active = true;
-        effectNode.setScale(1, 1, 1);
+        const effectScale = this.buildSectorEffectScale(finalHitRadius);
+        effectNode.setScale(effectScale, effectScale, effectScale);
         this.syncEffectWorldPosition(effectNode, effectRootNode);
         this.playEffectAnimation(effectNode);
         return effectNode;
+    }
+
+    /** 构建扇形区域特效缩放 */
+    private buildSectorEffectScale(finalHitRadius: number) {
+        if (!this.configEnableSectorEffectScale) {
+            return 1;
+        }
+        if (finalHitRadius <= 0) {
+            throw new Error(`[RabbitGun] 扇形最终命中半径必须大于0: radius=${finalHitRadius}`);
+        }
+        const baseRadius = this.configSectorEffectBaseRadius;
+        if (baseRadius <= 0) {
+            throw new Error(`[RabbitGun] 扇形特效原始半径必须大于0: radius=${baseRadius}`);
+        }
+        return finalHitRadius / baseRadius;
     }
 
     /** 刷新火焰特效朝向 */

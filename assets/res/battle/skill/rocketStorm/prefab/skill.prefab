@@ -124,6 +124,11 @@
       65
     ],
     "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": false,
+    "configExplosionEffectBasePixelDiameter": 100,
+    "configProjectileBasePixelDiameter": 90,
+    "configEnableProjectileDurationSpeed": false,
+    "configProjectileFlyDuration": 0.5,
     "configSearchRange": 600,
     "configDroneEffectPrefab": {
       "__uuid__": "724e4aff-59f2-49e1-99eb-ec1b9c1d37ab",

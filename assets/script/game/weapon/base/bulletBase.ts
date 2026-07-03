@@ -46,6 +46,12 @@ export class bulletBase extends BaseWindow {
     /** 范围伤害半径 */
     public damageRange: number = 0;
 
+    /** 弹丸根节点缩放 */
+    public projectileVisualScale: number = 1;
+
+    /** 命中特效根节点缩放 */
+    public hitEffectScale: number = 1;
+
     /** 技能 rect 命中最终长度快照，0 表示沿用命中配置 */
     public skillHitLength: number = 0;
 
@@ -227,6 +233,7 @@ export class bulletBase extends BaseWindow {
             this.hitEffectKey,
             app.combatData.worldRoot.effectRoot,
             hitEffectWorldPosition,
+            this.hitEffectScale,
         );
     }
 }

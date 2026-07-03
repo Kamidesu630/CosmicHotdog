@@ -124,6 +124,11 @@
       120
     ],
     "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": false,
+    "configExplosionEffectBasePixelDiameter": 150,
+    "configProjectileBasePixelDiameter": 75,
+    "configEnableProjectileDurationSpeed": false,
+    "configProjectileFlyDuration": 0.5,
     "configSearchRange": 400,
     "configSustainEffectPrefab": {
       "__uuid__": "338f3f08-5e48-4232-81bc-3f190a0cd151",
@@ -150,6 +155,8 @@
     ],
     "configAngle": 60,
     "configMinRadius": 30,
+    "configEnableSectorEffectScale": true,
+    "configSectorEffectBaseRadius": 200,
     "_id": ""
   },
   {

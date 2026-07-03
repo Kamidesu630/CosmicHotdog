@@ -65,12 +65,15 @@ export class PiercingBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
+        this.projectileVisualScale = 1;
+        this.hitEffectScale = 1;
 
         if (!this.isInit) {
             this.flyAnim = this.views['fly'].getComponent(Animation);
             this.isInit = true;
         }
 
+        this.node.setScale(1, 1, 1);
         this.views['fly'].active = false;
         this._syncBulletAnimationPauseState();
     }
@@ -91,6 +94,7 @@ export class PiercingBullet extends bulletBase {
         this._hitUnitIdSet.clear();
         this.node.getWorldPosition(this._previousWorldPosition);
         this._applySkillHitProfileIfNeeded();
+        this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['fly'].active = true;
         if(this.flyAnim){
             this.flyAnim.play();

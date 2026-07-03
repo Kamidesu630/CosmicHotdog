@@ -163,6 +163,53 @@ export abstract class BaseSkillConfig extends BaseWindow {
     })
     public configEffectiveDamageRangeScaleBase: number = 1;
 
+    /** 是否启用子弹特效比例缩放 */
+    @property({
+        displayName: '子弹特效比例缩放',
+        tooltip: '勾选后，按最终命中直径与爆炸直径自动缩放弹丸根节点和命中特效根节点',
+    })
+    public configEnableProjectileEffectScale: boolean = false;
+
+    /** 爆炸特效原始像素直径 */
+    @property({
+        type: CCFloat,
+        displayName: '爆炸特效原始像素直径',
+        tooltip: '命中特效资源在未缩放时的原始直径像素值',
+        visible(this: BaseSkillConfig) {
+            return this.configEnableProjectileEffectScale;
+        },
+    })
+    public configExplosionEffectBasePixelDiameter: number = 150;
+
+    /** 弹丸原始像素直径 */
+    @property({
+        type: CCFloat,
+        displayName: '弹丸原始像素直径',
+        tooltip: '弹丸资源在未缩放时的原始直径像素值',
+        visible(this: BaseSkillConfig) {
+            return this.configEnableProjectileEffectScale;
+        },
+    })
+    public configProjectileBasePixelDiameter: number = 75;
+
+    /** 是否按飞行时长计算速度 */
+    @property({
+        displayName: '子弹飞行速度自定义',
+        tooltip: '勾选后不直接使用速度配置，而是按起点到终点距离和飞行时长反推最终飞行速度',
+    })
+    public configEnableProjectileDurationSpeed: boolean = false;
+
+    /** 子弹飞行时长 */
+    @property({
+        type: CCFloat,
+        displayName: '子弹飞行时长',
+        tooltip: '仅在开启子弹飞行速度自定义后生效，表示从起点飞到终点期望耗时',
+        visible(this: BaseSkillConfig) {
+            return this.configEnableProjectileDurationSpeed;
+        },
+    })
+    public configProjectileFlyDuration: number = 0.5;
+
     /** 预制体配置快照缓存 */
     private _prefabConfigPreviewCache: BattleSkillPrefabConfigPreview | null = null;
 
@@ -351,6 +398,11 @@ export abstract class BaseSkillConfig extends BaseWindow {
             preview['damageByLevel'] = this.configDamageByLevel.slice();
         }
         preview['effectiveDamageRangeScaleBase'] = this.configEffectiveDamageRangeScaleBase;
+        preview['enableProjectileEffectScale'] = this.configEnableProjectileEffectScale;
+        preview['explosionEffectBasePixelDiameter'] = this.configExplosionEffectBasePixelDiameter;
+        preview['projectileBasePixelDiameter'] = this.configProjectileBasePixelDiameter;
+        preview['enableProjectileDurationSpeed'] = this.configEnableProjectileDurationSpeed;
+        preview['projectileFlyDuration'] = this.configProjectileFlyDuration;
         return preview;
     }
 
@@ -366,6 +418,69 @@ export abstract class BaseSkillConfig extends BaseWindow {
             throw new Error(`[BaseSkillConfig] 技能配置字段不是数字: field=${fieldName}, skillLevel=${skillLevel}, value=${levelValue[levelIndex]}`);
         }
         return value;
+    }
+
+    /** 是否启用子弹特效比例缩放 */
+    protected shouldUseProjectileEffectScale() {
+        return this.configEnableProjectileEffectScale;
+    }
+
+    /** 是否启用按飞行时长反推速度 */
+    protected shouldUseProjectileDurationSpeed() {
+        return this.configEnableProjectileDurationSpeed;
+    }
+
+    /** 构建弹丸根节点缩放 */
+    protected buildProjectileVisualScale(finalHitRadius: number) {
+        if (!this.shouldUseProjectileEffectScale()) {
+            return 1;
+        }
+        if (finalHitRadius <= 0) {
+            throw new Error(`[BaseSkillConfig] 弹丸命中半径必须大于0: radius=${finalHitRadius}`);
+        }
+        const basePixelDiameter = this.configProjectileBasePixelDiameter;
+        if (basePixelDiameter <= 0) {
+            throw new Error(`[BaseSkillConfig] 弹丸原始像素直径必须大于0: diameter=${basePixelDiameter}`);
+        }
+        return finalHitRadius * 2 / basePixelDiameter;
+    }
+
+    /** 构建命中特效根节点缩放 */
+    protected buildExplosionEffectScale(finalExplosionRadius: number) {
+        if (!this.shouldUseProjectileEffectScale()) {
+            return 1;
+        }
+        if (finalExplosionRadius <= 0) {
+            throw new Error(`[BaseSkillConfig] 爆炸半径必须大于0: radius=${finalExplosionRadius}`);
+        }
+        const basePixelDiameter = this.configExplosionEffectBasePixelDiameter;
+        if (basePixelDiameter <= 0) {
+            throw new Error(`[BaseSkillConfig] 爆炸特效原始像素直径必须大于0: diameter=${basePixelDiameter}`);
+        }
+        return finalExplosionRadius * 2 / basePixelDiameter;
+    }
+
+    /** 按起点终点距离和飞行时长反推飞行速度 */
+    protected buildProjectileFlySpeedByDuration(
+        startWorldPosition: Vec3,
+        endWorldPosition: Vec3,
+        defaultFlySpeed: number,
+    ) {
+        if (!this.shouldUseProjectileDurationSpeed()) {
+            return defaultFlySpeed;
+        }
+        if (defaultFlySpeed <= 0) {
+            throw new Error(`[BaseSkillConfig] 默认飞行速度必须大于0: speed=${defaultFlySpeed}`);
+        }
+        const flyDuration = this.configProjectileFlyDuration;
+        if (flyDuration <= 0) {
+            throw new Error(`[BaseSkillConfig] 子弹飞行时长必须大于0: duration=${flyDuration}`);
+        }
+        const distance = Vec3.distance(startWorldPosition, endWorldPosition);
+        if (distance <= 0) {
+            return defaultFlySpeed;
+        }
+        return distance / flyDuration;
     }
 
     protected onDestroy() {

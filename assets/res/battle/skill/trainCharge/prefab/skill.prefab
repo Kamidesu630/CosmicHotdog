@@ -123,6 +123,11 @@
       850
     ],
     "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": true,
+    "configExplosionEffectBasePixelDiameter": 100,
+    "configProjectileBasePixelDiameter": 100,
+    "configEnableProjectileDurationSpeed": false,
+    "configProjectileFlyDuration": 0.5,
     "configSearchRange": 500,
     "configTrainEffectPrefab": {
       "__uuid__": "80957978-cb23-465a-bc65-78f02160a0ff",

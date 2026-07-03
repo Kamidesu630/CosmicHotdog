@@ -124,6 +124,11 @@
       140
     ],
     "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": false,
+    "configExplosionEffectBasePixelDiameter": 64,
+    "configProjectileBasePixelDiameter": 15,
+    "configEnableProjectileDurationSpeed": false,
+    "configProjectileFlyDuration": 0.5,
     "configSearchRange": 400,
     "configProjectilePrefab": {
       "__uuid__": "726cd1f1-b9a1-497e-875e-04c599e61904",

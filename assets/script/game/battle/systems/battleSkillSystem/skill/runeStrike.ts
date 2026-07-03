@@ -367,15 +367,18 @@ export class RuneStrike extends BaseAutoSkillConfig {
         bulletNode.angle = Math.atan2(this._lockedDirection.y, this._lockedDirection.x) * 180 / Math.PI;
 
         const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
-        bulletScript.poolKey = projectilePoolKey;
-        bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
-        bulletScript.hitRadius = this.buildFinalProjectileHitRadius(
+        /** 当前最终命中半径 */
+        const finalHitRadius = this.buildFinalProjectileHitRadius(
             skillSource,
             attributeStats,
             this.configProjectileHitRadius,
         );
+        bulletScript.poolKey = projectilePoolKey;
+        bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
+        bulletScript.hitRadius = finalHitRadius;
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
+        bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
         bulletScript.shouldDealDamage = shouldDealDamage;
         bulletScript.waveImpactRuntime = waveImpactRuntime;
         bulletScript.skillEffectList = null;

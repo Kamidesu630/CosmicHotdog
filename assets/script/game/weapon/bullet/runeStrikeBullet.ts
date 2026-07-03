@@ -69,12 +69,15 @@ export class RuneStrikeBullet extends bulletBase {
         this.hitEffectKey = '';
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
+        this.projectileVisualScale = 1;
+        this.hitEffectScale = 1;
 
         if (!this.isInit) {
             this.flyAnim = this.views['fly'].getComponent(Animation);
             this.isInit = true;
         }
 
+        this.node.setScale(1, 1, 1);
         this.views['fly'].active = false;
         this._syncBulletAnimationPauseState();
     }
@@ -90,6 +93,7 @@ export class RuneStrikeBullet extends bulletBase {
         this._isEnding = false;
         this._isFlying = true;
         this.campId = campId;
+        this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['fly'].active = true;
         if (this.flyAnim !== null) {
             this.flyAnim.play();

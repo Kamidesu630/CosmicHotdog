@@ -182,12 +182,18 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
 
         const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        /** 当前最终沿途命中半径 */
+        const finalTouchHitRadius = this.buildTouchHitRadius(skillSource, attributeStats);
+        /** 当前最终爆炸半径 */
+        const finalExplosionRadius = this.buildExplosionRadius(skillSource, attributeStats);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
-        bulletScript.flySpeed = this.configFlySpeed;
+        bulletScript.flySpeed = this.buildFinalFlySpeed(projectileResult);
         bulletScript.flyDistance = this.configFlyDistance;
-        bulletScript.hitRadius = this.buildTouchHitRadius(skillSource, attributeStats);
-        bulletScript.damageRange = this.buildExplosionRadius(skillSource, attributeStats);
+        bulletScript.hitRadius = finalTouchHitRadius;
+        bulletScript.damageRange = finalExplosionRadius;
+        bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalTouchHitRadius);
+        bulletScript.hitEffectScale = this.buildExplosionEffectScale(finalExplosionRadius);
         bulletScript.explodeOnTouchTarget = true;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource);
@@ -254,6 +260,19 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
             throw new Error(`[ExplodeProjectile] 爆炸半径必须大于0: radius=${explosionRadius}`);
         }
         return attributeStats.buildSkillRangeValue(explosionRadius, this.buildAttributeSkillPreview());
+    }
+
+    /** 构建最终飞行速度 */
+    private buildFinalFlySpeed(projectileResult: BattleSkillScriptProjectileResult) {
+        const flySpeed = this.configFlySpeed;
+        if (flySpeed <= 0) {
+            throw new Error(`[ExplodeProjectile] 飞行速度必须大于0: speed=${flySpeed}`);
+        }
+        return this.buildProjectileFlySpeedByDuration(
+            projectileResult.spawnWorldPosition,
+            projectileResult.landingWorldPosition,
+            flySpeed,
+        );
     }
 
     /** 构建供属性系统使用的最小技能预览 */

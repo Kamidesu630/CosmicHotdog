@@ -114,6 +114,11 @@
       5000
     ],
     "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": true,
+    "configExplosionEffectBasePixelDiameter": 150,
+    "configProjectileBasePixelDiameter": 75,
+    "configEnableProjectileDurationSpeed": true,
+    "configProjectileFlyDuration": 1,
     "configIndicatorShape": "rect",
     "configIndicatorRectLength": 900,
     "configIndicatorRectWidth": 50,

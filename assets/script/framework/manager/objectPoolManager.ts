@@ -261,8 +261,9 @@ export class ObjectPoolManager extends Component {
      * - 播放节点及其子节点上的全部 Animation 默认动画
      * - 以最长动画时长为准，在播放结束后统一回收节点
      */
-    public async spawnEffectAndRecycle(key: PoolItemKey, parent?: Node, position?: Vec3) {
+    public async spawnEffectAndRecycle(key: PoolItemKey, parent?: Node, position?: Vec3, scale: number = 1) {
         const node = await this.spawnAndInit(key, undefined, parent, position);
+        node.setScale(scale, scale, scale);
         const longestDuration = this._playAllDefaultAnimations(node);
         const recycleToken = this._createAutoRecycleToken(node);
         this.scheduleOnce(() => {

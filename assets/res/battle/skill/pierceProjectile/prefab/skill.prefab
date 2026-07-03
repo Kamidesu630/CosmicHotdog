@@ -99,13 +99,29 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 2,
-    "configSkillName": "贯穿攻击",
-    "configIconPath": "icon/icon_common_skill_1",
     "configDesc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。",
-    "configIsUpgrade": false,
-    "configCastMode": 1,
-    "configBundleName": "common",
+    "configAffectedAttrIdList": [
+      1001
+    ],
+    "configAffectedEntryIdList": [
+      1
+    ],
+    "configCooldownByLevel": [
+      7
+    ],
+    "configDamageByLevel": [
+      100
+    ],
+    "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": true,
+    "configExplosionEffectBasePixelDiameter": 100,
+    "configProjectileBasePixelDiameter": 100,
+    "configEnableProjectileDurationSpeed": true,
+    "configProjectileFlyDuration": 2,
+    "configIndicatorShape": "rect",
+    "configIndicatorRectLength": 600,
+    "configIndicatorRectWidth": 100,
+    "configIndicatorCircleRadius": 100,
     "configProjectilePrefab": {
       "__uuid__": "a3f08e0f-bbe4-4c6f-8ad4-66ed5c646097",
       "__expectedType__": "cc.Prefab"
@@ -114,17 +130,9 @@
       "__uuid__": "16eee776-9f21-44c0-9e7b-20d6ef1e8d45",
       "__expectedType__": "cc.Prefab"
     },
-    "configAffectedAttrIdList": [
-      1001
-    ],
-    "configAffectedEntryIdList": [
-      1
-    ],
-    "configCooldown": 7,
-    "configDamage": 100,
     "configFlyDistance": 1500,
     "configFlySpeed": 750,
-    "configHitWidth": 100,
+    "configHitWidth": 125,
     "configHitLength": 600,
     "_id": ""
   },

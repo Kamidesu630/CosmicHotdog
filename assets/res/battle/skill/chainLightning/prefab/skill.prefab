@@ -140,7 +140,7 @@
       7,
       9
     ],
-    "configJumpRadius": 500,
+    "configJumpRadius": 100,
     "configDamageDecay": 0.2,
     "configJumpInterval": 0.05,
     "_id": ""
