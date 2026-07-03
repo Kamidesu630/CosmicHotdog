@@ -99,17 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 7,
-    "configSkillName": "都市最终列车",
-    "configIconPath": "icon/icon_common_weapon_2",
-    "configDesc": "每{triggerValue}秒，对最近敌人，召来一辆列车从目标周围冲锋穿过，对路径上的敌人造成伤害。",
-    "configIsUpgrade": true,
-    "configCastMode": 0,
-    "configBundleName": "common",
-    "configTrainEffectPrefab": {
-      "__uuid__": "80957978-cb23-465a-bc65-78f02160a0ff",
-      "__expectedType__": "cc.Prefab"
-    },
+    "configDesc": "每9秒，对最近敌人，召来一辆列车从目标周围冲锋穿过，对路径上的敌人造成伤害。",
     "configAffectedAttrIdList": [
       1
     ],
@@ -132,7 +122,12 @@
       675,
       850
     ],
+    "configEffectiveDamageRangeScaleBase": 1,
     "configSearchRange": 500,
+    "configTrainEffectPrefab": {
+      "__uuid__": "80957978-cb23-465a-bc65-78f02160a0ff",
+      "__expectedType__": "cc.Prefab"
+    },
     "configHitLength": 700,
     "configHitWidth": 200,
     "configSpawnRadius": 300,

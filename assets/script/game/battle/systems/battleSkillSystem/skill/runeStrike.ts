@@ -259,6 +259,7 @@ export class RuneStrike extends BaseAutoSkillConfig {
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
                 await this.spawnRuneStrikeBullet(
                     skillSource,
+                    attributeStats,
                     effectList,
                     effectContext,
                     lockedTargetNode,
@@ -337,15 +338,18 @@ export class RuneStrike extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         searchRange: number,
     ) {
+        void skillSource;
+        void attributeStats;
         if (searchRange <= 0) {
             return 0;
         }
-        return attributeStats.buildSkillRangeValue(searchRange, this.buildAttributeSkillPreview());
+        return searchRange;
     }
 
     /** 生成单发符文打击弹丸 */
     private async spawnRuneStrikeBullet(
         skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         lockedTargetNode: Node | null,
@@ -366,7 +370,11 @@ export class RuneStrike extends BaseAutoSkillConfig {
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
-        bulletScript.hitRadius = this.buildProjectileHitRadius(this.configProjectileHitRadius);
+        bulletScript.hitRadius = this.buildFinalProjectileHitRadius(
+            skillSource,
+            attributeStats,
+            this.configProjectileHitRadius,
+        );
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
         bulletScript.shouldDealDamage = shouldDealDamage;
         bulletScript.waveImpactRuntime = waveImpactRuntime;
@@ -441,6 +449,17 @@ export class RuneStrike extends BaseAutoSkillConfig {
             throw new Error(`[RuneStrike] 弹丸命中半径必须大于0: projectileHitRadius=${projectileHitRadius}`);
         }
         return projectileHitRadius;
+    }
+
+    /** 构建最终弹丸命中半径 */
+    private buildFinalProjectileHitRadius(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        projectileHitRadius: number,
+    ) {
+        void skillSource;
+        const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
+        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
     }
 
     /** 构建弹丸对象池预热数量 */

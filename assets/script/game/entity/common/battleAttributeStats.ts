@@ -2,7 +2,7 @@ import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { ShowNumber } from '../../battle/ui/showNumber';
 import type { BattleSkillPrefabConfigPreview } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
-import { hasPreviewAffectedAttrKey, hasPreviewAffectedEntryId, readSkillCastMode } from '../../../cfg/prefabSkillRuntimeData';
+import { hasPreviewAffectedAttrKey, hasPreviewAffectedEntryId, readSkillCastMode, readSkillEffectiveDamageRangeScaleBase } from '../../../cfg/prefabSkillRuntimeData';
 import type { BattleAttributeEntryValueProvider } from './battleAttributeResolver';
 
 const { ccclass } = _decorator;
@@ -509,11 +509,24 @@ export abstract class BattleAttributeStats extends BaseWindow {
             }
 
             let finalValue = baseValue;
+            const rangeScaleBase = readSkillEffectiveDamageRangeScaleBase(skillPreview);
             if (isAffectedByBaseAttr) {
-                finalValue = this.buildBaseOnlyPercentScaleValue(baseValue, 6, 'addSkillRange', 'addSkillRangePct');
+                finalValue = this.buildBaseOnlyPercentScaleValueWithPercentScale(
+                    baseValue,
+                    6,
+                    'addSkillRange',
+                    'addSkillRangePct',
+                    rangeScaleBase,
+                );
             }
             if (isAffectedByEntry) {
-                finalValue = this.buildEntryOnlyPercentScaleValue(finalValue, 6, 'addSkillRange', 'addSkillRangePct');
+                finalValue = this.buildEntryOnlyPercentScaleValueWithPercentScale(
+                    finalValue,
+                    6,
+                    'addSkillRange',
+                    'addSkillRangePct',
+                    rangeScaleBase,
+                );
             }
             return Math.max(0, finalValue);
         }
@@ -904,6 +917,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
         return Math.floor((baseValue + addValue) * (100 + addPercent) / 100);
     }
 
+    /** 按百分比与比例基数计算最终值，仅放大百分比部分 */
+    protected _applyPercentBonusWithPercentScale(baseValue: number, addValue: number, addPercent: number, percentScaleBase: number) {
+        return (baseValue + addValue) * (100 + addPercent * percentScaleBase) / 100;
+    }
+
     /** 最大生命值变化后，按原生命比例同步当前生命值 */
     protected _syncCurrentHealthByMaxHealthRatio(oldMaxHealth: number) {
         if (oldMaxHealth <= 0) {
@@ -995,6 +1013,42 @@ export abstract class BattleAttributeStats extends BaseWindow {
             baseValue,
             this.getEntryEffectValue(entryId, addEffectKey),
             this.getEntryEffectValue(entryId, addPercentEffectKey),
+        );
+    }
+
+    /** 计算排除局内词条后的目标值百分比修正结果，仅放大百分比部分 */
+    protected buildBaseOnlyPercentScaleValueWithPercentScale(
+        baseValue: number,
+        entryId: number,
+        addEffectKey: string,
+        addPercentEffectKey: string,
+        percentScaleBase: number,
+    ) {
+        const totalAddValue = this.getTotalSkillEntryIndependentAddValue(addEffectKey);
+        const totalAddPercent = this.getTotalSkillEntryIndependentAddPercent(addPercentEffectKey);
+        const entryAddValue = this.getEntryEffectValue(entryId, addEffectKey);
+        const entryAddPercent = this.getEntryEffectValue(entryId, addPercentEffectKey);
+        return this._applyPercentBonusWithPercentScale(
+            baseValue,
+            totalAddValue - entryAddValue,
+            totalAddPercent - entryAddPercent,
+            percentScaleBase,
+        );
+    }
+
+    /** 计算仅由局内词条提供的目标值百分比修正结果，仅放大百分比部分 */
+    protected buildEntryOnlyPercentScaleValueWithPercentScale(
+        baseValue: number,
+        entryId: number,
+        addEffectKey: string,
+        addPercentEffectKey: string,
+        percentScaleBase: number,
+    ) {
+        return this._applyPercentBonusWithPercentScale(
+            baseValue,
+            this.getEntryEffectValue(entryId, addEffectKey),
+            this.getEntryEffectValue(entryId, addPercentEffectKey),
+            percentScaleBase,
         );
     }
 

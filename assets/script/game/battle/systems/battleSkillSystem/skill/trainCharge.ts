@@ -314,15 +314,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
         if (searchRange <= 0) {
             throw new Error(`[TrainCharge] 索敌范围必须大于0: range=${searchRange}`);
         }
-        /** 当前施法者运行时 */
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[TrainCharge] 列车冲刺施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
-            searchRange,
-            this.buildAttributeSkillPreview(),
-        );
+        return searchRange;
     }
 
     /** 构建最终命中长度 */

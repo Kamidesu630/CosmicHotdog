@@ -125,6 +125,15 @@ export function hasPreviewAffectedAttrKey(skillPreview: BattleSkillPrefabConfigP
     return false;
 }
 
+/** 读取有效伤害范围比例基数 */
+export function readSkillEffectiveDamageRangeScaleBase(skillPreview: BattleSkillPrefabConfigPreview) {
+    const scaleBase = readSkillPreviewNumber(skillPreview, 'effectiveDamageRangeScaleBase');
+    if (scaleBase < 0) {
+        throw new Error(`[PrefabSkillRuntimeData] 技能有效伤害范围比例基数非法: skillId=${skillPreview.skillId}, scaleBase=${scaleBase}`);
+    }
+    return scaleBase;
+}
+
 /** 构建技能伤害效果列表 */
 export function buildSkillPreviewEffectList(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
     const effectList: EffectRuntime[] = [];

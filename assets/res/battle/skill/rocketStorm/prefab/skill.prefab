@@ -99,25 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 5,
-    "configSkillName": "UWVU魔爆炮",
-    "configIconPath": "icon/icon_common_weapon_4",
-    "configDesc": "每{triggerValue}秒，对最近敌人，发射{waveCount}枚火箭轰炸。对命中的敌人造成伤害。",
-    "configIsUpgrade": true,
-    "configCastMode": 0,
-    "configBundleName": "common",
-    "configDroneEffectPrefab": {
-      "__uuid__": "724e4aff-59f2-49e1-99eb-ec1b9c1d37ab",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configProjectilePrefab": {
-      "__uuid__": "bdc27440-c797-4149-b0ed-7a27822ef6ec",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configHitEffectPrefab": {
-      "__uuid__": "0704243c-c5bd-48b4-bb1b-9aea0320bb7e",
-      "__expectedType__": "cc.Prefab"
-    },
+    "configDesc": "每1秒，对最近敌人，发射3枚火箭轰炸。对命中的敌人造成伤害。",
     "configAffectedAttrIdList": [
       1
     ],
@@ -141,7 +123,20 @@
       60,
       65
     ],
+    "configEffectiveDamageRangeScaleBase": 1,
     "configSearchRange": 600,
+    "configDroneEffectPrefab": {
+      "__uuid__": "724e4aff-59f2-49e1-99eb-ec1b9c1d37ab",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configProjectilePrefab": {
+      "__uuid__": "bdc27440-c797-4149-b0ed-7a27822ef6ec",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configHitEffectPrefab": {
+      "__uuid__": "0704243c-c5bd-48b4-bb1b-9aea0320bb7e",
+      "__expectedType__": "cc.Prefab"
+    },
     "configProjectileCount": 3,
     "configWaveCountByLevel": [
       1,

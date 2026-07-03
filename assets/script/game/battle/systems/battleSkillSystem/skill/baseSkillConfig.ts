@@ -155,6 +155,14 @@ export abstract class BaseSkillConfig extends BaseWindow {
     })
     public configDamageByLevel: number[] = [];
 
+    /** 有效伤害范围比例基数 */
+    @property({
+        type: CCFloat,
+        displayName: '有效伤害范围比例基数',
+        tooltip: '技能范围提升只放大有效伤害范围的百分比部分，1 为标准收益，2 为双倍收益',
+    })
+    public configEffectiveDamageRangeScaleBase: number = 1;
+
     /** 预制体配置快照缓存 */
     private _prefabConfigPreviewCache: BattleSkillPrefabConfigPreview | null = null;
 
@@ -342,6 +350,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
         if (this.configDamageByLevel.length > 0) {
             preview['damageByLevel'] = this.configDamageByLevel.slice();
         }
+        preview['effectiveDamageRangeScaleBase'] = this.configEffectiveDamageRangeScaleBase;
         return preview;
     }
 

@@ -1,12 +1,14 @@
 import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
 import {
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
     BattleSkillCastResult,
+    BattleSkillPrefabConfigPreview,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
@@ -161,6 +163,13 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     /** 手动触发一次爆炸投射物 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         this.ensureProjectilePoolRegistered(skillSource.skillId);
+        /** 当前施法者运行时 */
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[ExplodeProjectile] 爆炸投射物施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        /** 当前属性脚本 */
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
@@ -177,8 +186,8 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.flySpeed = this.configFlySpeed;
         bulletScript.flyDistance = this.configFlyDistance;
-        bulletScript.hitRadius = this.configTouchHitRadius;
-        bulletScript.damageRange = this.configExplosionRadius;
+        bulletScript.hitRadius = this.buildTouchHitRadius(skillSource, attributeStats);
+        bulletScript.damageRange = this.buildExplosionRadius(skillSource, attributeStats);
         bulletScript.explodeOnTouchTarget = true;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource);
@@ -225,6 +234,42 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
             casterNode: skillSource.casterNode,
         };
         return effectContext;
+    }
+
+    /** 构建最终沿途命中判定半径 */
+    private buildTouchHitRadius(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
+        void skillSource;
+        const touchHitRadius = this.configTouchHitRadius;
+        if (touchHitRadius <= 0) {
+            throw new Error(`[ExplodeProjectile] 沿途命中判定半径必须大于0: radius=${touchHitRadius}`);
+        }
+        return attributeStats.buildSkillRangeValue(touchHitRadius, this.buildAttributeSkillPreview());
+    }
+
+    /** 构建最终爆炸半径 */
+    private buildExplosionRadius(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
+        void skillSource;
+        const explosionRadius = this.configExplosionRadius;
+        if (explosionRadius <= 0) {
+            throw new Error(`[ExplodeProjectile] 爆炸半径必须大于0: radius=${explosionRadius}`);
+        }
+        return attributeStats.buildSkillRangeValue(explosionRadius, this.buildAttributeSkillPreview());
+    }
+
+    /** 构建供属性系统使用的最小技能预览 */
+    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+        return {
+            ...this.buildBasePrefabConfigPreview(),
+            targetRelation: 'enemy',
+        };
+    }
+
+    /** 获取支持战斗属性计算的数值脚本 */
+    private getAttributeStats(stats: unknown, skillId: number) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error(`[ExplodeProjectile] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
+        }
+        return stats as BattleAttributeStats;
     }
 
     /** 确保弹丸对象池已注册 */

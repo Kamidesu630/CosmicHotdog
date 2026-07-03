@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。",
+    "configDesc": "每3秒，在自身周围召唤2把环绕飞剑，持续7秒。",
     "configAffectedAttrIdList": [
       1
     ],
@@ -125,6 +125,7 @@
       55,
       60
     ],
+    "configEffectiveDamageRangeScaleBase": 1,
     "configSearchRange": 0,
     "configSwordEffectPrefab": {
       "__uuid__": "4f97b978-3c62-499c-b464-dd1eb92f518e",

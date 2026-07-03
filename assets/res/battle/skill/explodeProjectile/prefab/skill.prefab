@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
+    "configDesc": "冷却20秒，对瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
     "configAffectedAttrIdList": [
       1001,
       1013
@@ -113,6 +113,7 @@
     "configDamageByLevel": [
       5000
     ],
+    "configEffectiveDamageRangeScaleBase": 1,
     "configIndicatorShape": "rect",
     "configIndicatorRectLength": 900,
     "configIndicatorRectWidth": 50,

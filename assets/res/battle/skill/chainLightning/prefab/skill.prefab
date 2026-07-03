@@ -99,21 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 6,
-    "configSkillName": "斯塔提克之剑",
-    "configIconPath": "icon/icon_common_weapon_3",
-    "configDesc": "每{triggerValue}秒，对最近敌人释放闪电，并在附近敌人间连锁弹射。",
-    "configIsUpgrade": true,
-    "configCastMode": 0,
-    "configBundleName": "common",
-    "configLightningEffectPrefab": {
-      "__uuid__": "254d0eb6-09b1-4ccf-9124-525930508c41",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configCastEffectPrefab": {
-      "__uuid__": "0e06c9ef-c952-4c5b-8845-2ffee9035f58",
-      "__expectedType__": "cc.Prefab"
-    },
+    "configDesc": "每5.5秒，对最近敌人释放闪电，并在附近敌人间连锁弹射。",
     "configAffectedAttrIdList": [
       1
     ],
@@ -137,7 +123,16 @@
       370,
       460
     ],
+    "configEffectiveDamageRangeScaleBase": 1,
     "configSearchRange": 600,
+    "configLightningEffectPrefab": {
+      "__uuid__": "254d0eb6-09b1-4ccf-9124-525930508c41",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configCastEffectPrefab": {
+      "__uuid__": "0e06c9ef-c952-4c5b-8845-2ffee9035f58",
+      "__expectedType__": "cc.Prefab"
+    },
     "configJumpCountByLevel": [
       5,
       5,

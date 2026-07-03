@@ -406,12 +406,16 @@ export class RocketStorm extends BaseAutoSkillConfig {
 
         /** 当前火箭脚本 */
         const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        /** 当前命中半径 */
+        const hitRadius = this.buildHitRadius(skillSource);
+        /** 当前爆炸范围 */
+        const damageRange = this.buildExplosionRange(skillSource);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = ROCKET_PROJECTILE_FLY_SPEED;
         bulletScript.flyDistance = this.buildProjectileFlyDistance(skillSource);
-        bulletScript.hitRadius = ROCKET_PROJECTILE_HIT_RADIUS;
-        bulletScript.damageRange = ROCKET_PROJECTILE_EXPLOSION_RADIUS;
+        bulletScript.hitRadius = hitRadius;
+        bulletScript.damageRange = damageRange;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
@@ -445,15 +449,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
         if (searchRange <= 0) {
             throw new Error(`[RocketStorm] 索敌范围必须大于0: range=${searchRange}`);
         }
-        /** 当前施法者运行时 */
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[RocketStorm] 火箭风暴施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
-            searchRange,
-            this.buildAttributeSkillPreview(),
-        );
+        return searchRange;
     }
 
     /** 构建火箭总飞行距离 */
@@ -465,8 +461,42 @@ export class RocketStorm extends BaseAutoSkillConfig {
         }
         /** 当前属性脚本 */
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        const baseDistance = this.configSearchRange + this.buildSpawnRadius() + ROCKET_PROJECTILE_EXPLOSION_RADIUS;
-        return attributeStats.buildSkillRangeValue(baseDistance, this.buildAttributeSkillPreview());
+        /** 最终爆炸半径 */
+        const finalExplosionRadius = attributeStats.buildSkillRangeValue(
+            ROCKET_PROJECTILE_EXPLOSION_RADIUS,
+            this.buildAttributeSkillPreview(),
+        );
+        return this.configSearchRange + this.buildSpawnRadius() + finalExplosionRadius;
+    }
+
+    /** 构建火箭命中半径 */
+    private buildHitRadius(skillSource: BattleSkillSourceRuntime) {
+        /** 当前施法者运行时 */
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[RocketStorm] 火箭风暴施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        /** 当前属性脚本 */
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        return attributeStats.buildSkillRangeValue(
+            ROCKET_PROJECTILE_HIT_RADIUS,
+            this.buildAttributeSkillPreview(),
+        );
+    }
+
+    /** 构建火箭爆炸范围 */
+    private buildExplosionRange(skillSource: BattleSkillSourceRuntime) {
+        /** 当前施法者运行时 */
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[RocketStorm] 火箭风暴施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        /** 当前属性脚本 */
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        return attributeStats.buildSkillRangeValue(
+            ROCKET_PROJECTILE_EXPLOSION_RADIUS,
+            this.buildAttributeSkillPreview(),
+        );
     }
 
     /** 构建单轮火箭数量 */

@@ -258,7 +258,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 }
 
                 elapsedTickDuration -= tickInterval;
-                this.applyFlameDamage(skillSource, this._castResult, minRadius);
+                this.applyFlameDamage(skillSource, attributeStats, this._castResult, minRadius);
                 if (elapsedDuration >= duration) {
                     return;
                 }
@@ -302,12 +302,13 @@ export class RabbitGun extends BaseAutoSkillConfig {
     /** 执行单次火焰伤害 */
     private applyFlameDamage(
         skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
         castResult: BattleSkillCastResult,
         minRadius: number,
     ) {
         const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         /** 命中目标列表 */
-        const targetNodeList = this.resolveHitTargetList(skillSource, castResult);
+        const targetNodeList = this.resolveHitTargetList(skillSource, attributeStats, castResult);
         /** 效果上下文 */
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
@@ -330,9 +331,17 @@ export class RabbitGun extends BaseAutoSkillConfig {
     }
 
     /** 解析当前火焰命中的目标列表 */
-    private resolveHitTargetList(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+    private resolveHitTargetList(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        castResult: BattleSkillCastResult,
+    ) {
         /** 当前命中半径 */
-        const hitRadius = this.readLevelNumberConfigValue(this.configRadiusByLevel, skillSource.skillLevel, 'radiusByLevel');
+        const hitRadius = this.buildHitRadius(
+            skillSource,
+            attributeStats,
+            this.readLevelNumberConfigValue(this.configRadiusByLevel, skillSource.skillLevel, 'radiusByLevel'),
+        );
         if (hitRadius <= 0) {
             throw new Error(`[RabbitGun] 火焰命中半径必须大于0: radius=${hitRadius}`);
         }
@@ -379,6 +388,15 @@ export class RabbitGun extends BaseAutoSkillConfig {
             targetNodeList.push(unitRuntime.node);
         }
         return targetNodeList;
+    }
+
+    /** 构建火焰命中半径 */
+    private buildHitRadius(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        hitRadius: number,
+    ) {
+        return attributeStats.buildSkillRangeValue(hitRadius, skillSource.skillPreview);
     }
 
     /** 尝试解析当前火焰优先方向 */
@@ -579,17 +597,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
         if (baseSearchRange <= 0) {
             throw new Error(`[RabbitGun] 火焰索敌范围必须大于0: skillId=${skillSource.skillId}, range=${baseSearchRange}`);
         }
-
-        /** 施法者运行时 */
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[RabbitGun] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-
-        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
-            baseSearchRange,
-            skillSource.skillPreview,
-        );
+        return baseSearchRange;
     }
 
     /** 读取施法者世界坐标 */

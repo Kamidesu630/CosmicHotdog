@@ -375,14 +375,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         if (searchRange <= 0) {
             throw new Error(`[ChainLightning] 自动索敌范围必须大于0: searchRange=${searchRange}`);
         }
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[ChainLightning] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
-            searchRange,
-            skillSource.skillPreview,
-        );
+        return searchRange;
     }
 
     /** 构建自动冷却 */
