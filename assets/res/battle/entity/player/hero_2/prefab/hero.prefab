@@ -456,7 +456,7 @@
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 2,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -493,14 +493,6 @@
       },
       {
         "__uuid__": "930ef59f-36d9-4db0-885a-1c9710e75198",
-        "__expectedType__": "cc.AnimationClip"
-      },
-      {
-        "__uuid__": "65384475-c0d0-446c-99a2-732ff0a91bb4",
-        "__expectedType__": "cc.AnimationClip"
-      },
-      {
-        "__uuid__": "d6144380-76bf-49ed-b9e1-73847090c5ab",
         "__expectedType__": "cc.AnimationClip"
       }
     ],

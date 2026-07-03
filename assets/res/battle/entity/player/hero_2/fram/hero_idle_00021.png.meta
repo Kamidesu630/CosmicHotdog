@@ -42,13 +42,13 @@
         "trimThreshold": 1,
         "rotated": false,
         "offsetX": 0,
-        "offsetY": 0,
+        "offsetY": -4.5,
         "trimX": 0,
-        "trimY": 0,
-        "width": 400,
-        "height": 468,
-        "rawWidth": 400,
-        "rawHeight": 468,
+        "trimY": 9,
+        "width": 128,
+        "height": 141,
+        "rawWidth": 128,
+        "rawHeight": 150,
         "borderTop": 0,
         "borderBottom": 0,
         "borderLeft": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -200,
-            -234,
+            -64,
+            -70.5,
             0,
-            200,
-            -234,
+            64,
+            -70.5,
             0,
-            -200,
-            234,
+            -64,
+            70.5,
             0,
-            200,
-            234,
+            64,
+            70.5,
             0
           ],
           "indexes": [
@@ -83,12 +83,12 @@
           ],
           "uv": [
             0,
-            468,
-            400,
-            468,
+            141,
+            128,
+            141,
             0,
             0,
-            400,
+            128,
             0
           ],
           "nuv": [
@@ -97,18 +97,18 @@
             1,
             0,
             0,
+            0.94,
             1,
-            1,
-            1
+            0.94
           ],
           "minPos": [
-            -200,
-            -234,
+            -64,
+            -70.5,
             0
           ],
           "maxPos": [
-            200,
-            234,
+            64,
+            70.5,
             0
           ]
         },
