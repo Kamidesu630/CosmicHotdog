@@ -33,7 +33,6 @@ export class BattleIconList extends BaseWindow {
     }
     
     public addListener(){
-        this._initTask = this.initStatusIcon();
     }
 
     /** 初始化状态栏 */

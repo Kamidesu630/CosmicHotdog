@@ -290,7 +290,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 750,
+      "width": 0,
       "height": 500
     },
     "_anchorPoint": {
@@ -316,7 +316,7 @@
     "__prefab": {
       "__id__": 14
     },
-    "_resizeMode": 0,
+    "_resizeMode": 1,
     "_layoutType": 1,
     "_cellSize": {
       "__type__": "cc.Size",
@@ -356,8 +356,8 @@
     },
     "_alignFlags": 40,
     "_target": null,
-    "_left": 0,
-    "_right": 0,
+    "_left": 375,
+    "_right": 375,
     "_top": 0,
     "_bottom": 0,
     "_horizontalCenter": 0,
