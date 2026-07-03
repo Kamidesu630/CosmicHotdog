@@ -37,7 +37,10 @@ const ROCKET_PROJECTILE_FLY_SPEED = 1100;
 /** 火箭碰撞半径 */
 const ROCKET_PROJECTILE_HIT_RADIUS = 20;
 /** 火箭爆炸半径 */
-const ROCKET_PROJECTILE_EXPLOSION_RADIUS = 120;
+const ROCKET_PROJECTILE_EXPLOSION_RADIUS = 75;
+/** 无目标时的默认轰炸中心半径 */
+const ROCKET_STORM_NO_TARGET_CENTER_RADIUS = 250;
+const ROCKET_PROJECTILE_RANDOM_ROTATION_DEGREE = 360;
 
 interface FollowerDroneRuntime {
     /** 无人机根节点 */
@@ -128,6 +131,9 @@ export class RocketStorm extends BaseAutoSkillConfig {
 
     /** 发射方向缓存 */
     private _direction: Vec3 = new Vec3();
+
+    /** 火箭生成偏转后的方向缓存 */
+    private _spawnRotationDirection: Vec3 = new Vec3();
 
     /** 自动施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -368,8 +374,13 @@ export class RocketStorm extends BaseAutoSkillConfig {
         );
         this._autoCastResult.targetNode = targetNode;
         if (targetNode === null) {
-            this._autoCastResult.targetWorldPosition.set(this._autoCastResult.centerWorldPosition);
-            this._autoCastResult.castDirection.set(1, 0, 0);
+            this.buildNoTargetBombardCenter(this._autoCastResult.centerWorldPosition, this._autoCastResult.targetWorldPosition);
+            Vec3.subtract(
+                this._autoCastResult.castDirection,
+                this._autoCastResult.targetWorldPosition,
+                this._autoCastResult.centerWorldPosition,
+            );
+            this._autoCastResult.castDirection.normalize();
             return this._autoCastResult;
         }
 
@@ -401,8 +412,9 @@ export class RocketStorm extends BaseAutoSkillConfig {
             null,
             app.combatData.worldRoot.bulletRoot,
         );
+        const spawnDirection = this.buildSpawnRotationDirection(projectileResult.direction);
         bulletNode.setWorldPosition(projectileResult.spawnWorldPosition);
-        bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
+        bulletNode.angle = Math.atan2(spawnDirection.y, spawnDirection.x) * 180 / Math.PI;
 
         /** 当前火箭脚本 */
         const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
@@ -422,7 +434,16 @@ export class RocketStorm extends BaseAutoSkillConfig {
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
         bulletScript.setTargetData(castResult.targetNode, projectileResult.landingWorldPosition);
-        bulletScript.initBullet(projectileResult.direction, skillSource.campId);
+        bulletScript.initBullet(spawnDirection, skillSource.campId);
+    }
+
+    /** 构建火箭生成时的初始随机偏转方向 */
+    private buildSpawnRotationDirection(baseDirection: Vec3) {
+        const baseAngle = Math.atan2(baseDirection.y, baseDirection.x);
+        const randomOffset = (Math.random() * 2 - 1) * ROCKET_PROJECTILE_RANDOM_ROTATION_DEGREE;
+        const finalAngle = baseAngle + randomOffset * Math.PI / 180;
+        this._spawnRotationDirection.set(Math.cos(finalAngle), Math.sin(finalAngle), 0);
+        return this._spawnRotationDirection;
     }
 
     /** 构建最终冷却 */
@@ -617,10 +638,20 @@ export class RocketStorm extends BaseAutoSkillConfig {
     ) {
         const targetNode = castResult.targetNode;
         if (targetNode === null) {
-            this.readCasterWorldPosition(skillSource, out);
+            out.set(castResult.targetWorldPosition);
             return;
         }
         this.readTargetWorldPosition(targetNode, out);
+    }
+
+    /** 构建无目标时的默认轰炸中心 */
+    private buildNoTargetBombardCenter(centerWorldPosition: Vec3, out: Vec3) {
+        const randomAngle = Math.random() * FULL_CIRCLE_RADIAN;
+        out.set(
+            centerWorldPosition.x + Math.cos(randomAngle) * ROCKET_STORM_NO_TARGET_CENTER_RADIUS,
+            centerWorldPosition.y + Math.sin(randomAngle) * ROCKET_STORM_NO_TARGET_CENTER_RADIUS,
+            0,
+        );
     }
 
     /** 读取目标世界坐标 */

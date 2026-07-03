@@ -124,9 +124,9 @@
       65
     ],
     "configEffectiveDamageRangeScaleBase": 1,
-    "configEnableProjectileEffectScale": false,
+    "configEnableProjectileEffectScale": true,
     "configExplosionEffectBasePixelDiameter": 100,
-    "configProjectileBasePixelDiameter": 90,
+    "configProjectileBasePixelDiameter": 40,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
     "configSearchRange": 600,
@@ -151,7 +151,7 @@
       3
     ],
     "configWaveInterval": 0.25,
-    "configSpawnRadius": 5,
+    "configSpawnRadius": 50,
     "_id": ""
   },
   {
