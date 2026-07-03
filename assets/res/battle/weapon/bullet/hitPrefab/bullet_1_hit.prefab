@@ -99,9 +99,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": -4,
-      "y": 4,
-      "z": 0.194
+      "x": 1,
+      "y": 1,
+      "z": 1
     },
     "_mobility": 0,
     "_layer": 1,
@@ -127,8 +127,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 73,
-      "height": 49
+      "width": 160,
+      "height": 160
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -139,7 +139,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "53WDLYg+tO6Z5/6XTKEWW6"
+    "fileId": "92ki46vNxEH5zeZh9V29sq"
   },
   {
     "__type__": "cc.Sprite",
@@ -163,10 +163,7 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": {
-      "__uuid__": "d6cd1605-6831-4935-b25d-ab760047bf74@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
+    "_spriteFrame": null,
     "_type": 0,
     "_fillType": 0,
     "_sizeMode": 0,
@@ -184,7 +181,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "6aRSMXnrxJNqpgTjSPjlcb"
+    "fileId": "13Ozbpt/RCz7kXH6pe6O22"
   },
   {
     "__type__": "cc.Animation",
@@ -201,19 +198,19 @@
     "playOnLoad": false,
     "_clips": [
       {
-        "__uuid__": "dfbe1d25-22f9-4183-8c9c-0076928fe729",
+        "__uuid__": "fa26a17e-a244-40d1-9ada-7a4c1e6ec90d",
         "__expectedType__": "cc.AnimationClip"
       }
     ],
     "_defaultClip": {
-      "__uuid__": "dfbe1d25-22f9-4183-8c9c-0076928fe729",
+      "__uuid__": "fa26a17e-a244-40d1-9ada-7a4c1e6ec90d",
       "__expectedType__": "cc.AnimationClip"
     },
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "0aH6MJLP5HDLcO+O0nABsd"
+    "fileId": "faWs83RMlEa5Pa/Zz/7ALl"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -223,7 +220,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "41Gkx1dwJEro/CNWVw0gXd",
+    "fileId": "e3t+jB/OdIJqRP/M6X2zDn",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
@@ -254,7 +251,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "7aeFZuTaxMo7JIWeAkfxlY"
+    "fileId": "28+8Ox1dVB24s57ynE9fZD"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -264,7 +261,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "e6Ih4O9sBJOqsSFepsoprx",
+    "fileId": "764LIclwlATZMBlWH8Z30J",
     "instance": null,
     "targetOverrides": null
   }

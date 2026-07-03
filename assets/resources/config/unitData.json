@@ -34,7 +34,7 @@
     "health": 75,
     "size": 25,
     "dropPoolId": 1,
-    "useBulletId": 4,
+    "useBulletId": 1,
     "bulletNum": 1,
     "angle": 12,
     "animation": true

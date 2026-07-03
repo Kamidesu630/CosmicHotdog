@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.AnimationClip",
-    "_name": "flyFireBoom",
+    "_name": "flyFireBoom_3",
     "_objFlags": 0,
     "__editorExtras__": {
       "embeddedPlayerGroups": []
@@ -11,7 +11,7 @@
     "speed": 0.5,
     "wrapMode": 1,
     "enableTrsBlending": false,
-    "_duration": 0.13333333333333333,
+    "_duration": 0.15,
     "_hash": 500763545,
     "_tracks": [
       {
@@ -68,39 +68,44 @@
       0.06666666666666667,
       0.08333333333333333,
       0.1,
-      0.11666666666666667
+      0.11666666666666667,
+      0.13333333333333333
     ],
     "_values": [
       {
-        "__uuid__": "d6cd1605-6831-4935-b25d-ab760047bf74@f9941",
+        "__uuid__": "1d764c99-62ef-4f75-8154-0c49a1470e1f@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "54bf3a56-3790-4a29-b9e3-cfcb6699f6d9@f9941",
+        "__uuid__": "e2abdf08-d430-4a3f-8a63-2d7a720cf108@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e2048303-e0da-4853-8d9a-fa7a7d11c88d@f9941",
+        "__uuid__": "2675b7e2-c06a-4cff-bbc6-c6d190a4c8eb@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "cb28bb32-9e40-4e24-a397-f893211761d7@f9941",
+        "__uuid__": "4bf09a27-bc05-4bef-a5e7-8ff39da3e9a3@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "fa8fb347-e5d7-4a94-a670-a64d9d2f5254@f9941",
+        "__uuid__": "36b6b117-22eb-4add-95fe-eacfac1d7554@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e8958e24-6ea8-41cb-907d-0db50b3cbf4c@f9941",
+        "__uuid__": "a885f348-f035-4241-9959-4c8112421fa8@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "81203248-0b8d-4be9-9058-c53fb8ffe690@f9941",
+        "__uuid__": "f2bc8dc1-cd5a-4f67-914c-32e81a43163f@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "c0421d77-ecfc-48db-900a-3a6dfab704cc@f9941",
+        "__uuid__": "8b9730b5-4781-4c88-a7a4-ae3d5c1b7a63@f9941",
+        "__expectedType__": "cc.SpriteFrame"
+      },
+      {
+        "__uuid__": "4bc2045c-70ca-439d-8315-7ab2575cddb3@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
     ]
