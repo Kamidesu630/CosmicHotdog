@@ -2,6 +2,6 @@
   "1": {
     "name": "死亡冲撞",
     "skillBundle": "skill",
-    "skillPath": "enemySkill/pierceProjectile/prefab/skill"
+    "skillPath": "enemySkill/deathCharge/prefab/skill"
   }
 }
