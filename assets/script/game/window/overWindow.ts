@@ -3,7 +3,9 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { GameOverReason } from '../../model/combatData';
+import { BattleUnitType } from '../battle/systems/unitRegistrySystem';
 import { HeroController } from '../entity/hero/heroController';
+import { UnitController } from '../entity/unit/unitController';
 
 const { ccclass } = _decorator;
 
@@ -46,15 +48,16 @@ export class OverWindow extends BaseWindow {
 
     /** 复活角色 */
     private reviveHero() {
-        /** 最近复活点世界坐标 */
-        const respawnWorldPosition = this.findNearestRespawnWorldPosition();
         /** 当前英雄控制器 */
         const heroController = app.combatData.heroData.node.getComponent(HeroController);
         if (!(heroController instanceof HeroController)) {
             throw new Error('[OverWindow] 当前英雄控制器不存在，无法执行复活传送');
         }
-        heroController.heroMoveScript.teleportToWorldPosition(respawnWorldPosition);
+        /** 玩家死亡世界坐标 */
+        const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
+        heroController.heroMoveScript.teleportToWorldPosition(heroDeathWorldPosition);
         app.combatData.heroData.stats.resetStats();
+        this.executeReviveCleanup();
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = true;
         app.commonModel.gameStatus = true;
@@ -99,33 +102,50 @@ export class OverWindow extends BaseWindow {
         timeText.string = `<b><color=#ffffff>通关时间：</color><color=#ff0000>${clearSecond}秒</color></b>`;
     }
 
-    /** 查找距离死亡点最近的复活点 */
-    private findNearestRespawnWorldPosition() {
-        /** 复活点世界坐标列表 */
-        const respawnWorldPositionList = app.combatData.respawnWorldPositionList;
-        if (respawnWorldPositionList.length <= 0) {
-            throw new Error('[OverWindow] 当前关卡没有可用复活点');
-        }
-
-        /** 玩家死亡世界坐标 */
-        const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
-        /** 最近复活点 */
-        let nearestRespawnWorldPosition = respawnWorldPositionList[0];
-        /** 最近距离平方 */
-        let nearestDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, nearestRespawnWorldPosition);
-        for (let i = 1; i < respawnWorldPositionList.length; i++) {
-            /** 当前复活点世界坐标 */
-            const currentRespawnWorldPosition = respawnWorldPositionList[i];
-            /** 当前距离平方 */
-            const currentDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, currentRespawnWorldPosition);
-            if (currentDistanceSq >= nearestDistanceSq) {
+    /** 复活时清理可被秒杀的场上敌人 */
+    private executeReviveCleanup() {
+        /** 当前场上敌人列表 */
+        const enemyRuntimeList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        for (let i = 0; i < enemyRuntimeList.length; i++) {
+            /** 当前敌人运行时 */
+            const enemyRuntime = enemyRuntimeList[i];
+            /** 当前敌人控制器 */
+            const unitController = enemyRuntime.controller;
+            if (!(unitController instanceof UnitController)) {
+                throw new Error('[OverWindow] 敌人运行时控制器类型非法，无法执行复活清场');
+            }
+            if (unitController.unitData.canBeExecuted !== true) {
                 continue;
             }
-            nearestDistanceSq = currentDistanceSq;
-            nearestRespawnWorldPosition = currentRespawnWorldPosition;
+            enemyRuntime.stats.currentHp = 0;
         }
-        return nearestRespawnWorldPosition;
     }
 
+    /** 查找距离死亡点最近的复活点 */
+    // private findNearestRespawnWorldPosition() {
+    //     /** 复活点世界坐标列表 */
+    //     const respawnWorldPositionList = app.combatData.respawnWorldPositionList;
+    //     if (respawnWorldPositionList.length <= 0) {
+    //         throw new Error('[OverWindow] 当前关卡没有可用复活点');
+    //     }
 
+    //     /** 玩家死亡世界坐标 */
+    //     const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
+    //     /** 最近复活点 */
+    //     let nearestRespawnWorldPosition = respawnWorldPositionList[0];
+    //     /** 最近距离平方 */
+    //     let nearestDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, nearestRespawnWorldPosition);
+    //     for (let i = 1; i < respawnWorldPositionList.length; i++) {
+    //         /** 当前复活点世界坐标 */
+    //         const currentRespawnWorldPosition = respawnWorldPositionList[i];
+    //         /** 当前距离平方 */
+    //         const currentDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, currentRespawnWorldPosition);
+    //         if (currentDistanceSq >= nearestDistanceSq) {
+    //             continue;
+    //         }
+    //         nearestDistanceSq = currentDistanceSq;
+    //         nearestRespawnWorldPosition = currentRespawnWorldPosition;
+    //     }
+    //     return nearestRespawnWorldPosition;
+    // }
 }

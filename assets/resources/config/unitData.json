@@ -16,6 +16,7 @@
     "size": 25,
     "dropPoolId": 1,
     "useBulletId": 0,
+    "canBeExecuted": true,
     "animation": true
   },
   "2": {
@@ -37,6 +38,7 @@
     "useBulletId": 1,
     "bulletNum": 1,
     "angle": 12,
+    "canBeExecuted": true,
     "animation": true
   },
   "3": {
@@ -55,7 +57,9 @@
     "health": 300,
     "size": 25,
     "dropPoolId": 1,
-    "useBulletId": 0
+    "useBulletId": 0,
+    "canBeExecuted": false,
+    "animation": false
   },
   "4": {
     "key": "treasure_box_1",
@@ -74,6 +78,7 @@
     "size": 25,
     "dropPoolId": 2,
     "useBulletId": 0,
+    "canBeExecuted": false,
     "animation": true
   }
 }
