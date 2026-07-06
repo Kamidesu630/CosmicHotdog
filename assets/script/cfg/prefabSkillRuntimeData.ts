@@ -164,6 +164,9 @@ interface NewSkillRow {
     iconPath?: string;
 }
 
+/** 技能配置表名 */
+const SKILL_DATA_TABLE_NAME = 'skillData';
+
 /** 基础属性配置行 */
 interface AttributeRow {
     /** 属性编号 */
@@ -243,7 +246,7 @@ export class PrefabSkillRuntimeData {
 
     /** 构建 prefab 技能定义索引 */
     private async buildSkillDefinitionMap() {
-        const newSkillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>('newSkillData');
+        const newSkillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>(SKILL_DATA_TABLE_NAME);
         const skillDefinitionMap: Map<number, PrefabSkillDefinitionRuntime> = new Map();
         const skillRowKeyList = Object.keys(newSkillTable);
         for (let i = 0; i < skillRowKeyList.length; i++) {
@@ -251,11 +254,11 @@ export class PrefabSkillRuntimeData {
             const skillRow = newSkillTable[skillRowKey];
             const skillId = this.readSkillId(skillRowKey);
             if (skillDefinitionMap.has(skillId)) {
-                throw new Error(`[PrefabSkillRuntimeData] 技能编号重复: table=newSkillData, row=${skillRowKey}, skillId=${skillId}`);
+                throw new Error(`[PrefabSkillRuntimeData] 技能编号重复: table=${SKILL_DATA_TABLE_NAME}, row=${skillRowKey}, skillId=${skillId}`);
             }
 
-            const prefabBundle = this.readRequiredStringField(skillRow, 'skillBundle', 'newSkillData', skillRowKey);
-            const prefabPath = this.readRequiredStringField(skillRow, 'skillPath', 'newSkillData', skillRowKey);
+            const prefabBundle = this.readRequiredStringField(skillRow, 'skillBundle', SKILL_DATA_TABLE_NAME, skillRowKey);
+            const prefabPath = this.readRequiredStringField(skillRow, 'skillPath', SKILL_DATA_TABLE_NAME, skillRowKey);
             const skillDefinition = await this.loadSkillDefinition(skillId, skillRow, prefabBundle, prefabPath);
             skillDefinitionMap.set(skillId, skillDefinition);
         }
@@ -292,7 +295,7 @@ export class PrefabSkillRuntimeData {
         scriptPreview: BattleSkillPrefabConfigPreview,
         prefabBundle: string,
     ) {
-        const skillName = this.readRequiredStringField(skillRow, 'name', 'newSkillData', `${skillId}`);
+        const skillName = this.readRequiredStringField(skillRow, 'name', SKILL_DATA_TABLE_NAME, `${skillId}`);
         const iconBundle = this.readOptionalStringField(skillRow, 'iconBundle');
         const iconPath = this.readOptionalStringField(skillRow, 'iconPath');
         const finalIconBundle = iconBundle.length > 0 ? iconBundle : prefabBundle;
@@ -421,10 +424,10 @@ export class PrefabSkillRuntimeData {
     private readSkillId(rowKey: string) {
         const skillId = Number(rowKey);
         if (!Number.isFinite(skillId)) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能编号非法: table=newSkillData, row=${rowKey}`);
+            throw new Error(`[PrefabSkillRuntimeData] 技能编号非法: table=${SKILL_DATA_TABLE_NAME}, row=${rowKey}`);
         }
         if ((skillId | 0) <= 0) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能编号必须大于0: table=newSkillData, row=${rowKey}, skillId=${skillId}`);
+            throw new Error(`[PrefabSkillRuntimeData] 技能编号必须大于0: table=${SKILL_DATA_TABLE_NAME}, row=${rowKey}, skillId=${skillId}`);
         }
         return skillId | 0;
     }
