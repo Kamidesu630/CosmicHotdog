@@ -1,4 +1,4 @@
-import { EventTouch, Node, Vec3 } from 'cc';
+import { EventTouch, Node, UITransform, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import {
@@ -28,6 +28,18 @@ export class BattleSkillAimController {
 
     /** 技能按钮到技能编号映射 */
     private _slotSkillIdMap: Map<Node, number> = new Map();
+
+    /** 瞄准摇杆底盘节点 */
+    private _aimStickRoot: Node;
+
+    /** 瞄准摇杆底盘位移球节点 */
+    private _aimStickThumb: Node;
+
+    /** 瞄准摇杆默认本地坐标 */
+    private _aimStickDefaultLocalPosition: Vec3 = new Vec3();
+
+    /** 瞄准摇杆触摸半径 */
+    private _aimStickRadius: number = 0;
 
     /** 当前瞄准中的技能编号 */
     private _aimingSkillId: number = 0;
@@ -80,6 +92,10 @@ export class BattleSkillAimController {
     constructor(refreshCooldownCallback: () => void, aimTouchNode: Node) {
         this._refreshCooldownCallback = refreshCooldownCallback;
         this._aimTouchNode = aimTouchNode;
+        this._aimStickRoot = this._aimTouchNode.getChildByName('stickBg');
+        this._aimStickThumb = this._aimStickRoot.getChildByName('thumbnail');
+        this._aimStickDefaultLocalPosition.set(this._aimStickRoot.position);
+        this._aimStickRadius = this._aimStickRoot.getComponent(UITransform).width * 0.5;
         this.bindAimTouchNode();
     }
 
@@ -213,7 +229,8 @@ export class BattleSkillAimController {
             this.finishAimState(true);
             return;
         }
-        this.clearTouchState();
+        this.resetTouchTrackingState();
+        this.resetAimStickToDefault();
     }
 
     /** 技能按钮取消 */
@@ -234,7 +251,8 @@ export class BattleSkillAimController {
             this.finishAimState(true);
             return;
         }
-        this.clearTouchState();
+        this.resetTouchTrackingState();
+        this.resetAimStickToDefault();
     }
 
     /** 全屏二次瞄准按下 */
@@ -249,6 +267,7 @@ export class BattleSkillAimController {
         this._pressTouchPosition.set(this._lastTouchPosition);
         this._trackingTouchId = event.getID();
         this._trackingInputSource = BattleSkillAimInputSource.SCREEN;
+        this.showAimStickAtPressPosition();
     }
 
     /** 全屏二次瞄准拖动 */
@@ -282,7 +301,8 @@ export class BattleSkillAimController {
             this.finishAimState(true);
             return;
         }
-        this.clearTouchState();
+        this.resetTouchTrackingState();
+        this.resetAimStickToDefault();
     }
 
     /** 全屏二次瞄准取消 */
@@ -301,7 +321,8 @@ export class BattleSkillAimController {
             this.finishAimState(true);
             return;
         }
-        this.clearTouchState();
+        this.resetTouchTrackingState();
+        this.resetAimStickToDefault();
     }
 
     /** 进入技能瞄准态 */
@@ -321,11 +342,14 @@ export class BattleSkillAimController {
         this._aimingSkillId = skillId;
         this._aimingSlotNode = slotNode;
         this.showAimTouchNode();
+        this.resetAimStickToDefault();
         app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, false);
         app.commonModel.gameStatus = false;
 
         if (this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
             this._isDraggingAim = true;
+            this.showAimStickAtPressPosition();
+            this.refreshAimStickVisual();
             app.combatData.skillAimDirection = this._aimDirection;
         } else {
             this.readDefaultAimDirection(this._aimDirection);
@@ -406,9 +430,16 @@ export class BattleSkillAimController {
 
     /** 清理触摸状态 */
     private clearTouchState() {
+        this.resetTouchTrackingState();
+        this.resetAimStickVisualState();
+    }
+
+    /** 清理触摸追踪状态 */
+    private resetTouchTrackingState() {
         this._hasTouchPosition = false;
         this._trackingTouchId = -1;
         this._trackingInputSource = BattleSkillAimInputSource.NONE;
+        this._isDraggingAim = false;
         this._pressTouchPosition.set(0, 0, 0);
         this._lastTouchPosition.set(0, 0, 0);
     }
@@ -425,8 +456,12 @@ export class BattleSkillAimController {
         if (!this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
             return;
         }
+        if (!this._isDraggingAim) {
+            this.showAimStickAtPressPosition();
+        }
         this._isDraggingAim = true;
         app.combatData.skillAimDirection = this._aimDirection;
+        this.refreshAimStickVisual();
         this.refreshIndicatorByAimDirection();
     }
 
@@ -560,6 +595,7 @@ export class BattleSkillAimController {
     /** 绑定技能瞄准触摸节点 */
     private bindAimTouchNode() {
         this._aimTouchNode.active = false;
+        this._aimStickRoot.active = false;
         this._aimTouchNode.on(Node.EventType.TOUCH_START, this.onAimTouchStart, this);
         this._aimTouchNode.on(Node.EventType.TOUCH_MOVE, this.onAimTouchMove, this);
         this._aimTouchNode.on(Node.EventType.TOUCH_END, this.onAimTouchEnd, this);
@@ -573,6 +609,7 @@ export class BattleSkillAimController {
         this._aimTouchNode.off(Node.EventType.TOUCH_END, this.onAimTouchEnd, this);
         this._aimTouchNode.off(Node.EventType.TOUCH_CANCEL, this.onAimTouchCancel, this);
         this._aimTouchNode.active = false;
+        this._aimStickRoot.active = false;
     }
 
     /** 显示技能瞄准触摸节点 */
@@ -584,5 +621,42 @@ export class BattleSkillAimController {
     /** 隐藏技能瞄准触摸节点 */
     private hideAimTouchNode() {
         this._aimTouchNode.active = false;
+    }
+
+    /** 重置瞄准摇杆到准备态 */
+    private resetAimStickToDefault() {
+        this._aimStickRoot.active = true;
+        this._aimStickRoot.setPosition(this._aimStickDefaultLocalPosition);
+        this._aimStickThumb.setPosition(0, 0, 0);
+    }
+
+    /** 清理瞄准摇杆可视状态 */
+    private resetAimStickVisualState() {
+        this._aimStickRoot.active = false;
+        this._aimStickRoot.setPosition(this._aimStickDefaultLocalPosition);
+        this._aimStickThumb.setPosition(0, 0, 0);
+    }
+
+    /** 将瞄准摇杆中心放到当前按下位置 */
+    private showAimStickAtPressPosition() {
+        this._aimStickRoot.active = true;
+        this._aimStickRoot.setWorldPosition(this._pressTouchPosition);
+        this._aimStickThumb.setPosition(0, 0, 0);
+    }
+
+    /** 刷新瞄准摇杆位移球位置 */
+    private refreshAimStickVisual() {
+        const aimWorldPosition = new Vec3(this._lastTouchPosition.x, this._lastTouchPosition.y, 0);
+        const aimLocalPosition = this._aimStickRoot.getComponent(UITransform).convertToNodeSpaceAR(aimWorldPosition);
+        let offsetX = aimLocalPosition.x;
+        let offsetY = aimLocalPosition.y;
+        const distanceSqr = offsetX * offsetX + offsetY * offsetY;
+        const radiusSqr = this._aimStickRadius * this._aimStickRadius;
+        if (distanceSqr > radiusSqr) {
+            const scale = this._aimStickRadius / Math.sqrt(distanceSqr);
+            offsetX *= scale;
+            offsetY *= scale;
+        }
+        this._aimStickThumb.setPosition(offsetX, offsetY, 0);
     }
 }
