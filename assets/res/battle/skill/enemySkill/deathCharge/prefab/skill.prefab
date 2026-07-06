@@ -102,7 +102,7 @@
     "configSkillId": 1,
     "configChargeDistance": 500,
     "configChargeWidth": 180,
-    "configChargeDuration": 2,
+    "configChargeDuration": 1,
     "configReactionDuration": 1,
     "configDamage": 100,
     "_id": ""

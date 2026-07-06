@@ -24,8 +24,6 @@ export interface UnitInitData {
     name: string;
     /** 单位类型 */
     unitType: string;
-    /** 大脑类型 */
-    brainType?: string;
     /** 基础倍率 */
     baseMultiplier?: number;
     /** 配表默认阵营 */
@@ -52,6 +50,7 @@ const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
 /** 单位默认阵营映射 */
 const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
     hero: 1,
+    boss: 2,
     enemy: 2,
     neutral: 3,
 };
@@ -319,10 +318,10 @@ export class UnitController extends BaseWindow {
 
     /** 根据配置解析单位大脑组件 */
     private _resolveUnitBrainComponent() {
-        const brainType = this.readBrainType();
-        const brainCtor = UNIT_BRAIN_MAP[brainType];
+        const unitType = this.readUnitType();
+        const brainCtor = UNIT_BRAIN_MAP[unitType];
         if (!brainCtor) {
-            throw new Error(`[UnitController] 未注册的单位大脑类型: brainType=${brainType}, unit=${this.unitData.name}`);
+            throw new Error(`[UnitController] 未注册的单位大脑类型: unitType=${unitType}, unit=${this.unitData.name}`);
         }
         return this.getComponent(brainCtor) || this.node.addComponent(brainCtor);
     }
@@ -334,20 +333,6 @@ export class UnitController extends BaseWindow {
             throw new Error(`[UnitController] 单位缺少 unitType 配置: unit=${this.unitData.name}`);
         }
         return unitType;
-    }
-
-    /** 读取单位大脑类型 */
-    private readBrainType() {
-        const rawBrainType = this.unitData.brainType;
-        if (rawBrainType === undefined || rawBrainType === null || rawBrainType === '') {
-            return this.readUnitType();
-        }
-
-        const brainType = String(rawBrainType).trim();
-        if (brainType.length <= 0) {
-            throw new Error(`[UnitController] 单位 brainType 配置为空: unit=${this.unitData.name}`);
-        }
-        return brainType;
     }
 
     /** 读取单位阵营编号 */
