@@ -59,6 +59,8 @@ interface MixedEntryCandidate {
 export interface EntrySelectWindowInitData {
     /** 奖励窗口模式 */
     mode: entryWindowModel;
+    /** 奖励窗口标题 */
+    titleText?: string;
     /** 窗口关闭完成回调 */
     onClosed?: () => void;
 }
@@ -78,6 +80,9 @@ export class EntrySelectWindow extends BaseWindow {
     /** 窗口关闭完成回调 */
     private _onClosed: (() => void) | null = null;
 
+    /** 奖励窗口标题 */
+    private _titleText: string = '等级升级奖励';
+
     /** 当前展示的属性词条候选列表 */
     private _statsEntryCandidateList: StatsEntryCandidate[] = [];
 
@@ -90,28 +95,44 @@ export class EntrySelectWindow extends BaseWindow {
     constructor(){
         super();
         this.views['root'] = null;
+        this.views['title'] = null;
     }
 
     public initUI(data?: any): void {
         super.initUI();
         this.addListener(data);
+        this.refreshTitle();
         this.initializeWindow();
     }
     
     public addListener(data){
         if (typeof data === 'number') {
             this.model = Number(data) as entryWindowModel;
+            this._titleText = '等级升级奖励';
             this._onClosed = null;
             return;
         }
 
         const initData = data as EntrySelectWindowInitData;
         this.model = Number(initData.mode) as entryWindowModel;
+        if (typeof initData.titleText === 'string') {
+            this._titleText = initData.titleText;
+        }
+        else {
+            this._titleText = '等级升级奖励';
+        }
         if (typeof initData.onClosed === 'function') {
             this._onClosed = initData.onClosed;
             return;
         }
         this._onClosed = null;
+    }
+
+    /** 刷新标题文本 */
+    private refreshTitle() {
+        /** 标题文本组件 */
+        const titleLabel = this.views['title'].getComponent(Label);
+        titleLabel.string = this._titleText;
     }
 
     /** 判断指定模式当前是否存在可抽候选 */

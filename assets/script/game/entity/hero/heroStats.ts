@@ -245,7 +245,7 @@ export class HeroStats extends BattleAttributeStats {
         }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
         app.commonModel.gameStatus = false;
-        app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT);
+        app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '等级升级奖励');
     }
 
     /** 更新经验值 */

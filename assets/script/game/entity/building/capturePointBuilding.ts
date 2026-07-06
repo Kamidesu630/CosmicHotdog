@@ -141,7 +141,7 @@ export class CapturePointBuilding extends BaseWindow {
         app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT);
 
         if (isSuccess) {
-            app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT);
+            app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '占领奖励');
         }
 
         if (this.buildingController.mapDropLifeController !== null) {

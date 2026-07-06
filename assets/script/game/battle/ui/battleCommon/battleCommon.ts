@@ -34,7 +34,7 @@ export class BattleCommon extends BaseWindow {
     private _timerPanel: TimerPanel = null;
 
     /** 奖励窗口队列 */
-    private _rewardWindowQueue: entryWindowModel[] = [];
+    private _rewardWindowQueue: EntrySelectWindowInitData[] = [];
 
     /** 当前是否正在显示奖励窗口 */
     private _isRewardWindowShowing: boolean = false;
@@ -197,17 +197,32 @@ export class BattleCommon extends BaseWindow {
 
     /** 开启属性三选一窗口 */
     public openAttributeThreeWindow() {
-        this.enqueueRewardWindow(entryWindowModel.stats);
+        /** 奖励窗口初始化参数 */
+        const initData: EntrySelectWindowInitData = {
+            mode: entryWindowModel.stats,
+            titleText: '等级升级奖励',
+        };
+        this.enqueueRewardWindow(initData);
     }
 
     /** 开启武器三选一窗口 */
     public openWeaponThreeWindow() {
-        this.enqueueRewardWindow(entryWindowModel.weapon);
+        /** 奖励窗口初始化参数 */
+        const initData: EntrySelectWindowInitData = {
+            mode: entryWindowModel.weapon,
+            titleText: '等级升级奖励',
+        };
+        this.enqueueRewardWindow(initData);
     }
 
     /** 开启混合三选一窗口 */
-    public openMixedThreeWindow() {
-        this.enqueueRewardWindow(entryWindowModel.mixing);
+    public openMixedThreeWindow(titleText: string) {
+        /** 奖励窗口初始化参数 */
+        const initData: EntrySelectWindowInitData = {
+            mode: entryWindowModel.mixing,
+            titleText: titleText,
+        };
+        this.enqueueRewardWindow(initData);
     }
 
     /**显示扩展属性栏*/
@@ -217,8 +232,8 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 奖励窗口入队 */
-    private enqueueRewardWindow(windowMode: entryWindowModel) {
-        this._rewardWindowQueue.push(windowMode);
+    private enqueueRewardWindow(initData: EntrySelectWindowInitData) {
+        this._rewardWindowQueue.push(initData);
         this.tryShowNextRewardWindow();
     }
 
@@ -233,7 +248,9 @@ export class BattleCommon extends BaseWindow {
         }
 
         /** 当前待展示窗口模式 */
-        const windowMode = this._rewardWindowQueue.shift() as entryWindowModel;
+        const windowInitData = this._rewardWindowQueue.shift() as EntrySelectWindowInitData;
+        /** 当前待展示窗口模式 */
+        const windowMode = windowInitData.mode;
         if (!EntrySelectWindow.hasAnySelectableCandidate(windowMode)) {
             this.tryShowNextRewardWindow();
             return;
@@ -243,11 +260,8 @@ export class BattleCommon extends BaseWindow {
         app.commonModel.gameStatus = false;
 
         /** 奖励窗口初始化参数 */
-        const initData: EntrySelectWindowInitData = {
-            mode: windowMode,
-            onClosed: this.onRewardWindowClosed.bind(this),
-        };
-        void app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], initData);
+        windowInitData.onClosed = this.onRewardWindowClosed.bind(this);
+        void app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], windowInitData);
     }
 
     /** 当前奖励窗口关闭完成 */
