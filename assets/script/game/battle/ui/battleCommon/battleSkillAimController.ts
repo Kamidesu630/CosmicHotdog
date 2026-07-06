@@ -89,6 +89,9 @@ export class BattleSkillAimController {
     /** 屏幕拖动生效阈值 */
     private _dragDistanceThreshold: number = 12;
 
+    /** 控制器是否已经销毁 */
+    private _isDestroyed: boolean = false;
+
     constructor(refreshCooldownCallback: () => void, aimTouchNode: Node) {
         this._refreshCooldownCallback = refreshCooldownCallback;
         this._aimTouchNode = aimTouchNode;
@@ -145,6 +148,12 @@ export class BattleSkillAimController {
 
     /** 销毁控制器 */
     public destroy() {
+        if (this._isDestroyed) {
+            return;
+        }
+        this._isDestroyed = true;
+        this._indicatorRequestId += 1;
+        this.resetTouchTrackingState();
         this.clearSlotBinding();
         this.unbindAimTouchNode();
         this.hideIndicator();
@@ -152,7 +161,6 @@ export class BattleSkillAimController {
         this._aimingSlotNode = null;
         this._isAimSessionActive = false;
         this._isDraggingAim = false;
-        this.clearTouchState();
     }
 
     /** 解绑单个技能按钮事件 */
@@ -364,6 +372,10 @@ export class BattleSkillAimController {
                 app.combatData.worldRoot.uiRoot,
             );
             if (requestId !== this._indicatorRequestId) {
+                app.objectPoolManager.recycle(poolKey, indicatorNode);
+                return;
+            }
+            if (this._isDestroyed) {
                 app.objectPoolManager.recycle(poolKey, indicatorNode);
                 return;
             }
@@ -604,12 +616,13 @@ export class BattleSkillAimController {
 
     /** 解绑技能瞄准触摸节点 */
     private unbindAimTouchNode() {
+        if (this._aimTouchNode === null || !this._aimTouchNode.isValid) {
+            return;
+        }
         this._aimTouchNode.off(Node.EventType.TOUCH_START, this.onAimTouchStart, this);
         this._aimTouchNode.off(Node.EventType.TOUCH_MOVE, this.onAimTouchMove, this);
         this._aimTouchNode.off(Node.EventType.TOUCH_END, this.onAimTouchEnd, this);
         this._aimTouchNode.off(Node.EventType.TOUCH_CANCEL, this.onAimTouchCancel, this);
-        this._aimTouchNode.active = false;
-        this._aimStickRoot.active = false;
     }
 
     /** 显示技能瞄准触摸节点 */
