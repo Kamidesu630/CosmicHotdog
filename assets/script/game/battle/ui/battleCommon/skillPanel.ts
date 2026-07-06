@@ -23,6 +23,9 @@ export class SkillPanel {
     /** 技能根节点 */
     private _skillRoot: Node;
 
+    /** 技能瞄准触摸节点 */
+    private _aimTouchNode: Node;
+
     /** 技能槽运行时列表 */
     private _skillSlotRuntimeList: SkillSlotRuntime[] = [];
 
@@ -35,9 +38,13 @@ export class SkillPanel {
     /** 技能瞄准控制器 */
     private _skillAimController: BattleSkillAimController = null;
 
-    constructor(skillRoot: Node) {
+    constructor(skillRoot: Node, aimTouchNode: Node) {
         this._skillRoot = skillRoot;
-        this._skillAimController = new BattleSkillAimController(this.refreshSkillCooldown.bind(this));
+        this._aimTouchNode = aimTouchNode;
+        this._skillAimController = new BattleSkillAimController(
+            this.refreshSkillCooldown.bind(this),
+            this._aimTouchNode,
+        );
     }
 
     /** 初始化技能面板 */
@@ -65,7 +72,10 @@ export class SkillPanel {
             return;
         }
         this._skillAimController.destroy();
-        this._skillAimController = new BattleSkillAimController(this.refreshSkillCooldown.bind(this));
+        this._skillAimController = new BattleSkillAimController(
+            this.refreshSkillCooldown.bind(this),
+            this._aimTouchNode,
+        );
         this.initSkillSlot();
     }
 
@@ -232,7 +242,7 @@ export class SkillPanel {
         }
         skillSlotRuntime.timeText.node.active = false;
         skillSlotRuntime.timeText.string = '';
-        if (this._skillAimController.isAiming) {
+        if (this._skillAimController.isAimSessionActive) {
             skillSlotRuntime.button.interactable = this._skillAimController.isCurrentAimSlot(skillSlotRuntime.slotNode);
             return;
         }

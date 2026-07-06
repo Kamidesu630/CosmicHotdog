@@ -61,6 +61,7 @@ export class BattleCommon extends BaseWindow {
         this.views['hitRed'] = null;
         this.views['captureBar'] = null;
         this.views['guideArrowRang'] = null;
+        this.views['touch'] = null;
 
         this.views['Button'] = null;
     }
@@ -69,7 +70,7 @@ export class BattleCommon extends BaseWindow {
         super.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
-        this._skillPanel = new SkillPanel(this.views['skill']);
+        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this.initGuideArrowSystem();
         this.addListener();

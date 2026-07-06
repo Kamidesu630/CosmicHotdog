@@ -37,7 +37,7 @@ export class JoystickFollow extends BaseWindow {
     /**缓存 UITransform*/
     private _joystickMainUITrans: UITransform = null;
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
@@ -49,6 +49,7 @@ export class JoystickFollow extends BaseWindow {
 
         // 游戏暂停时，立刻清空一次当前摇杆输入
         app.notification.on(AppEventType.GAME_PAUSE, this.touchEnd, this);
+        app.notification.on(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, this.toggleTouchLayer, this);
 
         this.joystickMain = this.views["StickBg"];
         this.joystickMain.active = false;
@@ -139,6 +140,18 @@ export class JoystickFollow extends BaseWindow {
             joystickGlow.angle = 0;
             joystickGlow.active = false;
         }
+    }
+
+    /** 控制摇杆触摸层显隐 */
+    private toggleTouchLayer(visible: boolean) {
+        this.touchEnd(null);
+        this.touchScreen.active = visible;
+    }
+
+    protected onDestroy() {
+        app.notification.off(AppEventType.GAME_PAUSE, this.touchEnd, this);
+        app.notification.off(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, this.toggleTouchLayer, this);
+        super.onDestroy();
     }
 
     

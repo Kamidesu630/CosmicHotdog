@@ -1,5 +1,6 @@
 import { EventTouch, Node, Vec3 } from 'cc';
 import app from '../../../../app';
+import { AppEventType } from '../../../../appEventType';
 import {
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
@@ -7,10 +8,23 @@ import {
 import { BaseManualSkillConfig } from '../../systems/battleSkillSystem/skill/baseManualSkillConfig';
 import { ShowSkillIndicator } from '../showSkillIndicator';
 
+/** 技能瞄准输入来源 */
+enum BattleSkillAimInputSource {
+    /** 无输入来源 */
+    NONE = 0,
+    /** 技能按钮输入 */
+    SKILL_SLOT = 1,
+    /** 全屏二次瞄准输入 */
+    SCREEN = 2,
+}
+
 /** 技能瞄准控制器 */
 export class BattleSkillAimController {
     /** 冷却刷新回调 */
     private _refreshCooldownCallback: () => void;
+
+    /** 技能瞄准触摸节点 */
+    private _aimTouchNode: Node;
 
     /** 技能按钮到技能编号映射 */
     private _slotSkillIdMap: Map<Node, number> = new Map();
@@ -24,8 +38,14 @@ export class BattleSkillAimController {
     /** 当前跟踪的触摸编号 */
     private _trackingTouchId: number = -1;
 
-    /** 是否已经开始瞄准 */
-    private _isAiming: boolean = false;
+    /** 当前是否处于技能瞄准会话 */
+    private _isAimSessionActive: boolean = false;
+
+    /** 当前触摸是否已经进入拖拽瞄准 */
+    private _isDraggingAim: boolean = false;
+
+    /** 当前追踪输入来源 */
+    private _trackingInputSource: BattleSkillAimInputSource = BattleSkillAimInputSource.NONE;
 
     /** 按下按钮时的触摸坐标 */
     private _pressTouchPosition: Vec3 = new Vec3();
@@ -57,13 +77,15 @@ export class BattleSkillAimController {
     /** 屏幕拖动生效阈值 */
     private _dragDistanceThreshold: number = 12;
 
-    constructor(refreshCooldownCallback: () => void) {
+    constructor(refreshCooldownCallback: () => void, aimTouchNode: Node) {
         this._refreshCooldownCallback = refreshCooldownCallback;
+        this._aimTouchNode = aimTouchNode;
+        this.bindAimTouchNode();
     }
 
     /** 当前是否正在瞄准 */
-    public get isAiming() {
-        return this._isAiming;
+    public get isAimSessionActive() {
+        return this._isAimSessionActive;
     }
 
     /** 当前按钮是否属于本次技能瞄准交互 */
@@ -95,8 +117,7 @@ export class BattleSkillAimController {
 
     /** 每帧推进瞄准控制 */
     public update(dt: number) {
-        void dt;
-        if (!this._isAiming) {
+        if (!this._isAimSessionActive) {
             return;
         }
 
@@ -109,11 +130,13 @@ export class BattleSkillAimController {
     /** 销毁控制器 */
     public destroy() {
         this.clearSlotBinding();
+        this.unbindAimTouchNode();
         this.hideIndicator();
         this._aimingSkillId = 0;
         this._aimingSlotNode = null;
-        this._trackingTouchId = -1;
-        this._hasTouchPosition = false;
+        this._isAimSessionActive = false;
+        this._isDraggingAim = false;
+        this.clearTouchState();
     }
 
     /** 解绑单个技能按钮事件 */
@@ -129,7 +152,7 @@ export class BattleSkillAimController {
 
     /** 技能按钮按下 */
     private onSlotTouchStart(event: EventTouch) {
-        if (this._isAiming) {
+        if (this._isAimSessionActive) {
             return;
         }
 
@@ -151,54 +174,134 @@ export class BattleSkillAimController {
         this.cacheTouchPosition(event);
         this._pressTouchPosition.set(this._lastTouchPosition);
         this._trackingTouchId = event.getID();
+        this._trackingInputSource = BattleSkillAimInputSource.SKILL_SLOT;
         void this.enterAimState(skillId, slotNode);
     }
 
     /** 技能按钮拖动 */
     private onSlotTouchMove(event: EventTouch) {
+        if (this._trackingInputSource !== BattleSkillAimInputSource.SKILL_SLOT) {
+            return;
+        }
         if (event.getID() !== this._trackingTouchId) {
             return;
         }
 
         this.cacheTouchPosition(event);
-        if (!this._isAiming) {
+        if (!this._isAimSessionActive) {
             return;
         }
 
-        if (!this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
-            return;
-        }
-
-        app.combatData.skillAimDirection = this._aimDirection;
-        this.refreshIndicatorByAimDirection();
+        this.updateAimDirectionFromTrackedTouch();
     }
 
     /** 技能按钮抬起 */
     private onSlotTouchEnd(event: EventTouch) {
+        if (this._trackingInputSource !== BattleSkillAimInputSource.SKILL_SLOT) {
+            return;
+        }
         if (event.getID() !== this._trackingTouchId) {
             return;
         }
 
-        if (!this._isAiming) {
+        if (!this._isAimSessionActive) {
             this.clearTouchState();
             return;
         }
 
-        this.finishAimState(true);
+        if (this._isDraggingAim) {
+            this.finishAimState(true);
+            return;
+        }
+        this.clearTouchState();
     }
 
     /** 技能按钮取消 */
     private onSlotTouchCancel(event: EventTouch) {
+        if (this._trackingInputSource !== BattleSkillAimInputSource.SKILL_SLOT) {
+            return;
+        }
         if (event.getID() !== this._trackingTouchId) {
             return;
         }
 
-        if (!this._isAiming) {
+        if (!this._isAimSessionActive) {
             this.clearTouchState();
             return;
         }
 
-        this.finishAimState(true);
+        if (this._isDraggingAim) {
+            this.finishAimState(true);
+            return;
+        }
+        this.clearTouchState();
+    }
+
+    /** 全屏二次瞄准按下 */
+    private onAimTouchStart(event: EventTouch) {
+        if (!this._isAimSessionActive) {
+            return;
+        }
+        if (this._trackingTouchId !== -1) {
+            return;
+        }
+        this.cacheTouchPosition(event);
+        this._pressTouchPosition.set(this._lastTouchPosition);
+        this._trackingTouchId = event.getID();
+        this._trackingInputSource = BattleSkillAimInputSource.SCREEN;
+    }
+
+    /** 全屏二次瞄准拖动 */
+    private onAimTouchMove(event: EventTouch) {
+        if (this._trackingInputSource !== BattleSkillAimInputSource.SCREEN) {
+            return;
+        }
+        if (event.getID() !== this._trackingTouchId) {
+            return;
+        }
+        if (!this._isAimSessionActive) {
+            return;
+        }
+        this.cacheTouchPosition(event);
+        this.updateAimDirectionFromTrackedTouch();
+    }
+
+    /** 全屏二次瞄准松开 */
+    private onAimTouchEnd(event: EventTouch) {
+        if (this._trackingInputSource !== BattleSkillAimInputSource.SCREEN) {
+            return;
+        }
+        if (event.getID() !== this._trackingTouchId) {
+            return;
+        }
+        if (!this._isAimSessionActive) {
+            this.clearTouchState();
+            return;
+        }
+        if (this._isDraggingAim) {
+            this.finishAimState(true);
+            return;
+        }
+        this.clearTouchState();
+    }
+
+    /** 全屏二次瞄准取消 */
+    private onAimTouchCancel(event: EventTouch) {
+        if (this._trackingInputSource !== BattleSkillAimInputSource.SCREEN) {
+            return;
+        }
+        if (event.getID() !== this._trackingTouchId) {
+            return;
+        }
+        if (!this._isAimSessionActive) {
+            this.clearTouchState();
+            return;
+        }
+        if (this._isDraggingAim) {
+            this.finishAimState(true);
+            return;
+        }
+        this.clearTouchState();
     }
 
     /** 进入技能瞄准态 */
@@ -213,11 +316,16 @@ export class BattleSkillAimController {
         const poolKey = this.buildIndicatorPoolKey(manualSkillConfig);
         const requestId = ++this._indicatorRequestId;
 
-        this._isAiming = true;
+        this._isAimSessionActive = true;
+        this._isDraggingAim = false;
         this._aimingSkillId = skillId;
         this._aimingSlotNode = slotNode;
+        this.showAimTouchNode();
+        app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, false);
+        app.commonModel.gameStatus = false;
 
         if (this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
+            this._isDraggingAim = true;
             app.combatData.skillAimDirection = this._aimDirection;
         } else {
             this.readDefaultAimDirection(this._aimDirection);
@@ -260,9 +368,11 @@ export class BattleSkillAimController {
         const heroNode = app.combatData.heroData.node;
         const aimDirection = new Vec3(this._aimDirection.x, this._aimDirection.y, this._aimDirection.z);
 
-        this._isAiming = false;
+        this._isAimSessionActive = false;
+        this._isDraggingAim = false;
         this._indicatorRequestId++;
         this.hideIndicator();
+        this.hideAimTouchNode();
         this._aimingSkillId = 0;
         this._aimingSlotNode = null;
 
@@ -273,6 +383,8 @@ export class BattleSkillAimController {
             }
         } finally {
             app.combatData.skillAimDirection = Vec3.ZERO;
+            app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, true);
+            app.commonModel.gameStatus = true;
             this._refreshCooldownCallback();
             this.clearTouchState();
         }
@@ -280,11 +392,15 @@ export class BattleSkillAimController {
 
     /** 中断瞄准态 */
     private abortAimState() {
-        this._isAiming = false;
+        this._isAimSessionActive = false;
+        this._isDraggingAim = false;
         this._aimingSkillId = 0;
         this._aimingSlotNode = null;
         this.hideIndicator();
+        this.hideAimTouchNode();
         app.combatData.skillAimDirection = Vec3.ZERO;
+        app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, true);
+        app.commonModel.gameStatus = true;
         this.clearTouchState();
     }
 
@@ -292,6 +408,7 @@ export class BattleSkillAimController {
     private clearTouchState() {
         this._hasTouchPosition = false;
         this._trackingTouchId = -1;
+        this._trackingInputSource = BattleSkillAimInputSource.NONE;
         this._pressTouchPosition.set(0, 0, 0);
         this._lastTouchPosition.set(0, 0, 0);
     }
@@ -301,6 +418,16 @@ export class BattleSkillAimController {
         const touchLocation = event.getUILocation();
         this._lastTouchPosition.set(touchLocation.x, touchLocation.y, 0);
         this._hasTouchPosition = true;
+    }
+
+    /** 按当前追踪触摸刷新技能瞄准方向 */
+    private updateAimDirectionFromTrackedTouch() {
+        if (!this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
+            return;
+        }
+        this._isDraggingAim = true;
+        app.combatData.skillAimDirection = this._aimDirection;
+        this.refreshIndicatorByAimDirection();
     }
 
     /** 根据触摸拖动方向读取瞄准方向 */
@@ -428,5 +555,34 @@ export class BattleSkillAimController {
         this._skillIndicatorNode = null;
         this._skillIndicatorView = null;
         this._skillIndicatorPoolKey = '';
+    }
+
+    /** 绑定技能瞄准触摸节点 */
+    private bindAimTouchNode() {
+        this._aimTouchNode.active = false;
+        this._aimTouchNode.on(Node.EventType.TOUCH_START, this.onAimTouchStart, this);
+        this._aimTouchNode.on(Node.EventType.TOUCH_MOVE, this.onAimTouchMove, this);
+        this._aimTouchNode.on(Node.EventType.TOUCH_END, this.onAimTouchEnd, this);
+        this._aimTouchNode.on(Node.EventType.TOUCH_CANCEL, this.onAimTouchCancel, this);
+    }
+
+    /** 解绑技能瞄准触摸节点 */
+    private unbindAimTouchNode() {
+        this._aimTouchNode.off(Node.EventType.TOUCH_START, this.onAimTouchStart, this);
+        this._aimTouchNode.off(Node.EventType.TOUCH_MOVE, this.onAimTouchMove, this);
+        this._aimTouchNode.off(Node.EventType.TOUCH_END, this.onAimTouchEnd, this);
+        this._aimTouchNode.off(Node.EventType.TOUCH_CANCEL, this.onAimTouchCancel, this);
+        this._aimTouchNode.active = false;
+    }
+
+    /** 显示技能瞄准触摸节点 */
+    private showAimTouchNode() {
+        this._aimTouchNode.active = true;
+        this._aimTouchNode.setSiblingIndex(this._aimTouchNode.parent.children.length - 1);
+    }
+
+    /** 隐藏技能瞄准触摸节点 */
+    private hideAimTouchNode() {
+        this._aimTouchNode.active = false;
     }
 }

@@ -87,6 +87,8 @@ export enum AppEventType {
     HIDE_CAPTURE_PROGRESS_EVENT = "HIDE_CAPTURE_PROGRESS_EVENT",
     /**引导箭头控制事件*/
     GUIDE_ARROW_CONTROL_EVENT = "GUIDE_ARROW_CONTROL_EVENT",
+    /**控制摇杆触摸层显示*/
+    TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT = "TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT",
 
     //=======================局内通知===============================
     /**更新玩家经验*/
