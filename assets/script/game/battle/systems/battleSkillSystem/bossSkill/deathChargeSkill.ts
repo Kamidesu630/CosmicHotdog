@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
@@ -25,6 +25,14 @@ export class DeathChargeSkill extends BaseWindow {
         tooltip: '用于伤害来源上下文标识当前 Boss 技能',
     })
     public configSkillId: number = 1;
+
+    /** 技能指示器预制体 */
+    @property({
+        type: Prefab,
+        displayName: '技能指示器预制体',
+        tooltip: '技能指示器预制体，用于显示技能范围',
+    })
+    public indicatorPrefab: Prefab = null;
 
     /** 冲撞距离 */
     @property({

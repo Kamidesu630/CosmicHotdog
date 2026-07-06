@@ -100,6 +100,10 @@
       "__id__": 5
     },
     "configSkillId": 1,
+    "indicatorPrefab": {
+      "__uuid__": "bfa74427-4b16-4b51-badf-7a1e66718ca9",
+      "__expectedType__": "cc.Prefab"
+    },
     "configChargeDistance": 500,
     "configChargeWidth": 180,
     "configChargeDuration": 1,
