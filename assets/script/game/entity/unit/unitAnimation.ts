@@ -181,6 +181,31 @@ export class UnitAnimation extends BaseWindow {
         this._attackElapsedSec = 0;
     }
 
+    /**
+     * 按动画名播放循环动画
+     * - 用于 Boss 等特殊单位由外部显式驱动动画
+     */
+    public playCustomLoopAnimation(animationName: string) {
+        this.playLoopAnimation(this.readAnimationName(animationName));
+    }
+
+    /**
+     * 按动画名播放一次性动画
+     * - 用于 Boss 等特殊单位由外部显式驱动动画
+     */
+    public playCustomOnceAnimation(animationName: string, onFinished?: () => void) {
+        this.playOnceAnimation(this.readAnimationName(animationName), onFinished);
+    }
+
+    /** 判断当前单位是否包含指定动画 */
+    public hasAnimation(animationName: string) {
+        const safeAnimationName = this.readAnimationName(animationName);
+        if (this._useClipAnimation) {
+            return this._clipAnimation.getState(safeAnimationName) !== null;
+        }
+        return this._spineComponent.findAnimation(safeAnimationName) !== null;
+    }
+
     /**攻击命中帧回调*/
     public onAttack(){
         this.unitController.executeAttack();
@@ -302,6 +327,15 @@ export class UnitAnimation extends BaseWindow {
     /**读取是否使用动画组件驱动*/
     private readUseClipAnimation() {
         return this.unitController.unitData.animation === true;
+    }
+
+    /** 读取并校验动画名 */
+    private readAnimationName(animationName: string) {
+        const safeAnimationName = String(animationName).trim();
+        if (safeAnimationName.length <= 0) {
+            throw new Error(`[UnitAnimation] 动画名不能为空: unit=${this.unitController.unitData.name}`);
+        }
+        return safeAnimationName;
     }
 
 }
