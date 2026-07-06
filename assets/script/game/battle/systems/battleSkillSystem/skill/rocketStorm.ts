@@ -20,8 +20,6 @@ const { ccclass, property } = _decorator;
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
 /** 跟随无人机对象池键 */
 const FOLLOWER_DRONE_POOL_KEY = 'followerDrone';
-/** 跟随无人机预制体路径 */
-const FOLLOWER_DRONE_PREFAB_PATH = 'rocketStorm/prefab/followerDrone';
 /** 无人机入场动画名 */
 const FOLLOWER_DRONE_IN_ANIM = 'followerDroneIn';
 /** 无人机常驻飞行动画名 */
@@ -688,14 +686,13 @@ export class RocketStorm extends BaseAutoSkillConfig {
     /** 确保跟随无人机对象池已经注册 */
     private async ensureFollowerDronePoolRegistered(skillId: number) {
         if (RocketStorm._poolRegisterTask === null) {
-            const bundleName = app.prefabSkillRuntimeData.getSkillPrefabBundle(skillId);
-            RocketStorm._poolRegisterTask = app.objectPoolManager.registerConfigByPath(
+            app.objectPoolManager.registerConfig(
                 FOLLOWER_DRONE_POOL_KEY,
-                FOLLOWER_DRONE_PREFAB_PATH,
+                this.configDroneEffectPrefab,
                 1,
                 9999,
-                bundleName,
             );
+            RocketStorm._poolRegisterTask = Promise.resolve();
         }
         await RocketStorm._poolRegisterTask;
     }

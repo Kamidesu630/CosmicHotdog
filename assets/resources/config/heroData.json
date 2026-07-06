@@ -2,8 +2,8 @@
   "1": {
     "key": "hero_1",
     "name": "测试英雄",
-    "bundle": "hero_2",
-    "prefab": "prefab/hero",
+    "bundle": "player",
+    "prefab": "hero_2/prefab/hero",
     "baseAttack": 20,
     "baseCritRate": 20,
     "baseCritDamage": 50,

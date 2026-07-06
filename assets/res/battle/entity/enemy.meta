@@ -5,5 +5,7 @@
   "uuid": "f7088f7f-4106-429d-ac09-83757b05bc63",
   "files": [],
   "subMetas": {},
-  "userData": {}
+  "userData": {
+    "isBundle": true
+  }
 }

@@ -1,8 +1,8 @@
 {
   "1001": {
     "name": "主城",
-    "bundle": "building_1",
-    "prefab": "prefab/building_1",
+    "bundle": "building",
+    "prefab": "building_1/prefab/building_1",
     "type": 1,
     "skillId": 0,
     "maxHp": 500,
@@ -18,8 +18,8 @@
   },
   "1002": {
     "name": "防御塔",
-    "bundle": "building_1",
-    "prefab": "prefab/building_2",
+    "bundle": "building",
+    "prefab": "building_1/prefab/building_2",
     "type": 5,
     "maxHp": 1000,
     "attack": 10,
@@ -34,8 +34,8 @@
   },
   "1099": {
     "name": "占点圈",
-    "bundle": "commonBuilding",
-    "prefab": "prefab/ringBuilding",
+    "bundle": "building",
+    "prefab": "commonBuilding/prefab/ringBuilding",
     "type": 99,
     "maxHp": 9999,
     "attack": 0,

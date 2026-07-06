@@ -1,62 +1,62 @@
 {
   "1": {
     "name": "贯穿攻击",
-    "skillBundle": "heroSkill",
-    "skillPath": "pierceProjectile/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/pierceProjectile/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_1"
   },
   "2": {
     "name": "aoe爆炸攻击",
-    "skillBundle": "heroSkill",
-    "skillPath": "explodeProjectile/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/explodeProjectile/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_2"
   },
   "3": {
     "name": "杀戮加速",
-    "skillBundle": "heroSkill",
-    "skillPath": "killingSpree/prefab/skill"
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/killingSpree/prefab/skill"
   },
   "4": {
     "name": "UWVU魔爆炮",
-    "skillBundle": "heroSkill",
-    "skillPath": "rocketStorm/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/rocketStorm/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_weapon_4"
   },
   "5": {
     "name": "斯塔提克之剑",
-    "skillBundle": "heroSkill",
-    "skillPath": "chainLightning/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/chainLightning/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_weapon_3"
   },
   "6": {
     "name": "都市最终列车",
-    "skillBundle": "heroSkill",
-    "skillPath": "trainCharge/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/trainCharge/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_weapon_2"
   },
   "7": {
     "name": "兔兔机关枪",
-    "skillBundle": "heroSkill",
-    "skillPath": "rabbitGun/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/rabbitGun/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_weapon_6"
   },
   "8": {
     "name": "旋风切割器",
-    "skillBundle": "heroSkill",
-    "skillPath": "orbitSword/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/orbitSword/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_weapon_5"
   },
   "9": {
     "name": "符文打击",
-    "skillBundle": "heroSkill",
-    "skillPath": "runeStrike/prefab/skill",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/runeStrike/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_weapon_1"
   }

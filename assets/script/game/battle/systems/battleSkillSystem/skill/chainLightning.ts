@@ -524,14 +524,13 @@ export class ChainLightning extends BaseAutoSkillConfig {
     /** 确保施法闪光对象池已经完成注册 */
     private async ensureCastLightPoolRegistered(skillId: number) {
         if (ChainLightning._castLightPoolRegisterTask === null) {
-            const bundleName = app.prefabSkillRuntimeData.getSkillPrefabBundle(skillId);
-            ChainLightning._castLightPoolRegisterTask = app.objectPoolManager.registerConfigByPath(
+            app.objectPoolManager.registerConfig(
                 ChainLightning.CAST_LIGHT_POOL_KEY,
-                'chainLightning/prefab/frame_2',
+                this.configCastEffectPrefab,
                 1,
                 9999,
-                bundleName,
             );
+            ChainLightning._castLightPoolRegisterTask = Promise.resolve();
         }
         await ChainLightning._castLightPoolRegisterTask;
     }
