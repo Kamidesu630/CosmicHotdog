@@ -22,8 +22,6 @@ const FULL_CIRCLE_RADIAN = Math.PI * 2;
 const FOLLOWER_DRONE_POOL_KEY = 'followerDrone';
 /** 跟随无人机预制体路径 */
 const FOLLOWER_DRONE_PREFAB_PATH = 'rocketStorm/prefab/followerDrone';
-/** 跟随无人机资源分包 */
-const FOLLOWER_DRONE_BUNDLE = 'skill';
 /** 无人机入场动画名 */
 const FOLLOWER_DRONE_IN_ANIM = 'followerDroneIn';
 /** 无人机常驻飞行动画名 */
@@ -181,7 +179,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
     /** 技能来源注册后挂载无人机并启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this.recycleFollowerDroneImmediately(skillSource.sourceKey);
-        await this.ensureFollowerDronePoolRegistered();
+        await this.ensureFollowerDronePoolRegistered(skillSource.skillId);
         this.ensureProjectilePoolRegistered(skillSource.skillId);
 
         /** 玩家特效挂点 */
@@ -688,14 +686,15 @@ export class RocketStorm extends BaseAutoSkillConfig {
     }
 
     /** 确保跟随无人机对象池已经注册 */
-    private async ensureFollowerDronePoolRegistered() {
+    private async ensureFollowerDronePoolRegistered(skillId: number) {
         if (RocketStorm._poolRegisterTask === null) {
+            const bundleName = app.prefabSkillRuntimeData.getSkillPrefabBundle(skillId);
             RocketStorm._poolRegisterTask = app.objectPoolManager.registerConfigByPath(
                 FOLLOWER_DRONE_POOL_KEY,
                 FOLLOWER_DRONE_PREFAB_PATH,
                 1,
                 9999,
-                FOLLOWER_DRONE_BUNDLE,
+                bundleName,
             );
         }
         await RocketStorm._poolRegisterTask;

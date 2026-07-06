@@ -238,6 +238,30 @@ export class PrefabSkillRuntimeData {
         return this.getSkillDefinition(skillId).preview;
     }
 
+    /** 获取单个技能预制体分包 */
+    public getSkillPrefabBundle(skillId: number) {
+        return this.getSkillDefinition(skillId).prefabBundle;
+    }
+
+    /** 获取技能公共资源统一分包 */
+    public getSharedSkillBundle() {
+        this.ensureReady();
+
+        const skillDefinitionList = Array.from(this._skillDefinitionMap.values());
+        if (skillDefinitionList.length <= 0) {
+            throw new Error('[PrefabSkillRuntimeData] 技能定义列表为空，无法读取技能公共资源分包');
+        }
+
+        const sharedBundle = skillDefinitionList[0].prefabBundle;
+        for (let i = 1; i < skillDefinitionList.length; i++) {
+            const currentBundle = skillDefinitionList[i].prefabBundle;
+            if (currentBundle !== sharedBundle) {
+                throw new Error(`[PrefabSkillRuntimeData] 技能公共资源分包不唯一: expected=${sharedBundle}, current=${currentBundle}, skillId=${skillDefinitionList[i].skillId}`);
+            }
+        }
+        return sharedBundle;
+    }
+
     /** 获取全部 prefab 技能定义索引 */
     public get skillDefinitionMap() {
         this.ensureReady();

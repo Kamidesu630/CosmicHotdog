@@ -143,7 +143,7 @@ export class MapInitSystems extends BaseWindow {
         //动态预加载可视化数值
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('showNumber','prefab/common/showNumber',20,9999,'battleCommon','ShowNumber'));
         //预加载通用命中特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,9999,'skill'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,9999,app.prefabSkillRuntimeData.getSharedSkillBundle()));
         //预加载技能指示器
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('skillType_Circle','prefab/skill/skillType_Circle',1,1,'battleCommon','ShowSkillIndicator'));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('skillType_Line','prefab/skill/skillType_Line',1,1,'battleCommon','ShowSkillIndicator'));

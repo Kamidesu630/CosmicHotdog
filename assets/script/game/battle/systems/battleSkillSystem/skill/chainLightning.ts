@@ -167,7 +167,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         castResult: BattleSkillCastResult,
     ) {
         const baseEffectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
-        await this.ensureCastLightPoolRegistered();
+        await this.ensureCastLightPoolRegistered(skillSource.skillId);
         await this.playCastLightEffect();
         /** 首个命中目标 */
         const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
@@ -522,14 +522,15 @@ export class ChainLightning extends BaseAutoSkillConfig {
     }
 
     /** 确保施法闪光对象池已经完成注册 */
-    private async ensureCastLightPoolRegistered() {
+    private async ensureCastLightPoolRegistered(skillId: number) {
         if (ChainLightning._castLightPoolRegisterTask === null) {
+            const bundleName = app.prefabSkillRuntimeData.getSkillPrefabBundle(skillId);
             ChainLightning._castLightPoolRegisterTask = app.objectPoolManager.registerConfigByPath(
                 ChainLightning.CAST_LIGHT_POOL_KEY,
                 'chainLightning/prefab/frame_2',
                 1,
                 9999,
-                'skill',
+                bundleName,
             );
         }
         await ChainLightning._castLightPoolRegisterTask;
