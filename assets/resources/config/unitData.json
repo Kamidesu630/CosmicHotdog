@@ -47,7 +47,7 @@
     "name": "测试BOSS",
     "bundle": "enemy",
     "prefab": "enemy_2/prefab/enemy",
-    "unitType": "enemy",
+    "unitType": "boss",
     "speed": 80,
     "attack": 50,
     "attackRange": 100,
