@@ -62,6 +62,7 @@ export class BattleCommon extends BaseWindow {
         this.views['captureBar'] = null;
         this.views['guideArrowRang'] = null;
         this.views['touch'] = null;
+        this.views['commonBar'] = null;
 
         this.views['Button'] = null;
     }
