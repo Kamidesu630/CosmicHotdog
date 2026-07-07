@@ -39,9 +39,6 @@ export class MissileBullet extends bulletBase {
     /** 导弹每秒最大转向角速度 */
     private _turnSpeed: number = 540;
 
-    /** 是否启用沿途命中即爆炸 */
-    public explodeOnTouchTarget: boolean = false;
-
     constructor() {
         super();
         this.views['fly'] = null;
@@ -63,7 +60,6 @@ export class MissileBullet extends bulletBase {
         this.hitEffectKey = '';
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
-        this.explodeOnTouchTarget = false;
         this.projectileVisualScale = 1;
         this.hitEffectScale = 1;
 
@@ -112,7 +108,6 @@ export class MissileBullet extends bulletBase {
 
         this._turnTowardsTarget(dt);
         this._move(dt);
-        this._checkTouchTarget();
         this._checkArriveTarget();
         this._checkFlyDistance();
     }
@@ -183,39 +178,13 @@ export class MissileBullet extends bulletBase {
         this._explode();
     }
 
-    /** 检查沿途是否已经触发命中目标 */
-    private _checkTouchTarget() {
-        if (!this.explodeOnTouchTarget) {
-            return;
-        }
-        if (this.hitRadius <= 0) {
-            return;
-        }
-
-        const targetList = app.combatData.unitRegistrySystem.findTargetsInRangeByBullet(
-            this.node,
-            this.campId,
-            this.hitRadius,
-        );
-        if (targetList.length <= 0) {
-            return;
-        }
-
-        this._explodeAtCurrentPosition();
-    }
-
     /** 检查最大飞行距离 */
     private _checkFlyDistance() {
         if (this._travelDistance < this.flyDistance) {
             return;
         }
 
-        this._explodeAtCurrentPosition();
-    }
-
-    /** 在当前位置立即爆炸 */
-    private _explodeAtCurrentPosition() {
-        this.node.getWorldPosition(this.targetWorldPosition);
+        this.node.setWorldPosition(this.targetWorldPosition);
         this._explode();
     }
 
@@ -253,6 +222,7 @@ export class MissileBullet extends bulletBase {
             this.applyDamageToRuntime(targetList[i]);
         }
     }
+
     /** 回收当前导弹 */
     private _recycle() {
         this._isEnding = true;

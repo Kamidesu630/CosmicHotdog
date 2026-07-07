@@ -28,6 +28,18 @@ export class PrimaryBullet extends bulletBase {
     /** 弹丸所属阵营 */
     public campId: number = 0;
 
+    /** 爆炸镜头抖动持续时间 */
+    public explodeShakeDuration: number = 0;
+
+    /** 爆炸镜头横向抖动振幅 */
+    public explodeShakeAmplitudeX: number = 0;
+
+    /** 爆炸镜头纵向抖动振幅 */
+    public explodeShakeAmplitudeY: number = 0;
+
+    /** 爆炸镜头抖动频率 */
+    public explodeShakeFrequency: number = 0;
+
     constructor() {
         super();
         this.views['fly'] = null;
@@ -46,6 +58,10 @@ export class PrimaryBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
+        this.explodeShakeDuration = 0;
+        this.explodeShakeAmplitudeX = 0;
+        this.explodeShakeAmplitudeY = 0;
+        this.explodeShakeFrequency = 0;
 
         if (!this.isInit) {
             this.flyAnim = this.views['fly'].getComponent(Animation);
@@ -152,6 +168,7 @@ export class PrimaryBullet extends bulletBase {
     /** 播放命中动画特效 */
     private _playHitEffect() {
         this.playHitEffectAtCurrentPosition();
+        this._playExplodeCameraShake();
         this._recycle();
     }
 
@@ -161,7 +178,42 @@ export class PrimaryBullet extends bulletBase {
             return;
         }
 
-        this._recycle();
+        this._finishAtTargetPosition();
+    }
+
+    /** 到达目标地点后播放爆炸并回收 */
+    private _finishAtTargetPosition() {
+        this._isHit = true;
+        this._isFlying = false;
+        this.node.setWorldPosition(this.targetWorldPosition);
+        if (this.damageRange > 0) {
+            this._hitTargetsInRange();
+        }
+        this._playHitEffect();
+    }
+
+    /** 播放爆炸镜头抖动 */
+    private _playExplodeCameraShake() {
+        if (this.explodeShakeDuration <= 0) {
+            return;
+        }
+        if (this.explodeShakeAmplitudeX <= 0) {
+            return;
+        }
+        if (this.explodeShakeAmplitudeY <= 0) {
+            return;
+        }
+        if (this.explodeShakeFrequency <= 0) {
+            return;
+        }
+
+        app.combatData.battleCameraSystem.playShake({
+            duration: this.explodeShakeDuration,
+            amplitudeX: this.explodeShakeAmplitudeX,
+            amplitudeY: this.explodeShakeAmplitudeY,
+            frequency: this.explodeShakeFrequency,
+            fadeOut: true,
+        });
     }
 
     /** 根据技能命中配置修正技能弹丸有效射程 */
@@ -184,6 +236,10 @@ export class PrimaryBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
+        this.explodeShakeDuration = 0;
+        this.explodeShakeAmplitudeX = 0;
+        this.explodeShakeAmplitudeY = 0;
+        this.explodeShakeFrequency = 0;
         this.views['fly'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }

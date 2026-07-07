@@ -3,7 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
-import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
+import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
 import {
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
@@ -72,6 +72,18 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         tooltip: '弹丸飞行途中检测敌人的圆形判定半径，命中后立即爆炸',
     })
     public configTouchHitRadius: number = 80;
+
+    /** 爆炸镜头抖动持续时间 */
+    private _explodeShakeDuration: number = 0.16;
+
+    /** 爆炸镜头横向抖动振幅 */
+    private _explodeShakeAmplitudeX: number = 26;
+
+    /** 爆炸镜头纵向抖动振幅 */
+    private _explodeShakeAmplitudeY: number = 18;
+
+    /** 爆炸镜头抖动频率 */
+    private _explodeShakeFrequency: number = 30;
 
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
@@ -194,7 +206,10 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         bulletScript.damageRange = finalExplosionRadius;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalTouchHitRadius);
         bulletScript.hitEffectScale = this.buildExplosionEffectScale(finalExplosionRadius);
-        bulletScript.explodeOnTouchTarget = true;
+        bulletScript.explodeShakeDuration = this._explodeShakeDuration;
+        bulletScript.explodeShakeAmplitudeX = this._explodeShakeAmplitudeX;
+        bulletScript.explodeShakeAmplitudeY = this._explodeShakeAmplitudeY;
+        bulletScript.explodeShakeFrequency = this._explodeShakeFrequency;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource);
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
@@ -303,7 +318,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
                 this.configProjectilePrefab,
                 4,
                 9999,
-                'MissileBullet',
+                'PrimaryBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
         }
@@ -326,9 +341,9 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     /** 读取导弹脚本 */
     private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(MissileBullet);
+        const bulletScript = bulletNode.getComponent(PrimaryBullet);
         if (bulletScript === null) {
-            throw new Error(`[ExplodeProjectile] 弹丸节点缺少 MissileBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
+            throw new Error(`[ExplodeProjectile] 弹丸节点缺少 PrimaryBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
         }
         return bulletScript;
     }
