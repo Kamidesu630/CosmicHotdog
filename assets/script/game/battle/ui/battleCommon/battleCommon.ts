@@ -1,4 +1,4 @@
-import { _decorator, Animation, Sprite } from 'cc';
+import { _decorator, Animation } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -10,6 +10,7 @@ import { SkillPanel } from './skillPanel';
 import { TimerPanel } from './timerPanel';
 import { EntrySelectWindow, EntrySelectWindowInitData, entryWindowModel } from '../entrySelectWindow';
 import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
+import { HudProgressBar } from './hudProgressBar';
 
 const { ccclass } = _decorator;
 
@@ -42,8 +43,8 @@ export class BattleCommon extends BaseWindow {
     /** 闪红动画组件 */
     private _hitRedAnim: Animation = null;
 
-    /** 占领进度条填充精灵 */
-    private _captureProgressSprite: Sprite = null;
+    /** 占领进度条脚本 */
+    private _captureProgressBar: HudProgressBar = null;
 
     constructor() {
         super();
@@ -131,8 +132,19 @@ export class BattleCommon extends BaseWindow {
         this._expPanel.init(experience, nextLevelExp, level);
         this._timerPanel.init();
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
-        this._captureProgressSprite = this.views['captureBar'].getChildByName('bar').getComponent(Sprite);
+        this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
+    }
+
+    /** 初始化占领进度条脚本 */
+    private initCaptureProgressBar() {
+        const captureBarNode = this.views['captureBar'];
+        let captureProgressBar = captureBarNode.getComponent(HudProgressBar);
+        if (captureProgressBar === null) {
+            captureProgressBar = captureBarNode.addComponent(HudProgressBar);
+        }
+        captureProgressBar.initUI();
+        this._captureProgressBar = captureProgressBar;
     }
 
     /**初始化状态栏图标*/
@@ -299,22 +311,16 @@ export class BattleCommon extends BaseWindow {
 
     /** 显示占领进度条 */
     private showCaptureProgressBar() {
-        this.views['captureBar'].active = true;
-        this._captureProgressSprite.fillRange = 0;
+        this._captureProgressBar.show();
     }
 
     /** 更新占领进度条 */
     private updateCaptureProgressBar(progress: number) {
-        this.views['captureBar'].active = true;
-        this._captureProgressSprite.fillRange = Math.max(0, Math.min(1, progress));
+        this._captureProgressBar.showProgress(progress);
     }
 
     /** 隐藏占领进度条 */
     private hideCaptureProgressBar() {
-        this.views['captureBar'].active = false;
-        if (this._captureProgressSprite === null) {
-            return;
-        }
-        this._captureProgressSprite.fillRange = 0;
+        this._captureProgressBar.hide();
     }
 }
