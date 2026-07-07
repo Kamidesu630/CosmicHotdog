@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Layout, Node, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Animation, instantiate, Layout, Node, UITransform, Vec3, Widget } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -50,6 +50,9 @@ export class LinearSkillIndicator extends BaseWindow {
 
     /** 背景部件 */
     private _bgWidget: Widget = null;
+
+    /** 动画组件缓存 */
+    private _animation: Animation = null;
 
     /** 当前方向缓存 */
     private _direction: Vec3 = new Vec3(1, 0, 0);
@@ -148,6 +151,7 @@ export class LinearSkillIndicator extends BaseWindow {
         if (progress !== undefined) {
             this.setProgress(progress);
         }
+        this._animation.play();
     }
 
     /** 刷新箭头布局区域 */
@@ -238,6 +242,7 @@ export class LinearSkillIndicator extends BaseWindow {
         this._layoutComponent = this._layoutNode.getComponent(Layout);
         this._layoutWidget = this._layoutNode.getComponent(Widget);
         this._bgWidget = this._bgNode.getComponent(Widget);
+        this._animation = this.node.getComponent(Animation);
 
         this._arrowTemplateHeight = this._arrowTemplateNode.getComponent(UITransform).height;
         if (this._arrowTemplateHeight <= 0) {
