@@ -19,8 +19,8 @@ interface UnitControllerBusyBridge {
 }
 
 /** 死亡冲撞技能组件 */
-@ccclass('DeathChargeSkill')
-export class DeathChargeSkill extends BaseWindow {
+@ccclass('DeathCharge')
+export class DeathCharge extends BaseWindow {
     /** 技能编号 */
     @property({
         type: CCInteger,
@@ -158,13 +158,13 @@ export class DeathChargeSkill extends BaseWindow {
     /** 按目标节点触发一次冲撞技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number) {
         if (targetNode === null) {
-            throw new Error('[DeathChargeSkill] triggerByTargetNode 的 targetNode 不能为空');
+            throw new Error('[DeathCharge] triggerByTargetNode 的 targetNode 不能为空');
         }
         this.readCasterWorldPosition(this._casterWorldPosition);
         this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
         Vec3.subtract(this._lockedDirection, this._targetWorldPosition, this._casterWorldPosition);
         if (this._lockedDirection.lengthSqr() <= 0) {
-            throw new Error(`[DeathChargeSkill] Boss 与目标重合，无法计算冲撞方向: target=${targetNode.name}`);
+            throw new Error(`[DeathCharge] Boss 与目标重合，无法计算冲撞方向: target=${targetNode.name}`);
         }
         this._lockedDirection.normalize();
         return this.triggerByDirection(this._lockedDirection, reactionSeconds);
@@ -179,7 +179,7 @@ export class DeathChargeSkill extends BaseWindow {
         this.validateConfig();
         this._lockedDirection.set(direction);
         if (this._lockedDirection.lengthSqr() <= 0) {
-            throw new Error('[DeathChargeSkill] triggerByDirection 的 direction 不能为空向量');
+            throw new Error('[DeathCharge] triggerByDirection 的 direction 不能为空向量');
         }
         this._lockedDirection.normalize();
         this.readCasterWorldPosition(this._chargeStartWorldPosition);
@@ -362,7 +362,7 @@ export class DeathChargeSkill extends BaseWindow {
         this._indicatorNode = indicatorNode;
         this._linearIndicatorView = indicatorNode.getComponent(LinearSkillIndicator);
         if (this._linearIndicatorView === null) {
-            throw new Error('[DeathChargeSkill] 自定义技能指示器缺少 LinearSkillIndicator 组件');
+            throw new Error('[DeathCharge] 自定义技能指示器缺少 LinearSkillIndicator 组件');
         }
         this._linearIndicatorView.setSize(this.configChargeDistance, this.configChargeWidth);
         this._linearIndicatorView.setProgress(0);
@@ -449,7 +449,7 @@ export class DeathChargeSkill extends BaseWindow {
     /** 停止单位移动脚本 */
     private unitMoveStop() {
         if (this._unitController.unitMove === null) {
-            throw new Error('[DeathChargeSkill] UnitController 缺少 unitMove，无法停止常规追击');
+            throw new Error('[DeathCharge] UnitController 缺少 unitMove，无法停止常规追击');
         }
         this._unitController.unitMove.stop();
     }
@@ -474,10 +474,10 @@ export class DeathChargeSkill extends BaseWindow {
         }
         const safeReactionSeconds = Number(reactionSeconds);
         if (!Number.isFinite(safeReactionSeconds)) {
-            throw new Error(`[DeathChargeSkill] reactionSeconds 非法: value=${reactionSeconds}`);
+            throw new Error(`[DeathCharge] reactionSeconds 非法: value=${reactionSeconds}`);
         }
         if (safeReactionSeconds < 0) {
-            throw new Error(`[DeathChargeSkill] reactionSeconds 不能小于0: value=${reactionSeconds}`);
+            throw new Error(`[DeathCharge] reactionSeconds 不能小于0: value=${reactionSeconds}`);
         }
         return safeReactionSeconds;
     }
@@ -485,22 +485,22 @@ export class DeathChargeSkill extends BaseWindow {
     /** 校验基础配置 */
     private validateConfig() {
         if ((this.configSkillId | 0) <= 0) {
-            throw new Error(`[DeathChargeSkill] 技能编号必须大于0: skillId=${this.configSkillId}`);
+            throw new Error(`[DeathCharge] 技能编号必须大于0: skillId=${this.configSkillId}`);
         }
         if (this.configChargeDistance <= 0) {
-            throw new Error(`[DeathChargeSkill] 冲撞距离必须大于0: distance=${this.configChargeDistance}`);
+            throw new Error(`[DeathCharge] 冲撞距离必须大于0: distance=${this.configChargeDistance}`);
         }
         if (this.configChargeWidth <= 0) {
-            throw new Error(`[DeathChargeSkill] 冲撞宽度必须大于0: width=${this.configChargeWidth}`);
+            throw new Error(`[DeathCharge] 冲撞宽度必须大于0: width=${this.configChargeWidth}`);
         }
         if (this.configChargeDuration <= 0) {
-            throw new Error(`[DeathChargeSkill] 冲撞时长必须大于0: duration=${this.configChargeDuration}`);
+            throw new Error(`[DeathCharge] 冲撞时长必须大于0: duration=${this.configChargeDuration}`);
         }
         if (this.configReactionDuration < 0) {
-            throw new Error(`[DeathChargeSkill] 默认反应时长不能小于0: reaction=${this.configReactionDuration}`);
+            throw new Error(`[DeathCharge] 默认反应时长不能小于0: reaction=${this.configReactionDuration}`);
         }
         if (this.configDamage <= 0) {
-            throw new Error(`[DeathChargeSkill] 技能伤害必须大于0: damage=${this.configDamage}`);
+            throw new Error(`[DeathCharge] 技能伤害必须大于0: damage=${this.configDamage}`);
         }
     }
 
@@ -508,7 +508,7 @@ export class DeathChargeSkill extends BaseWindow {
     private resolveUnitController() {
         const unitController = this.node.getComponent(UnitController);
         if (unitController === null) {
-            throw new Error(`[DeathChargeSkill] 当前节点缺少 UnitController: node=${this.node.name}`);
+            throw new Error(`[DeathCharge] 当前节点缺少 UnitController: node=${this.node.name}`);
         }
         this._unitController = unitController;
     }
@@ -517,7 +517,7 @@ export class DeathChargeSkill extends BaseWindow {
     private requireUnitRuntime() {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
         if (unitRuntime === null) {
-            throw new Error(`[DeathChargeSkill] 当前 Boss 未注册到单位系统: node=${this.node.name}`);
+            throw new Error(`[DeathCharge] 当前 Boss 未注册到单位系统: node=${this.node.name}`);
         }
         return unitRuntime as BattleUnitRuntime;
     }

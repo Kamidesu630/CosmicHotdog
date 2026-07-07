@@ -1,6 +1,6 @@
 import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../app';
-import { DeathChargeSkill } from '../../battle/systems/battleSkillSystem/bossSkill/deathChargeSkill';
+import { DeathCharge } from '../../battle/systems/battleSkillSystem/bossSkill/deathCharge';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
 
@@ -49,15 +49,15 @@ interface BossSkillRuntime {
     /** 技能资源路径 */
     skillPath: string;
     /** Boss 技能组件 */
-    component: DeathChargeSkill;
+    component: DeathCharge;
 }
 
 /** Boss 技能组件构造器 */
-type BossSkillComponentCtor = new () => DeathChargeSkill;
+type BossSkillComponentCtor = new () => DeathCharge;
 
 /** Boss 技能组件映射 */
 const BOSS_SKILL_COMPONENT_MAP: Record<string, BossSkillComponentCtor> = {
-    'enemySkill/deathCharge/prefab/skill': DeathChargeSkill,
+    'enemySkill/deathCharge/prefab/skill': DeathCharge,
 };
 
 /**
@@ -406,7 +406,7 @@ export class BossBrain extends UnitBrainBase {
         }
 
         const sameTypeComponentList = this.node.getComponents(componentCtor);
-        let runtimeComponent: DeathChargeSkill = null;
+        let runtimeComponent: DeathCharge = null;
         for (let i = 0; i < sameTypeComponentList.length; i++) {
             const currentComponent = sameTypeComponentList[i];
             if (currentComponent.configSkillId === skillId) {
@@ -431,7 +431,7 @@ export class BossBrain extends UnitBrainBase {
 
     /** 取消当前节点上残留的 Boss 技能组件状态 */
     private cancelExistingBossSkillComponent() {
-        const bossSkillComponentList = this.node.getComponents(DeathChargeSkill);
+        const bossSkillComponentList = this.node.getComponents(DeathCharge);
         for (let i = 0; i < bossSkillComponentList.length; i++) {
             bossSkillComponentList[i].cancelSkill();
         }
