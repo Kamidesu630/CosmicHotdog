@@ -10,6 +10,7 @@ import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
 import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
 import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
+import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 
 /** 游戏结束原因 */
 export enum GameOverReason {
@@ -123,6 +124,18 @@ export class CombatData{
     get worldRoot():{mapRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node}{
         return this._worldRoot;
     }
+
+    /**通用战斗HUD*/
+    private _commonBattleHUD:BattleCommon = null;
+    /**设置通用战斗HUD*/
+    set commonBattleHUD(val:BattleCommon){
+        this._commonBattleHUD = val;
+    }
+    /**获取通用战斗HUD*/
+    get commonBattleHUD():BattleCommon{
+        return this._commonBattleHUD;
+    }
+    
 
     /** 寻路系统 */
     private _mapPathfindingSystems:PathfindingSystems = null;

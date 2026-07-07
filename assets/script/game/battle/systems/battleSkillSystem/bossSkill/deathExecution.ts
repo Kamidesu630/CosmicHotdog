@@ -1,6 +1,7 @@
 import { _decorator, CCFloat, CCInteger, Node, Prefab } from 'cc';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
+import app from 'db://assets/script/app';
 
 const { ccclass, property } = _decorator;
 
@@ -237,5 +238,11 @@ export class DeathExecution extends BaseWindow {
             throw new Error(`[DeathExecution] 当前节点缺少 UnitController: node=${this.node.name}`);
         }
         this._unitController = unitController;
+    }
+
+    /** 技能进度条初始化 */
+    private initSkillProgressBar() {
+        const prefab = this.dangerBarPrefab
+        const parent = app.combatData.commonBattleHUD.getTopProgressParent;
     }
 }

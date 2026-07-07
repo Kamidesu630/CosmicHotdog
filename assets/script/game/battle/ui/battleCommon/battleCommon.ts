@@ -1,4 +1,4 @@
-import { _decorator, Animation } from 'cc';
+import { _decorator, Animation, Node } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -63,7 +63,7 @@ export class BattleCommon extends BaseWindow {
         this.views['captureBar'] = null;
         this.views['guideArrowRang'] = null;
         this.views['touch'] = null;
-        this.views['commonBar'] = null;
+        this.views['topCommon'] = null;
 
         this.views['Button'] = null;
     }
@@ -99,6 +99,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     public addListener() {
+        app.combatData.commonBattleHUD = this;
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
@@ -322,5 +323,10 @@ export class BattleCommon extends BaseWindow {
     /** 隐藏占领进度条 */
     private hideCaptureProgressBar() {
         this._captureProgressBar.hide();
+    }
+
+    /** 获取通用顶部进度条父节点 */
+    public get getTopProgressParent(): Node {
+        return this.views['topCommon'];
     }
 }
