@@ -2,6 +2,7 @@ import { _decorator, instantiate, Node, PolygonCollider2D, Prefab, UITransform, 
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem/battleEffectSystem';
+import { BattleCameraSystem } from './battleCameraSystem';
 import { BattleItemSystem } from './battleItemSystem';
 import { BattleSkillSystem } from './battleSkillSystem/battleSkillSystem';
 import { DropRegistrySystem } from './dropRegistrySystem';
@@ -88,6 +89,7 @@ export class MapInitSystems extends BaseWindow {
         this.initPlayerCollisionSystem(mapNode);
         this.initMapTerrainWalkableArea(mapNode);
         await this.initHero();
+        this.initBattleCameraSystem();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
         await this.initMapDropSystems();
@@ -578,6 +580,19 @@ export class MapInitSystems extends BaseWindow {
     public initBattleSkillSystem() {
         const script = this.node.addComponent(BattleSkillSystem);
         app.combatData.battleSkillSystem = script;
+        script.initUI();
+    }
+
+    /** 初始化战斗镜头系统 */
+    public initBattleCameraSystem() {
+        /** 英雄主相机节点 */
+        const cameraNode = app.combatData.heroData.node.getChildByName('mainCamera');
+        /** 当前镜头系统脚本 */
+        let script = cameraNode.getComponent(BattleCameraSystem);
+        if (script === null) {
+            script = cameraNode.addComponent(BattleCameraSystem);
+        }
+        app.combatData.battleCameraSystem = script;
         script.initUI();
     }
 

@@ -4,6 +4,7 @@ import { AppEventType } from "../appEventType";
 import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem/battleEffectSystem";
 import { BattleItemSystem } from "../game/battle/systems/battleItemSystem";
 import { BattleSkillSystem } from "../game/battle/systems/battleSkillSystem/battleSkillSystem";
+import { BattleCameraSystem } from "../game/battle/systems/battleCameraSystem";
 import { DropRegistrySystem } from "../game/battle/systems/dropRegistrySystem";
 import { PlayerCollisionSystem } from "../game/battle/systems/playerCollisionSystem";
 import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
@@ -212,6 +213,17 @@ export class CombatData{
     /** 获取技能效果入口系统 */
     public get battleSkillSystem(): BattleSkillSystem {
         return this._battleSkillSystem;
+    }
+
+    /** 战斗镜头系统 */
+    private _battleCameraSystem: BattleCameraSystem = null;
+    /** 设置战斗镜头系统 */
+    public set battleCameraSystem(val: BattleCameraSystem) {
+        this._battleCameraSystem = val;
+    }
+    /** 获取战斗镜头系统 */
+    public get battleCameraSystem(): BattleCameraSystem {
+        return this._battleCameraSystem;
     }
 
     /** 掉落注册系统 */
