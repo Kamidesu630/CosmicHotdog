@@ -369,7 +369,7 @@ export class BattleSkillAimController {
             indicatorNode = await app.objectPoolManager.spawnAndInit(
                 poolKey,
                 null,
-                app.combatData.worldRoot.uiRoot,
+                app.combatData.worldRoot.mapRoot,
             );
             if (requestId !== this._indicatorRequestId) {
                 app.objectPoolManager.recycle(poolKey, indicatorNode);

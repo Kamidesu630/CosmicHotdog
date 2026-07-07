@@ -369,7 +369,7 @@ export class DeathChargeSkill extends BaseWindow {
             const indicatorNode = await app.objectPoolManager.spawnAndInit(
                 ENEMY_RECT_INDICATOR_POOL_KEY,
                 null,
-                app.combatData.worldRoot.uiRoot,
+                app.combatData.worldRoot.mapRoot,
             );
             if (!this._isCasting) {
                 app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
@@ -389,7 +389,7 @@ export class DeathChargeSkill extends BaseWindow {
         const indicatorNode = await app.objectPoolManager.spawnAndInit(
             'skillType_Line',
             null,
-            app.combatData.worldRoot.uiRoot,
+            app.combatData.worldRoot.mapRoot,
         );
         if (!this._isCasting) {
             app.objectPoolManager.recycle('skillType_Line', indicatorNode);
