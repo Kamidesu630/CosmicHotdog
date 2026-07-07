@@ -29,6 +29,9 @@ export class HeroAnimation extends BaseWindow {
     /**跑步攻击动画*/
     private ANIM_RUN_ATTACK: string = 'attack_run';
 
+    /**死亡动画*/
+    private ANIM_DEAD: string = 'die';
+
     // ==================== 组件与状态 ====================
     /** spine动画组件 */
     private _animationComponent: sp.Skeleton;
@@ -53,6 +56,9 @@ export class HeroAnimation extends BaseWindow {
 
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
+
+    /** 当前是否正在播放死亡动画 */
+    private _isPlayingDeadAnimation: boolean = false;
 
     /**特效挂载点*/
     effectPos: Node = null;
@@ -79,6 +85,7 @@ export class HeroAnimation extends BaseWindow {
             this._clipAnimation = null;
         }
         this._isPaused = !app.commonModel.gameStatus;
+        this._isPlayingDeadAnimation = false;
         this._resumeTimeScale = 1;
         this._finishedAnimationName = '';
         this._hasBindFinishedListener = false;
@@ -107,8 +114,17 @@ export class HeroAnimation extends BaseWindow {
         this.playOnceAnimation(this.ANIM_RUN_ATTACK, this._buildAttackAnimationTimeScale());
     }
 
+    /** 播放死亡动画 */
+    public playDeadAnimation() {
+        this._isPlayingDeadAnimation = true;
+        this.playOnceAnimation(this.ANIM_DEAD, 1);
+    }
+
     /**暂停动画*/
     public pauseAnimation() {
+        if (this._isPlayingDeadAnimation) {
+            return;
+        }
         this._isPaused = true;
         if (this._useClipAnimation) {
             this._clipAnimation.pause();
@@ -237,7 +253,12 @@ export class HeroAnimation extends BaseWindow {
         if (animation.name !== this._finishedAnimationName) {
             return;
         }
+        const finishedAnimationName = this._finishedAnimationName;
         this.clearFinishedAnimationName();
+        if (finishedAnimationName === this.ANIM_DEAD) {
+            this.onDeadAnimationFinished();
+            return;
+        }
         this.unlockHeroAttackAnimation();
     }
 
@@ -246,7 +267,12 @@ export class HeroAnimation extends BaseWindow {
         if (state.name !== this._finishedAnimationName) {
             return;
         }
+        const finishedAnimationName = this._finishedAnimationName;
         this.clearFinishedAnimationName();
+        if (finishedAnimationName === this.ANIM_DEAD) {
+            this.onDeadAnimationFinished();
+            return;
+        }
         this.unlockHeroAttackAnimation();
     }
 
@@ -264,5 +290,10 @@ export class HeroAnimation extends BaseWindow {
         heroController.unlockAttackAnimation();
     }
 
-}
+    /** 死亡动画播放完毕后触发失败结算事件 */
+    private onDeadAnimationFinished() {
+        this._isPlayingDeadAnimation = false;
+        app.notification.emit(AppEventType.GAME_OVER_EVENT);
+    }
 
+}

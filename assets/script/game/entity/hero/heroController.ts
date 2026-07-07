@@ -43,6 +43,8 @@ export enum HeroStatus {
     ATTACK = 2,
     /** 跑步攻击 */
     RUN_ATTACK = 3,
+    /** 死亡 */
+    DEAD = 4,
 }
 
 @ccclass('HeroController')
@@ -253,6 +255,18 @@ export class HeroController extends BaseWindow {
         this.setStatus(HeroStatus.ATTACK);
     }
 
+    /** 进入死亡状态 */
+    public enterDeadState() {
+        this._attackAnimationLocked = true;
+        this.setStatus(HeroStatus.DEAD);
+    }
+
+    /** 复活后重置基础状态 */
+    public resetAfterRevive() {
+        this._attackAnimationLocked = false;
+        this.setStatus(HeroStatus.STAND);
+    }
+
     /** 移除一个英雄技能 */
     public removeHeroSkill(skillId: number) {
         const currentSkillList = this.readCurrentSkillList();
@@ -303,6 +317,9 @@ export class HeroController extends BaseWindow {
                 break;
             case HeroStatus.RUN_ATTACK:
                 this.heroAnimationScript.playRunShootAnimation();
+                break;
+            case HeroStatus.DEAD:
+                this.heroAnimationScript.playDeadAnimation();
                 break;
         }
     }

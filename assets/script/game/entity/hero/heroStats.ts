@@ -11,6 +11,7 @@ import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../../cfg/shopUpgradeConfig';
 import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/battleRuleConfig';
+import { HeroController } from './heroController';
 
 const { ccclass } = _decorator;
 
@@ -266,6 +267,8 @@ export class HeroStats extends BattleAttributeStats {
     public resetStats() {
         this.currentHp = this.maxHealth;
         this._isDead = false;
+        const heroController = this.node.getComponent(HeroController);
+        heroController.resetAfterRevive();
     }
 
     /** 受到伤害 */
@@ -574,8 +577,9 @@ export class HeroStats extends BattleAttributeStats {
         this.node.getWorldPosition(this._heroDeathWorldPosition);
         app.combatData.heroDeathWorldPosition = this._heroDeathWorldPosition;
         app.combatData.gameOverReason = GameOverReason.HERO_DEAD;
+        const heroController = this.node.getComponent(HeroController);
+        heroController.enterDeadState();
         app.commonModel.gameStatus = false;
-        app.notification.emit(AppEventType.GAME_OVER_EVENT);
     }
 
     /** 按 20% 阈值更新低血量事件状态 */
