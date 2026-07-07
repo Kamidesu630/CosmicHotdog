@@ -1,11 +1,11 @@
-import { _decorator, CCFloat, CCInteger, Node, Vec3 } from 'cc';
+import { _decorator, CCFloat, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/linearSkillIndicator';
 import { UnitController } from '../../../../entity/unit/unitController';
+import { BaseBossSkill } from './baseBossSkill';
 
 const { ccclass, property } = _decorator;
 
@@ -20,15 +20,7 @@ interface UnitControllerBusyBridge {
 
 /** 死亡冲撞技能组件 */
 @ccclass('DeathCharge')
-export class DeathCharge extends BaseWindow {
-    /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '用于伤害来源上下文标识当前 Boss 技能',
-    })
-    public configSkillId: number = 1;
-
+export class DeathCharge extends BaseBossSkill {
     /** 冲撞距离 */
     @property({
         type: CCFloat,
@@ -212,6 +204,19 @@ export class DeathCharge extends BaseWindow {
             return;
         }
         this.finishSkill(false);
+    }
+
+    /** 从预览组件同步配置 */
+    public copyConfigFrom(previewComponent: BaseBossSkill) {
+        if (!(previewComponent instanceof DeathCharge)) {
+            throw new Error(`[DeathCharge] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
+        }
+        this.configSkillId = previewComponent.configSkillId;
+        this.configChargeDistance = previewComponent.configChargeDistance;
+        this.configChargeWidth = previewComponent.configChargeWidth;
+        this.configChargeDuration = previewComponent.configChargeDuration;
+        this.configReactionDuration = previewComponent.configReactionDuration;
+        this.configDamage = previewComponent.configDamage;
     }
 
     protected update(dt: number) {

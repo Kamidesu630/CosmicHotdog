@@ -3,5 +3,10 @@
     "name": "死亡冲撞",
     "skillBundle": "skill",
     "skillPath": "enemySkill/deathCharge/prefab/skill"
+  },
+  "2": {
+    "name": "死亡处决",
+    "skillBundle": "skill",
+    "skillPath": "enemySkill/deathExecution/prefab/skill"
   }
 }

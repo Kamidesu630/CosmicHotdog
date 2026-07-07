@@ -1,8 +1,8 @@
-import { _decorator, CCFloat, CCInteger, instantiate, Node, Prefab } from 'cc';
+import { _decorator, CCFloat, instantiate, Node, Prefab } from 'cc';
 import app from '../../../../../app';
-import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
 import { HudProgressBar } from '../../../ui/battleCommon/hudProgressBar';
+import { BaseBossSkill } from './baseBossSkill';
 
 const { ccclass, property } = _decorator;
 
@@ -14,15 +14,7 @@ interface UnitControllerBusyBridge {
 
 /** 死亡处决技能组件 */
 @ccclass('DeathExecution')
-export class DeathExecution extends BaseWindow {
-    /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '用于标识当前 Boss 技能配置编号',
-    })
-    public configSkillId: number = 1;
-
+export class DeathExecution extends BaseBossSkill {
     /** 默认反应时长 */
     @property({
         type: CCFloat,
@@ -113,8 +105,21 @@ export class DeathExecution extends BaseWindow {
         this.finishSkill(false);
     }
 
+    /** 从预览组件同步配置 */
+    public copyConfigFrom(previewComponent: BaseBossSkill) {
+        if (!(previewComponent instanceof DeathExecution)) {
+            throw new Error(`[DeathExecution] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
+        }
+        this.configSkillId = previewComponent.configSkillId;
+        this.configReactionDuration = previewComponent.configReactionDuration;
+        this.dangerBarPrefab = previewComponent.dangerBarPrefab;
+    }
+
     protected update(dt: number) {
         if (!this._isCasting) {
+            return;
+        }
+        if (!app.commonModel.gameStatus) {
             return;
         }
         if (!this.node.active) {
@@ -174,6 +179,7 @@ export class DeathExecution extends BaseWindow {
 
     /** 反应阶段结束时的预留钩子 */
     protected onReactionFinished() {
+        this.executeHeroExecution();
     }
 
     /** 技能结束时的预留钩子 */
@@ -287,5 +293,11 @@ export class DeathExecution extends BaseWindow {
         this._skillProgressBarNode.destroy();
         this._skillProgressBarNode = null;
         this._skillProgressBar = null;
+    }
+
+    /** 执行玩家处决 */
+    private executeHeroExecution() {
+        const heroStats = app.combatData.heroData.stats;
+        heroStats.currentHp = 0;
     }
 }

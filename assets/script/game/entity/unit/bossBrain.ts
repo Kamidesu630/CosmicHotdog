@@ -1,6 +1,6 @@
 import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../app';
-import { DeathCharge } from '../../battle/systems/battleSkillSystem/bossSkill/deathCharge';
+import { BaseBossSkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseBossSkill';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
 
@@ -49,16 +49,11 @@ interface BossSkillRuntime {
     /** 技能资源路径 */
     skillPath: string;
     /** Boss 技能组件 */
-    component: DeathCharge;
+    component: BaseBossSkill;
 }
 
 /** Boss 技能组件构造器 */
-type BossSkillComponentCtor = new () => DeathCharge;
-
-/** Boss 技能组件映射 */
-const BOSS_SKILL_COMPONENT_MAP: Record<string, BossSkillComponentCtor> = {
-    'enemySkill/deathCharge/prefab/skill': DeathCharge,
-};
+type BossSkillComponentCtor = new () => BaseBossSkill;
 
 /**
  * BossBrain - Boss 单位决策脚本
@@ -374,14 +369,10 @@ export class BossBrain extends UnitBrainBase {
         const skillBundle = this.readRequiredStringField(skillRow.skillBundle, 'bossSkillData', String(skillId), 'skillBundle');
         const skillPath = this.readRequiredStringField(skillRow.skillPath, 'bossSkillData', String(skillId), 'skillPath');
         const skillName = this.readRequiredStringField(skillRow.name, 'bossSkillData', String(skillId), 'name');
-        const componentCtor = BOSS_SKILL_COMPONENT_MAP[skillPath];
-        if (componentCtor === undefined) {
-            throw new Error(`[BossBrain] 未注册的 Boss 技能组件: skillId=${skillId}, skillPath=${skillPath}`);
-        }
 
         await app.loadResMgr.loadBundle(skillBundle);
         const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);
-        const component = this.buildBossSkillComponent(skillPrefab, componentCtor, skillId, skillPath);
+        const component = this.buildBossSkillComponent(skillPrefab, skillId, skillPath);
         return {
             skillId: skillId,
             name: skillName,
@@ -394,19 +385,19 @@ export class BossBrain extends UnitBrainBase {
     /** 根据技能 prefab 初始化 Boss 身上的技能组件 */
     private buildBossSkillComponent(
         skillPrefab: Prefab,
-        componentCtor: BossSkillComponentCtor,
         skillId: number,
         skillPath: string,
     ) {
         const previewNode = instantiate(skillPrefab);
-        const previewComponent = previewNode.getComponent(componentCtor);
+        const previewComponent = previewNode.getComponent(BaseBossSkill);
         if (previewComponent === null) {
             previewNode.destroy();
             throw new Error(`[BossBrain] Boss 技能 prefab 缺少脚本组件: skillId=${skillId}, skillPath=${skillPath}`);
         }
+        const componentCtor = previewComponent.constructor as BossSkillComponentCtor;
 
         const sameTypeComponentList = this.node.getComponents(componentCtor);
-        let runtimeComponent: DeathCharge = null;
+        let runtimeComponent: BaseBossSkill = null;
         for (let i = 0; i < sameTypeComponentList.length; i++) {
             const currentComponent = sameTypeComponentList[i];
             if (currentComponent.configSkillId === skillId) {
@@ -418,12 +409,7 @@ export class BossBrain extends UnitBrainBase {
             runtimeComponent = this.node.addComponent(componentCtor);
         }
 
-        runtimeComponent.configSkillId = previewComponent.configSkillId;
-        runtimeComponent.configChargeDistance = previewComponent.configChargeDistance;
-        runtimeComponent.configChargeWidth = previewComponent.configChargeWidth;
-        runtimeComponent.configChargeDuration = previewComponent.configChargeDuration;
-        runtimeComponent.configReactionDuration = previewComponent.configReactionDuration;
-        runtimeComponent.configDamage = previewComponent.configDamage;
+        runtimeComponent.copyConfigFrom(previewComponent);
         runtimeComponent.initUI();
         previewNode.destroy();
         return runtimeComponent;
@@ -431,7 +417,7 @@ export class BossBrain extends UnitBrainBase {
 
     /** 取消当前节点上残留的 Boss 技能组件状态 */
     private cancelExistingBossSkillComponent() {
-        const bossSkillComponentList = this.node.getComponents(DeathCharge);
+        const bossSkillComponentList = this.node.getComponents(BaseBossSkill);
         for (let i = 0; i < bossSkillComponentList.length; i++) {
             bossSkillComponentList[i].cancelSkill();
         }
