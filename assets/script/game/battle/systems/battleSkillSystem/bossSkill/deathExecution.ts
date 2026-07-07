@@ -1,7 +1,8 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab } from 'cc';
+import { _decorator, CCFloat, CCInteger, instantiate, Node, Prefab } from 'cc';
+import app from '../../../../../app';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
-import app from 'db://assets/script/app';
+import { HudProgressBar } from '../../../ui/battleCommon/hudProgressBar';
 
 const { ccclass, property } = _decorator;
 
@@ -61,6 +62,12 @@ export class DeathExecution extends BaseWindow {
 
     /** 技能触发前的忙碌状态 */
     private _previousBusyState: boolean = false;
+
+    /** 技能进度条节点 */
+    private _skillProgressBarNode: Node = null;
+
+    /** 技能进度条脚本 */
+    private _skillProgressBar: HudProgressBar = null;
 
     public initUI(data?: unknown) {
         super.initUI(data);
@@ -157,10 +164,12 @@ export class DeathExecution extends BaseWindow {
 
     /** 技能开始时的预留钩子 */
     protected onCastStarted() {
+        this.initSkillProgressBar();
     }
 
     /** 反应计时推进时的预留钩子 */
     protected onReactionProgressChanged() {
+        this.updateSkillProgressBar();
     }
 
     /** 反应阶段结束时的预留钩子 */
@@ -169,6 +178,7 @@ export class DeathExecution extends BaseWindow {
 
     /** 技能结束时的预留钩子 */
     protected onCastFinished(isCompleted: boolean) {
+        this.clearSkillProgressBar();
     }
 
     /** 获取当前反应进度 */
@@ -229,6 +239,9 @@ export class DeathExecution extends BaseWindow {
         if (this.configReactionDuration < 0) {
             throw new Error(`[DeathExecution] 默认反应时长不能小于0: reaction=${this.configReactionDuration}`);
         }
+        if (this.dangerBarPrefab === null) {
+            throw new Error('[DeathExecution] 技能释放进度条预制体不能为空');
+        }
     }
 
     /** 解析所属控制器 */
@@ -242,7 +255,37 @@ export class DeathExecution extends BaseWindow {
 
     /** 技能进度条初始化 */
     private initSkillProgressBar() {
-        const prefab = this.dangerBarPrefab
-        const parent = app.combatData.commonBattleHUD.getTopProgressParent;
+        this.clearSkillProgressBar();
+        const topProgressParent = app.combatData.commonBattleHUD.getTopProgressParent;
+        const skillProgressBarNode = instantiate(this.dangerBarPrefab);
+        topProgressParent.addChild(skillProgressBarNode);
+
+        let skillProgressBar = skillProgressBarNode.getComponent(HudProgressBar);
+        if (skillProgressBar === null) {
+            skillProgressBar = skillProgressBarNode.addComponent(HudProgressBar);
+        }
+        skillProgressBar.initUI();
+        skillProgressBar.show();
+
+        this._skillProgressBarNode = skillProgressBarNode;
+        this._skillProgressBar = skillProgressBar;
+    }
+
+    /** 刷新技能进度条 */
+    private updateSkillProgressBar() {
+        if (this._skillProgressBar === null) {
+            return;
+        }
+        this._skillProgressBar.showProgress(this.getReactionProgress());
+    }
+
+    /** 清理技能进度条 */
+    private clearSkillProgressBar() {
+        if (this._skillProgressBarNode === null) {
+            return;
+        }
+        this._skillProgressBarNode.destroy();
+        this._skillProgressBarNode = null;
+        this._skillProgressBar = null;
     }
 }

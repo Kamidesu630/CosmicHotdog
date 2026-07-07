@@ -11,7 +11,7 @@
     "6c48a": {
       "importer": "texture",
       "uuid": "84e91572-2fb8-4f7f-a841-bca828de71b8@6c48a",
-      "displayName": "img_battle_expbg",
+      "displayName": "deathExecution_bg",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -35,7 +35,7 @@
     "f9941": {
       "importer": "sprite-frame",
       "uuid": "84e91572-2fb8-4f7f-a841-bca828de71b8@f9941",
-      "displayName": "img_battle_expbg",
+      "displayName": "deathExecution_bg",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {

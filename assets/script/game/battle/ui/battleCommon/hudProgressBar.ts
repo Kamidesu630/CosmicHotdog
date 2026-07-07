@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Sprite } from 'cc';
+import { _decorator, Sprite } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -26,7 +26,7 @@ export class HudProgressBar extends BaseWindow {
         if (this._isInitialized) {
             return;
         }
-        
+
         const progressSprite = this.views['bar'].getComponent(Sprite);
 
         this._progressSprite = progressSprite;
