@@ -6571,7 +6571,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "commonParent",
+    "_name": "effectParent",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

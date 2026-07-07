@@ -105,6 +105,10 @@
       "__uuid__": "f7b94e74-f35d-494f-aebe-a0dee2af43a1",
       "__expectedType__": "cc.Prefab"
     },
+    "deathEffectPrefab": {
+      "__uuid__": "ab560ef7-27a8-45bc-902c-8933321b180a",
+      "__expectedType__": "cc.Prefab"
+    },
     "_id": ""
   },
   {

@@ -64,6 +64,7 @@ export class BattleCommon extends BaseWindow {
         this.views['guideArrowRang'] = null;
         this.views['touch'] = null;
         this.views['topCommonBar'] = null;
+        this.views['effectParent'] = null;
 
         this.views['Button'] = null;
     }
@@ -328,5 +329,10 @@ export class BattleCommon extends BaseWindow {
     /** 获取通用顶部进度条父节点 */
     public get getTopProgressParent(): Node {
         return this.views['topCommonBar'];
+    }
+
+    /** 获取通用HUD特效父节点 */
+    public get getHudEffectParent(): Node {
+        return this.views['effectParent'];
     }
 }

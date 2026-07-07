@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, instantiate, Node, Prefab } from 'cc';
+import { _decorator, Animation, CCFloat, instantiate, Node, Prefab } from 'cc';
 import app from '../../../../../app';
 import { UnitController } from '../../../../entity/unit/unitController';
 import { HudProgressBar } from '../../../ui/battleCommon/hudProgressBar';
@@ -30,6 +30,14 @@ export class DeathExecution extends BaseBossSkill {
         tooltip: '拖入危险警告进度条预制体',
     })
     public dangerBarPrefab: Prefab | null = null;
+
+    /** 死亡处决特效 */
+    @property({
+        type: Prefab,
+        displayName: '死亡处决特效',
+        tooltip: '拖入死亡处决特效预制体',
+    })
+    public deathEffectPrefab: Prefab | null = null;
 
     /** 所属单位控制器 */
     private _unitController: UnitController = null;
@@ -113,6 +121,7 @@ export class DeathExecution extends BaseBossSkill {
         this.configSkillId = previewComponent.configSkillId;
         this.configReactionDuration = previewComponent.configReactionDuration;
         this.dangerBarPrefab = previewComponent.dangerBarPrefab;
+        this.deathEffectPrefab = previewComponent.deathEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -179,6 +188,7 @@ export class DeathExecution extends BaseBossSkill {
 
     /** 反应阶段结束时的预留钩子 */
     protected onReactionFinished() {
+        this.playDeathEffect();
         this.executeHeroExecution();
     }
 
@@ -299,5 +309,29 @@ export class DeathExecution extends BaseBossSkill {
     private executeHeroExecution() {
         const heroStats = app.combatData.heroData.stats;
         heroStats.currentHp = 0;
+    }
+
+    /** 播放处决特效动画 */
+    private playDeathEffect() {
+        if (this.deathEffectPrefab === null) {
+            throw new Error('[DeathExecution] 死亡处决特效预制体不能为空');
+        }
+
+        const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
+        const effectNode = instantiate(this.deathEffectPrefab);
+        hudEffectParent.addChild(effectNode);
+        effectNode.setPosition(0, 0, 0);
+
+        const animation = effectNode.getComponentInChildren(Animation);
+        if (animation === null) {
+            throw new Error(`[DeathExecution] 处决特效缺少 Animation 组件: node=${effectNode.name}`);
+        }
+
+        const onAnimationFinished = () => {
+            animation.off(Animation.EventType.FINISHED, onAnimationFinished);
+            effectNode.destroy();
+        };
+        animation.on(Animation.EventType.FINISHED, onAnimationFinished);
+        animation.play();
     }
 }
