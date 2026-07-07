@@ -12,9 +12,6 @@ export class LinearSkillIndicator extends BaseWindow {
     /** 背景节点 */
     private _bgNode: Node = null;
 
-    /** 顶部箭头节点 */
-    private _topArrowNode: Node = null;
-
     /** 箭头布局节点 */
     private _layoutNode: Node = null;
 
@@ -29,9 +26,6 @@ export class LinearSkillIndicator extends BaseWindow {
 
     /** 可视逻辑根尺寸组件 */
     private _viewTransform: UITransform = null;
-
-    /** 背景尺寸组件 */
-    private _bgTransform: UITransform = null;
 
     /** 箭头布局尺寸组件 */
     private _layoutTransform: UITransform = null;
@@ -177,14 +171,8 @@ export class LinearSkillIndicator extends BaseWindow {
 
     /** 刷新读条显示 */
     private refreshProgress() {
-        const fullMaskHeight = this.getFullProgressLength();
-        const currentMaskHeight = fullMaskHeight * this._progress;
+        const currentMaskHeight = this._length * this._progress;
         this._maskTransform.setContentSize(this._width, currentMaskHeight);
-    }
-
-    /** 获取满读条长度 */
-    private getFullProgressLength() {
-        return Math.max(0, this._length);
     }
 
     /** 按可视总长度计算箭头数量 */
@@ -228,14 +216,12 @@ export class LinearSkillIndicator extends BaseWindow {
         }
         this._viewNode = this.node.getChildByName('view');
         this._bgNode = this._viewNode.getChildByName('bg');
-        this._topArrowNode = this._bgNode.getChildByName('arrow');
         this._layoutNode = this._bgNode.getChildByName('layout');
         this._arrowTemplateNode = this._layoutNode.getChildByName('arrow_1');
         this._maskNode = this._viewNode.getChildByName('mask');
         this._barNode = this._maskNode.getChildByName('bar');
 
         this._viewTransform = this._viewNode.getComponent(UITransform);
-        this._bgTransform = this._bgNode.getComponent(UITransform);
         this._layoutTransform = this._layoutNode.getComponent(UITransform);
         this._maskTransform = this._maskNode.getComponent(UITransform);
         this._barTransform = this._barNode.getComponent(UITransform);

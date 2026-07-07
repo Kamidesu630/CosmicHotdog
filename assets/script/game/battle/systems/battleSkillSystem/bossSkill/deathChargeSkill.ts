@@ -1,11 +1,10 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/linearSkillIndicator';
-import { ShowSkillIndicator } from '../../../ui/showSkillIndicator';
 import { UnitController } from '../../../../entity/unit/unitController';
 
 const { ccclass, property } = _decorator;
@@ -29,14 +28,6 @@ export class DeathChargeSkill extends BaseWindow {
         tooltip: '用于伤害来源上下文标识当前 Boss 技能',
     })
     public configSkillId: number = 1;
-
-    /** 技能指示器预制体 */
-    @property({
-        type: Prefab,
-        displayName: '技能指示器预制体',
-        tooltip: '技能指示器预制体，用于显示技能范围',
-    })
-    public indicatorPrefab: Prefab = null;
 
     /** 冲撞距离 */
     @property({
@@ -132,14 +123,8 @@ export class DeathChargeSkill extends BaseWindow {
     /** 预警指示器节点 */
     private _indicatorNode: Node = null;
 
-    /** 预警指示器脚本 */
-    private _indicatorView: ShowSkillIndicator = null;
-
     /** 线性预警指示器脚本 */
     private _linearIndicatorView: LinearSkillIndicator = null;
-
-    /** 当前是否使用自定义指示器 */
-    private _isUsingCustomIndicator: boolean = false;
 
     /** 伤害效果缓存 */
     private _damageEffectList: EffectRuntime[] = [];
@@ -365,44 +350,23 @@ export class DeathChargeSkill extends BaseWindow {
 
     /** 显示地面预警框 */
     private async showIndicator() {
-        if (this.indicatorPrefab !== null) {
-            const indicatorNode = await app.objectPoolManager.spawnAndInit(
-                ENEMY_RECT_INDICATOR_POOL_KEY,
-                null,
-                app.combatData.worldRoot.mapRoot,
-            );
-            if (!this._isCasting) {
-                app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
-                return;
-            }
-            this._indicatorNode = indicatorNode;
-            this._linearIndicatorView = indicatorNode.getComponent(LinearSkillIndicator);
-            if (this._linearIndicatorView === null) {
-                throw new Error('[DeathChargeSkill] 自定义技能指示器缺少 LinearSkillIndicator 组件');
-            }
-            this._isUsingCustomIndicator = true;
-            this._linearIndicatorView.setSize(this.configChargeDistance, this.configChargeWidth);
-            this._linearIndicatorView.setProgress(0);
-            this._linearIndicatorView.refreshIndicator(this._chargeStartWorldPosition, this._lockedDirection);
-            return;
-        }
         const indicatorNode = await app.objectPoolManager.spawnAndInit(
-            'skillType_Line',
+            ENEMY_RECT_INDICATOR_POOL_KEY,
             null,
             app.combatData.worldRoot.mapRoot,
         );
         if (!this._isCasting) {
-            app.objectPoolManager.recycle('skillType_Line', indicatorNode);
+            app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
         this._indicatorNode = indicatorNode;
-        this._indicatorView = indicatorNode.getComponent(ShowSkillIndicator);
-        if (this._indicatorView === null) {
-            throw new Error('[DeathChargeSkill] skillType_Line 缺少 ShowSkillIndicator 组件');
+        this._linearIndicatorView = indicatorNode.getComponent(LinearSkillIndicator);
+        if (this._linearIndicatorView === null) {
+            throw new Error('[DeathChargeSkill] 自定义技能指示器缺少 LinearSkillIndicator 组件');
         }
-        this._isUsingCustomIndicator = false;
-        this._indicatorView.setSize(this.configChargeDistance, this.configChargeWidth);
-        this._indicatorView.refreshIndicator(this._chargeStartWorldPosition, this._lockedDirection);
+        this._linearIndicatorView.setSize(this.configChargeDistance, this.configChargeWidth);
+        this._linearIndicatorView.setProgress(0);
+        this._linearIndicatorView.refreshIndicator(this._chargeStartWorldPosition, this._lockedDirection);
     }
 
     /** 隐藏地面预警框 */
@@ -410,19 +374,9 @@ export class DeathChargeSkill extends BaseWindow {
         if (this._indicatorNode === null) {
             return;
         }
-        if (this._isUsingCustomIndicator) {
-            app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, this._indicatorNode);
-            this._indicatorNode = null;
-            this._indicatorView = null;
-            this._linearIndicatorView = null;
-            this._isUsingCustomIndicator = false;
-            return;
-        }
-        app.objectPoolManager.recycle('skillType_Line', this._indicatorNode);
+        app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, this._indicatorNode);
         this._indicatorNode = null;
-        this._indicatorView = null;
         this._linearIndicatorView = null;
-        this._isUsingCustomIndicator = false;
     }
 
     /** 结束技能流程 */
