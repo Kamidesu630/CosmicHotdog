@@ -19,7 +19,7 @@ const { ccclass } = _decorator;
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 
 /** 敌方矩形指示器资源路径 */
-const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'enemySkill/deathCharge/prefab/skillIndi';
+const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/skillIndi';
 
 /** 敌方矩形指示器资源分包 */
 const ENEMY_RECT_INDICATOR_BUNDLE = 'skill';
