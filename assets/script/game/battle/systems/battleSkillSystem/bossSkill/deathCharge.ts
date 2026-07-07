@@ -45,14 +45,6 @@ export class DeathCharge extends BaseBossSkill {
     })
     public configChargeDuration: number = 2;
 
-    /** 默认反应时长 */
-    @property({
-        type: CCFloat,
-        displayName: '默认反应时长',
-        tooltip: '未传入 reaction 参数时使用该预警时长',
-    })
-    public configReactionDuration: number = 1;
-
     /** 技能伤害值 */
     @property({
         type: CCFloat,

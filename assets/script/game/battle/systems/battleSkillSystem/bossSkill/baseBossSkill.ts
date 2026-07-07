@@ -1,18 +1,16 @@
-import { _decorator, CCInteger, Node } from 'cc';
+import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /** Boss 技能通用基类 */
 @ccclass('BaseBossSkill')
 export abstract class BaseBossSkill extends BaseWindow {
     /** 技能编号 */
-    @property({
-        type: CCInteger,
-        displayName: '技能编号',
-        tooltip: '用于标识当前 Boss 技能配置编号',
-    })
-    public configSkillId: number = 1;
+    public configSkillId: number = 0;
+
+    /** 默认反应时长 */
+    public configReactionDuration: number = 0;
 
     /** 按目标节点触发技能 */
     public abstract triggerByTargetNode(targetNode: Node, reactionSeconds?: number): Promise<boolean>;

@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, instantiate, Node, Prefab } from 'cc';
+import { _decorator, Animation, instantiate, Node, Prefab } from 'cc';
 import app from '../../../../../app';
 import { UnitController } from '../../../../entity/unit/unitController';
 import { HudProgressBar } from '../../../ui/battleCommon/hudProgressBar';
@@ -15,14 +15,6 @@ interface UnitControllerBusyBridge {
 /** 死亡处决技能组件 */
 @ccclass('DeathExecution')
 export class DeathExecution extends BaseBossSkill {
-    /** 默认反应时长 */
-    @property({
-        type: CCFloat,
-        displayName: '默认反应时长',
-        tooltip: '未传入 reaction 参数时使用该预警时长',
-    })
-    public configReactionDuration: number = 1;
-
     /** 技能释放进度条预制体 */
     @property({
         type: Prefab,

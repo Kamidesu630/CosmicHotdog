@@ -10,8 +10,8 @@ const { ccclass } = _decorator;
 interface BossTimelineStepConfig {
     /** 时间线触发秒数 */
     timeLine: number;
-    /** 反应时长 */
-    reaction: number;
+    /** 反应时长覆盖值 */
+    reaction?: number;
     /** Boss 技能编号 */
     bossSkill: number;
 }
@@ -22,6 +22,8 @@ interface BossSkillConfig {
     name: string;
     /** 技能资源分包 */
     skillBundle: string;
+    /** 默认反应时长 */
+    reaction: number;
     /** 技能资源路径 */
     skillPath: string;
 }
@@ -32,8 +34,8 @@ interface BossTimelineStepRuntime {
     stepId: number;
     /** 时间线触发秒数 */
     timeLine: number;
-    /** 反应时长 */
-    reaction: number;
+    /** 反应时长覆盖值 */
+    reaction: number | null;
     /** Boss 技能编号 */
     bossSkillId: number;
 }
@@ -48,6 +50,8 @@ interface BossSkillRuntime {
     skillBundle: string;
     /** 技能资源路径 */
     skillPath: string;
+    /** 默认反应时长 */
+    reaction: number;
     /** Boss 技能组件 */
     component: BaseBossSkill;
 }
@@ -257,7 +261,8 @@ export class BossBrain extends UnitBrainBase {
         const castTarget = this.resolveBossSkillTarget();
         this._isCastingBossSkill = true;
         try {
-            await skillRuntime.component.triggerByTargetNode(castTarget, timelineStep.reaction);
+            const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
+            await skillRuntime.component.triggerByTargetNode(castTarget, finalReaction);
         } finally {
             this._isCastingBossSkill = false;
             this._pendingSkillStepQueue.shift();
@@ -330,7 +335,7 @@ export class BossBrain extends UnitBrainBase {
             timelineStepList.push({
                 stepId: this.parsePositiveInteger(rowKey, tableName, rowKey, 'stepId'),
                 timeLine: this.parseNonNegativeNumber(row.timeLine, tableName, rowKey, 'timeLine'),
-                reaction: this.parseNonNegativeNumber(row.reaction, tableName, rowKey, 'reaction'),
+                reaction: this.parseOptionalNonNegativeNumber(row.reaction, tableName, rowKey, 'reaction'),
                 bossSkillId: this.parsePositiveInteger(row.bossSkill, tableName, rowKey, 'bossSkill'),
             });
         }
@@ -367,17 +372,19 @@ export class BossBrain extends UnitBrainBase {
         }
 
         const skillBundle = this.readRequiredStringField(skillRow.skillBundle, 'bossSkillData', String(skillId), 'skillBundle');
+        const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, 'bossSkillData', String(skillId), 'reaction');
         const skillPath = this.readRequiredStringField(skillRow.skillPath, 'bossSkillData', String(skillId), 'skillPath');
         const skillName = this.readRequiredStringField(skillRow.name, 'bossSkillData', String(skillId), 'name');
 
         await app.loadResMgr.loadBundle(skillBundle);
         const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);
-        const component = this.buildBossSkillComponent(skillPrefab, skillId, skillPath);
+        const component = this.buildBossSkillComponent(skillPrefab, skillId, skillReaction, skillPath);
         return {
             skillId: skillId,
             name: skillName,
             skillBundle: skillBundle,
             skillPath: skillPath,
+            reaction: skillReaction,
             component: component,
         } as BossSkillRuntime;
     }
@@ -386,6 +393,7 @@ export class BossBrain extends UnitBrainBase {
     private buildBossSkillComponent(
         skillPrefab: Prefab,
         skillId: number,
+        skillReaction: number,
         skillPath: string,
     ) {
         const previewNode = instantiate(skillPrefab);
@@ -410,6 +418,7 @@ export class BossBrain extends UnitBrainBase {
         }
 
         runtimeComponent.copyConfigFrom(previewComponent);
+        runtimeComponent.configReactionDuration = skillReaction;
         runtimeComponent.initUI();
         previewNode.destroy();
         return runtimeComponent;
@@ -478,6 +487,21 @@ export class BossBrain extends UnitBrainBase {
             throw new Error(`[BossBrain] 配置字段不能小于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
         return numberValue;
+    }
+
+    /** 解析可选非负数 */
+    private parseOptionalNonNegativeNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        if (rawValue === undefined) {
+            return null;
+        }
+        if (rawValue === null) {
+            return null;
+        }
+        const stringValue = String(rawValue).trim();
+        if (stringValue.length <= 0) {
+            return null;
+        }
+        return this.parseNonNegativeNumber(rawValue, tableName, rowKey, fieldName);
     }
 
     /** 读取必填字符串字段 */
