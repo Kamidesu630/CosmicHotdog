@@ -419,6 +419,7 @@ export class BossBrain extends UnitBrainBase {
         }
 
         runtimeComponent.configSkillId = previewComponent.configSkillId;
+        runtimeComponent.indicatorPrefab = previewComponent.indicatorPrefab;
         runtimeComponent.configChargeDistance = previewComponent.configChargeDistance;
         runtimeComponent.configChargeWidth = previewComponent.configChargeWidth;
         runtimeComponent.configChargeDuration = previewComponent.configChargeDuration;
