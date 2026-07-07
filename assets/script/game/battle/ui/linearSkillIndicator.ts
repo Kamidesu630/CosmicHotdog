@@ -1,11 +1,59 @@
-import { _decorator, Animation, instantiate, Layout, Node, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Animation, CCBoolean, CCFloat, instantiate, Layout, Node, UITransform, Vec3, Widget } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 
 /** 线性技能指示器 */
 @ccclass('LinearSkillIndicator')
 export class LinearSkillIndicator extends BaseWindow {
+    /** 是否启用进度裁切 */
+    @property({
+        type: CCBoolean,
+        displayName: '启用进度条',
+        tooltip: '关闭后不要求存在 mask/bar 节点，也不会执行读条裁切',
+    })
+    public enableProgress: boolean = true;
+
+    /** 箭头起算偏移 */
+    @property({
+        type: CCFloat,
+        displayName: '箭头起算偏移',
+        tooltip: '可视总长度先减去该值，再进入箭头数量计算',
+    })
+    public arrowStartOffset: number = 85;
+
+    /** 箭头间距步长 */
+    @property({
+        type: CCFloat,
+        displayName: '箭头间距步长',
+        tooltip: '箭头数量计算的步长，按向下取整生效',
+    })
+    public arrowSpacing: number = 60;
+
+    /** 箭头最少数量 */
+    @property({
+        type: CCFloat,
+        displayName: '箭头最少数量',
+        tooltip: '箭头数量向下取整后，再和该最小值取较大者',
+    })
+    public minArrowCount: number = 1;
+
+    /** 流光特效 */
+    @property({
+        type: CCBoolean,
+        displayName: '流光特效',
+        tooltip: '流光特效激活',
+    })
+    public flowLight: boolean = false;
+
+    /** 流光移动速度 */
+    @property({
+        type: CCFloat,
+        displayName: '流光速度',
+        tooltip: '流光沿本地Y轴移动的速度',
+    })
+    public flowLightSpeed: number = 500;
+
     /** 可视逻辑根节点 */
     private _viewNode: Node = null;
 
@@ -24,6 +72,12 @@ export class LinearSkillIndicator extends BaseWindow {
     /** 读条填充节点 */
     private _barNode: Node = null;
 
+    /** 第一条流光节点 */
+    private _lightNode1: Node = null;
+
+    /** 第二条流光节点 */
+    private _lightNode2: Node = null;
+
     /** 可视逻辑根尺寸组件 */
     private _viewTransform: UITransform = null;
 
@@ -35,6 +89,12 @@ export class LinearSkillIndicator extends BaseWindow {
 
     /** 读条填充尺寸组件 */
     private _barTransform: UITransform = null;
+
+    /** 第一条流光尺寸组件 */
+    private _lightTransform1: UITransform = null;
+
+    /** 第二条流光尺寸组件 */
+    private _lightTransform2: UITransform = null;
 
     /** 箭头布局组件 */
     private _layoutComponent: Layout = null;
@@ -81,13 +141,42 @@ export class LinearSkillIndicator extends BaseWindow {
     /** 当前箭头节点列表 */
     private _arrowNodeList: Node[] = [];
 
+    /** 当前流光累计位移 */
+    private _flowLightDistance: number = 0;
+
+    constructor() {
+        super();
+        this.views['view'] = null;
+        this.views['bg'] = null;
+        this.views['layout'] = null;
+        this.views['arrow_1'] = null;
+        this.views['mask'] = null;
+        this.views['bar'] = null;
+
+        this.views['light_1'] = null;
+        this.views['light_2'] = null;
+    }
     public initUI(data?: unknown) {
         super.initUI(data);
         this.resolveNodes();
+        if (this._animation !== null) {
+            this._animation.play();
+        }
+        this.resetFlowLightState();
     }
 
-    protected onLoad() {
-        this.resolveNodes();
+    protected onDisable() {
+        this.resetFlowLightState();
+    }
+
+    protected update(dt: number) {
+        if (!this.flowLight) {
+            return;
+        }
+        if (dt <= 0) {
+            return;
+        }
+        this.updateFlowLight(dt);
     }
 
     /** 设定指示器尺寸 */
@@ -106,6 +195,7 @@ export class LinearSkillIndicator extends BaseWindow {
         this.refreshMaskArea();
         this.refreshArrowCount();
         this.refreshProgress();
+        this.resetFlowLightState();
     }
 
     /** 设定指示器方向 */
@@ -145,7 +235,6 @@ export class LinearSkillIndicator extends BaseWindow {
         if (progress !== undefined) {
             this.setProgress(progress);
         }
-        this._animation.play();
     }
 
     /** 刷新箭头布局区域 */
@@ -158,6 +247,9 @@ export class LinearSkillIndicator extends BaseWindow {
 
     /** 刷新遮罩区域 */
     private refreshMaskArea() {
+        if (!this.enableProgress) {
+            return;
+        }
         this._maskTransform.setContentSize(this._width, this._length);
         this._barTransform.setContentSize(this._width, this._length);
     }
@@ -171,6 +263,9 @@ export class LinearSkillIndicator extends BaseWindow {
 
     /** 刷新读条显示 */
     private refreshProgress() {
+        if (!this.enableProgress) {
+            return;
+        }
         const currentMaskHeight = this._length * this._progress;
         this._maskTransform.setContentSize(this._width, currentMaskHeight);
     }
@@ -178,8 +273,20 @@ export class LinearSkillIndicator extends BaseWindow {
     /** 按可视总长度计算箭头数量 */
     private getArrowCountByVisibleLength() {
         const visibleLength = this._length;
-        const arrowCount = Math.floor((visibleLength - 85) / 60);
-        return Math.max(1, arrowCount);
+        if (this.arrowSpacing <= 0) {
+            throw new Error(`[LinearSkillIndicator] 箭头间距步长必须大于0: arrowSpacing=${this.arrowSpacing}`);
+        }
+        const arrowCount = Math.floor((visibleLength - this.arrowStartOffset) / this.arrowSpacing);
+        return Math.max(this.readMinArrowCount(), arrowCount);
+    }
+
+    /** 读取箭头最小数量 */
+    private readMinArrowCount() {
+        const safeMinArrowCount = Math.floor(this.minArrowCount);
+        if (safeMinArrowCount < 0) {
+            throw new Error(`[LinearSkillIndicator] 箭头最少数量不能小于0: minArrowCount=${this.minArrowCount}`);
+        }
+        return safeMinArrowCount;
     }
 
     /** 获取背景宽度 */
@@ -209,22 +316,85 @@ export class LinearSkillIndicator extends BaseWindow {
         }
     }
 
+    /** 推进双流光循环 */
+    private updateFlowLight(dt: number) {
+        const lightTransform1 = this._lightTransform1;
+        const lightTransform2 = this._lightTransform2;
+        const travelDistance1 = this.readFlowLightTravelDistance(lightTransform1.height);
+        const travelDistance2 = this.readFlowLightTravelDistance(lightTransform2.height);
+        if (travelDistance1 <= 0 || travelDistance2 <= 0) {
+            return;
+        }
+        this._flowLightDistance += this.flowLightSpeed * dt;
+        this._flowLightDistance %= travelDistance1;
+        this.refreshSingleFlowLightPosition(this._lightNode1, lightTransform1.height, this._flowLightDistance);
+        const secondDistance = (this._flowLightDistance + travelDistance2 * 0.5) % travelDistance2;
+        this.refreshSingleFlowLightPosition(this._lightNode2, lightTransform2.height, secondDistance);
+    }
+
+    /** 重置流光状态 */
+    private resetFlowLightState() {
+        if (!this.flowLight) {
+            return;
+        }
+        this.resolveNodes();
+        this._flowLightDistance = 0;
+        this._lightNode1.active = true;
+        this._lightNode2.active = true;
+        this.refreshSingleFlowLightPosition(this._lightNode1, this._lightTransform1.height, 0);
+        const secondDistance = this.readFlowLightTravelDistance(this._lightTransform2.height) * 0.5;
+        this.refreshSingleFlowLightPosition(this._lightNode2, this._lightTransform2.height, secondDistance);
+    }
+
+    /** 读取流光起点 */
+    private readFlowLightStartY(lightHeight: number) {
+        return -lightHeight * 0.5;
+    }
+
+    /** 读取流光终点 */
+    private readFlowLightEndY(lightHeight: number) {
+        return this._length + lightHeight * 0.5;
+    }
+
+    /** 读取流光总路程 */
+    private readFlowLightTravelDistance(lightHeight: number) {
+        return this.readFlowLightEndY(lightHeight) - this.readFlowLightStartY(lightHeight);
+    }
+
+    /** 刷新单条流光位置 */
+    private refreshSingleFlowLightPosition(lightNode: Node, lightHeight: number, distance: number) {
+        const startY = this.readFlowLightStartY(lightHeight);
+        lightNode.setPosition(0, startY + distance, 0);
+    }
+
     /** 解析节点结构 */
     private resolveNodes() {
         if (this._bgNode !== null) {
             return;
         }
-        this._viewNode = this.node.getChildByName('view');
-        this._bgNode = this._viewNode.getChildByName('bg');
-        this._layoutNode = this._bgNode.getChildByName('layout');
-        this._arrowTemplateNode = this._layoutNode.getChildByName('arrow_1');
-        this._maskNode = this._viewNode.getChildByName('mask');
-        this._barNode = this._maskNode.getChildByName('bar');
+        this._viewNode = this.views['view'];
+        this._bgNode = this.views['bg'];
+        this._layoutNode = this.views['layout'];
+        this._arrowTemplateNode = this.views['arrow_1'];
+        if (this.enableProgress) {
+            this._maskNode = this.views['mask'];
+            this._barNode = this.views['bar'];
+        }
+        if (this.flowLight) {
+            this._lightNode1 = this.views['light_1'];
+            this._lightNode2 = this.views['light_2'];
+        }
 
         this._viewTransform = this._viewNode.getComponent(UITransform);
         this._layoutTransform = this._layoutNode.getComponent(UITransform);
-        this._maskTransform = this._maskNode.getComponent(UITransform);
-        this._barTransform = this._barNode.getComponent(UITransform);
+        if (this.enableProgress) {
+            this._maskTransform = this._maskNode.getComponent(UITransform);
+            this._barTransform = this._barNode.getComponent(UITransform);
+        }
+        if (this.flowLight) {
+            this._lightTransform1 = this._lightNode1.getComponent(UITransform);
+            this._lightTransform2 = this._lightNode2.getComponent(UITransform);
+        }
         this._layoutComponent = this._layoutNode.getComponent(Layout);
         this._layoutWidget = this._layoutNode.getComponent(Widget);
         this._bgWidget = this._bgNode.getComponent(Widget);

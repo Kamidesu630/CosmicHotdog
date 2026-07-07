@@ -24,6 +24,15 @@ const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/skillIndi';
 /** 敌方矩形指示器资源分包 */
 const ENEMY_RECT_INDICATOR_BUNDLE = 'skill';
 
+/** 玩家矩形指示器对象池键 */
+const HERO_RECT_INDICATOR_POOL_KEY = 'blueRect_1';
+
+/** 玩家矩形指示器资源路径 */
+const HERO_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/heroSkillIndi';
+
+/** 玩家矩形指示器资源分包 */
+const HERO_RECT_INDICATOR_BUNDLE = 'skill';
+
 /** 技能注册记录 */
 interface BattleSkillRecord {
     /** 来源唯一键 */
@@ -224,14 +233,24 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 统一预热战斗技能指示器对象池 */
     private async preloadBattleIndicatorPools() {
-        await app.objectPoolManager.registerConfigByPath(
-            ENEMY_RECT_INDICATOR_POOL_KEY,
-            ENEMY_RECT_INDICATOR_PREFAB_PATH,
-            1,
-            1,
-            ENEMY_RECT_INDICATOR_BUNDLE,
-            'LinearSkillIndicator',
-        );
+        await Promise.all([
+            app.objectPoolManager.registerConfigByPath(
+                ENEMY_RECT_INDICATOR_POOL_KEY,
+                ENEMY_RECT_INDICATOR_PREFAB_PATH,
+                1,
+                1,
+                ENEMY_RECT_INDICATOR_BUNDLE,
+                'LinearSkillIndicator',
+            ),
+            app.objectPoolManager.registerConfigByPath(
+                HERO_RECT_INDICATOR_POOL_KEY,
+                HERO_RECT_INDICATOR_PREFAB_PATH,
+                1,
+                1,
+                HERO_RECT_INDICATOR_BUNDLE,
+                'LinearSkillIndicator',
+            ),
+        ]);
     }
 
     /** 帧推进 */
