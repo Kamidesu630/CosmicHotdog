@@ -74,16 +74,16 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     public configTouchHitRadius: number = 80;
 
     /** 爆炸镜头抖动持续时间 */
-    private _explodeShakeDuration: number = 0.16;
+    private _explodeShakeDuration: number = 0.50;
 
     /** 爆炸镜头横向抖动振幅 */
-    private _explodeShakeAmplitudeX: number = 26;
+    private _explodeShakeAmplitudeX: number = 60;
 
     /** 爆炸镜头纵向抖动振幅 */
-    private _explodeShakeAmplitudeY: number = 18;
+    private _explodeShakeAmplitudeY: number = 60;
 
     /** 爆炸镜头抖动频率 */
-    private _explodeShakeFrequency: number = 30;
+    private _explodeShakeFrequency: number = 20;
 
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();

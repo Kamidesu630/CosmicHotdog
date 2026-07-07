@@ -1,8 +1,6 @@
 import { Vec3 } from 'cc';
 import { BattleCameraEffect } from './battleCameraEffect';
 
-const DOUBLE_PI = Math.PI * 2;
-
 /** 镜头抖动初始化参数 */
 export interface BattleCameraShakeInitData {
     /** 抖动持续时间 */
@@ -19,6 +17,9 @@ export interface BattleCameraShakeInitData {
 
 /** 战斗镜头抖动效果 */
 export class BattleCameraShakeEffect implements BattleCameraEffect {
+    /** 单次抖动完整周期的最小秒数，避免频率过高时接近无穷抖动 */
+    private static readonly MIN_CYCLE_DURATION: number = 0.05;
+
     /** 抖动持续时间 */
     private _duration: number = 0;
 
@@ -28,8 +29,8 @@ export class BattleCameraShakeEffect implements BattleCameraEffect {
     /** 纵向最大振幅 */
     private _amplitudeY: number = 0;
 
-    /** 抖动角频率 */
-    private _angularFrequency: number = 0;
+    /** 单次抖动完整周期时长 */
+    private _cycleDuration: number = BattleCameraShakeEffect.MIN_CYCLE_DURATION;
 
     /** 是否随时间衰减 */
     private _fadeOut: boolean = true;
@@ -37,11 +38,20 @@ export class BattleCameraShakeEffect implements BattleCameraEffect {
     /** 已推进时间 */
     private _elapsed: number = 0;
 
-    /** 横向初始相位 */
-    private _phaseX: number = 0;
+    /** 当前周期已推进时间 */
+    private _cycleElapsed: number = 0;
 
-    /** 纵向初始相位 */
-    private _phaseY: number = 0;
+    /** 当前周期横向目标偏移 */
+    private _targetOffsetX: number = 0;
+
+    /** 当前周期纵向目标偏移 */
+    private _targetOffsetY: number = 0;
+
+    /** 当前输出横向偏移 */
+    private _currentOffsetX: number = 0;
+
+    /** 当前输出纵向偏移 */
+    private _currentOffsetY: number = 0;
 
     /** 当前效果是否已结束 */
     private _isFinished: boolean = true;
@@ -51,11 +61,13 @@ export class BattleCameraShakeEffect implements BattleCameraEffect {
         this._duration = data.duration;
         this._amplitudeX = data.amplitudeX;
         this._amplitudeY = data.amplitudeY;
-        this._angularFrequency = data.frequency * DOUBLE_PI;
+        this._cycleDuration = this.buildCycleDuration(data.frequency);
         this._fadeOut = data.fadeOut;
         this._elapsed = 0;
-        this._phaseX = Math.random() * DOUBLE_PI;
-        this._phaseY = Math.random() * DOUBLE_PI;
+        this._cycleElapsed = 0;
+        this._currentOffsetX = 0;
+        this._currentOffsetY = 0;
+        this.refreshTargetOffset();
         this._isFinished = false;
     }
 
@@ -69,11 +81,14 @@ export class BattleCameraShakeEffect implements BattleCameraEffect {
         this._duration = 0;
         this._amplitudeX = 0;
         this._amplitudeY = 0;
-        this._angularFrequency = 0;
+        this._cycleDuration = BattleCameraShakeEffect.MIN_CYCLE_DURATION;
         this._fadeOut = true;
         this._elapsed = 0;
-        this._phaseX = 0;
-        this._phaseY = 0;
+        this._cycleElapsed = 0;
+        this._targetOffsetX = 0;
+        this._targetOffsetY = 0;
+        this._currentOffsetX = 0;
+        this._currentOffsetY = 0;
         this._isFinished = true;
     }
 
@@ -84,11 +99,15 @@ export class BattleCameraShakeEffect implements BattleCameraEffect {
         }
 
         this._elapsed += dt;
+        this._cycleElapsed += dt;
+        this.updateCurrentOffset();
         if (this._elapsed < this._duration) {
             return;
         }
 
         this._elapsed = this._duration;
+        this._currentOffsetX = 0;
+        this._currentOffsetY = 0;
         this._isFinished = true;
     }
 
@@ -98,15 +117,52 @@ export class BattleCameraShakeEffect implements BattleCameraEffect {
             return;
         }
 
+        outOffset.x += this._currentOffsetX;
+        outOffset.y += this._currentOffsetY;
+    }
+
+    /** 构建单次完整周期时长 */
+    private buildCycleDuration(frequency: number) {
+        if (frequency <= 0) {
+            return BattleCameraShakeEffect.MIN_CYCLE_DURATION;
+        }
+        const cycleDuration = 1 / frequency;
+        if (cycleDuration < BattleCameraShakeEffect.MIN_CYCLE_DURATION) {
+            return BattleCameraShakeEffect.MIN_CYCLE_DURATION;
+        }
+        return cycleDuration;
+    }
+
+    /** 刷新当前周期目标偏移 */
+    private refreshTargetOffset() {
+        this._targetOffsetX = (Math.random() - 0.5) * this._amplitudeX;
+        this._targetOffsetY = (Math.random() - 0.5) * this._amplitudeY;
+    }
+
+    /** 更新当前输出偏移，模拟旧版“冲出去再回正”的节奏 */
+    private updateCurrentOffset() {
+        while (this._cycleElapsed >= this._cycleDuration) {
+            this._cycleElapsed -= this._cycleDuration;
+            this.refreshTargetOffset();
+        }
+
         /** 当前强度衰减比例 */
         let strengthScale = 1;
         if (this._fadeOut) {
             strengthScale = 1 - this._elapsed / this._duration;
         }
 
-        /** 当前采样时间 */
-        const sampleTime = this._elapsed * this._angularFrequency;
-        outOffset.x += Math.sin(sampleTime + this._phaseX) * this._amplitudeX * strengthScale;
-        outOffset.y += Math.cos(sampleTime + this._phaseY) * this._amplitudeY * strengthScale;
+        /** 当前周期进度 */
+        const cycleProgress = this._cycleElapsed / this._cycleDuration;
+        /** 当前插值比例 */
+        let lerpRatio = 0;
+        if (cycleProgress < 0.5) {
+            lerpRatio = cycleProgress / 0.5;
+        } else {
+            lerpRatio = (1 - cycleProgress) / 0.5;
+        }
+
+        this._currentOffsetX = this._targetOffsetX * lerpRatio * strengthScale;
+        this._currentOffsetY = this._targetOffsetY * lerpRatio * strengthScale;
     }
 }
