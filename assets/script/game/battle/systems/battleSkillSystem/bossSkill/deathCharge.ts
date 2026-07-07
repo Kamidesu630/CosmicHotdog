@@ -184,6 +184,7 @@ export class DeathCharge extends BaseBossSkill {
         this.buildDamageEffectList();
         this.buildEffectContext();
         this.lockUnitState();
+        this.playCastStageAnimation();
         this.showIndicator();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;
@@ -203,11 +204,10 @@ export class DeathCharge extends BaseBossSkill {
         if (!(previewComponent instanceof DeathCharge)) {
             throw new Error(`[DeathCharge] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
         }
-        this.configSkillId = previewComponent.configSkillId;
+        this.copyBaseConfigFrom(previewComponent);
         this.configChargeDistance = previewComponent.configChargeDistance;
         this.configChargeWidth = previewComponent.configChargeWidth;
         this.configChargeDuration = previewComponent.configChargeDuration;
-        this.configReactionDuration = previewComponent.configReactionDuration;
         this.configDamage = previewComponent.configDamage;
     }
 
@@ -245,6 +245,7 @@ export class DeathCharge extends BaseBossSkill {
         }
         this._reactionRemaining = 0;
         this._isCharging = true;
+        this.playTriggeredStageAnimation();
         this.hideIndicator();
         this.unitMoveStop();
         this.readCasterWorldPosition(this._scanStartWorldPosition);

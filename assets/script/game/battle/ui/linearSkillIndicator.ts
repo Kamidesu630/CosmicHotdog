@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCBoolean, CCFloat, instantiate, Layout, Node, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, Animation, CCFloat, instantiate, Layout, Node, UITransform, Vec3, Widget } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass, property } = _decorator;
@@ -8,7 +8,6 @@ const { ccclass, property } = _decorator;
 export class LinearSkillIndicator extends BaseWindow {
     /** 是否启用进度裁切 */
     @property({
-        type: CCBoolean,
         displayName: '启用进度条',
         tooltip: '关闭后不要求存在 mask/bar 节点，也不会执行读条裁切',
     })
@@ -40,7 +39,6 @@ export class LinearSkillIndicator extends BaseWindow {
 
     /** 流光特效 */
     @property({
-        type: CCBoolean,
         displayName: '流光特效',
         tooltip: '流光特效激活',
     })

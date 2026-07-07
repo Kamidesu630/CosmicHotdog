@@ -99,15 +99,13 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 1,
-    "indicatorPrefab": {
-      "__uuid__": "bfa74427-4b16-4b51-badf-7a1e66718ca9",
-      "__expectedType__": "cc.Prefab"
-    },
+    "enableCastAnimationName": true,
+    "castAnimationName": "idle",
+    "enableTriggeredAnimationName": true,
+    "triggeredAnimationName": "run",
     "configChargeDistance": 750,
     "configChargeWidth": 200,
     "configChargeDuration": 0.5,
-    "configReactionDuration": 1,
     "configDamage": 100,
     "_id": ""
   },

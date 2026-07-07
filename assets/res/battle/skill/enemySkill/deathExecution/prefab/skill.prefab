@@ -99,8 +99,10 @@
     "__prefab": {
       "__id__": 5
     },
-    "configSkillId": 1,
-    "configReactionDuration": 1,
+    "enableCastAnimationName": true,
+    "castAnimationName": "idle",
+    "enableTriggeredAnimationName": true,
+    "triggeredAnimationName": "attack",
     "dangerBarPrefab": {
       "__uuid__": "f7b94e74-f35d-494f-aebe-a0dee2af43a1",
       "__expectedType__": "cc.Prefab"

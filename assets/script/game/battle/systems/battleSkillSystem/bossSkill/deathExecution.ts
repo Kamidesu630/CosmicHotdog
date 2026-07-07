@@ -110,8 +110,7 @@ export class DeathExecution extends BaseBossSkill {
         if (!(previewComponent instanceof DeathExecution)) {
             throw new Error(`[DeathExecution] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
         }
-        this.configSkillId = previewComponent.configSkillId;
-        this.configReactionDuration = previewComponent.configReactionDuration;
+        this.copyBaseConfigFrom(previewComponent);
         this.dangerBarPrefab = previewComponent.dangerBarPrefab;
         this.deathEffectPrefab = previewComponent.deathEffectPrefab;
     }
@@ -170,6 +169,7 @@ export class DeathExecution extends BaseBossSkill {
 
     /** 技能开始时的预留钩子 */
     protected onCastStarted() {
+        this.playCastStageAnimation();
         this.initSkillProgressBar();
     }
 
@@ -180,6 +180,7 @@ export class DeathExecution extends BaseBossSkill {
 
     /** 反应阶段结束时的预留钩子 */
     protected onReactionFinished() {
+        this.playTriggeredStageAnimation();
         this.playDeathEffect();
         this.executeHeroExecution();
     }
