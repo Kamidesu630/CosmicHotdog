@@ -15,6 +15,15 @@ import { BaseManualSkillConfig } from './skill/baseManualSkillConfig';
 
 const { ccclass } = _decorator;
 
+/** 敌方矩形指示器对象池键 */
+const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
+
+/** 敌方矩形指示器资源路径 */
+const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'enemySkill/deathCharge/prefab/skillIndi';
+
+/** 敌方矩形指示器资源分包 */
+const ENEMY_RECT_INDICATOR_BUNDLE = 'skill';
+
 /** 技能注册记录 */
 interface BattleSkillRecord {
     /** 来源唯一键 */
@@ -64,6 +73,7 @@ export class BattleSkillSystem extends BaseWindow {
         this._isPaused = !app.commonModel.gameStatus;
         app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
+        void this.preloadBattleIndicatorPools();
     }
 
     /** 注册技能实例 */
@@ -210,6 +220,18 @@ export class BattleSkillSystem extends BaseWindow {
     /** 恢复通知 */
     private onGameStart() {
         this._isPaused = false;
+    }
+
+    /** 统一预热战斗技能指示器对象池 */
+    private async preloadBattleIndicatorPools() {
+        await app.objectPoolManager.registerConfigByPath(
+            ENEMY_RECT_INDICATOR_POOL_KEY,
+            ENEMY_RECT_INDICATOR_PREFAB_PATH,
+            1,
+            1,
+            ENEMY_RECT_INDICATOR_BUNDLE,
+            'LinearSkillIndicator',
+        );
     }
 
     /** 帧推进 */

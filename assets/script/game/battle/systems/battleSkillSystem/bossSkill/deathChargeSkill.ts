@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, instantiate, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
@@ -9,6 +9,9 @@ import { ShowSkillIndicator } from '../../../ui/showSkillIndicator';
 import { UnitController } from '../../../../entity/unit/unitController';
 
 const { ccclass, property } = _decorator;
+
+/** 敌方矩形指示器对象池键 */
+const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 
 /** 控制器忙碌状态桥接结构 */
 interface UnitControllerBusyBridge {
@@ -363,10 +366,13 @@ export class DeathChargeSkill extends BaseWindow {
     /** 显示地面预警框 */
     private async showIndicator() {
         if (this.indicatorPrefab !== null) {
-            const indicatorNode = instantiate(this.indicatorPrefab);
-            app.combatData.worldRoot.uiRoot.addChild(indicatorNode);
+            const indicatorNode = await app.objectPoolManager.spawnAndInit(
+                ENEMY_RECT_INDICATOR_POOL_KEY,
+                null,
+                app.combatData.worldRoot.uiRoot,
+            );
             if (!this._isCasting) {
-                indicatorNode.destroy();
+                app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
                 return;
             }
             this._indicatorNode = indicatorNode;
@@ -405,7 +411,7 @@ export class DeathChargeSkill extends BaseWindow {
             return;
         }
         if (this._isUsingCustomIndicator) {
-            this._indicatorNode.destroy();
+            app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, this._indicatorNode);
             this._indicatorNode = null;
             this._indicatorView = null;
             this._linearIndicatorView = null;
