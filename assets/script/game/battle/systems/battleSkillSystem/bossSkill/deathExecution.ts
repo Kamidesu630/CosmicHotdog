@@ -322,7 +322,7 @@ export class DeathExecution extends BaseBossSkill {
         hudEffectParent.addChild(effectNode);
         effectNode.setPosition(0, 0, 0);
 
-        const animation = effectNode.getComponentInChildren(Animation);
+        const animation = effectNode.getComponent(Animation);
         if (animation === null) {
             throw new Error(`[DeathExecution] 处决特效缺少 Animation 组件: node=${effectNode.name}`);
         }
