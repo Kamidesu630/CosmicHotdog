@@ -508,6 +508,12 @@ export class DeathCharge extends BaseEnemySkill {
         if (this.configSearchRange < 0) {
             throw new Error(`[DeathCharge] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
         }
+        if (this.castAnimationDuration < 0) {
+            throw new Error(`[DeathCharge] 施法动画持续时间不能小于0: duration=${this.castAnimationDuration}`);
+        }
+        if (this.triggeredAnimationDuration < 0) {
+            throw new Error(`[DeathCharge] 触发后动画持续时间不能小于0: duration=${this.triggeredAnimationDuration}`);
+        }
         if (this.configDamage <= 0) {
             throw new Error(`[DeathCharge] 技能伤害必须大于0: damage=${this.configDamage}`);
         }

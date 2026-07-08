@@ -259,6 +259,12 @@ export class DeathExecution extends BaseEnemySkill {
         if (this.configSearchRange < 0) {
             throw new Error(`[DeathExecution] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
         }
+        if (this.castAnimationDuration < 0) {
+            throw new Error(`[DeathExecution] 施法动画持续时间不能小于0: duration=${this.castAnimationDuration}`);
+        }
+        if (this.triggeredAnimationDuration < 0) {
+            throw new Error(`[DeathExecution] 触发后动画持续时间不能小于0: duration=${this.triggeredAnimationDuration}`);
+        }
         if (this.dangerBarPrefab === null) {
             throw new Error('[DeathExecution] 技能释放进度条预制体不能为空');
         }

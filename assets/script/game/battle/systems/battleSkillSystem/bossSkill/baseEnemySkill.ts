@@ -53,6 +53,17 @@ export abstract class BaseEnemySkill extends BaseWindow {
     })
     public castAnimationName: string = 'idle';
 
+    /** 自定义施法动画持续时间 */
+    @property({
+        type: CCFloat,
+        displayName: '施法动画持续时间',
+        tooltip: '单位秒，仅在启用施法动画名后生效',
+        visible(this: BaseEnemySkill) {
+            return this.enableCastAnimationName;
+        },
+    })
+    public castAnimationDuration: number = 0;
+
     /** 是否启用自定义触发后动画名称 */
     @property({
         displayName: '启用触发后动画名',
@@ -70,6 +81,17 @@ export abstract class BaseEnemySkill extends BaseWindow {
     })
     public triggeredAnimationName: string = 'run';
 
+    /** 自定义触发后动画持续时间 */
+    @property({
+        type: CCFloat,
+        displayName: '触发后动画持续时间',
+        tooltip: '单位秒，仅在启用触发后动画名后生效',
+        visible(this: BaseEnemySkill) {
+            return this.enableTriggeredAnimationName;
+        },
+    })
+    public triggeredAnimationDuration: number = 0;
+
     /** 按目标节点触发技能 */
     public abstract triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown?: boolean): Promise<boolean>;
 
@@ -86,8 +108,10 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this.configSearchRange = previewComponent.configSearchRange;
         this.enableCastAnimationName = previewComponent.enableCastAnimationName;
         this.castAnimationName = previewComponent.castAnimationName;
+        this.castAnimationDuration = previewComponent.castAnimationDuration;
         this.enableTriggeredAnimationName = previewComponent.enableTriggeredAnimationName;
         this.triggeredAnimationName = previewComponent.triggeredAnimationName;
+        this.triggeredAnimationDuration = previewComponent.triggeredAnimationDuration;
     }
 
     /** 推进技能冷却 */
