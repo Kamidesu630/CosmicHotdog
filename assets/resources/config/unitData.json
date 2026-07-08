@@ -2,7 +2,7 @@
   "1": {
     "key": "enemy_melee_1",
     "typeKey": "enemy_melee",
-    "name": "测试怪物",
+    "name": "普通僵尸怪物",
     "bundle": "enemy",
     "prefab": "enemy_1/prefab/enemy",
     "unitType": "enemy",
@@ -22,7 +22,7 @@
   "2": {
     "key": "enemy_ranged_1",
     "typeKey": "enemy_ranged",
-    "name": "测试远程怪物",
+    "name": "远程喷火龙",
     "bundle": "enemy",
     "prefab": "enemy_3/prefab/enemy",
     "unitType": "enemy",
@@ -44,7 +44,7 @@
   "3": {
     "key": "enemy_boss_1",
     "typeKey": "enemy_boss",
-    "name": "测试BOSS",
+    "name": "剑盾僵尸",
     "bundle": "enemy",
     "prefab": "enemy_2/prefab/enemy",
     "unitType": "boss",
@@ -60,7 +60,7 @@
     "useBulletId": 0,
     "canBeExecuted": true,
     "timelineTable": "bossTimeData",
-    "animation": false
+    "animation": true
   },
   "4": {
     "key": "treasure_box_1",
