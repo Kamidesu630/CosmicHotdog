@@ -189,6 +189,9 @@ export abstract class BaseEnemySkill extends BaseWindow {
     protected unlockSkillState() {
         const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
         busyBridge._isBusy = this._previousBusyState;
+        if (!busyBridge._isBusy) {
+            this._unitController.refreshCurrentStatusAnimation();
+        }
     }
 
     /** 推进触发后锁定时长 */

@@ -82,6 +82,15 @@ export class CircularSkillIndicator extends BaseWindow {
         this.refreshProgress();
     }
 
+    /** 设定圆形指示器半径 */
+    public setRadius(radius: number) {
+        if (radius <= 0) {
+            throw new Error(`[CircularSkillIndicator] 指示器半径必须大于0: radius=${radius}`);
+        }
+        const diameter = radius * 2;
+        this.setSize(diameter, diameter);
+    }
+
     /** 设定指示器方向 */
     public setDirection(direction: Vec3) {
         this._direction.set(direction);

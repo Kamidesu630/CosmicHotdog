@@ -251,6 +251,20 @@ export class UnitController extends BaseWindow {
         return this._status;
     }
 
+    /** 按当前状态刷新动画表现 */
+    public refreshCurrentStatusAnimation() {
+        switch (this._status) {
+            case UnitStatus.IDLE:
+                this.unitAnimation.playIdleAnimation();
+                return;
+            case UnitStatus.CHASE:
+                this.unitAnimation.playRunAnimation();
+                return;
+            case UnitStatus.DIE:
+                return;
+        }
+    }
+
     /** 获取当前阵营编号 */
     public get campId(): number {
         return this._campId;

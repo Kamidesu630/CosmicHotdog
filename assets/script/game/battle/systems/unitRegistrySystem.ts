@@ -411,6 +411,16 @@ export class UnitRegistrySystem extends BaseWindow {
      */
     public findTargetsInRangeByBullet(centerNode: Node, bulletCampId: number, hitRadius: number) {
         const centerPosition = centerNode.getWorldPosition();
+        return this.findTargetsInRangeByWorldPosition(centerPosition, bulletCampId, hitRadius);
+    }
+
+    /**
+     * 按世界坐标执行圆形范围伤害检测
+     * @param centerWorldPosition 范围中心世界坐标
+     * @param sourceCampId 技能来源阵营
+     * @param hitRadius 判定范围半径
+     */
+    public findTargetsInRangeByWorldPosition(centerWorldPosition: Vec3, sourceCampId: number, hitRadius: number) {
         const targetPosition = new Vec3();
         const result: BattleUnitRuntime[] = [];
 
@@ -420,7 +430,7 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.campId === bulletCampId) {
+            if (targetRuntime.campId === sourceCampId) {
                 continue;
             }
 
@@ -434,7 +444,7 @@ export class UnitRegistrySystem extends BaseWindow {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
 
-            const distance = Vec3.distance(centerPosition, targetPosition);
+            const distance = Vec3.distance(centerWorldPosition, targetPosition);
             if (distance <= hitRadius) {
                 result.push(targetRuntime);
             }

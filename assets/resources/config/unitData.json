@@ -100,7 +100,7 @@
     "dropPoolId": 1,
     "useBulletId": 0,
     "useSkill": [
-      1
+      3
     ],
     "canBeExecuted": true,
     "animation": true

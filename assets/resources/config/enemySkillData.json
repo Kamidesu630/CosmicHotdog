@@ -10,5 +10,11 @@
     "skillBundle": "skill",
     "reaction": 5,
     "skillPath": "enemySkill/deathExecution/prefab/skill"
+  },
+  "3": {
+    "name": "钢铁冲击",
+    "skillBundle": "skill",
+    "reaction": 3,
+    "skillPath": "enemySkill/shockwave/prefab/skill"
   }
 }
