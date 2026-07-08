@@ -33,6 +33,15 @@ const ENEMY_CIRCLE_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_circle_red';
 /** 敌方圆形指示器资源分包 */
 const ENEMY_CIRCLE_INDICATOR_BUNDLE = 'skill';
 
+/** 敌方圆环指示器对象池键 */
+const ENEMY_RING_INDICATOR_POOL_KEY = 'redRing_1';
+
+/** 敌方圆环指示器资源路径 */
+const ENEMY_RING_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_ring_red';
+
+/** 敌方圆环指示器资源分包 */
+const ENEMY_RING_INDICATOR_BUNDLE = 'skill';
+
 /** 玩家矩形指示器对象池键 */
 const HERO_RECT_INDICATOR_POOL_KEY = 'blueRect_1';
 
@@ -266,6 +275,14 @@ export class BattleSkillSystem extends BaseWindow {
                 1,
                 ENEMY_CIRCLE_INDICATOR_BUNDLE,
                 'CircularSkillIndicator',
+            ),
+            app.objectPoolManager.registerConfigByPath(
+                ENEMY_RING_INDICATOR_POOL_KEY,
+                ENEMY_RING_INDICATOR_PREFAB_PATH,
+                1,
+                1,
+                ENEMY_RING_INDICATOR_BUNDLE,
+                'RingSkillIndicator',
             ),
         ]);
     }
