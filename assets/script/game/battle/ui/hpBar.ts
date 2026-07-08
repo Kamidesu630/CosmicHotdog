@@ -146,7 +146,7 @@ export class HpBar extends BaseWindow {
 
         switch (this._type) {
             case HpBarType.PLAYER:
-                sprite.color = new Color(0, 255, 0, 255);
+                sprite.color = new Color(240, 73, 151, 255);
                 break;
 
             case HpBarType.ENEMY:

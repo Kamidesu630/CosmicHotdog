@@ -46,6 +46,15 @@ export class BattleCommon extends BaseWindow {
     /** 占领进度条脚本 */
     private _captureProgressBar: HudProgressBar = null;
 
+    /** 属性栏动画组件 */
+    private _statusIconAnim: Animation = null;
+
+    /** 属性栏动画是否正在播放 */
+    private _isStatusIconAnimPlaying: boolean = false;
+
+    /** 属性栏动画结束后是否需要隐藏扩展栏 */
+    private _needHideExpandAfterAnim: boolean = false;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -134,6 +143,8 @@ export class BattleCommon extends BaseWindow {
         this._expPanel.init(experience, nextLevelExp, level);
         this._timerPanel.init();
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
+        this._statusIconAnim = this.views['expand'].parent.getComponent(Animation);
+        this._statusIconAnim.on(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
     }
@@ -200,6 +211,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
         app.notification.off(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
+        this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -243,7 +255,31 @@ export class BattleCommon extends BaseWindow {
     /**显示扩展属性栏*/
     public showExtendAttribute() {
         const expand = this.views['expand'];
-        expand.active = !expand.active;
+        if (this._isStatusIconAnimPlaying) {
+            return;
+        }
+
+        this._isStatusIconAnimPlaying = true;
+        if (!expand.active) {
+            this._needHideExpandAfterAnim = false;
+            expand.active = true;
+            this._statusIconAnim.play('statsOpneListAnim');
+            return;
+        }
+
+        this._needHideExpandAfterAnim = true;
+        this._statusIconAnim.play('statsCloseListAnim');
+    }
+
+    /** 属性栏动画播放完成 */
+    private onStatusIconAnimFinished() {
+        this._isStatusIconAnimPlaying = false;
+        if (!this._needHideExpandAfterAnim) {
+            return;
+        }
+
+        this.views['expand'].active = false;
+        this._needHideExpandAfterAnim = false;
     }
 
     /** 奖励窗口入队 */
