@@ -349,6 +349,7 @@ export class DeathCharge extends BaseEnemySkill {
             ENEMY_RECT_INDICATOR_POOL_KEY,
             null,
             app.combatData.worldRoot.mapRoot,
+            this._chargeStartWorldPosition,
         );
         if (!this._isCasting) {
             app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
@@ -369,6 +370,7 @@ export class DeathCharge extends BaseEnemySkill {
         if (this._indicatorNode === null) {
             return;
         }
+        this._indicatorNode.active = false;
         app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, this._indicatorNode);
         this._indicatorNode = null;
         this._linearIndicatorView = null;

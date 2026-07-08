@@ -174,10 +174,12 @@ export class Shockwave extends BaseEnemySkill {
 
     /** 显示圆形预警框 */
     private async showIndicator() {
+        this.readCasterWorldPosition(this._casterWorldPosition);
         const indicatorNode = await app.objectPoolManager.spawnAndInit(
             ENEMY_CIRCLE_INDICATOR_POOL_KEY,
             null,
             app.combatData.worldRoot.mapRoot,
+            this._casterWorldPosition,
         );
         if (!this._isCasting) {
             app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, indicatorNode);
@@ -199,6 +201,7 @@ export class Shockwave extends BaseEnemySkill {
         if (this._indicatorNode === null) {
             return;
         }
+        this._indicatorNode.active = false;
         app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, this._indicatorNode);
         this._indicatorNode = null;
         this._circularIndicatorView = null;

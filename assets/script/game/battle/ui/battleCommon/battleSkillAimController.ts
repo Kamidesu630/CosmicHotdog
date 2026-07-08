@@ -364,6 +364,7 @@ export class BattleSkillAimController {
             this.readDefaultAimDirection(this._aimDirection);
             app.combatData.skillAimDirection = this._aimDirection;
         }
+        this.readHeroWorldPosition(this._heroWorldPosition);
 
         let indicatorNode: Node = null;
         try {
@@ -371,6 +372,7 @@ export class BattleSkillAimController {
                 poolKey,
                 null,
                 app.combatData.worldRoot.mapRoot,
+                this._heroWorldPosition,
             );
             if (requestId !== this._indicatorRequestId) {
                 app.objectPoolManager.recycle(poolKey, indicatorNode);
@@ -613,6 +615,7 @@ export class BattleSkillAimController {
     private hideIndicator() {
         if (this._skillIndicatorNode !== null) {
             if (this._skillIndicatorView !== null) {
+                this._skillIndicatorNode.active = false;
                 app.objectPoolManager.recycle(this._skillIndicatorPoolKey, this._skillIndicatorNode);
             }
         }
