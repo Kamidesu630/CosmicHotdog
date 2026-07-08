@@ -58,7 +58,6 @@ export abstract class BaseBossSkill extends BaseWindow {
 
     /** 同步通用配置字段 */
     protected copyBaseConfigFrom(previewComponent: BaseBossSkill) {
-        this.configSkillId = previewComponent.configSkillId;
         this.configReactionDuration = previewComponent.configReactionDuration;
         this.enableCastAnimationName = previewComponent.enableCastAnimationName;
         this.castAnimationName = previewComponent.castAnimationName;

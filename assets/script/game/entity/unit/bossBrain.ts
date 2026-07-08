@@ -418,6 +418,7 @@ export class BossBrain extends UnitBrainBase {
         }
 
         runtimeComponent.copyConfigFrom(previewComponent);
+        runtimeComponent.configSkillId = skillId;
         runtimeComponent.configReactionDuration = skillReaction;
         runtimeComponent.initUI();
         previewNode.destroy();

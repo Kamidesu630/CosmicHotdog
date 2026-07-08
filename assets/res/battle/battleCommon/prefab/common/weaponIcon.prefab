@@ -42,7 +42,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
+      "x": -181.39999999999998,
       "y": 0,
       "z": 0
     },
@@ -911,8 +911,6 @@
       "__id__": 0
     },
     "fileId": "d2K1dmRmtIoYMot38Q8Hoj",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -1408,7 +1406,6 @@
       "__id__": 0
     },
     "fileId": "47nr8q7IpHg4Fl/vR2bQ59",
-    "instance": null,
     "targetOverrides": null
   }
 ]
