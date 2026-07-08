@@ -505,6 +505,9 @@ export class DeathCharge extends BaseBossSkill {
         if (this.configCooldownSeconds < 0) {
             throw new Error(`[DeathCharge] 技能冷却时长不能小于0: cooldown=${this.configCooldownSeconds}`);
         }
+        if (this.configSearchRange < 0) {
+            throw new Error(`[DeathCharge] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
+        }
         if (this.configDamage <= 0) {
             throw new Error(`[DeathCharge] 技能伤害必须大于0: damage=${this.configDamage}`);
         }

@@ -256,6 +256,9 @@ export class DeathExecution extends BaseBossSkill {
         if (this.configCooldownSeconds < 0) {
             throw new Error(`[DeathExecution] 技能冷却时长不能小于0: cooldown=${this.configCooldownSeconds}`);
         }
+        if (this.configSearchRange < 0) {
+            throw new Error(`[DeathExecution] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
+        }
         if (this.dangerBarPrefab === null) {
             throw new Error('[DeathExecution] 技能释放进度条预制体不能为空');
         }

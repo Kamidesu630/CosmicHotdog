@@ -1,10 +1,10 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, CCFloat, Node } from 'cc';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
 
 const { ccclass, property } = _decorator;
 
-/** Boss 技能通用基类 */
+/** 敌方技能通用基类 */
 @ccclass('BaseBossSkill')
 export abstract class BaseBossSkill extends BaseWindow {
     /** 技能编号 */
@@ -19,6 +19,14 @@ export abstract class BaseBossSkill extends BaseWindow {
         tooltip: '单位秒，非时间线触发时生效',
     })
     public configCooldownSeconds: number = 0;
+
+    /** 技能索敌范围 */
+    @property({
+        type: CCFloat,
+        displayName: '技能索敌范围',
+        tooltip: '单位像素，非时间线触发时用于判定目标是否可释放；小于等于0表示不额外限制',
+    })
+    public configSearchRange: number = 0;
 
     /** 剩余冷却时间 */
     private _cooldownRemaining: number = 0;
@@ -75,6 +83,7 @@ export abstract class BaseBossSkill extends BaseWindow {
     protected copyBaseConfigFrom(previewComponent: BaseBossSkill) {
         this.configReactionDuration = previewComponent.configReactionDuration;
         this.configCooldownSeconds = previewComponent.configCooldownSeconds;
+        this.configSearchRange = previewComponent.configSearchRange;
         this.enableCastAnimationName = previewComponent.enableCastAnimationName;
         this.castAnimationName = previewComponent.castAnimationName;
         this.enableTriggeredAnimationName = previewComponent.enableTriggeredAnimationName;

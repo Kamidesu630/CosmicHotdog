@@ -1,6 +1,7 @@
 import { _decorator } from 'cc';
 import app from '../../../app';
 import { BossBrain } from './bossBrain';
+import { EliteBrain } from './eliteBrain';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { EnemyBrain } from './enemyBrain';
@@ -43,6 +44,7 @@ export interface UnitInitData {
 /** 单位大脑映射 */
 const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     boss: BossBrain,
+    elites: EliteBrain,
     enemy: EnemyBrain,
     neutral: NeutralBrain,
 };

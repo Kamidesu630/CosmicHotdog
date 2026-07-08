@@ -6,6 +6,9 @@ import { UnitStatus } from './unitStatus';
 
 const { ccclass } = _decorator;
 
+/** 敌方技能配置表名 */
+const ENEMY_SKILL_TABLE_NAME = 'enemySkillData';
+
 /** Boss 时间线单步配置 */
 interface BossTimelineStepConfig {
     /** 时间线触发秒数 */
@@ -365,16 +368,16 @@ export class BossBrain extends UnitBrainBase {
 
     /** 加载单个 Boss 技能运行时 */
     private async loadBossSkillRuntime(skillId: number) {
-        const bossSkillTable = app.dataConfig.getTable<Record<string, BossSkillConfig>>('bossSkillData');
+        const bossSkillTable = app.dataConfig.getTable<Record<string, BossSkillConfig>>(ENEMY_SKILL_TABLE_NAME);
         const skillRow = bossSkillTable[String(skillId)];
         if (skillRow === undefined) {
             throw new Error(`[BossBrain] Boss 技能配置不存在: skillId=${skillId}`);
         }
 
-        const skillBundle = this.readRequiredStringField(skillRow.skillBundle, 'bossSkillData', String(skillId), 'skillBundle');
-        const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, 'bossSkillData', String(skillId), 'reaction');
-        const skillPath = this.readRequiredStringField(skillRow.skillPath, 'bossSkillData', String(skillId), 'skillPath');
-        const skillName = this.readRequiredStringField(skillRow.name, 'bossSkillData', String(skillId), 'name');
+        const skillBundle = this.readRequiredStringField(skillRow.skillBundle, ENEMY_SKILL_TABLE_NAME, String(skillId), 'skillBundle');
+        const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, ENEMY_SKILL_TABLE_NAME, String(skillId), 'reaction');
+        const skillPath = this.readRequiredStringField(skillRow.skillPath, ENEMY_SKILL_TABLE_NAME, String(skillId), 'skillPath');
+        const skillName = this.readRequiredStringField(skillRow.name, ENEMY_SKILL_TABLE_NAME, String(skillId), 'name');
 
         await app.loadResMgr.loadBundle(skillBundle);
         const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);

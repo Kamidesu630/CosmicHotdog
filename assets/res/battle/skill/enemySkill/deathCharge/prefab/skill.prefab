@@ -99,6 +99,8 @@
     "__prefab": {
       "__id__": 5
     },
+    "configCooldownSeconds": 5,
+    "configSearchRange": 700,
     "enableCastAnimationName": true,
     "castAnimationName": "idle",
     "enableTriggeredAnimationName": true,
