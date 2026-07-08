@@ -1,6 +1,6 @@
 import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../app';
-import { BaseBossSkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseBossSkill';
+import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
 
@@ -31,11 +31,11 @@ interface EliteSkillRuntime {
     /** 默认反应时长 */
     reaction: number;
     /** 技能组件 */
-    component: BaseBossSkill;
+    component: BaseEnemySkill;
 }
 
 /** 技能组件构造器 */
-type EnemySkillComponentCtor = new () => BaseBossSkill;
+type EnemySkillComponentCtor = new () => BaseEnemySkill;
 
 /** 敌方技能配置表名 */
 const ENEMY_SKILL_TABLE_NAME = 'enemySkillData';
@@ -265,7 +265,7 @@ export class EliteBrain extends UnitBrainBase {
     }
 
     /** 判断目标是否进入当前技能索敌范围 */
-    private isTargetInEliteSkillSearchRange(skillComponent: BaseBossSkill, targetNode: Node) {
+    private isTargetInEliteSkillSearchRange(skillComponent: BaseEnemySkill, targetNode: Node) {
         const skillSearchRange = skillComponent.configSearchRange;
         if (skillSearchRange <= 0) {
             return true;
@@ -346,7 +346,7 @@ export class EliteBrain extends UnitBrainBase {
         skillPath: string,
     ) {
         const previewNode = instantiate(skillPrefab);
-        const previewComponent = previewNode.getComponent(BaseBossSkill);
+        const previewComponent = previewNode.getComponent(BaseEnemySkill);
         if (previewComponent === null) {
             previewNode.destroy();
             throw new Error(`[EliteBrain] 敌方技能 prefab 缺少脚本组件: skillId=${skillId}, skillPath=${skillPath}`);
@@ -354,7 +354,7 @@ export class EliteBrain extends UnitBrainBase {
         const componentCtor = previewComponent.constructor as EnemySkillComponentCtor;
 
         const sameTypeComponentList = this.node.getComponents(componentCtor);
-        let runtimeComponent: BaseBossSkill = null;
+        let runtimeComponent: BaseEnemySkill = null;
         for (let i = 0; i < sameTypeComponentList.length; i++) {
             const currentComponent = sameTypeComponentList[i];
             if (currentComponent.configSkillId === skillId) {
@@ -376,7 +376,7 @@ export class EliteBrain extends UnitBrainBase {
 
     /** 取消当前节点上残留的敌方技能组件状态 */
     private cancelExistingEnemySkillComponent() {
-        const enemySkillComponentList = this.node.getComponents(BaseBossSkill);
+        const enemySkillComponentList = this.node.getComponents(BaseEnemySkill);
         for (let i = 0; i < enemySkillComponentList.length; i++) {
             enemySkillComponentList[i].cancelSkill();
         }

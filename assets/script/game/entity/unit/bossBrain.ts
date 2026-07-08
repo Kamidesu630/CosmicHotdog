@@ -1,6 +1,6 @@
 import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../app';
-import { BaseBossSkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseBossSkill';
+import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
 
@@ -56,11 +56,11 @@ interface BossSkillRuntime {
     /** 默认反应时长 */
     reaction: number;
     /** Boss 技能组件 */
-    component: BaseBossSkill;
+    component: BaseEnemySkill;
 }
 
 /** Boss 技能组件构造器 */
-type BossSkillComponentCtor = new () => BaseBossSkill;
+type BossSkillComponentCtor = new () => BaseEnemySkill;
 
 /**
  * BossBrain - Boss 单位决策脚本
@@ -400,7 +400,7 @@ export class BossBrain extends UnitBrainBase {
         skillPath: string,
     ) {
         const previewNode = instantiate(skillPrefab);
-        const previewComponent = previewNode.getComponent(BaseBossSkill);
+        const previewComponent = previewNode.getComponent(BaseEnemySkill);
         if (previewComponent === null) {
             previewNode.destroy();
             throw new Error(`[BossBrain] Boss 技能 prefab 缺少脚本组件: skillId=${skillId}, skillPath=${skillPath}`);
@@ -408,7 +408,7 @@ export class BossBrain extends UnitBrainBase {
         const componentCtor = previewComponent.constructor as BossSkillComponentCtor;
 
         const sameTypeComponentList = this.node.getComponents(componentCtor);
-        let runtimeComponent: BaseBossSkill = null;
+        let runtimeComponent: BaseEnemySkill = null;
         for (let i = 0; i < sameTypeComponentList.length; i++) {
             const currentComponent = sameTypeComponentList[i];
             if (currentComponent.configSkillId === skillId) {
@@ -430,7 +430,7 @@ export class BossBrain extends UnitBrainBase {
 
     /** 取消当前节点上残留的 Boss 技能组件状态 */
     private cancelExistingBossSkillComponent() {
-        const bossSkillComponentList = this.node.getComponents(BaseBossSkill);
+        const bossSkillComponentList = this.node.getComponents(BaseEnemySkill);
         for (let i = 0; i < bossSkillComponentList.length; i++) {
             bossSkillComponentList[i].cancelSkill();
         }

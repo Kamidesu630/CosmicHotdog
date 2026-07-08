@@ -5,7 +5,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/linearSkillIndicator';
 import { UnitController } from '../../../../entity/unit/unitController';
-import { BaseBossSkill } from './baseBossSkill';
+import { BaseEnemySkill } from './baseEnemySkill';
 
 const { ccclass, property } = _decorator;
 
@@ -20,7 +20,7 @@ interface UnitControllerBusyBridge {
 
 /** 死亡冲撞技能组件 */
 @ccclass('DeathCharge')
-export class DeathCharge extends BaseBossSkill {
+export class DeathCharge extends BaseEnemySkill {
     /** 冲撞距离 */
     @property({
         type: CCFloat,
@@ -204,7 +204,7 @@ export class DeathCharge extends BaseBossSkill {
     }
 
     /** 从预览组件同步配置 */
-    public copyConfigFrom(previewComponent: BaseBossSkill) {
+    public copyConfigFrom(previewComponent: BaseEnemySkill) {
         if (!(previewComponent instanceof DeathCharge)) {
             throw new Error(`[DeathCharge] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
         }

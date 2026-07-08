@@ -2,7 +2,7 @@ import { _decorator, Animation, instantiate, Node, Prefab } from 'cc';
 import app from '../../../../../app';
 import { UnitController } from '../../../../entity/unit/unitController';
 import { HudProgressBar } from '../../../ui/battleCommon/hudProgressBar';
-import { BaseBossSkill } from './baseBossSkill';
+import { BaseEnemySkill } from './baseEnemySkill';
 
 const { ccclass, property } = _decorator;
 
@@ -14,7 +14,7 @@ interface UnitControllerBusyBridge {
 
 /** 死亡处决技能组件 */
 @ccclass('DeathExecution')
-export class DeathExecution extends BaseBossSkill {
+export class DeathExecution extends BaseEnemySkill {
     /** 技能释放进度条预制体 */
     @property({
         type: Prefab,
@@ -110,7 +110,7 @@ export class DeathExecution extends BaseBossSkill {
     }
 
     /** 从预览组件同步配置 */
-    public copyConfigFrom(previewComponent: BaseBossSkill) {
+    public copyConfigFrom(previewComponent: BaseEnemySkill) {
         if (!(previewComponent instanceof DeathExecution)) {
             throw new Error(`[DeathExecution] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
         }

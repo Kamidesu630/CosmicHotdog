@@ -5,8 +5,8 @@ import { UnitController } from '../../../../entity/unit/unitController';
 const { ccclass, property } = _decorator;
 
 /** 敌方技能通用基类 */
-@ccclass('BaseBossSkill')
-export abstract class BaseBossSkill extends BaseWindow {
+@ccclass('BaseEnemySkill')
+export abstract class BaseEnemySkill extends BaseWindow {
     /** 技能编号 */
     public configSkillId: number = 0;
 
@@ -47,7 +47,7 @@ export abstract class BaseBossSkill extends BaseWindow {
     @property({
         displayName: '施法动画名称',
         tooltip: '仅在启用施法动画名后生效',
-        visible(this: BaseBossSkill) {
+        visible(this: BaseEnemySkill) {
             return this.enableCastAnimationName;
         },
     })
@@ -64,7 +64,7 @@ export abstract class BaseBossSkill extends BaseWindow {
     @property({
         displayName: '触发后动画名称',
         tooltip: '仅在启用触发后动画名后生效',
-        visible(this: BaseBossSkill) {
+        visible(this: BaseEnemySkill) {
             return this.enableTriggeredAnimationName;
         },
     })
@@ -77,10 +77,10 @@ export abstract class BaseBossSkill extends BaseWindow {
     public abstract cancelSkill(): void;
 
     /** 从预览组件同步配置 */
-    public abstract copyConfigFrom(previewComponent: BaseBossSkill): void;
+    public abstract copyConfigFrom(previewComponent: BaseEnemySkill): void;
 
     /** 同步通用配置字段 */
-    protected copyBaseConfigFrom(previewComponent: BaseBossSkill) {
+    protected copyBaseConfigFrom(previewComponent: BaseEnemySkill) {
         this.configReactionDuration = previewComponent.configReactionDuration;
         this.configCooldownSeconds = previewComponent.configCooldownSeconds;
         this.configSearchRange = previewComponent.configSearchRange;
