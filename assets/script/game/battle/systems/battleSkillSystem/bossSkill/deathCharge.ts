@@ -62,6 +62,12 @@ export class DeathCharge extends BaseEnemySkill {
     /** 当前是否已经进入冲锋阶段 */
     private _isCharging: boolean = false;
 
+    /** 触发后锁定剩余时长 */
+    private _triggeredLockRemaining: number = 0;
+
+    /** 是否等待触发后锁定结束再解锁状态 */
+    private _isPendingFinish: boolean = false;
+
     /** 反应剩余时间 */
     private _reactionRemaining: number = 0;
 
@@ -122,6 +128,9 @@ export class DeathCharge extends BaseEnemySkill {
     /** 技能是否成功完成 */
     private _isCompleted: boolean = false;
 
+    /** 延迟收尾阶段的完成结果 */
+    private _pendingFinishResult: boolean = false;
+
     /** 技能触发前的忙碌状态 */
     private _previousBusyState: boolean = false;
 
@@ -181,7 +190,10 @@ export class DeathCharge extends BaseEnemySkill {
         this._chargeMovedDistance = 0;
         this._isCasting = true;
         this._isCharging = false;
+        this._triggeredLockRemaining = 0;
+        this._isPendingFinish = false;
         this._isCompleted = false;
+        this._pendingFinishResult = false;
         this._hitUnitIdSet.clear();
         this._scanStartWorldPosition.set(this._chargeStartWorldPosition);
         this.buildDamageEffectList();
@@ -200,7 +212,7 @@ export class DeathCharge extends BaseEnemySkill {
         if (!this._isCasting) {
             return;
         }
-        this.finishSkill(false);
+        this.finalizeSkill(false);
     }
 
     /** 从预览组件同步配置 */
@@ -221,10 +233,17 @@ export class DeathCharge extends BaseEnemySkill {
             return;
         }
         if (!this.node.active) {
-            this.finishSkill(false);
+            this.finalizeSkill(false);
             return;
         }
         if (dt <= 0) {
+            return;
+        }
+        this.updateTriggeredLock(dt);
+        if (this._isPendingFinish) {
+            if (this._triggeredLockRemaining <= 0) {
+                this.finalizeSkill(this._pendingFinishResult);
+            }
             return;
         }
         if (!this._isCharging) {
@@ -236,7 +255,7 @@ export class DeathCharge extends BaseEnemySkill {
 
     protected onDestroy() {
         if (this._isCasting) {
-            this.finishSkill(false);
+            this.finalizeSkill(false);
         }
         super.onDestroy();
     }
@@ -249,11 +268,12 @@ export class DeathCharge extends BaseEnemySkill {
             return;
         }
         this._reactionRemaining = 0;
-        this._isCharging = true;
         this.playTriggeredStageAnimation();
+        this.startTriggeredLock();
         this.hideIndicator();
         this.unitMoveStop();
         this.readCasterWorldPosition(this._scanStartWorldPosition);
+        this._isCharging = true;
     }
 
     /** 推进冲锋阶段 */
@@ -268,7 +288,7 @@ export class DeathCharge extends BaseEnemySkill {
         if (frameMoveDistance <= 0) {
             this._chargeElapsed += dt;
             if (this._chargeElapsed >= this.configChargeDuration) {
-                this.finishSkill(true);
+                this.requestFinishSkill(true);
             }
             return;
         }
@@ -286,7 +306,7 @@ export class DeathCharge extends BaseEnemySkill {
         );
 
         if (!this.tryMoveChargeStep(this._casterWorldPosition, this._candidateWorldPosition)) {
-            this.finishSkill(false);
+            this.requestFinishSkill(false);
             return;
         }
 
@@ -295,11 +315,11 @@ export class DeathCharge extends BaseEnemySkill {
         this._chargeElapsed += dt;
         this._chargeMovedDistance = nextMovedDistance;
         if (this._chargeMovedDistance >= this.configChargeDistance) {
-            this.finishSkill(true);
+            this.requestFinishSkill(true);
             return;
         }
         if (this._chargeElapsed >= this.configChargeDuration) {
-            this.finishSkill(true);
+            this.requestFinishSkill(true);
         }
     }
 
@@ -383,22 +403,56 @@ export class DeathCharge extends BaseEnemySkill {
     }
 
     /** 结束技能流程 */
-    private finishSkill(isCompleted: boolean) {
+    private requestFinishSkill(isCompleted: boolean) {
+        if (this._triggeredLockRemaining > 0) {
+            this._isPendingFinish = true;
+            this._pendingFinishResult = isCompleted;
+            this._isCharging = false;
+            return;
+        }
+        this.finalizeSkill(isCompleted);
+    }
+
+    /** 最终结束技能流程 */
+    private finalizeSkill(isCompleted: boolean) {
         this.hideIndicator();
         this.unlockUnitState();
         this._isCompleted = isCompleted;
         this._isCasting = false;
         this._isCharging = false;
+        this._isPendingFinish = false;
         this._reactionRemaining = 0;
         this._reactionTotalDuration = 0;
+        this._triggeredLockRemaining = 0;
         this._chargeElapsed = 0;
         this._chargeMovedDistance = 0;
+        this._pendingFinishResult = false;
         this._hitUnitIdSet.clear();
         const finishResolver = this._finishResolver;
         this._finishResolver = null;
         if (finishResolver !== null) {
             finishResolver(this._isCompleted);
         }
+    }
+
+    /** 推进触发后锁定时长 */
+    private updateTriggeredLock(dt: number) {
+        if (this._triggeredLockRemaining <= 0) {
+            return;
+        }
+        this._triggeredLockRemaining -= dt;
+        if (this._triggeredLockRemaining < 0) {
+            this._triggeredLockRemaining = 0;
+        }
+    }
+
+    /** 启动触发后锁定时长 */
+    private startTriggeredLock() {
+        if (!this.enableTriggeredAnimationName) {
+            this._triggeredLockRemaining = 0;
+            return;
+        }
+        this._triggeredLockRemaining = this.triggeredAnimationDuration;
     }
 
     /** 刷新反应阶段读条进度 */
@@ -507,9 +561,6 @@ export class DeathCharge extends BaseEnemySkill {
         }
         if (this.configSearchRange < 0) {
             throw new Error(`[DeathCharge] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
-        }
-        if (this.castAnimationDuration < 0) {
-            throw new Error(`[DeathCharge] 施法动画持续时间不能小于0: duration=${this.castAnimationDuration}`);
         }
         if (this.triggeredAnimationDuration < 0) {
             throw new Error(`[DeathCharge] 触发后动画持续时间不能小于0: duration=${this.triggeredAnimationDuration}`);

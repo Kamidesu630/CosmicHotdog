@@ -46,11 +46,20 @@ export class DeathExecution extends BaseEnemySkill {
     /** 反应总时长 */
     private _reactionTotalDuration: number = 0;
 
+    /** 触发后锁定剩余时长 */
+    private _triggeredLockRemaining: number = 0;
+
     /** 技能完成回调 */
     private _finishResolver: ((isCompleted: boolean) => void) | null = null;
 
     /** 技能是否成功完成 */
     private _isCompleted: boolean = false;
+
+    /** 是否等待触发后锁定结束再解锁状态 */
+    private _isPendingFinish: boolean = false;
+
+    /** 延迟收尾阶段的完成结果 */
+    private _pendingFinishResult: boolean = false;
 
     /** 技能触发前的忙碌状态 */
     private _previousBusyState: boolean = false;
@@ -93,6 +102,9 @@ export class DeathExecution extends BaseEnemySkill {
         this._reactionTotalDuration = this._reactionRemaining;
         this._isCasting = true;
         this._isCompleted = false;
+        this._triggeredLockRemaining = 0;
+        this._isPendingFinish = false;
+        this._pendingFinishResult = false;
         this.lockUnitState();
         this.consumeCooldown();
         this.onCastStarted();
@@ -106,7 +118,7 @@ export class DeathExecution extends BaseEnemySkill {
         if (!this._isCasting) {
             return;
         }
-        this.finishSkill(false);
+        this.finalizeSkill(false);
     }
 
     /** 从预览组件同步配置 */
@@ -128,10 +140,17 @@ export class DeathExecution extends BaseEnemySkill {
             return;
         }
         if (!this.node.active) {
-            this.finishSkill(false);
+            this.finalizeSkill(false);
             return;
         }
         if (dt <= 0) {
+            return;
+        }
+        this.updateTriggeredLock(dt);
+        if (this._isPendingFinish) {
+            if (this._triggeredLockRemaining <= 0) {
+                this.finalizeSkill(this._pendingFinishResult);
+            }
             return;
         }
         this.updateReaction(dt);
@@ -139,7 +158,7 @@ export class DeathExecution extends BaseEnemySkill {
 
     protected onDestroy() {
         if (this._isCasting) {
-            this.finishSkill(false);
+            this.finalizeSkill(false);
         }
         super.onDestroy();
     }
@@ -153,11 +172,20 @@ export class DeathExecution extends BaseEnemySkill {
         }
         this._reactionRemaining = 0;
         this.onReactionFinished();
-        this.finishSkill(true);
     }
 
-    /** 结束技能流程 */
-    private finishSkill(isCompleted: boolean) {
+    /** 请求结束技能流程 */
+    private requestFinishSkill(isCompleted: boolean) {
+        if (this._triggeredLockRemaining > 0) {
+            this._isPendingFinish = true;
+            this._pendingFinishResult = isCompleted;
+            return;
+        }
+        this.finalizeSkill(isCompleted);
+    }
+
+    /** 最终结束技能流程 */
+    private finalizeSkill(isCompleted: boolean) {
         this.onCastFinished(isCompleted);
         this.unlockUnitState();
         this._isCompleted = isCompleted;
@@ -165,6 +193,9 @@ export class DeathExecution extends BaseEnemySkill {
         this._targetNode = null;
         this._reactionRemaining = 0;
         this._reactionTotalDuration = 0;
+        this._triggeredLockRemaining = 0;
+        this._isPendingFinish = false;
+        this._pendingFinishResult = false;
         const finishResolver = this._finishResolver;
         this._finishResolver = null;
         if (finishResolver !== null) {
@@ -186,8 +217,30 @@ export class DeathExecution extends BaseEnemySkill {
     /** 反应阶段结束时的预留钩子 */
     protected onReactionFinished() {
         this.playTriggeredStageAnimation();
+        this.startTriggeredLock();
         this.playDeathEffect();
         this.executeHeroExecution();
+        this.requestFinishSkill(true);
+    }
+
+    /** 推进触发后锁定时长 */
+    private updateTriggeredLock(dt: number) {
+        if (this._triggeredLockRemaining <= 0) {
+            return;
+        }
+        this._triggeredLockRemaining -= dt;
+        if (this._triggeredLockRemaining < 0) {
+            this._triggeredLockRemaining = 0;
+        }
+    }
+
+    /** 启动触发后锁定时长 */
+    private startTriggeredLock() {
+        if (!this.enableTriggeredAnimationName) {
+            this._triggeredLockRemaining = 0;
+            return;
+        }
+        this._triggeredLockRemaining = this.triggeredAnimationDuration;
     }
 
     /** 技能结束时的预留钩子 */
@@ -258,9 +311,6 @@ export class DeathExecution extends BaseEnemySkill {
         }
         if (this.configSearchRange < 0) {
             throw new Error(`[DeathExecution] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
-        }
-        if (this.castAnimationDuration < 0) {
-            throw new Error(`[DeathExecution] 施法动画持续时间不能小于0: duration=${this.castAnimationDuration}`);
         }
         if (this.triggeredAnimationDuration < 0) {
             throw new Error(`[DeathExecution] 触发后动画持续时间不能小于0: duration=${this.triggeredAnimationDuration}`);
