@@ -1,12 +1,19 @@
 import { _decorator, Animation, Node, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
 
 /** 圆形技能指示器 */
 @ccclass('CircularSkillIndicator')
 export class CircularSkillIndicator extends BaseWindow {
+    /** 是否使用缩放值驱动进度 */
+    @property({
+        displayName: '使用缩放值驱动进度',
+        tooltip: '开启后使用 0~1 的 scale 同步驱动遮罩宽高缩放，关闭后直接修改遮罩宽高',
+    })
+    public useScaleProgress: boolean = false;
+
     /** 可视逻辑根节点 */
     private _viewNode: Node = null;
 
@@ -118,12 +125,19 @@ export class CircularSkillIndicator extends BaseWindow {
     private refreshMaskArea() {
         this._maskTransform.setContentSize(this._width, this._height);
         this._barTransform.setContentSize(this._width, this._height);
+        this._maskNode.setScale(1, 1, 1);
     }
 
     /** 刷新读条显示 */
     private refreshProgress() {
+        if (this.useScaleProgress) {
+            this._maskTransform.setContentSize(this._width, this._height);
+            this._maskNode.setScale(this._progress, this._progress, 1);
+            return;
+        }
         const currentMaskWidth = this._width * this._progress;
         const currentMaskHeight = this._height * this._progress;
+        this._maskNode.setScale(1, 1, 1);
         this._maskTransform.setContentSize(currentMaskWidth, currentMaskHeight);
     }
 
