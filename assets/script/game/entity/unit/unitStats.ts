@@ -76,6 +76,7 @@ export class UnitStats extends BattleAttributeStats {
         this._basePickupRadius = this.readUnitOptionalNumber('pickupRadius', 0);
         this._resetBattleAttributeState();
         this._currentHealth = this.maxHealth;
+        this.showBossHpBarOnSpawn();
     }
 
     /** 受到伤害 */
@@ -109,6 +110,10 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 血量变化后刷新血条 */
     protected onCurrentHealthChanged() {
+        if (this.isBossUnit()) {
+            app.combatData.commonBattleHUD.refreshBossHp(this);
+            return;
+        }
         this.showHpUi();
     }
 
@@ -123,6 +128,9 @@ export class UnitStats extends BattleAttributeStats {
             const hpUiNode = this.hpUiNode;
             this.hpUiNode = null;
             hpUiNode.script.recycleSelf();
+        }
+        if (this.isBossUnit()) {
+            app.combatData.commonBattleHUD.removeBossHp(this);
         }
 
         if (this._lastDamageCasterNode !== null) {
@@ -141,6 +149,9 @@ export class UnitStats extends BattleAttributeStats {
     /** 显示血条 */
     private async showHpUi() {
         if (this._isDead) {
+            return;
+        }
+        if (this.isBossUnit()) {
             return;
         }
 
@@ -168,6 +179,14 @@ export class UnitStats extends BattleAttributeStats {
 
         this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
         this.hpUiNode.script.updateHideTime();
+    }
+
+    /** Boss 出生后立即显示顶部血条 */
+    private showBossHpBarOnSpawn() {
+        if (!this.isBossUnit()) {
+            return;
+        }
+        void app.combatData.commonBattleHUD.showBossHp(this);
     }
 
     /** 生成死亡掉落 */
@@ -319,6 +338,11 @@ export class UnitStats extends BattleAttributeStats {
             return HpBarType.PLAYER;
         }
         return HpBarType.ENEMY;
+    }
+
+    /** 当前单位是否为 Boss */
+    private isBossUnit() {
+        return this.unitController.unitType === 'boss';
     }
 
     /** 读取单位必填数值配置 */

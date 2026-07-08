@@ -51,8 +51,8 @@ export class GameView extends BaseView {
         mapInitScript.initUI();
 
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
-        await mapInitScript.waitUntilReady();
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
+        await mapInitScript.waitUntilReady();
         app.uiMgr.completeLoadingGameWindow();
     }
 

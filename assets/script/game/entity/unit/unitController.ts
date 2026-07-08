@@ -254,6 +254,11 @@ export class UnitController extends BaseWindow {
         return this._campId;
     }
 
+    /** 获取当前单位类型 */
+    public get unitType(): string {
+        return this.readUnitType();
+    }
+
     /** 获取当前注册桶类型 */
     public get registeredUnitType(): BattleUnitType {
         return this._registeredUnitType;

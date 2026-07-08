@@ -142,6 +142,8 @@ export class MapInitSystems extends BaseWindow {
         const registerTaskList: Promise<void>[] = [];
         //动态预加载血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,9999,'battleCommon','HpBar'));
+        //动态预加载 Boss 顶部血条
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',4,32,'battleCommon','BossHpBar'));
         //动态预加载可视化数值
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('showNumber','prefab/common/showNumber',20,9999,'battleCommon','ShowNumber'));
         //预加载通用命中特效

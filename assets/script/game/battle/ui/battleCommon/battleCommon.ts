@@ -4,6 +4,7 @@ import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleIconList } from './battleIconList';
 import { HeroStats } from '../../../entity/hero/heroStats';
+import { UnitStats } from '../../../entity/unit/unitStats';
 import { GoldPanel } from './goldPanel';
 import { ExpPanel } from './expPanel';
 import { SkillPanel } from './skillPanel';
@@ -11,6 +12,7 @@ import { TimerPanel } from './timerPanel';
 import { EntrySelectWindow, EntrySelectWindowInitData, entryWindowModel } from '../entrySelectWindow';
 import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
 import { HudProgressBar } from './hudProgressBar';
+import { BossHpBar } from './bossHpBar';
 
 const { ccclass } = _decorator;
 
@@ -54,6 +56,12 @@ export class BattleCommon extends BaseWindow {
 
     /** 属性栏动画结束后是否需要隐藏扩展栏 */
     private _needHideExpandAfterAnim: boolean = false;
+
+    /** Boss 血条脚本映射 */
+    private _bossHpBarMap: Map<Node, BossHpBar> = new Map();
+
+    /** Boss 血条加载中的节点集合 */
+    private _bossHpLoadingSet: Set<Node> = new Set();
 
     constructor() {
         super();
@@ -212,6 +220,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
+        this.clearAllBossHpBar();
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -360,6 +369,69 @@ export class BattleCommon extends BaseWindow {
     /** 隐藏占领进度条 */
     private hideCaptureProgressBar() {
         this._captureProgressBar.hide();
+    }
+
+    /** 显示 Boss 血条 */
+    public async showBossHp(unitStats: UnitStats) {
+        const bossNode = unitStats.node;
+        if (this._bossHpBarMap.has(bossNode)) {
+            this.refreshBossHp(unitStats);
+            return;
+        }
+        if (this._bossHpLoadingSet.has(bossNode)) {
+            return;
+        }
+
+        this._bossHpLoadingSet.add(bossNode);
+        const bossHpNode = await app.objectPoolManager.spawnAndInit(
+            'bossHp',
+            {
+                curHp: unitStats.currentHp,
+                maxHp: unitStats.maxHealth,
+            },
+            this.views['topCommonBar'],
+        );
+        this._bossHpLoadingSet.delete(bossNode);
+
+        if (unitStats.isDead) {
+            const bossHpBar = bossHpNode.getComponent(BossHpBar);
+            bossHpBar.recycleSelf();
+            return;
+        }
+
+        const bossHpBar = bossHpNode.getComponent(BossHpBar);
+        this._bossHpBarMap.set(bossNode, bossHpBar);
+    }
+
+    /** 刷新 Boss 血条 */
+    public refreshBossHp(unitStats: UnitStats) {
+        const bossHpBar = this._bossHpBarMap.get(unitStats.node);
+        if (bossHpBar === undefined) {
+            return;
+        }
+        bossHpBar.refreshHp(unitStats.currentHp, unitStats.maxHealth);
+    }
+
+    /** 移除 Boss 血条 */
+    public removeBossHp(unitStats: UnitStats) {
+        const bossNode = unitStats.node;
+        const bossHpBar = this._bossHpBarMap.get(bossNode);
+        if (bossHpBar === undefined) {
+            this._bossHpLoadingSet.delete(bossNode);
+            return;
+        }
+        this._bossHpBarMap.delete(bossNode);
+        bossHpBar.recycleSelf();
+    }
+
+    /** 清理全部 Boss 血条 */
+    private clearAllBossHpBar() {
+        const bossHpBarList = Array.from(this._bossHpBarMap.values());
+        this._bossHpBarMap.clear();
+        this._bossHpLoadingSet.clear();
+        for (let i = 0; i < bossHpBarList.length; i++) {
+            bossHpBarList[i].recycleSelf();
+        }
     }
 
     /** 获取通用顶部进度条父节点 */
