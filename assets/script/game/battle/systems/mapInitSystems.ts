@@ -15,6 +15,7 @@ import { BuildingController, BuildingData, BuildingInitParams } from '../../enti
 import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
+import { CircularSkillIndicator } from '../ui/circularSkillIndicator';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -149,7 +150,7 @@ export class MapInitSystems extends BaseWindow {
         //预加载通用命中特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,9999,app.prefabSkillRuntimeData.getSharedSkillBundle()));
         //预加载技能指示器
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('skillType_Circle','prefab/skill/skillType_Circle',1,1,'battleCommon','ShowSkillIndicator'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('skillType_Circle','common/prefab/redCircleIndi',1,1,'skill',CircularSkillIndicator.name));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('skillType_Line','prefab/skill/skillType_Line',1,1,'battleCommon','ShowSkillIndicator'));
         await this._preloadBattleBulletPools(registerTaskList);
         /** 全部物品运行时列表 */

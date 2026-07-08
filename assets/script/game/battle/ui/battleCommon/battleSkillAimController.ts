@@ -6,8 +6,8 @@ import {
     BattleManualSkillIndicatorSize,
 } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { BaseManualSkillConfig } from '../../systems/battleSkillSystem/skill/baseManualSkillConfig';
+import { CircularSkillIndicator } from '../circularSkillIndicator';
 import { LinearSkillIndicator } from '../linearSkillIndicator';
-import { ShowSkillIndicator } from '../showSkillIndicator';
 
 /** 技能瞄准输入来源 */
 enum BattleSkillAimInputSource {
@@ -79,7 +79,7 @@ export class BattleSkillAimController {
     private _skillIndicatorNode: Node = null;
 
     /** 当前瞄准指示器脚本 */
-    private _skillIndicatorView: ShowSkillIndicator | LinearSkillIndicator = null;
+    private _skillIndicatorView: LinearSkillIndicator | CircularSkillIndicator = null;
 
     /** 当前瞄准指示器对象池键 */
     private _skillIndicatorPoolKey: string = '';
@@ -541,7 +541,7 @@ export class BattleSkillAimController {
     /** 应用指示器尺寸 */
     private applyIndicatorSize(
         skillConfig: BaseManualSkillConfig,
-        indicatorView: ShowSkillIndicator | LinearSkillIndicator,
+        indicatorView: LinearSkillIndicator | CircularSkillIndicator,
     ) {
         const skillLevel = app.combatData.battleSkillSystem.getSkillLevel(
             app.combatData.heroData.node,
@@ -566,7 +566,7 @@ export class BattleSkillAimController {
     /** 应用矩形指示器尺寸 */
     private applyRectIndicatorSize(
         indicatorSize: BattleManualSkillIndicatorSize,
-        indicatorView: ShowSkillIndicator | LinearSkillIndicator,
+        indicatorView: LinearSkillIndicator | CircularSkillIndicator,
     ) {
         const indicatorLength = indicatorSize.length;
         const indicatorWidth = indicatorSize.width;
@@ -579,7 +579,7 @@ export class BattleSkillAimController {
     /** 应用圆形指示器尺寸 */
     private applyCircleIndicatorSize(
         indicatorSize: BattleManualSkillIndicatorSize,
-        indicatorView: ShowSkillIndicator | LinearSkillIndicator,
+        indicatorView: LinearSkillIndicator | CircularSkillIndicator,
     ) {
         const indicatorRadius = indicatorSize.radius;
         if (indicatorRadius <= 0) {
@@ -600,9 +600,9 @@ export class BattleSkillAimController {
             return indicatorView;
         }
         if (manualShape === BattleManualSkillIndicatorShape.CIRCLE) {
-            const indicatorView = indicatorNode.getComponent(ShowSkillIndicator);
+            const indicatorView = indicatorNode.getComponent(CircularSkillIndicator);
             if (indicatorView === null) {
-                throw new Error(`[BattleSkillAimController] 圆形技能指示器缺少 ShowSkillIndicator: poolKey=${this._skillIndicatorPoolKey}`);
+                throw new Error(`[BattleSkillAimController] 圆形技能指示器缺少 CircularSkillIndicator: poolKey=${this._skillIndicatorPoolKey}`);
             }
             return indicatorView;
         }

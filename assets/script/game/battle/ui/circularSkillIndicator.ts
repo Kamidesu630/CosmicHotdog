@@ -1,0 +1,148 @@
+import { _decorator, Animation, Node, UITransform, Vec3 } from 'cc';
+import { BaseWindow } from '../../../framework/base/baseWindow';
+
+const { ccclass } = _decorator;
+const RADIAN_TO_DEGREE = 180 / Math.PI;
+
+/** 圆形技能指示器 */
+@ccclass('CircularSkillIndicator')
+export class CircularSkillIndicator extends BaseWindow {
+    /** 可视逻辑根节点 */
+    private _viewNode: Node = null;
+
+    /** 背景节点 */
+    private _bgNode: Node = null;
+
+    /** 读条遮罩节点 */
+    private _maskNode: Node = null;
+
+    /** 读条填充节点 */
+    private _barNode: Node = null;
+
+    /** 可视逻辑根尺寸组件 */
+    private _viewTransform: UITransform = null;
+
+    /** 遮罩尺寸组件 */
+    private _maskTransform: UITransform = null;
+
+    /** 读条填充尺寸组件 */
+    private _barTransform: UITransform = null;
+
+    /** 动画组件缓存 */
+    private _animation: Animation = null;
+
+    /** 当前方向缓存 */
+    private _direction: Vec3 = new Vec3(1, 0, 0);
+
+    /** 当前高度 */
+    private _height: number = 0;
+
+    /** 当前宽度 */
+    private _width: number = 0;
+
+    /** 当前进度 */
+    private _progress: number = 1;
+
+    constructor() {
+        super();
+        this.views['view'] = null;
+        this.views['bg'] = null;
+        this.views['mask'] = null;
+        this.views['bar'] = null;
+    }
+
+    public initUI(data?: unknown) {
+        super.initUI(data);
+        this.resolveNodes();
+        if (this._animation !== null) {
+            this._animation.play();
+        }
+    }
+
+    /** 设定指示器尺寸 */
+    public setSize(length: number, width: number) {
+        if (length <= 0) {
+            throw new Error(`[CircularSkillIndicator] 指示器高度必须大于0: length=${length}`);
+        }
+        if (width <= 0) {
+            throw new Error(`[CircularSkillIndicator] 指示器宽度必须大于0: width=${width}`);
+        }
+        this.resolveNodes();
+        this._height = length;
+        this._width = width;
+        this._viewTransform.setContentSize(width, length);
+        this.refreshMaskArea();
+        this.refreshProgress();
+    }
+
+    /** 设定指示器方向 */
+    public setDirection(direction: Vec3) {
+        this._direction.set(direction);
+        if (this._direction.lengthSqr() <= 0) {
+            throw new Error('[CircularSkillIndicator] 指示器方向不能为空');
+        }
+        this._direction.normalize();
+        this.node.angle = Math.atan2(this._direction.y, this._direction.x) * RADIAN_TO_DEGREE - 90;
+    }
+
+    /** 设定指示器世界坐标 */
+    public setAnchorWorldPosition(anchorWorldPosition: Vec3) {
+        this.node.setWorldPosition(anchorWorldPosition);
+    }
+
+    /** 设定读条进度 */
+    public setProgress(progress: number) {
+        if (!Number.isFinite(progress)) {
+            throw new Error(`[CircularSkillIndicator] 读条进度非法: progress=${progress}`);
+        }
+        if (progress < 0) {
+            this._progress = 0;
+        } else if (progress > 1) {
+            this._progress = 1;
+        } else {
+            this._progress = progress;
+        }
+        this.refreshProgress();
+    }
+
+    /** 同步刷新指示器 */
+    public refreshIndicator(anchorWorldPosition: Vec3, direction: Vec3, progress?: number) {
+        this.setDirection(direction);
+        this.setAnchorWorldPosition(anchorWorldPosition);
+        if (progress !== undefined) {
+            this.setProgress(progress);
+        }
+    }
+
+    /** 刷新遮罩基准尺寸 */
+    private refreshMaskArea() {
+        this._maskTransform.setContentSize(this._width, this._height);
+        this._barTransform.setContentSize(this._width, this._height);
+    }
+
+    /** 刷新读条显示 */
+    private refreshProgress() {
+        const currentMaskWidth = this._width * this._progress;
+        const currentMaskHeight = this._height * this._progress;
+        this._maskTransform.setContentSize(currentMaskWidth, currentMaskHeight);
+    }
+
+    /** 解析节点结构 */
+    private resolveNodes() {
+        if (this._viewNode !== null) {
+            return;
+        }
+        this._viewNode = this.views['view'];
+        this._bgNode = this.views['bg'];
+        this._maskNode = this.views['mask'];
+        this._barNode = this.views['bar'];
+
+        this._viewTransform = this._viewNode.getComponent(UITransform);
+        this._maskTransform = this._maskNode.getComponent(UITransform);
+        this._barTransform = this._barNode.getComponent(UITransform);
+        this._animation = this.node.getComponent(Animation);
+
+        this._height = this._viewTransform.height;
+        this._width = this._viewTransform.width;
+    }
+}
