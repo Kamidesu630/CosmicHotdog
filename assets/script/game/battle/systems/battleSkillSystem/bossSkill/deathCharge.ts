@@ -221,7 +221,9 @@ export class DeathCharge extends BaseEnemySkill {
             return;
         }
         if (!this._isCharging) {
-            this.updateReaction(dt);
+            if (this._reactionRemaining > 0) {
+                this.updateReaction(dt);
+            }
             return;
         }
         this.updateCharge(dt);
@@ -378,6 +380,10 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 请求结束技能流程 */
     private requestFinishSkill(isCompleted: boolean) {
+        if (!isCompleted) {
+            this.finalizeSkill(false);
+            return;
+        }
         if (this.requestTriggeredStateLockedFinish(isCompleted)) {
             this._isCharging = false;
             return;
