@@ -1,5 +1,5 @@
 import { _decorator, Animation, CCFloat, instantiate, Layout, Node, UITransform, Vec3, Widget } from 'cc';
-import { BaseWindow } from '../../../framework/base/baseWindow';
+import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass, property } = _decorator;
 

@@ -1,5 +1,5 @@
 import { _decorator, Animation, Node, UITransform, Vec3 } from 'cc';
-import { BaseWindow } from '../../../framework/base/baseWindow';
+import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass, property } = _decorator;
 const RADIAN_TO_DEGREE = 180 / Math.PI;

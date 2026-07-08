@@ -6,8 +6,8 @@ import {
     BattleManualSkillIndicatorSize,
 } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { BaseManualSkillConfig } from '../../systems/battleSkillSystem/skill/baseManualSkillConfig';
-import { CircularSkillIndicator } from '../circularSkillIndicator';
-import { LinearSkillIndicator } from '../linearSkillIndicator';
+import { CircularSkillIndicator } from '../indicator/circularSkillIndicator';
+import { LinearSkillIndicator } from '../indicator/linearSkillIndicator';
 
 /** 技能瞄准输入来源 */
 enum BattleSkillAimInputSource {

@@ -3,7 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { CircularSkillIndicator } from '../../../ui/circularSkillIndicator';
+import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
 const { ccclass, property } = _decorator;

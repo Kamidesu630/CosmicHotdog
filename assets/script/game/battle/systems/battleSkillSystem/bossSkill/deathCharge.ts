@@ -3,7 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { LinearSkillIndicator } from '../../../ui/linearSkillIndicator';
+import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
 const { ccclass, property } = _decorator;
