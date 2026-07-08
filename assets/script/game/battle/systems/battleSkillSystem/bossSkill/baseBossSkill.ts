@@ -13,6 +13,21 @@ export abstract class BaseBossSkill extends BaseWindow {
     /** 默认反应时长 */
     public configReactionDuration: number = 0;
 
+    /** 技能冷却时长 */
+    @property({
+        displayName: '技能冷却时长',
+        tooltip: '单位秒，非时间线触发时生效',
+    })
+    public configCooldownSeconds: number = 0;
+
+    /** 剩余冷却时间 */
+    private _cooldownRemaining: number = 0;
+
+    public initUI(data?: unknown) {
+        super.initUI(data);
+        this.resetCooldownState();
+    }
+
     /** 是否启用自定义施法动画名称 */
     @property({
         displayName: '启用施法动画名',
@@ -48,7 +63,7 @@ export abstract class BaseBossSkill extends BaseWindow {
     public triggeredAnimationName: string = 'run';
 
     /** 按目标节点触发技能 */
-    public abstract triggerByTargetNode(targetNode: Node, reactionSeconds?: number): Promise<boolean>;
+    public abstract triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown?: boolean): Promise<boolean>;
 
     /** 取消当前技能 */
     public abstract cancelSkill(): void;
@@ -59,10 +74,47 @@ export abstract class BaseBossSkill extends BaseWindow {
     /** 同步通用配置字段 */
     protected copyBaseConfigFrom(previewComponent: BaseBossSkill) {
         this.configReactionDuration = previewComponent.configReactionDuration;
+        this.configCooldownSeconds = previewComponent.configCooldownSeconds;
         this.enableCastAnimationName = previewComponent.enableCastAnimationName;
         this.castAnimationName = previewComponent.castAnimationName;
         this.enableTriggeredAnimationName = previewComponent.enableTriggeredAnimationName;
         this.triggeredAnimationName = previewComponent.triggeredAnimationName;
+    }
+
+    /** 推进技能冷却 */
+    protected update(dt: number) {
+        if (dt <= 0) {
+            return;
+        }
+        if (this._cooldownRemaining <= 0) {
+            return;
+        }
+        this._cooldownRemaining -= dt;
+        if (this._cooldownRemaining < 0) {
+            this._cooldownRemaining = 0;
+        }
+    }
+
+    /** 判断当前是否允许开始技能 */
+    protected canStartSkill(ignoreCooldown: boolean) {
+        if (ignoreCooldown) {
+            return true;
+        }
+        return this._cooldownRemaining <= 0;
+    }
+
+    /** 消耗一次技能冷却 */
+    protected consumeCooldown() {
+        if (this.configCooldownSeconds <= 0) {
+            this._cooldownRemaining = 0;
+            return;
+        }
+        this._cooldownRemaining = this.configCooldownSeconds;
+    }
+
+    /** 重置技能冷却状态 */
+    protected resetCooldownState() {
+        this._cooldownRemaining = 0;
     }
 
     /** 播放反应阶段动画 */

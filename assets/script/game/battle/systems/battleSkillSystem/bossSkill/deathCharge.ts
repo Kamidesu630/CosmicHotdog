@@ -140,7 +140,7 @@ export class DeathCharge extends BaseBossSkill {
     }
 
     /** 按目标节点触发一次冲撞技能 */
-    public triggerByTargetNode(targetNode: Node, reactionSeconds?: number) {
+    public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
             throw new Error('[DeathCharge] triggerByTargetNode 的 targetNode 不能为空');
         }
@@ -151,16 +151,19 @@ export class DeathCharge extends BaseBossSkill {
             throw new Error(`[DeathCharge] Boss 与目标重合，无法计算冲撞方向: target=${targetNode.name}`);
         }
         this._lockedDirection.normalize();
-        return this.triggerByDirection(this._lockedDirection, reactionSeconds);
+        return this.triggerByDirection(this._lockedDirection, reactionSeconds, ignoreCooldown);
     }
 
     /** 按指定方向触发一次冲撞技能 */
-    public triggerByDirection(direction: Vec3, reactionSeconds?: number) {
+    public triggerByDirection(direction: Vec3, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (this._isCasting) {
             return Promise.resolve(false);
         }
         this.resolveUnitController();
         this.validateConfig();
+        if (!this.canStartSkill(ignoreCooldown)) {
+            return Promise.resolve(false);
+        }
         this._lockedDirection.set(direction);
         if (this._lockedDirection.lengthSqr() <= 0) {
             throw new Error('[DeathCharge] triggerByDirection 的 direction 不能为空向量');
@@ -184,6 +187,7 @@ export class DeathCharge extends BaseBossSkill {
         this.buildDamageEffectList();
         this.buildEffectContext();
         this.lockUnitState();
+        this.consumeCooldown();
         this.playCastStageAnimation();
         this.showIndicator();
         return new Promise<boolean>((resolve) => {
@@ -212,6 +216,7 @@ export class DeathCharge extends BaseBossSkill {
     }
 
     protected update(dt: number) {
+        super.update(dt);
         if (!this._isCasting) {
             return;
         }
@@ -496,6 +501,9 @@ export class DeathCharge extends BaseBossSkill {
         }
         if (this.configReactionDuration < 0) {
             throw new Error(`[DeathCharge] 默认反应时长不能小于0: reaction=${this.configReactionDuration}`);
+        }
+        if (this.configCooldownSeconds < 0) {
+            throw new Error(`[DeathCharge] 技能冷却时长不能小于0: cooldown=${this.configCooldownSeconds}`);
         }
         if (this.configDamage <= 0) {
             throw new Error(`[DeathCharge] 技能伤害必须大于0: damage=${this.configDamage}`);

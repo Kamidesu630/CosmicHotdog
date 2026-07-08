@@ -262,7 +262,7 @@ export class BossBrain extends UnitBrainBase {
         this._isCastingBossSkill = true;
         try {
             const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
-            await skillRuntime.component.triggerByTargetNode(castTarget, finalReaction);
+            await skillRuntime.component.triggerByTargetNode(castTarget, finalReaction, true);
         } finally {
             this._isCastingBossSkill = false;
             this._pendingSkillStepQueue.shift();

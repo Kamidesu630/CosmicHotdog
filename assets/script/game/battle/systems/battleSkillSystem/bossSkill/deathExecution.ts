@@ -76,7 +76,7 @@ export class DeathExecution extends BaseBossSkill {
     }
 
     /** 按目标节点触发一次死亡处决技能 */
-    public triggerByTargetNode(targetNode: Node, reactionSeconds?: number) {
+    public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
             throw new Error('[DeathExecution] triggerByTargetNode 的 targetNode 不能为空');
         }
@@ -85,12 +85,16 @@ export class DeathExecution extends BaseBossSkill {
         }
         this.resolveUnitController();
         this.validateConfig();
+        if (!this.canStartSkill(ignoreCooldown)) {
+            return Promise.resolve(false);
+        }
         this._targetNode = targetNode;
         this._reactionRemaining = this.readReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;
         this._isCasting = true;
         this._isCompleted = false;
         this.lockUnitState();
+        this.consumeCooldown();
         this.onCastStarted();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;
@@ -116,6 +120,7 @@ export class DeathExecution extends BaseBossSkill {
     }
 
     protected update(dt: number) {
+        super.update(dt);
         if (!this._isCasting) {
             return;
         }
@@ -247,6 +252,9 @@ export class DeathExecution extends BaseBossSkill {
         }
         if (this.configReactionDuration < 0) {
             throw new Error(`[DeathExecution] 默认反应时长不能小于0: reaction=${this.configReactionDuration}`);
+        }
+        if (this.configCooldownSeconds < 0) {
+            throw new Error(`[DeathExecution] 技能冷却时长不能小于0: cooldown=${this.configCooldownSeconds}`);
         }
         if (this.dangerBarPrefab === null) {
             throw new Error('[DeathExecution] 技能释放进度条预制体不能为空');
