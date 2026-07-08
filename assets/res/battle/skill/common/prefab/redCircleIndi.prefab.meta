@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "bfa74427-4b16-4b51-badf-7a1e66718ca9",
+  "uuid": "8b465d8a-11d4-4d45-aa97-b2dfc1e025f6",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "skillIndi"
+    "syncNodeName": "redCircleIndi"
   }
 }
