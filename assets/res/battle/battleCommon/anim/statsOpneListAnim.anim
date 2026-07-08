@@ -8,7 +8,7 @@
     },
     "_native": "",
     "sample": 60,
-    "speed": 0.4,
+    "speed": 0.5,
     "wrapMode": 1,
     "enableTrsBlending": false,
     "_duration": 0.16666666666666666,
@@ -80,7 +80,7 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.1666666716337204
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -125,7 +125,7 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.1666666716337204
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -208,7 +208,7 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.1666666716337204
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -221,7 +221,9 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -233,7 +235,9 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       }
     ],
     "preExtrapolation": 1,
@@ -249,7 +253,7 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.1666666716337204
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -262,7 +266,9 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -274,7 +280,9 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       }
     ],
     "preExtrapolation": 1,
@@ -290,7 +298,7 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.1666666716337204
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -303,7 +311,9 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -315,7 +325,9 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       }
     ],
     "preExtrapolation": 1,
