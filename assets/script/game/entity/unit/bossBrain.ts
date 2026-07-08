@@ -1,7 +1,7 @@
-import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Prefab, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
-import { UnitBrainBase } from './unitBrainBase';
+import { EnemySkillBrainBase } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
 
 const { ccclass } = _decorator;
@@ -59,31 +59,16 @@ interface BossSkillRuntime {
     component: BaseEnemySkill;
 }
 
-/** Boss 技能组件构造器 */
-type BossSkillComponentCtor = new () => BaseEnemySkill;
-
 /**
  * BossBrain - Boss 单位决策脚本
  *
- * 用途
+ * 用途：
  * - 在常规追击与平A基础上，额外推进 Boss 自身时间线；
  * - 时间线按 Boss 出生后经过时间触发，不使用全局战斗时间；
  * - 技能不会打断平A，到点后先入队，待平A结束后再顺序释放。
  */
 @ccclass('BossBrain')
-export class BossBrain extends UnitBrainBase {
-    /** AI 当前目标 */
-    private _attackTarget: Node = null;
-
-    /** 玩家节点缓存 */
-    private _heroNode: Node = null;
-
-    /** 是否启用玩家兜底目标 */
-    private _useHeroFallback: boolean = false;
-
-    /** 目标世界坐标缓存 */
-    private _attackTargetWorldPosition: Vec3 = new Vec3();
-
+export class BossBrain extends EnemySkillBrainBase {
     /** 出生后的时间线累计时长 */
     private _timelineElapsedTime: number = 0;
 
@@ -111,9 +96,6 @@ export class BossBrain extends UnitBrainBase {
     /** 当前运行时版本号 */
     private _runtimeVersion: number = 0;
 
-    /**
-     * 初始化，由框架自动调用
-     */
     public initUI(data?: unknown) {
         super.initUI(data);
         this.addListener();
@@ -132,18 +114,8 @@ export class BossBrain extends UnitBrainBase {
         this._bossSkillRuntimeMap.clear();
         this._isCastingBossSkill = false;
         this._runtimeVersion += 1;
-        this.cancelExistingBossSkillComponent();
+        this.cancelExistingEnemySkillComponents();
         void this.initializeBossRuntime(this._runtimeVersion);
-    }
-
-    /** 获取当前攻击目标 */
-    public get attackTarget(): Node {
-        return this._attackTarget;
-    }
-
-    /** 获取当前攻击目标坐标 */
-    public get attackTargetPosition(): Vec3 {
-        return this._getAttackTargetWorldPosition();
     }
 
     protected update(dt: number) {
@@ -182,7 +154,7 @@ export class BossBrain extends UnitBrainBase {
             return;
         }
 
-        const targetWorldPosition = this._getAttackTargetWorldPosition();
+        const targetWorldPosition = this.getAttackTargetWorldPosition();
         const distanceToTarget = Vec3.distance(this.node.worldPosition, targetWorldPosition);
         if (distanceToTarget <= this.unitStats.attackRange) {
             if (this._attackTimer >= this.unitStats.attackInterval) {
@@ -261,7 +233,7 @@ export class BossBrain extends UnitBrainBase {
         }
 
         this.refreshAttackTarget();
-        const castTarget = this.resolveBossSkillTarget();
+        const castTarget = this.resolveEnemySkillTarget();
         this._isCastingBossSkill = true;
         try {
             const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
@@ -270,49 +242,6 @@ export class BossBrain extends UnitBrainBase {
             this._isCastingBossSkill = false;
             this._pendingSkillStepQueue.shift();
         }
-    }
-
-    /** 刷新当前攻击目标 */
-    private refreshAttackTarget() {
-        const nearestTarget = app.combatData.unitRegistrySystem.findNearestEnemyNode(
-            this.node,
-            this.unitStats.chaseRange,
-        );
-        if (nearestTarget !== null) {
-            this._attackTarget = nearestTarget;
-            return;
-        }
-
-        if (this.canUseHeroFallback()) {
-            this._attackTarget = this._heroNode;
-            return;
-        }
-
-        this._attackTarget = null;
-    }
-
-    /** 获取当前攻击目标的受击点世界坐标 */
-    private _getAttackTargetWorldPosition() {
-        if (this._attackTarget === null) {
-            return this.node.getWorldPosition(this._attackTargetWorldPosition);
-        }
-
-        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this._attackTarget);
-        if (targetRuntime === null) {
-            return this._attackTarget.getWorldPosition(this._attackTargetWorldPosition);
-        }
-        if (targetRuntime.damagePos !== null) {
-            return targetRuntime.damagePos.getWorldPosition(this._attackTargetWorldPosition);
-        }
-        return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._attackTargetWorldPosition);
-    }
-
-    /** 解析 Boss 技能释放目标 */
-    private resolveBossSkillTarget() {
-        if (this._attackTarget !== null) {
-            return this._attackTarget;
-        }
-        return this._heroNode;
     }
 
     /** 读取时间线表名 */
@@ -381,7 +310,7 @@ export class BossBrain extends UnitBrainBase {
 
         await app.loadResMgr.loadBundle(skillBundle);
         const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);
-        const component = this.buildBossSkillComponent(skillPrefab, skillId, skillReaction, skillPath);
+        const component = this.buildEnemySkillComponent(skillPrefab, skillId, skillReaction, skillPath, 'BossBrain');
         return {
             skillId: skillId,
             name: skillName,
@@ -390,107 +319,6 @@ export class BossBrain extends UnitBrainBase {
             reaction: skillReaction,
             component: component,
         } as BossSkillRuntime;
-    }
-
-    /** 根据技能 prefab 初始化 Boss 身上的技能组件 */
-    private buildBossSkillComponent(
-        skillPrefab: Prefab,
-        skillId: number,
-        skillReaction: number,
-        skillPath: string,
-    ) {
-        const previewNode = instantiate(skillPrefab);
-        const previewComponent = previewNode.getComponent(BaseEnemySkill);
-        if (previewComponent === null) {
-            previewNode.destroy();
-            throw new Error(`[BossBrain] Boss 技能 prefab 缺少脚本组件: skillId=${skillId}, skillPath=${skillPath}`);
-        }
-        const componentCtor = previewComponent.constructor as BossSkillComponentCtor;
-
-        const sameTypeComponentList = this.node.getComponents(componentCtor);
-        let runtimeComponent: BaseEnemySkill = null;
-        for (let i = 0; i < sameTypeComponentList.length; i++) {
-            const currentComponent = sameTypeComponentList[i];
-            if (currentComponent.configSkillId === skillId) {
-                runtimeComponent = currentComponent;
-                break;
-            }
-        }
-        if (runtimeComponent === null) {
-            runtimeComponent = this.node.addComponent(componentCtor);
-        }
-
-        runtimeComponent.copyConfigFrom(previewComponent);
-        runtimeComponent.configSkillId = skillId;
-        runtimeComponent.configReactionDuration = skillReaction;
-        runtimeComponent.initUI();
-        previewNode.destroy();
-        return runtimeComponent;
-    }
-
-    /** 取消当前节点上残留的 Boss 技能组件状态 */
-    private cancelExistingBossSkillComponent() {
-        const bossSkillComponentList = this.node.getComponents(BaseEnemySkill);
-        for (let i = 0; i < bossSkillComponentList.length; i++) {
-            bossSkillComponentList[i].cancelSkill();
-        }
-    }
-
-    /** 判断当前目标是否应继续追击 */
-    private shouldChaseCurrentTarget(distanceToTarget: number) {
-        if (this._attackTarget === this._heroNode) {
-            return this.canUseHeroFallback();
-        }
-        return distanceToTarget <= this.unitStats.chaseRange;
-    }
-
-    /** 判断是否可使用玩家兜底目标 */
-    private canUseHeroFallback() {
-        if (!this._useHeroFallback) {
-            return false;
-        }
-        if (!this._heroNode) {
-            return false;
-        }
-
-        const heroRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this._heroNode);
-        if (heroRuntime === null) {
-            return false;
-        }
-        if (heroRuntime.campId === this.unitController.campId) {
-            return false;
-        }
-        return this._heroNode.active;
-    }
-
-    /** 读取是否启用玩家兜底目标 */
-    private readUseHeroFallback() {
-        return this.unitController.unitData.useHeroFallback === true;
-    }
-
-    /** 解析正整数 */
-    private parsePositiveInteger(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
-        const numberValue = Number(rawValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[BossBrain] 配置字段不是数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        const safeValue = Math.floor(numberValue);
-        if (safeValue <= 0) {
-            throw new Error(`[BossBrain] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        return safeValue;
-    }
-
-    /** 解析非负数 */
-    private parseNonNegativeNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
-        const numberValue = Number(rawValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[BossBrain] 配置字段不是数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        if (numberValue < 0) {
-            throw new Error(`[BossBrain] 配置字段不能小于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        return numberValue;
     }
 
     /** 解析可选非负数 */
@@ -506,14 +334,5 @@ export class BossBrain extends UnitBrainBase {
             return null;
         }
         return this.parseNonNegativeNumber(rawValue, tableName, rowKey, fieldName);
-    }
-
-    /** 读取必填字符串字段 */
-    private readRequiredStringField(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
-        const stringValue = String(rawValue).trim();
-        if (stringValue.length <= 0) {
-            throw new Error(`[BossBrain] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-        }
-        return stringValue;
     }
 }

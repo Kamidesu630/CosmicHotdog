@@ -4,7 +4,6 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/linearSkillIndicator';
-import { UnitController } from '../../../../entity/unit/unitController';
 import { BaseEnemySkill } from './baseEnemySkill';
 
 const { ccclass, property } = _decorator;
@@ -12,15 +11,12 @@ const { ccclass, property } = _decorator;
 /** 敌方矩形指示器对象池键 */
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 
-/** 控制器忙碌状态桥接结构 */
-interface UnitControllerBusyBridge {
-    /** 控制器忙碌标记 */
-    _isBusy: boolean;
-}
-
 /** 死亡冲撞技能组件 */
 @ccclass('DeathCharge')
 export class DeathCharge extends BaseEnemySkill {
+    /** 技能日志名 */
+    private static readonly SKILL_NAME: string = 'DeathCharge';
+
     /** 冲撞距离 */
     @property({
         type: CCFloat,
@@ -53,20 +49,11 @@ export class DeathCharge extends BaseEnemySkill {
     })
     public configDamage: number = 100;
 
-    /** 所属单位控制器 */
-    private _unitController: UnitController = null;
-
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
 
     /** 当前是否已经进入冲锋阶段 */
     private _isCharging: boolean = false;
-
-    /** 触发后锁定剩余时长 */
-    private _triggeredLockRemaining: number = 0;
-
-    /** 是否等待触发后锁定结束再解锁状态 */
-    private _isPendingFinish: boolean = false;
 
     /** 反应剩余时间 */
     private _reactionRemaining: number = 0;
@@ -128,19 +115,8 @@ export class DeathCharge extends BaseEnemySkill {
     /** 技能是否成功完成 */
     private _isCompleted: boolean = false;
 
-    /** 延迟收尾阶段的完成结果 */
-    private _pendingFinishResult: boolean = false;
-
-    /** 技能触发前的忙碌状态 */
-    private _previousBusyState: boolean = false;
-
     public initUI(data?: unknown) {
         super.initUI(data);
-        this.resolveUnitController();
-    }
-
-    protected onLoad() {
-        this.resolveUnitController();
     }
 
     /** 当前是否处于技能流程中 */
@@ -151,13 +127,13 @@ export class DeathCharge extends BaseEnemySkill {
     /** 按目标节点触发一次冲撞技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
-            throw new Error('[DeathCharge] triggerByTargetNode 的 targetNode 不能为空');
+            throw new Error(`[${DeathCharge.SKILL_NAME}] triggerByTargetNode 的 targetNode 不能为空`);
         }
         this.readCasterWorldPosition(this._casterWorldPosition);
         this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
         Vec3.subtract(this._lockedDirection, this._targetWorldPosition, this._casterWorldPosition);
         if (this._lockedDirection.lengthSqr() <= 0) {
-            throw new Error(`[DeathCharge] Boss 与目标重合，无法计算冲撞方向: target=${targetNode.name}`);
+            throw new Error(`[${DeathCharge.SKILL_NAME}] Boss 与目标重合，无法计算冲撞方向: target=${targetNode.name}`);
         }
         this._lockedDirection.normalize();
         return this.triggerByDirection(this._lockedDirection, reactionSeconds, ignoreCooldown);
@@ -168,14 +144,13 @@ export class DeathCharge extends BaseEnemySkill {
         if (this._isCasting) {
             return Promise.resolve(false);
         }
-        this.resolveUnitController();
         this.validateConfig();
         if (!this.canStartSkill(ignoreCooldown)) {
             return Promise.resolve(false);
         }
         this._lockedDirection.set(direction);
         if (this._lockedDirection.lengthSqr() <= 0) {
-            throw new Error('[DeathCharge] triggerByDirection 的 direction 不能为空向量');
+            throw new Error(`[${DeathCharge.SKILL_NAME}] triggerByDirection 的 direction 不能为空向量`);
         }
         this._lockedDirection.normalize();
         this.readCasterWorldPosition(this._chargeStartWorldPosition);
@@ -184,21 +159,19 @@ export class DeathCharge extends BaseEnemySkill {
             this._chargeStartWorldPosition.y + this._lockedDirection.y * this.configChargeDistance,
             this._chargeStartWorldPosition.z,
         );
-        this._reactionRemaining = this.readReactionDuration(reactionSeconds);
+        this._reactionRemaining = this.readCurrentReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;
         this._chargeElapsed = 0;
         this._chargeMovedDistance = 0;
         this._isCasting = true;
         this._isCharging = false;
-        this._triggeredLockRemaining = 0;
-        this._isPendingFinish = false;
         this._isCompleted = false;
-        this._pendingFinishResult = false;
+        this.resetTriggeredFinishState();
         this._hitUnitIdSet.clear();
         this._scanStartWorldPosition.set(this._chargeStartWorldPosition);
         this.buildDamageEffectList();
         this.buildEffectContext();
-        this.lockUnitState();
+        this.lockSkillState();
         this.consumeCooldown();
         this.playCastStageAnimation();
         this.showIndicator();
@@ -218,7 +191,7 @@ export class DeathCharge extends BaseEnemySkill {
     /** 从预览组件同步配置 */
     public copyConfigFrom(previewComponent: BaseEnemySkill) {
         if (!(previewComponent instanceof DeathCharge)) {
-            throw new Error(`[DeathCharge] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
         }
         this.copyBaseConfigFrom(previewComponent);
         this.configChargeDistance = previewComponent.configChargeDistance;
@@ -239,11 +212,12 @@ export class DeathCharge extends BaseEnemySkill {
         if (dt <= 0) {
             return;
         }
-        this.updateTriggeredLock(dt);
-        if (this._isPendingFinish) {
-            if (this._triggeredLockRemaining <= 0) {
-                this.finalizeSkill(this._pendingFinishResult);
-            }
+        this.updateTriggeredStateLock(dt);
+        if (this.shouldFinalizePendingTriggeredFinish()) {
+            this.finalizeSkill(this.consumePendingTriggeredFinishResult());
+            return;
+        }
+        if (!this._isCasting) {
             return;
         }
         if (!this._isCharging) {
@@ -269,21 +243,19 @@ export class DeathCharge extends BaseEnemySkill {
         }
         this._reactionRemaining = 0;
         this.playTriggeredStageAnimation();
-        this.startTriggeredLock();
+        this.startTriggeredStateLock();
         this.hideIndicator();
-        this.unitMoveStop();
+        this.stopUnitMove();
         this.readCasterWorldPosition(this._scanStartWorldPosition);
         this._isCharging = true;
     }
 
     /** 推进冲锋阶段 */
     private updateCharge(dt: number) {
-        /** 当前总推进距离 */
         const nextMovedDistance = Math.min(
             this.configChargeDistance,
             this.configChargeDistance * ((this._chargeElapsed + dt) / this.configChargeDuration),
         );
-        /** 当前本帧应移动距离 */
         const frameMoveDistance = nextMovedDistance - this._chargeMovedDistance;
         if (frameMoveDistance <= 0) {
             this._chargeElapsed += dt;
@@ -385,7 +357,7 @@ export class DeathCharge extends BaseEnemySkill {
         this._indicatorNode = indicatorNode;
         this._linearIndicatorView = indicatorNode.getComponent(LinearSkillIndicator);
         if (this._linearIndicatorView === null) {
-            throw new Error('[DeathCharge] 自定义技能指示器缺少 LinearSkillIndicator 组件');
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 自定义技能指示器缺少 LinearSkillIndicator 组件`);
         }
         this._linearIndicatorView.setSize(this.configChargeDistance, this.configChargeWidth);
         this._linearIndicatorView.setProgress(0);
@@ -402,11 +374,9 @@ export class DeathCharge extends BaseEnemySkill {
         this._linearIndicatorView = null;
     }
 
-    /** 结束技能流程 */
+    /** 请求结束技能流程 */
     private requestFinishSkill(isCompleted: boolean) {
-        if (this._triggeredLockRemaining > 0) {
-            this._isPendingFinish = true;
-            this._pendingFinishResult = isCompleted;
+        if (this.requestTriggeredStateLockedFinish(isCompleted)) {
             this._isCharging = false;
             return;
         }
@@ -416,43 +386,21 @@ export class DeathCharge extends BaseEnemySkill {
     /** 最终结束技能流程 */
     private finalizeSkill(isCompleted: boolean) {
         this.hideIndicator();
-        this.unlockUnitState();
+        this.unlockSkillState();
         this._isCompleted = isCompleted;
         this._isCasting = false;
         this._isCharging = false;
-        this._isPendingFinish = false;
         this._reactionRemaining = 0;
         this._reactionTotalDuration = 0;
-        this._triggeredLockRemaining = 0;
         this._chargeElapsed = 0;
         this._chargeMovedDistance = 0;
-        this._pendingFinishResult = false;
+        this.resetTriggeredFinishState();
         this._hitUnitIdSet.clear();
         const finishResolver = this._finishResolver;
         this._finishResolver = null;
         if (finishResolver !== null) {
             finishResolver(this._isCompleted);
         }
-    }
-
-    /** 推进触发后锁定时长 */
-    private updateTriggeredLock(dt: number) {
-        if (this._triggeredLockRemaining <= 0) {
-            return;
-        }
-        this._triggeredLockRemaining -= dt;
-        if (this._triggeredLockRemaining < 0) {
-            this._triggeredLockRemaining = 0;
-        }
-    }
-
-    /** 启动触发后锁定时长 */
-    private startTriggeredLock() {
-        if (!this.enableTriggeredAnimationName) {
-            this._triggeredLockRemaining = 0;
-            return;
-        }
-        this._triggeredLockRemaining = this.triggeredAnimationDuration;
     }
 
     /** 刷新反应阶段读条进度 */
@@ -489,28 +437,6 @@ export class DeathCharge extends BaseEnemySkill {
         };
     }
 
-    /** 锁住单位常规行为 */
-    private lockUnitState() {
-        const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
-        this._previousBusyState = busyBridge._isBusy === true;
-        busyBridge._isBusy = true;
-        this.unitMoveStop();
-    }
-
-    /** 解锁单位常规行为 */
-    private unlockUnitState() {
-        const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
-        busyBridge._isBusy = this._previousBusyState;
-    }
-
-    /** 停止单位移动脚本 */
-    private unitMoveStop() {
-        if (this._unitController.unitMove === null) {
-            throw new Error('[DeathCharge] UnitController 缺少 unitMove，无法停止常规追击');
-        }
-        this._unitController.unitMove.stop();
-    }
-
     /** 应用世界坐标到 Boss 本体 */
     private applyWorldPosition(worldPosition: Vec3) {
         const parent = this.node.parent;
@@ -525,65 +451,32 @@ export class DeathCharge extends BaseEnemySkill {
     }
 
     /** 读取当前反应时长 */
-    private readReactionDuration(reactionSeconds?: number) {
-        if (reactionSeconds === undefined) {
-            return this.configReactionDuration;
-        }
-        const safeReactionSeconds = Number(reactionSeconds);
-        if (!Number.isFinite(safeReactionSeconds)) {
-            throw new Error(`[DeathCharge] reactionSeconds 非法: value=${reactionSeconds}`);
-        }
-        if (safeReactionSeconds < 0) {
-            throw new Error(`[DeathCharge] reactionSeconds 不能小于0: value=${reactionSeconds}`);
-        }
-        return safeReactionSeconds;
+    private readCurrentReactionDuration(reactionSeconds?: number) {
+        return super.readReactionDuration(DeathCharge.SKILL_NAME, reactionSeconds);
     }
 
     /** 校验基础配置 */
     private validateConfig() {
-        if ((this.configSkillId | 0) <= 0) {
-            throw new Error(`[DeathCharge] 技能编号必须大于0: skillId=${this.configSkillId}`);
-        }
+        this.validateBaseConfig(DeathCharge.SKILL_NAME);
         if (this.configChargeDistance <= 0) {
-            throw new Error(`[DeathCharge] 冲撞距离必须大于0: distance=${this.configChargeDistance}`);
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 冲撞距离必须大于0: distance=${this.configChargeDistance}`);
         }
         if (this.configChargeWidth <= 0) {
-            throw new Error(`[DeathCharge] 冲撞宽度必须大于0: width=${this.configChargeWidth}`);
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 冲撞宽度必须大于0: width=${this.configChargeWidth}`);
         }
         if (this.configChargeDuration <= 0) {
-            throw new Error(`[DeathCharge] 冲撞时长必须大于0: duration=${this.configChargeDuration}`);
-        }
-        if (this.configReactionDuration < 0) {
-            throw new Error(`[DeathCharge] 默认反应时长不能小于0: reaction=${this.configReactionDuration}`);
-        }
-        if (this.configCooldownSeconds < 0) {
-            throw new Error(`[DeathCharge] 技能冷却时长不能小于0: cooldown=${this.configCooldownSeconds}`);
-        }
-        if (this.configSearchRange < 0) {
-            throw new Error(`[DeathCharge] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
-        }
-        if (this.triggeredAnimationDuration < 0) {
-            throw new Error(`[DeathCharge] 触发后动画持续时间不能小于0: duration=${this.triggeredAnimationDuration}`);
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 冲撞时长必须大于0: duration=${this.configChargeDuration}`);
         }
         if (this.configDamage <= 0) {
-            throw new Error(`[DeathCharge] 技能伤害必须大于0: damage=${this.configDamage}`);
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
         }
-    }
-
-    /** 解析所属控制器 */
-    private resolveUnitController() {
-        const unitController = this.node.getComponent(UnitController);
-        if (unitController === null) {
-            throw new Error(`[DeathCharge] 当前节点缺少 UnitController: node=${this.node.name}`);
-        }
-        this._unitController = unitController;
     }
 
     /** 获取当前单位运行时 */
     private requireUnitRuntime() {
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
         if (unitRuntime === null) {
-            throw new Error(`[DeathCharge] 当前 Boss 未注册到单位系统: node=${this.node.name}`);
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 当前 Boss 未注册到单位系统: node=${this.node.name}`);
         }
         return unitRuntime as BattleUnitRuntime;
     }

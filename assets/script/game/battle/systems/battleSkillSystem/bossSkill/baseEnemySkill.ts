@@ -4,6 +4,12 @@ import { UnitController } from '../../../../entity/unit/unitController';
 
 const { ccclass, property } = _decorator;
 
+/** 控制器忙碌状态桥接结构 */
+interface UnitControllerBusyBridge {
+    /** 控制器忙碌标记 */
+    _isBusy: boolean;
+}
+
 /** 敌方技能通用基类 */
 @ccclass('BaseEnemySkill')
 export abstract class BaseEnemySkill extends BaseWindow {
@@ -31,9 +37,26 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 剩余冷却时间 */
     private _cooldownRemaining: number = 0;
 
+    /** 所属单位控制器 */
+    private _unitController: UnitController = null;
+
+    /** 技能触发前的忙碌状态 */
+    private _previousBusyState: boolean = false;
+
+    /** 触发后锁定剩余时间 */
+    private _triggeredLockRemaining: number = 0;
+
+    /** 是否等待触发后锁定结束再完成技能 */
+    private _isPendingTriggeredFinish: boolean = false;
+
+    /** 延迟收尾阶段的完成结果 */
+    private _pendingTriggeredFinishResult: boolean = false;
+
     public initUI(data?: unknown) {
         super.initUI(data);
+        this.resolveUnitController();
         this.resetCooldownState();
+        this.resetTriggeredFinishState();
     }
 
     /** 是否启用自定义施法动画名称 */
@@ -143,9 +166,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
         if (!this.enableCastAnimationName) {
             return;
         }
-        const unitController = this.node.getComponent(UnitController);
-
-        unitController.unitAnimation.playCustomLoopAnimation(this.castAnimationName);
+        this._unitController.unitAnimation.playCustomLoopAnimation(this.castAnimationName);
     }
 
     /** 播放技能生效阶段动画 */
@@ -153,8 +174,121 @@ export abstract class BaseEnemySkill extends BaseWindow {
         if (!this.enableTriggeredAnimationName) {
             return;
         }
-        const unitController = this.node.getComponent(UnitController);
+        this._unitController.unitAnimation.playCustomLoopAnimation(this.triggeredAnimationName);
+    }
 
-        unitController.unitAnimation.playCustomLoopAnimation(this.triggeredAnimationName);
+    /** 锁定单位技能状态 */
+    protected lockSkillState() {
+        const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
+        this._previousBusyState = busyBridge._isBusy === true;
+        busyBridge._isBusy = true;
+        this.stopUnitMove();
+    }
+
+    /** 解锁单位技能状态 */
+    protected unlockSkillState() {
+        const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
+        busyBridge._isBusy = this._previousBusyState;
+    }
+
+    /** 推进触发后锁定时长 */
+    protected updateTriggeredStateLock(dt: number) {
+        if (this._triggeredLockRemaining <= 0) {
+            return;
+        }
+        this._triggeredLockRemaining -= dt;
+        if (this._triggeredLockRemaining < 0) {
+            this._triggeredLockRemaining = 0;
+        }
+    }
+
+    /** 启动触发后锁定时长 */
+    protected startTriggeredStateLock() {
+        if (!this.enableTriggeredAnimationName) {
+            this._triggeredLockRemaining = 0;
+            return;
+        }
+        this._triggeredLockRemaining = this.triggeredAnimationDuration;
+    }
+
+    /** 请求按触发后锁定时长延迟结束技能 */
+    protected requestTriggeredStateLockedFinish(isCompleted: boolean) {
+        if (this._triggeredLockRemaining <= 0) {
+            return false;
+        }
+        this._isPendingTriggeredFinish = true;
+        this._pendingTriggeredFinishResult = isCompleted;
+        return true;
+    }
+
+    /** 当前是否可执行延迟收尾 */
+    protected shouldFinalizePendingTriggeredFinish() {
+        if (!this._isPendingTriggeredFinish) {
+            return false;
+        }
+        return this._triggeredLockRemaining <= 0;
+    }
+
+    /** 读取延迟收尾结果 */
+    protected consumePendingTriggeredFinishResult() {
+        return this._pendingTriggeredFinishResult;
+    }
+
+    /** 重置触发后锁定状态 */
+    protected resetTriggeredFinishState() {
+        this._triggeredLockRemaining = 0;
+        this._isPendingTriggeredFinish = false;
+        this._pendingTriggeredFinishResult = false;
+    }
+
+    /** 读取当前反应时长 */
+    protected readReactionDuration(skillName: string, reactionSeconds?: number) {
+        if (reactionSeconds === undefined) {
+            return this.configReactionDuration;
+        }
+        const safeReactionSeconds = Number(reactionSeconds);
+        if (!Number.isFinite(safeReactionSeconds)) {
+            throw new Error(`[${skillName}] reactionSeconds 非法: value=${reactionSeconds}`);
+        }
+        if (safeReactionSeconds < 0) {
+            throw new Error(`[${skillName}] reactionSeconds 不能小于0: value=${reactionSeconds}`);
+        }
+        return safeReactionSeconds;
+    }
+
+    /** 校验敌方技能通用配置 */
+    protected validateBaseConfig(skillName: string) {
+        if ((this.configSkillId | 0) <= 0) {
+            throw new Error(`[${skillName}] 技能编号必须大于0: skillId=${this.configSkillId}`);
+        }
+        if (this.configReactionDuration < 0) {
+            throw new Error(`[${skillName}] 默认反应时长不能小于0: reaction=${this.configReactionDuration}`);
+        }
+        if (this.configCooldownSeconds < 0) {
+            throw new Error(`[${skillName}] 技能冷却时长不能小于0: cooldown=${this.configCooldownSeconds}`);
+        }
+        if (this.configSearchRange < 0) {
+            throw new Error(`[${skillName}] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
+        }
+        if (this.triggeredAnimationDuration < 0) {
+            throw new Error(`[${skillName}] 触发后动画持续时间不能小于0: duration=${this.triggeredAnimationDuration}`);
+        }
+    }
+
+    /** 解析所属控制器 */
+    protected resolveUnitController() {
+        const unitController = this.node.getComponent(UnitController);
+        if (unitController === null) {
+            throw new Error(`[${this.constructor.name}] 当前节点缺少 UnitController: node=${this.node.name}`);
+        }
+        this._unitController = unitController;
+    }
+
+    /** 停止单位移动脚本 */
+    protected stopUnitMove() {
+        if (this._unitController.unitMove === null) {
+            throw new Error(`[${this.constructor.name}] UnitController 缺少 unitMove，无法停止常规追击`);
+        }
+        this._unitController.unitMove.stop();
     }
 }
