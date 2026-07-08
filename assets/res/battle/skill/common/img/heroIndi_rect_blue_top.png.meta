@@ -11,7 +11,7 @@
     "6c48a": {
       "importer": "texture",
       "uuid": "6c404261-aa88-4930-86bb-285a79cb1578@6c48a",
-      "displayName": "heroSkillIndi_top",
+      "displayName": "heroIndi_rect_blue_top",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -35,7 +35,7 @@
     "f9941": {
       "importer": "sprite-frame",
       "uuid": "6c404261-aa88-4930-86bb-285a79cb1578@f9941",
-      "displayName": "heroSkillIndi_top",
+      "displayName": "heroIndi_rect_blue_top",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {

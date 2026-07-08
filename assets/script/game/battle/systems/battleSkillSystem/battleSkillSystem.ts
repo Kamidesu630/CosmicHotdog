@@ -19,7 +19,7 @@ const { ccclass } = _decorator;
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 
 /** 敌方矩形指示器资源路径 */
-const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/redRectIndi';
+const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_rect_red';
 
 /** 敌方矩形指示器资源分包 */
 const ENEMY_RECT_INDICATOR_BUNDLE = 'skill';
@@ -28,7 +28,7 @@ const ENEMY_RECT_INDICATOR_BUNDLE = 'skill';
 const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
 
 /** 敌方圆形指示器资源路径 */
-const ENEMY_CIRCLE_INDICATOR_PREFAB_PATH = 'common/prefab/redCircleIndi';
+const ENEMY_CIRCLE_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_circle_red';
 
 /** 敌方圆形指示器资源分包 */
 const ENEMY_CIRCLE_INDICATOR_BUNDLE = 'skill';
@@ -37,7 +37,7 @@ const ENEMY_CIRCLE_INDICATOR_BUNDLE = 'skill';
 const HERO_RECT_INDICATOR_POOL_KEY = 'blueRect_1';
 
 /** 玩家矩形指示器资源路径 */
-const HERO_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/heroSkillIndi';
+const HERO_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/heroIndi_rect_blue';
 
 /** 玩家矩形指示器资源分包 */
 const HERO_RECT_INDICATOR_BUNDLE = 'skill';

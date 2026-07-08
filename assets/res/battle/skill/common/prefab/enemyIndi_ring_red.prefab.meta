@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "8b465d8a-11d4-4d45-aa97-b2dfc1e025f6",
+  "uuid": "a451d620-1361-49c5-ac18-ab70606a4a43",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "redCircleIndi"
+    "syncNodeName": "enemyIndi_ring_red"
   }
 }

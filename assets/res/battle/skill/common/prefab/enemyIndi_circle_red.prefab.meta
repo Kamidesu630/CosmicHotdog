@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "5d40014c-d165-4f26-b96c-de91a605c757",
+  "uuid": "8b465d8a-11d4-4d45-aa97-b2dfc1e025f6",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "heroSkillIndi"
+    "syncNodeName": "enemyIndi_circle_red"
   }
 }
