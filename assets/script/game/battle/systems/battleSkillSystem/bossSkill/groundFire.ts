@@ -104,6 +104,15 @@ export class GroundFire extends BaseEnemySkill {
     /** 是否已经请求过结束技能 */
     private _isFinishRequested: boolean = false;
 
+    /** 是否已经释放过施法控制权 */
+    private _isControlReleased: boolean = false;
+
+    /** 是否正在等待释放施法控制权 */
+    private _isControlReleasePending: boolean = false;
+
+    /** 施法控制释放剩余时间 */
+    private _controlReleaseRemaining: number = 0;
+
     public initUI(data?: unknown) {
         super.initUI(data);
     }
@@ -133,6 +142,9 @@ export class GroundFire extends BaseEnemySkill {
         this._durationRemaining = this.configDurationSeconds;
         this._spawnIntervalRemaining = this.configSpawnIntervalSeconds;
         this._isFinishRequested = false;
+        this._isControlReleased = false;
+        this._isControlReleasePending = false;
+        this._controlReleaseRemaining = 0;
         this.resetTriggeredFinishState();
         this.buildDamageEffectList();
         this.buildEffectContext();
@@ -177,15 +189,11 @@ export class GroundFire extends BaseEnemySkill {
         if (dt <= 0) {
             return;
         }
-        this.updateTriggeredStateLock(dt);
-        if (this.shouldFinalizePendingTriggeredFinish()) {
-            this.finalizeSkill(this.consumePendingTriggeredFinishResult());
-            return;
-        }
         if (!this._isCasting) {
             return;
         }
 
+        this.updateControlRelease(dt);
         this.updateSpawnStage(dt);
         this.updateGroundFireInstances(dt);
 
@@ -247,6 +255,7 @@ export class GroundFire extends BaseEnemySkill {
         if (!this._hasPlayedTriggeredAnimation) {
             this._hasPlayedTriggeredAnimation = true;
             this.playTriggeredStageAnimation();
+            this.requestReleaseCasterControl();
         }
         const fireReaction = this.readCurrentReactionDuration(reactionSeconds);
         const fireInstance: GroundFireInstanceRuntime = {
@@ -263,6 +272,50 @@ export class GroundFire extends BaseEnemySkill {
         };
         this._groundFireInstanceList.push(fireInstance);
         void this.showGroundFireIndicator(fireInstance);
+    }
+
+    /** 推进施法控制释放倒计时 */
+    private updateControlRelease(dt: number) {
+        if (!this._isControlReleasePending) {
+            return;
+        }
+        this._controlReleaseRemaining -= dt;
+        if (this._controlReleaseRemaining > 0) {
+            return;
+        }
+        this.releaseCasterControl(true);
+    }
+
+    /** 请求释放施法控制权 */
+    private requestReleaseCasterControl() {
+        if (this._isControlReleased) {
+            return;
+        }
+        if (this._isControlReleasePending) {
+            return;
+        }
+        if (!this.enableTriggeredAnimationName || this.triggeredAnimationDuration <= 0) {
+            this.releaseCasterControl(true);
+            return;
+        }
+        this._isControlReleasePending = true;
+        this._controlReleaseRemaining = this.triggeredAnimationDuration;
+    }
+
+    /** 释放施法控制权并结束 BossBrain 等待 */
+    private releaseCasterControl(isCompleted: boolean) {
+        if (this._isControlReleased) {
+            return;
+        }
+        this._isControlReleased = true;
+        this._isControlReleasePending = false;
+        this._controlReleaseRemaining = 0;
+        this.unlockSkillState();
+        const finishResolver = this._finishResolver;
+        this._finishResolver = null;
+        if (finishResolver !== null) {
+            finishResolver(isCompleted);
+        }
     }
 
     /** 显示单个地火的红色圆形指示器 */
@@ -335,16 +388,14 @@ export class GroundFire extends BaseEnemySkill {
             return;
         }
         this._isFinishRequested = true;
-        this.startTriggeredStateLock();
-        if (this.requestTriggeredStateLockedFinish(isCompleted)) {
-            return;
-        }
         this.finalizeSkill(isCompleted);
     }
 
     /** 最终结束技能流程 */
     private finalizeSkill(isCompleted: boolean) {
-        this.unlockSkillState();
+        if (!this._isControlReleased) {
+            this.unlockSkillState();
+        }
         this._isCompleted = isCompleted;
         this._isCasting = false;
         this._isSpawnStopped = true;
@@ -352,15 +403,18 @@ export class GroundFire extends BaseEnemySkill {
         this._durationRemaining = 0;
         this._spawnIntervalRemaining = 0;
         this._isFinishRequested = false;
+        this._isControlReleased = false;
+        this._isControlReleasePending = false;
+        this._controlReleaseRemaining = 0;
         this._lockedTargetNode = null;
         this.resetTriggeredFinishState();
         for (let i = 0; i < this._groundFireInstanceList.length; i++) {
             this.disposeGroundFireInstance(this._groundFireInstanceList[i]);
         }
         this._groundFireInstanceList.length = 0;
-        const finishResolver = this._finishResolver;
-        this._finishResolver = null;
-        if (finishResolver !== null) {
+        if (this._finishResolver !== null) {
+            const finishResolver = this._finishResolver;
+            this._finishResolver = null;
             finishResolver(this._isCompleted);
         }
     }
