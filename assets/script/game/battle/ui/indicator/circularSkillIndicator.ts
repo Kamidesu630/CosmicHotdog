@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Node, UITransform, Vec3, Widget } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass, property } = _decorator;
@@ -28,6 +28,9 @@ export class CircularSkillIndicator extends BaseWindow {
 
     /** 可视逻辑根尺寸组件 */
     private _viewTransform: UITransform = null;
+
+    /** 背景部件 */
+    private _bgWidget: Widget = null;
 
     /** 遮罩尺寸组件 */
     private _maskTransform: UITransform = null;
@@ -78,6 +81,7 @@ export class CircularSkillIndicator extends BaseWindow {
         this._height = length;
         this._width = width;
         this._viewTransform.setContentSize(width, length);
+        this.refreshBgArea();
         this.refreshMaskArea();
         this.refreshProgress();
     }
@@ -130,6 +134,14 @@ export class CircularSkillIndicator extends BaseWindow {
         }
     }
 
+    /** 刷新背景区域 */
+    private refreshBgArea() {
+        if (this._bgWidget === null) {
+            return;
+        }
+        this._bgWidget.updateAlignment();
+    }
+
     /** 刷新遮罩基准尺寸 */
     private refreshMaskArea() {
         this._maskTransform.setContentSize(this._width, this._height);
@@ -161,6 +173,7 @@ export class CircularSkillIndicator extends BaseWindow {
         this._barNode = this.views['bar'];
 
         this._viewTransform = this._viewNode.getComponent(UITransform);
+        this._bgWidget = this._bgNode.getComponent(Widget);
         this._maskTransform = this._maskNode.getComponent(UITransform);
         this._barTransform = this._barNode.getComponent(UITransform);
         this._animation = this.node.getComponent(Animation);

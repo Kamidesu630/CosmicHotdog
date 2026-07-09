@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Node, UITransform, Vec3, Widget } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -11,6 +11,9 @@ export class RingSkillIndicator extends BaseWindow {
 
     /** 内圈参考节点 */
     private _innerBgNode: Node = null;
+
+    /** 内圈图片节点 */
+    private _innerBgImgNode: Node = null;
 
     /** 外圈底图节点 */
     private _outerBgNode: Node = null;
@@ -41,6 +44,9 @@ export class RingSkillIndicator extends BaseWindow {
 
     /** 读条填充尺寸组件 */
     private _barTransform: UITransform = null;
+
+    /** 内圈图片部件 */
+    private _innerBgImgWidget: Widget = null;
 
     /** 动画组件缓存 */
     private _animation: Animation = null;
@@ -141,10 +147,20 @@ export class RingSkillIndicator extends BaseWindow {
         const innerDiameter = this._innerRadius * 2;
         this._viewTransform.setContentSize(outerDiameter, outerDiameter);
         this._outerBgTransform.setContentSize(outerDiameter, outerDiameter);
+        this.refreshInnerBgArea();
         this._maskTransform.setContentSize(innerDiameter, innerDiameter);
         this._innerMaskTransform.setContentSize(innerDiameter, innerDiameter);
-        this._barTransform.setContentSize(outerDiameter, outerDiameter);
         this._innerBgTransform.setContentSize(innerDiameter, innerDiameter);
+        this._barTransform.setContentSize(this._outerBgTransform.width, this._outerBgTransform.height);
+    }
+
+    /** 刷新内圈背景区域 */
+    private refreshInnerBgArea() {
+        this._innerBgTransform.setContentSize(this._innerRadius * 2, this._innerRadius * 2);
+        if (this._innerBgImgWidget === null) {
+            return;
+        }
+        this._innerBgImgWidget.updateAlignment();
     }
 
     /** 刷新读条显示 */
@@ -187,6 +203,7 @@ export class RingSkillIndicator extends BaseWindow {
         }
         this._viewNode = this.views['view'];
         this._innerBgNode = this.views['bg_1'];
+        this._innerBgImgNode = this._innerBgNode.getChildByName('img');
         this._outerBgNode = this.views['bg_2'];
         this._maskNode = this.views['mask'];
         this._innerMaskNode = this.views['mask_1'];
@@ -198,6 +215,7 @@ export class RingSkillIndicator extends BaseWindow {
         this._maskTransform = this._maskNode.getComponent(UITransform);
         this._innerMaskTransform = this._innerMaskNode.getComponent(UITransform);
         this._barTransform = this._barNode.getComponent(UITransform);
+        this._innerBgImgWidget = this._innerBgImgNode.getComponent(Widget);
         this._animation = this.node.getComponent(Animation);
     }
 }
