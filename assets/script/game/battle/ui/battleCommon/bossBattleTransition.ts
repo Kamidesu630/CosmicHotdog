@@ -2,6 +2,7 @@ import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { HeroController } from '../../../entity/hero/heroController';
+import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 
 const { ccclass } = _decorator;
 
@@ -100,9 +101,17 @@ export class BossBattleTransition extends BaseWindow {
                 this._bossWorldPosition.y + Math.sin(currentAngle) * this._bossTeleportRadius,
                 this._bossWorldPosition.z,
             );
+            if (!isWorldPositionInsidePolygon(this._teleportWorldPosition, app.combatData.bossArenaWorldPointList)) {
+                continue;
+            }
             pathfindingSystems.clampWorldPosInsideMapBounds(
                 this._teleportWorldPosition,
                 heroRadius,
+                this._clampedTeleportWorldPosition,
+            );
+            clampWorldPositionInsidePolygon(
+                this._clampedTeleportWorldPosition,
+                app.combatData.bossArenaWorldPointList,
                 this._clampedTeleportWorldPosition,
             );
             if (!pathfindingSystems.isWalkableWorldWithRadius(this._clampedTeleportWorldPosition, heroRadius)) {

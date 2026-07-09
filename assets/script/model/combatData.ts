@@ -303,6 +303,28 @@ export class CombatData{
         return this._isBossBattleTransitionPlaying;
     }
 
+    /** Boss 战活动区域世界坐标顶点列表 */
+    private _bossArenaWorldPointList: Vec3[] = [];
+    /** 设置 Boss 战活动区域世界坐标顶点列表 */
+    public set bossArenaWorldPointList(val: Vec3[]) {
+        this._bossArenaWorldPointList = val;
+    }
+    /** 获取 Boss 战活动区域世界坐标顶点列表 */
+    public get bossArenaWorldPointList(): Vec3[] {
+        return this._bossArenaWorldPointList;
+    }
+
+    /** 是否启用 Boss 战活动区域限制 */
+    private _isBossArenaActive: boolean = false;
+    /** 设置 Boss 战活动区域限制状态 */
+    public set isBossArenaActive(val: boolean) {
+        this._isBossArenaActive = val;
+    }
+    /** 获取 Boss 战活动区域限制状态 */
+    public get isBossArenaActive(): boolean {
+        return this._isBossArenaActive;
+    }
+
     /** 玩家死亡世界坐标 */
     private _heroDeathWorldPosition: Vec3 = new Vec3();
     /** 设置玩家死亡世界坐标 */

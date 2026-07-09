@@ -86,6 +86,8 @@ export class MapInitSystems extends BaseWindow {
         }
         this.cacheRespawnWorldPositionList();
         this.cacheBossSpawnWorldPosition();
+        this.cacheBossArenaWorldPointList();
+        app.combatData.isBossArenaActive = false;
 
         this.initSorting2DSystem();
         this.initUnitRegistrySystem();
@@ -148,6 +150,36 @@ export class MapInitSystems extends BaseWindow {
         const bossSpawnWorldPosition = new Vec3();
         this._bossSpawnPoint.getWorldPosition(bossSpawnWorldPosition);
         app.combatData.bossSpawnWorldPosition = bossSpawnWorldPosition;
+    }
+
+    /** 缓存 Boss 战活动区域世界坐标列表 */
+    private cacheBossArenaWorldPointList() {
+        /** Boss 战区域点节点列表 */
+        const bossArenaNodeList: Node[] = [];
+        for (let i = 0; i < this._bossSpawnPoint.children.length; i++) {
+            const childNode = this._bossSpawnPoint.children[i];
+            if (!/^pos_\d+$/.test(childNode.name)) {
+                continue;
+            }
+            bossArenaNodeList.push(childNode);
+        }
+        if (bossArenaNodeList.length !== 4) {
+            throw new Error(`[MapInitSystems] bossPoint 下 Boss 战区域点数量非法，预期 4 个，实际 ${bossArenaNodeList.length} 个`);
+        }
+
+        bossArenaNodeList.sort((leftNode, rightNode) => {
+            const leftIndex = Number(leftNode.name.replace('pos_', ''));
+            const rightIndex = Number(rightNode.name.replace('pos_', ''));
+            return leftIndex - rightIndex;
+        });
+
+        const bossArenaWorldPointList: Vec3[] = new Array<Vec3>(bossArenaNodeList.length);
+        for (let i = 0; i < bossArenaNodeList.length; i++) {
+            const worldPosition = new Vec3();
+            bossArenaNodeList[i].getWorldPosition(worldPosition);
+            bossArenaWorldPointList[i] = worldPosition;
+        }
+        app.combatData.bossArenaWorldPointList = bossArenaWorldPointList;
     }
 
     /**对象池预热*/

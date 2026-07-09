@@ -33,7 +33,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 187.948,
+      "x": 0,
       "y": 0,
       "z": 0
     },
@@ -178,19 +178,19 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 1000,
-      "height": 50
+      "width": 10,
+      "height": 100
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 1,
+      "x": 0.5,
       "y": 0
     },
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "4fgUJYkZBLLLTy9sTcU3vq"
+    "fileId": "8bamf86zxHp4XbFkaYXIBR"
   },
   {
     "__type__": "cc.Sprite",
@@ -209,13 +209,13 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 129,
+      "g": 0,
+      "b": 0,
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "5e2ef53c-8fb0-44b1-8bdf-8abe2d4e41dd@f9941",
+      "__uuid__": "7d8f9b89-4fd1-4c9f-a3ab-38ec7cded7ca@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -235,7 +235,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "2cPQexxAlBvZtiNOYgHT3E"
+    "fileId": "07+yIROolDP6EWjDQot5vR"
   },
   {
     "__type__": "cc.Widget",
@@ -263,15 +263,15 @@
     "_isAbsBottom": true,
     "_isAbsHorizontalCenter": true,
     "_isAbsVerticalCenter": true,
-    "_originalWidth": 1000,
-    "_originalHeight": 50,
+    "_originalWidth": 10,
+    "_originalHeight": 100,
     "_alignMode": 1,
     "_lockFlags": 0,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "54Nq0NEPlMQa4wOlH15++k"
+    "fileId": "3cePM9+8lN77DbebYQBhjE"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -281,7 +281,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "65OLfBeaBKX4CLPCxHKacG",
+    "fileId": "aaXpGTY8BGQLuT42AB6wxQ",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
@@ -300,12 +300,12 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 1000,
-      "height": 50
+      "width": 10,
+      "height": 100
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 1,
+      "x": 0.5,
       "y": 0
     },
     "_id": ""

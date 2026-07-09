@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node } from 'cc';
+import { _decorator, Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -66,6 +66,9 @@ export class BattleCommon extends BaseWindow {
 
     /** Boss 战黑幕转场脚本 */
     private _bossBattleTransition: BossBattleTransition = null;
+
+    /** Boss 战警戒线节点列表 */
+    private _bossArenaWarningNodeList: Node[] = [];
 
     constructor() {
         super();
@@ -237,6 +240,8 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
+        app.combatData.isBossArenaActive = false;
+        this.clearBossArenaWarning();
         this.clearAllBossHpBar();
         this._skillPanel.destroy();
         super.onDestroy();
@@ -463,6 +468,52 @@ export class BattleCommon extends BaseWindow {
 
     /** 播放 Boss 战转场 */
     public async playBossBattleTransition(bossNode: Node) {
+        app.combatData.isBossArenaActive = true;
+        await this.showBossArenaWarning();
         await this._bossBattleTransition.playTransition(bossNode);
+    }
+
+    /** 显示 Boss 战警戒线 */
+    private async showBossArenaWarning() {
+        this.clearBossArenaWarning();
+        const bossArenaWorldPointList = app.combatData.bossArenaWorldPointList;
+        if (bossArenaWorldPointList.length !== 4) {
+            throw new Error(`[BattleCommon] Boss 战区域点数量非法，预期 4 个，实际 ${bossArenaWorldPointList.length} 个`);
+        }
+
+        await app.loadResMgr.loadBundle('battleCommon');
+        const warningPrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/common/waring', Prefab, 'battleCommon');
+        for (let i = 0; i < bossArenaWorldPointList.length; i++) {
+            const startPoint = bossArenaWorldPointList[i];
+            const endPoint = bossArenaWorldPointList[(i + 1) % bossArenaWorldPointList.length];
+            const warningNode = instantiate(warningPrefab);
+            app.combatData.worldRoot.mapRoot.addChild(warningNode);
+            warningNode.setWorldPosition(startPoint);
+
+            const lineNode = warningNode.getChildByName('line');
+            if (lineNode === null) {
+                throw new Error('[BattleCommon] Boss 战警戒线预制体缺少 line 节点');
+            }
+            const lineTransform = lineNode.getComponent(UITransform);
+            if (lineTransform === null) {
+                throw new Error('[BattleCommon] Boss 战警戒线 line 节点缺少 UITransform');
+            }
+
+            const deltaX = endPoint.x - startPoint.x;
+            const deltaY = endPoint.y - startPoint.y;
+            const lineLength = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+            const lineAngle = Math.atan2(deltaY, deltaX) * 180 / Math.PI - 90;
+            lineNode.setRotationFromEuler(0, 0, lineAngle);
+            lineTransform.height = lineLength;
+            this._bossArenaWarningNodeList.push(warningNode);
+        }
+    }
+
+    /** 清理 Boss 战警戒线 */
+    private clearBossArenaWarning() {
+        for (let i = 0; i < this._bossArenaWarningNodeList.length; i++) {
+            this._bossArenaWarningNodeList[i].destroy();
+        }
+        this._bossArenaWarningNodeList.length = 0;
     }
 }
