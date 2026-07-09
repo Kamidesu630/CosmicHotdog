@@ -18,7 +18,7 @@
     "skillPath": "enemySkill/shockwave/prefab/skill"
   },
   "4": {
-    "name": "钢铁冲击",
+    "name": "月环冲击",
     "skillBundle": "skill",
     "reaction": 3,
     "skillPath": "enemySkill/donutBlast/prefab/skill"
@@ -32,7 +32,7 @@
   "6": {
     "name": "地火",
     "skillBundle": "skill",
-    "reaction": 1.5,
+    "reaction": 3,
     "skillPath": "enemySkill/groundFire/prefab/skill"
   }
 }

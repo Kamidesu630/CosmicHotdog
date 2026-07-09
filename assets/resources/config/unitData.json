@@ -100,7 +100,99 @@
     "dropPoolId": 1,
     "useBulletId": 0,
     "useSkill": [
+      3
+    ],
+    "canBeExecuted": true,
+    "animation": true
+  },
+  "6": {
+    "key": "enemy_elites_1",
+    "typeKey": "enemy_elites",
+    "name": "黄金僵尸",
+    "bundle": "enemy",
+    "prefab": "enemy_2/prefab/enemy",
+    "unitType": "elites",
+    "speed": 100,
+    "attack": 50,
+    "attackRange": 100,
+    "armor": 50,
+    "attackInterval": 2,
+    "chaseRange": 500,
+    "health": 2000,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 0,
+    "useSkill": [
       6
+    ],
+    "canBeExecuted": true,
+    "animation": true
+  },
+  "7": {
+    "key": "enemy_elites_1",
+    "typeKey": "enemy_elites",
+    "name": "黄金僵尸",
+    "bundle": "enemy",
+    "prefab": "enemy_2/prefab/enemy",
+    "unitType": "elites",
+    "speed": 100,
+    "attack": 50,
+    "attackRange": 100,
+    "armor": 50,
+    "attackInterval": 2,
+    "chaseRange": 500,
+    "health": 2000,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 0,
+    "useSkill": [
+      3
+    ],
+    "canBeExecuted": true,
+    "animation": true
+  },
+  "8": {
+    "key": "enemy_elites_1",
+    "typeKey": "enemy_elites",
+    "name": "黄金僵尸",
+    "bundle": "enemy",
+    "prefab": "enemy_2/prefab/enemy",
+    "unitType": "elites",
+    "speed": 100,
+    "attack": 50,
+    "attackRange": 100,
+    "armor": 50,
+    "attackInterval": 2,
+    "chaseRange": 500,
+    "health": 2000,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 0,
+    "useSkill": [
+      4
+    ],
+    "canBeExecuted": true,
+    "animation": true
+  },
+  "9": {
+    "key": "enemy_elites_1",
+    "typeKey": "enemy_elites",
+    "name": "黄金僵尸",
+    "bundle": "enemy",
+    "prefab": "enemy_2/prefab/enemy",
+    "unitType": "elites",
+    "speed": 100,
+    "attack": 50,
+    "attackRange": 100,
+    "armor": 50,
+    "attackInterval": 2,
+    "chaseRange": 500,
+    "health": 2000,
+    "size": 25,
+    "dropPoolId": 1,
+    "useBulletId": 0,
+    "useSkill": [
+      5
     ],
     "canBeExecuted": true,
     "animation": true

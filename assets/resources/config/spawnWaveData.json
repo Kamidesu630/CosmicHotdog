@@ -4,16 +4,16 @@
     "wave": 1,
     "startTime": 0,
     "enemyId": [
-      5
+      5,6
     ],
     "count": [
-      1
+      1,1
     ],
     "duration": [
-      3
+      3,3
     ],
     "baseMultiplier": [
-      0.7
+      0.7,0.7
     ]
   },
   "2": {

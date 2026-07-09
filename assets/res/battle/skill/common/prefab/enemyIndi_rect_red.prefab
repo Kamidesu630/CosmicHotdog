@@ -22,7 +22,7 @@
         "__id__": 2
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 50
@@ -1168,6 +1168,12 @@
     "__prefab": {
       "__id__": 53
     },
+    "enableProgress": true,
+    "arrowStartOffset": 85,
+    "arrowSpacing": 60,
+    "minArrowCount": 1,
+    "flowLight": false,
+    "flowLightSpeed": 500,
     "_id": ""
   },
   {
