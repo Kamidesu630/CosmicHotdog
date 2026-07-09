@@ -2,6 +2,7 @@ import { _decorator, Animation, Graphics, Node, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
+const FULL_CIRCLE_RADIAN = Math.PI * 2;
 
 /** 圆环技能指示器 */
 @ccclass('RingSkillIndicator')
@@ -149,8 +150,19 @@ export class RingSkillIndicator extends BaseWindow {
         if (currentRadius <= this._innerRadius) {
             return;
         }
-        this._maskGraphics.circle(0, 0, currentRadius);
+        this.drawRingMask(this._innerRadius, currentRadius);
         this._maskGraphics.fill();
+    }
+
+    /** 绘制圆环遮罩路径 */
+    private drawRingMask(innerRadius: number, outerRadius: number) {
+        this._maskGraphics.moveTo(outerRadius, 0);
+        this._maskGraphics.arc(0, 0, outerRadius, 0, FULL_CIRCLE_RADIAN, false);
+        this._maskGraphics.close();
+
+        this._maskGraphics.moveTo(innerRadius, 0);
+        this._maskGraphics.arc(0, 0, innerRadius, 0, FULL_CIRCLE_RADIAN, true);
+        this._maskGraphics.close();
     }
 
     /** 读取尺寸组件对应半径 */

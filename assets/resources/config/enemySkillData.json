@@ -16,5 +16,11 @@
     "skillBundle": "skill",
     "reaction": 3,
     "skillPath": "enemySkill/shockwave/prefab/skill"
+  },
+  "4": {
+  "name": "钢铁冲击",
+  "skillBundle": "skill",
+  "reaction": 3,
+  "skillPath": "enemySkill/donutBlast/prefab/skill"
   }
 }
