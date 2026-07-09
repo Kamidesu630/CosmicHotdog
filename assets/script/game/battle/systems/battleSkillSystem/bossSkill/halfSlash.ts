@@ -3,6 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
@@ -247,13 +248,17 @@ export class HalfSlash extends BaseEnemySkill {
     /** 执行半场斩伤害结算 */
     private executeHalfSlashDamage() {
         const unitRuntime = this.requireUnitRuntime();
-        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
-        for (let i = 0; i < unitList.length; i++) {
-            const targetRuntime = unitList[i];
-            if (targetRuntime.campId === unitRuntime.campId) {
-                continue;
-            }
-            if (!targetRuntime.node.active) {
+        const halfWidth = this._arenaWidth * 0.5;
+        const halfHeight = this._arenaHeight * 0.5;
+        const searchRadius = Math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight);
+        const targetRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
+            this._arenaCenterWorldPosition,
+            unitRuntime.campId,
+            searchRadius,
+        );
+        for (let i = 0; i < targetRuntimeList.length; i++) {
+            const targetRuntime = targetRuntimeList[i];
+            if (!(targetRuntime.stats instanceof BattleAttributeStats)) {
                 continue;
             }
 
@@ -434,6 +439,11 @@ export class HalfSlash extends BaseEnemySkill {
         const halfHeight = this._arenaHeight * 0.5;
         if (this._selectedHalfType === ArenaHalfType.POSITIVE_Y) {
             this._indicatorDirection.set(this._arenaAxisY);
+            this._indicatorAnchorWorldPosition.set(
+                this._arenaCenterWorldPosition.x + this._arenaAxisY.x * halfHeight * 0.5,
+                this._arenaCenterWorldPosition.y + this._arenaAxisY.y * halfHeight * 0.5,
+                this._arenaCenterWorldPosition.z,
+            );
             this._indicatorLength = halfHeight;
             this._indicatorWidth = this._arenaWidth;
             this._hitMinLocalX = -halfWidth;
@@ -448,6 +458,11 @@ export class HalfSlash extends BaseEnemySkill {
                 -this._arenaAxisY.y,
                 0,
             );
+            this._indicatorAnchorWorldPosition.set(
+                this._arenaCenterWorldPosition.x - this._arenaAxisY.x * halfHeight * 0.5,
+                this._arenaCenterWorldPosition.y - this._arenaAxisY.y * halfHeight * 0.5,
+                this._arenaCenterWorldPosition.z,
+            );
             this._indicatorLength = halfHeight;
             this._indicatorWidth = this._arenaWidth;
             this._hitMinLocalX = -halfWidth;
@@ -458,6 +473,11 @@ export class HalfSlash extends BaseEnemySkill {
         }
         if (this._selectedHalfType === ArenaHalfType.POSITIVE_X) {
             this._indicatorDirection.set(this._arenaAxisX);
+            this._indicatorAnchorWorldPosition.set(
+                this._arenaCenterWorldPosition.x + this._arenaAxisX.x * halfWidth * 0.5,
+                this._arenaCenterWorldPosition.y + this._arenaAxisX.y * halfWidth * 0.5,
+                this._arenaCenterWorldPosition.z,
+            );
             this._indicatorLength = halfWidth;
             this._indicatorWidth = this._arenaHeight;
             this._hitMinLocalX = 0;
@@ -471,6 +491,11 @@ export class HalfSlash extends BaseEnemySkill {
             -this._arenaAxisX.x,
             -this._arenaAxisX.y,
             0,
+        );
+        this._indicatorAnchorWorldPosition.set(
+            this._arenaCenterWorldPosition.x - this._arenaAxisX.x * halfWidth * 0.5,
+            this._arenaCenterWorldPosition.y - this._arenaAxisX.y * halfWidth * 0.5,
+            this._arenaCenterWorldPosition.z,
         );
         this._indicatorLength = halfWidth;
         this._indicatorWidth = this._arenaHeight;

@@ -13,5 +13,20 @@
     "timeLine": 30,
     "reaction": 5,
     "bossSkill": 7
+  },
+  "4": {
+    "timeLine": 40,
+    "reaction": 5,
+    "bossSkill": 7
+  },
+  "5": {
+    "timeLine": 50,
+    "reaction": 5,
+    "bossSkill": 7
+  },
+  "6": {
+    "timeLine": 60,
+    "reaction": 5,
+    "bossSkill": 7
   }
 }
