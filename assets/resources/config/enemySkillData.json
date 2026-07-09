@@ -34,5 +34,11 @@
     "skillBundle": "skill",
     "reaction": 3,
     "skillPath": "enemySkill/groundFire/prefab/skill"
+  },
+  "7": {
+    "name": "半场刀",
+    "skillBundle": "skill",
+    "reaction": 5,
+    "skillPath": "enemySkill/halfSlash/prefab/skill"
   }
 }
