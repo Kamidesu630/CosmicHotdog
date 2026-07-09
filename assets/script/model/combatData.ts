@@ -292,6 +292,17 @@ export class CombatData{
         return this._bossSpawnWorldPosition;
     }
 
+    /** 是否正在播放 Boss 战转场 */
+    private _isBossBattleTransitionPlaying: boolean = false;
+    /** 设置 Boss 战转场状态 */
+    public set isBossBattleTransitionPlaying(val: boolean) {
+        this._isBossBattleTransitionPlaying = val;
+    }
+    /** 获取 Boss 战转场状态 */
+    public get isBossBattleTransitionPlaying(): boolean {
+        return this._isBossBattleTransitionPlaying;
+    }
+
     /** 玩家死亡世界坐标 */
     private _heroDeathWorldPosition: Vec3 = new Vec3();
     /** 设置玩家死亡世界坐标 */

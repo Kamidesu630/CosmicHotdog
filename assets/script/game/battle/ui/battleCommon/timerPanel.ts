@@ -83,6 +83,9 @@ export class TimerPanel {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        if (app.combatData.isBossBattleTransitionPlaying) {
+            return;
+        }
 
         if (app.combatData.resetGameOverWarningRequested) {
             this.resetWarningDisplayState();

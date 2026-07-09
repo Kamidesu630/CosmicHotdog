@@ -13,6 +13,7 @@ import { EntrySelectWindow, EntrySelectWindowInitData, entryWindowModel } from '
 import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
 import { HudProgressBar } from './hudProgressBar';
 import { BossHpBar } from './bossHpBar';
+import { BossBattleTransition } from './bossBattleTransition';
 
 const { ccclass } = _decorator;
 
@@ -63,6 +64,9 @@ export class BattleCommon extends BaseWindow {
     /** Boss 血条加载中的节点集合 */
     private _bossHpLoadingSet: Set<Node> = new Set();
 
+    /** Boss 战黑幕转场脚本 */
+    private _bossBattleTransition: BossBattleTransition = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -82,6 +86,7 @@ export class BattleCommon extends BaseWindow {
         this.views['touch'] = null;
         this.views['topCommonBar'] = null;
         this.views['effectParent'] = null;
+        this.views['black'] = null;
 
         this.views['Button'] = null;
     }
@@ -93,6 +98,7 @@ export class BattleCommon extends BaseWindow {
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this.initGuideArrowSystem();
+        this.initBossBattleTransition();
         this.addListener();
     }
 
@@ -114,6 +120,17 @@ export class BattleCommon extends BaseWindow {
             },
         ];
         guideArrowSystem.initUI(guideConfigList);
+    }
+
+    /** 初始化 Boss 战黑幕转场脚本 */
+    private initBossBattleTransition() {
+        const blackNode = this.views['black'];
+        let bossBattleTransition = blackNode.getComponent(BossBattleTransition);
+        if (bossBattleTransition === null) {
+            bossBattleTransition = blackNode.addComponent(BossBattleTransition);
+        }
+        bossBattleTransition.initUI();
+        this._bossBattleTransition = bossBattleTransition;
     }
 
     public addListener() {
@@ -442,5 +459,10 @@ export class BattleCommon extends BaseWindow {
     /** 获取通用HUD特效父节点 */
     public get getHudEffectParent(): Node {
         return this.views['effectParent'];
+    }
+
+    /** 播放 Boss 战转场 */
+    public async playBossBattleTransition(bossNode: Node) {
+        await this._bossBattleTransition.playTransition(bossNode);
     }
 }

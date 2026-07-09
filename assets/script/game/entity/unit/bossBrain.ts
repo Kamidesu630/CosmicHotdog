@@ -125,6 +125,9 @@ export class BossBrain extends EnemySkillBrainBase {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        if (app.combatData.isBossBattleTransitionPlaying) {
+            return;
+        }
         this._timelineElapsedTime += dt;
         this._attackTimer += dt;
         if (!this._isBossReady) {

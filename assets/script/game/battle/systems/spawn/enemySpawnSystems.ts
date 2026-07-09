@@ -5,7 +5,6 @@ import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
 import type { UnitInitData } from '../../../entity/unit/unitController';
-import { HeroController } from '../../../entity/hero/heroController';
 const { ccclass } = _decorator;
 
 /** 激活中的单种怪物生成状态 */
@@ -84,12 +83,6 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 单次找点最大尝试次数 */
     private spawnPositionTryCount: number = 24;
 
-    /** Boss 战玩家传送半径 */
-    private bossTeleportRadius: number = 150;
-
-    /** Boss 战玩家圆周传送尝试次数 */
-    private bossTeleportTryCount: number = 16;
-
     /** 调试模式 */
     private debugMode: boolean = true;
 
@@ -104,15 +97,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 场上敌人数量上限 */
     private _enemyMaxCount: number = 0;
-
-    /** Boss 世界坐标缓存 */
-    private _bossWorldPosition: Vec3 = new Vec3();
-
-    /** 玩家 Boss 战传送坐标缓存 */
-    private _bossTeleportWorldPosition: Vec3 = new Vec3();
-
-    /** 玩家 Boss 战边界裁剪坐标缓存 */
-    private _bossTeleportClampedWorldPosition: Vec3 = new Vec3();
 
     constructor() {
         super();
@@ -332,7 +316,7 @@ export class EnemySpawnSystems extends BaseWindow {
                         spawnPosition,
                         enemyState.enemySpawnRuntime.baseMultiplier,
                     );
-                    this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
+                    await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
                     enemyState.spawnedCount += 1;
                     enemyState.nextSpawnTime = this.buildNextSpawnTime(activeWaveState.waveRuntime, enemyState.enemySpawnRuntime, enemyState.spawnedCount);
                     continue;
@@ -540,7 +524,7 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 尝试按 Boss 波次建立阻塞 */
-    private tryBlockByBossWave(waveRuntime: SpawnWaveRuntime, enemyNode: Node) {
+    private async tryBlockByBossWave(waveRuntime: SpawnWaveRuntime, enemyNode: Node) {
         if (!waveRuntime.bossWave) {
             return;
         }
@@ -550,7 +534,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
         this._isBossWaveBlocked = true;
         this._blockingBossNode = enemyNode;
-        this.teleportHeroAroundBoss(enemyNode);
+        await app.combatData.commonBattleHUD.playBossBattleTransition(enemyNode);
         this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');
     }
 
@@ -570,49 +554,5 @@ export class EnemySpawnSystems extends BaseWindow {
 
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
-    }
-
-    /** Boss 出生后将玩家传送到周围圆周 */
-    private teleportHeroAroundBoss(bossNode: Node) {
-        /** 英雄节点 */
-        const heroNode = app.combatData.heroData.node;
-        /** 英雄控制器 */
-        const heroController = heroNode.getComponent(HeroController);
-        if (heroController === null) {
-            throw new Error('[EnemySpawnSystems] 英雄控制器不存在，无法执行 Boss 战传送');
-        }
-
-        bossNode.getWorldPosition(this._bossWorldPosition);
-        /** 随机起始角度 */
-        const startAngle = Math.random() * Math.PI * 2;
-        /** 单次角度步进 */
-        const angleStep = Math.PI * 2 / this.bossTeleportTryCount;
-        /** 英雄碰撞半径 */
-        const heroRadius = heroController.heroStatsScript.size;
-        /** 寻路系统 */
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-
-        for (let i = 0; i < this.bossTeleportTryCount; i++) {
-            /** 当前角度 */
-            const currentAngle = startAngle + angleStep * i;
-            this._bossTeleportWorldPosition.set(
-                this._bossWorldPosition.x + Math.cos(currentAngle) * this.bossTeleportRadius,
-                this._bossWorldPosition.y + Math.sin(currentAngle) * this.bossTeleportRadius,
-                this._bossWorldPosition.z,
-            );
-            pathfindingSystems.clampWorldPosInsideMapBounds(
-                this._bossTeleportWorldPosition,
-                heroRadius,
-                this._bossTeleportClampedWorldPosition,
-            );
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this._bossTeleportClampedWorldPosition, heroRadius)) {
-                continue;
-            }
-
-            heroController.heroMoveScript.teleportToWorldPosition(this._bossTeleportClampedWorldPosition);
-            return;
-        }
-
-        throw new Error('[EnemySpawnSystems] Boss 战玩家传送失败：Boss 周围 150 半径圆周上不存在合法落点');
     }
 }

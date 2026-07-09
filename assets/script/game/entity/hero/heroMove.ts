@@ -97,6 +97,10 @@ export class HeroMove extends BaseWindow {
             this._isMoving = false;
             return;
         }
+        if (app.combatData.isBossBattleTransitionPlaying) {
+            this._isMoving = false;
+            return;
+        }
 
         // 从模型中取出“含力度”的原始方向向量（长度 ∈ [0,1]）
         const moveDir = app.combatData.joystickData.joystickRawDir;
