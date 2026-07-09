@@ -24,6 +24,9 @@ export class MapInitSystems extends BaseWindow {
     private _initMapTask: Promise<void> = null;
     // 复活点父节点
     private _resurgence:Node = null;
+
+    // boss出生地
+    private _bossSpawnPoint:Node = null;
     constructor(){
         super();
         this.views['worldRoot'] = null;
@@ -74,6 +77,7 @@ export class MapInitSystems extends BaseWindow {
         this.views['mapRoot'].addChild(mapNode);
         mapNode.setPosition(0, 0, 0);
         this._resurgence = mapNode.getChildByName('resurgence');
+        this._bossSpawnPoint = mapNode.getChildByName('bossPoint');
         if (this._resurgence === null) {
             throw new Error('[MapInitSystems] 地图缺少复活点父节点 resurgence');
         }
