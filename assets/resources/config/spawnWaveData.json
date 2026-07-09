@@ -4,10 +4,10 @@
     "wave": 1,
     "startTime": 0,
     "enemyId": [
-      5,6
+      5,5
     ],
     "count": [
-      10,1
+      1,1
     ],
     "duration": [
       3,3
@@ -21,7 +21,7 @@
     "wave": 2,
     "startTime": 10,
     "enemyId": [
-      3
+      9
     ],
     "count": [
       1

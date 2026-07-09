@@ -195,8 +195,8 @@ export class LinearSkillIndicator extends BaseWindow {
         this._length = length;
         this._width = width;
         this._viewTransform.setContentSize(width, length);
-        this.refreshLayoutArea();
         this.refreshBgArea();
+        this.refreshLayoutArea();
         this.refreshFlowMaskArea();
         this.refreshMaskArea();
         this.refreshArrowCount();
