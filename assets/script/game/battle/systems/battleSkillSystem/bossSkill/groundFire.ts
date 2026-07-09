@@ -1,0 +1,440 @@
+import { _decorator, CCFloat, Node, Vec3 } from 'cc';
+import app from '../../../../../app';
+import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { BattleUnitRuntime } from '../../unitRegistrySystem';
+import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
+import { BaseEnemySkill } from './baseEnemySkill';
+
+const { ccclass, property } = _decorator;
+
+/** 敌方圆形指示器对象池键 */
+const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
+
+/** 地火实例运行时 */
+interface GroundFireInstanceRuntime {
+    /** 地火中心世界坐标 */
+    centerWorldPosition: Vec3;
+    /** 剩余反应时间 */
+    reactionRemaining: number;
+    /** 总反应时间 */
+    reactionTotalDuration: number;
+    /** 指示器节点 */
+    indicatorNode: Node | null;
+    /** 指示器脚本 */
+    indicatorView: CircularSkillIndicator | null;
+    /** 是否已经进入回收流程 */
+    isDisposed: boolean;
+}
+
+/** 地火技能组件 */
+@ccclass('GroundFire')
+export class GroundFire extends BaseEnemySkill {
+    /** 技能日志名 */
+    private static readonly SKILL_NAME: string = 'GroundFire';
+
+    /** 技能持续时长 */
+    @property({
+        type: CCFloat,
+        displayName: '持续时长',
+        tooltip: '技能开始后允许继续生成地火的总时长',
+    })
+    public configDurationSeconds: number = 6;
+
+    /** 地火生成间隔 */
+    @property({
+        type: CCFloat,
+        displayName: '生成间隔',
+        tooltip: '持续时长内每隔多少秒在锁定目标脚下生成一次地火',
+    })
+    public configSpawnIntervalSeconds: number = 1;
+
+    /** 地火半径 */
+    @property({
+        type: CCFloat,
+        displayName: '地火半径',
+        tooltip: '单个地火爆发时的圆形判定半径',
+    })
+    public configRadius: number = 120;
+
+    /** 技能伤害值 */
+    @property({
+        type: CCFloat,
+        displayName: '技能伤害',
+        tooltip: '单个地火爆发时对范围内目标造成的单次伤害',
+    })
+    public configDamage: number = 100;
+
+    /** 当前是否处于技能流程中 */
+    private _isCasting: boolean = false;
+
+    /** 技能是否成功完成 */
+    private _isCompleted: boolean = false;
+
+    /** 是否已经结束新地火生成 */
+    private _isSpawnStopped: boolean = false;
+
+    /** 是否已经进入触发后动画阶段 */
+    private _hasPlayedTriggeredAnimation: boolean = false;
+
+    /** 技能持续剩余时间 */
+    private _durationRemaining: number = 0;
+
+    /** 下次生成剩余时间 */
+    private _spawnIntervalRemaining: number = 0;
+
+    /** 当前锁定目标节点 */
+    private _lockedTargetNode: Node = null;
+
+    /** 当前目标世界坐标缓存 */
+    private _targetWorldPosition: Vec3 = new Vec3();
+
+    /** 地火实例列表 */
+    private _groundFireInstanceList: GroundFireInstanceRuntime[] = [];
+
+    /** 伤害效果缓存 */
+    private _damageEffectList: EffectRuntime[] = [];
+
+    /** 效果上下文缓存 */
+    private _effectContext: EffectApplyContext = null;
+
+    /** 技能完成回调 */
+    private _finishResolver: ((isCompleted: boolean) => void) | null = null;
+
+    /** 是否已经请求过结束技能 */
+    private _isFinishRequested: boolean = false;
+
+    public initUI(data?: unknown) {
+        super.initUI(data);
+    }
+
+    /** 当前是否处于技能流程中 */
+    public get isCasting() {
+        return this._isCasting;
+    }
+
+    /** 按目标节点触发一次地火技能 */
+    public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
+        if (targetNode === null) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] triggerByTargetNode 的 targetNode 不能为空`);
+        }
+        if (this._isCasting) {
+            return Promise.resolve(false);
+        }
+        this.validateConfig();
+        if (!this.canStartSkill(ignoreCooldown)) {
+            return Promise.resolve(false);
+        }
+        this._lockedTargetNode = targetNode;
+        this._isCasting = true;
+        this._isCompleted = false;
+        this._isSpawnStopped = false;
+        this._hasPlayedTriggeredAnimation = false;
+        this._durationRemaining = this.configDurationSeconds;
+        this._spawnIntervalRemaining = this.configSpawnIntervalSeconds;
+        this._isFinishRequested = false;
+        this.resetTriggeredFinishState();
+        this.buildDamageEffectList();
+        this.buildEffectContext();
+        this.lockSkillState();
+        this.consumeCooldown();
+        this.playCastStageAnimation();
+        this.trySpawnGroundFireAtLockedTarget(reactionSeconds);
+        return new Promise<boolean>((resolve) => {
+            this._finishResolver = resolve;
+        });
+    }
+
+    /** 取消当前技能流程 */
+    public cancelSkill() {
+        if (!this._isCasting) {
+            return;
+        }
+        this.finalizeSkill(false);
+    }
+
+    /** 从预览组件同步配置 */
+    public copyConfigFrom(previewComponent: BaseEnemySkill) {
+        if (!(previewComponent instanceof GroundFire)) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
+        }
+        this.copyBaseConfigFrom(previewComponent);
+        this.configDurationSeconds = previewComponent.configDurationSeconds;
+        this.configSpawnIntervalSeconds = previewComponent.configSpawnIntervalSeconds;
+        this.configRadius = previewComponent.configRadius;
+        this.configDamage = previewComponent.configDamage;
+    }
+
+    protected update(dt: number) {
+        super.update(dt);
+        if (!this._isCasting) {
+            return;
+        }
+        if (!this.node.active) {
+            this.finalizeSkill(false);
+            return;
+        }
+        if (dt <= 0) {
+            return;
+        }
+        this.updateTriggeredStateLock(dt);
+        if (this.shouldFinalizePendingTriggeredFinish()) {
+            this.finalizeSkill(this.consumePendingTriggeredFinishResult());
+            return;
+        }
+        if (!this._isCasting) {
+            return;
+        }
+
+        this.updateSpawnStage(dt);
+        this.updateGroundFireInstances(dt);
+
+        if ((this._isSpawnStopped || this._durationRemaining <= 0) && this._groundFireInstanceList.length <= 0) {
+            this.requestFinishSkill(true);
+        }
+    }
+
+    protected onDestroy() {
+        if (this._isCasting) {
+            this.finalizeSkill(false);
+        }
+        super.onDestroy();
+    }
+
+    /** 推进生成阶段 */
+    private updateSpawnStage(dt: number) {
+        if (this._isSpawnStopped) {
+            return;
+        }
+        this._durationRemaining -= dt;
+        if (this._durationRemaining <= 0) {
+            this._durationRemaining = 0;
+            this._isSpawnStopped = true;
+            return;
+        }
+        this._spawnIntervalRemaining -= dt;
+        while (this._spawnIntervalRemaining <= 0 && !this._isSpawnStopped) {
+            this.trySpawnGroundFireAtLockedTarget();
+            if (this._isSpawnStopped) {
+                return;
+            }
+            this._spawnIntervalRemaining += this.configSpawnIntervalSeconds;
+        }
+    }
+
+    /** 推进全部地火实例 */
+    private updateGroundFireInstances(dt: number) {
+        for (let i = this._groundFireInstanceList.length - 1; i >= 0; i--) {
+            const fireInstance = this._groundFireInstanceList[i];
+            fireInstance.reactionRemaining -= dt;
+            this.refreshGroundFireIndicatorProgress(fireInstance);
+            if (fireInstance.reactionRemaining > 0) {
+                continue;
+            }
+            fireInstance.reactionRemaining = 0;
+            this.executeGroundFireDamage(fireInstance);
+            this.disposeGroundFireInstance(fireInstance);
+            this._groundFireInstanceList.splice(i, 1);
+        }
+    }
+
+    /** 尝试在锁定目标脚下生成一个地火 */
+    private trySpawnGroundFireAtLockedTarget(reactionSeconds?: number) {
+        if (!this.canReadLockedTargetWorldPosition(this._targetWorldPosition)) {
+            this._isSpawnStopped = true;
+            return;
+        }
+        if (!this._hasPlayedTriggeredAnimation) {
+            this._hasPlayedTriggeredAnimation = true;
+            this.playTriggeredStageAnimation();
+        }
+        const fireReaction = this.readCurrentReactionDuration(reactionSeconds);
+        const fireInstance: GroundFireInstanceRuntime = {
+            centerWorldPosition: new Vec3(
+                this._targetWorldPosition.x,
+                this._targetWorldPosition.y,
+                this._targetWorldPosition.z,
+            ),
+            reactionRemaining: fireReaction,
+            reactionTotalDuration: fireReaction,
+            indicatorNode: null,
+            indicatorView: null,
+            isDisposed: false,
+        };
+        this._groundFireInstanceList.push(fireInstance);
+        void this.showGroundFireIndicator(fireInstance);
+    }
+
+    /** 显示单个地火的红色圆形指示器 */
+    private async showGroundFireIndicator(fireInstance: GroundFireInstanceRuntime) {
+        const indicatorNode = await app.objectPoolManager.spawnAndInit(
+            ENEMY_CIRCLE_INDICATOR_POOL_KEY,
+            null,
+            app.combatData.worldRoot.mapRoot,
+            fireInstance.centerWorldPosition,
+        );
+        if (!this._isCasting || fireInstance.isDisposed) {
+            app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, indicatorNode);
+            return;
+        }
+        fireInstance.indicatorNode = indicatorNode;
+        fireInstance.indicatorView = indicatorNode.getComponent(CircularSkillIndicator);
+        if (fireInstance.indicatorView === null) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 地火指示器缺少 CircularSkillIndicator 组件`);
+        }
+        fireInstance.indicatorView.setRadius(this.configRadius);
+        fireInstance.indicatorView.setProgress(0);
+        fireInstance.indicatorView.refreshIndicator(fireInstance.centerWorldPosition, Vec3.UP, 0);
+    }
+
+    /** 刷新单个地火实例的进度 */
+    private refreshGroundFireIndicatorProgress(fireInstance: GroundFireInstanceRuntime) {
+        if (fireInstance.indicatorView === null) {
+            return;
+        }
+        if (fireInstance.reactionTotalDuration <= 0) {
+            fireInstance.indicatorView.setProgress(1);
+            return;
+        }
+        const progress = (fireInstance.reactionTotalDuration - fireInstance.reactionRemaining) / fireInstance.reactionTotalDuration;
+        fireInstance.indicatorView.setProgress(progress);
+    }
+
+    /** 执行单个地火的伤害结算 */
+    private executeGroundFireDamage(fireInstance: GroundFireInstanceRuntime) {
+        const unitRuntime = this.requireUnitRuntime();
+        const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
+            fireInstance.centerWorldPosition,
+            unitRuntime.campId,
+            this.configRadius,
+        );
+        for (let i = 0; i < hitRuntimeList.length; i++) {
+            app.combatData.battleEffectSystem.applyEffectList(
+                this._damageEffectList,
+                this._effectContext,
+                hitRuntimeList[i].node,
+            );
+        }
+    }
+
+    /** 回收单个地火实例 */
+    private disposeGroundFireInstance(fireInstance: GroundFireInstanceRuntime) {
+        fireInstance.isDisposed = true;
+        if (fireInstance.indicatorNode === null) {
+            return;
+        }
+        fireInstance.indicatorNode.active = false;
+        app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, fireInstance.indicatorNode);
+        fireInstance.indicatorNode = null;
+        fireInstance.indicatorView = null;
+    }
+
+    /** 请求结束技能流程 */
+    private requestFinishSkill(isCompleted: boolean) {
+        if (this._isFinishRequested) {
+            return;
+        }
+        this._isFinishRequested = true;
+        this.startTriggeredStateLock();
+        if (this.requestTriggeredStateLockedFinish(isCompleted)) {
+            return;
+        }
+        this.finalizeSkill(isCompleted);
+    }
+
+    /** 最终结束技能流程 */
+    private finalizeSkill(isCompleted: boolean) {
+        this.unlockSkillState();
+        this._isCompleted = isCompleted;
+        this._isCasting = false;
+        this._isSpawnStopped = true;
+        this._hasPlayedTriggeredAnimation = false;
+        this._durationRemaining = 0;
+        this._spawnIntervalRemaining = 0;
+        this._isFinishRequested = false;
+        this._lockedTargetNode = null;
+        this.resetTriggeredFinishState();
+        for (let i = 0; i < this._groundFireInstanceList.length; i++) {
+            this.disposeGroundFireInstance(this._groundFireInstanceList[i]);
+        }
+        this._groundFireInstanceList.length = 0;
+        const finishResolver = this._finishResolver;
+        this._finishResolver = null;
+        if (finishResolver !== null) {
+            finishResolver(this._isCompleted);
+        }
+    }
+
+    /** 构建伤害效果缓存 */
+    private buildDamageEffectList() {
+        this._damageEffectList.length = 0;
+        this._damageEffectList.push({
+            effectId: 0,
+            name: 'bossGroundFireDamage',
+            effectKey: 'damage',
+            value: this.configDamage,
+            duration: 0,
+        });
+    }
+
+    /** 构建效果上下文缓存 */
+    private buildEffectContext() {
+        this._effectContext = {
+            sourceType: 'bossSkill',
+            sourceId: this.configSkillId | 0,
+            casterNode: this.node,
+        };
+    }
+
+    /** 读取当前单个地火的反应时长 */
+    private readCurrentReactionDuration(reactionSeconds?: number) {
+        return super.readReactionDuration(GroundFire.SKILL_NAME, reactionSeconds);
+    }
+
+    /** 校验基础配置 */
+    private validateConfig() {
+        this.validateBaseConfig(GroundFire.SKILL_NAME);
+        if (this.configDurationSeconds <= 0) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 持续时长必须大于0: duration=${this.configDurationSeconds}`);
+        }
+        if (this.configSpawnIntervalSeconds <= 0) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 生成间隔必须大于0: interval=${this.configSpawnIntervalSeconds}`);
+        }
+        if (this.configRadius <= 0) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 地火半径必须大于0: radius=${this.configRadius}`);
+        }
+        if (this.configDamage <= 0) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
+        }
+    }
+
+    /** 获取当前单位运行时 */
+    private requireUnitRuntime() {
+        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
+        if (unitRuntime === null) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 当前 Boss 未注册到单位系统: node=${this.node.name}`);
+        }
+        return unitRuntime as BattleUnitRuntime;
+    }
+
+    /** 判断是否还能读取锁定目标坐标 */
+    private canReadLockedTargetWorldPosition(out: Vec3) {
+        if (!this._lockedTargetNode.isValid) {
+            return false;
+        }
+        if (!this._lockedTargetNode.active) {
+            return false;
+        }
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this._lockedTargetNode);
+        if (targetRuntime === null) {
+            this._lockedTargetNode.getWorldPosition(out);
+            return true;
+        }
+        if (targetRuntime.damagePos !== null) {
+            targetRuntime.damagePos.getWorldPosition(out);
+            return true;
+        }
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(this._lockedTargetNode, out);
+        return true;
+    }
+}

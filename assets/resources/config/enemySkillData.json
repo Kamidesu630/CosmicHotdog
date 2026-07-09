@@ -28,5 +28,11 @@
     "skillBundle": "skill",
     "reaction": 3,
     "skillPath": "enemySkill/waveBarrage/prefab/skill"
+  },
+  "6": {
+    "name": "地火",
+    "skillBundle": "skill",
+    "reaction": 1.5,
+    "skillPath": "enemySkill/groundFire/prefab/skill"
   }
 }
