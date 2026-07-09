@@ -3,7 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { RectSkillIndicator } from '../../../ui/indicator/rectSkillIndicator';
+import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
 const { ccclass } = _decorator;
@@ -46,8 +46,8 @@ export class HalfSlash extends BaseEnemySkill {
     /** 指示器节点 */
     private _indicatorNode: Node = null;
 
-    /** 矩形指示器脚本 */
-    private _rectIndicatorView: RectSkillIndicator = null;
+    /** 指示器脚本 */
+    private _rectIndicatorView: CircularSkillIndicator = null;
 
     /** 技能完成回调 */
     private _finishResolver: ((isCompleted: boolean) => void) | null = null;
@@ -223,9 +223,9 @@ export class HalfSlash extends BaseEnemySkill {
         }
         indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
-        this._rectIndicatorView = indicatorNode.getComponent(RectSkillIndicator);
+        this._rectIndicatorView = indicatorNode.getComponent(CircularSkillIndicator);
         if (this._rectIndicatorView === null) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] 自定义技能指示器缺少 RectSkillIndicator 组件`);
+            throw new Error(`[${HalfSlash.SKILL_NAME}] 自定义技能指示器缺少 CircularSkillIndicator 组件`);
         }
         this._rectIndicatorView.setSize(this._indicatorLength, this._indicatorWidth);
         this._rectIndicatorView.setProgress(0);

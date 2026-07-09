@@ -37,12 +37,6 @@ export class RectSkillIndicator extends BaseWindow {
     /** 背景部件 */
     private _bgWidget: Widget = null;
 
-    /** 遮罩部件 */
-    private _maskWidget: Widget = null;
-
-    /** 读条填充部件 */
-    private _barWidget: Widget = null;
-
     /** 当前方向缓存 */
     private _direction: Vec3 = new Vec3(1, 0, 0);
 
@@ -146,7 +140,6 @@ export class RectSkillIndicator extends BaseWindow {
         if (!this.enableProgress) {
             return;
         }
-        this._maskWidget.updateAlignment();
         this._maskTransform.setContentSize(this.getBgWidth(), this.getBgHeight());
         this._barTransform.setContentSize(this._width, this._length);
     }
@@ -188,11 +181,6 @@ export class RectSkillIndicator extends BaseWindow {
         if (this.enableProgress) {
             this._maskTransform = this._maskNode.getComponent(UITransform);
             this._barTransform = this._barNode.getComponent(UITransform);
-            this._maskWidget = this._maskNode.getComponent(Widget);
-            this._barWidget = this._barNode.getComponent(Widget);
-            if (this._barWidget !== null) {
-                this._barWidget.enabled = false;
-            }
         }
 
         this._bgTopInset = this._bgWidget.top;

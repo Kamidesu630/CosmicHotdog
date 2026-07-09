@@ -275,7 +275,7 @@ export class BattleSkillSystem extends BaseWindow {
                 1,
                 999,
                 ENEMY_SIMPLE_RECT_INDICATOR_BUNDLE,
-                'RectSkillIndicator',
+                'CircularSkillIndicator',
             ),
             app.objectPoolManager.registerConfigByPath(
                 HERO_RECT_INDICATOR_POOL_KEY,

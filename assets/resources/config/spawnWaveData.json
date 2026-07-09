@@ -7,7 +7,7 @@
       1
     ],
     "count": [
-      5
+      1
     ],
     "duration": [
       3
@@ -18,25 +18,8 @@
   },
   "2": {
     "stageId": 1,
-    "wave": 2,
-    "startTime": 10,
-    "enemyId": [
-      1
-    ],
-    "count": [
-      7
-    ],
-    "duration": [
-      7
-    ],
-    "baseMultiplier": [
-      0.7
-    ]
-  },
-  "3": {
-    "stageId": 1,
     "wave": 3,
-    "startTime": 20,
+    "startTime": 10,
     "enemyId": [
       3
     ],

@@ -1,17 +1,17 @@
 {
   "1": {
     "timeLine": 10,
-    "reaction": 1.5,
+    "reaction": 5,
     "bossSkill": 7
   },
   "2": {
     "timeLine": 20,
-    "reaction": 1.5,
-    "bossSkill": 1
+    "reaction": 5,
+    "bossSkill": 7
   },
   "3": {
     "timeLine": 30,
     "reaction": 5,
-    "bossSkill": 2
+    "bossSkill": 7
   }
 }
