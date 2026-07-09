@@ -58,6 +58,9 @@ export class LinearSkillIndicator extends BaseWindow {
     /** 背景节点 */
     private _bgNode: Node = null;
 
+    /** 顶部主箭头节点 */
+    private _arrowHeadNode: Node = null;
+
     /** 箭头布局节点 */
     private _layoutNode: Node = null;
 
@@ -106,6 +109,9 @@ export class LinearSkillIndicator extends BaseWindow {
     /** 背景部件 */
     private _bgWidget: Widget = null;
 
+    /** 顶部主箭头部件 */
+    private _arrowHeadWidget: Widget = null;
+
     /** 流光遮罩部件 */
     private _flowMaskWidget: Widget = null;
 
@@ -152,6 +158,7 @@ export class LinearSkillIndicator extends BaseWindow {
         super();
         this.views['view'] = null;
         this.views['bg'] = null;
+        this.views['arrow'] = null;
         this.views['layout'] = null;
         this.views['arrow_1'] = null;
         this.views['mask'] = null;
@@ -196,6 +203,7 @@ export class LinearSkillIndicator extends BaseWindow {
         this._width = width;
         this._viewTransform.setContentSize(width, length);
         this.refreshBgArea();
+        this.refreshArrowHeadArea();
         this.refreshLayoutArea();
         this.refreshFlowMaskArea();
         this.refreshMaskArea();
@@ -257,6 +265,11 @@ export class LinearSkillIndicator extends BaseWindow {
         this._bgWidget.updateAlignment();
     }
 
+    /** 刷新顶部主箭头区域 */
+    private refreshArrowHeadArea() {
+        this._arrowHeadWidget.updateAlignment();
+    }
+
     /** 刷新流光遮罩区域 */
     private refreshFlowMaskArea() {
         if (!this.flowLight) {
@@ -282,7 +295,6 @@ export class LinearSkillIndicator extends BaseWindow {
         const arrowCount = this.getArrowCountByVisibleLength();
         this.ensureArrowCount(arrowCount);
         this._layoutComponent.updateLayout();
-        this.refreshArrowWidgetList();
     }
 
     /** 刷新读条显示 */
@@ -337,17 +349,6 @@ export class LinearSkillIndicator extends BaseWindow {
         while (this._arrowNodeList.length > targetCount) {
             const removeArrowNode = this._arrowNodeList.pop();
             removeArrowNode.destroy();
-        }
-    }
-
-    /** 刷新全部箭头部件 */
-    private refreshArrowWidgetList() {
-        for (let i = 0; i < this._arrowNodeList.length; i++) {
-            const arrowWidget = this._arrowNodeList[i].getComponent(Widget);
-            if (arrowWidget === null) {
-                continue;
-            }
-            arrowWidget.updateAlignment();
         }
     }
 
@@ -409,6 +410,7 @@ export class LinearSkillIndicator extends BaseWindow {
         }
         this._viewNode = this.views['view'];
         this._bgNode = this.views['bg'];
+        this._arrowHeadNode = this.views['arrow'];
         this._layoutNode = this.views['layout'];
         this._arrowTemplateNode = this.views['arrow_1'];
         if (this.enableProgress) {
@@ -434,6 +436,7 @@ export class LinearSkillIndicator extends BaseWindow {
         this._layoutComponent = this._layoutNode.getComponent(Layout);
         this._layoutWidget = this._layoutNode.getComponent(Widget);
         this._bgWidget = this._bgNode.getComponent(Widget);
+        this._arrowHeadWidget = this._arrowHeadNode.getComponent(Widget);
         if (this.flowLight) {
             this._flowMaskWidget = this._flowMaskNode.getComponent(Widget);
         }
