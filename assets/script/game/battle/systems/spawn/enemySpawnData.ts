@@ -26,6 +26,10 @@ interface SpawnWaveRow {
     duration: number[];
     /** 对应怪物基础倍率列表 */
     baseMultiplier: number[];
+    /** 是否为 Boss 波次 */
+    bossWave?: boolean;
+    /** 是否需要清空前置敌人后才触发 */
+    clearPrevEnemy?: boolean;
 }
 
 /** 单种怪物的波次运行时数据 */
@@ -52,6 +56,10 @@ export interface SpawnWaveRuntime {
     enemySpawnList: SpawnEnemyRuntime[];
     /** 当前波次怪物总量 */
     totalCount: number;
+    /** 是否为 Boss 波次 */
+    bossWave: boolean;
+    /** 是否需要清空前置敌人后才触发 */
+    clearPrevEnemy: boolean;
 }
 
 /** 对象池预热统计 */
@@ -224,6 +232,8 @@ export class EnemySpawnData {
             startTime: startTime,
             enemySpawnList: enemySpawnList,
             totalCount: totalCount,
+            bossWave: waveRow.bossWave === true,
+            clearPrevEnemy: waveRow.clearPrevEnemy === true,
         };
     }
 

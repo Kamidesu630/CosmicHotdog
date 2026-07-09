@@ -281,6 +281,17 @@ export class CombatData{
         return this._respawnWorldPositionList;
     }
 
+    /** Boss 出生点世界坐标 */
+    private _bossSpawnWorldPosition: Vec3 = new Vec3();
+    /** 设置 Boss 出生点世界坐标 */
+    public set bossSpawnWorldPosition(val: Vec3) {
+        this._bossSpawnWorldPosition.set(val);
+    }
+    /** 获取 Boss 出生点世界坐标 */
+    public get bossSpawnWorldPosition(): Vec3 {
+        return this._bossSpawnWorldPosition;
+    }
+
     /** 玩家死亡世界坐标 */
     private _heroDeathWorldPosition: Vec3 = new Vec3();
     /** 设置玩家死亡世界坐标 */

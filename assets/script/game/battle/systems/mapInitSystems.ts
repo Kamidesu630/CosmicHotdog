@@ -81,7 +81,11 @@ export class MapInitSystems extends BaseWindow {
         if (this._resurgence === null) {
             throw new Error('[MapInitSystems] 地图缺少复活点父节点 resurgence');
         }
+        if (this._bossSpawnPoint === null) {
+            throw new Error('[MapInitSystems] 地图缺少 Boss 出生点节点 bossPoint');
+        }
         this.cacheRespawnWorldPositionList();
+        this.cacheBossSpawnWorldPosition();
 
         this.initSorting2DSystem();
         this.initUnitRegistrySystem();
@@ -136,6 +140,14 @@ export class MapInitSystems extends BaseWindow {
             respawnWorldPositionList[i] = worldPosition;
         }
         app.combatData.respawnWorldPositionList = respawnWorldPositionList;
+    }
+
+    /** 缓存 Boss 出生点世界坐标 */
+    private cacheBossSpawnWorldPosition() {
+        /** Boss 出生点世界坐标 */
+        const bossSpawnWorldPosition = new Vec3();
+        this._bossSpawnPoint.getWorldPosition(bossSpawnWorldPosition);
+        app.combatData.bossSpawnWorldPosition = bossSpawnWorldPosition;
     }
 
     /**对象池预热*/
