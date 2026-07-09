@@ -1,8 +1,7 @@
-import { _decorator, Animation, Graphics, Node, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Node, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
-const FULL_CIRCLE_RADIAN = Math.PI * 2;
 
 /** 圆环技能指示器 */
 @ccclass('RingSkillIndicator')
@@ -19,6 +18,9 @@ export class RingSkillIndicator extends BaseWindow {
     /** 读条遮罩节点 */
     private _maskNode: Node = null;
 
+    /** 内圈挖空遮罩节点 */
+    private _innerMaskNode: Node = null;
+
     /** 读条填充节点 */
     private _barNode: Node = null;
 
@@ -34,11 +36,11 @@ export class RingSkillIndicator extends BaseWindow {
     /** 遮罩尺寸组件 */
     private _maskTransform: UITransform = null;
 
+    /** 内圈挖空遮罩尺寸组件 */
+    private _innerMaskTransform: UITransform = null;
+
     /** 读条填充尺寸组件 */
     private _barTransform: UITransform = null;
-
-    /** 遮罩图形组件 */
-    private _maskGraphics: Graphics = null;
 
     /** 动画组件缓存 */
     private _animation: Animation = null;
@@ -58,6 +60,7 @@ export class RingSkillIndicator extends BaseWindow {
         this.views['bg_1'] = null;
         this.views['bg_2'] = null;
         this.views['mask'] = null;
+        this.views['mask_1'] = null;
         this.views['bar'] = null;
     }
 
@@ -138,7 +141,8 @@ export class RingSkillIndicator extends BaseWindow {
         const innerDiameter = this._innerRadius * 2;
         this._viewTransform.setContentSize(outerDiameter, outerDiameter);
         this._outerBgTransform.setContentSize(outerDiameter, outerDiameter);
-        this._maskTransform.setContentSize(outerDiameter, outerDiameter);
+        this._maskTransform.setContentSize(innerDiameter, innerDiameter);
+        this._innerMaskTransform.setContentSize(innerDiameter, innerDiameter);
         this._barTransform.setContentSize(outerDiameter, outerDiameter);
         this._innerBgTransform.setContentSize(innerDiameter, innerDiameter);
     }
@@ -146,23 +150,8 @@ export class RingSkillIndicator extends BaseWindow {
     /** 刷新读条显示 */
     private refreshProgress() {
         const currentRadius = this._innerRadius + (this._outerRadius - this._innerRadius) * this._progress;
-        this._maskGraphics.clear();
-        if (currentRadius <= this._innerRadius) {
-            return;
-        }
-        this.drawRingMask(this._innerRadius, currentRadius);
-        this._maskGraphics.fill();
-    }
-
-    /** 绘制圆环遮罩路径 */
-    private drawRingMask(innerRadius: number, outerRadius: number) {
-        this._maskGraphics.moveTo(outerRadius, 0);
-        this._maskGraphics.arc(0, 0, outerRadius, 0, FULL_CIRCLE_RADIAN, false);
-        this._maskGraphics.close();
-
-        this._maskGraphics.moveTo(innerRadius, 0);
-        this._maskGraphics.arc(0, 0, innerRadius, 0, FULL_CIRCLE_RADIAN, true);
-        this._maskGraphics.close();
+        const currentDiameter = currentRadius * 2;
+        this._maskTransform.setContentSize(currentDiameter, currentDiameter);
     }
 
     /** 读取尺寸组件对应半径 */
@@ -200,14 +189,15 @@ export class RingSkillIndicator extends BaseWindow {
         this._innerBgNode = this.views['bg_1'];
         this._outerBgNode = this.views['bg_2'];
         this._maskNode = this.views['mask'];
+        this._innerMaskNode = this.views['mask_1'];
         this._barNode = this.views['bar'];
 
         this._viewTransform = this._viewNode.getComponent(UITransform);
         this._innerBgTransform = this._innerBgNode.getComponent(UITransform);
         this._outerBgTransform = this._outerBgNode.getComponent(UITransform);
         this._maskTransform = this._maskNode.getComponent(UITransform);
+        this._innerMaskTransform = this._innerMaskNode.getComponent(UITransform);
         this._barTransform = this._barNode.getComponent(UITransform);
-        this._maskGraphics = this._maskNode.getComponent(Graphics);
         this._animation = this.node.getComponent(Animation);
     }
 }

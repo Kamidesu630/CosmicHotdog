@@ -70,7 +70,7 @@
   },
   {
     "__type__": "cc.animation.HierarchyPath",
-    "path": "view/mask/bar"
+    "path": "view/mask/mask_1/bar"
   },
   {
     "__type__": "cc.animation.ComponentPath",
@@ -86,8 +86,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -146,8 +146,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -206,8 +206,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -266,8 +266,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -370,8 +370,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -384,9 +384,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -398,9 +396,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -412,9 +408,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -430,8 +424,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -444,9 +438,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -458,9 +450,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -472,9 +462,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -490,8 +478,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -504,9 +492,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -518,9 +504,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -532,9 +516,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -550,8 +532,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -564,9 +546,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -578,9 +558,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -592,9 +570,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -654,8 +630,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -668,9 +644,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -682,9 +656,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -696,9 +668,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -714,8 +684,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -728,9 +698,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -742,9 +710,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -756,9 +722,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -774,8 +738,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -788,9 +752,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -802,9 +764,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -816,9 +776,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -834,8 +792,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.0833333358168602,
-      0.1666666716337204
+      0.08333333333333333,
+      0.16666666666666666
     ],
     "_values": [
       {
@@ -848,9 +806,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -862,9 +818,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -876,9 +830,7 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
