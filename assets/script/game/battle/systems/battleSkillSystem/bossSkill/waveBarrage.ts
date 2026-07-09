@@ -3,7 +3,6 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
@@ -11,8 +10,6 @@ const { ccclass, property } = _decorator;
 
 /** 敌方矩形指示器对象池键 */
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
-/** 敌方圆形指示器对象池键 */
-const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
 
 /** 波纹齐射技能组件 */
 @ccclass('WaveBarrage')
@@ -43,6 +40,14 @@ export class WaveBarrage extends BaseEnemySkill {
         tooltip: '每条矩形指示器的固定宽度',
     })
     public configBarrageWidth: number = 60;
+
+    /** 边缘半径 */
+    @property({
+        type: CCFloat,
+        displayName: '边缘半径',
+        tooltip: '矩形指示器从该半径对应的圆周开始向外增长',
+    })
+    public configEdgeRadius: number = 30;
 
     /** 技能伤害值 */
     @property({
@@ -79,6 +84,9 @@ export class WaveBarrage extends BaseEnemySkill {
     /** 方向旋转缓存 */
     private _rotatedDirection: Vec3 = new Vec3();
 
+    /** 单条矩形起点缓存 */
+    private _indicatorAnchorWorldPosition: Vec3 = new Vec3();
+
     /** 多方向缓存列表 */
     private _barrageDirectionList: Vec3[] = [];
 
@@ -87,12 +95,6 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 矩形预警指示器脚本列表 */
     private _linearIndicatorViewList: LinearSkillIndicator[] = [];
-
-    /** 中心圆形预警节点 */
-    private _centerIndicatorNode: Node = null;
-
-    /** 中心圆形预警脚本 */
-    private _centerIndicatorView: CircularSkillIndicator = null;
 
     /** 命中过的单位编号集合 */
     private _hitUnitIdSet: Set<number> = new Set<number>();
@@ -170,6 +172,7 @@ export class WaveBarrage extends BaseEnemySkill {
         this.configBarrageCount = previewComponent.configBarrageCount;
         this.configBarrageLength = previewComponent.configBarrageLength;
         this.configBarrageWidth = previewComponent.configBarrageWidth;
+        this.configEdgeRadius = previewComponent.configEdgeRadius;
         this.configDamage = previewComponent.configDamage;
     }
 
@@ -226,31 +229,8 @@ export class WaveBarrage extends BaseEnemySkill {
     /** 显示全部预警框 */
     private async showIndicators() {
         this.readCasterWorldPosition(this._casterWorldPosition);
-        await this.showCenterIndicator();
         await this.showRectIndicators();
         this.refreshReactionIndicatorProgress();
-    }
-
-    /** 显示中心圆形指示器 */
-    private async showCenterIndicator() {
-        const indicatorNode = await app.objectPoolManager.spawnAndInit(
-            ENEMY_CIRCLE_INDICATOR_POOL_KEY,
-            null,
-            app.combatData.worldRoot.mapRoot,
-            this._casterWorldPosition,
-        );
-        if (!this._isCasting) {
-            app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, indicatorNode);
-            return;
-        }
-        this._centerIndicatorNode = indicatorNode;
-        this._centerIndicatorView = indicatorNode.getComponent(CircularSkillIndicator);
-        if (this._centerIndicatorView === null) {
-            throw new Error(`[${WaveBarrage.SKILL_NAME}] 中心圆形指示器缺少 CircularSkillIndicator 组件`);
-        }
-        this._centerIndicatorView.setRadius(this.configBarrageWidth * 0.5);
-        this._centerIndicatorView.setProgress(1);
-        this._centerIndicatorView.refreshIndicator(this._casterWorldPosition, Vec3.UP, 1);
     }
 
     /** 显示全部矩形指示器 */
@@ -271,9 +251,10 @@ export class WaveBarrage extends BaseEnemySkill {
             if (indicatorView === null) {
                 throw new Error(`[${WaveBarrage.SKILL_NAME}] 矩形指示器缺少 LinearSkillIndicator 组件: index=${i}`);
             }
+            this.buildIndicatorAnchorWorldPosition(this._barrageDirectionList[i], this._indicatorAnchorWorldPosition);
             indicatorView.setSize(this.configBarrageLength, this.configBarrageWidth);
             indicatorView.setProgress(0);
-            indicatorView.refreshIndicator(this._casterWorldPosition, this._barrageDirectionList[i], 0);
+            indicatorView.refreshIndicator(this._indicatorAnchorWorldPosition, this._barrageDirectionList[i], 0);
             this._rectIndicatorNodeList.push(indicatorNode);
             this._linearIndicatorViewList.push(indicatorView);
         }
@@ -288,13 +269,6 @@ export class WaveBarrage extends BaseEnemySkill {
         }
         this._rectIndicatorNodeList.length = 0;
         this._linearIndicatorViewList.length = 0;
-
-        if (this._centerIndicatorNode !== null) {
-            this._centerIndicatorNode.active = false;
-            app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, this._centerIndicatorNode);
-            this._centerIndicatorNode = null;
-            this._centerIndicatorView = null;
-        }
     }
 
     /** 执行波纹齐射伤害结算 */
@@ -303,8 +277,9 @@ export class WaveBarrage extends BaseEnemySkill {
         this.readCasterWorldPosition(this._casterWorldPosition);
         this._hitUnitIdSet.clear();
         for (let i = 0; i < this._barrageDirectionList.length; i++) {
+            this.buildIndicatorAnchorWorldPosition(this._barrageDirectionList[i], this._indicatorAnchorWorldPosition);
             const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(
-                this._casterWorldPosition,
+                this._indicatorAnchorWorldPosition,
                 unitRuntime.campId,
                 this._barrageDirectionList[i],
                 this.configBarrageLength,
@@ -412,6 +387,15 @@ export class WaveBarrage extends BaseEnemySkill {
         };
     }
 
+    /** 构建单条矩形的圆周起点 */
+    private buildIndicatorAnchorWorldPosition(direction: Vec3, out: Vec3) {
+        out.set(
+            this._casterWorldPosition.x + direction.x * this.configEdgeRadius,
+            this._casterWorldPosition.y + direction.y * this.configEdgeRadius,
+            this._casterWorldPosition.z,
+        );
+    }
+
     /** 读取当前反应时长 */
     private readCurrentReactionDuration(reactionSeconds?: number) {
         return super.readReactionDuration(WaveBarrage.SKILL_NAME, reactionSeconds);
@@ -435,6 +419,9 @@ export class WaveBarrage extends BaseEnemySkill {
         }
         if (this.configBarrageWidth <= 0) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 矩形宽度必须大于0: width=${this.configBarrageWidth}`);
+        }
+        if (this.configEdgeRadius <= 0) {
+            throw new Error(`[${WaveBarrage.SKILL_NAME}] 边缘半径必须大于0: edgeRadius=${this.configEdgeRadius}`);
         }
         if (this.configDamage <= 0) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);

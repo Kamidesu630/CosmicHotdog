@@ -108,7 +108,8 @@
     "triggeredAnimationDuration": 0.5,
     "configBarrageCount": 8,
     "configBarrageLength": 600,
-    "configBarrageWidth": 120,
+    "configBarrageWidth": 80,
+    "configEdgeRadius": 100,
     "configDamage": 100,
     "_id": ""
   },
