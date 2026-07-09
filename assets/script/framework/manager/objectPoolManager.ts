@@ -225,7 +225,8 @@ export class ObjectPoolManager extends Component {
      * 作用：
      * - 优先从对象池复用节点
      * - 若池中没有可用节点，则按配置直接实例化
-     * - 自动设置父节点、位置、激活状态
+     * - 自动设置父节点、位置
+     * - 不默认改 active，显示状态完全交给业务侧控制
      * - 若节点缓存了脚本组件，则默认调用该脚本的 initUI(data)
      */
     public async spawnAndInit(key: PoolItemKey,data?: any,parent?:Node, position?:Vec3,) {
@@ -244,7 +245,6 @@ export class ObjectPoolManager extends Component {
             ? node.setWorldPosition(position) 
             : node.setPosition(0, 0, 0);
 
-        node.active = true;
         this._dispatchInitData(node, data);
         return node;
     }
@@ -263,6 +263,7 @@ export class ObjectPoolManager extends Component {
      */
     public async spawnEffectAndRecycle(key: PoolItemKey, parent?: Node, position?: Vec3, scale: number = 1) {
         const node = await this.spawnAndInit(key, undefined, parent, position);
+        node.active = true;
         node.setScale(scale, scale, scale);
         const longestDuration = this._playAllDefaultAnimations(node);
         const recycleToken = this._createAutoRecycleToken(node);

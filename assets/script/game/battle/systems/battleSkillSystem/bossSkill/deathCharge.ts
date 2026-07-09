@@ -357,6 +357,7 @@ export class DeathCharge extends BaseEnemySkill {
             app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
+        indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
         this._linearIndicatorView = indicatorNode.getComponent(LinearSkillIndicator);
         if (this._linearIndicatorView === null) {
@@ -365,6 +366,7 @@ export class DeathCharge extends BaseEnemySkill {
         this._linearIndicatorView.setSize(this.configChargeDistance, this.configChargeWidth);
         this._linearIndicatorView.setProgress(0);
         this._linearIndicatorView.refreshIndicator(this._chargeStartWorldPosition, this._lockedDirection);
+        indicatorNode.active = true;
     }
 
     /** 隐藏地面预警框 */

@@ -83,6 +83,7 @@ export class DropItem extends BaseWindow {
 
     public initUI(data?: any): void {
         super.initUI();
+        this.node.active = true;
         this.registerPauseListener();
         const initData = data as DropItemInitData;
         this.resetRuntimeState();

@@ -50,6 +50,7 @@ export class HpBar extends BaseWindow {
         curHp?: number,
     }) {
         super.initUI();
+        this.node.active = true;
 
         this._target = data.target;
         this._ownerStats = data.ownerStats;

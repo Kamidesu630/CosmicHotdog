@@ -117,6 +117,7 @@ export class UnitRangedAttack extends UnitAttackBase {
             null,
             app.combatData.worldRoot.bulletRoot,
         );
+        bulletNode.active = true;
 
         /** 当前弹丸飞行方向 */
         const bulletDirection = this._rotateDirection2D(baseDirection, angleOffset);

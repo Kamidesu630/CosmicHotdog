@@ -383,11 +383,13 @@ export class BattleSkillAimController {
                 return;
             }
 
+            indicatorNode.active = false;
             this._skillIndicatorNode = indicatorNode;
             this._skillIndicatorPoolKey = poolKey;
             this._skillIndicatorView = this.readIndicatorView(indicatorNode, manualSkillConfig);
             this.applyIndicatorSize(manualSkillConfig, this._skillIndicatorView);
             this.refreshIndicatorByAimDirection();
+            indicatorNode.active = true;
         } catch (error) {
             if (indicatorNode !== null) {
                 app.objectPoolManager.recycle(poolKey, indicatorNode);

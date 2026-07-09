@@ -366,6 +366,7 @@ export class RuneStrike extends BaseAutoSkillConfig {
             null,
             app.combatData.worldRoot.bulletRoot,
         );
+        bulletNode.active = true;
         this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         bulletNode.setWorldPosition(this._casterWorldPosition);
         bulletNode.angle = Math.atan2(this._lockedDirection.y, this._lockedDirection.x) * 180 / Math.PI;

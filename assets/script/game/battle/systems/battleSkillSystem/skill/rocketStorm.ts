@@ -412,6 +412,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
             null,
             app.combatData.worldRoot.bulletRoot,
         );
+        bulletNode.active = true;
         const spawnDirection = this.buildSpawnRotationDirection(projectileResult.direction);
         bulletNode.setWorldPosition(projectileResult.spawnWorldPosition);
         bulletNode.angle = Math.atan2(spawnDirection.y, spawnDirection.x) * 180 / Math.PI;

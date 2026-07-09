@@ -190,6 +190,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
             null,
             app.combatData.worldRoot.bulletRoot,
         );
+        bulletNode.active = true;
         bulletNode.setWorldPosition(projectileResult.spawnWorldPosition);
         bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
 

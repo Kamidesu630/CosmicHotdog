@@ -247,6 +247,7 @@ export class WaveBarrage extends BaseEnemySkill {
                 app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
                 return;
             }
+            indicatorNode.active = false;
             const indicatorView = indicatorNode.getComponent(LinearSkillIndicator);
             if (indicatorView === null) {
                 throw new Error(`[${WaveBarrage.SKILL_NAME}] 矩形指示器缺少 LinearSkillIndicator 组件: index=${i}`);
@@ -255,6 +256,7 @@ export class WaveBarrage extends BaseEnemySkill {
             indicatorView.setSize(this.configBarrageLength, this.configBarrageWidth);
             indicatorView.setProgress(0);
             indicatorView.refreshIndicator(this._indicatorAnchorWorldPosition, this._barrageDirectionList[i], 0);
+            indicatorNode.active = true;
             this._rectIndicatorNodeList.push(indicatorNode);
             this._linearIndicatorViewList.push(indicatorView);
         }

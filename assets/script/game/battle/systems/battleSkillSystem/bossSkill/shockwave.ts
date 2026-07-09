@@ -185,6 +185,7 @@ export class Shockwave extends BaseEnemySkill {
             app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
+        indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
         this._circularIndicatorView = indicatorNode.getComponent(CircularSkillIndicator);
         if (this._circularIndicatorView === null) {
@@ -194,6 +195,7 @@ export class Shockwave extends BaseEnemySkill {
         this._circularIndicatorView.setRadius(this.configRadius);
         this._circularIndicatorView.setProgress(0);
         this._circularIndicatorView.refreshIndicator(this._casterWorldPosition, Vec3.UP);
+        indicatorNode.active = true;
     }
 
     /** 隐藏圆形预警框 */

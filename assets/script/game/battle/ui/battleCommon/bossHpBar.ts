@@ -45,6 +45,7 @@ export class BossHpBar extends BaseWindow {
 
     public initUI(data?: BossHpBarInitData) {
         super.initUI();
+        this.node.active = true;
         this._barSprite = this.views['bar'].getComponent(Sprite);
         this._delayBarSprite = this.views['delayBar'].getComponent(Sprite);
         this.applyHpImmediately(data.curHp, data.maxHp);

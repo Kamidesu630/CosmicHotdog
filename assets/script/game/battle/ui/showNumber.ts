@@ -93,6 +93,7 @@ export class ShowNumber extends BaseWindow {
 
     public initUI(data?: ShowNumberInitData): void {
         super.initUI();
+        this.node.active = true;
         this._ensureComponentCache();
         this._uiOpacity.opacity = 255;
         this._label.string = data.text;

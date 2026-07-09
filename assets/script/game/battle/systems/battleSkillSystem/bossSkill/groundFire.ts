@@ -330,6 +330,7 @@ export class GroundFire extends BaseEnemySkill {
             app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
+        indicatorNode.active = false;
         fireInstance.indicatorNode = indicatorNode;
         fireInstance.indicatorView = indicatorNode.getComponent(CircularSkillIndicator);
         if (fireInstance.indicatorView === null) {
@@ -338,6 +339,7 @@ export class GroundFire extends BaseEnemySkill {
         fireInstance.indicatorView.setRadius(this.configRadius);
         fireInstance.indicatorView.setProgress(0);
         fireInstance.indicatorView.refreshIndicator(fireInstance.centerWorldPosition, Vec3.UP, 0);
+        indicatorNode.active = true;
     }
 
     /** 刷新单个地火实例的进度 */

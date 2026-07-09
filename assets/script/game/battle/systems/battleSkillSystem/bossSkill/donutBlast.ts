@@ -197,6 +197,7 @@ export class DonutBlast extends BaseEnemySkill {
             app.objectPoolManager.recycle(ENEMY_RING_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
+        indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
         this._ringIndicatorView = indicatorNode.getComponent(RingSkillIndicator);
         if (this._ringIndicatorView === null) {
@@ -206,6 +207,7 @@ export class DonutBlast extends BaseEnemySkill {
         this._ringIndicatorView.setRingRadius(this.configInnerRadius, this.configOuterRadius);
         this._ringIndicatorView.setProgress(0);
         this._ringIndicatorView.refreshIndicator(this._casterWorldPosition, Vec3.UP);
+        indicatorNode.active = true;
     }
 
     /** 隐藏圆环预警框 */

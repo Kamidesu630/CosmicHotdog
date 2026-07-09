@@ -399,12 +399,14 @@ export class MapDropSystems extends BaseWindow {
             runtimeCampId: 2,
             excludeFromVictoryCondition: true,
         };
-        return await app.objectPoolManager.spawnAndInit(
+        const unitNode = await app.objectPoolManager.spawnAndInit(
             String(unitData.key),
             initData,
             app.combatData.worldRoot.entityRoot,
             spawnWorldPosition,
         );
+        unitNode.active = true;
+        return unitNode;
     }
 
     /** 生成地图掉落建筑对象 */

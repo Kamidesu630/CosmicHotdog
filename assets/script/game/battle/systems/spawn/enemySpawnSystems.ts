@@ -423,12 +423,14 @@ export class EnemySpawnSystems extends BaseWindow {
             runtimeCampId: 2,
             useHeroFallback: true,
         };
-        return await app.objectPoolManager.spawnAndInit(
+        const enemyNode = await app.objectPoolManager.spawnAndInit(
             String(unitData.key),
             spawnEnemyData,
             app.combatData.worldRoot.entityRoot,
             spawnWorldPosition,
         );
+        enemyNode.active = true;
+        return enemyNode;
     }
 
     /** 等待下一帧 */
