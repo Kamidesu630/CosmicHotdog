@@ -156,8 +156,9 @@ export class RectSkillIndicator extends BaseWindow {
         if (!this.enableProgress) {
             return;
         }
+        const currentMaskWidth = this.getBgWidth() * this._progress;
         const currentMaskHeight = this.getBgHeight() * this._progress;
-        this._maskTransform.setContentSize(this.getBgWidth(), currentMaskHeight);
+        this._maskTransform.setContentSize(currentMaskWidth, currentMaskHeight);
     }
 
     /** 获取背景宽度 */
