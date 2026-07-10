@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -10,6 +10,12 @@ const { ccclass, property } = _decorator;
 
 /** 敌方矩形指示器对象池键 */
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
+/** 波纹齐射触发特效对象池键 */
+const WAVE_BARRAGE_CAST_EFFECT_POOL_KEY = 'waveBarrageCastEffect';
+/** 波纹齐射触发特效预热数量 */
+const WAVE_BARRAGE_CAST_EFFECT_WARM_COUNT = 8;
+/** 波纹齐射触发特效对象池最大容量 */
+const WAVE_BARRAGE_CAST_EFFECT_MAX_COUNT = 8;
 
 /** 波纹齐射技能组件 */
 @ccclass('WaveBarrage')
@@ -56,6 +62,13 @@ export class WaveBarrage extends BaseEnemySkill {
         tooltip: '技能触发时对矩形范围内目标造成的单次伤害',
     })
     public configDamage: number = 100;
+
+    /** 触发技能特效预制体 */
+    @property({
+        type: Prefab,
+        displayName: '技能释放特效',
+    })
+    public configCastEffectPrefab: Prefab | null = null;
 
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
@@ -110,6 +123,7 @@ export class WaveBarrage extends BaseEnemySkill {
 
     public initUI(data?: unknown) {
         super.initUI(data);
+        this.ensureCastEffectPoolRegistered();
     }
 
     /** 当前是否处于技能流程中 */
@@ -173,6 +187,7 @@ export class WaveBarrage extends BaseEnemySkill {
         this.configBarrageWidth = previewComponent.configBarrageWidth;
         this.configEdgeRadius = previewComponent.configEdgeRadius;
         this.configDamage = previewComponent.configDamage;
+        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -282,6 +297,7 @@ export class WaveBarrage extends BaseEnemySkill {
         this._hitUnitIdSet.clear();
         for (let i = 0; i < this._barrageDirectionList.length; i++) {
             this.buildIndicatorAnchorWorldPosition(this._barrageDirectionList[i], this._indicatorAnchorWorldPosition);
+            void this.playCastEffect(this._indicatorAnchorWorldPosition, this._barrageDirectionList[i]);
             const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(
                 this._indicatorAnchorWorldPosition,
                 unitRuntime.campId,
@@ -401,6 +417,57 @@ export class WaveBarrage extends BaseEnemySkill {
         );
     }
 
+    /** 确保触发特效对象池已注册 */
+    private ensureCastEffectPoolRegistered() {
+        const effectPrefab = this.configCastEffectPrefab;
+        if (effectPrefab === null) {
+            return;
+        }
+        app.objectPoolManager.registerConfig(
+            WAVE_BARRAGE_CAST_EFFECT_POOL_KEY,
+            effectPrefab,
+            WAVE_BARRAGE_CAST_EFFECT_WARM_COUNT,
+            WAVE_BARRAGE_CAST_EFFECT_MAX_COUNT,
+        );
+    }
+
+    /** 播放单条波纹的触发特效 */
+    private async playCastEffect(worldPosition: Vec3, direction: Vec3) {
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            WAVE_BARRAGE_CAST_EFFECT_POOL_KEY,
+            undefined,
+            app.combatData.worldRoot.mapRoot,
+            worldPosition,
+        );
+        effectNode.active = true;
+        effectNode.setScale(1, 1, 1);
+        effectNode.angle = this.buildCastEffectAngle(direction);
+        this.playCastEffectAnimation(effectNode);
+    }
+
+    /** 播放特效根节点默认动画并在结束后回收 */
+    private playCastEffectAnimation(effectNode: Node) {
+        const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error(`[${WaveBarrage.SKILL_NAME}] 触发特效根节点缺少 Animation 组件: node=${effectNode.name}`);
+        }
+        if (animation.defaultClip === null) {
+            throw new Error(`[${WaveBarrage.SKILL_NAME}] 触发特效根节点缺少默认动画: node=${effectNode.name}`);
+        }
+        const onFinished = () => {
+            animation.off(Animation.EventType.FINISHED, onFinished, this);
+            app.objectPoolManager.recycle(WAVE_BARRAGE_CAST_EFFECT_POOL_KEY, effectNode);
+        };
+        animation.off(Animation.EventType.FINISHED, onFinished, this);
+        animation.on(Animation.EventType.FINISHED, onFinished, this);
+        animation.play();
+    }
+
+    /** 计算特效朝向角度 */
+    private buildCastEffectAngle(direction: Vec3) {
+        return Math.atan2(direction.y, direction.x) * 180 / Math.PI - 90;
+    }
+
     /** 读取当前反应时长 */
     private readCurrentReactionDuration(reactionSeconds?: number) {
         return super.readReactionDuration(WaveBarrage.SKILL_NAME, reactionSeconds);
@@ -430,6 +497,9 @@ export class WaveBarrage extends BaseEnemySkill {
         }
         if (this.configDamage <= 0) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
+        }
+        if (this.configCastEffectPrefab === null) {
+            throw new Error(`[${WaveBarrage.SKILL_NAME}] 技能释放特效预制体不能为空`);
         }
     }
 

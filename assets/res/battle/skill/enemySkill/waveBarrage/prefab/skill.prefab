@@ -111,6 +111,10 @@
     "configBarrageWidth": 100,
     "configEdgeRadius": 100,
     "configDamage": 100,
+    "configCastEffectPrefab": {
+      "__uuid__": "143b2fe3-5498-4842-aac2-92fb57509f16",
+      "__expectedType__": "cc.Prefab"
+    },
     "_id": ""
   },
   {
