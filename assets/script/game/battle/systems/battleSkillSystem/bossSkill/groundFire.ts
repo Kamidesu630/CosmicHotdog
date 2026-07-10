@@ -2,30 +2,16 @@ import { _decorator, CCFloat, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { UnitController } from '../../../../entity/unit/unitController';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
+import { GroundFireDetachedRunner, GroundFireInstanceRuntime } from './groundFireDetachedRunner';
 
 const { ccclass, property } = _decorator;
 
 /** 敌方圆形指示器对象池键 */
 const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
-
-/** 地火实例运行时 */
-interface GroundFireInstanceRuntime {
-    /** 地火中心世界坐标 */
-    centerWorldPosition: Vec3;
-    /** 剩余反应时间 */
-    reactionRemaining: number;
-    /** 总反应时间 */
-    reactionTotalDuration: number;
-    /** 指示器节点 */
-    indicatorNode: Node | null;
-    /** 指示器脚本 */
-    indicatorView: CircularSkillIndicator | null;
-    /** 是否已经进入回收流程 */
-    isDisposed: boolean;
-}
 
 /** 地火技能组件 */
 @ccclass('GroundFire')
@@ -165,6 +151,19 @@ export class GroundFire extends BaseEnemySkill {
         this.finalizeSkill(false);
     }
 
+    /** 施法单位死亡时停止继续生成，保留已生成地火继续运行 */
+    public onCasterDeath() {
+        if (!this._isCasting) {
+            return;
+        }
+        this._isSpawnStopped = true;
+        this._durationRemaining = 0;
+        this._spawnIntervalRemaining = 0;
+        this._lockedTargetNode = null;
+        this.detachGroundFireInstancesOnCasterDeath();
+        this.finalizeSkill(false);
+    }
+
     /** 从预览组件同步配置 */
     public copyConfigFrom(previewComponent: BaseEnemySkill) {
         if (!(previewComponent instanceof GroundFire)) {
@@ -272,6 +271,7 @@ export class GroundFire extends BaseEnemySkill {
             indicatorNode: null,
             indicatorView: null,
             isDisposed: false,
+            isDetachedRunning: false,
         };
         this._groundFireInstanceList.push(fireInstance);
         void this.showGroundFireIndicator(fireInstance);
@@ -329,7 +329,11 @@ export class GroundFire extends BaseEnemySkill {
             app.combatData.worldRoot.mapRoot,
             fireInstance.centerWorldPosition,
         );
-        if (!this._isCasting || fireInstance.isDisposed) {
+        if (fireInstance.isDisposed) {
+            app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, indicatorNode);
+            return;
+        }
+        if (!this._isCasting && !fireInstance.isDetachedRunning) {
             app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
@@ -378,6 +382,7 @@ export class GroundFire extends BaseEnemySkill {
     /** 回收单个地火实例 */
     private disposeGroundFireInstance(fireInstance: GroundFireInstanceRuntime) {
         fireInstance.isDisposed = true;
+        fireInstance.isDetachedRunning = false;
         if (fireInstance.indicatorNode === null) {
             return;
         }
@@ -422,6 +427,33 @@ export class GroundFire extends BaseEnemySkill {
             this._finishResolver = null;
             finishResolver(this._isCompleted);
         }
+    }
+
+    /** 施法单位死亡时转移已生成地火实例 */
+    private detachGroundFireInstancesOnCasterDeath() {
+        if (this._groundFireInstanceList.length <= 0) {
+            return;
+        }
+        /** 脱离施法者后的地火运行节点 */
+        const detachedRunnerNode = new Node('groundFireDetachedRunner');
+        app.combatData.worldRoot.mapRoot.addChild(detachedRunnerNode);
+        /** 脱离施法者后的地火运行脚本 */
+        const detachedRunner = detachedRunnerNode.addComponent(GroundFireDetachedRunner);
+        /** 已生成地火实例列表 */
+        const detachedInstanceList: GroundFireInstanceRuntime[] = [];
+        for (let i = 0; i < this._groundFireInstanceList.length; i++) {
+            const fireInstance = this._groundFireInstanceList[i];
+            fireInstance.isDetachedRunning = true;
+            detachedInstanceList.push(fireInstance);
+        }
+        detachedRunner.initDetachedRuntime(
+            detachedInstanceList,
+            this.configRadius,
+            this._damageEffectList,
+            this.buildDetachedEffectContext(detachedRunnerNode),
+            this.readDetachedCampId(),
+        );
+        this._groundFireInstanceList.length = 0;
     }
 
     /** 构建伤害效果缓存 */
@@ -474,6 +506,24 @@ export class GroundFire extends BaseEnemySkill {
             throw new Error(`[${GroundFire.SKILL_NAME}] 当前 Boss 未注册到单位系统: node=${this.node.name}`);
         }
         return unitRuntime as BattleUnitRuntime;
+    }
+
+    /** 构建脱离施法者后的效果上下文 */
+    private buildDetachedEffectContext(casterNode: Node) {
+        return {
+            sourceType: 'bossSkill',
+            sourceId: this.configSkillId | 0,
+            casterNode: casterNode,
+        } as EffectApplyContext;
+    }
+
+    /** 读取脱离施法者后的阵营编号 */
+    private readDetachedCampId() {
+        const unitController = this.node.getComponent(UnitController);
+        if (unitController === null) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 当前节点缺少 UnitController，无法读取脱离后的阵营编号: node=${this.node.name}`);
+        }
+        return unitController.campId;
     }
 
     /** 判断是否还能读取锁定目标坐标 */

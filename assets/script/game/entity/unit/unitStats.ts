@@ -196,7 +196,7 @@ export class UnitStats extends BattleAttributeStats {
         /** 当前节点上的敌方技能组件列表 */
         const enemySkillComponentList = this.node.getComponents(BaseEnemySkill);
         for (let i = 0; i < enemySkillComponentList.length; i++) {
-            enemySkillComponentList[i].cancelSkill();
+            enemySkillComponentList[i].onCasterDeath();
         }
     }
 

@@ -111,6 +111,11 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 取消当前技能 */
     public abstract cancelSkill(): void;
 
+    /** 施法单位死亡时的技能处理 */
+    public onCasterDeath() {
+        this.cancelSkill();
+    }
+
     /** 从预览组件同步配置 */
     public abstract copyConfigFrom(previewComponent: BaseEnemySkill): void;
 
