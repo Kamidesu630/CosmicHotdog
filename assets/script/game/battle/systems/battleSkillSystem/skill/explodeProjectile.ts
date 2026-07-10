@@ -97,7 +97,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         this.configAffectedAttrIdList = [1001, 1013];
         this.configAffectedEntryIdList = [1];
         this.configCooldownByLevel = [20];
-        this.configDamageByLevel = [1000];
+        this.configDamageByLevel = [5000];
         this.configIndicatorShape = 'rect' as never;
         this.configIndicatorRectLength = this.configFlyDistance;
         this.configIndicatorRectWidth = this.configTouchHitRadius * 2;

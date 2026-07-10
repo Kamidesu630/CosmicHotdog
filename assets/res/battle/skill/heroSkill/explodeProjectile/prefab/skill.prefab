@@ -111,7 +111,7 @@
       20
     ],
     "configDamageByLevel": [
-      5000
+      1000
     ],
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": true,
@@ -121,7 +121,7 @@
     "configProjectileFlyDuration": 1,
     "configIndicatorShape": "rect",
     "configIndicatorRectLength": 900,
-    "configIndicatorRectWidth": 50,
+    "configIndicatorRectWidth": 100,
     "configIndicatorCircleRadius": 250,
     "configProjectilePrefab": {
       "__uuid__": "1b0fb996-4272-462c-9c70-b8195d17c6a4",
@@ -134,7 +134,7 @@
     "configFlyDistance": 900,
     "configFlySpeed": 750,
     "configExplosionRadius": 250,
-    "configTouchHitRadius": 50,
+    "configTouchHitRadius": 100,
     "_id": ""
   },
   {
