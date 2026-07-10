@@ -243,7 +243,7 @@ export class BattleCommon extends BaseWindow {
         this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
         app.combatData.isBossArenaActive = false;
         this.clearBossArenaWarning();
-        this.clearAllBossHpBar();
+        this.clearAllBossHpBar(true);
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -454,10 +454,13 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 清理全部 Boss 血条 */
-    private clearAllBossHpBar() {
+    private clearAllBossHpBar(isDestroyingHud: boolean = false) {
         const bossHpBarList = Array.from(this._bossHpBarMap.values());
         this._bossHpBarMap.clear();
         this._bossHpLoadingSet.clear();
+        if (isDestroyingHud) {
+            return;
+        }
         for (let i = 0; i < bossHpBarList.length; i++) {
             bossHpBarList[i].recycleSelf();
         }

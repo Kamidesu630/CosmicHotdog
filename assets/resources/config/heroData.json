@@ -9,7 +9,7 @@
     "baseCritDamage": 50,
     "size": 25,
     "speed": 150,
-    "health": 100,
+    "health": 2000,
     "armor": 5,
     "useSkill": [
       3,

@@ -102,7 +102,7 @@
     "useSkill": [
       1
     ],
-    "canBeExecuted": true,
+    "canBeExecuted": false,
     "animation": true
   },
   "6": {
@@ -125,7 +125,7 @@
     "useSkill": [
       6
     ],
-    "canBeExecuted": true,
+    "canBeExecuted": false,
     "animation": true
   },
   "7": {
@@ -148,7 +148,7 @@
     "useSkill": [
       3
     ],
-    "canBeExecuted": true,
+    "canBeExecuted": false,
     "animation": true
   },
   "8": {
@@ -171,7 +171,7 @@
     "useSkill": [
       4
     ],
-    "canBeExecuted": true,
+    "canBeExecuted": false,
     "animation": true
   },
   "9": {
@@ -194,7 +194,7 @@
     "useSkill": [
       5
     ],
-    "canBeExecuted": true,
+    "canBeExecuted": false,
     "animation": true
   }
 }

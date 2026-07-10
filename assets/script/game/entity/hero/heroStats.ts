@@ -152,9 +152,11 @@ export class HeroStats extends BattleAttributeStats {
     /** 同步本局槽位上限 */
     private syncBattleSlotLimit() {
         /** 当前玩家解锁词条槽数量 */
-        const unlockedAttributeSlot = app.userModel.unlockedAttributeSlot;
+        // const unlockedAttributeSlot = app.userModel.unlockedAttributeSlot;
+        const unlockedAttributeSlot = 6;
         /** 当前玩家解锁武器槽数量 */
-        const unlockedWeaponSlot = app.userModel.unlockedWeaponSlot;
+        // const unlockedWeaponSlot = app.userModel.unlockedWeaponSlot;
+        const unlockedWeaponSlot = 5;
         this.entryTypeLimit = Math.max(0, Math.min(this.entryTypeCapacity, unlockedAttributeSlot | 0));
         this.weaponEntryTypeLimit = Math.max(0, Math.min(this.weaponEntryTypeCapacity, unlockedWeaponSlot | 0));
     }

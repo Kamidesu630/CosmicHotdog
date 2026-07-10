@@ -660,7 +660,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
         /** 当前目标运行时 */
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         if (targetRuntime === null) {
-            throw new Error(`[RocketStorm] 火箭风暴目标未注册到单位系统: node=${targetNode.name}`);
+            return;
         }
         this.readUnitWorldPosition(targetRuntime, out);
     }
