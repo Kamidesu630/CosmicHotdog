@@ -1841,6 +1841,8 @@
       "__id__": 0
     },
     "fileId": "e3qyTa7HBGIJphvp8yzFgo",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -3278,6 +3280,8 @@
       "__id__": 0
     },
     "fileId": "65rAJ7MeBGrZD/EVuc36fl",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -3294,7 +3298,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 750,
+      "width": 749.9999999999999,
       "height": 1334
     },
     "_anchorPoint": {
