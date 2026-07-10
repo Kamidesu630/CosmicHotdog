@@ -50,7 +50,7 @@
     "unitType": "boss",
     "speed": 80,
     "attack": 50,
-    "attackRange": 100,
+    "attackRange": 250,
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
@@ -95,9 +95,9 @@
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
-    "health": 2000,
+    "health": 10000,
     "size": 25,
-    "dropPoolId": 1,
+    "dropPoolId": 3,
     "useBulletId": 0,
     "useSkill": [
       1
@@ -106,7 +106,7 @@
     "animation": true
   },
   "6": {
-    "key": "enemy_elites_1",
+    "key": "enemy_elites_2",
     "typeKey": "enemy_elites",
     "name": "黄金僵尸",
     "bundle": "enemy",
@@ -118,9 +118,9 @@
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
-    "health": 2000,
+    "health": 10000,
     "size": 25,
-    "dropPoolId": 1,
+    "dropPoolId": 3,
     "useBulletId": 0,
     "useSkill": [
       6
@@ -129,7 +129,7 @@
     "animation": true
   },
   "7": {
-    "key": "enemy_elites_1",
+    "key": "enemy_elites_3",
     "typeKey": "enemy_elites",
     "name": "黄金僵尸",
     "bundle": "enemy",
@@ -141,9 +141,9 @@
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
-    "health": 2000,
+    "health": 10000,
     "size": 25,
-    "dropPoolId": 1,
+    "dropPoolId": 3,
     "useBulletId": 0,
     "useSkill": [
       3
@@ -152,7 +152,7 @@
     "animation": true
   },
   "8": {
-    "key": "enemy_elites_1",
+    "key": "enemy_elites_4",
     "typeKey": "enemy_elites",
     "name": "黄金僵尸",
     "bundle": "enemy",
@@ -164,9 +164,9 @@
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
-    "health": 2000,
+    "health": 10000,
     "size": 25,
-    "dropPoolId": 1,
+    "dropPoolId": 3,
     "useBulletId": 0,
     "useSkill": [
       4
@@ -175,7 +175,7 @@
     "animation": true
   },
   "9": {
-    "key": "enemy_elites_1",
+    "key": "enemy_elites_5",
     "typeKey": "enemy_elites",
     "name": "黄金僵尸",
     "bundle": "enemy",
@@ -187,9 +187,9 @@
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
-    "health": 2000,
+    "health": 10000,
     "size": 25,
-    "dropPoolId": 1,
+    "dropPoolId": 3,
     "useBulletId": 0,
     "useSkill": [
       5

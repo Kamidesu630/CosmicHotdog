@@ -403,6 +403,6 @@ export class UnitStats extends BattleAttributeStats {
         if(!this._animation){
             this._animation = this.node.getComponent(Animation);
         }
-        this._animation.play('commonHitRed');
+        this._animation.play();
     }
 }

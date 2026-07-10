@@ -12,8 +12,8 @@
       10
     ],
     "duration": [
-      10,
-      10
+      20,
+      20
     ],
     "baseMultiplier": [
       0.7,
@@ -22,28 +22,24 @@
   },
   "2": {
     "stageId": 1,
-    "wave": 3,
+    "wave": 2,
     "startTime": 20,
     "enemyId": [
-      6,
       5,
       1,
       2
     ],
     "count": [
       3,
-      3,
       20,
       10
     ],
     "duration": [
-      10,
-      10,
-      10,
-      10
+      20,
+      20,
+      20
     ],
     "baseMultiplier": [
-      0.7,
       0.7,
       0.7,
       0.7
@@ -51,8 +47,33 @@
   },
   "3": {
     "stageId": 1,
+    "wave": 3,
+    "startTime": 40,
+    "enemyId": [
+      6,
+      1,
+      2
+    ],
+    "count": [
+      3,
+      20,
+      10
+    ],
+    "duration": [
+      20,
+      20,
+      20
+    ],
+    "baseMultiplier": [
+      0.7,
+      0.7,
+      0.7
+    ]
+  },
+  "4": {
+    "stageId": 1,
     "wave": 4,
-    "startTime": 30,
+    "startTime": 60,
     "enemyId": [
       7,
       1,
@@ -64,9 +85,9 @@
       10
     ],
     "duration": [
-      10,
-      10,
-      10
+      20,
+      20,
+      20
     ],
     "baseMultiplier": [
       0.7,
@@ -74,10 +95,10 @@
       0.7
     ]
   },
-  "4": {
+  "5": {
     "stageId": 1,
     "wave": 5,
-    "startTime": 40,
+    "startTime": 80,
     "enemyId": [
       8,
       1,
@@ -89,9 +110,9 @@
       10
     ],
     "duration": [
-      10,
-      10,
-      10
+      20,
+      20,
+      20
     ],
     "baseMultiplier": [
       0.7,
@@ -99,10 +120,10 @@
       0.7
     ]
   },
-  "5": {
+  "6": {
     "stageId": 1,
     "wave": 6,
-    "startTime": 50,
+    "startTime": 100,
     "enemyId": [
       9,
       1,
@@ -114,9 +135,9 @@
       10
     ],
     "duration": [
-      10,
-      10,
-      10
+      20,
+      20,
+      20
     ],
     "baseMultiplier": [
       0.7,
@@ -124,10 +145,10 @@
       0.7
     ]
   },
-  "6": {
+  "7": {
     "stageId": 1,
     "wave": 7,
-    "startTime": 60,
+    "startTime": 120,
     "enemyId": [
       3
     ],
