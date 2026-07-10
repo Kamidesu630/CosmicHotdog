@@ -108,6 +108,10 @@
     "triggeredAnimationDuration": 0.5,
     "configRadius": 500,
     "configDamage": 100,
+    "configCastEffectPrefab": {
+      "__uuid__": "60463bd8-757a-43fe-b2d5-ba8b0de8cd3a",
+      "__expectedType__": "cc.Prefab"
+    },
     "_id": ""
   },
   {

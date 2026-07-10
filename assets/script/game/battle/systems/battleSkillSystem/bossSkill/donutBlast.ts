@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -10,6 +10,12 @@ const { ccclass, property } = _decorator;
 
 /** 敌方圆环指示器对象池键 */
 const ENEMY_RING_INDICATOR_POOL_KEY = 'redRing_1';
+/** 圆环爆破触发特效对象池键 */
+const DONUT_BLAST_CAST_EFFECT_POOL_KEY = 'donutBlastCastEffect';
+/** 圆环爆破触发特效预热数量 */
+const DONUT_BLAST_CAST_EFFECT_WARM_COUNT = 4;
+/** 圆环爆破触发特效对象池最大容量 */
+const DONUT_BLAST_CAST_EFFECT_MAX_COUNT = 4;
 
 /** 圆环爆破技能组件 */
 @ccclass('DonutBlast')
@@ -86,6 +92,7 @@ export class DonutBlast extends BaseEnemySkill {
 
     public initUI(data?: unknown) {
         super.initUI(data);
+        this.ensureCastEffectPoolRegistered();
     }
 
     /** 当前是否处于技能流程中 */
@@ -138,6 +145,7 @@ export class DonutBlast extends BaseEnemySkill {
         this.configInnerRadius = previewComponent.configInnerRadius;
         this.configOuterRadius = previewComponent.configOuterRadius;
         this.configDamage = previewComponent.configDamage;
+        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -189,6 +197,7 @@ export class DonutBlast extends BaseEnemySkill {
         this.startTriggeredStateLock();
         this.hideIndicator();
         this.stopUnitMove();
+        void this.playCastEffect();
         this.executeDonutBlastDamage();
         this.requestFinishSkill(true);
     }
@@ -314,6 +323,65 @@ export class DonutBlast extends BaseEnemySkill {
         };
     }
 
+    /** 确保圆环爆破触发特效对象池已注册 */
+    private ensureCastEffectPoolRegistered() {
+        const effectPrefab = this.configCastEffectPrefab;
+        if (effectPrefab === null) {
+            return;
+        }
+        app.objectPoolManager.registerConfig(
+            DONUT_BLAST_CAST_EFFECT_POOL_KEY,
+            effectPrefab,
+            DONUT_BLAST_CAST_EFFECT_WARM_COUNT,
+            DONUT_BLAST_CAST_EFFECT_MAX_COUNT,
+        );
+    }
+
+    /** 在中心位置播放圆环爆破触发特效 */
+    private async playCastEffect() {
+        this.readCasterWorldPosition(this._casterWorldPosition);
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            DONUT_BLAST_CAST_EFFECT_POOL_KEY,
+            undefined,
+            app.combatData.worldRoot.mapRoot,
+            this._casterWorldPosition,
+        );
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setScale(1, 1, 1);
+        this.resizeCastEffectImage(effectNode);
+        this.playCastEffectAnimation(effectNode);
+    }
+
+    /** 按外圈直径调整圆环爆破特效图片尺寸 */
+    private resizeCastEffectImage(effectNode: Node) {
+        /** 圆环爆破特效图片节点 */
+        const imageNode = effectNode.getChildByName('img');
+        /** 圆环爆破特效图片尺寸组件 */
+        const imageTransform = imageNode.getComponent(UITransform);
+        /** 圆环爆破外圈直径 */
+        const diameter = this.configOuterRadius * 2;
+        imageTransform.setContentSize(diameter, diameter);
+    }
+
+    /** 播放圆环爆破触发特效根节点默认动画并在结束后回收 */
+    private playCastEffectAnimation(effectNode: Node) {
+        const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error(`[${DonutBlast.SKILL_NAME}] 触发特效根节点缺少 Animation 组件: node=${effectNode.name}`);
+        }
+        if (animation.defaultClip === null) {
+            throw new Error(`[${DonutBlast.SKILL_NAME}] 触发特效根节点缺少默认动画: node=${effectNode.name}`);
+        }
+        const onFinished = () => {
+            animation.off(Animation.EventType.FINISHED, onFinished, this);
+            app.objectPoolManager.recycle(DONUT_BLAST_CAST_EFFECT_POOL_KEY, effectNode);
+        };
+        animation.off(Animation.EventType.FINISHED, onFinished, this);
+        animation.on(Animation.EventType.FINISHED, onFinished, this);
+        animation.play();
+    }
+
     /** 读取当前反应时长 */
     private readCurrentReactionDuration(reactionSeconds?: number) {
         return super.readReactionDuration(DonutBlast.SKILL_NAME, reactionSeconds);
@@ -333,6 +401,9 @@ export class DonutBlast extends BaseEnemySkill {
         }
         if (this.configDamage <= 0) {
             throw new Error(`[${DonutBlast.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
+        }
+        if (this.configCastEffectPrefab === null) {
+            throw new Error(`[${DonutBlast.SKILL_NAME}] 技能释放特效预制体不能为空`);
         }
     }
 

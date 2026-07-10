@@ -107,8 +107,8 @@
     "triggeredAnimationName": "attack",
     "triggeredAnimationDuration": 0.5,
     "configDurationSeconds": 6,
-    "configSpawnIntervalSeconds": 1,
-    "configRadius": 125,
+    "configSpawnIntervalSeconds": 0.4,
+    "configRadius": 100,
     "configDamage": 25,
     "configCastEffectPrefab": {
       "__uuid__": "5792b7a8-8360-4009-a83e-be8d73003bd1",

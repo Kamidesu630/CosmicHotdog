@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -12,6 +12,12 @@ const { ccclass, property } = _decorator;
 
 /** 敌方圆形指示器对象池键 */
 const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
+/** 地火触发特效对象池键 */
+const GROUND_FIRE_CAST_EFFECT_POOL_KEY = 'groundFireCastEffect';
+/** 地火触发特效预热数量 */
+const GROUND_FIRE_CAST_EFFECT_WARM_COUNT = 8;
+/** 地火触发特效对象池最大容量 */
+const GROUND_FIRE_CAST_EFFECT_MAX_COUNT = 8;
 
 /** 地火技能组件 */
 @ccclass('GroundFire')
@@ -108,6 +114,7 @@ export class GroundFire extends BaseEnemySkill {
 
     public initUI(data?: unknown) {
         super.initUI(data);
+        this.ensureCastEffectPoolRegistered();
     }
 
     /** 当前是否处于技能流程中 */
@@ -180,6 +187,7 @@ export class GroundFire extends BaseEnemySkill {
         this.configSpawnIntervalSeconds = previewComponent.configSpawnIntervalSeconds;
         this.configRadius = previewComponent.configRadius;
         this.configDamage = previewComponent.configDamage;
+        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -248,6 +256,7 @@ export class GroundFire extends BaseEnemySkill {
                 continue;
             }
             fireInstance.reactionRemaining = 0;
+            void this.playCastEffect(fireInstance.centerWorldPosition);
             this.executeGroundFireDamage(fireInstance);
             this.disposeGroundFireInstance(fireInstance);
             this._groundFireInstanceList.splice(i, 1);
@@ -459,6 +468,7 @@ export class GroundFire extends BaseEnemySkill {
             this._damageEffectList,
             this.buildDetachedEffectContext(detachedRunnerNode),
             this.readDetachedCampId(),
+            this.configCastEffectPrefab,
         );
         this._groundFireInstanceList.length = 0;
     }
@@ -484,6 +494,52 @@ export class GroundFire extends BaseEnemySkill {
         };
     }
 
+    /** 确保地火触发特效对象池已注册 */
+    private ensureCastEffectPoolRegistered() {
+        const effectPrefab = this.configCastEffectPrefab;
+        if (effectPrefab === null) {
+            return;
+        }
+        app.objectPoolManager.registerConfig(
+            GROUND_FIRE_CAST_EFFECT_POOL_KEY,
+            effectPrefab,
+            GROUND_FIRE_CAST_EFFECT_WARM_COUNT,
+            GROUND_FIRE_CAST_EFFECT_MAX_COUNT,
+        );
+    }
+
+    /** 在地火爆发位置播放触发特效 */
+    private async playCastEffect(worldPosition: Vec3) {
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            GROUND_FIRE_CAST_EFFECT_POOL_KEY,
+            undefined,
+            app.combatData.worldRoot.mapRoot,
+            worldPosition,
+        );
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setScale(1, 1, 1);
+        this.playCastEffectAnimation(effectNode);
+    }
+
+    /** 播放地火触发特效根节点默认动画并在结束后回收 */
+    private playCastEffectAnimation(effectNode: Node) {
+        const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 触发特效根节点缺少 Animation 组件: node=${effectNode.name}`);
+        }
+        if (animation.defaultClip === null) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 触发特效根节点缺少默认动画: node=${effectNode.name}`);
+        }
+        const onFinished = () => {
+            animation.off(Animation.EventType.FINISHED, onFinished, this);
+            app.objectPoolManager.recycle(GROUND_FIRE_CAST_EFFECT_POOL_KEY, effectNode);
+        };
+        animation.off(Animation.EventType.FINISHED, onFinished, this);
+        animation.on(Animation.EventType.FINISHED, onFinished, this);
+        animation.play();
+    }
+
     /** 读取当前单个地火的反应时长 */
     private readCurrentReactionDuration(reactionSeconds?: number) {
         return super.readReactionDuration(GroundFire.SKILL_NAME, reactionSeconds);
@@ -503,6 +559,9 @@ export class GroundFire extends BaseEnemySkill {
         }
         if (this.configDamage <= 0) {
             throw new Error(`[${GroundFire.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
+        }
+        if (this.configCastEffectPrefab === null) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 技能释放特效预制体不能为空`);
         }
     }
 
