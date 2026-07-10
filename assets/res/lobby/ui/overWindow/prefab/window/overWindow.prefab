@@ -1652,6 +1652,8 @@
       "__id__": 0
     },
     "fileId": "e5hmWDsI1P9qjAFVpQHCAL",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -6126,7 +6128,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "fb0912f7-f129-47b5-bf37-49875974f0e7@f9941",
+      "__uuid__": "d86f8359-12d6-46db-b4ea-ba199e954033@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -6806,7 +6808,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "fb0912f7-f129-47b5-bf37-49875974f0e7@f9941",
+      "__uuid__": "d86f8359-12d6-46db-b4ea-ba199e954033@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
