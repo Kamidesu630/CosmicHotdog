@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "7205e530-8e5f-47fd-9aff-0bf19a189783",
+  "uuid": "9f3c6ec1-069a-47a5-aed6-bd838c1bc8e6",
   "files": [
     ".jpg",
     ".json"
@@ -10,14 +10,14 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "7205e530-8e5f-47fd-9aff-0bf19a189783@6c48a",
+      "uuid": "9f3c6ec1-069a-47a5-aed6-bd838c1bc8e6@6c48a",
       "displayName": "img_victory_bg",
       "id": "6c48a",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
-        "imageUuidOrDatabaseUri": "7205e530-8e5f-47fd-9aff-0bf19a189783",
+        "imageUuidOrDatabaseUri": "9f3c6ec1-069a-47a5-aed6-bd838c1bc8e6",
         "isUuid": true,
         "visible": false,
         "minfilter": "linear",
@@ -34,7 +34,7 @@
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "7205e530-8e5f-47fd-9aff-0bf19a189783@f9941",
+      "uuid": "9f3c6ec1-069a-47a5-aed6-bd838c1bc8e6@f9941",
       "displayName": "img_victory_bg",
       "id": "f9941",
       "name": "spriteFrame",
@@ -113,7 +113,7 @@
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "7205e530-8e5f-47fd-9aff-0bf19a189783@6c48a",
+        "imageUuidOrDatabaseUri": "9f3c6ec1-069a-47a5-aed6-bd838c1bc8e6@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -129,6 +129,6 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": false,
-    "redirect": "7205e530-8e5f-47fd-9aff-0bf19a189783@6c48a"
+    "redirect": "9f3c6ec1-069a-47a5-aed6-bd838c1bc8e6@6c48a"
   }
 }
