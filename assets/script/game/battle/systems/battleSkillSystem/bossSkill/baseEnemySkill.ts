@@ -1,4 +1,5 @@
 import { _decorator, CCFloat, Node } from 'cc';
+import app from '../../../../../app';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
 
@@ -127,6 +128,9 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 推进技能冷却 */
     protected update(dt: number) {
+        if (this.shouldPauseSkillUpdate()) {
+            return;
+        }
         if (dt <= 0) {
             return;
         }
@@ -293,5 +297,10 @@ export abstract class BaseEnemySkill extends BaseWindow {
             throw new Error(`[${this.constructor.name}] UnitController 缺少 unitMove，无法停止常规追击`);
         }
         this._unitController.unitMove.stop();
+    }
+
+    /** 当前是否应暂停技能流程推进 */
+    protected shouldPauseSkillUpdate() {
+        return !app.commonModel.gameStatus;
     }
 }

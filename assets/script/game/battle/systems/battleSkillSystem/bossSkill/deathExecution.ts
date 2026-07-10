@@ -109,7 +109,7 @@ export class DeathExecution extends BaseEnemySkill {
         if (!this._isCasting) {
             return;
         }
-        if (!app.commonModel.gameStatus) {
+        if (this.shouldPauseSkillUpdate()) {
             return;
         }
         if (!this.node.active) {

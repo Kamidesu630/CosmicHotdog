@@ -182,6 +182,9 @@ export class GroundFire extends BaseEnemySkill {
         if (!this._isCasting) {
             return;
         }
+        if (this.shouldPauseSkillUpdate()) {
+            return;
+        }
         if (!this.node.active) {
             this.finalizeSkill(false);
             return;
