@@ -163,6 +163,7 @@ export class LinearSkillIndicator extends BaseWindow {
         this.views['arrow_1'] = null;
         this.views['mask'] = null;
         this.views['bar'] = null;
+        this.views['mask_1'] = null;
 
         this.views['light_1'] = null;
         this.views['light_2'] = null;
