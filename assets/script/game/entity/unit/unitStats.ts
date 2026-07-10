@@ -2,6 +2,7 @@ import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DropItemInitData } from '../../battle/common/dropItem';
+import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import type { UnitController } from './unitController';
@@ -141,6 +142,7 @@ export class UnitStats extends BattleAttributeStats {
         if (this.shouldRecordEnemyTask()) {
             app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
         }
+        this.cancelActiveEnemySkills();
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.spawnDeathDrops();
         this.unitController.die();
@@ -187,6 +189,15 @@ export class UnitStats extends BattleAttributeStats {
             return;
         }
         void app.combatData.commonBattleHUD.showBossHp(this);
+    }
+
+    /** 取消当前节点上仍在执行的敌方技能 */
+    private cancelActiveEnemySkills() {
+        /** 当前节点上的敌方技能组件列表 */
+        const enemySkillComponentList = this.node.getComponents(BaseEnemySkill);
+        for (let i = 0; i < enemySkillComponentList.length; i++) {
+            enemySkillComponentList[i].cancelSkill();
+        }
     }
 
     /** 生成死亡掉落 */
