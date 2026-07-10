@@ -144,6 +144,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
+        app.notification.on(AppEventType.HERO_BATTLE_UI_READY_EVENT, this.refreshHeroBattleUI, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
         app.notification.on(AppEventType.UPDATE_HP_LOW_EVENT, this.playOrCloseHitFlashRed, this);
@@ -155,9 +156,7 @@ export class BattleCommon extends BaseWindow {
         this.bindClickEvent(this.views['Button'], this.victory,true);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
-            this._skillPanel.init();
-            this.refreshEntryStatusIconList();
-            void this.refreshWeaponIconList();
+            this.refreshHeroBattleUI();
         }
         this._goldPanel.init();
         this.updateGold();
@@ -203,6 +202,13 @@ export class BattleCommon extends BaseWindow {
         this._statusIconList.refreshStatusIconList(heroStats);
     }
 
+    /** 英雄战斗 UI 数据就绪后统一刷新 HUD */
+    private refreshHeroBattleUI() {
+        this._skillPanel.init();
+        this.refreshEntryStatusIconList();
+        void this.refreshWeaponIconList();
+    }
+
     /** 更新金币 */
     public updateGold() {
         this._goldPanel.updateGold();
@@ -233,6 +239,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.off(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         app.notification.off(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
+        app.notification.off(AppEventType.HERO_BATTLE_UI_READY_EVENT, this.refreshHeroBattleUI, this);
         app.notification.off(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
         app.notification.off(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.off(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);

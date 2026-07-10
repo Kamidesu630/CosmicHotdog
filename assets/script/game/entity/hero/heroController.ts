@@ -120,7 +120,9 @@ export class HeroController extends BaseWindow {
         app.combatData.heroData.effectNode = this.views['effect'];
         app.combatData.heroData.effectMount = this.views['effectMount'];
         this.syncCurrentSkillListFromTemplate();
-        this.registerHeroSkill();
+        this.registerHeroSkill(false);
+        /** 英雄战斗 UI 相关数据已就绪后，统一通知 HUD 刷新技能栏、武器栏和属性栏 */
+        app.notification.emit(AppEventType.HERO_BATTLE_UI_READY_EVENT);
     }
 
     /** 注册英雄单位 */
@@ -139,7 +141,7 @@ export class HeroController extends BaseWindow {
     }
 
     /** 注册英雄持有的手动技能来源 */
-    private registerHeroSkill() {
+    private registerHeroSkill(needEmitEvent: boolean = true) {
         this._registeredSkillIdList.length = 0;
         const useSkillList = this.readCurrentSkillList();
         for (let i = 0; i < useSkillList.length; i++) {
@@ -160,7 +162,9 @@ export class HeroController extends BaseWindow {
             }
             this._registeredSkillIdList.push(skillId);
         }
-        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+        if (needEmitEvent) {
+            app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+        }
     }
 
     /** 用英雄模板技能列表同步当前持有技能列表 */

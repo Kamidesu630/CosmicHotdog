@@ -50,7 +50,7 @@
     "unitType": "boss",
     "speed": 80,
     "attack": 50,
-    "attackRange": 250,
+    "attackRange": 100,
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
