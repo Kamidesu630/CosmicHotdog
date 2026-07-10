@@ -367,9 +367,14 @@ export class HeroController extends BaseWindow {
 
     protected onDestroy(): void {
         for (let i = 0; i < this._registeredSkillIdList.length; i++) {
+            /** 当前待反注册技能编号 */
             const skillId = this._registeredSkillIdList[i];
+            if (!app.combatData.battleSkillSystem.hasRegisteredSkillById(this.node, skillId)) {
+                continue;
+            }
             app.combatData.battleSkillSystem.unregisterSkillById(this.node, skillId);
         }
+        this._registeredSkillIdList.length = 0;
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
     }
 

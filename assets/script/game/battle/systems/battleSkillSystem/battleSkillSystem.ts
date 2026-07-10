@@ -159,6 +159,11 @@ export class BattleSkillSystem extends BaseWindow {
         this._skillRecordMap.delete(sourceKey);
     }
 
+    /** 判断技能是否仍处于已注册状态 */
+    public hasRegisteredSkillById(casterNode: Node, skillId: number) {
+        return this._skillRecordMap.has(this.buildSourceKey(casterNode, skillId));
+    }
+
     /** 设置技能等级 */
     public setSkillLevel(casterNode: Node, skillId: number, skillLevel: number) {
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
@@ -332,9 +337,6 @@ export class BattleSkillSystem extends BaseWindow {
                 record.skillConfig.onSkillSourceUnregistered(skillSource);
             }
             record.skillConfig.cancelAllSkillWaitTask();
-            if (record.configNode.isValid) {
-                record.configNode.destroy();
-            }
         }
         this._skillRecordMap.clear();
     }

@@ -1,6 +1,7 @@
 import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 const { ccclass } = _decorator;
 
@@ -26,6 +27,8 @@ export class SettingWindow extends BaseWindow {
         this.views['musicBtn'] = null;
         this.views['soundBtn'] = null;
         this.views['vibrationBtn'] = null;
+        this.views['home'] = null;
+        this.views['retry'] = null;
     }
 
     public initUI(data?: SettingWindowInitData): void {
@@ -37,6 +40,7 @@ export class SettingWindow extends BaseWindow {
     public addListener() {
         this.bindClickEvent(this.views['closeWindow'], this.closeWindow);
         this.initSetting();
+        this.initActionButtons();
     }
 
     /** 初始化窗口状态 */
@@ -66,6 +70,20 @@ export class SettingWindow extends BaseWindow {
         this.bindClickEvent(vibration, this.vibrationControl);
     }
 
+    /** 初始化局内操作按钮 */
+    private initActionButtons() {
+        /** 是否为局内打开设置 */
+        const isBattleSource = this._source === 'battle';
+        this.views['home'].active = isBattleSource;
+        this.views['retry'].active = isBattleSource;
+        if (!isBattleSource) {
+            return;
+        }
+
+        this.bindClickEvent(this.views['home'], this.onClickHome);
+        this.bindClickEvent(this.views['retry'], this.onClickRetry);
+    }
+
     /**关闭设置窗口*/
     public closeWindow() {
         if (this._resumeGameOnClose) {
@@ -93,6 +111,18 @@ export class SettingWindow extends BaseWindow {
         app.userModel.isVibration = !app.userModel.isVibration;
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         console.log(`[SettingWindow] 震动控制: ${app.userModel.isVibration}`);
+    }
+
+    /** 点击返回启动界面 */
+    private onClickHome() {
+        this.closeSelf();
+        app.notification.emit(AppEventType.GAME_INIT_GAME);
+    }
+
+    /** 点击重试当前关卡 */
+    private onClickRetry() {
+        this.closeSelf();
+        app.notification.emit(AppEventType.GAME_RESTART_EVENT);
     }
 
     /**设置按钮状态*/
