@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Vec3 } from 'cc';
+import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -40,6 +40,13 @@ export class DonutBlast extends BaseEnemySkill {
         tooltip: '技能触发时对圆环有效区域内目标造成的单次伤害',
     })
     public configDamage: number = 100;
+
+    /** 触发技能特效预制体 */
+    @property({
+        type: Prefab,
+        displayName: '技能释放特效',
+    })
+    public configCastEffectPrefab: Prefab | null = null;
 
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;

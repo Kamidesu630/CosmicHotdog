@@ -109,6 +109,10 @@
     "configInnerRadius": 200,
     "configOuterRadius": 600,
     "configDamage": 100,
+    "configCastEffectPrefab": {
+      "__uuid__": "f56b538a-52a4-413e-9c5c-f3b243d1e6ab",
+      "__expectedType__": "cc.Prefab"
+    },
     "_id": ""
   },
   {

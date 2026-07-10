@@ -110,6 +110,10 @@
     "configSpawnIntervalSeconds": 1,
     "configRadius": 125,
     "configDamage": 25,
+    "configCastEffectPrefab": {
+      "__uuid__": "5792b7a8-8360-4009-a83e-be8d73003bd1",
+      "__expectedType__": "cc.Prefab"
+    },
     "_id": ""
   },
   {
