@@ -105,7 +105,7 @@
     "castAnimationName": "idle",
     "enableTriggeredAnimationName": true,
     "triggeredAnimationName": "attack",
-    "triggeredAnimationDuration": 6,
+    "triggeredAnimationDuration": 0.5,
     "configDurationSeconds": 6,
     "configSpawnIntervalSeconds": 0.5,
     "configRadius": 100,
