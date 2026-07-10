@@ -147,7 +147,6 @@ export class WaveBarrage extends BaseEnemySkill {
         this.buildDamageEffectList();
         this.buildEffectContext();
         this.lockSkillState();
-        this.consumeCooldown();
         this.playCastStageAnimation();
         void this.showIndicators();
         return new Promise<boolean>((resolve) => {
@@ -317,6 +316,7 @@ export class WaveBarrage extends BaseEnemySkill {
     private finalizeSkill(isCompleted: boolean) {
         this.hideIndicators();
         this.unlockSkillState();
+        this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
         this._isCasting = false;
         this._hasTriggeredEffect = false;

@@ -79,7 +79,6 @@ export class DeathExecution extends BaseEnemySkill {
         this._isCompleted = false;
         this.resetTriggeredFinishState();
         this.lockSkillState();
-        this.consumeCooldown();
         this.onCastStarted();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;
@@ -160,6 +159,7 @@ export class DeathExecution extends BaseEnemySkill {
     private finalizeSkill(isCompleted: boolean) {
         this.onCastFinished(isCompleted);
         this.unlockSkillState();
+        this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
         this._isCasting = false;
         this._targetNode = null;

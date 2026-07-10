@@ -165,6 +165,14 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this._cooldownRemaining = this.configCooldownSeconds;
     }
 
+    /** 技能成功完成后消耗一次冷却 */
+    protected consumeCooldownOnCompleted(isCompleted: boolean) {
+        if (!isCompleted) {
+            return;
+        }
+        this.consumeCooldown();
+    }
+
     /** 重置技能冷却状态 */
     protected resetCooldownState() {
         this._cooldownRemaining = 0;

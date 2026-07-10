@@ -135,7 +135,6 @@ export class GroundFire extends BaseEnemySkill {
         this.buildDamageEffectList();
         this.buildEffectContext();
         this.lockSkillState();
-        this.consumeCooldown();
         this.playCastStageAnimation();
         this.trySpawnGroundFireAtLockedTarget(reactionSeconds);
         return new Promise<boolean>((resolve) => {
@@ -406,6 +405,7 @@ export class GroundFire extends BaseEnemySkill {
         if (!this._isControlReleased) {
             this.unlockSkillState();
         }
+        this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
         this._isCasting = false;
         this._isSpawnStopped = true;

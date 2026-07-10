@@ -96,7 +96,6 @@ export class Shockwave extends BaseEnemySkill {
         this.buildDamageEffectList();
         this.buildEffectContext();
         this.lockSkillState();
-        this.consumeCooldown();
         this.playCastStageAnimation();
         void this.showIndicator();
         return new Promise<boolean>((resolve) => {
@@ -242,6 +241,7 @@ export class Shockwave extends BaseEnemySkill {
     private finalizeSkill(isCompleted: boolean) {
         this.hideIndicator();
         this.unlockSkillState();
+        this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
         this._isCasting = false;
         this._hasTriggeredEffect = false;
