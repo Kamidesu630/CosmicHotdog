@@ -468,9 +468,9 @@ export class BattleCommon extends BaseWindow {
 
     /** 播放 Boss 战转场 */
     public async playBossBattleTransition(bossNode: Node) {
-        app.combatData.isBossArenaActive = true;
         await this.showBossArenaWarning();
         await this._bossBattleTransition.playTransition(bossNode);
+        app.combatData.isBossArenaActive = true;
     }
 
     /** 显示 Boss 战警戒线 */
