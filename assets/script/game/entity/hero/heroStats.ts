@@ -12,6 +12,7 @@ import { BattleAttributeStats } from '../common/battleAttributeStats';
 import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../../cfg/shopUpgradeConfig';
 import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/battleRuleConfig';
 import { HeroController } from './heroController';
+import { BattlePauseReason } from '../../battle/systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
 
@@ -245,7 +246,7 @@ export class HeroStats extends BattleAttributeStats {
             this.nextLevelExp = expGroup.needExp;
         }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
         app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '等级升级奖励');
     }
 
@@ -579,7 +580,7 @@ export class HeroStats extends BattleAttributeStats {
         app.combatData.gameOverReason = GameOverReason.HERO_DEAD;
         const heroController = this.node.getComponent(HeroController);
         heroController.enterDeadState();
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
     }
 
     /** 按 20% 阈值更新低血量事件状态 */

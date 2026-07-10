@@ -2,6 +2,7 @@ import { Animation, Label, Node } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { GameOverReason } from '../../../../model/combatData';
+import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 /** 地图配置 */
 interface MapRow {
@@ -220,7 +221,7 @@ export class TimerPanel {
 
         this._hasTriggeredTimeOut = true;
         app.combatData.gameOverReason = GameOverReason.TIME_OUT;
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
         app.notification.emit(AppEventType.GAME_OVER_EVENT);
     }
 

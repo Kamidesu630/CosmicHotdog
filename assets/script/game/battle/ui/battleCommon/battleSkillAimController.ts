@@ -8,6 +8,7 @@ import {
 import { BaseManualSkillConfig } from '../../systems/battleSkillSystem/skill/baseManualSkillConfig';
 import { CircularSkillIndicator } from '../indicator/circularSkillIndicator';
 import { LinearSkillIndicator } from '../indicator/linearSkillIndicator';
+import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 /** 技能瞄准输入来源 */
 enum BattleSkillAimInputSource {
@@ -162,6 +163,14 @@ export class BattleSkillAimController {
         this._aimingSlotNode = null;
         this._isAimSessionActive = false;
         this._isDraggingAim = false;
+    }
+
+    /** 被高优先级界面打断当前瞄准 */
+    public cancelAimSessionByExternalPause() {
+        if (!this._isAimSessionActive) {
+            return;
+        }
+        this.abortAimState();
     }
 
     /** 解绑单个技能按钮事件 */
@@ -353,7 +362,7 @@ export class BattleSkillAimController {
         this.showAimTouchNode();
         this.resetAimStickToDefault();
         app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, false);
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.SKILL_AIM);
 
         if (this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
             this._isDraggingAim = true;
@@ -421,7 +430,7 @@ export class BattleSkillAimController {
         } finally {
             app.combatData.skillAimDirection = Vec3.ZERO;
             app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, true);
-            app.commonModel.gameStatus = true;
+            app.combatData.battlePauseSystem.resume(BattlePauseReason.SKILL_AIM);
             this._refreshCooldownCallback();
             this.clearTouchState();
         }
@@ -437,7 +446,7 @@ export class BattleSkillAimController {
         this.hideAimTouchNode();
         app.combatData.skillAimDirection = Vec3.ZERO;
         app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, true);
-        app.commonModel.gameStatus = true;
+        app.combatData.battlePauseSystem.resume(BattlePauseReason.SKILL_AIM);
         this.clearTouchState();
     }
 

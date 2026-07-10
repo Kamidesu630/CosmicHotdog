@@ -12,6 +12,7 @@ import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
 import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
+import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
 
 /** 游戏结束原因 */
 export enum GameOverReason {
@@ -135,6 +136,17 @@ export class CombatData{
     /**获取通用战斗HUD*/
     get commonBattleHUD():BattleCommon{
         return this._commonBattleHUD;
+    }
+
+    /** 战斗暂停状态管理器 */
+    private _battlePauseSystem: BattlePauseSystem = null;
+    /** 设置战斗暂停状态管理器 */
+    public set battlePauseSystem(val: BattlePauseSystem) {
+        this._battlePauseSystem = val;
+    }
+    /** 获取战斗暂停状态管理器 */
+    public get battlePauseSystem(): BattlePauseSystem {
+        return this._battlePauseSystem;
     }
     
 

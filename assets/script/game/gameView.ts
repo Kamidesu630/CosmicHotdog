@@ -3,6 +3,7 @@ import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
 import { MapInitSystems } from './battle/systems/mapInitSystems';
+import { BattlePauseReason } from './battle/systems/battlePauseSystem';
 const { ccclass } = _decorator;
 
 @ccclass('GameView')
@@ -58,7 +59,7 @@ export class GameView extends BaseView {
 
     /** 重开当前战斗 */
     private async restartGame() {
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.FLOW);
         this.clearChild();
         await this.startNormalGame();
     }
@@ -67,14 +68,17 @@ export class GameView extends BaseView {
     private openSettingWindow(data?: any) {
         const initData = data || Object.create(null);
         if (initData.pauseGame === true) {
-            app.commonModel.gameStatus = false;
+            app.combatData.battlePauseSystem.pause(BattlePauseReason.SETTING);
+            if (app.combatData.commonBattleHUD !== null) {
+                app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
+            }
         }
         void app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
     }
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
         void app.uiMgr.showWindow(AppEventType.GAME_OVER_WINDOW);
     }
 
@@ -83,7 +87,7 @@ export class GameView extends BaseView {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         app.taskSystem.recordClearStageByCurrentMap();
         void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }

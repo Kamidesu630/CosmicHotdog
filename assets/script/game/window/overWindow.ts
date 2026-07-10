@@ -6,6 +6,7 @@ import { GameOverReason } from '../../model/combatData';
 import { BattleUnitType } from '../battle/systems/unitRegistrySystem';
 import { HeroController } from '../entity/hero/heroController';
 import { UnitController } from '../entity/unit/unitController';
+import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
 
@@ -60,7 +61,7 @@ export class OverWindow extends BaseWindow {
         this.executeReviveCleanup();
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = true;
-        app.commonModel.gameStatus = true;
+        app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
         this.closeSelf();
     }
 
@@ -75,7 +76,7 @@ export class OverWindow extends BaseWindow {
         app.combatData.battleRemainTime += 30;
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = true;
-        app.commonModel.gameStatus = true;
+        app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
         this.closeSelf();
     }
 

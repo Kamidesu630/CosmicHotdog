@@ -14,6 +14,7 @@ import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
 import { HudProgressBar } from './hudProgressBar';
 import { BossHpBar } from './bossHpBar';
 import { BossBattleTransition } from './bossBattleTransition';
+import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
 
@@ -325,7 +326,7 @@ export class BattleCommon extends BaseWindow {
             return;
         }
         if (this._rewardWindowQueue.length <= 0) {
-            app.commonModel.gameStatus = true;
+            app.combatData.battlePauseSystem.resume(BattlePauseReason.REWARD);
             return;
         }
 
@@ -339,7 +340,8 @@ export class BattleCommon extends BaseWindow {
         }
 
         this._isRewardWindowShowing = true;
-        app.commonModel.gameStatus = false;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
+        this._skillPanel.cancelAimSessionByExternalPause();
 
         /** 奖励窗口初始化参数 */
         windowInitData.onClosed = this.onRewardWindowClosed.bind(this);
@@ -350,6 +352,11 @@ export class BattleCommon extends BaseWindow {
     private onRewardWindowClosed() {
         this._isRewardWindowShowing = false;
         this.tryShowNextRewardWindow();
+    }
+
+    /** 被高优先级界面要求中断当前技能瞄准 */
+    public cancelSkillAimSessionByExternalPause() {
+        this._skillPanel.cancelAimSessionByExternalPause();
     }
 
     /** 游戏暂停设置界面 */

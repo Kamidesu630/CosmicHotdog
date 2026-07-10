@@ -15,6 +15,7 @@ import { BuildingController, BuildingData, BuildingInitParams } from '../../enti
 import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
+import { BattlePauseSystem } from './battlePauseSystem';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -58,6 +59,8 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化地图*/
     public async initMap(){ 
+        app.combatData.battlePauseSystem = new BattlePauseSystem();
+        app.combatData.battlePauseSystem.resetToPaused();
         app.combatData.worldRoot = {
             mapRoot: this.views['mapRoot'],
             entityRoot: this.views['entityRoot'],
@@ -104,7 +107,7 @@ export class MapInitSystems extends BaseWindow {
         await this.initEnemySpawnerSystems();
         await this.initMapDropSystems();
         await this.initBuildingSystems(mapNode);
-        app.commonModel.gameStatus = true;
+        app.combatData.battlePauseSystem.resetToRunning();
     }
 
     /** 缓存地图复活点世界坐标列表 */

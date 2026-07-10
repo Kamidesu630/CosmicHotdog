@@ -1,6 +1,4 @@
-import { Camera, Node, NodePool, Vec3 } from "cc";
-import app from "../app";
-import { AppEventType } from "../appEventType";
+import { Node, Vec3 } from "cc";
 
 export class CommonModel{
     /**游戏场景*/
@@ -22,13 +20,6 @@ export class CommonModel{
     /**设置游戏状态*/
     set gameStatus(val:boolean){
         this._gameStatus = val;
-        if(!this._gameStatus){
-            app.notification.emit(AppEventType.GAME_PAUSE,val);
-        }
-        else if(this._gameStatus){
-            app.notification.emit(AppEventType.GAME_START,val);
-        }
-
     }
 
     /**触摸坐标*/

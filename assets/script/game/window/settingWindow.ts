@@ -1,6 +1,7 @@
 import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
+import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 const { ccclass } = _decorator;
 
 /** 设置界面初始化参数 */
@@ -68,7 +69,7 @@ export class SettingWindow extends BaseWindow {
     /**关闭设置窗口*/
     public closeWindow() {
         if (this._resumeGameOnClose) {
-            app.commonModel.gameStatus = true;
+            app.combatData.battlePauseSystem.resume(BattlePauseReason.SETTING);
         }
         this.closeSelf();
     }

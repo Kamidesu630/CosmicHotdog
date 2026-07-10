@@ -88,6 +88,11 @@ export class SkillPanel {
         this._skillAimController = null;
     }
 
+    /** 被外部高优先级界面打断当前技能瞄准 */
+    public cancelAimSessionByExternalPause() {
+        this._skillAimController.cancelAimSessionByExternalPause();
+    }
+
     /** 初始化技能槽绑定 */
     private initSkillSlot() {
         this._isSkillSlotInitialized = true;
