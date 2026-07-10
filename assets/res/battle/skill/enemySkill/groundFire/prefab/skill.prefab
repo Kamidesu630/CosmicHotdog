@@ -108,7 +108,7 @@
     "triggeredAnimationDuration": 0.5,
     "configDurationSeconds": 6,
     "configSpawnIntervalSeconds": 0.5,
-    "configRadius": 100,
+    "configRadius": 150,
     "configDamage": 100,
     "_id": ""
   },

@@ -106,8 +106,8 @@
     "enableTriggeredAnimationName": true,
     "triggeredAnimationName": "attack",
     "triggeredAnimationDuration": 0.5,
-    "configInnerRadius": 200,
-    "configOuterRadius": 400,
+    "configInnerRadius": 300,
+    "configOuterRadius": 1000,
     "configDamage": 100,
     "_id": ""
   },

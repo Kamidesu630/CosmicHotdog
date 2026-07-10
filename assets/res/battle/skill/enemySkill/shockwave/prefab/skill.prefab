@@ -100,13 +100,13 @@
       "__id__": 5
     },
     "configCooldownSeconds": 5,
-    "configSearchRange": 450,
+    "configSearchRange": 500,
     "enableCastAnimationName": true,
     "castAnimationName": "idle",
     "enableTriggeredAnimationName": true,
     "triggeredAnimationName": "attack",
     "triggeredAnimationDuration": 0.5,
-    "configRadius": 500,
+    "configRadius": 600,
     "configDamage": 100,
     "_id": ""
   },

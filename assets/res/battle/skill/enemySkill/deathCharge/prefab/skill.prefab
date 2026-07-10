@@ -106,7 +106,7 @@
     "enableTriggeredAnimationName": true,
     "triggeredAnimationName": "run",
     "triggeredAnimationDuration": 0.5,
-    "configChargeDistance": 750,
+    "configChargeDistance": 600,
     "configChargeWidth": 200,
     "configChargeDuration": 0.5,
     "configDamage": 100,
