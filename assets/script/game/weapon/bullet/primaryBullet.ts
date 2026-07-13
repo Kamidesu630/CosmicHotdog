@@ -70,6 +70,7 @@ export class PrimaryBullet extends bulletBase {
 
         this.views['fly'].active = false;
         this._syncBulletAnimationPauseState();
+        this.onResetBulletState();
     }
 
     /**
@@ -144,11 +145,13 @@ export class PrimaryBullet extends bulletBase {
 
         if (this.damageRange > 0) {
             this._hitTargetsInRange();
+            this.onBulletHitTarget(runtime);
             this._playHitEffect();
             return;
         }
 
         this.applyDamageToRuntime(runtime);
+        this.onBulletHitTarget(runtime);
         this._playHitEffect();
     }
 
@@ -232,6 +235,7 @@ export class PrimaryBullet extends bulletBase {
     private _recycle() {
         this._isHit = true;
         this._isFlying = false;
+        this.onBeforeRecycle();
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
@@ -242,5 +246,18 @@ export class PrimaryBullet extends bulletBase {
         this.explodeShakeFrequency = 0;
         this.views['fly'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
+    }
+
+    /** 子弹状态重置后的扩展入口 */
+    protected onResetBulletState() {
+    }
+
+    /** 命中目标后的扩展入口 */
+    protected onBulletHitTarget(runtime: BattleUnitRuntime) {
+        void runtime;
+    }
+
+    /** 子弹回收前的扩展入口 */
+    protected onBeforeRecycle() {
     }
 }

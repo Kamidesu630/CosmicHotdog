@@ -121,7 +121,7 @@
     "configProjectileBasePixelDiameter": 75,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
-    "configSearchRange": 400,
+    "configSearchRange": 700,
     "configProjectilePrefab": {
       "__uuid__": "726cd1f1-b9a1-497e-875e-04c599e61904",
       "__expectedType__": "cc.Prefab"
@@ -156,6 +156,7 @@
       "__id__": 0
     },
     "fileId": "1bsQnkqGRIA6/tefHsP/AD",
-    "instance": null
+    "instance": null,
+    "targetOverrides": null
   }
 ]
