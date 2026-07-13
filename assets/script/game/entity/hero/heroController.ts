@@ -7,9 +7,8 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { HeroRuntime } from '../../../cfg/heroRuntimeData';
-import { readSkillCastMode } from '../../../cfg/prefabSkillRuntimeData';
-import { BattleSkillCastMode } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
 import { HeroWeapon } from './heroWeapon';
+import { HeroSkillController as HeroSkillRuntimeController } from './heroSkillController';
 
 const { ccclass } = _decorator;
 
@@ -25,7 +24,7 @@ const { ccclass } = _decorator;
  * 当前职责拆分
  * - `HeroMove`：只负责摇杆输入、实际位移、朝向翻转，并输出 `isMoving` 这一移动事实；
  * - `HeroAnimation`：负责播放骨骼或动画剪辑，并维护对应的暂停/完成回调；
- * - `HeroController`：统一决定当前应播放的英雄状态动画，并维护技能注册状态与攻击动画锁。
+ * - `HeroController`：统一决定当前应播放的英雄状态动画，并维护攻击动画锁。
  *
  * 状态控制规则
  * - `RUN` 与 `STAND` 不由移动脚本直接发事件驱动，而是由总控统一轮询移动事实得出；
@@ -71,8 +70,8 @@ export class HeroController extends BaseWindow {
     /** 攻击动画状态锁，锁定期间禁止被移动/待机状态覆盖 */
     private _attackAnimationLocked: boolean = false;
 
-    /** 已注册的英雄技能编号列表 */
-    private _registeredSkillIdList: number[] = [];
+    /** 英雄技能控制器 */
+    private _heroSkillController: HeroSkillRuntimeController = null;
 
     constructor(){
         super();
@@ -100,7 +99,10 @@ export class HeroController extends BaseWindow {
         // 初始化英雄状态控制
         this.heroStatsScript = this.node.addComponent(HeroStats);
         this.heroStatsScript.heroData = this.heroData;
-        app.combatData.heroData.weapon = new HeroWeapon(this.heroData);
+        const heroWeapon = new HeroWeapon(this.heroData);
+        this._heroSkillController = new HeroSkillRuntimeController(this.node, this.heroData, heroWeapon);
+        app.combatData.heroData.weapon = heroWeapon;
+        app.combatData.heroData.skillController = this._heroSkillController;
         app.combatData.heroData.stats = this.heroStatsScript;
 
         // 初始化动画组件
@@ -121,9 +123,7 @@ export class HeroController extends BaseWindow {
 
         app.combatData.heroData.effectNode = this.views['effect'];
         app.combatData.heroData.effectMount = this.views['effectMount'];
-        this.syncCurrentSkillListFromTemplate();
         this.registerHeroSkill(false);
-        /** 英雄战斗 UI 相关数据已就绪后，统一通知 HUD 刷新技能栏、武器栏和属性栏 */
         app.notification.emit(AppEventType.HERO_BATTLE_UI_READY_EVENT);
     }
 
@@ -144,179 +144,27 @@ export class HeroController extends BaseWindow {
 
     /** 注册英雄持有的手动技能来源 */
     private registerHeroSkill(needEmitEvent: boolean = true) {
-        this._registeredSkillIdList.length = 0;
-        this.syncCurrentSkillListFromTemplate();
-        const useSkillList = this.readCurrentSkillList();
-        for (let i = 0; i < useSkillList.length; i++) {
-            const skillId = useSkillList[i];
-            this.validateHeroSkillCastMode(skillId);
-            app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
-            const currentSkillLevel = app.combatData.heroData.currentSkillLevelMap.get(skillId);
-            if (currentSkillLevel !== undefined) {
-                app.combatData.battleSkillSystem.setSkillLevel(this.node, skillId, currentSkillLevel);
-            }
-            this._registeredSkillIdList.push(skillId);
-        }
-        if (needEmitEvent) {
-            app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
-        }
-    }
-
-    /** 用英雄模板技能列表同步当前持有技能列表 */
-    private syncCurrentSkillListFromTemplate() {
-        const currentSkillList = this.buildBaseSkillList();
-        const currentSkillLevelMap: Map<number, number> = new Map();
-        for (let i = 0; i < currentSkillList.length; i++) {
-            currentSkillLevelMap.set(currentSkillList[i], 1);
-        }
-
-        const heroWeapon = this.getHeroWeapon();
-        const weaponSkillIdList = heroWeapon.getOwnedWeaponSkillIdList();
-        for (let i = 0; i < weaponSkillIdList.length; i++) {
-            const skillId = weaponSkillIdList[i];
-            currentSkillList.push(skillId);
-            currentSkillLevelMap.set(skillId, heroWeapon.getWeaponSkillLevel(skillId));
-        }
-        app.combatData.heroData.currentSkillList = currentSkillList;
-        app.combatData.heroData.currentSkillLevelMap = currentSkillLevelMap;
-    }
-
-    /** 读取当前英雄持有技能列表，为空时回退到英雄模板 */
-    private readCurrentSkillList() {
-        const currentSkillList = app.combatData.heroData.currentSkillList;
-        if (currentSkillList.length > 0) {
-            return currentSkillList;
-        }
-        this.syncCurrentSkillListFromTemplate();
-        return app.combatData.heroData.currentSkillList;
+        this._heroSkillController.registerHeroSkill(needEmitEvent);
     }
 
     /** 新增一个英雄技能 */
     public addHeroSkill(skillId: number) {
-        const currentSkillList = this.readCurrentSkillList();
-        for (let i = 0; i < currentSkillList.length; i++) {
-            if (currentSkillList[i] !== skillId) {
-                continue;
-            }
-            return;
-        }
-
-        this.validateHeroSkillCastMode(skillId);
-
-        currentSkillList.push(skillId);
-        app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
-        this._registeredSkillIdList.push(skillId);
-        app.combatData.heroData.currentSkillLevelMap.set(skillId, 1);
-        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+        this._heroSkillController.addHeroSkill(skillId);
     }
 
     /** 新增或升级一个英雄技能 */
     public addOrUpgradeHeroSkill(skillId: number, skillLevel: number) {
-        const safeSkillId = skillId | 0;
-        const safeSkillLevel = skillLevel | 0;
-        if (safeSkillLevel <= 0) {
-            throw new Error(`[HeroController] 技能等级非法: skillId=${safeSkillId}, skillLevel=${skillLevel}`);
-        }
-
-        const currentSkillList = this.readCurrentSkillList();
-        let hasSkill = false;
-        for (let i = 0; i < currentSkillList.length; i++) {
-            if (currentSkillList[i] !== safeSkillId) {
-                continue;
-            }
-            hasSkill = true;
-            break;
-        }
-
-        if (!hasSkill) {
-            this.addHeroSkill(safeSkillId);
-        }
-
-        app.combatData.heroData.currentSkillLevelMap.set(safeSkillId, safeSkillLevel);
-        app.combatData.battleSkillSystem.setSkillLevel(this.node, safeSkillId, safeSkillLevel);
-        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+        this._heroSkillController.addOrUpgradeHeroSkill(skillId, skillLevel);
     }
 
     /** 用新武器技能替换旧武器技能 */
     public replaceHeroSkill(sourceSkillId: number, targetSkillId: number, targetSkillLevel: number) {
-        const safeSourceSkillId = sourceSkillId | 0;
-        const safeTargetSkillId = targetSkillId | 0;
-        const safeTargetSkillLevel = targetSkillLevel | 0;
-        if (safeTargetSkillLevel <= 0) {
-            throw new Error(`[HeroController] 替换后的技能等级非法: skillId=${safeTargetSkillId}, skillLevel=${targetSkillLevel}`);
-        }
-
-        const currentSkillList = this.readCurrentSkillList();
-        let sourceSkillIndex = -1;
-        for (let i = 0; i < currentSkillList.length; i++) {
-            if (currentSkillList[i] !== safeSourceSkillId) {
-                continue;
-            }
-            sourceSkillIndex = i;
-            break;
-        }
-        if (sourceSkillIndex < 0) {
-            throw new Error(`[HeroController] 待替换技能不存在: sourceSkillId=${safeSourceSkillId}`);
-        }
-
-        for (let i = 0; i < currentSkillList.length; i++) {
-            if (currentSkillList[i] !== safeTargetSkillId) {
-                continue;
-            }
-            throw new Error(`[HeroController] 替换目标技能已存在: targetSkillId=${safeTargetSkillId}`);
-        }
-
-        this.validateHeroSkillCastMode(safeTargetSkillId);
-
-        currentSkillList[sourceSkillIndex] = safeTargetSkillId;
-        app.combatData.heroData.currentSkillLevelMap.delete(safeSourceSkillId);
-        app.combatData.heroData.currentSkillLevelMap.set(safeTargetSkillId, safeTargetSkillLevel);
-
-        app.combatData.battleSkillSystem.unregisterSkillById(this.node, safeSourceSkillId);
-        app.combatData.battleSkillSystem.registerSkillById(this.node, 1, safeTargetSkillId);
-        app.combatData.battleSkillSystem.setSkillLevel(this.node, safeTargetSkillId, safeTargetSkillLevel);
-
-        for (let i = 0; i < this._registeredSkillIdList.length; i++) {
-            if (this._registeredSkillIdList[i] !== safeSourceSkillId) {
-                continue;
-            }
-            this._registeredSkillIdList[i] = safeTargetSkillId;
-            app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
-            return;
-        }
-        throw new Error(`[HeroController] 已注册技能列表缺少来源技能: sourceSkillId=${safeSourceSkillId}`);
+        this._heroSkillController.replaceHeroSkill(sourceSkillId, targetSkillId, targetSkillLevel);
     }
 
     /** 按当前技能来源刷新英雄技能状态 */
     public refreshHeroSkillBySources() {
-        this.syncCurrentSkillListFromTemplate();
-        const nextSkillIdList = app.combatData.heroData.currentSkillList.slice();
-        const nextSkillLevelMap = app.combatData.heroData.currentSkillLevelMap;
-
-        for (let i = this._registeredSkillIdList.length - 1; i >= 0; i--) {
-            const registeredSkillId = this._registeredSkillIdList[i];
-            if (nextSkillIdList.indexOf(registeredSkillId) >= 0) {
-                continue;
-            }
-            app.combatData.battleSkillSystem.unregisterSkillById(this.node, registeredSkillId);
-            this._registeredSkillIdList.splice(i, 1);
-        }
-
-        for (let i = 0; i < nextSkillIdList.length; i++) {
-            const skillId = nextSkillIdList[i];
-            const currentSkillLevel = nextSkillLevelMap.get(skillId);
-            if (this._registeredSkillIdList.indexOf(skillId) < 0) {
-                this.validateHeroSkillCastMode(skillId);
-                app.combatData.battleSkillSystem.registerSkillById(this.node, 1, skillId);
-                this._registeredSkillIdList.push(skillId);
-            }
-            if (currentSkillLevel !== undefined) {
-                app.combatData.battleSkillSystem.setSkillLevel(this.node, skillId, currentSkillLevel);
-            }
-        }
-
-        this._registeredSkillIdList = nextSkillIdList;
-        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+        this._heroSkillController.refreshHeroSkillBySources();
     }
 
     /** 进入攻击状态，供技能系统或后续表现复用 */
@@ -343,66 +191,7 @@ export class HeroController extends BaseWindow {
 
     /** 移除一个英雄技能 */
     public removeHeroSkill(skillId: number) {
-        const currentSkillList = this.readCurrentSkillList();
-        let removeSkillIndex = -1;
-        for (let i = 0; i < currentSkillList.length; i++) {
-            if (currentSkillList[i] !== skillId) {
-                continue;
-            }
-            removeSkillIndex = i;
-            break;
-        }
-        if (removeSkillIndex < 0) {
-            return;
-        }
-
-        currentSkillList.splice(removeSkillIndex, 1);
-        app.combatData.battleSkillSystem.unregisterSkillById(this.node, skillId);
-
-        for (let i = 0; i < this._registeredSkillIdList.length; i++) {
-            if (this._registeredSkillIdList[i] !== skillId) {
-                continue;
-            }
-            this._registeredSkillIdList.splice(i, 1);
-            break;
-        }
-        app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
-    }
-
-    /** 构建基础技能列表 */
-    private buildBaseSkillList() {
-        const currentSkillList: number[] = [];
-        for (let i = 0; i < this.heroData.useSkillList.length; i++) {
-            const skillId = this.heroData.useSkillList[i];
-            const weaponEntryRuntime = app.weaponEntryRuntimeData.findWeaponEntryRuntimeBySkillId(skillId);
-            if (weaponEntryRuntime !== null) {
-                continue;
-            }
-            currentSkillList.push(skillId);
-        }
-        return currentSkillList;
-    }
-
-    /** 校验英雄技能施法模式 */
-    private validateHeroSkillCastMode(skillId: number) {
-        const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-        const castMode = readSkillCastMode(skillPreview);
-        if (castMode !== BattleSkillCastMode.MANUAL) {
-            if (castMode !== BattleSkillCastMode.AUTO) {
-                if (castMode !== BattleSkillCastMode.PASSIVE) {
-                    throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${skillId}, castMode=${castMode}`);
-                }
-            }
-        }
-    }
-
-    /** 获取英雄武器根源数据 */
-    private getHeroWeapon() {
-        const heroWeapon = app.combatData.heroData.weapon;
-        if (!(heroWeapon instanceof HeroWeapon)) {
-            throw new Error('[HeroController] 当前英雄武器根源数据不存在');
-        }
-        return heroWeapon;
+        this._heroSkillController.removeHeroSkill(skillId);
     }
 
     /**
@@ -476,15 +265,7 @@ export class HeroController extends BaseWindow {
     }
 
     protected onDestroy(): void {
-        for (let i = 0; i < this._registeredSkillIdList.length; i++) {
-            /** 当前待反注册技能编号 */
-            const skillId = this._registeredSkillIdList[i];
-            if (!app.combatData.battleSkillSystem.hasRegisteredSkillById(this.node, skillId)) {
-                continue;
-            }
-            app.combatData.battleSkillSystem.unregisterSkillById(this.node, skillId);
-        }
-        this._registeredSkillIdList.length = 0;
+        this._heroSkillController.destroy();
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
     }
 

@@ -13,7 +13,8 @@ import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
-import { HeroWeapon } from "../game/entity/hero/heroWeapon";
+import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
+import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
 
 /** 游戏结束原因 */
 export enum GameOverReason {
@@ -91,6 +92,7 @@ export class CombatData{
     private _heroData:{
         stats:HeroStats,
         weapon: HeroWeapon,
+        skillController: HeroSkillController,
         node:Node,
         effectNode:Node,
         effectMount: Node,
@@ -99,6 +101,7 @@ export class CombatData{
     } = {
         stats:null,
         weapon: null,
+        skillController: null,
         node:null,
         effectNode:null,
         effectMount: null,
@@ -111,6 +114,7 @@ export class CombatData{
     set heroData(val:{
         stats:HeroStats,
         weapon: HeroWeapon,
+        skillController: HeroSkillController,
         node:Node,
         effectNode:Node,
         effectMount: Node,
@@ -124,6 +128,7 @@ export class CombatData{
     get heroData():{
         stats:HeroStats,
         weapon: HeroWeapon,
+        skillController: HeroSkillController,
         node:Node,
         effectNode:Node,
         effectMount: Node,
