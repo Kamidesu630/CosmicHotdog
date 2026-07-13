@@ -131,11 +131,12 @@ export class DeathCharge extends BaseEnemySkill {
         }
         this.readCasterWorldPosition(this._casterWorldPosition);
         this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
-        Vec3.subtract(this._lockedDirection, this._targetWorldPosition, this._casterWorldPosition);
-        if (this._lockedDirection.lengthSqr() <= 0) {
-            throw new Error(`[${DeathCharge.SKILL_NAME}] Boss 与目标重合，无法计算冲撞方向: target=${targetNode.name}`);
-        }
-        this._lockedDirection.normalize();
+        this.resolveCastDirectionByTarget(
+            DeathCharge.SKILL_NAME,
+            this._casterWorldPosition,
+            this._targetWorldPosition,
+            this._lockedDirection,
+        );
         return this.triggerByDirection(this._lockedDirection, reactionSeconds, ignoreCooldown);
     }
 

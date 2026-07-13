@@ -147,6 +147,7 @@ export class HeroMove extends BaseWindow {
         // 2. 方向归一化
         Vec3.copy(this._moveDirCache, moveDir);
         this._moveDirCache.normalize();
+        app.combatData.heroLastMoveDirection = this._moveDirCache;
 
         const maxSpeed = this.heroStatsScript.speed;
 

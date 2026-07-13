@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node } from 'cc';
+import { _decorator, CCFloat, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
@@ -14,6 +14,9 @@ interface UnitControllerBusyBridge {
 /** 敌方技能通用基类 */
 @ccclass('BaseEnemySkill')
 export abstract class BaseEnemySkill extends BaseWindow {
+    /** 重叠施法时使用的默认方向 */
+    private static readonly DEFAULT_OVERLAP_CAST_DIRECTION: Vec3 = new Vec3(1, 0, 0);
+
     /** 技能编号 */
     public configSkillId: number = 0;
 
@@ -315,5 +318,32 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 当前是否应暂停技能流程推进 */
     protected shouldPauseSkillUpdate() {
         return !app.commonModel.gameStatus;
+    }
+
+    /** 解析朝目标释放时的方向，重叠时回退到玩家最后一次有效移动方向 */
+    protected resolveCastDirectionByTarget(
+        skillName: string,
+        casterWorldPosition: Vec3,
+        targetWorldPosition: Vec3,
+        outDirection: Vec3,
+    ) {
+        Vec3.subtract(outDirection, targetWorldPosition, casterWorldPosition);
+        if (outDirection.lengthSqr() > 0) {
+            outDirection.normalize();
+            return outDirection;
+        }
+
+        outDirection.set(app.combatData.heroLastMoveDirection);
+        if (outDirection.lengthSqr() > 0) {
+            outDirection.normalize();
+            return outDirection;
+        }
+
+        outDirection.set(BaseEnemySkill.DEFAULT_OVERLAP_CAST_DIRECTION);
+        if (outDirection.lengthSqr() <= 0) {
+            throw new Error(`[${skillName}] 重叠施法默认方向非法`);
+        }
+        outDirection.normalize();
+        return outDirection;
     }
 }

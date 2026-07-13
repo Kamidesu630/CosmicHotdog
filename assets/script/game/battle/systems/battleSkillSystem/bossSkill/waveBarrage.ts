@@ -145,11 +145,12 @@ export class WaveBarrage extends BaseEnemySkill {
         }
         this.readCasterWorldPosition(this._casterWorldPosition);
         this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
-        Vec3.subtract(this._lockedDirection, this._targetWorldPosition, this._casterWorldPosition);
-        if (this._lockedDirection.lengthSqr() <= 0) {
-            throw new Error(`[${WaveBarrage.SKILL_NAME}] 施法者与目标重合，无法计算齐射方向: target=${targetNode.name}`);
-        }
-        this._lockedDirection.normalize();
+        this.resolveCastDirectionByTarget(
+            WaveBarrage.SKILL_NAME,
+            this._casterWorldPosition,
+            this._targetWorldPosition,
+            this._lockedDirection,
+        );
         this.buildBarrageDirectionList();
         this._reactionRemaining = this.readCurrentReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;

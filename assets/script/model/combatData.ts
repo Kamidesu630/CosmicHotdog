@@ -32,6 +32,9 @@ export class CombatData{
         joystickRawDir:new Vec3()
     }
 
+    /** 玩家最后一次有效移动方向 */
+    private _heroLastMoveDirection: Vec3 = new Vec3(1, 0, 0);
+
     /**设置方向盘数据*/
     set joystickData(val:{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3}){
         this._joystickData = val;
@@ -39,6 +42,15 @@ export class CombatData{
     /**获取方向盘数据*/
     get joystickData():{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3}{
         return this._joystickData;
+    }
+
+    /** 设置玩家最后一次有效移动方向 */
+    set heroLastMoveDirection(val: Vec3) {
+        this._heroLastMoveDirection.set(val);
+    }
+    /** 获取玩家最后一次有效移动方向 */
+    get heroLastMoveDirection() {
+        return this._heroLastMoveDirection;
     }
 
     /** 技能瞄准方向 */
