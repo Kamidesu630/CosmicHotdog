@@ -127,7 +127,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
     @property({
         type: [CCInteger],
         displayName: '受影响基础属性ID',
-        tooltip: '当前技能会被这些基础属性放大或改变',
+        tooltip: '当前技能会被这些基础属性放大或改变，根据attributeData对应id',
     })
     public configAffectedAttrIdList: number[] = [];
 
@@ -135,7 +135,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
     @property({
         type: [CCInteger],
         displayName: '受影响词条ID',
-        tooltip: '当前技能会被这些武器词条放大或改变',
+        tooltip: '当前技能会被这些武器词条放大或改变，根据optionData对应id',
     })
     public configAffectedEntryIdList: number[] = [];
 
