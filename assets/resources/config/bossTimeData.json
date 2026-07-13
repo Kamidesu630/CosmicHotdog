@@ -8,5 +8,145 @@
     "timeLine": 5,
     "reaction": 3,
     "bossSkill": 7
+  },
+  "3": {
+    "timeLine": 7,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "4": {
+    "timeLine": 9,
+    "reaction": 3,
+    "bossSkill": 3
+  },
+  "5": {
+    "timeLine": 11,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "6": {
+    "timeLine": 13,
+    "reaction": 3,
+    "bossSkill": 5
+  },
+  "7": {
+    "timeLine": 15,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "8": {
+    "timeLine": 17,
+    "reaction": 3,
+    "bossSkill": 4
+  },
+  "9": {
+    "timeLine": 19,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "10": {
+    "timeLine": 21,
+    "reaction": 3,
+    "bossSkill": 3
+  },
+  "11": {
+    "timeLine": 23,
+    "reaction": 3,
+    "bossSkill": 6
+  },
+  "12": {
+    "timeLine": 25,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "13": {
+    "timeLine": 27,
+    "reaction": 3,
+    "bossSkill": 3
+  },
+  "14": {
+    "timeLine": 29,
+    "reaction": 3,
+    "bossSkill": 6
+  },
+  "15": {
+    "timeLine": 31,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "16": {
+    "timeLine": 33,
+    "reaction": 3,
+    "bossSkill": 4
+  },
+  "17": {
+    "timeLine": 35,
+    "reaction": 3,
+    "bossSkill": 6
+  },
+  "18": {
+    "timeLine": 37,
+    "reaction": 3,
+    "bossSkill": 7
+  },
+  "19": {
+    "timeLine": 39,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "20": {
+    "timeLine": 41,
+    "reaction": 3,
+    "bossSkill": 3
+  },
+  "21": {
+    "timeLine": 43,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "22": {
+    "timeLine": 45,
+    "reaction": 3,
+    "bossSkill": 5
+  },
+  "23": {
+    "timeLine": 47,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "24": {
+    "timeLine": 49,
+    "reaction": 3,
+    "bossSkill": 3
+  },
+  "25": {
+    "timeLine": 51,
+    "reaction": 3,
+    "bossSkill": 6
+  },
+  "26": {
+    "timeLine": 53,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "27": {
+    "timeLine": 55,
+    "reaction": 3,
+    "bossSkill": 6
+  },
+  "28": {
+    "timeLine": 57,
+    "reaction": 1.5,
+    "bossSkill": 1
+  },
+  "29": {
+    "timeLine": 59,
+    "reaction": 3,
+    "bossSkill": 3
+  },
+  "30": {
+    "timeLine": 61,
+    "reaction": 20,
+    "bossSkill": 2
   }
 }
