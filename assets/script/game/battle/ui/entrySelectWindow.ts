@@ -33,6 +33,8 @@ interface WeaponEntryCandidate {
     currentLevel: number;
     /** 即将展示等级 */
     nextLevel: number;
+    /** 进化来源武器技能编号 */
+    sourceWeaponSkillId: number;
 }
 
 /** 混合词条候选类型 */
@@ -210,10 +212,13 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < candidateWeaponEntryIdList.length; i++) {
             /** 当前武器词条运行时数据 */
             const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(candidateWeaponEntryIdList[i]);
+            if (this.shouldBlockBaseWeaponCandidate(heroStats, weaponEntryRuntime)) {
+                continue;
+            }
             /** 当前拥有等级 */
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
             if (isWeaponEntryTypeLimitReached) {
-                if (currentLevel <= 0) {
+                if (currentLevel <= 0 && !weaponEntryRuntime.isAdvance) {
                     continue;
                 }
             }
@@ -284,7 +289,69 @@ export class EntrySelectWindow extends BaseWindow {
             addedEntryIdSet.add(entryId);
             candidateWeaponEntryIdList.push(entryId);
         }
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            if (!weaponEntryRuntime.isAdvance) {
+                continue;
+            }
+            if (!this.canAdvanceWeaponEntryAppear(heroStats, weaponEntryRuntime)) {
+                continue;
+            }
+            const entryId = weaponEntryRuntime.entryId | 0;
+            if (addedEntryIdSet.has(entryId)) {
+                continue;
+            }
+            addedEntryIdSet.add(entryId);
+            candidateWeaponEntryIdList.push(entryId);
+        }
         return candidateWeaponEntryIdList;
+    }
+
+    /** 判断进化武器词条是否满足出现条件 */
+    private static canAdvanceWeaponEntryAppear(heroStats: HeroStats, weaponEntryRuntime: WeaponEntryRuntime) {
+        if (!weaponEntryRuntime.isAdvance) {
+            return false;
+        }
+        if (heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId) > 0) {
+            return false;
+        }
+
+        const sourceWeaponRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(weaponEntryRuntime.sourceWeaponEntryId);
+        const sourceWeaponLevel = heroStats.getWeaponSkillLevel(sourceWeaponRuntime.skillId);
+        if (sourceWeaponLevel < sourceWeaponRuntime.maxLevel) {
+            return false;
+        }
+
+        for (let i = 0; i < weaponEntryRuntime.requiredOptionIds.length; i++) {
+            const requiredOptionId = weaponEntryRuntime.requiredOptionIds[i];
+            if (heroStats.getEntryLevel(requiredOptionId) <= 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 判断基础武器词条是否应被进化态阻止再次出现 */
+    private static shouldBlockBaseWeaponCandidate(heroStats: HeroStats, weaponEntryRuntime: WeaponEntryRuntime) {
+        if (weaponEntryRuntime.isAdvance) {
+            return false;
+        }
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            const currentWeaponEntryRuntime = weaponEntryRuntimeList[i];
+            if (!currentWeaponEntryRuntime.isAdvance) {
+                continue;
+            }
+            if (currentWeaponEntryRuntime.sourceWeaponEntryId !== weaponEntryRuntime.entryId) {
+                continue;
+            }
+            if (heroStats.getWeaponSkillLevel(currentWeaponEntryRuntime.skillId) <= 0) {
+                continue;
+            }
+            return true;
+        }
+        return false;
     }
 
     /** 初始化属性词条三选一 */
@@ -326,6 +393,20 @@ export class EntrySelectWindow extends BaseWindow {
         const weaponEntryCandidate = this._weaponEntryCandidateList[safeCandidateIndex];
         if (!weaponEntryCandidate) {
             throw new Error(`[EntrySelectWindow] 武器词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+        }
+
+        if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+            this.getHeroStats().applyWeaponAdvanceReward(
+                weaponEntryCandidate.sourceWeaponSkillId,
+                weaponEntryCandidate.weaponEntryLevelRuntime,
+            );
+            this.getHeroController().replaceHeroSkill(
+                weaponEntryCandidate.sourceWeaponSkillId,
+                weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
+                weaponEntryCandidate.weaponEntryLevelRuntime.level,
+            );
+            this.hidePopUpWindowAnimation();
+            return;
         }
 
         this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
@@ -370,6 +451,19 @@ export class EntrySelectWindow extends BaseWindow {
             const weaponEntryCandidate = mixedEntryCandidate.weaponEntryCandidate;
             if (weaponEntryCandidate === null) {
                 throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+            }
+            if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+                this.getHeroStats().applyWeaponAdvanceReward(
+                    weaponEntryCandidate.sourceWeaponSkillId,
+                    weaponEntryCandidate.weaponEntryLevelRuntime,
+                );
+                this.getHeroController().replaceHeroSkill(
+                    weaponEntryCandidate.sourceWeaponSkillId,
+                    weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
+                    weaponEntryCandidate.weaponEntryLevelRuntime.level,
+                );
+                this.hidePopUpWindowAnimation();
+                return;
             }
             this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
             this.getHeroController().addOrUpgradeHeroSkill(
@@ -478,9 +572,12 @@ export class EntrySelectWindow extends BaseWindow {
         const candidateWeaponEntryIdList = EntrySelectWindow.buildWeaponCandidateEntryIdList(heroStats);
         for (let i = 0; i < candidateWeaponEntryIdList.length; i++) {
             const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(candidateWeaponEntryIdList[i]);
+            if (EntrySelectWindow.shouldBlockBaseWeaponCandidate(heroStats, weaponEntryRuntime)) {
+                continue;
+            }
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
             if (isWeaponEntryTypeLimitReached) {
-                if (currentLevel <= 0) {
+                if (currentLevel <= 0 && !weaponEntryRuntime.isAdvance) {
                     continue;
                 }
             }
@@ -499,6 +596,7 @@ export class EntrySelectWindow extends BaseWindow {
                 weaponEntryLevelRuntime: weaponEntryLevelRuntime,
                 currentLevel: currentLevel,
                 nextLevel: nextLevel,
+                sourceWeaponSkillId: weaponEntryRuntime.sourceWeaponSkillId,
             });
         }
 
@@ -738,7 +836,12 @@ export class EntrySelectWindow extends BaseWindow {
         /** 词条等级文本 */
         const level = entryNode.getChildByName('level').getComponent(Label);
         if (weaponEntryCandidate.currentLevel <= 0) {
-            level.string = '新';
+            if (weaponEntryRuntime.isAdvance) {
+                level.string = '进化';
+            }
+            else {
+                level.string = '新';
+            }
         } else {
             level.string = `Lv.${weaponEntryCandidate.nextLevel}`;
         }

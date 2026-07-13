@@ -2,11 +2,22 @@
   "1": {
     "optionId": 10006,
     "name": "符文穿透",
+    "sourceWeaponId": 1006,
+    "requiredOptionIds": [
+      101,
+      103,
+      108,
+      109
+    ],
     "entryKey": "weapon_skill_6_adv",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_1",
-    "level": 1,
-    "weight": 100,
+    "level": [
+      1
+    ],
+    "weight": [
+      700
+    ],
     "skillId": 10006
   }
 }

@@ -249,6 +249,64 @@ export class HeroController extends BaseWindow {
         app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
     }
 
+    /** 用新武器技能替换旧武器技能 */
+    public replaceHeroSkill(sourceSkillId: number, targetSkillId: number, targetSkillLevel: number) {
+        const safeSourceSkillId = sourceSkillId | 0;
+        const safeTargetSkillId = targetSkillId | 0;
+        const safeTargetSkillLevel = targetSkillLevel | 0;
+        if (safeTargetSkillLevel <= 0) {
+            throw new Error(`[HeroController] 替换后的技能等级非法: skillId=${safeTargetSkillId}, skillLevel=${targetSkillLevel}`);
+        }
+
+        const currentSkillList = this.readCurrentSkillList();
+        let sourceSkillIndex = -1;
+        for (let i = 0; i < currentSkillList.length; i++) {
+            if (currentSkillList[i] !== safeSourceSkillId) {
+                continue;
+            }
+            sourceSkillIndex = i;
+            break;
+        }
+        if (sourceSkillIndex < 0) {
+            throw new Error(`[HeroController] 待替换技能不存在: sourceSkillId=${safeSourceSkillId}`);
+        }
+
+        for (let i = 0; i < currentSkillList.length; i++) {
+            if (currentSkillList[i] !== safeTargetSkillId) {
+                continue;
+            }
+            throw new Error(`[HeroController] 替换目标技能已存在: targetSkillId=${safeTargetSkillId}`);
+        }
+
+        const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(safeTargetSkillId);
+        const castMode = readSkillCastMode(skillPreview);
+        if (castMode !== BattleSkillCastMode.MANUAL) {
+            if (castMode !== BattleSkillCastMode.AUTO) {
+                if (castMode !== BattleSkillCastMode.PASSIVE) {
+                    throw new Error(`[HeroController] 未支持的英雄技能施法模式: skillId=${safeTargetSkillId}, castMode=${castMode}`);
+                }
+            }
+        }
+
+        currentSkillList[sourceSkillIndex] = safeTargetSkillId;
+        app.combatData.heroData.currentSkillLevelMap.delete(safeSourceSkillId);
+        app.combatData.heroData.currentSkillLevelMap.set(safeTargetSkillId, safeTargetSkillLevel);
+
+        app.combatData.battleSkillSystem.unregisterSkillById(this.node, safeSourceSkillId);
+        app.combatData.battleSkillSystem.registerSkillById(this.node, 1, safeTargetSkillId);
+        app.combatData.battleSkillSystem.setSkillLevel(this.node, safeTargetSkillId, safeTargetSkillLevel);
+
+        for (let i = 0; i < this._registeredSkillIdList.length; i++) {
+            if (this._registeredSkillIdList[i] !== safeSourceSkillId) {
+                continue;
+            }
+            this._registeredSkillIdList[i] = safeTargetSkillId;
+            app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
+            return;
+        }
+        throw new Error(`[HeroController] 已注册技能列表缺少来源技能: sourceSkillId=${safeSourceSkillId}`);
+    }
+
     /** 进入攻击状态，供技能系统或后续表现复用 */
     public enterAttackState(isMovingAttack: boolean) {
         this._attackAnimationLocked = true;

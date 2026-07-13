@@ -418,6 +418,29 @@ export class HeroStats extends BattleAttributeStats {
         this._weaponSkillLevelMap.set(safeSkillId, targetLevel);
     }
 
+    /** 应用武器进化奖励 */
+    public applyWeaponAdvanceReward(sourceWeaponSkillId: number, weaponEntryLevelRuntime: WeaponEntryLevelRuntime) {
+        const safeSourceWeaponSkillId = sourceWeaponSkillId | 0;
+        const safeTargetSkillId = weaponEntryLevelRuntime.skillId | 0;
+        const sourceCurrentLevel = this.getWeaponSkillLevel(safeSourceWeaponSkillId);
+        if (sourceCurrentLevel <= 0) {
+            throw new Error(`[HeroStats] 进化来源武器不存在: sourceSkillId=${safeSourceWeaponSkillId}`);
+        }
+
+        const targetCurrentLevel = this.getWeaponSkillLevel(safeTargetSkillId);
+        if (targetCurrentLevel > 0) {
+            throw new Error(`[HeroStats] 进化目标武器已存在: targetSkillId=${safeTargetSkillId}, currentLevel=${targetCurrentLevel}`);
+        }
+
+        const targetLevel = weaponEntryLevelRuntime.level | 0;
+        if (targetLevel !== 1) {
+            throw new Error(`[HeroStats] 进化武器初始等级非法: skillId=${safeTargetSkillId}, targetLevel=${targetLevel}`);
+        }
+
+        this._weaponSkillLevelMap.delete(safeSourceWeaponSkillId);
+        this._weaponSkillLevelMap.set(safeTargetSkillId, targetLevel);
+    }
+
     /** 读取指定词条当前效果值 */
     protected getEntryEffectValue(entryId: number, effectKey: string) {
         const safeEntryId = entryId | 0;

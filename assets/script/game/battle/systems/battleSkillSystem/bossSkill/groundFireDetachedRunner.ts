@@ -179,6 +179,9 @@ export class GroundFireDetachedRunner extends BaseWindow {
         }
         const onFinished = () => {
             animation.off(Animation.EventType.FINISHED, onFinished, this);
+            if (!effectNode.isValid) {
+                return;
+            }
             app.objectPoolManager.recycle(GROUND_FIRE_CAST_EFFECT_POOL_KEY, effectNode);
         };
         animation.off(Animation.EventType.FINISHED, onFinished, this);

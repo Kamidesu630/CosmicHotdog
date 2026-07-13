@@ -97,8 +97,7 @@ export class BattleIconList extends BaseWindow {
     /** 刷新整个武器图标栏 */
     public async refreshWeaponIconList(heroStats: HeroStats) {
         await this.ensureInitialized();
-        const weaponSkillLevelMap = heroStats.weaponSkillLevelMap;
-        const skillIdList = Array.from(weaponSkillLevelMap.keys());
+        const skillIdList = this.buildWeaponSkillDisplayList(heroStats);
         for (let i = 1; i <= this._statusMap.size; i++) {
             if (i > heroStats.weaponEntryTypeLimit) {
                 this.showLockedIcon(i);
@@ -119,6 +118,32 @@ export class BattleIconList extends BaseWindow {
             }
             await this.updateEntryIcon(i, weaponEntryLevelRuntime.bundle, weaponEntryLevelRuntime.icon, skillLevel);
         }
+    }
+
+    /** 构建武器图标显示顺序 */
+    private buildWeaponSkillDisplayList(heroStats: HeroStats) {
+        const currentSkillList = app.combatData.heroData.currentSkillList;
+        const weaponSkillIdList: number[] = [];
+        for (let i = 0; i < currentSkillList.length; i++) {
+            const skillId = currentSkillList[i] | 0;
+            const weaponEntryRuntime = app.weaponEntryRuntimeData.findWeaponEntryRuntimeBySkillId(skillId);
+            if (weaponEntryRuntime === null) {
+                continue;
+            }
+            if (heroStats.getWeaponSkillLevel(skillId) <= 0) {
+                continue;
+            }
+            weaponSkillIdList.push(skillId);
+        }
+        if (weaponSkillIdList.length > 0) {
+            return weaponSkillIdList;
+        }
+
+        const fallbackSkillIdList = Array.from(heroStats.weaponSkillLevelMap.keys());
+        for (let i = 0; i < fallbackSkillIdList.length; i++) {
+            weaponSkillIdList.push(fallbackSkillIdList[i] | 0);
+        }
+        return weaponSkillIdList;
     }
 
     /** 更新指定状态位词条图标 */

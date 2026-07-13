@@ -286,6 +286,9 @@ export class ObjectPoolManager extends Component {
      */
     public recycle(key: PoolItemKey, node: Node) {
         if (!node) return;
+        if (!node.isValid) {
+            return;
+        }
         this._invalidateAutoRecycleToken(node);
 
         const config = this._configMap.get(key);
@@ -614,9 +617,12 @@ export class ObjectPoolManager extends Component {
      */
     private _stopAllAnimations(node: Node) {
         if (!node) return;
+        if (!node.isValid) {
+            return;
+        }
 
         const animation = this._getNodeAnimation(node);
-        if (animation !== null) {
+        if (animation !== null && animation.isValid) {
             animation.stop();
         }
 
