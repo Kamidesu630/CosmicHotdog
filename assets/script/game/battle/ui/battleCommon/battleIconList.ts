@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
@@ -116,7 +116,7 @@ export class BattleIconList extends BaseWindow {
             if (weaponEntryLevelRuntime === undefined) {
                 throw new Error(`[BattleIconList] 武器词条等级配置不存在: skillId=${skillId}, level=${skillLevel}, entryId=${weaponEntryRuntime.entryId}`);
             }
-            await this.updateEntryIcon(i, weaponEntryLevelRuntime.bundle, weaponEntryLevelRuntime.icon, skillLevel);
+            await this.updateEntryIcon(i, weaponEntryLevelRuntime.bundle, weaponEntryLevelRuntime.icon, skillLevel, weaponEntryRuntime.isAdvance);
         }
     }
 
@@ -147,10 +147,11 @@ export class BattleIconList extends BaseWindow {
     }
 
     /** 更新指定状态位词条图标 */
-    public async updateEntryIcon(statusId: number, bundle: string, iconPath: string, levelValue: number) {
+    public async updateEntryIcon(statusId: number, bundle: string, iconPath: string, levelValue: number, isAdvance: boolean = false) {
         const statusIcon = this._statusMap.get(statusId);
         const activeIcon = statusIcon.getChildByName('active');
         const lockIcon = statusIcon.getChildByName('lock');
+        const lightNode = statusIcon.getChildByName('light');
         activeIcon.active = true;
         lockIcon.active = false;
         /** 当前词条等级图标 */
@@ -163,8 +164,20 @@ export class BattleIconList extends BaseWindow {
         );
         icon.spriteFrame = iconSpriteFrame;
 
+        /** 当前词条等级底板 */
+        const levelBg = activeIcon.getChildByName('levelBg');
         /** 当前词条等级文本 */
-        const level = activeIcon.getChildByName('level').getComponent(Label);
+        const level = levelBg.getChildByName('level').getComponent(Label);
+        if (isAdvance) {
+            levelBg.active = false;
+            lightNode.active = true;
+            const lightAnimation = lightNode.getComponent(Animation);
+            lightAnimation.play();
+            return;
+        }
+
+        levelBg.active = true;
+        lightNode.active = false;
         level.string = `Lv.${levelValue}`;
     }
 
@@ -172,7 +185,9 @@ export class BattleIconList extends BaseWindow {
     private clearEntryIcon(statusId: number) {
         const statusIcon = this._statusMap.get(statusId);
         const activeIcon = statusIcon.getChildByName('active');
+        const lightNode = statusIcon.getChildByName('light');
         activeIcon.active = false;
+        lightNode.active = false;
     }
 
     /** 显示空槽图标 */
@@ -188,8 +203,10 @@ export class BattleIconList extends BaseWindow {
         const statusIcon = this._statusMap.get(statusId);
         const activeIcon = statusIcon.getChildByName('active');
         const lockIcon = statusIcon.getChildByName('lock');
+        const lightNode = statusIcon.getChildByName('light');
         activeIcon.active = false;
         lockIcon.active = true;
+        lightNode.active = false;
     }
 
     /** 确保状态栏节点初始化完成 */

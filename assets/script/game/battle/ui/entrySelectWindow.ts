@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { EntryLevelRuntime, EntryRuntime } from '../../../cfg/entryRuntimeData';
@@ -832,18 +832,25 @@ export class EntrySelectWindow extends BaseWindow {
             SpriteFrame,
             weaponEntryLevelRuntime.bundle,
         );
+        /** 进化高亮节点 */
+        const lightNode = entryNode.getChildByName('light');
 
         /** 词条等级文本 */
         const level = entryNode.getChildByName('level').getComponent(Label);
         if (weaponEntryCandidate.currentLevel <= 0) {
             if (weaponEntryRuntime.isAdvance) {
                 level.string = '进化';
+                lightNode.active = true;
+                const lightAnimation = lightNode.getComponent(Animation);
+                lightAnimation.play();
             }
             else {
                 level.string = '新';
+                lightNode.active = false;
             }
         } else {
             level.string = `Lv.${weaponEntryCandidate.nextLevel}`;
+            lightNode.active = false;
         }
 
         /** 词条图标 */
