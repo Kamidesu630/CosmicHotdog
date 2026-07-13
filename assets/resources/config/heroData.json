@@ -22,6 +22,6 @@
     "expGroupId": 1,
     "pickupRadius": 250,
     "baseAttackAnim": 0.5,
-    "animation": true
+    "animation": false
   }
 }

@@ -1,13 +1,1 @@
-{
-  "ver": "1.1.50",
-  "importer": "prefab",
-  "imported": true,
-  "uuid": "5d440de5-3185-4df2-b084-c80d4d18be87",
-  "files": [
-    ".json"
-  ],
-  "subMetas": {},
-  "userData": {
-    "syncNodeName": "hero"
-  }
-}
+{"ver":"1.1.50","importer":"prefab","imported":true,"uuid":"4b39bcd2-c783-4b79-a6b0-67fdc4391c58","files":[".json"],"subMetas":{},"userData":{"syncNodeName":"hero"}}
