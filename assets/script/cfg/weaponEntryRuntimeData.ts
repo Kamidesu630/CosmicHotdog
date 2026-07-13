@@ -66,6 +66,9 @@ export class WeaponEntryRuntimeData {
     /** 武器词条运行时索引 */
     private _weaponEntryRuntimeMap: Map<number, WeaponEntryRuntime> = new Map();
 
+    /** 按技能编号索引武器词条运行时 */
+    private _weaponEntryRuntimeMapBySkillId: Map<number, WeaponEntryRuntime> = new Map();
+
     /** 按武器词条编号分组的等级运行时索引 */
     private _weaponEntryLevelRuntimeMapByEntryId: Map<number, WeaponEntryLevelRuntime[]> = new Map();
 
@@ -96,6 +99,18 @@ export class WeaponEntryRuntimeData {
         return weaponEntryRuntime;
     }
 
+    /** 按技能编号获取武器词条运行时数据 */
+    public getWeaponEntryRuntimeBySkillId(skillId: number) {
+        this.ensureReady();
+
+        const safeSkillId = skillId | 0;
+        const weaponEntryRuntime = this._weaponEntryRuntimeMapBySkillId.get(safeSkillId);
+        if (!weaponEntryRuntime) {
+            throw new Error(`[WeaponEntryRuntimeData] 技能关联的武器词条运行时数据不存在: skillId=${safeSkillId}`);
+        }
+        return weaponEntryRuntime;
+    }
+
     /** 获取全部武器词条运行时列表 */
     public get weaponEntryRuntimeList() {
         this.ensureReady();
@@ -107,6 +122,7 @@ export class WeaponEntryRuntimeData {
         const weaponOptionTable = this._dataConfig.getTable<Record<string, WeaponOptionRow>>('weaponOptionData');
         this._weaponEntryLevelRuntimeMapByEntryId = this.buildWeaponEntryLevelRuntimeMapByEntryId(weaponOptionTable);
         this._weaponEntryRuntimeMap = this.buildWeaponEntryRuntimeMap(weaponOptionTable, this._weaponEntryLevelRuntimeMapByEntryId);
+        this._weaponEntryRuntimeMapBySkillId = this.buildWeaponEntryRuntimeMapBySkillId(this._weaponEntryRuntimeMap);
     }
 
     /** 构建武器词条等级运行时索引 */
@@ -192,6 +208,21 @@ export class WeaponEntryRuntimeData {
             });
         }
         return weaponEntryRuntimeMap;
+    }
+
+    /** 构建按技能编号反查武器词条的索引 */
+    private buildWeaponEntryRuntimeMapBySkillId(weaponEntryRuntimeMap: Map<number, WeaponEntryRuntime>) {
+        const weaponEntryRuntimeMapBySkillId: Map<number, WeaponEntryRuntime> = new Map();
+        const weaponEntryRuntimeList = Array.from(weaponEntryRuntimeMap.values());
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            const skillId = weaponEntryRuntime.skillId | 0;
+            if (weaponEntryRuntimeMapBySkillId.has(skillId)) {
+                throw new Error(`[WeaponEntryRuntimeData] 技能编号重复关联多个武器词条: skillId=${skillId}, entryId=${weaponEntryRuntime.entryId}`);
+            }
+            weaponEntryRuntimeMapBySkillId.set(skillId, weaponEntryRuntime);
+        }
+        return weaponEntryRuntimeMapBySkillId;
     }
 
     /** 解析必填数字数组字段 */

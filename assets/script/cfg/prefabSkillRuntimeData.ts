@@ -152,6 +152,8 @@ export function buildSkillPreviewEffectList(skillPreview: BattleSkillPrefabConfi
 
 /** 新技能索引原始配置 */
 interface NewSkillRow {
+    /** 技能编号 */
+    skillId?: number;
     /** 技能名称 */
     name?: string;
     /** 技能预制体分包 */
@@ -276,7 +278,7 @@ export class PrefabSkillRuntimeData {
         for (let i = 0; i < skillRowKeyList.length; i++) {
             const skillRowKey = skillRowKeyList[i];
             const skillRow = newSkillTable[skillRowKey];
-            const skillId = this.readSkillId(skillRowKey);
+            const skillId = this.readSkillId(skillRow, skillRowKey);
             if (skillDefinitionMap.has(skillId)) {
                 throw new Error(`[PrefabSkillRuntimeData] 技能编号重复: table=${SKILL_DATA_TABLE_NAME}, row=${skillRowKey}, skillId=${skillId}`);
             }
@@ -445,10 +447,10 @@ export class PrefabSkillRuntimeData {
     }
 
     /** 读取技能编号 */
-    private readSkillId(rowKey: string) {
-        const skillId = Number(rowKey);
+    private readSkillId(row: NewSkillRow, rowKey: string) {
+        const skillId = this.readRequiredNumberField(row, 'skillId', SKILL_DATA_TABLE_NAME, rowKey);
         if (!Number.isFinite(skillId)) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能编号非法: table=${SKILL_DATA_TABLE_NAME}, row=${rowKey}`);
+            throw new Error(`[PrefabSkillRuntimeData] 技能编号非法: table=${SKILL_DATA_TABLE_NAME}, row=${rowKey}, skillId=${skillId}`);
         }
         if ((skillId | 0) <= 0) {
             throw new Error(`[PrefabSkillRuntimeData] 技能编号必须大于0: table=${SKILL_DATA_TABLE_NAME}, row=${rowKey}, skillId=${skillId}`);

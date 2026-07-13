@@ -2,7 +2,6 @@ import { _decorator, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } fro
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
-import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
 const { ccclass } = _decorator;
 
 /** 状态栏类型 */
@@ -113,8 +112,12 @@ export class BattleIconList extends BaseWindow {
 
             const skillId = skillIdList[i - 1];
             const skillLevel = heroStats.getWeaponSkillLevel(skillId);
-            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-            await this.updateEntryIcon(i, readSkillIconBundle(skillPreview), readSkillIconPath(skillPreview), skillLevel);
+            const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntimeBySkillId(skillId);
+            const weaponEntryLevelRuntime = weaponEntryRuntime.levelMap.get(skillLevel);
+            if (weaponEntryLevelRuntime === undefined) {
+                throw new Error(`[BattleIconList] 武器词条等级配置不存在: skillId=${skillId}, level=${skillLevel}, entryId=${weaponEntryRuntime.entryId}`);
+            }
+            await this.updateEntryIcon(i, weaponEntryLevelRuntime.bundle, weaponEntryLevelRuntime.icon, skillLevel);
         }
     }
 
