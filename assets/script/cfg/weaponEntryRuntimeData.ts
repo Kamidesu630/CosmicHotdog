@@ -2,6 +2,8 @@ import { DataConfig } from './dataConfig';
 
 /** 武器词条原始配置 */
 interface WeaponOptionRow {
+    /** 武器词条编号 */
+    optionId: number;
     /** 武器词条稳定键 */
     entryKey: string;
     /** 武器词条名称 */
@@ -136,7 +138,7 @@ export class WeaponEntryRuntimeData {
             const optionRowKey = optionRowKeyList[i];
             const optionRow = weaponOptionTable[optionRowKey];
             const rowId = this.parseRequiredNumber(optionRowKey, 'weaponOptionData', optionRowKey, true, 'id');
-            const entryId = rowId;
+            const entryId = this.parseRequiredNumber(optionRow.optionId, 'weaponOptionData', optionRowKey, true, 'optionId');
             const name = this.parseRequiredString(optionRow.name, 'weaponOptionData', optionRowKey, 'name');
             const bundle = this.parseRequiredString(optionRow.bundle, 'weaponOptionData', optionRowKey, 'bundle');
             const icon = this.parseRequiredString(optionRow.icon, 'weaponOptionData', optionRowKey, 'icon');
@@ -145,6 +147,9 @@ export class WeaponEntryRuntimeData {
             const weightList = this.parseRequiredNumberArray(optionRow.weight, 'weaponOptionData', optionRowKey, 'weight', true);
             if (weightList.length < levelList.length) {
                 throw new Error(`[WeaponEntryRuntimeData] 权重数量不足: table=weaponOptionData, row=${rowId}, level.length=${levelList.length}, weight.length=${weightList.length}`);
+            }
+            if (weaponEntryLevelRuntimeMapByEntryId.has(entryId)) {
+                throw new Error(`[WeaponEntryRuntimeData] 武器词条编号重复: table=weaponOptionData, row=${rowId}, optionId=${entryId}`);
             }
 
             const weaponEntryLevelRuntimeList: WeaponEntryLevelRuntime[] = [];
@@ -179,16 +184,18 @@ export class WeaponEntryRuntimeData {
         weaponEntryLevelRuntimeMapByEntryId: Map<number, WeaponEntryLevelRuntime[]>,
     ) {
         const weaponEntryRuntimeMap: Map<number, WeaponEntryRuntime> = new Map();
-        const entryIdList = Array.from(weaponEntryLevelRuntimeMapByEntryId.keys());
-        for (let i = 0; i < entryIdList.length; i++) {
-            const entryId = entryIdList[i];
+        const optionRowKeyList = Object.keys(weaponOptionTable);
+        optionRowKeyList.sort((left, right) => Number(left) - Number(right));
+        for (let i = 0; i < optionRowKeyList.length; i++) {
+            const optionRowKey = optionRowKeyList[i];
+            const optionRow = weaponOptionTable[optionRowKey];
+            const entryId = this.parseRequiredNumber(optionRow.optionId, 'weaponOptionData', optionRowKey, true, 'optionId');
             const weaponEntryLevelRuntimeList = weaponEntryLevelRuntimeMapByEntryId.get(entryId);
             if (!weaponEntryLevelRuntimeList) {
                 throw new Error(`[WeaponEntryRuntimeData] 武器词条等级配置不存在: table=weaponOptionData, entryId=${entryId}`);
             }
 
-            const optionRow = weaponOptionTable[`${entryId}`];
-            const entryKey = this.parseRequiredString(optionRow.entryKey, 'weaponOptionData', `${entryId}`, 'entryKey');
+            const entryKey = this.parseRequiredString(optionRow.entryKey, 'weaponOptionData', optionRowKey, 'entryKey');
             const levelMap: Map<number, WeaponEntryLevelRuntime> = new Map();
             for (let j = 0; j < weaponEntryLevelRuntimeList.length; j++) {
                 const weaponEntryLevelRuntime = weaponEntryLevelRuntimeList[j];

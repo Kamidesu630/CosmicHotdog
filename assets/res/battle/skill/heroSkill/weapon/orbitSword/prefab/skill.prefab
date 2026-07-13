@@ -104,12 +104,12 @@
       1
     ],
     "configAffectedEntryIdList": [
-      1,
-      3,
-      8,
-      6,
-      9,
-      7
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
     ],
     "configCooldownByLevel": [
       3,
@@ -126,6 +126,11 @@
       60
     ],
     "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": false,
+    "configExplosionEffectBasePixelDiameter": 150,
+    "configProjectileBasePixelDiameter": 75,
+    "configEnableProjectileDurationSpeed": false,
+    "configProjectileFlyDuration": 0.5,
     "configSearchRange": 0,
     "configSwordEffectPrefab": {
       "__uuid__": "4f97b978-3c62-499c-b464-dd1eb92f518e",
