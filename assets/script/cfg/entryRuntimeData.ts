@@ -3,6 +3,8 @@ import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 
 /** 词条原始配置 */
 interface OptionRow extends DataConfigRow {
+    /** 词条编号 */
+    optionId: number;
     /** 词条稳定键 */
     entryKey: string;
     /** 词条名称 */
@@ -96,7 +98,7 @@ export class EntryRuntimeData {
 
     /**
      * 获取词条运行时数据
-     * @param entryId 词条编号，对应 optionData 表主键
+     * @param entryId 词条编号，对应 optionData.optionId
      * @returns EntryRuntime 词条运行时结构
      * - `entryId`：词条编号
      * - `key`：词条稳定键
@@ -120,7 +122,7 @@ export class EntryRuntimeData {
 
     /**
      * 获取词条等级配置列表
-     * @param entryId 词条编号，对应 optionData 表主键
+     * @param entryId 词条编号，对应 optionData.optionId
      * @returns EntryLevelRuntime[] 当前词条的等级配置列表
      * - `rowId`：optionData 配置行编号
      * - `entryId`：词条编号
@@ -172,7 +174,7 @@ export class EntryRuntimeData {
      * 获取全部词条运行时列表
      * @returns EntryRuntime[]
      * - 每一项都是单条 EntryRuntime 词条结构
-     * - 列表顺序与 optionData 主键顺序一致
+     * - 列表顺序与 optionData 配置行顺序一致
      */
     public get entryRuntimeList() {
         this.ensureReady();
@@ -208,7 +210,7 @@ export class EntryRuntimeData {
             /** 配置行编号 */
             const rowId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'id');
             /** 词条编号 */
-            const entryId = rowId;
+            const entryId = this.parseRequiredNumber(optionRow.optionId, 'optionData', optionRowKey, true, 'optionId');
             /** 词条名称 */
             const name = this.parseRequiredString(optionRow.name, 'optionData', optionRowKey, 'name');
             /** 图标所在bundle */
@@ -227,6 +229,9 @@ export class EntryRuntimeData {
             const effectTemplate = effectRuntimeMap.get(effectId);
             if (!effectTemplate) {
                 throw new Error(`[EntryRuntimeData] 词条效果不存在: table=optionData, row=${rowId}, effectId=${effectId}`);
+            }
+            if (entryLevelRuntimeMapByEntryId.has(entryId)) {
+                throw new Error(`[EntryRuntimeData] 词条编号重复: table=optionData, row=${rowId}, optionId=${entryId}`);
             }
 
             this.ensureArrayLengthMatch(rowId, 'level', levelList.length, 'weight', weightList.length);
@@ -285,21 +290,24 @@ export class EntryRuntimeData {
     ) {
         /** 词条运行时索引 */
         const entryRuntimeMap: Map<number, EntryRuntime> = new Map();
-        /** 词条编号列表 */
-        const entryIdList = Array.from(entryLevelRuntimeMapByEntryId.keys());
-        for (let i = 0; i < entryIdList.length; i++) {
+        /** 配置行编号列表 */
+        const optionRowKeyList = Object.keys(optionTable);
+        optionRowKeyList.sort((left, right) => Number(left) - Number(right));
+        for (let i = 0; i < optionRowKeyList.length; i++) {
+            /** 当前配置键 */
+            const optionRowKey = optionRowKeyList[i];
+            /** 当前词条原始配置 */
+            const optionRow = optionTable[optionRowKey];
             /** 当前词条编号 */
-            const entryId = entryIdList[i];
+            const entryId = this.parseRequiredNumber(optionRow.optionId, 'optionData', optionRowKey, true, 'optionId');
             /** 当前词条等级列表 */
             const entryLevelRuntimeList = entryLevelRuntimeMapByEntryId.get(entryId);
             if (!entryLevelRuntimeList) {
                 throw new Error(`[EntryRuntimeData] 词条等级配置不存在: table=optionData, entryId=${entryId}`);
             }
 
-            /** 当前词条原始配置 */
-            const optionRow = optionTable[`${entryId}`];
             /** 词条稳定键 */
-            const entryKey = this.parseRequiredString(optionRow.entryKey, 'optionData', `${entryId}`, 'entryKey');
+            const entryKey = this.parseRequiredString(optionRow.entryKey, 'optionData', optionRowKey, 'entryKey');
             /** 词条等级索引 */
             const levelMap: Map<number, EntryLevelRuntime> = new Map();
             for (let j = 0; j < entryLevelRuntimeList.length; j++) {

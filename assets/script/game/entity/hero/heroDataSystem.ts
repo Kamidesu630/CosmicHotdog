@@ -117,6 +117,11 @@ export class HeroDataSystem {
         return false;
     }
 
+    /** 获取当前可用属性词条池编号列表 */
+    public getAvailableEntryIdList() {
+        return this._userModel.availableEntryIdList.slice();
+    }
+
     /** 判断当前玩家是否可用指定武器词条 */
     public hasAvailableWeaponEntryId(entryId: number) {
         /** 安全武器词条编号 */
@@ -130,6 +135,11 @@ export class HeroDataSystem {
             return true;
         }
         return false;
+    }
+
+    /** 获取当前可用武器词条池编号列表 */
+    public getAvailableWeaponEntryIdList() {
+        return this._userModel.availableWeaponEntryIdList.slice();
     }
 
     /** 解锁一个属性词条到当前可用池 */

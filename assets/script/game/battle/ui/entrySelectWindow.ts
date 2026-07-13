@@ -179,18 +179,13 @@ export class EntrySelectWindow extends BaseWindow {
         const ownedEntryTypeCount = heroStats.entryTypeCount;
         /** 是否已经达到词条组上限 */
         const isEntryTypeLimitReached = ownedEntryTypeCount >= heroStats.entryTypeLimit;
-        /** 基础词条列表 */
-        const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
-        for (let i = 0; i < entryRuntimeList.length; i++) {
+        /** 可参与候选的词条编号列表 */
+        const candidateEntryIdList = this.buildStatsCandidateEntryIdList(heroStats);
+        for (let i = 0; i < candidateEntryIdList.length; i++) {
             /** 当前词条运行时数据 */
-            const entryRuntime = entryRuntimeList[i];
+            const entryRuntime = app.entryRuntimeData.getEntryRuntime(candidateEntryIdList[i]);
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
-            if (currentLevel <= 0) {
-                if (!app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
-                    continue;
-                }
-            }
             if (isEntryTypeLimitReached) {
                 if (currentLevel <= 0) {
                     continue;
@@ -210,18 +205,13 @@ export class EntrySelectWindow extends BaseWindow {
         const ownedWeaponEntryTypeCount = heroStats.weaponEntryTypeCount;
         /** 是否已经达到武器词条组上限 */
         const isWeaponEntryTypeLimitReached = ownedWeaponEntryTypeCount >= heroStats.weaponEntryTypeLimit;
-        /** 武器词条列表 */
-        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
-        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+        /** 可参与候选的武器词条编号列表 */
+        const candidateWeaponEntryIdList = this.buildWeaponCandidateEntryIdList(heroStats);
+        for (let i = 0; i < candidateWeaponEntryIdList.length; i++) {
             /** 当前武器词条运行时数据 */
-            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(candidateWeaponEntryIdList[i]);
             /** 当前拥有等级 */
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
-            if (currentLevel <= 0) {
-                if (!app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
-                    continue;
-                }
-            }
             if (isWeaponEntryTypeLimitReached) {
                 if (currentLevel <= 0) {
                     continue;
@@ -233,6 +223,68 @@ export class EntrySelectWindow extends BaseWindow {
             return true;
         }
         return false;
+    }
+
+    /** 构建属性候选词条编号列表 */
+    private static buildStatsCandidateEntryIdList(heroStats: HeroStats) {
+        /** 当前可用属性词条池编号列表 */
+        const availableEntryIdList = app.heroDataSystem.getAvailableEntryIdList();
+        /** 当前已拥有词条编号列表 */
+        const ownedEntryIdList = Array.from(heroStats.entryLevelMap.keys());
+        /** 候选词条编号集合 */
+        const addedEntryIdSet: Set<number> = new Set();
+        /** 候选词条编号列表 */
+        const candidateEntryIdList: number[] = [];
+
+        for (let i = 0; i < availableEntryIdList.length; i++) {
+            const entryId = availableEntryIdList[i] | 0;
+            if (addedEntryIdSet.has(entryId)) {
+                continue;
+            }
+            addedEntryIdSet.add(entryId);
+            candidateEntryIdList.push(entryId);
+        }
+        for (let i = 0; i < ownedEntryIdList.length; i++) {
+            const entryId = ownedEntryIdList[i] | 0;
+            if (addedEntryIdSet.has(entryId)) {
+                continue;
+            }
+            addedEntryIdSet.add(entryId);
+            candidateEntryIdList.push(entryId);
+        }
+        return candidateEntryIdList;
+    }
+
+    /** 构建武器候选词条编号列表 */
+    private static buildWeaponCandidateEntryIdList(heroStats: HeroStats) {
+        /** 当前可用武器词条池编号列表 */
+        const availableWeaponEntryIdList = app.heroDataSystem.getAvailableWeaponEntryIdList();
+        /** 当前已拥有武器技能编号列表 */
+        const ownedWeaponSkillIdList = Array.from(heroStats.weaponSkillLevelMap.keys());
+        /** 候选武器词条编号集合 */
+        const addedEntryIdSet: Set<number> = new Set();
+        /** 候选武器词条编号列表 */
+        const candidateWeaponEntryIdList: number[] = [];
+
+        for (let i = 0; i < availableWeaponEntryIdList.length; i++) {
+            const entryId = availableWeaponEntryIdList[i] | 0;
+            if (addedEntryIdSet.has(entryId)) {
+                continue;
+            }
+            addedEntryIdSet.add(entryId);
+            candidateWeaponEntryIdList.push(entryId);
+        }
+        for (let i = 0; i < ownedWeaponSkillIdList.length; i++) {
+            const skillId = ownedWeaponSkillIdList[i] | 0;
+            const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntimeBySkillId(skillId);
+            const entryId = weaponEntryRuntime.entryId | 0;
+            if (addedEntryIdSet.has(entryId)) {
+                continue;
+            }
+            addedEntryIdSet.add(entryId);
+            candidateWeaponEntryIdList.push(entryId);
+        }
+        return candidateWeaponEntryIdList;
     }
 
     /** 初始化属性词条三选一 */
@@ -345,20 +397,15 @@ export class EntrySelectWindow extends BaseWindow {
         const ownedEntryTypeCount = heroStats.entryTypeCount;
         /** 是否已经达到词条组上限 */
         const isEntryTypeLimitReached = ownedEntryTypeCount >= heroStats.entryTypeLimit;
-        /** 基础词条列表 */
-        const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
         /** 待抽取候选池 */
         const remainCandidateList: StatsEntryCandidate[] = [];
-        for (let i = 0; i < entryRuntimeList.length; i++) {
+        /** 可参与候选的词条编号列表 */
+        const candidateEntryIdList = EntrySelectWindow.buildStatsCandidateEntryIdList(heroStats);
+        for (let i = 0; i < candidateEntryIdList.length; i++) {
             /** 当前词条运行时数据 */
-            const entryRuntime = entryRuntimeList[i];
+            const entryRuntime = app.entryRuntimeData.getEntryRuntime(candidateEntryIdList[i]);
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
-            if (currentLevel <= 0) {
-                if (!app.heroDataSystem.hasAvailableEntryId(entryRuntime.entryId)) {
-                    continue;
-                }
-            }
             if (isEntryTypeLimitReached) {
                 if (currentLevel <= 0) {
                     continue;
@@ -426,16 +473,12 @@ export class EntrySelectWindow extends BaseWindow {
         const ownedWeaponEntryTypeCount = heroStats.weaponEntryTypeCount;
         /** 是否已经达到武器词条组上限 */
         const isWeaponEntryTypeLimitReached = ownedWeaponEntryTypeCount >= heroStats.weaponEntryTypeLimit;
-        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
         const remainCandidateList: WeaponEntryCandidate[] = [];
-        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
-            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+        /** 可参与候选的武器词条编号列表 */
+        const candidateWeaponEntryIdList = EntrySelectWindow.buildWeaponCandidateEntryIdList(heroStats);
+        for (let i = 0; i < candidateWeaponEntryIdList.length; i++) {
+            const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(candidateWeaponEntryIdList[i]);
             const currentLevel = heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId);
-            if (currentLevel <= 0) {
-                if (!app.heroDataSystem.hasAvailableWeaponEntryId(weaponEntryRuntime.entryId)) {
-                    continue;
-                }
-            }
             if (isWeaponEntryTypeLimitReached) {
                 if (currentLevel <= 0) {
                     continue;
