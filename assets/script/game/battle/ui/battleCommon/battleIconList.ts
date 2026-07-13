@@ -122,20 +122,13 @@ export class BattleIconList extends BaseWindow {
 
     /** 构建武器图标显示顺序 */
     private buildWeaponSkillDisplayList(heroStats: HeroStats) {
-        const currentSkillList = app.combatData.heroData.currentSkillList;
+        const heroWeapon = app.combatData.heroData.weapon;
         const weaponSkillIdList: number[] = [];
-        for (let i = 0; i < currentSkillList.length; i++) {
-            const skillId = currentSkillList[i] | 0;
-            const weaponEntryRuntime = app.weaponEntryRuntimeData.findWeaponEntryRuntimeBySkillId(skillId);
-            if (weaponEntryRuntime === null) {
-                continue;
+        if (heroWeapon !== null) {
+            const ownedWeaponSkillIdList = heroWeapon.getOwnedWeaponSkillIdList();
+            for (let i = 0; i < ownedWeaponSkillIdList.length; i++) {
+                weaponSkillIdList.push(ownedWeaponSkillIdList[i] | 0);
             }
-            if (heroStats.getWeaponSkillLevel(skillId) <= 0) {
-                continue;
-            }
-            weaponSkillIdList.push(skillId);
-        }
-        if (weaponSkillIdList.length > 0) {
             return weaponSkillIdList;
         }
 

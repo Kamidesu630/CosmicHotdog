@@ -14,7 +14,9 @@
     "useSkill": [
       103,
       101,
-      102,
+      102
+    ],
+    "initWeapon": [
       1006
     ],
     "expGroupId": 1,

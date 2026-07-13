@@ -34,6 +34,8 @@ interface HeroRow {
     animation?: boolean;
     /** 使用技能编号列表 */
     useSkill?: number[];
+    /** 初始武器词条编号列表 */
+    initWeapon?: number[];
 }
 
 /** 英雄经验原始配置 */
@@ -86,6 +88,8 @@ export interface HeroRuntime {
     armor: number;
     /** 使用技能编号列表 */
     useSkillList: number[];
+    /** 初始武器词条编号列表 */
+    initWeaponEntryIdList: number[];
     /** 经验组编号 */
     expGroupId: number;
     /** 拾取半径 */
@@ -330,6 +334,7 @@ export class HeroRuntimeData {
                 baseAttackAnim: Number(heroRow.baseAttackAnim),
                 useFrameAnimation: heroRow.animation === true,
                 useSkillList: this.readUseSkillIdList(heroRow, 'heroData', heroRowKey),
+                initWeaponEntryIdList: this.readInitWeaponEntryIdList(heroRow, 'heroData', heroRowKey),
                 pickupRadius: Number(heroRow.pickupRadius),
                 expGroupId: expGroupId,
                 levelList: heroLevelRuntimeList,
@@ -406,6 +411,26 @@ export class HeroRuntimeData {
             useSkillList.push(skillField.skillId);
         }
         return useSkillList;
+    }
+
+    /** 读取初始武器词条编号列表 */
+    private readInitWeaponEntryIdList(
+        row: object,
+        tableName: string,
+        rowKey: string,
+    ) {
+        const rowRecord = row as { [key: string]: unknown };
+        const initWeaponValue = rowRecord.initWeapon;
+        if (!Array.isArray(initWeaponValue)) {
+            return [];
+        }
+
+        const initWeaponEntryIdList: number[] = [];
+        for (let i = 0; i < initWeaponValue.length; i++) {
+            const entryId = this.parseRequiredNumber(initWeaponValue[i], tableName, rowKey, true, `initWeapon[${i}]`);
+            initWeaponEntryIdList.push(entryId);
+        }
+        return initWeaponEntryIdList;
     }
 
     /** 读取允许存在尾部空格的必填数字字段 */

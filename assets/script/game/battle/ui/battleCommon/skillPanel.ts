@@ -200,7 +200,23 @@ export class SkillPanel {
         if (!heroStats) {
             return currentSkillList;
         }
-        app.combatData.heroData.currentSkillList = heroStats.heroData.useSkillList.slice();
+        const skillIdList: number[] = [];
+        for (let i = 0; i < heroStats.heroData.useSkillList.length; i++) {
+            const skillId = heroStats.heroData.useSkillList[i];
+            const weaponEntryRuntime = app.weaponEntryRuntimeData.findWeaponEntryRuntimeBySkillId(skillId);
+            if (weaponEntryRuntime !== null) {
+                continue;
+            }
+            skillIdList.push(skillId);
+        }
+        const heroWeapon = app.combatData.heroData.weapon;
+        if (heroWeapon !== null) {
+            const weaponSkillIdList = heroWeapon.getOwnedWeaponSkillIdList();
+            for (let i = 0; i < weaponSkillIdList.length; i++) {
+                skillIdList.push(weaponSkillIdList[i]);
+            }
+        }
+        app.combatData.heroData.currentSkillList = skillIdList;
         return app.combatData.heroData.currentSkillList;
     }
 

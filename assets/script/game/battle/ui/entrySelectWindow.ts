@@ -400,20 +400,13 @@ export class EntrySelectWindow extends BaseWindow {
                 weaponEntryCandidate.sourceWeaponSkillId,
                 weaponEntryCandidate.weaponEntryLevelRuntime,
             );
-            this.getHeroController().replaceHeroSkill(
-                weaponEntryCandidate.sourceWeaponSkillId,
-                weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
-                weaponEntryCandidate.weaponEntryLevelRuntime.level,
-            );
+            this.getHeroController().refreshHeroSkillBySources();
             this.hidePopUpWindowAnimation();
             return;
         }
 
         this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
-        this.getHeroController().addOrUpgradeHeroSkill(
-            weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
-            weaponEntryCandidate.weaponEntryLevelRuntime.level,
-        );
+        this.getHeroController().refreshHeroSkillBySources();
         this.hidePopUpWindowAnimation();
     }
 
@@ -457,19 +450,12 @@ export class EntrySelectWindow extends BaseWindow {
                     weaponEntryCandidate.sourceWeaponSkillId,
                     weaponEntryCandidate.weaponEntryLevelRuntime,
                 );
-                this.getHeroController().replaceHeroSkill(
-                    weaponEntryCandidate.sourceWeaponSkillId,
-                    weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
-                    weaponEntryCandidate.weaponEntryLevelRuntime.level,
-                );
+                this.getHeroController().refreshHeroSkillBySources();
                 this.hidePopUpWindowAnimation();
                 return;
             }
             this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
-            this.getHeroController().addOrUpgradeHeroSkill(
-                weaponEntryCandidate.weaponEntryLevelRuntime.skillId,
-                weaponEntryCandidate.weaponEntryLevelRuntime.level,
-            );
+            this.getHeroController().refreshHeroSkillBySources();
             this.hidePopUpWindowAnimation();
             return;
         }

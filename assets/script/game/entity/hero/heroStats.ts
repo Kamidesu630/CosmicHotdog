@@ -13,6 +13,7 @@ import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgra
 import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/battleRuleConfig';
 import { HeroController } from './heroController';
 import { BattlePauseReason } from '../../battle/systems/battlePauseSystem';
+import { HeroWeapon } from './heroWeapon';
 
 const { ccclass } = _decorator;
 
@@ -95,9 +96,6 @@ export class HeroStats extends BattleAttributeStats {
     /** 局外等效词条主数值缓存 */
     private _outGameEntryLevelValueMap: Map<number, number> = new Map();
 
-    /** 英雄武器技能等级索引 */
-    private _weaponSkillLevelMap: Map<number, number> = new Map();
-
     /** 玩家死亡世界坐标缓存 */
     private _heroDeathWorldPosition: Vec3 = new Vec3();
 
@@ -144,8 +142,7 @@ export class HeroStats extends BattleAttributeStats {
         this._statusSlotEntryMap.clear();
         this._entryEffectValueMap.clear();
         this._entryLevelValueMap.clear();
-        this._weaponSkillLevelMap.clear();
-        this.initializeWeaponSkillLevelMap();
+        this.initializeHeroWeapon();
         this.updateExperience(0);
     }
 
@@ -334,22 +331,17 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 获取武器技能等级索引 */
     public get weaponSkillLevelMap() {
-        return this._weaponSkillLevelMap;
+        return this.getHeroWeapon().weaponSkillLevelMap;
     }
 
     /** 获取当前已拥有武器词条组数量 */
     public get weaponEntryTypeCount() {
-        return this._weaponSkillLevelMap.size;
+        return this.getHeroWeapon().weaponEntryTypeCount;
     }
 
     /** 获取指定武器技能当前等级 */
     public getWeaponSkillLevel(skillId: number) {
-        const safeSkillId = skillId | 0;
-        const currentLevel = this._weaponSkillLevelMap.get(safeSkillId);
-        if (currentLevel === undefined) {
-            return 0;
-        }
-        return currentLevel;
+        return this.getHeroWeapon().getWeaponSkillLevel(skillId);
     }
 
     /** 获取词条状态位索引 */
@@ -407,38 +399,12 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 应用武器词条奖励 */
     public applyWeaponEntryReward(weaponEntryLevelRuntime: WeaponEntryLevelRuntime) {
-        const safeSkillId = weaponEntryLevelRuntime.skillId | 0;
-        const currentLevel = this.getWeaponSkillLevel(safeSkillId);
-        const targetLevel = weaponEntryLevelRuntime.level | 0;
-        const expectedLevel = currentLevel + 1;
-        if (targetLevel !== expectedLevel) {
-            throw new Error(`[HeroStats] 武器技能升级等级非法: skillId=${safeSkillId}, currentLevel=${currentLevel}, targetLevel=${targetLevel}, expectedLevel=${expectedLevel}`);
-        }
-
-        this._weaponSkillLevelMap.set(safeSkillId, targetLevel);
+        this.getHeroWeapon().applyWeaponEntryReward(weaponEntryLevelRuntime);
     }
 
     /** 应用武器进化奖励 */
     public applyWeaponAdvanceReward(sourceWeaponSkillId: number, weaponEntryLevelRuntime: WeaponEntryLevelRuntime) {
-        const safeSourceWeaponSkillId = sourceWeaponSkillId | 0;
-        const safeTargetSkillId = weaponEntryLevelRuntime.skillId | 0;
-        const sourceCurrentLevel = this.getWeaponSkillLevel(safeSourceWeaponSkillId);
-        if (sourceCurrentLevel <= 0) {
-            throw new Error(`[HeroStats] 进化来源武器不存在: sourceSkillId=${safeSourceWeaponSkillId}`);
-        }
-
-        const targetCurrentLevel = this.getWeaponSkillLevel(safeTargetSkillId);
-        if (targetCurrentLevel > 0) {
-            throw new Error(`[HeroStats] 进化目标武器已存在: targetSkillId=${safeTargetSkillId}, currentLevel=${targetCurrentLevel}`);
-        }
-
-        const targetLevel = weaponEntryLevelRuntime.level | 0;
-        if (targetLevel !== 1) {
-            throw new Error(`[HeroStats] 进化武器初始等级非法: skillId=${safeTargetSkillId}, targetLevel=${targetLevel}`);
-        }
-
-        this._weaponSkillLevelMap.delete(safeSourceWeaponSkillId);
-        this._weaponSkillLevelMap.set(safeTargetSkillId, targetLevel);
+        this.getHeroWeapon().applyWeaponAdvanceReward(sourceWeaponSkillId, weaponEntryLevelRuntime);
     }
 
     /** 读取指定词条当前效果值 */
@@ -619,20 +585,17 @@ export class HeroStats extends BattleAttributeStats {
         app.notification.emit(AppEventType.UPDATE_HP_LOW_EVENT, isHpLow);
     }
 
-    /** 初始化初始武器技能等级 */
-    private initializeWeaponSkillLevelMap() {
-        const useSkillList = this.heroData.useSkillList;
-        const weaponSkillIdSet: Set<number> = new Set();
-        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
-        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
-            weaponSkillIdSet.add(weaponEntryRuntimeList[i].skillId);
+    /** 初始化英雄武器根源数据 */
+    private initializeHeroWeapon() {
+        this.getHeroWeapon().initializeOwnedWeaponList();
+    }
+
+    /** 获取英雄武器根源数据 */
+    private getHeroWeapon() {
+        const heroWeapon = app.combatData.heroData.weapon;
+        if (!(heroWeapon instanceof HeroWeapon)) {
+            throw new Error('[HeroStats] 当前英雄武器根源数据不存在');
         }
-        for (let i = 0; i < useSkillList.length; i++) {
-            const skillId = useSkillList[i];
-            if (!weaponSkillIdSet.has(skillId)) {
-                continue;
-            }
-            this._weaponSkillLevelMap.set(skillId, 1);
-        }
+        return heroWeapon;
     }
 }

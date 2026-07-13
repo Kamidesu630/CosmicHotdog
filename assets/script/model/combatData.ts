@@ -13,6 +13,7 @@ import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
+import { HeroWeapon } from "../game/entity/hero/heroWeapon";
 
 /** 游戏结束原因 */
 export enum GameOverReason {
@@ -89,6 +90,7 @@ export class CombatData{
     /**角色数据 角色状态 角色节点*/
     private _heroData:{
         stats:HeroStats,
+        weapon: HeroWeapon,
         node:Node,
         effectNode:Node,
         effectMount: Node,
@@ -96,6 +98,7 @@ export class CombatData{
         currentSkillLevelMap: Map<number, number>
     } = {
         stats:null,
+        weapon: null,
         node:null,
         effectNode:null,
         effectMount: null,
@@ -107,6 +110,7 @@ export class CombatData{
     /**设置角色数据 角色状态 角色节点*/
     set heroData(val:{
         stats:HeroStats,
+        weapon: HeroWeapon,
         node:Node,
         effectNode:Node,
         effectMount: Node,
@@ -119,6 +123,7 @@ export class CombatData{
     /**获取角色数据 角色状态 角色节点*/
     get heroData():{
         stats:HeroStats,
+        weapon: HeroWeapon,
         node:Node,
         effectNode:Node,
         effectMount: Node,
