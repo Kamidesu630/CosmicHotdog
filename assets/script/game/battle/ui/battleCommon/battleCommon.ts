@@ -249,7 +249,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
         app.combatData.isBossArenaActive = false;
-        this.clearBossArenaWarning();
+        this._bossArenaWarningNodeList.length = 0;
         this.clearAllBossHpBar(true);
         this._skillPanel.destroy();
         super.onDestroy();
