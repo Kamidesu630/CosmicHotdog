@@ -125,7 +125,7 @@ export class RuneStrike extends BaseAutoSkillConfig {
         super();
         this.configDesc = '自动锁定最近敌人，连续发射多波符文弹并造成伤害。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [1, 3, 8, 9];
+        this.configAffectedEntryIdList = [101, 103, 108, 109];
         this.configCooldownByLevel = [2.5, 2.5, 2.5, 2.5, 2.5];
         this.configDamageByLevel = [60, 80, 100, 120, 140];
         this.configSearchRange = 400;

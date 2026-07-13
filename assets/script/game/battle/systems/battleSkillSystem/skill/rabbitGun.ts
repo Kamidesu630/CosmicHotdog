@@ -135,7 +135,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [1, 3, 7, 8];
+        this.configAffectedEntryIdList = [101, 103, 107, 108];
         this.configCooldownByLevel = [3, 3, 3, 3, 3];
         this.configDamageByLevel = [20, 45, 70, 95, 120];
         this.configSearchRange = 400;

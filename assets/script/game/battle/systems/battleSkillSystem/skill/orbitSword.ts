@@ -100,7 +100,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每{triggerValue}秒，在自身周围召唤{waveCount}把环绕飞剑，持续{duration}秒。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [1, 3, 8, 6, 9, 7];
+        this.configAffectedEntryIdList = [101, 103, 108, 106, 109, 107];
         this.configCooldownByLevel = [3, 3, 3, 3, 3];
         this.configDamageByLevel = [50, 50, 55, 55, 60];
         this._autoCastResult = {

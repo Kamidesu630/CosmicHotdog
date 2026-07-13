@@ -93,7 +93,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每{triggerValue}秒，对最近敌人，召来一辆列车从目标周围冲锋穿过，对路径上的敌人造成伤害。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [1, 8, 3];
+        this.configAffectedEntryIdList = [101, 108, 103];
         this.configCooldownByLevel = [9, 8, 7, 6, 5];
         this.configDamageByLevel = [150, 325, 500, 675, 850];
         this.configSearchRange = 500;

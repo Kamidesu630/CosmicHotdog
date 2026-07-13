@@ -6,6 +6,7 @@ import './pierceProjectile';
 import './rabbitGun';
 import './rocketStorm';
 import './runeStrike';
+import './runeStrikePierce';
 import './trainCharge';
 import '../../../../weapon/bullet/missileBullet';
 import '../../../../weapon/bullet/piercingBullet';

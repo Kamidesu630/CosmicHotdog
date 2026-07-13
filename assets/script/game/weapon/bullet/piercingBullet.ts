@@ -203,26 +203,8 @@ export class PiercingBullet extends bulletBase {
     private _finishAtEndPoint() {
         this._isEnding = true;
         this._isFlying = false;
-        this._applyExplosionDamageAtEndPoint();
         this.playHitEffectAtCurrentPosition();
         this._recycle();
-    }
-
-    /** 到达终点后按配置触发一次爆炸范围伤害 */
-    private _applyExplosionDamageAtEndPoint() {
-        if (this.damageRange <= 0) {
-            return;
-        }
-
-        const targetList = app.combatData.unitRegistrySystem.findTargetsInRangeByBullet(
-            this.node,
-            this.campId,
-            this.damageRange,
-        );
-
-        for (let i = 0; i < targetList.length; i++) {
-            this.applyDamageToRuntime(targetList[i]);
-        }
     }
 
     /** 根据技能命中配置决定是否启用 rect 扫描 */

@@ -81,7 +81,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
         super();
         this.configDesc = '每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。';
         this.configAffectedAttrIdList = [1001];
-        this.configAffectedEntryIdList = [1];
+        this.configAffectedEntryIdList = [101];
         this.configCooldownByLevel = [7];
         this.configDamageByLevel = [100];
         this.configIndicatorShape = 'rect' as never;

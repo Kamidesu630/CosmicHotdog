@@ -95,7 +95,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         super();
         this.configDesc = '每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。';
         this.configAffectedAttrIdList = [1001, 1013];
-        this.configAffectedEntryIdList = [1];
+        this.configAffectedEntryIdList = [101];
         this.configCooldownByLevel = [20];
         this.configDamageByLevel = [5000];
         this.configIndicatorShape = 'rect' as never;
@@ -340,7 +340,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }
 
-    /** 读取导弹脚本 */
+    /** 读取标准子弹脚本 */
     private getBulletScript(bulletNode: Node, skillId: number) {
         const bulletScript = bulletNode.getComponent(PrimaryBullet);
         if (bulletScript === null) {

@@ -98,7 +98,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每{triggerValue}秒，对最近敌人释放闪电，并在附近敌人间连锁弹射。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [1, 9, 8, 3];
+        this.configAffectedEntryIdList = [101, 109, 108, 103];
         this.configCooldownByLevel = [5.5, 4, 4, 2.5, 2.5];
         this.configDamageByLevel = [100, 190, 280, 370, 460];
         this.configSearchRange = 600;
@@ -390,9 +390,6 @@ export class ChainLightning extends BaseAutoSkillConfig {
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const baseCooldown = this.readLevelNumberConfigValue(this.configCooldownByLevel, skillSource.skillLevel, 'cooldownByLevel');
-        if (baseCooldown < 0) {
-            throw new Error(`[ChainLightning] 技能冷却时间不能小于0: cooldown=${baseCooldown}`);
-        }
         if (baseCooldown <= 0) {
             return 0;
         }

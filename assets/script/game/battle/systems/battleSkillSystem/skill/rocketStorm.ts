@@ -150,7 +150,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每{triggerValue}秒，对最近敌人，发射{waveCount}枚火箭轰炸。对命中的敌人造成伤害。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [1, 8, 3, 9];
+        this.configAffectedEntryIdList = [101, 108, 103, 109];
         this.configCooldownByLevel = [1, 0.85, 0.7, 0.65, 0.5];
         this.configDamageByLevel = [45, 50, 55, 60, 65];
         this.configSearchRange = 600;

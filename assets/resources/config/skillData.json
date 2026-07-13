@@ -56,5 +56,11 @@
     "name": "符文打击",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/skill"
+  },
+  "10": {
+    "skillId": 10006,
+    "name": "符文穿透",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/runeStrike/prefab/skill_adv"
   }
 }
