@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每1秒，对最近敌人，发射3枚火箭轰炸。对命中的敌人造成伤害。",
+    "configDesc": "对目标，发射火箭，对命中范围内的敌人造成伤害。",
     "configAffectedAttrIdList": [
       1
     ],

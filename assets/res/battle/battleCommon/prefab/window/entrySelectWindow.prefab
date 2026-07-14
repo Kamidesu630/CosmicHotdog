@@ -293,7 +293,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": -16,
+      "width": -35,
       "height": 500
     },
     "_anchorPoint": {
@@ -331,7 +331,7 @@
     "_paddingRight": 0,
     "_paddingTop": 0,
     "_paddingBottom": 0,
-    "_spacingX": 16,
+    "_spacingX": 35,
     "_spacingY": 0,
     "_verticalDirection": 1,
     "_horizontalDirection": 0,
@@ -359,8 +359,8 @@
     },
     "_alignFlags": 40,
     "_target": null,
-    "_left": 382.99999999999994,
-    "_right": 382.99999999999994,
+    "_left": 392.49999999999994,
+    "_right": 392.49999999999994,
     "_top": 0,
     "_bottom": 0,
     "_horizontalCenter": 0,

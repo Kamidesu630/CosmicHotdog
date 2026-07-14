@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每3秒，在自身周围召唤2把环绕飞剑，持续7秒。",
+    "configDesc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
     "configAffectedAttrIdList": [
       1
     ],

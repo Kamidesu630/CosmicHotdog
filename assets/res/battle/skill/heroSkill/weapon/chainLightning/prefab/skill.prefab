@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每5.5秒，对最近敌人释放闪电，并在附近敌人间连锁弹射。",
+    "configDesc": "对目标释放闪电，并在附近敌人间连锁弹射。",
     "configAffectedAttrIdList": [
       1
     ],

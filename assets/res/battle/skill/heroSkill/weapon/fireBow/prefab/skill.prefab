@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "自动锁定敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
+    "configDesc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
     "configAffectedAttrIdList": [
       1
     ],

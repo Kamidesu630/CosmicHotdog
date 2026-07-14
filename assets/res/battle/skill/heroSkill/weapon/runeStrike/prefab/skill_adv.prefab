@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "自动锁定最近敌人，连续发射多波穿透符文弹，对沿途敌人造成伤害。",
+    "configDesc": "发射穿透符文弹，对沿途敌人造成伤害。",
     "configAffectedAttrIdList": [
       1
     ],

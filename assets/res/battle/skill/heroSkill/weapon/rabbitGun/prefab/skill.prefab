@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每3秒，对前方扇形范围内的敌人造成伤害，持续8秒。",
+    "configDesc": "对前方扇形范围内的敌人持续造成伤害。",
     "configAffectedAttrIdList": [
       1
     ],

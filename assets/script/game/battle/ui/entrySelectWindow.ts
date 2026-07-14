@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { EntryLevelRuntime, EntryRuntime } from '../../../cfg/entryRuntimeData';
@@ -687,7 +687,7 @@ export class EntrySelectWindow extends BaseWindow {
         candidateIndex: number,
     ): Promise<void> {
         const node = await app.loadResMgr.loadAsset<Prefab>(
-            'prefab/common/entrySelectWeapon',
+            this.resolveWeaponEntryPrefabPath(weaponEntryCandidate),
             Prefab,
             'battleCommon'
         );
@@ -729,7 +729,7 @@ export class EntrySelectWindow extends BaseWindow {
                 throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${candidateIndex}`);
             }
             const node = await app.loadResMgr.loadAsset<Prefab>(
-                'prefab/common/entrySelectWeapon',
+                this.resolveWeaponEntryPrefabPath(weaponEntryCandidate),
                 Prefab,
                 'battleCommon'
             );
@@ -743,6 +743,14 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
+    }
+
+    /** 解析武器词条展示预制体路径 */
+    private resolveWeaponEntryPrefabPath(weaponEntryCandidate: WeaponEntryCandidate) {
+        if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+            return 'prefab/common/entrySelectWeaponAdv';
+        }
+        return 'prefab/common/entrySelectWeapon';
     }
 
     /** 获取英雄属性脚本 */
@@ -784,7 +792,7 @@ export class EntrySelectWindow extends BaseWindow {
         /** 词条等级文本 */
         const level = entryNode.getChildByName('level').getComponent(Label);
         if (statsEntryCandidate.currentLevel <= 0) {
-            level.string = '新';
+            level.string = 'New';
         } else {
             level.string = `Lv.${statsEntryCandidate.nextLevel}`;
         }
@@ -818,29 +826,33 @@ export class EntrySelectWindow extends BaseWindow {
             SpriteFrame,
             weaponEntryLevelRuntime.bundle,
         );
-        /** 进化高亮节点 */
-        const lightNode = entryNode.getChildByName('light');
 
         /** 词条等级文本 */
         const level = entryNode.getChildByName('level').getComponent(Label);
         if (weaponEntryCandidate.currentLevel <= 0) {
             if (weaponEntryRuntime.isAdvance) {
                 level.string = '进化';
-                lightNode.active = true;
-                const lightAnimation = lightNode.getComponent(Animation);
-                lightAnimation.play();
             }
             else {
-                level.string = '新';
-                lightNode.active = false;
+                level.string = 'New';
             }
         } else {
             level.string = `Lv.${weaponEntryCandidate.nextLevel}`;
-            lightNode.active = false;
         }
 
+        // 进化词条专用板仍保留 light 节点，但当前版本先停用高亮表现。
+        // const lightNode = entryNode.getChildByName('light');
+        // if (weaponEntryRuntime.isAdvance && weaponEntryCandidate.currentLevel <= 0) {
+        //     lightNode.active = true;
+        //     const lightAnimation = lightNode.getComponent(Animation);
+        //     lightAnimation.play();
+        // }
+        // else {
+        //     lightNode.active = false;
+        // }
+
         /** 词条图标 */
-        const icon = entryNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
+        const icon = entryNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
         /** 词条名称 */
@@ -849,7 +861,7 @@ export class EntrySelectWindow extends BaseWindow {
 
         /** 武器描述文本 */
         const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
-        stats.string = this.buildWeaponLevelText(weaponEntryCandidate);
+        stats.string = this.wrapWeaponDescRichText(this.buildWeaponLevelText(weaponEntryCandidate));
     }
 
     /** 计算候选池总权重 */
@@ -954,7 +966,7 @@ export class EntrySelectWindow extends BaseWindow {
             const currentValueText = this.buildSingleEffectValueText(currentEffectRuntime, nextEffectRuntime.effectKey);
             /** 新数值文本 */
             const nextValueText = this.buildSingleEffectValueText(nextEffectRuntime, nextEffectRuntime.effectKey);
-            effectValueList.push(`<b>${currentValueText} &gt; <color=#F35E18>${nextValueText}</color></b>`);
+            effectValueList.push(this.buildCompareRichText(currentValueText, nextValueText));
         }
         return effectValueList.join('\n');
     }
@@ -969,7 +981,7 @@ export class EntrySelectWindow extends BaseWindow {
         /** 技能对比条目列表 */
         const compareItemTextList = this.buildWeaponCompareItemTextList(skillPreview, weaponEntryCandidate.currentLevel, weaponEntryCandidate.nextLevel);
         if (compareItemTextList.length <= 0) {
-            return `<b>Lv.${weaponEntryCandidate.currentLevel} &gt; <color=#F35E18>Lv.${weaponEntryCandidate.nextLevel}</color></b>`;
+            return this.buildCompareRichText(`Lv.${weaponEntryCandidate.currentLevel}`, `Lv.${weaponEntryCandidate.nextLevel}`);
         }
 
         /** 武器对比行文本列表 */
@@ -978,6 +990,16 @@ export class EntrySelectWindow extends BaseWindow {
             compareLineTextList.push(`<b>${compareItemTextList[i]}</b>`);
         }
         return compareLineTextList.join('\n');
+    }
+
+    /** 包装武器说明富文本样式 */
+    private wrapWeaponDescRichText(content: string) {
+        return `<outline color=#000000 width=2><color=#FFFFFF>${content}</color></outline>`;
+    }
+
+    /** 构建新旧值对比富文本 */
+    private buildCompareRichText(currentValueText: string, nextValueText: string) {
+        return `<b><outline color=#000000 width=2><color=#FFFFFF>${currentValueText} &gt; </color><color=#FFE000>${nextValueText}</color></outline></b>`;
     }
 
     /** 构建武器新解锁说明文本 */
@@ -1079,7 +1101,7 @@ export class EntrySelectWindow extends BaseWindow {
         const currentValueText = this.buildSkillCompareValueText(currentValue, effectKey);
         /** 新值文本 */
         const nextValueText = this.buildSkillCompareValueText(nextValue, effectKey);
-        compareItemTextList.push(`${label}:${currentValueText}&gt;<color=#F35E18>${nextValueText}</color>`);
+        compareItemTextList.push(`${label}:${currentValueText}&gt;<color=#FFE000>${nextValueText}</color>`);
     }
 
     /** 追加 prefab 指定字段说明用等级数值 */

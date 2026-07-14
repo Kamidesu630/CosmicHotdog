@@ -4,10 +4,7 @@
     "name": "符文穿透",
     "sourceWeaponId": 1006,
     "requiredOptionIds": [
-      101,
-      103,
-      108,
-      109
+      108
     ],
     "entryKey": "weapon_skill_6_adv",
     "bundle": "common",
