@@ -407,6 +407,44 @@ export class HeroStats extends BattleAttributeStats {
         this.getHeroWeapon().applyWeaponAdvanceReward(sourceWeaponSkillId, weaponEntryLevelRuntime);
     }
 
+    /** GM 直接设置属性词条 */
+    public applyEntryLevelByGm(entryLevelRuntime: EntryLevelRuntime, slotIndex?: number) {
+        /** 目标词条编号 */
+        const entryId = entryLevelRuntime.entryId | 0;
+        /** 目标等级 */
+        const targetLevel = entryLevelRuntime.level | 0;
+        if (targetLevel <= 0) {
+            return false;
+        }
+
+        if (slotIndex === undefined) {
+            const currentStatusSlotId = this._entryStatusSlotMap.get(entryId);
+            if (currentStatusSlotId !== undefined) {
+                this.updateEntryLevelDirect(entryId, targetLevel);
+                app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
+                return true;
+            }
+
+            const emptySlotIndex = this.findFirstEmptyEntrySlot();
+            if (emptySlotIndex <= 0) {
+                return false;
+            }
+
+            this.setEntrySlotDirect(entryId, targetLevel, emptySlotIndex);
+            app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
+            return true;
+        }
+
+        const safeSlotIndex = slotIndex | 0;
+        if (safeSlotIndex <= 0 || safeSlotIndex > this.entryTypeLimit) {
+            return false;
+        }
+
+        this.setEntrySlotDirect(entryId, targetLevel, safeSlotIndex);
+        app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
+        return true;
+    }
+
     /** 读取指定词条当前效果值 */
     protected getEntryEffectValue(entryId: number, effectKey: string) {
         const safeEntryId = entryId | 0;
@@ -522,6 +560,113 @@ export class HeroStats extends BattleAttributeStats {
         }
 
         throw new Error(`[HeroStats] 词条组状态栏槽位不足: entryId=${entryId}, entryTypeLimit=${this.entryTypeLimit}`);
+    }
+
+    /** 直接更新指定词条等级 */
+    private updateEntryLevelDirect(entryId: number, targetLevel: number) {
+        /** 安全词条编号 */
+        const safeEntryId = entryId | 0;
+        /** 安全目标等级 */
+        const safeTargetLevel = targetLevel | 0;
+        /** 当前词条等级 */
+        const currentLevel = this.getEntryLevel(safeEntryId);
+        if (currentLevel > 0) {
+            const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel);
+            if (currentEntryLevelRuntime === undefined) {
+                throw new Error(`[HeroStats] 当前词条等级配置不存在: entryId=${safeEntryId}, level=${currentLevel}`);
+            }
+            app.combatData.battleEffectSystem.applyEffectList(
+                this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                {
+                    sourceType: 'entry',
+                    sourceId: safeEntryId,
+                    casterNode: this.node,
+                },
+                this.node,
+            );
+        }
+
+        this._entryLevelMap.set(safeEntryId, safeTargetLevel);
+        this.refreshEntryEffectCache(safeEntryId);
+        const targetEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(safeTargetLevel);
+        if (targetEntryLevelRuntime === undefined) {
+            throw new Error(`[HeroStats] 目标词条等级配置不存在: entryId=${safeEntryId}, level=${safeTargetLevel}`);
+        }
+        app.combatData.battleEffectSystem.applyEffectList(
+            targetEntryLevelRuntime.effectList,
+            {
+                sourceType: 'entry',
+                sourceId: safeEntryId,
+                casterNode: this.node,
+            },
+            this.node,
+        );
+    }
+
+    /** 直接把词条设置到指定槽位 */
+    private setEntrySlotDirect(entryId: number, targetLevel: number, slotIndex: number) {
+        /** 安全词条编号 */
+        const safeEntryId = entryId | 0;
+        /** 安全槽位编号 */
+        const safeSlotIndex = slotIndex | 0;
+        /** 当前已有槽位 */
+        const currentSlotIndex = this._entryStatusSlotMap.get(safeEntryId);
+        if (currentSlotIndex !== undefined && currentSlotIndex !== safeSlotIndex) {
+            this._statusSlotEntryMap.delete(currentSlotIndex);
+        }
+
+        /** 目标槽位原词条编号 */
+        const targetEntryId = this._statusSlotEntryMap.get(safeSlotIndex);
+        if (targetEntryId !== undefined && targetEntryId !== safeEntryId) {
+            this.removeEntryDirect(targetEntryId);
+        }
+
+        this._entryStatusSlotMap.set(safeEntryId, safeSlotIndex);
+        this._statusSlotEntryMap.set(safeSlotIndex, safeEntryId);
+        this.updateEntryLevelDirect(safeEntryId, targetLevel);
+    }
+
+    /** 直接移除指定词条 */
+    private removeEntryDirect(entryId: number) {
+        /** 安全词条编号 */
+        const safeEntryId = entryId | 0;
+        /** 当前词条等级 */
+        const currentLevel = this.getEntryLevel(safeEntryId);
+        if (currentLevel > 0) {
+            const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel);
+            if (currentEntryLevelRuntime === undefined) {
+                throw new Error(`[HeroStats] 移除词条时缺少等级配置: entryId=${safeEntryId}, level=${currentLevel}`);
+            }
+            app.combatData.battleEffectSystem.applyEffectList(
+                this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                {
+                    sourceType: 'entry',
+                    sourceId: safeEntryId,
+                    casterNode: this.node,
+                },
+                this.node,
+            );
+        }
+
+        const currentSlotIndex = this._entryStatusSlotMap.get(safeEntryId);
+        if (currentSlotIndex !== undefined) {
+            this._entryStatusSlotMap.delete(safeEntryId);
+            this._statusSlotEntryMap.delete(currentSlotIndex);
+        }
+        this._entryLevelMap.delete(safeEntryId);
+        this._entryEffectValueMap.delete(safeEntryId);
+        this._entryLevelValueMap.delete(safeEntryId);
+    }
+
+    /** 查找第一个空属性槽 */
+    private findFirstEmptyEntrySlot() {
+        for (let i = 1; i <= this.entryTypeLimit; i++) {
+            if (this._statusSlotEntryMap.has(i)) {
+                continue;
+            }
+            return i;
+        }
+        return 0;
     }
 
     /** 受击闪红 */

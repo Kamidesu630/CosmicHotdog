@@ -144,6 +144,102 @@ export class HeroWeapon {
         throw new Error(`[HeroWeapon] 进化来源武器不存在: sourceSkillId=${safeSourceWeaponSkillId}`);
     }
 
+    /** GM 直接设置武器词条 */
+    public applyWeaponEntryLevelByGm(
+        weaponEntryLevelRuntime: WeaponEntryLevelRuntime,
+        maxSlotCount: number,
+        slotIndex?: number,
+    ) {
+        /** 目标词条编号 */
+        const targetEntryId = weaponEntryLevelRuntime.entryId | 0;
+        /** 目标等级 */
+        const targetLevel = weaponEntryLevelRuntime.level | 0;
+        /** 最大槽位数量 */
+        const safeMaxSlotCount = maxSlotCount | 0;
+        if (targetLevel <= 0 || safeMaxSlotCount <= 0) {
+            return false;
+        }
+
+        /** 目标武器运行时数据 */
+        const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(targetEntryId);
+        /** 已有同词条武器索引 */
+        const existingWeaponIndex = this.findWeaponIndexByEntryId(targetEntryId);
+        if (slotIndex === undefined) {
+            if (existingWeaponIndex >= 0) {
+                const existingWeaponData = this._ownedWeaponList[existingWeaponIndex];
+                existingWeaponData.level = targetLevel;
+                existingWeaponData.skillId = weaponEntryRuntime.skillId;
+                existingWeaponData.isAdvance = weaponEntryRuntime.isAdvance;
+                existingWeaponData.sourceWeaponEntryId = weaponEntryRuntime.sourceWeaponEntryId;
+                this.sortOwnedWeaponListBySlot();
+                return true;
+            }
+
+            /** 第一个空武器槽 */
+            const emptySlotIndex = this.findFirstEmptySlotIndex(safeMaxSlotCount);
+            if (emptySlotIndex <= 0) {
+                return false;
+            }
+
+            this._ownedWeaponList.push({
+                slotIndex: emptySlotIndex,
+                entryId: weaponEntryRuntime.entryId,
+                skillId: weaponEntryRuntime.skillId,
+                level: targetLevel,
+                isAdvance: weaponEntryRuntime.isAdvance,
+                sourceWeaponEntryId: weaponEntryRuntime.sourceWeaponEntryId,
+            });
+            this.sortOwnedWeaponListBySlot();
+            return true;
+        }
+
+        /** 目标槽位 */
+        const safeSlotIndex = slotIndex | 0;
+        if (safeSlotIndex <= 0 || safeSlotIndex > safeMaxSlotCount) {
+            return false;
+        }
+
+        /** 目标槽位已有武器索引 */
+        const targetWeaponIndex = this.findWeaponIndexBySlot(safeSlotIndex);
+        if (existingWeaponIndex >= 0) {
+            const existingWeaponData = this._ownedWeaponList[existingWeaponIndex];
+            existingWeaponData.slotIndex = safeSlotIndex;
+            existingWeaponData.entryId = weaponEntryRuntime.entryId;
+            existingWeaponData.skillId = weaponEntryRuntime.skillId;
+            existingWeaponData.level = targetLevel;
+            existingWeaponData.isAdvance = weaponEntryRuntime.isAdvance;
+            existingWeaponData.sourceWeaponEntryId = weaponEntryRuntime.sourceWeaponEntryId;
+            if (targetWeaponIndex >= 0 && targetWeaponIndex !== existingWeaponIndex) {
+                this._ownedWeaponList.splice(targetWeaponIndex, 1);
+            }
+            this.sortOwnedWeaponListBySlot();
+            return true;
+        }
+
+        if (targetWeaponIndex >= 0) {
+            const targetWeaponData = this._ownedWeaponList[targetWeaponIndex];
+            targetWeaponData.slotIndex = safeSlotIndex;
+            targetWeaponData.entryId = weaponEntryRuntime.entryId;
+            targetWeaponData.skillId = weaponEntryRuntime.skillId;
+            targetWeaponData.level = targetLevel;
+            targetWeaponData.isAdvance = weaponEntryRuntime.isAdvance;
+            targetWeaponData.sourceWeaponEntryId = weaponEntryRuntime.sourceWeaponEntryId;
+            this.sortOwnedWeaponListBySlot();
+            return true;
+        }
+
+        this._ownedWeaponList.push({
+            slotIndex: safeSlotIndex,
+            entryId: weaponEntryRuntime.entryId,
+            skillId: weaponEntryRuntime.skillId,
+            level: targetLevel,
+            isAdvance: weaponEntryRuntime.isAdvance,
+            sourceWeaponEntryId: weaponEntryRuntime.sourceWeaponEntryId,
+        });
+        this.sortOwnedWeaponListBySlot();
+        return true;
+    }
+
     /** 读取初始武器词条编号列表 */
     private readInitialWeaponEntryIdList() {
         if (this._heroData.initWeaponEntryIdList.length > 0) {
@@ -160,5 +256,46 @@ export class HeroWeapon {
             initWeaponEntryIdList.push(weaponEntryRuntime.entryId);
         }
         return initWeaponEntryIdList;
+    }
+
+    /** 按词条编号查找武器索引 */
+    private findWeaponIndexByEntryId(entryId: number) {
+        const safeEntryId = entryId | 0;
+        for (let i = 0; i < this._ownedWeaponList.length; i++) {
+            if (this._ownedWeaponList[i].entryId !== safeEntryId) {
+                continue;
+            }
+            return i;
+        }
+        return -1;
+    }
+
+    /** 按槽位查找武器索引 */
+    private findWeaponIndexBySlot(slotIndex: number) {
+        const safeSlotIndex = slotIndex | 0;
+        for (let i = 0; i < this._ownedWeaponList.length; i++) {
+            if (this._ownedWeaponList[i].slotIndex !== safeSlotIndex) {
+                continue;
+            }
+            return i;
+        }
+        return -1;
+    }
+
+    /** 查找第一个空武器槽 */
+    private findFirstEmptySlotIndex(maxSlotCount: number) {
+        const safeMaxSlotCount = maxSlotCount | 0;
+        for (let i = 1; i <= safeMaxSlotCount; i++) {
+            if (this.findWeaponIndexBySlot(i) >= 0) {
+                continue;
+            }
+            return i;
+        }
+        return 0;
+    }
+
+    /** 按槽位整理武器顺序 */
+    private sortOwnedWeaponListBySlot() {
+        this._ownedWeaponList.sort((left, right) => left.slotIndex - right.slotIndex);
     }
 }

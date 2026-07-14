@@ -377,6 +377,7 @@ export class BattleCommon extends BaseWindow {
 
     /**打开GM窗口*/
     public openGmWindow() {
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.GM);
         app.uiMgr.showWindow(AppEventType.GAME_GM_WINDOW);
     }
 
