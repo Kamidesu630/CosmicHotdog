@@ -153,7 +153,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
-        this.bindClickEvent(this.views['Button'], this.victory,true);
+        this.bindClickEvent(this.views['Button'], this.openGmWindow,true);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.refreshHeroBattleUI();
@@ -198,7 +198,7 @@ export class BattleCommon extends BaseWindow {
 
     /** 刷新属性状态栏 */
     private refreshEntryStatusIconList() {
-        const heroStats = app.combatData.heroData.stats as HeroStats;
+        const heroStats = app.combatData.heroData.stats;
         this._statusIconList.refreshStatusIconList(heroStats);
     }
 
@@ -375,9 +375,9 @@ export class BattleCommon extends BaseWindow {
         });
     }
 
-    /**直接胜利*/
-    public victory() {
-        app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+    /**打开GM窗口*/
+    public openGmWindow() {
+        app.uiMgr.showWindow(AppEventType.GAME_GM_WINDOW);
     }
 
     /**播放或关闭闪红动画*/

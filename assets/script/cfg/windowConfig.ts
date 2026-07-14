@@ -4,6 +4,7 @@ import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { EntrySelectWindow } from "../game/battle/ui/entrySelectWindow";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { BattlePrepWindow } from "../game/window/battlePrepWindow";
+import { GmWindow } from "../game/window/gmWindow";
 import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
@@ -167,6 +168,15 @@ export class WindowConfig {
             prefabPath:"prefab/window/taskWindow",
             bundleName:"taskWindow",
             script:TaskWindow,
+            isPopUpAnim:true,
+        })
+
+        // GM界面
+        this.addConfig({
+            eventName:AppEventType.GAME_GM_WINDOW,
+            prefabPath:"prefab/window/gmWindow",
+            bundleName:"battleCommon",
+            script:GmWindow,
             isPopUpAnim:true,
         })
     }
