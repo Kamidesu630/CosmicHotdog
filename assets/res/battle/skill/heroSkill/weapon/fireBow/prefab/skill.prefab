@@ -143,6 +143,16 @@
       "__uuid__": "f410bf78-99e7-4777-bcd7-ceba5b1dc564",
       "__expectedType__": "cc.Prefab"
     },
+    "configDotRadius": 50,
+    "configDotDuration": 3,
+    "configDotTickInterval": 0.5,
+    "configDotDamageByLevel": [
+      20,
+      28,
+      36,
+      44,
+      52
+    ],
     "_id": ""
   },
   {

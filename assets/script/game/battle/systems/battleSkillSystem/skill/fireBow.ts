@@ -1,7 +1,8 @@
-import { _decorator, Animation, CCFloat, Node, Prefab, Size, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, CCFloat, Node, Prefab, Size, UITransform, Vec3, Widget } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { FireBowBullet } from '../../../../weapon/bullet/fireBowBullet';
 import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
@@ -35,8 +36,6 @@ interface FireBowDotAreaRuntime {
     poolKey: string;
     /** 火圈表现节点 */
     areaNode: Node | null;
-    /** 火圈动画组件 */
-    areaImgAnimation: Animation | null;
 }
 
 /** 火弓技能脚本执行器 */
@@ -419,7 +418,6 @@ export class FireBow extends BaseAutoSkillConfig {
             campId: skillSource.campId,
             poolKey: this.buildDotAreaPoolKey(skillSource.skillId),
             areaNode: null,
-            areaImgAnimation: null,
         };
         this._dotAreaRuntimeList.push(dotAreaRuntime);
         void this.spawnDotAreaVisual(dotAreaRuntime);
@@ -431,8 +429,8 @@ export class FireBow extends BaseAutoSkillConfig {
     private async spawnDotAreaVisual(dotAreaRuntime: FireBowDotAreaRuntime) {
         const areaNode = await app.objectPoolManager.spawnAndInit(
             dotAreaRuntime.poolKey,
-            null,
-            app.combatData.worldRoot.effectRoot,
+            this.buildDotAreaEffectInitData(dotAreaRuntime),
+            app.combatData.worldRoot.mapRoot,
             dotAreaRuntime.centerWorldPosition,
         );
         if (dotAreaRuntime.remainingDuration <= 0) {
@@ -444,7 +442,7 @@ export class FireBow extends BaseAutoSkillConfig {
         areaNode.angle = 0;
         this.applyDotAreaNodeSize(dotAreaRuntime, areaNode);
         dotAreaRuntime.areaNode = areaNode;
-        this.playDotAreaAnimation(dotAreaRuntime);
+        this.playDotAreaAnimation(areaNode, dotAreaRuntime.poolKey, dotAreaRuntime.totalDuration);
     }
 
     /** 按火圈半径同步根节点尺寸与子节点 Widget */
@@ -468,21 +466,35 @@ export class FireBow extends BaseAutoSkillConfig {
         imgWidget.updateAlignment();
     }
 
-    /** 播放火圈特效子节点 img 动画 */
-    private playDotAreaAnimation(dotAreaRuntime: FireBowDotAreaRuntime) {
-        if (dotAreaRuntime.areaNode === null) {
-            throw new Error('[FireBow] 火圈表现节点为空，无法播放动画');
+    /** 播放火圈特效动画 */
+    private playDotAreaAnimation(areaNode: Node, poolKey: string, duration: number) {
+        const effectPlayAnim = this.ensureDotAreaEffectScript(areaNode, poolKey, duration);
+        effectPlayAnim.playAnimation();
+    }
+
+    /** 构建火圈特效初始化参数 */
+    private buildDotAreaEffectInitData(dotAreaRuntime: FireBowDotAreaRuntime) {
+        return {
+            poolKey: dotAreaRuntime.poolKey,
+            autoRecycleOnFinished: false,
+            recycleDelaySeconds: dotAreaRuntime.totalDuration,
+            animationNodeName: '',
+        };
+    }
+
+    /** 确保火圈根节点挂有通用特效脚本 */
+    private ensureDotAreaEffectScript(areaNode: Node, poolKey: string, duration: number) {
+        let effectPlayAnim = areaNode.getComponent(EffectPlayAnim);
+        if (effectPlayAnim === null) {
+            effectPlayAnim = areaNode.addComponent(EffectPlayAnim);
+            effectPlayAnim.initUI({
+                poolKey: poolKey,
+                autoRecycleOnFinished: false,
+                recycleDelaySeconds: duration,
+                animationNodeName: '',
+            });
         }
-        const imgNode = dotAreaRuntime.areaNode.getChildByName('img');
-        if (imgNode === null) {
-            throw new Error(`[FireBow] 火圈特效缺少 img 子节点: node=${dotAreaRuntime.areaNode.name}`);
-        }
-        const imgAnimation = imgNode.getComponent(Animation);
-        if (imgAnimation === null) {
-            throw new Error(`[FireBow] 火圈特效 img 子节点缺少 Animation 组件: node=${imgNode.name}`);
-        }
-        dotAreaRuntime.areaImgAnimation = imgAnimation;
-        imgAnimation.play();
+        return effectPlayAnim;
     }
 
     /** 推进全部火圈实例 */
@@ -532,12 +544,10 @@ export class FireBow extends BaseAutoSkillConfig {
         }
         if (!dotAreaRuntime.areaNode.isValid) {
             dotAreaRuntime.areaNode = null;
-            dotAreaRuntime.areaImgAnimation = null;
             return;
         }
         app.objectPoolManager.recycle(dotAreaRuntime.poolKey, dotAreaRuntime.areaNode);
         dotAreaRuntime.areaNode = null;
-        dotAreaRuntime.areaImgAnimation = null;
     }
 
     /** 回收全部火圈表现 */
@@ -933,6 +943,7 @@ export class FireBow extends BaseAutoSkillConfig {
             this.configDotAreaPrefab,
             this.buildDotAreaWarmCount(this.configDotAreaWarmCount),
             9999,
+            'EffectPlayAnim',
         );
         this._registeredDotAreaKeySet.add(dotAreaKey);
     }

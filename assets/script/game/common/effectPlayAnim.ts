@@ -9,6 +9,10 @@ interface EffectPlayAnimInitData {
     poolKey?: string;
     /** 播放结束后是否自动回收 */
     autoRecycleOnFinished?: boolean;
+    /** 延迟回收秒数，传入后优先按时间回收 */
+    recycleDelaySeconds?: number;
+    /** 需要播放动画的子节点名称，留空表示根节点 */
+    animationNodeName?: string;
 }
 
 @ccclass('EffectPlayAnim')
@@ -22,6 +26,15 @@ export class EffectPlayAnim extends BaseWindow {
     /** 播放结束后是否自动回收 */
     private _autoRecycleOnFinished: boolean = true;
 
+    /** 需要播放动画的节点名称 */
+    private _animationNodeName: string = '';
+
+    /** 延迟回收秒数 */
+    private _recycleDelaySeconds: number = -1;
+
+    /** 当前回收令牌 */
+    private _recycleToken: number = 0;
+
     constructor() {
         super();
     }
@@ -33,13 +46,16 @@ export class EffectPlayAnim extends BaseWindow {
     }
 
     private addListener() {
-        this._animation = this.node.getComponent(Animation);
+        this._animation = null;
     }
 
     /** 应用初始化参数 */
     private applyInitData(data?: EffectPlayAnimInitData) {
         this._poolKey = '';
         this._autoRecycleOnFinished = true;
+        this._recycleDelaySeconds = -1;
+        this._animationNodeName = '';
+        this._recycleToken += 1;
         if (data === undefined) {
             return;
         }
@@ -49,12 +65,28 @@ export class EffectPlayAnim extends BaseWindow {
         if (data.autoRecycleOnFinished !== undefined) {
             this._autoRecycleOnFinished = data.autoRecycleOnFinished === true;
         }
+        if (data.recycleDelaySeconds !== undefined) {
+            this._recycleDelaySeconds = Number(data.recycleDelaySeconds);
+        }
+        if (data.animationNodeName !== undefined) {
+            this._animationNodeName = String(data.animationNodeName).trim();
+        }
+        this.resolveAnimationComponent();
     }
 
     /** 播放动画组件 */
     public playAnimation() {
+        if (this._animation === null) {
+            throw new Error(`[EffectPlayAnim] 当前节点缺少 Animation 组件: node=${this.node.name}, animationNodeName=${this._animationNodeName}`);
+        }
+        if (this._animation.defaultClip === null) {
+            throw new Error(`[EffectPlayAnim] 当前节点缺少默认动画: node=${this._animation.node.name}`);
+        }
         this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
-        if (this._autoRecycleOnFinished) {
+        if (this.shouldRecycleByDelay()) {
+            this.scheduleRecycleByDelay();
+        }
+        else if (this._autoRecycleOnFinished) {
             this._animation.on(Animation.EventType.FINISHED, this.onAnimationFinished, this);
         }
         this._animation.play();
@@ -66,11 +98,37 @@ export class EffectPlayAnim extends BaseWindow {
         this.recycleSelf();
     }
 
+    /** 当前是否按延迟时间回收 */
+    private shouldRecycleByDelay() {
+        return this._recycleDelaySeconds >= 0;
+    }
+
+    /** 按延迟时间安排回收 */
+    private scheduleRecycleByDelay() {
+        const recycleDelaySeconds = this._recycleDelaySeconds;
+        if (recycleDelaySeconds < 0) {
+            throw new Error(`[EffectPlayAnim] 延迟回收时间不能小于0: seconds=${recycleDelaySeconds}`);
+        }
+
+        const recycleToken = this._recycleToken;
+        this.scheduleOnce(() => {
+            if (!this.node.isValid) {
+                return;
+            }
+            if (this._recycleToken !== recycleToken) {
+                return;
+            }
+            this.recycleSelf();
+        }, recycleDelaySeconds);
+    }
+
     /** 回收或销毁当前特效节点 */
     public recycleSelf() {
         if (!this.node.isValid) {
             return;
         }
+        this._recycleToken += 1;
+        this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
 
         if (this._poolKey) {
             app.objectPoolManager.recycle(this._poolKey, this.node);
@@ -78,6 +136,20 @@ export class EffectPlayAnim extends BaseWindow {
         }
 
         this.node.destroy();
+    }
+
+    /** 解析实际播放动画的组件 */
+    private resolveAnimationComponent() {
+        if (!this._animationNodeName) {
+            this._animation = this.node.getComponent(Animation);
+            return;
+        }
+
+        const animationNode = this.node.getChildByName(this._animationNodeName);
+        if (animationNode === null) {
+            throw new Error(`[EffectPlayAnim] 指定动画子节点不存在: node=${this.node.name}, animationNodeName=${this._animationNodeName}`);
+        }
+        this._animation = animationNode.getComponent(Animation);
     }
 
     protected onDestroy() {
