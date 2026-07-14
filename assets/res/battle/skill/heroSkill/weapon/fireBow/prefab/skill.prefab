@@ -105,24 +105,24 @@
     ],
     "configAffectedEntryIdList": [
       101,
-      103,
-      107,
+      109,
       108,
-      109
+      107,
+      106
     ],
     "configCooldownByLevel": [
-      2.8,
-      2.8,
-      2.8,
-      2.8,
-      2.8
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5
     ],
     "configDamageByLevel": [
-      55,
-      75,
-      95,
-      115,
-      135
+      40,
+      60,
+      80,
+      100,
+      120
     ],
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": false,
@@ -143,9 +143,17 @@
       "__uuid__": "f410bf78-99e7-4777-bcd7-ceba5b1dc564",
       "__expectedType__": "cc.Prefab"
     },
+    "configWaveCountByLevel": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "configWaveInterval": 0.1,
     "configDotRadius": 50,
-    "configDotDuration": 3,
-    "configDotTickInterval": 0.5,
+    "configDotDuration": 1.2,
+    "configDotTickInterval": 0.2,
     "configDotDamageByLevel": [
       20,
       28,

@@ -1,5 +1,6 @@
 import { _decorator, Animation } from 'cc';
 import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -35,6 +36,12 @@ export class EffectPlayAnim extends BaseWindow {
     /** 当前回收令牌 */
     private _recycleToken: number = 0;
 
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
+    /** 延迟回收剩余时间 */
+    private _recycleDelayRemaining: number = -1;
+
     constructor() {
         super();
     }
@@ -47,6 +54,11 @@ export class EffectPlayAnim extends BaseWindow {
 
     private addListener() {
         this._animation = null;
+        this._isPaused = !app.commonModel.gameStatus;
+        app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
+        app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
     }
 
     /** 应用初始化参数 */
@@ -54,6 +66,7 @@ export class EffectPlayAnim extends BaseWindow {
         this._poolKey = '';
         this._autoRecycleOnFinished = true;
         this._recycleDelaySeconds = -1;
+        this._recycleDelayRemaining = -1;
         this._animationNodeName = '';
         this._recycleToken += 1;
         if (data === undefined) {
@@ -84,12 +97,13 @@ export class EffectPlayAnim extends BaseWindow {
         }
         this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
         if (this.shouldRecycleByDelay()) {
-            this.scheduleRecycleByDelay();
+            this.startRecycleDelay();
         }
         else if (this._autoRecycleOnFinished) {
             this._animation.on(Animation.EventType.FINISHED, this.onAnimationFinished, this);
         }
         this._animation.play();
+        this.syncAnimationPauseState();
     }
 
     /** 动画播放结束 */
@@ -103,23 +117,13 @@ export class EffectPlayAnim extends BaseWindow {
         return this._recycleDelaySeconds >= 0;
     }
 
-    /** 按延迟时间安排回收 */
-    private scheduleRecycleByDelay() {
+    /** 启动延迟回收倒计时 */
+    private startRecycleDelay() {
         const recycleDelaySeconds = this._recycleDelaySeconds;
         if (recycleDelaySeconds < 0) {
             throw new Error(`[EffectPlayAnim] 延迟回收时间不能小于0: seconds=${recycleDelaySeconds}`);
         }
-
-        const recycleToken = this._recycleToken;
-        this.scheduleOnce(() => {
-            if (!this.node.isValid) {
-                return;
-            }
-            if (this._recycleToken !== recycleToken) {
-                return;
-            }
-            this.recycleSelf();
-        }, recycleDelaySeconds);
+        this._recycleDelayRemaining = recycleDelaySeconds;
     }
 
     /** 回收或销毁当前特效节点 */
@@ -128,6 +132,7 @@ export class EffectPlayAnim extends BaseWindow {
             return;
         }
         this._recycleToken += 1;
+        this._recycleDelayRemaining = -1;
         this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
 
         if (this._poolKey) {
@@ -136,6 +141,27 @@ export class EffectPlayAnim extends BaseWindow {
         }
 
         this.node.destroy();
+    }
+
+    protected update(dt: number) {
+        if (this._isPaused) {
+            return;
+        }
+        if (dt <= 0) {
+            return;
+        }
+        if (!this.shouldRecycleByDelay()) {
+            return;
+        }
+        if (this._recycleDelayRemaining < 0) {
+            return;
+        }
+
+        this._recycleDelayRemaining -= dt;
+        if (this._recycleDelayRemaining > 0) {
+            return;
+        }
+        this.recycleSelf();
     }
 
     /** 解析实际播放动画的组件 */
@@ -152,10 +178,36 @@ export class EffectPlayAnim extends BaseWindow {
         this._animation = animationNode.getComponent(Animation);
     }
 
+    /** 游戏暂停 */
+    private onGamePause() {
+        this._isPaused = true;
+        this.syncAnimationPauseState();
+    }
+
+    /** 游戏恢复 */
+    private onGameStart() {
+        this._isPaused = false;
+        this.syncAnimationPauseState();
+    }
+
+    /** 同步动画暂停状态 */
+    private syncAnimationPauseState() {
+        if (this._animation === null) {
+            return;
+        }
+        if (this._isPaused) {
+            this._animation.pause();
+            return;
+        }
+        this._animation.resume();
+    }
+
     protected onDestroy() {
         if (this._animation !== null) {
             this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
         }
+        app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         super.onDestroy();
     }
 }

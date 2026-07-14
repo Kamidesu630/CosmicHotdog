@@ -147,7 +147,7 @@
       7
     ],
     "configProjectileInterval": 0.05,
-    "configWaveInterval": 0.1,
+    "configWaveInterval": 0.05,
     "configProjectileFlySpeed": 750,
     "configProjectileFlyDistance": 1500,
     "configProjectileHitRadius": 20,

@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Prefab, Size, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, CCFloat, CCInteger, Node, Prefab, Size, UITransform, Vec3, Widget } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -69,12 +69,22 @@ export class FireBow extends BaseAutoSkillConfig {
     public configProjectileCount: number = 1;
 
     /** 每级波次数量 */
+    @property({
+        type: [CCInteger],
+        displayName: '发射波次',
+        tooltip: '每次技能总共发射多少波火焰箭',
+    })
     public configWaveCountByLevel: number[] = [3, 4, 5, 6, 7];
 
     /** 单波内弹丸间隔 */
     public configProjectileInterval: number = 0.08;
 
     /** 波次间隔 */
+    @property({
+        type: CCFloat,
+        displayName: '波次间隔',
+        tooltip: '相邻两波火焰箭之间的等待时间',
+    })
     public configWaveInterval: number = 0.15;
 
     /** 弹丸飞行速度 */
