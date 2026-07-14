@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.AnimationClip",
-    "_name": "followerDrone",
+    "_name": "followerDroneFly",
     "_objFlags": 0,
     "__editorExtras__": {
       "embeddedPlayerGroups": []
@@ -22,7 +22,7 @@
     "_events": [],
     "_embeddedPlayers": [],
     "_additiveSettings": {
-      "__id__": 11
+      "__id__": 12
     },
     "_auxiliaryCurveEntries": []
   },
@@ -37,16 +37,16 @@
     },
     "_channels": [
       {
-        "__id__": 3
+        "__id__": 4
       },
       {
-        "__id__": 5
+        "__id__": 6
       },
       {
-        "__id__": 7
+        "__id__": 8
       },
       {
-        "__id__": 9
+        "__id__": 10
       }
     ],
     "_nComponents": 3
@@ -54,13 +54,20 @@
   {
     "__type__": "cc.animation.TrackPath",
     "_paths": [
+      {
+        "__id__": 3
+      },
       "position"
     ]
   },
   {
+    "__type__": "cc.animation.HierarchyPath",
+    "path": "img"
+  },
+  {
     "__type__": "cc.animation.Channel",
     "_curve": {
-      "__id__": 4
+      "__id__": 5
     }
   },
   {
@@ -75,7 +82,7 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 0,
         "tangentWeightMode": 0,
-        "value": -58.67900000000003,
+        "value": -58.67900085449219,
         "rightTangent": 0,
         "rightTangentWeight": 1,
         "leftTangent": 0,
@@ -89,7 +96,7 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 0,
         "tangentWeightMode": 0,
-        "value": -58.679,
+        "value": -58.67900085449219,
         "rightTangent": 0,
         "rightTangentWeight": 1,
         "leftTangent": 0,
@@ -103,7 +110,7 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 0,
         "tangentWeightMode": 0,
-        "value": -58.67900000000003,
+        "value": -58.67900085449219,
         "rightTangent": 0,
         "rightTangentWeight": 1,
         "leftTangent": 0,
@@ -120,7 +127,7 @@
   {
     "__type__": "cc.animation.Channel",
     "_curve": {
-      "__id__": 6
+      "__id__": 7
     }
   },
   {
@@ -135,9 +142,9 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 2,
-        "value": 49.23199999999997,
-        "rightTangent": -10.954565217391282,
-        "rightTangentWeight": 0.8433420422804595,
+        "value": 49.231998443603516,
+        "rightTangent": -10.954565048217773,
+        "rightTangentWeight": 0.8433420658111572,
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
@@ -149,11 +156,11 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 3,
-        "value": 32.435,
-        "rightTangent": 10.95456521739128,
-        "rightTangentWeight": 0.8433420422804596,
-        "leftTangent": -10.954565217391284,
-        "leftTangentWeight": 0.8433420422804593,
+        "value": 32.435001373291016,
+        "rightTangent": 10.954565048217773,
+        "rightTangentWeight": 0.8433420658111572,
+        "leftTangent": -10.954565048217773,
+        "leftTangentWeight": 0.8433420658111572,
         "easingMethod": 0,
         "__editorExtras__": {
           "tangentMode": 0
@@ -163,11 +170,11 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 1,
-        "value": 49.23199999999997,
+        "value": 49.231998443603516,
         "rightTangent": 0,
         "rightTangentWeight": 1,
-        "leftTangent": 10.954565217391284,
-        "leftTangentWeight": 0.8433420422804593,
+        "leftTangent": 10.954565048217773,
+        "leftTangentWeight": 0.8433420658111572,
         "easingMethod": 0,
         "__editorExtras__": {
           "tangentMode": 0
@@ -180,52 +187,20 @@
   {
     "__type__": "cc.animation.Channel",
     "_curve": {
-      "__id__": 8
+      "__id__": 9
     }
   },
   {
     "__type__": "cc.RealCurve",
-    "_times": [
-      0,
-      0.16666666666666666
-    ],
-    "_values": [
-      {
-        "__type__": "cc.RealKeyframeValue",
-        "interpolationMode": 0,
-        "tangentWeightMode": 0,
-        "value": 0,
-        "rightTangent": 0,
-        "rightTangentWeight": 1,
-        "leftTangent": 0,
-        "leftTangentWeight": 1,
-        "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
-      },
-      {
-        "__type__": "cc.RealKeyframeValue",
-        "interpolationMode": 0,
-        "tangentWeightMode": 0,
-        "value": 0,
-        "rightTangent": 0,
-        "rightTangentWeight": 1,
-        "leftTangent": 0,
-        "leftTangentWeight": 1,
-        "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
-      }
-    ],
+    "_times": [],
+    "_values": [],
     "preExtrapolation": 1,
     "postExtrapolation": 1
   },
   {
     "__type__": "cc.animation.Channel",
     "_curve": {
-      "__id__": 10
+      "__id__": 11
     }
   },
   {

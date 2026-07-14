@@ -47,7 +47,7 @@ export class RuneStrikeBullet extends bulletBase {
 
     constructor() {
         super();
-        this.views['fly'] = null;
+        this.views['img'] = null;
     }
 
     public initUI(data?: unknown): void {
@@ -73,12 +73,12 @@ export class RuneStrikeBullet extends bulletBase {
         this.hitEffectScale = 1;
 
         if (!this.isInit) {
-            this.flyAnim = this.views['fly'].getComponent(Animation);
+            this.flyAnim = this.node.getComponent(Animation);
             this.isInit = true;
         }
 
         this.node.setScale(1, 1, 1);
-        this.views['fly'].active = false;
+        this.views['img'].active = false;
         this._syncBulletAnimationPauseState();
     }
 
@@ -94,7 +94,7 @@ export class RuneStrikeBullet extends bulletBase {
         this._isFlying = true;
         this.campId = campId;
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
-        this.views['fly'].active = true;
+        this.views['img'].active = true;
         if (this.flyAnim !== null) {
             this.flyAnim.play();
         }
@@ -238,7 +238,7 @@ export class RuneStrikeBullet extends bulletBase {
         this.hitEffectKey = '';
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
-        this.views['fly'].active = false;
+        this.views['img'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 }

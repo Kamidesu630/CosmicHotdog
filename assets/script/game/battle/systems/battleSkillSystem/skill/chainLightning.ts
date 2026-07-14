@@ -92,7 +92,6 @@ export class ChainLightning extends BaseAutoSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
-    /** 闪电特效预制体缓存 */
 
     constructor() {
         super();
@@ -558,7 +557,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
 
     /** 播放闪电特效动画并返回生命周期秒数 */
     private playEffectAnimation(effectNode: Node) {
-        const animation = effectNode.getComponentInChildren(Animation);
+        const animation = effectNode.getComponent(Animation);
         if (animation === null) {
             return 0.2;
         }

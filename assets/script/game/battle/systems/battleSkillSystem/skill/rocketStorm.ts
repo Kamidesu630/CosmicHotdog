@@ -196,8 +196,8 @@ export class RocketStorm extends BaseAutoSkillConfig {
         droneNode.setPosition(0, 0, 0);
         droneNode.setScale(1, 1, 1);
 
-        const imgNode = droneNode.getChildByName('img') as Node;
-        const animation = imgNode.getComponent(Animation) as Animation;
+        const imgNode = droneNode.getChildByName('img');
+        const animation = droneNode.getComponent(Animation);
         this._followerDroneRuntimeMap.set(skillSource.sourceKey, {
             droneNode: droneNode,
             imgNode: imgNode,

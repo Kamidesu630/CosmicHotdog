@@ -42,7 +42,7 @@ export class PrimaryBullet extends bulletBase {
 
     constructor() {
         super();
-        this.views['fly'] = null;
+        this.views['img'] = null;
     }
 
     public initUI(data?: unknown): void {
@@ -64,11 +64,11 @@ export class PrimaryBullet extends bulletBase {
         this.explodeShakeFrequency = 0;
 
         if (!this.isInit) {
-            this.flyAnim = this.views['fly'].getComponent(Animation);
+            this.flyAnim = this.node.getComponent(Animation);
             this.isInit = true;
         }
 
-        this.views['fly'].active = false;
+        this.views['img'].active = false;
         this._syncBulletAnimationPauseState();
         this.onResetBulletState();
     }
@@ -86,7 +86,7 @@ export class PrimaryBullet extends bulletBase {
         this._isFlying = true;
         this.campId = campId;
         this._applySkillHitProfileIfNeeded();
-        this.views['fly'].active = true;
+        this.views['img'].active = true;
         if(this.flyAnim){
             this.flyAnim.play();
         }
@@ -244,7 +244,7 @@ export class PrimaryBullet extends bulletBase {
         this.explodeShakeAmplitudeX = 0;
         this.explodeShakeAmplitudeY = 0;
         this.explodeShakeFrequency = 0;
-        this.views['fly'].active = false;
+        this.views['img'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 

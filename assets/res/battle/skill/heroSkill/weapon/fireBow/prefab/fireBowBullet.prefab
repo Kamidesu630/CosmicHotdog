@@ -25,6 +25,9 @@
     "_active": true,
     "_components": [
       {
+        "__id__": 8
+      },
+      {
         "__id__": 10
       }
     ],
@@ -62,7 +65,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "fly",
+    "_name": "img",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -76,13 +79,10 @@
       },
       {
         "__id__": 5
-      },
-      {
-        "__id__": 7
       }
     ],
     "_prefab": {
-      "__id__": 9
+      "__id__": 7
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -187,35 +187,6 @@
     "fileId": "c6cfO6RqhJJZdhXWH5ZTug"
   },
   {
-    "__type__": "cc.Animation",
-    "_name": "",
-    "_objFlags": 0,
-    "__editorExtras__": {},
-    "node": {
-      "__id__": 2
-    },
-    "_enabled": true,
-    "__prefab": {
-      "__id__": 8
-    },
-    "playOnLoad": false,
-    "_clips": [
-      {
-        "__uuid__": "0577c073-56a8-408e-a7c9-ea3a0b55f32b",
-        "__expectedType__": "cc.AnimationClip"
-      }
-    ],
-    "_defaultClip": {
-      "__uuid__": "0577c073-56a8-408e-a7c9-ea3a0b55f32b",
-      "__expectedType__": "cc.AnimationClip"
-    },
-    "_id": ""
-  },
-  {
-    "__type__": "cc.CompPrefabInfo",
-    "fileId": "fcFL91Y/BE/7nyi4mWytWa"
-  },
-  {
     "__type__": "cc.PrefabInfo",
     "root": {
       "__id__": 1
@@ -238,7 +209,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 11
+      "__id__": 9
     },
     "_contentSize": {
       "__type__": "cc.Size",
@@ -255,6 +226,35 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "aeNj12h5BJNZTcoF7bnRJv"
+  },
+  {
+    "__type__": "cc.Animation",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 11
+    },
+    "playOnLoad": false,
+    "_clips": [
+      {
+        "__uuid__": "0577c073-56a8-408e-a7c9-ea3a0b55f32b",
+        "__expectedType__": "cc.AnimationClip"
+      }
+    ],
+    "_defaultClip": {
+      "__uuid__": "0577c073-56a8-408e-a7c9-ea3a0b55f32b",
+      "__expectedType__": "cc.AnimationClip"
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "c86X664K1PMofNKLReokRR"
   },
   {
     "__type__": "cc.PrefabInfo",

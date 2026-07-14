@@ -536,7 +536,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
 
     /** 播放火焰特效动画 */
     private playEffectAnimation(effectNode: Node) {
-        const animation = effectNode.getComponentInChildren(Animation);
+        const animation = effectNode.getComponent(Animation);
         if (animation === null) {
             return;
         }

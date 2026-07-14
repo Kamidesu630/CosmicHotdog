@@ -45,7 +45,7 @@ export class PiercingBullet extends bulletBase {
 
     constructor() {
         super();
-        this.views['fly'] = null;
+        this.views['img'] = null;
     }
 
     public initUI(data?: unknown): void {
@@ -69,12 +69,12 @@ export class PiercingBullet extends bulletBase {
         this.hitEffectScale = 1;
 
         if (!this.isInit) {
-            this.flyAnim = this.views['fly'].getComponent(Animation);
+            this.flyAnim = this.node.getComponent(Animation);
             this.isInit = true;
         }
 
         this.node.setScale(1, 1, 1);
-        this.views['fly'].active = false;
+        this.views['img'].active = false;
         this._syncBulletAnimationPauseState();
     }
 
@@ -95,7 +95,7 @@ export class PiercingBullet extends bulletBase {
         this.node.getWorldPosition(this._previousWorldPosition);
         this._applySkillHitProfileIfNeeded();
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
-        this.views['fly'].active = true;
+        this.views['img'].active = true;
         if(this.flyAnim){
             this.flyAnim.play();
         }
@@ -234,7 +234,7 @@ export class PiercingBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
-        this.views['fly'].active = false;
+        this.views['img'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 }
