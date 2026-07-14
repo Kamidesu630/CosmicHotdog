@@ -207,11 +207,23 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 解锁单位技能状态 */
     protected unlockSkillState() {
-        const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
-        busyBridge._isBusy = this._previousBusyState;
-        if (!busyBridge._isBusy) {
-            this._unitController.refreshCurrentStatusAnimation();
+        /** 当前施法者控制器 */
+        const unitController = this._unitController;
+        if (unitController === null || !unitController.isValid) {
+            return;
         }
+        
+        const busyBridge = unitController as unknown as UnitControllerBusyBridge;
+        busyBridge._isBusy = this._previousBusyState;
+        if (busyBridge._isBusy) {
+            return;
+        }
+        /** 销毁阶段只恢复忙碌状态，不再回写动画，避免访问已拆除的动画引用 */
+        if (unitController.node === null || !unitController.node.isValid || unitController.unitAnimation === null) {
+            return;
+        }
+
+        unitController.refreshCurrentStatusAnimation();
     }
 
     /** 推进触发后锁定时长 */

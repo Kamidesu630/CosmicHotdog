@@ -178,6 +178,7 @@ export class BossBrain extends EnemySkillBrainBase {
     }
 
     protected onDestroy() {
+        this._runtimeVersion += 1;
         if (this._bossSkillRuntimeMap.size > 0) {
             const bossSkillRuntimeList = Array.from(this._bossSkillRuntimeMap.values());
             for (let i = 0; i < bossSkillRuntimeList.length; i++) {
@@ -229,6 +230,8 @@ export class BossBrain extends EnemySkillBrainBase {
             return;
         }
 
+        /** 当前技能释放批次版本号 */
+        const runtimeVersion = this._runtimeVersion;
         const timelineStep = this._pendingSkillStepQueue[0];
         const skillRuntime = this._bossSkillRuntimeMap.get(timelineStep.bossSkillId);
         if (skillRuntime === undefined) {
@@ -242,8 +245,16 @@ export class BossBrain extends EnemySkillBrainBase {
             const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
             await skillRuntime.component.triggerByTargetNode(castTarget, finalReaction, true);
         } finally {
+            if (!this.isValid) {
+                return;
+            }
+            if (runtimeVersion !== this._runtimeVersion) {
+                return;
+            }
             this._isCastingBossSkill = false;
-            this._pendingSkillStepQueue.shift();
+            if (this._pendingSkillStepQueue.length > 0 && this._pendingSkillStepQueue[0] === timelineStep) {
+                this._pendingSkillStepQueue.shift();
+            }
         }
     }
 

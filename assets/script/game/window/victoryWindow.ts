@@ -41,6 +41,7 @@ export class VictoryWindow extends BaseWindow {
 
     /** 点击返回主页 */
     public onClickHome() {
+        /** 结算窗口挂在全局窗口层，需要先主动关闭，再返回主页 */
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
