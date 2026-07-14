@@ -656,6 +656,7 @@ export class MapInitSystems extends BaseWindow {
     /** 初始化关卡怪物生成系统 */
     public async initEnemySpawnerSystems(){
         const script = this.node.addComponent(EnemySpawnSystems);
+        app.combatData.enemySpawnSystems = script;
         script.initUI(this._mapData.stageId);
         await script.waitUntilReady();
     }

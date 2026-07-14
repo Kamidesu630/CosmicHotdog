@@ -1,6 +1,7 @@
 import { _decorator, EditBox } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { HeroStats } from '../entity/hero/heroStats';
 
@@ -25,9 +26,9 @@ export class GmWindow extends BaseWindow {
         this.views['node_1'] = null;
         this.views['editBox'] = null;
         this.views['btn'] = null;
-        this.views['btn_1'] = null;
-        this.views['btn_2'] = null;
-        this.views['btn_3'] = null;
+
+        this.views['layout_1'] = null;
+
         this.views['close'] = null;
     }
 
@@ -39,6 +40,10 @@ export class GmWindow extends BaseWindow {
     public addListener(){
         this.bindClickEvent(this.views['close'], this.closeWindow);
         this.bindClickEvent(this.views['btn'], this.onClickConfirm);
+        this.bindClickEvent(this.views['layout_1'].getChildByName('btn_1'), this.onClickEnterBossBattle);
+        this.bindClickEvent(this.views['layout_1'].getChildByName('btn_2'), this.onClickEnterVictory);
+        this.bindClickEvent(this.views['layout_1'].getChildByName('btn_3'), this.onClickEnterGameOver);
+        this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
     }
 
     /** 关闭 GM 窗口 */
@@ -167,6 +172,45 @@ export class GmWindow extends BaseWindow {
     /** 判断是否为武器词条编号 */
     private isWeaponEntryId(entryId: number) {
         return entryId >= GmWindow.WEAPON_ENTRY_MIN_ID && entryId <= GmWindow.WEAPON_ENTRY_MAX_ID;
+    }
+
+    /** 点击进入 Boss 战 */
+    private onClickEnterBossBattle() {
+        this.closeGmWindow();
+        void this.enterBossBattleByGm();
+    }
+
+    /** 点击进入胜利结算 */
+    private onClickEnterVictory() {
+        this.closeGmWindow();
+        app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+    }
+
+    /** 点击进入失败结算 */
+    private onClickEnterGameOver() {
+        this.closeGmWindow();
+        app.notification.emit(AppEventType.GAME_OVER_EVENT);
+    }
+
+    /** 点击返回主页 */
+    private onClickReturnHome() {
+        this.closeGmWindow();
+        app.notification.emit(AppEventType.GAME_INIT_GAME);
+    }
+
+    /** 关闭 GM 窗口并解除暂停 */
+    private closeGmWindow() {
+        app.combatData.battlePauseSystem.resume(BattlePauseReason.GM);
+        this.closeSelf();
+    }
+
+    /** GM 强制进入 Boss 战 */
+    private async enterBossBattleByGm() {
+        const enemySpawnSystems = app.combatData.enemySpawnSystems;
+        if (enemySpawnSystems === null) {
+            throw new Error('[GmWindow] 当前敌人刷怪系统不存在');
+        }
+        await enemySpawnSystems.enterBossWaveByGm();
     }
 
 

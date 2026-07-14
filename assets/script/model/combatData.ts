@@ -13,6 +13,7 @@ import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
+import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
 
@@ -169,6 +170,17 @@ export class CombatData{
     /** 获取战斗暂停状态管理器 */
     public get battlePauseSystem(): BattlePauseSystem {
         return this._battlePauseSystem;
+    }
+
+    /** 敌人刷怪系统 */
+    private _enemySpawnSystems: EnemySpawnSystems = null;
+    /** 设置敌人刷怪系统 */
+    public set enemySpawnSystems(val: EnemySpawnSystems) {
+        this._enemySpawnSystems = val;
+    }
+    /** 获取敌人刷怪系统 */
+    public get enemySpawnSystems(): EnemySpawnSystems {
+        return this._enemySpawnSystems;
     }
     
 

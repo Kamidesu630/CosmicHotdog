@@ -555,4 +555,82 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
     }
+
+    /** GM 强制进入 Boss 战 */
+    public async enterBossWaveByGm() {
+        if (!this.isReady) {
+            return false;
+        }
+
+        /** 目标 Boss 波次 */
+        const bossWaveRuntime = this.findNextBossWaveRuntime();
+        if (bossWaveRuntime === null) {
+            return false;
+        }
+
+        this.clearAllCurrentEnemiesByGm();
+        this.activeWaveStateList.length = 0;
+        this.nextClearPrevWaveIndex = -1;
+        this.elapsedBattleTime = Math.max(this.elapsedBattleTime, bossWaveRuntime.startTime);
+        this.nextWaveIndex = this.currentStageRuntime.waveList.length;
+        this.isFinished = true;
+        this._hasTriggeredVictory = false;
+        this._isBossWaveBlocked = false;
+        this._blockingBossNode = null;
+
+        for (let i = 0; i < bossWaveRuntime.enemySpawnList.length; i++) {
+            /** 当前 Boss 波次怪物配置 */
+            const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
+            for (let j = 0; j < enemySpawnRuntime.count; j++) {
+                const spawnPosition = this.findSpawnWorldPosition(
+                    enemySpawnRuntime.enemyId,
+                    bossWaveRuntime,
+                );
+                if (spawnPosition === null) {
+                    continue;
+                }
+
+                const enemyNode = await this.spawnEnemy(
+                    enemySpawnRuntime.enemyId,
+                    spawnPosition,
+                    enemySpawnRuntime.baseMultiplier,
+                );
+                await this.tryBlockByBossWave(bossWaveRuntime, enemyNode);
+            }
+        }
+        return this._isBossWaveBlocked;
+    }
+
+    /** GM 清理场上全部敌人 */
+    private clearAllCurrentEnemiesByGm() {
+        /** 当前场上敌人列表 */
+        const enemyRuntimeList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        for (let i = 0; i < enemyRuntimeList.length; i++) {
+            const enemyStats = enemyRuntimeList[i].stats as { currentHp: number };
+            enemyStats.currentHp = 0;
+        }
+    }
+
+    /** 查找下一个 Boss 波次 */
+    private findNextBossWaveRuntime() {
+        for (let i = 0; i < this.currentStageRuntime.waveList.length; i++) {
+            const waveRuntime = this.currentStageRuntime.waveList[i];
+            if (!waveRuntime.bossWave) {
+                continue;
+            }
+            if (waveRuntime.startTime < this.elapsedBattleTime) {
+                continue;
+            }
+            return waveRuntime;
+        }
+
+        for (let i = 0; i < this.currentStageRuntime.waveList.length; i++) {
+            const waveRuntime = this.currentStageRuntime.waveList[i];
+            if (!waveRuntime.bossWave) {
+                continue;
+            }
+            return waveRuntime;
+        }
+        return null;
+    }
 }
