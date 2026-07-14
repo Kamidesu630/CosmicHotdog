@@ -1,7 +1,9 @@
-import { _decorator, EditBox } from 'cc';
+import { _decorator, EditBox, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { EntryRuntime } from '../../cfg/entryRuntimeData';
+import { WeaponEntryRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { HeroStats } from '../entity/hero/heroStats';
 
@@ -21,6 +23,18 @@ export class GmWindow extends BaseWindow {
     /** 武器词条编号最大值 */
     private static readonly WEAPON_ENTRY_MAX_ID: number = 1099;
 
+    /** 武器词条列表是否已初始化 */
+    private _isWeaponEntryListInitialized: boolean = false;
+
+    /** 武器词条列表初始化任务 */
+    private _initWeaponEntryListTask: Promise<void> = null;
+
+    /** 属性词条列表是否已初始化 */
+    private _isStatsEntryListInitialized: boolean = false;
+
+    /** 属性词条列表初始化任务 */
+    private _initStatsEntryListTask: Promise<void> = null;
+
     constructor(){
         super();
         this.views['node_1'] = null;
@@ -28,12 +42,17 @@ export class GmWindow extends BaseWindow {
         this.views['btn'] = null;
 
         this.views['layout_1'] = null;
+        this.views['layout_2'] = null;
+
+        this.views['consoleData_1'] = null;
+        this.views['consoleData_2'] = null;
 
         this.views['close'] = null;
     }
 
     public initUI(data?: any): void {
         super.initUI();
+        this.initConsoleState();
         this.addListener();
     }
     
@@ -44,6 +63,16 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_2'), this.onClickEnterVictory);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_3'), this.onClickEnterGameOver);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
+        this.bindClickEvent(this.views['layout_2'].getChildByName('btn_1'), this.onClickShowWeaponEntryConsole);
+        this.bindClickEvent(this.views['layout_2'].getChildByName('btn_2'), this.onClickShowStatsEntryConsole);
+        this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
+        this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
+    }
+
+    /** 初始化控制台列表显隐状态 */
+    private initConsoleState() {
+        this.views['consoleData_1'].active = false;
+        this.views['consoleData_2'].active = false;
     }
 
     /** 关闭 GM 窗口 */
@@ -213,5 +242,162 @@ export class GmWindow extends BaseWindow {
         await enemySpawnSystems.enterBossWaveByGm();
     }
 
+    /** 点击显示武器词条列表 */
+    private onClickShowWeaponEntryConsole() {
+        void this.ensureWeaponEntryConsoleListInitialized();
+        this.views['consoleData_1'].active = true;
+    }
+
+    /** 隐藏武器词条列表 */
+    private hideWeaponEntryConsole() {
+        this.views['consoleData_1'].active = false;
+    }
+
+    /** 点击显示属性词条列表 */
+    private onClickShowStatsEntryConsole() {
+        void this.ensureStatsEntryConsoleListInitialized();
+        this.views['consoleData_2'].active = true;
+    }
+
+    /** 隐藏属性词条列表 */
+    private hideStatsEntryConsole() {
+        this.views['consoleData_2'].active = false;
+    }
+
+    /** 初始化武器词条列表 */
+    private async initWeaponEntryConsoleList() {
+        /** 武器词条列表容器节点 */
+        const contentRootNode = this.getWeaponEntryConsoleContentContainer();
+        /** 武器词条模板节点 */
+        const templateNode = this.getWeaponEntryConsoleTemplateNode();
+        /** 全部武器词条运行时列表 */
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            /** 当前武器词条运行时数据 */
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            /** 当前武器词条条目节点 */
+            const itemNode = instantiate(templateNode);
+            itemNode.active = true;
+            contentRootNode.addChild(itemNode);
+            await this.fillWeaponEntryConsoleItem(itemNode, weaponEntryRuntime);
+        }
+        this._isWeaponEntryListInitialized = true;
+    }
+
+    /** 确保武器词条列表初始化完成 */
+    private async ensureWeaponEntryConsoleListInitialized() {
+        if (this._isWeaponEntryListInitialized) {
+            return;
+        }
+        if (this._initWeaponEntryListTask !== null) {
+            await this._initWeaponEntryListTask;
+            return;
+        }
+        this._initWeaponEntryListTask = this.initWeaponEntryConsoleList();
+        await this._initWeaponEntryListTask;
+    }
+
+    /** 初始化属性词条列表 */
+    private async initStatsEntryConsoleList() {
+        /** 属性词条列表容器节点 */
+        const contentRootNode = this.getStatsEntryConsoleContentContainer();
+        /** 属性词条模板节点 */
+        const templateNode = this.getStatsEntryConsoleTemplateNode();
+        /** 全部属性词条运行时列表 */
+        const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
+        for (let i = 0; i < entryRuntimeList.length; i++) {
+            /** 当前属性词条运行时数据 */
+            const entryRuntime = entryRuntimeList[i];
+            /** 当前属性词条条目节点 */
+            const itemNode = instantiate(templateNode);
+            itemNode.active = true;
+            contentRootNode.addChild(itemNode);
+            await this.fillStatsEntryConsoleItem(itemNode, entryRuntime);
+        }
+        this._isStatsEntryListInitialized = true;
+    }
+
+    /** 确保属性词条列表初始化完成 */
+    private async ensureStatsEntryConsoleListInitialized() {
+        if (this._isStatsEntryListInitialized) {
+            return;
+        }
+        if (this._initStatsEntryListTask !== null) {
+            await this._initStatsEntryListTask;
+            return;
+        }
+        this._initStatsEntryListTask = this.initStatsEntryConsoleList();
+        await this._initStatsEntryListTask;
+    }
+
+    /** 填充单个属性词条条目 */
+    private async fillStatsEntryConsoleItem(itemNode: Node, entryRuntime: EntryRuntime) {
+        /** 属性词条首级运行时数据 */
+        const firstLevelRuntime = entryRuntime.levelList[0];
+        /** 词条图标组件 */
+        const iconSprite = itemNode.getChildByName('icon').getComponent(Sprite);
+        /** 词条名称文本组件 */
+        const nameLabel = itemNode.getChildByName('txt').getComponent(Label);
+        /** 词条编号文本组件 */
+        const idLabel = itemNode.getChildByName('txt_1').getComponent(Label);
+        /** 词条图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            firstLevelRuntime.icon + '/spriteFrame',
+            SpriteFrame,
+            firstLevelRuntime.bundle,
+        );
+        iconSprite.spriteFrame = iconSpriteFrame;
+        nameLabel.string = entryRuntime.name;
+        idLabel.string = String(entryRuntime.entryId);
+    }
+
+    /** 填充单个武器词条条目 */
+    private async fillWeaponEntryConsoleItem(itemNode: Node, weaponEntryRuntime: WeaponEntryRuntime) {
+        /** 武器词条首级运行时数据 */
+        const firstLevelRuntime = weaponEntryRuntime.levelList[0];
+        /** 词条图标组件 */
+        const iconSprite = itemNode.getChildByName('icon').getComponent(Sprite);
+        /** 词条名称文本组件 */
+        const nameLabel = itemNode.getChildByName('txt').getComponent(Label);
+        /** 词条编号文本组件 */
+        const idLabel = itemNode.getChildByName('txt_1').getComponent(Label);
+        /** 词条图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            firstLevelRuntime.icon + '/spriteFrame',
+            SpriteFrame,
+            firstLevelRuntime.bundle,
+        );
+        iconSprite.spriteFrame = iconSpriteFrame;
+        nameLabel.string = weaponEntryRuntime.name;
+        idLabel.string = String(weaponEntryRuntime.entryId);
+    }
+
+    /** 获取武器词条列表容器节点 */
+    private getWeaponEntryConsoleContentContainer() {
+        return this.views['consoleData_1']
+            .getChildByName('optionList')
+            .getChildByName('view')
+            .getChildByName('content');
+    }
+
+    /** 获取武器词条列表模板节点 */
+    private getWeaponEntryConsoleTemplateNode() {
+        return this.getWeaponEntryConsoleContentContainer().getChildByName('content');
+    }
+
+    /** 获取属性词条列表容器节点 */
+    private getStatsEntryConsoleContentContainer() {
+        return this.views['consoleData_2']
+            .getChildByName('optionList')
+            .getChildByName('view')
+            .getChildByName('content');
+    }
+
+    /** 获取属性词条列表模板节点 */
+    private getStatsEntryConsoleTemplateNode() {
+        return this.getStatsEntryConsoleContentContainer().getChildByName('content');
+    }
+
+    
 
 }

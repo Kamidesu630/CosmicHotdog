@@ -5574,8 +5574,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 305.452,
-      "y": 438.752,
+      "x": 271.946,
+      "y": 450.814,
       "z": 0
     },
     "_lrot": {
@@ -5704,8 +5704,8 @@
     "_string": "作弊",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 40,
-    "_fontSize": 40,
+    "_actualFontSize": 30,
+    "_fontSize": 30,
     "_fontFamily": "Arial",
     "_lineHeight": 60,
     "_overflow": 1,
@@ -5774,8 +5774,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 100,
-      "height": 80
+      "width": 150,
+      "height": 60
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",

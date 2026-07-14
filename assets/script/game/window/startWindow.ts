@@ -46,6 +46,7 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
+        app.localCacheMgr.clearModule(LocalCacheModule.USER);
     }
 
     // 开启常规局内游戏窗口
