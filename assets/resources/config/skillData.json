@@ -62,5 +62,11 @@
     "name": "符文穿透",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/skill_adv"
+  },
+  "11": {
+    "skillId": 1007,
+    "name": "火弓",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/fireBow/prefab/skill"
   }
 }

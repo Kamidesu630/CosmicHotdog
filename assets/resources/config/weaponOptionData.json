@@ -2,7 +2,7 @@
   "1": {
     "optionId": 1001,
     "name": "UWVU魔爆炮",
-    "entryKey": "weapon_skill_2",
+    "entryKey": "weapon_skill_1",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_4",
     "level": [
@@ -25,7 +25,7 @@
   "2": {
     "optionId": 1002,
     "name": "斯塔提克之剑",
-    "entryKey": "weapon_skill_3",
+    "entryKey": "weapon_skill_2",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_3",
     "level": [
@@ -48,7 +48,7 @@
   "3": {
     "optionId": 1003,
     "name": "都市最终列车",
-    "entryKey": "weapon_skill_4",
+    "entryKey": "weapon_skill_3",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_2",
     "level": [
@@ -71,7 +71,7 @@
   "4": {
     "optionId": 1004,
     "name": "兔兔机关枪",
-    "entryKey": "weapon_skill_5",
+    "entryKey": "weapon_skill_4",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_6",
     "level": [
@@ -94,7 +94,7 @@
   "5": {
     "optionId": 1005,
     "name": "旋风切割器",
-    "entryKey": "weapon_skill_1",
+    "entryKey": "weapon_skill_5",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_5",
     "level": [
@@ -136,5 +136,28 @@
       100
     ],
     "skillId": 1006
+  },
+  "7": {
+    "optionId": 1007,
+    "name": "火弓",
+    "entryKey": "weapon_skill_7",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_7",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1007
   }
 }

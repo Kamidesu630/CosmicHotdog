@@ -1,4 +1,4 @@
-import { _decorator, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, Node, Prefab, Size, UITransform, Vec3, Widget } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -35,6 +35,8 @@ interface FireBowDotAreaRuntime {
     poolKey: string;
     /** 火圈表现节点 */
     areaNode: Node | null;
+    /** 火圈动画组件 */
+    areaImgAnimation: Animation | null;
 }
 
 /** 火弓技能脚本执行器 */
@@ -56,11 +58,11 @@ export class FireBow extends BaseAutoSkillConfig {
     })
     public configHitEffectPrefab: Prefab | null = null;
 
-    /** 火圈预制体 */
+    /** 火圈特效预制体 */
     @property({
         type: Prefab,
-        displayName: '火圈预制体',
-        tooltip: '拖入命中后落地持续存在的火圈预制体',
+        displayName: '火圈特效预制体',
+        tooltip: '拖入命中后落地持续存在的火圈特效预制体，要求子节点 img 挂有 Animation',
     })
     public configDotAreaPrefab: Prefab | null = null;
 
@@ -92,15 +94,35 @@ export class FireBow extends BaseAutoSkillConfig {
     public configHitEffectWarmCount: number = 8;
 
     /** 火圈半径 */
+    @property({
+        type: CCFloat,
+        displayName: '火圈半径',
+        tooltip: '命中后生成火圈的伤害半径',
+    })
     public configDotRadius: number = 90;
 
     /** 火圈持续时间 */
+    @property({
+        type: CCFloat,
+        displayName: '火圈持续时间',
+        tooltip: '单个火圈存在的总时长',
+    })
     public configDotDuration: number = 3;
 
     /** 火圈伤害间隔 */
+    @property({
+        type: CCFloat,
+        displayName: '火圈伤害间隔',
+        tooltip: '火圈每次造成伤害的时间间隔',
+    })
     public configDotTickInterval: number = 0.5;
 
     /** 每级火圈伤害 */
+    @property({
+        type: [CCFloat],
+        displayName: '火圈伤害',
+        tooltip: '按技能等级配置的火圈单次伤害',
+    })
     public configDotDamageByLevel: number[] = [20, 28, 36, 44, 52];
 
     /** 火圈对象池预热数量 */
@@ -397,6 +419,7 @@ export class FireBow extends BaseAutoSkillConfig {
             campId: skillSource.campId,
             poolKey: this.buildDotAreaPoolKey(skillSource.skillId),
             areaNode: null,
+            areaImgAnimation: null,
         };
         this._dotAreaRuntimeList.push(dotAreaRuntime);
         void this.spawnDotAreaVisual(dotAreaRuntime);
@@ -419,8 +442,47 @@ export class FireBow extends BaseAutoSkillConfig {
 
         areaNode.active = true;
         areaNode.angle = 0;
-        areaNode.setScale(dotAreaRuntime.visualScale, dotAreaRuntime.visualScale, dotAreaRuntime.visualScale);
+        this.applyDotAreaNodeSize(dotAreaRuntime, areaNode);
         dotAreaRuntime.areaNode = areaNode;
+        this.playDotAreaAnimation(dotAreaRuntime);
+    }
+
+    /** 按火圈半径同步根节点尺寸与子节点 Widget */
+    private applyDotAreaNodeSize(dotAreaRuntime: FireBowDotAreaRuntime, areaNode: Node) {
+        const areaTransform = areaNode.getComponent(UITransform);
+        if (areaTransform === null) {
+            throw new Error(`[FireBow] 火圈特效根节点缺少 UITransform 组件: node=${areaNode.name}`);
+        }
+
+        const dotDiameter = dotAreaRuntime.radius * 2;
+        areaTransform.setContentSize(new Size(dotDiameter, dotDiameter));
+
+        const imgNode = areaNode.getChildByName('img');
+        if (imgNode === null) {
+            throw new Error(`[FireBow] 火圈特效缺少 img 子节点: node=${areaNode.name}`);
+        }
+        const imgWidget = imgNode.getComponent(Widget);
+        if (imgWidget === null) {
+            throw new Error(`[FireBow] 火圈特效 img 子节点缺少 Widget 组件: node=${imgNode.name}`);
+        }
+        imgWidget.updateAlignment();
+    }
+
+    /** 播放火圈特效子节点 img 动画 */
+    private playDotAreaAnimation(dotAreaRuntime: FireBowDotAreaRuntime) {
+        if (dotAreaRuntime.areaNode === null) {
+            throw new Error('[FireBow] 火圈表现节点为空，无法播放动画');
+        }
+        const imgNode = dotAreaRuntime.areaNode.getChildByName('img');
+        if (imgNode === null) {
+            throw new Error(`[FireBow] 火圈特效缺少 img 子节点: node=${dotAreaRuntime.areaNode.name}`);
+        }
+        const imgAnimation = imgNode.getComponent(Animation);
+        if (imgAnimation === null) {
+            throw new Error(`[FireBow] 火圈特效 img 子节点缺少 Animation 组件: node=${imgNode.name}`);
+        }
+        dotAreaRuntime.areaImgAnimation = imgAnimation;
+        imgAnimation.play();
     }
 
     /** 推进全部火圈实例 */
@@ -470,10 +532,12 @@ export class FireBow extends BaseAutoSkillConfig {
         }
         if (!dotAreaRuntime.areaNode.isValid) {
             dotAreaRuntime.areaNode = null;
+            dotAreaRuntime.areaImgAnimation = null;
             return;
         }
         app.objectPoolManager.recycle(dotAreaRuntime.poolKey, dotAreaRuntime.areaNode);
         dotAreaRuntime.areaNode = null;
+        dotAreaRuntime.areaImgAnimation = null;
     }
 
     /** 回收全部火圈表现 */

@@ -62,7 +62,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "img",
+    "_name": "fly",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
