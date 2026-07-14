@@ -1,12 +1,13 @@
 {
   "1": {
+    "itemId": 501,
     "key": "gold",
     "name": "金币",
     "bundle": "battleCommon",
     "icon": "icon/gold",
     "prefab": "prefab/common/gold",
     "itemType": "currency",
-    "effectId ": [
+    "effectId": [
       1
     ],
     "effectValue": [
@@ -19,17 +20,18 @@
     "stackLimit": 999999
   },
   "2": {
+    "itemId": 502,
     "key": "exp",
     "name": "经验",
     "bundle": "battleCommon",
     "icon": "icon/exp",
     "prefab": "prefab/common/exp",
     "itemType": "exp",
-    "effectId ": [
+    "effectId": [
       2
     ],
     "effectValue": [
-      20
+      5
     ],
     "effectDuration": [
       0
@@ -38,13 +40,14 @@
     "stackLimit": 999999
   },
   "3": {
+    "itemId": 503,
     "key": "heal",
     "name": "生命值恢复",
     "bundle": "battleCommon",
     "icon": "icon/heal",
     "prefab": "prefab/common/heal",
     "itemType": "heal",
-    "effectId ": [
+    "effectId": [
       5
     ],
     "effectValue": [

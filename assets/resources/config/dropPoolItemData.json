@@ -1,35 +1,35 @@
 {
   "1": {
     "dropPoolId": 1,
-    "itemId": 1,
+    "itemId": 501,
     "weight": 100,
     "minCount": 1,
     "maxCount": 1
   },
   "2": {
     "dropPoolId": 1,
-    "itemId": 2,
+    "itemId": 502,
     "weight": 100,
     "minCount": 2,
     "maxCount": 5
   },
   "3": {
     "dropPoolId": 2,
-    "itemId": 3,
+    "itemId": 503,
     "weight": 100,
     "minCount": 1,
     "maxCount": 1
   },
   "4": {
     "dropPoolId": 3,
-    "itemId": 2,
+    "itemId": 502,
     "weight": 100,
     "minCount": 50,
     "maxCount": 50
   },
   "5": {
     "dropPoolId": 3,
-    "itemId": 3,
+    "itemId": 503,
     "weight": 100,
     "minCount": 1,
     "maxCount": 1

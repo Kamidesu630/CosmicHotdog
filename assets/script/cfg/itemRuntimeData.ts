@@ -3,6 +3,8 @@ import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 
 /** 物品原始配置 */
 interface ItemRow {
+    /** 物品编号 */
+    itemId: number;
     /** 物品键 */
     key: string;
     /** 物品名称 */
@@ -133,7 +135,7 @@ export class ItemRuntimeData {
 
     /**
      * 获取物品运行时数据
-     * @param itemId 物品编号，对应 itemData 表主键
+     * @param itemId 物品编号，对应 itemData.itemId
      * @returns ItemRuntime 物品运行时结构
      * - `itemId`：物品编号
      * - `key`：对象池键名/资源唯一键
@@ -245,7 +247,7 @@ export class ItemRuntimeData {
             /** 物品配置 */
             const itemRow = itemTable[itemRowKey];
             /** 物品编号 */
-            const itemId = this.parseRequiredNumber(itemRowKey, 'itemData', itemRowKey, true);
+            const itemId = this.parseRequiredNumber(itemRow.itemId, 'itemData', itemRowKey, true, 'itemId');
             /** 效果编号列表 */
             const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'itemData', itemRowKey);
             /** 效果数值列表 */
