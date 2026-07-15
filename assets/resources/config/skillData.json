@@ -68,5 +68,23 @@
     "name": "火弓",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/fireBow/prefab/skill"
+  },
+  "12": {
+    "skillId": 1008,
+    "name": "冰甲",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/iceArmor/prefab/skill"
+  },
+  "13": {
+    "skillId": 1009,
+    "name": "回旋镖",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/boomerang/prefab/skill"
+  },
+  "14": {
+    "skillId": 1010,
+    "name": "跟你爆了",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/orbitalCannon/prefab/skill"
   }
 }

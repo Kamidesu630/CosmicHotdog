@@ -159,5 +159,74 @@
       100
     ],
     "skillId": 1007
+  },
+  "8": {
+    "optionId": 1008,
+    "name": "冰甲",
+    "entryKey": "weapon_skill_8",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_8",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1008
+  },
+  "9": {
+    "optionId": 1009,
+    "name": "回旋镖",
+    "entryKey": "weapon_skill_9",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_9",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1009
+  },
+  "10": {
+    "optionId": 1010,
+    "name": "跟你爆了",
+    "entryKey": "weapon_skill_10",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_10",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1010
   }
 }
