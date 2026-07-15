@@ -155,6 +155,9 @@ export class DropRegistrySystem extends BaseWindow {
      * @param heroWorldPosition 玩家世界坐标缓存；不传时会从单位注册系统实时读取
      */
     public tryPickupNearbyByHero(heroNode?: Node, heroWorldPosition?: Vec3) {
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
         let targetHeroNode = heroNode;
         if (!targetHeroNode) {
             targetHeroNode = app.combatData.heroData.node;
