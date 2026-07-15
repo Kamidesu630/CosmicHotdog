@@ -484,6 +484,11 @@ export class BattleCommon extends BaseWindow {
         return this.views['effectParent'];
     }
 
+    /** 获取经验飞入目标节点 */
+    public get getExpFlyTarget(): Node {
+        return this.views['exp'];
+    }
+
     /** 播放 Boss 战转场 */
     public async playBossBattleTransition(bossNode: Node) {
         await this.showBossArenaWarning();

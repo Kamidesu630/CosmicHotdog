@@ -7,6 +7,9 @@ const { ccclass } = _decorator;
 /** 掉落物统一对象池键名 */
 export const DROP_ITEM_POOL_KEY = 'dropItem';
 
+/** 掉落物 HUD 代理对象池键名 */
+export const DROP_ITEM_HUD_POOL_KEY = 'dropItemHud';
+
 /** 掉落物初始化参数 */
 export interface DropItemInitData {
     /** 物品编号 */

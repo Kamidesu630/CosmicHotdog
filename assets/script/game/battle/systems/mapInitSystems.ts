@@ -16,7 +16,7 @@ import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseSystem } from './battlePauseSystem';
-import { DROP_ITEM_POOL_KEY } from '../common/dropItem';
+import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY } from '../common/dropItem';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -209,6 +209,15 @@ export class MapInitSystems extends BaseWindow {
                 9999,
                 'battleCommon',
                 'DropItem',
+            )
+        );
+        registerTaskList.push(
+            app.objectPoolManager.registerConfigByPath(
+                DROP_ITEM_HUD_POOL_KEY,
+                'prefab/common/dropItemHud',
+                20,
+                9999,
+                'battleCommon',
             )
         );
         await Promise.all(registerTaskList);

@@ -1,7 +1,7 @@
-import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Camera, Layers, Node, Sprite, tween, Tween, UITransform, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { DropItem } from '../common/dropItem';
+import { DROP_ITEM_HUD_POOL_KEY, DropItem } from '../common/dropItem';
 
 const { ccclass } = _decorator;
 
@@ -49,6 +49,30 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 掉落物自动回收时长 */
     private _dropAutoRecycleDelaySec: number = 10;
+
+    /** HUD 代理拾取起点本地坐标缓存 */
+    private _hudPickupStartLocalPosition: Vec3 = new Vec3();
+
+    /** HUD 代理拾取终点本地坐标缓存 */
+    private _hudPickupEndLocalPosition: Vec3 = new Vec3();
+
+    /** HUD 代理拾取控制点本地坐标缓存 */
+    private _hudPickupControlLocalPosition: Vec3 = new Vec3();
+
+    /** HUD 代理拾取终点世界坐标缓存 */
+    private _hudPickupEndWorldPosition: Vec3 = new Vec3();
+
+    /** HUD 代理父节点尺寸组件缓存 */
+    private _hudEffectParentTransform: UITransform = null;
+
+    /** HUD 代理拾取缩放起点缓存 */
+    private _hudPickupStartScale: Vec3 = new Vec3(1, 1, 1);
+
+    /** HUD 代理拾取缩放终点缓存 */
+    private _hudPickupEndScale: Vec3 = new Vec3(0.45, 0.45, 1);
+
+    /** 主相机缓存 */
+    private _mainCamera: Camera = null;
 
     public initUI(data?: any): void {
         super.initUI(data);
@@ -204,6 +228,11 @@ export class DropRegistrySystem extends BaseWindow {
     private pickupDrop(runtime: DropRuntime, heroNode: Node) {
         runtime.isPicking = true;
         this.unregisterDrop(runtime.dropId);
+        if (this.isExpDrop(runtime.itemId)) {
+            runtime.dropItem.recycleSelf();
+            void this.playExpHudPickupAndApply(runtime, heroNode);
+            return;
+        }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this._heroWorldPosition);
         runtime.dropItem.playPickupAnimation(heroNode, () => {
             for (let i = 0; i < runtime.count; i++) {
@@ -229,6 +258,129 @@ export class DropRegistrySystem extends BaseWindow {
 
         for (let i = 0; i < this._expiredDropList.length; i++) {
             this._expiredDropList[i].dropItem.recycleSelf();
+        }
+    }
+
+    /** 经验掉落播放 HUD 代理飞行动画并在到达后结算 */
+    private async playExpHudPickupAndApply(runtime: DropRuntime, heroNode: Node) {
+        /** HUD 特效父节点 */
+        const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
+        /** HUD 经验飞行代理节点 */
+        const hudProxyNode = await app.objectPoolManager.spawnAndInit(
+            DROP_ITEM_HUD_POOL_KEY,
+            undefined,
+            hudEffectParent,
+        );
+        this.initExpHudProxyNode(hudProxyNode, runtime.itemId, runtime.worldPosition);
+        this.playHudProxyFlightAnimation(hudProxyNode, () => {
+            for (let i = 0; i < runtime.count; i++) {
+                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode);
+            }
+            app.objectPoolManager.recycle(DROP_ITEM_HUD_POOL_KEY, hudProxyNode);
+        });
+    }
+
+    /** 初始化经验 HUD 飞行代理节点 */
+    private initExpHudProxyNode(hudProxyNode: Node, itemId: number, startWorldPosition: Vec3) {
+        /** 当前物品运行时数据 */
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
+        this.ensureMainCameraReady();
+        hudProxyNode.active = true;
+        this.setNodeLayerRecursively(hudProxyNode, Layers.Enum.UI_2D);
+        hudProxyNode.setScale(this._hudPickupStartScale);
+        hudProxyNode.setRotationFromEuler(0, 0, 0);
+        this.convertWorldPositionToHudLocal(startWorldPosition, hudProxyNode.parent, this._hudPickupStartLocalPosition);
+        hudProxyNode.setPosition(this._hudPickupStartLocalPosition);
+        hudProxyNode.getChildByName('img').getComponent(Sprite).spriteFrame = itemRuntime.spriteFrame;
+    }
+
+    /** 播放 HUD 代理飞行动画 */
+    private playHudProxyFlightAnimation(hudProxyNode: Node, finishCallback: () => void) {
+        /** HUD 特效父节点 */
+        const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
+        /** 经验飞入目标节点 */
+        const expFlyTargetNode = app.combatData.commonBattleHUD.getExpFlyTarget;
+        this.convertUiNodeToHudLocal(expFlyTargetNode, hudEffectParent, this._hudPickupEndLocalPosition);
+        hudProxyNode.getPosition(this._hudPickupStartLocalPosition);
+
+        const distanceX = this._hudPickupEndLocalPosition.x - this._hudPickupStartLocalPosition.x;
+        const distanceY = this._hudPickupEndLocalPosition.y - this._hudPickupStartLocalPosition.y;
+        const curveHeight = Math.max(90, Math.abs(distanceX) * 0.2 + Math.abs(distanceY) * 0.16);
+        this._hudPickupControlLocalPosition.set(
+            this._hudPickupStartLocalPosition.x + distanceX * 0.5,
+            Math.max(this._hudPickupStartLocalPosition.y, this._hudPickupEndLocalPosition.y) + curveHeight,
+            this._hudPickupStartLocalPosition.z,
+        );
+
+        Tween.stopAllByTarget(hudProxyNode);
+        tween(hudProxyNode)
+            .to(0.28, {}, {
+                onUpdate: (target: Node, ratio: number) => {
+                    const t = ratio;
+                    const u = 1 - t;
+                    const x = u * u * this._hudPickupStartLocalPosition.x + 2 * u * t * this._hudPickupControlLocalPosition.x + t * t * this._hudPickupEndLocalPosition.x;
+                    const y = u * u * this._hudPickupStartLocalPosition.y + 2 * u * t * this._hudPickupControlLocalPosition.y + t * t * this._hudPickupEndLocalPosition.y;
+                    const scaleValue = 1 - t * 0.55;
+                    target.setPosition(x, y, this._hudPickupStartLocalPosition.z);
+                    target.setScale(scaleValue, scaleValue, 1);
+                },
+                easing: 'quartIn',
+            })
+            .call(() => {
+                hudProxyNode.setPosition(this._hudPickupEndLocalPosition);
+                hudProxyNode.setScale(this._hudPickupEndScale);
+                finishCallback();
+            })
+            .start();
+    }
+
+    /** 是否为经验掉落 */
+    private isExpDrop(itemId: number) {
+        /** 当前物品运行时数据 */
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
+        return itemRuntime.itemType === 'exp';
+    }
+
+    /** 确保主相机已就绪 */
+    private ensureMainCameraReady() {
+        if (this._mainCamera !== null) {
+            return;
+        }
+
+        /** 英雄节点 */
+        const heroNode = app.combatData.heroData.node;
+        /** 主相机节点 */
+        const cameraNode = heroNode.getChildByName('mainCamera');
+        this._mainCamera = cameraNode.getComponent(Camera);
+    }
+
+    /** 把世界坐标转换为 HUD 父节点下的本地坐标 */
+    private convertWorldPositionToHudLocal(worldPosition: Vec3, targetParent: Node, outLocalPosition: Vec3) {
+        this._mainCamera.convertToUINode(worldPosition, targetParent, outLocalPosition);
+    }
+
+    /** 把 HUD 节点中心点转换为目标 HUD 父节点下的本地坐标 */
+    private convertUiNodeToHudLocal(sourceNode: Node, targetParent: Node, outLocalPosition: Vec3) {
+        sourceNode.getComponent(UITransform).convertToWorldSpaceAR(Vec3.ZERO, this._hudPickupEndWorldPosition);
+        this.getHudEffectParentTransform(targetParent).convertToNodeSpaceAR(this._hudPickupEndWorldPosition, outLocalPosition);
+    }
+
+    /** 获取 HUD 特效父节点尺寸组件 */
+    private getHudEffectParentTransform(targetParent: Node) {
+        if (this._hudEffectParentTransform !== null) {
+            return this._hudEffectParentTransform;
+        }
+
+        this._hudEffectParentTransform = targetParent.getComponent(UITransform);
+        return this._hudEffectParentTransform;
+    }
+
+    /** 递归设置节点层级 */
+    private setNodeLayerRecursively(targetNode: Node, layer: number) {
+        targetNode.layer = layer;
+        const childList = targetNode.children;
+        for (let i = 0; i < childList.length; i++) {
+            this.setNodeLayerRecursively(childList[i], layer);
         }
     }
 }
