@@ -1,4 +1,4 @@
-import { _decorator, EditBox, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
+import { _decorator, EditBox, instantiate, Label, Node, Sprite, SpriteFrame, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -6,6 +6,7 @@ import { EntryRuntime } from '../../cfg/entryRuntimeData';
 import { ItemRuntime } from '../../cfg/itemRuntimeData';
 import { WeaponEntryRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
+import { DROP_ITEM_POOL_KEY, DropItemInitData } from '../battle/common/dropItem';
 import { HeroStats } from '../entity/hero/heroStats';
 
 const { ccclass } = _decorator;
@@ -96,7 +97,7 @@ export class GmWindow extends BaseWindow {
     }
 
     /** 点击确认执行 GM 指令 */
-    private onClickConfirm() {
+    private async onClickConfirm() {
         /** 输入框组件 */
         const editBox = this.views['editBox'].getComponent(EditBox);
         /** 输入命令文本 */
@@ -123,6 +124,10 @@ export class GmWindow extends BaseWindow {
         }
         if (this.isWeaponEntryId(commandData.entryId)) {
             this.applyWeaponCommand(heroStats, commandData.entryId, commandData.level, commandData.slotIndex);
+            return;
+        }
+        if (this.isItemId(commandData.entryId)) {
+            await this.applyItemCommand(commandData.entryId, commandData.level);
         }
     }
 
@@ -215,6 +220,46 @@ export class GmWindow extends BaseWindow {
     /** 判断是否为武器词条编号 */
     private isWeaponEntryId(entryId: number) {
         return entryId >= GmWindow.WEAPON_ENTRY_MIN_ID && entryId <= GmWindow.WEAPON_ENTRY_MAX_ID;
+    }
+
+    /** 判断是否为物品编号 */
+    private isItemId(entryId: number) {
+        return app.itemRuntimeData.itemRuntimeMap.has(entryId);
+    }
+
+    /** 应用物品命令 */
+    private async applyItemCommand(itemId: number, itemCount: number) {
+        /** 当前英雄节点 */
+        const heroNode = app.combatData.heroData.node;
+        /** 当前英雄世界坐标 */
+        const heroWorldPosition = heroNode.getWorldPosition();
+        /** 掉落生成任务列表 */
+        const spawnTaskList: Promise<Node>[] = [];
+        for (let i = 0; i < itemCount; i++) {
+            /** 当前掉落目标世界坐标 */
+            const targetWorldPosition = new Vec3(
+                heroWorldPosition.x + (Math.random() - 0.5) * 36,
+                heroWorldPosition.y + (Math.random() - 0.5) * 36,
+                heroWorldPosition.z,
+            );
+            /** 当前掉落初始化参数 */
+            const initData: DropItemInitData = {
+                itemId: itemId,
+                count: 1,
+                spawnWorldPosition: heroWorldPosition.clone(),
+                targetWorldPosition: targetWorldPosition,
+                spawnDelaySec: i * 0.03,
+            };
+            spawnTaskList.push(
+                app.objectPoolManager.spawnAndInit(
+                    DROP_ITEM_POOL_KEY,
+                    initData,
+                    app.combatData.worldRoot.entityRoot,
+                    heroWorldPosition,
+                )
+            );
+        }
+        await Promise.all(spawnTaskList);
     }
 
     /** 点击进入 Boss 战 */
@@ -465,7 +510,7 @@ export class GmWindow extends BaseWindow {
         const idLabel = itemNode.getChildByName('txt_1').getComponent(Label);
         /** 物品图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            itemRuntime.icon + '/spriteFrame',
+            itemRuntime.itemPath + '/spriteFrame',
             SpriteFrame,
             itemRuntime.bundle,
         );

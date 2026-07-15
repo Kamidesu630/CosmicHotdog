@@ -511,7 +511,7 @@
       "b": 187,
       "a": 255
     },
-    "_string": "对应id 等级 槽位（选填）",
+    "_string": "对应id 等级或数量 槽位（选填）",
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
@@ -1130,7 +1130,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 424,
+      "width": 544,
       "height": 54.4
     },
     "_anchorPoint": {
@@ -1166,7 +1166,7 @@
       "b": 255,
       "a": 255
     },
-    "_string": "输入对应ID获取属性或武器词条",
+    "_string": "输入对应ID获取属性或武器词条或掉落物",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 30,
