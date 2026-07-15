@@ -107,7 +107,7 @@ class App{
         this._effectRuntimeData = new EffectRuntimeData(this._dataConfig);
         this._entryRuntimeData = new EntryRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
-        this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData);
+        this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData, this._loadResMgr);
         this._prefabSkillRuntimeData = new PrefabSkillRuntimeData(this._dataConfig, this._loadResMgr);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._battleRuleConfig = new BattleRuleConfig(this._dataConfig);

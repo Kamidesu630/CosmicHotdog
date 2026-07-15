@@ -3,9 +3,8 @@
     "itemId": 501,
     "key": "gold",
     "name": "金币",
-    "bundle": "battleCommon",
-    "icon": "icon/gold",
-    "prefab": "prefab/common/gold",
+    "bundle": "common",
+    "itemPath": "item/icon_common_item_gold",
     "itemType": "currency",
     "effectId": [
       1
@@ -23,9 +22,8 @@
     "itemId": 502,
     "key": "exp",
     "name": "经验",
-    "bundle": "battleCommon",
-    "icon": "icon/exp",
-    "prefab": "prefab/common/exp",
+    "bundle": "common",
+    "itemPath": "item/icon_common_item_exp",
     "itemType": "exp",
     "effectId": [
       2
@@ -43,9 +41,8 @@
     "itemId": 503,
     "key": "heal",
     "name": "生命值恢复",
-    "bundle": "battleCommon",
-    "icon": "icon/heal",
-    "prefab": "prefab/common/heal",
+    "bundle": "common",
+    "itemPath": "item/icon_common_item_heal",
     "itemType": "heal",
     "effectId": [
       5

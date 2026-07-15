@@ -1,8 +1,11 @@
-import { _decorator, Node, Tween, tween, Vec3 } from 'cc';
+import { _decorator, Node, Sprite, Tween, tween, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
+
+/** 掉落物统一对象池键名 */
+export const DROP_ITEM_POOL_KEY = 'dropItem';
 
 /** 掉落物初始化参数 */
 export interface DropItemInitData {
@@ -30,7 +33,10 @@ export class DropItem extends BaseWindow {
     private _count: number = 0;
 
     /** 对象池键名 */
-    private _poolKey: string = '';
+    private _poolKey: string = DROP_ITEM_POOL_KEY;
+
+    /** 物品图片组件 */
+    private _itemSprite: Sprite = null;
 
     /** 出生世界坐标缓存 */
     private _spawnWorldPosition: Vec3 = new Vec3();
@@ -118,7 +124,8 @@ export class DropItem extends BaseWindow {
 
         /** 目标物品运行时数据 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
-        this._poolKey = itemRuntime.key;
+        this._poolKey = DROP_ITEM_POOL_KEY;
+        this.ensureItemSprite().spriteFrame = itemRuntime.spriteFrame;
 
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
@@ -185,7 +192,7 @@ export class DropItem extends BaseWindow {
         this._dropId = 0;
         this._itemId = 0;
         this._count = 0;
-        this._poolKey = '';
+        this._poolKey = DROP_ITEM_POOL_KEY;
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
         this.syncTweenPauseState();
@@ -197,6 +204,15 @@ export class DropItem extends BaseWindow {
         for (let i = 0; i < childList.length; i++) {
             childList[i].setPosition(Vec3.ZERO);
         }
+    }
+
+    /** 获取物品图片组件 */
+    private ensureItemSprite() {
+        if (this._itemSprite !== null) {
+            return this._itemSprite;
+        }
+        this._itemSprite = this.node.getChildByName('img').getComponent(Sprite);
+        return this._itemSprite;
     }
 
     protected onDestroy() {

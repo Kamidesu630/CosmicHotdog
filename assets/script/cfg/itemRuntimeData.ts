@@ -1,5 +1,7 @@
+import { SpriteFrame } from 'cc';
 import { DataConfig } from './dataConfig';
 import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
+import { LoadResMgr } from '../framework/manager/loadResMgr';
 
 /** 物品原始配置 */
 interface ItemRow {
@@ -11,10 +13,8 @@ interface ItemRow {
     name: string;
     /** 分包名 */
     bundle: string;
-    /** 图标路径 */
-    icon: string;
-    /** 预制体路径 */
-    prefab: string;
+    /** 物品图片路径 */
+    itemPath: string;
     /** 物品类型 */
     itemType: string;
     /** 效果编号，支持单值或数组 */
@@ -53,10 +53,10 @@ export interface ItemRuntime {
     name: string;
     /** 分包名 */
     bundle: string;
-    /** 图标路径 */
+    /** 兼容旧界面的图标路径 */
     icon: string;
-    /** 预制体路径 */
-    prefab: string;
+    /** 物品图片路径 */
+    itemPath: string;
     /** 物品类型 */
     itemType: string;
     /** 效果编号列表 */
@@ -71,6 +71,8 @@ export interface ItemRuntime {
     stackLimit: number;
     /** 效果列表 */
     effectList: EffectRuntime[];
+    /** 物品图片资源 */
+    spriteFrame: SpriteFrame;
 }
 
 /** 掉落条目运行时数据 */
@@ -104,6 +106,9 @@ export class ItemRuntimeData {
     /** 通用效果运行时整理器 */
     private _effectRuntimeData: EffectRuntimeData;
 
+    /** 资源加载管理器 */
+    private _loadResMgr: LoadResMgr;
+
     /** 是否已完成整理 */
     private _isReady = false;
 
@@ -116,9 +121,10 @@ export class ItemRuntimeData {
     /** 按物品类型分组的物品编号列表 */
     private _itemIdListByTypeMap: Map<string, number[]> = new Map();
 
-    constructor(dataConfig: DataConfig, effectRuntimeData: EffectRuntimeData) {
+    constructor(dataConfig: DataConfig, effectRuntimeData: EffectRuntimeData, loadResMgr: LoadResMgr) {
         this._dataConfig = dataConfig;
         this._effectRuntimeData = effectRuntimeData;
+        this._loadResMgr = loadResMgr;
     }
 
     /** 确保运行时整理完成 */
@@ -129,7 +135,7 @@ export class ItemRuntimeData {
 
         await this._dataConfig.ensureLoaded();
         await this._effectRuntimeData.ensureInitialized();
-        this.buildRuntimeData();
+        await this.buildRuntimeData();
         this._isReady = true;
     }
 
@@ -138,9 +144,9 @@ export class ItemRuntimeData {
      * @param itemId 物品编号，对应 itemData.itemId
      * @returns ItemRuntime 物品运行时结构
      * - `itemId`：物品编号
-     * - `key`：对象池键名/资源唯一键
+     * - `key`：物品键
      * - `bundle`：资源分包名
-     * - `prefab`：掉落物预制体路径
+     * - `itemPath`：掉落图片路径
      * - `itemType`：物品类型
      * - `effectList`：拾取后执行的效果列表
      */
@@ -219,7 +225,7 @@ export class ItemRuntimeData {
     }
 
     /** 构建完整运行时缓存 */
-    private buildRuntimeData() {
+    private async buildRuntimeData() {
         /** 物品原始配置表 */
         const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('itemData');
         /** 掉落池原始配置表 */
@@ -228,6 +234,7 @@ export class ItemRuntimeData {
         const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
 
         this._itemRuntimeMap = this.buildItemRuntimeMap(itemTable, effectRuntimeMap);
+        await this.preloadItemSpriteFrameMap(this._itemRuntimeMap);
         this._dropPoolRuntimeMap = this.buildDropPoolRuntimeMap(dropPoolItemTable, this._itemRuntimeMap);
         this._itemIdListByTypeMap = this.buildItemIdListByTypeMap(this._itemRuntimeMap);
     }
@@ -284,8 +291,8 @@ export class ItemRuntimeData {
                 key: String(itemRow.key),
                 name: String(itemRow.name),
                 bundle: String(itemRow.bundle),
-                icon: String(itemRow.icon),
-                prefab: String(itemRow.prefab),
+                icon: String(itemRow.itemPath),
+                itemPath: String(itemRow.itemPath),
                 itemType: String(itemRow.itemType),
                 effectIdList: effectIdList,
                 effectValueList: effectValueList,
@@ -293,9 +300,35 @@ export class ItemRuntimeData {
                 quality: Number(itemRow.quality),
                 stackLimit: Number(itemRow.stackLimit),
                 effectList: effectRuntimeList,
+                spriteFrame: null,
             });
         }
         return itemRuntimeMap;
+    }
+
+    /** 预加载全部物品图片资源 */
+    private async preloadItemSpriteFrameMap(itemRuntimeMap: Map<number, ItemRuntime>) {
+        /** 全部物品运行时列表 */
+        const itemRuntimeList = Array.from(itemRuntimeMap.values());
+        /** 预加载任务列表 */
+        const preloadTaskList: Promise<void>[] = [];
+        for (let i = 0; i < itemRuntimeList.length; i++) {
+            /** 当前物品运行时数据 */
+            const itemRuntime = itemRuntimeList[i];
+            preloadTaskList.push(this.preloadSingleItemSpriteFrame(itemRuntime));
+        }
+        await Promise.all(preloadTaskList);
+    }
+
+    /** 预加载单个物品图片资源 */
+    private async preloadSingleItemSpriteFrame(itemRuntime: ItemRuntime) {
+        /** 当前物品图片资源路径 */
+        const spriteFramePath = `${itemRuntime.itemPath}/spriteFrame`;
+        itemRuntime.spriteFrame = await this._loadResMgr.loadAsset<SpriteFrame>(
+            spriteFramePath,
+            SpriteFrame,
+            itemRuntime.bundle,
+        );
     }
 
     /** 构建掉落池运行时索引 */

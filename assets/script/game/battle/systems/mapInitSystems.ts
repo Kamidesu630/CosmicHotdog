@@ -16,6 +16,7 @@ import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseSystem } from './battlePauseSystem';
+import { DROP_ITEM_POOL_KEY } from '../common/dropItem';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -200,22 +201,16 @@ export class MapInitSystems extends BaseWindow {
         //预加载通用命中特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,9999,app.prefabSkillRuntimeData.getSharedSkillBundle()));
         await this._preloadBattleBulletPools(registerTaskList);
-        /** 全部物品运行时列表 */
-        const itemRuntimeList = Array.from(app.itemRuntimeData.itemRuntimeMap.values());
-        for (let i = 0; i < itemRuntimeList.length; i++) {
-            /** 当前物品运行时数据 */
-            const itemRuntime = itemRuntimeList[i];
-            registerTaskList.push(
-                app.objectPoolManager.registerConfigByPath(
-                    itemRuntime.key,
-                    itemRuntime.prefab,
-                    10,
-                    9999,
-                    itemRuntime.bundle,
-                    'DropItem',
-                )
-            );
-        }
+        registerTaskList.push(
+            app.objectPoolManager.registerConfigByPath(
+                DROP_ITEM_POOL_KEY,
+                'prefab/common/dropItem',
+                50,
+                9999,
+                'battleCommon',
+                'DropItem',
+            )
+        );
         await Promise.all(registerTaskList);
     }
     /**初始化英雄角色*/

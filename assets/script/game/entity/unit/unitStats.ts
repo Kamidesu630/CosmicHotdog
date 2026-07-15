@@ -1,7 +1,7 @@
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
-import { DropItemInitData } from '../../battle/common/dropItem';
+import { DROP_ITEM_POOL_KEY, DropItemInitData } from '../../battle/common/dropItem';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
@@ -233,11 +233,9 @@ export class UnitStats extends BattleAttributeStats {
                 targetWorldPosition: targetWorldPosition,
                 spawnDelaySec: i * 0.03,
             };
-            /** 当前物品运行时数据 */
-            const itemRuntime = app.itemRuntimeData.getItemRuntime(dropResult.itemId);
             spawnTaskList.push(
                 app.objectPoolManager.spawnAndInit(
-                    itemRuntime.key,
+                    DROP_ITEM_POOL_KEY,
                     initData,
                     app.combatData.worldRoot.entityRoot,
                     this._dropSpawnWorldPosition,
