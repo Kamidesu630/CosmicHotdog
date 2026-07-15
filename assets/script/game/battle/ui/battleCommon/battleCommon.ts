@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, instantiate, Node, ParticleSystem2D, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -31,6 +31,9 @@ export class BattleCommon extends BaseWindow {
 
     /** 经验面板 */
     private _expPanel: ExpPanel = null;
+
+    /** 经验到达粒子组件 */
+    private _expArriveParticle: ParticleSystem2D = null;
 
     /** 技能面板 */
     private _skillPanel: SkillPanel = null;
@@ -71,6 +74,12 @@ export class BattleCommon extends BaseWindow {
     /** Boss 战警戒线节点列表 */
     private _bossArenaWarningNodeList: Node[] = [];
 
+    /** 经验粒子最小触发间隔毫秒 */
+    private _expParticleMinIntervalMs: number = 100;
+
+    /** 上次经验粒子触发时间毫秒 */
+    private _lastExpParticlePlayTimeMs: number = -1000;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -99,6 +108,7 @@ export class BattleCommon extends BaseWindow {
         super.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
+        this.initExpParticle();
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this.initGuideArrowSystem();
@@ -135,6 +145,13 @@ export class BattleCommon extends BaseWindow {
         }
         bossBattleTransition.initUI();
         this._bossBattleTransition = bossBattleTransition;
+    }
+
+    /** 初始化经验到达粒子 */
+    private initExpParticle() {
+        const particleNode = this.views['exp'].getChildByName('particle');
+        this._expArriveParticle = particleNode.getComponent(ParticleSystem2D);
+        this._expArriveParticle.stopSystem();
     }
 
     public addListener() {
@@ -487,6 +504,18 @@ export class BattleCommon extends BaseWindow {
     /** 获取经验飞入目标节点 */
     public get getExpFlyTarget(): Node {
         return this.views['exp'];
+    }
+
+    /** 播放经验到达粒子效果 */
+    public playExpArriveParticleEffect() {
+        const nowTimeMs = Date.now();
+        if (nowTimeMs - this._lastExpParticlePlayTimeMs < this._expParticleMinIntervalMs) {
+            return;
+        }
+
+        this._lastExpParticlePlayTimeMs = nowTimeMs;
+        this._expArriveParticle.stopSystem();
+        this._expArriveParticle.resetSystem();
     }
 
     /** 播放 Boss 战转场 */

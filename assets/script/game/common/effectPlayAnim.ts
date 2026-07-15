@@ -14,6 +14,8 @@ interface EffectPlayAnimInitData {
     recycleDelaySeconds?: number;
     /** 需要播放动画的子节点名称，留空表示根节点 */
     animationNodeName?: string;
+    /** 是否忽略游戏暂停并持续播放 */
+    ignoreGamePause?: boolean;
 }
 
 @ccclass('EffectPlayAnim')
@@ -42,6 +44,9 @@ export class EffectPlayAnim extends BaseWindow {
     /** 延迟回收剩余时间 */
     private _recycleDelayRemaining: number = -1;
 
+    /** 是否忽略游戏暂停 */
+    private _ignoreGamePause: boolean = false;
+
     constructor() {
         super();
     }
@@ -68,6 +73,7 @@ export class EffectPlayAnim extends BaseWindow {
         this._recycleDelaySeconds = -1;
         this._recycleDelayRemaining = -1;
         this._animationNodeName = '';
+        this._ignoreGamePause = false;
         this._recycleToken += 1;
         if (data === undefined) {
             return;
@@ -84,7 +90,13 @@ export class EffectPlayAnim extends BaseWindow {
         if (data.animationNodeName !== undefined) {
             this._animationNodeName = String(data.animationNodeName).trim();
         }
+        if (data.ignoreGamePause !== undefined) {
+            this._ignoreGamePause = data.ignoreGamePause === true;
+        }
         this.resolveAnimationComponent();
+        if (this._ignoreGamePause) {
+            this._isPaused = false;
+        }
     }
 
     /** 播放动画组件 */
@@ -144,7 +156,7 @@ export class EffectPlayAnim extends BaseWindow {
     }
 
     protected update(dt: number) {
-        if (this._isPaused) {
+        if (!this._ignoreGamePause && this._isPaused) {
             return;
         }
         if (dt <= 0) {
@@ -180,12 +192,18 @@ export class EffectPlayAnim extends BaseWindow {
 
     /** 游戏暂停 */
     private onGamePause() {
+        if (this._ignoreGamePause) {
+            return;
+        }
         this._isPaused = true;
         this.syncAnimationPauseState();
     }
 
     /** 游戏恢复 */
     private onGameStart() {
+        if (this._ignoreGamePause) {
+            return;
+        }
         this._isPaused = false;
         this.syncAnimationPauseState();
     }

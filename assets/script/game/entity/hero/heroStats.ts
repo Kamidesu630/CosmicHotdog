@@ -17,6 +17,9 @@ import { HeroWeapon } from './heroWeapon';
 
 const { ccclass } = _decorator;
 
+/** 等级升级弹窗延迟秒数 */
+const LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS = 0.5;
+
 /**
  * HeroStats - 英雄数值/状态
  *
@@ -245,8 +248,11 @@ export class HeroStats extends BattleAttributeStats {
             this.nextLevelExp = expGroup.needExp;
         }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
-        app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
-        app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '等级升级奖励');
+        app.notification.emit(AppEventType.HERO_LEVEL_UP_EVENT, this.level);
+        this.scheduleOnce(() => {
+            app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
+            app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '等级升级奖励');
+        }, LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS);
     }
 
     /** 更新经验值 */

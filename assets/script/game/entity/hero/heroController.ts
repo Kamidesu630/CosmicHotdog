@@ -1,5 +1,6 @@
 import { _decorator } from 'cc';
 import { HeroAnimation } from './heroAnimation';
+import { HeroEffect } from './heroEffect';
 import { HeroStats } from './heroStats';
 import { HeroMove } from './heroMove';
 import app from '../../../app';
@@ -58,6 +59,9 @@ export class HeroController extends BaseWindow {
     /**角色当前状态*/
     private _status: HeroStatus;
 
+    /** 角色特效脚本 */
+    heroEffectScript: HeroEffect = null;
+
     /**角色移动脚本*/
     heroMoveScript: HeroMove = null;
 
@@ -109,6 +113,11 @@ export class HeroController extends BaseWindow {
         this.heroAnimationScript = this.views["heroAnim"].addComponent(HeroAnimation);
         this.heroAnimationScript.heroStatsScript = this.heroStatsScript;
         this.heroAnimationScript.initUI();
+
+        // 初始化角色特效组件
+        this.heroEffectScript = this.node.addComponent(HeroEffect);
+        this.heroEffectScript.effectMountNode = this.views['effectMount'];
+        this.heroEffectScript.initUI();
         
         // 初始化英雄移动脚本
         this.heroMoveScript = this.node.addComponent(HeroMove);

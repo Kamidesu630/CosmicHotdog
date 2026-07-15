@@ -270,6 +270,7 @@ export class DropRegistrySystem extends BaseWindow {
         );
         this.initExpHudProxyNode(hudProxyNode, runtime.itemId, runtime.worldPosition);
         this.playHudProxyFlightAnimation(hudProxyNode, () => {
+            app.combatData.commonBattleHUD.playExpArriveParticleEffect();
             for (let i = 0; i < runtime.count; i++) {
                 app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode);
             }
