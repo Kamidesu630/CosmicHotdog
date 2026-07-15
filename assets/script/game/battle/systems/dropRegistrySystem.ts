@@ -56,9 +56,6 @@ export class DropRegistrySystem extends BaseWindow {
     /** HUD 代理拾取终点本地坐标缓存 */
     private _hudPickupEndLocalPosition: Vec3 = new Vec3();
 
-    /** HUD 代理拾取控制点本地坐标缓存 */
-    private _hudPickupControlLocalPosition: Vec3 = new Vec3();
-
     /** HUD 代理拾取终点世界坐标缓存 */
     private _hudPickupEndWorldPosition: Vec3 = new Vec3();
 
@@ -303,29 +300,9 @@ export class DropRegistrySystem extends BaseWindow {
         this.convertUiNodeToHudLocal(expFlyTargetNode, hudEffectParent, this._hudPickupEndLocalPosition);
         hudProxyNode.getPosition(this._hudPickupStartLocalPosition);
 
-        const distanceX = this._hudPickupEndLocalPosition.x - this._hudPickupStartLocalPosition.x;
-        const distanceY = this._hudPickupEndLocalPosition.y - this._hudPickupStartLocalPosition.y;
-        const curveHeight = Math.max(90, Math.abs(distanceX) * 0.2 + Math.abs(distanceY) * 0.16);
-        this._hudPickupControlLocalPosition.set(
-            this._hudPickupStartLocalPosition.x + distanceX * 0.5,
-            Math.max(this._hudPickupStartLocalPosition.y, this._hudPickupEndLocalPosition.y) + curveHeight,
-            this._hudPickupStartLocalPosition.z,
-        );
-
         Tween.stopAllByTarget(hudProxyNode);
         tween(hudProxyNode)
-            .to(0.28, {}, {
-                onUpdate: (target: Node, ratio: number) => {
-                    const t = ratio;
-                    const u = 1 - t;
-                    const x = u * u * this._hudPickupStartLocalPosition.x + 2 * u * t * this._hudPickupControlLocalPosition.x + t * t * this._hudPickupEndLocalPosition.x;
-                    const y = u * u * this._hudPickupStartLocalPosition.y + 2 * u * t * this._hudPickupControlLocalPosition.y + t * t * this._hudPickupEndLocalPosition.y;
-                    const scaleValue = 1 - t * 0.55;
-                    target.setPosition(x, y, this._hudPickupStartLocalPosition.z);
-                    target.setScale(scaleValue, scaleValue, 1);
-                },
-                easing: 'quartIn',
-            })
+            .to(0.5, { position: this._hudPickupEndLocalPosition }, { easing: 'quartIn' })
             .call(() => {
                 hudProxyNode.setPosition(this._hudPickupEndLocalPosition);
                 hudProxyNode.setScale(this._hudPickupEndScale);
