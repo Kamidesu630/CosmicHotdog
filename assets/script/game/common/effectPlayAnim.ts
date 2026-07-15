@@ -1,8 +1,11 @@
-import { _decorator, Animation } from 'cc';
+import { _decorator, Animation, ParticleSystem2D } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
+
+/** 2D 粒子默认回收延迟秒数 */
+const DEFAULT_PARTICLE_RECYCLE_DELAY_SECONDS = 1;
 
 /** 特效动画初始化参数 */
 interface EffectPlayAnimInitData {
@@ -14,6 +17,8 @@ interface EffectPlayAnimInitData {
     recycleDelaySeconds?: number;
     /** 需要播放动画的子节点名称，留空表示根节点 */
     animationNodeName?: string;
+    /** 需要播放粒子的子节点名称，留空表示根节点 */
+    particleNodeName?: string;
     /** 是否忽略游戏暂停并持续播放 */
     ignoreGamePause?: boolean;
 }
@@ -23,6 +28,9 @@ export class EffectPlayAnim extends BaseWindow {
     /** 缓存动画组件 */
     private _animation: Animation = null;
 
+    /** 缓存 2D 粒子组件 */
+    private _particleSystem2D: ParticleSystem2D = null;
+
     /** 当前对象池键 */
     private _poolKey: string = '';
 
@@ -31,6 +39,9 @@ export class EffectPlayAnim extends BaseWindow {
 
     /** 需要播放动画的节点名称 */
     private _animationNodeName: string = '';
+
+    /** 需要播放粒子的节点名称 */
+    private _particleNodeName: string = '';
 
     /** 延迟回收秒数 */
     private _recycleDelaySeconds: number = -1;
@@ -59,6 +70,7 @@ export class EffectPlayAnim extends BaseWindow {
 
     private addListener() {
         this._animation = null;
+        this._particleSystem2D = null;
         this._isPaused = !app.commonModel.gameStatus;
         app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
@@ -73,6 +85,7 @@ export class EffectPlayAnim extends BaseWindow {
         this._recycleDelaySeconds = -1;
         this._recycleDelayRemaining = -1;
         this._animationNodeName = '';
+        this._particleNodeName = '';
         this._ignoreGamePause = false;
         this._recycleToken += 1;
         if (data === undefined) {
@@ -90,10 +103,14 @@ export class EffectPlayAnim extends BaseWindow {
         if (data.animationNodeName !== undefined) {
             this._animationNodeName = String(data.animationNodeName).trim();
         }
+        if (data.particleNodeName !== undefined) {
+            this._particleNodeName = String(data.particleNodeName).trim();
+        }
         if (data.ignoreGamePause !== undefined) {
             this._ignoreGamePause = data.ignoreGamePause === true;
         }
         this.resolveAnimationComponent();
+        this.resolveParticleSystem2D();
         if (this._ignoreGamePause) {
             this._isPaused = false;
         }
@@ -118,6 +135,21 @@ export class EffectPlayAnim extends BaseWindow {
         this.syncAnimationPauseState();
     }
 
+    /** 播放 2D 粒子组件 */
+    public playParticleSystem2D() {
+        if (this._particleSystem2D === null) {
+            throw new Error(`[EffectPlayAnim] 当前节点缺少 ParticleSystem2D 组件: node=${this.node.name}, particleNodeName=${this._particleNodeName}`);
+        }
+        if (this.shouldRecycleByDelay()) {
+            this.startRecycleDelay();
+        }
+        else if (this._autoRecycleOnFinished) {
+            this.startDefaultParticleRecycleDelay();
+        }
+        this._particleSystem2D.stopSystem();
+        this._particleSystem2D.resetSystem();
+    }
+
     /** 动画播放结束 */
     private onAnimationFinished() {
         this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
@@ -138,6 +170,11 @@ export class EffectPlayAnim extends BaseWindow {
         this._recycleDelayRemaining = recycleDelaySeconds;
     }
 
+    /** 启动 2D 粒子默认回收倒计时 */
+    private startDefaultParticleRecycleDelay() {
+        this._recycleDelayRemaining = DEFAULT_PARTICLE_RECYCLE_DELAY_SECONDS;
+    }
+
     /** 回收或销毁当前特效节点 */
     public recycleSelf() {
         if (!this.node.isValid) {
@@ -145,7 +182,9 @@ export class EffectPlayAnim extends BaseWindow {
         }
         this._recycleToken += 1;
         this._recycleDelayRemaining = -1;
-        this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
+        if (this._animation !== null) {
+            this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
+        }
 
         if (this._poolKey) {
             app.objectPoolManager.recycle(this._poolKey, this.node);
@@ -160,9 +199,6 @@ export class EffectPlayAnim extends BaseWindow {
             return;
         }
         if (dt <= 0) {
-            return;
-        }
-        if (!this.shouldRecycleByDelay()) {
             return;
         }
         if (this._recycleDelayRemaining < 0) {
@@ -188,6 +224,20 @@ export class EffectPlayAnim extends BaseWindow {
             throw new Error(`[EffectPlayAnim] 指定动画子节点不存在: node=${this.node.name}, animationNodeName=${this._animationNodeName}`);
         }
         this._animation = animationNode.getComponent(Animation);
+    }
+
+    /** 解析实际播放粒子的组件 */
+    private resolveParticleSystem2D() {
+        if (!this._particleNodeName) {
+            this._particleSystem2D = this.node.getComponent(ParticleSystem2D);
+            return;
+        }
+
+        const particleNode = this.node.getChildByName(this._particleNodeName);
+        if (particleNode === null) {
+            throw new Error(`[EffectPlayAnim] 指定粒子子节点不存在: node=${this.node.name}, particleNodeName=${this._particleNodeName}`);
+        }
+        this._particleSystem2D = particleNode.getComponent(ParticleSystem2D);
     }
 
     /** 游戏暂停 */

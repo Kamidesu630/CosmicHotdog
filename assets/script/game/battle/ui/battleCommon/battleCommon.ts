@@ -1,7 +1,8 @@
-import { _decorator, Animation, instantiate, Node, ParticleSystem2D, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
+import { EffectPlayAnim } from '../../../common/effectPlayAnim';
 import { BattleIconList } from './battleIconList';
 import { HeroStats } from '../../../entity/hero/heroStats';
 import { UnitStats } from '../../../entity/unit/unitStats';
@@ -18,6 +19,9 @@ import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
 
+/** 经验到达特效对象池键名 */
+const EXP_ARRIVE_EFFECT_POOL_KEY = 'expStar';
+
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
     /** 属性状态栏脚本 */
@@ -31,9 +35,6 @@ export class BattleCommon extends BaseWindow {
 
     /** 经验面板 */
     private _expPanel: ExpPanel = null;
-
-    /** 经验到达粒子组件 */
-    private _expArriveParticle: ParticleSystem2D = null;
 
     /** 技能面板 */
     private _skillPanel: SkillPanel = null;
@@ -108,7 +109,6 @@ export class BattleCommon extends BaseWindow {
         super.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
-        this.initExpParticle();
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this.initGuideArrowSystem();
@@ -145,13 +145,6 @@ export class BattleCommon extends BaseWindow {
         }
         bossBattleTransition.initUI();
         this._bossBattleTransition = bossBattleTransition;
-    }
-
-    /** 初始化经验到达粒子 */
-    private initExpParticle() {
-        const particleNode = this.views['exp'].getChildByName('particle');
-        this._expArriveParticle = particleNode.getComponent(ParticleSystem2D);
-        this._expArriveParticle.stopSystem();
     }
 
     public addListener() {
@@ -506,16 +499,42 @@ export class BattleCommon extends BaseWindow {
         return this.views['exp'];
     }
 
-    /** 播放经验到达粒子效果 */
-    public playExpArriveParticleEffect() {
+    /** 播放经验到达特效 */
+    public playExpArriveEffect() {
         const nowTimeMs = Date.now();
         if (nowTimeMs - this._lastExpParticlePlayTimeMs < this._expParticleMinIntervalMs) {
             return;
         }
 
         this._lastExpParticlePlayTimeMs = nowTimeMs;
-        this._expArriveParticle.stopSystem();
-        this._expArriveParticle.resetSystem();
+        this.spawnExpArriveEffect();
+    }
+
+    /** 生成经验到达特效 */
+    private async spawnExpArriveEffect() {
+        /** 经验特效挂点 */
+        const effectParentNode = this.views['exp'].getChildByName('effect');
+        /** 经验特效节点 */
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            EXP_ARRIVE_EFFECT_POOL_KEY,
+            {
+                poolKey: EXP_ARRIVE_EFFECT_POOL_KEY,
+                autoRecycleOnFinished: true,
+                particleNodeName: '',
+            },
+            effectParentNode,
+        );
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setPosition(0, 0, 0);
+        effectNode.setScale(1, 1, 1);
+
+        /** 特效播放脚本 */
+        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
+        if (effectPlayAnim === null) {
+            throw new Error('[BattleCommon] 经验到达特效缺少 EffectPlayAnim 组件');
+        }
+        effectPlayAnim.playParticleSystem2D();
     }
 
     /** 播放 Boss 战转场 */

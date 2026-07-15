@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.Prefab",
-    "_name": "particle",
+    "_name": "starParticle",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_native": "",
@@ -13,7 +13,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "particle",
+    "_name": "starParticle",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": null,
@@ -110,13 +110,13 @@
       "a": 255
     },
     "duration": 0.1,
-    "emissionRate": 1000,
+    "emissionRate": 500,
     "life": 0,
     "lifeVar": 1,
     "angle": 0,
     "angleVar": 360,
     "startSize": 54.21,
-    "startSizeVar": 153.52,
+    "startSizeVar": 76.76,
     "endSize": 0,
     "endSizeVar": 0,
     "startSpin": 168,
@@ -154,8 +154,8 @@
     "rotatePerSVar": 0,
     "playOnLoad": false,
     "autoRemoveOnFinish": false,
-    "_preview": false,
-    "preview": false,
+    "_preview": true,
+    "preview": true,
     "_custom": true,
     "_file": {
       "__uuid__": "0c0fcf23-8d2b-4a52-91a2-ac5df5273e95",
@@ -210,6 +210,7 @@
       "__id__": 0
     },
     "fileId": "08TbHePXtMaKdkRNOjsR6A",
+    "instance": null,
     "targetOverrides": null
   }
 ]
