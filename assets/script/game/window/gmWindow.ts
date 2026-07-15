@@ -3,6 +3,7 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { EntryRuntime } from '../../cfg/entryRuntimeData';
+import { ItemRuntime } from '../../cfg/itemRuntimeData';
 import { WeaponEntryRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { HeroStats } from '../entity/hero/heroStats';
@@ -35,6 +36,12 @@ export class GmWindow extends BaseWindow {
     /** 属性词条列表初始化任务 */
     private _initStatsEntryListTask: Promise<void> = null;
 
+    /** 物品列表是否已初始化 */
+    private _isItemListInitialized: boolean = false;
+
+    /** 物品列表初始化任务 */
+    private _initItemListTask: Promise<void> = null;
+
     constructor(){
         super();
         this.views['node_1'] = null;
@@ -43,9 +50,11 @@ export class GmWindow extends BaseWindow {
 
         this.views['layout_1'] = null;
         this.views['layout_2'] = null;
+        this.views['layout_3'] = null;
 
         this.views['consoleData_1'] = null;
         this.views['consoleData_2'] = null;
+        this.views['consoleData_3'] = null;
 
         this.views['close'] = null;
     }
@@ -65,14 +74,19 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_1'), this.onClickShowWeaponEntryConsole);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_2'), this.onClickShowStatsEntryConsole);
+        this.bindClickEvent(this.views['layout_2'].getChildByName('btn_3'), this.onClickShowItemConsole);
+        this.bindClickEvent(this.views['layout_3'].getChildByName('btn_1'), this.onClickLevelUpOnce);
+        this.bindClickEvent(this.views['layout_3'].getChildByName('btn_2'), this.onClickRestoreFullHp);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
+        this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
     }
 
     /** 初始化控制台列表显隐状态 */
     private initConsoleState() {
         this.views['consoleData_1'].active = false;
         this.views['consoleData_2'].active = false;
+        this.views['consoleData_3'].active = false;
     }
 
     /** 关闭 GM 窗口 */
@@ -227,6 +241,31 @@ export class GmWindow extends BaseWindow {
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 
+    /** 点击提升当前等级 1 级 */
+    private onClickLevelUpOnce() {
+        /** 当前英雄属性脚本 */
+        const heroStats = app.combatData.heroData.stats;
+        if (!(heroStats instanceof HeroStats)) {
+            throw new Error('[GmWindow] 当前英雄属性脚本不存在');
+        }
+        /** 当前升级所需剩余经验 */
+        const remainExp = heroStats.currentNextLevelExp - heroStats.currentExperience;
+        if (remainExp <= 0) {
+            return;
+        }
+        heroStats.updateExperience(remainExp);
+    }
+
+    /** 点击恢复当前生命值为满血 */
+    private onClickRestoreFullHp() {
+        /** 当前英雄属性脚本 */
+        const heroStats = app.combatData.heroData.stats;
+        if (!(heroStats instanceof HeroStats)) {
+            throw new Error('[GmWindow] 当前英雄属性脚本不存在');
+        }
+        heroStats.currentHp = heroStats.maxHealth;
+    }
+
     /** 关闭 GM 窗口并解除暂停 */
     private closeGmWindow() {
         app.combatData.battlePauseSystem.resume(BattlePauseReason.GM);
@@ -262,6 +301,17 @@ export class GmWindow extends BaseWindow {
     /** 隐藏属性词条列表 */
     private hideStatsEntryConsole() {
         this.views['consoleData_2'].active = false;
+    }
+
+    /** 点击显示物品列表 */
+    private onClickShowItemConsole() {
+        void this.ensureItemConsoleListInitialized();
+        this.views['consoleData_3'].active = true;
+    }
+
+    /** 隐藏物品列表 */
+    private hideItemConsole() {
+        this.views['consoleData_3'].active = false;
     }
 
     /** 初始化武器词条列表 */
@@ -330,6 +380,39 @@ export class GmWindow extends BaseWindow {
         await this._initStatsEntryListTask;
     }
 
+    /** 初始化物品列表 */
+    private async initItemConsoleList() {
+        /** 物品列表容器节点 */
+        const contentRootNode = this.getItemConsoleContentContainer();
+        /** 物品列表模板节点 */
+        const templateNode = this.getItemConsoleTemplateNode();
+        /** 全部物品运行时列表 */
+        const itemRuntimeList = Array.from(app.itemRuntimeData.itemRuntimeMap.values());
+        for (let i = 0; i < itemRuntimeList.length; i++) {
+            /** 当前物品运行时数据 */
+            const itemRuntime = itemRuntimeList[i];
+            /** 当前物品条目节点 */
+            const itemNode = instantiate(templateNode);
+            itemNode.active = true;
+            contentRootNode.addChild(itemNode);
+            await this.fillItemConsoleItem(itemNode, itemRuntime);
+        }
+        this._isItemListInitialized = true;
+    }
+
+    /** 确保物品列表初始化完成 */
+    private async ensureItemConsoleListInitialized() {
+        if (this._isItemListInitialized) {
+            return;
+        }
+        if (this._initItemListTask !== null) {
+            await this._initItemListTask;
+            return;
+        }
+        this._initItemListTask = this.initItemConsoleList();
+        await this._initItemListTask;
+    }
+
     /** 填充单个属性词条条目 */
     private async fillStatsEntryConsoleItem(itemNode: Node, entryRuntime: EntryRuntime) {
         /** 属性词条首级运行时数据 */
@@ -372,6 +455,25 @@ export class GmWindow extends BaseWindow {
         idLabel.string = String(weaponEntryRuntime.entryId);
     }
 
+    /** 填充单个物品条目 */
+    private async fillItemConsoleItem(itemNode: Node, itemRuntime: ItemRuntime) {
+        /** 物品图标组件 */
+        const iconSprite = itemNode.getChildByName('icon').getComponent(Sprite);
+        /** 物品名称文本组件 */
+        const nameLabel = itemNode.getChildByName('txt').getComponent(Label);
+        /** 物品编号文本组件 */
+        const idLabel = itemNode.getChildByName('txt_1').getComponent(Label);
+        /** 物品图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            itemRuntime.icon + '/spriteFrame',
+            SpriteFrame,
+            itemRuntime.bundle,
+        );
+        iconSprite.spriteFrame = iconSpriteFrame;
+        nameLabel.string = itemRuntime.name;
+        idLabel.string = String(itemRuntime.itemId);
+    }
+
     /** 获取武器词条列表容器节点 */
     private getWeaponEntryConsoleContentContainer() {
         return this.views['consoleData_1']
@@ -396,6 +498,19 @@ export class GmWindow extends BaseWindow {
     /** 获取属性词条列表模板节点 */
     private getStatsEntryConsoleTemplateNode() {
         return this.getStatsEntryConsoleContentContainer().getChildByName('content');
+    }
+
+    /** 获取物品列表容器节点 */
+    private getItemConsoleContentContainer() {
+        return this.views['consoleData_3']
+            .getChildByName('optionList')
+            .getChildByName('view')
+            .getChildByName('content');
+    }
+
+    /** 获取物品列表模板节点 */
+    private getItemConsoleTemplateNode() {
+        return this.getItemConsoleContentContainer().getChildByName('content');
     }
 
     
