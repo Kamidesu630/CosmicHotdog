@@ -165,7 +165,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
 
     /** 是否启用子弹特效比例缩放 */
     @property({
-        displayName: '子弹特效比例缩放',
+        displayName: '特效比例缩放',
         tooltip: '勾选后，按最终命中直径与爆炸直径自动缩放弹丸根节点和命中特效根节点',
     })
     public configEnableProjectileEffectScale: boolean = false;

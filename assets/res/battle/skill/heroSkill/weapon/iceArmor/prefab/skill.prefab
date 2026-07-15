@@ -99,18 +99,17 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每15秒获得一次持续2秒的冰甲。冰甲结束时对周围敌人造成伤害；期间若抵挡一次伤害，则立刻爆发并进入冷却。",
+    "configDesc": "每隔一段时间获得一个可抵御一次伤害的护盾，护盾消耗时对周围造成伤害。",
     "configAffectedAttrIdList": [
-      1001,
-      1007,
-      1008,
-      1009
+      1
     ],
     "configAffectedEntryIdList": [
       101,
       106,
       107,
-      108
+      108,
+      102,
+      104
     ],
     "configCooldownByLevel": [
       15,
@@ -127,9 +126,9 @@
       190
     ],
     "configEffectiveDamageRangeScaleBase": 1,
-    "configEnableProjectileEffectScale": false,
-    "configExplosionEffectBasePixelDiameter": 150,
-    "configProjectileBasePixelDiameter": 75,
+    "configEnableProjectileEffectScale": true,
+    "configExplosionEffectBasePixelDiameter": 700,
+    "configProjectileBasePixelDiameter": 0,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
     "configSearchRange": 0,
@@ -155,6 +154,8 @@
       "__uuid__": "e3870c68-a16d-49e5-943f-2d06ff9180f5",
       "__expectedType__": "cc.Prefab"
     },
+    "configArmorEntryDamageScale": 0.3,
+    "configMaxHpEntryDamageScale": 0.15,
     "_id": ""
   },
   {

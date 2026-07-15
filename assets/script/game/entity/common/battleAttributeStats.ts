@@ -957,6 +957,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
         return this.getEntryEffectValue(entryId, effectKey) + this.getOutGameEntryEffectValue(entryId, effectKey);
     }
 
+    /** 对外读取技能可用的总词条效果值 */
+    public readTotalSkillEntryEffectValue(entryId: number, effectKey: string) {
+        return this.getTotalSkillEntryEffectValue(entryId, effectKey);
+    }
+
     /** 读取技能可用的总词条等级主数值 */
     protected getTotalSkillEntryLevelValue(entryId: number) {
         return this.getEntryLevelValue(entryId) + this.getOutGameEntryLevelValue(entryId);

@@ -1,5 +1,6 @@
 import { _decorator, Animation, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../../entity/hero/heroStats';
@@ -21,6 +22,12 @@ const ICE_ARMOR_BURST_EFFECT_WARM_COUNT = 2;
 
 /** 无动画爆炸特效默认回收时长 */
 const ICE_ARMOR_BURST_EFFECT_FALLBACK_DURATION = 0.35;
+
+/** 护甲词条编号 */
+const ICE_ARMOR_ARMOR_ENTRY_ID = 102;
+
+/** 生命值词条编号 */
+const ICE_ARMOR_MAX_HP_ENTRY_ID = 104;
 
 /** 冰甲技能脚本 */
 @ccclass('IceArmor')
@@ -57,6 +64,22 @@ export class IceArmor extends BaseAutoSkillConfig {
     })
     public configBurstEffectPrefab: Prefab | null = null;
 
+    /** 护甲词条伤害折算比例 */
+    @property({
+        type: CCFloat,
+        displayName: '护甲折算比例',
+        tooltip: '当技能声明受护甲词条影响时，护甲词条的固定值与百分比值都会按这个比例折算进爆炸伤害',
+    })
+    public configArmorEntryDamageScale: number = 0.3;
+
+    /** 生命值词条伤害折算比例 */
+    @property({
+        type: CCFloat,
+        displayName: '生命值折算比例',
+        tooltip: '当技能声明受生命值词条影响时，生命值词条的固定值与百分比值都会按这个比例折算进爆炸伤害',
+    })
+    public configMaxHpEntryDamageScale: number = 0.15;
+
     /** 当前自动循环版本号 */
     private _autoCastLoopVersion: number = 0;
 
@@ -85,7 +108,7 @@ export class IceArmor extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每15秒获得一次持续2秒的冰甲。冰甲结束时对周围敌人造成伤害；期间若抵挡一次伤害，则立刻爆发并进入冷却。';
         this.configAffectedAttrIdList = [1001, 1007, 1008, 1009];
-        this.configAffectedEntryIdList = [101, 106, 107, 108];
+        this.configAffectedEntryIdList = [101, 102, 104, 106, 107, 108];
         this.configCooldownByLevel = [15, 15, 15, 15, 15];
         this.configDamageByLevel = [50, 50, 50, 50, 50];
     }
@@ -144,6 +167,8 @@ export class IceArmor extends BaseAutoSkillConfig {
             burstRadiusByLevel: this.configBurstRadiusByLevel.slice(),
             shieldEffectPrefab: this.configShieldEffectPrefab,
             burstEffectPrefab: this.configBurstEffectPrefab,
+            armorEntryDamageScale: this.configArmorEntryDamageScale,
+            maxHpEntryDamageScale: this.configMaxHpEntryDamageScale,
         };
     }
 
@@ -247,9 +272,10 @@ export class IceArmor extends BaseAutoSkillConfig {
             this.readBurstRadius(skillSource),
             skillSource.skillPreview,
         );
-        const burstDamage = attributeStats.buildSkillFinalDamage(
+        const burstDamage = this.buildBurstDamage(
+            attributeStats,
             skillSource.skillPreview,
-            this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel'),
+            skillSource.skillLevel,
         );
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
@@ -302,6 +328,61 @@ export class IceArmor extends BaseAutoSkillConfig {
             return 0;
         }
         return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+    }
+
+    /** 构建本次爆发伤害 */
+    private buildBurstDamage(
+        attributeStats: BattleAttributeStats,
+        skillPreview: BattleSkillSourceRuntime['skillPreview'],
+        skillLevel: number,
+    ) {
+        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillLevel, 'damageByLevel');
+        let finalDamage = attributeStats.buildSkillFinalDamage(skillPreview, baseDamage);
+        finalDamage += this.buildScaledEntryDamageBonus(
+            attributeStats,
+            skillPreview,
+            ICE_ARMOR_ARMOR_ENTRY_ID,
+            'addArmor',
+            'addArmorPct',
+            this.readEntryDamageScale(this.configArmorEntryDamageScale, 'armorEntryDamageScale'),
+        );
+        finalDamage += this.buildScaledEntryDamageBonus(
+            attributeStats,
+            skillPreview,
+            ICE_ARMOR_MAX_HP_ENTRY_ID,
+            'addMaxHp',
+            'addMaxHpPct',
+            this.readEntryDamageScale(this.configMaxHpEntryDamageScale, 'maxHpEntryDamageScale'),
+        );
+        return finalDamage;
+    }
+
+    /** 构建指定词条折算出的额外伤害 */
+    private buildScaledEntryDamageBonus(
+        attributeStats: BattleAttributeStats,
+        skillPreview: BattleSkillSourceRuntime['skillPreview'],
+        entryId: number,
+        flatEffectKey: string,
+        percentEffectKey: string,
+        scale: number,
+    ) {
+        if (!hasPreviewAffectedEntryId(skillPreview, entryId)) {
+            return 0;
+        }
+        const flatBonus = attributeStats.readTotalSkillEntryEffectValue(entryId, flatEffectKey);
+        const percentBonus = attributeStats.readTotalSkillEntryEffectValue(entryId, percentEffectKey);
+        return (flatBonus + percentBonus) * scale;
+    }
+
+    /** 读取词条伤害折算比例 */
+    private readEntryDamageScale(scale: number, fieldName: string) {
+        if (!Number.isFinite(scale)) {
+            throw new Error(`[IceArmor] 词条伤害折算比例非法: field=${fieldName}, scale=${scale}`);
+        }
+        if (scale < 0) {
+            throw new Error(`[IceArmor] 词条伤害折算比例不能小于0: field=${fieldName}, scale=${scale}`);
+        }
+        return scale;
     }
 
     /** 读取施法者世界坐标 */
