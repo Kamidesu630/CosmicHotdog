@@ -1,6 +1,7 @@
 import './chainLightning';
 import './explodeProjectile';
 import './fireBow';
+import './iceArmor';
 import './killingSpree';
 import './orbitSword';
 import './pierceProjectile';

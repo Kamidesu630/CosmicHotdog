@@ -1,0 +1,529 @@
+import { _decorator, Animation, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import app from '../../../../../app';
+import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
+import { HeroStats } from '../../../../entity/hero/heroStats';
+import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { BattleUnitRuntime } from '../../unitRegistrySystem';
+import { BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+
+const { ccclass, property } = _decorator;
+
+/** 护盾状态轮询步长 */
+const ICE_ARMOR_SHIELD_STEP = 1 / 60;
+
+/** 护盾特效对象池预热数量 */
+const ICE_ARMOR_SHIELD_EFFECT_WARM_COUNT = 1;
+
+/** 爆炸特效对象池预热数量 */
+const ICE_ARMOR_BURST_EFFECT_WARM_COUNT = 2;
+
+/** 无动画爆炸特效默认回收时长 */
+const ICE_ARMOR_BURST_EFFECT_FALLBACK_DURATION = 0.35;
+
+/** 冰甲技能脚本 */
+@ccclass('IceArmor')
+export class IceArmor extends BaseAutoSkillConfig {
+    /** 护盾持续时间 */
+    @property({
+        type: [CCFloat],
+        displayName: '护盾持续时间',
+        tooltip: '按技能等级配置的护盾持续秒数',
+    })
+    public configShieldDurationByLevel: number[] = [2, 2.2, 2.4, 2.6, 2.8];
+
+    /** 爆发半径 */
+    @property({
+        type: [CCFloat],
+        displayName: '爆发半径',
+        tooltip: '按技能等级配置的冰甲爆发半径',
+    })
+    public configBurstRadiusByLevel: number[] = [600, 680, 760, 840, 920];
+
+    /** 护盾特效预制体 */
+    @property({
+        type: Prefab,
+        displayName: '护盾特效预制体',
+        tooltip: '拖入冰甲护盾生效期间挂在玩家 effectMount 上的特效预制体',
+    })
+    public configShieldEffectPrefab: Prefab | null = null;
+
+    /** 护盾爆炸特效预制体 */
+    @property({
+        type: Prefab,
+        displayName: '护盾爆炸特效预制体',
+        tooltip: '拖入冰甲结束时在玩家中心播放的爆炸特效预制体',
+    })
+    public configBurstEffectPrefab: Prefab | null = null;
+
+    /** 当前自动循环版本号 */
+    private _autoCastLoopVersion: number = 0;
+
+    /** 当前是否正在自动施法 */
+    private _isAutoCasting: boolean = false;
+
+    /** 当前护盾是否激活 */
+    private _isShieldActive: boolean = false;
+
+    /** 当前护盾轮次版本号 */
+    private _shieldVersion: number = 0;
+
+    /** 爆发中心坐标缓存 */
+    private _burstCenterWorldPosition: Vec3 = new Vec3();
+
+    /** 当前护盾特效节点 */
+    private _shieldEffectNode: Node | null = null;
+
+    /** 已注册护盾特效对象池键集合 */
+    private _registeredShieldEffectKeySet: Set<string> = new Set<string>();
+
+    /** 已注册爆炸特效对象池键集合 */
+    private _registeredBurstEffectKeySet: Set<string> = new Set<string>();
+
+    constructor() {
+        super();
+        this.configDesc = '每15秒获得一次持续2秒的冰甲。冰甲结束时对周围敌人造成伤害；期间若抵挡一次伤害，则立刻爆发并进入冷却。';
+        this.configAffectedAttrIdList = [1001, 1007, 1008, 1009];
+        this.configAffectedEntryIdList = [101, 106, 107, 108];
+        this.configCooldownByLevel = [15, 15, 15, 15, 15];
+        this.configDamageByLevel = [50, 50, 50, 50, 50];
+    }
+
+    /** 当前技能是否由脚本自管自动循环 */
+    public isSelfManagedAutoSkill() {
+        return true;
+    }
+
+    /** 注册后启动自动循环并挂载受伤拦截 */
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        this.ensureEffectPoolRegistered(skillSource.skillId);
+        const heroStats = this.getHeroStats(skillSource);
+        heroStats.registerDamageBlocker(
+            this.buildDamageBlockerKey(skillSource),
+            (damage: number, casterNode: Node | null, isCritical: boolean) => this.tryBlockDamage(skillSource, damage, casterNode, isCritical),
+        );
+        if (this._isAutoCasting) {
+            return;
+        }
+
+        this._isAutoCasting = true;
+        this._autoCastLoopVersion += 1;
+        const loopVersion = this._autoCastLoopVersion;
+        try {
+            await this.runAutoCastLoop(skillSource, loopVersion);
+        } finally {
+            if (this._autoCastLoopVersion === loopVersion) {
+                this._isAutoCasting = false;
+            }
+        }
+    }
+
+    /** 注销时停止自动循环并移除受伤拦截 */
+    public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
+        const heroStats = skillSource.casterNode.getComponent(HeroStats);
+        if (heroStats === null) {
+            throw new Error(`[IceArmor] 技能注销时英雄数值脚本缺失: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        heroStats.unregisterDamageBlocker(this.buildDamageBlockerKey(skillSource));
+        this._autoCastLoopVersion += 1;
+        this._isAutoCasting = false;
+        this._isShieldActive = false;
+        this._shieldVersion += 1;
+        this.recycleShieldEffectNode(skillSource.skillId);
+    }
+
+    /** 构建当前预制体配置快照 */
+    public buildPrefabConfigPreview() {
+        return {
+            ...this.buildBasePrefabConfigPreview(),
+            targetRelation: 'enemy',
+            targetKey: 'self',
+            triggerKey: 'shieldBurst',
+            shieldDurationByLevel: this.configShieldDurationByLevel.slice(),
+            burstRadiusByLevel: this.configBurstRadiusByLevel.slice(),
+            shieldEffectPrefab: this.configShieldEffectPrefab,
+            burstEffectPrefab: this.configBurstEffectPrefab,
+        };
+    }
+
+    /** 自动释放循环 */
+    private async runAutoCastLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        /** 当前是否为首次获得技能后的立即触发轮次 */
+        let shouldActivateImmediately = true;
+        while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            const hasGameStarted = await this.waitForGameRunning(() => this.isAutoCastLoopActive(skillSource, loopVersion));
+            if (!hasGameStarted) {
+                return;
+            }
+
+            if (!shouldActivateImmediately) {
+                const cooldownSeconds = this.buildCooldownDuration(skillSource);
+                if (cooldownSeconds > 0) {
+                    const hasCooldownCompleted = await this.waitForDynamicCooldown(
+                        cooldownSeconds,
+                        () => this.isAutoCastLoopActive(skillSource, loopVersion),
+                        () => this.buildCooldownDuration(skillSource),
+                    );
+                    if (!hasCooldownCompleted) {
+                        return;
+                    }
+                }
+            }
+            shouldActivateImmediately = false;
+
+            const shieldVersion = this.activateShield();
+            await this.showShieldEffect(skillSource, shieldVersion);
+            const shieldDuration = this.buildShieldDuration(skillSource);
+            let elapsedDuration = 0;
+            while (elapsedDuration < shieldDuration) {
+                if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+                    return;
+                }
+                if (this._shieldVersion !== shieldVersion) {
+                    break;
+                }
+                const deltaSeconds = await this.waitForSecondsAndMeasure(ICE_ARMOR_SHIELD_STEP);
+                if (deltaSeconds < 0) {
+                    return;
+                }
+                elapsedDuration += deltaSeconds;
+            }
+
+            if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+                return;
+            }
+            if (this._shieldVersion !== shieldVersion) {
+                continue;
+            }
+            this.finishShieldAndBurst(skillSource, shieldVersion);
+        }
+    }
+
+    /** 激活本轮护盾 */
+    private activateShield() {
+        this._isShieldActive = true;
+        this._shieldVersion += 1;
+        return this._shieldVersion;
+    }
+
+    /** 尝试拦截本次伤害 */
+    private tryBlockDamage(
+        skillSource: BattleSkillSourceRuntime,
+        damage: number,
+        casterNode: Node | null,
+        isCritical: boolean,
+    ) {
+        void damage;
+        void casterNode;
+        void isCritical;
+        if (!this._isShieldActive) {
+            return false;
+        }
+        const shieldVersion = this._shieldVersion;
+        this.finishShieldAndBurst(skillSource, shieldVersion);
+        return true;
+    }
+
+    /** 结束当前护盾并结算一次爆发 */
+    private finishShieldAndBurst(skillSource: BattleSkillSourceRuntime, shieldVersion: number) {
+        if (!this._isShieldActive) {
+            return;
+        }
+        if (this._shieldVersion !== shieldVersion) {
+            return;
+        }
+        this._isShieldActive = false;
+        this._shieldVersion += 1;
+        this.recycleShieldEffectNode(skillSource.skillId);
+        this.applyBurstDamage(skillSource);
+    }
+
+    /** 结算一次范围伤害 */
+    private applyBurstDamage(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = this.getCasterRuntime(skillSource);
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        const burstRadius = attributeStats.buildSkillRangeValue(
+            this.readBurstRadius(skillSource),
+            skillSource.skillPreview,
+        );
+        const burstDamage = attributeStats.buildSkillFinalDamage(
+            skillSource.skillPreview,
+            this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel'),
+        );
+        const effectContext: EffectApplyContext = {
+            sourceType: 'skill',
+            sourceId: skillSource.skillId,
+            casterNode: skillSource.casterNode,
+        };
+        const effectList = [{
+            effectId: 0,
+            name: 'skillDamage',
+            effectKey: 'damage',
+            value: burstDamage,
+            duration: 0,
+        }];
+
+        this.readCasterWorldPosition(casterRuntime, this._burstCenterWorldPosition);
+        void this.playBurstEffect(skillSource.skillId, burstRadius);
+        const targetRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
+            this._burstCenterWorldPosition,
+            skillSource.campId,
+            burstRadius,
+        );
+        for (let i = 0; i < targetRuntimeList.length; i++) {
+            app.combatData.battleEffectSystem.applyEffectList(
+                effectList,
+                effectContext,
+                targetRuntimeList[i].node,
+            );
+        }
+    }
+
+    /** 构建最终护盾持续时间 */
+    private buildShieldDuration(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = this.getCasterRuntime(skillSource);
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        return attributeStats.buildSkillDurationValue(
+            skillSource.skillPreview,
+            this.readShieldDuration(skillSource),
+        );
+    }
+
+    /** 构建最终冷却 */
+    private buildCooldownDuration(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = this.getCasterRuntime(skillSource);
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        const baseCooldown = this.readLevelNumberConfigValue(this.configCooldownByLevel, skillSource.skillLevel, 'cooldownByLevel');
+        if (baseCooldown < 0) {
+            throw new Error(`[IceArmor] 技能冷却时间不能小于0: cooldown=${baseCooldown}`);
+        }
+        if (baseCooldown <= 0) {
+            return 0;
+        }
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+    }
+
+    /** 读取施法者世界坐标 */
+    private readCasterWorldPosition(casterRuntime: BattleUnitRuntime, out: Vec3) {
+        if (casterRuntime.damagePos !== null) {
+            casterRuntime.damagePos.getWorldPosition(out);
+            return;
+        }
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);
+    }
+
+    /** 获取英雄数值脚本 */
+    private getHeroStats(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = this.getCasterRuntime(skillSource);
+        if (!(casterRuntime.stats instanceof HeroStats)) {
+            throw new Error(`[IceArmor] 技能施法者不是英雄数值脚本: skillId=${skillSource.skillId}`);
+        }
+        return casterRuntime.stats as HeroStats;
+    }
+
+    /** 获取施法者运行时 */
+    private getCasterRuntime(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[IceArmor] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        return casterRuntime;
+    }
+
+    /** 获取支持战斗属性计算的数值脚本 */
+    private getAttributeStats(stats: unknown, skillId: number) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error(`[IceArmor] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
+        }
+        return stats as BattleAttributeStats;
+    }
+
+    /** 构建受伤拦截器键 */
+    private buildDamageBlockerKey(skillSource: BattleSkillSourceRuntime) {
+        return `iceArmor_${skillSource.sourceKey}`;
+    }
+
+    /** 读取当前等级护盾持续时间 */
+    private readShieldDuration(skillSource: BattleSkillSourceRuntime) {
+        const shieldDuration = this.readLevelNumberConfigValue(
+            this.configShieldDurationByLevel,
+            skillSource.skillLevel,
+            'shieldDurationByLevel',
+        );
+        if (shieldDuration <= 0) {
+            throw new Error(`[IceArmor] 护盾持续时间必须大于0: shieldDuration=${shieldDuration}`);
+        }
+        return shieldDuration;
+    }
+
+    /** 读取当前等级爆发半径 */
+    private readBurstRadius(skillSource: BattleSkillSourceRuntime) {
+        const burstRadius = this.readLevelNumberConfigValue(
+            this.configBurstRadiusByLevel,
+            skillSource.skillLevel,
+            'burstRadiusByLevel',
+        );
+        if (burstRadius <= 0) {
+            throw new Error(`[IceArmor] 爆发半径必须大于0: burstRadius=${burstRadius}`);
+        }
+        return burstRadius;
+    }
+
+    /** 展示护盾常驻特效 */
+    private async showShieldEffect(skillSource: BattleSkillSourceRuntime, shieldVersion: number) {
+        if (this.configShieldEffectPrefab === null) {
+            return;
+        }
+        const effectMountNode = app.combatData.heroData.effectMount;
+        if (effectMountNode === null) {
+            throw new Error('[IceArmor] 玩家护盾特效挂点 effectMount 未初始化');
+        }
+        const shieldEffectNode = await app.objectPoolManager.spawnAndInit(
+            this.buildShieldEffectPoolKey(skillSource.skillId),
+            {
+                poolKey: this.buildShieldEffectPoolKey(skillSource.skillId),
+            },
+            effectMountNode,
+        );
+        if (this._shieldVersion !== shieldVersion || !this._isShieldActive) {
+            app.objectPoolManager.recycle(this.buildShieldEffectPoolKey(skillSource.skillId), shieldEffectNode);
+            return;
+        }
+        shieldEffectNode.active = true;
+        shieldEffectNode.angle = 0;
+        shieldEffectNode.setPosition(0, 0, 0);
+        shieldEffectNode.setScale(1, 1, 1);
+        this._shieldEffectNode = shieldEffectNode;
+        const effectPlayAnim = shieldEffectNode.getComponent(EffectPlayAnim);
+        if (effectPlayAnim !== null) {
+            effectPlayAnim.playAnimation();
+            return;
+        }
+        const animation = shieldEffectNode.getComponent(Animation);
+        if (animation !== null) {
+            animation.play();
+        }
+    }
+
+    /** 播放爆炸特效 */
+    private async playBurstEffect(skillId: number, burstRadius: number) {
+        if (this.configBurstEffectPrefab === null) {
+            return;
+        }
+        const effectScale = this.buildExplosionEffectScale(burstRadius);
+        const burstEffectNode = await app.objectPoolManager.spawnAndInit(
+            this.buildBurstEffectPoolKey(skillId),
+            null,
+            app.combatData.worldRoot.effectRoot,
+            this._burstCenterWorldPosition,
+        );
+        burstEffectNode.active = true;
+        burstEffectNode.angle = 0;
+        burstEffectNode.setScale(effectScale, effectScale, effectScale);
+        const recycleDelaySeconds = this.playBurstEffectAnimation(burstEffectNode);
+        void this.recycleBurstEffectLater(skillId, burstEffectNode, recycleDelaySeconds);
+    }
+
+    /** 回收当前护盾特效节点 */
+    private recycleShieldEffectNode(skillId: number) {
+        if (this._shieldEffectNode === null) {
+            return;
+        }
+        if (!this._shieldEffectNode.isValid) {
+            this._shieldEffectNode = null;
+            return;
+        }
+        app.objectPoolManager.recycle(
+            this.buildShieldEffectPoolKey(skillId),
+            this._shieldEffectNode,
+        );
+        this._shieldEffectNode = null;
+    }
+
+    /** 确保护盾与爆炸特效对象池已注册 */
+    private ensureEffectPoolRegistered(skillId: number) {
+        const shieldEffectPoolKey = this.buildShieldEffectPoolKey(skillId);
+        if (!this._registeredShieldEffectKeySet.has(shieldEffectPoolKey)) {
+            if (this.configShieldEffectPrefab !== null) {
+                app.objectPoolManager.registerConfig(
+                    shieldEffectPoolKey,
+                    this.configShieldEffectPrefab,
+                    ICE_ARMOR_SHIELD_EFFECT_WARM_COUNT,
+                    4,
+                );
+            }
+            this._registeredShieldEffectKeySet.add(shieldEffectPoolKey);
+        }
+
+        const burstEffectPoolKey = this.buildBurstEffectPoolKey(skillId);
+        if (this._registeredBurstEffectKeySet.has(burstEffectPoolKey)) {
+            return;
+        }
+        if (this.configBurstEffectPrefab !== null) {
+            app.objectPoolManager.registerConfig(
+                burstEffectPoolKey,
+                this.configBurstEffectPrefab,
+                ICE_ARMOR_BURST_EFFECT_WARM_COUNT,
+                6,
+            );
+        }
+        this._registeredBurstEffectKeySet.add(burstEffectPoolKey);
+    }
+
+    /** 构建护盾特效对象池键 */
+    private buildShieldEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_iceArmor_shield`;
+    }
+
+    /** 构建爆炸特效对象池键 */
+    private buildBurstEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_iceArmor_burst`;
+    }
+
+    /** 播放爆炸特效动画并返回回收时长 */
+    private playBurstEffectAnimation(effectNode: Node) {
+        const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            return ICE_ARMOR_BURST_EFFECT_FALLBACK_DURATION;
+        }
+        if (animation.defaultClip === null) {
+            return ICE_ARMOR_BURST_EFFECT_FALLBACK_DURATION;
+        }
+        animation.play();
+        const animationState = animation.getState(animation.defaultClip.name);
+        if (animationState === null) {
+            return ICE_ARMOR_BURST_EFFECT_FALLBACK_DURATION;
+        }
+        return animationState.duration;
+    }
+
+    /** 延迟回收爆炸特效 */
+    private async recycleBurstEffectLater(skillId: number, effectNode: Node, delaySeconds: number) {
+        const hasWaitCompleted = await this.waitForSeconds(delaySeconds);
+        if (!hasWaitCompleted) {
+            return;
+        }
+        if (!effectNode.isValid) {
+            return;
+        }
+        app.objectPoolManager.recycle(this.buildBurstEffectPoolKey(skillId), effectNode);
+    }
+
+    /** 判断自动循环是否仍然有效 */
+    private isAutoCastLoopActive(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        if (this._autoCastLoopVersion !== loopVersion) {
+            return false;
+        }
+        if (!this._isAutoCasting) {
+            return false;
+        }
+        if (!skillSource.casterNode.isValid) {
+            return false;
+        }
+        if (!this.node.isValid) {
+            return false;
+        }
+        return true;
+    }
+}

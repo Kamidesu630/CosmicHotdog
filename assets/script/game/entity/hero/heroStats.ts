@@ -20,6 +20,13 @@ const { ccclass } = _decorator;
 /** 等级升级弹窗延迟秒数 */
 const LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS = 0.5;
 
+/** 英雄受伤拦截器 */
+export type HeroDamageBlocker = (
+    damage: number,
+    casterNode: Node | null,
+    isCritical: boolean,
+) => boolean;
+
 /**
  * HeroStats - 英雄数值/状态
  *
@@ -102,6 +109,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 玩家死亡世界坐标缓存 */
     private _heroDeathWorldPosition: Vec3 = new Vec3();
 
+    /** 受伤拦截器映射 */
+    private _damageBlockerMap: Map<string, HeroDamageBlocker> = new Map();
+
 
     constructor() {
         super();
@@ -145,6 +155,7 @@ export class HeroStats extends BattleAttributeStats {
         this._statusSlotEntryMap.clear();
         this._entryEffectValueMap.clear();
         this._entryLevelValueMap.clear();
+        this._damageBlockerMap.clear();
         this.initializeHeroWeapon();
         this.updateExperience(0);
     }
@@ -282,6 +293,13 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead) {
             return 0;
         }
+        const damageBlockerList = Array.from(this._damageBlockerMap.values());
+        for (let i = 0; i < damageBlockerList.length; i++) {
+            const hasBlockedDamage = damageBlockerList[i](damage, casterNode || null, isCritical);
+            if (hasBlockedDamage) {
+                return 0;
+            }
+        }
         return super.takeDamage(damage, casterNode, isCritical);
     }
 
@@ -306,6 +324,24 @@ export class HeroStats extends BattleAttributeStats {
     /** 获取当前等级 */
     public get currentLevel(): number {
         return this.level;
+    }
+
+    /** 注册受伤拦截器 */
+    public registerDamageBlocker(blockerKey: string, blocker: HeroDamageBlocker) {
+        const safeBlockerKey = String(blockerKey).trim();
+        if (safeBlockerKey.length <= 0) {
+            throw new Error('[HeroStats] 受伤拦截器键不能为空');
+        }
+        this._damageBlockerMap.set(safeBlockerKey, blocker);
+    }
+
+    /** 注销受伤拦截器 */
+    public unregisterDamageBlocker(blockerKey: string) {
+        const safeBlockerKey = String(blockerKey).trim();
+        if (safeBlockerKey.length <= 0) {
+            throw new Error('[HeroStats] 受伤拦截器键不能为空');
+        }
+        this._damageBlockerMap.delete(safeBlockerKey);
     }
 
     /** 获取基础攻击动画时长 */
