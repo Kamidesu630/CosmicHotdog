@@ -226,7 +226,6 @@ export class DropRegistrySystem extends BaseWindow {
         runtime.isPicking = true;
         this.unregisterDrop(runtime.dropId);
         if (this.isExpDrop(runtime.itemId)) {
-            runtime.dropItem.recycleSelf();
             void this.playExpHudPickupAndApply(runtime, heroNode);
             return;
         }
@@ -269,6 +268,7 @@ export class DropRegistrySystem extends BaseWindow {
             hudEffectParent,
         );
         this.initExpHudProxyNode(hudProxyNode, runtime.itemId, runtime.worldPosition);
+        runtime.dropItem.recycleSelf();
         this.playHudProxyFlightAnimation(hudProxyNode, () => {
             app.combatData.commonBattleHUD.playExpArriveEffect();
             for (let i = 0; i < runtime.count; i++) {
