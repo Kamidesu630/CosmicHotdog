@@ -1,6 +1,7 @@
-import { _decorator, Prefab, Vec3 } from 'cc';
+import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
@@ -11,25 +12,47 @@ import {
 } from './baseSkillConfig';
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 
 /** 整圆弧度 */
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
 
-/** 轨道炮随机落点半径 */
-const ORBITAL_CANNON_IMPACT_RADIUS = 500;
-
-/** 轨道炮爆炸伤害半径 */
-const ORBITAL_CANNON_EXPLOSION_RADIUS = 800;
-
 /** 轨道炮默认爆炸次数 */
 const ORBITAL_CANNON_BASE_EXPLOSION_COUNT = 1;
+
+/** 轨道炮爆炸特效对象池预热数量 */
+const ORBITAL_CANNON_EXPLOSION_EFFECT_WARM_COUNT = 6;
+
+/** 轨道炮爆炸镜头抖动持续时间 */
+const ORBITAL_CANNON_SHAKE_DURATION = 0.50;
+
+/** 轨道炮爆炸镜头横向抖动振幅 */
+const ORBITAL_CANNON_SHAKE_AMPLITUDE_X = 60;
+
+/** 轨道炮爆炸镜头纵向抖动振幅 */
+const ORBITAL_CANNON_SHAKE_AMPLITUDE_Y = 60;
+
+/** 轨道炮爆炸镜头抖动频率 */
+const ORBITAL_CANNON_SHAKE_FREQUENCY = 20;
 
 /** 轨道炮技能脚本 */
 @ccclass('OrbitalCannon')
 export class OrbitalCannon extends BaseAutoSkillConfig {
     /** 爆炸表现预制体，当前可为空 */
+    @property({
+        type: Prefab,
+        displayName: '爆炸特效预制体',
+        tooltip: '拖入轨道炮落点爆炸时播放的特效预制体',
+    })
     public configExplosionEffectPrefab: Prefab | null = null;
+
+    /** 爆炸伤害半径 */
+    @property({
+        type: CCFloat,
+        displayName: '爆炸半径',
+        tooltip: '轨道炮单次爆炸的圆形伤害范围半径',
+    })
+    public configExplosionRadius: number = 800;
 
     /** 自动施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -46,6 +69,9 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
+    /** 已注册爆炸特效对象池键集合 */
+    private _registeredExplosionEffectPoolKeySet: Set<string> = new Set<string>();
+
     constructor() {
         super();
         this.configDesc = '每10秒，在自身周围随机区域引发轨道轰炸，对爆炸范围内的全部敌人造成高额伤害。';
@@ -53,7 +79,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
         this.configAffectedEntryIdList = [101, 108, 103, 109];
         this.configCooldownByLevel = [10, 10, 10, 10, 10];
         this.configDamageByLevel = [1000, 1100, 1200, 1300, 1400];
-        this.configSearchRange = 0;
+        this.configSearchRange = 500;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -70,6 +96,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
 
     /** 注册后启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        this.ensureExplosionEffectPoolRegistered(skillSource.skillId);
         if (!this.isSelfManagedAutoSkill()) {
             return;
         }
@@ -103,8 +130,8 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'randomAreaAroundCaster',
             triggerKey: 'activeCast',
-            impactRadius: ORBITAL_CANNON_IMPACT_RADIUS,
-            explosionRadius: ORBITAL_CANNON_EXPLOSION_RADIUS,
+            impactRadius: this.configSearchRange,
+            explosionRadius: this.configExplosionRadius,
             explosionEffectPrefab: this.configExplosionEffectPrefab,
         };
     }
@@ -122,9 +149,14 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
         this.readCasterWorldPosition(casterRuntime, this._casterWorldPosition);
         for (let explosionIndex = 0; explosionIndex < explosionCount; explosionIndex++) {
             this.buildRandomImpactCenter(this._casterWorldPosition, this._impactCenterWorldPosition);
-            this.applyExplosionDamage(
+            const impactCenterWorldPosition = new Vec3(
+                this._impactCenterWorldPosition.x,
+                this._impactCenterWorldPosition.y,
+                this._impactCenterWorldPosition.z,
+            );
+            void this.playExplosionEffect(
                 skillSource,
-                this._impactCenterWorldPosition,
+                impactCenterWorldPosition,
                 explosionRadius,
                 damageEffectList,
                 effectContext,
@@ -225,7 +257,11 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
 
     /** 构建最终爆炸半径 */
     private buildExplosionRadius(attributeStats: BattleAttributeStats, skillPreview: BattleSkillPrefabConfigPreview) {
-        return attributeStats.buildSkillRangeValue(ORBITAL_CANNON_EXPLOSION_RADIUS, skillPreview);
+        const explosionRadius = this.configExplosionRadius;
+        if (explosionRadius <= 0) {
+            throw new Error(`[OrbitalCannon] 爆炸半径必须大于0: radius=${explosionRadius}`);
+        }
+        return attributeStats.buildSkillRangeValue(explosionRadius, skillPreview);
     }
 
     /** 构建最终冷却 */
@@ -244,8 +280,12 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
 
     /** 构建随机爆炸中心 */
     private buildRandomImpactCenter(casterWorldPosition: Vec3, out: Vec3) {
+        const impactRadius = this.configSearchRange;
+        if (impactRadius <= 0) {
+            throw new Error(`[OrbitalCannon] 随机落点半径必须大于0: radius=${impactRadius}`);
+        }
         const randomAngle = Math.random() * FULL_CIRCLE_RADIAN;
-        const randomRadius = Math.sqrt(Math.random()) * ORBITAL_CANNON_IMPACT_RADIUS;
+        const randomRadius = Math.sqrt(Math.random()) * impactRadius;
         out.set(
             casterWorldPosition.x + Math.cos(randomAngle) * randomRadius,
             casterWorldPosition.y + Math.sin(randomAngle) * randomRadius,
@@ -273,6 +313,92 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);
+    }
+
+    /** 播放爆炸特效 */
+    private async playExplosionEffect(
+        skillSource: BattleSkillSourceRuntime,
+        impactCenterWorldPosition: Vec3,
+        explosionRadius: number,
+        damageEffectList: EffectRuntime[],
+        effectContext: EffectApplyContext,
+    ) {
+        if (this.configExplosionEffectPrefab === null) {
+            throw new Error(`[OrbitalCannon] 爆炸特效预制体未配置: skillId=${skillSource.skillId}`);
+        }
+        const effectScale = this.buildExplosionEffectScale(explosionRadius);
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            this.buildExplosionEffectPoolKey(skillSource.skillId),
+            {
+                poolKey: this.buildExplosionEffectPoolKey(skillSource.skillId),
+                autoRecycleOnFinished: true,
+                onDamageCallback: () => {
+                    this.playExplosionCameraShake();
+                    this.applyExplosionDamage(
+                        skillSource,
+                        impactCenterWorldPosition,
+                        explosionRadius,
+                        damageEffectList,
+                        effectContext,
+                    );
+                },
+            },
+            app.combatData.worldRoot.effectRoot,
+            impactCenterWorldPosition,
+        );
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setScale(1, 1, 1);
+        this.applyExplosionEffectScale(effectNode, effectScale);
+        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
+        if (effectPlayAnim === null) {
+            throw new Error(`[OrbitalCannon] 爆炸特效缺少 EffectPlayAnim 组件: node=${effectNode.name}`);
+        }
+        effectPlayAnim.playAnimation();
+    }
+
+    /** 确保爆炸特效对象池已注册 */
+    private ensureExplosionEffectPoolRegistered(skillId: number) {
+        const effectPoolKey = this.buildExplosionEffectPoolKey(skillId);
+        if (this._registeredExplosionEffectPoolKeySet.has(effectPoolKey)) {
+            return;
+        }
+        if (this.configExplosionEffectPrefab === null) {
+            throw new Error(`[OrbitalCannon] 爆炸特效预制体未配置: skillId=${skillId}`);
+        }
+        app.objectPoolManager.registerConfig(
+            effectPoolKey,
+            this.configExplosionEffectPrefab,
+            ORBITAL_CANNON_EXPLOSION_EFFECT_WARM_COUNT,
+            12,
+            'EffectPlayAnim',
+        );
+        this._registeredExplosionEffectPoolKeySet.add(effectPoolKey);
+    }
+
+    /** 构建爆炸特效对象池键 */
+    private buildExplosionEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_orbitalCannon_explosion`;
+    }
+
+    /** 对爆炸特效图片节点应用等比缩放 */
+    private applyExplosionEffectScale(effectNode: Node, effectScale: number) {
+        const imgNode = effectNode.getChildByName('img');
+        if (imgNode === null) {
+            throw new Error(`[OrbitalCannon] 爆炸特效缺少 img 子节点: node=${effectNode.name}`);
+        }
+        imgNode.setScale(effectScale, effectScale, effectScale);
+    }
+
+    /** 播放爆炸镜头抖动 */
+    private playExplosionCameraShake() {
+        app.combatData.battleCameraSystem.playShake({
+            duration: ORBITAL_CANNON_SHAKE_DURATION,
+            amplitudeX: ORBITAL_CANNON_SHAKE_AMPLITUDE_X,
+            amplitudeY: ORBITAL_CANNON_SHAKE_AMPLITUDE_Y,
+            frequency: ORBITAL_CANNON_SHAKE_FREQUENCY,
+            fadeOut: true,
+        });
     }
 
     /** 获取支持战斗属性计算的数值脚本 */

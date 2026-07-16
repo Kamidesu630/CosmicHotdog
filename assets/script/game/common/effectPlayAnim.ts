@@ -21,6 +21,8 @@ interface EffectPlayAnimInitData {
     particleNodeName?: string;
     /** 是否忽略游戏暂停并持续播放 */
     ignoreGamePause?: boolean;
+    /** 动画事件帧伤害回调 */
+    onDamageCallback?: (() => void) | null;
 }
 
 @ccclass('EffectPlayAnim')
@@ -58,6 +60,9 @@ export class EffectPlayAnim extends BaseWindow {
     /** 是否忽略游戏暂停 */
     private _ignoreGamePause: boolean = false;
 
+    /** 动画事件帧伤害回调 */
+    private _onDamageCallback: (() => void) | null = null;
+
     constructor() {
         super();
     }
@@ -87,6 +92,7 @@ export class EffectPlayAnim extends BaseWindow {
         this._animationNodeName = '';
         this._particleNodeName = '';
         this._ignoreGamePause = false;
+        this._onDamageCallback = null;
         this._recycleToken += 1;
         if (data === undefined) {
             return;
@@ -108,6 +114,9 @@ export class EffectPlayAnim extends BaseWindow {
         }
         if (data.ignoreGamePause !== undefined) {
             this._ignoreGamePause = data.ignoreGamePause === true;
+        }
+        if (data.onDamageCallback !== undefined) {
+            this._onDamageCallback = data.onDamageCallback;
         }
         this.resolveAnimationComponent();
         this.resolveParticleSystem2D();
@@ -277,5 +286,12 @@ export class EffectPlayAnim extends BaseWindow {
         app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         super.onDestroy();
+    }
+
+    onDamage() {
+        if (this._onDamageCallback === null) {
+            return;
+        }
+        this._onDamageCallback();
     }
 }
