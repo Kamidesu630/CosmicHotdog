@@ -99,33 +99,32 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每10秒，在自身周围随机区域引发轨道轰炸，对爆炸范围内的全部敌人造成高额伤害。",
+    "configDesc": "在自身周围随机区域引发1次爆炸，对爆炸范围敌人造成高额伤害。",
     "configAffectedAttrIdList": [
       1
     ],
     "configAffectedEntryIdList": [
       101,
       108,
-      103,
-      109
+      106
     ],
     "configCooldownByLevel": [
-      3,
-      3,
-      3,
-      3,
-      3
+      100,
+      90,
+      80,
+      70,
+      60
     ],
     "configDamageByLevel": [
       1000,
-      1100,
       1200,
-      1300,
-      1400
+      1400,
+      1600,
+      1800
     ],
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": true,
-    "configExplosionEffectBasePixelDiameter": 100,
+    "configExplosionEffectBasePixelDiameter": 150,
     "configProjectileBasePixelDiameter": 75,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
@@ -135,6 +134,7 @@
       "__expectedType__": "cc.Prefab"
     },
     "configExplosionRadius": 400,
+    "configExperienceBonusDamageRatio": 0.1,
     "_id": ""
   },
   {

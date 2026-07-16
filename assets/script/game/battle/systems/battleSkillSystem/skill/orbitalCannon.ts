@@ -3,6 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
+import { HeroStats } from '../../../../entity/hero/heroStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import {
@@ -53,6 +54,14 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
         tooltip: '轨道炮单次爆炸的圆形伤害范围半径',
     })
     public configExplosionRadius: number = 800;
+
+    /** 累计经验转伤害比例 */
+    @property({
+        type: CCFloat,
+        displayName: '经验转伤比例',
+        tooltip: '本局累计获得经验总数转成额外伤害的比例，0.1 表示取累计经验的 10% 叠加到技能伤害',
+    })
+    public configExperienceBonusDamageRatio: number = 0.1;
 
     /** 自动施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -132,6 +141,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
             triggerKey: 'activeCast',
             impactRadius: this.configSearchRange,
             explosionRadius: this.configExplosionRadius,
+            experienceBonusDamageRatio: this.configExperienceBonusDamageRatio,
             explosionEffectPrefab: this.configExplosionEffectPrefab,
         };
     }
@@ -141,9 +151,10 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
         void castResult;
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        const explosionCount = this.buildExplosionCount(attributeStats, skillSource.skillPreview);
+        const heroStats = this.getHeroStats(skillSource);
+        const explosionCount = this.buildExplosionCount();
         const explosionRadius = this.buildExplosionRadius(attributeStats, skillSource.skillPreview);
-        const damageEffectList = this.buildDamageEffectList(skillSource, attributeStats);
+        const damageEffectList = this.buildDamageEffectList(skillSource, attributeStats, heroStats);
         const effectContext = this.buildEffectContext(skillSource);
 
         this.readCasterWorldPosition(casterRuntime, this._casterWorldPosition);
@@ -227,9 +238,14 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
     }
 
     /** 构建最终伤害效果列表 */
-    private buildDamageEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
+    private buildDamageEffectList(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        heroStats: HeroStats,
+    ) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(skillSource.skillPreview, baseDamage);
+        const finalDamage = attributeStats.buildSkillFinalDamage(skillSource.skillPreview, baseDamage)
+            + this.buildExperienceBonusDamage(heroStats);
         const effectList: EffectRuntime[] = [{
             effectId: 0,
             name: 'orbitalCannonDamage',
@@ -251,8 +267,8 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
     }
 
     /** 构建最终爆炸次数 */
-    private buildExplosionCount(attributeStats: BattleAttributeStats, skillPreview: BattleSkillPrefabConfigPreview) {
-        return attributeStats.buildSkillCountValue(skillPreview, ORBITAL_CANNON_BASE_EXPLOSION_COUNT);
+    private buildExplosionCount() {
+        return ORBITAL_CANNON_BASE_EXPLOSION_COUNT;
     }
 
     /** 构建最终爆炸半径 */
@@ -262,6 +278,23 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
             throw new Error(`[OrbitalCannon] 爆炸半径必须大于0: radius=${explosionRadius}`);
         }
         return attributeStats.buildSkillRangeValue(explosionRadius, skillPreview);
+    }
+
+    /** 构建累计经验带来的额外伤害 */
+    private buildExperienceBonusDamage(heroStats: HeroStats) {
+        return heroStats.currentTotalBattleExperience * this.readExperienceBonusDamageRatio();
+    }
+
+    /** 读取累计经验转伤害比例 */
+    private readExperienceBonusDamageRatio() {
+        const ratio = this.configExperienceBonusDamageRatio;
+        if (!Number.isFinite(ratio)) {
+            throw new Error(`[OrbitalCannon] 经验转伤比例非法: ratio=${ratio}`);
+        }
+        if (ratio < 0) {
+            throw new Error(`[OrbitalCannon] 经验转伤比例不能小于0: ratio=${ratio}`);
+        }
+        return ratio;
     }
 
     /** 构建最终冷却 */
@@ -300,6 +333,15 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
             throw new Error(`[OrbitalCannon] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
         return casterRuntime;
+    }
+
+    /** 获取英雄数值脚本 */
+    private getHeroStats(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = this.getCasterRuntime(skillSource);
+        if (!(casterRuntime.stats instanceof HeroStats)) {
+            throw new Error(`[OrbitalCannon] 技能施法者不是 HeroStats: skillId=${skillSource.skillId}`);
+        }
+        return casterRuntime.stats as HeroStats;
     }
 
     /** 读取施法者世界坐标 */

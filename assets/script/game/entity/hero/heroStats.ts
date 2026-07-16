@@ -49,6 +49,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 英雄当前经验 */
     private experience: number = 0;
 
+    /** 本局累计获得经验总数 */
+    private totalBattleExperience: number = 0;
+
     /** 升级下一级经验 */
     private nextLevelExp: number = 0;
 
@@ -148,6 +151,8 @@ export class HeroStats extends BattleAttributeStats {
 
         this.expGroupList = app.heroRuntimeData.getHeroLevelRuntimeList(this.heroData.expGroupId);
         this.level = 1;
+        this.experience = 0;
+        this.totalBattleExperience = 0;
         this.maxLevel = this.expGroupList[this.expGroupList.length - 1].level;
         this.nextLevelExp = this.expGroupList[this.level - 1].needExp;
         this._entryLevelMap.clear();
@@ -276,6 +281,9 @@ export class HeroStats extends BattleAttributeStats {
         }
         const finalExp = exp > 0 ? this._applyIntegerPercentBonus(exp, this.experienceAddValue, this.experienceAddPercent) : exp;
         this.experience += finalExp;
+        if (finalExp > 0) {
+            this.totalBattleExperience += finalExp;
+        }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
         this.checkLevelUp();
     }
@@ -314,6 +322,11 @@ export class HeroStats extends BattleAttributeStats {
     /** 获取当前经验 */
     public get currentExperience(): number {
         return this.experience;
+    }
+
+    /** 获取本局累计获得经验总数 */
+    public get currentTotalBattleExperience(): number {
+        return this.totalBattleExperience;
     }
 
     /** 获取下一级升级所需经验 */
