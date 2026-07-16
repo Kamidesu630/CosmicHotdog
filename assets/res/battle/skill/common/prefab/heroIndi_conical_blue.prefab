@@ -22,7 +22,7 @@
         "__id__": 2
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 14
@@ -398,7 +398,10 @@
         "__expectedType__": "cc.AnimationClip"
       }
     ],
-    "_defaultClip": null,
+    "_defaultClip": {
+      "__uuid__": "6d40df31-4f8f-493e-8c0b-ae32760b6bb5",
+      "__expectedType__": "cc.AnimationClip"
+    },
     "_id": ""
   },
   {
