@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "5ea0b765-7393-4d00-8dd8-c1fb320d7055",
+  "uuid": "eceebe3e-dcb8-4c8f-9ed7-88180e2bb239",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "starParticle"
+    "syncNodeName": "blueFire"
   }
 }

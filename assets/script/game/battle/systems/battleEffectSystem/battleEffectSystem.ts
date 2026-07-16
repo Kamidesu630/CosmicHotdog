@@ -1,5 +1,6 @@
 import { _decorator, Node } from 'cc';
 import app from '../../../../app';
+import { AppEventType } from '../../../../appEventType';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import {
@@ -38,6 +39,10 @@ export class BattleEffectSystem extends BaseWindow {
 
     /** 持续效果实例列表 */
     private _timedEffectList: TimedEffectInstance[] = [];
+
+    /** 当前是否处于暂停状态 */
+    private _isPaused: boolean = false;
+
     constructor() {
         super();
     }
@@ -45,9 +50,18 @@ export class BattleEffectSystem extends BaseWindow {
     public initUI(data?: unknown): void {
         super.initUI();
         this.battleEffect = new BattleEffect();
+        this._isPaused = !app.commonModel.gameStatus;
+        app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
     }
 
     protected update(dt: number): void {
+        if (this._isPaused) {
+            return;
+        }
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
         if (this._timedEffectList.length === 0) {
             return;
         }
@@ -71,6 +85,16 @@ export class BattleEffectSystem extends BaseWindow {
         }
 
         this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+    }
+
+    /** 游戏暂停时停止推进持续效果倒计时 */
+    private onGamePause() {
+        this._isPaused = true;
+    }
+
+    /** 游戏恢复时继续推进持续效果倒计时 */
+    private onGameStart() {
+        this._isPaused = false;
     }
 
     /** 执行效果列表 */
@@ -436,5 +460,11 @@ export class BattleEffectSystem extends BaseWindow {
             throw new Error(`[BattleEffectSystem] 持续效果目标不支持属性系统: ${errorSuffix}`);
         }
         return stats as BattleAttributeStats;
+    }
+
+    protected onDestroy() {
+        app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
+        app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
+        super.onDestroy();
     }
 }
