@@ -20,7 +20,7 @@ import { BattlePauseReason } from '../../systems/battlePauseSystem';
 const { ccclass } = _decorator;
 
 /** 经验到达特效对象池键名 */
-const EXP_ARRIVE_EFFECT_POOL_KEY = 'expStar';
+const EXP_ARRIVE_EFFECT_POOL_KEY = 'expFire';
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
@@ -535,7 +535,7 @@ export class BattleCommon extends BaseWindow {
         if (effectPlayAnim === null) {
             throw new Error('[BattleCommon] 经验到达特效缺少 EffectPlayAnim 组件');
         }
-        effectPlayAnim.playParticleSystem2D();
+        effectPlayAnim.playAnimation();
     }
 
     /** 播放 Boss 战转场 */

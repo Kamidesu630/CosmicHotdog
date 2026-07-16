@@ -203,7 +203,7 @@ export class MapInitSystems extends BaseWindow {
         //预加载通用升级特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('levelUpgrade','prefab/effect/levelUpgrade',1,9999,'battleCommon','EffectPlayAnim'));
         //预加载经验星星特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('expStar','prefab/effect/starParticle',30,9999,'battleCommon','EffectPlayAnim'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('expFire','prefab/effect/blueFire',30,9999,'battleCommon','EffectPlayAnim'));
 
         await this._preloadBattleBulletPools(registerTaskList);
         registerTaskList.push(
