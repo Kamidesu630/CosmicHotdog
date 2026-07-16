@@ -1,7 +1,6 @@
 import { _decorator, Animation, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
-import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../../entity/hero/heroStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -22,6 +21,15 @@ const ICE_ARMOR_BURST_EFFECT_WARM_COUNT = 2;
 
 /** 无动画爆炸特效默认回收时长 */
 const ICE_ARMOR_BURST_EFFECT_FALLBACK_DURATION = 0.35;
+
+/** 护盾入场动画名称 */
+const ICE_ARMOR_SHIELD_IN_ANIM = 'iceArmorInAnim';
+
+/** 护盾循环动画名称 */
+const ICE_ARMOR_SHIELD_LOOP_ANIM = 'iceArmorAnim';
+
+/** 护盾退场动画名称 */
+const ICE_ARMOR_SHIELD_OUT_ANIM = 'iceArmorOutAnim';
 
 /** 护甲词条编号 */
 const ICE_ARMOR_ARMOR_ENTRY_ID = 102;
@@ -153,7 +161,7 @@ export class IceArmor extends BaseAutoSkillConfig {
         this._isAutoCasting = false;
         this._isShieldActive = false;
         this._shieldVersion += 1;
-        this.recycleShieldEffectNode(skillSource.skillId);
+        this.releaseShieldEffectNode(skillSource.skillId);
     }
 
     /** 构建当前预制体配置快照 */
@@ -260,7 +268,7 @@ export class IceArmor extends BaseAutoSkillConfig {
         }
         this._isShieldActive = false;
         this._shieldVersion += 1;
-        this.recycleShieldEffectNode(skillSource.skillId);
+        this.releaseShieldEffectNode(skillSource.skillId);
         this.applyBurstDamage(skillSource);
     }
 
@@ -468,15 +476,45 @@ export class IceArmor extends BaseAutoSkillConfig {
         shieldEffectNode.setPosition(0, 0, 0);
         shieldEffectNode.setScale(1, 1, 1);
         this._shieldEffectNode = shieldEffectNode;
-        const effectPlayAnim = shieldEffectNode.getComponent(EffectPlayAnim);
-        if (effectPlayAnim !== null) {
-            effectPlayAnim.playAnimation();
+        const animation = shieldEffectNode.getComponent(Animation);
+        if (animation === null) {
             return;
         }
-        const animation = shieldEffectNode.getComponent(Animation);
-        if (animation !== null) {
-            animation.play();
+        await this.playShieldInAndLoopAnimation(shieldEffectNode, animation, shieldVersion);
+    }
+
+    /** 播放护盾入场动画并切换到循环动画 */
+    private async playShieldInAndLoopAnimation(
+        shieldEffectNode: Node,
+        animation: Animation,
+        shieldVersion: number,
+    ) {
+        const hasInAnim = animation.getState(ICE_ARMOR_SHIELD_IN_ANIM) !== null;
+        if (hasInAnim) {
+            const hasInAnimFinished = await this.playShieldAnimationAndWaitFinished(
+                shieldEffectNode,
+                animation,
+                ICE_ARMOR_SHIELD_IN_ANIM,
+            );
+            if (!hasInAnimFinished) {
+                return;
+            }
         }
+        if (this._shieldVersion !== shieldVersion) {
+            return;
+        }
+        if (!this._isShieldActive) {
+            return;
+        }
+        if (this._shieldEffectNode !== shieldEffectNode) {
+            return;
+        }
+        const hasLoopAnim = animation.getState(ICE_ARMOR_SHIELD_LOOP_ANIM) !== null;
+        if (hasLoopAnim) {
+            animation.play(ICE_ARMOR_SHIELD_LOOP_ANIM);
+            return;
+        }
+        animation.play();
     }
 
     /** 播放爆炸特效 */
@@ -498,7 +536,92 @@ export class IceArmor extends BaseAutoSkillConfig {
         void this.recycleBurstEffectLater(skillId, burstEffectNode, recycleDelaySeconds);
     }
 
-    /** 回收当前护盾特效节点 */
+    /** 释放当前护盾特效节点 */
+    private releaseShieldEffectNode(skillId: number) {
+        if (this._shieldEffectNode === null) {
+            return;
+        }
+        const shieldEffectNode = this._shieldEffectNode;
+        this._shieldEffectNode = null;
+        if (!shieldEffectNode.isValid) {
+            return;
+        }
+        const animation = shieldEffectNode.getComponent(Animation);
+        if (animation === null) {
+            app.objectPoolManager.recycle(
+                this.buildShieldEffectPoolKey(skillId),
+                shieldEffectNode,
+            );
+            return;
+        }
+        void this.playShieldOutAnimationAndRecycle(skillId, shieldEffectNode, animation);
+    }
+
+    /** 播放护盾退场动画并在结束后回收 */
+    private async playShieldOutAnimationAndRecycle(
+        skillId: number,
+        shieldEffectNode: Node,
+        animation: Animation,
+    ) {
+        if (!shieldEffectNode.isValid) {
+            return;
+        }
+        const hasOutAnim = animation.getState(ICE_ARMOR_SHIELD_OUT_ANIM) !== null;
+        if (!hasOutAnim) {
+            app.objectPoolManager.recycle(
+                this.buildShieldEffectPoolKey(skillId),
+                shieldEffectNode,
+            );
+            return;
+        }
+        const hasOutAnimFinished = await this.playShieldAnimationAndWaitFinished(
+            shieldEffectNode,
+            animation,
+            ICE_ARMOR_SHIELD_OUT_ANIM,
+        );
+        if (!hasOutAnimFinished) {
+            return;
+        }
+        if (!shieldEffectNode.isValid) {
+            return;
+        }
+        app.objectPoolManager.recycle(
+            this.buildShieldEffectPoolKey(skillId),
+            shieldEffectNode,
+        );
+    }
+
+    /** 播放护盾指定动画并等待结束 */
+    private playShieldAnimationAndWaitFinished(
+        shieldEffectNode: Node,
+        animation: Animation,
+        animationName: string,
+    ) {
+        return new Promise<boolean>((resolve) => {
+            if (!shieldEffectNode.isValid) {
+                resolve(false);
+                return;
+            }
+            const animationState = animation.getState(animationName);
+            if (animationState === null) {
+                resolve(false);
+                return;
+            }
+            const onAnimationFinished = () => {
+                animation.off(Animation.EventType.FINISHED, onAnimationFinished);
+                if (!shieldEffectNode.isValid) {
+                    resolve(false);
+                    return;
+                }
+                resolve(true);
+            };
+            animation.off(Animation.EventType.FINISHED, onAnimationFinished);
+            animation.on(Animation.EventType.FINISHED, onAnimationFinished);
+            animation.play(animationName);
+        });
+    }
+
+    /** 兼容旧逻辑立即回收当前护盾特效节点 */
     private recycleShieldEffectNode(skillId: number) {
         if (this._shieldEffectNode === null) {
             return;
