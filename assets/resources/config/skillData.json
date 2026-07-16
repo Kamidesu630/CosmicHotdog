@@ -22,66 +22,74 @@
     "skillPath": "heroSkill/hero/killingSpree/prefab/skill"
   },
   "4": {
+    "skillId": 104,
+    "name": "扇形弹幕",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/shotgunBurst/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_1"
+  },
+  "5": {
     "skillId": 1001,
     "name": "UWVU魔爆炮",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/skill"
   },
-  "5": {
+  "6": {
     "skillId": 1002,
     "name": "斯塔提克之剑",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/skill"
   },
-  "6": {
+  "7": {
     "skillId": 1003,
     "name": "都市最终列车",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/trainCharge/prefab/skill"
   },
-  "7": {
+  "8": {
     "skillId": 1004,
     "name": "兔兔机关枪",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/skill"
   },
-  "8": {
+  "9": {
     "skillId": 1005,
     "name": "旋风切割器",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitSword/prefab/skill"
   },
-  "9": {
+  "10": {
     "skillId": 1006,
     "name": "符文打击",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/skill"
   },
-  "10": {
+  "11": {
     "skillId": 10006,
     "name": "符文穿透",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/skill_adv"
   },
-  "11": {
+  "12": {
     "skillId": 1007,
     "name": "火弓",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/fireBow/prefab/skill"
   },
-  "12": {
+  "13": {
     "skillId": 1008,
     "name": "冰甲",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/iceArmor/prefab/skill"
   },
-  "13": {
+  "14": {
     "skillId": 1009,
     "name": "回旋镖",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/skill"
   },
-  "14": {
+  "15": {
     "skillId": 1010,
     "name": "跟你爆了",
     "skillBundle": "skill",

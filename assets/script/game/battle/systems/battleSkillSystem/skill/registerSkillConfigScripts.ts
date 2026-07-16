@@ -11,6 +11,7 @@ import './rabbitGun';
 import './rocketStorm';
 import './runeStrike';
 import './runeStrikePierce';
+import './shotgunBurst';
 import './trainCharge';
 import '../../../../weapon/bullet/missileBullet';
 import '../../../../weapon/bullet/fireBowBullet';
