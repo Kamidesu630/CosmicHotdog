@@ -63,6 +63,14 @@ export class Boomerang extends BaseAutoSkillConfig {
     })
     public configProjectileHitRadius: number = 50;
 
+    /** 移动速度转伤比例 */
+    @property({
+        type: CCFloat,
+        displayName: '移速转伤比例',
+        tooltip: '按最终移动速度乘以该比例，转化为额外伤害；0.3 表示取 30%',
+    })
+    public configMoveSpeedToDamageRatio: number = 0.3;
+
     /** 回旋镖弹丸对象池预热数量 */
     @property({
         type: CCInteger,
@@ -633,7 +641,16 @@ export class Boomerang extends BaseAutoSkillConfig {
         if (finalMoveSpeed < 0) {
             throw new Error(`[Boomerang] 最终移动速度不能小于0: speed=${finalMoveSpeed}`);
         }
-        return finalMoveSpeed * 0.3;
+        const moveSpeedToDamageRatio = this.buildMoveSpeedToDamageRatio(this.configMoveSpeedToDamageRatio);
+        return finalMoveSpeed * moveSpeedToDamageRatio;
+    }
+
+    /** 构建移速转伤比例 */
+    private buildMoveSpeedToDamageRatio(moveSpeedToDamageRatio: number) {
+        if (moveSpeedToDamageRatio < 0) {
+            throw new Error(`[Boomerang] 移速转伤比例不能小于0: moveSpeedToDamageRatio=${moveSpeedToDamageRatio}`);
+        }
+        return moveSpeedToDamageRatio;
     }
 
     /** 构建效果上下文 */

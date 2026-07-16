@@ -148,6 +148,7 @@
     ],
     "configProjectileFlySpeed": 1000,
     "configProjectileHitRadius": 50,
+    "configMoveSpeedToDamageRatio": 0.3,
     "configProjectileWarmCount": 8,
     "configImpactEffectWarmCount": 8,
     "_id": ""
