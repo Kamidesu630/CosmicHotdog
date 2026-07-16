@@ -338,40 +338,32 @@ export class IceArmor extends BaseAutoSkillConfig {
     ) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillLevel, 'damageByLevel');
         let finalDamage = attributeStats.buildSkillFinalDamage(skillPreview, baseDamage);
-        finalDamage += this.buildScaledEntryDamageBonus(
-            attributeStats,
+        finalDamage += this.buildScaledFinalAttributeDamageBonus(
             skillPreview,
             ICE_ARMOR_ARMOR_ENTRY_ID,
-            'addArmor',
-            'addArmorPct',
+            attributeStats.armor,
             this.readEntryDamageScale(this.configArmorEntryDamageScale, 'armorEntryDamageScale'),
         );
-        finalDamage += this.buildScaledEntryDamageBonus(
-            attributeStats,
+        finalDamage += this.buildScaledFinalAttributeDamageBonus(
             skillPreview,
             ICE_ARMOR_MAX_HP_ENTRY_ID,
-            'addMaxHp',
-            'addMaxHpPct',
+            attributeStats.maxHealth,
             this.readEntryDamageScale(this.configMaxHpEntryDamageScale, 'maxHpEntryDamageScale'),
         );
         return finalDamage;
     }
 
-    /** 构建指定词条折算出的额外伤害 */
-    private buildScaledEntryDamageBonus(
-        attributeStats: BattleAttributeStats,
+    /** 构建指定最终属性折算出的额外伤害 */
+    private buildScaledFinalAttributeDamageBonus(
         skillPreview: BattleSkillSourceRuntime['skillPreview'],
         entryId: number,
-        flatEffectKey: string,
-        percentEffectKey: string,
+        attributeValue: number,
         scale: number,
     ) {
         if (!hasPreviewAffectedEntryId(skillPreview, entryId)) {
             return 0;
         }
-        const flatBonus = attributeStats.readTotalSkillEntryEffectValue(entryId, flatEffectKey);
-        const percentBonus = attributeStats.readTotalSkillEntryEffectValue(entryId, percentEffectKey);
-        return (flatBonus + percentBonus) * scale;
+        return attributeValue * scale;
     }
 
     /** 读取词条伤害折算比例 */

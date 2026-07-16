@@ -244,6 +244,14 @@
       {
         "__uuid__": "5512f5c1-2c12-4c89-b986-de7e2d52848e",
         "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "6473dfc0-a360-4327-b2ca-2622b902369b",
+        "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "9fd18212-578b-47e9-a2a0-44c438a37ed0",
+        "__expectedType__": "cc.AnimationClip"
       }
     ],
     "_defaultClip": {

@@ -1,6 +1,7 @@
 import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { BoomerangBullet } from '../../../../weapon/bullet/boomerangBullet';
@@ -9,6 +10,9 @@ import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourc
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
+
+/** 移动速度词条编号 */
+const BOOMERANG_MOVE_SPEED_ENTRY_ID = 105;
 
 /** 回旋镖单轮释放状态 */
 interface BoomerangCycleRuntime {
@@ -121,7 +125,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每隔{triggerValue}秒发射回旋镖，命中去程与回程沿途敌人各一次。升级会提高回旋镖数量。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 108, 109];
+        this.configAffectedEntryIdList = [101, 103, 105, 108, 109];
         this.configCooldownByLevel = [6, 6, 6, 6, 6];
         this.configDamageByLevel = [60, 85, 110, 135, 160];
         this.configEffectiveDamageRangeScaleBase = 1;
@@ -621,9 +625,10 @@ export class Boomerang extends BaseAutoSkillConfig {
         /** 技能基础伤害 */
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
         /** 技能伤害结算后的基础最终值 */
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        const skillPreview = this.buildAttributeSkillPreview();
+        const finalDamage = attributeStats.buildSkillFinalDamage(skillPreview, baseDamage);
         /** 由最终移动速度转化的额外伤害 */
-        const moveSpeedBonusDamage = this.buildMoveSpeedBonusDamage(attributeStats);
+        const moveSpeedBonusDamage = this.buildMoveSpeedBonusDamage(attributeStats, skillPreview);
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
         return [{
             effectId: damageEffectTemplate.effectId,
@@ -635,7 +640,13 @@ export class Boomerang extends BaseAutoSkillConfig {
     }
 
     /** 按最终移动速度构建额外伤害 */
-    private buildMoveSpeedBonusDamage(attributeStats: BattleAttributeStats) {
+    private buildMoveSpeedBonusDamage(
+        attributeStats: BattleAttributeStats,
+        skillPreview: BattleSkillPrefabConfigPreview,
+    ) {
+        if (!hasPreviewAffectedEntryId(skillPreview, BOOMERANG_MOVE_SPEED_ENTRY_ID)) {
+            return 0;
+        }
         /** 角色当前最终移动速度 */
         const finalMoveSpeed = attributeStats.speed;
         if (finalMoveSpeed < 0) {

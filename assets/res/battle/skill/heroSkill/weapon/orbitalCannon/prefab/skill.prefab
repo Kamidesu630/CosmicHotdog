@@ -106,7 +106,8 @@
     "configAffectedEntryIdList": [
       101,
       108,
-      106
+      106,
+      110
     ],
     "configCooldownByLevel": [
       100,

@@ -1,6 +1,7 @@
 import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../../entity/hero/heroStats';
@@ -35,6 +36,9 @@ const ORBITAL_CANNON_SHAKE_AMPLITUDE_Y = 60;
 
 /** 轨道炮爆炸镜头抖动频率 */
 const ORBITAL_CANNON_SHAKE_FREQUENCY = 20;
+
+/** 经验词条编号 */
+const ORBITAL_CANNON_EXP_GAIN_ENTRY_ID = 110;
 
 /** 轨道炮技能脚本 */
 @ccclass('OrbitalCannon')
@@ -85,7 +89,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每10秒，在自身周围随机区域引发轨道轰炸，对爆炸范围内的全部敌人造成高额伤害。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 103, 109];
+        this.configAffectedEntryIdList = [101, 103, 108, 109, 110];
         this.configCooldownByLevel = [10, 10, 10, 10, 10];
         this.configDamageByLevel = [1000, 1100, 1200, 1300, 1400];
         this.configSearchRange = 500;
@@ -245,7 +249,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
     ) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
         const finalDamage = attributeStats.buildSkillFinalDamage(skillSource.skillPreview, baseDamage)
-            + this.buildExperienceBonusDamage(heroStats);
+            + this.buildExperienceBonusDamage(heroStats, skillSource.skillPreview);
         const effectList: EffectRuntime[] = [{
             effectId: 0,
             name: 'orbitalCannonDamage',
@@ -281,7 +285,13 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
     }
 
     /** 构建累计经验带来的额外伤害 */
-    private buildExperienceBonusDamage(heroStats: HeroStats) {
+    private buildExperienceBonusDamage(
+        heroStats: HeroStats,
+        skillPreview: BattleSkillPrefabConfigPreview,
+    ) {
+        if (!hasPreviewAffectedEntryId(skillPreview, ORBITAL_CANNON_EXP_GAIN_ENTRY_ID)) {
+            return 0;
+        }
         return heroStats.currentTotalBattleExperience * this.readExperienceBonusDamageRatio();
     }
 
