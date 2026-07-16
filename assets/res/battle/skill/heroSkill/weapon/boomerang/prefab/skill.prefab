@@ -107,21 +107,22 @@
       101,
       103,
       108,
-      109
+      109,
+      105
     ],
     "configCooldownByLevel": [
       6,
-      6,
-      6,
-      6,
-      6
+      5,
+      5,
+      4,
+      4
     ],
     "configDamageByLevel": [
+      40,
+      50,
       60,
-      85,
-      110,
-      135,
-      160
+      70,
+      80
     ],
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": true,
@@ -145,7 +146,7 @@
       4,
       5
     ],
-    "configProjectileFlySpeed": 720,
+    "configProjectileFlySpeed": 1000,
     "configProjectileHitRadius": 50,
     "configProjectileWarmCount": 8,
     "configImpactEffectWarmCount": 8,

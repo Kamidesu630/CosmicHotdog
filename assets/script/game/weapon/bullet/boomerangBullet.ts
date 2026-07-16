@@ -48,6 +48,15 @@ export class BoomerangBullet extends bulletBase {
     /** 去程累计飞行距离 */
     private _outboundTravelDistance: number = 0;
 
+    /** 回程累计飞行距离 */
+    private _returnTravelDistance: number = 0;
+
+    /** 回程开始时的总路径长度快照 */
+    private _returnTotalDistance: number = 0;
+
+    /** 当前阶段实时飞行速度 */
+    private _currentFlySpeed: number = 0;
+
     /** 当前是否正在飞行 */
     private _isFlying: boolean = false;
 
@@ -85,6 +94,9 @@ export class BoomerangBullet extends bulletBase {
     public addListener() {
         this._frameHitLength = 0;
         this._outboundTravelDistance = 0;
+        this._returnTravelDistance = 0;
+        this._returnTotalDistance = 0;
+        this._currentFlySpeed = 0;
         this._isFlying = false;
         this._isEnding = false;
         this._flightPhase = BoomerangFlightPhase.OUTBOUND;
@@ -120,6 +132,9 @@ export class BoomerangBullet extends bulletBase {
         this._direction.normalize();
         this._frameHitLength = 0;
         this._outboundTravelDistance = 0;
+        this._returnTravelDistance = 0;
+        this._returnTotalDistance = 0;
+        this._currentFlySpeed = 0;
         this._isEnding = false;
         this._isFlying = true;
         this._flightPhase = BoomerangFlightPhase.OUTBOUND;
@@ -166,7 +181,14 @@ export class BoomerangBullet extends bulletBase {
             return;
         }
 
-        const moveDistance = Math.min(this.flySpeed * dt, remainDistance);
+        const moveDistance = Math.min(
+            this.buildAcceleratedMoveDistance(
+                dt,
+                this._outboundTravelDistance,
+                this.flyDistance,
+            ),
+            remainDistance,
+        );
         this._outboundTravelDistance += moveDistance;
         this._moveByDirection(this._direction, moveDistance);
     }
@@ -182,7 +204,12 @@ export class BoomerangBullet extends bulletBase {
         }
 
         this._returnDirection.normalize();
-        const moveDistance = this.flySpeed * dt;
+        const moveDistance = this.buildAcceleratedMoveDistance(
+            dt,
+            this._returnTravelDistance,
+            this._returnTotalDistance,
+        );
+        this._returnTravelDistance += moveDistance;
         this._moveByDirection(this._returnDirection, moveDistance);
     }
 
@@ -233,6 +260,11 @@ export class BoomerangBullet extends bulletBase {
         if (this._outboundTravelDistance < this.flyDistance) {
             return;
         }
+        this.readCasterWorldPosition(this._casterWorldPosition);
+        this.node.getWorldPosition(this._worldPosition);
+        this._returnTotalDistance = Vec3.distance(this._worldPosition, this._casterWorldPosition);
+        this._returnTravelDistance = 0;
+        this._currentFlySpeed = 0;
         this._flightPhase = BoomerangFlightPhase.RETURNING;
     }
 
@@ -289,6 +321,36 @@ export class BoomerangBullet extends bulletBase {
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);
     }
 
+    /** 构建单帧线性加速度位移 */
+    private buildAcceleratedMoveDistance(
+        dt: number,
+        travelledDistance: number,
+        totalDistance: number,
+    ) {
+        if (this.flySpeed <= 0) {
+            throw new Error(`[BoomerangBullet] 飞行速度必须大于0: flySpeed=${this.flySpeed}`);
+        }
+        if (totalDistance <= 0) {
+            return this.flySpeed * dt;
+        }
+
+        const accelerateDistance = totalDistance / 2;
+        if (accelerateDistance <= 0) {
+            return this.flySpeed * dt;
+        }
+
+        const previousSpeed = this._currentFlySpeed;
+        if (travelledDistance < accelerateDistance) {
+            const accelerateValue = this.flySpeed * this.flySpeed / (2 * accelerateDistance);
+            const nextSpeed = Math.min(previousSpeed + accelerateValue * dt, this.flySpeed);
+            this._currentFlySpeed = nextSpeed;
+            return (previousSpeed + nextSpeed) * 0.5 * dt;
+        }
+
+        this._currentFlySpeed = this.flySpeed;
+        return this.flySpeed * dt;
+    }
+
     /** 回收当前回旋镖弹丸 */
     private _recycle() {
         if (this._isEnding) {
@@ -302,6 +364,9 @@ export class BoomerangBullet extends bulletBase {
         }
         this._frameHitLength = 0;
         this._outboundTravelDistance = 0;
+        this._returnTravelDistance = 0;
+        this._returnTotalDistance = 0;
+        this._currentFlySpeed = 0;
         this._flightPhase = BoomerangFlightPhase.OUTBOUND;
         this._outboundHitUnitIdSet.clear();
         this._returnHitUnitIdSet.clear();

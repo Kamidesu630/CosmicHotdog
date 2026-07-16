@@ -610,16 +610,30 @@ export class Boomerang extends BaseAutoSkillConfig {
 
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
+        /** 技能基础伤害 */
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
+        /** 技能伤害结算后的基础最终值 */
         const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        /** 由最终移动速度转化的额外伤害 */
+        const moveSpeedBonusDamage = this.buildMoveSpeedBonusDamage(attributeStats);
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
         return [{
             effectId: damageEffectTemplate.effectId,
             name: damageEffectTemplate.name,
             effectKey: damageEffectTemplate.effectKey,
-            value: finalDamage,
+            value: finalDamage + moveSpeedBonusDamage,
             duration: 0,
         }];
+    }
+
+    /** 按最终移动速度构建额外伤害 */
+    private buildMoveSpeedBonusDamage(attributeStats: BattleAttributeStats) {
+        /** 角色当前最终移动速度 */
+        const finalMoveSpeed = attributeStats.speed;
+        if (finalMoveSpeed < 0) {
+            throw new Error(`[Boomerang] 最终移动速度不能小于0: speed=${finalMoveSpeed}`);
+        }
+        return finalMoveSpeed * 0.3;
     }
 
     /** 构建效果上下文 */
