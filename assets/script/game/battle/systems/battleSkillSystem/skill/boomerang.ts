@@ -273,14 +273,14 @@ export class Boomerang extends BaseAutoSkillConfig {
         this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         const targetRuntimeList = this.findTargetRuntimeList(skillSource.campId, searchRange);
         if (targetRuntimeList.length <= 0) {
-            let randomLaunchCount = 0;
-            while (cycleRuntime.remainingLaunchCount > 0) {
-                await this.spawnRandomBoomerang(skillSource, attributeStats, effectList, effectContext, cycleRuntime);
-                cycleRuntime.remainingLaunchCount -= 1;
-                cycleRuntime.activeBoomerangCount += 1;
-                randomLaunchCount += 1;
+            if (cycleRuntime.activeBoomerangCount > 0) {
+                return 0;
             }
-            return randomLaunchCount;
+
+            await this.spawnRandomBoomerang(skillSource, attributeStats, effectList, effectContext, cycleRuntime);
+            cycleRuntime.remainingLaunchCount -= 1;
+            cycleRuntime.activeBoomerangCount += 1;
+            return 1;
         }
 
         let launchCount = 0;
