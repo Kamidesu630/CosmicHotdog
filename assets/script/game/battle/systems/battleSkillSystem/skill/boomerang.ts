@@ -216,6 +216,7 @@ export class Boomerang extends BaseAutoSkillConfig {
             }
 
             const hasCooldownCompleted = await this.waitForDynamicCooldown(
+                skillSource,
                 cooldownSeconds,
                 () => this.isAutoCastLoopActive(skillSource, loopVersion),
                 () => this.buildCooldownDuration(skillSource),

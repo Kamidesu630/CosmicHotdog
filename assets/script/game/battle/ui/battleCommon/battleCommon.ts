@@ -234,6 +234,7 @@ export class BattleCommon extends BaseWindow {
         this._goldPanel.tick(dt);
         this._expPanel.tick(dt);
         this._skillPanel.tick(dt);
+        this._weaponIconList.refreshWeaponCooldown();
     }
 
     /** 刷新英雄技能栏 */

@@ -2,6 +2,7 @@ import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, Sprite
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
+import { BattleWeaponIcon } from './battleWeaponIcon';
 const { ccclass } = _decorator;
 
 /** 状态栏类型 */
@@ -16,6 +17,9 @@ export class BattleIconList extends BaseWindow {
 
     /** 初始化任务 */
     private _initTask: Promise<void> = null;
+
+    /** 武器图标脚本索引 */
+    private _weaponIconMap: Map<number, BattleWeaponIcon> = new Map();
 
     /**列表类型*/
     public expandType: expandType = expandType.stats;
@@ -63,8 +67,11 @@ export class BattleIconList extends BaseWindow {
 
             for(let i = 0; i < heroStats.weaponEntryTypeCapacity; i++){
                 const newStatusIcon = instantiate(statusIcon);
+                const weaponIcon = newStatusIcon.addComponent(BattleWeaponIcon);
+                weaponIcon.initUI();
                 this.node.addChild(newStatusIcon);
                 this._statusMap.set(i + 1, newStatusIcon);
+                this._weaponIconMap.set(i + 1, weaponIcon);
             }
         }
     }
@@ -116,7 +123,39 @@ export class BattleIconList extends BaseWindow {
             if (weaponEntryLevelRuntime === undefined) {
                 throw new Error(`[BattleIconList] 武器词条等级配置不存在: skillId=${skillId}, level=${skillLevel}, entryId=${weaponEntryRuntime.entryId}`);
             }
-            await this.updateEntryIcon(i, weaponEntryLevelRuntime.bundle, weaponEntryLevelRuntime.icon, skillLevel, weaponEntryRuntime.isAdvance);
+            await this.updateWeaponIcon(
+                i,
+                skillId,
+                weaponEntryLevelRuntime.bundle,
+                weaponEntryLevelRuntime.icon,
+                skillLevel,
+                weaponEntryRuntime.isAdvance,
+            );
+        }
+        this.refreshWeaponCooldown();
+    }
+
+    /** 刷新武器冷却显示 */
+    public refreshWeaponCooldown() {
+        if (this.expandType !== expandType.weapon) {
+            return;
+        }
+        const heroNode = app.combatData.heroData.node;
+        if (heroNode === null) {
+            return;
+        }
+        const iconList = Array.from(this._weaponIconMap.values());
+        for (let i = 0; i < iconList.length; i++) {
+            const weaponIcon = iconList[i];
+            const skillId = weaponIcon.skillId;
+            if (skillId <= 0) {
+                continue;
+            }
+            if (!app.combatData.battleSkillSystem.hasRegisteredSkillById(heroNode, skillId)) {
+                continue;
+            }
+            const cooldownProgress = app.combatData.battleSkillSystem.getAutoSkillCooldownProgress(heroNode, skillId);
+            weaponIcon.updateCooldown(cooldownProgress);
         }
     }
 
@@ -174,6 +213,27 @@ export class BattleIconList extends BaseWindow {
         level.string = `Lv.${levelValue}`;
     }
 
+    /** 更新指定武器槽图标 */
+    private async updateWeaponIcon(
+        statusId: number,
+        skillId: number,
+        bundle: string,
+        iconPath: string,
+        levelValue: number,
+        isAdvance: boolean = false,
+    ) {
+        const weaponIcon = this._weaponIconMap.get(statusId);
+        if (weaponIcon === undefined) {
+            throw new Error(`[BattleIconList] 武器图标脚本不存在: statusId=${statusId}`);
+        }
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            iconPath + '/spriteFrame',
+            SpriteFrame,
+            bundle,
+        );
+        weaponIcon.showWeapon(skillId, iconSpriteFrame, levelValue, isAdvance);
+    }
+
     /** 清空指定状态位显示 */
     private clearEntryIcon(statusId: number) {
         const statusIcon = this._statusMap.get(statusId);
@@ -185,6 +245,14 @@ export class BattleIconList extends BaseWindow {
 
     /** 显示空槽图标 */
     private showEmptyIcon(statusId: number) {
+        if (this.expandType === expandType.weapon) {
+            const weaponIcon = this._weaponIconMap.get(statusId);
+            if (weaponIcon === undefined) {
+                throw new Error(`[BattleIconList] 武器空槽脚本不存在: statusId=${statusId}`);
+            }
+            weaponIcon.showEmpty();
+            return;
+        }
         const statusIcon = this._statusMap.get(statusId);
         const lockIcon = statusIcon.getChildByName('lock');
         this.clearEntryIcon(statusId);
@@ -193,6 +261,14 @@ export class BattleIconList extends BaseWindow {
 
     /** 显示锁定槽图标 */
     private showLockedIcon(statusId: number) {
+        if (this.expandType === expandType.weapon) {
+            const weaponIcon = this._weaponIconMap.get(statusId);
+            if (weaponIcon === undefined) {
+                throw new Error(`[BattleIconList] 武器锁槽脚本不存在: statusId=${statusId}`);
+            }
+            weaponIcon.showLocked();
+            return;
+        }
         const statusIcon = this._statusMap.get(statusId);
         const activeIcon = statusIcon.getChildByName('active');
         const lockIcon = statusIcon.getChildByName('lock');
@@ -212,4 +288,4 @@ export class BattleIconList extends BaseWindow {
         await this._initTask;
     }
 
-} 
+}

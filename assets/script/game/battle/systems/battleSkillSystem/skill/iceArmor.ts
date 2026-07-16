@@ -194,6 +194,7 @@ export class IceArmor extends BaseAutoSkillConfig {
                 const cooldownSeconds = this.buildCooldownDuration(skillSource);
                 if (cooldownSeconds > 0) {
                     const hasCooldownCompleted = await this.waitForDynamicCooldown(
+                        skillSource,
                         cooldownSeconds,
                         () => this.isAutoCastLoopActive(skillSource, loopVersion),
                         () => this.buildCooldownDuration(skillSource),

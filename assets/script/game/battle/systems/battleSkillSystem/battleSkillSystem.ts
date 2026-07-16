@@ -84,6 +84,10 @@ interface BattleSkillRecord {
     manualCooldownBase: number;
     /** 手动技能冷却进度比例 */
     manualCooldownProgress: number;
+    /** 自动技能总冷却时长 */
+    autoCooldownTotal: number;
+    /** 自动技能剩余冷却时长 */
+    autoCooldownRemaining: number;
 }
 
 /** 全新技能实例管理器，只负责加载、缓存、入口调度 */
@@ -136,6 +140,8 @@ export class BattleSkillSystem extends BaseWindow {
             manualCooldownRemaining: 0,
             manualCooldownBase: 0,
             manualCooldownProgress: 0,
+            autoCooldownTotal: 0,
+            autoCooldownRemaining: 0,
         };
         this._skillRecordMap.set(sourceKey, record);
 
@@ -235,6 +241,51 @@ export class BattleSkillSystem extends BaseWindow {
     public getManualSkillCooldownRemaining(casterNode: Node, skillId: number) {
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
         return Math.max(0, record.manualCooldownRemaining);
+    }
+
+    /** 自动技能冷却进度 */
+    public getAutoSkillCooldownProgress(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        if (record.autoCooldownRemaining <= 0) {
+            return 0;
+        }
+        if (record.autoCooldownTotal <= 0) {
+            return 0;
+        }
+        return record.autoCooldownRemaining / record.autoCooldownTotal;
+    }
+
+    /** 自动技能剩余冷却 */
+    public getAutoSkillCooldownRemaining(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        return Math.max(0, record.autoCooldownRemaining);
+    }
+
+    /** 同步自动技能冷却显示状态 */
+    public syncAutoSkillCooldownState(sourceKey: string, cooldownTotal: number, cooldownRemaining: number) {
+        const record = this.requireSkillRecord(sourceKey);
+        if (cooldownTotal <= 0) {
+            record.autoCooldownTotal = 0;
+            record.autoCooldownRemaining = 0;
+            return;
+        }
+        record.autoCooldownTotal = cooldownTotal;
+        if (cooldownRemaining <= 0) {
+            record.autoCooldownRemaining = 0;
+            return;
+        }
+        if (cooldownRemaining >= cooldownTotal) {
+            record.autoCooldownRemaining = cooldownTotal;
+            return;
+        }
+        record.autoCooldownRemaining = cooldownRemaining;
+    }
+
+    /** 标记自动技能冷却结束 */
+    public markAutoSkillCooldownReady(sourceKey: string) {
+        const record = this.requireSkillRecord(sourceKey);
+        record.autoCooldownTotal = 0;
+        record.autoCooldownRemaining = 0;
     }
 
     /** 击杀通知入口，当前仅累积状态 */
@@ -375,6 +426,12 @@ export class BattleSkillSystem extends BaseWindow {
             enumerable: true,
             get: () => record.skillLevel,
         });
+        skillSource.syncAutoCooldownState = (cooldownTotal: number, cooldownRemaining: number) => {
+            this.syncAutoSkillCooldownState(record.sourceKey, cooldownTotal, cooldownRemaining);
+        };
+        skillSource.markAutoCooldownReady = () => {
+            this.markAutoSkillCooldownReady(record.sourceKey);
+        };
         return skillSource;
     }
 

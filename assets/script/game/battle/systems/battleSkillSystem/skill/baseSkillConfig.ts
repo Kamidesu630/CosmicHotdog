@@ -72,6 +72,10 @@ export interface BattleSkillSourceRuntime {
     skillConfig: BaseSkillConfig;
     /** 技能等级 */
     skillLevel: number;
+    /** 同步自动技能冷却显示状态 */
+    syncAutoCooldownState(cooldownTotal: number, cooldownRemaining: number): void;
+    /** 标记自动技能冷却结束 */
+    markAutoCooldownReady(): void;
 }
 
 /** 技能施法几何结果 */

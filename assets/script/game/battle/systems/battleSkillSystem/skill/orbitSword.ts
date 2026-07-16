@@ -302,6 +302,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
                 continue;
             }
             const hasWaitCompleted = await this.waitForDynamicCooldown(
+                skillSource,
                 cooldownSeconds,
                 () => this.isAutoCastLoopActive(skillSource, loopVersion),
                 () => this.buildCooldownDuration(skillSource),
