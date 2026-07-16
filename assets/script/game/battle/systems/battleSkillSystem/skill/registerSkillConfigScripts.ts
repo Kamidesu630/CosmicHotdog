@@ -1,8 +1,10 @@
 import './chainLightning';
+import './boomerang';
 import './explodeProjectile';
 import './fireBow';
 import './iceArmor';
 import './killingSpree';
+import './orbitalCannon';
 import './orbitSword';
 import './pierceProjectile';
 import './rabbitGun';
@@ -13,4 +15,5 @@ import './trainCharge';
 import '../../../../weapon/bullet/missileBullet';
 import '../../../../weapon/bullet/fireBowBullet';
 import '../../../../weapon/bullet/piercingBullet';
+import '../../../../weapon/bullet/boomerangBullet';
 import '../../../../weapon/bullet/runeStrikeBullet';
