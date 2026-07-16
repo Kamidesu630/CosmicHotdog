@@ -6,6 +6,7 @@ import {
     BattleManualSkillIndicatorSize,
 } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { BaseManualSkillConfig } from '../../systems/battleSkillSystem/skill/baseManualSkillConfig';
+import { ConicalSkillIndicator } from '../indicator/conicalSkillIndicator';
 import { CircularSkillIndicator } from '../indicator/circularSkillIndicator';
 import { LinearSkillIndicator } from '../indicator/linearSkillIndicator';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
@@ -80,7 +81,7 @@ export class BattleSkillAimController {
     private _skillIndicatorNode: Node = null;
 
     /** 当前瞄准指示器脚本 */
-    private _skillIndicatorView: LinearSkillIndicator | CircularSkillIndicator = null;
+    private _skillIndicatorView: LinearSkillIndicator | CircularSkillIndicator | ConicalSkillIndicator = null;
 
     /** 当前瞄准指示器对象池键 */
     private _skillIndicatorPoolKey: string = '';
@@ -548,13 +549,16 @@ export class BattleSkillAimController {
         if (manualShape === BattleManualSkillIndicatorShape.CIRCLE) {
             return 'skillType_Circle';
         }
+        if (manualShape === BattleManualSkillIndicatorShape.CONICAL) {
+            return 'blueConical_1';
+        }
         throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: manualShape=${manualShape}`);
     }
 
     /** 应用指示器尺寸 */
     private applyIndicatorSize(
         skillConfig: BaseManualSkillConfig,
-        indicatorView: LinearSkillIndicator | CircularSkillIndicator,
+        indicatorView: LinearSkillIndicator | CircularSkillIndicator | ConicalSkillIndicator,
     ) {
         const skillLevel = app.combatData.battleSkillSystem.getSkillLevel(
             app.combatData.heroData.node,
@@ -573,13 +577,18 @@ export class BattleSkillAimController {
             return;
         }
 
+        if (manualShape === BattleManualSkillIndicatorShape.CONICAL) {
+            this.applyConicalIndicatorSize(indicatorSize, indicatorView);
+            return;
+        }
+
         throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: manualShape=${manualShape}`);
     }
 
     /** 应用矩形指示器尺寸 */
     private applyRectIndicatorSize(
         indicatorSize: BattleManualSkillIndicatorSize,
-        indicatorView: LinearSkillIndicator | CircularSkillIndicator,
+        indicatorView: LinearSkillIndicator | CircularSkillIndicator | ConicalSkillIndicator,
     ) {
         const indicatorLength = indicatorSize.length;
         const indicatorWidth = indicatorSize.width;
@@ -592,7 +601,7 @@ export class BattleSkillAimController {
     /** 应用圆形指示器尺寸 */
     private applyCircleIndicatorSize(
         indicatorSize: BattleManualSkillIndicatorSize,
-        indicatorView: LinearSkillIndicator | CircularSkillIndicator,
+        indicatorView: LinearSkillIndicator | CircularSkillIndicator | ConicalSkillIndicator,
     ) {
         const indicatorRadius = indicatorSize.radius;
         if (indicatorRadius <= 0) {
@@ -600,6 +609,19 @@ export class BattleSkillAimController {
         }
         const diameter = indicatorRadius * 2;
         indicatorView.setSize(diameter, diameter);
+    }
+
+    /** 应用锥形指示器尺寸 */
+    private applyConicalIndicatorSize(
+        indicatorSize: BattleManualSkillIndicatorSize,
+        indicatorView: LinearSkillIndicator | CircularSkillIndicator | ConicalSkillIndicator,
+    ) {
+        const indicatorLength = indicatorSize.length;
+        const indicatorWidth = indicatorSize.width;
+        if (indicatorLength <= 0 || indicatorWidth <= 0) {
+            throw new Error(`[BattleSkillAimController] 锥形技能指示器尺寸非法: skillId=${this._aimingSkillId}`);
+        }
+        indicatorView.setSize(indicatorLength, indicatorWidth);
     }
 
     /** 读取指示器脚本组件 */
@@ -616,6 +638,13 @@ export class BattleSkillAimController {
             const indicatorView = indicatorNode.getComponent(CircularSkillIndicator);
             if (indicatorView === null) {
                 throw new Error(`[BattleSkillAimController] 圆形技能指示器缺少 CircularSkillIndicator: poolKey=${this._skillIndicatorPoolKey}`);
+            }
+            return indicatorView;
+        }
+        if (manualShape === BattleManualSkillIndicatorShape.CONICAL) {
+            const indicatorView = indicatorNode.getComponent(ConicalSkillIndicator);
+            if (indicatorView === null) {
+                throw new Error(`[BattleSkillAimController] 锥形技能指示器缺少 ConicalSkillIndicator: poolKey=${this._skillIndicatorPoolKey}`);
             }
             return indicatorView;
         }

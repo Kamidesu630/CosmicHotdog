@@ -22,6 +22,7 @@ export enum BattleSkillCastMode {
 export enum BattleManualSkillIndicatorShape {
     RECT = 'rect',
     CIRCLE = 'circle',
+    CONICAL = 'conical',
 }
 
 /** 主动技能瞄准器尺寸 */

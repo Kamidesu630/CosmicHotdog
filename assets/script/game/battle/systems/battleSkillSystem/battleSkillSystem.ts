@@ -60,6 +60,15 @@ const HERO_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/heroIndi_rect_blue';
 /** 玩家矩形指示器资源分包 */
 const HERO_RECT_INDICATOR_BUNDLE = 'skill';
 
+/** 玩家锥形指示器对象池键 */
+const HERO_CONICAL_INDICATOR_POOL_KEY = 'blueConical_1';
+
+/** 玩家锥形指示器资源路径 */
+const HERO_CONICAL_INDICATOR_PREFAB_PATH = 'common/prefab/heroIndi_conical_blue';
+
+/** 玩家锥形指示器资源分包 */
+const HERO_CONICAL_INDICATOR_BUNDLE = 'skill';
+
 /** 技能注册记录 */
 interface BattleSkillRecord {
     /** 来源唯一键 */
@@ -341,6 +350,14 @@ export class BattleSkillSystem extends BaseWindow {
                 999,
                 HERO_RECT_INDICATOR_BUNDLE,
                 'LinearSkillIndicator',
+            ),
+            app.objectPoolManager.registerConfigByPath(
+                HERO_CONICAL_INDICATOR_POOL_KEY,
+                HERO_CONICAL_INDICATOR_PREFAB_PATH,
+                1,
+                999,
+                HERO_CONICAL_INDICATOR_BUNDLE,
+                'ConicalSkillIndicator',
             ),
             app.objectPoolManager.registerConfigByPath(
                 ENEMY_CIRCLE_INDICATOR_POOL_KEY,
