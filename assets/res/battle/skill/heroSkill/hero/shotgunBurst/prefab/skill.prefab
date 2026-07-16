@@ -101,7 +101,7 @@
     },
     "configDesc": "点击释放后，朝瞄准方向连续打出多波散弹，对前方扇形范围内敌人造成伤害。",
     "configAffectedAttrIdList": [
-      1
+      1001
     ],
     "configAffectedEntryIdList": [
       101
@@ -110,12 +110,12 @@
       8
     ],
     "configDamageByLevel": [
-      45
+      70
     ],
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": false,
     "configExplosionEffectBasePixelDiameter": 150,
-    "configProjectileBasePixelDiameter": 75,
+    "configProjectileBasePixelDiameter": 50,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
     "configIndicatorShape": "conical",
@@ -127,20 +127,23 @@
       "__expectedType__": "cc.Prefab"
     },
     "configHitEffectPrefab": {
-      "__uuid__": "0704243c-c5bd-48b4-bb1b-9aea0320bb7e",
+      "__uuid__": "52a7dad7-49e4-421f-b8d5-cb9f41ac8330",
       "__expectedType__": "cc.Prefab"
     },
     "configWaveCountByLevel": [
-      5
+      3
     ],
     "configProjectileCountByLevel": [
       6
     ],
-    "configWaveEmitDuration": 0.18,
-    "configWaveInterval": 0.12,
-    "configProjectileFlySpeed": 900,
+    "configWaveEmitDuration": 0.12,
+    "configWaveInterval": 0.14,
+    "configProjectileFlySpeed": 500,
     "configProjectileFlyDistance": 700,
-    "configProjectileHitRadius": 18,
+    "configProjectileHitRadius": 40,
+    "configSnakeAmplitude": 10,
+    "configSnakeWaveCount": 6,
+    "configArriveThreshold": 20,
     "configSpreadAngle": 60,
     "configChannelStepAngle": 5,
     "configRandomOffsetAngle": 1.5,

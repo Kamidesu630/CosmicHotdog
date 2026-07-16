@@ -3,7 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
-import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
+import { SnakeRuneBullet } from '../../../../weapon/bullet/snakeRuneBullet';
 import {
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
@@ -33,7 +33,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
     @property({
         type: Prefab,
         displayName: '散弹预制体',
-        tooltip: '拖入 shotgunBurst 实际发射的弹丸预制体，要求根节点挂有 PrimaryBullet',
+        tooltip: '拖入 shotgunBurst 实际发射的弹丸预制体，要求根节点挂有 SnakeRuneBullet',
     })
     public configProjectilePrefab: Prefab | null = null;
 
@@ -100,6 +100,30 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         tooltip: '单颗散弹飞行碰撞半径',
     })
     public configProjectileHitRadius: number = 18;
+
+    /** 蛇形摆动振幅 */
+    @property({
+        type: CCFloat,
+        displayName: '蛇形振幅',
+        tooltip: '单颗散弹围绕主路径左右摆动的最大偏移距离',
+    })
+    public configSnakeAmplitude: number = 42;
+
+    /** 蛇形摆动波次数 */
+    @property({
+        type: CCFloat,
+        displayName: '蛇形波次数',
+        tooltip: '单颗散弹从起点飞到终点过程中总共摆动多少个完整波形',
+    })
+    public configSnakeWaveCount: number = 1.75;
+
+    /** 抵达终点判定距离 */
+    @property({
+        type: CCFloat,
+        displayName: '抵达阈值',
+        tooltip: '散弹距离终点小于该值时，直接收束到终点并结束',
+    })
+    public configArriveThreshold: number = 12;
 
     /** 扇形张角 */
     @property({
@@ -218,6 +242,9 @@ export class ShotgunBurst extends BaseManualSkillConfig {
             projectileFlySpeed: this.configProjectileFlySpeed,
             projectileFlyDistance: this.configProjectileFlyDistance,
             projectileHitRadius: this.configProjectileHitRadius,
+            snakeAmplitude: this.configSnakeAmplitude,
+            snakeWaveCount: this.configSnakeWaveCount,
+            arriveThreshold: this.configArriveThreshold,
             spreadAngle: this.configSpreadAngle,
             channelStepAngle: this.configChannelStepAngle,
             randomOffsetAngle: this.configRandomOffsetAngle,
@@ -358,6 +385,10 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         bulletScript.damageRange = 0;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
         bulletScript.hitEffectScale = this.buildExplosionEffectScale(finalHitRadius);
+        bulletScript.snakeAmplitude = this.buildSnakeAmplitude(this.configSnakeAmplitude);
+        bulletScript.snakeWaveCount = this.buildSnakeWaveCount(this.configSnakeWaveCount);
+        bulletScript.arriveThreshold = this.buildArriveThreshold(this.configArriveThreshold);
+        bulletScript.rotateByTangent = true;
         bulletScript.skillHitLength = 0;
         bulletScript.skillHitWidth = 0;
         bulletScript.skillHitRadius = 0;
@@ -668,6 +699,30 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         return projectileHitRadius;
     }
 
+    /** 构建蛇形振幅 */
+    private buildSnakeAmplitude(snakeAmplitude: number) {
+        if (snakeAmplitude < 0) {
+            throw new Error(`[ShotgunBurst] 蛇形振幅不能小于0: snakeAmplitude=${snakeAmplitude}`);
+        }
+        return snakeAmplitude;
+    }
+
+    /** 构建蛇形波次数 */
+    private buildSnakeWaveCount(snakeWaveCount: number) {
+        if (snakeWaveCount < 0) {
+            throw new Error(`[ShotgunBurst] 蛇形波次数不能小于0: snakeWaveCount=${snakeWaveCount}`);
+        }
+        return snakeWaveCount;
+    }
+
+    /** 构建抵达终点阈值 */
+    private buildArriveThreshold(arriveThreshold: number) {
+        if (arriveThreshold <= 0) {
+            throw new Error(`[ShotgunBurst] 抵达终点阈值必须大于0: arriveThreshold=${arriveThreshold}`);
+        }
+        return arriveThreshold;
+    }
+
     /** 构建最终弹丸飞行距离 */
     private buildFinalProjectileFlyDistance(
         skillSource: BattleSkillSourceRuntime,
@@ -780,7 +835,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
                 this.configProjectilePrefab,
                 this.buildProjectileWarmCount(this.configProjectileWarmCount),
                 9999,
-                'PrimaryBullet',
+                'SnakeRuneBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
         }
@@ -803,9 +858,9 @@ export class ShotgunBurst extends BaseManualSkillConfig {
 
     /** 获取标准子弹脚本 */
     private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(PrimaryBullet);
+        const bulletScript = bulletNode.getComponent(SnakeRuneBullet);
         if (bulletScript === null) {
-            throw new Error(`[ShotgunBurst] 弹丸节点缺少 PrimaryBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
+            throw new Error(`[ShotgunBurst] 弹丸节点缺少 SnakeRuneBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
         }
         return bulletScript;
     }
