@@ -4,6 +4,8 @@ import { HeroStats } from './heroStats';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { GameOverReason } from '../../../model/combatData';
+import { EffectPlayAnim } from '../../common/effectPlayAnim';
 const { ccclass } = _decorator;
 
 @ccclass('HeroAnimation')
@@ -293,6 +295,42 @@ export class HeroAnimation extends BaseWindow {
     /** 死亡动画播放完毕后触发失败结算事件 */
     private onDeadAnimationFinished() {
         this._isPlayingDeadAnimation = false;
+        if (app.combatData.gameOverReason !== GameOverReason.HERO_DEAD) {
+            app.notification.emit(AppEventType.GAME_OVER_EVENT);
+            return;
+        }
+        void this.playOverDeadEffectAndEmitGameOver();
+    }
+
+    /** 播放死亡收尾特效并在结束后触发失败结算事件 */
+    private async playOverDeadEffectAndEmitGameOver() {
+        /** HUD 特效挂点 */
+        const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
+        /** 死亡收尾特效节点 */
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            'overDead',
+            {
+                poolKey: 'overDead',
+                autoRecycleOnFinished: true,
+                ignoreGamePause: true,
+                onTriggerCallback: this.emitGameOverEvent.bind(this),
+            },
+            hudEffectParent,
+        );
+        effectNode.active = true;
+        effectNode.setPosition(0, 0, 0);
+        effectNode.setScale(1, 1, 1);
+
+        /** 特效播放脚本 */
+        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
+        if (effectPlayAnim === null) {
+            throw new Error('[HeroAnimation] overDead 特效缺少 EffectPlayAnim 组件');
+        }
+        effectPlayAnim.playAnimation();
+    }
+
+    /** 触发失败结算事件 */
+    private emitGameOverEvent() {
         app.notification.emit(AppEventType.GAME_OVER_EVENT);
     }
 

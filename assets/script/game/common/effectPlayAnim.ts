@@ -23,6 +23,10 @@ interface EffectPlayAnimInitData {
     ignoreGamePause?: boolean;
     /** 动画事件帧伤害回调 */
     onDamageCallback?: (() => void) | null;
+    /** 动画播放完成回调 */
+    onFinishedCallback?: (() => void) | null;
+    /** 动画事件帧触发回调 */
+    onTriggerCallback?: (() => void) | null;
 }
 
 @ccclass('EffectPlayAnim')
@@ -63,6 +67,12 @@ export class EffectPlayAnim extends BaseWindow {
     /** 动画事件帧伤害回调 */
     private _onDamageCallback: (() => void) | null = null;
 
+    /** 动画播放完成回调 */
+    private _onFinishedCallback: (() => void) | null = null;
+
+    /** 动画事件帧触发回调 */
+    private _onTriggerCallback: (() => void) | null = null;
+
     constructor() {
         super();
     }
@@ -93,6 +103,8 @@ export class EffectPlayAnim extends BaseWindow {
         this._particleNodeName = '';
         this._ignoreGamePause = false;
         this._onDamageCallback = null;
+        this._onFinishedCallback = null;
+        this._onTriggerCallback = null;
         this._recycleToken += 1;
         if (data === undefined) {
             return;
@@ -117,6 +129,12 @@ export class EffectPlayAnim extends BaseWindow {
         }
         if (data.onDamageCallback !== undefined) {
             this._onDamageCallback = data.onDamageCallback;
+        }
+        if (data.onFinishedCallback !== undefined) {
+            this._onFinishedCallback = data.onFinishedCallback;
+        }
+        if (data.onTriggerCallback !== undefined) {
+            this._onTriggerCallback = data.onTriggerCallback;
         }
         this.resolveAnimationComponent();
         this.resolveParticleSystem2D();
@@ -162,6 +180,9 @@ export class EffectPlayAnim extends BaseWindow {
     /** 动画播放结束 */
     private onAnimationFinished() {
         this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
+        if (this._onFinishedCallback !== null) {
+            this._onFinishedCallback();
+        }
         this.recycleSelf();
     }
 
@@ -286,6 +307,13 @@ export class EffectPlayAnim extends BaseWindow {
         app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         super.onDestroy();
+    }
+
+    onTriggerCallback() {
+        if (this._onTriggerCallback === null) {
+            return;
+        }
+        this._onTriggerCallback();
     }
 
     onDamage() {

@@ -11,7 +11,7 @@
     "speed": 0.2,
     "wrapMode": 1,
     "enableTrsBlending": false,
-    "_duration": 0.16666666666666666,
+    "_duration": 0.5,
     "_hash": 500763545,
     "_tracks": [
       {
@@ -22,7 +22,18 @@
       }
     ],
     "_exoticAnimation": null,
-    "_events": [],
+    "_events": [
+      {
+        "frame": 0.25,
+        "func": "",
+        "params": []
+      },
+      {
+        "frame": 0.25,
+        "func": "onTriggerCallback",
+        "params": []
+      }
+    ],
     "_embeddedPlayers": [],
     "_additiveSettings": {
       "__id__": 24
@@ -77,8 +88,9 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.08333333333333333,
-      0.16666666666666666
+      0.0833333358168602,
+      0.1666666716337204,
+      0.5
     ],
     "_values": [
       {
@@ -86,24 +98,42 @@
         "interpolationMode": 2,
         "tangentWeightMode": 2,
         "value": 0,
-        "rightTangent": 0.48539325842696623,
-        "rightTangentWeight": 0.08244206720142604,
+        "rightTangent": 0.4853932559490204,
+        "rightTangentWeight": 0.08244206756353378,
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 1,
-        "value": 1.2,
-        "rightTangent": -0.039999999999999994,
-        "rightTangentWeight": 1.6666670370369958,
-        "leftTangent": 35.550000000000004,
-        "leftTangentWeight": 0.9483749844397572,
+        "value": 1.2000000476837158,
+        "rightTangent": -0.03999999910593033,
+        "rightTangentWeight": 1.6666669845581055,
+        "leftTangent": 35.54999923706055,
+        "leftTangentWeight": 0.9483749866485596,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 0,
+        "tangentWeightMode": 0,
+        "value": 1,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -131,8 +161,9 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.08333333333333333,
-      0.16666666666666666
+      0.0833333358168602,
+      0.1666666716337204,
+      0.5
     ],
     "_values": [
       {
@@ -140,24 +171,42 @@
         "interpolationMode": 2,
         "tangentWeightMode": 2,
         "value": 1,
-        "rightTangent": 2.400000000000002,
-        "rightTangentWeight": 0.06500000000000006,
+        "rightTangent": 2.4000000953674316,
+        "rightTangentWeight": 0.06499999761581421,
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 1,
-        "value": 1.2,
-        "rightTangent": -0.039999999999999994,
-        "rightTangentWeight": 1.6666670370369958,
-        "leftTangent": 2.400000000000002,
-        "leftTangentWeight": 0.06500000000000006,
+        "value": 1.2000000476837158,
+        "rightTangent": -0.03999999910593033,
+        "rightTangentWeight": 1.6666669845581055,
+        "leftTangent": 2.4000000953674316,
+        "leftTangentWeight": 0.06499999761581421,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 0,
+        "tangentWeightMode": 0,
+        "value": 1,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -185,8 +234,9 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.08333333333333333,
-      0.16666666666666666
+      0.0833333358168602,
+      0.1666666716337204,
+      0.5
     ],
     "_values": [
       {
@@ -199,7 +249,9 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -211,7 +263,23 @@
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": null
+        "__editorExtras__": {
+          "broken": null
+        }
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 0,
+        "tangentWeightMode": 0,
+        "value": 1,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": {
+          "broken": null
+        }
       },
       {
         "__type__": "cc.RealKeyframeValue",
@@ -296,7 +364,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.11666666666666667
+      0.11666666716337204,
+      0.1666666716337204
     ],
     "_values": [
       {
@@ -310,7 +379,7 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
         }
       },
       {
@@ -324,7 +393,21 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
+        }
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 0,
+        "tangentWeightMode": 0,
+        "value": 255,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": {
+          "broken": null
         }
       }
     ],
@@ -341,7 +424,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.11666666666666667
+      0.11666666716337204,
+      0.1666666716337204
     ],
     "_values": [
       {
@@ -355,7 +439,7 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
         }
       },
       {
@@ -369,7 +453,21 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
+        }
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 0,
+        "tangentWeightMode": 0,
+        "value": 255,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": {
+          "broken": null
         }
       }
     ],
@@ -386,7 +484,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.11666666666666667
+      0.11666666716337204,
+      0.1666666716337204
     ],
     "_values": [
       {
@@ -400,7 +499,7 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
         }
       },
       {
@@ -414,7 +513,21 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
+        }
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 0,
+        "tangentWeightMode": 0,
+        "value": 255,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": {
+          "broken": null
         }
       }
     ],
@@ -431,7 +544,8 @@
     "__type__": "cc.RealCurve",
     "_times": [
       0,
-      0.11666666666666667
+      0.11666666716337204,
+      0.1666666716337204
     ],
     "_values": [
       {
@@ -445,7 +559,7 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
         }
       },
       {
@@ -459,7 +573,21 @@
         "leftTangentWeight": 1,
         "easingMethod": 0,
         "__editorExtras__": {
-          "tangentMode": 0
+          "broken": null
+        }
+      },
+      {
+        "__type__": "cc.RealKeyframeValue",
+        "interpolationMode": 0,
+        "tangentWeightMode": 0,
+        "value": 255,
+        "rightTangent": 0,
+        "rightTangentWeight": 1,
+        "leftTangent": 0,
+        "leftTangentWeight": 1,
+        "easingMethod": 0,
+        "__editorExtras__": {
+          "broken": null
         }
       }
     ],
