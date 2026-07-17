@@ -9,21 +9,6 @@ export class HeroDataSystem {
         this._userModel = userModel;
     }
 
-    /** 初始化玩家当前可用词条池 */
-    public initializeAvailableEntryPool() {
-        /** 当前可用属性词条池 */
-        const availableEntryIdList = this._userModel.availableEntryIdList;
-        if (availableEntryIdList.length <= 0) {
-            this._userModel.availableEntryIdList = app.battleRuleConfig.getDefaultAvailableEntryIdList();
-        }
-
-        /** 当前可用武器词条池 */
-        const availableWeaponEntryIdList = this._userModel.availableWeaponEntryIdList;
-        if (availableWeaponEntryIdList.length <= 0) {
-            this._userModel.availableWeaponEntryIdList = app.battleRuleConfig.getDefaultAvailableWeaponEntryIdList();
-        }
-    }
-
     /**获取指定英雄局外养成数据*/
     public getHeroData(heroId: number) {
         /**安全英雄编号*/
@@ -106,8 +91,8 @@ export class HeroDataSystem {
     public hasAvailableEntryId(entryId: number) {
         /** 安全词条编号 */
         const safeEntryId = entryId | 0;
-        /** 当前可用属性词条池 */
-        const availableEntryIdList = this._userModel.availableEntryIdList;
+        /** 当前最终可用属性词条池 */
+        const availableEntryIdList = this.getAvailableEntryIdList();
         for (let i = 0; i < availableEntryIdList.length; i++) {
             if (availableEntryIdList[i] !== safeEntryId) {
                 continue;
@@ -119,15 +104,18 @@ export class HeroDataSystem {
 
     /** 获取当前可用属性词条池编号列表 */
     public getAvailableEntryIdList() {
-        return this._userModel.availableEntryIdList.slice();
+        return this.buildMergedEntryIdList(
+            app.battleRuleConfig.getDefaultAvailableEntryIdList(),
+            this._userModel.unlockedExtraEntryIdList,
+        );
     }
 
     /** 判断当前玩家是否可用指定武器词条 */
     public hasAvailableWeaponEntryId(entryId: number) {
         /** 安全武器词条编号 */
         const safeEntryId = entryId | 0;
-        /** 当前可用武器词条池 */
-        const availableWeaponEntryIdList = this._userModel.availableWeaponEntryIdList;
+        /** 当前最终可用武器词条池 */
+        const availableWeaponEntryIdList = this.getAvailableWeaponEntryIdList();
         for (let i = 0; i < availableWeaponEntryIdList.length; i++) {
             if (availableWeaponEntryIdList[i] !== safeEntryId) {
                 continue;
@@ -139,38 +127,82 @@ export class HeroDataSystem {
 
     /** 获取当前可用武器词条池编号列表 */
     public getAvailableWeaponEntryIdList() {
-        return this._userModel.availableWeaponEntryIdList.slice();
+        return this.buildMergedEntryIdList(
+            app.battleRuleConfig.getDefaultAvailableWeaponEntryIdList(),
+            this._userModel.unlockedExtraWeaponEntryIdList,
+        );
     }
 
     /** 解锁一个属性词条到当前可用池 */
     public unlockAvailableEntryId(entryId: number) {
         /** 安全词条编号 */
         const safeEntryId = entryId | 0;
-        /** 当前可用属性词条池 */
-        const availableEntryIdList = this._userModel.availableEntryIdList.slice();
-        for (let i = 0; i < availableEntryIdList.length; i++) {
-            if (availableEntryIdList[i] !== safeEntryId) {
+        /** 默认属性词条池 */
+        const defaultEntryIdList = app.battleRuleConfig.getDefaultAvailableEntryIdList();
+        for (let i = 0; i < defaultEntryIdList.length; i++) {
+            if (defaultEntryIdList[i] !== safeEntryId) {
                 continue;
             }
             return;
         }
-        availableEntryIdList.push(safeEntryId);
-        this._userModel.availableEntryIdList = availableEntryIdList;
+
+        /** 当前额外解锁属性词条池 */
+        const unlockedExtraEntryIdList = this._userModel.unlockedExtraEntryIdList.slice();
+        for (let i = 0; i < unlockedExtraEntryIdList.length; i++) {
+            if (unlockedExtraEntryIdList[i] !== safeEntryId) {
+                continue;
+            }
+            return;
+        }
+        unlockedExtraEntryIdList.push(safeEntryId);
+        this._userModel.unlockedExtraEntryIdList = unlockedExtraEntryIdList;
     }
 
     /** 解锁一个武器词条到当前可用池 */
     public unlockAvailableWeaponEntryId(entryId: number) {
         /** 安全武器词条编号 */
         const safeEntryId = entryId | 0;
-        /** 当前可用武器词条池 */
-        const availableWeaponEntryIdList = this._userModel.availableWeaponEntryIdList.slice();
-        for (let i = 0; i < availableWeaponEntryIdList.length; i++) {
-            if (availableWeaponEntryIdList[i] !== safeEntryId) {
+        /** 默认武器词条池 */
+        const defaultWeaponEntryIdList = app.battleRuleConfig.getDefaultAvailableWeaponEntryIdList();
+        for (let i = 0; i < defaultWeaponEntryIdList.length; i++) {
+            if (defaultWeaponEntryIdList[i] !== safeEntryId) {
                 continue;
             }
             return;
         }
-        availableWeaponEntryIdList.push(safeEntryId);
-        this._userModel.availableWeaponEntryIdList = availableWeaponEntryIdList;
+        /** 当前额外解锁武器词条池 */
+        const unlockedExtraWeaponEntryIdList = this._userModel.unlockedExtraWeaponEntryIdList.slice();
+        for (let i = 0; i < unlockedExtraWeaponEntryIdList.length; i++) {
+            if (unlockedExtraWeaponEntryIdList[i] !== safeEntryId) {
+                continue;
+            }
+            return;
+        }
+        unlockedExtraWeaponEntryIdList.push(safeEntryId);
+        this._userModel.unlockedExtraWeaponEntryIdList = unlockedExtraWeaponEntryIdList;
+    }
+
+    /** 构建默认池与额外解锁池合并后的去重结果 */
+    private buildMergedEntryIdList(defaultEntryIdList: number[], extraEntryIdList: number[]) {
+        /** 已加入编号集合 */
+        const addedEntryIdSet: Set<number> = new Set();
+        /** 最终词条编号列表 */
+        const mergedEntryIdList: number[] = [];
+        this.appendUniqueEntryIdList(mergedEntryIdList, addedEntryIdSet, defaultEntryIdList);
+        this.appendUniqueEntryIdList(mergedEntryIdList, addedEntryIdSet, extraEntryIdList);
+        return mergedEntryIdList;
+    }
+
+    /** 追加唯一词条编号列表 */
+    private appendUniqueEntryIdList(targetEntryIdList: number[], addedEntryIdSet: Set<number>, sourceEntryIdList: number[]) {
+        for (let i = 0; i < sourceEntryIdList.length; i++) {
+            /** 当前词条编号 */
+            const entryId = sourceEntryIdList[i] | 0;
+            if (addedEntryIdSet.has(entryId)) {
+                continue;
+            }
+            addedEntryIdSet.add(entryId);
+            targetEntryIdList.push(entryId);
+        }
     }
 }

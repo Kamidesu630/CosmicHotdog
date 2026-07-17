@@ -60,10 +60,10 @@ interface UserProgressCacheData {
     unlockedWeaponSlot: number;
     /**玩家英雄局外养成数据*/
     heroList: PlayerHeroData[];
-    /**当前玩家可用属性词条池*/
-    availableEntryIdList: number[];
-    /**当前玩家可用武器词条池*/
-    availableWeaponEntryIdList: number[];
+    /**当前玩家额外解锁属性词条池*/
+    unlockedExtraEntryIdList: number[];
+    /**当前玩家额外解锁武器词条池*/
+    unlockedExtraWeaponEntryIdList: number[];
     /**当前玩家任务进度结果*/
     taskProgressMap: { [taskId: number]: PlayerTaskProgressData };
     /**玩家关卡*/
@@ -158,11 +158,11 @@ export class UserModel{
         return this._unlockedWeaponSlot;
     }
 
-    /** 当前玩家可用属性词条池 */
-    private _availableEntryIdList: number[] = [];
+    /** 当前玩家额外解锁属性词条池 */
+    private _unlockedExtraEntryIdList: number[] = [];
 
-    /** 当前玩家可用武器词条池 */
-    private _availableWeaponEntryIdList: number[] = [];
+    /** 当前玩家额外解锁武器词条池 */
+    private _unlockedExtraWeaponEntryIdList: number[] = [];
 
     /** 当前玩家任务进度结果 */
     private _taskProgressMap: { [taskId: number]: PlayerTaskProgressData } = Object.create(null);
@@ -188,26 +188,26 @@ export class UserModel{
         return this._heroList;
     }
 
-    /** 获取当前玩家可用属性词条池 */
-    public get availableEntryIdList() {
-        return this._availableEntryIdList;
+    /** 获取当前玩家额外解锁属性词条池 */
+    public get unlockedExtraEntryIdList() {
+        return this._unlockedExtraEntryIdList;
     }
 
-    /** 设置当前玩家可用属性词条池 */
-    public set availableEntryIdList(val: number[]) {
-        this._availableEntryIdList = val;
+    /** 设置当前玩家额外解锁属性词条池 */
+    public set unlockedExtraEntryIdList(val: number[]) {
+        this._unlockedExtraEntryIdList = val;
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
 
-    /** 获取当前玩家可用武器词条池 */
-    public get availableWeaponEntryIdList() {
-        return this._availableWeaponEntryIdList;
+    /** 获取当前玩家额外解锁武器词条池 */
+    public get unlockedExtraWeaponEntryIdList() {
+        return this._unlockedExtraWeaponEntryIdList;
     }
 
-    /** 设置当前玩家可用武器词条池 */
-    public set availableWeaponEntryIdList(val: number[]) {
-        this._availableWeaponEntryIdList = val;
+    /** 设置当前玩家额外解锁武器词条池 */
+    public set unlockedExtraWeaponEntryIdList(val: number[]) {
+        this._unlockedExtraWeaponEntryIdList = val;
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
@@ -334,8 +334,8 @@ export class UserModel{
                         attributeUpgradeList: [],
                     },
                 ],
-                availableEntryIdList: [],
-                availableWeaponEntryIdList: [],
+                unlockedExtraEntryIdList: [],
+                unlockedExtraWeaponEntryIdList: [],
                 taskProgressMap: Object.create(null),
                 level: 1,
             },
@@ -362,8 +362,8 @@ export class UserModel{
                 unlockedAttributeSlot: this._unlockedAttributeSlot,
                 unlockedWeaponSlot: this._unlockedWeaponSlot,
                 heroList: this.cloneHeroList(this._heroList),
-                availableEntryIdList: this._availableEntryIdList.slice(),
-                availableWeaponEntryIdList: this._availableWeaponEntryIdList.slice(),
+                unlockedExtraEntryIdList: this._unlockedExtraEntryIdList.slice(),
+                unlockedExtraWeaponEntryIdList: this._unlockedExtraWeaponEntryIdList.slice(),
                 taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
                 level: this._level,
             },
@@ -389,8 +389,16 @@ export class UserModel{
         this._unlockedAttributeSlot = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, progressCacheData.unlockedAttributeSlot | 0));
         this._unlockedWeaponSlot = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, progressCacheData.unlockedWeaponSlot | 0));
         this._heroList = this.cloneHeroList(progressCacheData.heroList);
-        this._availableEntryIdList = this.cloneNumberList(progressCacheData.availableEntryIdList);
-        this._availableWeaponEntryIdList = this.cloneNumberList(progressCacheData.availableWeaponEntryIdList);
+        if (Array.isArray(progressCacheData.unlockedExtraEntryIdList)) {
+            this._unlockedExtraEntryIdList = this.cloneNumberList(progressCacheData.unlockedExtraEntryIdList);
+        } else {
+            this._unlockedExtraEntryIdList = [];
+        }
+        if (Array.isArray(progressCacheData.unlockedExtraWeaponEntryIdList)) {
+            this._unlockedExtraWeaponEntryIdList = this.cloneNumberList(progressCacheData.unlockedExtraWeaponEntryIdList);
+        } else {
+            this._unlockedExtraWeaponEntryIdList = [];
+        }
         this._taskProgressMap = this.cloneTaskProgressMap(progressCacheData.taskProgressMap);
         this._level = Math.max(1, progressCacheData.level | 0);
     }
@@ -414,11 +422,15 @@ export class UserModel{
         if (!Array.isArray(cacheSnapshot.progress.heroList)) {
             return false;
         }
-        if (!Array.isArray(cacheSnapshot.progress.availableEntryIdList)) {
-            return false;
+        if (cacheSnapshot.progress.unlockedExtraEntryIdList !== undefined) {
+            if (!Array.isArray(cacheSnapshot.progress.unlockedExtraEntryIdList)) {
+                return false;
+            }
         }
-        if (!Array.isArray(cacheSnapshot.progress.availableWeaponEntryIdList)) {
-            return false;
+        if (cacheSnapshot.progress.unlockedExtraWeaponEntryIdList !== undefined) {
+            if (!Array.isArray(cacheSnapshot.progress.unlockedExtraWeaponEntryIdList)) {
+                return false;
+            }
         }
         if (!cacheSnapshot.progress.taskProgressMap) {
             return false;

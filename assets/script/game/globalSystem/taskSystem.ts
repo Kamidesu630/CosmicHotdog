@@ -297,6 +297,9 @@ export class TaskSystem {
             case 'unlockEntry':
                 app.heroDataSystem.unlockAvailableEntryId(safeRewardValue);
                 return;
+            case 'unlockWeaponEntry':
+                app.heroDataSystem.unlockAvailableWeaponEntryId(safeRewardValue);
+                return;
         }
         throw new Error(`[TaskSystem] 未支持的任务奖励类型: rewardKey=${rewardKey}, rewardValue=${safeRewardValue}`);
     }
@@ -319,6 +322,8 @@ export class TaskSystem {
                 return `奖励：武器槽 +${rewardValue}`;
             case 'unlockEntry':
                 return `奖励：解锁词条 ${this.getEntryName(rewardValue)}`;
+            case 'unlockWeaponEntry':
+                return `奖励：解锁武器词条 ${this.getWeaponEntryName(rewardValue)}`;
         }
         throw new Error(`[TaskSystem] 未支持的奖励文案类型: rewardKey=${rewardKey}, rewardValue=${rewardValue}`);
     }
@@ -328,6 +333,13 @@ export class TaskSystem {
         /** 词条运行时 */
         const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryId);
         return entryRuntime.name;
+    }
+
+    /**读取武器词条名称*/
+    private getWeaponEntryName(entryId: number) {
+        /** 武器词条运行时 */
+        const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(entryId);
+        return weaponEntryRuntime.name;
     }
 
     /**追加已领取阶段显示数据*/

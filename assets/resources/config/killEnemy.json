@@ -6,7 +6,7 @@
     "target": "all",
     "value": 50,
     "rewardKey": "unlockEntry",
-    "rewardValue": 8
+    "rewardValue": 108
   },
   "2": {
     "bundle": "common",
@@ -15,7 +15,7 @@
     "target": "all",
     "value": 100,
     "rewardKey": "unlockEntry",
-    "rewardValue": 9
+    "rewardValue": 109
   },
   "3": {
     "bundle": "common",
@@ -24,7 +24,7 @@
     "target": "all",
     "value": 150,
     "rewardKey": "unlockEntry",
-    "rewardValue": 10
+    "rewardValue": 110
   },
   "4": {
     "bundle": "common",
@@ -33,7 +33,7 @@
     "target": "all",
     "value": 200,
     "rewardKey": "unlockEntry",
-    "rewardValue": 11
+    "rewardValue": 111
   },
   "5": {
     "bundle": "common",
@@ -50,8 +50,8 @@
     "group": "killEnemy_2",
     "target": "enemy_ranged",
     "value": 100,
-    "rewardKey": "addGold",
-    "rewardValue": 10
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1008
   },
   "7": {
     "bundle": "common",
@@ -59,8 +59,8 @@
     "group": "killEnemy_2",
     "target": "enemy_ranged",
     "value": 150,
-    "rewardKey": "addGold",
-    "rewardValue": 20
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1007
   },
   "8": {
     "bundle": "common",
@@ -95,8 +95,8 @@
     "group": "killEnemy_3",
     "target": "enemy_melee",
     "value": 100,
-    "rewardKey": "addGold",
-    "rewardValue": 10
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1009
   },
   "12": {
     "bundle": "common",
@@ -104,8 +104,8 @@
     "group": "killEnemy_3",
     "target": "enemy_melee",
     "value": 150,
-    "rewardKey": "addGold",
-    "rewardValue": 20
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1010
   },
   "13": {
     "bundle": "common",
