@@ -85,8 +85,10 @@ export class ShopUpgradeWindow extends BaseWindow {
         const txt = node.getChildByName('txt_1').getComponent(RichText);
         const levelText = node.getChildByName('level').getComponent(Label);
         const btnNode = node.getChildByName('btn');
-        const buyText = btnNode.getChildByName('txt').getComponent(Label);
         const gold = btnNode.getChildByName('txt_1').getComponent(Label);
+        const playAd = node.getChildByName('playAd');
+        /**广告升级按钮*/
+        const playAdButton = playAd.getComponent(Button);
         const button = btnNode.getComponent(Button);
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             `${config.icon}/spriteFrame`,
@@ -97,17 +99,24 @@ export class ShopUpgradeWindow extends BaseWindow {
         txt.string = this.buildAttributeDescText(config, currentLevel, isMaxLevel, displayLevelConfig.value);
         levelText.string = this.buildLevelText(currentLevel);
         btnNode.targetOff(this);
+        playAd.targetOff(this);
         if (isMaxLevel) {
             btnNode.active = false;
+            playAd.active = false;
             return;
         }
 
         btnNode.active = true;
-        buyText.string = '购买';
+        playAd.active = true;
         gold.string = `${displayLevelConfig.cost}`;
         button.interactable = true;
+        playAdButton.interactable = true;
         btnNode.on(Node.EventType.TOUCH_END, () => {
             this.onClickPurchase(node, config);
+            app.audioMgr.playClickClip();
+        }, this);
+        playAd.on(Node.EventType.TOUCH_END, () => {
+            this.onClickPlayAdUpgrade(config);
             app.audioMgr.playClickClip();
         }, this);
     }
@@ -196,6 +205,31 @@ export class ShopUpgradeWindow extends BaseWindow {
         }
 
         app.userModel.gold = app.userModel.gold - currentCost;
-        app.heroDataSystem.setHeroAttributeUpgradeLevel(currentHeroId, config.entryKey, currentLevel + 1);
+        this.applyAttributeUpgradeLevel(config, 1);
+    }
+
+    /**点击广告按钮直接升级两级*/
+    private onClickPlayAdUpgrade(config: ShopUpgradeConfig) {
+        /**当前英雄编号*/
+        const currentHeroId = app.userModel.useHeroId;
+        /**当前已购买等级*/
+        const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
+        if (currentLevel >= config.levelConfigList.length) {
+            void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
+            return;
+        }
+
+        this.applyAttributeUpgradeLevel(config, 2);
+    }
+
+    /**应用属性升级等级*/
+    private applyAttributeUpgradeLevel(config: ShopUpgradeConfig, upgradeLevel: number) {
+        /**当前英雄编号*/
+        const currentHeroId = app.userModel.useHeroId;
+        /**当前已购买等级*/
+        const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
+        /**目标等级*/
+        const targetLevel = Math.min(config.levelConfigList.length, currentLevel + upgradeLevel);
+        app.heroDataSystem.setHeroAttributeUpgradeLevel(currentHeroId, config.entryKey, targetLevel);
     }
 }

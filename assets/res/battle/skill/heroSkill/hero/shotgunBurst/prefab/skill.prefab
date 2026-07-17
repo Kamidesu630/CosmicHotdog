@@ -134,7 +134,7 @@
       3
     ],
     "configProjectileCountByLevel": [
-      6
+      5
     ],
     "configWaveEmitDuration": 0.12,
     "configWaveInterval": 0.14,
@@ -144,7 +144,7 @@
     "configSnakeAmplitude": 10,
     "configSnakeWaveCount": 6,
     "configArriveThreshold": 20,
-    "configSpreadAngle": 60,
+    "configSpreadAngle": 40,
     "configChannelStepAngle": 5,
     "configRandomOffsetAngle": 1.5,
     "configProjectileWarmCount": 24,
