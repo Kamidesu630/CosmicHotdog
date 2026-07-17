@@ -20,6 +20,9 @@ const { ccclass } = _decorator;
 /** 等级升级弹窗延迟秒数 */
 const LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS = 0.5;
 
+/** 复活无敌受伤拦截器键 */
+const REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY = 'reviveInvincible';
+
 /** 英雄受伤拦截器 */
 export type HeroDamageBlocker = (
     damage: number,
@@ -115,6 +118,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 受伤拦截器映射 */
     private _damageBlockerMap: Map<string, HeroDamageBlocker> = new Map();
 
+    /** 复活无敌剩余秒数 */
+    private _reviveInvincibleRemainSeconds: number = 0;
+
 
     constructor() {
         super();
@@ -161,6 +167,7 @@ export class HeroStats extends BattleAttributeStats {
         this._entryEffectValueMap.clear();
         this._entryLevelValueMap.clear();
         this._damageBlockerMap.clear();
+        this._reviveInvincibleRemainSeconds = 0;
         this.initializeHeroWeapon();
         this.updateExperience(0);
     }
@@ -292,13 +299,33 @@ export class HeroStats extends BattleAttributeStats {
     public resetStats() {
         this.currentHp = this.maxHealth;
         this._isDead = false;
+        this._reviveInvincibleRemainSeconds = 0;
+        this.unregisterDamageBlocker(REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY);
         const heroController = this.node.getComponent(HeroController);
         heroController.resetAfterRevive();
+    }
+
+    /** 开启复活无敌 */
+    public startReviveInvincible(durationSeconds: number) {
+        if (!Number.isFinite(durationSeconds)) {
+            throw new Error(`[HeroStats] 复活无敌时长非法: durationSeconds=${durationSeconds}`);
+        }
+        if (durationSeconds <= 0) {
+            throw new Error(`[HeroStats] 复活无敌时长必须大于0: durationSeconds=${durationSeconds}`);
+        }
+        this._reviveInvincibleRemainSeconds = durationSeconds;
+        this.registerDamageBlocker(
+            REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY,
+            this.blockReviveInvincibleDamage.bind(this),
+        );
     }
 
     /** 受到伤害 */
     public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
         if (this._isDead) {
+            return 0;
+        }
+        if (this.isReviveInvincibleActive()) {
             return 0;
         }
         const damageBlockerList = Array.from(this._damageBlockerMap.values());
@@ -355,6 +382,24 @@ export class HeroStats extends BattleAttributeStats {
             throw new Error('[HeroStats] 受伤拦截器键不能为空');
         }
         this._damageBlockerMap.delete(safeBlockerKey);
+    }
+
+    protected update(dt: number) {
+        if (dt <= 0) {
+            return;
+        }
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
+        if (!this.isReviveInvincibleActive()) {
+            return;
+        }
+        this._reviveInvincibleRemainSeconds -= dt;
+        if (this._reviveInvincibleRemainSeconds > 0) {
+            return;
+        }
+        this._reviveInvincibleRemainSeconds = 0;
+        this.unregisterDamageBlocker(REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY);
     }
 
     /** 获取基础攻击动画时长 */
@@ -797,5 +842,22 @@ export class HeroStats extends BattleAttributeStats {
             throw new Error('[HeroStats] 当前英雄武器根源数据不存在');
         }
         return heroWeapon;
+    }
+
+    /** 复活无敌是否仍在生效 */
+    private isReviveInvincibleActive() {
+        return this._reviveInvincibleRemainSeconds > 0;
+    }
+
+    /** 拦截复活无敌期间的伤害 */
+    private blockReviveInvincibleDamage(
+        damage: number,
+        casterNode: Node | null,
+        isCritical: boolean,
+    ) {
+        void damage;
+        void casterNode;
+        void isCritical;
+        return this.isReviveInvincibleActive();
     }
 }

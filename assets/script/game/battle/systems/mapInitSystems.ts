@@ -200,11 +200,8 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('showNumber','prefab/common/showNumber',20,9999,'battleCommon','ShowNumber'));
         //预加载通用命中特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,9999,app.prefabSkillRuntimeData.getSharedSkillBundle()));
-        //预加载通用升级特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('levelUpgrade','prefab/effect/levelUpgrade',1,9999,'battleCommon','EffectPlayAnim'));
-        //预加载经验星星特效
+        //预加载经验火焰特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('expFire','prefab/effect/blueFire',30,9999,'battleCommon','EffectPlayAnim'));
-
         await this._preloadBattleBulletPools(registerTaskList);
         registerTaskList.push(
             app.objectPoolManager.registerConfigByPath(

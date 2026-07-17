@@ -10,6 +10,9 @@ import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
 
+/** 复活清场半径 */
+const REVIVE_EXECUTE_RADIUS = 400;
+
 @ccclass('overWindow')
 export class OverWindow extends BaseWindow {
     /**缓存金币文本组件*/
@@ -57,7 +60,7 @@ export class OverWindow extends BaseWindow {
         /** 玩家死亡世界坐标 */
         const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
         heroController.heroMoveScript.teleportToWorldPosition(heroDeathWorldPosition);
-        app.combatData.heroData.stats.resetStats();
+        heroController.reviveWithInvincible();
         this.executeReviveCleanup();
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = true;
@@ -105,6 +108,8 @@ export class OverWindow extends BaseWindow {
 
     /** 复活时清理可被秒杀的场上敌人 */
     private executeReviveCleanup() {
+        /** 玩家复活中心世界坐标 */
+        const reviveCenterWorldPosition = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(app.combatData.heroData.node, new Vec3());
         /** 当前场上敌人列表 */
         const enemyRuntimeList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
         for (let i = 0; i < enemyRuntimeList.length; i++) {
@@ -116,6 +121,11 @@ export class OverWindow extends BaseWindow {
                 throw new Error('[OverWindow] 敌人运行时控制器类型非法，无法执行复活清场');
             }
             if (unitController.unitData.canBeExecuted !== true) {
+                continue;
+            }
+            /** 当前敌人世界坐标 */
+            const enemyWorldPosition = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(enemyRuntime.node, new Vec3());
+            if (Vec3.distance(reviveCenterWorldPosition, enemyWorldPosition) > REVIVE_EXECUTE_RADIUS) {
                 continue;
             }
             enemyRuntime.stats.currentHp = 0;

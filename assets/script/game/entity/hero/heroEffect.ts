@@ -1,4 +1,4 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, Animation, Node } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -9,10 +9,31 @@ const { ccclass } = _decorator;
 /** 升级特效对象池键名 */
 const LEVEL_UPGRADE_EFFECT_POOL_KEY = 'levelUpgrade';
 
+/** 无敌特效对象池键名 */
+const INVINCIBLE_EFFECT_POOL_KEY = 'invincible';
+
+/** 无敌入场动画名称 */
+const INVINCIBLE_IN_ANIM = 'invincibleInAnim';
+
+/** 无敌循环动画名称 */
+const INVINCIBLE_LOOP_ANIM = 'invincibleAnim';
+
+/** 无敌退场动画名称 */
+const INVINCIBLE_OUT_ANIM = 'invincibleOutAnim';
+
 @ccclass('HeroEffect')
 export class HeroEffect extends BaseWindow {
     /** 特效挂点 */
     public effectMountNode: Node = null;
+
+    /** 当前无敌特效节点 */
+    private _invincibleEffectNode: Node = null;
+
+    /** 当前无敌版本号 */
+    private _invincibleVersion: number = 0;
+
+    /** 当前无敌剩余秒数 */
+    private _invincibleRemainSeconds: number = 0;
 
     constructor() {
         super();
@@ -25,6 +46,14 @@ export class HeroEffect extends BaseWindow {
 
     public addListener() {
         app.notification.on(AppEventType.HERO_LEVEL_UP_EVENT, this.onHeroLevelUp, this);
+        this.initHeroCommonEffect();
+    }
+    /** 初始化玩家通用特效 */
+    private initHeroCommonEffect(){
+        //预加载通用升级特效
+        app.objectPoolManager.registerConfigByPath('levelUpgrade','prefab/effect/levelUpgrade',1,9999,'battleCommon','EffectPlayAnim');
+        //预加载通用无敌特效
+        app.objectPoolManager.registerConfigByPath('invincible','prefab/effect/invincible',1,9999,'battleCommon','EffectPlayAnim')
     }
 
     /** 玩家升级后播放升级特效 */
@@ -52,5 +81,158 @@ export class HeroEffect extends BaseWindow {
         /** 特效播放脚本 */
         const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
         effectPlayAnim.playAnimation();
+    }
+
+    /** 播放无敌特效 */
+    public playInvincibleEffect(durationSeconds: number) {
+        if (!Number.isFinite(durationSeconds)) {
+            throw new Error(`[HeroEffect] 无敌特效持续时间非法: durationSeconds=${durationSeconds}`);
+        }
+        if (durationSeconds <= 0) {
+            throw new Error(`[HeroEffect] 无敌特效持续时间必须大于0: durationSeconds=${durationSeconds}`);
+        }
+        this.stopInvincibleEffect(false);
+        this._invincibleVersion += 1;
+        this._invincibleRemainSeconds = durationSeconds;
+        void this.runInvincibleEffect(this._invincibleVersion);
+    }
+
+    protected update(dt: number) {
+        if (dt <= 0) {
+            return;
+        }
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
+        if (this._invincibleRemainSeconds <= 0) {
+            return;
+        }
+        this._invincibleRemainSeconds -= dt;
+        if (this._invincibleRemainSeconds > 0) {
+            return;
+        }
+        this._invincibleRemainSeconds = 0;
+        this.stopInvincibleEffect(true);
+    }
+
+    protected onDestroy(): void {
+        this.stopInvincibleEffect(false);
+        app.notification.off(AppEventType.HERO_LEVEL_UP_EVENT, this.onHeroLevelUp, this);
+        super.onDestroy();
+    }
+
+    /** 运行无敌特效完整流程 */
+    private async runInvincibleEffect(invincibleVersion: number) {
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            INVINCIBLE_EFFECT_POOL_KEY,
+            {
+                poolKey: INVINCIBLE_EFFECT_POOL_KEY,
+                autoRecycleOnFinished: false,
+                ignoreGamePause: false,
+            },
+            this.effectMountNode,
+        );
+        if (this._invincibleVersion !== invincibleVersion) {
+            app.objectPoolManager.recycle(INVINCIBLE_EFFECT_POOL_KEY, effectNode);
+            return;
+        }
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setPosition(0, 0, 0);
+        effectNode.setScale(1, 1, 1);
+        this._invincibleEffectNode = effectNode;
+
+        const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error('[HeroEffect] 无敌特效缺少 Animation 组件');
+        }
+        const hasInFinished = await this.playInvincibleAnimationAndWaitFinished(
+            effectNode,
+            animation,
+            INVINCIBLE_IN_ANIM,
+        );
+        if (!hasInFinished) {
+            return;
+        }
+        if (this._invincibleVersion !== invincibleVersion) {
+            return;
+        }
+        if (this._invincibleRemainSeconds <= 0) {
+            return;
+        }
+        if (this._invincibleEffectNode !== effectNode) {
+            return;
+        }
+        if (animation.getState(INVINCIBLE_LOOP_ANIM) === null) {
+            throw new Error('[HeroEffect] 无敌特效缺少 invincibleAnim 动画');
+        }
+        animation.play(INVINCIBLE_LOOP_ANIM);
+    }
+
+    /** 停止无敌特效 */
+    private stopInvincibleEffect(needPlayOutAnimation: boolean) {
+        if (this._invincibleEffectNode === null) {
+            return;
+        }
+        const effectNode = this._invincibleEffectNode;
+        this._invincibleEffectNode = null;
+        this._invincibleVersion += 1;
+        if (!effectNode.isValid) {
+            return;
+        }
+        if (!needPlayOutAnimation) {
+            app.objectPoolManager.recycle(INVINCIBLE_EFFECT_POOL_KEY, effectNode);
+            return;
+        }
+        const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error('[HeroEffect] 无敌特效缺少 Animation 组件');
+        }
+        void this.playInvincibleOutAnimationAndRecycle(effectNode, animation);
+    }
+
+    /** 播放无敌退场动画后回收 */
+    private async playInvincibleOutAnimationAndRecycle(effectNode: Node, animation: Animation) {
+        const hasOutFinished = await this.playInvincibleAnimationAndWaitFinished(
+            effectNode,
+            animation,
+            INVINCIBLE_OUT_ANIM,
+        );
+        if (!hasOutFinished) {
+            return;
+        }
+        if (!effectNode.isValid) {
+            return;
+        }
+        app.objectPoolManager.recycle(INVINCIBLE_EFFECT_POOL_KEY, effectNode);
+    }
+
+    /** 播放无敌指定动画并等待结束 */
+    private playInvincibleAnimationAndWaitFinished(
+        effectNode: Node,
+        animation: Animation,
+        animationName: string,
+    ) {
+        return new Promise<boolean>((resolve) => {
+            if (!effectNode.isValid) {
+                resolve(false);
+                return;
+            }
+            const animationState = animation.getState(animationName);
+            if (animationState === null) {
+                throw new Error(`[HeroEffect] 无敌特效缺少动画: animationName=${animationName}`);
+            }
+            const onAnimationFinished = () => {
+                animation.off(Animation.EventType.FINISHED, onAnimationFinished);
+                if (!effectNode.isValid) {
+                    resolve(false);
+                    return;
+                }
+                resolve(true);
+            };
+            animation.off(Animation.EventType.FINISHED, onAnimationFinished);
+            animation.on(Animation.EventType.FINISHED, onAnimationFinished);
+            animation.play(animationName);
+        });
     }
 }
