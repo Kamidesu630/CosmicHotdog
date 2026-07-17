@@ -814,6 +814,7 @@ export class HeroStats extends BattleAttributeStats {
         this.node.getWorldPosition(this._heroDeathWorldPosition);
         app.combatData.heroDeathWorldPosition = this._heroDeathWorldPosition;
         app.combatData.gameOverReason = GameOverReason.HERO_DEAD;
+        app.combatData.battleCameraSystem.playDeathGrayTransition();
         const heroController = this.node.getComponent(HeroController);
         heroController.enterDeadState();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);

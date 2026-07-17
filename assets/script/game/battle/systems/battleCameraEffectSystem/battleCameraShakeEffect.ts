@@ -1,5 +1,5 @@
 import { Vec3 } from 'cc';
-import { BattleCameraEffect } from './battleCameraEffect';
+import { BattleCameraOffsetEffect } from './battleCameraOffsetEffect';
 
 /** 镜头抖动初始化参数 */
 export interface BattleCameraShakeInitData {
@@ -16,7 +16,7 @@ export interface BattleCameraShakeInitData {
 }
 
 /** 战斗镜头抖动效果 */
-export class BattleCameraShakeEffect implements BattleCameraEffect {
+export class BattleCameraShakeEffect implements BattleCameraOffsetEffect {
     /** 单次抖动完整周期的最小秒数，避免频率过高时接近无穷抖动 */
     private static readonly MIN_CYCLE_DURATION: number = 0.05;
 

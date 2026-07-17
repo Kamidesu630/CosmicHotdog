@@ -2,7 +2,8 @@ import { _decorator, Camera, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { BattleCameraEffect } from './battleCameraEffectSystem/battleCameraEffect';
+import { BattleCameraDeathGrayEffect } from './battleCameraEffectSystem/battleCameraDeathGrayEffect';
+import { BattleCameraOffsetEffect } from './battleCameraEffectSystem/battleCameraOffsetEffect';
 import { BattleCameraShakeEffect, BattleCameraShakeInitData } from './battleCameraEffectSystem/battleCameraShakeEffect';
 
 const { ccclass } = _decorator;
@@ -38,6 +39,9 @@ export class BattleCameraSystem extends BaseWindow {
     /** 主相机节点 */
     private _cameraNode: Node = null;
 
+    /** 死亡黑白后效 */
+    private _deathGrayEffect: BattleCameraDeathGrayEffect = new BattleCameraDeathGrayEffect();
+
     /** 镜头原始本地坐标 */
     private _baseLocalPosition: Vec3 = new Vec3();
 
@@ -45,7 +49,7 @@ export class BattleCameraSystem extends BaseWindow {
     private _composedOffset: Vec3 = new Vec3();
 
     /** 活跃镜头效果列表 */
-    private _effectList: BattleCameraEffect[] = [];
+    private _effectList: BattleCameraOffsetEffect[] = [];
 
     /** 抖动效果对象池 */
     private _shakeEffectPool: BattleCameraShakeEffect[] = [];
@@ -66,6 +70,8 @@ export class BattleCameraSystem extends BaseWindow {
             return;
         }
 
+        this._deathGrayEffect.update(dt);
+
         if (!app.commonModel.gameStatus) {
             this.applyComposedOffset(0, 0);
             return;
@@ -84,6 +90,16 @@ export class BattleCameraSystem extends BaseWindow {
         }
 
         this.applyComposedOffset(this._composedOffset.x, this._composedOffset.y);
+    }
+
+    /** 播放一次死亡黑白过渡 */
+    public playDeathGrayTransition(durationSeconds?: number) {
+        this._deathGrayEffect.play(durationSeconds);
+    }
+
+    /** 重置死亡黑白后效到彩色状态 */
+    public resetDeathGrayTransition() {
+        this._deathGrayEffect.reset();
     }
 
     /** 播放一次镜头抖动 */
@@ -127,6 +143,12 @@ export class BattleCameraSystem extends BaseWindow {
 
         this._cameraNode = this.node;
         this._baseLocalPosition.set(this.node.position);
+        /** 玩家节点 */
+        const heroNode = this.node.parent;
+        if (heroNode === null) {
+            throw new Error('[BattleCameraSystem] 主相机缺少父节点，无法初始化镜头后效');
+        }
+        this._deathGrayEffect.init(heroNode);
     }
 
     /** 申请一个抖动效果实例 */
@@ -139,7 +161,7 @@ export class BattleCameraSystem extends BaseWindow {
     }
 
     /** 回收镜头效果 */
-    private recycleEffect(effectIndex: number, effect: BattleCameraEffect) {
+    private recycleEffect(effectIndex: number, effect: BattleCameraOffsetEffect) {
         this._effectList.splice(effectIndex, 1);
         effect.reset();
         if (effect instanceof BattleCameraShakeEffect) {
@@ -181,6 +203,7 @@ export class BattleCameraSystem extends BaseWindow {
     protected onDestroy(): void {
         app.notification.off(AppEventType.BATTLE_CAMERA_SHAKE_EVENT, this.onBattleCameraShakeEvent, this);
         this.clearAllEffects();
+        this._deathGrayEffect.destroy();
         this._cameraNode = null;
         super.onDestroy();
     }

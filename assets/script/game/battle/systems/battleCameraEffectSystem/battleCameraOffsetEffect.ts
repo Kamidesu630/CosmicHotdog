@@ -1,7 +1,7 @@
 import { Vec3 } from 'cc';
 
-/** 战斗镜头效果统一接口 */
-export interface BattleCameraEffect {
+/** 位移类镜头效果统一接口 */
+export interface BattleCameraOffsetEffect {
     /** 当前效果是否已经结束 */
     readonly isFinished: boolean;
 
