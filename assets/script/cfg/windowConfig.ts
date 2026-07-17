@@ -1,7 +1,7 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
-import { EntrySelectWindow } from "../game/battle/ui/entrySelectWindow";
+import { EntrySelectWindow } from "../game/battle/ui/EntrySelect/entrySelectWindow";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { BattlePrepWindow } from "../game/window/battlePrepWindow";
 import { GmWindow } from "../game/window/gmWindow";
