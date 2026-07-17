@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, Button, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
@@ -17,6 +17,15 @@ const { ccclass } = _decorator;
 
 @ccclass('EntrySelectWindow')
 export class EntrySelectWindow extends BaseWindow {
+    /** 单次开窗可刷新次数上限 */
+    private _refreshMaxCount: number = 99;
+
+    /** 当前剩余刷新次数 */
+    private _refreshRemainCount: number = 0;
+
+    /** 当前是否正在处理窗口异步流程 */
+    private _isProcessing: boolean = false;
+
     /** 池子模式 */
     public model: entryWindowModel = entryWindowModel.stats;
 
@@ -47,8 +56,10 @@ export class EntrySelectWindow extends BaseWindow {
     public initUI(data?: any): void {
         super.initUI();
         this.addListener(data);
+        this.resetWindowState();
         this.refreshTitle();
-        this.initializeWindow();
+        this.bindActionButtons();
+        void this.reloadCurrentCandidates();
     }
 
     public addListener(data: EntrySelectWindowInitData | number) {
@@ -97,11 +108,77 @@ export class EntrySelectWindow extends BaseWindow {
         }
     }
 
+    /** 重置窗口状态 */
+    private resetWindowState() {
+        this._refreshRemainCount = this._refreshMaxCount;
+        this._isProcessing = false;
+        this.clearAllCandidateData();
+    }
+
+    /** 绑定功能按钮 */
+    private bindActionButtons() {
+        this.bindClickEvent(this.views['btn_1'], this.onClickRefreshButton, true);
+        this.bindClickEvent(this.views['btn_2'], this.onClickTakeAllButton, true);
+        this.refreshActionButtonState();
+    }
+
     /** 刷新标题文本 */
     private refreshTitle() {
         /** 标题文本组件 */
         const titleLabel = this.views['title'].getComponent(Label);
         titleLabel.string = this._titleText;
+    }
+
+    /** 刷新功能按钮状态 */
+    private refreshActionButtonState() {
+        /** 刷新按钮节点 */
+        const refreshButtonNode = this.views['btn_1'];
+        /** 全领按钮节点 */
+        const takeAllButtonNode = this.views['btn_2'];
+        /** 刷新按钮组件 */
+        const refreshButton = refreshButtonNode.getComponent(Button);
+        /** 全领按钮组件 */
+        const takeAllButton = takeAllButtonNode.getComponent(Button);
+        /** 刷新按钮文本 */
+        const refreshLabel = refreshButtonNode.getChildByName('Label').getComponent(Label);
+
+        refreshLabel.string = `刷新(${this._refreshRemainCount})`;
+        refreshButton.interactable = !this._isProcessing && this._refreshRemainCount > 0;
+        takeAllButton.interactable = !this._isProcessing && this.hasDisplayedCandidate();
+    }
+
+    /** 判断当前是否存在展示中的候选 */
+    private hasDisplayedCandidate() {
+        if (this.model === entryWindowModel.stats) {
+            return this._statsEntryCandidateList.length > 0;
+        }
+        if (this.model === entryWindowModel.weapon) {
+            return this._weaponEntryCandidateList.length > 0;
+        }
+        if (this.model === entryWindowModel.mixing) {
+            return this._mixedEntryCandidateList.length > 0;
+        }
+        throw new Error(`[EntrySelectWindow] 未支持的窗口模式: mode=${this.model}`);
+    }
+
+    /** 刷新当前展示词条 */
+    private async reloadCurrentCandidates() {
+        if (this._isProcessing) {
+            return;
+        }
+
+        this._isProcessing = true;
+        this.refreshActionButtonState();
+        this.clearAllCandidateData();
+        this.clearDisplayedCandidateNode();
+
+        try {
+            await this.initializeWindow();
+        }
+        finally {
+            this._isProcessing = false;
+            this.refreshActionButtonState();
+        }
     }
 
     /** 初始化属性词条三选一 */
@@ -142,6 +219,12 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 选择使用属性词条候选 */
     public selectStatsEntryCandidate(candidateIndex: number) {
+        if (this._isProcessing) {
+            return;
+        }
+        this._isProcessing = true;
+        this.refreshActionButtonState();
+
         /** 安全下标 */
         const safeCandidateIndex = candidateIndex | 0;
         /** 目标候选词条 */
@@ -156,6 +239,12 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 选择使用武器词条候选 */
     public selectWeaponEntryCandidate(candidateIndex: number) {
+        if (this._isProcessing) {
+            return;
+        }
+        this._isProcessing = true;
+        this.refreshActionButtonState();
+
         /** 安全下标 */
         const safeCandidateIndex = candidateIndex | 0;
         /** 目标候选词条 */
@@ -181,6 +270,12 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 选择使用混合词条候选 */
     public selectMixedEntryCandidate(candidateIndex: number) {
+        if (this._isProcessing) {
+            return;
+        }
+        this._isProcessing = true;
+        this.refreshActionButtonState();
+
         /** 安全下标 */
         const safeCandidateIndex = candidateIndex | 0;
         /** 目标混合候选词条 */
@@ -222,6 +317,35 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
+    }
+
+    /** 点击刷新按钮 */
+    private onClickRefreshButton() {
+        if (this._isProcessing) {
+            return;
+        }
+        if (this._refreshRemainCount <= 0) {
+            return;
+        }
+
+        this._refreshRemainCount -= 1;
+        void this.reloadCurrentCandidates();
+    }
+
+    /** 点击全领按钮 */
+    private onClickTakeAllButton() {
+        if (this._isProcessing) {
+            return;
+        }
+        if (!this.hasDisplayedCandidate()) {
+            return;
+        }
+
+        this._isProcessing = true;
+        this.refreshActionButtonState();
+
+        this.applyAllDisplayedCandidateReward();
+        this.hidePopUpWindowAnimation();
     }
 
     /** 动态加载属性词条 */
@@ -329,6 +453,111 @@ export class EntrySelectWindow extends BaseWindow {
             throw new Error('[EntrySelectWindow] 当前英雄控制器脚本不存在');
         }
         return heroController;
+    }
+
+    /** 清空当前候选缓存 */
+    private clearAllCandidateData() {
+        this._statsEntryCandidateList.length = 0;
+        this._weaponEntryCandidateList.length = 0;
+        this._mixedEntryCandidateList.length = 0;
+    }
+
+    /** 清空当前展示节点 */
+    private clearDisplayedCandidateNode() {
+        this.views['root'].destroyAllChildren();
+    }
+
+    /** 应用当前展示的全部奖励 */
+    private applyAllDisplayedCandidateReward() {
+        if (this.model === entryWindowModel.stats) {
+            this.applyAllStatsEntryReward();
+            return;
+        }
+        if (this.model === entryWindowModel.weapon) {
+            this.applyAllWeaponEntryReward();
+            return;
+        }
+        if (this.model === entryWindowModel.mixing) {
+            this.applyAllMixedEntryReward();
+            return;
+        }
+        throw new Error(`[EntrySelectWindow] 未支持的窗口模式: mode=${this.model}`);
+    }
+
+    /** 应用当前全部属性词条奖励 */
+    private applyAllStatsEntryReward() {
+        /** 当前英雄属性脚本 */
+        const heroStats = this.getHeroStats();
+        for (let i = 0; i < this._statsEntryCandidateList.length; i++) {
+            /** 当前属性候选 */
+            const statsEntryCandidate = this._statsEntryCandidateList[i];
+            heroStats.applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+        }
+    }
+
+    /** 应用当前全部武器词条奖励 */
+    private applyAllWeaponEntryReward() {
+        /** 当前英雄属性脚本 */
+        const heroStats = this.getHeroStats();
+        for (let i = 0; i < this._weaponEntryCandidateList.length; i++) {
+            /** 当前武器候选 */
+            const weaponEntryCandidate = this._weaponEntryCandidateList[i];
+            if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+                heroStats.applyWeaponAdvanceReward(
+                    weaponEntryCandidate.sourceWeaponSkillId,
+                    weaponEntryCandidate.weaponEntryLevelRuntime,
+                );
+                continue;
+            }
+            heroStats.applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
+        }
+        this.getHeroController().refreshHeroSkillBySources();
+    }
+
+    /** 应用当前全部混合词条奖励 */
+    private applyAllMixedEntryReward() {
+        /** 当前英雄属性脚本 */
+        const heroStats = this.getHeroStats();
+        /** 是否包含武器奖励 */
+        let hasWeaponReward = false;
+
+        for (let i = 0; i < this._mixedEntryCandidateList.length; i++) {
+            /** 当前混合候选 */
+            const mixedEntryCandidate = this._mixedEntryCandidateList[i];
+            if (mixedEntryCandidate.type === MixedEntryCandidateType.stats) {
+                /** 当前属性候选 */
+                const statsEntryCandidate = mixedEntryCandidate.statsEntryCandidate;
+                if (statsEntryCandidate === null) {
+                    throw new Error(`[EntrySelectWindow] 混合属性词条候选不存在: candidateIndex=${i}`);
+                }
+                heroStats.applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+                continue;
+            }
+
+            if (mixedEntryCandidate.type === MixedEntryCandidateType.weapon) {
+                /** 当前武器候选 */
+                const weaponEntryCandidate = mixedEntryCandidate.weaponEntryCandidate;
+                if (weaponEntryCandidate === null) {
+                    throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${i}`);
+                }
+                hasWeaponReward = true;
+                if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+                    heroStats.applyWeaponAdvanceReward(
+                        weaponEntryCandidate.sourceWeaponSkillId,
+                        weaponEntryCandidate.weaponEntryLevelRuntime,
+                    );
+                    continue;
+                }
+                heroStats.applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
+                continue;
+            }
+
+            throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
+        }
+
+        if (hasWeaponReward) {
+            this.getHeroController().refreshHeroSkillBySources();
+        }
     }
 
     /** 解析武器词条展示预制体路径 */
