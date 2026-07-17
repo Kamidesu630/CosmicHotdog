@@ -140,7 +140,7 @@
     "configWaveInterval": 0.14,
     "configProjectileFlySpeed": 500,
     "configProjectileFlyDistance": 700,
-    "configProjectileHitRadius": 40,
+    "configProjectileHitRadius": 55,
     "configSnakeAmplitude": 10,
     "configSnakeWaveCount": 6,
     "configArriveThreshold": 20,
