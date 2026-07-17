@@ -1,0 +1,84 @@
+// Copyright (c) 2017-2020 Xiamen Yaji Software Co., Ltd.
+
+CCEffect %{
+  techniques:
+  - passes:
+    - vert: vs
+      frag: fs
+      pass: post-process
+      rasterizerState:
+        cullMode: none
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: false
+      properties:
+        color: {
+          value: [1.0, 1.0, 1.0, 1.0],
+          editor: { type: color }
+        }
+}%
+
+
+CCProgram vs %{
+
+  precision highp float;
+
+  #include <legacy/decode-standard>
+  #include <builtin/uniforms/cc-global>
+  #include <common/common-define>
+
+  out vec2 v_uv;
+
+  void main () {
+    StandardVertInput In;
+    CCDecode(In);
+    CC_HANDLE_GET_CLIP_FLIP(In.position.xy);
+    gl_Position = In.position;
+
+    v_uv = a_texCoord;
+  }
+
+}%
+
+
+CCProgram fs %{
+
+  precision highp float;
+
+  in vec2 v_uv;
+
+  uniform UBO {
+    vec4 inputViewPort;
+    vec4 color;
+  };
+
+  #pragma rate inputTexture pass
+  uniform sampler2D inputTexture;
+
+  layout(location = 0) out vec4 fragColor;
+
+  void main () {
+    fragColor = texture(inputTexture, v_uv);
+
+    // 按照人眼对 RGB 的亮度感知计算灰度值
+    float gray = dot(
+      fragColor.rgb,
+      vec3(0.299, 0.587, 0.114)
+    );
+
+    vec3 grayColor = vec3(gray);
+
+    // color.a 控制灰度强度：
+    // 0.0 = 完全保留原色
+    // 1.0 = 完全灰度
+    fragColor.rgb = mix(
+      fragColor.rgb,
+      grayColor,
+      clamp(color.a, 0.0, 1.0)
+    );
+  }
+
+}%

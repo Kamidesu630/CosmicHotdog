@@ -20,16 +20,19 @@
     "_children": [
       {
         "__id__": 2
+      },
+      {
+        "__id__": 6
       }
     ],
     "_active": true,
     "_components": [
       {
-        "__id__": 6
+        "__id__": 13
       }
     ],
     "_prefab": {
-      "__id__": 8
+      "__id__": 15
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -76,7 +79,7 @@
       }
     ],
     "_prefab": {
-      "__id__": 5
+      "__id__": 12
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -149,8 +152,10 @@
     "_screenScale": 1,
     "_visibility": 1073741825,
     "_targetTexture": null,
-    "_postProcess": null,
-    "_usePostProcess": false,
+    "_postProcess": {
+      "__id__": 5
+    },
+    "_usePostProcess": true,
     "_cameraType": -1,
     "_trackingType": 0,
     "_id": ""
@@ -158,6 +163,122 @@
   {
     "__type__": "cc.CompPrefabInfo",
     "fileId": "edQJEcx0VDBbkoYjtcK9QK"
+  },
+  {
+    "__type__": "cc.PostProcess",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 6
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 11
+    },
+    "global": false,
+    "_shadingScale": 1,
+    "enableShadingScaleInEditor": false,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "postProcess",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 5
+      },
+      {
+        "__id__": 7
+      }
+    ],
+    "_prefab": {
+      "__id__": 10
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 1073741824,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.BlitScreen",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 6
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 8
+    },
+    "_activeMaterials": [],
+    "_materials": [
+      {
+        "__id__": 9
+      }
+    ],
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "73NRcXZL9Ev49+BsnFHUN3"
+  },
+  {
+    "__type__": "cc.BlitScreenMaterial",
+    "_material": {
+      "__uuid__": "9bb5fa89-4de7-4fec-9536-b512f8253fad",
+      "__expectedType__": "cc.Material"
+    },
+    "enable": false
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "17fhd4LORJipzWCa6FVWqg",
+    "instance": null,
+    "targetOverrides": null,
+    "nestedPrefabInstanceRoots": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "7eWIDZ1A9AKaecU9GYKvlE"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -182,7 +303,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 7
+      "__id__": 14
     },
     "_contentSize": {
       "__type__": "cc.Size",

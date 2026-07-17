@@ -219,6 +219,12 @@
         }
       }
     },
-    "globalConfigKey": "defaultConfig"
+    "globalConfigKey": "defaultConfig",
+    "graphics": {
+      "custom-pipeline-post-process": true
+    }
+  },
+  "macroConfig": {
+    "CUSTOM_PIPELINE_NAME": "Custom"
   }
 }
