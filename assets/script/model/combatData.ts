@@ -382,4 +382,44 @@ export class CombatData{
         return this._heroDeathWorldPosition;
     }
 
+    /** 重置当前战斗运行时数据 */
+    public resetBattleRuntimeState() {
+        this._heroData = {
+            stats: null,
+            weapon: null,
+            skillController: null,
+            node: null,
+            effectNode: null,
+            effectMount: null,
+            currentSkillList: [],
+            currentSkillLevelMap: new Map(),
+        };
+        this._worldRoot = null;
+        this._commonBattleHUD = null;
+        this._battlePauseSystem = null;
+        this._enemySpawnSystems = null;
+        this._mapPathfindingSystems = null;
+        this._playerCollisionSystem = null;
+        this._unitRegistrySystem = null;
+        this._sorting2DSystem = null;
+        this._battleEffectSystem = null;
+        this._battleItemSystem = null;
+        this._battleSkillSystem = null;
+        this._battleCameraSystem = null;
+        this._dropRegistrySystem = null;
+        this._battleRemainTime = 0;
+        this._gameOverReason = GameOverReason.NONE;
+        this._resetGameOverWarningRequested = false;
+        this._respawnWorldPositionList = [];
+        this._bossSpawnWorldPosition.set(0, 0, 0);
+        this._isBossBattleTransitionPlaying = false;
+        this._bossArenaWorldPointList = [];
+        this._isBossArenaActive = false;
+        this._heroDeathWorldPosition.set(0, 0, 0);
+        this._heroLastMoveDirection.set(1, 0, 0);
+        this._skillAimDirection.set(0, 0, 0);
+        app.commonModel.battleElapsedSecond = 0;
+        app.commonModel.gameStatus = false;
+    }
+
 }

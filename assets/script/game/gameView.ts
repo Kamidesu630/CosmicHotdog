@@ -8,6 +8,9 @@ const { ccclass } = _decorator;
 
 @ccclass('GameView')
 export class GameView extends BaseView {
+    /** 战斗切换流程锁 */
+    private _isBattleTransitionRunning: boolean = false;
+
     public async initUI(data?: any): Promise<void> {
         await this.initHome();
         this.addListener();
@@ -25,7 +28,7 @@ export class GameView extends BaseView {
 
     /**初始化游戏*/
     private async initHome() {
-        this.clearChild();
+        await this.exitCurrentBattle();
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
     }
 
@@ -36,10 +39,8 @@ export class GameView extends BaseView {
         });
     }
 
-    /**启动正常游戏模式*/
-    public async startNormalGame() {
-        app.uiMgr.showLoadingGameWindow();
-
+    /** 创建并进入当前战斗 */
+    private async enterCurrentBattle() {
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/world/world',
             Prefab
@@ -54,14 +55,33 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
+    }
+
+    /** 启动正常游戏模式 */
+    public async startNormalGame() {
+        app.uiMgr.showLoadingGameWindow();
+        await this.enterCurrentBattle();
         app.uiMgr.completeLoadingGameWindow();
     }
 
     /** 重开当前战斗 */
     private async restartGame() {
-        app.combatData.battlePauseSystem.pause(BattlePauseReason.FLOW);
-        this.clearChild();
-        await this.startNormalGame();
+        if (this._isBattleTransitionRunning) {
+            return;
+        }
+
+        this._isBattleTransitionRunning = true;
+        app.uiMgr.showLoadingGameWindow();
+        try {
+            await this.exitCurrentBattle();
+            await this.enterCurrentBattle();
+            app.uiMgr.completeLoadingGameWindow();
+        } catch (error) {
+            app.uiMgr.hideLoadingGameWindow();
+            this._isBattleTransitionRunning = false;
+            throw error;
+        }
+        this._isBattleTransitionRunning = false;
     }
 
     /** 打开全局共享设置界面 */
@@ -90,5 +110,25 @@ export class GameView extends BaseView {
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         app.taskSystem.recordClearStageByCurrentMap();
         void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 退出当前战斗并等待旧系统销毁完成 */
+    private async exitCurrentBattle() {
+        const battlePauseSystem = app.combatData.battlePauseSystem;
+        if (battlePauseSystem !== null) {
+            battlePauseSystem.pause(BattlePauseReason.FLOW);
+        }
+        this.clearChild();
+        await this.waitForNodeDestroyFlush();
+        app.combatData.resetBattleRuntimeState();
+    }
+
+    /** 等待节点销毁在当前帧内完成 */
+    private waitForNodeDestroyFlush() {
+        return new Promise<void>((resolve) => {
+            this.scheduleOnce(() => {
+                resolve();
+            }, 0);
+        });
     }
 }
