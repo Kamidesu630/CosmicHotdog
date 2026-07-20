@@ -113,7 +113,10 @@ export class PrimaryBullet extends bulletBase {
 
     /** 执行 2D 直线飞行 */
     private _move(dt: number) {
-        const moveDistance = this.flySpeed * dt;
+        /** 本帧剩余可飞行距离 */
+        const remainDistance = this.flyDistance - this._travelDistance;
+        /** 本帧实际移动距离，避免最后一帧越过射程终点 */
+        const moveDistance = Math.min(this.flySpeed * dt, Math.max(0, remainDistance));
         this._travelDistance += moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
@@ -181,14 +184,13 @@ export class PrimaryBullet extends bulletBase {
             return;
         }
 
-        this._finishAtTargetPosition();
+        this._finishAtEndPoint();
     }
 
-    /** 到达目标地点后播放爆炸并回收 */
-    private _finishAtTargetPosition() {
+    /** 到达飞行终点后播放爆炸并回收 */
+    private _finishAtEndPoint() {
         this._isHit = true;
         this._isFlying = false;
-        this.node.setWorldPosition(this.targetWorldPosition);
         if (this.damageRange > 0) {
             this._hitTargetsInRange();
         }
