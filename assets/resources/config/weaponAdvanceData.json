@@ -13,7 +13,7 @@
       1
     ],
     "weight": [
-      100
+      500
     ],
     "skillId": 10006
   },
@@ -33,8 +33,26 @@
       1
     ],
     "weight": [
-      100
+      500
     ],
     "skillId": 10001
+  },
+  "3": {
+    "optionId": 10010,
+    "name": "跟你拼了",
+    "sourceWeaponId": 1010,
+    "requiredOptionIds": [
+      110
+    ],
+    "entryKey": "weapon_skill_10_adv",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_10",
+    "level": [
+      1
+    ],
+    "weight": [
+      500
+    ],
+    "skillId": 10010
   }
 }

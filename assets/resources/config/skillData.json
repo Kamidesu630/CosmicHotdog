@@ -102,5 +102,11 @@
     "name": "追踪魔爆炮",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/skill_adv"
+  },
+  "17": {
+    "skillId": 10010,
+    "name": "跟你拼了",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/orbitalCannon/prefab/skill_adv"
   }
 }
