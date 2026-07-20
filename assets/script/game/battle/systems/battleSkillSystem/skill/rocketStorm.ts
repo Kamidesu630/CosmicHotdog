@@ -263,8 +263,6 @@ export class RocketStorm extends BaseAutoSkillConfig {
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         /** 当前波次数 */
         const waveCount = this.buildWaveCount(
-            skillSource,
-            attributeStats,
             this.readLevelNumberConfigValue(this.configWaveCountByLevel, skillSource.skillLevel, 'waveCountByLevel'),
         );
         /** 当前单轮火箭数 */
@@ -548,17 +546,12 @@ export class RocketStorm extends BaseAutoSkillConfig {
     }
 
     /** 构建波次数量 */
-    private buildWaveCount(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-        waveCount: number,
-    ) {
-        void skillSource;
+    private buildWaveCount(waveCount: number) {
         const safeWaveCount = waveCount | 0;
         if (safeWaveCount <= 0) {
             throw new Error(`[RocketStorm] 波次数必须大于0: waveCount=${waveCount}`);
         }
-        return attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeWaveCount);
+        return safeWaveCount;
     }
 
     /** 构建波次间隔 */

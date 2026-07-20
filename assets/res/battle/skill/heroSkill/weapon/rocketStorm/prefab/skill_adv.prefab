@@ -113,7 +113,7 @@
       0
     ],
     "configDamageByLevel": [
-      65
+      10
     ],
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": true,

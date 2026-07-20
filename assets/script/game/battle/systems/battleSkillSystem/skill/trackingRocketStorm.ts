@@ -94,10 +94,10 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
     private _targetWorldPosition: Vec3 = new Vec3();
 
     /** 各导弹落点缓存 */
-    private _landingWorldPositionList: Vec3[] = [new Vec3(), new Vec3(), new Vec3()];
+    private _landingWorldPositionList: Vec3[] = [];
 
     /** 各导弹方向缓存 */
-    private _directionList: Vec3[] = [new Vec3(), new Vec3(), new Vec3()];
+    private _directionList: Vec3[] = [];
 
     /** 导弹初始偏转方向缓存 */
     private _spawnDirection: Vec3 = new Vec3();
@@ -194,6 +194,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
             throw new Error(`[TrackingRocketStorm] 施法者未注册到单位系统: skillId=${skillSource.skillId}`);
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        const projectileCount = this.buildProjectileCount(attributeStats);
         const effectList = this.buildEffectList(skillSource, attributeStats);
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
@@ -214,7 +215,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
         this.readProjectileSpawnWorldPosition(skillSource, this._projectileSpawnWorldPosition);
 
         const spawnTaskList: Promise<void>[] = [];
-        for (let projectileIndex = 0; projectileIndex < TRACKING_PROJECTILE_COUNT; projectileIndex++) {
+        for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
             spawnTaskList.push(this.spawnTrackingBullet(
                 skillSource,
                 effectList,
@@ -243,8 +244,8 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
         bulletNode.active = true;
         const randomAngle = Math.random() * FULL_CIRCLE_RADIAN + projectileIndex * 0.23;
         const randomRadius = Math.sqrt(Math.random()) * TRACKING_SPAWN_RADIUS;
-        const landingWorldPosition = this._landingWorldPositionList[projectileIndex];
-        const direction = this._directionList[projectileIndex];
+        const landingWorldPosition = this.getProjectileLandingWorldPosition(projectileIndex);
+        const direction = this.getProjectileDirection(projectileIndex);
         landingWorldPosition.set(
             this._targetWorldPosition.x + Math.cos(randomAngle) * randomRadius,
             this._targetWorldPosition.y + Math.sin(randomAngle) * randomRadius,
@@ -348,6 +349,34 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
             throw new Error(`[TrackingRocketStorm] 索敌范围必须大于0: range=${this.configSearchRange}`);
         }
         return this.configSearchRange;
+    }
+
+    /** 构建单波最终导弹数量 */
+    private buildProjectileCount(attributeStats: BattleAttributeStats) {
+        return attributeStats.buildSkillCountValue(
+            this.buildAttributeSkillPreview(),
+            TRACKING_PROJECTILE_COUNT,
+        );
+    }
+
+    /** 获取指定导弹的落点缓存 */
+    private getProjectileLandingWorldPosition(projectileIndex: number) {
+        let landingWorldPosition = this._landingWorldPositionList[projectileIndex];
+        if (landingWorldPosition === undefined) {
+            landingWorldPosition = new Vec3();
+            this._landingWorldPositionList.push(landingWorldPosition);
+        }
+        return landingWorldPosition;
+    }
+
+    /** 获取指定导弹的方向缓存 */
+    private getProjectileDirection(projectileIndex: number) {
+        let direction = this._directionList[projectileIndex];
+        if (direction === undefined) {
+            direction = new Vec3();
+            this._directionList.push(direction);
+        }
+        return direction;
     }
 
     /** 构建最终飞行距离 */
