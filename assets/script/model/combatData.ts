@@ -371,6 +371,17 @@ export class CombatData{
         return this._isBossArenaActive;
     }
 
+    /** 是否处于 GM 靶场模式 */
+    private _isTargetRangeActive: boolean = false;
+    /** 设置 GM 靶场模式状态 */
+    public set isTargetRangeActive(val: boolean) {
+        this._isTargetRangeActive = val;
+    }
+    /** 获取 GM 靶场模式状态 */
+    public get isTargetRangeActive(): boolean {
+        return this._isTargetRangeActive;
+    }
+
     /** 玩家死亡世界坐标 */
     private _heroDeathWorldPosition: Vec3 = new Vec3();
     /** 设置玩家死亡世界坐标 */
@@ -415,6 +426,7 @@ export class CombatData{
         this._isBossBattleTransitionPlaying = false;
         this._bossArenaWorldPointList = [];
         this._isBossArenaActive = false;
+        this._isTargetRangeActive = false;
         this._heroDeathWorldPosition.set(0, 0, 0);
         this._heroLastMoveDirection.set(1, 0, 0);
         this._skillAimDirection.set(0, 0, 0);

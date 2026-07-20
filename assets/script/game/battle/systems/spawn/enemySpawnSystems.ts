@@ -595,6 +595,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._hasTriggeredVictory = false;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
+        app.combatData.isTargetRangeActive = false;
 
         for (let i = 0; i < bossWaveRuntime.enemySpawnList.length; i++) {
             /** 当前 Boss 波次怪物配置 */
@@ -633,6 +634,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._hasTriggeredVictory = true;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
+        app.combatData.isTargetRangeActive = true;
         app.combatData.isBossArenaActive = false;
         app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
 

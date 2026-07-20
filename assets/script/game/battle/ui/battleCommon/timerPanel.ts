@@ -103,6 +103,10 @@ export class TimerPanel {
             this._hasTriggeredTimeOut = false;
         }
 
+        if (app.combatData.isTargetRangeActive) {
+            return;
+        }
+
         app.combatData.battleRemainTime -= dt;
         if (app.combatData.battleRemainTime <= 0) {
             app.combatData.battleRemainTime = 0;

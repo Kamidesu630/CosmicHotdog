@@ -92,6 +92,7 @@ export class MapInitSystems extends BaseWindow {
         this.cacheBossSpawnWorldPosition();
         this.cacheBossArenaWorldPointList();
         app.combatData.isBossArenaActive = false;
+        app.combatData.isTargetRangeActive = false;
 
         this.initSorting2DSystem();
         this.initUnitRegistrySystem();
