@@ -1474,15 +1474,15 @@
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 3,
-    "_fillType": 1,
+    "_fillType": 2,
     "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
-      "x": 0,
-      "y": 0
+      "x": 0.5,
+      "y": 0.5
     },
-    "_fillStart": 0,
-    "_fillRange": 0.3,
+    "_fillStart": 0.25,
+    "_fillRange": 0.7,
     "_isTrimmedMode": true,
     "_useGrayscale": false,
     "_atlas": null,
