@@ -68,33 +68,39 @@
     "skillPath": "heroSkill/weapon/runeStrike/prefab/skill"
   },
   "11": {
-    "skillId": 10006,
-    "name": "符文穿透",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/weapon/runeStrike/prefab/skill_adv"
-  },
-  "12": {
     "skillId": 1007,
     "name": "火弓",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/fireBow/prefab/skill"
   },
-  "13": {
+  "12": {
     "skillId": 1008,
     "name": "冰甲",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/iceArmor/prefab/skill"
   },
-  "14": {
+  "13": {
     "skillId": 1009,
     "name": "回旋镖",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/skill"
   },
-  "15": {
+  "14": {
     "skillId": 1010,
     "name": "跟你爆了",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/skill"
+  },
+  "15": {
+    "skillId": 10006,
+    "name": "符文穿透",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/runeStrike/prefab/skill_adv"
+  },
+  "16": {
+    "skillId": 10001,
+    "name": "追踪魔爆炮",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/rocketStorm/prefab/skill_adv"
   }
 }
