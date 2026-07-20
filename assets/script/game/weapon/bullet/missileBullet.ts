@@ -37,7 +37,7 @@ export class MissileBullet extends bulletBase {
     private _arriveThreshold: number = 20;
 
     /** 导弹每秒最大转向角速度 */
-    private _turnSpeed: number = 540;
+    private _turnSpeed: number = 720;
 
     constructor() {
         super();
