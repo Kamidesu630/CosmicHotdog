@@ -10,6 +10,9 @@ export interface BattleAttributeEntryValueProvider {
     getOutGameEntryLevelValue(entryId: number): number;
 }
 
+/** 冷却缩减百分比上限 */
+const MAX_COOLDOWN_REDUCE_PERCENT = 99;
+
 /** 战斗属性结算器 */
 export class BattleAttributeResolver {
     /** 按百分比计算浮点型最终值 */
@@ -84,9 +87,13 @@ export class BattleAttributeResolver {
         const reducePercent = isAffectedByEntry
             ? provider.getEntryEffectValue(entryId, 'addCooldownReducePct') + provider.getOutGameEntryEffectValue(entryId, 'addCooldownReducePct')
             : provider.getOutGameEntryEffectValue(entryId, 'addCooldownReducePct');
-        return targetValue
+        /** 当前最终冷却时间 */
+        const finalCooldown = targetValue
             - reduceValue
             - targetValue * reducePercent / 100;
+        /** 最小冷却时间，保证冷却缩减最高为 99% */
+        const minimumCooldown = targetValue * (100 - MAX_COOLDOWN_REDUCE_PERCENT) / 100;
+        return Math.max(minimumCooldown, finalCooldown);
     }
 
     /** 解析数量叠加型技能数值 */

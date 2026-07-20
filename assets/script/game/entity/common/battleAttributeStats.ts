@@ -7,6 +7,9 @@ import type { BattleAttributeEntryValueProvider } from './battleAttributeResolve
 
 const { ccclass } = _decorator;
 
+/** 冷却缩减百分比上限 */
+const MAX_COOLDOWN_REDUCE_PERCENT = 99;
+
 /** 临时属性效果汇总值 */
 export interface TimedAttributeModifiers {
     /** 经验固定加成 */
@@ -569,13 +572,13 @@ export abstract class BattleAttributeStats extends BaseWindow {
             if (isAffectedByEntry) {
                 finalCooldown = this.buildEntryOnlyCooldownScaleValue(finalCooldown, 8);
             }
-            return Math.max(0, finalCooldown);
+            return this._applyCooldownReduceLimit(baseCooldown, finalCooldown);
         }
         const finalCooldown = baseCooldown
             - this._coolDownReduce
             - this._timedEffectModifiers.coolDownReduceAddValue
             - baseCooldown * (this._coolDownReducePercent + this._timedEffectModifiers.coolDownReduceAddPercent) / 100;
-        return Math.max(0, finalCooldown);
+        return this._applyCooldownReduceLimit(baseCooldown, finalCooldown);
     }
 
     /** 计算技能最终暴击率，按局外基础池与局内词条分层结算 */
@@ -1091,6 +1094,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
         return baseCooldown
             - reduceValue
             - baseCooldown * reducePercent / 100;
+    }
+
+    /** 应用冷却缩减上限，保留基础冷却的最小 1% */
+    protected _applyCooldownReduceLimit(baseCooldown: number, finalCooldown: number) {
+        const minimumCooldown = baseCooldown * (100 - MAX_COOLDOWN_REDUCE_PERCENT) / 100;
+        return Math.max(minimumCooldown, finalCooldown);
     }
 
     /** 计算排除局内词条后的数量型最终值 */
