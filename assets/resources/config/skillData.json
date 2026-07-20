@@ -19,7 +19,9 @@
     "skillId": 103,
     "name": "杀戮加速",
     "skillBundle": "skill",
-    "skillPath": "heroSkill/hero/killingSpree/prefab/skill"
+    "skillPath": "heroSkill/hero/killingSpree/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_test"
   },
   "4": {
     "skillId": 104,

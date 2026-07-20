@@ -634,6 +634,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
         app.combatData.isBossArenaActive = false;
+        app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
 
         /** 靶场 Boss 出生点 */
         const bossSpawnWorldPosition = app.combatData.bossSpawnWorldPosition.clone();
@@ -651,6 +652,7 @@ export class EnemySpawnSystems extends BaseWindow {
             },
         );
         await app.combatData.commonBattleHUD.playBossBattleTransition(bossNode);
+        await app.combatData.commonBattleHUD.startTargetRangeDpsTracking();
         return true;
     }
 

@@ -70,7 +70,19 @@ export class BattleEffect {
         const attributeStats = this.getAttributeStats(targetNode);
         const baseDamage = this.resolveDamageBaseValue(effectRuntime.value, context);
         const damageResult = this.buildDamageResult(baseDamage, context);
-        attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical);
+        const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical);
+        this.reportSkillDamageStatistic(context, finalDamage);
+    }
+
+    /** 上报技能伤害统计 */
+    private reportSkillDamageStatistic(context: EffectApplyContext, finalDamage: number) {
+        if (context.sourceType !== 'skill') {
+            return;
+        }
+        if (app.combatData.commonBattleHUD === null) {
+            return;
+        }
+        app.combatData.commonBattleHUD.reportTargetRangeSkillDamage(context.sourceId, finalDamage);
     }
 
     /** 解析本次效果最终基础伤害 */

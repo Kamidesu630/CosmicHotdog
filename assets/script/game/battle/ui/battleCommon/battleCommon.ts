@@ -16,6 +16,7 @@ import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
 import { HudProgressBar } from './hudProgressBar';
 import { BossHpBar } from './bossHpBar';
 import { BossBattleTransition } from './bossBattleTransition';
+import { BattleDpsPanel } from './battleDpsPanel';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
@@ -76,6 +77,9 @@ export class BattleCommon extends BaseWindow {
     /** Boss 战警戒线节点列表 */
     private _bossArenaWarningNodeList: Node[] = [];
 
+    /** 靶场 DPS 面板脚本 */
+    private _battleDpsPanel: BattleDpsPanel = null;
+
     /** 经验粒子最小触发间隔毫秒 */
     private _expParticleMinIntervalMs: number = 100;
 
@@ -102,6 +106,7 @@ export class BattleCommon extends BaseWindow {
         this.views['topCommonBar'] = null;
         this.views['effectParent'] = null;
         this.views['black'] = null;
+        this.views['dps'] = null;
 
         this.views['Button'] = null;
     }
@@ -112,9 +117,21 @@ export class BattleCommon extends BaseWindow {
         this._expPanel = new ExpPanel(this.views['exp']);
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
+        this.initBattleDpsPanel();
         this.initGuideArrowSystem();
         this.initBossBattleTransition();
         this.addListener();
+    }
+
+    /** 初始化靶场 DPS 面板 */
+    private initBattleDpsPanel() {
+        const dpsNode = this.views['dps'];
+        let battleDpsPanel = dpsNode.getComponent(BattleDpsPanel);
+        if (battleDpsPanel === null) {
+            battleDpsPanel = dpsNode.addComponent(BattleDpsPanel);
+        }
+        battleDpsPanel.initUI();
+        this._battleDpsPanel = battleDpsPanel;
     }
 
     /** 初始化引导箭头系统 */
@@ -218,6 +235,7 @@ export class BattleCommon extends BaseWindow {
         this._skillPanel.init();
         this.refreshEntryStatusIconList();
         void this.refreshWeaponIconList();
+        void this.refreshTargetRangeDpsSkillList();
     }
 
     /** 更新金币 */
@@ -245,6 +263,7 @@ export class BattleCommon extends BaseWindow {
         }
         this._skillPanel.refreshHeroSkillDisplay();
         void this.refreshWeaponIconList();
+        void this.refreshTargetRangeDpsSkillList();
     }
 
     protected onDestroy(): void {
@@ -263,6 +282,7 @@ export class BattleCommon extends BaseWindow {
         app.combatData.isBossArenaActive = false;
         this._bossArenaWarningNodeList.length = 0;
         this.clearAllBossHpBar(true);
+        this._battleDpsPanel.hidePanel();
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -550,6 +570,26 @@ export class BattleCommon extends BaseWindow {
         }
         await this.showBossHp(bossRuntime.stats as UnitStats);
         app.combatData.isBossArenaActive = true;
+    }
+
+    /** 显示靶场 DPS 节点 */
+    public showTargetRangeDpsPanel() {
+        this._battleDpsPanel.showForTargetRange();
+    }
+
+    /** 开始靶场 DPS 统计 */
+    public async startTargetRangeDpsTracking() {
+        await this._battleDpsPanel.startTracking();
+    }
+
+    /** 刷新靶场技能统计列表 */
+    private async refreshTargetRangeDpsSkillList() {
+        await this._battleDpsPanel.refreshSkillStatisticsList();
+    }
+
+    /** 上报单个技能伤害统计 */
+    public reportTargetRangeSkillDamage(skillId: number, damage: number) {
+        this._battleDpsPanel.recordSkillDamage(skillId, damage);
     }
 
     /** 显示 Boss 战警戒线 */
