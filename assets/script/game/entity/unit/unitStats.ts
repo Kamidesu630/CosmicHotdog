@@ -77,7 +77,6 @@ export class UnitStats extends BattleAttributeStats {
         this._basePickupRadius = this.readUnitOptionalNumber('pickupRadius', 0);
         this._resetBattleAttributeState();
         this._currentHealth = this.maxHealth;
-        this.showBossHpBarOnSpawn();
     }
 
     /** 受到伤害 */
@@ -181,14 +180,6 @@ export class UnitStats extends BattleAttributeStats {
 
         this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
         this.hpUiNode.script.updateHideTime();
-    }
-
-    /** Boss 出生后立即显示顶部血条 */
-    private showBossHpBarOnSpawn() {
-        if (!this.isBossUnit()) {
-            return;
-        }
-        void app.combatData.commonBattleHUD.showBossHp(this);
     }
 
     /** 取消当前节点上仍在执行的敌方技能 */

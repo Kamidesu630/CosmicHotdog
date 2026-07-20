@@ -543,6 +543,12 @@ export class BattleCommon extends BaseWindow {
     public async playBossBattleTransition(bossNode: Node) {
         await this.showBossArenaWarning();
         await this._bossBattleTransition.playTransition(bossNode);
+        /** 转场结束后再显示 Boss 顶部血条 */
+        const bossRuntime = app.combatData.unitRegistrySystem.getUnitByNode(bossNode);
+        if (bossRuntime === null) {
+            throw new Error('[BattleCommon] Boss 战转场结束后未找到 Boss 运行时，无法显示血条');
+        }
+        await this.showBossHp(bossRuntime.stats as UnitStats);
         app.combatData.isBossArenaActive = true;
     }
 

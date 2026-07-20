@@ -1,0 +1,27 @@
+
+boss-Hp-KL.png
+size: 90,90
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+g1
+  rotate: false
+  xy: 57, 58
+  size: 31, 30
+  orig: 53, 48
+  offset: 10, 8
+  index: -1
+t1
+  rotate: false
+  xy: 2, 40
+  size: 53, 48
+  orig: 53, 48
+  offset: 0, 0
+  index: -1
+t2
+  rotate: false
+  xy: 57, 41
+  size: 31, 15
+  orig: 31, 15
+  offset: 0, 0
+  index: -1
