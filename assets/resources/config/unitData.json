@@ -15,6 +15,7 @@
     "health": 100,
     "size": 25,
     "dropPoolId": 1,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
     "animation": true
@@ -35,6 +36,7 @@
     "health": 75,
     "size": 25,
     "dropPoolId": 1,
+    "experienceDropMultiplier": 1,
     "useBulletId": 1,
     "bulletNum": 1,
     "angle": 12,
@@ -57,6 +59,7 @@
     "health": 100000,
     "size": 25,
     "dropPoolId": 1,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": false,
     "timelineTable": "bossTimeData",
@@ -78,6 +81,7 @@
     "health": 500,
     "size": 25,
     "dropPoolId": 2,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": false,
     "animation": true
@@ -98,6 +102,7 @@
     "health": 5000,
     "size": 25,
     "dropPoolId": 3,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
       1
@@ -121,6 +126,7 @@
     "health": 5000,
     "size": 25,
     "dropPoolId": 3,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
       6
@@ -144,6 +150,7 @@
     "health": 5000,
     "size": 25,
     "dropPoolId": 3,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
       3
@@ -167,6 +174,7 @@
     "health": 5000,
     "size": 25,
     "dropPoolId": 3,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
       4
@@ -190,6 +198,7 @@
     "health": 5000,
     "size": 25,
     "dropPoolId": 3,
+    "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
       5

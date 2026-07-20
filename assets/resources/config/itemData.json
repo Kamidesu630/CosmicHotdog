@@ -55,5 +55,24 @@
     ],
     "quality": 1,
     "stackLimit": 999999
+  },
+  "4": {
+    "itemId": 504,
+    "key": "bigExp",
+    "name": "大经验",
+    "bundle": "common",
+    "itemPath": "item/icon_common_item_bigExp",
+    "itemType": "exp",
+    "effectId": [
+      2
+    ],
+    "effectValue": [
+      10
+    ],
+    "effectDuration": [
+      0
+    ],
+    "quality": 1,
+    "stackLimit": 999999
   }
 }

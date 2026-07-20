@@ -261,6 +261,7 @@ export class GmWindow extends BaseWindow {
                 spawnWorldPosition: heroWorldPosition.clone(),
                 targetWorldPosition: targetWorldPosition,
                 spawnDelaySec: i * 0.03,
+                experienceMultiplier: 1,
             };
             spawnTaskList.push(
                 app.objectPoolManager.spawnAndInit(

@@ -22,6 +22,8 @@ export interface DropItemInitData {
     targetWorldPosition: Vec3;
     /** 出生延迟 */
     spawnDelaySec: number;
+    /** 经验拾取倍率 */
+    experienceMultiplier: number;
 }
 
 @ccclass('DropItem')
@@ -34,6 +36,9 @@ export class DropItem extends BaseWindow {
 
     /** 物品数量 */
     private _count: number = 0;
+
+    /** 经验拾取倍率 */
+    private _experienceMultiplier: number = 1;
 
     /** 对象池键名 */
     private _poolKey: string = DROP_ITEM_POOL_KEY;
@@ -105,6 +110,11 @@ export class DropItem extends BaseWindow {
         this._dropId = dropId;
     }
 
+    /** 获取经验拾取倍率 */
+    public get experienceMultiplier() {
+        return this._experienceMultiplier;
+    }
+
     /** 播放被拾取动画 */
     public playPickupAnimation(heroNode: Node, finishCallback: () => void) {
         Tween.stopAllByTarget(this.node);
@@ -122,6 +132,10 @@ export class DropItem extends BaseWindow {
     private initDropData(initData: DropItemInitData) {
         this._itemId = initData.itemId | 0;
         this._count = initData.count | 0;
+        if (!Number.isFinite(initData.experienceMultiplier) || initData.experienceMultiplier <= 0) {
+            throw new Error(`[DropItem] 经验拾取倍率非法: itemId=${this._itemId}, multiplier=${initData.experienceMultiplier}`);
+        }
+        this._experienceMultiplier = initData.experienceMultiplier;
         this._spawnWorldPosition.set(initData.spawnWorldPosition);
         this._targetWorldPosition.set(initData.targetWorldPosition);
 
@@ -195,6 +209,7 @@ export class DropItem extends BaseWindow {
         this._dropId = 0;
         this._itemId = 0;
         this._count = 0;
+        this._experienceMultiplier = 1;
         this._poolKey = DROP_ITEM_POOL_KEY;
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);

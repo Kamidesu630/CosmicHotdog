@@ -37,6 +37,8 @@ export interface UnitInitData {
     brainTypeOverride?: string;
     /** 是否允许复活时被秒杀 */
     canBeExecuted?: boolean;
+    /** 经验掉落倍率 */
+    experienceDropMultiplier: number;
     /** GM 靶场锁血 */
     gmLockHp?: boolean;
     /** 是否不参与主关卡胜利判定 */

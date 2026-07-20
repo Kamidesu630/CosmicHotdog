@@ -26,12 +26,14 @@ export class BattleItemSystem extends BaseWindow {
         itemId: number,
         /** 生效目标节点 */
         targetNode: Node,
+        /** 经验拾取倍率 */
+        experienceMultiplier: number = 1,
     ) {
         await app.itemRuntimeData.ensureInitialized();
 
         /** 目标物品运行时数据 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
-        this.applyItemRuntime(itemRuntime, targetNode);
+        this.applyItemRuntime(itemRuntime, targetNode, experienceMultiplier);
     }
 
     /**
@@ -46,12 +48,18 @@ export class BattleItemSystem extends BaseWindow {
         itemRuntime: ItemRuntime,
         /** 生效目标节点 */
         targetNode: Node,
+        /** 经验拾取倍率 */
+        experienceMultiplier: number = 1,
     ) {
+        if (!Number.isFinite(experienceMultiplier) || experienceMultiplier <= 0) {
+            throw new Error(`[BattleItemSystem] 经验拾取倍率非法: itemId=${itemRuntime.itemId}, multiplier=${experienceMultiplier}`);
+        }
         /** 物品效果执行上下文 */
         const context: EffectApplyContext = {
             sourceType: 'item',
             sourceId: itemRuntime.itemId,
             casterNode: targetNode,
+            itemExperienceMultiplier: experienceMultiplier,
         };
         app.combatData.battleEffectSystem.applyEffectList(itemRuntime.effectList, context, targetNode);
     }

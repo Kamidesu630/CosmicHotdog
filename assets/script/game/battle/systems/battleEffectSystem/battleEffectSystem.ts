@@ -18,6 +18,7 @@ export interface EffectApplyContext {
     sourceId: number;
     casterNode: Node;
     damageValueOverride?: unknown;
+    itemExperienceMultiplier?: number;
 }
 
 /** 持续效果实例 */
@@ -129,7 +130,7 @@ export class BattleEffectSystem extends BaseWindow {
                 this.battleEffect.applyAddGold(effectRuntime);
                 return;
             case 'addExp':
-                this.battleEffect.applyAddExp(effectRuntime, targetNode);
+                this.battleEffect.applyAddExp(effectRuntime, targetNode, context);
                 return;
             case 'addHeal':
                 this.battleEffect.applyAreaHeal(effectRuntime, targetNode);

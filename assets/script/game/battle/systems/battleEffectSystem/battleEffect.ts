@@ -12,6 +12,7 @@ export interface EffectApplyContext {
     sourceId: number;
     casterNode: Node;
     damageValueOverride?: unknown;
+    itemExperienceMultiplier?: number;
 }
 
 @ccclass('BattleEffect')
@@ -47,9 +48,12 @@ export class BattleEffect {
     }
 
     /** 执行加经验效果 */
-    public applyAddExp(effectRuntime: EffectRuntime, targetNode: Node) {
+    public applyAddExp(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
         const heroStats = this.getHeroStats(targetNode);
-        heroStats.updateExperience(effectRuntime.value);
+        const experienceMultiplier = context.itemExperienceMultiplier === undefined
+            ? 1
+            : context.itemExperienceMultiplier;
+        heroStats.updateExperience(effectRuntime.value * experienceMultiplier);
     }
 
     /** 执行回血效果 */

@@ -41,6 +41,9 @@ export class UnitStats extends BattleAttributeStats {
     /** 最后一次伤害来源节点 */
     private _lastDamageCasterNode: Node = null;
 
+    /** 本次死亡经验掉落倍率 */
+    private _deathExperienceDropMultiplier: number = 1;
+
     /** 动画组件 */
     private _animation:Animation = null;
 
@@ -63,6 +66,7 @@ export class UnitStats extends BattleAttributeStats {
         this._isDead = false;
         this.hpUiNode = null;
         this._lastDamageCasterNode = null;
+        this._deathExperienceDropMultiplier = 1;
         const baseMultiplier = this.readBaseMultiplier();
         this._baseSpeed = this.readUnitNumber('speed');
         this._baseMaxHealth = this.readUnitNumber('health') * baseMultiplier;
@@ -108,7 +112,18 @@ export class UnitStats extends BattleAttributeStats {
     /** 重置状态 */
     public resetStats() {
         this._isDead = false;
+        this._deathExperienceDropMultiplier = 1;
         this.currentHp = this.maxHealth;
+    }
+
+    /** 按技能效果处决当前单位 */
+    public executeBySkill(casterNode: Node, experienceDropMultiplier: number) {
+        if (!Number.isFinite(experienceDropMultiplier) || experienceDropMultiplier <= 0) {
+            throw new Error(`[UnitStats] 技能处决经验倍率非法: unit=${this.unitController.unitData.name}, multiplier=${experienceDropMultiplier}`);
+        }
+        this._lastDamageCasterNode = casterNode;
+        this._deathExperienceDropMultiplier = experienceDropMultiplier;
+        this.currentHp = 0;
     }
 
     /** 获取追击范围 */
@@ -215,6 +230,13 @@ export class UnitStats extends BattleAttributeStats {
         if (dropResultList.length <= 0) {
             return;
         }
+        /** 当前单位经验掉落倍率 */
+        const unitExperienceDropMultiplier = this.readExperienceDropMultiplier();
+        /** 本次死亡最终经验掉落倍率 */
+        const finalExperienceDropMultiplier = unitExperienceDropMultiplier * this._deathExperienceDropMultiplier;
+        if (!Number.isFinite(finalExperienceDropMultiplier) || finalExperienceDropMultiplier <= 0) {
+            throw new Error(`[UnitStats] 最终经验掉落倍率非法: unit=${this.unitController.unitData.name}, multiplier=${finalExperienceDropMultiplier}`);
+        }
 
         this.node.getWorldPosition(this._dropSpawnWorldPosition);
         /** 掉落生成任务列表 */
@@ -231,6 +253,7 @@ export class UnitStats extends BattleAttributeStats {
                 spawnWorldPosition: this._dropSpawnWorldPosition.clone(),
                 targetWorldPosition: targetWorldPosition,
                 spawnDelaySec: i * 0.03,
+                experienceMultiplier: finalExperienceDropMultiplier,
             };
             spawnTaskList.push(
                 app.objectPoolManager.spawnAndInit(
@@ -241,6 +264,15 @@ export class UnitStats extends BattleAttributeStats {
                 )
             );
         }
+    }
+
+    /** 读取当前单位经验掉落倍率 */
+    private readExperienceDropMultiplier() {
+        const multiplier = Number(this.unitController.unitData.experienceDropMultiplier);
+        if (!Number.isFinite(multiplier) || multiplier <= 0) {
+            throw new Error(`[UnitStats] 单位经验掉落倍率非法: unit=${this.unitController.unitData.name}, multiplier=${this.unitController.unitData.experienceDropMultiplier}`);
+        }
+        return multiplier;
     }
 
     /** 构建死亡掉落结果列表 */

@@ -6,7 +6,9 @@ import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../../entity/hero/heroStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
-import { BattleUnitRuntime } from '../../unitRegistrySystem';
+import { BattleUnitRuntime, BattleUnitType } from '../../unitRegistrySystem';
+import type { UnitController } from '../../../../entity/unit/unitController';
+import type { UnitStats } from '../../../../entity/unit/unitStats';
 import {
     BattleSkillCastResult,
     BattleSkillPrefabConfigPreview,
@@ -40,6 +42,9 @@ const ORBITAL_CANNON_SHAKE_FREQUENCY = 20;
 /** 经验词条编号 */
 const ORBITAL_CANNON_EXP_GAIN_ENTRY_ID = 110;
 
+/** 进化轨道炮技能编号 */
+const ADVANCED_ORBITAL_CANNON_SKILL_ID = 10010;
+
 /** 轨道炮技能脚本 */
 @ccclass('OrbitalCannon')
 export class OrbitalCannon extends BaseAutoSkillConfig {
@@ -66,6 +71,14 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
         tooltip: '本局累计获得经验总数转成额外伤害的比例，0.1 表示取累计经验的 10% 叠加到技能伤害',
     })
     public configExperienceBonusDamageRatio: number = 0.1;
+
+    /** 进化普通怪经验掉落倍率 */
+    @property({
+        type: CCFloat,
+        displayName: '进化经验掉落倍率',
+        tooltip: '进化轨道炮秒杀普通怪物后，其经验掉落拾取时的倍率',
+    })
+    public configAdvancedExperienceDropMultiplier: number = 1.5;
 
     /** 自动施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -387,6 +400,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
                 autoRecycleOnFinished: true,
                 onDamageCallback: () => {
                     this.playExplosionCameraShake();
+                    this.executeGlobalNormalEnemy(skillSource);
                     this.applyExplosionDamage(
                         skillSource,
                         impactCenterWorldPosition,
@@ -408,6 +422,33 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
             throw new Error(`[OrbitalCannon] 爆炸特效缺少 EffectPlayAnim 组件: node=${effectNode.name}`);
         }
         effectPlayAnim.playAnimation();
+    }
+
+    /** 进化轨道炮处决全图普通怪物 */
+    private executeGlobalNormalEnemy(skillSource: BattleSkillSourceRuntime) {
+        if (skillSource.skillId !== ADVANCED_ORBITAL_CANNON_SKILL_ID) {
+            return;
+        }
+        const experienceDropMultiplier = this.readAdvancedExperienceDropMultiplier();
+        const enemyRuntimeList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        for (let i = 0; i < enemyRuntimeList.length; i++) {
+            const enemyRuntime = enemyRuntimeList[i];
+            const unitController = enemyRuntime.controller as UnitController;
+            if (unitController.unitType !== 'enemy') {
+                continue;
+            }
+            const unitStats = enemyRuntime.stats as UnitStats;
+            unitStats.executeBySkill(skillSource.casterNode, experienceDropMultiplier);
+        }
+    }
+
+    /** 读取进化普通怪经验掉落倍率 */
+    private readAdvancedExperienceDropMultiplier() {
+        const multiplier = this.configAdvancedExperienceDropMultiplier;
+        if (!Number.isFinite(multiplier) || multiplier <= 0) {
+            throw new Error(`[OrbitalCannon] 进化经验掉落倍率非法: multiplier=${multiplier}`);
+        }
+        return multiplier;
     }
 
     /** 确保爆炸特效对象池已注册 */

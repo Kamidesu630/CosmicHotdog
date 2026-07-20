@@ -18,6 +18,8 @@ export interface DropRuntime {
     itemId: number;
     /** 物品数量 */
     count: number;
+    /** 经验拾取倍率 */
+    experienceMultiplier: number;
     /** 掉落节点 */
     node: Node;
     /** 掉落脚本 */
@@ -121,6 +123,7 @@ export class DropRegistrySystem extends BaseWindow {
             dropId: dropId,
             itemId: itemId,
             count: count,
+            experienceMultiplier: dropItem.experienceMultiplier,
             node: node,
             dropItem: dropItem,
             worldPosition: worldPosition,
@@ -232,7 +235,7 @@ export class DropRegistrySystem extends BaseWindow {
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this._heroWorldPosition);
         runtime.dropItem.playPickupAnimation(heroNode, () => {
             for (let i = 0; i < runtime.count; i++) {
-                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode);
+                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
             }
             runtime.dropItem.recycleSelf();
         });
@@ -272,7 +275,7 @@ export class DropRegistrySystem extends BaseWindow {
         this.playHudProxyFlightAnimation(hudProxyNode, () => {
             app.combatData.commonBattleHUD.playExpArriveEffect();
             for (let i = 0; i < runtime.count; i++) {
-                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode);
+                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
             }
             app.objectPoolManager.recycle(DROP_ITEM_HUD_POOL_KEY, hudProxyNode);
         });
