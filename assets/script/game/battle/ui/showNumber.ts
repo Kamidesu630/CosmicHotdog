@@ -21,13 +21,28 @@ export class ShowNumber extends BaseWindow {
     private _normalColor: Color = new Color(255, 255, 255, 255);
 
     /** 暴击伤害颜色 */
-    private _criticalColor: Color = new Color(255, 58, 58, 255);
+    private _criticalColor: Color = new Color(255, 65, 65, 255);
+
+    /** 普通伤害描边颜色 */
+    private _normalOutlineColor: Color = new Color(0, 0, 0, 255);
+
+    /** 暴击伤害描边颜色 */
+    private _criticalOutlineColor: Color = new Color(255, 255, 255, 255);
+
+    /** 普通伤害字体大小 */
+    private _normalFontSize: number = 40;
+
+    /** 暴击伤害字体大小 */
+    private _criticalFontSize: number = 55;
 
     /** 根节点透明度组件 */
     private _uiOpacity: UIOpacity = null;
 
     /** 根节点文本组件 */
     private _label: Label = null;
+
+    /** 暴击标识图片节点 */
+    private _criticalImage: Node = null;
 
     /** 起始随机偏移范围 X */
     private _startRandomOffsetX: number = 24;
@@ -54,13 +69,13 @@ export class ShowNumber extends BaseWindow {
     private _fallOffsetMaxY: number = 45;
 
     /** 上跳时长 */
-    private _jumpDuration: number = 0.18;
+    private _jumpDuration: number = 0.10;
 
     /** 下落时长 */
-    private _fallDuration: number = 0.45;
+    private _fallDuration: number = 0.65;
 
     /** 渐隐延迟 */
-    private _fadeDelay: number = 0.2;
+    private _fadeDelay: number = 0.3;
 
     constructor(){
         super();
@@ -97,7 +112,10 @@ export class ShowNumber extends BaseWindow {
         this._ensureComponentCache();
         this._uiOpacity.opacity = 255;
         this._label.string = data.text;
+        this._label.fontSize = data.isCritical ? this._criticalFontSize : this._normalFontSize;
         this._label.color = data.isCritical ? this._criticalColor : this._normalColor;
+        this._label.outlineColor = data.isCritical ? this._criticalOutlineColor : this._normalOutlineColor;
+        this._criticalImage.active = data.isCritical;
         this.addListener();
     }
     
@@ -114,6 +132,9 @@ export class ShowNumber extends BaseWindow {
     private _ensureComponentCache() {
         if (this._label === null) {
             this._label = this.node.getComponent(Label);
+        }
+        if (this._criticalImage === null) {
+            this._criticalImage = this.node.getChildByName('img');
         }
         if (this._uiOpacity === null) {
             const cachedOpacity = this.node.getComponent(UIOpacity);
