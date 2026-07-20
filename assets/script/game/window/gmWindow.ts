@@ -78,6 +78,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_3'), this.onClickShowItemConsole);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_1'), this.onClickLevelUpOnce);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_2'), this.onClickRestoreFullHp);
+        this.bindClickEvent(this.views['layout_3'].getChildByName('btn_3'), this.onClickEnterBossTargetRange);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -311,6 +312,12 @@ export class GmWindow extends BaseWindow {
         heroStats.currentHp = heroStats.maxHealth;
     }
 
+    /** 点击进入 Boss 靶场 */
+    private onClickEnterBossTargetRange() {
+        this.closeGmWindow();
+        void this.enterBossTargetRangeByGm();
+    }
+
     /** 关闭 GM 窗口并解除暂停 */
     private closeGmWindow() {
         app.combatData.battlePauseSystem.resume(BattlePauseReason.GM);
@@ -324,6 +331,15 @@ export class GmWindow extends BaseWindow {
             throw new Error('[GmWindow] 当前敌人刷怪系统不存在');
         }
         await enemySpawnSystems.enterBossWaveByGm();
+    }
+
+    /** GM 进入 Boss 靶场 */
+    private async enterBossTargetRangeByGm() {
+        const enemySpawnSystems = app.combatData.enemySpawnSystems;
+        if (enemySpawnSystems === null) {
+            throw new Error('[GmWindow] 当前敌人刷怪系统不存在');
+        }
+        await enemySpawnSystems.enterBossTargetRangeByGm();
     }
 
     /** 点击显示武器词条列表 */

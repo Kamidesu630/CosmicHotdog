@@ -33,8 +33,12 @@ export interface UnitInitData {
     runtimeCampId?: number;
     /** 是否启用玩家兜底目标 */
     useHeroFallback?: boolean;
+    /** 运行时覆盖单位大脑类型 */
+    brainTypeOverride?: string;
     /** 是否允许复活时被秒杀 */
     canBeExecuted?: boolean;
+    /** GM 靶场锁血 */
+    gmLockHp?: boolean;
     /** 是否不参与主关卡胜利判定 */
     excludeFromVictoryCondition?: boolean;
     /** 其他单位配置字段 */
@@ -339,12 +343,25 @@ export class UnitController extends BaseWindow {
 
     /** 根据配置解析单位大脑组件 */
     private _resolveUnitBrainComponent() {
-        const unitType = this.readUnitType();
-        const brainCtor = UNIT_BRAIN_MAP[unitType];
+        const brainType = this.readBrainType();
+        const brainCtor = UNIT_BRAIN_MAP[brainType];
         if (!brainCtor) {
-            throw new Error(`[UnitController] 未注册的单位大脑类型: unitType=${unitType}, unit=${this.unitData.name}`);
+            throw new Error(`[UnitController] 未注册的单位大脑类型: brainType=${brainType}, unit=${this.unitData.name}`);
         }
         return this.getComponent(brainCtor) || this.node.addComponent(brainCtor);
+    }
+
+    /** 读取单位大脑类型 */
+    private readBrainType() {
+        const brainTypeOverride = this.unitData.brainTypeOverride;
+        if (brainTypeOverride !== undefined && brainTypeOverride !== null) {
+            const brainType = String(brainTypeOverride).trim();
+            if (brainType.length <= 0) {
+                throw new Error(`[UnitController] 单位大脑覆盖类型为空: unit=${this.unitData.name}`);
+            }
+            return brainType;
+        }
+        return this.readUnitType();
     }
 
     /** 读取单位类型 */

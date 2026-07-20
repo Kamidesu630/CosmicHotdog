@@ -7,6 +7,9 @@ import { BattleUnitType } from '../unitRegistrySystem';
 import type { UnitInitData } from '../../../entity/unit/unitController';
 const { ccclass } = _decorator;
 
+/** GM 靶场 Boss 固定配置编号 */
+const GM_TARGET_RANGE_BOSS_ID = 3;
+
 /** 激活中的单种怪物生成状态 */
 interface ActiveSpawnEnemyState {
     /** 怪物运行时配置 */
@@ -456,11 +459,25 @@ export class EnemySpawnSystems extends BaseWindow {
         return enemyObject;
     }
 
+    /** 按覆盖初始化参数生成单个怪物 */
+    private async spawnEnemyByInitData(
+        enemyId: number,
+        spawnWorldPosition: Vec3,
+        baseMultiplier: number,
+        overrideData: Partial<UnitInitData>,
+    ) {
+        const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier, overrideData);
+        enemyObject.setWorldPosition(spawnWorldPosition);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        return enemyObject;
+    }
+
     /** 取出怪物对象 */
     private async getEnemyObject(
         enemyId: number,
         spawnWorldPosition: Vec3,
         baseMultiplier: number,
+        overrideData?: Partial<UnitInitData>,
     ) {
         const unitData = this._unitAllData[String(enemyId)];
         const spawnEnemyData: UnitInitData = {
@@ -468,6 +485,7 @@ export class EnemySpawnSystems extends BaseWindow {
             baseMultiplier: baseMultiplier,
             runtimeCampId: 2,
             useHeroFallback: true,
+            ...overrideData,
         };
         const enemyNode = await app.objectPoolManager.spawnAndInit(
             String(unitData.key),
@@ -599,6 +617,41 @@ export class EnemySpawnSystems extends BaseWindow {
             }
         }
         return this._isBossWaveBlocked;
+    }
+
+    /** GM 进入 Boss 靶场 */
+    public async enterBossTargetRangeByGm() {
+        if (!this.isReady) {
+            return false;
+        }
+
+        this.clearAllCurrentEnemiesByGm();
+        this.activeWaveStateList.length = 0;
+        this.nextClearPrevWaveIndex = -1;
+        this.nextWaveIndex = this.currentStageRuntime.waveList.length;
+        this.isFinished = true;
+        this._hasTriggeredVictory = true;
+        this._isBossWaveBlocked = false;
+        this._blockingBossNode = null;
+        app.combatData.isBossArenaActive = false;
+
+        /** 靶场 Boss 出生点 */
+        const bossSpawnWorldPosition = app.combatData.bossSpawnWorldPosition.clone();
+        /** 靶场 Boss 节点 */
+        const bossNode = await this.spawnEnemyByInitData(
+            GM_TARGET_RANGE_BOSS_ID,
+            bossSpawnWorldPosition,
+            1,
+            {
+                brainTypeOverride: 'neutral',
+                gmLockHp: true,
+                excludeFromVictoryCondition: true,
+                canBeExecuted: false,
+                useHeroFallback: false,
+            },
+        );
+        await app.combatData.commonBattleHUD.playBossBattleTransition(bossNode);
+        return true;
     }
 
     /** GM 清理场上全部敌人 */

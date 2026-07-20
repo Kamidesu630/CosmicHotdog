@@ -4,6 +4,7 @@ import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DROP_ITEM_POOL_KEY, DropItemInitData } from '../../battle/common/dropItem';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { HpBar, HpBarType } from '../../battle/ui/hpBar';
+import { ShowNumber } from '../../battle/ui/showNumber';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import type { UnitController } from './unitController';
 
@@ -86,6 +87,13 @@ export class UnitStats extends BattleAttributeStats {
         }
         this._lastDamageCasterNode = casterNode || null;
         this.hitFlashRed();
+        if (this.isGmLockHpEnabled()) {
+            const finalArmor = this.armor;
+            const damageReduction = finalArmor / (finalArmor + this.armorConstant);
+            const finalDamage = damage * (1 - damageReduction);
+            ShowNumber.showDamage(this.node, finalDamage, isCritical);
+            return finalDamage;
+        }
         return super.takeDamage(damage, casterNode, isCritical);
     }
 
@@ -375,6 +383,11 @@ export class UnitStats extends BattleAttributeStats {
             throw new Error(`[UnitStats] 单位基础倍率非法: unit=${this.unitController.unitData.name}, baseMultiplier=${this.unitController.baseMultiplier}`);
         }
         return numberValue;
+    }
+
+    /** 当前单位是否启用 GM 锁血 */
+    private isGmLockHpEnabled() {
+        return this.unitController.unitData.gmLockHp === true;
     }
 
     /** 读取单位任务类型键 */
