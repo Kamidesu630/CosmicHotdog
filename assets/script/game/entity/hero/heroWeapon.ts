@@ -164,6 +164,10 @@ export class HeroWeapon {
         const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(targetEntryId);
         /** 已有同词条武器索引 */
         const existingWeaponIndex = this.findWeaponIndexByEntryId(targetEntryId);
+        /** 进化来源武器索引 */
+        const sourceWeaponIndex = weaponEntryRuntime.isAdvance
+            ? this.findWeaponIndexByEntryId(weaponEntryRuntime.sourceWeaponEntryId)
+            : -1;
         if (slotIndex === undefined) {
             if (existingWeaponIndex >= 0) {
                 const existingWeaponData = this._ownedWeaponList[existingWeaponIndex];
@@ -171,6 +175,16 @@ export class HeroWeapon {
                 existingWeaponData.skillId = weaponEntryRuntime.skillId;
                 existingWeaponData.isAdvance = weaponEntryRuntime.isAdvance;
                 existingWeaponData.sourceWeaponEntryId = weaponEntryRuntime.sourceWeaponEntryId;
+                this.sortOwnedWeaponListBySlot();
+                return true;
+            }
+            if (sourceWeaponIndex >= 0) {
+                const sourceWeaponData = this._ownedWeaponList[sourceWeaponIndex];
+                sourceWeaponData.entryId = weaponEntryRuntime.entryId;
+                sourceWeaponData.skillId = weaponEntryRuntime.skillId;
+                sourceWeaponData.level = targetLevel;
+                sourceWeaponData.isAdvance = weaponEntryRuntime.isAdvance;
+                sourceWeaponData.sourceWeaponEntryId = weaponEntryRuntime.sourceWeaponEntryId;
                 this.sortOwnedWeaponListBySlot();
                 return true;
             }
@@ -212,6 +226,16 @@ export class HeroWeapon {
             if (targetWeaponIndex >= 0 && targetWeaponIndex !== existingWeaponIndex) {
                 this._ownedWeaponList.splice(targetWeaponIndex, 1);
             }
+            this.sortOwnedWeaponListBySlot();
+            return true;
+        }
+        if (sourceWeaponIndex >= 0) {
+            const sourceWeaponData = this._ownedWeaponList[sourceWeaponIndex];
+            sourceWeaponData.entryId = weaponEntryRuntime.entryId;
+            sourceWeaponData.skillId = weaponEntryRuntime.skillId;
+            sourceWeaponData.level = targetLevel;
+            sourceWeaponData.isAdvance = weaponEntryRuntime.isAdvance;
+            sourceWeaponData.sourceWeaponEntryId = weaponEntryRuntime.sourceWeaponEntryId;
             this.sortOwnedWeaponListBySlot();
             return true;
         }

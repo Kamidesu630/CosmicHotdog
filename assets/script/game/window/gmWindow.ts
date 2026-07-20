@@ -19,12 +19,6 @@ export class GmWindow extends BaseWindow {
     /** 属性词条编号最大值 */
     private static readonly STATS_ENTRY_MAX_ID: number = 120;
 
-    /** 武器词条编号最小值 */
-    private static readonly WEAPON_ENTRY_MIN_ID: number = 1001;
-
-    /** 武器词条编号最大值 */
-    private static readonly WEAPON_ENTRY_MAX_ID: number = 1099;
-
     /** 武器词条列表是否已初始化 */
     private _isWeaponEntryListInitialized: boolean = false;
 
@@ -136,15 +130,15 @@ export class GmWindow extends BaseWindow {
     private applyStatsCommand(heroStats: HeroStats, entryId: number, level: number, slotIndex?: number) {
         /** 词条运行时数据 */
         const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryId);
-        if (level > entryRuntime.maxLevel) {
-            return;
-        }
         if (slotIndex !== undefined && slotIndex > heroStats.entryTypeLimit) {
             return;
         }
 
+        /** 目标等级，超过上限时自动取最高等级 */
+        const targetLevel = level > entryRuntime.maxLevel ? entryRuntime.maxLevel : level;
+
         /** 目标等级配置 */
-        const entryLevelRuntime = entryRuntime.levelMap.get(level);
+        const entryLevelRuntime = entryRuntime.levelMap.get(targetLevel);
         if (entryLevelRuntime === undefined) {
             return;
         }
@@ -154,16 +148,19 @@ export class GmWindow extends BaseWindow {
     /** 应用武器词条命令 */
     private applyWeaponCommand(heroStats: HeroStats, entryId: number, level: number, slotIndex?: number) {
         /** 武器词条运行时数据 */
-        const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(entryId);
-        if (level > weaponEntryRuntime.maxLevel) {
+        const weaponEntryRuntime = this.getWeaponEntryRuntimeOrNull(entryId);
+        if (weaponEntryRuntime === null) {
             return;
         }
         if (slotIndex !== undefined && slotIndex > heroStats.weaponEntryTypeLimit) {
             return;
         }
 
+        /** 目标等级，超过上限时自动取最高等级 */
+        const targetLevel = level > weaponEntryRuntime.maxLevel ? weaponEntryRuntime.maxLevel : level;
+
         /** 目标武器等级配置 */
-        const weaponEntryLevelRuntime = weaponEntryRuntime.levelMap.get(level);
+        const weaponEntryLevelRuntime = weaponEntryRuntime.levelMap.get(targetLevel);
         if (weaponEntryLevelRuntime === undefined) {
             return;
         }
@@ -220,12 +217,26 @@ export class GmWindow extends BaseWindow {
 
     /** 判断是否为武器词条编号 */
     private isWeaponEntryId(entryId: number) {
-        return entryId >= GmWindow.WEAPON_ENTRY_MIN_ID && entryId <= GmWindow.WEAPON_ENTRY_MAX_ID;
+        return this.getWeaponEntryRuntimeOrNull(entryId) !== null;
     }
 
     /** 判断是否为物品编号 */
     private isItemId(entryId: number) {
         return app.itemRuntimeData.itemRuntimeMap.has(entryId);
+    }
+
+    /** 安全读取武器词条运行时数据 */
+    private getWeaponEntryRuntimeOrNull(entryId: number) {
+        const safeEntryId = entryId | 0;
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            if (weaponEntryRuntime.entryId !== safeEntryId) {
+                continue;
+            }
+            return weaponEntryRuntime;
+        }
+        return null;
     }
 
     /** 应用物品命令 */
