@@ -39,6 +39,12 @@ export class MissileBullet extends bulletBase {
     /** 导弹每秒最大转向角速度 */
     private _turnSpeed: number = 720;
 
+    /** 是否启用实时追踪 */
+    private _isTracking: boolean = false;
+
+    /** 追踪目标时使用的玩家索敌范围 */
+    private _trackingSearchRange: number = 0;
+
     constructor() {
         super();
         this.views['img'] = null;
@@ -60,6 +66,8 @@ export class MissileBullet extends bulletBase {
         this.hitEffectKey = '';
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
+        this._isTracking = false;
+        this._trackingSearchRange = 0;
         this.projectileVisualScale = 1;
         this.hitEffectScale = 1;
 
@@ -93,6 +101,15 @@ export class MissileBullet extends bulletBase {
         this._syncBulletAnimationPauseState();
     }
 
+    /** 启用导弹实时追踪 */
+    public enableTracking(searchRange: number) {
+        if (searchRange <= 0) {
+            throw new Error(`[MissileBullet] 追踪索敌范围必须大于0: searchRange=${searchRange}`);
+        }
+        this._isTracking = true;
+        this._trackingSearchRange = searchRange;
+    }
+
     protected update(dt: number) {
         if (this._isPaused) {
             return;
@@ -106,10 +123,50 @@ export class MissileBullet extends bulletBase {
             return;
         }
 
+        if (this._isTracking && !this._refreshTrackingTarget()) {
+            this._explodeAtCurrentPosition();
+            return;
+        }
+
         this._turnTowardsTarget(dt);
         this._move(dt);
         this._checkArriveTarget();
         this._checkFlyDistance();
+    }
+
+    /** 刷新追踪目标的实时坐标，并在目标失效后重新索敌 */
+    private _refreshTrackingTarget() {
+        if (this.targetNode !== null && this.targetNode.isValid) {
+            const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.targetNode);
+            if (targetRuntime !== null && !targetRuntime.stats.isDead) {
+                app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+                    targetRuntime.node,
+                    this.targetWorldPosition,
+                );
+                return true;
+            }
+        }
+
+        if (this.casterNode === null || !this.casterNode.isValid) {
+            return false;
+        }
+
+        this.casterNode.getWorldPosition(this._worldPosition);
+        const nextTargetNode = app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition(
+            this._worldPosition,
+            this.campId,
+            this._trackingSearchRange,
+        );
+        if (nextTargetNode === null) {
+            return false;
+        }
+
+        this.targetNode = nextTargetNode;
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            nextTargetNode,
+            this.targetWorldPosition,
+        );
+        return true;
     }
 
     /** 让导弹朝初始化时写入的目标坐标逐步转向 */
@@ -201,6 +258,12 @@ export class MissileBullet extends bulletBase {
         this._recycle();
     }
 
+    /** 在导弹当前位置自爆 */
+    private _explodeAtCurrentPosition() {
+        this.node.getWorldPosition(this.targetWorldPosition);
+        this._explode();
+    }
+
     /** 对爆炸范围内全部敌人结算伤害 */
     private _applyExplosionDamage() {
         let explosionRadius = this.damageRange;
@@ -235,6 +298,8 @@ export class MissileBullet extends bulletBase {
         this.hitEffectKey = '';
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
+        this._isTracking = false;
+        this._trackingSearchRange = 0;
         this.views['img'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }

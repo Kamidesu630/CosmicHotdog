@@ -9,6 +9,7 @@ import './orbitSword';
 import './pierceProjectile';
 import './rabbitGun';
 import './rocketStorm';
+import './trackingRocketStorm';
 import './runeStrike';
 import './runeStrikePierce';
 import './shotgunBurst';

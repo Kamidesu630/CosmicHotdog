@@ -88,7 +88,7 @@
     "fileId": "aac1bMs6xMcoNqXtGxxMut"
   },
   {
-    "__type__": "514d4lO7BhFbZXjNDDA8D00",
+    "__type__": "8f11cc2utFMZ6ctbk/RmKS1",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "对目标，发射火箭，对命中范围内的敌人造成伤害。",
+    "configDesc": "发射追踪导弹，自动锁定玩家范围内最近敌人。",
     "configAffectedAttrIdList": [
       1
     ],
@@ -110,17 +110,9 @@
       109
     ],
     "configCooldownByLevel": [
-      1,
-      0.85,
-      0.7,
-      0.65,
-      0.5
+      0
     ],
     "configDamageByLevel": [
-      45,
-      50,
-      55,
-      60,
       65
     ],
     "configEffectiveDamageRangeScaleBase": 1,
@@ -142,16 +134,6 @@
       "__uuid__": "0704243c-c5bd-48b4-bb1b-9aea0320bb7e",
       "__expectedType__": "cc.Prefab"
     },
-    "configProjectileCount": 3,
-    "configWaveCountByLevel": [
-      1,
-      1,
-      2,
-      2,
-      3
-    ],
-    "configWaveInterval": 0.25,
-    "configSpawnRadius": 50,
     "_id": ""
   },
   {

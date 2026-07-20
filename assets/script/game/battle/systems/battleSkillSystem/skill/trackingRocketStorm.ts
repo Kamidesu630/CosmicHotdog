@@ -1,0 +1,487 @@
+import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
+import app from '../../../../../app';
+import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
+import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
+import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
+import {
+    BattleSkillCastResult,
+    BattleSkillPrefabConfigPreview,
+    BattleSkillSourceRuntime,
+} from './baseSkillConfig';
+import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+
+const { ccclass, property } = _decorator;
+
+/** 整圆弧度 */
+const FULL_CIRCLE_RADIAN = Math.PI * 2;
+/** 进化无人机对象池键 */
+const TRACKING_DRONE_POOL_KEY = 'trackingRocketStormDrone';
+/** 无人机入场动画名 */
+const FOLLOWER_DRONE_IN_ANIM = 'followerDroneIn';
+/** 无人机常驻飞行动画名 */
+const FOLLOWER_DRONE_FLY_ANIM = 'followerDroneFly';
+/** 单波追踪导弹数量 */
+const TRACKING_PROJECTILE_COUNT = 3;
+/** 波次发射间隔 */
+const TRACKING_WAVE_INTERVAL = 0.25;
+/** 初始落点散布半径 */
+const TRACKING_SPAWN_RADIUS = 50;
+/** 导弹对象池预热数量 */
+const TRACKING_PROJECTILE_WARM_COUNT = 8;
+/** 命中特效对象池预热数量 */
+const TRACKING_HIT_EFFECT_WARM_COUNT = 8;
+/** 导弹基础飞行速度 */
+const TRACKING_PROJECTILE_FLY_SPEED = 1100;
+/** 导弹命中判定半径 */
+const TRACKING_PROJECTILE_HIT_RADIUS = 20;
+/** 导弹爆炸范围 */
+const TRACKING_PROJECTILE_EXPLOSION_RADIUS = 75;
+/** 无目标默认轰炸中心半径 */
+const TRACKING_NO_TARGET_CENTER_RADIUS = 250;
+/** 导弹初始朝向随机偏转角度 */
+const TRACKING_INITIAL_ROTATION_DEGREE = 360;
+
+interface FollowerDroneRuntime {
+    /** 无人机根节点 */
+    droneNode: Node;
+    /** 无人机发射挂点 */
+    imgNode: Node;
+    /** 无人机动画组件 */
+    animation: Animation;
+}
+
+/** 追踪魔爆炮进化技能执行器 */
+@ccclass('TrackingRocketStorm')
+export class TrackingRocketStorm extends BaseAutoSkillConfig {
+    /** 无人机对象池是否已注册 */
+    private static _isDronePoolRegistered: boolean = false;
+
+    /** 常驻无人机特效 */
+    @property({ type: Prefab, displayName: '常驻无人机特效', tooltip: '拖入追踪魔爆炮常驻跟随无人机预制体' })
+    public configDroneEffectPrefab: Prefab | null = null;
+
+    /** 追踪导弹预制体 */
+    @property({ type: Prefab, displayName: '追踪导弹预制体', tooltip: '拖入追踪魔爆炮使用的导弹预制体' })
+    public configProjectilePrefab: Prefab | null = null;
+
+    /** 导弹命中特效 */
+    @property({ type: Prefab, displayName: '命中特效', tooltip: '拖入追踪魔爆炮命中时播放的特效预制体' })
+    public configHitEffectPrefab: Prefab | null = null;
+
+    /** 已注册导弹对象池键 */
+    private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
+
+    /** 已注册命中特效对象池键 */
+    private _registeredHitEffectPoolKeySet: Set<string> = new Set<string>();
+
+    /** 当前活跃无人机 */
+    private _followerDroneRuntimeMap: Map<string, FollowerDroneRuntime> = new Map();
+
+    /** 自动循环版本号 */
+    private _autoCastLoopVersion: number = 0;
+
+    /** 是否正在自动发射 */
+    private _isAutoCasting: boolean = false;
+
+    /** 施法者世界坐标缓存 */
+    private _casterWorldPosition: Vec3 = new Vec3();
+
+    /** 导弹发射世界坐标缓存 */
+    private _projectileSpawnWorldPosition: Vec3 = new Vec3();
+
+    /** 目标世界坐标缓存 */
+    private _targetWorldPosition: Vec3 = new Vec3();
+
+    /** 各导弹落点缓存 */
+    private _landingWorldPositionList: Vec3[] = [new Vec3(), new Vec3(), new Vec3()];
+
+    /** 各导弹方向缓存 */
+    private _directionList: Vec3[] = [new Vec3(), new Vec3(), new Vec3()];
+
+    /** 导弹初始偏转方向缓存 */
+    private _spawnDirection: Vec3 = new Vec3();
+
+    constructor() {
+        super();
+        this.configDesc = '每波发射追踪导弹，命中目标后自动锁定玩家范围内最近敌人。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 108, 103, 109];
+        this.configCooldownByLevel = [0];
+        this.configDamageByLevel = [65];
+        this.configSearchRange = 600;
+    }
+
+    /** 当前技能由脚本管理无限波次 */
+    public isSelfManagedAutoSkill() {
+        return true;
+    }
+
+    /** 技能来源注册后启动无人机与无限波次 */
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.createFollowerDrone(skillSource);
+        if (this._isAutoCasting) {
+            return;
+        }
+
+        this._isAutoCasting = true;
+        this._autoCastLoopVersion += 1;
+        const loopVersion = this._autoCastLoopVersion;
+        try {
+            await this.runInfiniteWaveLoop(skillSource, loopVersion);
+        } finally {
+            if (this._autoCastLoopVersion === loopVersion) {
+                this._isAutoCasting = false;
+            }
+        }
+    }
+
+    /** 技能来源注销前停止无限波次并回收无人机 */
+    public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
+        this._autoCastLoopVersion += 1;
+        this._isAutoCasting = false;
+        this.recycleFollowerDroneImmediately(skillSource.sourceKey);
+    }
+
+    /** 构建技能预览配置 */
+    public buildPrefabConfigPreview() {
+        return {
+            ...this.buildBasePrefabConfigPreview(),
+            targetRelation: 'enemy',
+            targetKey: 'nearestEnemy',
+            triggerKey: 'infiniteWave',
+            droneEffectPrefab: this.configDroneEffectPrefab,
+            projectilePrefab: this.configProjectilePrefab,
+            hitEffectPrefab: this.configHitEffectPrefab,
+            searchRange: this.configSearchRange,
+            projectileCount: TRACKING_PROJECTILE_COUNT,
+            waveInterval: TRACKING_WAVE_INTERVAL,
+        };
+    }
+
+    /** 外部主动触发时只发射单波 */
+    public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        void castResult;
+        await this.castSingleWave(skillSource);
+    }
+
+    /** 执行无限波次循环 */
+    private async runInfiniteWaveLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            const hasGameStarted = await this.waitForGameRunning(() => this.isAutoCastLoopActive(skillSource, loopVersion));
+            if (!hasGameStarted) {
+                return;
+            }
+
+            await this.castSingleWave(skillSource);
+            if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+                return;
+            }
+
+            const hasWaveWaitCompleted = await this.waitForSeconds(TRACKING_WAVE_INTERVAL);
+            if (!hasWaveWaitCompleted) {
+                return;
+            }
+        }
+    }
+
+    /** 发射一波导弹 */
+    private async castSingleWave(skillSource: BattleSkillSourceRuntime) {
+        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[TrackingRocketStorm] 施法者未注册到单位系统: skillId=${skillSource.skillId}`);
+        }
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        const effectList = this.buildEffectList(skillSource, attributeStats);
+        const effectContext: EffectApplyContext = {
+            sourceType: 'skill',
+            sourceId: skillSource.skillId,
+            casterNode: skillSource.casterNode,
+        };
+        this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
+        const targetNode = app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition(
+            this._casterWorldPosition,
+            skillSource.campId,
+            this.buildSearchRange(),
+        );
+        if (targetNode === null) {
+            this.buildNoTargetBombardCenter(this._casterWorldPosition, this._targetWorldPosition);
+        } else {
+            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetNode, this._targetWorldPosition);
+        }
+        this.readProjectileSpawnWorldPosition(skillSource, this._projectileSpawnWorldPosition);
+
+        const spawnTaskList: Promise<void>[] = [];
+        for (let projectileIndex = 0; projectileIndex < TRACKING_PROJECTILE_COUNT; projectileIndex++) {
+            spawnTaskList.push(this.spawnTrackingBullet(
+                skillSource,
+                effectList,
+                effectContext,
+                targetNode,
+                projectileIndex,
+            ));
+        }
+        await Promise.all(spawnTaskList);
+    }
+
+    /** 生成一枚追踪导弹 */
+    private async spawnTrackingBullet(
+        skillSource: BattleSkillSourceRuntime,
+        effectList: EffectRuntime[],
+        effectContext: EffectApplyContext,
+        targetNode: Node | null,
+        projectileIndex: number,
+    ) {
+        const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
+        const bulletNode = await app.objectPoolManager.spawnAndInit(
+            projectilePoolKey,
+            null,
+            app.combatData.worldRoot.bulletRoot,
+        );
+        bulletNode.active = true;
+        const randomAngle = Math.random() * FULL_CIRCLE_RADIAN + projectileIndex * 0.23;
+        const randomRadius = Math.sqrt(Math.random()) * TRACKING_SPAWN_RADIUS;
+        const landingWorldPosition = this._landingWorldPositionList[projectileIndex];
+        const direction = this._directionList[projectileIndex];
+        landingWorldPosition.set(
+            this._targetWorldPosition.x + Math.cos(randomAngle) * randomRadius,
+            this._targetWorldPosition.y + Math.sin(randomAngle) * randomRadius,
+            0,
+        );
+        Vec3.subtract(direction, landingWorldPosition, this._projectileSpawnWorldPosition);
+        if (direction.lengthSqr() <= 0) {
+            const fallbackAngle = Math.random() * FULL_CIRCLE_RADIAN;
+            direction.set(Math.cos(fallbackAngle), Math.sin(fallbackAngle), 0);
+        } else {
+            direction.normalize();
+        }
+        const spawnDirection = this.buildSpawnDirection(direction);
+        bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
+        bulletNode.angle = Math.atan2(spawnDirection.y, spawnDirection.x) * 180 / Math.PI;
+
+        const bulletScript = bulletNode.getComponent(MissileBullet);
+        if (bulletScript === null) {
+            throw new Error(`[TrackingRocketStorm] 弹丸节点缺少 MissileBullet 组件: skillId=${skillSource.skillId}`);
+        }
+        const hitRadius = this.buildHitRadius(skillSource);
+        const damageRange = this.buildExplosionRange(skillSource);
+        bulletScript.poolKey = projectilePoolKey;
+        bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed(this._projectileSpawnWorldPosition, landingWorldPosition);
+        bulletScript.flyDistance = this.buildProjectileFlyDistance(skillSource);
+        bulletScript.hitRadius = hitRadius;
+        bulletScript.damageRange = damageRange;
+        bulletScript.projectileVisualScale = this.buildProjectileVisualScale(hitRadius);
+        bulletScript.hitEffectScale = this.buildExplosionEffectScale(damageRange);
+        bulletScript.casterNode = skillSource.casterNode;
+        bulletScript.skillEffectList = effectList;
+        bulletScript.skillEffectContext = effectContext;
+        bulletScript.setTargetData(targetNode, landingWorldPosition);
+        if (targetNode !== null) {
+            bulletScript.enableTracking(this.buildSearchRange());
+        }
+        bulletScript.initBullet(spawnDirection, skillSource.campId);
+    }
+
+    /** 创建常驻无人机 */
+    private async createFollowerDrone(skillSource: BattleSkillSourceRuntime) {
+        this.recycleFollowerDroneImmediately(skillSource.sourceKey);
+        if (this.configDroneEffectPrefab === null) {
+            throw new Error(`[TrackingRocketStorm] 无人机预制体未配置: skillId=${skillSource.skillId}`);
+        }
+        if (!TrackingRocketStorm._isDronePoolRegistered) {
+            app.objectPoolManager.registerConfig(TRACKING_DRONE_POOL_KEY, this.configDroneEffectPrefab, 1, 9999);
+            TrackingRocketStorm._isDronePoolRegistered = true;
+        }
+        const effectRootNode = app.combatData.heroData.effectNode;
+        if (effectRootNode === null) {
+            throw new Error('[TrackingRocketStorm] 玩家无人机挂点 effectNode 未初始化');
+        }
+        const droneNode = await app.objectPoolManager.spawnAndInit(TRACKING_DRONE_POOL_KEY, null, effectRootNode);
+        droneNode.active = true;
+        droneNode.angle = 0;
+        droneNode.setPosition(0, 0, 0);
+        droneNode.setScale(1, 1, 1);
+        const imgNode = droneNode.getChildByName('img');
+        const animation = droneNode.getComponent(Animation);
+        this._followerDroneRuntimeMap.set(skillSource.sourceKey, { droneNode, imgNode, animation });
+        await this.playAnimationAndWait(animation, FOLLOWER_DRONE_IN_ANIM);
+        animation.play(FOLLOWER_DRONE_FLY_ANIM);
+    }
+
+    /** 回收常驻无人机 */
+    private recycleFollowerDroneImmediately(sourceKey: string) {
+        const droneRuntime = this._followerDroneRuntimeMap.get(sourceKey);
+        if (droneRuntime === undefined) {
+            return;
+        }
+        this._followerDroneRuntimeMap.delete(sourceKey);
+        if (droneRuntime.droneNode.isValid) {
+            app.objectPoolManager.recycle(TRACKING_DRONE_POOL_KEY, droneRuntime.droneNode);
+        }
+    }
+
+    /** 构建导弹初始随机偏转方向 */
+    private buildSpawnDirection(baseDirection: Vec3) {
+        const baseAngle = Math.atan2(baseDirection.y, baseDirection.x);
+        const randomOffset = (Math.random() * 2 - 1) * TRACKING_INITIAL_ROTATION_DEGREE;
+        const finalAngle = baseAngle + randomOffset * Math.PI / 180;
+        this._spawnDirection.set(Math.cos(finalAngle), Math.sin(finalAngle), 0);
+        return this._spawnDirection;
+    }
+
+    /** 构建无目标随机轰炸中心 */
+    private buildNoTargetBombardCenter(centerWorldPosition: Vec3, out: Vec3) {
+        const randomAngle = Math.random() * FULL_CIRCLE_RADIAN;
+        out.set(
+            centerWorldPosition.x + Math.cos(randomAngle) * TRACKING_NO_TARGET_CENTER_RADIUS,
+            centerWorldPosition.y + Math.sin(randomAngle) * TRACKING_NO_TARGET_CENTER_RADIUS,
+            0,
+        );
+    }
+
+    /** 构建索敌范围 */
+    private buildSearchRange() {
+        if (this.configSearchRange <= 0) {
+            throw new Error(`[TrackingRocketStorm] 索敌范围必须大于0: range=${this.configSearchRange}`);
+        }
+        return this.configSearchRange;
+    }
+
+    /** 构建最终飞行距离 */
+    private buildProjectileFlyDistance(skillSource: BattleSkillSourceRuntime) {
+        return this.buildSearchRange() + TRACKING_SPAWN_RADIUS + this.buildExplosionRange(skillSource);
+    }
+
+    /** 构建最终飞行速度 */
+    private buildProjectileFlySpeed(spawnWorldPosition: Vec3, landingWorldPosition: Vec3) {
+        return this.buildProjectileFlySpeedByDuration(spawnWorldPosition, landingWorldPosition, TRACKING_PROJECTILE_FLY_SPEED);
+    }
+
+    /** 构建最终命中半径 */
+    private buildHitRadius(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[TrackingRocketStorm] 施法者未注册到单位系统: skillId=${skillSource.skillId}`);
+        }
+        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
+            TRACKING_PROJECTILE_HIT_RADIUS,
+            this.buildAttributeSkillPreview(),
+        );
+    }
+
+    /** 构建最终爆炸范围 */
+    private buildExplosionRange(skillSource: BattleSkillSourceRuntime) {
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[TrackingRocketStorm] 施法者未注册到单位系统: skillId=${skillSource.skillId}`);
+        }
+        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
+            TRACKING_PROJECTILE_EXPLOSION_RADIUS,
+            this.buildAttributeSkillPreview(),
+        );
+    }
+
+    /** 构建技能伤害效果 */
+    private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
+        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return [{
+            effectId: 0,
+            name: 'trackingRocketStormDamage',
+            effectKey: 'damage',
+            value: attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage),
+            duration: 0,
+        }];
+    }
+
+    /** 构建属性系统预览配置 */
+    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+        return { ...this.buildBasePrefabConfigPreview(), targetRelation: 'enemy' };
+    }
+
+    /** 读取施法者世界坐标 */
+    private readCasterWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(skillSource.casterNode, out);
+    }
+
+    /** 读取无人机导弹发射坐标 */
+    private readProjectileSpawnWorldPosition(skillSource: BattleSkillSourceRuntime, out: Vec3) {
+        const droneRuntime = this._followerDroneRuntimeMap.get(skillSource.sourceKey);
+        if (droneRuntime === undefined) {
+            throw new Error(`[TrackingRocketStorm] 当前技能来源缺少常驻无人机: sourceKey=${skillSource.sourceKey}`);
+        }
+        droneRuntime.imgNode.getWorldPosition(out);
+    }
+
+    /** 确保对象池已注册 */
+    private ensureProjectilePoolRegistered(skillId: number) {
+        const projectilePoolKey = this.buildProjectilePoolKey(skillId);
+        if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
+            if (this.configProjectilePrefab === null) {
+                throw new Error(`[TrackingRocketStorm] 导弹预制体未配置: skillId=${skillId}`);
+            }
+            app.objectPoolManager.registerConfig(
+                projectilePoolKey,
+                this.configProjectilePrefab,
+                TRACKING_PROJECTILE_WARM_COUNT,
+                9999,
+                'MissileBullet',
+            );
+            this._registeredProjectilePoolKeySet.add(projectilePoolKey);
+        }
+        const hitEffectPoolKey = this.buildHitEffectPoolKey(skillId);
+        if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
+            return;
+        }
+        if (this.configHitEffectPrefab === null) {
+            throw new Error(`[TrackingRocketStorm] 命中特效预制体未配置: skillId=${skillId}`);
+        }
+        app.objectPoolManager.registerConfig(
+            hitEffectPoolKey,
+            this.configHitEffectPrefab,
+            TRACKING_HIT_EFFECT_WARM_COUNT,
+            9999,
+        );
+        this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
+    }
+
+    /** 获取战斗属性脚本 */
+    private getAttributeStats(stats: unknown, skillId: number) {
+        if (!(stats instanceof BattleAttributeStats)) {
+            throw new Error(`[TrackingRocketStorm] 施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
+        }
+        return stats;
+    }
+
+    /** 播放动画并等待结束 */
+    private playAnimationAndWait(animation: Animation, clipName: string) {
+        return new Promise<void>((resolve) => {
+            const onFinished = () => {
+                animation.off(Animation.EventType.FINISHED, onFinished);
+                resolve();
+            };
+            animation.on(Animation.EventType.FINISHED, onFinished);
+            animation.play(clipName);
+        });
+    }
+
+    /** 构建导弹对象池键 */
+    private buildProjectilePoolKey(skillId: number) {
+        return `skill_${skillId}_trackingRocketStorm_bullet`;
+    }
+
+    /** 构建命中特效对象池键 */
+    private buildHitEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_trackingRocketStorm_hit`;
+    }
+
+    /** 判断无限波次是否仍然有效 */
+    private isAutoCastLoopActive(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        return this._autoCastLoopVersion === loopVersion
+            && this._isAutoCasting
+            && skillSource.casterNode.isValid
+            && this.node.isValid;
+    }
+}
