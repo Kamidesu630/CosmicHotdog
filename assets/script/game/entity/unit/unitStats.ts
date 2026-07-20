@@ -44,6 +44,9 @@ export class UnitStats extends BattleAttributeStats {
     /** 本次死亡经验掉落倍率 */
     private _deathExperienceDropMultiplier: number = 1;
 
+    /** 本次死亡经验掉落替换物品编号 */
+    private _deathExperienceDropReplacementItemId: number = 0;
+
     /** 动画组件 */
     private _animation:Animation = null;
 
@@ -67,6 +70,7 @@ export class UnitStats extends BattleAttributeStats {
         this.hpUiNode = null;
         this._lastDamageCasterNode = null;
         this._deathExperienceDropMultiplier = 1;
+        this._deathExperienceDropReplacementItemId = 0;
         const baseMultiplier = this.readBaseMultiplier();
         this._baseSpeed = this.readUnitNumber('speed');
         this._baseMaxHealth = this.readUnitNumber('health') * baseMultiplier;
@@ -113,16 +117,22 @@ export class UnitStats extends BattleAttributeStats {
     public resetStats() {
         this._isDead = false;
         this._deathExperienceDropMultiplier = 1;
+        this._deathExperienceDropReplacementItemId = 0;
         this.currentHp = this.maxHealth;
     }
 
     /** 按技能效果处决当前单位 */
-    public executeBySkill(casterNode: Node, experienceDropMultiplier: number) {
+    public executeBySkill(casterNode: Node, experienceDropMultiplier: number, experienceDropReplacementItemId: number) {
         if (!Number.isFinite(experienceDropMultiplier) || experienceDropMultiplier <= 0) {
             throw new Error(`[UnitStats] 技能处决经验倍率非法: unit=${this.unitController.unitData.name}, multiplier=${experienceDropMultiplier}`);
         }
+        const replacementItemRuntime = app.itemRuntimeData.getItemRuntime(experienceDropReplacementItemId);
+        if (replacementItemRuntime.itemType !== 'exp') {
+            throw new Error(`[UnitStats] 技能处决经验替换物品不是经验类型: unit=${this.unitController.unitData.name}, itemId=${experienceDropReplacementItemId}`);
+        }
         this._lastDamageCasterNode = casterNode;
         this._deathExperienceDropMultiplier = experienceDropMultiplier;
+        this._deathExperienceDropReplacementItemId = experienceDropReplacementItemId;
         this.currentHp = 0;
     }
 
@@ -248,7 +258,7 @@ export class UnitStats extends BattleAttributeStats {
             const targetWorldPosition = this.buildScatterWorldPosition(this._dropSpawnWorldPosition);
             /** 当前掉落初始化参数 */
             const initData: DropItemInitData = {
-                itemId: dropResult.itemId,
+                itemId: this.resolveDeathDropItemId(dropResult.itemId),
                 count: dropResult.count,
                 spawnWorldPosition: this._dropSpawnWorldPosition.clone(),
                 targetWorldPosition: targetWorldPosition,
@@ -273,6 +283,18 @@ export class UnitStats extends BattleAttributeStats {
             throw new Error(`[UnitStats] 单位经验掉落倍率非法: unit=${this.unitController.unitData.name}, multiplier=${this.unitController.unitData.experienceDropMultiplier}`);
         }
         return multiplier;
+    }
+
+    /** 解析本次死亡实际掉落物品编号 */
+    private resolveDeathDropItemId(itemId: number) {
+        if (this._deathExperienceDropReplacementItemId <= 0) {
+            return itemId;
+        }
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
+        if (itemRuntime.itemType !== 'exp') {
+            return itemId;
+        }
+        return this._deathExperienceDropReplacementItemId;
     }
 
     /** 构建死亡掉落结果列表 */

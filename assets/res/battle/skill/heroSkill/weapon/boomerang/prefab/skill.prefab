@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每隔{triggerValue}秒发射回旋镖，命中去程与回程沿途敌人各一次。升级会提高回旋镖数量。",
+    "configDesc": "发射回旋镖，命中去程与回程沿途敌人各一次。",
     "configAffectedAttrIdList": [
       1
     ],

@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每隔一段时间获得一个可抵御一次伤害的护盾，护盾消耗时对周围造成伤害。",
+    "configDesc": "每隔一段时间获得一个可抵御一次伤害的护盾，护盾消耗时造成伤害。",
     "configAffectedAttrIdList": [
       1
     ],

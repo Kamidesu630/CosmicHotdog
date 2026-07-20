@@ -45,6 +45,9 @@ const ORBITAL_CANNON_EXP_GAIN_ENTRY_ID = 110;
 /** 进化轨道炮技能编号 */
 const ADVANCED_ORBITAL_CANNON_SKILL_ID = 10010;
 
+/** 进化轨道炮经验掉落替换物品编号 */
+const ADVANCED_ORBITAL_CANNON_EXP_DROP_ITEM_ID = 504;
+
 /** 轨道炮技能脚本 */
 @ccclass('OrbitalCannon')
 export class OrbitalCannon extends BaseAutoSkillConfig {
@@ -438,7 +441,11 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
                 continue;
             }
             const unitStats = enemyRuntime.stats as UnitStats;
-            unitStats.executeBySkill(skillSource.casterNode, experienceDropMultiplier);
+            unitStats.executeBySkill(
+                skillSource.casterNode,
+                experienceDropMultiplier,
+                ADVANCED_ORBITAL_CANNON_EXP_DROP_ITEM_ID,
+            );
         }
     }
 
