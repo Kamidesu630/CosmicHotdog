@@ -60,18 +60,18 @@ export class RabbitGun extends BaseAutoSkillConfig {
     /** 每级扇形半径 */
     @property({
         type: [CCFloat],
-        displayName: '扇形半径',
+        displayName: '有效范围长度',
         tooltip: '技能命中扇形的外圈半径',
     })
     public configRadiusByLevel: number[] = [225, 275, 325, 375, 425];
 
-    /** 扇形角度 */
+    /** 扇形单侧夹角 */
     @property({
         type: CCFloat,
-        displayName: '扇形角度',
-        tooltip: '技能命中扇形的张角',
+        displayName: '扇形夹角',
+        tooltip: '以施法方向为中心的单侧夹角，30 表示左右各 30 度',
     })
-    public configAngle: number = 60;
+    public configAngle: number = 30;
 
     /** 最小空心半径 */
     @property({
@@ -500,10 +500,10 @@ export class RabbitGun extends BaseAutoSkillConfig {
         if (hitRadius <= 0) {
             throw new Error(`[RabbitGun] 火焰命中半径必须大于0: radius=${hitRadius}`);
         }
-        /** 当前命中角度 */
-        const hitAngle = this.configAngle;
-        if (hitAngle <= 0) {
-            throw new Error(`[RabbitGun] 火焰命中角度必须大于0: angle=${hitAngle}`);
+        /** 扇形单侧夹角 */
+        const halfAngle = this.configAngle;
+        if (halfAngle <= 0 || halfAngle > 180) {
+            throw new Error(`[RabbitGun] 火焰扇形单侧夹角必须在0到180之间: angle=${halfAngle}`);
         }
         if (castResult.castDirection.lengthSqr() <= 0) {
             throw new Error(`[RabbitGun] 火焰缺少有效施法方向: skillId=${skillSource.skillId}`);
@@ -535,9 +535,12 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 continue;
             }
 
-            const dot = (offsetX * castResult.castDirection.x + offsetY * castResult.castDirection.y) / distance;
-            const angle = Math.acos(Math.max(-1, Math.min(1, dot))) * RADIAN_TO_DEGREE;
-            if (angle > hitAngle * 0.5) {
+            /** 目标相对施法方向的有符号角度 */
+            const signedAngle = Math.atan2(
+                castResult.castDirection.x * offsetY - castResult.castDirection.y * offsetX,
+                offsetX * castResult.castDirection.x + offsetY * castResult.castDirection.y,
+            ) * RADIAN_TO_DEGREE;
+            if (signedAngle < -halfAngle || signedAngle > halfAngle) {
                 continue;
             }
             targetNodeList.push(unitRuntime.node);

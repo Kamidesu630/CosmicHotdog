@@ -153,7 +153,7 @@
       375,
       425
     ],
-    "configAngle": 60,
+    "configAngle": 30,
     "configMinRadius": 30,
     "configEnableSectorEffectScale": true,
     "configSectorEffectBaseRadius": 275,
