@@ -110,17 +110,9 @@
       108
     ],
     "configCooldownByLevel": [
-      3,
-      3,
-      3,
-      3,
       3
     ],
     "configDamageByLevel": [
-      20,
-      45,
-      70,
-      95,
       120
     ],
     "configEffectiveDamageRangeScaleBase": 1,
@@ -129,7 +121,7 @@
     "configProjectileBasePixelDiameter": 75,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
-    "configSearchRange": 400,
+    "configSearchRange": 450,
     "configSustainEffectPrefab": {
       "__uuid__": "338f3f08-5e48-4232-81bc-3f190a0cd151",
       "__expectedType__": "cc.Prefab"
@@ -139,24 +131,21 @@
       "__expectedType__": "cc.Prefab"
     },
     "configDurationByLevel": [
-      8,
-      8.5,
-      9,
-      9.5,
       10
     ],
-    "configTickInterval": 0.25,
+    "configTickInterval": 0.15,
     "configRadiusByLevel": [
-      225,
-      275,
-      325,
-      375,
-      425
+      450
     ],
     "configAngle": 60,
     "configMinRadius": 30,
     "configEnableSectorEffectScale": true,
     "configSectorEffectBaseRadius": 275,
+    "configIsAdvancedWeapon": true,
+    "configSlowPercent": 50,
+    "configStunHitCount": 6,
+    "configStunDuration": 2,
+    "configDamageBonusWhenTargetStunnedPct": 50,
     "_id": ""
   },
   {

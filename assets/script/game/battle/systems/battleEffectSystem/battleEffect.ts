@@ -13,6 +13,8 @@ export interface EffectApplyContext {
     casterNode: Node;
     damageValueOverride?: unknown;
     itemExperienceMultiplier?: number;
+    /** 对眩晕目标的额外伤害百分比 */
+    damageBonusWhenTargetStunnedPct?: number;
 }
 
 @ccclass('BattleEffect')
@@ -72,7 +74,14 @@ export class BattleEffect {
     /** 执行直接伤害效果 */
     public applyDamage(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
         const attributeStats = this.getAttributeStats(targetNode);
-        const baseDamage = this.resolveDamageBaseValue(effectRuntime.value, context);
+        let baseDamage = this.resolveDamageBaseValue(effectRuntime.value, context);
+        /** 对眩晕目标的额外伤害百分比 */
+        const damageBonusWhenTargetStunnedPct = context.damageBonusWhenTargetStunnedPct;
+        if (damageBonusWhenTargetStunnedPct !== undefined && damageBonusWhenTargetStunnedPct !== 0) {
+            if (app.combatData.battleEffectSystem.isUnitStunned(targetNode)) {
+                baseDamage = baseDamage * (100 + damageBonusWhenTargetStunnedPct) / 100;
+            }
+        }
         const damageResult = this.buildDamageResult(baseDamage, context);
         const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical);
         this.reportSkillDamageStatistic(context, finalDamage);

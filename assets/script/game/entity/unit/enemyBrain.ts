@@ -48,6 +48,9 @@ export class EnemyBrain extends UnitBrainBase {
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
             return;
         }
+        if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
+            return;
+        }
 
         /** 攻击动作等不可打断状态期间，暂停大脑决策 */
         if (this.unitController.isBusy()) {

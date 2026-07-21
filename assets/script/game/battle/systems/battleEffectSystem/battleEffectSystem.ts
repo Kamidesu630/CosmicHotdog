@@ -19,6 +19,8 @@ export interface EffectApplyContext {
     casterNode: Node;
     damageValueOverride?: unknown;
     itemExperienceMultiplier?: number;
+    /** 对眩晕目标的额外伤害百分比 */
+    damageBonusWhenTargetStunnedPct?: number;
 }
 
 /** 持续效果实例 */
@@ -33,6 +35,22 @@ interface TimedEffectInstance {
     remainingDuration: number;
 }
 
+/** 控制效果实例 */
+interface ControlEffectInstance {
+    /** 目标单位编号 */
+    unitId: number;
+    /** 效果来源类型 */
+    sourceType: string;
+    /** 效果来源编号 */
+    sourceId: number;
+    /** 控制效果键 */
+    effectKey: 'slow' | 'stun';
+    /** 效果数值 */
+    value: number;
+    /** 剩余持续时间 */
+    remainingDuration: number;
+}
+
 @ccclass('BattleEffectSystem')
 export class BattleEffectSystem extends BaseWindow {
     /**战斗效果脚本*/
@@ -40,6 +58,12 @@ export class BattleEffectSystem extends BaseWindow {
 
     /** 持续效果实例列表 */
     private _timedEffectList: TimedEffectInstance[] = [];
+
+    /** 控制效果实例列表 */
+    private _controlEffectList: ControlEffectInstance[] = [];
+
+    /** 单位当前眩晕来源数量 */
+    private _stunSourceCountMap: Map<number, number> = new Map();
 
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
@@ -63,7 +87,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (this._timedEffectList.length === 0) {
+        if (this._timedEffectList.length === 0 && this._controlEffectList.length === 0) {
             return;
         }
 
@@ -83,6 +107,27 @@ export class BattleEffectSystem extends BaseWindow {
             }
 
             this._timedEffectList.splice(i, 1);
+        }
+
+        for (let i = this._controlEffectList.length - 1; i >= 0; i--) {
+            /** 当前控制效果实例 */
+            const controlEffect = this._controlEffectList[i];
+            /** 当前目标单位运行时 */
+            const unitRuntime = app.combatData.unitRegistrySystem.getUnit(controlEffect.unitId);
+            if (!unitRuntime) {
+                this.removeControlEffectAt(i);
+                continue;
+            }
+
+            controlEffect.remainingDuration -= dt;
+            if (controlEffect.remainingDuration > 0) {
+                continue;
+            }
+
+            if (controlEffect.effectKey === 'slow') {
+                dirtyUnitIdSet.add(controlEffect.unitId);
+            }
+            this.removeControlEffectAt(i);
         }
 
         this.refreshTimedEffectModifiers(dirtyUnitIdSet);
@@ -112,6 +157,90 @@ export class BattleEffectSystem extends BaseWindow {
             const effectRuntime = effectList[i];
             this.applySingleEffect(effectRuntime, context, targetRuntime.node);
         }
+    }
+
+    /** 对目标施加可刷新控制效果 */
+    public applyControlEffect(
+        effectKey: 'slow' | 'stun',
+        value: number,
+        duration: number,
+        context: EffectApplyContext,
+        targetNode: Node,
+    ) {
+        const targetRuntime = this.ensureTargetNode(targetNode);
+        if (targetRuntime === null) {
+            return;
+        }
+        if (duration <= 0) {
+            throw new Error(`[BattleEffectSystem] 控制效果持续时间必须大于0: effectKey=${effectKey}, duration=${duration}`);
+        }
+        if (effectKey === 'slow') {
+            if (value < 0 || value > 100) {
+                throw new Error(`[BattleEffectSystem] 减速百分比必须在0到100之间: value=${value}`);
+            }
+        }
+
+        /** 同来源控制效果实例下标 */
+        const controlEffectIndex = this.findControlEffectIndex(
+            targetRuntime.unitId,
+            context.sourceType,
+            context.sourceId,
+            effectKey,
+        );
+        if (controlEffectIndex >= 0) {
+            /** 已存在的控制效果实例 */
+            const controlEffect = this._controlEffectList[controlEffectIndex];
+            controlEffect.value = value;
+            controlEffect.remainingDuration = duration;
+        } else {
+            this._controlEffectList.push({
+                unitId: targetRuntime.unitId,
+                sourceType: context.sourceType,
+                sourceId: context.sourceId,
+                effectKey: effectKey,
+                value: value,
+                remainingDuration: duration,
+            });
+            if (effectKey === 'stun') {
+                this.addStunSourceCount(targetRuntime.unitId);
+            }
+        }
+
+        if (effectKey === 'slow') {
+            /** 需要刷新减速属性的目标集合 */
+            const dirtyUnitIdSet: Set<number> = new Set();
+            dirtyUnitIdSet.add(targetRuntime.unitId);
+            this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+        }
+    }
+
+    /** 清理指定来源施加的全部控制效果 */
+    public clearControlEffectsBySource(sourceType: string, sourceId: number) {
+        /** 需要刷新减速属性的目标集合 */
+        const dirtyUnitIdSet: Set<number> = new Set();
+        for (let i = this._controlEffectList.length - 1; i >= 0; i--) {
+            /** 当前控制效果实例 */
+            const controlEffect = this._controlEffectList[i];
+            if (controlEffect.sourceType !== sourceType || controlEffect.sourceId !== sourceId) {
+                continue;
+            }
+            if (controlEffect.effectKey === 'slow') {
+                dirtyUnitIdSet.add(controlEffect.unitId);
+            }
+            this.removeControlEffectAt(i);
+        }
+        this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+    }
+
+    /** 判断目标是否处于眩晕状态 */
+    public isUnitStunned(targetNode: Node) {
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            return false;
+        }
+        /** 当前目标眩晕来源数量 */
+        const stunSourceCount = this._stunSourceCountMap.get(targetRuntime.unitId);
+        return stunSourceCount !== undefined && stunSourceCount > 0;
     }
 
     /** 执行单条效果 */
@@ -351,9 +480,71 @@ export class BattleEffectSystem extends BaseWindow {
                 }
                 this.accumulateTimedEffectModifier(modifiers, timedEffect);
             }
+            for (let effectIndex = 0; effectIndex < this._controlEffectList.length; effectIndex++) {
+                const controlEffect = this._controlEffectList[effectIndex];
+                if (controlEffect.unitId !== unitId || controlEffect.effectKey !== 'slow') {
+                    continue;
+                }
+                modifiers.speedAddPercent -= controlEffect.value;
+            }
 
             attributeStats.setTimedEffectModifiers(modifiers);
         }
+    }
+
+    /** 查询相同来源的控制效果实例 */
+    private findControlEffectIndex(
+        unitId: number,
+        sourceType: string,
+        sourceId: number,
+        effectKey: 'slow' | 'stun',
+    ) {
+        for (let i = 0; i < this._controlEffectList.length; i++) {
+            /** 当前控制效果实例 */
+            const controlEffect = this._controlEffectList[i];
+            if (controlEffect.unitId !== unitId) {
+                continue;
+            }
+            if (controlEffect.sourceType !== sourceType || controlEffect.sourceId !== sourceId) {
+                continue;
+            }
+            if (controlEffect.effectKey === effectKey) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** 删除指定下标的控制效果实例 */
+    private removeControlEffectAt(controlEffectIndex: number) {
+        /** 待删除的控制效果实例 */
+        const controlEffect = this._controlEffectList[controlEffectIndex];
+        this._controlEffectList.splice(controlEffectIndex, 1);
+        if (controlEffect.effectKey === 'stun') {
+            this.removeStunSourceCount(controlEffect.unitId);
+        }
+    }
+
+    /** 增加单位眩晕来源数量 */
+    private addStunSourceCount(unitId: number) {
+        /** 当前眩晕来源数量 */
+        const currentCount = this._stunSourceCountMap.get(unitId);
+        if (currentCount === undefined) {
+            this._stunSourceCountMap.set(unitId, 1);
+            return;
+        }
+        this._stunSourceCountMap.set(unitId, currentCount + 1);
+    }
+
+    /** 减少单位眩晕来源数量 */
+    private removeStunSourceCount(unitId: number) {
+        /** 当前眩晕来源数量 */
+        const currentCount = this._stunSourceCountMap.get(unitId);
+        if (currentCount === undefined || currentCount <= 1) {
+            this._stunSourceCountMap.delete(unitId);
+            return;
+        }
+        this._stunSourceCountMap.set(unitId, currentCount - 1);
     }
 
     /** 汇总单条持续效果 */
@@ -466,6 +657,9 @@ export class BattleEffectSystem extends BaseWindow {
     protected onDestroy() {
         app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
+        this._timedEffectList.length = 0;
+        this._controlEffectList.length = 0;
+        this._stunSourceCountMap.clear();
         super.onDestroy();
     }
 }

@@ -74,7 +74,6 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
 
     /** 是否为进化武器 */
     @property({
-        type: Boolean,
         displayName: '进化武器',
         tooltip: '勾选后启用进化轨道炮效果，并显示进化专属配置',
     })

@@ -99,6 +99,57 @@ export class RabbitGun extends BaseAutoSkillConfig {
     })
     public configSectorEffectBaseRadius: number = 225;
 
+    /** 是否启用兔兔加特林进化效果 */
+    @property({
+        displayName: '启用进化效果',
+        tooltip: '启用后，命中目标将减速并可触发眩晕与眩晕增伤',
+    })
+    public configIsAdvancedWeapon: boolean = false;
+
+    /** 进化减速百分比 */
+    @property({
+        type: CCFloat,
+        displayName: '进化减速百分比',
+        tooltip: '兔兔加特林命中目标后的移动速度降低百分比',
+        visible(this: RabbitGun) {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configSlowPercent: number = 30;
+
+    /** 进化眩晕触发所需命中次数 */
+    @property({
+        type: CCInteger,
+        displayName: '进化眩晕触发次数',
+        tooltip: '同一目标累计命中指定次数后触发一次眩晕',
+        visible(this: RabbitGun) {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configStunHitCount: number = 6;
+
+    /** 进化眩晕持续时间 */
+    @property({
+        type: CCFloat,
+        displayName: '进化眩晕时间',
+        tooltip: '同一目标达到眩晕触发次数后进入眩晕的持续时间',
+        visible(this: RabbitGun) {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configStunDuration: number = 2;
+
+    /** 进化对眩晕目标额外伤害百分比 */
+    @property({
+        type: CCFloat,
+        displayName: '进化眩晕增伤百分比',
+        tooltip: '兔兔加特林对眩晕目标造成的额外伤害百分比',
+        visible(this: RabbitGun) {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configDamageBonusWhenTargetStunnedPct: number = 50;
+
     /** 火焰特效预制体缓存 */
 
     /** 施法者世界坐标缓存 */
@@ -130,6 +181,9 @@ export class RabbitGun extends BaseAutoSkillConfig {
 
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
+
+    /** 进化技能对各目标的累计命中次数 */
+    private _advancedHitCountMap: Map<number, number> = new Map();
 
     constructor() {
         super();
@@ -176,7 +230,8 @@ export class RabbitGun extends BaseAutoSkillConfig {
 
     /** 注销时停止自动循环 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
+        app.combatData.battleEffectSystem.clearControlEffectsBySource('skill', skillSource.skillId);
+        this._advancedHitCountMap.clear();
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
     }
@@ -198,6 +253,11 @@ export class RabbitGun extends BaseAutoSkillConfig {
             minRadius: this.configMinRadius,
             enableSectorEffectScale: this.configEnableSectorEffectScale,
             sectorEffectBaseRadius: this.configSectorEffectBaseRadius,
+            isAdvancedWeapon: this.configIsAdvancedWeapon,
+            slowPercent: this.configSlowPercent,
+            stunHitCount: this.configStunHitCount,
+            stunDuration: this.configStunDuration,
+            damageBonusWhenTargetStunnedPct: this.configDamageBonusWhenTargetStunnedPct,
         };
     }
 
@@ -284,7 +344,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 }
 
                 elapsedTickDuration -= tickInterval;
-                this.applyFlameDamage(skillSource, attributeStats, this._castResult, minRadius);
+                this.applyFlameDamage(skillSource, attributeStats, this._castResult, minRadius, tickInterval);
                 if (elapsedDuration >= duration) {
                     return;
                 }
@@ -336,6 +396,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         castResult: BattleSkillCastResult,
         minRadius: number,
+        tickInterval: number,
     ) {
         const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         /** 命中目标列表 */
@@ -346,6 +407,14 @@ export class RabbitGun extends BaseAutoSkillConfig {
             sourceId: skillSource.skillId,
             casterNode: skillSource.casterNode,
         };
+        /** 是否启用进化控制效果 */
+        const isAdvancedWeapon = this.configIsAdvancedWeapon;
+        /** 进化减速持续时间，确保目标离开扇形后在下一伤害间隔内恢复 */
+        const slowDuration = tickInterval + FLAME_UPDATE_INTERVAL;
+        if (isAdvancedWeapon) {
+            this.validateAdvancedConfig();
+            effectContext.damageBonusWhenTargetStunnedPct = this.configDamageBonusWhenTargetStunnedPct;
+        }
 
         for (let i = 0; i < targetNodeList.length; i++) {
             /** 当前目标节点 */
@@ -358,6 +427,61 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 }
             }
             app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetNode);
+            if (!isAdvancedWeapon) {
+                continue;
+            }
+            if (this.configSlowPercent > 0) {
+                app.combatData.battleEffectSystem.applyControlEffect(
+                    'slow',
+                    this.configSlowPercent,
+                    slowDuration,
+                    effectContext,
+                    targetNode,
+                );
+            }
+            this.tryApplyAdvancedStun(effectContext, targetNode);
+        }
+    }
+
+    /** 记录进化技能命中并在达到阈值时施加眩晕 */
+    private tryApplyAdvancedStun(effectContext: EffectApplyContext, targetNode: Node) {
+        /** 当前目标单位运行时 */
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        /** 伤害结算后目标可能已死亡并被对象池注销，不再累计本次命中 */
+        if (targetRuntime === null) {
+            return;
+        }
+        /** 当前目标累计命中次数 */
+        const currentHitCount = this._advancedHitCountMap.get(targetRuntime.unitId) || 0;
+        /** 本次命中后的累计次数 */
+        const nextHitCount = currentHitCount + 1;
+        if (nextHitCount < this.configStunHitCount) {
+            this._advancedHitCountMap.set(targetRuntime.unitId, nextHitCount);
+            return;
+        }
+        this._advancedHitCountMap.set(targetRuntime.unitId, 0);
+        app.combatData.battleEffectSystem.applyControlEffect(
+            'stun',
+            0,
+            this.configStunDuration,
+            effectContext,
+            targetNode,
+        );
+    }
+
+    /** 校验进化技能控制效果配置 */
+    private validateAdvancedConfig() {
+        if (this.configSlowPercent < 0 || this.configSlowPercent > 100) {
+            throw new Error(`[RabbitGun] 进化减速百分比必须在0到100之间: slowPercent=${this.configSlowPercent}`);
+        }
+        if (!Number.isInteger(this.configStunHitCount) || this.configStunHitCount <= 0) {
+            throw new Error(`[RabbitGun] 进化眩晕触发次数必须为正整数: stunHitCount=${this.configStunHitCount}`);
+        }
+        if (this.configStunDuration <= 0) {
+            throw new Error(`[RabbitGun] 进化眩晕时间必须大于0: stunDuration=${this.configStunDuration}`);
+        }
+        if (this.configDamageBonusWhenTargetStunnedPct < 0) {
+            throw new Error(`[RabbitGun] 进化眩晕增伤百分比不能小于0: damageBonusPct=${this.configDamageBonusWhenTargetStunnedPct}`);
         }
     }
 

@@ -183,6 +183,10 @@ export class UnitController extends BaseWindow {
     }
 
     update(dt: number) {
+        if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
+            this.unitMove.stop();
+            return;
+        }
         if (this._isBusy || !this.unitBrain || !this.unitMove) {
             return;
         }
@@ -293,6 +297,9 @@ export class UnitController extends BaseWindow {
 
     /** 执行一次攻击 */
     public executeAttack() {
+        if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
+            return;
+        }
         this.unitAttack.executeAttack();
     }
 
