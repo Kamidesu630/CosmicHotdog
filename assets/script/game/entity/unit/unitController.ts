@@ -97,6 +97,9 @@ export class UnitController extends BaseWindow {
     /** 行为锁 */
     private _isBusy: boolean = false;
 
+    /** 当前是否正在执行普通攻击 */
+    private _isNormalAttacking: boolean = false;
+
     /** 重生次数 */
     public respawnCount: number = 0;
 
@@ -137,6 +140,7 @@ export class UnitController extends BaseWindow {
         this.node.active = true;
         this.targetLoock = false;
         this._isBusy = false;
+        this._isNormalAttacking = false;
         this._status = null;
 
         this.unitStats = this.getComponent(UnitStats) || this.node.addComponent(UnitStats);
@@ -184,7 +188,7 @@ export class UnitController extends BaseWindow {
 
     update(dt: number) {
         if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
-            this.unitMove.stop();
+            this.forceStunIdleState();
             return;
         }
         if (this._isBusy || !this.unitBrain || !this.unitMove) {
@@ -230,11 +234,16 @@ export class UnitController extends BaseWindow {
                 break;
             case UnitStatus.ATTACK: {
                 this._isBusy = true;
+                this._isNormalAttacking = true;
                 this.unitMove.stop();
 
                 this.unitMove.faceTarget(this.unitBrain.attackTargetPosition);
 
                 this.unitAnimation.playAttackAnimation(() => {
+                    if (!this._isNormalAttacking) {
+                        return;
+                    }
+                    this._isNormalAttacking = false;
                     this._isBusy = false;
                     this.setStatus(UnitStatus.IDLE);
                 });
@@ -259,6 +268,28 @@ export class UnitController extends BaseWindow {
     /** 获取当前状态 */
     public getCurrentStatus(): UnitStatus {
         return this._status;
+    }
+
+    /** 眩晕时取消普通攻击并强制进入待机状态 */
+    public forceStunIdleState() {
+        if (this._status === UnitStatus.DIE) {
+            return;
+        }
+        if (this._isNormalAttacking) {
+            this._isNormalAttacking = false;
+            this._isBusy = false;
+            this.unitAnimation.cancelAttackAnimation();
+        }
+        this.unitMove.stop();
+        if (this._isBusy) {
+            return;
+        }
+        if (this._status === UnitStatus.IDLE) {
+            return;
+        }
+        this._status = UnitStatus.IDLE;
+        this.unitAnimation.playIdleAnimation();
+        this.targetLoock = false;
     }
 
     /** 按当前状态刷新动画表现 */
@@ -310,6 +341,7 @@ export class UnitController extends BaseWindow {
         this._unitId = 0;
         this.targetLoock = false;
         this._isBusy = false;
+        this._isNormalAttacking = false;
         this._status = UnitStatus.IDLE;
     }
 

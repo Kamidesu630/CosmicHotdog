@@ -135,6 +135,12 @@ export class BossBrain extends EnemySkillBrainBase {
         }
         this.activateReadyTimelineStep();
 
+        /** 眩晕仅中断普通行为，已进入时间线的技能仍可继续处理 */
+        const isStunned = app.combatData.battleEffectSystem.isUnitStunned(this.node);
+        if (isStunned) {
+            this.unitController.forceStunIdleState();
+        }
+
         if (this._isCastingBossSkill) {
             return;
         }
@@ -144,6 +150,10 @@ export class BossBrain extends EnemySkillBrainBase {
                 return;
             }
             void this.castNextPendingBossSkill();
+            return;
+        }
+
+        if (isStunned) {
             return;
         }
 

@@ -181,6 +181,13 @@ export class UnitAnimation extends BaseWindow {
         this._attackElapsedSec = 0;
     }
 
+    /** 取消普通攻击动画及其待触发的命中判定 */
+    public cancelAttackAnimation() {
+        this._isAttackPending = false;
+        this._attackElapsedSec = 0;
+        this.clearFinishedCallback();
+    }
+
     /**
      * 按动画名播放循环动画
      * - 用于 Boss 等特殊单位由外部显式驱动动画

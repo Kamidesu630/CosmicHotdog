@@ -49,6 +49,7 @@ export class EnemyBrain extends UnitBrainBase {
             return;
         }
         if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
+            this.unitController.forceStunIdleState();
             return;
         }
 

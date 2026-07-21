@@ -94,6 +94,11 @@ export class EliteBrain extends EnemySkillBrainBase {
         }
 
         this._attackTimer += dt;
+        /** 眩晕仅中断普通行为，技能冷却与释放流程保持运行 */
+        const isStunned = app.combatData.battleEffectSystem.isUnitStunned(this.node);
+        if (isStunned) {
+            this.unitController.forceStunIdleState();
+        }
         if (this._isCastingEliteSkill) {
             return;
         }
@@ -112,6 +117,10 @@ export class EliteBrain extends EnemySkillBrainBase {
             if (this._isCastingEliteSkill) {
                 return;
             }
+        }
+
+        if (isStunned) {
+            return;
         }
 
         const targetWorldPosition = this.getAttackTargetWorldPosition();
