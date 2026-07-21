@@ -78,6 +78,9 @@ export class BattleStatusVfxSystem extends BaseWindow {
         }
         /** 当前状态特效挂载节点 */
         const effectAnchorNode = this.resolveEffectAnchorNode(effectKey, targetNode);
+        if (effectAnchorNode === null) {
+            return;
+        }
         /** 状态特效实例 */
         const statusVfxInstance: StatusVfxInstance = {
             unitId: unitId,
@@ -175,6 +178,10 @@ export class BattleStatusVfxSystem extends BaseWindow {
     private resolveEffectAnchorNode(effectKey: BattleStatusVfxKey, targetNode: Node) {
         /** 单位特效根节点 */
         const effectRootNode = targetNode.getChildByName('effect');
+        /** 建筑等非怪物单位不包含状态特效挂点 */
+        if (effectRootNode === null) {
+            return null;
+        }
         switch (effectKey) {
             case 'slow':
                 return effectRootNode.getChildByName('bodyEffect');
