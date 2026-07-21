@@ -487,10 +487,11 @@ export class OrbitSword extends BaseAutoSkillConfig {
     private applyAdvancedKnockback(targetRuntime: BattleUnitRuntime) {
         this.readUnitWorldPosition(targetRuntime, this._targetWorldPosition);
         Vec3.subtract(this._knockbackDirection, this._targetWorldPosition, this._swordWorldPosition);
-        targetRuntime.move.applyKnockback(
+        app.combatData.battleEffectSystem.applyKnockbackEffect(
             this._knockbackDirection,
             this.configKnockbackDistance,
             this.configKnockbackDuration,
+            targetRuntime.node,
         );
     }
 

@@ -97,15 +97,6 @@ export class UnitMove extends BaseWindow {
     /** 最近一次请求的目标世界坐标缓存 */
     private _requestedTargetWorldPosition: Vec3 = new Vec3();
 
-    /** 击退方向缓存 */
-    private _knockbackDirection: Vec3 = new Vec3();
-
-    /** 剩余击退距离 */
-    private _remainingKnockbackDistance: number = 0;
-
-    /** 当前击退速度 */
-    private _knockbackSpeed: number = 0;
-
     /** 邻居分离计时器 */
     private _avoidanceTimer: number = 0;
     /** 直线视线重评估计时器 */
@@ -128,8 +119,7 @@ export class UnitMove extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (this._remainingKnockbackDistance > 0) {
-            this.updateKnockback(dt);
+        if (app.combatData.battleEffectSystem.isUnitKnockedBack(this.node)) {
             return;
         }
         if (!this._isMoving) {
@@ -223,45 +213,24 @@ export class UnitMove extends BaseWindow {
         }
     }
 
-    /** 施加一次受地图边界与障碍约束的击退位移 */
-    public applyKnockback(direction: Vec3, distance: number, duration: number) {
+    /** 执行一次受地图边界与障碍约束的击退位移 */
+    public moveByKnockback(direction: Vec3, distance: number) {
         if (distance <= 0) {
             throw new Error(`[UnitMove] 击退距离必须大于0: distance=${distance}`);
         }
-        if (duration <= 0) {
-            throw new Error(`[UnitMove] 击退时长必须大于0: duration=${duration}`);
-        }
-
-        this._knockbackDirection.set(direction);
-        const directionLength = this._knockbackDirection.length();
-        if (directionLength <= 0.0001) {
-            return;
-        }
-        this._knockbackDirection.multiplyScalar(1 / directionLength);
-        this._remainingKnockbackDistance = distance;
-        this._knockbackSpeed = distance / duration;
-    }
-
-    /** 推进当前击退位移 */
-    private updateKnockback(dt: number) {
-        const frameDistance = Math.min(this._knockbackSpeed * dt, this._remainingKnockbackDistance);
         const currentPosition = this.node.position;
         const nextPosition = this._nextPosition;
-        nextPosition.set(this._knockbackDirection);
-        nextPosition.multiplyScalar(frameDistance);
+        nextPosition.set(direction);
+        nextPosition.multiplyScalar(distance);
         nextPosition.add(currentPosition);
 
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (pathfindingSystems && !this._tryMoveToCandidateLocalPos(nextPosition)) {
-            this._remainingKnockbackDistance = 0;
-            return;
+            return false;
         }
 
         this._applyUnitPosition(nextPosition);
-        this._remainingKnockbackDistance -= frameDistance;
-        if (this._remainingKnockbackDistance <= 0) {
-            this._remainingKnockbackDistance = 0;
-        }
+        return true;
     }
 
     /** 发起一次到世界坐标的寻路移动 */
@@ -323,9 +292,6 @@ export class UnitMove extends BaseWindow {
         this._avoidanceTimer = 0;
         this._lineOfSightCheckTimer = 0;
         this._cachedAvoidanceDirection.set(0, 0, 0);
-        this._knockbackDirection.set(0, 0, 0);
-        this._remainingKnockbackDistance = 0;
-        this._knockbackSpeed = 0;
     }
 
     /** 设置当前路径点为本地移动目标 */

@@ -1,4 +1,4 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
@@ -51,6 +51,18 @@ interface ControlEffectInstance {
     remainingDuration: number;
 }
 
+/** 击退效果实例 */
+interface KnockbackEffectInstance {
+    /** 目标单位编号 */
+    unitId: number;
+    /** 击退方向 */
+    direction: Vec3;
+    /** 剩余击退距离 */
+    remainingDistance: number;
+    /** 击退速度 */
+    speed: number;
+}
+
 @ccclass('BattleEffectSystem')
 export class BattleEffectSystem extends BaseWindow {
     /**战斗效果脚本*/
@@ -61,6 +73,12 @@ export class BattleEffectSystem extends BaseWindow {
 
     /** 控制效果实例列表 */
     private _controlEffectList: ControlEffectInstance[] = [];
+
+    /** 击退效果实例列表 */
+    private _knockbackEffectList: KnockbackEffectInstance[] = [];
+
+    /** 正在击退的单位编号集合 */
+    private _knockbackUnitIdSet: Set<number> = new Set();
 
     /** 单位当前眩晕来源数量 */
     private _stunSourceCountMap: Map<number, number> = new Map();
@@ -87,7 +105,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (this._timedEffectList.length === 0 && this._controlEffectList.length === 0) {
+        if (this._timedEffectList.length === 0 && this._controlEffectList.length === 0 && this._knockbackEffectList.length === 0) {
             return;
         }
 
@@ -130,6 +148,7 @@ export class BattleEffectSystem extends BaseWindow {
             this.removeControlEffectAt(i);
         }
 
+        this.updateKnockbackEffects(dt);
         this.refreshTimedEffectModifiers(dirtyUnitIdSet);
     }
 
@@ -214,6 +233,48 @@ export class BattleEffectSystem extends BaseWindow {
         }
     }
 
+    /** 对目标施加可刷新的击退效果 */
+    public applyKnockbackEffect(direction: Vec3, distance: number, duration: number, targetNode: Node) {
+        const targetRuntime = this.ensureTargetNode(targetNode);
+        if (targetRuntime === null) {
+            return;
+        }
+        if (distance <= 0) {
+            throw new Error(`[BattleEffectSystem] 击退距离必须大于0: distance=${distance}`);
+        }
+        if (duration <= 0) {
+            throw new Error(`[BattleEffectSystem] 击退时长必须大于0: duration=${duration}`);
+        }
+
+        /** 归一化后的击退方向 */
+        const directionLength = direction.length();
+        if (directionLength <= 0.0001) {
+            throw new Error(`[BattleEffectSystem] 击退方向长度必须大于0: target=${targetNode.name}`);
+        }
+        const knockbackEffectIndex = this.findKnockbackEffectIndex(targetRuntime.unitId);
+        if (knockbackEffectIndex >= 0) {
+            /** 已存在的击退效果实例 */
+            const knockbackEffect = this._knockbackEffectList[knockbackEffectIndex];
+            knockbackEffect.direction.set(direction);
+            knockbackEffect.direction.multiplyScalar(1 / directionLength);
+            knockbackEffect.remainingDistance = distance;
+            knockbackEffect.speed = distance / duration;
+            return;
+        }
+
+        /** 新建的击退效果实例 */
+        const knockbackDirection = new Vec3();
+        knockbackDirection.set(direction);
+        knockbackDirection.multiplyScalar(1 / directionLength);
+        this._knockbackEffectList.push({
+            unitId: targetRuntime.unitId,
+            direction: knockbackDirection,
+            remainingDistance: distance,
+            speed: distance / duration,
+        });
+        this._knockbackUnitIdSet.add(targetRuntime.unitId);
+    }
+
     /** 清理指定来源施加的全部控制效果 */
     public clearControlEffectsBySource(sourceType: string, sourceId: number) {
         /** 需要刷新减速属性的目标集合 */
@@ -241,6 +302,15 @@ export class BattleEffectSystem extends BaseWindow {
         /** 当前目标眩晕来源数量 */
         const stunSourceCount = this._stunSourceCountMap.get(targetRuntime.unitId);
         return stunSourceCount !== undefined && stunSourceCount > 0;
+    }
+
+    /** 判断目标是否处于击退状态 */
+    public isUnitKnockedBack(targetNode: Node) {
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            return false;
+        }
+        return this._knockbackUnitIdSet.has(targetRuntime.unitId);
     }
 
     /** 执行单条效果 */
@@ -492,6 +562,50 @@ export class BattleEffectSystem extends BaseWindow {
         }
     }
 
+    /** 推进全部击退效果 */
+    private updateKnockbackEffects(dt: number) {
+        for (let i = this._knockbackEffectList.length - 1; i >= 0; i--) {
+            /** 当前击退效果实例 */
+            const knockbackEffect = this._knockbackEffectList[i];
+            /** 当前目标单位运行时 */
+            const unitRuntime = app.combatData.unitRegistrySystem.getUnit(knockbackEffect.unitId);
+            if (!unitRuntime) {
+                this.removeKnockbackEffectAt(i);
+                continue;
+            }
+
+            const frameDistance = Math.min(knockbackEffect.speed * dt, knockbackEffect.remainingDistance);
+            if (!unitRuntime.move.moveByKnockback(knockbackEffect.direction, frameDistance)) {
+                this.removeKnockbackEffectAt(i);
+                continue;
+            }
+            knockbackEffect.remainingDistance -= frameDistance;
+            if (knockbackEffect.remainingDistance <= 0) {
+                this.removeKnockbackEffectAt(i);
+            }
+        }
+    }
+
+    /** 删除指定下标的击退效果实例 */
+    private removeKnockbackEffectAt(knockbackEffectIndex: number) {
+        /** 待删除的击退效果实例 */
+        const knockbackEffect = this._knockbackEffectList[knockbackEffectIndex];
+        this._knockbackEffectList.splice(knockbackEffectIndex, 1);
+        this._knockbackUnitIdSet.delete(knockbackEffect.unitId);
+    }
+
+    /** 查询目标当前击退效果实例 */
+    private findKnockbackEffectIndex(unitId: number) {
+        for (let i = 0; i < this._knockbackEffectList.length; i++) {
+            /** 当前击退效果实例 */
+            const knockbackEffect = this._knockbackEffectList[i];
+            if (knockbackEffect.unitId === unitId) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     /** 查询相同来源的控制效果实例 */
     private findControlEffectIndex(
         unitId: number,
@@ -659,6 +773,8 @@ export class BattleEffectSystem extends BaseWindow {
         app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         this._timedEffectList.length = 0;
         this._controlEffectList.length = 0;
+        this._knockbackEffectList.length = 0;
+        this._knockbackUnitIdSet.clear();
         this._stunSourceCountMap.clear();
         super.onDestroy();
     }
