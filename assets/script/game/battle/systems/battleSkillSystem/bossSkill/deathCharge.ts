@@ -88,6 +88,15 @@ export class DeathCharge extends BaseEnemySkill {
     /** 地图边界裁剪坐标缓存 */
     private _clampedWorldPosition: Vec3 = new Vec3();
 
+    /** 棱形网格第一条切向候选坐标缓存 */
+    private _slideAxisAWorldPosition: Vec3 = new Vec3();
+
+    /** 棱形网格第二条切向候选坐标缓存 */
+    private _slideAxisBWorldPosition: Vec3 = new Vec3();
+
+    /** 本帧实际位移方向缓存 */
+    private _stepDirection: Vec3 = new Vec3();
+
     /** 上一帧扫描起点缓存 */
     private _scanStartWorldPosition: Vec3 = new Vec3();
 
@@ -282,12 +291,18 @@ export class DeathCharge extends BaseEnemySkill {
             this._casterWorldPosition.z,
         );
 
-        if (!this.tryMoveChargeStep(this._casterWorldPosition, this._candidateWorldPosition)) {
-            this.requestFinishSkill(false);
-            return;
+        this.tryMoveChargeStep(this._casterWorldPosition, this._candidateWorldPosition);
+        this._stepOffset.set(
+            this._candidateWorldPosition.x - this._casterWorldPosition.x,
+            this._candidateWorldPosition.y - this._casterWorldPosition.y,
+            0,
+        );
+        const actualMoveDistance = this._stepOffset.length();
+        if (actualMoveDistance > 0.01) {
+            this._stepDirection.set(this._stepOffset);
+            this._stepDirection.normalize();
+            this.scanChargeHit(this._scanStartWorldPosition, this._stepDirection, actualMoveDistance);
         }
-
-        this.scanChargeHit(this._scanStartWorldPosition, frameMoveDistance);
         this._scanStartWorldPosition.set(this._candidateWorldPosition);
         this._chargeElapsed += dt;
         this._chargeMovedDistance = nextMovedDistance;
@@ -300,29 +315,80 @@ export class DeathCharge extends BaseEnemySkill {
         }
     }
 
-    /** 尝试执行单步冲锋位移 */
+    /** 尝试执行单步冲锋位移，受阻时保留棱形网格切向位移 */
     private tryMoveChargeStep(currentWorldPosition: Vec3, candidateWorldPosition: Vec3) {
         const unitRuntime = this.requireUnitRuntime();
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        if (pathfindingSystems) {
-            pathfindingSystems.clampWorldPosInsideMapBounds(candidateWorldPosition, unitRuntime.stats.size, this._clampedWorldPosition);
-            if (Vec3.distance(this._clampedWorldPosition, candidateWorldPosition) > 0.01) {
-                return false;
+        if (!pathfindingSystems) {
+            this.applyWorldPosition(candidateWorldPosition);
+            return;
+        }
+
+        pathfindingSystems.clampWorldPosInsideMapBounds(candidateWorldPosition, unitRuntime.stats.size, this._clampedWorldPosition);
+        candidateWorldPosition.set(this._clampedWorldPosition);
+        if (this.canMoveChargeStepTo(currentWorldPosition, candidateWorldPosition, unitRuntime.stats.size)) {
+            this.applyWorldPosition(candidateWorldPosition);
+            return;
+        }
+
+        const offsetX = candidateWorldPosition.x - currentWorldPosition.x;
+        const offsetY = candidateWorldPosition.y - currentWorldPosition.y;
+        const axisAProjection = (offsetX + offsetY) * 0.5;
+        const axisBProjection = (offsetX - offsetY) * 0.5;
+        const axisALengthSq = axisAProjection * axisAProjection * 2;
+        const axisBLengthSq = axisBProjection * axisBProjection * 2;
+
+        this._slideAxisAWorldPosition.set(
+            currentWorldPosition.x + axisAProjection,
+            currentWorldPosition.y + axisAProjection,
+            currentWorldPosition.z,
+        );
+        this._slideAxisBWorldPosition.set(
+            currentWorldPosition.x + axisBProjection,
+            currentWorldPosition.y - axisBProjection,
+            currentWorldPosition.z,
+        );
+
+        if (axisALengthSq >= axisBLengthSq) {
+            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisAWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
+                return;
             }
-            if (!pathfindingSystems.hasLineOfSightByWorldWithRadius(currentWorldPosition, candidateWorldPosition, unitRuntime.stats.size)) {
-                return false;
+            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisBWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
+                return;
             }
-            if (!pathfindingSystems.isWalkableWorldWithRadius(candidateWorldPosition, unitRuntime.stats.size)) {
-                return false;
+        } else {
+            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisBWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
+                return;
+            }
+            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisAWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
+                return;
             }
         }
 
-        this.applyWorldPosition(candidateWorldPosition);
+        candidateWorldPosition.set(currentWorldPosition);
+    }
+
+    /** 判断冲锋能否移动到指定世界坐标 */
+    private canMoveChargeStepTo(currentWorldPosition: Vec3, candidateWorldPosition: Vec3, radius: number) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        return pathfindingSystems.hasLineOfSightByWorldWithRadius(currentWorldPosition, candidateWorldPosition, radius)
+            && pathfindingSystems.isWalkableWorldWithRadius(candidateWorldPosition, radius);
+    }
+
+    /** 尝试移动到切向候选坐标，并将实际落点回写 */
+    private tryMoveChargeStepTo(currentWorldPosition: Vec3, slideCandidateWorldPosition: Vec3, radius: number, outWorldPosition: Vec3) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        pathfindingSystems.clampWorldPosInsideMapBounds(slideCandidateWorldPosition, radius, this._clampedWorldPosition);
+        if (!this.canMoveChargeStepTo(currentWorldPosition, this._clampedWorldPosition, radius)) {
+            return false;
+        }
+        outWorldPosition.set(this._clampedWorldPosition);
+        this.applyWorldPosition(outWorldPosition);
         return true;
     }
 
     /** 扫描本帧沿途命中目标 */
-    private scanChargeHit(startWorldPosition: Vec3, frameMoveDistance: number) {
+    private scanChargeHit(startWorldPosition: Vec3, moveDirection: Vec3, frameMoveDistance: number) {
         if (frameMoveDistance <= 0) {
             return;
         }
@@ -330,7 +396,7 @@ export class DeathCharge extends BaseEnemySkill {
         const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(
             startWorldPosition,
             unitRuntime.campId,
-            this._lockedDirection,
+            moveDirection,
             frameMoveDistance,
             this.configChargeWidth,
         );
