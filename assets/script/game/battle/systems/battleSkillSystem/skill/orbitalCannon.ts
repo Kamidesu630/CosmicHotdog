@@ -42,9 +42,6 @@ const ORBITAL_CANNON_SHAKE_FREQUENCY = 20;
 /** 经验词条编号 */
 const ORBITAL_CANNON_EXP_GAIN_ENTRY_ID = 110;
 
-/** 进化轨道炮技能编号 */
-const ADVANCED_ORBITAL_CANNON_SKILL_ID = 10010;
-
 /** 进化轨道炮经验掉落替换物品编号 */
 const ADVANCED_ORBITAL_CANNON_EXP_DROP_ITEM_ID = 504;
 
@@ -75,11 +72,22 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
     })
     public configExperienceBonusDamageRatio: number = 0.1;
 
+    /** 是否为进化武器 */
+    @property({
+        type: Boolean,
+        displayName: '进化武器',
+        tooltip: '勾选后启用进化轨道炮效果，并显示进化专属配置',
+    })
+    public configIsAdvancedWeapon: boolean = false;
+
     /** 进化普通怪经验掉落倍率 */
     @property({
         type: CCFloat,
         displayName: '进化经验掉落倍率',
         tooltip: '进化轨道炮秒杀普通怪物后，其经验掉落拾取时的倍率',
+        visible: function (this: OrbitalCannon) {
+            return this.configIsAdvancedWeapon;
+        },
     })
     public configAdvancedExperienceDropMultiplier: number = 1.5;
 
@@ -429,7 +437,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
 
     /** 进化轨道炮处决全图普通怪物 */
     private executeGlobalNormalEnemy(skillSource: BattleSkillSourceRuntime) {
-        if (skillSource.skillId !== ADVANCED_ORBITAL_CANNON_SKILL_ID) {
+        if (!this.configIsAdvancedWeapon) {
             return;
         }
         const experienceDropMultiplier = this.readAdvancedExperienceDropMultiplier();

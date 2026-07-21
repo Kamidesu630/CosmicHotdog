@@ -136,6 +136,8 @@
     },
     "configExplosionRadius": 400,
     "configExperienceBonusDamageRatio": 0.1,
+    "configIsAdvancedWeapon": false,
+    "configAdvancedExperienceDropMultiplier": 1.5,
     "_id": ""
   },
   {
