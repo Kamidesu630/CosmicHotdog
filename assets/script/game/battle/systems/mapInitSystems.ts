@@ -2,6 +2,7 @@ import { _decorator, instantiate, Node, PolygonCollider2D, Prefab, UITransform, 
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem/battleEffectSystem';
+import { BattleStatusVfxSystem } from './battleStatusVfxSystem';
 import { BattleCameraSystem } from './battleCameraSystem';
 import { BattleItemSystem } from './battleItemSystem';
 import { BattleSkillSystem } from './battleSkillSystem/battleSkillSystem';
@@ -98,6 +99,7 @@ export class MapInitSystems extends BaseWindow {
         this.initUnitRegistrySystem();
         this.initDropRegistrySystem();
         this.initBattleEffectSystem();
+        this.initBattleStatusVfxSystem();
         this.initBattleItemSystem();
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems();
@@ -205,6 +207,7 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('expFire','prefab/effect/blueFire',30,9999,'battleCommon','EffectPlayAnim'));
         //预加载死亡文字特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,1,'battleCommon','EffectPlayAnim'));
+        await app.combatData.battleStatusVfxSystem.preload();
         await this._preloadBattleBulletPools(registerTaskList);
         registerTaskList.push(
             app.objectPoolManager.registerConfigByPath(
@@ -625,6 +628,13 @@ export class MapInitSystems extends BaseWindow {
     public initBattleEffectSystem() {
         const script = this.node.addComponent(BattleEffectSystem);
         app.combatData.battleEffectSystem = script;
+        script.initUI();
+    }
+
+    /** 初始化战斗状态视觉特效系统 */
+    public initBattleStatusVfxSystem() {
+        const script = this.node.addComponent(BattleStatusVfxSystem);
+        app.combatData.battleStatusVfxSystem = script;
         script.initUI();
     }
 

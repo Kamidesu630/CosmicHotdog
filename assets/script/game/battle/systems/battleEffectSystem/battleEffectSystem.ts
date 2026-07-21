@@ -9,6 +9,7 @@ import {
     createEmptyTimedAttributeModifiers,
 } from '../../../entity/common/battleAttributeStats';
 import { BattleEffect } from './battleEffect';
+import type { BattleStatusVfxKey } from '../battleStatusVfxSystem';
 
 const { ccclass } = _decorator;
 
@@ -193,6 +194,9 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return;
         }
+        if (this.isNeutralityBox(targetRuntime)) {
+            return;
+        }
         if (duration <= 0) {
             throw new Error(`[BattleEffectSystem] 控制效果持续时间必须大于0: effectKey=${effectKey}, duration=${duration}`);
         }
@@ -237,12 +241,21 @@ export class BattleEffectSystem extends BaseWindow {
             dirtyUnitIdSet.add(targetRuntime.unitId);
             this.refreshTimedEffectModifiers(dirtyUnitIdSet);
         }
+        app.combatData.battleStatusVfxSystem.applyControlStatusVfx(
+            effectKey,
+            targetRuntime.unitId,
+            targetRuntime.node,
+            context,
+        );
     }
 
     /** 对目标施加可刷新的击退效果 */
     public applyKnockbackEffect(direction: Vec3, distance: number, duration: number, targetNode: Node) {
         const targetRuntime = this.ensureTargetNode(targetNode);
         if (targetRuntime === null) {
+            return;
+        }
+        if (this.isNeutralityBox(targetRuntime)) {
             return;
         }
         if (distance <= 0) {
@@ -308,6 +321,9 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return;
         }
+        if (this.isNeutralityBox(targetRuntime)) {
+            return;
+        }
         const sourceKey = this.buildSuperArmorSourceKey(context);
         let sourceSet = this._superArmorSourceSetMap.get(targetRuntime.unitId);
         if (isEnabled) {
@@ -335,7 +351,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        return this.isUnitIdSuperArmored(targetRuntime.unitId);
+        return this.isNeutralityBox(targetRuntime) || this.isUnitIdSuperArmored(targetRuntime.unitId);
     }
 
     /** 判断目标是否处于眩晕状态 */
@@ -344,7 +360,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        if (this.isUnitIdSuperArmored(targetRuntime.unitId)) {
+        if (this.isNeutralityBox(targetRuntime) || this.isUnitIdSuperArmored(targetRuntime.unitId)) {
             return false;
         }
         /** 当前目标眩晕来源数量 */
@@ -358,7 +374,9 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        return !this.isUnitIdSuperArmored(targetRuntime.unitId) && this._knockbackUnitIdSet.has(targetRuntime.unitId);
+        return !this.isNeutralityBox(targetRuntime)
+            && !this.isUnitIdSuperArmored(targetRuntime.unitId)
+            && this._knockbackUnitIdSet.has(targetRuntime.unitId);
     }
 
     /** 执行单条效果 */
@@ -691,6 +709,13 @@ export class BattleEffectSystem extends BaseWindow {
         return sourceSet !== undefined && sourceSet.size > 0;
     }
 
+    /** 判断当前目标是否为永久霸体的中立宝箱 */
+    private isNeutralityBox(targetRuntime: { controller: unknown }) {
+        /** 单位控制器提供的配置类型 */
+        const unitTypeProvider = targetRuntime.controller as { unitType: string };
+        return unitTypeProvider.unitType === 'neutrality_box';
+    }
+
     /** 构建霸体来源键 */
     private buildSuperArmorSourceKey(context: EffectApplyContext) {
         return `${context.sourceType}:${context.sourceId}`;
@@ -724,6 +749,11 @@ export class BattleEffectSystem extends BaseWindow {
         /** 待删除的控制效果实例 */
         const controlEffect = this._controlEffectList[controlEffectIndex];
         this._controlEffectList.splice(controlEffectIndex, 1);
+        app.combatData.battleStatusVfxSystem.removeControlStatusVfx(
+            controlEffect.effectKey,
+            controlEffect.unitId,
+            controlEffect,
+        );
         if (controlEffect.effectKey === 'stun') {
             this.removeStunSourceCount(controlEffect.unitId);
         }

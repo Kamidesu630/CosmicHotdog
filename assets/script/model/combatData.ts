@@ -2,6 +2,7 @@ import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem/battleEffectSystem";
+import { BattleStatusVfxSystem } from "../game/battle/systems/battleStatusVfxSystem";
 import { BattleItemSystem } from "../game/battle/systems/battleItemSystem";
 import { BattleSkillSystem } from "../game/battle/systems/battleSkillSystem/battleSkillSystem";
 import { BattleCameraSystem } from "../game/battle/systems/battleCameraSystem";
@@ -237,6 +238,17 @@ export class CombatData{
     /** 获取战斗效果执行系统 */
     public get battleEffectSystem(): BattleEffectSystem {
         return this._battleEffectSystem;
+    }
+
+    /** 战斗状态视觉特效系统 */
+    private _battleStatusVfxSystem: BattleStatusVfxSystem = null;
+    /** 设置战斗状态视觉特效系统 */
+    public set battleStatusVfxSystem(val: BattleStatusVfxSystem) {
+        this._battleStatusVfxSystem = val;
+    }
+    /** 获取战斗状态视觉特效系统 */
+    public get battleStatusVfxSystem(): BattleStatusVfxSystem {
+        return this._battleStatusVfxSystem;
     }
 
     /** 物品效果入口系统 */
