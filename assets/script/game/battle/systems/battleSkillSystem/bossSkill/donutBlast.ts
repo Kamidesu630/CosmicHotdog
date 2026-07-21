@@ -187,6 +187,7 @@ export class DonutBlast extends BaseEnemySkill {
     /** 推进反应阶段 */
     private updateReaction(dt: number) {
         this._reactionRemaining -= dt;
+        this.refreshReactionIndicatorPosition();
         this.refreshReactionIndicatorProgress();
         if (this._reactionRemaining > 0) {
             return;
@@ -237,6 +238,15 @@ export class DonutBlast extends BaseEnemySkill {
         app.objectPoolManager.recycle(ENEMY_RING_INDICATOR_POOL_KEY, this._indicatorNode);
         this._indicatorNode = null;
         this._ringIndicatorView = null;
+    }
+
+    /** 刷新预警指示器的施法者位置，不改变既定朝向 */
+    private refreshReactionIndicatorPosition() {
+        if (this._ringIndicatorView === null) {
+            return;
+        }
+        this.readCasterWorldPosition(this._casterWorldPosition);
+        this._ringIndicatorView.setAnchorWorldPosition(this._casterWorldPosition);
     }
 
     /** 执行圆环爆破伤害结算 */

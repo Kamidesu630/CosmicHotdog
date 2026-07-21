@@ -252,6 +252,7 @@ export class DeathCharge extends BaseEnemySkill {
     /** 推进反应阶段 */
     private updateReaction(dt: number) {
         this._reactionRemaining -= dt;
+        this.refreshReactionIndicatorPosition();
         this.refreshReactionIndicatorProgress();
         if (this._reactionRemaining > 0) {
             return;
@@ -462,6 +463,20 @@ export class DeathCharge extends BaseEnemySkill {
         app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, this._indicatorNode);
         this._indicatorNode = null;
         this._linearIndicatorView = null;
+    }
+
+    /** 刷新冲锋预警起点，只平移位置并保持锁定方向 */
+    private refreshReactionIndicatorPosition() {
+        this.readCasterWorldPosition(this._chargeStartWorldPosition);
+        this._chargeEndWorldPosition.set(
+            this._chargeStartWorldPosition.x + this._lockedDirection.x * this.configChargeDistance,
+            this._chargeStartWorldPosition.y + this._lockedDirection.y * this.configChargeDistance,
+            this._chargeStartWorldPosition.z,
+        );
+        if (this._linearIndicatorView === null) {
+            return;
+        }
+        this._linearIndicatorView.setAnchorWorldPosition(this._chargeStartWorldPosition);
     }
 
     /** 请求结束技能流程 */

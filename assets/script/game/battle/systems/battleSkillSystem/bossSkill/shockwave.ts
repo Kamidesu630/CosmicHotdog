@@ -175,6 +175,7 @@ export class Shockwave extends BaseEnemySkill {
     /** 推进反应阶段 */
     private updateReaction(dt: number) {
         this._reactionRemaining -= dt;
+        this.refreshReactionIndicatorPosition();
         this.refreshReactionIndicatorProgress();
         if (this._reactionRemaining > 0) {
             return;
@@ -225,6 +226,15 @@ export class Shockwave extends BaseEnemySkill {
         app.objectPoolManager.recycle(ENEMY_CIRCLE_INDICATOR_POOL_KEY, this._indicatorNode);
         this._indicatorNode = null;
         this._circularIndicatorView = null;
+    }
+
+    /** 刷新预警指示器的施法者位置，不改变既定朝向 */
+    private refreshReactionIndicatorPosition() {
+        if (this._circularIndicatorView === null) {
+            return;
+        }
+        this.readCasterWorldPosition(this._casterWorldPosition);
+        this._circularIndicatorView.setAnchorWorldPosition(this._casterWorldPosition);
     }
 
     /** 执行震荡波伤害结算 */

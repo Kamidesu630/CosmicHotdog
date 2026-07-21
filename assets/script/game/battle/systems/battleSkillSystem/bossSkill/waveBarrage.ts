@@ -230,6 +230,7 @@ export class WaveBarrage extends BaseEnemySkill {
     /** 推进反应阶段 */
     private updateReaction(dt: number) {
         this._reactionRemaining -= dt;
+        this.refreshReactionIndicatorPosition();
         this.refreshReactionIndicatorProgress();
         if (this._reactionRemaining > 0) {
             return;
@@ -289,6 +290,18 @@ export class WaveBarrage extends BaseEnemySkill {
         }
         this._rectIndicatorNodeList.length = 0;
         this._linearIndicatorViewList.length = 0;
+    }
+
+    /** 刷新全部预警指示器的施法者位置，不改变锁定方向 */
+    private refreshReactionIndicatorPosition() {
+        if (this._linearIndicatorViewList.length === 0) {
+            return;
+        }
+        this.readCasterWorldPosition(this._casterWorldPosition);
+        for (let i = 0; i < this._linearIndicatorViewList.length; i++) {
+            this.buildIndicatorAnchorWorldPosition(this._barrageDirectionList[i], this._indicatorAnchorWorldPosition);
+            this._linearIndicatorViewList[i].setAnchorWorldPosition(this._indicatorAnchorWorldPosition);
+        }
     }
 
     /** 执行波纹齐射伤害结算 */
