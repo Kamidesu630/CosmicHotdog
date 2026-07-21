@@ -10,10 +10,10 @@ import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
 const { ccclass, property } = _decorator;
 
-/** 单个落雷目标快照 */
-interface LightningStrikeTargetRuntime {
-    /** 落雷目标坐标 */
-    worldPosition: Vec3;
+/** 单轮落雷的目标分配状态 */
+interface LightningStrikeCycleRuntime {
+    /** 各目标已分配落雷次数 */
+    assignedStrikeCountByUnitId: Map<number, number>;
 }
 
 /** 雷霆之力进化技能脚本执行器 */
@@ -70,9 +70,6 @@ export class LightningStrike extends BaseAutoSkillConfig {
 
     /** 排序右侧目标坐标缓存 */
     private _sortRightWorldPosition: Vec3 = new Vec3();
-
-    /** 本轮落雷目标快照列表 */
-    private _strikeTargetRuntimeList: LightningStrikeTargetRuntime[] = [];
 
     /** 当前自动施法循环版本号 */
     private _autoCastLoopVersion: number = 0;
@@ -154,24 +151,21 @@ export class LightningStrike extends BaseAutoSkillConfig {
         const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         const effectContext = this.buildEffectContext(skillSource);
 
-        this.readUnitWorldPosition(casterRuntime, this._casterWorldPosition);
-        const targetRuntimeList = this.findTargetRuntimeList(skillSource.campId, searchRange);
-        if (targetRuntimeList.length <= 0) {
-            this.buildRandomStrikeTargetRuntimeList(strikeCount, searchRange);
-        } else {
-            this.buildStrikeTargetRuntimeList(targetRuntimeList, strikeCount);
-        }
-
         /** 当前轮次落雷任务所属循环版本 */
         const loopVersion = this._autoCastLoopVersion;
-        for (let strikeIndex = 0; strikeIndex < this._strikeTargetRuntimeList.length; strikeIndex++) {
+        /** 当前轮次落雷目标分配状态 */
+        const cycleRuntime: LightningStrikeCycleRuntime = {
+            assignedStrikeCountByUnitId: new Map<number, number>(),
+        };
+        for (let strikeIndex = 0; strikeIndex < strikeCount; strikeIndex++) {
             void this.executeStrikeAfterDelay(
                 skillSource,
-                this._strikeTargetRuntimeList[strikeIndex].worldPosition,
+                searchRange,
                 aoeRadius,
                 effectList,
                 effectContext,
                 loopVersion,
+                cycleRuntime,
             );
         }
     }
@@ -179,16 +173,18 @@ export class LightningStrike extends BaseAutoSkillConfig {
     /** 等待单道随机延迟后结算落雷 */
     private async executeStrikeAfterDelay(
         skillSource: BattleSkillSourceRuntime,
-        impactWorldPosition: Vec3,
+        searchRange: number,
         aoeRadius: number,
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         loopVersion: number,
+        cycleRuntime: LightningStrikeCycleRuntime,
     ) {
         const hasWaitCompleted = await this.waitForSeconds(this.buildStrikeDelay());
         if (!hasWaitCompleted || !this.isAutoCastLoopActive(skillSource, loopVersion)) {
             return;
         }
+        const impactWorldPosition = this.resolveImpactWorldPosition(skillSource, searchRange, cycleRuntime);
         this.playLightningEffect(impactWorldPosition);
         this.applyAoeDamage(skillSource, impactWorldPosition, aoeRadius, effectList, effectContext);
     }
@@ -263,48 +259,62 @@ export class LightningStrike extends BaseAutoSkillConfig {
         return targetRuntimeList;
     }
 
-    /** 依据距离均分当前轮次的全部落雷 */
-    private buildStrikeTargetRuntimeList(targetRuntimeList: BattleUnitRuntime[], strikeCount: number) {
-        this._strikeTargetRuntimeList.length = 0;
-        const targetCount = targetRuntimeList.length;
-        const commonStrikeCount = Math.floor(strikeCount / targetCount);
-        const remainderStrikeCount = strikeCount % targetCount;
-
-        for (let targetIndex = 0; targetIndex < targetCount; targetIndex++) {
-            const targetRuntime = targetRuntimeList[targetIndex];
-            let targetStrikeCount = commonStrikeCount;
-            if (targetIndex < remainderStrikeCount) {
-                targetStrikeCount += 1;
-            }
-            for (let strikeIndex = 0; strikeIndex < targetStrikeCount; strikeIndex++) {
-                /** 当前落雷目标位置快照 */
-                const targetWorldPosition = new Vec3();
-                this.readUnitWorldPosition(targetRuntime, targetWorldPosition);
-                this._strikeTargetRuntimeList.push({
-                    worldPosition: targetWorldPosition,
-                });
-            }
+    /** 在落雷实际结算时选择当前落点 */
+    private resolveImpactWorldPosition(
+        skillSource: BattleSkillSourceRuntime,
+        searchRange: number,
+        cycleRuntime: LightningStrikeCycleRuntime,
+    ) {
+        const casterRuntime = this.getCasterRuntime(skillSource);
+        this.readUnitWorldPosition(casterRuntime, this._casterWorldPosition);
+        const targetRuntimeList = this.findTargetRuntimeList(skillSource.campId, searchRange);
+        if (targetRuntimeList.length <= 0) {
+            return this.buildRandomImpactWorldPosition(searchRange);
         }
+
+        /** 当前最优目标 */
+        let selectedTargetRuntime = targetRuntimeList[0];
+        /** 当前最少已分配次数 */
+        let minimumAssignedStrikeCount = this.readAssignedStrikeCount(cycleRuntime, selectedTargetRuntime.unitId);
+        for (let targetIndex = 1; targetIndex < targetRuntimeList.length; targetIndex++) {
+            const targetRuntime = targetRuntimeList[targetIndex];
+            const assignedStrikeCount = this.readAssignedStrikeCount(cycleRuntime, targetRuntime.unitId);
+            if (assignedStrikeCount >= minimumAssignedStrikeCount) {
+                continue;
+            }
+            selectedTargetRuntime = targetRuntime;
+            minimumAssignedStrikeCount = assignedStrikeCount;
+        }
+
+        cycleRuntime.assignedStrikeCountByUnitId.set(
+            selectedTargetRuntime.unitId,
+            minimumAssignedStrikeCount + 1,
+        );
+        const impactWorldPosition = new Vec3();
+        this.readUnitWorldPosition(selectedTargetRuntime, impactWorldPosition);
+        return impactWorldPosition;
     }
 
-    /** 在索敌圆内构建随机落雷位置 */
-    private buildRandomStrikeTargetRuntimeList(strikeCount: number, searchRange: number) {
-        this._strikeTargetRuntimeList.length = 0;
-        for (let strikeIndex = 0; strikeIndex < strikeCount; strikeIndex++) {
-            /** 当前落雷随机角度 */
-            const randomAngle = Math.random() * Math.PI * 2;
-            /** 当前落雷随机半径 */
-            const randomRadius = Math.sqrt(Math.random()) * searchRange;
-            /** 当前随机落雷位置 */
-            const targetWorldPosition = new Vec3(
-                this._casterWorldPosition.x + Math.cos(randomAngle) * randomRadius,
-                this._casterWorldPosition.y + Math.sin(randomAngle) * randomRadius,
-                this._casterWorldPosition.z,
-            );
-            this._strikeTargetRuntimeList.push({
-                worldPosition: targetWorldPosition,
-            });
+    /** 构建角色索敌范围内的随机落点 */
+    private buildRandomImpactWorldPosition(searchRange: number) {
+        /** 当前落雷随机角度 */
+        const randomAngle = Math.random() * Math.PI * 2;
+        /** 当前落雷随机半径 */
+        const randomRadius = Math.sqrt(Math.random()) * searchRange;
+        return new Vec3(
+            this._casterWorldPosition.x + Math.cos(randomAngle) * randomRadius,
+            this._casterWorldPosition.y + Math.sin(randomAngle) * randomRadius,
+            this._casterWorldPosition.z,
+        );
+    }
+
+    /** 读取目标在当前轮次已分配的落雷次数 */
+    private readAssignedStrikeCount(cycleRuntime: LightningStrikeCycleRuntime, unitId: number) {
+        const assignedStrikeCount = cycleRuntime.assignedStrikeCountByUnitId.get(unitId);
+        if (assignedStrikeCount === undefined) {
+            return 0;
         }
+        return assignedStrikeCount;
     }
 
     /** 结算一道落雷的圆形范围伤害 */
