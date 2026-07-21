@@ -41,6 +41,9 @@ export class GameView extends BaseView {
 
     /** 创建并进入当前战斗 */
     private async enterCurrentBattle() {
+        /** 战斗加载阶段初始化技能预制体索引并加载技能资源 */
+        await app.prefabSkillRuntimeData.ensureInitialized();
+
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/world/world',
             Prefab
