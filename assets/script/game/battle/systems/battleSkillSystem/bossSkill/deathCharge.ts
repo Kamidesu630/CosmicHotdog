@@ -1,6 +1,7 @@
 import { _decorator, CCFloat, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import { clampWorldPositionInsidePolygon } from '../../../common/bossArenaUtils';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
@@ -324,8 +325,7 @@ export class DeathCharge extends BaseEnemySkill {
             return;
         }
 
-        pathfindingSystems.clampWorldPosInsideMapBounds(candidateWorldPosition, unitRuntime.stats.size, this._clampedWorldPosition);
-        candidateWorldPosition.set(this._clampedWorldPosition);
+        this.clampChargeCandidateInsideMoveBounds(candidateWorldPosition, unitRuntime.stats.size);
         if (this.canMoveChargeStepTo(currentWorldPosition, candidateWorldPosition, unitRuntime.stats.size)) {
             this.applyWorldPosition(candidateWorldPosition);
             return;
@@ -377,14 +377,29 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 尝试移动到切向候选坐标，并将实际落点回写 */
     private tryMoveChargeStepTo(currentWorldPosition: Vec3, slideCandidateWorldPosition: Vec3, radius: number, outWorldPosition: Vec3) {
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        pathfindingSystems.clampWorldPosInsideMapBounds(slideCandidateWorldPosition, radius, this._clampedWorldPosition);
+        this._clampedWorldPosition.set(slideCandidateWorldPosition);
+        this.clampChargeCandidateInsideMoveBounds(this._clampedWorldPosition, radius);
         if (!this.canMoveChargeStepTo(currentWorldPosition, this._clampedWorldPosition, radius)) {
             return false;
         }
         outWorldPosition.set(this._clampedWorldPosition);
         this.applyWorldPosition(outWorldPosition);
         return true;
+    }
+
+    /** 将冲锋候选坐标限制在地图与当前 Boss 战区域内 */
+    private clampChargeCandidateInsideMoveBounds(candidateWorldPosition: Vec3, radius: number) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        pathfindingSystems.clampWorldPosInsideMapBounds(candidateWorldPosition, radius, this._clampedWorldPosition);
+        candidateWorldPosition.set(this._clampedWorldPosition);
+        if (!app.combatData.isBossArenaActive) {
+            return;
+        }
+        clampWorldPositionInsidePolygon(
+            candidateWorldPosition,
+            app.combatData.bossArenaWorldPointList,
+            candidateWorldPosition,
+        );
     }
 
     /** 扫描本帧沿途命中目标 */
