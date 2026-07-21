@@ -121,7 +121,7 @@
     "configProjectileBasePixelDiameter": 75,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
-    "configSearchRange": 600,
+    "configSearchRange": 500,
     "configLightningEffectPrefab": {
       "__uuid__": "b0bbff2b-45ad-49f4-acd2-544058d40d61",
       "__expectedType__": "cc.Prefab"
@@ -129,7 +129,7 @@
     "configDamageDelay": 0.3,
     "configRandomDelay": 1,
     "configBaseStrikeCount": 9,
-    "configAoeRadius": 100,
+    "configAoeRadius": 50,
     "_id": ""
   },
   {

@@ -162,20 +162,18 @@ export class LightningStrike extends BaseAutoSkillConfig {
             this.buildStrikeTargetRuntimeList(targetRuntimeList, strikeCount);
         }
 
-        /** 当前轮次全部落雷结算任务 */
-        const strikeTaskList: Promise<void>[] = [];
+        /** 当前轮次落雷任务所属循环版本 */
         const loopVersion = this._autoCastLoopVersion;
         for (let strikeIndex = 0; strikeIndex < this._strikeTargetRuntimeList.length; strikeIndex++) {
-            strikeTaskList.push(this.executeStrikeAfterDelay(
+            void this.executeStrikeAfterDelay(
                 skillSource,
                 this._strikeTargetRuntimeList[strikeIndex].worldPosition,
                 aoeRadius,
                 effectList,
                 effectContext,
                 loopVersion,
-            ));
+            );
         }
-        await Promise.all(strikeTaskList);
     }
 
     /** 等待单道随机延迟后结算落雷 */
