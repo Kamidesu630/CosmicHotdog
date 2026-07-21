@@ -83,6 +83,9 @@ export class BattleEffectSystem extends BaseWindow {
     /** 单位当前眩晕来源数量 */
     private _stunSourceCountMap: Map<number, number> = new Map();
 
+    /** 单位霸体来源集合 */
+    private _superArmorSourceSetMap: Map<number, Set<string>> = new Map();
+
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
 
@@ -198,6 +201,9 @@ export class BattleEffectSystem extends BaseWindow {
                 throw new Error(`[BattleEffectSystem] 减速百分比必须在0到100之间: value=${value}`);
             }
         }
+        if (this.isUnitIdSuperArmored(targetRuntime.unitId)) {
+            return;
+        }
 
         /** 同来源控制效果实例下标 */
         const controlEffectIndex = this.findControlEffectIndex(
@@ -251,6 +257,9 @@ export class BattleEffectSystem extends BaseWindow {
         if (directionLength <= 0.0001) {
             throw new Error(`[BattleEffectSystem] 击退方向长度必须大于0: target=${targetNode.name}`);
         }
+        if (this.isUnitIdSuperArmored(targetRuntime.unitId)) {
+            return;
+        }
         const knockbackEffectIndex = this.findKnockbackEffectIndex(targetRuntime.unitId);
         if (knockbackEffectIndex >= 0) {
             /** 已存在的击退效果实例 */
@@ -293,10 +302,49 @@ export class BattleEffectSystem extends BaseWindow {
         this.refreshTimedEffectModifiers(dirtyUnitIdSet);
     }
 
+    /** 设置指定来源提供的霸体状态 */
+    public setUnitSuperArmor(isEnabled: boolean, context: EffectApplyContext, targetNode: Node) {
+        const targetRuntime = this.ensureTargetNode(targetNode);
+        if (targetRuntime === null) {
+            return;
+        }
+        const sourceKey = this.buildSuperArmorSourceKey(context);
+        let sourceSet = this._superArmorSourceSetMap.get(targetRuntime.unitId);
+        if (isEnabled) {
+            if (sourceSet === undefined) {
+                sourceSet = new Set();
+                this._superArmorSourceSetMap.set(targetRuntime.unitId, sourceSet);
+            }
+            sourceSet.add(sourceKey);
+            this.clearControlEffectsByUnitId(targetRuntime.unitId);
+            this.clearKnockbackEffectsByUnitId(targetRuntime.unitId);
+            return;
+        }
+        if (sourceSet === undefined) {
+            return;
+        }
+        sourceSet.delete(sourceKey);
+        if (sourceSet.size === 0) {
+            this._superArmorSourceSetMap.delete(targetRuntime.unitId);
+        }
+    }
+
+    /** 判断目标是否处于霸体状态 */
+    public isUnitSuperArmored(targetNode: Node) {
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            return false;
+        }
+        return this.isUnitIdSuperArmored(targetRuntime.unitId);
+    }
+
     /** 判断目标是否处于眩晕状态 */
     public isUnitStunned(targetNode: Node) {
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         if (targetRuntime === null) {
+            return false;
+        }
+        if (this.isUnitIdSuperArmored(targetRuntime.unitId)) {
             return false;
         }
         /** 当前目标眩晕来源数量 */
@@ -310,7 +358,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        return this._knockbackUnitIdSet.has(targetRuntime.unitId);
+        return !this.isUnitIdSuperArmored(targetRuntime.unitId) && this._knockbackUnitIdSet.has(targetRuntime.unitId);
     }
 
     /** 执行单条效果 */
@@ -573,6 +621,10 @@ export class BattleEffectSystem extends BaseWindow {
                 this.removeKnockbackEffectAt(i);
                 continue;
             }
+            if (this.isUnitIdSuperArmored(knockbackEffect.unitId)) {
+                this.removeKnockbackEffectAt(i);
+                continue;
+            }
 
             const frameDistance = Math.min(knockbackEffect.speed * dt, knockbackEffect.remainingDistance);
             if (!unitRuntime.move.moveByKnockback(knockbackEffect.direction, frameDistance)) {
@@ -604,6 +656,44 @@ export class BattleEffectSystem extends BaseWindow {
             }
         }
         return -1;
+    }
+
+    /** 清理指定单位的全部控制效果 */
+    private clearControlEffectsByUnitId(unitId: number) {
+        /** 需要刷新减速属性的目标集合 */
+        const dirtyUnitIdSet: Set<number> = new Set();
+        for (let i = this._controlEffectList.length - 1; i >= 0; i--) {
+            /** 当前控制效果实例 */
+            const controlEffect = this._controlEffectList[i];
+            if (controlEffect.unitId !== unitId) {
+                continue;
+            }
+            if (controlEffect.effectKey === 'slow') {
+                dirtyUnitIdSet.add(unitId);
+            }
+            this.removeControlEffectAt(i);
+        }
+        this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+    }
+
+    /** 清理指定单位的全部击退效果 */
+    private clearKnockbackEffectsByUnitId(unitId: number) {
+        for (let i = this._knockbackEffectList.length - 1; i >= 0; i--) {
+            if (this._knockbackEffectList[i].unitId === unitId) {
+                this.removeKnockbackEffectAt(i);
+            }
+        }
+    }
+
+    /** 判断单位编号是否处于霸体状态 */
+    private isUnitIdSuperArmored(unitId: number) {
+        const sourceSet = this._superArmorSourceSetMap.get(unitId);
+        return sourceSet !== undefined && sourceSet.size > 0;
+    }
+
+    /** 构建霸体来源键 */
+    private buildSuperArmorSourceKey(context: EffectApplyContext) {
+        return `${context.sourceType}:${context.sourceId}`;
     }
 
     /** 查询相同来源的控制效果实例 */
@@ -776,6 +866,7 @@ export class BattleEffectSystem extends BaseWindow {
         this._knockbackEffectList.length = 0;
         this._knockbackUnitIdSet.clear();
         this._stunSourceCountMap.clear();
+        this._superArmorSourceSetMap.clear();
         super.onDestroy();
     }
 }

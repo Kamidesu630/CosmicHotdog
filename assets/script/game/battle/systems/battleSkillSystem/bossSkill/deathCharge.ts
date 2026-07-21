@@ -263,6 +263,7 @@ export class DeathCharge extends BaseEnemySkill {
         this.hideIndicator();
         this.stopUnitMove();
         this.readCasterWorldPosition(this._scanStartWorldPosition);
+        this.setChargeSuperArmor(true);
         this._isCharging = true;
     }
 
@@ -485,6 +486,7 @@ export class DeathCharge extends BaseEnemySkill {
             this.finalizeSkill(false);
             return;
         }
+        this.setChargeSuperArmor(false);
         if (this.requestTriggeredStateLockedFinish(isCompleted)) {
             this._isCharging = false;
             return;
@@ -495,6 +497,7 @@ export class DeathCharge extends BaseEnemySkill {
     /** 最终结束技能流程 */
     private finalizeSkill(isCompleted: boolean) {
         this.hideIndicator();
+        this.setChargeSuperArmor(false);
         this.unlockSkillState();
         this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
@@ -511,6 +514,11 @@ export class DeathCharge extends BaseEnemySkill {
         if (finishResolver !== null) {
             finishResolver(this._isCompleted);
         }
+    }
+
+    /** 设置冲锋阶段的霸体状态 */
+    private setChargeSuperArmor(isEnabled: boolean) {
+        app.combatData.battleEffectSystem.setUnitSuperArmor(isEnabled, this._effectContext, this.node);
     }
 
     /** 刷新反应阶段读条进度 */
