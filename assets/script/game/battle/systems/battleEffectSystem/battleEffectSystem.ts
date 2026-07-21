@@ -249,6 +249,22 @@ export class BattleEffectSystem extends BaseWindow {
         );
     }
 
+    /** 对目标施加直到来源主动移除的持续控制效果 */
+    public applyPersistentControlEffect(
+        effectKey: 'slow',
+        value: number,
+        context: EffectApplyContext,
+        targetNode: Node,
+    ) {
+        this.applyControlEffect(
+            effectKey,
+            value,
+            Number.POSITIVE_INFINITY,
+            context,
+            targetNode,
+        );
+    }
+
     /** 对目标施加可刷新的击退效果 */
     public applyKnockbackEffect(direction: Vec3, distance: number, duration: number, targetNode: Node) {
         const targetRuntime = this.ensureTargetNode(targetNode);
@@ -305,6 +321,32 @@ export class BattleEffectSystem extends BaseWindow {
             /** 当前控制效果实例 */
             const controlEffect = this._controlEffectList[i];
             if (controlEffect.sourceType !== sourceType || controlEffect.sourceId !== sourceId) {
+                continue;
+            }
+            if (controlEffect.effectKey === 'slow') {
+                dirtyUnitIdSet.add(controlEffect.unitId);
+            }
+            this.removeControlEffectAt(i);
+        }
+        this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+    }
+
+    /** 清理指定来源中不在保留集合内的同类控制效果 */
+    public clearControlEffectsBySourceAndKeyExceptUnitIdSet(
+        sourceType: string,
+        sourceId: number,
+        effectKey: 'slow' | 'stun',
+        retainedUnitIdSet: Set<number>,
+    ) {
+        /** 需要刷新减速属性的目标集合 */
+        const dirtyUnitIdSet: Set<number> = new Set();
+        for (let i = this._controlEffectList.length - 1; i >= 0; i--) {
+            /** 当前控制效果实例 */
+            const controlEffect = this._controlEffectList[i];
+            if (controlEffect.sourceType !== sourceType || controlEffect.sourceId !== sourceId) {
+                continue;
+            }
+            if (controlEffect.effectKey !== effectKey || retainedUnitIdSet.has(controlEffect.unitId)) {
                 continue;
             }
             if (controlEffect.effectKey === 'slow') {

@@ -185,6 +185,9 @@ export class RabbitGun extends BaseAutoSkillConfig {
     /** 进化技能对各目标的累计命中次数 */
     private _advancedHitCountMap: Map<number, number> = new Map();
 
+    /** 当前火焰范围内需要保持减速的目标编号集合 */
+    private _advancedSlowTargetUnitIdSet: Set<number> = new Set();
+
     constructor() {
         super();
         this.configDesc = '每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。';
@@ -344,12 +347,19 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 }
 
                 elapsedTickDuration -= tickInterval;
-                this.applyFlameDamage(skillSource, attributeStats, this._castResult, minRadius, tickInterval);
+                this.applyFlameDamage(skillSource, attributeStats, this._castResult, minRadius);
                 if (elapsedDuration >= duration) {
                     return;
                 }
             }
         } finally {
+            this._advancedSlowTargetUnitIdSet.clear();
+            app.combatData.battleEffectSystem.clearControlEffectsBySourceAndKeyExceptUnitIdSet(
+                'skill',
+                skillSource.skillId,
+                'slow',
+                this._advancedSlowTargetUnitIdSet,
+            );
             if (effectNode !== null) {
                 if (effectNode.isValid) {
                     effectNode.destroy();
@@ -396,7 +406,6 @@ export class RabbitGun extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         castResult: BattleSkillCastResult,
         minRadius: number,
-        tickInterval: number,
     ) {
         const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         /** 命中目标列表 */
@@ -409,11 +418,10 @@ export class RabbitGun extends BaseAutoSkillConfig {
         };
         /** 是否启用进化控制效果 */
         const isAdvancedWeapon = this.configIsAdvancedWeapon;
-        /** 进化减速持续时间，确保目标离开扇形后在下一伤害间隔内恢复 */
-        const slowDuration = tickInterval + FLAME_UPDATE_INTERVAL;
         if (isAdvancedWeapon) {
             this.validateAdvancedConfig();
             effectContext.damageBonusWhenTargetStunnedPct = this.configDamageBonusWhenTargetStunnedPct;
+            this._advancedSlowTargetUnitIdSet.clear();
         }
 
         for (let i = 0; i < targetNodeList.length; i++) {
@@ -431,15 +439,26 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 continue;
             }
             if (this.configSlowPercent > 0) {
-                app.combatData.battleEffectSystem.applyControlEffect(
-                    'slow',
-                    this.configSlowPercent,
-                    slowDuration,
-                    effectContext,
-                    targetNode,
-                );
+                const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+                if (targetRuntime !== null) {
+                    app.combatData.battleEffectSystem.applyPersistentControlEffect(
+                        'slow',
+                        this.configSlowPercent,
+                        effectContext,
+                        targetNode,
+                    );
+                    this._advancedSlowTargetUnitIdSet.add(targetRuntime.unitId);
+                }
             }
             this.tryApplyAdvancedStun(effectContext, targetNode);
+        }
+        if (isAdvancedWeapon && this.configSlowPercent > 0) {
+            app.combatData.battleEffectSystem.clearControlEffectsBySourceAndKeyExceptUnitIdSet(
+                'skill',
+                skillSource.skillId,
+                'slow',
+                this._advancedSlowTargetUnitIdSet,
+            );
         }
     }
 
