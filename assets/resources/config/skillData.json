@@ -108,5 +108,11 @@
     "name": "跟你拼了",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/skill_adv"
+  },
+  "18": {
+    "skillId": 10005,
+    "name": "永久切割器",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/orbitSword/prefab/skill_adv"
   }
 }

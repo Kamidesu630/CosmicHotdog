@@ -60,11 +60,43 @@ export class OrbitSword extends BaseAutoSkillConfig {
     })
     public configSwordCountByLevel: number[] = [2, 3, 4, 5, 6];
 
+    /** 是否为永久环绕的进化武器 */
+    @property({
+        displayName: '进化武器',
+        tooltip: '勾选后环绕剑永久存在，且命中目标时附加击退',
+    })
+    public configIsAdvancedWeapon: boolean = false;
+
+    /** 进化武器单次命中的击退距离 */
+    @property({
+        type: CCFloat,
+        displayName: '击退距离',
+        tooltip: '进化武器命中目标后向外推开的距离',
+        visible: function (this: OrbitSword) {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configKnockbackDistance: number = 120;
+
+    /** 进化武器单次击退的完成时长 */
+    @property({
+        type: CCFloat,
+        displayName: '击退时长',
+        tooltip: '进化武器命中目标后完成击退所需的时间',
+        visible: function (this: OrbitSword) {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configKnockbackDuration: number = 0.15;
+
     /** 每级持续时间 */
     @property({
         type: [CCFloat],
         displayName: '持续时间',
         tooltip: '飞剑持续存在并旋转攻击的时间',
+        visible: function (this: OrbitSword) {
+            return !this.configIsAdvancedWeapon;
+        },
     })
     public configDurationByLevel: number[] = [7, 8, 8, 9, 9];
 
@@ -83,6 +115,12 @@ export class OrbitSword extends BaseAutoSkillConfig {
 
     /** 候选目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
+
+    /** 击退方向缓存 */
+    private _knockbackDirection: Vec3 = new Vec3();
+
+    /** 命中目标列表复用缓存 */
+    private _targetRuntimeList: BattleUnitRuntime[] = [];
 
     /** 自动施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -194,12 +232,16 @@ export class OrbitSword extends BaseAutoSkillConfig {
             attributeStats,
             this.readLevelNumberConfigValue(this.configSwordCountByLevel, skillSource.skillLevel, 'swordCountByLevel'),
         );
+        /** 是否为永久环绕的进化技能 */
+        const isAdvancedSkill = this.isAdvancedSkill();
         /** 最终持续时间 */
-        const duration = this.buildDuration(
-            skillSource,
-            attributeStats,
-            this.readLevelNumberConfigValue(this.configDurationByLevel, skillSource.skillLevel, 'durationByLevel'),
-        );
+        const duration = isAdvancedSkill
+            ? 0
+            : this.buildDuration(
+                skillSource,
+                attributeStats,
+                this.readLevelNumberConfigValue(this.configDurationByLevel, skillSource.skillLevel, 'durationByLevel'),
+            );
         /** 命中效果列表 */
         const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         /** 效果上下文 */
@@ -242,7 +284,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
 
         try {
             this.spawnSingleSword(swordInstanceList[0]);
-            while (elapsedDuration <= duration) {
+            while (isAdvancedSkill || elapsedDuration <= duration) {
                 const deltaSeconds = await this.waitForSecondsAndMeasure(ORBIT_SWORD_UPDATE_INTERVAL);
                 if (deltaSeconds < 0) {
                     return;
@@ -268,6 +310,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
                     effectList,
                     effectContext,
                     swordInstanceList,
+                    isAdvancedSkill,
                 );
             }
         } finally {
@@ -294,6 +337,10 @@ export class OrbitSword extends BaseAutoSkillConfig {
             }
             if (this._pendingImmediateRecast) {
                 this._pendingImmediateRecast = false;
+                continue;
+            }
+
+            if (this.isAdvancedSkill()) {
                 continue;
             }
 
@@ -374,6 +421,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         swordInstanceList: OrbitSwordInstance[],
+        isAdvancedSkill: boolean,
     ) {
         for (let i = 0; i < swordInstanceList.length; i++) {
             /** 当前剑实例 */
@@ -385,20 +433,26 @@ export class OrbitSword extends BaseAutoSkillConfig {
             swordInstance.swordNode.getWorldPosition(this._swordWorldPosition);
             /** 当前正在接触的目标列表 */
             const targetRuntimeList = this.findEnemyListInSwordRange(skillSource.campId, this._swordWorldPosition);
-            /** 本帧接触目标编号集合 */
-            const currentTouchingUnitIdSet: Set<number> = new Set();
+            /** 上一帧接触目标编号集合 */
+            const touchingUnitIdSet = swordInstance.touchingUnitIdSet;
             for (let j = 0; j < targetRuntimeList.length; j++) {
                 /** 当前接触目标 */
                 const targetRuntime = targetRuntimeList[j];
-                currentTouchingUnitIdSet.add(targetRuntime.unitId);
-                if (swordInstance.touchingUnitIdSet.has(targetRuntime.unitId)) {
+                if (touchingUnitIdSet.has(targetRuntime.unitId)) {
+                    touchingUnitIdSet.delete(targetRuntime.unitId);
                     continue;
                 }
                 app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetRuntime.node);
+                if (isAdvancedSkill) {
+                    this.applyAdvancedKnockback(targetRuntime);
+                }
                 void this.playCommonHitEffect(targetRuntime);
             }
 
-            swordInstance.touchingUnitIdSet = currentTouchingUnitIdSet;
+            touchingUnitIdSet.clear();
+            for (let j = 0; j < targetRuntimeList.length; j++) {
+                touchingUnitIdSet.add(targetRuntimeList[j].unitId);
+            }
         }
     }
 
@@ -407,7 +461,8 @@ export class OrbitSword extends BaseAutoSkillConfig {
         /** 全部单位列表 */
         const unitList = app.combatData.unitRegistrySystem.getAllUnits();
         /** 当前命中目标列表 */
-        const targetRuntimeList: BattleUnitRuntime[] = [];
+        const targetRuntimeList = this._targetRuntimeList;
+        targetRuntimeList.length = 0;
         for (let i = 0; i < unitList.length; i++) {
             /** 当前候选单位 */
             const unitRuntime = unitList[i];
@@ -426,6 +481,22 @@ export class OrbitSword extends BaseAutoSkillConfig {
             targetRuntimeList.push(unitRuntime);
         }
         return targetRuntimeList;
+    }
+
+    /** 对进化旋风切割器命中的敌人施加击退 */
+    private applyAdvancedKnockback(targetRuntime: BattleUnitRuntime) {
+        this.readUnitWorldPosition(targetRuntime, this._targetWorldPosition);
+        Vec3.subtract(this._knockbackDirection, this._targetWorldPosition, this._swordWorldPosition);
+        targetRuntime.move.applyKnockback(
+            this._knockbackDirection,
+            this.configKnockbackDistance,
+            this.configKnockbackDuration,
+        );
+    }
+
+    /** 判断是否为永久环绕的进化旋风切割器 */
+    private isAdvancedSkill() {
+        return this.configIsAdvancedWeapon;
     }
 
     /** 构建最终剑数量 */

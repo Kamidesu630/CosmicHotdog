@@ -147,6 +147,9 @@
       5,
       6
     ],
+    "configIsAdvancedWeapon": false,
+    "configKnockbackDistance": 120,
+    "configKnockbackDuration": 0.15,
     "configDurationByLevel": [
       7,
       8,
