@@ -123,17 +123,17 @@
     "configProjectileFlyDuration": 0.5,
     "configSearchRange": 450,
     "configSustainEffectPrefab": {
-      "__uuid__": "338f3f08-5e48-4232-81bc-3f190a0cd151",
+      "__uuid__": "371138da-070f-4462-8bed-f613da4cdc30",
       "__expectedType__": "cc.Prefab"
     },
     "configCastEffectPrefab": {
-      "__uuid__": "11b3614f-befa-4aec-ac0e-886857355a1e",
+      "__uuid__": "59c7d7d7-e8d5-4428-b41a-3dfcc4e95249",
       "__expectedType__": "cc.Prefab"
     },
     "configDurationByLevel": [
       10
     ],
-    "configTickInterval": 0.15,
+    "configTickInterval": 0.07,
     "configRadiusByLevel": [
       450
     ],
@@ -143,7 +143,7 @@
     "configSectorEffectBaseRadius": 275,
     "configIsAdvancedWeapon": true,
     "configSlowPercent": 50,
-    "configStunHitCount": 6,
+    "configStunHitCount": 12,
     "configStunDuration": 2,
     "configDamageBonusWhenTargetStunnedPct": 50,
     "_id": ""
