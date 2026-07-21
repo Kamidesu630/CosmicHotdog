@@ -185,12 +185,12 @@ export class LightningStrike extends BaseAutoSkillConfig {
             return;
         }
         const impactWorldPosition = this.resolveImpactWorldPosition(skillSource, searchRange, cycleRuntime);
-        this.playLightningEffect(impactWorldPosition);
+        this.playLightningEffect(impactWorldPosition, aoeRadius);
         this.applyAoeDamage(skillSource, impactWorldPosition, aoeRadius, effectList, effectContext);
     }
 
     /** 在落点播放已配置的落雷表现 */
-    private playLightningEffect(impactWorldPosition: Vec3) {
+    private playLightningEffect(impactWorldPosition: Vec3, aoeRadius: number) {
         if (this.configLightningEffectPrefab === null) {
             return;
         }
@@ -198,6 +198,8 @@ export class LightningStrike extends BaseAutoSkillConfig {
         effectNode.parent = app.combatData.worldRoot.effectRoot;
         effectNode.setWorldPosition(impactWorldPosition);
         effectNode.active = true;
+        const effectScale = this.buildExplosionEffectScale(aoeRadius);
+        effectNode.setScale(effectScale, effectScale, effectScale);
 
         const lifeSeconds = this.readEffectLifeSeconds(effectNode);
         void this.destroyEffectNodeLater(effectNode, lifeSeconds);
