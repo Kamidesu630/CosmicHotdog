@@ -127,7 +127,8 @@
       "__expectedType__": "cc.Prefab"
     },
     "configDamageDelay": 0.3,
-    "configBaseStrikeCount": 3,
+    "configRandomDelay": 1,
+    "configBaseStrikeCount": 9,
     "configAoeRadius": 100,
     "_id": ""
   },

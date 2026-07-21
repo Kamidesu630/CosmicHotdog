@@ -35,6 +35,14 @@ export class LightningStrike extends BaseAutoSkillConfig {
     })
     public configDamageDelay: number = 0.3;
 
+    /** 单道落雷附加随机延迟秒数 */
+    @property({
+        type: CCFloat,
+        displayName: '单道随机延迟',
+        tooltip: '每道落雷会在基础延迟后额外随机等待0到该秒数，避免多道落雷同步结算',
+    })
+    public configRandomDelay: number = 0.2;
+
     /** 每轮基础落雷数量 */
     @property({
         type: CCInteger,
@@ -131,6 +139,7 @@ export class LightningStrike extends BaseAutoSkillConfig {
             baseStrikeCount: this.configBaseStrikeCount,
             aoeRadius: this.configAoeRadius,
             damageDelay: this.configDamageDelay,
+            randomDelay: this.configRandomDelay,
         };
     }
 
@@ -148,25 +157,42 @@ export class LightningStrike extends BaseAutoSkillConfig {
         this.readUnitWorldPosition(casterRuntime, this._casterWorldPosition);
         const targetRuntimeList = this.findTargetRuntimeList(skillSource.campId, searchRange);
         if (targetRuntimeList.length <= 0) {
-            return;
+            this.buildRandomStrikeTargetRuntimeList(strikeCount, searchRange);
+        } else {
+            this.buildStrikeTargetRuntimeList(targetRuntimeList, strikeCount);
         }
 
-        this.buildStrikeTargetRuntimeList(targetRuntimeList, strikeCount);
-        const hasWaitCompleted = await this.waitForSeconds(this.buildDamageDelay());
-        if (!hasWaitCompleted || !this.isAutoCastLoopActive(skillSource, this._autoCastLoopVersion)) {
-            return;
-        }
-
+        /** 当前轮次全部落雷结算任务 */
+        const strikeTaskList: Promise<void>[] = [];
+        const loopVersion = this._autoCastLoopVersion;
         for (let strikeIndex = 0; strikeIndex < this._strikeTargetRuntimeList.length; strikeIndex++) {
-            this.playLightningEffect(this._strikeTargetRuntimeList[strikeIndex].worldPosition);
-            this.applyAoeDamage(
+            strikeTaskList.push(this.executeStrikeAfterDelay(
                 skillSource,
                 this._strikeTargetRuntimeList[strikeIndex].worldPosition,
                 aoeRadius,
                 effectList,
                 effectContext,
-            );
+                loopVersion,
+            ));
         }
+        await Promise.all(strikeTaskList);
+    }
+
+    /** 等待单道随机延迟后结算落雷 */
+    private async executeStrikeAfterDelay(
+        skillSource: BattleSkillSourceRuntime,
+        impactWorldPosition: Vec3,
+        aoeRadius: number,
+        effectList: EffectRuntime[],
+        effectContext: EffectApplyContext,
+        loopVersion: number,
+    ) {
+        const hasWaitCompleted = await this.waitForSeconds(this.buildStrikeDelay());
+        if (!hasWaitCompleted || !this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            return;
+        }
+        this.playLightningEffect(impactWorldPosition);
+        this.applyAoeDamage(skillSource, impactWorldPosition, aoeRadius, effectList, effectContext);
     }
 
     /** 在落点播放已配置的落雷表现 */
@@ -263,6 +289,26 @@ export class LightningStrike extends BaseAutoSkillConfig {
         }
     }
 
+    /** 在索敌圆内构建随机落雷位置 */
+    private buildRandomStrikeTargetRuntimeList(strikeCount: number, searchRange: number) {
+        this._strikeTargetRuntimeList.length = 0;
+        for (let strikeIndex = 0; strikeIndex < strikeCount; strikeIndex++) {
+            /** 当前落雷随机角度 */
+            const randomAngle = Math.random() * Math.PI * 2;
+            /** 当前落雷随机半径 */
+            const randomRadius = Math.sqrt(Math.random()) * searchRange;
+            /** 当前随机落雷位置 */
+            const targetWorldPosition = new Vec3(
+                this._casterWorldPosition.x + Math.cos(randomAngle) * randomRadius,
+                this._casterWorldPosition.y + Math.sin(randomAngle) * randomRadius,
+                this._casterWorldPosition.z,
+            );
+            this._strikeTargetRuntimeList.push({
+                worldPosition: targetWorldPosition,
+            });
+        }
+    }
+
     /** 结算一道落雷的圆形范围伤害 */
     private applyAoeDamage(
         skillSource: BattleSkillSourceRuntime,
@@ -322,6 +368,14 @@ export class LightningStrike extends BaseAutoSkillConfig {
             throw new Error(`[LightningStrike] 落雷伤害延迟不能小于0: delay=${this.configDamageDelay}`);
         }
         return this.configDamageDelay;
+    }
+
+    /** 构建单道落雷实际延迟秒数 */
+    private buildStrikeDelay() {
+        if (this.configRandomDelay < 0) {
+            throw new Error(`[LightningStrike] 单道随机延迟不能小于0: delay=${this.configRandomDelay}`);
+        }
+        return this.buildDamageDelay() + Math.random() * this.configRandomDelay;
     }
 
     /** 构建当前等级冷却时长 */
