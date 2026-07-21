@@ -97,5 +97,24 @@
       500
     ],
     "skillId": 10002
+  },
+  "6": {
+    "optionId": 10004,
+    "name": "兔兔加特林",
+    "sourceWeaponId": 1004,
+    "requiredOptionIds": [
+      107,
+      108
+    ],
+    "entryKey": "weapon_skill_4_adv",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_6",
+    "level": [
+      1
+    ],
+    "weight": [
+      500
+    ],
+    "skillId": 10004
   }
 }

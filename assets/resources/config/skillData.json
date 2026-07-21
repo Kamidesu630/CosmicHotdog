@@ -120,5 +120,11 @@
     "name": "雷霆之力",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/skill_adv"
+  },
+  "20": {
+    "skillId": 10004,
+    "name": "兔兔加特林",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/rabbitGun/prefab/skill_adv"
   }
 }
