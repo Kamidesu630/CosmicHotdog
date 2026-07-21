@@ -1,4 +1,5 @@
 import './chainLightning';
+import './lightningStrike';
 import './boomerang';
 import './explodeProjectile';
 import './fireBow';

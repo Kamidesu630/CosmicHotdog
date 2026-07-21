@@ -7538,7 +7538,7 @@
     "__prefab": {
       "__id__": 291
     },
-    "_resizeMode": 0,
+    "_resizeMode": 1,
     "_layoutType": 2,
     "_cellSize": {
       "__type__": "cc.Size",
@@ -9282,7 +9282,7 @@
     "__prefab": {
       "__id__": 367
     },
-    "_resizeMode": 0,
+    "_resizeMode": 1,
     "_layoutType": 2,
     "_cellSize": {
       "__type__": "cc.Size",
@@ -11026,7 +11026,7 @@
     "__prefab": {
       "__id__": 443
     },
-    "_resizeMode": 0,
+    "_resizeMode": 1,
     "_layoutType": 2,
     "_cellSize": {
       "__type__": "cc.Size",

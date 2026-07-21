@@ -114,5 +114,11 @@
     "name": "永久切割器",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitSword/prefab/skill_adv"
+  },
+  "19": {
+    "skillId": 10002,
+    "name": "雷霆之力",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/chainLightning/prefab/skill_adv"
   }
 }

@@ -75,5 +75,27 @@
       500
     ],
     "skillId": 10005
+  },
+  "5": {
+    "optionId": 10002,
+    "name": "雷霆之力",
+    "sourceWeaponId": 1002,
+    "requiredOptionIds": [
+      104,
+      106,
+      108,
+      103,
+      107
+    ],
+    "entryKey": "weapon_skill_2_adv",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_3",
+    "level": [
+      1
+    ],
+    "weight": [
+      500
+    ],
+    "skillId": 10002
   }
 }
