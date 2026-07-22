@@ -85,6 +85,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 血条激活节点 */
     public hpUiNode: { node: Node, script: HpBar } = null;
 
+    /** 血条定位挂点缓存 */
+    private _hpPosNode: Node = null;
+
     /** 是否已经处理过死亡 */
     private _isDead: boolean = false;
 
@@ -124,6 +127,7 @@ export class HeroStats extends BattleAttributeStats {
 
     constructor() {
         super();
+        this.views['hpPos'] = null;
     }
 
     public initUI(data?: any) {
@@ -138,6 +142,7 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 初始化英雄属性 */
     public initHeroAttribute() {
+        this.cacheHpPosNode();
         this._isDead = false;
         this._isHpLow = false;
         this.syncBattleSlotLimit();
@@ -786,7 +791,7 @@ export class HeroStats extends BattleAttributeStats {
     private async showHpUi() {
         if (!this.hpUiNode) {
             const data = {
-                target: this.node,
+                target: this._hpPosNode,
                 ownerStats: this,
                 type: HpBarType.PLAYER,
                 maxHp: this.maxHealth,
@@ -802,6 +807,11 @@ export class HeroStats extends BattleAttributeStats {
 
         this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
         this.hpUiNode.script.updateHideTime();
+    }
+
+    /** 缓存血条定位挂点 */
+    private cacheHpPosNode() {
+        this._hpPosNode = this.views['hpPos'];
     }
 
     /** 血量归零后执行玩家死亡链路 */

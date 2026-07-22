@@ -26,6 +26,9 @@ export class UnitStats extends BattleAttributeStats {
     /** 掉落出生坐标缓存 */
     private _dropSpawnWorldPosition: Vec3 = new Vec3();
 
+    /** 血条定位挂点缓存 */
+    private _hpPosNode: Node = null;
+
     /** 基础追击范围 */
     private _baseChaseRange: number = 0;
 
@@ -66,6 +69,7 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 初始化单位属性 */
     public initUnitAttribute() {
+        this.cacheHpPosNode();
         this._isDead = false;
         this.hpUiNode = null;
         this._lastDamageCasterNode = null;
@@ -191,7 +195,7 @@ export class UnitStats extends BattleAttributeStats {
 
         if (!this.hpUiNode) {
             const data = {
-                target: this.node,
+                target: this._hpPosNode,
                 ownerStats: this,
                 type: this.resolveHpBarType(),
                 maxHp: this.maxHealth,
@@ -213,6 +217,11 @@ export class UnitStats extends BattleAttributeStats {
 
         this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
         this.hpUiNode.script.updateHideTime();
+    }
+
+    /** 缓存血条定位挂点 */
+    private cacheHpPosNode() {
+        this._hpPosNode = this.node.getChildByName('hpPos');
     }
 
     /** 取消当前节点上仍在执行的敌方技能 */

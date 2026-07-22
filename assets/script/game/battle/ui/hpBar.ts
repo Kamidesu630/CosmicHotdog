@@ -23,13 +23,13 @@ export class HpBar extends BaseWindow {
     /** 当前血量 */
     private _curHp: number = 1;
 
-    /** 跟随偏移 */
-    private _offset: Vec3 = new Vec3(0, 80, 0);
-
     /** 血条类型 */
     private _type: HpBarType = HpBarType.ENEMY;
 
-    /**倒计时*/
+    /** 血条目标世界坐标缓存 */
+    private _targetWorldPosition: Vec3 = new Vec3();
+
+    /** 血条隐藏倒计时 */
     private _countDown: number = 0;
 
     /**血条持续时间*/
@@ -58,7 +58,6 @@ export class HpBar extends BaseWindow {
         this._maxHp = data.maxHp;
         this._curHp = data.curHp;
 
-        this._offset = this._getDefaultOffset(this._type);
         this.addListener();
     }
 
@@ -88,38 +87,23 @@ export class HpBar extends BaseWindow {
         sprite.fillRange = ratio;
     }
 
-    /**
-     * 设置跟随偏移
-     */
-    public setOffset(offset: Vec3) {
-        this._offset = offset;
+    /** 按血条定位挂点刷新坐标 */
+    public updatePos() {
+        this._target.getWorldPosition(this._targetWorldPosition);
+        this.node.setWorldPosition(this._targetWorldPosition);
     }
 
-    /**
-     * 每帧跟随目标
-     */
+    /** 每帧跟随血条定位挂点并推进隐藏计时 */
     protected update(dt: number) {
         this._countDown -= dt;
-
-        if (!this._target || !this._target.isValid || this._countDown <= 0) {
+        if (this._countDown <= 0) {
             this.reset();
             return;
         }
-
         this.updatePos();
     }
-    /**更新坐标*/
-    public updatePos() {
-        const targetWorldPos = app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(this._target);
-        this.node.setWorldPosition(
-            targetWorldPos.x + this._offset.x,
-            targetWorldPos.y + this._offset.y,
-            targetWorldPos.z + this._offset.z
-        );
-    }
 
-
-    /**更新隐藏时间*/
+    /** 更新隐藏计时 */
     public updateHideTime() {
         this._countDown = this._hideTime;
     }
@@ -135,7 +119,7 @@ export class HpBar extends BaseWindow {
 
     /**直接回收自身*/
     public recycleSelf() {
-        this._recycleNode();
+        this.reset();
     }
 
     /**
@@ -156,22 +140,6 @@ export class HpBar extends BaseWindow {
         }
     }
 
-    /**
-     * 默认偏移
-     */
-    private _getDefaultOffset(type: HpBarType): Vec3 {
-        switch (type) {
-            case HpBarType.PLAYER:
-                return new Vec3(0, 90, 0);
-
-            case HpBarType.ENEMY:
-                return new Vec3(0, 90, 0);
-
-            default:
-                return new Vec3(0, 70, 0);
-        }
-    }
-
     /**清理持有方血条引用*/
     private _clearOwnerHpUiRef() {
         if (this._ownerStats && this._ownerStats.hpUiNode && this._ownerStats.hpUiNode.node === this.node) {
@@ -188,6 +156,7 @@ export class HpBar extends BaseWindow {
         this._ownerStats = null;
         this._curHp = 1;
         this._maxHp = 1;
+        this._countDown = 0;
 
         app.objectPoolManager.recycle('hpBar', this.node);
     }
