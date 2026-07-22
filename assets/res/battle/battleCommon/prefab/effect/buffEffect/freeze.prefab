@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.Prefab",
-    "_name": "ice",
+    "_name": "freeze",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_native": "",
@@ -13,7 +13,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "ice",
+    "_name": "freeze",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": null,
@@ -243,6 +243,10 @@
     "_clips": [
       {
         "__uuid__": "1d18fec9-bd78-4020-99bf-019f8a0518e2",
+        "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "a33463be-d738-41d5-9dcb-eba7e6149de4",
         "__expectedType__": "cc.AnimationClip"
       }
     ],

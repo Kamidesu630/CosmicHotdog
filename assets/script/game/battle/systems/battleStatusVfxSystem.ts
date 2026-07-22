@@ -59,6 +59,14 @@ export class BattleStatusVfxSystem extends BaseWindow {
                 'battleCommon',
                 'EffectPlayAnim',
             ),
+            app.objectPoolManager.registerConfigByPath(
+                'freeze',
+                'prefab/effect/buffEffect/freeze',
+                30,
+                999,
+                'battleCommon',
+                'EffectPlayAnim',
+            ),
         ]);
     }
 
