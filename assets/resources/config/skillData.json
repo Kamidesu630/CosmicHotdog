@@ -132,5 +132,11 @@
     "name": "回旋爆弹",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/skill_adv"
+  },
+  "22": {
+    "skillId": 10008,
+    "name": "永续冰甲",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/iceArmor/prefab/skill_adv"
   }
 }

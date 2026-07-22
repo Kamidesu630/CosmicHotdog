@@ -241,7 +241,6 @@
     },
     "playOnLoad": false,
     "_clips": [
-      null,
       {
         "__uuid__": "a20fec6b-2759-4839-aa5f-1e5fc049f675",
         "__expectedType__": "cc.AnimationClip"
