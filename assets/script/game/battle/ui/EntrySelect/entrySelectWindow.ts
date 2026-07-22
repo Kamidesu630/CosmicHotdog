@@ -488,10 +488,20 @@ export class EntrySelectWindow extends BaseWindow {
     private applyAllStatsEntryReward() {
         /** 当前英雄属性脚本 */
         const heroStats = this.getHeroStats();
+        /** 当前剩余属性槽位数 */
+        let remainEntrySlotCount = heroStats.entryTypeLimit - heroStats.entryTypeCount;
         for (let i = 0; i < this._statsEntryCandidateList.length; i++) {
             /** 当前属性候选 */
             const statsEntryCandidate = this._statsEntryCandidateList[i];
+            /** 是否为新增属性词条 */
+            const isNewEntry = statsEntryCandidate.currentLevel <= 0;
+            if (isNewEntry && remainEntrySlotCount <= 0) {
+                continue;
+            }
             heroStats.applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+            if (isNewEntry) {
+                remainEntrySlotCount -= 1;
+            }
         }
     }
 
@@ -499,6 +509,8 @@ export class EntrySelectWindow extends BaseWindow {
     private applyAllWeaponEntryReward() {
         /** 当前英雄属性脚本 */
         const heroStats = this.getHeroStats();
+        /** 当前剩余武器槽位数 */
+        let remainWeaponSlotCount = heroStats.weaponEntryTypeLimit - heroStats.weaponEntryTypeCount;
         for (let i = 0; i < this._weaponEntryCandidateList.length; i++) {
             /** 当前武器候选 */
             const weaponEntryCandidate = this._weaponEntryCandidateList[i];
@@ -509,7 +521,16 @@ export class EntrySelectWindow extends BaseWindow {
                 );
                 continue;
             }
+
+            /** 是否为新增基础武器词条 */
+            const isNewWeaponEntry = weaponEntryCandidate.currentLevel <= 0;
+            if (isNewWeaponEntry && remainWeaponSlotCount <= 0) {
+                continue;
+            }
             heroStats.applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
+            if (isNewWeaponEntry) {
+                remainWeaponSlotCount -= 1;
+            }
         }
         this.getHeroController().refreshHeroSkillBySources();
     }
@@ -520,6 +541,10 @@ export class EntrySelectWindow extends BaseWindow {
         const heroStats = this.getHeroStats();
         /** 是否包含武器奖励 */
         let hasWeaponReward = false;
+        /** 当前剩余属性槽位数 */
+        let remainEntrySlotCount = heroStats.entryTypeLimit - heroStats.entryTypeCount;
+        /** 当前剩余武器槽位数 */
+        let remainWeaponSlotCount = heroStats.weaponEntryTypeLimit - heroStats.weaponEntryTypeCount;
 
         for (let i = 0; i < this._mixedEntryCandidateList.length; i++) {
             /** 当前混合候选 */
@@ -530,7 +555,15 @@ export class EntrySelectWindow extends BaseWindow {
                 if (statsEntryCandidate === null) {
                     throw new Error(`[EntrySelectWindow] 混合属性词条候选不存在: candidateIndex=${i}`);
                 }
+                /** 是否为新增属性词条 */
+                const isNewEntry = statsEntryCandidate.currentLevel <= 0;
+                if (isNewEntry && remainEntrySlotCount <= 0) {
+                    continue;
+                }
                 heroStats.applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+                if (isNewEntry) {
+                    remainEntrySlotCount -= 1;
+                }
                 continue;
             }
 
@@ -540,15 +573,25 @@ export class EntrySelectWindow extends BaseWindow {
                 if (weaponEntryCandidate === null) {
                     throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${i}`);
                 }
-                hasWeaponReward = true;
                 if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+                    hasWeaponReward = true;
                     heroStats.applyWeaponAdvanceReward(
                         weaponEntryCandidate.sourceWeaponSkillId,
                         weaponEntryCandidate.weaponEntryLevelRuntime,
                     );
                     continue;
                 }
+
+                /** 是否为新增基础武器词条 */
+                const isNewWeaponEntry = weaponEntryCandidate.currentLevel <= 0;
+                if (isNewWeaponEntry && remainWeaponSlotCount <= 0) {
+                    continue;
+                }
+                hasWeaponReward = true;
                 heroStats.applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
+                if (isNewWeaponEntry) {
+                    remainWeaponSlotCount -= 1;
+                }
                 continue;
             }
 
