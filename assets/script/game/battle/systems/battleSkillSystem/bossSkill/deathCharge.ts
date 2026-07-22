@@ -175,6 +175,7 @@ export class DeathCharge extends BaseEnemySkill {
         this._chargeElapsed = 0;
         this._chargeMovedDistance = 0;
         this._isCasting = true;
+        this.clearCasterHardControlEffects();
         this._isCharging = false;
         this._isCompleted = false;
         this.resetTriggeredFinishState();

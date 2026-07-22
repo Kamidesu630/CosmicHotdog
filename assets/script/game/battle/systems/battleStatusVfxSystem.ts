@@ -1,12 +1,13 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, Animation, Node } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { EffectPlayAnim } from '../../common/effectPlayAnim';
+import { UnitController } from '../../entity/unit/unitController';
 
 const { ccclass } = _decorator;
 
 /** 状态视觉特效键 */
-export type BattleStatusVfxKey = 'slow' | 'stun';
+export type BattleStatusVfxKey = 'slow' | 'stun' | 'freeze';
 
 /** 状态特效来源 */
 interface StatusVfxSource {
@@ -167,8 +168,24 @@ export class BattleStatusVfxSystem extends BaseWindow {
         if (statusVfxInstance.effectNode === null) {
             return;
         }
+        if (statusVfxInstance.effectKey === 'freeze') {
+            this.playFreezeOutAnimation(statusVfxInstance);
+            return;
+        }
         app.objectPoolManager.recycle(statusVfxInstance.poolKey, statusVfxInstance.effectNode);
         statusVfxInstance.effectNode = null;
+    }
+
+    /** 播放冻结结束动画后回收特效 */
+    private playFreezeOutAnimation(statusVfxInstance: StatusVfxInstance) {
+        const effectNode = statusVfxInstance.effectNode;
+        statusVfxInstance.effectNode = null;
+        const animation = effectNode.getComponent(Animation);
+        animation.off(Animation.EventType.FINISHED);
+        animation.once(Animation.EventType.FINISHED, () => {
+            app.objectPoolManager.recycle(statusVfxInstance.poolKey, effectNode);
+        });
+        animation.play('freezeOutAnim');
     }
 
     /** 读取状态特效对象池键 */
@@ -178,6 +195,8 @@ export class BattleStatusVfxSystem extends BaseWindow {
                 return 'slow';
             case 'stun':
                 return 'vertigo';
+            case 'freeze':
+                return 'freeze';
         }
         throw new Error(`[BattleStatusVfxSystem] 未支持的状态特效键: effectKey=${effectKey}`);
     }
@@ -195,6 +214,13 @@ export class BattleStatusVfxSystem extends BaseWindow {
                 return effectRootNode.getChildByName('bodyEffect');
             case 'stun':
                 return effectRootNode.getChildByName('headEffect');
+            case 'freeze': {
+                const unitController = targetNode.getComponent(UnitController);
+                if (unitController.unitType === 'elites' || unitController.unitType === 'boss') {
+                    return effectRootNode.getChildByName('bodyEffect').getChildByName('freezeRoot');
+                }
+                return effectRootNode.getChildByName('bodyEffect');
+            }
         }
         throw new Error(`[BattleStatusVfxSystem] 未支持的状态特效挂载节点: effectKey=${effectKey}`);
     }

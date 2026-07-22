@@ -205,6 +205,11 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this.stopUnitMove();
     }
 
+    /** 敌方技能开始时解除自身硬控，避免带着控制特效进入攻击表现 */
+    protected clearCasterHardControlEffects() {
+        app.combatData.battleEffectSystem.clearHardControlEffects(this.node);
+    }
+
     /** 解锁单位技能状态 */
     protected unlockSkillState() {
         /** 当前施法者控制器 */

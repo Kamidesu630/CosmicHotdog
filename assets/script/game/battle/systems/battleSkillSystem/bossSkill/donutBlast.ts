@@ -115,6 +115,7 @@ export class DonutBlast extends BaseEnemySkill {
         this._reactionRemaining = this.readCurrentReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;
         this._isCasting = true;
+        this.clearCasterHardControlEffects();
         this._isCompleted = false;
         this._hasTriggeredEffect = false;
         this.resetTriggeredFinishState();

@@ -198,7 +198,7 @@ export class UnitController extends BaseWindow {
     }
 
     update(dt: number) {
-        if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
+        if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
             this.forceStunIdleState();
             return;
         }
@@ -344,7 +344,7 @@ export class UnitController extends BaseWindow {
 
     /** 执行一次攻击 */
     public executeAttack() {
-        if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
+        if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
             return;
         }
         this.unitAttack.executeAttack();

@@ -94,9 +94,9 @@ export class EliteBrain extends EnemySkillBrainBase {
         }
 
         this._attackTimer += dt;
-        /** 眩晕仅中断普通行为，技能冷却与释放流程保持运行 */
-        const isStunned = app.combatData.battleEffectSystem.isUnitStunned(this.node);
-        if (isStunned) {
+        /** 硬控仅中断普通行为，技能冷却与释放流程保持运行 */
+        const isHardControlled = app.combatData.battleEffectSystem.isUnitHardControlled(this.node);
+        if (isHardControlled) {
             this.unitController.forceStunIdleState();
         }
         if (this._isCastingEliteSkill) {
@@ -119,7 +119,7 @@ export class EliteBrain extends EnemySkillBrainBase {
             }
         }
 
-        if (isStunned) {
+        if (isHardControlled) {
             return;
         }
 

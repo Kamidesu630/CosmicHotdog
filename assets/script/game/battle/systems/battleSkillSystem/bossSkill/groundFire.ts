@@ -136,6 +136,7 @@ export class GroundFire extends BaseEnemySkill {
         }
         this._lockedTargetNode = targetNode;
         this._isCasting = true;
+        this.clearCasterHardControlEffects();
         this._isCompleted = false;
         this._isSpawnStopped = false;
         this._hasPlayedTriggeredAnimation = false;

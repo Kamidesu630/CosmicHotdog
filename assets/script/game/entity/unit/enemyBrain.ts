@@ -48,7 +48,7 @@ export class EnemyBrain extends UnitBrainBase {
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
             return;
         }
-        if (app.combatData.battleEffectSystem.isUnitStunned(this.node)) {
+        if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
             this.unitController.forceStunIdleState();
             return;
         }

@@ -135,9 +135,9 @@ export class BossBrain extends EnemySkillBrainBase {
         }
         this.activateReadyTimelineStep();
 
-        /** 眩晕仅中断普通行为，已进入时间线的技能仍可继续处理 */
-        const isStunned = app.combatData.battleEffectSystem.isUnitStunned(this.node);
-        if (isStunned) {
+        /** 硬控仅中断普通行为，已进入时间线的技能仍可继续处理 */
+        const isHardControlled = app.combatData.battleEffectSystem.isUnitHardControlled(this.node);
+        if (isHardControlled) {
             this.unitController.forceStunIdleState();
         }
 
@@ -153,7 +153,7 @@ export class BossBrain extends EnemySkillBrainBase {
             return;
         }
 
-        if (isStunned) {
+        if (isHardControlled) {
             return;
         }
 

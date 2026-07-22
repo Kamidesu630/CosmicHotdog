@@ -45,7 +45,7 @@ interface ControlEffectInstance {
     /** 效果来源编号 */
     sourceId: number;
     /** 控制效果键 */
-    effectKey: 'slow' | 'stun';
+    effectKey: 'slow' | 'stun' | 'freeze';
     /** 效果数值 */
     value: number;
     /** 剩余持续时间 */
@@ -83,6 +83,9 @@ export class BattleEffectSystem extends BaseWindow {
 
     /** 单位当前眩晕来源数量 */
     private _stunSourceCountMap: Map<number, number> = new Map();
+
+    /** 单位当前冻结来源数量 */
+    private _freezeSourceCountMap: Map<number, number> = new Map();
 
     /** 单位霸体来源集合 */
     private _superArmorSourceSetMap: Map<number, Set<string>> = new Map();
@@ -184,7 +187,7 @@ export class BattleEffectSystem extends BaseWindow {
 
     /** 对目标施加可刷新控制效果 */
     public applyControlEffect(
-        effectKey: 'slow' | 'stun',
+        effectKey: 'slow' | 'stun' | 'freeze',
         value: number,
         duration: number,
         context: EffectApplyContext,
@@ -232,6 +235,9 @@ export class BattleEffectSystem extends BaseWindow {
             });
             if (effectKey === 'stun') {
                 this.addStunSourceCount(targetRuntime.unitId);
+            }
+            if (effectKey === 'freeze') {
+                this.addFreezeSourceCount(targetRuntime.unitId);
             }
         }
 
@@ -335,7 +341,7 @@ export class BattleEffectSystem extends BaseWindow {
     public clearControlEffectsBySourceAndKeyExceptUnitIdSet(
         sourceType: string,
         sourceId: number,
-        effectKey: 'slow' | 'stun',
+        effectKey: 'slow' | 'stun' | 'freeze',
         retainedUnitIdSet: Set<number>,
     ) {
         /** 需要刷新减速属性的目标集合 */
@@ -408,6 +414,41 @@ export class BattleEffectSystem extends BaseWindow {
         /** 当前目标眩晕来源数量 */
         const stunSourceCount = this._stunSourceCountMap.get(targetRuntime.unitId);
         return stunSourceCount !== undefined && stunSourceCount > 0;
+    }
+
+    /** 判断目标是否处于眩晕或冻结硬控状态 */
+    public isUnitHardControlled(targetNode: Node) {
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            return false;
+        }
+        if (this.isNeutralityBox(targetRuntime) || this.isUnitIdSuperArmored(targetRuntime.unitId)) {
+            return false;
+        }
+        const stunSourceCount = this._stunSourceCountMap.get(targetRuntime.unitId);
+        if (stunSourceCount !== undefined && stunSourceCount > 0) {
+            return true;
+        }
+        const freezeSourceCount = this._freezeSourceCountMap.get(targetRuntime.unitId);
+        return freezeSourceCount !== undefined && freezeSourceCount > 0;
+    }
+
+    /** 清理单位当前所有眩晕与冻结效果 */
+    public clearHardControlEffects(targetNode: Node) {
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            return;
+        }
+        for (let i = this._controlEffectList.length - 1; i >= 0; i--) {
+            const controlEffect = this._controlEffectList[i];
+            if (controlEffect.unitId !== targetRuntime.unitId) {
+                continue;
+            }
+            if (controlEffect.effectKey !== 'stun' && controlEffect.effectKey !== 'freeze') {
+                continue;
+            }
+            this.removeControlEffectAt(i);
+        }
     }
 
     /** 判断目标是否处于击退状态 */
@@ -768,7 +809,7 @@ export class BattleEffectSystem extends BaseWindow {
         unitId: number,
         sourceType: string,
         sourceId: number,
-        effectKey: 'slow' | 'stun',
+        effectKey: 'slow' | 'stun' | 'freeze',
     ) {
         for (let i = 0; i < this._controlEffectList.length; i++) {
             /** 当前控制效果实例 */
@@ -799,6 +840,9 @@ export class BattleEffectSystem extends BaseWindow {
         if (controlEffect.effectKey === 'stun') {
             this.removeStunSourceCount(controlEffect.unitId);
         }
+        if (controlEffect.effectKey === 'freeze') {
+            this.removeFreezeSourceCount(controlEffect.unitId);
+        }
     }
 
     /** 增加单位眩晕来源数量 */
@@ -821,6 +865,26 @@ export class BattleEffectSystem extends BaseWindow {
             return;
         }
         this._stunSourceCountMap.set(unitId, currentCount - 1);
+    }
+
+    /** 增加单位冻结来源数量 */
+    private addFreezeSourceCount(unitId: number) {
+        const currentCount = this._freezeSourceCountMap.get(unitId);
+        if (currentCount === undefined) {
+            this._freezeSourceCountMap.set(unitId, 1);
+            return;
+        }
+        this._freezeSourceCountMap.set(unitId, currentCount + 1);
+    }
+
+    /** 减少单位冻结来源数量 */
+    private removeFreezeSourceCount(unitId: number) {
+        const currentCount = this._freezeSourceCountMap.get(unitId);
+        if (currentCount === undefined || currentCount <= 1) {
+            this._freezeSourceCountMap.delete(unitId);
+            return;
+        }
+        this._freezeSourceCountMap.set(unitId, currentCount - 1);
     }
 
     /** 汇总单条持续效果 */
@@ -938,6 +1002,7 @@ export class BattleEffectSystem extends BaseWindow {
         this._knockbackEffectList.length = 0;
         this._knockbackUnitIdSet.clear();
         this._stunSourceCountMap.clear();
+        this._freezeSourceCountMap.clear();
         this._superArmorSourceSetMap.clear();
         super.onDestroy();
     }
