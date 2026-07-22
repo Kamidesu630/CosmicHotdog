@@ -40,11 +40,32 @@ const ICE_ARMOR_MAX_HP_ENTRY_ID = 104;
 /** 冰甲技能脚本 */
 @ccclass('IceArmor')
 export class IceArmor extends BaseAutoSkillConfig {
+    /** 是否启用进化冰甲效果 */
+    @property({
+        displayName: '进化武器',
+        tooltip: '启用后冰甲持续至抵挡伤害，并在爆发范围内冻结敌人',
+    })
+    public configIsAdvancedWeapon: boolean = false;
+
+    /** 进化冰甲冻结持续时间 */
+    @property({
+        type: CCFloat,
+        displayName: '冻结持续时间',
+        tooltip: '进化冰甲爆发命中敌人后的冻结秒数',
+        visible: function (this: IceArmor) {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configAdvancedFreezeDuration: number = 5;
+
     /** 护盾持续时间 */
     @property({
         type: [CCFloat],
         displayName: '护盾持续时间',
         tooltip: '按技能等级配置的护盾持续秒数',
+        visible: function (this: IceArmor) {
+            return !this.configIsAdvancedWeapon;
+        },
     })
     public configShieldDurationByLevel: number[] = [2, 2.2, 2.4, 2.6, 2.8];
 
@@ -99,6 +120,9 @@ export class IceArmor extends BaseAutoSkillConfig {
 
     /** 当前护盾轮次版本号 */
     private _shieldVersion: number = 0;
+
+    /** 当前进化护盾消耗通知回调 */
+    private _shieldConsumedResolve: (() => void) | null = null;
 
     /** 爆发中心坐标缓存 */
     private _burstCenterWorldPosition: Vec3 = new Vec3();
@@ -161,6 +185,7 @@ export class IceArmor extends BaseAutoSkillConfig {
         this._isAutoCasting = false;
         this._isShieldActive = false;
         this._shieldVersion += 1;
+        this.resolveShieldConsumedWait();
         this.releaseShieldEffectNode(skillSource.skillId);
     }
 
@@ -171,6 +196,8 @@ export class IceArmor extends BaseAutoSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'self',
             triggerKey: 'shieldBurst',
+            isAdvancedWeapon: this.configIsAdvancedWeapon,
+            advancedFreezeDuration: this.configAdvancedFreezeDuration,
             shieldDurationByLevel: this.configShieldDurationByLevel.slice(),
             burstRadiusByLevel: this.configBurstRadiusByLevel.slice(),
             shieldEffectPrefab: this.configShieldEffectPrefab,
@@ -207,21 +234,28 @@ export class IceArmor extends BaseAutoSkillConfig {
             shouldActivateImmediately = false;
 
             const shieldVersion = this.activateShield();
+            const shieldConsumedWaitPromise = this.configIsAdvancedWeapon
+                ? this.createShieldConsumedWait()
+                : null;
             await this.showShieldEffect(skillSource, shieldVersion);
-            const shieldDuration = this.buildShieldDuration(skillSource);
-            let elapsedDuration = 0;
-            while (elapsedDuration < shieldDuration) {
-                if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
-                    return;
+            if (shieldConsumedWaitPromise !== null) {
+                await shieldConsumedWaitPromise;
+            } else {
+                const shieldDuration = this.buildShieldDuration(skillSource);
+                let elapsedDuration = 0;
+                while (elapsedDuration < shieldDuration) {
+                    if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+                        return;
+                    }
+                    if (this._shieldVersion !== shieldVersion) {
+                        break;
+                    }
+                    const deltaSeconds = await this.waitForSecondsAndMeasure(ICE_ARMOR_SHIELD_STEP);
+                    if (deltaSeconds < 0) {
+                        return;
+                    }
+                    elapsedDuration += deltaSeconds;
                 }
-                if (this._shieldVersion !== shieldVersion) {
-                    break;
-                }
-                const deltaSeconds = await this.waitForSecondsAndMeasure(ICE_ARMOR_SHIELD_STEP);
-                if (deltaSeconds < 0) {
-                    return;
-                }
-                elapsedDuration += deltaSeconds;
             }
 
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
@@ -269,6 +303,7 @@ export class IceArmor extends BaseAutoSkillConfig {
         }
         this._isShieldActive = false;
         this._shieldVersion += 1;
+        this.resolveShieldConsumedWait();
         this.releaseShieldEffectNode(skillSource.skillId);
         this.applyBurstDamage(skillSource);
     }
@@ -298,6 +333,10 @@ export class IceArmor extends BaseAutoSkillConfig {
             value: burstDamage,
             duration: 0,
         }];
+        /** 进化冰甲本次爆发冻结时长 */
+        const freezeDuration = this.configIsAdvancedWeapon
+            ? this.readAdvancedFreezeDuration()
+            : 0;
 
         this.readCasterWorldPosition(casterRuntime, this._burstCenterWorldPosition);
         void this.playBurstEffect(skillSource.skillId, burstRadius);
@@ -312,7 +351,45 @@ export class IceArmor extends BaseAutoSkillConfig {
                 effectContext,
                 targetRuntimeList[i].node,
             );
+            if (this.configIsAdvancedWeapon) {
+                app.combatData.battleEffectSystem.applyControlEffect(
+                    'freeze',
+                    0,
+                    freezeDuration,
+                    effectContext,
+                    targetRuntimeList[i].node,
+                );
+            }
         }
+    }
+
+    /** 创建进化护盾等待消耗通知 */
+    private createShieldConsumedWait() {
+        return new Promise<void>((resolve) => {
+            this._shieldConsumedResolve = resolve;
+        });
+    }
+
+    /** 解除当前进化护盾的等待 */
+    private resolveShieldConsumedWait() {
+        /** 当前护盾消耗通知回调 */
+        const shieldConsumedResolve = this._shieldConsumedResolve;
+        this._shieldConsumedResolve = null;
+        if (shieldConsumedResolve !== null) {
+            shieldConsumedResolve();
+        }
+    }
+
+    /** 读取进化冰甲冻结持续时间 */
+    private readAdvancedFreezeDuration() {
+        const freezeDuration = this.configAdvancedFreezeDuration;
+        if (!Number.isFinite(freezeDuration)) {
+            throw new Error(`[IceArmor] 进化冰甲冻结持续时间非法: freezeDuration=${freezeDuration}`);
+        }
+        if (freezeDuration <= 0) {
+            throw new Error(`[IceArmor] 进化冰甲冻结持续时间必须大于0: freezeDuration=${freezeDuration}`);
+        }
+        return freezeDuration;
     }
 
     /** 构建最终护盾持续时间 */
