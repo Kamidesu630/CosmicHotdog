@@ -404,6 +404,102 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
+     * 沿弹丸本帧移动线段查找最先命中的敌方单位
+     * @param startWorldPosition 本帧移动起点世界坐标
+     * @param endWorldPosition 本帧移动终点世界坐标
+     * @param bulletCampId 弹丸所属阵营
+     * @param hitRadius 命中半径
+     */
+    public findFirstHitTargetByBulletSegment(
+        startWorldPosition: Vec3,
+        endWorldPosition: Vec3,
+        bulletCampId: number,
+        hitRadius: number,
+    ) {
+        const targetPosition = new Vec3();
+        let firstRuntime: BattleUnitRuntime = null;
+        let firstProgress = Number.MAX_VALUE;
+
+        const runtimeIterator = this._unitMap.values();
+        for (const targetRuntime of runtimeIterator) {
+            if (!this._isRuntimeTargetable(targetRuntime)) {
+                continue;
+            }
+
+            if (targetRuntime.campId === bulletCampId) {
+                continue;
+            }
+
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+
+            const hitProgress = this._getSegmentHitProgress(
+                startWorldPosition,
+                endWorldPosition,
+                targetPosition,
+                hitRadius,
+            );
+            if (hitProgress < 0 || hitProgress >= firstProgress) {
+                continue;
+            }
+
+            firstRuntime = targetRuntime;
+            firstProgress = hitProgress;
+        }
+
+        return firstRuntime;
+    }
+
+    /**
+     * 查找与弹丸本帧移动线段相交的全部敌方单位
+     * @param startWorldPosition 本帧移动起点世界坐标
+     * @param endWorldPosition 本帧移动终点世界坐标
+     * @param bulletCampId 弹丸所属阵营
+     * @param hitRadius 命中半径
+     */
+    public findTargetsInBulletSegment(
+        startWorldPosition: Vec3,
+        endWorldPosition: Vec3,
+        bulletCampId: number,
+        hitRadius: number,
+    ) {
+        const targetPosition = new Vec3();
+        const result: BattleUnitRuntime[] = [];
+
+        const runtimeIterator = this._unitMap.values();
+        for (const targetRuntime of runtimeIterator) {
+            if (!this._isRuntimeTargetable(targetRuntime)) {
+                continue;
+            }
+
+            if (targetRuntime.campId === bulletCampId) {
+                continue;
+            }
+
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+
+            const hitProgress = this._getSegmentHitProgress(
+                startWorldPosition,
+                endWorldPosition,
+                targetPosition,
+                hitRadius,
+            );
+            if (hitProgress >= 0) {
+                result.push(targetRuntime);
+            }
+        }
+
+        return result;
+    }
+
+    /**
      * 子弹范围伤害检测
      * @param centerNode 范围中心节点
      * @param bulletCampId 子弹所属阵营
@@ -590,6 +686,51 @@ export class UnitRegistrySystem extends BaseWindow {
             this._unitTypeMap.set(unitType, bucket);
         }
         return bucket;
+    }
+
+    /**
+     * 获取目标点在线段胶囊命中范围内的投影进度，未命中返回 -1
+     * @param startWorldPosition 线段起点世界坐标
+     * @param endWorldPosition 线段终点世界坐标
+     * @param targetWorldPosition 目标世界坐标
+     * @param hitRadius 命中半径
+     */
+    private _getSegmentHitProgress(
+        startWorldPosition: Vec3,
+        endWorldPosition: Vec3,
+        targetWorldPosition: Vec3,
+        hitRadius: number,
+    ) {
+        const segmentX = endWorldPosition.x - startWorldPosition.x;
+        const segmentY = endWorldPosition.y - startWorldPosition.y;
+        const segmentZ = endWorldPosition.z - startWorldPosition.z;
+        const segmentLengthSqr = segmentX * segmentX + segmentY * segmentY + segmentZ * segmentZ;
+        const targetOffsetX = targetWorldPosition.x - startWorldPosition.x;
+        const targetOffsetY = targetWorldPosition.y - startWorldPosition.y;
+        const targetOffsetZ = targetWorldPosition.z - startWorldPosition.z;
+        let progress = 0;
+
+        if (segmentLengthSqr > 0) {
+            progress = (targetOffsetX * segmentX + targetOffsetY * segmentY + targetOffsetZ * segmentZ) / segmentLengthSqr;
+            if (progress < 0) {
+                progress = 0;
+            } else if (progress > 1) {
+                progress = 1;
+            }
+        }
+
+        const closestX = startWorldPosition.x + segmentX * progress;
+        const closestY = startWorldPosition.y + segmentY * progress;
+        const closestZ = startWorldPosition.z + segmentZ * progress;
+        const distanceX = targetWorldPosition.x - closestX;
+        const distanceY = targetWorldPosition.y - closestY;
+        const distanceZ = targetWorldPosition.z - closestZ;
+        const distanceSqr = distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ;
+        if (distanceSqr > hitRadius * hitRadius) {
+            return -1;
+        }
+
+        return progress;
     }
 
     /**

@@ -13,6 +13,9 @@ export class PrimaryBullet extends bulletBase {
     /** 弹丸当前世界坐标缓存 */
     private _worldPosition: Vec3 = new Vec3();
 
+    /** 弹丸上一帧世界坐标缓存 */
+    private _previousWorldPosition: Vec3 = new Vec3();
+
     /** 弹丸本帧位移缓存 */
     private _movement: Vec3 = new Vec3();
 
@@ -124,6 +127,7 @@ export class PrimaryBullet extends bulletBase {
         this._travelDistance += moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
+        this._previousWorldPosition.set(this._worldPosition);
         this._movement.set(
             this._direction.x * moveDistance,
             this._direction.y * moveDistance,
@@ -136,8 +140,9 @@ export class PrimaryBullet extends bulletBase {
     /** 检查是否命中敌方单位 */
     private _checkHit() {
         if (this.ignoredHitUnitId > 0) {
-            const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByBullet(
-                this.node,
+            const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInBulletSegment(
+                this._previousWorldPosition,
+                this._worldPosition,
                 this.campId,
                 this.hitRadius,
             );
@@ -152,8 +157,9 @@ export class PrimaryBullet extends bulletBase {
             return;
         }
 
-        const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBullet(
-            this.node,
+        const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
+            this._previousWorldPosition,
+            this._worldPosition,
             this.campId,
             this.hitRadius,
         );

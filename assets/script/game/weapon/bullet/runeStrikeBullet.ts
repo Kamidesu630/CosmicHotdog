@@ -21,6 +21,9 @@ export class RuneStrikeBullet extends bulletBase {
     /** 弹丸当前世界坐标缓存 */
     private _worldPosition: Vec3 = new Vec3();
 
+    /** 弹丸上一帧世界坐标缓存 */
+    private _previousWorldPosition: Vec3 = new Vec3();
+
     /** 弹丸本帧位移缓存 */
     private _movement: Vec3 = new Vec3();
 
@@ -93,6 +96,7 @@ export class RuneStrikeBullet extends bulletBase {
         this._isEnding = false;
         this._isFlying = true;
         this.campId = campId;
+        this.node.getWorldPosition(this._previousWorldPosition);
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
         if (this.flyAnim !== null) {
@@ -129,6 +133,7 @@ export class RuneStrikeBullet extends bulletBase {
         this._travelDistance += moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
+        this._previousWorldPosition.set(this._worldPosition);
         this._movement.set(
             this._direction.x * moveDistance,
             this._direction.y * moveDistance,
@@ -144,8 +149,9 @@ export class RuneStrikeBullet extends bulletBase {
             return;
         }
 
-        const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBullet(
-            this.node,
+        const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
+            this._previousWorldPosition,
+            this._worldPosition,
             this.campId,
             this.hitRadius,
         );

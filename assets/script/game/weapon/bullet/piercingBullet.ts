@@ -150,8 +150,9 @@ export class PiercingBullet extends bulletBase {
             return;
         }
 
-        const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByBullet(
-            this.node,
+        const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInBulletSegment(
+            this._previousWorldPosition,
+            this._worldPosition,
             this.campId,
             this.hitRadius,
         );

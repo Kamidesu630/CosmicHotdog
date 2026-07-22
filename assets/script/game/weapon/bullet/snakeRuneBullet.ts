@@ -25,9 +25,6 @@ export class SnakeRuneBullet extends bulletBase {
     /** 当前法线方向缓存 */
     private _normalDirection: Vec3 = new Vec3();
 
-    /** 当前移动方向缓存 */
-    private _movementDirection: Vec3 = new Vec3();
-
     /** 当前切线方向缓存 */
     private _tangentDirection: Vec3 = new Vec3();
 
@@ -42,6 +39,15 @@ export class SnakeRuneBullet extends bulletBase {
 
     /** 本帧实际位移长度 */
     private _frameMoveDistance: number = 0;
+
+    /** 本帧移动前的中心线累计距离 */
+    private _frameStartTravelDistance: number = 0;
+
+    /** 蛇形轨迹分段扫描起点缓存 */
+    private _segmentStartWorldPosition: Vec3 = new Vec3();
+
+    /** 蛇形轨迹分段扫描终点缓存 */
+    private _segmentEndWorldPosition: Vec3 = new Vec3();
 
     /** 当前是否正在飞行 */
     private _isFlying: boolean = false;
@@ -79,6 +85,7 @@ export class SnakeRuneBullet extends bulletBase {
         this._travelDistance = 0;
         this._totalDistance = 0;
         this._frameMoveDistance = 0;
+        this._frameStartTravelDistance = 0;
         this._isFlying = false;
         this._isEnding = false;
         this.campId = 0;
@@ -136,6 +143,7 @@ export class SnakeRuneBullet extends bulletBase {
         this._worldPosition.set(this._startWorldPosition);
         this._travelDistance = 0;
         this._frameMoveDistance = 0;
+        this._frameStartTravelDistance = 0;
         this._isEnding = false;
         this._isFlying = true;
         this.campId = campId;
@@ -195,6 +203,7 @@ export class SnakeRuneBullet extends bulletBase {
         }
 
         const moveDistance = Math.min(this.flySpeed * dt, remainDistance);
+        this._frameStartTravelDistance = this._travelDistance;
         this._travelDistance += moveDistance;
         this._frameMoveDistance = moveDistance;
         this._previousWorldPosition.set(this._worldPosition);
@@ -216,29 +225,28 @@ export class SnakeRuneBullet extends bulletBase {
             return;
         }
 
-        Vec3.subtract(this._movementDirection, this._worldPosition, this._previousWorldPosition);
-        const movementLength = this._movementDirection.length();
-        if (movementLength <= 0) {
-            return;
-        }
-        this._movementDirection.normalize();
+        const maxSegmentLength = Math.max(this.hitRadius, 1);
+        const progressDelta = this._frameMoveDistance / this._totalDistance;
+        const lateralTravelDistance = progressDelta * this.snakeWaveCount * FULL_CIRCLE_RADIAN * this.snakeAmplitude;
+        const segmentCount = Math.max(1, Math.ceil((this._frameMoveDistance + lateralTravelDistance) / maxSegmentLength));
+        this._segmentStartWorldPosition.set(this._previousWorldPosition);
 
-        const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(
-            this._previousWorldPosition,
-            this.campId,
-            this._movementDirection,
-            movementLength,
-            this.hitRadius * 2,
-        );
-        if (hitRuntimeList.length <= 0) {
-            return;
+        for (let segmentIndex = 1; segmentIndex <= segmentCount; segmentIndex++) {
+            const segmentTravelDistance = this._frameStartTravelDistance
+                + this._frameMoveDistance * segmentIndex / segmentCount;
+            this.buildWorldPositionByTravelDistance(segmentTravelDistance, this._segmentEndWorldPosition);
+            const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
+                this._segmentStartWorldPosition,
+                this._segmentEndWorldPosition,
+                this.campId,
+                this.hitRadius,
+            );
+            if (hitRuntime !== null && this.canApplyDamageToRuntime(hitRuntime)) {
+                this.explodeAtRuntime(hitRuntime);
+                return;
+            }
+            this._segmentStartWorldPosition.set(this._segmentEndWorldPosition);
         }
-
-        const nearestRuntime = this.findNearestHitRuntime(hitRuntimeList);
-        if (nearestRuntime === null) {
-            return;
-        }
-        this.explodeAtRuntime(nearestRuntime);
     }
 
     /** 检查是否已经到达终点 */
@@ -307,6 +315,17 @@ export class SnakeRuneBullet extends bulletBase {
         return Math.sin(progress * this.snakeWaveCount * FULL_CIRCLE_RADIAN) * this.snakeAmplitude;
     }
 
+    /** 按中心线累计距离计算蛇形轨迹世界坐标 */
+    private buildWorldPositionByTravelDistance(travelDistance: number, out: Vec3) {
+        const progress = travelDistance / this._totalDistance;
+        const lateralOffset = this.buildLateralOffset(progress);
+        out.set(
+            this._startWorldPosition.x + this._baseDirection.x * travelDistance + this._normalDirection.x * lateralOffset,
+            this._startWorldPosition.y + this._baseDirection.y * travelDistance + this._normalDirection.y * lateralOffset,
+            this._startWorldPosition.z,
+        );
+    }
+
     /** 构建当前横向偏移导数 */
     private buildLateralDerivative(progress: number) {
         if (this.snakeAmplitude <= 0) {
@@ -320,25 +339,6 @@ export class SnakeRuneBullet extends bulletBase {
             * this.snakeWaveCount
             * FULL_CIRCLE_RADIAN
             / this._totalDistance;
-    }
-
-    /** 从命中列表中挑选最近目标 */
-    private findNearestHitRuntime(hitRuntimeList: BattleUnitRuntime[]) {
-        let nearestRuntime: BattleUnitRuntime = null;
-        let nearestDistance = 0;
-        for (let i = 0; i < hitRuntimeList.length; i++) {
-            const runtime = hitRuntimeList[i];
-            if (!this.canApplyDamageToRuntime(runtime)) {
-                continue;
-            }
-            this.readRuntimeWorldPosition(runtime, this._hitWorldPosition);
-            const currentDistance = Vec3.distance(this._previousWorldPosition, this._hitWorldPosition);
-            if (nearestRuntime === null || currentDistance < nearestDistance) {
-                nearestRuntime = runtime;
-                nearestDistance = currentDistance;
-            }
-        }
-        return nearestRuntime;
     }
 
     /** 读取单位世界坐标 */
@@ -365,6 +365,7 @@ export class SnakeRuneBullet extends bulletBase {
         this._travelDistance = 0;
         this._totalDistance = 0;
         this._frameMoveDistance = 0;
+        this._frameStartTravelDistance = 0;
         this.campId = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
