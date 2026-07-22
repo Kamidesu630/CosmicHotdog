@@ -104,7 +104,7 @@
     "enableCastAnimationName": true,
     "castAnimationName": "idle",
     "enableTriggeredAnimationName": true,
-    "triggeredAnimationName": "run",
+    "triggeredAnimationName": "move",
     "triggeredAnimationDuration": 0.5,
     "_id": ""
   },
