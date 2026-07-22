@@ -1,4 +1,4 @@
-import { _decorator } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BossBrain } from './bossBrain';
 import { EliteBrain } from './eliteBrain';
@@ -14,6 +14,7 @@ import { UnitMove } from './unitMove';
 import { UnitRangedAttack } from './unitRangedAttack';
 import { UnitStatus } from './unitStatus';
 import { UnitStats } from './unitStats';
+import { EffectPlayAnim } from '../../common/effectPlayAnim';
 
 const { ccclass } = _decorator;
 
@@ -73,6 +74,15 @@ const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
  */
 @ccclass('UnitController')
 export class UnitController extends BaseWindow {
+    /** 单位死亡特效对象池键 */
+    private readonly _deathEffectPoolKey: string = 'dead';
+
+    /** 单位死亡特效世界坐标缓存 */
+    private _deathEffectWorldPosition: Vec3 = new Vec3();
+
+    /** 单位身体特效挂点缓存 */
+    private _bodyEffectNode: Node = null;
+
     /** 单位配置数据 */
     public unitData: UnitInitData = null;
 
@@ -135,6 +145,7 @@ export class UnitController extends BaseWindow {
         this.baseMultiplier = this.readBaseMultiplier(data);
         this._campId = this.readCampId(data);
         this._registeredUnitType = this.resolveRegisteredUnitType();
+        this.cacheBodyEffectNode();
 
         this.respawnCount += 1;
         this.node.active = true;
@@ -251,11 +262,16 @@ export class UnitController extends BaseWindow {
             }
             case UnitStatus.DIE:
                 this._isBusy = true;
+                /*
+                 * 保留原死亡动画流程，后续如需恢复单位死亡动作可取消注释。
                 this.unitAnimation.playDeathAnimation(() => {
                     this.recycle();
                 });
+                */
                 this.unitMove.stop();
                 this.targetLoock = false;
+                this.playDeathEffect();
+                this.recycle();
                 break;
         }
     }
@@ -343,6 +359,46 @@ export class UnitController extends BaseWindow {
         this._isBusy = false;
         this._isNormalAttacking = false;
         this._status = UnitStatus.IDLE;
+    }
+
+    /** 在身体特效挂点位置播放单位死亡特效 */
+    private async playDeathEffect() {
+        this._bodyEffectNode.getWorldPosition(this._deathEffectWorldPosition);
+
+        /** 单位死亡特效节点 */
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            this._deathEffectPoolKey,
+            {
+                poolKey: this._deathEffectPoolKey,
+                autoRecycleOnFinished: true,
+            },
+            app.combatData.worldRoot.entityRoot,
+            this._deathEffectWorldPosition,
+        );
+        effectNode.active = true;
+
+        /** 单位死亡特效播放脚本 */
+        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
+        if (effectPlayAnim === null) {
+            throw new Error('[UnitController] dead 特效缺少 EffectPlayAnim 组件');
+        }
+        effectPlayAnim.playAnimation();
+    }
+
+    /** 缓存单位身体特效挂点，缺失时使用单位根节点 */
+    private cacheBodyEffectNode() {
+        this._bodyEffectNode = this.node;
+        /** 单位特效根节点 */
+        const effectRootNode = this.node.getChildByName('effect');
+        if (effectRootNode === null) {
+            return;
+        }
+        /** 单位身体特效挂点 */
+        const bodyEffectNode = effectRootNode.getChildByName('bodyEffect');
+        if (bodyEffectNode === null) {
+            return;
+        }
+        this._bodyEffectNode = bodyEffectNode;
     }
 
     protected onDestroy() {

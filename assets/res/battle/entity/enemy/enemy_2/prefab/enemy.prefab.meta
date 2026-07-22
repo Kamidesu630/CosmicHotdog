@@ -1,1 +1,13 @@
-{"ver":"1.1.50","importer":"prefab","imported":true,"uuid":"730f0e20-524d-42cb-92c7-c8a899af7cf1","files":[".json"],"subMetas":{},"userData":{"syncNodeName":"enemy"}}
+{
+  "ver": "1.1.50",
+  "importer": "prefab",
+  "imported": true,
+  "uuid": "746db4db-256d-42ce-ac43-fa30c192a216",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {
+    "syncNodeName": "enemy"
+  }
+}
