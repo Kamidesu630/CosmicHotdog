@@ -54,13 +54,13 @@ export class UnitAnimation extends BaseWindow {
     private ANIM_IDLE: string = 'idle';
 
     /**移动动画*/
-    private ANIM_MOVE: string = 'run';
+    private ANIM_MOVE: string = 'move';
 
     /**攻击动画*/
     private ANIM_ATTACK: string = 'attack';
     
     /**死亡动画*/
-    private ANIM_DEATH: string = 'die';
+    private ANIM_DEATH: string = 'dead';
 
     /**数值脚本*/
     unitStats: UnitStats = null;

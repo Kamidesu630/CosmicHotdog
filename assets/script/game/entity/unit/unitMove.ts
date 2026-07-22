@@ -388,10 +388,10 @@ export class UnitMove extends BaseWindow {
         const scale = this.views['enemy'].scale;
         const absScaleX = Math.abs(scale.x);
         if (dirX > 0) {
-            this.views['enemy'].setScale(-absScaleX, scale.y, scale.z);
+            this.views['enemy'].setScale(absScaleX, scale.y, scale.z);
             return;
         }
-        this.views['enemy'].setScale(absScaleX, scale.y, scale.z);
+        this.views['enemy'].setScale(-absScaleX, scale.y, scale.z);
     }
 
     /** 应用单位位置并刷新渲染排序 */

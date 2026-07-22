@@ -18,7 +18,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": true
+    "animation": false
   },
   "2": {
     "key": "enemy_ranged_1",
@@ -41,7 +41,7 @@
     "bulletNum": 1,
     "angle": 12,
     "canBeExecuted": true,
-    "animation": true
+    "animation": false
   },
   "3": {
     "key": "enemy_boss_1",
@@ -63,7 +63,7 @@
     "useBulletId": 0,
     "canBeExecuted": false,
     "timelineTable": "bossTimeData",
-    "animation": true
+    "animation": false
   },
   "4": {
     "key": "treasure_box_1",
@@ -108,7 +108,7 @@
       1
     ],
     "canBeExecuted": false,
-    "animation": true
+    "animation": false
   },
   "6": {
     "key": "enemy_elites_2",
@@ -132,7 +132,7 @@
       6
     ],
     "canBeExecuted": false,
-    "animation": true
+    "animation": false
   },
   "7": {
     "key": "enemy_elites_3",
@@ -156,7 +156,7 @@
       3
     ],
     "canBeExecuted": false,
-    "animation": true
+    "animation": false
   },
   "8": {
     "key": "enemy_elites_4",
@@ -180,7 +180,7 @@
       4
     ],
     "canBeExecuted": false,
-    "animation": true
+    "animation": false
   },
   "9": {
     "key": "enemy_elites_5",
@@ -204,6 +204,6 @@
       5
     ],
     "canBeExecuted": false,
-    "animation": true
+    "animation": false
   }
 }
