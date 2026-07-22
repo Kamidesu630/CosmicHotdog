@@ -14,6 +14,7 @@ import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
+import { BattleTimeSystem } from "../game/battle/systems/battleTimeSystem";
 import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
@@ -273,6 +274,17 @@ export class CombatData{
         return this._battleSkillSystem;
     }
 
+    /** 局内游戏时间系统 */
+    private _battleTimeSystem: BattleTimeSystem = null;
+    /** 设置局内游戏时间系统 */
+    public set battleTimeSystem(val: BattleTimeSystem) {
+        this._battleTimeSystem = val;
+    }
+    /** 获取局内游戏时间系统 */
+    public get battleTimeSystem(): BattleTimeSystem {
+        return this._battleTimeSystem;
+    }
+
     /** 战斗镜头系统 */
     private _battleCameraSystem: BattleCameraSystem = null;
     /** 设置战斗镜头系统 */
@@ -428,6 +440,7 @@ export class CombatData{
         this._battleEffectSystem = null;
         this._battleItemSystem = null;
         this._battleSkillSystem = null;
+        this._battleTimeSystem = null;
         this._battleCameraSystem = null;
         this._dropRegistrySystem = null;
         this._battleRemainTime = 0;

@@ -17,6 +17,7 @@ import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseSystem } from './battlePauseSystem';
+import { BattleTimeSystem } from './battleTimeSystem';
 import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY } from '../common/dropItem';
 const { ccclass } = _decorator;
 
@@ -61,6 +62,8 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化地图*/
     public async initMap(){ 
+        app.combatData.battleTimeSystem = new BattleTimeSystem();
+        app.combatData.battleTimeSystem.reset();
         app.combatData.battlePauseSystem = new BattlePauseSystem();
         app.combatData.battlePauseSystem.resetToPaused();
         app.combatData.worldRoot = {

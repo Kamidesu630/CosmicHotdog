@@ -249,7 +249,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     protected update(dt: number): void {
-        this._timerPanel.tick(dt);
+        this._timerPanel.tick();
         this._goldPanel.tick(dt);
         this._expPanel.tick(dt);
         this._skillPanel.tick(dt);

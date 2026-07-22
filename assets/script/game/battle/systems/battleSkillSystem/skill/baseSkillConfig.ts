@@ -113,8 +113,6 @@ interface SkillWaitTask {
     totalSeconds: number;
     /** 是否需要回传真实耗时 */
     measureElapsed: boolean;
-    /** 上次统计真实时间的毫秒时间戳 */
-    measureTimeMs: number;
     /** Promise 结束回调 */
     resolve: ((result: boolean) => void) | ((result: number) => void);
 }
@@ -313,25 +311,16 @@ export abstract class BaseSkillConfig extends BaseWindow {
             return;
         }
 
-        /** 当前真实时间毫秒值 */
-        const currentTimeMs = Date.now();
         for (let i = this._waitTaskList.length - 1; i >= 0; i--) {
             const task = this._waitTaskList[i];
-            if (task.measureElapsed) {
-                /** 当前帧真实经过时间 */
-                const elapsedSeconds = (currentTimeMs - task.measureTimeMs) / 1000;
-                task.measureTimeMs = currentTimeMs;
-                task.remainSeconds -= elapsedSeconds;
-            } else {
-                task.remainSeconds -= deltaTime;
-            }
+            task.remainSeconds -= deltaTime;
             if (task.remainSeconds > 0) {
                 continue;
             }
 
             this._waitTaskList.splice(i, 1);
             if (task.measureElapsed) {
-                (task.resolve as (result: number) => void)(task.totalSeconds - task.remainSeconds);
+                (task.resolve as (result: number) => void)(task.totalSeconds);
                 continue;
             }
             (task.resolve as (result: boolean) => void)(true);
@@ -356,17 +345,6 @@ export abstract class BaseSkillConfig extends BaseWindow {
         }
     }
 
-    /** 恢复游戏后重置测量等待的时间基准，排除暂停时长 */
-    public resetMeasuredWaitTime() {
-        const currentTimeMs = Date.now();
-        for (let i = 0; i < this._waitTaskList.length; i++) {
-            const task = this._waitTaskList[i];
-            if (task.measureElapsed) {
-                task.measureTimeMs = currentTimeMs;
-            }
-        }
-    }
-
     /** 等待一段秒数 */
     protected waitForSeconds(seconds: number) {
         const safeSeconds = Number(seconds);
@@ -381,7 +359,6 @@ export abstract class BaseSkillConfig extends BaseWindow {
                 remainSeconds: safeSeconds,
                 totalSeconds: safeSeconds,
                 measureElapsed: false,
-                measureTimeMs: 0,
                 resolve: resolve,
             });
         });
@@ -401,7 +378,6 @@ export abstract class BaseSkillConfig extends BaseWindow {
                 remainSeconds: safeSeconds,
                 totalSeconds: safeSeconds,
                 measureElapsed: true,
-                measureTimeMs: Date.now(),
                 resolve: resolve,
             });
         });

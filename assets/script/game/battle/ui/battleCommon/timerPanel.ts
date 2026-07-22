@@ -27,9 +27,6 @@ export class TimerPanel {
     /** 警告动画组件 */
     private _warningAnimation: Animation = null;
 
-    /** 局内累计时间 */
-    private _battleElapsedTime: number = 0;
-
     /** 当前显示的整秒值 */
     private _displayBattleElapsedSecond: number = -1;
 
@@ -61,7 +58,6 @@ export class TimerPanel {
         this._timeText = this._timerRoot.getChildByName('txt').getComponent(Label);
         this._warningTimeText = this._warningRoot.getChildByName('time').getComponent(Label);
         this._warningAnimation = this._warningRoot.getComponent(Animation);
-        this._battleElapsedTime = 0;
         app.commonModel.battleElapsedSecond = 0;
         this._displayBattleElapsedSecond = -1;
         this._displayWarningRemainSecond = -1;
@@ -80,7 +76,7 @@ export class TimerPanel {
     }
 
     /** 逐帧更新局内计时 */
-    public tick(dt: number) {
+    public tick() {
         if (!app.commonModel.gameStatus) {
             return;
         }
@@ -92,8 +88,7 @@ export class TimerPanel {
             this.resetWarningDisplayState();
         }
 
-        this._battleElapsedTime += dt;
-        const currentElapsedSecond = Math.floor(this._battleElapsedTime);
+        const currentElapsedSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         if (currentElapsedSecond === this._displayBattleElapsedSecond) {
         } else {
             this.refreshBattleTimeText(currentElapsedSecond);
@@ -107,7 +102,7 @@ export class TimerPanel {
             return;
         }
 
-        app.combatData.battleRemainTime -= dt;
+        app.combatData.battleRemainTime -= app.combatData.battleTimeSystem.deltaSeconds;
         if (app.combatData.battleRemainTime <= 0) {
             app.combatData.battleRemainTime = 0;
             this.refreshWarningTimeText(0);

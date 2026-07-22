@@ -322,10 +322,6 @@ export class BattleSkillSystem extends BaseWindow {
     /** 恢复通知 */
     private onGameStart() {
         this._isPaused = false;
-        const recordList = Array.from(this._skillRecordMap.values());
-        for (let i = 0; i < recordList.length; i++) {
-            recordList[i].skillConfig.resetMeasuredWaitTime();
-        }
     }
 
     /** 统一预热战斗技能指示器对象池 */
@@ -384,17 +380,20 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 帧推进 */
     protected update(deltaTime: number) {
+        app.combatData.battleTimeSystem.update();
         if (this._isPaused) {
             return;
         }
         if (!app.commonModel.gameStatus) {
             return;
         }
+        /** 当前局内时间增量 */
+        const battleDeltaSeconds = app.combatData.battleTimeSystem.deltaSeconds;
         const recordList = Array.from(this._skillRecordMap.values());
         for (let i = 0; i < recordList.length; i++) {
             const record = recordList[i];
             record.skillConfig.updateSkillWaitTask(deltaTime);
-            this.updateManualCooldown(record, deltaTime);
+            this.updateManualCooldown(record, battleDeltaSeconds);
         }
     }
 

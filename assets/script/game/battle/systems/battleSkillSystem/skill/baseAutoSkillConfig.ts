@@ -41,8 +41,10 @@ export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
 
         /** 当前冷却进度 */
         let cooldownProgress = 0;
+        /** 上次推进冷却时的局内时间 */
+        let lastCooldownTime = app.combatData.battleTimeSystem.elapsedSeconds;
         skillSource.syncAutoCooldownState(cooldownSeconds, cooldownSeconds);
-        while (cooldownProgress < 1) {
+        while (true) {
             if (!isCooldownActive()) {
                 return false;
             }
@@ -52,22 +54,26 @@ export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
                 skillSource.markAutoCooldownReady();
                 return true;
             }
+            /** 当前局内时间 */
+            const currentTime = app.combatData.battleTimeSystem.elapsedSeconds;
+            /** 自上次推进后经过的局内时间 */
+            const elapsedSeconds = currentTime - lastCooldownTime;
+            lastCooldownTime = currentTime;
+            cooldownProgress += elapsedSeconds / currentCooldownSeconds;
+            if (cooldownProgress >= 1) {
+                skillSource.markAutoCooldownReady();
+                return true;
+            }
             skillSource.syncAutoCooldownState(
                 currentCooldownSeconds,
                 currentCooldownSeconds * (1 - cooldownProgress),
             );
 
-            const deltaSeconds = await this.waitForSecondsAndMeasure(AUTO_SKILL_COOLDOWN_STEP);
-            if (deltaSeconds < 0) {
+            const hasWaitCompleted = await this.waitForSeconds(AUTO_SKILL_COOLDOWN_STEP);
+            if (!hasWaitCompleted) {
                 return false;
             }
-            cooldownProgress += deltaSeconds / currentCooldownSeconds;
-            if (cooldownProgress > 1) {
-                cooldownProgress = 1;
-            }
         }
-        skillSource.markAutoCooldownReady();
-        return true;
     }
 
     /** 等待游戏进入运行状态 */
