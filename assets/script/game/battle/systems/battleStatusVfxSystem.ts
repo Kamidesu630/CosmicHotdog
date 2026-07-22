@@ -180,9 +180,18 @@ export class BattleStatusVfxSystem extends BaseWindow {
     private playFreezeOutAnimation(statusVfxInstance: StatusVfxInstance) {
         const effectNode = statusVfxInstance.effectNode;
         statusVfxInstance.effectNode = null;
+        if (!effectNode.isValid) {
+            return;
+        }
         const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error('[BattleStatusVfxSystem] 冻结特效缺少 Animation 组件');
+        }
         animation.off(Animation.EventType.FINISHED);
         animation.once(Animation.EventType.FINISHED, () => {
+            if (!effectNode.isValid) {
+                return;
+            }
             app.objectPoolManager.recycle(statusVfxInstance.poolKey, effectNode);
         });
         animation.play('freezeOutAnim');
