@@ -5,6 +5,7 @@ import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntime
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { BoomerangBullet } from '../../../../weapon/bullet/boomerangBullet';
+import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
@@ -14,8 +15,14 @@ const { ccclass, property } = _decorator;
 /** 移动速度词条编号 */
 const BOOMERANG_MOVE_SPEED_ENTRY_ID = 105;
 
+/** 进化散射弹对象池预热数量 */
+const SCATTER_PROJECTILE_WARM_COUNT = 40;
+
 /** 回旋镖单轮释放状态 */
 interface BoomerangCycleRuntime {
+    /** 本轮最终回旋镖总数快照 */
+    projectileCount: number;
+
     /** 本轮剩余待发射数量 */
     remainingLaunchCount: number;
     /** 当前已占用目标编号集合 */
@@ -27,6 +34,13 @@ interface BoomerangCycleRuntime {
 /** 回旋镖技能脚本执行器 */
 @ccclass('Boomerang')
 export class Boomerang extends BaseAutoSkillConfig {
+    /** 是否启用进化散射效果 */
+    @property({
+        displayName: '进化武器',
+        tooltip: '启用后，回旋镖首次命中敌人时在目标中心均匀散射常规子弹',
+    })
+    public configIsAdvancedWeapon: boolean = false;
+
     /** 回旋镖弹丸预制体 */
     @property({
         type: Prefab,
@@ -42,6 +56,17 @@ export class Boomerang extends BaseAutoSkillConfig {
         tooltip: '拖入回旋镖沿途命中敌人时播放的特效预制体',
     })
     public configImpactEffectPrefab: Prefab | null = null;
+
+    /** 进化散射常规弹预制体 */
+    @property({
+        type: Prefab,
+        displayName: '进化散射子弹预制体',
+        tooltip: '拖入挂载 PrimaryBullet 的常规弹表现预制体',
+        visible() {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configScatterProjectilePrefab: Prefab | null = null;
 
     /** 每级回旋镖数量 */
     @property({
@@ -96,6 +121,9 @@ export class Boomerang extends BaseAutoSkillConfig {
 
     /** 已注册命中特效对象池键集合 */
     private _registeredImpactEffectPoolKeySet: Set<string> = new Set<string>();
+
+    /** 已注册进化散射弹对象池键集合 */
+    private _registeredScatterProjectilePoolKeySet: Set<string> = new Set<string>();
 
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
@@ -246,6 +274,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         const effectList = this.buildEffectList(skillSource, attributeStats);
         const effectContext = this.buildEffectContext(skillSource);
         const cycleRuntime: BoomerangCycleRuntime = {
+            projectileCount: projectileCount,
             remainingLaunchCount: projectileCount,
             activeTargetUnitIdSet: new Set<number>(),
             activeBoomerangCount: 0,
@@ -408,6 +437,19 @@ export class Boomerang extends BaseAutoSkillConfig {
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.lockedTargetUnitId = targetUnitId;
+        if (this.configIsAdvancedWeapon) {
+            bulletScript.onFirstTargetHit = (runtime: BattleUnitRuntime) => {
+                this.spawnScatterProjectiles(
+                    skillSource,
+                    effectList,
+                    effectContext,
+                    cycleRuntime.projectileCount,
+                    finalFlyDistance,
+                    finalHitRadius,
+                    runtime,
+                );
+            };
+        }
         bulletScript.onRecovered = (recoveredTargetUnitId: number) => {
             cycleRuntime.activeBoomerangCount -= 1;
             if (cycleRuntime.activeBoomerangCount < 0) {
@@ -419,6 +461,71 @@ export class Boomerang extends BaseAutoSkillConfig {
             this.notifyRecoveredBoomerang();
         };
         bulletScript.initBullet(direction, skillSource.campId);
+    }
+
+    /** 以首个命中目标为中心均匀散射常规子弹 */
+    private spawnScatterProjectiles(
+        skillSource: BattleSkillSourceRuntime,
+        effectList: EffectRuntime[],
+        effectContext: EffectApplyContext,
+        projectileCount: number,
+        flyDistance: number,
+        hitRadius: number,
+        targetRuntime: BattleUnitRuntime,
+    ) {
+        const scatterWorldPosition = new Vec3();
+        this.readUnitWorldPosition(targetRuntime, scatterWorldPosition);
+        const scatterProjectilePoolKey = this.buildScatterProjectilePoolKey(skillSource.skillId);
+        const scatterAngleStep = Math.PI * 2 / projectileCount;
+        for (let i = 0; i < projectileCount; i++) {
+            const scatterAngle = scatterAngleStep * i;
+            const scatterDirection = new Vec3(Math.cos(scatterAngle), Math.sin(scatterAngle), 0);
+            void this.spawnScatterProjectile(
+                scatterProjectilePoolKey,
+                scatterWorldPosition,
+                scatterDirection,
+                skillSource,
+                effectList,
+                effectContext,
+                flyDistance,
+                hitRadius,
+            );
+        }
+    }
+
+    /** 生成一枚进化散射常规子弹 */
+    private async spawnScatterProjectile(
+        scatterProjectilePoolKey: string,
+        scatterWorldPosition: Vec3,
+        scatterDirection: Vec3,
+        skillSource: BattleSkillSourceRuntime,
+        effectList: EffectRuntime[],
+        effectContext: EffectApplyContext,
+        flyDistance: number,
+        hitRadius: number,
+    ) {
+        const bulletNode = await app.objectPoolManager.spawnAndInit(
+            scatterProjectilePoolKey,
+            null,
+            app.combatData.worldRoot.bulletRoot,
+        );
+        bulletNode.active = true;
+        bulletNode.setWorldPosition(scatterWorldPosition);
+        bulletNode.angle = Math.atan2(scatterDirection.y, scatterDirection.x) * 180 / Math.PI;
+
+        const bulletScript = this.getScatterBulletScript(bulletNode, skillSource.skillId);
+        bulletScript.poolKey = scatterProjectilePoolKey;
+        bulletScript.hitEffectKey = this.buildImpactEffectPoolKey(skillSource.skillId);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
+        bulletScript.flyDistance = flyDistance;
+        bulletScript.hitRadius = hitRadius;
+        bulletScript.damageRange = 0;
+        bulletScript.projectileVisualScale = this.buildProjectileVisualScale(hitRadius);
+        bulletScript.hitEffectScale = this.buildExplosionEffectScale(hitRadius);
+        bulletScript.skillEffectList = effectList;
+        bulletScript.skillEffectContext = effectContext;
+        bulletScript.casterNode = skillSource.casterNode;
+        bulletScript.initBullet(scatterDirection, skillSource.campId);
     }
 
     /** 查找当前范围内全部敌方目标，并按距离升序排序 */
@@ -713,19 +820,38 @@ export class Boomerang extends BaseAutoSkillConfig {
         }
 
         const impactEffectPoolKey = this.buildImpactEffectPoolKey(skillId);
-        if (this._registeredImpactEffectPoolKeySet.has(impactEffectPoolKey)) {
+        if (!this._registeredImpactEffectPoolKeySet.has(impactEffectPoolKey)) {
+            if (this.configImpactEffectPrefab === null) {
+                throw new Error(`[Boomerang] 命中特效预制体未配置: skillId=${skillId}`);
+            }
+            app.objectPoolManager.registerConfig(
+                impactEffectPoolKey,
+                this.configImpactEffectPrefab,
+                this.buildImpactEffectWarmCount(this.configImpactEffectWarmCount),
+                9999,
+            );
+            this._registeredImpactEffectPoolKeySet.add(impactEffectPoolKey);
+        }
+
+        if (!this.configIsAdvancedWeapon) {
             return;
         }
-        if (this.configImpactEffectPrefab === null) {
-            throw new Error(`[Boomerang] 命中特效预制体未配置: skillId=${skillId}`);
+
+        const scatterProjectilePoolKey = this.buildScatterProjectilePoolKey(skillId);
+        if (this._registeredScatterProjectilePoolKeySet.has(scatterProjectilePoolKey)) {
+            return;
+        }
+        if (this.configScatterProjectilePrefab === null) {
+            throw new Error(`[Boomerang] 进化散射子弹预制体未配置: skillId=${skillId}`);
         }
         app.objectPoolManager.registerConfig(
-            impactEffectPoolKey,
-            this.configImpactEffectPrefab,
-            this.buildImpactEffectWarmCount(this.configImpactEffectWarmCount),
+            scatterProjectilePoolKey,
+            this.configScatterProjectilePrefab,
+            SCATTER_PROJECTILE_WARM_COUNT,
             9999,
+            'PrimaryBullet',
         );
-        this._registeredImpactEffectPoolKeySet.add(impactEffectPoolKey);
+        this._registeredScatterProjectilePoolKeySet.add(scatterProjectilePoolKey);
     }
 
     /** 获取回旋镖弹丸脚本 */
@@ -737,9 +863,23 @@ export class Boomerang extends BaseAutoSkillConfig {
         return bulletScript;
     }
 
+    /** 获取进化散射常规弹脚本 */
+    private getScatterBulletScript(bulletNode: Node, skillId: number) {
+        const bulletScript = bulletNode.getComponent(PrimaryBullet);
+        if (bulletScript === null) {
+            throw new Error(`[Boomerang] 进化散射弹节点缺少 PrimaryBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
+        }
+        return bulletScript;
+    }
+
     /** 构建弹丸对象池键 */
     private buildProjectilePoolKey(skillId: number) {
         return `skill_${skillId}_boomerang_bullet`;
+    }
+
+    /** 构建进化散射弹对象池键 */
+    private buildScatterProjectilePoolKey(skillId: number) {
+        return `skill_${skillId}_boomerang_scatter_bullet`;
     }
 
     /** 构建命中特效对象池键 */

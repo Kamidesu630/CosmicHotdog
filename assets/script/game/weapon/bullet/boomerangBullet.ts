@@ -81,6 +81,12 @@ export class BoomerangBullet extends bulletBase {
     /** 回收完成回调 */
     public onRecovered: ((targetUnitId: number) => void) | null = null;
 
+    /** 首个目标命中回调 */
+    public onFirstTargetHit: ((runtime: BattleUnitRuntime) => void) | null = null;
+
+    /** 本次飞行是否已处理首个目标命中 */
+    private _hasTriggeredFirstTargetHit: boolean = false;
+
     constructor() {
         super();
         this.views['img'] = null;
@@ -105,6 +111,8 @@ export class BoomerangBullet extends bulletBase {
         this.campId = 0;
         this.lockedTargetUnitId = 0;
         this.onRecovered = null;
+        this.onFirstTargetHit = null;
+        this._hasTriggeredFirstTargetHit = false;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
@@ -141,6 +149,7 @@ export class BoomerangBullet extends bulletBase {
         this.campId = campId;
         this._outboundHitUnitIdSet.clear();
         this._returnHitUnitIdSet.clear();
+        this._hasTriggeredFirstTargetHit = false;
         this.node.getWorldPosition(this._previousWorldPosition);
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
@@ -251,6 +260,10 @@ export class BoomerangBullet extends bulletBase {
             }
             hitUnitIdSet.add(runtime.unitId);
             this.applyDamageToRuntime(runtime);
+            if (!this._hasTriggeredFirstTargetHit && this.onFirstTargetHit !== null) {
+                this._hasTriggeredFirstTargetHit = true;
+                this.onFirstTargetHit(runtime);
+            }
             this.playHitEffectAtUnit(runtime);
         }
     }
@@ -376,6 +389,8 @@ export class BoomerangBullet extends bulletBase {
         this.hitEffectKey = '';
         this.lockedTargetUnitId = 0;
         this.onRecovered = null;
+        this.onFirstTargetHit = null;
+        this._hasTriggeredFirstTargetHit = false;
         this.views['img'].active = false;
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }

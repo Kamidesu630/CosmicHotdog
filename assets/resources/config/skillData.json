@@ -126,5 +126,11 @@
     "name": "兔兔加特林",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/skill_adv"
+  },
+  "21": {
+    "skillId": 10009,
+    "name": "回旋爆弹",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/boomerang/prefab/skill_adv"
   }
 }
