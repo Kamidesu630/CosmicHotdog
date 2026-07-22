@@ -68,6 +68,39 @@ export class Boomerang extends BaseAutoSkillConfig {
     })
     public configScatterProjectilePrefab: Prefab | null = null;
 
+    /** 进化散射常规弹飞行速度 */
+    @property({
+        type: CCFloat,
+        displayName: '进化散射子弹速度',
+        tooltip: '进化散射常规弹的飞行速度',
+        visible() {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configScatterProjectileFlySpeed: number = 1200;
+
+    /** 进化散射常规弹最大飞行距离 */
+    @property({
+        type: CCFloat,
+        displayName: '进化散射子弹最大距离',
+        tooltip: '进化散射常规弹的基础最大飞行距离，会受技能范围属性影响',
+        visible() {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configScatterProjectileFlyDistance: number = 600;
+
+    /** 进化散射常规弹命中判定半径 */
+    @property({
+        type: CCFloat,
+        displayName: '进化散射子弹命中半径',
+        tooltip: '进化散射常规弹的命中判定半径，也用于同步显示体积',
+        visible() {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configScatterProjectileHitRadius: number = 50;
+
     /** 每级回旋镖数量 */
     @property({
         type: [CCInteger],
@@ -426,6 +459,14 @@ export class Boomerang extends BaseAutoSkillConfig {
         const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
         const finalHitRadius = this.buildProjectileHitRadius(attributeStats, this.configProjectileHitRadius);
         const finalFlyDistance = this.buildProjectileFlyDistance(attributeStats, this.configSearchRange);
+        const finalScatterFlyDistance = this.buildScatterProjectileFlyDistance(
+            attributeStats,
+            this.configScatterProjectileFlyDistance,
+        );
+        const finalScatterHitRadius = this.buildScatterProjectileHitRadius(
+            attributeStats,
+            this.configScatterProjectileHitRadius,
+        );
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildImpactEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
@@ -444,8 +485,8 @@ export class Boomerang extends BaseAutoSkillConfig {
                     effectList,
                     effectContext,
                     cycleRuntime.projectileCount,
-                    finalFlyDistance,
-                    finalHitRadius,
+                    finalScatterFlyDistance,
+                    finalScatterHitRadius,
                     runtime,
                 );
             };
@@ -516,7 +557,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         const bulletScript = this.getScatterBulletScript(bulletNode, skillSource.skillId);
         bulletScript.poolKey = scatterProjectilePoolKey;
         bulletScript.hitEffectKey = this.buildImpactEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
+        bulletScript.flySpeed = this.buildScatterProjectileFlySpeed(this.configScatterProjectileFlySpeed);
         bulletScript.flyDistance = flyDistance;
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = 0;
@@ -629,6 +670,36 @@ export class Boomerang extends BaseAutoSkillConfig {
             throw new Error(`[Boomerang] 回旋镖飞行速度必须大于0: projectileFlySpeed=${projectileFlySpeed}`);
         }
         return projectileFlySpeed;
+    }
+
+    /** 构建进化散射常规弹飞行速度 */
+    private buildScatterProjectileFlySpeed(projectileFlySpeed: number) {
+        if (projectileFlySpeed <= 0) {
+            throw new Error(`[Boomerang] 进化散射子弹飞行速度必须大于0: projectileFlySpeed=${projectileFlySpeed}`);
+        }
+        return projectileFlySpeed;
+    }
+
+    /** 构建进化散射常规弹最大飞行距离 */
+    private buildScatterProjectileFlyDistance(
+        attributeStats: BattleAttributeStats,
+        projectileFlyDistance: number,
+    ) {
+        if (projectileFlyDistance <= 0) {
+            throw new Error(`[Boomerang] 进化散射子弹最大飞行距离必须大于0: projectileFlyDistance=${projectileFlyDistance}`);
+        }
+        return attributeStats.buildSkillRangeValue(projectileFlyDistance, this.buildAttributeSkillPreview());
+    }
+
+    /** 构建进化散射常规弹命中判定半径 */
+    private buildScatterProjectileHitRadius(
+        attributeStats: BattleAttributeStats,
+        projectileHitRadius: number,
+    ) {
+        if (projectileHitRadius <= 0) {
+            throw new Error(`[Boomerang] 进化散射子弹命中半径必须大于0: projectileHitRadius=${projectileHitRadius}`);
+        }
+        return attributeStats.buildSkillRangeValue(projectileHitRadius, this.buildAttributeSkillPreview());
     }
 
     /** 构建回旋镖最大飞行距离 */

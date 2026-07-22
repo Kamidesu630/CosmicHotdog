@@ -136,6 +136,9 @@
       "__uuid__": "15181775-068d-484e-a5b3-b7d250cda87c",
       "__expectedType__": "cc.Prefab"
     },
+    "configScatterProjectileFlySpeed": 1000,
+    "configScatterProjectileFlyDistance": 1200,
+    "configScatterProjectileHitRadius": 35,
     "configProjectileCountByLevel": [
       5
     ],
