@@ -322,6 +322,10 @@ export class BattleSkillSystem extends BaseWindow {
     /** 恢复通知 */
     private onGameStart() {
         this._isPaused = false;
+        const recordList = Array.from(this._skillRecordMap.values());
+        for (let i = 0; i < recordList.length; i++) {
+            recordList[i].skillConfig.resetMeasuredWaitTime();
+        }
     }
 
     /** 统一预热战斗技能指示器对象池 */
