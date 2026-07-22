@@ -118,7 +118,7 @@ export class BossBrain extends EnemySkillBrainBase {
         void this.initializeBossRuntime(this._runtimeVersion);
     }
 
-    protected update(dt: number) {
+    protected update() {
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
             return;
         }
@@ -128,8 +128,10 @@ export class BossBrain extends EnemySkillBrainBase {
         if (app.combatData.isBossBattleTransitionPlaying) {
             return;
         }
-        this._timelineElapsedTime += dt;
-        this._attackTimer += dt;
+        /** 当前局内时间增量 */
+        const battleDeltaSeconds = app.combatData.battleTimeSystem.deltaSeconds;
+        this._timelineElapsedTime += battleDeltaSeconds;
+        this._attackTimer += battleDeltaSeconds;
         if (!this._isBossReady) {
             return;
         }

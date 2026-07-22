@@ -73,7 +73,7 @@ export class CapturePointBuilding extends BaseWindow {
         this._ringImageTransform.setContentSize(ringDiameter, ringDiameter);
     }
 
-    update(dt: number) {
+    update() {
         if (this._isFinished) {
             return;
         }
@@ -87,7 +87,7 @@ export class CapturePointBuilding extends BaseWindow {
 
         const heroDistance = Vec3.distance(this._heroWorldPosition, this._captureCenterWorldPosition);
         if (heroDistance <= this._ringRadius) {
-            this.updateCaptureProgress(dt);
+            this.updateCaptureProgress(app.combatData.battleTimeSystem.deltaSeconds);
             return;
         }
 

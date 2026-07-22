@@ -43,7 +43,7 @@ export class EnemyBrain extends UnitBrainBase {
         this._attackTimer = this.unitStats.attackInterval;
     }
 
-    update(dt: number) {
+    update() {
         /** 单位已死亡或战斗已暂停时，不再继续决策 */
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
             return;
@@ -58,7 +58,7 @@ export class EnemyBrain extends UnitBrainBase {
             return;
         }
 
-        this._attackTimer += dt;
+        this._attackTimer += app.combatData.battleTimeSystem.deltaSeconds;
         this.refreshAttackTarget();
         if (this._attackTarget === null) {
             this.unitController.setStatus(UnitStatus.IDLE);

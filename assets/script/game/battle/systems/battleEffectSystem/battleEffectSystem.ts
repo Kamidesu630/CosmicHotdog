@@ -115,6 +115,8 @@ export class BattleEffectSystem extends BaseWindow {
         if (this._timedEffectList.length === 0 && this._controlEffectList.length === 0 && this._knockbackEffectList.length === 0) {
             return;
         }
+        /** 当前局内时间增量 */
+        const battleDeltaSeconds = app.combatData.battleTimeSystem.deltaSeconds;
 
         const dirtyUnitIdSet: Set<number> = new Set();
         for (let i = this._timedEffectList.length - 1; i >= 0; i--) {
@@ -125,7 +127,7 @@ export class BattleEffectSystem extends BaseWindow {
                 continue;
             }
 
-            timedEffect.remainingDuration -= dt;
+            timedEffect.remainingDuration -= battleDeltaSeconds;
             dirtyUnitIdSet.add(timedEffect.unitId);
             if (timedEffect.remainingDuration > 0) {
                 continue;
@@ -144,7 +146,7 @@ export class BattleEffectSystem extends BaseWindow {
                 continue;
             }
 
-            controlEffect.remainingDuration -= dt;
+            controlEffect.remainingDuration -= battleDeltaSeconds;
             if (controlEffect.remainingDuration > 0) {
                 continue;
             }

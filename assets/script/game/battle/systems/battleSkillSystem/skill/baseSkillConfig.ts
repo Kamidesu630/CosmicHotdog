@@ -1,4 +1,5 @@
 import { _decorator, CCFloat, CCInteger, Node, Vec3 } from 'cc';
+import app from '../../../../../app';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 
 const { ccclass, property } = _decorator;
@@ -113,6 +114,8 @@ interface SkillWaitTask {
     totalSeconds: number;
     /** 是否需要回传真实耗时 */
     measureElapsed: boolean;
+    /** 测量等待开始时的局内时间 */
+    measureStartBattleTime: number;
     /** Promise 结束回调 */
     resolve: ((result: boolean) => void) | ((result: number) => void);
 }
@@ -320,7 +323,8 @@ export abstract class BaseSkillConfig extends BaseWindow {
 
             this._waitTaskList.splice(i, 1);
             if (task.measureElapsed) {
-                (task.resolve as (result: number) => void)(task.totalSeconds);
+                const elapsedSeconds = app.combatData.battleTimeSystem.elapsedSeconds - task.measureStartBattleTime;
+                (task.resolve as (result: number) => void)(elapsedSeconds);
                 continue;
             }
             (task.resolve as (result: boolean) => void)(true);
@@ -359,6 +363,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
                 remainSeconds: safeSeconds,
                 totalSeconds: safeSeconds,
                 measureElapsed: false,
+                measureStartBattleTime: 0,
                 resolve: resolve,
             });
         });
@@ -378,6 +383,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
                 remainSeconds: safeSeconds,
                 totalSeconds: safeSeconds,
                 measureElapsed: true,
+                measureStartBattleTime: app.combatData.battleTimeSystem.elapsedSeconds,
                 resolve: resolve,
             });
         });

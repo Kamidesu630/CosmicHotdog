@@ -85,7 +85,7 @@ export class EliteBrain extends EnemySkillBrainBase {
         void this.initializeEliteSkillRuntime(this._runtimeVersion);
     }
 
-    protected update(dt: number) {
+    protected update() {
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
             return;
         }
@@ -93,7 +93,7 @@ export class EliteBrain extends EnemySkillBrainBase {
             return;
         }
 
-        this._attackTimer += dt;
+        this._attackTimer += app.combatData.battleTimeSystem.deltaSeconds;
         /** 硬控仅中断普通行为，技能冷却与释放流程保持运行 */
         const isHardControlled = app.combatData.battleEffectSystem.isUnitHardControlled(this.node);
         if (isHardControlled) {
