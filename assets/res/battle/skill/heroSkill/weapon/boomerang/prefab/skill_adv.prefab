@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "发射回旋镖，命中去程与回程沿途敌人各一次。",
+    "configDesc": "回旋镖对首个命中的敌人造成弹丸散射效果。",
     "configAffectedAttrIdList": [
       1
     ],
@@ -139,6 +139,7 @@
     "configScatterProjectileFlySpeed": 1000,
     "configScatterProjectileFlyDistance": 1200,
     "configScatterProjectileHitRadius": 35,
+    "configScatterProjectileDamage": 0,
     "configProjectileCountByLevel": [
       5
     ],

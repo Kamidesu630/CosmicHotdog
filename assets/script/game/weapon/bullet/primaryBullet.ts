@@ -28,6 +28,9 @@ export class PrimaryBullet extends bulletBase {
     /** 弹丸所属阵营 */
     public campId: number = 0;
 
+    /** 命中时需要忽略的单位编号，0 表示不忽略 */
+    public ignoredHitUnitId: number = 0;
+
     /** 爆炸镜头抖动持续时间 */
     public explodeShakeDuration: number = 0;
 
@@ -54,6 +57,7 @@ export class PrimaryBullet extends bulletBase {
         this._travelDistance = 0;
         this._isFlying = false;
         this._isHit = false;
+        this.ignoredHitUnitId = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
@@ -131,6 +135,23 @@ export class PrimaryBullet extends bulletBase {
 
     /** 检查是否命中敌方单位 */
     private _checkHit() {
+        if (this.ignoredHitUnitId > 0) {
+            const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByBullet(
+                this.node,
+                this.campId,
+                this.hitRadius,
+            );
+            for (let i = 0; i < hitRuntimeList.length; i++) {
+                const runtime = hitRuntimeList[i];
+                if (runtime.unitId === this.ignoredHitUnitId) {
+                    continue;
+                }
+                this._hitTarget(runtime);
+                return;
+            }
+            return;
+        }
+
         const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBullet(
             this.node,
             this.campId,
@@ -242,6 +263,7 @@ export class PrimaryBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
+        this.ignoredHitUnitId = 0;
         this.explodeShakeDuration = 0;
         this.explodeShakeAmplitudeX = 0;
         this.explodeShakeAmplitudeY = 0;

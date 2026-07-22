@@ -101,6 +101,17 @@ export class Boomerang extends BaseAutoSkillConfig {
     })
     public configScatterProjectileHitRadius: number = 50;
 
+    /** 进化散射常规弹自定义伤害 */
+    @property({
+        type: CCFloat,
+        displayName: '进化散射子弹自定义伤害',
+        tooltip: '0 表示沿用回旋镖最终伤害，大于 0 时散射子弹使用该伤害',
+        visible() {
+            return this.configIsAdvancedWeapon;
+        },
+    })
+    public configScatterProjectileDamage: number = 0;
+
     /** 每级回旋镖数量 */
     @property({
         type: [CCInteger],
@@ -517,6 +528,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         const scatterWorldPosition = new Vec3();
         this.readUnitWorldPosition(targetRuntime, scatterWorldPosition);
         const scatterProjectilePoolKey = this.buildScatterProjectilePoolKey(skillSource.skillId);
+        const scatterEffectList = this.buildScatterProjectileEffectList(effectList);
         const scatterAngleStep = Math.PI * 2 / projectileCount;
         for (let i = 0; i < projectileCount; i++) {
             const scatterAngle = scatterAngleStep * i;
@@ -526,10 +538,11 @@ export class Boomerang extends BaseAutoSkillConfig {
                 scatterWorldPosition,
                 scatterDirection,
                 skillSource,
-                effectList,
+                scatterEffectList,
                 effectContext,
                 flyDistance,
                 hitRadius,
+                targetRuntime.unitId,
             );
         }
     }
@@ -544,6 +557,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         effectContext: EffectApplyContext,
         flyDistance: number,
         hitRadius: number,
+        ignoredHitUnitId: number,
     ) {
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             scatterProjectilePoolKey,
@@ -566,6 +580,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
+        bulletScript.ignoredHitUnitId = ignoredHitUnitId;
         bulletScript.initBullet(scatterDirection, skillSource.campId);
     }
 
@@ -700,6 +715,36 @@ export class Boomerang extends BaseAutoSkillConfig {
             throw new Error(`[Boomerang] 进化散射子弹命中半径必须大于0: projectileHitRadius=${projectileHitRadius}`);
         }
         return attributeStats.buildSkillRangeValue(projectileHitRadius, this.buildAttributeSkillPreview());
+    }
+
+    /** 构建进化散射常规弹伤害效果列表 */
+    private buildScatterProjectileEffectList(effectList: EffectRuntime[]) {
+        const customDamage = this.configScatterProjectileDamage;
+        if (customDamage < 0) {
+            throw new Error(`[Boomerang] 进化散射子弹自定义伤害不能小于0: customDamage=${customDamage}`);
+        }
+        if (customDamage === 0) {
+            return effectList;
+        }
+
+        const scatterEffectList: EffectRuntime[] = [];
+        let hasDamageEffect = false;
+        for (let i = 0; i < effectList.length; i++) {
+            const effectRuntime = effectList[i];
+            if (effectRuntime.effectKey === 'damage') {
+                scatterEffectList.push({
+                    ...effectRuntime,
+                    value: customDamage,
+                });
+                hasDamageEffect = true;
+                continue;
+            }
+            scatterEffectList.push(effectRuntime);
+        }
+        if (!hasDamageEffect) {
+            throw new Error('[Boomerang] 进化散射子弹伤害效果不存在');
+        }
+        return scatterEffectList;
     }
 
     /** 构建回旋镖最大飞行距离 */
