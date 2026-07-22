@@ -351,15 +351,18 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 if (elapsedDuration >= duration) {
                     return;
                 }
-            }
+        }
         } finally {
-            this._advancedSlowTargetUnitIdSet.clear();
-            app.combatData.battleEffectSystem.clearControlEffectsBySourceAndKeyExceptUnitIdSet(
-                'skill',
-                skillSource.skillId,
-                'slow',
-                this._advancedSlowTargetUnitIdSet,
-            );
+            /** 战斗效果系统 */
+            const battleEffectSystem = app.combatData.battleEffectSystem;
+            if (battleEffectSystem !== null && battleEffectSystem.isValid) {
+                battleEffectSystem.clearControlEffectsBySourceAndKeyExceptUnitIdSet(
+                    'skill',
+                    skillSource.skillId,
+                    'slow',
+                    new Set<number>(),
+                );
+            }
             if (effectNode !== null) {
                 if (effectNode.isValid) {
                     effectNode.destroy();
