@@ -609,8 +609,8 @@ export class GroundFire extends BaseEnemySkill {
             this._lockedTargetNode.getWorldPosition(out);
             return true;
         }
-        if (targetRuntime.damagePos !== null) {
-            targetRuntime.damagePos.getWorldPosition(out);
+        if (targetRuntime.body !== null) {
+            targetRuntime.body.getWorldPosition(out);
             return true;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(this._lockedTargetNode, out);

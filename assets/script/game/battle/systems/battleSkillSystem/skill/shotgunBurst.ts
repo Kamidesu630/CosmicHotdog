@@ -591,8 +591,8 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         if (casterRuntime === null) {
             throw new Error(`[ShotgunBurst] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
-        if (casterRuntime.damagePos !== null) {
-            casterRuntime.damagePos.getWorldPosition(out);
+        if (casterRuntime.body !== null) {
+            casterRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);

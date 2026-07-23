@@ -570,7 +570,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
     /** 在目标受击点播放通用命中特效 */
     private async playCommonHitEffect(targetRuntime: BattleUnitRuntime) {
         /** 受击点世界坐标 */
-        const hitWorldPosition = targetRuntime.damagePos.getWorldPosition(this._targetWorldPosition);
+        const hitWorldPosition = targetRuntime.body.getWorldPosition(this._targetWorldPosition);
         await app.objectPoolManager.spawnEffectAndRecycle(
             COMMON_HIT_EFFECT_POOL_KEY,
             app.combatData.worldRoot.effectRoot,
@@ -580,12 +580,12 @@ export class OrbitSword extends BaseAutoSkillConfig {
 
     /** 读取单位世界坐标 */
     private readUnitWorldPosition(unitRuntime: BattleUnitRuntime, out: Vec3) {
-        if (unitRuntime.damagePos !== null) {
-            if (!unitRuntime.damagePos.isValid) {
+        if (unitRuntime.body !== null) {
+            if (!unitRuntime.body.isValid) {
                 app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, out);
                 return;
             }
-            unitRuntime.damagePos.getWorldPosition(out);
+            unitRuntime.body.getWorldPosition(out);
             return;
         }
 

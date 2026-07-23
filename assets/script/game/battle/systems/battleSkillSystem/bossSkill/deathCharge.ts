@@ -612,8 +612,8 @@ export class DeathCharge extends BaseEnemySkill {
             targetNode.getWorldPosition(out);
             return;
         }
-        if (targetRuntime.damagePos !== null) {
-            targetRuntime.damagePos.getWorldPosition(out);
+        if (targetRuntime.body !== null) {
+            targetRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetNode, out);

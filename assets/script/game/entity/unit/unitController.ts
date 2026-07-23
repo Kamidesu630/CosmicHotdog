@@ -131,7 +131,7 @@ export class UnitController extends BaseWindow {
     constructor() {
         super();
         this.views['enemyAnim'] = null;
-        this.views['damagePos'] = null;
+        this.views['body'] = null;
     }
 
     public initUI(data?: UnitInitData) {
@@ -191,7 +191,7 @@ export class UnitController extends BaseWindow {
             this,
             this.unitStats,
             this.unitMove,
-            this.views['damagePos'],
+            this.views['body'],
         );
         this._unitId = runtime.unitId;
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
@@ -385,19 +385,12 @@ export class UnitController extends BaseWindow {
         effectPlayAnim.playAnimation();
     }
 
-    /** 缓存单位身体锚点，缺失时使用单位根节点 */
+    /** 缓存单位身体锚点 */
     private cacheBodyAnchorNode() {
-        this._bodyAnchorNode = this.node;
         /** 单位锚点根节点 */
         const anchorRootNode = this.node.getChildByName('anchors');
-        if (anchorRootNode === null) {
-            return;
-        }
         /** 单位身体锚点 */
         const bodyAnchorNode = anchorRootNode.getChildByName('body');
-        if (bodyAnchorNode === null) {
-            return;
-        }
         this._bodyAnchorNode = bodyAnchorNode;
     }
 

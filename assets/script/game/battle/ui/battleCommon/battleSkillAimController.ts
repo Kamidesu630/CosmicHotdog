@@ -533,8 +533,8 @@ export class BattleSkillAimController {
         if (heroRuntime === null) {
             throw new Error('[BattleSkillAimController] 英雄未注册到单位系统，无法计算技能瞄准坐标');
         }
-        if (heroRuntime.damagePos !== null) {
-            heroRuntime.damagePos.getWorldPosition(out);
+        if (heroRuntime.body !== null) {
+            heroRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.heroData.node.getWorldPosition(out);

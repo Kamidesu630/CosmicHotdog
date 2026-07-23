@@ -465,8 +465,8 @@ export class IceArmor extends BaseAutoSkillConfig {
 
     /** 读取施法者世界坐标 */
     private readCasterWorldPosition(casterRuntime: BattleUnitRuntime, out: Vec3) {
-        if (casterRuntime.damagePos !== null) {
-            casterRuntime.damagePos.getWorldPosition(out);
+        if (casterRuntime.body !== null) {
+            casterRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);

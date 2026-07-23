@@ -90,8 +90,9 @@ export class ShowNumber extends BaseWindow {
         }
 
         /** 当前受击点节点 */
-        const damagePos = app.combatData.unitRegistrySystem.getDamagePosByNode(targetNode);
-        damagePos.getWorldPosition(SHOW_NUMBER_WORLD_POSITION);
+        /** 目标身体锚点 */
+        const bodyNode = app.combatData.unitRegistrySystem.getBodyByNode(targetNode);
+        bodyNode.getWorldPosition(SHOW_NUMBER_WORLD_POSITION);
 
         /** 当前飘字初始化数据 */
         const initData: ShowNumberInitData = {

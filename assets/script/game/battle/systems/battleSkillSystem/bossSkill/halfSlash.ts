@@ -543,8 +543,8 @@ export class HalfSlash extends BaseEnemySkill {
 
     /** 读取运行时目标世界坐标 */
     private readTargetWorldPositionByRuntime(targetRuntime: BattleUnitRuntime, out: Vec3) {
-        if (targetRuntime.damagePos !== null) {
-            targetRuntime.damagePos.getWorldPosition(out);
+        if (targetRuntime.body !== null) {
+            targetRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, out);

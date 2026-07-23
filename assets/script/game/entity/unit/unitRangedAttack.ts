@@ -82,7 +82,7 @@ export class UnitRangedAttack extends UnitAttackBase {
             return;
         }
 
-        this.unitController.views['damagePos'].getWorldPosition(this._fireWorldPosition);
+        this.unitController.views['body'].getWorldPosition(this._fireWorldPosition);
         this._targetWorldPosition.set(this.unitBrain.attackTargetPosition);
         Vec3.subtract(this._singleBulletDirection, this._targetWorldPosition, this._fireWorldPosition);
         this._singleBulletDirection.normalize();

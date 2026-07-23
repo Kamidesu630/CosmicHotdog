@@ -577,12 +577,12 @@ export class ChainLightning extends BaseAutoSkillConfig {
 
     /** 读取单位世界坐标 */
     private readUnitWorldPosition(unitRuntime: BattleUnitRuntime, out: Vec3) {
-        if (unitRuntime.damagePos !== null) {
-            if (!unitRuntime.damagePos.isValid) {
+        if (unitRuntime.body !== null) {
+            if (!unitRuntime.body.isValid) {
                 app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, out);
                 return;
             }
-            unitRuntime.damagePos.getWorldPosition(out);
+            unitRuntime.body.getWorldPosition(out);
             return;
         }
 

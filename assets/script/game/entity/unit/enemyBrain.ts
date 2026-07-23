@@ -108,9 +108,10 @@ export class EnemyBrain extends UnitBrainBase {
             return this.node.getWorldPosition(this._attackTargetWorldPosition);
         }
 
-        const damagePos = targetRuntime.damagePos;
-        if (damagePos !== null) {
-            return damagePos.getWorldPosition(this._attackTargetWorldPosition);
+        /** 目标身体锚点 */
+        const body = targetRuntime.body;
+        if (body !== null) {
+            return body.getWorldPosition(this._attackTargetWorldPosition);
         }
         return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._attackTargetWorldPosition);
     }

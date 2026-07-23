@@ -79,11 +79,11 @@ export interface BattleUnitRuntime {
     stats: any;
     /** 移动脚本缓存 */
     move: any;
-    /** 受击判定位置缓存 */
-    damagePos: Node;
-    /** 受击区域模板，空表示沿用受击点判定 */
+    /** 单位身体锚点缓存 */
+    body: Node;
+    /** 受击区域模板，空表示沿用身体锚点判定 */
     hitShape: BattleUnitHitShape | null;
-    /** 受击区域节点，空表示沿用受击点判定 */
+    /** 受击区域节点，空表示沿用身体锚点判定 */
     hitAreaNode: Node | null;
     /** 单位世界坐标缓存 */
     worldPosition: Vec3;
@@ -129,7 +129,7 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param controller 控制器脚本
      * @param stats 数值脚本
      * @param move 移动脚本
-     * @param damagePos 受击判定位置
+     * @param body 单位身体锚点
      */
     public registerUnit(
         node: Node,
@@ -138,7 +138,7 @@ export class UnitRegistrySystem extends BaseWindow {
         controller: Component,
         stats: any,
         move: any,
-        damagePos: Node,
+        body: Node,
     ) {
         const nodeUuid = node.uuid;
         const oldUnitId = this._nodeUnitIdMap.get(nodeUuid);
@@ -158,7 +158,7 @@ export class UnitRegistrySystem extends BaseWindow {
             controller: controller,
             stats: stats,
             move: move,
-            damagePos: damagePos,
+            body: body,
             hitShape: null,
             hitAreaNode: null,
             worldPosition: null,
@@ -227,16 +227,16 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
-     * 按节点获取缓存的受击判定节点
+     * 按节点获取缓存的身体锚点节点
      * @param node 单位节点
      */
-    public getDamagePosByNode(node: Node) {
+    public getBodyByNode(node: Node) {
         const runtime = this.getUnitByNode(node);
         if (runtime === null) {
-            throw new Error('[UnitRegistrySystem] 获取 damagePos 失败：节点未注册到单位系统');
+            throw new Error('[UnitRegistrySystem] 获取 body 失败：节点未注册到单位系统');
         }
 
-        return runtime.damagePos;
+        return runtime.body;
     }
 
     /**
@@ -332,8 +332,8 @@ export class UnitRegistrySystem extends BaseWindow {
         }
 
         const selfPosition = new Vec3();
-        if (selfRuntime.damagePos) {
-            selfRuntime.damagePos.getWorldPosition(selfPosition);
+        if (selfRuntime.body) {
+            selfRuntime.body.getWorldPosition(selfPosition);
         } else {
             this.getUnitWorldPositionByNode(node, selfPosition);
         }
@@ -360,8 +360,8 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            if (targetRuntime.body) {
+                targetRuntime.body.getWorldPosition(targetPosition);
             } else {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
@@ -403,8 +403,8 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            if (targetRuntime.body) {
+                targetRuntime.body.getWorldPosition(targetPosition);
             } else {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
@@ -445,8 +445,8 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            if (targetRuntime.body) {
+                targetRuntime.body.getWorldPosition(targetPosition);
             } else {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
@@ -850,8 +850,8 @@ export class UnitRegistrySystem extends BaseWindow {
     ) {
         const hitShape = targetRuntime.hitShape;
         if (hitShape === null) {
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            if (targetRuntime.body) {
+                targetRuntime.body.getWorldPosition(targetPosition);
             } else {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
@@ -892,8 +892,8 @@ export class UnitRegistrySystem extends BaseWindow {
     ) {
         const hitShape = targetRuntime.hitShape;
         if (hitShape === null) {
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            if (targetRuntime.body) {
+                targetRuntime.body.getWorldPosition(targetPosition);
             } else {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
@@ -932,8 +932,8 @@ export class UnitRegistrySystem extends BaseWindow {
     ) {
         const hitShape = targetRuntime.hitShape;
         if (hitShape === null) {
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            if (targetRuntime.body) {
+                targetRuntime.body.getWorldPosition(targetPosition);
             } else {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }

@@ -434,8 +434,8 @@ export class DonutBlast extends BaseEnemySkill {
 
     /** 读取目标世界坐标 */
     private readTargetWorldPosition(targetRuntime: BattleUnitRuntime, out: Vec3) {
-        if (targetRuntime.damagePos !== null) {
-            targetRuntime.damagePos.getWorldPosition(out);
+        if (targetRuntime.body !== null) {
+            targetRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, out);

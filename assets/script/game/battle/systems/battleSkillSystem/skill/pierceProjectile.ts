@@ -184,8 +184,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
             throw new Error(`[PierceProjectile] 穿透投射物施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
 
-        if (casterRuntime.damagePos !== null) {
-            casterRuntime.damagePos.getWorldPosition(out);
+        if (casterRuntime.body !== null) {
+            casterRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);

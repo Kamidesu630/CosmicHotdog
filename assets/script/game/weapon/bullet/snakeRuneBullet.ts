@@ -352,12 +352,12 @@ export class SnakeRuneBullet extends bulletBase {
 
     /** 读取单位世界坐标 */
     private readRuntimeWorldPosition(runtime: BattleUnitRuntime, out: Vec3) {
-        if (runtime.damagePos !== null) {
-            if (!runtime.damagePos.isValid) {
+        if (runtime.body !== null) {
+            if (!runtime.body.isValid) {
                 app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, out);
                 return;
             }
-            runtime.damagePos.getWorldPosition(out);
+            runtime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, out);

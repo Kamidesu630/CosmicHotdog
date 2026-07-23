@@ -304,12 +304,12 @@ export class BoomerangBullet extends bulletBase {
             return;
         }
 
-        if (casterRuntime.damagePos !== null) {
-            if (!casterRuntime.damagePos.isValid) {
+        if (casterRuntime.body !== null) {
+            if (!casterRuntime.body.isValid) {
                 app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);
                 return;
             }
-            casterRuntime.damagePos.getWorldPosition(out);
+            casterRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);

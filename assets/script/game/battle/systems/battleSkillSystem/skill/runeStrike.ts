@@ -517,8 +517,8 @@ export class RuneStrike extends BaseAutoSkillConfig {
             throw new Error(`[RuneStrike] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
 
-        if (casterRuntime.damagePos !== null) {
-            casterRuntime.damagePos.getWorldPosition(out);
+        if (casterRuntime.body !== null) {
+            casterRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(casterRuntime.node, out);
@@ -531,8 +531,8 @@ export class RuneStrike extends BaseAutoSkillConfig {
             throw new Error(`[RuneStrike] 锁定目标未注册到单位系统: node=${targetNode.name}`);
         }
 
-        if (targetRuntime.damagePos !== null) {
-            targetRuntime.damagePos.getWorldPosition(out);
+        if (targetRuntime.body !== null) {
+            targetRuntime.body.getWorldPosition(out);
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, out);
