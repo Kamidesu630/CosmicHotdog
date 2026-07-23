@@ -1,142 +1,120 @@
 {
-  "1": {
-    "skillId": 101,
+  "101": {
     "name": "贯穿攻击",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/pierceProjectile/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_1"
   },
-  "2": {
-    "skillId": 102,
+  "102": {
     "name": "aoe爆炸攻击",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/explodeProjectile/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_2"
   },
-  "3": {
-    "skillId": 103,
+  "103": {
     "name": "杀戮加速",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/killingSpree/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_test"
   },
-  "4": {
-    "skillId": 104,
+  "104": {
     "name": "扇形弹幕",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/shotgunBurst/prefab/skill",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_1"
   },
-  "5": {
-    "skillId": 1001,
+  "1001": {
     "name": "UWVU魔爆炮",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/skill"
   },
-  "6": {
-    "skillId": 1002,
+  "1002": {
     "name": "斯塔提克之剑",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/skill"
   },
-  "7": {
-    "skillId": 1003,
+  "1003": {
     "name": "都市最终列车",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/trainCharge/prefab/skill"
   },
-  "8": {
-    "skillId": 1004,
+  "1004": {
     "name": "兔兔机关枪",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/skill"
   },
-  "9": {
-    "skillId": 1005,
+  "1005": {
     "name": "旋风切割器",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitSword/prefab/skill"
   },
-  "10": {
-    "skillId": 1006,
+  "1006": {
     "name": "符文打击",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/skill"
   },
-  "11": {
-    "skillId": 1007,
+  "1007": {
     "name": "火弓",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/fireBow/prefab/skill"
   },
-  "12": {
-    "skillId": 1008,
+  "1008": {
     "name": "冰甲",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/iceArmor/prefab/skill"
   },
-  "13": {
-    "skillId": 1009,
+  "1009": {
     "name": "回旋镖",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/skill"
   },
-  "14": {
-    "skillId": 1010,
+  "1010": {
     "name": "跟你爆了",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/skill"
   },
-  "15": {
-    "skillId": 10006,
-    "name": "符文穿透",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/weapon/runeStrike/prefab/skill_adv"
-  },
-  "16": {
-    "skillId": 10001,
+  "10001": {
     "name": "追踪魔爆炮",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/skill_adv"
   },
-  "17": {
-    "skillId": 10010,
-    "name": "跟你拼了",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/weapon/orbitalCannon/prefab/skill_adv"
-  },
-  "18": {
-    "skillId": 10005,
-    "name": "永久切割器",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/weapon/orbitSword/prefab/skill_adv"
-  },
-  "19": {
-    "skillId": 10002,
+  "10002": {
     "name": "雷霆之力",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/skill_adv"
   },
-  "20": {
-    "skillId": 10004,
+  "10004": {
     "name": "兔兔加特林",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/skill_adv"
   },
-  "21": {
-    "skillId": 10009,
+  "10005": {
+    "name": "永久切割器",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/orbitSword/prefab/skill_adv"
+  },
+  "10006": {
+    "name": "符文穿透",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/runeStrike/prefab/skill_adv"
+  },
+  "10008": {
+    "name": "永续冰甲",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/iceArmor/prefab/skill_adv"
+  },
+  "10009": {
     "name": "回旋爆弹",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/skill_adv"
   },
-  "22": {
-    "skillId": 10008,
-    "name": "永续冰甲",
+  "10010": {
+    "name": "跟你拼了",
     "skillBundle": "skill",
-    "skillPath": "heroSkill/weapon/iceArmor/prefab/skill_adv"
+    "skillPath": "heroSkill/weapon/orbitalCannon/prefab/skill_adv"
   }
 }

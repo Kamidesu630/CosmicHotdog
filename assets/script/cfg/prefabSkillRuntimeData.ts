@@ -152,8 +152,6 @@ export function buildSkillPreviewEffectList(skillPreview: BattleSkillPrefabConfi
 
 /** 新技能索引原始配置 */
 interface NewSkillRow {
-    /** 技能编号 */
-    skillId?: number;
     /** 技能名称 */
     name?: string;
     /** 技能预制体分包 */
@@ -171,8 +169,6 @@ const SKILL_DATA_TABLE_NAME = 'skillData';
 
 /** 基础属性配置行 */
 interface AttributeRow {
-    /** 属性编号 */
-    attributeId?: number;
     /** 属性结算键 */
     statsKey?: string;
 }
@@ -278,7 +274,7 @@ export class PrefabSkillRuntimeData {
         for (let i = 0; i < skillRowKeyList.length; i++) {
             const skillRowKey = skillRowKeyList[i];
             const skillRow = newSkillTable[skillRowKey];
-            const skillId = this.readSkillId(skillRow, skillRowKey);
+            const skillId = this.readSkillId(skillRowKey);
             if (skillDefinitionMap.has(skillId)) {
                 throw new Error(`[PrefabSkillRuntimeData] 技能编号重复: table=${SKILL_DATA_TABLE_NAME}, row=${skillRowKey}, skillId=${skillId}`);
             }
@@ -354,38 +350,29 @@ export class PrefabSkillRuntimeData {
         const affectedAttrIdList: number[] = new Array<number>(rawAffectedAttrIdList.length);
         for (let i = 0; i < rawAffectedAttrIdList.length; i++) {
             const attrId = Number(rawAffectedAttrIdList[i]);
-            if (!Number.isFinite(attrId)) {
+            if (!Number.isSafeInteger(attrId) || attrId < 0) {
                 throw new Error(`[PrefabSkillRuntimeData] 技能受影响基础属性编号非法: skillId=${skillId}, index=${i}, value=${rawAffectedAttrIdList[i]}`);
             }
-            affectedAttrIdList[i] = attrId | 0;
+            affectedAttrIdList[i] = attrId;
         }
 
         /** 基础属性配置表 */
         const attributeTable = this._dataConfig.getTable<Record<string, AttributeRow>>('attributeData');
-        /** 属性编号到结算键的映射 */
-        const attrKeyByIdMap: Map<number, string> = new Map();
-        const attributeRowKeyList = Object.keys(attributeTable);
-        for (let i = 0; i < attributeRowKeyList.length; i++) {
-            const rowKey = attributeRowKeyList[i];
-            const row = attributeTable[rowKey];
-            const attributeId = Number(row.attributeId);
-            if (!Number.isFinite(attributeId)) {
-                throw new Error(`[PrefabSkillRuntimeData] attributeData 属性编号非法: row=${rowKey}, attributeId=${row.attributeId}`);
-            }
-            const statsKey = String(row.statsKey).trim();
-            if (statsKey.length <= 0) {
-                throw new Error(`[PrefabSkillRuntimeData] attributeData 结算键为空: row=${rowKey}, attributeId=${attributeId}`);
-            }
-            attrKeyByIdMap.set(attributeId | 0, statsKey);
-        }
-
         /** 技能受影响基础属性结算键列表 */
         const affectedAttrKeyList: string[] = [];
         for (let i = 0; i < affectedAttrIdList.length; i++) {
             const attrId = affectedAttrIdList[i];
-            const statsKey = attrKeyByIdMap.get(attrId);
-            if (statsKey === undefined) {
+            /** 当前属性配置键 */
+            const attributeRowKey = String(attrId);
+            /** 当前属性配置 */
+            const attributeRow = attributeTable[attributeRowKey];
+            if (!attributeRow) {
                 throw new Error(`[PrefabSkillRuntimeData] attributeData 缺少技能受影响基础属性映射: skillId=${skillId}, attributeId=${attrId}`);
+            }
+            /** 当前属性结算键 */
+            const statsKey = String(attributeRow.statsKey).trim();
+            if (statsKey.length <= 0) {
+                throw new Error(`[PrefabSkillRuntimeData] attributeData 结算键为空: row=${attributeRowKey}, attributeId=${attrId}`);
             }
             affectedAttrKeyList.push(statsKey);
         }
@@ -409,17 +396,6 @@ export class PrefabSkillRuntimeData {
             throw new Error(`[PrefabSkillRuntimeData] 技能脚本名为空: skillId=${skillId}, bundle=${prefabBundle}, path=${prefabPath}`);
         }
         return scriptName;
-    }
-
-    /** 读取必填数字字段 */
-    private readRequiredNumberField(row: object, fieldName: string, tableName: string, rowKey: string) {
-        const rowRecord = row as { [key: string]: unknown };
-        const rawValue = rowRecord[fieldName];
-        const numberValue = Number(rawValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[PrefabSkillRuntimeData] 配置字段不是数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        return numberValue | 0;
     }
 
     /** 读取必填字符串字段 */
@@ -446,16 +422,26 @@ export class PrefabSkillRuntimeData {
         return String(rawValue).trim();
     }
 
-    /** 读取技能编号 */
-    private readSkillId(row: NewSkillRow, rowKey: string) {
-        const skillId = this.readRequiredNumberField(row, 'skillId', SKILL_DATA_TABLE_NAME, rowKey);
-        if (!Number.isFinite(skillId)) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能编号非法: table=${SKILL_DATA_TABLE_NAME}, row=${rowKey}, skillId=${skillId}`);
+    /** 从配置键读取技能编号。 */
+    private readSkillId(rowKey: string) {
+        return this.readConfigKeyId(SKILL_DATA_TABLE_NAME, rowKey, 'skillId', true);
+    }
+
+    /** 读取对象型配置表的业务主键。 */
+    private readConfigKeyId(tableName: string, rowKey: string, fieldName: string, mustBePositive: boolean) {
+        /** 配置键数值 */
+        const keyId = Number(rowKey);
+        if (!Number.isSafeInteger(keyId)) {
+            throw new Error(`[PrefabSkillRuntimeData] 配置键不是整数: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
-        if ((skillId | 0) <= 0) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能编号必须大于0: table=${SKILL_DATA_TABLE_NAME}, row=${rowKey}, skillId=${skillId}`);
+        if (mustBePositive) {
+            if (keyId <= 0) {
+                throw new Error(`[PrefabSkillRuntimeData] 配置键必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            }
+        } else if (keyId < 0) {
+            throw new Error(`[PrefabSkillRuntimeData] 配置键不能小于0: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
-        return skillId | 0;
+        return keyId;
     }
 
     /** 确保实例已初始化 */

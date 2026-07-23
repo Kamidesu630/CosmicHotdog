@@ -1,6 +1,5 @@
 {
-  "1": {
-    "itemId": 501,
+  "501": {
     "key": "gold",
     "name": "金币",
     "bundle": "common",
@@ -18,8 +17,7 @@
     "quality": 1,
     "stackLimit": 999999
   },
-  "2": {
-    "itemId": 502,
+  "502": {
     "key": "exp",
     "name": "经验",
     "bundle": "common",
@@ -37,8 +35,7 @@
     "quality": 1,
     "stackLimit": 999999
   },
-  "3": {
-    "itemId": 503,
+  "503": {
     "key": "heal",
     "name": "生命值恢复",
     "bundle": "common",
@@ -56,8 +53,7 @@
     "quality": 1,
     "stackLimit": 999999
   },
-  "4": {
-    "itemId": 504,
+  "504": {
     "key": "bigExp",
     "name": "大经验",
     "bundle": "common",
