@@ -114,7 +114,7 @@
     ],
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": true,
-    "configExplosionEffectBasePixelDiameter": 150,
+    "configExplosionEffectBasePixelDiameter": 35,
     "configProjectileBasePixelDiameter": 50,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
