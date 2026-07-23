@@ -417,7 +417,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
         bulletNode.angle = Math.atan2(spawnDirection.y, spawnDirection.x) * 180 / Math.PI;
 
         /** 当前火箭脚本 */
-        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getBulletScript(bulletNode);
         /** 当前命中半径 */
         const hitRadius = this.buildHitRadius(skillSource);
         /** 当前爆炸范围 */
@@ -726,12 +726,8 @@ export class RocketStorm extends BaseAutoSkillConfig {
     }
 
     /** 获取火箭弹脚本 */
-    private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(MissileBullet);
-        if (bulletScript === null) {
-            throw new Error(`[RocketStorm] 弹丸节点缺少 MissileBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<MissileBullet>(bulletNode);
     }
 
     /** 播放指定动画并等待播放结束 */

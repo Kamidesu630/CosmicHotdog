@@ -194,7 +194,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         bulletNode.setWorldPosition(projectileResult.spawnWorldPosition);
         bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
 
-        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getBulletScript(bulletNode);
         /** 当前最终沿途命中半径 */
         const finalTouchHitRadius = this.buildTouchHitRadius(skillSource, attributeStats);
         /** 当前最终爆炸半径 */
@@ -341,12 +341,8 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     }
 
     /** 读取标准子弹脚本 */
-    private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(PrimaryBullet);
-        if (bulletScript === null) {
-            throw new Error(`[ExplodeProjectile] 弹丸节点缺少 PrimaryBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<PrimaryBullet>(bulletNode);
     }
 
     /** 构建弹丸对象池键 */

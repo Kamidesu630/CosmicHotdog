@@ -357,7 +357,7 @@ export class RuneStrikePierce extends BaseAutoSkillConfig {
         bulletNode.setWorldPosition(this._casterWorldPosition);
         bulletNode.angle = Math.atan2(this._lockedDirection.y, this._lockedDirection.x) * 180 / Math.PI;
 
-        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getBulletScript(bulletNode);
         /** 当前最终命中半径 */
         const finalHitRadius = this.buildFinalProjectileHitRadius(
             skillSource,
@@ -615,12 +615,8 @@ export class RuneStrikePierce extends BaseAutoSkillConfig {
     }
 
     /** 获取符文打击穿透弹丸脚本 */
-    private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(PiercingBullet);
-        if (bulletScript === null) {
-            throw new Error(`[RuneStrikePierce] 弹丸节点缺少 PiercingBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<PiercingBullet>(bulletNode);
     }
 
     /** 构建弹丸对象池键 */

@@ -377,7 +377,7 @@ export class FireBow extends BaseAutoSkillConfig {
         bulletNode.setWorldPosition(this._casterWorldPosition);
         bulletNode.angle = Math.atan2(this._shotDirection.y, this._shotDirection.x) * 180 / Math.PI;
 
-        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getBulletScript(bulletNode);
         const finalHitRadius = this.buildFinalProjectileHitRadius(skillSource, attributeStats, this.configProjectileHitRadius);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
@@ -924,12 +924,8 @@ export class FireBow extends BaseAutoSkillConfig {
     }
 
     /** 读取火弓弹丸脚本 */
-    private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(FireBowBullet);
-        if (bulletScript === null) {
-            throw new Error(`[FireBow] 弹丸节点缺少 FireBowBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<FireBowBullet>(bulletNode);
     }
 
     /** 构建弹丸对象池键 */

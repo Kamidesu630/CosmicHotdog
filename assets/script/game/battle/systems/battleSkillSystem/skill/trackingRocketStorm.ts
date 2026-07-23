@@ -262,10 +262,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
         bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
         bulletNode.angle = Math.atan2(spawnDirection.y, spawnDirection.x) * 180 / Math.PI;
 
-        const bulletScript = bulletNode.getComponent(MissileBullet);
-        if (bulletScript === null) {
-            throw new Error(`[TrackingRocketStorm] 弹丸节点缺少 MissileBullet 组件: skillId=${skillSource.skillId}`);
-        }
+        const bulletScript = app.objectPoolManager.getCachedScript<MissileBullet>(bulletNode);
         const hitRadius = this.buildHitRadius(skillSource);
         const damageRange = this.buildExplosionRange(skillSource);
         bulletScript.poolKey = projectilePoolKey;

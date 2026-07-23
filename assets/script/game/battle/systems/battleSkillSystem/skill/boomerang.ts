@@ -467,7 +467,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         bulletNode.setWorldPosition(this._casterWorldPosition);
         bulletNode.angle = Math.atan2(direction.y, direction.x) * 180 / Math.PI;
 
-        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getBulletScript(bulletNode);
         const finalHitRadius = this.buildProjectileHitRadius(attributeStats, this.configProjectileHitRadius);
         const finalFlyDistance = this.buildProjectileFlyDistance(attributeStats, this.configSearchRange);
         const finalScatterFlyDistance = this.buildScatterProjectileFlyDistance(
@@ -568,7 +568,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         bulletNode.setWorldPosition(scatterWorldPosition);
         bulletNode.angle = Math.atan2(scatterDirection.y, scatterDirection.x) * 180 / Math.PI;
 
-        const bulletScript = this.getScatterBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getScatterBulletScript(bulletNode);
         bulletScript.poolKey = scatterProjectilePoolKey;
         bulletScript.hitEffectKey = this.buildImpactEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildScatterProjectileFlySpeed(this.configScatterProjectileFlySpeed);
@@ -971,21 +971,13 @@ export class Boomerang extends BaseAutoSkillConfig {
     }
 
     /** 获取回旋镖弹丸脚本 */
-    private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(BoomerangBullet);
-        if (bulletScript === null) {
-            throw new Error(`[Boomerang] 弹丸节点缺少 BoomerangBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<BoomerangBullet>(bulletNode);
     }
 
     /** 获取进化散射常规弹脚本 */
-    private getScatterBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(PrimaryBullet);
-        if (bulletScript === null) {
-            throw new Error(`[Boomerang] 进化散射弹节点缺少 PrimaryBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getScatterBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<PrimaryBullet>(bulletNode);
     }
 
     /** 构建弹丸对象池键 */

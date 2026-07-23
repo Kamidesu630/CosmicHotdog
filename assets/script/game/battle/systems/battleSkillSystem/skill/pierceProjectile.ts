@@ -161,7 +161,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
         bulletNode.setWorldPosition(projectileResult.spawnWorldPosition);
         bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
 
-        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getBulletScript(bulletNode);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.flySpeed = this.configFlySpeed;
@@ -287,12 +287,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
     }
 
     /** 读取穿透弹脚本 */
-    private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(PiercingBullet);
-        if (bulletScript === null) {
-            throw new Error(`[PierceProjectile] 弹丸节点缺少 PiercingBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<PiercingBullet>(bulletNode);
     }
 
     /** 构建弹丸对象池键 */

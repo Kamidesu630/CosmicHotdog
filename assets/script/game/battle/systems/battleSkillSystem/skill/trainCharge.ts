@@ -176,7 +176,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
         bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
 
         /** 当前弹丸脚本 */
-        const bulletScript = this.getBulletScript(bulletNode, skillSource.skillId);
+        const bulletScript = this.getBulletScript(bulletNode);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
@@ -493,12 +493,8 @@ export class TrainCharge extends BaseAutoSkillConfig {
     }
 
     /** 获取列车弹丸脚本 */
-    private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(PiercingBullet);
-        if (bulletScript === null) {
-            throw new Error(`[TrainCharge] 弹丸节点缺少 PiercingBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
-        }
-        return bulletScript;
+    private getBulletScript(bulletNode: Node) {
+        return app.objectPoolManager.getCachedScript<PiercingBullet>(bulletNode);
     }
 
     /** 构建弹丸对象池键 */

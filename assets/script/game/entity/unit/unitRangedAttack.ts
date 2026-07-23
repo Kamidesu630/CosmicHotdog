@@ -1,4 +1,4 @@
-import { _decorator, Component, js, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { bulletBase } from '../../weapon/base/bulletBase';
 import '../../weapon/bullet/piercingBullet';
@@ -169,19 +169,10 @@ export class UnitRangedAttack extends UnitAttackBase {
             throw new Error(`[UnitRangedAttack] 弹丸配置缺少 scriptName: bulletKey=${this._bulletData.key}`);
         }
 
-        /** 当前弹丸脚本构造函数 */
-        const bulletScriptCtor = js.getClassByName(scriptName) as new () => Component;
-        if (!bulletScriptCtor) {
-            throw new Error(`[UnitRangedAttack] 弹丸脚本未注册: scriptName=${scriptName}, bulletKey=${this._bulletData.key}`);
-        }
-
         /** 当前弹丸脚本实例 */
-        const bulletScript = bulletNode.getComponent(bulletScriptCtor) as bulletBase & {
+        const bulletScript = app.objectPoolManager.getCachedScript<bulletBase & {
             initBullet(direction: Vec3, campId: number): void;
-        };
-        if (!bulletScript) {
-            throw new Error(`[UnitRangedAttack] 弹丸节点缺少脚本组件: scriptName=${scriptName}, bulletKey=${this._bulletData.key}`);
-        }
+        }>(bulletNode);
         return bulletScript;
     }
 
