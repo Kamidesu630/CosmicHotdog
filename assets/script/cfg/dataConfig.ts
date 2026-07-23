@@ -18,8 +18,6 @@ interface RawDataConfigTable {
 export class DataConfig {
     /** 指定对象型配置表的业务主键字段 */
     private static readonly OBJECT_TABLE_ID_FIELD_MAP: { [tableName: string]: string } = {
-        unitData: 'unitId',
-        enemySkillData: 'skillId',
         dropPoolItemData: 'dropPoolId',
     };
 
