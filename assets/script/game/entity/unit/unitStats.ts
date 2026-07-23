@@ -221,7 +221,9 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 缓存血条定位挂点 */
     private cacheHpPosNode() {
-        this._hpPosNode = this.node.getChildByName('hpPos');
+        if (this._hpPosNode === null) {
+            this._hpPosNode = this.node.getChildByName('hpPos');
+        }
     }
 
     /** 取消当前节点上仍在执行的敌方技能 */

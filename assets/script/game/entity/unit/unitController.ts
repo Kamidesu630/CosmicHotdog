@@ -83,6 +83,15 @@ export class UnitController extends BaseWindow {
     /** 单位身体锚点缓存 */
     private _bodyAnchorNode: Node = null;
 
+    /** 单位大脑组件缓存 */
+    private _unitBrainComponentMap: Map<string, UnitBrainBase> = new Map();
+
+    /** 近战攻击组件缓存 */
+    private _meleeAttackComponent: UnitMeleeAttack = null;
+
+    /** 远程攻击组件缓存 */
+    private _rangedAttackComponent: UnitRangedAttack = null;
+
     /** 单位配置数据 */
     public unitData: UnitInitData = null;
 
@@ -154,10 +163,14 @@ export class UnitController extends BaseWindow {
         this._isNormalAttacking = false;
         this._status = null;
 
-        this.unitStats = this.getComponent(UnitStats) || this.node.addComponent(UnitStats);
+        if (this.unitStats === null) {
+            this.unitStats = this.getComponent(UnitStats) || this.node.addComponent(UnitStats);
+        }
         this.unitStats.unitController = this;
 
-        this.unitAnimation = this.views['enemyAnim'].getComponent(UnitAnimation) || this.views['enemyAnim'].addComponent(UnitAnimation);
+        if (this.unitAnimation === null) {
+            this.unitAnimation = this.views['enemyAnim'].getComponent(UnitAnimation) || this.views['enemyAnim'].addComponent(UnitAnimation);
+        }
         this.unitAnimation.unitStats = this.unitStats;
         this.unitAnimation.unitController = this;
 
@@ -166,7 +179,9 @@ export class UnitController extends BaseWindow {
         this.unitBrain.unitStats = this.unitStats;
         this.unitAnimation.unitBrain = this.unitBrain;
 
-        this.unitMove = this.getComponent(UnitMove) || this.node.addComponent(UnitMove);
+        if (this.unitMove === null) {
+            this.unitMove = this.getComponent(UnitMove) || this.node.addComponent(UnitMove);
+        }
         this.unitMove.unitStats = this.unitStats;
 
         this.unitAttack = this._resolveUnitAttackComponent();
@@ -387,11 +402,13 @@ export class UnitController extends BaseWindow {
 
     /** 缓存单位身体锚点 */
     private cacheBodyAnchorNode() {
-        /** 单位锚点根节点 */
-        const anchorRootNode = this.node.getChildByName('anchors');
-        /** 单位身体锚点 */
-        const bodyAnchorNode = anchorRootNode.getChildByName('body');
-        this._bodyAnchorNode = bodyAnchorNode;
+        if (this._bodyAnchorNode === null) {
+            /** 单位锚点根节点 */
+            const anchorRootNode = this.node.getChildByName('anchors');
+            /** 单位身体锚点 */
+            const bodyAnchorNode = anchorRootNode.getChildByName('body');
+            this._bodyAnchorNode = bodyAnchorNode;
+        }
     }
 
     protected onDestroy() {
@@ -403,10 +420,16 @@ export class UnitController extends BaseWindow {
         const bulletId = Number(this.unitData.useBulletId);
         if (Number.isFinite(bulletId)) {
             if (bulletId > 0) {
-                return this.getComponent(UnitRangedAttack) || this.node.addComponent(UnitRangedAttack);
+                if (this._rangedAttackComponent === null) {
+                    this._rangedAttackComponent = this.getComponent(UnitRangedAttack) || this.node.addComponent(UnitRangedAttack);
+                }
+                return this._rangedAttackComponent;
             }
         }
-        return this.getComponent(UnitMeleeAttack) || this.node.addComponent(UnitMeleeAttack);
+        if (this._meleeAttackComponent === null) {
+            this._meleeAttackComponent = this.getComponent(UnitMeleeAttack) || this.node.addComponent(UnitMeleeAttack);
+        }
+        return this._meleeAttackComponent;
     }
 
     /** 读取单位基础倍率 */
@@ -438,7 +461,12 @@ export class UnitController extends BaseWindow {
         if (!brainCtor) {
             throw new Error(`[UnitController] 未注册的单位大脑类型: brainType=${brainType}, unit=${this.unitData.name}`);
         }
-        return this.getComponent(brainCtor) || this.node.addComponent(brainCtor);
+        let unitBrainComponent = this._unitBrainComponentMap.get(brainType);
+        if (unitBrainComponent === undefined) {
+            unitBrainComponent = this.getComponent(brainCtor) || this.node.addComponent(brainCtor);
+            this._unitBrainComponentMap.set(brainType, unitBrainComponent);
+        }
+        return unitBrainComponent;
     }
 
     /** 读取单位大脑类型 */

@@ -37,6 +37,12 @@ export class EffectPlayAnim extends BaseWindow {
     /** 缓存 2D 粒子组件 */
     private _particleSystem2D: ParticleSystem2D = null;
 
+    /** 按节点名称缓存动画组件 */
+    private _animationComponentMap: Map<string, Animation> = new Map();
+
+    /** 按节点名称缓存 2D 粒子组件 */
+    private _particleSystem2DMap: Map<string, ParticleSystem2D> = new Map();
+
     /** 当前对象池键 */
     private _poolKey: string = '';
 
@@ -244,30 +250,44 @@ export class EffectPlayAnim extends BaseWindow {
 
     /** 解析实际播放动画的组件 */
     private resolveAnimationComponent() {
-        if (!this._animationNodeName) {
-            this._animation = this.node.getComponent(Animation);
+        const cachedAnimation = this._animationComponentMap.get(this._animationNodeName);
+        if (cachedAnimation !== undefined) {
+            this._animation = cachedAnimation;
             return;
         }
-
-        const animationNode = this.node.getChildByName(this._animationNodeName);
-        if (animationNode === null) {
-            throw new Error(`[EffectPlayAnim] 指定动画子节点不存在: node=${this.node.name}, animationNodeName=${this._animationNodeName}`);
+        if (!this._animationNodeName) {
+            this._animation = this.node.getComponent(Animation);
+        } else {
+            const animationNode = this.node.getChildByName(this._animationNodeName);
+            if (animationNode === null) {
+                throw new Error(`[EffectPlayAnim] 指定动画子节点不存在: node=${this.node.name}, animationNodeName=${this._animationNodeName}`);
+            }
+            this._animation = animationNode.getComponent(Animation);
         }
-        this._animation = animationNode.getComponent(Animation);
+        if (this._animation !== null) {
+            this._animationComponentMap.set(this._animationNodeName, this._animation);
+        }
     }
 
     /** 解析实际播放粒子的组件 */
     private resolveParticleSystem2D() {
-        if (!this._particleNodeName) {
-            this._particleSystem2D = this.node.getComponent(ParticleSystem2D);
+        const cachedParticleSystem2D = this._particleSystem2DMap.get(this._particleNodeName);
+        if (cachedParticleSystem2D !== undefined) {
+            this._particleSystem2D = cachedParticleSystem2D;
             return;
         }
-
-        const particleNode = this.node.getChildByName(this._particleNodeName);
-        if (particleNode === null) {
-            throw new Error(`[EffectPlayAnim] 指定粒子子节点不存在: node=${this.node.name}, particleNodeName=${this._particleNodeName}`);
+        if (!this._particleNodeName) {
+            this._particleSystem2D = this.node.getComponent(ParticleSystem2D);
+        } else {
+            const particleNode = this.node.getChildByName(this._particleNodeName);
+            if (particleNode === null) {
+                throw new Error(`[EffectPlayAnim] 指定粒子子节点不存在: node=${this.node.name}, particleNodeName=${this._particleNodeName}`);
+            }
+            this._particleSystem2D = particleNode.getComponent(ParticleSystem2D);
         }
-        this._particleSystem2D = particleNode.getComponent(ParticleSystem2D);
+        if (this._particleSystem2D !== null) {
+            this._particleSystem2DMap.set(this._particleNodeName, this._particleSystem2D);
+        }
     }
 
     /** 游戏暂停 */

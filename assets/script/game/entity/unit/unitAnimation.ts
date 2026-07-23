@@ -24,6 +24,9 @@ export class UnitAnimation extends BaseWindow {
     /**序列帧动画组件实例*/
     private _clipAnimation: Animation = null;
 
+    /**序列帧单位精灵组件实例*/
+    private _spriteComponent: Sprite = null;
+
     /**是否使用动画组件驱动*/
     private _useClipAnimation: boolean = false;
 
@@ -98,7 +101,10 @@ export class UnitAnimation extends BaseWindow {
                 this._clipAnimation = this.node.getComponent(Animation);
             }
             this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
-            this.node.getComponent(Sprite).color = new Color(255, 255, 255, 255);
+            if (this._spriteComponent === null) {
+                this._spriteComponent = this.node.getComponent(Sprite);
+            }
+            this._spriteComponent.color = new Color(255, 255, 255, 255);
         } else {
             if (this._spineComponent === null) {
                 this._spineComponent = this.node.getComponent(sp.Skeleton);
