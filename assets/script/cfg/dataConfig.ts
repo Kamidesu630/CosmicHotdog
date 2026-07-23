@@ -16,6 +16,12 @@ interface RawDataConfigTable {
  * - 启动加载一次后全局复用，避免运行期重复解析
  */
 export class DataConfig {
+    /** 指定对象型配置表的业务主键字段 */
+    private static readonly OBJECT_TABLE_ID_FIELD_MAP: { [tableName: string]: string } = {
+        unitData: 'unitId',
+        enemySkillData: 'skillId',
+    };
+
     private static _instance: DataConfig = null;
 
     /** 是否已完成配置加载 */
@@ -143,7 +149,15 @@ export class DataConfig {
                 continue;
             }
 
-            nextTableMap[tableName] = rawSection as RawDataConfigTable;
+            /** 对象型配置表 */
+            const objectTable = rawSection as RawDataConfigTable;
+            /** 当前表业务主键字段 */
+            const idFieldName = DataConfig.OBJECT_TABLE_ID_FIELD_MAP[tableName];
+            if (idFieldName !== undefined) {
+                nextTableMap[tableName] = this.buildObjectTableByIdField(tableName, objectTable, idFieldName);
+                continue;
+            }
+            nextTableMap[tableName] = objectTable;
         }
 
         this._tableMap = nextTableMap;
@@ -192,5 +206,34 @@ export class DataConfig {
             return rawId | 0;
         }
         return (index + 1) | 0;
+    }
+
+    /** 按业务主键重建对象型配置表索引。 */
+    private buildObjectTableByIdField(tableName: string, rawTable: RawDataConfigTable, idFieldName: string) {
+        /** 重建后的配置表 */
+        const indexedTable: RawDataConfigTable = Object.create(null);
+        /** 原始配置行键列表 */
+        const rowKeyList = Object.keys(rawTable);
+        for (let i = 0; i < rowKeyList.length; i++) {
+            /** 当前原始行键 */
+            const rowKey = rowKeyList[i];
+            /** 当前原始配置行 */
+            const rawRow = rawTable[rowKey];
+            if (!rawRow || typeof rawRow !== 'object') {
+                throw new Error(`[DataConfig] 对象型配置行非法: table=${tableName}, row=${rowKey}`);
+            }
+            /** 当前配置行 */
+            const row = rawRow as DataConfigRow;
+            /** 当前行业务主键 */
+            const rowId = Number(row[idFieldName]);
+            if (!Number.isSafeInteger(rowId) || rowId <= 0) {
+                throw new Error(`[DataConfig] 配置业务主键非法: table=${tableName}, row=${rowKey}, field=${idFieldName}, value=${row[idFieldName]}`);
+            }
+            if (indexedTable[rowId] !== undefined) {
+                throw new Error(`[DataConfig] 重复配置业务主键: table=${tableName}, field=${idFieldName}, id=${rowId}`);
+            }
+            indexedTable[rowId] = row;
+        }
+        return indexedTable;
     }
 }
