@@ -1,4 +1,4 @@
-import { _decorator, Animation, sp } from 'cc';
+import { _decorator, Animation, Color, sp, Sprite } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -94,19 +94,17 @@ export class UnitAnimation extends BaseWindow {
     public addListener(){
         this._useClipAnimation = this.readUseClipAnimation();
         if (this._useClipAnimation) {
-            this._clipAnimation = this.node.getComponent(Animation);
             if (this._clipAnimation === null) {
-                throw new Error(`[UnitAnimation] 单位缺少 Animation 组件: unit=${this.unitController.unitData.name}`);
+                this._clipAnimation = this.node.getComponent(Animation);
             }
             this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
-            this._spineComponent = null;
+            this.node.getComponent(Sprite).color = new Color(255, 255, 255, 255);
         } else {
-            this._spineComponent = this.node.getComponent(sp.Skeleton);
             if (this._spineComponent === null) {
-                throw new Error(`[UnitAnimation] 单位缺少 sp.Skeleton 组件: unit=${this.unitController.unitData.name}`);
+                this._spineComponent = this.node.getComponent(sp.Skeleton);
             }
             this._spineComponent.setCompleteListener(null);
-            this._clipAnimation = null;
+            this._spineComponent.color = new Color(255, 255, 255, 255);
         }
         this.unscheduleAllCallbacks();
         this._isAttackPending = false;
