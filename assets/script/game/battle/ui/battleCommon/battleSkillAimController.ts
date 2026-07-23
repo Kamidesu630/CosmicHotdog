@@ -547,7 +547,7 @@ export class BattleSkillAimController {
             return 'blueRect_1';
         }
         if (manualShape === BattleManualSkillIndicatorShape.CIRCLE) {
-            return 'skillType_Circle';
+            return 'redCircle_1';
         }
         if (manualShape === BattleManualSkillIndicatorShape.CONICAL) {
             return 'blueConical_1';
