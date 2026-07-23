@@ -219,10 +219,7 @@ export class DonutBlast extends BaseEnemySkill {
         }
         indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
-        this._ringIndicatorView = indicatorNode.getComponent(RingSkillIndicator);
-        if (this._ringIndicatorView === null) {
-            throw new Error(`[${DonutBlast.SKILL_NAME}] 自定义技能指示器缺少 RingSkillIndicator 组件`);
-        }
+        this._ringIndicatorView = app.objectPoolManager.getCachedScript<RingSkillIndicator>(indicatorNode);
         this.readCasterWorldPosition(this._casterWorldPosition);
         this._ringIndicatorView.setRingRadius(this.configInnerRadius, this.configOuterRadius);
         this._ringIndicatorView.setProgress(0);

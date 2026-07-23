@@ -227,10 +227,7 @@ export class HalfSlash extends BaseEnemySkill {
         }
         indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
-        this._rectIndicatorView = indicatorNode.getComponent(CircularSkillIndicator);
-        if (this._rectIndicatorView === null) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] 自定义技能指示器缺少 CircularSkillIndicator 组件`);
-        }
+        this._rectIndicatorView = app.objectPoolManager.getCachedScript<CircularSkillIndicator>(indicatorNode);
         this._rectIndicatorView.setSize(this._indicatorLength, this._indicatorWidth);
         this._rectIndicatorView.setProgress(0);
         this._rectIndicatorView.refreshIndicator(this._indicatorAnchorWorldPosition, this._indicatorDirection);

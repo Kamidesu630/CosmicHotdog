@@ -628,25 +628,13 @@ export class BattleSkillAimController {
     private readIndicatorView(indicatorNode: Node, skillConfig: BaseManualSkillConfig) {
         const manualShape = skillConfig.getManualIndicatorShape();
         if (manualShape === BattleManualSkillIndicatorShape.RECT) {
-            const indicatorView = indicatorNode.getComponent(LinearSkillIndicator);
-            if (indicatorView === null) {
-                throw new Error(`[BattleSkillAimController] 矩形技能指示器缺少 LinearSkillIndicator: poolKey=${this._skillIndicatorPoolKey}`);
-            }
-            return indicatorView;
+            return app.objectPoolManager.getCachedScript<LinearSkillIndicator>(indicatorNode);
         }
         if (manualShape === BattleManualSkillIndicatorShape.CIRCLE) {
-            const indicatorView = indicatorNode.getComponent(CircularSkillIndicator);
-            if (indicatorView === null) {
-                throw new Error(`[BattleSkillAimController] 圆形技能指示器缺少 CircularSkillIndicator: poolKey=${this._skillIndicatorPoolKey}`);
-            }
-            return indicatorView;
+            return app.objectPoolManager.getCachedScript<CircularSkillIndicator>(indicatorNode);
         }
         if (manualShape === BattleManualSkillIndicatorShape.CONICAL) {
-            const indicatorView = indicatorNode.getComponent(ConicalSkillIndicator);
-            if (indicatorView === null) {
-                throw new Error(`[BattleSkillAimController] 锥形技能指示器缺少 ConicalSkillIndicator: poolKey=${this._skillIndicatorPoolKey}`);
-            }
-            return indicatorView;
+            return app.objectPoolManager.getCachedScript<ConicalSkillIndicator>(indicatorNode);
         }
         throw new Error(`[BattleSkillAimController] 当前未支持该技能指示器类型: manualShape=${manualShape}`);
     }

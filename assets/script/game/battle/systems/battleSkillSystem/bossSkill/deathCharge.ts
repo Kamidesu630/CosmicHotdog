@@ -446,10 +446,7 @@ export class DeathCharge extends BaseEnemySkill {
         }
         indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
-        this._linearIndicatorView = indicatorNode.getComponent(LinearSkillIndicator);
-        if (this._linearIndicatorView === null) {
-            throw new Error(`[${DeathCharge.SKILL_NAME}] 自定义技能指示器缺少 LinearSkillIndicator 组件`);
-        }
+        this._linearIndicatorView = app.objectPoolManager.getCachedScript<LinearSkillIndicator>(indicatorNode);
         this._linearIndicatorView.setSize(this.configChargeDistance, this.configChargeWidth);
         this._linearIndicatorView.setProgress(0);
         this._linearIndicatorView.refreshIndicator(this._chargeStartWorldPosition, this._lockedDirection);

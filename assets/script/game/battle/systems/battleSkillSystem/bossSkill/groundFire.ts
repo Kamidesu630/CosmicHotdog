@@ -355,10 +355,7 @@ export class GroundFire extends BaseEnemySkill {
         }
         indicatorNode.active = false;
         fireInstance.indicatorNode = indicatorNode;
-        fireInstance.indicatorView = indicatorNode.getComponent(CircularSkillIndicator);
-        if (fireInstance.indicatorView === null) {
-            throw new Error(`[${GroundFire.SKILL_NAME}] 地火指示器缺少 CircularSkillIndicator 组件`);
-        }
+        fireInstance.indicatorView = app.objectPoolManager.getCachedScript<CircularSkillIndicator>(indicatorNode);
         fireInstance.indicatorView.setRadius(this.configRadius);
         fireInstance.indicatorView.setProgress(0);
         fireInstance.indicatorView.refreshIndicator(fireInstance.centerWorldPosition, Vec3.UP, 0);

@@ -207,10 +207,7 @@ export class Shockwave extends BaseEnemySkill {
         }
         indicatorNode.active = false;
         this._indicatorNode = indicatorNode;
-        this._circularIndicatorView = indicatorNode.getComponent(CircularSkillIndicator);
-        if (this._circularIndicatorView === null) {
-            throw new Error(`[${Shockwave.SKILL_NAME}] 自定义技能指示器缺少 CircularSkillIndicator 组件`);
-        }
+        this._circularIndicatorView = app.objectPoolManager.getCachedScript<CircularSkillIndicator>(indicatorNode);
         this.readCasterWorldPosition(this._casterWorldPosition);
         this._circularIndicatorView.setRadius(this.configRadius);
         this._circularIndicatorView.setProgress(0);
