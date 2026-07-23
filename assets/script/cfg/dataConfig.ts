@@ -20,6 +20,7 @@ export class DataConfig {
     private static readonly OBJECT_TABLE_ID_FIELD_MAP: { [tableName: string]: string } = {
         unitData: 'unitId',
         enemySkillData: 'skillId',
+        dropPoolItemData: 'dropPoolId',
     };
 
     private static _instance: DataConfig = null;

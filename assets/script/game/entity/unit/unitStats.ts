@@ -329,8 +329,8 @@ export class UnitStats extends BattleAttributeStats {
             const remainTotalWeight = this.calculateTotalWeight(remainEntryList);
             /** 当前命中的掉落条目 */
             const selectedEntry = this.selectDropEntry(remainEntryList, remainTotalWeight);
-            /** 本次掉落数量 */
-            const dropCount = this.randomRangeInt(selectedEntry.minCount, selectedEntry.maxCount);
+            /** 本次固定掉落数量 */
+            const dropCount = selectedEntry.count;
             for (let j = 0; j < dropCount; j++) {
                 dropResultList.push({
                     itemId: selectedEntry.itemId,
@@ -383,14 +383,6 @@ export class UnitStats extends BattleAttributeStats {
             originWorldPosition.y + offsetY,
             originWorldPosition.z,
         );
-    }
-
-    /** 生成指定区间内的随机整数 */
-    private randomRangeInt(minValue: number, maxValue: number) {
-        if (maxValue <= minValue) {
-            return minValue;
-        }
-        return minValue + Math.floor(Math.random() * (maxValue - minValue + 1));
     }
 
     /** 是否需要上报敌人击杀 */

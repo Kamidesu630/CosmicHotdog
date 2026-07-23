@@ -33,14 +33,12 @@ interface ItemRow {
 interface DropPoolItemRow {
     /** 掉落池编号 */
     dropPoolId: number;
-    /** 物品编号 */
-    itemId: number;
-    /** 权重 */
-    weight: number;
-    /** 最小数量 */
-    minCount: number;
-    /** 最大数量 */
-    maxCount: number;
+    /** 物品编号列表 */
+    itemId: number[];
+    /** 权重列表 */
+    weight: number[];
+    /** 固定掉落数量列表 */
+    count: number[];
 }
 
 /** 物品运行时数据 */
@@ -81,10 +79,8 @@ export interface DropEntryRuntime {
     itemId: number;
     /** 权重 */
     weight: number;
-    /** 最小掉落数量 */
-    minCount: number;
-    /** 最大掉落数量 */
-    maxCount: number;
+    /** 固定掉落数量 */
+    count: number;
     /** 关联物品运行时数据 */
     itemRuntime: ItemRuntime;
 }
@@ -168,7 +164,7 @@ export class ItemRuntimeData {
      * @param dropPoolId 掉落池编号，对应 dropPoolItemData 表中的 dropPoolId
      * @returns DropPoolRuntime 掉落池运行时结构
      * - `dropPoolId`：掉落池编号
-     * - `entryList`：掉落条目列表，每项包含 `itemId`、`weight`、`minCount`、`maxCount`、`itemRuntime`
+     * - `entryList`：掉落条目列表，每项包含 `itemId`、`weight`、`count`、`itemRuntime`
      * - `totalWeight`：当前掉落池总权重
      */
     public getDropPoolRuntime(dropPoolId: number) {
@@ -228,7 +224,7 @@ export class ItemRuntimeData {
     private async buildRuntimeData() {
         /** 物品原始配置表 */
         const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('itemData');
-        /** 掉落池原始配置表 */
+        /** 按掉落池编号索引的掉落池原始配置表 */
         const dropPoolItemTable = this._dataConfig.getTable<Record<string, DropPoolItemRow>>('dropPoolItemData');
         /** 效果运行时索引 */
         const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
@@ -346,43 +342,45 @@ export class ItemRuntimeData {
             /** 掉落池配置 */
             const dropPoolRow = dropPoolItemTable[dropPoolRowKey];
             /** 掉落池编号 */
-            const dropPoolId = this.parseRequiredNumber(dropPoolRow.dropPoolId, 'dropPoolItemData', dropPoolRowKey, true);
-            /** 物品编号 */
-            const itemId = this.parseRequiredNumber(dropPoolRow.itemId, 'dropPoolItemData', dropPoolRowKey, true);
-            /** 目标物品运行时数据 */
-            const itemRuntime = itemRuntimeMap.get(itemId);
-            if (!itemRuntime) {
-                throw new Error(`[ItemRuntimeData] 掉落池引用了不存在的物品: table=dropPoolItemData, row=${dropPoolRowKey}, itemId=${itemId}`);
-            }
+            const dropPoolId = this.parseRequiredNumber(dropPoolRow.dropPoolId, 'dropPoolItemData', dropPoolRowKey, true, 'dropPoolId', true);
+            /** 物品编号列表 */
+            const itemIdList = this.readRequiredNumberListField(dropPoolRow, 'itemId', 'dropPoolItemData', dropPoolRowKey, true, true, true);
+            /** 掉落权重列表 */
+            const weightList = this.readRequiredNumberListField(dropPoolRow, 'weight', 'dropPoolItemData', dropPoolRowKey, true, true);
+            /** 固定掉落数量列表 */
+            const countList = this.readRequiredNumberListField(dropPoolRow, 'count', 'dropPoolItemData', dropPoolRowKey, true, true, true);
+            this.ensureListLengthMatch(dropPoolRowKey, 'itemId', itemIdList.length, 'weight', weightList.length, 'dropPoolItemData');
+            this.ensureListLengthMatch(dropPoolRowKey, 'itemId', itemIdList.length, 'count', countList.length, 'dropPoolItemData');
 
-            let dropPoolRuntime = dropPoolRuntimeMap.get(dropPoolId);
-            if (!dropPoolRuntime) {
-                dropPoolRuntime = {
-                    dropPoolId: dropPoolId,
-                    entryList: [],
-                    totalWeight: 0,
-                };
-                dropPoolRuntimeMap.set(dropPoolId, dropPoolRuntime);
+            /** 掉落条目列表 */
+            const entryList: DropEntryRuntime[] = [];
+            /** 掉落池总权重 */
+            let totalWeight = 0;
+            for (let j = 0; j < itemIdList.length; j++) {
+                /** 当前物品编号 */
+                const itemId = itemIdList[j];
+                /** 当前物品运行时数据 */
+                const itemRuntime = itemRuntimeMap.get(itemId);
+                if (!itemRuntime) {
+                    throw new Error(`[ItemRuntimeData] 掉落池引用了不存在的物品: table=dropPoolItemData, row=${dropPoolRowKey}, itemId=${itemId}`);
+                }
+                /** 当前掉落权重 */
+                const weight = weightList[j];
+                /** 当前固定掉落数量 */
+                const count = countList[j];
+                entryList.push({
+                    itemId: itemId,
+                    weight: weight,
+                    count: count,
+                    itemRuntime: itemRuntime,
+                });
+                totalWeight += weight;
             }
-
-            /** 掉落权重 */
-            const weight = this.parseRequiredNumber(dropPoolRow.weight, 'dropPoolItemData', dropPoolRowKey, true);
-            /** 最小掉落数量 */
-            const minCount = this.parseRequiredNumber(dropPoolRow.minCount, 'dropPoolItemData', dropPoolRowKey, true);
-            /** 最大掉落数量 */
-            const maxCount = this.parseRequiredNumber(dropPoolRow.maxCount, 'dropPoolItemData', dropPoolRowKey, true);
-            if (maxCount < minCount) {
-                throw new Error(`[ItemRuntimeData] 掉落数量区间非法: table=dropPoolItemData, row=${dropPoolRowKey}, minCount=${minCount}, maxCount=${maxCount}`);
-            }
-
-            dropPoolRuntime.entryList.push({
-                itemId: itemId,
-                weight: weight,
-                minCount: minCount,
-                maxCount: maxCount,
-                itemRuntime: itemRuntime,
+            dropPoolRuntimeMap.set(dropPoolId, {
+                dropPoolId: dropPoolId,
+                entryList: entryList,
+                totalWeight: totalWeight,
             });
-            dropPoolRuntime.totalWeight += weight;
         }
         return dropPoolRuntimeMap;
     }
@@ -417,11 +415,15 @@ export class ItemRuntimeData {
         rowKey: string,
         mustBePositive: boolean,
         fieldName: string = 'id',
+        mustBeInteger: boolean = false,
     ) {
         /** 数值结果 */
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
             throw new Error(`[ItemRuntimeData] 配置字段不是数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        if (mustBeInteger && !Number.isSafeInteger(numberValue)) {
+            throw new Error(`[ItemRuntimeData] 配置字段必须为整数: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${numberValue}`);
         }
         if (mustBePositive) {
             if (numberValue <= 0) {
@@ -477,6 +479,8 @@ export class ItemRuntimeData {
         tableName: string,
         rowKey: string,
         mustBePositive: boolean,
+        mustBeArray: boolean = false,
+        mustBeInteger: boolean = false,
     ) {
         /** 行数据键值对象 */
         const rowRecord = row as { [key: string]: unknown };
@@ -500,12 +504,15 @@ export class ItemRuntimeData {
                 for (let j = 0; j < rawValue.length; j++) {
                     /** 当前数组项 */
                     const currentValue = rawValue[j];
-                    numberList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, mustBePositive, `${fieldName}[${j}]`));
+                    numberList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, mustBePositive, `${fieldName}[${j}]`, mustBeInteger));
                 }
                 return numberList;
             }
 
-            return [this.parseRequiredNumber(rawValue, tableName, rowKey, mustBePositive, fieldName)];
+            if (mustBeArray) {
+                throw new Error(`[ItemRuntimeData] 配置字段必须为数组: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            }
+            return [this.parseRequiredNumber(rawValue, tableName, rowKey, mustBePositive, fieldName, mustBeInteger)];
         }
         throw new Error(`[ItemRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }
@@ -517,13 +524,14 @@ export class ItemRuntimeData {
         leftLength: number,
         rightFieldName: string,
         rightLength: number,
+        tableName: string = 'itemData',
     ) {
         if (leftLength === rightLength) {
             return;
         }
 
         throw new Error(
-            `[ItemRuntimeData] 并行配置长度不一致: table=itemData, row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`,
+            `[ItemRuntimeData] 并行配置长度不一致: table=${tableName}, row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`,
         );
     }
 

@@ -1,37 +1,59 @@
 {
   "1": {
-    "dropPoolId": 1,
-    "itemId": 501,
-    "weight": 100,
-    "minCount": 1,
-    "maxCount": 1
+    "dropPoolId": 101,
+    "itemId": [
+      501,
+      502
+    ],
+    "weight": [
+      100,
+      100
+    ],
+    "count": [
+      2,
+      5
+    ]
   },
   "2": {
-    "dropPoolId": 1,
-    "itemId": 502,
-    "weight": 100,
-    "minCount": 2,
-    "maxCount": 5
+    "dropPoolId": 104,
+    "itemId": [
+      501,
+      502
+    ],
+    "weight": [
+      100,
+      100
+    ],
+    "count": [
+      5,
+      10
+    ]
   },
   "3": {
-    "dropPoolId": 2,
-    "itemId": 503,
-    "weight": 100,
-    "minCount": 1,
-    "maxCount": 1
+    "dropPoolId": 102,
+    "itemId": [
+      503
+    ],
+    "weight": [
+      100
+    ],
+    "count": [
+      1
+    ]
   },
   "4": {
-    "dropPoolId": 3,
-    "itemId": 502,
-    "weight": 100,
-    "minCount": 50,
-    "maxCount": 50
-  },
-  "5": {
-    "dropPoolId": 3,
-    "itemId": 503,
-    "weight": 100,
-    "minCount": 1,
-    "maxCount": 1
+    "dropPoolId": 103,
+    "itemId": [
+      502,
+      503
+    ],
+    "weight": [
+      100,
+      100
+    ],
+    "count": [
+      50,
+      2
+    ]
   }
 }

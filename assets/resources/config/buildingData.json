@@ -46,8 +46,8 @@
     "bulletNum": 0,
     "useBulletId": 0,
     "angle": 0,
-    "ring": 100,
-    "captureDuration": 10,
+    "ring": 300,
+    "captureDuration": 5,
     "invulnerable": true
   }
 }
