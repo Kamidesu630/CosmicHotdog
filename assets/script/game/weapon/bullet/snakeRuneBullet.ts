@@ -1,6 +1,6 @@
 import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../app';
-import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
+import { BattleUnitRuntime, BulletSegmentHitResult } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
 
 const { ccclass } = _decorator;
@@ -30,6 +30,13 @@ export class SnakeRuneBullet extends bulletBase {
 
     /** 命中位置缓存 */
     private _hitWorldPosition: Vec3 = new Vec3();
+
+    /** 弹丸线段命中结果缓存 */
+    private _hitResult: BulletSegmentHitResult = {
+        runtime: null,
+        progress: 0,
+        impactWorldPosition: new Vec3(),
+    };
 
     /** 已累计沿中心线前进距离 */
     private _travelDistance: number = 0;
@@ -240,9 +247,11 @@ export class SnakeRuneBullet extends bulletBase {
                 this._segmentEndWorldPosition,
                 this.campId,
                 this.hitRadius,
+                0,
+                this._hitResult,
             );
             if (hitRuntime !== null && this.canApplyDamageToRuntime(hitRuntime)) {
-                this.explodeAtRuntime(hitRuntime);
+                this.explodeAtRuntime(hitRuntime, this._hitResult.impactWorldPosition);
                 return;
             }
             this._segmentStartWorldPosition.set(this._segmentEndWorldPosition);
@@ -260,13 +269,13 @@ export class SnakeRuneBullet extends bulletBase {
         this.explodeAtTargetPosition();
     }
 
-    /** 在目标单位处爆炸 */
-    private explodeAtRuntime(targetRuntime: BattleUnitRuntime) {
+    /** 在实际命中位置爆炸 */
+    private explodeAtRuntime(targetRuntime: BattleUnitRuntime, impactWorldPosition: Vec3) {
         if (this._isEnding) {
             return;
         }
 
-        this.readRuntimeWorldPosition(targetRuntime, this._hitWorldPosition);
+        this._hitWorldPosition.set(impactWorldPosition);
         this.node.setWorldPosition(this._hitWorldPosition);
         this.applyDamageToRuntime(targetRuntime);
         this.playHitEffectAtWorldPosition(this._hitWorldPosition);

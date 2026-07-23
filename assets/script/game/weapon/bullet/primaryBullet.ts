@@ -1,6 +1,6 @@
 import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../app';
-import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
+import { BattleUnitRuntime, BulletSegmentHitResult } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
 
 const { ccclass } = _decorator;
@@ -18,6 +18,13 @@ export class PrimaryBullet extends bulletBase {
 
     /** 弹丸本帧位移缓存 */
     private _movement: Vec3 = new Vec3();
+
+    /** 弹丸线段命中结果缓存 */
+    private _hitResult: BulletSegmentHitResult = {
+        runtime: null,
+        progress: 0,
+        impactWorldPosition: new Vec3(),
+    };
 
     /** 已累计飞行距离 */
     private _travelDistance: number = 0;
@@ -139,31 +146,17 @@ export class PrimaryBullet extends bulletBase {
 
     /** 检查是否命中敌方单位 */
     private _checkHit() {
-        if (this.ignoredHitUnitId > 0) {
-            const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInBulletSegment(
-                this._previousWorldPosition,
-                this._worldPosition,
-                this.campId,
-                this.hitRadius,
-            );
-            for (let i = 0; i < hitRuntimeList.length; i++) {
-                const runtime = hitRuntimeList[i];
-                if (runtime.unitId === this.ignoredHitUnitId) {
-                    continue;
-                }
-                this._hitTarget(runtime);
-                return;
-            }
-            return;
-        }
-
         const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
             this._previousWorldPosition,
             this._worldPosition,
             this.campId,
             this.hitRadius,
+            this.ignoredHitUnitId,
+            this._hitResult,
         );
         if (hitRuntime) {
+            this._worldPosition.set(this._hitResult.impactWorldPosition);
+            this.node.setWorldPosition(this._worldPosition);
             this._hitTarget(hitRuntime);
         }
     }

@@ -1,6 +1,4 @@
 import { _decorator, Vec3 } from 'cc';
-import app from '../../../app';
-import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { PrimaryBullet } from './primaryBullet';
 
 const { ccclass } = _decorator;
@@ -18,17 +16,12 @@ export class FireBowBullet extends PrimaryBullet {
         this.onHitCreateDotArea = null;
     }
 
-    protected onBulletHitTarget(runtime: BattleUnitRuntime) {
+    protected onBulletHitTarget() {
         if (this.onHitCreateDotArea === null) {
             throw new Error(`[FireBowBullet] 命中火圈回调未设置: node=${this.node.name}`);
         }
 
-        if (runtime.damagePos !== null) {
-            runtime.damagePos.getWorldPosition(this._hitWorldPosition);
-        }
-        else {
-            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, this._hitWorldPosition);
-        }
+        this.node.getWorldPosition(this._hitWorldPosition);
         this.onHitCreateDotArea(this._hitWorldPosition);
     }
 }

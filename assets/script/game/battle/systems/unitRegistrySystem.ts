@@ -21,8 +21,6 @@ export enum BattleUnitType {
 
 /** 单位受击区域类型 */
 export enum BattleUnitHitShapeType {
-    /** 不额外配置受击区域，沿用受击点 */
-    POINT = 'point',
     /** 圆形受击区域 */
     CIRCLE = 'circle',
     /** 矩形受击区域 */
@@ -43,6 +41,24 @@ export interface BattleUnitHitShape {
     width: number;
     /** 矩形受击区域高度 */
     height: number;
+}
+
+/** 弹丸线段命中结果 */
+export interface BulletSegmentHitResult {
+    /** 命中的单位运行时数据 */
+    runtime: BattleUnitRuntime | null;
+    /** 命中点在线段中的进度 */
+    progress: number;
+    /** 实际命中世界坐标 */
+    impactWorldPosition: Vec3;
+}
+
+/** 单位受击区域运行时引用 */
+interface BattleUnitHitAreaRuntime {
+    /** 受击区域节点 */
+    node: Node;
+    /** 受击区域模板 */
+    hitShape: BattleUnitHitShape;
 }
 
 /**
@@ -67,6 +83,8 @@ export interface BattleUnitRuntime {
     damagePos: Node;
     /** 受击区域模板，空表示沿用受击点判定 */
     hitShape: BattleUnitHitShape | null;
+    /** 受击区域节点，空表示沿用受击点判定 */
+    hitAreaNode: Node | null;
     /** 单位世界坐标缓存 */
     worldPosition: Vec3;
     /** 是否启用世界坐标缓存 */
@@ -141,10 +159,17 @@ export class UnitRegistrySystem extends BaseWindow {
             stats: stats,
             move: move,
             damagePos: damagePos,
-            hitShape: this._resolveUnitHitShape(node, controller),
+            hitShape: null,
+            hitAreaNode: null,
             worldPosition: null,
             useWorldPositionCache: false,
         };
+
+        const hitAreaRuntime = this._resolveUnitHitArea(node, unitType, controller);
+        if (hitAreaRuntime !== null) {
+            runtime.hitShape = hitAreaRuntime.hitShape;
+            runtime.hitAreaNode = hitAreaRuntime.node;
+        }
 
         this._unitMap.set(unitId, runtime);
         this._nodeUnitIdMap.set(nodeUuid, unitId);
@@ -441,17 +466,24 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param endWorldPosition 本帧移动终点世界坐标
      * @param bulletCampId 弹丸所属阵营
      * @param hitRadius 命中半径
+     * @param ignoredUnitId 需要忽略的单位编号，0 表示不忽略
+     * @param hitResult 弹丸线段命中结果写入对象
      */
     public findFirstHitTargetByBulletSegment(
         startWorldPosition: Vec3,
         endWorldPosition: Vec3,
         bulletCampId: number,
         hitRadius: number,
+        ignoredUnitId: number,
+        hitResult: BulletSegmentHitResult,
     ) {
         const targetPosition = new Vec3();
         const targetScale = new Vec3();
         let firstRuntime: BattleUnitRuntime = null;
         let firstProgress = Number.MAX_VALUE;
+
+        hitResult.runtime = null;
+        hitResult.progress = 0;
 
         const runtimeIterator = this._unitMap.values();
         for (const targetRuntime of runtimeIterator) {
@@ -460,6 +492,10 @@ export class UnitRegistrySystem extends BaseWindow {
             }
 
             if (targetRuntime.campId === bulletCampId) {
+                continue;
+            }
+
+            if (targetRuntime.unitId === ignoredUnitId) {
                 continue;
             }
 
@@ -477,6 +513,16 @@ export class UnitRegistrySystem extends BaseWindow {
 
             firstRuntime = targetRuntime;
             firstProgress = hitProgress;
+        }
+
+        if (firstRuntime !== null) {
+            hitResult.runtime = firstRuntime;
+            hitResult.progress = firstProgress;
+            hitResult.impactWorldPosition.set(
+                startWorldPosition.x + (endWorldPosition.x - startWorldPosition.x) * firstProgress,
+                startWorldPosition.y + (endWorldPosition.y - startWorldPosition.y) * firstProgress,
+                startWorldPosition.z + (endWorldPosition.z - startWorldPosition.z) * firstProgress,
+            );
         }
 
         return firstRuntime;
@@ -544,6 +590,7 @@ export class UnitRegistrySystem extends BaseWindow {
      */
     public findTargetsInRangeByWorldPosition(centerWorldPosition: Vec3, sourceCampId: number, hitRadius: number) {
         const targetPosition = new Vec3();
+        const targetScale = new Vec3();
         const result: BattleUnitRuntime[] = [];
 
         const runtimeIterator = this._unitMap.values();
@@ -560,14 +607,13 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
-            } else {
-                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
-            }
-
-            const distance = Vec3.distance(centerWorldPosition, targetPosition);
-            if (distance <= hitRadius) {
+            if (this._isRuntimeIntersectCircleRange(
+                centerWorldPosition,
+                hitRadius,
+                targetRuntime,
+                targetPosition,
+                targetScale,
+            )) {
                 result.push(targetRuntime);
             }
         }
@@ -616,6 +662,7 @@ export class UnitRegistrySystem extends BaseWindow {
         hitWidth: number,
     ) {
         const targetPosition = new Vec3();
+        const targetScale = new Vec3();
         const result: BattleUnitRuntime[] = [];
         const halfWidth = hitWidth * 0.5;
         const rightDirection = new Vec3(-forwardDirection.y, forwardDirection.x, 0);
@@ -634,25 +681,18 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
-            } else {
-                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            if (this._isRuntimeIntersectForwardRect(
+                centerWorldPosition,
+                forwardDirection,
+                rightDirection,
+                hitLength,
+                halfWidth,
+                targetRuntime,
+                targetPosition,
+                targetScale,
+            )) {
+                result.push(targetRuntime);
             }
-
-            const offsetX = targetPosition.x - centerWorldPosition.x;
-            const offsetY = targetPosition.y - centerWorldPosition.y;
-            const forwardDistance = offsetX * forwardDirection.x + offsetY * forwardDirection.y;
-            if (forwardDistance < 0 || forwardDistance > hitLength) {
-                continue;
-            }
-
-            const lateralDistance = Math.abs(offsetX * rightDirection.x + offsetY * rightDirection.y);
-            if (lateralDistance > halfWidth) {
-                continue;
-            }
-
-            result.push(targetRuntime);
         }
 
         return result;
@@ -716,38 +756,58 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
-     * 读取单位根节点受击区域，并按单位配置键复用形状模板
+     * 读取单位朝向节点下的 hitArea 受击区域，并按配置键复用形状模板
      * 碰撞组件只提供编辑数据，运行时不参与 Cocos 物理系统。
      */
-    private _resolveUnitHitShape(node: Node, controller: Component) {
-        const colliderList = node.getComponents(Collider2D);
-        if (colliderList.length === 0) {
+    private _resolveUnitHitArea(node: Node, unitType: BattleUnitType, controller: Component) {
+        if (unitType !== BattleUnitType.ENEMY && unitType !== BattleUnitType.NEUTRAL && unitType !== BattleUnitType.HERO) {
             return null;
         }
 
+        /** 当前单位朝向节点 */
+        let facingNode: Node;
+        /** 当前单位配置键 */
+        let unitKey: string;
+        if (unitType === BattleUnitType.HERO) {
+            facingNode = node.getChildByName('root');
+            const heroController = controller as Component & { heroData: { key: string } };
+            unitKey = heroController.heroData.key;
+        } else {
+            facingNode = node.getChildByName('enemy');
+            const unitController = controller as Component & { unitData: { key: string } };
+            unitKey = unitController.unitData.key;
+        }
+
+        /** 当前单位受击区域节点 */
+        const hitAreaNode = facingNode.getChildByName('hitArea');
+        const colliderList = hitAreaNode.getComponents(Collider2D);
         if (colliderList.length !== 1) {
-            throw new Error(`[UnitRegistrySystem] 单位根节点必须且只能配置一个受击碰撞体: node=${node.name}, count=${colliderList.length}`);
+            throw new Error(`[UnitRegistrySystem] 单位受击节点必须且只能配置一个碰撞体: unitNode=${node.name}, count=${colliderList.length}`);
         }
 
         /** 当前单位受击碰撞体 */
         const collider = colliderList[0];
         collider.enabled = false;
 
-        /** 当前单位控制器配置 */
-        const unitController = controller as Component & { unitData: { key: string } };
-        /** 当前单位配置键 */
-        const unitKey = unitController.unitData.key;
-        const cachedShape = this._unitHitShapeMap.get(unitKey);
-        if (cachedShape !== undefined) {
-            return cachedShape;
+        let hitShape = this._unitHitShapeMap.get(unitKey);
+        if (hitShape === undefined) {
+            hitShape = this._buildUnitHitShape(collider, unitKey, hitAreaNode);
+            this._unitHitShapeMap.set(unitKey, hitShape);
         }
 
-        let hitShape: BattleUnitHitShape;
+        return {
+            node: hitAreaNode,
+            hitShape: hitShape,
+        };
+    }
+
+    /** 从编辑器碰撞组件构建受击区域模板 */
+    private _buildUnitHitShape(collider: Collider2D, unitKey: string, hitAreaNode: Node) {
         if (collider instanceof CircleCollider2D) {
             if (collider.radius <= 0) {
-                throw new Error(`[UnitRegistrySystem] 圆形受击碰撞体半径必须大于0: unit=${unitKey}, node=${node.name}`);
+                throw new Error(`[UnitRegistrySystem] 圆形受击碰撞体半径必须大于0: unit=${unitKey}, node=${hitAreaNode.name}`);
             }
-            hitShape = {
+            return {
                 type: BattleUnitHitShapeType.CIRCLE,
                 offsetX: collider.offset.x,
                 offsetY: collider.offset.y,
@@ -755,11 +815,13 @@ export class UnitRegistrySystem extends BaseWindow {
                 width: 0,
                 height: 0,
             };
-        } else if (collider instanceof BoxCollider2D) {
+        }
+
+        if (collider instanceof BoxCollider2D) {
             if (collider.size.width <= 0 || collider.size.height <= 0) {
-                throw new Error(`[UnitRegistrySystem] 矩形受击碰撞体尺寸必须大于0: unit=${unitKey}, node=${node.name}`);
+                throw new Error(`[UnitRegistrySystem] 矩形受击碰撞体尺寸必须大于0: unit=${unitKey}, node=${hitAreaNode.name}`);
             }
-            hitShape = {
+            return {
                 type: BattleUnitHitShapeType.BOX,
                 offsetX: collider.offset.x,
                 offsetY: collider.offset.y,
@@ -767,12 +829,9 @@ export class UnitRegistrySystem extends BaseWindow {
                 width: collider.size.width,
                 height: collider.size.height,
             };
-        } else {
-            throw new Error(`[UnitRegistrySystem] 仅支持 CircleCollider2D 或 BoxCollider2D 受击碰撞体: unit=${unitKey}, node=${node.name}, collider=${collider.constructor.name}`);
         }
 
-        this._unitHitShapeMap.set(unitKey, hitShape);
-        return hitShape;
+        throw new Error(`[UnitRegistrySystem] 仅支持 CircleCollider2D 或 BoxCollider2D 受击碰撞体: unit=${unitKey}, node=${hitAreaNode.name}, collider=${collider.constructor.name}`);
     }
 
     /** 根据单位受击区域计算弹丸线段命中进度 */
@@ -794,8 +853,8 @@ export class UnitRegistrySystem extends BaseWindow {
             return this._getSegmentHitProgress(startWorldPosition, endWorldPosition, targetPosition, hitRadius);
         }
 
-        this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
-        targetRuntime.node.getWorldScale(targetScale);
+        targetRuntime.hitAreaNode.getWorldPosition(targetPosition);
+        targetRuntime.hitAreaNode.getWorldScale(targetScale);
         targetPosition.x += hitShape.offsetX * targetScale.x;
         targetPosition.y += hitShape.offsetY * targetScale.y;
 
@@ -816,6 +875,110 @@ export class UnitRegistrySystem extends BaseWindow {
             Math.abs(hitShape.width * targetScale.x) * 0.5 + hitRadius,
             Math.abs(hitShape.height * targetScale.y) * 0.5 + hitRadius,
         );
+    }
+
+    /** 判断单位受击区域是否与圆形范围相交 */
+    private _isRuntimeIntersectCircleRange(
+        centerWorldPosition: Vec3,
+        hitRadius: number,
+        targetRuntime: BattleUnitRuntime,
+        targetPosition: Vec3,
+        targetScale: Vec3,
+    ) {
+        const hitShape = targetRuntime.hitShape;
+        if (hitShape === null) {
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+            return Vec3.distance(centerWorldPosition, targetPosition) <= hitRadius;
+        }
+
+        targetRuntime.hitAreaNode.getWorldPosition(targetPosition);
+        targetRuntime.hitAreaNode.getWorldScale(targetScale);
+        targetPosition.x += hitShape.offsetX * targetScale.x;
+        targetPosition.y += hitShape.offsetY * targetScale.y;
+
+        if (hitShape.type === BattleUnitHitShapeType.CIRCLE) {
+            const scale = Math.max(Math.abs(targetScale.x), Math.abs(targetScale.y));
+            return Vec3.distance(centerWorldPosition, targetPosition) <= hitRadius + hitShape.radius * scale;
+        }
+
+        const halfWidth = Math.abs(hitShape.width * targetScale.x) * 0.5;
+        const halfHeight = Math.abs(hitShape.height * targetScale.y) * 0.5;
+        const nearestX = Math.max(targetPosition.x - halfWidth, Math.min(centerWorldPosition.x, targetPosition.x + halfWidth));
+        const nearestY = Math.max(targetPosition.y - halfHeight, Math.min(centerWorldPosition.y, targetPosition.y + halfHeight));
+        const distanceX = centerWorldPosition.x - nearestX;
+        const distanceY = centerWorldPosition.y - nearestY;
+        return distanceX * distanceX + distanceY * distanceY <= hitRadius * hitRadius;
+    }
+
+    /** 判断单位受击区域是否与前向矩形范围相交 */
+    private _isRuntimeIntersectForwardRect(
+        centerWorldPosition: Vec3,
+        forwardDirection: Vec3,
+        rightDirection: Vec3,
+        hitLength: number,
+        halfWidth: number,
+        targetRuntime: BattleUnitRuntime,
+        targetPosition: Vec3,
+        targetScale: Vec3,
+    ) {
+        const hitShape = targetRuntime.hitShape;
+        if (hitShape === null) {
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+            const offsetX = targetPosition.x - centerWorldPosition.x;
+            const offsetY = targetPosition.y - centerWorldPosition.y;
+            const forwardDistance = offsetX * forwardDirection.x + offsetY * forwardDirection.y;
+            const lateralDistance = Math.abs(offsetX * rightDirection.x + offsetY * rightDirection.y);
+            return forwardDistance >= 0 && forwardDistance <= hitLength && lateralDistance <= halfWidth;
+        }
+
+        targetRuntime.hitAreaNode.getWorldPosition(targetPosition);
+        targetRuntime.hitAreaNode.getWorldScale(targetScale);
+        targetPosition.x += hitShape.offsetX * targetScale.x;
+        targetPosition.y += hitShape.offsetY * targetScale.y;
+
+        const offsetX = targetPosition.x - centerWorldPosition.x;
+        const offsetY = targetPosition.y - centerWorldPosition.y;
+        const forwardDistance = offsetX * forwardDirection.x + offsetY * forwardDirection.y;
+        const lateralDistance = offsetX * rightDirection.x + offsetY * rightDirection.y;
+        if (hitShape.type === BattleUnitHitShapeType.CIRCLE) {
+            const scale = Math.max(Math.abs(targetScale.x), Math.abs(targetScale.y));
+            const radius = hitShape.radius * scale;
+            const nearestForward = Math.max(0, Math.min(forwardDistance, hitLength));
+            const nearestLateral = Math.max(-halfWidth, Math.min(lateralDistance, halfWidth));
+            const distanceForward = forwardDistance - nearestForward;
+            const distanceLateral = lateralDistance - nearestLateral;
+            return distanceForward * distanceForward + distanceLateral * distanceLateral <= radius * radius;
+        }
+
+        const halfTargetWidth = Math.abs(hitShape.width * targetScale.x) * 0.5;
+        const halfTargetHeight = Math.abs(hitShape.height * targetScale.y) * 0.5;
+        const rectCenterOffsetX = forwardDirection.x * hitLength * 0.5;
+        const rectCenterOffsetY = forwardDirection.y * hitLength * 0.5;
+        const centerOffsetX = targetPosition.x - centerWorldPosition.x - rectCenterOffsetX;
+        const centerOffsetY = targetPosition.y - centerWorldPosition.y - rectCenterOffsetY;
+        const halfLength = hitLength * 0.5;
+        const targetProjectionOnForward = halfTargetWidth * Math.abs(forwardDirection.x) + halfTargetHeight * Math.abs(forwardDirection.y);
+        if (Math.abs(centerOffsetX * forwardDirection.x + centerOffsetY * forwardDirection.y) > halfLength + targetProjectionOnForward) {
+            return false;
+        }
+        const targetProjectionOnRight = halfTargetWidth * Math.abs(rightDirection.x) + halfTargetHeight * Math.abs(rightDirection.y);
+        if (Math.abs(centerOffsetX * rightDirection.x + centerOffsetY * rightDirection.y) > halfWidth + targetProjectionOnRight) {
+            return false;
+        }
+        const rectProjectionOnX = halfLength * Math.abs(forwardDirection.x) + halfWidth * Math.abs(rightDirection.x);
+        if (Math.abs(centerOffsetX) > rectProjectionOnX + halfTargetWidth) {
+            return false;
+        }
+        const rectProjectionOnY = halfLength * Math.abs(forwardDirection.y) + halfWidth * Math.abs(rightDirection.y);
+        return Math.abs(centerOffsetY) <= rectProjectionOnY + halfTargetHeight;
     }
 
     /** 获取线段与扩张矩形首次相交进度，未命中返回 -1 */

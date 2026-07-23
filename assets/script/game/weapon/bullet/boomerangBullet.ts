@@ -39,9 +39,6 @@ export class BoomerangBullet extends bulletBase {
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
 
-    /** 命中位置缓存 */
-    private _hitWorldPosition: Vec3 = new Vec3();
-
     /** 本帧连续扫描长度 */
     private _frameHitLength: number = 0;
 
@@ -264,7 +261,7 @@ export class BoomerangBullet extends bulletBase {
                 this._hasTriggeredFirstTargetHit = true;
                 this.onFirstTargetHit(runtime);
             }
-            this.playHitEffectAtUnit(runtime);
+            this.playHitEffectAtCurrentPosition();
         }
     }
 
@@ -290,22 +287,6 @@ export class BoomerangBullet extends bulletBase {
             return;
         }
         this._recycle();
-    }
-
-    /** 在受击单位位置播放命中特效 */
-    private playHitEffectAtUnit(runtime: BattleUnitRuntime) {
-        if (runtime.damagePos !== null) {
-            if (!runtime.damagePos.isValid) {
-                app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, this._hitWorldPosition);
-            }
-            else {
-                runtime.damagePos.getWorldPosition(this._hitWorldPosition);
-            }
-        }
-        else {
-            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, this._hitWorldPosition);
-        }
-        this.playHitEffectAtWorldPosition(this._hitWorldPosition);
     }
 
     /** 读取施法者当前世界坐标 */
