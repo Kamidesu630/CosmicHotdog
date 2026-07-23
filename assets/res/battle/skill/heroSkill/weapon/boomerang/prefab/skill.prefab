@@ -131,6 +131,7 @@
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
     "configSearchRange": 600,
+    "configIsAdvancedWeapon": false,
     "configProjectilePrefab": {
       "__uuid__": "a280def3-a0d8-46c4-aace-e2982235f657",
       "__expectedType__": "cc.Prefab"
@@ -139,6 +140,11 @@
       "__uuid__": "6255f8e4-55a6-4335-9872-c09c9a5d8fef",
       "__expectedType__": "cc.Prefab"
     },
+    "configScatterProjectilePrefab": null,
+    "configScatterProjectileFlySpeed": 1200,
+    "configScatterProjectileFlyDistance": 600,
+    "configScatterProjectileHitRadius": 50,
+    "configScatterProjectileDamage": 0,
     "configProjectileCountByLevel": [
       1,
       2,

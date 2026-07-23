@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab, Size, UITransform, Vec3, Widget } from 'cc';
+import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -451,30 +451,9 @@ export class FireBow extends BaseAutoSkillConfig {
 
         areaNode.active = true;
         areaNode.angle = 0;
-        this.applyDotAreaNodeSize(dotAreaRuntime, areaNode);
+        areaNode.setScale(dotAreaRuntime.visualScale, dotAreaRuntime.visualScale, dotAreaRuntime.visualScale);
         dotAreaRuntime.areaNode = areaNode;
         this.playDotAreaAnimation(areaNode, dotAreaRuntime.poolKey, dotAreaRuntime.totalDuration);
-    }
-
-    /** 按火圈半径同步根节点尺寸与子节点 Widget */
-    private applyDotAreaNodeSize(dotAreaRuntime: FireBowDotAreaRuntime, areaNode: Node) {
-        const areaTransform = areaNode.getComponent(UITransform);
-        if (areaTransform === null) {
-            throw new Error(`[FireBow] 火圈特效根节点缺少 UITransform 组件: node=${areaNode.name}`);
-        }
-
-        const dotDiameter = dotAreaRuntime.radius * 2;
-        areaTransform.setContentSize(new Size(dotDiameter, dotDiameter));
-
-        const imgNode = areaNode.getChildByName('img');
-        if (imgNode === null) {
-            throw new Error(`[FireBow] 火圈特效缺少 img 子节点: node=${areaNode.name}`);
-        }
-        const imgWidget = imgNode.getComponent(Widget);
-        if (imgWidget === null) {
-            throw new Error(`[FireBow] 火圈特效 img 子节点缺少 Widget 组件: node=${imgNode.name}`);
-        }
-        imgWidget.updateAlignment();
     }
 
     /** 播放火圈特效动画 */
