@@ -3,8 +3,6 @@ import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 
 /** 词条原始配置 */
 interface OptionRow extends DataConfigRow {
-    /** 词条编号 */
-    optionId: number;
     /** 词条稳定键 */
     entryKey: string;
     /** 词条名称 */
@@ -25,8 +23,6 @@ interface OptionRow extends DataConfigRow {
 
 /** 词条等级运行时数据 */
 export interface EntryLevelRuntime {
-    /** 配置行编号 */
-    rowId: number;
     /** 词条编号 */
     entryId: number;
     /** 词条名称 */
@@ -98,7 +94,7 @@ export class EntryRuntimeData {
 
     /**
      * 获取词条运行时数据
-     * @param entryId 词条编号，对应 optionData.optionId
+     * @param entryId 词条编号，对应 optionData 顶层键
      * @returns EntryRuntime 词条运行时结构
      * - `entryId`：词条编号
      * - `key`：词条稳定键
@@ -122,9 +118,8 @@ export class EntryRuntimeData {
 
     /**
      * 获取词条等级配置列表
-     * @param entryId 词条编号，对应 optionData.optionId
+     * @param entryId 词条编号，对应 optionData 顶层键
      * @returns EntryLevelRuntime[] 当前词条的等级配置列表
-     * - `rowId`：optionData 配置行编号
      * - `entryId`：词条编号
      * - `name`：词条名称
      * - `level`：等级
@@ -207,10 +202,8 @@ export class EntryRuntimeData {
             const optionRowKey = optionRowKeyList[i];
             /** 当前词条配置 */
             const optionRow = optionTable[optionRowKey];
-            /** 配置行编号 */
-            const rowId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'id');
             /** 词条编号 */
-            const entryId = this.parseRequiredNumber(optionRow.optionId, 'optionData', optionRowKey, true, 'optionId');
+            const entryId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'optionId');
             /** 词条名称 */
             const name = this.parseRequiredString(optionRow.name, 'optionData', optionRowKey, 'name');
             /** 图标所在bundle */
@@ -228,14 +221,11 @@ export class EntryRuntimeData {
             /** 效果模板 */
             const effectTemplate = effectRuntimeMap.get(effectId);
             if (!effectTemplate) {
-                throw new Error(`[EntryRuntimeData] 词条效果不存在: table=optionData, row=${rowId}, effectId=${effectId}`);
-            }
-            if (entryLevelRuntimeMapByEntryId.has(entryId)) {
-                throw new Error(`[EntryRuntimeData] 词条编号重复: table=optionData, row=${rowId}, optionId=${entryId}`);
+                throw new Error(`[EntryRuntimeData] 词条效果不存在: table=optionData, row=${optionRowKey}, effectId=${effectId}`);
             }
 
-            this.ensureArrayLengthMatch(rowId, 'level', levelList.length, 'weight', weightList.length);
-            this.ensureArrayLengthMatch(rowId, 'level', levelList.length, 'value', effectValueList.length);
+            this.ensureArrayLengthMatch(optionRowKey, 'level', levelList.length, 'weight', weightList.length);
+            this.ensureArrayLengthMatch(optionRowKey, 'level', levelList.length, 'value', effectValueList.length);
 
             /** 当前词条等级运行时列表 */
             const entryLevelRuntimeList: EntryLevelRuntime[] = [];
@@ -245,7 +235,7 @@ export class EntryRuntimeData {
                 /** 期望等级 */
                 const expectedLevel = j + 1;
                 if (level !== expectedLevel) {
-                    throw new Error(`[EntryRuntimeData] 词条等级不连续: table=optionData, row=${rowId}, level=${level}, expectedLevel=${expectedLevel}`);
+                    throw new Error(`[EntryRuntimeData] 词条等级不连续: table=optionData, row=${optionRowKey}, level=${level}, expectedLevel=${expectedLevel}`);
                 }
 
                 /** 当前抽取权重 */
@@ -264,7 +254,6 @@ export class EntryRuntimeData {
                 ];
 
                 entryLevelRuntimeList.push({
-                    rowId: rowId,
                     entryId: entryId,
                     name: name,
                     level: level,
@@ -299,7 +288,7 @@ export class EntryRuntimeData {
             /** 当前词条原始配置 */
             const optionRow = optionTable[optionRowKey];
             /** 当前词条编号 */
-            const entryId = this.parseRequiredNumber(optionRow.optionId, 'optionData', optionRowKey, true, 'optionId');
+            const entryId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'optionId');
             /** 当前词条等级列表 */
             const entryLevelRuntimeList = entryLevelRuntimeMapByEntryId.get(entryId);
             if (!entryLevelRuntimeList) {
@@ -334,7 +323,7 @@ export class EntryRuntimeData {
 
     /** 校验两个数组长度一致 */
     private ensureArrayLengthMatch(
-        rowId: number,
+        rowKey: string,
         leftFieldName: string,
         leftLength: number,
         rightFieldName: string,
@@ -342,7 +331,7 @@ export class EntryRuntimeData {
     ) {
         if (leftLength !== rightLength) {
             throw new Error(
-                `[EntryRuntimeData] 配置数组长度不一致: table=optionData, row=${rowId}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`,
+                `[EntryRuntimeData] 配置数组长度不一致: table=optionData, row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`,
             );
         }
     }

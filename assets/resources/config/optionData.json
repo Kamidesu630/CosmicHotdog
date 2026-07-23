@@ -1,6 +1,5 @@
 {
-  "1": {
-    "optionId": 101,
+  "101": {
     "name": "攻击力",
     "entryKey": "attack",
     "bundle": "common",
@@ -31,8 +30,7 @@
       60
     ]
   },
-  "2": {
-    "optionId": 102,
+  "102": {
     "name": "护甲",
     "entryKey": "armor",
     "bundle": "common",
@@ -63,8 +61,7 @@
       60
     ]
   },
-  "3": {
-    "optionId": 103,
+  "103": {
     "name": "暴击率",
     "entryKey": "critRate",
     "bundle": "common",
@@ -95,8 +92,7 @@
       60
     ]
   },
-  "4": {
-    "optionId": 104,
+  "104": {
     "name": "最大生命值",
     "entryKey": "maxHp",
     "bundle": "common",
@@ -127,8 +123,7 @@
       60
     ]
   },
-  "5": {
-    "optionId": 105,
+  "105": {
     "name": "移动速度",
     "entryKey": "moveSpeed",
     "bundle": "common",
@@ -159,8 +154,7 @@
       60
     ]
   },
-  "6": {
-    "optionId": 106,
+  "106": {
     "name": "技能范围",
     "entryKey": "skillRange",
     "bundle": "common",
@@ -191,8 +185,7 @@
       60
     ]
   },
-  "7": {
-    "optionId": 107,
+  "107": {
     "name": "持续时间",
     "entryKey": "duration",
     "bundle": "common",
@@ -223,8 +216,7 @@
       60
     ]
   },
-  "8": {
-    "optionId": 108,
+  "108": {
     "name": "冷却缩减",
     "entryKey": "cooldownReduce",
     "bundle": "common",
@@ -255,8 +247,7 @@
       60
     ]
   },
-  "9": {
-    "optionId": 109,
+  "109": {
     "name": "弹道数量",
     "entryKey": "projectileCount",
     "bundle": "common",
@@ -287,8 +278,7 @@
       6
     ]
   },
-  "10": {
-    "optionId": 110,
+  "110": {
     "name": "经验获取",
     "entryKey": "expGain",
     "bundle": "common",
@@ -319,8 +309,7 @@
       60
     ]
   },
-  "11": {
-    "optionId": 111,
+  "111": {
     "name": "拾取范围",
     "entryKey": "pickupRange",
     "bundle": "common",
