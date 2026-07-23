@@ -156,10 +156,7 @@ export class BattleStatusVfxSystem extends BaseWindow {
         }
         statusVfxInstance.effectNode = effectNode;
         effectNode.active = true;
-        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
-        if (effectPlayAnim === null) {
-            throw new Error(`[BattleStatusVfxSystem] 状态特效缺少 EffectPlayAnim 组件: effectKey=${statusVfxInstance.effectKey}`);
-        }
+        const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
         effectPlayAnim.playAnimation();
     }
 

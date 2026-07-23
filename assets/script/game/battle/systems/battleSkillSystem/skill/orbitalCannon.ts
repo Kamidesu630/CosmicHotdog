@@ -427,10 +427,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
         effectNode.angle = 0;
         effectNode.setScale(1, 1, 1);
         this.applyExplosionEffectScale(effectNode, effectScale);
-        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
-        if (effectPlayAnim === null) {
-            throw new Error(`[OrbitalCannon] 爆炸特效缺少 EffectPlayAnim 组件: node=${effectNode.name}`);
-        }
+        const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
         effectPlayAnim.playAnimation();
     }
 

@@ -453,12 +453,12 @@ export class FireBow extends BaseAutoSkillConfig {
         areaNode.angle = 0;
         areaNode.setScale(dotAreaRuntime.visualScale, dotAreaRuntime.visualScale, dotAreaRuntime.visualScale);
         dotAreaRuntime.areaNode = areaNode;
-        this.playDotAreaAnimation(areaNode, dotAreaRuntime.poolKey, dotAreaRuntime.totalDuration);
+        this.playDotAreaAnimation(areaNode);
     }
 
     /** 播放火圈特效动画 */
-    private playDotAreaAnimation(areaNode: Node, poolKey: string, duration: number) {
-        const effectPlayAnim = this.ensureDotAreaEffectScript(areaNode, poolKey, duration);
+    private playDotAreaAnimation(areaNode: Node) {
+        const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(areaNode);
         effectPlayAnim.playAnimation();
     }
 
@@ -470,21 +470,6 @@ export class FireBow extends BaseAutoSkillConfig {
             recycleDelaySeconds: dotAreaRuntime.totalDuration,
             animationNodeName: '',
         };
-    }
-
-    /** 确保火圈根节点挂有通用特效脚本 */
-    private ensureDotAreaEffectScript(areaNode: Node, poolKey: string, duration: number) {
-        let effectPlayAnim = areaNode.getComponent(EffectPlayAnim);
-        if (effectPlayAnim === null) {
-            effectPlayAnim = areaNode.addComponent(EffectPlayAnim);
-            effectPlayAnim.initUI({
-                poolKey: poolKey,
-                autoRecycleOnFinished: false,
-                recycleDelaySeconds: duration,
-                animationNodeName: '',
-            });
-        }
-        return effectPlayAnim;
     }
 
     /** 推进全部火圈实例 */

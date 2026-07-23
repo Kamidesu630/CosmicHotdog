@@ -79,7 +79,7 @@ export class HeroEffect extends BaseWindow {
         effectNode.setScale(1, 1, 1);
 
         /** 特效播放脚本 */
-        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
+        const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
         effectPlayAnim.playAnimation();
     }
 

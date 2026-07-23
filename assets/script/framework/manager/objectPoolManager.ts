@@ -249,6 +249,15 @@ export class ObjectPoolManager extends Component {
         return node;
     }
 
+    /** 获取对象池节点已缓存的脚本组件 */
+    public getCachedScript<T extends Component>(node: Node) {
+        const script = this._scriptCache.get(node);
+        if (script === undefined || script === null) {
+            throw new Error(`[ObjectPoolManager] 对象池节点未缓存脚本组件: node=${node.name}`);
+        }
+        return script as T;
+    }
+
     /**
      * 创建特效并按最长默认动画时长自动回收
      *

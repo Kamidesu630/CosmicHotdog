@@ -393,10 +393,7 @@ export class UnitController extends BaseWindow {
         effectNode.active = true;
 
         /** 单位死亡特效播放脚本 */
-        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
-        if (effectPlayAnim === null) {
-            throw new Error('[UnitController] dead 特效缺少 EffectPlayAnim 组件');
-        }
+        const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
         effectPlayAnim.playAnimation();
     }
 

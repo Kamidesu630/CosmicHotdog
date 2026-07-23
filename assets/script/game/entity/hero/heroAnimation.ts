@@ -322,10 +322,7 @@ export class HeroAnimation extends BaseWindow {
         effectNode.setScale(1, 1, 1);
 
         /** 特效播放脚本 */
-        const effectPlayAnim = effectNode.getComponent(EffectPlayAnim);
-        if (effectPlayAnim === null) {
-            throw new Error('[HeroAnimation] overDead 特效缺少 EffectPlayAnim 组件');
-        }
+        const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
         effectPlayAnim.playAnimation();
     }
 
