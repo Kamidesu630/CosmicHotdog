@@ -212,10 +212,10 @@ export class OrbitSword extends BaseAutoSkillConfig {
             throw new Error(`[OrbitSword] 环绕剑特效资源未配置: skillId=${skillSource.skillId}`);
         }
 
-        /** 玩家特效挂点 */
-        const effectRootNode = app.combatData.heroData.effectNode;
-        if (effectRootNode === null) {
-            throw new Error('[OrbitSword] 玩家环绕剑挂点 effectNode 未初始化');
+        /** 玩家身体背层节点 */
+        const bodyBackNode = app.combatData.heroData.bodyBack;
+        if (bodyBackNode === null) {
+            throw new Error('[OrbitSword] 玩家 bodyBack 节点未初始化');
         }
 
         /** 施法者运行时 */
@@ -252,7 +252,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         };
         /** 环绕根节点 */
         const orbitRootNode = new Node('orbitSwordRoot');
-        orbitRootNode.parent = effectRootNode;
+        orbitRootNode.parent = bodyBackNode;
         orbitRootNode.active = true;
         orbitRootNode.angle = 0;
         orbitRootNode.setPosition(0, 0, 0);

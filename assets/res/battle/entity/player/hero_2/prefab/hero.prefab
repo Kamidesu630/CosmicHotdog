@@ -74,7 +74,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "effect",
+    "_name": "bodyBack",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -616,7 +616,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "effectMount",
+    "_name": "bodyFlip",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

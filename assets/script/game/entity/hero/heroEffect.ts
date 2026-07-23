@@ -23,8 +23,8 @@ const INVINCIBLE_OUT_ANIM = 'invincibleOutAnim';
 
 @ccclass('HeroEffect')
 export class HeroEffect extends BaseWindow {
-    /** 特效挂点 */
-    public effectMountNode: Node = null;
+    /** 玩家身体翻转层节点 */
+    public bodyFlipNode: Node = null;
 
     /** 当前无敌特效节点 */
     private _invincibleEffectNode: Node = null;
@@ -71,7 +71,7 @@ export class HeroEffect extends BaseWindow {
                 autoRecycleOnFinished: true,
                 ignoreGamePause: true,
             },
-            this.effectMountNode,
+            this.bodyFlipNode,
         );
         effectNode.active = true;
         effectNode.angle = 0;
@@ -130,7 +130,7 @@ export class HeroEffect extends BaseWindow {
                 autoRecycleOnFinished: false,
                 ignoreGamePause: false,
             },
-            this.effectMountNode,
+            this.bodyFlipNode,
         );
         if (this._invincibleVersion !== invincibleVersion) {
             app.objectPoolManager.recycle(INVINCIBLE_EFFECT_POOL_KEY, effectNode);

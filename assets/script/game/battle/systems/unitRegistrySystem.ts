@@ -769,8 +769,11 @@ export class UnitRegistrySystem extends BaseWindow {
         /** 当前单位配置键 */
         let unitKey: string;
         if (unitType === BattleUnitType.HERO) {
-            facingNode = node.getChildByName('root');
-            const heroController = controller as Component & { heroData: { key: string } };
+            const heroController = controller as Component & {
+                heroData: { key: string };
+                views: Record<string, Node>;
+            };
+            facingNode = heroController.views['hitArea'];
             unitKey = heroController.heroData.key;
         } else {
             facingNode = node.getChildByName('enemy');
@@ -779,7 +782,9 @@ export class UnitRegistrySystem extends BaseWindow {
         }
 
         /** 当前单位受击区域节点 */
-        const hitAreaNode = facingNode.getChildByName('hitArea');
+        const hitAreaNode = unitType === BattleUnitType.HERO
+            ? facingNode
+            : facingNode.getChildByName('hitArea');
         const colliderList = hitAreaNode.getComponents(Collider2D);
         if (colliderList.length !== 1) {
             throw new Error(`[UnitRegistrySystem] 单位受击节点必须且只能配置一个碰撞体: unitNode=${node.name}, count=${colliderList.length}`);

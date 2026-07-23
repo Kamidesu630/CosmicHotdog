@@ -84,8 +84,9 @@ export class HeroController extends BaseWindow {
         super();
         this.views["heroAnim"] = null;
         this.views['damagePos'] = null;
-        this.views['effect'] = null;
-        this.views['effectMount'] = null;
+        this.views['bodyBack'] = null;
+        this.views['bodyFlip'] = null;
+        this.views['hitArea'] = null;
     }
 
     public initUI(data?: any) {
@@ -119,7 +120,7 @@ export class HeroController extends BaseWindow {
 
         // 初始化角色特效组件
         this.heroEffectScript = this.node.addComponent(HeroEffect);
-        this.heroEffectScript.effectMountNode = this.views['effectMount'];
+        this.heroEffectScript.bodyFlipNode = this.views['bodyFlip'];
         this.heroEffectScript.initUI();
         
         // 初始化英雄移动脚本
@@ -133,8 +134,8 @@ export class HeroController extends BaseWindow {
             this.heroStatsScript.initUI();
         }
 
-        app.combatData.heroData.effectNode = this.views['effect'];
-        app.combatData.heroData.effectMount = this.views['effectMount'];
+        app.combatData.heroData.bodyBack = this.views['bodyBack'];
+        app.combatData.heroData.bodyFlip = this.views['bodyFlip'];
         this.registerHeroSkill(false);
         app.notification.emit(AppEventType.HERO_BATTLE_UI_READY_EVENT);
     }

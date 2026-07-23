@@ -534,16 +534,16 @@ export class ChainLightning extends BaseAutoSkillConfig {
 
     /** 播放施法瞬间闪光特效 */
     private async playCastLightEffect() {
-        /** 玩家特效挂点 */
-        const effectRootNode = app.combatData.heroData.effectNode;
-        if (effectRootNode === null) {
-            throw new Error('[ChainLightning] 玩家闪电挂点 effectNode 未初始化');
+        /** 玩家身体背层节点 */
+        const bodyBackNode = app.combatData.heroData.bodyBack;
+        if (bodyBackNode === null) {
+            throw new Error('[ChainLightning] 玩家 bodyBack 节点未初始化');
         }
 
         const effectNode = await app.objectPoolManager.spawnAndInit(
             ChainLightning.CAST_LIGHT_POOL_KEY,
             null,
-            effectRootNode,
+            bodyBackNode,
         );
         effectNode.active = true;
         effectNode.angle = 0;

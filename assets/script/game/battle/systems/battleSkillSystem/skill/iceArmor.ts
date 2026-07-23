@@ -81,7 +81,7 @@ export class IceArmor extends BaseAutoSkillConfig {
     @property({
         type: Prefab,
         displayName: '护盾特效预制体',
-        tooltip: '拖入冰甲护盾生效期间挂在玩家 effectMount 上的特效预制体',
+        tooltip: '拖入冰甲护盾生效期间挂在玩家 bodyFlip 上的特效预制体',
     })
     public configShieldEffectPrefab: Prefab | null = null;
 
@@ -534,16 +534,16 @@ export class IceArmor extends BaseAutoSkillConfig {
         if (this.configShieldEffectPrefab === null) {
             return;
         }
-        const effectMountNode = app.combatData.heroData.effectMount;
-        if (effectMountNode === null) {
-            throw new Error('[IceArmor] 玩家护盾特效挂点 effectMount 未初始化');
+        const bodyFlipNode = app.combatData.heroData.bodyFlip;
+        if (bodyFlipNode === null) {
+            throw new Error('[IceArmor] 玩家 bodyFlip 节点未初始化');
         }
         const shieldEffectNode = await app.objectPoolManager.spawnAndInit(
             this.buildShieldEffectPoolKey(skillSource.skillId),
             {
                 poolKey: this.buildShieldEffectPoolKey(skillSource.skillId),
             },
-            effectMountNode,
+            bodyFlipNode,
         );
         if (this._shieldVersion !== shieldVersion || !this._isShieldActive) {
             app.objectPoolManager.recycle(this.buildShieldEffectPoolKey(skillSource.skillId), shieldEffectNode);

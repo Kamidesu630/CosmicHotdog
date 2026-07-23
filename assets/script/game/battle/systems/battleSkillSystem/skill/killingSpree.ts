@@ -191,17 +191,17 @@ export class KillingSpree extends BaseAutoSkillConfig {
         if (effectPrefab === null) {
             throw new Error(`[KillingSpree] 触发技能特效预制体未配置: skillId=${skillSource.skillId}`);
         }
-        /** 特效挂点 */
-        const effectMountNode = app.combatData.heroData.effectMount;
-        if (effectMountNode === null) {
-            throw new Error('[KillingSpree] 玩家技能触发挂点 effectMount 未初始化');
+        /** 玩家身体翻转层节点 */
+        const bodyFlipNode = app.combatData.heroData.bodyFlip;
+        if (bodyFlipNode === null) {
+            throw new Error('[KillingSpree] 玩家 bodyFlip 节点未初始化');
         }
 
         /** 特效节点 */
         const effectNode = await app.objectPoolManager.spawnAndInit(
             KILLING_SPREE_CAST_EFFECT_POOL_KEY,
             undefined,
-            effectMountNode,
+            bodyFlipNode,
         );
         effectNode.active = true;
         effectNode.angle = 0;

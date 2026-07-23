@@ -180,16 +180,16 @@ export class RocketStorm extends BaseAutoSkillConfig {
         await this.ensureFollowerDronePoolRegistered(skillSource.skillId);
         this.ensureProjectilePoolRegistered(skillSource.skillId);
 
-        /** 玩家特效挂点 */
-        const effectRootNode = app.combatData.heroData.effectNode;
-        if (effectRootNode === null) {
-            throw new Error('[RocketStorm] 玩家无人机挂点 effectNode 未初始化');
+        /** 玩家身体背层节点 */
+        const bodyBackNode = app.combatData.heroData.bodyBack;
+        if (bodyBackNode === null) {
+            throw new Error('[RocketStorm] 玩家 bodyBack 节点未初始化');
         }
 
         const droneNode = await app.objectPoolManager.spawnAndInit(
             FOLLOWER_DRONE_POOL_KEY,
             null,
-            effectRootNode,
+            bodyBackNode,
         );
         droneNode.active = true;
         droneNode.angle = 0;

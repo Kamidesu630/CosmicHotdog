@@ -298,8 +298,8 @@ export class RabbitGun extends BaseAutoSkillConfig {
         );
         /** 特效节点 */
         const effectNode = await this.createEffectNode(skillSource, finalHitRadius);
-        /** 特效挂点节点 */
-        const effectRootNode = app.combatData.heroData.effectNode;
+        /** 玩家身体背层节点 */
+        const bodyBackNode = app.combatData.heroData.bodyBack;
         /** 已累计持续时间 */
         let elapsedDuration = 0;
         /** 已累计跳点时间 */
@@ -321,7 +321,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
                 elapsedDuration += deltaSeconds;
                 elapsedTickDuration += deltaSeconds;
 
-                this.syncEffectWorldPosition(effectNode, effectRootNode);
+                this.syncEffectWorldPosition(effectNode, bodyBackNode);
                 this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
                 this._castResult.centerNode = skillSource.casterNode;
                 this._castResult.centerWorldPosition.set(this._casterWorldPosition);
@@ -635,10 +635,10 @@ export class RabbitGun extends BaseAutoSkillConfig {
             throw new Error(`[RabbitGun] 火焰特效资源未配置: skillId=${skillSource.skillId}`);
         }
 
-        /** 挂点节点 */
-        const effectRootNode = app.combatData.heroData.effectNode;
-        if (!effectRootNode) {
-            throw new Error('[RabbitGun] 玩家火焰挂点 effectNode 未初始化');
+        /** 玩家身体背层节点 */
+        const bodyBackNode = app.combatData.heroData.bodyBack;
+        if (!bodyBackNode) {
+            throw new Error('[RabbitGun] 玩家 bodyBack 节点未初始化');
         }
 
         const effectNode = instantiate(effectPrefab);
@@ -646,7 +646,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
         effectNode.active = true;
         const effectScale = this.buildSectorEffectScale(finalHitRadius);
         effectNode.setScale(effectScale, effectScale, effectScale);
-        this.syncEffectWorldPosition(effectNode, effectRootNode);
+        this.syncEffectWorldPosition(effectNode, bodyBackNode);
         this.playEffectAnimation(effectNode);
         return effectNode;
     }
@@ -677,8 +677,8 @@ export class RabbitGun extends BaseAutoSkillConfig {
     }
 
     /** 同步火焰特效到挂点世界坐标 */
-    private syncEffectWorldPosition(effectNode: Node, effectRootNode: Node) {
-        effectRootNode.getWorldPosition(this._targetWorldPosition);
+    private syncEffectWorldPosition(effectNode: Node, bodyBackNode: Node) {
+        bodyBackNode.getWorldPosition(this._targetWorldPosition);
         effectNode.setWorldPosition(this._targetWorldPosition);
     }
 

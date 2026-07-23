@@ -97,8 +97,8 @@ export class CombatData{
         weapon: HeroWeapon,
         skillController: HeroSkillController,
         node:Node,
-        effectNode:Node,
-        effectMount: Node,
+        bodyBack:Node,
+        bodyFlip: Node,
         currentSkillList:number[],
         currentSkillLevelMap: Map<number, number>
     } = {
@@ -106,8 +106,8 @@ export class CombatData{
         weapon: null,
         skillController: null,
         node:null,
-        effectNode:null,
-        effectMount: null,
+        bodyBack:null,
+        bodyFlip: null,
         currentSkillList:[],
         currentSkillLevelMap: new Map()
     };
@@ -119,8 +119,8 @@ export class CombatData{
         weapon: HeroWeapon,
         skillController: HeroSkillController,
         node:Node,
-        effectNode:Node,
-        effectMount: Node,
+        bodyBack:Node,
+        bodyFlip: Node,
         currentSkillList:number[],
         currentSkillLevelMap: Map<number, number>
     }){
@@ -133,8 +133,8 @@ export class CombatData{
         weapon: HeroWeapon,
         skillController: HeroSkillController,
         node:Node,
-        effectNode:Node,
-        effectMount: Node,
+        bodyBack:Node,
+        bodyFlip: Node,
         currentSkillList:number[],
         currentSkillLevelMap: Map<number, number>
     }{
@@ -424,8 +424,8 @@ export class CombatData{
             weapon: null,
             skillController: null,
             node: null,
-            effectNode: null,
-            effectMount: null,
+            bodyBack: null,
+            bodyFlip: null,
             currentSkillList: [],
             currentSkillLevelMap: new Map(),
         };
