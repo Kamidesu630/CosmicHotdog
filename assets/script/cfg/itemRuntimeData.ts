@@ -5,8 +5,6 @@ import { LoadResMgr } from '../framework/manager/loadResMgr';
 
 /** 物品原始配置 */
 interface ItemRow {
-    /** 物品编号 */
-    itemId: number;
     /** 物品键 */
     key: string;
     /** 物品名称 */
@@ -31,8 +29,6 @@ interface ItemRow {
 
 /** 掉落池原始配置 */
 interface DropPoolItemRow {
-    /** 掉落池编号 */
-    dropPoolId: number;
     /** 物品编号列表 */
     itemId: number[];
     /** 权重列表 */
@@ -137,7 +133,7 @@ export class ItemRuntimeData {
 
     /**
      * 获取物品运行时数据
-     * @param itemId 物品编号，对应 itemData.itemId
+     * @param itemId 物品编号，对应 itemData 顶层键
      * @returns ItemRuntime 物品运行时结构
      * - `itemId`：物品编号
      * - `key`：物品键
@@ -161,7 +157,7 @@ export class ItemRuntimeData {
 
     /**
      * 获取掉落池运行时数据
-     * @param dropPoolId 掉落池编号，对应 dropPoolItemData 表中的 dropPoolId
+     * @param dropPoolId 掉落池编号，对应 dropPoolItemData 顶层键
      * @returns DropPoolRuntime 掉落池运行时结构
      * - `dropPoolId`：掉落池编号
      * - `entryList`：掉落条目列表，每项包含 `itemId`、`weight`、`count`、`itemRuntime`
@@ -250,7 +246,7 @@ export class ItemRuntimeData {
             /** 物品配置 */
             const itemRow = itemTable[itemRowKey];
             /** 物品编号 */
-            const itemId = this.parseRequiredNumber(itemRow.itemId, 'itemData', itemRowKey, true, 'itemId');
+            const itemId = this.parseConfigKeyId('itemData', itemRowKey, 'itemId');
             /** 效果编号列表 */
             const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'itemData', itemRowKey);
             /** 效果数值列表 */
@@ -342,7 +338,7 @@ export class ItemRuntimeData {
             /** 掉落池配置 */
             const dropPoolRow = dropPoolItemTable[dropPoolRowKey];
             /** 掉落池编号 */
-            const dropPoolId = this.parseRequiredNumber(dropPoolRow.dropPoolId, 'dropPoolItemData', dropPoolRowKey, true, 'dropPoolId', true);
+            const dropPoolId = this.parseConfigKeyId('dropPoolItemData', dropPoolRowKey, 'dropPoolId');
             /** 物品编号列表 */
             const itemIdList = this.readRequiredNumberListField(dropPoolRow, 'itemId', 'dropPoolItemData', dropPoolRowKey, true, true, true);
             /** 掉落权重列表 */
@@ -431,6 +427,16 @@ export class ItemRuntimeData {
             }
         }
         return numberValue | 0;
+    }
+
+    /** 从对象型配置表键读取业务主键。 */
+    private parseConfigKeyId(tableName: string, rowKey: string, fieldName: string) {
+        /** 配置键数值 */
+        const keyId = Number(rowKey);
+        if (!Number.isSafeInteger(keyId) || keyId <= 0) {
+            throw new Error(`[ItemRuntimeData] 配置键必须为正整数: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+        }
+        return keyId;
     }
 
     /** 读取允许存在尾部空格的必填效果编号字段 */
