@@ -212,23 +212,23 @@ export class BattleStatusVfxSystem extends BaseWindow {
 
     /** 读取状态特效对应的预制体挂载节点 */
     private resolveEffectAnchorNode(effectKey: BattleStatusVfxKey, targetNode: Node) {
-        /** 单位特效根节点 */
-        const effectRootNode = targetNode.getChildByName('effect');
-        /** 建筑等非怪物单位不包含状态特效挂点 */
-        if (effectRootNode === null) {
+        /** 单位锚点根节点 */
+        const anchorRootNode = targetNode.getChildByName('anchors');
+        /** 建筑等非怪物单位不包含状态特效锚点 */
+        if (anchorRootNode === null) {
             return null;
         }
         switch (effectKey) {
             case 'slow':
-                return effectRootNode.getChildByName('bodyEffect');
+                return anchorRootNode.getChildByName('body');
             case 'stun':
-                return effectRootNode.getChildByName('headEffect');
+                return anchorRootNode.getChildByName('head');
             case 'freeze': {
                 const unitController = targetNode.getComponent(UnitController);
                 if (unitController.unitType === 'elites' || unitController.unitType === 'boss') {
-                    return effectRootNode.getChildByName('bodyEffect').getChildByName('freezeRoot');
+                    return anchorRootNode.getChildByName('body').getChildByName('freezeRoot');
                 }
-                return effectRootNode.getChildByName('bodyEffect');
+                return anchorRootNode.getChildByName('body');
             }
         }
         throw new Error(`[BattleStatusVfxSystem] 未支持的状态特效挂载节点: effectKey=${effectKey}`);

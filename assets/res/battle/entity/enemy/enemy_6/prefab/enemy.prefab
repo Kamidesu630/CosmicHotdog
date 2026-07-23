@@ -653,7 +653,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "effect",
+    "_name": "anchors",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -707,7 +707,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "bodyEffect",
+    "_name": "body",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -887,7 +887,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "headEffect",
+    "_name": "head",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

@@ -80,8 +80,8 @@ export class UnitController extends BaseWindow {
     /** 单位死亡特效世界坐标缓存 */
     private _deathEffectWorldPosition: Vec3 = new Vec3();
 
-    /** 单位身体特效挂点缓存 */
-    private _bodyEffectNode: Node = null;
+    /** 单位身体锚点缓存 */
+    private _bodyAnchorNode: Node = null;
 
     /** 单位配置数据 */
     public unitData: UnitInitData = null;
@@ -145,7 +145,7 @@ export class UnitController extends BaseWindow {
         this.baseMultiplier = this.readBaseMultiplier(data);
         this._campId = this.readCampId(data);
         this._registeredUnitType = this.resolveRegisteredUnitType();
-        this.cacheBodyEffectNode();
+        this.cacheBodyAnchorNode();
 
         this.respawnCount += 1;
         this.node.active = true;
@@ -361,9 +361,9 @@ export class UnitController extends BaseWindow {
         this._status = UnitStatus.IDLE;
     }
 
-    /** 在身体特效挂点位置播放单位死亡特效 */
+    /** 在身体锚点位置播放单位死亡特效 */
     private async playDeathEffect() {
-        this._bodyEffectNode.getWorldPosition(this._deathEffectWorldPosition);
+        this._bodyAnchorNode.getWorldPosition(this._deathEffectWorldPosition);
 
         /** 单位死亡特效节点 */
         const effectNode = await app.objectPoolManager.spawnAndInit(
@@ -385,20 +385,20 @@ export class UnitController extends BaseWindow {
         effectPlayAnim.playAnimation();
     }
 
-    /** 缓存单位身体特效挂点，缺失时使用单位根节点 */
-    private cacheBodyEffectNode() {
-        this._bodyEffectNode = this.node;
-        /** 单位特效根节点 */
-        const effectRootNode = this.node.getChildByName('effect');
-        if (effectRootNode === null) {
+    /** 缓存单位身体锚点，缺失时使用单位根节点 */
+    private cacheBodyAnchorNode() {
+        this._bodyAnchorNode = this.node;
+        /** 单位锚点根节点 */
+        const anchorRootNode = this.node.getChildByName('anchors');
+        if (anchorRootNode === null) {
             return;
         }
-        /** 单位身体特效挂点 */
-        const bodyEffectNode = effectRootNode.getChildByName('bodyEffect');
-        if (bodyEffectNode === null) {
+        /** 单位身体锚点 */
+        const bodyAnchorNode = anchorRootNode.getChildByName('body');
+        if (bodyAnchorNode === null) {
             return;
         }
-        this._bodyEffectNode = bodyEffectNode;
+        this._bodyAnchorNode = bodyAnchorNode;
     }
 
     protected onDestroy() {
