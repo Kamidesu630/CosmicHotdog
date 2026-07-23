@@ -19,5 +19,5 @@ import '../../../../weapon/bullet/missileBullet';
 import '../../../../weapon/bullet/fireBowBullet';
 import '../../../../weapon/bullet/piercingBullet';
 import '../../../../weapon/bullet/boomerangBullet';
-import '../../../../weapon/bullet/runeStrikeBullet';
+import '../../../../weapon/bullet/primaryBullet';
 import '../../../../weapon/bullet/snakeRuneBullet';

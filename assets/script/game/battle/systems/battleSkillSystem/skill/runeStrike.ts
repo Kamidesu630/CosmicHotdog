@@ -3,7 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
-import { RuneStrikeBullet, RuneStrikeWaveImpactRuntime } from '../../../../weapon/bullet/runeStrikeBullet';
+import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
 import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
@@ -252,15 +252,6 @@ export class RuneStrike extends BaseAutoSkillConfig {
 
         const lockedTargetNode = this.buildLockedTargetData(skillSource, attributeStats);
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
-            /** 当前波次共享命中结果 */
-            const waveImpactRuntime: RuneStrikeWaveImpactRuntime = {
-                hasImpact: false,
-                impactWorldPosition: new Vec3(
-                    this._lockedImpactWorldPosition.x,
-                    this._lockedImpactWorldPosition.y,
-                    this._lockedImpactWorldPosition.z,
-                ),
-            };
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
                 await this.spawnRuneStrikeBullet(
                     skillSource,
@@ -268,8 +259,6 @@ export class RuneStrike extends BaseAutoSkillConfig {
                     effectList,
                     effectContext,
                     lockedTargetNode,
-                    projectileIndex === 0,
-                    waveImpactRuntime,
                 );
                 if (projectileIndex >= projectileCount - 1) {
                     continue;
@@ -358,8 +347,6 @@ export class RuneStrike extends BaseAutoSkillConfig {
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         lockedTargetNode: Node | null,
-        shouldDealDamage: boolean,
-        waveImpactRuntime: RuneStrikeWaveImpactRuntime,
     ) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const bulletNode = await app.objectPoolManager.spawnAndInit(
@@ -384,15 +371,14 @@ export class RuneStrike extends BaseAutoSkillConfig {
         bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
+        bulletScript.damageRange = 0;
+        bulletScript.skillHitLength = 0;
+        bulletScript.skillHitWidth = 0;
+        bulletScript.skillHitRadius = 0;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
-        bulletScript.shouldDealDamage = shouldDealDamage;
-        bulletScript.waveImpactRuntime = waveImpactRuntime;
-        bulletScript.skillEffectList = null;
-        bulletScript.skillEffectContext = null;
-        if (shouldDealDamage) {
-            bulletScript.skillEffectList = effectList;
-            bulletScript.skillEffectContext = effectContext;
-        }
+        bulletScript.hitEffectScale = 1;
+        bulletScript.skillEffectList = effectList;
+        bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.setTargetData(lockedTargetNode, this._lockedImpactWorldPosition);
         bulletScript.initBullet(this._lockedDirection, skillSource.campId);
@@ -607,7 +593,7 @@ export class RuneStrike extends BaseAutoSkillConfig {
                 this.configProjectilePrefab,
                 this.buildProjectileWarmCount(this.configProjectileWarmCount),
                 9999,
-                'RuneStrikeBullet',
+                'PrimaryBullet',
             );
             this._registeredBulletKeySet.add(projectilePoolKey);
         }
@@ -632,9 +618,9 @@ export class RuneStrike extends BaseAutoSkillConfig {
 
     /** 获取符文打击弹丸脚本 */
     private getBulletScript(bulletNode: Node, skillId: number) {
-        const bulletScript = bulletNode.getComponent(RuneStrikeBullet);
+        const bulletScript = bulletNode.getComponent(PrimaryBullet);
         if (bulletScript === null) {
-            throw new Error(`[RuneStrike] 弹丸节点缺少 RuneStrikeBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
+            throw new Error(`[RuneStrike] 弹丸节点缺少 PrimaryBullet 组件: skillId=${skillId}, node=${bulletNode.name}`);
         }
         return bulletScript;
     }

@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, Vec3 } from 'cc';
+import { _decorator, BoxCollider2D, CircleCollider2D, Collider2D, Component, Node, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -17,6 +17,32 @@ export enum BattleUnitType {
     NEUTRAL = 'neutral',
     /** 建筑 */
     BUILDING = 'building',
+}
+
+/** 单位受击区域类型 */
+export enum BattleUnitHitShapeType {
+    /** 不额外配置受击区域，沿用受击点 */
+    POINT = 'point',
+    /** 圆形受击区域 */
+    CIRCLE = 'circle',
+    /** 矩形受击区域 */
+    BOX = 'box',
+}
+
+/** 单位受击区域模板 */
+export interface BattleUnitHitShape {
+    /** 受击区域类型 */
+    type: BattleUnitHitShapeType;
+    /** 相对单位根节点的横向偏移 */
+    offsetX: number;
+    /** 相对单位根节点的纵向偏移 */
+    offsetY: number;
+    /** 圆形受击区域半径 */
+    radius: number;
+    /** 矩形受击区域宽度 */
+    width: number;
+    /** 矩形受击区域高度 */
+    height: number;
 }
 
 /**
@@ -39,6 +65,8 @@ export interface BattleUnitRuntime {
     move: any;
     /** 受击判定位置缓存 */
     damagePos: Node;
+    /** 受击区域模板，空表示沿用受击点判定 */
+    hitShape: BattleUnitHitShape | null;
     /** 单位世界坐标缓存 */
     worldPosition: Vec3;
     /** 是否启用世界坐标缓存 */
@@ -66,6 +94,9 @@ export class UnitRegistrySystem extends BaseWindow {
 
     /** 类型索引表 */
     private _unitTypeMap: Map<BattleUnitType, Map<number, BattleUnitRuntime>> = new Map();
+
+    /** 按单位配置键缓存的受击区域模板 */
+    private _unitHitShapeMap: Map<string, BattleUnitHitShape> = new Map();
 
     public initUI(data?: any) {
         super.initUI(data);
@@ -110,6 +141,7 @@ export class UnitRegistrySystem extends BaseWindow {
             stats: stats,
             move: move,
             damagePos: damagePos,
+            hitShape: this._resolveUnitHitShape(node, controller),
             worldPosition: null,
             useWorldPositionCache: false,
         };
@@ -417,6 +449,7 @@ export class UnitRegistrySystem extends BaseWindow {
         hitRadius: number,
     ) {
         const targetPosition = new Vec3();
+        const targetScale = new Vec3();
         let firstRuntime: BattleUnitRuntime = null;
         let firstProgress = Number.MAX_VALUE;
 
@@ -430,16 +463,12 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
-            } else {
-                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
-            }
-
-            const hitProgress = this._getSegmentHitProgress(
+            const hitProgress = this._getRuntimeSegmentHitProgress(
                 startWorldPosition,
                 endWorldPosition,
+                targetRuntime,
                 targetPosition,
+                targetScale,
                 hitRadius,
             );
             if (hitProgress < 0 || hitProgress >= firstProgress) {
@@ -467,6 +496,7 @@ export class UnitRegistrySystem extends BaseWindow {
         hitRadius: number,
     ) {
         const targetPosition = new Vec3();
+        const targetScale = new Vec3();
         const result: BattleUnitRuntime[] = [];
 
         const runtimeIterator = this._unitMap.values();
@@ -479,16 +509,12 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.damagePos) {
-                targetRuntime.damagePos.getWorldPosition(targetPosition);
-            } else {
-                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
-            }
-
-            const hitProgress = this._getSegmentHitProgress(
+            const hitProgress = this._getRuntimeSegmentHitProgress(
                 startWorldPosition,
                 endWorldPosition,
+                targetRuntime,
                 targetPosition,
+                targetScale,
                 hitRadius,
             );
             if (hitProgress >= 0) {
@@ -653,6 +679,7 @@ export class UnitRegistrySystem extends BaseWindow {
     public clearAllUnits() {
         this._unitMap.clear();
         this._nodeUnitIdMap.clear();
+        this._unitHitShapeMap.clear();
 
         const typeBuckets = this._unitTypeMap.values();
         for (const bucket of typeBuckets) {
@@ -686,6 +713,167 @@ export class UnitRegistrySystem extends BaseWindow {
             this._unitTypeMap.set(unitType, bucket);
         }
         return bucket;
+    }
+
+    /**
+     * 读取单位根节点受击区域，并按单位配置键复用形状模板
+     * 碰撞组件只提供编辑数据，运行时不参与 Cocos 物理系统。
+     */
+    private _resolveUnitHitShape(node: Node, controller: Component) {
+        const colliderList = node.getComponents(Collider2D);
+        if (colliderList.length === 0) {
+            return null;
+        }
+
+        if (colliderList.length !== 1) {
+            throw new Error(`[UnitRegistrySystem] 单位根节点必须且只能配置一个受击碰撞体: node=${node.name}, count=${colliderList.length}`);
+        }
+
+        /** 当前单位受击碰撞体 */
+        const collider = colliderList[0];
+        collider.enabled = false;
+
+        /** 当前单位控制器配置 */
+        const unitController = controller as Component & { unitData: { key: string } };
+        /** 当前单位配置键 */
+        const unitKey = unitController.unitData.key;
+        const cachedShape = this._unitHitShapeMap.get(unitKey);
+        if (cachedShape !== undefined) {
+            return cachedShape;
+        }
+
+        let hitShape: BattleUnitHitShape;
+        if (collider instanceof CircleCollider2D) {
+            if (collider.radius <= 0) {
+                throw new Error(`[UnitRegistrySystem] 圆形受击碰撞体半径必须大于0: unit=${unitKey}, node=${node.name}`);
+            }
+            hitShape = {
+                type: BattleUnitHitShapeType.CIRCLE,
+                offsetX: collider.offset.x,
+                offsetY: collider.offset.y,
+                radius: collider.radius,
+                width: 0,
+                height: 0,
+            };
+        } else if (collider instanceof BoxCollider2D) {
+            if (collider.size.width <= 0 || collider.size.height <= 0) {
+                throw new Error(`[UnitRegistrySystem] 矩形受击碰撞体尺寸必须大于0: unit=${unitKey}, node=${node.name}`);
+            }
+            hitShape = {
+                type: BattleUnitHitShapeType.BOX,
+                offsetX: collider.offset.x,
+                offsetY: collider.offset.y,
+                radius: 0,
+                width: collider.size.width,
+                height: collider.size.height,
+            };
+        } else {
+            throw new Error(`[UnitRegistrySystem] 仅支持 CircleCollider2D 或 BoxCollider2D 受击碰撞体: unit=${unitKey}, node=${node.name}, collider=${collider.constructor.name}`);
+        }
+
+        this._unitHitShapeMap.set(unitKey, hitShape);
+        return hitShape;
+    }
+
+    /** 根据单位受击区域计算弹丸线段命中进度 */
+    private _getRuntimeSegmentHitProgress(
+        startWorldPosition: Vec3,
+        endWorldPosition: Vec3,
+        targetRuntime: BattleUnitRuntime,
+        targetPosition: Vec3,
+        targetScale: Vec3,
+        hitRadius: number,
+    ) {
+        const hitShape = targetRuntime.hitShape;
+        if (hitShape === null) {
+            if (targetRuntime.damagePos) {
+                targetRuntime.damagePos.getWorldPosition(targetPosition);
+            } else {
+                this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+            }
+            return this._getSegmentHitProgress(startWorldPosition, endWorldPosition, targetPosition, hitRadius);
+        }
+
+        this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
+        targetRuntime.node.getWorldScale(targetScale);
+        targetPosition.x += hitShape.offsetX * targetScale.x;
+        targetPosition.y += hitShape.offsetY * targetScale.y;
+
+        if (hitShape.type === BattleUnitHitShapeType.CIRCLE) {
+            const scale = Math.max(Math.abs(targetScale.x), Math.abs(targetScale.y));
+            return this._getSegmentHitProgress(
+                startWorldPosition,
+                endWorldPosition,
+                targetPosition,
+                hitRadius + hitShape.radius * scale,
+            );
+        }
+
+        return this._getSegmentBoxHitProgress(
+            startWorldPosition,
+            endWorldPosition,
+            targetPosition,
+            Math.abs(hitShape.width * targetScale.x) * 0.5 + hitRadius,
+            Math.abs(hitShape.height * targetScale.y) * 0.5 + hitRadius,
+        );
+    }
+
+    /** 获取线段与扩张矩形首次相交进度，未命中返回 -1 */
+    private _getSegmentBoxHitProgress(
+        startWorldPosition: Vec3,
+        endWorldPosition: Vec3,
+        centerWorldPosition: Vec3,
+        halfWidth: number,
+        halfHeight: number,
+    ) {
+        const segmentX = endWorldPosition.x - startWorldPosition.x;
+        const segmentY = endWorldPosition.y - startWorldPosition.y;
+        const minX = centerWorldPosition.x - halfWidth;
+        const maxX = centerWorldPosition.x + halfWidth;
+        const minY = centerWorldPosition.y - halfHeight;
+        const maxY = centerWorldPosition.y + halfHeight;
+        let enterProgress = 0;
+        let exitProgress = 1;
+
+        if (segmentX === 0) {
+            if (startWorldPosition.x < minX || startWorldPosition.x > maxX) {
+                return -1;
+            }
+        } else {
+            let firstProgress = (minX - startWorldPosition.x) / segmentX;
+            let lastProgress = (maxX - startWorldPosition.x) / segmentX;
+            if (firstProgress > lastProgress) {
+                const tempProgress = firstProgress;
+                firstProgress = lastProgress;
+                lastProgress = tempProgress;
+            }
+            enterProgress = Math.max(enterProgress, firstProgress);
+            exitProgress = Math.min(exitProgress, lastProgress);
+            if (enterProgress > exitProgress) {
+                return -1;
+            }
+        }
+
+        if (segmentY === 0) {
+            if (startWorldPosition.y < minY || startWorldPosition.y > maxY) {
+                return -1;
+            }
+        } else {
+            let firstProgress = (minY - startWorldPosition.y) / segmentY;
+            let lastProgress = (maxY - startWorldPosition.y) / segmentY;
+            if (firstProgress > lastProgress) {
+                const tempProgress = firstProgress;
+                firstProgress = lastProgress;
+                lastProgress = tempProgress;
+            }
+            enterProgress = Math.max(enterProgress, firstProgress);
+            exitProgress = Math.min(exitProgress, lastProgress);
+            if (enterProgress > exitProgress) {
+                return -1;
+            }
+        }
+
+        return enterProgress;
     }
 
     /**
