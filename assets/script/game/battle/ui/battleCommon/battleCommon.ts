@@ -461,14 +461,14 @@ export class BattleCommon extends BaseWindow {
             this.views['topCommonBar'],
         );
         this._bossHpLoadingSet.delete(bossNode);
+        /** 当前 Boss 血条脚本 */
+        const bossHpBar = app.objectPoolManager.getCachedScript<BossHpBar>(bossHpNode);
 
         if (unitStats.isDead) {
-            const bossHpBar = bossHpNode.getComponent(BossHpBar);
             bossHpBar.recycleSelf();
             return;
         }
 
-        const bossHpBar = bossHpNode.getComponent(BossHpBar);
         this._bossHpBarMap.set(bossNode, bossHpBar);
     }
 

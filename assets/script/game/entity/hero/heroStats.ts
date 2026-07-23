@@ -798,9 +798,11 @@ export class HeroStats extends BattleAttributeStats {
                 curHp: this.currentHp,
             };
             const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar', data, app.combatData.worldRoot.uiRoot);
+            /** 当前血条脚本 */
+            const hpBar = app.objectPoolManager.getCachedScript<HpBar>(hpUiNode);
             this.hpUiNode = {
                 node: hpUiNode,
-                script: hpUiNode.getComponent(HpBar),
+                script: hpBar,
             };
             return;
         }
