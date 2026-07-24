@@ -9,6 +9,9 @@ const { ccclass } = _decorator;
 /** 升级特效对象池键名 */
 const LEVEL_UPGRADE_EFFECT_POOL_KEY = 'levelUpgrade';
 
+/** 回复特效对象池键名 */
+const HEAL_LIGHT_EFFECT_POOL_KEY = 'healLight';
+
 /** 无敌特效对象池键名 */
 const INVINCIBLE_EFFECT_POOL_KEY = 'invincible';
 
@@ -46,32 +49,38 @@ export class HeroEffect extends BaseWindow {
 
     public addListener() {
         app.notification.on(AppEventType.HERO_LEVEL_UP_EVENT, this.onHeroLevelUp, this);
+        app.notification.on(AppEventType.HERO_HEAL_EVENT, this.onHeroHeal, this);
         this.initHeroCommonEffect();
     }
     /** 初始化玩家通用特效 */
     private initHeroCommonEffect(){
         //预加载通用升级特效
-        app.objectPoolManager.registerConfigByPath('levelUpgrade','prefab/effect/levelUpgrade',1,9999,'battleCommon','EffectPlayAnim');
+        app.objectPoolManager.registerConfigByPath(LEVEL_UPGRADE_EFFECT_POOL_KEY,'prefab/effect/levelUpgrade',1,9999,'battleCommon','EffectPlayAnim');
         //预加载通用无敌特效
-        app.objectPoolManager.registerConfigByPath('invincible','prefab/effect/invincible',1,9999,'battleCommon','EffectPlayAnim');
+        app.objectPoolManager.registerConfigByPath(INVINCIBLE_EFFECT_POOL_KEY,'prefab/effect/invincible',1,9999,'battleCommon','EffectPlayAnim');
         //预加载通用回复特效
-        app.objectPoolManager.registerConfigByPath('healLight','prefab/effect/healLight',1,9999,'battleCommon','EffectPlayAnim');
+        app.objectPoolManager.registerConfigByPath(HEAL_LIGHT_EFFECT_POOL_KEY,'prefab/effect/healLight',1,9999,'battleCommon','EffectPlayAnim');
     }
 
     /** 玩家升级后播放升级特效 */
     private onHeroLevelUp() {
-        this.playLevelUpgradeEffect();
+        this.playBodyFlipOneShotEffect(LEVEL_UPGRADE_EFFECT_POOL_KEY, true);
     }
 
-    /** 播放升级特效 */
-    private async playLevelUpgradeEffect() {
-        /** 升级特效节点 */
+    /** 玩家实际回血后播放回复特效 */
+    private onHeroHeal() {
+        this.playBodyFlipOneShotEffect(HEAL_LIGHT_EFFECT_POOL_KEY, false);
+    }
+
+    /** 播放挂在玩家身体翻转层上的单次特效 */
+    private async playBodyFlipOneShotEffect(poolKey: string, ignoreGamePause: boolean) {
+        /** 单次特效节点 */
         const effectNode = await app.objectPoolManager.spawnAndInit(
-            LEVEL_UPGRADE_EFFECT_POOL_KEY,
+            poolKey,
             {
-                poolKey: LEVEL_UPGRADE_EFFECT_POOL_KEY,
+                poolKey: poolKey,
                 autoRecycleOnFinished: true,
-                ignoreGamePause: true,
+                ignoreGamePause: ignoreGamePause,
             },
             this.bodyFlipNode,
         );
@@ -120,6 +129,7 @@ export class HeroEffect extends BaseWindow {
     protected onDestroy(): void {
         this.stopInvincibleEffect(false);
         app.notification.off(AppEventType.HERO_LEVEL_UP_EVENT, this.onHeroLevelUp, this);
+        app.notification.off(AppEventType.HERO_HEAL_EVENT, this.onHeroHeal, this);
         super.onDestroy();
     }
 

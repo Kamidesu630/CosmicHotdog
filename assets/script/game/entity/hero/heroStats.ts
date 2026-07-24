@@ -348,7 +348,15 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead) {
             return;
         }
+        /** 回复前生命值 */
+        const previousHp = this.currentHp;
         super.heal(amount);
+        /** 本次实际回复生命值 */
+        const actualHeal = this.currentHp - previousHp;
+        if (actualHeal <= 0) {
+            return;
+        }
+        app.notification.emit(AppEventType.HERO_HEAL_EVENT, actualHeal);
     }
 
     /** 获取当前经验 */
