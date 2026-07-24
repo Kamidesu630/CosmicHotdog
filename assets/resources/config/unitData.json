@@ -367,7 +367,7 @@
     "armor": 50,
     "attackInterval": 2,
     "chaseRange": 500,
-    "health": 100000,
+    "health": 150000,
     "size": 25,
     "dropPoolId": 101,
     "experienceDropMultiplier": 1,

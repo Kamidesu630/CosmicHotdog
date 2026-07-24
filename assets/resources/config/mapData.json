@@ -7,6 +7,6 @@
     "stageId": 1,
     "mapDropId": 1,
     "enemyMaxCount": 100,
-    "clearTime": 400
+    "clearTime": 600
   }
 }

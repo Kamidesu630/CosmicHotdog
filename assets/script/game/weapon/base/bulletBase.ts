@@ -224,7 +224,7 @@ export class bulletBase extends BaseWindow {
     /** 在指定世界坐标播放命中特效 */
     protected playHitEffectAtWorldPosition(worldPosition: Vec3) {
         if (!this.hitEffectKey) {
-            throw new Error(`[${this.constructor.name}] 命中特效对象池键为空: bulletPoolKey=${this.poolKey}, node=${this.node.name}`);
+            return;
         }
 
         /** 命中特效位置快照，避免异步出池前坐标被复用修改 */

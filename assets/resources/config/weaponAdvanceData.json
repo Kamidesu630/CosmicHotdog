@@ -22,11 +22,9 @@
     "name": "雷霆之力",
     "sourceWeaponId": 1002,
     "requiredOptionIds": [
-      104,
-      106,
       108,
       103,
-      107
+      109
     ],
     "entryKey": "weapon_skill_2_adv",
     "bundle": "common",
@@ -115,7 +113,9 @@
     "name": "回旋爆弹",
     "sourceWeaponId": 1009,
     "requiredOptionIds": [
-      105
+      108,
+      103,
+      109
     ],
     "entryKey": "weapon_skill_9_adv",
     "bundle": "common",
