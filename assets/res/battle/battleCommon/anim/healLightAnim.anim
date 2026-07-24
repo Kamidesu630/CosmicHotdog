@@ -9,9 +9,9 @@
     "_native": "",
     "sample": 60,
     "speed": 0.4,
-    "wrapMode": 1,
+    "wrapMode": 36,
     "enableTrsBlending": false,
-    "_duration": 0.4,
+    "_duration": 0.4166666666666667,
     "_hash": 500763545,
     "_tracks": [
       {
@@ -91,9 +91,11 @@
       0.3333333333333333,
       0.35,
       0.36666666666666664,
-      0.38333333333333336
+      0.38333333333333336,
+      0.4
     ],
     "_values": [
+      null,
       {
         "__uuid__": "5dfb2187-4a15-4196-a502-dd04188e345f@f9941",
         "__expectedType__": "cc.SpriteFrame"

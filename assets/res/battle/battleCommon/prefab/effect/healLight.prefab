@@ -22,7 +22,7 @@
         "__id__": 2
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 8
@@ -277,6 +277,7 @@
       "__id__": 0
     },
     "fileId": "3e3w5ZuC1E4a4X4wCB6J/H",
+    "instance": null,
     "targetOverrides": null
   }
 ]
