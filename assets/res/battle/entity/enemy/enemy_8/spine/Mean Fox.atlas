@@ -1,0 +1,55 @@
+
+Mean Fox.png
+size: 133,133
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1
+  rotate: false
+  xy: 2, 13
+  size: 34, 48
+  orig: 34, 48
+  offset: 0, 0
+  index: -1
+2
+  rotate: false
+  xy: 38, 7
+  size: 21, 25
+  orig: 21, 25
+  offset: 0, 0
+  index: -1
+3
+  rotate: false
+  xy: 2, 63
+  size: 67, 68
+  orig: 67, 68
+  offset: 0, 0
+  index: -1
+4
+  rotate: false
+  xy: 71, 59
+  size: 60, 72
+  orig: 60, 77
+  offset: 0, 5
+  index: -1
+5
+  rotate: true
+  xy: 38, 34
+  size: 27, 28
+  orig: 27, 28
+  offset: 0, 0
+  index: -1
+6
+  rotate: false
+  xy: 61, 5
+  size: 19, 27
+  orig: 19, 27
+  offset: 0, 0
+  index: -1
+7
+  rotate: true
+  xy: 82, 25
+  size: 32, 34
+  orig: 32, 34
+  offset: 0, 0
+  index: -1
