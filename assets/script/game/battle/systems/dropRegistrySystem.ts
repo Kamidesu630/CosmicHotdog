@@ -232,11 +232,21 @@ export class DropRegistrySystem extends BaseWindow {
             void this.playExpHudPickupAndApply(runtime, heroNode);
             return;
         }
+        if (runtime.dropItem.isSpecialHealDrop) {
+            for (let i = 0; i < runtime.count; i++) {
+                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
+            }
+            runtime.dropItem.playSpecialHealPickupAnimation(() => {
+                runtime.dropItem.recycleSelf();
+            });
+            return;
+        }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this._heroWorldPosition);
         runtime.dropItem.playPickupAnimation(heroNode, () => {
             for (let i = 0; i < runtime.count; i++) {
                 app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
             }
+        }, () => {
             runtime.dropItem.recycleSelf();
         });
     }
