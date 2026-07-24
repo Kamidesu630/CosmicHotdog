@@ -22,7 +22,7 @@
         "__id__": 2
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 14
@@ -103,8 +103,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.2,
-      "y": 0.2,
+      "x": 0.3,
+      "y": 0.3,
       "z": 0.019
     },
     "_mobility": 0,
@@ -140,7 +140,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 1.8189894035458565e-12,
+      "x": -111.063,
       "y": 0,
       "z": 0
     },
@@ -153,8 +153,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 4.0588235294117645,
-      "y": 4.0588235294117645,
+      "x": 1,
+      "y": 1,
       "z": 4.105263157894736
     },
     "_mobility": 0,
@@ -220,7 +220,7 @@
     "_preview": false,
     "_fadeTime": 0.3,
     "_minSeg": 1,
-    "_stroke": 6,
+    "_stroke": 16,
     "_texture": {
       "__uuid__": "78249b8f-43f7-4519-9001-b41322e0637e@6c48a",
       "__expectedType__": "cc.Texture2D"
@@ -371,7 +371,7 @@
     "__prefab": {
       "__id__": 17
     },
-    "playOnLoad": false,
+    "playOnLoad": true,
     "_clips": [
       {
         "__uuid__": "8f365f7c-8eda-475b-a442-4bc55002e004",

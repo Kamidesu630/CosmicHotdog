@@ -87,7 +87,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 7.664,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -99,8 +99,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.5,
-      "y": 0.5,
+      "x": 1,
+      "y": 1,
       "z": 0.194
     },
     "_mobility": 0,
@@ -164,7 +164,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "13bdff92-96a9-4127-b7a4-f3b4acb9a676@f9941",
+      "__uuid__": "e1acdf1c-d159-4648-938c-75ecf51068a0@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
