@@ -317,7 +317,7 @@ export class EnemySpawnSystems extends BaseWindow {
                     const enemyNode = await this.spawnEnemy(
                         enemyState.enemySpawnRuntime.enemyId,
                         spawnPosition,
-                        enemyState.enemySpawnRuntime.baseMultiplier,
+                        activeWaveState.waveRuntime.baseMultiplier,
                     );
                     await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
                     enemyState.spawnedCount += 1;
@@ -612,7 +612,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 const enemyNode = await this.spawnEnemy(
                     enemySpawnRuntime.enemyId,
                     spawnPosition,
-                    enemySpawnRuntime.baseMultiplier,
+                    bossWaveRuntime.baseMultiplier,
                 );
                 await this.tryBlockByBossWave(bossWaveRuntime, enemyNode);
             }

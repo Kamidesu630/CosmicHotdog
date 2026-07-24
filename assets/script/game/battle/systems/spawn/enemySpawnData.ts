@@ -22,10 +22,10 @@ interface SpawnWaveRow {
     enemyId: number[];
     /** 对应怪物数量列表 */
     count: number[];
-    /** 对应怪物持续时间列表 */
-    duration: number[];
-    /** 对应怪物基础倍率列表 */
-    baseMultiplier: number[];
+    /** 本波怪物共享持续时间 */
+    duration: number;
+    /** 本波怪物共享基础倍率 */
+    baseMultiplier: number;
     /** 是否为 Boss 波次 */
     bossWave?: boolean;
     /** 是否需要清空前置敌人后才触发 */
@@ -38,10 +38,6 @@ export interface SpawnEnemyRuntime {
     enemyId: number;
     /** 本波该怪物总数量 */
     count: number;
-    /** 本波该怪物持续时间 */
-    duration: number;
-    /** 本波该怪物基础倍率 */
-    baseMultiplier: number;
     /** 单只怪物生成间隔 */
     spawnInterval: number;
 }
@@ -52,6 +48,10 @@ export interface SpawnWaveRuntime {
     wave: number;
     /** 开局后开始刷新的绝对时间 */
     startTime: number;
+    /** 本波怪物共享持续时间 */
+    duration: number;
+    /** 本波怪物共享基础倍率 */
+    baseMultiplier: number;
     /** 当前波次的全部怪物配置 */
     enemySpawnList: SpawnEnemyRuntime[];
     /** 当前波次怪物总量 */
@@ -203,25 +203,19 @@ export class EnemySpawnData {
 
         const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWaveData', waveKey, 'enemyId', true);
         const countList = this.parseRequiredIntegerArray(waveRow.count, 'spawnWaveData', waveKey, 'count', true);
-        const durationList = this.parseRequiredNumberArray(waveRow.duration, 'spawnWaveData', waveKey, 'duration', false);
-        const baseMultiplierList = this.parseRequiredNumberArray(waveRow.baseMultiplier, 'spawnWaveData', waveKey, 'baseMultiplier', true);
+        const duration = this.parseRequiredNumber(waveRow.duration, 'spawnWaveData', waveKey, 'duration', false);
+        const baseMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWaveData', waveKey, 'baseMultiplier', true);
         this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'count', countList.length);
-        this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'duration', durationList.length);
-        this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'baseMultiplier', baseMultiplierList.length);
 
         const enemySpawnList: SpawnEnemyRuntime[] = [];
         let totalCount = 0;
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
             const count = countList[i];
-            const duration = durationList[i];
-            const baseMultiplier = baseMultiplierList[i];
             const spawnInterval = count > 0 && duration > 0 ? duration / count : 0;
             enemySpawnList.push({
                 enemyId: enemyId,
                 count: count,
-                duration: duration,
-                baseMultiplier: baseMultiplier,
                 spawnInterval: spawnInterval,
             });
             totalCount += count;
@@ -230,6 +224,8 @@ export class EnemySpawnData {
         return {
             wave: wave,
             startTime: startTime,
+            duration: duration,
+            baseMultiplier: baseMultiplier,
             enemySpawnList: enemySpawnList,
             totalCount: totalCount,
             bossWave: waveRow.bossWave === true,
@@ -307,33 +303,22 @@ export class EnemySpawnData {
         return numberList;
     }
 
-    /** 解析必填数字数组 */
-    private parseRequiredNumberArray(
+    /** 解析必填数字配置 */
+    private parseRequiredNumber(
         rawValue: unknown,
         tableName: string,
         rowKey: string,
         fieldName: string,
         mustBePositive: boolean,
     ) {
-        if (!Array.isArray(rawValue)) {
-            throw new Error(`[EnemySpawnData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue)) {
+            throw new Error(`[EnemySpawnData] 配置字段不是有效数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
-        if (rawValue.length <= 0) {
-            throw new Error(`[EnemySpawnData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+        if (mustBePositive && numberValue <= 0) {
+            throw new Error(`[EnemySpawnData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${numberValue}`);
         }
-
-        const numberList: number[] = [];
-        for (let i = 0; i < rawValue.length; i++) {
-            const currentValue = Number(rawValue[i]);
-            if (!Number.isFinite(currentValue)) {
-                throw new Error(`[EnemySpawnData] 配置数组存在非法数字: table=${tableName}, row=${rowKey}, field=${fieldName}, index=${i}, value=${rawValue[i]}`);
-            }
-            if (mustBePositive && currentValue <= 0) {
-                throw new Error(`[EnemySpawnData] 配置数组项必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, index=${i}, value=${currentValue}`);
-            }
-            numberList.push(currentValue);
-        }
-        return numberList;
+        return numberValue;
     }
 
     /** 校验两个配置数组长度一致 */
