@@ -4,27 +4,22 @@
     "wave": 1,
     "startTime": 10,
     "pool": [
-      401,
       1099,
       503
     ],
     "poolType": [
-      "unit",
       "building",
       "item"
     ],
     "count": [
       1,
-      1,
       1
     ],
     "duration": [
-      10,
       1,
       1
     ],
     "poolDuration": [
-      0,
       30,
       0
     ]
@@ -34,24 +29,24 @@
     "wave": 2,
     "startTime": 30,
     "pool": [
-      401,
-      1099
+      1099,
+      503
     ],
     "poolType": [
-      "unit",
-      "building"
+      "building",
+      "item"
     ],
     "count": [
       1,
       1
     ],
     "duration": [
-      10,
+      1,
       1
     ],
     "poolDuration": [
-      0,
-      30
+      30,
+      0
     ]
   },
   "3": {
@@ -59,24 +54,24 @@
     "wave": 3,
     "startTime": 50,
     "pool": [
-      401,
-      1099
+      1099,
+      503
     ],
     "poolType": [
-      "unit",
-      "building"
+      "building",
+      "item"
     ],
     "count": [
       1,
       1
     ],
     "duration": [
-      10,
+      1,
       1
     ],
     "poolDuration": [
-      0,
-      30
+      30,
+      0
     ]
   },
   "4": {
@@ -84,10 +79,10 @@
     "wave": 4,
     "startTime": 70,
     "pool": [
-      401
+      503
     ],
     "poolType": [
-      "unit"
+      "item"
     ],
     "count": [
       1
@@ -104,10 +99,10 @@
     "wave": 5,
     "startTime": 90,
     "pool": [
-      401
+      503
     ],
     "poolType": [
-      "unit"
+      "item"
     ],
     "count": [
       1
@@ -124,10 +119,10 @@
     "wave": 6,
     "startTime": 110,
     "pool": [
-      401
+      503
     ],
     "poolType": [
-      "unit"
+      "item"
     ],
     "count": [
       1
@@ -144,10 +139,10 @@
     "wave": 7,
     "startTime": 130,
     "pool": [
-      401
+      503
     ],
     "poolType": [
-      "unit"
+      "item"
     ],
     "count": [
       1
@@ -164,10 +159,10 @@
     "wave": 8,
     "startTime": 150,
     "pool": [
-      401
+      503
     ],
     "poolType": [
-      "unit"
+      "item"
     ],
     "count": [
       1

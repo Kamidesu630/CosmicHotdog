@@ -460,12 +460,25 @@ export class MapInitSystems extends BaseWindow {
                         continue;
                     }
 
-                    /** 当前地图掉落单位ID列表 */
-                    const unitIdList = mapDropRow.pool;
-                    for (let j = 0; j < unitIdList.length; j++) {
+                    /** 当前地图掉落对象编号列表 */
+                    const spawnIdList = mapDropRow.pool;
+                    /** 当前地图掉落对象类型列表 */
+                    const spawnTypeList = mapDropRow.poolType;
+                    if (!Array.isArray(spawnIdList) || !Array.isArray(spawnTypeList)) {
+                        throw new Error(`[MapInitSystems] 地图掉落对象配置不是数组: mapDropId=${mapDropId}, wave=${mapDropRow.wave}`);
+                    }
+                    if (spawnIdList.length !== spawnTypeList.length) {
+                        throw new Error(`[MapInitSystems] 地图掉落对象配置长度不一致: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, pool=${spawnIdList.length}, poolType=${spawnTypeList.length}`);
+                    }
+                    for (let j = 0; j < spawnIdList.length; j++) {
                         /** 当前对象ID */
-                        const spawnId = Number(unitIdList[j]);
-                        if (spawnId >= 1000) {
+                        const spawnId = Number(spawnIdList[j]);
+                        /** 当前对象类型 */
+                        const spawnType = spawnTypeList[j];
+                        if (spawnType === 'item') {
+                            continue;
+                        }
+                        if (spawnType === 'building') {
                             /** 当前建筑配置 */
                             const buildingData = buildingTable[String(spawnId)];
                             if (!buildingData) {
@@ -480,6 +493,10 @@ export class MapInitSystems extends BaseWindow {
                                 20,
                             );
                             continue;
+                        }
+
+                        if (spawnType !== 'unit') {
+                            throw new Error(`[MapInitSystems] 地图掉落对象类型非法: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, index=${j}, poolType=${spawnType}`);
                         }
 
                         /** 当前单位配置 */
