@@ -19,27 +19,34 @@ interface MapDropRow {
     wave: number;
     /** 开局后开始刷新的绝对时间 */
     startTime: number;
-    /** 单位编号列表 */
+    /** 生成对象编号列表 */
     pool: number[];
-    /** 对应单位数量列表 */
+    /** 生成对象类型列表 */
+    poolType: string[];
+    /** 对应生成对象数量列表 */
     count: number[];
-    /** 对应单位持续生成时间列表 */
+    /** 对应生成对象持续生成时间列表 */
     duration: number[];
-    /** 对应单个单位存活时间列表 */
+    /** 对应单个生成对象存活时间列表 */
     poolDuration: number[];
 }
 
-/** 单种地图掉落运行时数据 */
-export interface MapDropUnitRuntime {
-    /** 单位编号 */
-    unitId: number;
+/** 地图掉落生成对象类型 */
+export type MapDropSpawnType = 'unit' | 'building' | 'item';
+
+/** 单种地图掉落生成运行时数据 */
+export interface MapDropSpawnRuntime {
+    /** 生成对象编号 */
+    spawnId: number;
+    /** 生成对象类型 */
+    spawnType: MapDropSpawnType;
     /** 总数量 */
     count: number;
     /** 持续生成时长 */
     duration: number;
-    /** 单个单位存活时长 */
+    /** 单个生成对象存活时长，0 表示永不自动回收 */
     poolDuration: number;
-    /** 单只单位生成间隔 */
+    /** 单个生成对象生成间隔 */
     spawnInterval: number;
 }
 
@@ -49,9 +56,9 @@ export interface MapDropWaveRuntime {
     wave: number;
     /** 开局后开始刷新的绝对时间 */
     startTime: number;
-    /** 当前波次全部掉落单位配置 */
-    unitSpawnList: MapDropUnitRuntime[];
-    /** 当前波次单位总量 */
+    /** 当前波次全部掉落生成配置 */
+    spawnList: MapDropSpawnRuntime[];
+    /** 当前波次生成对象总量 */
     totalCount: number;
 }
 
@@ -59,6 +66,8 @@ export interface MapDropWaveRuntime {
 export interface MapDropWarmupSummary {
     /** 本地图会出现的单位编号列表 */
     unitIdList: number[];
+    /** 本地图会出现的建筑编号列表 */
+    buildingIdList: number[];
     /** 每种单位的建议预热上限 */
     maxCountByUnitId: Map<number, number>;
 }
@@ -131,6 +140,7 @@ export class MapDropData {
             waveMap: new Map(),
             warmupSummary: {
                 unitIdList: [],
+                buildingIdList: [],
                 maxCountByUnitId: new Map(),
             },
         };
@@ -170,18 +180,26 @@ export class MapDropData {
             throw new Error(`[MapDropData] 波次开始时间非法: row=${rowKey}, startTime=${row.startTime}`);
         }
 
-        const unitIdList = this.parseRequiredIntegerArray(row.pool, 'mapDropData', rowKey, 'pool', true);
+        /** 生成对象编号列表 */
+        const spawnIdList = this.parseRequiredIntegerArray(row.pool, 'mapDropData', rowKey, 'pool', true);
+        /** 生成对象类型列表 */
+        const spawnTypeList = this.parseRequiredSpawnTypeArray(row.poolType, rowKey);
         const countList = this.parseRequiredIntegerArray(row.count, 'mapDropData', rowKey, 'count', true);
         const durationList = this.parseRequiredNumberArray(row.duration, 'mapDropData', rowKey, 'duration', false);
         const poolDurationList = this.parseRequiredNumberArray(row.poolDuration, 'mapDropData', rowKey, 'poolDuration', false);
-        this.assertSameArrayLength(rowKey, 'pool', unitIdList.length, 'count', countList.length);
-        this.assertSameArrayLength(rowKey, 'pool', unitIdList.length, 'duration', durationList.length);
-        this.assertSameArrayLength(rowKey, 'pool', unitIdList.length, 'poolDuration', poolDurationList.length);
+        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'poolType', spawnTypeList.length);
+        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'count', countList.length);
+        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'duration', durationList.length);
+        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'poolDuration', poolDurationList.length);
 
-        const unitSpawnList: MapDropUnitRuntime[] = [];
+        /** 当前波次生成对象列表 */
+        const spawnList: MapDropSpawnRuntime[] = [];
         let totalCount = 0;
-        for (let i = 0; i < unitIdList.length; i++) {
-            const unitId = unitIdList[i];
+        for (let i = 0; i < spawnIdList.length; i++) {
+            /** 当前生成对象编号 */
+            const spawnId = spawnIdList[i];
+            /** 当前生成对象类型 */
+            const spawnType = spawnTypeList[i];
             const count = countList[i];
             const duration = durationList[i];
             const poolDuration = poolDurationList[i];
@@ -191,8 +209,9 @@ export class MapDropData {
                     spawnInterval = duration / count;
                 }
             }
-            unitSpawnList.push({
-                unitId: unitId,
+            spawnList.push({
+                spawnId: spawnId,
+                spawnType: spawnType,
                 count: count,
                 duration: duration,
                 poolDuration: poolDuration,
@@ -204,7 +223,7 @@ export class MapDropData {
         return {
             wave: wave,
             startTime: startTime,
-            unitSpawnList: unitSpawnList,
+            spawnList: spawnList,
             totalCount: totalCount,
         };
     }
@@ -212,21 +231,30 @@ export class MapDropData {
     /** 构建对象池预热统计 */
     private buildWarmupSummary(stageRuntime: MapDropStageRuntime) {
         const unitIdSet: Set<number> = new Set();
+        /** 建筑编号去重集合 */
+        const buildingIdSet: Set<number> = new Set();
         const maxCountByUnitId: Map<number, number> = new Map();
 
         for (let i = 0; i < stageRuntime.waveList.length; i++) {
             const waveRuntime = stageRuntime.waveList[i];
-            for (let j = 0; j < waveRuntime.unitSpawnList.length; j++) {
-                const unitRuntime = waveRuntime.unitSpawnList[j];
-                unitIdSet.add(unitRuntime.unitId);
-                const oldMaxCount = maxCountByUnitId.get(unitRuntime.unitId);
-                if (oldMaxCount === undefined || unitRuntime.count > oldMaxCount) {
-                    maxCountByUnitId.set(unitRuntime.unitId, unitRuntime.count);
+            for (let j = 0; j < waveRuntime.spawnList.length; j++) {
+                const spawnRuntime = waveRuntime.spawnList[j];
+                if (spawnRuntime.spawnType !== 'unit') {
+                    if (spawnRuntime.spawnType === 'building') {
+                        buildingIdSet.add(spawnRuntime.spawnId);
+                    }
+                    continue;
+                }
+                unitIdSet.add(spawnRuntime.spawnId);
+                const oldMaxCount = maxCountByUnitId.get(spawnRuntime.spawnId);
+                if (oldMaxCount === undefined || spawnRuntime.count > oldMaxCount) {
+                    maxCountByUnitId.set(spawnRuntime.spawnId, spawnRuntime.count);
                 }
             }
         }
 
         stageRuntime.warmupSummary.unitIdList = Array.from(unitIdSet.values()).sort(this.sortNumber);
+        stageRuntime.warmupSummary.buildingIdList = Array.from(buildingIdSet.values()).sort(this.sortNumber);
         stageRuntime.warmupSummary.maxCountByUnitId = maxCountByUnitId;
     }
 
@@ -305,6 +333,26 @@ export class MapDropData {
         return numberList;
     }
 
+    /** 解析必填生成对象类型数组 */
+    private parseRequiredSpawnTypeArray(rawValue: unknown, rowKey: string) {
+        if (!Array.isArray(rawValue)) {
+            throw new Error(`[MapDropData] 配置字段不是数组: table=mapDropData, row=${rowKey}, field=poolType, value=${rawValue}`);
+        }
+        if (rawValue.length <= 0) {
+            throw new Error(`[MapDropData] 配置数组不能为空: table=mapDropData, row=${rowKey}, field=poolType`);
+        }
+
+        const spawnTypeList: MapDropSpawnType[] = [];
+        for (let i = 0; i < rawValue.length; i++) {
+            const spawnType = rawValue[i];
+            if (spawnType !== 'unit' && spawnType !== 'building' && spawnType !== 'item') {
+                throw new Error(`[MapDropData] 生成对象类型非法: table=mapDropData, row=${rowKey}, field=poolType, index=${i}, value=${spawnType}`);
+            }
+            spawnTypeList.push(spawnType);
+        }
+        return spawnTypeList;
+    }
+
     /** 校验两个配置数组长度一致 */
     private assertSameArrayLength(
         rowKey: string,
@@ -343,5 +391,13 @@ export class MapDropData {
             return new Map<number, number>();
         }
         return this._currentStageRuntime.warmupSummary.maxCountByUnitId;
+    }
+
+    /** 获取当前地图涉及的建筑编号列表 */
+    public getCurrentStageBuildingIdList() {
+        if (!this._currentStageRuntime) {
+            return [];
+        }
+        return this._currentStageRuntime.warmupSummary.buildingIdList;
     }
 }

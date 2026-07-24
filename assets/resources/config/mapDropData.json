@@ -5,19 +5,28 @@
     "startTime": 10,
     "pool": [
       401,
-      1099
+      1099,
+      503
+    ],
+    "poolType": [
+      "unit",
+      "building",
+      "item"
     ],
     "count": [
+      1,
       1,
       1
     ],
     "duration": [
       10,
+      1,
       1
     ],
     "poolDuration": [
       0,
-      30
+      30,
+      0
     ]
   },
   "2": {
@@ -27,6 +36,10 @@
     "pool": [
       401,
       1099
+    ],
+    "poolType": [
+      "unit",
+      "building"
     ],
     "count": [
       1,
@@ -49,6 +62,10 @@
       401,
       1099
     ],
+    "poolType": [
+      "unit",
+      "building"
+    ],
     "count": [
       1,
       1
@@ -69,6 +86,9 @@
     "pool": [
       401
     ],
+    "poolType": [
+      "unit"
+    ],
     "count": [
       1
     ],
@@ -85,6 +105,9 @@
     "startTime": 90,
     "pool": [
       401
+    ],
+    "poolType": [
+      "unit"
     ],
     "count": [
       1
@@ -103,6 +126,9 @@
     "pool": [
       401
     ],
+    "poolType": [
+      "unit"
+    ],
     "count": [
       1
     ],
@@ -120,6 +146,9 @@
     "pool": [
       401
     ],
+    "poolType": [
+      "unit"
+    ],
     "count": [
       1
     ],
@@ -136,6 +165,9 @@
     "startTime": 150,
     "pool": [
       401
+    ],
+    "poolType": [
+      "unit"
     ],
     "count": [
       1

@@ -6,7 +6,7 @@ import { EntryRuntime } from '../../cfg/entryRuntimeData';
 import { ItemRuntime } from '../../cfg/itemRuntimeData';
 import { WeaponEntryRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
-import { DROP_ITEM_POOL_KEY, DropItemInitData } from '../battle/common/dropItem';
+import { DropItemInitData, getDropItemPoolKey } from '../battle/common/dropItem';
 import { HeroStats } from '../entity/hero/heroStats';
 
 const { ccclass } = _decorator;
@@ -262,10 +262,13 @@ export class GmWindow extends BaseWindow {
                 targetWorldPosition: targetWorldPosition,
                 spawnDelaySec: i * 0.03,
                 experienceMultiplier: 1,
+                autoRecycleDelaySec: 10,
             };
+            /** 当前掉落物运行时数据 */
+            const itemRuntime = app.itemRuntimeData.getItemRuntime(initData.itemId);
             spawnTaskList.push(
                 app.objectPoolManager.spawnAndInit(
-                    DROP_ITEM_POOL_KEY,
+                    getDropItemPoolKey(itemRuntime),
                     initData,
                     app.combatData.worldRoot.entityRoot,
                     heroWorldPosition,

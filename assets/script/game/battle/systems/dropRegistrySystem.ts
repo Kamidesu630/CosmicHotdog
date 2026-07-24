@@ -20,6 +20,8 @@ export interface DropRuntime {
     count: number;
     /** 经验拾取倍率 */
     experienceMultiplier: number;
+    /** 自动回收时长，0 表示永不自动回收 */
+    autoRecycleDelaySec: number;
     /** 掉落节点 */
     node: Node;
     /** 掉落脚本 */
@@ -48,9 +50,6 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 超时待回收掉落缓存 */
     private _expiredDropList: DropRuntime[] = [];
-
-    /** 掉落物自动回收时长 */
-    private _dropAutoRecycleDelaySec: number = 10;
 
     /** HUD 代理拾取起点本地坐标缓存 */
     private _hudPickupStartLocalPosition: Vec3 = new Vec3();
@@ -124,6 +123,7 @@ export class DropRegistrySystem extends BaseWindow {
             itemId: itemId,
             count: count,
             experienceMultiplier: dropItem.experienceMultiplier,
+            autoRecycleDelaySec: dropItem.autoRecycleDelaySec,
             node: node,
             dropItem: dropItem,
             worldPosition: worldPosition,
@@ -248,7 +248,7 @@ export class DropRegistrySystem extends BaseWindow {
         const runtimeIterator = this._dropMap.values();
         for (const runtime of runtimeIterator) {
             runtime.elapsedLifetime += dt;
-            if (runtime.elapsedLifetime < this._dropAutoRecycleDelaySec) {
+            if (runtime.autoRecycleDelaySec <= 0 || runtime.elapsedLifetime < runtime.autoRecycleDelaySec) {
                 continue;
             }
 

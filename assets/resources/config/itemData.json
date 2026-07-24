@@ -40,6 +40,8 @@
     "name": "生命值恢复",
     "bundle": "common",
     "itemPath": "item/icon_common_item_heal",
+    "specialBundle": "battleCommon",
+    "specialPath": "prefab/item/dropHeal",
     "itemType": "heal",
     "effectId": [
       5

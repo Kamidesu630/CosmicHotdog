@@ -13,6 +13,10 @@ interface ItemRow {
     bundle: string;
     /** 物品图片路径 */
     itemPath: string;
+    /** 特殊掉落预制体所属分包，仅特殊掉落物填写 */
+    specialBundle?: string;
+    /** 特殊掉落预制体路径，仅特殊掉落物填写 */
+    specialPath?: string;
     /** 物品类型 */
     itemType: string;
     /** 效果编号，支持单值或数组 */
@@ -51,6 +55,12 @@ export interface ItemRuntime {
     icon: string;
     /** 物品图片路径 */
     itemPath: string;
+    /** 是否使用特殊掉落预制体 */
+    isSpecialDrop: boolean;
+    /** 特殊掉落预制体所属分包，普通掉落物为 null */
+    specialBundle: string | null;
+    /** 特殊掉落预制体路径，普通掉落物为 null */
+    specialPath: string | null;
     /** 物品类型 */
     itemType: string;
     /** 效果编号列表 */
@@ -247,6 +257,8 @@ export class ItemRuntimeData {
             const itemRow = itemTable[itemRowKey];
             /** 物品编号 */
             const itemId = this.parseConfigKeyId('itemData', itemRowKey, 'itemId');
+            /** 特殊掉落预制体配置 */
+            const specialDropConfig = this.readSpecialDropConfig(itemRow, itemRowKey);
             /** 效果编号列表 */
             const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'itemData', itemRowKey);
             /** 效果数值列表 */
@@ -285,6 +297,9 @@ export class ItemRuntimeData {
                 bundle: String(itemRow.bundle),
                 icon: String(itemRow.itemPath),
                 itemPath: String(itemRow.itemPath),
+                isSpecialDrop: specialDropConfig.isSpecialDrop,
+                specialBundle: specialDropConfig.specialBundle,
+                specialPath: specialDropConfig.specialPath,
                 itemType: String(itemRow.itemType),
                 effectIdList: effectIdList,
                 effectValueList: effectValueList,
@@ -296,6 +311,40 @@ export class ItemRuntimeData {
             });
         }
         return itemRuntimeMap;
+    }
+
+    /** 读取并校验特殊掉落预制体配置 */
+    private readSpecialDropConfig(itemRow: ItemRow, itemRowKey: string) {
+        /** 是否配置特殊分包字段 */
+        const hasSpecialBundle = Object.prototype.hasOwnProperty.call(itemRow, 'specialBundle');
+        /** 是否配置特殊路径字段 */
+        const hasSpecialPath = Object.prototype.hasOwnProperty.call(itemRow, 'specialPath');
+        if (hasSpecialBundle !== hasSpecialPath) {
+            throw new Error(`[ItemRuntimeData] 特殊掉落预制体配置不完整: table=itemData, row=${itemRowKey}`);
+        }
+        if (!hasSpecialBundle) {
+            return {
+                isSpecialDrop: false,
+                specialBundle: null,
+                specialPath: null,
+            };
+        }
+
+        /** 特殊掉落预制体分包 */
+        const specialBundle = itemRow.specialBundle;
+        /** 特殊掉落预制体路径 */
+        const specialPath = itemRow.specialPath;
+        if (typeof specialBundle !== 'string' || specialBundle.trim().length <= 0) {
+            throw new Error(`[ItemRuntimeData] 特殊掉落预制体分包非法: table=itemData, row=${itemRowKey}`);
+        }
+        if (typeof specialPath !== 'string' || specialPath.trim().length <= 0) {
+            throw new Error(`[ItemRuntimeData] 特殊掉落预制体路径非法: table=itemData, row=${itemRowKey}`);
+        }
+        return {
+            isSpecialDrop: true,
+            specialBundle: specialBundle.trim(),
+            specialPath: specialPath.trim(),
+        };
     }
 
     /** 预加载全部物品图片资源 */

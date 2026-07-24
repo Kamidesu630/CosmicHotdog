@@ -10,16 +10,14 @@ import {
     type BuildingInitParams,
     type BuildingMapDropLifeController,
 } from '../../../entity/building/buildingController';
-import { MapDropData, MapDropStageRuntime, MapDropUnitRuntime, MapDropWaveRuntime } from './mapDropData';
+import { MapDropData, MapDropSpawnRuntime, MapDropStageRuntime, MapDropWaveRuntime } from './mapDropData';
+import { DropItemInitData, getDropItemPoolKey } from '../../common/dropItem';
 const { ccclass } = _decorator;
 
-/** 建筑编号起始值 */
-const BUILDING_ID_MIN = 1000;
-
 /** 激活中的单种地图掉落生成状态 */
-interface ActiveMapDropUnitState {
-    /** 掉落单位运行时配置 */
-    unitSpawnRuntime: MapDropUnitRuntime;
+interface ActiveMapDropSpawnState {
+    /** 掉落生成运行时配置 */
+    spawnRuntime: MapDropSpawnRuntime;
     /** 已生成数量 */
     spawnedCount: number;
     /** 下次生成时间 */
@@ -30,12 +28,12 @@ interface ActiveMapDropUnitState {
 interface ActiveMapDropWaveState {
     /** 波次运行时配置 */
     waveRuntime: MapDropWaveRuntime;
-    /** 当前波次各单位生成状态 */
-    unitStateList: ActiveMapDropUnitState[];
+    /** 当前波次各对象生成状态 */
+    spawnStateList: ActiveMapDropSpawnState[];
 }
 
 /** 存活中的地图掉落实例 */
-interface ActiveMapDropUnitLife {
+interface ActiveMapDropRuntimeLife {
     /** 当前实例节点 */
     node: Node;
     /** 到期时间 */
@@ -68,7 +66,7 @@ export class MapDropSystems extends BaseWindow {
     private activeWaveStateList: ActiveMapDropWaveState[] = [];
 
     /** 存活中的地图掉落实例列表 */
-    private activeUnitLifeList: ActiveMapDropUnitLife[] = [];
+    private activeRuntimeLifeList: ActiveMapDropRuntimeLife[] = [];
 
     /** 是否已完成初始化 */
     private isReady: boolean = false;
@@ -154,23 +152,16 @@ export class MapDropSystems extends BaseWindow {
         this.isReady = true;
     }
 
-    /** 预加载地图掉落单位对象池 */
+    /** 预加载地图掉落对象资源 */
     private async loadObjectPool() {
         const spawnIdList = this.mapDropData.getCurrentStageUnitIdList();
+        /** 当前地图建筑编号列表 */
+        const buildingIdList = this.mapDropData.getCurrentStageBuildingIdList();
         const warmupCountMap = this.mapDropData.getCurrentStageWarmupCountByUnitId();
         const loadTaskList: Promise<void>[] = [];
 
         for (let i = 0; i < spawnIdList.length; i++) {
             const spawnId = spawnIdList[i];
-            if (this.isBuildingSpawnId(spawnId)) {
-                const buildingData = this._buildingAllData[String(spawnId)];
-                if (!buildingData) {
-                    throw new Error(`[MapDropSystems] 地图掉落关联建筑不存在: buildingId=${spawnId}`);
-                }
-                loadTaskList.push(app.loadResMgr.loadBundle(String(buildingData.bundle)).then(() => undefined));
-                continue;
-            }
-
             const unitData = this._unitAllData[String(spawnId)];
             if (!unitData) {
                 throw new Error(`[MapDropSystems] 地图掉落关联单位不存在: unitId=${spawnId}`);
@@ -193,6 +184,17 @@ export class MapDropSystems extends BaseWindow {
             );
         }
 
+        for (let i = 0; i < buildingIdList.length; i++) {
+            /** 当前建筑编号 */
+            const buildingId = buildingIdList[i];
+            /** 当前建筑配置 */
+            const buildingData = this._buildingAllData[String(buildingId)];
+            if (!buildingData) {
+                throw new Error(`[MapDropSystems] 地图掉落关联建筑不存在: buildingId=${buildingId}`);
+            }
+            loadTaskList.push(app.loadResMgr.loadBundle(String(buildingData.bundle)).then(() => undefined));
+        }
+
         await Promise.all(loadTaskList);
     }
 
@@ -201,7 +203,7 @@ export class MapDropSystems extends BaseWindow {
         this.elapsedBattleTime = 0;
         this.nextWaveIndex = 0;
         this.activeWaveStateList = [];
-        this.activeUnitLifeList = [];
+        this.activeRuntimeLifeList = [];
         this.isFinished = false;
         this.isProcessingSpawn = false;
     }
@@ -241,18 +243,18 @@ export class MapDropSystems extends BaseWindow {
 
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: MapDropWaveRuntime) {
-        const unitStateList: ActiveMapDropUnitState[] = [];
-        for (let i = 0; i < waveRuntime.unitSpawnList.length; i++) {
-            const unitSpawnRuntime = waveRuntime.unitSpawnList[i];
-            unitStateList.push({
-                unitSpawnRuntime: unitSpawnRuntime,
+        const spawnStateList: ActiveMapDropSpawnState[] = [];
+        for (let i = 0; i < waveRuntime.spawnList.length; i++) {
+            const spawnRuntime = waveRuntime.spawnList[i];
+            spawnStateList.push({
+                spawnRuntime: spawnRuntime,
                 spawnedCount: 0,
                 nextSpawnTime: waveRuntime.startTime,
             });
         }
         return {
             waveRuntime: waveRuntime,
-            unitStateList: unitStateList,
+            spawnStateList: spawnStateList,
         };
     }
 
@@ -282,27 +284,27 @@ export class MapDropSystems extends BaseWindow {
 
     /** 处理单个波次 */
     private async processSingleWave(activeWaveState: ActiveMapDropWaveState) {
-        for (let i = 0; i < activeWaveState.unitStateList.length; i++) {
-            const unitState = activeWaveState.unitStateList[i];
+        for (let i = 0; i < activeWaveState.spawnStateList.length; i++) {
+            const spawnState = activeWaveState.spawnStateList[i];
             while (true) {
-                if (unitState.spawnedCount >= unitState.unitSpawnRuntime.count) {
+                if (spawnState.spawnedCount >= spawnState.spawnRuntime.count) {
                     break;
                 }
-                if (unitState.nextSpawnTime > this.elapsedBattleTime) {
+                if (spawnState.nextSpawnTime > this.elapsedBattleTime) {
                     break;
                 }
                 await this.waitUntilGameResumed();
-                const spawnPosition = this.findRandomSpawnWorldPosition(unitState.unitSpawnRuntime.unitId);
+                const spawnPosition = this.findRandomSpawnWorldPosition(spawnState.spawnRuntime);
                 if (spawnPosition === null) {
                     return;
                 }
 
-                await this.spawnMapDropUnit(unitState.unitSpawnRuntime, spawnPosition);
-                unitState.spawnedCount += 1;
-                unitState.nextSpawnTime = this.buildNextSpawnTime(
+                await this.spawnMapDropRuntime(spawnState.spawnRuntime, spawnPosition);
+                spawnState.spawnedCount += 1;
+                spawnState.nextSpawnTime = this.buildNextSpawnTime(
                     activeWaveState.waveRuntime,
-                    unitState.unitSpawnRuntime,
-                    unitState.spawnedCount,
+                    spawnState.spawnRuntime,
+                    spawnState.spawnedCount,
                 );
             }
         }
@@ -310,9 +312,9 @@ export class MapDropSystems extends BaseWindow {
 
     /** 判断当前波次是否已经生成完成 */
     private isWaveFinished(activeWaveState: ActiveMapDropWaveState) {
-        for (let i = 0; i < activeWaveState.unitStateList.length; i++) {
-            const unitState = activeWaveState.unitStateList[i];
-            if (unitState.spawnedCount < unitState.unitSpawnRuntime.count) {
+        for (let i = 0; i < activeWaveState.spawnStateList.length; i++) {
+            const spawnState = activeWaveState.spawnStateList[i];
+            if (spawnState.spawnedCount < spawnState.spawnRuntime.count) {
                 return false;
             }
         }
@@ -322,20 +324,20 @@ export class MapDropSystems extends BaseWindow {
     /** 计算下一次生成时间 */
     private buildNextSpawnTime(
         waveRuntime: MapDropWaveRuntime,
-        unitSpawnRuntime: MapDropUnitRuntime,
+        spawnRuntime: MapDropSpawnRuntime,
         spawnedCount: number,
     ) {
-        if (unitSpawnRuntime.spawnInterval <= 0) {
+        if (spawnRuntime.spawnInterval <= 0) {
             return waveRuntime.startTime;
         }
-        return waveRuntime.startTime + unitSpawnRuntime.spawnInterval * spawnedCount;
+        return waveRuntime.startTime + spawnRuntime.spawnInterval * spawnedCount;
     }
 
     /** 全图随机查找一个可生成世界坐标 */
-    private findRandomSpawnWorldPosition(spawnId: number) {
+    private findRandomSpawnWorldPosition(spawnRuntime: MapDropSpawnRuntime) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         const gridInfo = pathfindingSystems.getGridInfo();
-        const spawnRadius = this.resolveSpawnRadius(spawnId);
+        const spawnRadius = this.resolveSpawnRadius(spawnRuntime);
 
         const halfWidth = gridInfo.mapWidth * 0.5;
         const halfHeight = gridInfo.mapHeight * 0.5;
@@ -353,39 +355,66 @@ export class MapDropSystems extends BaseWindow {
         return null;
     }
 
-    /** 生成单个地图掉落单位 */
-    private async spawnMapDropUnit(unitSpawnRuntime: MapDropUnitRuntime, spawnWorldPosition: Vec3) {
-        const unitNode = await this.spawnMapDropNode(unitSpawnRuntime.unitId, spawnWorldPosition);
-        unitNode.setWorldPosition(spawnWorldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
-
-        if (!this.isBuildingSpawnId(unitSpawnRuntime.unitId)) {
-            const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(unitNode);
-            if (unitRuntime === null) {
-                throw new Error(`[MapDropSystems] 地图掉落对象注册失败: spawnId=${unitSpawnRuntime.unitId}`);
-            }
-        }
-
-        if (unitSpawnRuntime.poolDuration <= 0) {
+    /** 生成单个地图掉落对象 */
+    private async spawnMapDropRuntime(spawnRuntime: MapDropSpawnRuntime, spawnWorldPosition: Vec3) {
+        if (spawnRuntime.spawnType === 'item') {
+            await this.spawnMapDropItem(spawnRuntime, spawnWorldPosition);
             return;
         }
 
-        this.activeUnitLifeList.push({
+        const unitNode = await this.spawnMapDropNode(spawnRuntime, spawnWorldPosition);
+        unitNode.setWorldPosition(spawnWorldPosition);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+
+        if (spawnRuntime.spawnType === 'unit') {
+            const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(unitNode);
+            if (unitRuntime === null) {
+                throw new Error(`[MapDropSystems] 地图掉落对象注册失败: spawnId=${spawnRuntime.spawnId}`);
+            }
+        }
+
+        if (spawnRuntime.poolDuration <= 0) {
+            return;
+        }
+
+        this.activeRuntimeLifeList.push({
             node: unitNode,
-            expireTime: this.elapsedBattleTime + unitSpawnRuntime.poolDuration,
+            expireTime: this.elapsedBattleTime + spawnRuntime.poolDuration,
             isRecyclePaused: false,
         });
     }
 
     /** 生成地图掉落对象 */
     private async spawnMapDropNode(
-        spawnId: number,
+        spawnRuntime: MapDropSpawnRuntime,
         spawnWorldPosition: Vec3,
     ) {
-        if (this.isBuildingSpawnId(spawnId)) {
-            return await this.spawnMapDropBuildingNode(spawnId, spawnWorldPosition);
+        if (spawnRuntime.spawnType === 'building') {
+            return await this.spawnMapDropBuildingNode(spawnRuntime.spawnId, spawnWorldPosition);
         }
-        return await this.getMapDropUnitNode(spawnId, spawnWorldPosition);
+        return await this.getMapDropUnitNode(spawnRuntime.spawnId, spawnWorldPosition);
+    }
+
+    /** 生成地图掉落物品 */
+    private async spawnMapDropItem(spawnRuntime: MapDropSpawnRuntime, spawnWorldPosition: Vec3) {
+        /** 当前物品运行时数据 */
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(spawnRuntime.spawnId);
+        /** 当前物品掉落初始化参数 */
+        const initData: DropItemInitData = {
+            itemId: itemRuntime.itemId,
+            count: 1,
+            spawnWorldPosition: spawnWorldPosition.clone(),
+            targetWorldPosition: spawnWorldPosition.clone(),
+            spawnDelaySec: 0,
+            experienceMultiplier: 1,
+            autoRecycleDelaySec: spawnRuntime.poolDuration,
+        };
+        await app.objectPoolManager.spawnAndInit(
+            getDropItemPoolKey(itemRuntime),
+            initData,
+            app.combatData.worldRoot.entityRoot,
+            spawnWorldPosition,
+        );
     }
 
     /** 取出地图掉落单位对象 */
@@ -441,10 +470,10 @@ export class MapDropSystems extends BaseWindow {
         return buildingNode;
     }
 
-    /** 回收到期单位 */
+    /** 回收到期地图掉落实例 */
     private recycleExpiredUnits() {
-        for (let i = this.activeUnitLifeList.length - 1; i >= 0; i--) {
-            const unitLife = this.activeUnitLifeList[i];
+        for (let i = this.activeRuntimeLifeList.length - 1; i >= 0; i--) {
+            const unitLife = this.activeRuntimeLifeList[i];
             if (unitLife.isRecyclePaused) {
                 continue;
             }
@@ -452,30 +481,25 @@ export class MapDropSystems extends BaseWindow {
                 continue;
             }
 
-            this.activeUnitLifeList.splice(i, 1);
+            this.activeRuntimeLifeList.splice(i, 1);
             this.recycleMapDropRuntimeByNode(unitLife.node);
         }
     }
 
-    /** 判断是否为建筑生成编号 */
-    private isBuildingSpawnId(spawnId: number) {
-        return spawnId >= BUILDING_ID_MIN;
-    }
-
     /** 解析生成对象体积半径 */
-    private resolveSpawnRadius(spawnId: number) {
-        if (this.isBuildingSpawnId(spawnId)) {
+    private resolveSpawnRadius(spawnRuntime: MapDropSpawnRuntime) {
+        if (spawnRuntime.spawnType !== 'unit') {
             return 0;
         }
 
-        const unitData = this._unitAllData[String(spawnId)];
+        const unitData = this._unitAllData[String(spawnRuntime.spawnId)];
         if (!unitData) {
-            throw new Error(`[MapDropSystems] 生成单位不存在: unitId=${spawnId}`);
+            throw new Error(`[MapDropSystems] 生成单位不存在: unitId=${spawnRuntime.spawnId}`);
         }
 
         const unitSize = Number(unitData.size);
         if (!Number.isFinite(unitSize)) {
-            throw new Error(`[MapDropSystems] 单位尺寸非法: unitId=${spawnId}, size=${unitData.size}`);
+            throw new Error(`[MapDropSystems] 单位尺寸非法: unitId=${spawnRuntime.spawnId}, size=${unitData.size}`);
         }
         return unitSize;
     }
@@ -534,8 +558,8 @@ export class MapDropSystems extends BaseWindow {
 
     /** 按节点查找存活实例 */
     private findActiveUnitLifeByNode(targetNode: Node) {
-        for (let i = 0; i < this.activeUnitLifeList.length; i++) {
-            const unitLife = this.activeUnitLifeList[i];
+        for (let i = 0; i < this.activeRuntimeLifeList.length; i++) {
+            const unitLife = this.activeRuntimeLifeList[i];
             if (unitLife.node !== targetNode) {
                 continue;
             }
@@ -546,11 +570,11 @@ export class MapDropSystems extends BaseWindow {
 
     /** 按节点移除存活实例记录 */
     private removeActiveUnitLifeByNode(targetNode: Node) {
-        for (let i = this.activeUnitLifeList.length - 1; i >= 0; i--) {
-            if (this.activeUnitLifeList[i].node !== targetNode) {
+        for (let i = this.activeRuntimeLifeList.length - 1; i >= 0; i--) {
+            if (this.activeRuntimeLifeList[i].node !== targetNode) {
                 continue;
             }
-            this.activeUnitLifeList.splice(i, 1);
+            this.activeRuntimeLifeList.splice(i, 1);
             return;
         }
     }

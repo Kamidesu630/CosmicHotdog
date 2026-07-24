@@ -18,7 +18,7 @@ import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseSystem } from './battlePauseSystem';
 import { BattleTimeSystem } from './battleTimeSystem';
-import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY } from '../common/dropItem';
+import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, getDropItemPoolKey } from '../common/dropItem';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -224,6 +224,25 @@ export class MapInitSystems extends BaseWindow {
                 'DropItem',
             )
         );
+        const itemRuntimeIterator = app.itemRuntimeData.itemRuntimeMap.values();
+        for (const itemRuntime of itemRuntimeIterator) {
+            if (!itemRuntime.isSpecialDrop) {
+                continue;
+            }
+            if (itemRuntime.specialPath === null || itemRuntime.specialBundle === null) {
+                throw new Error(`[MapInitSystems] 特殊掉落预制体配置不存在: itemId=${itemRuntime.itemId}`);
+            }
+            registerTaskList.push(
+                app.objectPoolManager.registerConfigByPath(
+                    getDropItemPoolKey(itemRuntime),
+                    itemRuntime.specialPath,
+                    10,
+                    9999,
+                    itemRuntime.specialBundle,
+                    'DropItem',
+                )
+            );
+        }
         registerTaskList.push(
             app.objectPoolManager.registerConfigByPath(
                 DROP_ITEM_HUD_POOL_KEY,

@@ -1,6 +1,7 @@
-import { _decorator, Node, Sprite, Tween, tween, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Sprite, Tween, tween, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -9,6 +10,14 @@ export const DROP_ITEM_POOL_KEY = 'dropItem';
 
 /** 掉落物 HUD 代理对象池键名 */
 export const DROP_ITEM_HUD_POOL_KEY = 'dropItemHud';
+
+/** 获取物品对应的掉落对象池键名 */
+export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
+    if (!itemRuntime.isSpecialDrop) {
+        return DROP_ITEM_POOL_KEY;
+    }
+    return `dropItem_special_${itemRuntime.itemId}`;
+}
 
 /** 掉落物初始化参数 */
 export interface DropItemInitData {
@@ -24,6 +33,8 @@ export interface DropItemInitData {
     spawnDelaySec: number;
     /** 经验拾取倍率 */
     experienceMultiplier: number;
+    /** 落地后自动回收时长，0 表示永不自动回收 */
+    autoRecycleDelaySec: number;
 }
 
 @ccclass('DropItem')
@@ -40,11 +51,17 @@ export class DropItem extends BaseWindow {
     /** 经验拾取倍率 */
     private _experienceMultiplier: number = 1;
 
+    /** 落地后自动回收时长 */
+    private _autoRecycleDelaySec: number = 10;
+
     /** 对象池键名 */
     private _poolKey: string = DROP_ITEM_POOL_KEY;
 
     /** 物品图片组件 */
     private _itemSprite: Sprite = null;
+
+    /** 特殊掉落物循环动画组件 */
+    private _specialDropAnimation: Animation = null;
 
     /** 出生世界坐标缓存 */
     private _spawnWorldPosition: Vec3 = new Vec3();
@@ -115,6 +132,11 @@ export class DropItem extends BaseWindow {
         return this._experienceMultiplier;
     }
 
+    /** 获取落地后自动回收时长 */
+    public get autoRecycleDelaySec() {
+        return this._autoRecycleDelaySec;
+    }
+
     /** 播放被拾取动画 */
     public playPickupAnimation(heroNode: Node, finishCallback: () => void) {
         Tween.stopAllByTarget(this.node);
@@ -136,18 +158,26 @@ export class DropItem extends BaseWindow {
             throw new Error(`[DropItem] 经验拾取倍率非法: itemId=${this._itemId}, multiplier=${initData.experienceMultiplier}`);
         }
         this._experienceMultiplier = initData.experienceMultiplier;
+        if (!Number.isFinite(initData.autoRecycleDelaySec) || initData.autoRecycleDelaySec < 0) {
+            throw new Error(`[DropItem] 自动回收时长非法: itemId=${this._itemId}, delay=${initData.autoRecycleDelaySec}`);
+        }
+        this._autoRecycleDelaySec = initData.autoRecycleDelaySec;
         this._spawnWorldPosition.set(initData.spawnWorldPosition);
         this._targetWorldPosition.set(initData.targetWorldPosition);
 
         /** 目标物品运行时数据 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
-        this._poolKey = DROP_ITEM_POOL_KEY;
-        this.ensureItemSprite().spriteFrame = itemRuntime.spriteFrame;
+        this._poolKey = getDropItemPoolKey(itemRuntime);
+        if (itemRuntime.isSpecialDrop) {
+            this.ensureSpecialDropAnimation().play();
+        } else {
+            this.ensureItemSprite().spriteFrame = itemRuntime.spriteFrame;
+            this.resetChildLocalPosition();
+        }
 
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
         this.node.setWorldPosition(this._spawnWorldPosition);
-        this.resetChildLocalPosition();
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
@@ -210,6 +240,7 @@ export class DropItem extends BaseWindow {
         this._itemId = 0;
         this._count = 0;
         this._experienceMultiplier = 1;
+        this._autoRecycleDelaySec = 10;
         this._poolKey = DROP_ITEM_POOL_KEY;
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
@@ -231,6 +262,15 @@ export class DropItem extends BaseWindow {
         }
         this._itemSprite = this.node.getChildByName('img').getComponent(Sprite);
         return this._itemSprite;
+    }
+
+    /** 获取特殊掉落物循环动画组件 */
+    private ensureSpecialDropAnimation() {
+        if (this._specialDropAnimation !== null) {
+            return this._specialDropAnimation;
+        }
+        this._specialDropAnimation = this.node.getComponent(Animation);
+        return this._specialDropAnimation;
     }
 
     protected onDestroy() {
