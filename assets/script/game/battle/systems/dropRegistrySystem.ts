@@ -5,6 +5,9 @@ import { DROP_ITEM_HUD_POOL_KEY, DropItem } from '../common/dropItem';
 
 const { ccclass } = _decorator;
 
+/** 场上可拾取掉落物全局上限 */
+const MAX_ACTIVE_DROP_COUNT = 200;
+
 /**
  * 掉落运行时缓存
  * 用途
@@ -134,6 +137,7 @@ export class DropRegistrySystem extends BaseWindow {
         this._dropMap.set(dropId, runtime);
         this._nodeDropIdMap.set(nodeUuid, dropId);
         dropItem.bindDropId(dropId);
+        this.recycleExcessDrops();
         this.tryPickupNearbyByHero();
         return runtime;
     }
@@ -267,6 +271,14 @@ export class DropRegistrySystem extends BaseWindow {
 
         for (let i = 0; i < this._expiredDropList.length; i++) {
             this._expiredDropList[i].dropItem.recycleSelf();
+        }
+    }
+
+    /** 超出全局上限时，按注册顺序立即回收最早的掉落物 */
+    private recycleExcessDrops() {
+        while (this._dropMap.size > MAX_ACTIVE_DROP_COUNT) {
+            const oldestDropRuntime = this._dropMap.values().next().value as DropRuntime;
+            oldestDropRuntime.dropItem.recycleSelf();
         }
     }
 

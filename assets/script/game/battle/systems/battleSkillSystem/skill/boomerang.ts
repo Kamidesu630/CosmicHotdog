@@ -503,6 +503,11 @@ export class Boomerang extends BaseAutoSkillConfig {
             };
         }
         bulletScript.onRecovered = (recoveredTargetUnitId: number) => {
+            // 技能节点销毁后，飞行中的旧回旋镖仍可能在后续帧触发回收回调。
+            if (!this.node.isValid) {
+                return;
+            }
+
             cycleRuntime.activeBoomerangCount -= 1;
             if (cycleRuntime.activeBoomerangCount < 0) {
                 throw new Error(`[Boomerang] 回旋镖回收计数异常: skillId=${skillSource.skillId}, activeBoomerangCount=${cycleRuntime.activeBoomerangCount}`);
