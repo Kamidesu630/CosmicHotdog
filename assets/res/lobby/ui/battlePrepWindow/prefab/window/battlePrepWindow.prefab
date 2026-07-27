@@ -837,7 +837,7 @@
       "__id__": 8
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 34
@@ -1032,7 +1032,7 @@
       "__id__": 8
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 42
@@ -2202,8 +2202,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -201.5,
-      "y": -38,
+      "x": -201,
+      "y": -38.5,
       "z": 0
     },
     "_lrot": {
@@ -3133,8 +3133,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 76,
-      "height": 76
+      "width": 61,
+      "height": 61
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -3175,7 +3175,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 488,
-      "height": 76
+      "height": 69
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -3208,12 +3208,12 @@
       "height": 40
     },
     "_startAxis": 0,
-    "_paddingLeft": 4.5,
+    "_paddingLeft": 12.5,
     "_paddingRight": 0,
-    "_paddingTop": 0,
+    "_paddingTop": 8,
     "_paddingBottom": 0,
-    "_spacingX": -8.2,
-    "_spacingY": -5,
+    "_spacingX": 7,
+    "_spacingY": 10.1,
     "_verticalDirection": 1,
     "_horizontalDirection": 0,
     "_constraint": 0,
@@ -3235,6 +3235,8 @@
       "__id__": 0
     },
     "fileId": "83NlLAA79Gn7kqLBhps1jp",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
