@@ -17,6 +17,16 @@
     "stageId": 2,
     "mapDropId": 1,
     "enemyMaxCount": 100,
+    "clearTime": 240
+  },
+  "3": {
+    "mapKey": "initMap",
+    "name": "测试地图",
+    "bundle": "map_1",
+    "prefab": "prefab/map",
+    "stageId": 3,
+    "mapDropId": 1,
+    "enemyMaxCount": 100,
     "clearTime": 600
   }
 }
