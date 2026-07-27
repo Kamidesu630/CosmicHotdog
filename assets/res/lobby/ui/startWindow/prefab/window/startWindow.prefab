@@ -1935,7 +1935,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "shop",
+    "_name": "task",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -4170,7 +4170,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "task",
+    "_name": "shop",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -5317,7 +5317,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 750.0000000000001,
+      "width": 750,
       "height": 1334
     },
     "_anchorPoint": {

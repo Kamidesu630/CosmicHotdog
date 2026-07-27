@@ -22,7 +22,7 @@ export class StartWindow extends BaseWindow {
         this.views["startBtn"] = null;
         this.views['gold'] = null;
 
-        this.views['shop'] = null;
+        this.views['task'] = null;
         this.views['role'] = null;
         this.views['stats'] = null;
         this.views['setting'] = null;
