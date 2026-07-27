@@ -56,6 +56,12 @@ export class CapturePointBuilding extends BaseWindow {
     /** 当前方尖碑节点 */
     private _steleNode: Node = null;
 
+    /** 当前游戏是否暂停 */
+    private _isGamePaused: boolean = false;
+
+    /** 方尖碑 Spine 恢复播放倍率 */
+    private _steleResumeTimeScale: number = 1;
+
     constructor() {
         super();
     }
@@ -67,6 +73,9 @@ export class CapturePointBuilding extends BaseWindow {
 
     public addListener(data?: BuildingController) {
         this.buildingController = data;
+        this._isGamePaused = !app.commonModel.gameStatus;
+        app.notification.on(AppEventType.GAME_PAUSE, this.pauseSteleAnimation, this);
+        app.notification.on(AppEventType.GAME_START, this.resumeSteleAnimation, this);
         this.initCaptureConfig();
     }
 
@@ -199,14 +208,16 @@ export class CapturePointBuilding extends BaseWindow {
 
         const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
         steleSkeleton.color.set(255, 255, 255, 255);
-        steleSkeleton.timeScale = 1;
+        this._steleResumeTimeScale = 1;
+        steleSkeleton.timeScale = this._isGamePaused ? 0 : this._steleResumeTimeScale;
         steleSkeleton.setAnimation(0, STELE_DAMAGED_ANIMATION_NAME, true);
     }
 
     /** 播放方尖碑修复动画 */
     private playSteleRepairAnimation() {
         const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
-        steleSkeleton.timeScale = STELE_REPAIR_ANIMATION_DURATION / this._captureDuration;
+        this._steleResumeTimeScale = STELE_REPAIR_ANIMATION_DURATION / this._captureDuration;
+        steleSkeleton.timeScale = this._isGamePaused ? 0 : this._steleResumeTimeScale;
         steleSkeleton.setAnimation(0, STELE_REPAIR_ANIMATION_NAME, false);
     }
 
@@ -219,6 +230,42 @@ export class CapturePointBuilding extends BaseWindow {
         steleAnimation.off(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
         steleAnimation.on(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
         steleAnimation.play();
+        if (this._isGamePaused) {
+            steleAnimation.pause();
+        }
+    }
+
+    /** 暂停方尖碑动画 */
+    private pauseSteleAnimation() {
+        this._isGamePaused = true;
+        if (this._steleNode === null) {
+            return;
+        }
+
+        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        if (steleSkeleton.timeScale > 0) {
+            this._steleResumeTimeScale = steleSkeleton.timeScale;
+        }
+        steleSkeleton.timeScale = 0;
+
+        const steleAnimation = this._steleNode.getComponent(Animation);
+        steleAnimation.pause();
+    }
+
+    /** 恢复方尖碑动画 */
+    private resumeSteleAnimation() {
+        this._isGamePaused = false;
+        if (this._steleNode === null) {
+            return;
+        }
+
+        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        if (!this._isFinished) {
+            steleSkeleton.timeScale = this._steleResumeTimeScale;
+        }
+
+        const steleAnimation = this._steleNode.getComponent(Animation);
+        steleAnimation.resume();
     }
 
     /** 方尖碑占领完成动画结束 */
@@ -245,6 +292,8 @@ export class CapturePointBuilding extends BaseWindow {
     }
 
     protected onDestroy() {
+        app.notification.off(AppEventType.GAME_PAUSE, this.pauseSteleAnimation, this);
+        app.notification.off(AppEventType.GAME_START, this.resumeSteleAnimation, this);
         if (this._steleNode !== null) {
             this.recycleStele();
         }
