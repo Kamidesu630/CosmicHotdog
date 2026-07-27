@@ -251,6 +251,7 @@ export class EnemySpawnSystems extends BaseWindow {
             const activeWaveState = this.buildActiveWaveState(waveRuntime);
             this.activeWaveStateList.push(activeWaveState);
             this.nextWaveIndex += 1;
+            app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
         }
     }
 

@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -43,6 +43,9 @@ export class BattleCommon extends BaseWindow {
 
     /** 局内计时面板 */
     private _timerPanel: TimerPanel = null;
+
+    /** 当前波次文本 */
+    private _battleWaveText: Label = null;
 
     /** 奖励窗口队列 */
     private _rewardWindowQueue: EntrySelectWindowInitData[] = [];
@@ -117,6 +120,7 @@ export class BattleCommon extends BaseWindow {
         this._expPanel = new ExpPanel(this.views['exp']);
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
+        this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
         this.initBattleDpsPanel();
         this.initGuideArrowSystem();
         this.initBossBattleTransition();
@@ -179,6 +183,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
         app.notification.on(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
+        app.notification.on(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['Button'], this.openGmWindow,true);
@@ -198,6 +203,7 @@ export class BattleCommon extends BaseWindow {
         }
         this._expPanel.init(experience, nextLevelExp, level);
         this._timerPanel.init();
+        this.refreshBattleWaveText(1);
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
         this._statusIconAnim = this.views['expand'].parent.getComponent(Animation);
         this._statusIconAnim.on(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
@@ -248,6 +254,11 @@ export class BattleCommon extends BaseWindow {
         this._expPanel.updateExp(experience, nextLevelExp, level);
     }
 
+    /** 刷新当前波次文本 */
+    private refreshBattleWaveText(wave: number) {
+        this._battleWaveText.string = `第${wave}波`;
+    }
+
     protected update(dt: number): void {
         this._timerPanel.tick();
         this._goldPanel.tick(dt);
@@ -278,6 +289,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
         app.notification.off(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
+        app.notification.off(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
         this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
         app.combatData.isBossArenaActive = false;
         app.combatData.isTargetRangeActive = false;
