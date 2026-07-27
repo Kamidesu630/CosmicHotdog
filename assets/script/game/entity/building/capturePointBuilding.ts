@@ -1,4 +1,4 @@
-import { _decorator, Node, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Node, sp, UITransform, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -8,6 +8,18 @@ const { ccclass } = _decorator;
 
 /** 占点圈引导键 */
 const CAPTURE_GUIDE_KEY = 'capture_1099';
+
+/** 方尖碑对象池键 */
+const STELE_POOL_KEY = 'stele';
+
+/** 方尖碑破损动画名称 */
+const STELE_DAMAGED_ANIMATION_NAME = 'damaged';
+
+/** 方尖碑修复动画名称 */
+const STELE_REPAIR_ANIMATION_NAME = 'Repair';
+
+/** 方尖碑修复动画原始时长秒数 */
+const STELE_REPAIR_ANIMATION_DURATION = 1.3;
 
 @ccclass('CapturePointBuilding')
 export class CapturePointBuilding extends BaseWindow {
@@ -41,6 +53,9 @@ export class CapturePointBuilding extends BaseWindow {
     /** 占点中心世界坐标缓存 */
     private _captureCenterWorldPosition: Vec3 = new Vec3();
 
+    /** 当前方尖碑节点 */
+    private _steleNode: Node = null;
+
     constructor() {
         super();
     }
@@ -71,10 +86,14 @@ export class CapturePointBuilding extends BaseWindow {
         this._ringImageTransform = this._ringImageNode.getComponent(UITransform);
         const ringDiameter = this._ringRadius * 2;
         this._ringImageTransform.setContentSize(ringDiameter, ringDiameter);
+        void this.spawnStele();
     }
 
     update() {
         if (this._isFinished) {
+            return;
+        }
+        if (this._steleNode === null) {
             return;
         }
         if (!app.commonModel.gameStatus) {
@@ -105,6 +124,7 @@ export class CapturePointBuilding extends BaseWindow {
             if (this.buildingController.mapDropLifeController !== null) {
                 this.buildingController.mapDropLifeController.pauseRecycleTimer();
             }
+            this.playSteleRepairAnimation();
             /** 引导箭头控制事件 */
             const guideEventData: GuideArrowControlEvent = {
                 guideKey: CAPTURE_GUIDE_KEY,
@@ -141,14 +161,93 @@ export class CapturePointBuilding extends BaseWindow {
         app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT);
 
         if (isSuccess) {
+            this.playSteleCompleteAnimation();
             app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '占领奖励');
+            return;
         }
 
+        this.recycleStele();
+        this.finishCaptureBuildingLife();
+    }
+
+    /** 生成占领圈方尖碑 */
+    private async spawnStele() {
+        this.node.getWorldPosition(this._captureCenterWorldPosition);
+        const steleNode = await app.objectPoolManager.spawnAndInit(
+            STELE_POOL_KEY,
+            undefined,
+            app.combatData.worldRoot.entityRoot,
+            this._captureCenterWorldPosition,
+        );
+        /** 异步取出期间占领圈已销毁 */
+        if (!this.node.isValid) {
+            app.objectPoolManager.recycle(STELE_POOL_KEY, steleNode);
+            return;
+        }
+        steleNode.active = true;
+        steleNode.setWorldPosition(this._captureCenterWorldPosition);
+        this._steleNode = steleNode;
+        this.initSteleAnimation();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 初始化对象池取出的方尖碑动画 */
+    private initSteleAnimation() {
+        const steleAnimation = this._steleNode.getComponent(Animation);
+        steleAnimation.off(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
+        steleAnimation.stop();
+
+        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        steleSkeleton.color.set(255, 255, 255, 255);
+        steleSkeleton.timeScale = 1;
+        steleSkeleton.setAnimation(0, STELE_DAMAGED_ANIMATION_NAME, true);
+    }
+
+    /** 播放方尖碑修复动画 */
+    private playSteleRepairAnimation() {
+        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        steleSkeleton.timeScale = STELE_REPAIR_ANIMATION_DURATION / this._captureDuration;
+        steleSkeleton.setAnimation(0, STELE_REPAIR_ANIMATION_NAME, false);
+    }
+
+    /** 播放方尖碑占领完成动画 */
+    private playSteleCompleteAnimation() {
+        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        steleSkeleton.timeScale = 0;
+
+        const steleAnimation = this._steleNode.getComponent(Animation);
+        steleAnimation.off(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
+        steleAnimation.on(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
+        steleAnimation.play();
+    }
+
+    /** 方尖碑占领完成动画结束 */
+    private onSteleCompleteAnimationFinished() {
+        this.recycleStele();
+        this.finishCaptureBuildingLife();
+    }
+
+    /** 回收方尖碑 */
+    private recycleStele() {
+        const steleAnimation = this._steleNode.getComponent(Animation);
+        steleAnimation.off(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
+        app.objectPoolManager.recycle(STELE_POOL_KEY, this._steleNode);
+        this._steleNode = null;
+    }
+
+    /** 结束占领圈建筑生命周期 */
+    private finishCaptureBuildingLife() {
         if (this.buildingController.mapDropLifeController !== null) {
             this.buildingController.mapDropLifeController.finishRecycle();
             return;
         }
-
         this.buildingController.destroyBuilding();
+    }
+
+    protected onDestroy() {
+        if (this._steleNode !== null) {
+            this.recycleStele();
+        }
+        super.onDestroy();
     }
 }

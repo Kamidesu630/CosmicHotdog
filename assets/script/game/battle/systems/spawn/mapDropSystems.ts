@@ -14,9 +14,6 @@ import { MapDropData, MapDropSpawnRuntime, MapDropStageRuntime, MapDropWaveRunti
 import { DropItemInitData, getDropItemPoolKey } from '../../common/dropItem';
 const { ccclass } = _decorator;
 
-/** 占领圈建筑编号 */
-const CAPTURE_POINT_BUILDING_ID = 1099;
-
 /** 激活中的单种地图掉落生成状态 */
 interface ActiveMapDropSpawnState {
     /** 掉落生成运行时配置 */
@@ -91,9 +88,6 @@ export class MapDropSystems extends BaseWindow {
 
     /** 临时随机世界坐标缓存 */
     private randomWorldPosition: Vec3 = new Vec3();
-
-    /** 占领圈与方尖碑节点映射 */
-    private _capturePointSteleMap: Map<Node, Node> = new Map();
 
     constructor() {
         super();
@@ -473,25 +467,7 @@ export class MapDropSystems extends BaseWindow {
             mapDropLifeController: mapDropLifeController,
         };
         buildingController.initUI(initParams);
-        if (buildingId === CAPTURE_POINT_BUILDING_ID) {
-            await this.spawnCapturePointStele(buildingNode, spawnWorldPosition);
-        }
         return buildingNode;
-    }
-
-    /** 生成占领圈方尖碑装饰 */
-    private async spawnCapturePointStele(capturePointNode: Node, spawnWorldPosition: Vec3) {
-        /** 方尖碑装饰节点 */
-        const steleNode = await app.objectPoolManager.spawnAndInit(
-            'stele',
-            undefined,
-            app.combatData.worldRoot.entityRoot,
-            spawnWorldPosition,
-        );
-        steleNode.active = true;
-        steleNode.setWorldPosition(spawnWorldPosition);
-        this._capturePointSteleMap.set(capturePointNode, steleNode);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
     /** 回收到期地图掉落实例 */
@@ -605,7 +581,6 @@ export class MapDropSystems extends BaseWindow {
 
     /** 按节点执行地图掉落实例回收 */
     private recycleMapDropRuntimeByNode(targetNode: Node) {
-        this.recycleCapturePointStele(targetNode);
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         if (unitRuntime !== null) {
             const controller = unitRuntime.controller;
@@ -622,14 +597,5 @@ export class MapDropSystems extends BaseWindow {
         }
 
         throw new Error(`[MapDropSystems] 未支持的地图掉落回收类型: node=${targetNode.name}`);
-    }
-
-    /** 回收占领圈对应的方尖碑装饰 */
-    private recycleCapturePointStele(capturePointNode: Node) {
-        /** 当前占领圈方尖碑节点 */
-        const steleNode = this._capturePointSteleMap.get(capturePointNode);
-
-        this._capturePointSteleMap.delete(capturePointNode);
-        app.objectPoolManager.recycle('stele', steleNode);
     }
 }

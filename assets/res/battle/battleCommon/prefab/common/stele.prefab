@@ -168,7 +168,7 @@
       "__expectedType__": "sp.SkeletonData"
     },
     "defaultSkin": "default",
-    "defaultAnimation": "damaged2",
+    "defaultAnimation": "damaged",
     "_premultipliedAlpha": true,
     "_timeScale": 1,
     "_preCacheMode": 0,
