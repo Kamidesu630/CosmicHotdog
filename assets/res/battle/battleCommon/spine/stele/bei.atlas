@@ -1,0 +1,90 @@
+
+bei.png
+size: 233,233
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bei1
+  rotate: false
+  xy: 2, 82
+  size: 93, 149
+  orig: 95, 151
+  offset: 1, 1
+  index: -1
+bei2
+  rotate: false
+  xy: 97, 85
+  size: 95, 146
+  orig: 97, 148
+  offset: 1, 1
+  index: -1
+dz
+  rotate: false
+  xy: 97, 2
+  size: 95, 81
+  orig: 97, 84
+  offset: 1, 1
+  index: -1
+s1
+  rotate: true
+  xy: 2, 6
+  size: 10, 15
+  orig: 12, 17
+  offset: 1, 1
+  index: -1
+s2
+  rotate: false
+  xy: 86, 72
+  size: 6, 8
+  orig: 8, 10
+  offset: 1, 1
+  index: -1
+s3
+  rotate: true
+  xy: 53, 31
+  size: 9, 21
+  orig: 11, 23
+  offset: 1, 1
+  index: -1
+s4
+  rotate: true
+  xy: 2, 18
+  size: 16, 18
+  orig: 18, 20
+  offset: 1, 1
+  index: -1
+s5
+  rotate: false
+  xy: 22, 16
+  size: 12, 18
+  orig: 14, 20
+  offset: 1, 1
+  index: -1
+s6
+  rotate: false
+  xy: 36, 21
+  size: 11, 13
+  orig: 13, 15
+  offset: 1, 1
+  index: -1
+s7
+  rotate: false
+  xy: 2, 36
+  size: 49, 44
+  orig: 51, 46
+  offset: 1, 1
+  index: -1
+s8
+  rotate: false
+  xy: 53, 42
+  size: 31, 38
+  orig: 33, 40
+  offset: 1, 1
+  index: -1
+s9
+  rotate: true
+  xy: 76, 22
+  size: 18, 17
+  orig: 20, 20
+  offset: 1, 2
+  index: -1
