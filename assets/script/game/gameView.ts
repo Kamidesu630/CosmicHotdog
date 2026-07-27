@@ -6,6 +6,11 @@ import { MapInitSystems } from './battle/systems/mapInitSystems';
 import { BattlePauseReason } from './battle/systems/battlePauseSystem';
 const { ccclass } = _decorator;
 
+interface MapDataRow {
+    /** 地图稳定键 */
+    mapKey: string;
+}
+
 @ccclass('GameView')
 export class GameView extends BaseView {
     /** 战斗切换流程锁 */
@@ -111,8 +116,38 @@ export class GameView extends BaseView {
             return;
         }
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
+        this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 解锁当前地图的下一难度 */
+    private unlockNextMapLevel() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图编号 */
+        const mapId = app.combatData.mapId;
+        /** 当前地图配置 */
+        const mapData = mapDataTable[String(mapId)];
+        /** 地图编号列表 */
+        const mapIdList = Object.keys(mapDataTable)
+            .map((mapIdKey) => Number(mapIdKey))
+            .sort((leftMapId, rightMapId) => leftMapId - rightMapId);
+        /** 将要解锁的难度编号 */
+        let unlockedMapId = mapId;
+
+        for (let i = 0; i < mapIdList.length; i++) {
+            /** 当前候选地图编号 */
+            const candidateMapId = mapIdList[i];
+            /** 当前候选地图配置 */
+            const candidateMapData = mapDataTable[String(candidateMapId)];
+            if (candidateMapId > mapId && candidateMapData.mapKey === mapData.mapKey) {
+                unlockedMapId = candidateMapId;
+                break;
+            }
+        }
+
+        app.userModel.unlockMapLevel(mapData.mapKey, unlockedMapId);
     }
 
     /** 退出当前战斗并等待旧系统销毁完成 */

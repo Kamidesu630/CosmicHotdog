@@ -5,7 +5,7 @@
     "startTime": 0,
     "enemyId": [
       101,
-      102
+      151
     ],
     "count": [
       20,
@@ -20,15 +20,11 @@
     "startTime": 20,
     "enemyId": [
       101,
-      102,
-      103,
-      104
+      151
     ],
     "count": [
       20,
-      10,
-      5,
-      3
+      10
     ],
     "duration": 20,
     "baseMultiplier": 0.7
@@ -40,7 +36,7 @@
     "enemyId": [
       201,
       101,
-      102
+      151
     ],
     "count": [
       1,
@@ -57,7 +53,7 @@
     "enemyId": [
       202,
       101,
-      102
+      151
     ],
     "count": [
       1,
@@ -72,10 +68,12 @@
     "wave": 5,
     "startTime": 80,
     "enemyId": [
-      103,
-      104
+      203,
+      101,
+      151
     ],
     "count": [
+      1,
       20,
       10
     ],
@@ -87,9 +85,9 @@
     "wave": 6,
     "startTime": 100,
     "enemyId": [
-      203,
-      103,
-      104
+      204,
+      101,
+      151
     ],
     "count": [
       1,
@@ -104,9 +102,9 @@
     "wave": 7,
     "startTime": 120,
     "enemyId": [
-      204,
+      205,
       101,
-      102
+      151
     ],
     "count": [
       1,
@@ -121,23 +119,6 @@
     "wave": 8,
     "startTime": 140,
     "enemyId": [
-      205,
-      103,
-      104
-    ],
-    "count": [
-      1,
-      20,
-      10
-    ],
-    "duration": 20,
-    "baseMultiplier": 0.7
-  },
-  "9": {
-    "stageId": 1,
-    "wave": 9,
-    "startTime": 160,
-    "enemyId": [
       301
     ],
     "count": [
@@ -146,9 +127,9 @@
     "duration": 0,
     "bossWave": true,
     "clearPrevEnemy": true,
-    "baseMultiplier": 0.7
+    "baseMultiplier": 0.5
   },
-  "10": {
+  "9": {
     "stageId": 2,
     "wave": 1,
     "startTime": 0,
@@ -163,7 +144,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "11": {
+  "10": {
     "stageId": 2,
     "wave": 2,
     "startTime": 20,
@@ -182,12 +163,29 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "12": {
+  "11": {
     "stageId": 2,
     "wave": 3,
     "startTime": 40,
     "enemyId": [
       201,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "12": {
+    "stageId": 2,
+    "wave": 4,
+    "startTime": 60,
+    "enemyId": [
+      202,
       101,
       151
     ],
@@ -201,23 +199,6 @@
   },
   "13": {
     "stageId": 2,
-    "wave": 4,
-    "startTime": 60,
-    "enemyId": [
-      202,
-      101,
-      151
-    ],
-    "count": [
-      1,
-      20,
-      10
-    ],
-    "duration": 20,
-    "baseMultiplier": 1
-  },
-  "14": {
-    "stageId": 2,
     "wave": 5,
     "startTime": 80,
     "enemyId": [
@@ -231,7 +212,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "15": {
+  "14": {
     "stageId": 2,
     "wave": 6,
     "startTime": 100,
@@ -248,7 +229,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "16": {
+  "15": {
     "stageId": 2,
     "wave": 7,
     "startTime": 120,
@@ -265,7 +246,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "17": {
+  "16": {
     "stageId": 2,
     "wave": 8,
     "startTime": 140,
@@ -282,7 +263,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "18": {
+  "17": {
     "stageId": 2,
     "wave": 9,
     "startTime": 160,
@@ -297,7 +278,7 @@
     "clearPrevEnemy": true,
     "baseMultiplier": 1
   },
-  "19": {
+  "18": {
     "stageId": 3,
     "wave": 1,
     "startTime": 0,
@@ -312,7 +293,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "20": {
+  "19": {
     "stageId": 3,
     "wave": 2,
     "startTime": 20,
@@ -331,7 +312,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "21": {
+  "20": {
     "stageId": 3,
     "wave": 3,
     "startTime": 40,
@@ -348,7 +329,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "22": {
+  "21": {
     "stageId": 3,
     "wave": 4,
     "startTime": 60,
@@ -365,7 +346,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "23": {
+  "22": {
     "stageId": 3,
     "wave": 5,
     "startTime": 80,
@@ -380,7 +361,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "24": {
+  "23": {
     "stageId": 3,
     "wave": 6,
     "startTime": 100,
@@ -397,7 +378,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "25": {
+  "24": {
     "stageId": 3,
     "wave": 7,
     "startTime": 120,
@@ -414,7 +395,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "26": {
+  "25": {
     "stageId": 3,
     "wave": 8,
     "startTime": 140,
@@ -431,7 +412,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "27": {
+  "26": {
     "stageId": 3,
     "wave": 9,
     "startTime": 160,
@@ -450,7 +431,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "28": {
+  "27": {
     "stageId": 3,
     "wave": 10,
     "startTime": 180,
@@ -471,7 +452,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "29": {
+  "28": {
     "stageId": 3,
     "wave": 11,
     "startTime": 200,
@@ -494,7 +475,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "30": {
+  "29": {
     "stageId": 3,
     "wave": 12,
     "startTime": 220,
@@ -519,7 +500,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "31": {
+  "30": {
     "stageId": 3,
     "wave": 13,
     "startTime": 240,
@@ -562,7 +543,7 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "32": {
+  "31": {
     "stageId": 3,
     "wave": 14,
     "startTime": 260,
@@ -605,7 +586,7 @@
     "duration": 20,
     "baseMultiplier": 1.2
   },
-  "33": {
+  "32": {
     "stageId": 3,
     "wave": 15,
     "startTime": 280,
@@ -648,7 +629,7 @@
     "duration": 20,
     "baseMultiplier": 1.4
   },
-  "34": {
+  "33": {
     "stageId": 3,
     "wave": 16,
     "startTime": 300,
@@ -691,7 +672,7 @@
     "duration": 20,
     "baseMultiplier": 1.6
   },
-  "35": {
+  "34": {
     "stageId": 3,
     "wave": 17,
     "startTime": 320,
@@ -734,7 +715,7 @@
     "duration": 20,
     "baseMultiplier": 1.7999999999999998
   },
-  "36": {
+  "35": {
     "stageId": 3,
     "wave": 18,
     "startTime": 340,
@@ -777,7 +758,7 @@
     "duration": 20,
     "baseMultiplier": 1.9999999999999998
   },
-  "37": {
+  "36": {
     "stageId": 3,
     "wave": 19,
     "startTime": 360,
@@ -820,7 +801,7 @@
     "duration": 20,
     "baseMultiplier": 2.1999999999999997
   },
-  "38": {
+  "37": {
     "stageId": 3,
     "wave": 20,
     "startTime": 380,
@@ -863,7 +844,7 @@
     "duration": 20,
     "baseMultiplier": 2.3999999999999995
   },
-  "39": {
+  "38": {
     "stageId": 3,
     "wave": 21,
     "startTime": 400,
@@ -906,7 +887,7 @@
     "duration": 20,
     "baseMultiplier": 2.5999999999999996
   },
-  "40": {
+  "39": {
     "stageId": 3,
     "wave": 22,
     "startTime": 420,

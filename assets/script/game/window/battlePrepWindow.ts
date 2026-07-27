@@ -8,6 +8,8 @@ const { ccclass } = _decorator;
 interface MapDataRow {
     /** 地图显示名称 */
     name: string;
+    /** 地图稳定键 */
+    mapKey: string;
 }
 
 @ccclass('battlePrepWindow')
@@ -54,34 +56,53 @@ export class BattlePrepWindow extends BaseWindow {
         const levelTemplateNode = contentNode.getChildByName('level');
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图配置 */
+        const currentMapData = mapDataTable[String(app.combatData.mapId)];
         /** 地图编号列表 */
         const mapIdList = Object.keys(mapDataTable)
             .map((mapIdKey) => Number(mapIdKey))
+            .filter((mapId) => mapDataTable[String(mapId)].mapKey === currentMapData.mapKey)
             .sort((leftMapId, rightMapId) => leftMapId - rightMapId);
 
-        if (mapIdList.length === 0) {
+        /** 已解锁地图编号列表 */
+        const unlockedMapIdList = mapIdList.filter((mapId) => {
+            /** 当前地图配置 */
+            const mapData = mapDataTable[String(mapId)];
+            /** 当前地图最高已解锁难度 */
+            const highestUnlockedLevel = app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
+            return mapId <= highestUnlockedLevel;
+        });
+
+        if (unlockedMapIdList.length === 0) {
             throw new Error('[BattlePrepWindow] 地图配置为空，无法初始化难度列表');
         }
 
         levelTemplateNode.active = false;
-        this._selectedMapId = mapIdList.includes(app.combatData.mapId)
+        this._selectedMapId = unlockedMapIdList.includes(app.combatData.mapId)
             ? app.combatData.mapId
-            : mapIdList[0];
+            : unlockedMapIdList[0];
 
         for (let i = 0; i < mapIdList.length; i++) {
             /** 当前地图编号 */
             const mapId = mapIdList[i];
+            /** 当前地图配置 */
+            const mapData = mapDataTable[String(mapId)];
             /** 当前难度节点 */
             const levelNode = instantiate(levelTemplateNode);
             /** 难度文本组件 */
             const levelLabel = levelNode.getChildByName('txt').getComponent(Label);
+            /** 是否锁定当前难度 */
+            const isLocked = mapId > app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
 
             levelNode.active = true;
             levelLabel.string = String(mapId);
+            levelNode.getChildByName('lock').active = isLocked;
             contentNode.addChild(levelNode);
-            this.bindClickEvent(levelNode, () => {
-                this.selectLevel(mapId, levelNode);
-            });
+            if (!isLocked) {
+                this.bindClickEvent(levelNode, () => {
+                    this.selectLevel(mapId, levelNode);
+                });
+            }
 
             if (mapId === this._selectedMapId) {
                 this.selectLevel(mapId, levelNode);

@@ -66,6 +66,8 @@ interface UserProgressCacheData {
     unlockedExtraWeaponEntryIdList: number[];
     /**当前玩家任务进度结果*/
     taskProgressMap: { [taskId: number]: PlayerTaskProgressData };
+    /**地图最高已解锁难度记录*/
+    mapHighestUnlockedLevelRecord?: { [mapKey: string]: number };
     /**玩家关卡*/
     level: number;
 }
@@ -167,6 +169,9 @@ export class UserModel{
     /** 当前玩家任务进度结果 */
     private _taskProgressMap: { [taskId: number]: PlayerTaskProgressData } = Object.create(null);
 
+    /** 地图最高已解锁难度映射 */
+    private _mapHighestUnlockedLevelMap: Map<string, number> = new Map();
+
     /**玩家英雄局外养成数据*/
     private _heroList: PlayerHeroData[] = [
         {
@@ -220,6 +225,27 @@ export class UserModel{
     /** 设置当前玩家任务进度结果 */
     public set taskProgressMap(val: { [taskId: number]: PlayerTaskProgressData }) {
         this._taskProgressMap = val;
+        this.saveToLocalCache();
+    }
+
+    /** 获取地图最高已解锁难度 */
+    public getMapHighestUnlockedLevel(mapKey: string) {
+        /** 已记录最高已解锁难度 */
+        const highestUnlockedLevel = this._mapHighestUnlockedLevelMap.get(mapKey);
+        if (highestUnlockedLevel === undefined) {
+            return 1;
+        }
+        return highestUnlockedLevel;
+    }
+
+    /** 解锁地图指定难度 */
+    public unlockMapLevel(mapKey: string, level: number) {
+        /** 当前已记录最高已解锁难度 */
+        const highestUnlockedLevel = this.getMapHighestUnlockedLevel(mapKey);
+        if (level <= highestUnlockedLevel) {
+            return;
+        }
+        this._mapHighestUnlockedLevelMap.set(mapKey, level);
         this.saveToLocalCache();
     }
 
@@ -337,6 +363,7 @@ export class UserModel{
                 unlockedExtraEntryIdList: [],
                 unlockedExtraWeaponEntryIdList: [],
                 taskProgressMap: Object.create(null),
+                mapHighestUnlockedLevelRecord: Object.create(null),
                 level: 1,
             },
         };
@@ -365,6 +392,7 @@ export class UserModel{
                 unlockedExtraEntryIdList: this._unlockedExtraEntryIdList.slice(),
                 unlockedExtraWeaponEntryIdList: this._unlockedExtraWeaponEntryIdList.slice(),
                 taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
+                mapHighestUnlockedLevelRecord: this.buildMapHighestUnlockedLevelRecord(),
                 level: this._level,
             },
         };
@@ -400,6 +428,7 @@ export class UserModel{
             this._unlockedExtraWeaponEntryIdList = [];
         }
         this._taskProgressMap = this.cloneTaskProgressMap(progressCacheData.taskProgressMap);
+        this.applyMapHighestUnlockedLevelRecord(progressCacheData.mapHighestUnlockedLevelRecord);
         this._level = Math.max(1, progressCacheData.level | 0);
     }
 
@@ -435,7 +464,41 @@ export class UserModel{
         if (!cacheSnapshot.progress.taskProgressMap) {
             return false;
         }
+        if (cacheSnapshot.progress.mapHighestUnlockedLevelRecord !== undefined) {
+            if (cacheSnapshot.progress.mapHighestUnlockedLevelRecord === null || typeof cacheSnapshot.progress.mapHighestUnlockedLevelRecord !== 'object') {
+                return false;
+            }
+        }
         return true;
+    }
+
+    /** 构建地图最高已解锁难度缓存记录 */
+    private buildMapHighestUnlockedLevelRecord() {
+        /** 地图最高已解锁难度缓存记录 */
+        const mapHighestUnlockedLevelRecord: { [mapKey: string]: number } = Object.create(null);
+        this._mapHighestUnlockedLevelMap.forEach((highestUnlockedLevel, mapKey) => {
+            mapHighestUnlockedLevelRecord[mapKey] = highestUnlockedLevel;
+        });
+        return mapHighestUnlockedLevelRecord;
+    }
+
+    /** 应用地图最高已解锁难度缓存记录 */
+    private applyMapHighestUnlockedLevelRecord(mapHighestUnlockedLevelRecord: { [mapKey: string]: number }) {
+        this._mapHighestUnlockedLevelMap.clear();
+        if (mapHighestUnlockedLevelRecord === undefined) {
+            return;
+        }
+        /** 地图键列表 */
+        const mapKeyList = Object.keys(mapHighestUnlockedLevelRecord);
+        for (let i = 0; i < mapKeyList.length; i++) {
+            /** 当前地图键 */
+            const mapKey = mapKeyList[i];
+            /** 当前地图最高已解锁难度 */
+            const highestUnlockedLevel = mapHighestUnlockedLevelRecord[mapKey] | 0;
+            if (highestUnlockedLevel > 1) {
+                this._mapHighestUnlockedLevelMap.set(mapKey, highestUnlockedLevel);
+            }
+        }
     }
 
     /** 克隆英雄列表 */
