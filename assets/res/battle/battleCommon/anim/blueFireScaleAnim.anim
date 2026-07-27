@@ -81,29 +81,25 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 2,
-        "value": 0.5,
-        "rightTangent": -0.1562181818181818,
-        "rightTangentWeight": 0.09277844673078858,
+        "value": 0.7,
+        "rightTangent": -0.15621818602085114,
+        "rightTangentWeight": 0.09277844429016113,
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 1,
-        "value": 0.321,
+        "value": 0.32100000977516174,
         "rightTangent": 0,
         "rightTangentWeight": 1,
-        "leftTangent": -1.5774375,
-        "leftTangentWeight": 0.09961074914106631,
+        "leftTangent": -1.5774375200271606,
+        "leftTangentWeight": 0.09961074590682983,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -126,29 +122,25 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 2,
-        "value": 0.5,
-        "rightTangent": -0.1562181818181818,
-        "rightTangentWeight": 0.09277844673078858,
+        "value": 0.7,
+        "rightTangent": -0.15621818602085114,
+        "rightTangentWeight": 0.09277844429016113,
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 2,
         "tangentWeightMode": 1,
-        "value": 0.321,
+        "value": 0.32100000977516174,
         "rightTangent": 0,
         "rightTangentWeight": 1,
-        "leftTangent": -1.5774375,
-        "leftTangentWeight": 0.09961074914106631,
+        "leftTangent": -1.5774375200271606,
+        "leftTangentWeight": 0.09961074590682983,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,
@@ -171,29 +163,25 @@
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 0,
         "tangentWeightMode": 0,
-        "value": 0.321,
+        "value": 0.32100000977516174,
         "rightTangent": 0,
         "rightTangentWeight": 1,
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       },
       {
         "__type__": "cc.RealKeyframeValue",
         "interpolationMode": 0,
         "tangentWeightMode": 0,
-        "value": 0.321,
+        "value": 0.32100000977516174,
         "rightTangent": 0,
         "rightTangentWeight": 1,
         "leftTangent": 0,
         "leftTangentWeight": 1,
         "easingMethod": 0,
-        "__editorExtras__": {
-          "tangentMode": 0
-        }
+        "__editorExtras__": null
       }
     ],
     "preExtrapolation": 1,

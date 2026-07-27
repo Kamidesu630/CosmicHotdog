@@ -323,13 +323,26 @@ export class DropRegistrySystem extends BaseWindow {
         const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
         /** 经验飞入目标节点 */
         const expFlyTargetNode = app.combatData.commonBattleHUD.getExpFlyTarget;
-        this.convertUiNodeToHudLocal(expFlyTargetNode, hudEffectParent, this._hudPickupEndLocalPosition);
-        hudProxyNode.getPosition(this._hudPickupStartLocalPosition);
+        /** 飞行起点横坐标 */
+        const startPositionX = hudProxyNode.position.x;
+        /** 飞行起点纵坐标 */
+        const startPositionY = hudProxyNode.position.y;
+        /** 飞行起点纵深坐标 */
+        const startPositionZ = hudProxyNode.position.z;
 
         Tween.stopAllByTarget(hudProxyNode);
         tween(hudProxyNode)
-            .to(0.5, { position: this._hudPickupEndLocalPosition }, { easing: 'quartIn' })
+            .to(0.5, {}, {
+                easing: 'quartIn',
+                onUpdate: (target: Node, ratio: number) => {
+                    this.convertUiNodeToHudLocal(expFlyTargetNode, hudEffectParent, this._hudPickupEndLocalPosition);
+                    const positionX = startPositionX + (this._hudPickupEndLocalPosition.x - startPositionX) * ratio;
+                    const positionY = startPositionY + (this._hudPickupEndLocalPosition.y - startPositionY) * ratio;
+                    target.setPosition(positionX, positionY, startPositionZ);
+                },
+            })
             .call(() => {
+                this.convertUiNodeToHudLocal(expFlyTargetNode, hudEffectParent, this._hudPickupEndLocalPosition);
                 hudProxyNode.setPosition(this._hudPickupEndLocalPosition);
                 hudProxyNode.setScale(this._hudPickupEndScale);
                 finishCallback();
