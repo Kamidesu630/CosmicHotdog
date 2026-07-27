@@ -1,4 +1,4 @@
-import { Label, Node, Sprite } from 'cc';
+import { Animation, AnimationClip, Label, Node, Sprite } from 'cc';
 
 /** 战斗经验面板 */
 export class ExpPanel {
@@ -13,6 +13,15 @@ export class ExpPanel {
 
     /** 经验进度条 */
     private _expProgress: Sprite = null;
+
+    /** 常驻经验火焰节点 */
+    private _effectNode: Node = null;
+
+    /** 火焰零进度横坐标 */
+    private _effectStartPositionX: number = 0;
+
+    /** 火焰零进度纵坐标 */
+    private _effectStartPositionY: number = 0;
 
     /** 经验目标值 */
     private _targetExp: number = 0;
@@ -50,6 +59,7 @@ export class ExpPanel {
         this._expText = this._expRoot.getChildByName('txt').getComponent(Label);
         this._levelText = this._expRoot.getChildByName('level').getComponent(Label);
         this._expProgress = this._expRoot.getChildByName('bar').getComponent(Sprite);
+        this.initExpEffect();
         this.updateExp(experience, nextLevelExp, level);
         this._displayExp = this._targetExp;
         this._displayNextLevelExp = this._targetNextLevelExp;
@@ -97,6 +107,32 @@ export class ExpPanel {
     /** 更新经验进度条 */
     private updateExpProgress(fillRange: number) {
         this._expProgress.fillRange = fillRange;
+        this.updateExpEffectPosition(fillRange);
+    }
+
+    /** 初始化常驻经验火焰 */
+    private initExpEffect() {
+        this._effectNode = this._expRoot.getChildByName('effect');
+        this._effectStartPositionX = this._effectNode.position.x;
+        this._effectStartPositionY = this._effectNode.position.y;
+
+        /** 常驻火焰动画组件 */
+        const effectAnimation = this._effectNode.getChildByName('blueFire').getComponent(Animation);
+        /** 常驻火焰动画状态 */
+        effectAnimation.play();
+        const effectAnimationState = effectAnimation.getState(effectAnimation.defaultClip.name);
+        effectAnimationState.wrapMode = AnimationClip.WrapMode.Loop;
+    }
+
+    /** 根据圆环进度刷新火焰位置 */
+    private updateExpEffectPosition(fillRange: number) {
+        /** 正向填充经 X 镜像后在画面中为顺时针 */
+        const radians = -fillRange * Math.PI * 2;
+        const cos = Math.cos(radians);
+        const sin = Math.sin(radians);
+        const positionX = this._effectStartPositionX * cos - this._effectStartPositionY * sin;
+        const positionY = this._effectStartPositionX * sin + this._effectStartPositionY * cos;
+        this._effectNode.setPosition(positionX, positionY, 0);
     }
 
     /** 推进整数显示值 */

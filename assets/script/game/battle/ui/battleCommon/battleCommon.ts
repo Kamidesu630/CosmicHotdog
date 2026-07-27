@@ -2,7 +2,6 @@ import { _decorator, Animation, instantiate, Label, Node, Prefab, UITransform, V
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { EffectPlayAnim } from '../../../common/effectPlayAnim';
 import { BattleIconList } from './battleIconList';
 import { HeroStats } from '../../../entity/hero/heroStats';
 import { UnitStats } from '../../../entity/unit/unitStats';
@@ -20,9 +19,6 @@ import { BattleDpsPanel } from './battleDpsPanel';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
-
-/** 经验到达特效对象池键名 */
-const EXP_ARRIVE_EFFECT_POOL_KEY = 'expFire';
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
@@ -82,12 +78,6 @@ export class BattleCommon extends BaseWindow {
 
     /** 靶场 DPS 面板脚本 */
     private _battleDpsPanel: BattleDpsPanel = null;
-
-    /** 经验粒子最小触发间隔毫秒 */
-    private _expParticleMinIntervalMs: number = 100;
-
-    /** 上次经验粒子触发时间毫秒 */
-    private _lastExpParticlePlayTimeMs: number = -1000;
 
     constructor() {
         super();
@@ -530,42 +520,16 @@ export class BattleCommon extends BaseWindow {
 
     /** 获取经验飞入目标节点 */
     public get getExpFlyTarget(): Node {
-        return this.views['exp'];
+        return this.views['exp'].getChildByName('effect');
     }
 
-    /** 播放经验到达特效 */
+    /** 播放经验火焰抵达动画 */
     public playExpArriveEffect() {
-        const nowTimeMs = Date.now();
-        if (nowTimeMs - this._lastExpParticlePlayTimeMs < this._expParticleMinIntervalMs) {
-            return;
-        }
-
-        this._lastExpParticlePlayTimeMs = nowTimeMs;
-        this.spawnExpArriveEffect();
-    }
-
-    /** 生成经验到达特效 */
-    private async spawnExpArriveEffect() {
-        /** 经验特效挂点 */
-        const effectParentNode = this.views['exp'].getChildByName('effect');
-        /** 经验特效节点 */
-        const effectNode = await app.objectPoolManager.spawnAndInit(
-            EXP_ARRIVE_EFFECT_POOL_KEY,
-            {
-                poolKey: EXP_ARRIVE_EFFECT_POOL_KEY,
-                autoRecycleOnFinished: true,
-                particleNodeName: '',
-            },
-            effectParentNode,
-        );
-        effectNode.active = true;
-        effectNode.angle = 0;
-        effectNode.setPosition(0, 0, 0);
-        effectNode.setScale(1, 1, 1);
-
-        /** 特效播放脚本 */
-        const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
-        effectPlayAnim.playAnimation();
+        /** 经验火焰特效节点 */
+        const effectNode = this.views['exp'].getChildByName('effect');
+        /** 经验火焰抵达动画组件 */
+        const effectAnimation = effectNode.getComponent(Animation);
+        effectAnimation.play();
     }
 
     /** 播放 Boss 战转场 */
