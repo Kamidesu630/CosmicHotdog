@@ -92,6 +92,8 @@ export class ChainLightning extends BaseAutoSkillConfig {
     /** 当前是否正在自动施法 */
     private _isAutoCasting: boolean = false;
 
+    /** 当前存活的闪电链接特效节点列表 */
+    private _activeLightningEffectNodeList: Node[] = [];
 
     constructor() {
         super();
@@ -141,6 +143,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         void skillSource;
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
+        this.clearActiveLightningEffectNodeList();
     }
 
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
@@ -494,6 +497,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         const effectNode = instantiate(effectPrefab);
         effectNode.parent = app.combatData.worldRoot.effectRoot;
         effectNode.active = true;
+        this._activeLightningEffectNodeList.push(effectNode);
 
         const deltaX = toWorldPosition.x - fromWorldPosition.x;
         const deltaY = toWorldPosition.y - fromWorldPosition.y;
@@ -615,6 +619,29 @@ export class ChainLightning extends BaseAutoSkillConfig {
         if (effectNode.isValid) {
             effectNode.destroy();
         }
+        this.removeActiveLightningEffectNode(effectNode);
+    }
+
+    /** 清理当前存活的闪电链接特效节点 */
+    private clearActiveLightningEffectNodeList() {
+        for (let i = 0; i < this._activeLightningEffectNodeList.length; i++) {
+            /** 当前闪电链接特效节点 */
+            const effectNode = this._activeLightningEffectNodeList[i];
+            if (effectNode.isValid) {
+                effectNode.destroy();
+            }
+        }
+        this._activeLightningEffectNodeList.length = 0;
+    }
+
+    /** 移除已结束的闪电链接特效节点 */
+    private removeActiveLightningEffectNode(effectNode: Node) {
+        /** 闪电链接特效节点索引 */
+        const effectNodeIndex = this._activeLightningEffectNodeList.indexOf(effectNode);
+        if (effectNodeIndex < 0) {
+            return;
+        }
+        this._activeLightningEffectNodeList.splice(effectNodeIndex, 1);
     }
 
     /** 延迟回收施法闪光特效 */

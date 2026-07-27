@@ -504,7 +504,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         }
         bulletScript.onRecovered = (recoveredTargetUnitId: number) => {
             // 技能节点销毁后，飞行中的旧回旋镖仍可能在后续帧触发回收回调。
-            if (!this.node.isValid) {
+            if (this.node === null || !this.node.isValid) {
                 return;
             }
 
