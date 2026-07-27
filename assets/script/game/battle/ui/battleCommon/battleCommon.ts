@@ -195,6 +195,7 @@ export class BattleCommon extends BaseWindow {
         this._timerPanel.init();
         this.refreshBattleWaveText(1);
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
+        this.playOrCloseHitFlashRed(false);
         this._statusIconAnim = this.views['expand'].parent.getComponent(Animation);
         this._statusIconAnim.on(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
         this.initCaptureProgressBar();
@@ -276,6 +277,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.off(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.off(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
         app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
+        app.notification.off(AppEventType.UPDATE_HP_LOW_EVENT, this.playOrCloseHitFlashRed, this);
         app.notification.off(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
         app.notification.off(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);

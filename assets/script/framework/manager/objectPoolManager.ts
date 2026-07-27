@@ -236,6 +236,9 @@ export class ObjectPoolManager extends Component {
             node = pool.get();
         } else {
             const config = this._configMap.get(key);
+            if (config === undefined) {
+                throw new Error(`[ObjectPoolManager] 对象池配置不存在: key=${key}`);
+            }
             node = instantiate(config.prefab);
             this._ensurePoolScript(node, config.scriptName);
         }

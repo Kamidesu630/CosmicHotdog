@@ -94,6 +94,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 当前是否处于低血量状态 */
     private _isHpLow: boolean = false;
 
+    /** 是否正在初始化英雄属性，初始化期间不触发血量表现 */
+    private _isInitializingHeroAttribute: boolean = false;
+
     /** 英雄已拥有词条等级索引 */
     private _entryLevelMap: Map<number, number> = new Map();
 
@@ -142,6 +145,7 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 初始化英雄属性 */
     public initHeroAttribute() {
+        this._isInitializingHeroAttribute = true;
         this.cacheHpPosNode();
         this._isDead = false;
         this._isHpLow = false;
@@ -157,6 +161,7 @@ export class HeroStats extends BattleAttributeStats {
         this._resetBattleAttributeState();
         this._outGameEntryEffectValueMap.clear();
         this._outGameEntryLevelValueMap.clear();
+        this._currentHealth = this.maxHealth;
         this.applyOutGameAttributeUpgrade();
         this._currentHealth = this.maxHealth;
 
@@ -173,6 +178,7 @@ export class HeroStats extends BattleAttributeStats {
         this._entryLevelValueMap.clear();
         this._damageBlockerMap.clear();
         this._reviveInvincibleRemainSeconds = 0;
+        this._isInitializingHeroAttribute = false;
         this.initializeHeroWeapon();
         this.updateExperience(0);
     }
@@ -791,6 +797,9 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 血量变化后刷新血条 */
     protected onCurrentHealthChanged() {
+        if (this._isInitializingHeroAttribute) {
+            return;
+        }
         this.updateHpLowState();
         this.showHpUi();
     }
