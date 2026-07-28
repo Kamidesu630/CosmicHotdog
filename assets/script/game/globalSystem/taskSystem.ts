@@ -6,6 +6,8 @@ import { PlayerTaskProgressData, UserModel } from '../../model/userModel';
 interface MapRow {
     /**地图稳定键*/
     mapKey: string;
+    /**关卡编号*/
+    stageId: number;
 }
 
 interface UnitRow {
@@ -62,6 +64,11 @@ export class TaskSystem {
         await this._taskRuntimeData.ensureInitialized();
         /** 任务线列表 */
         const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        /** 已存档任务进度数量 */
+        const savedTaskCount = Object.keys(this._userModel.taskProgressMap).length;
+        if (savedTaskCount !== taskLineRuntimeList.length) {
+            this._userModel.taskProgressMap = {};
+        }
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
             /** 当前任务线 */
             const taskLineRuntime = taskLineRuntimeList[i];
@@ -75,20 +82,9 @@ export class TaskSystem {
     /**按当前地图记录单局存活时长*/
     public recordSurviveTimeByCurrentMap(surviveSecond: number) {
         this.ensureReady();
-        /** 当前地图键 */
-        const currentMapKey = this.getCurrentMapKey();
         /** 安全存活秒数 */
         const safeSurviveSecond = Math.max(0, surviveSecond | 0);
-        /** 任务线列表 */
-        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
-        for (let i = 0; i < taskLineRuntimeList.length; i++) {
-            /** 当前任务线 */
-            const taskLineRuntime = taskLineRuntimeList[i];
-            if (taskLineRuntime.conditionTable !== 'surviveTime') {
-                continue;
-            }
-            this.updateTaskProgressByMax(taskLineRuntime, currentMapKey, safeSurviveSecond);
-        }
+        this.recordTaskProgressByMax('surviveTime', 'all', safeSurviveSecond);
     }
 
     /**按击杀目标记录累计击杀次数*/
@@ -101,33 +97,29 @@ export class TaskSystem {
         }
         /** 当前目标键 */
         const currentTypeKey = String(typeKey).trim();
-        /** 任务线列表 */
-        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
-        for (let i = 0; i < taskLineRuntimeList.length; i++) {
-            /** 当前任务线 */
-            const taskLineRuntime = taskLineRuntimeList[i];
-            if (taskLineRuntime.conditionTable !== 'killEnemy') {
-                continue;
-            }
-            this.updateTaskProgressByAdd(taskLineRuntime, currentTypeKey, safeAddCount);
-        }
+        this.recordTaskProgressByAdd('killEnemy', currentTypeKey, safeAddCount);
     }
 
     /**按当前地图记录通关次数*/
     public recordClearStageByCurrentMap() {
         this.ensureReady();
-        /** 当前地图键 */
-        const currentMapKey = this.getCurrentMapKey();
-        /** 任务线列表 */
-        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
-        for (let i = 0; i < taskLineRuntimeList.length; i++) {
-            /** 当前任务线 */
-            const taskLineRuntime = taskLineRuntimeList[i];
-            if (taskLineRuntime.conditionTable !== 'clearStage') {
-                continue;
-            }
-            this.updateTaskProgressByAdd(taskLineRuntime, currentMapKey, 1);
+        this.recordTaskProgressByAdd('clearStage', this.getCurrentMapStageKey(), 1);
+    }
+
+    /**按单局最高值记录任务进度*/
+    public recordTaskProgressByMax(eventKey: string, targetKey: string, value: number) {
+        this.ensureReady();
+        this.recordTaskProgress(eventKey, targetKey, Math.max(0, value | 0), true);
+    }
+
+    /**按累计值记录任务进度*/
+    public recordTaskProgressByAdd(eventKey: string, targetKey: string, addValue: number) {
+        this.ensureReady();
+        const safeAddValue = Math.max(0, addValue | 0);
+        if (safeAddValue <= 0) {
+            return;
         }
+        this.recordTaskProgress(eventKey, targetKey, safeAddValue, false);
     }
 
     /**获取任务显示列表*/
@@ -255,6 +247,27 @@ export class TaskSystem {
         this.setTaskProgressValue(taskProgressData, nextProgressValue);
         this.emitTaskProgressUpdated();
         this.refreshTaskClaimableState(taskLineRuntime);
+    }
+
+    /**按事件键分发任务进度*/
+    private recordTaskProgress(eventKey: string, targetKey: string, value: number, isMaxValue: boolean) {
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            const taskLineRuntime = taskLineRuntimeList[i];
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            if (!taskProgressData || taskProgressData.isFinished) {
+                continue;
+            }
+            const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+            if (currentStageRuntime.eventKey !== eventKey || !this.isTargetMatched(currentStageRuntime.target, targetKey)) {
+                continue;
+            }
+            if (isMaxValue) {
+                this.updateTaskProgressByMax(taskLineRuntime, targetKey, value);
+                continue;
+            }
+            this.updateTaskProgressByAdd(taskLineRuntime, targetKey, value);
+        }
     }
 
     /**刷新任务当前阶段是否可领取*/
@@ -444,8 +457,8 @@ export class TaskSystem {
         return left.stageId - right.stageId;
     }
 
-    /**读取当前战斗地图键*/
-    private getCurrentMapKey() {
+    /**读取当前战斗关卡键*/
+    private getCurrentMapStageKey() {
         /** 地图配置表 */
         const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
         /** 当前地图编号 */
@@ -455,12 +468,12 @@ export class TaskSystem {
         if (!mapRow) {
             throw new Error(`[TaskSystem] 地图配置不存在: mapId=${mapId}`);
         }
-        /** 地图稳定键 */
-        const mapKey = String(mapRow.mapKey).trim();
-        if (mapKey.length <= 0) {
-            throw new Error(`[TaskSystem] 地图缺少 mapKey: mapId=${mapId}`);
+        /** 地图关卡编号 */
+        const stageId = mapRow.stageId | 0;
+        if (stageId <= 0) {
+            throw new Error(`[TaskSystem] 地图关卡编号非法: mapId=${mapId}, stageId=${mapRow.stageId}`);
         }
-        return mapKey;
+        return `${stageId}`;
     }
 
     /**确保指定任务进度已初始化*/

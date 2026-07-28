@@ -231,6 +231,9 @@ export class BattleSkillSystem extends BaseWindow {
         const skillSource = this.buildSkillSourceRuntime(record);
         const castResult = this.buildManualCastResult(record, aimDirection);
         this.startManualCooldown(record, skillSource);
+        if (casterNode === app.combatData.heroData.node) {
+            app.taskSystem.recordTaskProgressByAdd('heroSkillCast', 'all', 1);
+        }
         void record.skillConfig.cast(skillSource, castResult);
     }
 

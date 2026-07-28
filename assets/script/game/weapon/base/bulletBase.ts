@@ -219,7 +219,10 @@ export class bulletBase extends BaseWindow {
         if (this.casterNode !== null) {
             casterNode = this.casterNode;
         }
-        runtime.stats.takeDamage(damageResult.damage, casterNode, damageResult.isCritical);
+        const finalDamage = runtime.stats.takeDamage(damageResult.damage, casterNode, damageResult.isCritical);
+        if (damageResult.isCritical && finalDamage > 0 && casterNode === app.combatData.heroData.node) {
+            app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
+        }
     }
 
     /** 在当前节点位置播放命中特效 */

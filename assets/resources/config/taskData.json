@@ -1,50 +1,134 @@
 {
   "1": {
-    "title": "存活挑战",
-    "desc": "在任意地图中存活{value}秒",
-    "conditionTable": "surviveTime",
-    "conditionGroup": "surviveTime_1"
+    "title": "成长任务",
+    "desc": "一局内选到{value}个不同属性",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_1"
   },
   "2": {
-    "title": "存活挑战",
-    "desc": "在恐怖小镇地图中存活{value}秒",
-    "conditionTable": "surviveTime",
-    "conditionGroup": "surviveTime_2"
+    "title": "成长任务",
+    "desc": "进化{value}个武器",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_2"
   },
   "3": {
-    "title": "击杀挑战",
-    "desc": "累计击杀任意{value}只怪物",
-    "conditionTable": "killEnemy",
-    "conditionGroup": "killEnemy_1"
+    "title": "成长任务",
+    "desc": "存活{value}秒",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_3"
   },
   "4": {
-    "title": "击杀挑战",
-    "desc": "累计击杀{value}只火龙",
-    "conditionTable": "killEnemy",
-    "conditionGroup": "killEnemy_2"
+    "title": "成长任务",
+    "desc": "存活{value}秒",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_4"
   },
   "5": {
-    "title": "击杀挑战",
-    "desc": "累计击杀{value}只丧尸",
-    "conditionTable": "killEnemy",
-    "conditionGroup": "killEnemy_3"
+    "title": "成长任务",
+    "desc": "存活{value}秒",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_5"
   },
   "6": {
-    "title": "击杀挑战",
-    "desc": "累计击杀{value}只Boss",
-    "conditionTable": "killEnemy",
-    "conditionGroup": "killEnemy_4"
+    "title": "成长任务",
+    "desc": "达到{value}级",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_6"
   },
   "7": {
-    "title": "通关挑战",
-    "desc": "存活并完整完成{value}局游戏",
-    "conditionTable": "clearStage",
-    "conditionGroup": "clearStage_1"
+    "title": "成长任务",
+    "desc": "达到{value}级",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_7"
   },
   "8": {
-    "title": "通关挑战",
-    "desc": "恐怖小镇存活并完整完成{value}局游戏",
-    "conditionTable": "clearStage",
-    "conditionGroup": "clearStage_2"
+    "title": "成长任务",
+    "desc": "达到{value}级",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_8"
+  },
+  "9": {
+    "title": "成长任务",
+    "desc": "将回旋镖升至{value}级",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_9"
+  },
+  "10": {
+    "title": "成长任务",
+    "desc": "将都市最终列车升至{value}级",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_10"
+  },
+  "11": {
+    "title": "成长任务",
+    "desc": "将角色1达到{value}级",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_11"
+  },
+  "12": {
+    "title": "成长任务",
+    "desc": "击败{value}个精英怪",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_12"
+  },
+  "13": {
+    "title": "成长任务",
+    "desc": "拾取{value}个血包",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_13"
+  },
+  "14": {
+    "title": "成长任务",
+    "desc": "击败{value}个怪物",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_14"
+  },
+  "15": {
+    "title": "成长任务",
+    "desc": "重塑{value}个墓碑",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_15"
+  },
+  "16": {
+    "title": "成长任务",
+    "desc": "拾取{value}个金币",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_16"
+  },
+  "17": {
+    "title": "成长任务",
+    "desc": "拾取{value}个经验灵魂",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_17"
+  },
+  "18": {
+    "title": "成长任务",
+    "desc": "对敌人暴击{value}次",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_18"
+  },
+  "19": {
+    "title": "成长任务",
+    "desc": "使用{value}次角色技能",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_19"
+  },
+  "20": {
+    "title": "成长任务",
+    "desc": "达到{value}生命值",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_20"
+  },
+  "21": {
+    "title": "成长任务",
+    "desc": "通关难度{value}",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_21"
+  },
+  "22": {
+    "title": "成长任务",
+    "desc": "同时拥有{value}个属性",
+    "conditionTable": "taskCondition",
+    "conditionGroup": "task_22"
   }
 }

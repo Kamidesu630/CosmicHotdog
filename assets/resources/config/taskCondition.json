@@ -1,0 +1,222 @@
+{
+  "1": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_1",
+    "eventKey": "entryTypeCount",
+    "target": "all",
+    "value": 3,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
+  },
+  "2": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_2",
+    "eventKey": "weaponAdvance",
+    "target": "all",
+    "value": 1,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 109
+  },
+  "3": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_3",
+    "eventKey": "surviveTime",
+    "target": "all",
+    "value": 120,
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1009
+  },
+  "4": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_4",
+    "eventKey": "surviveTime",
+    "target": "all",
+    "value": 240,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 113
+  },
+  "5": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_5",
+    "eventKey": "surviveTime",
+    "target": "all",
+    "value": 360,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 105
+  },
+  "6": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_6",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 10,
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1002
+  },
+  "7": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_7",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 20,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 10
+  },
+  "8": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_8",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 30,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 108
+  },
+  "9": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_9",
+    "eventKey": "weaponLevel",
+    "target": 1009,
+    "value": 2,
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1003
+  },
+  "10": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_10",
+    "eventKey": "weaponLevel",
+    "target": 1003,
+    "value": 4,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 103
+  },
+  "11": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_11",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 20,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 9
+  },
+  "12": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_12",
+    "eventKey": "killEnemy",
+    "target": "enemy_elites",
+    "value": 15,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 106
+  },
+  "13": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_13",
+    "eventKey": "pickupItem",
+    "target": "heal",
+    "value": 6,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 13
+  },
+  "14": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_14",
+    "eventKey": "killEnemy",
+    "target": "all",
+    "value": 1000,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 110
+  },
+  "15": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_15",
+    "eventKey": "capturePoint",
+    "target": "all",
+    "value": 5,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 111
+  },
+  "16": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_16",
+    "eventKey": "pickupItem",
+    "target": "gold",
+    "value": 5000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 12
+  },
+  "17": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_17",
+    "eventKey": "pickupItem",
+    "target": "exp",
+    "value": 10000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 11
+  },
+  "18": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_18",
+    "eventKey": "criticalHit",
+    "target": "all",
+    "value": 40000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 3
+  },
+  "19": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_19",
+    "eventKey": "heroSkillCast",
+    "target": "all",
+    "value": 200,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 8
+  },
+  "20": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_20",
+    "eventKey": "heroMaxHealth",
+    "target": "all",
+    "value": 2000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 4
+  },
+  "21": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_21",
+    "eventKey": "clearStage",
+    "target": 3,
+    "value": 1,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
+  },
+  "22": {
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "group": "task_22",
+    "eventKey": "entryTypeCount",
+    "target": "all",
+    "value": 4,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
+  }
+}

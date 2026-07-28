@@ -105,6 +105,7 @@ export class HeroWeapon {
                 continue;
             }
             ownedWeaponData.level = targetLevel;
+            app.taskSystem.recordTaskProgressByMax('weaponLevel', `${safeSkillId}`, targetLevel);
             return;
         }
 
@@ -117,6 +118,7 @@ export class HeroWeapon {
             isAdvance: weaponEntryRuntime.isAdvance,
             sourceWeaponEntryId: weaponEntryRuntime.sourceWeaponEntryId,
         });
+        app.taskSystem.recordTaskProgressByMax('weaponLevel', `${safeSkillId}`, targetLevel);
     }
 
     /** 应用武器进化奖励 */
@@ -139,6 +141,8 @@ export class HeroWeapon {
             ownedWeaponData.level = targetLevel;
             ownedWeaponData.isAdvance = weaponEntryRuntime.isAdvance;
             ownedWeaponData.sourceWeaponEntryId = weaponEntryRuntime.sourceWeaponEntryId;
+            app.taskSystem.recordTaskProgressByAdd('weaponAdvance', 'all', 1);
+            app.taskSystem.recordTaskProgressByMax('weaponLevel', `${safeTargetSkillId}`, targetLevel);
             return;
         }
         throw new Error(`[HeroWeapon] 进化来源武器不存在: sourceSkillId=${safeSourceWeaponSkillId}`);

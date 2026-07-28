@@ -170,6 +170,7 @@ export class CapturePointBuilding extends BaseWindow {
         app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT);
 
         if (isSuccess) {
+            app.taskSystem.recordTaskProgressByAdd('capturePoint', 'all', 1);
             this.playSteleCompleteAnimation();
             app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '占领奖励');
             return;

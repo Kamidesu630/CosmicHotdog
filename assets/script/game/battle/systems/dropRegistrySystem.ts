@@ -239,6 +239,11 @@ export class DropRegistrySystem extends BaseWindow {
     private pickupDrop(runtime: DropRuntime, heroNode: Node) {
         runtime.isPicking = true;
         this.unregisterDrop(runtime.dropId);
+        /** 当前拾取物品配置 */
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(runtime.itemId);
+        /** 任务拾取分类键，普通与大经验共用经验灵魂进度 */
+        const taskPickupKey = itemRuntime.itemType === 'exp' ? 'exp' : itemRuntime.key;
+        app.taskSystem.recordTaskProgressByAdd('pickupItem', taskPickupKey, runtime.count);
         if (this.isExpDrop(runtime.itemId)) {
             void this.playExpHudPickupAndApply(runtime, heroNode);
             return;

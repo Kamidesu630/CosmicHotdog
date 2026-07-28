@@ -20,6 +20,8 @@ interface TaskStageRow extends DataConfigRow {
     group: string;
     /**目标键*/
     target: string;
+    /**任务事件键*/
+    eventKey: string;
     /**阶段目标值*/
     value: number;
     /**奖励键*/
@@ -37,6 +39,8 @@ export interface TaskStageRuntime {
     icon: string;
     /**目标键*/
     target: string;
+    /**任务事件键*/
+    eventKey: string;
     /**阶段目标值*/
     value: number;
     /**奖励键*/
@@ -166,6 +170,7 @@ export class TaskRuntimeData {
                 stageId: stageId,
                 bundle: this.parseRequiredString(stageRow.bundle, conditionTable, `${stageId}`, 'bundle'),
                 icon: this.parseRequiredString(stageRow.icon, conditionTable, `${stageId}`, 'icon'),
+                eventKey: this.parseRequiredString(stageRow.eventKey, conditionTable, `${stageId}`, 'eventKey'),
                 target: this.parseRequiredString(stageRow.target, conditionTable, `${stageId}`, 'target'),
                 value: this.parseRequiredPositiveNumber(stageRow.value, conditionTable, `${stageId}`, 'value'),
                 rewardKey: this.parseRequiredString(stageRow.rewardKey, conditionTable, `${stageId}`, 'rewardKey'),
