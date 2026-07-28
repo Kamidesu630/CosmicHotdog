@@ -380,9 +380,9 @@ export class HeroStats extends BattleAttributeStats {
     }
 
     /** 根据战斗逻辑时间结算自然生命回复 */
-    public updateNaturalHpRegen(battleElapsedSeconds: number) {
+    private updateNaturalHpRegen() {
         /** 当前战斗整秒数 */
-        const currentBattleSecond = Math.floor(battleElapsedSeconds);
+        const currentBattleSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         /** 自上次结算以来经过的完整秒数 */
         const elapsedRegenSeconds = currentBattleSecond - this._lastNaturalHpRegenSecond;
         if (elapsedRegenSeconds <= 0) {
@@ -440,6 +440,7 @@ export class HeroStats extends BattleAttributeStats {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        this.updateNaturalHpRegen();
         if (!this.isReviveInvincibleActive()) {
             return;
         }

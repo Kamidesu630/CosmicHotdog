@@ -39,7 +39,6 @@ export class BattleTimeSystem {
         this._deltaSeconds = (currentTimeMs - this._lastTimeMs) / 1000;
         this._lastTimeMs = currentTimeMs;
         this._elapsedSeconds += this._deltaSeconds;
-        app.combatData.heroData.stats.updateNaturalHpRegen(this._elapsedSeconds);
     }
 
     /** 获取当前局内累计时间 */
