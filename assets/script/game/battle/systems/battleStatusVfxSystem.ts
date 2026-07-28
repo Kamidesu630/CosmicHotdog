@@ -204,7 +204,6 @@ export class BattleStatusVfxSystem extends BaseWindow {
             case 'freeze':
                 return 'freeze';
         }
-        throw new Error(`[BattleStatusVfxSystem] 未支持的状态特效键: effectKey=${effectKey}`);
     }
 
     /** 读取状态特效对应的预制体挂载节点 */
@@ -228,7 +227,6 @@ export class BattleStatusVfxSystem extends BaseWindow {
                 return anchorRootNode.getChildByName('body');
             }
         }
-        throw new Error(`[BattleStatusVfxSystem] 未支持的状态特效挂载节点: effectKey=${effectKey}`);
     }
 
     /** 构建状态特效实例键 */
