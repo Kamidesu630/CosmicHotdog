@@ -1,134 +1,275 @@
 {
   "1": {
+    "taskId": 1,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "一局内选到{value}个不同属性",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_1"
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "eventKey": "entryTypeCount",
+    "target": "all",
+    "value": 3,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
   },
   "2": {
+    "taskId": 2,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "进化{value}个武器",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_2"
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "eventKey": "weaponAdvance",
+    "target": "all",
+    "value": 1,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 109
   },
   "3": {
+    "taskId": 3,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "存活{value}秒",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_3"
+    "bundle": "common",
+    "icon": "icon_common_task_3",
+    "eventKey": "surviveTime",
+    "target": "all",
+    "value": 120,
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1009
   },
   "4": {
+    "taskId": 4,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "存活{value}秒",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_4"
-  },
-  "5": {
-    "title": "成长任务",
-    "desc": "存活{value}秒",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_5"
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "eventKey": "surviveTime",
+    "target": "all",
+    "value": 240,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 113
   },
   "6": {
+    "taskId": 6,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "达到{value}级",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_6"
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 10,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 105
   },
   "7": {
+    "taskId": 7,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "达到{value}级",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_7"
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 20,
+    "rewardKey": "unlockWeaponEntry",
+    "rewardValue": 1002
   },
   "8": {
+    "taskId": 8,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "达到{value}级",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_8"
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 30,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 10
   },
   "9": {
+    "taskId": 9,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "将回旋镖升至{value}级",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_9"
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "eventKey": "weaponLevel",
+    "target": 1009,
+    "value": 2,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 108
   },
   "10": {
+    "taskId": 10,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "将都市最终列车升至{value}级",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_10"
+    "bundle": "common",
+    "icon": "icon_common_task_3",
+    "eventKey": "weaponLevel",
+    "target": 1003,
+    "value": 4,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 103
   },
   "11": {
+    "taskId": 11,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "将角色1达到{value}级",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_11"
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "eventKey": "heroLevel",
+    "target": "hero_1",
+    "value": 20,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 9
   },
   "12": {
+    "taskId": 12,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "击败{value}个精英怪",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_12"
+    "bundle": "common",
+    "icon": "icon_common_task_5",
+    "eventKey": "killEnemy",
+    "target": "enemy_elites",
+    "value": 15,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 106
   },
   "13": {
+    "taskId": 13,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "拾取{value}个血包",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_13"
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "eventKey": "pickupItem",
+    "target": "heal",
+    "value": 6,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 13
   },
   "14": {
+    "taskId": 14,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "击败{value}个怪物",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_14"
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "eventKey": "killEnemy",
+    "target": "all",
+    "value": 1000,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 110
   },
   "15": {
+    "taskId": 15,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "重塑{value}个墓碑",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_15"
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "eventKey": "capturePoint",
+    "target": "all",
+    "value": 5,
+    "rewardKey": "unlockEntry",
+    "rewardValue": 111
   },
   "16": {
+    "taskId": 16,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "拾取{value}个金币",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_16"
+    "bundle": "common",
+    "icon": "icon_common_task_2",
+    "eventKey": "pickupItem",
+    "target": "gold",
+    "value": 5000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 12
   },
   "17": {
+    "taskId": 17,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "拾取{value}个经验灵魂",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_17"
+    "bundle": "common",
+    "icon": "icon_common_task_3",
+    "eventKey": "pickupItem",
+    "target": "exp",
+    "value": 10000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 11
   },
   "18": {
+    "taskId": 18,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "对敌人暴击{value}次",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_18"
+    "bundle": "common",
+    "icon": "icon_common_task_4",
+    "eventKey": "criticalHit",
+    "target": "all",
+    "value": 40000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 3
   },
   "19": {
+    "taskId": 19,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "使用{value}次角色技能",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_19"
+    "bundle": "common",
+    "icon": "icon_common_task_5",
+    "eventKey": "heroSkillCast",
+    "target": "all",
+    "value": 200,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 8
   },
   "20": {
+    "taskId": 20,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "达到{value}生命值",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_20"
+    "bundle": "common",
+    "icon": "icon_common_task_6",
+    "eventKey": "heroMaxHealth",
+    "target": "all",
+    "value": 2000,
+    "rewardKey": "unlockShopUpgrade",
+    "rewardValue": 4
   },
   "21": {
+    "taskId": 21,
+    "stageId": 1,
     "title": "成长任务",
-    "desc": "通关难度{value}",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_21"
+    "desc": "通关难度3",
+    "bundle": "common",
+    "icon": "icon_common_task_7",
+    "eventKey": "clearStage",
+    "target": 3,
+    "value": 1,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
   },
   "22": {
+    "taskId": 22,
+    "stageId": 1,
     "title": "成长任务",
     "desc": "同时拥有{value}个属性",
-    "conditionTable": "taskCondition",
-    "conditionGroup": "task_22"
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "eventKey": "entryTypeCount",
+    "target": "all",
+    "value": 4,
+    "rewardKey": "addAttributeSlot",
+    "rewardValue": 1
   }
 }
