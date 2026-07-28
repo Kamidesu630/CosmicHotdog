@@ -22,6 +22,8 @@ interface HeroRow {
     speed: number;
     /** 生命值 */
     health: number;
+    /** 每秒自然生命回复值 */
+    hpRegen: number;
     /** 护甲 */
     armor: number;
     /** 经验组编号 */
@@ -84,6 +86,8 @@ export interface HeroRuntime {
     speed: number;
     /** 最大生命值 */
     health: number;
+    /** 每秒自然生命回复值 */
+    hpRegen: number;
     /** 护甲 */
     armor: number;
     /** 使用技能编号列表 */
@@ -147,6 +151,7 @@ export class HeroRuntimeData {
      * - `baseCritDamage`：英雄基础暴击伤害
      * - `speed`：英雄移动速度
      * - `health`：英雄最大生命值
+     * - `hpRegen`：英雄每秒自然生命回复值
      * - `useSkillList`：英雄初始技能编号列表
      * - `expGroupId`：英雄经验组编号
      * - `levelList`：当前经验组等级配置列表
@@ -330,6 +335,7 @@ export class HeroRuntimeData {
                 size: Number(heroRow.size),
                 speed: Number(heroRow.speed),
                 health: Number(heroRow.health),
+                hpRegen: Number(heroRow.hpRegen),
                 armor: Number(heroRow.armor),
                 baseAttackAnim: Number(heroRow.baseAttackAnim),
                 useFrameAnimation: heroRow.animation === true,

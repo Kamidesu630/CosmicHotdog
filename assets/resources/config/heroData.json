@@ -10,6 +10,7 @@
     "size": 25,
     "speed": 150,
     "health": 1000,
+    "hpRegen": 0.1,
     "armor": 5,
     "useSkill": [
       103,

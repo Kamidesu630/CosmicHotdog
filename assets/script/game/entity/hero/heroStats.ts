@@ -97,6 +97,12 @@ export class HeroStats extends BattleAttributeStats {
     /** 是否正在初始化英雄属性，初始化期间不触发血量表现 */
     private _isInitializingHeroAttribute: boolean = false;
 
+    /** 每秒自然生命回复值 */
+    private _naturalHpRegen: number = 0;
+
+    /** 上次完成自然回复结算的战斗整秒数 */
+    private _lastNaturalHpRegenSecond: number = 0;
+
     /** 英雄已拥有词条等级索引 */
     private _entryLevelMap: Map<number, number> = new Map();
 
@@ -158,6 +164,8 @@ export class HeroStats extends BattleAttributeStats {
         this._baseSpeed = this.heroData.speed;
         this._baseMaxHealth = this.heroData.health;
         this._basePickupRadius = this.heroData.pickupRadius;
+        this._naturalHpRegen = this.heroData.hpRegen;
+        this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this._resetBattleAttributeState();
         this._outGameEntryEffectValueMap.clear();
         this._outGameEntryLevelValueMap.clear();
@@ -311,6 +319,7 @@ export class HeroStats extends BattleAttributeStats {
         this.currentHp = this.maxHealth;
         this._isDead = false;
         this._reviveInvincibleRemainSeconds = 0;
+        this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this.unregisterDamageBlocker(REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY);
         const heroController = this.node.getComponent(HeroController);
         heroController.resetAfterRevive();
@@ -363,6 +372,27 @@ export class HeroStats extends BattleAttributeStats {
             return;
         }
         app.notification.emit(AppEventType.HERO_HEAL_EVENT, actualHeal);
+    }
+
+    /** 获取每秒自然生命回复值 */
+    public get naturalHpRegen(): number {
+        return this._naturalHpRegen;
+    }
+
+    /** 根据战斗逻辑时间结算自然生命回复 */
+    public updateNaturalHpRegen(battleElapsedSeconds: number) {
+        /** 当前战斗整秒数 */
+        const currentBattleSecond = Math.floor(battleElapsedSeconds);
+        /** 自上次结算以来经过的完整秒数 */
+        const elapsedRegenSeconds = currentBattleSecond - this._lastNaturalHpRegenSecond;
+        if (elapsedRegenSeconds <= 0) {
+            return;
+        }
+        this._lastNaturalHpRegenSecond = currentBattleSecond;
+        if (this._isDead || this._naturalHpRegen <= 0) {
+            return;
+        }
+        this.heal(this._naturalHpRegen * elapsedRegenSeconds);
     }
 
     /** 获取当前经验 */
