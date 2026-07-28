@@ -59,9 +59,10 @@ export class TaskWindow extends BaseWindow {
     private async refreshTaskList() {
         /** 任务显示列表 */
         const taskDisplayDataList = app.taskSystem.getTaskDisplayDataList();
-        this.ensureTaskItemCount(taskDisplayDataList.length);
+        /** 本次刷新任务项快照，避免异步加载图标期间被后续刷新改写 */
+        const taskItemNodeList = this.ensureTaskItemCount(taskDisplayDataList.length);
         for (let i = 0; i < taskDisplayDataList.length; i++) {
-            await this.refreshTaskItem(this._taskItemNodeList[i], taskDisplayDataList[i]);
+            await this.refreshTaskItem(taskItemNodeList[i], taskDisplayDataList[i]);
         }
         this.updateTaskContentHeight();
     }
@@ -88,6 +89,7 @@ export class TaskWindow extends BaseWindow {
         }
 
         this._taskLayout.updateLayout();
+        return this._taskItemNodeList.slice();
     }
 
     /**刷新单个任务项*/

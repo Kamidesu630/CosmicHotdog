@@ -9,7 +9,7 @@ const { ccclass } = _decorator;
 const MAX_ACTIVE_DROP_COUNT = 200;
 
 /** 生命回复掉落物固定拾取半径 */
-const HEAL_DROP_PICKUP_RADIUS = 30;
+const HEAL_DROP_PICKUP_RADIUS = 50;
 
 /**
  * 掉落运行时缓存
