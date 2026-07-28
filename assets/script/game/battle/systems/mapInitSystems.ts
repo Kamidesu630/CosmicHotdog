@@ -164,31 +164,37 @@ export class MapInitSystems extends BaseWindow {
 
     /** 缓存 Boss 战活动区域世界坐标列表 */
     private cacheBossArenaWorldPointList() {
-        /** Boss 战区域点节点列表 */
-        const bossArenaNodeList: Node[] = [];
-        for (let i = 0; i < this._bossSpawnPoint.children.length; i++) {
-            const childNode = this._bossSpawnPoint.children[i];
-            if (!/^pos_\d+$/.test(childNode.name)) {
-                continue;
-            }
-            bossArenaNodeList.push(childNode);
-        }
-        if (bossArenaNodeList.length !== 4) {
-            throw new Error(`[MapInitSystems] bossPoint 下 Boss 战区域点数量非法，预期 4 个，实际 ${bossArenaNodeList.length} 个`);
+        /** Boss 战区域多边形碰撞器，仅作为顶点配置容器 */
+        const bossArenaCollider = this._bossSpawnPoint.getComponent(PolygonCollider2D);
+        if (bossArenaCollider === null) {
+            throw new Error('[MapInitSystems] bossPoint 缺少 Boss 战区域 PolygonCollider2D');
         }
 
-        bossArenaNodeList.sort((leftNode, rightNode) => {
-            const leftIndex = Number(leftNode.name.replace('pos_', ''));
-            const rightIndex = Number(rightNode.name.replace('pos_', ''));
-            return leftIndex - rightIndex;
-        });
+        /** Boss 战区域局部顶点列表 */
+        const bossArenaLocalPointList = bossArenaCollider.points;
+        if (bossArenaLocalPointList.length !== 4) {
+            throw new Error(`[MapInitSystems] bossPoint 的 Boss 战区域顶点数量非法，预期 4 个，实际 ${bossArenaLocalPointList.length} 个`);
+        }
 
-        const bossArenaWorldPointList: Vec3[] = new Array<Vec3>(bossArenaNodeList.length);
-        for (let i = 0; i < bossArenaNodeList.length; i++) {
+        /** 多边形碰撞器局部偏移 */
+        const bossArenaOffset = bossArenaCollider.offset;
+        /** Boss 战区域世界坐标顶点列表 */
+        const bossArenaWorldPointList: Vec3[] = new Array<Vec3>(bossArenaLocalPointList.length);
+        /** 顶点本地坐标复用缓存 */
+        const localPosition = new Vec3();
+        /** bossPoint 世界变换矩阵 */
+        const bossPointWorldMatrix = this._bossSpawnPoint.worldMatrix;
+        for (let i = 0; i < bossArenaLocalPointList.length; i++) {
+            /** 当前 Boss 战区域局部顶点 */
+            const localPoint = bossArenaLocalPointList[i];
+            /** 当前 Boss 战区域世界顶点 */
             const worldPosition = new Vec3();
-            bossArenaNodeList[i].getWorldPosition(worldPosition);
+            localPosition.set(localPoint.x + bossArenaOffset.x, localPoint.y + bossArenaOffset.y, 0);
+            Vec3.transformMat4(worldPosition, localPosition, bossPointWorldMatrix);
             bossArenaWorldPointList[i] = worldPosition;
         }
+
+        bossArenaCollider.enabled = false;
         app.combatData.bossArenaWorldPointList = bossArenaWorldPointList;
     }
 
@@ -627,13 +633,13 @@ export class MapInitSystems extends BaseWindow {
     /**
      * 初始化地图地形禁行区域
      * 规则：
-     * - 地图 prefab 下挂载的 PolygonCollider2D 统一视为禁行区；
+     * - 仅地图 prefab 根节点上挂载的 PolygonCollider2D 视为禁行区，不区分启用状态；
      * - 地图禁行区按原始命中格严格生效，不走建筑占地那套规则化补齐逻辑；
      * - 未配置任何 PolygonCollider2D 时，保持整张地图矩形区域默认可走。
      */
     public initMapTerrainWalkableArea(mapNode: Node): void {
-        /** 地图节点下全部多边形碰撞器 */
-        const polygonColliderList = mapNode.getComponentsInChildren(PolygonCollider2D);
+        /** 地图根节点上的全部多边形碰撞器 */
+        const polygonColliderList = mapNode.getComponents(PolygonCollider2D);
         if (polygonColliderList.length <= 0) {
             return;
         }
