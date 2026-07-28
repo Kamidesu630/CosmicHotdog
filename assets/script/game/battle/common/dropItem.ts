@@ -14,6 +14,9 @@ export const DROP_ITEM_HUD_POOL_KEY = 'dropItemHud';
 /** 生命回复掉落物地面循环动画名称 */
 const HEAL_SPIN_ANIMATION_NAME = 'healSpinAnim';
 
+/** 生命回复掉落物入场动画名称 */
+const HEAL_IN_ANIMATION_NAME = 'healInAnim';
+
 /** 生命回复掉落物拾取动画名称 */
 const HEAL_PICKUP_ANIMATION_NAME = 'healPickupAnim';
 
@@ -74,6 +77,9 @@ export class DropItem extends BaseWindow {
 
     /** 生命回复拾取动画结束回调 */
     private _healPickupFinishedCallback: (() => void) | null = null;
+
+    /** 生命回复入场动画结束回调 */
+    private _healInFinishedCallback: (() => void) | null = null;
 
     /** 出生世界坐标缓存 */
     private _spawnWorldPosition: Vec3 = new Vec3();
@@ -260,17 +266,26 @@ export class DropItem extends BaseWindow {
                 this.node.setScale(this._defaultScale);
                 this.node.setRotationFromEuler(0, 0, 0);
                 if (this._isSpecialHealDrop) {
-                    this.ensureSpecialDropAnimation().play(HEAL_SPIN_ANIMATION_NAME);
+                    this.playHealInAnimation(() => {
+                        this.ensureSpecialDropAnimation().play(HEAL_SPIN_ANIMATION_NAME);
+                        this.registerDropAtTargetPosition();
+                    });
+                    return;
                 }
-                app.combatData.dropRegistrySystem.registerDrop(
-                    this.node,
-                    this._itemId,
-                    this._count,
-                    this,
-                );
-                app.combatData.sorting2DSystem.markSiblingOrderDirty();
+                this.registerDropAtTargetPosition();
             })
             .start();
+    }
+
+    /** 在落点注册掉落物 */
+    private registerDropAtTargetPosition() {
+        app.combatData.dropRegistrySystem.registerDrop(
+            this.node,
+            this._itemId,
+            this._count,
+            this,
+        );
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
     /** 重置运行时状态 */
@@ -285,6 +300,8 @@ export class DropItem extends BaseWindow {
         this._isSpecialHealDrop = false;
         this.clearHealPickupFinishedCallback();
         this._healPickupFinishedCallback = null;
+        this.clearHealInFinishedCallback();
+        this._healInFinishedCallback = null;
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
         this.syncTweenPauseState();
@@ -325,6 +342,26 @@ export class DropItem extends BaseWindow {
         specialDropAnimation.play(HEAL_PICKUP_ANIMATION_NAME);
     }
 
+    /** 播放生命回复掉落物入场动画 */
+    private playHealInAnimation(finishCallback: () => void) {
+        const specialDropAnimation = this.ensureSpecialDropAnimation();
+        this.clearHealInFinishedCallback();
+        this._healInFinishedCallback = finishCallback;
+        specialDropAnimation.on(Animation.EventType.FINISHED, this.onHealInAnimationFinished, this);
+        specialDropAnimation.play(HEAL_IN_ANIMATION_NAME);
+    }
+
+    /** 生命回复掉落物入场动画结束 */
+    private onHealInAnimationFinished() {
+        const finishCallback = this._healInFinishedCallback;
+        this.clearHealInFinishedCallback();
+        this._healInFinishedCallback = null;
+        if (finishCallback === null) {
+            return;
+        }
+        finishCallback();
+    }
+
     /** 生命回复掉落物拾取动画结束 */
     private onHealPickupAnimationFinished() {
         const finishCallback = this._healPickupFinishedCallback;
@@ -343,9 +380,18 @@ export class DropItem extends BaseWindow {
         }
     }
 
+    /** 清理生命回复入场动画结束回调 */
+    private clearHealInFinishedCallback() {
+        if (this._specialDropAnimation !== null) {
+            this._specialDropAnimation.off(Animation.EventType.FINISHED, this.onHealInAnimationFinished, this);
+        }
+    }
+
     protected onDestroy() {
         this.clearHealPickupFinishedCallback();
         this._healPickupFinishedCallback = null;
+        this.clearHealInFinishedCallback();
+        this._healInFinishedCallback = null;
         if (this._isPauseListenerRegistered) {
             app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
             app.notification.off(AppEventType.GAME_START, this.onGameStart, this);

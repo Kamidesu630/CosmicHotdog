@@ -25,7 +25,7 @@
         "__id__": 20
       }
     ],
-    "_active": false,
+    "_active": true,
     "_components": [
       {
         "__id__": 30
@@ -757,6 +757,10 @@
       },
       {
         "__uuid__": "a2abfbc1-f48b-40fd-af3c-5d59beb11565",
+        "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "716cb89d-c59b-4c72-8448-250051a1f727",
         "__expectedType__": "cc.AnimationClip"
       }
     ],

@@ -67,7 +67,7 @@ export class HeroEffect extends BaseWindow {
         this.playBodyFlipOneShotEffect(LEVEL_UPGRADE_EFFECT_POOL_KEY, true);
     }
 
-    /** 玩家实际回血后播放回复特效 */
+    /** 玩家触发生命回复反馈后播放回复特效 */
     private onHeroHeal() {
         this.playBodyFlipOneShotEffect(HEAL_LIGHT_EFFECT_POOL_KEY, false);
     }

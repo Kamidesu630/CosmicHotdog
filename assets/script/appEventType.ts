@@ -102,7 +102,7 @@ export enum AppEventType {
     UPDATE_EXP_EVENT = "UPDATE_EXP_EVENT",
     /**玩家等级提升*/
     HERO_LEVEL_UP_EVENT = "HERO_LEVEL_UP_EVENT",
-    /**玩家实际回复生命值*/
+    /**玩家生命回复反馈*/
     HERO_HEAL_EVENT = "HERO_HEAL_EVENT",
     /**刷新属性状态栏*/
     UPDATE_ENTRY_STATUS_EVENT = "UPDATE_ENTRY_STATUS_EVENT",
