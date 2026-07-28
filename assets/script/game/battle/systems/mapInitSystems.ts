@@ -93,6 +93,8 @@ export class MapInitSystems extends BaseWindow {
             throw new Error('[MapInitSystems] 地图缺少 Boss 出生点节点 bossPoint');
         }
         this.cacheRespawnWorldPositionList();
+        this.cacheMapEventWorldPositionList(mapNode);
+        this.cacheItemDropWorldPolygonList(mapNode);
         this.cacheBossSpawnWorldPosition();
         this.cacheBossArenaWorldPointList();
         app.combatData.isBossArenaActive = false;
@@ -152,6 +154,94 @@ export class MapInitSystems extends BaseWindow {
             respawnWorldPositionList[i] = worldPosition;
         }
         app.combatData.respawnWorldPositionList = respawnWorldPositionList;
+    }
+
+    /** 缓存地图事件点世界坐标列表 */
+    private cacheMapEventWorldPositionList(mapNode: Node) {
+        /** 地图事件点父节点 */
+        const mapEventPointNode = mapNode.getChildByName('mapEventPoint');
+        if (mapEventPointNode === null) {
+            throw new Error('[MapInitSystems] 地图缺少事件点父节点 mapEventPoint');
+        }
+
+        /** 地图事件点节点列表 */
+        const mapEventNodeList: Node[] = [];
+        for (let i = 0; i < mapEventPointNode.children.length; i++) {
+            /** 当前地图事件点节点 */
+            const childNode = mapEventPointNode.children[i];
+            if (!/^pos_\d+$/.test(childNode.name)) {
+                continue;
+            }
+            mapEventNodeList.push(childNode);
+        }
+        if (mapEventNodeList.length <= 0) {
+            throw new Error('[MapInitSystems] mapEventPoint 下缺少合法事件点节点 pos_1~pos_x');
+        }
+
+        mapEventNodeList.sort((leftNode, rightNode) => {
+            /** 左侧序号 */
+            const leftIndex = Number(leftNode.name.replace('pos_', ''));
+            /** 右侧序号 */
+            const rightIndex = Number(rightNode.name.replace('pos_', ''));
+            return leftIndex - rightIndex;
+        });
+
+        /** 地图事件点世界坐标列表 */
+        const mapEventWorldPositionList: Vec3[] = new Array<Vec3>(mapEventNodeList.length);
+        for (let i = 0; i < mapEventNodeList.length; i++) {
+            /** 当前地图事件点世界坐标 */
+            const worldPosition = new Vec3();
+            mapEventNodeList[i].getWorldPosition(worldPosition);
+            mapEventWorldPositionList[i] = worldPosition;
+        }
+        app.combatData.mapEventWorldPositionList = mapEventWorldPositionList;
+    }
+
+    /** 缓存地图掉落区域世界坐标多边形列表 */
+    private cacheItemDropWorldPolygonList(mapNode: Node) {
+        /** 地图掉落区域节点 */
+        const itemDropNode = mapNode.getChildByName('itemDrop');
+        if (itemDropNode === null) {
+            throw new Error('[MapInitSystems] 地图缺少掉落区域节点 itemDrop');
+        }
+
+        /** 掉落区域多边形碰撞器列表 */
+        const itemDropPolygonColliderList = itemDropNode.getComponents(PolygonCollider2D);
+        if (itemDropPolygonColliderList.length <= 0) {
+            throw new Error('[MapInitSystems] itemDrop 未挂载 PolygonCollider2D');
+        }
+
+        /** 掉落区域世界坐标多边形列表 */
+        const itemDropWorldPolygonList: Vec3[][] = new Array<Vec3[]>(itemDropPolygonColliderList.length);
+        /** itemDrop 世界变换矩阵 */
+        const itemDropWorldMatrix = itemDropNode.worldMatrix;
+        for (let i = 0; i < itemDropPolygonColliderList.length; i++) {
+            /** 当前掉落区域多边形碰撞器 */
+            const polygonCollider = itemDropPolygonColliderList[i];
+            /** 当前掉落区域局部顶点列表 */
+            const localPointList = polygonCollider.points;
+            if (localPointList.length < 3) {
+                throw new Error(`[MapInitSystems] itemDrop 的 PolygonCollider2D 顶点数量不足: index=${i}, count=${localPointList.length}`);
+            }
+
+            /** 当前掉落区域碰撞器局部偏移 */
+            const colliderOffset = polygonCollider.offset;
+            /** 当前掉落区域世界坐标顶点列表 */
+            const worldPointList: Vec3[] = new Array<Vec3>(localPointList.length);
+            /** 顶点本地坐标复用缓存 */
+            const localPosition = new Vec3();
+            for (let j = 0; j < localPointList.length; j++) {
+                /** 当前掉落区域局部顶点 */
+                const localPoint = localPointList[j];
+                /** 当前掉落区域世界顶点 */
+                const worldPosition = new Vec3();
+                localPosition.set(localPoint.x + colliderOffset.x, localPoint.y + colliderOffset.y, 0);
+                Vec3.transformMat4(worldPosition, localPosition, itemDropWorldMatrix);
+                worldPointList[j] = worldPosition;
+            }
+            itemDropWorldPolygonList[i] = worldPointList;
+        }
+        app.combatData.itemDropWorldPolygonList = itemDropWorldPolygonList;
     }
 
     /** 缓存 Boss 出生点世界坐标 */

@@ -351,6 +351,28 @@ export class CombatData{
         return this._respawnWorldPositionList;
     }
 
+    /** 地图事件点世界坐标列表 */
+    private _mapEventWorldPositionList: Vec3[] = [];
+    /** 设置地图事件点世界坐标列表 */
+    public set mapEventWorldPositionList(val: Vec3[]) {
+        this._mapEventWorldPositionList = val;
+    }
+    /** 获取地图事件点世界坐标列表 */
+    public get mapEventWorldPositionList(): Vec3[] {
+        return this._mapEventWorldPositionList;
+    }
+
+    /** 地图掉落区域世界坐标多边形列表 */
+    private _itemDropWorldPolygonList: Vec3[][] = [];
+    /** 设置地图掉落区域世界坐标多边形列表 */
+    public set itemDropWorldPolygonList(val: Vec3[][]) {
+        this._itemDropWorldPolygonList = val;
+    }
+    /** 获取地图掉落区域世界坐标多边形列表 */
+    public get itemDropWorldPolygonList(): Vec3[][] {
+        return this._itemDropWorldPolygonList;
+    }
+
     /** Boss 出生点世界坐标 */
     private _bossSpawnWorldPosition: Vec3 = new Vec3();
     /** 设置 Boss 出生点世界坐标 */
@@ -447,6 +469,8 @@ export class CombatData{
         this._gameOverReason = GameOverReason.NONE;
         this._resetGameOverWarningRequested = false;
         this._respawnWorldPositionList = [];
+        this._mapEventWorldPositionList = [];
+        this._itemDropWorldPolygonList = [];
         this._bossSpawnWorldPosition.set(0, 0, 0);
         this._isBossBattleTransitionPlaying = false;
         this._bossArenaWorldPointList = [];
