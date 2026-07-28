@@ -16,6 +16,8 @@ export interface TimedAttributeModifiers {
     experienceAddValue: number;
     /** 经验百分比加成 */
     experienceAddPercent: number;
+    /** 金币获取百分比加成 */
+    goldAddPercent: number;
     /** 攻击固定加成 */
     attackAddValue: number;
     /** 攻击百分比加成 */
@@ -81,6 +83,7 @@ export function createEmptyTimedAttributeModifiers(): TimedAttributeModifiers {
     return {
         experienceAddValue: 0,
         experienceAddPercent: 0,
+        goldAddPercent: 0,
         attackAddValue: 0,
         attackAddPercent: 0,
         critRateAddValue: 0,
@@ -164,6 +167,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 经验百分比加成 */
     protected _experienceAddPercent: number = 0;
+
+    /** 金币获取百分比加成 */
+    protected _goldAddPercent: number = 0;
 
     /** 护甲固定加成 */
     protected _armorAddValue: number = 0;
@@ -299,6 +305,16 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 获取经验百分比加成 */
     public get experienceAddPercent(): number {
         return this._experienceAddPercent + this._timedEffectModifiers.experienceAddPercent;
+    }
+
+    /** 获取金币百分比加成 */
+    public get goldAddPercent(): number {
+        return this._goldAddPercent + this._timedEffectModifiers.goldAddPercent;
+    }
+
+    /** 计算应用百分比加成后的金币获取量 */
+    public calculateGoldGain(gold: number) {
+        return this._applyIntegerPercentBonus(gold, 0, this.goldAddPercent);
     }
 
     /** 获取移动速度 */
@@ -712,6 +728,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
     protected _resetBattleAttributeModifiers() {
         this._experienceAddValue = 0;
         this._experienceAddPercent = 0;
+        this._goldAddPercent = 0;
         this._speedAddValue = 0;
         this._speedAddPercent = 0;
         this._armorAddValue = 0;
@@ -751,6 +768,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 叠加经验百分比 */
     public addExperiencePercent(addPercent: number) {
         this._experienceAddPercent += addPercent;
+    }
+
+    /** 叠加金币获取百分比 */
+    public addGoldPercent(addPercent: number) {
+        this._goldAddPercent += addPercent;
     }
 
     /** 叠加速度固定值 */

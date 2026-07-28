@@ -477,7 +477,7 @@ export class BattleEffectSystem extends BaseWindow {
 
         switch (effectRuntime.effectKey) {
             case 'addGold':
-                this.battleEffect.applyAddGold(effectRuntime);
+                this.battleEffect.applyAddGold(effectRuntime, targetNode);
                 return;
             case 'addExp':
                 this.battleEffect.applyAddExp(effectRuntime, targetNode, context);
@@ -581,6 +581,9 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addExpGainPct':
                 this.battleEffect.applyExpGainPercent(effectRuntime, targetNode);
                 return;
+            case 'addGoldGainPct':
+                this.battleEffect.applyGoldGainPercent(effectRuntime, targetNode);
+                return;
             case 'addPickupRangePct':
                 this.battleEffect.applyPickupRangePercent(effectRuntime, targetNode);
                 return;
@@ -676,6 +679,7 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addProjectileCountPct':
             case 'addProjectileSpeedPct':
             case 'addExpGainPct':
+            case 'addGoldGainPct':
             case 'addPickupRangePct':
                 return true;
         }
@@ -981,6 +985,9 @@ export class BattleEffectSystem extends BaseWindow {
                 return;
             case 'addExpGainPct':
                 modifiers.experienceAddPercent += timedEffect.value;
+                return;
+            case 'addGoldGainPct':
+                modifiers.goldAddPercent += timedEffect.value;
                 return;
             case 'addPickupRangePct':
                 modifiers.pickupRadiusAddPercent += timedEffect.value;

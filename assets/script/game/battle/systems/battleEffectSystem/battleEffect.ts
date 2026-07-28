@@ -45,8 +45,10 @@ export class BattleEffect {
 
     //==================================全局通用类效果=================================================
     /** 执行加金币效果 */
-    public applyAddGold(effectRuntime: EffectRuntime) {
-        app.userModel.gold = app.userModel.gold + effectRuntime.value;
+    public applyAddGold(effectRuntime: EffectRuntime, targetNode: Node) {
+        const heroStats = this.getHeroStats(targetNode);
+        const finalGold = heroStats.calculateGoldGain(effectRuntime.value);
+        app.userModel.gold = app.userModel.gold + finalGold;
     }
 
     /** 执行加经验效果 */
@@ -361,6 +363,12 @@ export class BattleEffect {
     public applyExpGainPercent(effectRuntime: EffectRuntime, targetNode: Node) {
         const attributeStats = this.getAttributeStats(targetNode);
         attributeStats.addExperiencePercent(effectRuntime.value);
+    }
+
+    /** 执行金币获取提升百分比效果 */
+    public applyGoldGainPercent(effectRuntime: EffectRuntime, targetNode: Node) {
+        const attributeStats = this.getAttributeStats(targetNode);
+        attributeStats.addGoldPercent(effectRuntime.value);
     }
 
     /** 执行拾取范围提升百分比效果 */

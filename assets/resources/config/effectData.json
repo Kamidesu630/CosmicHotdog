@@ -250,5 +250,11 @@
     "effectKey": "addSkillCooldownPct",
     "value": 0,
     "duration": 0
+  },
+  "43": {
+    "name": "金币获取（百分比）",
+    "effectKey": "addGoldGainPct",
+    "value": 0,
+    "duration": 0
   }
 }
