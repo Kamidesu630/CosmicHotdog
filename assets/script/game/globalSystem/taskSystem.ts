@@ -300,6 +300,9 @@ export class TaskSystem {
             case 'unlockWeaponEntry':
                 app.heroDataSystem.unlockAvailableWeaponEntryId(safeRewardValue);
                 return;
+            case 'unlockShopUpgrade':
+                app.heroDataSystem.unlockAvailableShopUpgrade(safeRewardValue);
+                return;
         }
         throw new Error(`[TaskSystem] 未支持的任务奖励类型: rewardKey=${rewardKey}, rewardValue=${safeRewardValue}`);
     }
@@ -324,6 +327,8 @@ export class TaskSystem {
                 return `奖励：解锁词条 ${this.getEntryName(rewardValue)}`;
             case 'unlockWeaponEntry':
                 return `奖励：解锁武器词条 ${this.getWeaponEntryName(rewardValue)}`;
+            case 'unlockShopUpgrade':
+                return `奖励：解锁局外属性 ${app.heroDataSystem.getShopUpgradeConfig(rewardValue).name}`;
         }
         throw new Error(`[TaskSystem] 未支持的奖励文案类型: rewardKey=${rewardKey}, rewardValue=${rewardValue}`);
     }

@@ -6,6 +6,7 @@
     "icon": "icon/icon_common_attack",
     "desc": "提升{value}%攻击力",
     "effectId": 24,
+    "isDefault": true,
     "upgradeTable": "attackUpgrade"
   },
   "2": {
@@ -15,6 +16,7 @@
     "icon": "icon/icon_common_armor",
     "desc": "提升{value}%护甲",
     "effectId": 28,
+    "isDefault": true,
     "upgradeTable": "armorUpgrade"
   },
   "3": {
@@ -24,6 +26,7 @@
     "icon": "icon/icon_common_critRate",
     "desc": "提升{value}%暴击率",
     "effectId": 25,
+    "isDefault": false,
     "upgradeTable": "critRateUpgrade"
   },
   "4": {
@@ -33,6 +36,7 @@
     "icon": "icon/icon_common_maxHp",
     "desc": "提升{value}%最大生命值",
     "effectId": 27,
+    "isDefault": false,
     "upgradeTable": "maxHpUpgrade"
   },
   "5": {
@@ -42,6 +46,7 @@
     "icon": "icon/icon_common_moveSpeed",
     "desc": "提升{value}%移动速度",
     "effectId": 29,
+    "isDefault": true,
     "upgradeTable": "moveSpeedUpgrade"
   },
   "6": {
@@ -51,6 +56,7 @@
     "icon": "icon/icon_common_skillRange",
     "desc": "提升{value}%技能范围",
     "effectId": 32,
+    "isDefault": true,
     "upgradeTable": "skillRangeUpgrade"
   },
   "7": {
@@ -60,6 +66,7 @@
     "icon": "icon/icon_common_duration",
     "desc": "提升{value}%持续时间",
     "effectId": 33,
+    "isDefault": true,
     "upgradeTable": "durationUpgrade"
   },
   "8": {
@@ -69,6 +76,7 @@
     "icon": "icon/icon_common_cooldownReduce",
     "desc": "提升{value}%冷却缩减",
     "effectId": 34,
+    "isDefault": false,
     "upgradeTable": "cooldownReduceUpgrade"
   },
   "9": {
@@ -78,6 +86,7 @@
     "icon": "icon/icon_common_projectileCount",
     "desc": "提升{value}点弹道数量",
     "effectId": 17,
+    "isDefault": false,
     "upgradeTable": "projectileCountUpgrade"
   },
   "10": {
@@ -87,6 +96,7 @@
     "icon": "icon/icon_common_expGain",
     "desc": "提升{value}%经验加成",
     "effectId": 39,
+    "isDefault": false,
     "upgradeTable": "expGainUpgrade"
   },
   "11": {
@@ -96,6 +106,7 @@
     "icon": "icon/icon_common_pickupRange",
     "desc": "提升{value}%拾取范围",
     "effectId": 40,
+    "isDefault": false,
     "upgradeTable": "pickupRangeUpgrade"
   },
   "12": {
@@ -105,6 +116,7 @@
     "icon": "icon/icon_common_pickupRange",
     "desc": "提升{value}%金币加成",
     "effectId": 43,
+    "isDefault": false,
     "upgradeTable": "goldGainUpgrade"
   },
   "13": {
@@ -114,6 +126,7 @@
     "icon": "icon/icon_common_pickupRange",
     "desc": "提升{value}%自然恢复力",
     "effectId": 44,
+    "isDefault": false,
     "upgradeTable": "healthRegenUpgrade"
   },
   "14": {
@@ -127,6 +140,7 @@
       34,
       40
     ],
+    "isDefault": true,
     "upgradeTable": "vitalityUpgrade"
   }
 }

@@ -8,6 +8,8 @@ export interface ShopUpgradeMetaConfig {
     name: string;
     /**属性键*/
     entryKey: string;
+    /**是否默认开放*/
+    isDefault: boolean;
     /**效果编号列表，单效果配置可直接填写单个编号*/
     effectId: number | number[];
     /**图标所在bundle*/
@@ -61,6 +63,7 @@ export function buildShopUpgradeConfigList(dataConfig: DataConfig) {
             configId: configId | 0,
             name: metaConfig.name,
             entryKey: metaConfig.entryKey,
+            isDefault: metaConfig.isDefault,
             effectId: metaConfig.effectId,
             bundle: metaConfig.bundle,
             icon: metaConfig.icon,

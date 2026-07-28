@@ -227,6 +227,9 @@ export class HeroStats extends BattleAttributeStats {
         for (let i = 0; i < shopUpgradeConfigList.length; i++) {
             /**当前属性商店配置*/
             const config = shopUpgradeConfigList[i];
+            if (!app.heroDataSystem.hasAvailableShopUpgradeEntryKey(config.entryKey)) {
+                continue;
+            }
             /**当前英雄该属性已购买等级*/
             const currentLevel = app.heroDataSystem.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
             if (currentLevel <= 0) {

@@ -64,6 +64,8 @@ interface UserProgressCacheData {
     unlockedExtraEntryIdList: number[];
     /**当前玩家额外解锁武器词条池*/
     unlockedExtraWeaponEntryIdList: number[];
+    /**当前玩家额外解锁局外属性列表*/
+    unlockedExtraShopUpgradeEntryKeyList: string[];
     /**当前玩家任务进度结果*/
     taskProgressMap: { [taskId: number]: PlayerTaskProgressData };
     /**地图最高已解锁难度记录*/
@@ -166,6 +168,9 @@ export class UserModel{
     /** 当前玩家额外解锁武器词条池 */
     private _unlockedExtraWeaponEntryIdList: number[] = [];
 
+    /** 当前玩家额外解锁局外属性列表 */
+    private _unlockedExtraShopUpgradeEntryKeyList: string[] = [];
+
     /** 当前玩家任务进度结果 */
     private _taskProgressMap: { [taskId: number]: PlayerTaskProgressData } = Object.create(null);
 
@@ -213,6 +218,18 @@ export class UserModel{
     /** 设置当前玩家额外解锁武器词条池 */
     public set unlockedExtraWeaponEntryIdList(val: number[]) {
         this._unlockedExtraWeaponEntryIdList = val;
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+    }
+
+    /** 获取当前玩家额外解锁局外属性列表 */
+    public get unlockedExtraShopUpgradeEntryKeyList() {
+        return this._unlockedExtraShopUpgradeEntryKeyList;
+    }
+
+    /** 设置当前玩家额外解锁局外属性列表 */
+    public set unlockedExtraShopUpgradeEntryKeyList(val: string[]) {
+        this._unlockedExtraShopUpgradeEntryKeyList = val;
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
@@ -362,6 +379,7 @@ export class UserModel{
                 ],
                 unlockedExtraEntryIdList: [],
                 unlockedExtraWeaponEntryIdList: [],
+                unlockedExtraShopUpgradeEntryKeyList: [],
                 taskProgressMap: Object.create(null),
                 mapHighestUnlockedLevelRecord: Object.create(null),
                 level: 1,
@@ -391,6 +409,7 @@ export class UserModel{
                 heroList: this.cloneHeroList(this._heroList),
                 unlockedExtraEntryIdList: this._unlockedExtraEntryIdList.slice(),
                 unlockedExtraWeaponEntryIdList: this._unlockedExtraWeaponEntryIdList.slice(),
+                unlockedExtraShopUpgradeEntryKeyList: this._unlockedExtraShopUpgradeEntryKeyList.slice(),
                 taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
                 mapHighestUnlockedLevelRecord: this.buildMapHighestUnlockedLevelRecord(),
                 level: this._level,
@@ -427,6 +446,11 @@ export class UserModel{
         } else {
             this._unlockedExtraWeaponEntryIdList = [];
         }
+        if (Array.isArray(progressCacheData.unlockedExtraShopUpgradeEntryKeyList)) {
+            this._unlockedExtraShopUpgradeEntryKeyList = this.cloneStringList(progressCacheData.unlockedExtraShopUpgradeEntryKeyList);
+        } else {
+            this._unlockedExtraShopUpgradeEntryKeyList = [];
+        }
         this._taskProgressMap = this.cloneTaskProgressMap(progressCacheData.taskProgressMap);
         this.applyMapHighestUnlockedLevelRecord(progressCacheData.mapHighestUnlockedLevelRecord);
         this._level = Math.max(1, progressCacheData.level | 0);
@@ -458,6 +482,11 @@ export class UserModel{
         }
         if (cacheSnapshot.progress.unlockedExtraWeaponEntryIdList !== undefined) {
             if (!Array.isArray(cacheSnapshot.progress.unlockedExtraWeaponEntryIdList)) {
+                return false;
+            }
+        }
+        if (cacheSnapshot.progress.unlockedExtraShopUpgradeEntryKeyList !== undefined) {
+            if (!Array.isArray(cacheSnapshot.progress.unlockedExtraShopUpgradeEntryKeyList)) {
                 return false;
             }
         }
@@ -531,6 +560,21 @@ export class UserModel{
             });
         }
         return nextAttributeUpgradeList;
+    }
+
+    /** 克隆字符串列表 */
+    private cloneStringList(stringList: string[]) {
+        /** 新字符串列表 */
+        const nextStringList: string[] = [];
+        for (let i = 0; i < stringList.length; i++) {
+            /** 当前字符串 */
+            const value = String(stringList[i]).trim();
+            if (value.length <= 0) {
+                continue;
+            }
+            nextStringList.push(value);
+        }
+        return nextStringList;
     }
 
     /** 克隆数字列表 */

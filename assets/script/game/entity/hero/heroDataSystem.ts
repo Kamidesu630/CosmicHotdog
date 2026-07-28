@@ -1,4 +1,5 @@
 import app from "../../../app";
+import { buildShopUpgradeConfigList } from "../../../cfg/shopUpgradeConfig";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
 
 export class HeroDataSystem {
@@ -85,6 +86,70 @@ export class HeroDataSystem {
             level: safeLevel,
         });
         this._userModel.heroList = this._userModel.heroList;
+    }
+
+    /** 获取指定局外属性商店配置 */
+    public getShopUpgradeConfig(configId: number) {
+        /** 安全商店编号 */
+        const safeConfigId = configId | 0;
+        /** 属性商店配置列表 */
+        const shopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
+        for (let i = 0; i < shopUpgradeConfigList.length; i++) {
+            /** 当前属性商店配置 */
+            const shopUpgradeConfig = shopUpgradeConfigList[i];
+            if (shopUpgradeConfig.configId !== safeConfigId) {
+                continue;
+            }
+            return shopUpgradeConfig;
+        }
+        throw new Error(`[HeroDataSystem] 局外属性商店配置不存在: configId=${safeConfigId}`);
+    }
+
+    /** 判断当前玩家是否可用指定局外属性 */
+    public hasAvailableShopUpgradeEntryKey(entryKey: string) {
+        /** 属性商店配置列表 */
+        const shopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
+        for (let i = 0; i < shopUpgradeConfigList.length; i++) {
+            /** 当前属性商店配置 */
+            const shopUpgradeConfig = shopUpgradeConfigList[i];
+            if (shopUpgradeConfig.entryKey !== entryKey) {
+                continue;
+            }
+            if (shopUpgradeConfig.isDefault) {
+                return true;
+            }
+            return this.hasUnlockedExtraShopUpgradeEntryKey(entryKey);
+        }
+        throw new Error(`[HeroDataSystem] 局外属性商店键不存在: entryKey=${entryKey}`);
+    }
+
+    /** 解锁指定局外属性到当前可用池 */
+    public unlockAvailableShopUpgrade(configId: number) {
+        /** 目标局外属性商店配置 */
+        const shopUpgradeConfig = this.getShopUpgradeConfig(configId);
+        if (shopUpgradeConfig.isDefault) {
+            return;
+        }
+        if (this.hasUnlockedExtraShopUpgradeEntryKey(shopUpgradeConfig.entryKey)) {
+            return;
+        }
+        /** 当前额外解锁局外属性列表 */
+        const unlockedEntryKeyList = this._userModel.unlockedExtraShopUpgradeEntryKeyList.slice();
+        unlockedEntryKeyList.push(shopUpgradeConfig.entryKey);
+        this._userModel.unlockedExtraShopUpgradeEntryKeyList = unlockedEntryKeyList;
+    }
+
+    /** 判断指定局外属性是否已通过任务额外解锁 */
+    private hasUnlockedExtraShopUpgradeEntryKey(entryKey: string) {
+        /** 当前额外解锁局外属性列表 */
+        const unlockedEntryKeyList = this._userModel.unlockedExtraShopUpgradeEntryKeyList;
+        for (let i = 0; i < unlockedEntryKeyList.length; i++) {
+            if (unlockedEntryKeyList[i] !== entryKey) {
+                continue;
+            }
+            return true;
+        }
+        return false;
     }
 
     /** 判断当前玩家是否可用指定属性词条 */

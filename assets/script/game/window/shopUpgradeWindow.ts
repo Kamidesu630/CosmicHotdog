@@ -53,7 +53,10 @@ export class ShopUpgradeWindow extends BaseWindow {
     /**初始化购买列表*/
     private async initializePurchaseList() {
         this._shopUpgradeConfigList = this.buildShopUpgradeConfigList();
-        this._attributeBarNodeList.length = 0;
+        if (this._shopUpgradeConfigList.length <= 0) {
+            throw new Error('[ShopUpgradeWindow] 当前没有可用的局外属性商店配置');
+        }
+        this.clearPurchaseListNode();
         const templateNode = this.views['content'].getChildByName('stats');
         this._attributeBarNodeList.push(templateNode);
         await this.initAttributeBar(templateNode, this._shopUpgradeConfigList[0]);
@@ -63,6 +66,16 @@ export class ShopUpgradeWindow extends BaseWindow {
             await this.initAttributeBar(newNode, this._shopUpgradeConfigList[i]);
         }
         this.updateContentHeight(templateNode);
+    }
+
+    /** 清理旧的属性商店克隆节点 */
+    private clearPurchaseListNode() {
+        for (let i = 1; i < this._attributeBarNodeList.length; i++) {
+            /** 当前属性商店克隆节点 */
+            const attributeBarNode = this._attributeBarNodeList[i];
+            attributeBarNode.destroy();
+        }
+        this._attributeBarNodeList.length = 0;
     }
 
     /**克隆购买列表节点*/
@@ -123,7 +136,19 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**构建属性商店配置列表*/
     private buildShopUpgradeConfigList() {
-        return buildShopUpgradeConfigList(app.dataConfig);
+        /** 全部属性商店配置列表 */
+        const allShopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
+        /** 当前可用属性商店配置列表 */
+        const availableShopUpgradeConfigList: ShopUpgradeConfig[] = [];
+        for (let i = 0; i < allShopUpgradeConfigList.length; i++) {
+            /** 当前属性商店配置 */
+            const shopUpgradeConfig = allShopUpgradeConfigList[i];
+            if (!app.heroDataSystem.hasAvailableShopUpgradeEntryKey(shopUpgradeConfig.entryKey)) {
+                continue;
+            }
+            availableShopUpgradeConfigList.push(shopUpgradeConfig);
+        }
+        return availableShopUpgradeConfigList;
     }
 
     /**按列表数量刷新内容容器高度*/
@@ -172,18 +197,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**刷新购买列表显示*/
     private refreshPurchaseList() {
-        void this.refreshPurchaseListAsync();
-    }
-
-    /**异步刷新购买列表显示*/
-    private async refreshPurchaseListAsync() {
-        for (let i = 0; i < this._shopUpgradeConfigList.length; i++) {
-            /**当前属性栏节点*/
-            const attributeBarNode = this._attributeBarNodeList[i];
-            /**当前属性商店配置*/
-            const config = this._shopUpgradeConfigList[i];
-            await this.initAttributeBar(attributeBarNode, config);
-        }
+        void this.initializePurchaseList();
     }
 
     /**点击购买属性升级*/
