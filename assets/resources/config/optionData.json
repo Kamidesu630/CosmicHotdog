@@ -339,5 +339,67 @@
       50,
       60
     ]
+  },
+  "112": {
+    "name": "金币加成",
+    "entryKey": "goldGain",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 43,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
+  },
+  "113": {
+    "name": "自然生命恢复",
+    "entryKey": "healthRegen",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 44,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ]
   }
 }
