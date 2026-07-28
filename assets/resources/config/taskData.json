@@ -10,7 +10,8 @@
     "target": "all",
     "value": 3,
     "rewardKey": "addAttributeSlot",
-    "rewardValue": 1
+    "rewardValue": 1,
+    "isSingleRun": true
   },
   "2": {
     "taskId": 2,
@@ -23,7 +24,8 @@
     "target": "all",
     "value": 1,
     "rewardKey": "unlockEntry",
-    "rewardValue": 109
+    "rewardValue": 109,
+    "isSingleRun": true
   },
   "3": {
     "taskId": 3,
@@ -36,7 +38,8 @@
     "target": "all",
     "value": 120,
     "rewardKey": "unlockWeaponEntry",
-    "rewardValue": 1009
+    "rewardValue": 1009,
+    "isSingleRun": true
   },
   "4": {
     "taskId": 4,
@@ -49,7 +52,8 @@
     "target": "all",
     "value": 240,
     "rewardKey": "unlockEntry",
-    "rewardValue": 113
+    "rewardValue": 113,
+    "isSingleRun": true
   },
   "6": {
     "taskId": 6,
@@ -62,7 +66,8 @@
     "target": "hero_1",
     "value": 10,
     "rewardKey": "unlockEntry",
-    "rewardValue": 105
+    "rewardValue": 105,
+    "isSingleRun": true
   },
   "7": {
     "taskId": 7,
@@ -75,7 +80,8 @@
     "target": "hero_1",
     "value": 20,
     "rewardKey": "unlockWeaponEntry",
-    "rewardValue": 1002
+    "rewardValue": 1002,
+    "isSingleRun": true
   },
   "8": {
     "taskId": 8,
@@ -88,7 +94,8 @@
     "target": "hero_1",
     "value": 30,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 10
+    "rewardValue": 10,
+    "isSingleRun": true
   },
   "9": {
     "taskId": 9,
@@ -101,7 +108,8 @@
     "target": 1009,
     "value": 2,
     "rewardKey": "unlockEntry",
-    "rewardValue": 108
+    "rewardValue": 108,
+    "isSingleRun": true
   },
   "10": {
     "taskId": 10,
@@ -114,7 +122,8 @@
     "target": 1003,
     "value": 4,
     "rewardKey": "unlockEntry",
-    "rewardValue": 103
+    "rewardValue": 103,
+    "isSingleRun": true
   },
   "11": {
     "taskId": 11,
@@ -127,7 +136,8 @@
     "target": "hero_1",
     "value": 20,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 9
+    "rewardValue": 9,
+    "isSingleRun": true
   },
   "12": {
     "taskId": 12,
@@ -140,7 +150,8 @@
     "target": "enemy_elites",
     "value": 15,
     "rewardKey": "unlockEntry",
-    "rewardValue": 106
+    "rewardValue": 106,
+    "isSingleRun": false
   },
   "13": {
     "taskId": 13,
@@ -153,7 +164,8 @@
     "target": "heal",
     "value": 6,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 13
+    "rewardValue": 13,
+    "isSingleRun": false
   },
   "14": {
     "taskId": 14,
@@ -166,7 +178,8 @@
     "target": "all",
     "value": 1000,
     "rewardKey": "unlockEntry",
-    "rewardValue": 110
+    "rewardValue": 110,
+    "isSingleRun": false
   },
   "15": {
     "taskId": 15,
@@ -179,7 +192,8 @@
     "target": "all",
     "value": 5,
     "rewardKey": "unlockEntry",
-    "rewardValue": 111
+    "rewardValue": 111,
+    "isSingleRun": false
   },
   "16": {
     "taskId": 16,
@@ -192,7 +206,8 @@
     "target": "gold",
     "value": 5000,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 12
+    "rewardValue": 12,
+    "isSingleRun": false
   },
   "17": {
     "taskId": 17,
@@ -205,7 +220,8 @@
     "target": "exp",
     "value": 10000,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 11
+    "rewardValue": 11,
+    "isSingleRun": false
   },
   "18": {
     "taskId": 18,
@@ -218,7 +234,8 @@
     "target": "all",
     "value": 40000,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 3
+    "rewardValue": 3,
+    "isSingleRun": false
   },
   "19": {
     "taskId": 19,
@@ -231,7 +248,8 @@
     "target": "all",
     "value": 200,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 8
+    "rewardValue": 8,
+    "isSingleRun": false
   },
   "20": {
     "taskId": 20,
@@ -244,7 +262,8 @@
     "target": "all",
     "value": 2000,
     "rewardKey": "unlockShopUpgrade",
-    "rewardValue": 4
+    "rewardValue": 4,
+    "isSingleRun": true
   },
   "21": {
     "taskId": 21,
@@ -257,7 +276,8 @@
     "target": 3,
     "value": 1,
     "rewardKey": "addAttributeSlot",
-    "rewardValue": 1
+    "rewardValue": 1,
+    "isSingleRun": true
   },
   "22": {
     "taskId": 22,
@@ -270,6 +290,7 @@
     "target": "all",
     "value": 4,
     "rewardKey": "addAttributeSlot",
-    "rewardValue": 1
+    "rewardValue": 1,
+    "isSingleRun": true
   }
 }

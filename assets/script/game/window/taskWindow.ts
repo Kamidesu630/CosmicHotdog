@@ -115,6 +115,9 @@ export class TaskWindow extends BaseWindow {
         if (!taskDisplayData.isFinished) {
             progressRate = taskDisplayData.progressValue / taskDisplayData.targetValue;
         }
+        if (taskDisplayData.isSingleRun && !taskDisplayData.isClaimable && !taskDisplayData.isFinished) {
+            progressRate = 0;
+        }
 
         titleNode.active = true;
         titleLabel.string = taskDisplayData.desc;

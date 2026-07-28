@@ -38,6 +38,8 @@ export interface TaskDisplayData {
     isClaimable: boolean;
     /**是否整条完成*/
     isFinished: boolean;
+    /**是否隐藏过程进度*/
+    isSingleRun: boolean;
 }
 
 export class TaskSystem {
@@ -324,7 +326,7 @@ export class TaskSystem {
     private buildTaskDesc(descTemplate: string, targetValue: number, progressValue: number) {
         /** 任务描述正文 */
         const taskDescText = descTemplate.replace('{value}', `${targetValue}`);
-        return `${taskDescText} (${progressValue}/${targetValue})`;
+        return taskDescText;
     }
 
     /**构建奖励描述文本*/
@@ -383,6 +385,7 @@ export class TaskSystem {
                 targetValue: stageRuntime.value,
                 isClaimable: false,
                 isFinished: true,
+                isSingleRun: stageRuntime.isSingleRun,
             });
         }
     }
@@ -396,7 +399,9 @@ export class TaskSystem {
         /** 当前显示阶段 */
         const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
         /** 当前显示进度 */
-        const displayProgressValue = Math.min(taskProgressData.progressValue, currentStageRuntime.value);
+        const displayProgressValue = currentStageRuntime.isSingleRun && !taskProgressData.isClaimable
+            ? 0
+            : Math.min(taskProgressData.progressValue, currentStageRuntime.value);
         taskDisplayDataList.push({
             stageId: currentStageRuntime.stageId,
             taskId: taskLineRuntime.taskId,
@@ -409,6 +414,7 @@ export class TaskSystem {
             targetValue: currentStageRuntime.value,
             isClaimable: taskProgressData.isClaimable,
             isFinished: false,
+            isSingleRun: currentStageRuntime.isSingleRun,
         });
     }
 

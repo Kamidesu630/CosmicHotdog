@@ -17,6 +17,8 @@ interface TaskRow extends DataConfigRow {
     target: string;
     /**任务事件键*/
     eventKey: string;
+    /**是否单局任务*/
+    isSingleRun: boolean;
     /**阶段目标值*/
     value: number;
     /**奖励键*/
@@ -36,6 +38,8 @@ export interface TaskStageRuntime {
     target: string;
     /**任务事件键*/
     eventKey: string;
+    /**是否单局任务*/
+    isSingleRun: boolean;
     /**阶段目标值*/
     value: number;
     /**奖励键*/
@@ -120,7 +124,7 @@ export class TaskRuntimeData {
                 this._taskLineRuntimeMap.set(taskId, taskLineRuntime);
                 this._taskLineRuntimeList.push(taskLineRuntime);
             }
-            taskLineRuntime.stageList.push({ stageId: stageId, bundle: this.parseRequiredString(taskRow.bundle, 'taskData', rowId, 'bundle'), icon: this.parseRequiredString(taskRow.icon, 'taskData', rowId, 'icon'), eventKey: this.parseRequiredString(taskRow.eventKey, 'taskData', rowId, 'eventKey'), target: this.parseRequiredString(taskRow.target, 'taskData', rowId, 'target'), value: this.parseRequiredPositiveNumber(taskRow.value, 'taskData', rowId, 'value'), rewardKey: this.parseRequiredString(taskRow.rewardKey, 'taskData', rowId, 'rewardKey'), rewardValue: this.parseRequiredPositiveNumber(taskRow.rewardValue, 'taskData', rowId, 'rewardValue') });
+            taskLineRuntime.stageList.push({ stageId: stageId, bundle: this.parseRequiredString(taskRow.bundle, 'taskData', rowId, 'bundle'), icon: this.parseRequiredString(taskRow.icon, 'taskData', rowId, 'icon'), eventKey: this.parseRequiredString(taskRow.eventKey, 'taskData', rowId, 'eventKey'), isSingleRun: this.parseRequiredBoolean(taskRow.isSingleRun, 'taskData', rowId, 'isSingleRun'), target: this.parseRequiredString(taskRow.target, 'taskData', rowId, 'target'), value: this.parseRequiredPositiveNumber(taskRow.value, 'taskData', rowId, 'value'), rewardKey: this.parseRequiredString(taskRow.rewardKey, 'taskData', rowId, 'rewardKey'), rewardValue: this.parseRequiredPositiveNumber(taskRow.rewardValue, 'taskData', rowId, 'rewardValue') });
         }
         this._taskLineRuntimeList.sort((left, right) => left.taskId - right.taskId);
         for (let i = 0; i < this._taskLineRuntimeList.length; i++) {
@@ -146,6 +150,14 @@ export class TaskRuntimeData {
             throw new Error(`[TaskRuntimeData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
         return numberValue | 0;
+    }
+
+    /**解析必填布尔配置字段*/
+    private parseRequiredBoolean(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        if (typeof rawValue !== 'boolean') {
+            throw new Error(`[TaskRuntimeData] 配置字段必须为布尔值: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        return rawValue;
     }
 
     /**确保当前实例已初始化*/
