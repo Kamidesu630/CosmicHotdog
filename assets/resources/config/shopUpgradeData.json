@@ -85,7 +85,7 @@
     "entryKey": "expGain",
     "bundle": "common",
     "icon": "icon/icon_common_expGain",
-    "desc": "提升{value}%经验加成",
+    "desc": "提升{value}%拾取经验加成",
     "effectId": 39,
     "upgradeTable": "expGainUpgrade"
   },
@@ -97,5 +97,36 @@
     "desc": "提升{value}%拾取范围",
     "effectId": 40,
     "upgradeTable": "pickupRangeUpgrade"
+  },
+  "12": {
+    "name": "金币获取加成",
+    "entryKey": "goldGain",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "desc": "提升{value}%拾取金币加成",
+    "effectId": 43,
+    "upgradeTable": "goldGainUpgrade"
+  },
+  "13": {
+    "name": "自然生命恢复",
+    "entryKey": "healthRegen",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "desc": "提升{value}%自然恢复力",
+    "effectId": 44,
+    "upgradeTable": "healthRegenUpgrade"
+  },
+  "14": {
+    "name": "体魄强化",
+    "entryKey": "vitality",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "desc": "提升{value}%攻击力、冷却速度、拾取半径",
+    "effectId": [
+      24,
+      34,
+      43
+    ],
+    "upgradeTable": "vitalityUpgrade"
   }
 }

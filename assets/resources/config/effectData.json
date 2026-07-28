@@ -252,8 +252,26 @@
     "duration": 0
   },
   "43": {
-    "name": "金币获取（百分比）",
+    "name": "金币获取(百分比)",
     "effectKey": "addGoldGainPct",
+    "value": 0,
+    "duration": 0
+  },
+  "44": {
+    "name": "自然生命恢复（百分比）",
+    "effectKey": "addHealthRegenPct",
+    "value": 0,
+    "duration": 0
+  },
+  "45": {
+    "name": "金币获取",
+    "effectKey": "addGoldGain",
+    "value": 0,
+    "duration": 0
+  },
+  "46": {
+    "name": "自然生命恢复",
+    "effectKey": "addHealthRegen",
     "value": 0,
     "duration": 0
   }
