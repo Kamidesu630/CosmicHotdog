@@ -23,6 +23,14 @@ const LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS = 0.5;
 /** 复活无敌受伤拦截器键 */
 const REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY = 'reviveInvincible';
 
+/** 英雄回血反馈类型 */
+enum HeroHealFeedbackType {
+    /** 普通回血，显示血条并播放回血特效 */
+    NORMAL = 'normal',
+    /** 自然回血，仅更新生命数值与低血量状态 */
+    NATURAL = 'natural',
+}
+
 /** 英雄受伤拦截器 */
 export type HeroDamageBlocker = (
     damage: number,
@@ -96,6 +104,9 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 是否正在初始化英雄属性，初始化期间不触发血量表现 */
     private _isInitializingHeroAttribute: boolean = false;
+
+    /** 当前回血是否隐藏血条反馈 */
+    private _isHpFeedbackHidden: boolean = false;
 
     /** 每秒自然生命回复值 */
     private _naturalHpRegen: number = 0;
@@ -380,16 +391,22 @@ export class HeroStats extends BattleAttributeStats {
     }
 
     /** 回复生命值 */
-    public heal(amount: number) {
+    public heal(amount: number, healFeedbackType: HeroHealFeedbackType = HeroHealFeedbackType.NORMAL) {
         if (this._isDead) {
             return;
         }
         /** 回复前生命值 */
         const previousHp = this.currentHp;
-        super.heal(amount);
+        this._isHpFeedbackHidden = healFeedbackType === HeroHealFeedbackType.NATURAL;
+        try {
+            super.heal(amount);
+        }
+        finally {
+            this._isHpFeedbackHidden = false;
+        }
         /** 本次实际回复生命值 */
         const actualHeal = this.currentHp - previousHp;
-        if (actualHeal <= 0) {
+        if (actualHeal <= 0 || healFeedbackType === HeroHealFeedbackType.NATURAL) {
             return;
         }
         app.notification.emit(AppEventType.HERO_HEAL_EVENT, actualHeal);
@@ -419,7 +436,7 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead || naturalHpRegen <= 0) {
             return;
         }
-        this.heal(naturalHpRegen * elapsedRegenSeconds);
+        this.heal(naturalHpRegen * elapsedRegenSeconds, HeroHealFeedbackType.NATURAL);
     }
 
     /** 获取当前经验 */
@@ -859,6 +876,9 @@ export class HeroStats extends BattleAttributeStats {
             return;
         }
         this.updateHpLowState();
+        if (this._isHpFeedbackHidden) {
+            return;
+        }
         this.showHpUi();
     }
 
