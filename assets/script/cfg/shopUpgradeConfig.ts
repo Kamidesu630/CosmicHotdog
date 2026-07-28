@@ -8,8 +8,8 @@ export interface ShopUpgradeMetaConfig {
     name: string;
     /**属性键*/
     entryKey: string;
-    /**效果编号*/
-    effectId: number;
+    /**效果编号列表，单效果配置可直接填写单个编号*/
+    effectId: number | number[];
     /**图标所在bundle*/
     bundle: string;
     /**图标资源路径*/

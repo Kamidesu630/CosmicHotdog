@@ -371,6 +371,12 @@ export class BattleEffect {
         attributeStats.addGoldPercent(effectRuntime.value);
     }
 
+    /** 执行自然生命回复提升百分比效果 */
+    public applyHealthRegenPercent(effectRuntime: EffectRuntime, targetNode: Node) {
+        const heroStats = this.getHeroStats(targetNode);
+        heroStats.addNaturalHpRegenPercent(effectRuntime.value);
+    }
+
     /** 执行拾取范围提升百分比效果 */
     public applyPickupRangePercent(effectRuntime: EffectRuntime, targetNode: Node) {
         const attributeStats = this.getAttributeStats(targetNode);

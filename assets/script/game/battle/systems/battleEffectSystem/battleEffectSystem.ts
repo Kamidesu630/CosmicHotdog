@@ -584,6 +584,9 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addGoldGainPct':
                 this.battleEffect.applyGoldGainPercent(effectRuntime, targetNode);
                 return;
+            case 'addHealthRegenPct':
+                this.battleEffect.applyHealthRegenPercent(effectRuntime, targetNode);
+                return;
             case 'addPickupRangePct':
                 this.battleEffect.applyPickupRangePercent(effectRuntime, targetNode);
                 return;

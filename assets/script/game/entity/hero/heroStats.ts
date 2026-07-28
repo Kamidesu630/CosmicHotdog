@@ -100,6 +100,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 每秒自然生命回复值 */
     private _naturalHpRegen: number = 0;
 
+    /** 自然生命回复百分比加成 */
+    private _naturalHpRegenAddPercent: number = 0;
+
     /** 上次完成自然回复结算的战斗整秒数 */
     private _lastNaturalHpRegenSecond: number = 0;
 
@@ -165,6 +168,7 @@ export class HeroStats extends BattleAttributeStats {
         this._baseMaxHealth = this.heroData.health;
         this._basePickupRadius = this.heroData.pickupRadius;
         this._naturalHpRegen = this.heroData.hpRegen;
+        this._naturalHpRegenAddPercent = 0;
         this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this._resetBattleAttributeState();
         this._outGameEntryEffectValueMap.clear();
@@ -220,8 +224,13 @@ export class HeroStats extends BattleAttributeStats {
 
             /**当前等级总加成值*/
             const finalValue = getShopUpgradeLevelConfigByLevel(config, currentLevel).value;
-            this.collectOutGameEntryEquivalentValue(config, finalValue);
-            effectList.push(this.buildOutGameEffectRuntime(config, finalValue));
+            const outGameEffectList = this.buildOutGameEffectRuntimeList(config, finalValue);
+            for (let effectIndex = 0; effectIndex < outGameEffectList.length; effectIndex++) {
+                /** 当前局外效果 */
+                const outGameEffect = outGameEffectList[effectIndex];
+                this.collectOutGameEntryEquivalentValue(config.configId, outGameEffect);
+                effectList.push(outGameEffect);
+            }
         }
 
         if (effectList.length <= 0) {
@@ -238,12 +247,11 @@ export class HeroStats extends BattleAttributeStats {
     }
 
     /**收集局外加成对应的词条等效数值*/
-    private collectOutGameEntryEquivalentValue(config: ShopUpgradeConfig, value: number) {
+    private collectOutGameEntryEquivalentValue(entryId: number, effectRuntime: EffectRuntime) {
         /** 局外词条编号 */
-        const safeEntryId = config.configId;
-        const effectTemplate = app.effectRuntimeData.getEffectRuntime(config.effectId);
+        const safeEntryId = entryId;
         if (safeEntryId === 9) {
-            this._outGameEntryLevelValueMap.set(safeEntryId, Math.floor(value));
+            this._outGameEntryLevelValueMap.set(safeEntryId, Math.floor(effectRuntime.value));
             return;
         }
 
@@ -252,20 +260,33 @@ export class HeroStats extends BattleAttributeStats {
             effectValueMap = new Map<string, number>();
             this._outGameEntryEffectValueMap.set(safeEntryId, effectValueMap);
         }
-        effectValueMap.set(effectTemplate.effectKey, value);
+        effectValueMap.set(effectRuntime.effectKey, effectRuntime.value);
     }
 
-    /**构建单条局外加成效果运行时数据*/
-    private buildOutGameEffectRuntime(config: ShopUpgradeConfig, value: number) {
-        /**局外效果模板*/
-        const effectTemplate = app.effectRuntimeData.getEffectRuntime(config.effectId);
-        return {
-            effectId: effectTemplate.effectId,
-            name: effectTemplate.name,
-            effectKey: effectTemplate.effectKey,
-            value: value,
-            duration: effectTemplate.duration,
-        };
+    /** 构建单项局外加成对应的效果运行时数据列表 */
+    private buildOutGameEffectRuntimeList(config: ShopUpgradeConfig, value: number) {
+        /** 效果编号列表 */
+        const effectIdList = Array.isArray(config.effectId) ? config.effectId : [config.effectId];
+        if (effectIdList.length <= 0) {
+            throw new Error(`[HeroStats] 局外属性未配置效果编号: entryKey=${config.entryKey}`);
+        }
+
+        /** 局外效果运行时数据列表 */
+        const effectRuntimeList: EffectRuntime[] = [];
+        for (let i = 0; i < effectIdList.length; i++) {
+            /** 当前效果编号 */
+            const effectId = effectIdList[i];
+            /** 当前局外效果模板 */
+            const effectTemplate = app.effectRuntimeData.getEffectRuntime(effectId);
+            effectRuntimeList.push({
+                effectId: effectTemplate.effectId,
+                name: effectTemplate.name,
+                effectKey: effectTemplate.effectKey,
+                value: value,
+                duration: effectTemplate.duration,
+            });
+        }
+        return effectRuntimeList;
     }
 
     /** 判断玩家是否升级 */
@@ -376,7 +397,12 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 获取每秒自然生命回复值 */
     public get naturalHpRegen(): number {
-        return this._naturalHpRegen;
+        return this._naturalHpRegen * (100 + this._naturalHpRegenAddPercent) / 100;
+    }
+
+    /** 叠加自然生命回复百分比 */
+    public addNaturalHpRegenPercent(addPercent: number) {
+        this._naturalHpRegenAddPercent += addPercent;
     }
 
     /** 根据战斗逻辑时间结算自然生命回复 */
@@ -389,10 +415,11 @@ export class HeroStats extends BattleAttributeStats {
             return;
         }
         this._lastNaturalHpRegenSecond = currentBattleSecond;
-        if (this._isDead || this._naturalHpRegen <= 0) {
+        const naturalHpRegen = this.naturalHpRegen;
+        if (this._isDead || naturalHpRegen <= 0) {
             return;
         }
-        this.heal(this._naturalHpRegen * elapsedRegenSeconds);
+        this.heal(naturalHpRegen * elapsedRegenSeconds);
     }
 
     /** 获取当前经验 */

@@ -85,7 +85,7 @@
     "entryKey": "expGain",
     "bundle": "common",
     "icon": "icon/icon_common_expGain",
-    "desc": "提升{value}%拾取经验加成",
+    "desc": "提升{value}%经验加成",
     "effectId": 39,
     "upgradeTable": "expGainUpgrade"
   },
@@ -103,7 +103,7 @@
     "entryKey": "goldGain",
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
-    "desc": "提升{value}%拾取金币加成",
+    "desc": "提升{value}%金币加成",
     "effectId": 43,
     "upgradeTable": "goldGainUpgrade"
   },
@@ -125,7 +125,7 @@
     "effectId": [
       24,
       34,
-      43
+      40
     ],
     "upgradeTable": "vitalityUpgrade"
   }
