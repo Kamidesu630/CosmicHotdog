@@ -41,6 +41,13 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     })
     public configHitEffectPrefab: Prefab | null = null;
 
+    /** 命中特效是否使用 Spine 动画 */
+    @property({
+        displayName: '命中特效使用Spine动画',
+        tooltip: '勾选后播放命中特效 img 节点上 Spine 组件的默认动画，并在动画完成后回收',
+    })
+    public configHitEffectUseSpineAnimation: boolean = false;
+
     /** 飞行距离 */
     @property({
         type: CCFloat,
@@ -201,6 +208,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         const finalExplosionRadius = this.buildExplosionRadius(skillSource, attributeStats);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
+        bulletScript.hitEffectUseSpineAnimation = this.configHitEffectUseSpineAnimation;
         bulletScript.flySpeed = this.buildFinalFlySpeed(projectileResult);
         bulletScript.flyDistance = this.configFlyDistance;
         bulletScript.hitRadius = finalTouchHitRadius;
@@ -334,7 +342,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         app.objectPoolManager.registerConfig(
             hitEffectPoolKey,
             this.configHitEffectPrefab,
-            4,
+            1,
             9999,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);

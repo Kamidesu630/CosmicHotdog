@@ -1,4 +1,4 @@
-import { _decorator, Animation, Vec3 } from 'cc';
+import { _decorator, Animation, sp, Vec3 } from 'cc';
 import type { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import type { EffectApplyContext } from '../../battle/systems/battleEffectSystem/battleEffectSystem';
 import type { Node } from 'cc';
@@ -7,7 +7,7 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import type { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 
 /** 单次伤害结算结果 */
 export interface BulletDamageResult {
@@ -24,6 +24,13 @@ export class bulletBase extends BaseWindow {
 
     /** 命中特效对象池键名 */
     public hitEffectKey: string = '';
+
+    /** 命中特效是否使用 Spine 动画 */
+    @property({
+        displayName: '命中特效使用Spine动画',
+        tooltip: '勾选后播放命中特效 img 节点上 Spine 组件的默认动画，并在动画完成后回收',
+    })
+    public hitEffectUseSpineAnimation: boolean = false;
 
     /** 飞行距离 */
     public flyDistance: number = 0;
@@ -229,11 +236,49 @@ export class bulletBase extends BaseWindow {
 
         /** 命中特效位置快照，避免异步出池前坐标被复用修改 */
         const hitEffectWorldPosition = new Vec3(worldPosition.x, worldPosition.y, worldPosition.z);
+        if (this.hitEffectUseSpineAnimation) {
+            const hitEffectKey = this.hitEffectKey;
+            const hitEffectScale = this.hitEffectScale;
+            void this.playSpineHitEffectAndRecycle(hitEffectKey, hitEffectWorldPosition, hitEffectScale);
+            return;
+        }
         void app.objectPoolManager.spawnEffectAndRecycle(
             this.hitEffectKey,
             app.combatData.worldRoot.effectRoot,
             hitEffectWorldPosition,
             this.hitEffectScale,
         );
+    }
+
+    /** 播放命中特效的 Spine 默认动画并在完成后回收 */
+    private async playSpineHitEffectAndRecycle(hitEffectKey: string, worldPosition: Vec3, scale: number) {
+        const hitEffectNode = await app.objectPoolManager.spawnAndInit(
+            hitEffectKey,
+            undefined,
+            app.combatData.worldRoot.effectRoot,
+            worldPosition,
+        );
+        hitEffectNode.active = true;
+        hitEffectNode.setScale(scale, scale, scale);
+
+        /** 命中特效 Spine 节点 */
+        const spineNode = hitEffectNode.getChildByName('img');
+        spineNode.active = true;
+        /** 命中特效 Spine 组件 */
+        const spineAnimation = spineNode.getComponent(sp.Skeleton);
+        const animationName = spineAnimation.animation;
+        if (!animationName) {
+            throw new Error(`[bulletBase] 命中特效 Spine 组件未配置默认动画: node=${spineNode.name}`);
+        }
+
+        spineAnimation.setCompleteListener(null);
+        spineAnimation.setAnimation(0, animationName, false);
+        spineAnimation.setCompleteListener((trackEntry: sp.spine.TrackEntry) => {
+            if (trackEntry.animation.name !== animationName) {
+                return;
+            }
+            spineAnimation.setCompleteListener(null);
+            app.objectPoolManager.recycle(hitEffectKey, hitEffectNode);
+        });
     }
 }
