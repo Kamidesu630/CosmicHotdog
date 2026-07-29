@@ -104,7 +104,7 @@
             "_value": false
           },
           "profiler": {
-            "_value": true
+            "_value": false
           },
           "occlusion-query": {
             "_value": false
@@ -207,7 +207,6 @@
           "mask",
           "particle-2d",
           "physics-2d-builtin",
-          "profiler",
           "rich-text",
           "spine-3.8",
           "tween",
