@@ -100,6 +100,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public setStaticBlocked(gridX: number, gridY: number, blocked: boolean): void {
         this._blockMap.setStaticBlocked(gridX, gridY, blocked);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -109,6 +110,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public fillStaticBlocked(blocked: boolean): void {
         this._blockMap.fillStaticBlocked(blocked);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -120,6 +122,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string, normalizeFootprint: boolean = true): void {
         this._blockMap.addStaticBlockByWorldPolygon(worldPoints, sourceId, normalizeFootprint);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -129,6 +132,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public removeStaticBlockBySource(sourceId: string): void {
         this._blockMap.removeStaticBlockBySource(sourceId);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -140,6 +144,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean, normalizeFootprint: boolean = true): void {
         this._blockMap.setStaticBlockedByWorldPolygon(worldPoints, blocked, normalizeFootprint);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -150,6 +155,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string): void {
         this._blockMap.addDynamicBlockByWorld(worldPos, sourceId);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -161,6 +167,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string): void {
         this._blockMap.addDynamicBlockByGrid(gridX, gridY, sourceId);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -172,6 +179,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string): void {
         this._blockMap.moveDynamicBlockByWorld(fromWorldPos, toWorldPos, sourceId);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -191,6 +199,7 @@ export class PathfindingSystems extends BaseWindow {
         sourceId: string
     ): void {
         this._blockMap.moveDynamicBlockByGrid(fromGridX, fromGridY, toGridX, toGridY, sourceId);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 
@@ -200,6 +209,7 @@ export class PathfindingSystems extends BaseWindow {
      */
     public removeDynamicBlockBySource(sourceId: string): void {
         this._blockMap.removeDynamicBlockBySource(sourceId);
+        this._aStar.invalidateClusterGraph();
         this.refreshDebugGridIfNeeded();
     }
 

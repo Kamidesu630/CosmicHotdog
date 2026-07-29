@@ -1,5 +1,6 @@
 import { Vec3 } from 'cc';
 import { PathfindingBlockMap } from './pathfindingBlockMap';
+import { PathfindingClusterGraph } from './pathfindingClusterGraph';
 import { PathfindingGrid } from './pathfindingGrid';
 import { GridCoord, WorldPathResult } from './pathfindingTypes';
 
@@ -25,11 +26,14 @@ export class PathfindingAStar {
     private _openHeap: number[] = [];
     /** 二叉堆位置映射：节点索引 -> 堆下标 */
     private _heapPos: Int32Array = new Int32Array(0);
+    /** 区块级导航图 */
+    private _clusterGraph: PathfindingClusterGraph;
 
     constructor(
         private readonly _grid: PathfindingGrid,
         private readonly _blockMap: PathfindingBlockMap
     ) {
+        this._clusterGraph = new PathfindingClusterGraph(this._grid, this._blockMap);
     }
 
     /** 按当前网格尺寸初始化搜索缓存 */
@@ -42,6 +46,12 @@ export class PathfindingAStar {
         this._heapPos.fill(-1);
         this._openHeap.length = 0;
         this._searchId = 0;
+        this._clusterGraph.initialize();
+    }
+
+    /** 静态阻塞变化后使区块导航图失效 */
+    public invalidateClusterGraph() {
+        this._clusterGraph.invalidate();
     }
 
     /** 世界坐标寻路查询 */
@@ -131,6 +141,30 @@ export class PathfindingAStar {
             return [{ x: startGridX, y: startGridY }];
         }
 
+        /** 起终点之间的区块通路 */
+        const clusterPath = this._clusterGraph.findClusterPath(startGridX, startGridY, endGridX, endGridY);
+        if (clusterPath.length === 0) {
+            return [];
+        }
+        /** 限制 A* 搜索范围的区块走廊 */
+        const allowedClusterMask = this._clusterGraph.buildAllowedClusterMask(clusterPath);
+        const corridorPath = this._findGridPathInAllowedClusters(startIndex, endIndex, endGridX, endGridY, radius, allowedClusterMask);
+        if (corridorPath.length > 0) {
+            return corridorPath;
+        }
+
+        return this._findGridPathInAllowedClusters(startIndex, endIndex, endGridX, endGridY, radius, null);
+    }
+
+    /** 在指定区块走廊内执行 A*，走廊为空时搜索整张地图 */
+    private _findGridPathInAllowedClusters(
+        startIndex: number,
+        endIndex: number,
+        endGridX: number,
+        endGridY: number,
+        radius: number,
+        allowedClusterMask: Uint8Array | null,
+    ): GridCoord[] {
         this._searchId = this._searchId + 1;
         if (this._searchId === 0) {
             this._searchId = 1;
@@ -151,13 +185,19 @@ export class PathfindingAStar {
             if (currentIndex === endIndex) {
                 return this.buildPath(endIndex);
             }
-            this.expandNeighbors(currentIndex, endGridX, endGridY, radius);
+            this.expandNeighbors(currentIndex, endGridX, endGridY, radius, allowedClusterMask);
         }
         return [];
     }
 
     /** 扩展邻居节点 */
-    private expandNeighbors(currentIndex: number, endGridX: number, endGridY: number, radius: number): void {
+    private expandNeighbors(
+        currentIndex: number,
+        endGridX: number,
+        endGridY: number,
+        radius: number,
+        allowedClusterMask: Uint8Array | null,
+    ): void {
         const currentGrid = this._grid.getGridCoordBySparseIndex(currentIndex);
         const currentX = currentGrid.x;
         const currentY = currentGrid.y;
@@ -173,6 +213,9 @@ export class PathfindingAStar {
                 const nextX = currentX + dx;
                 const nextY = currentY + dy;
                 if (!this._grid.isInsideGrid(nextX, nextY)) {
+                    continue;
+                }
+                if (allowedClusterMask !== null && !this._clusterGraph.isGridAllowed(nextX, nextY, allowedClusterMask)) {
                     continue;
                 }
                 if (!this._blockMap.isWalkableGridWithRadius(nextX, nextY, radius)) {
