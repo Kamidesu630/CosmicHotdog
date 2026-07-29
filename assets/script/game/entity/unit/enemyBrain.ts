@@ -2,6 +2,7 @@ import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
+import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass } = _decorator;
 
@@ -26,6 +27,8 @@ export class EnemyBrain extends UnitBrainBase {
     private _attackTimer: number = 0;
     /** 目标世界坐标复用缓存 */
     private _attackTargetWorldPosition: Vec3 = new Vec3();
+    /** 是否已注册到战斗分帧调度器 */
+    private _isFrameTaskRegistered: boolean = false;
 
     /**
      * @description: 初始化，由框架自动调用
@@ -41,9 +44,17 @@ export class EnemyBrain extends UnitBrainBase {
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
+        if (!this._isFrameTaskRegistered) {
+            app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.ENEMY_AI, this);
+            this._isFrameTaskRegistered = true;
+        }
     }
 
-    update() {
+    /** 执行一次普通怪物 AI 决策 */
+    public processFrameTask(deltaTime: number) {
+        if (!this.node.activeInHierarchy) {
+            return;
+        }
         /** 单位已死亡或战斗已暂停时，不再继续决策 */
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
             return;
@@ -58,7 +69,7 @@ export class EnemyBrain extends UnitBrainBase {
             return;
         }
 
-        this._attackTimer += app.combatData.battleTimeSystem.deltaSeconds;
+        this._attackTimer += deltaTime;
         this.refreshAttackTarget();
         if (this._attackTarget === null) {
             this.unitController.setStatus(UnitStatus.IDLE);
@@ -86,6 +97,13 @@ export class EnemyBrain extends UnitBrainBase {
 
         /** 目标超出追击范围后，回到待机状态 */
         this.unitController.setStatus(UnitStatus.IDLE);
+    }
+
+    protected onDestroy() {
+        if (this._isFrameTaskRegistered) {
+            app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ENEMY_AI, this);
+            this._isFrameTaskRegistered = false;
+        }
     }
 
     /** 获取当前锁定目标 */

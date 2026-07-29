@@ -5,6 +5,7 @@ import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
 import type { UnitInitData } from '../../../entity/unit/unitController';
+import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 const { ccclass } = _decorator;
 
 /** GM 靶场 Boss 固定配置编号 */
@@ -112,6 +113,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     public addListener(data?: unknown) {
         this._registerPauseListener();
+        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
         void this.initSpawnSystems(data);
     }
 
@@ -196,7 +198,8 @@ export class EnemySpawnSystems extends BaseWindow {
         this._blockingBossNode = null;
     }
 
-    update(dt: number) {
+    /** 执行一次怪物生成分帧任务 */
+    public processFrameTask(deltaTime: number) {
         if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
@@ -205,13 +208,13 @@ export class EnemySpawnSystems extends BaseWindow {
         }
 
         this.checkVictoryCondition();
-        this.updateEnemyCountLog(dt);
+        this.updateEnemyCountLog(deltaTime);
         this.updateBossWaveBlockState();
         if (this.isFinished) {
             return;
         }
 
-        this.elapsedBattleTime += dt;
+        this.elapsedBattleTime += deltaTime;
         this.activateReadyWaveList();
         if (this.isProcessingSpawn) {
             return;
@@ -284,13 +287,15 @@ export class EnemySpawnSystems extends BaseWindow {
                     this.debugLog(activeWaveState.waveRuntime.wave, '开始刷新');
                 }
 
-                await this.processSingleWave(activeWaveState);
-                if (!this.isWaveFinished(activeWaveState)) {
-                    continue;
+                const hasSpawned = await this.processSingleWave(activeWaveState);
+                const isWaveFinished = this.isWaveFinished(activeWaveState);
+                if (isWaveFinished) {
+                    this.debugLog(activeWaveState.waveRuntime.wave, '生成完毕');
+                    this.activeWaveStateList.splice(i, 1);
                 }
-
-                this.debugLog(activeWaveState.waveRuntime.wave, '生成完毕');
-                this.activeWaveStateList.splice(i, 1);
+                if (hasSpawned) {
+                    break;
+                }
             }
 
             if (this.nextWaveIndex >= this.currentStageRuntime.waveList.length && this.activeWaveStateList.length <= 0) {
@@ -305,30 +310,34 @@ export class EnemySpawnSystems extends BaseWindow {
     private async processSingleWave(activeWaveState: ActiveWaveState) {
         for (let i = 0; i < activeWaveState.enemyStateList.length; i++) {
             const enemyState = activeWaveState.enemyStateList[i];
-            while (enemyState.spawnedCount < enemyState.enemySpawnRuntime.count && enemyState.nextSpawnTime <= this.elapsedBattleTime) {
-                await this.waitUntilGameResumed();
-                if (this.hasReachedEnemyMaxCount()) {
-                    return;
-                }
-                const spawnPosition = this.findSpawnWorldPosition(
-                    enemyState.enemySpawnRuntime.enemyId,
-                    activeWaveState.waveRuntime,
-                );
-                if (spawnPosition !== null) {
-                    const enemyNode = await this.spawnEnemy(
-                        enemyState.enemySpawnRuntime.enemyId,
-                        spawnPosition,
-                        activeWaveState.waveRuntime.baseMultiplier,
-                    );
-                    await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
-                    enemyState.spawnedCount += 1;
-                    enemyState.nextSpawnTime = this.buildNextSpawnTime(activeWaveState.waveRuntime, enemyState.enemySpawnRuntime, enemyState.spawnedCount);
-                    continue;
-                }
-
-                return;
+            if (enemyState.spawnedCount >= enemyState.enemySpawnRuntime.count) {
+                continue;
             }
+            if (enemyState.nextSpawnTime > this.elapsedBattleTime) {
+                continue;
+            }
+            await this.waitUntilGameResumed();
+            if (this.hasReachedEnemyMaxCount()) {
+                return false;
+            }
+            const spawnPosition = this.findSpawnWorldPosition(
+                enemyState.enemySpawnRuntime.enemyId,
+                activeWaveState.waveRuntime,
+            );
+            if (spawnPosition === null) {
+                return false;
+            }
+            const enemyNode = await this.spawnEnemy(
+                enemyState.enemySpawnRuntime.enemyId,
+                spawnPosition,
+                activeWaveState.waveRuntime.baseMultiplier,
+            );
+            await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
+            enemyState.spawnedCount += 1;
+            enemyState.nextSpawnTime = this.buildNextSpawnTime(activeWaveState.waveRuntime, enemyState.enemySpawnRuntime, enemyState.spawnedCount);
+            return true;
         }
+        return false;
     }
 
     /** 判断当前波次是否已经刷完 */
@@ -667,6 +676,10 @@ export class EnemySpawnSystems extends BaseWindow {
             const enemyStats = enemyRuntimeList[i].stats as { currentHp: number };
             enemyStats.currentHp = 0;
         }
+    }
+
+    protected onDestroy() {
+        app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
     }
 
     /** 查找下一个 Boss 波次 */

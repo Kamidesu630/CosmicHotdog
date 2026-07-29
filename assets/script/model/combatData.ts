@@ -15,6 +15,7 @@ import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pa
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
 import { BattleTimeSystem } from "../game/battle/systems/battleTimeSystem";
+import { BattleFrameScheduler } from "../game/battle/systems/battleFrameScheduler";
 import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
@@ -172,6 +173,17 @@ export class CombatData{
     /** 获取战斗暂停状态管理器 */
     public get battlePauseSystem(): BattlePauseSystem {
         return this._battlePauseSystem;
+    }
+
+    /** 战斗分帧调度器 */
+    private _battleFrameScheduler: BattleFrameScheduler = null;
+    /** 设置战斗分帧调度器 */
+    public set battleFrameScheduler(val: BattleFrameScheduler) {
+        this._battleFrameScheduler = val;
+    }
+    /** 获取战斗分帧调度器 */
+    public get battleFrameScheduler(): BattleFrameScheduler {
+        return this._battleFrameScheduler;
     }
 
     /** 敌人刷怪系统 */
@@ -454,6 +466,7 @@ export class CombatData{
         this._worldRoot = null;
         this._commonBattleHUD = null;
         this._battlePauseSystem = null;
+        this._battleFrameScheduler = null;
         this._enemySpawnSystems = null;
         this._mapPathfindingSystems = null;
         this._playerCollisionSystem = null;

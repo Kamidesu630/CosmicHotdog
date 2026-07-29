@@ -3,6 +3,7 @@ import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { EnemySkillBrainBase } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
+import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass } = _decorator;
 
@@ -64,6 +65,8 @@ export class EliteBrain extends EnemySkillBrainBase {
 
     /** 当前运行时版本号 */
     private _runtimeVersion: number = 0;
+    /** 是否已注册到战斗分帧调度器 */
+    private _isFrameTaskRegistered: boolean = false;
 
     public initUI(data?: unknown) {
         super.initUI(data);
@@ -83,9 +86,17 @@ export class EliteBrain extends EnemySkillBrainBase {
         this.cancelExistingEnemySkillComponents();
         this._eliteSkillRuntimeList.length = 0;
         void this.initializeEliteSkillRuntime(this._runtimeVersion);
+        if (!this._isFrameTaskRegistered) {
+            app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.ELITE_AI, this);
+            this._isFrameTaskRegistered = true;
+        }
     }
 
-    protected update() {
+    /** 执行一次精英怪 AI 决策 */
+    public processFrameTask(deltaTime: number) {
+        if (!this.node.activeInHierarchy) {
+            return;
+        }
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
             return;
         }
@@ -93,7 +104,7 @@ export class EliteBrain extends EnemySkillBrainBase {
             return;
         }
 
-        this._attackTimer += app.combatData.battleTimeSystem.deltaSeconds;
+        this._attackTimer += deltaTime;
         /** 硬控仅中断普通行为，技能冷却与释放流程保持运行 */
         const isHardControlled = app.combatData.battleEffectSystem.isUnitHardControlled(this.node);
         if (isHardControlled) {
@@ -144,6 +155,10 @@ export class EliteBrain extends EnemySkillBrainBase {
     }
 
     protected onDestroy() {
+        if (this._isFrameTaskRegistered) {
+            app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ELITE_AI, this);
+            this._isFrameTaskRegistered = false;
+        }
         if (this._eliteSkillRuntimeList.length > 0) {
             for (let i = 0; i < this._eliteSkillRuntimeList.length; i++) {
                 this._eliteSkillRuntimeList[i].component.cancelSkill();

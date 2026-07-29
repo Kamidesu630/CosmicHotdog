@@ -3,6 +3,7 @@ import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { EnemySkillBrainBase } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
+import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass } = _decorator;
 
@@ -95,6 +96,8 @@ export class BossBrain extends EnemySkillBrainBase {
 
     /** 当前运行时版本号 */
     private _runtimeVersion: number = 0;
+    /** 是否已注册到战斗分帧调度器 */
+    private _isFrameTaskRegistered: boolean = false;
 
     public initUI(data?: unknown) {
         super.initUI(data);
@@ -116,9 +119,17 @@ export class BossBrain extends EnemySkillBrainBase {
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
         void this.initializeBossRuntime(this._runtimeVersion);
+        if (!this._isFrameTaskRegistered) {
+            app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.BOSS_AI, this);
+            this._isFrameTaskRegistered = true;
+        }
     }
 
-    protected update() {
+    /** 执行一次 Boss AI 决策 */
+    public processFrameTask(deltaTime: number) {
+        if (!this.node.activeInHierarchy) {
+            return;
+        }
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
             return;
         }
@@ -128,10 +139,8 @@ export class BossBrain extends EnemySkillBrainBase {
         if (app.combatData.isBossBattleTransitionPlaying) {
             return;
         }
-        /** 当前局内时间增量 */
-        const battleDeltaSeconds = app.combatData.battleTimeSystem.deltaSeconds;
-        this._timelineElapsedTime += battleDeltaSeconds;
-        this._attackTimer += battleDeltaSeconds;
+        this._timelineElapsedTime += deltaTime;
+        this._attackTimer += deltaTime;
         if (!this._isBossReady) {
             return;
         }
@@ -190,6 +199,10 @@ export class BossBrain extends EnemySkillBrainBase {
     }
 
     protected onDestroy() {
+        if (this._isFrameTaskRegistered) {
+            app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
+            this._isFrameTaskRegistered = false;
+        }
         this._runtimeVersion += 1;
         if (this._bossSkillRuntimeMap.size > 0) {
             const bossSkillRuntimeList = Array.from(this._bossSkillRuntimeMap.values());

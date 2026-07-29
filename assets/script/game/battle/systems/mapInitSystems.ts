@@ -18,6 +18,7 @@ import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseSystem } from './battlePauseSystem';
 import { BattleTimeSystem } from './battleTimeSystem';
+import { BattleFrameScheduler } from './battleFrameScheduler';
 import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, getDropItemPoolKey } from '../common/dropItem';
 const { ccclass } = _decorator;
 
@@ -106,6 +107,7 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleEffectSystem();
         this.initBattleStatusVfxSystem();
         this.initBattleItemSystem();
+        this.initBattleFrameScheduler();
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems();
         this.initPlayerCollisionSystem(mapNode);
@@ -788,6 +790,13 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(BattleSkillSystem);
         app.combatData.battleSkillSystem = script;
         script.initUI();
+    }
+
+    /** 初始化战斗分帧调度器 */
+    public initBattleFrameScheduler() {
+        const script = this.node.addComponent(BattleFrameScheduler);
+        app.combatData.battleFrameScheduler = script;
+        app.objectPoolManager.bindBattleFrameScheduler(script);
     }
 
     /** 初始化战斗镜头系统 */

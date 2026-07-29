@@ -12,6 +12,7 @@ import {
     BattleSkillSourceRuntime,
 } from './skill/baseSkillConfig';
 import { BaseManualSkillConfig } from './skill/baseManualSkillConfig';
+import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 
 const { ccclass } = _decorator;
 
@@ -97,6 +98,8 @@ interface BattleSkillRecord {
     autoCooldownTotal: number;
     /** 自动技能剩余冷却时长 */
     autoCooldownRemaining: number;
+    /** 上次执行分帧逻辑时的技能累计时间 */
+    lastFrameProcessTime: number;
 }
 
 /** 全新技能实例管理器，只负责加载、缓存、入口调度 */
@@ -107,6 +110,14 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 当前是否暂停 */
     private _isPaused: boolean = false;
+    /** 是否已注册到战斗分帧调度器 */
+    private _isFrameTaskRegistered: boolean = false;
+    /** 单轮技能逻辑分摊帧数 */
+    private readonly _skillLogicBatchFrameCount: number = 4;
+    /** 技能分帧累计时间 */
+    private _skillFrameElapsedTime: number = 0;
+    /** 下一批技能记录起始下标 */
+    private _skillFrameCursor: number = 0;
 
     /** 世界坐标缓存 */
     private _worldPositionCache: Vec3 = new Vec3();
@@ -122,6 +133,8 @@ export class BattleSkillSystem extends BaseWindow {
         this._isPaused = !app.commonModel.gameStatus;
         app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
+        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
+        this._isFrameTaskRegistered = true;
         void this.preloadBattleIndicatorPools();
     }
 
@@ -151,6 +164,7 @@ export class BattleSkillSystem extends BaseWindow {
             manualCooldownProgress: 0,
             autoCooldownTotal: 0,
             autoCooldownRemaining: 0,
+            lastFrameProcessTime: this._skillFrameElapsedTime,
         };
         this._skillRecordMap.set(sourceKey, record);
 
@@ -381,28 +395,52 @@ export class BattleSkillSystem extends BaseWindow {
         ]);
     }
 
-    /** 帧推进 */
+    /** 每帧推进战斗时钟，保证全局计时不受技能分帧影响 */
     protected update(deltaTime: number) {
         app.combatData.battleTimeSystem.update();
+    }
+
+    /** 执行一批技能冷却、等待任务与自动施法状态 */
+    public processFrameTask(deltaTime: number) {
         if (this._isPaused) {
             return;
         }
         if (!app.commonModel.gameStatus) {
             return;
         }
-        /** 当前局内时间增量 */
-        const battleDeltaSeconds = app.combatData.battleTimeSystem.deltaSeconds;
+        this._skillFrameElapsedTime += deltaTime;
         const recordList = Array.from(this._skillRecordMap.values());
-        for (let i = 0; i < recordList.length; i++) {
-            const record = recordList[i];
-            record.skillConfig.updateSkillWaitTask(deltaTime);
-            this.updateManualCooldown(record, battleDeltaSeconds);
+        const recordCount = recordList.length;
+        if (recordCount <= 0) {
+            return;
         }
+        if (this._skillFrameCursor >= recordCount) {
+            this._skillFrameCursor = 0;
+        }
+
+        const processCount = Math.ceil(recordCount / this._skillLogicBatchFrameCount);
+        let recordIndex = this._skillFrameCursor;
+        for (let i = 0; i < processCount; i++) {
+            const record = recordList[recordIndex];
+            const recordDeltaTime = this._skillFrameElapsedTime - record.lastFrameProcessTime;
+            record.lastFrameProcessTime = this._skillFrameElapsedTime;
+            record.skillConfig.updateSkillWaitTask(recordDeltaTime);
+            this.updateManualCooldown(record, recordDeltaTime);
+            recordIndex += 1;
+            if (recordIndex >= recordCount) {
+                recordIndex = 0;
+            }
+        }
+        this._skillFrameCursor = recordIndex;
     }
 
     protected onDestroy() {
         app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
+        if (this._isFrameTaskRegistered) {
+            app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
+            this._isFrameTaskRegistered = false;
+        }
 
         const recordList = Array.from(this._skillRecordMap.values());
         for (let i = 0; i < recordList.length; i++) {

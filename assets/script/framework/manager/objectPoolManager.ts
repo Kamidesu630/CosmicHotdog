@@ -30,6 +30,7 @@
 import { _decorator, Component, Node, NodePool, Vec3, instantiate, Animation, Prefab, js } from 'cc';
 import app from '../../app';
 import { PoolItemConfig } from './poolItemConfig';
+import { BattleFrameScheduler, BattleFrameTaskCategory } from '../../game/battle/systems/battleFrameScheduler';
 
 const { ccclass, property } = _decorator;
 
@@ -111,6 +112,35 @@ export class ObjectPoolManager extends Component {
     private _warmQueueVersion = 0;
     /** 自动回收令牌自增序号 */
     private _autoRecycleTokenSeed = 0;
+    /** 当前绑定的战斗分帧调度器 */
+    private _battleFrameScheduler: BattleFrameScheduler = null;
+    /** 每帧最多预热的对象数量 */
+    private readonly _warmTaskCountPerFrame: number = 5;
+
+    /**
+     * 绑定战斗分帧调度器，使对象池预热与战斗任务统一按帧轮询。
+     * 场景外的预热仍保留原有逐帧队列，确保启动阶段可正常工作。
+     */
+    public bindBattleFrameScheduler(battleFrameScheduler: BattleFrameScheduler) {
+        this._battleFrameScheduler = battleFrameScheduler;
+        this._warmQueueVersion += 1;
+        this._isWarmQueueRunning = false;
+        battleFrameScheduler.registerTask(BattleFrameTaskCategory.POOL_WARMUP, this);
+    }
+
+    /** 执行一个对象池预热任务 */
+    public processFrameTask() {
+        for (let i = 0; i < this._warmTaskCountPerFrame; i++) {
+            if (this._warmQueue.length <= 0) {
+                return;
+            }
+            const warmTask = this._warmQueue.shift();
+            if (warmTask === undefined) {
+                throw new Error('[ObjectPoolManager] 预热队列长度与任务内容不一致');
+            }
+            warmTask();
+        }
+    }
 
     /**
      * 初始化：构建配置映射
@@ -385,6 +415,9 @@ export class ObjectPoolManager extends Component {
             });
         }
 
+        if (this._battleFrameScheduler !== null) {
+            return;
+        }
         if (!this._isWarmQueueRunning) {
             this._runWarmQueue(this._warmQueueVersion);
         }
