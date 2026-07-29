@@ -9,7 +9,7 @@
  * 6. 建筑占地默认仍走规则化采样：会先按棱形格与多边形相交结果采样，再自动裁剪毛刺并补齐为完整区域。
  * 7. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化棱形格和阻塞状态。
  */
-import { _decorator, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, Vec2, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
@@ -47,14 +47,14 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 初始化界面并触发寻路系统准备流程 */
-    public initUI(data?: any): void {
+    public initUI(data: number[]): void {
         super.initUI();
-        this.addListener();
+        this.addListener(data[0], data[1]);
     }
 
     /** 绑定初始化入口，当前仅负责初始化地图网格缓存 */
-    public addListener() {
-        this.initMapGrid();
+    public addListener(mapWidth: number, mapHeight: number) {
+        this.initMapGrid(mapWidth, mapHeight);
         app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.PATHFINDING, this);
         this._isPathfindingTaskRegistered = true;
     }
@@ -92,14 +92,13 @@ export class PathfindingSystems extends BaseWindow {
     /**
      * 初始化地图网格
      * 用途：
-     * - 读取 `views['map']` 的尺寸并构建棱形网格；
+     * - 使用地图配置尺寸构建棱形网格；
      * - 重置阻塞数据、A* 缓存和调试绘制绑定。
      */
-    public initMapGrid() {
+    public initMapGrid(mapWidth: number, mapHeight: number) {
         const mapNode = this.views['map'];
-        const uiTransform = mapNode.getComponent(UITransform);
 
-        this._grid.initialize(uiTransform.width, uiTransform.height);
+        this._grid.initialize(mapWidth, mapHeight);
         this._blockMap.initialize();
         this._aStar.initialize();
         this._debugDrawer.bindMapNode(mapNode);

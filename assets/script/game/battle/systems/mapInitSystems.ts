@@ -113,8 +113,12 @@ export class MapInitSystems extends BaseWindow {
         this.initEnemyAiScheduler();
         this.initDamageNumberSystem();
         this.initBattleSkillSystem();
-        this.initMapPathfindingSystems();
-        this.initPlayerCollisionSystem(mapNode);
+        /** 当前地图配置的宽度 */
+        const mapWidth = this._mapData.mapSize[0];
+        /** 当前地图配置的高度 */
+        const mapHeight = this._mapData.mapSize[1];
+        this.initMapPathfindingSystems(mapWidth, mapHeight);
+        this.initPlayerCollisionSystem(mapWidth, mapHeight);
         this.initMapTerrainWalkableArea(mapNode);
         await this.initHero();
         this.initBattleCameraSystem();
@@ -707,22 +711,20 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化地图寻路系统 */
-    public initMapPathfindingSystems(){
+    public initMapPathfindingSystems(mapWidth: number, mapHeight: number){
         const script = this.node.addComponent(PathfindingSystems);
         app.combatData.mapPathfindingSystems = script;
-        script.initUI();
+        script.initUI([mapWidth, mapHeight]);
         // script.showDebugGrid();
     }
 
     /** 初始化玩家几何碰撞系统 */
-    public initPlayerCollisionSystem(mapNode: Node): void {
-        /** 地图变换组件 */
-        const uiTransform = mapNode.getComponent(UITransform);
+    public initPlayerCollisionSystem(mapWidth: number, mapHeight: number): void {
         /** 玩家碰撞系统实例 */
         const script = this.node.addComponent(PlayerCollisionSystem);
         app.combatData.playerCollisionSystem = script;
         script.initUI();
-        script.initMapBounds(uiTransform.width, uiTransform.height);
+        script.initMapBounds(mapWidth, mapHeight);
         script.clearObstacle();
     }
 

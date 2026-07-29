@@ -7,7 +7,11 @@
     "stageId": 1,
     "mapDropId": 1,
     "enemyMaxCount": 100,
-    "clearTime": 240
+    "clearTime": 240,
+    "mapSize": [
+      4057,
+      2279
+    ]
   },
   "2": {
     "mapKey": "initMap",
@@ -17,7 +21,11 @@
     "stageId": 2,
     "mapDropId": 1,
     "enemyMaxCount": 100,
-    "clearTime": 240
+    "clearTime": 240,
+    "mapSize": [
+      4057,
+      2279
+    ]
   },
   "3": {
     "mapKey": "initMap",
@@ -27,6 +35,10 @@
     "stageId": 3,
     "mapDropId": 1,
     "enemyMaxCount": 100,
-    "clearTime": 600
+    "clearTime": 600,
+    "mapSize": [
+      4057,
+      2279
+    ]
   }
 }
