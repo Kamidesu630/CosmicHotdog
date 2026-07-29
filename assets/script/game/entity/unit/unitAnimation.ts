@@ -1,4 +1,4 @@
-import { _decorator, Animation, Color, sp, Sprite } from 'cc';
+import { _decorator, Animation, AnimationClip, Color, sp, Sprite } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -73,6 +73,12 @@ export class UnitAnimation extends BaseWindow {
 
     /**控制器脚本（用于分发实际攻击）*/
     unitController: UnitController = null;
+
+    /**死亡淡出动画组件*/
+    private _deathAnimation: Animation = null;
+
+    /**死亡淡出动画资源加载任务*/
+    private _deathAnimationLoadTask: Promise<void> = null;
     
 
     /**监听注册*/
@@ -108,6 +114,14 @@ export class UnitAnimation extends BaseWindow {
         } else {
             if (this._spineComponent === null) {
                 this._spineComponent = this.node.getComponent(sp.Skeleton);
+            }
+
+            if (this._deathAnimation === null) {
+                this._deathAnimation = this.node.getComponent(Animation);
+                if (this._deathAnimation === null) {
+                    this._deathAnimation = this.node.addComponent(Animation);
+                    this._deathAnimationLoadTask = this.loadDeathOutAnimation();
+                }
             }
             this._spineComponent.setCompleteListener(null);
             this._spineComponent.color = new Color(255, 255, 255, 255);
@@ -167,6 +181,18 @@ export class UnitAnimation extends BaseWindow {
      */
     public playDeathAnimation(onFinished?: () => void) {
         this.playOnceAnimation(this.ANIM_DEATH, onFinished);
+    }
+
+    /** 播放死亡淡出动画 */
+    public async playDeathOutAnimation(onFinished: () => void) {
+        if (this._deathAnimationLoadTask !== null) {
+            await this._deathAnimationLoadTask;
+        }
+        if (this._deathAnimation.defaultClip === null) {
+            throw new Error(`[UnitAnimation] 死亡淡出动画缺少默认剪辑: unit=${this.unitController.unitData.name}`);
+        }
+        this._deathAnimation.once(Animation.EventType.FINISHED, onFinished);
+        this._deathAnimation.play();
     }
     
 
@@ -338,6 +364,16 @@ export class UnitAnimation extends BaseWindow {
     /**读取是否使用动画组件驱动*/
     private readUseClipAnimation() {
         return this.unitController.unitData.animation === true;
+    }
+
+    /** 为动态创建的死亡动画组件挂载通用淡出动画 */
+    private async loadDeathOutAnimation() {
+        const deathOutAnimation = await app.loadResMgr.loadAsset<AnimationClip>(
+            'common/anim/enemyOutAnimation',
+            AnimationClip,
+            'enemy',
+        );
+        this._deathAnimation.defaultClip = deathOutAnimation;
     }
 
     /** 读取并校验动画名 */

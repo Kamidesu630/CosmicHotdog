@@ -277,16 +277,13 @@ export class UnitController extends BaseWindow {
             }
             case UnitStatus.DIE:
                 this._isBusy = true;
-                /*
-                 * 保留原死亡动画流程，后续如需恢复单位死亡动作可取消注释。
-                this.unitAnimation.playDeathAnimation(() => {
-                    this.recycle();
-                });
-                */
                 this.unitMove.stop();
                 this.targetLoock = false;
-                this.playDeathEffect();
-                this.recycle();
+                this.unitAnimation.playIdleAnimation();
+                this.unitAnimation.playDeathOutAnimation(() => {
+                    // this.playDeathEffect();
+                    this.recycle();
+                });
                 break;
         }
     }
