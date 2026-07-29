@@ -1,4 +1,4 @@
-import { _decorator, Label, Node } from 'cc';
+import { _decorator, Label, Node, tween, Tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -9,6 +9,24 @@ const { ccclass, property } = _decorator;
 export class StartWindow extends BaseWindow {
     /**缓存金币文本组件*/
     private _goldText: Label = null;
+
+    /**页签按钮初始坐标映射*/
+    private _tabButtonBasePositionMap: { [tabKey: string]: Vec3 } = Object.create(null);
+
+    /**当前选中的页签键*/
+    private _activeTabKey: string = '';
+
+    /**当前页签窗口节点*/
+    private _activeTabWindowNode: Node = null;
+
+    /**页签切换版本，处理异步加载完成顺序*/
+    private _tabSwitchVersion: number = 0;
+
+    /**选中按钮向上偏移距离*/
+    private readonly _tabSelectedOffsetY: number = 50;
+
+    /**页签按钮移动时长*/
+    private readonly _tabButtonMoveDuration: number = 0.2;
 
     /** 按钮防重复点击时间戳 */
     private _buttonClickTimeMap: { [buttonKey: string]: number } = Object.create(null);
@@ -36,6 +54,7 @@ export class StartWindow extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI();
+        this.cacheTabButtonBasePosition();
         this.addListener(data);
     }
     
@@ -48,6 +67,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['but_cache'], this.clearCacheAndRestartGame, true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        app.notification.on(AppEventType.GAME_START_TAB_WINDOW_CLOSE, this.onTabWindowClosed, this);
         this.updateGold();
     }
 
@@ -81,10 +101,7 @@ export class StartWindow extends BaseWindow {
 
     /**开启商店属性窗口*/
     public openShopAttributeWindow() {
-        if (!this.consumeOpenActionClick('stats')) {
-            return;
-        }
-        app.uiMgr.showView(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,this.views['windowRoot']);
+        void this.switchTabWindow('stats', AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
     }
 
     /**游戏启动销毁窗口*/
@@ -94,18 +111,12 @@ export class StartWindow extends BaseWindow {
 
     /**开启任务系统窗口*/
     public openTaskWindow() {
-        if (!this.consumeOpenActionClick('task')) {
-            return;
-        }
-        app.uiMgr.showView(AppEventType.GAME_TASK_WINDOW,this.views['windowRoot']);
+        void this.switchTabWindow('task', AppEventType.GAME_TASK_WINDOW);
     }
 
     /**开启英雄系统窗口*/
     public openHeroWindow() {
-        if (!this.consumeOpenActionClick('hero')) {
-            return;
-        }
-        app.uiMgr.showView(AppEventType.GAME_HERO_WINDOW,this.views['windowRoot']);
+        void this.switchTabWindow('hero', AppEventType.GAME_HERO_WINDOW);
     }
 
     /**清理用户缓存*/
@@ -126,6 +137,76 @@ export class StartWindow extends BaseWindow {
         }
         this._buttonClickTimeMap[buttonKey] = nowTime;
         return true;
+    }
+
+    /**缓存页签按钮初始坐标*/
+    private cacheTabButtonBasePosition() {
+        this._tabButtonBasePositionMap['task'] = this.views['task'].position.clone();
+        this._tabButtonBasePositionMap['hero'] = this.views['hero'].position.clone();
+        this._tabButtonBasePositionMap['stats'] = this.views['stats'].position.clone();
+    }
+
+    /**切换启动页页签窗口*/
+    private async switchTabWindow(tabKey: string, eventName: AppEventType) {
+        if (this._activeTabKey === tabKey) {
+            return;
+        }
+
+        /**本次切换版本*/
+        const switchVersion = this._tabSwitchVersion + 1;
+        this._tabSwitchVersion = switchVersion;
+        this._activeTabKey = tabKey;
+        this.destroyActiveTabWindow();
+        this.playTabButtonAnimation(tabKey);
+
+        /**本次创建的页签窗口*/
+        const tabWindow = await app.uiMgr.showView(eventName, this.views['windowRoot']) as BaseWindow;
+        if (switchVersion !== this._tabSwitchVersion) {
+            tabWindow.node.destroy();
+            return;
+        }
+        this._activeTabWindowNode = tabWindow.node;
+    }
+
+    /**处理页签窗口返回关闭*/
+    private onTabWindowClosed(tabKey: string) {
+        if (this._activeTabKey !== tabKey) {
+            return;
+        }
+        this._tabSwitchVersion += 1;
+        this._activeTabKey = '';
+        this._activeTabWindowNode = null;
+        this.playTabButtonAnimation('');
+    }
+
+    /**销毁当前页签窗口*/
+    private destroyActiveTabWindow() {
+        if (this._activeTabWindowNode === null) {
+            return;
+        }
+        this._activeTabWindowNode.destroy();
+        this._activeTabWindowNode = null;
+    }
+
+    /**播放页签按钮位置动画*/
+    private playTabButtonAnimation(activeTabKey: string) {
+        this.playSingleTabButtonAnimation('task', activeTabKey);
+        this.playSingleTabButtonAnimation('hero', activeTabKey);
+        this.playSingleTabButtonAnimation('stats', activeTabKey);
+    }
+
+    /**播放单个页签按钮位置动画*/
+    private playSingleTabButtonAnimation(tabKey: string, activeTabKey: string) {
+        /**当前页签按钮*/
+        const tabButton = this.views[tabKey];
+        /**页签按钮初始坐标*/
+        const basePosition = this._tabButtonBasePositionMap[tabKey];
+        /**目标纵坐标*/
+        const targetY = basePosition.y + (tabKey === activeTabKey ? this._tabSelectedOffsetY : 0);
+        Tween.stopAllByTarget(tabButton);
+        tween(tabButton)
+            .to(this._tabButtonMoveDuration, { position: new Vec3(basePosition.x, targetY, basePosition.z) }, { easing: 'quadOut' })
+            .start();
     }
 
 } 

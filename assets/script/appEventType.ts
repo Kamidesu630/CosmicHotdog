@@ -59,6 +59,8 @@ export enum AppEventType {
     GAME_GM_WINDOW = "GAME_GM_WINDOW",
     /**角色系统窗口*/
     GAME_HERO_WINDOW = "GAME_HERO_WINDOW",
+    /**启动页页签窗口关闭*/
+    GAME_START_TAB_WINDOW_CLOSE = "GAME_START_TAB_WINDOW_CLOSE",
 
 
 
