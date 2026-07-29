@@ -58,6 +58,9 @@ export class UnitMove extends BaseWindow {
     /** 是否正在等待寻路队列执行 A* */
     private _isPathfindingQueued: boolean = false;
 
+    /** 是否启用邻居分离计算 */
+    private _isAvoidanceEnabled: boolean = true;
+
     /** 关联的单位数值脚本 */
     public unitStats: UnitStats = null;
 
@@ -144,7 +147,7 @@ export class UnitMove extends BaseWindow {
         direction.multiplyScalar(1 / distance);
         this._pathDirection.multiplyScalar(1 / distance);
 
-        const avoidanceDirection = this._computeAvoidanceDirection(dt);
+        const avoidanceDirection = this._isAvoidanceEnabled ? this._computeAvoidanceDirection(dt) : null;
         if (avoidanceDirection !== null) {
             direction.x += avoidanceDirection.x * this._avoidanceWeight;
             direction.y += avoidanceDirection.y * this._avoidanceWeight;
@@ -299,6 +302,16 @@ export class UnitMove extends BaseWindow {
         this._path = [];
         this._pathIndex = 0;
         this._onArriveCallback = null;
+        this._avoidanceTimer = 0;
+        this._cachedAvoidanceDirection.set(0, 0, 0);
+    }
+
+    /** 控制邻居分离计算开关，远距离怪物无需参与局部拥挤避让 */
+    public setAvoidanceEnabled(enabled: boolean): void {
+        if (this._isAvoidanceEnabled === enabled) {
+            return;
+        }
+        this._isAvoidanceEnabled = enabled;
         this._avoidanceTimer = 0;
         this._cachedAvoidanceDirection.set(0, 0, 0);
     }

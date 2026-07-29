@@ -91,6 +91,7 @@ export class EnemyAiScheduler extends Component {
         };
         this._runtimeMap.set(brain, runtime);
         runtime.tier = this.resolveDistanceTier(runtime);
+        this.applyAvoidanceState(runtime);
         const intervalFrame = this.getIntervalFrame(runtime.tier);
         this.scheduleRuntime(runtime, this._frameIndex + this._runtimeMap.size % intervalFrame);
     }
@@ -151,6 +152,7 @@ export class EnemyAiScheduler extends Component {
 
             const nextTier = this.resolveDistanceTier(runtime);
             runtime.tier = nextTier;
+            this.applyAvoidanceState(runtime);
             this.scheduleRuntime(runtime, this._frameIndex + this.getIntervalFrame(nextTier));
         }
     }
@@ -209,6 +211,11 @@ export class EnemyAiScheduler extends Component {
             return this._middleQueueWheel;
         }
         return this._farQueueWheel;
+    }
+
+    /** 远距离普通怪暂停邻居分离，节省不参与战斗区域的局部避让开销 */
+    private applyAvoidanceState(runtime: EnemyAiRuntime): void {
+        runtime.brain.unitController.unitMove.setAvoidanceEnabled(runtime.tier !== EnemyAiDistanceTier.FAR);
     }
 
     protected onDestroy(): void {
