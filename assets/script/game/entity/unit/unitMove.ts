@@ -22,9 +22,6 @@ const { ccclass } = _decorator;
  */
 @ccclass('UnitMove')
 export class UnitMove extends BaseWindow {
-    /** 直线视线检测间隔 */
-    private readonly _lineOfSightCheckInterval: number = 0.15;
-
     /** 邻居分离计算间隔 */
     private readonly _avoidanceInterval: number = 0.12;
 
@@ -57,6 +54,9 @@ export class UnitMove extends BaseWindow {
 
     /** 是否已收到移动目标 */
     private _hasMoveTarget: boolean = false;
+
+    /** 是否正在等待寻路队列执行 A* */
+    private _isPathfindingQueued: boolean = false;
 
     /** 关联的单位数值脚本 */
     public unitStats: UnitStats = null;
@@ -99,9 +99,6 @@ export class UnitMove extends BaseWindow {
 
     /** 邻居分离计时器 */
     private _avoidanceTimer: number = 0;
-    /** 直线视线重评估计时器 */
-    private _lineOfSightCheckTimer: number = 0;
-
     constructor(){
         super();
         this.views['enemy'] = null;
@@ -124,9 +121,6 @@ export class UnitMove extends BaseWindow {
         }
         if (!this._isMoving) {
             return;
-        }
-        if (this._lineOfSightCheckTimer > 0) {
-            this._lineOfSightCheckTimer -= dt;
         }
         if (this._isDirectChase) {
             this._setTargetWorldPositionAsLocal(this._requestedTargetWorldPosition);
@@ -192,11 +186,13 @@ export class UnitMove extends BaseWindow {
 
                 if (!this._tryMoveToCandidateLocalPos(nextPos)) {
                     if (this._isDirectChase) {
-                        this._lineOfSightCheckTimer = 0;
-                        this._refreshMovePlan();
+                        this._requestPathfinding();
                         return;
                     }
-                    this._advancePath();
+                    this._path.length = 0;
+                    this._pathIndex = 0;
+                    this._isMoving = false;
+                    this._requestPathfinding();
                     return;
                 }
             }
@@ -233,7 +229,7 @@ export class UnitMove extends BaseWindow {
         return true;
     }
 
-    /** 发起一次到世界坐标的寻路移动 */
+    /** 更新追击目标；直线可达则直追，否则复用已有路径或申请一次 A* */
     public moveTo(targetWorldPosition: Vec3, onArrive?: () => void) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (!pathfindingSystems) {
@@ -253,15 +249,25 @@ export class UnitMove extends BaseWindow {
             this._onArriveCallback = onArrive;
         }
         this._hasMoveTarget = true;
-        if (this._lineOfSightCheckTimer <= 0 || !this._isMoving) {
-            if (!this._refreshMovePlan()) {
-                return;
+
+        this.node.getWorldPosition(this._worldPosition);
+        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size)) {
+            if (this._isPathfindingQueued) {
+                pathfindingSystems.cancelUnitPathfinding(this);
             }
-            this._lineOfSightCheckTimer = this._lineOfSightCheckInterval;
-        } else if (this._isDirectChase) {
+            this._isPathfindingQueued = false;
+            this._isDirectChase = true;
+            this._path.length = 0;
+            this._pathIndex = 0;
             this._setTargetWorldPositionAsLocal(this._requestedTargetWorldPosition);
+            this._isMoving = true;
+            return;
         }
-        this._isMoving = true;
+
+        if (this._isDirectChase || !this._isMoving || this._pathIndex >= this._path.length) {
+            this._isDirectChase = false;
+            this._requestPathfinding();
+        }
     }
 
     /** 立即按目标点朝向 */
@@ -286,11 +292,14 @@ export class UnitMove extends BaseWindow {
         this._isMoving = false;
         this._isDirectChase = false;
         this._hasMoveTarget = false;
+        if (this._isPathfindingQueued) {
+            app.combatData.mapPathfindingSystems.cancelUnitPathfinding(this);
+        }
+        this._isPathfindingQueued = false;
         this._path = [];
         this._pathIndex = 0;
         this._onArriveCallback = null;
         this._avoidanceTimer = 0;
-        this._lineOfSightCheckTimer = 0;
         this._cachedAvoidanceDirection.set(0, 0, 0);
     }
 
@@ -327,8 +336,21 @@ export class UnitMove extends BaseWindow {
         this._setNextWaypointAsTarget();
     }
 
-    /** 按当前目标刷新一次移动方案：优先直追，否则回退到 A* */
-    private _refreshMovePlan() {
+    /** 向全局队列申请一次 A*，等待期间同一怪物不会重复入队 */
+    private _requestPathfinding() {
+        if (this._isPathfindingQueued) {
+            return;
+        }
+        this._isPathfindingQueued = true;
+        app.combatData.mapPathfindingSystems.requestUnitPathfinding(this);
+    }
+
+    /** 由全局寻路队列执行一次 A*，单帧至多执行一只怪物 */
+    public executeQueuedPathfinding() {
+        if (!this._isPathfindingQueued || !this._hasMoveTarget || !this.node.activeInHierarchy) {
+            return;
+        }
+        this._isPathfindingQueued = false;
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         this.node.getWorldPosition(this._worldPosition);
 
@@ -338,19 +360,16 @@ export class UnitMove extends BaseWindow {
             this._pathIndex = 0;
             this._setTargetWorldPositionAsLocal(this._requestedTargetWorldPosition);
             this._isMoving = true;
-            return true;
+            return;
         }
 
         const result = pathfindingSystems.queryPathByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size);
         if (!result.success || result.worldPath.length === 0) {
             this._isDirectChase = false;
             this._isMoving = false;
-            const callback = this._onArriveCallback;
-            this._onArriveCallback = null;
-            if (callback) {
-                callback();
-            }
-            return false;
+            this._path.length = 0;
+            this._pathIndex = 0;
+            return;
         }
 
         this._isDirectChase = false;
@@ -358,7 +377,6 @@ export class UnitMove extends BaseWindow {
         this._pathIndex = this._path.length > 1 ? 1 : 0;
         this._setNextWaypointAsTarget();
         this._isMoving = true;
-        return true;
     }
 
     /** 将目标世界坐标设置为当前本地移动目标 */

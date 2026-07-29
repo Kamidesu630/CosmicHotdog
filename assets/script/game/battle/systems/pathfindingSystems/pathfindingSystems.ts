@@ -10,7 +10,10 @@
  * 7. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化棱形格和阻塞状态。
  */
 import { _decorator, UITransform, Vec2, Vec3 } from 'cc';
+import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
+import { BattleFrameTaskCategory } from '../battleFrameScheduler';
+import type { UnitMove } from '../../../entity/unit/unitMove';
 import { PathfindingAStar } from './pathfindingAStar';
 import { PathfindingBlockMap } from './pathfindingBlockMap';
 import { PathfindingDebugDrawer } from './pathfindingDebugDrawer';
@@ -31,6 +34,12 @@ export class PathfindingSystems extends BaseWindow {
     private _aStar: PathfindingAStar = new PathfindingAStar(this._grid, this._blockMap);
     /** 调试绘制层 */
     private _debugDrawer: PathfindingDebugDrawer = new PathfindingDebugDrawer(this._grid, this._blockMap);
+    /** 等待执行 A* 的怪物移动组件队列 */
+    private _unitPathfindingQueue: UnitMove[] = [];
+    /** 已在寻路队列中的怪物集合，避免重复入队 */
+    private _queuedUnitMoveSet: Set<UnitMove> = new Set<UnitMove>();
+    /** 是否已注册寻路分帧任务 */
+    private _isPathfindingTaskRegistered: boolean = false;
 
     constructor() {
         super();
@@ -46,6 +55,38 @@ export class PathfindingSystems extends BaseWindow {
     /** 绑定初始化入口，当前仅负责初始化地图网格缓存 */
     public addListener() {
         this.initMapGrid();
+        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.PATHFINDING, this);
+        this._isPathfindingTaskRegistered = true;
+    }
+
+    /** 将怪物加入 A* 队列，同一怪物在等待期间只保留一次请求 */
+    public requestUnitPathfinding(unitMove: UnitMove): void {
+        if (this._queuedUnitMoveSet.has(unitMove)) {
+            return;
+        }
+        this._queuedUnitMoveSet.add(unitMove);
+        this._unitPathfindingQueue.push(unitMove);
+    }
+
+    /** 取消怪物尚未执行的 A* 请求，避免过期请求占用队列配额 */
+    public cancelUnitPathfinding(unitMove: UnitMove): void {
+        if (!this._queuedUnitMoveSet.delete(unitMove)) {
+            return;
+        }
+        const queueIndex = this._unitPathfindingQueue.indexOf(unitMove);
+        if (queueIndex >= 0) {
+            this._unitPathfindingQueue.splice(queueIndex, 1);
+        }
+    }
+
+    /** 每帧只执行一只怪物的完整 A* 搜索，平摊复杂地形的寻路峰值 */
+    public processFrameTask(): void {
+        const unitMove = this._unitPathfindingQueue.shift();
+        if (unitMove === undefined) {
+            return;
+        }
+        this._queuedUnitMoveSet.delete(unitMove);
+        unitMove.executeQueuedPathfinding();
     }
 
     /**
@@ -363,5 +404,18 @@ export class PathfindingSystems extends BaseWindow {
             return;
         }
         this._debugDrawer.refresh();
+    }
+
+    protected onDestroy(): void {
+        if (this._isPathfindingTaskRegistered) {
+            const battleFrameScheduler = app.combatData.battleFrameScheduler;
+            if (battleFrameScheduler !== null && battleFrameScheduler.isValid) {
+                battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.PATHFINDING, this);
+            }
+            this._isPathfindingTaskRegistered = false;
+        }
+        this._unitPathfindingQueue.length = 0;
+        this._queuedUnitMoveSet.clear();
+        super.onDestroy();
     }
 }

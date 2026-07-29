@@ -223,7 +223,6 @@ export class UnitController extends BaseWindow {
 
         if (this._status === UnitStatus.CHASE) {
             const playerPosition = this.unitBrain.attackTargetPosition;
-            this.unitMove.moveTo(playerPosition);
             this.unitMove.faceTargetSmooth(playerPosition);
             this.targetLoock = true;
         }
@@ -241,6 +240,9 @@ export class UnitController extends BaseWindow {
         }
 
         if (this._status === status) {
+            if (status === UnitStatus.CHASE) {
+                this.unitMove.moveTo(this.unitBrain.attackTargetPosition);
+            }
             if (status !== UnitStatus.ATTACK) {
                 return;
             }
