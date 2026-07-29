@@ -23,6 +23,34 @@
     "expGroupId": 1,
     "pickupRadius": 250,
     "baseAttackAnim": 0.5,
-    "animation": false
+    "animation": false,
+    "headIconPath": "img/img_common_hero_1"
+  },
+  "2": {
+    "key": "hero_2",
+    "name": "测试英雄",
+    "bundle": "player",
+    "prefab": "hero_2/prefab/hero",
+    "baseAttack": 30,
+    "baseCritRate": 10,
+    "baseCritDamage": 50,
+    "size": 25,
+    "speed": 120,
+    "health": 1000,
+    "hpRegen": 0.1,
+    "armor": 25,
+    "useSkill": [
+      103,
+      104,
+      102
+    ],
+    "initWeapon": [
+      1006
+    ],
+    "expGroupId": 1,
+    "pickupRadius": 200,
+    "baseAttackAnim": 0.5,
+    "animation": false,
+    "headIconPath": "img/img_common_hero_2"
   }
 }

@@ -10,6 +10,8 @@ interface HeroRow {
     bundle: string;
     /** 预制体路径 */
     prefab: string;
+    /** 头像图标路径 */
+    headIconPath: string;
     /** 基础攻击力 */
     baseAttack: number;
     /** 基础暴击率 */
@@ -74,6 +76,8 @@ export interface HeroRuntime {
     bundle: string;
     /** 预制体路径 */
     prefab: string;
+    /** 头像图标路径 */
+    headIconPath: string;
     /** 基础攻击力 */
     baseAttack: number;
     /** 基础暴击率 */
@@ -329,6 +333,7 @@ export class HeroRuntimeData {
                 name: String(heroRow.name),
                 bundle: String(heroRow.bundle),
                 prefab: String(heroRow.prefab),
+                headIconPath: this.readRequiredStringField(heroRow, 'headIconPath', 'heroData', heroRowKey),
                 baseAttack: Number(heroRow.baseAttack),
                 baseCritRate: Number(heroRow.baseCritRate),
                 baseCritDamage: Number(heroRow.baseCritDamage),
@@ -437,6 +442,33 @@ export class HeroRuntimeData {
             initWeaponEntryIdList.push(entryId);
         }
         return initWeaponEntryIdList;
+    }
+
+    /** 读取允许存在尾部空格的必填字符串字段 */
+    private readRequiredStringField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        /** 行数据键值对象 */
+        const rowRecord = row as { [key: string]: unknown };
+        /** 字段键列表 */
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            /** 当前字段键 */
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            /** 原始字段值 */
+            const rawValue = rowRecord[fieldKey];
+            if (typeof rawValue !== 'string' || rawValue.trim().length <= 0) {
+                throw new Error(`[HeroRuntimeData] 配置字段不是有效字符串: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+            }
+            return rawValue.trim();
+        }
+        throw new Error(`[HeroRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }
 
     /** 读取允许存在尾部空格的必填数字字段 */
