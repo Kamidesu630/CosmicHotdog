@@ -19,8 +19,14 @@ export class PiercingBullet extends bulletBase {
     /** 弹丸本帧位移缓存 */
     private _movement: Vec3 = new Vec3();
 
-    /** 弹丸本帧连续命中扫描长度 */
+    /** 弹丸本次累计命中扫描长度 */
     private _frameHitLength: number = 0;
+
+    /** 上次命中检测世界坐标缓存 */
+    private _lastHitCheckWorldPosition: Vec3 = new Vec3();
+
+    /** 是否已到达终点并等待命中检测 */
+    private _isWaitingFinishCheck: boolean = false;
 
     /** 已累计飞行距离 */
     private _travelDistance: number = 0;
@@ -58,6 +64,7 @@ export class PiercingBullet extends bulletBase {
         this._frameHitLength = 0;
         this._isFlying = false;
         this._isEnding = false;
+        this._isWaitingFinishCheck = false;
         this._hitUnitIdSet.clear();
         this._useSkillRectHit = false;
         this._skillHitWidth = 0;
@@ -90,11 +97,14 @@ export class PiercingBullet extends bulletBase {
         this._frameHitLength = 0;
         this._isEnding = false;
         this._isFlying = true;
+        this._isWaitingFinishCheck = false;
         this.campId = campId;
         this._hitUnitIdSet.clear();
-        this.node.getWorldPosition(this._previousWorldPosition);
+        this.node.getWorldPosition(this._worldPosition);
+        this._previousWorldPosition.set(this._worldPosition);
+        this._lastHitCheckWorldPosition.set(this._worldPosition);
         this._applySkillHitProfileIfNeeded();
-        this.registerProjectileFrameTask();
+        this.registerProjectileFrameTask(this);
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
         if(this.flyAnim){
@@ -103,8 +113,8 @@ export class PiercingBullet extends bulletBase {
         this._syncBulletAnimationPauseState();
     }
 
-    /** 执行一次分帧弹道飞行与命中检测 */
-    public processFrameTask(dt: number) {
+    /** 每帧推进穿透弹视觉位置 */
+    protected update(dt: number) {
         if (this._isPaused) {
             return;
         }
@@ -113,13 +123,30 @@ export class PiercingBullet extends bulletBase {
             return;
         }
 
-        if (this._isEnding) {
+        if (this._isEnding || this._isWaitingFinishCheck) {
             return;
         }
 
         this._move(dt);
+        if (this._travelDistance >= this.flyDistance) {
+            this._isWaitingFinishCheck = true;
+        }
+    }
+
+    /** 执行一次分帧累计线段命中检测 */
+    public processFrameTask(deltaTime: number) {
+        void deltaTime;
+        if (this._isPaused || !this._isFlying || this._isEnding) {
+            return;
+        }
+
+        this._previousWorldPosition.set(this._lastHitCheckWorldPosition);
+        this._frameHitLength = Vec3.distance(this._lastHitCheckWorldPosition, this._worldPosition);
         this._checkHit();
-        this._checkFlyDistance();
+        this._lastHitCheckWorldPosition.set(this._worldPosition);
+        if (this._isWaitingFinishCheck && !this._isEnding) {
+            this._finishAtEndPoint();
+        }
     }
 
     /** 执行 2D 直线飞行 */
@@ -135,7 +162,6 @@ export class PiercingBullet extends bulletBase {
         this._frameHitLength = moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
-        this._previousWorldPosition.set(this._worldPosition);
         this._movement.set(
             this._direction.x * moveDistance,
             this._direction.y * moveDistance,
@@ -193,19 +219,11 @@ export class PiercingBullet extends bulletBase {
         }
     }
 
-    /** 检查最大飞行距离，达到终点后再爆炸回收 */
-    private _checkFlyDistance() {
-        if (this._travelDistance < this.flyDistance) {
-            return;
-        }
-
-        this._finishAtEndPoint();
-    }
-
     /** 到达终点后播放爆炸并回收 */
     private _finishAtEndPoint() {
         this._isEnding = true;
         this._isFlying = false;
+        this._isWaitingFinishCheck = false;
         this.playHitEffectAtCurrentPosition();
         this._recycle();
     }
@@ -228,6 +246,7 @@ export class PiercingBullet extends bulletBase {
     private _recycle() {
         this._isEnding = true;
         this._isFlying = false;
+        this._isWaitingFinishCheck = false;
         this._travelDistance = 0;
         this._frameHitLength = 0;
         this._hitUnitIdSet.clear();

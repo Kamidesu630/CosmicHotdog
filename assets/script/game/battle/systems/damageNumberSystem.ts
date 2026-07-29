@@ -1,6 +1,7 @@
 import { _decorator, Component, Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleFrameTaskCategory } from './battleFrameScheduler';
+import type { BattleFrameScheduler } from './battleFrameScheduler';
 import type { ShowNumberInitData } from '../ui/showNumber';
 
 const { ccclass } = _decorator;
@@ -26,9 +27,15 @@ export class DamageNumberSystem extends Component {
     private _pendingRequestList: DamageNumberRequest[] = [];
     /** 队列下一个待处理下标 */
     private _pendingRequestCursor: number = 0;
+    /** 注册时绑定的战斗分帧调度器 */
+    private _battleFrameScheduler: BattleFrameScheduler = null;
+    /** 是否已注册伤害飘字分帧任务 */
+    private _isFrameTaskRegistered: boolean = false;
 
     protected onLoad() {
-        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.DAMAGE_NUMBER, this);
+        this._battleFrameScheduler = app.combatData.battleFrameScheduler;
+        this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.DAMAGE_NUMBER, this);
+        this._isFrameTaskRegistered = true;
     }
 
     /** 压入一条伤害飘字请求 */
@@ -60,7 +67,12 @@ export class DamageNumberSystem extends Component {
     }
 
     protected onDestroy() {
-        app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.DAMAGE_NUMBER, this);
+        if (this._isFrameTaskRegistered) {
+            if (this._battleFrameScheduler.isValid) {
+                this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.DAMAGE_NUMBER, this);
+            }
+            this._isFrameTaskRegistered = false;
+        }
         this._pendingRequestList.length = 0;
         this._pendingRequestCursor = 0;
     }

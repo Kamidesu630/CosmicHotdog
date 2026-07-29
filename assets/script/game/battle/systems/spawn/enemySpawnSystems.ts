@@ -6,6 +6,7 @@ import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
 import type { UnitInitData } from '../../../entity/unit/unitController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
+import type { BattleFrameScheduler } from '../battleFrameScheduler';
 const { ccclass } = _decorator;
 
 /** GM 靶场 Boss 固定配置编号 */
@@ -96,6 +97,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 是否已经注册暂停事件 */
     private _isPauseListenerRegistered: boolean = false;
 
+    /** 注册时绑定的战斗分帧调度器 */
+    private _battleFrameScheduler: BattleFrameScheduler = null;
+
     /** 怪物数量日志累计时间 */
     private _enemyCountLogElapsed: number = 0;
 
@@ -113,7 +117,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
     public addListener(data?: unknown) {
         this._registerPauseListener();
-        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
+        this._battleFrameScheduler = app.combatData.battleFrameScheduler;
+        this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
         void this.initSpawnSystems(data);
     }
 
@@ -679,7 +684,9 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     protected onDestroy() {
-        app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
+        if (this._battleFrameScheduler !== null && this._battleFrameScheduler.isValid) {
+            this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
+        }
     }
 
     /** 查找下一个 Boss 波次 */

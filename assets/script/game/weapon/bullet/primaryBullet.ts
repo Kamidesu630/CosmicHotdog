@@ -13,9 +13,6 @@ export class PrimaryBullet extends bulletBase {
     /** 弹丸当前世界坐标缓存 */
     private _worldPosition: Vec3 = new Vec3();
 
-    /** 弹丸上一帧世界坐标缓存 */
-    private _previousWorldPosition: Vec3 = new Vec3();
-
     /** 弹丸本帧位移缓存 */
     private _movement: Vec3 = new Vec3();
 
@@ -25,6 +22,10 @@ export class PrimaryBullet extends bulletBase {
         progress: 0,
         impactWorldPosition: new Vec3(),
     };
+    /** 上次命中检测世界坐标缓存 */
+    private _lastHitCheckWorldPosition: Vec3 = new Vec3();
+    /** 是否已到达终点并等待命中检测 */
+    private _isWaitingFinishCheck: boolean = false;
 
     /** 已累计飞行距离 */
     private _travelDistance: number = 0;
@@ -67,6 +68,7 @@ export class PrimaryBullet extends bulletBase {
         this._travelDistance = 0;
         this._isFlying = false;
         this._isHit = false;
+        this._isWaitingFinishCheck = false;
         this.ignoredHitUnitId = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
@@ -98,9 +100,12 @@ export class PrimaryBullet extends bulletBase {
         this._travelDistance = 0;
         this._isHit = false;
         this._isFlying = true;
+        this._isWaitingFinishCheck = false;
         this.campId = campId;
         this._applySkillHitProfileIfNeeded();
-        this.registerProjectileFrameTask();
+        this.node.getWorldPosition(this._worldPosition);
+        this._lastHitCheckWorldPosition.set(this._worldPosition);
+        this.registerProjectileFrameTask(this);
         this.views['img'].active = true;
         if(this.flyAnim){
             this.flyAnim.play();
@@ -108,8 +113,8 @@ export class PrimaryBullet extends bulletBase {
         this._syncBulletAnimationPauseState();
     }
 
-    /** 执行一次分帧弹道飞行与命中检测 */
-    public processFrameTask(dt: number) {
+    /** 每帧推进弹道视觉位置 */
+    protected update(dt: number) {
         if (this._isPaused) {
             return;
         }
@@ -122,9 +127,29 @@ export class PrimaryBullet extends bulletBase {
             return;
         }
 
+        if (this._isWaitingFinishCheck) {
+            return;
+        }
         this._move(dt);
+        if (this._travelDistance >= this.flyDistance) {
+            this._isWaitingFinishCheck = true;
+        }
+    }
+
+    /** 执行一次分帧累计线段命中检测 */
+    public processFrameTask(deltaTime: number) {
+        void deltaTime;
+        if (this._isPaused || !this._isFlying || this._isHit) {
+            return;
+        }
         this._checkHit();
-        this._checkFlyDistance();
+        if (this._isHit) {
+            return;
+        }
+        this._lastHitCheckWorldPosition.set(this._worldPosition);
+        if (this._isWaitingFinishCheck && !this._isHit) {
+            this._finishAtEndPoint();
+        }
     }
 
     /** 执行 2D 直线飞行 */
@@ -136,7 +161,6 @@ export class PrimaryBullet extends bulletBase {
         this._travelDistance += moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
-        this._previousWorldPosition.set(this._worldPosition);
         this._movement.set(
             this._direction.x * moveDistance,
             this._direction.y * moveDistance,
@@ -149,7 +173,7 @@ export class PrimaryBullet extends bulletBase {
     /** 检查是否命中敌方单位 */
     private _checkHit() {
         const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
-            this._previousWorldPosition,
+            this._lastHitCheckWorldPosition,
             this._worldPosition,
             this.campId,
             this.hitRadius,
@@ -200,19 +224,11 @@ export class PrimaryBullet extends bulletBase {
         this._recycle();
     }
 
-    /** 检查最大飞行距离 */
-    private _checkFlyDistance() {
-        if (this._travelDistance < this.flyDistance) {
-            return;
-        }
-
-        this._finishAtEndPoint();
-    }
-
     /** 到达飞行终点后播放爆炸并回收 */
     private _finishAtEndPoint() {
         this._isHit = true;
         this._isFlying = false;
+        this._isWaitingFinishCheck = false;
         if (this.damageRange > 0) {
             this._hitTargetsInRange();
         }
@@ -259,6 +275,7 @@ export class PrimaryBullet extends bulletBase {
     private _recycle() {
         this._isHit = true;
         this._isFlying = false;
+        this._isWaitingFinishCheck = false;
         this.onBeforeRecycle();
         this.skillEffectList = null;
         this.skillEffectContext = null;

@@ -27,8 +27,8 @@ export class BoomerangBullet extends bulletBase {
     /** 上一帧世界坐标缓存 */
     private _previousWorldPosition: Vec3 = new Vec3();
 
-    /** 本帧位移缓存 */
-    private _movement: Vec3 = new Vec3();
+    /** 上次命中检测世界坐标缓存 */
+    private _lastHitCheckWorldPosition: Vec3 = new Vec3();
 
     /** 本帧归一化位移方向缓存 */
     private _movementDirection: Vec3 = new Vec3();
@@ -39,7 +39,7 @@ export class BoomerangBullet extends bulletBase {
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
 
-    /** 本帧连续扫描长度 */
+    /** 本次累计命中扫描长度 */
     private _frameHitLength: number = 0;
 
     /** 去程累计飞行距离 */
@@ -59,6 +59,12 @@ export class BoomerangBullet extends bulletBase {
 
     /** 当前是否正在结束回收 */
     private _isEnding: boolean = false;
+
+    /** 是否已到达去程终点并等待命中检测 */
+    private _isWaitingReturn: boolean = false;
+
+    /** 是否已回到施法者附近并等待命中检测 */
+    private _isWaitingRecover: boolean = false;
 
     /** 当前飞行阶段 */
     private _flightPhase: BoomerangFlightPhase = BoomerangFlightPhase.OUTBOUND;
@@ -102,6 +108,8 @@ export class BoomerangBullet extends bulletBase {
         this._currentFlySpeed = 0;
         this._isFlying = false;
         this._isEnding = false;
+        this._isWaitingReturn = false;
+        this._isWaitingRecover = false;
         this._flightPhase = BoomerangFlightPhase.OUTBOUND;
         this._outboundHitUnitIdSet.clear();
         this._returnHitUnitIdSet.clear();
@@ -142,13 +150,17 @@ export class BoomerangBullet extends bulletBase {
         this._currentFlySpeed = 0;
         this._isEnding = false;
         this._isFlying = true;
+        this._isWaitingReturn = false;
+        this._isWaitingRecover = false;
         this._flightPhase = BoomerangFlightPhase.OUTBOUND;
         this.campId = campId;
         this._outboundHitUnitIdSet.clear();
         this._returnHitUnitIdSet.clear();
         this._hasTriggeredFirstTargetHit = false;
-        this.node.getWorldPosition(this._previousWorldPosition);
-        this.registerProjectileFrameTask();
+        this.node.getWorldPosition(this._worldPosition);
+        this._previousWorldPosition.set(this._worldPosition);
+        this._lastHitCheckWorldPosition.set(this._worldPosition);
+        this.registerProjectileFrameTask(this);
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
         if (this.flyAnim) {
@@ -157,28 +169,53 @@ export class BoomerangBullet extends bulletBase {
         this._syncBulletAnimationPauseState();
     }
 
-    /** 执行一次分帧回旋镖飞行与命中检测 */
-    public processFrameTask(dt: number) {
+    /** 每帧推进回旋镖飞行位置 */
+    protected update(dt: number) {
         if (this._isPaused) {
             return;
         }
         if (!this._isFlying) {
             return;
         }
-        if (this._isEnding) {
+        if (this._isEnding || this._isWaitingReturn || this._isWaitingRecover) {
             return;
         }
 
         if (this._flightPhase === BoomerangFlightPhase.OUTBOUND) {
             this._moveOutbound(dt);
-            this._checkHit(this._outboundHitUnitIdSet);
-            this._checkOutboundFinish();
+            if (this._outboundTravelDistance >= this.flyDistance) {
+                this._isWaitingReturn = true;
+            }
             return;
         }
 
         this._moveReturning(dt);
-        this._checkHit(this._returnHitUnitIdSet);
         this._checkRecoverCaster();
+    }
+
+    /** 执行一次分帧累计线段命中检测 */
+    public processFrameTask(deltaTime: number) {
+        void deltaTime;
+        if (this._isPaused || !this._isFlying || this._isEnding) {
+            return;
+        }
+
+        this._previousWorldPosition.set(this._lastHitCheckWorldPosition);
+        this._frameHitLength = Vec3.distance(this._lastHitCheckWorldPosition, this._worldPosition);
+        if (this._flightPhase === BoomerangFlightPhase.OUTBOUND) {
+            this._checkHit(this._outboundHitUnitIdSet);
+        } else {
+            this._checkHit(this._returnHitUnitIdSet);
+        }
+        this._lastHitCheckWorldPosition.set(this._worldPosition);
+
+        if (this._isWaitingReturn) {
+            this._startReturning();
+            return;
+        }
+        if (this._isWaitingRecover) {
+            this._recycle();
+        }
     }
 
     /** 推进去程飞行 */
@@ -225,13 +262,11 @@ export class BoomerangBullet extends bulletBase {
     private _moveByDirection(direction: Vec3, moveDistance: number) {
         this._frameHitLength = moveDistance;
         this.node.getWorldPosition(this._worldPosition);
-        this._previousWorldPosition.set(this._worldPosition);
-        this._movement.set(
-            direction.x * moveDistance,
-            direction.y * moveDistance,
-            0,
+        this._worldPosition.set(
+            this._worldPosition.x + direction.x * moveDistance,
+            this._worldPosition.y + direction.y * moveDistance,
+            this._worldPosition.z,
         );
-        this._worldPosition.add(this._movement);
         this.node.setWorldPosition(this._worldPosition);
         this.node.angle = Math.atan2(direction.y, direction.x) * 180 / Math.PI;
     }
@@ -242,7 +277,7 @@ export class BoomerangBullet extends bulletBase {
             return;
         }
 
-        this._movementDirection.set(this._movement);
+        Vec3.subtract(this._movementDirection, this._worldPosition, this._previousWorldPosition);
         this._movementDirection.normalize();
         const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(
             this._previousWorldPosition,
@@ -267,11 +302,9 @@ export class BoomerangBullet extends bulletBase {
         }
     }
 
-    /** 检查去程是否到达最大距离 */
-    private _checkOutboundFinish() {
-        if (this._outboundTravelDistance < this.flyDistance) {
-            return;
-        }
+    /** 开始回程 */
+    private _startReturning() {
+        this._isWaitingReturn = false;
         this.readCasterWorldPosition(this._casterWorldPosition);
         this.node.getWorldPosition(this._worldPosition);
         this._returnTotalDistance = Vec3.distance(this._worldPosition, this._casterWorldPosition);
@@ -288,7 +321,7 @@ export class BoomerangBullet extends bulletBase {
         if (distance > RECOVER_DISTANCE_THRESHOLD) {
             return;
         }
-        this._recycle();
+        this._isWaitingRecover = true;
     }
 
     /** 读取施法者当前世界坐标 */
@@ -355,6 +388,8 @@ export class BoomerangBullet extends bulletBase {
 
         this._isEnding = true;
         this._isFlying = false;
+        this._isWaitingReturn = false;
+        this._isWaitingRecover = false;
         if (this.onRecovered !== null) {
             this.onRecovered(this.lockedTargetUnitId);
         }

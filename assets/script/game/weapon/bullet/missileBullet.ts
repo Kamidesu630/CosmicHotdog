@@ -93,7 +93,6 @@ export class MissileBullet extends bulletBase {
         this._isEnding = false;
         this._isFlying = true;
         this.campId = campId;
-        this.registerProjectileFrameTask();
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
         if (this.flyAnim) {
@@ -111,8 +110,8 @@ export class MissileBullet extends bulletBase {
         this._trackingSearchRange = searchRange;
     }
 
-    /** 执行一次分帧导弹飞行、追踪与命中检测 */
-    public processFrameTask(dt: number) {
+    /** 每帧执行导弹飞行、追踪与命中检测 */
+    protected update(dt: number) {
         if (this._isPaused) {
             return;
         }
@@ -303,7 +302,6 @@ export class MissileBullet extends bulletBase {
         this._isTracking = false;
         this._trackingSearchRange = 0;
         this.views['img'].active = false;
-        this.unregisterProjectileFrameTask();
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 }

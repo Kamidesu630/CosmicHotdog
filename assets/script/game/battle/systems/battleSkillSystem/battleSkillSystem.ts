@@ -13,6 +13,7 @@ import {
 } from './skill/baseSkillConfig';
 import { BaseManualSkillConfig } from './skill/baseManualSkillConfig';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
+import type { BattleFrameScheduler } from '../battleFrameScheduler';
 
 const { ccclass } = _decorator;
 
@@ -112,6 +113,8 @@ export class BattleSkillSystem extends BaseWindow {
     private _isPaused: boolean = false;
     /** 是否已注册到战斗分帧调度器 */
     private _isFrameTaskRegistered: boolean = false;
+    /** 注册时绑定的战斗分帧调度器 */
+    private _battleFrameScheduler: BattleFrameScheduler = null;
     /** 单轮技能逻辑分摊帧数 */
     private readonly _skillLogicBatchFrameCount: number = 4;
     /** 技能分帧累计时间 */
@@ -133,7 +136,8 @@ export class BattleSkillSystem extends BaseWindow {
         this._isPaused = !app.commonModel.gameStatus;
         app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
-        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
+        this._battleFrameScheduler = app.combatData.battleFrameScheduler;
+        this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
         this._isFrameTaskRegistered = true;
         void this.preloadBattleIndicatorPools();
     }
@@ -395,12 +399,19 @@ export class BattleSkillSystem extends BaseWindow {
         ]);
     }
 
-    /** 每帧推进战斗时钟，保证全局计时不受技能分帧影响 */
+    /** 每帧推进战斗时钟与已运行技能的表现等待队列 */
     protected update(deltaTime: number) {
         app.combatData.battleTimeSystem.update();
+        if (this._isPaused || !app.commonModel.gameStatus) {
+            return;
+        }
+
+        for (const record of this._skillRecordMap.values()) {
+            record.skillConfig.updateSkillWaitTask(deltaTime);
+        }
     }
 
-    /** 执行一批技能冷却、等待任务与自动施法状态 */
+    /** 执行一批技能冷却与自动施法状态 */
     public processFrameTask(deltaTime: number) {
         if (this._isPaused) {
             return;
@@ -424,7 +435,6 @@ export class BattleSkillSystem extends BaseWindow {
             const record = recordList[recordIndex];
             const recordDeltaTime = this._skillFrameElapsedTime - record.lastFrameProcessTime;
             record.lastFrameProcessTime = this._skillFrameElapsedTime;
-            record.skillConfig.updateSkillWaitTask(recordDeltaTime);
             this.updateManualCooldown(record, recordDeltaTime);
             recordIndex += 1;
             if (recordIndex >= recordCount) {
@@ -438,7 +448,9 @@ export class BattleSkillSystem extends BaseWindow {
         app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         if (this._isFrameTaskRegistered) {
-            app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
+            if (this._battleFrameScheduler.isValid) {
+                this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
+            }
             this._isFrameTaskRegistered = false;
         }
 

@@ -15,6 +15,7 @@ import { isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 import { MapDropData, MapDropSpawnRuntime, MapDropStageRuntime, MapDropWaveRuntime } from './mapDropData';
 import { DropItemInitData, getDropItemPoolKey } from '../../common/dropItem';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
+import type { BattleFrameScheduler } from '../battleFrameScheduler';
 const { ccclass } = _decorator;
 
 /** 激活中的单种地图掉落生成状态 */
@@ -110,6 +111,9 @@ export class MapDropSystems extends BaseWindow {
     /** 是否已经注册暂停事件 */
     private _isPauseListenerRegistered: boolean = false;
 
+    /** 注册时绑定的战斗分帧调度器 */
+    private _battleFrameScheduler: BattleFrameScheduler = null;
+
     /** 单帧单个掉落找点最大尝试次数 */
     private readonly _itemDropPositionTryCountPerFrame: number = 8;
 
@@ -139,7 +143,8 @@ export class MapDropSystems extends BaseWindow {
 
     public addListener(data?: unknown) {
         this.registerPauseListener();
-        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
+        this._battleFrameScheduler = app.combatData.battleFrameScheduler;
+        this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
         void this.initMapDropSystems(data);
     }
 
@@ -735,7 +740,9 @@ export class MapDropSystems extends BaseWindow {
     }
 
     protected onDestroy() {
-        app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
+        if (this._battleFrameScheduler !== null && this._battleFrameScheduler.isValid) {
+            this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
+        }
         if (this._isPauseListenerRegistered) {
             app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
             app.notification.off(AppEventType.GAME_START, this.onGameStart, this);

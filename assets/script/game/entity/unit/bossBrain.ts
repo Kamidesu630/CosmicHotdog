@@ -200,7 +200,11 @@ export class BossBrain extends EnemySkillBrainBase {
 
     protected onDestroy() {
         if (this._isFrameTaskRegistered) {
-            app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
+            /** 战斗结束时可能已销毁的分帧调度器 */
+            const battleFrameScheduler = app.combatData.battleFrameScheduler;
+            if (battleFrameScheduler !== null && battleFrameScheduler.isValid) {
+                battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
+            }
             this._isFrameTaskRegistered = false;
         }
         this._runtimeVersion += 1;

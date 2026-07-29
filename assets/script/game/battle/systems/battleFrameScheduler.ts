@@ -18,7 +18,7 @@ export enum BattleFrameTaskCategory {
     SKILL_LOGIC = 'skill_logic',
     /** 寻路与路径重规划 */
     PATHFINDING = 'pathfinding',
-    /** 弹道飞行与命中检测 */
+    /** 弹道命中检测 */
     PROJECTILE = 'projectile',
     /** 伤害飘字创建 */
     DAMAGE_NUMBER = 'damage_number',
@@ -95,6 +95,9 @@ export class BattleFrameScheduler extends Component {
             throw new Error(`[BattleFrameScheduler] 分帧任务注销失败，任务未注册: category=${category}`);
         }
         bucket.taskList.splice(taskIndex, 1);
+        if (taskIndex < bucket.cursor) {
+            bucket.cursor -= 1;
+        }
         if (bucket.cursor >= bucket.taskList.length) {
             bucket.cursor = 0;
         }

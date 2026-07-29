@@ -16,9 +16,6 @@ export class SnakeRuneBullet extends bulletBase {
     /** 当前世界坐标缓存 */
     private _worldPosition: Vec3 = new Vec3();
 
-    /** 上一帧世界坐标缓存 */
-    private _previousWorldPosition: Vec3 = new Vec3();
-
     /** 当前中心线方向缓存 */
     private _baseDirection: Vec3 = new Vec3();
 
@@ -44,11 +41,8 @@ export class SnakeRuneBullet extends bulletBase {
     /** 本次飞行总路程 */
     private _totalDistance: number = 0;
 
-    /** 本帧实际位移长度 */
-    private _frameMoveDistance: number = 0;
-
-    /** 本帧移动前的中心线累计距离 */
-    private _frameStartTravelDistance: number = 0;
+    /** 上次命中检测时的中心线累计距离 */
+    private _lastHitCheckTravelDistance: number = 0;
 
     /** 蛇形轨迹分段扫描起点缓存 */
     private _segmentStartWorldPosition: Vec3 = new Vec3();
@@ -61,6 +55,9 @@ export class SnakeRuneBullet extends bulletBase {
 
     /** 当前是否已经进入结束阶段 */
     private _isEnding: boolean = false;
+
+    /** 是否已抵达终点并等待命中检测 */
+    private _isWaitingFinishCheck: boolean = false;
 
     /** 弹丸所属阵营 */
     public campId: number = 0;
@@ -91,10 +88,10 @@ export class SnakeRuneBullet extends bulletBase {
     public addListener() {
         this._travelDistance = 0;
         this._totalDistance = 0;
-        this._frameMoveDistance = 0;
-        this._frameStartTravelDistance = 0;
+        this._lastHitCheckTravelDistance = 0;
         this._isFlying = false;
         this._isEnding = false;
+        this._isWaitingFinishCheck = false;
         this.campId = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
@@ -146,13 +143,12 @@ export class SnakeRuneBullet extends bulletBase {
         }
 
         this.node.getWorldPosition(this._startWorldPosition);
-        this._previousWorldPosition.set(this._startWorldPosition);
         this._worldPosition.set(this._startWorldPosition);
         this._travelDistance = 0;
-        this._frameMoveDistance = 0;
-        this._frameStartTravelDistance = 0;
+        this._lastHitCheckTravelDistance = 0;
         this._isEnding = false;
         this._isFlying = true;
+        this._isWaitingFinishCheck = false;
         this.campId = campId;
 
         Vec3.subtract(this._baseDirection, this.targetWorldPosition, this._startWorldPosition);
@@ -181,41 +177,53 @@ export class SnakeRuneBullet extends bulletBase {
         if (this.flyAnim !== null) {
             this.flyAnim.play();
         }
-        this.registerProjectileFrameTask();
+        this.registerProjectileFrameTask(this);
         this.refreshNodeAngle(0);
         this._syncBulletAnimationPauseState();
     }
 
-    /** 执行一次分帧蛇形弹道飞行与命中检测 */
-    public processFrameTask(dt: number) {
+    /** 每帧推进蛇形弹道视觉位置 */
+    protected update(dt: number) {
         if (this._isPaused) {
             return;
         }
         if (!this._isFlying) {
             return;
         }
-        if (this._isEnding) {
+        if (this._isEnding || this._isWaitingFinishCheck) {
             return;
         }
 
         this.moveSnake(dt);
-        this.checkHitOnFlight();
         this.checkArriveTarget();
+    }
+
+    /** 执行一次分帧蛇形轨迹命中检测 */
+    public processFrameTask(deltaTime: number) {
+        void deltaTime;
+        if (this._isPaused || !this._isFlying || this._isEnding) {
+            return;
+        }
+
+        this.checkHitOnFlight();
+        if (this._isEnding) {
+            return;
+        }
+        this._lastHitCheckTravelDistance = this._travelDistance;
+        if (this._isWaitingFinishCheck) {
+            this.explodeAtTargetPosition();
+        }
     }
 
     /** 按蛇形轨迹推进弹丸 */
     private moveSnake(dt: number) {
         const remainDistance = this._totalDistance - this._travelDistance;
         if (remainDistance <= 0) {
-            this._frameMoveDistance = 0;
             return;
         }
 
         const moveDistance = Math.min(this.flySpeed * dt, remainDistance);
-        this._frameStartTravelDistance = this._travelDistance;
         this._travelDistance += moveDistance;
-        this._frameMoveDistance = moveDistance;
-        this._previousWorldPosition.set(this._worldPosition);
 
         const progress = this._travelDistance / this._totalDistance;
         const lateralOffset = this.buildLateralOffset(progress);
@@ -230,19 +238,20 @@ export class SnakeRuneBullet extends bulletBase {
 
     /** 检查飞行途中是否命中 */
     private checkHitOnFlight() {
-        if (this._frameMoveDistance <= 0) {
+        const hitCheckMoveDistance = this._travelDistance - this._lastHitCheckTravelDistance;
+        if (hitCheckMoveDistance <= 0) {
             return;
         }
 
         const maxSegmentLength = Math.max(this.hitRadius, 1);
-        const progressDelta = this._frameMoveDistance / this._totalDistance;
+        const progressDelta = hitCheckMoveDistance / this._totalDistance;
         const lateralTravelDistance = progressDelta * this.snakeWaveCount * FULL_CIRCLE_RADIAN * this.snakeAmplitude;
-        const segmentCount = Math.max(1, Math.ceil((this._frameMoveDistance + lateralTravelDistance) / maxSegmentLength));
-        this._segmentStartWorldPosition.set(this._previousWorldPosition);
+        const segmentCount = Math.max(1, Math.ceil((hitCheckMoveDistance + lateralTravelDistance) / maxSegmentLength));
+        this.buildWorldPositionByTravelDistance(this._lastHitCheckTravelDistance, this._segmentStartWorldPosition);
 
         for (let segmentIndex = 1; segmentIndex <= segmentCount; segmentIndex++) {
-            const segmentTravelDistance = this._frameStartTravelDistance
-                + this._frameMoveDistance * segmentIndex / segmentCount;
+            const segmentTravelDistance = this._lastHitCheckTravelDistance
+                + hitCheckMoveDistance * segmentIndex / segmentCount;
             this.buildWorldPositionByTravelDistance(segmentTravelDistance, this._segmentEndWorldPosition);
             const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
                 this._segmentStartWorldPosition,
@@ -268,7 +277,8 @@ export class SnakeRuneBullet extends bulletBase {
         }
 
         this.node.setWorldPosition(this.targetWorldPosition);
-        this.explodeAtTargetPosition();
+        this._worldPosition.set(this.targetWorldPosition);
+        this._isWaitingFinishCheck = true;
     }
 
     /** 在实际命中位置爆炸 */
@@ -373,10 +383,10 @@ export class SnakeRuneBullet extends bulletBase {
 
         this._isEnding = true;
         this._isFlying = false;
+        this._isWaitingFinishCheck = false;
         this._travelDistance = 0;
         this._totalDistance = 0;
-        this._frameMoveDistance = 0;
-        this._frameStartTravelDistance = 0;
+        this._lastHitCheckTravelDistance = 0;
         this.campId = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;

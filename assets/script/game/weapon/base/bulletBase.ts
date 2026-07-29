@@ -6,7 +6,8 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import type { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
-import { BattleFrameTask, BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
+import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
+import type { BattleFrameScheduler, BattleFrameTask } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass, property } = _decorator;
 
@@ -19,7 +20,7 @@ export interface BulletDamageResult {
 }
 
 @ccclass('bulletBase')
-export abstract class bulletBase extends BaseWindow implements BattleFrameTask {
+export class bulletBase extends BaseWindow {
     /** 对象池键名 */
     public poolKey: string = '';
 
@@ -103,14 +104,15 @@ export abstract class bulletBase extends BaseWindow implements BattleFrameTask {
     private _isPauseListenerRegistered: boolean = false;
     /** 是否已注册为活跃弹道分帧任务 */
     private _isProjectileFrameTaskRegistered: boolean = false;
+    /** 当前注册到弹道分帧调度器的任务 */
+    private _projectileFrameTask: BattleFrameTask | null = null;
+    /** 注册时绑定的战斗分帧调度器 */
+    private _battleFrameScheduler: BattleFrameScheduler | null = null;
 
     public initUI(data?: unknown): void {
         super.initUI();
         this._registerPauseListener();
     }
-
-    /** 执行一次分帧弹道逻辑 */
-    public abstract processFrameTask(deltaTime: number): void;
 
     /**
      * 写入导弹目标数据
@@ -168,11 +170,13 @@ export abstract class bulletBase extends BaseWindow implements BattleFrameTask {
     }
 
     /** 将当前飞行弹道注册到分帧调度器 */
-    protected registerProjectileFrameTask() {
+    protected registerProjectileFrameTask(task: BattleFrameTask) {
         if (this._isProjectileFrameTaskRegistered) {
             throw new Error(`[bulletBase] 弹道分帧任务重复注册: node=${this.node.name}`);
         }
-        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.PROJECTILE, this);
+        this._battleFrameScheduler = app.combatData.battleFrameScheduler;
+        this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.PROJECTILE, task);
+        this._projectileFrameTask = task;
         this._isProjectileFrameTaskRegistered = true;
     }
 
@@ -181,7 +185,16 @@ export abstract class bulletBase extends BaseWindow implements BattleFrameTask {
         if (!this._isProjectileFrameTaskRegistered) {
             return;
         }
-        app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.PROJECTILE, this);
+        if (this._projectileFrameTask === null) {
+            throw new Error(`[bulletBase] 弹道分帧任务状态异常: node=${this.node.name}`);
+        }
+        if (this._battleFrameScheduler === null) {
+            throw new Error(`[bulletBase] 弹道分帧调度器未初始化: node=${this.node.name}`);
+        }
+        if (this._battleFrameScheduler.isValid) {
+            this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.PROJECTILE, this._projectileFrameTask);
+        }
+        this._projectileFrameTask = null;
         this._isProjectileFrameTaskRegistered = false;
     }
 
