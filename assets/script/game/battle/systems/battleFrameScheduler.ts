@@ -18,6 +18,8 @@ export enum BattleFrameTaskCategory {
     SKILL_LOGIC = 'skill_logic',
     /** 寻路与路径重规划 */
     PATHFINDING = 'pathfinding',
+    /** 弹道飞行与命中检测 */
+    PROJECTILE = 'projectile',
 }
 
 /** 可由战斗分帧调度器执行的任务 */
@@ -42,6 +44,8 @@ interface BattleFrameTaskBucket {
     cursor: number;
     /** 完成一轮任务需要分摊的帧数 */
     batchFrameCount: number;
+    /** 单帧最多执行的任务数量，0 表示不限制 */
+    maxProcessCountPerFrame: number;
 }
 
 /**
@@ -65,6 +69,7 @@ export class BattleFrameScheduler extends Component {
         this._createBucket(BattleFrameTaskCategory.POOL_WARMUP, 1);
         this._createBucket(BattleFrameTaskCategory.SKILL_LOGIC, 4);
         this._createBucket(BattleFrameTaskCategory.PATHFINDING, 4);
+        this._createBucket(BattleFrameTaskCategory.PROJECTILE, 1, 50);
     }
 
     /** 注册一个可分帧任务 */
@@ -101,14 +106,16 @@ export class BattleFrameScheduler extends Component {
         this._processBucket(BattleFrameTaskCategory.POOL_WARMUP);
         this._processBucket(BattleFrameTaskCategory.SKILL_LOGIC);
         this._processBucket(BattleFrameTaskCategory.PATHFINDING);
+        this._processBucket(BattleFrameTaskCategory.PROJECTILE);
     }
 
     /** 创建一个类别的任务桶 */
-    private _createBucket(category: BattleFrameTaskCategory, batchFrameCount: number) {
+    private _createBucket(category: BattleFrameTaskCategory, batchFrameCount: number, maxProcessCountPerFrame: number = 0) {
         this._bucketMap.set(category, {
             taskList: [],
             cursor: 0,
             batchFrameCount: batchFrameCount,
+            maxProcessCountPerFrame: maxProcessCountPerFrame,
         });
     }
 
@@ -129,19 +136,28 @@ export class BattleFrameScheduler extends Component {
             return;
         }
 
-        const processCount = Math.ceil(taskCount / bucket.batchFrameCount);
+        let processCount = Math.ceil(taskCount / bucket.batchFrameCount);
+        if (bucket.maxProcessCountPerFrame > 0) {
+            processCount = Math.min(processCount, bucket.maxProcessCountPerFrame);
+        }
+        /** 本帧已选定的任务快照，允许任务执行中安全注销自身 */
+        const selectedTaskRuntimeList: BattleFrameTaskRuntime[] = new Array<BattleFrameTaskRuntime>(processCount);
         let taskIndex = bucket.cursor;
         for (let i = 0; i < processCount; i++) {
-            const taskRuntime = bucket.taskList[taskIndex];
-            const taskDeltaTime = this._elapsedTime - taskRuntime.lastProcessTime;
-            taskRuntime.lastProcessTime = this._elapsedTime;
-            taskRuntime.task.processFrameTask(taskDeltaTime);
+            selectedTaskRuntimeList[i] = bucket.taskList[taskIndex];
             taskIndex += 1;
             if (taskIndex >= taskCount) {
                 taskIndex = 0;
             }
         }
         bucket.cursor = taskIndex;
+
+        for (let i = 0; i < selectedTaskRuntimeList.length; i++) {
+            const taskRuntime = selectedTaskRuntimeList[i];
+            const taskDeltaTime = this._elapsedTime - taskRuntime.lastProcessTime;
+            taskRuntime.lastProcessTime = this._elapsedTime;
+            taskRuntime.task.processFrameTask(taskDeltaTime);
+        }
     }
 
     /** 查找任务在类别桶中的下标 */

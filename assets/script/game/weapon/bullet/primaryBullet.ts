@@ -100,6 +100,7 @@ export class PrimaryBullet extends bulletBase {
         this._isFlying = true;
         this.campId = campId;
         this._applySkillHitProfileIfNeeded();
+        this.registerProjectileFrameTask();
         this.views['img'].active = true;
         if(this.flyAnim){
             this.flyAnim.play();
@@ -107,7 +108,8 @@ export class PrimaryBullet extends bulletBase {
         this._syncBulletAnimationPauseState();
     }
 
-    protected update(dt: number) {
+    /** 执行一次分帧弹道飞行与命中检测 */
+    public processFrameTask(dt: number) {
         if (this._isPaused) {
             return;
         }
@@ -268,6 +270,7 @@ export class PrimaryBullet extends bulletBase {
         this.explodeShakeAmplitudeY = 0;
         this.explodeShakeFrequency = 0;
         this.views['img'].active = false;
+        this.unregisterProjectileFrameTask();
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 

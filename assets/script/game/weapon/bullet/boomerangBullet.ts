@@ -148,6 +148,7 @@ export class BoomerangBullet extends bulletBase {
         this._returnHitUnitIdSet.clear();
         this._hasTriggeredFirstTargetHit = false;
         this.node.getWorldPosition(this._previousWorldPosition);
+        this.registerProjectileFrameTask();
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
         if (this.flyAnim) {
@@ -156,7 +157,8 @@ export class BoomerangBullet extends bulletBase {
         this._syncBulletAnimationPauseState();
     }
 
-    protected update(dt: number) {
+    /** 执行一次分帧回旋镖飞行与命中检测 */
+    public processFrameTask(dt: number) {
         if (this._isPaused) {
             return;
         }
@@ -373,6 +375,7 @@ export class BoomerangBullet extends bulletBase {
         this.onFirstTargetHit = null;
         this._hasTriggeredFirstTargetHit = false;
         this.views['img'].active = false;
+        this.unregisterProjectileFrameTask();
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 }

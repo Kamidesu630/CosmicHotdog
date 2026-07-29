@@ -181,11 +181,13 @@ export class SnakeRuneBullet extends bulletBase {
         if (this.flyAnim !== null) {
             this.flyAnim.play();
         }
+        this.registerProjectileFrameTask();
         this.refreshNodeAngle(0);
         this._syncBulletAnimationPauseState();
     }
 
-    protected update(dt: number) {
+    /** 执行一次分帧蛇形弹道飞行与命中检测 */
+    public processFrameTask(dt: number) {
         if (this._isPaused) {
             return;
         }
@@ -383,6 +385,7 @@ export class SnakeRuneBullet extends bulletBase {
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
         this.views['img'].active = false;
+        this.unregisterProjectileFrameTask();
         app.objectPoolManager.recycle(this.poolKey, this.node);
     }
 }

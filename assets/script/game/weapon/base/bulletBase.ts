@@ -6,6 +6,7 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import type { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
+import { BattleFrameTask, BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass, property } = _decorator;
 
@@ -18,7 +19,7 @@ export interface BulletDamageResult {
 }
 
 @ccclass('bulletBase')
-export class bulletBase extends BaseWindow {
+export abstract class bulletBase extends BaseWindow implements BattleFrameTask {
     /** 对象池键名 */
     public poolKey: string = '';
 
@@ -100,11 +101,16 @@ export class bulletBase extends BaseWindow {
 
     /** 是否已经注册暂停事件 */
     private _isPauseListenerRegistered: boolean = false;
+    /** 是否已注册为活跃弹道分帧任务 */
+    private _isProjectileFrameTaskRegistered: boolean = false;
 
     public initUI(data?: unknown): void {
         super.initUI();
         this._registerPauseListener();
     }
+
+    /** 执行一次分帧弹道逻辑 */
+    public abstract processFrameTask(deltaTime: number): void;
 
     /**
      * 写入导弹目标数据
@@ -159,6 +165,28 @@ export class bulletBase extends BaseWindow {
                 this.boomAnim.resume();
             }
         }
+    }
+
+    /** 将当前飞行弹道注册到分帧调度器 */
+    protected registerProjectileFrameTask() {
+        if (this._isProjectileFrameTaskRegistered) {
+            throw new Error(`[bulletBase] 弹道分帧任务重复注册: node=${this.node.name}`);
+        }
+        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.PROJECTILE, this);
+        this._isProjectileFrameTaskRegistered = true;
+    }
+
+    /** 将当前飞行弹道从分帧调度器注销 */
+    protected unregisterProjectileFrameTask() {
+        if (!this._isProjectileFrameTaskRegistered) {
+            return;
+        }
+        app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.PROJECTILE, this);
+        this._isProjectileFrameTaskRegistered = false;
+    }
+
+    protected onDestroy() {
+        this.unregisterProjectileFrameTask();
     }
 
     /** 判断当前目标是否仍可接受本次弹丸结算 */
