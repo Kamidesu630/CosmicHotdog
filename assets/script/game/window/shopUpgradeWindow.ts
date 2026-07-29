@@ -47,7 +47,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**返回界面*/
     public onClickHome() {
-        this.closeSelf();
+        this.node.destroy();
     }
 
     /**初始化购买列表*/

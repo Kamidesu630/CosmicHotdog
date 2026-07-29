@@ -23,11 +23,13 @@ export class StartWindow extends BaseWindow {
         this.views['gold'] = null;
 
         this.views['task'] = null;
-        this.views['role'] = null;
+        this.views['hero'] = null;
         this.views['stats'] = null;
         this.views['setting'] = null;
         this.views['mail'] = null;
         this.views['task'] = null;
+
+        this.views['windowRoot'] = null;
 
         this.views['but_cache'] = null;
     }
@@ -42,6 +44,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow);
         this.bindClickEvent(this.views['task'], this.openTaskWindow);
+        this.bindClickEvent(this.views['hero'], this.openHeroWindow);
         this.bindClickEvent(this.views['but_cache'], this.clearCacheAndRestartGame, true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
@@ -81,7 +84,7 @@ export class StartWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('stats')) {
             return;
         }
-        app.uiMgr.showWindow(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
+        app.uiMgr.showView(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,this.views['windowRoot']);
     }
 
     /**游戏启动销毁窗口*/
@@ -94,7 +97,15 @@ export class StartWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('task')) {
             return;
         }
-        app.uiMgr.showWindow(AppEventType.GAME_TASK_WINDOW);
+        app.uiMgr.showView(AppEventType.GAME_TASK_WINDOW,this.views['windowRoot']);
+    }
+
+    /**开启英雄系统窗口*/
+    public openHeroWindow() {
+        if (!this.consumeOpenActionClick('hero')) {
+            return;
+        }
+        app.uiMgr.showView(AppEventType.GAME_HERO_WINDOW,this.views['windowRoot']);
     }
 
     /**清理用户缓存*/

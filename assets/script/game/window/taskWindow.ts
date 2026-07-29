@@ -40,7 +40,7 @@ export class TaskWindow extends BaseWindow {
 
     /**点击关闭窗口*/
     private onClickHome() {
-        this.closeSelf();
+        this.node.destroy();
     }
 
     /**缓存任务滚动节点*/

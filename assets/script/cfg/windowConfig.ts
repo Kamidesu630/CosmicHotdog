@@ -5,6 +5,7 @@ import { EntrySelectWindow } from "../game/battle/ui/EntrySelect/entrySelectWind
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { BattlePrepWindow } from "../game/window/battlePrepWindow";
 import { GmWindow } from "../game/window/gmWindow";
+import { HeroWindow } from "../game/window/heroWindow";
 import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
 import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
@@ -168,6 +169,14 @@ export class WindowConfig {
             prefabPath:"prefab/window/taskWindow",
             bundleName:"taskWindow",
             script:TaskWindow,
+            isPopUpAnim:true,
+        })
+        // 角色界面
+        this.addConfig({
+            eventName:AppEventType.GAME_HERO_WINDOW,
+            prefabPath:"prefab/window/heroWindow",
+            bundleName:"heroWindow",
+            script:HeroWindow,
             isPopUpAnim:true,
         })
 
