@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Node } from 'cc';
+import { _decorator, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -31,6 +31,8 @@ export class BattlePrepWindow extends BaseWindow {
         this.views['btnReady'] = null;
         this.views['btnBack'] = null;
         this.views['sceleLevel'] = null;
+        this.views['change'] = null;
+        this.views['role'] = null;
 
     }
 
@@ -38,11 +40,14 @@ export class BattlePrepWindow extends BaseWindow {
         super.initUI();
         this.initLevelList();
         this.addListener();
+        void this.updateHeroHeadIcon();
     }
 
     public addListener() {
         this.bindClickEvent(this.views["btnBack"],this.onClickHome);
         this.bindClickEvent(this.views["btnReady"],this.startGame);
+        this.bindClickEvent(this.views['change'], this.onClickChange);
+        app.notification.on(AppEventType.GAME_START_TAB_WINDOW_CLOSE, this.onTabWindowClosed, this);
     }
 
     /** 初始化难度列表 */
@@ -127,6 +132,43 @@ export class BattlePrepWindow extends BaseWindow {
             return;
         }
         this.closeSelf();
+    }
+
+    /** 打开角色选择界面 */
+    private onClickChange() {
+        if (!this.consumeOpenActionClick('change')) {
+            return;
+        }
+        void app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW, { source: 'battlePrep' });
+    }
+
+    /** 角色选择界面关闭后刷新头像 */
+    private onTabWindowClosed(tabName: string) {
+        if (tabName !== 'hero') {
+            return;
+        }
+        void this.updateHeroHeadIcon();
+    }
+
+    /** 加载当前使用英雄头像 */
+    private async updateHeroHeadIcon() {
+        await app.heroRuntimeData.ensureInitialized();
+        /** 当前使用英雄编号 */
+        const currentHeroId = app.userModel.useHeroId;
+        /** 当前使用英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(currentHeroId);
+        /** 英雄头像资源 */
+        const heroHeadIconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            `${heroRuntime.headIconPath}/spriteFrame`,
+            SpriteFrame,
+            'common',
+        );
+        if (!this.isValid) {
+            return;
+        }
+        /** 英雄头像组件 */
+        const heroHeadIcon = this.views['role'].getComponent(Sprite);
+        heroHeadIcon.spriteFrame = heroHeadIconSpriteFrame;
     }
 
     /**启动游戏*/
