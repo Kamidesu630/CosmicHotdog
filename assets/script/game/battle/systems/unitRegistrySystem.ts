@@ -97,6 +97,8 @@ export interface BattleUnitRuntime {
     targetSpatialCellX: number;
     /** 索敌锚点空间哈希所在行 */
     targetSpatialCellY: number;
+    /** 受击区域的最大世界延伸半径 */
+    targetSpatialRadius: number;
 }
 
 /**
@@ -135,6 +137,15 @@ export class UnitRegistrySystem extends BaseWindow {
 
     /** 索敌锚点世界坐标复用缓存 */
     private _targetSpatialWorldPosition: Vec3 = new Vec3();
+
+    /** 受击区域缩放复用缓存 */
+    private _targetSpatialScale: Vec3 = new Vec3();
+
+    /** 受击区域世界坐标复用缓存 */
+    private _targetHitAreaWorldPosition: Vec3 = new Vec3();
+
+    /** 当前战斗内受击区域最大世界延伸半径 */
+    private _maxTargetSpatialRadius: number = 0;
 
     public initUI(data?: any) {
         super.initUI(data);
@@ -187,6 +198,7 @@ export class UnitRegistrySystem extends BaseWindow {
             spatialCellY: Number.MIN_SAFE_INTEGER,
             targetSpatialCellX: Number.MIN_SAFE_INTEGER,
             targetSpatialCellY: Number.MIN_SAFE_INTEGER,
+            targetSpatialRadius: 0,
         };
 
         const hitAreaRuntime = this._resolveUnitHitArea(node, unitType, controller);
@@ -391,14 +403,35 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param radius 查询半径
      */
     public getUnitsNearTargetWorldPosition(centerWorldPosition: Vec3, radius: number) {
+        return this.getUnitsNearTargetWorldBounds(
+            centerWorldPosition.x - radius,
+            centerWorldPosition.y - radius,
+            centerWorldPosition.x + radius,
+            centerWorldPosition.y + radius,
+        );
+    }
+
+    /**
+     * 获取指定世界矩形范围附近的受击锚点单位
+     * 查询边界会自动扩展当前最大受击区域尺寸，避免粗筛漏掉边缘相交目标。
+     * @param minX 查询矩形最小横坐标
+     * @param minY 查询矩形最小纵坐标
+     * @param maxX 查询矩形最大横坐标
+     * @param maxY 查询矩形最大纵坐标
+     */
+    public getUnitsNearTargetWorldBounds(minX: number, minY: number, maxX: number, maxY: number) {
+        const expandedMinX = minX - this._maxTargetSpatialRadius;
+        const expandedMinY = minY - this._maxTargetSpatialRadius;
+        const expandedMaxX = maxX + this._maxTargetSpatialRadius;
+        const expandedMaxY = maxY + this._maxTargetSpatialRadius;
         /** 查询覆盖的最小列 */
-        const minCellX = Math.floor((centerWorldPosition.x - radius) / this._spatialCellSize);
+        const minCellX = Math.floor(expandedMinX / this._spatialCellSize);
         /** 查询覆盖的最大列 */
-        const maxCellX = Math.floor((centerWorldPosition.x + radius) / this._spatialCellSize);
+        const maxCellX = Math.floor(expandedMaxX / this._spatialCellSize);
         /** 查询覆盖的最小行 */
-        const minCellY = Math.floor((centerWorldPosition.y - radius) / this._spatialCellSize);
+        const minCellY = Math.floor(expandedMinY / this._spatialCellSize);
         /** 查询覆盖的最大行 */
-        const maxCellY = Math.floor((centerWorldPosition.y + radius) / this._spatialCellSize);
+        const maxCellY = Math.floor(expandedMaxY / this._spatialCellSize);
         /** 附近受击锚点单位列表 */
         const result: BattleUnitRuntime[] = [];
 
@@ -585,15 +618,20 @@ export class UnitRegistrySystem extends BaseWindow {
         hitResult: BulletSegmentHitResult,
     ) {
         const targetPosition = new Vec3();
-        const targetScale = new Vec3();
+        const targetScale = this._targetSpatialScale;
         let firstRuntime: BattleUnitRuntime = null;
         let firstProgress = Number.MAX_VALUE;
 
         hitResult.runtime = null;
         hitResult.progress = 0;
 
-        const runtimeIterator = this._unitMap.values();
-        for (const targetRuntime of runtimeIterator) {
+        const nearbyUnitList = this.getUnitsNearTargetWorldBounds(
+            Math.min(startWorldPosition.x, endWorldPosition.x) - hitRadius,
+            Math.min(startWorldPosition.y, endWorldPosition.y) - hitRadius,
+            Math.max(startWorldPosition.x, endWorldPosition.x) + hitRadius,
+            Math.max(startWorldPosition.y, endWorldPosition.y) + hitRadius,
+        );
+        for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;
             }
@@ -652,8 +690,13 @@ export class UnitRegistrySystem extends BaseWindow {
         const targetScale = new Vec3();
         const result: BattleUnitRuntime[] = [];
 
-        const runtimeIterator = this._unitMap.values();
-        for (const targetRuntime of runtimeIterator) {
+        const nearbyUnitList = this.getUnitsNearTargetWorldBounds(
+            Math.min(startWorldPosition.x, endWorldPosition.x) - hitRadius,
+            Math.min(startWorldPosition.y, endWorldPosition.y) - hitRadius,
+            Math.max(startWorldPosition.x, endWorldPosition.x) + hitRadius,
+            Math.max(startWorldPosition.y, endWorldPosition.y) + hitRadius,
+        );
+        for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;
             }
@@ -700,8 +743,8 @@ export class UnitRegistrySystem extends BaseWindow {
         const targetScale = new Vec3();
         const result: BattleUnitRuntime[] = [];
 
-        const runtimeIterator = this._unitMap.values();
-        for (const targetRuntime of runtimeIterator) {
+        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(centerWorldPosition, hitRadius);
+        for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;
             }
@@ -774,8 +817,17 @@ export class UnitRegistrySystem extends BaseWindow {
         const halfWidth = hitWidth * 0.5;
         const rightDirection = new Vec3(-forwardDirection.y, forwardDirection.x, 0);
 
-        const runtimeIterator = this._unitMap.values();
-        for (const targetRuntime of runtimeIterator) {
+        const endWorldPositionX = centerWorldPosition.x + forwardDirection.x * hitLength;
+        const endWorldPositionY = centerWorldPosition.y + forwardDirection.y * hitLength;
+        const lateralOffsetX = rightDirection.x * halfWidth;
+        const lateralOffsetY = rightDirection.y * halfWidth;
+        const nearbyUnitList = this.getUnitsNearTargetWorldBounds(
+            Math.min(centerWorldPosition.x + lateralOffsetX, centerWorldPosition.x - lateralOffsetX, endWorldPositionX + lateralOffsetX, endWorldPositionX - lateralOffsetX),
+            Math.min(centerWorldPosition.y + lateralOffsetY, centerWorldPosition.y - lateralOffsetY, endWorldPositionY + lateralOffsetY, endWorldPositionY - lateralOffsetY),
+            Math.max(centerWorldPosition.x + lateralOffsetX, centerWorldPosition.x - lateralOffsetX, endWorldPositionX + lateralOffsetX, endWorldPositionX - lateralOffsetX),
+            Math.max(centerWorldPosition.y + lateralOffsetY, centerWorldPosition.y - lateralOffsetY, endWorldPositionY + lateralOffsetY, endWorldPositionY - lateralOffsetY),
+        );
+        for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;
             }
@@ -827,6 +879,9 @@ export class UnitRegistrySystem extends BaseWindow {
         this._unitMap.clear();
         this._nodeUnitIdMap.clear();
         this._unitHitShapeMap.clear();
+        this._spatialBucketMap.clear();
+        this._targetSpatialBucketMap.clear();
+        this._maxTargetSpatialRadius = 0;
 
         const typeBuckets = this._unitTypeMap.values();
         for (const bucket of typeBuckets) {
@@ -1247,6 +1302,7 @@ export class UnitRegistrySystem extends BaseWindow {
         } else {
             targetPosition.set(fallbackWorldPosition);
         }
+        this._updateRuntimeTargetSpatialRadius(runtime, targetPosition);
 
         /** 目标空间列 */
         const cellX = Math.floor(targetPosition.x / this._spatialCellSize);
@@ -1287,6 +1343,37 @@ export class UnitRegistrySystem extends BaseWindow {
         }
         runtime.targetSpatialCellX = Number.MIN_SAFE_INTEGER;
         runtime.targetSpatialCellY = Number.MIN_SAFE_INTEGER;
+    }
+
+    /** 更新单位受击区域的世界延伸半径，用于扩大空间粗筛边界 */
+    private _updateRuntimeTargetSpatialRadius(runtime: BattleUnitRuntime, targetAnchorWorldPosition: Vec3) {
+        const hitShape = runtime.hitShape;
+        if (hitShape === null) {
+            runtime.targetSpatialRadius = 0;
+            return;
+        }
+
+        const targetScale = this._targetSpatialScale;
+        runtime.hitAreaNode.getWorldScale(targetScale);
+        const hitAreaWorldPosition = runtime.hitAreaNode.getWorldPosition(this._targetHitAreaWorldPosition);
+        const hitAreaOffsetX = hitAreaWorldPosition.x - targetAnchorWorldPosition.x;
+        const hitAreaOffsetY = hitAreaWorldPosition.y - targetAnchorWorldPosition.y;
+        const offsetRadius = Math.sqrt(
+            (hitAreaOffsetX + hitShape.offsetX * targetScale.x) * (hitAreaOffsetX + hitShape.offsetX * targetScale.x)
+            + (hitAreaOffsetY + hitShape.offsetY * targetScale.y) * (hitAreaOffsetY + hitShape.offsetY * targetScale.y),
+        );
+        let shapeRadius: number;
+        if (hitShape.type === BattleUnitHitShapeType.CIRCLE) {
+            shapeRadius = hitShape.radius * Math.max(Math.abs(targetScale.x), Math.abs(targetScale.y));
+        } else {
+            const halfWidth = hitShape.width * targetScale.x * 0.5;
+            const halfHeight = hitShape.height * targetScale.y * 0.5;
+            shapeRadius = Math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight);
+        }
+        runtime.targetSpatialRadius = offsetRadius + shapeRadius;
+        if (runtime.targetSpatialRadius > this._maxTargetSpatialRadius) {
+            this._maxTargetSpatialRadius = runtime.targetSpatialRadius;
+        }
     }
 
     /** 生成空间哈希桶键 */

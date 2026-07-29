@@ -458,8 +458,11 @@ export class OrbitSword extends BaseAutoSkillConfig {
 
     /** 查找当前剑判定范围内全部敌人 */
     private findEnemyListInSwordRange(campId: number, swordWorldPosition: Vec3) {
-        /** 全部单位列表 */
-        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
+        /** 剑周围候选单位列表 */
+        const unitList = app.combatData.unitRegistrySystem.getUnitsNearTargetWorldPosition(
+            swordWorldPosition,
+            ORBIT_SWORD_HIT_RADIUS,
+        );
         /** 当前命中目标列表 */
         const targetRuntimeList = this._targetRuntimeList;
         targetRuntimeList.length = 0;

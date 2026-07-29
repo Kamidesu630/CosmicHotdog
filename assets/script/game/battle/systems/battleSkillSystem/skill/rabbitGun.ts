@@ -533,8 +533,11 @@ export class RabbitGun extends BaseAutoSkillConfig {
 
         /** 当前目标节点列表 */
         const targetNodeList: Node[] = [];
-        /** 当前全部单位列表 */
-        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
+        /** 当前扇形范围候选单位列表 */
+        const unitList = app.combatData.unitRegistrySystem.getUnitsNearTargetWorldPosition(
+            castResult.centerWorldPosition,
+            hitRadius,
+        );
         for (let i = 0; i < unitList.length; i++) {
             /** 当前候选单位 */
             const unitRuntime = unitList[i];

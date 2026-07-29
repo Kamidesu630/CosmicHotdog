@@ -448,8 +448,11 @@ export class ChainLightning extends BaseAutoSkillConfig {
         jumpRadius: number,
         hitUnitIdSet: Set<number>,
     ) {
-        /** 全部单位列表 */
-        const unitList = app.combatData.unitRegistrySystem.getAllUnits();
+        /** 跳跃范围内候选单位列表 */
+        const unitList = app.combatData.unitRegistrySystem.getUnitsNearTargetWorldPosition(
+            centerWorldPosition,
+            jumpRadius,
+        );
         /** 当前最近目标 */
         let nearestTargetNode: Node | null = null;
         /** 当前最近距离 */
