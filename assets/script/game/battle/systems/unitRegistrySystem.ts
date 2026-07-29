@@ -89,6 +89,14 @@ export interface BattleUnitRuntime {
     worldPosition: Vec3;
     /** 是否启用世界坐标缓存 */
     useWorldPositionCache: boolean;
+    /** 空间哈希所在列 */
+    spatialCellX: number;
+    /** 空间哈希所在行 */
+    spatialCellY: number;
+    /** 索敌锚点空间哈希所在列 */
+    targetSpatialCellX: number;
+    /** 索敌锚点空间哈希所在行 */
+    targetSpatialCellY: number;
 }
 
 /**
@@ -115,6 +123,18 @@ export class UnitRegistrySystem extends BaseWindow {
 
     /** 按单位配置键缓存的受击区域模板 */
     private _unitHitShapeMap: Map<string, BattleUnitHitShape> = new Map();
+
+    /** 空间哈希单格边长 */
+    private readonly _spatialCellSize: number = 320;
+
+    /** 空间哈希桶：格子键到单位表 */
+    private _spatialBucketMap: Map<string, Map<number, BattleUnitRuntime>> = new Map();
+
+    /** 索敌锚点空间哈希桶：格子键到单位表 */
+    private _targetSpatialBucketMap: Map<string, Map<number, BattleUnitRuntime>> = new Map();
+
+    /** 索敌锚点世界坐标复用缓存 */
+    private _targetSpatialWorldPosition: Vec3 = new Vec3();
 
     public initUI(data?: any) {
         super.initUI(data);
@@ -163,6 +183,10 @@ export class UnitRegistrySystem extends BaseWindow {
             hitAreaNode: null,
             worldPosition: null,
             useWorldPositionCache: false,
+            spatialCellX: Number.MIN_SAFE_INTEGER,
+            spatialCellY: Number.MIN_SAFE_INTEGER,
+            targetSpatialCellX: Number.MIN_SAFE_INTEGER,
+            targetSpatialCellY: Number.MIN_SAFE_INTEGER,
         };
 
         const hitAreaRuntime = this._resolveUnitHitArea(node, unitType, controller);
@@ -174,6 +198,10 @@ export class UnitRegistrySystem extends BaseWindow {
         this._unitMap.set(unitId, runtime);
         this._nodeUnitIdMap.set(nodeUuid, unitId);
         this._getTypeBucket(unitType).set(unitId, runtime);
+        /** 单位初始世界坐标 */
+        const initialWorldPosition = node.getWorldPosition();
+        this._updateRuntimeSpatialBucket(runtime, initialWorldPosition);
+        this._updateRuntimeTargetSpatialBucket(runtime, initialWorldPosition);
         return runtime;
     }
 
@@ -190,6 +218,8 @@ export class UnitRegistrySystem extends BaseWindow {
         this._unitMap.delete(unitId);
         this._nodeUnitIdMap.delete(runtime.node.uuid);
         this._getTypeBucket(runtime.unitType).delete(unitId);
+        this._removeRuntimeFromSpatialBucket(runtime);
+        this._removeRuntimeFromTargetSpatialBucket(runtime);
     }
 
     /**
@@ -255,6 +285,8 @@ export class UnitRegistrySystem extends BaseWindow {
         }
         runtime.worldPosition.set(worldPosition);
         runtime.useWorldPositionCache = true;
+        this._updateRuntimeSpatialBucket(runtime, worldPosition);
+        this._updateRuntimeTargetSpatialBucket(runtime, worldPosition);
     }
 
     /**
@@ -273,6 +305,8 @@ export class UnitRegistrySystem extends BaseWindow {
         }
         runtime.worldPosition.set(worldPosition);
         runtime.useWorldPositionCache = true;
+        this._updateRuntimeSpatialBucket(runtime, worldPosition);
+        this._updateRuntimeTargetSpatialBucket(runtime, worldPosition);
     }
 
     /**
@@ -313,6 +347,79 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
+     * 获取指定圆形范围内的同类型单位
+     * 返回结果按单位注册顺序排列，保证避让上限触发顺序与原全量遍历一致。
+     * @param centerWorldPosition 查询中心世界坐标
+     * @param radius 查询半径
+     * @param unitType 单位类型
+     */
+    public getUnitsByTypeNearWorldPosition(centerWorldPosition: Vec3, radius: number, unitType: BattleUnitType) {
+        /** 查询覆盖的最小列 */
+        const minCellX = Math.floor((centerWorldPosition.x - radius) / this._spatialCellSize);
+        /** 查询覆盖的最大列 */
+        const maxCellX = Math.floor((centerWorldPosition.x + radius) / this._spatialCellSize);
+        /** 查询覆盖的最小行 */
+        const minCellY = Math.floor((centerWorldPosition.y - radius) / this._spatialCellSize);
+        /** 查询覆盖的最大行 */
+        const maxCellY = Math.floor((centerWorldPosition.y + radius) / this._spatialCellSize);
+        /** 附近同类型单位列表 */
+        const result: BattleUnitRuntime[] = [];
+
+        for (let cellY = minCellY; cellY <= maxCellY; cellY++) {
+            for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
+                /** 当前空间桶 */
+                const bucket = this._spatialBucketMap.get(this._getSpatialCellKey(cellX, cellY));
+                if (bucket === undefined) {
+                    continue;
+                }
+                for (const runtime of bucket.values()) {
+                    if (runtime.unitType === unitType) {
+                        result.push(runtime);
+                    }
+                }
+            }
+        }
+
+        result.sort((left, right) => left.unitId - right.unitId);
+        return result;
+    }
+
+    /**
+     * 获取指定圆形范围内的受击锚点单位
+     * 返回结果按单位注册顺序排列，保证同距离目标的原有选择顺序不变。
+     * @param centerWorldPosition 查询中心世界坐标
+     * @param radius 查询半径
+     */
+    public getUnitsNearTargetWorldPosition(centerWorldPosition: Vec3, radius: number) {
+        /** 查询覆盖的最小列 */
+        const minCellX = Math.floor((centerWorldPosition.x - radius) / this._spatialCellSize);
+        /** 查询覆盖的最大列 */
+        const maxCellX = Math.floor((centerWorldPosition.x + radius) / this._spatialCellSize);
+        /** 查询覆盖的最小行 */
+        const minCellY = Math.floor((centerWorldPosition.y - radius) / this._spatialCellSize);
+        /** 查询覆盖的最大行 */
+        const maxCellY = Math.floor((centerWorldPosition.y + radius) / this._spatialCellSize);
+        /** 附近受击锚点单位列表 */
+        const result: BattleUnitRuntime[] = [];
+
+        for (let cellY = minCellY; cellY <= maxCellY; cellY++) {
+            for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
+                /** 当前受击锚点空间桶 */
+                const bucket = this._targetSpatialBucketMap.get(this._getSpatialCellKey(cellX, cellY));
+                if (bucket === undefined) {
+                    continue;
+                }
+                for (const runtime of bucket.values()) {
+                    result.push(runtime);
+                }
+            }
+        }
+
+        result.sort((left, right) => left.unitId - right.unitId);
+        return result;
+    }
+
+    /**
      * 获取当前全部单位
      * 返回新数组，避免外部直接改内部索引
      */
@@ -342,8 +449,8 @@ export class UnitRegistrySystem extends BaseWindow {
         let nearestNode: Node = null;
         let nearestDistance = maxDistance;
 
-        const runtimeIterator = this._unitMap.values();
-        for (const targetRuntime of runtimeIterator) {
+        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(selfPosition, maxDistance);
+        for (const targetRuntime of nearbyUnitList) {
             if (targetRuntime.node === node) {
                 continue;
             }
@@ -389,8 +496,8 @@ export class UnitRegistrySystem extends BaseWindow {
         let nearestNode: Node = null;
         let nearestDistance = maxDistance;
 
-        const runtimeIterator = this._unitMap.values();
-        for (const targetRuntime of runtimeIterator) {
+        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(centerWorldPosition, maxDistance);
+        for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;
             }
@@ -431,8 +538,8 @@ export class UnitRegistrySystem extends BaseWindow {
         const bulletPosition = bulletNode.getWorldPosition();
         const targetPosition = new Vec3();
 
-        const runtimeIterator = this._unitMap.values();
-        for (const targetRuntime of runtimeIterator) {
+        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(bulletPosition, hitRadius);
+        for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;
             }
@@ -1087,6 +1194,104 @@ export class UnitRegistrySystem extends BaseWindow {
         }
 
         return progress;
+    }
+
+    /** 按世界坐标更新单位所在的空间哈希桶，仅跨格时调整桶成员 */
+    private _updateRuntimeSpatialBucket(runtime: BattleUnitRuntime, worldPosition: Vec3) {
+        /** 目标空间列 */
+        const cellX = Math.floor(worldPosition.x / this._spatialCellSize);
+        /** 目标空间行 */
+        const cellY = Math.floor(worldPosition.y / this._spatialCellSize);
+        if (runtime.spatialCellX === cellX && runtime.spatialCellY === cellY) {
+            return;
+        }
+
+        this._removeRuntimeFromSpatialBucket(runtime);
+        /** 目标空间桶键 */
+        const cellKey = this._getSpatialCellKey(cellX, cellY);
+        let bucket = this._spatialBucketMap.get(cellKey);
+        if (bucket === undefined) {
+            bucket = new Map<number, BattleUnitRuntime>();
+            this._spatialBucketMap.set(cellKey, bucket);
+        }
+        bucket.set(runtime.unitId, runtime);
+        runtime.spatialCellX = cellX;
+        runtime.spatialCellY = cellY;
+    }
+
+    /** 将单位从当前空间哈希桶中移除 */
+    private _removeRuntimeFromSpatialBucket(runtime: BattleUnitRuntime) {
+        if (runtime.spatialCellX === Number.MIN_SAFE_INTEGER) {
+            return;
+        }
+
+        /** 当前空间桶键 */
+        const cellKey = this._getSpatialCellKey(runtime.spatialCellX, runtime.spatialCellY);
+        const bucket = this._spatialBucketMap.get(cellKey);
+        if (bucket === undefined) {
+            throw new Error(`[UnitRegistrySystem] 空间哈希桶缺失: cell=(${runtime.spatialCellX}, ${runtime.spatialCellY})`);
+        }
+        bucket.delete(runtime.unitId);
+        if (bucket.size === 0) {
+            this._spatialBucketMap.delete(cellKey);
+        }
+        runtime.spatialCellX = Number.MIN_SAFE_INTEGER;
+        runtime.spatialCellY = Number.MIN_SAFE_INTEGER;
+    }
+
+    /** 按受击锚点坐标更新单位所在的目标空间哈希桶 */
+    private _updateRuntimeTargetSpatialBucket(runtime: BattleUnitRuntime, fallbackWorldPosition: Vec3) {
+        const targetPosition = this._targetSpatialWorldPosition;
+        if (runtime.body) {
+            runtime.body.getWorldPosition(targetPosition);
+        } else {
+            targetPosition.set(fallbackWorldPosition);
+        }
+
+        /** 目标空间列 */
+        const cellX = Math.floor(targetPosition.x / this._spatialCellSize);
+        /** 目标空间行 */
+        const cellY = Math.floor(targetPosition.y / this._spatialCellSize);
+        if (runtime.targetSpatialCellX === cellX && runtime.targetSpatialCellY === cellY) {
+            return;
+        }
+
+        this._removeRuntimeFromTargetSpatialBucket(runtime);
+        /** 目标空间桶键 */
+        const cellKey = this._getSpatialCellKey(cellX, cellY);
+        let bucket = this._targetSpatialBucketMap.get(cellKey);
+        if (bucket === undefined) {
+            bucket = new Map<number, BattleUnitRuntime>();
+            this._targetSpatialBucketMap.set(cellKey, bucket);
+        }
+        bucket.set(runtime.unitId, runtime);
+        runtime.targetSpatialCellX = cellX;
+        runtime.targetSpatialCellY = cellY;
+    }
+
+    /** 将单位从当前目标空间哈希桶中移除 */
+    private _removeRuntimeFromTargetSpatialBucket(runtime: BattleUnitRuntime) {
+        if (runtime.targetSpatialCellX === Number.MIN_SAFE_INTEGER) {
+            return;
+        }
+
+        /** 当前目标空间桶键 */
+        const cellKey = this._getSpatialCellKey(runtime.targetSpatialCellX, runtime.targetSpatialCellY);
+        const bucket = this._targetSpatialBucketMap.get(cellKey);
+        if (bucket === undefined) {
+            throw new Error(`[UnitRegistrySystem] 目标空间哈希桶缺失: cell=(${runtime.targetSpatialCellX}, ${runtime.targetSpatialCellY})`);
+        }
+        bucket.delete(runtime.unitId);
+        if (bucket.size === 0) {
+            this._targetSpatialBucketMap.delete(cellKey);
+        }
+        runtime.targetSpatialCellX = Number.MIN_SAFE_INTEGER;
+        runtime.targetSpatialCellY = Number.MIN_SAFE_INTEGER;
+    }
+
+    /** 生成空间哈希桶键 */
+    private _getSpatialCellKey(cellX: number, cellY: number) {
+        return `${cellX}:${cellY}`;
     }
 
     /**

@@ -501,7 +501,11 @@ export class UnitMove extends BaseWindow {
             throw new Error('[UnitMove] 当前单位未注册到单位系统，无法执行邻居避让');
         }
 
-        const sameTypeUnits = app.combatData.unitRegistrySystem.getUnitsByType(selfRuntime.unitType) as BattleUnitRuntime[];
+        const sameTypeUnits = app.combatData.unitRegistrySystem.getUnitsByTypeNearWorldPosition(
+            this._worldPosition,
+            queryRadius,
+            selfRuntime.unitType,
+        ) as BattleUnitRuntime[];
         let neighborCount = 0;
         for (const runtime of sameTypeUnits) {
             if (runtime.node === this.node) {
