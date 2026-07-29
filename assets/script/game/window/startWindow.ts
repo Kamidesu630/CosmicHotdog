@@ -38,10 +38,10 @@ export class StartWindow extends BaseWindow {
     }
     
     public addListener(data?:any){
-        this.bindClickEvent(this.views['setting'].getChildByName('btn'), this.onClickSetting,true);
+        this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
-        this.bindClickEvent(this.views['stats'].getChildByName('btn'), this.openShopAttributeWindow);
-        this.bindClickEvent(this.views['task'].getChildByName('btn'), this.openTaskWindow);
+        this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow);
+        this.bindClickEvent(this.views['task'], this.openTaskWindow);
         this.bindClickEvent(this.views['but_cache'], this.clearCacheAndRestartGame, true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);

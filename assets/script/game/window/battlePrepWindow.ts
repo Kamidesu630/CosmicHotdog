@@ -41,8 +41,8 @@ export class BattlePrepWindow extends BaseWindow {
     }
 
     public addListener() {
-        this.bindClickEvent(this.views["btnBack"].getChildByName('btn'),this.onClickHome);
-        this.bindClickEvent(this.views["btnReady"].getChildByName('btn'),this.startGame);
+        this.bindClickEvent(this.views["btnBack"],this.onClickHome);
+        this.bindClickEvent(this.views["btnReady"],this.startGame);
     }
 
     /** 初始化难度列表 */
