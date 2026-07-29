@@ -2,7 +2,6 @@ import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
-import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass } = _decorator;
 
@@ -27,7 +26,7 @@ export class EnemyBrain extends UnitBrainBase {
     private _attackTimer: number = 0;
     /** 目标世界坐标复用缓存 */
     private _attackTargetWorldPosition: Vec3 = new Vec3();
-    /** 是否已注册到战斗分帧调度器 */
+    /** 是否已注册到普通怪 AI 调度器 */
     private _isFrameTaskRegistered: boolean = false;
 
     /**
@@ -45,7 +44,7 @@ export class EnemyBrain extends UnitBrainBase {
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
         if (!this._isFrameTaskRegistered) {
-            app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.ENEMY_AI, this);
+            app.combatData.enemyAiScheduler.registerEnemyBrain(this);
             this._isFrameTaskRegistered = true;
         }
     }
@@ -101,10 +100,10 @@ export class EnemyBrain extends UnitBrainBase {
 
     protected onDestroy() {
         if (this._isFrameTaskRegistered) {
-            /** 战斗结束时可能已销毁的分帧调度器 */
-            const battleFrameScheduler = app.combatData.battleFrameScheduler;
-            if (battleFrameScheduler !== null && battleFrameScheduler.isValid) {
-                battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ENEMY_AI, this);
+            /** 战斗结束时可能已销毁的普通怪 AI 调度器 */
+            const enemyAiScheduler = app.combatData.enemyAiScheduler;
+            if (enemyAiScheduler !== null && enemyAiScheduler.isValid) {
+                enemyAiScheduler.unregisterEnemyBrain(this);
             }
             this._isFrameTaskRegistered = false;
         }

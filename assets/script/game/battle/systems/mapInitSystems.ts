@@ -19,6 +19,7 @@ import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseSystem } from './battlePauseSystem';
 import { BattleTimeSystem } from './battleTimeSystem';
 import { BattleFrameScheduler } from './battleFrameScheduler';
+import { EnemyAiScheduler } from './enemyAiScheduler';
 import { DamageNumberSystem } from './damageNumberSystem';
 import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, getDropItemPoolKey } from '../common/dropItem';
 const { ccclass } = _decorator;
@@ -109,6 +110,7 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleStatusVfxSystem();
         this.initBattleItemSystem();
         this.initBattleFrameScheduler();
+        this.initEnemyAiScheduler();
         this.initDamageNumberSystem();
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems();
@@ -799,6 +801,12 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(BattleFrameScheduler);
         app.combatData.battleFrameScheduler = script;
         app.objectPoolManager.bindBattleFrameScheduler(script);
+    }
+
+    /** 初始化普通怪距离分层 AI 调度器 */
+    public initEnemyAiScheduler() {
+        const script = this.node.addComponent(EnemyAiScheduler);
+        app.combatData.enemyAiScheduler = script;
     }
 
     /** 初始化伤害飘字分帧系统 */

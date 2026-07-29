@@ -16,6 +16,7 @@ import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
 import { BattleTimeSystem } from "../game/battle/systems/battleTimeSystem";
 import { BattleFrameScheduler } from "../game/battle/systems/battleFrameScheduler";
+import type { EnemyAiScheduler } from "../game/battle/systems/enemyAiScheduler";
 import type { DamageNumberSystem } from "../game/battle/systems/damageNumberSystem";
 import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
@@ -185,6 +186,17 @@ export class CombatData{
     /** 获取战斗分帧调度器 */
     public get battleFrameScheduler(): BattleFrameScheduler {
         return this._battleFrameScheduler;
+    }
+
+    /** 普通怪距离分层 AI 调度器 */
+    private _enemyAiScheduler: EnemyAiScheduler = null;
+    /** 设置普通怪距离分层 AI 调度器 */
+    public set enemyAiScheduler(val: EnemyAiScheduler) {
+        this._enemyAiScheduler = val;
+    }
+    /** 获取普通怪距离分层 AI 调度器 */
+    public get enemyAiScheduler(): EnemyAiScheduler {
+        return this._enemyAiScheduler;
     }
 
     /** 伤害飘字分帧系统 */
