@@ -19,6 +19,7 @@ import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseSystem } from './battlePauseSystem';
 import { BattleTimeSystem } from './battleTimeSystem';
 import { BattleFrameScheduler } from './battleFrameScheduler';
+import { DamageNumberSystem } from './damageNumberSystem';
 import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, getDropItemPoolKey } from '../common/dropItem';
 const { ccclass } = _decorator;
 
@@ -108,6 +109,7 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleStatusVfxSystem();
         this.initBattleItemSystem();
         this.initBattleFrameScheduler();
+        this.initDamageNumberSystem();
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems();
         this.initPlayerCollisionSystem(mapNode);
@@ -797,6 +799,12 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(BattleFrameScheduler);
         app.combatData.battleFrameScheduler = script;
         app.objectPoolManager.bindBattleFrameScheduler(script);
+    }
+
+    /** 初始化伤害飘字分帧系统 */
+    public initDamageNumberSystem() {
+        const script = this.node.addComponent(DamageNumberSystem);
+        app.combatData.damageNumberSystem = script;
     }
 
     /** 初始化战斗镜头系统 */

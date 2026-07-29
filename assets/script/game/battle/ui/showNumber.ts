@@ -12,9 +12,6 @@ export interface ShowNumberInitData {
     isCritical: boolean;
 }
 
-/** 飘字世界坐标缓存 */
-const SHOW_NUMBER_WORLD_POSITION = new Vec3();
-
 @ccclass('ShowNumber')
 export class ShowNumber extends BaseWindow {
     /** 普通伤害颜色 */
@@ -92,19 +89,16 @@ export class ShowNumber extends BaseWindow {
         /** 当前受击点节点 */
         /** 目标身体锚点 */
         const bodyNode = app.combatData.unitRegistrySystem.getBodyByNode(targetNode);
-        bodyNode.getWorldPosition(SHOW_NUMBER_WORLD_POSITION);
+        /** 当前飘字世界坐标快照 */
+        const worldPosition = new Vec3();
+        bodyNode.getWorldPosition(worldPosition);
 
         /** 当前飘字初始化数据 */
         const initData: ShowNumberInitData = {
             text: displayDamage.toLocaleString(),
             isCritical: isCritical,
         };
-        app.objectPoolManager.spawnAndInit(
-            'showNumber',
-            initData,
-            app.combatData.worldRoot.uiRoot,
-            SHOW_NUMBER_WORLD_POSITION,
-        );
+        app.combatData.damageNumberSystem.enqueue(initData, worldPosition);
     }
 
     public initUI(data?: ShowNumberInitData): void {

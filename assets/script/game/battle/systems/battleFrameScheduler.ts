@@ -20,6 +20,8 @@ export enum BattleFrameTaskCategory {
     PATHFINDING = 'pathfinding',
     /** 弹道飞行与命中检测 */
     PROJECTILE = 'projectile',
+    /** 伤害飘字创建 */
+    DAMAGE_NUMBER = 'damage_number',
 }
 
 /** 可由战斗分帧调度器执行的任务 */
@@ -70,6 +72,7 @@ export class BattleFrameScheduler extends Component {
         this._createBucket(BattleFrameTaskCategory.SKILL_LOGIC, 4);
         this._createBucket(BattleFrameTaskCategory.PATHFINDING, 4);
         this._createBucket(BattleFrameTaskCategory.PROJECTILE, 1, 50);
+        this._createBucket(BattleFrameTaskCategory.DAMAGE_NUMBER, 1);
     }
 
     /** 注册一个可分帧任务 */
@@ -107,6 +110,7 @@ export class BattleFrameScheduler extends Component {
         this._processBucket(BattleFrameTaskCategory.SKILL_LOGIC);
         this._processBucket(BattleFrameTaskCategory.PATHFINDING);
         this._processBucket(BattleFrameTaskCategory.PROJECTILE);
+        this._processBucket(BattleFrameTaskCategory.DAMAGE_NUMBER);
     }
 
     /** 创建一个类别的任务桶 */

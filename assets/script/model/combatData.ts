@@ -16,6 +16,7 @@ import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
 import { BattleTimeSystem } from "../game/battle/systems/battleTimeSystem";
 import { BattleFrameScheduler } from "../game/battle/systems/battleFrameScheduler";
+import type { DamageNumberSystem } from "../game/battle/systems/damageNumberSystem";
 import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
@@ -184,6 +185,17 @@ export class CombatData{
     /** 获取战斗分帧调度器 */
     public get battleFrameScheduler(): BattleFrameScheduler {
         return this._battleFrameScheduler;
+    }
+
+    /** 伤害飘字分帧系统 */
+    private _damageNumberSystem: DamageNumberSystem = null;
+    /** 设置伤害飘字分帧系统 */
+    public set damageNumberSystem(val: DamageNumberSystem) {
+        this._damageNumberSystem = val;
+    }
+    /** 获取伤害飘字分帧系统 */
+    public get damageNumberSystem(): DamageNumberSystem {
+        return this._damageNumberSystem;
     }
 
     /** 敌人刷怪系统 */
@@ -467,6 +479,7 @@ export class CombatData{
         this._commonBattleHUD = null;
         this._battlePauseSystem = null;
         this._battleFrameScheduler = null;
+        this._damageNumberSystem = null;
         this._enemySpawnSystems = null;
         this._mapPathfindingSystems = null;
         this._playerCollisionSystem = null;

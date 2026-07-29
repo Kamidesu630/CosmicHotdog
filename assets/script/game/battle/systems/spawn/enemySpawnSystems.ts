@@ -84,8 +84,8 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 刷怪环带厚度 */
     private spawnRingThickness: number = 160;
 
-    /** 单次找点最大尝试次数 */
-    private spawnPositionTryCount: number = 24;
+    /** 单帧单只怪物找点最大尝试次数 */
+    private readonly _spawnPositionTryCountPerFrame: number = 8;
 
     /** 调试模式 */
     private debugMode: boolean = true;
@@ -434,7 +434,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
 
-        for (let i = 0; i < this.spawnPositionTryCount; i++) {
+        for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
             const angle = Math.random() * Math.PI * 2;
             const radius = minSpawnRadius + Math.random() * this.spawnRingThickness;
             const spawnX = this.heroWorldPosition.x + Math.cos(angle) * radius;

@@ -14,6 +14,7 @@ import {
 import { isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 import { MapDropData, MapDropSpawnRuntime, MapDropStageRuntime, MapDropWaveRuntime } from './mapDropData';
 import { DropItemInitData, getDropItemPoolKey } from '../../common/dropItem';
+import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 const { ccclass } = _decorator;
 
 /** 激活中的单种地图掉落生成状态 */
@@ -109,8 +110,8 @@ export class MapDropSystems extends BaseWindow {
     /** 是否已经注册暂停事件 */
     private _isPauseListenerRegistered: boolean = false;
 
-    /** 掉落区域随机找点尝试次数 */
-    private itemDropPositionTryCount: number = 48;
+    /** 单帧单个掉落找点最大尝试次数 */
+    private readonly _itemDropPositionTryCountPerFrame: number = 8;
 
     /** 临时随机世界坐标缓存 */
     private randomWorldPosition: Vec3 = new Vec3();
@@ -138,6 +139,7 @@ export class MapDropSystems extends BaseWindow {
 
     public addListener(data?: unknown) {
         this.registerPauseListener();
+        app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
         void this.initMapDropSystems(data);
     }
 
@@ -249,7 +251,8 @@ export class MapDropSystems extends BaseWindow {
         this.isProcessingSpawn = false;
     }
 
-    update(dt: number) {
+    /** 执行一次地图掉落位置搜索与实际生成分帧任务 */
+    public processFrameTask(deltaTime: number) {
         if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
@@ -257,7 +260,7 @@ export class MapDropSystems extends BaseWindow {
             return;
         }
 
-        this.elapsedBattleTime += dt;
+        this.elapsedBattleTime += deltaTime;
         this.recycleExpiredUnits();
         this.activateReadyWaveList();
         if (this.isProcessingSpawn) {
@@ -305,12 +308,13 @@ export class MapDropSystems extends BaseWindow {
         try {
             for (let i = this.activeWaveStateList.length - 1; i >= 0; i--) {
                 const activeWaveState = this.activeWaveStateList[i];
-                await this.processSingleWave(activeWaveState);
-                if (!this.isWaveFinished(activeWaveState)) {
-                    continue;
+                const hasProcessedSpawnRequest = await this.processSingleWave(activeWaveState);
+                if (this.isWaveFinished(activeWaveState)) {
+                    this.activeWaveStateList.splice(i, 1);
                 }
-
-                this.activeWaveStateList.splice(i, 1);
+                if (hasProcessedSpawnRequest) {
+                    break;
+                }
             }
 
             if (this.nextWaveIndex >= this.currentStageRuntime.waveList.length) {
@@ -327,37 +331,37 @@ export class MapDropSystems extends BaseWindow {
     private async processSingleWave(activeWaveState: ActiveMapDropWaveState) {
         for (let i = 0; i < activeWaveState.spawnStateList.length; i++) {
             const spawnState = activeWaveState.spawnStateList[i];
-            while (true) {
-                if (spawnState.spawnedCount >= spawnState.spawnRuntime.count) {
-                    break;
-                }
-                if (spawnState.nextSpawnTime > this.elapsedBattleTime) {
-                    break;
-                }
-                await this.waitUntilGameResumed();
-                const spawnPosition = this.findSpawnWorldPosition(spawnState.spawnRuntime);
-                if (spawnPosition === null) {
-                    return;
-                }
-
-                try {
-                    await this.spawnMapDropRuntime(
-                        spawnState.spawnRuntime,
-                        spawnPosition.worldPosition,
-                        spawnPosition.capturePointIndex,
-                    );
-                } catch (error) {
-                    this.releaseCapturePointIndex(spawnPosition.capturePointIndex);
-                    throw error;
-                }
-                spawnState.spawnedCount += 1;
-                spawnState.nextSpawnTime = this.buildNextSpawnTime(
-                    activeWaveState.waveRuntime,
-                    spawnState.spawnRuntime,
-                    spawnState.spawnedCount,
-                );
+            if (spawnState.spawnedCount >= spawnState.spawnRuntime.count) {
+                continue;
             }
+            if (spawnState.nextSpawnTime > this.elapsedBattleTime) {
+                continue;
+            }
+            await this.waitUntilGameResumed();
+            const spawnPosition = this.findSpawnWorldPosition(spawnState.spawnRuntime);
+            if (spawnPosition === null) {
+                return true;
+            }
+
+            try {
+                await this.spawnMapDropRuntime(
+                    spawnState.spawnRuntime,
+                    spawnPosition.worldPosition,
+                    spawnPosition.capturePointIndex,
+                );
+            } catch (error) {
+                this.releaseCapturePointIndex(spawnPosition.capturePointIndex);
+                throw error;
+            }
+            spawnState.spawnedCount += 1;
+            spawnState.nextSpawnTime = this.buildNextSpawnTime(
+                activeWaveState.waveRuntime,
+                spawnState.spawnRuntime,
+                spawnState.spawnedCount,
+            );
+            return true;
         }
+        return false;
     }
 
     /** 判断当前波次是否已经生成完成 */
@@ -400,7 +404,7 @@ export class MapDropSystems extends BaseWindow {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         /** 生成对象体积半径 */
         const spawnRadius = this.resolveSpawnRadius(spawnRuntime);
-        for (let i = 0; i < this.itemDropPositionTryCount; i++) {
+        for (let i = 0; i < this._itemDropPositionTryCountPerFrame; i++) {
             /** 本次随机选中的掉落区域 */
             const polygonRuntime = this.selectRandomItemDropPolygonRuntime();
             /** 本次随机横坐标 */
@@ -731,6 +735,7 @@ export class MapDropSystems extends BaseWindow {
     }
 
     protected onDestroy() {
+        app.combatData.battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
         if (this._isPauseListenerRegistered) {
             app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
             app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
