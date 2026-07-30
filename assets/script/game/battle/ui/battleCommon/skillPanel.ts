@@ -57,6 +57,9 @@ export class SkillPanel {
 
     /** 逐帧刷新技能面板 */
     public tick(dt: number) {
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
         if (!this._isSkillSlotInitialized) {
             if (app.combatData.heroData.stats) {
                 this.initSkillSlot();

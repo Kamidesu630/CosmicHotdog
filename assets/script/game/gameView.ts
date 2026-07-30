@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, Prefab } from 'cc';
+import { _decorator, instantiate, Prefab } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -15,8 +15,8 @@ interface MapDataRow {
 export class GameView extends BaseView {
     /** 战斗切换流程锁 */
     private _isBattleTransitionRunning: boolean = false;
-    /** 每帧最多销毁的战斗节点数量 */
-    private readonly _destroyNodeCountPerFrame: number = 24;
+    /** 每帧最多销毁的战斗根节点数量 */
+    private readonly _destroyRootNodeCountPerFrame: number = 1;
 
     public async initUI(data?: any): Promise<void> {
         await this.initHome();
@@ -41,32 +41,20 @@ export class GameView extends BaseView {
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
     }
 
-    /** 分帧清理战斗子节点，避免战斗根节点销毁集中在单帧 */
+    /** 分帧清理战斗根节点，保留各组件自身的节点销毁生命周期 */
     public async clearChild() {
-        /** 按子节点在前、父节点在后的销毁队列 */
-        const destroyNodeList: Node[] = [];
         /** 当前战斗根节点列表快照 */
         const battleRootNodeList = this.node.children.slice();
         for (let i = 0; i < battleRootNodeList.length; i++) {
-            this._collectDestroyNodeList(battleRootNodeList[i], destroyNodeList);
+            battleRootNodeList[i].active = false;
         }
 
-        for (let i = 0; i < destroyNodeList.length; i++) {
-            destroyNodeList[i].destroy();
-            if ((i + 1) % this._destroyNodeCountPerFrame === 0) {
+        for (let i = 0; i < battleRootNodeList.length; i++) {
+            battleRootNodeList[i].destroy();
+            if ((i + 1) % this._destroyRootNodeCountPerFrame === 0) {
                 await this.waitForNodeDestroyFlush();
             }
         }
-    }
-
-    /** 递归收集节点树，保证销毁顺序为子节点优先 */
-    private _collectDestroyNodeList(node: Node, destroyNodeList: Node[]) {
-        /** 当前节点的子节点快照 */
-        const childNodeList = node.children.slice();
-        for (let i = 0; i < childNodeList.length; i++) {
-            this._collectDestroyNodeList(childNodeList[i], destroyNodeList);
-        }
-        destroyNodeList.push(node);
     }
 
     /** 创建并进入当前战斗 */
