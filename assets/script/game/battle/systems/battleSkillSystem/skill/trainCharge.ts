@@ -486,7 +486,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
             projectilePoolKey,
             this.configTrainEffectPrefab,
             TRAIN_PROJECTILE_WARM_COUNT,
-            9999,
+            100,
             'PiercingBullet',
         );
         this._registeredProjectilePoolKeySet.add(projectilePoolKey);

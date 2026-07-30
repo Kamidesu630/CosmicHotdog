@@ -934,7 +934,7 @@ export class Boomerang extends BaseAutoSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 this.buildProjectileWarmCount(this.configProjectileWarmCount),
-                9999,
+                100,
                 'BoomerangBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -949,7 +949,7 @@ export class Boomerang extends BaseAutoSkillConfig {
                 impactEffectPoolKey,
                 this.configImpactEffectPrefab,
                 this.buildImpactEffectWarmCount(this.configImpactEffectWarmCount),
-                9999,
+                100,
             );
             this._registeredImpactEffectPoolKeySet.add(impactEffectPoolKey);
         }
@@ -969,7 +969,7 @@ export class Boomerang extends BaseAutoSkillConfig {
             scatterProjectilePoolKey,
             this.configScatterProjectilePrefab,
             SCATTER_PROJECTILE_WARM_COUNT,
-            9999,
+            100,
             'PrimaryBullet',
         );
         this._registeredScatterProjectilePoolKeySet.add(scatterProjectilePoolKey);

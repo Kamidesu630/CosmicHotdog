@@ -179,7 +179,7 @@ export class EnemySpawnSystems extends BaseWindow {
                     String(unitData.key),
                     String(unitData.prefab),
                     warmCount,
-                    999,
+                    100,
                     String(unitData.bundle),
                     'UnitController',
                 )

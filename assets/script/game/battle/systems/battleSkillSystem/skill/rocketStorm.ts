@@ -685,7 +685,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
                 FOLLOWER_DRONE_POOL_KEY,
                 this.configDroneEffectPrefab,
                 1,
-                9999,
+                100,
             );
             RocketStorm._poolRegisterTask = Promise.resolve();
         }
@@ -703,7 +703,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 ROCKET_PROJECTILE_WARM_COUNT,
-                9999,
+                100,
                 'MissileBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -720,7 +720,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
             hitEffectPoolKey,
             this.configHitEffectPrefab,
             ROCKET_HIT_EFFECT_WARM_COUNT,
-            9999,
+            100,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

@@ -36,6 +36,20 @@ const { ccclass, property } = _decorator;
 
 type PoolItemKey = string;
 
+/** 等待分帧取用对象池的请求 */
+interface PoolSpawnRequest {
+    /** 对象池键名 */
+    key: PoolItemKey;
+    /** 初始化数据 */
+    data: any;
+    /** 目标父节点 */
+    parent: Node;
+    /** 目标世界坐标 */
+    position: Vec3;
+    /** 成功取到节点后的回调 */
+    resolve: (node: Node) => void;
+}
+
 @ccclass('ObjectPoolManager')
 export class ObjectPoolManager extends Component {
     /**
@@ -77,7 +91,7 @@ export class ObjectPoolManager extends Component {
      */
     private _createDefaultConfigs() {
         const configs: Array<{ desc: string; key: string; warm: number; max: number }> = [
-            { desc: "金币", key: "gold", warm: 20, max: 300 },
+            { desc: "金币", key: "gold", warm: 20, max: 100 },
         ];
 
         return configs.map(cfg => {
@@ -116,6 +130,12 @@ export class ObjectPoolManager extends Component {
     private _battleFrameScheduler: BattleFrameScheduler = null;
     /** 每帧最多预热的对象数量 */
     private readonly _warmTaskCountPerFrame: number = 5;
+    /** 每帧最多处理的运行时取池请求数量 */
+    private readonly _spawnRequestCountPerFrame: number = 20;
+    /** 等待分帧取用对象池的请求队列 */
+    private _spawnRequestQueue: PoolSpawnRequest[] = [];
+    /** 已出池节点列表，队首为最早出池的节点 */
+    private _activeNodeListMap: Map<PoolItemKey, Node[]> = new Map();
 
     /**
      * 绑定战斗分帧调度器，使对象池预热与战斗任务统一按帧轮询。
@@ -130,6 +150,7 @@ export class ObjectPoolManager extends Component {
 
     /** 执行一个对象池预热任务 */
     public processFrameTask() {
+        this._processSpawnRequestQueue();
         for (let i = 0; i < this._warmTaskCountPerFrame; i++) {
             if (this._warmQueue.length <= 0) {
                 return;
@@ -172,6 +193,7 @@ export class ObjectPoolManager extends Component {
         this._configMap.clear();
         for (const config of this.poolItemConfigs) {
             if (config.key && config.prefab) {
+                config.warmCount = Math.min(config.maxCount, Math.max(0, config.warmCount));
                 this._configMap.set(config.key, config);
             }
         }
@@ -199,8 +221,8 @@ export class ObjectPoolManager extends Component {
         if (!prefab) {
             return;
         }
-        const safeWarmCount = Math.max(0, warmCount);
         const safeMaxCount = Math.max(1, maxCount);
+        const safeWarmCount = Math.min(safeMaxCount, Math.max(0, warmCount));
         const safeScriptName = scriptName.trim();
         let config = this._configMap.get(safeKey);
         if (!config) {
@@ -260,26 +282,18 @@ export class ObjectPoolManager extends Component {
      * - 若节点缓存了脚本组件，则默认调用该脚本的 initUI(data)
      */
     public async spawnAndInit(key: PoolItemKey,data?: any,parent?:Node, position?:Vec3,) {
-        const pool = this._ensurePool(key);
-        let node: Node;
-        if (pool.size() > 0) {
-            node = pool.get();
-        } else {
-            const config = this._configMap.get(key);
-            if (config === undefined) {
-                throw new Error(`[ObjectPoolManager] 对象池配置不存在: key=${key}`);
-            }
-            node = instantiate(config.prefab);
-            this._ensurePoolScript(node, config.scriptName);
+        if (this._battleFrameScheduler === null || !app.commonModel.gameStatus) {
+            return this._spawnAndInitImmediately(key, data, parent, position);
         }
-
-        node.parent = parent ?? app.uiMgr.topWindowNode;
-        position 
-            ? node.setWorldPosition(position) 
-            : node.setPosition(0, 0, 0);
-
-        this._dispatchInitData(node, data);
-        return node;
+        return new Promise<Node>((resolve) => {
+            this._spawnRequestQueue.push({
+                key: key,
+                data: data,
+                parent: parent,
+                position: position,
+                resolve: resolve,
+            });
+        });
     }
 
     /** 获取对象池节点已缓存的脚本组件 */
@@ -332,6 +346,7 @@ export class ObjectPoolManager extends Component {
             return;
         }
         this._invalidateAutoRecycleToken(node);
+        this._removeActiveNode(key, node);
 
         const config = this._configMap.get(key);
         const pool = this._ensurePool(key);
@@ -370,6 +385,8 @@ export class ObjectPoolManager extends Component {
 
         this._pools.clear();
         this._warmQueue.length = 0;
+        this._spawnRequestQueue.length = 0;
+        this._activeNodeListMap.clear();
         this._warmQueueVersion++;
         this._isWarmQueueRunning = false;
         this._animationCache = new WeakMap();
@@ -409,6 +426,13 @@ export class ObjectPoolManager extends Component {
         for (let i = 0; i < warmCount; i++) {
             this._warmQueue.push(() => {
                 const pool = this._ensurePool(key);
+                const config = this._configMap.get(key);
+                if (config === undefined) {
+                    throw new Error(`[ObjectPoolManager] 对象池配置不存在: key=${key}`);
+                }
+                if (this._getTotalNodeCount(key, pool) >= config.maxCount) {
+                    return;
+                }
                 const node = instantiate(prefab);
                 this._ensurePoolScript(node, scriptName);
                 pool.put(node);
@@ -421,6 +445,117 @@ export class ObjectPoolManager extends Component {
         if (!this._isWarmQueueRunning) {
             this._runWarmQueue(this._warmQueueVersion);
         }
+    }
+
+    /** 分帧处理运行时取池请求，优先保证已发起的战斗表现尽快完成 */
+    private _processSpawnRequestQueue() {
+        let processCount = 0;
+        let queueIndex = 0;
+        while (queueIndex < this._spawnRequestQueue.length && processCount < this._spawnRequestCountPerFrame) {
+            /** 当前等待处理的取池请求 */
+            const request = this._spawnRequestQueue[queueIndex];
+            /** 当前请求是否已成功取到节点 */
+            const node = this._trySpawnAndInit(request.key, request.data, request.parent, request.position);
+            if (node === null) {
+                queueIndex += 1;
+                continue;
+            }
+            this._spawnRequestQueue.splice(queueIndex, 1);
+            request.resolve(node);
+            processCount += 1;
+        }
+    }
+
+    /** 立即执行一次对象池取用；返回 null 表示关键对象正在等待回收节点 */
+    private _trySpawnAndInit(key: PoolItemKey, data?: any, parent?: Node, position?: Vec3) {
+        const pool = this._ensurePool(key);
+        const config = this._configMap.get(key);
+        if (config === undefined) {
+            throw new Error(`[ObjectPoolManager] 对象池配置不存在: key=${key}`);
+        }
+        /** 当前取出的对象池节点 */
+        let node: Node;
+        if (pool.size() > 0) {
+            node = pool.get();
+        } else if (this._getTotalNodeCount(key, pool) < config.maxCount) {
+            node = instantiate(config.prefab);
+            this._ensurePoolScript(node, config.scriptName);
+        } else if (this._canReuseOldestActiveNode(key)) {
+            node = this._getOldestActiveNode(key);
+            this._invalidateAutoRecycleToken(node);
+            this._stopAllAnimations(node);
+        } else {
+            return null;
+        }
+
+        this._addActiveNode(key, node);
+        node.parent = parent ?? app.uiMgr.topWindowNode;
+        position ? node.setWorldPosition(position) : node.setPosition(0, 0, 0);
+        this._dispatchInitData(node, data);
+        return node;
+    }
+
+    /** 非战斗运行阶段直接完成对象池取用 */
+    private _spawnAndInitImmediately(key: PoolItemKey, data?: any, parent?: Node, position?: Vec3) {
+        const node = this._trySpawnAndInit(key, data, parent, position);
+        if (node === null) {
+            throw new Error(`[ObjectPoolManager] 对象池已达到总实例上限且没有可复用节点: key=${key}`);
+        }
+        return node;
+    }
+
+    /** 判断当前对象池是否允许覆盖最早的活跃表现节点 */
+    private _canReuseOldestActiveNode(key: PoolItemKey) {
+        return key === 'showNumber' || key === 'commonHitEffect';
+    }
+
+    /** 取得最早出池的活跃节点 */
+    private _getOldestActiveNode(key: PoolItemKey) {
+        const activeNodeList = this._getActiveNodeList(key);
+        const node = activeNodeList.shift();
+        if (node === undefined) {
+            throw new Error(`[ObjectPoolManager] 对象池没有可复用的活跃节点: key=${key}`);
+        }
+        return node;
+    }
+
+    /** 登记节点为活跃对象 */
+    private _addActiveNode(key: PoolItemKey, node: Node) {
+        const activeNodeList = this._getActiveNodeList(key);
+        const existingIndex = activeNodeList.indexOf(node);
+        if (existingIndex >= 0) {
+            activeNodeList.splice(existingIndex, 1);
+        }
+        activeNodeList.push(node);
+    }
+
+    /** 移除已回收节点的活跃记录 */
+    private _removeActiveNode(key: PoolItemKey, node: Node) {
+        const activeNodeList = this._getActiveNodeList(key);
+        const activeIndex = activeNodeList.indexOf(node);
+        if (activeIndex >= 0) {
+            activeNodeList.splice(activeIndex, 1);
+        }
+    }
+
+    /** 获取并清理指定对象池的活跃节点列表 */
+    private _getActiveNodeList(key: PoolItemKey) {
+        let activeNodeList = this._activeNodeListMap.get(key);
+        if (activeNodeList === undefined) {
+            activeNodeList = [];
+            this._activeNodeListMap.set(key, activeNodeList);
+        }
+        for (let i = activeNodeList.length - 1; i >= 0; i--) {
+            if (!activeNodeList[i].isValid) {
+                activeNodeList.splice(i, 1);
+            }
+        }
+        return activeNodeList;
+    }
+
+    /** 获取对象池当前空闲与活跃节点总数 */
+    private _getTotalNodeCount(key: PoolItemKey, pool: NodePool) {
+        return pool.size() + this._getActiveNodeList(key).length;
     }
 
     /**

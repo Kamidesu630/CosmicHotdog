@@ -834,7 +834,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 this.buildProjectileWarmCount(this.configProjectileWarmCount),
-                9999,
+                100,
                 'SnakeRuneBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -851,7 +851,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
             hitEffectPoolKey,
             this.configHitEffectPrefab,
             this.buildHitEffectWarmCount(this.configHitEffectWarmCount),
-            9999,
+            100,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

@@ -290,7 +290,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
             throw new Error(`[TrackingRocketStorm] 无人机预制体未配置: skillId=${skillSource.skillId}`);
         }
         if (!TrackingRocketStorm._isDronePoolRegistered) {
-            app.objectPoolManager.registerConfig(TRACKING_DRONE_POOL_KEY, this.configDroneEffectPrefab, 1, 9999);
+            app.objectPoolManager.registerConfig(TRACKING_DRONE_POOL_KEY, this.configDroneEffectPrefab, 1, 100);
             TrackingRocketStorm._isDronePoolRegistered = true;
         }
         /** 玩家身体背层节点 */
@@ -453,7 +453,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 TRACKING_PROJECTILE_WARM_COUNT,
-                9999,
+                100,
                 'MissileBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -469,7 +469,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
             hitEffectPoolKey,
             this.configHitEffectPrefab,
             TRACKING_HIT_EFFECT_WARM_COUNT,
-            9999,
+            100,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

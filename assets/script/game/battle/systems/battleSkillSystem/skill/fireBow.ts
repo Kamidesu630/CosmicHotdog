@@ -886,7 +886,7 @@ export class FireBow extends BaseAutoSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 this.buildProjectileWarmCount(this.configProjectileWarmCount),
-                9999,
+                100,
                 'FireBowBullet',
             );
             this._registeredBulletKeySet.add(projectilePoolKey);
@@ -901,7 +901,7 @@ export class FireBow extends BaseAutoSkillConfig {
                 hitEffectKey,
                 this.configHitEffectPrefab,
                 this.buildHitEffectWarmCount(this.configHitEffectWarmCount),
-                9999,
+                100,
             );
             this._registeredHitEffectKeySet.add(hitEffectKey);
         }
@@ -917,7 +917,7 @@ export class FireBow extends BaseAutoSkillConfig {
             dotAreaKey,
             this.configDotAreaPrefab,
             this.buildDotAreaWarmCount(this.configDotAreaWarmCount),
-            9999,
+            100,
             'EffectPlayAnim',
         );
         this._registeredDotAreaKeySet.add(dotAreaKey);

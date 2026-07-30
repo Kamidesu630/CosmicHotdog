@@ -305,19 +305,19 @@ export class MapInitSystems extends BaseWindow {
         /** 对象池注册任务列表 */
         const registerTaskList: Promise<void>[] = [];
         //动态预加载血条
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,9999,'battleCommon','HpBar'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('hpBar','prefab/common/hpBar',20,100,'battleCommon','HpBar'));
         //动态预加载 Boss 顶部血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',4,32,'battleCommon','BossHpBar'));
         //动态预加载可视化数值
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('showNumber','prefab/common/showNumber',20,30,'battleCommon','ShowNumber'));
         //预加载通用命中特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,9999,app.prefabSkillRuntimeData.getSharedSkillBundle()));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,100,app.prefabSkillRuntimeData.getSharedSkillBundle()));
         //预加载死亡文字特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,1,'battleCommon','EffectPlayAnim'));
         //预加载单位死亡特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('dead','common/prefab/dead',30,999,'enemy','EffectPlayAnim'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('dead','common/prefab/dead',30,100,'enemy','EffectPlayAnim'));
         //预加载方尖碑
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,9999,'battleCommon'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
 
         await app.combatData.battleStatusVfxSystem.preload();
         await this._preloadBattleBulletPools(registerTaskList);
@@ -326,7 +326,7 @@ export class MapInitSystems extends BaseWindow {
                 DROP_ITEM_POOL_KEY,
                 'prefab/common/dropItem',
                 50,
-                9999,
+                100,
                 'battleCommon',
                 'DropItem',
             )
@@ -344,7 +344,7 @@ export class MapInitSystems extends BaseWindow {
                     getDropItemPoolKey(itemRuntime),
                     itemRuntime.specialPath,
                     10,
-                    9999,
+                    100,
                     itemRuntime.specialBundle,
                     'DropItem',
                 )
@@ -355,7 +355,7 @@ export class MapInitSystems extends BaseWindow {
                 DROP_ITEM_HUD_POOL_KEY,
                 'prefab/common/dropItemHud',
                 20,
-                9999,
+                100,
                 'battleCommon',
             )
         );
@@ -436,7 +436,7 @@ export class MapInitSystems extends BaseWindow {
                         bulletKey,
                         this._readRequiredStringField(bulletData, 'prefab', 'MapInitSystems 子弹配置'),
                         bulletWarmCount,
-                        9999,
+                        100,
                         this._readRequiredStringField(bulletData, 'bundle', 'MapInitSystems 子弹配置'),
                         this._readRequiredStringField(bulletData, 'scriptName', 'MapInitSystems 子弹配置'),
                     )
@@ -466,7 +466,7 @@ export class MapInitSystems extends BaseWindow {
                     hitEffectKey,
                     hitEffectConfig.prefabPath,
                     hitEffectConfig.warmCount,
-                    9999,
+                    100,
                     hitEffectConfig.bundleName,
                 )
             );

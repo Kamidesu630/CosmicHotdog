@@ -326,7 +326,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 4,
-                9999,
+                100,
                 'PrimaryBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -343,7 +343,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
             hitEffectPoolKey,
             this.configHitEffectPrefab,
             1,
-            9999,
+            100,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

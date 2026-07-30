@@ -592,7 +592,7 @@ export class RuneStrike extends BaseAutoSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 this.buildProjectileWarmCount(this.configProjectileWarmCount),
-                9999,
+                100,
                 'PrimaryBullet',
             );
             this._registeredBulletKeySet.add(projectilePoolKey);
@@ -611,7 +611,7 @@ export class RuneStrike extends BaseAutoSkillConfig {
             hitEffectKey,
             this.configHitEffectPrefab,
             this.buildHitEffectWarmCount(this.configHitEffectWarmCount),
-            9999,
+            100,
         );
         this._registeredHitEffectKeySet.add(hitEffectKey);
     }

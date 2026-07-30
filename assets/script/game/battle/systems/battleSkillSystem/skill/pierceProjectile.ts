@@ -264,7 +264,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
                 projectilePoolKey,
                 this.configProjectilePrefab,
                 4,
-                9999,
+                100,
                 'PiercingBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -281,7 +281,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
             hitEffectPoolKey,
             this.configHitEffectPrefab,
             4,
-            9999,
+            100,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

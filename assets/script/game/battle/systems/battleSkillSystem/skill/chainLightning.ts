@@ -532,7 +532,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
                 ChainLightning.CAST_LIGHT_POOL_KEY,
                 this.configCastEffectPrefab,
                 1,
-                9999,
+                100,
             );
             ChainLightning._castLightPoolRegisterTask = Promise.resolve();
         }
