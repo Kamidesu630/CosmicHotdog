@@ -715,7 +715,7 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(PathfindingSystems);
         app.combatData.mapPathfindingSystems = script;
         script.initUI([mapWidth, mapHeight]);
-        // script.showDebugGrid();
+        script.showDebugGrid();
     }
 
     /** 初始化玩家几何碰撞系统 */

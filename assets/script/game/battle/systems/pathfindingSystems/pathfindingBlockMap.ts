@@ -16,8 +16,6 @@ export class PathfindingBlockMap {
     /** 运行时静态阻塞来源映射：sourceId -> 占用格子索引列表 */
     private _staticSourceMap: Map<string, number[]> = new Map<string, number[]>();
 
-    /** 地图边缘格最小保留重叠比例 */
-    private _mapCellMinOverlapRatio: number = 0.5;
     /** 网格中心世界坐标缓存，避免 A* 扩展时重复创建对象 */
     private _gridCenterWorldPosition: Vec3 = new Vec3();
     /** 直线视线采样世界坐标缓存 */
@@ -28,8 +26,11 @@ export class PathfindingBlockMap {
 
     /** 按当前网格尺寸初始化阻塞数据 */
     public initialize() {
-        /** 地图有效覆盖格子列表 */
-        const validCellIndexList = this._grid.collectMapCoveredCellIndexes(this._mapCellMinOverlapRatio);
+        /** 全部网格的稠密索引列表 */
+        const validCellIndexList = new Array<number>(this._grid.cellCount);
+        for (let index = 0; index < validCellIndexList.length; index++) {
+            validCellIndexList[index] = index;
+        }
         this._grid.rebuildValidCellIndexMap(validCellIndexList);
 
         this._staticWalkable = new Uint8Array(this._grid.validCellCount);
@@ -177,12 +178,6 @@ export class PathfindingBlockMap {
 
     /** 判断带体积的世界坐标是否可走 */
     public isWalkableWorldWithRadius(worldPos: Vec3, radius: number): boolean {
-        if (radius <= 0) {
-            /** 当前世界坐标所在格 */
-            const grid = this._grid.worldToGrid(worldPos);
-            return this.isWalkableGrid(grid.x, grid.y);
-        }
-
         if (worldPos.x - radius < -this._grid.halfMapWidth) {
             return false;
         }
@@ -194,6 +189,12 @@ export class PathfindingBlockMap {
         }
         if (worldPos.y + radius > this._grid.halfMapHeight) {
             return false;
+        }
+
+        if (radius <= 0) {
+            /** 当前世界坐标所在格 */
+            const grid = this._grid.worldToGrid(worldPos);
+            return this.isWalkableGrid(grid.x, grid.y);
         }
 
         /** 当前中心格子 */
@@ -222,8 +223,8 @@ export class PathfindingBlockMap {
             return false;
         }
         this._gridCenterWorldPosition.set(
-            -this._grid.halfMapWidth + (gridX + 0.5) * this._grid.cellWidth,
-            -this._grid.halfMapHeight + (gridY + 0.5) * this._grid.cellHeight,
+            -this._grid.halfGridWidth + (gridX + 0.5) * this._grid.cellWidth,
+            -this._grid.halfGridHeight + (gridY + 0.5) * this._grid.cellHeight,
             0,
         );
         return this.isWalkableWorldWithRadius(this._gridCenterWorldPosition, radius);
@@ -316,13 +317,13 @@ export class PathfindingBlockMap {
         }
 
         /** 起始列 */
-        const startX = Math.max(0, Math.floor((minWorldX + this._grid.halfMapWidth) / this._grid.cellWidth));
+        const startX = Math.max(0, Math.floor((minWorldX + this._grid.halfGridWidth) / this._grid.cellWidth));
         /** 结束列 */
-        const endX = Math.min(this._grid.cols - 1, Math.ceil((maxWorldX + this._grid.halfMapWidth) / this._grid.cellWidth) - 1);
+        const endX = Math.min(this._grid.cols - 1, Math.ceil((maxWorldX + this._grid.halfGridWidth) / this._grid.cellWidth) - 1);
         /** 起始行 */
-        const startY = Math.max(0, Math.floor((minWorldY + this._grid.halfMapHeight) / this._grid.cellHeight));
+        const startY = Math.max(0, Math.floor((minWorldY + this._grid.halfGridHeight) / this._grid.cellHeight));
         /** 结束行 */
-        const endY = Math.min(this._grid.rows - 1, Math.ceil((maxWorldY + this._grid.halfMapHeight) / this._grid.cellHeight) - 1);
+        const endY = Math.min(this._grid.rows - 1, Math.ceil((maxWorldY + this._grid.halfGridHeight) / this._grid.cellHeight) - 1);
 
         /** 原始覆盖格子列表 */
         const rawGridList: GridCoord[] = [];

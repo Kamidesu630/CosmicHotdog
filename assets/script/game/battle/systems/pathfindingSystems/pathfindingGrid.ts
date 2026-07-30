@@ -50,16 +50,16 @@ export class PathfindingGrid {
     /** 世界坐标转网格坐标 */
     public worldToGrid(worldPos: Vec3): GridCoord {
         return {
-            x: Math.floor((worldPos.x + this.halfMapWidth) / this._cellWidth),
-            y: Math.floor((worldPos.y + this.halfMapHeight) / this._cellHeight),
+            x: Math.floor((worldPos.x + this.halfGridWidth) / this._cellWidth),
+            y: Math.floor((worldPos.y + this.halfGridHeight) / this._cellHeight),
         };
     }
 
     /** 网格坐标转世界坐标 */
     public gridToWorld(gridX: number, gridY: number): Vec3 {
         return new Vec3(
-            -this.halfMapWidth + (gridX + 0.5) * this._cellWidth,
-            -this.halfMapHeight + (gridY + 0.5) * this._cellHeight,
+            -this.halfGridWidth + (gridX + 0.5) * this._cellWidth,
+            -this.halfGridHeight + (gridY + 0.5) * this._cellHeight,
             0,
         );
     }
@@ -67,11 +67,11 @@ export class PathfindingGrid {
     /** 判断圆形是否与指定正方形格发生重叠 */
     public doesCircleOverlapCell(worldPos: Vec3, radius: number, gridX: number, gridY: number): boolean {
         /** 当前格左边界 */
-        const minX = -this.halfMapWidth + gridX * this._cellWidth;
+        const minX = -this.halfGridWidth + gridX * this._cellWidth;
         /** 当前格右边界 */
         const maxX = minX + this._cellWidth;
         /** 当前格下边界 */
-        const minY = -this.halfMapHeight + gridY * this._cellHeight;
+        const minY = -this.halfGridHeight + gridY * this._cellHeight;
         /** 当前格上边界 */
         const maxY = minY + this._cellHeight;
         /** 圆心到格子的最近 X 坐标 */
@@ -199,11 +199,11 @@ export class PathfindingGrid {
     /** 构建正方形格四个角点 */
     public buildSquareCornerList(gridX: number, gridY: number): Vec2[] {
         /** 当前格左边界 */
-        const minX = -this.halfMapWidth + gridX * this._cellWidth;
+        const minX = -this.halfGridWidth + gridX * this._cellWidth;
         /** 当前格右边界 */
         const maxX = minX + this._cellWidth;
         /** 当前格下边界 */
-        const minY = -this.halfMapHeight + gridY * this._cellHeight;
+        const minY = -this.halfGridHeight + gridY * this._cellHeight;
         /** 当前格上边界 */
         const maxY = minY + this._cellHeight;
         return [
@@ -212,42 +212,6 @@ export class PathfindingGrid {
             new Vec2(maxX, minY),
             new Vec2(minX, minY),
         ];
-    }
-
-    /** 收集与地图矩形覆盖比例达到阈值的有效格子索引 */
-    public collectMapCoveredCellIndexes(minOverlapRatio: number): number[] {
-        /** 有效格子索引列表 */
-        const validCellIndexList: number[] = [];
-        /** 单格总面积 */
-        const cellArea = this._cellWidth * this._cellHeight;
-        /** 地图左边界 */
-        const minX = -this.halfMapWidth;
-        /** 地图右边界 */
-        const maxX = this.halfMapWidth;
-        /** 地图下边界 */
-        const minY = -this.halfMapHeight;
-        /** 地图上边界 */
-        const maxY = this.halfMapHeight;
-
-        for (let gridY = 0; gridY < this._rows; gridY++) {
-            for (let gridX = 0; gridX < this._cols; gridX++) {
-                /** 当前正方形格四个角点 */
-                const squareCornerList = this.buildSquareCornerList(gridX, gridY);
-                /** 当前格与地图矩形的裁剪结果 */
-                const clippedPolygon = this.clipPolygonByRect(squareCornerList, minX, maxX, minY, maxY);
-                if (clippedPolygon.length < 3) {
-                    continue;
-                }
-
-                /** 当前重叠面积 */
-                const overlapArea = this.getPolygonArea(clippedPolygon);
-                if (overlapArea / cellArea < minOverlapRatio) {
-                    continue;
-                }
-                validCellIndexList.push(this.toIndexUnchecked(gridX, gridY));
-            }
-        }
-        return validCellIndexList;
     }
 
     /** 根据有效格列表建立运行时稀疏索引 */
@@ -354,6 +318,16 @@ export class PathfindingGrid {
     /** 地图半高 */
     public get halfMapHeight(): number {
         return this._mapSize.height * 0.5;
+    }
+
+    /** 完整网格半宽 */
+    public get halfGridWidth(): number {
+        return this._cols * this._cellWidth * 0.5;
+    }
+
+    /** 完整网格半高 */
+    public get halfGridHeight(): number {
+        return this._rows * this._cellHeight * 0.5;
     }
 
     /** 单格宽度 */
@@ -576,112 +550,4 @@ export class PathfindingGrid {
         return true;
     }
 
-    /** 用矩形边界裁剪多边形，返回裁剪后的顶点列表 */
-    private clipPolygonByRect(polygon: Vec2[], minX: number, maxX: number, minY: number, maxY: number): Vec2[] {
-        let clippedPolygon = polygon.slice();
-        clippedPolygon = this.clipPolygonByBoundary(
-            clippedPolygon,
-            (point: Vec2) => point.x >= minX,
-            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByX(pointA, pointB, minX)
-        );
-        clippedPolygon = this.clipPolygonByBoundary(
-            clippedPolygon,
-            (point: Vec2) => point.x <= maxX,
-            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByX(pointA, pointB, maxX)
-        );
-        clippedPolygon = this.clipPolygonByBoundary(
-            clippedPolygon,
-            (point: Vec2) => point.y >= minY,
-            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByY(pointA, pointB, minY)
-        );
-        clippedPolygon = this.clipPolygonByBoundary(
-            clippedPolygon,
-            (point: Vec2) => point.y <= maxY,
-            (pointA: Vec2, pointB: Vec2) => this.getBoundaryIntersectionByY(pointA, pointB, maxY)
-        );
-        return clippedPolygon;
-    }
-
-    /** 按单条边界裁剪多边形 */
-    private clipPolygonByBoundary(
-        polygon: Vec2[],
-        isInside: (point: Vec2) => boolean,
-        getIntersection: (pointA: Vec2, pointB: Vec2) => Vec2
-    ): Vec2[] {
-        if (polygon.length <= 0) {
-            return [];
-        }
-
-        /** 裁剪后的结果 */
-        const result: Vec2[] = [];
-        for (let i = 0; i < polygon.length; i++) {
-            /** 当前边起点 */
-            const currentPoint = polygon[i];
-            /** 当前边终点 */
-            const nextPoint = polygon[(i + 1) % polygon.length];
-            /** 起点是否在边界内 */
-            const currentInside = isInside(currentPoint);
-            /** 终点是否在边界内 */
-            const nextInside = isInside(nextPoint);
-
-            if (currentInside && nextInside) {
-                result.push(new Vec2(nextPoint.x, nextPoint.y));
-                continue;
-            }
-            if (currentInside && !nextInside) {
-                result.push(getIntersection(currentPoint, nextPoint));
-                continue;
-            }
-            if (!currentInside && nextInside) {
-                result.push(getIntersection(currentPoint, nextPoint));
-                result.push(new Vec2(nextPoint.x, nextPoint.y));
-            }
-        }
-        return result;
-    }
-
-    /** 计算线段与垂直边界的交点 */
-    private getBoundaryIntersectionByX(pointA: Vec2, pointB: Vec2, boundaryX: number): Vec2 {
-        /** 线段 X 方向长度 */
-        const deltaX = pointB.x - pointA.x;
-        if (Math.abs(deltaX) <= 0.000001) {
-            return new Vec2(boundaryX, pointA.y);
-        }
-
-        /** 边界在线段上的插值参数 */
-        const t = (boundaryX - pointA.x) / deltaX;
-        return new Vec2(
-            boundaryX,
-            pointA.y + (pointB.y - pointA.y) * t,
-        );
-    }
-
-    /** 计算线段与水平边界的交点 */
-    private getBoundaryIntersectionByY(pointA: Vec2, pointB: Vec2, boundaryY: number): Vec2 {
-        /** 线段 Y 方向长度 */
-        const deltaY = pointB.y - pointA.y;
-        if (Math.abs(deltaY) <= 0.000001) {
-            return new Vec2(pointA.x, boundaryY);
-        }
-
-        /** 边界在线段上的插值参数 */
-        const t = (boundaryY - pointA.y) / deltaY;
-        return new Vec2(
-            pointA.x + (pointB.x - pointA.x) * t,
-            boundaryY,
-        );
-    }
-
-    /** 计算多边形面积，返回正值 */
-    private getPolygonArea(polygon: Vec2[]): number {
-        let area = 0;
-        for (let i = 0; i < polygon.length; i++) {
-            /** 当前顶点 */
-            const currentPoint = polygon[i];
-            /** 下一个顶点 */
-            const nextPoint = polygon[(i + 1) % polygon.length];
-            area += currentPoint.x * nextPoint.y - nextPoint.x * currentPoint.y;
-        }
-        return Math.abs(area) * 0.5;
-    }
 }
