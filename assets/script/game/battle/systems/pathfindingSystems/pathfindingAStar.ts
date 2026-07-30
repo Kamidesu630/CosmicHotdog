@@ -4,6 +4,24 @@ import { PathfindingClusterGraph } from './pathfindingClusterGraph';
 import { PathfindingGrid } from './pathfindingGrid';
 import { GridCoord, WorldPathResult } from './pathfindingTypes';
 
+/** 可续跑 A* 搜索运行时数据 */
+interface PathfindingSearchRuntime {
+    /** 起点稀疏索引 */
+    startIndex: number;
+    /** 终点稀疏索引 */
+    endIndex: number;
+    /** 终点网格列 */
+    endGridX: number;
+    /** 终点网格行 */
+    endGridY: number;
+    /** 单位碰撞半径 */
+    radius: number;
+    /** 当前搜索允许经过的区块掩码，空表示整图 */
+    allowedClusterMask: Uint8Array | null;
+    /** 是否已从区块走廊切换到整图回退 */
+    isFallbackSearch: boolean;
+}
+
 /** A* 搜索层，负责路径计算 */
 export class PathfindingAStar {
     /** 直线移动代价 */
@@ -28,6 +46,8 @@ export class PathfindingAStar {
     private _heapPos: Int32Array = new Int32Array(0);
     /** 区块级导航图 */
     private _clusterGraph: PathfindingClusterGraph;
+    /** 当前进行中的可续跑搜索 */
+    private _activeSearchRuntime: PathfindingSearchRuntime = null;
 
     constructor(
         private readonly _grid: PathfindingGrid,
@@ -46,6 +66,7 @@ export class PathfindingAStar {
         this._heapPos.fill(-1);
         this._openHeap.length = 0;
         this._searchId = 0;
+        this._activeSearchRuntime = null;
         this._clusterGraph.initialize();
     }
 
@@ -61,6 +82,9 @@ export class PathfindingAStar {
 
     /** 带体积的世界坐标寻路查询 */
     public queryPathByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): WorldPathResult {
+        if (this._activeSearchRuntime !== null) {
+            throw new Error('[PathfindingAStar] 可续跑搜索进行中，不能执行同步寻路');
+        }
         const startGrid = this._grid.getNearestWalkableGridByWorld(
             startWorldPos,
             (gridX: number, gridY: number) => this._blockMap.isWalkableGridWithRadius(gridX, gridY, radius)
@@ -98,6 +122,95 @@ export class PathfindingAStar {
             worldPath: worldPath,
             gridPath: gridPath
         };
+    }
+
+    /** 是否存在进行中的可续跑搜索 */
+    public get isPathSearchActive(): boolean {
+        return this._activeSearchRuntime !== null;
+    }
+
+    /** 初始化一次可续跑的带体积世界坐标寻路 */
+    public beginPathSearchByWorldWithRadius(startWorldPos: Vec3, endWorldPos: Vec3, radius: number): WorldPathResult | null {
+        if (this._activeSearchRuntime !== null) {
+            throw new Error('[PathfindingAStar] 同一时刻只能进行一次可续跑搜索');
+        }
+
+        const startGrid = this._grid.getNearestWalkableGridByWorld(
+            startWorldPos,
+            (gridX: number, gridY: number) => this._blockMap.isWalkableGridWithRadius(gridX, gridY, radius)
+        );
+        const endGrid = this._grid.getNearestWalkableGridByWorld(
+            endWorldPos,
+            (gridX: number, gridY: number) => this._blockMap.isWalkableGridWithRadius(gridX, gridY, radius)
+        );
+        if (startGrid === null || endGrid === null) {
+            return this.buildFailedResult('起点或终点附近不存在可达网格');
+        }
+
+        const startIndex = this._grid.toIndex(startGrid.x, startGrid.y);
+        const endIndex = this._grid.toIndex(endGrid.x, endGrid.y);
+        if (startIndex === endIndex) {
+            return this.buildWorldPathResult([{ x: startGrid.x, y: startGrid.y }]);
+        }
+
+        const clusterPath = this._clusterGraph.findClusterPath(startGrid.x, startGrid.y, endGrid.x, endGrid.y);
+        if (clusterPath.length === 0) {
+            return this.buildFailedResult('未找到可达路径');
+        }
+        const allowedClusterMask = this._clusterGraph.buildAllowedClusterMask(clusterPath);
+        this._activeSearchRuntime = {
+            startIndex: startIndex,
+            endIndex: endIndex,
+            endGridX: endGrid.x,
+            endGridY: endGrid.y,
+            radius: radius,
+            allowedClusterMask: allowedClusterMask,
+            isFallbackSearch: false,
+        };
+        this.initializeActiveSearch();
+        return null;
+    }
+
+    /** 推进当前搜索，本次最多扩展指定数量的节点 */
+    public stepActivePathSearch(maxExpandCount: number): WorldPathResult | null {
+        const runtime = this._activeSearchRuntime;
+        if (runtime === null) {
+            throw new Error('[PathfindingAStar] 当前不存在可续跑搜索');
+        }
+        if (maxExpandCount <= 0) {
+            throw new Error(`[PathfindingAStar] 节点扩展预算必须大于0: ${maxExpandCount}`);
+        }
+
+        let expandedCount = 0;
+        while (expandedCount < maxExpandCount) {
+            if (this._openHeap.length === 0) {
+                if (!runtime.isFallbackSearch) {
+                    runtime.allowedClusterMask = null;
+                    runtime.isFallbackSearch = true;
+                    this.initializeActiveSearch();
+                    continue;
+                }
+                this._activeSearchRuntime = null;
+                return this.buildFailedResult('未找到可达路径');
+            }
+
+            const currentIndex = this.popOpen(runtime.endGridX, runtime.endGridY);
+            this._state[currentIndex] = 2;
+            expandedCount += 1;
+            if (currentIndex === runtime.endIndex) {
+                const gridPath = this.buildPath(runtime.endIndex);
+                this._activeSearchRuntime = null;
+                return this.buildWorldPathResult(gridPath);
+            }
+            this.expandNeighbors(currentIndex, runtime.endGridX, runtime.endGridY, runtime.radius, runtime.allowedClusterMask);
+        }
+        return null;
+    }
+
+    /** 取消当前可续跑搜索 */
+    public cancelActivePathSearch(): void {
+        this._activeSearchRuntime = null;
+        this._openHeap.length = 0;
     }
 
     /** 直接返回世界坐标路径 */
@@ -154,6 +267,36 @@ export class PathfindingAStar {
         }
 
         return this._findGridPathInAllowedClusters(startIndex, endIndex, endGridX, endGridY, radius, null);
+    }
+
+    /** 初始化当前续跑搜索的数组状态与 OpenList */
+    private initializeActiveSearch(): void {
+        const runtime = this._activeSearchRuntime;
+        this._searchId = this._searchId + 1;
+        if (this._searchId === 0) {
+            this._searchId = 1;
+            this._visitedSearchId.fill(0);
+        }
+        this._openHeap.length = 0;
+        this._visitedSearchId[runtime.startIndex] = this._searchId;
+        this._gCost[runtime.startIndex] = 0;
+        this._parentIndex[runtime.startIndex] = -1;
+        this._state[runtime.startIndex] = 1;
+        this.pushOpen(runtime.startIndex, runtime.endGridX, runtime.endGridY);
+    }
+
+    /** 将网格路径转换为标准寻路结果 */
+    private buildWorldPathResult(gridPath: GridCoord[]): WorldPathResult {
+        const worldPath: Vec3[] = new Array<Vec3>(gridPath.length);
+        for (let i = 0; i < gridPath.length; i++) {
+            worldPath[i] = this._grid.gridToWorld(gridPath[i].x, gridPath[i].y);
+        }
+        return { success: true, reason: '', worldPath: worldPath, gridPath: gridPath };
+    }
+
+    /** 构建寻路失败结果 */
+    private buildFailedResult(reason: string): WorldPathResult {
+        return { success: false, reason: reason, worldPath: [], gridPath: [] };
     }
 
     /** 在指定区块走廊内执行 A*，走廊为空时搜索整张地图 */

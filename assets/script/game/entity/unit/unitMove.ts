@@ -2,6 +2,7 @@ import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
+import type { WorldPathResult } from '../../battle/systems/pathfindingSystems/pathfindingTypes';
 import { UnitStats } from './unitStats';
 import { clampWorldPositionInsidePolygon } from '../../battle/common/bossArenaUtils';
 
@@ -57,6 +58,12 @@ export class UnitMove extends BaseWindow {
 
     /** 是否正在等待寻路队列执行 A* */
     private _isPathfindingQueued: boolean = false;
+
+    /** 移动请求版本，用于丢弃目标更新前的旧寻路结果 */
+    private _pathfindingRequestVersion: number = 0;
+
+    /** 当前活动寻路对应的移动请求版本 */
+    private _activePathfindingRequestVersion: number = 0;
 
     /** 是否启用邻居分离计算 */
     private _isAvoidanceEnabled: boolean = true;
@@ -240,6 +247,8 @@ export class UnitMove extends BaseWindow {
             return;
         }
 
+        this._pathfindingRequestVersion += 1;
+
         this._requestedTargetWorldPosition.set(targetWorldPosition);
         if (this.shouldRestrictInsideBossArena()) {
             clampWorldPositionInsidePolygon(
@@ -255,9 +264,7 @@ export class UnitMove extends BaseWindow {
 
         this.node.getWorldPosition(this._worldPosition);
         if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size)) {
-            if (this._isPathfindingQueued) {
-                pathfindingSystems.cancelUnitPathfinding(this);
-            }
+            pathfindingSystems.cancelUnitPathfinding(this);
             this._isPathfindingQueued = false;
             this._isDirectChase = true;
             this._path.length = 0;
@@ -295,9 +302,7 @@ export class UnitMove extends BaseWindow {
         this._isMoving = false;
         this._isDirectChase = false;
         this._hasMoveTarget = false;
-        if (this._isPathfindingQueued) {
-            app.combatData.mapPathfindingSystems.cancelUnitPathfinding(this);
-        }
+        app.combatData.mapPathfindingSystems.cancelUnitPathfinding(this);
         this._isPathfindingQueued = false;
         this._path = [];
         this._pathIndex = 0;
@@ -358,12 +363,14 @@ export class UnitMove extends BaseWindow {
         app.combatData.mapPathfindingSystems.requestUnitPathfinding(this);
     }
 
-    /** 由全局寻路队列执行一次 A*，单帧至多执行一只怪物 */
-    public executeQueuedPathfinding() {
+    /** 由全局寻路队列启动一次 A*，未完成时交由后续帧续跑 */
+    public beginQueuedPathfinding() {
         if (!this._isPathfindingQueued || !this._hasMoveTarget || !this.node.activeInHierarchy) {
+            this._isPathfindingQueued = false;
             return;
         }
         this._isPathfindingQueued = false;
+        this._activePathfindingRequestVersion = this._pathfindingRequestVersion;
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         this.node.getWorldPosition(this._worldPosition);
 
@@ -376,7 +383,23 @@ export class UnitMove extends BaseWindow {
             return;
         }
 
-        const result = pathfindingSystems.queryPathByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size);
+        const result = pathfindingSystems.beginUnitPathfinding(
+            this._worldPosition,
+            this._requestedTargetWorldPosition,
+            this.unitStats.size,
+            this,
+        );
+        if (result === null) {
+            return;
+        }
+        this.completeQueuedPathfinding(result);
+    }
+
+    /** 应用可续跑 A* 的完成结果 */
+    public completeQueuedPathfinding(result: WorldPathResult): void {
+        if (this._activePathfindingRequestVersion !== this._pathfindingRequestVersion) {
+            return;
+        }
         if (!result.success || result.worldPath.length === 0) {
             this._isDirectChase = false;
             this._isMoving = false;

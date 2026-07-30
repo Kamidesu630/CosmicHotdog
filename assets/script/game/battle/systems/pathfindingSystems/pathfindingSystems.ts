@@ -50,6 +50,12 @@ export class PathfindingSystems extends BaseWindow {
     private _queuedUnitMoveSet: Set<UnitMove> = new Set<UnitMove>();
     /** 是否已注册寻路分帧任务 */
     private _isPathfindingTaskRegistered: boolean = false;
+    /** 每帧允许 A* 扩展的最大节点数量 */
+    private readonly _pathfindingExpandCountPerFrame: number = 300;
+    /** 当前正在执行可续跑 A* 的单位 */
+    private _activePathfindingUnitMove: UnitMove = null;
+    /** 当前活动搜索完成后需要写入的共享缓存键 */
+    private _activePathfindingCacheKey: string = null;
     /** 共享路径走廊最大缓存数量 */
     private readonly _sharedPathCacheMaxCount: number = 64;
     /** 共享路径走廊缓存，按访问顺序维护 */
@@ -84,23 +90,69 @@ export class PathfindingSystems extends BaseWindow {
 
     /** 取消怪物尚未执行的 A* 请求，避免过期请求占用队列配额 */
     public cancelUnitPathfinding(unitMove: UnitMove): void {
-        if (!this._queuedUnitMoveSet.delete(unitMove)) {
-            return;
+        if (this._queuedUnitMoveSet.delete(unitMove)) {
+            const queueIndex = this._unitPathfindingQueue.indexOf(unitMove);
+            if (queueIndex >= 0) {
+                this._unitPathfindingQueue.splice(queueIndex, 1);
+            }
         }
-        const queueIndex = this._unitPathfindingQueue.indexOf(unitMove);
-        if (queueIndex >= 0) {
-            this._unitPathfindingQueue.splice(queueIndex, 1);
+        if (this._activePathfindingUnitMove === unitMove) {
+            this._aStar.cancelActivePathSearch();
+            this._activePathfindingUnitMove = null;
+            this._activePathfindingCacheKey = null;
         }
     }
 
-    /** 每帧只执行一只怪物的完整 A* 搜索，平摊复杂地形的寻路峰值 */
+    /** 每帧推进一段活动 A* 搜索，或启动一个新的单位寻路请求 */
     public processFrameTask(): void {
+        if (this._activePathfindingUnitMove !== null) {
+            const result = this._aStar.stepActivePathSearch(this._pathfindingExpandCountPerFrame);
+            if (result === null) {
+                return;
+            }
+            const activeUnitMove = this._activePathfindingUnitMove;
+            const activeCacheKey = this._activePathfindingCacheKey;
+            this._activePathfindingUnitMove = null;
+            this._activePathfindingCacheKey = null;
+            if (result.success && activeCacheKey !== null) {
+                this.cacheSharedPath(activeCacheKey, result);
+            }
+            activeUnitMove.completeQueuedPathfinding(result);
+        }
+
         const unitMove = this._unitPathfindingQueue.shift();
         if (unitMove === undefined) {
             return;
         }
         this._queuedUnitMoveSet.delete(unitMove);
-        unitMove.executeQueuedPathfinding();
+        unitMove.beginQueuedPathfinding();
+    }
+
+    /** 启动单位的可续跑 A*，命中缓存或非法起终点时立即返回结果 */
+    public beginUnitPathfinding(startWorldPos: Vec3, endWorldPos: Vec3, radius: number, unitMove: UnitMove): WorldPathResult | null {
+        if (this._activePathfindingUnitMove !== null || this._aStar.isPathSearchActive) {
+            throw new Error('[PathfindingSystems] 已存在进行中的 A* 搜索');
+        }
+
+        let cacheKey: string = null;
+        if (radius > 0) {
+            cacheKey = this.buildSharedPathCacheKey(startWorldPos, endWorldPos, radius);
+            const cacheEntry = this.getSharedPathCacheEntry(cacheKey);
+            if (cacheEntry !== undefined) {
+                const sharedResult = this.tryBuildSharedPathResult(cacheEntry, startWorldPos, endWorldPos, radius);
+                if (sharedResult !== null) {
+                    return sharedResult;
+                }
+            }
+        }
+
+        const result = this._aStar.beginPathSearchByWorldWithRadius(startWorldPos, endWorldPos, radius);
+        if (result !== null) {
+            return result;
+        }
+        this._activePathfindingUnitMove = unitMove;
+        this._activePathfindingCacheKey = cacheKey;
+        return null;
     }
 
     /**
@@ -115,6 +167,8 @@ export class PathfindingSystems extends BaseWindow {
         this._grid.initialize(mapWidth, mapHeight);
         this._blockMap.initialize();
         this._aStar.initialize();
+        this._activePathfindingUnitMove = null;
+        this._activePathfindingCacheKey = null;
         this.clearSharedPathCache();
         this._debugDrawer.bindMapNode(mapNode);
         this.refreshDebugGridIfNeeded();
@@ -575,6 +629,9 @@ export class PathfindingSystems extends BaseWindow {
         }
         this._unitPathfindingQueue.length = 0;
         this._queuedUnitMoveSet.clear();
+        this._aStar.cancelActivePathSearch();
+        this._activePathfindingUnitMove = null;
+        this._activePathfindingCacheKey = null;
         this.clearSharedPathCache();
         super.onDestroy();
     }
