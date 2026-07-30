@@ -534,8 +534,9 @@ export class PathfindingSystems extends BaseWindow {
     private cacheSharedPath(cacheKey: string, result: WorldPathResult): void {
         this._sharedPathCache.delete(cacheKey);
         this._sharedPathCache.set(cacheKey, {
-            worldPath: result.worldPath,
-            gridPath: result.gridPath,
+            // 缓存必须与单位当前移动路径隔离，单位清空路径时不能修改共享缓存
+            worldPath: result.worldPath.slice(),
+            gridPath: result.gridPath.slice(),
         });
         if (this._sharedPathCache.size > this._sharedPathCacheMaxCount) {
             /** 最早访问的缓存键 */
