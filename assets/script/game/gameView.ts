@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Prefab } from 'cc';
+import { _decorator, instantiate, Prefab, Widget } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -69,6 +69,13 @@ export class GameView extends BaseView {
         const world = instantiate(worldNode);
         this.node.addChild(world);
         world.setPosition(0, 0, 0);
+
+        /** 战斗根节点适配组件 */
+        const worldWidget = world.getComponent(Widget);
+        worldWidget.updateAlignment();
+        /** 战斗世界坐标根节点 */
+        const worldRoot = world.getChildByName('worldRoot');
+        worldRoot.setWorldPosition(0, 0, 0);
 
         const mapInitScript = world.addComponent(MapInitSystems);
         mapInitScript.initUI();
