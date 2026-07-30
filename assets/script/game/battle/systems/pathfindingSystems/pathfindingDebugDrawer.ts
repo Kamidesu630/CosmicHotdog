@@ -91,11 +91,11 @@ export class PathfindingDebugDrawer {
             const grid = validGridList[i];
             if (this._blockMap.isStaticBlocked(grid.x, grid.y)) {
                 this._debugGraphics.fillColor = this._debugStaticBlockedColor;
-                this.drawDiamondCell(grid.x, grid.y, true);
+                this.drawSquareCell(grid.x, grid.y, true);
             }
             if (this._blockMap.isDynamicBlocked(grid.x, grid.y)) {
                 this._debugGraphics.fillColor = this._debugDynamicBlockedColor;
-                this.drawDiamondCell(grid.x, grid.y, true);
+                this.drawSquareCell(grid.x, grid.y, true);
             }
         }
     }
@@ -108,18 +108,18 @@ export class PathfindingDebugDrawer {
         for (let i = 0; i < validGridList.length; i++) {
             /** 当前有效格 */
             const grid = validGridList[i];
-            this.drawDiamondCell(grid.x, grid.y, false);
+            this.drawSquareCell(grid.x, grid.y, false);
         }
     }
 
-    /** 绘制单个棱形格 */
-    private drawDiamondCell(gridX: number, gridY: number, fill: boolean): void {
+    /** 绘制单个正方形格 */
+    private drawSquareCell(gridX: number, gridY: number, fill: boolean): void {
         /** 当前格四个角点 */
-        const diamondCornerList = this._grid.buildDiamondCornerList(gridX, gridY);
-        this._debugGraphics.moveTo(diamondCornerList[0].x, diamondCornerList[0].y);
-        this._debugGraphics.lineTo(diamondCornerList[1].x, diamondCornerList[1].y);
-        this._debugGraphics.lineTo(diamondCornerList[2].x, diamondCornerList[2].y);
-        this._debugGraphics.lineTo(diamondCornerList[3].x, diamondCornerList[3].y);
+        const squareCornerList = this._grid.buildSquareCornerList(gridX, gridY);
+        this._debugGraphics.moveTo(squareCornerList[0].x, squareCornerList[0].y);
+        this._debugGraphics.lineTo(squareCornerList[1].x, squareCornerList[1].y);
+        this._debugGraphics.lineTo(squareCornerList[2].x, squareCornerList[2].y);
+        this._debugGraphics.lineTo(squareCornerList[3].x, squareCornerList[3].y);
         this._debugGraphics.close();
         if (fill) {
             this._debugGraphics.fill();

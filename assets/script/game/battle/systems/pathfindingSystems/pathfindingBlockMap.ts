@@ -18,6 +18,8 @@ export class PathfindingBlockMap {
 
     /** 地图边缘格最小保留重叠比例 */
     private _mapCellMinOverlapRatio: number = 0.5;
+    /** 网格中心世界坐标缓存，避免 A* 扩展时重复创建对象 */
+    private _gridCenterWorldPosition: Vec3 = new Vec3();
     /** 直线视线采样世界坐标缓存 */
     private _lineSampleWorldPosition: Vec3 = new Vec3();
 
@@ -176,7 +178,9 @@ export class PathfindingBlockMap {
     /** 判断带体积的世界坐标是否可走 */
     public isWalkableWorldWithRadius(worldPos: Vec3, radius: number): boolean {
         if (radius <= 0) {
-            return this.isWalkableGrid(this._grid.worldToGrid(worldPos).x, this._grid.worldToGrid(worldPos).y);
+            /** 当前世界坐标所在格 */
+            const grid = this._grid.worldToGrid(worldPos);
+            return this.isWalkableGrid(grid.x, grid.y);
         }
 
         if (worldPos.x - radius < -this._grid.halfMapWidth) {
@@ -217,8 +221,12 @@ export class PathfindingBlockMap {
         if (!this._grid.hasGridCell(gridX, gridY)) {
             return false;
         }
-        const worldPos = this._grid.gridToWorld(gridX, gridY);
-        return this.isWalkableWorldWithRadius(worldPos, radius);
+        this._gridCenterWorldPosition.set(
+            -this._grid.halfMapWidth + (gridX + 0.5) * this._grid.cellWidth,
+            -this._grid.halfMapHeight + (gridY + 0.5) * this._grid.cellHeight,
+            0,
+        );
+        return this.isWalkableWorldWithRadius(this._gridCenterWorldPosition, radius);
     }
 
     /** 判断两点之间是否存在可直线通过的通道 */
@@ -282,41 +290,39 @@ export class PathfindingBlockMap {
 
     /** 收集世界坐标多边形覆盖到的全部格子索引 */
     private collectPolygonCellIndexes(worldPoints: Vec2[], normalizeFootprint: boolean): number[] {
-        /** 多边形棱形坐标最小 X */
-        let minDiamondX = 2147483647;
-        /** 多边形棱形坐标最大 X */
-        let maxDiamondX = -2147483647;
-        /** 多边形棱形坐标最小 Y */
-        let minDiamondY = 2147483647;
-        /** 多边形棱形坐标最大 Y */
-        let maxDiamondY = -2147483647;
+        /** 多边形世界坐标最小 X */
+        let minWorldX = 2147483647;
+        /** 多边形世界坐标最大 X */
+        let maxWorldX = -2147483647;
+        /** 多边形世界坐标最小 Y */
+        let minWorldY = 2147483647;
+        /** 多边形世界坐标最大 Y */
+        let maxWorldY = -2147483647;
         for (let i = 0; i < worldPoints.length; i++) {
             /** 当前顶点 */
             const point = worldPoints[i];
-            /** 当前顶点棱形坐标 */
-            const diamondCoord = this._grid.worldToDiamondCoord(point.x, point.y);
-            if (diamondCoord.x < minDiamondX) {
-                minDiamondX = diamondCoord.x;
+            if (point.x < minWorldX) {
+                minWorldX = point.x;
             }
-            if (diamondCoord.x > maxDiamondX) {
-                maxDiamondX = diamondCoord.x;
+            if (point.x > maxWorldX) {
+                maxWorldX = point.x;
             }
-            if (diamondCoord.y < minDiamondY) {
-                minDiamondY = diamondCoord.y;
+            if (point.y < minWorldY) {
+                minWorldY = point.y;
             }
-            if (diamondCoord.y > maxDiamondY) {
-                maxDiamondY = diamondCoord.y;
+            if (point.y > maxWorldY) {
+                maxWorldY = point.y;
             }
         }
 
         /** 起始列 */
-        const startX = Math.max(0, Math.floor(minDiamondX - this._grid.originCoordX));
+        const startX = Math.max(0, Math.floor((minWorldX + this._grid.halfMapWidth) / this._grid.cellWidth));
         /** 结束列 */
-        const endX = Math.min(this._grid.cols - 1, Math.ceil(maxDiamondX - this._grid.originCoordX) - 1);
+        const endX = Math.min(this._grid.cols - 1, Math.ceil((maxWorldX + this._grid.halfMapWidth) / this._grid.cellWidth) - 1);
         /** 起始行 */
-        const startY = Math.max(0, Math.floor(minDiamondY - this._grid.originCoordY));
+        const startY = Math.max(0, Math.floor((minWorldY + this._grid.halfMapHeight) / this._grid.cellHeight));
         /** 结束行 */
-        const endY = Math.min(this._grid.rows - 1, Math.ceil(maxDiamondY - this._grid.originCoordY) - 1);
+        const endY = Math.min(this._grid.rows - 1, Math.ceil((maxWorldY + this._grid.halfMapHeight) / this._grid.cellHeight) - 1);
 
         /** 原始覆盖格子列表 */
         const rawGridList: GridCoord[] = [];
@@ -355,7 +361,7 @@ export class PathfindingBlockMap {
         return rawCellIndexList;
     }
 
-    /** 规则化占地草图，裁掉毛刺并补齐为完整棱形 */
+    /** 规则化占地草图，裁掉毛刺并补齐为完整矩形 */
     private normalizeFootprintCellIndexes(rawGridList: GridCoord[]): number[] {
         /** 占地最小列 */
         let minX = rawGridList[0].x;

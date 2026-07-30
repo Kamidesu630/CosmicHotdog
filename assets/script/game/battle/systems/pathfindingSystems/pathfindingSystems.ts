@@ -1,13 +1,13 @@
 /**
  * PathfindingSystems 使用说明：
- * 1. 该系统负责战斗地图的 45° 棱形网格寻路，内部使用 8 方向 A*，并限制斜向穿角。
+ * 1. 该系统负责战斗地图的 32×32 正方形网格寻路，内部使用 8 方向 A*，并限制斜向穿角。
  * 2. 地图节点挂到 `views['map']` 后，调用初始化流程即可自动按地图尺寸构建网格缓存。
  * 3. `setStaticBlocked` 用于写入地形阻塞，`addDynamicBlockByGrid` / `moveDynamicBlockByGrid` / `removeDynamicBlockBySource`
  *    用于维护玩家、怪物、机关等动态占位。
  * 4. 外部寻路仍然直接调用 `queryPathByWorld` 或 `findPathByWorld`，返回的世界坐标为格子中心点。
  * 5. 地图级 PolygonCollider2D 禁行区支持严格采样：按多边形命中的原始格子直接阻塞，不自动补齐规则外形。
- * 6. 建筑占地默认仍走规则化采样：会先按棱形格与多边形相交结果采样，再自动裁剪毛刺并补齐为完整区域。
- * 7. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化棱形格和阻塞状态。
+ * 6. 建筑占地默认仍走规则化采样：会先按正方形格与多边形相交结果采样，再自动裁剪毛刺并补齐为完整区域。
+ * 7. 调试网格可通过 `showDebugGrid` / `hideDebugGrid` / `refreshDebugGrid` 控制显示，用于可视化正方形格和阻塞状态。
  */
 import { _decorator, Vec2, Vec3 } from 'cc';
 import app from '../../../../app';
@@ -92,7 +92,7 @@ export class PathfindingSystems extends BaseWindow {
     /**
      * 初始化地图网格
      * 用途：
-     * - 使用地图配置尺寸构建棱形网格；
+     * - 使用地图配置尺寸构建正方形网格；
      * - 重置阻塞数据、A* 缓存和调试绘制绑定。
      */
     public initMapGrid(mapWidth: number, mapHeight: number) {
@@ -116,7 +116,7 @@ export class PathfindingSystems extends BaseWindow {
     /**
      * 世界坐标转网格坐标
      * @param worldPos 世界坐标，默认以地图中心为原点
-     * @returns 该坐标落入的棱形格下标
+     * @returns 该坐标落入的正方形格下标
      */
     public worldToGrid(worldPos: Vec3): GridCoord {
         return this._grid.worldToGrid(worldPos);

@@ -1,23 +1,15 @@
 import { Vec2, Vec3 } from 'cc';
 import { GridCoord, GridRect, PathfindingGridInfo } from './pathfindingTypes';
 
-/** 棱形网格定义与几何计算 */
+/** 正方形网格定义与几何计算 */
 export class PathfindingGrid {
-    /** 棱形格横向对角线长度 */
+    /** 正方形格宽度 */
     private readonly _cellWidth: number = 32;
-    /** 棱形格纵向对角线长度 */
+    /** 正方形格高度 */
     private readonly _cellHeight: number = 32;
 
     /** 地图宽高 */
     private _mapSize: { width: number, height: number } = { width: 0, height: 0 };
-    /** 半格宽 */
-    private _halfCellWidth: number = 0;
-    /** 半格高 */
-    private _halfCellHeight: number = 0;
-    /** 棱形坐标原点 X */
-    private _originCoordX: number = 0;
-    /** 棱形坐标原点 Y */
-    private _originCoordY: number = 0;
     /** 网格列数 */
     private _cols: number = 0;
     /** 网格行数 */
@@ -31,56 +23,12 @@ export class PathfindingGrid {
     /** 稀疏索引到网格坐标映射 */
     private _sparseIndexToGridList: GridCoord[] = [];
 
-    /** 根据地图尺寸初始化棱形网格 */
+    /** 根据地图尺寸初始化正方形网格 */
     public initialize(mapWidth: number, mapHeight: number) {
         this._mapSize.width = mapWidth;
         this._mapSize.height = mapHeight;
-        this._halfCellWidth = this._cellWidth * 0.5;
-        this._halfCellHeight = this._cellHeight * 0.5;
-
-        /** 地图半宽 */
-        const halfMapWidth = mapWidth * 0.5;
-        /** 地图半高 */
-        const halfMapHeight = mapHeight * 0.5;
-        /** 地图角点列表 */
-        const mapCornerList = [
-            new Vec2(-halfMapWidth, -halfMapHeight),
-            new Vec2(halfMapWidth, -halfMapHeight),
-            new Vec2(halfMapWidth, halfMapHeight),
-            new Vec2(-halfMapWidth, halfMapHeight),
-        ];
-
-        /** 棱形坐标最小 X */
-        let minDiamondX = 2147483647;
-        /** 棱形坐标最大 X */
-        let maxDiamondX = -2147483647;
-        /** 棱形坐标最小 Y */
-        let minDiamondY = 2147483647;
-        /** 棱形坐标最大 Y */
-        let maxDiamondY = -2147483647;
-        for (let i = 0; i < mapCornerList.length; i++) {
-            /** 当前角点 */
-            const corner = mapCornerList[i];
-            /** 当前角点对应棱形坐标 */
-            const diamondCoord = this.worldToDiamondCoord(corner.x, corner.y);
-            if (diamondCoord.x < minDiamondX) {
-                minDiamondX = diamondCoord.x;
-            }
-            if (diamondCoord.x > maxDiamondX) {
-                maxDiamondX = diamondCoord.x;
-            }
-            if (diamondCoord.y < minDiamondY) {
-                minDiamondY = diamondCoord.y;
-            }
-            if (diamondCoord.y > maxDiamondY) {
-                maxDiamondY = diamondCoord.y;
-            }
-        }
-
-        this._originCoordX = Math.floor(minDiamondX);
-        this._originCoordY = Math.floor(minDiamondY);
-        this._cols = Math.ceil(maxDiamondX - this._originCoordX);
-        this._rows = Math.ceil(maxDiamondY - this._originCoordY);
+        this._cols = Math.ceil(mapWidth / this._cellWidth);
+        this._rows = Math.ceil(mapHeight / this._cellHeight);
         this._cellCount = this._cols * this._rows;
         this._validCellCount = 0;
         this._denseToSparseIndexMap = new Int32Array(this._cellCount);
@@ -101,61 +49,42 @@ export class PathfindingGrid {
 
     /** 世界坐标转网格坐标 */
     public worldToGrid(worldPos: Vec3): GridCoord {
-        /** 当前棱形浮点坐标 */
-        const diamondCoord = this.worldToDiamondCoord(worldPos.x, worldPos.y);
         return {
-            x: Math.floor(diamondCoord.x - this._originCoordX),
-            y: Math.floor(diamondCoord.y - this._originCoordY),
+            x: Math.floor((worldPos.x + this.halfMapWidth) / this._cellWidth),
+            y: Math.floor((worldPos.y + this.halfMapHeight) / this._cellHeight),
         };
     }
 
     /** 网格坐标转世界坐标 */
     public gridToWorld(gridX: number, gridY: number): Vec3 {
-        /** 当前格中心棱形坐标 X */
-        const diamondX = this._originCoordX + gridX + 0.5;
-        /** 当前格中心棱形坐标 Y */
-        const diamondY = this._originCoordY + gridY + 0.5;
         return new Vec3(
-            (diamondX - diamondY) * this._halfCellWidth,
-            (diamondX + diamondY) * this._halfCellHeight,
+            -this.halfMapWidth + (gridX + 0.5) * this._cellWidth,
+            -this.halfMapHeight + (gridY + 0.5) * this._cellHeight,
             0,
         );
     }
 
-    /** 判断圆形是否与指定棱形格发生重叠 */
+    /** 判断圆形是否与指定正方形格发生重叠 */
     public doesCircleOverlapCell(worldPos: Vec3, radius: number, gridX: number, gridY: number): boolean {
-        /** 当前棱形四个角点 */
-        const diamondCornerList = this.buildDiamondCornerList(gridX, gridY);
-        /** 当前圆心二维坐标 */
-        const circleCenter = new Vec2(worldPos.x, worldPos.y);
-        if (this.isPointInsidePolygon(circleCenter, diamondCornerList)) {
-            return true;
-        }
-
+        /** 当前格左边界 */
+        const minX = -this.halfMapWidth + gridX * this._cellWidth;
+        /** 当前格右边界 */
+        const maxX = minX + this._cellWidth;
+        /** 当前格下边界 */
+        const minY = -this.halfMapHeight + gridY * this._cellHeight;
+        /** 当前格上边界 */
+        const maxY = minY + this._cellHeight;
+        /** 圆心到格子的最近 X 坐标 */
+        const nearestX = Math.max(minX, Math.min(worldPos.x, maxX));
+        /** 圆心到格子的最近 Y 坐标 */
+        const nearestY = Math.max(minY, Math.min(worldPos.y, maxY));
+        /** 圆心与最近点的 X 偏移 */
+        const deltaX = worldPos.x - nearestX;
+        /** 圆心与最近点的 Y 偏移 */
+        const deltaY = worldPos.y - nearestY;
         /** 半径平方 */
         const radiusSq = radius * radius;
-        for (let i = 0; i < diamondCornerList.length; i++) {
-            /** 当前角点 */
-            const point = diamondCornerList[i];
-            /** 角点到圆心的 X 偏移 */
-            const deltaX = point.x - worldPos.x;
-            /** 角点到圆心的 Y 偏移 */
-            const deltaY = point.y - worldPos.y;
-            if (deltaX * deltaX + deltaY * deltaY <= radiusSq) {
-                return true;
-            }
-        }
-
-        for (let i = 0; i < diamondCornerList.length; i++) {
-            /** 当前边起点 */
-            const pointA = diamondCornerList[i];
-            /** 当前边终点 */
-            const pointB = diamondCornerList[(i + 1) % diamondCornerList.length];
-            if (this.getPointToSegmentDistanceSq(circleCenter, pointA, pointB) <= radiusSq) {
-                return true;
-            }
-        }
-        return false;
+        return deltaX * deltaX + deltaY * deltaY <= radiusSq;
     }
 
     /** 将世界坐标夹到地图边界内，保留贴边时的切向位移 */
@@ -233,18 +162,18 @@ export class PathfindingGrid {
         return null;
     }
 
-    /** 判断多边形是否与指定棱形格发生重叠 */
+    /** 判断多边形是否与指定正方形格发生重叠 */
     public doesPolygonOverlapCell(worldPoints: Vec2[], gridX: number, gridY: number): boolean {
-        /** 当前棱形四个角点 */
-        const diamondCornerList = this.buildDiamondCornerList(gridX, gridY);
-        for (let i = 0; i < diamondCornerList.length; i++) {
-            if (this.isPointInsidePolygon(diamondCornerList[i], worldPoints)) {
+        /** 当前正方形四个角点 */
+        const squareCornerList = this.buildSquareCornerList(gridX, gridY);
+        for (let i = 0; i < squareCornerList.length; i++) {
+            if (this.isPointInsidePolygon(squareCornerList[i], worldPoints)) {
                 return true;
             }
         }
 
         for (let i = 0; i < worldPoints.length; i++) {
-            if (this.isPointInsidePolygon(worldPoints[i], diamondCornerList)) {
+            if (this.isPointInsidePolygon(worldPoints[i], squareCornerList)) {
                 return true;
             }
         }
@@ -254,11 +183,11 @@ export class PathfindingGrid {
             const pointA = worldPoints[i];
             /** 当前多边形边终点 */
             const pointB = worldPoints[(i + 1) % worldPoints.length];
-            for (let j = 0; j < diamondCornerList.length; j++) {
-                /** 当前棱形边起点 */
-                const pointC = diamondCornerList[j];
-                /** 当前棱形边终点 */
-                const pointD = diamondCornerList[(j + 1) % diamondCornerList.length];
+            for (let j = 0; j < squareCornerList.length; j++) {
+                /** 当前正方形边起点 */
+                const pointC = squareCornerList[j];
+                /** 当前正方形边终点 */
+                const pointD = squareCornerList[(j + 1) % squareCornerList.length];
                 if (this.isSegmentIntersect(pointA, pointB, pointC, pointD)) {
                     return true;
                 }
@@ -267,15 +196,21 @@ export class PathfindingGrid {
         return false;
     }
 
-    /** 构建棱形格四个角点 */
-    public buildDiamondCornerList(gridX: number, gridY: number): Vec2[] {
-        /** 当前格中心点 */
-        const center = this.gridToWorld(gridX, gridY);
+    /** 构建正方形格四个角点 */
+    public buildSquareCornerList(gridX: number, gridY: number): Vec2[] {
+        /** 当前格左边界 */
+        const minX = -this.halfMapWidth + gridX * this._cellWidth;
+        /** 当前格右边界 */
+        const maxX = minX + this._cellWidth;
+        /** 当前格下边界 */
+        const minY = -this.halfMapHeight + gridY * this._cellHeight;
+        /** 当前格上边界 */
+        const maxY = minY + this._cellHeight;
         return [
-            new Vec2(center.x, center.y + this._halfCellHeight),
-            new Vec2(center.x + this._halfCellWidth, center.y),
-            new Vec2(center.x, center.y - this._halfCellHeight),
-            new Vec2(center.x - this._halfCellWidth, center.y),
+            new Vec2(minX, maxY),
+            new Vec2(maxX, maxY),
+            new Vec2(maxX, minY),
+            new Vec2(minX, minY),
         ];
     }
 
@@ -284,7 +219,7 @@ export class PathfindingGrid {
         /** 有效格子索引列表 */
         const validCellIndexList: number[] = [];
         /** 单格总面积 */
-        const diamondArea = this._cellWidth * this._cellHeight * 0.5;
+        const cellArea = this._cellWidth * this._cellHeight;
         /** 地图左边界 */
         const minX = -this.halfMapWidth;
         /** 地图右边界 */
@@ -296,17 +231,17 @@ export class PathfindingGrid {
 
         for (let gridY = 0; gridY < this._rows; gridY++) {
             for (let gridX = 0; gridX < this._cols; gridX++) {
-                /** 当前棱形格四个角点 */
-                const diamondCornerList = this.buildDiamondCornerList(gridX, gridY);
+                /** 当前正方形格四个角点 */
+                const squareCornerList = this.buildSquareCornerList(gridX, gridY);
                 /** 当前格与地图矩形的裁剪结果 */
-                const clippedPolygon = this.clipPolygonByRect(diamondCornerList, minX, maxX, minY, maxY);
+                const clippedPolygon = this.clipPolygonByRect(squareCornerList, minX, maxX, minY, maxY);
                 if (clippedPolygon.length < 3) {
                     continue;
                 }
 
                 /** 当前重叠面积 */
                 const overlapArea = this.getPolygonArea(clippedPolygon);
-                if (overlapArea / diamondArea < minOverlapRatio) {
+                if (overlapArea / cellArea < minOverlapRatio) {
                     continue;
                 }
                 validCellIndexList.push(this.toIndexUnchecked(gridX, gridY));
@@ -381,14 +316,6 @@ export class PathfindingGrid {
         return gridY * this._cols + gridX;
     }
 
-    /** 世界坐标转棱形浮点坐标 */
-    public worldToDiamondCoord(worldX: number, worldY: number): Vec2 {
-        return new Vec2(
-            (worldX / this._halfCellWidth + worldY / this._halfCellHeight) * 0.5,
-            (worldY / this._halfCellHeight - worldX / this._halfCellWidth) * 0.5,
-        );
-    }
-
     /** 网格总数 */
     public get cellCount(): number {
         return this._cellCount;
@@ -437,16 +364,6 @@ export class PathfindingGrid {
     /** 单格高度 */
     public get cellHeight(): number {
         return this._cellHeight;
-    }
-
-    /** 棱形坐标原点 X */
-    public get originCoordX(): number {
-        return this._originCoordX;
-    }
-
-    /** 棱形坐标原点 Y */
-    public get originCoordY(): number {
-        return this._originCoordY;
     }
 
     /** 按稀疏索引读取网格坐标 */
@@ -657,41 +574,6 @@ export class PathfindingGrid {
             return false;
         }
         return true;
-    }
-
-    /** 计算点到线段的最短距离平方 */
-    private getPointToSegmentDistanceSq(point: Vec2, segmentStart: Vec2, segmentEnd: Vec2): number {
-        /** 线段向量 X */
-        const segmentX = segmentEnd.x - segmentStart.x;
-        /** 线段向量 Y */
-        const segmentY = segmentEnd.y - segmentStart.y;
-        /** 点相对起点的向量 X */
-        const pointX = point.x - segmentStart.x;
-        /** 点相对起点的向量 Y */
-        const pointY = point.y - segmentStart.y;
-        /** 线段长度平方 */
-        const segmentLengthSq = segmentX * segmentX + segmentY * segmentY;
-        if (segmentLengthSq <= 0.000001) {
-            return pointX * pointX + pointY * pointY;
-        }
-
-        /** 投影参数 */
-        let projection = (pointX * segmentX + pointY * segmentY) / segmentLengthSq;
-        if (projection < 0) {
-            projection = 0;
-        } else if (projection > 1) {
-            projection = 1;
-        }
-
-        /** 投影点 X */
-        const closestX = segmentStart.x + segmentX * projection;
-        /** 投影点 Y */
-        const closestY = segmentStart.y + segmentY * projection;
-        /** 点到投影点的 X 偏移 */
-        const deltaX = point.x - closestX;
-        /** 点到投影点的 Y 偏移 */
-        const deltaY = point.y - closestY;
-        return deltaX * deltaX + deltaY * deltaY;
     }
 
     /** 用矩形边界裁剪多边形，返回裁剪后的顶点列表 */
