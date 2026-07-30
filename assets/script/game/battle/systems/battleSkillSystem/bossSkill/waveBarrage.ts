@@ -12,10 +12,6 @@ const { ccclass, property } = _decorator;
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 /** 波纹齐射触发特效对象池键 */
 const WAVE_BARRAGE_CAST_EFFECT_POOL_KEY = 'waveBarrageCastEffect';
-/** 波纹齐射触发特效预热数量 */
-const WAVE_BARRAGE_CAST_EFFECT_WARM_COUNT = 8;
-/** 波纹齐射触发特效对象池最大容量 */
-const WAVE_BARRAGE_CAST_EFFECT_MAX_COUNT = 8;
 
 /** 波纹齐射技能组件 */
 @ccclass('WaveBarrage')
@@ -438,8 +434,8 @@ export class WaveBarrage extends BaseEnemySkill {
         app.objectPoolManager.registerConfig(
             WAVE_BARRAGE_CAST_EFFECT_POOL_KEY,
             effectPrefab,
-            WAVE_BARRAGE_CAST_EFFECT_WARM_COUNT,
-            WAVE_BARRAGE_CAST_EFFECT_MAX_COUNT,
+            this.configBarrageCount,
+            this.configBarrageCount,
         );
     }
 
