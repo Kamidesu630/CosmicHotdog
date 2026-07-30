@@ -199,6 +199,9 @@ export class EliteBrain extends EnemySkillBrainBase {
         for (let i = 0; i < skillCount; i++) {
             const skillIndex = (this._nextSkillIndex + i) % skillCount;
             const skillRuntime = this._eliteSkillRuntimeList[skillIndex];
+            if (!skillRuntime.component.isSkillReady()) {
+                continue;
+            }
             const castTarget = this.resolveEnemySkillTarget();
             if (castTarget === null) {
                 return;

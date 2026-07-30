@@ -159,6 +159,11 @@ export abstract class BaseEnemySkill extends BaseWindow {
         return this._cooldownRemaining <= 0;
     }
 
+    /** 当前技能冷却是否结束，可用于 AI 在施法前决定是否进入技能分支 */
+    public isSkillReady(): boolean {
+        return this.canStartSkill(false);
+    }
+
     /** 消耗一次技能冷却 */
     protected consumeCooldown() {
         if (this.configCooldownSeconds <= 0) {
