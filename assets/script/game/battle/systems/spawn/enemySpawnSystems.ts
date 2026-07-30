@@ -70,6 +70,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 当前是否被 Boss 波次阻塞 */
     private _isBossWaveBlocked: boolean = false;
 
+    /** GM Boss 生成尚未完成时阻止空场触发胜利 */
+    private _isBossWavePreparing: boolean = false;
+
     /** 当前阻塞后续波次的 Boss 节点 */
     private _blockingBossNode: Node = null;
 
@@ -200,6 +203,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._hasTriggeredVictory = false;
         this._enemyCountLogElapsed = 0;
         this._isBossWaveBlocked = false;
+        this._isBossWavePreparing = false;
         this._blockingBossNode = null;
     }
 
@@ -371,6 +375,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 检查当前关卡胜利条件 */
     private checkVictoryCondition() {
         if (this._hasTriggeredVictory) {
+            return;
+        }
+        if (this._isBossWavePreparing) {
             return;
         }
         if (this._isBossWaveBlocked) {
@@ -601,36 +608,41 @@ export class EnemySpawnSystems extends BaseWindow {
             return false;
         }
 
-        this.clearAllCurrentEnemiesByGm();
-        this.activeWaveStateList.length = 0;
-        this.nextClearPrevWaveIndex = -1;
-        this.elapsedBattleTime = Math.max(this.elapsedBattleTime, bossWaveRuntime.startTime);
-        this.nextWaveIndex = this.currentStageRuntime.waveList.length;
-        this.isFinished = true;
-        this._hasTriggeredVictory = false;
-        this._isBossWaveBlocked = false;
-        this._blockingBossNode = null;
-        app.combatData.isTargetRangeActive = false;
+        this._isBossWavePreparing = true;
+        try {
+            this.clearAllCurrentEnemiesByGm();
+            this.activeWaveStateList.length = 0;
+            this.nextClearPrevWaveIndex = -1;
+            this.elapsedBattleTime = Math.max(this.elapsedBattleTime, bossWaveRuntime.startTime);
+            this.nextWaveIndex = this.currentStageRuntime.waveList.length;
+            this.isFinished = true;
+            this._hasTriggeredVictory = false;
+            this._isBossWaveBlocked = false;
+            this._blockingBossNode = null;
+            app.combatData.isTargetRangeActive = false;
 
-        for (let i = 0; i < bossWaveRuntime.enemySpawnList.length; i++) {
-            /** 当前 Boss 波次怪物配置 */
-            const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
-            for (let j = 0; j < enemySpawnRuntime.count; j++) {
-                const spawnPosition = this.findSpawnWorldPosition(
-                    enemySpawnRuntime.enemyId,
-                    bossWaveRuntime,
-                );
-                if (spawnPosition === null) {
-                    continue;
+            for (let i = 0; i < bossWaveRuntime.enemySpawnList.length; i++) {
+                /** 当前 Boss 波次怪物配置 */
+                const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
+                for (let j = 0; j < enemySpawnRuntime.count; j++) {
+                    const spawnPosition = this.findSpawnWorldPosition(
+                        enemySpawnRuntime.enemyId,
+                        bossWaveRuntime,
+                    );
+                    if (spawnPosition === null) {
+                        continue;
+                    }
+
+                    const enemyNode = await this.spawnEnemy(
+                        enemySpawnRuntime.enemyId,
+                        spawnPosition,
+                        bossWaveRuntime.baseMultiplier,
+                    );
+                    await this.tryBlockByBossWave(bossWaveRuntime, enemyNode);
                 }
-
-                const enemyNode = await this.spawnEnemy(
-                    enemySpawnRuntime.enemyId,
-                    spawnPosition,
-                    bossWaveRuntime.baseMultiplier,
-                );
-                await this.tryBlockByBossWave(bossWaveRuntime, enemyNode);
             }
+        } finally {
+            this._isBossWavePreparing = false;
         }
         return this._isBossWaveBlocked;
     }
