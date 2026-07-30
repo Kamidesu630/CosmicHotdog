@@ -34,6 +34,9 @@ export class StartWindow extends BaseWindow {
     /** 按钮防重复点击间隔毫秒 */
     private readonly _repeatClickIntervalMs: number = 300;
 
+    /** 战斗准备界面是否正在加载 */
+    private _isBattlePrepWindowOpening: boolean = false;
+
     constructor(){
         super();
         this.views["setting"] = null;
@@ -72,11 +75,21 @@ export class StartWindow extends BaseWindow {
     }
 
     // 开启常规局内游戏窗口
-    public openSceleMap(){
+    public async openSceleMap(){
         if (!this.consumeOpenActionClick('startBtn')) {
             return;
         }
-        app.uiMgr.showWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
+        if (this._isBattlePrepWindowOpening) {
+            return;
+        }
+
+        this._isBattlePrepWindowOpening = true;
+        try {
+            await app.uiMgr.showWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
+        }
+        finally {
+            this._isBattlePrepWindowOpening = false;
+        }
     }
 
     // 点击设置

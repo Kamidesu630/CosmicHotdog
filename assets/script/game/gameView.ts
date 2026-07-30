@@ -67,9 +67,24 @@ export class GameView extends BaseView {
 
     /** 启动正常游戏模式 */
     public async startNormalGame() {
+        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_BATTLE_PREP_WINDOW);
+        if (this._isBattleTransitionRunning) {
+            return;
+        }
+
+        this._isBattleTransitionRunning = true;
         app.uiMgr.showLoadingGameWindow();
-        await this.enterCurrentBattle();
-        app.uiMgr.completeLoadingGameWindow();
+        try {
+            await this.enterCurrentBattle();
+            app.uiMgr.completeLoadingGameWindow();
+        }
+        catch (error) {
+            app.uiMgr.hideLoadingGameWindow();
+            throw error;
+        }
+        finally {
+            this._isBattleTransitionRunning = false;
+        }
     }
 
     /** 重开当前战斗 */

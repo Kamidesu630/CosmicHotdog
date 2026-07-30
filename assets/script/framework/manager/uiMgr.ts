@@ -13,6 +13,8 @@ export class UIMgr extends BaseMgr {
 
     /** 窗口配置表类 */
     private windowConfig: WindowConfig;
+    /** 窗口打开请求版本表 */
+    private _windowRequestVersionMap: { [eventName: string]: number } = Object.create(null);
     /** loading 引用计数 */
     private _loadingRefCount: number = 0;
     /** loading 显示起始时间（毫秒） */
@@ -63,31 +65,49 @@ export class UIMgr extends BaseMgr {
 
     /** 显示窗口 */
     public async showWindow(eventName: AppEventType, data?: any) {
-        return new Promise(async (resolve, reject) => {
-            const { config, prefab } = await this.loadWindowPrefab(eventName);
-            const node = instantiate(prefab);
-            const windowbg = instantiate(this.windowNode.getChildByName('windowClickMask'));
-            windowbg.active = true;
-            this.windowNode.addChild(windowbg);
-            windowbg.addChild(node);
-            node.setPosition(new Vec3(0, 0, 0));
-            const script = node.addComponent(config.script) as BaseWindow;
-            script.initUI(data);
-            if (config.isPopUpAnim) {
-                script.isPopUpWindow = config.isPopUpAnim;
-                script.showPopUpAnimation();
-            }
-            if (config.isBottomAnimation) {
-                node.addComponent(UIOpacity);
-                script.isBottomAnimation = config.isBottomAnimation;
-                script.showBottomAnimation();
-            }
-            if (config.isTipsAnimation) {
-                script.isTipsAnimation = config.isTipsAnimation;
-                script.showBTipsAnimation();
-            }
-            resolve(script);
-        });
+        /** 本次打开请求对应的版本 */
+        const requestVersion = this.getWindowRequestVersion(eventName);
+        const { config, prefab } = await this.loadWindowPrefab(eventName);
+        if (requestVersion !== this.getWindowRequestVersion(eventName)) {
+            return null;
+        }
+
+        const node = instantiate(prefab);
+        const windowbg = instantiate(this.windowNode.getChildByName('windowClickMask'));
+        windowbg.active = true;
+        this.windowNode.addChild(windowbg);
+        windowbg.addChild(node);
+        node.setPosition(new Vec3(0, 0, 0));
+        const script = node.addComponent(config.script) as BaseWindow;
+        script.initUI(data);
+        if (config.isPopUpAnim) {
+            script.isPopUpWindow = config.isPopUpAnim;
+            script.showPopUpAnimation();
+        }
+        if (config.isBottomAnimation) {
+            node.addComponent(UIOpacity);
+            script.isBottomAnimation = config.isBottomAnimation;
+            script.showBottomAnimation();
+        }
+        if (config.isTipsAnimation) {
+            script.isTipsAnimation = config.isTipsAnimation;
+            script.showBTipsAnimation();
+        }
+        return script;
+    }
+
+    /** 使指定窗口的未完成打开请求失效 */
+    public invalidateWindowRequests(eventName: AppEventType) {
+        this._windowRequestVersionMap[eventName] = this.getWindowRequestVersion(eventName) + 1;
+    }
+
+    /** 获取指定窗口当前打开请求版本 */
+    private getWindowRequestVersion(eventName: AppEventType) {
+        const requestVersion = this._windowRequestVersionMap[eventName];
+        if (requestVersion === undefined) {
+            return 0;
+        }
+        return requestVersion;
     }
 
     /** 判断 bundle 是否已加载到内存。 */
@@ -155,7 +175,7 @@ export class UIMgr extends BaseMgr {
         data?: any,
         extraBundleNameList: string[] = [],
         loadingText: string = '加载中...'
-    ): Promise<BaseWindow> {
+    ): Promise<BaseWindow | null> {
         const config = this.windowConfig.getWindowConfig(eventName);
         const requiredBundleNameList: string[] = [];
         let configBundleName = '';
@@ -170,7 +190,7 @@ export class UIMgr extends BaseMgr {
         }
 
         await this.preloadMissingBundlesIfNeed(requiredBundleNameList, loadingText);
-        return this.showWindow(eventName, data) as Promise<BaseWindow>;
+        return this.showWindow(eventName, data);
     }
 
     /** 显示视图 */

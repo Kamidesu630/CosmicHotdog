@@ -6,7 +6,7 @@ import { DROP_ITEM_HUD_POOL_KEY, DropItem } from '../common/dropItem';
 const { ccclass } = _decorator;
 
 /** 场上可拾取掉落物全局上限 */
-const MAX_ACTIVE_DROP_COUNT = 200;
+const MAX_ACTIVE_DROP_COUNT = 100;
 
 /** 生命回复掉落物固定拾取半径 */
 const HEAL_DROP_PICKUP_RADIUS = 50;
