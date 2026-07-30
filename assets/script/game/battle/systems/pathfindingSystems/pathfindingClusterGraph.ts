@@ -1,11 +1,11 @@
 import { PathfindingBlockMap } from './pathfindingBlockMap';
 import { PathfindingGrid } from './pathfindingGrid';
 
+/** 单个导航区块包含的网格边长 */
+export const PATHFINDING_CLUSTER_CELL_SPAN: number = 16;
+
 /** 固定区块导航图，先筛选 A* 需要搜索的地图走廊 */
 export class PathfindingClusterGraph {
-    /** 单个导航区块包含的网格边长 */
-    private readonly _clusterCellSpan: number = 16;
-
     /** 导航区块列数 */
     private _clusterCols: number = 0;
     /** 导航区块行数 */
@@ -23,8 +23,8 @@ export class PathfindingClusterGraph {
 
     /** 初始化区块尺寸并标记为待构建 */
     public initialize() {
-        this._clusterCols = Math.ceil(this._grid.cols / this._clusterCellSpan);
-        this._clusterRows = Math.ceil(this._grid.rows / this._clusterCellSpan);
+        this._clusterCols = Math.ceil(this._grid.cols / PATHFINDING_CLUSTER_CELL_SPAN);
+        this._clusterRows = Math.ceil(this._grid.rows / PATHFINDING_CLUSTER_CELL_SPAN);
         this._neighborMap.clear();
         this._isDirty = true;
     }
@@ -163,8 +163,8 @@ export class PathfindingClusterGraph {
 
     /** 将网格坐标转换为区块索引 */
     private _toClusterIndexByGrid(gridX: number, gridY: number): number {
-        const clusterX = Math.floor(gridX / this._clusterCellSpan);
-        const clusterY = Math.floor(gridY / this._clusterCellSpan);
+        const clusterX = Math.floor(gridX / PATHFINDING_CLUSTER_CELL_SPAN);
+        const clusterY = Math.floor(gridY / PATHFINDING_CLUSTER_CELL_SPAN);
         return clusterY * this._clusterCols + clusterX;
     }
 
