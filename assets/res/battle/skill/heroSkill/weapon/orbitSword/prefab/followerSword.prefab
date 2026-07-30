@@ -215,7 +215,7 @@
       "a": 255
     },
     "_preview": false,
-    "_fadeTime": 0.5,
+    "_fadeTime": 0.2,
     "_minSeg": 1,
     "_stroke": 12,
     "_texture": {

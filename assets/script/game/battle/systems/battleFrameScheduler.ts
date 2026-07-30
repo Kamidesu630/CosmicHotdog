@@ -1,4 +1,5 @@
 import { _decorator, Component } from 'cc';
+import app from '../../../app';
 
 const { ccclass } = _decorator;
 
@@ -104,6 +105,9 @@ export class BattleFrameScheduler extends Component {
     }
 
     protected update(deltaTime: number) {
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
         this._elapsedTime += deltaTime;
         this._processBucket(BattleFrameTaskCategory.ENEMY_AI);
         this._processBucket(BattleFrameTaskCategory.ELITE_AI);

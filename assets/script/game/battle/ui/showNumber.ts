@@ -74,6 +74,9 @@ export class ShowNumber extends BaseWindow {
     /** 渐隐延迟 */
     private _fadeDelay: number = 0.3;
 
+    /** 飘字回收时通知活跃列表的回调 */
+    private _recycleHandler: (node: Node) => void = null;
+
     constructor(){
         super();
     }
@@ -103,6 +106,11 @@ export class ShowNumber extends BaseWindow {
 
     public initUI(data?: ShowNumberInitData): void {
         super.initUI();
+        this.refresh(data);
+    }
+
+    /** 重置显示内容并重新播放飘字动画 */
+    public refresh(data: ShowNumberInitData) {
         this.node.active = true;
         this._ensureComponentCache();
         this._uiOpacity.opacity = 255;
@@ -112,6 +120,16 @@ export class ShowNumber extends BaseWindow {
         this._label.outlineColor = data.isCritical ? this._criticalOutlineColor : this._normalOutlineColor;
         this._criticalImage.active = data.isCritical;
         this.addListener();
+    }
+
+    /** 设置飘字回收通知 */
+    public setRecycleHandler(handler: (node: Node) => void) {
+        this._recycleHandler = handler;
+    }
+
+    /** 立即停止动画并回收飘字 */
+    public recycleImmediately() {
+        this._recycleSelf();
     }
     
     public addListener(){
@@ -199,6 +217,9 @@ export class ShowNumber extends BaseWindow {
         Tween.stopAllByTarget(this.node);
         Tween.stopAllByTarget(this._uiOpacity);
         this._uiOpacity.opacity = 255;
+        const recycleHandler = this._recycleHandler;
+        this._recycleHandler = null;
+        recycleHandler(this.node);
         app.objectPoolManager.recycle('showNumber', this.node);
     }
 
