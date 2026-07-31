@@ -79,6 +79,9 @@ export class BattleCommon extends BaseWindow {
     /** 靶场 DPS 面板脚本 */
     private _battleDpsPanel: BattleDpsPanel = null;
 
+    /** 靶场怪物数量文本 */
+    private _targetRangeUnitNumLabel: Label = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -100,6 +103,7 @@ export class BattleCommon extends BaseWindow {
         this.views['effectParent'] = null;
         this.views['black'] = null;
         this.views['dps'] = null;
+        this.views['unitNum'] = null;
 
         this.views['Button'] = null;
     }
@@ -111,6 +115,8 @@ export class BattleCommon extends BaseWindow {
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
+        this._targetRangeUnitNumLabel = this.views['unitNum'].getComponent(Label);
+        this.views['unitNum'].active = false;
         this.initBattleDpsPanel();
         this.initGuideArrowSystem();
         this.initBossBattleTransition();
@@ -568,6 +574,22 @@ export class BattleCommon extends BaseWindow {
     /** 显示靶场 DPS 节点 */
     public showTargetRangeDpsPanel() {
         this._battleDpsPanel.showForTargetRange();
+    }
+
+    /** 显示靶场怪物数量 */
+    public showTargetRangeUnitNum(unitCount: number) {
+        this.views['unitNum'].active = true;
+        this.refreshTargetRangeUnitNum(unitCount);
+    }
+
+    /** 刷新靶场怪物数量 */
+    public refreshTargetRangeUnitNum(unitCount: number) {
+        this._targetRangeUnitNumLabel.string = `怪物数量：${unitCount}`;
+    }
+
+    /** 隐藏靶场怪物数量 */
+    public hideTargetRangeUnitNum() {
+        this.views['unitNum'].active = false;
     }
 
     /** 开始靶场 DPS 统计 */

@@ -736,6 +736,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isEnemyTargetRangeActive = false;
         app.combatData.isTargetRangeActive = true;
         app.combatData.isBossArenaActive = false;
+        app.combatData.commonBattleHUD.hideTargetRangeUnitNum();
         app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
 
         /** 靶场 Boss 出生点 */
@@ -782,6 +783,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isEnemyTargetRangeActive = true;
         app.combatData.isTargetRangeActive = true;
         app.combatData.isBossArenaActive = false;
+        app.combatData.commonBattleHUD.showTargetRangeUnitNum(0);
         app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
         app.combatData.enemyAiScheduler.setAiPaused(true);
         await app.combatData.commonBattleHUD.playEnemyTargetRangeTransition(async () => {
@@ -828,6 +830,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 },
             );
         }
+        app.combatData.commonBattleHUD.refreshTargetRangeUnitNum(this.getFieldEnemyCount());
     }
 
     /** 确保靶场全部随机普通怪对象池均已注册 */
