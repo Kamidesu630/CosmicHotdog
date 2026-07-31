@@ -1,5 +1,6 @@
 import { _decorator, Camera, Layers, Node, Sprite, tween, Tween, UITransform, Vec3 } from 'cc';
 import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { DROP_ITEM_HUD_POOL_KEY, DropItem } from '../common/dropItem';
 
@@ -241,6 +242,7 @@ export class DropRegistrySystem extends BaseWindow {
         this.unregisterDrop(runtime.dropId);
         /** 当前拾取物品配置 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(runtime.itemId);
+        app.notification.emit(AppEventType.HERO_PICKUP_ITEM_EVENT, runtime.itemId, runtime.count);
         /** 任务拾取分类键，普通与大经验共用经验灵魂进度 */
         const taskPickupKey = itemRuntime.itemType === 'exp' ? 'exp' : itemRuntime.key;
         app.taskSystem.recordTaskProgressByAdd('pickupItem', taskPickupKey, runtime.count);

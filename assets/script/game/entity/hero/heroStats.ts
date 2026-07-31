@@ -14,6 +14,8 @@ import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../b
 import { HeroController } from './heroController';
 import { BattlePauseReason } from '../../battle/systems/battlePauseSystem';
 import { HeroWeapon } from './heroWeapon';
+import { ColorAffixRuntime } from '../../../cfg/colorAffixRuntimeData';
+import { ColorAffixController } from './colorAffixController';
 
 const { ccclass } = _decorator;
 
@@ -48,6 +50,47 @@ export type HeroDamageBlocker = (
  */
 @ccclass('HeroStats')
 export class HeroStats extends BattleAttributeStats {
+    /** 应用彩词条的立即生效属性 */
+    public applyColorAffix(colorAffixRuntime: ColorAffixRuntime) {
+        const effectList: EffectRuntime[] = [];
+        const paramList = colorAffixRuntime.paramList;
+        if (colorAffixRuntime.effectKey === 'glassCannon') {
+            effectList.push(this.buildColorAffixEffect('addMaxHpPct', paramList[1]));
+        }
+        else if (colorAffixRuntime.effectKey === 'dionysusGene') {
+            effectList.push(this.buildColorAffixEffect('addMaxHpPct', paramList[1]));
+        }
+        else if (colorAffixRuntime.effectKey === 'marathonChampion') {
+            effectList.push(this.buildColorAffixEffect('addMoveSpeedPct', paramList[0]));
+        }
+        else if (colorAffixRuntime.effectKey === 'tapDance') {
+            effectList.push(this.buildColorAffixEffect('addMaxHpPct', paramList[1]));
+            effectList.push(this.buildColorAffixEffect('addMoveSpeedPct', paramList[2]));
+            effectList.push(this.buildColorAffixEffect('addCooldownReducePct', paramList[3]));
+            const scaleRatio = 1 + paramList[0] / 100;
+            this.node.setScale(this.node.scale.x * scaleRatio, this.node.scale.y * scaleRatio, this.node.scale.z);
+        }
+        else if (colorAffixRuntime.effectKey === 'ultimateAcceleration') {
+            effectList.push(this.buildColorAffixEffect('addCooldownReducePct', paramList[0]));
+        }
+        else if (colorAffixRuntime.effectKey === 'heavyHitter') {
+            effectList.push(this.buildColorAffixEffect('addCooldownReducePct', paramList[1]));
+        }
+        if (effectList.length > 0) {
+            app.combatData.battleEffectSystem.applyEffectList(effectList, {
+                sourceType: 'colorAffix',
+                sourceId: colorAffixRuntime.affixId,
+                casterNode: this.node,
+            }, this.node);
+        }
+        const colorAffixController = this.node.addComponent(ColorAffixController);
+        colorAffixController.activate(colorAffixRuntime);
+    }
+
+    /** 构建彩词条属性效果 */
+    private buildColorAffixEffect(effectKey: string, value: number): EffectRuntime {
+        return { effectId: 0, name: '彩词条属性', effectKey: effectKey, value: value, duration: 0 };
+    }
     /** 词条槽固定总上限 */
     public static readonly MAX_ENTRY_TYPE_COUNT: number = BATTLE_ENTRY_SLOT_CAPACITY;
 

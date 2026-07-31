@@ -1,5 +1,6 @@
 import { EntryLevelRuntime, EntryRuntime } from '../../../../cfg/entryRuntimeData';
 import { WeaponEntryLevelRuntime, WeaponEntryRuntime } from '../../../../cfg/weaponEntryRuntimeData';
+import { ColorAffixRuntime } from '../../../../cfg/colorAffixRuntimeData';
 
 /** 属性词条候选数据 */
 export interface StatsEntryCandidate {
@@ -33,6 +34,8 @@ export enum MixedEntryCandidateType {
     stats = 1,
     /** 武器词条 */
     weapon = 2,
+    /** 彩词条 */
+    colorAffix = 3,
 }
 
 /** 混合词条候选数据 */
@@ -45,6 +48,8 @@ export interface MixedEntryCandidate {
     statsEntryCandidate: StatsEntryCandidate | null;
     /** 武器词条候选 */
     weaponEntryCandidate: WeaponEntryCandidate | null;
+    /** 彩词条候选 */
+    colorAffixRuntime: ColorAffixRuntime | null;
 }
 
 /** 奖励窗口初始化参数 */

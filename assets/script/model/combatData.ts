@@ -33,6 +33,18 @@ export enum GameOverReason {
 }
 
 export class CombatData{
+    /** 本局已获得的彩词条编号，0 表示尚未获得 */
+    private _colorAffixId: number = 0;
+
+    /** 设置本局已获得的彩词条编号 */
+    public set colorAffixId(val: number) {
+        this._colorAffixId = val | 0;
+    }
+
+    /** 获取本局已获得的彩词条编号 */
+    public get colorAffixId() {
+        return this._colorAffixId;
+    }
     /**摇杆数据*/
     private _joystickData:{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3} = {
         joystickDir:new Vec3(),
@@ -477,6 +489,7 @@ export class CombatData{
 
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
+        this._colorAffixId = 0;
         this._heroData = {
             stats: null,
             weapon: null,

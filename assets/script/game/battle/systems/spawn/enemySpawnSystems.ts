@@ -109,6 +109,18 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 场上敌人数量上限 */
     private _enemyMaxCount: number = 0;
 
+    /** 当前关卡是否已达到彩词条解锁波次 */
+    public get isColorAffixAvailable() {
+        if (this.currentStageRuntime === null) {
+            return false;
+        }
+        const totalWaveCount = this.currentStageRuntime.waveList.length;
+        if (totalWaveCount <= 0) {
+            throw new Error('[EnemySpawnSystems] 当前关卡波次列表为空');
+        }
+        return this.nextWaveIndex >= Math.ceil(totalWaveCount * 0.7);
+    }
+
     constructor() {
         super();
     }

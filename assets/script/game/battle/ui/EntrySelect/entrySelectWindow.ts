@@ -3,6 +3,7 @@ import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
 import { HeroStats } from '../../../entity/hero/heroStats';
+import { ColorAffixRuntime } from '../../../../cfg/colorAffixRuntimeData';
 import { EntrySelectCandidateService } from './entrySelectCandidateService';
 import { EntrySelectDescBuilder } from './entrySelectDescBuilder';
 import {
@@ -316,6 +317,17 @@ export class EntrySelectWindow extends BaseWindow {
             return;
         }
 
+        if (mixedEntryCandidate.type === MixedEntryCandidateType.colorAffix) {
+            const colorAffixRuntime = mixedEntryCandidate.colorAffixRuntime;
+            if (colorAffixRuntime === null) {
+                throw new Error(`[EntrySelectWindow] 彩词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+            }
+            app.combatData.colorAffixId = colorAffixRuntime.affixId;
+            this.getHeroStats().applyColorAffix(colorAffixRuntime);
+            this.hidePopUpWindowAnimation();
+            return;
+        }
+
         throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
     }
 
@@ -422,7 +434,35 @@ export class EntrySelectWindow extends BaseWindow {
             return;
         }
 
+        if (mixedEntryCandidate.type === MixedEntryCandidateType.colorAffix) {
+            const colorAffixRuntime = mixedEntryCandidate.colorAffixRuntime;
+            if (colorAffixRuntime === null) {
+                throw new Error(`[EntrySelectWindow] 彩词条候选不存在: candidateIndex=${candidateIndex}`);
+            }
+            await this.loadColorAffixWindow(colorAffixRuntime, candidateIndex);
+            return;
+        }
+
         throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
+    }
+
+    /** 动态加载彩词条，复用进化武器卡牌背景 */
+    private async loadColorAffixWindow(colorAffixRuntime: ColorAffixRuntime, candidateIndex: number) {
+        const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/common/entrySelectWeaponAdv', Prefab, 'battleCommon');
+        const entryNode = instantiate(prefab);
+        this.views['root'].addChild(entryNode);
+        this.bindClickEvent(entryNode, () => {
+            this.selectMixedEntryCandidate(candidateIndex);
+        });
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            colorAffixRuntime.icon + '/spriteFrame',
+            SpriteFrame,
+            colorAffixRuntime.bundle,
+        );
+        entryNode.getChildByName('level').getComponent(Label).string = '彩';
+        entryNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite).spriteFrame = iconSpriteFrame;
+        entryNode.getChildByName('txt').getComponent(Label).string = colorAffixRuntime.name;
+        entryNode.getChildByName('txt_2').getComponent(RichText).string = colorAffixRuntime.description;
     }
 
     /** 获取静态英雄属性脚本 */
@@ -591,6 +631,18 @@ export class EntrySelectWindow extends BaseWindow {
                 heroStats.applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
                 if (isNewWeaponEntry) {
                     remainWeaponSlotCount -= 1;
+                }
+                continue;
+            }
+
+            if (mixedEntryCandidate.type === MixedEntryCandidateType.colorAffix) {
+                const colorAffixRuntime = mixedEntryCandidate.colorAffixRuntime;
+                if (colorAffixRuntime === null) {
+                    throw new Error(`[EntrySelectWindow] 混合彩词条候选不存在: candidateIndex=${i}`);
+                }
+                if (app.combatData.colorAffixId <= 0) {
+                    app.combatData.colorAffixId = colorAffixRuntime.affixId;
+                    heroStats.applyColorAffix(colorAffixRuntime);
                 }
                 continue;
             }

@@ -59,6 +59,7 @@ export class EntrySelectCandidateService {
                 weight: statsEntryCandidate.entryLevelRuntime.weight,
                 statsEntryCandidate: statsEntryCandidate,
                 weaponEntryCandidate: null,
+                colorAffixRuntime: null,
             });
         }
 
@@ -70,7 +71,22 @@ export class EntrySelectCandidateService {
                 weight: weaponEntryCandidate.weaponEntryLevelRuntime.weight,
                 statsEntryCandidate: null,
                 weaponEntryCandidate: weaponEntryCandidate,
+                colorAffixRuntime: null,
             });
+        }
+
+        if (app.combatData.colorAffixId <= 0 && app.combatData.enemySpawnSystems.isColorAffixAvailable) {
+            const colorAffixRuntimeList = app.colorAffixRuntimeData.runtimeList;
+            for (let i = 0; i < colorAffixRuntimeList.length; i++) {
+                const colorAffixRuntime = colorAffixRuntimeList[i];
+                remainCandidateList.push({
+                    type: MixedEntryCandidateType.colorAffix,
+                    weight: colorAffixRuntime.weight,
+                    statsEntryCandidate: null,
+                    weaponEntryCandidate: null,
+                    colorAffixRuntime: colorAffixRuntime,
+                });
+            }
         }
 
         /** 实际抽取数量 */
@@ -93,6 +109,13 @@ export class EntrySelectCandidateService {
             const selectedCandidate = remainCandidateList[selectedIndex];
             selectedCandidateList.push(selectedCandidate);
             remainCandidateList.splice(selectedIndex, 1);
+            if (selectedCandidate.type === MixedEntryCandidateType.colorAffix) {
+                for (let j = remainCandidateList.length - 1; j >= 0; j--) {
+                    if (remainCandidateList[j].type === MixedEntryCandidateType.colorAffix) {
+                        remainCandidateList.splice(j, 1);
+                    }
+                }
+            }
         }
         return selectedCandidateList;
     }

@@ -1,5 +1,6 @@
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
@@ -25,6 +26,9 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 掉落出生坐标缓存 */
     private _dropSpawnWorldPosition: Vec3 = new Vec3();
+
+    /** 最后伤害来源坐标缓存 */
+    private _damageCasterWorldPosition: Vec3 = new Vec3();
 
     /** 血条定位挂点缓存 */
     private _hpPosNode: Node = null;
@@ -98,6 +102,7 @@ export class UnitStats extends BattleAttributeStats {
             return 0;
         }
         this._lastDamageCasterNode = casterNode || null;
+        damage = this.buildColorAffixDamage(damage, casterNode);
         this.hitFlashRed();
         if (this.isGmLockHpEnabled()) {
             const finalArmor = this.armor;
@@ -107,6 +112,33 @@ export class UnitStats extends BattleAttributeStats {
             return finalDamage;
         }
         return super.takeDamage(damage, casterNode, isCritical);
+    }
+
+    /** 结算彩词条的全伤害与距离伤害 */
+    private buildColorAffixDamage(damage: number, casterNode: Node | undefined) {
+        if (casterNode !== app.combatData.heroData.node) {
+            return damage;
+        }
+        const colorAffixId = app.combatData.colorAffixId;
+        if (colorAffixId === 201) {
+            return damage * 1.4;
+        }
+        if (colorAffixId === 214) {
+            return damage * 1.5;
+        }
+        if (colorAffixId !== 204 && colorAffixId !== 212) {
+            return damage;
+        }
+        casterNode.getWorldPosition(this._damageCasterWorldPosition);
+        this.node.getWorldPosition(this._dropSpawnWorldPosition);
+        const distance = Vec3.distance(this._damageCasterWorldPosition, this._dropSpawnWorldPosition);
+        if (colorAffixId === 204 && distance <= 100) {
+            return damage * 1.2;
+        }
+        if (colorAffixId === 212 && distance > 200) {
+            return damage * 1.2;
+        }
+        return damage;
     }
 
     /** 回复生命值 */
@@ -179,6 +211,7 @@ export class UnitStats extends BattleAttributeStats {
             app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
         }
         this.cancelActiveEnemySkills();
+        app.notification.emit(AppEventType.ENEMY_DEAD_EVENT, this.node, this._lastDamageCasterNode);
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.spawnDeathDrops();
         this.unitController.die();
