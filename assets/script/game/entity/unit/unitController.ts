@@ -411,10 +411,6 @@ export class UnitController extends BaseWindow {
         }
     }
 
-    protected onDestroy() {
-        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
-    }
-
     /** 根据配置获取单位攻击组件 */
     private _resolveUnitAttackComponent() {
         const bulletId = Number(this.unitData.useBulletId);
