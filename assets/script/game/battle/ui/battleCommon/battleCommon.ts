@@ -555,6 +555,16 @@ export class BattleCommon extends BaseWindow {
         app.combatData.isBossArenaActive = true;
     }
 
+    /** 播放普通怪靶场转场，并在黑幕内准备靶场内容 */
+    public async playEnemyTargetRangeTransition(prepareTargetRange: () => Promise<void>) {
+        await this.showBossArenaWarning();
+        await this._bossBattleTransition.playTargetRangeTransition(
+            app.combatData.bossSpawnWorldPosition,
+            prepareTargetRange,
+        );
+        app.combatData.isBossArenaActive = true;
+    }
+
     /** 显示靶场 DPS 节点 */
     public showTargetRangeDpsPanel() {
         this._battleDpsPanel.showForTargetRange();

@@ -46,6 +46,7 @@ export class GmWindow extends BaseWindow {
         this.views['layout_1'] = null;
         this.views['layout_2'] = null;
         this.views['layout_3'] = null;
+        this.views['layout_4'] = null;
 
         this.views['consoleData_1'] = null;
         this.views['consoleData_2'] = null;
@@ -75,6 +76,9 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_3'), this.onClickEnterBossTargetRange);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_4'), this.onClickSelectColorAffix);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_5'), this.onClickToggleDebugGrid);
+        this.bindClickEvent(this.views['layout_4'].getChildByName('btn_1'), this.onClickSpawnTargetRangeEnemy);
+        this.bindClickEvent(this.views['layout_4'].getChildByName('btn_2'), this.onClickResumeEnemyAi);
+        this.bindClickEvent(this.views['layout_4'].getChildByName('btn_3'), this.onClickPauseEnemyAi);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -335,6 +339,22 @@ export class GmWindow extends BaseWindow {
         void this.enterBossTargetRangeByGm();
     }
 
+    /** 点击生成靶场随机怪物 */
+    private onClickSpawnTargetRangeEnemy() {
+        this.closeGmWindow();
+        void this.spawnTargetRangeEnemyByGm();
+    }
+
+    /** 点击恢复普通怪 AI */
+    private onClickResumeEnemyAi() {
+        app.combatData.enemyAiScheduler.setAiPaused(false);
+    }
+
+    /** 点击暂停普通怪 AI */
+    private onClickPauseEnemyAi() {
+        app.combatData.enemyAiScheduler.setAiPaused(true);
+    }
+
     /** 点击开启彩词条专用三选一 */
     private onClickSelectColorAffix() {
         this.closeGmWindow();
@@ -374,6 +394,15 @@ export class GmWindow extends BaseWindow {
             throw new Error('[GmWindow] 当前敌人刷怪系统不存在');
         }
         await enemySpawnSystems.enterBossTargetRangeByGm();
+    }
+
+    /** GM 生成靶场随机怪物 */
+    private async spawnTargetRangeEnemyByGm() {
+        const enemySpawnSystems = app.combatData.enemySpawnSystems;
+        if (enemySpawnSystems === null) {
+            throw new Error('[GmWindow] 当前敌人刷怪系统不存在');
+        }
+        await enemySpawnSystems.spawnTargetRangeEnemyByGm();
     }
 
     /** 点击显示武器词条列表 */

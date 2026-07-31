@@ -159,6 +159,9 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 按技能效果处决当前单位 */
     public executeBySkill(casterNode: Node, experienceDropMultiplier: number, experienceDropReplacementItemId: number) {
+        if (this.isGmLockHpEnabled()) {
+            return;
+        }
         if (!Number.isFinite(experienceDropMultiplier) || experienceDropMultiplier <= 0) {
             throw new Error(`[UnitStats] 技能处决经验倍率非法: unit=${this.unitController.unitData.name}, multiplier=${experienceDropMultiplier}`);
         }

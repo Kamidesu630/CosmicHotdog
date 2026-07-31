@@ -327,6 +327,28 @@ export class UnitController extends BaseWindow {
         this.targetLoock = false;
     }
 
+    /** 强制取消 AI 当前行为并进入待机状态 */
+    public forceAiIdleState() {
+        if (this._status === UnitStatus.DIE) {
+            return;
+        }
+        if (this._isNormalAttacking) {
+            this._isNormalAttacking = false;
+            this._isBusy = false;
+            this.unitAnimation.cancelAttackAnimation();
+        }
+        this.unitMove.stop();
+        if (this._isBusy) {
+            return;
+        }
+        if (this._status === UnitStatus.IDLE) {
+            return;
+        }
+        this._status = UnitStatus.IDLE;
+        this.unitAnimation.playIdleAnimation();
+        this.targetLoock = false;
+    }
+
     /** 按当前状态刷新动画表现 */
     public refreshCurrentStatusAnimation() {
         switch (this._status) {

@@ -7,10 +7,20 @@ import { BattleUnitType } from '../unitRegistrySystem';
 import type { UnitInitData } from '../../../entity/unit/unitController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
+import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 const { ccclass } = _decorator;
 
 /** GM 靶场 Boss 固定配置编号 */
 const GM_TARGET_RANGE_BOSS_ID = 301;
+
+/** GM 靶场单次生成怪物数量 */
+const GM_TARGET_RANGE_SPAWN_COUNT = 10;
+
+/** GM 靶场怪物环绕靶点的最小半径 */
+const GM_TARGET_RANGE_SPAWN_MIN_RADIUS = 36;
+
+/** GM 靶场怪物环绕靶点的最大半径 */
+const GM_TARGET_RANGE_SPAWN_MAX_RADIUS = 120;
 
 /** 激活中的单种怪物生成状态 */
 interface ActiveSpawnEnemyState {
@@ -84,6 +94,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 临时生成世界坐标缓存 */
     private spawnWorldPosition: Vec3 = new Vec3();
 
+    /** 靶场怪物地图边界裁剪坐标缓存 */
+    private _targetRangeClampedWorldPosition: Vec3 = new Vec3();
+
     /** 可视范围外最小额外边距 */
     private spawnOutsidePadding: number = 96;
 
@@ -110,6 +123,18 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 场上敌人数量上限 */
     private _enemyMaxCount: number = 0;
+
+    /** 靶场随机普通怪编号列表 */
+    private _targetRangeEnemyIdList: number[] = [];
+
+    /** 靶场普通怪对象池加载任务 */
+    private _targetRangeEnemyPoolLoadTask: Promise<void> = null;
+
+    /** 靶场怪物批量生成任务 */
+    private _targetRangeEnemySpawnTask: Promise<void> = null;
+
+    /** 当前是否为普通怪靶场 */
+    private _isEnemyTargetRangeActive: boolean = false;
 
     /** 当前关卡是否已达到彩词条解锁波次 */
     public get isColorAffixAvailable() {
@@ -219,6 +244,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossWaveBlocked = false;
         this._isBossWavePreparing = false;
         this._blockingBossNode = null;
+        this._isEnemyTargetRangeActive = false;
     }
 
     /** 执行一次怪物生成分帧任务 */
@@ -470,7 +496,12 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 查找可生成的世界坐标 */
     private findSpawnWorldPosition(enemyId: number, waveRuntime: SpawnWaveRuntime) {
-        if (waveRuntime.bossWave) {
+        return this.findSpawnWorldPositionByBossState(enemyId, waveRuntime.bossWave);
+    }
+
+    /** 按是否为 Boss 查找怪物出生位置 */
+    private findSpawnWorldPositionByBossState(enemyId: number, isBoss: boolean) {
+        if (isBoss) {
             return app.combatData.bossSpawnWorldPosition.clone();
         }
 
@@ -702,6 +733,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._hasTriggeredVictory = true;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
+        this._isEnemyTargetRangeActive = false;
         app.combatData.isTargetRangeActive = true;
         app.combatData.isBossArenaActive = false;
         app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
@@ -724,6 +756,159 @@ export class EnemySpawnSystems extends BaseWindow {
         await app.combatData.commonBattleHUD.playBossBattleTransition(bossNode);
         await app.combatData.commonBattleHUD.startTargetRangeDpsTracking();
         return true;
+    }
+
+    /** GM 在靶场中生成一批随机普通怪 */
+    public async spawnTargetRangeEnemyByGm() {
+        if (!this.isReady) {
+            return false;
+        }
+        if (!app.combatData.isTargetRangeActive || !this._isEnemyTargetRangeActive) {
+            return this.enterEnemyTargetRangeByGm();
+        }
+        await this.spawnTargetRangeEnemyBatchByGm();
+        return true;
+    }
+
+    /** GM 进入随机普通怪靶场 */
+    private async enterEnemyTargetRangeByGm() {
+        this.activeWaveStateList.length = 0;
+        this.nextClearPrevWaveIndex = -1;
+        this.nextWaveIndex = this.currentStageRuntime.waveList.length;
+        this.isFinished = true;
+        this._hasTriggeredVictory = true;
+        this._isBossWaveBlocked = false;
+        this._blockingBossNode = null;
+        this._isEnemyTargetRangeActive = true;
+        app.combatData.isTargetRangeActive = true;
+        app.combatData.isBossArenaActive = false;
+        app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
+        app.combatData.enemyAiScheduler.setAiPaused(true);
+        await app.combatData.commonBattleHUD.playEnemyTargetRangeTransition(async () => {
+            this.clearAllCurrentEnemiesByGm();
+            await this.spawnTargetRangeEnemyBatchByGm();
+        });
+        await app.combatData.commonBattleHUD.startTargetRangeDpsTracking();
+        return true;
+    }
+
+    /** 串行生成靶场随机普通怪，避免连续点击突破数量上限 */
+    private async spawnTargetRangeEnemyBatchByGm() {
+        if (this._targetRangeEnemySpawnTask !== null) {
+            await this._targetRangeEnemySpawnTask;
+        }
+        this._targetRangeEnemySpawnTask = this.spawnTargetRangeEnemyBatch();
+        try {
+            await this._targetRangeEnemySpawnTask;
+        } finally {
+            this._targetRangeEnemySpawnTask = null;
+        }
+    }
+
+    /** 执行一批靶场随机普通怪生成 */
+    private async spawnTargetRangeEnemyBatch() {
+        await this.ensureTargetRangeEnemyPoolLoaded();
+        const remainCount = this._enemyMaxCount - this.getFieldEnemyCount();
+        const spawnCount = Math.min(GM_TARGET_RANGE_SPAWN_COUNT, remainCount);
+        for (let i = 0; i < spawnCount; i++) {
+            const enemyId = this.pickTargetRangeEnemyId();
+            const spawnWorldPosition = this.findTargetRangeSpawnWorldPosition(enemyId);
+            if (spawnWorldPosition === null) {
+                throw new Error(`[EnemySpawnSystems] 靶场怪物出生点生成失败，enemyId: ${enemyId}`);
+            }
+            await this.spawnEnemyByInitData(
+                enemyId,
+                spawnWorldPosition,
+                1,
+                {
+                    gmLockHp: true,
+                    excludeFromVictoryCondition: true,
+                    canBeExecuted: false,
+                    useHeroFallback: true,
+                },
+            );
+        }
+    }
+
+    /** 确保靶场全部随机普通怪对象池均已注册 */
+    private async ensureTargetRangeEnemyPoolLoaded() {
+        if (this._targetRangeEnemyPoolLoadTask !== null) {
+            await this._targetRangeEnemyPoolLoadTask;
+            return;
+        }
+        this._targetRangeEnemyPoolLoadTask = this.loadTargetRangeEnemyPool();
+        await this._targetRangeEnemyPoolLoadTask;
+    }
+
+    /** 加载靶场随机普通怪对象池 */
+    private async loadTargetRangeEnemyPool() {
+        const loadTaskList: Promise<void>[] = [];
+        for (const enemyIdText in this._unitAllData) {
+            const unitData = this._unitAllData[enemyIdText];
+            if (unitData.unitType !== 'enemy') {
+                continue;
+            }
+            const enemyId = Number(enemyIdText);
+            if (!Number.isInteger(enemyId)) {
+                throw new Error(`[EnemySpawnSystems] 靶场普通怪编号非法: enemyId=${enemyIdText}`);
+            }
+            this._targetRangeEnemyIdList.push(enemyId);
+            loadTaskList.push(
+                app.objectPoolManager.registerConfigByPath(
+                    String(unitData.key),
+                    String(unitData.prefab),
+                    0,
+                    this._enemyMaxCount,
+                    String(unitData.bundle),
+                    'UnitController',
+                )
+            );
+        }
+        if (this._targetRangeEnemyIdList.length <= 0) {
+            throw new Error('[EnemySpawnSystems] 靶场未找到可生成的普通怪配置');
+        }
+        await Promise.all(loadTaskList);
+    }
+
+    /** 随机选择一个靶场普通怪编号 */
+    private pickTargetRangeEnemyId() {
+        const targetIndex = Math.floor(Math.random() * this._targetRangeEnemyIdList.length);
+        return this._targetRangeEnemyIdList[targetIndex];
+    }
+
+    /** 查找靶场普通怪出生位置 */
+    private findTargetRangeSpawnWorldPosition(enemyId: number) {
+        const unitData = this._unitAllData[String(enemyId)];
+        const enemySize = Number(unitData.size);
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        const targetWorldPosition = app.combatData.bossSpawnWorldPosition;
+        for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = GM_TARGET_RANGE_SPAWN_MIN_RADIUS + Math.random() * (GM_TARGET_RANGE_SPAWN_MAX_RADIUS - GM_TARGET_RANGE_SPAWN_MIN_RADIUS);
+            this.spawnWorldPosition.set(
+                targetWorldPosition.x + Math.cos(angle) * radius,
+                targetWorldPosition.y + Math.sin(angle) * radius,
+                targetWorldPosition.z,
+            );
+            if (!isWorldPositionInsidePolygon(this.spawnWorldPosition, app.combatData.bossArenaWorldPointList)) {
+                continue;
+            }
+            pathfindingSystems.clampWorldPosInsideMapBounds(
+                this.spawnWorldPosition,
+                enemySize,
+                this._targetRangeClampedWorldPosition,
+            );
+            clampWorldPositionInsidePolygon(
+                this._targetRangeClampedWorldPosition,
+                app.combatData.bossArenaWorldPointList,
+                this._targetRangeClampedWorldPosition,
+            );
+            if (!pathfindingSystems.isWalkableWorldWithRadius(this._targetRangeClampedWorldPosition, enemySize)) {
+                continue;
+            }
+            return this._targetRangeClampedWorldPosition.clone();
+        }
+        return null;
     }
 
     /** GM 清理场上全部敌人 */

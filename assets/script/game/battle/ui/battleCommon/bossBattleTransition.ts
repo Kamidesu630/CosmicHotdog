@@ -59,6 +59,27 @@ export class BossBattleTransition extends BaseWindow {
         }
     }
 
+    /** 播放靶场黑幕转场，并在黑幕内执行靶场准备 */
+    public async playTargetRangeTransition(targetWorldPosition: Vec3, prepareTargetRange: () => Promise<void>) {
+        if (this._isPlaying) {
+            throw new Error('[BossBattleTransition] Boss 战转场重复触发');
+        }
+
+        this._isPlaying = true;
+        app.combatData.isBossBattleTransitionPlaying = true;
+        this.node.active = true;
+        try {
+            await this.playAnimationOnce('blackInAnim');
+            this.teleportHeroAroundWorldPosition(targetWorldPosition);
+            await prepareTargetRange();
+            await this.playAnimationOnce('blackOutAnim');
+        } finally {
+            this.node.active = false;
+            app.combatData.isBossBattleTransitionPlaying = false;
+            this._isPlaying = false;
+        }
+    }
+
     /** 单次播放指定黑幕动画并等待结束 */
     private playAnimationOnce(animationName: string) {
         return new Promise<void>((resolve) => {
@@ -75,6 +96,12 @@ export class BossBattleTransition extends BaseWindow {
 
     /** Boss 出生后将玩家传送到周围圆周 */
     private teleportHeroAroundBoss(bossNode: Node) {
+        bossNode.getWorldPosition(this._bossWorldPosition);
+        this.teleportHeroAroundWorldPosition(this._bossWorldPosition);
+    }
+
+    /** 将玩家传送到指定靶点周围的合法位置 */
+    private teleportHeroAroundWorldPosition(targetWorldPosition: Vec3) {
         /** 英雄节点 */
         const heroNode = app.combatData.heroData.node;
         /** 英雄控制器 */
@@ -83,7 +110,6 @@ export class BossBattleTransition extends BaseWindow {
             throw new Error('[BossBattleTransition] 英雄控制器不存在，无法执行 Boss 战传送');
         }
 
-        bossNode.getWorldPosition(this._bossWorldPosition);
         /** 随机起始角度 */
         const startAngle = Math.random() * Math.PI * 2;
         /** 单次角度步进 */
@@ -97,9 +123,9 @@ export class BossBattleTransition extends BaseWindow {
             /** 当前角度 */
             const currentAngle = startAngle + angleStep * i;
             this._teleportWorldPosition.set(
-                this._bossWorldPosition.x + Math.cos(currentAngle) * this._bossTeleportRadius,
-                this._bossWorldPosition.y + Math.sin(currentAngle) * this._bossTeleportRadius,
-                this._bossWorldPosition.z,
+                targetWorldPosition.x + Math.cos(currentAngle) * this._bossTeleportRadius,
+                targetWorldPosition.y + Math.sin(currentAngle) * this._bossTeleportRadius,
+                targetWorldPosition.z,
             );
             if (!isWorldPositionInsidePolygon(this._teleportWorldPosition, app.combatData.bossArenaWorldPointList)) {
                 continue;

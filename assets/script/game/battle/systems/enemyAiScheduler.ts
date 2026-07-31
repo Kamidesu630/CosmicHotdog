@@ -73,6 +73,8 @@ export class EnemyAiScheduler extends Component {
     private _heroWorldPosition: Vec3 = new Vec3();
     /** 怪物世界坐标缓存 */
     private _enemyWorldPosition: Vec3 = new Vec3();
+    /** 是否暂停普通怪 AI 行为 */
+    private _isAiPaused: boolean = false;
 
     protected onLoad(): void {
         app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.ENEMY_AI, this);
@@ -101,10 +103,35 @@ export class EnemyAiScheduler extends Component {
         this._runtimeMap.delete(brain);
     }
 
+    /** 设置普通怪 AI 暂停状态 */
+    public setAiPaused(isPaused: boolean): void {
+        if (this._isAiPaused === isPaused) {
+            return;
+        }
+        this._isAiPaused = isPaused;
+        if (isPaused) {
+            this._runtimeMap.forEach((runtime) => {
+                runtime.brain.unitController.forceAiIdleState();
+            });
+            return;
+        }
+
+        let scheduleOffset = 0;
+        this._runtimeMap.forEach((runtime) => {
+            runtime.lastProcessTime = this._elapsedTime;
+            const intervalFrame = this.getIntervalFrame(runtime.tier);
+            this.scheduleRuntime(runtime, this._frameIndex + scheduleOffset % intervalFrame);
+            scheduleOffset += 1;
+        });
+    }
+
     /** 执行本帧到期的普通怪 AI */
     public processFrameTask(deltaTime: number): void {
         this._frameIndex += 1;
         this._elapsedTime += deltaTime;
+        if (this._isAiPaused) {
+            return;
+        }
         this.processTierQueue(EnemyAiDistanceTier.NEAR, 2147483647);
         this.processTierQueue(EnemyAiDistanceTier.MIDDLE, this._middleMaxProcessCountPerFrame);
         this.processTierQueue(EnemyAiDistanceTier.FAR, this._farMaxProcessCountPerFrame);
