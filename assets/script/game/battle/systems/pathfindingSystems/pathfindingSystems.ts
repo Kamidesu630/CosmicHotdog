@@ -407,6 +407,11 @@ export class PathfindingSystems extends BaseWindow {
         this._debugDrawer.show();
     }
 
+    /** 当前调试网格是否显示 */
+    public get isDebugGridVisible(): boolean {
+        return this._debugDrawer.isVisible;
+    }
+
     /** 隐藏调试网格 */
     public hideDebugGrid(): void {
         this._debugDrawer.hide();

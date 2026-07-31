@@ -74,6 +74,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_2'), this.onClickRestoreFullHp);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_3'), this.onClickEnterBossTargetRange);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_4'), this.onClickSelectColorAffix);
+        this.bindClickEvent(this.views['layout_3'].getChildByName('btn_5'), this.onClickToggleDebugGrid);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -338,6 +339,17 @@ export class GmWindow extends BaseWindow {
     private onClickSelectColorAffix() {
         this.closeGmWindow();
         app.combatData.commonBattleHUD.openColorAffixThreeWindow();
+    }
+
+    /** 点击切换寻路调试网格显示状态 */
+    private onClickToggleDebugGrid() {
+        /** 当前地图寻路系统 */
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        if (pathfindingSystems.isDebugGridVisible) {
+            pathfindingSystems.hideDebugGrid();
+            return;
+        }
+        pathfindingSystems.showDebugGrid();
     }
 
     /** 关闭 GM 窗口并解除暂停 */
