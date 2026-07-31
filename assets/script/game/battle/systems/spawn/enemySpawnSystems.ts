@@ -10,7 +10,7 @@ import type { BattleFrameScheduler } from '../battleFrameScheduler';
 const { ccclass } = _decorator;
 
 /** GM 靶场 Boss 固定配置编号 */
-const GM_TARGET_RANGE_BOSS_ID = 3;
+const GM_TARGET_RANGE_BOSS_ID = 301;
 
 /** 激活中的单种怪物生成状态 */
 interface ActiveSpawnEnemyState {
@@ -514,6 +514,9 @@ export class EnemySpawnSystems extends BaseWindow {
         overrideData?: Partial<UnitInitData>,
     ) {
         const unitData = this._unitAllData[String(enemyId)];
+        if (unitData === undefined) {
+            throw new Error(`[EnemySpawnSystems] 未找到怪物配置，enemyId: ${enemyId}`);
+        }
         const spawnEnemyData: UnitInitData = {
             ...unitData,
             baseMultiplier: baseMultiplier,
