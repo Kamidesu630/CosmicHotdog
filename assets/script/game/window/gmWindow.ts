@@ -8,6 +8,8 @@ import { WeaponEntryRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { DropItemInitData, getDropItemPoolKey } from '../battle/common/dropItem';
 import { HeroStats } from '../entity/hero/heroStats';
+import { BattleUnitType } from '../battle/systems/unitRegistrySystem';
+import { UnitController } from '../entity/unit/unitController';
 
 const { ccclass } = _decorator;
 
@@ -79,6 +81,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_1'), this.onClickSpawnTargetRangeEnemy);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_2'), this.onClickResumeEnemyAi);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_3'), this.onClickPauseEnemyAi);
+        this.bindClickEvent(this.views['layout_4'].getChildByName('btn_4'), this.onClickPlayAllEnemyMoveAnimation);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -353,6 +356,20 @@ export class GmWindow extends BaseWindow {
     /** 点击暂停普通怪 AI */
     private onClickPauseEnemyAi() {
         app.combatData.enemyAiScheduler.setAiPaused(true);
+    }
+
+    /** 点击播放全部怪物移动动画 */
+    private onClickPlayAllEnemyMoveAnimation() {
+        /** 当前场上敌人运行时列表 */
+        const enemyRuntimeList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        for (let i = 0; i < enemyRuntimeList.length; i++) {
+            /** 当前敌人控制器 */
+            const unitController = enemyRuntimeList[i].controller;
+            if (!(unitController instanceof UnitController)) {
+                throw new Error('[GmWindow] 敌人运行时控制器类型非法，无法播放移动动画');
+            }
+            unitController.unitAnimation.playRunAnimation();
+        }
     }
 
     /** 点击开启彩词条专用三选一 */
