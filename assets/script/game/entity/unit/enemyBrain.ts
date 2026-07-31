@@ -1,5 +1,6 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
+import type { EnemyAiScheduler } from '../../battle/systems/enemyAiScheduler';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
 
@@ -26,8 +27,8 @@ export class EnemyBrain extends UnitBrainBase {
     private _attackTimer: number = 0;
     /** 目标世界坐标复用缓存 */
     private _attackTargetWorldPosition: Vec3 = new Vec3();
-    /** 是否已注册到普通怪 AI 调度器 */
-    private _isFrameTaskRegistered: boolean = false;
+    /** 当前绑定的普通怪 AI 调度器 */
+    private _registeredEnemyAiScheduler: EnemyAiScheduler = null;
 
     /**
      * @description: 初始化，由框架自动调用
@@ -43,10 +44,7 @@ export class EnemyBrain extends UnitBrainBase {
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
-        if (!this._isFrameTaskRegistered) {
-            app.combatData.enemyAiScheduler.registerEnemyBrain(this);
-            this._isFrameTaskRegistered = true;
-        }
+        this.registerToCurrentEnemyAiScheduler();
     }
 
     /** 执行一次普通怪物 AI 决策 */
@@ -99,14 +97,10 @@ export class EnemyBrain extends UnitBrainBase {
     }
 
     protected onDestroy() {
-        if (this._isFrameTaskRegistered) {
-            /** 战斗结束时可能已销毁的普通怪 AI 调度器 */
-            const enemyAiScheduler = app.combatData.enemyAiScheduler;
-            if (enemyAiScheduler !== null && enemyAiScheduler.isValid) {
-                enemyAiScheduler.unregisterEnemyBrain(this);
-            }
-            this._isFrameTaskRegistered = false;
+        if (this._registeredEnemyAiScheduler !== null && this._registeredEnemyAiScheduler.isValid) {
+            this._registeredEnemyAiScheduler.unregisterEnemyBrain(this);
         }
+        this._registeredEnemyAiScheduler = null;
     }
 
     /** 获取当前锁定目标 */
@@ -186,6 +180,20 @@ export class EnemyBrain extends UnitBrainBase {
     /** 读取是否启用玩家兜底目标 */
     private readUseHeroFallback() {
         return this.unitController.unitData.useHeroFallback === true;
+    }
+
+    /** 绑定当前战斗的普通怪 AI 调度器 */
+    private registerToCurrentEnemyAiScheduler() {
+        /** 当前战斗的普通怪 AI 调度器 */
+        const currentEnemyAiScheduler = app.combatData.enemyAiScheduler;
+        if (this._registeredEnemyAiScheduler === currentEnemyAiScheduler) {
+            return;
+        }
+        if (this._registeredEnemyAiScheduler !== null && this._registeredEnemyAiScheduler.isValid) {
+            this._registeredEnemyAiScheduler.unregisterEnemyBrain(this);
+        }
+        currentEnemyAiScheduler.registerEnemyBrain(this);
+        this._registeredEnemyAiScheduler = currentEnemyAiScheduler;
     }
 
     /** 读取当前攻击目标运行时缓存，兼容目标在攻击命中前已被注销的竞态 */

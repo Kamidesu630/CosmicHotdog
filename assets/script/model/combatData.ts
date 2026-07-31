@@ -515,6 +515,7 @@ export class CombatData{
         this._commonBattleHUD = null;
         this._battlePauseSystem = null;
         this._battleFrameScheduler = null;
+        this._enemyAiScheduler = null;
         this._damageNumberSystem = null;
         this._enemySpawnSystems = null;
         this._mapPathfindingSystems = null;

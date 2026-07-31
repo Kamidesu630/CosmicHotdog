@@ -211,7 +211,7 @@ export class ObjectPoolManager extends Component {
      * 作用：
      * - 在代码运行期间动态补充新的对象池配置
      * - 注册成功后可立即通过 key 使用 spawnAndInit
-     * - 若 warmCount 大于 0，会自动进入后台分帧预热队列
+     * - 若 warmCount 大于 0，仅补齐到目标预热数量
      */
     public registerConfig(key: PoolItemKey, prefab: Prefab, warmCount: number = 0, maxCount: number = 50, scriptName: string = "") {
         const safeKey = key.trim();
@@ -394,6 +394,7 @@ export class ObjectPoolManager extends Component {
         this._scriptCache = new WeakMap();
         this._autoRecycleTokenCache = new WeakMap();
         this._autoRecycleTokenSeed = 0;
+        this._battleFrameScheduler = null;
 
         if (clearConfigs) {
             this.poolItemConfigs.length = 0;
@@ -423,14 +424,21 @@ export class ObjectPoolManager extends Component {
      * - 减少一次性装填大量对象时的主线程尖峰
      */
     private _enqueueWarmTasks(key: PoolItemKey, prefab: Prefab, warmCount: number, scriptName: string) {
-        for (let i = 0; i < warmCount; i++) {
+        /** 当前对象池 */
+        const pool = this._ensurePool(key);
+        /** 当前已存在的缓存与出池实例总数 */
+        const currentNodeCount = this._getTotalNodeCount(key, pool);
+        /** 本次需要补齐的预热数量 */
+        const missingWarmCount = Math.max(0, warmCount - currentNodeCount);
+        for (let i = 0; i < missingWarmCount; i++) {
             this._warmQueue.push(() => {
                 const pool = this._ensurePool(key);
                 const config = this._configMap.get(key);
                 if (config === undefined) {
                     throw new Error(`[ObjectPoolManager] 对象池配置不存在: key=${key}`);
                 }
-                if (this._getTotalNodeCount(key, pool) >= config.maxCount) {
+                const warmTargetCount = Math.min(config.maxCount, config.warmCount);
+                if (this._getTotalNodeCount(key, pool) >= warmTargetCount) {
                     return;
                 }
                 const node = instantiate(prefab);

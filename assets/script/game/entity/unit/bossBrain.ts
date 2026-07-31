@@ -4,6 +4,7 @@ import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill
 import { EnemySkillBrainBase } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
 import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
+import type { BattleFrameScheduler } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass } = _decorator;
 
@@ -96,8 +97,8 @@ export class BossBrain extends EnemySkillBrainBase {
 
     /** 当前运行时版本号 */
     private _runtimeVersion: number = 0;
-    /** 是否已注册到战斗分帧调度器 */
-    private _isFrameTaskRegistered: boolean = false;
+    /** 当前绑定的 Boss AI 分帧调度器 */
+    private _registeredBattleFrameScheduler: BattleFrameScheduler = null;
 
     public initUI(data?: unknown) {
         super.initUI(data);
@@ -119,10 +120,7 @@ export class BossBrain extends EnemySkillBrainBase {
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
         void this.initializeBossRuntime(this._runtimeVersion);
-        if (!this._isFrameTaskRegistered) {
-            app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.BOSS_AI, this);
-            this._isFrameTaskRegistered = true;
-        }
+        this.registerToCurrentBattleFrameScheduler();
     }
 
     /** 执行一次 Boss AI 决策 */
@@ -199,14 +197,10 @@ export class BossBrain extends EnemySkillBrainBase {
     }
 
     protected onDestroy() {
-        if (this._isFrameTaskRegistered) {
-            /** 战斗结束时可能已销毁的分帧调度器 */
-            const battleFrameScheduler = app.combatData.battleFrameScheduler;
-            if (battleFrameScheduler !== null && battleFrameScheduler.isValid) {
-                battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
-            }
-            this._isFrameTaskRegistered = false;
+        if (this._registeredBattleFrameScheduler !== null && this._registeredBattleFrameScheduler.isValid) {
+            this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
         }
+        this._registeredBattleFrameScheduler = null;
         this._runtimeVersion += 1;
         if (this._bossSkillRuntimeMap.size > 0) {
             const bossSkillRuntimeList = Array.from(this._bossSkillRuntimeMap.values());
@@ -219,6 +213,20 @@ export class BossBrain extends EnemySkillBrainBase {
         this._timelineStepList.length = 0;
         this._isCastingBossSkill = false;
         super.onDestroy();
+    }
+
+    /** 绑定当前战斗的 Boss AI 分帧调度器 */
+    private registerToCurrentBattleFrameScheduler() {
+        /** 当前战斗的分帧调度器 */
+        const currentBattleFrameScheduler = app.combatData.battleFrameScheduler;
+        if (this._registeredBattleFrameScheduler === currentBattleFrameScheduler) {
+            return;
+        }
+        if (this._registeredBattleFrameScheduler !== null && this._registeredBattleFrameScheduler.isValid) {
+            this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
+        }
+        currentBattleFrameScheduler.registerTask(BattleFrameTaskCategory.BOSS_AI, this);
+        this._registeredBattleFrameScheduler = currentBattleFrameScheduler;
     }
 
     /** 初始化 Boss 时间线与技能运行时 */
