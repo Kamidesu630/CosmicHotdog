@@ -64,16 +64,14 @@
     "baseMultiplier": 0.7
   },
   "5": {
-    "stageId": 1,
-    "wave": 5,
-    "startTime": 80,
+    "stageId": 2,
+    "wave": 1,
+    "startTime": 0,
     "enemyId": [
-      203,
       101,
       151
     ],
     "count": [
-      1,
       20,
       10
     ],
@@ -81,16 +79,14 @@
     "baseMultiplier": 0.7
   },
   "6": {
-    "stageId": 1,
-    "wave": 6,
-    "startTime": 100,
+    "stageId": 2,
+    "wave": 2,
+    "startTime": 20,
     "enemyId": [
-      204,
       101,
       151
     ],
     "count": [
-      1,
       20,
       10
     ],
@@ -98,11 +94,11 @@
     "baseMultiplier": 0.7
   },
   "7": {
-    "stageId": 1,
-    "wave": 7,
-    "startTime": 120,
+    "stageId": 2,
+    "wave": 3,
+    "startTime": 40,
     "enemyId": [
-      205,
+      201,
       101,
       151
     ],
@@ -116,57 +112,6 @@
   },
   "8": {
     "stageId": 2,
-    "wave": 1,
-    "startTime": 0,
-    "enemyId": [
-      101,
-      151
-    ],
-    "count": [
-      20,
-      10
-    ],
-    "duration": 20,
-    "baseMultiplier": 1
-  },
-  "9": {
-    "stageId": 2,
-    "wave": 2,
-    "startTime": 20,
-    "enemyId": [
-      101,
-      151,
-      102,
-      152
-    ],
-    "count": [
-      20,
-      10,
-      5,
-      3
-    ],
-    "duration": 20,
-    "baseMultiplier": 1
-  },
-  "10": {
-    "stageId": 2,
-    "wave": 3,
-    "startTime": 40,
-    "enemyId": [
-      201,
-      101,
-      151
-    ],
-    "count": [
-      1,
-      20,
-      10
-    ],
-    "duration": 20,
-    "baseMultiplier": 1
-  },
-  "11": {
-    "stageId": 2,
     "wave": 4,
     "startTime": 60,
     "enemyId": [
@@ -180,75 +125,41 @@
       10
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   },
-  "12": {
+  "9": {
     "stageId": 2,
     "wave": 5,
     "startTime": 80,
     "enemyId": [
-      103,
-      152
+      203,
+      101,
+      151
     ],
     "count": [
+      1,
       20,
       10
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   },
-  "13": {
+  "10": {
     "stageId": 2,
     "wave": 6,
-    "startTime": 100,
+    "startTime": 10,
     "enemyId": [
-      203,
-      102,
-      152
+      301
     ],
     "count": [
-      1,
-      20,
-      10
+      1
     ],
-    "duration": 20,
-    "baseMultiplier": 1
+    "duration": 0,
+    "bossWave": true,
+    "clearPrevEnemy": true,
+    "baseMultiplier": 0.3
   },
-  "14": {
-    "stageId": 2,
-    "wave": 7,
-    "startTime": 120,
-    "enemyId": [
-      204,
-      103,
-      104
-    ],
-    "count": [
-      1,
-      20,
-      10
-    ],
-    "duration": 20,
-    "baseMultiplier": 1
-  },
-  "15": {
-    "stageId": 2,
-    "wave": 8,
-    "startTime": 140,
-    "enemyId": [
-      205,
-      105,
-      106
-    ],
-    "count": [
-      1,
-      20,
-      10
-    ],
-    "duration": 20,
-    "baseMultiplier": 1
-  },
-  "16": {
+  "11": {
     "stageId": 3,
     "wave": 1,
     "startTime": 0,
@@ -261,28 +172,24 @@
       10
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   },
-  "17": {
+  "12": {
     "stageId": 3,
     "wave": 2,
     "startTime": 20,
     "enemyId": [
       101,
-      151,
-      102,
-      152
+      151
     ],
     "count": [
       20,
-      10,
-      5,
-      3
+      10
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   },
-  "18": {
+  "13": {
     "stageId": 3,
     "wave": 3,
     "startTime": 40,
@@ -293,6 +200,89 @@
     ],
     "count": [
       1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "14": {
+    "stageId": 3,
+    "wave": 4,
+    "startTime": 60,
+    "enemyId": [
+      202,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "15": {
+    "stageId": 3,
+    "wave": 5,
+    "startTime": 80,
+    "enemyId": [
+      203,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "16": {
+    "stageId": 3,
+    "wave": 6,
+    "startTime": 100,
+    "enemyId": [
+      204,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "17": {
+    "stageId": 3,
+    "wave": 7,
+    "startTime": 120,
+    "enemyId": [
+      205,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "18": {
+    "stageId": 4,
+    "wave": 1,
+    "startTime": 0,
+    "enemyId": [
+      101,
+      151
+    ],
+    "count": [
       20,
       10
     ],
@@ -300,11 +290,30 @@
     "baseMultiplier": 1
   },
   "19": {
-    "stageId": 3,
-    "wave": 4,
-    "startTime": 60,
+    "stageId": 4,
+    "wave": 2,
+    "startTime": 20,
     "enemyId": [
-      202,
+      101,
+      151,
+      102,
+      152
+    ],
+    "count": [
+      20,
+      10,
+      5,
+      3
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "20": {
+    "stageId": 4,
+    "wave": 3,
+    "startTime": 40,
+    "enemyId": [
+      201,
       101,
       151
     ],
@@ -316,29 +325,14 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "20": {
-    "stageId": 3,
-    "wave": 5,
-    "startTime": 80,
-    "enemyId": [
-      103,
-      152
-    ],
-    "count": [
-      20,
-      10
-    ],
-    "duration": 20,
-    "baseMultiplier": 1
-  },
   "21": {
-    "stageId": 3,
-    "wave": 6,
-    "startTime": 100,
+    "stageId": 4,
+    "wave": 4,
+    "startTime": 60,
     "enemyId": [
-      203,
-      102,
-      152
+      202,
+      101,
+      151
     ],
     "count": [
       1,
@@ -349,7 +343,39 @@
     "baseMultiplier": 1
   },
   "22": {
-    "stageId": 3,
+    "stageId": 4,
+    "wave": 5,
+    "startTime": 80,
+    "enemyId": [
+      103,
+      152
+    ],
+    "count": [
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "23": {
+    "stageId": 4,
+    "wave": 6,
+    "startTime": 100,
+    "enemyId": [
+      203,
+      102,
+      152
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "24": {
+    "stageId": 4,
     "wave": 7,
     "startTime": 120,
     "enemyId": [
@@ -365,8 +391,8 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "23": {
-    "stageId": 3,
+  "25": {
+    "stageId": 4,
     "wave": 8,
     "startTime": 140,
     "enemyId": [
@@ -382,8 +408,142 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "24": {
-    "stageId": 3,
+  "26": {
+    "stageId": 5,
+    "wave": 1,
+    "startTime": 0,
+    "enemyId": [
+      101,
+      151
+    ],
+    "count": [
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "27": {
+    "stageId": 5,
+    "wave": 2,
+    "startTime": 20,
+    "enemyId": [
+      101,
+      151,
+      102,
+      152
+    ],
+    "count": [
+      20,
+      10,
+      5,
+      3
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "28": {
+    "stageId": 5,
+    "wave": 3,
+    "startTime": 40,
+    "enemyId": [
+      201,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "29": {
+    "stageId": 5,
+    "wave": 4,
+    "startTime": 60,
+    "enemyId": [
+      202,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "30": {
+    "stageId": 5,
+    "wave": 5,
+    "startTime": 80,
+    "enemyId": [
+      103,
+      152
+    ],
+    "count": [
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "31": {
+    "stageId": 5,
+    "wave": 6,
+    "startTime": 100,
+    "enemyId": [
+      203,
+      102,
+      152
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "32": {
+    "stageId": 5,
+    "wave": 7,
+    "startTime": 120,
+    "enemyId": [
+      204,
+      103,
+      104
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "33": {
+    "stageId": 5,
+    "wave": 8,
+    "startTime": 140,
+    "enemyId": [
+      205,
+      105,
+      106
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1
+  },
+  "34": {
+    "stageId": 5,
     "wave": 9,
     "startTime": 160,
     "enemyId": [
@@ -401,8 +561,8 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "25": {
-    "stageId": 3,
+  "35": {
+    "stageId": 5,
     "wave": 10,
     "startTime": 180,
     "enemyId": [
@@ -422,8 +582,8 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "26": {
-    "stageId": 3,
+  "36": {
+    "stageId": 5,
     "wave": 11,
     "startTime": 200,
     "enemyId": [
@@ -445,8 +605,8 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "27": {
-    "stageId": 3,
+  "37": {
+    "stageId": 5,
     "wave": 12,
     "startTime": 220,
     "enemyId": [
@@ -470,8 +630,8 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "28": {
-    "stageId": 3,
+  "38": {
+    "stageId": 5,
     "wave": 13,
     "startTime": 240,
     "enemyId": [
@@ -513,8 +673,8 @@
     "duration": 20,
     "baseMultiplier": 1
   },
-  "29": {
-    "stageId": 3,
+  "39": {
+    "stageId": 5,
     "wave": 14,
     "startTime": 260,
     "enemyId": [
@@ -556,8 +716,8 @@
     "duration": 20,
     "baseMultiplier": 1.2
   },
-  "30": {
-    "stageId": 3,
+  "40": {
+    "stageId": 5,
     "wave": 15,
     "startTime": 280,
     "enemyId": [
@@ -599,8 +759,8 @@
     "duration": 20,
     "baseMultiplier": 1.4
   },
-  "31": {
-    "stageId": 3,
+  "41": {
+    "stageId": 5,
     "wave": 16,
     "startTime": 300,
     "enemyId": [
@@ -642,8 +802,8 @@
     "duration": 20,
     "baseMultiplier": 1.6
   },
-  "32": {
-    "stageId": 3,
+  "42": {
+    "stageId": 5,
     "wave": 17,
     "startTime": 320,
     "enemyId": [
@@ -685,8 +845,8 @@
     "duration": 20,
     "baseMultiplier": 1.7999999999999998
   },
-  "33": {
-    "stageId": 3,
+  "43": {
+    "stageId": 5,
     "wave": 18,
     "startTime": 340,
     "enemyId": [
@@ -728,8 +888,8 @@
     "duration": 20,
     "baseMultiplier": 1.9999999999999998
   },
-  "34": {
-    "stageId": 3,
+  "44": {
+    "stageId": 5,
     "wave": 19,
     "startTime": 360,
     "enemyId": [
@@ -771,8 +931,8 @@
     "duration": 20,
     "baseMultiplier": 2.1999999999999997
   },
-  "35": {
-    "stageId": 3,
+  "45": {
+    "stageId": 5,
     "wave": 20,
     "startTime": 380,
     "enemyId": [
@@ -814,8 +974,8 @@
     "duration": 20,
     "baseMultiplier": 2.3999999999999995
   },
-  "36": {
-    "stageId": 3,
+  "46": {
+    "stageId": 5,
     "wave": 21,
     "startTime": 400,
     "enemyId": [
@@ -857,8 +1017,8 @@
     "duration": 20,
     "baseMultiplier": 2.5999999999999996
   },
-  "37": {
-    "stageId": 3,
+  "47": {
+    "stageId": 5,
     "wave": 22,
     "startTime": 420,
     "enemyId": [

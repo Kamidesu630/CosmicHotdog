@@ -35,6 +35,34 @@
     "stageId": 3,
     "mapDropId": 1,
     "enemyMaxCount": 50,
+    "clearTime": 240,
+    "mapSize": [
+      4057,
+      2279
+    ]
+  },
+  "4": {
+    "mapKey": "initMap",
+    "name": "测试地图",
+    "bundle": "map_1",
+    "prefab": "prefab/map",
+    "stageId": 4,
+    "mapDropId": 1,
+    "enemyMaxCount": 50,
+    "clearTime": 240,
+    "mapSize": [
+      4057,
+      2279
+    ]
+  },
+  "5": {
+    "mapKey": "initMap",
+    "name": "测试地图",
+    "bundle": "map_1",
+    "prefab": "prefab/map",
+    "stageId": 5,
+    "mapDropId": 1,
+    "enemyMaxCount": 50,
     "clearTime": 600,
     "mapSize": [
       4057,

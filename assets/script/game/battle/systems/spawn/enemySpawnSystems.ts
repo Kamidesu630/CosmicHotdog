@@ -26,6 +26,8 @@ interface ActiveSpawnEnemyState {
 interface ActiveWaveState {
     /** 波次运行时配置 */
     waveRuntime: SpawnWaveRuntime;
+    /** 当前波次实际开始生成时间 */
+    spawnStartTime: number;
     /** 当前波次各怪物生成状态 */
     enemyStateList: ActiveSpawnEnemyState[];
     /** 是否已打印开始日志 */
@@ -254,44 +256,63 @@ export class EnemySpawnSystems extends BaseWindow {
         this._enemyCountLogElapsed -= Math.floor(this._enemyCountLogElapsed);
     }
 
-    /** 激活所有到时波次 */
+    /** 激活所有满足条件的波次 */
     private activateReadyWaveList() {
         if (this._isBossWaveBlocked) {
             return;
         }
         while (this.nextWaveIndex < this.currentStageRuntime.waveList.length) {
             const waveRuntime = this.currentStageRuntime.waveList[this.nextWaveIndex];
-            if (waveRuntime.startTime > this.elapsedBattleTime) {
-                return;
-            }
-            if (waveRuntime.clearPrevEnemy) {
-                this.nextClearPrevWaveIndex = this.nextWaveIndex;
-                if (!this.hasClearedPreviousEnemyForWave()) {
+            if (waveRuntime.bossWave) {
+                if (!this.hasClearedAllPreviousWaveEnemies()) {
                     return;
                 }
-                this.nextClearPrevWaveIndex = -1;
+            } else {
+                if (waveRuntime.startTime > this.elapsedBattleTime) {
+                    return;
+                }
+                if (waveRuntime.clearPrevEnemy) {
+                    this.nextClearPrevWaveIndex = this.nextWaveIndex;
+                    if (!this.hasClearedPreviousEnemyForWave()) {
+                        return;
+                    }
+                    this.nextClearPrevWaveIndex = -1;
+                }
             }
 
             const activeWaveState = this.buildActiveWaveState(waveRuntime);
             this.activeWaveStateList.push(activeWaveState);
             this.nextWaveIndex += 1;
             app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
+            if (waveRuntime.bossWave) {
+                return;
+            }
         }
+    }
+
+    /** 判断 Boss 波次前的所有波次与敌人是否已清空 */
+    private hasClearedAllPreviousWaveEnemies() {
+        if (this.activeWaveStateList.length > 0) {
+            return false;
+        }
+        return this.getVictoryTrackedEnemyCount() <= 0;
     }
 
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: SpawnWaveRuntime) {
+        const spawnStartTime = waveRuntime.bossWave ? this.elapsedBattleTime : waveRuntime.startTime;
         const enemyStateList: ActiveSpawnEnemyState[] = [];
         for (let i = 0; i < waveRuntime.enemySpawnList.length; i++) {
             const enemySpawnRuntime = waveRuntime.enemySpawnList[i];
             enemyStateList.push({
                 enemySpawnRuntime: enemySpawnRuntime,
                 spawnedCount: 0,
-                nextSpawnTime: waveRuntime.startTime,
+                nextSpawnTime: spawnStartTime,
             });
         }
         return {
             waveRuntime: waveRuntime,
+            spawnStartTime: spawnStartTime,
             enemyStateList: enemyStateList,
             hasLoggedStart: false,
         };
@@ -355,7 +376,11 @@ export class EnemySpawnSystems extends BaseWindow {
             );
             await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
             enemyState.spawnedCount += 1;
-            enemyState.nextSpawnTime = this.buildNextSpawnTime(activeWaveState.waveRuntime, enemyState.enemySpawnRuntime, enemyState.spawnedCount);
+            enemyState.nextSpawnTime = this.buildNextSpawnTime(
+                activeWaveState.spawnStartTime,
+                enemyState.enemySpawnRuntime,
+                enemyState.spawnedCount,
+            );
             return true;
         }
         return false;
@@ -374,14 +399,14 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 计算下一次生成时间 */
     private buildNextSpawnTime(
-        waveRuntime: SpawnWaveRuntime,
+        spawnStartTime: number,
         enemySpawnRuntime: SpawnEnemyRuntime,
         spawnedCount: number,
     ) {
         if (enemySpawnRuntime.spawnInterval <= 0) {
-            return waveRuntime.startTime;
+            return spawnStartTime;
         }
-        return waveRuntime.startTime + enemySpawnRuntime.spawnInterval * spawnedCount;
+        return spawnStartTime + enemySpawnRuntime.spawnInterval * spawnedCount;
     }
 
     /** 检查当前关卡胜利条件 */

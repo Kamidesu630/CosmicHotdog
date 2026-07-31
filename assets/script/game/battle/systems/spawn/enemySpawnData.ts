@@ -261,8 +261,11 @@ export class EnemySpawnData {
         warmupSummary.maxCountByEnemyId = maxCountByEnemyId;
     }
 
-    /** 波次排序 */
+    /** 波次排序：普通波按时间排列，Boss 波固定置于普通波之后 */
     private sortWaveRuntime(left: SpawnWaveRuntime, right: SpawnWaveRuntime) {
+        if (left.bossWave !== right.bossWave) {
+            return left.bossWave ? 1 : -1;
+        }
         if (left.startTime !== right.startTime) {
             return left.startTime - right.startTime;
         }
