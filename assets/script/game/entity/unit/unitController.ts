@@ -74,11 +74,11 @@ const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
  */
 @ccclass('UnitController')
 export class UnitController extends BaseWindow {
-    /** 单位死亡特效对象池键 */
-    private readonly _deathEffectPoolKey: string = 'dead';
+    /** 单位死亡灰烬特效对象池键 */
+    private readonly _deathGrayEffectPoolKey: string = 'ashes';
 
-    /** 单位死亡特效世界坐标缓存 */
-    private _deathEffectWorldPosition: Vec3 = new Vec3();
+    /** 单位死亡灰烬特效世界坐标缓存 */
+    private _deathGrayEffectWorldPosition: Vec3 = new Vec3();
 
     /** 单位身体锚点缓存 */
     private _bodyAnchorNode: Node = null;
@@ -282,8 +282,9 @@ export class UnitController extends BaseWindow {
                 this.unitMove.stop();
                 this.targetLoock = false;
                 this.unitAnimation.playIdleAnimation();
-                this.unitAnimation.playDeathOutAnimation(() => {
-                    // this.playDeathEffect();
+                this.unitAnimation.playDeathOutAnimation(async () => {
+                    this._bodyAnchorNode.getWorldPosition(this._deathGrayEffectWorldPosition);
+                    await this.spawnDeathGrayEffect(this._deathGrayEffectWorldPosition.clone());
                     this.recycle();
                 });
                 break;
@@ -375,23 +376,21 @@ export class UnitController extends BaseWindow {
         this._status = UnitStatus.IDLE;
     }
 
-    /** 在身体锚点位置播放单位死亡特效 */
-    private async playDeathEffect() {
-        this._bodyAnchorNode.getWorldPosition(this._deathEffectWorldPosition);
-
-        /** 单位死亡特效节点 */
+    /** 在身体锚点位置播放单位死亡灰烬特效 */
+    private async spawnDeathGrayEffect(spawnWorldPosition: Vec3) {
+        /** 单位死亡灰烬特效节点 */
         const effectNode = await app.objectPoolManager.spawnAndInit(
-            this._deathEffectPoolKey,
+            this._deathGrayEffectPoolKey,
             {
-                poolKey: this._deathEffectPoolKey,
+                poolKey: this._deathGrayEffectPoolKey,
                 autoRecycleOnFinished: true,
             },
-            app.combatData.worldRoot.entityRoot,
-            this._deathEffectWorldPosition,
+            app.combatData.worldRoot.effectRoot,
+            spawnWorldPosition,
         );
         effectNode.active = true;
 
-        /** 单位死亡特效播放脚本 */
+        /** 单位死亡灰烬特效播放脚本 */
         const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
         effectPlayAnim.playAnimation();
     }

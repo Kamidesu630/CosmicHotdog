@@ -314,8 +314,8 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,100,app.prefabSkillRuntimeData.getSharedSkillBundle()));
         //预加载死亡文字特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,1,'battleCommon','EffectPlayAnim'));
-        //预加载单位死亡特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('dead','common/prefab/dead',30,100,'enemy','EffectPlayAnim'));
+        //预加载单位死亡灰烬特效
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',30,100,'enemy','EffectPlayAnim'));
         //预加载方尖碑
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
 
