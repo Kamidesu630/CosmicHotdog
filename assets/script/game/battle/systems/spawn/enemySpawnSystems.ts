@@ -740,6 +740,12 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._battleFrameScheduler !== null && this._battleFrameScheduler.isValid) {
             this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
         }
+        if (this._isPauseListenerRegistered) {
+            app.notification.off(AppEventType.GAME_PAUSE, this._onGamePause, this);
+            app.notification.off(AppEventType.GAME_START, this._onGameStart, this);
+            this._isPauseListenerRegistered = false;
+        }
+        super.onDestroy();
     }
 
     /** 查找下一个 Boss 波次 */

@@ -200,6 +200,12 @@ export class bulletBase extends BaseWindow {
 
     protected onDestroy() {
         this.unregisterProjectileFrameTask();
+        if (this._isPauseListenerRegistered) {
+            app.notification.off(AppEventType.GAME_PAUSE, this._onGamePause, this);
+            app.notification.off(AppEventType.GAME_START, this._onGameStart, this);
+            this._isPauseListenerRegistered = false;
+        }
+        super.onDestroy();
     }
 
     /** 判断当前目标是否仍可接受本次弹丸结算 */
