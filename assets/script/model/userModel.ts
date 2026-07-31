@@ -1,5 +1,7 @@
 import app from "../app";
 import { AppEventType } from "../appEventType";
+import { DataConfig } from "../cfg/dataConfig";
+import { buildShopUpgradeConfigList } from "../cfg/shopUpgradeConfig";
 import { LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
 import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from "../game/battle/config/battleRuleConfig";
 
@@ -352,6 +354,41 @@ export class UserModel{
             return;
         }
         this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
+    }
+
+    /** 按当前商店配置修正历史局外属性等级 */
+    public normalizeShopUpgradeLevelsByConfig(dataConfig: DataConfig) {
+        /** 属性键对应的最高升级等级 */
+        const maxLevelByEntryKey: Map<string, number> = new Map();
+        /** 当前商店完整配置列表 */
+        const shopUpgradeConfigList = buildShopUpgradeConfigList(dataConfig);
+        for (let i = 0; i < shopUpgradeConfigList.length; i++) {
+            /** 当前商店升级配置 */
+            const shopUpgradeConfig = shopUpgradeConfigList[i];
+            maxLevelByEntryKey.set(shopUpgradeConfig.entryKey, shopUpgradeConfig.levelConfigList.length);
+        }
+
+        /** 是否已修正历史等级 */
+        let hasNormalizedLevel = false;
+        for (let heroIndex = 0; heroIndex < this._heroList.length; heroIndex++) {
+            /** 当前英雄局外数据 */
+            const heroData = this._heroList[heroIndex];
+            for (let upgradeIndex = 0; upgradeIndex < heroData.attributeUpgradeList.length; upgradeIndex++) {
+                /** 当前局外属性升级数据 */
+                const attributeUpgradeData = heroData.attributeUpgradeList[upgradeIndex];
+                /** 当前属性配置最高等级 */
+                const maxLevel = maxLevelByEntryKey.get(attributeUpgradeData.entryKey);
+                if (maxLevel === undefined || attributeUpgradeData.level <= maxLevel) {
+                    continue;
+                }
+                attributeUpgradeData.level = maxLevel;
+                hasNormalizedLevel = true;
+            }
+        }
+
+        if (hasNormalizedLevel) {
+            this.saveToLocalCache();
+        }
     }
 
     /** 生成默认缓存快照 */

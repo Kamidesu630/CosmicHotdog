@@ -34,6 +34,8 @@ export class AppBoot extends BaseSceneBoot {
 
         /** 启动阶段先加载配置表并缓存到全局 app.dataConfig */
         await app.dataConfig.init();
+        /** 按最新配置修正历史局外属性等级并持久化 */
+        app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
         /** 启动阶段同步整理词条运行时配置，尽早暴露配表问题 */
         await app.entryRuntimeData.ensureInitialized();
         /** 启动阶段同步整理彩词条运行时配置，尽早暴露配表问题 */
