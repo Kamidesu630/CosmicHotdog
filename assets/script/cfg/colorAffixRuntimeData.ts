@@ -22,6 +22,18 @@ export interface ColorAffixRuntime {
     paramList: number[];
 }
 
+/** 解析彩词条描述中的参数占位符 */
+export function resolveColorAffixDescription(colorAffixRuntime: ColorAffixRuntime) {
+    return colorAffixRuntime.description.replace(/\{paramList\[(\d+)\]\}/g, (placeholderText, indexText) => {
+        const paramIndex = Number(indexText);
+        const paramValue = colorAffixRuntime.paramList[paramIndex];
+        if (!Number.isFinite(paramValue)) {
+            throw new Error(`[ColorAffixRuntimeData] 描述参数不存在: affixId=${colorAffixRuntime.affixId}, placeholder=${placeholderText}`);
+        }
+        return `<color=#FFE000>${paramValue}</color>`;
+    });
+}
+
 /** 彩词条运行时整理器 */
 export class ColorAffixRuntimeData {
     /** 配置缓存中心 */

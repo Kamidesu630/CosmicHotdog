@@ -3,7 +3,7 @@ import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
 import { HeroStats } from '../../../entity/hero/heroStats';
-import { ColorAffixRuntime } from '../../../../cfg/colorAffixRuntimeData';
+import { ColorAffixRuntime, resolveColorAffixDescription } from '../../../../cfg/colorAffixRuntimeData';
 import { EntrySelectCandidateService } from './entrySelectCandidateService';
 import { EntrySelectDescBuilder } from './entrySelectDescBuilder';
 import {
@@ -462,7 +462,9 @@ export class EntrySelectWindow extends BaseWindow {
         entryNode.getChildByName('level').getComponent(Label).string = '彩';
         entryNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite).spriteFrame = iconSpriteFrame;
         entryNode.getChildByName('txt').getComponent(Label).string = colorAffixRuntime.name;
-        entryNode.getChildByName('txt_2').getComponent(RichText).string = colorAffixRuntime.description;
+        entryNode.getChildByName('txt_2').getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(
+            resolveColorAffixDescription(colorAffixRuntime)
+        );
     }
 
     /** 获取静态英雄属性脚本 */
