@@ -25,6 +25,9 @@ export class EntrySelectCandidateService {
             }
             return this.hasAnyWeaponCandidate(heroStats);
         }
+        if (mode === entryWindowModel.colorAffix) {
+            return app.combatData.colorAffixId <= 0 && app.colorAffixRuntimeData.runtimeList.length > 0;
+        }
         throw new Error(`[EntrySelectWindow] 未支持的窗口模式: mode=${mode}`);
     }
 
@@ -116,6 +119,37 @@ export class EntrySelectCandidateService {
                     }
                 }
             }
+        }
+        return selectedCandidateList;
+    }
+
+    /** 构建彩词条专用候选列表 */
+    public static buildColorAffixCandidateList(selectCount: number) {
+        if (app.combatData.colorAffixId > 0) {
+            throw new Error('[EntrySelectWindow] 本局已经获得彩词条');
+        }
+        const remainCandidateList: MixedEntryCandidate[] = [];
+        const colorAffixRuntimeList = app.colorAffixRuntimeData.runtimeList;
+        for (let i = 0; i < colorAffixRuntimeList.length; i++) {
+            const colorAffixRuntime = colorAffixRuntimeList[i];
+            remainCandidateList.push({
+                type: MixedEntryCandidateType.colorAffix,
+                weight: colorAffixRuntime.weight,
+                statsEntryCandidate: null,
+                weaponEntryCandidate: null,
+                colorAffixRuntime: colorAffixRuntime,
+            });
+        }
+        const finalSelectCount = Math.min(selectCount | 0, remainCandidateList.length);
+        if (finalSelectCount <= 0) {
+            throw new Error('[EntrySelectWindow] 当前没有可抽取的彩词条');
+        }
+        const selectedCandidateList: MixedEntryCandidate[] = [];
+        for (let i = 0; i < finalSelectCount; i++) {
+            const totalWeight = this.calculateMixedTotalWeight(remainCandidateList);
+            const selectedIndex = this.selectMixedCandidateIndexByWeight(remainCandidateList, totalWeight);
+            selectedCandidateList.push(remainCandidateList[selectedIndex]);
+            remainCandidateList.splice(selectedIndex, 1);
         }
         return selectedCandidateList;
     }

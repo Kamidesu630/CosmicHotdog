@@ -525,6 +525,14 @@ export class BattleCommon extends BaseWindow {
         return this.views['exp'].getChildByName('effect');
     }
 
+    /** 开启彩词条专用三选一窗口 */
+    public openColorAffixThreeWindow() {
+        this.enqueueRewardWindow({
+            mode: entryWindowModel.colorAffix,
+            titleText: '彩词条测试',
+        });
+    }
+
     /** 播放经验火焰抵达动画 */
     public playExpArriveEffect() {
         /** 经验火焰特效节点 */

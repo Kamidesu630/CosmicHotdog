@@ -66,5 +66,7 @@ export interface EntrySelectWindowInitData {
 export enum entryWindowModel {
     weapon = 1,
     stats = 2,
-    mixing = 3
+    mixing = 3,
+    /** 彩词条专用选择 */
+    colorAffix = 4,
 }

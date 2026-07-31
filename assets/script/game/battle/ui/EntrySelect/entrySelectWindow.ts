@@ -106,6 +106,9 @@ export class EntrySelectWindow extends BaseWindow {
             case entryWindowModel.mixing:
                 await this.initializeMixedEntryWindow();
                 return;
+            case entryWindowModel.colorAffix:
+                await this.initializeColorAffixWindow();
+                return;
         }
     }
 
@@ -157,6 +160,9 @@ export class EntrySelectWindow extends BaseWindow {
             return this._weaponEntryCandidateList.length > 0;
         }
         if (this.model === entryWindowModel.mixing) {
+            return this._mixedEntryCandidateList.length > 0;
+        }
+        if (this.model === entryWindowModel.colorAffix) {
             return this._mixedEntryCandidateList.length > 0;
         }
         throw new Error(`[EntrySelectWindow] 未支持的窗口模式: mode=${this.model}`);
@@ -215,6 +221,14 @@ export class EntrySelectWindow extends BaseWindow {
             /** 当前混合候选词条 */
             const mixedEntryCandidate = this._mixedEntryCandidateList[i];
             await this.loadMixedEntryWindow(mixedEntryCandidate, i);
+        }
+    }
+
+    /** 初始化彩词条专用三选一 */
+    private async initializeColorAffixWindow(): Promise<void> {
+        this._mixedEntryCandidateList = EntrySelectCandidateService.buildColorAffixCandidateList(3);
+        for (let i = 0; i < this._mixedEntryCandidateList.length; i++) {
+            await this.loadMixedEntryWindow(this._mixedEntryCandidateList[i], i);
         }
     }
 
@@ -520,6 +534,10 @@ export class EntrySelectWindow extends BaseWindow {
             return;
         }
         if (this.model === entryWindowModel.mixing) {
+            this.applyAllMixedEntryReward();
+            return;
+        }
+        if (this.model === entryWindowModel.colorAffix) {
             this.applyAllMixedEntryReward();
             return;
         }
