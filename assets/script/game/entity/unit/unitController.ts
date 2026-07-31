@@ -284,7 +284,11 @@ export class UnitController extends BaseWindow {
                 this.unitAnimation.playIdleAnimation();
                 this.unitAnimation.playDeathOutAnimation(async () => {
                     this._bodyAnchorNode.getWorldPosition(this._deathGrayEffectWorldPosition);
-                    await this.spawnDeathGrayEffect(this._deathGrayEffectWorldPosition.clone());
+                    /** 单位死亡时的左右朝向缩放 */
+                    const unitFacingScaleX = this.node.getChildByName('enemy').scale.x;
+                    /** 灰烬特效水平缩放 */
+                    const deathGrayEffectScaleX = unitFacingScaleX < 0 ? -1 : 1;
+                    await this.spawnDeathGrayEffect(this._deathGrayEffectWorldPosition.clone(), deathGrayEffectScaleX);
                     this.recycle();
                 });
                 break;
@@ -377,7 +381,7 @@ export class UnitController extends BaseWindow {
     }
 
     /** 在身体锚点位置播放单位死亡灰烬特效 */
-    private async spawnDeathGrayEffect(spawnWorldPosition: Vec3) {
+    private async spawnDeathGrayEffect(spawnWorldPosition: Vec3, scaleX: number) {
         /** 单位死亡灰烬特效节点 */
         const effectNode = await app.objectPoolManager.spawnAndInit(
             this._deathGrayEffectPoolKey,
@@ -389,6 +393,7 @@ export class UnitController extends BaseWindow {
             spawnWorldPosition,
         );
         effectNode.active = true;
+        effectNode.setScale(scaleX, 1, 1);
 
         /** 单位死亡灰烬特效播放脚本 */
         const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);
