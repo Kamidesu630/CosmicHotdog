@@ -36,6 +36,8 @@ export class AppBoot extends BaseSceneBoot {
         await app.dataConfig.init();
         /** 启动阶段同步整理词条运行时配置，尽早暴露配表问题 */
         await app.entryRuntimeData.ensureInitialized();
+        /** 启动阶段同步整理彩词条运行时配置，尽早暴露配表问题 */
+        await app.colorAffixRuntimeData.ensureInitialized();
         /** 启动阶段同步整理技能运行时配置，尽早暴露配表问题 */
         /** 启动阶段同步整理武器词条运行时配置，尽早暴露配表问题 */
         await app.weaponEntryRuntimeData.ensureInitialized();

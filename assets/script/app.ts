@@ -22,6 +22,7 @@ import { TaskRuntimeData } from './cfg/taskRuntimeData';
 import { HeroDataSystem } from './game/entity/hero/heroDataSystem';
 import { TaskSystem } from './game/globalSystem/taskSystem';
 import { LocalCacheMgr } from './framework/manager/localCacheMgr';
+import { ColorAffixRuntimeData } from './cfg/colorAffixRuntimeData';
 
 const { ccclass, property } = _decorator;
 
@@ -58,6 +59,8 @@ class App{
     private _effectRuntimeData!:EffectRuntimeData;
     /**词条运行时整理器 */
     private _entryRuntimeData!:EntryRuntimeData;
+    /**彩词条运行时整理器 */
+    private _colorAffixRuntimeData!:ColorAffixRuntimeData;
     /**英雄运行时整理器 */
     private _heroRuntimeData!:HeroRuntimeData;
     /**物品运行时整理器 */
@@ -106,6 +109,7 @@ class App{
         this._dataConfig = DataConfig.instance;
         this._effectRuntimeData = new EffectRuntimeData(this._dataConfig);
         this._entryRuntimeData = new EntryRuntimeData(this._dataConfig, this._effectRuntimeData);
+        this._colorAffixRuntimeData = new ColorAffixRuntimeData(this._dataConfig);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData, this._loadResMgr);
         this._prefabSkillRuntimeData = new PrefabSkillRuntimeData(this._dataConfig, this._loadResMgr);
@@ -216,6 +220,10 @@ class App{
     /**获取词条运行时整理器 */
     public get entryRuntimeData(): EntryRuntimeData {
         return this._entryRuntimeData;
+    }
+    /**获取彩词条运行时整理器 */
+    public get colorAffixRuntimeData(): ColorAffixRuntimeData {
+        return this._colorAffixRuntimeData;
     }
 
     /**获取英雄运行时整理器 */
