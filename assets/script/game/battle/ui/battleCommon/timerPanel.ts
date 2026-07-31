@@ -8,6 +8,16 @@ import { BattlePauseReason } from '../../systems/battlePauseSystem';
 interface MapRow {
     /** 通关倒计时秒数 */
     clearTime: number;
+    /** 关卡编号 */
+    stageId: number;
+}
+
+/** 刷怪波次配置 */
+interface SpawnWaveRow {
+    /** 关卡编号 */
+    stageId: number;
+    /** 是否为 Boss 波次 */
+    bossWave?: boolean;
 }
 
 /** 战斗局内计时面板 */
@@ -48,6 +58,9 @@ export class TimerPanel {
     /** 是否已经触发过超时失败 */
     private _hasTriggeredTimeOut: boolean = false;
 
+    /** 当前关卡是否包含 Boss 波次 */
+    private _hasBossWave: boolean = false;
+
     constructor(timerRoot: Node, warningRoot: Node) {
         this._timerRoot = timerRoot;
         this._warningRoot = warningRoot;
@@ -65,6 +78,7 @@ export class TimerPanel {
         this._isWarningArmed = true;
         this._isWarningInPlaying = false;
         this._hasTriggeredTimeOut = false;
+        app.combatData.isBossWaveReached = false;
         app.combatData.battleRemainTime = this.readMapClearTime();
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = false;
@@ -92,6 +106,13 @@ export class TimerPanel {
         if (currentElapsedSecond === this._displayBattleElapsedSecond) {
         } else {
             this.refreshBattleTimeText(currentElapsedSecond);
+        }
+
+        if (this._hasBossWave && app.combatData.isBossWaveReached) {
+            if (this._isWarningShowing) {
+                this.hideWarningCountDown();
+            }
+            return;
         }
 
         if (this._hasTriggeredTimeOut && app.combatData.battleRemainTime > 0 && app.combatData.gameOverReason === GameOverReason.NONE) {
@@ -199,6 +220,7 @@ export class TimerPanel {
     /** 读取当前地图通关倒计时 */
     private readMapClearTime() {
         const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>('spawnWaveData');
         const mapId = app.combatData.mapId;
         const mapRow = mapTable[String(mapId)];
         if (!mapRow) {
@@ -208,6 +230,25 @@ export class TimerPanel {
         const clearTime = Number(mapRow.clearTime);
         if (!Number.isFinite(clearTime) || clearTime <= 0) {
             throw new Error(`[TimerPanel] 地图通关倒计时非法: mapId=${mapId}, clearTime=${mapRow.clearTime}`);
+        }
+
+        const stageId = Number(mapRow.stageId);
+        if (!Number.isFinite(stageId) || stageId <= 0) {
+            throw new Error(`[TimerPanel] 地图关卡编号非法: mapId=${mapId}, stageId=${mapRow.stageId}`);
+        }
+
+        this._hasBossWave = false;
+        const waveKeyList = Object.keys(spawnWaveTable);
+        for (let i = 0; i < waveKeyList.length; i++) {
+            const waveRow = spawnWaveTable[waveKeyList[i]];
+            if (Number(waveRow.stageId) !== stageId) {
+                continue;
+            }
+            if (waveRow.bossWave !== true) {
+                continue;
+            }
+            this._hasBossWave = true;
+            break;
         }
         return clearTime;
     }

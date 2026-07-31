@@ -366,6 +366,17 @@ export class CombatData{
         return this._battleRemainTime;
     }
 
+    /** 是否已经抵达 Boss 波次 */
+    private _isBossWaveReached: boolean = false;
+    /** 设置是否已经抵达 Boss 波次 */
+    public set isBossWaveReached(val: boolean) {
+        this._isBossWaveReached = val;
+    }
+    /** 获取是否已经抵达 Boss 波次 */
+    public get isBossWaveReached(): boolean {
+        return this._isBossWaveReached;
+    }
+
     /** 当前战斗结束原因 */
     private _gameOverReason:GameOverReason = GameOverReason.NONE;
     /** 设置当前战斗结束原因 */
@@ -517,6 +528,7 @@ export class CombatData{
         this._battleCameraSystem = null;
         this._dropRegistrySystem = null;
         this._battleRemainTime = 0;
+        this._isBossWaveReached = false;
         this._gameOverReason = GameOverReason.NONE;
         this._resetGameOverWarningRequested = false;
         this._respawnWorldPositionList = [];
