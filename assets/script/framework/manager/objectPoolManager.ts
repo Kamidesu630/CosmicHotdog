@@ -19,9 +19,10 @@
  * - registerConfig：运行时直接使用 Prefab 注册对象池配置，可指定预热数量、最大容量、脚本类名
  * - registerConfigByPath：运行时通过资源路径加载 Prefab 后注册对象池配置
  * - spawnAndInit：从对象池取出节点，若池为空则实例化，并自动调用缓存脚本的 initUI
- * - spawnEffectAndRecycle：创建特效节点并播放节点树内全部默认动画，按最长时长自动回收
- * - recycle：将节点回收到对象池；若超过最大容量则直接销毁
- * - clearAllPools：清空对象池缓存节点、后台预热队列与运行时缓存；可选连配置一起清空
+     * - spawnEffectAndRecycle：创建特效节点并播放节点树内全部默认动画，按最长时长自动回收
+     * - recycle：将节点回收到对象池；若超过最大容量则直接销毁
+     * - clearBattleRuntimeState：切换战斗时清理旧局任务与失效活跃引用，保留可复用池节点
+     * - clearAllPools：清空对象池缓存节点、后台预热队列与运行时缓存；可选连配置一起清空
  *
  * 设计约束：
  * - 当前只负责对象池本身，不处理粒子播放逻辑
@@ -368,6 +369,24 @@ export class ObjectPoolManager extends Component {
     }
 
     /**
+     * 清理当前战斗关联的对象池运行时状态
+     *
+     * 作用：
+     * - 丢弃旧战斗尚未执行的取池请求，避免新关卡向已销毁的旧父节点挂载对象；
+     * - 取消旧战斗遗留的预热任务，下一关会按目标预热数量重新查缺补漏；
+     * - 清理活跃列表中的失效节点引用，避免旧关卡独有对象池键长期持有已销毁节点；
+     * - 保留已回收的池节点和对象池配置，供直接下一关复用。
+     */
+    public clearBattleRuntimeState() {
+        this._spawnRequestQueue.length = 0;
+        this._warmQueue.length = 0;
+        this._warmQueueVersion++;
+        this._isWarmQueueRunning = false;
+        this._battleFrameScheduler = null;
+        this._clearInvalidActiveNodeReferences();
+    }
+
+    /**
      * 清空整个对象池运行时数据
      *
      * @param clearConfigs 是否连配置一起清空
@@ -384,17 +403,13 @@ export class ObjectPoolManager extends Component {
         }
 
         this._pools.clear();
-        this._warmQueue.length = 0;
-        this._spawnRequestQueue.length = 0;
+        this.clearBattleRuntimeState();
         this._activeNodeListMap.clear();
-        this._warmQueueVersion++;
-        this._isWarmQueueRunning = false;
         this._animationCache = new WeakMap();
         this._animationListCache = new WeakMap();
         this._scriptCache = new WeakMap();
         this._autoRecycleTokenCache = new WeakMap();
         this._autoRecycleTokenSeed = 0;
-        this._battleFrameScheduler = null;
 
         if (clearConfigs) {
             this.poolItemConfigs.length = 0;
@@ -559,6 +574,20 @@ export class ObjectPoolManager extends Component {
             }
         }
         return activeNodeList;
+    }
+
+    /** 清理全部对象池键下已销毁的活跃节点引用 */
+    private _clearInvalidActiveNodeReferences() {
+        for (const [key, activeNodeList] of this._activeNodeListMap.entries()) {
+            for (let i = activeNodeList.length - 1; i >= 0; i--) {
+                if (!activeNodeList[i].isValid) {
+                    activeNodeList.splice(i, 1);
+                }
+            }
+            if (activeNodeList.length <= 0) {
+                this._activeNodeListMap.delete(key);
+            }
+        }
     }
 
     /** 获取对象池当前空闲与活跃节点总数 */

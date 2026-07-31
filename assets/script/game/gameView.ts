@@ -193,6 +193,7 @@ export class GameView extends BaseView {
         }
         await this.clearChild();
         await this.waitForNodeDestroyFlush();
+        app.objectPoolManager.clearBattleRuntimeState();
         app.combatData.resetBattleRuntimeState();
     }
 
