@@ -4,9 +4,9 @@ import { GridCoord, GridRect, PathfindingGridInfo } from './pathfindingTypes';
 /** 正方形网格定义与几何计算 */
 export class PathfindingGrid {
     /** 正方形格宽度 */
-    private readonly _cellWidth: number = 64;
+    private readonly _cellWidth: number = 48;
     /** 正方形格高度 */
-    private readonly _cellHeight: number = 64;
+    private readonly _cellHeight: number = 48;
 
     /** 地图宽高 */
     private _mapSize: { width: number, height: number } = { width: 0, height: 0 };
