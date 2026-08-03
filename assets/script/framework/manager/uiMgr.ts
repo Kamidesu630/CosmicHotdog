@@ -15,6 +15,10 @@ export class UIMgr extends BaseMgr {
     private windowConfig: WindowConfig;
     /** 窗口打开请求版本表 */
     private _windowRequestVersionMap: { [eventName: string]: number } = Object.create(null);
+    /** 单例窗口实例表 */
+    private _uniqueWindowMap: Map<AppEventType, BaseWindow> = new Map();
+    /** 单例窗口加载任务表 */
+    private _uniqueWindowOpeningPromiseMap: Map<AppEventType, Promise<BaseWindow | null>> = new Map();
     /** loading 引用计数 */
     private _loadingRefCount: number = 0;
     /** loading 显示起始时间（毫秒） */
@@ -94,6 +98,40 @@ export class UIMgr extends BaseMgr {
             script.showBTipsAnimation();
         }
         return script;
+    }
+
+    /**
+     * 显示同类唯一窗口
+     *
+     * 同一窗口的资源加载尚未完成时复用同一个 Promise，
+     * 已创建且有效时直接返回现有实例，避免卡顿时重复事件创建多层结算界面。
+     */
+    public showUniqueWindow(eventName: AppEventType, data?: any) {
+        const openingPromise = this._uniqueWindowOpeningPromiseMap.get(eventName);
+        if (openingPromise !== undefined) {
+            return openingPromise;
+        }
+
+        const existingWindow = this._uniqueWindowMap.get(eventName);
+        if (existingWindow !== undefined) {
+            /** 已缓存窗口的节点，窗口销毁后 Cocos 会将其置空 */
+            const existingWindowNode = existingWindow.node;
+            if (existingWindowNode !== null && existingWindowNode.isValid) {
+                return Promise.resolve(existingWindow);
+            }
+            this._uniqueWindowMap.delete(eventName);
+        }
+
+        const currentOpeningPromise = this.showWindow(eventName, data).then((window) => {
+            if (window !== null) {
+                this._uniqueWindowMap.set(eventName, window);
+            }
+            return window;
+        }).finally(() => {
+            this._uniqueWindowOpeningPromiseMap.delete(eventName);
+        });
+        this._uniqueWindowOpeningPromiseMap.set(eventName, currentOpeningPromise);
+        return currentOpeningPromise;
     }
 
     /** 使指定窗口的未完成打开请求失效 */

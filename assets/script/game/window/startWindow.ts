@@ -79,13 +79,16 @@ export class StartWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('startBtn')) {
             return;
         }
+        if (app.combatData.isBattleFlowActive) {
+            return;
+        }
         if (this._isBattlePrepWindowOpening) {
             return;
         }
 
         this._isBattlePrepWindowOpening = true;
         try {
-            await app.uiMgr.showWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
+            await app.uiMgr.showUniqueWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
         }
         finally {
             this._isBattlePrepWindowOpening = false;

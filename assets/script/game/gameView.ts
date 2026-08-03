@@ -93,12 +93,14 @@ export class GameView extends BaseView {
         }
 
         this._isBattleTransitionRunning = true;
+        app.combatData.isBattleFlowActive = true;
         app.uiMgr.showLoadingGameWindow();
         try {
             await this.enterCurrentBattle();
             app.uiMgr.completeLoadingGameWindow();
         }
         catch (error) {
+            app.combatData.isBattleFlowActive = false;
             app.uiMgr.hideLoadingGameWindow();
             throw error;
         }
@@ -114,12 +116,15 @@ export class GameView extends BaseView {
         }
 
         this._isBattleTransitionRunning = true;
+        app.combatData.isBattleFlowActive = true;
         app.uiMgr.showLoadingGameWindow();
         try {
             await this.exitCurrentBattleAndKeepObjectPools();
+            app.combatData.isBattleFlowActive = true;
             await this.enterCurrentBattle();
             app.uiMgr.completeLoadingGameWindow();
         } catch (error) {
+            app.combatData.isBattleFlowActive = false;
             app.uiMgr.hideLoadingGameWindow();
             this._isBattleTransitionRunning = false;
             throw error;
@@ -142,7 +147,7 @@ export class GameView extends BaseView {
     /** 统一处理失败结算界面 */
     private onGameOver() {
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
-        void app.uiMgr.showWindow(AppEventType.GAME_OVER_WINDOW);
+        void app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
     }
 
     /** 统一处理胜利结算界面 */
@@ -153,7 +158,7 @@ export class GameView extends BaseView {
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
-        void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+        void app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
 
     /** 解锁当前地图的下一难度 */

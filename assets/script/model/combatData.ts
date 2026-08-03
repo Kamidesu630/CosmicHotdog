@@ -34,6 +34,19 @@ export enum GameOverReason {
 }
 
 export class CombatData{
+    /** 当前是否处于战斗进入、战斗运行或结算流程 */
+    private _isBattleFlowActive: boolean = false;
+
+    /** 设置当前战斗流程状态 */
+    public set isBattleFlowActive(val: boolean) {
+        this._isBattleFlowActive = val;
+    }
+
+    /** 获取当前战斗流程状态 */
+    public get isBattleFlowActive() {
+        return this._isBattleFlowActive;
+    }
+
     /** 本局已获得的彩词条编号，0 表示尚未获得 */
     private _colorAffixId: number = 0;
 
@@ -512,6 +525,7 @@ export class CombatData{
 
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
+        this._isBattleFlowActive = false;
         this._colorAffixId = 0;
         this._heroData = {
             stats: null,

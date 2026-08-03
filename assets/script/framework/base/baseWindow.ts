@@ -3,6 +3,9 @@ import { BaseView } from './baseView';
 
 const { ccclass, property } = _decorator;
 
+/** 底部窗口入场动画时长 */
+export const BOTTOM_WINDOW_SHOW_DURATION: number = 0.5;
+
 @ccclass('BaseWindow')
 export class BaseWindow extends BaseView {
 
@@ -44,7 +47,7 @@ export class BaseWindow extends BaseView {
         opacity.opacity = 0;
         this.node.setPosition(0, -1500, 0);
         tween(this.node)
-            .to(0.5, { position: new Vec3(0, 0, 0) }, { easing: 'quartOut' })
+            .to(BOTTOM_WINDOW_SHOW_DURATION, { position: new Vec3(0, 0, 0) }, { easing: 'quartOut' })
             .start();
 
         tween(opacity)

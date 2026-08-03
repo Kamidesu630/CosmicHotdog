@@ -1,5 +1,5 @@
 import { _decorator, Animation } from 'cc';
-import { BaseWindow } from '../../framework/base/baseWindow';
+import { BaseWindow, BOTTOM_WINDOW_SHOW_DURATION } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 
@@ -33,17 +33,25 @@ export class VictoryAnimWindow extends BaseWindow {
     }
 
     /** 触发胜利结算窗口 */
-    private showVictoryWindow = () => {
+    private showVictoryWindow = async () => {
         if (this._hasTriggeredVictoryWindow) {
             return;
         }
         this._hasTriggeredVictoryWindow = true;
         this.unschedule(this.showVictoryWindow);
-        void app.uiMgr.showWindow(AppEventType.GAME_VICTORY_WINDOW);
-        // 延迟一秒关闭自身
+        /** 最终胜利结算窗口 */
+        const victoryWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_WINDOW);
+        if (victoryWindow === null) {
+            throw new Error('[VictoryAnimWindow] 胜利结算窗口创建请求被取消');
+        }
+        /** 异步加载期间过渡窗口可能已随场景切换销毁 */
+        if (!this.isValid) {
+            return;
+        }
+        /** 等待最终结算窗口的底部入场动画结束后再关闭过渡界面 */
         this.scheduleOnce(() => {
             this.closeSelf();
-        }, 1);
+        }, BOTTOM_WINDOW_SHOW_DURATION);
     }
 
     protected onDestroy(): void {
