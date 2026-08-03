@@ -82,6 +82,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_2'), this.onClickResumeEnemyAi);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_3'), this.onClickPauseEnemyAi);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_4'), this.onClickPlayAllEnemyMoveAnimation);
+        this.bindClickEvent(this.views['layout_4'].getChildByName('btn_5'), this.onClickShowFieldEnemyNum);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -370,6 +371,13 @@ export class GmWindow extends BaseWindow {
             }
             unitController.unitAnimation.playRunAnimation();
         }
+    }
+
+    /** 点击显示场上怪物数量 */
+    private onClickShowFieldEnemyNum() {
+        /** 当前场上敌人运行时列表 */
+        const enemyRuntimeList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        app.combatData.commonBattleHUD.showFieldEnemyNum(enemyRuntimeList.length);
     }
 
     /** 点击开启彩词条专用三选一 */
