@@ -120,6 +120,9 @@ export class OrbitSword extends BaseAutoSkillConfig {
     /** 命中目标列表复用缓存 */
     private _targetRuntimeList: BattleUnitRuntime[] = [];
 
+    /** 空间哈希候选目标列表复用缓存 */
+    private _nearbyUnitRuntimeList: BattleUnitRuntime[] = [];
+
     /** 自动施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
 
@@ -459,6 +462,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         const unitList = app.combatData.unitRegistrySystem.getUnitsNearTargetWorldPosition(
             swordWorldPosition,
             ORBIT_SWORD_HIT_RADIUS,
+            this._nearbyUnitRuntimeList,
         );
         /** 当前命中目标列表 */
         const targetRuntimeList = this._targetRuntimeList;

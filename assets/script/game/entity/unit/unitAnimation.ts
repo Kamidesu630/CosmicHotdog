@@ -300,7 +300,7 @@ export class UnitAnimation extends BaseWindow {
             this.playClipAnimation(animationName);
             return;
         }
-        this._spineComponent.setAnimation(1, animationName, true);
+        this._spineComponent.setAnimation(0, animationName, true);
         this._syncAnimationTimeScale();
     }
 
@@ -314,7 +314,7 @@ export class UnitAnimation extends BaseWindow {
             this.playClipAnimation(animationName);
             return;
         }
-        this._spineComponent.setAnimation(1, animationName, false);
+        this._spineComponent.setAnimation(0, animationName, false);
         this._spineComponent.setCompleteListener(this.onSpineAnimationFinished.bind(this));
         this._syncAnimationTimeScale();
     }

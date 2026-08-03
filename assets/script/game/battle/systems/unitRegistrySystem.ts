@@ -132,6 +132,12 @@ export class UnitRegistrySystem extends BaseWindow {
     /** 受击区域世界坐标复用缓存 */
     private _targetHitAreaWorldPosition: Vec3 = new Vec3();
 
+    /** 最近目标查询坐标复用缓存 */
+    private _nearestTargetWorldPosition: Vec3 = new Vec3();
+
+    /** 最近目标空间哈希候选列表复用缓存 */
+    private _nearestCandidateRuntimeList: BattleUnitRuntime[] = [];
+
     /** 当前战斗内受击区域最大世界延伸半径 */
     private _maxTargetSpatialRadius: number = 0;
 
@@ -380,13 +386,19 @@ export class UnitRegistrySystem extends BaseWindow {
      * 返回结果按单位注册顺序排列，保证同距离目标的原有选择顺序不变。
      * @param centerWorldPosition 查询中心世界坐标
      * @param radius 查询半径
+     * @param out 可复用的结果容器
      */
-    public getUnitsNearTargetWorldPosition(centerWorldPosition: Vec3, radius: number) {
+    public getUnitsNearTargetWorldPosition(
+        centerWorldPosition: Vec3,
+        radius: number,
+        out?: BattleUnitRuntime[],
+    ) {
         return this.getUnitsNearTargetWorldBounds(
             centerWorldPosition.x - radius,
             centerWorldPosition.y - radius,
             centerWorldPosition.x + radius,
             centerWorldPosition.y + radius,
+            out,
         );
     }
 
@@ -397,14 +409,22 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param minY 查询矩形最小纵坐标
      * @param maxX 查询矩形最大横坐标
      * @param maxY 查询矩形最大纵坐标
+     * @param out 可复用的结果容器
      */
-    public getUnitsNearTargetWorldBounds(minX: number, minY: number, maxX: number, maxY: number) {
+    public getUnitsNearTargetWorldBounds(
+        minX: number,
+        minY: number,
+        maxX: number,
+        maxY: number,
+        out?: BattleUnitRuntime[],
+    ) {
         const expandedMinX = minX - this._maxTargetSpatialRadius;
         const expandedMinY = minY - this._maxTargetSpatialRadius;
         const expandedMaxX = maxX + this._maxTargetSpatialRadius;
         const expandedMaxY = maxY + this._maxTargetSpatialRadius;
-        /** 附近受击锚点单位列表 */
-        const result: BattleUnitRuntime[] = [];
+        /** 空间哈希查询结果，可由高频调用方传入复用 */
+        const result = out === undefined ? [] : out;
+        result.length = 0;
         this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.UNIT_TARGET,
             expandedMinX,
@@ -491,11 +511,15 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param maxDistance 最大搜索距离
      */
     public findNearestEnemyNodeByPosition(centerWorldPosition: Vec3, selfCampId: number, maxDistance: number) {
-        const targetPosition = new Vec3();
+        const targetPosition = this._nearestTargetWorldPosition;
         let nearestNode: Node = null;
         let nearestDistance = maxDistance;
 
-        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(centerWorldPosition, maxDistance);
+        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(
+            centerWorldPosition,
+            maxDistance,
+            this._nearestCandidateRuntimeList,
+        );
         for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;

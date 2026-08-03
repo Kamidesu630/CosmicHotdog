@@ -188,6 +188,12 @@ export class RabbitGun extends BaseAutoSkillConfig {
     /** 当前火焰范围内需要保持减速的目标编号集合 */
     private _advancedSlowTargetUnitIdSet: Set<number> = new Set();
 
+    /** 空间哈希候选目标列表复用缓存 */
+    private _nearbyUnitRuntimeList: BattleUnitRuntime[] = [];
+
+    /** 火焰命中目标节点列表复用缓存 */
+    private _hitTargetNodeList: Node[] = [];
+
     constructor() {
         super();
         this.configDesc = '每{triggerValue}秒，对前方扇形范围内的敌人造成伤害，持续{duration}秒。';
@@ -532,11 +538,13 @@ export class RabbitGun extends BaseAutoSkillConfig {
         }
 
         /** 当前目标节点列表 */
-        const targetNodeList: Node[] = [];
+        const targetNodeList = this._hitTargetNodeList;
+        targetNodeList.length = 0;
         /** 当前扇形范围候选单位列表 */
         const unitList = app.combatData.unitRegistrySystem.getUnitsNearTargetWorldPosition(
             castResult.centerWorldPosition,
             hitRadius,
+            this._nearbyUnitRuntimeList,
         );
         for (let i = 0; i < unitList.length; i++) {
             /** 当前候选单位 */

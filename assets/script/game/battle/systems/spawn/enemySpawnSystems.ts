@@ -279,7 +279,6 @@ export class EnemySpawnSystems extends BaseWindow {
         }
 
         const fieldEnemyCount = this.getFieldEnemyCount();
-        console.log(`[EnemySpawnSystems] 场上怪物数量=${this.getCurrentEnemyCount()}`);
         if (app.combatData.commonBattleHUD.isFieldEnemyNumVisible) {
             app.combatData.commonBattleHUD.refreshFieldEnemyNum(fieldEnemyCount);
         }
@@ -356,13 +355,13 @@ export class EnemySpawnSystems extends BaseWindow {
                 const activeWaveState = this.activeWaveStateList[i];
                 if (!activeWaveState.hasLoggedStart) {
                     activeWaveState.hasLoggedStart = true;
-                    this.debugLog(activeWaveState.waveRuntime.wave, '开始刷新');
+                    // this.debugLog(activeWaveState.waveRuntime.wave, '开始刷新');
                 }
 
                 const hasSpawned = await this.processSingleWave(activeWaveState);
                 const isWaveFinished = this.isWaveFinished(activeWaveState);
                 if (isWaveFinished) {
-                    this.debugLog(activeWaveState.waveRuntime.wave, '生成完毕');
+                    // this.debugLog(activeWaveState.waveRuntime.wave, '生成完毕');
                     this.activeWaveStateList.splice(i, 1);
                 }
                 if (hasSpawned) {
@@ -651,7 +650,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._blockingBossNode = enemyNode;
         app.combatData.isBossWaveReached = true;
         await app.combatData.commonBattleHUD.playBossBattleTransition(enemyNode);
-        this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');
+        // this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');
     }
 
     /** 更新 Boss 波次阻塞状态 */
