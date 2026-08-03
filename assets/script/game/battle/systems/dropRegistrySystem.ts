@@ -2,7 +2,7 @@ import { _decorator, Camera, Layers, Node, Sprite, tween, Tween, UITransform, Ve
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { DROP_ITEM_HUD_POOL_KEY, DropItem } from '../common/dropItem';
+import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, DropItem } from '../common/dropItem';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
 
 const { ccclass } = _decorator;
@@ -94,6 +94,9 @@ export class DropRegistrySystem extends BaseWindow {
     /** 主相机缓存 */
     private _mainCamera: Camera = null;
 
+    /** 对象池满载时回收掉落物的处理器 */
+    private _fullPoolRecycleHandler = this.recycleOldestActiveDropItem.bind(this);
+
     public initUI(data?: any): void {
         super.initUI(data);
         const battleSpatialHashSystem = app.combatData.battleSpatialHashSystem;
@@ -101,6 +104,25 @@ export class DropRegistrySystem extends BaseWindow {
             throw new Error('[DropRegistrySystem] 初始化失败：战斗空间哈希系统不存在');
         }
         this._battleSpatialHashSystem = battleSpatialHashSystem;
+        app.objectPoolManager.registerFullPoolRecycleHandler(this._fullPoolRecycleHandler);
+    }
+
+    /**
+     * 回收指定掉落池中最早出池的节点
+     *
+     * 掉落物可能仍处于出生动画，尚未注册到掉落表；
+     * 因此必须以对象池提供的活跃节点为准，不能只遍历已注册掉落物。
+     */
+    private recycleOldestActiveDropItem(poolKey: string, oldestActiveNode: Node) {
+        if (poolKey !== DROP_ITEM_POOL_KEY && !poolKey.startsWith('dropItem_special_')) {
+            return false;
+        }
+        const dropItem = oldestActiveNode.getComponent(DropItem);
+        if (dropItem === null) {
+            throw new Error(`[DropRegistrySystem] 掉落对象池节点缺少 DropItem 组件: node=${oldestActiveNode.name}`);
+        }
+        dropItem.recycleSelf();
+        return true;
     }
 
     update(dt: number) {
@@ -289,6 +311,7 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     protected onDestroy() {
+        app.objectPoolManager.unregisterFullPoolRecycleHandler(this._fullPoolRecycleHandler);
         /** 空间哈希组件可能已先销毁，此处仅释放本系统自身索引 */
         this.clearAllDrops(false);
     }

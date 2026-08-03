@@ -37,6 +37,9 @@ const { ccclass, property } = _decorator;
 
 type PoolItemKey = string;
 
+/** 对象池满载时回收最早活跃节点的业务处理器 */
+type FullPoolRecycleHandler = (key: PoolItemKey, oldestActiveNode: Node) => boolean;
+
 /** 等待分帧取用对象池的请求 */
 interface PoolSpawnRequest {
     /** 对象池键名 */
@@ -137,6 +140,8 @@ export class ObjectPoolManager extends Component {
     private _spawnRequestQueue: PoolSpawnRequest[] = [];
     /** 已出池节点列表，队首为最早出池的节点 */
     private _activeNodeListMap: Map<PoolItemKey, Node[]> = new Map();
+    /** 对象池满载回收处理器列表 */
+    private _fullPoolRecycleHandlerSet: Set<FullPoolRecycleHandler> = new Set();
 
     /**
      * 绑定战斗分帧调度器，使对象池预热与战斗任务统一按帧轮询。
@@ -147,6 +152,21 @@ export class ObjectPoolManager extends Component {
         this._warmQueueVersion += 1;
         this._isWarmQueueRunning = false;
         battleFrameScheduler.registerTask(BattleFrameTaskCategory.POOL_WARMUP, this);
+    }
+
+    /**
+     * 注册对象池满载时的业务回收处理器
+     *
+     * 掉落物等带有业务注册状态的节点不能由对象池直接覆盖，
+     * 需先由业务侧注销相关索引并回收到对象池。
+     */
+    public registerFullPoolRecycleHandler(handler: FullPoolRecycleHandler) {
+        this._fullPoolRecycleHandlerSet.add(handler);
+    }
+
+    /** 注销对象池满载时的业务回收处理器 */
+    public unregisterFullPoolRecycleHandler(handler: FullPoolRecycleHandler) {
+        this._fullPoolRecycleHandlerSet.delete(handler);
     }
 
     /** 执行一个对象池预热任务 */
@@ -507,6 +527,8 @@ export class ObjectPoolManager extends Component {
             node = this._getOldestActiveNode(key);
             this._invalidateAutoRecycleToken(node);
             this._stopAllAnimations(node);
+        } else if (this._tryRecycleOldestActiveNodeForFullPool(key, pool)) {
+            node = pool.get();
         } else {
             return null;
         }
@@ -530,6 +552,29 @@ export class ObjectPoolManager extends Component {
     /** 判断当前对象池是否允许覆盖最早的活跃表现节点 */
     private _canReuseOldestActiveNode(key: PoolItemKey) {
         return key === 'showNumber' || key === 'commonHitEffect';
+    }
+
+    /**
+     * 尝试通过业务处理器回收最早活跃节点
+     *
+     * 业务处理器负责先清理业务索引，再调用 recycle 将节点放回空闲池。
+     */
+    private _tryRecycleOldestActiveNodeForFullPool(key: PoolItemKey, pool: NodePool) {
+        const activeNodeList = this._getActiveNodeList(key);
+        const oldestActiveNode = activeNodeList[0];
+        if (oldestActiveNode === undefined) {
+            return false;
+        }
+        for (const handler of this._fullPoolRecycleHandlerSet) {
+            if (!handler(key, oldestActiveNode)) {
+                continue;
+            }
+            if (pool.size() <= 0) {
+                throw new Error(`[ObjectPoolManager] 满载回收处理器未回收节点: key=${key}`);
+            }
+            return true;
+        }
+        return false;
     }
 
     /** 取得最早出池的活跃节点 */
