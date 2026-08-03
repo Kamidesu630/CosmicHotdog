@@ -29,6 +29,8 @@ export interface DropRuntime {
     experienceMultiplier: number;
     /** 自动回收时长，0 表示永不自动回收 */
     autoRecycleDelaySec: number;
+    /** 是否计入全局活跃掉落物上限 */
+    countsTowardGlobalActiveLimit: boolean;
     /** 掉落节点 */
     node: Node;
     /** 掉落脚本 */
@@ -51,6 +53,9 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 节点 uuid 到掉落编号映射 */
     private _nodeDropIdMap: Map<string, number> = new Map();
+
+    /** 当前计入全局活跃上限的掉落数量 */
+    private _activeLimitDropCount: number = 0;
 
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
@@ -131,6 +136,7 @@ export class DropRegistrySystem extends BaseWindow {
             count: count,
             experienceMultiplier: dropItem.experienceMultiplier,
             autoRecycleDelaySec: dropItem.autoRecycleDelaySec,
+            countsTowardGlobalActiveLimit: dropItem.countsTowardGlobalActiveLimit,
             node: node,
             dropItem: dropItem,
             worldPosition: worldPosition,
@@ -140,6 +146,9 @@ export class DropRegistrySystem extends BaseWindow {
 
         this._dropMap.set(dropId, runtime);
         this._nodeDropIdMap.set(nodeUuid, dropId);
+        if (runtime.countsTowardGlobalActiveLimit) {
+            this._activeLimitDropCount += 1;
+        }
         dropItem.bindDropId(dropId);
         this.recycleExcessDrops();
         this.tryPickupNearbyByHero();
@@ -158,6 +167,9 @@ export class DropRegistrySystem extends BaseWindow {
 
         this._dropMap.delete(dropId);
         this._nodeDropIdMap.delete(runtime.node.uuid);
+        if (runtime.countsTowardGlobalActiveLimit) {
+            this._activeLimitDropCount -= 1;
+        }
     }
 
     /**
@@ -234,6 +246,7 @@ export class DropRegistrySystem extends BaseWindow {
     public clearAllDrops() {
         this._dropMap.clear();
         this._nodeDropIdMap.clear();
+        this._activeLimitDropCount = 0;
         this._expiredDropList.length = 0;
     }
 
@@ -295,8 +308,18 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 超出全局上限时，按注册顺序立即回收最早的掉落物 */
     private recycleExcessDrops() {
-        while (this._dropMap.size > MAX_ACTIVE_DROP_COUNT) {
-            const oldestDropRuntime = this._dropMap.values().next().value as DropRuntime;
+        while (this._activeLimitDropCount > MAX_ACTIVE_DROP_COUNT) {
+            let oldestDropRuntime: DropRuntime = null;
+            for (const runtime of this._dropMap.values()) {
+                if (!runtime.countsTowardGlobalActiveLimit) {
+                    continue;
+                }
+                oldestDropRuntime = runtime;
+                break;
+            }
+            if (oldestDropRuntime === null) {
+                throw new Error('[DropRegistrySystem] 活跃掉落计数异常：未找到可计入上限的掉落物');
+            }
             oldestDropRuntime.dropItem.recycleSelf();
         }
     }

@@ -62,7 +62,7 @@
   },
   {
     "__type__": "cc.animation.HierarchyPath",
-    "path": "bg/img"
+    "path": "img/bg/img_1"
   },
   {
     "__type__": "cc.animation.ComponentPath",
@@ -217,7 +217,7 @@
   },
   {
     "__type__": "cc.animation.HierarchyPath",
-    "path": "bg/img"
+    "path": "img/bg/img_1"
   },
   {
     "__type__": "cc.animation.Channel",
@@ -403,7 +403,7 @@
   },
   {
     "__type__": "cc.animation.HierarchyPath",
-    "path": "bg/lght"
+    "path": "img/bg/lght"
   },
   {
     "__type__": "cc.animation.ComponentPath",
@@ -853,7 +853,7 @@
   },
   {
     "__type__": "cc.animation.HierarchyPath",
-    "path": "healLight"
+    "path": "img/healLight"
   },
   {
     "__type__": "cc.animation.Channel",

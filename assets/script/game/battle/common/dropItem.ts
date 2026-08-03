@@ -44,6 +44,8 @@ export interface DropItemInitData {
     experienceMultiplier: number;
     /** 落地后自动回收时长，0 表示永不自动回收 */
     autoRecycleDelaySec: number;
+    /** 是否计入全局活跃掉落物上限 */
+    countsTowardGlobalActiveLimit?: boolean;
 }
 
 @ccclass('DropItem')
@@ -62,6 +64,9 @@ export class DropItem extends BaseWindow {
 
     /** 落地后自动回收时长 */
     private _autoRecycleDelaySec: number = 10;
+
+    /** 是否计入全局活跃掉落物上限 */
+    private _countsTowardGlobalActiveLimit: boolean = true;
 
     /** 对象池键名 */
     private _poolKey: string = DROP_ITEM_POOL_KEY;
@@ -159,6 +164,11 @@ export class DropItem extends BaseWindow {
         return this._autoRecycleDelaySec;
     }
 
+    /** 是否计入全局活跃掉落物上限 */
+    public get countsTowardGlobalActiveLimit() {
+        return this._countsTowardGlobalActiveLimit;
+    }
+
     /** 是否为特殊生命回复掉落物 */
     public get isSpecialHealDrop() {
         return this._isSpecialHealDrop;
@@ -215,6 +225,11 @@ export class DropItem extends BaseWindow {
             throw new Error(`[DropItem] 自动回收时长非法: itemId=${this._itemId}, delay=${initData.autoRecycleDelaySec}`);
         }
         this._autoRecycleDelaySec = initData.autoRecycleDelaySec;
+        if (initData.countsTowardGlobalActiveLimit === undefined) {
+            this._countsTowardGlobalActiveLimit = true;
+        } else {
+            this._countsTowardGlobalActiveLimit = initData.countsTowardGlobalActiveLimit;
+        }
         this._spawnWorldPosition.set(initData.spawnWorldPosition);
         this._targetWorldPosition.set(initData.targetWorldPosition);
 
@@ -310,6 +325,7 @@ export class DropItem extends BaseWindow {
         this._count = 0;
         this._experienceMultiplier = 1;
         this._autoRecycleDelaySec = 10;
+        this._countsTowardGlobalActiveLimit = true;
         this._poolKey = DROP_ITEM_POOL_KEY;
         this._isSpecialHealDrop = false;
         this.clearHealPickupFinishedCallback();
