@@ -49,14 +49,6 @@ export class Boomerang extends BaseAutoSkillConfig {
     })
     public configProjectilePrefab: Prefab | null = null;
 
-    /** 命中特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '命中特效预制体',
-        tooltip: '拖入回旋镖沿途命中敌人时播放的特效预制体',
-    })
-    public configImpactEffectPrefab: Prefab | null = null;
-
     /** 进化散射常规弹预制体 */
     @property({
         type: Prefab,
@@ -132,7 +124,7 @@ export class Boomerang extends BaseAutoSkillConfig {
     @property({
         type: CCFloat,
         displayName: '回旋镖命中半径',
-        tooltip: '沿途扫描宽度的一半，也作为受击特效缩放依据',
+        tooltip: '沿途扫描宽度的一半',
     })
     public configProjectileHitRadius: number = 50;
 
@@ -152,19 +144,8 @@ export class Boomerang extends BaseAutoSkillConfig {
     })
     public configProjectileWarmCount: number = 8;
 
-    /** 命中特效对象池预热数量 */
-    @property({
-        type: CCInteger,
-        displayName: '命中特效预热数量',
-        tooltip: '技能注册成功时预热的命中特效数量',
-    })
-    public configImpactEffectWarmCount: number = 8;
-
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
-
-    /** 已注册命中特效对象池键集合 */
-    private _registeredImpactEffectPoolKeySet: Set<string> = new Set<string>();
 
     /** 已注册进化散射弹对象池键集合 */
     private _registeredScatterProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -251,7 +232,6 @@ export class Boomerang extends BaseAutoSkillConfig {
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
             projectilePrefab: this.configProjectilePrefab,
-            impactEffectPrefab: this.configImpactEffectPrefab,
             searchRange: this.configSearchRange,
             projectileCount: this.configProjectileCountByLevel.slice(),
             projectileCountByLevel: this.configProjectileCountByLevel.slice(),
@@ -479,12 +459,10 @@ export class Boomerang extends BaseAutoSkillConfig {
             this.configScatterProjectileHitRadius,
         );
         bulletScript.poolKey = projectilePoolKey;
-        bulletScript.hitEffectKey = this.buildImpactEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
-        bulletScript.hitEffectScale = this.buildExplosionEffectScale(finalHitRadius);
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
@@ -575,13 +553,11 @@ export class Boomerang extends BaseAutoSkillConfig {
 
         const bulletScript = this.getScatterBulletScript(bulletNode);
         bulletScript.poolKey = scatterProjectilePoolKey;
-        bulletScript.hitEffectKey = this.buildImpactEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildScatterProjectileFlySpeed(this.configScatterProjectileFlySpeed);
         bulletScript.flyDistance = flyDistance;
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = 0;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(hitRadius);
-        bulletScript.hitEffectScale = this.buildExplosionEffectScale(hitRadius);
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
@@ -787,15 +763,6 @@ export class Boomerang extends BaseAutoSkillConfig {
         return safeProjectileWarmCount;
     }
 
-    /** 构建命中特效对象池预热数量 */
-    private buildImpactEffectWarmCount(impactEffectWarmCount: number) {
-        const safeImpactEffectWarmCount = impactEffectWarmCount | 0;
-        if (safeImpactEffectWarmCount <= 0) {
-            throw new Error(`[Boomerang] 命中特效对象池预热数量必须大于0: impactEffectWarmCount=${impactEffectWarmCount}`);
-        }
-        return safeImpactEffectWarmCount;
-    }
-
     /** 构建随机方向 */
     private buildRandomDirection(out: Vec3) {
         const randomAngle = Math.random() * Math.PI * 2;
@@ -940,20 +907,6 @@ export class Boomerang extends BaseAutoSkillConfig {
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
         }
 
-        const impactEffectPoolKey = this.buildImpactEffectPoolKey(skillId);
-        if (!this._registeredImpactEffectPoolKeySet.has(impactEffectPoolKey)) {
-            if (this.configImpactEffectPrefab === null) {
-                throw new Error(`[Boomerang] 命中特效预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(
-                impactEffectPoolKey,
-                this.configImpactEffectPrefab,
-                this.buildImpactEffectWarmCount(this.configImpactEffectWarmCount),
-                100,
-            );
-            this._registeredImpactEffectPoolKeySet.add(impactEffectPoolKey);
-        }
-
         if (!this.configIsAdvancedWeapon) {
             return;
         }
@@ -995,8 +948,4 @@ export class Boomerang extends BaseAutoSkillConfig {
         return `skill_${skillId}_boomerang_scatter_bullet`;
     }
 
-    /** 构建命中特效对象池键 */
-    private buildImpactEffectPoolKey(skillId: number) {
-        return `skill_${skillId}_boomerang_hit`;
-    }
 }
