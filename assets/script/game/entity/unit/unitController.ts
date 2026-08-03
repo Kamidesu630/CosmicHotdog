@@ -137,6 +137,9 @@ export class UnitController extends BaseWindow {
     /** 当前注册桶类型 */
     private _registeredUnitType: BattleUnitType = BattleUnitType.ENEMY;
 
+    /** 当前单位表现是否因离屏裁剪而暂停 */
+    private _isVisualCulled: boolean = false;
+
     constructor() {
         super();
         this.views['enemyAnim'] = null;
@@ -158,6 +161,7 @@ export class UnitController extends BaseWindow {
 
         this.respawnCount += 1;
         this.node.active = true;
+        this.setVisualCulled(false);
         this.targetLoock = false;
         this._isBusy = false;
         this._isNormalAttacking = false;
@@ -305,6 +309,15 @@ export class UnitController extends BaseWindow {
         return this._status;
     }
 
+    /** 设置单位表现节点的离屏裁剪状态 */
+    public setVisualCulled(isVisualCulled: boolean) {
+        if (this._isVisualCulled === isVisualCulled) {
+            return;
+        }
+        this._isVisualCulled = isVisualCulled;
+        this.views['enemyAnim'].active = !isVisualCulled;
+    }
+
     /** 眩晕时取消普通攻击并强制进入待机状态 */
     public forceStunIdleState() {
         if (this._status === UnitStatus.DIE) {
@@ -399,6 +412,7 @@ export class UnitController extends BaseWindow {
         this.targetLoock = false;
         this._isBusy = false;
         this._isNormalAttacking = false;
+        this.setVisualCulled(false);
         this._status = UnitStatus.IDLE;
     }
 

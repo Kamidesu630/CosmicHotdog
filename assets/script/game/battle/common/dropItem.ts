@@ -75,6 +75,9 @@ export class DropItem extends BaseWindow {
     /** 当前是否为特殊生命回复掉落物 */
     private _isSpecialHealDrop: boolean = false;
 
+    /** 当前掉落物视觉是否因离屏裁剪而隐藏 */
+    private _isVisualCulled: boolean = false;
+
     /** 生命回复拾取动画结束回调 */
     private _healPickupFinishedCallback: (() => void) | null = null;
 
@@ -133,6 +136,7 @@ export class DropItem extends BaseWindow {
     public initUI(data?: any): void {
         super.initUI();
         this.node.active = true;
+        this.setVisualCulled(false);
         this.registerPauseListener();
         const initData = data as DropItemInitData;
         this.resetRuntimeState();
@@ -160,6 +164,15 @@ export class DropItem extends BaseWindow {
         return this._isSpecialHealDrop;
     }
 
+    /** 设置掉落物视觉节点的离屏裁剪状态 */
+    public setVisualCulled(isVisualCulled: boolean) {
+        if (this._isVisualCulled === isVisualCulled) {
+            return;
+        }
+        this._isVisualCulled = isVisualCulled;
+        this.node.getChildByName('img').active = !isVisualCulled;
+    }
+
     /** 播放被拾取动画 */
     public playPickupAnimation(
         heroNode: Node,
@@ -179,6 +192,7 @@ export class DropItem extends BaseWindow {
         if (!this._isSpecialHealDrop) {
             throw new Error('[DropItem] 非特殊生命回复掉落物不能播放生命拾取动画');
         }
+        this.setVisualCulled(false);
         Tween.stopAllByTarget(this.node);
         this.playHealPickupAnimation(finishCallback);
     }

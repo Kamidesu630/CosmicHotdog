@@ -21,6 +21,7 @@ import { BattleTimeSystem } from './battleTimeSystem';
 import { BattleFrameScheduler } from './battleFrameScheduler';
 import { EnemyAiScheduler } from './enemyAiScheduler';
 import { DamageNumberSystem } from './damageNumberSystem';
+import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, getDropItemPoolKey } from '../common/dropItem';
 const { ccclass } = _decorator;
 
@@ -122,6 +123,7 @@ export class MapInitSystems extends BaseWindow {
         this.initMapTerrainWalkableArea(mapNode);
         await this.initHero();
         this.initBattleCameraSystem();
+        this.initBattleVisualCullingSystem();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
         await this.initMapDropSystems();
@@ -828,6 +830,11 @@ export class MapInitSystems extends BaseWindow {
         }
         app.combatData.battleCameraSystem = script;
         script.initUI();
+    }
+
+    /** 初始化战斗单位视觉裁剪系统 */
+    public initBattleVisualCullingSystem() {
+        this.node.addComponent(BattleVisualCullingSystem);
     }
 
     /** 初始化 2D 排序系统 */

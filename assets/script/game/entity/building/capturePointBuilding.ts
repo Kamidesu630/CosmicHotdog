@@ -62,6 +62,9 @@ export class CapturePointBuilding extends BaseWindow {
     /** 方尖碑 Spine 恢复播放倍率 */
     private _steleResumeTimeScale: number = 1;
 
+    /** 当前占点视觉是否因离屏裁剪而隐藏 */
+    private _isVisualCulled: boolean = false;
+
     constructor() {
         super();
     }
@@ -129,6 +132,7 @@ export class CapturePointBuilding extends BaseWindow {
     /** 更新占点进度 */
     private updateCaptureProgress(dt: number) {
         if (!this._isCapturing) {
+            this.setVisualCulled(false);
             this._isCapturing = true;
             if (this.buildingController.mapDropLifeController !== null) {
                 this.buildingController.mapDropLifeController.pauseRecycleTimer();
@@ -198,7 +202,23 @@ export class CapturePointBuilding extends BaseWindow {
         steleNode.setWorldPosition(this._captureCenterWorldPosition);
         this._steleNode = steleNode;
         this.initSteleAnimation();
+        this._steleNode.getChildByName('img').active = !this._isVisualCulled;
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
+    }
+
+    /** 设置占点圈与方尖碑视觉节点的离屏裁剪状态 */
+    public setVisualCulled(isVisualCulled: boolean) {
+        if (this._isCapturing) {
+            isVisualCulled = false;
+        }
+        if (this._isVisualCulled === isVisualCulled) {
+            return;
+        }
+        this._isVisualCulled = isVisualCulled;
+        this._ringImageNode.active = !isVisualCulled;
+        if (this._steleNode !== null) {
+            this._steleNode.getChildByName('img').active = !isVisualCulled;
+        }
     }
 
     /** 初始化对象池取出的方尖碑动画 */

@@ -181,6 +181,11 @@ export class DropRegistrySystem extends BaseWindow {
         return this._dropMap.size;
     }
 
+    /** 获取当前全部已落地掉落物运行时数据 */
+    public getAllDrops() {
+        return Array.from(this._dropMap.values());
+    }
+
     /**
      * 玩家移动后主动尝试拾取附近掉落
      * @param heroNode 玩家节点；不传时默认读取 `app.combatData.heroData.node`
