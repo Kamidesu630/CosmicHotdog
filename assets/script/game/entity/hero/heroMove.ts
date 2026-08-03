@@ -64,6 +64,12 @@ export class HeroMove extends BaseWindow {
     /** 单次子步最大位移，避免单帧跨越多个棱形格 */
     private _maxMoveStepDistance: number = 8;
 
+    /** 掉落物拾取检测间隔秒数 */
+    private readonly _pickupCheckIntervalSeconds: number = 0.1;
+
+    /** 掉落物拾取检测累计时间 */
+    private _pickupCheckElapsedSeconds: number = 0;
+
 
     constructor(){
         super();
@@ -87,6 +93,7 @@ export class HeroMove extends BaseWindow {
     /** 暂停与恢复 */
     private onGamePause(){
         this._isPaused = true;
+        this._pickupCheckElapsedSeconds = 0;
     }
     private onGameStart(){
         this._isPaused = false;
@@ -160,17 +167,17 @@ export class HeroMove extends BaseWindow {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         const playerCollisionSystem = app.combatData.playerCollisionSystem;
         if (playerCollisionSystem) {
-            this._moveWithPlayerCollision(currentPos, this._moveOffsetCache);
+            this._moveWithPlayerCollision(currentPos, this._moveOffsetCache, deltaTime);
             return;
         }
         if (pathfindingSystems) {
-            this._moveWithDiamondSlide(currentPos, this._moveOffsetCache);
+            this._moveWithDiamondSlide(currentPos, this._moveOffsetCache, deltaTime);
             return;
         }
 
         // 7. 应用移动
         Vec3.add(this._desiredPosCache, currentPos, this._moveOffsetCache);
-        this._applyHeroPosition(this._desiredPosCache);
+        this._applyHeroPosition(this._desiredPosCache, deltaTime);
 
 
         // （可选）动画状态
@@ -195,7 +202,7 @@ export class HeroMove extends BaseWindow {
     }
 
     /** 使用玩家几何碰撞系统执行平滑滑墙 */
-    private _moveWithPlayerCollision(startPos: Vec3, totalOffset: Vec3) {
+    private _moveWithPlayerCollision(startPos: Vec3, totalOffset: Vec3, deltaTime: number) {
         /** 本帧总位移长度 */
         const moveDistance = totalOffset.length();
         /** 分步次数，避免单步穿入过深导致贴边抖动 */
@@ -211,7 +218,7 @@ export class HeroMove extends BaseWindow {
         if (this._desiredPosCache.x === startPos.x && this._desiredPosCache.y === startPos.y) {
             return;
         }
-        this._applyHeroPosition(this._desiredPosCache);
+        this._applyHeroPosition(this._desiredPosCache, deltaTime);
     }
 
     /** 使用玩家碰撞系统解析单个子步位移 */
@@ -246,7 +253,7 @@ export class HeroMove extends BaseWindow {
     }
 
     /** 应用玩家位置并同步到单位注册表缓存 */
-    private _applyHeroPosition(localPos: Vec3) {
+    private _applyHeroPosition(localPos: Vec3, pickupCheckDeltaTime?: number) {
         this.node.setPosition(localPos);
         this.node.getWorldPosition(this._heroWorldPosition);
         if (app.combatData.isBossArenaActive) {
@@ -267,12 +274,27 @@ export class HeroMove extends BaseWindow {
             }
         }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
-        app.combatData.dropRegistrySystem.tryPickupNearbyByHero(this.node, this._heroWorldPosition);
+        this.tryPickupNearbyAfterPositionUpdated(pickupCheckDeltaTime);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
+    /** 按移动间隔执行掉落物拾取检测，传送等即时位置更新直接检测 */
+    private tryPickupNearbyAfterPositionUpdated(pickupCheckDeltaTime?: number) {
+        if (pickupCheckDeltaTime === undefined) {
+            this._pickupCheckElapsedSeconds = 0;
+            app.combatData.dropRegistrySystem.tryPickupNearbyByHero(this.node, this._heroWorldPosition);
+            return;
+        }
+        this._pickupCheckElapsedSeconds += pickupCheckDeltaTime;
+        if (this._pickupCheckElapsedSeconds < this._pickupCheckIntervalSeconds) {
+            return;
+        }
+        this._pickupCheckElapsedSeconds = 0;
+        app.combatData.dropRegistrySystem.tryPickupNearbyByHero(this.node, this._heroWorldPosition);
+    }
+
     /** 按棱形网格切向执行滑动，减少贴边时的速度损失 */
-    private _moveWithDiamondSlide(startPos: Vec3, totalOffset: Vec3) {
+    private _moveWithDiamondSlide(startPos: Vec3, totalOffset: Vec3, deltaTime: number) {
         /** 本帧总位移长度 */
         const moveDistance = totalOffset.length();
         /** 分步次数，避免单步跨过多个棱形格造成明显减速 */
@@ -290,7 +312,7 @@ export class HeroMove extends BaseWindow {
         if (this._desiredPosCache.x === startPos.x && this._desiredPosCache.y === startPos.y) {
             return;
         }
-        this._applyHeroPosition(this._desiredPosCache);
+        this._applyHeroPosition(this._desiredPosCache, deltaTime);
     }
 
     /** 处理单个子步位移，优先直走，其次沿棱形边界切向滑动 */
