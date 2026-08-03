@@ -286,13 +286,18 @@ export class UnitController extends BaseWindow {
                 this.unitMove.stop();
                 this.targetLoock = false;
                 this.unitAnimation.playIdleAnimation();
+                this._bodyAnchorNode.getWorldPosition(this._deathGrayEffectWorldPosition);
+                /** 单位死亡时的左右朝向缩放 */
+                const unitFacingScaleX = this.node.getChildByName('enemy').scale.x;
+                /** 灰烬特效水平缩放 */
+                const deathGrayEffectScaleX = unitFacingScaleX < 0 ? -1 : 1;
+                /** 死亡灰烬特效生成任务 */
+                const deathGrayEffectSpawnTask = this.spawnDeathGrayEffect(
+                    this._deathGrayEffectWorldPosition.clone(),
+                    deathGrayEffectScaleX,
+                );
                 this.unitAnimation.playDeathOutAnimation(async () => {
-                    this._bodyAnchorNode.getWorldPosition(this._deathGrayEffectWorldPosition);
-                    /** 单位死亡时的左右朝向缩放 */
-                    const unitFacingScaleX = this.node.getChildByName('enemy').scale.x;
-                    /** 灰烬特效水平缩放 */
-                    const deathGrayEffectScaleX = unitFacingScaleX < 0 ? -1 : 1;
-                    await this.spawnDeathGrayEffect(this._deathGrayEffectWorldPosition.clone(), deathGrayEffectScaleX);
+                    await deathGrayEffectSpawnTask;
                     this.recycle();
                 });
                 break;
