@@ -189,6 +189,7 @@ export class DropItem extends BaseWindow {
         pickupCallback: () => void,
         finishCallback: () => void,
     ) {
+        this.setVisualCulled(false);
         Tween.stopAllByTarget(this.node);
         this.node.getPosition(this._pickupStartLocalPosition);
         this.playPickupFlightAnimation(this._pickupStartLocalPosition, heroNode, () => {

@@ -11,7 +11,7 @@ const { ccclass } = _decorator;
  *
  * 用途
  * - 暂停远离玩家且处于主镜头外的单位表现节点；
- * - 隐藏镜头外的占点圈与生命回复掉落物视觉节点；
+ * - 隐藏镜头外的占点圈与已落地掉落物视觉节点；
  * - 单位根节点保持激活，AI、移动、碰撞等战斗逻辑继续执行；
  * - 接近玩家的远程单位提前恢复表现，避免攻击判定因表现节点暂停而延迟。
  */
@@ -100,9 +100,6 @@ export class BattleVisualCullingSystem extends Component {
         for (let i = 0; i < dropRuntimeList.length; i++) {
             const dropRuntime = dropRuntimeList[i];
             const dropItem = dropRuntime.dropItem;
-            if (!dropItem.isSpecialHealDrop) {
-                continue;
-            }
             dropItem.setVisualCulled(this.isOutsideCamera(dropRuntime.worldPosition, halfCameraWidth, halfCameraHeight));
         }
     }

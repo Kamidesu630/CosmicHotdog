@@ -12,6 +12,9 @@ const MAX_ACTIVE_DROP_COUNT = 100;
 /** 生命回复掉落物固定拾取半径 */
 const HEAL_DROP_PICKUP_RADIUS = 50;
 
+/** 掉落物空间哈希单格边长 */
+const DROP_SPATIAL_CELL_SIZE = 200;
+
 /**
  * 掉落运行时缓存
  * 用途
@@ -41,6 +44,10 @@ export interface DropRuntime {
     isPicking: boolean;
     /** 已存在时间 */
     elapsedLifetime: number;
+    /** 掉落物空间哈希所在列 */
+    spatialCellX: number;
+    /** 掉落物空间哈希所在行 */
+    spatialCellY: number;
 }
 
 @ccclass('DropRegistrySystem')
@@ -56,6 +63,12 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 当前计入全局活跃上限的掉落数量 */
     private _activeLimitDropCount: number = 0;
+
+    /** 掉落物空间哈希桶 */
+    private _dropSpatialBucketMap: Map<string, Map<number, DropRuntime>> = new Map();
+
+    /** 需要自动回收计时的掉落物集合 */
+    private _autoRecycleDropSet: Set<DropRuntime> = new Set();
 
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
@@ -142,12 +155,18 @@ export class DropRegistrySystem extends BaseWindow {
             worldPosition: worldPosition,
             isPicking: false,
             elapsedLifetime: 0,
+            spatialCellX: Math.floor(worldPosition.x / DROP_SPATIAL_CELL_SIZE),
+            spatialCellY: Math.floor(worldPosition.y / DROP_SPATIAL_CELL_SIZE),
         };
 
         this._dropMap.set(dropId, runtime);
         this._nodeDropIdMap.set(nodeUuid, dropId);
+        this.addDropToSpatialBucket(runtime);
         if (runtime.countsTowardGlobalActiveLimit) {
             this._activeLimitDropCount += 1;
+        }
+        if (runtime.autoRecycleDelaySec > 0) {
+            this._autoRecycleDropSet.add(runtime);
         }
         dropItem.bindDropId(dropId);
         this.recycleExcessDrops();
@@ -167,6 +186,8 @@ export class DropRegistrySystem extends BaseWindow {
 
         this._dropMap.delete(dropId);
         this._nodeDropIdMap.delete(runtime.node.uuid);
+        this.removeDropFromSpatialBucket(runtime);
+        this._autoRecycleDropSet.delete(runtime);
         if (runtime.countsTowardGlobalActiveLimit) {
             this._activeLimitDropCount -= 1;
         }
@@ -223,22 +244,34 @@ export class DropRegistrySystem extends BaseWindow {
         /** 玩家当前拾取半径 */
         const heroPickupRadius = app.combatData.heroData.stats.pickupRadius;
 
-        const runtimeIterator = this._dropMap.values();
-        for (const runtime of runtimeIterator) {
-            if (runtime.isPicking) {
-                continue;
-            }
+        const maxPickupRadius = Math.max(heroPickupRadius, HEAL_DROP_PICKUP_RADIUS);
+        const minCellX = Math.floor((this._heroWorldPosition.x - maxPickupRadius) / DROP_SPATIAL_CELL_SIZE);
+        const maxCellX = Math.floor((this._heroWorldPosition.x + maxPickupRadius) / DROP_SPATIAL_CELL_SIZE);
+        const minCellY = Math.floor((this._heroWorldPosition.y - maxPickupRadius) / DROP_SPATIAL_CELL_SIZE);
+        const maxCellY = Math.floor((this._heroWorldPosition.y + maxPickupRadius) / DROP_SPATIAL_CELL_SIZE);
 
-            /** 当前掉落物的拾取半径，生命回复掉落物使用固定范围 */
-            const pickupRadius = runtime.dropItem.isSpecialHealDrop
-                ? HEAL_DROP_PICKUP_RADIUS
-                : heroPickupRadius;
-            const distance = Vec3.distance(this._heroWorldPosition, runtime.worldPosition);
-            if (distance > pickupRadius) {
-                continue;
-            }
+        for (let cellY = minCellY; cellY <= maxCellY; cellY++) {
+            for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
+                const bucket = this._dropSpatialBucketMap.get(this.getDropSpatialCellKey(cellX, cellY));
+                if (bucket === undefined) {
+                    continue;
+                }
+                for (const runtime of bucket.values()) {
+                    if (runtime.isPicking) {
+                        continue;
+                    }
 
-            this.pickupDrop(runtime, targetHeroNode);
+                    /** 当前掉落物的拾取半径，生命回复掉落物使用固定范围 */
+                    const pickupRadius = runtime.dropItem.isSpecialHealDrop
+                        ? HEAL_DROP_PICKUP_RADIUS
+                        : heroPickupRadius;
+                    const distance = Vec3.distance(this._heroWorldPosition, runtime.worldPosition);
+                    if (distance > pickupRadius) {
+                        continue;
+                    }
+                    this.pickupDrop(runtime, targetHeroNode);
+                }
+            }
         }
     }
 
@@ -247,6 +280,8 @@ export class DropRegistrySystem extends BaseWindow {
         this._dropMap.clear();
         this._nodeDropIdMap.clear();
         this._activeLimitDropCount = 0;
+        this._dropSpatialBucketMap.clear();
+        this._autoRecycleDropSet.clear();
         this._expiredDropList.length = 0;
     }
 
@@ -291,7 +326,7 @@ export class DropRegistrySystem extends BaseWindow {
     private recycleExpiredDrops(dt: number) {
         this._expiredDropList.length = 0;
 
-        const runtimeIterator = this._dropMap.values();
+        const runtimeIterator = this._autoRecycleDropSet.values();
         for (const runtime of runtimeIterator) {
             runtime.elapsedLifetime += dt;
             if (runtime.autoRecycleDelaySec <= 0 || runtime.elapsedLifetime < runtime.autoRecycleDelaySec) {
@@ -322,6 +357,35 @@ export class DropRegistrySystem extends BaseWindow {
             }
             oldestDropRuntime.dropItem.recycleSelf();
         }
+    }
+
+    /** 将掉落物加入所属空间哈希桶 */
+    private addDropToSpatialBucket(runtime: DropRuntime) {
+        const cellKey = this.getDropSpatialCellKey(runtime.spatialCellX, runtime.spatialCellY);
+        let bucket = this._dropSpatialBucketMap.get(cellKey);
+        if (bucket === undefined) {
+            bucket = new Map<number, DropRuntime>();
+            this._dropSpatialBucketMap.set(cellKey, bucket);
+        }
+        bucket.set(runtime.dropId, runtime);
+    }
+
+    /** 将掉落物从所属空间哈希桶移除 */
+    private removeDropFromSpatialBucket(runtime: DropRuntime) {
+        const cellKey = this.getDropSpatialCellKey(runtime.spatialCellX, runtime.spatialCellY);
+        const bucket = this._dropSpatialBucketMap.get(cellKey);
+        if (bucket === undefined) {
+            throw new Error(`[DropRegistrySystem] 掉落物空间哈希桶缺失: dropId=${runtime.dropId}, cell=(${runtime.spatialCellX}, ${runtime.spatialCellY})`);
+        }
+        bucket.delete(runtime.dropId);
+        if (bucket.size === 0) {
+            this._dropSpatialBucketMap.delete(cellKey);
+        }
+    }
+
+    /** 获取掉落物空间哈希桶键 */
+    private getDropSpatialCellKey(cellX: number, cellY: number) {
+        return `${cellX}:${cellY}`;
     }
 
     /** 经验掉落播放 HUD 代理飞行动画并在到达后结算 */
