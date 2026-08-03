@@ -1,7 +1,7 @@
 import { _decorator, BoxCollider2D, CircleCollider2D, Collider2D, Component, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
+import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
 
 const { ccclass } = _decorator;
 
@@ -105,6 +105,9 @@ export interface BattleUnitRuntime {
  */
 @ccclass('UnitRegistrySystem')
 export class UnitRegistrySystem extends BaseWindow {
+    /** 本局通用空间哈希，销毁阶段不能再依赖已重置的 CombatData */
+    private _battleSpatialHashSystem: BattleSpatialHashSystem = null;
+
     /** 自增单位编号 */
     private _nextUnitId: number = 1;
 
@@ -134,6 +137,11 @@ export class UnitRegistrySystem extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI(data);
+        const battleSpatialHashSystem = app.combatData.battleSpatialHashSystem;
+        if (battleSpatialHashSystem === null) {
+            throw new Error('[UnitRegistrySystem] 初始化失败：战斗空间哈希系统不存在');
+        }
+        this._battleSpatialHashSystem = battleSpatialHashSystem;
         this._ensureTypeBuckets();
     }
 
@@ -211,8 +219,8 @@ export class UnitRegistrySystem extends BaseWindow {
         this._unitMap.delete(unitId);
         this._nodeUnitIdMap.delete(runtime.node.uuid);
         this._getTypeBucket(runtime.unitType).delete(unitId);
-        app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT, runtime.unitId);
-        app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT_TARGET, runtime.unitId);
+        this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT, runtime.unitId);
+        this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT_TARGET, runtime.unitId);
     }
 
     /**
@@ -349,7 +357,7 @@ export class UnitRegistrySystem extends BaseWindow {
     public getUnitsByTypeNearWorldPosition(centerWorldPosition: Vec3, radius: number, unitType: BattleUnitType) {
         /** 附近同类型单位列表 */
         const result: BattleUnitRuntime[] = [];
-        app.combatData.battleSpatialHashSystem.queryWorldBounds(
+        this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.UNIT,
             centerWorldPosition.x - radius,
             centerWorldPosition.y - radius,
@@ -397,7 +405,7 @@ export class UnitRegistrySystem extends BaseWindow {
         const expandedMaxY = maxY + this._maxTargetSpatialRadius;
         /** 附近受击锚点单位列表 */
         const result: BattleUnitRuntime[] = [];
-        app.combatData.battleSpatialHashSystem.queryWorldBounds(
+        this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.UNIT_TARGET,
             expandedMinX,
             expandedMinY,
@@ -833,12 +841,14 @@ export class UnitRegistrySystem extends BaseWindow {
     /**
      * 清空整局缓存
      */
-    public clearAllUnits() {
+    public clearAllUnits(shouldClearSpatialHash: boolean = true) {
         this._unitMap.clear();
         this._nodeUnitIdMap.clear();
         this._unitHitShapeMap.clear();
-        app.combatData.battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT);
-        app.combatData.battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT_TARGET);
+        if (shouldClearSpatialHash) {
+            this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT);
+            this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT_TARGET);
+        }
         this._maxTargetSpatialRadius = 0;
 
         const typeBuckets = this._unitTypeMap.values();
@@ -848,7 +858,8 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     protected onDestroy() {
-        this.clearAllUnits();
+        /** 空间哈希组件可能已先销毁，此处仅释放本系统自身索引 */
+        this.clearAllUnits(false);
     }
 
     /**
@@ -1211,7 +1222,7 @@ export class UnitRegistrySystem extends BaseWindow {
 
     /** 按世界坐标更新单位所在的空间哈希桶，仅跨格时调整桶成员 */
     private _updateRuntimeSpatialBucket(runtime: BattleUnitRuntime, worldPosition: Vec3) {
-        app.combatData.battleSpatialHashSystem.updateWorldPosition(
+        this._battleSpatialHashSystem.updateWorldPosition(
             BattleSpatialHashChannel.UNIT,
             runtime.unitId,
             runtime,
@@ -1229,7 +1240,7 @@ export class UnitRegistrySystem extends BaseWindow {
         }
         this._updateRuntimeTargetSpatialRadius(runtime, targetPosition);
 
-        app.combatData.battleSpatialHashSystem.updateWorldPosition(
+        this._battleSpatialHashSystem.updateWorldPosition(
             BattleSpatialHashChannel.UNIT_TARGET,
             runtime.unitId,
             runtime,

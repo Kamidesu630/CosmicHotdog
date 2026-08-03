@@ -3,7 +3,7 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { DROP_ITEM_HUD_POOL_KEY, DropItem } from '../common/dropItem';
-import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
+import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
 
 const { ccclass } = _decorator;
 
@@ -46,6 +46,9 @@ export interface DropRuntime {
 
 @ccclass('DropRegistrySystem')
 export class DropRegistrySystem extends BaseWindow {
+    /** 本局通用空间哈希，销毁阶段不能再依赖已重置的 CombatData */
+    private _battleSpatialHashSystem: BattleSpatialHashSystem = null;
+
     /** 自增掉落编号 */
     private _nextDropId: number = 1;
 
@@ -93,6 +96,11 @@ export class DropRegistrySystem extends BaseWindow {
 
     public initUI(data?: any): void {
         super.initUI(data);
+        const battleSpatialHashSystem = app.combatData.battleSpatialHashSystem;
+        if (battleSpatialHashSystem === null) {
+            throw new Error('[DropRegistrySystem] 初始化失败：战斗空间哈希系统不存在');
+        }
+        this._battleSpatialHashSystem = battleSpatialHashSystem;
     }
 
     update(dt: number) {
@@ -153,7 +161,7 @@ export class DropRegistrySystem extends BaseWindow {
 
         this._dropMap.set(dropId, runtime);
         this._nodeDropIdMap.set(nodeUuid, dropId);
-        app.combatData.battleSpatialHashSystem.register(
+        this._battleSpatialHashSystem.register(
             BattleSpatialHashChannel.DROP,
             runtime.dropId,
             runtime,
@@ -183,7 +191,7 @@ export class DropRegistrySystem extends BaseWindow {
 
         this._dropMap.delete(dropId);
         this._nodeDropIdMap.delete(runtime.node.uuid);
-        app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.DROP, runtime.dropId);
+        this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.DROP, runtime.dropId);
         this._autoRecycleDropSet.delete(runtime);
         if (runtime.countsTowardGlobalActiveLimit) {
             this._activeLimitDropCount -= 1;
@@ -242,7 +250,7 @@ export class DropRegistrySystem extends BaseWindow {
         const heroPickupRadius = app.combatData.heroData.stats.pickupRadius;
 
         const maxPickupRadius = Math.max(heroPickupRadius, HEAL_DROP_PICKUP_RADIUS);
-        app.combatData.battleSpatialHashSystem.queryWorldBounds(
+        this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.DROP,
             this._heroWorldPosition.x - maxPickupRadius,
             this._heroWorldPosition.y - maxPickupRadius,
@@ -268,18 +276,21 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 清空整局掉落缓存 */
-    public clearAllDrops() {
+    public clearAllDrops(shouldClearSpatialHash: boolean = true) {
         this._dropMap.clear();
         this._nodeDropIdMap.clear();
         this._activeLimitDropCount = 0;
-        app.combatData.battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.DROP);
+        if (shouldClearSpatialHash) {
+            this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.DROP);
+        }
         this._autoRecycleDropSet.clear();
         this._pickupCandidateDropList.length = 0;
         this._expiredDropList.length = 0;
     }
 
     protected onDestroy() {
-        this.clearAllDrops();
+        /** 空间哈希组件可能已先销毁，此处仅释放本系统自身索引 */
+        this.clearAllDrops(false);
     }
 
     /** 执行一次掉落拾取 */
