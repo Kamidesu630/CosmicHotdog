@@ -10,6 +10,7 @@ import { DropRegistrySystem } from "../game/battle/systems/dropRegistrySystem";
 import { PlayerCollisionSystem } from "../game/battle/systems/playerCollisionSystem";
 import { Sorting2DSystem } from "../game/battle/systems/sorting2DSystem";
 import { UnitRegistrySystem } from "../game/battle/systems/unitRegistrySystem";
+import { BattleSpatialHashSystem } from "../game/battle/systems/battleSpatialHashSystem";
 import { HeroStats } from "../game/entity/hero/heroStats";
 import { PathfindingSystems } from "../game/battle/systems/pathfindingSystems/pathfindingSystems";
 import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
@@ -267,6 +268,17 @@ export class CombatData{
         return this._unitRegistrySystem;
     }
 
+    /** 战斗通用空间哈希系统 */
+    private _battleSpatialHashSystem: BattleSpatialHashSystem = null;
+    /** 设置战斗通用空间哈希系统 */
+    public set battleSpatialHashSystem(val: BattleSpatialHashSystem) {
+        this._battleSpatialHashSystem = val;
+    }
+    /** 获取战斗通用空间哈希系统 */
+    public get battleSpatialHashSystem(): BattleSpatialHashSystem {
+        return this._battleSpatialHashSystem;
+    }
+
     /** 2D 排序系统 */
     private _sorting2DSystem: Sorting2DSystem = null;
     /** 设置 2D 排序系统 */
@@ -520,6 +532,7 @@ export class CombatData{
         this._enemySpawnSystems = null;
         this._mapPathfindingSystems = null;
         this._playerCollisionSystem = null;
+        this._battleSpatialHashSystem = null;
         this._unitRegistrySystem = null;
         this._sorting2DSystem = null;
         this._battleEffectSystem = null;

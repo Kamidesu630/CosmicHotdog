@@ -21,6 +21,7 @@ import { BattleTimeSystem } from './battleTimeSystem';
 import { BattleFrameScheduler } from './battleFrameScheduler';
 import { EnemyAiScheduler } from './enemyAiScheduler';
 import { DamageNumberSystem } from './damageNumberSystem';
+import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, getDropItemPoolKey } from '../common/dropItem';
 const { ccclass } = _decorator;
@@ -105,6 +106,7 @@ export class MapInitSystems extends BaseWindow {
         app.combatData.isTargetRangeActive = false;
 
         this.initSorting2DSystem();
+        this.initBattleSpatialHashSystem();
         this.initUnitRegistrySystem();
         this.initDropRegistrySystem();
         this.initBattleEffectSystem();
@@ -756,6 +758,12 @@ export class MapInitSystems extends BaseWindow {
             pathfindingSystems.setStaticBlockedByWorldPolygon(worldPoints, true, false);
             playerCollisionSystem.registerObstacle(`mapTerrain_${polygonCollider.uuid}`, worldPoints);
         }
+    }
+
+    /** 初始化单位注册系统 */
+    public initBattleSpatialHashSystem() {
+        const script = this.node.addComponent(BattleSpatialHashSystem);
+        app.combatData.battleSpatialHashSystem = script;
     }
 
     /** 初始化单位注册系统 */
