@@ -1,0 +1,76 @@
+import { _decorator, Component } from 'cc';
+import app from '../../app';
+import { AppEventType } from '../../appEventType';
+
+const { ccclass } = _decorator;
+
+/** 主页窗口预热顺序，高优先级窗口排在前面 */
+const HOME_WINDOW_WARMUP_EVENT_LIST: AppEventType[] = [
+    AppEventType.GAME_BATTLE_PREP_WINDOW,
+    AppEventType.GAME_HERO_WINDOW,
+    AppEventType.GAME_SETTING_WINDOW,
+    AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,
+    AppEventType.GAME_TASK_WINDOW,
+    AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
+    AppEventType.GAME_VICTORY_WINDOW,
+    AppEventType.GAME_OVER_WINDOW,
+];
+
+/**
+ * 主页窗口后台预热系统
+ *
+ * 启动页显示后按帧预热常用窗口的分包和 Prefab，
+ * 不创建窗口节点，不阻塞主页显示；进入战斗时暂停，回到主页后继续。
+ */
+@ccclass('HomeWindowWarmupSystem')
+export class HomeWindowWarmupSystem extends Component {
+    /** 下一个待预热窗口的索引 */
+    private _nextWarmupIndex: number = 0;
+
+    /** 当前是否正在执行预热队列 */
+    private _isWarmingUp: boolean = false;
+
+    /** 启动或恢复主页窗口预热 */
+    public startWarmup() {
+        if (this._isWarmingUp) {
+            return;
+        }
+        if (this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
+            return;
+        }
+        this._isWarmingUp = true;
+        this.scheduleOnce(this.processNextWarmup, 0);
+    }
+
+    /** 执行一个窗口预热任务 */
+    private processNextWarmup = async () => {
+        if (app.combatData.isBattleFlowActive) {
+            this._isWarmingUp = false;
+            return;
+        }
+        if (this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
+            this._isWarmingUp = false;
+            return;
+        }
+
+        /** 当前待预热窗口事件 */
+        const eventName = HOME_WINDOW_WARMUP_EVENT_LIST[this._nextWarmupIndex];
+        this._nextWarmupIndex += 1;
+        try {
+            await app.uiMgr.preloadWindowPrefab(eventName);
+        }
+        catch (error) {
+            console.error(`[HomeWindowWarmupSystem] 窗口预热失败: event=${eventName}`, error);
+        }
+
+        if (app.combatData.isBattleFlowActive) {
+            this._isWarmingUp = false;
+            return;
+        }
+        this.scheduleOnce(this.processNextWarmup, 0);
+    }
+
+    protected onDestroy() {
+        this.unschedule(this.processNextWarmup);
+    }
+}

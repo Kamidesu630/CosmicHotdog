@@ -52,6 +52,16 @@ export class UIMgr extends BaseMgr {
     }
 
     /**
+     * 预热窗口预制体资源
+     *
+     * 只加载分包和 Prefab，不创建节点、不执行窗口脚本，
+     * 供主页后台预热缩短首次打开窗口的等待时间。
+     */
+    public async preloadWindowPrefab(eventName: AppEventType) {
+        await this.loadWindowPrefab(eventName);
+    }
+
+    /**
      * 统一窗口加载入口：自动判断 resources / bundle，并完成实例化与脚本初始化。
      * @param eventName 窗口事件名
      * @param parent 父节点

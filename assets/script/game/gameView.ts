@@ -4,6 +4,7 @@ import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
 import { MapInitSystems } from './battle/systems/mapInitSystems';
 import { BattlePauseReason } from './battle/systems/battlePauseSystem';
+import { HomeWindowWarmupSystem } from './globalSystem/homeWindowWarmupSystem';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
@@ -17,6 +18,8 @@ export class GameView extends BaseView {
     private _isBattleTransitionRunning: boolean = false;
     /** 每帧最多销毁的战斗根节点数量 */
     private readonly _destroyRootNodeCountPerFrame: number = 1;
+    /** 主页窗口后台预热系统 */
+    private _homeWindowWarmupSystem: HomeWindowWarmupSystem = null;
 
     public async initUI(data?: any): Promise<void> {
         await this.initHome();
@@ -39,6 +42,15 @@ export class GameView extends BaseView {
         await this.exitCurrentBattleAndClearObjectPools();
         app.uiMgr.completeLoadingGameWindow();
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
+        this.startHomeWindowWarmup();
+    }
+
+    /** 启动主页窗口后台预热 */
+    private startHomeWindowWarmup() {
+        if (this._homeWindowWarmupSystem === null) {
+            this._homeWindowWarmupSystem = this.node.addComponent(HomeWindowWarmupSystem);
+        }
+        this._homeWindowWarmupSystem.startWarmup();
     }
 
     /** 分帧清理战斗根节点，保留各组件自身的节点销毁生命周期 */

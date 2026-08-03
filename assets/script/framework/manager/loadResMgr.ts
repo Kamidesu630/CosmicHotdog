@@ -8,6 +8,8 @@ export class LoadResMgr extends BaseMgr {
     private _bundleLoadingTaskMap: { [key: number | string]: Promise<AssetManager.Bundle> } = Object.create(null);
     /** 资源缓存容器 */
     private _resMap: { [key: number | string]: Asset | Asset[] } = Object.create(null);
+    /** 资源加载任务缓存（避免预热与前台请求重复加载同一资源） */
+    private _resLoadingTaskMap: { [key: number | string]: Promise<Asset> } = Object.create(null);
 
     /** 生成资源缓存键（避免同路径在不同 bundle 下冲突） */
     private getResCacheKey(url: string, bundleName?: string): string {
@@ -94,15 +96,24 @@ export class LoadResMgr extends BaseMgr {
             return this._resMap[cacheKey] as T;
         }
 
-        if (bundleName && bundleName.length > 0) {
-            const bundleRes = await this.doLoadAssetFromBundle<T>(url, type || Asset, bundleName);
-            this._resMap[cacheKey] = bundleRes;
-            return bundleRes;
+        const loadingTask = this._resLoadingTaskMap[cacheKey];
+        if (loadingTask) {
+            return loadingTask as Promise<T>;
         }
 
-        const resRes = await this.loadFromResources<T>(url, type);
-        this._resMap[cacheKey] = resRes;
-        return resRes;
+        /** 当前资源的单次加载任务 */
+        const currentLoadingTask = bundleName && bundleName.length > 0
+            ? this.doLoadAssetFromBundle<T>(url, type || Asset, bundleName)
+            : this.loadFromResources<T>(url, type);
+        this._resLoadingTaskMap[cacheKey] = currentLoadingTask as Promise<Asset>;
+        try {
+            const resource = await currentLoadingTask;
+            this._resMap[cacheKey] = resource;
+            return resource;
+        }
+        finally {
+            delete this._resLoadingTaskMap[cacheKey];
+        }
     }
 
     /** 加载 bundle 资源 */
