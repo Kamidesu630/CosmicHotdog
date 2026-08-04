@@ -95,7 +95,7 @@ export class BaseView extends Component {
         },this);
     }
 
-    protected onDestroy(): void {
+    protected onDestroy() {
         app.notification.targetOff(this);
     }
     /**销毁 */

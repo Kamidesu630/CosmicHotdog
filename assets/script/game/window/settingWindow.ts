@@ -31,7 +31,7 @@ export class SettingWindow extends BaseWindow {
         this.views['retry'] = null;
     }
 
-    public initUI(data?: SettingWindowInitData): void {
+    public initUI(data?: SettingWindowInitData) {
         super.initUI();
         this.initWindowState(data);
         this.addListener();

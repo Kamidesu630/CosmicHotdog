@@ -126,7 +126,7 @@ class App{
         this._initLocalization();
     }
 
-    private _initLocalization(): void{
+    private _initLocalization(){
         try{
             LocalizationMgr.instance.initLanguage().catch((e)=>{
                 console.warn('[App] Localization init failed:', e);

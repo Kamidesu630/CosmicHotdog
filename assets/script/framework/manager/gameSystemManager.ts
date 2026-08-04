@@ -20,7 +20,7 @@ export class GameSystemManager extends BaseWindow {
     }
 
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
         if (this.autoActivateOnInit) {
@@ -32,11 +32,11 @@ export class GameSystemManager extends BaseWindow {
     }
 
     /** 手动触发一次系统扫描并激活 */
-    public activateAllSystems(): void {
+    public activateAllSystems() {
         this._activateSystems();
     }
 
-    private _activateSystems(): void {
+    private _activateSystems() {
         const root = this.scanRoot || this.node;
         if (!root) return;
 

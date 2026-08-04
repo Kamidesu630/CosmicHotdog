@@ -13,7 +13,7 @@ export class TopWindow extends BaseWindow {
         this.views["goldNum"] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }

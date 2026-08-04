@@ -28,7 +28,7 @@ export class OverWindow extends BaseWindow {
         this.views['timeText'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
         this.refreshReviveButtonState();

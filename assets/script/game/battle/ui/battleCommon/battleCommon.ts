@@ -256,7 +256,7 @@ export class BattleCommon extends BaseWindow {
         this._battleWaveText.string = `第${wave}波`;
     }
 
-    protected update(dt: number): void {
+    protected update(dt: number) {
         this._timerPanel.tick();
         this._goldPanel.tick(dt);
         this._expPanel.tick(dt);

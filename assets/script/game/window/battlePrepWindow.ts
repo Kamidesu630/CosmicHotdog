@@ -36,7 +36,7 @@ export class BattlePrepWindow extends BaseWindow {
 
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.initLevelList();
         this.addListener();

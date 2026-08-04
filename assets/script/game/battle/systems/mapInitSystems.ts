@@ -48,7 +48,7 @@ export class MapInitSystems extends BaseWindow {
         this.views['enemy'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
@@ -723,7 +723,7 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化玩家几何碰撞系统 */
-    public initPlayerCollisionSystem(mapWidth: number, mapHeight: number): void {
+    public initPlayerCollisionSystem(mapWidth: number, mapHeight: number) {
         /** 玩家碰撞系统实例 */
         const script = this.node.addComponent(PlayerCollisionSystem);
         app.combatData.playerCollisionSystem = script;
@@ -739,7 +739,7 @@ export class MapInitSystems extends BaseWindow {
      * - 地图禁行区按原始命中格严格生效，不走建筑占地那套规则化补齐逻辑；
      * - 未配置任何 PolygonCollider2D 时，保持整张地图矩形区域默认可走。
      */
-    public initMapTerrainWalkableArea(mapNode: Node): void {
+    public initMapTerrainWalkableArea(mapNode: Node) {
         /** 地图根节点上的全部多边形碰撞器 */
         const polygonColliderList = mapNode.getComponents(PolygonCollider2D);
         if (polygonColliderList.length <= 0) {

@@ -54,7 +54,7 @@ export class EntrySelectWindow extends BaseWindow {
         this.views['btn_2'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener(data);
         this.resetWindowState();

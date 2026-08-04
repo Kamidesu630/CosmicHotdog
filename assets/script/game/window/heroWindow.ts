@@ -53,7 +53,7 @@ export class HeroWindow extends BaseWindow {
         this.views['role'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this._isOpenedFromBattlePrep = data !== undefined && data.source === BATTLE_PREP_SOURCE;
         this.addListener(data);

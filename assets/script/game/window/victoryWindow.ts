@@ -17,7 +17,7 @@ export class VictoryWindow extends BaseWindow {
         this.views['timeText'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
         this.updateTime(app.commonModel.battleElapsedSecond);

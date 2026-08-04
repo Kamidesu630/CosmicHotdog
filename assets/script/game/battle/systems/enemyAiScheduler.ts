@@ -72,12 +72,12 @@ export class EnemyAiScheduler extends Component {
     /** 是否暂停普通怪 AI 行为 */
     private _isAiPaused: boolean = false;
 
-    protected onLoad(): void {
+    protected onLoad() {
         app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.ENEMY_AI, this);
     }
 
     /** 注册普通怪 AI */
-    public registerEnemyBrain(brain: EnemyBrain): void {
+    public registerEnemyBrain(brain: EnemyBrain) {
         if (this._runtimeMap.has(brain)) {
             throw new Error('[EnemyAiScheduler] 普通怪 AI 重复注册');
         }
@@ -95,12 +95,12 @@ export class EnemyAiScheduler extends Component {
     }
 
     /** 注销普通怪 AI */
-    public unregisterEnemyBrain(brain: EnemyBrain): void {
+    public unregisterEnemyBrain(brain: EnemyBrain) {
         this._runtimeMap.delete(brain);
     }
 
     /** 设置普通怪 AI 暂停状态 */
-    public setAiPaused(isPaused: boolean): void {
+    public setAiPaused(isPaused: boolean) {
         if (this._isAiPaused === isPaused) {
             return;
         }
@@ -122,7 +122,7 @@ export class EnemyAiScheduler extends Component {
     }
 
     /** 执行本帧到期的普通怪 AI */
-    public processFrameTask(deltaTime: number): void {
+    public processFrameTask(deltaTime: number) {
         this._frameIndex += 1;
         this._elapsedTime += deltaTime;
         if (this._isAiPaused) {
@@ -143,7 +143,7 @@ export class EnemyAiScheduler extends Component {
     }
 
     /** 执行一个距离档位的到期队列 */
-    private processTierQueue(tier: EnemyAiDistanceTier): void {
+    private processTierQueue(tier: EnemyAiDistanceTier) {
         const intervalFrame = this.getIntervalFrame(tier);
         const queueWheel = this.getQueueWheel(tier);
         const queueItemList = queueWheel[this._frameIndex % intervalFrame];
@@ -174,7 +174,7 @@ export class EnemyAiScheduler extends Component {
     }
 
     /** 将运行时加入目标距离档位的时间轮 */
-    private scheduleRuntime(runtime: EnemyAiRuntime, targetFrame: number): void {
+    private scheduleRuntime(runtime: EnemyAiRuntime, targetFrame: number) {
         runtime.scheduleVersion += 1;
         const queueWheel = this.getQueueWheel(runtime.tier);
         const intervalFrame = this.getIntervalFrame(runtime.tier);
@@ -230,7 +230,7 @@ export class EnemyAiScheduler extends Component {
     }
 
     /** 远距离普通怪暂停邻居分离，节省不参与战斗区域的局部避让开销 */
-    private applyAvoidanceState(runtime: EnemyAiRuntime): void {
+    private applyAvoidanceState(runtime: EnemyAiRuntime) {
         runtime.brain.unitController.unitMove.setAvoidanceEnabled(runtime.tier !== EnemyAiDistanceTier.FAR);
     }
 

@@ -12,7 +12,7 @@ export class BattleItemSystem extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI(data);
     }
 

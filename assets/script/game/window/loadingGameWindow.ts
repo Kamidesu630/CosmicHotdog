@@ -24,17 +24,17 @@ export class LoadingGameWindow extends BaseWindow {
         this.views['progress'] = null;
     }
 
-    protected onLoad(): void {
+    protected onLoad() {
         if (this.node.active) {
             this.initUI();
         }
     }
 
-    protected onDisable(): void {
+    protected onDisable() {
         this.unschedule(this.updateFakeProgress);
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI(data);
         if (!this._hasInitUi) {
             this.initProgressView();
@@ -44,7 +44,7 @@ export class LoadingGameWindow extends BaseWindow {
     }
 
     /** 开始假进度 */
-    public startFakeProgress(): void {
+    public startFakeProgress() {
         this.unschedule(this.updateFakeProgress);
         this._progressValue = 0;
         this.updateProgressByRatio(0);
@@ -52,7 +52,7 @@ export class LoadingGameWindow extends BaseWindow {
     }
 
     /** 直接补满并隐藏 */
-    public completeAndHide(): void {
+    public completeAndHide() {
         this.unschedule(this.updateFakeProgress);
         this._progressValue = 1;
         this.updateProgressByRatio(1);
@@ -60,7 +60,7 @@ export class LoadingGameWindow extends BaseWindow {
     }
 
     /** 初始化进度条节点引用 */
-    private initProgressView(): void {
+    private initProgressView() {
         this._progressNode = this.views['progress'];
         if (this._progressNode === null) {
             throw new Error('[LoadingGameWindow] 缺少 progress 节点');
@@ -86,7 +86,7 @@ export class LoadingGameWindow extends BaseWindow {
     }
 
     /** 匀速推进假进度 */
-    private updateFakeProgress(dt: number): void {
+    private updateFakeProgress(dt: number) {
         const nextProgress = this._progressValue + dt * this._fakeProgressSpeed;
         if (nextProgress >= this._fakeProgressMax) {
             this._progressValue = this._fakeProgressMax;
@@ -99,14 +99,14 @@ export class LoadingGameWindow extends BaseWindow {
     }
 
     /** 更新进度显示 */
-    private updateProgressByRatio(ratio: number): void {
+    private updateProgressByRatio(ratio: number) {
         const safeRatio = Math.max(0, Math.min(1, ratio));
         this._progressBar.fillRange = safeRatio;
         this._progressLabel.string = `${Math.round(safeRatio * 100)}%`;
     }
 
     /** 隐藏自身 */
-    private hideSelf(): void {
+    private hideSelf() {
         this.node.active = false;
     }
 }

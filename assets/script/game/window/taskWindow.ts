@@ -26,7 +26,7 @@ export class TaskWindow extends BaseWindow {
         this.views['taskList'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.cacheTaskNode();
         this.addListener();

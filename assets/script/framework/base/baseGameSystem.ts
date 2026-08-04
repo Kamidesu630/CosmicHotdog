@@ -14,7 +14,7 @@ export class BaseGameSystem extends BaseWindow {
     /**
      * 可由子类覆盖的启动钩子，供系统在被管理器激活后执行额外逻辑。
      */
-    public onSystemStart(): void {
+    public onSystemStart() {
         // no-op by default
     }
 }

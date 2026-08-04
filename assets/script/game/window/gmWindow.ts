@@ -57,7 +57,7 @@ export class GmWindow extends BaseWindow {
         this.views['close'] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.initConsoleState();
         this.addListener();

@@ -18,7 +18,7 @@ export class EntryRewardWindow extends BaseWindow {
         this.views["disabled"] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
         this.refreshRewardButtonState();

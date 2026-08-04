@@ -105,7 +105,7 @@ export class Localizer extends Component {
     }
 
     /** 应用指定语言的文本内容（基于字典） */
-    private applyLanguageLabel(lang: string): void {
+    private applyLanguageLabel(lang: string) {
         if (this.isImage) return;
         if (!this.text) {
             this.text = this.node.getComponent(Label);

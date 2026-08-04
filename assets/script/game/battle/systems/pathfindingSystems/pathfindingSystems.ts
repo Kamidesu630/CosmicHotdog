@@ -67,7 +67,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 初始化界面并触发寻路系统准备流程 */
-    public initUI(data: number[]): void {
+    public initUI(data: number[]) {
         super.initUI();
         this.addListener(data[0], data[1]);
     }
@@ -80,7 +80,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 将怪物加入 A* 队列，同一怪物在等待期间只保留一次请求 */
-    public requestUnitPathfinding(unitMove: UnitMove): void {
+    public requestUnitPathfinding(unitMove: UnitMove) {
         if (this._queuedUnitMoveSet.has(unitMove)) {
             return;
         }
@@ -89,7 +89,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 取消怪物尚未执行的 A* 请求，避免过期请求占用队列配额 */
-    public cancelUnitPathfinding(unitMove: UnitMove): void {
+    public cancelUnitPathfinding(unitMove: UnitMove) {
         if (this._queuedUnitMoveSet.delete(unitMove)) {
             const queueIndex = this._unitPathfindingQueue.indexOf(unitMove);
             if (queueIndex >= 0) {
@@ -104,7 +104,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 每帧推进一段活动 A* 搜索，或启动一个新的单位寻路请求 */
-    public processFrameTask(): void {
+    public processFrameTask() {
         if (this._activePathfindingUnitMove !== null) {
             const result = this._aStar.stepActivePathSearch(this._pathfindingExpandCountPerFrame);
             if (result === null) {
@@ -207,7 +207,7 @@ export class PathfindingSystems extends BaseWindow {
      * @param gridY 目标格子的行号
      * @param blocked `true` 表示设为阻塞，`false` 表示恢复可走
      */
-    public setStaticBlocked(gridX: number, gridY: number, blocked: boolean): void {
+    public setStaticBlocked(gridX: number, gridY: number, blocked: boolean) {
         this._blockMap.setStaticBlocked(gridX, gridY, blocked);
         this.invalidateStaticNavigation();
         this.refreshDebugGridIfNeeded();
@@ -217,7 +217,7 @@ export class PathfindingSystems extends BaseWindow {
      * 批量设置整张地图的基础静态阻塞
      * @param blocked `true` 表示整张地图默认不可走，`false` 表示整张地图默认可走
      */
-    public fillStaticBlocked(blocked: boolean): void {
+    public fillStaticBlocked(blocked: boolean) {
         this._blockMap.fillStaticBlocked(blocked);
         this.invalidateStaticNavigation();
         this.refreshDebugGridIfNeeded();
@@ -229,7 +229,7 @@ export class PathfindingSystems extends BaseWindow {
      * @param sourceId 阻塞来源唯一标识，用于后续精准移除
      * @param normalizeFootprint `true` 表示将采样结果规则化为完整区域，`false` 表示按原始命中格严格生效
      */
-    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string, normalizeFootprint: boolean = true): void {
+    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string, normalizeFootprint: boolean = true) {
         this._blockMap.addStaticBlockByWorldPolygon(worldPoints, sourceId, normalizeFootprint);
         this.invalidateStaticNavigation();
         this.refreshDebugGridIfNeeded();
@@ -239,7 +239,7 @@ export class PathfindingSystems extends BaseWindow {
      * 按来源 ID 移除运行时静态阻塞
      * @param sourceId 阻塞来源唯一标识，需与添加时保持一致
      */
-    public removeStaticBlockBySource(sourceId: string): void {
+    public removeStaticBlockBySource(sourceId: string) {
         this._blockMap.removeStaticBlockBySource(sourceId);
         this.invalidateStaticNavigation();
         this.refreshDebugGridIfNeeded();
@@ -251,7 +251,7 @@ export class PathfindingSystems extends BaseWindow {
      * @param blocked `true` 表示覆盖区域设为阻塞，`false` 表示恢复可走
      * @param normalizeFootprint `true` 表示将采样结果规则化为完整区域，`false` 表示按原始命中格严格生效
      */
-    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean, normalizeFootprint: boolean = true): void {
+    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean, normalizeFootprint: boolean = true) {
         this._blockMap.setStaticBlockedByWorldPolygon(worldPoints, blocked, normalizeFootprint);
         this.invalidateStaticNavigation();
         this.refreshDebugGridIfNeeded();
@@ -262,7 +262,7 @@ export class PathfindingSystems extends BaseWindow {
      * @param worldPos 动态对象当前世界坐标
      * @param sourceId 动态来源唯一标识，例如单位 ID
      */
-    public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string): void {
+    public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string) {
         this._blockMap.addDynamicBlockByWorld(worldPos, sourceId);
         this._aStar.invalidateClusterGraph();
         this.clearSharedPathCache();
@@ -275,7 +275,7 @@ export class PathfindingSystems extends BaseWindow {
      * @param gridY 目标格子的行号
      * @param sourceId 动态来源唯一标识，例如单位 ID
      */
-    public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string): void {
+    public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string) {
         this._blockMap.addDynamicBlockByGrid(gridX, gridY, sourceId);
         this._aStar.invalidateClusterGraph();
         this.clearSharedPathCache();
@@ -288,7 +288,7 @@ export class PathfindingSystems extends BaseWindow {
      * @param toWorldPos 本次移动后的世界坐标
      * @param sourceId 动态来源唯一标识，例如单位 ID
      */
-    public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string): void {
+    public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string) {
         this._blockMap.moveDynamicBlockByWorld(fromWorldPos, toWorldPos, sourceId);
         this._aStar.invalidateClusterGraph();
         this.clearSharedPathCache();
@@ -309,7 +309,7 @@ export class PathfindingSystems extends BaseWindow {
         toGridX: number,
         toGridY: number,
         sourceId: string
-    ): void {
+    ) {
         this._blockMap.moveDynamicBlockByGrid(fromGridX, fromGridY, toGridX, toGridY, sourceId);
         this._aStar.invalidateClusterGraph();
         this.clearSharedPathCache();
@@ -320,7 +320,7 @@ export class PathfindingSystems extends BaseWindow {
      * 移除动态阻塞（来源 ID）
      * @param sourceId 动态来源唯一标识，需与添加时保持一致
      */
-    public removeDynamicBlockBySource(sourceId: string): void {
+    public removeDynamicBlockBySource(sourceId: string) {
         this._blockMap.removeDynamicBlockBySource(sourceId);
         this._aStar.invalidateClusterGraph();
         this.clearSharedPathCache();
@@ -403,7 +403,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 显示调试网格 */
-    public showDebugGrid(): void {
+    public showDebugGrid() {
         this._debugDrawer.show();
     }
 
@@ -413,12 +413,12 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 隐藏调试网格 */
-    public hideDebugGrid(): void {
+    public hideDebugGrid() {
         this._debugDrawer.hide();
     }
 
     /** 手动刷新调试网格 */
-    public refreshDebugGrid(): void {
+    public refreshDebugGrid() {
         this._debugDrawer.refresh();
     }
 
@@ -502,7 +502,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 使静态导航数据与共享路径走廊同时失效 */
-    private invalidateStaticNavigation(): void {
+    private invalidateStaticNavigation() {
         this._aStar.invalidateClusterGraph();
         this.clearSharedPathCache();
     }
@@ -536,7 +536,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 缓存一次完整 A* 计算出的路径走廊 */
-    private cacheSharedPath(cacheKey: string, result: WorldPathResult): void {
+    private cacheSharedPath(cacheKey: string, result: WorldPathResult) {
         this._sharedPathCache.delete(cacheKey);
         this._sharedPathCache.set(cacheKey, {
             // 缓存必须与单位当前移动路径隔离，单位清空路径时不能修改共享缓存
@@ -621,7 +621,7 @@ export class PathfindingSystems extends BaseWindow {
     }
 
     /** 清空共享路径走廊缓存 */
-    private clearSharedPathCache(): void {
+    private clearSharedPathCache() {
         this._sharedPathCache.clear();
     }
 

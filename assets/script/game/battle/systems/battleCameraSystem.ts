@@ -65,7 +65,7 @@ export class BattleCameraSystem extends BaseWindow {
         app.notification.on(AppEventType.BATTLE_CAMERA_SHAKE_EVENT, this.onBattleCameraShakeEvent, this);
     }
 
-    protected update(dt: number): void {
+    protected update(dt: number) {
         if (this._cameraNode === null) {
             return;
         }

@@ -170,7 +170,7 @@ export class LocalizationMgr {
      * - 立即按当前语言应用一次
      * - 在语言切换时自动更新（内部用 node.uuid 注册，重复绑定会覆盖同节点旧绑定）
      */
-    public setLabelText(target: Label | Node, key: string, fallback?: string, params?: Record<string, string | number>): void {
+    public setLabelText(target: Label | Node, key: string, fallback?: string, params?: Record<string, string | number>) {
         const label: Label | null = (target as any)?.string !== undefined ? (target as Label) : (target as Node)?.getComponent(Label);
         const node: Node | null = (label ? label.node : (target as Node)) || null;
         if (!label || !node) return;
@@ -403,7 +403,7 @@ export class LocalizationMgr {
 	 * @param uuid 组件节点 uuid
 	 * @param apply 在指定语言下执行资源替换的方法（需自行处理异常）
 	 */
-    public registerLocalizer(uuid: string, apply: (lang: string) => void): void {
+    public registerLocalizer(uuid: string, apply: (lang: string) => void) {
 		if (!uuid || typeof apply !== 'function') return;
 		this._localizers.set(uuid, apply);
         if (this._i18nEnabled) {
@@ -412,13 +412,13 @@ export class LocalizationMgr {
 	}
 
 	/** 反注册，释放引用。*/
-	public unregisterLocalizer(uuid: string): void {
+	public unregisterLocalizer(uuid: string) {
 		if (!uuid) return;
 		this._localizers.delete(uuid);
 	}
 
 	/** 为所有已注册的本地化组件应用指定语言。*/
-    private applyLanguageToAll(lang: string): void {
+    private applyLanguageToAll(lang: string) {
         if (!this._i18nEnabled) return;
 		if (!this._localizers.size) return;
 		// 直接遍历调用：语言切换频次极低，资源层有缓存；保持实现简单与低管理开销

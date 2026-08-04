@@ -65,7 +65,7 @@ export class PathfindingDebugDrawer {
     }
 
     /** 按需创建调试网格节点与绘制组件 */
-    private ensureDebugGridNode(): void {
+    private ensureDebugGridNode() {
         if (this._debugGridNode) {
             return;
         }
@@ -84,7 +84,7 @@ export class PathfindingDebugDrawer {
     }
 
     /** 绘制静态阻塞与动态阻塞填充 */
-    private drawBlockedCells(): void {
+    private drawBlockedCells() {
         const validGridList = this._grid.allValidGridList;
         for (let i = 0; i < validGridList.length; i++) {
             /** 当前有效格 */
@@ -101,7 +101,7 @@ export class PathfindingDebugDrawer {
     }
 
     /** 绘制整张地图的网格线 */
-    private drawGridLines(): void {
+    private drawGridLines() {
         this._debugGraphics.strokeColor = this._debugGridLineColor;
         this._debugGraphics.lineWidth = 2;
         const validGridList = this._grid.allValidGridList;
@@ -113,7 +113,7 @@ export class PathfindingDebugDrawer {
     }
 
     /** 绘制单个正方形格 */
-    private drawSquareCell(gridX: number, gridY: number, fill: boolean): void {
+    private drawSquareCell(gridX: number, gridY: number, fill: boolean) {
         /** 当前格四个角点 */
         const squareCornerList = this._grid.buildSquareCornerList(gridX, gridY);
         this._debugGraphics.moveTo(squareCornerList[0].x, squareCornerList[0].y);

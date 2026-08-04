@@ -78,22 +78,22 @@ export class PlayerCollisionSystem extends BaseWindow {
         super();
     }
 
-    public initUI(data?: unknown): void {
+    public initUI(data?: unknown) {
         super.initUI();
         this.addListener();
     }
 
-    public addListener(): void {
+    public addListener() {
     }
 
     /** 初始化地图矩形边界 */
-    public initMapBounds(mapWidth: number, mapHeight: number): void {
+    public initMapBounds(mapWidth: number, mapHeight: number) {
         this._halfMapWidth = mapWidth * 0.5;
         this._halfMapHeight = mapHeight * 0.5;
     }
 
     /** 注册或更新玩家碰撞障碍 */
-    public registerObstacle(sourceId: string, worldPoints: Vec2[]): void {
+    public registerObstacle(sourceId: string, worldPoints: Vec2[]) {
         const obstacle = this._buildObstacle(sourceId, worldPoints);
         const oldObstacle = this._obstacleMap.get(sourceId);
         if (oldObstacle !== undefined) {
@@ -110,7 +110,7 @@ export class PlayerCollisionSystem extends BaseWindow {
     }
 
     /** 移除玩家碰撞障碍 */
-    public unregisterObstacle(sourceId: string): void {
+    public unregisterObstacle(sourceId: string) {
         const obstacle = this._obstacleMap.get(sourceId);
         if (obstacle === undefined) {
             return;
@@ -124,7 +124,7 @@ export class PlayerCollisionSystem extends BaseWindow {
     }
 
     /** 清空全部玩家碰撞障碍 */
-    public clearObstacle(): void {
+    public clearObstacle() {
         this._obstacleMap.clear();
         this._obstacleList.length = 0;
     }
@@ -267,7 +267,7 @@ export class PlayerCollisionSystem extends BaseWindow {
     }
 
     /** 将世界坐标夹到地图矩形边界内 */
-    private _clampInsideMapBounds(worldPos: Vec3, radius: number, outWorldPos: Vec3): void {
+    private _clampInsideMapBounds(worldPos: Vec3, radius: number, outWorldPos: Vec3) {
         /** 左边界 */
         const minX = -this._halfMapWidth + radius;
         /** 右边界 */
@@ -303,7 +303,7 @@ export class PlayerCollisionSystem extends BaseWindow {
     }
 
     /** 查找候选位置是否压入障碍 */
-    private _findCollision(fromWorldPos: Vec3, candidateWorldPos: Vec3, radius: number, outHitResult: PlayerCollisionHitResult): void {
+    private _findCollision(fromWorldPos: Vec3, candidateWorldPos: Vec3, radius: number, outHitResult: PlayerCollisionHitResult) {
         outHitResult.hit = false;
         outHitResult.normalX = 0;
         outHitResult.normalY = 0;
@@ -359,7 +359,7 @@ export class PlayerCollisionSystem extends BaseWindow {
         radius: number,
         obstacle: PlayerCollisionObstacle,
         outHitResult: PlayerCollisionHitResult
-    ): void {
+    ) {
         /** 是否在多边形内部 */
         const insidePolygon = this._isPointInsidePolygon(centerX, centerY, obstacle.worldPoints);
         /** 最近边距离平方 */
@@ -436,7 +436,7 @@ export class PlayerCollisionSystem extends BaseWindow {
         endX: number,
         endY: number,
         outPoint: Vec2
-    ): void {
+    ) {
         /** 线段向量 X */
         const segmentX = endX - startX;
         /** 线段向量 Y */

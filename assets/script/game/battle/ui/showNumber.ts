@@ -104,7 +104,7 @@ export class ShowNumber extends BaseWindow {
         app.combatData.damageNumberSystem.enqueue(initData, worldPosition);
     }
 
-    public initUI(data?: ShowNumberInitData): void {
+    public initUI(data?: ShowNumberInitData) {
         super.initUI();
         this.refresh(data);
     }

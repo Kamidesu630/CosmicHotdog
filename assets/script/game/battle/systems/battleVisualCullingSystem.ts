@@ -41,7 +41,7 @@ export class BattleVisualCullingSystem extends Component {
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
 
-    protected update(): void {
+    protected update() {
         this._frameIndex += 1;
         if (this._frameIndex % this._checkIntervalFrame !== 0) {
             return;

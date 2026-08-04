@@ -208,7 +208,7 @@ export class PathfindingAStar {
     }
 
     /** 取消当前可续跑搜索 */
-    public cancelActivePathSearch(): void {
+    public cancelActivePathSearch() {
         this._activeSearchRuntime = null;
         this._openHeap.length = 0;
     }
@@ -270,7 +270,7 @@ export class PathfindingAStar {
     }
 
     /** 初始化当前续跑搜索的数组状态与 OpenList */
-    private initializeActiveSearch(): void {
+    private initializeActiveSearch() {
         const runtime = this._activeSearchRuntime;
         this._searchId = this._searchId + 1;
         if (this._searchId === 0) {
@@ -340,7 +340,7 @@ export class PathfindingAStar {
         endGridY: number,
         radius: number,
         allowedClusterMask: Uint8Array | null,
-    ): void {
+    ) {
         const currentGrid = this._grid.getGridCoordBySparseIndex(currentIndex);
         const currentX = currentGrid.x;
         const currentY = currentGrid.y;
@@ -425,7 +425,7 @@ export class PathfindingAStar {
     }
 
     /** 压入 OpenList */
-    private pushOpen(index: number, endGridX: number, endGridY: number): void {
+    private pushOpen(index: number, endGridX: number, endGridY: number) {
         const heapIndex = this._openHeap.length;
         this._openHeap.push(index);
         this._heapPos[index] = heapIndex;
@@ -446,7 +446,7 @@ export class PathfindingAStar {
     }
 
     /** 堆上浮 */
-    private heapifyUp(heapIndex: number, endGridX: number, endGridY: number): void {
+    private heapifyUp(heapIndex: number, endGridX: number, endGridY: number) {
         let index = heapIndex;
         while (index > 0) {
             const parent = (index - 1) >> 1;
@@ -461,7 +461,7 @@ export class PathfindingAStar {
     }
 
     /** 堆下沉 */
-    private heapifyDown(heapIndex: number, endGridX: number, endGridY: number): void {
+    private heapifyDown(heapIndex: number, endGridX: number, endGridY: number) {
         let index = heapIndex;
         while (true) {
             const left = index * 2 + 1;
@@ -512,7 +512,7 @@ export class PathfindingAStar {
     }
 
     /** 交换堆元素 */
-    private swapHeap(indexA: number, indexB: number): void {
+    private swapHeap(indexA: number, indexB: number) {
         const nodeA = this._openHeap[indexA];
         const nodeB = this._openHeap[indexB];
         this._openHeap[indexA] = nodeB;

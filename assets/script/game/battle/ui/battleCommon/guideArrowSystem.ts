@@ -148,7 +148,7 @@ export class GuideArrowSystem extends BaseWindow {
         this._guideRuntimeList.push(guideRuntime);
     }
 
-    protected update(dt: number): void {
+    protected update(dt: number) {
         if (!app.commonModel.gameStatus) {
             return;
         }

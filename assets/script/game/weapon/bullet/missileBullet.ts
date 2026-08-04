@@ -50,7 +50,7 @@ export class MissileBullet extends bulletBase {
         this.views['img'] = null;
     }
 
-    public initUI(data?: unknown): void {
+    public initUI(data?: unknown) {
         super.initUI();
         this.addListener();
     }

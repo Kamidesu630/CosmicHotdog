@@ -9,7 +9,7 @@ export class TipsWindow extends BaseWindow {
         this.views["txt"] = null;
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener(data);
     }
@@ -25,4 +25,4 @@ export class TipsWindow extends BaseWindow {
         this.views["txt"].getComponent(Label).string = string;
     }
 
-} 
+}

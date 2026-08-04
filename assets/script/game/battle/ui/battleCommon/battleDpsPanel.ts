@@ -176,7 +176,7 @@ export class BattleDpsPanel extends BaseWindow {
         return this._isTracking;
     }
 
-    protected update(dt: number): void {
+    protected update(dt: number) {
         if (!this._isTracking) {
             return;
         }

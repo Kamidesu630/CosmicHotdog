@@ -23,17 +23,17 @@ export class Sorting2DSystem extends BaseWindow {
      * 初始化排序系统
      * @param entityRoot 实体根节点
      */
-    public initWithEntityRoot(entityRoot: Node): void {
+    public initWithEntityRoot(entityRoot: Node) {
         this._entityRoot = entityRoot;
         this.initUI();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI(data);
         this.refreshAllChildrenSiblingOrder();
     }
 
-    protected update(dt: number): void {
+    protected update(dt: number) {
         if (!this._needRefreshSiblingOrder) {
             return;
         }
@@ -45,14 +45,14 @@ export class Sorting2DSystem extends BaseWindow {
     /**
      * 请求在本帧统一刷新直属子节点层级
      */
-    public markSiblingOrderDirty(): void {
+    public markSiblingOrderDirty() {
         this._needRefreshSiblingOrder = true;
     }
 
     /**
      * 刷新全部直属子节点的层级顺序
      */
-    public refreshAllChildrenSiblingOrder(): void {
+    public refreshAllChildrenSiblingOrder() {
         const children = this._entityRoot.children.slice();
         children.sort((nodeA, nodeB) => {
             if (nodeA.position.y !== nodeB.position.y) {

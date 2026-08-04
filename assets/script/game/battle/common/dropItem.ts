@@ -138,7 +138,7 @@ export class DropItem extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.node.active = true;
         this.setVisualCulled(false);

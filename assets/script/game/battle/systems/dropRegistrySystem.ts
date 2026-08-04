@@ -97,7 +97,7 @@ export class DropRegistrySystem extends BaseWindow {
     /** 对象池满载时回收掉落物的处理器 */
     private _fullPoolRecycleHandler = this.recycleOldestActiveDropItem.bind(this);
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI(data);
         const battleSpatialHashSystem = app.combatData.battleSpatialHashSystem;
         if (battleSpatialHashSystem === null) {

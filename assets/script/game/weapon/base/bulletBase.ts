@@ -109,7 +109,7 @@ export class bulletBase extends BaseWindow {
     /** 注册时绑定的战斗分帧调度器 */
     private _battleFrameScheduler: BattleFrameScheduler | null = null;
 
-    public initUI(data?: unknown): void {
+    public initUI(data?: unknown) {
         super.initUI();
         this._registerPauseListener();
     }

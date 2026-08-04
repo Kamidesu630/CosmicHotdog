@@ -16,7 +16,7 @@ export class VictoryAnimWindow extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }

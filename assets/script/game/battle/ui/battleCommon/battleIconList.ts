@@ -29,7 +29,7 @@ export class BattleIconList extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.expandType = data;
         this.addListener();

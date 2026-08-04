@@ -42,18 +42,18 @@ export class PathfindingBlockMap {
     }
 
     /** 设置静态阻塞 */
-    public setStaticBlocked(gridX: number, gridY: number, blocked: boolean): void {
+    public setStaticBlocked(gridX: number, gridY: number, blocked: boolean) {
         const idx = this._grid.toIndex(gridX, gridY);
         this._staticWalkable[idx] = blocked ? 0 : 1;
     }
 
     /** 批量设置全部基础静态可走状态 */
-    public fillStaticBlocked(blocked: boolean): void {
+    public fillStaticBlocked(blocked: boolean) {
         this._staticWalkable.fill(blocked ? 0 : 1);
     }
 
     /** 按世界坐标多边形添加运行时静态阻塞 */
-    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string, normalizeFootprint: boolean = true): void {
+    public addStaticBlockByWorldPolygon(worldPoints: Vec2[], sourceId: string, normalizeFootprint: boolean = true) {
         /** 该多边形覆盖到的格子索引列表 */
         const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints, normalizeFootprint);
         /** 旧占地格子列表 */
@@ -70,7 +70,7 @@ export class PathfindingBlockMap {
     }
 
     /** 按来源 ID 移除运行时静态阻塞 */
-    public removeStaticBlockBySource(sourceId: string): void {
+    public removeStaticBlockBySource(sourceId: string) {
         /** 当前来源占地格子列表 */
         const cellIndexList = this._staticSourceMap.get(sourceId);
         if (cellIndexList === undefined) {
@@ -81,7 +81,7 @@ export class PathfindingBlockMap {
     }
 
     /** 按世界坐标多边形批量设置静态阻塞 */
-    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean, normalizeFootprint: boolean = true): void {
+    public setStaticBlockedByWorldPolygon(worldPoints: Vec2[], blocked: boolean, normalizeFootprint: boolean = true) {
         /** 该多边形覆盖到的格子索引列表 */
         const coveredCellIndexList = this.collectPolygonCellIndexes(worldPoints, normalizeFootprint);
         for (let i = 0; i < coveredCellIndexList.length; i++) {
@@ -92,13 +92,13 @@ export class PathfindingBlockMap {
     }
 
     /** 添加动态阻塞（世界坐标） */
-    public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string): void {
+    public addDynamicBlockByWorld(worldPos: Vec3, sourceId: string) {
         const grid = this._grid.worldToGrid(worldPos);
         this.addDynamicBlockByGrid(grid.x, grid.y, sourceId);
     }
 
     /** 添加动态阻塞（网格坐标） */
-    public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string): void {
+    public addDynamicBlockByGrid(gridX: number, gridY: number, sourceId: string) {
         const idx = this._grid.toIndex(gridX, gridY);
         const oldIndex = this._dynamicSourceMap.get(sourceId);
         if (oldIndex !== undefined) {
@@ -112,7 +112,7 @@ export class PathfindingBlockMap {
     }
 
     /** 移动动态阻塞来源（世界坐标） */
-    public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string): void {
+    public moveDynamicBlockByWorld(fromWorldPos: Vec3, toWorldPos: Vec3, sourceId: string) {
         const fromGrid = this._grid.worldToGrid(fromWorldPos);
         const toGrid = this._grid.worldToGrid(toWorldPos);
         this.moveDynamicBlockByGrid(fromGrid.x, fromGrid.y, toGrid.x, toGrid.y, sourceId);
@@ -125,7 +125,7 @@ export class PathfindingBlockMap {
         toGridX: number,
         toGridY: number,
         sourceId: string
-    ): void {
+    ) {
         const fromIndex = this._grid.toIndex(fromGridX, fromGridY);
         const toIndex = this._grid.toIndex(toGridX, toGridY);
         const oldIndex = this._dynamicSourceMap.get(sourceId);
@@ -149,7 +149,7 @@ export class PathfindingBlockMap {
     }
 
     /** 移除动态阻塞（来源 ID） */
-    public removeDynamicBlockBySource(sourceId: string): void {
+    public removeDynamicBlockBySource(sourceId: string) {
         const idx = this._dynamicSourceMap.get(sourceId);
         if (idx === undefined) {
             return;
@@ -453,7 +453,7 @@ export class PathfindingBlockMap {
     }
 
     /** 计数映射自增 */
-    private increaseCountMap(countMap: Map<number, number>, key: number): void {
+    private increaseCountMap(countMap: Map<number, number>, key: number) {
         const oldValue = countMap.get(key);
         if (oldValue === undefined) {
             countMap.set(key, 1);
@@ -491,14 +491,14 @@ export class PathfindingBlockMap {
     }
 
     /** 减少动态阻塞计数，避免重复移除时出现负值 */
-    private decreaseDynamicBlockCount(index: number): void {
+    private decreaseDynamicBlockCount(index: number) {
         if (this._dynamicBlockCount[index] > 0) {
             this._dynamicBlockCount[index] = this._dynamicBlockCount[index] - 1;
         }
     }
 
     /** 减少一组运行时静态阻塞计数 */
-    private removeStaticBlockIndexList(cellIndexList: number[]): void {
+    private removeStaticBlockIndexList(cellIndexList: number[]) {
         for (let i = 0; i < cellIndexList.length; i++) {
             /** 当前格子索引 */
             const cellIndex = cellIndexList[i];

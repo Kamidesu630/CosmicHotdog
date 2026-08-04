@@ -8,7 +8,7 @@ export class GetItemWindow extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any): void {
+    public initUI(data?: any) {
         super.initUI();
         this.addListener();
     }
@@ -16,4 +16,4 @@ export class GetItemWindow extends BaseWindow {
     public addListener(){
     }
 
-} 
+}

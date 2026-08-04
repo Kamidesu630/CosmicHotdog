@@ -97,7 +97,7 @@ export class BattleEffectSystem extends BaseWindow {
         super();
     }
 
-    public initUI(data?: unknown): void {
+    public initUI(data?: unknown) {
         super.initUI();
         this.battleEffect = new BattleEffect();
         this._isPaused = !app.commonModel.gameStatus;
@@ -105,7 +105,7 @@ export class BattleEffectSystem extends BaseWindow {
         app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
     }
 
-    protected update(dt: number): void {
+    protected update(dt: number) {
         if (this._isPaused) {
             return;
         }

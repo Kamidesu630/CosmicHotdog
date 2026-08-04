@@ -79,7 +79,7 @@ export class SnakeRuneBullet extends bulletBase {
         this.views['img'] = null;
     }
 
-    public initUI(data?: unknown): void {
+    public initUI(data?: unknown) {
         super.initUI();
         this.addListener();
     }

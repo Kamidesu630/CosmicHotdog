@@ -313,7 +313,7 @@ export class UnitMove extends BaseWindow {
     }
 
     /** 控制邻居分离计算开关，远距离怪物无需参与局部拥挤避让 */
-    public setAvoidanceEnabled(enabled: boolean): void {
+    public setAvoidanceEnabled(enabled: boolean) {
         if (this._isAvoidanceEnabled === enabled) {
             return;
         }
@@ -397,7 +397,7 @@ export class UnitMove extends BaseWindow {
     }
 
     /** 应用可续跑 A* 的完成结果 */
-    public completeQueuedPathfinding(result: WorldPathResult): void {
+    public completeQueuedPathfinding(result: WorldPathResult) {
         if (this._activePathfindingRequestVersion !== this._pathfindingRequestVersion) {
             return;
         }
