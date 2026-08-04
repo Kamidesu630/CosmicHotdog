@@ -445,8 +445,6 @@ export class BattleSkillSystem extends BaseWindow {
     }
 
     protected onDestroy() {
-        app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
-        app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         if (this._isFrameTaskRegistered) {
             if (this._battleFrameScheduler.isValid) {
                 this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
@@ -464,6 +462,7 @@ export class BattleSkillSystem extends BaseWindow {
             record.skillConfig.cancelAllSkillWaitTask();
         }
         this._skillRecordMap.clear();
+        super.onDestroy();
     }
 
     /** 构建来源唯一键 */

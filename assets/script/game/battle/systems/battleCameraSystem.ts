@@ -201,7 +201,6 @@ export class BattleCameraSystem extends BaseWindow {
     }
 
     protected onDestroy(): void {
-        app.notification.off(AppEventType.BATTLE_CAMERA_SHAKE_EVENT, this.onBattleCameraShakeEvent, this);
         this.clearAllEffects();
         this._deathGrayEffect.destroy();
         this._cameraNode = null;

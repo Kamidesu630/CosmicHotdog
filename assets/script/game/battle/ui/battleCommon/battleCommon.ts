@@ -275,19 +275,6 @@ export class BattleCommon extends BaseWindow {
     }
 
     protected onDestroy(): void {
-        app.notification.off(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
-        app.notification.off(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
-        app.notification.off(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
-        app.notification.off(AppEventType.HERO_BATTLE_UI_READY_EVENT, this.refreshHeroBattleUI, this);
-        app.notification.off(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
-        app.notification.off(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
-        app.notification.off(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
-        app.notification.off(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
-        app.notification.off(AppEventType.UPDATE_HP_LOW_EVENT, this.playOrCloseHitFlashRed, this);
-        app.notification.off(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
-        app.notification.off(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
-        app.notification.off(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
-        app.notification.off(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
         this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
         app.combatData.isBossArenaActive = false;
         app.combatData.isTargetRangeActive = false;

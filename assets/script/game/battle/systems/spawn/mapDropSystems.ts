@@ -744,11 +744,7 @@ export class MapDropSystems extends BaseWindow {
         if (this._battleFrameScheduler !== null && this._battleFrameScheduler.isValid) {
             this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
         }
-        if (this._isPauseListenerRegistered) {
-            app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
-            app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
-            this._isPauseListenerRegistered = false;
-        }
+        super.onDestroy();
     }
 
     /** 创建地图掉落实例生命周期控制器 */

@@ -388,7 +388,6 @@ export class GuideArrowSystem extends BaseWindow {
     }
 
     protected onDestroy(): void {
-        app.notification.off(AppEventType.GUIDE_ARROW_CONTROL_EVENT, this.onGuideArrowControl, this);
         super.onDestroy();
     }
 }

@@ -128,8 +128,6 @@ export class HeroEffect extends BaseWindow {
 
     protected onDestroy(): void {
         this.stopInvincibleEffect(false);
-        app.notification.off(AppEventType.HERO_LEVEL_UP_EVENT, this.onHeroLevelUp, this);
-        app.notification.off(AppEventType.HERO_HEAL_EVENT, this.onHeroHeal, this);
         super.onDestroy();
     }
 

@@ -171,8 +171,6 @@ export class ColorAffixController extends BaseWindow {
     }
 
     protected onDestroy() {
-        app.notification.off(AppEventType.HERO_LEVEL_UP_EVENT, this.onHeroLevelUp, this);
-        app.notification.off(AppEventType.HERO_PICKUP_ITEM_EVENT, this.onHeroPickupItem, this);
-        app.notification.off(AppEventType.ENEMY_DEAD_EVENT, this.onEnemyDead, this);
+        super.onDestroy();
     }
 }

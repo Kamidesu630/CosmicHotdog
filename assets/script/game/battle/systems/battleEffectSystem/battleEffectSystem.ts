@@ -1030,8 +1030,6 @@ export class BattleEffectSystem extends BaseWindow {
     }
 
     protected onDestroy() {
-        app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
-        app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         this._timedEffectList.length = 0;
         this._controlEffectList.length = 0;
         this._knockbackEffectList.length = 0;

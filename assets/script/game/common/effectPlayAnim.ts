@@ -324,8 +324,6 @@ export class EffectPlayAnim extends BaseWindow {
         if (this._animation !== null) {
             this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
         }
-        app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
-        app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
         super.onDestroy();
     }
 

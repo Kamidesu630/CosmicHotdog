@@ -313,8 +313,6 @@ export class CapturePointBuilding extends BaseWindow {
     }
 
     protected onDestroy() {
-        app.notification.off(AppEventType.GAME_PAUSE, this.pauseSteleAnimation, this);
-        app.notification.off(AppEventType.GAME_START, this.resumeSteleAnimation, this);
         if (this._steleNode !== null) {
             this.recycleStele();
         }

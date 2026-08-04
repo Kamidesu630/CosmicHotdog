@@ -423,14 +423,7 @@ export class DropItem extends BaseWindow {
         this._healPickupFinishedCallback = null;
         this.clearHealInFinishedCallback();
         this._healInFinishedCallback = null;
-        if (this._isPauseListenerRegistered) {
-            app.notification.off(AppEventType.GAME_PAUSE, this.onGamePause, this);
-            app.notification.off(AppEventType.GAME_START, this.onGameStart, this);
-            this._isPauseListenerRegistered = false;
-        }
-        if (app.combatData.dropRegistrySystem) {
-            app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
-        }
+        super.onDestroy();
     }
 
     /** 注册暂停恢复事件 */

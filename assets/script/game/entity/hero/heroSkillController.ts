@@ -202,18 +202,6 @@ export class HeroSkillController {
         app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
     }
 
-    /** 销毁时反注册全部技能 */
-    public destroy() {
-        for (let i = 0; i < this._registeredSkillIdList.length; i++) {
-            const skillId = this._registeredSkillIdList[i];
-            if (!app.combatData.battleSkillSystem.hasRegisteredSkillById(this._heroNode, skillId)) {
-                continue;
-            }
-            app.combatData.battleSkillSystem.unregisterSkillById(this._heroNode, skillId);
-        }
-        this._registeredSkillIdList.length = 0;
-    }
-
     /** 用当前技能来源同步技能列表 */
     private syncCurrentSkillListFromSources() {
         const currentSkillList = this.buildBaseSkillList();

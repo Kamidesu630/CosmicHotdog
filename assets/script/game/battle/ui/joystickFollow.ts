@@ -149,8 +149,6 @@ export class JoystickFollow extends BaseWindow {
     }
 
     protected onDestroy() {
-        app.notification.off(AppEventType.GAME_PAUSE, this.touchEnd, this);
-        app.notification.off(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, this.toggleTouchLayer, this);
         super.onDestroy();
     }
 
