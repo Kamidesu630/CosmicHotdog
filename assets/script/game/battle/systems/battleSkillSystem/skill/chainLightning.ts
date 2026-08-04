@@ -65,9 +65,6 @@ export class ChainLightning extends BaseAutoSkillConfig {
     /** 连锁闪电施法闪光对象池键 */
     private static readonly CAST_LIGHT_POOL_KEY = 'light';
 
-    /** 连锁闪电施法闪光对象池注册任务 */
-    private static _castLightPoolRegisterTask: Promise<void> | null = null;
-
     /** 当前跳点坐标缓存 */
     private _currentTargetWorldPosition: Vec3 = new Vec3();
 
@@ -169,7 +166,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         castResult: BattleSkillCastResult,
     ) {
         const baseEffectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
-        await this.ensureCastLightPoolRegistered(skillSource.skillId);
+        this.ensureCastLightPoolRegistered();
         await this.playCastLightEffect();
         /** 首个命中目标 */
         const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
@@ -526,17 +523,16 @@ export class ChainLightning extends BaseAutoSkillConfig {
     }
 
     /** 确保施法闪光对象池已经完成注册 */
-    private async ensureCastLightPoolRegistered(skillId: number) {
-        if (ChainLightning._castLightPoolRegisterTask === null) {
-            app.objectPoolManager.registerConfig(
-                ChainLightning.CAST_LIGHT_POOL_KEY,
-                this.configCastEffectPrefab,
-                1,
-                100,
-            );
-            ChainLightning._castLightPoolRegisterTask = Promise.resolve();
+    private ensureCastLightPoolRegistered() {
+        if (app.objectPoolManager.hasConfig(ChainLightning.CAST_LIGHT_POOL_KEY)) {
+            return;
         }
-        await ChainLightning._castLightPoolRegisterTask;
+        app.objectPoolManager.registerConfig(
+            ChainLightning.CAST_LIGHT_POOL_KEY,
+            this.configCastEffectPrefab,
+            1,
+            100,
+        );
     }
 
     /** 播放施法瞬间闪光特效 */
