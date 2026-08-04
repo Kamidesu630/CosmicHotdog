@@ -131,7 +131,7 @@ export class GameView extends BaseView {
         app.combatData.isBattleFlowActive = true;
         app.uiMgr.showLoadingGameWindow();
         try {
-            await this.exitCurrentBattleAndKeepObjectPools();
+            await this.exitCurrentBattleAndClearObjectPools();
             app.combatData.isBattleFlowActive = true;
             await this.enterCurrentBattle();
             app.uiMgr.completeLoadingGameWindow();
@@ -202,22 +202,16 @@ export class GameView extends BaseView {
         app.userModel.unlockMapLevel(mapData.mapKey, unlockedMapId);
     }
 
-    /** 退出当前战斗并保留对象池，供重开或直达下一关复用 */
-    private async exitCurrentBattleAndKeepObjectPools() {
+    /** 退出当前战斗并清空对象池，保证下一局从全新运行时开始 */
+    private async exitCurrentBattleAndClearObjectPools() {
         const battlePauseSystem = app.combatData.battlePauseSystem;
         if (battlePauseSystem !== null) {
             battlePauseSystem.pause(BattlePauseReason.FLOW);
         }
         await this.clearChild();
         await this.waitForNodeDestroyFlush();
-        app.objectPoolManager.clearBattleRuntimeState();
-        app.combatData.resetBattleRuntimeState();
-    }
-
-    /** 返回主页时退出战斗并彻底清理对象池 */
-    private async exitCurrentBattleAndClearObjectPools() {
-        await this.exitCurrentBattleAndKeepObjectPools();
         app.objectPoolManager.clearAllPools(true);
+        app.combatData.resetBattleRuntimeState();
     }
 
     /** 等待节点销毁在当前帧内完成 */

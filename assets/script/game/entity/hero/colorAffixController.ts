@@ -170,7 +170,4 @@ export class ColorAffixController extends BaseWindow {
         return Math.floor(minValue + Math.random() * (maxValue - minValue + 1));
     }
 
-    protected onDestroy() {
-        super.onDestroy();
-    }
 }

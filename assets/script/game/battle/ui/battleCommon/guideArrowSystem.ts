@@ -387,7 +387,4 @@ export class GuideArrowSystem extends BaseWindow {
         guideRuntime.targetSearchElapsed = this._targetSearchInterval;
     }
 
-    protected onDestroy(): void {
-        super.onDestroy();
-    }
 }

@@ -1029,14 +1029,4 @@ export class BattleEffectSystem extends BaseWindow {
         return stats as BattleAttributeStats;
     }
 
-    protected onDestroy() {
-        this._timedEffectList.length = 0;
-        this._controlEffectList.length = 0;
-        this._knockbackEffectList.length = 0;
-        this._knockbackUnitIdSet.clear();
-        this._stunSourceCountMap.clear();
-        this._freezeSourceCountMap.clear();
-        this._superArmorSourceSetMap.clear();
-        super.onDestroy();
-    }
 }

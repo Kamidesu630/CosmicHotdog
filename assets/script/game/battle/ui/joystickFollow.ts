@@ -148,11 +148,6 @@ export class JoystickFollow extends BaseWindow {
         this.touchScreen.active = visible;
     }
 
-    protected onDestroy() {
-        super.onDestroy();
-    }
-
-    
     //触摸移动归一化
     touchMoveNormalize(event) {
 

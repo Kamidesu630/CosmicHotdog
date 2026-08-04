@@ -200,10 +200,4 @@ export class BattleCameraSystem extends BaseWindow {
         return value;
     }
 
-    protected onDestroy(): void {
-        this.clearAllEffects();
-        this._deathGrayEffect.destroy();
-        this._cameraNode = null;
-        super.onDestroy();
-    }
 }

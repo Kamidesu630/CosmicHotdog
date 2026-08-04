@@ -418,14 +418,6 @@ export class DropItem extends BaseWindow {
         }
     }
 
-    protected onDestroy() {
-        this.clearHealPickupFinishedCallback();
-        this._healPickupFinishedCallback = null;
-        this.clearHealInFinishedCallback();
-        this._healInFinishedCallback = null;
-        super.onDestroy();
-    }
-
     /** 注册暂停恢复事件 */
     private registerPauseListener() {
         this._isPaused = !app.commonModel.gameStatus;

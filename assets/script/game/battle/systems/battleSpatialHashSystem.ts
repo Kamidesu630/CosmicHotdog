@@ -175,8 +175,4 @@ export class BattleSpatialHashSystem extends Component {
         return `${cellX}:${cellY}`;
     }
 
-    protected onDestroy() {
-        this._entryMapByChannel.clear();
-        this._bucketMapByChannel.clear();
-    }
 }

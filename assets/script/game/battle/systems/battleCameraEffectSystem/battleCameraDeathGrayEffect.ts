@@ -109,14 +109,6 @@ export class BattleCameraDeathGrayEffect {
         this.setEffectEnabled(false);
     }
 
-    /** 销毁前清理引用 */
-    public destroy() {
-        this.reset();
-        this._postProcessBlitScreen = null;
-        this._postProcessNode = null;
-        this._deathGrayMaterial = null;
-    }
-
     /** 确保灰度材质实例已准备完成 */
     private ensureMaterialReady() {
         if (this._postProcessBlitScreen === null) {
