@@ -1997,7 +1997,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -300,
-      "y": 332,
+      "y": 387.708,
       "z": 0
     },
     "_lrot": {
@@ -2465,7 +2465,7 @@
         "__id__": 102
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 114
@@ -2480,7 +2480,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -62.5,
+      "y": -97.5,
       "z": 0
     },
     "_lrot": {
@@ -2883,7 +2883,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "shop",
+    "_name": "gift",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -2909,7 +2909,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -137.5,
+      "y": -97.5,
       "z": 0
     },
     "_lrot": {
@@ -3363,7 +3363,7 @@
     "_paddingTop": 0,
     "_paddingBottom": 0,
     "_spacingX": 0,
-    "_spacingY": 0,
+    "_spacingY": 35,
     "_verticalDirection": 1,
     "_horizontalDirection": 0,
     "_constraint": 0,
@@ -3392,7 +3392,7 @@
     "_target": null,
     "_left": 25,
     "_right": 0,
-    "_top": 285,
+    "_top": 229.29199999999997,
     "_bottom": 0,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
@@ -3788,7 +3788,7 @@
         "__id__": 159
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 165
@@ -4199,7 +4199,7 @@
         "__id__": 175
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 181
