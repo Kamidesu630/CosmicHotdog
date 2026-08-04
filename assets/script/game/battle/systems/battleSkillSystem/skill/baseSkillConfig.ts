@@ -494,8 +494,4 @@ export abstract class BaseSkillConfig extends BaseWindow {
         return distance / flyDuration;
     }
 
-    protected onDestroy() {
-        this.cancelAllSkillWaitTask();
-        super.onDestroy();
-    }
 }

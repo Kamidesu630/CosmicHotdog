@@ -198,11 +198,6 @@ export class bulletBase extends BaseWindow {
         this._isProjectileFrameTaskRegistered = false;
     }
 
-    protected onDestroy() {
-        this.unregisterProjectileFrameTask();
-        super.onDestroy();
-    }
-
     /** 判断当前目标是否仍可接受本次弹丸结算 */
     protected canApplyDamageToRuntime(runtime: BattleUnitRuntime) {
         if (!runtime) {

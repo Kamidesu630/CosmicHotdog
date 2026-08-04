@@ -740,13 +740,6 @@ export class MapDropSystems extends BaseWindow {
         }
     }
 
-    protected onDestroy() {
-        if (this._battleFrameScheduler !== null && this._battleFrameScheduler.isValid) {
-            this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
-        }
-        super.onDestroy();
-    }
-
     /** 创建地图掉落实例生命周期控制器 */
     private createMapDropLifeController(targetNode: Node): BuildingMapDropLifeController {
         return {

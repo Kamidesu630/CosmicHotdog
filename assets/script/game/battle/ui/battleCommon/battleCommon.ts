@@ -274,16 +274,6 @@ export class BattleCommon extends BaseWindow {
         void this.refreshTargetRangeDpsSkillList();
     }
 
-    protected onDestroy(): void {
-        this._statusIconAnim.off(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
-        app.combatData.isBossArenaActive = false;
-        app.combatData.isTargetRangeActive = false;
-        this._bossArenaWarningNodeList.length = 0;
-        this.clearAllBossHpBar(true);
-        this._skillPanel.destroy();
-        super.onDestroy();
-    }
-
     /** 刷新武器图标栏 */
     private async refreshWeaponIconList() {
         const heroStats = app.combatData.heroData.stats as HeroStats;

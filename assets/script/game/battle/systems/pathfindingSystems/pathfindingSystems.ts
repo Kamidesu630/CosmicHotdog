@@ -625,20 +625,4 @@ export class PathfindingSystems extends BaseWindow {
         this._sharedPathCache.clear();
     }
 
-    protected onDestroy(): void {
-        if (this._isPathfindingTaskRegistered) {
-            const battleFrameScheduler = app.combatData.battleFrameScheduler;
-            if (battleFrameScheduler !== null && battleFrameScheduler.isValid) {
-                battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.PATHFINDING, this);
-            }
-            this._isPathfindingTaskRegistered = false;
-        }
-        this._unitPathfindingQueue.length = 0;
-        this._queuedUnitMoveSet.clear();
-        this._aStar.cancelActivePathSearch();
-        this._activePathfindingUnitMove = null;
-        this._activePathfindingCacheKey = null;
-        this.clearSharedPathCache();
-        super.onDestroy();
-    }
 }

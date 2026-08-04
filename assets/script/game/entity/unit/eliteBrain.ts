@@ -152,21 +152,6 @@ export class EliteBrain extends EnemySkillBrainBase {
         this.unitController.setStatus(UnitStatus.IDLE);
     }
 
-    protected onDestroy() {
-        if (this._registeredBattleFrameScheduler !== null && this._registeredBattleFrameScheduler.isValid) {
-            this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ELITE_AI, this);
-        }
-        this._registeredBattleFrameScheduler = null;
-        if (this._eliteSkillRuntimeList.length > 0) {
-            for (let i = 0; i < this._eliteSkillRuntimeList.length; i++) {
-                this._eliteSkillRuntimeList[i].component.cancelSkill();
-            }
-            this._eliteSkillRuntimeList.length = 0;
-        }
-        this._isCastingEliteSkill = false;
-        super.onDestroy();
-    }
-
     /** 绑定当前战斗的精英 AI 分帧调度器 */
     private registerToCurrentBattleFrameScheduler() {
         /** 当前战斗的分帧调度器 */

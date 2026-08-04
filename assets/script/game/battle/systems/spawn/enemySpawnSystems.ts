@@ -924,13 +924,6 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
-    protected onDestroy() {
-        if (this._battleFrameScheduler !== null && this._battleFrameScheduler.isValid) {
-            this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
-        }
-        super.onDestroy();
-    }
-
     /** 查找下一个 Boss 波次 */
     private findNextBossWaveRuntime() {
         for (let i = 0; i < this.currentStageRuntime.waveList.length; i++) {

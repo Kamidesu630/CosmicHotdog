@@ -96,13 +96,6 @@ export class EnemyBrain extends UnitBrainBase {
         this.unitController.setStatus(UnitStatus.IDLE);
     }
 
-    protected onDestroy() {
-        if (this._registeredEnemyAiScheduler !== null && this._registeredEnemyAiScheduler.isValid) {
-            this._registeredEnemyAiScheduler.unregisterEnemyBrain(this);
-        }
-        this._registeredEnemyAiScheduler = null;
-    }
-
     /** 获取当前锁定目标 */
     public get attackTarget(): Node {
         return this._attackTarget;

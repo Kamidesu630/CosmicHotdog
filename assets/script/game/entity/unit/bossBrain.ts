@@ -196,25 +196,6 @@ export class BossBrain extends EnemySkillBrainBase {
         this.unitController.setStatus(UnitStatus.IDLE);
     }
 
-    protected onDestroy() {
-        if (this._registeredBattleFrameScheduler !== null && this._registeredBattleFrameScheduler.isValid) {
-            this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
-        }
-        this._registeredBattleFrameScheduler = null;
-        this._runtimeVersion += 1;
-        if (this._bossSkillRuntimeMap.size > 0) {
-            const bossSkillRuntimeList = Array.from(this._bossSkillRuntimeMap.values());
-            for (let i = 0; i < bossSkillRuntimeList.length; i++) {
-                bossSkillRuntimeList[i].component.cancelSkill();
-            }
-            this._bossSkillRuntimeMap.clear();
-        }
-        this._pendingSkillStepQueue.length = 0;
-        this._timelineStepList.length = 0;
-        this._isCastingBossSkill = false;
-        super.onDestroy();
-    }
-
     /** 绑定当前战斗的 Boss AI 分帧调度器 */
     private registerToCurrentBattleFrameScheduler() {
         /** 当前战斗的分帧调度器 */

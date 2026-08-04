@@ -126,11 +126,6 @@ export class HeroEffect extends BaseWindow {
         this.stopInvincibleEffect(true);
     }
 
-    protected onDestroy(): void {
-        this.stopInvincibleEffect(false);
-        super.onDestroy();
-    }
-
     /** 运行无敌特效完整流程 */
     private async runInvincibleEffect(invincibleVersion: number) {
         const effectNode = await app.objectPoolManager.spawnAndInit(
