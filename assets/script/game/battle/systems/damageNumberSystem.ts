@@ -1,6 +1,7 @@
-import { _decorator, Component, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleFrameTaskCategory } from './battleFrameScheduler';
 import type { BattleFrameScheduler } from './battleFrameScheduler';
 import type { ShowNumber, ShowNumberInitData } from '../ui/showNumber';
@@ -29,7 +30,7 @@ interface ActiveDamageNumber {
  * 限制待创建与活跃数量，避免高频伤害在同一时段堆积过多节点和 Tween。
  */
 @ccclass('DamageNumberSystem')
-export class DamageNumberSystem extends Component {
+export class DamageNumberSystem extends BaseWindow {
     /** 每帧最多创建的伤害飘字数量 */
     private readonly _maxProcessCountPerFrame: number = 10;
     /** 最多保留的待创建伤害飘字数量 */
@@ -50,15 +51,11 @@ export class DamageNumberSystem extends Component {
     private _isFrameTaskRegistered: boolean = false;
     /** 用于丢弃暂停前异步创建完成的飘字版本号 */
     private _displayVersion: number = 0;
-    /** 是否已注册游戏暂停事件 */
-    private _isPauseListenerRegistered: boolean = false;
-
     protected onLoad() {
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.DAMAGE_NUMBER, this);
         this._isFrameTaskRegistered = true;
         app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
-        this._isPauseListenerRegistered = true;
     }
 
     /** 压入一条伤害飘字请求 */
@@ -154,10 +151,6 @@ export class DamageNumberSystem extends Component {
     };
 
     protected onDestroy() {
-        if (this._isPauseListenerRegistered) {
-            app.notification.off(AppEventType.GAME_PAUSE, this._onGamePause, this);
-            this._isPauseListenerRegistered = false;
-        }
         if (this._isFrameTaskRegistered) {
             if (this._battleFrameScheduler.isValid) {
                 this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.DAMAGE_NUMBER, this);
@@ -168,5 +161,6 @@ export class DamageNumberSystem extends Component {
         this._pendingRequestCursor = 0;
         this._pendingSpawnCount = 0;
         this._activeDamageNumberList.length = 0;
+        super.onDestroy();
     }
 }
