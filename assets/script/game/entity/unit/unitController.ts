@@ -421,16 +421,6 @@ export class UnitController extends BaseWindow {
         this._status = UnitStatus.IDLE;
     }
 
-    /** 销毁单位节点前注销战斗运行时注册 */
-    protected onDestroy(): void {
-        /** 战斗结束时注册系统可能已先于单位节点销毁 */
-        const unitRegistrySystem = app.combatData.unitRegistrySystem;
-        if (unitRegistrySystem !== null) {
-            unitRegistrySystem.unregisterUnitByNode(this.node);
-        }
-        super.onDestroy();
-    }
-
     /** 在身体锚点位置播放单位死亡灰烬特效 */
     private async spawnDeathGrayEffect(spawnWorldPosition: Vec3, scaleX: number) {
         /** 单位死亡灰烬特效节点 */

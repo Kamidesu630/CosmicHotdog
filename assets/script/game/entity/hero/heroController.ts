@@ -285,9 +285,4 @@ export class HeroController extends BaseWindow {
         this._attackAnimationLocked = false;
     }
 
-    protected onDestroy(): void {
-        this._heroSkillController.destroy();
-        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
-    }
-
 }

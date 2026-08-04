@@ -217,11 +217,4 @@ export class BuildingController extends BaseWindow {
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
-    protected onDestroy(): void {
-        if (this._unitId <= 0) {
-            return;
-        }
-        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
-        this._unitId = 0;
-    }
 } 
