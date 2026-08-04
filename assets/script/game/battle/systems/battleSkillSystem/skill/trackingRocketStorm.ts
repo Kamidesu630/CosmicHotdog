@@ -54,9 +54,6 @@ interface FollowerDroneRuntime {
 /** 追踪魔爆炮进化技能执行器 */
 @ccclass('TrackingRocketStorm')
 export class TrackingRocketStorm extends BaseAutoSkillConfig {
-    /** 无人机对象池是否已注册 */
-    private static _isDronePoolRegistered: boolean = false;
-
     /** 常驻无人机特效 */
     @property({ type: Prefab, displayName: '常驻无人机特效', tooltip: '拖入追踪魔爆炮常驻跟随无人机预制体' })
     public configDroneEffectPrefab: Prefab | null = null;
@@ -289,9 +286,8 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
         if (this.configDroneEffectPrefab === null) {
             throw new Error(`[TrackingRocketStorm] 无人机预制体未配置: skillId=${skillSource.skillId}`);
         }
-        if (!TrackingRocketStorm._isDronePoolRegistered) {
+        if (!app.objectPoolManager.hasConfig(TRACKING_DRONE_POOL_KEY)) {
             app.objectPoolManager.registerConfig(TRACKING_DRONE_POOL_KEY, this.configDroneEffectPrefab, 1, 100);
-            TrackingRocketStorm._isDronePoolRegistered = true;
         }
         /** 玩家身体背层节点 */
         const bodyBackNode = app.combatData.heroData.bodyBack;

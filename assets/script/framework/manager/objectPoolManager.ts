@@ -203,6 +203,11 @@ export class ObjectPoolManager extends Component {
         this._buildConfigMap();
     }
 
+    /** 判断指定对象池配置是否已注册 */
+    public hasConfig(key: PoolItemKey) {
+        return this._configMap.has(key);
+    }
+
     /**
      * 构建配置映射：将数组转为 Map，加速运行时查找
      *

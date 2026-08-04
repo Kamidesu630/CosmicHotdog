@@ -107,9 +107,6 @@ export class RocketStorm extends BaseAutoSkillConfig {
     })
     public configSpawnRadius: number = 5;
 
-    /** 跟随无人机对象池注册任务 */
-    private static _poolRegisterTask: Promise<void> | null = null;
-
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
 
@@ -177,7 +174,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
     /** 技能来源注册后挂载无人机并启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this.recycleFollowerDroneImmediately(skillSource.sourceKey);
-        await this.ensureFollowerDronePoolRegistered(skillSource.skillId);
+        this.ensureFollowerDronePoolRegistered();
         this.ensureProjectilePoolRegistered(skillSource.skillId);
 
         /** 玩家身体背层节点 */
@@ -679,17 +676,16 @@ export class RocketStorm extends BaseAutoSkillConfig {
     }
 
     /** 确保跟随无人机对象池已经注册 */
-    private async ensureFollowerDronePoolRegistered(skillId: number) {
-        if (RocketStorm._poolRegisterTask === null) {
-            app.objectPoolManager.registerConfig(
-                FOLLOWER_DRONE_POOL_KEY,
-                this.configDroneEffectPrefab,
-                1,
-                100,
-            );
-            RocketStorm._poolRegisterTask = Promise.resolve();
+    private ensureFollowerDronePoolRegistered() {
+        if (app.objectPoolManager.hasConfig(FOLLOWER_DRONE_POOL_KEY)) {
+            return;
         }
-        await RocketStorm._poolRegisterTask;
+        app.objectPoolManager.registerConfig(
+            FOLLOWER_DRONE_POOL_KEY,
+            this.configDroneEffectPrefab,
+            1,
+            100,
+        );
     }
 
     /** 确保火箭弹丸与命中特效对象池已注册 */
