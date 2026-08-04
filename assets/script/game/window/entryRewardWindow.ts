@@ -1,5 +1,4 @@
 import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
-import { AppEventType } from '../../appEventType';
 import app from '../../app';
 import { LocalCacheModule } from '../../framework/manager/localCacheMgr';
 import { BaseWindow } from '../../framework/base/baseWindow';
@@ -28,7 +27,6 @@ export class EntryRewardWindow extends BaseWindow {
     public addListener(){
         this.bindClickEvent(this.views["close"],this.closeWindow,true);
         this.bindClickEvent(this.views["normal"],this.clickReward,true);
-        app.notification.on(AppEventType.GAME_SIDEBAR_RETURN, this.receiveSidebarReward, this);
     }
 
     public closeWindow(){
@@ -37,6 +35,10 @@ export class EntryRewardWindow extends BaseWindow {
 
     /**领取奖励*/
     public clickReward(){
+        if (this.isLaunchedFromSidebar()) {
+            this.receiveSidebarReward();
+            return;
+        }
         tt.checkScene({
             scene: 'sidebar',
             success: (result) => {
@@ -56,6 +58,16 @@ export class EntryRewardWindow extends BaseWindow {
                 console.warn('[EntryRewardWindow] 检查抖音侧边栏能力失败', error);
             },
         });
+    }
+
+    /**判断最近一次启动是否来自侧边栏*/
+    private isLaunchedFromSidebar() {
+        /**最新小游戏启动参数*/
+        const launchOptions = globalThis.cosmicHotdogLaunchOptions;
+        if (!launchOptions) {
+            return false;
+        }
+        return launchOptions.launch_from === 'homepage' && launchOptions.location === 'sidebar_card';
     }
 
     /**发放侧边栏每日奖励*/

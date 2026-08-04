@@ -1,7 +1,6 @@
-import { _decorator, Component, Node, game, Game, director, AssetManager, physics, PhysicsSystem, JsonAsset, instantiate, Camera, Vec3, Quat, math, resources, BufferAsset } from 'cc';
+import { _decorator, Component, Node, game, director, AssetManager, physics, PhysicsSystem, JsonAsset, instantiate, Camera, Vec3, Quat, math, resources, BufferAsset } from 'cc';
 import { JSB } from 'cc/env';
 import app from './app';
-import { AppEventType } from './appEventType';
 import { BaseSceneBoot } from './framework/base/baseSceneBoot';
 import { AudioMgr } from './framework/manager/audioMgr';
 import { ObjectPoolManager } from './framework/manager/objectPoolManager';
@@ -19,21 +18,19 @@ export class AppBoot extends BaseSceneBoot {
     protected onLoad(){
         //修改当前场景帧率帧率
         game.frameRate = 60;
-        game.on(Game.EVENT_SHOW, this.onGameShow, this);
+        this.listenDouyinLaunchOptions();
         this.initOnce();
     }
 
-    /**处理小游戏前台恢复*/
-    private onGameShow() {
-        /**抖音小游戏最新启动参数*/
-        const launchOptions = globalThis.cosmicHotdogLaunchOptions;
-        if (!launchOptions) {
+    /**监听抖音小游戏启动参数*/
+    private listenDouyinLaunchOptions() {
+        if (typeof tt === 'undefined') {
             return;
         }
-        if (launchOptions.launch_from !== 'homepage' || launchOptions.location !== 'sidebar_card') {
-            return;
-        }
-        app.notification.emit(AppEventType.GAME_SIDEBAR_RETURN);
+        globalThis.cosmicHotdogLaunchOptions = tt.getLaunchOptionsSync();
+        tt.onShow((launchOptions) => {
+            globalThis.cosmicHotdogLaunchOptions = launchOptions;
+        });
     }
 
     /**游戏首次初始化 */

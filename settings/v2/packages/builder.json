@@ -38,5 +38,12 @@
         }
       }
     }
+  },
+  "splash-setting": {
+    "logo": {
+      "image": "project://settings/img_loading_logo.png",
+      "type": "none"
+    },
+    "totalTime": 500
   }
 }

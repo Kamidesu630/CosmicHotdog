@@ -1,5 +1,12 @@
 /** 抖音小游戏接口 */
 interface TT {
+    /** 获取小游戏首次启动参数 */
+    getLaunchOptionsSync(): {
+        /** 小游戏启动来源 */
+        launch_from: string;
+        /** 小游戏入口位置 */
+        location: string;
+    };
     /** 监听小游戏显示事件 */
     onShow(callback: (launchOptions: {
         /** 小游戏启动来源 */
