@@ -423,7 +423,11 @@ export class UnitController extends BaseWindow {
 
     /** 销毁单位节点前注销战斗运行时注册 */
     protected onDestroy(): void {
-        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        /** 战斗结束时注册系统可能已先于单位节点销毁 */
+        const unitRegistrySystem = app.combatData.unitRegistrySystem;
+        if (unitRegistrySystem !== null) {
+            unitRegistrySystem.unregisterUnitByNode(this.node);
+        }
         super.onDestroy();
     }
 

@@ -435,7 +435,7 @@ export class WaveBarrage extends BaseEnemySkill {
             WAVE_BARRAGE_CAST_EFFECT_POOL_KEY,
             effectPrefab,
             this.configBarrageCount,
-            this.configBarrageCount,
+            100,
         );
     }
 
