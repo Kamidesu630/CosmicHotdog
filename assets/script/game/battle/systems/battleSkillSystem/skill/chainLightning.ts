@@ -519,7 +519,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         imgNode.setScale(effectLength / baseWidth, imgScale.y, imgScale.z);
 
         const lifeSeconds = this.playEffectAnimation(effectNode);
-        void this.destroyEffectNodeLater(effectNode, lifeSeconds);
+        this.destroyEffectNodeLater(effectNode, lifeSeconds);
     }
 
     /** 确保施法闪光对象池已经完成注册 */
@@ -554,7 +554,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         effectNode.setScale(1, 1, 1);
 
         const lifeSeconds = this.playEffectAnimation(effectNode);
-        void this.recycleCastLightLater(effectNode, lifeSeconds);
+        this.recycleCastLightLater(effectNode, lifeSeconds);
     }
 
     /** 加载闪电特效预制体 */

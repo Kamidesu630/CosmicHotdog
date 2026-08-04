@@ -210,7 +210,7 @@ export class BattleSkillAimController {
         this._pressTouchPosition.set(this._lastTouchPosition);
         this._trackingTouchId = event.getID();
         this._trackingInputSource = BattleSkillAimInputSource.SKILL_SLOT;
-        void this.enterAimState(skillId, slotNode);
+        this.enterAimState(skillId, slotNode);
     }
 
     /** 技能按钮拖动 */

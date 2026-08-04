@@ -431,7 +431,7 @@ export class FireBow extends BaseAutoSkillConfig {
             areaNode: null,
         };
         this._dotAreaRuntimeList.push(dotAreaRuntime);
-        void this.spawnDotAreaVisual(dotAreaRuntime);
+        this.spawnDotAreaVisual(dotAreaRuntime);
         this.applyDotAreaDamage(dotAreaRuntime);
         dotAreaRuntime.tickRemaining = tickInterval;
     }

@@ -57,7 +57,7 @@ export class HeroWindow extends BaseWindow {
         super.initUI();
         this._isOpenedFromBattlePrep = data !== undefined && data.source === BATTLE_PREP_SOURCE;
         this.addListener(data);
-        void this.refreshHeroDisplay();
+        this.refreshHeroDisplay();
     }
     
     public addListener(data?:any){
@@ -89,7 +89,7 @@ export class HeroWindow extends BaseWindow {
         /** 下一个使用英雄编号 */
         const nextHeroId = heroIdList[nextHeroIndex];
         app.userModel.useHeroId = nextHeroId;
-        void this.refreshHeroDisplay();
+        this.refreshHeroDisplay();
     }
 
     /** 刷新当前选中英雄的头像和属性 */

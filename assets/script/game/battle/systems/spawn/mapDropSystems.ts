@@ -145,7 +145,7 @@ export class MapDropSystems extends BaseWindow {
         this.registerPauseListener();
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
-        void this.initMapDropSystems(data);
+        this.initMapDropSystems(data);
     }
 
     /** 等待系统准备完成 */
@@ -274,7 +274,7 @@ export class MapDropSystems extends BaseWindow {
         if (this.isFinished) {
             return;
         }
-        void this.processActiveWaveList();
+        this.processActiveWaveList();
     }
 
     /** 激活所有到时波次 */

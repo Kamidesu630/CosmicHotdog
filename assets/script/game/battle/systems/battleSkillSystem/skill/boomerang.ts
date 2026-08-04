@@ -516,7 +516,7 @@ export class Boomerang extends BaseAutoSkillConfig {
         for (let i = 0; i < projectileCount; i++) {
             const scatterAngle = scatterAngleStep * i;
             const scatterDirection = new Vec3(Math.cos(scatterAngle), Math.sin(scatterAngle), 0);
-            void this.spawnScatterProjectile(
+            this.spawnScatterProjectile(
                 scatterProjectilePoolKey,
                 scatterWorldPosition,
                 scatterDirection,

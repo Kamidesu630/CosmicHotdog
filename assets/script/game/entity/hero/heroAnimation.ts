@@ -299,7 +299,7 @@ export class HeroAnimation extends BaseWindow {
             app.notification.emit(AppEventType.GAME_OVER_EVENT);
             return;
         }
-        void this.playOverDeadEffectAndEmitGameOver();
+        this.playOverDeadEffectAndEmitGameOver();
     }
 
     /** 播放死亡收尾特效并在结束后触发失败结算事件 */

@@ -86,7 +86,7 @@ export class EliteBrain extends EnemySkillBrainBase {
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
         this._eliteSkillRuntimeList.length = 0;
-        void this.initializeEliteSkillRuntime(this._runtimeVersion);
+        this.initializeEliteSkillRuntime(this._runtimeVersion);
         this.registerToCurrentBattleFrameScheduler();
     }
 
@@ -131,7 +131,7 @@ export class EliteBrain extends EnemySkillBrainBase {
         }
 
         if (this._isEliteSkillReady) {
-            void this.tryCastReadyEliteSkill();
+            this.tryCastReadyEliteSkill();
             if (this._isCastingEliteSkill) {
                 return;
             }

@@ -92,7 +92,7 @@ export class DamageNumberSystem extends BaseWindow {
         const occupiedCount = this._activeDamageNumberList.length + this._pendingSpawnCount;
         if (occupiedCount < this._maxActiveCount) {
             this._pendingSpawnCount += 1;
-            void this._spawnDamageNumber(request, this._displayVersion);
+            this._spawnDamageNumber(request, this._displayVersion);
             return;
         }
 

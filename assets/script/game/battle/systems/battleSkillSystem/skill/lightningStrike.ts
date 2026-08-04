@@ -158,7 +158,7 @@ export class LightningStrike extends BaseAutoSkillConfig {
             assignedStrikeCountByUnitId: new Map<number, number>(),
         };
         for (let strikeIndex = 0; strikeIndex < strikeCount; strikeIndex++) {
-            void this.executeStrikeAfterDelay(
+            this.executeStrikeAfterDelay(
                 skillSource,
                 searchRange,
                 aoeRadius,
@@ -202,7 +202,7 @@ export class LightningStrike extends BaseAutoSkillConfig {
         effectNode.setScale(effectScale, effectScale, effectScale);
 
         const lifeSeconds = this.readEffectLifeSeconds(effectNode);
-        void this.destroyEffectNodeLater(effectNode, lifeSeconds);
+        this.destroyEffectNodeLater(effectNode, lifeSeconds);
     }
 
     /** 自动释放循环 */

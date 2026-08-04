@@ -40,7 +40,7 @@ export class BattlePrepWindow extends BaseWindow {
         super.initUI();
         this.initLevelList();
         this.addListener();
-        void this.updateHeroHeadIcon();
+        this.updateHeroHeadIcon();
     }
 
     public addListener() {
@@ -139,7 +139,7 @@ export class BattlePrepWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('change')) {
             return;
         }
-        void app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW, { source: 'battlePrep' });
+        app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW, { source: 'battlePrep' });
     }
 
     /** 角色选择界面关闭后刷新头像 */
@@ -147,7 +147,7 @@ export class BattlePrepWindow extends BaseWindow {
         if (tabName !== 'hero') {
             return;
         }
-        void this.updateHeroHeadIcon();
+        this.updateHeroHeadIcon();
     }
 
     /** 加载当前使用英雄头像 */

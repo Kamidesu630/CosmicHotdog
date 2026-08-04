@@ -291,7 +291,7 @@ export class GmWindow extends BaseWindow {
     /** 点击进入 Boss 战 */
     private onClickEnterBossBattle() {
         this.closeGmWindow();
-        void this.enterBossBattleByGm();
+        this.enterBossBattleByGm();
     }
 
     /** 点击进入胜利结算 */
@@ -340,13 +340,13 @@ export class GmWindow extends BaseWindow {
     /** 点击进入 Boss 靶场 */
     private onClickEnterBossTargetRange() {
         this.closeGmWindow();
-        void this.enterBossTargetRangeByGm();
+        this.enterBossTargetRangeByGm();
     }
 
     /** 点击生成靶场随机怪物 */
     private onClickSpawnTargetRangeEnemy() {
         this.closeGmWindow();
-        void this.spawnTargetRangeEnemyByGm();
+        this.spawnTargetRangeEnemyByGm();
     }
 
     /** 点击恢复普通怪 AI */
@@ -432,7 +432,7 @@ export class GmWindow extends BaseWindow {
 
     /** 点击显示武器词条列表 */
     private onClickShowWeaponEntryConsole() {
-        void this.ensureWeaponEntryConsoleListInitialized();
+        this.ensureWeaponEntryConsoleListInitialized();
         this.views['consoleData_1'].active = true;
     }
 
@@ -443,7 +443,7 @@ export class GmWindow extends BaseWindow {
 
     /** 点击显示属性词条列表 */
     private onClickShowStatsEntryConsole() {
-        void this.ensureStatsEntryConsoleListInitialized();
+        this.ensureStatsEntryConsoleListInitialized();
         this.views['consoleData_2'].active = true;
     }
 
@@ -454,7 +454,7 @@ export class GmWindow extends BaseWindow {
 
     /** 点击显示物品列表 */
     private onClickShowItemConsole() {
-        void this.ensureItemConsoleListInitialized();
+        this.ensureItemConsoleListInitialized();
         this.views['consoleData_3'].active = true;
     }
 

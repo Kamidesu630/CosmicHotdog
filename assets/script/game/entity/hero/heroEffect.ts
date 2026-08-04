@@ -105,7 +105,7 @@ export class HeroEffect extends BaseWindow {
         this.stopInvincibleEffect(false);
         this._invincibleVersion += 1;
         this._invincibleRemainSeconds = durationSeconds;
-        void this.runInvincibleEffect(this._invincibleVersion);
+        this.runInvincibleEffect(this._invincibleVersion);
     }
 
     protected update(dt: number) {
@@ -193,7 +193,7 @@ export class HeroEffect extends BaseWindow {
         if (animation === null) {
             throw new Error('[HeroEffect] 无敌特效缺少 Animation 组件');
         }
-        void this.playInvincibleOutAnimationAndRecycle(effectNode, animation);
+        this.playInvincibleOutAnimationAndRecycle(effectNode, animation);
     }
 
     /** 播放无敌退场动画后回收 */

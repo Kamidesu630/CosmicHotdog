@@ -160,7 +160,7 @@ export class WaveBarrage extends BaseEnemySkill {
         this.buildEffectContext();
         this.lockSkillState();
         this.playCastStageAnimation();
-        void this.showIndicators();
+        this.showIndicators();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;
         });
@@ -298,7 +298,7 @@ export class WaveBarrage extends BaseEnemySkill {
         this._hitUnitIdSet.clear();
         for (let i = 0; i < this._barrageDirectionList.length; i++) {
             this.buildIndicatorAnchorWorldPosition(this._barrageDirectionList[i], this._indicatorAnchorWorldPosition);
-            void this.playCastEffect(this._indicatorAnchorWorldPosition, this._barrageDirectionList[i]);
+            this.playCastEffect(this._indicatorAnchorWorldPosition, this._barrageDirectionList[i]);
             const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(
                 this._indicatorAnchorWorldPosition,
                 unitRuntime.campId,

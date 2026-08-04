@@ -237,8 +237,8 @@ export class BattleCommon extends BaseWindow {
     private refreshHeroBattleUI() {
         this._skillPanel.init();
         this.refreshEntryStatusIconList();
-        void this.refreshWeaponIconList();
-        void this.refreshTargetRangeDpsSkillList();
+        this.refreshWeaponIconList();
+        this.refreshTargetRangeDpsSkillList();
     }
 
     /** 更新金币 */
@@ -270,8 +270,8 @@ export class BattleCommon extends BaseWindow {
             return;
         }
         this._skillPanel.refreshHeroSkillDisplay();
-        void this.refreshWeaponIconList();
-        void this.refreshTargetRangeDpsSkillList();
+        this.refreshWeaponIconList();
+        this.refreshTargetRangeDpsSkillList();
     }
 
     /** 刷新武器图标栏 */
@@ -371,7 +371,7 @@ export class BattleCommon extends BaseWindow {
 
         /** 奖励窗口初始化参数 */
         windowInitData.onClosed = this.onRewardWindowClosed.bind(this);
-        void app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], windowInitData);
+        app.uiMgr.showView(AppEventType.GAME_REWARD_THREE_WINDOW, this.views['entrySelect'], windowInitData);
     }
 
     /** 当前奖励窗口关闭完成 */

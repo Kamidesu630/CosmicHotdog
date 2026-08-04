@@ -250,7 +250,7 @@ export class GroundFire extends BaseEnemySkill {
                 continue;
             }
             fireInstance.reactionRemaining = 0;
-            void this.playCastEffect(fireInstance.centerWorldPosition);
+            this.playCastEffect(fireInstance.centerWorldPosition);
             this.executeGroundFireDamage(fireInstance);
             this.disposeGroundFireInstance(fireInstance);
             this._groundFireInstanceList.splice(i, 1);
@@ -283,7 +283,7 @@ export class GroundFire extends BaseEnemySkill {
             isDetachedRunning: false,
         };
         this._groundFireInstanceList.push(fireInstance);
-        void this.showGroundFireIndicator(fireInstance);
+        this.showGroundFireIndicator(fireInstance);
     }
 
     /** 推进施法控制释放倒计时 */

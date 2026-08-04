@@ -339,7 +339,7 @@ export class IceArmor extends BaseAutoSkillConfig {
             : 0;
 
         this.readCasterWorldPosition(casterRuntime, this._burstCenterWorldPosition);
-        void this.playBurstEffect(skillSource.skillId, burstRadius);
+        this.playBurstEffect(skillSource.skillId, burstRadius);
         const targetRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
             this._burstCenterWorldPosition,
             skillSource.campId,
@@ -611,7 +611,7 @@ export class IceArmor extends BaseAutoSkillConfig {
         burstEffectNode.angle = 0;
         burstEffectNode.setScale(effectScale, effectScale, effectScale);
         const recycleDelaySeconds = this.playBurstEffectAnimation(burstEffectNode);
-        void this.recycleBurstEffectLater(skillId, burstEffectNode, recycleDelaySeconds);
+        this.recycleBurstEffectLater(skillId, burstEffectNode, recycleDelaySeconds);
     }
 
     /** 释放当前护盾特效节点 */
@@ -632,7 +632,7 @@ export class IceArmor extends BaseAutoSkillConfig {
             );
             return;
         }
-        void this.playShieldOutAnimationAndRecycle(skillId, shieldEffectNode, animation);
+        this.playShieldOutAnimationAndRecycle(skillId, shieldEffectNode, animation);
     }
 
     /** 播放护盾退场动画并在结束后回收 */

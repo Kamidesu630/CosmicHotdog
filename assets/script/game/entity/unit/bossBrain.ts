@@ -119,7 +119,7 @@ export class BossBrain extends EnemySkillBrainBase {
         this._isCastingBossSkill = false;
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
-        void this.initializeBossRuntime(this._runtimeVersion);
+        this.initializeBossRuntime(this._runtimeVersion);
         this.registerToCurrentBattleFrameScheduler();
     }
 
@@ -167,7 +167,7 @@ export class BossBrain extends EnemySkillBrainBase {
             if (this.unitController.isBusy()) {
                 return;
             }
-            void this.castNextPendingBossSkill();
+            this.castNextPendingBossSkill();
             return;
         }
 

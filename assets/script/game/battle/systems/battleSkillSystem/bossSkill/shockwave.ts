@@ -112,7 +112,7 @@ export class Shockwave extends BaseEnemySkill {
         this.buildEffectContext();
         this.lockSkillState();
         this.playCastStageAnimation();
-        void this.showIndicator();
+        this.showIndicator();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;
         });
@@ -180,7 +180,7 @@ export class Shockwave extends BaseEnemySkill {
         this.startTriggeredStateLock();
         this.hideIndicator();
         this.stopUnitMove();
-        void this.playCastEffect();
+        this.playCastEffect();
         this.executeShockwaveDamage();
         this.requestFinishSkill(true);
     }

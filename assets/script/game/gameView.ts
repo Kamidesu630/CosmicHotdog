@@ -153,13 +153,13 @@ export class GameView extends BaseView {
                 app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
             }
         }
-        void app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
+        app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
     }
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
-        void app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
     }
 
     /** 统一处理胜利结算界面 */
@@ -170,7 +170,7 @@ export class GameView extends BaseView {
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
-        void app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
 
     /** 解锁当前地图的下一难度 */

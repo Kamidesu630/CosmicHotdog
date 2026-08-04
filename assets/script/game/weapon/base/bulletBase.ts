@@ -279,10 +279,10 @@ export class bulletBase extends BaseWindow {
         if (this.hitEffectUseSpineAnimation) {
             const hitEffectKey = this.hitEffectKey;
             const hitEffectScale = this.hitEffectScale;
-            void this.playSpineHitEffectAndRecycle(hitEffectKey, hitEffectWorldPosition, hitEffectScale);
+            this.playSpineHitEffectAndRecycle(hitEffectKey, hitEffectWorldPosition, hitEffectScale);
             return;
         }
-        void app.objectPoolManager.spawnEffectAndRecycle(
+        app.objectPoolManager.spawnEffectAndRecycle(
             this.hitEffectKey,
             app.combatData.worldRoot.effectRoot,
             hitEffectWorldPosition,

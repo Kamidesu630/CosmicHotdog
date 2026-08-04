@@ -325,7 +325,7 @@ export class DropRegistrySystem extends BaseWindow {
         const taskPickupKey = itemRuntime.itemType === 'exp' ? 'exp' : itemRuntime.key;
         app.taskSystem.recordTaskProgressByAdd('pickupItem', taskPickupKey, runtime.count);
         if (this.isExpDrop(runtime.itemId)) {
-            void this.playExpHudPickupAndApply(runtime, heroNode);
+            this.playExpHudPickupAndApply(runtime, heroNode);
             return;
         }
         if (runtime.dropItem.isSpecialHealDrop) {

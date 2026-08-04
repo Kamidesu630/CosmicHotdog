@@ -99,7 +99,7 @@ export class BattleStatusVfxSystem extends BaseWindow {
             effectNode: null,
         };
         this._statusVfxInstanceMap.set(instanceKey, statusVfxInstance);
-        void this.spawnControlStatusVfx(instanceKey, statusVfxInstance, effectAnchorNode);
+        this.spawnControlStatusVfx(instanceKey, statusVfxInstance, effectAnchorNode);
     }
 
     /** 移除指定来源的状态视觉特效 */

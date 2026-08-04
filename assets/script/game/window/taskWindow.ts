@@ -30,7 +30,7 @@ export class TaskWindow extends BaseWindow {
         super.initUI();
         this.cacheTaskNode();
         this.addListener();
-        void this.refreshTaskList();
+        this.refreshTaskList();
     }
     
     public addListener(){
@@ -53,7 +53,7 @@ export class TaskWindow extends BaseWindow {
 
     /**任务进度变化后刷新显示*/
     private onTaskProgressUpdated() {
-        void this.refreshTaskList();
+        this.refreshTaskList();
     }
 
     /**刷新任务列表*/

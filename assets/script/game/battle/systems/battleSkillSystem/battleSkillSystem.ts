@@ -139,7 +139,7 @@ export class BattleSkillSystem extends BaseWindow {
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
         this._isFrameTaskRegistered = true;
-        void this.preloadBattleIndicatorPools();
+        this.preloadBattleIndicatorPools();
     }
 
     /** 注册技能实例 */

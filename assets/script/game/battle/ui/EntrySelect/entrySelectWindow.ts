@@ -60,7 +60,7 @@ export class EntrySelectWindow extends BaseWindow {
         this.resetWindowState();
         this.refreshTitle();
         this.bindActionButtons();
-        void this.reloadCurrentCandidates();
+        this.reloadCurrentCandidates();
     }
 
     public addListener(data: EntrySelectWindowInitData | number) {
@@ -355,7 +355,7 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         this._refreshRemainCount -= 1;
-        void this.reloadCurrentCandidates();
+        this.reloadCurrentCandidates();
     }
 
     /** 点击全领按钮 */

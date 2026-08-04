@@ -27,7 +27,7 @@ export class ShopUpgradeWindow extends BaseWindow {
     public initUI(data?: any) {
         super.initUI();
         this.addListener();
-        void this.initializePurchaseList();
+        this.initializePurchaseList();
     }
 
     public addListener() {
@@ -198,7 +198,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**刷新购买列表显示*/
     private refreshPurchaseList() {
-        void this.initializePurchaseList();
+        this.initializePurchaseList();
     }
 
     /**点击购买属性升级*/
@@ -208,14 +208,14 @@ export class ShopUpgradeWindow extends BaseWindow {
         /**当前已购买等级*/
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
-            void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
             return;
         }
 
         /**当前购买价格*/
         const currentCost = getShopUpgradeDisplayLevelConfig(config, currentLevel).cost;
         if (app.userModel.gold < currentCost) {
-            void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
             return;
         }
 
@@ -230,7 +230,7 @@ export class ShopUpgradeWindow extends BaseWindow {
         /**当前已购买等级*/
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
-            void app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
             return;
         }
 

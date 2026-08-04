@@ -98,7 +98,7 @@ export class CapturePointBuilding extends BaseWindow {
         this._ringImageTransform = this._ringImageNode.getComponent(UITransform);
         const ringDiameter = this._ringRadius * 2;
         this._ringImageTransform.setContentSize(ringDiameter, ringDiameter);
-        void this.spawnStele();
+        this.spawnStele();
     }
 
     update() {

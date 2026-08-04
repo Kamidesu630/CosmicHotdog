@@ -139,7 +139,7 @@ export class HalfSlash extends BaseEnemySkill {
         this.buildEffectContext();
         this.lockSkillState();
         this.playCastStageAnimation();
-        void this.showIndicator();
+        this.showIndicator();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;
         });

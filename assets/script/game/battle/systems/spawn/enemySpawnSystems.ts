@@ -161,7 +161,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._registerPauseListener();
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
-        void this.initSpawnSystems(data);
+        this.initSpawnSystems(data);
     }
 
     /** 注册暂停事件 */
@@ -268,7 +268,7 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this.isProcessingSpawn) {
             return;
         }
-        void this.processActiveWaveList();
+        this.processActiveWaveList();
     }
 
     /** 每秒打印一次场上怪物数量 */

@@ -134,7 +134,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
             effectContext,
             skillSource.casterNode,
         );
-        void this.playCastEffectForDuration(skillSource, effectList[0].duration);
+        this.playCastEffectForDuration(skillSource, effectList[0].duration);
     }
 
     /** 构建被动增益效果列表 */

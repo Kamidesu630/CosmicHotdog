@@ -192,7 +192,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
                 this._impactCenterWorldPosition.y,
                 this._impactCenterWorldPosition.z,
             );
-            void this.playExplosionEffect(
+            this.playExplosionEffect(
                 skillSource,
                 impactCenterWorldPosition,
                 explosionRadius,
