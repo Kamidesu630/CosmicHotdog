@@ -44,10 +44,6 @@ export class EnemyAiScheduler extends Component {
     private readonly _middleIntervalFrame: number = 16;
     /** 远距离 AI 检查帧间隔 */
     private readonly _farIntervalFrame: number = 30;
-    /** 中距离单帧 AI 执行上限 */
-    private readonly _middleMaxProcessCountPerFrame: number = 3;
-    /** 远距离单帧 AI 执行上限 */
-    private readonly _farMaxProcessCountPerFrame: number = 1;
     /** 近距离进入中距离的阈值平方 */
     private readonly _nearToMiddleDistanceSq: number = 220 * 220;
     /** 中距离回到近距离的阈值平方 */
@@ -132,9 +128,9 @@ export class EnemyAiScheduler extends Component {
         if (this._isAiPaused) {
             return;
         }
-        this.processTierQueue(EnemyAiDistanceTier.NEAR, 2147483647);
-        this.processTierQueue(EnemyAiDistanceTier.MIDDLE, this._middleMaxProcessCountPerFrame);
-        this.processTierQueue(EnemyAiDistanceTier.FAR, this._farMaxProcessCountPerFrame);
+        this.processTierQueue(EnemyAiDistanceTier.NEAR);
+        this.processTierQueue(EnemyAiDistanceTier.MIDDLE);
+        this.processTierQueue(EnemyAiDistanceTier.FAR);
     }
 
     /** 创建指定长度的时间轮 */
@@ -147,7 +143,7 @@ export class EnemyAiScheduler extends Component {
     }
 
     /** 执行一个距离档位的到期队列 */
-    private processTierQueue(tier: EnemyAiDistanceTier, maxProcessCount: number): void {
+    private processTierQueue(tier: EnemyAiDistanceTier): void {
         const intervalFrame = this.getIntervalFrame(tier);
         const queueWheel = this.getQueueWheel(tier);
         const queueItemList = queueWheel[this._frameIndex % intervalFrame];
@@ -156,19 +152,12 @@ export class EnemyAiScheduler extends Component {
         }
         queueWheel[this._frameIndex % intervalFrame] = [];
 
-        let processCount = 0;
         for (let i = 0; i < queueItemList.length; i++) {
             const queueItem = queueItemList[i];
             const runtime = queueItem.runtime;
             if (runtime.scheduleVersion !== queueItem.scheduleVersion || !this._runtimeMap.has(runtime.brain)) {
                 continue;
             }
-            if (processCount >= maxProcessCount) {
-                this.scheduleRuntime(runtime, this._frameIndex + 1);
-                continue;
-            }
-
-            processCount += 1;
             const taskDeltaTime = this._elapsedTime - runtime.lastProcessTime;
             runtime.lastProcessTime = this._elapsedTime;
             runtime.brain.processFrameTask(taskDeltaTime);
