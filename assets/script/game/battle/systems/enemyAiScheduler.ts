@@ -234,11 +234,4 @@ export class EnemyAiScheduler extends Component {
         runtime.brain.unitController.unitMove.setAvoidanceEnabled(runtime.tier !== EnemyAiDistanceTier.FAR);
     }
 
-    protected onDestroy(): void {
-        const battleFrameScheduler = app.combatData.battleFrameScheduler;
-        if (battleFrameScheduler !== null && battleFrameScheduler.isValid) {
-            battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ENEMY_AI, this);
-        }
-        this._runtimeMap.clear();
-    }
 }

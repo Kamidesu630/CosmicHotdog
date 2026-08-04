@@ -444,27 +444,6 @@ export class BattleSkillSystem extends BaseWindow {
         this._skillFrameCursor = recordIndex;
     }
 
-    protected onDestroy() {
-        if (this._isFrameTaskRegistered) {
-            if (this._battleFrameScheduler.isValid) {
-                this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
-            }
-            this._isFrameTaskRegistered = false;
-        }
-
-        const recordList = Array.from(this._skillRecordMap.values());
-        for (let i = 0; i < recordList.length; i++) {
-            const record = recordList[i];
-            const skillSource = this.buildSkillSourceRuntime(record);
-            if (record.skillConfig.onSkillSourceUnregistered) {
-                record.skillConfig.onSkillSourceUnregistered(skillSource);
-            }
-            record.skillConfig.cancelAllSkillWaitTask();
-        }
-        this._skillRecordMap.clear();
-        super.onDestroy();
-    }
-
     /** 构建来源唯一键 */
     private buildSourceKey(casterNode: Node, skillId: number) {
         return `${casterNode.uuid}_${skillId | 0}`;

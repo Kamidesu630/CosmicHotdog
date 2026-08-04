@@ -14,7 +14,7 @@ const GROUND_FIRE_CAST_EFFECT_POOL_KEY = 'groundFireCastEffect';
 /** 地火触发特效预热数量 */
 const GROUND_FIRE_CAST_EFFECT_WARM_COUNT = 8;
 /** 地火触发特效对象池最大容量 */
-const GROUND_FIRE_CAST_EFFECT_MAX_COUNT = 8;
+const GROUND_FIRE_CAST_EFFECT_MAX_COUNT = 100;
 
 /** 地火实例运行时 */
 export interface GroundFireInstanceRuntime {
@@ -100,14 +100,6 @@ export class GroundFireDetachedRunner extends BaseWindow {
         if (this._groundFireInstanceList.length <= 0) {
             this.node.destroy();
         }
-    }
-
-    protected onDestroy() {
-        for (let i = 0; i < this._groundFireInstanceList.length; i++) {
-            this.disposeGroundFireInstance(this._groundFireInstanceList[i]);
-        }
-        this._groundFireInstanceList.length = 0;
-        super.onDestroy();
     }
 
     /** 刷新单个地火实例的进度 */

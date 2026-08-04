@@ -150,17 +150,4 @@ export class DamageNumberSystem extends BaseWindow {
         }
     };
 
-    protected onDestroy() {
-        if (this._isFrameTaskRegistered) {
-            if (this._battleFrameScheduler.isValid) {
-                this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.DAMAGE_NUMBER, this);
-            }
-            this._isFrameTaskRegistered = false;
-        }
-        this._pendingRequestList.length = 0;
-        this._pendingRequestCursor = 0;
-        this._pendingSpawnCount = 0;
-        this._activeDamageNumberList.length = 0;
-        super.onDestroy();
-    }
 }

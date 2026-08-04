@@ -70,7 +70,4 @@ export class HomeWindowWarmupSystem extends Component {
         this.scheduleOnce(this.processNextWarmup, 0);
     }
 
-    protected onDestroy() {
-        this.unschedule(this.processNextWarmup);
-    }
 }

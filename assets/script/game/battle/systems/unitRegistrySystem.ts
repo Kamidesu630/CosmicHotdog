@@ -881,11 +881,6 @@ export class UnitRegistrySystem extends BaseWindow {
         }
     }
 
-    protected onDestroy() {
-        /** 空间哈希组件可能已先销毁，此处仅释放本系统自身索引 */
-        this.clearAllUnits(false);
-    }
-
     /**
      * 预创建类型索引桶
      */

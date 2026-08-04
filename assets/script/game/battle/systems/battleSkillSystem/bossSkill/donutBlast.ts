@@ -178,13 +178,6 @@ export class DonutBlast extends BaseEnemySkill {
         this.updateReaction(dt);
     }
 
-    protected onDestroy() {
-        if (this._isCasting) {
-            this.finalizeSkill(false);
-        }
-        super.onDestroy();
-    }
-
     /** 推进反应阶段 */
     private updateReaction(dt: number) {
         this._reactionRemaining -= dt;

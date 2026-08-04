@@ -15,7 +15,7 @@ const SHOCKWAVE_CAST_EFFECT_POOL_KEY = 'shockwaveCastEffect';
 /** 震荡波触发特效预热数量 */
 const SHOCKWAVE_CAST_EFFECT_WARM_COUNT = 4;
 /** 震荡波触发特效对象池最大容量 */
-const SHOCKWAVE_CAST_EFFECT_MAX_COUNT = 4;
+const SHOCKWAVE_CAST_EFFECT_MAX_COUNT = 100;
 
 /** 震荡波技能组件 */
 @ccclass('Shockwave')
@@ -164,13 +164,6 @@ export class Shockwave extends BaseEnemySkill {
             return;
         }
         this.updateReaction(dt);
-    }
-
-    protected onDestroy() {
-        if (this._isCasting) {
-            this.finalizeSkill(false);
-        }
-        super.onDestroy();
     }
 
     /** 推进反应阶段 */

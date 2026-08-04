@@ -17,7 +17,7 @@ const GROUND_FIRE_CAST_EFFECT_POOL_KEY = 'groundFireCastEffect';
 /** 地火触发特效预热数量 */
 const GROUND_FIRE_CAST_EFFECT_WARM_COUNT = 8;
 /** 地火触发特效对象池最大容量 */
-const GROUND_FIRE_CAST_EFFECT_MAX_COUNT = 8;
+const GROUND_FIRE_CAST_EFFECT_MAX_COUNT = 100;
 
 /** 地火技能组件 */
 @ccclass('GroundFire')
@@ -217,13 +217,6 @@ export class GroundFire extends BaseEnemySkill {
         if ((this._isSpawnStopped || this._durationRemaining <= 0) && this._groundFireInstanceList.length <= 0) {
             this.requestFinishSkill(true);
         }
-    }
-
-    protected onDestroy() {
-        if (this._isCasting) {
-            this.finalizeSkill(false);
-        }
-        super.onDestroy();
     }
 
     /** 推进生成阶段 */

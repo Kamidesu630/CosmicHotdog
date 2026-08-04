@@ -320,13 +320,6 @@ export class EffectPlayAnim extends BaseWindow {
         this._animation.resume();
     }
 
-    protected onDestroy() {
-        if (this._animation !== null) {
-            this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
-        }
-        super.onDestroy();
-    }
-
     onTriggerCallback() {
         if (this._onTriggerCallback === null) {
             return;

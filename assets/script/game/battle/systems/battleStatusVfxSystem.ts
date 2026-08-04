@@ -263,12 +263,4 @@ export class BattleStatusVfxSystem extends BaseWindow {
         return `${context.sourceType}:${context.sourceId}`;
     }
 
-    protected onDestroy() {
-        const statusVfxInstanceList = Array.from(this._statusVfxInstanceMap.values());
-        for (let i = 0; i < statusVfxInstanceList.length; i++) {
-            this.recycleStatusVfx(statusVfxInstanceList[i]);
-        }
-        this._statusVfxInstanceMap.clear();
-        super.onDestroy();
-    }
 }

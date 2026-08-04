@@ -54,7 +54,4 @@ export class VictoryAnimWindow extends BaseWindow {
         }, BOTTOM_WINDOW_SHOW_DURATION);
     }
 
-    protected onDestroy(): void {
-        this.unschedule(this.showVictoryWindow);
-    }
 }

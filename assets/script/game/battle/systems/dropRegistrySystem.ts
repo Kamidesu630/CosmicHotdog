@@ -312,8 +312,6 @@ export class DropRegistrySystem extends BaseWindow {
 
     protected onDestroy() {
         app.objectPoolManager.unregisterFullPoolRecycleHandler(this._fullPoolRecycleHandler);
-        /** 空间哈希组件可能已先销毁，此处仅释放本系统自身索引 */
-        this.clearAllDrops(false);
     }
 
     /** 执行一次掉落拾取 */
