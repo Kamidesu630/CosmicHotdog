@@ -90,6 +90,15 @@ export class EliteBrain extends EnemySkillBrainBase {
         this.registerToCurrentBattleFrameScheduler();
     }
 
+    /** 单位回收到对象池时注销精英 AI 分帧任务 */
+    public onRecycle() {
+        if (this._registeredBattleFrameScheduler === null) {
+            return;
+        }
+        this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ELITE_AI, this);
+        this._registeredBattleFrameScheduler = null;
+    }
+
     /** 执行一次精英怪 AI 决策 */
     public processFrameTask(deltaTime: number) {
         if (!this.node.activeInHierarchy) {

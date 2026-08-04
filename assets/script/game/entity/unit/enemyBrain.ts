@@ -47,6 +47,15 @@ export class EnemyBrain extends UnitBrainBase {
         this.registerToCurrentEnemyAiScheduler();
     }
 
+    /** 单位回收到对象池时注销普通怪 AI 调度 */
+    public onRecycle() {
+        if (this._registeredEnemyAiScheduler === null) {
+            return;
+        }
+        this._registeredEnemyAiScheduler.unregisterEnemyBrain(this);
+        this._registeredEnemyAiScheduler = null;
+    }
+
     /** 执行一次普通怪物 AI 决策 */
     public processFrameTask(deltaTime: number) {
         if (!this.node.activeInHierarchy) {

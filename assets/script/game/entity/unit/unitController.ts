@@ -411,6 +411,7 @@ export class UnitController extends BaseWindow {
 
     /** 单位回收 */
     public recycle() {
+        this.unitBrain.onRecycle();
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         app.objectPoolManager.recycle(this.readPoolKey(), this.node);
         this._unitId = 0;

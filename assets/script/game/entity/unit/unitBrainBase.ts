@@ -26,4 +26,8 @@ export abstract class UnitBrainBase extends BaseWindow {
 
     /** 获取当前攻击目标坐标 */
     public abstract get attackTargetPosition(): Vec3;
+
+    /** 单位回收到对象池时释放活跃调度资格 */
+    public onRecycle() {
+    }
 }

@@ -123,6 +123,15 @@ export class BossBrain extends EnemySkillBrainBase {
         this.registerToCurrentBattleFrameScheduler();
     }
 
+    /** 单位回收到对象池时注销 Boss AI 分帧任务 */
+    public onRecycle() {
+        if (this._registeredBattleFrameScheduler === null) {
+            return;
+        }
+        this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
+        this._registeredBattleFrameScheduler = null;
+    }
+
     /** 执行一次 Boss AI 决策 */
     public processFrameTask(deltaTime: number) {
         if (!this.node.activeInHierarchy) {
