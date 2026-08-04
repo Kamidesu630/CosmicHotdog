@@ -62,7 +62,7 @@
     "prefab": "prefab/map",
     "stageId": 5,
     "mapDropId": 1,
-    "enemyMaxCount": 50,
+    "enemyMaxCount": 100,
     "clearTime": 600,
     "mapSize": [
       4057,

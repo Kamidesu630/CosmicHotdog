@@ -268,6 +268,32 @@ export class UserModel{
         this.saveToLocalCache();
     }
 
+    /** 批量更新各地图最高已解锁难度，仅在数据变化时保存一次缓存 */
+    public unlockMapLevelList(mapHighestUnlockedLevelRecord: { [mapKey: string]: number }) {
+        /** 是否存在新的解锁记录 */
+        let hasNewUnlockedLevel = false;
+        /** 地图稳定键列表 */
+        const mapKeyList = Object.keys(mapHighestUnlockedLevelRecord);
+
+        for (let i = 0; i < mapKeyList.length; i++) {
+            /** 当前地图稳定键 */
+            const mapKey = mapKeyList[i];
+            /** 目标最高已解锁难度 */
+            const targetHighestUnlockedLevel = mapHighestUnlockedLevelRecord[mapKey];
+            /** 当前已记录最高已解锁难度 */
+            const highestUnlockedLevel = this.getMapHighestUnlockedLevel(mapKey);
+
+            if (targetHighestUnlockedLevel > highestUnlockedLevel) {
+                this._mapHighestUnlockedLevelMap.set(mapKey, targetHighestUnlockedLevel);
+                hasNewUnlockedLevel = true;
+            }
+        }
+
+        if (hasNewUnlockedLevel) {
+            this.saveToLocalCache();
+        }
+    }
+
     /**背景音乐状态*/
     private _isMusic: boolean = true;
     /**设置背景音乐状态*/
