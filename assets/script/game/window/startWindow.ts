@@ -54,6 +54,7 @@ export class StartWindow extends BaseWindow {
         this.views['setting'] = null;
         this.views['mail'] = null;
         this.views['task'] = null;
+        this.views['gift'] = null;
 
         this.views['windowRoot'] = null;
 
@@ -73,6 +74,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow);
         this.bindClickEvent(this.views['task'], this.openTaskWindow);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow);
+        this.bindClickEvent(this.views['gift'], this.openRewardWindow);
         this.bindClickEvent(this.views['but_cache'], this.clearCacheAndRestartGame, true);
         this.bindClickEvent(this.views['but_chat'], this.unlockAllMapLevels, true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
@@ -124,7 +126,7 @@ export class StartWindow extends BaseWindow {
 
     /**开启商店属性窗口*/
     public openShopAttributeWindow() {
-        void this.switchTabWindow('stats', AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
+        this.switchTabWindow('stats', AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
     }
 
     /**游戏启动销毁窗口*/
@@ -134,13 +136,22 @@ export class StartWindow extends BaseWindow {
 
     /**开启任务系统窗口*/
     public openTaskWindow() {
-        void this.switchTabWindow('task', AppEventType.GAME_TASK_WINDOW);
+        this.switchTabWindow('task', AppEventType.GAME_TASK_WINDOW);
     }
 
     /**开启英雄系统窗口*/
     public openHeroWindow() {
-        void this.switchTabWindow('hero', AppEventType.GAME_HERO_WINDOW);
+        this.switchTabWindow('hero', AppEventType.GAME_HERO_WINDOW);
     }
+
+    /**开启侧边栏奖励窗口*/
+    public openRewardWindow() {
+        if (!this.consumeOpenActionClick('gift')) {
+            return;
+        }
+        app.uiMgr.showWindow(AppEventType.GAME_ENTRY_REWARD_WINDOW);
+    }
+
 
     /**清理用户缓存*/
     public clearCacheAndRestartGame() {
