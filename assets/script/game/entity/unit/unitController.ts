@@ -421,6 +421,12 @@ export class UnitController extends BaseWindow {
         this._status = UnitStatus.IDLE;
     }
 
+    /** 销毁单位节点前注销战斗运行时注册 */
+    protected onDestroy(): void {
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        super.onDestroy();
+    }
+
     /** 在身体锚点位置播放单位死亡灰烬特效 */
     private async spawnDeathGrayEffect(spawnWorldPosition: Vec3, scaleX: number) {
         /** 单位死亡灰烬特效节点 */
