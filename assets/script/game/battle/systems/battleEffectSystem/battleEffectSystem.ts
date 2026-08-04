@@ -365,6 +365,20 @@ export class BattleEffectSystem extends BaseWindow {
         this.refreshTimedEffectModifiers(dirtyUnitIdSet);
     }
 
+    /** 单位死亡前清理全部战斗效果运行时状态 */
+    public clearEffectsByUnitNode(targetNode: Node) {
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            throw new Error(`[BattleEffectSystem] 清理单位效果失败，目标未注册: targetNode=${targetNode.name}`);
+        }
+        const unitId = targetRuntime.unitId;
+        this.clearTimedEffectsByUnitId(unitId);
+        app.combatData.battleStatusVfxSystem.clearStatusVfxImmediatelyByUnitId(unitId);
+        this.clearControlEffectsByUnitId(unitId);
+        this.clearKnockbackEffectsByUnitId(unitId);
+        this._superArmorSourceSetMap.delete(unitId);
+    }
+
     /** 设置指定来源提供的霸体状态 */
     public setUnitSuperArmor(isEnabled: boolean, context: EffectApplyContext, targetNode: Node) {
         const targetRuntime = this.ensureTargetNode(targetNode);
@@ -784,6 +798,15 @@ export class BattleEffectSystem extends BaseWindow {
             this.removeControlEffectAt(i);
         }
         this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+    }
+
+    /** 清理指定单位的全部持续效果 */
+    private clearTimedEffectsByUnitId(unitId: number) {
+        for (let i = this._timedEffectList.length - 1; i >= 0; i--) {
+            if (this._timedEffectList[i].unitId === unitId) {
+                this._timedEffectList.splice(i, 1);
+            }
+        }
     }
 
     /** 清理指定单位的全部击退效果 */

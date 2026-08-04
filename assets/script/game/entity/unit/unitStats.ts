@@ -214,6 +214,7 @@ export class UnitStats extends BattleAttributeStats {
             app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
         }
         this.cancelActiveEnemySkills();
+        app.combatData.battleEffectSystem.clearEffectsByUnitNode(this.node);
         app.notification.emit(AppEventType.ENEMY_DEAD_EVENT, this.node, this._lastDamageCasterNode);
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         this.spawnDeathDrops();

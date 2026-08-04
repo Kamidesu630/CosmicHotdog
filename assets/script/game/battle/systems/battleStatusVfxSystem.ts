@@ -123,6 +123,16 @@ export class BattleStatusVfxSystem extends BaseWindow {
 
     /** 移除指定单位的全部状态视觉特效 */
     public clearStatusVfxByUnitId(unitId: number) {
+        this.clearStatusVfxByUnitIdInternal(unitId, false);
+    }
+
+    /** 立即回收指定单位的全部状态视觉特效 */
+    public clearStatusVfxImmediatelyByUnitId(unitId: number) {
+        this.clearStatusVfxByUnitIdInternal(unitId, true);
+    }
+
+    /** 清理指定单位的全部状态视觉特效 */
+    private clearStatusVfxByUnitIdInternal(unitId: number, isImmediatelyRecycle: boolean) {
         const instanceKeyList = Array.from(this._statusVfxInstanceMap.keys());
         for (let i = 0; i < instanceKeyList.length; i++) {
             const instanceKey = instanceKeyList[i];
@@ -131,6 +141,10 @@ export class BattleStatusVfxSystem extends BaseWindow {
                 continue;
             }
             this._statusVfxInstanceMap.delete(instanceKey);
+            if (isImmediatelyRecycle) {
+                this.recycleStatusVfxImmediately(statusVfxInstance);
+                continue;
+            }
             this.recycleStatusVfx(statusVfxInstance);
         }
     }
@@ -171,6 +185,16 @@ export class BattleStatusVfxSystem extends BaseWindow {
         }
         app.objectPoolManager.recycle(statusVfxInstance.poolKey, statusVfxInstance.effectNode);
         statusVfxInstance.effectNode = null;
+    }
+
+    /** 立即回收状态视觉特效，不播放结束动画 */
+    private recycleStatusVfxImmediately(statusVfxInstance: StatusVfxInstance) {
+        const effectNode = statusVfxInstance.effectNode;
+        statusVfxInstance.effectNode = null;
+        if (effectNode === null) {
+            return;
+        }
+        app.objectPoolManager.recycle(statusVfxInstance.poolKey, effectNode);
     }
 
     /** 播放冻结结束动画后回收特效 */
