@@ -55,6 +55,8 @@
 - 统一类型检查命令：`npm run typecheck`（`tsc -p tsconfig.typecheck.json --noEmit`）。
 - 可选全局安装 `typescript`，但不得替代项目本地依赖。
 - 非必要不写函数返回类型；优先依赖 TypeScript 自动推导，仅在公共接口、返回类型不直观或容易误解时显式标注。
+- 默认禁止新增冗余 `void`：普通具体函数不写 `: void`；独立调用不写 `void 函数调用()`；不使用的参数不写 `void 参数;`。
+- 必须保留语义所需的 `void`：`Promise<void>`、回调类型 `() => void`、接口或抽象方法声明等类型约束；不得机械删除。
 
 ## 8. Cocos-MCP 使用与连接（新增重点）
 
