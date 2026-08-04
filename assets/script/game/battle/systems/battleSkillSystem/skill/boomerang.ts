@@ -218,7 +218,6 @@ export class Boomerang extends BaseAutoSkillConfig {
 
     /** 技能来源注销前停止自动循环并取消等待 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this.cancelRecoverWaitTask();
@@ -245,7 +244,6 @@ export class Boomerang extends BaseAutoSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-        void castResult;
         await this.castSingleCycle(skillSource);
     }
 

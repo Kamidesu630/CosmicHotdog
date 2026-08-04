@@ -119,7 +119,6 @@ export class LightningStrike extends BaseAutoSkillConfig {
 
     /** 注销时停止自动循环 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
     }
@@ -142,7 +141,6 @@ export class LightningStrike extends BaseAutoSkillConfig {
 
     /** 执行一轮落雷 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        void castResult;
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const searchRange = this.buildSearchRange(attributeStats, skillSource.skillPreview);

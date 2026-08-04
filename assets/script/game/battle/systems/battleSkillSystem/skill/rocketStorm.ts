@@ -534,7 +534,6 @@ export class RocketStorm extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         projectileCount: number,
     ) {
-        void skillSource;
         const safeProjectileCount = projectileCount | 0;
         if (safeProjectileCount <= 0) {
             throw new Error(`[RocketStorm] 单轮火箭数必须大于0: projectileCount=${projectileCount}`);

@@ -160,7 +160,6 @@ export class RuneStrike extends BaseAutoSkillConfig {
 
     /** 技能来源注销前停止自动释放循环 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
     }
@@ -190,7 +189,6 @@ export class RuneStrike extends BaseAutoSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-        void castResult;
         await this.castSingleCycle(skillSource);
     }
 
@@ -332,8 +330,6 @@ export class RuneStrike extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         searchRange: number,
     ) {
-        void skillSource;
-        void attributeStats;
         if (searchRange <= 0) {
             return 0;
         }
@@ -452,7 +448,6 @@ export class RuneStrike extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         projectileHitRadius: number,
     ) {
-        void skillSource;
         const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
         return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
     }

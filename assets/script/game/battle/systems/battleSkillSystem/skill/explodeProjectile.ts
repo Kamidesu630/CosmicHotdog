@@ -123,7 +123,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     /** 读取主动技能瞄准器尺寸 */
     public getManualIndicatorSize(skillLevel: number) {
-        void skillLevel;
         const indicatorSize: BattleManualSkillIndicatorSize = {
             length: this.configFlyDistance,
             width: this.configTouchHitRadius * 2,
@@ -155,8 +154,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         projectileIndex: number,
         waveIndex: number,
     ) {
-        void projectileIndex;
-        void waveIndex;
         if (castResult.castDirection.lengthSqr() <= 0) {
             throw new Error(`[ExplodeProjectile] 爆炸投射物缺少有效方向: skillId=${skillSource.skillId}`);
         }
@@ -268,7 +265,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     /** 构建最终沿途命中判定半径 */
     private buildTouchHitRadius(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        void skillSource;
         const touchHitRadius = this.configTouchHitRadius;
         if (touchHitRadius <= 0) {
             throw new Error(`[ExplodeProjectile] 沿途命中判定半径必须大于0: radius=${touchHitRadius}`);
@@ -278,7 +274,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     /** 构建最终爆炸半径 */
     private buildExplosionRadius(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        void skillSource;
         const explosionRadius = this.configExplosionRadius;
         if (explosionRadius <= 0) {
             throw new Error(`[ExplodeProjectile] 爆炸半径必须大于0: radius=${explosionRadius}`);

@@ -179,7 +179,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
 
     /** 注销时停止自动循环 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
+
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
     }
@@ -204,7 +204,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-        void castResult;
+
         this._pendingImmediateRecast = false;
 
         /** 环绕剑表现预制体 */

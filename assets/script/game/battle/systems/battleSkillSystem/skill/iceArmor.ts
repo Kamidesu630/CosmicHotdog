@@ -282,9 +282,6 @@ export class IceArmor extends BaseAutoSkillConfig {
         casterNode: Node | null,
         isCritical: boolean,
     ) {
-        void damage;
-        void casterNode;
-        void isCritical;
         if (!this._isShieldActive) {
             return false;
         }

@@ -134,7 +134,6 @@ export class RingSkillIndicator extends BaseWindow {
 
     /** 同步刷新指示器 */
     public refreshIndicator(anchorWorldPosition: Vec3, direction: Vec3, progress?: number) {
-        void direction;
         this.setAnchorWorldPosition(anchorWorldPosition);
         if (progress !== undefined) {
             this.setProgress(progress);

@@ -141,7 +141,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
 
     /** 技能来源注销前停止自动循环 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
+
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
     }
@@ -339,7 +339,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
 
     /** 构建最终命中宽度 */
     private buildHitWidth(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        void skillSource;
+
         const hitWidth = this.configHitWidth;
         if (hitWidth <= 0) {
             throw new Error(`[TrainCharge] 碰撞宽度必须大于0: hitWidth=${hitWidth}`);

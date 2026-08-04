@@ -206,7 +206,6 @@ export class FireBow extends BaseAutoSkillConfig {
 
     /** 技能来源注销前停止自动释放循环并清理火圈 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this.recycleAllDotArea();
@@ -242,7 +241,6 @@ export class FireBow extends BaseAutoSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-        void castResult;
         await this.castSingleCycle(skillSource);
     }
 
@@ -587,8 +585,6 @@ export class FireBow extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         searchRange: number,
     ) {
-        void skillSource;
-        void attributeStats;
         if (searchRange <= 0) {
             return 0;
         }
@@ -687,7 +683,6 @@ export class FireBow extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         projectileHitRadius: number,
     ) {
-        void skillSource;
         const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
         return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
     }
@@ -698,7 +693,6 @@ export class FireBow extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         dotRadius: number,
     ) {
-        void skillSource;
         const baseDotRadius = this.buildDotRadius(dotRadius);
         return attributeStats.buildSkillRangeValue(baseDotRadius, this.buildAttributeSkillPreview());
     }
@@ -709,7 +703,6 @@ export class FireBow extends BaseAutoSkillConfig {
         attributeStats: BattleAttributeStats,
         dotDuration: number,
     ) {
-        void skillSource;
         const baseDotDuration = this.buildDotDuration(dotDuration);
         return attributeStats.buildSkillDurationValue(this.buildAttributeSkillPreview(), baseDotDuration);
     }

@@ -137,7 +137,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
 
     /** 注销时停止自动循环 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
+
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this.clearActiveLightningEffectNodeList();

@@ -159,7 +159,6 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
 
     /** 外部主动触发时只发射单波 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        void castResult;
         await this.castSingleWave(skillSource);
     }
 

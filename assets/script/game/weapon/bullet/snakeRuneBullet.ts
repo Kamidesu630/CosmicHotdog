@@ -200,7 +200,7 @@ export class SnakeRuneBullet extends bulletBase {
 
     /** 执行一次分帧蛇形轨迹命中检测 */
     public processFrameTask(deltaTime: number) {
-        void deltaTime;
+
         if (this._isPaused || !this._isFlying || this._isEnding) {
             return;
         }

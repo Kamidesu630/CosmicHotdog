@@ -59,7 +59,7 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
 
     /** 读取当前主动技能的瞄准器尺寸 */
     public getManualIndicatorSize(skillLevel: number) {
-        void skillLevel;
+
         const indicatorSize: BattleManualSkillIndicatorSize = {
             length: this.configIndicatorRectLength,
             width: this.configIndicatorRectWidth,

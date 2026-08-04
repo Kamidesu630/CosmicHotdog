@@ -119,8 +119,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
         projectileIndex: number,
         waveIndex: number,
     ) {
-        void projectileIndex;
-        void waveIndex;
+
+
         if (castResult.castDirection.lengthSqr() <= 0) {
             throw new Error(`[PierceProjectile] 穿透投射物缺少有效方向: skillId=${skillSource.skillId}`);
         }
@@ -219,7 +219,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
 
     /** 构建最终矩形命中长度 */
     private buildHitLength(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        void skillSource;
+
         const hitLength = this.configHitLength;
         if (hitLength <= 0) {
             throw new Error(`[PierceProjectile] 碰撞长度必须大于0: hitLength=${hitLength}`);
@@ -229,7 +229,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
 
     /** 构建最终矩形命中宽度 */
     private buildHitWidth(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        void skillSource;
+
         const hitWidth = this.configHitWidth;
         if (hitWidth <= 0) {
             throw new Error(`[PierceProjectile] 碰撞宽度必须大于0: hitWidth=${hitWidth}`);

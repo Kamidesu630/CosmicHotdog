@@ -215,7 +215,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
 
     /** 读取主动技能瞄准器尺寸 */
     public getManualIndicatorSize(skillLevel: number) {
-        void skillLevel;
         const indicatorLength = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
         const indicatorWidth = this.buildIndicatorWidth(indicatorLength, this.buildSpreadAngle(this.configSpreadAngle));
         const indicatorSize: BattleManualSkillIndicatorSize = {
@@ -729,7 +728,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         attributeStats: BattleAttributeStats,
         projectileFlyDistance: number,
     ) {
-        void skillSource;
         const baseProjectileFlyDistance = this.buildProjectileFlyDistance(projectileFlyDistance);
         const finalProjectileFlyDistance = attributeStats.buildSkillRangeValue(baseProjectileFlyDistance, this.buildAttributeSkillPreview());
         if (finalProjectileFlyDistance <= 0) {
@@ -744,7 +742,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         attributeStats: BattleAttributeStats,
         projectileHitRadius: number,
     ) {
-        void skillSource;
         const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
         const finalProjectileHitRadius = attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
         if (finalProjectileHitRadius <= 0) {

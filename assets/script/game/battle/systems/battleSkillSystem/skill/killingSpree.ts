@@ -89,7 +89,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
 
     /** 技能注册时清空累计状态 */
     public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
+
         this._accumulatedKillCount = 0;
         this.ensureCastEffectPoolRegistered();
         return Promise.resolve();
@@ -97,7 +97,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
 
     /** 技能卸载时清空累计状态 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        void skillSource;
+
         this._accumulatedKillCount = 0;
         this.recycleAllActiveCastEffects();
     }

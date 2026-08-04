@@ -1012,9 +1012,6 @@ export class HeroStats extends BattleAttributeStats {
         casterNode: Node | null,
         isCritical: boolean,
     ) {
-        void damage;
-        void casterNode;
-        void isCritical;
         return this.isReviveInvincibleActive();
     }
 }

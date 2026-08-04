@@ -195,7 +195,7 @@ export class BoomerangBullet extends bulletBase {
 
     /** 执行一次分帧累计线段命中检测 */
     public processFrameTask(deltaTime: number) {
-        void deltaTime;
+
         if (this._isPaused || !this._isFlying || this._isEnding) {
             return;
         }

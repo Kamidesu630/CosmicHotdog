@@ -174,7 +174,7 @@ export class BattleSkillSystem extends BaseWindow {
 
         const skillSource = this.buildSkillSourceRuntime(record);
         if (skillConfig.onSkillSourceRegistered) {
-            void skillConfig.onSkillSourceRegistered(skillSource);
+            skillConfig.onSkillSourceRegistered(skillSource);
         }
     }
 
@@ -252,7 +252,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (casterNode === app.combatData.heroData.node) {
             app.taskSystem.recordTaskProgressByAdd('heroSkillCast', 'all', 1);
         }
-        void record.skillConfig.cast(skillSource, castResult);
+        record.skillConfig.cast(skillSource, castResult);
     }
 
     /** 手动技能冷却进度 */
@@ -330,7 +330,7 @@ export class BattleSkillSystem extends BaseWindow {
                 continue;
             }
             if (record.skillConfig.onKillEnemy) {
-                void record.skillConfig.onKillEnemy(this.buildSkillSourceRuntime(record), 1);
+                record.skillConfig.onKillEnemy(this.buildSkillSourceRuntime(record), 1);
             }
         }
     }
