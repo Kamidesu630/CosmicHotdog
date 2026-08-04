@@ -4,6 +4,8 @@ import { BattleCommon } from "../game/battle/ui/battleCommon/battleCommon";
 import { EntrySelectWindow } from "../game/battle/ui/EntrySelect/entrySelectWindow";
 import { JoystickFollow } from "../game/battle/ui/joystickFollow";
 import { BattlePrepWindow } from "../game/window/battlePrepWindow";
+import { EntryRewardWindow } from "../game/window/entryRewardWindow";
+import { GetItemWindow } from "../game/window/getItemWindow";
 import { GmWindow } from "../game/window/gmWindow";
 import { HeroWindow } from "../game/window/heroWindow";
 import { OverWindow } from "../game/window/overWindow";
@@ -186,6 +188,24 @@ export class WindowConfig {
             prefabPath:"prefab/window/gmWindow",
             bundleName:"battleCommon",
             script:GmWindow,
+            isPopUpAnim:true,
+        })
+
+        // 物品奖励界面
+        this.addConfig({
+            eventName:AppEventType.GAME_GET_ITEM_WINDOW,
+            prefabPath:"prefab/window/getItemWindow",
+            bundleName:"getItemWindow",
+            script:GetItemWindow,
+            isPopUpAnim:true,
+        })
+
+        // 每日奖励界面
+        this.addConfig({
+            eventName:AppEventType.GAME_ENTRY_REWARD_WINDOW,
+            prefabPath:"prefab/window/entryRewardWindow",
+            bundleName:"entryRewardWindow",
+            script:EntryRewardWindow,
             isPopUpAnim:true,
         })
     }
