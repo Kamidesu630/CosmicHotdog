@@ -336,8 +336,7 @@ export class EntrySelectWindow extends BaseWindow {
             if (colorAffixRuntime === null) {
                 throw new Error(`[EntrySelectWindow] 彩词条候选不存在: candidateIndex=${safeCandidateIndex}`);
             }
-            app.combatData.colorAffixId = colorAffixRuntime.affixId;
-            this.getHeroStats().applyColorAffix(colorAffixRuntime);
+            this.tryApplyColorAffixReward(colorAffixRuntime);
             this.hidePopUpWindowAnimation();
             return;
         }
@@ -660,10 +659,7 @@ export class EntrySelectWindow extends BaseWindow {
                 if (colorAffixRuntime === null) {
                     throw new Error(`[EntrySelectWindow] 混合彩词条候选不存在: candidateIndex=${i}`);
                 }
-                if (app.combatData.colorAffixId <= 0) {
-                    app.combatData.colorAffixId = colorAffixRuntime.affixId;
-                    heroStats.applyColorAffix(colorAffixRuntime);
-                }
+                this.tryApplyColorAffixReward(colorAffixRuntime);
                 continue;
             }
 
@@ -673,6 +669,16 @@ export class EntrySelectWindow extends BaseWindow {
         if (hasWeaponReward) {
             this.getHeroController().refreshHeroSkillBySources();
         }
+    }
+
+    /** 尝试应用本局唯一的彩词条奖励 */
+    private tryApplyColorAffixReward(colorAffixRuntime: ColorAffixRuntime) {
+        if (app.combatData.colorAffixId !== 0) {
+            return false;
+        }
+        app.combatData.colorAffixId = colorAffixRuntime.affixId;
+        this.getHeroStats().applyColorAffix(colorAffixRuntime);
+        return true;
     }
 
     /** 解析武器词条展示预制体路径 */

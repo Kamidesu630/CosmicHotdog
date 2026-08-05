@@ -23,10 +23,13 @@ export class EntrySelectCandidateService {
             if (this.hasAnyStatsCandidate(heroStats)) {
                 return true;
             }
-            return this.hasAnyWeaponCandidate(heroStats);
+            if (this.hasAnyWeaponCandidate(heroStats)) {
+                return true;
+            }
+            return this.canSelectColorAffixInMixedPool();
         }
         if (mode === entryWindowModel.colorAffix) {
-            return app.combatData.colorAffixId <= 0 && app.colorAffixRuntimeData.runtimeList.length > 0;
+            return app.combatData.colorAffixId === 0 && app.colorAffixRuntimeData.runtimeList.length > 0;
         }
         throw new Error(`[EntrySelectWindow] 未支持的窗口模式: mode=${mode}`);
     }
@@ -78,7 +81,7 @@ export class EntrySelectCandidateService {
             });
         }
 
-        if (app.combatData.colorAffixId <= 0 && app.combatData.enemySpawnSystems.isColorAffixAvailable) {
+        if (this.canSelectColorAffixInMixedPool()) {
             const colorAffixRuntimeList = app.colorAffixRuntimeData.runtimeList;
             for (let i = 0; i < colorAffixRuntimeList.length; i++) {
                 const colorAffixRuntime = colorAffixRuntimeList[i];
@@ -125,7 +128,7 @@ export class EntrySelectCandidateService {
 
     /** 构建彩词条专用候选列表 */
     public static buildColorAffixCandidateList(selectCount: number) {
-        if (app.combatData.colorAffixId > 0) {
+        if (app.combatData.colorAffixId !== 0) {
             throw new Error('[EntrySelectWindow] 本局已经获得彩词条');
         }
         const remainCandidateList: MixedEntryCandidate[] = [];
@@ -486,6 +489,11 @@ export class EntrySelectCandidateService {
             return true;
         }
         return false;
+    }
+
+    /** 判断彩词条能否加入常规混合词条池 */
+    private static canSelectColorAffixInMixedPool() {
+        return app.combatData.colorAffixId === 0 && app.combatData.enemySpawnSystems.isColorAffixAvailable;
     }
 
     /** 计算属性候选池总权重 */
