@@ -115,13 +115,6 @@ export class EntrySelectCandidateService {
             const selectedCandidate = remainCandidateList[selectedIndex];
             selectedCandidateList.push(selectedCandidate);
             remainCandidateList.splice(selectedIndex, 1);
-            if (selectedCandidate.type === MixedEntryCandidateType.colorAffix) {
-                for (let j = remainCandidateList.length - 1; j >= 0; j--) {
-                    if (remainCandidateList[j].type === MixedEntryCandidateType.colorAffix) {
-                        remainCandidateList.splice(j, 1);
-                    }
-                }
-            }
         }
         return selectedCandidateList;
     }

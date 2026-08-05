@@ -3,7 +3,6 @@ import { JSB } from 'cc/env';
 import app from './app';
 import { BaseSceneBoot } from './framework/base/baseSceneBoot';
 import { AudioMgr } from './framework/manager/audioMgr';
-import { ObjectPoolManager } from './framework/manager/objectPoolManager';
 import { GameView } from './game/gameView';
 const { ccclass, property } = _decorator;
 
