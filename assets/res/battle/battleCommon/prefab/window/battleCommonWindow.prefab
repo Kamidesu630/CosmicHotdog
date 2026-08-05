@@ -4068,7 +4068,7 @@
         "__id__": 190
       }
     ],
-    "_active": false,
+    "_active": true,
     "_components": [
       {
         "__id__": 196
@@ -4624,7 +4624,7 @@
       "__id__": 176
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 204
@@ -4774,7 +4774,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -108.868,
+      "x": -466,
       "y": 0,
       "z": 0
     },
