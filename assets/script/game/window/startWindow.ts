@@ -71,10 +71,10 @@ export class StartWindow extends BaseWindow {
     public addListener(data?:any){
         this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
-        this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow);
-        this.bindClickEvent(this.views['task'], this.openTaskWindow);
-        this.bindClickEvent(this.views['hero'], this.openHeroWindow);
-        this.bindClickEvent(this.views['gift'], this.openRewardWindow);
+        this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
+        this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
+        this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
+        this.bindClickEvent(this.views['gift'], this.openRewardWindow,true);
         this.bindClickEvent(this.views['but_cache'], this.clearCacheAndRestartGame, true);
         this.bindClickEvent(this.views['but_chat'], this.unlockAllMapLevels, true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);

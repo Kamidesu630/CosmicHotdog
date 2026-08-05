@@ -24,7 +24,7 @@ export class ShowNumber extends BaseWindow {
     private _normalOutlineColor: Color = new Color(0, 0, 0, 255);
 
     /** 暴击伤害描边颜色 */
-    private _criticalOutlineColor: Color = new Color(255, 255, 255, 255);
+    private _criticalOutlineColor: Color = new Color(0, 0, 0, 255);
 
     /** 普通伤害字体大小 */
     private _normalFontSize: number = 40;
