@@ -383,7 +383,7 @@ export class EntrySelectWindow extends BaseWindow {
         this.bindClickEvent(entryNode, () => {
             this.selectStatsEntryCandidate(candidateIndex);
         });
-        await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
+        await this.fillStatsEntryNode(entryNode.getChildByName('content'), statsEntryCandidate);
     }
 
     /** 动态加载武器词条 */
@@ -400,7 +400,7 @@ export class EntrySelectWindow extends BaseWindow {
         this.bindClickEvent(entryNode, () => {
             this.selectWeaponEntryCandidate(candidateIndex);
         });
-        await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
+        await this.fillWeaponEntryNode(entryNode.getChildByName('content'), weaponEntryCandidate);
     }
 
     /** 动态加载混合词条 */
@@ -420,7 +420,7 @@ export class EntrySelectWindow extends BaseWindow {
             this.bindClickEvent(entryNode, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
+            await this.fillStatsEntryNode(entryNode.getChildByName('content'), statsEntryCandidate);
             return;
         }
 
@@ -443,7 +443,7 @@ export class EntrySelectWindow extends BaseWindow {
             this.bindClickEvent(entryNode, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
+            await this.fillWeaponEntryNode(entryNode.getChildByName('content'), weaponEntryCandidate);
             return;
         }
 
