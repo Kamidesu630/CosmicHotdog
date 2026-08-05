@@ -18,6 +18,8 @@ const ORBIT_SWORD_ROTATE_SPEED = 360;
 const ORBIT_SWORD_SCALE_IN_DURATION = 0.25;
 /** 环绕剑命中胶囊总宽度 */
 const ORBIT_SWORD_HIT_WIDTH = 10;
+/** 环绕剑两次命中检查间隔角度 */
+const ORBIT_SWORD_HIT_CHECK_ANGLE_STEP = 12;
 /** 剑身图片高度额外长度 */
 const ORBIT_SWORD_IMAGE_HEIGHT_OFFSET = 0;
 
@@ -28,11 +30,11 @@ interface OrbitSwordInstance {
     swordNode: Node;
     /** 剑身图片节点 */
     imageNode: Node;
-    /** 上一帧命中线段起点世界坐标 */
+    /** 上一轮命中检查线段起点世界坐标 */
     previousHitSegmentStartWorldPosition: Vec3;
-    /** 上一帧命中线段终点世界坐标 */
+    /** 上一轮命中检查线段终点世界坐标 */
     previousHitSegmentEndWorldPosition: Vec3;
-    /** 是否已经记录上一帧命中线段 */
+    /** 是否已经记录上一轮命中检查线段 */
     hasPreviousHitSegment: boolean;
     /** 当前是否已经出场 */
     isSpawned: boolean;
@@ -40,6 +42,8 @@ interface OrbitSwordInstance {
     hitUnitIdSet: Set<number>;
     /** 自本圈开始后累计旋转角度 */
     rotationDegreeSinceHitReset: number;
+    /** 自上次命中检查后累计旋转角度 */
+    rotationDegreeSinceHitCheck: number;
 }
 
 /** 旋风切割技能脚本执行器 */
@@ -415,6 +419,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
                 isSpawned: false,
                 hitUnitIdSet: new Set(),
                 rotationDegreeSinceHitReset: 0,
+                rotationDegreeSinceHitCheck: 0,
             });
         }
         return swordInstanceList;
@@ -477,6 +482,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
             }
 
             this.updateSwordHitCycle(swordInstance, deltaSeconds);
+            swordInstance.rotationDegreeSinceHitCheck += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
             swordInstance.swordNode.getWorldPosition(this._swordWorldPosition);
             this._swordHitEndLocalPosition.set(0, hitDiameter, 0);
             Vec3.transformMat4(
@@ -484,6 +490,17 @@ export class OrbitSword extends BaseAutoSkillConfig {
                 this._swordHitEndLocalPosition,
                 swordInstance.swordNode.worldMatrix,
             );
+            if (!swordInstance.hasPreviousHitSegment) {
+                swordInstance.previousHitSegmentStartWorldPosition.set(this._swordWorldPosition);
+                swordInstance.previousHitSegmentEndWorldPosition.set(this._swordHitEndWorldPosition);
+                swordInstance.hasPreviousHitSegment = true;
+                swordInstance.rotationDegreeSinceHitCheck = 0;
+                continue;
+            }
+            if (swordInstance.rotationDegreeSinceHitCheck < ORBIT_SWORD_HIT_CHECK_ANGLE_STEP) {
+                continue;
+            }
+            swordInstance.rotationDegreeSinceHitCheck %= ORBIT_SWORD_HIT_CHECK_ANGLE_STEP;
             /** 当前命中胶囊内的目标列表 */
             const targetRuntimeList = this.findEnemyListInSwordSweepCapsule(
                 skillSource.campId,
@@ -571,7 +588,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         return targetRuntimeList;
     }
 
-    /** 计算覆盖当前与上一帧命中线段的候选范围半径 */
+    /** 计算覆盖当前与上一轮命中检查线段的候选范围半径 */
     private buildSwordHitQueryRadius(
         segmentStartWorldPosition: Vec3,
         segmentEndWorldPosition: Vec3,
