@@ -16,6 +16,8 @@ interface WeaponOptionRow {
     weight: number[];
     /** 关联技能编号 */
     skillId: number;
+    /** 是否默认解锁 */
+    defaultUnlocked: boolean;
 }
 
 /** 武器进化原始配置 */
@@ -66,6 +68,8 @@ export interface WeaponEntryRuntime {
     skillId: number;
     /** 是否进化词条 */
     isAdvance: boolean;
+    /** 是否默认解锁 */
+    defaultUnlocked: boolean;
     /** 来源武器词条编号 */
     sourceWeaponEntryId: number;
     /** 来源武器技能编号 */
@@ -265,6 +269,12 @@ export class WeaponEntryRuntimeData {
             }
 
             const entryKey = this.parseRequiredString(optionRow.entryKey, 'weaponOptionData', optionRowKey, 'entryKey');
+            /** 是否进化词条 */
+            const isAdvance = this.isAdvanceWeaponRow(optionRow);
+            /** 是否默认解锁 */
+            const defaultUnlocked = isAdvance
+                ? false
+                : this.parseRequiredBoolean(optionRow.defaultUnlocked, 'weaponOptionData', optionRowKey, 'defaultUnlocked');
             const levelMap: Map<number, WeaponEntryLevelRuntime> = new Map();
             for (let j = 0; j < weaponEntryLevelRuntimeList.length; j++) {
                 const weaponEntryLevelRuntime = weaponEntryLevelRuntimeList[j];
@@ -280,6 +290,7 @@ export class WeaponEntryRuntimeData {
                 maxLevel: maxLevel,
                 skillId: firstLevelRuntime.skillId,
                 isAdvance: firstLevelRuntime.isAdvance,
+                defaultUnlocked: defaultUnlocked,
                 sourceWeaponEntryId: firstLevelRuntime.sourceWeaponEntryId,
                 sourceWeaponSkillId: firstLevelRuntime.sourceWeaponSkillId,
                 requiredOptionIds: firstLevelRuntime.requiredOptionIds.slice(),
@@ -308,6 +319,14 @@ export class WeaponEntryRuntimeData {
     /** 判断当前配置行是否为进化武器 */
     private isAdvanceWeaponRow(optionRow: WeaponOptionRow | WeaponAdvanceRow): optionRow is WeaponAdvanceRow {
         return Object.prototype.hasOwnProperty.call(optionRow, 'sourceWeaponId');
+    }
+
+    /** 解析必填布尔字段 */
+    private parseRequiredBoolean(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        if (typeof rawValue !== 'boolean') {
+            throw new Error(`[WeaponEntryRuntimeData] 配置字段必须是布尔值: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        return rawValue;
     }
 
     /** 读取武器词条配置排序值 */

@@ -28,7 +28,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "102": {
     "name": "护甲",
@@ -59,7 +60,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "103": {
     "name": "暴击率",
@@ -90,7 +92,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "104": {
     "name": "最大生命值",
@@ -121,7 +124,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "105": {
     "name": "移动速度",
@@ -152,7 +156,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "106": {
     "name": "技能范围",
@@ -183,7 +188,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "107": {
     "name": "持续时间",
@@ -214,7 +220,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "108": {
     "name": "冷却缩减",
@@ -245,7 +252,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "109": {
     "name": "弹道数量",
@@ -276,7 +284,8 @@
       4,
       5,
       6
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "110": {
     "name": "经验获取",
@@ -307,7 +316,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "111": {
     "name": "拾取范围",
@@ -338,7 +348,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "112": {
     "name": "金币加成",
@@ -369,7 +380,8 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "113": {
     "name": "自然生命恢复",
@@ -400,6 +412,7 @@
       40,
       50,
       60
-    ]
+    ],
+    "defaultUnlocked": true
   }
 }

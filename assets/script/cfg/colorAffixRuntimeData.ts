@@ -14,6 +14,8 @@ export interface ColorAffixRuntime {
     icon: string;
     /** 混池抽取权重 */
     weight: number;
+    /** 是否默认解锁 */
+    defaultUnlocked: boolean;
     /** 展示描述 */
     description: string;
     /** 效果键 */
@@ -62,6 +64,9 @@ export class ColorAffixRuntimeData {
             const runtime = table[String(affixId)];
             if (!Number.isFinite(affixId) || affixId <= 0 || !runtime || runtime.paramList.length <= 0) {
                 throw new Error(`[ColorAffixRuntimeData] 彩词条配置非法: affixId=${affixId}`);
+            }
+            if (typeof runtime.defaultUnlocked !== 'boolean') {
+                throw new Error(`[ColorAffixRuntimeData] 彩词条默认解锁字段非法: affixId=${affixId}, defaultUnlocked=${runtime.defaultUnlocked}`);
             }
             runtime.affixId = affixId;
             this._runtimeList.push(runtime);

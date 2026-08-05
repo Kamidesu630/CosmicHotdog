@@ -489,17 +489,30 @@ export class EntrySelectCandidateService {
     private static canSelectColorAffixInMixedPool() {
         return app.combatData.colorAffixId === 0
             && app.combatData.enemySpawnSystems.isColorAffixAvailable
-            && app.userModel.unlockedColorAffixIdList.length > 0;
+            && this.buildUnlockedColorAffixRuntimeList().length > 0;
     }
 
-    /** 构建当前玩家已解锁的彩词条运行时列表 */
+    /** 构建当前玩家可用的彩词条运行时列表 */
     private static buildUnlockedColorAffixRuntimeList() {
+        /** 全部彩词条运行时列表 */
+        const allColorAffixRuntimeList = app.colorAffixRuntimeData.runtimeList;
         /** 已解锁彩词条编号列表 */
         const unlockedColorAffixIdList = app.userModel.unlockedColorAffixIdList;
         /** 已加入彩词条编号集合 */
         const addedColorAffixIdSet: Set<number> = new Set();
-        /** 已解锁彩词条运行时列表 */
+        /** 可用彩词条运行时列表 */
         const colorAffixRuntimeList: ColorAffixRuntime[] = [];
+
+        for (let i = 0; i < allColorAffixRuntimeList.length; i++) {
+            /** 当前彩词条运行时 */
+            const colorAffixRuntime = allColorAffixRuntimeList[i];
+            if (!colorAffixRuntime.defaultUnlocked) {
+                continue;
+            }
+            addedColorAffixIdSet.add(colorAffixRuntime.affixId);
+            colorAffixRuntimeList.push(colorAffixRuntime);
+        }
+
         for (let i = 0; i < unlockedColorAffixIdList.length; i++) {
             /** 当前彩词条编号 */
             const affixId = unlockedColorAffixIdList[i] | 0;

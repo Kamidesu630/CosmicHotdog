@@ -170,7 +170,7 @@ export class HeroDataSystem {
     /** 获取当前可用属性词条池编号列表 */
     public getAvailableEntryIdList() {
         return this.buildMergedEntryIdList(
-            app.battleRuleConfig.getDefaultAvailableEntryIdList(),
+            this.getDefaultAvailableEntryIdList(),
             this._userModel.unlockedExtraEntryIdList,
         );
     }
@@ -193,7 +193,7 @@ export class HeroDataSystem {
     /** 获取当前可用武器词条池编号列表 */
     public getAvailableWeaponEntryIdList() {
         return this.buildMergedEntryIdList(
-            app.battleRuleConfig.getDefaultAvailableWeaponEntryIdList(),
+            this.getDefaultAvailableWeaponEntryIdList(),
             this._userModel.unlockedExtraWeaponEntryIdList,
         );
     }
@@ -203,7 +203,7 @@ export class HeroDataSystem {
         /** 安全词条编号 */
         const safeEntryId = entryId | 0;
         /** 默认属性词条池 */
-        const defaultEntryIdList = app.battleRuleConfig.getDefaultAvailableEntryIdList();
+        const defaultEntryIdList = this.getDefaultAvailableEntryIdList();
         for (let i = 0; i < defaultEntryIdList.length; i++) {
             if (defaultEntryIdList[i] !== safeEntryId) {
                 continue;
@@ -228,7 +228,7 @@ export class HeroDataSystem {
         /** 安全武器词条编号 */
         const safeEntryId = entryId | 0;
         /** 默认武器词条池 */
-        const defaultWeaponEntryIdList = app.battleRuleConfig.getDefaultAvailableWeaponEntryIdList();
+        const defaultWeaponEntryIdList = this.getDefaultAvailableWeaponEntryIdList();
         for (let i = 0; i < defaultWeaponEntryIdList.length; i++) {
             if (defaultWeaponEntryIdList[i] !== safeEntryId) {
                 continue;
@@ -245,6 +245,40 @@ export class HeroDataSystem {
         }
         unlockedExtraWeaponEntryIdList.push(safeEntryId);
         this._userModel.unlockedExtraWeaponEntryIdList = unlockedExtraWeaponEntryIdList;
+    }
+
+    /** 获取配置中默认解锁的属性词条编号列表 */
+    private getDefaultAvailableEntryIdList() {
+        /** 全部属性词条运行时列表 */
+        const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
+        /** 默认属性词条编号列表 */
+        const defaultEntryIdList: number[] = [];
+        for (let i = 0; i < entryRuntimeList.length; i++) {
+            /** 当前属性词条运行时 */
+            const entryRuntime = entryRuntimeList[i];
+            if (!entryRuntime.defaultUnlocked) {
+                continue;
+            }
+            defaultEntryIdList.push(entryRuntime.entryId);
+        }
+        return defaultEntryIdList;
+    }
+
+    /** 获取配置中默认解锁的基础武器词条编号列表 */
+    private getDefaultAvailableWeaponEntryIdList() {
+        /** 全部武器词条运行时列表 */
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        /** 默认基础武器词条编号列表 */
+        const defaultWeaponEntryIdList: number[] = [];
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            /** 当前武器词条运行时 */
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            if (!weaponEntryRuntime.defaultUnlocked) {
+                continue;
+            }
+            defaultWeaponEntryIdList.push(weaponEntryRuntime.entryId);
+        }
+        return defaultWeaponEntryIdList;
     }
 
     /** 构建默认池与额外解锁池合并后的去重结果 */

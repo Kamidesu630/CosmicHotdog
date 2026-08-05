@@ -10,7 +10,8 @@
     "paramList": [
       40,
       -30
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "202": {
     "name": "博徒之潮",
@@ -24,7 +25,8 @@
       15,
       -50,
       150
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "203": {
     "name": "酒神因子",
@@ -37,7 +39,8 @@
     "paramList": [
       20,
       -60
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "204": {
     "name": "抵近射击",
@@ -50,7 +53,8 @@
     "paramList": [
       100,
       20
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "205": {
     "name": "囤积虫",
@@ -62,7 +66,8 @@
     "effectKey": "hoarderBug",
     "paramList": [
       1
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "206": {
     "name": "长跑冠军",
@@ -75,7 +80,8 @@
     "paramList": [
       -10,
       3
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "207": {
     "name": "轻灵之靴",
@@ -88,7 +94,8 @@
     "paramList": [
       2,
       1
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "208": {
     "name": "收集者",
@@ -101,7 +108,8 @@
     "paramList": [
       3,
       10
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "209": {
     "name": "体积干扰",
@@ -116,7 +124,8 @@
       -20,
       60,
       15
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "210": {
     "name": "踢踏舞",
@@ -131,7 +140,8 @@
       -20,
       20,
       36
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "211": {
     "name": "素食主义",
@@ -144,7 +154,8 @@
     "paramList": [
       5,
       1
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "212": {
     "name": "长距离",
@@ -157,7 +168,8 @@
     "paramList": [
       200,
       20
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "213": {
     "name": "终极加速",
@@ -169,7 +181,8 @@
     "effectKey": "ultimateAcceleration",
     "paramList": [
       100
-    ]
+    ],
+    "defaultUnlocked": true
   },
   "214": {
     "name": "重型打手",
@@ -182,6 +195,7 @@
     "paramList": [
       50,
       -30
-    ]
+    ],
+    "defaultUnlocked": true
   }
 }

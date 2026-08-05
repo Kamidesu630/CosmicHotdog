@@ -19,6 +19,8 @@ interface OptionRow extends DataConfigRow {
     effectId: number;
     /** 各等级效果数值列表 */
     value: number[];
+    /** 是否默认解锁 */
+    defaultUnlocked: boolean;
 }
 
 /** 词条等级运行时数据 */
@@ -51,6 +53,8 @@ export interface EntryRuntime {
     key: string;
     /** 词条名称 */
     name: string;
+    /** 是否默认解锁 */
+    defaultUnlocked: boolean;
     /** 最大等级 */
     maxLevel: number;
     /** 等级配置列表 */
@@ -297,6 +301,8 @@ export class EntryRuntimeData {
 
             /** 词条稳定键 */
             const entryKey = this.parseRequiredString(optionRow.entryKey, 'optionData', optionRowKey, 'entryKey');
+            /** 是否默认解锁 */
+            const defaultUnlocked = this.parseRequiredBoolean(optionRow.defaultUnlocked, 'optionData', optionRowKey, 'defaultUnlocked');
             /** 词条等级索引 */
             const levelMap: Map<number, EntryLevelRuntime> = new Map();
             for (let j = 0; j < entryLevelRuntimeList.length; j++) {
@@ -313,6 +319,7 @@ export class EntryRuntimeData {
                 entryId: entryId,
                 key: entryKey,
                 name: firstLevelRuntime.name,
+                defaultUnlocked: defaultUnlocked,
                 maxLevel: maxLevel,
                 levelList: entryLevelRuntimeList,
                 levelMap: levelMap,
@@ -334,6 +341,14 @@ export class EntryRuntimeData {
                 `[EntryRuntimeData] 配置数组长度不一致: table=optionData, row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`,
             );
         }
+    }
+
+    /** 解析必填布尔字段 */
+    private parseRequiredBoolean(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        if (typeof rawValue !== 'boolean') {
+            throw new Error(`[EntryRuntimeData] 配置字段必须是布尔值: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        return rawValue;
     }
 
     /** 解析必填数字数组字段 */
