@@ -20,7 +20,7 @@ repeat: none
   index: -1
 3
   rotate: true
-  xy: 95, 7
+  xy: 81, 3
   size: 26, 31
   orig: 26, 31
   offset: 0, 0
@@ -31,4 +31,11 @@ repeat: none
   size: 39, 48
   orig: 39, 49
   offset: 0, 1
+  index: -1
+yy
+  rotate: false
+  xy: 2, 8
+  size: 77, 21
+  orig: 100, 29
+  offset: 11, 4
   index: -1

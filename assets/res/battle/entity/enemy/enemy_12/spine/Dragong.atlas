@@ -60,3 +60,10 @@ repeat: none
   orig: 73, 81
   offset: 0, 0
   index: -1
+yy
+  rotate: false
+  xy: 58, 16
+  size: 77, 21
+  orig: 100, 29
+  offset: 11, 4
+  index: -1

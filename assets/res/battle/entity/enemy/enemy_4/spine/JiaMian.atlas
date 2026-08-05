@@ -1,48 +1,55 @@
 
 JiaMian.png
-size: 211,211
+size: 222,222
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
 1
   rotate: false
-  xy: 2, 14
+  xy: 2, 25
   size: 97, 195
   orig: 102, 195
   offset: 5, 0
   index: -1
 2
   rotate: false
-  xy: 101, 132
+  xy: 101, 143
   size: 59, 77
   orig: 59, 77
   offset: 0, 0
   index: -1
 3
-  rotate: false
-  xy: 153, 50
+  rotate: true
+  xy: 101, 6
   size: 50, 80
   orig: 51, 80
   offset: 0, 0
   index: -1
 4
   rotate: false
-  xy: 101, 47
+  xy: 101, 58
   size: 50, 83
   orig: 50, 83
   offset: 0, 0
   index: -1
 5
-  rotate: true
-  xy: 101, 2
+  rotate: false
+  xy: 153, 65
   size: 43, 76
   orig: 43, 76
   offset: 0, 0
   index: -1
 6
   rotate: true
-  xy: 162, 137
+  xy: 162, 148
   size: 72, 46
   orig: 72, 46
   offset: 0, 0
+  index: -1
+yy
+  rotate: false
+  xy: 2, 2
+  size: 77, 21
+  orig: 100, 29
+  offset: 11, 4
   index: -1

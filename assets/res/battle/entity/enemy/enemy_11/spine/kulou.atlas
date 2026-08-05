@@ -1,69 +1,76 @@
 
 kulou.png
-size: 148,148
+size: 160,160
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
 1
   rotate: false
-  xy: 2, 36
+  xy: 2, 48
   size: 42, 110
   orig: 42, 110
   offset: 0, 0
   index: -1
 2
-  rotate: false
-  xy: 46, 15
+  rotate: true
+  xy: 46, 126
   size: 32, 65
   orig: 32, 65
   offset: 0, 0
   index: -1
 3
-  rotate: false
-  xy: 97, 44
+  rotate: true
+  xy: 113, 126
   size: 32, 33
   orig: 32, 33
   offset: 0, 0
   index: -1
 4
-  rotate: false
-  xy: 46, 82
+  rotate: true
+  xy: 46, 72
   size: 52, 64
   orig: 52, 64
   offset: 0, 0
   index: -1
 5
-  rotate: false
-  xy: 100, 79
+  rotate: true
+  xy: 2, 2
   size: 44, 67
   orig: 44, 67
   offset: 0, 0
   index: -1
 6
-  rotate: true
-  xy: 80, 10
+  rotate: false
+  xy: 129, 83
   size: 24, 41
   orig: 24, 41
   offset: 0, 0
   index: -1
 7
   rotate: false
-  xy: 80, 36
+  xy: 112, 80
   size: 15, 44
   orig: 15, 44
   offset: 0, 0
   index: -1
 8
-  rotate: true
-  xy: 2, 10
+  rotate: false
+  xy: 125, 36
   size: 24, 42
   orig: 24, 76
   offset: 0, 34
   index: -1
 9
-  rotate: false
-  xy: 131, 43
+  rotate: true
+  xy: 71, 32
   size: 15, 34
   orig: 15, 34
   offset: 0, 0
+  index: -1
+yy
+  rotate: false
+  xy: 46, 49
+  size: 77, 21
+  orig: 100, 29
+  offset: 11, 4
   index: -1
