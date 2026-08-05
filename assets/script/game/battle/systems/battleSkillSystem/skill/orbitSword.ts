@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, instantiate, Node, Prefab, tween, Vec3 } from 'cc';
+import { _decorator, CCFloat, CCInteger, instantiate, Node, Prefab, tween, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
@@ -16,18 +16,30 @@ const ORBIT_SWORD_UPDATE_INTERVAL = 1 / 60;
 const ORBIT_SWORD_ROTATE_SPEED = 360;
 /** 环绕剑出场缩放时长 */
 const ORBIT_SWORD_SCALE_IN_DURATION = 0.25;
-/** 环绕剑命中判定半径 */
-const ORBIT_SWORD_HIT_RADIUS = 75;
+/** 环绕剑命中胶囊总宽度 */
+const ORBIT_SWORD_HIT_WIDTH = 10;
+/** 剑身图片高度额外长度 */
+const ORBIT_SWORD_IMAGE_HEIGHT_OFFSET = 0;
 
 interface OrbitSwordInstance {
     /** 单把剑根节点 */
     rootNode: Node;
     /** 真正带半径偏移的剑节点 */
     swordNode: Node;
+    /** 剑身图片节点 */
+    imageNode: Node;
+    /** 上一帧命中线段起点世界坐标 */
+    previousHitSegmentStartWorldPosition: Vec3;
+    /** 上一帧命中线段终点世界坐标 */
+    previousHitSegmentEndWorldPosition: Vec3;
+    /** 是否已经记录上一帧命中线段 */
+    hasPreviousHitSegment: boolean;
     /** 当前是否已经出场 */
     isSpawned: boolean;
-    /** 当前正在接触的目标编号集合 */
-    touchingUnitIdSet: Set<number>;
+    /** 当前一圈内已经命中的目标编号集合 */
+    hitUnitIdSet: Set<number>;
+    /** 自本圈开始后累计旋转角度 */
+    rotationDegreeSinceHitReset: number;
 }
 
 /** 旋风切割技能脚本执行器 */
@@ -98,18 +110,22 @@ export class OrbitSword extends BaseAutoSkillConfig {
     })
     public configDurationByLevel: number[] = [7, 8, 8, 9, 9];
 
-    /** 单次命中半径 */
+    /** 单次命中直径 */
     @property({
         type: CCFloat,
-        displayName: '命中半径',
-        tooltip: '单把飞剑接触敌人时的判定半径',
+        displayName: '命中直径',
+        tooltip: '单把飞剑沿自身正上方延伸的胶囊命中线段长度',
     })
-    public configHitRadius: number = 75;
-
-    /** 预制体缓存 */
+    public configHitDiameter: number = 75;
 
     /** 剑世界坐标缓存 */
     private _swordWorldPosition: Vec3 = new Vec3();
+
+    /** 剑命中线段终点世界坐标缓存 */
+    private _swordHitEndWorldPosition: Vec3 = new Vec3();
+
+    /** 剑命中线段终点本地坐标缓存 */
+    private _swordHitEndLocalPosition: Vec3 = new Vec3();
 
     /** 候选目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
@@ -195,7 +211,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
             hitEffectPrefab: this.configHitEffectPrefab,
             swordCountByLevel: this.configSwordCountByLevel.slice(),
             durationByLevel: this.configDurationByLevel.slice(),
-            hitRadius: this.configHitRadius,
+            hitDiameter: this.configHitDiameter,
         };
     }
 
@@ -265,11 +281,14 @@ export class OrbitSword extends BaseAutoSkillConfig {
             swordPrefab,
             swordCount,
         );
-        /** 基础半径 */
+        /** 固定环绕半径 */
         const baseOrbitRadius = swordInstanceList[0].swordNode.position.y;
-        /** 最终半径 */
-        const finalOrbitRadius = attributeStats.buildSkillRangeValue(baseOrbitRadius, skillSource.skillPreview);
-        this.applyOrbitRadius(swordInstanceList, finalOrbitRadius);
+        this.applyOrbitRadius(swordInstanceList, baseOrbitRadius);
+        /** 基础命中直径 */
+        const baseHitDiameter = this.configHitDiameter;
+        /** 最终命中直径 */
+        const hitDiameter = this.buildHitDiameter(skillSource, attributeStats, baseHitDiameter);
+        this.applySwordHitDiameter(swordInstanceList, hitDiameter);
 
         /** 相邻两把剑的基础夹角 */
         const angleStep = 360 / swordCount;
@@ -291,7 +310,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
                     return;
                 }
                 elapsedDuration += deltaSeconds;
-                if (this.hasSwordCountChanged(skillSource, swordCount)) {
+                if (this.hasSwordConfigChanged(skillSource, swordCount, hitDiameter)) {
                     this._pendingImmediateRecast = true;
                     return;
                 }
@@ -312,6 +331,8 @@ export class OrbitSword extends BaseAutoSkillConfig {
                     effectContext,
                     swordInstanceList,
                     isAdvancedSkill,
+                    hitDiameter,
+                    deltaSeconds,
                 );
             }
         } finally {
@@ -382,11 +403,18 @@ export class OrbitSword extends BaseAutoSkillConfig {
 
             /** 当前剑表现节点 */
             const swordNode = rootNode.getChildByName('sword') as Node;
+            /** 当前剑身图片节点 */
+            const imageNode = swordNode.getChildByName('img') as Node;
             swordInstanceList.push({
                 rootNode: rootNode,
                 swordNode: swordNode,
+                imageNode: imageNode,
+                previousHitSegmentStartWorldPosition: new Vec3(),
+                previousHitSegmentEndWorldPosition: new Vec3(),
+                hasPreviousHitSegment: false,
                 isSpawned: false,
-                touchingUnitIdSet: new Set(),
+                hitUnitIdSet: new Set(),
+                rotationDegreeSinceHitReset: 0,
             });
         }
         return swordInstanceList;
@@ -397,6 +425,21 @@ export class OrbitSword extends BaseAutoSkillConfig {
         for (let i = 0; i < swordInstanceList.length; i++) {
             const swordNode = swordInstanceList[i].swordNode;
             swordNode.setPosition(0, orbitRadius, 0);
+        }
+    }
+
+    /** 应用命中直径并同步剑身图片高度 */
+    private applySwordHitDiameter(
+        swordInstanceList: OrbitSwordInstance[],
+        hitDiameter: number,
+    ) {
+        for (let i = 0; i < swordInstanceList.length; i++) {
+            const imageNode = swordInstanceList[i].imageNode;
+            const imageTransform = imageNode.getComponent(UITransform) as UITransform;
+            imageTransform.setContentSize(
+                imageTransform.contentSize.width,
+                hitDiameter + ORBIT_SWORD_IMAGE_HEIGHT_OFFSET,
+            );
         }
     }
 
@@ -416,13 +459,15 @@ export class OrbitSword extends BaseAutoSkillConfig {
             .start();
     }
 
-    /** 尝试让已经出场的剑按“进入接触时”结算一次伤害 */
+    /** 尝试让已经出场的剑按每圈一次结算伤害 */
     private tryApplySwordHit(
         skillSource: BattleSkillSourceRuntime,
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         swordInstanceList: OrbitSwordInstance[],
         isAdvancedSkill: boolean,
+        hitDiameter: number,
+        deltaSeconds: number,
     ) {
         for (let i = 0; i < swordInstanceList.length; i++) {
             /** 当前剑实例 */
@@ -431,37 +476,71 @@ export class OrbitSword extends BaseAutoSkillConfig {
                 continue;
             }
 
+            this.updateSwordHitCycle(swordInstance, deltaSeconds);
             swordInstance.swordNode.getWorldPosition(this._swordWorldPosition);
-            /** 当前正在接触的目标列表 */
-            const targetRuntimeList = this.findEnemyListInSwordRange(skillSource.campId, this._swordWorldPosition);
-            /** 上一帧接触目标编号集合 */
-            const touchingUnitIdSet = swordInstance.touchingUnitIdSet;
+            this._swordHitEndLocalPosition.set(0, hitDiameter, 0);
+            Vec3.transformMat4(
+                this._swordHitEndWorldPosition,
+                this._swordHitEndLocalPosition,
+                swordInstance.swordNode.worldMatrix,
+            );
+            /** 当前命中胶囊内的目标列表 */
+            const targetRuntimeList = this.findEnemyListInSwordSweepCapsule(
+                skillSource.campId,
+                this._swordWorldPosition,
+                this._swordHitEndWorldPosition,
+                swordInstance,
+            );
+            /** 本圈已经命中的目标编号集合 */
+            const hitUnitIdSet = swordInstance.hitUnitIdSet;
             for (let j = 0; j < targetRuntimeList.length; j++) {
                 /** 当前接触目标 */
                 const targetRuntime = targetRuntimeList[j];
-                if (touchingUnitIdSet.has(targetRuntime.unitId)) {
-                    touchingUnitIdSet.delete(targetRuntime.unitId);
+                if (hitUnitIdSet.has(targetRuntime.unitId)) {
                     continue;
                 }
+                hitUnitIdSet.add(targetRuntime.unitId);
                 app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetRuntime.node);
                 if (isAdvancedSkill) {
                     this.applyAdvancedKnockback(targetRuntime);
                 }
             }
-
-            touchingUnitIdSet.clear();
-            for (let j = 0; j < targetRuntimeList.length; j++) {
-                touchingUnitIdSet.add(targetRuntimeList[j].unitId);
-            }
+            swordInstance.previousHitSegmentStartWorldPosition.set(this._swordWorldPosition);
+            swordInstance.previousHitSegmentEndWorldPosition.set(this._swordHitEndWorldPosition);
+            swordInstance.hasPreviousHitSegment = true;
         }
     }
 
-    /** 查找当前剑判定范围内全部敌人 */
-    private findEnemyListInSwordRange(campId: number, swordWorldPosition: Vec3) {
+    /** 推进单把剑的命中周期 */
+    private updateSwordHitCycle(swordInstance: OrbitSwordInstance, deltaSeconds: number) {
+        swordInstance.rotationDegreeSinceHitReset += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
+        if (swordInstance.rotationDegreeSinceHitReset < 360) {
+            return;
+        }
+        swordInstance.rotationDegreeSinceHitReset %= 360;
+        swordInstance.hitUnitIdSet.clear();
+    }
+
+    /** 查找当前剑扫掠胶囊内全部敌人 */
+    private findEnemyListInSwordSweepCapsule(
+        campId: number,
+        segmentStartWorldPosition: Vec3,
+        segmentEndWorldPosition: Vec3,
+        swordInstance: OrbitSwordInstance,
+    ) {
+        /** 胶囊半径 */
+        const hitRadius = ORBIT_SWORD_HIT_WIDTH * 0.5;
+        /** 候选范围半径 */
+        const queryRadius = this.buildSwordHitQueryRadius(
+            segmentStartWorldPosition,
+            segmentEndWorldPosition,
+            swordInstance,
+            hitRadius,
+        );
         /** 剑周围候选单位列表 */
         const unitList = app.combatData.unitRegistrySystem.getUnitsNearTargetWorldPosition(
-            swordWorldPosition,
-            ORBIT_SWORD_HIT_RADIUS,
+            segmentStartWorldPosition,
+            queryRadius,
             this._nearbyUnitRuntimeList,
         );
         /** 当前命中目标列表 */
@@ -478,13 +557,148 @@ export class OrbitSword extends BaseAutoSkillConfig {
             }
 
             this.readUnitWorldPosition(unitRuntime, this._targetWorldPosition);
-            const distance = Vec3.distance(swordWorldPosition, this._targetWorldPosition);
-            if (distance > ORBIT_SWORD_HIT_RADIUS) {
+            if (!this.isWorldPositionInSwordHitSweepCapsule(
+                this._targetWorldPosition,
+                segmentStartWorldPosition,
+                segmentEndWorldPosition,
+                swordInstance,
+                hitRadius,
+            )) {
                 continue;
             }
             targetRuntimeList.push(unitRuntime);
         }
         return targetRuntimeList;
+    }
+
+    /** 计算覆盖当前与上一帧命中线段的候选范围半径 */
+    private buildSwordHitQueryRadius(
+        segmentStartWorldPosition: Vec3,
+        segmentEndWorldPosition: Vec3,
+        swordInstance: OrbitSwordInstance,
+        hitRadius: number,
+    ) {
+        let queryRadius = Vec3.distance(segmentStartWorldPosition, segmentEndWorldPosition);
+        if (swordInstance.hasPreviousHitSegment) {
+            queryRadius = Math.max(
+                queryRadius,
+                Vec3.distance(segmentStartWorldPosition, swordInstance.previousHitSegmentStartWorldPosition),
+                Vec3.distance(segmentStartWorldPosition, swordInstance.previousHitSegmentEndWorldPosition),
+            );
+        }
+        return queryRadius + hitRadius;
+    }
+
+    /** 判断世界坐标是否位于剑的扫掠命中胶囊内 */
+    private isWorldPositionInSwordHitSweepCapsule(
+        worldPosition: Vec3,
+        segmentStartWorldPosition: Vec3,
+        segmentEndWorldPosition: Vec3,
+        swordInstance: OrbitSwordInstance,
+        hitRadius: number,
+    ) {
+        if (!swordInstance.hasPreviousHitSegment) {
+            return this.isWorldPositionInSwordHitCapsule(
+                worldPosition,
+                segmentStartWorldPosition,
+                segmentEndWorldPosition,
+                hitRadius,
+            );
+        }
+        const previousStartWorldPosition = swordInstance.previousHitSegmentStartWorldPosition;
+        const previousEndWorldPosition = swordInstance.previousHitSegmentEndWorldPosition;
+        if (this.isWorldPositionInConvexQuadrilateral(
+            worldPosition,
+            previousStartWorldPosition,
+            previousEndWorldPosition,
+            segmentEndWorldPosition,
+            segmentStartWorldPosition,
+        )) {
+            return true;
+        }
+        if (this.isWorldPositionInSwordHitCapsule(
+            worldPosition,
+            previousStartWorldPosition,
+            previousEndWorldPosition,
+            hitRadius,
+        )) {
+            return true;
+        }
+        if (this.isWorldPositionInSwordHitCapsule(
+            worldPosition,
+            previousEndWorldPosition,
+            segmentEndWorldPosition,
+            hitRadius,
+        )) {
+            return true;
+        }
+        if (this.isWorldPositionInSwordHitCapsule(
+            worldPosition,
+            segmentEndWorldPosition,
+            segmentStartWorldPosition,
+            hitRadius,
+        )) {
+            return true;
+        }
+        return this.isWorldPositionInSwordHitCapsule(
+            worldPosition,
+            segmentStartWorldPosition,
+            previousStartWorldPosition,
+            hitRadius,
+        );
+    }
+
+    /** 判断世界坐标是否位于凸四边形内 */
+    private isWorldPositionInConvexQuadrilateral(
+        worldPosition: Vec3,
+        pointA: Vec3,
+        pointB: Vec3,
+        pointC: Vec3,
+        pointD: Vec3,
+    ) {
+        const crossAB = this.getPointToLineCross(worldPosition, pointA, pointB);
+        const crossBC = this.getPointToLineCross(worldPosition, pointB, pointC);
+        const crossCD = this.getPointToLineCross(worldPosition, pointC, pointD);
+        const crossDA = this.getPointToLineCross(worldPosition, pointD, pointA);
+        const isAllClockwise = crossAB <= 0 && crossBC <= 0 && crossCD <= 0 && crossDA <= 0;
+        if (isAllClockwise) {
+            return true;
+        }
+        return crossAB >= 0 && crossBC >= 0 && crossCD >= 0 && crossDA >= 0;
+    }
+
+    /** 计算点相对二维有向线段的叉积 */
+    private getPointToLineCross(worldPosition: Vec3, segmentStartWorldPosition: Vec3, segmentEndWorldPosition: Vec3) {
+        return (segmentEndWorldPosition.x - segmentStartWorldPosition.x) * (worldPosition.y - segmentStartWorldPosition.y)
+            - (segmentEndWorldPosition.y - segmentStartWorldPosition.y) * (worldPosition.x - segmentStartWorldPosition.x);
+    }
+
+    /** 判断世界坐标是否位于剑的命中胶囊内 */
+    private isWorldPositionInSwordHitCapsule(
+        worldPosition: Vec3,
+        segmentStartWorldPosition: Vec3,
+        segmentEndWorldPosition: Vec3,
+        hitRadius: number,
+    ) {
+        const segmentX = segmentEndWorldPosition.x - segmentStartWorldPosition.x;
+        const segmentY = segmentEndWorldPosition.y - segmentStartWorldPosition.y;
+        const segmentZ = segmentEndWorldPosition.z - segmentStartWorldPosition.z;
+        const offsetX = worldPosition.x - segmentStartWorldPosition.x;
+        const offsetY = worldPosition.y - segmentStartWorldPosition.y;
+        const offsetZ = worldPosition.z - segmentStartWorldPosition.z;
+        const segmentLengthSqr = segmentX * segmentX + segmentY * segmentY + segmentZ * segmentZ;
+        let progress = 0;
+        if (segmentLengthSqr > 0) {
+            progress = (offsetX * segmentX + offsetY * segmentY + offsetZ * segmentZ) / segmentLengthSqr;
+            progress = Math.max(0, Math.min(1, progress));
+        }
+        const nearestX = segmentStartWorldPosition.x + segmentX * progress;
+        const nearestY = segmentStartWorldPosition.y + segmentY * progress;
+        const nearestZ = segmentStartWorldPosition.z + segmentZ * progress;
+        const distanceX = worldPosition.x - nearestX;
+        const distanceY = worldPosition.y - nearestY;
+        const distanceZ = worldPosition.z - nearestZ;
+        return distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ <= hitRadius * hitRadius;
     }
 
     /** 对进化旋风切割器命中的敌人施加击退 */
@@ -517,21 +731,33 @@ export class OrbitSword extends BaseAutoSkillConfig {
         return attributeStats.buildSkillCountValue(skillSource.skillPreview, safeSwordCount);
     }
 
-    /** 判断当前飞剑数量是否已发生变化 */
-    private hasSwordCountChanged(skillSource: BattleSkillSourceRuntime, currentSwordCount: number) {
-        const latestSwordCount = this.readCurrentSwordCount(skillSource);
-        return latestSwordCount !== currentSwordCount;
-    }
-
-    /** 读取当前应生效的飞剑数量 */
-    private readCurrentSwordCount(skillSource: BattleSkillSourceRuntime) {
+    /** 判断当前飞剑配置是否已发生变化 */
+    private hasSwordConfigChanged(
+        skillSource: BattleSkillSourceRuntime,
+        currentSwordCount: number,
+        currentHitDiameter: number,
+    ) {
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
             throw new Error(`[OrbitSword] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const baseSwordCount = this.readLevelNumberConfigValue(this.configSwordCountByLevel, skillSource.skillLevel, 'swordCountByLevel');
-        return this.buildSwordCount(skillSource, attributeStats, baseSwordCount);
+        const latestSwordCount = this.buildSwordCount(skillSource, attributeStats, baseSwordCount);
+        const latestHitDiameter = this.buildHitDiameter(skillSource, attributeStats, this.configHitDiameter);
+        return latestSwordCount !== currentSwordCount || latestHitDiameter !== currentHitDiameter;
+    }
+
+    /** 构建最终命中直径 */
+    private buildHitDiameter(
+        skillSource: BattleSkillSourceRuntime,
+        attributeStats: BattleAttributeStats,
+        hitDiameter: number,
+    ) {
+        if (hitDiameter <= 0) {
+            throw new Error(`[OrbitSword] 环绕剑命中直径必须大于0: hitDiameter=${hitDiameter}`);
+        }
+        return attributeStats.buildSkillRangeValue(hitDiameter, skillSource.skillPreview);
     }
 
     /** 构建最终持续时间 */
