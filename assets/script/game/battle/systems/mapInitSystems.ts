@@ -12,6 +12,7 @@ import { UnitRegistrySystem } from './unitRegistrySystem';
 import { HeroController } from '../../entity/hero/heroController';
 import { EnemySpawnSystems } from './spawn/enemySpawnSystems';
 import { MapDropSystems } from './spawn/mapDropSystems';
+import { resolveMapDropSpawnType } from './spawn/mapDropSpawnType';
 import { BuildingController, BuildingData, BuildingInitParams } from '../../entity/building/buildingController';
 import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
@@ -573,19 +574,14 @@ export class MapInitSystems extends BaseWindow {
 
                     /** 当前地图掉落对象编号列表 */
                     const spawnIdList = mapDropRow.pool;
-                    /** 当前地图掉落对象类型列表 */
-                    const spawnTypeList = mapDropRow.poolType;
-                    if (!Array.isArray(spawnIdList) || !Array.isArray(spawnTypeList)) {
+                    if (!Array.isArray(spawnIdList)) {
                         throw new Error(`[MapInitSystems] 地图掉落对象配置不是数组: mapDropId=${mapDropId}, wave=${mapDropRow.wave}`);
-                    }
-                    if (spawnIdList.length !== spawnTypeList.length) {
-                        throw new Error(`[MapInitSystems] 地图掉落对象配置长度不一致: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, pool=${spawnIdList.length}, poolType=${spawnTypeList.length}`);
                     }
                     for (let j = 0; j < spawnIdList.length; j++) {
                         /** 当前对象ID */
                         const spawnId = Number(spawnIdList[j]);
                         /** 当前对象类型 */
-                        const spawnType = spawnTypeList[j];
+                        const spawnType = resolveMapDropSpawnType(spawnId);
                         if (spawnType === 'item') {
                             continue;
                         }
@@ -605,11 +601,6 @@ export class MapInitSystems extends BaseWindow {
                             );
                             continue;
                         }
-
-                        if (spawnType !== 'unit') {
-                            throw new Error(`[MapInitSystems] 地图掉落对象类型非法: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, index=${j}, poolType=${spawnType}`);
-                        }
-
                         /** 当前单位配置 */
                         const unitData = unitTable[String(spawnId)];
                         if (!unitData) {

@@ -1,4 +1,5 @@
 import app from '../../../../app';
+import { MapDropSpawnType, resolveMapDropSpawnType } from './mapDropSpawnType';
 
 /** 地图配置 */
 interface MapRow {
@@ -21,8 +22,6 @@ interface MapDropRow {
     startTime: number;
     /** 生成对象编号列表 */
     pool: number[];
-    /** 生成对象类型列表 */
-    poolType: string[];
     /** 对应生成对象数量列表 */
     count: number[];
     /** 对应生成对象持续生成时间列表 */
@@ -30,9 +29,6 @@ interface MapDropRow {
     /** 对应单个生成对象存活时间列表 */
     poolDuration: number[];
 }
-
-/** 地图掉落生成对象类型 */
-export type MapDropSpawnType = 'unit' | 'building' | 'item';
 
 /** 单种地图掉落生成运行时数据 */
 export interface MapDropSpawnRuntime {
@@ -182,12 +178,9 @@ export class MapDropData {
 
         /** 生成对象编号列表 */
         const spawnIdList = this.parseRequiredIntegerArray(row.pool, 'mapDropData', rowKey, 'pool', true);
-        /** 生成对象类型列表 */
-        const spawnTypeList = this.parseRequiredSpawnTypeArray(row.poolType, rowKey);
         const countList = this.parseRequiredIntegerArray(row.count, 'mapDropData', rowKey, 'count', true);
         const durationList = this.parseRequiredNumberArray(row.duration, 'mapDropData', rowKey, 'duration', false);
         const poolDurationList = this.parseRequiredNumberArray(row.poolDuration, 'mapDropData', rowKey, 'poolDuration', false);
-        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'poolType', spawnTypeList.length);
         this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'count', countList.length);
         this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'duration', durationList.length);
         this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'poolDuration', poolDurationList.length);
@@ -199,7 +192,7 @@ export class MapDropData {
             /** 当前生成对象编号 */
             const spawnId = spawnIdList[i];
             /** 当前生成对象类型 */
-            const spawnType = spawnTypeList[i];
+            const spawnType = resolveMapDropSpawnType(spawnId);
             const count = countList[i];
             const duration = durationList[i];
             const poolDuration = poolDurationList[i];
@@ -331,26 +324,6 @@ export class MapDropData {
             numberList.push(currentValue);
         }
         return numberList;
-    }
-
-    /** 解析必填生成对象类型数组 */
-    private parseRequiredSpawnTypeArray(rawValue: unknown, rowKey: string) {
-        if (!Array.isArray(rawValue)) {
-            throw new Error(`[MapDropData] 配置字段不是数组: table=mapDropData, row=${rowKey}, field=poolType, value=${rawValue}`);
-        }
-        if (rawValue.length <= 0) {
-            throw new Error(`[MapDropData] 配置数组不能为空: table=mapDropData, row=${rowKey}, field=poolType`);
-        }
-
-        const spawnTypeList: MapDropSpawnType[] = [];
-        for (let i = 0; i < rawValue.length; i++) {
-            const spawnType = rawValue[i];
-            if (spawnType !== 'unit' && spawnType !== 'building' && spawnType !== 'item') {
-                throw new Error(`[MapDropData] 生成对象类型非法: table=mapDropData, row=${rowKey}, field=poolType, index=${i}, value=${spawnType}`);
-            }
-            spawnTypeList.push(spawnType);
-        }
-        return spawnTypeList;
     }
 
     /** 校验两个配置数组长度一致 */

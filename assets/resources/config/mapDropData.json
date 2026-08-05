@@ -7,10 +7,6 @@
       1099,
       503
     ],
-    "poolType": [
-      "building",
-      "item"
-    ],
     "count": [
       1,
       1
@@ -31,10 +27,6 @@
     "pool": [
       1099,
       503
-    ],
-    "poolType": [
-      "building",
-      "item"
     ],
     "count": [
       1,
@@ -57,10 +49,6 @@
       1099,
       503
     ],
-    "poolType": [
-      "building",
-      "item"
-    ],
     "count": [
       1,
       1
@@ -81,9 +69,6 @@
     "pool": [
       503
     ],
-    "poolType": [
-      "item"
-    ],
     "count": [
       1
     ],
@@ -100,9 +85,6 @@
     "startTime": 90,
     "pool": [
       503
-    ],
-    "poolType": [
-      "item"
     ],
     "count": [
       1
@@ -121,9 +103,6 @@
     "pool": [
       503
     ],
-    "poolType": [
-      "item"
-    ],
     "count": [
       1
     ],
@@ -141,9 +120,6 @@
     "pool": [
       503
     ],
-    "poolType": [
-      "item"
-    ],
     "count": [
       1
     ],
@@ -160,9 +136,6 @@
     "startTime": 150,
     "pool": [
       503
-    ],
-    "poolType": [
-      "item"
     ],
     "count": [
       1
