@@ -1,0 +1,70 @@
+{
+  "1": {
+    "startTime": 0,
+    "enemyId": [101, 151],
+    "count": [20, 10],
+    "duration": 20,
+    "baseMultiplier": 0.7,
+    "eventPool": [],
+    "eventCount": [],
+    "eventDuration": [],
+    "eventDuration_1": []
+  },
+  "2": {
+    "startTime": 20,
+    "enemyId": [101, 151],
+    "count": [20, 10],
+    "duration": 20,
+    "baseMultiplier": 0.7,
+    "eventPool": [],
+    "eventCount": [],
+    "eventDuration": [],
+    "eventDuration_1": []
+  },
+  "3": {
+    "startTime": 40,
+    "enemyId": [201, 101, 151],
+    "count": [1, 20, 10],
+    "duration": 20,
+    "baseMultiplier": 0.7,
+    "eventPool": [],
+    "eventCount": [],
+    "eventDuration": [],
+    "eventDuration_1": []
+  },
+  "4": {
+    "startTime": 60,
+    "enemyId": [202, 101, 151],
+    "count": [1, 20, 10],
+    "duration": 20,
+    "baseMultiplier": 0.7,
+    "eventPool": [],
+    "eventCount": [],
+    "eventDuration": [],
+    "eventDuration_1": []
+  },
+  "5": {
+    "startTime": 80,
+    "enemyId": [203, 101, 151],
+    "count": [1, 20, 10],
+    "duration": 20,
+    "baseMultiplier": 0.7,
+    "eventPool": [],
+    "eventCount": [],
+    "eventDuration": [],
+    "eventDuration_1": []
+  },
+  "6": {
+    "startTime": 10,
+    "enemyId": [301],
+    "count": [1],
+    "duration": 0,
+    "baseMultiplier": 0.3,
+    "bossWave": true,
+    "clearPrevEnemy": true,
+    "eventPool": [],
+    "eventCount": [],
+    "eventDuration": [],
+    "eventDuration_1": []
+  }
+}

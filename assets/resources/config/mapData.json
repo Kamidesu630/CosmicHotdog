@@ -4,8 +4,7 @@
     "name": "测试地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
-    "stageId": 1,
-    "mapDropId": 1,
+    "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
     "clearTime": 240,
     "mapSize": [
@@ -18,8 +17,7 @@
     "name": "测试地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
-    "stageId": 2,
-    "mapDropId": 1,
+    "spawnWave": "spawnWaveData2",
     "enemyMaxCount": 50,
     "clearTime": 240,
     "mapSize": [
@@ -32,8 +30,7 @@
     "name": "测试地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
-    "stageId": 3,
-    "mapDropId": 1,
+    "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
     "clearTime": 240,
     "mapSize": [
@@ -46,8 +43,7 @@
     "name": "测试地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
-    "stageId": 4,
-    "mapDropId": 1,
+    "spawnWave": "spawnWaveData2",
     "enemyMaxCount": 50,
     "clearTime": 240,
     "mapSize": [
@@ -60,9 +56,8 @@
     "name": "测试地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
-    "stageId": 5,
-    "mapDropId": 1,
-    "enemyMaxCount": 100,
+    "spawnWave": "spawnWaveData1",
+    "enemyMaxCount": 50,
     "clearTime": 600,
     "mapSize": [
       4057,

@@ -5,29 +5,22 @@ import { MapDropSpawnType, resolveMapDropSpawnType } from './mapDropSpawnType';
 interface MapRow {
     /** 地图名称 */
     name: string;
-    /** 地图掉落事件编号 */
-    mapDropId?: number;
+    /** 刷怪与掉落波次配置表名称 */
+    spawnWave: string;
 }
 
 /** 地图掉落波次配置 */
 interface MapDropRow {
-    /**
-     * 地图掉落分组编号
-     * 当前配置表沿用 stageId 字段保存 mapDropId
-     */
-    stageId: number;
-    /** 波次编号 */
-    wave: number;
     /** 开局后开始刷新的绝对时间 */
     startTime: number;
-    /** 生成对象编号列表 */
-    pool: number[];
-    /** 对应生成对象数量列表 */
-    count: number[];
-    /** 对应生成对象持续生成时间列表 */
-    duration: number[];
-    /** 对应单个生成对象存活时间列表 */
-    poolDuration: number[];
+    /** 随机事件生成对象编号列表 */
+    eventPool: number[];
+    /** 对应随机事件生成对象数量列表 */
+    eventCount: number[];
+    /** 对应随机事件生成对象持续生成时间列表 */
+    eventDuration: number[];
+    /** 对应单个随机事件生成对象存活时间列表 */
+    eventDuration_1: number[];
 }
 
 /** 单种地图掉落生成运行时数据 */
@@ -74,8 +67,6 @@ export interface MapDropStageRuntime {
     mapId: number;
     /** 地图名称 */
     name: string;
-    /** 地图掉落事件编号 */
-    mapDropId: number;
     /** 波次列表 */
     waveList: MapDropWaveRuntime[];
     /** 波次索引 */
@@ -106,32 +97,28 @@ export class MapDropData {
     /** 整理地图掉落配置并构建当前地图缓存 */
     private buildMapDropRuntime() {
         const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
-        const mapDropTable = app.dataConfig.getTable<Record<string, MapDropRow>>('mapDropData');
         const mapRow = mapTable[String(this._mapId)];
         if (!mapRow) {
             throw new Error(`[MapDropData] 地图配置不存在: mapId=${this._mapId}`);
         }
 
-        const mapDropId = Number(mapRow.mapDropId);
-        if (!Number.isFinite(mapDropId) || mapDropId <= 0) {
-            this._currentStageRuntime = null;
-            return;
-        }
-
-        this._currentStageRuntime = this.buildStageRuntime(this._mapId, mapRow, mapDropId, mapDropTable);
+        /** 当前地图统一波次配置表名称 */
+        const spawnWaveTableName = String(mapRow.spawnWave);
+        /** 当前地图统一波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, MapDropRow>>(spawnWaveTableName);
+        this._currentStageRuntime = this.buildStageRuntime(this._mapId, mapRow, spawnWaveTableName, spawnWaveTable);
     }
 
     /** 构建当前地图掉落运行时数据 */
     private buildStageRuntime(
         mapId: number,
         mapRow: MapRow,
-        mapDropId: number,
-        mapDropTable: Record<string, MapDropRow>,
+        spawnWaveTableName: string,
+        spawnWaveTable: Record<string, MapDropRow>,
     ) {
         const stageRuntime: MapDropStageRuntime = {
             mapId: mapId,
             name: String(mapRow.name),
-            mapDropId: mapDropId,
             waveList: [],
             waveMap: new Map(),
             warmupSummary: {
@@ -141,19 +128,14 @@ export class MapDropData {
             },
         };
 
-        const rowKeyList = Object.keys(mapDropTable);
+        const rowKeyList = Object.keys(spawnWaveTable);
         rowKeyList.sort((left, right) => Number(left) - Number(right));
         for (let i = 0; i < rowKeyList.length; i++) {
             const rowKey = rowKeyList[i];
-            const row = mapDropTable[rowKey];
-            const rowMapDropId = Number(row.stageId);
-            if (rowMapDropId !== mapDropId) {
-                continue;
-            }
-
+            const row = spawnWaveTable[rowKey];
             const waveRuntime = this.buildWaveRuntime(rowKey, row);
             if (stageRuntime.waveMap.has(waveRuntime.wave)) {
-                throw new Error(`[MapDropData] 波次编号重复: row=${rowKey}, mapDropId=${mapDropId}, wave=${waveRuntime.wave}`);
+                throw new Error(`[MapDropData] 波次编号重复: table=${spawnWaveTableName}, wave=${waveRuntime.wave}`);
             }
 
             stageRuntime.waveMap.set(waveRuntime.wave, waveRuntime);
@@ -167,23 +149,23 @@ export class MapDropData {
 
     /** 构建单波运行时数据 */
     private buildWaveRuntime(rowKey: string, row: MapDropRow) {
-        const wave = Number(row.wave);
+        const wave = Number(rowKey);
         const startTime = Number(row.startTime);
         if (!Number.isFinite(wave) || wave <= 0) {
-            throw new Error(`[MapDropData] 波次编号非法: row=${rowKey}, wave=${row.wave}`);
+            throw new Error(`[MapDropData] 波次编号非法: wave=${rowKey}`);
         }
         if (!Number.isFinite(startTime) || startTime < 0) {
             throw new Error(`[MapDropData] 波次开始时间非法: row=${rowKey}, startTime=${row.startTime}`);
         }
 
         /** 生成对象编号列表 */
-        const spawnIdList = this.parseRequiredIntegerArray(row.pool, 'mapDropData', rowKey, 'pool', true);
-        const countList = this.parseRequiredIntegerArray(row.count, 'mapDropData', rowKey, 'count', true);
-        const durationList = this.parseRequiredNumberArray(row.duration, 'mapDropData', rowKey, 'duration', false);
-        const poolDurationList = this.parseRequiredNumberArray(row.poolDuration, 'mapDropData', rowKey, 'poolDuration', false);
-        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'count', countList.length);
-        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'duration', durationList.length);
-        this.assertSameArrayLength(rowKey, 'pool', spawnIdList.length, 'poolDuration', poolDurationList.length);
+        const spawnIdList = this.parseRequiredIntegerArray(row.eventPool, 'spawnWave', rowKey, 'eventPool', true);
+        const countList = this.parseRequiredIntegerArray(row.eventCount, 'spawnWave', rowKey, 'eventCount', true);
+        const durationList = this.parseRequiredNumberArray(row.eventDuration, 'spawnWave', rowKey, 'eventDuration', false);
+        const poolDurationList = this.parseRequiredNumberArray(row.eventDuration_1, 'spawnWave', rowKey, 'eventDuration_1', false);
+        this.assertSameArrayLength(rowKey, 'eventPool', spawnIdList.length, 'eventCount', countList.length);
+        this.assertSameArrayLength(rowKey, 'eventPool', spawnIdList.length, 'eventDuration', durationList.length);
+        this.assertSameArrayLength(rowKey, 'eventPool', spawnIdList.length, 'eventDuration_1', poolDurationList.length);
 
         /** 当前波次生成对象列表 */
         const spawnList: MapDropSpawnRuntime[] = [];
@@ -275,10 +257,6 @@ export class MapDropData {
         if (!Array.isArray(rawValue)) {
             throw new Error(`[MapDropData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
-        if (rawValue.length <= 0) {
-            throw new Error(`[MapDropData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-        }
-
         const numberList: number[] = [];
         for (let i = 0; i < rawValue.length; i++) {
             const currentValue = Number(rawValue[i]);
@@ -306,10 +284,6 @@ export class MapDropData {
         if (!Array.isArray(rawValue)) {
             throw new Error(`[MapDropData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
-        if (rawValue.length <= 0) {
-            throw new Error(`[MapDropData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-        }
-
         const numberList: number[] = [];
         for (let i = 0; i < rawValue.length; i++) {
             const currentValue = Number(rawValue[i]);

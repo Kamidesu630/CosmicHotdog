@@ -520,10 +520,8 @@ export class MapInitSystems extends BaseWindow {
         const unitTable = app.dataConfig.getTable<Record<string, any>>('unitData');
         /** 建筑配置表 */
         const buildingTable = app.dataConfig.getTable<Record<string, any>>('buildingData');
-        /** 刷怪波次配置表 */
-        const spawnWaveTable = app.dataConfig.getTable<Record<string, any>>('spawnWaveData');
-        /** 地图掉落配置表 */
-        const mapDropTable = app.dataConfig.getTable<Record<string, any>>('mapDropData');
+        /** 当前地图统一波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, any>>(String(this._mapData.spawnWave));
 
         /** 本局全部子弹预热配置列表 */
         const battleBulletDataList: Array<{ bulletData: any; warmCount: number }> = [];
@@ -534,19 +532,18 @@ export class MapInitSystems extends BaseWindow {
             const waveKey = spawnWaveKeyList[i];
             /** 当前波次配置 */
             const waveData = spawnWaveTable[waveKey];
-            if (Number(waveData.stageId) !== Number(this._mapData.stageId)) {
-                continue;
-            }
-
             /** 当前波次怪物ID列表 */
             const enemyIdList = waveData.enemyId;
+            if (!Array.isArray(enemyIdList)) {
+                throw new Error(`[MapInitSystems] 刷怪怪物配置不是数组: table=${this._mapData.spawnWave}, wave=${waveKey}`);
+            }
             for (let j = 0; j < enemyIdList.length; j++) {
                 /** 当前怪物ID */
                 const enemyId = Number(enemyIdList[j]);
                 /** 当前怪物配置 */
                 const unitData = unitTable[String(enemyId)];
                 if (!unitData) {
-                    throw new Error(`[MapInitSystems] 刷怪关联怪物配置不存在: stageId=${this._mapData.stageId}, wave=${waveData.wave}, enemyId=${enemyId}`);
+                    throw new Error(`[MapInitSystems] 刷怪关联怪物配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, enemyId=${enemyId}`);
                 }
 
                 this._pushBulletDataById(
@@ -559,25 +556,17 @@ export class MapInitSystems extends BaseWindow {
             }
         }
 
-        const mapDropId = Number(this._mapData.mapDropId);
-        if (Number.isFinite(mapDropId)) {
-            if (mapDropId > 0) {
-                const mapDropKeyList = Object.keys(mapDropTable);
-                for (let i = 0; i < mapDropKeyList.length; i++) {
-                    /** 当前地图掉落键 */
-                    const mapDropKey = mapDropKeyList[i];
-                    /** 当前地图掉落配置 */
-                    const mapDropRow = mapDropTable[mapDropKey];
-                    if (Number(mapDropRow.stageId) !== mapDropId) {
-                        continue;
-                    }
-
-                    /** 当前地图掉落对象编号列表 */
-                    const spawnIdList = mapDropRow.pool;
-                    if (!Array.isArray(spawnIdList)) {
-                        throw new Error(`[MapInitSystems] 地图掉落对象配置不是数组: mapDropId=${mapDropId}, wave=${mapDropRow.wave}`);
-                    }
-                    for (let j = 0; j < spawnIdList.length; j++) {
+        for (let i = 0; i < spawnWaveKeyList.length; i++) {
+            /** 当前波次键 */
+            const waveKey = spawnWaveKeyList[i];
+            /** 当前波次配置 */
+            const waveData = spawnWaveTable[waveKey];
+            /** 当前波次掉落对象编号列表 */
+            const spawnIdList = waveData.eventPool;
+            if (!Array.isArray(spawnIdList)) {
+                throw new Error(`[MapInitSystems] 波次掉落对象配置不是数组: table=${this._mapData.spawnWave}, wave=${waveKey}`);
+            }
+            for (let j = 0; j < spawnIdList.length; j++) {
                         /** 当前对象ID */
                         const spawnId = Number(spawnIdList[j]);
                         /** 当前对象类型 */
@@ -589,7 +578,7 @@ export class MapInitSystems extends BaseWindow {
                             /** 当前建筑配置 */
                             const buildingData = buildingTable[String(spawnId)];
                             if (!buildingData) {
-                                throw new Error(`[MapInitSystems] 地图掉落关联建筑配置不存在: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, buildingId=${spawnId}`);
+                                throw new Error(`[MapInitSystems] 波次掉落关联建筑配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, buildingId=${spawnId}`);
                             }
 
                             this._pushBulletDataById(
@@ -604,7 +593,7 @@ export class MapInitSystems extends BaseWindow {
                         /** 当前单位配置 */
                         const unitData = unitTable[String(spawnId)];
                         if (!unitData) {
-                            throw new Error(`[MapInitSystems] 地图掉落关联单位配置不存在: mapDropId=${mapDropId}, wave=${mapDropRow.wave}, unitId=${spawnId}`);
+                            throw new Error(`[MapInitSystems] 波次掉落关联单位配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, unitId=${spawnId}`);
                         }
 
                         this._pushBulletDataById(
@@ -614,8 +603,6 @@ export class MapInitSystems extends BaseWindow {
                             `地图掉落单位 unitId=${spawnId}`,
                             20,
                         );
-                    }
-                }
             }
         }
 
@@ -847,7 +834,7 @@ export class MapInitSystems extends BaseWindow {
     public async initEnemySpawnerSystems(){
         const script = this.node.addComponent(EnemySpawnSystems);
         app.combatData.enemySpawnSystems = script;
-        script.initUI(this._mapData.stageId);
+        script.initUI(app.combatData.mapId);
         await script.waitUntilReady();
     }
 

@@ -6,8 +6,6 @@ import { PlayerTaskProgressData, UserModel } from '../../model/userModel';
 interface MapRow {
     /**地图稳定键*/
     mapKey: string;
-    /**关卡编号*/
-    stageId: number;
 }
 
 interface UnitRow {
@@ -474,12 +472,10 @@ export class TaskSystem {
         if (!mapRow) {
             throw new Error(`[TaskSystem] 地图配置不存在: mapId=${mapId}`);
         }
-        /** 地图关卡编号 */
-        const stageId = mapRow.stageId | 0;
-        if (stageId <= 0) {
-            throw new Error(`[TaskSystem] 地图关卡编号非法: mapId=${mapId}, stageId=${mapRow.stageId}`);
+        if (!Number.isFinite(mapId) || mapId <= 0) {
+            throw new Error(`[TaskSystem] 地图编号非法: mapId=${mapId}`);
         }
-        return `${stageId}`;
+        return `${mapId | 0}`;
     }
 
     /**确保指定任务进度已初始化*/

@@ -185,6 +185,7 @@ export class BuildingController extends BaseWindow {
     /**建筑毁灭*/
     public destroyBuilding() {
         this._clearStaticBlockArea();
+        app.combatData.unitRegistrySystem.unregisterUnit(this._unitId);
         this.node.destroy();
     }
 

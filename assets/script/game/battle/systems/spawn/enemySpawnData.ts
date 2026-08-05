@@ -4,18 +4,14 @@ import app from '../../../../app';
 interface MapRow {
     /** 地图名称 */
     name: string;
-    /** 关卡编号 */
-    stageId: number;
+    /** 刷怪与掉落波次配置表名称 */
+    spawnWave: string;
     /** 场上敌人最大数量 */
     enemyMaxCount: number;
 }
 
 /** 波次配置 */
 interface SpawnWaveRow {
-    /** 关卡编号 */
-    stageId: number;
-    /** 波次编号 */
-    wave: number;
     /** 开局后开始刷新的绝对时间 */
     startTime: number;
     /** 本波怪物编号列表 */
@@ -76,8 +72,6 @@ export interface SpawnWarmupSummary {
 
 /** 关卡运行时数据 */
 export interface SpawnStageRuntime {
-    /** 关卡编号 */
-    stageId: number;
     /** 地图编号 */
     mapId: number;
     /** 关卡名称 */
@@ -93,11 +87,8 @@ export interface SpawnStageRuntime {
 }
 
 export class EnemySpawnData {
-    /** 当前关卡编号 */
-    private _stageId: number = 1;
-
-    /** 关卡运行时缓存 */
-    private _stageRuntimeMap: Map<number, SpawnStageRuntime> = new Map();
+    /** 当前地图编号 */
+    private _mapId: number = 1;
 
     /** 当前关卡运行时数据 */
     private _currentStageRuntime: SpawnStageRuntime = null;
@@ -106,7 +97,7 @@ export class EnemySpawnData {
     }
 
     public initUI(data?: unknown) {
-        this._stageId = Number(data);
+        this._mapId = Number(data);
         this.addListener();
     }
 
@@ -117,94 +108,66 @@ export class EnemySpawnData {
     /** 整理刷怪配置并构建当前关卡缓存 */
     private buildSpawnRuntime() {
         const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
-        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>('spawnWaveData');
-
-        this._stageRuntimeMap = this.buildStageRuntimeMap(mapTable, spawnWaveTable);
-
-        const currentStageRuntime = this._stageRuntimeMap.get(this._stageId);
-        if (!currentStageRuntime) {
-            throw new Error(`[EnemySpawnData] 当前关卡刷怪数据不存在: stageId=${this._stageId}`);
+        /** 当前地图配置键 */
+        const mapKey = String(this._mapId);
+        /** 当前地图配置 */
+        const mapRow = mapTable[mapKey];
+        if (!mapRow) {
+            throw new Error(`[EnemySpawnData] 地图配置不存在: mapId=${this._mapId}`);
         }
-        this._currentStageRuntime = currentStageRuntime;
-    }
-
-    /** 构建关卡运行时缓存 */
-    private buildStageRuntimeMap(
-        mapTable: Record<string, MapRow>,
-        spawnWaveTable: Record<string, SpawnWaveRow>,
-    ) {
-        const stageRuntimeMap: Map<number, SpawnStageRuntime> = new Map();
-        const mapKeyList = Object.keys(mapTable);
-        for (let i = 0; i < mapKeyList.length; i++) {
-            const mapKey = mapKeyList[i];
-            const mapRow = mapTable[mapKey];
-            const stageId = Number(mapRow.stageId);
-            const mapId = Number(mapKey);
-            if (stageRuntimeMap.has(stageId)) {
-                continue;
-            }
-
-            stageRuntimeMap.set(stageId, {
-                stageId: stageId,
-                mapId: mapId,
-                name: String(mapRow.name),
-                enemyMaxCount: this.parseRequiredPositiveNumber(mapRow.enemyMaxCount, 'mapData', mapKey, 'enemyMaxCount'),
-                waveList: [],
-                waveMap: new Map(),
-                warmupSummary: {
-                    enemyIdList: [],
-                    maxCountByEnemyId: new Map(),
-                    maxWaveCount: 0,
-                    totalSpawnCount: 0,
-                },
-            });
-        }
+        /** 当前地图统一波次配置表名称 */
+        const spawnWaveTableName = String(mapRow.spawnWave);
+        /** 当前地图统一波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(spawnWaveTableName);
+        /** 当前地图怪物波次运行时数据 */
+        const stageRuntime: SpawnStageRuntime = {
+            mapId: this._mapId,
+            name: String(mapRow.name),
+            enemyMaxCount: this.parseRequiredPositiveNumber(mapRow.enemyMaxCount, 'mapData', mapKey, 'enemyMaxCount'),
+            waveList: [],
+            waveMap: new Map(),
+            warmupSummary: {
+                enemyIdList: [],
+                maxCountByEnemyId: new Map(),
+                maxWaveCount: 0,
+                totalSpawnCount: 0,
+            },
+        };
 
         const waveKeyList = Object.keys(spawnWaveTable);
         waveKeyList.sort((left, right) => Number(left) - Number(right));
         for (let i = 0; i < waveKeyList.length; i++) {
             const waveKey = waveKeyList[i];
             const waveRow = spawnWaveTable[waveKey];
-            const stageId = Number(waveRow.stageId);
-            const stageRuntime = stageRuntimeMap.get(stageId);
-            if (!stageRuntime) {
-                throw new Error(`[EnemySpawnData] 刷怪波次关联关卡不存在: row=${waveKey}, stageId=${stageId}`);
-            }
-
             const waveRuntime = this.buildWaveRuntime(waveKey, waveRow);
             if (stageRuntime.waveMap.has(waveRuntime.wave)) {
-                throw new Error(`[EnemySpawnData] 波次编号重复: row=${waveKey}, stageId=${stageId}, wave=${waveRuntime.wave}`);
+                throw new Error(`[EnemySpawnData] 波次编号重复: table=${spawnWaveTableName}, wave=${waveRuntime.wave}`);
             }
 
             stageRuntime.waveMap.set(waveRuntime.wave, waveRuntime);
             stageRuntime.waveList.push(waveRuntime);
         }
 
-        const stageRuntimeList = Array.from(stageRuntimeMap.values());
-        for (let i = 0; i < stageRuntimeList.length; i++) {
-            const stageRuntime = stageRuntimeList[i];
-            stageRuntime.waveList.sort(this.sortWaveRuntime);
-            this.buildStageWarmupSummary(stageRuntime);
-        }
-
-        return stageRuntimeMap;
+        stageRuntime.waveList.sort(this.sortWaveRuntime);
+        this.buildStageWarmupSummary(stageRuntime);
+        this._currentStageRuntime = stageRuntime;
     }
 
     /** 构建单波运行时数据 */
     private buildWaveRuntime(waveKey: string, waveRow: SpawnWaveRow) {
-        const wave = Number(waveRow.wave);
+        const wave = Number(waveKey);
         const startTime = Number(waveRow.startTime);
         if (!Number.isFinite(wave) || wave <= 0) {
-            throw new Error(`[EnemySpawnData] 波次编号非法: row=${waveKey}, wave=${waveRow.wave}`);
+            throw new Error(`[EnemySpawnData] 波次编号非法: wave=${waveKey}`);
         }
         if (!Number.isFinite(startTime) || startTime < 0) {
             throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
         }
 
-        const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWaveData', waveKey, 'enemyId', true);
-        const countList = this.parseRequiredIntegerArray(waveRow.count, 'spawnWaveData', waveKey, 'count', true);
-        const duration = this.parseRequiredNumber(waveRow.duration, 'spawnWaveData', waveKey, 'duration', false);
-        const baseMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWaveData', waveKey, 'baseMultiplier', true);
+        const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWave', waveKey, 'enemyId', true);
+        const countList = this.parseRequiredIntegerArray(waveRow.count, 'spawnWave', waveKey, 'count', true);
+        const duration = this.parseRequiredNumber(waveRow.duration, 'spawnWave', waveKey, 'duration', false);
+        const baseMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWave', waveKey, 'baseMultiplier', true);
         this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'count', countList.length);
 
         const enemySpawnList: SpawnEnemyRuntime[] = [];
@@ -288,10 +251,6 @@ export class EnemySpawnData {
         if (!Array.isArray(rawValue)) {
             throw new Error(`[EnemySpawnData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
-        if (rawValue.length <= 0) {
-            throw new Error(`[EnemySpawnData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-        }
-
         const numberList: number[] = [];
         for (let i = 0; i < rawValue.length; i++) {
             const currentValue = Number(rawValue[i]);

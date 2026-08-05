@@ -8,14 +8,12 @@ import { BattlePauseReason } from '../../systems/battlePauseSystem';
 interface MapRow {
     /** 通关倒计时秒数 */
     clearTime: number;
-    /** 关卡编号 */
-    stageId: number;
+    /** 刷怪与掉落波次配置表名称 */
+    spawnWave: string;
 }
 
 /** 刷怪波次配置 */
 interface SpawnWaveRow {
-    /** 关卡编号 */
-    stageId: number;
     /** 是否为 Boss 波次 */
     bossWave?: boolean;
 }
@@ -220,7 +218,6 @@ export class TimerPanel {
     /** 读取当前地图通关倒计时 */
     private readMapClearTime() {
         const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
-        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>('spawnWaveData');
         const mapId = app.combatData.mapId;
         const mapRow = mapTable[String(mapId)];
         if (!mapRow) {
@@ -232,18 +229,13 @@ export class TimerPanel {
             throw new Error(`[TimerPanel] 地图通关倒计时非法: mapId=${mapId}, clearTime=${mapRow.clearTime}`);
         }
 
-        const stageId = Number(mapRow.stageId);
-        if (!Number.isFinite(stageId) || stageId <= 0) {
-            throw new Error(`[TimerPanel] 地图关卡编号非法: mapId=${mapId}, stageId=${mapRow.stageId}`);
-        }
+        /** 当前地图统一波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(mapRow.spawnWave);
 
         this._hasBossWave = false;
         const waveKeyList = Object.keys(spawnWaveTable);
         for (let i = 0; i < waveKeyList.length; i++) {
             const waveRow = spawnWaveTable[waveKeyList[i]];
-            if (Number(waveRow.stageId) !== stageId) {
-                continue;
-            }
             if (waveRow.bossWave !== true) {
                 continue;
             }
