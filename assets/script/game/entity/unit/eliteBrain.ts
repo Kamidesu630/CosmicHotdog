@@ -130,7 +130,7 @@ export class EliteBrain extends EnemySkillBrainBase {
             return;
         }
 
-        if (this._isEliteSkillReady) {
+        if (this._isEliteSkillReady && !this.hasCastingEliteSkill()) {
             this.tryCastReadyEliteSkill();
             if (this._isCastingEliteSkill) {
                 return;
@@ -159,6 +159,16 @@ export class EliteBrain extends EnemySkillBrainBase {
         }
 
         this.unitController.setStatus(UnitStatus.IDLE);
+    }
+
+    /** 判断是否存在已释放但仍在持续运行的精英技能 */
+    private hasCastingEliteSkill() {
+        for (let i = 0; i < this._eliteSkillRuntimeList.length; i++) {
+            if (this._eliteSkillRuntimeList[i].component.isCasting) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 绑定当前战斗的精英 AI 分帧调度器 */

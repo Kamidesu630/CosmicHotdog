@@ -111,6 +111,11 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 按目标节点触发技能 */
     public abstract triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown?: boolean): Promise<boolean>;
 
+    /** 当前技能是否仍在自身运行流程中 */
+    public get isCasting() {
+        return false;
+    }
+
     /** 取消当前技能 */
     public abstract cancelSkill(): void;
 
