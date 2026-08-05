@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, instantiate, isValid, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -19,6 +19,9 @@ export class TaskWindow extends BaseWindow {
 
     /**任务列表布局组件*/
     private _taskLayout: Layout = null;
+
+    /**任务列表刷新序号*/
+    private _taskRefreshVersion: number = 0;
 
     constructor(){
         super();
@@ -58,12 +61,17 @@ export class TaskWindow extends BaseWindow {
 
     /**刷新任务列表*/
     private async refreshTaskList() {
+        /**本次任务列表刷新序号*/
+        const refreshVersion = ++this._taskRefreshVersion;
         /** 任务显示列表 */
         const taskDisplayDataList = app.taskSystem.getTaskDisplayDataList();
         /** 本次刷新任务项快照，避免异步加载图标期间被后续刷新改写 */
         const taskItemNodeList = this.ensureTaskItemCount(taskDisplayDataList.length);
         for (let i = 0; i < taskDisplayDataList.length; i++) {
-            await this.refreshTaskItem(taskItemNodeList[i], taskDisplayDataList[i]);
+            await this.refreshTaskItem(taskItemNodeList[i], taskDisplayDataList[i], refreshVersion);
+            if (!this.isTaskRefreshValid(refreshVersion)) {
+                return;
+            }
         }
         this.updateTaskContentHeight();
     }
@@ -94,7 +102,7 @@ export class TaskWindow extends BaseWindow {
     }
 
     /**刷新单个任务项*/
-    private async refreshTaskItem(taskNode: Node, taskDisplayData: TaskDisplayData) {
+    private async refreshTaskItem(taskNode: Node, taskDisplayData: TaskDisplayData, refreshVersion: number) {
         /** 标题文本组件 */
         const titleNode = taskNode.getChildByName('title');
         /** 标题文本组件 */
@@ -140,7 +148,15 @@ export class TaskWindow extends BaseWindow {
             SpriteFrame,
             taskDisplayData.bundle,
         );
+        if (!this.isTaskRefreshValid(refreshVersion) || !isValid(taskNode, true)) {
+            return;
+        }
         iconSprite.spriteFrame = iconSpriteFrame;
+    }
+
+    /**检查异步任务刷新是否仍可写入界面*/
+    private isTaskRefreshValid(refreshVersion: number) {
+        return this._taskRefreshVersion === refreshVersion && isValid(this.node, true);
     }
 
     /**更新滚动内容高度*/

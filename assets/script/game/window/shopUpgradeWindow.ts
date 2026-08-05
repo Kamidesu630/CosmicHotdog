@@ -1,4 +1,4 @@
-import { _decorator, Button, instantiate, Label, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, instantiate, isValid, Label, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -16,6 +16,9 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**属性商店节点列表*/
     private _attributeBarNodeList: Node[] = [];
+
+    /**属性商店列表刷新序号*/
+    private _purchaseListRefreshVersion: number = 0;
 
     constructor() {
         super();
@@ -53,6 +56,8 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**初始化购买列表*/
     private async initializePurchaseList() {
+        /**本次属性商店列表刷新序号*/
+        const refreshVersion = ++this._purchaseListRefreshVersion;
         this._shopUpgradeConfigList = this.buildShopUpgradeConfigList();
         if (this._shopUpgradeConfigList.length <= 0) {
             throw new Error('[ShopUpgradeWindow] 当前没有可用的局外属性商店配置');
@@ -60,11 +65,17 @@ export class ShopUpgradeWindow extends BaseWindow {
         this.clearPurchaseListNode();
         const templateNode = this.views['content'].getChildByName('stats');
         this._attributeBarNodeList.push(templateNode);
-        await this.initAttributeBar(templateNode, this._shopUpgradeConfigList[0]);
+        await this.initAttributeBar(templateNode, this._shopUpgradeConfigList[0], refreshVersion);
+        if (!this.isPurchaseListRefreshValid(refreshVersion)) {
+            return;
+        }
         for (let i = 1; i < this._shopUpgradeConfigList.length; i++) {
             const newNode = this.clonePurchaseListNode();
             this._attributeBarNodeList.push(newNode);
-            await this.initAttributeBar(newNode, this._shopUpgradeConfigList[i]);
+            await this.initAttributeBar(newNode, this._shopUpgradeConfigList[i], refreshVersion);
+            if (!this.isPurchaseListRefreshValid(refreshVersion)) {
+                return;
+            }
         }
         this.updateContentHeight(templateNode);
     }
@@ -88,7 +99,7 @@ export class ShopUpgradeWindow extends BaseWindow {
     }
 
     /**初始化属性栏*/
-    public async initAttributeBar(node:Node, config: ShopUpgradeConfig) {
+    public async initAttributeBar(node:Node, config: ShopUpgradeConfig, refreshVersion: number) {
         /**当前英雄该商品已购买等级*/
         const currentLevel = app.heroDataSystem.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
         /**是否已经满级*/
@@ -109,6 +120,9 @@ export class ShopUpgradeWindow extends BaseWindow {
             SpriteFrame,
             config.bundle,
         );
+        if (!this.isPurchaseListRefreshValid(refreshVersion) || !isValid(node, true)) {
+            return;
+        }
         icon.spriteFrame = iconSpriteFrame;
         txt.string = this.buildAttributeDescText(config, currentLevel, isMaxLevel, displayLevelConfig.value);
         levelText.string = this.buildLevelText(currentLevel);
@@ -133,6 +147,11 @@ export class ShopUpgradeWindow extends BaseWindow {
             this.onClickPlayAdUpgrade(config);
             app.audioMgr.playClickClip();
         }, this);
+    }
+
+    /**检查异步属性商店刷新是否仍可写入界面*/
+    private isPurchaseListRefreshValid(refreshVersion: number) {
+        return this._purchaseListRefreshVersion === refreshVersion && isValid(this.node, true);
     }
 
     /**构建属性商店配置列表*/
