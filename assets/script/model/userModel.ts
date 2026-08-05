@@ -66,6 +66,8 @@ interface UserProgressCacheData {
     unlockedExtraEntryIdList: number[];
     /**当前玩家额外解锁武器词条池*/
     unlockedExtraWeaponEntryIdList: number[];
+    /**当前玩家已解锁彩词条池*/
+    unlockedColorAffixIdList?: number[];
     /**当前玩家额外解锁局外属性列表*/
     unlockedExtraShopUpgradeEntryKeyList: string[];
     /**当前玩家任务进度结果*/
@@ -170,6 +172,9 @@ export class UserModel{
     /** 当前玩家额外解锁武器词条池 */
     private _unlockedExtraWeaponEntryIdList: number[] = [];
 
+    /** 当前玩家已解锁彩词条池 */
+    private _unlockedColorAffixIdList: number[] = [];
+
     /** 当前玩家额外解锁局外属性列表 */
     private _unlockedExtraShopUpgradeEntryKeyList: string[] = [];
 
@@ -220,6 +225,26 @@ export class UserModel{
     /** 设置当前玩家额外解锁武器词条池 */
     public set unlockedExtraWeaponEntryIdList(val: number[]) {
         this._unlockedExtraWeaponEntryIdList = val;
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+    }
+
+    /** 获取当前玩家已解锁彩词条池 */
+    public get unlockedColorAffixIdList() {
+        return this._unlockedColorAffixIdList;
+    }
+
+    /** 解锁指定彩词条 */
+    public unlockColorAffix(affixId: number) {
+        /** 彩词条编号 */
+        const safeAffixId = affixId | 0;
+        if (safeAffixId <= 0) {
+            throw new Error(`[UserModel] 彩词条编号非法: affixId=${safeAffixId}`);
+        }
+        if (this._unlockedColorAffixIdList.indexOf(safeAffixId) >= 0) {
+            return;
+        }
+        this._unlockedColorAffixIdList.push(safeAffixId);
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
@@ -442,6 +467,7 @@ export class UserModel{
                 ],
                 unlockedExtraEntryIdList: [],
                 unlockedExtraWeaponEntryIdList: [],
+                unlockedColorAffixIdList: [],
                 unlockedExtraShopUpgradeEntryKeyList: [],
                 taskProgressMap: Object.create(null),
                 mapHighestUnlockedLevelRecord: Object.create(null),
@@ -472,6 +498,7 @@ export class UserModel{
                 heroList: this.cloneHeroList(this._heroList),
                 unlockedExtraEntryIdList: this._unlockedExtraEntryIdList.slice(),
                 unlockedExtraWeaponEntryIdList: this._unlockedExtraWeaponEntryIdList.slice(),
+                unlockedColorAffixIdList: this._unlockedColorAffixIdList.slice(),
                 unlockedExtraShopUpgradeEntryKeyList: this._unlockedExtraShopUpgradeEntryKeyList.slice(),
                 taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
                 mapHighestUnlockedLevelRecord: this.buildMapHighestUnlockedLevelRecord(),
@@ -509,6 +536,11 @@ export class UserModel{
         } else {
             this._unlockedExtraWeaponEntryIdList = [];
         }
+        if (Array.isArray(progressCacheData.unlockedColorAffixIdList)) {
+            this._unlockedColorAffixIdList = this.cloneNumberList(progressCacheData.unlockedColorAffixIdList);
+        } else {
+            this._unlockedColorAffixIdList = [];
+        }
         if (Array.isArray(progressCacheData.unlockedExtraShopUpgradeEntryKeyList)) {
             this._unlockedExtraShopUpgradeEntryKeyList = this.cloneStringList(progressCacheData.unlockedExtraShopUpgradeEntryKeyList);
         } else {
@@ -545,6 +577,11 @@ export class UserModel{
         }
         if (cacheSnapshot.progress.unlockedExtraWeaponEntryIdList !== undefined) {
             if (!Array.isArray(cacheSnapshot.progress.unlockedExtraWeaponEntryIdList)) {
+                return false;
+            }
+        }
+        if (cacheSnapshot.progress.unlockedColorAffixIdList !== undefined) {
+            if (!Array.isArray(cacheSnapshot.progress.unlockedColorAffixIdList)) {
                 return false;
             }
         }

@@ -1,4 +1,5 @@
 import app from '../../../../app';
+import { ColorAffixRuntime } from '../../../../cfg/colorAffixRuntimeData';
 import { WeaponEntryRuntime } from '../../../../cfg/weaponEntryRuntimeData';
 import { HeroStats } from '../../../entity/hero/heroStats';
 import {
@@ -82,7 +83,7 @@ export class EntrySelectCandidateService {
         }
 
         if (this.canSelectColorAffixInMixedPool()) {
-            const colorAffixRuntimeList = app.colorAffixRuntimeData.runtimeList;
+            const colorAffixRuntimeList = this.buildUnlockedColorAffixRuntimeList();
             for (let i = 0; i < colorAffixRuntimeList.length; i++) {
                 const colorAffixRuntime = colorAffixRuntimeList[i];
                 remainCandidateList.push({
@@ -486,7 +487,29 @@ export class EntrySelectCandidateService {
 
     /** 判断彩词条能否加入常规混合词条池 */
     private static canSelectColorAffixInMixedPool() {
-        return app.combatData.colorAffixId === 0 && app.combatData.enemySpawnSystems.isColorAffixAvailable;
+        return app.combatData.colorAffixId === 0
+            && app.combatData.enemySpawnSystems.isColorAffixAvailable
+            && app.userModel.unlockedColorAffixIdList.length > 0;
+    }
+
+    /** 构建当前玩家已解锁的彩词条运行时列表 */
+    private static buildUnlockedColorAffixRuntimeList() {
+        /** 已解锁彩词条编号列表 */
+        const unlockedColorAffixIdList = app.userModel.unlockedColorAffixIdList;
+        /** 已加入彩词条编号集合 */
+        const addedColorAffixIdSet: Set<number> = new Set();
+        /** 已解锁彩词条运行时列表 */
+        const colorAffixRuntimeList: ColorAffixRuntime[] = [];
+        for (let i = 0; i < unlockedColorAffixIdList.length; i++) {
+            /** 当前彩词条编号 */
+            const affixId = unlockedColorAffixIdList[i] | 0;
+            if (addedColorAffixIdSet.has(affixId)) {
+                continue;
+            }
+            addedColorAffixIdSet.add(affixId);
+            colorAffixRuntimeList.push(app.colorAffixRuntimeData.getRuntime(affixId));
+        }
+        return colorAffixRuntimeList;
     }
 
     /** 计算属性候选池总权重 */

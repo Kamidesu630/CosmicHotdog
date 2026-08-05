@@ -313,6 +313,10 @@ export class TaskSystem {
             case 'unlockWeaponEntry':
                 app.heroDataSystem.unlockAvailableWeaponEntryId(safeRewardValue);
                 return;
+            case 'unlockColorAffix':
+                app.colorAffixRuntimeData.getRuntime(safeRewardValue);
+                app.userModel.unlockColorAffix(safeRewardValue);
+                return;
             case 'unlockShopUpgrade':
                 app.heroDataSystem.unlockAvailableShopUpgrade(safeRewardValue);
                 return;
@@ -340,6 +344,8 @@ export class TaskSystem {
                 return `奖励：解锁词条 ${this.getEntryName(rewardValue)}`;
             case 'unlockWeaponEntry':
                 return `奖励：解锁武器词条 ${this.getWeaponEntryName(rewardValue)}`;
+            case 'unlockColorAffix':
+                return `奖励：解锁彩词条 ${this.getColorAffixName(rewardValue)}`;
             case 'unlockShopUpgrade':
                 return `奖励：解锁局外属性 ${app.heroDataSystem.getShopUpgradeConfig(rewardValue).name}`;
         }
@@ -358,6 +364,13 @@ export class TaskSystem {
         /** 武器词条运行时 */
         const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(entryId);
         return weaponEntryRuntime.name;
+    }
+
+    /** 读取彩词条名称 */
+    private getColorAffixName(affixId: number) {
+        /** 彩词条运行时 */
+        const colorAffixRuntime = app.colorAffixRuntimeData.getRuntime(affixId);
+        return colorAffixRuntime.name;
     }
 
     /**追加已领取阶段显示数据*/
