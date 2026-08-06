@@ -323,6 +323,33 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',30,100,'enemy','EffectPlayAnim'));
         //预加载方尖碑
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
+        //预加载属性词条卡牌
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+            'entryStats',
+            'prefab/common/entrySelectStats',
+            3,
+            100,
+            'battleCommon',
+            'EntrySelectCard',
+        ));
+        //预加载普通武器词条卡牌
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+            'entryWeapon',
+            'prefab/common/entrySelectWeapon',
+            3,
+            100,
+            'battleCommon',
+            'EntrySelectCard',
+        ));
+        //预加载进化样式词条卡牌，彩词条复用该卡牌池
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+            'entryWeaponAdv',
+            'prefab/common/entrySelectWeaponAdv',
+            3,
+            100,
+            'battleCommon',
+            'EntrySelectCard',
+        ));
 
         await app.combatData.battleStatusVfxSystem.preload();
         await this._preloadBattleBulletPools(registerTaskList);

@@ -1,11 +1,13 @@
-import { _decorator, Button, instantiate, Label, Node, Prefab, RichText, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, Button, Label, Node, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
 import { HeroStats } from '../../../entity/hero/heroStats';
-import { ColorAffixRuntime, resolveColorAffixDescription } from '../../../../cfg/colorAffixRuntimeData';
+import { ColorAffixRuntime } from '../../../../cfg/colorAffixRuntimeData';
 import { EntrySelectCandidateService } from './entrySelectCandidateService';
-import { EntrySelectDescBuilder } from './entrySelectDescBuilder';
+import {
+    EntrySelectCard,
+} from './entrySelectCard';
 import {
     EntrySelectWindowInitData,
     entryWindowModel,
@@ -15,6 +17,16 @@ import {
     WeaponEntryCandidate,
 } from './entrySelectTypes';
 const { ccclass } = _decorator;
+
+/** 当前展示卡牌运行时数据 */
+interface DisplayedEntryCardRuntime {
+    /** 所属对象池键 */
+    poolKey: string;
+    /** 卡牌节点 */
+    node: Node;
+    /** 卡牌脚本 */
+    card: EntrySelectCard;
+}
 
 @ccclass('EntrySelectWindow')
 export class EntrySelectWindow extends BaseWindow {
@@ -44,6 +56,9 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 当前展示的混合词条候选列表 */
     private _mixedEntryCandidateList: MixedEntryCandidate[] = [];
+
+    /** 当前展示的卡牌节点列表 */
+    private _displayedCardRuntimeList: DisplayedEntryCardRuntime[] = [];
 
     constructor() {
         super();
@@ -375,32 +390,24 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 动态加载属性词条 */
     public async loadStatsEntryWindow(statsEntryCandidate: StatsEntryCandidate, candidateIndex: number): Promise<void> {
-        /** 属性词条预制体 */
-        const node = await app.loadResMgr.loadAsset<Prefab>('prefab/common/entrySelectStats', Prefab, 'battleCommon');
-        /** 词条节点 */
-        const entryNode = instantiate(node);
-        this.views['root'].addChild(entryNode);
-        this.bindClickEvent(entryNode, () => {
+        /** 属性词条卡牌 */
+        const card = await this.takeCardFromPool('entryStats');
+        await card.initializeStatsEntry(statsEntryCandidate, () => {
             this.selectStatsEntryCandidate(candidateIndex);
         });
-        await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
+        card.node.active = true;
     }
 
     /** 动态加载武器词条 */
     public async loadWeaponEntryWindow(weaponEntryCandidate: WeaponEntryCandidate, candidateIndex: number): Promise<void> {
-        /** 武器词条预制体 */
-        const node = await app.loadResMgr.loadAsset<Prefab>(
-            this.resolveWeaponEntryPrefabPath(weaponEntryCandidate),
-            Prefab,
-            'battleCommon'
-        );
-        /** 词条节点 */
-        const entryNode = instantiate(node);
-        this.views['root'].addChild(entryNode);
-        this.bindClickEvent(entryNode, () => {
+        /** 武器词条卡牌对象池键 */
+        const poolKey = this.resolveWeaponCardPoolKey(weaponEntryCandidate);
+        /** 武器词条卡牌 */
+        const card = await this.takeCardFromPool(poolKey);
+        await card.initializeWeaponEntry(weaponEntryCandidate, () => {
             this.selectWeaponEntryCandidate(candidateIndex);
         });
-        await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
+        card.node.active = true;
     }
 
     /** 动态加载混合词条 */
@@ -412,15 +419,12 @@ export class EntrySelectWindow extends BaseWindow {
                 throw new Error(`[EntrySelectWindow] 混合属性词条候选不存在: candidateIndex=${candidateIndex}`);
             }
 
-            /** 属性词条预制体 */
-            const node = await app.loadResMgr.loadAsset<Prefab>('prefab/common/entrySelectStats', Prefab, 'battleCommon');
-            /** 词条节点 */
-            const entryNode = instantiate(node);
-            this.views['root'].addChild(entryNode);
-            this.bindClickEvent(entryNode, () => {
+            /** 属性词条卡牌 */
+        const card = await this.takeCardFromPool('entryStats');
+            await card.initializeStatsEntry(statsEntryCandidate, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
+            card.node.active = true;
             return;
         }
 
@@ -431,19 +435,14 @@ export class EntrySelectWindow extends BaseWindow {
                 throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${candidateIndex}`);
             }
 
-            /** 武器词条预制体 */
-            const node = await app.loadResMgr.loadAsset<Prefab>(
-                this.resolveWeaponEntryPrefabPath(weaponEntryCandidate),
-                Prefab,
-                'battleCommon'
-            );
-            /** 词条节点 */
-            const entryNode = instantiate(node);
-            this.views['root'].addChild(entryNode);
-            this.bindClickEvent(entryNode, () => {
+            /** 武器词条卡牌对象池键 */
+            const poolKey = this.resolveWeaponCardPoolKey(weaponEntryCandidate);
+            /** 武器词条卡牌 */
+            const card = await this.takeCardFromPool(poolKey);
+            await card.initializeWeaponEntry(weaponEntryCandidate, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
+            card.node.active = true;
             return;
         }
 
@@ -461,25 +460,12 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 动态加载彩词条，复用进化武器卡牌背景 */
     private async loadColorAffixWindow(colorAffixRuntime: ColorAffixRuntime, candidateIndex: number) {
-        const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/common/entrySelectWeaponAdv', Prefab, 'battleCommon');
-        const entryNode = instantiate(prefab);
-        this.views['root'].addChild(entryNode);
-        this.bindClickEvent(entryNode, () => {
+        /** 彩词条卡牌 */
+        const card = await this.takeCardFromPool('entryWeaponAdv');
+        await card.initializeColorAffix(colorAffixRuntime, () => {
             this.selectMixedEntryCandidate(candidateIndex);
         });
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            colorAffixRuntime.icon + '/spriteFrame',
-            SpriteFrame,
-            colorAffixRuntime.bundle,
-        );
-        /** 彩词条卡牌内容节点 */
-        const contentNode = entryNode.getChildByName('content');
-        contentNode.getChildByName('level').getComponent(Label).string = '彩';
-        contentNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite).spriteFrame = iconSpriteFrame;
-        contentNode.getChildByName('txt').getComponent(Label).string = colorAffixRuntime.name;
-        contentNode.getChildByName('txt_2').getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(
-            resolveColorAffixDescription(colorAffixRuntime)
-        );
+        card.node.active = true;
     }
 
     /** 获取静态英雄属性脚本 */
@@ -519,9 +505,15 @@ export class EntrySelectWindow extends BaseWindow {
         this._mixedEntryCandidateList.length = 0;
     }
 
-    /** 清空当前展示节点 */
+    /** 回收当前展示卡牌 */
     private clearDisplayedCandidateNode() {
-        this.views['root'].destroyAllChildren();
+        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+            /** 当前展示卡牌 */
+            const displayedCardRuntime = this._displayedCardRuntimeList[i];
+            displayedCardRuntime.card.resetForRecycle();
+            app.objectPoolManager.recycle(displayedCardRuntime.poolKey, displayedCardRuntime.node);
+        }
+        this._displayedCardRuntimeList.length = 0;
     }
 
     /** 应用当前展示的全部奖励 */
@@ -683,101 +675,27 @@ export class EntrySelectWindow extends BaseWindow {
         return true;
     }
 
-    /** 解析武器词条展示预制体路径 */
-    private resolveWeaponEntryPrefabPath(weaponEntryCandidate: WeaponEntryCandidate) {
+    /** 解析武器词条卡牌对象池键 */
+    private resolveWeaponCardPoolKey(weaponEntryCandidate: WeaponEntryCandidate) {
         if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
-            return 'prefab/common/entrySelectWeaponAdv';
+            return 'entryWeaponAdv';
         }
-        return 'prefab/common/entrySelectWeapon';
+        return 'entryWeapon';
     }
 
-    /** 填充属性词条节点内容 */
-    private async fillStatsEntryNode(entryNode: Node, statsEntryCandidate: StatsEntryCandidate): Promise<void> {
-        /** 属性词条卡牌内容节点 */
-        const contentNode = entryNode.getChildByName('content');
-        /** 词条运行时数据 */
-        const entryRuntime = statsEntryCandidate.entryRuntime;
-        /** 词条等级运行时数据 */
-        const entryLevelRuntime = statsEntryCandidate.entryLevelRuntime;
-        /** 效果名称文本 */
-        const effectNameText = EntrySelectDescBuilder.buildEffectNameText(entryLevelRuntime.effectList);
-        /** 效果数值文本 */
-        const effectValueText = EntrySelectDescBuilder.buildEffectValueText(statsEntryCandidate);
-        /** 词条图标资源 */
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            entryLevelRuntime.icon + '/spriteFrame',
-            SpriteFrame,
-            entryLevelRuntime.bundle,
-        );
-
-        /** 词条等级文本 */
-        const level = contentNode.getChildByName('level').getComponent(Label);
-        if (statsEntryCandidate.currentLevel <= 0) {
-            level.string = 'New';
-        }
-        else {
-            level.string = `Lv.${statsEntryCandidate.nextLevel}`;
-        }
-
-        /** 词条图标 */
-        const icon = contentNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
-        icon.spriteFrame = iconSpriteFrame;
-
-        /** 词条名称 */
-        const name = contentNode.getChildByName('txt').getComponent(Label);
-        name.string = entryRuntime.name;
-
-        /** 变化属性名 */
-        const statsName = contentNode.getChildByName('txt_1').getComponent(Label);
-        statsName.string = effectNameText;
-
-        /** 变化属性 */
-        const stats = contentNode.getChildByName('txt_2').getComponent(RichText);
-        stats.string = effectValueText;
-    }
-
-    /** 填充武器词条节点内容 */
-    private async fillWeaponEntryNode(entryNode: Node, weaponEntryCandidate: WeaponEntryCandidate): Promise<void> {
-        /** 武器词条卡牌内容节点 */
-        const contentNode = entryNode.getChildByName('content');
-        /** 武器词条运行时数据 */
-        const weaponEntryRuntime = weaponEntryCandidate.weaponEntryRuntime;
-        /** 武器词条等级运行时数据 */
-        const weaponEntryLevelRuntime = weaponEntryCandidate.weaponEntryLevelRuntime;
-        /** 词条图标资源 */
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            weaponEntryLevelRuntime.icon + '/spriteFrame',
-            SpriteFrame,
-            weaponEntryLevelRuntime.bundle,
-        );
-
-        /** 词条等级文本 */
-        const level = contentNode.getChildByName('level').getComponent(Label);
-        if (weaponEntryCandidate.currentLevel <= 0) {
-            if (weaponEntryRuntime.isAdvance) {
-                level.string = '进化';
-            }
-            else {
-                level.string = 'New';
-            }
-        }
-        else {
-            level.string = `Lv.${weaponEntryCandidate.nextLevel}`;
-        }
-
-        /** 词条图标 */
-        const icon = contentNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite);
-        icon.spriteFrame = iconSpriteFrame;
-
-        /** 词条名称 */
-        const name = contentNode.getChildByName('txt').getComponent(Label);
-        name.string = weaponEntryRuntime.name;
-
-        /** 武器描述文本 */
-        const stats = contentNode.getChildByName('txt_2').getComponent(RichText);
-        stats.string = EntrySelectDescBuilder.wrapWeaponDescRichText(
-            EntrySelectDescBuilder.buildWeaponLevelText(weaponEntryCandidate)
-        );
+    /** 从对象池取出词条卡牌 */
+    private async takeCardFromPool(poolKey: string) {
+        /** 当前词条卡牌节点 */
+        const entryNode = await app.objectPoolManager.spawnAndInit(poolKey, undefined, this.views['root']);
+        /** 当前词条卡牌脚本 */
+        const card = app.objectPoolManager.getCachedScript<EntrySelectCard>(entryNode);
+        entryNode.active = false;
+        this._displayedCardRuntimeList.push({
+            poolKey: poolKey,
+            node: entryNode,
+            card: card,
+        });
+        return card;
     }
 
     /** 播放关闭弹窗动画并销毁 */
@@ -785,6 +703,7 @@ export class EntrySelectWindow extends BaseWindow {
         tween(this.node)
             .to(0.3, { scale: new Vec3(0, 0, 0) }, { easing: 'backInOut' })
             .call(() => {
+                this.clearDisplayedCandidateNode();
                 if (this._onClosed !== null) {
                     this._onClosed();
                 }
