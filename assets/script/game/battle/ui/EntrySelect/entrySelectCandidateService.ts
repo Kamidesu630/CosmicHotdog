@@ -105,18 +105,20 @@ export class EntrySelectCandidateService {
             throw new Error('[EntrySelectWindow] 当前没有可抽取的混合词条');
         }
 
+        /** 满足进化条件的武器候选池 */
+        const advanceCandidateList: MixedEntryCandidate[] = [];
+        /** 常规混合候选池 */
+        const normalCandidateList: MixedEntryCandidate[] = [];
+        this.splitMixedCandidateListByAdvance(remainCandidateList, advanceCandidateList, normalCandidateList);
+
         /** 最终混合候选列表 */
         const selectedCandidateList: MixedEntryCandidate[] = [];
-        for (let i = 0; i < finalSelectCount; i++) {
-            /** 当前总权重 */
-            const totalWeight = this.calculateMixedTotalWeight(remainCandidateList);
-            /** 命中下标 */
-            const selectedIndex = this.selectMixedCandidateIndexByWeight(remainCandidateList, totalWeight);
-            /** 命中候选 */
-            const selectedCandidate = remainCandidateList[selectedIndex];
-            selectedCandidateList.push(selectedCandidate);
-            remainCandidateList.splice(selectedIndex, 1);
-        }
+        /** 本次优先展示的进化词条数量 */
+        const advanceSelectCount = Math.min(finalSelectCount, advanceCandidateList.length);
+        this.selectMixedCandidateListByWeight(advanceCandidateList, advanceSelectCount, selectedCandidateList);
+        /** 常规词条补足剩余展示位 */
+        const normalSelectCount = finalSelectCount - selectedCandidateList.length;
+        this.selectMixedCandidateListByWeight(normalCandidateList, normalSelectCount, selectedCandidateList);
         return selectedCandidateList;
     }
 
@@ -331,9 +333,89 @@ export class EntrySelectCandidateService {
             throw new Error('[EntrySelectWindow] 当前没有可抽取的武器词条');
         }
 
+        /** 满足进化条件的武器候选池 */
+        const advanceCandidateList: WeaponEntryCandidate[] = [];
+        /** 常规武器候选池 */
+        const normalCandidateList: WeaponEntryCandidate[] = [];
+        this.splitWeaponCandidateListByAdvance(remainCandidateList, advanceCandidateList, normalCandidateList);
+
         /** 最终候选列表 */
         const selectedCandidateList: WeaponEntryCandidate[] = [];
-        for (let i = 0; i < finalSelectCount; i++) {
+        /** 本次优先展示的进化词条数量 */
+        const advanceSelectCount = Math.min(finalSelectCount, advanceCandidateList.length);
+        this.selectWeaponCandidateListByWeight(advanceCandidateList, advanceSelectCount, selectedCandidateList);
+        /** 常规词条补足剩余展示位 */
+        const normalSelectCount = finalSelectCount - selectedCandidateList.length;
+        this.selectWeaponCandidateListByWeight(normalCandidateList, normalSelectCount, selectedCandidateList);
+        return selectedCandidateList;
+    }
+
+    /** 按是否进化拆分武器候选池 */
+    private static splitWeaponCandidateListByAdvance(
+        candidateList: WeaponEntryCandidate[],
+        advanceCandidateList: WeaponEntryCandidate[],
+        normalCandidateList: WeaponEntryCandidate[],
+    ) {
+        for (let i = 0; i < candidateList.length; i++) {
+            /** 当前武器候选 */
+            const weaponEntryCandidate = candidateList[i];
+            if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+                advanceCandidateList.push(weaponEntryCandidate);
+                continue;
+            }
+            normalCandidateList.push(weaponEntryCandidate);
+        }
+    }
+
+    /** 按是否进化拆分混合候选池 */
+    private static splitMixedCandidateListByAdvance(
+        candidateList: MixedEntryCandidate[],
+        advanceCandidateList: MixedEntryCandidate[],
+        normalCandidateList: MixedEntryCandidate[],
+    ) {
+        for (let i = 0; i < candidateList.length; i++) {
+            /** 当前混合候选 */
+            const mixedEntryCandidate = candidateList[i];
+            if (mixedEntryCandidate.type === MixedEntryCandidateType.weapon) {
+                /** 当前武器候选 */
+                const weaponEntryCandidate = mixedEntryCandidate.weaponEntryCandidate;
+                if (weaponEntryCandidate === null) {
+                    throw new Error(`[EntrySelectWindow] 混合武器词条候选不存在: candidateIndex=${i}`);
+                }
+                if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
+                    advanceCandidateList.push(mixedEntryCandidate);
+                    continue;
+                }
+            }
+            normalCandidateList.push(mixedEntryCandidate);
+        }
+    }
+
+    /** 从混合候选池按权重抽取指定数量 */
+    private static selectMixedCandidateListByWeight(
+        remainCandidateList: MixedEntryCandidate[],
+        selectCount: number,
+        selectedCandidateList: MixedEntryCandidate[],
+    ) {
+        for (let i = 0; i < selectCount; i++) {
+            /** 当前总权重 */
+            const totalWeight = this.calculateMixedTotalWeight(remainCandidateList);
+            /** 命中下标 */
+            const selectedIndex = this.selectMixedCandidateIndexByWeight(remainCandidateList, totalWeight);
+            /** 命中候选 */
+            const selectedCandidate = remainCandidateList[selectedIndex];
+            selectedCandidateList.push(selectedCandidate);
+            remainCandidateList.splice(selectedIndex, 1);
+        }
+    }
+
+    /** 从武器候选池按权重抽取指定数量 */
+    private static selectWeaponCandidateListByWeight(
+        remainCandidateList: WeaponEntryCandidate[],
+        selectCount: number,
+        selectedCandidateList: WeaponEntryCandidate[],
+    ) {
+        for (let i = 0; i < selectCount; i++) {
             /** 当前总权重 */
             const totalWeight = this.calculateWeaponTotalWeight(remainCandidateList);
             /** 命中下标 */
@@ -343,7 +425,6 @@ export class EntrySelectCandidateService {
             selectedCandidateList.push(selectedCandidate);
             remainCandidateList.splice(selectedIndex, 1);
         }
-        return selectedCandidateList;
     }
 
     /** 构建属性候选词条编号列表 */

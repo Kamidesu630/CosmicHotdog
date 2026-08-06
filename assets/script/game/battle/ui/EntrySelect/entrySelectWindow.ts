@@ -383,7 +383,7 @@ export class EntrySelectWindow extends BaseWindow {
         this.bindClickEvent(entryNode, () => {
             this.selectStatsEntryCandidate(candidateIndex);
         });
-        await this.fillStatsEntryNode(entryNode.getChildByName('content'), statsEntryCandidate);
+        await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
     }
 
     /** 动态加载武器词条 */
@@ -400,7 +400,7 @@ export class EntrySelectWindow extends BaseWindow {
         this.bindClickEvent(entryNode, () => {
             this.selectWeaponEntryCandidate(candidateIndex);
         });
-        await this.fillWeaponEntryNode(entryNode.getChildByName('content'), weaponEntryCandidate);
+        await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
     }
 
     /** 动态加载混合词条 */
@@ -420,7 +420,7 @@ export class EntrySelectWindow extends BaseWindow {
             this.bindClickEvent(entryNode, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            await this.fillStatsEntryNode(entryNode.getChildByName('content'), statsEntryCandidate);
+            await this.fillStatsEntryNode(entryNode, statsEntryCandidate);
             return;
         }
 
@@ -443,7 +443,7 @@ export class EntrySelectWindow extends BaseWindow {
             this.bindClickEvent(entryNode, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            await this.fillWeaponEntryNode(entryNode.getChildByName('content'), weaponEntryCandidate);
+            await this.fillWeaponEntryNode(entryNode, weaponEntryCandidate);
             return;
         }
 
@@ -472,10 +472,12 @@ export class EntrySelectWindow extends BaseWindow {
             SpriteFrame,
             colorAffixRuntime.bundle,
         );
-        entryNode.getChildByName('level').getComponent(Label).string = '彩';
-        entryNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite).spriteFrame = iconSpriteFrame;
-        entryNode.getChildByName('txt').getComponent(Label).string = colorAffixRuntime.name;
-        entryNode.getChildByName('txt_2').getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(
+        /** 彩词条卡牌内容节点 */
+        const contentNode = entryNode.getChildByName('content');
+        contentNode.getChildByName('level').getComponent(Label).string = '彩';
+        contentNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite).spriteFrame = iconSpriteFrame;
+        contentNode.getChildByName('txt').getComponent(Label).string = colorAffixRuntime.name;
+        contentNode.getChildByName('txt_2').getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(
             resolveColorAffixDescription(colorAffixRuntime)
         );
     }
@@ -691,6 +693,8 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 填充属性词条节点内容 */
     private async fillStatsEntryNode(entryNode: Node, statsEntryCandidate: StatsEntryCandidate): Promise<void> {
+        /** 属性词条卡牌内容节点 */
+        const contentNode = entryNode.getChildByName('content');
         /** 词条运行时数据 */
         const entryRuntime = statsEntryCandidate.entryRuntime;
         /** 词条等级运行时数据 */
@@ -707,7 +711,7 @@ export class EntrySelectWindow extends BaseWindow {
         );
 
         /** 词条等级文本 */
-        const level = entryNode.getChildByName('level').getComponent(Label);
+        const level = contentNode.getChildByName('level').getComponent(Label);
         if (statsEntryCandidate.currentLevel <= 0) {
             level.string = 'New';
         }
@@ -716,24 +720,26 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         /** 词条图标 */
-        const icon = entryNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
+        const icon = contentNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
         /** 词条名称 */
-        const name = entryNode.getChildByName('txt').getComponent(Label);
+        const name = contentNode.getChildByName('txt').getComponent(Label);
         name.string = entryRuntime.name;
 
         /** 变化属性名 */
-        const statsName = entryNode.getChildByName('txt_1').getComponent(Label);
+        const statsName = contentNode.getChildByName('txt_1').getComponent(Label);
         statsName.string = effectNameText;
 
         /** 变化属性 */
-        const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
+        const stats = contentNode.getChildByName('txt_2').getComponent(RichText);
         stats.string = effectValueText;
     }
 
     /** 填充武器词条节点内容 */
     private async fillWeaponEntryNode(entryNode: Node, weaponEntryCandidate: WeaponEntryCandidate): Promise<void> {
+        /** 武器词条卡牌内容节点 */
+        const contentNode = entryNode.getChildByName('content');
         /** 武器词条运行时数据 */
         const weaponEntryRuntime = weaponEntryCandidate.weaponEntryRuntime;
         /** 武器词条等级运行时数据 */
@@ -746,7 +752,7 @@ export class EntrySelectWindow extends BaseWindow {
         );
 
         /** 词条等级文本 */
-        const level = entryNode.getChildByName('level').getComponent(Label);
+        const level = contentNode.getChildByName('level').getComponent(Label);
         if (weaponEntryCandidate.currentLevel <= 0) {
             if (weaponEntryRuntime.isAdvance) {
                 level.string = '进化';
@@ -760,15 +766,15 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         /** 词条图标 */
-        const icon = entryNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite);
+        const icon = contentNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
         /** 词条名称 */
-        const name = entryNode.getChildByName('txt').getComponent(Label);
+        const name = contentNode.getChildByName('txt').getComponent(Label);
         name.string = weaponEntryRuntime.name;
 
         /** 武器描述文本 */
-        const stats = entryNode.getChildByName('txt_2').getComponent(RichText);
+        const stats = contentNode.getChildByName('txt_2').getComponent(RichText);
         stats.string = EntrySelectDescBuilder.wrapWeaponDescRichText(
             EntrySelectDescBuilder.buildWeaponLevelText(weaponEntryCandidate)
         );
