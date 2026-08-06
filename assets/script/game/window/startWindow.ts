@@ -21,8 +21,8 @@ export class StartWindow extends BaseWindow {
     /** 按钮防重复点击间隔毫秒 */
     private readonly _repeatClickIntervalMs: number = 300;
 
-    /** 战斗准备界面是否正在加载 */
-    private _isBattlePrepWindowOpening: boolean = false;
+    /** 独立窗口是否正在创建 */
+    private _isIndependentWindowOpening: boolean = false;
 
     constructor(){
         super();
@@ -62,24 +62,11 @@ export class StartWindow extends BaseWindow {
     }
 
     // 开启常规局内游戏窗口
-    public async openSceleMap(){
-        if (!this.consumeOpenActionClick('startBtn')) {
-            return;
-        }
+    public openSceleMap(){
         if (app.combatData.isBattleFlowActive) {
             return;
         }
-        if (this._isBattlePrepWindowOpening) {
-            return;
-        }
-
-        this._isBattlePrepWindowOpening = true;
-        try {
-            await app.uiMgr.showUniqueWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
-        }
-        finally {
-            this._isBattlePrepWindowOpening = false;
-        }
+        this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
     }
 
     // 点击设置
@@ -104,10 +91,7 @@ export class StartWindow extends BaseWindow {
 
     /**开启商店属性窗口*/
     public openShopAttributeWindow() {
-        if (!this.consumeOpenActionClick('stats')) {
-            return;
-        }
-        app.uiMgr.showWindow(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
+        this.openIndependentWindow(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
     }
 
     /**游戏启动销毁窗口*/
@@ -117,18 +101,12 @@ export class StartWindow extends BaseWindow {
 
     /**开启任务系统窗口*/
     public openTaskWindow() {
-        if (!this.consumeOpenActionClick('task')) {
-            return;
-        }
-        app.uiMgr.showWindow(AppEventType.GAME_TASK_WINDOW);
+        this.openIndependentWindow(AppEventType.GAME_TASK_WINDOW);
     }
 
     /**开启英雄系统窗口*/
     public openHeroWindow() {
-        if (!this.consumeOpenActionClick('hero')) {
-            return;
-        }
-        app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW);
+        this.openIndependentWindow(AppEventType.GAME_HERO_WINDOW);
     }
 
     /**开启侧边栏奖励窗口*/
@@ -183,6 +161,24 @@ export class StartWindow extends BaseWindow {
         }
         this._buttonClickTimeMap[buttonKey] = nowTime;
         return true;
+    }
+
+    /** 打开启动页独立窗口 */
+    private async openIndependentWindow(eventName: AppEventType) {
+        if (!this.consumeOpenActionClick('independentWindow')) {
+            return;
+        }
+        if (this._isIndependentWindowOpening) {
+            return;
+        }
+
+        this._isIndependentWindowOpening = true;
+        try {
+            await app.uiMgr.showWindow(eventName);
+        }
+        finally {
+            this._isIndependentWindowOpening = false;
+        }
     }
 
 } 

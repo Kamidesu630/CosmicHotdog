@@ -168,8 +168,10 @@ export class BattlePrepWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('btnReady')) {
             return;
         }
-        app.combatData.mapId = this._selectedMapId;
-        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+        if (!app.combatData.isBattleFlowActive) {
+            app.combatData.mapId = this._selectedMapId;
+            app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+        }
         this.closeSelf();
     }
 
