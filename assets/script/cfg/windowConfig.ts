@@ -148,7 +148,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/shopUpgradeWindow",
             bundleName:"shopUpgradeWindow",
             script:ShopUpgradeWindow,
-            isPopUpAnim:false,
+            isBottomAnimation:true,
         })
         // 战斗准备界面
         this.addConfig({
@@ -171,7 +171,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/taskWindow",
             bundleName:"taskWindow",
             script:TaskWindow,
-            isPopUpAnim:false,
+            isBottomAnimation:true,
         })
         // 角色界面
         this.addConfig({
@@ -179,7 +179,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/heroWindow",
             bundleName:"heroWindow",
             script:HeroWindow,
-            isPopUpAnim:false,
+            isBottomAnimation:true,
         })
 
         // GM界面
