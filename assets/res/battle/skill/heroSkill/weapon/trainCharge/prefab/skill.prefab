@@ -136,6 +136,7 @@
     "configHitLength": 700,
     "configHitWidth": 200,
     "configSpawnRadius": 300,
+    "configFlySpeed": 500,
     "_id": ""
   },
   {

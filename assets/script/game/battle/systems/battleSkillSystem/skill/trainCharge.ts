@@ -19,8 +19,6 @@ const { ccclass, property } = _decorator;
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
 /** 列车弹丸默认预热数量 */
 const TRAIN_PROJECTILE_WARM_COUNT = 2;
-/** 列车弹丸默认飞行速度 */
-const TRAIN_PROJECTILE_FLY_SPEED = 1800;
 /** 列车终点命中特效对象池键 */
 const TRAIN_HIT_EFFECT_POOL_KEY = 'commonHitEffect';
 
@@ -58,6 +56,14 @@ export class TrainCharge extends BaseAutoSkillConfig {
         tooltip: '围绕目标随机采样列车出现位置的半径',
     })
     public configSpawnRadius: number = 300;
+
+    /** 列车飞行速度 */
+    @property({
+        type: CCFloat,
+        displayName: '列车飞行速度',
+        tooltip: '列车冲锋弹丸飞行速度',
+    })
+    public configFlySpeed: number = 500;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -361,7 +367,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
         return this.buildProjectileFlySpeedByDuration(
             projectileResult.spawnWorldPosition,
             projectileResult.landingWorldPosition,
-            TRAIN_PROJECTILE_FLY_SPEED,
+            this.configFlySpeed,
         );
     }
 
