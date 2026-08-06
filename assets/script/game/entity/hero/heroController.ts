@@ -206,7 +206,7 @@ export class HeroController extends BaseWindow {
     public reviveWithInvincible() {
         this.heroStatsScript.resetStats();
         app.combatData.battleCameraSystem.resetDeathGrayTransition();
-        this.heroStatsScript.startReviveInvincible(REVIVE_INVINCIBLE_DURATION_SECONDS);
+        this.heroStatsScript.startInvincible(REVIVE_INVINCIBLE_DURATION_SECONDS);
         this.heroEffectScript.playInvincibleEffect(REVIVE_INVINCIBLE_DURATION_SECONDS);
     }
 

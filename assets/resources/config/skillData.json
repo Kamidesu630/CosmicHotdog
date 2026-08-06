@@ -27,6 +27,13 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_1"
   },
+  "105": {
+    "name": "金钟罩",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/goldenShield/prefab/skill",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_2"
+  },
   "1001": {
     "name": "UWVU魔爆炮",
     "skillBundle": "skill",

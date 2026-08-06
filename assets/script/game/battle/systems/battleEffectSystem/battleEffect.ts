@@ -90,6 +90,7 @@ export class BattleEffect {
             app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
         }
         this.reportSkillDamageStatistic(context, finalDamage);
+        return finalDamage;
     }
 
     /** 上报技能伤害统计 */

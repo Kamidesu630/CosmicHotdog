@@ -22,8 +22,8 @@ const { ccclass } = _decorator;
 /** 等级升级弹窗延迟秒数 */
 const LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS = 0.5;
 
-/** 复活无敌受伤拦截器键 */
-const REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY = 'reviveInvincible';
+/** 无敌受伤拦截器键 */
+const INVINCIBLE_DAMAGE_BLOCKER_KEY = 'invincible';
 
 /** 英雄回血反馈类型 */
 enum HeroHealFeedbackType {
@@ -187,8 +187,14 @@ export class HeroStats extends BattleAttributeStats {
     /** 受伤拦截器映射 */
     private _damageBlockerMap: Map<string, HeroDamageBlocker> = new Map();
 
-    /** 复活无敌剩余秒数 */
-    private _reviveInvincibleRemainSeconds: number = 0;
+    /** 无敌剩余秒数 */
+    private _invincibleRemainSeconds: number = 0;
+
+    /** 当前数值护盾剩余吸收值 */
+    private _damageShieldRemainValue: number = 0;
+
+    /** 当前数值护盾剩余秒数，-1 表示无限持续 */
+    private _damageShieldRemainSeconds: number = 0;
 
 
     constructor() {
@@ -243,7 +249,9 @@ export class HeroStats extends BattleAttributeStats {
         this._entryEffectValueMap.clear();
         this._entryLevelValueMap.clear();
         this._damageBlockerMap.clear();
-        this._reviveInvincibleRemainSeconds = 0;
+        this._invincibleRemainSeconds = 0;
+        this._damageShieldRemainValue = 0;
+        this._damageShieldRemainSeconds = 0;
         this._isInitializingHeroAttribute = false;
         this.initializeHeroWeapon();
         this.updateExperience(0);
@@ -397,26 +405,40 @@ export class HeroStats extends BattleAttributeStats {
     public resetStats() {
         this.currentHp = this.maxHealth;
         this._isDead = false;
-        this._reviveInvincibleRemainSeconds = 0;
+        this._invincibleRemainSeconds = 0;
+        this._damageShieldRemainValue = 0;
+        this._damageShieldRemainSeconds = 0;
         this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
-        this.unregisterDamageBlocker(REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY);
+        this.unregisterDamageBlocker(INVINCIBLE_DAMAGE_BLOCKER_KEY);
         const heroController = this.node.getComponent(HeroController);
         heroController.resetAfterRevive();
     }
 
-    /** 开启复活无敌 */
-    public startReviveInvincible(durationSeconds: number) {
+    /** 开启无敌，重复触发时保留更长的剩余时间 */
+    public startInvincible(durationSeconds: number) {
         if (!Number.isFinite(durationSeconds)) {
-            throw new Error(`[HeroStats] 复活无敌时长非法: durationSeconds=${durationSeconds}`);
+            throw new Error(`[HeroStats] 无敌时长非法: durationSeconds=${durationSeconds}`);
         }
         if (durationSeconds <= 0) {
-            throw new Error(`[HeroStats] 复活无敌时长必须大于0: durationSeconds=${durationSeconds}`);
+            throw new Error(`[HeroStats] 无敌时长必须大于0: durationSeconds=${durationSeconds}`);
         }
-        this._reviveInvincibleRemainSeconds = durationSeconds;
+        this._invincibleRemainSeconds = Math.max(this._invincibleRemainSeconds, durationSeconds);
         this.registerDamageBlocker(
-            REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY,
-            this.blockReviveInvincibleDamage.bind(this),
+            INVINCIBLE_DAMAGE_BLOCKER_KEY,
+            this.blockInvincibleDamage.bind(this),
         );
+    }
+
+    /** 覆盖当前数值护盾 */
+    public applyDamageShield(shieldValue: number, durationSeconds: number) {
+        if (!Number.isFinite(shieldValue) || shieldValue < 0) {
+            throw new Error(`[HeroStats] 护盾值非法: shieldValue=${shieldValue}`);
+        }
+        if (!Number.isFinite(durationSeconds) || durationSeconds < -1 || durationSeconds === 0) {
+            throw new Error(`[HeroStats] 护盾持续时间非法: durationSeconds=${durationSeconds}`);
+        }
+        this._damageShieldRemainValue = shieldValue;
+        this._damageShieldRemainSeconds = durationSeconds;
     }
 
     /** 受到伤害 */
@@ -424,17 +446,22 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead) {
             return 0;
         }
-        if (this.isReviveInvincibleActive()) {
+        if (this.isInvincibleActive()) {
+            return 0;
+        }
+        /** 护盾吸收后仍需结算的原始伤害 */
+        const shieldDamage = this.consumeDamageShield(damage);
+        if (shieldDamage <= 0) {
             return 0;
         }
         const damageBlockerList = Array.from(this._damageBlockerMap.values());
         for (let i = 0; i < damageBlockerList.length; i++) {
-            const hasBlockedDamage = damageBlockerList[i](damage, casterNode || null, isCritical);
+            const hasBlockedDamage = damageBlockerList[i](shieldDamage, casterNode || null, isCritical);
             if (hasBlockedDamage) {
                 return 0;
             }
         }
-        return super.takeDamage(damage, casterNode, isCritical);
+        return super.takeDamage(shieldDamage, casterNode, isCritical);
     }
 
     /** 回复生命值 */
@@ -532,15 +559,8 @@ export class HeroStats extends BattleAttributeStats {
             return;
         }
         this.updateNaturalHpRegen();
-        if (!this.isReviveInvincibleActive()) {
-            return;
-        }
-        this._reviveInvincibleRemainSeconds -= dt;
-        if (this._reviveInvincibleRemainSeconds > 0) {
-            return;
-        }
-        this._reviveInvincibleRemainSeconds = 0;
-        this.unregisterDamageBlocker(REVIVE_INVINCIBLE_DAMAGE_BLOCKER_KEY);
+        this.updateInvincible(dt);
+        this.updateDamageShield(dt);
     }
 
     /** 获取基础攻击动画时长 */
@@ -1001,17 +1021,65 @@ export class HeroStats extends BattleAttributeStats {
         return heroWeapon;
     }
 
-    /** 复活无敌是否仍在生效 */
-    private isReviveInvincibleActive() {
-        return this._reviveInvincibleRemainSeconds > 0;
+    /** 无敌是否仍在生效 */
+    private isInvincibleActive() {
+        return this._invincibleRemainSeconds > 0;
     }
 
-    /** 拦截复活无敌期间的伤害 */
-    private blockReviveInvincibleDamage(
+    /** 拦截无敌期间的伤害 */
+    private blockInvincibleDamage(
         damage: number,
         casterNode: Node | null,
         isCritical: boolean,
     ) {
-        return this.isReviveInvincibleActive();
+        return this.isInvincibleActive();
+    }
+
+    /** 更新无敌剩余时间 */
+    private updateInvincible(dt: number) {
+        if (!this.isInvincibleActive()) {
+            return;
+        }
+        this._invincibleRemainSeconds -= dt;
+        if (this._invincibleRemainSeconds > 0) {
+            return;
+        }
+        this._invincibleRemainSeconds = 0;
+        this.unregisterDamageBlocker(INVINCIBLE_DAMAGE_BLOCKER_KEY);
+    }
+
+    /** 更新数值护盾剩余时间 */
+    private updateDamageShield(dt: number) {
+        if (this._damageShieldRemainValue <= 0) {
+            return;
+        }
+        if (this._damageShieldRemainSeconds < 0) {
+            return;
+        }
+        this._damageShieldRemainSeconds -= dt;
+        if (this._damageShieldRemainSeconds > 0) {
+            return;
+        }
+        this._damageShieldRemainValue = 0;
+        this._damageShieldRemainSeconds = 0;
+    }
+
+    /** 吸收伤害后返回仍需结算的原始伤害 */
+    private consumeDamageShield(damage: number) {
+        if (this._damageShieldRemainValue <= 0) {
+            return damage;
+        }
+        /** 当前护甲对应的伤害减免比例 */
+        const damageReduction = this.armor / (this.armor + this.armorConstant);
+        /** 本次护甲减免后的实际伤害 */
+        const actualDamage = damage * (1 - damageReduction);
+        if (this._damageShieldRemainValue >= actualDamage) {
+            this._damageShieldRemainValue -= actualDamage;
+            return 0;
+        }
+        /** 护盾耗尽后仍需结算的实际伤害 */
+        const remainActualDamage = actualDamage - this._damageShieldRemainValue;
+        this._damageShieldRemainValue = 0;
+        return remainActualDamage / (1 - damageReduction);
     }
 }

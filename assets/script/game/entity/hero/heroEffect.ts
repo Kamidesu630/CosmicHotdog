@@ -102,7 +102,10 @@ export class HeroEffect extends BaseWindow {
         if (durationSeconds <= 0) {
             throw new Error(`[HeroEffect] 无敌特效持续时间必须大于0: durationSeconds=${durationSeconds}`);
         }
-        this.stopInvincibleEffect(false);
+        if (this._invincibleRemainSeconds > 0) {
+            this._invincibleRemainSeconds = Math.max(this._invincibleRemainSeconds, durationSeconds);
+            return;
+        }
         this._invincibleVersion += 1;
         this._invincibleRemainSeconds = durationSeconds;
         this.runInvincibleEffect(this._invincibleVersion);

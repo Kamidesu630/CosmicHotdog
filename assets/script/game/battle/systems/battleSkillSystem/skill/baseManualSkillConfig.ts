@@ -11,11 +11,26 @@ const { ccclass, property } = _decorator;
 /** 主动技能基类，仅负责方向瞄准器预览相关配置 */
 @ccclass('BaseManualSkillConfig')
 export abstract class BaseManualSkillConfig extends BaseSkillConfig {
+    /** 是否需要进入方向瞄准状态 */
+    @property({
+        displayName: '需要方向瞄准',
+        tooltip: '关闭后点击技能按钮立即释放，不显示方向瞄准器',
+    })
+    public configNeedManualAim: boolean = true;
+
+    /** 是否需要进入方向瞄准状态 */
+    public needManualAim() {
+        return this.configNeedManualAim;
+    }
+
     /** 主动技能瞄准器形状 */
     @property({
         type: Enum(BattleManualSkillIndicatorShape),
         displayName: '瞄准器形状',
         tooltip: '仅用于主动技能方向瞄准器预览，不参与实际命中计算',
+        visible(this: BaseManualSkillConfig) {
+            return this.configNeedManualAim;
+        },
     })
     public configIndicatorShape: BattleManualSkillIndicatorShape = BattleManualSkillIndicatorShape.RECT;
 
@@ -25,7 +40,8 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
         displayName: '矩形长度',
         tooltip: '仅在矩形瞄准器下生效，仅用于预览',
         visible(this: BaseManualSkillConfig) {
-            return this.configIndicatorShape === BattleManualSkillIndicatorShape.RECT;
+            return this.configNeedManualAim
+                && this.configIndicatorShape === BattleManualSkillIndicatorShape.RECT;
         },
     })
     public configIndicatorRectLength: number = 200;
@@ -36,7 +52,8 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
         displayName: '矩形宽度',
         tooltip: '仅在矩形瞄准器下生效，仅用于预览',
         visible(this: BaseManualSkillConfig) {
-            return this.configIndicatorShape === BattleManualSkillIndicatorShape.RECT;
+            return this.configNeedManualAim
+                && this.configIndicatorShape === BattleManualSkillIndicatorShape.RECT;
         },
     })
     public configIndicatorRectWidth: number = 100;
@@ -47,7 +64,8 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
         displayName: '圆形半径',
         tooltip: '仅在圆形瞄准器下生效，仅用于预览',
         visible(this: BaseManualSkillConfig) {
-            return this.configIndicatorShape === BattleManualSkillIndicatorShape.CIRCLE;
+            return this.configNeedManualAim
+                && this.configIndicatorShape === BattleManualSkillIndicatorShape.CIRCLE;
         },
     })
     public configIndicatorCircleRadius: number = 100;

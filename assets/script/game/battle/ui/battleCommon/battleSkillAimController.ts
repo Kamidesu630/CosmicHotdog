@@ -206,6 +206,13 @@ export class BattleSkillAimController {
             return;
         }
 
+        const manualSkillConfig = app.combatData.battleSkillSystem.getManualSkillConfig(heroNode, skillId);
+        if (!manualSkillConfig.needManualAim()) {
+            app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId, Vec3.RIGHT);
+            this._refreshCooldownCallback();
+            return;
+        }
+
         this.cacheTouchPosition(event);
         this._pressTouchPosition.set(this._lastTouchPosition);
         this._trackingTouchId = event.getID();

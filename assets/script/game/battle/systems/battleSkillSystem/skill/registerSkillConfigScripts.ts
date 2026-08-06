@@ -3,6 +3,7 @@ import './lightningStrike';
 import './boomerang';
 import './explodeProjectile';
 import './fireBow';
+import './goldenShield';
 import './iceArmor';
 import './killingSpree';
 import './orbitalCannon';
