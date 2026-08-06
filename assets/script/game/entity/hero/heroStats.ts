@@ -40,6 +40,9 @@ export type HeroDamageBlocker = (
     isCritical: boolean,
 ) => boolean;
 
+/** 英雄数值护盾状态监听 */
+export type HeroDamageShieldStateListener = (shieldValue: number) => void;
+
 /**
  * HeroStats - 英雄数值/状态
  *
@@ -196,6 +199,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 当前数值护盾剩余秒数，-1 表示无限持续 */
     private _damageShieldRemainSeconds: number = 0;
 
+    /** 数值护盾状态监听映射 */
+    private _damageShieldStateListenerMap: Map<string, HeroDamageShieldStateListener> = new Map();
+
 
     constructor() {
         super();
@@ -249,6 +255,7 @@ export class HeroStats extends BattleAttributeStats {
         this._entryEffectValueMap.clear();
         this._entryLevelValueMap.clear();
         this._damageBlockerMap.clear();
+        this._damageShieldStateListenerMap.clear();
         this._invincibleRemainSeconds = 0;
         this._damageShieldRemainValue = 0;
         this._damageShieldRemainSeconds = 0;
@@ -408,6 +415,7 @@ export class HeroStats extends BattleAttributeStats {
         this._invincibleRemainSeconds = 0;
         this._damageShieldRemainValue = 0;
         this._damageShieldRemainSeconds = 0;
+        this.notifyDamageShieldStateChanged();
         this.refreshDamageShieldUi();
         this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this.unregisterDamageBlocker(INVINCIBLE_DAMAGE_BLOCKER_KEY);
@@ -440,12 +448,26 @@ export class HeroStats extends BattleAttributeStats {
         }
         this._damageShieldRemainValue = shieldValue;
         this._damageShieldRemainSeconds = durationSeconds;
+        this.notifyDamageShieldStateChanged();
         this.refreshDamageShieldUi();
     }
 
     /** 获取当前数值护盾值 */
     public get damageShieldRemainValue() {
         return this._damageShieldRemainValue;
+    }
+
+    /** 注册数值护盾状态监听 */
+    public registerDamageShieldStateListener(listenerKey: string, listener: HeroDamageShieldStateListener) {
+        if (listenerKey.trim().length <= 0) {
+            throw new Error('[HeroStats] 数值护盾状态监听键不能为空');
+        }
+        this._damageShieldStateListenerMap.set(listenerKey, listener);
+    }
+
+    /** 注销数值护盾状态监听 */
+    public unregisterDamageShieldStateListener(listenerKey: string) {
+        this._damageShieldStateListenerMap.delete(listenerKey);
     }
 
     /** 受到伤害 */
@@ -994,6 +1016,15 @@ export class HeroStats extends BattleAttributeStats {
         this.hpUiNode.script.refreshShield(this._damageShieldRemainValue);
     }
 
+    /** 通知数值护盾状态变更 */
+    private notifyDamageShieldStateChanged() {
+        /** 当前护盾监听列表快照 */
+        const listenerList = Array.from(this._damageShieldStateListenerMap.values());
+        for (let i = 0; i < listenerList.length; i++) {
+            listenerList[i](this._damageShieldRemainValue);
+        }
+    }
+
     /** 缓存血条定位挂点 */
     private cacheHpPosNode() {
         this._hpPosNode = this.views['hpPos'];
@@ -1081,6 +1112,7 @@ export class HeroStats extends BattleAttributeStats {
         }
         this._damageShieldRemainValue = 0;
         this._damageShieldRemainSeconds = 0;
+        this.notifyDamageShieldStateChanged();
         this.refreshDamageShieldUi();
     }
 
@@ -1095,12 +1127,14 @@ export class HeroStats extends BattleAttributeStats {
         const actualDamage = damage * (1 - damageReduction);
         if (this._damageShieldRemainValue >= actualDamage) {
             this._damageShieldRemainValue -= actualDamage;
+            this.notifyDamageShieldStateChanged();
             this.refreshDamageShieldUi();
             return 0;
         }
         /** 护盾耗尽后仍需结算的实际伤害 */
         const remainActualDamage = actualDamage - this._damageShieldRemainValue;
         this._damageShieldRemainValue = 0;
+        this.notifyDamageShieldStateChanged();
         this.refreshDamageShieldUi();
         return remainActualDamage / (1 - damageReduction);
     }
