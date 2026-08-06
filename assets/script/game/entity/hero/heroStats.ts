@@ -408,6 +408,7 @@ export class HeroStats extends BattleAttributeStats {
         this._invincibleRemainSeconds = 0;
         this._damageShieldRemainValue = 0;
         this._damageShieldRemainSeconds = 0;
+        this.refreshDamageShieldUi();
         this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this.unregisterDamageBlocker(INVINCIBLE_DAMAGE_BLOCKER_KEY);
         const heroController = this.node.getComponent(HeroController);
@@ -439,6 +440,12 @@ export class HeroStats extends BattleAttributeStats {
         }
         this._damageShieldRemainValue = shieldValue;
         this._damageShieldRemainSeconds = durationSeconds;
+        this.refreshDamageShieldUi();
+    }
+
+    /** 获取当前数值护盾值 */
+    public get damageShieldRemainValue() {
+        return this._damageShieldRemainValue;
     }
 
     /** 受到伤害 */
@@ -960,6 +967,7 @@ export class HeroStats extends BattleAttributeStats {
                 type: HpBarType.PLAYER,
                 maxHp: this.maxHealth,
                 curHp: this.currentHp,
+                shieldValue: this._damageShieldRemainValue,
             };
             const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar', data, app.combatData.worldRoot.uiRoot);
             /** 当前血条脚本 */
@@ -973,6 +981,17 @@ export class HeroStats extends BattleAttributeStats {
 
         this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
         this.hpUiNode.script.updateHideTime();
+    }
+
+    /** 刷新护盾血条表现 */
+    private refreshDamageShieldUi() {
+        if (this.hpUiNode === null) {
+            if (this._damageShieldRemainValue > 0) {
+                this.showHpUi();
+            }
+            return;
+        }
+        this.hpUiNode.script.refreshShield(this._damageShieldRemainValue);
     }
 
     /** 缓存血条定位挂点 */
@@ -1062,6 +1081,7 @@ export class HeroStats extends BattleAttributeStats {
         }
         this._damageShieldRemainValue = 0;
         this._damageShieldRemainSeconds = 0;
+        this.refreshDamageShieldUi();
     }
 
     /** 吸收伤害后返回仍需结算的原始伤害 */
@@ -1075,11 +1095,13 @@ export class HeroStats extends BattleAttributeStats {
         const actualDamage = damage * (1 - damageReduction);
         if (this._damageShieldRemainValue >= actualDamage) {
             this._damageShieldRemainValue -= actualDamage;
+            this.refreshDamageShieldUi();
             return 0;
         }
         /** 护盾耗尽后仍需结算的实际伤害 */
         const remainActualDamage = actualDamage - this._damageShieldRemainValue;
         this._damageShieldRemainValue = 0;
+        this.refreshDamageShieldUi();
         return remainActualDamage / (1 - damageReduction);
     }
 }

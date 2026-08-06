@@ -4,6 +4,9 @@ import app from '../../../app';
 
 const { ccclass } = _decorator;
 
+/** 护盾条显示上限 */
+const SHIELD_BAR_MAX_VALUE = 1000;
+
 export enum HpBarType {
     PLAYER = 1,
     ENEMY = 2,
@@ -23,6 +26,9 @@ export class HpBar extends BaseWindow {
     /** 当前血量 */
     private _curHp: number = 1;
 
+    /** 当前护盾值 */
+    private _shieldValue: number = 0;
+
     /** 血条类型 */
     private _type: HpBarType = HpBarType.ENEMY;
 
@@ -35,11 +41,21 @@ export class HpBar extends BaseWindow {
     /**血条持续时间*/
     private _hideTime: number = 3;
 
+    /** 护盾容器节点 */
+    private _shieldNode: Node = null;
+
+    /** 生命容器节点 */
+    private _hpNode: Node = null;
+
+    /** 护盾填充图像 */
+    private _shieldFillSprite: Sprite = null;
+
+    /** 生命填充图像 */
+    private _hpFillSprite: Sprite = null;
+
     constructor() {
         super();
 
-        this.views["bg"] = null;
-        this.views["fill"] = null;
     }
 
     public initUI(data?: {
@@ -48,6 +64,7 @@ export class HpBar extends BaseWindow {
         type?: HpBarType,
         maxHp?: number,
         curHp?: number,
+        shieldValue?: number,
     }) {
         super.initUI();
         this.node.active = true;
@@ -57,18 +74,24 @@ export class HpBar extends BaseWindow {
         this._type = data.type ? data.type : HpBarType.ENEMY;
         this._maxHp = data.maxHp;
         this._curHp = data.curHp;
+        if (data.shieldValue !== undefined) {
+            this._shieldValue = data.shieldValue;
+        } else {
+            this._shieldValue = 0;
+        }
 
         this.addListener();
     }
 
     public addListener() {
+        this.cacheBarNodes();
         this.updateHideTime();
         this._applyStyle();
         this.refreshHp(this._curHp, this._maxHp);
+        this.refreshShield(this._shieldValue);
         this.updatePos();
 
-        this.views["bg"].active = true;
-        this.views["fill"].active = true;
+        this._hpNode.active = true;
     }
 
     /**
@@ -83,8 +106,19 @@ export class HpBar extends BaseWindow {
 
         const ratio = this._curHp / this._maxHp;
 
-        const sprite = this.views["fill"].getComponent(Sprite);
-        sprite.fillRange = ratio;
+        this._hpFillSprite.fillRange = ratio;
+    }
+
+    /** 刷新护盾值 */
+    public refreshShield(shieldValue: number) {
+        this._shieldValue = Math.max(0, shieldValue);
+        if (this._shieldValue > 0) {
+            this._shieldNode.active = true;
+            this._shieldFillSprite.fillRange = Math.min(1, this._shieldValue / SHIELD_BAR_MAX_VALUE);
+            return;
+        }
+        this._shieldNode.active = false;
+        this.updateHideTime();
     }
 
     /** 按血条定位挂点刷新坐标 */
@@ -95,6 +129,10 @@ export class HpBar extends BaseWindow {
 
     /** 每帧跟随血条定位挂点并推进隐藏计时 */
     protected update(dt: number) {
+        if (this._shieldValue > 0) {
+            this.updatePos();
+            return;
+        }
         this._countDown -= dt;
         if (this._countDown <= 0) {
             this.reset();
@@ -126,18 +164,25 @@ export class HpBar extends BaseWindow {
      * 根据类型应用样式
      */
     private _applyStyle() {
-        const fill = this.views["fill"];
-        const sprite = fill.getComponent(Sprite);
-
         switch (this._type) {
             case HpBarType.PLAYER:
-                sprite.color = new Color(240, 73, 151, 255);
+                this._hpFillSprite.color = new Color(240, 73, 151, 255);
                 break;
 
             case HpBarType.ENEMY:
-                sprite.color = new Color(255, 0, 0, 255);
+                this._hpFillSprite.color = new Color(255, 0, 0, 255);
                 break;
         }
+    }
+
+    /** 缓存血条结构节点与填充图像 */
+    private cacheBarNodes() {
+        /** 血条布局容器 */
+        const layoutNode = this.node.getChildByName('layout');
+        this._shieldNode = layoutNode.getChildByName('shield');
+        this._hpNode = layoutNode.getChildByName('hp');
+        this._shieldFillSprite = this._shieldNode.getChildByName('fill').getComponent(Sprite);
+        this._hpFillSprite = this._hpNode.getChildByName('fill').getComponent(Sprite);
     }
 
     /**清理持有方血条引用*/
@@ -149,13 +194,14 @@ export class HpBar extends BaseWindow {
 
     /**执行节点回收*/
     private _recycleNode() {
-        this.views["bg"].active = false;
-        this.views["fill"].active = false;
+        this._shieldNode.active = false;
+        this._hpNode.active = false;
 
         this._target = null;
         this._ownerStats = null;
         this._curHp = 1;
         this._maxHp = 1;
+        this._shieldValue = 0;
         this._countDown = 0;
 
         app.objectPoolManager.recycle('hpBar', this.node);
