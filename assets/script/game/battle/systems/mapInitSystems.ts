@@ -24,7 +24,7 @@ import { EnemyAiScheduler } from './enemyAiScheduler';
 import { DamageNumberSystem } from './damageNumberSystem';
 import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
-import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, getDropItemPoolKey } from '../common/dropItem';
+import { getDropItemPoolKey } from '../common/dropItem';
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -355,7 +355,7 @@ export class MapInitSystems extends BaseWindow {
         await this._preloadBattleBulletPools(registerTaskList);
         registerTaskList.push(
             app.objectPoolManager.registerConfigByPath(
-                DROP_ITEM_POOL_KEY,
+                'dropItem',
                 'prefab/common/dropItem',
                 50,
                 100,
@@ -384,7 +384,7 @@ export class MapInitSystems extends BaseWindow {
         }
         registerTaskList.push(
             app.objectPoolManager.registerConfigByPath(
-                DROP_ITEM_HUD_POOL_KEY,
+                'dropItemHud',
                 'prefab/common/dropItemHud',
                 20,
                 100,

@@ -5,12 +5,6 @@ import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
-/** 掉落物统一对象池键名 */
-export const DROP_ITEM_POOL_KEY = 'dropItem';
-
-/** 掉落物 HUD 代理对象池键名 */
-export const DROP_ITEM_HUD_POOL_KEY = 'dropItemHud';
-
 /** 生命回复掉落物地面循环动画名称 */
 const HEAL_SPIN_ANIMATION_NAME = 'healSpinAnim';
 
@@ -23,7 +17,7 @@ const HEAL_PICKUP_ANIMATION_NAME = 'healPickupAnim';
 /** 获取物品对应的掉落对象池键名 */
 export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
     if (!itemRuntime.isSpecialDrop) {
-        return DROP_ITEM_POOL_KEY;
+        return 'dropItem';
     }
     return `dropItem_special_${itemRuntime.itemId}`;
 }
@@ -69,7 +63,7 @@ export class DropItem extends BaseWindow {
     private _countsTowardGlobalActiveLimit: boolean = true;
 
     /** 对象池键名 */
-    private _poolKey: string = DROP_ITEM_POOL_KEY;
+    private _poolKey: string = 'dropItem';
 
     /** 物品图片组件 */
     private _itemSprite: Sprite = null;
@@ -327,7 +321,7 @@ export class DropItem extends BaseWindow {
         this._experienceMultiplier = 1;
         this._autoRecycleDelaySec = 10;
         this._countsTowardGlobalActiveLimit = true;
-        this._poolKey = DROP_ITEM_POOL_KEY;
+        this._poolKey = 'dropItem';
         this._isSpecialHealDrop = false;
         this.clearHealPickupFinishedCallback();
         this._healPickupFinishedCallback = null;

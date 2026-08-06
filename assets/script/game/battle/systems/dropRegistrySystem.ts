@@ -2,7 +2,7 @@ import { _decorator, Camera, Layers, Node, Sprite, tween, Tween, UITransform, Ve
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { DROP_ITEM_HUD_POOL_KEY, DROP_ITEM_POOL_KEY, DropItem } from '../common/dropItem';
+import { DropItem } from '../common/dropItem';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
 
 const { ccclass } = _decorator;
@@ -114,7 +114,7 @@ export class DropRegistrySystem extends BaseWindow {
      * 因此必须以对象池提供的活跃节点为准，不能只遍历已注册掉落物。
      */
     private recycleOldestActiveDropItem(poolKey: string, oldestActiveNode: Node) {
-        if (poolKey !== DROP_ITEM_POOL_KEY && !poolKey.startsWith('dropItem_special_')) {
+        if (poolKey !== 'dropItem' && !poolKey.startsWith('dropItem_special_')) {
             return false;
         }
         const dropItem = oldestActiveNode.getComponent(DropItem);
@@ -391,7 +391,7 @@ export class DropRegistrySystem extends BaseWindow {
         const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
         /** HUD 经验飞行代理节点 */
         const hudProxyNode = await app.objectPoolManager.spawnAndInit(
-            DROP_ITEM_HUD_POOL_KEY,
+            'dropItemHud',
             undefined,
             hudEffectParent,
         );
@@ -402,7 +402,7 @@ export class DropRegistrySystem extends BaseWindow {
             for (let i = 0; i < runtime.count; i++) {
                 app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
             }
-            app.objectPoolManager.recycle(DROP_ITEM_HUD_POOL_KEY, hudProxyNode);
+            app.objectPoolManager.recycle('dropItemHud', hudProxyNode);
         });
     }
 
