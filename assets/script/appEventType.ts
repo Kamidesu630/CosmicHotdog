@@ -59,8 +59,6 @@ export enum AppEventType {
     GAME_GM_WINDOW = "GAME_GM_WINDOW",
     /**角色系统窗口*/
     GAME_HERO_WINDOW = "GAME_HERO_WINDOW",
-    /**启动页页签窗口关闭*/
-    GAME_START_TAB_WINDOW_CLOSE = "GAME_START_TAB_WINDOW_CLOSE",
     /**获取物品奖励界面弹窗*/
     GAME_GET_ITEM_WINDOW = "GAME_GET_ITEM_WINDOW",
     /**每日奖励界面*/

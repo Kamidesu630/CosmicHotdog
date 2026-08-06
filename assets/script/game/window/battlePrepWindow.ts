@@ -47,7 +47,7 @@ export class BattlePrepWindow extends BaseWindow {
         this.bindClickEvent(this.views["btnBack"],this.onClickHome);
         this.bindClickEvent(this.views["btnReady"],this.startGame);
         this.bindClickEvent(this.views['change'], this.onClickChange);
-        app.notification.on(AppEventType.GAME_START_TAB_WINDOW_CLOSE, this.onTabWindowClosed, this);
+        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.updateHeroHeadIcon, this);
     }
 
     /** 初始化难度列表 */
@@ -139,15 +139,7 @@ export class BattlePrepWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('change')) {
             return;
         }
-        app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW, { source: 'battlePrep' });
-    }
-
-    /** 角色选择界面关闭后刷新头像 */
-    private onTabWindowClosed(tabName: string) {
-        if (tabName !== 'hero') {
-            return;
-        }
-        this.updateHeroHeadIcon();
+        app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW);
     }
 
     /** 加载当前使用英雄头像 */

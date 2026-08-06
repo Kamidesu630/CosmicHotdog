@@ -131,6 +131,7 @@ export class UserModel{
     public set useHeroId(val: number) {
         this._useHeroId = val;
         this.saveToLocalCache();
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
     /**获取当前使用的英雄*/
     public get useHeroId(): number {

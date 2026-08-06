@@ -1,7 +1,6 @@
 import { _decorator, instantiate, Label, Node, ScrollView, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
-import { AppEventType } from '../../appEventType';
 import { HeroRuntime } from '../../cfg/heroRuntimeData';
 const { ccclass } = _decorator;
 
@@ -21,9 +20,6 @@ const HEALTH_REGEN_ICON_PATH = "img/icon_heroWindow_hpRegen";
 const PICKUP_RANGE_ICON_PATH = "img/icon_heroWindow_pickupRadius";
 /** 移动速度图标路径 */
 const MOVE_SPEED_ICON_PATH = "img/icon_heroWindow_speed";
-/** 战斗准备界面来源标记 */
-const BATTLE_PREP_SOURCE = 'battlePrep';
-
 /** 英雄属性展示数据 */
 interface HeroStatDisplayData {
     /** 属性名称 */
@@ -42,9 +38,6 @@ export class HeroWindow extends BaseWindow {
     /** 英雄界面刷新序号 */
     private _heroRefreshVersion: number = 0;
 
-    /** 是否由战斗准备界面打开 */
-    private _isOpenedFromBattlePrep: boolean = false;
-
     constructor(){
         super();
         this.views['home'] = null;
@@ -55,7 +48,6 @@ export class HeroWindow extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI();
-        this._isOpenedFromBattlePrep = data !== undefined && data.source === BATTLE_PREP_SOURCE;
         this.addListener(data);
         this.refreshHeroDisplay();
     }
@@ -67,13 +59,7 @@ export class HeroWindow extends BaseWindow {
 
     /**点击返回启动页*/
     private onClickHome() {
-        if (this._isOpenedFromBattlePrep) {
-            this.closeSelf();
-        }
-        else {
-            this.node.destroy();
-        }
-        app.notification.emit(AppEventType.GAME_START_TAB_WINDOW_CLOSE, 'hero');
+        this.closeSelf();
     }
 
     /** 点击切换至下一个已配置英雄 */

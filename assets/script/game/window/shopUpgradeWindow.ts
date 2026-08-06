@@ -50,8 +50,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     /**返回界面*/
     public onClickHome() {
-        this.node.destroy();
-        app.notification.emit(AppEventType.GAME_START_TAB_WINDOW_CLOSE, 'stats');
+        this.closeSelf();
     }
 
     /**初始化购买列表*/

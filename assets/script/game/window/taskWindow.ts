@@ -43,8 +43,7 @@ export class TaskWindow extends BaseWindow {
 
     /**点击关闭窗口*/
     private onClickHome() {
-        this.node.destroy();
-        app.notification.emit(AppEventType.GAME_START_TAB_WINDOW_CLOSE, 'task');
+        this.closeSelf();
     }
 
     /**缓存任务滚动节点*/
