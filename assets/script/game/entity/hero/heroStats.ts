@@ -7,7 +7,7 @@ import { HeroLevelRuntime, HeroRuntime } from '../../../cfg/heroRuntimeData';
 import { GameOverReason } from '../../../model/combatData';
 import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
 import { EffectApplyContext } from '../../battle/systems/battleEffectSystem/battleEffectSystem';
-import { HpBar, HpBarType } from '../../battle/ui/hpBar';
+import { HeroHpBar } from '../../battle/ui/heroHpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../../cfg/shopUpgradeConfig';
 import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/battleRuleConfig';
@@ -137,7 +137,7 @@ export class HeroStats extends BattleAttributeStats {
     private _flashRed: Animation = null;
 
     /** 血条激活节点 */
-    public hpUiNode: { node: Node, script: HpBar } = null;
+    public hpUiNode: { node: Node, script: HeroHpBar } = null;
 
     /** 血条定位挂点缓存 */
     private _hpPosNode: Node = null;
@@ -986,14 +986,13 @@ export class HeroStats extends BattleAttributeStats {
             const data = {
                 target: this._hpPosNode,
                 ownerStats: this,
-                type: HpBarType.PLAYER,
                 maxHp: this.maxHealth,
                 curHp: this.currentHp,
                 shieldValue: this._damageShieldRemainValue,
             };
-            const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar', data, app.combatData.worldRoot.uiRoot);
+            const hpUiNode = await app.objectPoolManager.spawnAndInit('heroHpBar', data, app.combatData.worldRoot.uiRoot);
             /** 当前血条脚本 */
-            const hpBar = app.objectPoolManager.getCachedScript<HpBar>(hpUiNode);
+            const hpBar = app.objectPoolManager.getCachedScript<HeroHpBar>(hpUiNode);
             this.hpUiNode = {
                 node: hpUiNode,
                 script: hpBar,

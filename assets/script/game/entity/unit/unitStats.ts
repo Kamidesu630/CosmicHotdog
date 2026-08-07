@@ -4,7 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
-import { HpBar, HpBarType } from '../../battle/ui/hpBar';
+import { EnemyHpBar } from '../../battle/ui/enemyHpBar';
 import { ShowNumber } from '../../battle/ui/showNumber';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import type { UnitController } from './unitController';
@@ -40,7 +40,7 @@ export class UnitStats extends BattleAttributeStats {
     unitController: UnitController = null;
 
     /** 血条激活节点 */
-    public hpUiNode: { node: Node, script: HpBar } = null;
+    public hpUiNode: { node: Node, script: EnemyHpBar } = null;
 
     /** 是否已经死亡 */
     private _isDead: boolean = false;
@@ -234,13 +234,12 @@ export class UnitStats extends BattleAttributeStats {
             const data = {
                 target: this._hpPosNode,
                 ownerStats: this,
-                type: this.resolveHpBarType(),
                 maxHp: this.maxHealth,
                 curHp: this.currentHp,
             };
-            const hpUiNode = await app.objectPoolManager.spawnAndInit('hpBar', data, app.combatData.worldRoot.uiRoot);
+            const hpUiNode = await app.objectPoolManager.spawnAndInit('enemyHpBar', data, app.combatData.worldRoot.uiRoot);
             /** 当前血条脚本 */
-            const hpBar = app.objectPoolManager.getCachedScript<HpBar>(hpUiNode);
+            const hpBar = app.objectPoolManager.getCachedScript<EnemyHpBar>(hpUiNode);
 
             if (this._isDead) {
                 hpBar.recycleSelf();
@@ -437,14 +436,6 @@ export class UnitStats extends BattleAttributeStats {
     /** 是否需要记录敌人任务 */
     private shouldRecordEnemyTask() {
         return this.unitController.campId === 2;
-    }
-
-    /** 解析血条显示类型 */
-    private resolveHpBarType() {
-        if (this.unitController.campId === 1) {
-            return HpBarType.PLAYER;
-        }
-        return HpBarType.ENEMY;
     }
 
     /** 当前单位是否为 Boss */
