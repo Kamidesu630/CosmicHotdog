@@ -12,12 +12,6 @@ interface MapRow {
     spawnWave: string;
 }
 
-/** 刷怪波次配置 */
-interface SpawnWaveRow {
-    /** 是否为 Boss 波次 */
-    bossWave?: boolean;
-}
-
 /** 战斗局内计时面板 */
 export class TimerPanel {
     /** 计时根节点 */
@@ -35,8 +29,11 @@ export class TimerPanel {
     /** 警告动画组件 */
     private _warningAnimation: Animation = null;
 
-    /** 当前显示的整秒值 */
-    private _displayBattleElapsedSecond: number = -1;
+    /** 当前显示的主倒计时整秒值 */
+    private _displayBattleRemainSecond: number = -1;
+
+    /** 当前记录的局内累计整秒值 */
+    private _recordedBattleElapsedSecond: number = -1;
 
     /** 当前显示的警告倒计时整秒值 */
     private _displayWarningRemainSecond: number = -1;
@@ -56,9 +53,6 @@ export class TimerPanel {
     /** 是否已经触发过超时失败 */
     private _hasTriggeredTimeOut: boolean = false;
 
-    /** 当前关卡是否包含 Boss 波次 */
-    private _hasBossWave: boolean = false;
-
     constructor(timerRoot: Node, warningRoot: Node) {
         this._timerRoot = timerRoot;
         this._warningRoot = warningRoot;
@@ -70,7 +64,8 @@ export class TimerPanel {
         this._warningTimeText = this._warningRoot.getChildByName('time').getComponent(Label);
         this._warningAnimation = this._warningRoot.getComponent(Animation);
         app.commonModel.battleElapsedSecond = 0;
-        this._displayBattleElapsedSecond = -1;
+        this._displayBattleRemainSecond = -1;
+        this._recordedBattleElapsedSecond = -1;
         this._displayWarningRemainSecond = -1;
         this._isWarningShowing = false;
         this._isWarningArmed = true;
@@ -83,7 +78,7 @@ export class TimerPanel {
         this._warningRoot.active = false;
         this._warningAnimation.off(Animation.EventType.FINISHED, this.onWarningAnimationFinished, this);
         this._warningAnimation.on(Animation.EventType.FINISHED, this.onWarningAnimationFinished, this);
-        this.refreshBattleTimeText(0);
+        this.refreshBattleRemainTimeText(app.combatData.battleRemainTime);
         this.refreshWarningTimeText(app.combatData.battleRemainTime);
     }
 
@@ -101,12 +96,11 @@ export class TimerPanel {
         }
 
         const currentElapsedSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
-        if (currentElapsedSecond === this._displayBattleElapsedSecond) {
-        } else {
-            this.refreshBattleTimeText(currentElapsedSecond);
+        if (currentElapsedSecond !== this._recordedBattleElapsedSecond) {
+            this.recordBattleElapsedSecond(currentElapsedSecond);
         }
 
-        if (this._hasBossWave && app.combatData.isBossWaveReached) {
+        if (app.combatData.isBossWaveReached) {
             if (this._isWarningShowing) {
                 this.hideWarningCountDown();
             }
@@ -124,23 +118,34 @@ export class TimerPanel {
         app.combatData.battleRemainTime -= app.combatData.battleTimeSystem.deltaSeconds;
         if (app.combatData.battleRemainTime <= 0) {
             app.combatData.battleRemainTime = 0;
+            this.refreshBattleRemainTimeText(0);
             this.refreshWarningTimeText(0);
             this.triggerTimeOutGameOver();
             return;
         }
 
+        const currentRemainSecond = Math.ceil(app.combatData.battleRemainTime);
+        if (currentRemainSecond !== this._displayBattleRemainSecond) {
+            this.refreshBattleRemainTimeText(currentRemainSecond);
+        }
         this.updateWarningCountDown();
     }
 
-    /** 刷新局内计时文本 */
-    private refreshBattleTimeText(totalSecond: number) {
+    /** 刷新局内主倒计时文本 */
+    private refreshBattleRemainTimeText(totalSecond: number) {
         const safeTotalSecond = Math.max(0, totalSecond | 0);
         const minute = Math.floor(safeTotalSecond / 60);
         const second = safeTotalSecond % 60;
-        this._displayBattleElapsedSecond = safeTotalSecond;
+        this._displayBattleRemainSecond = safeTotalSecond;
+        this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
+    }
+
+    /** 记录局内累计时长，供结算与任务使用 */
+    private recordBattleElapsedSecond(totalSecond: number) {
+        const safeTotalSecond = Math.max(0, totalSecond | 0);
+        this._recordedBattleElapsedSecond = safeTotalSecond;
         app.commonModel.battleElapsedSecond = safeTotalSecond;
         app.taskSystem.recordSurviveTimeByCurrentMap(safeTotalSecond);
-        this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
     }
 
     /** 更新最后阶段失败倒计时 */
@@ -229,19 +234,6 @@ export class TimerPanel {
             throw new Error(`[TimerPanel] 地图通关倒计时非法: mapId=${mapId}, clearTime=${mapRow.clearTime}`);
         }
 
-        /** 当前地图统一波次配置表 */
-        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(mapRow.spawnWave);
-
-        this._hasBossWave = false;
-        const waveKeyList = Object.keys(spawnWaveTable);
-        for (let i = 0; i < waveKeyList.length; i++) {
-            const waveRow = spawnWaveTable[waveKeyList[i]];
-            if (waveRow.bossWave !== true) {
-                continue;
-            }
-            this._hasBossWave = true;
-            break;
-        }
         return clearTime;
     }
 

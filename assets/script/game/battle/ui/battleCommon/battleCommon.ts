@@ -43,6 +43,9 @@ export class BattleCommon extends BaseWindow {
     /** 当前波次文本 */
     private _battleWaveText: Label = null;
 
+    /** 当前关卡总波次数 */
+    private _totalBattleWaveCount: number = 1;
+
     /** 奖励窗口队列 */
     private _rewardWindowQueue: EntrySelectWindowInitData[] = [];
 
@@ -114,6 +117,7 @@ export class BattleCommon extends BaseWindow {
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
+        this._totalBattleWaveCount = this.readTotalBattleWaveCount();
         this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
         this.views['unitNum'].active = false;
         this.initBattleDpsPanel();
@@ -249,9 +253,20 @@ export class BattleCommon extends BaseWindow {
         this._expPanel.updateExp(experience, nextLevelExp, level);
     }
 
+    /** 读取当前关卡总波次数 */
+    private readTotalBattleWaveCount() {
+        /** 当前关卡配置表 */
+        const mapTable = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData');
+        /** 当前关卡配置 */
+        const mapRow = mapTable[String(app.combatData.mapId)];
+        /** 当前关卡波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, unknown>>(mapRow.spawnWave);
+        return Object.keys(spawnWaveTable).length;
+    }
+
     /** 刷新当前波次文本 */
     private refreshBattleWaveText(wave: number) {
-        this._battleWaveText.string = `第${wave}波`;
+        this._battleWaveText.string = `第${wave}/${this._totalBattleWaveCount}波`;
     }
 
     protected update(dt: number) {
