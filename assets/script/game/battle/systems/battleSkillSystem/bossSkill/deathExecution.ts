@@ -60,6 +60,16 @@ export class DeathExecution extends BaseEnemySkill {
         return this._isCasting;
     }
 
+    /** 死亡处决流程期间不锁定施法者的追击与攻击行为 */
+    public get shouldLockCasterBehaviorDuringCasting() {
+        return false;
+    }
+
+    /** 死亡处决流程期间不阻断其他技能启动 */
+    public get shouldBlockOtherSkillsDuringCasting() {
+        return false;
+    }
+
     /** 按目标节点触发一次死亡处决技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
@@ -79,7 +89,6 @@ export class DeathExecution extends BaseEnemySkill {
         this.clearCasterHardControlEffects();
         this._isCompleted = false;
         this.resetTriggeredFinishState();
-        this.lockSkillState();
         this.onCastStarted();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;

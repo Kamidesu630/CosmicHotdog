@@ -58,9 +58,6 @@ export class EliteBrain extends EnemySkillBrainBase {
     /** 当前技能轮询下标 */
     private _nextSkillIndex: number = 0;
 
-    /** 当前是否正在执行精英技能 */
-    private _isCastingEliteSkill: boolean = false;
-
     /** 是否已完成技能初始化 */
     private _isEliteSkillReady: boolean = false;
 
@@ -81,7 +78,6 @@ export class EliteBrain extends EnemySkillBrainBase {
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
         this._nextSkillIndex = 0;
-        this._isCastingEliteSkill = false;
         this._isEliteSkillReady = false;
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
@@ -117,7 +113,7 @@ export class EliteBrain extends EnemySkillBrainBase {
         if (isHardControlled) {
             this.unitController.forceStunIdleState();
         }
-        if (this._isCastingEliteSkill) {
+        if (this.hasBlockingCastingEliteSkill()) {
             return;
         }
         if (this.unitController.isBusy()) {
@@ -130,9 +126,8 @@ export class EliteBrain extends EnemySkillBrainBase {
             return;
         }
 
-        if (this._isEliteSkillReady && !this.hasCastingEliteSkill()) {
-            this.tryCastReadyEliteSkill();
-            if (this._isCastingEliteSkill) {
+        if (this._isEliteSkillReady) {
+            if (this.tryCastReadyEliteSkill()) {
                 return;
             }
         }
@@ -161,10 +156,11 @@ export class EliteBrain extends EnemySkillBrainBase {
         this.unitController.setStatus(UnitStatus.IDLE);
     }
 
-    /** 判断是否存在已释放但仍在持续运行的精英技能 */
-    private hasCastingEliteSkill() {
+    /** 判断是否存在会阻断常规行为的施法技能 */
+    private hasBlockingCastingEliteSkill() {
         for (let i = 0; i < this._eliteSkillRuntimeList.length; i++) {
-            if (this._eliteSkillRuntimeList[i].component.isCasting) {
+            const skillComponent = this._eliteSkillRuntimeList[i].component;
+            if (skillComponent.isCasting && skillComponent.shouldBlockOtherSkillsDuringCasting) {
                 return true;
             }
         }
@@ -201,42 +197,46 @@ export class EliteBrain extends EnemySkillBrainBase {
         this._isEliteSkillReady = true;
     }
 
-    /** 尝试释放一个已就绪的精英技能 */
-    private async tryCastReadyEliteSkill() {
+    /** 尝试启动一个已就绪的精英技能 */
+    private tryCastReadyEliteSkill() {
         if (this._eliteSkillRuntimeList.length <= 0) {
-            return;
+            return false;
         }
 
         const skillCount = this._eliteSkillRuntimeList.length;
         for (let i = 0; i < skillCount; i++) {
             const skillIndex = (this._nextSkillIndex + i) % skillCount;
             const skillRuntime = this._eliteSkillRuntimeList[skillIndex];
+            if (skillRuntime.component.isCasting) {
+                continue;
+            }
             if (!skillRuntime.component.isSkillReady()) {
                 continue;
             }
             const castTarget = this.resolveEnemySkillTarget();
             if (castTarget === null) {
-                return;
+                return false;
             }
             if (!this.isTargetInEliteSkillSearchRange(skillRuntime.component, castTarget)) {
                 continue;
             }
-            this._isCastingEliteSkill = true;
-            try {
-                const hasCastCompleted = await skillRuntime.component.triggerByTargetNode(
-                    castTarget,
-                    skillRuntime.reaction,
-                    false,
-                );
-                if (!hasCastCompleted) {
-                    continue;
+            /** 本次施法所属的技能运行时版本 */
+            const runtimeVersion = this._runtimeVersion;
+            skillRuntime.component.triggerByTargetNode(
+                castTarget,
+                skillRuntime.reaction,
+                false,
+            ).then((hasCastCompleted) => {
+                if (runtimeVersion !== this._runtimeVersion) {
+                    return;
                 }
-                this._nextSkillIndex = (skillIndex + 1) % skillCount;
-                return;
-            } finally {
-                this._isCastingEliteSkill = false;
-            }
+                if (hasCastCompleted) {
+                    this._nextSkillIndex = (skillIndex + 1) % skillCount;
+                }
+            });
+            return true;
         }
+        return false;
     }
 
     /** 判断目标是否进入当前技能索敌范围 */

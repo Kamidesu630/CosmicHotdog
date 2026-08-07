@@ -47,6 +47,9 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 技能触发前的忙碌状态 */
     private _previousBusyState: boolean = false;
 
+    /** 当前技能流程是否实际锁定了施法者状态 */
+    private _isSkillStateLocked: boolean = false;
+
     /** 触发后锁定剩余时间 */
     private _triggeredLockRemaining: number = 0;
 
@@ -61,6 +64,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this.resolveUnitController();
         this.resetCooldownState();
         this.resetTriggeredFinishState();
+        this._isSkillStateLocked = false;
     }
 
     /** 是否启用自定义施法动画名称 */
@@ -114,6 +118,16 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 当前技能是否仍在自身运行流程中 */
     public get isCasting() {
         return false;
+    }
+
+    /** 技能流程期间是否锁定施法者的追击与攻击行为 */
+    public get shouldLockCasterBehaviorDuringCasting() {
+        return true;
+    }
+
+    /** 技能流程期间是否阻断其他技能启动 */
+    public get shouldBlockOtherSkillsDuringCasting() {
+        return true;
     }
 
     /** 取消当前技能 */
@@ -209,9 +223,13 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 锁定单位技能状态 */
     protected lockSkillState() {
+        if (!this.shouldLockCasterBehaviorDuringCasting) {
+            return;
+        }
         const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
         this._previousBusyState = busyBridge._isBusy === true;
         busyBridge._isBusy = true;
+        this._isSkillStateLocked = true;
         this.stopUnitMove();
     }
 
@@ -222,6 +240,10 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 解锁单位技能状态 */
     protected unlockSkillState() {
+        if (!this._isSkillStateLocked) {
+            return;
+        }
+        this._isSkillStateLocked = false;
         /** 当前施法者控制器 */
         const unitController = this._unitController;
         if (unitController === null || !unitController.isValid) {

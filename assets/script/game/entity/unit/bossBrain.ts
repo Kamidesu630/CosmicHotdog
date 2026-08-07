@@ -92,9 +92,6 @@ export class BossBrain extends EnemySkillBrainBase {
     /** Boss 技能运行时映射 */
     private _bossSkillRuntimeMap: Map<number, BossSkillRuntime> = new Map();
 
-    /** 当前是否正在执行 Boss 技能 */
-    private _isCastingBossSkill: boolean = false;
-
     /** 当前运行时版本号 */
     private _runtimeVersion: number = 0;
     /** 当前绑定的 Boss AI 分帧调度器 */
@@ -116,7 +113,6 @@ export class BossBrain extends EnemySkillBrainBase {
         this._nextTimelineStepIndex = 0;
         this._pendingSkillStepQueue.length = 0;
         this._bossSkillRuntimeMap.clear();
-        this._isCastingBossSkill = false;
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
         this.initializeBossRuntime(this._runtimeVersion);
@@ -159,7 +155,7 @@ export class BossBrain extends EnemySkillBrainBase {
             this.unitController.forceStunIdleState();
         }
 
-        if (this._isCastingBossSkill) {
+        if (this.hasBlockingCastingBossSkill()) {
             return;
         }
 
@@ -203,6 +199,17 @@ export class BossBrain extends EnemySkillBrainBase {
         }
 
         this.unitController.setStatus(UnitStatus.IDLE);
+    }
+
+    /** 判断是否存在会阻断常规行为的 Boss 技能 */
+    private hasBlockingCastingBossSkill() {
+        for (const skillRuntime of this._bossSkillRuntimeMap.values()) {
+            const skillComponent = skillRuntime.component;
+            if (skillComponent.isCasting && skillComponent.shouldBlockOtherSkillsDuringCasting) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 绑定当前战斗的 Boss AI 分帧调度器 */
@@ -257,9 +264,7 @@ export class BossBrain extends EnemySkillBrainBase {
             return;
         }
 
-        /** 当前技能释放批次版本号 */
-        const runtimeVersion = this._runtimeVersion;
-        const timelineStep = this._pendingSkillStepQueue[0];
+        const timelineStep = this._pendingSkillStepQueue.shift();
         const skillRuntime = this._bossSkillRuntimeMap.get(timelineStep.bossSkillId);
         if (skillRuntime === undefined) {
             throw new Error(`[BossBrain] Boss 技能运行时缺失: unit=${this.unitController.unitData.name}, skillId=${timelineStep.bossSkillId}`);
@@ -267,22 +272,8 @@ export class BossBrain extends EnemySkillBrainBase {
 
         this.refreshAttackTarget();
         const castTarget = this.resolveEnemySkillTarget();
-        this._isCastingBossSkill = true;
-        try {
-            const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
-            await skillRuntime.component.triggerByTargetNode(castTarget, finalReaction, true);
-        } finally {
-            if (!this.isValid) {
-                return;
-            }
-            if (runtimeVersion !== this._runtimeVersion) {
-                return;
-            }
-            this._isCastingBossSkill = false;
-            if (this._pendingSkillStepQueue.length > 0 && this._pendingSkillStepQueue[0] === timelineStep) {
-                this._pendingSkillStepQueue.shift();
-            }
-        }
+        const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
+        await skillRuntime.component.triggerByTargetNode(castTarget, finalReaction, true);
     }
 
     /** 读取时间线表名 */
