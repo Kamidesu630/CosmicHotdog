@@ -590,6 +590,9 @@ export class MapInitSystems extends BaseWindow {
             const waveData = spawnWaveTable[waveKey];
             /** 当前波次掉落对象编号列表 */
             const spawnIdList = waveData.eventPool;
+            if (spawnIdList === undefined) {
+                continue;
+            }
             if (!Array.isArray(spawnIdList)) {
                 throw new Error(`[MapInitSystems] 波次掉落对象配置不是数组: table=${this._mapData.spawnWave}, wave=${waveKey}`);
             }

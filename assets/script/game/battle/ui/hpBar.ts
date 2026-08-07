@@ -1,11 +1,8 @@
-import { _decorator, Color, Node, Vec3, Sprite } from 'cc';
+import { _decorator, Color, Node, Vec3, Sprite, UITransform } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 
 const { ccclass } = _decorator;
-
-/** 护盾条显示上限 */
-const SHIELD_BAR_MAX_VALUE = 1000;
 
 export enum HpBarType {
     PLAYER = 1,
@@ -41,17 +38,23 @@ export class HpBar extends BaseWindow {
     /**血条持续时间*/
     private _hideTime: number = 3;
 
-    /** 护盾容器节点 */
-    private _shieldNode: Node = null;
-
-    /** 生命容器节点 */
+    /** 生命与护盾共用的血条容器节点 */
     private _hpNode: Node = null;
+
+    /** 护盾填充节点 */
+    private _shieldFillNode: Node = null;
 
     /** 护盾填充图像 */
     private _shieldFillSprite: Sprite = null;
 
     /** 生命填充图像 */
     private _hpFillSprite: Sprite = null;
+
+    /** 血条填充区域实际显示宽度 */
+    private _fillWidth: number = 0;
+
+    /** 填充区域左侧起始坐标 */
+    private _fillStartX: number = 0;
 
     constructor() {
         super();
@@ -104,21 +107,16 @@ export class HpBar extends BaseWindow {
 
         this._curHp = Math.max(0, Math.min(curHp, this._maxHp));
 
-        const ratio = this._curHp / this._maxHp;
-
-        this._hpFillSprite.fillRange = ratio;
+        this.refreshBarDisplay();
     }
 
     /** 刷新护盾值 */
     public refreshShield(shieldValue: number) {
         this._shieldValue = Math.max(0, shieldValue);
-        if (this._shieldValue > 0) {
-            this._shieldNode.active = true;
-            this._shieldFillSprite.fillRange = Math.min(1, this._shieldValue / SHIELD_BAR_MAX_VALUE);
-            return;
+        this.refreshBarDisplay();
+        if (this._shieldValue <= 0) {
+            this.updateHideTime();
         }
-        this._shieldNode.active = false;
-        this.updateHideTime();
     }
 
     /** 按血条定位挂点刷新坐标 */
@@ -175,14 +173,37 @@ export class HpBar extends BaseWindow {
         }
     }
 
-    /** 缓存血条结构节点与填充图像 */
+    /** 缓存单血条结构节点与填充图像 */
     private cacheBarNodes() {
-        /** 血条布局容器 */
-        const layoutNode = this.node.getChildByName('layout');
-        this._shieldNode = layoutNode.getChildByName('shield');
-        this._hpNode = layoutNode.getChildByName('hp');
-        this._shieldFillSprite = this._shieldNode.getChildByName('fill').getComponent(Sprite);
-        this._hpFillSprite = this._hpNode.getChildByName('fill').getComponent(Sprite);
+        this._hpNode = this.node.getChildByName('hp');
+        this._shieldFillNode = this._hpNode.getChildByName('shieldFill');
+        /** 生命填充节点 */
+        const hpFillNode = this._hpNode.getChildByName('hpFill');
+        this._shieldFillSprite = this._shieldFillNode.getComponent(Sprite);
+        this._hpFillSprite = hpFillNode.getComponent(Sprite);
+        this._fillWidth = hpFillNode.getComponent(UITransform).width * hpFillNode.scale.x;
+        this._fillStartX = hpFillNode.position.x;
+    }
+
+    /** 按生命与护盾总量刷新单血条分段显示 */
+    private refreshBarDisplay() {
+        /** 当前生命和护盾的总显示量 */
+        const totalDisplayValue = this._curHp + this._shieldValue;
+        /** 超过最大生命时使用总显示量等比压缩，否则按最大生命固定比例显示 */
+        const displayBaseValue = totalDisplayValue > this._maxHp ? totalDisplayValue : this._maxHp;
+        /** 生命在血条内的显示比例 */
+        const hpRatio = this._curHp / displayBaseValue;
+        /** 护盾在血条内的显示比例 */
+        const shieldRatio = this._shieldValue / displayBaseValue;
+
+        this._hpFillSprite.fillRange = hpRatio;
+        this._shieldFillNode.setPosition(
+            this._fillStartX + this._fillWidth * hpRatio,
+            this._shieldFillNode.position.y,
+            this._shieldFillNode.position.z,
+        );
+        this._shieldFillSprite.fillRange = shieldRatio;
+        this._shieldFillNode.active = shieldRatio > 0;
     }
 
     /**清理持有方血条引用*/
@@ -194,7 +215,7 @@ export class HpBar extends BaseWindow {
 
     /**执行节点回收*/
     private _recycleNode() {
-        this._shieldNode.active = false;
+        this._shieldFillNode.active = false;
         this._hpNode.active = false;
 
         this._target = null;

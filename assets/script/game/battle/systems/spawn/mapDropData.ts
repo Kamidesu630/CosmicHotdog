@@ -14,13 +14,13 @@ interface MapDropRow {
     /** 开局后开始刷新的绝对时间 */
     startTime: number;
     /** 随机事件生成对象编号列表 */
-    eventPool: number[];
+    eventPool?: number[];
     /** 对应随机事件生成对象数量列表 */
-    eventCount: number[];
+    eventCount?: number[];
     /** 对应随机事件生成对象持续生成时间列表 */
-    eventDuration: number[];
+    eventDuration?: number[];
     /** 对应单个随机事件生成对象存活时间列表 */
-    eventDuration_1: number[];
+    eventDuration_1?: number[];
 }
 
 /** 单种地图掉落生成运行时数据 */
@@ -158,11 +158,13 @@ export class MapDropData {
             throw new Error(`[MapDropData] 波次开始时间非法: row=${rowKey}, startTime=${row.startTime}`);
         }
 
+        /** 当前波次事件数组解析结果 */
+        const eventArrayData = this.parseOptionalEventArrayData(row, rowKey);
         /** 生成对象编号列表 */
-        const spawnIdList = this.parseRequiredIntegerArray(row.eventPool, 'spawnWave', rowKey, 'eventPool', true);
-        const countList = this.parseRequiredIntegerArray(row.eventCount, 'spawnWave', rowKey, 'eventCount', true);
-        const durationList = this.parseRequiredNumberArray(row.eventDuration, 'spawnWave', rowKey, 'eventDuration', false);
-        const poolDurationList = this.parseRequiredNumberArray(row.eventDuration_1, 'spawnWave', rowKey, 'eventDuration_1', false);
+        const spawnIdList = eventArrayData.spawnIdList;
+        const countList = eventArrayData.countList;
+        const durationList = eventArrayData.durationList;
+        const poolDurationList = eventArrayData.poolDurationList;
         this.assertSameArrayLength(rowKey, 'eventPool', spawnIdList.length, 'eventCount', countList.length);
         this.assertSameArrayLength(rowKey, 'eventPool', spawnIdList.length, 'eventDuration', durationList.length);
         this.assertSameArrayLength(rowKey, 'eventPool', spawnIdList.length, 'eventDuration_1', poolDurationList.length);
@@ -200,6 +202,38 @@ export class MapDropData {
             startTime: startTime,
             spawnList: spawnList,
             totalCount: totalCount,
+        };
+    }
+
+    /** 解析可选地图事件数组，整组缺失表示当前波次没有地图事件 */
+    private parseOptionalEventArrayData(row: MapDropRow, rowKey: string) {
+        /** 事件对象编号字段是否缺失 */
+        const isEventPoolMissing = row.eventPool === undefined;
+        /** 事件对象数量字段是否缺失 */
+        const isEventCountMissing = row.eventCount === undefined;
+        /** 事件生成时长字段是否缺失 */
+        const isEventDurationMissing = row.eventDuration === undefined;
+        /** 事件存活时长字段是否缺失 */
+        const isEventPoolDurationMissing = row.eventDuration_1 === undefined;
+
+        if (isEventPoolMissing && isEventCountMissing && isEventDurationMissing && isEventPoolDurationMissing) {
+            return {
+                spawnIdList: [],
+                countList: [],
+                durationList: [],
+                poolDurationList: [],
+            };
+        }
+
+        if (isEventPoolMissing || isEventCountMissing || isEventDurationMissing || isEventPoolDurationMissing) {
+            throw new Error(`[MapDropData] 地图事件配置字段不完整: table=spawnWave, row=${rowKey}`);
+        }
+
+        return {
+            spawnIdList: this.parseRequiredIntegerArray(row.eventPool, 'spawnWave', rowKey, 'eventPool', true),
+            countList: this.parseRequiredIntegerArray(row.eventCount, 'spawnWave', rowKey, 'eventCount', true),
+            durationList: this.parseRequiredNumberArray(row.eventDuration, 'spawnWave', rowKey, 'eventDuration', false),
+            poolDurationList: this.parseRequiredNumberArray(row.eventDuration_1, 'spawnWave', rowKey, 'eventDuration_1', false),
         };
     }
 

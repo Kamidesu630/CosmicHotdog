@@ -10,23 +10,7 @@
       10
     ],
     "duration": 20,
-    "baseMultiplier": 0.7,
-    "eventPool": [
-      1099,
-      503
-    ],
-    "eventCount": [
-      1,
-      1
-    ],
-    "eventDuration": [
-      1,
-      1
-    ],
-    "eventDuration_1": [
-      30,
-      0
-    ]
+    "baseMultiplier": 0.7
   },
   "2": {
     "startTime": 20,
@@ -39,23 +23,7 @@
       10
     ],
     "duration": 20,
-    "baseMultiplier": 0.7,
-    "eventPool": [
-      1099,
-      503
-    ],
-    "eventCount": [
-      1,
-      1
-    ],
-    "eventDuration": [
-      1,
-      1
-    ],
-    "eventDuration_1": [
-      30,
-      0
-    ]
+    "baseMultiplier": 0.7
   },
   "3": {
     "startTime": 40,
@@ -70,22 +38,66 @@
       10
     ],
     "duration": 20,
-    "baseMultiplier": 0.7,
-    "eventPool": [
-      1099,
-      503
+    "baseMultiplier": 0.7
+  },
+  "4": {
+    "startTime": 60,
+    "enemyId": [
+      202,
+      101,
+      151
     ],
-    "eventCount": [
+    "count": [
       1,
-      1
+      20,
+      10
     ],
-    "eventDuration": [
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "5": {
+    "startTime": 80,
+    "enemyId": [
+      203,
+      101,
+      151
+    ],
+    "count": [
       1,
-      1
+      20,
+      10
     ],
-    "eventDuration_1": [
-      30,
-      0
-    ]
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "6": {
+    "startTime": 100,
+    "enemyId": [
+      204,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "7": {
+    "startTime": 120,
+    "enemyId": [
+      205,
+      101,
+      151
+    ],
+    "count": [
+      1,
+      20,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
   }
 }
