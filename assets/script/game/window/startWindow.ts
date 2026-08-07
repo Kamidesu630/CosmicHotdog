@@ -2,13 +2,7 @@ import { _decorator, Label } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { LocalCacheModule } from '../../framework/manager/localCacheMgr';
 const { ccclass } = _decorator;
-
-interface MapDataRow {
-    /** 地图稳定键 */
-    mapKey: string;
-}
 
 @ccclass('startWindow')
 export class StartWindow extends BaseWindow {
@@ -38,8 +32,6 @@ export class StartWindow extends BaseWindow {
         this.views['task'] = null;
         this.views['gift'] = null;
 
-        this.views['but_cache'] = null;
-        this.views['but_chat'] = null;
     }
 
     public initUI(data?: any) {
@@ -54,8 +46,6 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
         this.bindClickEvent(this.views['gift'], this.openRewardWindow,true);
-        this.bindClickEvent(this.views['but_cache'], this.clearCacheAndRestartGame, true);
-        this.bindClickEvent(this.views['but_chat'], this.unlockAllMapLevels, true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
@@ -115,37 +105,6 @@ export class StartWindow extends BaseWindow {
             return;
         }
         app.uiMgr.showWindow(AppEventType.GAME_ENTRY_REWARD_WINDOW);
-    }
-
-
-    /**清理用户缓存*/
-    public clearCacheAndRestartGame() {
-        app.localCacheMgr.clearModule(LocalCacheModule.USER);
-    }
-
-    /** 解锁全部地图关卡 */
-    public unlockAllMapLevels() {
-        /** 地图配置表 */
-        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
-        /** 各地图最高关卡记录 */
-        const mapHighestUnlockedLevelRecord: { [mapKey: string]: number } = Object.create(null);
-        /** 地图编号列表 */
-        const mapIdList = Object.keys(mapDataTable);
-
-        for (let i = 0; i < mapIdList.length; i++) {
-            /** 当前地图编号 */
-            const mapId = Number(mapIdList[i]);
-            /** 当前地图配置 */
-            const mapData = mapDataTable[String(mapId)];
-            /** 当前记录的最高关卡 */
-            const highestUnlockedLevel = mapHighestUnlockedLevelRecord[mapData.mapKey];
-
-            if (highestUnlockedLevel === undefined || mapId > highestUnlockedLevel) {
-                mapHighestUnlockedLevelRecord[mapData.mapKey] = mapId;
-            }
-        }
-
-        app.userModel.unlockMapLevelList(mapHighestUnlockedLevelRecord);
     }
 
     /** 消耗一次打开类按钮点击 */

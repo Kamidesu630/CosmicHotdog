@@ -186,7 +186,6 @@ export class WindowConfig {
         this.addConfig({
             eventName:AppEventType.GAME_GM_WINDOW,
             prefabPath:"prefab/window/gmWindow",
-            bundleName:"battleCommon",
             script:GmWindow,
             isPopUpAnim:true,
         })

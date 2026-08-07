@@ -79,6 +79,34 @@ export class TaskSystem {
         this._isReady = true;
     }
 
+    /** GM 完成全部任务当前阶段但不领取奖励 */
+    public async completeAllTasksByGm() {
+        await this.ensureInitialized();
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        /** 是否存在任务进度变更 */
+        let hasTaskProgressChanged = false;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务进度 */
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            if (taskProgressData.isFinished) {
+                continue;
+            }
+            /** 当前任务阶段 */
+            const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+            if (taskProgressData.progressValue !== currentStageRuntime.value || !taskProgressData.isClaimable) {
+                this.setTaskProgressValue(taskProgressData, currentStageRuntime.value);
+                this.setTaskClaimable(taskProgressData, true);
+                hasTaskProgressChanged = true;
+            }
+        }
+        if (hasTaskProgressChanged) {
+            this.emitTaskProgressUpdated();
+        }
+    }
+
     /**按当前地图记录单局存活时长*/
     public recordSurviveTimeByCurrentMap(surviveSecond: number) {
         this.ensureReady();

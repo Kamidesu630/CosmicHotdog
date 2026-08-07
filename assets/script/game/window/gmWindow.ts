@@ -10,8 +10,17 @@ import { DropItemInitData, getDropItemPoolKey } from '../battle/common/dropItem'
 import { HeroStats } from '../entity/hero/heroStats';
 import { BattleUnitType } from '../battle/systems/unitRegistrySystem';
 import { UnitController } from '../entity/unit/unitController';
+import { LocalCacheModule } from '../../framework/manager/localCacheMgr';
 
 const { ccclass } = _decorator;
+
+/** GM 单次增加金币数量 */
+const GM_ADD_GOLD_AMOUNT = 5000;
+
+interface MapDataRow {
+    /** 地图稳定键 */
+    mapKey: string;
+}
 
 @ccclass('GmWindow')
 export class GmWindow extends BaseWindow {
@@ -49,6 +58,7 @@ export class GmWindow extends BaseWindow {
         this.views['layout_2'] = null;
         this.views['layout_3'] = null;
         this.views['layout_4'] = null;
+        this.views['layout_5'] = null;
 
         this.views['consoleData_1'] = null;
         this.views['consoleData_2'] = null;
@@ -83,6 +93,10 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_3'), this.onClickPauseEnemyAi);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_4'), this.onClickPlayAllEnemyMoveAnimation);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_5'), this.onClickShowFieldEnemyNum);
+        this.bindClickEvent(this.views['layout_5'].getChildByName('btn_1'), this.onClickAddGold);
+        this.bindClickEvent(this.views['layout_5'].getChildByName('btn_2'), this.onClickUnlockAllMapLevels);
+        this.bindClickEvent(this.views['layout_5'].getChildByName('btn_3'), this.onClickClearUserCache);
+        this.bindClickEvent(this.views['layout_5'].getChildByName('btn_4'), this.onClickCompleteAllTasks);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -378,6 +392,43 @@ export class GmWindow extends BaseWindow {
         /** 当前场上敌人运行时列表 */
         const enemyRuntimeList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
         app.combatData.commonBattleHUD.showFieldEnemyNum(enemyRuntimeList.length);
+    }
+
+    /** 点击增加金币 */
+    private onClickAddGold() {
+        app.userModel.gold = app.userModel.gold + GM_ADD_GOLD_AMOUNT;
+    }
+
+    /** 点击解锁全部地图关卡 */
+    private onClickUnlockAllMapLevels() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 各地图最高关卡记录 */
+        const mapHighestUnlockedLevelRecord: { [mapKey: string]: number } = Object.create(null);
+        /** 地图编号列表 */
+        const mapIdList = Object.keys(mapDataTable);
+        for (let i = 0; i < mapIdList.length; i++) {
+            /** 当前地图编号 */
+            const mapId = Number(mapIdList[i]);
+            /** 当前地图配置 */
+            const mapData = mapDataTable[String(mapId)];
+            /** 当前记录的最高关卡 */
+            const highestUnlockedLevel = mapHighestUnlockedLevelRecord[mapData.mapKey];
+            if (highestUnlockedLevel === undefined || mapId > highestUnlockedLevel) {
+                mapHighestUnlockedLevelRecord[mapData.mapKey] = mapId;
+            }
+        }
+        app.userModel.unlockMapLevelList(mapHighestUnlockedLevelRecord);
+    }
+
+    /** 点击清理用户缓存 */
+    private onClickClearUserCache() {
+        app.localCacheMgr.clearModule(LocalCacheModule.USER);
+    }
+
+    /** 点击完成全部任务但不领取奖励 */
+    private async onClickCompleteAllTasks() {
+        await app.taskSystem.completeAllTasksByGm();
     }
 
     /** 点击开启彩词条专用三选一 */

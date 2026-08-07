@@ -105,7 +105,6 @@ export class BattleCommon extends BaseWindow {
         this.views['dps'] = null;
         this.views['unitNum'] = null;
 
-        this.views['Button'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -182,7 +181,6 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
-        this.bindClickEvent(this.views['Button'], this.openGmWindow,true);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.refreshHeroBattleUI();
@@ -392,12 +390,6 @@ export class BattleCommon extends BaseWindow {
             pauseGame: true,
             resumeGameOnClose: true,
         });
-    }
-
-    /**打开GM窗口*/
-    public openGmWindow() {
-        app.combatData.battlePauseSystem.pause(BattlePauseReason.GM);
-        app.uiMgr.showWindow(AppEventType.GAME_GM_WINDOW);
     }
 
     /**播放或关闭闪红动画*/
