@@ -15,11 +15,17 @@ interface SettingWindowInitData {
 
 @ccclass('settingWindow')
 export class SettingWindow extends BaseWindow {
+    /** 开启 GM 窗口所需点击次数 */
+    private static readonly GM_WINDOW_CLICK_COUNT: number = 5;
+
     /** 打开来源 */
     private _source: string = '';
 
     /** 关闭时是否恢复游戏 */
     private _resumeGameOnClose: boolean = false;
+
+    /** 当前 GM 入口连续点击次数 */
+    private _cheatingClickCount: number = 0;
 
     constructor() {
         super();
@@ -29,6 +35,7 @@ export class SettingWindow extends BaseWindow {
         this.views['vibrationBtn'] = null;
         this.views['home'] = null;
         this.views['retry'] = null;
+        this.views['cheating'] = null;
     }
 
     public initUI(data?: SettingWindowInitData) {
@@ -39,8 +46,20 @@ export class SettingWindow extends BaseWindow {
 
     public addListener() {
         this.bindClickEvent(this.views['closeWindow'], this.closeWindow);
+        this.bindClickEvent(this.views['cheating'], this.onClickCheating, false);
         this.initSetting();
         this.initActionButtons();
+    }
+
+    /** 连续点击隐藏入口后打开 GM 窗口 */
+    private onClickCheating() {
+        this._cheatingClickCount = this._cheatingClickCount + 1;
+        if (this._cheatingClickCount !== SettingWindow.GM_WINDOW_CLICK_COUNT) {
+            return;
+        }
+
+        this._cheatingClickCount = 0;
+        app.uiMgr.showWindow(AppEventType.GAME_GM_WINDOW);
     }
 
     /** 初始化窗口状态 */
