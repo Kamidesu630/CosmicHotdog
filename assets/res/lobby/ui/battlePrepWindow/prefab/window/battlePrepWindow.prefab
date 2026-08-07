@@ -2241,7 +2241,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -201,
+      "x": -186.3,
       "y": -38.5,
       "z": 0
     },
@@ -3247,11 +3247,11 @@
       "height": 40
     },
     "_startAxis": 0,
-    "_paddingLeft": 12.5,
+    "_paddingLeft": 27.2,
     "_paddingRight": 0,
     "_paddingTop": 8,
     "_paddingBottom": 0,
-    "_spacingX": 7,
+    "_spacingX": 30.7,
     "_spacingY": 10.1,
     "_verticalDirection": 1,
     "_horizontalDirection": 0,
