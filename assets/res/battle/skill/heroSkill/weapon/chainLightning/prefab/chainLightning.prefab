@@ -1,0 +1,169 @@
+[
+  {
+    "__type__": "cc.Prefab",
+    "_name": "chainLightning",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_native": "",
+    "data": {
+      "__id__": 1
+    },
+    "optimizationPolicy": 0,
+    "persistent": false
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "chainLightning",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": null,
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 2
+      },
+      {
+        "__id__": 4
+      }
+    ],
+    "_prefab": {
+      "__id__": 6
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 3
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 100,
+      "height": 100
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "aac1bMs6xMcoNqXtGxxMut"
+  },
+  {
+    "__type__": "bd4d4/HQ1xN5Iemz4cZheYy",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 1
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 5
+    },
+    "configDesc": "对目标释放闪电，并在附近敌人间连锁弹射。",
+    "configAffectedAttrIdList": [
+      1
+    ],
+    "configAffectedEntryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "configCooldownByLevel": [
+      5.5,
+      4,
+      4,
+      2.5,
+      2.5
+    ],
+    "configDamageByLevel": [
+      100,
+      190,
+      280,
+      370,
+      460
+    ],
+    "configEffectiveDamageRangeScaleBase": 1,
+    "configEnableProjectileEffectScale": false,
+    "configExplosionEffectBasePixelDiameter": 150,
+    "configProjectileBasePixelDiameter": 75,
+    "configEnableProjectileDurationSpeed": false,
+    "configProjectileFlyDuration": 0.5,
+    "configSearchRange": 500,
+    "configLightningEffectPrefab": {
+      "__uuid__": "254d0eb6-09b1-4ccf-9124-525930508c41",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configCastEffectPrefab": {
+      "__uuid__": "0e06c9ef-c952-4c5b-8845-2ffee9035f58",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configJumpCountByLevel": [
+      5,
+      5,
+      7,
+      7,
+      9
+    ],
+    "configJumpRadius": 300,
+    "configDamageDecay": 0.2,
+    "configJumpInterval": 0.05,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "c29nwzxkpBapSiVRA77Cya"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "1bsQnkqGRIA6/tefHsP/AD",
+    "instance": null,
+    "targetOverrides": null
+  }
+]

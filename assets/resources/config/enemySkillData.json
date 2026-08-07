@@ -3,42 +3,42 @@
     "name": "死亡冲撞",
     "skillBundle": "skill",
     "reaction": 1.5,
-    "skillPath": "enemySkill/deathCharge/prefab/skill"
+    "skillPath": "enemySkill/deathCharge/prefab/deathCharge"
   },
   "102": {
     "name": "死亡处决",
     "skillBundle": "skill",
     "reaction": 5,
-    "skillPath": "enemySkill/deathExecution/prefab/skill"
+    "skillPath": "enemySkill/deathExecution/prefab/deathExecution"
   },
   "103": {
     "name": "钢铁冲击",
     "skillBundle": "skill",
     "reaction": 3,
-    "skillPath": "enemySkill/shockwave/prefab/skill"
+    "skillPath": "enemySkill/shockwave/prefab/shockwave"
   },
   "104": {
     "name": "月环冲击",
     "skillBundle": "skill",
     "reaction": 3,
-    "skillPath": "enemySkill/donutBlast/prefab/skill"
+    "skillPath": "enemySkill/donutBlast/prefab/donutBlast"
   },
   "105": {
     "name": "波纹齐射",
     "skillBundle": "skill",
     "reaction": 3,
-    "skillPath": "enemySkill/waveBarrage/prefab/skill"
+    "skillPath": "enemySkill/waveBarrage/prefab/waveBarrage"
   },
   "106": {
     "name": "地火",
     "skillBundle": "skill",
     "reaction": 3,
-    "skillPath": "enemySkill/groundFire/prefab/skill"
+    "skillPath": "enemySkill/groundFire/prefab/groundFire"
   },
   "107": {
     "name": "半场刀",
     "skillBundle": "skill",
     "reaction": 3,
-    "skillPath": "enemySkill/halfSlash/prefab/skill"
+    "skillPath": "enemySkill/halfSlash/prefab/halfSlash"
   }
 }
