@@ -1273,8 +1273,8 @@
     "_prefab": null,
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 271.946,
-      "y": 450.814,
+      "x": -281.056,
+      "y": -403.381,
       "z": 0
     },
     "_lrot": {
@@ -1567,12 +1567,12 @@
     },
     "_enabled": true,
     "__prefab": null,
-    "_alignFlags": 33,
+    "_alignFlags": 12,
     "_target": null,
-    "_left": 0,
-    "_right": 28.053999999999974,
-    "_top": 186.18599999999998,
-    "_bottom": 0,
+    "_left": 18.944000000000017,
+    "_right": 581.056,
+    "_top": 939.9929999999999,
+    "_bottom": 233.61900000000003,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
     "_isAbsLeft": true,

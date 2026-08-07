@@ -48,6 +48,9 @@ export class GmWindow extends BaseWindow {
     /** 物品列表初始化任务 */
     private _initItemListTask: Promise<void> = null;
 
+    /** 本次 GM 窗口是否暂停了局内战斗 */
+    private _isBattlePausedByGm: boolean = false;
+
     constructor(){
         super();
         this.views['node_1'] = null;
@@ -69,7 +72,9 @@ export class GmWindow extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI();
+        this._isBattlePausedByGm = app.combatData.isBattleFlowActive;
         this.initConsoleState();
+        this.refreshBattleOnlyLayoutVisible();
         this.addListener();
     }
     
@@ -109,9 +114,20 @@ export class GmWindow extends BaseWindow {
         this.views['consoleData_3'].active = false;
     }
 
+    /** 刷新功能分组父节点显隐状态 */
+    private refreshBattleOnlyLayoutVisible() {
+        /** 当前是否处于局内战斗流程 */
+        const isBattleFlowActive = app.combatData.isBattleFlowActive;
+        this.views['layout_1'].parent.active = isBattleFlowActive;
+        this.views['layout_2'].parent.active = isBattleFlowActive;
+        this.views['layout_3'].parent.active = isBattleFlowActive;
+        this.views['layout_4'].parent.active = isBattleFlowActive;
+        this.views['layout_5'].parent.active = true;
+    }
+
     /** 关闭 GM 窗口 */
     private closeWindow() {
-        app.combatData.battlePauseSystem.resume(BattlePauseReason.GM);
+        this.resumeBattlePausedByGm();
         this.closeSelf();
     }
 
@@ -450,8 +466,16 @@ export class GmWindow extends BaseWindow {
 
     /** 关闭 GM 窗口并解除暂停 */
     private closeGmWindow() {
-        app.combatData.battlePauseSystem.resume(BattlePauseReason.GM);
+        this.resumeBattlePausedByGm();
         this.closeSelf();
+    }
+
+    /** 恢复本次 GM 窗口暂停的局内战斗 */
+    private resumeBattlePausedByGm() {
+        if (this._isBattlePausedByGm) {
+            app.combatData.battlePauseSystem.resume(BattlePauseReason.GM);
+            this._isBattlePausedByGm = false;
+        }
     }
 
     /** GM 强制进入 Boss 战 */
