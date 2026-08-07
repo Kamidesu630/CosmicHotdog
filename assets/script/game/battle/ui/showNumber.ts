@@ -1,45 +1,30 @@
-import { _decorator, Color, Label, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
+import { _decorator, Label, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 
 const { ccclass } = _decorator;
 
+/** 伤害飘字对象池键 */
+export type DamageNumberPoolKey = 'critRed' | 'critNormal';
+
 /** 飘字初始化数据 */
 export interface ShowNumberInitData {
     /** 最终显示文本 */
     text: string;
-    /** 是否为暴击 */
-    isCritical: boolean;
+    /** 当前飘字对象池键 */
+    poolKey: DamageNumberPoolKey;
 }
 
 @ccclass('ShowNumber')
 export class ShowNumber extends BaseWindow {
-    /** 普通伤害颜色 */
-    private _normalColor: Color = new Color(255, 255, 255, 255);
-
-    /** 暴击伤害颜色 */
-    private _criticalColor: Color = new Color(255, 65, 65, 255);
-
-    /** 普通伤害描边颜色 */
-    private _normalOutlineColor: Color = new Color(0, 0, 0, 255);
-
-    /** 暴击伤害描边颜色 */
-    private _criticalOutlineColor: Color = new Color(0, 0, 0, 255);
-
-    /** 普通伤害字体大小 */
-    private _normalFontSize: number = 40;
-
-    /** 暴击伤害字体大小 */
-    private _criticalFontSize: number = 55;
-
     /** 根节点透明度组件 */
     private _uiOpacity: UIOpacity = null;
 
     /** 根节点文本组件 */
     private _label: Label = null;
 
-    /** 暴击标识图片节点 */
-    private _criticalImage: Node = null;
+    /** 当前飘字对象池键 */
+    private _poolKey: DamageNumberPoolKey = null;
 
     /** 起始随机偏移范围 X */
     private _startRandomOffsetX: number = 24;
@@ -98,8 +83,8 @@ export class ShowNumber extends BaseWindow {
 
         /** 当前飘字初始化数据 */
         const initData: ShowNumberInitData = {
-            text: displayDamage.toLocaleString(),
-            isCritical: isCritical,
+            text: isCritical ? `+${displayDamage.toLocaleString()}` : displayDamage.toLocaleString(),
+            poolKey: isCritical ? 'critRed' : 'critNormal',
         };
         app.combatData.damageNumberSystem.enqueue(initData, worldPosition);
     }
@@ -115,10 +100,7 @@ export class ShowNumber extends BaseWindow {
         this._ensureComponentCache();
         this._uiOpacity.opacity = 255;
         this._label.string = data.text;
-        this._label.fontSize = data.isCritical ? this._criticalFontSize : this._normalFontSize;
-        this._label.color = data.isCritical ? this._criticalColor : this._normalColor;
-        this._label.outlineColor = data.isCritical ? this._criticalOutlineColor : this._normalOutlineColor;
-        this._criticalImage.active = data.isCritical;
+        this._poolKey = data.poolKey;
         this.addListener();
     }
 
@@ -145,9 +127,6 @@ export class ShowNumber extends BaseWindow {
     private _ensureComponentCache() {
         if (this._label === null) {
             this._label = this.node.getComponent(Label);
-        }
-        if (this._criticalImage === null) {
-            this._criticalImage = this.node.getChildByName('img');
         }
         if (this._uiOpacity === null) {
             const cachedOpacity = this.node.getComponent(UIOpacity);
@@ -220,7 +199,7 @@ export class ShowNumber extends BaseWindow {
         const recycleHandler = this._recycleHandler;
         this._recycleHandler = null;
         recycleHandler(this.node);
-        app.objectPoolManager.recycle('showNumber', this.node);
+        app.objectPoolManager.recycle(this._poolKey, this.node);
     }
 
     /** 生成随机区间数值 */

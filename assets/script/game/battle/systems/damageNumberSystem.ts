@@ -4,7 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleFrameTaskCategory } from './battleFrameScheduler';
 import type { BattleFrameScheduler } from './battleFrameScheduler';
-import type { ShowNumber, ShowNumberInitData } from '../ui/showNumber';
+import type { DamageNumberPoolKey, ShowNumber, ShowNumberInitData } from '../ui/showNumber';
 
 const { ccclass } = _decorator;
 
@@ -35,16 +35,20 @@ export class DamageNumberSystem extends BaseWindow {
     private readonly _maxProcessCountPerFrame: number = 10;
     /** 最多保留的待创建伤害飘字数量 */
     private readonly _maxPendingCount: number = 60;
-    /** 屏幕上最多同时活跃的伤害飘字数量 */
-    private readonly _maxActiveCount: number = 30;
+    /** 每种飘字样式最多同时活跃的数量 */
+    private readonly _maxActiveCountPerPool: number = 30;
     /** 等待创建的伤害飘字队列 */
     private _pendingRequestList: DamageNumberRequest[] = [];
     /** 队列下一个待处理下标 */
     private _pendingRequestCursor: number = 0;
-    /** 已发起但尚未完成对象池取用的飘字数量 */
-    private _pendingSpawnCount: number = 0;
-    /** 当前正在显示的飘字列表，队首为最早创建的飘字 */
-    private _activeDamageNumberList: ActiveDamageNumber[] = [];
+    /** 已发起但尚未完成对象池取用的普通飘字数量 */
+    private _pendingNormalSpawnCount: number = 0;
+    /** 已发起但尚未完成对象池取用的暴击飘字数量 */
+    private _pendingCriticalSpawnCount: number = 0;
+    /** 当前正在显示的普通飘字列表，队首为最早创建的飘字 */
+    private _activeNormalDamageNumberList: ActiveDamageNumber[] = [];
+    /** 当前正在显示的暴击飘字列表，队首为最早创建的飘字 */
+    private _activeCriticalDamageNumberList: ActiveDamageNumber[] = [];
     /** 注册时绑定的战斗分帧调度器 */
     private _battleFrameScheduler: BattleFrameScheduler = null;
     /** 是否已注册伤害飘字分帧任务 */
@@ -86,21 +90,23 @@ export class DamageNumberSystem extends BaseWindow {
         }
     }
 
-    /** 创建飘字或复用最早的活跃飘字 */
+    /** 创建飘字或复用同类型最早的活跃飘字 */
     private _showDamageNumber(request: DamageNumberRequest) {
-        /** 活跃与已发起创建的飘字总数 */
-        const occupiedCount = this._activeDamageNumberList.length + this._pendingSpawnCount;
-        if (occupiedCount < this._maxActiveCount) {
-            this._pendingSpawnCount += 1;
+        /** 当前飘字类型的活跃列表 */
+        const activeDamageNumberList = this._getActiveDamageNumberList(request.initData.poolKey);
+        /** 当前类型活跃与已发起创建的飘字总数 */
+        const occupiedCount = activeDamageNumberList.length + this._getPendingSpawnCount(request.initData.poolKey);
+        if (occupiedCount < this._maxActiveCountPerPool) {
+            this._increasePendingSpawnCount(request.initData.poolKey);
             this._spawnDamageNumber(request, this._displayVersion);
             return;
         }
 
-        /** 最早创建且仍在显示的飘字 */
-        const oldestDamageNumber = this._activeDamageNumberList.shift();
-        oldestDamageNumber.node.setWorldPosition(request.worldPosition);
-        oldestDamageNumber.showNumber.refresh(request.initData);
-        this._activeDamageNumberList.push(oldestDamageNumber);
+        /** 当前类型最早创建且仍在显示的飘字 */
+        const reusableDamageNumber = activeDamageNumberList.shift();
+        reusableDamageNumber.node.setWorldPosition(request.worldPosition);
+        reusableDamageNumber.showNumber.refresh(request.initData);
+        activeDamageNumberList.push(reusableDamageNumber);
     }
 
     /** 从对象池取出一个新飘字并登记为活跃状态 */
@@ -108,7 +114,7 @@ export class DamageNumberSystem extends BaseWindow {
         try {
             /** 本次从对象池取出的飘字节点 */
             const node = await app.objectPoolManager.spawnAndInit(
-                'showNumber',
+                request.initData.poolKey,
                 request.initData,
                 app.combatData.worldRoot.uiRoot,
                 request.worldPosition,
@@ -120,12 +126,12 @@ export class DamageNumberSystem extends BaseWindow {
                 showNumber.recycleImmediately();
                 return;
             }
-            this._activeDamageNumberList.push({
+            this._getActiveDamageNumberList(request.initData.poolKey).push({
                 node: node,
                 showNumber: showNumber,
             });
         } finally {
-            this._pendingSpawnCount -= 1;
+            this._decreasePendingSpawnCount(request.initData.poolKey);
         }
     }
 
@@ -134,20 +140,64 @@ export class DamageNumberSystem extends BaseWindow {
         this._displayVersion += 1;
         this._pendingRequestList.length = 0;
         this._pendingRequestCursor = 0;
-        while (this._activeDamageNumberList.length > 0) {
+        this._recycleActiveDamageNumberList(this._activeNormalDamageNumberList);
+        this._recycleActiveDamageNumberList(this._activeCriticalDamageNumberList);
+    }
+
+    /** 回收指定类型的全部活跃飘字 */
+    private _recycleActiveDamageNumberList(activeDamageNumberList: ActiveDamageNumber[]) {
+        while (activeDamageNumberList.length > 0) {
             /** 当前最早创建的活跃飘字 */
-            const activeDamageNumber = this._activeDamageNumberList[0];
+            const activeDamageNumber = activeDamageNumberList[0];
             activeDamageNumber.showNumber.recycleImmediately();
         }
     }
 
     /** 飘字动画完成后的活跃列表清理回调 */
     private _onDamageNumberRecycled = (node: Node) => {
-        /** 已回收飘字在活跃列表中的下标 */
-        const activeIndex = this._activeDamageNumberList.findIndex((damageNumber) => damageNumber.node === node);
-        if (activeIndex >= 0) {
-            this._activeDamageNumberList.splice(activeIndex, 1);
+        /** 已回收飘字在暴击活跃列表中的下标 */
+        const criticalActiveIndex = this._activeCriticalDamageNumberList.findIndex((damageNumber) => damageNumber.node === node);
+        if (criticalActiveIndex >= 0) {
+            this._activeCriticalDamageNumberList.splice(criticalActiveIndex, 1);
+            return;
+        }
+        /** 已回收飘字在普通活跃列表中的下标 */
+        const normalActiveIndex = this._activeNormalDamageNumberList.findIndex((damageNumber) => damageNumber.node === node);
+        if (normalActiveIndex >= 0) {
+            this._activeNormalDamageNumberList.splice(normalActiveIndex, 1);
         }
     };
+
+    /** 获取指定类型的活跃飘字列表 */
+    private _getActiveDamageNumberList(poolKey: DamageNumberPoolKey) {
+        return poolKey === 'critRed'
+            ? this._activeCriticalDamageNumberList
+            : this._activeNormalDamageNumberList;
+    }
+
+    /** 获取指定类型正在创建的飘字数量 */
+    private _getPendingSpawnCount(poolKey: DamageNumberPoolKey) {
+        return poolKey === 'critRed'
+            ? this._pendingCriticalSpawnCount
+            : this._pendingNormalSpawnCount;
+    }
+
+    /** 增加指定类型正在创建的飘字数量 */
+    private _increasePendingSpawnCount(poolKey: DamageNumberPoolKey) {
+        if (poolKey === 'critRed') {
+            this._pendingCriticalSpawnCount += 1;
+            return;
+        }
+        this._pendingNormalSpawnCount += 1;
+    }
+
+    /** 减少指定类型正在创建的飘字数量 */
+    private _decreasePendingSpawnCount(poolKey: DamageNumberPoolKey) {
+        if (poolKey === 'critRed') {
+            this._pendingCriticalSpawnCount -= 1;
+            return;
+        }
+        this._pendingNormalSpawnCount -= 1;
+    }
 
 }

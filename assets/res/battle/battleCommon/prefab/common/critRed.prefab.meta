@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "93a027ea-83b8-425a-9d1e-67f6e7818fde",
+  "uuid": "d17d5ee4-4538-42bc-9ccb-6c0b2b107063",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "showNumber"
+    "syncNodeName": "critRed"
   }
 }

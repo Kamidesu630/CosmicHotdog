@@ -556,7 +556,7 @@ export class ObjectPoolManager extends Component {
 
     /** 判断当前对象池是否允许覆盖最早的活跃表现节点 */
     private _canReuseOldestActiveNode(key: PoolItemKey) {
-        return key === 'showNumber' || key === 'commonHitEffect';
+        return key === 'critNormal' || key === 'critRed' || key === 'commonHitEffect';
     }
 
     /**
