@@ -10,8 +10,8 @@ import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 const { ccclass } = _decorator;
 
-/** GM 靶场 Boss 固定配置编号 */
-const GM_TARGET_RANGE_BOSS_ID = 301;
+/** GM 默认 Boss 配置编号 */
+const GM_DEFAULT_BOSS_ID = 301;
 
 /** GM 靶场单次生成怪物数量 */
 const GM_TARGET_RANGE_SPAWN_COUNT = 10;
@@ -677,10 +677,11 @@ export class EnemySpawnSystems extends BaseWindow {
             return false;
         }
 
-        /** 目标 Boss 波次 */
-        const bossWaveRuntime = this.findNextBossWaveRuntime();
+        /** 当前关卡配置的 Boss 波次 */
+        let bossWaveRuntime = this.findNextBossWaveRuntime();
         if (bossWaveRuntime === null) {
-            return false;
+            bossWaveRuntime = this.createDefaultBossWaveRuntime();
+            await this.ensureEnemyPoolLoaded(GM_DEFAULT_BOSS_ID);
         }
 
         this._isBossWavePreparing = true;
@@ -745,7 +746,7 @@ export class EnemySpawnSystems extends BaseWindow {
         const bossSpawnWorldPosition = app.combatData.bossSpawnWorldPosition.clone();
         /** 靶场 Boss 节点 */
         const bossNode = await this.spawnEnemyByInitData(
-            GM_TARGET_RANGE_BOSS_ID,
+            GM_DEFAULT_BOSS_ID,
             bossSpawnWorldPosition,
             1,
             {
@@ -922,6 +923,46 @@ export class EnemySpawnSystems extends BaseWindow {
             const enemyStats = enemyRuntimeList[i].stats as { currentHp: number };
             enemyStats.currentHp = 0;
         }
+    }
+
+    /** 确保指定怪物对象池已注册 */
+    private async ensureEnemyPoolLoaded(enemyId: number) {
+        /** 目标怪物配置 */
+        const unitData = this._unitAllData[String(enemyId)];
+        if (unitData === undefined) {
+            throw new Error(`[EnemySpawnSystems] 未找到怪物配置，enemyId: ${enemyId}`);
+        }
+        /** 目标怪物对象池键 */
+        const poolKey = String(unitData.key);
+        if (app.objectPoolManager.hasConfig(poolKey)) {
+            return;
+        }
+        await app.objectPoolManager.registerConfigByPath(
+            poolKey,
+            String(unitData.prefab),
+            0,
+            1,
+            String(unitData.bundle),
+            'UnitController',
+        );
+    }
+
+    /** 创建无 Boss 配置关卡使用的默认 Boss 波次 */
+    private createDefaultBossWaveRuntime() {
+        return {
+            wave: 0,
+            startTime: this.elapsedBattleTime,
+            duration: 0,
+            baseMultiplier: 1,
+            enemySpawnList: [{
+                enemyId: GM_DEFAULT_BOSS_ID,
+                count: 1,
+                spawnInterval: 0,
+            }],
+            totalCount: 1,
+            bossWave: true,
+            clearPrevEnemy: false,
+        };
     }
 
     /** 查找下一个 Boss 波次 */

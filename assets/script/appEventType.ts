@@ -122,6 +122,8 @@ export enum AppEventType {
     HERO_BATTLE_UI_READY_EVENT = "HERO_BATTLE_UI_READY_EVENT",
     /**血量不足提示*/
     UPDATE_HP_LOW_EVENT = "UPDATE_HP_LOW_EVENT",
+    /**玩家死亡，携带本次致死伤害来源*/
+    HERO_DEAD_EVENT = "HERO_DEAD_EVENT",
     /**刷新英雄技能栏*/
     UPDATE_HERO_SKILL_EVENT = "UPDATE_HERO_SKILL_EVENT",
     /**触发属性三选一奖励*/

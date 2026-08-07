@@ -85,7 +85,7 @@ export class BattleEffect {
             }
         }
         const damageResult = this.buildDamageResult(baseDamage, context);
-        const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical);
+        const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical, context.sourceId);
         if (damageResult.isCritical && finalDamage > 0 && context.casterNode === app.combatData.heroData.node) {
             app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
         }

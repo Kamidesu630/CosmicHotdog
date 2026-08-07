@@ -187,6 +187,12 @@ export class HeroStats extends BattleAttributeStats {
     /** 玩家死亡世界坐标缓存 */
     private _heroDeathWorldPosition: Vec3 = new Vec3();
 
+    /** 最近一次伤害的施法者节点 */
+    private _lastDamageCasterNode: Node = null;
+
+    /** 最近一次伤害的技能来源编号 */
+    private _lastDamageSourceId: number = 0;
+
     /** 受伤拦截器映射 */
     private _damageBlockerMap: Map<string, HeroDamageBlocker> = new Map();
 
@@ -471,7 +477,7 @@ export class HeroStats extends BattleAttributeStats {
     }
 
     /** 受到伤害 */
-    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0) {
         if (this._isDead) {
             return 0;
         }
@@ -490,7 +496,16 @@ export class HeroStats extends BattleAttributeStats {
                 return 0;
             }
         }
-        return super.takeDamage(shieldDamage, casterNode, isCritical);
+        this._lastDamageCasterNode = casterNode || null;
+        this._lastDamageSourceId = sourceId;
+        return super.takeDamage(shieldDamage, casterNode, isCritical, sourceId);
+    }
+
+    /** 按敌方技能效果直接处决英雄，并记录致死来源 */
+    public executeByEnemySkill(casterNode: Node, sourceId: number) {
+        this._lastDamageCasterNode = casterNode;
+        this._lastDamageSourceId = sourceId;
+        this.currentHp = 0;
     }
 
     /** 回复生命值 */
@@ -1036,6 +1051,10 @@ export class HeroStats extends BattleAttributeStats {
         }
         this.updateHpLowState();
         this._isDead = true;
+        app.notification.emit(AppEventType.HERO_DEAD_EVENT, {
+            casterNode: this._lastDamageCasterNode,
+            sourceId: this._lastDamageSourceId,
+        });
         this.node.getWorldPosition(this._heroDeathWorldPosition);
         app.combatData.heroDeathWorldPosition = this._heroDeathWorldPosition;
         app.combatData.gameOverReason = GameOverReason.HERO_DEAD;

@@ -38,6 +38,6 @@ export class UnitMeleeAttack extends UnitAttackBase {
             return;
         }
 
-        targetRuntime.stats.takeDamage(this.unitStats.attack);
+        targetRuntime.stats.takeDamage(this.unitStats.attack, this.node);
     }
 }

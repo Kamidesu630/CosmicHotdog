@@ -479,7 +479,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 造成伤害 */
-    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0) {
         const finalArmor = this.armor;
         const damageReduction = finalArmor / (finalArmor + this.armorConstant);
         const finalDamage = damage * (1 - damageReduction);

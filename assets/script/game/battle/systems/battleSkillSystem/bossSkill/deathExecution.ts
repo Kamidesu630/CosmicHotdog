@@ -266,7 +266,7 @@ export class DeathExecution extends BaseEnemySkill {
     /** 执行玩家处决 */
     private executeHeroExecution() {
         const heroStats = app.combatData.heroData.stats;
-        heroStats.currentHp = 0;
+        heroStats.executeByEnemySkill(this.node, this.configSkillId);
     }
 
     /** 播放处决特效动画 */

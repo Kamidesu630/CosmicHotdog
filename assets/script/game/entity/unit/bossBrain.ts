@@ -1,5 +1,6 @@
-import { _decorator, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { EnemySkillBrainBase } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
@@ -61,6 +62,17 @@ interface BossSkillRuntime {
     component: BaseEnemySkill;
 }
 
+/** 玩家死亡伤害来源 */
+interface HeroDeadEventData {
+    /** 致死伤害施法者节点 */
+    casterNode: Node | null;
+    /** 致死技能来源编号，普通攻击为0 */
+    sourceId: number;
+}
+
+/** Boss 时间线死亡回退秒数 */
+const BOSS_TIMELINE_HERO_DEATH_ROLLBACK_SECONDS = 30;
+
 /**
  * BossBrain - Boss 单位决策脚本
  *
@@ -92,6 +104,12 @@ export class BossBrain extends EnemySkillBrainBase {
     /** Boss 技能运行时映射 */
     private _bossSkillRuntimeMap: Map<number, BossSkillRuntime> = new Map();
 
+    /** 最近一次实际启动的时间线技能锚点 */
+    private _lastTriggeredTimelineSkillAnchorSeconds: number = 0;
+
+    /** 按技能编号缓存最近实际启动的时间线锚点 */
+    private _timelineSkillAnchorSecondsBySkillId: Map<number, number> = new Map<number, number>();
+
     /** 当前运行时版本号 */
     private _runtimeVersion: number = 0;
     /** 当前绑定的 Boss AI 分帧调度器 */
@@ -113,19 +131,22 @@ export class BossBrain extends EnemySkillBrainBase {
         this._nextTimelineStepIndex = 0;
         this._pendingSkillStepQueue.length = 0;
         this._bossSkillRuntimeMap.clear();
+        this._lastTriggeredTimelineSkillAnchorSeconds = 0;
+        this._timelineSkillAnchorSecondsBySkillId.clear();
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
         this.initializeBossRuntime(this._runtimeVersion);
         this.registerToCurrentBattleFrameScheduler();
+        this.registerHeroDeadListener();
     }
 
     /** 单位回收到对象池时注销 Boss AI 分帧任务 */
     public onRecycle() {
-        if (this._registeredBattleFrameScheduler === null) {
-            return;
+        if (this._registeredBattleFrameScheduler !== null) {
+            this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
+            this._registeredBattleFrameScheduler = null;
         }
-        this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
-        this._registeredBattleFrameScheduler = null;
+        app.notification.off(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
     }
 
     /** 执行一次 Boss AI 决策 */
@@ -212,6 +233,41 @@ export class BossBrain extends EnemySkillBrainBase {
         return false;
     }
 
+    /** 注册玩家死亡监听 */
+    private registerHeroDeadListener() {
+        app.notification.off(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
+        app.notification.on(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
+    }
+
+    /** 玩家被当前 Boss 击杀时回退时间线 */
+    private onHeroDead(data: HeroDeadEventData) {
+        if (data.casterNode !== this.node) {
+            return;
+        }
+        let anchorSeconds = this._lastTriggeredTimelineSkillAnchorSeconds;
+        if (data.sourceId > 0) {
+            const skillAnchorSeconds = this._timelineSkillAnchorSecondsBySkillId.get(data.sourceId);
+            if (skillAnchorSeconds !== undefined) {
+                anchorSeconds = skillAnchorSeconds;
+            }
+        }
+        this.rollbackTimelineByHeroDeath(anchorSeconds);
+    }
+
+    /** 按造成击杀的技能锚点回退时间线 */
+    private rollbackTimelineByHeroDeath(anchorSeconds: number) {
+        const rollbackTargetSeconds = Math.max(0, anchorSeconds - BOSS_TIMELINE_HERO_DEATH_ROLLBACK_SECONDS);
+        this._timelineElapsedTime = rollbackTargetSeconds;
+        this._pendingSkillStepQueue.length = 0;
+        this._nextTimelineStepIndex = 0;
+        while (this._nextTimelineStepIndex < this._timelineStepList.length) {
+            if (this._timelineStepList[this._nextTimelineStepIndex].timeLine > rollbackTargetSeconds) {
+                return;
+            }
+            this._nextTimelineStepIndex += 1;
+        }
+    }
+
     /** 绑定当前战斗的 Boss AI 分帧调度器 */
     private registerToCurrentBattleFrameScheduler() {
         /** 当前战斗的分帧调度器 */
@@ -273,7 +329,12 @@ export class BossBrain extends EnemySkillBrainBase {
         this.refreshAttackTarget();
         const castTarget = this.resolveEnemySkillTarget();
         const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
-        await skillRuntime.component.triggerByTargetNode(castTarget, finalReaction, true);
+        const castPromise = skillRuntime.component.triggerByTargetNode(castTarget, finalReaction, true);
+        if (skillRuntime.component.isCasting) {
+            this._lastTriggeredTimelineSkillAnchorSeconds = timelineStep.timeLine;
+            this._timelineSkillAnchorSecondsBySkillId.set(timelineStep.bossSkillId, timelineStep.timeLine);
+        }
+        await castPromise;
     }
 
     /** 读取时间线表名 */
