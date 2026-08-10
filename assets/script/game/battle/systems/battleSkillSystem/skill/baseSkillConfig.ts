@@ -266,6 +266,13 @@ export abstract class BaseSkillConfig extends BaseWindow {
         killCount: number,
     ): Promise<void> | void;
 
+    /** 同一英雄的武器技能完成一次施放后的回调 */
+    public onHeroWeaponSkillCast?(
+        skillSource: BattleSkillSourceRuntime,
+        weaponSkillSource: BattleSkillSourceRuntime,
+        castResult?: BattleSkillCastResult,
+    ): Promise<void> | void;
+
     /** 是否在注册后立刻进入冷却，而不是直接获得一次可释放次数 */
     public shouldStartCooldownOnRegister?(
         skillSource: BattleSkillSourceRuntime,

@@ -1,6 +1,5 @@
 import { _decorator } from 'cc';
 import app from '../../../../../app';
-import { AppEventType } from '../../../../../appEventType';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
@@ -12,7 +11,7 @@ export abstract class BaseWeaponSkillConfig extends BaseAutoSkillConfig {
     /** 统一执行一次武器技能施放 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult?: BattleSkillCastResult) {
         this.onBeforeWeaponSkillCast(skillSource, castResult);
-        app.notification.emit(AppEventType.HERO_WEAPON_SKILL_CAST_EVENT, skillSource.skillId, skillSource.casterNode);
+        app.combatData.battleSkillSystem.notifyHeroWeaponSkillCast(skillSource, castResult);
         await this.castWeaponSkill(skillSource, castResult);
     }
 

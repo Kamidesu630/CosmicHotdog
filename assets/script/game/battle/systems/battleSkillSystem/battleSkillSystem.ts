@@ -335,6 +335,25 @@ export class BattleSkillSystem extends BaseWindow {
         }
     }
 
+    /** 分发英雄武器完成一次施放的公共回调 */
+    public notifyHeroWeaponSkillCast(
+        weaponSkillSource: BattleSkillSourceRuntime,
+        castResult?: BattleSkillCastResult,
+    ) {
+        for (const record of this._skillRecordMap.values()) {
+            if (record.casterNode !== weaponSkillSource.casterNode) {
+                continue;
+            }
+            if (record.skillConfig.onHeroWeaponSkillCast) {
+                record.skillConfig.onHeroWeaponSkillCast(
+                    this.buildSkillSourceRuntime(record),
+                    weaponSkillSource,
+                    castResult,
+                );
+            }
+        }
+    }
+
     /** 暂停通知 */
     private onGamePause() {
         this._isPaused = true;

@@ -1,6 +1,4 @@
 import { _decorator, Node } from 'cc';
-import app from '../../../../../app';
-import { AppEventType } from '../../../../../appEventType';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
@@ -34,17 +32,15 @@ export class ExtraAmmo extends BaseAutoSkillConfig {
         };
     }
 
-    /** 注册被动并开始监听英雄武器施放 */
+    /** 注册被动并准备本局累计状态 */
     public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this._pendingProjectileCount = 0;
         ExtraAmmo._runtimeMap.set(skillSource.casterNode.uuid, this);
-        app.notification.on(AppEventType.HERO_WEAPON_SKILL_CAST_EVENT, this.onHeroWeaponSkillCast, this);
         return Promise.resolve();
     }
 
     /** 注销被动并清空本局累计 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        app.notification.off(AppEventType.HERO_WEAPON_SKILL_CAST_EVENT, this.onHeroWeaponSkillCast, this);
         ExtraAmmo._runtimeMap.delete(skillSource.casterNode.uuid);
         this._pendingProjectileCount = 0;
     }
@@ -60,11 +56,8 @@ export class ExtraAmmo extends BaseAutoSkillConfig {
         return pendingProjectileCount;
     }
 
-    /** 响应英雄武器的单次完整施放 */
-    private onHeroWeaponSkillCast(_skillId: number, casterNode: Node) {
-        if (ExtraAmmo._runtimeMap.get(casterNode.uuid) !== this) {
-            return;
-        }
+    /** 响应所属英雄武器的单次完整施放 */
+    public onHeroWeaponSkillCast(_skillSource: BattleSkillSourceRuntime, _weaponSkillSource: BattleSkillSourceRuntime) {
         if (Math.random() >= EXTRA_AMMO_TRIGGER_PROBABILITY) {
             return;
         }
