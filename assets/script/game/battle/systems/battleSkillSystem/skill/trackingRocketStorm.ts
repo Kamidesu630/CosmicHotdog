@@ -4,12 +4,8 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
-import {
-    BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
-    BattleSkillSourceRuntime,
-} from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -53,7 +49,7 @@ interface FollowerDroneRuntime {
 
 /** 追踪魔爆炮进化技能执行器 */
 @ccclass('TrackingRocketStorm')
-export class TrackingRocketStorm extends BaseAutoSkillConfig {
+export class TrackingRocketStorm extends BaseWeaponSkillConfig {
     /** 常驻无人机特效 */
     @property({ type: Prefab, displayName: '常驻无人机特效', tooltip: '拖入追踪魔爆炮常驻跟随无人机预制体' })
     public configDroneEffectPrefab: Prefab | null = null;
@@ -158,7 +154,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
     }
 
     /** 外部主动触发时只发射单波 */
-    public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+    protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime) {
         await this.castSingleWave(skillSource);
     }
 
@@ -170,7 +166,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
                 return;
             }
 
-            await this.castSingleWave(skillSource);
+            await this.cast(skillSource);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
                 return;
             }
@@ -184,7 +180,6 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
 
     /** 发射一波导弹 */
     private async castSingleWave(skillSource: BattleSkillSourceRuntime) {
-        this.notifyHeroWeaponSkillCast(skillSource);
         this.ensureProjectilePoolRegistered(skillSource.skillId);
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {

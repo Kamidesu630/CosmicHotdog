@@ -6,7 +6,7 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -48,7 +48,7 @@ interface OrbitSwordInstance {
 
 /** 旋风切割技能脚本执行器 */
 @ccclass('OrbitSword')
-export class OrbitSword extends BaseAutoSkillConfig {
+export class OrbitSword extends BaseWeaponSkillConfig {
 
     /** 飞剑表现预制体 */
     @property({
@@ -220,11 +220,10 @@ export class OrbitSword extends BaseAutoSkillConfig {
     }
 
     /** 执行一次环绕剑技能 */
-    public async cast(
+    protected async castWeaponSkill(
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-        this.notifyHeroWeaponSkillCast(skillSource);
         this._pendingImmediateRecast = false;
 
         /** 环绕剑表现预制体 */

@@ -6,7 +6,7 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -18,7 +18,7 @@ interface LightningStrikeCycleRuntime {
 
 /** 雷霆之力进化技能脚本执行器 */
 @ccclass('LightningStrike')
-export class LightningStrike extends BaseAutoSkillConfig {
+export class LightningStrike extends BaseWeaponSkillConfig {
     /** 落雷表现预制体 */
     @property({
         type: Prefab,
@@ -140,8 +140,7 @@ export class LightningStrike extends BaseAutoSkillConfig {
     }
 
     /** 执行一轮落雷 */
-    public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.notifyHeroWeaponSkillCast(skillSource);
+    protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const searchRange = this.buildSearchRange(attributeStats, skillSource.skillPreview);

@@ -5,7 +5,7 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -24,7 +24,7 @@ const DEFAULT_FLAME_DIRECTION_Y = 0;
 
 /** 兔兔机关枪技能脚本执行器 */
 @ccclass('RabbitGun')
-export class RabbitGun extends BaseAutoSkillConfig {
+export class RabbitGun extends BaseWeaponSkillConfig {
     /** 持续喷射特效预制体 */
     @property({
         type: Prefab,
@@ -271,11 +271,10 @@ export class RabbitGun extends BaseAutoSkillConfig {
     }
 
     /** 执行火焰喷射 */
-    public async cast(
+    protected async castWeaponSkill(
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-        this.notifyHeroWeaponSkillCast(skillSource);
         /** 施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {

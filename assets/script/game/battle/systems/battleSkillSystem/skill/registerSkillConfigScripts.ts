@@ -1,6 +1,7 @@
 import './chainLightning';
 import './lightningStrike';
 import './boomerang';
+import './baseWeaponSkillConfig';
 import './explodeProjectile';
 import './extraAmmo';
 import './fireBow';

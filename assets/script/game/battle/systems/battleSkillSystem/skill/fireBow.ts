@@ -5,8 +5,8 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { FireBowBullet } from '../../../../weapon/bullet/fireBowBullet';
-import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -40,7 +40,7 @@ interface FireBowDotAreaRuntime {
 
 /** 火弓技能脚本执行器 */
 @ccclass('FireBow')
-export class FireBow extends BaseAutoSkillConfig {
+export class FireBow extends BaseWeaponSkillConfig {
     /** 火弓弹预制体 */
     @property({
         type: Prefab,
@@ -237,9 +237,8 @@ export class FireBow extends BaseAutoSkillConfig {
     }
 
     /** 执行火弓一次释放 */
-    public async cast(
+    protected async castWeaponSkill(
         skillSource: BattleSkillSourceRuntime,
-        castResult: BattleSkillCastResult,
     ) {
         await this.castSingleCycle(skillSource);
     }
@@ -268,7 +267,7 @@ export class FireBow extends BaseAutoSkillConfig {
             if (!hasGameStarted) {
                 return;
             }
-            await this.castSingleCycle(skillSource);
+            await this.cast(skillSource);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
                 return;
             }
@@ -291,7 +290,6 @@ export class FireBow extends BaseAutoSkillConfig {
 
     /** 执行一次完整释放周期 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
-        this.notifyHeroWeaponSkillCast(skillSource);
         if (this.configProjectilePrefab === null) {
             throw new Error(`[FireBow] 技能缺少弹丸预制体: skillId=${skillSource.skillId}`);
         }

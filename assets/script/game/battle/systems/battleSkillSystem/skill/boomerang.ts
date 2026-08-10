@@ -7,8 +7,8 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { BoomerangBullet } from '../../../../weapon/bullet/boomerangBullet';
 import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -33,7 +33,7 @@ interface BoomerangCycleRuntime {
 
 /** 回旋镖技能脚本执行器 */
 @ccclass('Boomerang')
-export class Boomerang extends BaseAutoSkillConfig {
+export class Boomerang extends BaseWeaponSkillConfig {
     /** 是否启用进化散射效果 */
     @property({
         displayName: '进化武器',
@@ -240,9 +240,8 @@ export class Boomerang extends BaseAutoSkillConfig {
     }
 
     /** 执行一次完整回旋镖释放 */
-    public async cast(
+    protected async castWeaponSkill(
         skillSource: BattleSkillSourceRuntime,
-        castResult: BattleSkillCastResult,
     ) {
         await this.castSingleCycle(skillSource);
     }
@@ -255,7 +254,7 @@ export class Boomerang extends BaseAutoSkillConfig {
                 return;
             }
 
-            await this.castSingleCycle(skillSource);
+            await this.cast(skillSource);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
                 return;
             }
@@ -279,7 +278,6 @@ export class Boomerang extends BaseAutoSkillConfig {
 
     /** 执行单轮回旋镖发射调度 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
-        this.notifyHeroWeaponSkillCast(skillSource);
         if (this.configProjectilePrefab === null) {
             throw new Error(`[Boomerang] 技能缺少弹丸预制体: skillId=${skillSource.skillId}`);
         }

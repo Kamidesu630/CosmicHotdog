@@ -4,14 +4,14 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
-import { BattleSkillCastResult, BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
 /** 符文打击穿透变体技能脚本执行器 */
 @ccclass('RuneStrikePierce')
-export class RuneStrikePierce extends BaseAutoSkillConfig {
+export class RuneStrikePierce extends BaseWeaponSkillConfig {
     /** 符文弹预制体 */
     @property({
         type: Prefab,
@@ -185,9 +185,8 @@ export class RuneStrikePierce extends BaseAutoSkillConfig {
     }
 
     /** 执行符文打击穿透变体 */
-    public async cast(
+    protected async castWeaponSkill(
         skillSource: BattleSkillSourceRuntime,
-        castResult: BattleSkillCastResult,
     ) {
         await this.castSingleCycle(skillSource);
     }
@@ -199,7 +198,7 @@ export class RuneStrikePierce extends BaseAutoSkillConfig {
             if (!hasGameStarted) {
                 return;
             }
-            await this.castSingleCycle(skillSource);
+            await this.cast(skillSource);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
                 return;
             }
@@ -222,7 +221,6 @@ export class RuneStrikePierce extends BaseAutoSkillConfig {
 
     /** 执行一次完整释放周期 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
-        this.notifyHeroWeaponSkillCast(skillSource);
         if (this.configProjectilePrefab === null) {
             throw new Error(`[RuneStrikePierce] 技能缺少弹丸预制体: skillId=${skillSource.skillId}`);
         }

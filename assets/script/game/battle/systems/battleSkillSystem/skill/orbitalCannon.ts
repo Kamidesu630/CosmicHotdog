@@ -14,7 +14,7 @@ import {
     BattleSkillPrefabConfigPreview,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -47,7 +47,7 @@ const ADVANCED_ORBITAL_CANNON_EXP_DROP_ITEM_ID = 504;
 
 /** 轨道炮技能脚本 */
 @ccclass('OrbitalCannon')
-export class OrbitalCannon extends BaseAutoSkillConfig {
+export class OrbitalCannon extends BaseWeaponSkillConfig {
     /** 爆炸表现预制体，当前可为空 */
     @property({
         type: Prefab,
@@ -173,8 +173,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
     }
 
     /** 执行一次轨道轰炸 */
-    public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.notifyHeroWeaponSkillCast(skillSource);
+    protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const heroStats = this.getHeroStats(skillSource);

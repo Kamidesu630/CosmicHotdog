@@ -11,7 +11,7 @@ import {
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -24,7 +24,7 @@ const TRAIN_HIT_EFFECT_POOL_KEY = 'commonHitEffect';
 
 /** 列车冲刺脚本投射物几何执行器 */
 @ccclass('TrainCharge')
-export class TrainCharge extends BaseAutoSkillConfig {
+export class TrainCharge extends BaseWeaponSkillConfig {
     /** 列车表现预制体 */
     @property({
         type: Prefab,
@@ -168,8 +168,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
     }
 
     /** 执行一次列车冲刺 */
-    public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.notifyHeroWeaponSkillCast(skillSource);
+    protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         this.ensureProjectilePoolRegistered(skillSource.skillId);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);

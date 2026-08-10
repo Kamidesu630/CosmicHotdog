@@ -6,7 +6,7 @@ import { HeroStats } from '../../../../entity/hero/heroStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -39,7 +39,7 @@ const ICE_ARMOR_MAX_HP_ENTRY_ID = 104;
 
 /** 冰甲技能脚本 */
 @ccclass('IceArmor')
-export class IceArmor extends BaseAutoSkillConfig {
+export class IceArmor extends BaseWeaponSkillConfig {
     /** 是否启用进化冰甲效果 */
     @property({
         displayName: '进化武器',
@@ -233,40 +233,45 @@ export class IceArmor extends BaseAutoSkillConfig {
             }
             shouldActivateImmediately = false;
 
-            this.notifyHeroWeaponSkillCast(skillSource);
-            const shieldVersion = this.activateShield();
-            const shieldConsumedWaitPromise = this.configIsAdvancedWeapon
-                ? this.createShieldConsumedWait()
-                : null;
-            await this.showShieldEffect(skillSource, shieldVersion);
-            if (shieldConsumedWaitPromise !== null) {
-                await shieldConsumedWaitPromise;
-            } else {
-                const shieldDuration = this.buildShieldDuration(skillSource);
-                let elapsedDuration = 0;
-                while (elapsedDuration < shieldDuration) {
-                    if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
-                        return;
-                    }
-                    if (this._shieldVersion !== shieldVersion) {
-                        break;
-                    }
-                    const deltaSeconds = await this.waitForSecondsAndMeasure(ICE_ARMOR_SHIELD_STEP);
-                    if (deltaSeconds < 0) {
-                        return;
-                    }
-                    elapsedDuration += deltaSeconds;
-                }
-            }
-
-            if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
-                return;
-            }
-            if (this._shieldVersion !== shieldVersion) {
-                continue;
-            }
-            this.finishShieldAndBurst(skillSource, shieldVersion);
+            await this.cast(skillSource);
         }
+    }
+
+    /** 执行一次护盾开启、等待与爆发结算 */
+    protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime) {
+        const loopVersion = this._autoCastLoopVersion;
+        const shieldVersion = this.activateShield();
+        const shieldConsumedWaitPromise = this.configIsAdvancedWeapon
+            ? this.createShieldConsumedWait()
+            : null;
+        await this.showShieldEffect(skillSource, shieldVersion);
+        if (shieldConsumedWaitPromise !== null) {
+            await shieldConsumedWaitPromise;
+        } else {
+            const shieldDuration = this.buildShieldDuration(skillSource);
+            let elapsedDuration = 0;
+            while (elapsedDuration < shieldDuration) {
+                if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+                    return;
+                }
+                if (this._shieldVersion !== shieldVersion) {
+                    break;
+                }
+                const deltaSeconds = await this.waitForSecondsAndMeasure(ICE_ARMOR_SHIELD_STEP);
+                if (deltaSeconds < 0) {
+                    return;
+                }
+                elapsedDuration += deltaSeconds;
+            }
+        }
+
+        if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
+            return;
+        }
+        if (this._shieldVersion !== shieldVersion) {
+            return;
+        }
+        this.finishShieldAndBurst(skillSource, shieldVersion);
     }
 
     /** 激活本轮护盾 */

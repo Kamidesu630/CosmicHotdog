@@ -5,7 +5,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 import { ExtraAmmo } from './extraAmmo';
 
 const { ccclass, property } = _decorator;
@@ -14,7 +14,7 @@ const RADIAN_TO_DEGREE = 180 / Math.PI;
 
 /** 霰弹穿透技能执行器 */
 @ccclass('ShotgunPierce')
-export class ShotgunPierce extends BaseAutoSkillConfig {
+export class ShotgunPierce extends BaseWeaponSkillConfig {
     /** 穿透弹预制体 */
     @property({ type: Prefab, displayName: '穿透弹预制体' })
     public configProjectilePrefab: Prefab | null = null;
@@ -90,6 +90,9 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
     /** 是否正在自动释放 */
     private _isAutoCasting: boolean = false;
 
+    /** 当前完整施放锁定的额外子弹数量 */
+    private _currentCastExtraProjectileCount: number = 0;
+
     constructor() {
         super();
         this.configDesc = '锁定最近敌人，分波发射扇形穿透弹，对沿途敌人造成伤害。';
@@ -146,8 +149,13 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
         };
     }
 
-    /** 技能系统直接触发时执行一轮发射 */
-    public async cast(skillSource: BattleSkillSourceRuntime) {
+    /** 技能施放前领取并锁定本轮额外子弹数量 */
+    protected onBeforeWeaponSkillCast(skillSource: BattleSkillSourceRuntime) {
+        this._currentCastExtraProjectileCount = ExtraAmmo.consumePendingProjectileCount(skillSource.casterNode);
+    }
+
+    /** 执行一次完整霰弹穿透发射 */
+    protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime) {
         await this.castSingleCycle(skillSource);
     }
 
@@ -158,7 +166,7 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
             if (!hasGameStarted) {
                 return;
             }
-            await this.castSingleCycle(skillSource);
+            await this.cast(skillSource);
             if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
                 return;
             }
@@ -187,11 +195,8 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const baseProjectileCount = this.readLevelNumberConfigValue(this.configProjectileCountByLevel, skillSource.skillLevel, 'configProjectileCountByLevel');
-        /** 本次施放开始前领取的额外子弹数量 */
-        const extraProjectileCount = ExtraAmmo.consumePendingProjectileCount(skillSource.casterNode);
-        this.notifyHeroWeaponSkillCast(skillSource);
         const regularProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), this.buildProjectileCount(baseProjectileCount));
-        const totalProjectileCount = regularProjectileCount + extraProjectileCount;
+        const totalProjectileCount = regularProjectileCount + this._currentCastExtraProjectileCount;
         const projectileCountPerWave = this.buildProjectileCountPerWave(this.configProjectileCountPerWave);
         /** 当前弹丸圆周出生半径 */
         const projectileSpawnRadius = this.buildProjectileSpawnRadius(this.configProjectileSpawnRadius);

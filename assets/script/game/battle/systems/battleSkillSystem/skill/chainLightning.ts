@@ -6,13 +6,13 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
 /** 连锁闪电技能脚本执行器 */
 @ccclass('ChainLightning')
-export class ChainLightning extends BaseAutoSkillConfig {
+export class ChainLightning extends BaseWeaponSkillConfig {
 
     /** 连锁闪电表现预制体 */
     @property({
@@ -161,11 +161,10 @@ export class ChainLightning extends BaseAutoSkillConfig {
     }
 
     /** 执行连锁闪电 */
-    public async cast(
+    protected async castWeaponSkill(
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-        this.notifyHeroWeaponSkillCast(skillSource);
         const baseEffectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         this.ensureCastLightPoolRegistered();
         await this.playCastLightEffect();

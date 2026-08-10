@@ -12,7 +12,7 @@ import {
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -49,7 +49,7 @@ interface FollowerDroneRuntime {
 
 /** 火箭风暴脚本投射物几何执行器 */
 @ccclass('RocketStorm')
-export class RocketStorm extends BaseAutoSkillConfig {
+export class RocketStorm extends BaseWeaponSkillConfig {
 
     /** 常驻无人机特效 */
     @property({
@@ -249,8 +249,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
     }
 
     /** 执行一次火箭风暴 */
-    public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.notifyHeroWeaponSkillCast(skillSource);
+    protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
