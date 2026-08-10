@@ -151,8 +151,8 @@
     "configProjectileFlySpeed": 750,
     "configProjectileFlyDistance": 1500,
     "configProjectileHitRadius": 20,
-    "configProjectileWarmCount": 8,
-    "configHitEffectWarmCount": 8,
+    "configProjectileWarmCount": 20,
+    "configHitEffectWarmCount": 20,
     "_id": ""
   },
   {
