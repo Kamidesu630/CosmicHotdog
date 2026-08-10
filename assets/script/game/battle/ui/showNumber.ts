@@ -83,7 +83,7 @@ export class ShowNumber extends BaseWindow {
 
         /** 当前飘字初始化数据 */
         const initData: ShowNumberInitData = {
-            text: isCritical ? `+${displayDamage.toLocaleString()}` : displayDamage.toLocaleString(),
+            text: isCritical ? `+${displayDamage}` : String(displayDamage),
             poolKey: isCritical ? 'critRed' : 'critNormal',
         };
         app.combatData.damageNumberSystem.enqueue(initData, worldPosition);
