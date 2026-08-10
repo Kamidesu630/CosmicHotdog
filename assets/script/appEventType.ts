@@ -126,6 +126,8 @@ export enum AppEventType {
     HERO_DEAD_EVENT = "HERO_DEAD_EVENT",
     /**刷新英雄技能栏*/
     UPDATE_HERO_SKILL_EVENT = "UPDATE_HERO_SKILL_EVENT",
+    /**英雄武器锁定攻击目标*/
+    HERO_WEAPON_ATTACK_TARGET_EVENT = "HERO_WEAPON_ATTACK_TARGET_EVENT",
     /**触发属性三选一奖励*/
     TRIGGER_ATTRIBUTE_THREE_EVENT = "TRIGGER_ATTRIBUTE_THREE_EVENT",
     /**触发武器三选一奖励*/

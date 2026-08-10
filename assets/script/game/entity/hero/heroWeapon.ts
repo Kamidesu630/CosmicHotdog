@@ -76,6 +76,22 @@ export class HeroWeapon {
         return weaponSkillIdList;
     }
 
+    /** 判断技能是否来源于英雄初始武器 */
+    public isInitialWeaponSkill(skillId: number) {
+        const safeSkillId = skillId | 0;
+        for (let i = 0; i < this._ownedWeaponList.length; i++) {
+            const ownedWeaponData = this._ownedWeaponList[i];
+            if (ownedWeaponData.skillId !== safeSkillId) {
+                continue;
+            }
+            const sourceEntryId = ownedWeaponData.sourceWeaponEntryId > 0
+                ? ownedWeaponData.sourceWeaponEntryId
+                : ownedWeaponData.entryId;
+            return this._heroData.initWeaponEntryIdList.indexOf(sourceEntryId) >= 0;
+        }
+        return false;
+    }
+
     /** 获取指定武器技能当前等级 */
     public getWeaponSkillLevel(skillId: number) {
         const safeSkillId = skillId | 0;

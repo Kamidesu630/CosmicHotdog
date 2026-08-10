@@ -1,5 +1,6 @@
-import { _decorator, CCFloat } from 'cc';
+import { _decorator, CCFloat, Node } from 'cc';
 import app from '../../../../../app';
+import { AppEventType } from '../../../../../appEventType';
 import { BaseSkillConfig, BattleSkillCastMode, BattleSkillSourceRuntime } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
@@ -88,5 +89,10 @@ export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
             }
         }
         return true;
+    }
+
+    /** 通知英雄武器已锁定本次攻击目标 */
+    protected notifyHeroWeaponAttackTarget(skillSource: BattleSkillSourceRuntime, targetNode: Node) {
+        app.notification.emit(AppEventType.HERO_WEAPON_ATTACK_TARGET_EVENT, skillSource.skillId, skillSource.casterNode, targetNode);
     }
 }

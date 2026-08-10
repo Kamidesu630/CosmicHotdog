@@ -274,6 +274,7 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
             Vec3.subtract(this._baseDirection, this._targetWorldPosition, this._casterWorldPosition);
             if (this._baseDirection.lengthSqr() > 0) {
                 this._baseDirection.normalize();
+                this.notifyHeroWeaponAttackTarget(skillSource, targetNode);
                 return targetNode;
             }
         }

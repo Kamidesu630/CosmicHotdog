@@ -311,6 +311,7 @@ export class RuneStrike extends BaseAutoSkillConfig {
             } else {
                 this._lockedDirection.normalize();
             }
+            this.notifyHeroWeaponAttackTarget(skillSource, targetNode);
             return targetNode;
         }
 
