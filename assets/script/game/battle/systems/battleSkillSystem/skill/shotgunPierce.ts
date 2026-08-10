@@ -34,6 +34,10 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
     @property({ type: CCFloat, displayName: '相邻弹道偏转角度' })
     public configProjectileAngle: number = 15;
 
+    /** 弹丸圆周出生半径 */
+    @property({ type: CCFloat, displayName: '弹丸出生半径' })
+    public configProjectileSpawnRadius: number = 60;
+
     /** 相邻波次等待时间 */
     @property({ type: CCFloat, displayName: '波次间隔' })
     public configWaveInterval: number = 0.1;
@@ -75,6 +79,9 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
 
     /** 弹道方向计算缓存 */
     private _projectileDirection: Vec3 = new Vec3();
+
+    /** 弹丸圆周出生坐标缓存 */
+    private _projectileSpawnWorldPosition: Vec3 = new Vec3();
 
     /** 自动释放循环版本 */
     private _autoCastLoopVersion: number = 0;
@@ -132,6 +139,7 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
             projectileCountByLevel: this.configProjectileCountByLevel.slice(),
             projectileCountPerWave: this.configProjectileCountPerWave,
             projectileAngle: this.configProjectileAngle,
+            projectileSpawnRadius: this.configProjectileSpawnRadius,
             waveInterval: this.configWaveInterval,
             searchRange: this.configSearchRange,
         };
@@ -180,6 +188,8 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
         const baseProjectileCount = this.readLevelNumberConfigValue(this.configProjectileCountByLevel, skillSource.skillLevel, 'configProjectileCountByLevel');
         const totalProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), this.buildProjectileCount(baseProjectileCount));
         const projectileCountPerWave = this.buildProjectileCountPerWave(this.configProjectileCountPerWave);
+        /** 当前弹丸圆周出生半径 */
+        const projectileSpawnRadius = this.buildProjectileSpawnRadius(this.configProjectileSpawnRadius);
         const waveInterval = this.buildWaveInterval(this.configWaveInterval);
         const effectList = this.buildEffectList(skillSource, attributeStats);
         const effectContext: EffectApplyContext = { sourceType: 'skill', sourceId: skillSource.skillId, casterNode: skillSource.casterNode };
@@ -187,7 +197,7 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
         let remainProjectileCount = totalProjectileCount;
         while (remainProjectileCount > 0) {
             const currentWaveProjectileCount = Math.min(remainProjectileCount, projectileCountPerWave);
-            await this.spawnWave(skillSource, attributeStats, effectList, effectContext, targetNode, currentWaveProjectileCount, projectileCountPerWave);
+            await this.spawnWave(skillSource, attributeStats, effectList, effectContext, targetNode, currentWaveProjectileCount, projectileCountPerWave, projectileSpawnRadius);
             remainProjectileCount -= currentWaveProjectileCount;
             if (remainProjectileCount <= 0) {
                 return;
@@ -200,11 +210,11 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
     }
 
     /** 发射当前波次全部弹丸 */
-    private async spawnWave(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats, effectList: EffectRuntime[], effectContext: EffectApplyContext, targetNode: Node | null, currentWaveProjectileCount: number, projectileCountPerWave: number) {
+    private async spawnWave(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats, effectList: EffectRuntime[], effectContext: EffectApplyContext, targetNode: Node | null, currentWaveProjectileCount: number, projectileCountPerWave: number, projectileSpawnRadius: number) {
         for (let projectileIndex = 0; projectileIndex < currentWaveProjectileCount; projectileIndex++) {
             const angleOffset = this.buildWaveProjectileAngle(projectileIndex, currentWaveProjectileCount, projectileCountPerWave);
             this.rotateDirection(this._baseDirection, angleOffset, this._projectileDirection);
-            await this.spawnPiercingBullet(skillSource, attributeStats, effectList, effectContext, targetNode, this._projectileDirection);
+            await this.spawnPiercingBullet(skillSource, attributeStats, effectList, effectContext, targetNode, this._projectileDirection, projectileSpawnRadius);
         }
     }
 
@@ -223,11 +233,16 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
     }
 
     /** 生成一颗穿透弹 */
-    private async spawnPiercingBullet(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats, effectList: EffectRuntime[], effectContext: EffectApplyContext, targetNode: Node | null, direction: Vec3) {
+    private async spawnPiercingBullet(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats, effectList: EffectRuntime[], effectContext: EffectApplyContext, targetNode: Node | null, direction: Vec3, projectileSpawnRadius: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const bulletNode = await app.objectPoolManager.spawnAndInit(projectilePoolKey, null, app.combatData.worldRoot.bulletRoot);
         bulletNode.active = true;
-        bulletNode.setWorldPosition(this._casterWorldPosition);
+        this._projectileSpawnWorldPosition.set(
+            this._casterWorldPosition.x + direction.x * projectileSpawnRadius,
+            this._casterWorldPosition.y + direction.y * projectileSpawnRadius,
+            this._casterWorldPosition.z,
+        );
+        bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
         bulletNode.angle = Math.atan2(direction.y, direction.x) * RADIAN_TO_DEGREE;
         const bulletScript = app.objectPoolManager.getCachedScript<PiercingBullet>(bulletNode);
         const finalHitRadius = attributeStats.buildSkillRangeValue(this.buildProjectileHitRadius(this.configProjectileHitRadius), this.buildAttributeSkillPreview());
@@ -395,6 +410,14 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
             throw new Error(`[ShotgunPierce] 相邻弹道偏转角度不能小于0: projectileAngle=${projectileAngle}`);
         }
         return projectileAngle;
+    }
+
+    /** 校验弹丸圆周出生半径 */
+    private buildProjectileSpawnRadius(projectileSpawnRadius: number) {
+        if (projectileSpawnRadius < 0) {
+            throw new Error(`[ShotgunPierce] 弹丸出生半径不能小于0: projectileSpawnRadius=${projectileSpawnRadius}`);
+        }
+        return projectileSpawnRadius;
     }
 
     /** 校验波次间隔 */

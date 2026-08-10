@@ -34,6 +34,13 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_2"
   },
+  "106": {
+    "name": "额外弹药",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/extraAmmo/prefab/extraAmmo",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_2"
+  },
   "1001": {
     "name": "UWVU魔爆炮",
     "skillBundle": "skill",
