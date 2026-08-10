@@ -1,4 +1,4 @@
-import { Button, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
+import { Button, EventTouch, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { readSkillCastMode, readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
 import { BattleSkillCastMode, BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
@@ -16,6 +16,18 @@ interface SkillSlotRuntime {
     timeText: Label;
     /** 技能编号 */
     skillId: number;
+}
+
+/** 自动施法按钮运行时数据 */
+interface AutoAttackButtonRuntime {
+    /** 按钮节点 */
+    buttonNode: Node;
+    /** 按钮组件 */
+    button: Button;
+    /** 状态文本 */
+    stateText: Label;
+    /** 对应主动技能槽位下标 */
+    skillSlotIndex: number;
 }
 
 /** 战斗技能面板 */
@@ -38,13 +50,17 @@ export class SkillPanel {
     /** 技能瞄准控制器 */
     private _skillAimController: BattleSkillAimController = null;
 
-    constructor(skillRoot: Node, aimTouchNode: Node) {
+    /** 自动施法按钮列表 */
+    private _autoAttackButtonRuntimeList: AutoAttackButtonRuntime[] = [];
+
+    constructor(skillRoot: Node, aimTouchNode: Node, autoAttackNode: Node) {
         this._skillRoot = skillRoot;
         this._aimTouchNode = aimTouchNode;
         this._skillAimController = new BattleSkillAimController(
             this.refreshSkillCooldown.bind(this),
             this._aimTouchNode,
         );
+        this.initAutoAttackButton(autoAttackNode);
     }
 
     /** 初始化技能面板 */
@@ -89,6 +105,7 @@ export class SkillPanel {
         }
         this._skillAimController.destroy();
         this._skillAimController = null;
+        this.unbindAutoAttackButtonEvent();
     }
 
     /** 被外部高优先级界面打断当前技能瞄准 */
@@ -134,6 +151,7 @@ export class SkillPanel {
             this._skillAimController.bindSkillSlot(slotNode, skillId);
         }
         this.refreshSkillCooldown();
+        this.refreshAutoAttackButtonState();
     }
 
     /** 加载技能槽图标 */
@@ -253,6 +271,94 @@ export class SkillPanel {
             const cooldownRemaining = app.combatData.battleSkillSystem.getManualSkillCooldownRemaining(heroNode, skillSlotRuntime.skillId);
             this.updateSkillCoolDown(skillSlotRuntime, coolDown, cooldownRemaining);
         }
+        this.refreshAutoAttackButtonState();
+    }
+
+    /** 初始化自动施法按钮与技能槽的固定映射 */
+    private initAutoAttackButton(autoAttackNode: Node) {
+        for (let i = 0; i < 2; i++) {
+            /** 当前自动施法按钮节点 */
+            const buttonNode = autoAttackNode.getChildByName(`btn_${i + 1}`);
+            /** 当前自动施法按钮组件 */
+            const button = buttonNode.getComponent(Button);
+            /** 当前自动施法状态文本 */
+            const stateText = buttonNode.getChildByName('img').getChildByName('Label').getComponent(Label);
+            const buttonRuntime: AutoAttackButtonRuntime = {
+                buttonNode: buttonNode,
+                button: button,
+                stateText: stateText,
+                skillSlotIndex: i,
+            };
+            this._autoAttackButtonRuntimeList.push(buttonRuntime);
+            buttonNode.on(Node.EventType.TOUCH_END, this.onAutoAttackButtonTouchEnd, this);
+            buttonNode.active = false;
+        }
+    }
+
+    /** 解绑自动施法按钮事件 */
+    private unbindAutoAttackButtonEvent() {
+        for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
+            const buttonRuntime = this._autoAttackButtonRuntimeList[i];
+            buttonRuntime.buttonNode.off(Node.EventType.TOUCH_END, this.onAutoAttackButtonTouchEnd, this);
+        }
+        this._autoAttackButtonRuntimeList.length = 0;
+    }
+
+    /** 点击自动施法按钮，切换对应主动技能的托管状态 */
+    private onAutoAttackButtonTouchEnd(event: EventTouch) {
+        const buttonNode = event.currentTarget as Node;
+        const buttonRuntime = this.findAutoAttackButtonRuntime(buttonNode);
+        const skillSlotRuntime = this._skillSlotRuntimeList[buttonRuntime.skillSlotIndex];
+        if (skillSlotRuntime === undefined) {
+            throw new Error(`[SkillPanel] 自动施法按钮未绑定主动技能槽位: index=${buttonRuntime.skillSlotIndex}`);
+        }
+
+        const heroNode = app.combatData.heroData.node;
+        const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoCastEnabled(
+            heroNode,
+            skillSlotRuntime.skillId,
+        );
+        if (!isEnabled) {
+            this._skillAimController.cancelAimSessionByExternalPause();
+        }
+        app.combatData.battleSkillSystem.setManualSkillAutoCastEnabled(
+            heroNode,
+            skillSlotRuntime.skillId,
+            !isEnabled,
+        );
+        this.refreshSkillCooldown();
+    }
+
+    /** 查找自动施法按钮运行时数据 */
+    private findAutoAttackButtonRuntime(buttonNode: Node) {
+        for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
+            const buttonRuntime = this._autoAttackButtonRuntimeList[i];
+            if (buttonRuntime.buttonNode === buttonNode) {
+                return buttonRuntime;
+            }
+        }
+        throw new Error(`[SkillPanel] 未找到自动施法按钮运行时数据: node=${buttonNode.name}`);
+    }
+
+    /** 刷新自动施法按钮显示状态 */
+    private refreshAutoAttackButtonState() {
+        const heroNode = app.combatData.heroData.node;
+        for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
+            const buttonRuntime = this._autoAttackButtonRuntimeList[i];
+            const skillSlotRuntime = this._skillSlotRuntimeList[buttonRuntime.skillSlotIndex];
+            if (skillSlotRuntime === undefined) {
+                buttonRuntime.buttonNode.active = false;
+                continue;
+            }
+
+            const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoCastEnabled(
+                heroNode,
+                skillSlotRuntime.skillId,
+            );
+            buttonRuntime.buttonNode.active = true;
+            buttonRuntime.button.interactable = !this._skillAimController.isAimSessionActive;
+            buttonRuntime.stateText.string = isEnabled ? '托管中' : '自动施法';
+        }
     }
 
     /** 更新可视化技能冷却 */
@@ -266,6 +372,11 @@ export class SkillPanel {
         }
         skillSlotRuntime.timeText.node.active = false;
         skillSlotRuntime.timeText.string = '';
+        const heroNode = app.combatData.heroData.node;
+        if (app.combatData.battleSkillSystem.isManualSkillAutoCastEnabled(heroNode, skillSlotRuntime.skillId)) {
+            skillSlotRuntime.button.interactable = false;
+            return;
+        }
         if (this._skillAimController.isAimSessionActive) {
             skillSlotRuntime.button.interactable = this._skillAimController.isCurrentAimSlot(skillSlotRuntime.slotNode);
             return;

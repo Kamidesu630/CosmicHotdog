@@ -100,6 +100,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     constructor() {
         super();
+        this.configAutoCastSearchRange = 1500;
         this.configDesc = '每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。';
         this.configAffectedAttrIdList = [1001, 1013];
         this.configAffectedEntryIdList = [101];

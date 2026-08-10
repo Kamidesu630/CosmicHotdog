@@ -194,6 +194,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
 
     constructor() {
         super();
+        this.configAutoCastSearchRange = 700;
         this.configDesc = '点击释放后，朝瞄准方向连续打出多波散弹，对前方扇形范围内敌人造成伤害。';
         this.configAffectedAttrIdList = [1];
         this.configAffectedEntryIdList = [101, 103, 108, 109];

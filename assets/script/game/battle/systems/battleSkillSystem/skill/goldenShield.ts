@@ -93,6 +93,7 @@ export class GoldenShield extends BaseManualSkillConfig {
 
     constructor() {
         super();
+        this.configAutoCastSearchRange = 150;
         this.configDesc = '立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总伤害的100%转化为持续10秒的护盾。';
         this.configAffectedAttrIdList = [];
         this.configAffectedEntryIdList = [];

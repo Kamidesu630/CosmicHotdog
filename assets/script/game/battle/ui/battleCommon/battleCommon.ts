@@ -107,6 +107,7 @@ export class BattleCommon extends BaseWindow {
         this.views['black'] = null;
         this.views['dps'] = null;
         this.views['unitNum'] = null;
+        this.views['autoAttack'] = null;
 
     }
 
@@ -114,7 +115,7 @@ export class BattleCommon extends BaseWindow {
         super.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
-        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
+        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], this.views['autoAttack']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
         this._totalBattleWaveCount = this.readTotalBattleWaveCount();

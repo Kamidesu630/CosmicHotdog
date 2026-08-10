@@ -1,9 +1,12 @@
-import { _decorator, CCFloat, Enum } from 'cc';
+import { _decorator, CCFloat, Enum, Vec3 } from 'cc';
+import app from '../../../../../app';
 import {
     BaseSkillConfig,
+    BattleSkillCastResult,
     BattleSkillCastMode,
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
+    BattleSkillSourceRuntime,
 } from './baseSkillConfig';
 
 const { ccclass, property } = _decorator;
@@ -11,6 +14,14 @@ const { ccclass, property } = _decorator;
 /** 主动技能基类，仅负责方向瞄准器预览相关配置 */
 @ccclass('BaseManualSkillConfig')
 export abstract class BaseManualSkillConfig extends BaseSkillConfig {
+    /** 自动施法索敌距离 */
+    @property({
+        type: CCFloat,
+        displayName: '自动施法索敌距离',
+        tooltip: '自动施法冷却完成后，仅在该距离内存在敌人时才会释放技能',
+    })
+    public configAutoCastSearchRange: number = 600;
+
     /** 是否需要进入方向瞄准状态 */
     @property({
         displayName: '需要方向瞄准',
@@ -84,6 +95,50 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
             radius: this.configIndicatorCircleRadius,
         };
         return indicatorSize;
+    }
+
+    /** 尝试构建自动施法结果，范围内不存在敌人时不释放 */
+    public tryBuildAutoCastResult(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        const searchRange = this.getAutoCastSearchRange(skillSource);
+        if (!Number.isFinite(searchRange) || searchRange <= 0) {
+            throw new Error(`[BaseManualSkillConfig] 自动施法索敌距离必须大于0: skillId=${skillSource.skillId}, range=${searchRange}`);
+        }
+
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            skillSource.casterNode,
+            castResult.centerWorldPosition,
+        );
+        const targetNode = app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition(
+            castResult.centerWorldPosition,
+            skillSource.campId,
+            searchRange,
+        );
+        if (targetNode === null) {
+            return false;
+        }
+
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            targetNode,
+            castResult.targetWorldPosition,
+        );
+        Vec3.subtract(
+            castResult.castDirection,
+            castResult.targetWorldPosition,
+            castResult.centerWorldPosition,
+        );
+        if (castResult.castDirection.lengthSqr() <= 0) {
+            castResult.castDirection.set(1, 0, 0);
+        } else {
+            castResult.castDirection.normalize();
+        }
+        castResult.centerNode = skillSource.casterNode;
+        castResult.targetNode = targetNode;
+        return true;
+    }
+
+    /** 读取自动施法索敌距离 */
+    protected getAutoCastSearchRange(_skillSource: BattleSkillSourceRuntime) {
+        return this.configAutoCastSearchRange;
     }
 
     /** 当前技能是否允许手动释放 */
