@@ -669,22 +669,36 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param endWorldPosition 本帧移动终点世界坐标
      * @param bulletCampId 弹丸所属阵营
      * @param hitRadius 命中半径
+     * @param outHitRuntimeList 命中结果复用容器
+     * @param outNearbyRuntimeList 空间哈希候选复用容器
+     * @param targetPosition 目标坐标复用缓存
+     * @param targetScale 目标缩放复用缓存
      */
     public findTargetsInBulletSegment(
         startWorldPosition: Vec3,
         endWorldPosition: Vec3,
         bulletCampId: number,
         hitRadius: number,
+        outHitRuntimeList?: BattleUnitRuntime[],
+        outNearbyRuntimeList?: BattleUnitRuntime[],
+        targetPosition?: Vec3,
+        targetScale?: Vec3,
     ) {
-        const targetPosition = new Vec3();
-        const targetScale = new Vec3();
-        const result: BattleUnitRuntime[] = [];
+        /** 当前目标坐标缓存 */
+        const targetPositionCache = targetPosition === undefined ? new Vec3() : targetPosition;
+        /** 当前目标缩放缓存 */
+        const targetScaleCache = targetScale === undefined ? new Vec3() : targetScale;
+        /** 当前命中结果缓存 */
+        const result = outHitRuntimeList === undefined ? [] : outHitRuntimeList;
+        result.length = 0;
 
+        /** 当前空间哈希候选缓存 */
         const nearbyUnitList = this.getUnitsNearTargetWorldBounds(
             Math.min(startWorldPosition.x, endWorldPosition.x) - hitRadius,
             Math.min(startWorldPosition.y, endWorldPosition.y) - hitRadius,
             Math.max(startWorldPosition.x, endWorldPosition.x) + hitRadius,
             Math.max(startWorldPosition.y, endWorldPosition.y) + hitRadius,
+            outNearbyRuntimeList,
         );
         for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
@@ -699,8 +713,8 @@ export class UnitRegistrySystem extends BaseWindow {
                 startWorldPosition,
                 endWorldPosition,
                 targetRuntime,
-                targetPosition,
-                targetScale,
+                targetPositionCache,
+                targetScaleCache,
                 hitRadius,
             );
             if (hitProgress >= 0) {

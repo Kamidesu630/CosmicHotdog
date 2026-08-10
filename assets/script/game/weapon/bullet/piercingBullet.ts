@@ -40,6 +40,18 @@ export class PiercingBullet extends bulletBase {
     /** 已命中的单位编号集合，保证同一目标只受击一次 */
     private _hitUnitIdSet: Set<number> = new Set<number>();
 
+    /** 线段命中结果复用列表 */
+    private _segmentHitRuntimeList: BattleUnitRuntime[] = [];
+
+    /** 线段扫描候选单位复用列表 */
+    private _nearbyRuntimeList: BattleUnitRuntime[] = [];
+
+    /** 线段扫描目标坐标复用缓存 */
+    private _segmentTargetPosition: Vec3 = new Vec3();
+
+    /** 线段扫描目标缩放复用缓存 */
+    private _segmentTargetScale: Vec3 = new Vec3();
+
     /** 是否启用技能 rect 命中扫描 */
     private _useSkillRectHit: boolean = false;
 
@@ -66,6 +78,8 @@ export class PiercingBullet extends bulletBase {
         this._isEnding = false;
         this._isWaitingFinishCheck = false;
         this._hitUnitIdSet.clear();
+        this._segmentHitRuntimeList.length = 0;
+        this._nearbyRuntimeList.length = 0;
         this._useSkillRectHit = false;
         this._skillHitWidth = 0;
         this.skillEffectList = null;
@@ -183,6 +197,10 @@ export class PiercingBullet extends bulletBase {
             this._worldPosition,
             this.campId,
             this.hitRadius,
+            this._segmentHitRuntimeList,
+            this._nearbyRuntimeList,
+            this._segmentTargetPosition,
+            this._segmentTargetScale,
         );
 
         for (let i = 0; i < hitRuntimeList.length; i++) {
@@ -250,6 +268,8 @@ export class PiercingBullet extends bulletBase {
         this._travelDistance = 0;
         this._frameHitLength = 0;
         this._hitUnitIdSet.clear();
+        this._segmentHitRuntimeList.length = 0;
+        this._nearbyRuntimeList.length = 0;
         this._useSkillRectHit = false;
         this._skillHitWidth = 0;
         this.skillEffectList = null;

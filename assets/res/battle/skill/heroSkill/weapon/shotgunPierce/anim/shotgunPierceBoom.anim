@@ -1,7 +1,7 @@
 [
   {
     "__type__": "cc.AnimationClip",
-    "_name": "runeStrikeBoom",
+    "_name": "shotgunPierceBoom",
     "_objFlags": 0,
     "__editorExtras__": {
       "embeddedPlayerGroups": []
@@ -80,39 +80,39 @@
     ],
     "_values": [
       {
-        "__uuid__": "3d100430-a8e0-4cad-8dc0-97063a1bfc53@f9941",
+        "__uuid__": "48c9f5d9-ced3-4aab-87e4-1ce9c20abbb5@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "8a6b9642-b406-48c0-95c6-3e01fe248669@f9941",
+        "__uuid__": "51564f62-ee8c-49d3-bd85-c5b6e9a22002@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "307b0ea4-88b8-4b4c-908c-a18cb6748bf2@f9941",
+        "__uuid__": "bbb44dc1-b23a-4895-b5fd-3845eec1563d@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "3e91147f-1945-47a6-8ef4-8b83770c3afc@f9941",
+        "__uuid__": "ffc73228-7c93-467e-a873-920604ee9a7e@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "eae1ee2f-dd6d-4e9a-9cf4-5b9acfd520da@f9941",
+        "__uuid__": "406c452d-063f-45a0-be44-e64337bfec27@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "a8a958fe-d095-4101-96ae-18f885f90be2@f9941",
+        "__uuid__": "7f5e24f3-4401-4967-8565-ad27bd727313@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "a28c4578-0234-4f30-9a6c-dae0c741289c@f9941",
+        "__uuid__": "e1c625c6-f790-43b5-b772-973a7f2cc567@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "4e5dcbe2-9a73-42f8-b049-7f730883935b@f9941",
+        "__uuid__": "301f0475-356e-47b1-808e-149ab8a315f1@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "8e2d672b-dd7a-460b-a7d1-68ff648a9df0@f9941",
+        "__uuid__": "91fdd9f8-a60a-4b38-8962-7f6587a4852e@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
     ]
