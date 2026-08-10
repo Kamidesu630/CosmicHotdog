@@ -88,7 +88,7 @@
     "fileId": "aac1bMs6xMcoNqXtGxxMut"
   },
   {
-    "__type__": "a1a59jq+j5I16BQfPOlS1BF",
+    "__type__": "b67e4+KmEhOv51zWBaQtteb",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -99,44 +99,18 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "对目标，召来一辆列车穿过，对沿途敌人造成伤害。",
-    "configAffectedAttrIdList": [
-      1
-    ],
-    "configAffectedEntryIdList": [
-      101,
-      108,
-      103
-    ],
-    "configCooldownByLevel": [
-      9,
-      8,
-      7,
-      6,
-      5
-    ],
-    "configDamageByLevel": [
-      150,
-      325,
-      500,
-      675,
-      850
-    ],
+    "configDesc": "任意武器技能每触发一次，有30%概率为霰弹穿透额外积累1颗子弹。",
+    "configAffectedAttrIdList": [],
+    "configAffectedEntryIdList": [],
+    "configCooldownByLevel": [],
+    "configDamageByLevel": [],
     "configEffectiveDamageRangeScaleBase": 1,
-    "configEnableProjectileEffectScale": true,
-    "configExplosionEffectBasePixelDiameter": 100,
-    "configProjectileBasePixelDiameter": 100,
+    "configEnableProjectileEffectScale": false,
+    "configExplosionEffectBasePixelDiameter": 150,
+    "configProjectileBasePixelDiameter": 75,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
-    "configSearchRange": 500,
-    "configTrainEffectPrefab": {
-      "__uuid__": "80957978-cb23-465a-bc65-78f02160a0ff",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configHitLength": 700,
-    "configHitWidth": 200,
-    "configSpawnRadius": 300,
-    "configFlySpeed": 500,
+    "configSearchRange": 0,
     "_id": ""
   },
   {

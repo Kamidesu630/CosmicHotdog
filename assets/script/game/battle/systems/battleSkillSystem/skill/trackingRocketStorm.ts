@@ -184,6 +184,7 @@ export class TrackingRocketStorm extends BaseAutoSkillConfig {
 
     /** 发射一波导弹 */
     private async castSingleWave(skillSource: BattleSkillSourceRuntime) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         this.ensureProjectilePoolRegistered(skillSource.skillId);
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {

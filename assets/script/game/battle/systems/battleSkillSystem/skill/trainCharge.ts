@@ -169,6 +169,7 @@ export class TrainCharge extends BaseAutoSkillConfig {
 
     /** 执行一次列车冲刺 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         this.ensureProjectilePoolRegistered(skillSource.skillId);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);

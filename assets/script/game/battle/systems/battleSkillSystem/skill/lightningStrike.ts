@@ -141,6 +141,7 @@ export class LightningStrike extends BaseAutoSkillConfig {
 
     /** 执行一轮落雷 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const searchRange = this.buildSearchRange(attributeStats, skillSource.skillPreview);

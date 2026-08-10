@@ -224,7 +224,7 @@ export class OrbitSword extends BaseAutoSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
-
+        this.notifyHeroWeaponSkillCast(skillSource);
         this._pendingImmediateRecast = false;
 
         /** 环绕剑表现预制体 */

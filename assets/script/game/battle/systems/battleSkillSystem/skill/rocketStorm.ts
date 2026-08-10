@@ -250,6 +250,7 @@ export class RocketStorm extends BaseAutoSkillConfig {
 
     /** 执行一次火箭风暴 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);

@@ -291,6 +291,7 @@ export class FireBow extends BaseAutoSkillConfig {
 
     /** 执行一次完整释放周期 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         if (this.configProjectilePrefab === null) {
             throw new Error(`[FireBow] 技能缺少弹丸预制体: skillId=${skillSource.skillId}`);
         }

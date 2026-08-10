@@ -275,6 +275,7 @@ export class RabbitGun extends BaseAutoSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         /** 施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {

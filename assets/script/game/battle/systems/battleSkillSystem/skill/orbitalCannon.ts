@@ -174,6 +174,7 @@ export class OrbitalCannon extends BaseAutoSkillConfig {
 
     /** 执行一次轨道轰炸 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const heroStats = this.getHeroStats(skillSource);

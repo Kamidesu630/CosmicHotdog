@@ -2,6 +2,7 @@ import './chainLightning';
 import './lightningStrike';
 import './boomerang';
 import './explodeProjectile';
+import './extraAmmo';
 import './fireBow';
 import './goldenShield';
 import './iceArmor';

@@ -165,6 +165,7 @@ export class ChainLightning extends BaseAutoSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         const baseEffectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         this.ensureCastLightPoolRegistered();
         await this.playCastLightEffect();

@@ -6,6 +6,7 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { ExtraAmmo } from './extraAmmo';
 
 const { ccclass, property } = _decorator;
 const DEGREE_TO_RADIAN = Math.PI / 180;
@@ -186,7 +187,11 @@ export class ShotgunPierce extends BaseAutoSkillConfig {
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const baseProjectileCount = this.readLevelNumberConfigValue(this.configProjectileCountByLevel, skillSource.skillLevel, 'configProjectileCountByLevel');
-        const totalProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), this.buildProjectileCount(baseProjectileCount));
+        /** 本次施放开始前领取的额外子弹数量 */
+        const extraProjectileCount = ExtraAmmo.consumePendingProjectileCount(skillSource.casterNode);
+        this.notifyHeroWeaponSkillCast(skillSource);
+        const regularProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), this.buildProjectileCount(baseProjectileCount));
+        const totalProjectileCount = regularProjectileCount + extraProjectileCount;
         const projectileCountPerWave = this.buildProjectileCountPerWave(this.configProjectileCountPerWave);
         /** 当前弹丸圆周出生半径 */
         const projectileSpawnRadius = this.buildProjectileSpawnRadius(this.configProjectileSpawnRadius);

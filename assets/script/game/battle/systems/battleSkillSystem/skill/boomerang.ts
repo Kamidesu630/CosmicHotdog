@@ -279,6 +279,7 @@ export class Boomerang extends BaseAutoSkillConfig {
 
     /** 执行单轮回旋镖发射调度 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
+        this.notifyHeroWeaponSkillCast(skillSource);
         if (this.configProjectilePrefab === null) {
             throw new Error(`[Boomerang] 技能缺少弹丸预制体: skillId=${skillSource.skillId}`);
         }

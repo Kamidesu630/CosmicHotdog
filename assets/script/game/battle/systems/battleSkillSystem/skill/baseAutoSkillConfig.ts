@@ -95,4 +95,9 @@ export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
     protected notifyHeroWeaponAttackTarget(skillSource: BattleSkillSourceRuntime, targetNode: Node) {
         app.notification.emit(AppEventType.HERO_WEAPON_ATTACK_TARGET_EVENT, skillSource.skillId, skillSource.casterNode, targetNode);
     }
+
+    /** 通知英雄武器已开始一次完整技能施放 */
+    protected notifyHeroWeaponSkillCast(skillSource: BattleSkillSourceRuntime) {
+        app.notification.emit(AppEventType.HERO_WEAPON_SKILL_CAST_EVENT, skillSource.skillId, skillSource.casterNode);
+    }
 }

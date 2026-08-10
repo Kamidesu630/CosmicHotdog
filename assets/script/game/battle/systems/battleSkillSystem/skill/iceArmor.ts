@@ -233,6 +233,7 @@ export class IceArmor extends BaseAutoSkillConfig {
             }
             shouldActivateImmediately = false;
 
+            this.notifyHeroWeaponSkillCast(skillSource);
             const shieldVersion = this.activateShield();
             const shieldConsumedWaitPromise = this.configIsAdvancedWeapon
                 ? this.createShieldConsumedWait()
