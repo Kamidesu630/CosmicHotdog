@@ -59,7 +59,9 @@ export class SettingWindow extends BaseWindow {
         }
 
         this._cheatingClickCount = 0;
-        app.uiMgr.showWindow(AppEventType.GAME_GM_WINDOW);
+        app.uiMgr.showWindow(AppEventType.GAME_GM_WINDOW, {
+            closeSourceSettingWindow: () => this.closeWindow(),
+        });
     }
 
     /** 初始化窗口状态 */

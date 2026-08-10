@@ -22,6 +22,12 @@ interface MapDataRow {
     mapKey: string;
 }
 
+/** GM 窗口初始化参数 */
+interface GmWindowInitData {
+    /** 关闭 GM 时同步关闭的来源设置窗口 */
+    closeSourceSettingWindow?: () => void;
+}
+
 @ccclass('GmWindow')
 export class GmWindow extends BaseWindow {
     /** 属性词条编号最小值 */
@@ -51,6 +57,9 @@ export class GmWindow extends BaseWindow {
     /** 本次 GM 窗口是否暂停了局内战斗 */
     private _isBattlePausedByGm: boolean = false;
 
+    /** 来源设置窗口关闭回调 */
+    private _closeSourceSettingWindow: () => void = null;
+
     constructor(){
         super();
         this.views['node_1'] = null;
@@ -70,9 +79,15 @@ export class GmWindow extends BaseWindow {
         this.views['close'] = null;
     }
 
-    public initUI(data?: any) {
+    public initUI(data?: GmWindowInitData) {
         super.initUI();
+        if (data !== undefined && data.closeSourceSettingWindow !== undefined) {
+            this._closeSourceSettingWindow = data.closeSourceSettingWindow;
+        }
         this._isBattlePausedByGm = app.combatData.isBattleFlowActive;
+        if (this._isBattlePausedByGm) {
+            app.combatData.battlePauseSystem.pause(BattlePauseReason.GM);
+        }
         this.initConsoleState();
         this.refreshBattleOnlyLayoutVisible();
         this.addListener();
@@ -127,8 +142,7 @@ export class GmWindow extends BaseWindow {
 
     /** 关闭 GM 窗口 */
     private closeWindow() {
-        this.resumeBattlePausedByGm();
-        this.closeSelf();
+        this.closeGmWindow();
     }
 
     /** 点击确认执行 GM 指令 */
@@ -466,8 +480,19 @@ export class GmWindow extends BaseWindow {
 
     /** 关闭 GM 窗口并解除暂停 */
     private closeGmWindow() {
+        this.closeSourceSettingWindow();
         this.resumeBattlePausedByGm();
         this.closeSelf();
+    }
+
+    /** 关闭打开 GM 的来源设置窗口 */
+    private closeSourceSettingWindow() {
+        const closeSourceSettingWindow = this._closeSourceSettingWindow;
+        if (closeSourceSettingWindow === null) {
+            return;
+        }
+        this._closeSourceSettingWindow = null;
+        closeSourceSettingWindow();
     }
 
     /** 恢复本次 GM 窗口暂停的局内战斗 */
