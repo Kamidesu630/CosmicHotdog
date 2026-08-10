@@ -414,6 +414,36 @@ export class HeroStats extends BattleAttributeStats {
         this.checkLevelUp();
     }
 
+    /** 恢复局内存档的等级与经验，不触发升级奖励 */
+    public restoreBattleExperience(level: number, experience: number, totalBattleExperience: number) {
+        const safeLevel = level | 0;
+        if (safeLevel <= 0 || safeLevel > this.maxLevel) {
+            throw new Error(`[HeroStats] 恢复等级非法: level=${level}`);
+        }
+        if (!Number.isFinite(experience) || experience < 0) {
+            throw new Error(`[HeroStats] 恢复经验非法: experience=${experience}`);
+        }
+        if (!Number.isFinite(totalBattleExperience) || totalBattleExperience < 0) {
+            throw new Error(`[HeroStats] 恢复累计经验非法: totalBattleExperience=${totalBattleExperience}`);
+        }
+
+        this.level = safeLevel;
+        this.totalBattleExperience = totalBattleExperience;
+        if (this.level >= this.maxLevel) {
+            this.experience = 0;
+            this.nextLevelExp = 0;
+        }
+        else {
+            const nextLevelExp = this.expGroupList[this.level - 1].needExp;
+            if (experience >= nextLevelExp) {
+                throw new Error(`[HeroStats] 恢复经验超过当前等级上限: level=${this.level}, experience=${experience}`);
+            }
+            this.experience = experience;
+            this.nextLevelExp = nextLevelExp;
+        }
+        app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
+    }
+
     /** 重置英雄状态 */
     public resetStats() {
         this.currentHp = this.maxHealth;

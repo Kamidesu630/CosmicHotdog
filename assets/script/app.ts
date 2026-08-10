@@ -23,6 +23,7 @@ import { HeroDataSystem } from './game/entity/hero/heroDataSystem';
 import { TaskSystem } from './game/globalSystem/taskSystem';
 import { LocalCacheMgr } from './framework/manager/localCacheMgr';
 import { ColorAffixRuntimeData } from './cfg/colorAffixRuntimeData';
+import { BattleSaveSystem } from './game/globalSystem/battleSaveSystem';
 
 const { ccclass, property } = _decorator;
 
@@ -80,6 +81,8 @@ class App{
     private _taskSystem!:TaskSystem;
     /**全局本地缓存管理器 */
     private _localCacheMgr!: LocalCacheMgr;
+    /**局内战斗存档系统 */
+    private _battleSaveSystem!: BattleSaveSystem;
 
     /**
      * 在用户同意协议前的初始化
@@ -101,6 +104,7 @@ class App{
         this._loadResMgr = new LoadResMgr();
         this._localCacheMgr = new LocalCacheMgr();
         this._localCacheMgr.init('cosmic_hotdog');
+        this._battleSaveSystem = new BattleSaveSystem(this._localCacheMgr);
 
         this._userModel = new UserModel();
         this._userModel.loadFromLocalCache(this._localCacheMgr);
@@ -270,6 +274,11 @@ class App{
     /**获取全局本地缓存管理器 */
     public get localCacheMgr(): LocalCacheMgr {
         return this._localCacheMgr;
+    }
+
+    /**获取局内战斗存档系统 */
+    public get battleSaveSystem(): BattleSaveSystem {
+        return this._battleSaveSystem;
     }
 
 }

@@ -4,6 +4,8 @@ import { sys } from 'cc';
 export const LocalCacheModule = {
     /** 用户数据模块 */
     USER: 'user',
+    /** 局内战斗存档模块 */
+    BATTLE: 'battle',
 } as const;
 
 /** 全局本地缓存管理器 */

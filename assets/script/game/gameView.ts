@@ -158,6 +158,7 @@ export class GameView extends BaseView {
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
+        app.battleSaveSystem.clearSave();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
         app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
     }
@@ -168,6 +169,7 @@ export class GameView extends BaseView {
             return;
         }
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
+        app.battleSaveSystem.clearSave();
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);

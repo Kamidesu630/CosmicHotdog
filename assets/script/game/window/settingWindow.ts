@@ -134,6 +134,7 @@ export class SettingWindow extends BaseWindow {
 
     /** 点击返回启动界面 */
     private onClickHome() {
+        app.battleSaveSystem.saveCurrentBattle();
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }

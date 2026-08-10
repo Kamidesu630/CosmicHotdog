@@ -131,6 +131,9 @@ export class MapInitSystems extends BaseWindow {
         await this.initEnemySpawnerSystems();
         await this.initMapDropSystems();
         await this.initBuildingSystems(mapNode);
+        if (app.battleSaveSystem.hasPendingResume) {
+            await app.battleSaveSystem.restorePendingBattle();
+        }
         app.combatData.battlePauseSystem.resetToRunning();
     }
 

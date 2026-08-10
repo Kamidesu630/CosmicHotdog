@@ -22,6 +22,7 @@ export class StartWindow extends BaseWindow {
         super();
         this.views["setting"] = null;
         this.views["startBtn"] = null;
+        this.views['continue'] = null;
         this.views['gold'] = null;
 
         this.views['task'] = null;
@@ -42,6 +43,7 @@ export class StartWindow extends BaseWindow {
     public addListener(data?:any){
         this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
+        this.bindClickEvent(this.views['continue'], this.continueGame, true);
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
@@ -49,6 +51,7 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
+        this.refreshContinueButton();
     }
 
     // 开启常规局内游戏窗口
@@ -57,6 +60,28 @@ export class StartWindow extends BaseWindow {
             return;
         }
         this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
+    }
+
+    /** 刷新继续游戏按钮显示状态 */
+    private async refreshContinueButton() {
+        this.views['continue'].active = false;
+        const hasUsableSave = await app.battleSaveSystem.hasUsableSave();
+        if (!this.isValid) {
+            return;
+        }
+        this.views['continue'].active = hasUsableSave;
+    }
+
+    /** 按局内存档继续游戏 */
+    private async continueGame() {
+        if (!this.consumeOpenActionClick('continue')) {
+            return;
+        }
+        if (app.combatData.isBattleFlowActive) {
+            return;
+        }
+        await app.battleSaveSystem.prepareResume();
+        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
     }
 
     // 点击设置
@@ -139,5 +164,4 @@ export class StartWindow extends BaseWindow {
             this._isIndependentWindowOpening = false;
         }
     }
-
 } 

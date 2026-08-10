@@ -169,6 +169,7 @@ export class BattlePrepWindow extends BaseWindow {
             return;
         }
         if (!app.combatData.isBattleFlowActive) {
+            app.battleSaveSystem.clearSave();
             app.combatData.mapId = this._selectedMapId;
             app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
         }

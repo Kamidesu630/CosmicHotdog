@@ -206,6 +206,51 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
+    /** 获取用于局内存档的当前波次进度 */
+    public getSaveWaveProgress() {
+        if (!this.isReady) {
+            throw new Error('[EnemySpawnSystems] 刷怪系统尚未就绪，无法获取存档波次');
+        }
+        const latestWaveIndex = Math.max(0, this.nextWaveIndex - 1);
+        const waveRuntime = this.currentStageRuntime.waveList[latestWaveIndex];
+        if (waveRuntime === undefined) {
+            throw new Error(`[EnemySpawnSystems] 当前存档波次不存在: index=${latestWaveIndex}`);
+        }
+        return {
+            wave: waveRuntime.wave,
+            isBossWave: waveRuntime.bossWave,
+        };
+    }
+
+    /** 按局内存档指定波次重开战斗 */
+    public async resumeFromSaveWave(wave: number, isBossWave: boolean) {
+        if (!this.isReady) {
+            throw new Error('[EnemySpawnSystems] 刷怪系统尚未就绪，无法恢复局内进度');
+        }
+        this.validateSaveWave(wave, isBossWave);
+        const waveRuntime = this.currentStageRuntime.waveMap.get(wave) as SpawnWaveRuntime;
+        const waveIndex = this.currentStageRuntime.waveList.indexOf(waveRuntime);
+        this.resetWaveState();
+        this.elapsedBattleTime = waveRuntime.startTime;
+        this.nextWaveIndex = waveIndex;
+        if (waveRuntime.bossWave) {
+            this.activeWaveStateList.push(this.buildActiveWaveState(waveRuntime));
+            this.nextWaveIndex += 1;
+        }
+        app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
+    }
+
+    /** 校验局内存档波次 */
+    public validateSaveWave(wave: number, isBossWave: boolean) {
+        const waveRuntime = this.currentStageRuntime.waveMap.get(wave);
+        if (waveRuntime === undefined) {
+            throw new Error(`[EnemySpawnSystems] 存档波次不存在: wave=${wave}`);
+        }
+        if (waveRuntime.bossWave !== isBossWave) {
+            throw new Error(`[EnemySpawnSystems] 存档波次类型不匹配: wave=${wave}`);
+        }
+    }
+
     /** 预加载怪物对象池 */
     public async loadObjectPool() {
         const enemyIdList = this.enemySpawnData.getCurrentStageEnemyIdList();
