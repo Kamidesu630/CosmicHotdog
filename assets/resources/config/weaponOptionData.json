@@ -228,5 +228,28 @@
     ],
     "skillId": 1010,
     "defaultUnlocked": true
+  },
+  "1011": {
+    "name": "霰弹穿透",
+    "entryKey": "weapon_skill_11",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_11",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1011,
+    "defaultUnlocked": true
   }
 }

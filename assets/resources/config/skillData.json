@@ -84,6 +84,11 @@
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/orbitalCannon"
   },
+  "1011": {
+    "name": "霰弹穿透",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/shotgunPierce/prefab/shotgunPierce"
+  },
   "10001": {
     "name": "追踪魔爆炮",
     "skillBundle": "skill",
