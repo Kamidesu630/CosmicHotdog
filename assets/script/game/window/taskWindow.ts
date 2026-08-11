@@ -25,7 +25,7 @@ export class TaskWindow extends BaseWindow {
 
     constructor(){
         super();
-        this.views['home'] = null;
+        this.views['close'] = null;
         this.views['taskList'] = null;
     }
 
@@ -37,7 +37,7 @@ export class TaskWindow extends BaseWindow {
     }
     
     public addListener(){
-        this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
+        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickHome);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.onTaskProgressUpdated, this);
     }
 
