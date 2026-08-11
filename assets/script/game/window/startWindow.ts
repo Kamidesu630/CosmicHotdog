@@ -1,4 +1,4 @@
-import { _decorator, Label } from 'cc';
+import { _decorator, instantiate, isValid, Label, Prefab } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -18,6 +18,9 @@ export class StartWindow extends BaseWindow {
     /** 独立窗口是否正在创建 */
     private _isIndependentWindowOpening: boolean = false;
 
+    /** 角色大立绘刷新序号 */
+    private _heroBigSpineRefreshVersion: number = 0;
+
     constructor(){
         super();
         this.views["setting"] = null;
@@ -32,12 +35,14 @@ export class StartWindow extends BaseWindow {
         this.views['mail'] = null;
         this.views['task'] = null;
         this.views['gift'] = null;
+        this.views['main'] = null;
 
     }
 
     public initUI(data?: any) {
         super.initUI();
         this.addListener(data);
+        this.refreshHeroBigSpine();
     }
     
     public addListener(data?:any){
@@ -50,8 +55,29 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['gift'], this.openRewardWindow,true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroBigSpine, this);
         this.updateGold();
         this.refreshContinueButton();
+    }
+
+    /** 加载当前出战角色的大立绘 */
+    private async refreshHeroBigSpine() {
+        /** 本次大立绘刷新序号 */
+        const refreshVersion = ++this._heroBigSpineRefreshVersion;
+        await app.heroRuntimeData.ensureInitialized();
+        /** 当前出战英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId);
+        /** 角色大立绘预制体 */
+        const heroBigSpinePrefab = await app.loadResMgr.loadAsset<Prefab>(
+            heroRuntime.bigSpinePath,
+            Prefab,
+            heroRuntime.bundle,
+        );
+        if (refreshVersion !== this._heroBigSpineRefreshVersion || !isValid(this.node, true)) {
+            return;
+        }
+        this.views['main'].destroyAllChildren();
+        this.views['main'].addChild(instantiate(heroBigSpinePrefab));
     }
 
     // 开启常规局内游戏窗口
