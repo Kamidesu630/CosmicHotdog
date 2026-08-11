@@ -75,8 +75,11 @@ export class HeroWindow extends BaseWindow {
     /** 详情资源刷新序号 */
     private _detailRefreshVersion: number = 0;
 
-    /** 属性进度条满值 */
-    private readonly _attributeBarMaxValue: number = 1000;
+    /** 生命值进度条满值 */
+    private readonly _healthBarMaxValue: number = 1000;
+
+    /** 攻击力进度条满值 */
+    private readonly _attackBarMaxValue: number = 100;
 
     /** 属性进度条过渡时长秒 */
     private readonly _attributeBarAnimationDuration: number = 0.25;
@@ -142,15 +145,58 @@ export class HeroWindow extends BaseWindow {
 
         this._heroHeadPrefab = prefabList[0];
         this._skillPrefab = prefabList[1];
-        await this.buildHeroHeadList(refreshVersion);
-        if (!this.isHeroHeadRefreshValid(refreshVersion)) {
-            return;
-        }
-
         /** 当前出战英雄编号 */
         const currentHeroId = app.userModel.useHeroId;
         this._selectedHeroId = currentHeroId;
-        await this.selectHero(currentHeroId);
+        await Promise.all([
+            this.buildHeroHeadList(refreshVersion),
+            this.selectHero(currentHeroId),
+        ]);
+        if (!this.isHeroHeadRefreshValid(refreshVersion)) {
+            return;
+        }
+        this.prewarmOtherHeroPreviewAssets(currentHeroId);
+    }
+
+    /** 后台预热非当前角色的详情预览资源 */
+    private async prewarmOtherHeroPreviewAssets(currentHeroId: number) {
+        /** 技能原始配置表 */
+        const skillDataTable = app.dataConfig.getTable<Record<string, SkillDataRow>>('skillData');
+        /** 预热资源任务列表 */
+        const preloadTaskList: Promise<unknown>[] = [];
+        /** 全部英雄运行时列表 */
+        const heroRuntimeList = Array.from(app.heroRuntimeData.heroRuntimeMap.values());
+        for (let i = 0; i < heroRuntimeList.length; i++) {
+            /** 当前英雄运行时数据 */
+            const heroRuntime = heroRuntimeList[i];
+            if (heroRuntime.heroId === currentHeroId) {
+                continue;
+            }
+
+            preloadTaskList.push(app.loadResMgr.loadAsset<Prefab>(
+                heroRuntime.bigSpinePath,
+                Prefab,
+                heroRuntime.bundle,
+            ));
+            preloadTaskList.push(app.loadResMgr.loadAsset<Prefab>(
+                heroRuntime.battlePreviewPath,
+                Prefab,
+                heroRuntime.bundle,
+            ));
+
+            for (let skillIndex = 0; skillIndex < heroRuntime.useSkillList.length; skillIndex++) {
+                /** 当前技能编号 */
+                const skillId = heroRuntime.useSkillList[skillIndex];
+                /** 当前技能配置 */
+                const skillData = skillDataTable[String(skillId)];
+                preloadTaskList.push(app.loadResMgr.loadAsset<SpriteFrame>(
+                    `${skillData.iconPath}/spriteFrame`,
+                    SpriteFrame,
+                    skillData.iconBundle,
+                ));
+            }
+        }
+        await Promise.all(preloadTaskList);
     }
 
     /** 创建所有英雄头像项 */
@@ -218,9 +264,9 @@ export class HeroWindow extends BaseWindow {
     /** 刷新角色基础信息 */
     private refreshHeroBasicInfo(heroRuntime: HeroRuntime) {
         /** 生命值预览比例 */
-        const healthRate = Math.max(0, Math.min(1, heroRuntime.health / this._attributeBarMaxValue));
+        const healthRate = Math.max(0, Math.min(1, heroRuntime.health / this._healthBarMaxValue));
         /** 攻击力预览比例 */
-        const attackRate = Math.max(0, Math.min(1, heroRuntime.baseAttack / this._attributeBarMaxValue));
+        const attackRate = Math.max(0, Math.min(1, heroRuntime.baseAttack / this._attackBarMaxValue));
         this._heroNameLabel.string = heroRuntime.name;
         this.playAttributeBarAnimation(this._healthBarSprite, healthRate);
         this._healthValueLabel.string = `${heroRuntime.health}`;
