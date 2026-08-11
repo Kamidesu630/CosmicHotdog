@@ -24,7 +24,7 @@
     "pickupRadius": 250,
     "baseAttackAnim": 0.5,
     "animation": false,
-    "headIconPath": "img/img_common_hero_1"
+    "middlePath": "img/img_common_hero_1"
   },
   "2": {
     "key": "hero_2",
@@ -51,6 +51,6 @@
     "pickupRadius": 200,
     "baseAttackAnim": 0.5,
     "animation": false,
-    "headIconPath": "img/img_common_hero_2"
+    "middlePath": "img/img_common_hero_2"
   }
 }

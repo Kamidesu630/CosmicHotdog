@@ -11,7 +11,7 @@ interface HeroRow {
     /** 预制体路径 */
     prefab: string;
     /** 头像图标路径 */
-    headIconPath: string;
+    middlePath: string;
     /** 基础攻击力 */
     baseAttack: number;
     /** 基础暴击率 */
@@ -77,7 +77,7 @@ export interface HeroRuntime {
     /** 预制体路径 */
     prefab: string;
     /** 头像图标路径 */
-    headIconPath: string;
+    middlePath: string;
     /** 基础攻击力 */
     baseAttack: number;
     /** 基础暴击率 */
@@ -333,7 +333,7 @@ export class HeroRuntimeData {
                 name: String(heroRow.name),
                 bundle: String(heroRow.bundle),
                 prefab: String(heroRow.prefab),
-                headIconPath: this.readRequiredStringField(heroRow, 'headIconPath', 'heroData', heroRowKey),
+                middlePath: this.readRequiredStringField(heroRow, 'middlePath', 'heroData', heroRowKey),
                 baseAttack: Number(heroRow.baseAttack),
                 baseCritRate: Number(heroRow.baseCritRate),
                 baseCritDamage: Number(heroRow.baseCritDamage),

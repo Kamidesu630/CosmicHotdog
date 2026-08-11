@@ -151,7 +151,7 @@ export class BattlePrepWindow extends BaseWindow {
         const heroRuntime = app.heroRuntimeData.getHeroRuntime(currentHeroId);
         /** 英雄头像资源 */
         const heroHeadIconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            `${heroRuntime.headIconPath}/spriteFrame`,
+            `${heroRuntime.middlePath}/spriteFrame`,
             SpriteFrame,
             'common',
         );
