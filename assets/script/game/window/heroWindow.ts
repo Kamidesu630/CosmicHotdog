@@ -17,7 +17,7 @@ export class HeroWindow extends BaseWindow {
         this.views['attack'] = null;
         this.views['desc'] = null;
         this.views['skillLayout'] = null;
-        this.views['confirm'] = null;
+        this.views['btn'] = null;
     }
 
     public initUI(data?: any) {

@@ -10,8 +10,14 @@ interface HeroRow {
     bundle: string;
     /** 预制体路径 */
     prefab: string;
-    /** 头像图标路径 */
+    /** 战斗准备中等立绘路径 */
     middlePath: string;
+    /** 大立绘 Spine 预制体路径 */
+    bigSpinePath: string;
+    /** 角色头像路径 */
+    headPath: string;
+    /** 角色说明 */
+    desc: string;
     /** 基础攻击力 */
     baseAttack: number;
     /** 基础暴击率 */
@@ -76,8 +82,14 @@ export interface HeroRuntime {
     bundle: string;
     /** 预制体路径 */
     prefab: string;
-    /** 头像图标路径 */
+    /** 战斗准备中等立绘路径 */
     middlePath: string;
+    /** 大立绘 Spine 预制体路径 */
+    bigSpinePath: string;
+    /** 角色头像路径 */
+    headPath: string;
+    /** 角色说明 */
+    desc: string;
     /** 基础攻击力 */
     baseAttack: number;
     /** 基础暴击率 */
@@ -150,6 +162,10 @@ export class HeroRuntimeData {
      * - `key`：英雄资源键
      * - `bundle`：英雄资源分包名
      * - `prefab`：英雄预制体路径
+     * - `middlePath`：战斗准备中等立绘路径
+     * - `bigSpinePath`：大立绘 Spine 预制体路径
+     * - `headPath`：角色头像路径
+     * - `desc`：角色说明
      * - `baseAttack`：英雄基础攻击力
      * - `baseCritRate`：英雄基础暴击率
      * - `baseCritDamage`：英雄基础暴击伤害
@@ -334,6 +350,9 @@ export class HeroRuntimeData {
                 bundle: String(heroRow.bundle),
                 prefab: String(heroRow.prefab),
                 middlePath: this.readRequiredStringField(heroRow, 'middlePath', 'heroData', heroRowKey),
+                bigSpinePath: this.readRequiredStringField(heroRow, 'bigSpinePath', 'heroData', heroRowKey),
+                headPath: this.readRequiredStringField(heroRow, 'headPath', 'heroData', heroRowKey),
+                desc: this.readRequiredStringField(heroRow, 'desc', 'heroData', heroRowKey),
                 baseAttack: Number(heroRow.baseAttack),
                 baseCritRate: Number(heroRow.baseCritRate),
                 baseCritDamage: Number(heroRow.baseCritDamage),
