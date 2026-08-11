@@ -9,6 +9,15 @@ export class HeroWindow extends BaseWindow {
     constructor() {
         super();
         this.views['close'] = null;
+        this.views['mainHero'] = null;
+        this.views['heroSpine'] = null;
+        this.views['name'] = null;
+        this.views['heroHead'] = null;
+        this.views['heal'] = null;
+        this.views['attack'] = null;
+        this.views['desc'] = null;
+        this.views['skillLayout'] = null;
+        this.views['confirm'] = null;
     }
 
     public initUI(data?: any) {
