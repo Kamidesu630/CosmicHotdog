@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
+import { _decorator, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, Tween, tween } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -77,6 +77,9 @@ export class HeroWindow extends BaseWindow {
 
     /** 属性进度条满值 */
     private readonly _attributeBarMaxValue: number = 1000;
+
+    /** 属性进度条过渡时长秒 */
+    private readonly _attributeBarAnimationDuration: number = 0.25;
 
     constructor() {
         super();
@@ -219,11 +222,19 @@ export class HeroWindow extends BaseWindow {
         /** 攻击力预览比例 */
         const attackRate = Math.max(0, Math.min(1, heroRuntime.baseAttack / this._attributeBarMaxValue));
         this._heroNameLabel.string = heroRuntime.name;
-        this._healthBarSprite.fillRange = healthRate;
+        this.playAttributeBarAnimation(this._healthBarSprite, healthRate);
         this._healthValueLabel.string = `${heroRuntime.health}`;
-        this._attackBarSprite.fillRange = attackRate;
+        this.playAttributeBarAnimation(this._attackBarSprite, attackRate);
         this._attackValueLabel.string = `${heroRuntime.baseAttack}`;
         this._descLabel.string = heroRuntime.desc;
+    }
+
+    /** 播放属性进度条过渡动画 */
+    private playAttributeBarAnimation(barSprite: Sprite, targetRate: number) {
+        Tween.stopAllByTarget(barSprite);
+        tween(barSprite)
+            .to(this._attributeBarAnimationDuration, { fillRange: targetRate }, { easing: 'quadOut' })
+            .start();
     }
 
     /** 刷新角色预制体 */
@@ -284,9 +295,10 @@ export class HeroWindow extends BaseWindow {
 
     /** 点击出战按钮 */
     private onClickUseHero() {
-        if (!this.isHeroUnlocked(this._selectedHeroId)) {
-            return;
-        }
+        // 角色解锁功能暂未启用，后续接入时恢复此判断。
+        // if (!this.isHeroUnlocked(this._selectedHeroId)) {
+        //     return;
+        // }
         app.userModel.useHeroId = this._selectedHeroId;
     }
 
