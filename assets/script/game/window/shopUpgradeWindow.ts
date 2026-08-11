@@ -34,7 +34,7 @@ export class ShopUpgradeWindow extends BaseWindow {
     }
 
     public addListener() {
-        this.bindClickEvent(this.views["close"].getChildByName('btn'),this.onClickHome);
+        this.bindClickEvent(this.views["close"].getChildByName('btn'),this.onClickHome,true);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPurchaseList, this);
         this.updateGold();
@@ -109,10 +109,10 @@ export class ShopUpgradeWindow extends BaseWindow {
         const txt = node.getChildByName('txt_1').getComponent(RichText);
         const levelText = node.getChildByName('level').getComponent(Label);
         const btnNode = node.getChildByName('btn');
-        const gold = btnNode.getChildByName('txt_1').getComponent(Label);
+        const gold = btnNode.getChildByName('img').getChildByName('txt_1').getComponent(Label);
         const playAd = node.getChildByName('playAd');
         /**广告升级按钮*/
-        const playAdButton = playAd.getComponent(Button);
+        // const playAdButton = playAd.getComponent(Button);
         const button = btnNode.getComponent(Button);
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             `${config.icon}/spriteFrame`,
@@ -127,25 +127,26 @@ export class ShopUpgradeWindow extends BaseWindow {
         levelText.string = this.buildLevelText(currentLevel);
         btnNode.targetOff(this);
         playAd.targetOff(this);
+        /**暂时隐藏广告升级入口，后续启用时删除本行并取消下方广告代码注释*/
+        playAd.active = false;
         if (isMaxLevel) {
             btnNode.active = false;
-            playAd.active = false;
             return;
         }
 
         btnNode.active = true;
-        playAd.active = true;
+        // playAd.active = true;
         gold.string = `${displayLevelConfig.cost}`;
         button.interactable = true;
-        playAdButton.interactable = true;
+        // playAdButton.interactable = true;
         btnNode.on(Node.EventType.TOUCH_END, () => {
             this.onClickPurchase(node, config);
             app.audioMgr.playClickClip();
         }, this);
-        playAd.on(Node.EventType.TOUCH_END, () => {
-            this.onClickPlayAdUpgrade(config);
-            app.audioMgr.playClickClip();
-        }, this);
+        // playAd.on(Node.EventType.TOUCH_END, () => {
+        //     this.onClickPlayAdUpgrade(config);
+        //     app.audioMgr.playClickClip();
+        // }, this);
     }
 
     /**检查异步属性商店刷新是否仍可写入界面*/
