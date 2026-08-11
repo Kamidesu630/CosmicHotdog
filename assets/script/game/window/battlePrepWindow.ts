@@ -153,7 +153,7 @@ export class BattlePrepWindow extends BaseWindow {
         const heroHeadIconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             `${heroRuntime.middlePath}/spriteFrame`,
             SpriteFrame,
-            'common',
+            heroRuntime.bundle,
         );
         if (!this.isValid) {
             return;
