@@ -304,7 +304,7 @@ export class SkillPanel {
         this._autoAttackButtonRuntimeList.length = 0;
     }
 
-    /** 点击自动施法按钮，切换对应主动技能的托管状态 */
+    /** 点击自动瞄准按钮，切换对应主动技能的自动瞄准手动施法状态 */
     private onAutoAttackButtonTouchEnd(event: EventTouch) {
         const buttonNode = event.currentTarget as Node;
         const buttonRuntime = this.findAutoAttackButtonRuntime(buttonNode);
@@ -314,14 +314,11 @@ export class SkillPanel {
         }
 
         const heroNode = app.combatData.heroData.node;
-        const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoCastEnabled(
+        const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoAimEnabled(
             heroNode,
             skillSlotRuntime.skillId,
         );
-        if (!isEnabled) {
-            this._skillAimController.cancelAimSessionByExternalPause();
-        }
-        app.combatData.battleSkillSystem.setManualSkillAutoCastEnabled(
+        app.combatData.battleSkillSystem.setManualSkillAutoAimEnabled(
             heroNode,
             skillSlotRuntime.skillId,
             !isEnabled,
@@ -340,7 +337,7 @@ export class SkillPanel {
         throw new Error(`[SkillPanel] 未找到自动施法按钮运行时数据: node=${buttonNode.name}`);
     }
 
-    /** 刷新自动施法按钮显示状态 */
+    /** 刷新自动瞄准按钮显示状态 */
     private refreshAutoAttackButtonState() {
         const heroNode = app.combatData.heroData.node;
         for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
@@ -351,13 +348,13 @@ export class SkillPanel {
                 continue;
             }
 
-            const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoCastEnabled(
+            const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoAimEnabled(
                 heroNode,
                 skillSlotRuntime.skillId,
             );
             buttonRuntime.buttonNode.active = true;
             buttonRuntime.button.interactable = !this._skillAimController.isAimSessionActive;
-            buttonRuntime.stateText.string = isEnabled ? '托管中' : '自动施法';
+            buttonRuntime.stateText.string = isEnabled ? '自动瞄准中' : '自动瞄准';
         }
     }
 
