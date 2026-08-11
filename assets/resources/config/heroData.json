@@ -7,7 +7,7 @@
     "baseCritDamage": 50,
     "size": 25,
     "speed": 150,
-    "health": 1000,
+    "health": 500,
     "hpRegen": 0.1,
     "armor": 5,
     "useSkill": [
@@ -27,6 +27,7 @@
     "middlePath": "hero_1/img/img_common_middle",
     "bigSpinePath": "hero_1/prefab/bigHero",
     "headPath": "hero_1/img/img_common_head",
+    "battlePreviewPath": "hero_1/prefab/heroPreview",
     "desc": "角色1介绍内容"
   },
   "2": {
@@ -37,19 +38,19 @@
     "baseCritDamage": 50,
     "size": 25,
     "speed": 120,
-    "health": 1000,
+    "health": 300,
     "hpRegen": 0.1,
     "armor": 25,
     "useSkill": [
-      103,
-      104,
+      105,
+      106,
       102
     ],
     "initWeapon": [
-      1006
+      1011
     ],
     "expGroupId": 1,
-    "pickupRadius": 200,
+    "pickupRadius": 250,
     "baseAttackAnim": 0.5,
     "animation": false,
     "bundle": "player",
@@ -57,6 +58,7 @@
     "middlePath": "hero_2/img/img_common_middle",
     "bigSpinePath": "hero_2/prefab/bigHero",
     "headPath": "hero_2/img/img_common_head",
+    "battlePreviewPath": "hero_2/prefab/heroPreview",
     "desc": "角色2介绍内容"
   }
 }

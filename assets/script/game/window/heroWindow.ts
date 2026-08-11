@@ -1,11 +1,83 @@
-import { _decorator } from 'cc';
+import { _decorator, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
+import app from '../../app';
+import { AppEventType } from '../../appEventType';
+import { HeroRuntime } from '../../cfg/heroRuntimeData';
 
 const { ccclass } = _decorator;
 
-/** 英雄选择窗口 */
+/** 技能原始配置 */
+interface SkillDataRow {
+    /** 技能名称 */
+    name: string;
+    /** 图标分包名 */
+    iconBundle: string;
+    /** 图标路径 */
+    iconPath: string;
+}
+
 @ccclass('heroWindow')
 export class HeroWindow extends BaseWindow {
+    /** 角色大立绘挂载点 */
+    private _mainHeroNode: Node = null;
+
+    /** 角色战斗预制体挂载点 */
+    private _heroSpineNode: Node = null;
+
+    /** 角色名称文本 */
+    private _heroNameLabel: Label = null;
+
+    /** 角色头像列表容器 */
+    private _heroHeadContentNode: Node = null;
+
+    /** 生命值预览进度条 */
+    private _healthBarSprite: Sprite = null;
+
+    /** 生命值预览数值文本 */
+    private _healthValueLabel: Label = null;
+
+    /** 攻击力预览进度条 */
+    private _attackBarSprite: Sprite = null;
+
+    /** 攻击力预览数值文本 */
+    private _attackValueLabel: Label = null;
+
+    /** 角色说明文本 */
+    private _descLabel: Label = null;
+
+    /** 技能预览列表容器 */
+    private _skillLayoutNode: Node = null;
+
+    /** 出战按钮根节点 */
+    private _actionButtonNode: Node = null;
+
+    /** 可出战按钮节点 */
+    private _normalButtonNode: Node = null;
+
+    /** 当前出战状态节点 */
+    private _disableButtonNode: Node = null;
+
+    /** 头像项预制体 */
+    private _heroHeadPrefab: Prefab = null;
+
+    /** 技能项预制体 */
+    private _skillPrefab: Prefab = null;
+
+    /** 英雄头像项索引 */
+    private _heroHeadNodeMap: Map<number, Node> = new Map();
+
+    /** 当前浏览的英雄编号 */
+    private _selectedHeroId: number = 0;
+
+    /** 头像资源刷新序号 */
+    private _heroHeadRefreshVersion: number = 0;
+
+    /** 详情资源刷新序号 */
+    private _detailRefreshVersion: number = 0;
+
+    /** 属性进度条满值 */
+    private readonly _attributeBarMaxValue: number = 1000;
+
     constructor() {
         super();
         this.views['close'] = null;
@@ -17,17 +89,229 @@ export class HeroWindow extends BaseWindow {
         this.views['attack'] = null;
         this.views['desc'] = null;
         this.views['skillLayout'] = null;
-        this.views['btn'] = null;
+        this.views['appearance'] = null;
     }
 
     public initUI(data?: any) {
         super.initUI(data);
+        this.cacheNode();
         this.addListener();
+        this.initializeHeroWindow();
     }
 
-    /** 绑定窗口交互 */
+    /** 缓存固定界面节点 */
+    private cacheNode() {
+        this._mainHeroNode = this.views['mainHero'];
+        this._heroSpineNode = this.views['heroSpine'];
+        this._heroNameLabel = this.views['name'].getChildByName('txt').getComponent(Label);
+        this._heroHeadContentNode = this.views['heroHead'];
+        this._healthBarSprite = this.views['heal'].getChildByName('bar').getComponent(Sprite);
+        this._healthValueLabel = this.views['heal'].getChildByName('barNum').getComponent(Label);
+        this._attackBarSprite = this.views['attack'].getChildByName('bar').getComponent(Sprite);
+        this._attackValueLabel = this.views['attack'].getChildByName('barNum').getComponent(Label);
+        this._descLabel = this.views['desc'].getComponent(Label);
+        this._skillLayoutNode = this.views['skillLayout'];
+        this._actionButtonNode = this.views['appearance'];
+        this._normalButtonNode = this._actionButtonNode.getChildByName('normal');
+        this._disableButtonNode = this._actionButtonNode.getChildByName('disable');
+    }
+
+    /** 绑定窗口交互与数据事件 */
     private addListener() {
-        this.bindClickEvent(this.views["close"].getChildByName('btn'), this.onClickClose);
+        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose);
+        this.bindClickEvent(this._normalButtonNode, this.onClickUseHero);
+        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
+    }
+
+    /** 初始化头像列表与当前英雄详情 */
+    private async initializeHeroWindow() {
+        /** 本次头像资源刷新序号 */
+        const refreshVersion = ++this._heroHeadRefreshVersion;
+        await app.heroRuntimeData.ensureInitialized();
+
+        const prefabList = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>('prefab/heroHead', Prefab, 'heroWindow'),
+            app.loadResMgr.loadAsset<Prefab>('prefab/skill', Prefab, 'heroWindow'),
+        ]);
+        if (!this.isHeroHeadRefreshValid(refreshVersion)) {
+            return;
+        }
+
+        this._heroHeadPrefab = prefabList[0];
+        this._skillPrefab = prefabList[1];
+        await this.buildHeroHeadList(refreshVersion);
+        if (!this.isHeroHeadRefreshValid(refreshVersion)) {
+            return;
+        }
+
+        /** 当前出战英雄编号 */
+        const currentHeroId = app.userModel.useHeroId;
+        this._selectedHeroId = currentHeroId;
+        await this.selectHero(currentHeroId);
+    }
+
+    /** 创建所有英雄头像项 */
+    private async buildHeroHeadList(refreshVersion: number) {
+        this._heroHeadContentNode.destroyAllChildren();
+        this._heroHeadNodeMap.clear();
+
+        /** 全部英雄运行时列表 */
+        const heroRuntimeList = Array.from(app.heroRuntimeData.heroRuntimeMap.values());
+        heroRuntimeList.sort((left, right) => left.heroId - right.heroId);
+
+        /** 头像加载任务列表 */
+        const loadTaskList: Promise<void>[] = [];
+        for (let i = 0; i < heroRuntimeList.length; i++) {
+            /** 当前英雄运行时数据 */
+            const heroRuntime = heroRuntimeList[i];
+            /** 当前英雄头像项 */
+            const heroHeadNode = instantiate(this._heroHeadPrefab);
+            this._heroHeadContentNode.addChild(heroHeadNode);
+            this._heroHeadNodeMap.set(heroRuntime.heroId, heroHeadNode);
+            this.bindClickEvent(heroHeadNode, () => {
+                this.selectHero(heroRuntime.heroId);
+            });
+            loadTaskList.push(this.loadHeroHeadSprite(heroHeadNode, heroRuntime, refreshVersion));
+        }
+
+        await Promise.all(loadTaskList);
+        if (!this.isHeroHeadRefreshValid(refreshVersion)) {
+            return;
+        }
+        this.refreshHeroProfileState();
+    }
+
+    /** 加载单个头像项的角色头像 */
+    private async loadHeroHeadSprite(heroHeadNode: Node, heroRuntime: HeroRuntime, refreshVersion: number) {
+        /** 角色头像资源 */
+        const heroHeadSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            `${heroRuntime.headPath}/spriteFrame`,
+            SpriteFrame,
+            heroRuntime.bundle,
+        );
+        if (!this.isHeroHeadRefreshValid(refreshVersion) || !isValid(heroHeadNode, true)) {
+            return;
+        }
+        heroHeadNode.getChildByName('head').getComponent(Sprite).spriteFrame = heroHeadSpriteFrame;
+    }
+
+    /** 选择英雄并刷新详情 */
+    private async selectHero(heroId: number) {
+        /** 当前英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(heroId);
+        /** 本次详情资源刷新序号 */
+        const refreshVersion = ++this._detailRefreshVersion;
+        this._selectedHeroId = heroRuntime.heroId;
+        this.refreshHeroProfileState();
+        this.refreshHeroBasicInfo(heroRuntime);
+
+        await Promise.all([
+            this.refreshHeroPrefab(this._mainHeroNode, heroRuntime.bigSpinePath, heroRuntime.bundle, refreshVersion),
+            this.refreshHeroPrefab(this._heroSpineNode, heroRuntime.battlePreviewPath, heroRuntime.bundle, refreshVersion),
+            this.refreshSkillList(heroRuntime, refreshVersion),
+        ]);
+    }
+
+    /** 刷新角色基础信息 */
+    private refreshHeroBasicInfo(heroRuntime: HeroRuntime) {
+        /** 生命值预览比例 */
+        const healthRate = Math.max(0, Math.min(1, heroRuntime.health / this._attributeBarMaxValue));
+        /** 攻击力预览比例 */
+        const attackRate = Math.max(0, Math.min(1, heroRuntime.baseAttack / this._attributeBarMaxValue));
+        this._heroNameLabel.string = heroRuntime.name;
+        this._healthBarSprite.fillRange = healthRate;
+        this._healthValueLabel.string = `${heroRuntime.health}`;
+        this._attackBarSprite.fillRange = attackRate;
+        this._attackValueLabel.string = `${heroRuntime.baseAttack}`;
+        this._descLabel.string = heroRuntime.desc;
+    }
+
+    /** 刷新角色预制体 */
+    private async refreshHeroPrefab(parentNode: Node, prefabPath: string, bundleName: string, refreshVersion: number) {
+        /** 角色预制体资源 */
+        const heroPrefab = await app.loadResMgr.loadAsset<Prefab>(prefabPath, Prefab, bundleName);
+        if (!this.isDetailRefreshValid(refreshVersion)) {
+            return;
+        }
+        parentNode.destroyAllChildren();
+        parentNode.addChild(instantiate(heroPrefab));
+    }
+
+    /** 刷新技能预览列表 */
+    private async refreshSkillList(heroRuntime: HeroRuntime, refreshVersion: number) {
+        this._skillLayoutNode.destroyAllChildren();
+        /** 技能原始配置表 */
+        const skillDataTable = app.dataConfig.getTable<Record<string, SkillDataRow>>('skillData');
+        /** 技能图标加载任务列表 */
+        const loadTaskList: Promise<void>[] = [];
+        for (let i = 0; i < heroRuntime.useSkillList.length; i++) {
+            /** 当前技能编号 */
+            const skillId = heroRuntime.useSkillList[i];
+            /** 当前技能配置 */
+            const skillData = skillDataTable[String(skillId)];
+            /** 当前技能预览节点 */
+            const skillNode = instantiate(this._skillPrefab);
+            this._skillLayoutNode.addChild(skillNode);
+            skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
+            loadTaskList.push(this.loadSkillIcon(skillNode, skillData, refreshVersion));
+        }
+        await Promise.all(loadTaskList);
+    }
+
+    /** 加载单个技能图标 */
+    private async loadSkillIcon(skillNode: Node, skillData: SkillDataRow, refreshVersion: number) {
+        /** 技能图标资源 */
+        const skillIconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            `${skillData.iconPath}/spriteFrame`,
+            SpriteFrame,
+            skillData.iconBundle,
+        );
+        if (!this.isDetailRefreshValid(refreshVersion) || !isValid(skillNode, true)) {
+            return;
+        }
+        skillNode.getChildByName('icon').getComponent(Sprite).spriteFrame = skillIconSpriteFrame;
+    }
+
+    /** 刷新头像状态与出战按钮状态 */
+    private refreshHeroProfileState() {
+        for (const [heroId, heroHeadNode] of this._heroHeadNodeMap) {
+            heroHeadNode.getChildByName('scele').active = heroId === this._selectedHeroId;
+            heroHeadNode.getChildByName('stats').active = heroId === app.userModel.useHeroId;
+        }
+        this._normalButtonNode.active = this._selectedHeroId !== app.userModel.useHeroId;
+        this._disableButtonNode.active = this._selectedHeroId === app.userModel.useHeroId;
+    }
+
+    /** 点击出战按钮 */
+    private onClickUseHero() {
+        if (!this.isHeroUnlocked(this._selectedHeroId)) {
+            return;
+        }
+        app.userModel.useHeroId = this._selectedHeroId;
+    }
+
+    /** 判断指定英雄是否已解锁 */
+    private isHeroUnlocked(heroId: number) {
+        /** 玩家英雄数据列表 */
+        const heroList = app.userModel.heroList;
+        for (let i = 0; i < heroList.length; i++) {
+            /** 当前玩家英雄数据 */
+            const heroData = heroList[i];
+            if (heroData.heroId === heroId) {
+                return heroData.unlocked;
+            }
+        }
+        return false;
+    }
+
+    /** 判断头像资源刷新是否仍有效 */
+    private isHeroHeadRefreshValid(refreshVersion: number) {
+        return this._heroHeadRefreshVersion === refreshVersion && isValid(this.node, true);
+    }
+
+    /** 判断详情资源刷新是否仍有效 */
+    private isDetailRefreshValid(refreshVersion: number) {
+        return this._detailRefreshVersion === refreshVersion && isValid(this.node, true);
     }
 
     /** 关闭英雄选择窗口 */

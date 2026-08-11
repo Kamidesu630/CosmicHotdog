@@ -4659,7 +4659,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn",
+    "_name": "appearance",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -5078,8 +5078,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 100,
-      "height": 100
+      "width": 494,
+      "height": 146
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",

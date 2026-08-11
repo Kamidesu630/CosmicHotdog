@@ -14,6 +14,8 @@ interface HeroRow {
     middlePath: string;
     /** 大立绘 Spine 预制体路径 */
     bigSpinePath: string;
+    /** 战斗预览预制体路径 */
+    battlePreviewPath: string;
     /** 角色头像路径 */
     headPath: string;
     /** 角色说明 */
@@ -86,6 +88,8 @@ export interface HeroRuntime {
     middlePath: string;
     /** 大立绘 Spine 预制体路径 */
     bigSpinePath: string;
+    /** 战斗预览预制体路径 */
+    battlePreviewPath: string;
     /** 角色头像路径 */
     headPath: string;
     /** 角色说明 */
@@ -164,6 +168,7 @@ export class HeroRuntimeData {
      * - `prefab`：英雄预制体路径
      * - `middlePath`：战斗准备中等立绘路径
      * - `bigSpinePath`：大立绘 Spine 预制体路径
+     * - `battlePreviewPath`：角色选择战斗预览预制体路径
      * - `headPath`：角色头像路径
      * - `desc`：角色说明
      * - `baseAttack`：英雄基础攻击力
@@ -351,6 +356,7 @@ export class HeroRuntimeData {
                 prefab: String(heroRow.prefab),
                 middlePath: this.readRequiredStringField(heroRow, 'middlePath', 'heroData', heroRowKey),
                 bigSpinePath: this.readRequiredStringField(heroRow, 'bigSpinePath', 'heroData', heroRowKey),
+                battlePreviewPath: this.readRequiredStringField(heroRow, 'battlePreviewPath', 'heroData', heroRowKey),
                 headPath: this.readRequiredStringField(heroRow, 'headPath', 'heroData', heroRowKey),
                 desc: this.readRequiredStringField(heroRow, 'desc', 'heroData', heroRowKey),
                 baseAttack: Number(heroRow.baseAttack),
