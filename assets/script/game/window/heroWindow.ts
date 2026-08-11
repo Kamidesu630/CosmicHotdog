@@ -8,7 +8,7 @@ const { ccclass } = _decorator;
 export class HeroWindow extends BaseWindow {
     constructor() {
         super();
-        this.views['CloseButton'] = null;
+        this.views['close'] = null;
     }
 
     public initUI(data?: any) {
@@ -18,7 +18,7 @@ export class HeroWindow extends BaseWindow {
 
     /** 绑定窗口交互 */
     private addListener() {
-        this.bindClickEvent(this.views['CloseButton'], this.onClickClose);
+        this.bindClickEvent(this.views["close"].getChildByName('btn'), this.onClickClose);
     }
 
     /** 关闭英雄选择窗口 */

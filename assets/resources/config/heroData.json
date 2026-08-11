@@ -1,9 +1,7 @@
 {
   "1": {
     "key": "hero_1",
-    "name": "测试英雄",
-    "bundle": "player",
-    "prefab": "hero_2/prefab/hero",
+    "name": "角色1",
     "baseAttack": 20,
     "baseCritRate": 20,
     "baseCritDamage": 50,
@@ -13,24 +11,26 @@
     "hpRegen": 0.1,
     "armor": 5,
     "useSkill": [
-      106,
-      105,
+      103,
+      104,
       102
     ],
     "initWeapon": [
-      1011
+      1006
     ],
     "expGroupId": 1,
     "pickupRadius": 250,
     "baseAttackAnim": 0.5,
     "animation": false,
-    "middlePath": "img/img_common_hero_1"
+    "bundle": "player",
+    "prefab": "hero_2/prefab/hero",
+    "middlePath": "character/middle/img_common_hero_middle_1",
+    "headPath": "character/head/img_common_hero_head_1",
+    "desc": "角色1介绍内容"
   },
   "2": {
     "key": "hero_2",
-    "name": "测试英雄",
-    "bundle": "player",
-    "prefab": "hero_2/prefab/hero",
+    "name": "角色2",
     "baseAttack": 30,
     "baseCritRate": 10,
     "baseCritDamage": 50,
@@ -51,6 +51,10 @@
     "pickupRadius": 200,
     "baseAttackAnim": 0.5,
     "animation": false,
-    "middlePath": "img/img_common_hero_2"
+    "bundle": "player",
+    "prefab": "hero_2/prefab/hero",
+    "middlePath": "character/middle/img_common_hero_middle_2",
+    "headPath": "character/head/img_common_hero_head_2",
+    "desc": "角色2介绍内容"
   }
 }

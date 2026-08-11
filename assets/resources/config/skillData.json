@@ -4,7 +4,7 @@
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/pierceProjectile/prefab/pierceProjectile",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_1"
+    "iconPath": "icon/icon_common_test"
   },
   "102": {
     "name": "aoe爆炸攻击",
@@ -18,7 +18,7 @@
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/killingSpree/prefab/killingSpree",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_test"
+    "iconPath": "icon/icon_common_skill_3"
   },
   "104": {
     "name": "扇形弹幕",
@@ -32,14 +32,14 @@
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/goldenShield/prefab/goldenShield",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_2"
+    "iconPath": "icon/icon_common_skill_4"
   },
   "106": {
     "name": "额外弹药",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/extraAmmo/prefab/extraAmmo",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_2"
+    "iconPath": "icon/icon_common_skill_6"
   },
   "1001": {
     "name": "UWVU魔爆炮",
