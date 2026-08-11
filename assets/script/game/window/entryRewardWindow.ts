@@ -25,7 +25,7 @@ export class EntryRewardWindow extends BaseWindow {
     }
     
     public addListener(){
-        this.bindClickEvent(this.views["close"],this.closeWindow,true);
+        this.bindClickEvent(this.views["close"].getChildByName('btn'),this.closeWindow,true);
         this.bindClickEvent(this.views["normal"],this.clickReward,true);
     }
 

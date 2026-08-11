@@ -22,7 +22,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     constructor() {
         super();
-        this.views['home'] = null;
+        this.views['close'] = null;
         this.views['gold'] = null;
         this.views['content'] = null;
     }
@@ -34,7 +34,7 @@ export class ShopUpgradeWindow extends BaseWindow {
     }
 
     public addListener() {
-        this.bindClickEvent(this.views["home"].getChildByName('btn'),this.onClickHome);
+        this.bindClickEvent(this.views["close"].getChildByName('btn'),this.onClickHome);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPurchaseList, this);
         this.updateGold();
