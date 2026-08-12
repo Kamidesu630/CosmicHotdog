@@ -41,6 +41,13 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_6"
   },
+  "107": {
+    "name": "狐爷冲击",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/foxRush/prefab/foxRush",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_7"
+  },
   "1001": {
     "name": "UWVU魔爆炮",
     "skillBundle": "skill",
