@@ -22,6 +22,8 @@ export interface EffectApplyContext {
     itemExperienceMultiplier?: number;
     /** 对眩晕目标的额外伤害百分比 */
     damageBonusWhenTargetStunnedPct?: number;
+    /** 持续效果唯一来源键 */
+    timedEffectSourceKey?: string;
 }
 
 /** 持续效果实例 */
@@ -34,6 +36,8 @@ interface TimedEffectInstance {
     value: number;
     /** 剩余持续时间 */
     remainingDuration: number;
+    /** 持续效果唯一来源键 */
+    sourceKey: string | null;
 }
 
 /** 控制效果实例 */
@@ -184,6 +188,28 @@ export class BattleEffectSystem extends BaseWindow {
         for (let i = 0; i < effectList.length; i++) {
             const effectRuntime = effectList[i];
             this.applySingleEffect(effectRuntime, context, targetRuntime.node);
+        }
+    }
+
+    /** 按唯一来源键移除目标的持续效果 */
+    public removeTimedEffectsBySource(targetNode: Node, sourceKey: string) {
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null) {
+            throw new Error(`[BattleEffectSystem] 移除持续效果目标未注册: targetNode=${targetNode.name}`);
+        }
+        let hasRemoved = false;
+        for (let i = this._timedEffectList.length - 1; i >= 0; i--) {
+            const timedEffect = this._timedEffectList[i];
+            if (timedEffect.unitId !== targetRuntime.unitId || timedEffect.sourceKey !== sourceKey) {
+                continue;
+            }
+            this._timedEffectList.splice(i, 1);
+            hasRemoved = true;
+        }
+        if (hasRemoved) {
+            const dirtyUnitIdSet: Set<number> = new Set();
+            dirtyUnitIdSet.add(targetRuntime.unitId);
+            this.refreshTimedEffectModifiers(dirtyUnitIdSet);
         }
     }
 
@@ -634,6 +660,7 @@ export class BattleEffectSystem extends BaseWindow {
             effectKey: effectRuntime.effectKey,
             value: effectRuntime.value,
             remainingDuration: finalDuration,
+            sourceKey: context.timedEffectSourceKey || null,
         });
 
         const dirtyUnitIdSet: Set<number> = new Set();
@@ -693,6 +720,7 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addDurationPct':
             case 'addCooldownReducePct':
             case 'addSkillCooldownPct':
+            case 'addSkillDamagePct':
             case 'addProjectileCountPct':
             case 'addProjectileSpeedPct':
             case 'addExpGainPct':
@@ -1002,6 +1030,9 @@ export class BattleEffectSystem extends BaseWindow {
                 return;
             case 'addSkillCooldownPct':
                 modifiers.skillCooldownAddPercent += timedEffect.value;
+                return;
+            case 'addSkillDamagePct':
+                modifiers.skillDamageAddPercent += timedEffect.value;
                 return;
             case 'addProjectileCountPct':
                 modifiers.bulletNumAddPercent += timedEffect.value;

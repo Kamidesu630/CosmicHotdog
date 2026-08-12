@@ -5,6 +5,7 @@ import './baseWeaponSkillConfig';
 import './explodeProjectile';
 import './extraAmmo';
 import './fireBow';
+import './foxRush';
 import './goldenShield';
 import './iceArmor';
 import './killingSpree';

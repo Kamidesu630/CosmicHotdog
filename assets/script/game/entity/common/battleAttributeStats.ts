@@ -61,6 +61,8 @@ export interface TimedAttributeModifiers {
     coolDownReduceAddPercent: number;
     /** 主动技能冷却百分比加成 */
     skillCooldownAddPercent: number;
+    /** 技能伤害百分比加成 */
+    skillDamageAddPercent: number;
     /** 弹丸数量固定加成 */
     bulletNumAddValue: number;
     /** 弹丸数量百分比加成 */
@@ -104,6 +106,7 @@ export function createEmptyTimedAttributeModifiers(): TimedAttributeModifiers {
         coolDownReduceAddValue: 0,
         coolDownReduceAddPercent: 0,
         skillCooldownAddPercent: 0,
+        skillDamageAddPercent: 0,
         bulletNumAddValue: 0,
         bulletNumAddPercent: 0,
         projectileSpeedAddValue: 0,
@@ -655,11 +658,13 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 计算技能最终伤害，按局外基础池与局内词条分层结算 */
     public buildSkillFinalDamage(skillPreview: BattleSkillPrefabConfigPreview, baseDamage: number) {
+        /** 临时技能伤害倍率 */
+        const skillDamageScale = (100 + this._timedEffectModifiers.skillDamageAddPercent) / 100;
         const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillPreview, 'attack');
         const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 1);
         if (!isAffectedByBaseAttr) {
             if (!isAffectedByEntry) {
-                return baseDamage;
+                return baseDamage * skillDamageScale;
             }
         }
 
@@ -671,9 +676,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
 
         if (isAffectedByEntry) {
-            return baseDamage + this.buildEntryOnlyPercentBonusValue(attackBasePool, 1, 'addAttack', 'addAttackPct');
+            return (baseDamage + this.buildEntryOnlyPercentBonusValue(attackBasePool, 1, 'addAttack', 'addAttackPct')) * skillDamageScale;
         }
-        return baseDamage + attackBasePool;
+        return (baseDamage + attackBasePool) * skillDamageScale;
     }
 
     /** 计算技能数量型字段最终值，按技能绑定的弹道数量词条追加固定值 */
