@@ -7,9 +7,6 @@ import type { BattleAttributeEntryValueProvider } from './battleAttributeResolve
 
 const { ccclass } = _decorator;
 
-/** 冷却缩减百分比上限 */
-const MAX_COOLDOWN_REDUCE_PERCENT = 99;
-
 /** 临时属性效果汇总值 */
 export interface TimedAttributeModifiers {
     /** 经验固定加成 */
@@ -576,25 +573,32 @@ export abstract class BattleAttributeStats extends BaseWindow {
                 }
             }
 
-            let finalCooldown = baseCooldown;
-            if (isAffectedByBaseCooldownReduce || isAffectedByBaseSkillCooldown) {
-                finalCooldown = this.buildBaseOnlyCooldownScaleValue(
-                    finalCooldown,
-                    8,
-                    isAffectedByBaseCooldownReduce,
-                    isAffectedByBaseSkillCooldown,
-                );
+            /** 总固定冷却缩减 */
+            let totalFlatReduceValue = 0;
+            /** 总冷却速度百分比 */
+            let totalCooldownSpeedPercent = 0;
+            if (isAffectedByBaseCooldownReduce) {
+                totalFlatReduceValue += this._coolDownReduce
+                    + this._timedEffectModifiers.coolDownReduceAddValue
+                    - this.getEntryEffectValue(8, 'addCooldownReduce');
+                totalCooldownSpeedPercent += this._coolDownReducePercent
+                    + this._timedEffectModifiers.coolDownReduceAddPercent
+                    - this.getEntryEffectValue(8, 'addCooldownReducePct');
+            }
+            if (isAffectedByBaseSkillCooldown) {
+                totalCooldownSpeedPercent += this.skillCooldownPercent;
             }
             if (isAffectedByEntry) {
-                finalCooldown = this.buildEntryOnlyCooldownScaleValue(finalCooldown, 8);
+                totalFlatReduceValue += this.getEntryEffectValue(8, 'addCooldownReduce');
+                totalCooldownSpeedPercent += this.getEntryEffectValue(8, 'addCooldownReducePct');
             }
-            return this._applyCooldownReduceLimit(baseCooldown, finalCooldown);
+            return this.buildCooldownSpeedFinalValue(baseCooldown, totalFlatReduceValue, totalCooldownSpeedPercent);
         }
-        const finalCooldown = baseCooldown
-            - this._coolDownReduce
-            - this._timedEffectModifiers.coolDownReduceAddValue
-            - baseCooldown * (this._coolDownReducePercent + this._timedEffectModifiers.coolDownReduceAddPercent) / 100;
-        return this._applyCooldownReduceLimit(baseCooldown, finalCooldown);
+        return this.buildCooldownSpeedFinalValue(
+            baseCooldown,
+            this._coolDownReduce + this._timedEffectModifiers.coolDownReduceAddValue,
+            this._coolDownReducePercent + this._timedEffectModifiers.coolDownReduceAddPercent,
+        );
     }
 
     /** 计算技能最终暴击率，按局外基础池与局内词条分层结算 */
@@ -1082,46 +1086,13 @@ export abstract class BattleAttributeStats extends BaseWindow {
         );
     }
 
-    /** 计算排除局内词条后的冷却缩减结果 */
-    protected buildBaseOnlyCooldownScaleValue(
-        baseCooldown: number,
-        entryId: number,
-        includeCooldownReduce: boolean,
-        includeSkillCooldown: boolean,
-    ) {
-        let baseReducePercent = 0;
-        let baseFlatReduceValue = 0;
-        if (includeCooldownReduce) {
-            const entryReduceValue = this.getEntryEffectValue(entryId, 'addCooldownReduce');
-            const entryReducePercent = this.getEntryEffectValue(entryId, 'addCooldownReducePct');
-            baseReducePercent += this._coolDownReducePercent
-                + this._timedEffectModifiers.coolDownReduceAddPercent
-                - entryReducePercent;
-            baseFlatReduceValue += this._coolDownReduce
-                + this._timedEffectModifiers.coolDownReduceAddValue
-                - entryReduceValue;
+    /** 按冷却速度计算最终冷却，100%冷却速度对应基础冷却减半 */
+    protected buildCooldownSpeedFinalValue(baseCooldown: number, totalFlatReduceValue: number, totalCooldownSpeedPercent: number) {
+        if (totalCooldownSpeedPercent <= -100) {
+            throw new Error(`[BattleAttributeStats] 总冷却速度百分比必须大于-100: percent=${totalCooldownSpeedPercent}`);
         }
-        if (includeSkillCooldown) {
-            baseReducePercent += this.skillCooldownPercent;
-        }
-        return baseCooldown
-            - baseFlatReduceValue
-            - baseCooldown * baseReducePercent / 100;
-    }
-
-    /** 计算仅由局内词条提供的冷却缩减结果 */
-    protected buildEntryOnlyCooldownScaleValue(baseCooldown: number, entryId: number) {
-        const reduceValue = this.getEntryEffectValue(entryId, 'addCooldownReduce');
-        const reducePercent = this.getEntryEffectValue(entryId, 'addCooldownReducePct');
-        return baseCooldown
-            - reduceValue
-            - baseCooldown * reducePercent / 100;
-    }
-
-    /** 应用冷却缩减上限，保留基础冷却的最小 1% */
-    protected _applyCooldownReduceLimit(baseCooldown: number, finalCooldown: number) {
-        const minimumCooldown = baseCooldown * (100 - MAX_COOLDOWN_REDUCE_PERCENT) / 100;
-        return Math.max(minimumCooldown, finalCooldown);
+        const finalCooldown = baseCooldown * 100 / (100 + totalCooldownSpeedPercent) - totalFlatReduceValue;
+        return Math.max(0, finalCooldown);
     }
 
     /** 计算排除局内词条后的数量型最终值 */
