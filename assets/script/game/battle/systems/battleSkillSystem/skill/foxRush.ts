@@ -1,15 +1,32 @@
-import { _decorator, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { PierceProjectile } from './pierceProjectile';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 
 /** 狐爷冲击技能配置 */
 @ccclass('FoxRush')
 export class FoxRush extends PierceProjectile {
+    /** 增益区域特效预制体 */
+    @property({
+        type: Prefab,
+        displayName: '增益区域特效预制体',
+        tooltip: '拖入狐爷冲击固定矩形增益区域的视觉特效预制体',
+    })
+    public configZoneEffectPrefab: Prefab | null = null;
+
+    /** 当前增益区域特效节点 */
+    private _zoneEffectNode: Node | null = null;
+
+    /** 增益区域特效异步创建版本 */
+    private _zoneEffectVersion: number = 0;
+
+    /** 增益区域特效对象池是否已注册 */
+    private _isZoneEffectPoolRegistered: boolean = false;
+
     /** 范围持续秒数 */
     private readonly _zoneDurationSeconds: number = 6;
 
@@ -34,6 +51,9 @@ export class FoxRush extends PierceProjectile {
     /** 当前范围已持续时间 */
     private _zoneElapsedSeconds: number = 0;
 
+    /** 当前增益区域特效已显示长度 */
+    private _zoneEffectVisibleLength: number = 0;
+
     /** 当前范围是否生效 */
     private _isZoneActive: boolean = false;
 
@@ -50,12 +70,13 @@ export class FoxRush extends PierceProjectile {
     /** 释放贯穿弹并刷新本次冲击区域 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         await super.cast(skillSource, castResult);
-        this.activateZone(skillSource, castResult);
+        await this.activateZone(skillSource, castResult);
     }
 
     /** 技能注册时缓存来源并预注册弹丸对象池 */
     public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this._skillSource = skillSource;
+        this.ensureZoneEffectPoolRegistered(skillSource.skillId);
         return super.onSkillSourceRegistered(skillSource);
     }
 
@@ -77,16 +98,19 @@ export class FoxRush extends PierceProjectile {
             this.deactivateZone(skillSource);
             return;
         }
+        this.refreshZoneEffectLength();
         this.refreshZoneBuffState(skillSource);
     }
 
     /** 激活新的固定矩形范围 */
-    private activateZone(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+    private async activateZone(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         this.deactivateZone(skillSource);
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(skillSource.casterNode, this._zoneStartWorldPosition);
         this._zoneDirection.set(castResult.castDirection);
         this._zoneElapsedSeconds = 0;
+        this._zoneEffectVisibleLength = 0;
         this._isZoneActive = true;
+        await this.createZoneEffect(skillSource);
         this.refreshZoneBuffState(skillSource);
     }
 
@@ -150,11 +174,10 @@ export class FoxRush extends PierceProjectile {
 
     /** 关闭范围并移除仍存在的区域增益 */
     private deactivateZone(skillSource: BattleSkillSourceRuntime) {
-        if (!this._isZoneActive && !this._isHeroInsideZone) {
-            return;
-        }
+        this.releaseZoneEffectNode(skillSource.skillId);
         app.combatData.battleEffectSystem.removeTimedEffectsBySource(skillSource.casterNode, this.buildZoneEffectSourceKey(skillSource));
         this._zoneElapsedSeconds = 0;
+        this._zoneEffectVisibleLength = 0;
         this._isZoneActive = false;
         this._isHeroInsideZone = false;
     }
@@ -171,5 +194,96 @@ export class FoxRush extends PierceProjectile {
     /** 构建当前区域的持续效果来源键 */
     private buildZoneEffectSourceKey(skillSource: BattleSkillSourceRuntime) {
         return `foxRushZone_${skillSource.casterNode.uuid}_${skillSource.skillId}`;
+    }
+
+    /** 确保增益区域特效对象池已注册 */
+    private ensureZoneEffectPoolRegistered(skillId: number) {
+        if (this._isZoneEffectPoolRegistered) {
+            return;
+        }
+        if (this.configZoneEffectPrefab === null) {
+            throw new Error(`[FoxRush] 增益区域特效预制体未配置: skillId=${skillId}`);
+        }
+        app.objectPoolManager.registerConfig(
+            this.buildZoneEffectPoolKey(skillId),
+            this.configZoneEffectPrefab,
+            1,
+            2,
+        );
+        this._isZoneEffectPoolRegistered = true;
+    }
+
+    /** 创建并初始化固定增益区域特效 */
+    private async createZoneEffect(skillSource: BattleSkillSourceRuntime) {
+        this.ensureZoneEffectPoolRegistered(skillSource.skillId);
+        this._zoneEffectVersion += 1;
+        /** 本次异步创建对应的特效版本 */
+        const zoneEffectVersion = this._zoneEffectVersion;
+        const zoneEffectNode = await app.objectPoolManager.spawnAndInit(
+            this.buildZoneEffectPoolKey(skillSource.skillId),
+            null,
+            app.combatData.worldRoot.mapRoot,
+        );
+        if (zoneEffectVersion !== this._zoneEffectVersion || !this._isZoneActive) {
+            app.objectPoolManager.recycle(this.buildZoneEffectPoolKey(skillSource.skillId), zoneEffectNode);
+            return;
+        }
+        zoneEffectNode.active = true;
+        zoneEffectNode.setWorldPosition(this._zoneStartWorldPosition);
+        zoneEffectNode.angle = Math.atan2(this._zoneDirection.y, this._zoneDirection.x) * 180 / Math.PI;
+        zoneEffectNode.setScale(1, 1, 1);
+        this.resizeZoneEffectImage(zoneEffectNode.getChildByName('img_1'));
+        this.resizeZoneEffectImage(zoneEffectNode.getChildByName('img_2'));
+        this.playZoneEffectAnimation(zoneEffectNode);
+        this._zoneEffectNode = zoneEffectNode;
+    }
+
+    /** 仅按区域长度拉伸单个区域特效图片 */
+    private resizeZoneEffectImage(imageNode: Node) {
+        const imageTransform = imageNode.getComponent(UITransform);
+        imageTransform.setContentSize(this._zoneEffectVisibleLength, imageTransform.contentSize.height);
+    }
+
+    /** 按贯穿弹飞行进度拉伸区域特效长度 */
+    private refreshZoneEffectLength() {
+        const visibleLength = Math.min(this.configFlyDistance, this._zoneElapsedSeconds * this.configFlySpeed);
+        if (visibleLength === this._zoneEffectVisibleLength) {
+            return;
+        }
+        this._zoneEffectVisibleLength = visibleLength;
+        if (this._zoneEffectNode === null) {
+            return;
+        }
+        this.resizeZoneEffectImage(this._zoneEffectNode.getChildByName('img_1'));
+        this.resizeZoneEffectImage(this._zoneEffectNode.getChildByName('img_2'));
+    }
+
+    /** 播放区域特效根节点默认动画 */
+    private playZoneEffectAnimation(zoneEffectNode: Node) {
+        const animation = zoneEffectNode.getComponent(Animation);
+        if (animation === null || animation.defaultClip === null) {
+            return;
+        }
+        animation.play();
+    }
+
+    /** 回收当前增益区域特效 */
+    private releaseZoneEffectNode(skillId: number) {
+        this._zoneEffectVersion += 1;
+        if (this._zoneEffectNode === null) {
+            return;
+        }
+        /** 待回收的区域特效节点 */
+        const zoneEffectNode = this._zoneEffectNode;
+        this._zoneEffectNode = null;
+        if (!zoneEffectNode.isValid) {
+            return;
+        }
+        app.objectPoolManager.recycle(this.buildZoneEffectPoolKey(skillId), zoneEffectNode);
+    }
+
+    /** 构建增益区域特效对象池键 */
+    private buildZoneEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_foxRush_zone`;
     }
 }
