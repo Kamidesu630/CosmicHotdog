@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Label, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, Tween, UITransform, Vec3, tween } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -58,14 +58,11 @@ export class BattleCommon extends BaseWindow {
     /** 占领进度条脚本 */
     private _captureProgressBar: HudProgressBar = null;
 
-    /** 属性栏动画组件 */
-    private _statusIconAnim: Animation = null;
+    /** 属性栏是否处于展开状态 */
+    private _isStatusIconExpanded: boolean = false;
 
-    /** 属性栏动画是否正在播放 */
-    private _isStatusIconAnimPlaying: boolean = false;
-
-    /** 属性栏动画结束后是否需要隐藏扩展栏 */
-    private _needHideExpandAfterAnim: boolean = false;
+    /** 属性栏位移动画是否正在播放 */
+    private _isStatusIconMovePlaying: boolean = false;
 
     /** Boss 血条脚本映射 */
     private _bossHpBarMap: Map<Node, BossHpBar> = new Map();
@@ -108,7 +105,7 @@ export class BattleCommon extends BaseWindow {
         this.views['dps'] = null;
         this.views['unitNum'] = null;
         this.views['autoAttack'] = null;
-
+        this.views['listArrow'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -205,8 +202,7 @@ export class BattleCommon extends BaseWindow {
         this.refreshBattleWaveText(1);
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
         this.playOrCloseHitFlashRed(false);
-        this._statusIconAnim = this.views['expand'].parent.getComponent(Animation);
-        this._statusIconAnim.on(Animation.EventType.FINISHED, this.onStatusIconAnimFinished, this);
+        this._isStatusIconExpanded = this.views['listBtn'].position.y > 0;
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
     }
@@ -324,34 +320,38 @@ export class BattleCommon extends BaseWindow {
         this.enqueueRewardWindow(initData);
     }
 
-    /**显示扩展属性栏*/
+    /** 切换属性栏展开状态 */
     public showExtendAttribute() {
-        const expand = this.views['expand'];
-        if (this._isStatusIconAnimPlaying) {
+        if (this._isStatusIconMovePlaying) {
             return;
         }
 
-        this._isStatusIconAnimPlaying = true;
-        if (!expand.active) {
-            this._needHideExpandAfterAnim = false;
-            expand.active = true;
-            this._statusIconAnim.play('statsOpneListAnim');
-            return;
+        /** 属性栏按钮节点 */
+        const listBtn = this.views['listBtn'];
+        /** 属性栏目标展开状态 */
+        const isExpanding = !this._isStatusIconExpanded;
+        this.views['listArrow'].setRotationFromEuler(0, 0, isExpanding ? 0 : 180);
+        if (isExpanding) {
+            this.views['expand'].active = true;
         }
-
-        this._needHideExpandAfterAnim = true;
-        this._statusIconAnim.play('statsCloseListAnim');
-    }
-
-    /** 属性栏动画播放完成 */
-    private onStatusIconAnimFinished() {
-        this._isStatusIconAnimPlaying = false;
-        if (!this._needHideExpandAfterAnim) {
-            return;
-        }
-
-        this.views['expand'].active = false;
-        this._needHideExpandAfterAnim = false;
+        /** 属性栏目标坐标 */
+        const targetPosition = new Vec3(
+            listBtn.position.x,
+            isExpanding ? 174.5 : -27,
+            listBtn.position.z,
+        );
+        this._isStatusIconMovePlaying = true;
+        Tween.stopAllByTarget(listBtn);
+        tween(listBtn)
+            .to(0.5, { position: targetPosition }, { easing: 'quartOut' })
+            .call(() => {
+                this._isStatusIconExpanded = isExpanding;
+                if (!isExpanding) {
+                    this.views['expand'].active = false;
+                }
+                this._isStatusIconMovePlaying = false;
+            })
+            .start();
     }
 
     /** 奖励窗口入队 */
