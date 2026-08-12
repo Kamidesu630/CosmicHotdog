@@ -108,14 +108,18 @@ export class TaskWindow extends BaseWindow {
         const titleLabel = titleNode.getComponent(Label);
         /** 进度条精灵组件 */
         const progressSprite = taskNode.getChildByName('bar').getComponent(Sprite);
+        /** 任务进度文本组件 */
+        const progressLabel = taskNode.getChildByName('progress').getChildByName('txt').getComponent(Label);
         /** 奖励文本组件 */
         const rewardLabel = taskNode.getChildByName('reward').getComponent(Label);
         /** 已完成标记 */
         const getNode = taskNode.getChildByName('icon').getChildByName('get');
+        /** 按钮容器节点 */
+        const buttonNode = taskNode.getChildByName('btn');
         /** 领取按钮节点 */
-        const confirmNode = taskNode.getChildByName('confirm');
-        /** 领取按钮文本组件 */
-        const confirmLabel = confirmNode.getChildByName('Label').getComponent(Label);
+        const confirmNode = buttonNode.getChildByName('confirm');
+        /** 已领取按钮节点 */
+        const disableNode = buttonNode.getChildByName('disable');
         /** 图标精灵组件 */
         const iconSprite = taskNode.getChildByName('icon').getChildByName('icon').getComponent(Sprite);
         /** 任务进度比例 */
@@ -130,10 +134,11 @@ export class TaskWindow extends BaseWindow {
         titleNode.active = true;
         titleLabel.string = taskDisplayData.desc;
         progressSprite.fillRange = Math.max(0, Math.min(1, progressRate));
+        progressLabel.string = `${taskDisplayData.progressValue}/${taskDisplayData.targetValue}`;
         rewardLabel.string = taskDisplayData.rewardText;
-        confirmLabel.string = taskDisplayData.isFinished ? '已领取' : '领取';
         getNode.active = taskDisplayData.isFinished;
-        confirmNode.active = taskDisplayData.isClaimable;
+        confirmNode.active = taskDisplayData.isClaimable && !taskDisplayData.isFinished;
+        disableNode.active = taskDisplayData.isFinished;
         confirmNode.targetOff(this);
         if (taskDisplayData.isClaimable) {
             this.bindClickEvent(confirmNode, () => {

@@ -369,13 +369,13 @@ export class TaskSystem {
             case 'addWeaponSlot':
                 return `奖励：武器槽 +${rewardValue}`;
             case 'unlockEntry':
-                return `奖励：解锁词条 ${this.getEntryName(rewardValue)}`;
+                return `解锁：${this.getEntryName(rewardValue)}`;
             case 'unlockWeaponEntry':
-                return `奖励：解锁武器词条 ${this.getWeaponEntryName(rewardValue)}`;
+                return `解锁：${this.getWeaponEntryName(rewardValue)}`;
             case 'unlockColorAffix':
-                return `奖励：解锁彩词条 ${this.getColorAffixName(rewardValue)}`;
+                return `解锁：${this.getColorAffixName(rewardValue)}`;
             case 'unlockShopUpgrade':
-                return `奖励：解锁局外属性 ${app.heroDataSystem.getShopUpgradeConfig(rewardValue).name}`;
+                return `解锁：局外属性 ${app.heroDataSystem.getShopUpgradeConfig(rewardValue).name}`;
         }
         throw new Error(`[TaskSystem] 未支持的奖励文案类型: rewardKey=${rewardKey}, rewardValue=${rewardValue}`);
     }
