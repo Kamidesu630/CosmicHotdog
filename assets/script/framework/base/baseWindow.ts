@@ -92,11 +92,15 @@ export class BaseWindow extends BaseView {
     /**播放关闭底部动画并销毁 */
     public hideBottomAnimation() {
         this.node.parent.getChildByName('black').destroy();
+        const opacity = this.node.getComponent(UIOpacity);
         tween(this.node)
-            .to(0.3, { position: new Vec3(0, -1334, 0) }, { easing: 'quartOut' })
+            .to(0.5, { position: new Vec3(0, -2000, 0) }, { easing: 'quartOut' })
             .call(() => {
                 this.node.parent.destroy();
             })
+            .start();
+        tween(opacity)
+            .to(0.5, { opacity: 0 })
             .start();
     }
 
