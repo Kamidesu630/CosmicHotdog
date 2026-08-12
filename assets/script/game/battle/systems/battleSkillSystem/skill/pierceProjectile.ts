@@ -69,13 +69,20 @@ export class PierceProjectile extends BaseManualSkillConfig {
         this.configCooldownByLevel = [7];
         this.configDamageByLevel = [100];
         this.configIndicatorShape = 'rect' as never;
-        this.configIndicatorRectLength = this.configFlyDistance;
-        this.configIndicatorRectWidth = this.configProjectileBasePixelDiameter;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
             direction: new Vec3(),
             hasLandingPoint: false,
+        };
+    }
+
+    /** 读取与实际弹道一致的矩形瞄准器尺寸 */
+    public getManualIndicatorSize(_skillLevel: number) {
+        return {
+            length: this.configFlyDistance,
+            width: this.configProjectileBasePixelDiameter,
+            radius: 0,
         };
     }
 
