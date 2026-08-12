@@ -29,7 +29,7 @@ export class SettingWindow extends BaseWindow {
 
     constructor() {
         super();
-        this.views['closeWindow'] = null;
+        this.views['close'] = null;
         this.views['musicBtn'] = null;
         this.views['soundBtn'] = null;
         this.views['vibrationBtn'] = null;
@@ -45,7 +45,7 @@ export class SettingWindow extends BaseWindow {
     }
 
     public addListener() {
-        this.bindClickEvent(this.views['closeWindow'], this.closeWindow);
+        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.closeWindow);
         this.bindClickEvent(this.views['cheating'], this.onClickCheating, false);
         this.initSetting();
         this.initActionButtons();
