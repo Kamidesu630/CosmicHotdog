@@ -32,7 +32,6 @@ export class StartWindow extends BaseWindow {
         this.views['hero'] = null;
         this.views['stats'] = null;
         this.views['setting'] = null;
-        this.views['mail'] = null;
         this.views['task'] = null;
         this.views['gift'] = null;
         this.views['main'] = null;
