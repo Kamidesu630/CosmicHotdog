@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害，并生成持续6秒的冲击区域。身处区域时，主动技能冷却速度和技能伤害提升20%。",
+    "configDesc": "朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成伤害，并生成增益区域。",
     "configAffectedAttrIdList": [
       1001
     ],
@@ -129,7 +129,7 @@
       "__expectedType__": "cc.Prefab"
     },
     "configHitEffectPrefab": {
-      "__uuid__": "16eee776-9f21-44c0-9e7b-20d6ef1e8d45",
+      "__uuid__": "d0307033-2a0f-4c3a-9c20-0460ecfdf774",
       "__expectedType__": "cc.Prefab"
     },
     "configFlyDistance": 1500,
