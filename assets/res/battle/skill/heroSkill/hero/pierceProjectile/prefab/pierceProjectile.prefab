@@ -121,7 +121,7 @@
     "configAutoCastSearchRange": 800,
     "configNeedManualAim": true,
     "configIndicatorShape": "rect",
-    "configIndicatorRectLength": 600,
+    "configIndicatorRectLength": 1500,
     "configIndicatorRectWidth": 100,
     "configIndicatorCircleRadius": 100,
     "configProjectilePrefab": {
@@ -134,8 +134,6 @@
     },
     "configFlyDistance": 1500,
     "configFlySpeed": 750,
-    "configHitWidth": 125,
-    "configHitLength": 600,
     "_id": ""
   },
   {

@@ -198,10 +198,8 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         bulletScript.hitEffectKey = TRAIN_HIT_EFFECT_POOL_KEY;
         bulletScript.flySpeed = this.buildProjectileFlySpeed(projectileResult);
         bulletScript.flyDistance = finalHitLength;
-        bulletScript.hitRadius = 20;
+        bulletScript.hitRadius = finalHitWidth * 0.5;
         bulletScript.damageRange = 0;
-        bulletScript.skillHitLength = finalHitLength;
-        bulletScript.skillHitWidth = finalHitWidth;
         bulletScript.projectileVisualScale = this.buildTrainProjectileVisualScale(finalHitLength, finalHitWidth);
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource, attributeStats);

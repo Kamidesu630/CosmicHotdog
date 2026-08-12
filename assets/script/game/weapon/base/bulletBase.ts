@@ -61,12 +61,6 @@ export class bulletBase extends BaseWindow {
     /** 命中特效根节点缩放 */
     public hitEffectScale: number = 1;
 
-    /** 技能 rect 命中最终长度快照，0 表示沿用命中配置 */
-    public skillHitLength: number = 0;
-
-    /** 技能 rect 命中最终宽度快照，0 表示沿用命中配置 */
-    public skillHitWidth: number = 0;
-
     /** 技能 circle 命中最终半径快照，0 表示沿用命中配置 */
     public skillHitRadius: number = 0;
 

@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, CCFloat, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -27,14 +27,29 @@ export class FoxRush extends PierceProjectile {
     /** 增益区域特效对象池是否已注册 */
     private _isZoneEffectPoolRegistered: boolean = false;
 
-    /** 范围持续秒数 */
-    private readonly _zoneDurationSeconds: number = 6;
+    /** 增益区域持续时间 */
+    @property({
+        type: CCFloat,
+        displayName: '增益持续时间',
+        tooltip: '狐爷冲击固定增益区域的持续秒数',
+    })
+    public configZoneDurationSeconds: number = 6;
 
-    /** 主动技能冷却速度加成百分比 */
-    private readonly _zoneSkillCooldownPercent: number = 20;
+    /** 主动技能冷却速度增益 */
+    @property({
+        type: CCFloat,
+        displayName: '冷却减免增益数值',
+        tooltip: '身处增益区域时获得的主动技能冷却速度百分比',
+    })
+    public configZoneSkillCooldownPercent: number = 20;
 
-    /** 技能伤害加成百分比 */
-    private readonly _zoneSkillDamagePercent: number = 20;
+    /** 技能伤害增益 */
+    @property({
+        type: CCFloat,
+        displayName: '伤害提升增益数值',
+        tooltip: '身处增益区域时获得的技能伤害百分比',
+    })
+    public configZoneSkillDamagePercent: number = 20;
 
     /** 矩形范围起点世界坐标 */
     private _zoneStartWorldPosition: Vec3 = new Vec3();
@@ -94,7 +109,7 @@ export class FoxRush extends PierceProjectile {
         }
         this._zoneElapsedSeconds += deltaTime;
         const skillSource = this.getRegisteredSkillSource();
-        if (this._zoneElapsedSeconds >= this._zoneDurationSeconds) {
+        if (this._zoneElapsedSeconds >= this.configZoneDurationSeconds) {
             this.deactivateZone(skillSource);
             return;
         }
@@ -142,7 +157,7 @@ export class FoxRush extends PierceProjectile {
         }
         /** 相对施法方向的垂直距离 */
         const lateralDistance = Math.abs(offsetX * -this._zoneDirection.y + offsetY * this._zoneDirection.x);
-        return lateralDistance <= this.configHitWidth * 0.5;
+        return lateralDistance <= this.configProjectileBasePixelDiameter * 0.5;
     }
 
     /** 施加区域内生效的临时增益 */
@@ -158,15 +173,15 @@ export class FoxRush extends PierceProjectile {
                 effectId: 0,
                 name: 'foxRushSkillCooldown',
                 effectKey: 'addSkillCooldownPct',
-                value: this._zoneSkillCooldownPercent,
-                duration: this._zoneDurationSeconds - this._zoneElapsedSeconds,
+                value: this.configZoneSkillCooldownPercent,
+                duration: this.configZoneDurationSeconds - this._zoneElapsedSeconds,
             },
             {
                 effectId: 0,
                 name: 'foxRushSkillDamage',
                 effectKey: 'addSkillDamagePct',
-                value: this._zoneSkillDamagePercent,
-                duration: this._zoneDurationSeconds - this._zoneElapsedSeconds,
+                value: this.configZoneSkillDamagePercent,
+                duration: this.configZoneDurationSeconds - this._zoneElapsedSeconds,
             },
         ];
         app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, skillSource.casterNode);

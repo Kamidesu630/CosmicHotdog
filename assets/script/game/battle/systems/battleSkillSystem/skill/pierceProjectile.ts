@@ -1,7 +1,6 @@
 import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import {
@@ -55,22 +54,6 @@ export class PierceProjectile extends BaseManualSkillConfig {
     })
     public configFlySpeed: number = 750;
 
-    /** 碰撞宽度 */
-    @property({
-        type: CCFloat,
-        displayName: '碰撞宽度',
-        tooltip: '贯穿矩形命中的宽度',
-    })
-    public configHitWidth: number = 100;
-
-    /** 碰撞长度 */
-    @property({
-        type: CCFloat,
-        displayName: '碰撞长度',
-        tooltip: '贯穿矩形命中的长度',
-    })
-    public configHitLength: number = 600;
-
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
 
@@ -86,8 +69,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
         this.configCooldownByLevel = [7];
         this.configDamageByLevel = [100];
         this.configIndicatorShape = 'rect' as never;
-        this.configIndicatorRectLength = this.configHitLength;
-        this.configIndicatorRectWidth = this.configHitWidth;
+        this.configIndicatorRectLength = this.configFlyDistance;
+        this.configIndicatorRectWidth = this.configProjectileBasePixelDiameter;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
@@ -107,9 +90,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
             hitEffectPrefab: this.configHitEffectPrefab,
             flyDistance: this.configFlyDistance,
             flySpeed: this.configFlySpeed,
-            hitKey: 'rect',
-            hitWidth: this.configHitWidth,
-            hitLength: this.configHitLength,
+            hitKey: 'segment',
+            hitRadius: this.configProjectileBasePixelDiameter * 0.5,
         };
     }
 
@@ -148,8 +130,6 @@ export class PierceProjectile extends BaseManualSkillConfig {
         if (casterRuntime === null) {
             throw new Error(`[PierceProjectile] 穿透投射物施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
-        /** 当前属性脚本 */
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
@@ -167,10 +147,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.flySpeed = this.configFlySpeed;
         bulletScript.flyDistance = this.configFlyDistance;
-        bulletScript.hitRadius = 20;
+        bulletScript.hitRadius = this.configProjectileBasePixelDiameter * 0.5;
         bulletScript.damageRange = 0;
-        bulletScript.skillHitLength = this.buildHitLength(skillSource, attributeStats);
-        bulletScript.skillHitWidth = this.buildHitWidth(skillSource, attributeStats);
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource);
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
@@ -216,42 +194,6 @@ export class PierceProjectile extends BaseManualSkillConfig {
             casterNode: skillSource.casterNode,
         };
         return effectContext;
-    }
-
-    /** 构建最终矩形命中长度 */
-    private buildHitLength(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-
-        const hitLength = this.configHitLength;
-        if (hitLength <= 0) {
-            throw new Error(`[PierceProjectile] 碰撞长度必须大于0: hitLength=${hitLength}`);
-        }
-        return attributeStats.buildSkillRangeValue(hitLength, this.buildAttributeSkillPreview());
-    }
-
-    /** 构建最终矩形命中宽度 */
-    private buildHitWidth(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-
-        const hitWidth = this.configHitWidth;
-        if (hitWidth <= 0) {
-            throw new Error(`[PierceProjectile] 碰撞宽度必须大于0: hitWidth=${hitWidth}`);
-        }
-        return attributeStats.buildSkillRangeValue(hitWidth, this.buildAttributeSkillPreview());
-    }
-
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-        };
-    }
-
-    /** 获取支持战斗属性计算的数值脚本 */
-    private getAttributeStats(stats: unknown, skillId: number) {
-        if (!(stats instanceof BattleAttributeStats)) {
-            throw new Error(`[PierceProjectile] 技能施法者数值脚本不支持战斗属性计算: skillId=${skillId}`);
-        }
-        return stats as BattleAttributeStats;
     }
 
     /** 确保弹丸对象池已注册 */

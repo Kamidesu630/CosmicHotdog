@@ -19,9 +19,6 @@ export class PiercingBullet extends bulletBase {
     /** 弹丸本帧位移缓存 */
     private _movement: Vec3 = new Vec3();
 
-    /** 弹丸本次累计命中扫描长度 */
-    private _frameHitLength: number = 0;
-
     /** 上次命中检测世界坐标缓存 */
     private _lastHitCheckWorldPosition: Vec3 = new Vec3();
 
@@ -52,12 +49,6 @@ export class PiercingBullet extends bulletBase {
     /** 线段扫描目标缩放复用缓存 */
     private _segmentTargetScale: Vec3 = new Vec3();
 
-    /** 是否启用技能 rect 命中扫描 */
-    private _useSkillRectHit: boolean = false;
-
-    /** 技能 rect 命中宽度 */
-    private _skillHitWidth: number = 0;
-
     /** 弹丸所属阵营 */
     public campId: number = 0;
 
@@ -73,15 +64,12 @@ export class PiercingBullet extends bulletBase {
 
     public addListener() {
         this._travelDistance = 0;
-        this._frameHitLength = 0;
         this._isFlying = false;
         this._isEnding = false;
         this._isWaitingFinishCheck = false;
         this._hitUnitIdSet.clear();
         this._segmentHitRuntimeList.length = 0;
         this._nearbyRuntimeList.length = 0;
-        this._useSkillRectHit = false;
-        this._skillHitWidth = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
@@ -108,7 +96,6 @@ export class PiercingBullet extends bulletBase {
         this._direction.set(direction);
         this._direction.normalize();
         this._travelDistance = 0;
-        this._frameHitLength = 0;
         this._isEnding = false;
         this._isFlying = true;
         this._isWaitingFinishCheck = false;
@@ -117,7 +104,6 @@ export class PiercingBullet extends bulletBase {
         this.node.getWorldPosition(this._worldPosition);
         this._previousWorldPosition.set(this._worldPosition);
         this._lastHitCheckWorldPosition.set(this._worldPosition);
-        this._applySkillHitProfileIfNeeded();
         this.registerProjectileFrameTask(this);
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
@@ -155,7 +141,6 @@ export class PiercingBullet extends bulletBase {
         }
 
         this._previousWorldPosition.set(this._lastHitCheckWorldPosition);
-        this._frameHitLength = Vec3.distance(this._lastHitCheckWorldPosition, this._worldPosition);
         this._checkHit();
         this._lastHitCheckWorldPosition.set(this._worldPosition);
         if (this._isWaitingFinishCheck && !this._isEnding) {
@@ -167,13 +152,11 @@ export class PiercingBullet extends bulletBase {
     private _move(dt: number) {
         const remainDistance = this.flyDistance - this._travelDistance;
         if (remainDistance <= 0) {
-            this._frameHitLength = 0;
             return;
         }
 
         const moveDistance = Math.min(this.flySpeed * dt, remainDistance);
         this._travelDistance += moveDistance;
-        this._frameHitLength = moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
         this._movement.set(
@@ -187,11 +170,6 @@ export class PiercingBullet extends bulletBase {
 
     /** 检查本帧穿透命中的全部敌方单位 */
     private _checkHit() {
-        if (this._useSkillRectHit) {
-            this._checkSkillRectHit();
-            return;
-        }
-
         const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInBulletSegment(
             this._previousWorldPosition,
             this._worldPosition,
@@ -213,30 +191,6 @@ export class PiercingBullet extends bulletBase {
         }
     }
 
-    /** 按技能 rect 命中配置扫描沿途目标 */
-    private _checkSkillRectHit() {
-        if (this._frameHitLength <= 0) {
-            return;
-        }
-
-        const hitRuntimeList = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(
-            this._previousWorldPosition,
-            this.campId,
-            this._direction,
-            this._frameHitLength,
-            this._skillHitWidth,
-        );
-
-        for (let i = 0; i < hitRuntimeList.length; i++) {
-            const runtime = hitRuntimeList[i];
-            if (this._hitUnitIdSet.has(runtime.unitId)) {
-                continue;
-            }
-            this._hitUnitIdSet.add(runtime.unitId);
-            this.applyDamageToRuntime(runtime);
-        }
-    }
-
     /** 到达终点后播放爆炸并回收 */
     private _finishAtEndPoint() {
         this._isEnding = true;
@@ -246,32 +200,15 @@ export class PiercingBullet extends bulletBase {
         this._recycle();
     }
 
-    /** 根据技能命中配置决定是否启用 rect 扫描 */
-    private _applySkillHitProfileIfNeeded() {
-        if (this.skillHitLength <= 0) {
-            return;
-        }
-        if (this.skillHitWidth <= 0) {
-            throw new Error(`[PiercingBullet] rect 命中宽度必须大于0: length=${this.skillHitLength}, width=${this.skillHitWidth}`);
-        }
-
-        this._useSkillRectHit = true;
-        this.flyDistance = Math.min(this.flyDistance, this.skillHitLength);
-        this._skillHitWidth = this.skillHitWidth;
-    }
-
     /** 回收当前弹丸 */
     private _recycle() {
         this._isEnding = true;
         this._isFlying = false;
         this._isWaitingFinishCheck = false;
         this._travelDistance = 0;
-        this._frameHitLength = 0;
         this._hitUnitIdSet.clear();
         this._segmentHitRuntimeList.length = 0;
         this._nearbyRuntimeList.length = 0;
-        this._useSkillRectHit = false;
-        this._skillHitWidth = 0;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;

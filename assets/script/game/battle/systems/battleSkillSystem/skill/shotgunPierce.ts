@@ -262,8 +262,6 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.damageRange = 0;
-        bulletScript.skillHitLength = 0;
-        bulletScript.skillHitWidth = 0;
         bulletScript.skillHitRadius = 0;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
         bulletScript.hitEffectScale = this.buildExplosionEffectScale(finalHitRadius);

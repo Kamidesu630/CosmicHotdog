@@ -389,8 +389,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         bulletScript.snakeWaveCount = this.buildSnakeWaveCount(this.configSnakeWaveCount);
         bulletScript.arriveThreshold = this.buildArriveThreshold(this.configArriveThreshold);
         bulletScript.rotateByTangent = true;
-        bulletScript.skillHitLength = 0;
-        bulletScript.skillHitWidth = 0;
         bulletScript.skillHitRadius = 0;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = effectList;

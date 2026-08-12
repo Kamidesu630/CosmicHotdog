@@ -368,8 +368,6 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
         bulletScript.damageRange = 0;
-        bulletScript.skillHitLength = 0;
-        bulletScript.skillHitWidth = 0;
         bulletScript.skillHitRadius = 0;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
         bulletScript.hitEffectScale = 1;

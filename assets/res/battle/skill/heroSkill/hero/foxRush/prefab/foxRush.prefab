@@ -122,7 +122,7 @@
     "configNeedManualAim": true,
     "configIndicatorShape": "rect",
     "configIndicatorRectLength": 500,
-    "configIndicatorRectWidth": 125,
+    "configIndicatorRectWidth": 100,
     "configIndicatorCircleRadius": 100,
     "configProjectilePrefab": {
       "__uuid__": "6c0a5dc5-ecbd-4d6e-80d5-4ac8470542b6",
@@ -134,12 +134,13 @@
     },
     "configFlyDistance": 500,
     "configFlySpeed": 750,
-    "configHitWidth": 125,
-    "configHitLength": 600,
     "configZoneEffectPrefab": {
       "__uuid__": "6eab1cb8-643a-4444-ba17-5474a82f11d6",
       "__expectedType__": "cc.Prefab"
     },
+    "configZoneDurationSeconds": 6,
+    "configZoneSkillCooldownPercent": 20,
+    "configZoneSkillDamagePercent": 20,
     "_id": ""
   },
   {
