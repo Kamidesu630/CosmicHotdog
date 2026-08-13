@@ -248,7 +248,6 @@ export class FoxRush extends PierceProjectile {
         zoneEffectNode.angle = Math.atan2(this._zoneDirection.y, this._zoneDirection.x) * 180 / Math.PI;
         zoneEffectNode.setScale(1, 1, 1);
         this.resizeZoneEffectImage(zoneEffectNode.getChildByName('img_1'));
-        this.resizeZoneEffectImage(zoneEffectNode.getChildByName('img_2'));
         this.playZoneEffectAnimation(zoneEffectNode);
         this._zoneEffectNode = zoneEffectNode;
     }
