@@ -269,7 +269,6 @@ export class FoxRush extends PierceProjectile {
             return;
         }
         this.resizeZoneEffectImage(this._zoneEffectNode.getChildByName('img_1'));
-        this.resizeZoneEffectImage(this._zoneEffectNode.getChildByName('img_2'));
     }
 
     /** 播放区域特效根节点默认动画 */
