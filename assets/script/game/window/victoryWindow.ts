@@ -4,6 +4,11 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 const { ccclass } = _decorator;
 
+interface MapDataRow {
+    /** 地图稳定键 */
+    mapKey: string;
+}
+
 @ccclass('victoryWindow')
 export class VictoryWindow extends BaseWindow {
     /**缓存金币文本组件*/
@@ -20,19 +25,66 @@ export class VictoryWindow extends BaseWindow {
     public initUI(data?: any) {
         super.initUI();
         this.addListener();
+        this.refreshNextLevelButtonState();
         this.updateTime(app.commonModel.battleElapsedSecond);
     }
 
     public addListener() {
-        // this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.nextLevel);
+        this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.nextLevel);
         // this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
-        this.bindClickEvent(this.views['home'].getChildByName('btn'), this.onClickHome);
+        this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
         // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         // this.updateGold();
     }
 
     /** 触发下一关关卡 */
     private nextLevel() {
+        /** 可直接进入的下一关编号 */
+        const nextMapId = this.getPlayableNextMapId();
+        if (nextMapId === null) {
+            this.views['btn_1'].active = false;
+            return;
+        }
+
+        app.combatData.mapId = nextMapId;
+        this.closeSelf();
+        app.notification.emit(AppEventType.GAME_RESTART_EVENT);
+    }
+
+    /** 刷新下一关按钮显示状态 */
+    private refreshNextLevelButtonState() {
+        this.views['btn_1'].active = this.getPlayableNextMapId() !== null;
+    }
+
+    /** 获取已结算且可进入的下一关编号 */
+    private getPlayableNextMapId() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图编号 */
+        const currentMapId = app.combatData.mapId;
+        /** 当前地图配置 */
+        const currentMapData = mapDataTable[String(currentMapId)];
+        /** 同地图编号列表 */
+        const sameMapIdList = Object.keys(mapDataTable)
+            .map((mapIdKey) => Number(mapIdKey))
+            .filter((mapId) => mapDataTable[String(mapId)].mapKey === currentMapData.mapKey)
+            .sort((leftMapId, rightMapId) => leftMapId - rightMapId);
+
+        for (let i = 0; i < sameMapIdList.length; i++) {
+            /** 当前候选地图编号 */
+            const candidateMapId = sameMapIdList[i];
+            if (candidateMapId <= currentMapId) {
+                continue;
+            }
+            /** 当前地图最高已解锁难度 */
+            const highestUnlockedLevel = app.userModel.getMapHighestUnlockedLevel(currentMapData.mapKey);
+            if (candidateMapId <= highestUnlockedLevel) {
+                return candidateMapId;
+            }
+            return null;
+        }
+
+        return null;
     }
 
     /** 双倍奖励 */
