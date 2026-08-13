@@ -1,4 +1,4 @@
-import { _decorator, Animation } from 'cc';
+import { _decorator, Animation, instantiate, isValid, Prefab } from 'cc';
 import { BaseWindow, BOTTOM_WINDOW_SHOW_DURATION } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -11,18 +11,42 @@ export class VictoryAnimWindow extends BaseWindow {
     private _victoryAnimDuration: number = 3.33;
     /** 是否已经触发过胜利结算 */
     private _hasTriggeredVictoryWindow: boolean = false;
+    /** 角色大立绘加载序号 */
+    private _heroBigSpineLoadVersion: number = 0;
 
     constructor() {
         super();
+        this.views['hero'] = null;
     }
 
     public initUI(data?: any) {
         super.initUI();
         this.addListener();
+        this.loadHeroBigSpine();
     }
 
     public addListener() {
         this.playInAnimation();
+    }
+
+    /** 加载当前出战英雄的大立绘 */
+    private async loadHeroBigSpine() {
+        /** 本次大立绘加载序号 */
+        const loadVersion = ++this._heroBigSpineLoadVersion;
+        await app.heroRuntimeData.ensureInitialized();
+        /** 当前出战英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId);
+        /** 角色大立绘预制体 */
+        const heroBigSpinePrefab = await app.loadResMgr.loadAsset<Prefab>(
+            heroRuntime.bigSpinePath,
+            Prefab,
+            heroRuntime.bundle,
+        );
+        if (loadVersion !== this._heroBigSpineLoadVersion || !isValid(this.node, true)) {
+            return;
+        }
+        this.views['hero'].destroyAllChildren();
+        this.views['hero'].addChild(instantiate(heroBigSpinePrefab));
     }
 
     /**播放入场动画*/
