@@ -57,6 +57,7 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroBigSpine, this);
         this.updateGold();
         this.refreshContinueButton();
+        app.audioMgr.playStartAudio();
     }
 
     /** 加载当前出战角色的大立绘 */

@@ -259,16 +259,11 @@ export class PrimaryBullet extends bulletBase {
         });
     }
 
-    /** 根据技能命中配置修正技能弹丸有效射程 */
+    /** 根据技能圆形命中配置修正技能弹丸范围伤害 */
     private _applySkillHitProfileIfNeeded() {
         if (this.skillHitRadius > 0) {
             this.damageRange = this.skillHitRadius;
-            return;
         }
-        if (this.skillHitLength <= 0) {
-            return;
-        }
-        this.flyDistance = Math.min(this.flyDistance, this.skillHitLength);
     }
 
     /** 回收当前弹丸 */

@@ -2925,9 +2925,15 @@
       "__id__": 84
     },
     "bgmClip": null,
-    "startBgmClip": null,
+    "startBgmClip": {
+      "__uuid__": "8d4e6f1d-1922-4119-8189-2d9185dfd17b",
+      "__expectedType__": "cc.AudioClip"
+    },
     "battleBgmClip": null,
-    "clickClip": null,
+    "clickClip": {
+      "__uuid__": "fa041e3d-7e30-4c3f-8cca-f2307dde814e",
+      "__expectedType__": "cc.AudioClip"
+    },
     "_id": "aa/X+ZUU9OIYhLsp8z507a"
   },
   {

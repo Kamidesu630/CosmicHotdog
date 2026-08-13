@@ -149,8 +149,6 @@ export class UnitRangedAttack extends UnitAttackBase {
         bulletScript.flyDistance = this._bulletData.flyDistance;
         bulletScript.hitRadius = this._bulletData.hitRadius;
         bulletScript.skillHitRadius = 0;
-        bulletScript.skillHitLength = 0;
-        bulletScript.skillHitWidth = 0;
         bulletScript.casterNode = this.node;
 
         if (this._bulletData.damageRang > 0) {
