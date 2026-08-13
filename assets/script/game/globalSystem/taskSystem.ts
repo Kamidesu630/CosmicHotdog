@@ -488,13 +488,14 @@ export class TaskSystem {
         return taskTarget === currentTarget;
     }
 
-    /**排序任务显示列表，未完成在前，已完成在后*/
+    /**排序任务显示列表，待领取置顶、进行中居中、已领取置底*/
     private sortTaskDisplayData(left: TaskDisplayData, right: TaskDisplayData) {
-        if (left.isFinished !== right.isFinished) {
-            if (left.isFinished) {
-                return 1;
-            }
-            return -1;
+        /** 左侧任务排序优先级 */
+        const leftPriority = left.isClaimable ? 0 : left.isFinished ? 2 : 1;
+        /** 右侧任务排序优先级 */
+        const rightPriority = right.isClaimable ? 0 : right.isFinished ? 2 : 1;
+        if (leftPriority !== rightPriority) {
+            return leftPriority - rightPriority;
         }
         if (left.taskId !== right.taskId) {
             return left.taskId - right.taskId;
