@@ -87,7 +87,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 5.943,
-      "y": 19.15,
+      "y": 0.849,
       "z": 0
     },
     "_lrot": {
@@ -270,7 +270,6 @@
       "__id__": 0
     },
     "fileId": "3e3w5ZuC1E4a4X4wCB6J/H",
-    "instance": null,
     "targetOverrides": null
   }
 ]
