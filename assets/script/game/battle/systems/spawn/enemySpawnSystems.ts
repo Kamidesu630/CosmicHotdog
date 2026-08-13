@@ -358,6 +358,8 @@ export class EnemySpawnSystems extends BaseWindow {
             this.activeWaveStateList.push(activeWaveState);
             this.nextWaveIndex += 1;
             app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
+            // 波次开始时写入重开点，闪退后从当前波重新开始
+            app.battleSaveSystem.saveCurrentBattle();
             if (waveRuntime.bossWave) {
                 return;
             }

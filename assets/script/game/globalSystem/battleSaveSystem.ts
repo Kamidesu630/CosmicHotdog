@@ -38,6 +38,10 @@ export interface BattleSaveSnapshot {
     wave: number;
     /** 是否重开 Boss 波 */
     isBossWave: boolean;
+    /** 局内累计战斗时间 */
+    battleElapsedSeconds: number;
+    /** 局内剩余倒计时 */
+    battleRemainTime: number;
     /** 英雄当前生命值 */
     heroHp: number;
     /** 英雄当前等级 */
@@ -59,7 +63,7 @@ export class BattleSaveSystem {
     /** 存档缓存键 */
     private readonly _cacheKey: string = 'battle_save';
     /** 当前支持的存档结构版本 */
-    private readonly _saveVersion: number = 2;
+    private readonly _saveVersion: number = 3;
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
     /** 本次进入战斗待恢复的存档 */
@@ -107,6 +111,8 @@ export class BattleSaveSystem {
             heroId: app.userModel.useHeroId,
             wave: waveProgress.wave,
             isBossWave: waveProgress.isBossWave,
+            battleElapsedSeconds: app.combatData.battleTimeSystem.elapsedSeconds,
+            battleRemainTime: app.combatData.battleRemainTime,
             heroHp: heroStats.currentHp,
             heroLevel: heroStats.currentLevel,
             heroExperience: heroStats.currentExperience,
@@ -166,6 +172,8 @@ export class BattleSaveSystem {
         }
         try {
             this.restoreHeroBuild(snapshot);
+            app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
+            app.combatData.battleRemainTime = snapshot.battleRemainTime;
             await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave);
             this._pendingSnapshot = null;
         }
@@ -204,6 +212,12 @@ export class BattleSaveSystem {
         }
         if (!Number.isInteger(snapshot.mapId) || !Number.isInteger(snapshot.heroId)) {
             throw new Error('[BattleSaveSystem] 地图或英雄编号非法');
+        }
+        if (!Number.isFinite(snapshot.battleElapsedSeconds) || snapshot.battleElapsedSeconds < 0) {
+            throw new Error(`[BattleSaveSystem] 局内累计战斗时间非法: battleElapsedSeconds=${snapshot.battleElapsedSeconds}`);
+        }
+        if (!Number.isFinite(snapshot.battleRemainTime) || snapshot.battleRemainTime < 0) {
+            throw new Error(`[BattleSaveSystem] 局内剩余倒计时非法: battleRemainTime=${snapshot.battleRemainTime}`);
         }
         if (!Number.isFinite(snapshot.heroHp) || snapshot.heroHp <= 0) {
             throw new Error(`[BattleSaveSystem] 英雄生命值非法: heroHp=${snapshot.heroHp}`);

@@ -136,7 +136,7 @@ export class SettingWindow extends BaseWindow {
 
     /** 点击返回启动界面 */
     private onClickHome() {
-        app.battleSaveSystem.saveCurrentBattle();
+        app.battleSaveSystem.clearSave();
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
@@ -157,5 +157,12 @@ export class SettingWindow extends BaseWindow {
             btn.getChildByName('close').active = true;
             btn.getChildByName('open').active = false;
         }
+    }
+
+    /** 保存游戏并退出 */
+    public saveAndExit() {
+        app.battleSaveSystem.saveCurrentBattle();
+        this.closeSelf();
+        app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 }

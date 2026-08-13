@@ -22,6 +22,14 @@ export class BattleTimeSystem {
         this._isRunning = false;
     }
 
+    /** 恢复局内累计时间 */
+    public restoreElapsedSeconds(elapsedSeconds: number) {
+        this._elapsedSeconds = elapsedSeconds;
+        this._lastTimeMs = Date.now();
+        this._deltaSeconds = 0;
+        this._isRunning = false;
+    }
+
     /** 推进局内时间 */
     public update() {
         const currentTimeMs = Date.now();

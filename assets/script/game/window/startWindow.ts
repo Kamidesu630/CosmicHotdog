@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Prefab } from 'cc';
+import { _decorator, instantiate, isValid, Label, Prefab, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -18,6 +18,9 @@ export class StartWindow extends BaseWindow {
     /** 独立窗口是否正在创建 */
     private _isIndependentWindowOpening: boolean = false;
 
+    /** 开始按钮是否正在处理 */
+    private _isStartButtonOpening: boolean = false;
+
     /** 角色大立绘刷新序号 */
     private _heroBigSpineRefreshVersion: number = 0;
 
@@ -25,7 +28,6 @@ export class StartWindow extends BaseWindow {
         super();
         this.views["setting"] = null;
         this.views["startBtn"] = null;
-        this.views['continue'] = null;
         this.views['gold'] = null;
 
         this.views['task'] = null;
@@ -47,7 +49,6 @@ export class StartWindow extends BaseWindow {
     public addListener(data?:any){
         this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
-        this.bindClickEvent(this.views['continue'], this.continueGame, true);
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
@@ -56,7 +57,7 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroBigSpine, this);
         this.updateGold();
-        this.refreshContinueButton();
+        this.refreshStartButton();
         app.audioMgr.playStartAudio();
     }
 
@@ -80,34 +81,54 @@ export class StartWindow extends BaseWindow {
         this.views['main'].addChild(instantiate(heroBigSpinePrefab));
     }
 
-    // 开启常规局内游戏窗口
-    public openSceleMap(){
+    /** 点击开始游戏 */
+    public async openSceleMap() {
+        if (!this.consumeOpenActionClick('startBtn')) {
+            return;
+        }
+        if (this._isStartButtonOpening) {
+            return;
+        }
         if (app.combatData.isBattleFlowActive) {
             return;
         }
-        this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
+        this._isStartButtonOpening = true;
+        try {
+            const hasUsableSave = await app.battleSaveSystem.hasUsableSave();
+            if (hasUsableSave) {
+                await app.battleSaveSystem.prepareResume();
+                app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+                return;
+            }
+            this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
+        }
+        finally {
+            this._isStartButtonOpening = false;
+        }
     }
 
-    /** 刷新继续游戏按钮显示状态 */
-    private async refreshContinueButton() {
-        this.views['continue'].active = false;
+    /** 刷新开始按钮的存档状态 */
+    private async refreshStartButton() {
         const hasUsableSave = await app.battleSaveSystem.hasUsableSave();
         if (!this.isValid) {
             return;
         }
-        this.views['continue'].active = hasUsableSave;
-    }
-
-    /** 按局内存档继续游戏 */
-    private async continueGame() {
-        if (!this.consumeOpenActionClick('continue')) {
+        /** 开始按钮背景图片路径 */
+        const startButtonImagePath = hasUsableSave
+            ? 'img/img_start_jxzd/spriteFrame'
+            : 'img/img_start_startGame/spriteFrame';
+        /** 开始按钮背景图片 */
+        const startButtonSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            startButtonImagePath,
+            SpriteFrame,
+            'startWindow',
+        );
+        if (!this.isValid) {
             return;
         }
-        if (app.combatData.isBattleFlowActive) {
-            return;
-        }
-        await app.battleSaveSystem.prepareResume();
-        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+        /** 开始按钮背景组件 */
+        const startButtonBackground = this.views['startBtn'].getChildByName('bg').getComponent(Sprite);
+        startButtonBackground.spriteFrame = startButtonSpriteFrame;
     }
 
     // 点击设置
