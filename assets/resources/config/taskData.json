@@ -133,7 +133,7 @@
     "bundle": "common",
     "icon": "icon_common_task_4",
     "eventKey": "heroLevel",
-    "target": "hero_1",
+    "target": "hero_2",
     "value": 20,
     "rewardKey": "unlockShopUpgrade",
     "rewardValue": 9,
@@ -291,6 +291,20 @@
     "value": 4,
     "rewardKey": "addAttributeSlot",
     "rewardValue": 1,
+    "isSingleRun": true
+  },
+  "23": {
+    "taskId": 23,
+    "stageId": 1,
+    "title": "成长任务",
+    "desc": "通关难度5",
+    "bundle": "common",
+    "icon": "icon_common_task_1",
+    "eventKey": "clearStage",
+    "target": 5,
+    "value": 1,
+    "rewardKey": "unlockHero",
+    "rewardValue": 2,
     "isSingleRun": true
   }
 }

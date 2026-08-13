@@ -54,6 +54,9 @@ export class HeroWindow extends BaseWindow {
     /** 可出战按钮节点 */
     private _normalButtonNode: Node = null;
 
+    /** 可出战按钮文本 */
+    private _normalButtonLabel: Label = null;
+
     /** 当前出战状态节点 */
     private _disableButtonNode: Node = null;
 
@@ -119,6 +122,7 @@ export class HeroWindow extends BaseWindow {
         this._skillLayoutNode = this.views['skillLayout'];
         this._actionButtonNode = this.views['appearance'];
         this._normalButtonNode = this._actionButtonNode.getChildByName('normal');
+        this._normalButtonLabel = this._normalButtonNode.getChildByName('img').getChildByName('txt').getComponent(Label);
         this._disableButtonNode = this._actionButtonNode.getChildByName('disable');
     }
 
@@ -335,31 +339,25 @@ export class HeroWindow extends BaseWindow {
             heroHeadNode.getChildByName('scele').active = heroId === this._selectedHeroId;
             heroHeadNode.getChildByName('stats').active = heroId === app.userModel.useHeroId;
         }
-        this._normalButtonNode.active = this._selectedHeroId !== app.userModel.useHeroId;
-        this._disableButtonNode.active = this._selectedHeroId === app.userModel.useHeroId;
+        /** 当前浏览英雄是否已解锁 */
+        const isSelectedHeroUnlocked = app.heroDataSystem.isHeroUnlocked(this._selectedHeroId);
+        /** 当前浏览英雄是否正在出战 */
+        const isSelectedHeroUsing = this._selectedHeroId === app.userModel.useHeroId;
+        this._normalButtonNode.active = !isSelectedHeroUsing;
+        this._normalButtonLabel.string = isSelectedHeroUnlocked ? '出战' : '未解锁';
+        this._disableButtonNode.active = isSelectedHeroUsing;
     }
 
     /** 点击出战按钮 */
     private onClickUseHero() {
-        // 角色解锁功能暂未启用，后续接入时恢复此判断。
-        // if (!this.isHeroUnlocked(this._selectedHeroId)) {
-        //     return;
-        // }
-        app.userModel.useHeroId = this._selectedHeroId;
-    }
-
-    /** 判断指定英雄是否已解锁 */
-    private isHeroUnlocked(heroId: number) {
-        /** 玩家英雄数据列表 */
-        const heroList = app.userModel.heroList;
-        for (let i = 0; i < heroList.length; i++) {
-            /** 当前玩家英雄数据 */
-            const heroData = heroList[i];
-            if (heroData.heroId === heroId) {
-                return heroData.unlocked;
-            }
+        if (!app.heroDataSystem.isHeroUnlocked(this._selectedHeroId)) {
+            app.uiMgr.showTopWindow(
+                AppEventType.GAME_TIPS_WINDOW,
+                app.taskSystem.getHeroUnlockRequirement(this._selectedHeroId),
+            );
+            return;
         }
-        return false;
+        app.userModel.useHeroId = this._selectedHeroId;
     }
 
     /** 判断头像资源刷新是否仍有效 */

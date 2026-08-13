@@ -44,6 +44,8 @@ interface HeroRow {
     baseAttackAnim: number;
     /** 是否启用动画剪辑驱动 */
     animation?: boolean;
+    /** 是否默认解锁 */
+    defaultUnlocked: boolean;
     /** 使用技能编号列表 */
     useSkill?: number[];
     /** 初始武器词条编号列表 */
@@ -128,6 +130,8 @@ export interface HeroRuntime {
     baseAttackAnim: number;
     /** 是否启用动画剪辑驱动 */
     useFrameAnimation: boolean;
+    /** 是否默认解锁 */
+    defaultUnlocked: boolean;
 }
 
 export class HeroRuntimeData {
@@ -369,6 +373,7 @@ export class HeroRuntimeData {
                 armor: Number(heroRow.armor),
                 baseAttackAnim: Number(heroRow.baseAttackAnim),
                 useFrameAnimation: heroRow.animation === true,
+                defaultUnlocked: this.readRequiredBooleanField(heroRow, 'defaultUnlocked', 'heroData', heroRowKey),
                 useSkillList: this.readUseSkillIdList(heroRow, 'heroData', heroRowKey),
                 initWeaponEntryIdList: this.readInitWeaponEntryIdList(heroRow, 'heroData', heroRowKey),
                 pickupRadius: Number(heroRow.pickupRadius),
@@ -514,6 +519,33 @@ export class HeroRuntimeData {
                 continue;
             }
             return this.parseRequiredNumber(rowRecord[fieldKey], tableName, rowKey, false, fieldName);
+        }
+        throw new Error(`[HeroRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+    }
+
+    /** 读取必填布尔字段 */
+    private readRequiredBooleanField(
+        row: object,
+        fieldName: string,
+        tableName: string,
+        rowKey: string,
+    ) {
+        /** 行数据键值对象 */
+        const rowRecord = row as { [key: string]: unknown };
+        /** 字段键列表 */
+        const fieldKeyList = Object.keys(rowRecord);
+        for (let i = 0; i < fieldKeyList.length; i++) {
+            /** 当前字段键 */
+            const fieldKey = fieldKeyList[i];
+            if (fieldKey.trim() !== fieldName) {
+                continue;
+            }
+            /** 原始字段值 */
+            const rawValue = rowRecord[fieldKey];
+            if (typeof rawValue !== 'boolean') {
+                throw new Error(`[HeroRuntimeData] 配置字段不是布尔值: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+            }
+            return rawValue;
         }
         throw new Error(`[HeroRuntimeData] 配置缺少字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
     }

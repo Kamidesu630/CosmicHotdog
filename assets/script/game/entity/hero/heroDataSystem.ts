@@ -1,13 +1,18 @@
 import app from "../../../app";
 import { buildShopUpgradeConfigList } from "../../../cfg/shopUpgradeConfig";
+import { HeroRuntimeData } from "../../../cfg/heroRuntimeData";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
 
 export class HeroDataSystem {
     /**玩家结果数据模型*/
     private _userModel: UserModel;
 
-    constructor(userModel: UserModel) {
+    /**英雄运行时配置*/
+    private _heroRuntimeData: HeroRuntimeData;
+
+    constructor(userModel: UserModel, heroRuntimeData: HeroRuntimeData) {
         this._userModel = userModel;
+        this._heroRuntimeData = heroRuntimeData;
     }
 
     /**获取指定英雄局外养成数据*/
@@ -28,7 +33,7 @@ export class HeroDataSystem {
         /**新建的默认英雄局外数据*/
         const newHeroData: PlayerHeroData = {
             heroId: safeHeroId,
-            unlocked: safeHeroId === 1,
+            unlocked: this._heroRuntimeData.getHeroRuntime(safeHeroId).defaultUnlocked,
             outGameLevel: 0,
             attributeUpgradeList: [],
         };
@@ -40,6 +45,34 @@ export class HeroDataSystem {
     /**获取当前使用英雄局外养成数据*/
     public getCurrentHeroData() {
         return this.getHeroData(this._userModel.useHeroId);
+    }
+
+    /** 判断指定英雄是否已解锁 */
+    public isHeroUnlocked(heroId: number) {
+        /** 目标英雄编号 */
+        const safeHeroId = heroId | 0;
+        /** 当前英雄局外数据列表 */
+        const heroList = this._userModel.heroList;
+        for (let i = 0; i < heroList.length; i++) {
+            /** 当前英雄局外数据 */
+            const heroData = heroList[i];
+            if (heroData.heroId !== safeHeroId) {
+                continue;
+            }
+            return heroData.unlocked;
+        }
+        return this._heroRuntimeData.getHeroRuntime(safeHeroId).defaultUnlocked;
+    }
+
+    /** 解锁指定英雄 */
+    public unlockHero(heroId: number) {
+        /** 目标英雄局外数据 */
+        const heroData = this.getHeroData(heroId);
+        if (heroData.unlocked) {
+            return;
+        }
+        heroData.unlocked = true;
+        this._userModel.heroList = this._userModel.heroList;
     }
 
     /**获取指定英雄某个属性的局外购买等级*/

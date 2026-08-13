@@ -120,7 +120,7 @@ class App{
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._battleRuleConfig = new BattleRuleConfig();
         this._taskRuntimeData = new TaskRuntimeData(this._dataConfig);
-        this._heroDataSystem = new HeroDataSystem(this._userModel);
+        this._heroDataSystem = new HeroDataSystem(this._userModel, this._heroRuntimeData);
         this._taskSystem = new TaskSystem(this._taskRuntimeData, this._userModel);
         this._objectPoolManager = new ObjectPoolManager();
 

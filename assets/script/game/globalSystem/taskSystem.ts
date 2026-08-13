@@ -175,6 +175,28 @@ export class TaskSystem {
         return taskDisplayDataList;
     }
 
+    /** 获取指定英雄的任务解锁条件 */
+    public getHeroUnlockRequirement(heroId: number) {
+        this.ensureReady();
+        /** 目标英雄编号 */
+        const targetHeroId = heroId | 0;
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            for (let j = 0; j < taskLineRuntime.stageList.length; j++) {
+                /** 当前任务阶段 */
+                const taskStageRuntime = taskLineRuntime.stageList[j];
+                if (taskStageRuntime.rewardKey !== 'unlockHero' || taskStageRuntime.rewardValue !== targetHeroId) {
+                    continue;
+                }
+                return `解锁条件：${this.buildTaskDesc(taskLineRuntime.desc, taskStageRuntime.value, 0)}`;
+            }
+        }
+        return '暂未配置解锁条件';
+    }
+
     /**领取指定任务当前阶段奖励*/
     public claimTaskReward(taskId: number) {
         this.ensureReady();
@@ -348,6 +370,9 @@ export class TaskSystem {
             case 'unlockShopUpgrade':
                 app.heroDataSystem.unlockAvailableShopUpgrade(safeRewardValue);
                 return;
+            case 'unlockHero':
+                app.heroDataSystem.unlockHero(safeRewardValue);
+                return;
         }
         throw new Error(`[TaskSystem] 未支持的任务奖励类型: rewardKey=${rewardKey}, rewardValue=${safeRewardValue}`);
     }
@@ -376,6 +401,8 @@ export class TaskSystem {
                 return `解锁：${this.getColorAffixName(rewardValue)}`;
             case 'unlockShopUpgrade':
                 return `解锁：局外属性 ${app.heroDataSystem.getShopUpgradeConfig(rewardValue).name}`;
+            case 'unlockHero':
+                return `解锁：角色 ${app.heroRuntimeData.getHeroRuntime(rewardValue).name}`;
         }
         throw new Error(`[TaskSystem] 未支持的奖励文案类型: rewardKey=${rewardKey}, rewardValue=${rewardValue}`);
     }

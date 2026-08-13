@@ -28,7 +28,8 @@
     "bigSpinePath": "hero_1/prefab/bigHero",
     "headPath": "hero_1/img/img_common_head",
     "battlePreviewPath": "hero_1/prefab/heroPreview",
-    "desc": "角色1介绍内容"
+    "desc": "角色1介绍内容",
+    "defaultUnlocked": true
   },
   "2": {
     "key": "hero_2",
@@ -59,6 +60,7 @@
     "bigSpinePath": "hero_2/prefab/bigHero",
     "headPath": "hero_2/img/img_common_head",
     "battlePreviewPath": "hero_2/prefab/heroPreview",
-    "desc": "角色2介绍内容"
+    "desc": "角色2介绍内容",
+    "defaultUnlocked": false
   }
 }
