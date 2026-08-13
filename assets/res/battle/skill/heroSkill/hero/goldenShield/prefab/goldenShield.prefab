@@ -116,8 +116,6 @@
     "configProjectileFlyDuration": 0.5,
     "configNeedManualAim": false,
     "configIndicatorShape": "rect",
-    "configIndicatorRectLength": 200,
-    "configIndicatorRectWidth": 100,
     "configIndicatorCircleRadius": 100,
     "configDamageRadius": 150,
     "configInvincibleDurationSeconds": 1.5,

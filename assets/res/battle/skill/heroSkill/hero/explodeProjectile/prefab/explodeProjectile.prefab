@@ -122,8 +122,6 @@
     "configAutoCastSearchRange": 800,
     "configNeedManualAim": true,
     "configIndicatorShape": "rect",
-    "configIndicatorRectLength": 900,
-    "configIndicatorRectWidth": 100,
     "configIndicatorCircleRadius": 250,
     "configProjectilePrefab": {
       "__uuid__": "1b0fb996-4272-462c-9c70-b8195d17c6a4",

@@ -45,30 +45,6 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
     })
     public configIndicatorShape: BattleManualSkillIndicatorShape = BattleManualSkillIndicatorShape.RECT;
 
-    /** 主动技能矩形瞄准器长度 */
-    @property({
-        type: CCFloat,
-        displayName: '矩形长度',
-        tooltip: '仅在矩形瞄准器下生效，仅用于预览',
-        visible(this: BaseManualSkillConfig) {
-            return this.configNeedManualAim
-                && this.configIndicatorShape === BattleManualSkillIndicatorShape.RECT;
-        },
-    })
-    public configIndicatorRectLength: number = 200;
-
-    /** 主动技能矩形瞄准器宽度 */
-    @property({
-        type: CCFloat,
-        displayName: '矩形宽度',
-        tooltip: '仅在矩形瞄准器下生效，仅用于预览',
-        visible(this: BaseManualSkillConfig) {
-            return this.configNeedManualAim
-                && this.configIndicatorShape === BattleManualSkillIndicatorShape.RECT;
-        },
-    })
-    public configIndicatorRectWidth: number = 100;
-
     /** 主动技能圆形瞄准器半径 */
     @property({
         type: CCFloat,
@@ -90,8 +66,8 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
     public getManualIndicatorSize(skillLevel: number) {
 
         const indicatorSize: BattleManualSkillIndicatorSize = {
-            length: this.configIndicatorRectLength,
-            width: this.configIndicatorRectWidth,
+            length: 0,
+            width: 0,
             radius: this.configIndicatorCircleRadius,
         };
         return indicatorSize;

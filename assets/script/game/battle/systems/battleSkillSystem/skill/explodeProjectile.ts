@@ -107,8 +107,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         this.configCooldownByLevel = [20];
         this.configDamageByLevel = [5000];
         this.configIndicatorShape = 'rect' as never;
-        this.configIndicatorRectLength = this.configFlyDistance;
-        this.configIndicatorRectWidth = this.configTouchHitRadius * 2;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
