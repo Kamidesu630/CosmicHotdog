@@ -114,7 +114,7 @@ export enum AppEventType {
     HERO_PICKUP_ITEM_EVENT = "HERO_PICKUP_ITEM_EVENT",
     /** 敌人死亡 */
     ENEMY_DEAD_EVENT = "ENEMY_DEAD_EVENT",
-    /**玩家生命回复反馈*/
+    /**拾取生命回复道具反馈*/
     HERO_HEAL_EVENT = "HERO_HEAL_EVENT",
     /**刷新属性状态栏*/
     UPDATE_ENTRY_STATUS_EVENT = "UPDATE_ENTRY_STATUS_EVENT",

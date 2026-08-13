@@ -27,10 +27,12 @@ const INVINCIBLE_DAMAGE_BLOCKER_KEY = 'invincible';
 
 /** 英雄回血反馈类型 */
 enum HeroHealFeedbackType {
-    /** 普通回血，显示血条并播放回血特效 */
+    /** 普通回血，仅显示血条 */
     NORMAL = 'normal',
     /** 自然回血，仅更新生命数值与低血量状态 */
     NATURAL = 'natural',
+    /** 拾取生命回复道具，显示血条并播放回复特效 */
+    HEAL_ITEM_PICKUP = 'healItemPickup',
 }
 
 /** 英雄受伤拦截器 */
@@ -554,10 +556,15 @@ export class HeroStats extends BattleAttributeStats {
         }
         /** 本次实际回复生命值 */
         const actualHeal = this.currentHp - previousHp;
-        if (healFeedbackType === HeroHealFeedbackType.NATURAL) {
+        if (healFeedbackType !== HeroHealFeedbackType.HEAL_ITEM_PICKUP) {
             return;
         }
         app.notification.emit(AppEventType.HERO_HEAL_EVENT, actualHeal);
+    }
+
+    /** 拾取生命回复道具时回复生命值 */
+    public healByHealItemPickup(amount: number) {
+        this.heal(amount, HeroHealFeedbackType.HEAL_ITEM_PICKUP);
     }
 
     /** 获取每秒自然生命回复值 */

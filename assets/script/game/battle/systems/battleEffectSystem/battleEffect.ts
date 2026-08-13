@@ -13,6 +13,8 @@ export interface EffectApplyContext {
     casterNode: Node;
     damageValueOverride?: unknown;
     itemExperienceMultiplier?: number;
+    /** 是否由生命回复道具拾取触发 */
+    isHealItemPickup?: boolean;
     /** 对眩晕目标的额外伤害百分比 */
     damageBonusWhenTargetStunnedPct?: number;
 }
@@ -61,13 +63,23 @@ export class BattleEffect {
     }
 
     /** 执行回血效果 */
-    public applyAreaHeal(effectRuntime: EffectRuntime, targetNode: Node) {
+    public applyAreaHeal(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
+        if (context.isHealItemPickup) {
+            this.getHeroStats(targetNode).healByHealItemPickup(effectRuntime.value);
+            return;
+        }
         const attributeStats = this.getAttributeStats(targetNode);
         attributeStats.heal(effectRuntime.value);
     }
 
     /** 执行按最大生命百分比回血效果 */
-    public applyHealPercent(effectRuntime: EffectRuntime, targetNode: Node) {
+    public applyHealPercent(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
+        if (context.isHealItemPickup) {
+            const heroStats = this.getHeroStats(targetNode);
+            const healAmount = heroStats.maxHealth * effectRuntime.value / 100;
+            heroStats.healByHealItemPickup(healAmount);
+            return;
+        }
         const attributeStats = this.getAttributeStats(targetNode);
         const healAmount = attributeStats.maxHealth * effectRuntime.value / 100;
         attributeStats.heal(healAmount);

@@ -20,6 +20,8 @@ export interface EffectApplyContext {
     casterNode: Node;
     damageValueOverride?: unknown;
     itemExperienceMultiplier?: number;
+    /** 是否由生命回复道具拾取触发 */
+    isHealItemPickup?: boolean;
     /** 对眩晕目标的额外伤害百分比 */
     damageBonusWhenTargetStunnedPct?: number;
     /** 持续效果唯一来源键 */
@@ -523,10 +525,10 @@ export class BattleEffectSystem extends BaseWindow {
                 this.battleEffect.applyAddExp(effectRuntime, targetNode, context);
                 return;
             case 'addHeal':
-                this.battleEffect.applyAreaHeal(effectRuntime, targetNode);
+                this.battleEffect.applyAreaHeal(effectRuntime, targetNode, context);
                 return;
             case 'addHealPect':
-                this.battleEffect.applyHealPercent(effectRuntime, targetNode);
+                this.battleEffect.applyHealPercent(effectRuntime, targetNode, context);
                 return;
             case 'damage':
                 this.battleEffect.applyDamage(effectRuntime, targetNode, context);

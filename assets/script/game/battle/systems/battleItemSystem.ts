@@ -60,6 +60,7 @@ export class BattleItemSystem extends BaseWindow {
             sourceId: itemRuntime.itemId,
             casterNode: targetNode,
             itemExperienceMultiplier: experienceMultiplier,
+            isHealItemPickup: itemRuntime.itemType === 'heal',
         };
         app.combatData.battleEffectSystem.applyEffectList(itemRuntime.effectList, context, targetNode);
     }
