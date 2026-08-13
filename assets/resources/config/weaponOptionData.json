@@ -135,7 +135,7 @@
       100
     ],
     "skillId": 1006,
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   },
   "1007": {
     "name": "火弓",
@@ -250,6 +250,6 @@
       100
     ],
     "skillId": 1011,
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   }
 }
