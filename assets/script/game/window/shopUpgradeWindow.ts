@@ -1,26 +1,54 @@
-import { _decorator, Button, instantiate, isValid, Label, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, isValid, Label, Layout, Node, RichText, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
+import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 
 const { ccclass } = _decorator;
 
+/** 属性商店项复用节点运行时数据 */
+interface ShopUpgradeItemRuntime {
+    /** 图标精灵 */
+    iconSprite: Sprite;
+    /** 属性说明文本 */
+    descText: RichText;
+    /** 等级文本 */
+    levelText: Label;
+    /** 购买按钮节点 */
+    purchaseButtonNode: Node;
+    /** 购买按钮组件 */
+    purchaseButton: Button;
+    /** 金币文本 */
+    goldText: Label;
+    /** 广告升级节点 */
+    playAdNode: Node;
+    /** 当前绑定的商品配置 */
+    config: ShopUpgradeConfig;
+    /** 图标资源唯一键 */
+    iconKey: string;
+    /** 图标异步加载序号 */
+    iconLoadVersion: number;
+}
+
 @ccclass('shopUpgradeWindow')
 export class ShopUpgradeWindow extends CommonPopupWindow {
-    /**缓存金币文本组件*/
+    /** 缓存金币文本组件 */
     private _goldText: Label = null;
 
-    /**属性商店配置列表*/
+    /** 属性商店配置列表 */
     private _shopUpgradeConfigList: ShopUpgradeConfig[] = [];
 
-    /**属性商店节点列表*/
-    private _attributeBarNodeList: Node[] = [];
+    /** 属性商店项节点运行时数据映射 */
+    private _shopUpgradeItemRuntimeMap: Map<Node, ShopUpgradeItemRuntime> = new Map();
 
-    /**属性商店列表刷新序号*/
-    private _purchaseListRefreshVersion: number = 0;
+    /** 属性商店虚拟列表控制器 */
+    private _shopUpgradeVirtualList: VerticalVirtualList<ShopUpgradeConfig> = null;
 
-    constructor() {
+    /** 可视区域外预加载商品数量 */
+    private _shopUpgradeItemBufferCount: number = 2;
+
+    public constructor() {
         super();
         this.views['windowBg'] = null;
         this.views['gold'] = null;
@@ -29,18 +57,46 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
 
     public initUI(data?: any) {
         super.initUI();
+        this.initializeShopUpgradeVirtualList();
         this.addListener();
-        this.initializePurchaseList();
+        this.refreshPurchaseList();
     }
 
-    public async addListener() {
-        await this.spawnWindowBg('属性');
+    public addListener() {
+        this.addSpawnWindowBg('属性');
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPurchaseList, this);
         this.updateGold();
     }
 
-    /**更新持有金币*/
+    /** 并行加载属性商店弹窗背景 */
+    private async addSpawnWindowBg(title: string) {
+        await this.spawnWindowBg(title, 'prefab/windowBg');
+    }
+
+    /** 初始化属性商店虚拟列表 */
+    private initializeShopUpgradeVirtualList() {
+        const contentNode = this.views['content'];
+        const templateNode = contentNode.getChildByName('stats');
+        const scrollView = contentNode.parent.parent.getComponent(ScrollView);
+        const shopLayout = contentNode.getComponent(Layout);
+        const templateTransform = templateNode.getComponent(UITransform);
+        const itemStepHeight = templateTransform.height + shopLayout.spacingY;
+        shopLayout.enabled = false;
+        this._shopUpgradeVirtualList = this.createVerticalVirtualList<ShopUpgradeConfig>({
+            scrollView: scrollView,
+            contentNode: contentNode,
+            templateNode: templateNode,
+            itemStepHeight: itemStepHeight,
+            paddingTop: shopLayout.paddingTop,
+            itemLocalX: templateNode.position.x,
+            bufferCount: this._shopUpgradeItemBufferCount,
+            initItemNode: this.initializeShopUpgradeItemNode.bind(this),
+            renderItem: this.renderShopUpgradeItem.bind(this),
+        });
+    }
+
+    /** 更新持有金币 */
     public updateGold() {
         if (!this._goldText) {
             this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
@@ -48,115 +104,95 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         this._goldText.string = app.userModel.gold.toString();
     }
 
-    /**初始化购买列表*/
-    private async initializePurchaseList() {
-        /**本次属性商店列表刷新序号*/
-        const refreshVersion = ++this._purchaseListRefreshVersion;
+    /** 刷新属性商店数据 */
+    private refreshPurchaseList() {
         this._shopUpgradeConfigList = this.buildShopUpgradeConfigList();
         if (this._shopUpgradeConfigList.length <= 0) {
             throw new Error('[ShopUpgradeWindow] 当前没有可用的局外属性商店配置');
         }
-        this.clearPurchaseListNode();
-        const templateNode = this.views['content'].getChildByName('stats');
-        this._attributeBarNodeList.push(templateNode);
-        await this.initAttributeBar(templateNode, this._shopUpgradeConfigList[0], refreshVersion);
-        if (!this.isPurchaseListRefreshValid(refreshVersion)) {
+        this._shopUpgradeVirtualList.setDataList(this._shopUpgradeConfigList);
+    }
+
+    /** 缓存商品项节点与组件，并绑定一次购买事件 */
+    private initializeShopUpgradeItemNode(itemNode: Node) {
+        const purchaseButtonNode = itemNode.getChildByName('btn');
+        const shopUpgradeItemRuntime: ShopUpgradeItemRuntime = {
+            iconSprite: itemNode.getChildByName('icon').getComponent(Sprite),
+            descText: itemNode.getChildByName('txt_1').getComponent(RichText),
+            levelText: itemNode.getChildByName('level').getComponent(Label),
+            purchaseButtonNode: purchaseButtonNode,
+            purchaseButton: purchaseButtonNode.getComponent(Button),
+            goldText: purchaseButtonNode.getChildByName('img').getChildByName('txt_1').getComponent(Label),
+            playAdNode: itemNode.getChildByName('playAd'),
+            config: null,
+            iconKey: '',
+            iconLoadVersion: 0,
+        };
+        this._shopUpgradeItemRuntimeMap.set(itemNode, shopUpgradeItemRuntime);
+        purchaseButtonNode.on(Node.EventType.TOUCH_END, () => {
+            this.onClickPurchase(shopUpgradeItemRuntime.config);
+            app.audioMgr.playClickClip();
+        }, this);
+    }
+
+    /** 将商品配置渲染到复用节点 */
+    private renderShopUpgradeItem(itemNode: Node, config: ShopUpgradeConfig, dataIndex: number) {
+        const shopUpgradeItemRuntime = this._shopUpgradeItemRuntimeMap.get(itemNode);
+        if (shopUpgradeItemRuntime === undefined) {
+            throw new Error(`[ShopUpgradeWindow] 未找到属性商店项运行时数据: index=${dataIndex}`);
+        }
+        shopUpgradeItemRuntime.config = config;
+        const currentLevel = app.heroDataSystem.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
+        const isMaxLevel = currentLevel >= config.levelConfigList.length;
+        const displayLevelConfig = getShopUpgradeDisplayLevelConfig(config, currentLevel);
+
+        shopUpgradeItemRuntime.descText.string = this.buildAttributeDescText(
+            config,
+            currentLevel,
+            isMaxLevel,
+            displayLevelConfig.value,
+        );
+        shopUpgradeItemRuntime.levelText.string = this.buildLevelText(currentLevel);
+        shopUpgradeItemRuntime.playAdNode.active = false;
+        shopUpgradeItemRuntime.purchaseButtonNode.active = !isMaxLevel;
+        if (!isMaxLevel) {
+            shopUpgradeItemRuntime.goldText.string = `${displayLevelConfig.cost}`;
+            shopUpgradeItemRuntime.purchaseButton.interactable = true;
+        }
+        this.refreshShopUpgradeItemIcon(itemNode, shopUpgradeItemRuntime, config);
+    }
+
+    /** 异步刷新商品图标，仅在图标发生变化时加载 */
+    private async refreshShopUpgradeItemIcon(
+        itemNode: Node,
+        shopUpgradeItemRuntime: ShopUpgradeItemRuntime,
+        config: ShopUpgradeConfig,
+    ) {
+        const iconKey = `${config.bundle}:${config.icon}`;
+        if (shopUpgradeItemRuntime.iconKey === iconKey) {
             return;
         }
-        for (let i = 1; i < this._shopUpgradeConfigList.length; i++) {
-            const newNode = this.clonePurchaseListNode();
-            this._attributeBarNodeList.push(newNode);
-            await this.initAttributeBar(newNode, this._shopUpgradeConfigList[i], refreshVersion);
-            if (!this.isPurchaseListRefreshValid(refreshVersion)) {
-                return;
-            }
-        }
-        this.updateContentHeight(templateNode);
-    }
-
-    /** 清理旧的属性商店克隆节点 */
-    private clearPurchaseListNode() {
-        for (let i = 1; i < this._attributeBarNodeList.length; i++) {
-            /** 当前属性商店克隆节点 */
-            const attributeBarNode = this._attributeBarNodeList[i];
-            attributeBarNode.destroy();
-        }
-        this._attributeBarNodeList.length = 0;
-    }
-
-    /**克隆购买列表节点*/
-    public clonePurchaseListNode() {
-        const node = this.views['content'].getChildByName('stats');
-        const newNode = instantiate(node);
-        this.views['content'].addChild(newNode);
-        return newNode;
-    }
-
-    /**初始化属性栏*/
-    public async initAttributeBar(node:Node, config: ShopUpgradeConfig, refreshVersion: number) {
-        /**当前英雄该商品已购买等级*/
-        const currentLevel = app.heroDataSystem.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
-        /**是否已经满级*/
-        const isMaxLevel = currentLevel >= config.levelConfigList.length;
-        /**当前展示升级配置*/
-        const displayLevelConfig = getShopUpgradeDisplayLevelConfig(config, currentLevel);
-        const icon = node.getChildByName('icon').getComponent(Sprite);
-        const txt = node.getChildByName('txt_1').getComponent(RichText);
-        const levelText = node.getChildByName('level').getComponent(Label);
-        const btnNode = node.getChildByName('btn');
-        const gold = btnNode.getChildByName('img').getChildByName('txt_1').getComponent(Label);
-        const playAd = node.getChildByName('playAd');
-        /**广告升级按钮*/
-        // const playAdButton = playAd.getComponent(Button);
-        const button = btnNode.getComponent(Button);
+        shopUpgradeItemRuntime.iconKey = iconKey;
+        const iconLoadVersion = ++shopUpgradeItemRuntime.iconLoadVersion;
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             `${config.icon}/spriteFrame`,
             SpriteFrame,
             config.bundle,
         );
-        if (!this.isPurchaseListRefreshValid(refreshVersion) || !isValid(node, true)) {
+        if (!isValid(itemNode, true)) {
             return;
         }
-        icon.spriteFrame = iconSpriteFrame;
-        txt.string = this.buildAttributeDescText(config, currentLevel, isMaxLevel, displayLevelConfig.value);
-        levelText.string = this.buildLevelText(currentLevel);
-        btnNode.targetOff(this);
-        playAd.targetOff(this);
-        /**暂时隐藏广告升级入口，后续启用时删除本行并取消下方广告代码注释*/
-        playAd.active = false;
-        if (isMaxLevel) {
-            btnNode.active = false;
+        if (iconLoadVersion !== shopUpgradeItemRuntime.iconLoadVersion) {
             return;
         }
-
-        btnNode.active = true;
-        // playAd.active = true;
-        gold.string = `${displayLevelConfig.cost}`;
-        button.interactable = true;
-        // playAdButton.interactable = true;
-        btnNode.on(Node.EventType.TOUCH_END, () => {
-            this.onClickPurchase(node, config);
-            app.audioMgr.playClickClip();
-        }, this);
-        // playAd.on(Node.EventType.TOUCH_END, () => {
-        //     this.onClickPlayAdUpgrade(config);
-        //     app.audioMgr.playClickClip();
-        // }, this);
+        shopUpgradeItemRuntime.iconSprite.spriteFrame = iconSpriteFrame;
     }
 
-    /**检查异步属性商店刷新是否仍可写入界面*/
-    private isPurchaseListRefreshValid(refreshVersion: number) {
-        return this._purchaseListRefreshVersion === refreshVersion && isValid(this.node, true);
-    }
-
-    /**构建属性商店配置列表*/
+    /** 构建属性商店配置列表 */
     private buildShopUpgradeConfigList() {
-        /** 全部属性商店配置列表 */
         const allShopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
-        /** 当前可用属性商店配置列表 */
         const availableShopUpgradeConfigList: ShopUpgradeConfig[] = [];
         for (let i = 0; i < allShopUpgradeConfigList.length; i++) {
-            /** 当前属性商店配置 */
             const shopUpgradeConfig = allShopUpgradeConfigList[i];
             if (!app.heroDataSystem.hasAvailableShopUpgradeEntryKey(shopUpgradeConfig.entryKey)) {
                 continue;
@@ -166,36 +202,19 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         return availableShopUpgradeConfigList;
     }
 
-    /**按列表数量刷新内容容器高度*/
-    private updateContentHeight(templateNode: Node) {
-        /**内容容器变换组件*/
-        const contentTransform = this.views['content'].getComponent(UITransform);
-        /**模板项变换组件*/
-        const templateTransform = templateNode.getComponent(UITransform);
-        /**单条购买栏高度*/
-        const itemHeight = templateTransform.contentSize.height;
-        /**购买栏总高度*/
-        const totalHeight = itemHeight * this._shopUpgradeConfigList.length;
-        contentTransform.setContentSize(contentTransform.contentSize.width, totalHeight);
-    }
-
-    /**构建属性说明富文本*/
+    /** 构建属性说明富文本 */
     private buildAttributeDescText(config: ShopUpgradeConfig, currentLevel: number, isMaxLevel: boolean, nextValue: number) {
-        /**旧等级数值*/
         const oldValue = this.getCurrentLevelValue(config, currentLevel);
-        /**描述值文本*/
         let valueText = `<color=#F35E18>${oldValue}</color>→<color=#F35E18>${nextValue}</color>`;
         if (isMaxLevel) {
             valueText = `<color=#F35E18>${oldValue}</color>`;
         }
-        /**替换后的描述文本*/
         const descText = config.desc.replace('{value}', valueText);
         return `<b>${descText}</b>`;
     }
 
-    /**读取当前等级已生效数值*/
+    /** 读取当前等级已生效数值 */
     private getCurrentLevelValue(config: ShopUpgradeConfig, currentLevel: number) {
-        /**安全当前等级*/
         const safeCurrentLevel = Math.max(0, currentLevel | 0);
         if (safeCurrentLevel <= 0) {
             return 0;
@@ -203,30 +222,21 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         return getShopUpgradeLevelConfigByLevel(config, safeCurrentLevel).value;
     }
 
-    /**构建等级文本*/
+    /** 构建等级文本 */
     private buildLevelText(currentLevel: number) {
-        /**当前展示等级*/
         const displayLevel = Math.max(0, currentLevel | 0);
         return `Lv.${displayLevel}`;
     }
 
-    /**刷新购买列表显示*/
-    private refreshPurchaseList() {
-        this.initializePurchaseList();
-    }
-
-    /**点击购买属性升级*/
-    private async onClickPurchase(node: Node, config: ShopUpgradeConfig) {
-        /**当前英雄编号*/
+    /** 点击购买属性升级 */
+    private async onClickPurchase(config: ShopUpgradeConfig) {
         const currentHeroId = app.userModel.useHeroId;
-        /**当前已购买等级*/
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
             return;
         }
 
-        /**当前购买价格*/
         const currentCost = getShopUpgradeDisplayLevelConfig(config, currentLevel).cost;
         if (app.userModel.gold < currentCost) {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
@@ -237,11 +247,9 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         this.applyAttributeUpgradeLevel(config, 1);
     }
 
-    /**点击广告按钮直接升级两级*/
+    /** 点击广告按钮直接升级两级 */
     private onClickPlayAdUpgrade(config: ShopUpgradeConfig) {
-        /**当前英雄编号*/
         const currentHeroId = app.userModel.useHeroId;
-        /**当前已购买等级*/
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
@@ -251,13 +259,10 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         this.applyAttributeUpgradeLevel(config, 2);
     }
 
-    /**应用属性升级等级*/
+    /** 应用属性升级等级 */
     private applyAttributeUpgradeLevel(config: ShopUpgradeConfig, upgradeLevel: number) {
-        /**当前英雄编号*/
         const currentHeroId = app.userModel.useHeroId;
-        /**当前已购买等级*/
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
-        /**目标等级*/
         const targetLevel = Math.min(config.levelConfigList.length, currentLevel + upgradeLevel);
         app.heroDataSystem.setHeroAttributeUpgradeLevel(currentHeroId, config.entryKey, targetLevel);
     }

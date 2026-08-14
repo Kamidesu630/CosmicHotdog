@@ -24,9 +24,14 @@ export class EntryRewardWindow extends CommonPopupWindow {
         this.refreshRewardButtonState();
     }
     
-    public async addListener(){
-        await this.spawnWindowBg('领取奖励');
+    public addListener(){
+        this.addSpawnWindowBg('领取奖励');
         this.bindClickEvent(this.views["normal"],this.clickReward,true);
+    }
+
+    /** 并行加载弹窗背景 */
+    private async addSpawnWindowBg(title: string) {
+        await this.spawnWindowBg(title, 'prefab/windowBg');
     }
 
     /**领取奖励*/

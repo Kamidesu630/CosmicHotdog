@@ -2,9 +2,15 @@ import { instantiate, Prefab } from 'cc';
 import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { ComWindowBg } from './comWindowBg';
+import { VerticalVirtualList, VerticalVirtualListConfig } from '../../framework/base/verticalVirtualList';
 
 /** 通用居中弹窗基类 */
 export class CommonPopupWindow extends BaseWindow {
+    /** 创建固定高度纵向虚拟列表 */
+    protected createVerticalVirtualList<T>(config: VerticalVirtualListConfig<T>) {
+        return new VerticalVirtualList<T>(this, config);
+    }
+
     /** 创建并挂载通用弹窗背景 */
     protected async spawnWindowBg(title: string, prefabPath: string = 'prefab/windowBg') {
         /** 通用弹窗背景预制体 */

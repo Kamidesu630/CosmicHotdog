@@ -44,11 +44,16 @@ export class SettingWindow extends CommonPopupWindow {
         this.addListener();
     }
 
-    public async addListener() {
+    public addListener() {
         this.bindClickEvent(this.views['cheating'], this.onClickCheating, false);
-        await this.spawnWindowBg('设置', 'prefab/windowMinBg');
+        this.addSpawnWindowBg('设置');
         this.initSetting();
         this.initActionButtons();
+    }
+
+    /** 并行加载设置弹窗背景 */
+    private async addSpawnWindowBg(title: string) {
+        await this.spawnWindowBg(title, 'prefab/windowMinBg');
     }
 
     /** 连续点击隐藏入口后打开 GM 窗口 */
