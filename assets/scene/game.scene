@@ -2925,10 +2925,65 @@
       "__id__": 84
     },
     "bgmClip": null,
-    "startBgmClip": null,
+    "startBgmClip": {
+      "__uuid__": "16163312-c2dd-49f9-a4ac-3f299badda25",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "startAudioClip": {
+      "__uuid__": "5f08f489-de35-44c9-81e6-d18f2a343df9",
+      "__expectedType__": "cc.AudioClip"
+    },
     "battleBgmClip": null,
     "clickClip": {
       "__uuid__": "b600b9eb-e9d0-4c3b-9b32-6380a4dedc92",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "clickClip2": {
+      "__uuid__": "53c8fd38-15f4-4d45-8bd7-9b4db9afd202",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "enemyCriticalHitClip": {
+      "__uuid__": "cbd656c6-692c-44f9-8c25-54e03a709bed",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "enemyHurtClip": {
+      "__uuid__": "cd1ae2da-96d1-46b8-8093-a05bf47bea34",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "hero1AttackHitClip": {
+      "__uuid__": "3faaa930-7f7f-42ed-aea5-f12c7d966777",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "hero1AttackCastClip": {
+      "__uuid__": "0cde7020-549e-461d-bd57-38285469d5c2",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "hero1Skill3Clip": {
+      "__uuid__": "ecab4e3d-4b3f-4c1f-85e7-83221cc1358d",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "hero1Skill2ExplodeClip": {
+      "__uuid__": "a9d26ac0-23f2-4e42-8188-4974af5ddb03",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "hero1Skill2CastClip": {
+      "__uuid__": "d9b75cdd-5d5b-463d-a848-43751baf85f1",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "hero2Skill1Clip": {
+      "__uuid__": "d0b252fa-2c35-4e59-8ee3-9a000d44f3e6",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "hero2Skill2Clip": {
+      "__uuid__": "9f42c51b-9361-4eb3-b498-0e5af273f4c5",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "orbitSwordHitClip": {
+      "__uuid__": "afdd7919-7e48-411d-948a-a393d340611e",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "healthPackHealClip": {
+      "__uuid__": "60b85a02-5194-4c53-86c9-cd0bae5f11a3",
       "__expectedType__": "cc.AudioClip"
     },
     "_id": "aa/X+ZUU9OIYhLsp8z507a"

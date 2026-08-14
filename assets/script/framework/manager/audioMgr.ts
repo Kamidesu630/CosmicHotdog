@@ -34,7 +34,42 @@ export class AudioMgr extends Component {
     /** 通用点击音效。 */
     @property(AudioClip)
     private clickClip: AudioClip = null!;
-    /**  */
+    /** 点击按钮2音效。 */
+    @property(AudioClip)
+    private clickClip2: AudioClip = null!;
+    /** 敌人暴击音效。 */
+    @property(AudioClip)
+    private enemyCriticalHitClip: AudioClip = null!;
+    /** 敌人受击音效。 */
+    @property(AudioClip)
+    private enemyHurtClip: AudioClip = null!;
+    /** 主角1普攻命中音效。 */
+    @property(AudioClip)
+    private hero1AttackHitClip: AudioClip = null!;
+    /** 主角1普攻释放音效。 */
+    @property(AudioClip)
+    private hero1AttackCastClip: AudioClip = null!;
+    /** 主角1技能3音效。 */
+    @property(AudioClip)
+    private hero1Skill3Clip: AudioClip = null!;
+    /** 主角1技能2爆炸音效。 */
+    @property(AudioClip)
+    private hero1Skill2ExplodeClip: AudioClip = null!;
+    /** 主角1技能2释放音效。 */
+    @property(AudioClip)
+    private hero1Skill2CastClip: AudioClip = null!;
+    /** 角色2技能1音效。 */
+    @property(AudioClip)
+    private hero2Skill1Clip: AudioClip = null!;
+    /** 角色2技能2音效。 */
+    @property(AudioClip)
+    private hero2Skill2Clip: AudioClip = null!;
+    /** 转刀命中音效。 */
+    @property(AudioClip)
+    private orbitSwordHitClip: AudioClip = null!;
+    /** 血包回血音效。 */
+    @property(AudioClip)
+    private healthPackHealClip: AudioClip = null!;
 
 
     /** 用户总音量（0~1）。 */
@@ -72,7 +107,60 @@ export class AudioMgr extends Component {
         if (!this.clickClip) {
             return;
         }
-        this.playEffectBurst(this.clickClip, node?.worldPosition);
+        const soundPos = node ? node.worldPosition : undefined;
+        this.playEffectBurst(this.clickClip, soundPos);
+    }
+    /** 播放点击按钮1音效。 */
+    public playClickClip1() {
+        this.playEffectBurst(this.clickClip);
+    }
+    /** 播放点击按钮2音效。 */
+    public playClickClip2() {
+        this.playEffectBurst(this.clickClip2);
+    }
+    /** 播放敌人暴击音效。 */
+    public playEnemyCriticalHitClip() {
+        this.playEffectBurst(this.enemyCriticalHitClip);
+    }
+    /** 播放敌人受击音效。 */
+    public playEnemyHurtClip() {
+        this.playEffectBurst(this.enemyHurtClip);
+    }
+    /** 播放主角1普攻命中音效。 */
+    public playHero1AttackHitClip() {
+        this.playEffectBurst(this.hero1AttackHitClip);
+    }
+    /** 播放主角1普攻释放音效。 */
+    public playHero1AttackCastClip() {
+        this.playEffectBurst(this.hero1AttackCastClip);
+    }
+    /** 播放主角1技能3音效。 */
+    public playHero1Skill3Clip() {
+        this.playEffectBurst(this.hero1Skill3Clip);
+    }
+    /** 播放主角1技能2爆炸音效。 */
+    public playHero1Skill2ExplodeClip() {
+        this.playEffectBurst(this.hero1Skill2ExplodeClip);
+    }
+    /** 播放主角1技能2释放音效。 */
+    public playHero1Skill2CastClip() {
+        this.playEffectBurst(this.hero1Skill2CastClip);
+    }
+    /** 播放角色2技能1音效。 */
+    public playHero2Skill1Clip() {
+        this.playEffectBurst(this.hero2Skill1Clip);
+    }
+    /** 播放角色2技能2音效。 */
+    public playHero2Skill2Clip() {
+        this.playEffectBurst(this.hero2Skill2Clip);
+    }
+    /** 播放转刀命中音效。 */
+    public playOrbitSwordHitClip() {
+        this.playEffectBurst(this.orbitSwordHitClip);
+    }
+    /** 播放血包回血音效。 */
+    public playHealthPackHealClip() {
+        this.playEffectBurst(this.healthPackHealClip);
     }
     /**播放主页入场音效*/
     public playStartAudio() {
@@ -95,7 +183,7 @@ export class AudioMgr extends Component {
 
     /** 停止背景音乐。 */
     public stopBgAudio() {
-        if (this.audioSource?.playing) {
+        if (this.audioSource.playing) {
             this.audioSource.stop();
         }
     }
