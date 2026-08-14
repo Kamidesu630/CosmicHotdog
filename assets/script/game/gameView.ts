@@ -161,6 +161,7 @@ export class GameView extends BaseView {
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
+        app.audioMgr.stopLowHealthClip();
         app.battleSaveSystem.clearSave();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
         app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
@@ -171,6 +172,7 @@ export class GameView extends BaseView {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        app.audioMgr.stopLowHealthClip();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         app.battleSaveSystem.clearSave();
         this.unlockNextMapLevel();
@@ -209,6 +211,7 @@ export class GameView extends BaseView {
 
     /** 退出当前战斗并清空对象池，保证下一局从全新运行时开始 */
     private async exitCurrentBattleAndClearObjectPools() {
+        app.audioMgr.stopLowHealthClip();
         const battlePauseSystem = app.combatData.battlePauseSystem;
         if (battlePauseSystem !== null) {
             battlePauseSystem.pause(BattlePauseReason.FLOW);
