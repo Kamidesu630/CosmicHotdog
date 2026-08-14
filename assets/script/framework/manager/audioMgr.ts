@@ -25,7 +25,7 @@ export class AudioMgr extends Component {
     /**启动页背景音乐*/
     @property(AudioClip)
     private startBgmClip: AudioClip = null!;
-    /**启动页入场音效*/
+    /** 启动页背景音乐开场片段。 */
     @property(AudioClip)
     private startAudioClip: AudioClip = null!;
     /**战斗界面背景音乐*/
@@ -126,7 +126,7 @@ export class AudioMgr extends Component {
     private _hasBindSettingEvent = false;
     /** 当前期望播放的背景音乐。 */
     private _targetBgmClip: AudioClip | null = null;
-    /** 启动页入场音效结束后的背景音乐定时器。 */
+    /** 启动页开场音乐结束后的循环背景音乐定时器。 */
     private _startAudioBgmTimer: ReturnType<typeof setTimeout> | null = null;
     /** 战斗开场音乐结束后的循环背景音乐定时器。 */
     private _battleIntroBgmTimer: ReturnType<typeof setTimeout> | null = null;
@@ -277,26 +277,24 @@ export class AudioMgr extends Component {
     public playOrbitalCannonExplodeClip() {
         this.playEffectBurst(this.orbitalCannonExplodeClip);
     }
-    /**播放主页入场音效*/
+    /** 播放启动页背景音乐开场片段。 */
     public playStartAudio() {
-        this.playEffect(this.startAudioClip);
+        this.audioSource.clip = this.startAudioClip;
+        this.audioSource.loop = false;
+        this.audioSource.play();
     }
 
-    /** 播放启动页入场音效，结束后切换循环背景音乐。 */
+    /** 播放启动页开场音乐，结束后切换循环背景音乐。 */
     public playStartAudioThenBgm() {
         this.cancelStartAudioBgmTimer();
         this._targetBgmClip = this.startBgmClip;
         if (!this._isMusicEnabled) {
             return;
         }
-        if (!this._isEffectEnabled) {
-            this.playStartAudio_2();
-            return;
-        }
 
         this.stopBgAudio();
         this.playStartAudio();
-        /** 入场音效时长，单位毫秒。 */
+        /** 启动页开场音乐时长，单位毫秒。 */
         const startAudioDurationMs = Math.ceil(this.startAudioClip.getDuration() * 1000);
         this._startAudioBgmTimer = setTimeout(() => {
             this._startAudioBgmTimer = null;
@@ -304,7 +302,7 @@ export class AudioMgr extends Component {
         }, startAudioDurationMs);
     }
 
-    /** 取消启动页入场音效后的背景音乐切换。 */
+    /** 取消启动页开场音乐后的背景音乐切换。 */
     public cancelStartAudioThenBgm() {
         this.cancelStartAudioBgmTimer();
     }
@@ -451,8 +449,15 @@ export class AudioMgr extends Component {
     /** 应用音乐状态：关闭时立停，开启时恢复。 */
     private applyMusicState() {
         if (this._isMusicEnabled) {
-            const clip = this._targetBgmClip || this.bgmClip;
-            this.applyTargetBgmClip(clip);
+            if (this._targetBgmClip === this.startBgmClip) {
+                this.playStartAudioThenBgm();
+                return;
+            }
+            if (this._targetBgmClip === this.battleBgmClip) {
+                this.playBattleAudio();
+                return;
+            }
+            this.applyTargetBgmClip(this._targetBgmClip || this.bgmClip);
             return;
         }
         this.stopBgAudio();
@@ -467,32 +472,18 @@ export class AudioMgr extends Component {
         this.applyTargetBgmClip(clip);
     }
 
-    /** 应用目标背景音乐，切歌时强制重播。 */
+    /** 应用目标循环背景音乐。 */
     private applyTargetBgmClip(clip: AudioClip | null) {
         if (!this.audioSource || !clip) {
             return;
         }
 
-        const isClipChanged = this.audioSource.clip !== clip;
         if (this.audioSource.playing) {
             this.audioSource.stop();
         }
         this.audioSource.clip = clip;
         this.audioSource.loop = true;
         this.audioSource.play();
-
-        // 微信端偶发 stop/play 时序抖动，切歌后做一次短延迟兜底重试。
-        if (isClipChanged) {
-            setTimeout(() => {
-                if (!this.audioSource) {
-                    return;
-                }
-                if (this.audioSource.clip !== clip || this.audioSource.playing) {
-                    return;
-                }
-                this.audioSource.play();
-            }, 120);
-        }
     }
 
     /** 单次音效播放。 */
