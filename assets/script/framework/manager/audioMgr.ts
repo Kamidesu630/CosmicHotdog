@@ -141,7 +141,7 @@ export class AudioMgr extends Component {
     /** 当前剩余的战斗开场音乐播放次数。 */
     private _remainingBattleIntroPlayCount: number = 0;
     /** 是否播放战斗开场片段。 */
-    private _isBattleIntroLoop: boolean = false;
+    private _isBattleIntroLoop: boolean = true;
 
     onLoad() {
         if (this.audioSource) {

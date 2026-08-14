@@ -2934,7 +2934,7 @@
       "__expectedType__": "cc.AudioClip"
     },
     "battleBgmClip": {
-      "__uuid__": "f27cc4e3-b1d9-4386-93a0-8c213cdf71e3",
+      "__uuid__": "8fbe834b-5512-4793-9196-45769c5ea162",
       "__expectedType__": "cc.AudioClip"
     },
     "battleIntroClip": {
