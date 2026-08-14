@@ -1,4 +1,5 @@
 import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { ColorAffixRuntime } from '../../cfg/colorAffixRuntimeData';
 import { EntryLevelRuntime } from '../../cfg/entryRuntimeData';
 import { WeaponEntryLevelRuntime } from '../../cfg/weaponEntryRuntimeData';
@@ -50,6 +51,8 @@ export interface BattleSaveSnapshot {
     heroExperience: number;
     /** 本局累计获得经验 */
     totalBattleExperience: number;
+    /** 本局暂存金币 */
+    battleGoldGain?: number;
     /** 已选属性词条 */
     entryList: BattleSaveEntryData[];
     /** 已选武器 */
@@ -63,7 +66,9 @@ export class BattleSaveSystem {
     /** 存档缓存键 */
     private readonly _cacheKey: string = 'battle_save';
     /** 当前支持的存档结构版本 */
-    private readonly _saveVersion: number = 3;
+    private readonly _saveVersion: number = 4;
+    /** 不含局内金币字段的旧版存档版本 */
+    private readonly _legacySaveVersionWithoutBattleGold: number = 3;
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
     /** 本次进入战斗待恢复的存档 */
@@ -117,6 +122,7 @@ export class BattleSaveSystem {
             heroLevel: heroStats.currentLevel,
             heroExperience: heroStats.currentExperience,
             totalBattleExperience: heroStats.currentTotalBattleExperience,
+            battleGoldGain: app.combatData.battleGoldGain,
             entryList,
             weaponList,
             colorAffixId: app.combatData.colorAffixId,
@@ -174,6 +180,12 @@ export class BattleSaveSystem {
             this.restoreHeroBuild(snapshot);
             app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
+            /** 旧版金币已在拾取时入账，恢复时不再重复计入局内暂存 */
+            const battleGoldGain = snapshot.version === this._legacySaveVersionWithoutBattleGold
+                ? 0
+                : snapshot.battleGoldGain as number;
+            app.combatData.setBattleGoldGain(battleGoldGain);
+            app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
             await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave);
             this._pendingSnapshot = null;
         }
@@ -207,7 +219,7 @@ export class BattleSaveSystem {
 
     /** 校验局内存档与当前配置是否匹配 */
     private async validateSnapshot(snapshot: BattleSaveSnapshot) {
-        if (snapshot.version !== this._saveVersion) {
+        if (snapshot.version !== this._saveVersion && snapshot.version !== this._legacySaveVersionWithoutBattleGold) {
             throw new Error(`[BattleSaveSystem] 存档版本不兼容: version=${snapshot.version}`);
         }
         if (!Number.isInteger(snapshot.mapId) || !Number.isInteger(snapshot.heroId)) {
@@ -230,6 +242,11 @@ export class BattleSaveSystem {
         }
         if (!Number.isFinite(snapshot.totalBattleExperience) || snapshot.totalBattleExperience < 0) {
             throw new Error(`[BattleSaveSystem] 本局累计经验非法: totalBattleExperience=${snapshot.totalBattleExperience}`);
+        }
+        if (snapshot.version === this._saveVersion) {
+            if (!Number.isInteger(snapshot.battleGoldGain) || snapshot.battleGoldGain < 0) {
+                throw new Error(`[BattleSaveSystem] 本局暂存金币非法: battleGoldGain=${snapshot.battleGoldGain}`);
+            }
         }
         if (!Array.isArray(snapshot.entryList) || !Array.isArray(snapshot.weaponList)) {
             throw new Error('[BattleSaveSystem] 词条或武器存档列表非法');

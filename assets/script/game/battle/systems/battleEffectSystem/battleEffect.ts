@@ -1,5 +1,6 @@
 import { _decorator, Node } from 'cc';
 import app from '../../../../app';
+import { AppEventType } from '../../../../appEventType';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../entity/hero/heroStats';
@@ -51,7 +52,7 @@ export class BattleEffect {
         const heroStats = this.getHeroStats(targetNode);
         const finalGold = heroStats.calculateGoldGain(effectRuntime.value);
         app.combatData.addBattleGoldGain(finalGold);
-        app.userModel.gold = app.userModel.gold + finalGold;
+        app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
     }
 
     /** 执行加经验效果 */

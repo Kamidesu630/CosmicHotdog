@@ -179,6 +179,11 @@ export class GameView extends BaseView {
         app.audioMgr.playVictoryClip();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         app.battleSaveSystem.clearSave();
+        /** 本局胜利后才将暂存金币正式写入局外存档 */
+        const settledBattleGold = app.combatData.settleBattleGoldGain();
+        if (settledBattleGold > 0) {
+            app.userModel.gold = app.userModel.gold + settledBattleGold;
+        }
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);

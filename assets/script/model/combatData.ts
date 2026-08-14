@@ -40,6 +40,9 @@ export class CombatData{
     /** 本局通过战斗拾取获得的金币总数 */
     private _battleGoldGain: number = 0;
 
+    /** 本局金币是否已完成胜利结算 */
+    private _hasBattleGoldSettled: boolean = false;
+
     /** 设置当前战斗流程状态 */
     public set isBattleFlowActive(val: boolean) {
         this._isBattleFlowActive = val;
@@ -53,6 +56,20 @@ export class CombatData{
     /** 累加本局通过战斗拾取获得的金币 */
     public addBattleGoldGain(gold: number) {
         this._battleGoldGain = this._battleGoldGain + gold;
+    }
+
+    /** 恢复本局通过战斗拾取获得的金币总数 */
+    public setBattleGoldGain(gold: number) {
+        this._battleGoldGain = gold;
+    }
+
+    /** 结算本局金币并返回本次应入账数量 */
+    public settleBattleGoldGain() {
+        if (this._hasBattleGoldSettled) {
+            return 0;
+        }
+        this._hasBattleGoldSettled = true;
+        return this._battleGoldGain;
     }
 
     /** 获取本局通过战斗拾取获得的金币总数 */
@@ -540,6 +557,7 @@ export class CombatData{
     public resetBattleRuntimeState() {
         this._isBattleFlowActive = false;
         this._battleGoldGain = 0;
+        this._hasBattleGoldSettled = false;
         this._colorAffixId = 0;
         this._heroData = {
             stats: null,

@@ -25,14 +25,14 @@ export class GoldPanel {
     /** 初始化金币显示 */
     public init() {
         this._goldText = this._goldRoot.getChildByName('txt').getComponent(Label);
-        this._targetGold = app.userModel.gold;
+        this._targetGold = this.getBattleDisplayGold();
         this._displayGold = this._targetGold;
         this.refreshGoldText(this._displayGold);
     }
 
     /** 更新金币目标值 */
     public updateGold() {
-        this._targetGold = app.userModel.gold;
+        this._targetGold = this.getBattleDisplayGold();
     }
 
     /** 逐帧刷新金币显示 */
@@ -74,5 +74,10 @@ export class GoldPanel {
     /** 刷新金币文本 */
     private refreshGoldText(goldValue: number) {
         this._goldText.string = '' + goldValue;
+    }
+
+    /** 获取局外金币与本局暂存金币之和 */
+    private getBattleDisplayGold() {
+        return app.userModel.gold + app.combatData.battleGoldGain;
     }
 }
