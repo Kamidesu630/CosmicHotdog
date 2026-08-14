@@ -180,7 +180,7 @@ export class BattleSkillSystem extends BaseWindow {
             manualCooldownBase: 0,
             manualCooldownProgress: 0,
             isManualAutoCastEnabled: false,
-            isManualAutoAimEnabled: false,
+            isManualAutoAimEnabled: true,
             autoCooldownTotal: 0,
             autoCooldownRemaining: 0,
             lastFrameProcessTime: this._skillFrameElapsedTime,
