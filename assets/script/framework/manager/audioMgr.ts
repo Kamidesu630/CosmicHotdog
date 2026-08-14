@@ -25,12 +25,16 @@ export class AudioMgr extends Component {
     /**启动页背景音乐*/
     @property(AudioClip)
     private startBgmClip: AudioClip = null!;
+    /**启动页入场音效*/
+    @property(AudioClip)
+    private startAudioClip: AudioClip = null!;
     /**战斗界面背景音乐*/
     @property(AudioClip)
     private battleBgmClip: AudioClip = null!;
     /** 通用点击音效。 */
     @property(AudioClip)
     private clickClip: AudioClip = null!;
+    /**  */
 
 
     /** 用户总音量（0~1）。 */
@@ -70,12 +74,16 @@ export class AudioMgr extends Component {
         }
         this.playEffectBurst(this.clickClip, node?.worldPosition);
     }
+    /**播放主页入场音效*/
+    public playStartAudio() {
+        this.playEffectBurst(this.startAudioClip);
+    }
     /** 播放背景音乐。 */
     public playBgAudio() {
         this.playTargetBgm(this.bgmClip);
     }
     /** 播放启动页背景音乐*/
-    public playStartAudio() {
+    public playStartAudio_2() {
         this.playTargetBgm(this.startBgmClip);
     }
 
