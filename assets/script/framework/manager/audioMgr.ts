@@ -73,7 +73,7 @@ export class AudioMgr extends Component {
 
 
     /** 用户总音量（0~1）。 */
-    private userVolume01 = 1;
+    private userVolume01 = 0.5;
     /** 是否启用背景音乐（受设置控制）。 */
     private _isMusicEnabled = true;
     /** 是否启用音效（受设置控制）。 */
@@ -82,6 +82,8 @@ export class AudioMgr extends Component {
     private _hasBindSettingEvent = false;
     /** 当前期望播放的背景音乐。 */
     private _targetBgmClip: AudioClip | null = null;
+    /** 启动页入场音效结束后的背景音乐定时器。 */
+    private _startAudioBgmTimer: ReturnType<typeof setTimeout> | null = null;
 
     onLoad() {
         if (this.audioSource) {
@@ -93,6 +95,7 @@ export class AudioMgr extends Component {
     }
 
     onDestroy() {
+        this.cancelStartAudioBgmTimer();
         this.unbindSettingEvents();
     }
 
@@ -164,10 +167,39 @@ export class AudioMgr extends Component {
     }
     /**播放主页入场音效*/
     public playStartAudio() {
-        this.playEffectBurst(this.startAudioClip);
+        this.playEffect(this.startAudioClip);
     }
+
+    /** 播放启动页入场音效，结束后切换循环背景音乐。 */
+    public playStartAudioThenBgm() {
+        this.cancelStartAudioBgmTimer();
+        this._targetBgmClip = this.startBgmClip;
+        if (!this._isMusicEnabled) {
+            return;
+        }
+        if (!this._isEffectEnabled) {
+            this.playStartAudio_2();
+            return;
+        }
+
+        this.stopBgAudio();
+        this.playStartAudio();
+        /** 入场音效时长，单位毫秒。 */
+        const startAudioDurationMs = Math.ceil(this.startAudioClip.getDuration() * 1000);
+        this._startAudioBgmTimer = setTimeout(() => {
+            this._startAudioBgmTimer = null;
+            this.playStartAudio_2();
+        }, startAudioDurationMs);
+    }
+
+    /** 取消启动页入场音效后的背景音乐切换。 */
+    public cancelStartAudioThenBgm() {
+        this.cancelStartAudioBgmTimer();
+    }
+
     /** 播放背景音乐。 */
     public playBgAudio() {
+        this.cancelStartAudioBgmTimer();
         this.playTargetBgm(this.bgmClip);
     }
     /** 播放启动页背景音乐*/
@@ -177,14 +209,24 @@ export class AudioMgr extends Component {
 
     /** 播放战斗界面背景音乐*/
     public playBattleAudio() {
+        this.cancelStartAudioBgmTimer();
         this.playTargetBgm(this.battleBgmClip);
     }
 
 
     /** 停止背景音乐。 */
     public stopBgAudio() {
+        this.cancelStartAudioThenBgm();
         if (this.audioSource.playing) {
             this.audioSource.stop();
+        }
+    }
+
+    /** 取消尚未执行的启动页背景音乐切换。 */
+    private cancelStartAudioBgmTimer() {
+        if (this._startAudioBgmTimer !== null) {
+            clearTimeout(this._startAudioBgmTimer);
+            this._startAudioBgmTimer = null;
         }
     }
 

@@ -58,7 +58,12 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroBigSpine, this);
         this.updateGold();
         this.refreshStartButton();
-        app.audioMgr.playStartAudio();
+        this.playBgm();
+    }
+
+    /**播放背景音乐*/
+    public playBgm() {
+        app.audioMgr.playStartAudioThenBgm();
     }
 
     /** 加载当前出战角色的大立绘 */
@@ -158,6 +163,7 @@ export class StartWindow extends BaseWindow {
 
     /**游戏启动销毁窗口*/
     public closeStartWindow() {
+        app.audioMgr.cancelStartAudioThenBgm();
         this.closeSelf();
     }
 
