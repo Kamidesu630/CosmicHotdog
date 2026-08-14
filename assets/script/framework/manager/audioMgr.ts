@@ -131,7 +131,7 @@ export class AudioMgr extends Component {
     /** 战斗开场音乐结束后的循环背景音乐定时器。 */
     private _battleIntroBgmTimer: ReturnType<typeof setTimeout> | null = null;
     /** 战斗开场音乐完整播放次数。 */
-    private readonly _battleIntroPlayCount: number = 3;
+    private readonly _battleIntroPlayCount: number = 1;
     /** 当前剩余的战斗开场音乐播放次数。 */
     private _remainingBattleIntroPlayCount: number = 0;
 

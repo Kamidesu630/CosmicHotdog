@@ -2934,11 +2934,11 @@
       "__expectedType__": "cc.AudioClip"
     },
     "battleBgmClip": {
-      "__uuid__": "a1bbeb27-015f-4f22-8e61-5f82f425e545",
+      "__uuid__": "8fbe834b-5512-4793-9196-45769c5ea162",
       "__expectedType__": "cc.AudioClip"
     },
     "battleIntroClip": {
-      "__uuid__": "8fbe834b-5512-4793-9196-45769c5ea162",
+      "__uuid__": "a1bbeb27-015f-4f22-8e61-5f82f425e545",
       "__expectedType__": "cc.AudioClip"
     },
     "bossBattleBgmClip": {

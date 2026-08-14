@@ -117,6 +117,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_2'), this.onClickUnlockAllMapLevels);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_3'), this.onClickClearUserCache);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_4'), this.onClickCompleteAllTasks);
+        this.bindClickEvent(this.views['layout_5'].getChildByName('btn_5'), this.onClickUnlockAllHeroes);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -459,6 +460,15 @@ export class GmWindow extends BaseWindow {
     /** 点击完成全部任务但不领取奖励 */
     private async onClickCompleteAllTasks() {
         await app.taskSystem.completeAllTasksByGm();
+    }
+
+    /** 点击解锁全部角色 */
+    private onClickUnlockAllHeroes() {
+        /** 全部角色运行时配置索引 */
+        const heroRuntimeMap = app.heroRuntimeData.heroRuntimeMap;
+        for (const heroId of heroRuntimeMap.keys()) {
+            app.heroDataSystem.unlockHero(heroId);
+        }
     }
 
     /** 点击开启彩词条专用三选一 */
