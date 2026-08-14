@@ -128,8 +128,8 @@ export class HeroWindow extends BaseWindow {
 
     /** 绑定窗口交互与数据事件 */
     private addListener() {
-        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose);
-        this.bindClickEvent(this._normalButtonNode, this.onClickUseHero);
+        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose,true,'close');
+        this.bindClickEvent(this._normalButtonNode, this.onClickUseHero,true);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
     }
 

@@ -113,10 +113,6 @@ export class AudioMgr extends Component {
         const soundPos = node ? node.worldPosition : undefined;
         this.playEffectBurst(this.clickClip, soundPos);
     }
-    /** 播放点击按钮1音效。 */
-    public playClickClip1() {
-        this.playEffectBurst(this.clickClip);
-    }
     /** 播放点击按钮2音效。 */
     public playClickClip2() {
         this.playEffectBurst(this.clickClip2);

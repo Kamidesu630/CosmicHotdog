@@ -30,7 +30,7 @@ export class ComWindowBg extends BaseWindow {
     public addListener(data: ComWindowBgInitData) {
         this.views['titleTxt'].getComponent(Label).string = data.title;
         this._closeCallback = data.closeCallback;
-        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true);
+        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true, 'close');
     }
 
     /** 点击关闭窗口 */

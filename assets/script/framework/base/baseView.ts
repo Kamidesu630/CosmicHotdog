@@ -84,7 +84,14 @@ export class BaseView extends Component {
     protected bindClickEvent(node:Node,callback:Function,isCilckSound:boolean = true,autioSound?:string){
         node.on(Node.EventType.TOUCH_END,()=>{
             callback.call(this);
-            if(isCilckSound)app.audioMgr.playClickClip();
+            if(isCilckSound){
+                if(autioSound === 'close'){
+                    app.audioMgr.playClickClip2();
+                }
+                else{
+                    app.audioMgr.playClickClip();
+                }
+            }
             // /**装备窗口音效*/
             // if(autioSound === "equipOpen")app.autioMgr.playEquipAudio();
             // /**装备音效*/
