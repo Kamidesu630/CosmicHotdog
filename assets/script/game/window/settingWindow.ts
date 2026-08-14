@@ -1,5 +1,5 @@
 import { _decorator, Node } from 'cc';
-import { BaseWindow } from '../../framework/base/baseWindow';
+import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
@@ -14,7 +14,7 @@ interface SettingWindowInitData {
 }
 
 @ccclass('settingWindow')
-export class SettingWindow extends BaseWindow {
+export class SettingWindow extends CommonPopupWindow {
     /** 开启 GM 窗口所需点击次数 */
     private static readonly GM_WINDOW_CLICK_COUNT: number = 5;
 
@@ -29,7 +29,7 @@ export class SettingWindow extends BaseWindow {
 
     constructor() {
         super();
-        this.views['close'] = null;
+        this.views['windowBg'] = null;
         this.views['musicBtn'] = null;
         this.views['soundBtn'] = null;
         this.views['vibrationBtn'] = null;
@@ -44,9 +44,9 @@ export class SettingWindow extends BaseWindow {
         this.addListener();
     }
 
-    public addListener() {
-        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.closeWindow);
+    public async addListener() {
         this.bindClickEvent(this.views['cheating'], this.onClickCheating, false);
+        await this.spawnWindowBg('设置', 'prefab/windowMinBg');
         this.initSetting();
         this.initActionButtons();
     }

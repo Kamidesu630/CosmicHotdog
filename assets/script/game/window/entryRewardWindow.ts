@@ -1,11 +1,11 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator } from 'cc';
 import app from '../../app';
 import { LocalCacheModule } from '../../framework/manager/localCacheMgr';
-import { BaseWindow } from '../../framework/base/baseWindow';
-const { ccclass, property } = _decorator;
+import { CommonPopupWindow } from './commonPopupWindow';
+const { ccclass } = _decorator;
 
 @ccclass('entryRewardWindow')
-export class EntryRewardWindow extends BaseWindow {
+export class EntryRewardWindow extends CommonPopupWindow {
     /**侧边栏每日奖励金币数量*/
     private readonly _rewardGold: number = 1000;
     /**侧边栏最近领奖日期缓存键*/
@@ -13,7 +13,7 @@ export class EntryRewardWindow extends BaseWindow {
 
     constructor(){
         super();
-        this.views["close"] = null;
+        this.views["windowBg"] = null;
         this.views["normal"] = null;
         this.views["disabled"] = null;
     }
@@ -24,13 +24,9 @@ export class EntryRewardWindow extends BaseWindow {
         this.refreshRewardButtonState();
     }
     
-    public addListener(){
-        this.bindClickEvent(this.views["close"].getChildByName('btn'),this.closeWindow,true);
+    public async addListener(){
+        await this.spawnWindowBg('领取奖励');
         this.bindClickEvent(this.views["normal"],this.clickReward,true);
-    }
-
-    public closeWindow(){
-        this.closeSelf();
     }
 
     /**领取奖励*/

@@ -1,5 +1,5 @@
 import { _decorator, instantiate, isValid, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
-import { BaseWindow } from '../../framework/base/baseWindow';
+import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { TaskDisplayData } from '../globalSystem/taskSystem';
@@ -7,7 +7,7 @@ import { TaskDisplayData } from '../globalSystem/taskSystem';
 const { ccclass } = _decorator;
 
 @ccclass('taskWindow')
-export class TaskWindow extends BaseWindow {
+export class TaskWindow extends CommonPopupWindow {
     /**任务内容容器*/
     private _taskContentNode: Node = null;
 
@@ -25,7 +25,7 @@ export class TaskWindow extends BaseWindow {
 
     constructor(){
         super();
-        this.views['close'] = null;
+        this.views['windowBg'] = null;
         this.views['taskList'] = null;
     }
 
@@ -36,14 +36,9 @@ export class TaskWindow extends BaseWindow {
         this.refreshTaskList();
     }
     
-    public addListener(){
-        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickHome);
+    public async addListener(){
+        await this.spawnWindowBg('任务');
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.onTaskProgressUpdated, this);
-    }
-
-    /**点击关闭窗口*/
-    private onClickHome() {
-        this.closeSelf();
     }
 
     /**缓存任务滚动节点*/

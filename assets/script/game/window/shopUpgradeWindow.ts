@@ -1,5 +1,5 @@
 import { _decorator, Button, instantiate, isValid, Label, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
-import { BaseWindow } from '../../framework/base/baseWindow';
+import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
@@ -7,7 +7,7 @@ import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUp
 const { ccclass } = _decorator;
 
 @ccclass('shopUpgradeWindow')
-export class ShopUpgradeWindow extends BaseWindow {
+export class ShopUpgradeWindow extends CommonPopupWindow {
     /**缓存金币文本组件*/
     private _goldText: Label = null;
 
@@ -22,7 +22,7 @@ export class ShopUpgradeWindow extends BaseWindow {
 
     constructor() {
         super();
-        this.views['close'] = null;
+        this.views['windowBg'] = null;
         this.views['gold'] = null;
         this.views['content'] = null;
     }
@@ -33,8 +33,8 @@ export class ShopUpgradeWindow extends BaseWindow {
         this.initializePurchaseList();
     }
 
-    public addListener() {
-        this.bindClickEvent(this.views["close"].getChildByName('btn'),this.onClickHome,true);
+    public async addListener() {
+        await this.spawnWindowBg('属性');
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPurchaseList, this);
         this.updateGold();
@@ -46,11 +46,6 @@ export class ShopUpgradeWindow extends BaseWindow {
             this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
         }
         this._goldText.string = app.userModel.gold.toString();
-    }
-
-    /**返回界面*/
-    public onClickHome() {
-        this.closeSelf();
     }
 
     /**初始化购买列表*/
