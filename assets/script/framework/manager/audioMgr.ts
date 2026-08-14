@@ -79,9 +79,30 @@ export class AudioMgr extends Component {
     /** 怪物攻击音效。 */
     @property(AudioClip)
     private enemyAttackClip: AudioClip = null!;
+    /** 远程怪物攻击音效。 */
+    @property(AudioClip)
+    private enemyRangedAttackClip: AudioClip = null!;
     /** 角色受击音效。 */
     @property(AudioClip)
     private heroHurtClip: AudioClip = null!;
+    /** 玩家升级音效。 */
+    @property(AudioClip)
+    private heroLevelUpClip: AudioClip = null!;
+    /** 连锁闪电音效。 */
+    @property(AudioClip)
+    private chainLightningClip: AudioClip = null!;
+    /** 地火伤害音效。 */
+    @property(AudioClip)
+    private lightningClip: AudioClip = null!;
+    /** 冰甲爆发音效。 */
+    @property(AudioClip)
+    private iceArmorCastClip: AudioClip = null!;
+    /** 火箭风暴发射音效。 */
+    @property(AudioClip)
+    private rocketStormCastClip: AudioClip = null!;
+    /** 火箭风暴命中音效。 */
+    @property(AudioClip)
+    private rocketStormHitClip: AudioClip = null!;
     /** 轨道炮释放音效。 */
     @property(AudioClip)
     private orbitalCannonCastClip: AudioClip = null!;
@@ -206,9 +227,37 @@ export class AudioMgr extends Component {
     public playEnemyAttackClip() {
         this.playEffectBurst(this.enemyAttackClip);
     }
+    /** 播放远程怪物攻击音效。 */
+    public playEnemyRangedAttackClip() {
+        this.playEffectBurst(this.enemyRangedAttackClip);
+    }
     /** 播放角色受击音效。 */
     public playHeroHurtClip() {
         this.playEffectBurst(this.heroHurtClip);
+    }
+    /** 播放玩家升级音效。 */
+    public playHeroLevelUpClip() {
+        this.playEffectBurst(this.heroLevelUpClip);
+    }
+    /** 播放连锁闪电音效。 */
+    public playChainLightningClip() {
+        this.playEffectBurst(this.chainLightningClip);
+    }
+    /** 播放地火伤害音效。 */
+    public playLightningClip() {
+        this.playEffectBurst(this.lightningClip);
+    }
+    /** 播放冰甲爆发音效。 */
+    public playIceArmorCastClip() {
+        this.playEffectBurst(this.iceArmorCastClip);
+    }
+    /** 播放火箭风暴发射音效。 */
+    public playRocketStormCastClip() {
+        this.playEffectBurst(this.rocketStormCastClip);
+    }
+    /** 播放火箭风暴命中音效。 */
+    public playRocketStormHitClip() {
+        this.playEffectBurst(this.rocketStormHitClip);
     }
     /** 播放轨道炮释放音效。 */
     public playOrbitalCannonCastClip() {

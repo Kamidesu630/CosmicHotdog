@@ -272,6 +272,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         const effectContext = this.buildEffectContext(skillSource);
 
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
+            app.audioMgr.playRocketStormCastClip();
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
                 const projectileResult = this.buildProjectileResult(
                     skillSource,
@@ -430,6 +431,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
+        bulletScript.playRocketStormHitSound = true;
         bulletScript.setTargetData(castResult.targetNode, projectileResult.landingWorldPosition);
         bulletScript.initBullet(spawnDirection, skillSource.campId);
     }

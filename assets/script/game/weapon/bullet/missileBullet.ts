@@ -33,6 +33,9 @@ export class MissileBullet extends bulletBase {
     /** 导弹所属阵营 */
     public campId: number = 0;
 
+    /** 是否播放火箭风暴命中音效 */
+    public playRocketStormHitSound: boolean = false;
+
     /** 导弹到达目标的判定阈值 */
     private _arriveThreshold: number = 20;
 
@@ -60,6 +63,7 @@ export class MissileBullet extends bulletBase {
         this._isFlying = false;
         this._isEnding = false;
         this.campId = 0;
+        this.playRocketStormHitSound = false;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
@@ -254,6 +258,9 @@ export class MissileBullet extends bulletBase {
 
         this._isEnding = true;
         this._isFlying = false;
+        if (this.playRocketStormHitSound) {
+            app.audioMgr.playRocketStormHitClip();
+        }
         this._applyExplosionDamage();
         this.playHitEffectAtWorldPosition(this.targetWorldPosition);
         this._recycle();
@@ -293,6 +300,7 @@ export class MissileBullet extends bulletBase {
         this._isFlying = false;
         this._travelDistance = 0;
         this.campId = 0;
+        this.playRocketStormHitSound = false;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;

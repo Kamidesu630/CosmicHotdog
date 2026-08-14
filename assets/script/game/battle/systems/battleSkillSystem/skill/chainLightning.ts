@@ -165,6 +165,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
+        app.audioMgr.playChainLightningClip();
         const baseEffectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         this.ensureCastLightPoolRegistered();
         await this.playCastLightEffect();

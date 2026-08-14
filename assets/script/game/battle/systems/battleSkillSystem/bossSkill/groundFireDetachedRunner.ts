@@ -93,6 +93,7 @@ export class GroundFireDetachedRunner extends BaseWindow {
             }
             fireInstance.reactionRemaining = 0;
             this.playCastEffect(fireInstance.centerWorldPosition);
+            app.audioMgr.playLightningClip();
             this.executeGroundFireDamage(fireInstance);
             this.disposeGroundFireInstance(fireInstance);
             this._groundFireInstanceList.splice(i, 1);

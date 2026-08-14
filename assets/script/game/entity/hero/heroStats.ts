@@ -392,6 +392,7 @@ export class HeroStats extends BattleAttributeStats {
         }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
         app.notification.emit(AppEventType.HERO_LEVEL_UP_EVENT, this.level);
+        app.audioMgr.playHeroLevelUpClip();
         app.taskSystem.recordTaskProgressByMax('heroLevel', this.heroData.key, this.level);
         this.scheduleOnce(() => {
             app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);

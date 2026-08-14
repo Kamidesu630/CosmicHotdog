@@ -89,6 +89,9 @@ export class UnitRangedAttack extends UnitAttackBase {
 
         /** 当前远程攻击快照 */
         const shotCombatData = this._buildShotCombatData();
+        if (this.unitController.campId === 2) {
+            app.audioMgr.playEnemyRangedAttackClip();
+        }
         await this._spawnBulletsByDirection(this._singleBulletDirection, shotCombatData, targetRuntime.node);
     }
 

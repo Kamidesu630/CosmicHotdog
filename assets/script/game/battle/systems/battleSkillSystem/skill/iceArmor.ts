@@ -343,6 +343,7 @@ export class IceArmor extends BaseWeaponSkillConfig {
 
         this.readCasterWorldPosition(casterRuntime, this._burstCenterWorldPosition);
         this.playBurstEffect(skillSource.skillId, burstRadius);
+        app.audioMgr.playIceArmorCastClip();
         const targetRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
             this._burstCenterWorldPosition,
             skillSource.campId,

@@ -2998,8 +2998,36 @@
       "__uuid__": "a3ac5ce9-b8f2-438a-b9d6-233eeb3189a1",
       "__expectedType__": "cc.AudioClip"
     },
+    "enemyRangedAttackClip": {
+      "__uuid__": "4dcfd496-f57d-4cd7-9564-548920556fc6",
+      "__expectedType__": "cc.AudioClip"
+    },
     "heroHurtClip": {
       "__uuid__": "b666d0c6-1f7a-43fa-831e-a6a6e04a521a",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "heroLevelUpClip": {
+      "__uuid__": "4949a4bf-954f-4611-aae3-02c2b578d7f3",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "chainLightningClip": {
+      "__uuid__": "c5bb9f80-5877-4e08-b56b-5ed1b5822e33",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "lightningClip": {
+      "__uuid__": "ff48632b-c99c-4db2-86d4-c2cbd02f40e9",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "iceArmorCastClip": {
+      "__uuid__": "2633d328-c79e-4326-bf89-3ff22e5ef536",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "rocketStormCastClip": {
+      "__uuid__": "f735ad6f-e88c-4bf6-b069-d1fa6d9a7f40",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "rocketStormHitClip": {
+      "__uuid__": "d736a1ac-4365-47d7-be4c-e58847f2c363",
       "__expectedType__": "cc.AudioClip"
     },
     "orbitalCannonCastClip": {
