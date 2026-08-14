@@ -329,6 +329,7 @@ export class DropRegistrySystem extends BaseWindow {
             return;
         }
         if (runtime.dropItem.isSpecialHealDrop) {
+            app.audioMgr.playHealthPackHealClip();
             for (let i = 0; i < runtime.count; i++) {
                 app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
             }

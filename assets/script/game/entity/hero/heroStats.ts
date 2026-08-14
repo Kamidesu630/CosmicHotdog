@@ -559,9 +559,6 @@ export class HeroStats extends BattleAttributeStats {
         if (healFeedbackType !== HeroHealFeedbackType.HEAL_ITEM_PICKUP) {
             return;
         }
-        if (actualHeal > 0) {
-            app.audioMgr.playHealthPackHealClip();
-        }
         app.notification.emit(AppEventType.HERO_HEAL_EVENT, actualHeal);
     }
 
