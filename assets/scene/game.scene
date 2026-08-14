@@ -2934,7 +2934,7 @@
       "__expectedType__": "cc.AudioClip"
     },
     "battleBgmClip": {
-      "__uuid__": "8fbe834b-5512-4793-9196-45769c5ea162",
+      "__uuid__": "f27cc4e3-b1d9-4386-93a0-8c213cdf71e3",
       "__expectedType__": "cc.AudioClip"
     },
     "battleIntroClip": {
@@ -3035,6 +3035,14 @@
     },
     "rocketStormHitClip": {
       "__uuid__": "d736a1ac-4365-47d7-be4c-e58847f2c363",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "defeatClip": {
+      "__uuid__": "6ceed2a9-b8b1-4dda-85b0-36fe90bd8e4c",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "victoryClip": {
+      "__uuid__": "a7762942-d4d1-4282-a164-0e2f62f13ab0",
       "__expectedType__": "cc.AudioClip"
     },
     "orbitalCannonCastClip": {

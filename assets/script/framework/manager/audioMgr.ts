@@ -106,6 +106,12 @@ export class AudioMgr extends Component {
     /** 火箭风暴命中音效。 */
     @property(AudioClip)
     private rocketStormHitClip: AudioClip = null!;
+    /** 失败结算音效。 */
+    @property(AudioClip)
+    private defeatClip: AudioClip = null!;
+    /** 胜利结算音效。 */
+    @property(AudioClip)
+    private victoryClip: AudioClip = null!;
     /** 轨道炮释放音效。 */
     @property(AudioClip)
     private orbitalCannonCastClip: AudioClip = null!;
@@ -134,6 +140,8 @@ export class AudioMgr extends Component {
     private readonly _battleIntroPlayCount: number = 1;
     /** 当前剩余的战斗开场音乐播放次数。 */
     private _remainingBattleIntroPlayCount: number = 0;
+    /** 是否播放战斗开场片段。 */
+    private _isBattleIntroLoop: boolean = false;
 
     onLoad() {
         if (this.audioSource) {
@@ -269,6 +277,14 @@ export class AudioMgr extends Component {
     public playRocketStormHitClip() {
         this.playEffectBurst(this.rocketStormHitClip);
     }
+    /** 播放失败结算音效。 */
+    public playDefeatClip() {
+        this.playEffect(this.defeatClip);
+    }
+    /** 播放胜利结算音效。 */
+    public playVictoryClip() {
+        this.playEffect(this.victoryClip);
+    }
     /** 播放轨道炮释放音效。 */
     public playOrbitalCannonCastClip() {
         this.playEffectBurst(this.orbitalCannonCastClip);
@@ -327,6 +343,10 @@ export class AudioMgr extends Component {
             return;
         }
 
+        if (!this._isBattleIntroLoop) {
+            this.playTargetBgm(this.battleBgmClip);
+            return;
+        }
         this.stopBgAudio();
         this._remainingBattleIntroPlayCount = this._battleIntroPlayCount;
         this.playNextBattleIntroAudio();
@@ -366,6 +386,22 @@ export class AudioMgr extends Component {
         if (this.audioSource.playing) {
             this.audioSource.stop();
         }
+    }
+
+    /** 暂停当前背景音乐。 */
+    public pauseBgAudio() {
+        if (!this._isMusicEnabled) {
+            return;
+        }
+        this.audioSource.pause();
+    }
+
+    /** 恢复当前背景音乐。 */
+    public resumeBgAudio() {
+        if (!this._isMusicEnabled) {
+            return;
+        }
+        this.audioSource.play();
     }
 
     /** 取消尚未执行的启动页背景音乐切换。 */

@@ -161,7 +161,9 @@ export class GameView extends BaseView {
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
+        app.audioMgr.pauseBgAudio();
         app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playDefeatClip();
         app.battleSaveSystem.clearSave();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
         app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
@@ -172,7 +174,9 @@ export class GameView extends BaseView {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        app.audioMgr.pauseBgAudio();
         app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playVictoryClip();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         app.battleSaveSystem.clearSave();
         this.unlockNextMapLevel();
