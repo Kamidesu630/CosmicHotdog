@@ -139,6 +139,7 @@ export class GoldenShield extends BaseManualSkillConfig {
 
     /** 释放金钟罩 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        app.audioMgr.playHero2Skill1Clip();
         /** 英雄控制器 */
         const heroController = skillSource.casterNode.getComponent(HeroController);
         /** 英雄数值脚本 */

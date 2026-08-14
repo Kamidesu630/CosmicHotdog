@@ -54,6 +54,9 @@ export class PrimaryBullet extends bulletBase {
     /** 爆炸镜头抖动频率 */
     public explodeShakeFrequency: number = 0;
 
+    /** 本次弹丸爆炸时是否播放主角1技能2爆炸音效。 */
+    public playHero1Skill2ExplodeSound: boolean = false;
+
     constructor() {
         super();
         this.views['img'] = null;
@@ -74,10 +77,12 @@ export class PrimaryBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
+        this.playHero1AttackHitSound = false;
         this.explodeShakeDuration = 0;
         this.explodeShakeAmplitudeX = 0;
         this.explodeShakeAmplitudeY = 0;
         this.explodeShakeFrequency = 0;
+        this.playHero1Skill2ExplodeSound = false;
 
         if (!this.isInit) {
             this.flyAnim = this.node.getComponent(Animation);
@@ -200,6 +205,7 @@ export class PrimaryBullet extends bulletBase {
         }
 
         this.applyDamageToRuntime(runtime);
+        this.playHero1AttackHitSoundIfNeeded();
         this.onBulletHitTarget(runtime);
         this._playHitEffect();
     }
@@ -219,6 +225,9 @@ export class PrimaryBullet extends bulletBase {
 
     /** 播放命中动画特效 */
     private _playHitEffect() {
+        if (this.playHero1Skill2ExplodeSound) {
+            app.audioMgr.playHero1Skill2ExplodeClip();
+        }
         this.playHitEffectAtCurrentPosition();
         this._playExplodeCameraShake();
         this._recycle();
@@ -281,6 +290,7 @@ export class PrimaryBullet extends bulletBase {
         this.explodeShakeAmplitudeX = 0;
         this.explodeShakeAmplitudeY = 0;
         this.explodeShakeFrequency = 0;
+        this.playHero1Skill2ExplodeSound = false;
         this.views['img'].active = false;
         this.unregisterProjectileFrameTask();
         app.objectPoolManager.recycle(this.poolKey, this.node);

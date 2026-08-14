@@ -123,6 +123,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
 
     /** 触发一次杀戮被动增益 */
     private triggerBuff(skillSource: BattleSkillSourceRuntime) {
+        app.audioMgr.playHero1Skill3Clip();
         const effectList = this.buildBuffEffectList();
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',

@@ -104,6 +104,12 @@ export class UnitStats extends BattleAttributeStats {
         this._lastDamageCasterNode = casterNode || null;
         damage = this.buildColorAffixDamage(damage, casterNode);
         this.hitFlashRed();
+        if (isCritical) {
+            app.audioMgr.playEnemyCriticalHitClip();
+        }
+        else {
+            app.audioMgr.playEnemyHurtClip();
+        }
         if (this.isGmLockHpEnabled()) {
             const finalArmor = this.armor;
             const damageReduction = finalArmor / (finalArmor + this.armorConstant);

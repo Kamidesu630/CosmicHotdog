@@ -285,6 +285,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         const baseDirection = new Vec3(castResult.castDirection.x, castResult.castDirection.y, castResult.castDirection.z);
         baseDirection.normalize();
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
+            app.audioMgr.playHero1AttackCastClip();
             const shotPlanList = this.buildWaveShotPlanList(projectileCount, waveEmitDuration, randomOffsetAngle);
             const hasWaveCompleted = await this.executeWaveShotPlanList(
                 skillSource,
@@ -395,6 +396,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         bulletScript.skillEffectContext = effectContext;
         bulletScript.setTargetData(null, this._landingWorldPosition);
         bulletScript.initBullet(this._shotDirection, skillSource.campId);
+        bulletScript.playHero1AttackHitSound = true;
     }
 
     /** 构建单波散弹计划 */

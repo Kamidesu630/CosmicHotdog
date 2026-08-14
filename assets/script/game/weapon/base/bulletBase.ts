@@ -27,6 +27,9 @@ export class bulletBase extends BaseWindow {
     /** 命中特效对象池键名 */
     public hitEffectKey: string = '';
 
+    /** 本次弹丸命中时是否播放主角1普攻命中音效。 */
+    public playHero1AttackHitSound: boolean = false;
+
     /** 命中特效是否使用 Spine 动画 */
     @property({
         displayName: '命中特效使用Spine动画',
@@ -253,6 +256,13 @@ export class bulletBase extends BaseWindow {
         const finalDamage = runtime.stats.takeDamage(damageResult.damage, casterNode, damageResult.isCritical);
         if (damageResult.isCritical && finalDamage > 0 && casterNode === app.combatData.heroData.node) {
             app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
+        }
+    }
+
+    /** 按当前弹丸配置播放主角1普攻命中音效。 */
+    protected playHero1AttackHitSoundIfNeeded() {
+        if (this.playHero1AttackHitSound) {
+            app.audioMgr.playHero1AttackHitClip();
         }
     }
 

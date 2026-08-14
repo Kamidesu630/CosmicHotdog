@@ -225,6 +225,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         castResult: BattleSkillCastResult,
     ) {
         this._pendingImmediateRecast = false;
+        app.audioMgr.playOrbitSwordHitClip();
 
         /** 环绕剑表现预制体 */
         const swordPrefab = skillSource.skillPreview['swordEffectPrefab'] as Prefab | null;

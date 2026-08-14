@@ -105,6 +105,7 @@ export class GameView extends BaseView {
         }
 
         this._isBattleTransitionRunning = true;
+        app.audioMgr.stopBgAudio();
         app.combatData.isBattleFlowActive = true;
         app.uiMgr.showLoadingGameWindow();
         try {

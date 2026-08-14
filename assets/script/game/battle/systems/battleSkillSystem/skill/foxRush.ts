@@ -85,6 +85,7 @@ export class FoxRush extends PierceProjectile {
     /** 释放贯穿弹并刷新本次冲击区域 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         await super.cast(skillSource, castResult);
+        app.audioMgr.playHero2Skill2Clip();
         await this.activateZone(skillSource, castResult);
     }
 

@@ -376,6 +376,8 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.setTargetData(lockedTargetNode, this._lockedImpactWorldPosition);
         bulletScript.initBullet(this._lockedDirection, skillSource.campId);
+        bulletScript.playHero1AttackHitSound = true;
+        app.audioMgr.playHero1AttackCastClip();
     }
 
     /** 构建单波子弹数 */

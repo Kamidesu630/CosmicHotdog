@@ -215,11 +215,13 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         bulletScript.explodeShakeAmplitudeX = this._explodeShakeAmplitudeX;
         bulletScript.explodeShakeAmplitudeY = this._explodeShakeAmplitudeY;
         bulletScript.explodeShakeFrequency = this._explodeShakeFrequency;
+        bulletScript.playHero1Skill2ExplodeSound = true;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource);
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
         bulletScript.setTargetData(null, projectileResult.landingWorldPosition);
         bulletScript.initBullet(projectileResult.direction, skillSource.campId);
+        app.audioMgr.playHero1Skill2CastClip();
     }
 
     /** 读取施法者世界坐标 */

@@ -97,6 +97,7 @@ export class SnakeRuneBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
+        this.playHero1AttackHitSound = false;
         this.targetNode = null;
         this.targetWorldPosition.set(0, 0, 0);
         this.projectileVisualScale = 1;
@@ -290,6 +291,7 @@ export class SnakeRuneBullet extends bulletBase {
         this._hitWorldPosition.set(impactWorldPosition);
         this.node.setWorldPosition(this._hitWorldPosition);
         this.applyDamageToRuntime(targetRuntime);
+        this.playHero1AttackHitSoundIfNeeded();
         this.playHitEffectAtWorldPosition(this._hitWorldPosition);
         this.recycleBullet();
     }
