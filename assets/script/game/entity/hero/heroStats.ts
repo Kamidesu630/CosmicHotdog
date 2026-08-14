@@ -530,7 +530,23 @@ export class HeroStats extends BattleAttributeStats {
         }
         this._lastDamageCasterNode = casterNode || null;
         this._lastDamageSourceId = sourceId;
-        return super.takeDamage(shieldDamage, casterNode, isCritical, sourceId);
+        /** 本次护甲结算后的实际伤害。 */
+        const finalDamage = super.takeDamage(shieldDamage, casterNode, isCritical, sourceId);
+        if (finalDamage > 0) {
+            this.playHeroHurtAudio(casterNode);
+        }
+        return finalDamage;
+    }
+
+    /** 敌方单位造成实际伤害时播放角色受击音效。 */
+    private playHeroHurtAudio(casterNode: Node | undefined) {
+        if (casterNode !== undefined) {
+            /** 当前伤害来源单位运行时数据。 */
+            const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(casterNode);
+            if (casterRuntime !== null && casterRuntime.campId === 2) {
+                app.audioMgr.playHeroHurtClip();
+            }
+        }
     }
 
     /** 按敌方技能效果直接处决英雄，并记录致死来源 */

@@ -31,6 +31,9 @@ export class AudioMgr extends Component {
     /**战斗界面背景音乐*/
     @property(AudioClip)
     private battleBgmClip: AudioClip = null!;
+    /** Boss战背景音乐。 */
+    @property(AudioClip)
+    private bossBattleBgmClip: AudioClip = null!;
     /** 通用点击音效。 */
     @property(AudioClip)
     private clickClip: AudioClip = null!;
@@ -70,6 +73,21 @@ export class AudioMgr extends Component {
     /** 血包回血音效。 */
     @property(AudioClip)
     private healthPackHealClip: AudioClip = null!;
+    /** 残血音效。 */
+    @property(AudioClip)
+    private lowHealthClip: AudioClip = null!;
+    /** 怪物攻击音效。 */
+    @property(AudioClip)
+    private enemyAttackClip: AudioClip = null!;
+    /** 角色受击音效。 */
+    @property(AudioClip)
+    private heroHurtClip: AudioClip = null!;
+    /** 轨道炮释放音效。 */
+    @property(AudioClip)
+    private orbitalCannonCastClip: AudioClip = null!;
+    /** 轨道炮爆炸音效。 */
+    @property(AudioClip)
+    private orbitalCannonExplodeClip: AudioClip = null!;
 
 
     /** 用户总音量（0~1）。 */
@@ -78,6 +96,8 @@ export class AudioMgr extends Component {
     private _isMusicEnabled = true;
     /** 是否启用音效（受设置控制）。 */
     private _isEffectEnabled = true;
+    /** 残血循环音效是否正在播放。 */
+    private _isLowHealthClipPlaying = false;
     /** 是否已绑定设置事件。 */
     private _hasBindSettingEvent = false;
     /** 当前期望播放的背景音乐。 */
@@ -95,6 +115,7 @@ export class AudioMgr extends Component {
     }
 
     onDestroy() {
+        this.stopLowHealthClip();
         this.cancelStartAudioBgmTimer();
         this.unbindSettingEvents();
     }
@@ -161,6 +182,42 @@ export class AudioMgr extends Component {
     public playHealthPackHealClip() {
         this.playEffectBurst(this.healthPackHealClip);
     }
+    /** 播放残血音效。 */
+    public playLowHealthClip() {
+        if (this._isLowHealthClipPlaying || !this._isEffectEnabled) {
+            return;
+        }
+        this.audioSource2.clip = this.lowHealthClip;
+        this.audioSource2.loop = true;
+        this.audioSource2.play();
+        this._isLowHealthClipPlaying = true;
+    }
+    /** 停止残血循环音效。 */
+    public stopLowHealthClip() {
+        if (!this._isLowHealthClipPlaying) {
+            return;
+        }
+        this.audioSource2.stop();
+        this.audioSource2.loop = false;
+        this.audioSource2.clip = null;
+        this._isLowHealthClipPlaying = false;
+    }
+    /** 播放怪物攻击音效。 */
+    public playEnemyAttackClip() {
+        this.playEffectBurst(this.enemyAttackClip);
+    }
+    /** 播放角色受击音效。 */
+    public playHeroHurtClip() {
+        this.playEffectBurst(this.heroHurtClip);
+    }
+    /** 播放轨道炮释放音效。 */
+    public playOrbitalCannonCastClip() {
+        this.playEffectBurst(this.orbitalCannonCastClip);
+    }
+    /** 播放轨道炮爆炸音效。 */
+    public playOrbitalCannonExplodeClip() {
+        this.playEffectBurst(this.orbitalCannonExplodeClip);
+    }
     /**播放主页入场音效*/
     public playStartAudio() {
         this.playEffect(this.startAudioClip);
@@ -207,6 +264,12 @@ export class AudioMgr extends Component {
     public playBattleAudio() {
         this.cancelStartAudioBgmTimer();
         this.playTargetBgm(this.battleBgmClip);
+    }
+
+    /** 播放Boss战背景音乐。 */
+    public playBossBattleAudio() {
+        this.cancelStartAudioBgmTimer();
+        this.playTargetBgm(this.bossBattleBgmClip);
     }
 
 
@@ -282,6 +345,9 @@ export class AudioMgr extends Component {
     /** 音效开关回调。 */
     private onEffectSwitchChanged() {
         this.syncSwitchStateFromUserModel();
+        if (!this._isEffectEnabled) {
+            this.stopLowHealthClip();
+        }
     }
 
     /** 应用音乐状态：关闭时立停，开启时恢复。 */

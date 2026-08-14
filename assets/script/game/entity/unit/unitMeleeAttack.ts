@@ -38,6 +38,9 @@ export class UnitMeleeAttack extends UnitAttackBase {
             return;
         }
 
+        if (this.unitController.campId === 2) {
+            app.audioMgr.playEnemyAttackClip();
+        }
         targetRuntime.stats.takeDamage(this.unitStats.attack, this.node);
     }
 }

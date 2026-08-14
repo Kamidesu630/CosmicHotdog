@@ -413,10 +413,12 @@ export class BattleCommon extends BaseWindow {
         if(boolean){
             this.views['hitRed'].active = true;
             this._hitRedAnim.play();
+            app.audioMgr.playLowHealthClip();
         }
         else{
             this.views['hitRed'].active = false;
             this._hitRedAnim.stop();
+            app.audioMgr.stopLowHealthClip();
         }
     }
 
@@ -543,6 +545,7 @@ export class BattleCommon extends BaseWindow {
             throw new Error('[BattleCommon] Boss 战转场结束后未找到 Boss 运行时，无法显示血条');
         }
         await this.showBossHp(bossRuntime.stats as UnitStats);
+        app.audioMgr.playBossBattleAudio();
         app.combatData.isBossArenaActive = true;
     }
 

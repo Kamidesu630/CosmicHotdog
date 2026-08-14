@@ -174,6 +174,7 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
 
     /** 执行一次轨道轰炸 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        app.audioMgr.playOrbitalCannonCastClip();
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const heroStats = this.getHeroStats(skillSource);
@@ -407,6 +408,7 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
                 poolKey: this.buildExplosionEffectPoolKey(skillSource.skillId),
                 autoRecycleOnFinished: true,
                 onDamageCallback: () => {
+                    app.audioMgr.playOrbitalCannonExplodeClip();
                     this.playExplosionCameraShake();
                     this.executeGlobalNormalEnemy(skillSource);
                     this.applyExplosionDamage(

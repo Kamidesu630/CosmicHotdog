@@ -2934,6 +2934,10 @@
       "__expectedType__": "cc.AudioClip"
     },
     "battleBgmClip": null,
+    "bossBattleBgmClip": {
+      "__uuid__": "fc533dd9-81b1-433f-b59c-70f994df8a65",
+      "__expectedType__": "cc.AudioClip"
+    },
     "clickClip": {
       "__uuid__": "b600b9eb-e9d0-4c3b-9b32-6380a4dedc92",
       "__expectedType__": "cc.AudioClip"
@@ -2984,6 +2988,26 @@
     },
     "healthPackHealClip": {
       "__uuid__": "60b85a02-5194-4c53-86c9-cd0bae5f11a3",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "lowHealthClip": {
+      "__uuid__": "f37bf58d-2631-4cef-9b80-68a0ce4d972f",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "enemyAttackClip": {
+      "__uuid__": "a3ac5ce9-b8f2-438a-b9d6-233eeb3189a1",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "heroHurtClip": {
+      "__uuid__": "b666d0c6-1f7a-43fa-831e-a6a6e04a521a",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "orbitalCannonCastClip": {
+      "__uuid__": "f326e917-0422-44d9-a2cf-c4c3db939edc",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "orbitalCannonExplodeClip": {
+      "__uuid__": "c0d61357-8eb7-454c-9763-498a049f8b89",
       "__expectedType__": "cc.AudioClip"
     },
     "_id": "aa/X+ZUU9OIYhLsp8z507a"
