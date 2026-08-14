@@ -110,6 +110,7 @@ export class GameView extends BaseView {
         app.uiMgr.showLoadingGameWindow();
         try {
             await this.enterCurrentBattle();
+            app.audioMgr.playBattleAudio();
             app.uiMgr.completeLoadingGameWindow();
         }
         catch (error) {
@@ -135,6 +136,7 @@ export class GameView extends BaseView {
             await this.exitCurrentBattleAndClearObjectPools();
             app.combatData.isBattleFlowActive = true;
             await this.enterCurrentBattle();
+            app.audioMgr.playBattleAudio();
             app.uiMgr.completeLoadingGameWindow();
         } catch (error) {
             app.combatData.isBattleFlowActive = false;

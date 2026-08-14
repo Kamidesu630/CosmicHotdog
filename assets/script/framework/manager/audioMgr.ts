@@ -31,6 +31,9 @@ export class AudioMgr extends Component {
     /**战斗界面背景音乐*/
     @property(AudioClip)
     private battleBgmClip: AudioClip = null!;
+    /** 战斗背景音乐开场片段。 */
+    @property(AudioClip)
+    private battleIntroClip: AudioClip = null!;
     /** Boss战背景音乐。 */
     @property(AudioClip)
     private bossBattleBgmClip: AudioClip = null!;
@@ -125,6 +128,12 @@ export class AudioMgr extends Component {
     private _targetBgmClip: AudioClip | null = null;
     /** 启动页入场音效结束后的背景音乐定时器。 */
     private _startAudioBgmTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 战斗开场音乐结束后的循环背景音乐定时器。 */
+    private _battleIntroBgmTimer: ReturnType<typeof setTimeout> | null = null;
+    /** 战斗开场音乐完整播放次数。 */
+    private readonly _battleIntroPlayCount: number = 3;
+    /** 当前剩余的战斗开场音乐播放次数。 */
+    private _remainingBattleIntroPlayCount: number = 0;
 
     onLoad() {
         if (this.audioSource) {
@@ -138,6 +147,7 @@ export class AudioMgr extends Component {
     onDestroy() {
         this.stopLowHealthClip();
         this.cancelStartAudioBgmTimer();
+        this.cancelBattleIntroBgmTimer();
         this.unbindSettingEvents();
     }
 
@@ -302,6 +312,7 @@ export class AudioMgr extends Component {
     /** 播放背景音乐。 */
     public playBgAudio() {
         this.cancelStartAudioBgmTimer();
+        this.cancelBattleIntroBgmTimer();
         this.playTargetBgm(this.bgmClip);
     }
     /** 播放启动页背景音乐*/
@@ -312,12 +323,40 @@ export class AudioMgr extends Component {
     /** 播放战斗界面背景音乐*/
     public playBattleAudio() {
         this.cancelStartAudioBgmTimer();
-        this.playTargetBgm(this.battleBgmClip);
+        this.cancelBattleIntroBgmTimer();
+        this._targetBgmClip = this.battleBgmClip;
+        if (!this._isMusicEnabled) {
+            return;
+        }
+
+        this.stopBgAudio();
+        this._remainingBattleIntroPlayCount = this._battleIntroPlayCount;
+        this.playNextBattleIntroAudio();
+    }
+
+    /** 播放下一次战斗开场音乐，全部完成后切换循环战斗背景音乐。 */
+    private playNextBattleIntroAudio() {
+        if (this._remainingBattleIntroPlayCount <= 0) {
+            this.playTargetBgm(this.battleBgmClip);
+            return;
+        }
+
+        this.audioSource.clip = this.battleIntroClip;
+        this.audioSource.loop = false;
+        this.audioSource.play();
+        this._remainingBattleIntroPlayCount -= 1;
+        /** 战斗开场音乐时长，单位毫秒。 */
+        const battleIntroDurationMs = Math.ceil(this.battleIntroClip.getDuration() * 1000);
+        this._battleIntroBgmTimer = setTimeout(() => {
+            this._battleIntroBgmTimer = null;
+            this.playNextBattleIntroAudio();
+        }, battleIntroDurationMs);
     }
 
     /** 播放Boss战背景音乐。 */
     public playBossBattleAudio() {
         this.cancelStartAudioBgmTimer();
+        this.cancelBattleIntroBgmTimer();
         this.playTargetBgm(this.bossBattleBgmClip);
     }
 
@@ -325,6 +364,7 @@ export class AudioMgr extends Component {
     /** 停止背景音乐。 */
     public stopBgAudio() {
         this.cancelStartAudioThenBgm();
+        this.cancelBattleIntroBgmTimer();
         if (this.audioSource.playing) {
             this.audioSource.stop();
         }
@@ -336,6 +376,15 @@ export class AudioMgr extends Component {
             clearTimeout(this._startAudioBgmTimer);
             this._startAudioBgmTimer = null;
         }
+    }
+
+    /** 取消尚未执行的战斗循环背景音乐切换。 */
+    private cancelBattleIntroBgmTimer() {
+        if (this._battleIntroBgmTimer !== null) {
+            clearTimeout(this._battleIntroBgmTimer);
+            this._battleIntroBgmTimer = null;
+        }
+        this._remainingBattleIntroPlayCount = 0;
     }
 
     /** 恢复当前目标背景音乐（用于广告/切前后台后兜底恢复）。 */

@@ -2933,7 +2933,14 @@
       "__uuid__": "5f08f489-de35-44c9-81e6-d18f2a343df9",
       "__expectedType__": "cc.AudioClip"
     },
-    "battleBgmClip": null,
+    "battleBgmClip": {
+      "__uuid__": "a1bbeb27-015f-4f22-8e61-5f82f425e545",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "battleIntroClip": {
+      "__uuid__": "8fbe834b-5512-4793-9196-45769c5ea162",
+      "__expectedType__": "cc.AudioClip"
+    },
     "bossBattleBgmClip": {
       "__uuid__": "fc533dd9-81b1-433f-b59c-70f994df8a65",
       "__expectedType__": "cc.AudioClip"
