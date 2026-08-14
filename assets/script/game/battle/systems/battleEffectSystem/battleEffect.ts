@@ -50,6 +50,7 @@ export class BattleEffect {
     public applyAddGold(effectRuntime: EffectRuntime, targetNode: Node) {
         const heroStats = this.getHeroStats(targetNode);
         const finalGold = heroStats.calculateGoldGain(effectRuntime.value);
+        app.combatData.addBattleGoldGain(finalGold);
         app.userModel.gold = app.userModel.gold + finalGold;
     }
 

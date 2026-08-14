@@ -37,6 +37,9 @@ export class CombatData{
     /** 当前是否处于战斗进入、战斗运行或结算流程 */
     private _isBattleFlowActive: boolean = false;
 
+    /** 本局通过战斗拾取获得的金币总数 */
+    private _battleGoldGain: number = 0;
+
     /** 设置当前战斗流程状态 */
     public set isBattleFlowActive(val: boolean) {
         this._isBattleFlowActive = val;
@@ -45,6 +48,16 @@ export class CombatData{
     /** 获取当前战斗流程状态 */
     public get isBattleFlowActive() {
         return this._isBattleFlowActive;
+    }
+
+    /** 累加本局通过战斗拾取获得的金币 */
+    public addBattleGoldGain(gold: number) {
+        this._battleGoldGain = this._battleGoldGain + gold;
+    }
+
+    /** 获取本局通过战斗拾取获得的金币总数 */
+    public get battleGoldGain() {
+        return this._battleGoldGain;
     }
 
     /** 本局已获得的彩词条编号，0 表示尚未获得 */
@@ -526,6 +539,7 @@ export class CombatData{
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
         this._isBattleFlowActive = false;
+        this._battleGoldGain = 0;
         this._colorAffixId = 0;
         this._heroData = {
             stats: null,

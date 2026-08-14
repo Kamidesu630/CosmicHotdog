@@ -1,4 +1,4 @@
-import { _decorator, Label, RichText } from 'cc';
+import { _decorator, isValid, Label, RichText, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -13,6 +13,10 @@ interface MapDataRow {
 export class VictoryWindow extends BaseWindow {
     /**缓存金币文本组件*/
     private _goldText: Label = null;
+    /** 金币奖励图标资源路径 */
+    private readonly _goldRewardIconPath: string = 'item/icon_common_item_gold/spriteFrame';
+    /** 金币奖励图标所属分包 */
+    private readonly _goldRewardIconBundle: string = 'common';
     constructor() {
         super();
         this.views['btn_1'] = null;
@@ -20,6 +24,7 @@ export class VictoryWindow extends BaseWindow {
         this.views['home'] = null;
         this.views['gold'] = null;
         this.views['timeText'] = null;
+        this.views['rewardList'] = null;
     }
 
     public initUI(data?: any) {
@@ -27,6 +32,7 @@ export class VictoryWindow extends BaseWindow {
         this.addListener();
         this.refreshNextLevelButtonState();
         this.updateTime(app.commonModel.battleElapsedSecond);
+        this.refreshGoldReward();
     }
 
     public addListener() {
@@ -104,6 +110,28 @@ export class VictoryWindow extends BaseWindow {
             this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
         }
         this._goldText.string = app.userModel.gold.toString();
+    }
+
+    /** 刷新本局金币奖励展示 */
+    private async refreshGoldReward() {
+        /** 奖励模板节点 */
+        const rewardItemNode = this.views['rewardList'].getChildByName('item');
+        /** 奖励数量文本 */
+        const rewardCountText = rewardItemNode.getChildByName('count').getComponent(Label);
+        /** 奖励图标 */
+        const rewardIcon = rewardItemNode.getChildByName('icon').getComponent(Sprite);
+        rewardCountText.string = app.combatData.battleGoldGain.toString();
+
+        /** 金币奖励图标资源 */
+        const goldRewardIconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            this._goldRewardIconPath,
+            SpriteFrame,
+            this._goldRewardIconBundle,
+        );
+        if (!isValid(this.node, true)) {
+            return;
+        }
+        rewardIcon.spriteFrame = goldRewardIconSpriteFrame;
     }
 
     /**更新通关时间*/
