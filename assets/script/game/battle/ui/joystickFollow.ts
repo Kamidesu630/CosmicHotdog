@@ -58,6 +58,7 @@ export class JoystickFollow extends BaseWindow {
         // 游戏暂停时按暂停来源处理摇杆输入
         app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, this.toggleTouchLayer, this);
+        app.notification.on(AppEventType.MSG_UPDATE_JOYSTICK_MODE, this.onJoystickModeChanged, this);
 
         this.joystickMain = this.views["StickBg"];
         this.joystickMain.active = false;
@@ -142,8 +143,8 @@ export class JoystickFollow extends BaseWindow {
 
     //触摸松开
     touchEnd() {
-        // 有效拖动松手后保留最后方向，轻点则保持按下时写入的停止状态
-        if (!this._hasDragged) {
+        // 自动摇杆在有效拖动松手后保留方向，即时摇杆松手后停止
+        if (!app.userModel.isJoystickAuto || !this._hasDragged) {
             this.clearJoystickInput();
         }
         this._hasDragged = false;
@@ -162,6 +163,13 @@ export class JoystickFollow extends BaseWindow {
             return;
         }
         this.forceStopJoystick();
+    }
+
+    /** 切换到即时摇杆时立即停止当前持续移动 */
+    private onJoystickModeChanged(isJoystickAuto: boolean) {
+        if (!isJoystickAuto) {
+            this.forceStopJoystick();
+        }
     }
 
     /** 硬暂停或触摸取消时强制停止 */

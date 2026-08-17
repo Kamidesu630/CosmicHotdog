@@ -7,6 +7,8 @@ export enum AppEventType {
     MSG_UPDATE_ISEFFECT = "MSG_UPDATE_ISEFFECT",
     /**更新是否启用震动 */
     MSG_UPDATE_ISVIBRATION = "MSG_UPDATE_ISVIBRATION",
+    /**更新摇杆操作模式 */
+    MSG_UPDATE_JOYSTICK_MODE = "MSG_UPDATE_JOYSTICK_MODE",
 
 
 

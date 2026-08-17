@@ -46,6 +46,8 @@ interface UserSettingCacheData {
     isSound: boolean;
     /**震动开关*/
     isVibration: boolean;
+    /**是否启用自动摇杆*/
+    isJoystickAuto: boolean;
 }
 
 /** 用户本地进度缓存 */
@@ -358,6 +360,19 @@ export class UserModel{
         return this._isVibration;
     }
 
+    /** 自动摇杆状态 */
+    private _isJoystickAuto: boolean = true;
+    /** 设置自动摇杆状态 */
+    public set isJoystickAuto(val: boolean) {
+        this._isJoystickAuto = val;
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.MSG_UPDATE_JOYSTICK_MODE, this._isJoystickAuto);
+    }
+    /** 获取自动摇杆状态 */
+    public get isJoystickAuto(): boolean {
+        return this._isJoystickAuto;
+    }
+
     /**玩家关卡*/
     private _level: number = 1;
     /***设置玩家关卡*/
@@ -451,6 +466,7 @@ export class UserModel{
                 isMusic: true,
                 isSound: true,
                 isVibration: true,
+                isJoystickAuto: true,
             },
             progress: {
                 gold: 100,
@@ -485,6 +501,7 @@ export class UserModel{
                 isMusic: this._isMusic,
                 isSound: this._isSound,
                 isVibration: this._isVibration,
+                isJoystickAuto: this._isJoystickAuto,
             },
             progress: {
                 gold: this._gold,
@@ -513,6 +530,7 @@ export class UserModel{
         this._isMusic = settingCacheData.isMusic === true;
         this._isSound = settingCacheData.isSound === true;
         this._isVibration = settingCacheData.isVibration === true;
+        this._isJoystickAuto = settingCacheData.isJoystickAuto !== false;
     }
 
     /** 应用进度缓存 */

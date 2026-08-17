@@ -92,6 +92,10 @@ export class SettingWindow extends CommonPopupWindow {
         this.setButtonState(this.views['soundBtn'], app.userModel.isSound);
         this.bindClickEvent(sound, this.soundControl);
 
+        const joystick = this.views['joystickBtn'].getChildByName('btn');
+        this.setButtonState(this.views['joystickBtn'], app.userModel.isJoystickAuto);
+        this.bindClickEvent(joystick, this.joystickControl);
+
         const vibration = this.views['vibrationBtn'].getChildByName('btn');
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         this.bindClickEvent(vibration, this.vibrationControl);
@@ -138,6 +142,12 @@ export class SettingWindow extends CommonPopupWindow {
         app.userModel.isVibration = !app.userModel.isVibration;
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         console.log(`[SettingWindow] 震动控制: ${app.userModel.isVibration}`);
+    }
+
+    /** 摇杆操作模式控制 */
+    public joystickControl() {
+        app.userModel.isJoystickAuto = !app.userModel.isJoystickAuto;
+        this.setButtonState(this.views['joystickBtn'], app.userModel.isJoystickAuto);
     }
 
     /** 点击返回启动界面 */
