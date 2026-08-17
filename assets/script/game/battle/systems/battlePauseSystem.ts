@@ -40,7 +40,7 @@ export class BattlePauseSystem {
             app.commonModel.gameStatus = false;
             return;
         }
-        this._emitPauseState(false);
+        this._emitPauseState(false, safeReason);
     }
 
     /** 移除一个暂停来源 */
@@ -56,7 +56,7 @@ export class BattlePauseSystem {
             app.commonModel.gameStatus = false;
             return;
         }
-        this._emitPauseState(true);
+        this._emitPauseState(true, safeReason);
     }
 
     /** 清空全部暂停来源并恢复运行 */
@@ -82,12 +82,12 @@ export class BattlePauseSystem {
     }
 
     /** 统一同步暂停状态并派发事件 */
-    private _emitPauseState(isRunning: boolean) {
+    private _emitPauseState(isRunning: boolean, reason: string = '') {
         app.commonModel.gameStatus = isRunning;
         if (isRunning) {
-            app.notification.emit(AppEventType.GAME_START, true);
+            app.notification.emit(AppEventType.GAME_START, true, reason);
             return;
         }
-        app.notification.emit(AppEventType.GAME_PAUSE, false);
+        app.notification.emit(AppEventType.GAME_PAUSE, false, reason);
     }
 }

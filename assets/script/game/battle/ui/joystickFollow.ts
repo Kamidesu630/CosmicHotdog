@@ -2,6 +2,7 @@ import { _decorator, Component, EventTouch, input, Node, UITransform, Vec3 } fro
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { BattlePauseReason } from '../systems/battlePauseSystem';
 
 const { ccclass, property } = _decorator;
 
@@ -54,8 +55,8 @@ export class JoystickFollow extends BaseWindow {
         this.touchScreen.on(Node.EventType.TOUCH_END, this.touchEnd, this);
         this.touchScreen.on(Node.EventType.TOUCH_CANCEL, this.touchCancel, this);
 
-        // 游戏暂停时，立刻清空一次当前摇杆输入
-        app.notification.on(AppEventType.GAME_PAUSE, this.forceStopJoystick, this);
+        // 游戏暂停时按暂停来源处理摇杆输入
+        app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, this.toggleTouchLayer, this);
 
         this.joystickMain = this.views["StickBg"];
@@ -154,7 +155,16 @@ export class JoystickFollow extends BaseWindow {
         this.forceStopJoystick();
     }
 
-    /** 暂停、隐藏触摸层或触摸取消时强制停止 */
+    /** 技能瞄准暂停保留方向，其他暂停强制停止 */
+    private onGamePause(isRunning: boolean, reason: string) {
+        if (reason === BattlePauseReason.SKILL_AIM) {
+            this.resetJoystickVisual();
+            return;
+        }
+        this.forceStopJoystick();
+    }
+
+    /** 硬暂停或触摸取消时强制停止 */
     private forceStopJoystick() {
         this._hasDragged = false;
         this.clearJoystickInput();
@@ -185,7 +195,7 @@ export class JoystickFollow extends BaseWindow {
 
     /** 控制摇杆触摸层显隐 */
     private toggleTouchLayer(visible: boolean) {
-        this.forceStopJoystick();
+        this.resetJoystickVisual();
         this.touchScreen.active = visible;
     }
 
