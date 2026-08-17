@@ -114,6 +114,7 @@
     "configProjectileBasePixelDiameter": 75,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
+    "configAutoCastSearchRange": 0,
     "configNeedManualAim": false,
     "configIndicatorShape": "rect",
     "configIndicatorCircleRadius": 100,

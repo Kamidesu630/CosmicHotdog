@@ -173,6 +173,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
+        app.notification.on(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
         app.notification.on(AppEventType.HERO_BATTLE_UI_READY_EVENT, this.refreshHeroBattleUI, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
@@ -318,6 +319,16 @@ export class BattleCommon extends BaseWindow {
             titleText: titleText,
         };
         this.enqueueRewardWindow(initData);
+    }
+
+    /** 玩家死亡时隐藏词条选择层，保留奖励流程等待复活 */
+    private onHeroDead() {
+        this.setEntrySelectVisible(false);
+    }
+
+    /** 设置词条选择层显示状态 */
+    public setEntrySelectVisible(visible: boolean) {
+        this.views['entrySelect'].active = visible;
     }
 
     /** 切换属性栏展开状态 */

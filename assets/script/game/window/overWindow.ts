@@ -64,6 +64,7 @@ export class OverWindow extends BaseWindow {
         this.executeReviveCleanup();
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = true;
+        app.combatData.commonBattleHUD.setEntrySelectVisible(true);
         app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
         app.audioMgr.resumeBgAudio();
         this.closeSelf();
