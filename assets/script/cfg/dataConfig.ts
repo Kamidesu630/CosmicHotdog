@@ -1,4 +1,9 @@
-import { JsonAsset, resources } from 'cc';
+import { assetManager, AssetManager, JsonAsset } from 'cc';
+
+/** 游戏配置远程资源包名称 */
+const GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
+/** 配置加载阶段通知 */
+export type DataConfigLoadProgressHandler = (description: string) => void;
 
 /** data.json 的自由扩展配置行结构（不限制字段） */
 export interface DataConfigRow {
@@ -12,7 +17,7 @@ interface RawDataConfigTable {
 
 /**
  * 通用数据配置缓存中心（单例）
- * - 数据源：resources/config 目录下全部 Json 配置
+ * - 数据源：gameConfig 远程 Bundle 根目录下全部 Json 配置
  * - 启动加载一次后全局复用，避免运行期重复解析
  */
 export class DataConfig {
@@ -37,12 +42,12 @@ export class DataConfig {
     }
 
     /** 初始化配置（语义化入口） */
-    public async init(): Promise<void> {
-        await this.ensureLoaded();
+    public async init(onProgress?: DataConfigLoadProgressHandler): Promise<void> {
+        await this.ensureLoaded(onProgress);
     }
 
     /** 预加载配置（可重复调用）。 */
-    public async ensureLoaded(): Promise<void> {
+    public async ensureLoaded(onProgress?: DataConfigLoadProgressHandler): Promise<void> {
         if (this._loaded) {
             return;
         }
@@ -53,7 +58,7 @@ export class DataConfig {
             return this._loadingTask;
         }
 
-        this._loadingTask = this.loadFromResources().then(() => {
+        this._loadingTask = this.loadFromGameConfigBundle(onProgress).then(() => {
             this._loadingTask = null;
         }).catch((error) => {
             this._loadingTask = null;
@@ -95,14 +100,16 @@ export class DataConfig {
         return row as T;
     }
 
-    /** 从 resources/config 读取并构建全量缓存。 */
-    private async loadFromResources(): Promise<void> {
+    /** 从 gameConfig 远程 Bundle 读取并构建全量缓存。 */
+    private async loadFromGameConfigBundle(onProgress?: DataConfigLoadProgressHandler): Promise<void> {
         /** 新配置缓存（整包替换，避免半更新） */
         const nextTableMap: { [tableName: string]: unknown } = Object.create(null);
         /** 新数组索引缓存（整包替换，避免半更新） */
         const nextIdMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
-        /** resources/config 下的全部 json 资源 */
-        const jsonAssetList = await this.loadConfigJsonAssetList();
+        this.notifyLoadProgress(onProgress, '正在下载游戏配置...');
+        /** gameConfig Bundle 根目录下的全部 json 资源 */
+        const jsonAssetList = await this.loadConfigJsonAssetList(onProgress);
+        this.notifyLoadProgress(onProgress, '正在校验游戏配置...');
         for (let i = 0; i < jsonAssetList.length; i++) {
             /** 当前 json 资源 */
             const jsonAsset = jsonAssetList[i];
@@ -151,21 +158,49 @@ export class DataConfig {
         this._loaded = true;
     }
 
-    /** 读取 resources/config 目录下全部 Json 配置。 */
-    private async loadConfigJsonAssetList(): Promise<JsonAsset[]> {
+    /** 读取 gameConfig 远程 Bundle 根目录下全部 Json 配置。 */
+    private async loadConfigJsonAssetList(onProgress?: DataConfigLoadProgressHandler): Promise<JsonAsset[]> {
+        const bundle = await this.loadGameConfigBundle();
+        this.notifyLoadProgress(onProgress, '正在读取游戏配置...');
         return new Promise<JsonAsset[]>((resolve, reject) => {
-            resources.loadDir('config', JsonAsset, (error, assets) => {
+            bundle.loadDir('', JsonAsset, (finished, total) => {
+                this.notifyLoadProgress(onProgress, `正在读取游戏配置 (${finished}/${total})...`);
+            }, (error, assets) => {
                 if (error) {
                     reject(error);
                     return;
                 }
-                if (!assets || assets.length <= 0) {
-                    reject(new Error('[DataConfig] resources/config 下未找到配置表'));
+                if (assets.length <= 0) {
+                    reject(new Error('[DataConfig] gameConfig Bundle 下未找到配置表'));
                     return;
                 }
                 resolve(assets);
             });
         });
+    }
+
+    /** 加载游戏配置远程 Bundle。 */
+    private async loadGameConfigBundle(): Promise<AssetManager.Bundle> {
+        return new Promise<AssetManager.Bundle>((resolve, reject) => {
+            assetManager.loadBundle(GAME_CONFIG_BUNDLE_NAME, (error, bundle) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+                if (bundle === null) {
+                    reject(new Error(`[DataConfig] gameConfig Bundle 加载失败: bundle=${GAME_CONFIG_BUNDLE_NAME}`));
+                    return;
+                }
+                resolve(bundle);
+            });
+        });
+    }
+
+    /** 通知当前配置加载阶段。 */
+    private notifyLoadProgress(onProgress: DataConfigLoadProgressHandler | undefined, description: string) {
+        if (onProgress !== undefined) {
+            onProgress(description);
+        }
     }
 
     /** 从 JsonAsset 提取表名：默认使用文件名。 */

@@ -22,7 +22,8 @@ export class GameView extends BaseView {
     private _homeWindowWarmupSystem: HomeWindowWarmupSystem = null;
 
     public async initUI(data?: any): Promise<void> {
-        await this.initHome();
+        /** 启动流程已显示加载界面，首次进入主页不重复重置进度 */
+        await this.initHome(true);
         this.addListener();
     }
 
@@ -37,10 +38,14 @@ export class GameView extends BaseView {
     }
 
     /**初始化游戏*/
-    private async initHome() {
-        app.uiMgr.showLoadingGameWindow();
+    private async initHome(isStartupFlow: boolean = false) {
+        if (!isStartupFlow) {
+            app.uiMgr.showLoadingGameWindow();
+        }
         await this.exitCurrentBattleAndClearObjectPools();
-        app.uiMgr.completeLoadingGameWindow();
+        if (!isStartupFlow) {
+            app.uiMgr.completeLoadingGameWindow();
+        }
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
         this.startHomeWindowWarmup();
     }

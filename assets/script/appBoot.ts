@@ -43,8 +43,13 @@ export class AppBoot extends BaseSceneBoot {
         app.audioMgr = this.node.getComponent(AudioMgr);
         app.audioMgr.initSettingControl();
 
+        /** 等待 Loading 界面自主完成节点绑定，避免启动进度早于 UI 初始化 */
+        await app.uiMgr.waitLoadingGameWindowReady();
         /** 启动阶段先加载配置表并缓存到全局 app.dataConfig */
-        await app.dataConfig.init();
+        await app.dataConfig.init((description) => {
+            app.uiMgr.setLoadingGameWindowDescription(description);
+        });
+        app.uiMgr.setLoadingGameWindowDescription('正在初始化游戏数据...');
         /** 按最新配置修正历史局外属性等级并持久化 */
         app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
         /** 启动阶段同步整理词条运行时配置，尽早暴露配表问题 */
@@ -59,6 +64,7 @@ export class AppBoot extends BaseSceneBoot {
         /** 启动阶段同步整理任务配置并初始化任务进度 */
         await app.taskSystem.ensureInitialized();
 
+        app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');
         await this.initInteract();
         app.uiMgr.completeLoadingGameWindow();
     }

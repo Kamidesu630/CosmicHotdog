@@ -417,6 +417,26 @@ export class UIMgr extends BaseMgr {
         }
     }
 
+    /** 等待游戏启动 Loading 界面完成初始化。 */
+    public async waitLoadingGameWindowReady(): Promise<void> {
+        const window = this.topWindowNode.getChildByName('loadingGameWindow');
+        const loadingGameWindow = window.getComponent(LoadingGameWindow);
+        if (loadingGameWindow === null) {
+            throw new Error('[UIMgr] loadingGameWindow 节点缺少 LoadingGameWindow 组件');
+        }
+        await loadingGameWindow.waitUntilReady();
+    }
+
+    /** 更新游戏启动载入阶段说明。 */
+    public setLoadingGameWindowDescription(description: string) {
+        const window = this.topWindowNode.getChildByName('loadingGameWindow');
+        const loadingGameWindow = window.getComponent(LoadingGameWindow);
+        if (loadingGameWindow === null) {
+            throw new Error('[UIMgr] loadingGameWindow 节点缺少 LoadingGameWindow 组件');
+        }
+        loadingGameWindow.setDescription(description);
+    }
+
     /** 补满并隐藏游戏初始载入进度条界面 */
     public completeLoadingGameWindow() {
         const window = this.topWindowNode.getChildByName('loadingGameWindow');

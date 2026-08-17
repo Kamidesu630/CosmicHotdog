@@ -4,8 +4,6 @@ const { ccclass } = _decorator;
 
 @ccclass('loadingGameWindow')
 export class LoadingGameWindow extends BaseWindow {
-    /** 是否已完成界面初始化 */
-    private _hasInitUi = false;
     /** 当前进度值 */
     private _progressValue = 0;
     /** 假进度上限 */
@@ -18,10 +16,19 @@ export class LoadingGameWindow extends BaseWindow {
     private _progressBar: Sprite = null;
     /** 百分比文本组件 */
     private _progressLabel: Label = null;
+    /** Loading 界面就绪状态 */
+    private _isReady = false;
+    /** Loading 界面就绪通知 */
+    private _resolveReady: () => void = null;
+    /** Loading 界面就绪任务 */
+    private _readyTask = new Promise<void>((resolve) => {
+        this._resolveReady = resolve;
+    });
 
     constructor() {
         super();
         this.views['progress'] = null;
+        this.views['desc'] = null;
     }
 
     protected onLoad() {
@@ -36,11 +43,14 @@ export class LoadingGameWindow extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI(data);
-        if (!this._hasInitUi) {
-            this.initProgressView();
-            this._hasInitUi = true;
-        }
+        this.initProgressView();
         this.startFakeProgress();
+        this.notifyReady();
+    }
+
+    /** 等待 Loading 界面完成节点绑定。 */
+    public waitUntilReady(): Promise<void> {
+        return this._readyTask;
     }
 
     /** 开始假进度 */
@@ -48,7 +58,13 @@ export class LoadingGameWindow extends BaseWindow {
         this.unschedule(this.updateFakeProgress);
         this._progressValue = 0;
         this.updateProgressByRatio(0);
+        this.setDescription('正在启动游戏...');
         this.schedule(this.updateFakeProgress, 0);
+    }
+
+    /** 更新当前加载阶段说明。 */
+    public setDescription(description: string) {
+        this.views['desc'].getComponent(Label).string = description;
     }
 
     /** 直接补满并隐藏 */
@@ -83,6 +99,16 @@ export class LoadingGameWindow extends BaseWindow {
         if (this._progressLabel === null) {
             throw new Error('[LoadingGameWindow] progress/txt 缺少 Label 组件');
         }
+
+    }
+
+    /** 通知外部 Loading 界面已可接收进度更新。 */
+    private notifyReady() {
+        if (this._isReady) {
+            return;
+        }
+        this._isReady = true;
+        this._resolveReady();
     }
 
     /** 匀速推进假进度 */
