@@ -32,6 +32,7 @@ export class SettingWindow extends CommonPopupWindow {
         this.views['windowBg'] = null;
         this.views['musicBtn'] = null;
         this.views['soundBtn'] = null;
+        this.views['joystickBtn'] = null;
         this.views['vibrationBtn'] = null;
         this.views['home'] = null;
         this.views['retry'] = null;
