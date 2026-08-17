@@ -94,6 +94,7 @@ export class HeroSkillController {
         app.combatData.battleSkillSystem.registerSkillById(this._heroNode, 1, skillId);
         this._registeredSkillIdList.push(skillId);
         app.combatData.heroData.currentSkillLevelMap.set(skillId, 1);
+        app.combatData.battleSkillSystem.setSkillLevel(this._heroNode, skillId, 1);
         app.notification.emit(AppEventType.UPDATE_HERO_SKILL_EVENT);
     }
 

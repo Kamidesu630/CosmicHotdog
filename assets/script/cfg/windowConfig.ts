@@ -132,7 +132,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/overWindow",
             bundleName:"overWindow",
             script:OverWindow,
-            isBottomAnimation:true,
+            isPopUpAnim:true,
         })
         // 胜利结算界面
         this.addConfig({

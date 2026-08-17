@@ -83,6 +83,8 @@ interface BattleSkillRecord {
     skillId: number;
     /** 技能等级 */
     skillLevel: number;
+    /** 是否已完成首次技能等级设置 */
+    isSkillLevelInitialized: boolean;
     /** 技能脚本节点 */
     configNode: Node;
     /** 技能脚本实例 */
@@ -95,6 +97,8 @@ interface BattleSkillRecord {
     manualCooldownBase: number;
     /** 手动技能冷却进度比例 */
     manualCooldownProgress: number;
+    /** 是否需要按首次设置的技能等级刷新默认冷却 */
+    needRefreshDefaultCooldownByInitialLevel: boolean;
     /** 主动技能是否开启自动施法 */
     isManualAutoCastEnabled: boolean;
     /** 主动技能是否开启自动瞄准手动施法 */
@@ -173,12 +177,14 @@ export class BattleSkillSystem extends BaseWindow {
             campId: campId | 0,
             skillId: skillId | 0,
             skillLevel: 1,
+            isSkillLevelInitialized: false,
             configNode: configNode,
             skillConfig: skillConfig,
             manualCooldownTotal: 0,
             manualCooldownRemaining: 0,
             manualCooldownBase: 0,
             manualCooldownProgress: 0,
+            needRefreshDefaultCooldownByInitialLevel: false,
             isManualAutoCastEnabled: false,
             isManualAutoAimEnabled: true,
             autoCooldownTotal: 0,
@@ -191,6 +197,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (skillConfig.onSkillSourceRegistered) {
             skillConfig.onSkillSourceRegistered(skillSource);
         }
+        this.startDefaultManualCooldown(record, skillSource);
     }
 
     /** 注销技能实例 */
@@ -221,6 +228,11 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 技能等级非法: skillId=${skillId}, skillLevel=${skillLevel}`);
         }
         record.skillLevel = safeSkillLevel;
+        if (!record.isSkillLevelInitialized && record.needRefreshDefaultCooldownByInitialLevel) {
+            this.startDefaultManualCooldown(record, this.buildSkillSourceRuntime(record));
+        }
+        record.needRefreshDefaultCooldownByInitialLevel = false;
+        record.isSkillLevelInitialized = true;
     }
 
     /** 获取技能等级 */
@@ -671,6 +683,18 @@ export class BattleSkillSystem extends BaseWindow {
         record.manualCooldownBase = baseCooldown;
         record.manualCooldownProgress = 0;
         this.refreshManualCooldownState(record, skillSource);
+    }
+
+    /** 按技能表配置启动主动技能默认冷却 */
+    private startDefaultManualCooldown(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
+        if (!record.skillConfig.isManualCastSkill()) {
+            return;
+        }
+        if (skillSource.skillPreview['defaultCooldown'] !== true) {
+            return;
+        }
+        this.startManualCooldown(record, skillSource);
+        record.needRefreshDefaultCooldownByInitialLevel = record.manualCooldownRemaining > 0;
     }
 
     /** 逐帧推进主动技能冷却 */

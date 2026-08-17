@@ -162,6 +162,8 @@ interface NewSkillRow {
     iconBundle?: string;
     /** 技能图标路径 */
     iconPath?: string;
+    /** 是否在注册战斗技能后默认进入冷却 */
+    defaultCooldown?: boolean;
 }
 
 /** 技能配置表名 */
@@ -320,6 +322,12 @@ export class PrefabSkillRuntimeData {
         const skillName = this.readRequiredStringField(skillRow, 'name', SKILL_DATA_TABLE_NAME, `${skillId}`);
         const iconBundle = this.readOptionalStringField(skillRow, 'iconBundle');
         const iconPath = this.readOptionalStringField(skillRow, 'iconPath');
+        const defaultCooldown = this.readOptionalBooleanField(
+            skillRow,
+            'defaultCooldown',
+            SKILL_DATA_TABLE_NAME,
+            `${skillId}`,
+        );
         const finalIconBundle = iconBundle.length > 0 ? iconBundle : prefabBundle;
         const affectedAttrKeyList = this.buildAffectedAttrKeyList(skillId, scriptPreview);
         return {
@@ -329,6 +337,7 @@ export class PrefabSkillRuntimeData {
             iconPath: iconPath,
             bundleName: finalIconBundle,
             iconBundle: finalIconBundle,
+            defaultCooldown: defaultCooldown,
             affectedAttrKeyList: affectedAttrKeyList,
         };
     }
@@ -420,6 +429,19 @@ export class PrefabSkillRuntimeData {
             return '';
         }
         return String(rawValue).trim();
+    }
+
+    /** 读取可选布尔字段 */
+    private readOptionalBooleanField(row: object, fieldName: string, tableName: string, rowKey: string) {
+        const rowRecord = row as { [key: string]: unknown };
+        const rawValue = rowRecord[fieldName];
+        if (rawValue === undefined || rawValue === null) {
+            return false;
+        }
+        if (typeof rawValue !== 'boolean') {
+            throw new Error(`[PrefabSkillRuntimeData] 配置布尔字段非法: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        return rawValue;
     }
 
     /** 从配置键读取技能编号。 */

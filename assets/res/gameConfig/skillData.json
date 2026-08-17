@@ -4,49 +4,56 @@
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/pierceProjectile/prefab/pierceProjectile",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_test"
+    "iconPath": "icon/icon_common_test",
+    "defaultCooldown": false
   },
   "102": {
     "name": "aoe爆炸攻击",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/explodeProjectile/prefab/explodeProjectile",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_2"
+    "iconPath": "icon/icon_common_skill_2",
+    "defaultCooldown": true
   },
   "103": {
     "name": "杀戮加速",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/killingSpree/prefab/killingSpree",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_3"
+    "iconPath": "icon/icon_common_skill_3",
+    "defaultCooldown": false
   },
   "104": {
     "name": "扇形弹幕",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/shotgunBurst/prefab/shotgunBurst",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_1"
+    "iconPath": "icon/icon_common_skill_1",
+    "defaultCooldown": false
   },
   "105": {
     "name": "金钟罩",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/goldenShield/prefab/goldenShield",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_4"
+    "iconPath": "icon/icon_common_skill_4",
+    "defaultCooldown": false
   },
   "106": {
     "name": "额外弹药",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/extraAmmo/prefab/extraAmmo",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_6"
+    "iconPath": "icon/icon_common_skill_6",
+    "defaultCooldown": false
   },
   "107": {
     "name": "狐爷冲击",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/foxRush/prefab/foxRush",
     "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_7"
+    "iconPath": "icon/icon_common_skill_7",
+    "defaultCooldown": true
   },
   "1001": {
     "name": "UWVU魔爆炮",
