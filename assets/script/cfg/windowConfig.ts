@@ -7,6 +7,7 @@ import { BattlePrepWindow } from "../game/window/battlePrepWindow";
 import { EntryRewardWindow } from "../game/window/entryRewardWindow";
 import { GetItemWindow } from "../game/window/getItemWindow";
 import { GmWindow } from "../game/window/gmWindow";
+import { HeadSelectWindow } from "../game/window/headSelectWindow";
 import { HeroWindow } from "../game/window/heroWindow";
 import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
@@ -164,6 +165,14 @@ export class WindowConfig {
             bundleName:"victoryWindow",
             script:VictoryAnimWindow,
         })
+        // 角色头像选择窗口
+        this.addConfig({
+            eventName:AppEventType.GAME_HEAD_SELECT_WINDOW,
+            prefabPath:"prefab/window/headSelectWindow",
+            bundleName:"headSelectWindow",
+            script:HeadSelectWindow,
+        })
+
     
         // 任务界面
         this.addConfig({
