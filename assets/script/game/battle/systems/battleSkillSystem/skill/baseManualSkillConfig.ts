@@ -14,11 +14,11 @@ const { ccclass, property } = _decorator;
 /** 主动技能基类，仅负责方向瞄准器预览相关配置 */
 @ccclass('BaseManualSkillConfig')
 export abstract class BaseManualSkillConfig extends BaseSkillConfig {
-    /** 自动施法索敌距离 */
+    /** 自动施法索敌距离，0 表示以自身为中心直接施放 */
     @property({
         type: CCFloat,
         displayName: '自动施法索敌距离',
-        tooltip: '自动施法冷却完成后，仅在该距离内存在敌人时才会释放技能',
+        tooltip: '大于0时仅在该距离内存在敌人时释放；设置0时不索敌，直接以自身为中心释放',
     })
     public configAutoCastSearchRange: number = 600;
 
@@ -76,14 +76,22 @@ export abstract class BaseManualSkillConfig extends BaseSkillConfig {
     /** 尝试构建自动施法结果，范围内不存在敌人时不释放 */
     public tryBuildAutoCastResult(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const searchRange = this.getAutoCastSearchRange(skillSource);
-        if (!Number.isFinite(searchRange) || searchRange <= 0) {
-            throw new Error(`[BaseManualSkillConfig] 自动施法索敌距离必须大于0: skillId=${skillSource.skillId}, range=${searchRange}`);
+        if (!Number.isFinite(searchRange) || searchRange < 0) {
+            throw new Error(`[BaseManualSkillConfig] 自动施法索敌距离必须大于等于0: skillId=${skillSource.skillId}, range=${searchRange}`);
         }
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
             skillSource.casterNode,
             castResult.centerWorldPosition,
         );
+        if (searchRange === 0) {
+            castResult.centerNode = skillSource.casterNode;
+            castResult.targetNode = null;
+            castResult.targetWorldPosition.set(castResult.centerWorldPosition);
+            castResult.castDirection.set(1, 0, 0);
+            return true;
+        }
+
         const targetNode = app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition(
             castResult.centerWorldPosition,
             skillSource.campId,
