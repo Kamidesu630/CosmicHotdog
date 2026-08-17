@@ -1621,7 +1621,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": -20,
-      "height": 128
+      "height": 150
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1700,7 +1700,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 750,
-      "height": 128
+      "height": 150
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1809,7 +1809,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 750,
-      "height": 128
+      "height": 150
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1903,8 +1903,6 @@
       "__id__": 0
     },
     "fileId": "e0tZb6tgdD+IZ+p3pc+7eJ",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {

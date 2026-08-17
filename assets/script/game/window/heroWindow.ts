@@ -140,7 +140,7 @@ export class HeroWindow extends BaseWindow {
         await app.heroRuntimeData.ensureInitialized();
 
         const prefabList = await Promise.all([
-            app.loadResMgr.loadAsset<Prefab>('prefab/heroHead', Prefab, 'heroWindow'),
+            app.loadResMgr.loadAsset<Prefab>('prefab/heroHead', Prefab, 'common'),
             app.loadResMgr.loadAsset<Prefab>('prefab/skill', Prefab, 'heroWindow'),
         ]);
         if (!this.isHeroHeadRefreshValid(refreshVersion)) {
