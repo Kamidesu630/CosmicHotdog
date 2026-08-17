@@ -157,6 +157,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/battlePrepWindow",
             bundleName:"battlePrepWindow",
             script:BattlePrepWindow,
+            isBottomAnimation:true,
         })
         // 胜利过渡界面窗口
         this.addConfig({
@@ -171,6 +172,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/headSelectWindow",
             bundleName:"headSelectWindow",
             script:HeadSelectWindow,
+            isPopUpAnim:true,
         })
 
     

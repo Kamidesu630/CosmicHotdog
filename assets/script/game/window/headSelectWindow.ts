@@ -8,6 +8,8 @@ export class HeadSelectWindow extends CommonPopupWindow {
 
     constructor() {
         super();
+        this.views['windowBg'] = null;
+        this.views['layout'] = null;
     }
 
     public initUI(data?: any) {
