@@ -106,7 +106,7 @@ export class DataConfig {
         const nextTableMap: { [tableName: string]: unknown } = Object.create(null);
         /** 新数组索引缓存（整包替换，避免半更新） */
         const nextIdMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
-        this.notifyLoadProgress(onProgress, '正在下载游戏配置...');
+        this.notifyLoadProgress(onProgress, '正在加载游戏配置...');
         /** gameConfig Bundle 根目录下的全部 json 资源 */
         const jsonAssetList = await this.loadConfigJsonAssetList(onProgress);
         this.notifyLoadProgress(onProgress, '正在校验游戏配置...');

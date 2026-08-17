@@ -77,8 +77,10 @@ export class GameView extends BaseView {
     /** 创建并进入当前战斗 */
     private async enterCurrentBattle() {
         /** 战斗加载阶段初始化技能预制体索引并加载技能资源 */
+        app.uiMgr.setLoadingGameWindowDescription('正在加载技能资源...');
         await app.prefabSkillRuntimeData.ensureInitialized();
 
+        app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/world/world',
             Prefab
@@ -97,6 +99,7 @@ export class GameView extends BaseView {
         const mapInitScript = world.addComponent(MapInitSystems);
         mapInitScript.initUI();
 
+        app.uiMgr.setLoadingGameWindowDescription('正在加载地图与战斗资源...');
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
@@ -113,6 +116,7 @@ export class GameView extends BaseView {
         app.audioMgr.stopBgAudio();
         app.combatData.isBattleFlowActive = true;
         app.uiMgr.showLoadingGameWindow();
+        app.uiMgr.setLoadingGameWindowDescription('正在准备战斗资源...');
         try {
             await this.enterCurrentBattle();
             app.audioMgr.playBattleAudio();
@@ -137,6 +141,7 @@ export class GameView extends BaseView {
         this._isBattleTransitionRunning = true;
         app.combatData.isBattleFlowActive = true;
         app.uiMgr.showLoadingGameWindow();
+        app.uiMgr.setLoadingGameWindowDescription('正在准备战斗资源...');
         try {
             await this.exitCurrentBattleAndClearObjectPools();
             app.combatData.isBattleFlowActive = true;

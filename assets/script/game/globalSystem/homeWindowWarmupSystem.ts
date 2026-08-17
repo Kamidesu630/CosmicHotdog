@@ -1,4 +1,4 @@
-import { _decorator, Component } from 'cc';
+import { _decorator, Component, Prefab } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 
@@ -16,6 +16,12 @@ const HOME_WINDOW_WARMUP_EVENT_LIST: AppEventType[] = [
     AppEventType.GAME_OVER_WINDOW,
 ];
 
+/** 通用弹窗背景预热路径列表 */
+const COMMON_WINDOW_PREFAB_PATH_LIST: string[] = [
+    'prefab/windowBg',
+    'prefab/windowMinBg',
+];
+
 /**
  * 主页窗口后台预热系统
  *
@@ -24,6 +30,9 @@ const HOME_WINDOW_WARMUP_EVENT_LIST: AppEventType[] = [
  */
 @ccclass('HomeWindowWarmupSystem')
 export class HomeWindowWarmupSystem extends Component {
+    /** 通用弹窗背景是否已预热 */
+    private _hasWarmedCommonWindow: boolean = false;
+
     /** 下一个待预热窗口的索引 */
     private _nextWarmupIndex: number = 0;
 
@@ -35,7 +44,7 @@ export class HomeWindowWarmupSystem extends Component {
         if (this._isWarmingUp) {
             return;
         }
-        if (this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
+        if (this._hasWarmedCommonWindow && this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
             return;
         }
         this._isWarmingUp = true;
@@ -46,6 +55,19 @@ export class HomeWindowWarmupSystem extends Component {
     private processNextWarmup = async () => {
         if (app.combatData.isBattleFlowActive) {
             this._isWarmingUp = false;
+            return;
+        }
+        if (!this._hasWarmedCommonWindow) {
+            try {
+                await this.preloadCommonWindow();
+                this._hasWarmedCommonWindow = true;
+            }
+            catch (error) {
+                this._isWarmingUp = false;
+                console.error('[HomeWindowWarmupSystem] 通用弹窗背景预热失败', error);
+                return;
+            }
+            this.scheduleOnce(this.processNextWarmup, 0);
             return;
         }
         if (this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
@@ -68,6 +90,17 @@ export class HomeWindowWarmupSystem extends Component {
             return;
         }
         this.scheduleOnce(this.processNextWarmup, 0);
+    }
+
+    /** 预热全部通用弹窗背景及其依赖贴图。 */
+    private async preloadCommonWindow() {
+        for (let i = 0; i < COMMON_WINDOW_PREFAB_PATH_LIST.length; i++) {
+            await app.loadResMgr.loadAsset<Prefab>(
+                COMMON_WINDOW_PREFAB_PATH_LIST[i],
+                Prefab,
+                'commonWindow',
+            );
+        }
     }
 
 }
