@@ -6,7 +6,7 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
+    "clearTime": 10,
     "mapSize": [
       4057,
       2279
