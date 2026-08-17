@@ -37,6 +37,12 @@ export class JoystickFollow extends BaseWindow {
     /**缓存 UITransform*/
     private _joystickMainUITrans: UITransform = null;
 
+    /** 本次触摸是否已形成有效拖动 */
+    private _hasDragged: boolean = false;
+
+    /** 点击与拖动的最小位移阈值 */
+    private readonly _tapMoveThreshold: number = 12;
+
     public initUI(data?: any) {
         super.initUI();
         this.addListener();
@@ -46,9 +52,10 @@ export class JoystickFollow extends BaseWindow {
         this.touchScreen.on(Node.EventType.TOUCH_START, this.touchStart, this);
         this.touchScreen.on(Node.EventType.TOUCH_MOVE, this.touchMove, this);
         this.touchScreen.on(Node.EventType.TOUCH_END, this.touchEnd, this);
+        this.touchScreen.on(Node.EventType.TOUCH_CANCEL, this.touchCancel, this);
 
         // 游戏暂停时，立刻清空一次当前摇杆输入
-        app.notification.on(AppEventType.GAME_PAUSE, this.touchEnd, this);
+        app.notification.on(AppEventType.GAME_PAUSE, this.forceStopJoystick, this);
         app.notification.on(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, this.toggleTouchLayer, this);
 
         this.joystickMain = this.views["StickBg"];
@@ -62,6 +69,10 @@ export class JoystickFollow extends BaseWindow {
 
     //触摸点击
     touchStart(event) {
+        // 新一次按下默认视为停止指令，只有有效拖动后才会重新开始移动
+        this._hasDragged = false;
+        this.clearJoystickInput();
+
         //显示摇杆
         this.joystickMain.active = true;
         //获取触摸坐标
@@ -84,7 +95,7 @@ export class JoystickFollow extends BaseWindow {
         // 1. 获取触摸在屏幕上的坐标并转换到本地坐标
         const touchPos = event.getUILocation();
         const touchWorldPos = new Vec3(touchPos.x, touchPos.y, 0);
-        const uiTrans = this._joystickMainUITrans || this.joystickMain.getComponent(UITransform)!;
+        const uiTrans = this._joystickMainUITrans;
         let dir = uiTrans.convertToNodeSpaceAR(touchWorldPos);
     
         // 2. 计算摇杆半径并 clamp 触摸位置
@@ -94,6 +105,12 @@ export class JoystickFollow extends BaseWindow {
             dir.normalize().multiplyScalar(radius);
             distance = radius;
         }
+
+        if (distance < this._tapMoveThreshold) {
+            return;
+        }
+
+        this._hasDragged = true;
     
         // 3. 单位方向 & 力度归一化（0~1）
         const dirNorm = dir.clone().normalize();
@@ -114,8 +131,8 @@ export class JoystickFollow extends BaseWindow {
         // 6. 更新摇杆球位置
         joystickBall.setPosition(dir);
     
-        // 7. 控制光圈指示方向（可选）
-        if (joystickGlow) {
+        // 7. 控制光圈指示方向
+        if (joystickGlow !== null) {
             joystickGlow.active = true;
             joystickGlow.angle = this.joystickAngle;
         }
@@ -123,20 +140,44 @@ export class JoystickFollow extends BaseWindow {
     
 
     //触摸松开
-    touchEnd(event) {
-        //初始化
+    touchEnd() {
+        // 有效拖动松手后保留最后方向，轻点则保持按下时写入的停止状态
+        if (!this._hasDragged) {
+            this.clearJoystickInput();
+        }
+        this._hasDragged = false;
+        this.resetJoystickVisual();
+    }
+
+    /** 触摸被系统取消时停止移动 */
+    private touchCancel() {
+        this.forceStopJoystick();
+    }
+
+    /** 暂停、隐藏触摸层或触摸取消时强制停止 */
+    private forceStopJoystick() {
+        this._hasDragged = false;
+        this.clearJoystickInput();
+        this.resetJoystickVisual();
+    }
+
+    /** 清空当前摇杆移动输入 */
+    private clearJoystickInput() {
+        app.combatData.joystickData.joystickDir.set(0, 0, 0);
+        app.combatData.joystickData.joystickRawDir.set(0, 0, 0);
+    }
+
+    /** 还原摇杆显示状态 */
+    private resetJoystickVisual() {
         this.joystickMain.active = false;
-        let joystickBall = this.joystickMain.getChildByName("Thumbnail");
-        let joystickGlow = this.joystickMain.getChildByName("joystickGlow");
+        const joystickBall = this.joystickMain.getChildByName("Thumbnail");
+        const joystickGlow = this.joystickMain.getChildByName("joystickGlow");
 
         joystickBall.angle = 0;
         joystickBall.setWorldPosition(this.joystickMain.getWorldPosition());
-        app.combatData.joystickData.joystickDir = Vec3.ZERO;
-        app.combatData.joystickData.joystickRawDir = Vec3.ZERO;
-
         app.combatData.touchPos = Vec3.ZERO;
 
-        if(joystickGlow){
+        if (joystickGlow !== null) {
             joystickGlow.angle = 0;
             joystickGlow.active = false;
         }
@@ -144,7 +185,7 @@ export class JoystickFollow extends BaseWindow {
 
     /** 控制摇杆触摸层显隐 */
     private toggleTouchLayer(visible: boolean) {
-        this.touchEnd(null);
+        this.forceStopJoystick();
         this.touchScreen.active = visible;
     }
 
