@@ -63,15 +63,10 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
     }
 
     public addListener() {
-        this.addSpawnWindowBg('属性');
+        this.spawnWindowBg('属性', 'prefab/windowBg');
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPurchaseList, this);
         this.updateGold();
-    }
-
-    /** 并行加载属性商店弹窗背景 */
-    private async addSpawnWindowBg(title: string) {
-        await this.spawnWindowBg(title, 'prefab/windowBg');
     }
 
     /** 初始化属性商店虚拟列表 */

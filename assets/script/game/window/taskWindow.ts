@@ -66,13 +66,8 @@ export class TaskWindow extends CommonPopupWindow {
     }
 
     public addListener() {
-        this.addSpawnWindowBg('任务');
+        this.spawnWindowBg('任务', 'prefab/windowBg');
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.onTaskProgressUpdated, this);
-    }
-
-    /**加载背景*/
-    private async addSpawnWindowBg(title: string) {
-        await this.spawnWindowBg(title, 'prefab/windowBg');
     }
 
     /** 初始化任务虚拟列表 */

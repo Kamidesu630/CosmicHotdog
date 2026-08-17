@@ -16,6 +16,7 @@ export class HeadSelectWindow extends CommonPopupWindow {
     }
 
     public addListener() {
+        this.spawnWindowBg('选择看板娘', 'prefab/windowMinBg');
     }
 
 }

@@ -38,6 +38,8 @@ export class StartWindow extends BaseWindow {
         this.views['gift'] = null;
         this.views['main'] = null;
 
+        this.views['headIcon'] = null;
+
     }
 
     public initUI(data?: any) {
@@ -53,6 +55,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
         this.bindClickEvent(this.views['gift'], this.openRewardWindow,true);
+        this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroBigSpine, this);
@@ -175,6 +178,11 @@ export class StartWindow extends BaseWindow {
     /**开启英雄系统窗口*/
     public openHeroWindow() {
         this.openIndependentWindow(AppEventType.GAME_HERO_WINDOW);
+    }
+
+    /**开启头像选择窗口*/
+    public openHeadSelectWindow() {
+        this.openIndependentWindow(AppEventType.GAME_HEAD_SELECT_WINDOW);
     }
 
     /**开启侧边栏奖励窗口*/
