@@ -52,6 +52,9 @@ export class PiercingBullet extends bulletBase {
     /** 弹丸所属阵营 */
     public campId: number = 0;
 
+    /** 命中目标时是否播放特效 */
+    public playHitEffectOnTarget: boolean = false;
+
     constructor() {
         super();
         this.views['img'] = null;
@@ -76,6 +79,7 @@ export class PiercingBullet extends bulletBase {
         this.hitEffectKey = '';
         this.projectileVisualScale = 1;
         this.hitEffectScale = 1;
+        this.playHitEffectOnTarget = false;
 
         if (!this.isInit) {
             this.flyAnim = this.node.getComponent(Animation);
@@ -188,6 +192,9 @@ export class PiercingBullet extends bulletBase {
             }
             this._hitUnitIdSet.add(runtime.unitId);
             this.applyDamageToRuntime(runtime);
+            if (this.playHitEffectOnTarget) {
+                this.playHitEffectAtCurrentPosition();
+            }
         }
     }
 

@@ -268,6 +268,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
+        bulletScript.playHitEffectOnTarget = true;
         bulletScript.setTargetData(targetNode, this._targetWorldPosition);
         bulletScript.initBullet(direction, skillSource.campId);
     }
