@@ -3,7 +3,6 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroController } from '../../../../entity/hero/heroController';
-import { HeroStats } from '../../../../entity/hero/heroStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import {
     BattleSkillCastResult,
@@ -16,8 +15,17 @@ const { ccclass, property } = _decorator;
 /** 爆炸特效对象池预热数量 */
 const GOLDEN_SHIELD_EXPLOSION_EFFECT_WARM_COUNT = 1;
 
-/** 护盾特效对象池预热数量 */
-const GOLDEN_SHIELD_SHIELD_EFFECT_WARM_COUNT = 1;
+/** 无敌特效对象池预热数量 */
+const GOLDEN_SHIELD_INVINCIBLE_EFFECT_WARM_COUNT = 1;
+
+/** 无敌特效入场动画名称 */
+const GOLDEN_SHIELD_INVINCIBLE_IN_ANIM = 'goldArmorInAnim';
+
+/** 无敌特效循环动画名称 */
+const GOLDEN_SHIELD_INVINCIBLE_LOOP_ANIM = 'goldArmorAnim';
+
+/** 无敌特效退场动画名称 */
+const GOLDEN_SHIELD_INVINCIBLE_OUT_ANIM = 'goldArmorOutAnim';
 
 /** 无动画爆炸特效默认回收时长 */
 const GOLDEN_SHIELD_EXPLOSION_EFFECT_FALLBACK_DURATION = 0.35;
@@ -28,20 +36,17 @@ export class GoldenShield extends BaseManualSkillConfig {
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
 
-    /** 当前护盾常驻特效节点 */
-    private _shieldEffectNode: Node | null = null;
+    /** 当前无敌特效节点 */
+    private _invincibleEffectNode: Node | null = null;
 
-    /** 护盾特效异步创建版本号 */
-    private _shieldEffectVersion: number = 0;
-
-    /** 是否正在异步创建护盾特效 */
-    private _isShieldEffectLoading: boolean = false;
+    /** 无敌特效异步播放版本号 */
+    private _invincibleEffectVersion: number = 0;
 
     /** 是否已注册爆炸特效对象池 */
     private _isExplosionEffectPoolRegistered: boolean = false;
 
-    /** 是否已注册护盾特效对象池 */
-    private _isShieldEffectPoolRegistered: boolean = false;
+    /** 是否已注册无敌特效对象池 */
+    private _isInvincibleEffectPoolRegistered: boolean = false;
 
     /** 伤害范围半径 */
     @property({
@@ -83,13 +88,13 @@ export class GoldenShield extends BaseManualSkillConfig {
     })
     public configExplosionEffectPrefab: Prefab | null = null;
 
-    /** 护盾特效预制体 */
+    /** 无敌特效预制体 */
     @property({
         type: Prefab,
-        displayName: '护盾特效预制体',
-        tooltip: '拖入持有数值护盾期间挂在英雄 bodyFlip 上的常驻特效预制体',
+        displayName: '无敌特效预制体',
+        tooltip: '拖入无敌期间挂在英雄 bodyBack 上的特效预制体',
     })
-    public configShieldEffectPrefab: Prefab | null = null;
+    public configInvincibleEffectPrefab: Prefab | null = null;
 
     constructor() {
         super();
@@ -113,28 +118,18 @@ export class GoldenShield extends BaseManualSkillConfig {
             damageToShieldRatio: this.configDamageToShieldRatio,
             shieldDuration: this.configShieldDurationSeconds,
             explosionEffectPrefab: this.configExplosionEffectPrefab,
-            shieldEffectPrefab: this.configShieldEffectPrefab,
+            invincibleEffectPrefab: this.configInvincibleEffectPrefab,
         };
     }
 
-    /** 技能注册后初始化特效对象池并监听护盾状态 */
+    /** 技能注册后初始化特效对象池 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this.ensureEffectPoolRegistered(skillSource.skillId);
-        /** 当前英雄数值脚本 */
-        const heroStats = this.getHeroStats(skillSource);
-        heroStats.registerDamageShieldStateListener(
-            this.buildDamageShieldStateListenerKey(skillSource),
-            (shieldValue: number) => this.onDamageShieldStateChanged(skillSource, shieldValue),
-        );
-        this.onDamageShieldStateChanged(skillSource, heroStats.damageShieldRemainValue);
     }
 
-    /** 技能注销后释放护盾特效并移除监听 */
+    /** 技能注销后回收无敌特效 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-        this.getHeroStats(skillSource).unregisterDamageShieldStateListener(
-            this.buildDamageShieldStateListenerKey(skillSource),
-        );
-        this.releaseShieldEffectNode(skillSource.skillId);
+        this.recycleInvincibleEffectNode(skillSource.skillId);
     }
 
     /** 释放金钟罩 */
@@ -174,7 +169,7 @@ export class GoldenShield extends BaseManualSkillConfig {
             this.readShieldDurationSeconds(),
         );
         heroStats.startInvincible(invincibleDurationSeconds);
-        heroController.heroEffectScript.playInvincibleEffect(invincibleDurationSeconds);
+        this.playInvincibleEffect(skillSource.skillId, invincibleDurationSeconds);
     }
 
     /** 获取施法者战斗属性 */
@@ -187,81 +182,115 @@ export class GoldenShield extends BaseManualSkillConfig {
         return casterRuntime.stats;
     }
 
-    /** 获取英雄数值脚本 */
-    private getHeroStats(skillSource: BattleSkillSourceRuntime) {
-        /** 施法者英雄控制器 */
-        const heroController = skillSource.casterNode.getComponent(HeroController);
-        const heroStats = heroController.heroStatsScript;
-        if (!(heroStats instanceof HeroStats)) {
-            throw new Error(`[GoldenShield] 技能施法者不是英雄数值脚本: skillId=${skillSource.skillId}`);
-        }
-        return heroStats;
-    }
-
-    /** 处理数值护盾状态变更 */
-    private onDamageShieldStateChanged(skillSource: BattleSkillSourceRuntime, shieldValue: number) {
-        if (shieldValue > 0) {
-            this.showShieldEffect(skillSource);
-            return;
-        }
-        this.releaseShieldEffectNode(skillSource.skillId);
-    }
-
-    /** 展示护盾常驻特效 */
-    private async showShieldEffect(skillSource: BattleSkillSourceRuntime) {
-        if (this.configShieldEffectPrefab === null) {
-            return;
-        }
-        if (this._shieldEffectNode !== null || this._isShieldEffectLoading) {
-            return;
-        }
-        this._isShieldEffectLoading = true;
-        this._shieldEffectVersion += 1;
-        /** 本次异步创建对应的护盾版本 */
-        const shieldEffectVersion = this._shieldEffectVersion;
-        const bodyFlipNode = app.combatData.heroData.bodyFlip;
-        if (bodyFlipNode === null) {
-            throw new Error('[GoldenShield] 玩家 bodyFlip 节点未初始化');
-        }
-        const shieldEffectNode = await app.objectPoolManager.spawnAndInit(
-            this.buildShieldEffectPoolKey(skillSource.skillId),
+    /** 播放无敌特效完整流程 */
+    private async playInvincibleEffect(skillId: number, durationSeconds: number) {
+        this.recycleInvincibleEffectNode(skillId);
+        this._invincibleEffectVersion += 1;
+        /** 本次异步播放对应的无敌版本 */
+        const invincibleEffectVersion = this._invincibleEffectVersion;
+        const bodyBackNode = app.combatData.heroData.bodyBack;
+        const invincibleEffectNode = await app.objectPoolManager.spawnAndInit(
+            this.buildInvincibleEffectPoolKey(skillId),
             null,
-            bodyFlipNode,
+            bodyBackNode,
         );
-        this._isShieldEffectLoading = false;
-        if (this._shieldEffectVersion !== shieldEffectVersion || this.getHeroStats(skillSource).damageShieldRemainValue <= 0) {
-            app.objectPoolManager.recycle(this.buildShieldEffectPoolKey(skillSource.skillId), shieldEffectNode);
-            this.onDamageShieldStateChanged(
-                skillSource,
-                this.getHeroStats(skillSource).damageShieldRemainValue,
-            );
+        if (this._invincibleEffectVersion !== invincibleEffectVersion) {
+            app.objectPoolManager.recycle(this.buildInvincibleEffectPoolKey(skillId), invincibleEffectNode);
             return;
         }
-        shieldEffectNode.active = true;
-        shieldEffectNode.angle = 0;
-        shieldEffectNode.setPosition(0, 0, 0);
-        shieldEffectNode.setScale(1, 1, 1);
-        this._shieldEffectNode = shieldEffectNode;
-        /** 护盾特效动画组件 */
-        const animation = shieldEffectNode.getComponent(Animation);
-        if (animation !== null) {
-            animation.play();
+        invincibleEffectNode.active = true;
+        invincibleEffectNode.angle = 0;
+        invincibleEffectNode.setPosition(0, 0, 0);
+        invincibleEffectNode.setScale(1, 1, 1);
+        this._invincibleEffectNode = invincibleEffectNode;
+        /** 无敌特效动画组件 */
+        const animation = invincibleEffectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error('[GoldenShield] 无敌特效缺少 Animation 组件');
         }
+        const hasDurationFinished = this.waitForSeconds(durationSeconds);
+        const hasInFinished = await this.playInvincibleAnimationAndWaitFinished(
+            invincibleEffectNode,
+            animation,
+            GOLDEN_SHIELD_INVINCIBLE_IN_ANIM,
+        );
+        if (!hasInFinished || this._invincibleEffectVersion !== invincibleEffectVersion) {
+            return;
+        }
+        animation.play(GOLDEN_SHIELD_INVINCIBLE_LOOP_ANIM);
+        if (!(await hasDurationFinished) || this._invincibleEffectVersion !== invincibleEffectVersion) {
+            return;
+        }
+        this._invincibleEffectVersion += 1;
+        await this.playInvincibleOutAnimationAndRecycle(
+            skillId,
+            invincibleEffectNode,
+            animation,
+            this._invincibleEffectVersion,
+        );
     }
 
-    /** 释放当前护盾常驻特效 */
-    private releaseShieldEffectNode(skillId: number) {
-        this._shieldEffectVersion += 1;
-        if (this._shieldEffectNode === null) {
+    /** 播放无敌退场动画后回收 */
+    private async playInvincibleOutAnimationAndRecycle(
+        skillId: number,
+        invincibleEffectNode: Node,
+        animation: Animation,
+        invincibleEffectVersion: number,
+    ) {
+        const hasOutFinished = await this.playInvincibleAnimationAndWaitFinished(
+            invincibleEffectNode,
+            animation,
+            GOLDEN_SHIELD_INVINCIBLE_OUT_ANIM,
+        );
+        if (!hasOutFinished || !invincibleEffectNode.isValid) {
             return;
         }
-        /** 待回收的护盾特效节点 */
-        const shieldEffectNode = this._shieldEffectNode;
-        this._shieldEffectNode = null;
-        if (!shieldEffectNode.isValid) {
+        if (this._invincibleEffectVersion !== invincibleEffectVersion) {
             return;
         }
-        app.objectPoolManager.recycle(this.buildShieldEffectPoolKey(skillId), shieldEffectNode);
+        if (this._invincibleEffectNode !== invincibleEffectNode) {
+            return;
+        }
+        this._invincibleEffectNode = null;
+        app.objectPoolManager.recycle(this.buildInvincibleEffectPoolKey(skillId), invincibleEffectNode);
+    }
+
+    /** 播放无敌指定动画并等待结束 */
+    private playInvincibleAnimationAndWaitFinished(
+        invincibleEffectNode: Node,
+        animation: Animation,
+        animationName: string,
+    ) {
+        return new Promise<boolean>((resolve) => {
+            if (!invincibleEffectNode.isValid) {
+                resolve(false);
+                return;
+            }
+            if (animation.getState(animationName) === null) {
+                throw new Error(`[GoldenShield] 无敌特效缺少动画: animationName=${animationName}`);
+            }
+            const onAnimationFinished = () => {
+                animation.off(Animation.EventType.FINISHED, onAnimationFinished);
+                resolve(invincibleEffectNode.isValid);
+            };
+            animation.off(Animation.EventType.FINISHED, onAnimationFinished);
+            animation.on(Animation.EventType.FINISHED, onAnimationFinished);
+            animation.play(animationName);
+        });
+    }
+
+    /** 立即回收当前无敌特效 */
+    private recycleInvincibleEffectNode(skillId: number) {
+        this._invincibleEffectVersion += 1;
+        if (this._invincibleEffectNode === null) {
+            return;
+        }
+        const invincibleEffectNode = this._invincibleEffectNode;
+        this._invincibleEffectNode = null;
+        if (!invincibleEffectNode.isValid) {
+            return;
+        }
+        app.objectPoolManager.recycle(this.buildInvincibleEffectPoolKey(skillId), invincibleEffectNode);
     }
 
     /** 播放爆炸特效 */
@@ -309,7 +338,7 @@ export class GoldenShield extends BaseManualSkillConfig {
         app.objectPoolManager.recycle(this.buildExplosionEffectPoolKey(skillId), effectNode);
     }
 
-    /** 确保护盾与爆炸特效对象池已注册 */
+    /** 确保无敌与爆炸特效对象池已注册 */
     private ensureEffectPoolRegistered(skillId: number) {
         if (!this._isExplosionEffectPoolRegistered && this.configExplosionEffectPrefab !== null) {
             app.objectPoolManager.registerConfig(
@@ -320,14 +349,14 @@ export class GoldenShield extends BaseManualSkillConfig {
             );
             this._isExplosionEffectPoolRegistered = true;
         }
-        if (!this._isShieldEffectPoolRegistered && this.configShieldEffectPrefab !== null) {
+        if (!this._isInvincibleEffectPoolRegistered && this.configInvincibleEffectPrefab !== null) {
             app.objectPoolManager.registerConfig(
-                this.buildShieldEffectPoolKey(skillId),
-                this.configShieldEffectPrefab,
-                GOLDEN_SHIELD_SHIELD_EFFECT_WARM_COUNT,
+                this.buildInvincibleEffectPoolKey(skillId),
+                this.configInvincibleEffectPrefab,
+                GOLDEN_SHIELD_INVINCIBLE_EFFECT_WARM_COUNT,
                 2,
             );
-            this._isShieldEffectPoolRegistered = true;
+            this._isInvincibleEffectPoolRegistered = true;
         }
     }
 
@@ -336,14 +365,9 @@ export class GoldenShield extends BaseManualSkillConfig {
         return `skill_${skillId}_goldenShield_explosion`;
     }
 
-    /** 构建护盾特效对象池键 */
-    private buildShieldEffectPoolKey(skillId: number) {
-        return `skill_${skillId}_goldenShield_shield`;
-    }
-
-    /** 构建数值护盾状态监听键 */
-    private buildDamageShieldStateListenerKey(skillSource: BattleSkillSourceRuntime) {
-        return `goldenShield_${skillSource.sourceKey}`;
+    /** 构建无敌特效对象池键 */
+    private buildInvincibleEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_goldenShield_invincible`;
     }
 
     /** 构建伤害效果 */

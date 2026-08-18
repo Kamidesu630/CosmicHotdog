@@ -11,7 +11,7 @@
     "speed": 0.5,
     "wrapMode": 2,
     "enableTrsBlending": false,
-    "_duration": 0.38333333333333336,
+    "_duration": 0.35,
     "_hash": 500763545,
     "_tracks": [
       {
@@ -88,9 +88,7 @@
       0.2833333333333333,
       0.3,
       0.31666666666666665,
-      0.3333333333333333,
-      0.35,
-      0.36666666666666664
+      0.3333333333333333
     ],
     "_values": [
       {
@@ -175,14 +173,6 @@
       },
       {
         "__uuid__": "f9ffba08-4f00-47dc-b645-f335b4bc756a@f9941",
-        "__expectedType__": "cc.SpriteFrame"
-      },
-      {
-        "__uuid__": "17bf9f42-0554-4c3b-bc09-8a856d0f9363@f9941",
-        "__expectedType__": "cc.SpriteFrame"
-      },
-      {
-        "__uuid__": "1f9fd52d-ea9e-4331-98bd-0870e6c4910e@f9941",
         "__expectedType__": "cc.SpriteFrame"
       }
     ]
