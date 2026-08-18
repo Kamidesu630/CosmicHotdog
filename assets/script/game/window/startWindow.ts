@@ -24,6 +24,9 @@ export class StartWindow extends BaseWindow {
     /** 角色大立绘刷新序号 */
     private _heroBigSpineRefreshVersion: number = 0;
 
+    /** 角色头像刷新序号 */
+    private _heroHeadIconRefreshVersion: number = 0;
+
     constructor(){
         super();
         this.views["setting"] = null;
@@ -46,6 +49,7 @@ export class StartWindow extends BaseWindow {
         super.initUI();
         this.addListener(data);
         this.refreshHeroBigSpine();
+        this.refreshHeroHeadIcon();
     }
     
     public addListener(data?:any){
@@ -58,7 +62,8 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
-        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroBigSpine, this);
+        app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
+        app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroHeadIcon, this);
         this.updateGold();
         this.refreshStartButton();
         this.playBgm();
@@ -69,13 +74,13 @@ export class StartWindow extends BaseWindow {
         app.audioMgr.playStartAudioThenBgm();
     }
 
-    /** 加载当前出战角色的大立绘 */
+    /** 加载当前展示角色的大立绘 */
     private async refreshHeroBigSpine() {
         /** 本次大立绘刷新序号 */
         const refreshVersion = ++this._heroBigSpineRefreshVersion;
         await app.heroRuntimeData.ensureInitialized();
-        /** 当前出战英雄运行时数据 */
-        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId);
+        /** 当前展示英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
         /** 角色大立绘预制体 */
         const heroBigSpinePrefab = await app.loadResMgr.loadAsset<Prefab>(
             heroRuntime.bigSpinePath,
@@ -87,6 +92,27 @@ export class StartWindow extends BaseWindow {
         }
         this.views['main'].destroyAllChildren();
         this.views['main'].addChild(instantiate(heroBigSpinePrefab));
+    }
+
+    /** 刷新当前展示角色头像 */
+    private async refreshHeroHeadIcon() {
+        /** 本次头像刷新序号 */
+        const refreshVersion = ++this._heroHeadIconRefreshVersion;
+        await app.heroRuntimeData.ensureInitialized();
+        /** 当前展示英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
+        /** 当前展示英雄头像资源 */
+        const heroHeadSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            `${heroRuntime.headPath}/spriteFrame`,
+            SpriteFrame,
+            heroRuntime.bundle,
+        );
+        if (refreshVersion !== this._heroHeadIconRefreshVersion || !isValid(this.node, true)) {
+            return;
+        }
+        /** 启动页头像组件 */
+        const heroHeadIconSprite = this.views['headIcon'].getChildByName('bg').getChildByName('icon').getComponent(Sprite);
+        heroHeadIconSprite.spriteFrame = heroHeadSpriteFrame;
     }
 
     /** 点击开始游戏 */

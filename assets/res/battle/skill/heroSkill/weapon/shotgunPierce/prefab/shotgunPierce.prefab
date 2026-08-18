@@ -148,7 +148,7 @@
     ],
     "configProjectileCountPerWave": 3,
     "configProjectileAngle": 30,
-    "configProjectileSpawnRadius": 120,
+    "configProjectileSpawnRadius": 60,
     "configWaveInterval": 0.3,
     "configProjectileFlySpeed": 500,
     "configProjectileFlyDistance": 1000,

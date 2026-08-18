@@ -58,6 +58,8 @@ interface UserProgressCacheData {
     physical: { physical: number; maxPhysical: number; time: number };
     /**当前使用英雄编号*/
     useHeroId: number;
+    /**启动页展示英雄编号*/
+    displayHeroId?: number;
     /**当前玩家解锁词条槽*/
     unlockedAttributeSlot: number;
     /**当前玩家解锁武器槽*/
@@ -138,6 +140,19 @@ export class UserModel{
     /**获取当前使用的英雄*/
     public get useHeroId(): number {
         return this._useHeroId;
+    }
+
+    /**当前启动页展示的英雄*/
+    private _displayHeroId: number = 1;
+    /**设置当前启动页展示的英雄*/
+    public set displayHeroId(val: number) {
+        this._displayHeroId = val;
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.UPDATE_HERO_DISPLAY_EVENT);
+    }
+    /**获取当前启动页展示的英雄*/
+    public get displayHeroId(): number {
+        return this._displayHeroId;
     }
 
     /**当前玩家解锁词条槽*/
@@ -472,6 +487,7 @@ export class UserModel{
                 gold: 100,
                 physical: { physical: 100, maxPhysical: 120, time: 0 },
                 useHeroId: 1,
+                displayHeroId: 1,
                 unlockedAttributeSlot: 3,
                 unlockedWeaponSlot: 3,
                 heroList: [
@@ -511,6 +527,7 @@ export class UserModel{
                     time: this._physical.time,
                 },
                 useHeroId: this._useHeroId,
+                displayHeroId: this._displayHeroId,
                 unlockedAttributeSlot: this._unlockedAttributeSlot,
                 unlockedWeaponSlot: this._unlockedWeaponSlot,
                 heroList: this.cloneHeroList(this._heroList),
@@ -542,6 +559,9 @@ export class UserModel{
             time: Math.max(0, progressCacheData.physical.time | 0),
         };
         this._useHeroId = Math.max(1, progressCacheData.useHeroId | 0);
+        this._displayHeroId = progressCacheData.displayHeroId === undefined
+            ? this._useHeroId
+            : Math.max(1, progressCacheData.displayHeroId | 0);
         this._unlockedAttributeSlot = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, progressCacheData.unlockedAttributeSlot | 0));
         this._unlockedWeaponSlot = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, progressCacheData.unlockedWeaponSlot | 0));
         this._heroList = this.cloneHeroList(progressCacheData.heroList);
