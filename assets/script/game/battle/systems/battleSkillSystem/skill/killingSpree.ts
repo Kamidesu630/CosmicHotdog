@@ -242,7 +242,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
 
     /** 播放触发特效动画 */
     private playCastEffectAnimation(effectNode: Node) {
-        const animation = effectNode.getComponentInChildren(Animation);
+        const animation = effectNode.getComponent(Animation);
         if (animation === null) {
             return;
         }
