@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成伤害，并生成增益区域。",
+    "configDesc": "朝瞄准方向释放狐爷，对路径上的敌人造成伤害，并生成增益区域。",
     "configAffectedAttrIdList": [
       1001
     ],
@@ -134,6 +134,10 @@
     "configFlySpeed": 750,
     "configZoneEffectPrefab": {
       "__uuid__": "6eab1cb8-643a-4444-ba17-5474a82f11d6",
+      "__expectedType__": "cc.Prefab"
+    },
+    "configWaterRipplePrefab": {
+      "__uuid__": "0bad1429-6577-4a2a-9bd5-8ff708c968f9",
       "__expectedType__": "cc.Prefab"
     },
     "configZoneDurationSeconds": 6,

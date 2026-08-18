@@ -1,4 +1,4 @@
-import { _decorator, Animation, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
@@ -49,11 +49,23 @@ export class PiercingBullet extends bulletBase {
     /** 线段扫描目标缩放复用缓存 */
     private _segmentTargetScale: Vec3 = new Vec3();
 
+    /** 帧事件特效世界坐标缓存 */
+    private _animationEventEffectWorldPosition: Vec3 = new Vec3();
+
     /** 弹丸所属阵营 */
     public campId: number = 0;
 
     /** 命中目标时是否播放特效 */
     public playHitEffectOnTarget: boolean = false;
+
+    /** 帧事件特效对象池键 */
+    public animationEventEffectPoolKey: string = '';
+
+    /** 帧事件特效坐标挂点名称 */
+    public animationEventEffectAnchorNodeName: string = '';
+
+    /** 帧事件特效父节点 */
+    public animationEventEffectParentNode: Node | null = null;
 
     constructor() {
         super();
@@ -80,6 +92,9 @@ export class PiercingBullet extends bulletBase {
         this.projectileVisualScale = 1;
         this.hitEffectScale = 1;
         this.playHitEffectOnTarget = false;
+        this.animationEventEffectPoolKey = '';
+        this.animationEventEffectAnchorNodeName = '';
+        this.animationEventEffectParentNode = null;
 
         if (!this.isInit) {
             this.flyAnim = this.node.getComponent(Animation);
@@ -115,6 +130,29 @@ export class PiercingBullet extends bulletBase {
             this.flyAnim.play();
         }
         this._syncBulletAnimationPauseState();
+    }
+
+    /** 动画帧事件触发特效 */
+    public async triggerEffect() {
+        if (this.animationEventEffectPoolKey === '') {
+            throw new Error('[PiercingBullet] 帧事件特效对象池键未配置');
+        }
+        if (this.animationEventEffectParentNode === null) {
+            throw new Error('[PiercingBullet] 帧事件特效父节点未配置');
+        }
+        const anchorNode = this.node.getChildByName(this.animationEventEffectAnchorNodeName);
+        anchorNode.getWorldPosition(this._animationEventEffectWorldPosition);
+        /** 帧事件特效坐标快照，避免对象池分帧出池前缓存被后续帧事件覆盖 */
+        const effectWorldPosition = new Vec3(
+            this._animationEventEffectWorldPosition.x,
+            this._animationEventEffectWorldPosition.y,
+            this._animationEventEffectWorldPosition.z,
+        );
+        await app.objectPoolManager.spawnEffectAndRecycle(
+            this.animationEventEffectPoolKey,
+            this.animationEventEffectParentNode,
+            effectWorldPosition,
+        );
     }
 
     /** 每帧推进穿透弹视觉位置 */

@@ -13,6 +13,15 @@ import { BaseManualSkillConfig } from './baseManualSkillConfig';
 
 const { ccclass, property } = _decorator;
 
+interface ProjectileAnimationEventEffectConfig {
+    /** 对象池键 */
+    poolKey: string;
+    /** 坐标挂点节点名称 */
+    anchorNodeName: string;
+    /** 特效父节点 */
+    parentNode: Node;
+}
+
 /** 穿透投射物技能几何执行器 */
 @ccclass('PierceProjectile')
 export class PierceProjectile extends BaseManualSkillConfig {
@@ -153,6 +162,12 @@ export class PierceProjectile extends BaseManualSkillConfig {
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.playHitEffectOnTarget = this.shouldPlayHitEffectOnTarget();
+        const animationEventEffectConfig = this.buildProjectileAnimationEventEffectConfig(skillSource);
+        if (animationEventEffectConfig !== null) {
+            bulletScript.animationEventEffectPoolKey = animationEventEffectConfig.poolKey;
+            bulletScript.animationEventEffectAnchorNodeName = animationEventEffectConfig.anchorNodeName;
+            bulletScript.animationEventEffectParentNode = animationEventEffectConfig.parentNode;
+        }
         bulletScript.flySpeed = this.configFlySpeed;
         bulletScript.flyDistance = this.configFlyDistance;
         bulletScript.hitRadius = this.configProjectileBasePixelDiameter * 0.5;
@@ -177,6 +192,11 @@ export class PierceProjectile extends BaseManualSkillConfig {
     /** 是否在命中目标时播放命中特效 */
     protected shouldPlayHitEffectOnTarget() {
         return false;
+    }
+
+    /** 构建弹丸动画帧事件特效配置 */
+    protected buildProjectileAnimationEventEffectConfig(_skillSource: BattleSkillSourceRuntime): ProjectileAnimationEventEffectConfig | null {
+        return null;
     }
 
     /** 读取施法者世界坐标 */

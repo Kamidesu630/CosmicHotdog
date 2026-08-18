@@ -6,6 +6,8 @@ import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConf
 import { PierceProjectile } from './pierceProjectile';
 
 const { ccclass, property } = _decorator;
+const WATER_RIPPLE_EFFECT_WARM_COUNT = 12;
+const WATER_RIPPLE_EFFECT_MAX_COUNT = 100;
 
 /** 狐爷冲击技能配置 */
 @ccclass('FoxRush')
@@ -18,6 +20,14 @@ export class FoxRush extends PierceProjectile {
     })
     public configZoneEffectPrefab: Prefab | null = null;
 
+    /** 水波涟漪特效 */
+    @property({
+        type: Prefab,
+        displayName: '水波涟漪特效预制体',
+        tooltip: '拖入狐爷冲击水波涟漪特效预制体',
+    })
+    public configWaterRipplePrefab: Prefab | null = null;
+
     /** 当前增益区域特效节点 */
     private _zoneEffectNode: Node | null = null;
 
@@ -26,6 +36,9 @@ export class FoxRush extends PierceProjectile {
 
     /** 增益区域特效对象池是否已注册 */
     private _isZoneEffectPoolRegistered: boolean = false;
+
+    /** 水波涟漪特效对象池是否已注册 */
+    private _isWaterRippleEffectPoolRegistered: boolean = false;
 
     /** 增益区域持续时间 */
     @property({
@@ -93,6 +106,7 @@ export class FoxRush extends PierceProjectile {
     public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this._skillSource = skillSource;
         this.ensureZoneEffectPoolRegistered(skillSource.skillId);
+        this.ensureWaterRippleEffectPoolRegistered(skillSource.skillId);
         return super.onSkillSourceRegistered(skillSource);
     }
 
@@ -110,6 +124,16 @@ export class FoxRush extends PierceProjectile {
     /** 狐爷冲击命中每个目标时播放特效 */
     protected shouldPlayHitEffectOnTarget() {
         return true;
+    }
+
+    /** 构建狐爷冲击弹丸帧事件水波特效配置 */
+    protected buildProjectileAnimationEventEffectConfig(skillSource: BattleSkillSourceRuntime) {
+        this.ensureWaterRippleEffectPoolRegistered(skillSource.skillId);
+        return {
+            poolKey: this.buildWaterRippleEffectPoolKey(skillSource.skillId),
+            anchorNodeName: 'water',
+            parentNode: app.combatData.worldRoot.mapRoot,
+        };
     }
 
     /** 逐帧检查存续区域与玩家位置 */
@@ -239,6 +263,23 @@ export class FoxRush extends PierceProjectile {
         this._isZoneEffectPoolRegistered = true;
     }
 
+    /** 确保水波涟漪特效对象池已注册并预热 */
+    private ensureWaterRippleEffectPoolRegistered(skillId: number) {
+        if (this._isWaterRippleEffectPoolRegistered) {
+            return;
+        }
+        if (this.configWaterRipplePrefab === null) {
+            throw new Error(`[FoxRush] 水波涟漪特效预制体未配置: skillId=${skillId}`);
+        }
+        app.objectPoolManager.registerConfig(
+            this.buildWaterRippleEffectPoolKey(skillId),
+            this.configWaterRipplePrefab,
+            WATER_RIPPLE_EFFECT_WARM_COUNT,
+            WATER_RIPPLE_EFFECT_MAX_COUNT,
+        );
+        this._isWaterRippleEffectPoolRegistered = true;
+    }
+
     /** 创建并初始化固定增益区域特效 */
     private async createZoneEffect(skillSource: BattleSkillSourceRuntime) {
         this.ensureZoneEffectPoolRegistered(skillSource.skillId);
@@ -309,5 +350,10 @@ export class FoxRush extends PierceProjectile {
     /** 构建增益区域特效对象池键 */
     private buildZoneEffectPoolKey(skillId: number) {
         return `skill_${skillId}_foxRush_zone`;
+    }
+
+    /** 构建水波涟漪特效对象池键 */
+    private buildWaterRippleEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_foxRush_waterRipple`;
     }
 }
