@@ -261,7 +261,7 @@ export class HeroController extends BaseWindow {
         this.heroStatsScript.resetStats();
         app.combatData.battleCameraSystem.resetDeathGrayTransition();
         this.heroStatsScript.startInvincible(REVIVE_INVINCIBLE_DURATION_SECONDS);
-        this.heroEffectScript.playInvincibleEffect(REVIVE_INVINCIBLE_DURATION_SECONDS);
+        this.heroEffectScript.playReviveInvincibleBlink(REVIVE_INVINCIBLE_DURATION_SECONDS);
     }
 
     /** 移除一个英雄技能 */

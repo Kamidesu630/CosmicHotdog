@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node } from 'cc';
+import { _decorator, Animation, AnimationClip, color, Node, sp } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -24,6 +24,9 @@ const INVINCIBLE_LOOP_ANIM = 'invincibleAnim';
 /** 无敌退场动画名称 */
 const INVINCIBLE_OUT_ANIM = 'invincibleOutAnim';
 
+/** 复活无敌渐隐动画名称 */
+const HERO_INVINCIBLE_BLINK_ANIM = 'heroInvincibleBlinkAnim';
+
 @ccclass('HeroEffect')
 export class HeroEffect extends BaseWindow {
     /** 玩家身体翻转层节点 */
@@ -38,8 +41,18 @@ export class HeroEffect extends BaseWindow {
     /** 当前无敌剩余秒数 */
     private _invincibleRemainSeconds: number = 0;
 
+    /** 复活无敌渐隐动画组件 */
+    private _heroInvincibleBlinkAnimation: Animation = null;
+
+    /** 复活无敌渐隐动画加载任务 */
+    private _heroInvincibleBlinkAnimationLoadTask: Promise<void> = null;
+
+    /** 当前复活无敌剩余秒数 */
+    private _reviveInvincibleRemainSeconds: number = 0;
+
     constructor() {
         super();
+        this.views["heroAnim"] = null;
     }
 
     public initUI(data?: any) {
@@ -51,6 +64,23 @@ export class HeroEffect extends BaseWindow {
         app.notification.on(AppEventType.HERO_LEVEL_UP_EVENT, this.onHeroLevelUp, this);
         app.notification.on(AppEventType.HERO_HEAL_EVENT, this.onHeroHeal, this);
         this.initHeroCommonEffect();
+        this.initHeroInvincibleBlinkAnimation();
+    }
+
+    /** 初始化复活无敌渐隐动画 */
+    private initHeroInvincibleBlinkAnimation() {
+        this._heroInvincibleBlinkAnimation = this.node.addComponent(Animation);
+        this._heroInvincibleBlinkAnimationLoadTask = this.loadHeroInvincibleBlinkAnimation();
+    }
+
+    /** 加载并挂载复活无敌渐隐动画剪辑 */
+    private async loadHeroInvincibleBlinkAnimation() {
+        const heroInvincibleBlinkClip = await app.loadResMgr.loadAsset<AnimationClip>(
+            'common/anim/heroInvincibleBlinkAnim',
+            AnimationClip,
+            'player',
+        );
+        this._heroInvincibleBlinkAnimation.addClip(heroInvincibleBlinkClip, HERO_INVINCIBLE_BLINK_ANIM);
     }
     /** 初始化玩家通用特效 */
     private initHeroCommonEffect(){
@@ -111,6 +141,12 @@ export class HeroEffect extends BaseWindow {
         this.runInvincibleEffect(this._invincibleVersion);
     }
 
+    /** 播放复活无敌渐隐动画 */
+    public playReviveInvincibleBlink(durationSeconds: number) {
+        this._reviveInvincibleRemainSeconds = durationSeconds;
+        this.playReviveInvincibleBlinkAnimation();
+    }
+
     protected update(dt: number) {
         if (dt <= 0) {
             return;
@@ -118,15 +154,36 @@ export class HeroEffect extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (this._invincibleRemainSeconds <= 0) {
-            return;
-        }
-        this._invincibleRemainSeconds -= dt;
         if (this._invincibleRemainSeconds > 0) {
+            this._invincibleRemainSeconds -= dt;
+            if (this._invincibleRemainSeconds <= 0) {
+                this._invincibleRemainSeconds = 0;
+                this.stopInvincibleEffect(true);
+            }
+        }
+        if (this._reviveInvincibleRemainSeconds > 0) {
+            this._reviveInvincibleRemainSeconds -= dt;
+            if (this._reviveInvincibleRemainSeconds <= 0) {
+                this._reviveInvincibleRemainSeconds = 0;
+                this.stopReviveInvincibleBlink();
+            }
+        }
+    }
+
+    /** 等待动画挂载完成后播放复活无敌渐隐 */
+    private async playReviveInvincibleBlinkAnimation() {
+        await this._heroInvincibleBlinkAnimationLoadTask;
+        if (this._reviveInvincibleRemainSeconds <= 0) {
             return;
         }
-        this._invincibleRemainSeconds = 0;
-        this.stopInvincibleEffect(true);
+        this._heroInvincibleBlinkAnimation.play(HERO_INVINCIBLE_BLINK_ANIM);
+    }
+
+    /** 停止复活无敌渐隐并恢复玩家身体不透明度 */
+    private stopReviveInvincibleBlink() {
+        this._heroInvincibleBlinkAnimation.stop();
+        const heroSpine = this.views["heroAnim"].getComponent(sp.Skeleton);
+        heroSpine.color = color(255,255,255,255);
     }
 
     /** 运行无敌特效完整流程 */
