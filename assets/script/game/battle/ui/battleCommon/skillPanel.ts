@@ -1,4 +1,4 @@
-import { Button, EventTouch, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
+import { Button, EventTouch, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { readSkillCastMode, readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
 import { BattleSkillCastMode, BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
@@ -44,7 +44,7 @@ export class SkillPanel {
     /** 技能槽是否已经完成初始化 */
     private _isSkillSlotInitialized: boolean = false;
 
-    /** 技能图标刷新批次号 */
+    /** 技能栏刷新批次号 */
     private _skillSlotIconLoadVersion: number = 0;
 
     /** 技能瞄准控制器 */
@@ -100,6 +100,7 @@ export class SkillPanel {
 
     /** 销毁技能面板 */
     public destroy() {
+        this._skillSlotIconLoadVersion += 1;
         if (this._skillAimController === null) {
             return;
         }
@@ -114,30 +115,49 @@ export class SkillPanel {
     }
 
     /** 初始化技能槽绑定 */
-    private initSkillSlot() {
+    private async initSkillSlot() {
         this._isSkillSlotInitialized = true;
         this._skillSlotIconLoadVersion += 1;
         const currentIconLoadVersion = this._skillSlotIconLoadVersion;
-        const manualSkillIdList = this.buildManualSkillIdList(this.readCurrentHeroSkillList());
-        this.ensureSkillSlotCount(manualSkillIdList.length);
-        const slotNodeList = this.getSkillSlotNodeList();
+        const currentHeroSkillIdList = this.readHeroConfigSkillIdList();
+        const manualSkillIdList = this.buildManualSkillIdList(currentHeroSkillIdList);
+        const passiveSkillIdList = this.buildPassiveSkillIdList(currentHeroSkillIdList);
 
+        /** 主动技能按钮预制体 */
+        const activeSkillPrefabTask = app.loadResMgr.loadAsset<Prefab>(
+            'prefab/common/btnActiveSkill',
+            Prefab,
+            'battleCommon',
+        );
+
+        /** 被动技能按钮预制体 */
+        const passiveSkillPrefabTask = app.loadResMgr.loadAsset<Prefab>(
+            'prefab/common/btnPassiveSkill',
+            Prefab,
+            'battleCommon',
+        );
+
+        const [activeSkillPrefab, passiveSkillPrefab] = await Promise.all([
+            activeSkillPrefabTask,
+            passiveSkillPrefabTask,
+        ]);
+        if (currentIconLoadVersion !== this._skillSlotIconLoadVersion) {
+            return;
+        }
+
+        this._skillRoot.destroyAllChildren();
         this._skillSlotRuntimeList.length = 0;
         this._skillAimController.clearSlotBinding();
-        for (let i = 0; i < slotNodeList.length; i++) {
-            const slotNode = slotNodeList[i];
-            if (i >= manualSkillIdList.length) {
-                slotNode.active = false;
-                continue;
-            }
-
+        for (let i = 0; i < manualSkillIdList.length; i++) {
             const skillId = manualSkillIdList[i];
-            const cooldownSprite = slotNode.getChildByName('cooldown').getComponent(Sprite);
-            const icon = slotNode.getChildByName('img').getComponent(Sprite);
+            /** 主动技能按钮节点 */
+            const slotNode = instantiate(activeSkillPrefab);
+            this._skillRoot.addChild(slotNode);
+            const cooldownSprite = slotNode.getChildByName('img').getChildByName('cooldown').getComponent(Sprite);
+            const icon = slotNode.getChildByName('img').getChildByName('img').getComponent(Sprite);
             const button = slotNode.getComponent(Button);
-            const time = slotNode.getChildByName('time').getComponent(Label);
+            const time = slotNode.getChildByName('img').getChildByName('time').getComponent(Label);
             const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-            slotNode.active = true;
             time.node.active = false;
             time.string = '';
             this.loadSkillSlotIcon(icon, skillPreview, currentIconLoadVersion);
@@ -149,6 +169,18 @@ export class SkillPanel {
                 skillId: skillId,
             });
             this._skillAimController.bindSkillSlot(slotNode, skillId);
+        }
+        for (let i = 0; i < passiveSkillIdList.length; i++) {
+            const skillId = passiveSkillIdList[i];
+            /** 被动技能图标节点 */
+            const passiveSkillNode = instantiate(passiveSkillPrefab);
+            this._skillRoot.addChild(passiveSkillNode);
+            /** 被动技能冷却遮罩节点 */
+            const cooldownNode = passiveSkillNode.getChildByName('img').getChildByName('cooldown');
+            const icon = passiveSkillNode.getChildByName('img').getChildByName('img').getComponent(Sprite);
+            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
+            cooldownNode.active = false;
+            this.loadSkillSlotIcon(icon, skillPreview, currentIconLoadVersion);
         }
         this.refreshSkillCooldown();
         this.refreshAutoAttackButtonState();
@@ -174,29 +206,6 @@ export class SkillPanel {
         iconSprite.spriteFrame = iconSpriteFrame;
     }
 
-    /** 按技能数量补齐技能槽节点，模板固定使用 skill_1 */
-    private ensureSkillSlotCount(needCount: number) {
-        if (needCount <= 0) {
-            return;
-        }
-
-        /** 当前技能槽节点列表 */
-        const slotNodeList = this.getSkillSlotNodeList();
-        if (slotNodeList.length >= needCount) {
-            return;
-        }
-
-        /** 技能槽模板节点 */
-        const templateNode = this._skillRoot.getChildByName('skill_1');
-
-        for (let i = slotNodeList.length; i < needCount; i++) {
-            /** 新克隆的技能槽节点 */
-            const cloneNode = instantiate(templateNode);
-            cloneNode.name = `skill_${i + 1}`;
-            cloneNode.parent = this._skillRoot;
-        }
-    }
-
     /** 构建手动技能编号列表 */
     private buildManualSkillIdList(useSkillList: number[]) {
         const manualSkillIdList: number[] = [];
@@ -211,52 +220,27 @@ export class SkillPanel {
         return manualSkillIdList;
     }
 
-    /** 读取当前英雄持有技能列表，为空时回退到英雄模板 */
-    private readCurrentHeroSkillList() {
-        const currentSkillList = app.combatData.heroData.currentSkillList;
-        if (currentSkillList.length > 0) {
-            return currentSkillList;
-        }
-        const heroStats = app.combatData.heroData.stats;
-        if (!heroStats) {
-            return currentSkillList;
-        }
-        const skillIdList: number[] = [];
-        for (let i = 0; i < heroStats.heroData.useSkillList.length; i++) {
-            const skillId = heroStats.heroData.useSkillList[i];
-            const weaponEntryRuntime = app.weaponEntryRuntimeData.findWeaponEntryRuntimeBySkillId(skillId);
-            if (weaponEntryRuntime !== null) {
-                continue;
-            }
-            skillIdList.push(skillId);
-        }
-        const heroWeapon = app.combatData.heroData.weapon;
-        if (heroWeapon !== null) {
-            const weaponSkillIdList = heroWeapon.getOwnedWeaponSkillIdList();
-            for (let i = 0; i < weaponSkillIdList.length; i++) {
-                skillIdList.push(weaponSkillIdList[i]);
+    /** 构建自动与被动技能编号列表 */
+    private buildPassiveSkillIdList(useSkillList: number[]) {
+        const passiveSkillIdList: number[] = [];
+        for (let i = 0; i < useSkillList.length; i++) {
+            const skillId = useSkillList[i];
+            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
+            const castMode = readSkillCastMode(skillPreview);
+            if (castMode === BattleSkillCastMode.AUTO || castMode === BattleSkillCastMode.PASSIVE) {
+                passiveSkillIdList.push(skillId);
             }
         }
-        app.combatData.heroData.currentSkillList = skillIdList;
-        return app.combatData.heroData.currentSkillList;
+        return passiveSkillIdList;
     }
 
-    /** 获取技能槽节点列表 */
-    private getSkillSlotNodeList() {
-        const slotNodeList: Node[] = [];
-        for (let i = 0; i < this._skillRoot.children.length; i++) {
-            const child = this._skillRoot.children[i];
-            if (!/^skill_\d+$/.test(child.name)) {
-                continue;
-            }
-            slotNodeList.push(child);
+    /** 读取英雄配置的初始技能列表 */
+    private readHeroConfigSkillIdList() {
+        const heroStats = app.combatData.heroData.stats;
+        if (!heroStats) {
+            throw new Error('[SkillPanel] 英雄属性未初始化，无法读取英雄配置技能列表');
         }
-        slotNodeList.sort((left, right) => {
-            const leftOrder = Number(left.name.replace('skill_', ''));
-            const rightOrder = Number(right.name.replace('skill_', ''));
-            return leftOrder - rightOrder;
-        });
-        return slotNodeList;
+        return heroStats.heroData.useSkillList;
     }
 
     /** 实时刷新技能冷却 */
