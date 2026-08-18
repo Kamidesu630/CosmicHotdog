@@ -102,6 +102,16 @@ export class FoxRush extends PierceProjectile {
         this._skillSource = null;
     }
 
+    /** 狐爷冲击弹丸需要按左右半球翻转视觉 */
+    protected shouldFlipProjectileVisualVertically() {
+        return true;
+    }
+
+    /** 狐爷冲击命中每个目标时播放特效 */
+    protected shouldPlayHitEffectOnTarget() {
+        return true;
+    }
+
     /** 逐帧检查存续区域与玩家位置 */
     public updateSkillWaitTask(deltaTime: number) {
         super.updateSkillWaitTask(deltaTime);

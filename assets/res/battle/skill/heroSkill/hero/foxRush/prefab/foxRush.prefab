@@ -107,7 +107,7 @@
       107
     ],
     "configCooldownByLevel": [
-      7
+      1
     ],
     "configDamageByLevel": [
       100
@@ -127,7 +127,7 @@
       "__expectedType__": "cc.Prefab"
     },
     "configHitEffectPrefab": {
-      "__uuid__": "8cb8cda0-79dd-4821-80a8-21464c331002",
+      "__uuid__": "0a2d9444-fb7a-4ca9-9c1d-1eebfa68df2a",
       "__expectedType__": "cc.Prefab"
     },
     "configFlyDistance": 500,

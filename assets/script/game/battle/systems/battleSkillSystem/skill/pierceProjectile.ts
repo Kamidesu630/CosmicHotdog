@@ -152,6 +152,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
         const bulletScript = this.getBulletScript(bulletNode);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
+        bulletScript.playHitEffectOnTarget = this.shouldPlayHitEffectOnTarget();
         bulletScript.flySpeed = this.configFlySpeed;
         bulletScript.flyDistance = this.configFlyDistance;
         bulletScript.hitRadius = this.configProjectileBasePixelDiameter * 0.5;
@@ -161,6 +162,21 @@ export class PierceProjectile extends BaseManualSkillConfig {
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
         bulletScript.setTargetData(null, projectileResult.landingWorldPosition);
         bulletScript.initBullet(projectileResult.direction, skillSource.campId);
+        if (this.shouldFlipProjectileVisualVertically()) {
+            const visualScale = bulletScript.projectileVisualScale;
+            const scaleY = projectileResult.direction.x >= 0 ? visualScale : -visualScale;
+            bulletNode.setScale(visualScale, scaleY, visualScale);
+        }
+    }
+
+    /** 是否按发射方向翻转弹丸视觉 */
+    protected shouldFlipProjectileVisualVertically() {
+        return false;
+    }
+
+    /** 是否在命中目标时播放命中特效 */
+    protected shouldPlayHitEffectOnTarget() {
+        return false;
     }
 
     /** 读取施法者世界坐标 */
