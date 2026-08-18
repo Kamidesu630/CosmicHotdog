@@ -86,8 +86,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 5.943,
-      "y": 19.15,
+      "x": 0.541,
+      "y": 14.52,
       "z": 0
     },
     "_lrot": {
@@ -127,8 +127,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 300,
-      "height": 300
+      "width": 200,
+      "height": 135
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -164,7 +164,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "43fc5c76-e0a5-46a1-9c7b-cb55c126a81c@f9941",
+      "__uuid__": "9ab0ed62-515e-419a-b0c4-1530d6add623@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -242,22 +242,19 @@
     "playOnLoad": false,
     "_clips": [
       {
-        "__uuid__": "5512f5c1-2c12-4c89-b986-de7e2d52848e",
+        "__uuid__": "e562d85c-3cda-4c58-b506-df3f6ad6dbf0",
         "__expectedType__": "cc.AnimationClip"
       },
       {
-        "__uuid__": "6473dfc0-a360-4327-b2ca-2622b902369b",
+        "__uuid__": "4a7e6496-444b-4cac-880c-a1662f6d7810",
         "__expectedType__": "cc.AnimationClip"
       },
       {
-        "__uuid__": "9fd18212-578b-47e9-a2a0-44c438a37ed0",
+        "__uuid__": "4d074513-5234-4e26-b43e-e372f211c3de",
         "__expectedType__": "cc.AnimationClip"
       }
     ],
-    "_defaultClip": {
-      "__uuid__": "5512f5c1-2c12-4c89-b986-de7e2d52848e",
-      "__expectedType__": "cc.AnimationClip"
-    },
+    "_defaultClip": null,
     "_id": ""
   },
   {

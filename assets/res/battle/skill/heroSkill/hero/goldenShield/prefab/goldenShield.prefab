@@ -126,7 +126,10 @@
       "__uuid__": "a80b17b6-dbc1-404c-b7ff-8dff38913a72",
       "__expectedType__": "cc.Prefab"
     },
-    "configShieldEffectPrefab": null,
+    "configShieldEffectPrefab": {
+      "__uuid__": "937ca95d-aa93-4bb1-aa4a-d069eb9808ed",
+      "__expectedType__": "cc.Prefab"
+    },
     "_id": ""
   },
   {
