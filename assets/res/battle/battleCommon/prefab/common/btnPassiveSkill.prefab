@@ -255,7 +255,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "cooldown",
+    "_name": "bar",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

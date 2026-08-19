@@ -1,6 +1,6 @@
 import { _decorator, Node } from 'cc';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseHeroPassiveSkillConfig } from './baseHeroPassiveSkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -9,7 +9,7 @@ const EXTRA_AMMO_TRIGGER_PROBABILITY = 0.3;
 
 /** 额外弹药被动技能配置 */
 @ccclass('ExtraAmmo')
-export class ExtraAmmo extends BaseAutoSkillConfig {
+export class ExtraAmmo extends BaseHeroPassiveSkillConfig {
     /** 按英雄节点索引的额外弹药实例 */
     private static _runtimeMap: Map<string, ExtraAmmo> = new Map<string, ExtraAmmo>();
 

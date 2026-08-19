@@ -12,6 +12,7 @@ import {
     BattleSkillSourceRuntime,
 } from './skill/baseSkillConfig';
 import { BaseManualSkillConfig } from './skill/baseManualSkillConfig';
+import { BaseHeroPassiveSkillConfig } from './skill/baseHeroPassiveSkillConfig';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 
@@ -353,6 +354,30 @@ export class BattleSkillSystem extends BaseWindow {
     public getAutoSkillCooldownRemaining(casterNode: Node, skillId: number) {
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
         return Math.max(0, record.autoCooldownRemaining);
+    }
+
+    /** 判断技能是否为英雄被动技能 */
+    public isHeroPassiveSkill(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        return record.skillConfig instanceof BaseHeroPassiveSkillConfig;
+    }
+
+    /** 判断英雄被动技能是否显示进度条 */
+    public isHeroPassiveSkillProgressEnabled(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        if (!(record.skillConfig instanceof BaseHeroPassiveSkillConfig)) {
+            return false;
+        }
+        return record.skillConfig.configEnablePassiveSkillProgress;
+    }
+
+    /** 获取英雄被动技能 HUD 进度 */
+    public getHeroPassiveSkillHudProgress(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        if (!(record.skillConfig instanceof BaseHeroPassiveSkillConfig)) {
+            throw new Error(`[BattleSkillSystem] 非英雄被动技能不可读取 HUD 进度: skillId=${skillId}`);
+        }
+        return record.skillConfig.getPassiveSkillHudProgress();
     }
 
     /** 同步自动技能冷却显示状态 */

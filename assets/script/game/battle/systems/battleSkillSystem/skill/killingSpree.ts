@@ -3,7 +3,7 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
-import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
+import { BaseHeroPassiveSkillConfig } from './baseHeroPassiveSkillConfig';
 
 const { ccclass, property } = _decorator;
 
@@ -19,9 +19,12 @@ interface KillingSpreeEffectRuntime {
 
 /** 杀戮加速技能配置原型 */
 @ccclass('KillingSpree')
-export class KillingSpree extends BaseAutoSkillConfig {
+export class KillingSpree extends BaseHeroPassiveSkillConfig {
     /** 当前累计击杀数量 */
     private _accumulatedKillCount: number = 0;
+
+    /** 当前是否处于增益持续状态 */
+    private _isBuffActive: boolean = false;
 
     /** 当前激活中的触发特效列表 */
     private _activeEffectRuntimeList: KillingSpreeEffectRuntime[] = [];
@@ -70,6 +73,7 @@ export class KillingSpree extends BaseAutoSkillConfig {
         super();
         this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。';
         this.configAffectedAttrIdList = [0];
+        this.configEnablePassiveSkillProgress = true;
     }
 
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
@@ -89,21 +93,36 @@ export class KillingSpree extends BaseAutoSkillConfig {
 
     /** 技能注册时清空累计状态 */
     public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-
         this._accumulatedKillCount = 0;
+        this._isBuffActive = false;
         this.ensureCastEffectPoolRegistered();
         return Promise.resolve();
     }
 
     /** 技能卸载时清空累计状态 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
-
         this._accumulatedKillCount = 0;
+        this._isBuffActive = false;
         this.recycleAllActiveCastEffects();
+    }
+
+    /** 获取 HUD 被动技能进度 */
+    public getPassiveSkillHudProgress() {
+        if (this._isBuffActive) {
+            return 1;
+        }
+        const triggerCount = this.configKillCountTrigger | 0;
+        if (triggerCount <= 0) {
+            throw new Error(`[KillingSpree] 触发击杀数非法: triggerCount=${this.configKillCountTrigger}`);
+        }
+        return this._accumulatedKillCount / triggerCount;
     }
 
     /** 击杀达标后自动触发增益 */
     public onKillEnemy(skillSource: BattleSkillSourceRuntime, killCount: number) {
+        if (this._isBuffActive) {
+            return;
+        }
         const safeKillCount = killCount | 0;
         if (safeKillCount <= 0) {
             throw new Error(`[KillingSpree] 击杀数量非法: killCount=${killCount}`);
@@ -115,10 +134,14 @@ export class KillingSpree extends BaseAutoSkillConfig {
         }
 
         this._accumulatedKillCount += safeKillCount;
-        while (this._accumulatedKillCount >= triggerCount) {
-            this._accumulatedKillCount -= triggerCount;
+        if (this._accumulatedKillCount >= triggerCount) {
+            this._accumulatedKillCount = 0;
+            this._isBuffActive = true;
+            this.notifyPassiveSkillHudProgressChanged(skillSource);
             this.triggerBuff(skillSource);
+            return;
         }
+        this.notifyPassiveSkillHudProgressChanged(skillSource);
     }
 
     /** 触发一次杀戮被动增益 */
@@ -135,7 +158,20 @@ export class KillingSpree extends BaseAutoSkillConfig {
             effectContext,
             skillSource.casterNode,
         );
-        this.playCastEffectForDuration(skillSource, effectList[0].duration);
+        const buffDuration = effectList[0].duration;
+        this.playCastEffectForDuration(skillSource, buffDuration);
+        this.resetBuffStateAfterDuration(skillSource, buffDuration);
+    }
+
+    /** 增益持续结束后重置击杀累计与 HUD 进度 */
+    private async resetBuffStateAfterDuration(skillSource: BattleSkillSourceRuntime, duration: number) {
+        const hasWaitCompleted = await this.waitForSeconds(duration);
+        if (!hasWaitCompleted) {
+            return;
+        }
+        this._isBuffActive = false;
+        this._accumulatedKillCount = 0;
+        this.notifyPassiveSkillHudProgressChanged(skillSource);
     }
 
     /** 构建被动增益效果列表 */
