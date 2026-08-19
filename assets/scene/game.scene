@@ -3077,7 +3077,11 @@
       "__expectedType__": "cc.AudioClip"
     },
     "bossBattleBgmClip": {
-      "__uuid__": "fc533dd9-81b1-433f-b59c-70f994df8a65",
+      "__uuid__": "260e96d4-f3d8-42f8-9cf2-942730b45000",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "bossBattleIntroClip": {
+      "__uuid__": "4c53d0a9-e013-4781-8545-269c9922fd87",
       "__expectedType__": "cc.AudioClip"
     },
     "clickClip": {

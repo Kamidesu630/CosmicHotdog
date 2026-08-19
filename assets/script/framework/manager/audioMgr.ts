@@ -34,9 +34,12 @@ export class AudioMgr extends Component {
     /** 战斗背景音乐开场片段。 */
     @property(AudioClip)
     private battleIntroClip: AudioClip = null!;
-    /** Boss战背景音乐。 */
+    /** Boss战循环背景音乐。 */
     @property(AudioClip)
     private bossBattleBgmClip: AudioClip = null!;
+    /** Boss战入场音乐片段。 */
+    @property(AudioClip)
+    private bossBattleIntroClip: AudioClip = null!;
     /** 通用点击音效。 */
     @property(AudioClip)
     private clickClip: AudioClip = null!;
@@ -139,6 +142,8 @@ export class AudioMgr extends Component {
     private _startAudioBgmTimer: ReturnType<typeof setTimeout> | null = null;
     /** 战斗开场音乐结束后的循环背景音乐定时器。 */
     private _battleIntroBgmTimer: ReturnType<typeof setTimeout> | null = null;
+    /** Boss战入场音乐结束后的循环背景音乐定时器。 */
+    private _bossBattleIntroBgmTimer: ReturnType<typeof setTimeout> | null = null;
     /** 战斗开场音乐完整播放次数。 */
     private readonly _battleIntroPlayCount: number = 1;
     /** 当前剩余的战斗开场音乐播放次数。 */
@@ -159,6 +164,7 @@ export class AudioMgr extends Component {
         this.stopLowHealthClip();
         this.cancelStartAudioBgmTimer();
         this.cancelBattleIntroBgmTimer();
+        this.cancelBossBattleIntroBgmTimer();
         this.unbindSettingEvents();
     }
 
@@ -334,6 +340,7 @@ export class AudioMgr extends Component {
     public playBgAudio() {
         this.cancelStartAudioBgmTimer();
         this.cancelBattleIntroBgmTimer();
+        this.cancelBossBattleIntroBgmTimer();
         this.playTargetBgm(this.bgmClip);
     }
     /** 播放启动页背景音乐*/
@@ -345,6 +352,7 @@ export class AudioMgr extends Component {
     public playBattleAudio() {
         this.cancelStartAudioBgmTimer();
         this.cancelBattleIntroBgmTimer();
+        this.cancelBossBattleIntroBgmTimer();
         this._targetBgmClip = this.battleBgmClip;
         if (!this._isMusicEnabled) {
             return;
@@ -378,11 +386,26 @@ export class AudioMgr extends Component {
         }, battleIntroDurationMs);
     }
 
-    /** 播放Boss战背景音乐。 */
+    /** 播放Boss战入场音乐，结束后切换循环背景音乐。 */
     public playBossBattleAudio() {
         this.cancelStartAudioBgmTimer();
         this.cancelBattleIntroBgmTimer();
-        this.playTargetBgm(this.bossBattleBgmClip);
+        this.cancelBossBattleIntroBgmTimer();
+        this._targetBgmClip = this.bossBattleBgmClip;
+        if (!this._isMusicEnabled) {
+            return;
+        }
+
+        this.stopBgAudio();
+        this.audioSource.clip = this.bossBattleIntroClip;
+        this.audioSource.loop = false;
+        this.audioSource.play();
+        /** Boss战入场音乐时长，单位毫秒。 */
+        const bossBattleIntroDurationMs = Math.ceil(this.bossBattleIntroClip.getDuration() * 1000);
+        this._bossBattleIntroBgmTimer = setTimeout(() => {
+            this._bossBattleIntroBgmTimer = null;
+            this.playTargetBgm(this.bossBattleBgmClip);
+        }, bossBattleIntroDurationMs);
     }
 
 
@@ -390,6 +413,7 @@ export class AudioMgr extends Component {
     public stopBgAudio() {
         this.cancelStartAudioThenBgm();
         this.cancelBattleIntroBgmTimer();
+        this.cancelBossBattleIntroBgmTimer();
         if (this.audioSource.playing) {
             this.audioSource.stop();
         }
@@ -426,6 +450,14 @@ export class AudioMgr extends Component {
             this._battleIntroBgmTimer = null;
         }
         this._remainingBattleIntroPlayCount = 0;
+    }
+
+    /** 取消尚未执行的Boss战循环背景音乐切换。 */
+    private cancelBossBattleIntroBgmTimer() {
+        if (this._bossBattleIntroBgmTimer !== null) {
+            clearTimeout(this._bossBattleIntroBgmTimer);
+            this._bossBattleIntroBgmTimer = null;
+        }
     }
 
     /** 恢复当前目标背景音乐（用于广告/切前后台后兜底恢复）。 */
@@ -498,6 +530,10 @@ export class AudioMgr extends Component {
             }
             if (this._targetBgmClip === this.battleBgmClip) {
                 this.playBattleAudio();
+                return;
+            }
+            if (this._targetBgmClip === this.bossBattleBgmClip) {
+                this.playBossBattleAudio();
                 return;
             }
             this.applyTargetBgmClip(this._targetBgmClip || this.bgmClip);
