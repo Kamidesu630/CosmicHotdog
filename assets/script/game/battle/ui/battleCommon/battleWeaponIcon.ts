@@ -1,10 +1,11 @@
-import { _decorator, Animation, Component, Label, Node, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Label, Node, Sprite, SpriteFrame } from 'cc';
+import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
 
 /** 武器技能图标脚本 */
 @ccclass('BattleWeaponIcon')
-export class BattleWeaponIcon extends Component {
+export class BattleWeaponIcon extends BaseWindow {
     /** 激活态节点 */
     private _activeNode: Node = null;
 
@@ -38,17 +39,36 @@ export class BattleWeaponIcon extends Component {
     /** 当前绑定技能编号 */
     private _skillId: number = 0;
 
+    constructor() {
+        super();
+        this.views['active'] = null;
+        this.views['lock'] = null;
+        this.views['light'] = null;
+        this.views['cooldown'] = null;
+        this.views['mask'] = null;
+        this.views['cooldownProgress'] = null;
+        this.views['iconImage'] = null;
+        this.views['levelBg'] = null;
+        this.views['level'] = null;
+    }
+
     /** 初始化图标节点缓存 */
     public initUI() {
-        this._activeNode = this.node.getChildByName('active');
-        this._lockNode = this.node.getChildByName('lock');
-        this._lightNode = this.node.getChildByName('light');
-        this._cooldownNode = this.node.getChildByName('cooldown');
-        this._cooldownMaskNode = this._cooldownNode.getChildByName('mask');
-        this._cooldownProgressSprite = this._cooldownNode.getChildByName('img').getComponent(Sprite);
-        this._iconSprite = this._activeNode.getChildByName('icon').getChildByName('icon').getComponent(Sprite);
-        this._levelBgNode = this._activeNode.getChildByName('levelBg');
-        this._levelLabel = this._levelBgNode.getChildByName('level').getComponent(Label);
+        super.initUI();
+        this.addListener();
+    }
+
+    /** 初始化图标节点与展示状态 */
+    private addListener() {
+        this._activeNode = this.views['active'];
+        this._lockNode = this.views['lock'];
+        this._lightNode = this.views['light'];
+        this._cooldownNode = this.views['cooldown'];
+        this._cooldownMaskNode = this.views['mask'];
+        this._cooldownProgressSprite = this.views['cooldownProgress'].getComponent(Sprite);
+        this._iconSprite = this.views['iconImage'].getComponent(Sprite);
+        this._levelBgNode = this.views['levelBg'];
+        this._levelLabel = this.views['level'].getComponent(Label);
         this._lightAnimation = this._lightNode.getComponent(Animation);
         this.showEmpty();
     }

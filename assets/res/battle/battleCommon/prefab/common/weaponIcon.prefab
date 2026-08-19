@@ -407,7 +407,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "icon",
+    "_name": "iconImage",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1368,7 +1368,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "img",
+    "_name": "cooldownProgress",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
