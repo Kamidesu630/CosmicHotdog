@@ -88,4 +88,9 @@ export abstract class BaseHeroPassiveSkillConfig extends BaseAutoSkillConfig {
     protected notifyPassiveSkillHudProgressChanged(skillSource: BattleSkillSourceRuntime) {
         app.notification.emit(AppEventType.UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT, skillSource.skillId);
     }
+
+    /** 通知 HUD 播放被动技能触发反馈 */
+    protected notifyPassiveSkillTriggered(skillSource: BattleSkillSourceRuntime) {
+        app.notification.emit(AppEventType.PLAY_HERO_PASSIVE_SKILL_TRIGGER_EFFECT_EVENT, skillSource.skillId);
+    }
 }

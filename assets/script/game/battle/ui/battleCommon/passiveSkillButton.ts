@@ -13,6 +13,9 @@ const PASSIVE_SKILL_PROGRESS_CHARGING_COLOR = new Color(170, 170, 170, 255);
 /** 被动技能充能满盈后的进度条颜色 */
 const PASSIVE_SKILL_PROGRESS_FULL_COLOR = new Color(255, 255, 255, 255);
 
+/** 被动技能触发光效显示时长 */
+const PASSIVE_SKILL_TRIGGER_EFFECT_DURATION = 0.5;
+
 /** 被动技能按钮初始化数据 */
 interface PassiveSkillButtonInitData {
     /** 技能编号 */
@@ -49,6 +52,9 @@ export class PassiveSkillButton extends BaseWindow {
     /** 上一次刷新时是否处于满盈状态 */
     private _isProgressFull: boolean = false;
 
+    /** 当前是否正在播放触发光效 */
+    private _isTriggerEffectActive: boolean = false;
+
     constructor() {
         super();
         this.views['icon'] = null;
@@ -73,6 +79,7 @@ export class PassiveSkillButton extends BaseWindow {
         this.views['bar'].active = this._isProgressEnabled;
         this._lightNode.active = false;
         this.loadIcon(data.skillPreview, data.isLoadValid);
+        app.notification.on(AppEventType.PLAY_HERO_PASSIVE_SKILL_TRIGGER_EFFECT_EVENT, this.onPassiveSkillTriggered, this);
         if (!this._isProgressEnabled) {
             return;
         }
@@ -81,6 +88,18 @@ export class PassiveSkillButton extends BaseWindow {
         this.loadProgressSprite(data.skillPreview, data.isLoadValid);
         app.notification.on(AppEventType.UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT, this.onPassiveSkillProgressChanged, this);
         this.refreshProgress();
+    }
+
+    /** 接收指定被动技能的触发反馈 */
+    private onPassiveSkillTriggered(skillId: number) {
+        if (skillId !== this._skillId) {
+            return;
+        }
+        this._isTriggerEffectActive = true;
+        this._lightNode.active = true;
+        this._lightAnimation.play();
+        this.unschedule(this.hideTriggerEffectLight);
+        this.scheduleOnce(this.hideTriggerEffectLight, PASSIVE_SKILL_TRIGGER_EFFECT_DURATION);
     }
 
     /** 接收指定被动技能的进度变更 */
@@ -150,8 +169,19 @@ export class PassiveSkillButton extends BaseWindow {
         }
         else {
             this._progressSprite.color = PASSIVE_SKILL_PROGRESS_CHARGING_COLOR;
-            this._lightNode.active = false;
+            if (!this._isTriggerEffectActive) {
+                this._lightNode.active = false;
+            }
         }
         this._isProgressFull = isProgressFull;
+    }
+
+    /** 隐藏被动技能触发光效 */
+    private hideTriggerEffectLight() {
+        this._isTriggerEffectActive = false;
+        if (this._isProgressFull) {
+            return;
+        }
+        this._lightNode.active = false;
     }
 }

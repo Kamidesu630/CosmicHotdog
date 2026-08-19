@@ -57,10 +57,11 @@ export class ExtraAmmo extends BaseHeroPassiveSkillConfig {
     }
 
     /** 响应所属英雄武器的单次完整施放 */
-    public onHeroWeaponSkillCast(_skillSource: BattleSkillSourceRuntime, _weaponSkillSource: BattleSkillSourceRuntime) {
+    public onHeroWeaponSkillCast(skillSource: BattleSkillSourceRuntime, _weaponSkillSource: BattleSkillSourceRuntime) {
         if (Math.random() >= EXTRA_AMMO_TRIGGER_PROBABILITY) {
             return;
         }
         this._pendingProjectileCount += 1;
+        this.notifyPassiveSkillTriggered(skillSource);
     }
 }
