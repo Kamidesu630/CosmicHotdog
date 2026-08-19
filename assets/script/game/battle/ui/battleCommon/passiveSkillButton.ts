@@ -63,15 +63,6 @@ export class PassiveSkillButton extends BaseWindow {
         this.refreshProgress();
     }
 
-    /** 销毁时解绑被动进度事件 */
-    protected onDestroy() {
-        super.onDestroy();
-        if (!this._isProgressEnabled) {
-            return;
-        }
-        app.notification.off(AppEventType.UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT, this.onPassiveSkillProgressChanged, this);
-    }
-
     /** 接收指定被动技能的进度变更 */
     private onPassiveSkillProgressChanged(skillId: number) {
         if (skillId !== this._skillId) {
