@@ -3104,6 +3104,10 @@
       "__uuid__": "0cde7020-549e-461d-bd57-38285469d5c2",
       "__expectedType__": "cc.AudioClip"
     },
+    "hero2AttackCastClip": {
+      "__uuid__": "fe37ed71-1e13-498b-aaa1-1556e0ea8641",
+      "__expectedType__": "cc.AudioClip"
+    },
     "hero1Skill3Clip": {
       "__uuid__": "ecab4e3d-4b3f-4c1f-85e7-83221cc1358d",
       "__expectedType__": "cc.AudioClip"

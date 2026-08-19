@@ -55,6 +55,9 @@ export class AudioMgr extends Component {
     /** 主角1普攻释放音效。 */
     @property(AudioClip)
     private hero1AttackCastClip: AudioClip = null!;
+    /** 角色2普攻释放音效。 */
+    @property(AudioClip)
+    private hero2AttackCastClip: AudioClip = null!;
     /** 主角1技能3音效。 */
     @property(AudioClip)
     private hero1Skill3Clip: AudioClip = null!;
@@ -192,6 +195,10 @@ export class AudioMgr extends Component {
     /** 播放主角1普攻释放音效。 */
     public playHero1AttackCastClip() {
         this.playEffectBurst(this.hero1AttackCastClip);
+    }
+    /** 播放角色2普攻释放音效。 */
+    public playHero2AttackCastClip() {
+        this.playEffectBurst(this.hero2AttackCastClip);
     }
     /** 播放主角1技能3音效。 */
     public playHero1Skill3Clip() {

@@ -221,6 +221,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
 
     /** 发射当前波次全部弹丸 */
     private async spawnWave(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats, effectList: EffectRuntime[], effectContext: EffectApplyContext, targetNode: Node | null, currentWaveProjectileCount: number, projectileCountPerWave: number, projectileSpawnRadius: number) {
+        app.audioMgr.playHero2AttackCastClip();
         for (let projectileIndex = 0; projectileIndex < currentWaveProjectileCount; projectileIndex++) {
             const angleOffset = this.buildWaveProjectileAngle(projectileIndex, currentWaveProjectileCount, projectileCountPerWave);
             this.rotateDirection(this._baseDirection, angleOffset, this._projectileDirection);
