@@ -141,6 +141,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 血条激活节点 */
     public hpUiNode: { node: Node, script: HeroHpBar } = null;
 
+    /** 玩家血条是否正在从对象池创建 */
+    private _isCreatingHpUi: boolean = false;
+
     /** 血条定位挂点缓存 */
     private _hpPosNode: Node = null;
 
@@ -1052,6 +1055,10 @@ export class HeroStats extends BattleAttributeStats {
     /** 显示血条 */
     private async showHpUi() {
         if (!this.hpUiNode) {
+            if (this._isCreatingHpUi) {
+                return;
+            }
+            this._isCreatingHpUi = true;
             const data = {
                 target: this._hpPosNode,
                 ownerStats: this,
@@ -1059,13 +1066,21 @@ export class HeroStats extends BattleAttributeStats {
                 curHp: this.currentHp,
                 shieldValue: this._damageShieldRemainValue,
             };
-            const hpUiNode = await app.objectPoolManager.spawnAndInit('heroHpBar', data, app.combatData.worldRoot.uiRoot);
-            /** 当前血条脚本 */
-            const hpBar = app.objectPoolManager.getCachedScript<HeroHpBar>(hpUiNode);
-            this.hpUiNode = {
-                node: hpUiNode,
-                script: hpBar,
-            };
+            try {
+                const hpUiNode = await app.objectPoolManager.spawnAndInit('heroHpBar', data, app.combatData.worldRoot.uiRoot);
+                /** 当前血条脚本 */
+                const hpBar = app.objectPoolManager.getCachedScript<HeroHpBar>(hpUiNode);
+                this.hpUiNode = {
+                    node: hpUiNode,
+                    script: hpBar,
+                };
+                hpBar.refreshHp(this.currentHp, this.maxHealth);
+                hpBar.refreshShield(this._damageShieldRemainValue);
+                hpBar.updateHideTime();
+            }
+            finally {
+                this._isCreatingHpUi = false;
+            }
             return;
         }
 
