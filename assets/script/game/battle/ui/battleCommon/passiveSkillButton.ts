@@ -1,4 +1,4 @@
-import { _decorator, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Color, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
@@ -6,6 +6,12 @@ import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 
 const { ccclass } = _decorator;
+
+/** 被动技能充能期间的进度条颜色 */
+const PASSIVE_SKILL_PROGRESS_CHARGING_COLOR = new Color(170, 170, 170, 255);
+
+/** 被动技能充能满盈后的进度条颜色 */
+const PASSIVE_SKILL_PROGRESS_FULL_COLOR = new Color(255, 255, 255, 255);
 
 /** 被动技能按钮初始化数据 */
 interface PassiveSkillButtonInitData {
@@ -28,16 +34,26 @@ export class PassiveSkillButton extends BaseWindow {
     /** 进度条图片组件 */
     private _progressSprite: Sprite = null;
 
+    /** 满盈光效节点 */
+    private _lightNode: Node = null;
+
+    /** 满盈光效动画组件 */
+    private _lightAnimation: Animation = null;
+
     /** 当前技能编号 */
     private _skillId: number = 0;
 
     /** 是否启用进度条 */
     private _isProgressEnabled: boolean = false;
 
+    /** 上一次刷新时是否处于满盈状态 */
+    private _isProgressFull: boolean = false;
+
     constructor() {
         super();
         this.views['icon'] = null;
         this.views['bar'] = null;
+        this.views['light'] = null;
     }
 
     /** 初始化被动技能按钮 */
@@ -52,12 +68,16 @@ export class PassiveSkillButton extends BaseWindow {
         this._isProgressEnabled = data.isProgressEnabled;
         this._iconSprite = this.views['icon'].getComponent(Sprite);
         this._progressSprite = this.views['bar'].getComponent(Sprite);
+        this._lightNode = this.views['light'];
+        this._lightAnimation = this._lightNode.getComponent(Animation);
         this.views['bar'].active = this._isProgressEnabled;
+        this._lightNode.active = false;
         this.loadIcon(data.skillPreview, data.isLoadValid);
         if (!this._isProgressEnabled) {
             return;
         }
         this._progressSprite.fillRange = 0;
+        this._progressSprite.color = PASSIVE_SKILL_PROGRESS_CHARGING_COLOR;
         this.loadProgressSprite(data.skillPreview, data.isLoadValid);
         app.notification.on(AppEventType.UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT, this.onPassiveSkillProgressChanged, this);
         this.refreshProgress();
@@ -76,6 +96,7 @@ export class PassiveSkillButton extends BaseWindow {
         const heroNode = app.combatData.heroData.node;
         const progress = app.combatData.battleSkillSystem.getHeroPassiveSkillHudProgress(heroNode, this._skillId);
         this._progressSprite.fillRange = progress;
+        this.refreshProgressVisual(progress);
     }
 
     /** 加载被动技能图标 */
@@ -116,5 +137,21 @@ export class PassiveSkillButton extends BaseWindow {
             return;
         }
         this._progressSprite.spriteFrame = progressSpriteFrame;
+    }
+    /** 刷新被动技能充能视觉状态 */
+    private refreshProgressVisual(progress: number) {
+        const isProgressFull = progress >= 1;
+        if (isProgressFull) {
+            this._progressSprite.color = PASSIVE_SKILL_PROGRESS_FULL_COLOR;
+            this._lightNode.active = true;
+            if (!this._isProgressFull) {
+                this._lightAnimation.play();
+            }
+        }
+        else {
+            this._progressSprite.color = PASSIVE_SKILL_PROGRESS_CHARGING_COLOR;
+            this._lightNode.active = false;
+        }
+        this._isProgressFull = isProgressFull;
     }
 }

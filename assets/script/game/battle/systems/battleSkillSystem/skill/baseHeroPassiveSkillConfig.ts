@@ -16,9 +16,72 @@ export abstract class BaseHeroPassiveSkillConfig extends BaseAutoSkillConfig {
     })
     public configEnablePassiveSkillProgress: boolean = false;
 
+    /** 当前充能数值 */
+    private _passiveSkillProgressValue: number = 0;
+
+    /** 充能满盈所需数值 */
+    private _passiveSkillProgressTargetValue: number = 0;
+
+    /** 当前是否处于满盈持续状态 */
+    private _isPassiveSkillProgressFull: boolean = false;
+
     /** 获取 HUD 被动技能进度 */
     public getPassiveSkillHudProgress() {
-        return 0;
+        if (!this.configEnablePassiveSkillProgress) {
+            return 0;
+        }
+        if (this._isPassiveSkillProgressFull) {
+            return 1;
+        }
+        if (this._passiveSkillProgressTargetValue <= 0) {
+            return 0;
+        }
+        return this._passiveSkillProgressValue / this._passiveSkillProgressTargetValue;
+    }
+
+    /** 初始化被动技能充能状态 */
+    protected initPassiveSkillProgress(skillSource: BattleSkillSourceRuntime, targetValue: number) {
+        if (!this.configEnablePassiveSkillProgress) {
+            return;
+        }
+        const safeTargetValue = targetValue | 0;
+        if (safeTargetValue <= 0) {
+            throw new Error(`[BaseHeroPassiveSkillConfig] 被动技能充能目标非法: skillId=${skillSource.skillId}, targetValue=${targetValue}`);
+        }
+        this._passiveSkillProgressValue = 0;
+        this._passiveSkillProgressTargetValue = safeTargetValue;
+        this._isPassiveSkillProgressFull = false;
+        this.notifyPassiveSkillHudProgressChanged(skillSource);
+    }
+
+    /** 累积被动技能充能，并返回本次是否首次满盈 */
+    protected accumulatePassiveSkillProgress(skillSource: BattleSkillSourceRuntime, addValue: number) {
+        if (!this.configEnablePassiveSkillProgress || this._isPassiveSkillProgressFull) {
+            return false;
+        }
+        const safeAddValue = addValue | 0;
+        if (safeAddValue <= 0) {
+            throw new Error(`[BaseHeroPassiveSkillConfig] 被动技能充能增量非法: skillId=${skillSource.skillId}, addValue=${addValue}`);
+        }
+        this._passiveSkillProgressValue += safeAddValue;
+        if (this._passiveSkillProgressValue >= this._passiveSkillProgressTargetValue) {
+            this._passiveSkillProgressValue = this._passiveSkillProgressTargetValue;
+            this._isPassiveSkillProgressFull = true;
+            this.notifyPassiveSkillHudProgressChanged(skillSource);
+            return true;
+        }
+        this.notifyPassiveSkillHudProgressChanged(skillSource);
+        return false;
+    }
+
+    /** 重置被动技能充能与满盈状态 */
+    protected resetPassiveSkillProgress(skillSource: BattleSkillSourceRuntime) {
+        if (!this.configEnablePassiveSkillProgress) {
+            return;
+        }
+        this._passiveSkillProgressValue = 0;
+        this._isPassiveSkillProgressFull = false;
+        this.notifyPassiveSkillHudProgressChanged(skillSource);
     }
 
     /** 通知 HUD 刷新被动技能进度 */
