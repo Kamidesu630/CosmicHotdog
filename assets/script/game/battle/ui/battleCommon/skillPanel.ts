@@ -1,5 +1,6 @@
 import { Button, EventTouch, instantiate, Label, Node, Prefab } from 'cc';
 import app from '../../../../app';
+import { AppEventType } from '../../../../appEventType';
 import { readSkillCastMode } from '../../../../cfg/prefabSkillRuntimeData';
 import { BattleSkillCastMode } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { ActiveSkillButton } from './activeSkillButton';
@@ -46,17 +47,21 @@ export class SkillPanel {
     /** 技能瞄准控制器 */
     private _skillAimController: BattleSkillAimController = null;
 
-    /** 自动施法按钮列表 */
+    /** 自动瞄准按钮列表 */
     private _autoAttackButtonRuntimeList: AutoAttackButtonRuntime[] = [];
 
-    constructor(skillRoot: Node, aimTouchNode: Node, autoAttackNode: Node) {
+    constructor(skillRoot: Node, aimTouchNode: Node, autoAttackNode: Node = null) {
         this._skillRoot = skillRoot;
         this._aimTouchNode = aimTouchNode;
         this._skillAimController = new BattleSkillAimController(
             this.refreshSkillCooldown.bind(this),
             this._aimTouchNode,
         );
-        this.initAutoAttackButton(autoAttackNode);
+        app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.onCastModeChanged, this);
+        // 自动瞄准按钮方案暂不生效；恢复旧方案时由 battleCommon 传入 autoAttackNode。
+        if (autoAttackNode !== null) {
+            this.initAutoAttackButton(autoAttackNode);
+        }
     }
 
     /** 初始化技能面板 */
@@ -102,6 +107,7 @@ export class SkillPanel {
         }
         this._skillAimController.destroy();
         this._skillAimController = null;
+        app.notification.off(AppEventType.MSG_UPDATE_CAST_MODE, this.onCastModeChanged, this);
         this.unbindAutoAttackButtonEvent();
     }
 
@@ -183,6 +189,7 @@ export class SkillPanel {
             });
         }
         this.refreshSkillCooldown();
+        this.syncManualSkillCastMode();
         this.refreshAutoAttackButtonState();
     }
 
@@ -246,7 +253,25 @@ export class SkillPanel {
         this.refreshAutoAttackButtonState();
     }
 
-    /** 初始化自动施法按钮与技能槽的固定映射 */
+    /** 设置窗口切换施法模式 */
+    private onCastModeChanged() {
+        this.syncManualSkillCastMode();
+    }
+
+    /** 将设置的施法模式同步到全部主动技能 */
+    private syncManualSkillCastMode() {
+        const heroNode = app.combatData.heroData.node;
+        for (let i = 0; i < this._skillSlotRuntimeList.length; i++) {
+            const skillSlotRuntime = this._skillSlotRuntimeList[i];
+            app.combatData.battleSkillSystem.setManualSkillAutoAimEnabled(
+                heroNode,
+                skillSlotRuntime.skillButton.skillId,
+                app.userModel.isCastModeAuto,
+            );
+        }
+    }
+
+    /** 初始化自动瞄准按钮与技能槽的固定映射 */
     private initAutoAttackButton(autoAttackNode: Node) {
         for (let i = 0; i < 2; i++) {
             /** 当前自动施法按钮节点 */
@@ -267,7 +292,7 @@ export class SkillPanel {
         }
     }
 
-    /** 解绑自动施法按钮事件 */
+    /** 解绑自动瞄准按钮事件 */
     private unbindAutoAttackButtonEvent() {
         for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
             const buttonRuntime = this._autoAttackButtonRuntimeList[i];
@@ -276,7 +301,7 @@ export class SkillPanel {
         this._autoAttackButtonRuntimeList.length = 0;
     }
 
-    /** 点击自动瞄准按钮，切换对应主动技能的自动瞄准手动施法状态 */
+    /** 点击自动瞄准按钮，切换对应主动技能的施法模式 */
     private onAutoAttackButtonTouchEnd(event: EventTouch) {
         const buttonNode = event.currentTarget as Node;
         const buttonRuntime = this.findAutoAttackButtonRuntime(buttonNode);
@@ -298,7 +323,7 @@ export class SkillPanel {
         this.refreshSkillCooldown();
     }
 
-    /** 查找自动施法按钮运行时数据 */
+    /** 查找自动瞄准按钮运行时数据 */
     private findAutoAttackButtonRuntime(buttonNode: Node) {
         for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
             const buttonRuntime = this._autoAttackButtonRuntimeList[i];

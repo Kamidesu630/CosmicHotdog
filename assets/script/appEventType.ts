@@ -9,6 +9,8 @@ export enum AppEventType {
     MSG_UPDATE_ISVIBRATION = "MSG_UPDATE_ISVIBRATION",
     /**更新摇杆操作模式 */
     MSG_UPDATE_JOYSTICK_MODE = "MSG_UPDATE_JOYSTICK_MODE",
+    /**更新技能施法模式 */
+    MSG_UPDATE_CAST_MODE = "MSG_UPDATE_CAST_MODE",
 
 
 

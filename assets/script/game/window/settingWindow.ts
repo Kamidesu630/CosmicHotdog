@@ -34,6 +34,7 @@ export class SettingWindow extends CommonPopupWindow {
         this.views['soundBtn'] = null;
         this.views['joystickBtn'] = null;
         this.views['vibrationBtn'] = null;
+        this.views['castModeBtn'] = null;
         this.views['home'] = null;
         this.views['retry'] = null;
         this.views['cheating'] = null;
@@ -94,6 +95,10 @@ export class SettingWindow extends CommonPopupWindow {
         const vibration = this.views['vibrationBtn'].getChildByName('btn');
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         this.bindClickEvent(vibration, this.vibrationControl);
+
+        const castMode = this.views['castModeBtn'].getChildByName('btn');
+        this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
+        this.bindClickEvent(castMode, this.castModeControl);
     }
 
     /** 初始化局内操作按钮 */
@@ -143,6 +148,12 @@ export class SettingWindow extends CommonPopupWindow {
     public joystickControl() {
         app.userModel.isJoystickAuto = !app.userModel.isJoystickAuto;
         this.setButtonState(this.views['joystickBtn'], app.userModel.isJoystickAuto);
+    }
+
+    /** 技能施法模式控制 */
+    public castModeControl() {
+        app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
+        this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
     }
 
     /** 点击返回启动界面 */

@@ -104,7 +104,8 @@ export class BattleCommon extends BaseWindow {
         this.views['black'] = null;
         this.views['dps'] = null;
         this.views['unitNum'] = null;
-        this.views['autoAttack'] = null;
+        // 自动瞄准按钮方案暂不生效，保留节点注册逻辑便于后续对比。
+        // this.views['autoAttack'] = null;
         this.views['listArrow'] = null;
     }
 
@@ -112,7 +113,9 @@ export class BattleCommon extends BaseWindow {
         super.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
-        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], this.views['autoAttack']);
+        // 自动瞄准按钮方案暂不生效，施法模式统一由设置窗口控制。
+        // this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], this.views['autoAttack']);
+        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
         this._totalBattleWaveCount = this.readTotalBattleWaveCount();

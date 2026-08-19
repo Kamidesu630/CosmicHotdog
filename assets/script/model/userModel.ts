@@ -48,6 +48,8 @@ interface UserSettingCacheData {
     isVibration: boolean;
     /**是否启用自动摇杆*/
     isJoystickAuto: boolean;
+    /**是否启用自动瞄准施法*/
+    isCastModeAuto?: boolean;
 }
 
 /** 用户本地进度缓存 */
@@ -388,6 +390,19 @@ export class UserModel{
         return this._isJoystickAuto;
     }
 
+    /** 自动瞄准施法状态 */
+    private _isCastModeAuto: boolean = true;
+    /** 设置自动瞄准施法状态 */
+    public set isCastModeAuto(val: boolean) {
+        this._isCastModeAuto = val;
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.MSG_UPDATE_CAST_MODE, this._isCastModeAuto);
+    }
+    /** 获取自动瞄准施法状态 */
+    public get isCastModeAuto(): boolean {
+        return this._isCastModeAuto;
+    }
+
     /**玩家关卡*/
     private _level: number = 1;
     /***设置玩家关卡*/
@@ -482,6 +497,7 @@ export class UserModel{
                 isSound: true,
                 isVibration: true,
                 isJoystickAuto: true,
+                isCastModeAuto: true,
             },
             progress: {
                 gold: 100,
@@ -518,6 +534,7 @@ export class UserModel{
                 isSound: this._isSound,
                 isVibration: this._isVibration,
                 isJoystickAuto: this._isJoystickAuto,
+                isCastModeAuto: this._isCastModeAuto,
             },
             progress: {
                 gold: this._gold,
@@ -548,6 +565,7 @@ export class UserModel{
         this._isSound = settingCacheData.isSound === true;
         this._isVibration = settingCacheData.isVibration === true;
         this._isJoystickAuto = settingCacheData.isJoystickAuto !== false;
+        this._isCastModeAuto = settingCacheData.isCastModeAuto !== false;
     }
 
     /** 应用进度缓存 */
