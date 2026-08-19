@@ -161,10 +161,10 @@
       "r": 255,
       "g": 255,
       "b": 255,
-      "a": 255
+      "a": 0
     },
     "_spriteFrame": {
-      "__uuid__": "0851ea5d-dd76-46b3-9154-5be204b4a8fb@f9941",
+      "__uuid__": "1d0aeedc-939b-4ccf-86a9-b12c368cc0ec@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,

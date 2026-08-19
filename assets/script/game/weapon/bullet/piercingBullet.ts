@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
@@ -12,6 +12,9 @@ export class PiercingBullet extends bulletBase {
 
     /** 弹丸视觉节点初始缩放 */
     private _imgBaseScale: Vec3 = new Vec3();
+
+    /** 弹丸根节点透明度组件 */
+    private _uiOpacity: UIOpacity = null;
 
     /** 是否已缓存弹丸视觉节点初始缩放 */
     private _isImgBaseScaleCached: boolean = false;
@@ -39,6 +42,12 @@ export class PiercingBullet extends bulletBase {
 
     /** 当前弹丸是否已经进入回收阶段 */
     private _isEnding: boolean = false;
+
+    /** 是否已开始播放退场淡出 */
+    private _isFadeOutPlaying: boolean = false;
+
+    /** 退场淡出是否已播放完成 */
+    private _isFadeOutFinished: boolean = false;
 
     /** 已命中的单位编号集合，保证同一目标只受击一次 */
     private _hitUnitIdSet: Set<number> = new Set<number>();
@@ -73,6 +82,15 @@ export class PiercingBullet extends bulletBase {
     /** 帧事件特效父节点 */
     public animationEventEffectParentNode: Node | null = null;
 
+    /** 入场淡入时长 */
+    public fadeInSeconds: number = 0;
+
+    /** 退场淡出时长 */
+    public fadeOutSeconds: number = 0;
+
+    /** 提前开始退场淡出的秒数 */
+    public fadeOutLeadSeconds: number = 0;
+
     /** 抵达终点时是否播放命中特效 */
     public playEndHitEffect: boolean = true;
 
@@ -100,6 +118,8 @@ export class PiercingBullet extends bulletBase {
         this._travelDistance = 0;
         this._isFlying = false;
         this._isEnding = false;
+        this._isFadeOutPlaying = false;
+        this._isFadeOutFinished = false;
         this._isWaitingFinishCheck = false;
         this._hitUnitIdSet.clear();
         this._segmentHitRuntimeList.length = 0;
@@ -114,8 +134,15 @@ export class PiercingBullet extends bulletBase {
         this.animationEventEffectPoolKey = '';
         this.animationEventEffectAnchorNodeName = '';
         this.animationEventEffectParentNode = null;
+        this.fadeInSeconds = 0;
+        this.fadeOutSeconds = 0;
+        this.fadeOutLeadSeconds = 0;
         this.playEndHitEffect = true;
         this.onReachEndCallback = null;
+        if (this._uiOpacity !== null) {
+            Tween.stopAllByTarget(this._uiOpacity);
+            this._uiOpacity.opacity = 255;
+        }
 
         if (!this.isInit) {
             this.flyAnim = this.node.getComponent(Animation);
@@ -138,6 +165,8 @@ export class PiercingBullet extends bulletBase {
         this._travelDistance = 0;
         this._isEnding = false;
         this._isFlying = true;
+        this._isFadeOutPlaying = false;
+        this._isFadeOutFinished = false;
         this._isWaitingFinishCheck = false;
         this.campId = campId;
         this._hitUnitIdSet.clear();
@@ -147,10 +176,24 @@ export class PiercingBullet extends bulletBase {
         this.registerProjectileFrameTask(this);
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
+        this.playFadeIn();
         if(this.flyAnim){
             this.flyAnim.play();
         }
         this._syncBulletAnimationPauseState();
+    }
+
+    /** 播放入场淡入 */
+    private playFadeIn() {
+        if (this.fadeInSeconds <= 0) {
+            return;
+        }
+        this._uiOpacity = this.node.getComponent(UIOpacity);
+        Tween.stopAllByTarget(this._uiOpacity);
+        this._uiOpacity.opacity = 0;
+        tween(this._uiOpacity)
+            .to(this.fadeInSeconds, { opacity: 255 })
+            .start();
     }
 
     /** 设置弹丸视觉节点的垂直翻转状态 */
@@ -198,6 +241,7 @@ export class PiercingBullet extends bulletBase {
         }
 
         this._move(dt);
+        this.tryPlayFadeOutBeforeReachEnd();
         if (this._travelDistance >= this.flyDistance) {
             this._isWaitingFinishCheck = true;
         }
@@ -236,6 +280,25 @@ export class PiercingBullet extends bulletBase {
         );
         this._worldPosition.add(this._movement);
         this.node.setWorldPosition(this._worldPosition);
+    }
+
+    /** 在抵达终点前按预设时长播放退场淡出 */
+    private tryPlayFadeOutBeforeReachEnd() {
+        if (this.fadeOutSeconds <= 0) {
+            return;
+        }
+        if (this.fadeOutLeadSeconds <= 0) {
+            return;
+        }
+        if (this._isFadeOutPlaying) {
+            return;
+        }
+        const remainDistance = this.flyDistance - this._travelDistance;
+        const remainSeconds = remainDistance / this.flySpeed;
+        if (remainSeconds > this.fadeOutLeadSeconds) {
+            return;
+        }
+        this.playFadeOut();
     }
 
     /** 检查本帧穿透命中的全部敌方单位 */
@@ -282,6 +345,38 @@ export class PiercingBullet extends bulletBase {
             );
             this.onReachEndCallback(endWorldPosition);
         }
+        if (this._isFadeOutPlaying) {
+            if (this._isFadeOutFinished) {
+                this._recycle();
+            }
+            return;
+        }
+        if (this.fadeOutSeconds <= 0) {
+            this._recycle();
+            return;
+        }
+        this.playFadeOut();
+    }
+
+    /** 播放退场淡出 */
+    private playFadeOut() {
+        this._isFadeOutPlaying = true;
+        this._isFadeOutFinished = false;
+        Tween.stopAllByTarget(this._uiOpacity);
+        tween(this._uiOpacity)
+            .to(this.fadeOutSeconds, { opacity: 0 })
+            .call(() => {
+                this.onFadeOutFinished();
+            })
+            .start();
+    }
+
+    /** 退场淡出完成后回收弹丸 */
+    private onFadeOutFinished() {
+        this._isFadeOutFinished = true;
+        if (!this._isEnding) {
+            return;
+        }
         this._recycle();
     }
 
@@ -298,6 +393,10 @@ export class PiercingBullet extends bulletBase {
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
+        if (this._uiOpacity !== null) {
+            Tween.stopAllByTarget(this._uiOpacity);
+            this._uiOpacity.opacity = 255;
+        }
         this.views['img'].active = false;
         this.unregisterProjectileFrameTask();
         app.objectPoolManager.recycle(this.poolKey, this.node);

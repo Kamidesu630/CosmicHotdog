@@ -22,6 +22,8 @@ const FULL_CIRCLE_RADIAN = Math.PI * 2;
 const TRAIN_PROJECTILE_WARM_COUNT = 3;
 /** 列车登退场烟雾预热数量 */
 const TRAIN_FALL_EFFECT_WARM_COUNT = 6;
+/** 列车淡入淡出时长 */
+const TRAIN_FADE_DURATION_SECONDS = 0.33;
 
 /** 列车冲刺脚本投射物几何执行器 */
 @ccclass('TrainCharge')
@@ -266,6 +268,9 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         const bulletScript = this.getBulletScript(bulletNode);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = '';
+        bulletScript.fadeInSeconds = TRAIN_FADE_DURATION_SECONDS;
+        bulletScript.fadeOutSeconds = TRAIN_FADE_DURATION_SECONDS;
+        bulletScript.fadeOutLeadSeconds = TRAIN_FADE_DURATION_SECONDS;
         bulletScript.flySpeed = this.buildProjectileFlySpeed(projectileResult);
         bulletScript.flyDistance = finalHitLength;
         bulletScript.hitRadius = finalHitWidth * 0.5;
@@ -275,9 +280,6 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         bulletScript.skillEffectList = skillEffectList;
         bulletScript.skillEffectContext = skillEffectContext;
         bulletScript.playEndHitEffect = false;
-        bulletScript.onReachEndCallback = (endWorldPosition: Vec3) => {
-            this.spawnFallEffect(skillSource.skillId, endWorldPosition, projectileVisualScale, null);
-        };
         bulletScript.setTargetData(targetNode, projectileResult.landingWorldPosition);
         bulletScript.initBullet(projectileResult.direction, skillSource.campId);
         bulletScript.setVisualVerticalFlip(projectileResult.direction.x < 0);
