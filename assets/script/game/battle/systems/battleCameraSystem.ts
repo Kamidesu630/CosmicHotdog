@@ -116,6 +116,7 @@ export class BattleCameraSystem extends BaseWindow {
         const shakeEffect = this.allocateShakeEffect();
         shakeEffect.init(initData);
         this._effectList.push(shakeEffect);
+        this.playDeviceVibration();
     }
 
     /** 清空全部镜头效果 */
@@ -166,6 +167,20 @@ export class BattleCameraSystem extends BaseWindow {
         effect.reset();
         if (effect instanceof BattleCameraShakeEffect) {
             this._shakeEffectPool.push(effect);
+        }
+    }
+
+    /** 播放手机重震 */
+    private playDeviceVibration() {
+        if (!app.userModel.isVibration) {
+            return;
+        }
+        if (typeof wx !== 'undefined') {
+            wx.vibrateLong({});
+            return;
+        }
+        if (typeof tt !== 'undefined') {
+            tt.vibrateLong({});
         }
     }
 

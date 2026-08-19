@@ -1,5 +1,7 @@
 /** 抖音小游戏接口 */
 interface TT {
+    /** 触发手机长时间振动 */
+    vibrateLong(options: Record<string, never>): void;
     /** 获取小游戏首次启动参数 */
     getLaunchOptionsSync(): {
         /** 小游戏启动来源 */
@@ -32,9 +34,18 @@ interface TT {
     }): void;
 }
 
+/** 微信小游戏接口 */
+interface WX {
+    /** 触发手机长时间振动 */
+    vibrateLong(options: Record<string, never>): void;
+}
+
 declare global {
     /** 抖音小游戏全局接口 */
     const tt: TT;
+
+    /** 微信小游戏全局接口 */
+    const wx: WX;
 
     /** 抖音小游戏最新启动参数 */
     var cosmicHotdogLaunchOptions: {
