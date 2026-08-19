@@ -54,6 +54,7 @@ export class GameView extends BaseView {
     private startHomeWindowWarmup() {
         if (this._homeWindowWarmupSystem === null) {
             this._homeWindowWarmupSystem = this.node.addComponent(HomeWindowWarmupSystem);
+            this._homeWindowWarmupSystem.initUI();
         }
         this._homeWindowWarmupSystem.startWarmup();
     }

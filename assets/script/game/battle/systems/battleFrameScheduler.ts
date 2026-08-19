@@ -1,5 +1,6 @@
-import { _decorator, Component } from 'cc';
+import { _decorator } from 'cc';
 import app from '../../../app';
+import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
 
@@ -58,13 +59,19 @@ interface BattleFrameTaskBucket {
  * 每个类别独立轮询，避免刷怪、预热等低优先级工作阻塞 AI。
  */
 @ccclass('BattleFrameScheduler')
-export class BattleFrameScheduler extends Component {
+export class BattleFrameScheduler extends BaseWindow {
     /** 各类别的独立轮询桶 */
     private _bucketMap: Map<BattleFrameTaskCategory, BattleFrameTaskBucket> = new Map();
     /** 调度器累计经过时间 */
     private _elapsedTime: number = 0;
 
-    protected onLoad() {
+    public initUI() {
+        super.initUI();
+        this.addListener();
+    }
+
+    /** 初始化分帧任务类别 */
+    private addListener() {
         this._createBucket(BattleFrameTaskCategory.ENEMY_AI, 6);
         this._createBucket(BattleFrameTaskCategory.ELITE_AI, 2);
         this._createBucket(BattleFrameTaskCategory.BOSS_AI, 1);

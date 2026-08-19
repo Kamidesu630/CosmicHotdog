@@ -1,5 +1,6 @@
-import { _decorator, Component, Vec3 } from 'cc';
+import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
+import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleFrameTaskCategory } from './battleFrameScheduler';
 import type { EnemyBrain } from '../../entity/unit/enemyBrain';
 
@@ -37,7 +38,7 @@ interface EnemyAiQueueItem {
 
 /** 普通怪距离分层 AI 调度器 */
 @ccclass('EnemyAiScheduler')
-export class EnemyAiScheduler extends Component {
+export class EnemyAiScheduler extends BaseWindow {
     /** 近距离 AI 检查帧间隔 */
     private readonly _nearIntervalFrame: number = 6;
     /** 中距离 AI 检查帧间隔 */
@@ -72,7 +73,13 @@ export class EnemyAiScheduler extends Component {
     /** 是否暂停普通怪 AI 行为 */
     private _isAiPaused: boolean = false;
 
-    protected onLoad() {
+    public initUI() {
+        super.initUI();
+        this.addListener();
+    }
+
+    /** 注册普通怪 AI 分帧任务 */
+    private addListener() {
         app.combatData.battleFrameScheduler.registerTask(BattleFrameTaskCategory.ENEMY_AI, this);
     }
 

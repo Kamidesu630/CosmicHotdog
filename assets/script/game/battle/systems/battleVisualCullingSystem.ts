@@ -1,5 +1,6 @@
-import { _decorator, Camera, Component, Node, Vec3, view } from 'cc';
+import { _decorator, Camera, Node, Vec3, view } from 'cc';
 import app from '../../../app';
+import { BaseWindow } from '../../../framework/base/baseWindow';
 import { CapturePointBuilding } from '../../entity/building/capturePointBuilding';
 import { UnitController } from '../../entity/unit/unitController';
 import { UnitStatus } from '../../entity/unit/unitStatus';
@@ -16,7 +17,7 @@ const { ccclass } = _decorator;
  * - 接近玩家的远程单位提前恢复表现，避免攻击判定因表现节点暂停而延迟。
  */
 @ccclass('BattleVisualCullingSystem')
-export class BattleVisualCullingSystem extends Component {
+export class BattleVisualCullingSystem extends BaseWindow {
     /** 裁剪检测帧间隔 */
     private readonly _checkIntervalFrame: number = 4;
 
@@ -40,6 +41,17 @@ export class BattleVisualCullingSystem extends Component {
 
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
+
+    public initUI() {
+        super.initUI();
+        this.addListener();
+    }
+
+    /** 初始化视觉裁剪状态 */
+    private addListener() {
+        this._frameIndex = 0;
+        this._mainCamera = null;
+    }
 
     protected update() {
         this._frameIndex += 1;

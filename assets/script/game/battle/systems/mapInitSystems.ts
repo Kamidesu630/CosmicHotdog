@@ -781,6 +781,7 @@ export class MapInitSystems extends BaseWindow {
     public initBattleSpatialHashSystem() {
         const script = this.node.addComponent(BattleSpatialHashSystem);
         app.combatData.battleSpatialHashSystem = script;
+        script.initUI();
     }
 
     /** 初始化单位注册系统 */
@@ -829,6 +830,7 @@ export class MapInitSystems extends BaseWindow {
     public initBattleFrameScheduler() {
         const script = this.node.addComponent(BattleFrameScheduler);
         app.combatData.battleFrameScheduler = script;
+        script.initUI();
         app.objectPoolManager.bindBattleFrameScheduler(script);
     }
 
@@ -836,6 +838,7 @@ export class MapInitSystems extends BaseWindow {
     public initEnemyAiScheduler() {
         const script = this.node.addComponent(EnemyAiScheduler);
         app.combatData.enemyAiScheduler = script;
+        script.initUI();
     }
 
     /** 初始化伤害飘字分帧系统 */
@@ -859,7 +862,8 @@ export class MapInitSystems extends BaseWindow {
 
     /** 初始化战斗单位视觉裁剪系统 */
     public initBattleVisualCullingSystem() {
-        this.node.addComponent(BattleVisualCullingSystem);
+        const script = this.node.addComponent(BattleVisualCullingSystem);
+        script.initUI();
     }
 
     /** 初始化 2D 排序系统 */
@@ -895,6 +899,7 @@ export class MapInitSystems extends BaseWindow {
         for (let i = 0; i < markerList.length; i++) {
             /** 当前建筑标记 */
             const marker = markerList[i];
+            marker.initUI();
             /** 当前建筑ID */
             const buildingId = marker.buildingId;
             /** 当前建筑配置 */

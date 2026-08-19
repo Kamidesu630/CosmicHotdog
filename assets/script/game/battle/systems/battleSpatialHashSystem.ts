@@ -1,4 +1,5 @@
-import { _decorator, Component, Vec3 } from 'cc';
+import { _decorator, Vec3 } from 'cc';
+import { BaseWindow } from '../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
 
@@ -33,7 +34,7 @@ interface BattleSpatialHashEntry {
  * - 不承担寻路阻塞数据，寻路网格仍由 PathfindingSystems 独立维护。
  */
 @ccclass('BattleSpatialHashSystem')
-export class BattleSpatialHashSystem extends Component {
+export class BattleSpatialHashSystem extends BaseWindow {
     /** 空间哈希单格边长 */
     public readonly cellSize: number = 320;
 
@@ -42,6 +43,15 @@ export class BattleSpatialHashSystem extends Component {
 
     /** 各频道空间桶表 */
     private _bucketMapByChannel: Map<BattleSpatialHashChannel, Map<string, Map<number, BattleSpatialHashEntry>>> = new Map();
+
+    public initUI() {
+        super.initUI();
+        this.addListener();
+    }
+
+    /** 初始化空间哈希系统 */
+    private addListener() {
+    }
 
     /** 注册空间对象 */
     public register(channel: BattleSpatialHashChannel, id: number, data: unknown, worldPosition: Vec3) {
