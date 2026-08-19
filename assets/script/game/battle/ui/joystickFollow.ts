@@ -156,9 +156,13 @@ export class JoystickFollow extends BaseWindow {
         this.forceStopJoystick();
     }
 
-    /** 技能瞄准暂停保留方向，其他暂停强制停止 */
+    /** 技能瞄准、词条奖励与设置暂停保留方向，其他暂停强制停止 */
     private onGamePause(isRunning: boolean, reason: string) {
-        if (reason === BattlePauseReason.SKILL_AIM) {
+        if (
+            reason === BattlePauseReason.SKILL_AIM
+            || reason === BattlePauseReason.REWARD
+            || reason === BattlePauseReason.SETTING
+        ) {
             this.resetJoystickVisual();
             return;
         }
