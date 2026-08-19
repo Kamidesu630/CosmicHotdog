@@ -125,7 +125,7 @@
     "configEffectiveDamageRangeScaleBase": 1,
     "configEnableProjectileEffectScale": true,
     "configExplosionEffectBasePixelDiameter": 100,
-    "configProjectileBasePixelDiameter": 100,
+    "configProjectileBasePixelDiameter": 50,
     "configEnableProjectileDurationSpeed": false,
     "configProjectileFlyDuration": 0.5,
     "configSearchRange": 500,
@@ -134,7 +134,7 @@
       "__expectedType__": "cc.Prefab"
     },
     "configHitLength": 700,
-    "configHitWidth": 200,
+    "configHitWidth": 120,
     "configSpawnRadius": 300,
     "configFlySpeed": 500,
     "_id": ""

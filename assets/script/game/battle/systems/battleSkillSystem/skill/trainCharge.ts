@@ -200,7 +200,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         bulletScript.flyDistance = finalHitLength;
         bulletScript.hitRadius = finalHitWidth * 0.5;
         bulletScript.damageRange = 0;
-        bulletScript.projectileVisualScale = this.buildTrainProjectileVisualScale(finalHitLength, finalHitWidth);
+        bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitWidth * 0.5);
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource, attributeStats);
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
@@ -367,24 +367,6 @@ export class TrainCharge extends BaseWeaponSkillConfig {
             projectileResult.landingWorldPosition,
             this.configFlySpeed,
         );
-    }
-
-    /** 构建列车表现缩放 */
-    private buildTrainProjectileVisualScale(finalHitLength: number, finalHitWidth: number) {
-        if (!this.shouldUseProjectileEffectScale()) {
-            return 1;
-        }
-        const baseHitLength = this.configHitLength;
-        if (baseHitLength <= 0) {
-            throw new Error(`[TrainCharge] 基础碰撞长度必须大于0: hitLength=${baseHitLength}`);
-        }
-        const baseHitWidth = this.configHitWidth;
-        if (baseHitWidth <= 0) {
-            throw new Error(`[TrainCharge] 基础碰撞宽度必须大于0: hitWidth=${baseHitWidth}`);
-        }
-        const lengthScale = finalHitLength / baseHitLength;
-        const widthScale = finalHitWidth / baseHitWidth;
-        return (lengthScale + widthScale) * 0.5;
     }
 
     /** 构建伤害效果列表 */

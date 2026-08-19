@@ -320,14 +320,14 @@ export class MapInitSystems extends BaseWindow {
         //怪物血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('enemyHpBar','prefab/common/enemyHpBar',20,100,'battleCommon','EnemyHpBar'));
         //动态预加载 Boss 顶部血条
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',4,32,'battleCommon','BossHpBar'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',4,100,'battleCommon','BossHpBar'));
         //动态预加载可视化数值
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',30,100,'battleCommon','ShowNumber'));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',30,100,'battleCommon','ShowNumber'));
         //预加载通用命中特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,100,app.prefabSkillRuntimeData.getSharedSkillBundle()));
         //预加载死亡文字特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,1,'battleCommon','EffectPlayAnim'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,100,'battleCommon','EffectPlayAnim'));
         //预加载单位死亡灰烬特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',30,100,'enemy','EffectPlayAnim'));
         //预加载方尖碑
