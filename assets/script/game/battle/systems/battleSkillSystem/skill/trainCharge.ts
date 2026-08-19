@@ -18,7 +18,7 @@ const { ccclass, property } = _decorator;
 /** 列车随机出生角度的整圆弧度 */
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
 /** 列车弹丸默认预热数量 */
-const TRAIN_PROJECTILE_WARM_COUNT = 2;
+const TRAIN_PROJECTILE_WARM_COUNT = 3;
 /** 列车终点命中特效对象池键 */
 const TRAIN_HIT_EFFECT_POOL_KEY = 'commonHitEffect';
 
@@ -206,6 +206,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
         bulletScript.setTargetData(castResult.targetNode, projectileResult.landingWorldPosition);
         bulletScript.initBullet(projectileResult.direction, skillSource.campId);
+        bulletScript.setVisualVerticalFlip(projectileResult.direction.x < 0);
     }
 
     /** 构建列车冲刺单发几何结果 */

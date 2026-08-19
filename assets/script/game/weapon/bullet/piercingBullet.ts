@@ -10,6 +10,12 @@ export class PiercingBullet extends bulletBase {
     /** 弹丸当前飞行方向 */
     private _direction: Vec3 = new Vec3();
 
+    /** 弹丸视觉节点初始缩放 */
+    private _imgBaseScale: Vec3 = new Vec3();
+
+    /** 是否已缓存弹丸视觉节点初始缩放 */
+    private _isImgBaseScaleCached: boolean = false;
+
     /** 弹丸当前世界坐标缓存 */
     private _worldPosition: Vec3 = new Vec3();
 
@@ -78,6 +84,13 @@ export class PiercingBullet extends bulletBase {
     }
 
     public addListener() {
+        /** 当前弹丸视觉节点 */
+        const imgNode = this.views['img'];
+        if (!this._isImgBaseScaleCached) {
+            this._imgBaseScale.set(imgNode.scale);
+            this._isImgBaseScaleCached = true;
+        }
+        imgNode.setScale(this._imgBaseScale);
         this._travelDistance = 0;
         this._isFlying = false;
         this._isEnding = false;
@@ -102,7 +115,7 @@ export class PiercingBullet extends bulletBase {
         }
 
         this.node.setScale(1, 1, 1);
-        this.views['img'].active = false;
+        imgNode.active = false;
         this._syncBulletAnimationPauseState();
     }
 
@@ -130,6 +143,13 @@ export class PiercingBullet extends bulletBase {
             this.flyAnim.play();
         }
         this._syncBulletAnimationPauseState();
+    }
+
+    /** 设置弹丸视觉节点的垂直翻转状态 */
+    public setVisualVerticalFlip(shouldFlip: boolean) {
+        /** 当前视觉缩放Y轴值 */
+        const scaleY = shouldFlip ? -this._imgBaseScale.y : this._imgBaseScale.y;
+        this.views['img'].setScale(this._imgBaseScale.x, scaleY, this._imgBaseScale.z);
     }
 
     /** 动画帧事件触发特效 */
