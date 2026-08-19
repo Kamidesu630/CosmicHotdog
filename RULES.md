@@ -50,6 +50,15 @@
 - 仅在明确存在外部不稳定输入（网络响应、跨端能力差异、异步竞态）的路径，才允许保留最小必要判断。
 - 同一层内不要叠加多层“空值兜底”分支；确需保留时，只保留离风险最近的一层。
 
+### 6.4 UI 脚本结构与初始化约定（新增）
+- 承担界面、图标、按钮等 UI 展示职责的脚本，默认继承 `BaseWindow`；纯调度器、数据标记、空间计算等非 UI 组件可直接继承 `Component`。
+- `BaseWindow` UI 脚本的构造函数必须预注册所需视图节点：`this.views['节点名'] = null`。`BaseView` 只会填充已预注册的节点名。
+- 固定 UI 节点统一通过 `this.views['节点名']` 访问，不新增逐层 `getChildByName(...)` 获取写法。
+- 同一预制体内需要通过 `views` 访问的节点名称必须唯一；存在重名时，应先在预制体中改为语义明确的唯一名称，例如 `iconImage`、`cooldownProgress`。
+- UI 初始化参数统一使用单个 `data` 对象传递。参数较多或含义不直观时，定义对应的初始化数据接口，不使用多个位置参数。
+- `initUI(data)` 仅负责调用 `super.initUI(data)` 与 `this.addListener(data)`，不直接承载节点缓存、状态初始化或其他业务逻辑。
+- 节点缓存、事件绑定、初始展示状态及初始化业务逻辑统一放入 `private addListener(data)`；无初始化数据时使用 `private addListener()`。
+
 ## 7. TypeScript 工具链
 - 项目必须保留本地 `typescript`（`devDependencies`）锁版本。
 - 统一类型检查命令：`npm run typecheck`（`tsc -p tsconfig.typecheck.json --noEmit`）。
