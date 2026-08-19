@@ -5,6 +5,8 @@ import { BaseView } from '../framework/base/baseView';
 import { MapInitSystems } from './battle/systems/mapInitSystems';
 import { BattlePauseReason } from './battle/systems/battlePauseSystem';
 import { HomeWindowWarmupSystem } from './globalSystem/homeWindowWarmupSystem';
+import { GameOverReason } from '../model/combatData';
+import { SettingWindow } from './window/settingWindow';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
@@ -20,6 +22,12 @@ export class GameView extends BaseView {
     private readonly _destroyRootNodeCountPerFrame: number = 1;
     /** 主页窗口后台预热系统 */
     private _homeWindowWarmupSystem: HomeWindowWarmupSystem = null;
+    /** 当前局内设置窗口 */
+    private _battleSettingWindow: SettingWindow = null;
+    /** 局内设置异步创建请求版本 */
+    private _battleSettingRequestVersion: number = 0;
+    /** 正在创建的局内设置请求版本 */
+    private _battleSettingOpeningRequestVersion: number = -1;
 
     public async initUI(data?: any): Promise<void> {
         /** 启动流程已显示加载界面，首次进入主页不重复重置进度 */
@@ -42,6 +50,8 @@ export class GameView extends BaseView {
         if (!isStartupFlow) {
             app.uiMgr.showLoadingGameWindow();
         }
+        this.closeBattleSettingWindow();
+        this.invalidateBattleSettingRequest();
         await this.exitCurrentBattleAndClearObjectPools();
         if (!isStartupFlow) {
             app.uiMgr.completeLoadingGameWindow();
@@ -159,15 +169,54 @@ export class GameView extends BaseView {
     }
 
     /** 打开全局共享设置界面 */
-    private openSettingWindow(data?: any) {
+    private async openSettingWindow(data?: any) {
         const initData = data || Object.create(null);
-        if (initData.pauseGame === true) {
-            app.combatData.battlePauseSystem.pause(BattlePauseReason.SETTING);
-            if (app.combatData.commonBattleHUD !== null) {
-                app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
-            }
+        if (initData.pauseGame !== true) {
+            app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
+            return;
         }
-        app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
+
+        if (this.isBattleSettlementStarting()) {
+            return;
+        }
+        if (this._battleSettingWindow !== null) {
+            if (this._battleSettingWindow.node.isValid) {
+                return;
+            }
+            this._battleSettingWindow = null;
+        }
+
+        /** 当前局内设置异步创建请求版本 */
+        const requestVersion = this._battleSettingRequestVersion;
+        if (this._battleSettingOpeningRequestVersion === requestVersion) {
+            return;
+        }
+        this._battleSettingOpeningRequestVersion = requestVersion;
+        initData.onClosed = this.onBattleSettingWindowClosed.bind(this);
+        const window = await app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
+        if (this._battleSettingOpeningRequestVersion === requestVersion) {
+            this._battleSettingOpeningRequestVersion = -1;
+        }
+        if (window === null) {
+            return;
+        }
+
+        /** 本次创建完成时可能已进入死亡或失败结算流程 */
+        const settingWindow = window as SettingWindow;
+        if (requestVersion !== this._battleSettingRequestVersion) {
+            settingWindow.closeSelf();
+            return;
+        }
+        if (this.isBattleSettlementStarting()) {
+            settingWindow.closeSelf();
+            return;
+        }
+
+        this._battleSettingWindow = settingWindow;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.SETTING);
+        if (app.combatData.commonBattleHUD !== null) {
+            app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
+        }
     }
 
     /** 统一处理失败结算界面 */
@@ -177,7 +226,38 @@ export class GameView extends BaseView {
         app.audioMgr.playDefeatClip();
         app.battleSaveSystem.clearSave();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
+        this.invalidateBattleSettingRequest();
+        this.closeBattleSettingWindow();
         app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
+    }
+
+    /** 使未完成的局内设置创建请求失效 */
+    private invalidateBattleSettingRequest() {
+        this._battleSettingRequestVersion = this._battleSettingRequestVersion + 1;
+        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_SETTING_WINDOW);
+    }
+
+    /** 当前是否已经进入不可打开局内设置的失败结算流程 */
+    private isBattleSettlementStarting() {
+        return app.combatData.gameOverReason !== GameOverReason.NONE
+            || app.combatData.battlePauseSystem.hasReason(BattlePauseReason.GAME_OVER);
+    }
+
+    /** 关闭当前局内设置窗口并释放其暂停来源 */
+    private closeBattleSettingWindow() {
+        if (this._battleSettingWindow === null) {
+            return;
+        }
+        if (!this._battleSettingWindow.node.isValid) {
+            this._battleSettingWindow = null;
+            return;
+        }
+        this._battleSettingWindow.closeWindow();
+    }
+
+    /** 局内设置窗口完成关闭后的引用清理 */
+    private onBattleSettingWindowClosed() {
+        this._battleSettingWindow = null;
     }
 
     /** 统一处理胜利结算界面 */

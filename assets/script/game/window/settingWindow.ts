@@ -11,6 +11,8 @@ interface SettingWindowInitData {
     source?: string;
     /** 关闭时是否恢复游戏 */
     resumeGameOnClose?: boolean;
+    /** 窗口完成关闭回调 */
+    onClosed?: () => void;
 }
 
 @ccclass('settingWindow')
@@ -26,6 +28,9 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 当前 GM 入口连续点击次数 */
     private _cheatingClickCount: number = 0;
+
+    /** 窗口完成关闭回调 */
+    private _onClosed: () => void = null;
 
     constructor() {
         super();
@@ -76,6 +81,11 @@ export class SettingWindow extends CommonPopupWindow {
             this._source = '';
         }
         this._resumeGameOnClose = initData.resumeGameOnClose === true;
+        if (typeof initData.onClosed === 'function') {
+            this._onClosed = initData.onClosed;
+        } else {
+            this._onClosed = null;
+        }
     }
 
     /**设置按钮初始化 */
@@ -120,6 +130,7 @@ export class SettingWindow extends CommonPopupWindow {
         if (this._resumeGameOnClose) {
             app.combatData.battlePauseSystem.resume(BattlePauseReason.SETTING);
         }
+        this.notifyWindowClosed();
         this.closeSelf();
     }
 
@@ -159,13 +170,13 @@ export class SettingWindow extends CommonPopupWindow {
     /** 点击返回启动界面 */
     private onClickHome() {
         app.battleSaveSystem.clearSave();
-        this.closeSelf();
+        this.closeWindow();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 
     /** 点击重试当前关卡 */
     private onClickRetry() {
-        this.closeSelf();
+        this.closeWindow();
         app.notification.emit(AppEventType.GAME_RESTART_EVENT);
     }
 
@@ -184,7 +195,16 @@ export class SettingWindow extends CommonPopupWindow {
     /** 保存游戏并退出 */
     public saveAndExit() {
         app.battleSaveSystem.saveCurrentBattle();
-        this.closeSelf();
+        this.closeWindow();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
+    }
+
+    /** 通知窗口管理方当前窗口已经开始关闭 */
+    private notifyWindowClosed() {
+        const onClosed = this._onClosed;
+        this._onClosed = null;
+        if (onClosed !== null) {
+            onClosed();
+        }
     }
 }
