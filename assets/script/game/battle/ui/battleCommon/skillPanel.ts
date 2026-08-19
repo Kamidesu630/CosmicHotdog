@@ -1,30 +1,17 @@
-import { Button, EventTouch, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
+import { Button, EventTouch, instantiate, Label, Node, Prefab } from 'cc';
 import app from '../../../../app';
-import { AppEventType } from '../../../../appEventType';
-import { readSkillCastMode, readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
-import { BattleSkillCastMode, BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
+import { readSkillCastMode } from '../../../../cfg/prefabSkillRuntimeData';
+import { BattleSkillCastMode } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
+import { ActiveSkillButton } from './activeSkillButton';
 import { BattleSkillAimController } from './battleSkillAimController';
+import { PassiveSkillButton } from './passiveSkillButton';
 
 /** 技能槽运行时数据 */
 interface SkillSlotRuntime {
     /** 技能槽节点 */
     slotNode: Node;
-    /** 技能按钮组件 */
-    button: Button;
-    /** 冷却遮罩组件 */
-    cooldownSprite: Sprite;
-    /** 冷却时间文本 */
-    timeText: Label;
-    /** 技能编号 */
-    skillId: number;
-}
-
-/** 被动技能槽运行时数据 */
-interface PassiveSkillSlotRuntime {
-    /** 进度条图片组件 */
-    progressSprite: Sprite;
-    /** 技能编号 */
-    skillId: number;
+    /** 主动技能按钮脚本 */
+    skillButton: ActiveSkillButton;
 }
 
 /** 自动施法按钮运行时数据 */
@@ -50,9 +37,6 @@ export class SkillPanel {
     /** 技能槽运行时列表 */
     private _skillSlotRuntimeList: SkillSlotRuntime[] = [];
 
-    /** 被动技能槽运行时列表 */
-    private _passiveSkillSlotRuntimeList: PassiveSkillSlotRuntime[] = [];
-
     /** 技能槽是否已经完成初始化 */
     private _isSkillSlotInitialized: boolean = false;
 
@@ -73,7 +57,6 @@ export class SkillPanel {
             this._aimTouchNode,
         );
         this.initAutoAttackButton(autoAttackNode);
-        app.notification.on(AppEventType.UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT, this.refreshPassiveSkillProgress, this);
     }
 
     /** 初始化技能面板 */
@@ -114,7 +97,6 @@ export class SkillPanel {
     /** 销毁技能面板 */
     public destroy() {
         this._skillSlotIconLoadVersion += 1;
-        app.notification.off(AppEventType.UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT, this.refreshPassiveSkillProgress, this);
         if (this._skillAimController === null) {
             return;
         }
@@ -161,27 +143,23 @@ export class SkillPanel {
 
         this._skillRoot.destroyAllChildren();
         this._skillSlotRuntimeList.length = 0;
-        this._passiveSkillSlotRuntimeList.length = 0;
         this._skillAimController.clearSlotBinding();
         for (let i = 0; i < manualSkillIdList.length; i++) {
             const skillId = manualSkillIdList[i];
             /** 主动技能按钮节点 */
             const slotNode = instantiate(activeSkillPrefab);
             this._skillRoot.addChild(slotNode);
-            const cooldownSprite = slotNode.getChildByName('img').getChildByName('cooldown').getComponent(Sprite);
-            const icon = slotNode.getChildByName('img').getChildByName('img').getComponent(Sprite);
-            const button = slotNode.getComponent(Button);
-            const time = slotNode.getChildByName('img').getChildByName('time').getComponent(Label);
             const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-            time.node.active = false;
-            time.string = '';
-            this.loadSkillSlotIcon(icon, skillPreview, currentIconLoadVersion);
+            /** 主动技能按钮脚本 */
+            const skillButton = slotNode.addComponent(ActiveSkillButton);
+            skillButton.initUI({
+                skillId: skillId,
+                skillPreview: skillPreview,
+                isLoadValid: this.isSkillSlotLoadValid.bind(this, currentIconLoadVersion),
+            });
             this._skillSlotRuntimeList.push({
                 slotNode: slotNode,
-                button: button,
-                cooldownSprite: cooldownSprite,
-                timeText: time,
-                skillId: skillId,
+                skillButton: skillButton,
             });
             this._skillAimController.bindSkillSlot(slotNode, skillId);
         }
@@ -190,67 +168,27 @@ export class SkillPanel {
             /** 被动技能图标节点 */
             const passiveSkillNode = instantiate(passiveSkillPrefab);
             this._skillRoot.addChild(passiveSkillNode);
-            /** 被动技能进度条节点 */
-            const progressNode = passiveSkillNode.getChildByName('img').getChildByName('bar');
-            const icon = passiveSkillNode.getChildByName('img').getChildByName('img').getComponent(Sprite);
             const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-            this.loadSkillSlotIcon(icon, skillPreview, currentIconLoadVersion);
-            if (!app.combatData.battleSkillSystem.isHeroPassiveSkillProgressEnabled(app.combatData.heroData.node, skillId)) {
-                progressNode.active = false;
-                continue;
-            }
-            const progressSprite = progressNode.getComponent(Sprite);
-            progressNode.active = true;
-            progressSprite.fillRange = 0;
-            this.loadPassiveSkillProgressSprite(progressSprite, skillPreview, currentIconLoadVersion);
-            this._passiveSkillSlotRuntimeList.push({
-                progressSprite: progressSprite,
+            /** 被动技能按钮脚本 */
+            const skillButton = passiveSkillNode.addComponent(PassiveSkillButton);
+            const isProgressEnabled = app.combatData.battleSkillSystem.isHeroPassiveSkillProgressEnabled(
+                app.combatData.heroData.node,
+                skillId,
+            );
+            skillButton.initUI({
                 skillId: skillId,
+                skillPreview: skillPreview,
+                isProgressEnabled: isProgressEnabled,
+                isLoadValid: this.isSkillSlotLoadValid.bind(this, currentIconLoadVersion),
             });
         }
         this.refreshSkillCooldown();
         this.refreshAutoAttackButtonState();
-        this.refreshPassiveSkillProgress();
     }
 
-    /** 加载技能槽图标 */
-    private async loadSkillSlotIcon(iconSprite: Sprite, skillPreview: BattleSkillPrefabConfigPreview, loadVersion: number) {
-        /** 技能图标资源包名 */
-        const bundleName = readSkillIconBundle(skillPreview);
-
-        /** 技能图标资源路径 */
-        const iconPath = readSkillIconPath(skillPreview);
-
-        /** 技能图标资源 */
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            iconPath + '/spriteFrame',
-            SpriteFrame,
-            bundleName,
-        );
-        if (loadVersion !== this._skillSlotIconLoadVersion) {
-            return;
-        }
-        iconSprite.spriteFrame = iconSpriteFrame;
-    }
-
-    /** 加载被动技能进度条图片 */
-    private async loadPassiveSkillProgressSprite(progressSprite: Sprite, skillPreview: BattleSkillPrefabConfigPreview, loadVersion: number) {
-        /** 技能图标资源包名 */
-        const bundleName = readSkillIconBundle(skillPreview);
-
-        /** 技能图标资源路径 */
-        const iconPath = readSkillIconPath(skillPreview);
-
-        /** 被动技能进度条图片资源 */
-        const progressSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            iconPath + '_bar/spriteFrame',
-            SpriteFrame,
-            bundleName,
-        );
-        if (loadVersion !== this._skillSlotIconLoadVersion) {
-            return;
-        }
-        progressSprite.spriteFrame = progressSpriteFrame;
+    /** 判断当前技能栏异步资源是否仍可写入 */
+    private isSkillSlotLoadValid(loadVersion: number) {
+        return loadVersion === this._skillSlotIconLoadVersion;
     }
 
     /** 构建手动技能编号列表 */
@@ -301,24 +239,11 @@ export class SkillPanel {
         }
         for (let i = 0; i < this._skillSlotRuntimeList.length; i++) {
             const skillSlotRuntime = this._skillSlotRuntimeList[i];
-            const coolDown = app.combatData.battleSkillSystem.getManualSkillCooldownProgress(heroNode, skillSlotRuntime.skillId);
-            const cooldownRemaining = app.combatData.battleSkillSystem.getManualSkillCooldownRemaining(heroNode, skillSlotRuntime.skillId);
+            const coolDown = app.combatData.battleSkillSystem.getManualSkillCooldownProgress(heroNode, skillSlotRuntime.skillButton.skillId);
+            const cooldownRemaining = app.combatData.battleSkillSystem.getManualSkillCooldownRemaining(heroNode, skillSlotRuntime.skillButton.skillId);
             this.updateSkillCoolDown(skillSlotRuntime, coolDown, cooldownRemaining);
         }
         this.refreshAutoAttackButtonState();
-    }
-
-    /** 刷新英雄被动技能进度条 */
-    private refreshPassiveSkillProgress() {
-        const heroNode = app.combatData.heroData.node;
-        for (let i = 0; i < this._passiveSkillSlotRuntimeList.length; i++) {
-            const passiveSkillSlotRuntime = this._passiveSkillSlotRuntimeList[i];
-            const progress = app.combatData.battleSkillSystem.getHeroPassiveSkillHudProgress(
-                heroNode,
-                passiveSkillSlotRuntime.skillId,
-            );
-            passiveSkillSlotRuntime.progressSprite.fillRange = progress;
-        }
     }
 
     /** 初始化自动施法按钮与技能槽的固定映射 */
@@ -363,11 +288,11 @@ export class SkillPanel {
         const heroNode = app.combatData.heroData.node;
         const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoAimEnabled(
             heroNode,
-            skillSlotRuntime.skillId,
+            skillSlotRuntime.skillButton.skillId,
         );
         app.combatData.battleSkillSystem.setManualSkillAutoAimEnabled(
             heroNode,
-            skillSlotRuntime.skillId,
+            skillSlotRuntime.skillButton.skillId,
             !isEnabled,
         );
         this.refreshSkillCooldown();
@@ -397,7 +322,7 @@ export class SkillPanel {
 
             const isEnabled = app.combatData.battleSkillSystem.isManualSkillAutoAimEnabled(
                 heroNode,
-                skillSlotRuntime.skillId,
+                skillSlotRuntime.skillButton.skillId,
             );
             buttonRuntime.buttonNode.active = true;
             buttonRuntime.button.interactable = !this._skillAimController.isAimSessionActive;
@@ -407,36 +332,15 @@ export class SkillPanel {
 
     /** 更新可视化技能冷却 */
     private updateSkillCoolDown(skillSlotRuntime: SkillSlotRuntime, coolDown: number, cooldownRemaining: number) {
-        skillSlotRuntime.cooldownSprite.fillRange = coolDown;
-        if (coolDown > 0) {
-            skillSlotRuntime.timeText.node.active = true;
-            skillSlotRuntime.timeText.string = this.formatSkillCooldownText(cooldownRemaining);
-            skillSlotRuntime.button.interactable = false;
-            return;
-        }
-        skillSlotRuntime.timeText.node.active = false;
-        skillSlotRuntime.timeText.string = '';
         const heroNode = app.combatData.heroData.node;
-        if (app.combatData.battleSkillSystem.isManualSkillAutoCastEnabled(heroNode, skillSlotRuntime.skillId)) {
-            skillSlotRuntime.button.interactable = false;
-            return;
-        }
-        if (this._skillAimController.isAimSessionActive) {
-            skillSlotRuntime.button.interactable = this._skillAimController.isCurrentAimSlot(skillSlotRuntime.slotNode);
-            return;
-        }
-        skillSlotRuntime.button.interactable = true;
+        const isAutoCastEnabled = app.combatData.battleSkillSystem.isManualSkillAutoCastEnabled(heroNode, skillSlotRuntime.skillButton.skillId);
+        skillSlotRuntime.skillButton.refreshCooldown(
+            coolDown,
+            cooldownRemaining,
+            isAutoCastEnabled,
+            this._skillAimController.isAimSessionActive,
+            this._skillAimController.isCurrentAimSlot(skillSlotRuntime.slotNode),
+        );
     }
 
-    /** 格式化技能冷却显示文本 */
-    private formatSkillCooldownText(cooldownRemaining: number) {
-        if (cooldownRemaining <= 0) {
-            return '';
-        }
-        if (cooldownRemaining >= 10) {
-            return `${Math.ceil(cooldownRemaining)}`;
-        }
-        const displayValue = Math.ceil(cooldownRemaining * 10) / 10;
-        return displayValue.toFixed(1);
-    }
 }
