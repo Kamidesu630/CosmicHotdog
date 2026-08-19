@@ -2,6 +2,7 @@ import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
+import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
@@ -19,8 +20,8 @@ const { ccclass, property } = _decorator;
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
 /** 列车弹丸默认预热数量 */
 const TRAIN_PROJECTILE_WARM_COUNT = 3;
-/** 列车终点命中特效对象池键 */
-const TRAIN_HIT_EFFECT_POOL_KEY = 'commonHitEffect';
+/** 列车登退场烟雾预热数量 */
+const TRAIN_FALL_EFFECT_WARM_COUNT = 6;
 
 /** 列车冲刺脚本投射物几何执行器 */
 @ccclass('TrainCharge')
@@ -32,6 +33,14 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         tooltip: '拖入列车冲刺实际使用的表现预制体',
     })
     public configTrainEffectPrefab: Prefab | null = null;
+
+    /** 登退场烟雾预制体 */
+    @property({
+        type: Prefab,
+        displayName: '登退场烟雾预制体',
+        tooltip: '拖入列车闪现实际使用的表现预制体',
+    })
+    public configFallEffectPrefab: Prefab | null = null;
 
     /** 碰撞长度 */
     @property({
@@ -67,6 +76,9 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
+
+    /** 已注册登退场烟雾对象池键集合 */
+    private _registeredFallEffectPoolKeySet: Set<string> = new Set<string>();
 
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
@@ -160,6 +172,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
             trainEffectPrefab: this.configTrainEffectPrefab,
+            fallEffectPrefab: this.configFallEffectPrefab,
             searchRange: this.configSearchRange,
             hitLength: this.configHitLength,
             hitWidth: this.configHitWidth,
@@ -171,6 +184,74 @@ export class TrainCharge extends BaseWeaponSkillConfig {
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         this.ensureProjectilePoolRegistered(skillSource.skillId);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
+        /** 当前施法者运行时 */
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        if (casterRuntime === null) {
+            throw new Error(`[TrainCharge] 列车冲刺施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        }
+        /** 当前属性脚本 */
+        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        /** 当前最终命中长度 */
+        const finalHitLength = this.buildHitLength(skillSource, attributeStats);
+        /** 当前最终命中宽度 */
+        const finalHitWidth = this.buildHitWidth(skillSource, attributeStats);
+        /** 当前弹丸与烟雾统一视觉缩放 */
+        const projectileVisualScale = this.buildProjectileVisualScale(finalHitWidth * 0.5);
+        /** 当前入场列车弹道快照 */
+        const trainProjectileResult: BattleSkillScriptProjectileResult = {
+            spawnWorldPosition: new Vec3(
+                projectileResult.spawnWorldPosition.x,
+                projectileResult.spawnWorldPosition.y,
+                projectileResult.spawnWorldPosition.z,
+            ),
+            landingWorldPosition: new Vec3(
+                projectileResult.landingWorldPosition.x,
+                projectileResult.landingWorldPosition.y,
+                projectileResult.landingWorldPosition.z,
+            ),
+            direction: new Vec3(
+                projectileResult.direction.x,
+                projectileResult.direction.y,
+                projectileResult.direction.z,
+            ),
+            hasLandingPoint: true,
+        };
+        /** 当前目标节点快照 */
+        const targetNode = castResult.targetNode;
+        /** 当前技能效果快照 */
+        const skillEffectList = this.buildEffectList(skillSource, attributeStats);
+        /** 当前技能效果上下文快照 */
+        const skillEffectContext = this.buildEffectContext(skillSource);
+        await this.spawnFallEffect(
+            skillSource.skillId,
+            trainProjectileResult.spawnWorldPosition,
+            projectileVisualScale,
+            () => {
+                this.spawnTrainProjectile(
+                    skillSource,
+                    targetNode,
+                    trainProjectileResult,
+                    finalHitLength,
+                    finalHitWidth,
+                    projectileVisualScale,
+                    skillEffectList,
+                    skillEffectContext,
+                );
+            },
+        );
+    }
+
+    /** 根据入场烟雾帧事件生成列车弹丸 */
+    private async spawnTrainProjectile(
+        skillSource: BattleSkillSourceRuntime,
+        targetNode: Node | null,
+        projectileResult: BattleSkillScriptProjectileResult,
+        finalHitLength: number,
+        finalHitWidth: number,
+        projectileVisualScale: number,
+        skillEffectList: EffectRuntime[],
+        skillEffectContext: EffectApplyContext,
+    ) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             projectilePoolKey,
@@ -183,30 +264,51 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
         /** 当前弹丸脚本 */
         const bulletScript = this.getBulletScript(bulletNode);
-        /** 当前施法者运行时 */
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[TrainCharge] 列车冲刺施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        /** 当前属性脚本 */
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        /** 当前最终命中长度 */
-        const finalHitLength = this.buildHitLength(skillSource, attributeStats);
-        /** 当前最终命中宽度 */
-        const finalHitWidth = this.buildHitWidth(skillSource, attributeStats);
         bulletScript.poolKey = projectilePoolKey;
-        bulletScript.hitEffectKey = TRAIN_HIT_EFFECT_POOL_KEY;
+        bulletScript.hitEffectKey = '';
         bulletScript.flySpeed = this.buildProjectileFlySpeed(projectileResult);
         bulletScript.flyDistance = finalHitLength;
         bulletScript.hitRadius = finalHitWidth * 0.5;
         bulletScript.damageRange = 0;
-        bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitWidth * 0.5);
+        bulletScript.projectileVisualScale = projectileVisualScale;
         bulletScript.casterNode = skillSource.casterNode;
-        bulletScript.skillEffectList = this.buildEffectList(skillSource, attributeStats);
-        bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
-        bulletScript.setTargetData(castResult.targetNode, projectileResult.landingWorldPosition);
+        bulletScript.skillEffectList = skillEffectList;
+        bulletScript.skillEffectContext = skillEffectContext;
+        bulletScript.playEndHitEffect = false;
+        bulletScript.onReachEndCallback = (endWorldPosition: Vec3) => {
+            this.spawnFallEffect(skillSource.skillId, endWorldPosition, projectileVisualScale, null);
+        };
+        bulletScript.setTargetData(targetNode, projectileResult.landingWorldPosition);
         bulletScript.initBullet(projectileResult.direction, skillSource.campId);
         bulletScript.setVisualVerticalFlip(projectileResult.direction.x < 0);
+    }
+
+    /** 生成并播放列车登退场烟雾 */
+    private async spawnFallEffect(
+        skillId: number,
+        worldPosition: Vec3,
+        visualScale: number,
+        onTriggerCallback: (() => void) | null,
+    ) {
+        const fallEffectPoolKey = this.buildFallEffectPoolKey(skillId);
+        /** 烟雾坐标快照，避免异步出池前缓存被复用 */
+        const fallEffectWorldPosition = new Vec3(worldPosition.x, worldPosition.y, worldPosition.z);
+        const fallEffectNode = await app.objectPoolManager.spawnAndInit(
+            fallEffectPoolKey,
+            {
+                poolKey: fallEffectPoolKey,
+                autoRecycleOnFinished: true,
+                onTriggerCallback: onTriggerCallback,
+            },
+            app.combatData.worldRoot.effectRoot,
+            fallEffectWorldPosition,
+        );
+        fallEffectNode.active = true;
+        fallEffectNode.angle = 0;
+        fallEffectNode.setScale(visualScale, visualScale, visualScale);
+        /** 当前烟雾播放脚本 */
+        const fallEffectScript = app.objectPoolManager.getCachedScript<EffectPlayAnim>(fallEffectNode);
+        fallEffectScript.playAnimation();
     }
 
     /** 构建列车冲刺单发几何结果 */
@@ -464,6 +566,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
     private ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
+            this.ensureFallEffectPoolRegistered(skillId);
             return;
         }
         if (this.configTrainEffectPrefab === null) {
@@ -477,6 +580,26 @@ export class TrainCharge extends BaseWeaponSkillConfig {
             'PiercingBullet',
         );
         this._registeredProjectilePoolKeySet.add(projectilePoolKey);
+        this.ensureFallEffectPoolRegistered(skillId);
+    }
+
+    /** 确保登退场烟雾对象池已注册 */
+    private ensureFallEffectPoolRegistered(skillId: number) {
+        const fallEffectPoolKey = this.buildFallEffectPoolKey(skillId);
+        if (this._registeredFallEffectPoolKeySet.has(fallEffectPoolKey)) {
+            return;
+        }
+        if (this.configFallEffectPrefab === null) {
+            throw new Error(`[TrainCharge] 列车登退场烟雾预制体未配置: skillId=${skillId}`);
+        }
+        app.objectPoolManager.registerConfig(
+            fallEffectPoolKey,
+            this.configFallEffectPrefab,
+            TRAIN_FALL_EFFECT_WARM_COUNT,
+            100,
+            'EffectPlayAnim',
+        );
+        this._registeredFallEffectPoolKeySet.add(fallEffectPoolKey);
     }
 
     /** 获取列车弹丸脚本 */
@@ -487,6 +610,11 @@ export class TrainCharge extends BaseWeaponSkillConfig {
     /** 构建弹丸对象池键 */
     private buildProjectilePoolKey(skillId: number) {
         return `skill_${skillId}_trainCharge_bullet`;
+    }
+
+    /** 构建列车登退场烟雾对象池键 */
+    private buildFallEffectPoolKey(skillId: number) {
+        return `skill_${skillId}_trainCharge_fallEffect`;
     }
 
     /** 判断自动循环是否仍然有效 */

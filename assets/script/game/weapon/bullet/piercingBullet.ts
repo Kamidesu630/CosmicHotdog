@@ -73,6 +73,12 @@ export class PiercingBullet extends bulletBase {
     /** 帧事件特效父节点 */
     public animationEventEffectParentNode: Node | null = null;
 
+    /** 抵达终点时是否播放命中特效 */
+    public playEndHitEffect: boolean = true;
+
+    /** 抵达终点后的业务回调 */
+    public onReachEndCallback: ((worldPosition: Vec3) => void) | null = null;
+
     constructor() {
         super();
         this.views['img'] = null;
@@ -108,6 +114,8 @@ export class PiercingBullet extends bulletBase {
         this.animationEventEffectPoolKey = '';
         this.animationEventEffectAnchorNodeName = '';
         this.animationEventEffectParentNode = null;
+        this.playEndHitEffect = true;
+        this.onReachEndCallback = null;
 
         if (!this.isInit) {
             this.flyAnim = this.node.getComponent(Animation);
@@ -256,12 +264,24 @@ export class PiercingBullet extends bulletBase {
         }
     }
 
-    /** 到达终点后播放爆炸并回收 */
+    /** 到达终点后执行收尾表现并回收 */
     private _finishAtEndPoint() {
         this._isEnding = true;
         this._isFlying = false;
         this._isWaitingFinishCheck = false;
-        this.playHitEffectAtCurrentPosition();
+        if (this.playEndHitEffect) {
+            this.playHitEffectAtCurrentPosition();
+        }
+        if (this.onReachEndCallback !== null) {
+            this.node.getWorldPosition(this._hitEffectWorldPosition);
+            /** 终点坐标快照，避免对象池复用后位置被覆盖 */
+            const endWorldPosition = new Vec3(
+                this._hitEffectWorldPosition.x,
+                this._hitEffectWorldPosition.y,
+                this._hitEffectWorldPosition.z,
+            );
+            this.onReachEndCallback(endWorldPosition);
+        }
         this._recycle();
     }
 

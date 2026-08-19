@@ -133,6 +133,10 @@
       "__uuid__": "80957978-cb23-465a-bc65-78f02160a0ff",
       "__expectedType__": "cc.Prefab"
     },
+    "configFallEffectPrefab": {
+      "__uuid__": "280ad4d1-6b43-42bf-b06c-c2d000d5e44b",
+      "__expectedType__": "cc.Prefab"
+    },
     "configHitLength": 700,
     "configHitWidth": 120,
     "configSpawnRadius": 300,
