@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。",
+    "configDesc": "每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升150%。",
     "configAffectedAttrIdList": [
       0
     ],
@@ -120,7 +120,7 @@
     },
     "configKillCountTrigger": 20,
     "configMoveSpeedPercent": 150,
-    "configCooldownReducePercent": 150,
+    "configCooldownCountdownSpeedPercent": 300,
     "configBuffDuration": 2,
     "_id": ""
   },

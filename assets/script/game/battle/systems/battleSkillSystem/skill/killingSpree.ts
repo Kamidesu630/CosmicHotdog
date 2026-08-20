@@ -47,13 +47,13 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     })
     public configMoveSpeedPercent: number = 150;
 
-    /** 冷却缩减百分比 */
+    /** 主动技能冷却倒计时速度提升百分比 */
     @property({
         type: CCFloat,
-        displayName: '冷却缩减%',
-        tooltip: '触发后主动技能冷却缩减提升百分比',
+        displayName: '主动冷却倒计时速度%',
+        tooltip: '触发后主动技能冷却倒计时速度提升百分比',
     })
-    public configCooldownReducePercent: number = 150;
+    public configCooldownCountdownSpeedPercent: number = 150;
 
     /** Buff持续时间 */
     @property({
@@ -65,7 +65,7 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，冷却缩减提升150%。';
+        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升150%。';
         this.configAffectedAttrIdList = [0];
         this.configEnablePassiveSkillProgress = true;
     }
@@ -80,7 +80,7 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
             castEffectPrefab: this.configCastEffectPrefab,
             killCountTrigger: this.configKillCountTrigger,
             moveSpeedPercent: this.configMoveSpeedPercent,
-            cooldownReducePercent: this.configCooldownReducePercent,
+            cooldownCountdownSpeedPercent: this.configCooldownCountdownSpeedPercent,
             buffDuration: this.configBuffDuration,
         };
     }
@@ -143,7 +143,7 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
         }
 
         const moveSpeedPercent = this.configMoveSpeedPercent;
-        const cooldownReducePercent = this.configCooldownReducePercent;
+        const cooldownCountdownSpeedPercent = this.configCooldownCountdownSpeedPercent;
         const effectList: EffectRuntime[] = [];
         if (moveSpeedPercent !== 0) {
             effectList.push({
@@ -154,12 +154,12 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
                 duration: buffDuration,
             });
         }
-        if (cooldownReducePercent !== 0) {
+        if (cooldownCountdownSpeedPercent !== 0) {
             effectList.push({
                 effectId: 0,
                 name: 'killingSpreeCooldown',
                 effectKey: 'addSkillCooldownPct',
-                value: cooldownReducePercent,
+                value: cooldownCountdownSpeedPercent,
                 duration: buffDuration,
             });
         }

@@ -2,7 +2,7 @@ import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { ShowNumber } from '../../battle/ui/showNumber';
 import type { BattleSkillPrefabConfigPreview } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
-import { hasPreviewAffectedAttrKey, hasPreviewAffectedEntryId, readSkillCastMode, readSkillEffectiveDamageRangeScaleBase } from '../../../cfg/prefabSkillRuntimeData';
+import { hasPreviewAffectedAttrKey, hasPreviewAffectedEntryId, readSkillEffectiveDamageRangeScaleBase } from '../../../cfg/prefabSkillRuntimeData';
 import type { BattleAttributeEntryValueProvider } from './battleAttributeResolver';
 
 const { ccclass } = _decorator;
@@ -59,7 +59,7 @@ export interface TimedAttributeModifiers {
     coolDownReduceAddValue: number;
     /** 冷却缩减百分比加成 */
     coolDownReduceAddPercent: number;
-    /** 主动技能冷却百分比加成 */
+    /** 主动技能冷却倒计时速度百分比加成 */
     skillCooldownAddPercent: number;
     /** 技能伤害百分比加成 */
     skillDamageAddPercent: number;
@@ -204,7 +204,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 冷却缩减百分比加成 */
     protected _coolDownReducePercent: number = 0;
 
-    /** 主动技能冷却百分比加成 */
+    /** 主动技能冷却倒计时速度百分比加成 */
     protected _skillCooldownPercent: number = 0;
 
     /** 持续时间固定加成 */
@@ -473,7 +473,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
         );
     }
 
-    /** 获取当前主动技能冷却百分比修正值 */
+    /** 获取当前主动技能冷却倒计时速度百分比修正值 */
     public get skillCooldownPercent(): number {
         return this._skillCooldownPercent + this._timedEffectModifiers.skillCooldownAddPercent;
     }
@@ -563,16 +563,10 @@ export abstract class BattleAttributeStats extends BaseWindow {
     public buildActiveSkillCooldown(baseCooldown: number, skillPreview?: BattleSkillPrefabConfigPreview) {
         if (skillPreview !== undefined) {
             const isAffectedByBaseCooldownReduce = this.isSkillAffectedByBaseAttr(skillPreview, 'cooldownReduce');
-            let isAffectedByBaseSkillCooldown = false;
-            if (readSkillCastMode(skillPreview) === 'manual') {
-                isAffectedByBaseSkillCooldown = this.isSkillAffectedByBaseAttr(skillPreview, 'skillCooldown');
-            }
             const isAffectedByEntry = hasPreviewAffectedEntryId(skillPreview, 8);
             if (!isAffectedByBaseCooldownReduce) {
-                if (!isAffectedByBaseSkillCooldown) {
-                    if (!isAffectedByEntry) {
-                        return Math.max(0, baseCooldown);
-                    }
+                if (!isAffectedByEntry) {
+                    return Math.max(0, baseCooldown);
                 }
             }
 
@@ -587,9 +581,6 @@ export abstract class BattleAttributeStats extends BaseWindow {
                 totalCooldownSpeedPercent += this._coolDownReducePercent
                     + this._timedEffectModifiers.coolDownReduceAddPercent
                     - this.getEntryEffectValue(8, 'addCooldownReducePct');
-            }
-            if (isAffectedByBaseSkillCooldown) {
-                totalCooldownSpeedPercent += this.skillCooldownPercent;
             }
             if (isAffectedByEntry) {
                 totalFlatReduceValue += this.getEntryEffectValue(8, 'addCooldownReduce');
@@ -834,7 +825,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
         this._coolDownReducePercent += addPercent;
     }
 
-    /** 叠加主动技能冷却百分比 */
+    /** 叠加主动技能冷却倒计时速度百分比 */
     public addSkillCooldownPercent(addPercent: number) {
         this._skillCooldownPercent += addPercent;
     }

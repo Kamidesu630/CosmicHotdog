@@ -3,6 +3,7 @@ import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import {
+    hasPreviewAffectedAttrKey,
     readSkillPreviewLevelNumberValue,
     readSkillPreviewNumber,
 } from '../../../../cfg/prefabSkillRuntimeData';
@@ -740,7 +741,9 @@ export class BattleSkillSystem extends BaseWindow {
             return;
         }
 
-        record.manualCooldownProgress += deltaTime / currentCooldownTotal;
+        /** 当前主动技能冷却倒计时速度倍率 */
+        const cooldownCountdownSpeedScale = this.buildManualCooldownCountdownSpeedScale(record, skillSource);
+        record.manualCooldownProgress += deltaTime * cooldownCountdownSpeedScale / currentCooldownTotal;
         if (record.manualCooldownProgress >= 1) {
             record.manualCooldownProgress = 1;
             record.manualCooldownRemaining = 0;
@@ -785,6 +788,26 @@ export class BattleSkillSystem extends BaseWindow {
             return baseCooldown;
         }
         return unitRuntime.stats.buildActiveSkillCooldown(baseCooldown, skillPreview);
+    }
+
+    /** 计算当前主动技能冷却倒计时速度倍率 */
+    private buildManualCooldownCountdownSpeedScale(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
+        if (!hasPreviewAffectedAttrKey(skillSource.skillPreview, 'skillCooldown')) {
+            return 1;
+        }
+        const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(record.casterNode);
+        if (unitRuntime === null) {
+            return 1;
+        }
+        if (unitRuntime.stats === null) {
+            return 1;
+        }
+        /** 主动技能冷却倒计时速度百分比 */
+        const countdownSpeedPercent = unitRuntime.stats.skillCooldownPercent;
+        if (countdownSpeedPercent <= -100) {
+            throw new Error(`[BattleSkillSystem] 主动技能冷却倒计时速度百分比必须大于-100: percent=${countdownSpeedPercent}`);
+        }
+        return (100 + countdownSpeedPercent) / 100;
     }
 
     /** 刷新主动技能当前冷却显示状态 */
