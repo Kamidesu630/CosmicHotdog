@@ -1,4 +1,4 @@
-import { _decorator, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Prefab, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
@@ -76,6 +76,9 @@ const BOSS_TIMELINE_HERO_DEATH_ROLLBACK_SECONDS = 30;
 /** 死亡冲撞技能编号 */
 const DEATH_CHARGE_SKILL_ID = 101;
 
+/** Boss 回场淡出淡入时长 */
+const BOSS_ARENA_CENTER_TELEPORT_FADE_DURATION = 0.33;
+
 /**
  * BossBrain - Boss 单位决策脚本
  *
@@ -121,16 +124,14 @@ export class BossBrain extends EnemySkillBrainBase {
     /** Boss 战场地中心世界坐标缓存 */
     private _bossArenaCenterWorldPosition: Vec3 = new Vec3();
 
-    /** 是否正在回到场地中心准备起手技能 */
-    private _isMovingToArenaCenter: boolean = false;
+    /** Boss 回场传送透明度组件 */
+    private _arenaCenterTeleportOpacity: UIOpacity = null;
 
-    /** 到达场地中心后待起手的时间线技能 */
+    /** 是否正在淡出淡入传送至场地中心 */
+    private _isTeleportingToArenaCenter: boolean = false;
+
+    /** 传送至场地中心后待起手的时间线技能 */
     private _pendingCenterCastTimelineStep: BossTimelineStepRuntime = null;
-
-    /** 到达场地中心后的技能起手回调 */
-    private _onArriveArenaCenter = () => {
-        this.startPendingCenterCastSkill();
-    };
 
     public initUI(data?: unknown) {
         super.initUI(data);
@@ -139,6 +140,8 @@ export class BossBrain extends EnemySkillBrainBase {
 
     /** 初始化 Boss 决策上下文 */
     public addListener() {
+        this.ensureArenaCenterTeleportOpacity();
+        this.resetArenaCenterTeleportState();
         this._heroNode = app.combatData.heroData.node;
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
@@ -150,8 +153,6 @@ export class BossBrain extends EnemySkillBrainBase {
         this._bossSkillRuntimeMap.clear();
         this._lastTriggeredTimelineSkillAnchorSeconds = 0;
         this._timelineSkillAnchorSecondsBySkillId.clear();
-        this._isMovingToArenaCenter = false;
-        this._pendingCenterCastTimelineStep = null;
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
         this.initializeBossRuntime(this._runtimeVersion);
@@ -161,8 +162,7 @@ export class BossBrain extends EnemySkillBrainBase {
 
     /** 单位回收到对象池时注销 Boss AI 分帧任务 */
     public onRecycle() {
-        this._isMovingToArenaCenter = false;
-        this._pendingCenterCastTimelineStep = null;
+        this.resetArenaCenterTeleportState();
         this._runtimeVersion += 1;
         if (this._registeredBattleFrameScheduler !== null) {
             this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.BOSS_AI, this);
@@ -177,6 +177,7 @@ export class BossBrain extends EnemySkillBrainBase {
             return;
         }
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
+            this.resetArenaCenterTeleportState();
             return;
         }
         if (!app.commonModel.gameStatus) {
@@ -192,7 +193,7 @@ export class BossBrain extends EnemySkillBrainBase {
         }
         this.activateReadyTimelineStep();
 
-        if (this._isMovingToArenaCenter) {
+        if (this._isTeleportingToArenaCenter) {
             return;
         }
 
@@ -353,27 +354,43 @@ export class BossBrain extends EnemySkillBrainBase {
         }
 
         if (timelineStep.bossSkillId !== DEATH_CHARGE_SKILL_ID) {
-            this.moveToArenaCenterBeforeCast(timelineStep);
+            this.teleportToArenaCenterBeforeCast(timelineStep);
             return;
         }
 
         await this.triggerTimelineBossSkill(timelineStep, skillRuntime);
     }
 
-    /** 回到场地中心后起手非冲刺技能 */
-    private moveToArenaCenterBeforeCast(timelineStep: BossTimelineStepRuntime) {
+    /** 淡出、传送至场地中心并淡入后起手非冲刺技能 */
+    private teleportToArenaCenterBeforeCast(timelineStep: BossTimelineStepRuntime) {
         this.resolveBossArenaCenterWorldPosition();
         this._pendingCenterCastTimelineStep = timelineStep;
-        this._isMovingToArenaCenter = true;
+        this._isTeleportingToArenaCenter = true;
         this.unitController.setStatus(UnitStatus.IDLE);
-        this.unitController.unitMove.moveTo(this._bossArenaCenterWorldPosition, this._onArriveArenaCenter);
+        Tween.stopAllByTarget(this._arenaCenterTeleportOpacity);
+        this._arenaCenterTeleportOpacity.opacity = 255;
+        tween(this._arenaCenterTeleportOpacity)
+            .to(BOSS_ARENA_CENTER_TELEPORT_FADE_DURATION, { opacity: 0 })
+            .call(() => {
+                this.teleportBossToArenaCenter();
+            })
+            .to(BOSS_ARENA_CENTER_TELEPORT_FADE_DURATION, { opacity: 255 })
+            .call(() => {
+                this.startPendingCenterCastSkill();
+            })
+            .start();
     }
 
-    /** 到达场地中心后起手待释放技能 */
+    /** 在场地中心起手待释放技能 */
     private startPendingCenterCastSkill() {
+        if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
+            this.resetArenaCenterTeleportState();
+            return;
+        }
+
         const timelineStep = this._pendingCenterCastTimelineStep;
         if (timelineStep === null) {
-            throw new Error('[BossBrain] 场地中心到达回调缺少待释放技能');
+            throw new Error('[BossBrain] 场地中心传送流程缺少待释放技能');
         }
 
         const skillRuntime = this._bossSkillRuntimeMap.get(timelineStep.bossSkillId);
@@ -382,8 +399,19 @@ export class BossBrain extends EnemySkillBrainBase {
         }
 
         this._pendingCenterCastTimelineStep = null;
-        this._isMovingToArenaCenter = false;
+        this._isTeleportingToArenaCenter = false;
         this.triggerTimelineBossSkill(timelineStep, skillRuntime);
+    }
+
+    /** 将 Boss 瞬移至场地中心并同步战斗空间索引 */
+    private teleportBossToArenaCenter() {
+        if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
+            return;
+        }
+
+        this.node.setWorldPosition(this._bossArenaCenterWorldPosition);
+        app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._bossArenaCenterWorldPosition);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
     /** 实际起手一条 Boss 时间线技能 */
@@ -419,6 +447,24 @@ export class BossBrain extends EnemySkillBrainBase {
             (point0.y + point1.y + point2.y + point3.y) * 0.25,
             point0.z,
         );
+    }
+
+    /** 动态挂载并缓存 Boss 回场传送透明度组件 */
+    private ensureArenaCenterTeleportOpacity() {
+        const cachedOpacity = this.node.getComponent(UIOpacity);
+        if (cachedOpacity !== null) {
+            this._arenaCenterTeleportOpacity = cachedOpacity;
+            return;
+        }
+        this._arenaCenterTeleportOpacity = this.node.addComponent(UIOpacity);
+    }
+
+    /** 终止回场传送表现并恢复默认透明度 */
+    private resetArenaCenterTeleportState() {
+        Tween.stopAllByTarget(this._arenaCenterTeleportOpacity);
+        this._arenaCenterTeleportOpacity.opacity = 255;
+        this._isTeleportingToArenaCenter = false;
+        this._pendingCenterCastTimelineStep = null;
     }
 
     /** 读取时间线表名 */

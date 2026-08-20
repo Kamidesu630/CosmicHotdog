@@ -143,14 +143,6 @@ export class UnitMove extends BaseWindow {
         if (distance <= 0.0001) {
             if (this._isDirectChase) {
                 this._applyUnitPosition(this._targetPosition);
-                this._isMoving = false;
-                this._isDirectChase = false;
-                this._hasMoveTarget = false;
-                const callback = this._onArriveCallback;
-                this._onArriveCallback = null;
-                if (callback !== null) {
-                    callback();
-                }
                 return;
             }
             this._advancePath();
@@ -351,11 +343,10 @@ export class UnitMove extends BaseWindow {
         this._pathIndex += 1;
         if (this._pathIndex >= this._path.length) {
             this._isMoving = false;
-            this._hasMoveTarget = false;
             this._applyUnitPosition(this._targetPosition);
             const callback = this._onArriveCallback;
             this._onArriveCallback = null;
-            if (callback !== null) {
+            if (callback) {
                 callback();
             }
             return;
