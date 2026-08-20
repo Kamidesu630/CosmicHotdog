@@ -1070,13 +1070,16 @@ export class HeroStats extends BattleAttributeStats {
                 const hpUiNode = await app.objectPoolManager.spawnAndInit('heroHpBar', data, app.combatData.worldRoot.uiRoot);
                 /** 当前血条脚本 */
                 const hpBar = app.objectPoolManager.getCachedScript<HeroHpBar>(hpUiNode);
+                if (this._isDead) {
+                    hpBar.recycleSelf();
+                    return;
+                }
                 this.hpUiNode = {
                     node: hpUiNode,
                     script: hpBar,
                 };
                 hpBar.refreshHp(this.currentHp, this.maxHealth);
                 hpBar.refreshShield(this._damageShieldRemainValue);
-                hpBar.updateHideTime();
             }
             finally {
                 this._isCreatingHpUi = false;
@@ -1085,7 +1088,6 @@ export class HeroStats extends BattleAttributeStats {
         }
 
         this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
-        this.hpUiNode.script.updateHideTime();
     }
 
     /** 刷新护盾血条表现 */
@@ -1120,6 +1122,11 @@ export class HeroStats extends BattleAttributeStats {
         }
         this.updateHpLowState();
         this._isDead = true;
+        if (this.hpUiNode) {
+            const hpUiNode = this.hpUiNode;
+            this.hpUiNode = null;
+            hpUiNode.script.recycleSelf();
+        }
         app.notification.emit(AppEventType.HERO_DEAD_EVENT, {
             casterNode: this._lastDamageCasterNode,
             sourceId: this._lastDamageSourceId,

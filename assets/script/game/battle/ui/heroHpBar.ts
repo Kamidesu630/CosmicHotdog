@@ -65,28 +65,33 @@ export class HeroHpBar extends BaseWindow {
 
         this.cacheBarNodes();
         this._hpFillSprite.color = new Color(240, 73, 151, 255);
-        this.updateHideTime();
         this.refreshBarDisplay();
+        this.updateHideTime();
         this.updatePos();
         this._hpNode.active = true;
     }
 
     /** 刷新生命 */
     public refreshHp(curHp: number, maxHp?: number) {
+        /** 刷新前当前生命 */
+        const previousHp = this._curHp;
+        /** 刷新前最大生命 */
+        const previousMaxHp = this._maxHp;
         if (maxHp !== undefined) {
             this._maxHp = Math.max(1, maxHp);
         }
         this._curHp = Math.max(0, Math.min(curHp, this._maxHp));
         this.refreshBarDisplay();
+        this.refreshHideCountdown(previousHp !== this._curHp || previousMaxHp !== this._maxHp);
     }
 
     /** 刷新护盾 */
     public refreshShield(shieldValue: number) {
+        /** 刷新前护盾 */
+        const previousShieldValue = this._shieldValue;
         this._shieldValue = Math.max(0, shieldValue);
         this.refreshBarDisplay();
-        if (this._shieldValue <= 0) {
-            this.updateHideTime();
-        }
+        this.refreshHideCountdown(previousShieldValue !== this._shieldValue);
     }
 
     /** 更新血条显示倒计时 */
@@ -113,9 +118,9 @@ export class HeroHpBar extends BaseWindow {
         app.objectPoolManager.recycle('heroHpBar', this.node);
     }
 
-    /** 每帧跟随英雄挂点并推进隐藏计时 */
+    /** 每帧跟随英雄挂点，仅在满血且无护盾时推进隐藏计时 */
     protected update(dt: number) {
-        if (this._shieldValue <= 0) {
+        if (this._curHp >= this._maxHp && this._shieldValue <= 0) {
             this._countDown -= dt;
             if (this._countDown <= 0) {
                 this.reset();
@@ -156,6 +161,17 @@ export class HeroHpBar extends BaseWindow {
         );
         this._shieldFillSprite.fillRange = shieldRatio;
         this._shieldFillNode.active = shieldRatio > 0;
+    }
+
+    /** 按满血状态维护血条回收倒计时 */
+    private refreshHideCountdown(isDisplayChanged: boolean) {
+        if (this._curHp < this._maxHp) {
+            this._countDown = 0;
+            return;
+        }
+        if (isDisplayChanged) {
+            this.updateHideTime();
+        }
     }
 
     /** 按英雄血条挂点更新坐标 */
