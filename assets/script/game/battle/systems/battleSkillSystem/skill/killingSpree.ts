@@ -85,6 +85,11 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
         };
     }
 
+    /** 获取 HUD 被动技能进度文本 */
+    public getPassiveSkillHudProgressText() {
+        return `击杀:${this.getPassiveSkillHudProgressValueText()}`;
+    }
+
     /** 技能注册时清空累计状态 */
     public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this.initPassiveSkillProgress(skillSource, this.configKillCountTrigger);

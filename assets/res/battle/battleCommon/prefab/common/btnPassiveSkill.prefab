@@ -394,7 +394,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "time",
+    "_name": "num",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -416,7 +416,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": -67.486,
       "z": 0
     },
     "_lrot": {
@@ -456,8 +456,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 42.9306640625,
-      "height": 48.1
+      "width": 20.6845703125,
+      "height": 22.9
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -493,12 +493,12 @@
       "a": 255
     },
     "_string": "50",
-    "_horizontalAlign": 1,
+    "_horizontalAlign": 2,
     "_verticalAlign": 1,
-    "_actualFontSize": 35,
-    "_fontSize": 35,
+    "_actualFontSize": 15,
+    "_fontSize": 15,
     "_fontFamily": "Arial",
-    "_lineHeight": 35,
+    "_lineHeight": 15,
     "_overflow": 0,
     "_enableWrapText": true,
     "_font": null,

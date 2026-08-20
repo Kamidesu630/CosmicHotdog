@@ -381,6 +381,15 @@ export class BattleSkillSystem extends BaseWindow {
         return record.skillConfig.getPassiveSkillHudProgress();
     }
 
+    /** 获取英雄被动技能 HUD 进度文本 */
+    public getHeroPassiveSkillHudProgressText(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        if (!(record.skillConfig instanceof BaseHeroPassiveSkillConfig)) {
+            throw new Error(`[BattleSkillSystem] 非英雄被动技能不可读取 HUD 进度文本: skillId=${skillId}`);
+        }
+        return record.skillConfig.getPassiveSkillHudProgressText();
+    }
+
     /** 同步自动技能冷却显示状态 */
     public syncAutoSkillCooldownState(sourceKey: string, cooldownTotal: number, cooldownRemaining: number) {
         const record = this.requireSkillRecord(sourceKey);

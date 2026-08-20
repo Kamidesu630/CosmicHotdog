@@ -13,7 +13,7 @@
   "2": {
     "startTime": 20,
     "enemyId": [
-      102
+      110
     ],
     "count": [
       30
@@ -24,7 +24,7 @@
   "3": {
     "startTime": 40,
     "enemyId": [
-      201,
+      110,
       101
     ],
     "count": [

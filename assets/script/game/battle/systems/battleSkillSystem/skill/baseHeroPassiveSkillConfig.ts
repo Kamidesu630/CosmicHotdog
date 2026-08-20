@@ -39,6 +39,16 @@ export abstract class BaseHeroPassiveSkillConfig extends BaseAutoSkillConfig {
         return this._passiveSkillProgressValue / this._passiveSkillProgressTargetValue;
     }
 
+    /** 获取 HUD 被动技能进度文本 */
+    public getPassiveSkillHudProgressText() {
+        return `进度:${this.getPassiveSkillHudProgressValueText()}`;
+    }
+
+    /** 获取 HUD 被动技能当前值与目标值文本 */
+    protected getPassiveSkillHudProgressValueText() {
+        return `${this._passiveSkillProgressValue}/${this._passiveSkillProgressTargetValue}`;
+    }
+
     /** 初始化被动技能充能状态 */
     protected initPassiveSkillProgress(skillSource: BattleSkillSourceRuntime, targetValue: number) {
         if (!this.configEnablePassiveSkillProgress) {
