@@ -11,7 +11,7 @@
     "6c48a": {
       "importer": "texture",
       "uuid": "11aca5cf-4341-4501-92d4-aca59ed774a7@6c48a",
-      "displayName": "img_common_sp",
+      "displayName": "img_victory_sp",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -35,7 +35,7 @@
     "f9941": {
       "importer": "sprite-frame",
       "uuid": "11aca5cf-4341-4501-92d4-aca59ed774a7@f9941",
-      "displayName": "img_common_sp",
+      "displayName": "img_victory_sp",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {
