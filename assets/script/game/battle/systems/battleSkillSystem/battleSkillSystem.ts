@@ -372,6 +372,15 @@ export class BattleSkillSystem extends BaseWindow {
         return record.skillConfig.configEnablePassiveSkillProgress;
     }
 
+    /** 判断英雄被动技能是否显示进度文本 */
+    public isHeroPassiveSkillProgressTextEnabled(casterNode: Node, skillId: number) {
+        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
+        if (!(record.skillConfig instanceof BaseHeroPassiveSkillConfig)) {
+            return false;
+        }
+        return record.skillConfig.configEnablePassiveSkillProgressText;
+    }
+
     /** 获取英雄被动技能 HUD 进度 */
     public getHeroPassiveSkillHudProgress(casterNode: Node, skillId: number) {
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));

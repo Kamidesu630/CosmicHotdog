@@ -16,6 +16,13 @@ export abstract class BaseHeroPassiveSkillConfig extends BaseAutoSkillConfig {
     })
     public configEnablePassiveSkillProgress: boolean = false;
 
+    /** 是否显示被动技能进度文本 */
+    @property({
+        displayName: '显示进度文本',
+        tooltip: '勾选后，HUD 被动技能按钮显示当前充能数值与目标数值',
+    })
+    public configEnablePassiveSkillProgressText: boolean = false;
+
     /** 当前充能数值 */
     private _passiveSkillProgressValue: number = 0;
 

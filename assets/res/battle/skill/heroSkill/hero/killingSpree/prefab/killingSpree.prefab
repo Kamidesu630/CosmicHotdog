@@ -114,6 +114,7 @@
     "configProjectileFlyDuration": 0.5,
     "configSearchRange": 0,
     "configEnablePassiveSkillProgress": true,
+    "configEnablePassiveSkillProgressText": false,
     "configCastEffectPrefab": {
       "__uuid__": "71dc1641-c593-4037-890e-0813ba4aa224",
       "__expectedType__": "cc.Prefab"

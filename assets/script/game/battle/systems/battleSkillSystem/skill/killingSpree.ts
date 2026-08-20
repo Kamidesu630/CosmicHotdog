@@ -68,6 +68,7 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
         this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升150%。';
         this.configAffectedAttrIdList = [0];
         this.configEnablePassiveSkillProgress = true;
+        this.configEnablePassiveSkillProgressText = true;
     }
 
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */

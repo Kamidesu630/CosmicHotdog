@@ -24,6 +24,8 @@ interface PassiveSkillButtonInitData {
     skillPreview: BattleSkillPrefabConfigPreview;
     /** 是否启用进度条 */
     isProgressEnabled: boolean;
+    /** 是否启用进度数值文本 */
+    isProgressTextEnabled: boolean;
     /** 异步资源写入有效性判断 */
     isLoadValid: () => boolean;
 }
@@ -52,6 +54,9 @@ export class PassiveSkillButton extends BaseWindow {
     /** 是否启用进度条 */
     private _isProgressEnabled: boolean = false;
 
+    /** 是否启用进度数值文本 */
+    private _isProgressTextEnabled: boolean = false;
+
     /** 上一次刷新时是否处于满盈状态 */
     private _isProgressFull: boolean = false;
 
@@ -76,13 +81,14 @@ export class PassiveSkillButton extends BaseWindow {
     private addListener(data: PassiveSkillButtonInitData) {
         this._skillId = data.skillId;
         this._isProgressEnabled = data.isProgressEnabled;
+        this._isProgressTextEnabled = data.isProgressTextEnabled;
         this._iconSprite = this.views['icon'].getComponent(Sprite);
         this._progressSprite = this.views['bar'].getComponent(Sprite);
         this._progressLabel = this.views['num'].getComponent(Label);
         this._lightNode = this.views['light'];
         this._lightAnimation = this._lightNode.getComponent(Animation);
         this.views['bar'].active = this._isProgressEnabled;
-        this.views['num'].active = this._isProgressEnabled;
+        this.views['num'].active = this._isProgressEnabled && this._isProgressTextEnabled;
         this._lightNode.active = false;
         this.loadIcon(data.skillPreview, data.isLoadValid);
         app.notification.on(AppEventType.PLAY_HERO_PASSIVE_SKILL_TRIGGER_EFFECT_EVENT, this.onPassiveSkillTriggered, this);
@@ -121,7 +127,9 @@ export class PassiveSkillButton extends BaseWindow {
         const heroNode = app.combatData.heroData.node;
         const progress = app.combatData.battleSkillSystem.getHeroPassiveSkillHudProgress(heroNode, this._skillId);
         this._progressSprite.fillRange = progress;
-        this._progressLabel.string = app.combatData.battleSkillSystem.getHeroPassiveSkillHudProgressText(heroNode, this._skillId);
+        if (this._isProgressTextEnabled) {
+            this._progressLabel.string = app.combatData.battleSkillSystem.getHeroPassiveSkillHudProgressText(heroNode, this._skillId);
+        }
         this.refreshProgressVisual(progress);
     }
 

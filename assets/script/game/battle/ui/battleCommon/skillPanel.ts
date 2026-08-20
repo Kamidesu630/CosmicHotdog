@@ -181,10 +181,15 @@ export class SkillPanel {
                 app.combatData.heroData.node,
                 skillId,
             );
+            const isProgressTextEnabled = app.combatData.battleSkillSystem.isHeroPassiveSkillProgressTextEnabled(
+                app.combatData.heroData.node,
+                skillId,
+            );
             skillButton.initUI({
                 skillId: skillId,
                 skillPreview: skillPreview,
                 isProgressEnabled: isProgressEnabled,
+                isProgressTextEnabled: isProgressTextEnabled,
                 isLoadValid: this.isSkillSlotLoadValid.bind(this, currentIconLoadVersion),
             });
         }
