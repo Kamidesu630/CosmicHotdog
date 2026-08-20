@@ -2,20 +2,20 @@
   "ver": "1.0.2",
   "importer": "particle",
   "imported": true,
-  "uuid": "0c0fcf23-8d2b-4a52-91a2-ac5df5273e95",
+  "uuid": "2f669ae4-9581-46f3-99c0-86217f644783",
   "files": [
     ".json",
     ".plist"
   ],
   "subMetas": {},
   "userData": {
-    "totalParticles": 81,
-    "life": 0,
-    "lifeVar": 1.05,
-    "emissionRate": 1.7976931348623157e+308,
-    "duration": 0.12,
-    "srcBlendFactor": 1,
-    "dstBlendFactor": 771,
+    "totalParticles": 30,
+    "life": 1,
+    "lifeVar": 0,
+    "emissionRate": 30,
+    "duration": 0.1,
+    "srcBlendFactor": 2,
+    "dstBlendFactor": 1,
     "startColor": {
       "_data": {
         "0": 255,
@@ -45,12 +45,12 @@
         "0": 255,
         "1": 255,
         "2": 255,
-        "3": 255
+        "3": 0
       },
       "r": 255,
       "g": 255,
       "b": 255,
-      "a": 255
+      "a": 0
     },
     "endColorVar": {
       "_data": {
@@ -64,40 +64,40 @@
       "b": 0,
       "a": 0
     },
-    "startSize": 54.21,
-    "startSizeVar": 153.52,
-    "endSize": 0,
-    "endSizeVar": 0,
+    "startSize": 30,
+    "startSizeVar": 10,
+    "endSize": 10,
+    "endSizeVar": 15,
     "positionType": 0,
     "sourcePos": {
       "x": 0,
       "y": 0
     },
     "posVar": {
-      "x": 0,
-      "y": 0
+      "x": 7,
+      "y": 7
     },
     "angle": 0,
     "angleVar": 360,
-    "startSpin": 168,
-    "startSpinVar": 0,
-    "endSpin": 0,
+    "startSpin": 0,
+    "startSpinVar": 180,
+    "endSpin": 180,
     "endSpinVar": 0,
-    "emitterMode": 0,
+    "emitterMode": 1,
     "gravity": {
       "x": 0,
-      "y": -651
+      "y": 0
     },
-    "speed": 413.44,
-    "speedVar": 226.61,
-    "radialAccel": 0,
+    "speed": 180,
+    "speedVar": 50,
+    "radialAccel": 80,
     "radialAccelVar": 0,
     "tangentialAccel": 0,
     "tangentialAccelVar": 0,
     "rotationIsDir": false,
-    "startRadius": 0,
+    "startRadius": 5,
     "startRadiusVar": 0,
-    "endRadius": 0,
+    "endRadius": 250,
     "endRadiusVar": 0,
     "rotatePerS": 0,
     "rotatePerSVar": 0,

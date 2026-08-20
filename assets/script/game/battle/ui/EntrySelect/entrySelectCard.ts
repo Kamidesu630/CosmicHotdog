@@ -1,4 +1,4 @@
-import { _decorator, Label, Node, RichText, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Label, Node, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { ColorAffixRuntime, resolveColorAffixDescription } from '../../../../cfg/colorAffixRuntimeData';
@@ -13,8 +13,6 @@ type EntrySelectCardClickHandler = () => void;
 /** 词条选择卡牌 */
 @ccclass('EntrySelectCard')
 export class EntrySelectCard extends BaseWindow {
-    /** 卡牌内容节点 */
-    private _contentNode: Node = null;
     /** 当前卡牌点击回调 */
     private _clickHandler: EntrySelectCardClickHandler | null = null;
     /** 是否已经绑定点击事件 */
@@ -22,20 +20,38 @@ export class EntrySelectCard extends BaseWindow {
     /** 当前展示版本，用于忽略过期异步资源加载结果 */
     private _displayVersion: number = 0;
 
+    /** 动画组件 */
+    private _animation:Animation = null;
+
+    constructor() {
+        super();
+        this.views['level'] = null;
+        this.views['img'] = null;
+        this.views['txt'] = null;
+        this.views['txt_1'] = null;
+        this.views['txt_2'] = null;
+        this.views['sart'] = null;
+    }
+
     /** 初始化卡牌基础视图和一次性点击事件 */
     public initUI(data?: any) {
-        super.initUI();
+        super.initUI(data);
         this.addListener();
     }
     private addListener() {
-        if (this._contentNode === null) {
-            this._contentNode = this.node.getChildByName('content');
-        }
         if (this._isClickEventBound) {
             return;
         }
         this.node.on(Node.EventType.TOUCH_END, this.onClickCard, this);
         this._isClickEventBound = true;
+
+        this._animation = this.node.getComponent(Animation);
+        this.playEnterAnimation();
+    }
+
+    /** 播放入场动画 */
+    public playEnterAnimation() {
+        this._animation.play();
     }
 
     /** 初始化属性词条卡牌 */
@@ -61,25 +77,25 @@ export class EntrySelectCard extends BaseWindow {
         }
 
         /** 词条等级文本 */
-        const level = this._contentNode.getChildByName('level').getComponent(Label);
+        const level = this.views['level'].getComponent(Label);
         level.string = statsEntryCandidate.currentLevel <= 0
             ? 'New'
             : `Lv.${statsEntryCandidate.nextLevel}`;
 
         /** 词条图标 */
-        const icon = this._contentNode.getChildByName('icon').getChildByName('img').getComponent(Sprite);
+        const icon = this.views['img'].getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
         /** 词条名称 */
-        const name = this._contentNode.getChildByName('txt').getComponent(Label);
+        const name = this.views['txt'].getComponent(Label);
         name.string = entryRuntime.name;
 
         /** 变化属性名 */
-        const statsName = this._contentNode.getChildByName('txt_1').getComponent(Label);
+        const statsName = this.views['txt_1'].getComponent(Label);
         statsName.string = effectNameText;
 
         /** 变化属性 */
-        const stats = this._contentNode.getChildByName('txt_2').getComponent(RichText);
+        const stats = this.views['txt_2'].getComponent(RichText);
         stats.string = effectValueText;
     }
 
@@ -102,7 +118,7 @@ export class EntrySelectCard extends BaseWindow {
         }
 
         /** 词条等级文本 */
-        const level = this._contentNode.getChildByName('level').getComponent(Label);
+        const level = this.views['level'].getComponent(Label);
         if (weaponEntryCandidate.currentLevel <= 0) {
             level.string = weaponEntryRuntime.isAdvance ? '进化' : 'New';
         }
@@ -111,15 +127,15 @@ export class EntrySelectCard extends BaseWindow {
         }
 
         /** 词条图标 */
-        const icon = this._contentNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite);
+        const icon = this.views['img'].getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
         /** 词条名称 */
-        const name = this._contentNode.getChildByName('txt').getComponent(Label);
+        const name = this.views['txt'].getComponent(Label);
         name.string = weaponEntryRuntime.name;
 
         /** 武器描述文本 */
-        const stats = this._contentNode.getChildByName('txt_2').getComponent(RichText);
+        const stats = this.views['txt_2'].getComponent(RichText);
         stats.string = EntrySelectDescBuilder.wrapWeaponDescRichText(
             EntrySelectDescBuilder.buildWeaponLevelText(weaponEntryCandidate)
         );
@@ -139,10 +155,10 @@ export class EntrySelectCard extends BaseWindow {
             return;
         }
 
-        this._contentNode.getChildByName('level').getComponent(Label).string = '彩';
-        this._contentNode.getChildByName('icon').getChildByName('mask').getChildByName('img').getComponent(Sprite).spriteFrame = iconSpriteFrame;
-        this._contentNode.getChildByName('txt').getComponent(Label).string = colorAffixRuntime.name;
-        this._contentNode.getChildByName('txt_2').getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(
+        this.views['level'].getComponent(Label).string = '彩';
+        this.views['img'].getComponent(Sprite).spriteFrame = iconSpriteFrame;
+        this.views['txt'].getComponent(Label).string = colorAffixRuntime.name;
+        this.views['txt_2'].getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(
             resolveColorAffixDescription(colorAffixRuntime)
         );
     }
@@ -167,5 +183,11 @@ export class EntrySelectCard extends BaseWindow {
         }
         this._clickHandler();
         app.audioMgr.playClickClip();
+    }
+
+    /**发射粒子特效*/
+    private fireStar() {
+        const effect = this.views['sart'].getComponent(ParticleSystem2D);
+        effect.resetSystem();
     }
 }
