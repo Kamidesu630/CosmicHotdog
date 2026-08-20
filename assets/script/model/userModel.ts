@@ -378,7 +378,7 @@ export class UserModel{
     }
 
     /** 自动摇杆状态 */
-    private _isJoystickAuto: boolean = true;
+    private _isJoystickAuto: boolean = false;
     /** 设置自动摇杆状态 */
     public set isJoystickAuto(val: boolean) {
         this._isJoystickAuto = val;
@@ -496,7 +496,7 @@ export class UserModel{
                 isMusic: true,
                 isSound: true,
                 isVibration: true,
-                isJoystickAuto: true,
+                isJoystickAuto: false,
                 isCastModeAuto: true,
             },
             progress: {
@@ -564,7 +564,7 @@ export class UserModel{
         this._isMusic = settingCacheData.isMusic === true;
         this._isSound = settingCacheData.isSound === true;
         this._isVibration = settingCacheData.isVibration === true;
-        this._isJoystickAuto = settingCacheData.isJoystickAuto !== false;
+        this._isJoystickAuto = settingCacheData.isJoystickAuto === true;
         this._isCastModeAuto = settingCacheData.isCastModeAuto !== false;
     }
 
