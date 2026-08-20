@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Node, Sprite, SpriteFrame } from 'cc';
+import { _decorator, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -83,9 +83,7 @@ export class BattlePrepWindow extends BaseWindow {
         }
 
         levelTemplateNode.active = false;
-        this._selectedMapId = unlockedMapIdList.includes(app.combatData.mapId)
-            ? app.combatData.mapId
-            : unlockedMapIdList[0];
+        this._selectedMapId = unlockedMapIdList[unlockedMapIdList.length - 1];
 
         for (let i = 0; i < mapIdList.length; i++) {
             /** 当前地图编号 */
@@ -113,6 +111,40 @@ export class BattlePrepWindow extends BaseWindow {
                 this.selectLevel(mapId, levelNode);
             }
         }
+
+        this.scrollSelectedLevelToCenter(contentNode);
+    }
+
+    /** 将默认选中关卡滚动至可视区域中心 */
+    private scrollSelectedLevelToCenter(contentNode: Node) {
+        /** 难度滚动列表节点 */
+        const levelListNode = this.views['sceleLevel'].getChildByName('levelList');
+        /** 难度滚动组件 */
+        const levelScrollView = levelListNode.getComponent(ScrollView);
+        /** 难度网格布局组件 */
+        const levelLayout = contentNode.getComponent(Layout);
+        /** 难度节点尺寸组件 */
+        const levelTransform = contentNode.getChildByName('level').getComponent(UITransform);
+
+        // 为列表末尾预留一整行空白，避免最后一行选中关卡紧贴可视区域底部。
+        levelLayout.paddingBottom = levelTransform.height + levelLayout.spacingY;
+
+        levelLayout.updateLayout();
+
+        /** 列表内容尺寸组件 */
+        const contentTransform = contentNode.getComponent(UITransform);
+        /** 滚动可视区域尺寸组件 */
+        const viewTransform = levelScrollView.view.getComponent(UITransform);
+        /** 选中关卡到内容顶部的距离 */
+        const selectedLevelTopOffset = -this._selectedLevelNode.position.y;
+        /** 选中关卡居中时的目标滚动距离 */
+        const targetScrollOffset = selectedLevelTopOffset - viewTransform.height / 2;
+        /** 列表允许的最大滚动距离 */
+        const maxScrollOffset = Math.max(0, contentTransform.height - viewTransform.height);
+        /** 收敛至列表边界后的滚动距离 */
+        const scrollOffset = Math.max(0, Math.min(targetScrollOffset, maxScrollOffset));
+
+        levelScrollView.scrollToOffset(new Vec2(0, scrollOffset), 0);
     }
 
     /** 选择指定难度 */
