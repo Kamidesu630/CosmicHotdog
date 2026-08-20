@@ -42,6 +42,12 @@ export class UnitStats extends BattleAttributeStats {
     /** 血条激活节点 */
     public hpUiNode: { node: Node, script: EnemyHpBar } = null;
 
+    /** 当前是否正在创建血条 */
+    private _isCreatingHpUi: boolean = false;
+
+    /** 血条所属单位生命周期版本 */
+    private _hpUiVersion: number = 0;
+
     /** 是否已经死亡 */
     private _isDead: boolean = false;
 
@@ -74,8 +80,8 @@ export class UnitStats extends BattleAttributeStats {
     /** 初始化单位属性 */
     public initUnitAttribute() {
         this.cacheHpPosNode();
+        this.recycleHpUi();
         this._isDead = false;
-        this.hpUiNode = null;
         this._lastDamageCasterNode = null;
         this._deathExperienceDropMultiplier = 1;
         this._deathExperienceDropReplacementItemId = 0;
@@ -157,6 +163,7 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 重置状态 */
     public resetStats() {
+        this.recycleHpUi();
         this._isDead = false;
         this._deathExperienceDropMultiplier = 1;
         this._deathExperienceDropReplacementItemId = 0;
@@ -201,12 +208,7 @@ export class UnitStats extends BattleAttributeStats {
             return;
         }
         this._isDead = true;
-
-        if (this.hpUiNode) {
-            const hpUiNode = this.hpUiNode;
-            this.hpUiNode = null;
-            hpUiNode.script.recycleSelf();
-        }
+        this.recycleHpUi();
         if (this.isBossUnit()) {
             app.combatData.commonBattleHUD.removeBossHp(this);
         }
@@ -236,18 +238,30 @@ export class UnitStats extends BattleAttributeStats {
             return;
         }
 
-        if (!this.hpUiNode) {
-            const data = {
-                target: this._hpPosNode,
-                ownerStats: this,
-                maxHp: this.maxHealth,
-                curHp: this.currentHp,
-            };
+        if (this.hpUiNode) {
+            this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
+            this.hpUiNode.script.updateHideTime();
+            return;
+        }
+        if (this._isCreatingHpUi) {
+            return;
+        }
+
+        this._isCreatingHpUi = true;
+        /** 本次血条创建对应的单位生命周期版本 */
+        const requestHpUiVersion = this._hpUiVersion;
+        const data = {
+            target: this._hpPosNode,
+            ownerStats: this,
+            maxHp: this.maxHealth,
+            curHp: this.currentHp,
+        };
+        try {
             const hpUiNode = await app.objectPoolManager.spawnAndInit('enemyHpBar', data, app.combatData.worldRoot.uiRoot);
             /** 当前血条脚本 */
             const hpBar = app.objectPoolManager.getCachedScript<EnemyHpBar>(hpUiNode);
 
-            if (this._isDead) {
+            if (this._isDead || requestHpUiVersion !== this._hpUiVersion) {
                 hpBar.recycleSelf();
                 return;
             }
@@ -256,11 +270,25 @@ export class UnitStats extends BattleAttributeStats {
                 node: hpUiNode,
                 script: hpBar,
             };
-            return;
+            hpBar.refreshHp(this.currentHp, this.maxHealth);
+            hpBar.updateHideTime();
         }
+        finally {
+            if (requestHpUiVersion === this._hpUiVersion) {
+                this._isCreatingHpUi = false;
+            }
+        }
+    }
 
-        this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
-        this.hpUiNode.script.updateHideTime();
+    /** 回收当前血条并使未完成的创建请求失效 */
+    public recycleHpUi() {
+        this._hpUiVersion += 1;
+        this._isCreatingHpUi = false;
+        if (this.hpUiNode) {
+            const hpUiNode = this.hpUiNode;
+            this.hpUiNode = null;
+            hpUiNode.script.recycleSelf();
+        }
     }
 
     /** 缓存血条定位挂点 */
