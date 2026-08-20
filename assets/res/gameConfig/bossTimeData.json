@@ -1,150 +1,130 @@
 {
   "1": {
     "timeLine": 3,
-    "reaction": 1.5,
-    "bossSkill": 101
-  },
-  "2": {
-    "timeLine": 5,
     "reaction": 3,
     "bossSkill": 107
   },
-  "3": {
-    "timeLine": 7,
-    "reaction": 1.5,
-    "bossSkill": 101
-  },
-  "4": {
-    "timeLine": 9,
+  "2": {
+    "timeLine": 3,
     "reaction": 3,
     "bossSkill": 103
   },
-  "5": {
-    "timeLine": 11,
-    "reaction": 1.5,
-    "bossSkill": 101
-  },
-  "6": {
-    "timeLine": 13,
+  "3": {
+    "timeLine": 3,
     "reaction": 3,
     "bossSkill": 105
   },
-  "7": {
-    "timeLine": 15,
-    "reaction": 1.5,
-    "bossSkill": 101
-  },
-  "8": {
-    "timeLine": 17,
+  "4": {
+    "timeLine": 3,
     "reaction": 3,
     "bossSkill": 104
   },
-  "9": {
+  "5": {
     "timeLine": 19,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "10": {
+  "6": {
     "timeLine": 21,
     "reaction": 3,
     "bossSkill": 103
   },
-  "11": {
+  "7": {
     "timeLine": 23,
     "reaction": 3,
     "bossSkill": 106
   },
-  "12": {
+  "8": {
     "timeLine": 25,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "13": {
+  "9": {
     "timeLine": 27,
     "reaction": 3,
     "bossSkill": 103
   },
-  "14": {
+  "10": {
     "timeLine": 29,
     "reaction": 3,
     "bossSkill": 106
   },
-  "15": {
+  "11": {
     "timeLine": 31,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "16": {
+  "12": {
     "timeLine": 33,
     "reaction": 3,
     "bossSkill": 104
   },
-  "17": {
+  "13": {
     "timeLine": 35,
     "reaction": 3,
     "bossSkill": 106
   },
-  "18": {
+  "14": {
     "timeLine": 37,
     "reaction": 3,
     "bossSkill": 107
   },
-  "19": {
+  "15": {
     "timeLine": 39,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "20": {
+  "16": {
     "timeLine": 41,
     "reaction": 3,
     "bossSkill": 103
   },
-  "21": {
+  "17": {
     "timeLine": 43,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "22": {
+  "18": {
     "timeLine": 45,
     "reaction": 3,
     "bossSkill": 105
   },
-  "23": {
+  "19": {
     "timeLine": 47,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "24": {
+  "20": {
     "timeLine": 49,
     "reaction": 3,
     "bossSkill": 103
   },
-  "25": {
+  "21": {
     "timeLine": 51,
     "reaction": 3,
     "bossSkill": 106
   },
-  "26": {
+  "22": {
     "timeLine": 53,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "27": {
+  "23": {
     "timeLine": 55,
     "reaction": 3,
     "bossSkill": 106
   },
-  "28": {
+  "24": {
     "timeLine": 57,
     "reaction": 1.5,
     "bossSkill": 101
   },
-  "29": {
+  "25": {
     "timeLine": 59,
     "reaction": 3,
     "bossSkill": 103
   },
-  "30": {
+  "26": {
     "timeLine": 61,
     "reaction": 20,
     "bossSkill": 102

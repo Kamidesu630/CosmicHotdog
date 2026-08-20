@@ -130,8 +130,8 @@ export class BossBrain extends EnemySkillBrainBase {
     /** 是否正在淡出淡入传送至场地中心 */
     private _isTeleportingToArenaCenter: boolean = false;
 
-    /** 传送至场地中心后待起手的时间线技能 */
-    private _pendingCenterCastTimelineStep: BossTimelineStepRuntime = null;
+    /** 传送至场地中心后待起手的时间线技能批次 */
+    private _pendingCenterCastTimelineStepList: BossTimelineStepRuntime[] = [];
 
     public initUI(data?: unknown) {
         super.initUI(data);
@@ -341,30 +341,29 @@ export class BossBrain extends EnemySkillBrainBase {
         }
     }
 
-    /** 释放队列中的下一个 Boss 技能 */
-    private async castNextPendingBossSkill() {
+    /** 释放队列中的下一个同秒 Boss 技能批次 */
+    private castNextPendingBossSkill() {
         if (this._pendingSkillStepQueue.length <= 0) {
             return;
         }
 
-        const timelineStep = this._pendingSkillStepQueue.shift();
-        const skillRuntime = this._bossSkillRuntimeMap.get(timelineStep.bossSkillId);
-        if (skillRuntime === undefined) {
-            throw new Error(`[BossBrain] Boss 技能运行时缺失: unit=${this.unitController.unitData.name}, skillId=${timelineStep.bossSkillId}`);
-        }
-
-        if (timelineStep.bossSkillId !== DEATH_CHARGE_SKILL_ID) {
-            this.teleportToArenaCenterBeforeCast(timelineStep);
+        const timelineStepList = this.takeNextTimelineSkillBatch();
+        this.validateTimelineSkillBatch(timelineStepList);
+        if (this.shouldTeleportToArenaCenterBeforeCast(timelineStepList)) {
+            this.teleportToArenaCenterBeforeCast(timelineStepList);
             return;
         }
 
-        await this.triggerTimelineBossSkill(timelineStep, skillRuntime);
+        this.triggerTimelineBossSkillBatch(timelineStepList);
     }
 
     /** 淡出、传送至场地中心并淡入后起手非冲刺技能 */
-    private teleportToArenaCenterBeforeCast(timelineStep: BossTimelineStepRuntime) {
+    private teleportToArenaCenterBeforeCast(timelineStepList: BossTimelineStepRuntime[]) {
         this.resolveBossArenaCenterWorldPosition();
-        this._pendingCenterCastTimelineStep = timelineStep;
+        this._pendingCenterCastTimelineStepList.length = 0;
+        for (let i = 0; i < timelineStepList.length; i++) {
+            this._pendingCenterCastTimelineStepList.push(timelineStepList[i]);
+        }
         this._isTeleportingToArenaCenter = true;
         this.unitController.setStatus(UnitStatus.IDLE);
         Tween.stopAllByTarget(this._arenaCenterTeleportOpacity);
@@ -381,26 +380,20 @@ export class BossBrain extends EnemySkillBrainBase {
             .start();
     }
 
-    /** 在场地中心起手待释放技能 */
+    /** 在场地中心并行起手待释放技能批次 */
     private startPendingCenterCastSkill() {
         if (this.unitController.getCurrentStatus() === UnitStatus.DIE) {
             this.resetArenaCenterTeleportState();
             return;
         }
 
-        const timelineStep = this._pendingCenterCastTimelineStep;
-        if (timelineStep === null) {
+        if (this._pendingCenterCastTimelineStepList.length <= 0) {
             throw new Error('[BossBrain] 场地中心传送流程缺少待释放技能');
         }
 
-        const skillRuntime = this._bossSkillRuntimeMap.get(timelineStep.bossSkillId);
-        if (skillRuntime === undefined) {
-            throw new Error(`[BossBrain] Boss 技能运行时缺失: unit=${this.unitController.unitData.name}, skillId=${timelineStep.bossSkillId}`);
-        }
-
-        this._pendingCenterCastTimelineStep = null;
         this._isTeleportingToArenaCenter = false;
-        this.triggerTimelineBossSkill(timelineStep, skillRuntime);
+        this.triggerTimelineBossSkillBatch(this._pendingCenterCastTimelineStepList);
+        this._pendingCenterCastTimelineStepList.length = 0;
     }
 
     /** 将 Boss 瞬移至场地中心并同步战斗空间索引 */
@@ -425,6 +418,60 @@ export class BossBrain extends EnemySkillBrainBase {
             this._timelineSkillAnchorSecondsBySkillId.set(timelineStep.bossSkillId, timelineStep.timeLine);
         }
         await castPromise;
+    }
+
+    /** 同一帧并行起手一批 Boss 时间线技能 */
+    private triggerTimelineBossSkillBatch(timelineStepList: BossTimelineStepRuntime[]) {
+        for (let i = 0; i < timelineStepList.length; i++) {
+            const timelineStep = timelineStepList[i];
+            const skillRuntime = this._bossSkillRuntimeMap.get(timelineStep.bossSkillId);
+            if (skillRuntime === undefined) {
+                throw new Error(`[BossBrain] Boss 技能运行时缺失: unit=${this.unitController.unitData.name}, skillId=${timelineStep.bossSkillId}`);
+            }
+            this.triggerTimelineBossSkill(timelineStep, skillRuntime);
+        }
+    }
+
+    /** 从待释放队列取出同一时间点的技能批次 */
+    private takeNextTimelineSkillBatch() {
+        const firstTimelineStep = this._pendingSkillStepQueue.shift();
+        const timelineStepList: BossTimelineStepRuntime[] = [firstTimelineStep];
+        while (this._pendingSkillStepQueue.length > 0) {
+            const nextTimelineStep = this._pendingSkillStepQueue[0];
+            if (nextTimelineStep.timeLine !== firstTimelineStep.timeLine) {
+                return timelineStepList;
+            }
+            timelineStepList.push(this._pendingSkillStepQueue.shift());
+        }
+        return timelineStepList;
+    }
+
+    /** 校验同秒技能批次可并行执行 */
+    private validateTimelineSkillBatch(timelineStepList: BossTimelineStepRuntime[]) {
+        let containsDeathCharge = false;
+        let containsNonDeathCharge = false;
+        const addedSkillIdSet = new Set<number>();
+        for (let i = 0; i < timelineStepList.length; i++) {
+            const skillId = timelineStepList[i].bossSkillId;
+            if (addedSkillIdSet.has(skillId)) {
+                throw new Error(`[BossBrain] 同秒技能批次不能重复技能编号: timeLine=${timelineStepList[i].timeLine}, skillId=${skillId}`);
+            }
+            addedSkillIdSet.add(skillId);
+            if (skillId === DEATH_CHARGE_SKILL_ID) {
+                containsDeathCharge = true;
+            } else {
+                containsNonDeathCharge = true;
+            }
+        }
+
+        if (containsDeathCharge && containsNonDeathCharge) {
+            throw new Error(`[BossBrain] 同秒技能批次不能混用冲刺与非冲刺技能: timeLine=${timelineStepList[0].timeLine}`);
+        }
+    }
+
+    /** 判断该技能批次是否需要先传送至场地中心 */
+    private shouldTeleportToArenaCenterBeforeCast(timelineStepList: BossTimelineStepRuntime[]) {
+        return timelineStepList[0].bossSkillId !== DEATH_CHARGE_SKILL_ID;
     }
 
     /** 计算 Boss 战场地中心世界坐标 */
@@ -464,7 +511,7 @@ export class BossBrain extends EnemySkillBrainBase {
         Tween.stopAllByTarget(this._arenaCenterTeleportOpacity);
         this._arenaCenterTeleportOpacity.opacity = 255;
         this._isTeleportingToArenaCenter = false;
-        this._pendingCenterCastTimelineStep = null;
+        this._pendingCenterCastTimelineStepList.length = 0;
     }
 
     /** 读取时间线表名 */

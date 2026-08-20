@@ -5,12 +5,6 @@ import { UnitController } from '../../../../entity/unit/unitController';
 
 const { ccclass, property } = _decorator;
 
-/** 控制器忙碌状态桥接结构 */
-interface UnitControllerBusyBridge {
-    /** 控制器忙碌标记 */
-    _isBusy: boolean;
-}
-
 /** 敌方技能通用基类 */
 @ccclass('BaseEnemySkill')
 export abstract class BaseEnemySkill extends BaseWindow {
@@ -43,9 +37,6 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 所属单位控制器 */
     private _unitController: UnitController = null;
-
-    /** 技能触发前的忙碌状态 */
-    private _previousBusyState: boolean = false;
 
     /** 当前技能流程是否实际锁定了施法者状态 */
     private _isSkillStateLocked: boolean = false;
@@ -226,9 +217,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
         if (!this.shouldLockCasterBehaviorDuringCasting) {
             return;
         }
-        const busyBridge = this._unitController as unknown as UnitControllerBusyBridge;
-        this._previousBusyState = busyBridge._isBusy === true;
-        busyBridge._isBusy = true;
+        this._unitController.lockEnemySkillBehavior();
         this._isSkillStateLocked = true;
         this.stopUnitMove();
     }
@@ -250,9 +239,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
             return;
         }
         
-        const busyBridge = unitController as unknown as UnitControllerBusyBridge;
-        busyBridge._isBusy = this._previousBusyState;
-        if (busyBridge._isBusy) {
+        if (unitController.unlockEnemySkillBehavior()) {
             return;
         }
         /** 销毁阶段只恢复忙碌状态，不再回写动画，避免访问已拆除的动画引用 */

@@ -116,6 +116,12 @@ export class UnitController extends BaseWindow {
     /** 行为锁 */
     private _isBusy: boolean = false;
 
+    /** 敌方技能行为锁计数 */
+    private _enemySkillBehaviorLockCount: number = 0;
+
+    /** 敌方技能首次加锁前的忙碌状态 */
+    private _enemySkillBehaviorPreviousBusyState: boolean = false;
+
     /** 当前是否正在执行普通攻击 */
     private _isNormalAttacking: boolean = false;
 
@@ -194,6 +200,7 @@ export class UnitController extends BaseWindow {
         
         this.unitStats.initUI();
         this.unitBrain.initUI();
+        this.resetEnemySkillBehaviorLock();
         this.unitMove.initUI();
         this.unitAnimation.initUI();
         this.registerUnit();
@@ -309,6 +316,29 @@ export class UnitController extends BaseWindow {
         return this._isBusy;
     }
 
+    /** 叠加敌方技能行为锁 */
+    public lockEnemySkillBehavior() {
+        if (this._enemySkillBehaviorLockCount === 0) {
+            this._enemySkillBehaviorPreviousBusyState = this._isBusy;
+        }
+        this._enemySkillBehaviorLockCount += 1;
+        this._isBusy = true;
+    }
+
+    /** 释放一层敌方技能行为锁并返回当前忙碌状态 */
+    public unlockEnemySkillBehavior() {
+        if (this._enemySkillBehaviorLockCount <= 0) {
+            throw new Error(`[UnitController] 敌方技能行为锁计数非法: unit=${this.unitData.name}`);
+        }
+        this._enemySkillBehaviorLockCount -= 1;
+        if (this._enemySkillBehaviorLockCount > 0) {
+            return true;
+        }
+        this._isBusy = this._enemySkillBehaviorPreviousBusyState;
+        this._enemySkillBehaviorPreviousBusyState = false;
+        return this._isBusy;
+    }
+
     /** 获取当前状态 */
     public getCurrentStatus(): UnitStatus {
         return this._status;
@@ -419,6 +449,7 @@ export class UnitController extends BaseWindow {
         this.targetLoock = false;
         this._isBusy = false;
         this._isNormalAttacking = false;
+        this.resetEnemySkillBehaviorLock();
         this.setVisualCulled(false);
         this._status = UnitStatus.IDLE;
     }
@@ -452,6 +483,12 @@ export class UnitController extends BaseWindow {
             const bodyAnchorNode = anchorRootNode.getChildByName('body');
             this._bodyAnchorNode = bodyAnchorNode;
         }
+    }
+
+    /** 重置敌方技能行为锁状态 */
+    private resetEnemySkillBehaviorLock() {
+        this._enemySkillBehaviorLockCount = 0;
+        this._enemySkillBehaviorPreviousBusyState = false;
     }
 
     /** 根据配置获取单位攻击组件 */
