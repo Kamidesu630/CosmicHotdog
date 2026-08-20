@@ -206,7 +206,7 @@ export class HeroController extends BaseWindow {
             this.views['body'],
         );
         this._unitId = runtime.unitId;
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 注册英雄持有的手动技能来源 */

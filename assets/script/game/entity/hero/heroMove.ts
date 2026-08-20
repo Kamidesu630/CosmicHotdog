@@ -275,7 +275,7 @@ export class HeroMove extends BaseWindow {
         }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
         this.tryPickupNearbyAfterPositionUpdated(pickupCheckDeltaTime);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 按移动间隔执行掉落物拾取检测，传送等即时位置更新直接检测 */

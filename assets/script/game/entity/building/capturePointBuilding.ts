@@ -203,7 +203,7 @@ export class CapturePointBuilding extends BaseWindow {
         this._steleNode = steleNode;
         this.initSteleAnimation();
         this._steleNode.getChildByName('img').active = !this._isVisualCulled;
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 设置占点圈与方尖碑视觉节点的离屏裁剪状态 */

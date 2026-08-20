@@ -556,7 +556,7 @@ export class DeathCharge extends BaseEnemySkill {
             this.node.setWorldPosition(worldPosition);
         }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, worldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 读取当前反应时长 */

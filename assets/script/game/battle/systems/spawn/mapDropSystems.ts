@@ -583,7 +583,7 @@ export class MapDropSystems extends BaseWindow {
         if (capturePointIndex >= 0) {
             this.capturePointIndexByNode.set(unitNode, capturePointIndex);
         }
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(unitNode);
 
         if (spawnRuntime.spawnType === 'unit') {
             const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(unitNode);

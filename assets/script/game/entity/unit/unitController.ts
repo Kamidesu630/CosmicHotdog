@@ -213,7 +213,7 @@ export class UnitController extends BaseWindow {
             this.views['body'],
         );
         this._unitId = runtime.unitId;
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     update(dt: number) {

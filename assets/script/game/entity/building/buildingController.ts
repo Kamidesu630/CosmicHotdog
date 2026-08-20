@@ -215,7 +215,7 @@ export class BuildingController extends BaseWindow {
             this.node,
         );
         this._unitId = runtime.unitId;
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
 } 

@@ -480,7 +480,7 @@ export class UnitMove extends BaseWindow {
             }
         }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._worldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 判断本地坐标映射到世界后是否仍在可走区域内 */

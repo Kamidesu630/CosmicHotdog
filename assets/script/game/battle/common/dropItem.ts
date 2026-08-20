@@ -245,7 +245,7 @@ export class DropItem extends BaseWindow {
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
         this.node.setWorldPosition(this._spawnWorldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 播放出生散落动画 */
@@ -309,7 +309,7 @@ export class DropItem extends BaseWindow {
             this._count,
             this,
         );
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 重置运行时状态 */

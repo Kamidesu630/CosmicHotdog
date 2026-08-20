@@ -595,7 +595,7 @@ export class EnemySpawnSystems extends BaseWindow {
     ) {
         const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier);
         enemyObject.setWorldPosition(spawnWorldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
         return enemyObject;
     }
 
@@ -608,7 +608,7 @@ export class EnemySpawnSystems extends BaseWindow {
     ) {
         const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier, overrideData);
         enemyObject.setWorldPosition(spawnWorldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty();
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
         return enemyObject;
     }
 
