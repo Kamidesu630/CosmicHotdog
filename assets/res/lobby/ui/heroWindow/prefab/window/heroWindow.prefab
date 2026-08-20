@@ -1373,7 +1373,7 @@
     "_duration": 0.1,
     "_zoomScale": 0.8,
     "_target": {
-      "__id__": 42
+      "__id__": 41
     },
     "_id": ""
   },
@@ -1903,6 +1903,8 @@
       "__id__": 0
     },
     "fileId": "e0tZb6tgdD+IZ+p3pc+7eJ",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
