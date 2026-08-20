@@ -532,7 +532,7 @@ export class DeathCharge extends BaseEnemySkill {
             effectId: 0,
             name: 'bossDeathChargeDamage',
             effectKey: 'damage',
-            value: this.configDamage,
+            value: this.buildScaledSkillDamage(this.configDamage),
             duration: 0,
         });
     }

@@ -292,7 +292,7 @@ export class Shockwave extends BaseEnemySkill {
             effectId: 0,
             name: 'bossShockwaveDamage',
             effectKey: 'damage',
-            value: this.configDamage,
+            value: this.buildScaledSkillDamage(this.configDamage),
             duration: 0,
         });
     }

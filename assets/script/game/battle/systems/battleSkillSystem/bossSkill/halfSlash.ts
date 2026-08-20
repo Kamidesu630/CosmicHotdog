@@ -326,7 +326,7 @@ export class HalfSlash extends BaseEnemySkill {
             effectId: 0,
             name: 'bossHalfSlashDamage',
             effectKey: 'damage',
-            value: this._configDamage,
+            value: this.buildScaledSkillDamage(this._configDamage),
             duration: 0,
         });
     }

@@ -347,6 +347,13 @@ export abstract class BaseEnemySkill extends BaseWindow {
         }
     }
 
+    /** 按所属怪物的波次基础倍率修正技能伤害 */
+    protected buildScaledSkillDamage(baseDamage: number) {
+        /** 所属怪物的波次基础倍率 */
+        const baseMultiplier = this._unitController.baseMultiplier;
+        return baseDamage * baseMultiplier;
+    }
+
     /** 解析所属控制器 */
     protected resolveUnitController() {
         const unitController = this.node.getComponent(UnitController);

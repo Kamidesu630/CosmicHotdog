@@ -310,7 +310,7 @@ export class DonutBlast extends BaseEnemySkill {
             effectId: 0,
             name: 'bossDonutBlastDamage',
             effectKey: 'damage',
-            value: this.configDamage,
+            value: this.buildScaledSkillDamage(this.configDamage),
             duration: 0,
         });
     }

@@ -472,7 +472,7 @@ export class GroundFire extends BaseEnemySkill {
             effectId: 0,
             name: 'bossGroundFireDamage',
             effectKey: 'damage',
-            value: this.configDamage,
+            value: this.buildScaledSkillDamage(this.configDamage),
             duration: 0,
         });
     }
