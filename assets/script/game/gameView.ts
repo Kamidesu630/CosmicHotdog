@@ -39,6 +39,7 @@ export class GameView extends BaseView {
     private addListener() {
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.startNormalGame, this);
         app.notification.on(AppEventType.GAME_INIT_GAME, this.initHome, this);
+        app.notification.on(AppEventType.GAME_OPEN_BATTLE_PREP_EVENT, this.openBattlePrep, this);
         app.notification.on(AppEventType.GAME_RESTART_EVENT, this.restartGame, this);
         app.notification.on(AppEventType.GAME_OPEN_SETTING_EVENT, this.openSettingWindow, this);
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
@@ -58,6 +59,12 @@ export class GameView extends BaseView {
         }
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
         this.startHomeWindowWarmup();
+    }
+
+    /** 清理当前战斗后进入战斗准备界面 */
+    private async openBattlePrep() {
+        await this.initHome();
+        await app.uiMgr.showUniqueWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
     }
 
     /** 启动主页窗口后台预热 */

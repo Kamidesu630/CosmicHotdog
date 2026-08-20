@@ -27,17 +27,15 @@ export class VictoryWindow extends BaseWindow {
         this.views['rewardList'] = null;
     }
 
-    public initUI(data?: any) {
+    public initUI() {
         super.initUI();
         this.addListener();
-        this.refreshNextLevelButtonState();
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshGoldReward();
     }
 
-    public addListener() {
-        this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.nextLevel);
-        // this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
+    private addListener() {
+        this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
         // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         // this.updateGold();
@@ -59,7 +57,7 @@ export class VictoryWindow extends BaseWindow {
 
     /** 刷新下一关按钮显示状态 */
     private refreshNextLevelButtonState() {
-        this.views['btn_1'].active = this.getPlayableNextMapId() !== null;
+        this.views['btn_2'].active = this.getPlayableNextMapId() !== null;
     }
 
     /** 获取已结算且可进入的下一关编号 */
@@ -95,13 +93,23 @@ export class VictoryWindow extends BaseWindow {
 
     /** 双倍奖励 */
     private doubleReward() {
+        /** 本局已结算的基础金币奖励 */
+        const battleGoldGain = app.combatData.battleGoldGain;
+        /** 双倍后的金币奖励数量 */
+        const doubleBattleGoldGain = battleGoldGain * 2;
+        /** 先关闭按钮，阻止连续点击重复发奖 */
+        this.views['btn_2'].active = false;
+        app.userModel.gold = app.userModel.gold + battleGoldGain;
+        /** 奖励数量文本 */
+        const rewardCountText = this.views['rewardList'].getChildByName('item').getChildByName('count').getComponent(Label);
+        rewardCountText.string = doubleBattleGoldGain.toString();
     }
 
-    /** 点击返回主页 */
+    /** 点击返回战斗准备界面 */
     public onClickHome() {
-        /** 结算窗口挂在全局窗口层，需要先主动关闭，再返回主页 */
+        /** 结算窗口挂在全局窗口层，需要先主动关闭，再完成战斗清理 */
         this.closeSelf();
-        app.notification.emit(AppEventType.GAME_INIT_GAME);
+        app.notification.emit(AppEventType.GAME_OPEN_BATTLE_PREP_EVENT);
     }
 
     /**更新持有金币*/
