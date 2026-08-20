@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Label, Node, Prefab, Tween, UITransform, Vec3, tween } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, Tween, Vec3, tween } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -73,8 +73,8 @@ export class BattleCommon extends BaseWindow {
     /** Boss 战黑幕转场脚本 */
     private _bossBattleTransition: BossBattleTransition = null;
 
-    /** Boss 战警戒线节点列表 */
-    private _bossArenaWarningNodeList: Node[] = [];
+    /** Boss 战场景烟雾节点 */
+    private _bossSmokeNode: Node = null;
 
     /** 靶场 DPS 面板脚本 */
     private _battleDpsPanel: BattleDpsPanel = null;
@@ -551,7 +551,7 @@ export class BattleCommon extends BaseWindow {
 
     /** 播放 Boss 战转场 */
     public async playBossBattleTransition(bossNode: Node) {
-        await this.showBossArenaWarning();
+        await this.showBossArenaSmoke();
         await this._bossBattleTransition.playTransition(bossNode);
         /** 转场结束后再显示 Boss 顶部血条 */
         const bossRuntime = app.combatData.unitRegistrySystem.getUnitByNode(bossNode);
@@ -565,7 +565,7 @@ export class BattleCommon extends BaseWindow {
 
     /** 播放普通怪靶场转场，并在黑幕内准备靶场内容 */
     public async playEnemyTargetRangeTransition(prepareTargetRange: () => Promise<void>) {
-        await this.showBossArenaWarning();
+        this.clearBossArenaSmoke();
         await this._bossBattleTransition.playTargetRangeTransition(
             app.combatData.bossSpawnWorldPosition,
             prepareTargetRange,
@@ -609,47 +609,27 @@ export class BattleCommon extends BaseWindow {
         this._battleDpsPanel.recordSkillDamage(skillId, damage);
     }
 
-    /** 显示 Boss 战警戒线 */
-    private async showBossArenaWarning() {
-        this.clearBossArenaWarning();
-        const bossArenaWorldPointList = app.combatData.bossArenaWorldPointList;
-        if (bossArenaWorldPointList.length !== 4) {
-            throw new Error(`[BattleCommon] Boss 战区域点数量非法，预期 4 个，实际 ${bossArenaWorldPointList.length} 个`);
-        }
-
-        await app.loadResMgr.loadBundle('battleCommon');
-        const warningPrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/common/waring', Prefab, 'battleCommon');
-        for (let i = 0; i < bossArenaWorldPointList.length; i++) {
-            const startPoint = bossArenaWorldPointList[i];
-            const endPoint = bossArenaWorldPointList[(i + 1) % bossArenaWorldPointList.length];
-            const warningNode = instantiate(warningPrefab);
-            app.combatData.worldRoot.mapRoot.addChild(warningNode);
-            warningNode.setWorldPosition(startPoint);
-
-            const lineNode = warningNode.getChildByName('line');
-            if (lineNode === null) {
-                throw new Error('[BattleCommon] Boss 战警戒线预制体缺少 line 节点');
-            }
-            const lineTransform = lineNode.getComponent(UITransform);
-            if (lineTransform === null) {
-                throw new Error('[BattleCommon] Boss 战警戒线 line 节点缺少 UITransform');
-            }
-
-            const deltaX = endPoint.x - startPoint.x;
-            const deltaY = endPoint.y - startPoint.y;
-            const lineLength = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-            const lineAngle = Math.atan2(deltaY, deltaX) * 180 / Math.PI - 90;
-            lineNode.setRotationFromEuler(0, 0, lineAngle);
-            lineTransform.height = lineLength;
-            this._bossArenaWarningNodeList.push(warningNode);
-        }
+    /** 显示 Boss 战场景烟雾 */
+    private async showBossArenaSmoke() {
+        this.clearBossArenaSmoke();
+        /** 当前地图配置表 */
+        const mapTable = app.dataConfig.getTable<Record<string, { bundle: string }>>('mapData');
+        /** 当前地图配置 */
+        const mapRow = mapTable[String(app.combatData.mapId)];
+        /** Boss 战场景烟雾预制体 */
+        const bossSmokePrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/bossSmoke', Prefab, mapRow.bundle);
+        /** Boss 战场景烟雾实例节点 */
+        const bossSmokeNode = instantiate(bossSmokePrefab);
+        app.combatData.worldRoot.uiRoot.addChild(bossSmokeNode);
+        bossSmokeNode.setPosition(0, 0, 0);
+        this._bossSmokeNode = bossSmokeNode;
     }
 
-    /** 清理 Boss 战警戒线 */
-    private clearBossArenaWarning() {
-        for (let i = 0; i < this._bossArenaWarningNodeList.length; i++) {
-            this._bossArenaWarningNodeList[i].destroy();
+    /** 清理 Boss 战场景烟雾 */
+    public clearBossArenaSmoke() {
+        if (this._bossSmokeNode !== null) {
+            this._bossSmokeNode.destroy();
+            this._bossSmokeNode = null;
         }
-        this._bossArenaWarningNodeList.length = 0;
     }
 }

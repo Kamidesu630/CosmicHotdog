@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "f5ef7bea-25fe-45dc-9b41-6cc49c5cd9c5",
+  "uuid": "24fd8c0b-6bdb-43c7-ada0-f8d47bc03017",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "waring"
+    "syncNodeName": "bossSmoke"
   }
 }

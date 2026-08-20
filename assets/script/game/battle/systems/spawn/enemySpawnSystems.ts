@@ -716,6 +716,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
+        app.combatData.commonBattleHUD.clearBossArenaSmoke();
+        app.combatData.isBossArenaActive = false;
     }
 
     /** GM 强制进入 Boss 战 */

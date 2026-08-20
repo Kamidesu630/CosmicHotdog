@@ -219,6 +219,8 @@
       "__id__": 0
     },
     "fileId": "96oJaTdOJM/Kjeb4g9LOQF",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -353,6 +355,8 @@
       "__id__": 0
     },
     "fileId": "26WuOai9ZFmL/G+zhD+FrW",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -754,7 +758,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 681.402,
+      "x": 590,
       "y": 0,
       "z": 0
     },
@@ -835,23 +839,23 @@
     "_points": [
       {
         "__type__": "cc.Vec2",
-        "x": -620.8,
-        "y": -873.1
+        "x": -500,
+        "y": -500
       },
       {
         "__type__": "cc.Vec2",
-        "x": -583.6,
-        "y": 607
+        "x": -500,
+        "y": 500
       },
       {
         "__type__": "cc.Vec2",
-        "x": 305.2,
-        "y": 662.2
+        "x": 500,
+        "y": 500
       },
       {
         "__type__": "cc.Vec2",
-        "x": 519.7,
-        "y": -875.4
+        "x": 500,
+        "y": -500
       }
     ],
     "_id": ""
@@ -2783,6 +2787,7 @@
       "__id__": 0
     },
     "fileId": "7c7mcJNcJJ+JDYqcJfbjrb",
-    "instance": null
+    "instance": null,
+    "targetOverrides": null
   }
 ]
