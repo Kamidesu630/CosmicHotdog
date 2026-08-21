@@ -141,9 +141,12 @@ export class PassiveSkillButton extends BaseWindow {
         /** 技能图标资源路径 */
         const iconPath = readSkillIconPath(skillPreview);
 
+        /** 开启进度条时使用进度条专用图标，避免与填充层纹理重复 */
+        const displayIconPath = this._isProgressEnabled ? iconPath + '_bar' : iconPath;
+
         /** 技能图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            iconPath + '/spriteFrame',
+            displayIconPath + '/spriteFrame',
             SpriteFrame,
             bundleName,
         );
@@ -163,7 +166,7 @@ export class PassiveSkillButton extends BaseWindow {
 
         /** 被动技能进度条图片资源 */
         const progressSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            iconPath + '_bar/spriteFrame',
+            iconPath + '/spriteFrame',
             SpriteFrame,
             bundleName,
         );
