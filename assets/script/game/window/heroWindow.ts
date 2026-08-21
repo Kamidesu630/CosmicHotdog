@@ -279,7 +279,9 @@ export class HeroWindow extends BaseWindow {
             this._heroHeadContentNode.addChild(heroHeadNode);
             this._heroHeadNodeMap.set(heroRuntime.heroId, heroHeadNode);
             this.bindClickEvent(heroHeadNode, () => {
-                this.selectHero(heroRuntime.heroId);
+                if (this._selectedHeroId !== heroRuntime.heroId) {
+                    this.selectHero(heroRuntime.heroId);
+                }
             });
             loadTaskList.push(this.loadHeroHeadSprite(heroHeadNode, heroRuntime, refreshVersion));
         }
