@@ -6,6 +6,12 @@ import { HeroRuntime } from '../../cfg/heroRuntimeData';
 
 const { ccclass } = _decorator;
 
+/** 姜世梅被动技能编号 */
+const HERO_1_PASSIVE_SKILL_ID = 103;
+
+/** 霍燃燃被动技能编号 */
+const HERO_2_PASSIVE_SKILL_ID = 106;
+
 /** 技能原始配置 */
 interface SkillDataRow {
     /** 技能名称 */
@@ -45,9 +51,6 @@ export class HeroWindow extends BaseWindow {
     /** 角色说明文本 */
     private _descLabel: Label = null;
 
-    /** 技能预览列表容器 */
-    private _skillLayoutNode: Node = null;
-
     /** 出战按钮根节点 */
     private _actionButtonNode: Node = null;
 
@@ -63,8 +66,11 @@ export class HeroWindow extends BaseWindow {
     /** 头像项预制体 */
     private _heroHeadPrefab: Prefab = null;
 
-    /** 技能项预制体 */
-    private _skillPrefab: Prefab = null;
+    /** 被动技能展示节点 */
+    private _passiveSkillNode: Node = null;
+
+    /** 常规技能展示节点列表 */
+    private _normalSkillNodeList: Node[] = [];
 
     /** 英雄头像项索引 */
     private _heroHeadNodeMap: Map<number, Node> = new Map();
@@ -97,7 +103,9 @@ export class HeroWindow extends BaseWindow {
         this.views['heal'] = null;
         this.views['attack'] = null;
         this.views['desc'] = null;
-        this.views['skillLayout'] = null;
+        this.views['skill_1'] = null;
+        this.views['skill_2'] = null;
+        this.views['skill_3'] = null;
         this.views['appearance'] = null;
     }
 
@@ -119,7 +127,8 @@ export class HeroWindow extends BaseWindow {
         this._attackBarSprite = this.views['attack'].getChildByName('bar').getComponent(Sprite);
         this._attackValueLabel = this.views['attack'].getChildByName('barNum').getComponent(Label);
         this._descLabel = this.views['desc'].getComponent(Label);
-        this._skillLayoutNode = this.views['skillLayout'];
+        this._passiveSkillNode = this.views['skill_1'];
+        this._normalSkillNodeList = [this.views['skill_2'], this.views['skill_3']];
         this._actionButtonNode = this.views['appearance'];
         this._normalButtonNode = this._actionButtonNode.getChildByName('normal');
         this._normalButtonLabel = this._normalButtonNode.getChildByName('img').getChildByName('txt').getComponent(Label);
@@ -139,16 +148,13 @@ export class HeroWindow extends BaseWindow {
         const refreshVersion = ++this._heroHeadRefreshVersion;
         await app.heroRuntimeData.ensureInitialized();
 
-        const prefabList = await Promise.all([
-            app.loadResMgr.loadAsset<Prefab>('prefab/heroHead', Prefab, 'common'),
-            app.loadResMgr.loadAsset<Prefab>('prefab/skill', Prefab, 'heroWindow'),
-        ]);
+        /** 头像项预制体 */
+        const heroHeadPrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/heroHead', Prefab, 'common');
         if (!this.isHeroHeadRefreshValid(refreshVersion)) {
             return;
         }
 
-        this._heroHeadPrefab = prefabList[0];
-        this._skillPrefab = prefabList[1];
+        this._heroHeadPrefab = heroHeadPrefab;
         /** 当前出战英雄编号 */
         const currentHeroId = app.userModel.useHeroId;
         this._selectedHeroId = currentHeroId;
@@ -300,23 +306,57 @@ export class HeroWindow extends BaseWindow {
 
     /** 刷新技能预览列表 */
     private async refreshSkillList(heroRuntime: HeroRuntime, refreshVersion: number) {
-        this._skillLayoutNode.destroyAllChildren();
         /** 技能原始配置表 */
         const skillDataTable = app.dataConfig.getTable<Record<string, SkillDataRow>>('skillData');
-        /** 技能图标加载任务列表 */
-        const loadTaskList: Promise<void>[] = [];
+        /** 英雄被动技能编号 */
+        let passiveSkillId = 0;
+        /** 常规技能编号列表 */
+        const normalSkillIdList: number[] = [];
         for (let i = 0; i < heroRuntime.useSkillList.length; i++) {
             /** 当前技能编号 */
             const skillId = heroRuntime.useSkillList[i];
+            if (this.isHeroPassiveSkill(skillId)) {
+                passiveSkillId = skillId;
+                continue;
+            }
+            normalSkillIdList.push(skillId);
+        }
+        if (passiveSkillId === 0) {
+            throw new Error(`[HeroWindow] 英雄缺少固定被动技能: heroId=${heroRuntime.heroId}`);
+        }
+        if (normalSkillIdList.length > this._normalSkillNodeList.length) {
+            throw new Error(`[HeroWindow] 英雄常规技能数量超过固定技能槽: heroId=${heroRuntime.heroId}, skillCount=${normalSkillIdList.length}`);
+        }
+
+        /** 技能图标加载任务列表 */
+        const loadTaskList: Promise<void>[] = [];
+        /** 被动技能配置 */
+        const passiveSkillData = skillDataTable[String(passiveSkillId)];
+        this._passiveSkillNode.active = true;
+        this._passiveSkillNode.getChildByName('txt').getComponent(Label).string = passiveSkillData.name;
+        loadTaskList.push(this.loadSkillIcon(this._passiveSkillNode, passiveSkillData, refreshVersion));
+
+        for (let i = 0; i < this._normalSkillNodeList.length; i++) {
+            /** 当前常规技能展示节点 */
+            const skillNode = this._normalSkillNodeList[i];
+            /** 当前常规技能编号 */
+            const skillId = normalSkillIdList[i];
+            if (skillId === undefined) {
+                skillNode.active = false;
+                continue;
+            }
             /** 当前技能配置 */
             const skillData = skillDataTable[String(skillId)];
-            /** 当前技能预览节点 */
-            const skillNode = instantiate(this._skillPrefab);
-            this._skillLayoutNode.addChild(skillNode);
+            skillNode.active = true;
             skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
             loadTaskList.push(this.loadSkillIcon(skillNode, skillData, refreshVersion));
         }
         await Promise.all(loadTaskList);
+    }
+
+    /** 判断技能是否为当前英雄被动技能 */
+    private isHeroPassiveSkill(skillId: number) {
+        return skillId === HERO_1_PASSIVE_SKILL_ID || skillId === HERO_2_PASSIVE_SKILL_ID;
     }
 
     /** 加载单个技能图标 */

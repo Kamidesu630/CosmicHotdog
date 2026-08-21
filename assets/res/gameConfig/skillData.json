@@ -8,7 +8,7 @@
     "defaultCooldown": false
   },
   "102": {
-    "name": "aoe爆炸攻击",
+    "name": "水流弹",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/explodeProjectile/prefab/explodeProjectile",
     "iconBundle": "common",
@@ -24,7 +24,7 @@
     "defaultCooldown": false
   },
   "104": {
-    "name": "扇形弹幕",
+    "name": "符文爆发",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/shotgunBurst/prefab/shotgunBurst",
     "iconBundle": "common",
