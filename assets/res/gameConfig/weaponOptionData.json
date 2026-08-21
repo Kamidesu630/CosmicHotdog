@@ -1,6 +1,6 @@
 {
   "1001": {
-    "name": "UWVU魔爆炮",
+    "name": "咒灵力",
     "entryKey": "weapon_skill_1",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_4",
@@ -23,7 +23,7 @@
     "defaultUnlocked": true
   },
   "1002": {
-    "name": "斯塔提克之剑",
+    "name": "五雷法",
     "entryKey": "weapon_skill_2",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_3",
@@ -46,7 +46,7 @@
     "defaultUnlocked": false
   },
   "1003": {
-    "name": "都市最终列车",
+    "name": "灵车漂移",
     "entryKey": "weapon_skill_3",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_2",
@@ -69,7 +69,7 @@
     "defaultUnlocked": false
   },
   "1004": {
-    "name": "兔兔机关枪",
+    "name": "疾风刺",
     "entryKey": "weapon_skill_4",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_6",
@@ -92,7 +92,7 @@
     "defaultUnlocked": true
   },
   "1005": {
-    "name": "旋风切割器",
+    "name": "辟邪剑",
     "entryKey": "weapon_skill_5",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_5",
@@ -184,7 +184,7 @@
     "defaultUnlocked": true
   },
   "1009": {
-    "name": "回旋镖",
+    "name": "回旋刃",
     "entryKey": "weapon_skill_9",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_9",
@@ -207,7 +207,7 @@
     "defaultUnlocked": false
   },
   "1010": {
-    "name": "跟你爆了",
+    "name": "跟你爆了！",
     "entryKey": "weapon_skill_10",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_10",
@@ -230,7 +230,7 @@
     "defaultUnlocked": true
   },
   "1011": {
-    "name": "霰弹穿透",
+    "name": "炎炎焰",
     "entryKey": "weapon_skill_11",
     "bundle": "common",
     "icon": "icon/icon_common_weapon_11",
