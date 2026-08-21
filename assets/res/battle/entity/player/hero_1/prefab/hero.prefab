@@ -588,12 +588,12 @@
     "_offset": {
       "__type__": "cc.Vec2",
       "x": -2.3,
-      "y": 49.8
+      "y": 21
     },
     "_size": {
       "__type__": "cc.Size",
       "width": 40.6,
-      "height": 88.2
+      "height": 30.6
     },
     "_id": ""
   },
