@@ -457,10 +457,14 @@ export abstract class BaseSkillConfig extends BaseWindow {
     /** 按等级读取公共数组数值 */
     protected readLevelNumberConfigValue(levelValue: number[], skillLevel: number, fieldName: string) {
         const safeSkillLevel = skillLevel | 0;
-        const levelIndex = safeSkillLevel - 1;
-        if (levelIndex < 0 || levelIndex >= levelValue.length) {
+        if (safeSkillLevel <= 0) {
             throw new Error(`[BaseSkillConfig] 技能等级超出配置范围: field=${fieldName}, skillLevel=${skillLevel}`);
         }
+        if (levelValue.length <= 0) {
+            throw new Error(`[BaseSkillConfig] 技能配置数组不能为空: field=${fieldName}, skillLevel=${skillLevel}`);
+        }
+        /** 等级超过配置数组长度时，复用最后一级数值。 */
+        const levelIndex = Math.min(safeSkillLevel - 1, levelValue.length - 1);
         const value = Number(levelValue[levelIndex]);
         if (!Number.isFinite(value)) {
             throw new Error(`[BaseSkillConfig] 技能配置字段不是数字: field=${fieldName}, skillLevel=${skillLevel}, value=${levelValue[levelIndex]}`);
