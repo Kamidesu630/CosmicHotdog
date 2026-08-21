@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
+import { _decorator, Color, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -10,7 +10,19 @@ interface MapDataRow {
     name: string;
     /** 地图稳定键 */
     mapKey: string;
+    /** 刷怪波次配置表名称 */
+    spawnWave: string;
 }
+
+interface SpawnWaveDataRow {
+    /** 是否为 Boss 波次 */
+    bossWave?: boolean;
+}
+
+/** 常规关卡格子颜色 */
+const NORMAL_LEVEL_GRID_COLOR = new Color(46, 106, 120, 255);
+/** Boss 关卡格子颜色 */
+const BOSS_LEVEL_GRID_COLOR = new Color(255, 255, 255, 255);
 
 @ccclass('battlePrepWindow')
 export class BattlePrepWindow extends BaseWindow {
@@ -26,6 +38,15 @@ export class BattlePrepWindow extends BaseWindow {
     /** 当前选中的难度节点 */
     private _selectedLevelNode: Node = null;
 
+    /** Boss 关卡警示图片帧 */
+    private _bossGridSpriteFrame: SpriteFrame = null;
+
+    /** 常规关卡白色图片帧 */
+    private _normalGridSpriteFrame: SpriteFrame = null;
+
+    /** 等待应用警示图片的 Boss 关卡格子列表 */
+    private _bossLevelGridSpriteList: Sprite[] = [];
+
     constructor() {
         super();
         this.views['btnReady'] = null;
@@ -37,17 +58,18 @@ export class BattlePrepWindow extends BaseWindow {
     }
 
     public initUI(data?: any) {
-        super.initUI();
-        this.initLevelList();
+        super.initUI(data);
         this.addListener();
-        this.updateHeroHeadIcon();
     }
 
-    public addListener() {
+    private addListener() {
         this.bindClickEvent(this.views["btnBack"],this.onClickHome);
         this.bindClickEvent(this.views["btnReady"],this.startGame);
         this.bindClickEvent(this.views['change'], this.onClickChange);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.updateHeroHeadIcon, this);
+        this.initLevelList();
+        this.loadBossGridSpriteFrame();
+        this.updateHeroHeadIcon();
     }
 
     /** 初始化难度列表 */
@@ -59,6 +81,8 @@ export class BattlePrepWindow extends BaseWindow {
             .getChildByName('content');
         /** 难度节点模板 */
         const levelTemplateNode = contentNode.getChildByName('level');
+        /** 常规关卡格子图片帧 */
+        const normalGridSpriteFrame = levelTemplateNode.getChildByName('grid').getComponent(Sprite).spriteFrame;
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
         /** 当前地图配置 */
@@ -83,6 +107,7 @@ export class BattlePrepWindow extends BaseWindow {
         }
 
         levelTemplateNode.active = false;
+        this._normalGridSpriteFrame = normalGridSpriteFrame;
         this._selectedMapId = unlockedMapIdList[unlockedMapIdList.length - 1];
 
         for (let i = 0; i < mapIdList.length; i++) {
@@ -94,12 +119,15 @@ export class BattlePrepWindow extends BaseWindow {
             const levelNode = instantiate(levelTemplateNode);
             /** 难度文本组件 */
             const levelLabel = levelNode.getChildByName('txt').getComponent(Label);
+            /** 关卡格子图片组件 */
+            const levelGridSprite = levelNode.getChildByName('grid').getComponent(Sprite);
             /** 是否锁定当前难度 */
             const isLocked = mapId > app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
 
             levelNode.active = true;
             levelLabel.string = String(mapId);
             levelNode.getChildByName('lock').active = isLocked;
+            this.refreshLevelGridStyle(levelGridSprite, mapData);
             contentNode.addChild(levelNode);
             if (!isLocked) {
                 this.bindClickEvent(levelNode, () => {
@@ -113,6 +141,55 @@ export class BattlePrepWindow extends BaseWindow {
         }
 
         this.scrollSelectedLevelToCenter(contentNode);
+    }
+
+    /** 加载 Boss 关卡警示图片并刷新已生成格子 */
+    private async loadBossGridSpriteFrame() {
+        /** Boss 关卡警示图片 */
+        const bossGridSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            'img_2/img_battlePrep_waringTips/spriteFrame',
+            SpriteFrame,
+            'battlePrepWindow',
+        );
+        if (!this.isValid) {
+            return;
+        }
+        this._bossGridSpriteFrame = bossGridSpriteFrame;
+        for (let i = 0; i < this._bossLevelGridSpriteList.length; i++) {
+            const levelGridSprite = this._bossLevelGridSpriteList[i];
+            levelGridSprite.spriteFrame = this._bossGridSpriteFrame;
+            levelGridSprite.color = BOSS_LEVEL_GRID_COLOR;
+        }
+    }
+
+    /** 刷新关卡格子的 Boss 提示样式 */
+    private refreshLevelGridStyle(levelGridSprite: Sprite, mapData: MapDataRow) {
+        if (!this.hasBossWave(mapData)) {
+            levelGridSprite.spriteFrame = this._normalGridSpriteFrame;
+            levelGridSprite.color = NORMAL_LEVEL_GRID_COLOR;
+            return;
+        }
+        this._bossLevelGridSpriteList.push(levelGridSprite);
+        if (this._bossGridSpriteFrame !== null) {
+            levelGridSprite.spriteFrame = this._bossGridSpriteFrame;
+            levelGridSprite.color = BOSS_LEVEL_GRID_COLOR;
+        }
+    }
+
+    /** 判断地图配置是否包含 Boss 波次 */
+    private hasBossWave(mapData: MapDataRow) {
+        /** 当前地图波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveDataRow>>(mapData.spawnWave);
+        /** 波次配置键列表 */
+        const waveKeyList = Object.keys(spawnWaveTable);
+        for (let i = 0; i < waveKeyList.length; i++) {
+            /** 当前波次配置 */
+            const waveData = spawnWaveTable[waveKeyList[i]];
+            if (waveData.bossWave === true) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 将默认选中关卡滚动至可视区域中心 */

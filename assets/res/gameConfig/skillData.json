@@ -8,7 +8,7 @@
     "defaultCooldown": false
   },
   "102": {
-    "name": "水流弹",
+    "name": "惊涛骇浪",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/explodeProjectile/prefab/explodeProjectile",
     "iconBundle": "common",
@@ -24,7 +24,7 @@
     "defaultCooldown": false
   },
   "104": {
-    "name": "符文爆发",
+    "name": "灵符爆发",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/shotgunBurst/prefab/shotgunBurst",
     "iconBundle": "common",
@@ -40,7 +40,7 @@
     "defaultCooldown": false
   },
   "106": {
-    "name": "额外弹药",
+    "name": "双生火焰",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/extraAmmo/prefab/extraAmmo",
     "iconBundle": "common",
@@ -56,32 +56,32 @@
     "defaultCooldown": true
   },
   "1001": {
-    "name": "UWVU魔爆炮",
+    "name": "咒灵力",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/rocketStorm"
   },
   "1002": {
-    "name": "斯塔提克之剑",
+    "name": "五雷法",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/chainLightning"
   },
   "1003": {
-    "name": "都市最终列车",
+    "name": "灵车漂移",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/trainCharge/prefab/trainCharge"
   },
   "1004": {
-    "name": "兔兔机关枪",
+    "name": "穿风刺",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/rabbitGun"
   },
   "1005": {
-    "name": "旋风切割器",
+    "name": "辟邪剑",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitSword/prefab/orbitSword"
   },
   "1006": {
-    "name": "符文打击",
+    "name": "符箓",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/runeStrike"
   },
@@ -96,42 +96,42 @@
     "skillPath": "heroSkill/weapon/iceArmor/prefab/iceArmor"
   },
   "1009": {
-    "name": "回旋镖",
+    "name": "血滴子",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/boomerang"
   },
   "1010": {
-    "name": "跟你爆了",
+    "name": "跟你爆了！",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/orbitalCannon"
   },
   "1011": {
-    "name": "霰弹穿透",
+    "name": "炎炎焰",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/shotgunPierce/prefab/shotgunPierce"
   },
   "10001": {
-    "name": "追踪魔爆炮",
+    "name": "超级咒术娃",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/rocketStorm_adv"
   },
   "10002": {
-    "name": "雷霆之力",
+    "name": "奔雷决",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/chainLightning_adv"
   },
   "10004": {
-    "name": "兔兔加特林",
+    "name": "狂暴扎",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/rabbitGun_adv"
   },
   "10005": {
-    "name": "永久切割器",
+    "name": "黄金回旋",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitSword/prefab/orbitSword_adv"
   },
   "10006": {
-    "name": "符文穿透",
+    "name": "通天箓",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/runeStrike_adv"
   },
@@ -141,12 +141,12 @@
     "skillPath": "heroSkill/weapon/iceArmor/prefab/iceArmor_adv"
   },
   "10009": {
-    "name": "回旋爆弹",
+    "name": "子母回旋刃",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/boomerang_adv"
   },
   "10010": {
-    "name": "跟你拼了",
+    "name": "超级大爆",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/orbitalCannon_adv"
   }

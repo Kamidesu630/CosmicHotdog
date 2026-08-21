@@ -1,6 +1,6 @@
 {
   "10001": {
-    "name": "追踪魔爆炮",
+    "name": "超级咒术娃",
     "sourceWeaponId": 1001,
     "requiredOptionIds": [
       108,
@@ -19,7 +19,7 @@
     "skillId": 10001
   },
   "10002": {
-    "name": "雷霆之力",
+    "name": "奔雷决",
     "sourceWeaponId": 1002,
     "requiredOptionIds": [
       108,
@@ -38,7 +38,7 @@
     "skillId": 10002
   },
   "10004": {
-    "name": "兔兔加特林",
+    "name": "狂暴扎",
     "sourceWeaponId": 1004,
     "requiredOptionIds": [
       107,
@@ -56,7 +56,7 @@
     "skillId": 10004
   },
   "10005": {
-    "name": "永久切割器",
+    "name": "黄金回旋",
     "sourceWeaponId": 1005,
     "requiredOptionIds": [
       108,
@@ -76,7 +76,7 @@
     "skillId": 10005
   },
   "10006": {
-    "name": "符文穿透",
+    "name": "通天箓",
     "sourceWeaponId": 1006,
     "requiredOptionIds": [
       108
@@ -110,7 +110,7 @@
     "skillId": 10008
   },
   "10009": {
-    "name": "回旋爆弹",
+    "name": "子母回旋刃",
     "sourceWeaponId": 1009,
     "requiredOptionIds": [
       108,
@@ -129,7 +129,7 @@
     "skillId": 10009
   },
   "10010": {
-    "name": "跟你拼了",
+    "name": "超级大爆",
     "sourceWeaponId": 1010,
     "requiredOptionIds": [
       110
