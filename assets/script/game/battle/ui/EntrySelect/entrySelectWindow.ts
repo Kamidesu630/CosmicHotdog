@@ -395,7 +395,7 @@ export class EntrySelectWindow extends BaseWindow {
         await card.initializeStatsEntry(statsEntryCandidate, () => {
             this.selectStatsEntryCandidate(candidateIndex);
         });
-        card.node.active = true;
+        card.playEnterAnimation();
     }
 
     /** 动态加载武器词条 */
@@ -407,7 +407,7 @@ export class EntrySelectWindow extends BaseWindow {
         await card.initializeWeaponEntry(weaponEntryCandidate, () => {
             this.selectWeaponEntryCandidate(candidateIndex);
         });
-        card.node.active = true;
+        card.playEnterAnimation();
     }
 
     /** 动态加载混合词条 */
@@ -424,7 +424,7 @@ export class EntrySelectWindow extends BaseWindow {
             await card.initializeStatsEntry(statsEntryCandidate, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            card.node.active = true;
+            card.playEnterAnimation();
             return;
         }
 
@@ -442,7 +442,7 @@ export class EntrySelectWindow extends BaseWindow {
             await card.initializeWeaponEntry(weaponEntryCandidate, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            card.node.active = true;
+            card.playEnterAnimation();
             return;
         }
 
@@ -465,7 +465,7 @@ export class EntrySelectWindow extends BaseWindow {
         await card.initializeColorAffix(colorAffixRuntime, () => {
             this.selectMixedEntryCandidate(candidateIndex);
         });
-        card.node.active = true;
+        card.playEnterAnimation();
     }
 
     /** 获取静态英雄属性脚本 */

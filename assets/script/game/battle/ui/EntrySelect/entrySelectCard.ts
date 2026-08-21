@@ -30,7 +30,7 @@ export class EntrySelectCard extends BaseWindow {
         this.views['txt'] = null;
         this.views['txt_1'] = null;
         this.views['txt_2'] = null;
-        this.views['sart'] = null;
+        this.views['star'] = null;
     }
 
     /** 初始化卡牌基础视图和一次性点击事件 */
@@ -46,12 +46,13 @@ export class EntrySelectCard extends BaseWindow {
         this._isClickEventBound = true;
 
         this._animation = this.node.getComponent(Animation);
-        this.playEnterAnimation();
     }
 
-    /** 播放入场动画 */
+    /** 显示并播放入场动画 */
     public playEnterAnimation() {
-        this._animation.play();
+        this.node.active = true;
+        this._animation.play('entrySelectStatsIn');
+        this._animation.getState(this._animation.defaultClip.name).sample();
     }
 
     /** 初始化属性词条卡牌 */
@@ -182,12 +183,14 @@ export class EntrySelectCard extends BaseWindow {
             throw new Error(`[EntrySelectCard] 卡牌点击回调不存在: node=${this.node.name}`);
         }
         this._clickHandler();
+        this._animation.play('entrySelectStatsClick')
         app.audioMgr.playClickClip();
     }
 
     /**发射粒子特效*/
-    private fireStar() {
-        const effect = this.views['sart'].getComponent(ParticleSystem2D);
+    private fireStat() {
+        const effect = this.views['star'].getComponent(ParticleSystem2D);
+        this.views['star'].active = true;
         effect.resetSystem();
     }
 }

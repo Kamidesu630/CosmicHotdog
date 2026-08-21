@@ -25,17 +25,17 @@
     "_active": false,
     "_components": [
       {
-        "__id__": 125
-      },
-      {
-        "__id__": 127
-      },
-      {
         "__id__": 129
+      },
+      {
+        "__id__": 131
+      },
+      {
+        "__id__": 133
       }
     ],
     "_prefab": {
-      "__id__": 131
+      "__id__": 135
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -88,11 +88,11 @@
     "_active": true,
     "_components": [
       {
-        "__id__": 122
+        "__id__": 126
       }
     ],
     "_prefab": {
-      "__id__": 124
+      "__id__": 128
     },
     "_lpos": {
       "__type__": "cc.Vec3",
@@ -1669,7 +1669,10 @@
         "__id__": 120
       },
       {
-        "__id__": 121
+        "__id__": 122
+      },
+      {
+        "__id__": 124
       }
     ],
     "removedComponents": []
@@ -1682,7 +1685,7 @@
     "propertyPath": [
       "_name"
     ],
-    "value": "sart"
+    "value": "star"
   },
   {
     "__type__": "cc.TargetInfo",
@@ -1789,7 +1792,7 @@
       "r": 255,
       "g": 255,
       "b": 255,
-      "a": 0
+      "a": 255
     }
   },
   {
@@ -1841,7 +1844,7 @@
     "propertyPath": [
       "life"
     ],
-    "value": 0.65
+    "value": 0.4
   },
   {
     "__type__": "cc.TargetInfo",
@@ -1905,7 +1908,7 @@
     "propertyPath": [
       "endSize"
     ],
-    "value": 40
+    "value": 60
   },
   {
     "__type__": "cc.TargetInfo",
@@ -1921,7 +1924,7 @@
     "propertyPath": [
       "endSizeVar"
     ],
-    "value": 30
+    "value": 50
   },
   {
     "__type__": "cc.TargetInfo",
@@ -2069,7 +2072,7 @@
     "propertyPath": [
       "startRadius"
     ],
-    "value": 5
+    "value": 50
   },
   {
     "__type__": "cc.TargetInfo",
@@ -2085,7 +2088,7 @@
     "propertyPath": [
       "endRadius"
     ],
-    "value": 250
+    "value": 300
   },
   {
     "__type__": "cc.TargetInfo",
@@ -2133,6 +2136,22 @@
     "propertyPath": [
       "_preview"
     ],
+    "value": true
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "3fBXOqbKJHR5Z4LvPQE9wF"
+    ]
+  },
+  {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 121
+    },
+    "propertyPath": [
+      "playOnLoad"
+    ],
     "value": false
   },
   {
@@ -2144,22 +2163,40 @@
   {
     "__type__": "CCPropertyOverrideInfo",
     "targetInfo": {
-      "__id__": 119
-    },
-    "propertyPath": [
-      "playOnLoad"
-    ],
-    "value": false
-  },
-  {
-    "__type__": "CCPropertyOverrideInfo",
-    "targetInfo": {
-      "__id__": 73
+      "__id__": 123
     },
     "propertyPath": [
       "_active"
     ],
-    "value": false
+    "value": true
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "9f61Hn/WpDdIkVFjD0qwZ9"
+    ]
+  },
+  {
+    "__type__": "CCPropertyOverrideInfo",
+    "targetInfo": {
+      "__id__": 125
+    },
+    "propertyPath": [
+      "_endColorVar"
+    ],
+    "value": {
+      "__type__": "cc.Color",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 0
+    }
+  },
+  {
+    "__type__": "cc.TargetInfo",
+    "localID": [
+      "3fBXOqbKJHR5Z4LvPQE9wF"
+    ]
   },
   {
     "__type__": "cc.UITransform",
@@ -2171,7 +2208,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 123
+      "__id__": 127
     },
     "_contentSize": {
       "__type__": "cc.Size",
@@ -2212,7 +2249,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 126
+      "__id__": 130
     },
     "_contentSize": {
       "__type__": "cc.Size",
@@ -2240,7 +2277,7 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 128
+      "__id__": 132
     },
     "clickEvents": [],
     "_interactable": true,
@@ -2298,12 +2335,16 @@
     },
     "_enabled": true,
     "__prefab": {
-      "__id__": 130
+      "__id__": 134
     },
     "playOnLoad": false,
     "_clips": [
       {
         "__uuid__": "280b9840-4a10-460e-9515-af4e314107bf",
+        "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "8b096953-2663-4447-9a6c-c5beead55c5d",
         "__expectedType__": "cc.AnimationClip"
       }
     ],
