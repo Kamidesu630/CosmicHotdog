@@ -2,12 +2,12 @@
   "ver": "1.1.50",
   "importer": "prefab",
   "imported": true,
-  "uuid": "93be1450-0bb0-4011-98ff-a29db0cd8054",
+  "uuid": "0e1e8214-e56a-4d83-a9bf-df2ea1bdf2cf",
   "files": [
     ".json"
   ],
   "subMetas": {},
   "userData": {
-    "syncNodeName": "skill"
+    "syncNodeName": "tips"
   }
 }

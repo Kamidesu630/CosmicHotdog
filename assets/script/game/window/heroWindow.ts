@@ -370,7 +370,7 @@ export class HeroWindow extends BaseWindow {
         if (!this.isDetailRefreshValid(refreshVersion) || !isValid(skillNode, true)) {
             return;
         }
-        skillNode.getChildByName('icon').getComponent(Sprite).spriteFrame = skillIconSpriteFrame;
+        skillNode.getChildByName('bg').getChildByName('icon').getComponent(Sprite).spriteFrame = skillIconSpriteFrame;
     }
 
     /** 刷新头像状态与出战按钮状态 */
