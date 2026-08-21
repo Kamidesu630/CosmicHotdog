@@ -254,7 +254,7 @@
     "node": {
       "__id__": 3
     },
-    "_enabled": true,
+    "_enabled": false,
     "__prefab": {
       "__id__": 9
     },
@@ -291,8 +291,6 @@
       "__id__": 0
     },
     "fileId": "d3p/KNOC9BEqL9nnuSfXkh",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {

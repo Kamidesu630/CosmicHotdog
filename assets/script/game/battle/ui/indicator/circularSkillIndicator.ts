@@ -53,6 +53,9 @@ export class CircularSkillIndicator extends BaseWindow {
     /** 当前进度 */
     private _progress: number = 1;
 
+    /** 是否从本地坐标底边单向填充 */
+    private _isProgressFromBottom: boolean = false;
+
     constructor() {
         super();
         this.views['view'] = null;
@@ -125,6 +128,12 @@ export class CircularSkillIndicator extends BaseWindow {
         this.refreshProgress();
     }
 
+    /** 设置读条是否从本地坐标底边向顶边单向填充 */
+    public setProgressFromBottom(isEnabled: boolean) {
+        this._isProgressFromBottom = isEnabled;
+        this.refreshProgress();
+    }
+
     /** 同步刷新指示器 */
     public refreshIndicator(anchorWorldPosition: Vec3, direction: Vec3, progress?: number) {
         this.setDirection(direction);
@@ -145,20 +154,39 @@ export class CircularSkillIndicator extends BaseWindow {
     /** 刷新遮罩基准尺寸 */
     private refreshMaskArea() {
         this._maskTransform.setContentSize(this._width, this._height);
+        this._maskTransform.setAnchorPoint(0.5, 0.5);
+        this._maskNode.setPosition(0, 0, 0);
         this._barTransform.setContentSize(this._width, this._height);
+        this._barNode.setPosition(0, 0, 0);
         this._maskNode.setScale(1, 1, 1);
     }
 
     /** 刷新读条显示 */
     private refreshProgress() {
+        if (this._isProgressFromBottom) {
+            const currentMaskHeight = this._height * this._progress;
+            this._maskNode.setScale(1, 1, 1);
+            this._maskTransform.setAnchorPoint(0.5, 0);
+            this._maskNode.setPosition(0, -this._height * 0.5, 0);
+            /** 填充节点对齐到底边锚点遮罩的完整区域 */
+            this._barNode.setPosition(0, this._height * 0.5, 0);
+            this._maskTransform.setContentSize(this._width, currentMaskHeight);
+            return;
+        }
         if (this.useScaleProgress) {
             this._maskTransform.setContentSize(this._width, this._height);
+            this._maskTransform.setAnchorPoint(0.5, 0.5);
+            this._maskNode.setPosition(0, 0, 0);
+            this._barNode.setPosition(0, 0, 0);
             this._maskNode.setScale(this._progress, this._progress, 1);
             return;
         }
         const currentMaskWidth = this._width * this._progress;
         const currentMaskHeight = this._height * this._progress;
         this._maskNode.setScale(1, 1, 1);
+        this._maskTransform.setAnchorPoint(0.5, 0.5);
+        this._maskNode.setPosition(0, 0, 0);
+        this._barNode.setPosition(0, 0, 0);
         this._maskTransform.setContentSize(currentMaskWidth, currentMaskHeight);
     }
 

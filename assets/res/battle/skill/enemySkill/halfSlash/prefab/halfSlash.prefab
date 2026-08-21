@@ -106,6 +106,10 @@
     "enableTriggeredAnimationName": true,
     "triggeredAnimationName": "move",
     "triggeredAnimationDuration": 0.5,
+    "configCastEffectPrefab": {
+      "__uuid__": "0bad2c9f-617f-4b8b-b420-425db2a7942d",
+      "__expectedType__": "cc.Prefab"
+    },
     "_id": ""
   },
   {

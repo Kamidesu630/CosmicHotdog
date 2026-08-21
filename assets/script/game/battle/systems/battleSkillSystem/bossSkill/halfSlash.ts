@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -7,10 +7,16 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
-const { ccclass } = _decorator;
+const { ccclass, property } = _decorator;
 
 /** 敌方矩形指示器对象池键 */
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_2';
+/** 半场斩触发特效对象池键 */
+const HALF_SLASH_CAST_EFFECT_POOL_KEY = 'halfSlashCastEffect';
+/** 半场斩触发特效预热数量 */
+const HALF_SLASH_CAST_EFFECT_WARM_COUNT = 1;
+/** 半场斩触发特效对象池最大容量 */
+const HALF_SLASH_CAST_EFFECT_MAX_COUNT = 4;
 
 /** 半场斩半场类型 */
 enum ArenaHalfType {
@@ -28,6 +34,14 @@ export class HalfSlash extends BaseEnemySkill {
 
     /** 技能伤害 */
     private _configDamage: number = 100;
+
+    /** 半场斩触发特效预制体 */
+    @property({
+        type: Prefab,
+        displayName: '半场斩触发特效',
+        tooltip: '半场斩命中时播放的特效预制体，由技能特效逻辑使用',
+    })
+    public configCastEffectPrefab: Prefab | null = null;
 
     /** 结算容差 */
     private _hitEpsilon: number = 0.01;
@@ -77,6 +91,9 @@ export class HalfSlash extends BaseEnemySkill {
     /** 指示器锚点缓存 */
     private _indicatorAnchorWorldPosition: Vec3 = new Vec3();
 
+    /** 受击半场中心坐标缓存 */
+    private _hitAreaCenterWorldPosition: Vec3 = new Vec3();
+
     /** 目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
 
@@ -112,6 +129,7 @@ export class HalfSlash extends BaseEnemySkill {
 
     public initUI(data?: unknown) {
         super.initUI(data);
+        this.ensureCastEffectPoolRegistered();
     }
 
     /** 按目标节点触发一次半场斩 */
@@ -161,6 +179,7 @@ export class HalfSlash extends BaseEnemySkill {
         this.copyBaseConfigFrom(previewComponent);
         this._configDamage = previewComponent._configDamage;
         this._hitEpsilon = previewComponent._hitEpsilon;
+        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -202,6 +221,7 @@ export class HalfSlash extends BaseEnemySkill {
         this.startTriggeredStateLock();
         this.hideIndicator();
         this.stopUnitMove();
+        this.playCastEffect();
         this.executeHalfSlashDamage();
         this.requestFinishSkill(true);
     }
@@ -222,6 +242,7 @@ export class HalfSlash extends BaseEnemySkill {
         this._indicatorNode = indicatorNode;
         this._rectIndicatorView = app.objectPoolManager.getCachedScript<CircularSkillIndicator>(indicatorNode);
         this._rectIndicatorView.setSize(this._indicatorLength, this._indicatorWidth);
+        this._rectIndicatorView.setProgressFromBottom(true);
         this._rectIndicatorView.setProgress(0);
         this._rectIndicatorView.refreshIndicator(this._indicatorAnchorWorldPosition, this._indicatorDirection);
         indicatorNode.active = true;
@@ -340,6 +361,69 @@ export class HalfSlash extends BaseEnemySkill {
         };
     }
 
+    /** 确保半场斩触发特效对象池已注册 */
+    private ensureCastEffectPoolRegistered() {
+        const effectPrefab = this.configCastEffectPrefab;
+        if (effectPrefab === null) {
+            return;
+        }
+        app.objectPoolManager.registerConfig(
+            HALF_SLASH_CAST_EFFECT_POOL_KEY,
+            effectPrefab,
+            HALF_SLASH_CAST_EFFECT_WARM_COUNT,
+            HALF_SLASH_CAST_EFFECT_MAX_COUNT,
+        );
+    }
+
+    /** 在受击半场中心播放特效 */
+    private async playCastEffect() {
+        const effectNode = await app.objectPoolManager.spawnAndInit(
+            HALF_SLASH_CAST_EFFECT_POOL_KEY,
+            undefined,
+            app.combatData.worldRoot.mapRoot,
+            this._hitAreaCenterWorldPosition,
+        );
+        effectNode.active = true;
+        effectNode.angle = 0;
+        effectNode.setScale(1, 1, 1);
+        this.resizeCastEffectImage(effectNode);
+        this.playCastEffectAnimation(effectNode);
+    }
+
+    /** 按半场长边调整触发特效图片尺寸 */
+    private resizeCastEffectImage(effectNode: Node) {
+        /** 特效图片节点 */
+        const imageNode = effectNode.getChildByName('img');
+        /** 特效图片尺寸组件 */
+        const imageTransform = imageNode.getComponent(UITransform);
+        /** 受击半场宽度 */
+        const hitAreaWidth = this._hitMaxLocalX - this._hitMinLocalX;
+        /** 受击半场高度 */
+        const hitAreaHeight = this._hitMaxLocalY - this._hitMinLocalY;
+        /** 半场斩长边长度 */
+        const longSideLength = Math.max(hitAreaWidth, hitAreaHeight);
+        imageTransform.setContentSize(longSideLength, longSideLength);
+    }
+
+    /** 播放触发特效动画并在结束后回收 */
+    private playCastEffectAnimation(effectNode: Node) {
+        /** 特效动画组件 */
+        const animation = effectNode.getComponent(Animation);
+        if (animation === null) {
+            throw new Error(`[${HalfSlash.SKILL_NAME}] 触发特效根节点缺少 Animation 组件: node=${effectNode.name}`);
+        }
+        if (animation.defaultClip === null) {
+            throw new Error(`[${HalfSlash.SKILL_NAME}] 触发特效根节点缺少默认动画: node=${effectNode.name}`);
+        }
+        const onFinished = () => {
+            animation.off(Animation.EventType.FINISHED, onFinished, this);
+            app.objectPoolManager.recycle(HALF_SLASH_CAST_EFFECT_POOL_KEY, effectNode);
+        };
+        animation.off(Animation.EventType.FINISHED, onFinished, this);
+        animation.on(Animation.EventType.FINISHED, onFinished, this);
+        animation.play();
+    }
+
     /** 解析并缓存当前场地与半场数据 */
     private resolveArenaRuntime(targetNode: Node) {
         const pointList = app.combatData.bossArenaWorldPointList;
@@ -433,11 +517,12 @@ export class HalfSlash extends BaseEnemySkill {
         const halfHeight = this._arenaHeight * 0.5;
         if (this._selectedHalfType === ArenaHalfType.POSITIVE_Y) {
             this._indicatorDirection.set(this._arenaAxisY);
-            this._indicatorAnchorWorldPosition.set(
+            this._hitAreaCenterWorldPosition.set(
                 this._arenaCenterWorldPosition.x + this._arenaAxisY.x * halfHeight * 0.5,
                 this._arenaCenterWorldPosition.y + this._arenaAxisY.y * halfHeight * 0.5,
                 this._arenaCenterWorldPosition.z,
             );
+            this._indicatorAnchorWorldPosition.set(this._hitAreaCenterWorldPosition);
             this._indicatorLength = halfHeight;
             this._indicatorWidth = this._arenaWidth;
             this._hitMinLocalX = -halfWidth;
@@ -452,11 +537,12 @@ export class HalfSlash extends BaseEnemySkill {
                 -this._arenaAxisY.y,
                 0,
             );
-            this._indicatorAnchorWorldPosition.set(
+            this._hitAreaCenterWorldPosition.set(
                 this._arenaCenterWorldPosition.x - this._arenaAxisY.x * halfHeight * 0.5,
                 this._arenaCenterWorldPosition.y - this._arenaAxisY.y * halfHeight * 0.5,
                 this._arenaCenterWorldPosition.z,
             );
+            this._indicatorAnchorWorldPosition.set(this._hitAreaCenterWorldPosition);
             this._indicatorLength = halfHeight;
             this._indicatorWidth = this._arenaWidth;
             this._hitMinLocalX = -halfWidth;
@@ -467,11 +553,12 @@ export class HalfSlash extends BaseEnemySkill {
         }
         if (this._selectedHalfType === ArenaHalfType.POSITIVE_X) {
             this._indicatorDirection.set(this._arenaAxisX);
-            this._indicatorAnchorWorldPosition.set(
+            this._hitAreaCenterWorldPosition.set(
                 this._arenaCenterWorldPosition.x + this._arenaAxisX.x * halfWidth * 0.5,
                 this._arenaCenterWorldPosition.y + this._arenaAxisX.y * halfWidth * 0.5,
                 this._arenaCenterWorldPosition.z,
             );
+            this._indicatorAnchorWorldPosition.set(this._hitAreaCenterWorldPosition);
             this._indicatorLength = halfWidth;
             this._indicatorWidth = this._arenaHeight;
             this._hitMinLocalX = 0;
@@ -486,11 +573,12 @@ export class HalfSlash extends BaseEnemySkill {
             -this._arenaAxisX.y,
             0,
         );
-        this._indicatorAnchorWorldPosition.set(
+        this._hitAreaCenterWorldPosition.set(
             this._arenaCenterWorldPosition.x - this._arenaAxisX.x * halfWidth * 0.5,
             this._arenaCenterWorldPosition.y - this._arenaAxisX.y * halfWidth * 0.5,
             this._arenaCenterWorldPosition.z,
         );
+        this._indicatorAnchorWorldPosition.set(this._hitAreaCenterWorldPosition);
         this._indicatorLength = halfWidth;
         this._indicatorWidth = this._arenaHeight;
         this._hitMinLocalX = -halfWidth;
@@ -509,6 +597,9 @@ export class HalfSlash extends BaseEnemySkill {
         this.validateBaseConfig(HalfSlash.SKILL_NAME);
         if (this._configDamage <= 0) {
             throw new Error(`[${HalfSlash.SKILL_NAME}] 技能伤害必须大于0: damage=${this._configDamage}`);
+        }
+        if (this.configCastEffectPrefab === null) {
+            throw new Error(`[${HalfSlash.SKILL_NAME}] 半场斩触发特效预制体不能为空`);
         }
     }
 
