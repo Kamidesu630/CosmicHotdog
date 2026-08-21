@@ -66,7 +66,7 @@ export class OverWindow extends BaseWindow {
         app.combatData.resetGameOverWarningRequested = true;
         app.combatData.commonBattleHUD.setEntrySelectVisible(true);
         app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
-        app.audioMgr.resumeBgAudio();
+        app.audioMgr.resumeTargetBgm();
         this.closeSelf();
     }
 
@@ -82,7 +82,7 @@ export class OverWindow extends BaseWindow {
         app.combatData.gameOverReason = GameOverReason.NONE;
         app.combatData.resetGameOverWarningRequested = true;
         app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
-        app.audioMgr.resumeBgAudio();
+        app.audioMgr.resumeTargetBgm();
         this.closeSelf();
     }
 
