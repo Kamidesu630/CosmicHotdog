@@ -55,6 +55,11 @@ export class EntrySelectCard extends BaseWindow {
         this._animation.getState(this._animation.defaultClip.name).sample();
     }
 
+    /** 播放选择动画 */
+    public playSelectAnimation() {
+        this._animation.play('entrySelectStatsClick');
+    }
+
     /** 初始化属性词条卡牌 */
     public async initializeStatsEntry(statsEntryCandidate: StatsEntryCandidate, clickHandler: EntrySelectCardClickHandler) {
         /** 本次展示版本 */
@@ -182,8 +187,8 @@ export class EntrySelectCard extends BaseWindow {
         if (this._clickHandler === null) {
             throw new Error(`[EntrySelectCard] 卡牌点击回调不存在: node=${this.node.name}`);
         }
+        this.playSelectAnimation();
         this._clickHandler();
-        this._animation.play('entrySelectStatsClick')
         app.audioMgr.playClickClip();
     }
 

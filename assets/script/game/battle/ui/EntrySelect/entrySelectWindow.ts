@@ -39,6 +39,12 @@ export class EntrySelectWindow extends BaseWindow {
     /** 当前是否正在处理窗口异步流程 */
     private _isProcessing: boolean = false;
 
+    /** 卡牌入场间隔秒数 */
+    private _cardEnterIntervalSeconds: number = 0.15;
+
+    /** 卡牌选择动画时长秒数 */
+    private _cardClickAnimationDurationSeconds: number = 0.4;
+
     /** 池子模式 */
     public model: entryWindowModel = entryWindowModel.stats;
 
@@ -62,7 +68,9 @@ export class EntrySelectWindow extends BaseWindow {
 
     constructor() {
         super();
-        this.views['root'] = null;
+        this.views['card_1'] = null;
+        this.views['card_2'] = null;
+        this.views['card_3'] = null;
         this.views['title'] = null;
 
         this.views['btn_1'] = null;
@@ -196,6 +204,7 @@ export class EntrySelectWindow extends BaseWindow {
 
         try {
             await this.initializeWindow();
+            await this.playDisplayedCardEnterSequence();
         }
         finally {
             this._isProcessing = false;
@@ -247,6 +256,27 @@ export class EntrySelectWindow extends BaseWindow {
         }
     }
 
+    /** 按从左到右顺序依次播放卡牌入场动画 */
+    private async playDisplayedCardEnterSequence(): Promise<void> {
+        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+            /** 当前展示卡牌 */
+            const displayedCardRuntime = this._displayedCardRuntimeList[i];
+            displayedCardRuntime.card.playEnterAnimation();
+            if (i < this._displayedCardRuntimeList.length - 1) {
+                await this.waitCardEnterInterval();
+            }
+        }
+    }
+
+    /** 等待下一张卡牌入场 */
+    private waitCardEnterInterval(): Promise<void> {
+        return new Promise<void>((resolve) => {
+            this.scheduleOnce(() => {
+                resolve();
+            }, this._cardEnterIntervalSeconds);
+        });
+    }
+
     /** 选择使用属性词条候选 */
     public selectStatsEntryCandidate(candidateIndex: number) {
         if (this._isProcessing) {
@@ -264,7 +294,7 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
-        this.hidePopUpWindowAnimation();
+        this.hidePopUpWindowAfterCardClickAnimation();
     }
 
     /** 选择使用武器词条候选 */
@@ -289,13 +319,13 @@ export class EntrySelectWindow extends BaseWindow {
                 weaponEntryCandidate.weaponEntryLevelRuntime,
             );
             this.getHeroController().refreshHeroSkillBySources();
-            this.hidePopUpWindowAnimation();
+            this.hidePopUpWindowAfterCardClickAnimation();
             return;
         }
 
         this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
         this.getHeroController().refreshHeroSkillBySources();
-        this.hidePopUpWindowAnimation();
+        this.hidePopUpWindowAfterCardClickAnimation();
     }
 
     /** 选择使用混合词条候选 */
@@ -321,7 +351,7 @@ export class EntrySelectWindow extends BaseWindow {
                 throw new Error(`[EntrySelectWindow] 混合属性词条候选不存在: candidateIndex=${safeCandidateIndex}`);
             }
             this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
-            this.hidePopUpWindowAnimation();
+            this.hidePopUpWindowAfterCardClickAnimation();
             return;
         }
 
@@ -337,12 +367,12 @@ export class EntrySelectWindow extends BaseWindow {
                     weaponEntryCandidate.weaponEntryLevelRuntime,
                 );
                 this.getHeroController().refreshHeroSkillBySources();
-                this.hidePopUpWindowAnimation();
+                this.hidePopUpWindowAfterCardClickAnimation();
                 return;
             }
             this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
             this.getHeroController().refreshHeroSkillBySources();
-            this.hidePopUpWindowAnimation();
+            this.hidePopUpWindowAfterCardClickAnimation();
             return;
         }
 
@@ -352,7 +382,7 @@ export class EntrySelectWindow extends BaseWindow {
                 throw new Error(`[EntrySelectWindow] 彩词条候选不存在: candidateIndex=${safeCandidateIndex}`);
             }
             this.tryApplyColorAffixReward(colorAffixRuntime);
-            this.hidePopUpWindowAnimation();
+            this.hidePopUpWindowAfterCardClickAnimation();
             return;
         }
 
@@ -385,17 +415,19 @@ export class EntrySelectWindow extends BaseWindow {
         this.refreshActionButtonState();
 
         this.applyAllDisplayedCandidateReward();
-        this.hidePopUpWindowAnimation();
+        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+            this._displayedCardRuntimeList[i].card.playSelectAnimation();
+        }
+        this.hidePopUpWindowAfterCardClickAnimation();
     }
 
     /** 动态加载属性词条 */
     public async loadStatsEntryWindow(statsEntryCandidate: StatsEntryCandidate, candidateIndex: number): Promise<void> {
         /** 属性词条卡牌 */
-        const card = await this.takeCardFromPool('entryStats');
+        const card = await this.takeCardFromPool('entryStats', candidateIndex);
         await card.initializeStatsEntry(statsEntryCandidate, () => {
             this.selectStatsEntryCandidate(candidateIndex);
         });
-        card.playEnterAnimation();
     }
 
     /** 动态加载武器词条 */
@@ -403,11 +435,10 @@ export class EntrySelectWindow extends BaseWindow {
         /** 武器词条卡牌对象池键 */
         const poolKey = this.resolveWeaponCardPoolKey(weaponEntryCandidate);
         /** 武器词条卡牌 */
-        const card = await this.takeCardFromPool(poolKey);
+        const card = await this.takeCardFromPool(poolKey, candidateIndex);
         await card.initializeWeaponEntry(weaponEntryCandidate, () => {
             this.selectWeaponEntryCandidate(candidateIndex);
         });
-        card.playEnterAnimation();
     }
 
     /** 动态加载混合词条 */
@@ -420,11 +451,10 @@ export class EntrySelectWindow extends BaseWindow {
             }
 
             /** 属性词条卡牌 */
-        const card = await this.takeCardFromPool('entryStats');
+            const card = await this.takeCardFromPool('entryStats', candidateIndex);
             await card.initializeStatsEntry(statsEntryCandidate, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            card.playEnterAnimation();
             return;
         }
 
@@ -438,11 +468,10 @@ export class EntrySelectWindow extends BaseWindow {
             /** 武器词条卡牌对象池键 */
             const poolKey = this.resolveWeaponCardPoolKey(weaponEntryCandidate);
             /** 武器词条卡牌 */
-            const card = await this.takeCardFromPool(poolKey);
+            const card = await this.takeCardFromPool(poolKey, candidateIndex);
             await card.initializeWeaponEntry(weaponEntryCandidate, () => {
                 this.selectMixedEntryCandidate(candidateIndex);
             });
-            card.playEnterAnimation();
             return;
         }
 
@@ -461,11 +490,10 @@ export class EntrySelectWindow extends BaseWindow {
     /** 动态加载彩词条，复用进化武器卡牌背景 */
     private async loadColorAffixWindow(colorAffixRuntime: ColorAffixRuntime, candidateIndex: number) {
         /** 彩词条卡牌 */
-        const card = await this.takeCardFromPool('entryWeaponAdv');
+        const card = await this.takeCardFromPool('entryWeaponAdv', candidateIndex);
         await card.initializeColorAffix(colorAffixRuntime, () => {
             this.selectMixedEntryCandidate(candidateIndex);
         });
-        card.playEnterAnimation();
     }
 
     /** 获取静态英雄属性脚本 */
@@ -684,9 +712,11 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     /** 从对象池取出词条卡牌 */
-    private async takeCardFromPool(poolKey: string) {
+    private async takeCardFromPool(poolKey: string, candidateIndex: number) {
+        /** 当前卡牌父节点 */
+        const cardParentNode = this.views[`card_${candidateIndex + 1}`];
         /** 当前词条卡牌节点 */
-        const entryNode = await app.objectPoolManager.spawnAndInit(poolKey, undefined, this.views['root']);
+        const entryNode = await app.objectPoolManager.spawnAndInit(poolKey, undefined, cardParentNode);
         /** 当前词条卡牌脚本 */
         const card = app.objectPoolManager.getCachedScript<EntrySelectCard>(entryNode);
         entryNode.active = false;
@@ -710,5 +740,12 @@ export class EntrySelectWindow extends BaseWindow {
                 this.node.destroy();
             })
             .start();
+    }
+
+    /** 等待卡牌选择动画结束后关闭窗口 */
+    private hidePopUpWindowAfterCardClickAnimation() {
+        this.scheduleOnce(() => {
+            this.hidePopUpWindowAnimation();
+        }, this._cardClickAnimationDurationSeconds);
     }
 }
