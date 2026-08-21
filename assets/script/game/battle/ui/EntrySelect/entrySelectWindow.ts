@@ -266,6 +266,9 @@ export class EntrySelectWindow extends BaseWindow {
                 await this.waitCardEnterInterval();
             }
         }
+        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+            this._displayedCardRuntimeList[i].card.enableSelect();
+        }
     }
 
     /** 等待下一张卡牌入场 */

@@ -26,6 +26,8 @@ export class EntrySelectCard extends BaseWindow {
     private _button: Button = null;
     /** 是否已经触发选择 */
     private _hasSelectTriggered: boolean = false;
+    /** 当前是否允许选择 */
+    private _isSelectable: boolean = false;
 
     constructor() {
         super();
@@ -57,9 +59,16 @@ export class EntrySelectCard extends BaseWindow {
     public playEnterAnimation() {
         this.node.active = true;
         this._hasSelectTriggered = false;
-        this._button.interactable = true;
+        this._isSelectable = false;
+        this._button.interactable = false;
         this._animation.play('entrySelectStatsIn');
         this._animation.getState(this._animation.defaultClip.name).sample();
+    }
+
+    /** 开放卡牌选择 */
+    public enableSelect() {
+        this._isSelectable = true;
+        this._button.interactable = true;
     }
 
     /** 播放选择动画 */
@@ -68,6 +77,7 @@ export class EntrySelectCard extends BaseWindow {
             return;
         }
         this._hasSelectTriggered = true;
+        this._isSelectable = false;
         this._button.interactable = false;
         this._animation.play('entrySelectStatsClick');
     }
@@ -196,7 +206,7 @@ export class EntrySelectCard extends BaseWindow {
 
     /** 响应卡牌点击 */
     private onClickCard() {
-        if (this._hasSelectTriggered) {
+        if (!this._isSelectable || this._hasSelectTriggered) {
             return;
         }
         if (this._clickHandler === null) {
