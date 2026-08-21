@@ -242,6 +242,36 @@ export abstract class BaseSkillConfig extends BaseWindow {
         return this._prefabConfigPreviewCache;
     }
 
+    /**
+     * 应用由 skillData 合并得到的运行时配置。
+     * 表字段已在合并层完成“有值覆盖、未填写回退预制体”，这里仅同步至实际结算组件。
+     */
+    public applyRuntimeConfigPreview(preview: BattleSkillPrefabConfigPreview) {
+        this.configDesc = preview.desc;
+        this.configAffectedAttrIdList = this.readPreviewNumberArray(preview, 'affectedAttrIdList');
+        this.configAffectedEntryIdList = this.readPreviewNumberArray(preview, 'affectedEntryIdList');
+        this.configCooldownByLevel = this.readPreviewNumberArray(preview, 'cooldownByLevel');
+        this.configDamageByLevel = this.readPreviewNumberArray(preview, 'damageByLevel');
+        this._prefabConfigPreviewCache = null;
+    }
+
+    /** 将已合并预览中的数值数组复制给运行时组件 */
+    private readPreviewNumberArray(preview: BattleSkillPrefabConfigPreview, fieldName: string) {
+        const rawValue = preview[fieldName];
+        if (!Array.isArray(rawValue)) {
+            return [];
+        }
+        const result: number[] = new Array<number>(rawValue.length);
+        for (let i = 0; i < rawValue.length; i++) {
+            const value = Number(rawValue[i]);
+            if (!Number.isFinite(value)) {
+                throw new Error(`[BaseSkillConfig] 运行时技能配置数组项非法: field=${fieldName}, index=${i}, value=${rawValue[i]}`);
+            }
+            result[i] = value;
+        }
+        return result;
+    }
+
     /** 当前技能是否允许手动释放 */
     public isManualCastSkill() {
         return this.getSkillCastMode() === BattleSkillCastMode.MANUAL;

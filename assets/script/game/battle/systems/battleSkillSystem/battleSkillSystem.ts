@@ -170,8 +170,9 @@ export class BattleSkillSystem extends BaseWindow {
 
         const skillDefinition = app.prefabSkillRuntimeData.getSkillDefinition(skillId);
         const configNode = instantiate(skillDefinition.prefab);
-        this.node.addChild(configNode);
         const skillConfig = this.findSkillConfig(configNode, skillId);
+        skillConfig.applyRuntimeConfigPreview(skillDefinition.preview);
+        this.node.addChild(configNode);
 
         const record: BattleSkillRecord = {
             sourceKey: sourceKey,

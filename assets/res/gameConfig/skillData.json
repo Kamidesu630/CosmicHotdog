@@ -1,6 +1,19 @@
 {
   "101": {
     "name": "贯穿攻击",
+    "damage": [
+      100
+    ],
+    "cooldown": [
+      7
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/pierceProjectile/prefab/pierceProjectile",
     "iconBundle": "common",
@@ -9,6 +22,20 @@
   },
   "102": {
     "name": "惊涛骇浪",
+    "damage": [
+      1000
+    ],
+    "cooldown": [
+      20
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却20秒，对瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/explodeProjectile/prefab/explodeProjectile",
     "iconBundle": "common",
@@ -17,6 +44,10 @@
   },
   "103": {
     "name": "杀戮加速",
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升150%。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/killingSpree/prefab/killingSpree",
     "iconBundle": "common",
@@ -25,6 +56,19 @@
   },
   "104": {
     "name": "灵符爆发",
+    "damage": [
+      70
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "点击释放后，朝瞄准方向连续打出多波散弹，对前方扇形范围内敌人造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/shotgunBurst/prefab/shotgunBurst",
     "iconBundle": "common",
@@ -33,6 +77,13 @@
   },
   "105": {
     "name": "金钟罩",
+    "damage": [
+      100
+    ],
+    "cooldown": [
+      10
+    ],
+    "desc": "立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总伤害的100%转化为持续10秒的护盾。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/goldenShield/prefab/goldenShield",
     "iconBundle": "common",
@@ -41,6 +92,7 @@
   },
   "106": {
     "name": "双生火焰",
+    "desc": "任意武器技能每触发一次，有30%概率为霰弹穿透额外积累1颗子弹。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/extraAmmo/prefab/extraAmmo",
     "iconBundle": "common",
@@ -49,6 +101,19 @@
   },
   "107": {
     "name": "狐爷冲击",
+    "damage": [
+      100
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      107
+    ],
+    "desc": "朝瞄准方向释放狐爷，对路径上的敌人造成伤害，并生成增益区域。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/hero/foxRush/prefab/foxRush",
     "iconBundle": "common",
@@ -57,96 +122,481 @@
   },
   "1001": {
     "name": "咒灵力",
+    "damage": [
+      45,
+      50,
+      55,
+      60,
+      65
+    ],
+    "cooldown": [
+      1,
+      0.85,
+      0.7,
+      0.65,
+      0.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109
+    ],
+    "desc": "对目标，发射火箭，对命中范围内的敌人造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/rocketStorm"
   },
   "1002": {
     "name": "五雷法",
+    "damage": [
+      100,
+      190,
+      280,
+      370,
+      460
+    ],
+    "cooldown": [
+      5.5,
+      4,
+      4,
+      2.5,
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对目标释放闪电，并在附近敌人间连锁弹射。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/chainLightning"
   },
   "1003": {
     "name": "灵车漂移",
+    "damage": [
+      150,
+      325,
+      500,
+      675,
+      850
+    ],
+    "cooldown": [
+      7,
+      6,
+      5,
+      4,
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103
+    ],
+    "desc": "对目标，召来一辆列车穿过，对沿途敌人造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/trainCharge/prefab/trainCharge"
   },
   "1004": {
     "name": "穿风刺",
+    "damage": [
+      20,
+      45,
+      70,
+      95,
+      120
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      107,
+      108
+    ],
+    "desc": "对前方扇形范围内的敌人持续造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/rabbitGun"
   },
   "1005": {
     "name": "辟邪剑",
+    "damage": [
+      50,
+      50,
+      55,
+      55,
+      60
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitSword/prefab/orbitSword"
   },
   "1006": {
     "name": "符箓",
+    "damage": [
+      60,
+      80,
+      100,
+      120,
+      140
+    ],
+    "cooldown": 2.5,
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      109
+    ],
+    "desc": "对最近敌人，连续发射符文弹。命中时造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/runeStrike"
   },
   "1007": {
     "name": "火弓",
+    "damage": [
+      40,
+      60,
+      80,
+      100,
+      120
+    ],
+    "cooldown": [
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      107,
+      106
+    ],
+    "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/fireBow/prefab/fireBow"
   },
   "1008": {
     "name": "冰甲",
+    "damage": [
+      50,
+      85,
+      120,
+      155,
+      190
+    ],
+    "cooldown": [
+      15,
+      15,
+      14,
+      14,
+      13
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      106,
+      107,
+      108,
+      102,
+      104
+    ],
+    "desc": "每隔一段时间获得一个可抵御一次伤害的护盾，护盾消耗时造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/iceArmor/prefab/iceArmor"
   },
   "1009": {
     "name": "血滴子",
+    "damage": [
+      40,
+      50,
+      60,
+      70,
+      80
+    ],
+    "cooldown": [
+      6,
+      5,
+      5,
+      4,
+      4
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      109,
+      105
+    ],
+    "desc": "发射回旋镖，命中去程与回程沿途敌人各一次。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/boomerang"
   },
   "1010": {
     "name": "跟你爆了！",
+    "damage": [
+      1000,
+      1200,
+      1400,
+      1600,
+      1800
+    ],
+    "cooldown": [
+      100,
+      90,
+      80,
+      70,
+      60
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      106,
+      110
+    ],
+    "desc": "在自身周围随机区域引发1次爆炸，对爆炸范围敌人造成高额伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/orbitalCannon"
   },
   "1011": {
     "name": "炎炎焰",
+    "damage": [
+      60,
+      80,
+      100,
+      120,
+      140
+    ],
+    "cooldown": [
+      2.5
+    ],
+    "attrId": [
+      1,
+      1010
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      109
+    ],
+    "desc": "锁定最近敌人，分波发射扇形穿透弹，对沿途敌人造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/shotgunPierce/prefab/shotgunPierce"
   },
   "10001": {
     "name": "超级咒术娃",
+    "damage": [
+      10
+    ],
+    "cooldown": [
+      0
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109
+    ],
+    "desc": "发射追踪导弹，自动锁定玩家范围内最近敌人。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rocketStorm/prefab/rocketStorm_adv"
   },
   "10002": {
     "name": "奔雷决",
+    "damage": [
+      460
+    ],
+    "cooldown": [
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对玩家周围敌人落下雷霆，造成范围伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/chainLightning/prefab/chainLightning_adv"
   },
   "10004": {
     "name": "狂暴扎",
+    "damage": [
+      120
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      107,
+      108
+    ],
+    "desc": "对前方扇形范围内的敌人持续造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/rabbitGun/prefab/rabbitGun_adv"
   },
   "10005": {
     "name": "黄金回旋",
+    "damage": [
+      50,
+      50,
+      55,
+      55,
+      60
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "永久环绕飞剑旋转切割，对命中目标造成伤害并击退。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitSword/prefab/orbitSword_adv"
   },
   "10006": {
     "name": "通天箓",
+    "damage": [
+      140
+    ],
+    "cooldown": [
+      1.25
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      109
+    ],
+    "desc": "发射穿透符文弹，对沿途敌人造成伤害。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/runeStrike/prefab/runeStrike_adv"
   },
   "10008": {
     "name": "永续冰甲",
+    "damage": [
+      10
+    ],
+    "cooldown": [
+      13
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      106,
+      107,
+      108,
+      102,
+      104
+    ],
+    "desc": "获得持续至抵挡伤害的冰甲，冰甲消耗时对范围内敌人造成伤害并冻结5秒。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/iceArmor/prefab/iceArmor_adv"
   },
   "10009": {
     "name": "子母回旋刃",
+    "damage": [
+      80
+    ],
+    "cooldown": [
+      4
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      109,
+      105
+    ],
+    "desc": "回旋镖对首个命中的敌人造成弹丸散射效果。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/boomerang/prefab/boomerang_adv"
   },
   "10010": {
     "name": "超级大爆",
+    "damage": [
+      2000
+    ],
+    "cooldown": [
+      60
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      106,
+      110
+    ],
+    "desc": "轨道轰炸秒杀全图普通怪物，其经验掉落提升至1.5倍。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/orbitalCannon/prefab/orbitalCannon_adv"
   }

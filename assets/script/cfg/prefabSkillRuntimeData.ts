@@ -164,6 +164,16 @@ interface NewSkillRow {
     iconPath?: string;
     /** 是否在注册战斗技能后默认进入冷却 */
     defaultCooldown?: boolean;
+    /** 技能说明；填写后覆盖预制体字段 */
+    desc?: string;
+    /** 每级基础伤害；填写后覆盖预制体字段 */
+    damage?: number[];
+    /** 每级冷却；填写后覆盖预制体字段 */
+    cooldown?: number[];
+    /** 受影响基础属性编号；填写后覆盖预制体字段 */
+    attrId?: number[];
+    /** 受影响词条编号；填写后覆盖预制体字段 */
+    entryIdList?: number[];
 }
 
 /** 技能配置表名 */
@@ -329,9 +339,22 @@ export class PrefabSkillRuntimeData {
             `${skillId}`,
         );
         const finalIconBundle = iconBundle.length > 0 ? iconBundle : prefabBundle;
-        const affectedAttrKeyList = this.buildAffectedAttrKeyList(skillId, scriptPreview);
-        return {
+        const tableDesc = this.readOptionalStringField(skillRow, 'desc');
+        const tableDamageByLevel = this.readOptionalNumberArrayField(skillRow, 'damage', skillId);
+        const tableCooldownByLevel = this.readOptionalNumberArrayField(skillRow, 'cooldown', skillId);
+        const tableAffectedAttrIdList = this.readOptionalNumberArrayField(skillRow, 'attrId', skillId);
+        const tableAffectedEntryIdList = this.readOptionalNumberArrayField(skillRow, 'entryIdList', skillId);
+        const mergedPreview: BattleSkillPrefabConfigPreview = {
             ...scriptPreview,
+            desc: tableDesc.length > 0 ? tableDesc : scriptPreview.desc,
+            affectedAttrIdList: tableAffectedAttrIdList ?? scriptPreview.affectedAttrIdList,
+            affectedEntryIdList: tableAffectedEntryIdList ?? scriptPreview.affectedEntryIdList,
+            damageByLevel: tableDamageByLevel ?? scriptPreview.damageByLevel,
+            cooldownByLevel: tableCooldownByLevel ?? scriptPreview.cooldownByLevel,
+        };
+        const affectedAttrKeyList = this.buildAffectedAttrKeyList(skillId, mergedPreview);
+        return {
+            ...mergedPreview,
             skillId: skillId,
             skillName: skillName,
             iconPath: iconPath,
@@ -442,6 +465,33 @@ export class PrefabSkillRuntimeData {
             throw new Error(`[PrefabSkillRuntimeData] 配置布尔字段非法: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
         return rawValue;
+    }
+
+    /** 读取可选数值数组字段；未填写时返回 undefined，以便回退预制体配置 */
+    private readOptionalNumberArrayField(row: object, fieldName: string, skillId: number) {
+        const rowRecord = row as { [key: string]: unknown };
+        const rawValue = rowRecord[fieldName];
+        if (rawValue === undefined || rawValue === null) {
+            return undefined;
+        }
+        if (typeof rawValue === 'number') {
+            if (!Number.isFinite(rawValue)) {
+                throw new Error(`[PrefabSkillRuntimeData] 技能表数值字段非法: skillId=${skillId}, field=${fieldName}, value=${rawValue}`);
+            }
+            return [rawValue];
+        }
+        if (!Array.isArray(rawValue)) {
+            throw new Error(`[PrefabSkillRuntimeData] 技能表数值数组字段非法: skillId=${skillId}, field=${fieldName}`);
+        }
+        const result: number[] = new Array<number>(rawValue.length);
+        for (let i = 0; i < rawValue.length; i++) {
+            const value = Number(rawValue[i]);
+            if (!Number.isFinite(value)) {
+                throw new Error(`[PrefabSkillRuntimeData] 技能表数组项非法: skillId=${skillId}, field=${fieldName}, index=${i}, value=${rawValue[i]}`);
+            }
+            result[i] = value;
+        }
+        return result;
     }
 
     /** 从配置键读取技能编号。 */
