@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, Tween, tween } from 'cc';
+import { _decorator, Animation, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, Tween, tween } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -12,6 +12,12 @@ const HERO_1_PASSIVE_SKILL_ID = 103;
 /** 霍燃燃被动技能编号 */
 const HERO_2_PASSIVE_SKILL_ID = 106;
 
+/** 技能说明展开动画名称 */
+const SKILL_TIPS_IN_ANIMATION_NAME = 'descTipsIn';
+
+/** 技能说明收起动画名称 */
+const SKILL_TIPS_OUT_ANIMATION_NAME = 'descTipsOut';
+
 /** 技能原始配置 */
 interface SkillDataRow {
     /** 技能名称 */
@@ -20,6 +26,20 @@ interface SkillDataRow {
     iconBundle: string;
     /** 图标路径 */
     iconPath: string;
+    /** 技能说明文本 */
+    desc: string;
+}
+
+/** 技能说明展示节点集合 */
+interface SkillTipsView {
+    /** 技能按钮节点 */
+    skillNode: Node;
+    /** 技能说明节点 */
+    tipsNode: Node;
+    /** 技能说明文本 */
+    tipsLabel: Label;
+    /** 技能说明动画组件 */
+    tipsAnimation: Animation;
 }
 
 @ccclass('heroWindow')
@@ -72,6 +92,21 @@ export class HeroWindow extends BaseWindow {
     /** 常规技能展示节点列表 */
     private _normalSkillNodeList: Node[] = [];
 
+    /** 技能说明展示节点列表 */
+    private _skillTipsViewList: SkillTipsView[] = [];
+
+    /** 技能说明关闭点击区域 */
+    private _descTouchNode: Node = null;
+
+    /** 当前展开的技能说明 */
+    private _openedSkillTipsView: SkillTipsView = null;
+
+    /** 技能说明点击请求序号 */
+    private _skillTipsRequestVersion: number = 0;
+
+    /** 技能说明是否正在收起 */
+    private _isSkillTipsClosing: boolean = false;
+
     /** 英雄头像项索引 */
     private _heroHeadNodeMap: Map<number, Node> = new Map();
 
@@ -107,6 +142,7 @@ export class HeroWindow extends BaseWindow {
         this.views['skill_2'] = null;
         this.views['skill_3'] = null;
         this.views['appearance'] = null;
+        this.views['descTouch'] = null;
     }
 
     public initUI(data?: any) {
@@ -129,6 +165,13 @@ export class HeroWindow extends BaseWindow {
         this._descLabel = this.views['desc'].getComponent(Label);
         this._passiveSkillNode = this.views['skill_1'];
         this._normalSkillNodeList = [this.views['skill_2'], this.views['skill_3']];
+        this._skillTipsViewList = [
+            this.createSkillTipsView(this._passiveSkillNode),
+            this.createSkillTipsView(this._normalSkillNodeList[0]),
+            this.createSkillTipsView(this._normalSkillNodeList[1]),
+        ];
+        this._descTouchNode = this.views['descTouch'];
+        this._descTouchNode.active = false;
         this._actionButtonNode = this.views['appearance'];
         this._normalButtonNode = this._actionButtonNode.getChildByName('normal');
         this._normalButtonLabel = this._normalButtonNode.getChildByName('img').getChildByName('txt').getComponent(Label);
@@ -139,6 +182,14 @@ export class HeroWindow extends BaseWindow {
     private addListener() {
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose,true,'close');
         this.bindClickEvent(this._normalButtonNode, this.onClickUseHero,true);
+        for (let i = 0; i < this._skillTipsViewList.length; i++) {
+            /** 当前技能说明展示节点 */
+            const skillTipsView = this._skillTipsViewList[i];
+            this.bindClickEvent(skillTipsView.skillNode, () => {
+                this.onClickSkillTips(skillTipsView);
+            });
+        }
+        this.bindClickEvent(this._descTouchNode, this.onClickDescTouch);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
     }
 
@@ -306,6 +357,7 @@ export class HeroWindow extends BaseWindow {
 
     /** 刷新技能预览列表 */
     private async refreshSkillList(heroRuntime: HeroRuntime, refreshVersion: number) {
+        this.hideAllSkillTipsImmediately();
         /** 技能原始配置表 */
         const skillDataTable = app.dataConfig.getTable<Record<string, SkillDataRow>>('skillData');
         /** 英雄被动技能编号 */
@@ -334,6 +386,7 @@ export class HeroWindow extends BaseWindow {
         const passiveSkillData = skillDataTable[String(passiveSkillId)];
         this._passiveSkillNode.active = true;
         this._passiveSkillNode.getChildByName('txt').getComponent(Label).string = passiveSkillData.name;
+        this._skillTipsViewList[0].tipsLabel.string = passiveSkillData.desc;
         loadTaskList.push(this.loadSkillIcon(this._passiveSkillNode, passiveSkillData, refreshVersion));
 
         for (let i = 0; i < this._normalSkillNodeList.length; i++) {
@@ -349,6 +402,7 @@ export class HeroWindow extends BaseWindow {
             const skillData = skillDataTable[String(skillId)];
             skillNode.active = true;
             skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
+            this._skillTipsViewList[i + 1].tipsLabel.string = skillData.desc;
             loadTaskList.push(this.loadSkillIcon(skillNode, skillData, refreshVersion));
         }
         await Promise.all(loadTaskList);
@@ -357,6 +411,86 @@ export class HeroWindow extends BaseWindow {
     /** 判断技能是否为当前英雄被动技能 */
     private isHeroPassiveSkill(skillId: number) {
         return skillId === HERO_1_PASSIVE_SKILL_ID || skillId === HERO_2_PASSIVE_SKILL_ID;
+    }
+
+    /** 创建单个技能说明展示节点集合 */
+    private createSkillTipsView(skillNode: Node) {
+        /** 技能说明节点 */
+        const tipsNode = skillNode.getChildByName('tips');
+        /** 技能说明背景节点 */
+        const tipsBackgroundNode = tipsNode.getChildByName('bg');
+        return {
+            skillNode: skillNode,
+            tipsNode: tipsNode,
+            tipsLabel: tipsBackgroundNode.getChildByName('txt').getComponent(Label),
+            tipsAnimation: tipsNode.getComponent(Animation),
+        };
+    }
+
+    /** 点击技能说明按钮 */
+    private onClickSkillTips(skillTipsView: SkillTipsView) {
+        this.switchSkillTips(skillTipsView);
+    }
+
+    /** 点击说明关闭区域 */
+    private onClickDescTouch() {
+        this._skillTipsRequestVersion++;
+        this.closeOpenedSkillTips();
+    }
+
+    /** 切换当前展开的技能说明 */
+    private async switchSkillTips(skillTipsView: SkillTipsView) {
+        if (this._isSkillTipsClosing) {
+            return;
+        }
+        /** 本次技能说明点击请求序号 */
+        const requestVersion = ++this._skillTipsRequestVersion;
+        if (this._openedSkillTipsView === skillTipsView) {
+            await this.closeOpenedSkillTips();
+            return;
+        }
+        await this.closeOpenedSkillTips();
+        if (requestVersion !== this._skillTipsRequestVersion) {
+            return;
+        }
+        skillTipsView.tipsNode.active = true;
+        skillTipsView.tipsAnimation.play(SKILL_TIPS_IN_ANIMATION_NAME);
+        this._openedSkillTipsView = skillTipsView;
+        this._descTouchNode.active = true;
+    }
+
+    /** 收起当前展开的技能说明 */
+    private async closeOpenedSkillTips() {
+        /** 当前展开的技能说明 */
+        const openedSkillTipsView = this._openedSkillTipsView;
+        if (openedSkillTipsView === null) {
+            return;
+        }
+        if (this._isSkillTipsClosing) {
+            return;
+        }
+        this._isSkillTipsClosing = true;
+        openedSkillTipsView.tipsAnimation.play(SKILL_TIPS_OUT_ANIMATION_NAME);
+        await new Promise<void>((resolve) => {
+            openedSkillTipsView.tipsAnimation.once(Animation.EventType.FINISHED, resolve);
+        });
+        this._isSkillTipsClosing = false;
+        openedSkillTipsView.tipsNode.active = false;
+        if (this._openedSkillTipsView === openedSkillTipsView) {
+            this._openedSkillTipsView = null;
+            this._descTouchNode.active = false;
+        }
+    }
+
+    /** 立即收起全部技能说明 */
+    private hideAllSkillTipsImmediately() {
+        this._skillTipsRequestVersion++;
+        for (let i = 0; i < this._skillTipsViewList.length; i++) {
+            this._skillTipsViewList[i].tipsNode.active = false;
+        }
+        this._openedSkillTipsView = null;
+        this._isSkillTipsClosing = false;
+        this._descTouchNode.active = false;
     }
 
     /** 加载单个技能图标 */
