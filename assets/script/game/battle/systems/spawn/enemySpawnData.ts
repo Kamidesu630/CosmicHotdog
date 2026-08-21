@@ -13,7 +13,7 @@ interface MapRow {
 /** 波次配置 */
 interface SpawnWaveRow {
     /** 开局后开始刷新的绝对时间 */
-    startTime: number;
+    startTime?: number;
     /** 本波怪物编号列表 */
     enemyId: number[];
     /** 对应怪物数量列表 */
@@ -156,12 +156,19 @@ export class EnemySpawnData {
     /** 构建单波运行时数据 */
     private buildWaveRuntime(waveKey: string, waveRow: SpawnWaveRow) {
         const wave = Number(waveKey);
-        const startTime = Number(waveRow.startTime);
         if (!Number.isFinite(wave) || wave <= 0) {
             throw new Error(`[EnemySpawnData] 波次编号非法: wave=${waveKey}`);
         }
-        if (!Number.isFinite(startTime) || startTime < 0) {
-            throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
+
+        /** 是否为 Boss 波次 */
+        const bossWave = waveRow.bossWave === true;
+        /** 波次运行时起始时间，Boss 波不依赖配置时间 */
+        let startTime = 0;
+        if (!bossWave) {
+            startTime = Number(waveRow.startTime);
+            if (!Number.isFinite(startTime) || startTime < 0) {
+                throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
+            }
         }
 
         const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWave', waveKey, 'enemyId', true);
@@ -191,7 +198,7 @@ export class EnemySpawnData {
             baseMultiplier: baseMultiplier,
             enemySpawnList: enemySpawnList,
             totalCount: totalCount,
-            bossWave: waveRow.bossWave === true,
+            bossWave: bossWave,
             clearPrevEnemy: waveRow.clearPrevEnemy === true,
         };
     }

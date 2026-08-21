@@ -4,12 +4,23 @@ import { AppEventType } from '../../../../appEventType';
 import { GameOverReason } from '../../../../model/combatData';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
+/** 常规波次结束后的额外攻略时间 */
+const BATTLE_CLEAR_EXTEND_SECOND = 30;
+
 /** 地图配置 */
 interface MapRow {
-    /** 通关倒计时秒数 */
-    clearTime: number;
     /** 刷怪与掉落波次配置表名称 */
     spawnWave: string;
+}
+
+/** 刷怪波次配置 */
+interface SpawnWaveRow {
+    /** 开局后开始刷新的绝对时间 */
+    startTime?: number;
+    /** 本波怪物共享持续时间 */
+    duration: number;
+    /** 是否为 Boss 波次 */
+    bossWave?: boolean;
 }
 
 /** 战斗局内计时面板 */
@@ -220,7 +231,7 @@ export class TimerPanel {
         this._warningAnimation.play('waringRedScale');
     }
 
-    /** 读取当前地图通关倒计时 */
+    /** 根据最后一个常规波次读取当前地图通关倒计时 */
     private readMapClearTime() {
         const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
         const mapId = app.combatData.mapId;
@@ -229,12 +240,37 @@ export class TimerPanel {
             throw new Error(`[TimerPanel] 地图配置不存在: mapId=${mapId}`);
         }
 
-        const clearTime = Number(mapRow.clearTime);
-        if (!Number.isFinite(clearTime) || clearTime <= 0) {
-            throw new Error(`[TimerPanel] 地图通关倒计时非法: mapId=${mapId}, clearTime=${mapRow.clearTime}`);
+        const spawnWaveTableName = String(mapRow.spawnWave);
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(spawnWaveTableName);
+        const waveKeyList = Object.keys(spawnWaveTable);
+        let latestNormalWaveEndTime = -1;
+        for (let i = 0; i < waveKeyList.length; i++) {
+            const waveKey = waveKeyList[i];
+            const waveRow = spawnWaveTable[waveKey];
+            if (waveRow.bossWave === true) {
+                continue;
+            }
+
+            const startTime = Number(waveRow.startTime);
+            const duration = Number(waveRow.duration);
+            if (!Number.isFinite(startTime) || startTime < 0) {
+                throw new Error(`[TimerPanel] 常规波次开始时间非法: table=${spawnWaveTableName}, wave=${waveKey}, startTime=${waveRow.startTime}`);
+            }
+            if (!Number.isFinite(duration) || duration < 0) {
+                throw new Error(`[TimerPanel] 常规波次持续时间非法: table=${spawnWaveTableName}, wave=${waveKey}, duration=${waveRow.duration}`);
+            }
+
+            const waveEndTime = startTime + duration;
+            if (waveEndTime > latestNormalWaveEndTime) {
+                latestNormalWaveEndTime = waveEndTime;
+            }
         }
 
-        return clearTime;
+        if (latestNormalWaveEndTime < 0) {
+            throw new Error(`[TimerPanel] 地图缺少常规波次: mapId=${mapId}, table=${spawnWaveTableName}`);
+        }
+
+        return latestNormalWaveEndTime + BATTLE_CLEAR_EXTEND_SECOND;
     }
 
     /** 触发超时失败 */

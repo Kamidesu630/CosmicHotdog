@@ -12,7 +12,9 @@ interface MapRow {
 /** 地图掉落波次配置 */
 interface MapDropRow {
     /** 开局后开始刷新的绝对时间 */
-    startTime: number;
+    startTime?: number;
+    /** 是否为 Boss 波次 */
+    bossWave?: boolean;
     /** 随机事件生成对象编号列表 */
     eventPool?: number[];
     /** 对应随机事件生成对象数量列表 */
@@ -150,12 +152,17 @@ export class MapDropData {
     /** 构建单波运行时数据 */
     private buildWaveRuntime(rowKey: string, row: MapDropRow) {
         const wave = Number(rowKey);
-        const startTime = Number(row.startTime);
         if (!Number.isFinite(wave) || wave <= 0) {
             throw new Error(`[MapDropData] 波次编号非法: wave=${rowKey}`);
         }
-        if (!Number.isFinite(startTime) || startTime < 0) {
-            throw new Error(`[MapDropData] 波次开始时间非法: row=${rowKey}, startTime=${row.startTime}`);
+
+        /** 波次运行时起始时间，Boss 波不依赖配置时间 */
+        let startTime = 0;
+        if (row.bossWave !== true) {
+            startTime = Number(row.startTime);
+            if (!Number.isFinite(startTime) || startTime < 0) {
+                throw new Error(`[MapDropData] 波次开始时间非法: row=${rowKey}, startTime=${row.startTime}`);
+            }
         }
 
         /** 当前波次事件数组解析结果 */

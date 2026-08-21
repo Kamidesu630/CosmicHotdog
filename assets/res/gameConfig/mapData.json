@@ -1,4 +1,4 @@
-{
+﻿{
   "1": {
     "mapKey": "initMap",
     "name": "地图",
@@ -6,7 +6,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -19,7 +18,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData2",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -32,7 +30,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData3",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -45,7 +42,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -58,7 +54,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -71,7 +66,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -84,7 +78,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -97,7 +90,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -110,7 +102,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -123,7 +114,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -136,7 +126,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -149,7 +138,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -162,7 +150,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -175,7 +162,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -188,7 +174,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -201,7 +186,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -214,7 +198,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -227,7 +210,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -240,7 +222,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -253,7 +234,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -266,7 +246,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -279,7 +258,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -292,7 +270,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -305,7 +282,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -318,7 +294,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -331,7 +306,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -344,7 +318,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -357,7 +330,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -370,7 +342,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -383,7 +354,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -396,7 +366,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -409,7 +378,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -422,7 +390,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -435,7 +402,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -448,7 +414,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -461,7 +426,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -474,7 +438,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -487,7 +450,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -500,7 +462,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -513,7 +474,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -526,7 +486,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -539,7 +498,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -552,7 +510,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -565,7 +522,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -578,7 +534,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -591,7 +546,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -604,7 +558,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -617,7 +570,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -630,7 +582,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
@@ -643,7 +594,6 @@
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
-    "clearTime": 240,
     "mapSize": [
       4057,
       2279
