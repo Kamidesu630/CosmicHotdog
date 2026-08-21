@@ -1,7 +1,7 @@
 {
   "1": {
     "key": "hero_1",
-    "name": "角色1",
+    "name": "姜世梅",
     "baseAttack": 20,
     "baseCritRate": 20,
     "baseCritDamage": 50,
@@ -28,12 +28,12 @@
     "bigSpinePath": "hero_1/prefab/bigHero",
     "headPath": "hero_1/img/img_common_head",
     "battlePreviewPath": "hero_1/prefab/heroPreview",
-    "desc": "角色1介绍内容",
+    "desc": "角色介绍",
     "defaultUnlocked": true
   },
   "2": {
     "key": "hero_2",
-    "name": "角色2",
+    "name": "霍燃燃",
     "baseAttack": 50,
     "baseCritRate": 20,
     "baseCritDamage": 50,
@@ -60,7 +60,7 @@
     "bigSpinePath": "hero_2/prefab/bigHero",
     "headPath": "hero_2/img/img_common_head",
     "battlePreviewPath": "hero_2/prefab/heroPreview",
-    "desc": "角色2介绍内容",
+    "desc": "角色介绍",
     "defaultUnlocked": false
   }
 }

@@ -394,7 +394,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": false,
-    "timelineTable": "bossTimeData",
+    "timelineTable": "301bossTimeData",
     "animation": false
   },
   "401": {

@@ -1,136 +1,103 @@
 {
   "1": {
-    "stageId": 2,
-    "wave": 1,
     "startTime": 0,
     "enemyId": [
-      101,
-      151
+      101
     ],
     "count": [
-      20,
-      10
+      20
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   },
   "2": {
-    "stageId": 2,
-    "wave": 2,
     "startTime": 20,
     "enemyId": [
-      101,
-      151,
-      102,
-      152
+      110
     ],
     "count": [
-      20,
-      10,
-      5,
-      3
+      30
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   },
   "3": {
-    "stageId": 2,
-    "wave": 3,
     "startTime": 40,
     "enemyId": [
-      201,
-      101,
-      151
+      110,
+      101
     ],
     "count": [
-      1,
-      20,
-      10
+      2,
+      20
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   },
   "4": {
-    "stageId": 2,
-    "wave": 4,
     "startTime": 60,
     "enemyId": [
-      202,
       101,
-      151
+      102
     ],
     "count": [
-      1,
       20,
-      10
+      20
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.9
   },
   "5": {
-    "stageId": 2,
-    "wave": 5,
     "startTime": 80,
     "enemyId": [
-      103,
+      101,
       152
     ],
     "count": [
-      20,
+      30,
       10
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.9
   },
   "6": {
-    "stageId": 2,
-    "wave": 6,
     "startTime": 100,
     "enemyId": [
-      203,
-      102,
-      152
+      101
     ],
     "count": [
-      1,
-      20,
-      10
+      40
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 1.1
   },
   "7": {
-    "stageId": 2,
-    "wave": 7,
     "startTime": 120,
     "enemyId": [
-      204,
-      103,
-      104
+      101,
+      201,
+      152,
+      102
     ],
     "count": [
+      30,
       1,
-      20,
+      10,
       10
     ],
     "duration": 20,
-    "baseMultiplier": 1
+    "baseMultiplier": 1.1
   },
   "8": {
-    "stageId": 2,
-    "wave": 8,
-    "startTime": 140,
+    "startTime": 120,
     "enemyId": [
-      205,
-      105,
-      106
+      301
     ],
     "count": [
-      1,
-      20,
-      10
+      1
     ],
-    "duration": 20,
+    "duration": 0,
+    "bossWave": true,
     "baseMultiplier": 1
   }
 }

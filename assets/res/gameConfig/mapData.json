@@ -30,7 +30,7 @@
     "name": "地图",
     "bundle": "map_1",
     "prefab": "prefab/map",
-    "spawnWave": "spawnWaveData1",
+    "spawnWave": "spawnWaveData2",
     "enemyMaxCount": 50,
     "clearTime": 240,
     "mapSize": [
