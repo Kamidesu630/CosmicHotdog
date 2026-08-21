@@ -89,15 +89,98 @@
     "baseMultiplier": 1.1
   },
   "8": {
-    "startTime": 120,
+    "startTime": 140,
     "enemyId": [
-      301
+      101,
+      110,
+      102
     ],
     "count": [
-      1
+      20,
+      20,
+      20
     ],
-    "duration": 0,
-    "bossWave": true,
-    "baseMultiplier": 1
+    "duration": 20,
+    "baseMultiplier": 1.1
+  },
+  "9": {
+    "startTime": 160,
+    "enemyId": [
+      103,
+      105,
+      152
+    ],
+    "count": [
+      10,
+      20,
+      5
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.1
+  },
+  "10": {
+    "startTime": 180,
+    "enemyId": [
+      101,
+      102
+    ],
+    "count": [
+      20,
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.1
+  },
+  "11": {
+    "startTime": 200,
+    "enemyId": [
+      101,
+      152
+    ],
+    "count": [
+      30,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.1
+  },
+  "12": {
+    "startTime": 220,
+    "enemyId": [
+      101
+    ],
+    "count": [
+      40
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.1
+  },
+  "13": {
+    "startTime": 240,
+    "enemyId": [
+      101,
+      110,
+      102
+    ],
+    "count": [
+      20,
+      20,
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.1
+  },
+  "14": {
+    "startTime": 260,
+    "enemyId": [
+      201,
+      103
+    ],
+    "count": [
+      2,
+      10
+    ],
+    "duration": 10,
+    "baseMultiplier": 1.1
   }
 }
