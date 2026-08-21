@@ -1,4 +1,4 @@
-import { _decorator, Animation, Label, Node, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Button, Label, Node, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { ColorAffixRuntime, resolveColorAffixDescription } from '../../../../cfg/colorAffixRuntimeData';
@@ -22,6 +22,10 @@ export class EntrySelectCard extends BaseWindow {
 
     /** 动画组件 */
     private _animation:Animation = null;
+    /** 根节点按钮组件 */
+    private _button: Button = null;
+    /** 是否已经触发选择 */
+    private _hasSelectTriggered: boolean = false;
 
     constructor() {
         super();
@@ -46,17 +50,25 @@ export class EntrySelectCard extends BaseWindow {
         this._isClickEventBound = true;
 
         this._animation = this.node.getComponent(Animation);
+        this._button = this.node.getComponent(Button);
     }
 
     /** 显示并播放入场动画 */
     public playEnterAnimation() {
         this.node.active = true;
+        this._hasSelectTriggered = false;
+        this._button.interactable = true;
         this._animation.play('entrySelectStatsIn');
         this._animation.getState(this._animation.defaultClip.name).sample();
     }
 
     /** 播放选择动画 */
     public playSelectAnimation() {
+        if (this._hasSelectTriggered) {
+            return;
+        }
+        this._hasSelectTriggered = true;
+        this._button.interactable = false;
         this._animation.play('entrySelectStatsClick');
     }
 
@@ -184,6 +196,9 @@ export class EntrySelectCard extends BaseWindow {
 
     /** 响应卡牌点击 */
     private onClickCard() {
+        if (this._hasSelectTriggered) {
+            return;
+        }
         if (this._clickHandler === null) {
             throw new Error(`[EntrySelectCard] 卡牌点击回调不存在: node=${this.node.name}`);
         }
