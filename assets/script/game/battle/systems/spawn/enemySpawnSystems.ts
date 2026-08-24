@@ -696,6 +696,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossWaveBlocked = true;
         this._blockingBossNode = enemyNode;
         app.combatData.isBossWaveReached = true;
+        app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
         await app.combatData.commonBattleHUD.playBossBattleTransition(enemyNode);
         // this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');
     }

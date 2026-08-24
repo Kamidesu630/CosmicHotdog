@@ -267,6 +267,10 @@ export class BattleCommon extends BaseWindow {
 
     /** 刷新当前波次文本 */
     private refreshBattleWaveText(wave: number) {
+        if (app.combatData.isBossWaveReached) {
+            this._battleWaveText.string = '击败BOSS';
+            return;
+        }
         this._battleWaveText.string = `第${wave}/${this._totalBattleWaveCount}波`;
     }
 
