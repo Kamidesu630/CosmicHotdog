@@ -1,0 +1,81 @@
+function __initApp () {  // 初始化应用
+globalThis.__wxRequire = require;  // 修复独立引擎中 require 不可用的问题
+wx.hgSdk = require('./HgSdk');
+require('./web-adapter');
+const firstScreen = require('./first-screen');
+
+<%- include(cocosTemplate, {}) %>
+
+// 按 iOS 屏幕方向调整画布尺寸。
+const info = wx.getSystemInfoSync();
+if (canvas){
+    var _w = canvas.width;
+    var _h = canvas.height;
+    if (info.screenWidth < info.screenHeight) {
+        if (canvas.width > canvas.height) {
+            _w = canvas.height;
+            _h = canvas.width;
+        }
+    } else {
+        if (canvas.width < canvas.height) {
+            _w = canvas.height;
+            _h = canvas.width;
+        }
+    }
+    canvas.width = _w;
+    canvas.height = _h;
+}
+// 调整初始画布尺寸。
+if (canvas && window.devicePixelRatio >= 2) {canvas.width *= info.devicePixelRatio; canvas.height *= info.devicePixelRatio;}
+
+const importMap = require("<%= importMapFile%>").default;
+System.warmup({
+    importMap,
+    importMapUrl: '<%= importMapFile%>',
+    defaultHandler: (urlNoSchema) => {
+        require('.' + urlNoSchema);
+    },
+    handlers: {
+        'plugin:': (urlNoSchema) => {
+            requirePlugin(urlNoSchema);
+        },
+        'project:': (urlNoSchema) => {
+            require(urlNoSchema);
+        },
+    },
+});
+
+firstScreen.start('<%= alpha %>', '<%= antialias %>', '<%= useWebgl2 %>').then(() => {
+    return System.import('<%= applicationJs %>');
+}).then((module) => {
+    return firstScreen.setProgress(0.2).then(() => Promise.resolve(module));
+}).then(({ Application }) => {
+    return new Application();
+}).then((application) => {
+    return firstScreen.setProgress(0.4).then(() => Promise.resolve(application));
+}).then((application) => {
+    return onApplicationCreated(application);
+}).catch((err) => {
+    console.error(err);
+});
+
+function onApplicationCreated(application) {
+    return System.import('cc').then((module) => {
+        return firstScreen.setProgress(0.6).then(() => Promise.resolve(module));
+    }).then((cc) => {
+        require('./engine-adapter');
+        return application.init(cc);
+    }).then(() => {
+        return firstScreen.end().then(() => application.start());
+    });
+}
+
+}  // 初始化应用
+
+// 微信 Android 端需在第二帧获取正确的屏幕尺寸。
+var sysInfo = wx.getSystemInfoSync();
+if (sysInfo.platform.toLocaleLowerCase() === 'android') {
+    GameGlobal.requestAnimationFrame (__initApp);
+} else {
+    __initApp();
+}

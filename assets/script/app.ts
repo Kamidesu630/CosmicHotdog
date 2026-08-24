@@ -84,6 +84,9 @@ class App{
     /**局内战斗存档系统 */
     private _battleSaveSystem!: BattleSaveSystem;
 
+    /** 小游戏 SDK 实例 */
+    private _sdk: MiniGameSdk = null;
+
     /**
      * 在用户同意协议前的初始化
      * 防止提前获取用户权限，导致隐私政策无法通过
@@ -124,6 +127,12 @@ class App{
         this._heroDataSystem = new HeroDataSystem(this._userModel, this._heroRuntimeData);
         this._taskSystem = new TaskSystem(this._taskRuntimeData, this._userModel);
         this._objectPoolManager = new ObjectPoolManager();
+        
+        if (typeof tt !== 'undefined') {
+            this._sdk = new tt.hgSdk();
+        } else if (typeof wx !== 'undefined') {
+            this._sdk = new wx.hgSdk();
+        }
 
         this._globalFunc = new GlobalFunc();
 
@@ -169,6 +178,11 @@ class App{
     /**资源控制器 */
     public get loadResMgr():LoadResMgr{
         return this._loadResMgr;
+    }
+
+    /** 获取当前小游戏 SDK */
+    public get sdk(): MiniGameSdk {
+        return this._sdk;
     }
 
     /**
