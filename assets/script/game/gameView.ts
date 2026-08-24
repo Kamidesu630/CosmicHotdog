@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Prefab, Widget } from 'cc';
+import { _decorator, instantiate, Prefab, SpriteFrame, Widget } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -28,11 +28,17 @@ export class GameView extends BaseView {
     private _battleSettingRequestVersion: number = 0;
     /** 正在创建的局内设置请求版本 */
     private _battleSettingOpeningRequestVersion: number = -1;
+    /** 首局启动页资源后台预加载是否已启动 */
+    private _hasStartedFirstGameHomeResourceWarmup: boolean = false;
 
     public async initUI(data?: any): Promise<void> {
+        this.addListener();
+        if (app.userModel.isFirstGameEntry) {
+            await this.startFirstGameBattle();
+            return;
+        }
         /** 启动流程已显示加载界面，首次进入主页不重复重置进度 */
         await this.initHome(true);
-        this.addListener();
     }
 
     /**添加监听事件 */
@@ -59,6 +65,13 @@ export class GameView extends BaseView {
         }
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
         this.startHomeWindowWarmup();
+    }
+
+    /** 新用户首次启动时直接进入地图 1 战斗 */
+    private async startFirstGameBattle() {
+        app.battleSaveSystem.clearSave();
+        app.combatData.mapId = 1;
+        await this.startNormalGame();
     }
 
     /** 清理当前战斗后进入战斗准备界面 */
@@ -139,6 +152,10 @@ export class GameView extends BaseView {
             await this.enterCurrentBattle();
             app.audioMgr.playBattleAudio();
             app.uiMgr.completeLoadingGameWindow();
+            if (app.userModel.isFirstGameEntry) {
+                app.userModel.completeFirstGameEntry();
+                this.startFirstGameHomeResourceWarmup();
+            }
         }
         catch (error) {
             app.combatData.isBattleFlowActive = false;
@@ -147,6 +164,40 @@ export class GameView extends BaseView {
         }
         finally {
             this._isBattleTransitionRunning = false;
+        }
+    }
+
+    /** 首局进入战斗后静默预加载启动页及当前英雄展示资源 */
+    private startFirstGameHomeResourceWarmup() {
+        if (this._hasStartedFirstGameHomeResourceWarmup) {
+            return;
+        }
+        this._hasStartedFirstGameHomeResourceWarmup = true;
+        this.scheduleOnce(() => {
+            this.preloadFirstGameHomeResources();
+        }, 0);
+    }
+
+    /** 执行首局启动页资源预加载，不阻塞当前战斗 */
+    private async preloadFirstGameHomeResources() {
+        try {
+            await app.uiMgr.preloadWindowPrefab(AppEventType.GAME_STARTGAME_WINDOW);
+            await app.heroRuntimeData.ensureInitialized();
+            /** 当前英雄展示配置 */
+            const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
+            await app.loadResMgr.loadAsset<Prefab>(
+                heroRuntime.bigSpinePath,
+                Prefab,
+                heroRuntime.bundle,
+            );
+            await app.loadResMgr.loadAsset<SpriteFrame>(
+                `${heroRuntime.headPath}/spriteFrame`,
+                SpriteFrame,
+                heroRuntime.bundle,
+            );
+        }
+        catch (error) {
+            console.error('[GameView] 首局启动页资源预加载失败', error);
         }
     }
 

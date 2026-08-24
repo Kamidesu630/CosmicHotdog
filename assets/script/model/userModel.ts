@@ -88,6 +88,8 @@ interface UserProgressCacheData {
 interface UserCacheSnapshot {
     /**缓存版本*/
     version: number;
+    /**是否已成功进入过游戏*/
+    hasCompletedFirstGameEntry?: boolean;
     /**用户设置*/
     setting: UserSettingCacheData;
     /**用户进度*/
@@ -104,8 +106,11 @@ export class UserModel{
     /** 全局本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr = null;
 
+    /** 是否尚未成功进入过首局游戏 */
+    private _isFirstGameEntry: boolean = true;
+
     /**玩家金币*/
-    private _gold: number = 100;
+    private _gold: number = 0;
 
     /**设置玩家金币*/
     public set gold(val: number) {
@@ -443,6 +448,22 @@ export class UserModel{
 
         this.applySettingCacheData(cacheSnapshot.setting);
         this.applyProgressCacheData(cacheSnapshot.progress);
+        /** 旧版本存档缺少该字段时视为已进入过游戏，保持原有启动流程 */
+        this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
+    }
+
+    /** 是否需要直接进入首局战斗 */
+    public get isFirstGameEntry() {
+        return this._isFirstGameEntry;
+    }
+
+    /** 首局战斗成功进入后固化首局完成状态 */
+    public completeFirstGameEntry() {
+        if (!this._isFirstGameEntry) {
+            return;
+        }
+        this._isFirstGameEntry = false;
+        this.saveToLocalCache();
     }
 
     /** 主动保存当前用户数据到本地缓存 */
@@ -492,6 +513,7 @@ export class UserModel{
     private createDefaultCacheSnapshot(): UserCacheSnapshot {
         return {
             version: UserModel.CACHE_VERSION,
+            hasCompletedFirstGameEntry: false,
             setting: {
                 isMusic: true,
                 isSound: true,
@@ -529,6 +551,7 @@ export class UserModel{
     private buildCacheSnapshot(): UserCacheSnapshot {
         return {
             version: UserModel.CACHE_VERSION,
+            hasCompletedFirstGameEntry: !this._isFirstGameEntry,
             setting: {
                 isMusic: this._isMusic,
                 isSound: this._isSound,
@@ -615,6 +638,11 @@ export class UserModel{
 
     /** 校验缓存结构是否可用 */
     private isSnapshotStructValid(cacheSnapshot: UserCacheSnapshot) {
+        if (cacheSnapshot.hasCompletedFirstGameEntry !== undefined) {
+            if (typeof cacheSnapshot.hasCompletedFirstGameEntry !== 'boolean') {
+                return false;
+            }
+        }
         if (!cacheSnapshot.setting) {
             return false;
         }
