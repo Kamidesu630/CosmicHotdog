@@ -411,6 +411,7 @@ export class BossBrain extends EnemySkillBrainBase {
     private async triggerTimelineBossSkill(timelineStep: BossTimelineStepRuntime, skillRuntime: BossSkillRuntime) {
         this.refreshAttackTarget();
         const castTarget = this.resolveEnemySkillTarget();
+        this.unitController.unitMove.faceTarget(this.getAttackTargetWorldPosition());
         const finalReaction = timelineStep.reaction === null ? skillRuntime.reaction : timelineStep.reaction;
         const castPromise = skillRuntime.component.triggerByTargetNode(castTarget, finalReaction, true);
         if (skillRuntime.component.isCasting) {

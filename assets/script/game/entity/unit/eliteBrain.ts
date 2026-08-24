@@ -220,6 +220,7 @@ export class EliteBrain extends EnemySkillBrainBase {
             if (!this.isTargetInEliteSkillSearchRange(skillRuntime.component, castTarget)) {
                 continue;
             }
+            this.unitController.unitMove.faceTarget(this.getAttackTargetWorldPosition());
             /** 本次施法所属的技能运行时版本 */
             const runtimeVersion = this._runtimeVersion;
             skillRuntime.component.triggerByTargetNode(
