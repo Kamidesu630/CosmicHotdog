@@ -122,6 +122,11 @@ export class GroundFire extends BaseEnemySkill {
         return this._isCasting;
     }
 
+    /** 仅在触发动画结束前阻断施法者的常规行为与后续技能 */
+    public get shouldBlockOtherSkillsDuringCasting() {
+        return !this._isControlReleased;
+    }
+
     /** 按目标节点触发一次地火技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
