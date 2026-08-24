@@ -24,6 +24,7 @@ import { TaskSystem } from './game/globalSystem/taskSystem';
 import { LocalCacheMgr } from './framework/manager/localCacheMgr';
 import { ColorAffixRuntimeData } from './cfg/colorAffixRuntimeData';
 import { BattleSaveSystem } from './game/globalSystem/battleSaveSystem';
+import { SdkMgr } from './framework/manager/sdkMgr';
 
 const { ccclass, property } = _decorator;
 
@@ -84,8 +85,8 @@ class App{
     /**局内战斗存档系统 */
     private _battleSaveSystem!: BattleSaveSystem;
 
-    /** 小游戏 SDK 实例 */
-    private _sdk: MiniGameSdk = null;
+    /** 小游戏 SDK 管理器 */
+    private _sdkMgr!: SdkMgr;
 
     /**
      * 在用户同意协议前的初始化
@@ -127,12 +128,8 @@ class App{
         this._heroDataSystem = new HeroDataSystem(this._userModel, this._heroRuntimeData);
         this._taskSystem = new TaskSystem(this._taskRuntimeData, this._userModel);
         this._objectPoolManager = new ObjectPoolManager();
-        
-        if (typeof tt !== 'undefined') {
-            this._sdk = new tt.hgSdk();
-        } else if (typeof wx !== 'undefined') {
-            this._sdk = new wx.hgSdk();
-        }
+        this._sdkMgr = new SdkMgr();
+        this._sdkMgr.init();
 
         this._globalFunc = new GlobalFunc();
 
@@ -180,9 +177,9 @@ class App{
         return this._loadResMgr;
     }
 
-    /** 获取当前小游戏 SDK */
-    public get sdk(): MiniGameSdk {
-        return this._sdk;
+    /** 获取小游戏 SDK 管理器 */
+    public get sdkMgr(): SdkMgr {
+        return this._sdkMgr;
     }
 
     /**

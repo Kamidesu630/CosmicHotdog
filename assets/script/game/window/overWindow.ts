@@ -1,4 +1,4 @@
-import { _decorator, Label, RichText, Vec3 } from 'cc';
+import { _decorator, Button, Label, RichText, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -17,6 +17,9 @@ const REVIVE_EXECUTE_RADIUS = 400;
 export class OverWindow extends BaseWindow {
     /**缓存金币文本组件*/
     private _goldText: Label = null;
+
+    /** 是否正在处理结算按钮操作 */
+    private _isActionProcessing: boolean = false;
 
     constructor() {
         super();
@@ -51,39 +54,77 @@ export class OverWindow extends BaseWindow {
     }
 
     /** 复活角色 */
-    private reviveHero() {
-        /** 当前英雄控制器 */
-        const heroController = app.combatData.heroData.node.getComponent(HeroController);
-        if (!(heroController instanceof HeroController)) {
-            throw new Error('[OverWindow] 当前英雄控制器不存在，无法执行复活传送');
+    private async reviveHero() {
+        if (this._isActionProcessing) {
+            return;
         }
-        /** 玩家死亡世界坐标 */
-        const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
-        heroController.heroMoveScript.teleportToWorldPosition(heroDeathWorldPosition);
-        heroController.reviveWithInvincible();
-        this.executeReviveCleanup();
-        app.combatData.gameOverReason = GameOverReason.NONE;
-        app.combatData.resetGameOverWarningRequested = true;
-        app.combatData.commonBattleHUD.setEntrySelectVisible(true);
-        app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
-        app.audioMgr.resumeTargetBgm();
-        this.closeSelf();
+
+        this._isActionProcessing = true;
+        this.setActionButtonInteractable(false);
+        /** 是否完整观看激励视频 */
+        const isRewarded = await app.sdkMgr.playRewardedVideo();
+        if (isRewarded) {
+            const heroController = app.combatData.heroData.node.getComponent(HeroController);
+            if (!(heroController instanceof HeroController)) {
+                throw new Error('[OverWindow] 当前英雄控制器不存在，无法执行复活传送');
+            }
+            /** 玩家死亡世界坐标 */
+            const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
+            heroController.heroMoveScript.teleportToWorldPosition(heroDeathWorldPosition);
+            heroController.reviveWithInvincible();
+            this.executeReviveCleanup();
+            app.combatData.gameOverReason = GameOverReason.NONE;
+            app.combatData.resetGameOverWarningRequested = true;
+            app.combatData.commonBattleHUD.setEntrySelectVisible(true);
+            app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
+            app.audioMgr.resumeTargetBgm();
+            this.closeSelf();
+        } else {
+            this._isActionProcessing = false;
+            this.setActionButtonInteractable(true);
+        }
     }
 
     /** 点击返回主页 */
     public onClickHome() {
+        if (this._isActionProcessing) {
+            return;
+        }
+
+        this._isActionProcessing = true;
+        this.setActionButtonInteractable(false);
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 
     /** 复活增加计时 */
-    public reviveAddTime() {
-        app.combatData.battleRemainTime += 30;
-        app.combatData.gameOverReason = GameOverReason.NONE;
-        app.combatData.resetGameOverWarningRequested = true;
-        app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
-        app.audioMgr.resumeTargetBgm();
-        this.closeSelf();
+    public async reviveAddTime() {
+        if (this._isActionProcessing) {
+            return;
+        }
+
+        this._isActionProcessing = true;
+        this.setActionButtonInteractable(false);
+        /** 是否完整观看激励视频 */
+        const isRewarded = await app.sdkMgr.playRewardedVideo();
+        if (isRewarded) {
+            app.combatData.battleRemainTime += 30;
+            app.combatData.gameOverReason = GameOverReason.NONE;
+            app.combatData.resetGameOverWarningRequested = true;
+            app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
+            app.audioMgr.resumeTargetBgm();
+            this.closeSelf();
+        } else {
+            this._isActionProcessing = false;
+            this.setActionButtonInteractable(true);
+        }
+    }
+
+    /** 设置结算操作按钮是否可点击 */
+    private setActionButtonInteractable(interactable: boolean) {
+        this.views['btn_1'].getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['btn_3'].getChildByName('btn').getComponent(Button).interactable = interactable;
     }
 
     /** 刷新复活按钮显示状态 */

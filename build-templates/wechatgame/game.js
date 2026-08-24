@@ -1,12 +1,18 @@
-function __initApp () {  // 初始化应用
-globalThis.__wxRequire = require;  // 修复独立引擎中 require 不可用的问题
+function __initApp () {  // init app
+globalThis.__wxRequire = require;  // FIX: require cannot work in separate engine 
 wx.hgSdk = require('./HgSdk');
-require('./web-adapter');
+require('./web-adapter.69d48.js');
 const firstScreen = require('./first-screen');
 
-<%- include(cocosTemplate, {}) %>
 
-// 按 iOS 屏幕方向调整画布尺寸。
+// Polyfills bundle.
+require("src/polyfills.bundle.43263.js");
+
+// SystemJS support.
+require("src/system.bundle.f45da.js");
+
+
+// Adapt for IOS, swap if opposite
 const info = wx.getSystemInfoSync();
 if (canvas){
     var _w = canvas.width;
@@ -25,13 +31,13 @@ if (canvas){
     canvas.width = _w;
     canvas.height = _h;
 }
-// 调整初始画布尺寸。
+// Adjust initial canvas size
 if (canvas && window.devicePixelRatio >= 2) {canvas.width *= info.devicePixelRatio; canvas.height *= info.devicePixelRatio;}
 
-const importMap = require("<%= importMapFile%>").default;
+const importMap = require("src/import-map.02623.js").default;
 System.warmup({
     importMap,
-    importMapUrl: '<%= importMapFile%>',
+    importMapUrl: 'src/import-map.02623.js',
     defaultHandler: (urlNoSchema) => {
         require('.' + urlNoSchema);
     },
@@ -45,8 +51,8 @@ System.warmup({
     },
 });
 
-firstScreen.start('<%= alpha %>', '<%= antialias %>', '<%= useWebgl2 %>').then(() => {
-    return System.import('<%= applicationJs %>');
+firstScreen.start('default', 'default', 'true').then(() => {
+    return System.import('./application.ade72.js');
 }).then((module) => {
     return firstScreen.setProgress(0.2).then(() => Promise.resolve(module));
 }).then(({ Application }) => {
@@ -63,16 +69,16 @@ function onApplicationCreated(application) {
     return System.import('cc').then((module) => {
         return firstScreen.setProgress(0.6).then(() => Promise.resolve(module));
     }).then((cc) => {
-        require('./engine-adapter');
+        require('./engine-adapter.1eea2.js');
         return application.init(cc);
     }).then(() => {
         return firstScreen.end().then(() => application.start());
     });
 }
 
-}  // 初始化应用
+}  // init app
 
-// 微信 Android 端需在第二帧获取正确的屏幕尺寸。
+// NOTE: on WeChat Android end, we can only get the correct screen size at the second tick of game.
 var sysInfo = wx.getSystemInfoSync();
 if (sysInfo.platform.toLocaleLowerCase() === 'android') {
     GameGlobal.requestAnimationFrame (__initApp);

@@ -1,4 +1,4 @@
-import { _decorator, isValid, Label, RichText, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Button, isValid, Label, RichText, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -17,6 +17,8 @@ export class VictoryWindow extends BaseWindow {
     private readonly _goldRewardIconPath: string = 'item/icon_common_item_gold/spriteFrame';
     /** 金币奖励图标所属分包 */
     private readonly _goldRewardIconBundle: string = 'common';
+    /** 是否正在处理结算按钮操作 */
+    private _isActionProcessing: boolean = false;
     constructor() {
         super();
         this.views['btn_1'] = null;
@@ -92,24 +94,48 @@ export class VictoryWindow extends BaseWindow {
     }
 
     /** 双倍奖励 */
-    private doubleReward() {
-        /** 本局已结算的基础金币奖励 */
-        const battleGoldGain = app.combatData.battleGoldGain;
-        /** 双倍后的金币奖励数量 */
-        const doubleBattleGoldGain = battleGoldGain * 2;
-        /** 先关闭按钮，阻止连续点击重复发奖 */
-        this.views['btn_2'].active = false;
-        app.userModel.gold = app.userModel.gold + battleGoldGain;
-        /** 奖励数量文本 */
-        const rewardCountText = this.views['rewardList'].getChildByName('item').getChildByName('count').getComponent(Label);
-        rewardCountText.string = doubleBattleGoldGain.toString();
+    private async doubleReward() {
+        if (this._isActionProcessing) {
+            return;
+        }
+
+        this._isActionProcessing = true;
+        const isRewarded = await app.sdkMgr.playRewardedVideo();
+        if(isRewarded){
+            /** 本局已结算的基础金币奖励 */
+            const battleGoldGain = app.combatData.battleGoldGain;
+            /** 双倍后的金币奖励数量 */
+            const doubleBattleGoldGain = battleGoldGain * 2;
+            /** 先关闭按钮，阻止连续点击重复发奖 */
+            this.views['btn_2'].active = false;
+            app.userModel.gold = app.userModel.gold + battleGoldGain;
+            /** 奖励数量文本 */
+            const rewardCountText = this.views['rewardList'].getChildByName('item').getChildByName('count').getComponent(Label);
+            rewardCountText.string = doubleBattleGoldGain.toString();
+            this._isActionProcessing = false;
+        } else {
+            this._isActionProcessing = false;
+            this.setActionButtonInteractable(true);
+        }
     }
 
     /** 点击返回战斗准备界面 */
     public onClickHome() {
+        if (this._isActionProcessing) {
+            return;
+        }
+
+        this._isActionProcessing = true;
+        this.setActionButtonInteractable(false);
         /** 结算窗口挂在全局窗口层，需要先主动关闭，再完成战斗清理 */
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_OPEN_BATTLE_PREP_EVENT);
+    }
+
+    /** 设置结算操作按钮是否可点击 */
+    private setActionButtonInteractable(interactable: boolean) {
+        this.views['btn_1'].getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = interactable;
     }
 
     /**更新持有金币*/

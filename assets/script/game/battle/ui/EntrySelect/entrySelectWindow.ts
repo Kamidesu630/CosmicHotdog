@@ -393,11 +393,22 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     /** 点击刷新按钮 */
-    private onClickRefreshButton() {
+    private async onClickRefreshButton() {
         if (this._isProcessing) {
             return;
         }
+        
         if (this._refreshRemainCount <= 0) {
+            this._isProcessing = true;
+            this.refreshActionButtonState();
+            /** 是否完整观看激励视频 */
+            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            this._isProcessing = false;
+            if (isRewarded) {
+                this.reloadCurrentCandidates();
+            } else {
+                this.refreshActionButtonState();
+            }
             return;
         }
 
@@ -406,7 +417,7 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     /** 点击全领按钮 */
-    private onClickTakeAllButton() {
+    private async onClickTakeAllButton() {
         if (this._isProcessing) {
             return;
         }
@@ -416,12 +427,19 @@ export class EntrySelectWindow extends BaseWindow {
 
         this._isProcessing = true;
         this.refreshActionButtonState();
-
-        this.applyAllDisplayedCandidateReward();
-        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
-            this._displayedCardRuntimeList[i].card.playSelectAnimation();
+        /** 是否完整观看激励视频 */
+        const isRewarded = await app.sdkMgr.playRewardedVideo();
+        if (isRewarded) {
+            this.refreshActionButtonState();
+            this.applyAllDisplayedCandidateReward();
+            for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+                this._displayedCardRuntimeList[i].card.playSelectAnimation();
+            }
+            this.hidePopUpWindowAfterCardClickAnimation();
+        } else {
+            this._isProcessing = false;
+            this.refreshActionButtonState();
         }
-        this.hidePopUpWindowAfterCardClickAnimation();
     }
 
     /** 动态加载属性词条 */
