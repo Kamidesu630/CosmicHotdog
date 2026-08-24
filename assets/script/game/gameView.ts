@@ -272,6 +272,7 @@ export class GameView extends BaseView {
 
         this._battleSettingWindow = settingWindow;
         app.combatData.battlePauseSystem.pause(BattlePauseReason.SETTING);
+        app.audioMgr.pauseBgAudio();
         if (app.combatData.commonBattleHUD !== null) {
             app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
         }
@@ -316,6 +317,9 @@ export class GameView extends BaseView {
     /** 局内设置窗口完成关闭后的引用清理 */
     private onBattleSettingWindowClosed() {
         this._battleSettingWindow = null;
+        if (!this.isBattleSettlementStarting()) {
+            app.audioMgr.resumeBgAudio();
+        }
     }
 
     /** 统一处理胜利结算界面 */
