@@ -42,14 +42,6 @@ export class DeathCharge extends BaseEnemySkill {
     })
     public configChargeDuration: number = 2;
 
-    /** 技能伤害值 */
-    @property({
-        type: CCFloat,
-        displayName: '技能伤害',
-        tooltip: '沿途命中目标时造成的单次伤害',
-    })
-    public configDamage: number = 100;
-
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
 
@@ -208,7 +200,6 @@ export class DeathCharge extends BaseEnemySkill {
         this.configChargeDistance = previewComponent.configChargeDistance;
         this.configChargeWidth = previewComponent.configChargeWidth;
         this.configChargeDuration = previewComponent.configChargeDuration;
-        this.configDamage = previewComponent.configDamage;
     }
 
     protected update(dt: number) {
@@ -528,13 +519,7 @@ export class DeathCharge extends BaseEnemySkill {
     /** 构建伤害效果缓存 */
     private buildDamageEffectList() {
         this._damageEffectList.length = 0;
-        this._damageEffectList.push({
-            effectId: 0,
-            name: 'bossDeathChargeDamage',
-            effectKey: 'damage',
-            value: this.buildScaledSkillDamage(this.configDamage),
-            duration: 0,
-        });
+        this._damageEffectList.push(this.buildDamageEffect('bossDeathChargeDamage'));
     }
 
     /** 构建效果上下文缓存 */
@@ -575,9 +560,6 @@ export class DeathCharge extends BaseEnemySkill {
         }
         if (this.configChargeDuration <= 0) {
             throw new Error(`[${DeathCharge.SKILL_NAME}] 冲撞时长必须大于0: duration=${this.configChargeDuration}`);
-        }
-        if (this.configDamage <= 0) {
-            throw new Error(`[${DeathCharge.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
         }
     }
 

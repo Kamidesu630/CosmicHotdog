@@ -32,9 +32,6 @@ export class HalfSlash extends BaseEnemySkill {
     /** 技能日志名 */
     private static readonly SKILL_NAME: string = 'HalfSlash';
 
-    /** 技能伤害 */
-    private _configDamage: number = 100;
-
     /** 半场斩触发特效预制体 */
     @property({
         type: Prefab,
@@ -177,7 +174,6 @@ export class HalfSlash extends BaseEnemySkill {
             throw new Error(`[${HalfSlash.SKILL_NAME}] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
         }
         this.copyBaseConfigFrom(previewComponent);
-        this._configDamage = previewComponent._configDamage;
         this._hitEpsilon = previewComponent._hitEpsilon;
         this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
     }
@@ -343,13 +339,7 @@ export class HalfSlash extends BaseEnemySkill {
     /** 构建伤害效果缓存 */
     private buildDamageEffectList() {
         this._damageEffectList.length = 0;
-        this._damageEffectList.push({
-            effectId: 0,
-            name: 'bossHalfSlashDamage',
-            effectKey: 'damage',
-            value: this.buildScaledSkillDamage(this._configDamage),
-            duration: 0,
-        });
+        this._damageEffectList.push(this.buildDamageEffect('bossHalfSlashDamage'));
     }
 
     /** 构建效果上下文缓存 */
@@ -595,9 +585,6 @@ export class HalfSlash extends BaseEnemySkill {
     /** 校验基础配置 */
     private validateConfig() {
         this.validateBaseConfig(HalfSlash.SKILL_NAME);
-        if (this._configDamage <= 0) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] 技能伤害必须大于0: damage=${this._configDamage}`);
-        }
         if (this.configCastEffectPrefab === null) {
             throw new Error(`[${HalfSlash.SKILL_NAME}] 半场斩触发特效预制体不能为空`);
         }

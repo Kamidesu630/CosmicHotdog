@@ -18,6 +18,10 @@ interface EnemySkillConfig {
     reaction: number;
     /** 技能资源路径 */
     skillPath: string;
+    /** 技能伤害，空值时使用预制体配置 */
+    damage?: unknown;
+    /** 技能冷却，空值时使用预制体配置 */
+    cooldown?: unknown;
 }
 
 /** 精英技能运行时 */
@@ -288,10 +292,12 @@ export class EliteBrain extends EnemySkillBrainBase {
         const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, ENEMY_SKILL_TABLE_NAME, String(skillId), 'reaction');
         const skillPath = this.readRequiredStringField(skillRow.skillPath, ENEMY_SKILL_TABLE_NAME, String(skillId), 'skillPath');
         const skillName = this.readRequiredStringField(skillRow.name, ENEMY_SKILL_TABLE_NAME, String(skillId), 'name');
+        const skillDamage = this.parseOptionalPositiveNumber(skillRow.damage, ENEMY_SKILL_TABLE_NAME, String(skillId), 'damage');
+        const skillCooldown = this.parseOptionalNonNegativeNumber(skillRow.cooldown, ENEMY_SKILL_TABLE_NAME, String(skillId), 'cooldown');
 
         await app.loadResMgr.loadBundle(skillBundle);
         const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);
-        const component = this.buildEnemySkillComponent(skillPrefab, skillId, skillReaction, skillPath, 'EliteBrain');
+        const component = this.buildEnemySkillComponent(skillPrefab, skillId, skillReaction, skillDamage, skillCooldown, skillPath, 'EliteBrain');
         return {
             skillId: skillId,
             name: skillName,

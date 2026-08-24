@@ -49,14 +49,6 @@ export class GroundFire extends BaseEnemySkill {
     })
     public configRadius: number = 120;
 
-    /** 技能伤害值 */
-    @property({
-        type: CCFloat,
-        displayName: '技能伤害',
-        tooltip: '单个地火爆发时对范围内目标造成的单次伤害',
-    })
-    public configDamage: number = 100;
-
     /** 触发技能特效预制体 */
     @property({
         type: Prefab,
@@ -192,7 +184,6 @@ export class GroundFire extends BaseEnemySkill {
         this.configDurationSeconds = previewComponent.configDurationSeconds;
         this.configSpawnIntervalSeconds = previewComponent.configSpawnIntervalSeconds;
         this.configRadius = previewComponent.configRadius;
-        this.configDamage = previewComponent.configDamage;
         this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
     }
 
@@ -473,13 +464,7 @@ export class GroundFire extends BaseEnemySkill {
     /** 构建伤害效果缓存 */
     private buildDamageEffectList() {
         this._damageEffectList.length = 0;
-        this._damageEffectList.push({
-            effectId: 0,
-            name: 'bossGroundFireDamage',
-            effectKey: 'damage',
-            value: this.buildScaledSkillDamage(this.configDamage),
-            duration: 0,
-        });
+        this._damageEffectList.push(this.buildDamageEffect('bossGroundFireDamage'));
     }
 
     /** 构建效果上下文缓存 */
@@ -556,9 +541,6 @@ export class GroundFire extends BaseEnemySkill {
         }
         if (this.configRadius <= 0) {
             throw new Error(`[${GroundFire.SKILL_NAME}] 地火半径必须大于0: radius=${this.configRadius}`);
-        }
-        if (this.configDamage <= 0) {
-            throw new Error(`[${GroundFire.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
         }
         if (this.configCastEffectPrefab === null) {
             throw new Error(`[${GroundFire.SKILL_NAME}] 技能释放特效预制体不能为空`);

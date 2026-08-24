@@ -51,14 +51,6 @@ export class WaveBarrage extends BaseEnemySkill {
     })
     public configEdgeRadius: number = 30;
 
-    /** 技能伤害值 */
-    @property({
-        type: CCFloat,
-        displayName: '技能伤害',
-        tooltip: '技能触发时对矩形范围内目标造成的单次伤害',
-    })
-    public configDamage: number = 100;
-
     /** 触发技能特效预制体 */
     @property({
         type: Prefab,
@@ -184,7 +176,6 @@ export class WaveBarrage extends BaseEnemySkill {
         this.configBarrageLength = previewComponent.configBarrageLength;
         this.configBarrageWidth = previewComponent.configBarrageWidth;
         this.configEdgeRadius = previewComponent.configEdgeRadius;
-        this.configDamage = previewComponent.configDamage;
         this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
     }
 
@@ -391,13 +382,7 @@ export class WaveBarrage extends BaseEnemySkill {
     /** 构建伤害效果缓存 */
     private buildDamageEffectList() {
         this._damageEffectList.length = 0;
-        this._damageEffectList.push({
-            effectId: 0,
-            name: 'bossWaveBarrageDamage',
-            effectKey: 'damage',
-            value: this.buildScaledSkillDamage(this.configDamage),
-            duration: 0,
-        });
+        this._damageEffectList.push(this.buildDamageEffect('bossWaveBarrageDamage'));
     }
 
     /** 构建效果上下文缓存 */
@@ -495,9 +480,6 @@ export class WaveBarrage extends BaseEnemySkill {
         }
         if (this.configEdgeRadius <= 0) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 边缘半径必须大于0: edgeRadius=${this.configEdgeRadius}`);
-        }
-        if (this.configDamage <= 0) {
-            throw new Error(`[${WaveBarrage.SKILL_NAME}] 技能伤害必须大于0: damage=${this.configDamage}`);
         }
         if (this.configCastEffectPrefab === null) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 技能释放特效预制体不能为空`);

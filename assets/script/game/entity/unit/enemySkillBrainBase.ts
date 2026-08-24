@@ -125,6 +125,8 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         skillPrefab: Prefab,
         skillId: number,
         skillReaction: number,
+        skillDamage: number | null,
+        skillCooldown: number | null,
         skillPath: string,
         ownerName: string,
     ) {
@@ -152,6 +154,12 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         runtimeComponent.copyConfigFrom(previewComponent);
         runtimeComponent.configSkillId = skillId;
         runtimeComponent.configReactionDuration = skillReaction;
+        if (skillDamage !== null) {
+            runtimeComponent.configDamage = skillDamage;
+        }
+        if (skillCooldown !== null) {
+            runtimeComponent.configCooldownSeconds = skillCooldown;
+        }
         runtimeComponent.initUI();
         previewNode.destroy();
         return runtimeComponent;
@@ -180,6 +188,34 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
             throw new Error(`[${this.constructor.name}] 配置字段不能小于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
         return numberValue;
+    }
+
+    /** 解析可选正数，空值时使用预制体配置 */
+    protected parseOptionalPositiveNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        if (rawValue === undefined || rawValue === null) {
+            return null;
+        }
+        const stringValue = String(rawValue).trim();
+        if (stringValue.length <= 0) {
+            return null;
+        }
+        const numberValue = this.parseNonNegativeNumber(rawValue, tableName, rowKey, fieldName);
+        if (numberValue <= 0) {
+            throw new Error(`[${this.constructor.name}] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        return numberValue;
+    }
+
+    /** 解析可选非负数，空值时使用预制体配置 */
+    protected parseOptionalNonNegativeNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        if (rawValue === undefined || rawValue === null) {
+            return null;
+        }
+        const stringValue = String(rawValue).trim();
+        if (stringValue.length <= 0) {
+            return null;
+        }
+        return this.parseNonNegativeNumber(rawValue, tableName, rowKey, fieldName);
     }
 
     /** 读取必填字符串字段 */

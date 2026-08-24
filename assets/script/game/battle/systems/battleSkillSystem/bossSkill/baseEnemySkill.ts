@@ -1,5 +1,6 @@
 import { _decorator, CCFloat, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
 
@@ -16,6 +17,14 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 默认反应时长 */
     public configReactionDuration: number = 0;
+
+    /** 技能基础伤害 */
+    @property({
+        type: CCFloat,
+        displayName: '技能伤害',
+        tooltip: '技能命中目标时造成的单次基础伤害',
+    })
+    public configDamage: number = 100;
 
     /** 技能冷却时长 */
     @property({
@@ -135,6 +144,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 同步通用配置字段 */
     protected copyBaseConfigFrom(previewComponent: BaseEnemySkill) {
         this.configReactionDuration = previewComponent.configReactionDuration;
+        this.configDamage = previewComponent.configDamage;
         this.configCooldownSeconds = previewComponent.configCooldownSeconds;
         this.configSearchRange = previewComponent.configSearchRange;
         this.enableCastAnimationName = previewComponent.enableCastAnimationName;
@@ -326,6 +336,9 @@ export abstract class BaseEnemySkill extends BaseWindow {
         if (this.configCooldownSeconds < 0) {
             throw new Error(`[${skillName}] 技能冷却时长不能小于0: cooldown=${this.configCooldownSeconds}`);
         }
+        if (this.configDamage <= 0) {
+            throw new Error(`[${skillName}] 技能伤害必须大于0: damage=${this.configDamage}`);
+        }
         if (this.configSearchRange < 0) {
             throw new Error(`[${skillName}] 技能索敌范围不能小于0: searchRange=${this.configSearchRange}`);
         }
@@ -339,6 +352,17 @@ export abstract class BaseEnemySkill extends BaseWindow {
         /** 所属怪物的波次基础倍率 */
         const baseMultiplier = this._unitController.baseMultiplier;
         return baseDamage * baseMultiplier;
+    }
+
+    /** 构建标准伤害效果 */
+    protected buildDamageEffect(effectName: string): EffectRuntime {
+        return {
+            effectId: 0,
+            name: effectName,
+            effectKey: 'damage',
+            value: this.buildScaledSkillDamage(this.configDamage),
+            duration: 0,
+        };
     }
 
     /** 解析所属控制器 */
