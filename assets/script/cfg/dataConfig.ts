@@ -1,7 +1,26 @@
-import { assetManager, AssetManager, JsonAsset } from 'cc';
+import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 
-/** 游戏配置远程资源包名称 */
-const GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
+/** 游戏配置 CDN 根地址 */
+const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/gameConfig';
+/** 单张配置表下载超时时间（毫秒） */
+const CONFIG_REQUEST_TIMEOUT = 10000;
+/** 配置表并发下载数量 */
+const CONFIG_REQUEST_CONCURRENCY = 4;
+/** 远程配置本地缓存模块键 */
+const REMOTE_CONFIG_CACHE_MODULE = 'remoteConfig';
+/** 本地配置 JSON 缓存键前缀 */
+const REMOTE_CONFIG_CONTENT_PREFIX = 'content:';
+/** 当前客户端支持的全部远程配置表名称 */
+const REMOTE_CONFIG_TABLE_NAME_LIST = [
+    '301bossTimeData', 'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
+    'colorAffixData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dropPoolItemData', 'durationUpgrade',
+    'effectData', 'enemySkillData', 'expData', 'expGainUpgrade', 'goldGainUpgrade', 'healthRegenUpgrade',
+    'heroData', 'itemData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
+    'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
+    'spawnWaveData2', 'spawnWaveData3', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
+    'weaponOptionData',
+] as const;
+
 /** 配置加载阶段通知 */
 export type DataConfigLoadProgressHandler = (description: string) => void;
 
@@ -15,9 +34,29 @@ interface RawDataConfigTable {
     [section: string]: unknown;
 }
 
+/** 本地或远端读取到的单张配置表 */
+interface RemoteConfigTableData {
+    /** 配置表名称 */
+    tableName: string;
+    /** 配置表原始内容 */
+    rawTable: unknown;
+    /** 配置表 JSON 原文 */
+    content: string;
+    /** 是否需要写入本地缓存 */
+    needPersist: boolean;
+}
+
+/** 完整配置缓存构建结果 */
+interface DataConfigCache {
+    /** 配置表缓存 */
+    tableMap: { [tableName: string]: unknown };
+    /** 数组表索引缓存 */
+    idMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } };
+}
+
 /**
  * 通用数据配置缓存中心（单例）
- * - 数据源：gameConfig 远程 Bundle 根目录下全部 Json 配置
+ * - 数据源：CDN gameConfig 目录下的 JSON 配置
  * - 启动加载一次后全局复用，避免运行期重复解析
  */
 export class DataConfig {
@@ -33,12 +72,22 @@ export class DataConfig {
     private _tableMap: { [tableName: string]: unknown } = Object.create(null);
     /** 数组表索引缓存：tableName -> (rowId -> 配置行) */
     private _idMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
+    /** 远程配置本地缓存管理器 */
+    private _localCacheMgr: LocalCacheMgr = null;
 
     public static get instance(): DataConfig {
         if (!this._instance) {
             this._instance = new DataConfig();
         }
         return this._instance;
+    }
+
+    /** 注入远程配置缓存管理器。 */
+    public configure(localCacheMgr: LocalCacheMgr) {
+        if (this._localCacheMgr !== null) {
+            throw new Error('[DataConfig] 缓存管理器不能重复配置');
+        }
+        this._localCacheMgr = localCacheMgr;
     }
 
     /** 初始化配置（语义化入口） */
@@ -57,8 +106,7 @@ export class DataConfig {
         if (this._loadingTask) {
             return this._loadingTask;
         }
-
-        this._loadingTask = this.loadFromGameConfigBundle(onProgress).then(() => {
+        this._loadingTask = this.loadFromRemoteConfig(onProgress).then(() => {
             this._loadingTask = null;
         }).catch((error) => {
             this._loadingTask = null;
@@ -100,31 +148,171 @@ export class DataConfig {
         return row as T;
     }
 
-    /** 从 gameConfig 远程 Bundle 读取并构建全量缓存。 */
-    private async loadFromGameConfigBundle(onProgress?: DataConfigLoadProgressHandler): Promise<void> {
-        /** 新配置缓存（整包替换，避免半更新） */
-        const nextTableMap: { [tableName: string]: unknown } = Object.create(null);
-        /** 新数组索引缓存（整包替换，避免半更新） */
-        const nextIdMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
-        this.notifyLoadProgress(onProgress, '正在加载游戏配置...');
-        /** gameConfig Bundle 根目录下的全部 json 资源 */
-        const jsonAssetList = await this.loadConfigJsonAssetList(onProgress);
+    /** 从 CDN 检查、下载并构建全量配置缓存。 */
+    private async loadFromRemoteConfig(onProgress?: DataConfigLoadProgressHandler): Promise<void> {
+        if (this._localCacheMgr === null) {
+            throw new Error('[DataConfig] 未配置远程配置缓存管理器');
+        }
+        this.notifyLoadProgress(onProgress, '正在检查游戏配置...');
+        /** 本地完整旧配置 */
+        const cachedTableList = this.loadCachedTableList();
+        /** 本地是否有可整体回退的配置 */
+        const hasCompleteCache = cachedTableList.length === REMOTE_CONFIG_TABLE_NAME_LIST.length;
+        /** 本次启动的完整配置表 */
+        let nextTableList: RemoteConfigTableData[];
+        try {
+            nextTableList = await this.loadRemoteTableList(cachedTableList, onProgress);
+        } catch (error) {
+            if (!hasCompleteCache) {
+                throw new Error(`[DataConfig] 远程配置更新失败且本地缓存不完整: ${this.getErrorMessage(error)}`);
+            }
+            console.warn(`[DataConfig] 远程配置更新失败，已使用完整本地缓存: ${this.getErrorMessage(error)}`);
+            nextTableList = cachedTableList;
+            this.notifyLoadProgress(onProgress, '网络不可用，正在使用本地游戏配置...');
+        }
         this.notifyLoadProgress(onProgress, '正在校验游戏配置...');
-        for (let i = 0; i < jsonAssetList.length; i++) {
-            /** 当前 json 资源 */
-            const jsonAsset = jsonAssetList[i];
-            /** 表名（默认取文件名） */
-            const tableName = this.getTableNameFromJsonAsset(jsonAsset);
+        /** 校验完成的新配置缓存 */
+        const nextCache = this.buildDataConfigCache(nextTableList);
+        this.persistChangedTableList(nextTableList);
+        this._tableMap = nextCache.tableMap;
+        this._idMapByTable = nextCache.idMapByTable;
+        this._loaded = true;
+    }
+
+    /** 读取本地所有有效配置表；存在缺失或损坏时不返回该表。 */
+    private loadCachedTableList(): RemoteConfigTableData[] {
+        /** 本地有效配置表列表 */
+        const cachedTableList: RemoteConfigTableData[] = [];
+        for (let i = 0; i < REMOTE_CONFIG_TABLE_NAME_LIST.length; i++) {
+            /** 当前表名 */
+            const tableName = REMOTE_CONFIG_TABLE_NAME_LIST[i];
+            /** 本地缓存的 JSON 字符串 */
+            const content = this._localCacheMgr.getString(REMOTE_CONFIG_CACHE_MODULE, `${REMOTE_CONFIG_CONTENT_PREFIX}${tableName}`, '');
+            if (content.length <= 0) {
+                continue;
+            }
+            try {
+                /** 本地缓存解析结果 */
+                const rawTable = JSON.parse(content) as unknown;
+                this.validateRawTable(tableName, rawTable);
+                cachedTableList.push({ tableName, rawTable, content, needPersist: false });
+            } catch (error) {
+                console.warn(`[DataConfig] 本地配置缓存损坏: table=${tableName}, error=${this.getErrorMessage(error)}`);
+            }
+        }
+        return cachedTableList;
+    }
+
+    /** 并发检查所有远程配置表。 */
+    private async loadRemoteTableList(cachedTableList: RemoteConfigTableData[], onProgress?: DataConfigLoadProgressHandler): Promise<RemoteConfigTableData[]> {
+        /** 表名对应的本地缓存 */
+        const cachedTableMap: { [tableName: string]: RemoteConfigTableData } = Object.create(null);
+        for (let i = 0; i < cachedTableList.length; i++) {
+            /** 当前本地配置表 */
+            const cachedTable = cachedTableList[i];
+            cachedTableMap[cachedTable.tableName] = cachedTable;
+        }
+        /** 本次读取结果 */
+        const nextTableList: RemoteConfigTableData[] = new Array(REMOTE_CONFIG_TABLE_NAME_LIST.length);
+        /** 下一个待检查的表索引 */
+        let nextTableIndex = 0;
+        /** 已完成的表数量 */
+        let finishedCount = 0;
+        /** 单个并发工作任务 */
+        const worker = async () => {
+            while (nextTableIndex < REMOTE_CONFIG_TABLE_NAME_LIST.length) {
+                /** 当前表索引 */
+                const tableIndex = nextTableIndex;
+                nextTableIndex++;
+                /** 当前表名 */
+                const tableName = REMOTE_CONFIG_TABLE_NAME_LIST[tableIndex];
+                /** 当前表的本地缓存 */
+                const cachedTable = cachedTableMap[tableName];
+                nextTableList[tableIndex] = await this.loadRemoteTable(tableName, cachedTable);
+                finishedCount++;
+                this.notifyLoadProgress(onProgress, `正在检查游戏配置 (${finishedCount}/${REMOTE_CONFIG_TABLE_NAME_LIST.length})...`);
+            }
+        };
+        /** 实际并发任务数量 */
+        const workerCount = Math.min(CONFIG_REQUEST_CONCURRENCY, REMOTE_CONFIG_TABLE_NAME_LIST.length);
+        /** 并发任务列表 */
+        const workerTaskList: Promise<void>[] = [];
+        for (let i = 0; i < workerCount; i++) {
+            workerTaskList.push(worker());
+        }
+        await Promise.all(workerTaskList);
+        return nextTableList;
+    }
+
+    /** 请求单张远程配置表，并与本地 JSON 原文对比。 */
+    private async loadRemoteTable(tableName: string, cachedTable: RemoteConfigTableData): Promise<RemoteConfigTableData> {
+        /** 远程请求结果 */
+        const content = await this.requestRemoteTable(tableName);
+        if (cachedTable !== undefined && cachedTable.content === content) {
+            return cachedTable;
+        }
+        /** 远程 JSON 解析结果 */
+        const rawTable = this.parseRemoteTable(tableName, content);
+        return { tableName, rawTable, content, needPersist: true };
+    }
+
+    /** 请求远程配置表。 */
+    private requestRemoteTable(tableName: string): Promise<string> {
+        return new Promise((resolve, reject) => {
+            /** 当前网络请求 */
+            const request = new XMLHttpRequest();
+            /** 当前表地址 */
+            const url = `${GAME_CONFIG_CDN_URL}/${tableName}.json`;
+            request.open('GET', url, true);
+            request.timeout = CONFIG_REQUEST_TIMEOUT;
+            request.setRequestHeader('Accept', 'application/json');
+            request.onload = () => {
+                if (request.status !== 200) {
+                    reject(new Error(`[DataConfig] 配置表请求失败: table=${tableName}, status=${request.status}`));
+                    return;
+                }
+                resolve(request.responseText);
+            };
+            request.onerror = () => reject(new Error(`[DataConfig] 配置表网络请求失败: table=${tableName}`));
+            request.ontimeout = () => reject(new Error(`[DataConfig] 配置表请求超时: table=${tableName}`));
+            request.send();
+        });
+    }
+
+    /** 解析并校验远程 JSON 内容。 */
+    private parseRemoteTable(tableName: string, content: string): unknown {
+        try {
+            /** JSON 解析结果 */
+            const rawTable = JSON.parse(content) as unknown;
+            this.validateRawTable(tableName, rawTable);
+            return rawTable;
+        } catch (error) {
+            throw new Error(`[DataConfig] 配置表 JSON 非法: table=${tableName}, error=${this.getErrorMessage(error)}`);
+        }
+    }
+
+    /** 校验配置表根节点结构。 */
+    private validateRawTable(tableName: string, rawTable: unknown) {
+        if (!rawTable || typeof rawTable !== 'object') {
+            throw new Error(`[DataConfig] 配置表根节点非法: table=${tableName}`);
+        }
+    }
+
+    /** 构建全量内存配置缓存，不允许半套数据生效。 */
+    private buildDataConfigCache(tableList: RemoteConfigTableData[]): DataConfigCache {
+        /** 新配置缓存 */
+        const nextTableMap: { [tableName: string]: unknown } = Object.create(null);
+        /** 新数组索引缓存 */
+        const nextIdMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
+        for (let i = 0; i < tableList.length; i++) {
+            /** 当前配置表 */
+            const tableData = tableList[i];
+            const tableName = tableData.tableName;
+            const rawSection = tableData.rawTable;
+            this.validateRawTable(tableName, rawSection);
             if (nextTableMap[tableName] !== undefined) {
                 throw new Error(`[DataConfig] 配置表重名: table=${tableName}`);
             }
-
-            /** 当前表原始数据 */
-            const rawSection = jsonAsset.json as unknown;
-            if (!rawSection || typeof rawSection !== 'object') {
-                throw new Error(`[DataConfig] 配置表根节点非法: table=${tableName}`);
-            }
-
             if (Array.isArray(rawSection)) {
                 /** 数组型配置列表 */
                 const parsedList: DataConfigRow[] = [];
@@ -133,11 +321,9 @@ export class DataConfig {
                 for (let j = 0; j < rawSection.length; j++) {
                     /** 当前配置行 */
                     const row = rawSection[j] as { [key: string]: unknown };
-                    const parsedRow = this.parseRow(row);
-                    if (!parsedRow) {
-                        continue;
-                    }
-                    /** 当前行ID */
+                    /** 已校验的配置行 */
+                    const parsedRow = this.parseRow(row, tableName, j);
+                    /** 当前行 ID */
                     const rowId = this.getRowId(parsedRow, j);
                     if (idMap[rowId]) {
                         throw new Error(`[DataConfig] 重复配置索引: table=${tableName}, id=${rowId}`);
@@ -149,51 +335,23 @@ export class DataConfig {
                 nextIdMapByTable[tableName] = idMap;
                 continue;
             }
-
             nextTableMap[tableName] = rawSection as RawDataConfigTable;
         }
-
-        this._tableMap = nextTableMap;
-        this._idMapByTable = nextIdMapByTable;
-        this._loaded = true;
+        return { tableMap: nextTableMap, idMapByTable: nextIdMapByTable };
     }
 
-    /** 读取 gameConfig 远程 Bundle 根目录下全部 Json 配置。 */
-    private async loadConfigJsonAssetList(onProgress?: DataConfigLoadProgressHandler): Promise<JsonAsset[]> {
-        const bundle = await this.loadGameConfigBundle();
-        this.notifyLoadProgress(onProgress, '正在读取游戏配置...');
-        return new Promise<JsonAsset[]>((resolve, reject) => {
-            bundle.loadDir('', JsonAsset, (finished, total) => {
-                this.notifyLoadProgress(onProgress, `正在读取游戏配置 (${finished}/${total})...`);
-            }, (error, assets) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-                if (assets.length <= 0) {
-                    reject(new Error('[DataConfig] gameConfig Bundle 下未找到配置表'));
-                    return;
-                }
-                resolve(assets);
-            });
-        });
-    }
-
-    /** 加载游戏配置远程 Bundle。 */
-    private async loadGameConfigBundle(): Promise<AssetManager.Bundle> {
-        return new Promise<AssetManager.Bundle>((resolve, reject) => {
-            assetManager.loadBundle(GAME_CONFIG_BUNDLE_NAME, (error, bundle) => {
-                if (error) {
-                    reject(error);
-                    return;
-                }
-                if (bundle === null) {
-                    reject(new Error(`[DataConfig] gameConfig Bundle 加载失败: bundle=${GAME_CONFIG_BUNDLE_NAME}`));
-                    return;
-                }
-                resolve(bundle);
-            });
-        });
+    /** 持久化本次成功更新的配置表。 */
+    private persistChangedTableList(tableList: RemoteConfigTableData[]) {
+        for (let i = 0; i < tableList.length; i++) {
+            /** 当前配置表 */
+            const tableData = tableList[i];
+            if (!tableData.needPersist) {
+                continue;
+            }
+            /** JSON 字符串 */
+            const content = tableData.content;
+            this._localCacheMgr.setString(REMOTE_CONFIG_CACHE_MODULE, `${REMOTE_CONFIG_CONTENT_PREFIX}${tableData.tableName}`, content);
+        }
     }
 
     /** 通知当前配置加载阶段。 */
@@ -203,19 +361,18 @@ export class DataConfig {
         }
     }
 
-    /** 从 JsonAsset 提取表名：默认使用文件名。 */
-    private getTableNameFromJsonAsset(jsonAsset: JsonAsset): string {
-        const tableName = (jsonAsset.name || '').trim();
-        if (!tableName) {
-            throw new Error('[DataConfig] 配置表文件名为空');
+    /** 提取异常信息文本。 */
+    private getErrorMessage(error: unknown) {
+        if (error instanceof Error) {
+            return error.message;
         }
-        return tableName;
+        return String(error);
     }
 
     /** 解析单条配置行（仅要求是对象，字段完全自由扩展）。 */
-    private parseRow(rawRow: { [key: string]: unknown }): DataConfigRow | null {
+    private parseRow(rawRow: { [key: string]: unknown }, tableName: string, rowIndex: number): DataConfigRow {
         if (!rawRow || typeof rawRow !== 'object') {
-            return null;
+            throw new Error(`[DataConfig] 配置行非法: table=${tableName}, index=${rowIndex}`);
         }
         return rawRow;
     }
@@ -228,5 +385,4 @@ export class DataConfig {
         }
         return (index + 1) | 0;
     }
-
 }

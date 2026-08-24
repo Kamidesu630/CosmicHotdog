@@ -111,6 +111,7 @@ class App{
         this._commonModel = new CommonModel();
         this._combatData = new CombatData();
         this._dataConfig = DataConfig.instance;
+        this._dataConfig.configure(this._localCacheMgr);
         this._effectRuntimeData = new EffectRuntimeData(this._dataConfig);
         this._entryRuntimeData = new EntryRuntimeData(this._dataConfig, this._effectRuntimeData);
         this._colorAffixRuntimeData = new ColorAffixRuntimeData(this._dataConfig);
