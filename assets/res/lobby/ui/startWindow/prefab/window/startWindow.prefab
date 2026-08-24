@@ -251,7 +251,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -250,
-      "y": 550,
+      "y": 491.31899999999996,
       "z": 0
     },
     "_lrot": {
@@ -1137,7 +1137,7 @@
     "_target": null,
     "_left": 75,
     "_right": 0,
-    "_top": 67,
+    "_top": 125.68099999999998,
     "_bottom": 0,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
@@ -1204,7 +1204,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 258.408,
-      "y": 542.314,
+      "y": 402.686,
       "z": 0
     },
     "_lrot": {
@@ -1705,7 +1705,7 @@
     "_target": null,
     "_left": 0,
     "_right": 66.59199999999998,
-    "_top": 74.68600000000004,
+    "_top": 214.31400000000002,
     "_bottom": 0,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
@@ -1860,7 +1860,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -278.213,
-      "y": 372.801,
+      "y": 314.12,
       "z": 0
     },
     "_lrot": {
@@ -2826,7 +2826,7 @@
     "_target": null,
     "_left": 46.78699999999998,
     "_right": 0,
-    "_top": 244.199,
+    "_top": 302.88,
     "_bottom": 0,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
