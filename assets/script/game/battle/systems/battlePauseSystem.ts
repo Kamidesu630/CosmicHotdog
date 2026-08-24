@@ -9,6 +9,8 @@ export enum BattlePauseReason {
     REWARD = 'reward',
     /** 设置窗口暂停 */
     SETTING = 'setting',
+    /** 帮助窗口暂停 */
+    HELP = 'help',
     /** GM 窗口暂停 */
     GM = 'gm',
     /** 失败结算暂停 */

@@ -104,6 +104,7 @@ export class BattleCommon extends BaseWindow {
         this.views['black'] = null;
         this.views['dps'] = null;
         this.views['unitNum'] = null;
+        this.views['helpBtn'] = null;
         // 自动瞄准按钮方案暂不生效，保留节点注册逻辑便于后续对比。
         // this.views['autoAttack'] = null;
         this.views['listArrow'] = null;
@@ -187,6 +188,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
+        this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.refreshHeroBattleUI();
@@ -424,6 +426,15 @@ export class BattleCommon extends BaseWindow {
             pauseGame: true,
             resumeGameOnClose: true,
         });
+    }
+
+    /** 打开局内帮助界面 */
+    private async openBattleHelp() {
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.HELP);
+        const battleHelpWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_HELP_WINDOW);
+        if (battleHelpWindow === null) {
+            app.combatData.battlePauseSystem.resume(BattlePauseReason.HELP);
+        }
     }
 
     /**播放或关闭闪红动画*/

@@ -71,6 +71,9 @@ export enum AppEventType {
     GAME_ENTRY_REWARD_WINDOW = "GAME_ENTRY_REWARD_WINDOW",
     /**头像选择窗口*/
     GAME_HEAD_SELECT_WINDOW = "GAME_HEAD_SELECT_WINDOW",
+    /**帮助弹窗*/
+    GAME_HELP_WINDOW = "GAME_HELP_WINDOW",
+
 
 
 
