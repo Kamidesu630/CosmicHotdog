@@ -54,6 +54,7 @@ export class SdkMgr {
     public trackLevelEnter(levelId: number) {
         this._currentLevelRewardedAdCount = 0;
         this.track('LEVEL_ENTER', {
+            enter_level_id: this.getLevelProgress(levelId),
             level_id: levelId,
         });
     }
@@ -61,6 +62,11 @@ export class SdkMgr {
     /** 上报关卡失败行为 */
     public trackLevelLose(levelId: number, duration: number) {
         this.trackLevelResult('LEVEL_LOSE', levelId, duration);
+    }
+
+    /** 上报中途退出关卡行为 */
+    public trackLevelExit(levelId: number, duration: number) {
+        this.trackLevelResult('LEVEL_EXIT', levelId, duration);
     }
 
     /** 上报关卡通关行为 */
@@ -127,13 +133,37 @@ export class SdkMgr {
     }
 
     /** 上报关卡结算行为 */
-    private trackLevelResult(eventName: 'LEVEL_LOSE' | 'LEVEL_PASS', levelId: number, duration: number) {
+    private trackLevelResult(eventName: 'LEVEL_EXIT' | 'LEVEL_LOSE' | 'LEVEL_PASS', levelId: number, duration: number) {
         this.track(eventName, {
             ad_cnt: this._currentLevelRewardedAdCount,
             duration: Math.max(0, duration | 0),
+            enter_level_id: eventName === 'LEVEL_PASS' ? 1 : this.getLevelProgress(levelId),
             level_id: levelId,
             coin_amount: app.userModel.gold + app.combatData.battleGoldGain,
         });
+    }
+
+    /** 按当前波次计算关卡进度，Boss 波次同样计入总波次数 */
+    private getLevelProgress(levelId: number) {
+        /** 当前关卡配置表 */
+        const mapTable = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData');
+        /** 当前关卡配置 */
+        const mapData = mapTable[String(levelId)];
+        /** 当前关卡波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, unknown>>(mapData.spawnWave);
+        /** 按实际波次顺序排列的波次编号列表 */
+        const waveIdList = Object.keys(spawnWaveTable).sort((left, right) => Number(left) - Number(right));
+        /** 当前正在进行的波次编号 */
+        const currentWave = app.combatData.currentBattleWave;
+        if (currentWave <= 0) {
+            return 0;
+        }
+        /** 当前波次在完整关卡中的下标，即已经完成的波次数 */
+        const currentWaveIndex = waveIdList.indexOf(String(currentWave));
+        if (currentWaveIndex < 0) {
+            throw new Error(`[SdkMgr] 当前波次不存在于关卡配置: levelId=${levelId}, wave=${currentWave}`);
+        }
+        return Math.round(currentWaveIndex / waveIdList.length * 100) / 100;
     }
 
     /** 调用腾讯广告 SDK 上报行为 */

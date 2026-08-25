@@ -129,12 +129,12 @@ export class GameView extends BaseView {
 
         const mapInitScript = world.addComponent(MapInitSystems);
         mapInitScript.initUI();
-        app.sdkMgr.trackLevelEnter(app.combatData.mapId);
 
         app.uiMgr.setLoadingGameWindowDescription('正在加载地图与战斗资源...');
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
+        app.sdkMgr.trackLevelEnter(app.combatData.mapId);
     }
 
     /** 启动正常游戏模式 */

@@ -421,6 +421,17 @@ export class CombatData{
         return this._battleRemainTime;
     }
 
+    /** 当前正在进行的关卡波次，未进入波次时为 0 */
+    private _currentBattleWave: number = 0;
+    /** 设置当前正在进行的关卡波次 */
+    public set currentBattleWave(val: number) {
+        this._currentBattleWave = val | 0;
+    }
+    /** 获取当前正在进行的关卡波次 */
+    public get currentBattleWave(): number {
+        return this._currentBattleWave;
+    }
+
     /** 是否已经抵达 Boss 波次 */
     private _isBossWaveReached: boolean = false;
     /** 设置是否已经抵达 Boss 波次 */
@@ -588,6 +599,7 @@ export class CombatData{
         this._battleCameraSystem = null;
         this._dropRegistrySystem = null;
         this._battleRemainTime = 0;
+        this._currentBattleWave = 0;
         this._isBossWaveReached = false;
         this._gameOverReason = GameOverReason.NONE;
         this._resetGameOverWarningRequested = false;

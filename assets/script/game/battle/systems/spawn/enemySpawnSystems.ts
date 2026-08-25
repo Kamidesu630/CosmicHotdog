@@ -237,6 +237,7 @@ export class EnemySpawnSystems extends BaseWindow {
             this.activeWaveStateList.push(this.buildActiveWaveState(waveRuntime));
             this.nextWaveIndex += 1;
         }
+        app.combatData.currentBattleWave = waveRuntime.wave;
         app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
     }
 
@@ -357,6 +358,7 @@ export class EnemySpawnSystems extends BaseWindow {
             const activeWaveState = this.buildActiveWaveState(waveRuntime);
             this.activeWaveStateList.push(activeWaveState);
             this.nextWaveIndex += 1;
+            app.combatData.currentBattleWave = waveRuntime.wave;
             app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
             // 波次开始时写入重开点，闪退后从当前波重新开始
             app.battleSaveSystem.saveCurrentBattle();
@@ -696,6 +698,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossWaveBlocked = true;
         this._blockingBossNode = enemyNode;
         app.combatData.isBossWaveReached = true;
+        app.combatData.currentBattleWave = waveRuntime.wave;
         app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
         await app.combatData.commonBattleHUD.playBossBattleTransition(enemyNode);
         // this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');

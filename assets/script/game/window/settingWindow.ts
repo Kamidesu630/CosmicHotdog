@@ -169,6 +169,7 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 点击返回启动界面 */
     private onClickHome() {
+        app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         app.battleSaveSystem.clearSave();
         this.closeWindow();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
