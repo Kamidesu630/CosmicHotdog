@@ -63,6 +63,9 @@ export class EntrySelectWindow extends BaseWindow {
     /** 当前展示的混合词条候选列表 */
     private _mixedEntryCandidateList: MixedEntryCandidate[] = [];
 
+    /** 当前展示的彩词条是否已通过广告刷新支付选择费用 */
+    private _isDisplayedColorAffixAdPaid: boolean = false;
+
     /** 当前展示的卡牌节点列表 */
     private _displayedCardRuntimeList: DisplayedEntryCardRuntime[] = [];
 
@@ -139,6 +142,7 @@ export class EntrySelectWindow extends BaseWindow {
     private resetWindowState() {
         this._refreshRemainCount = this._refreshMaxCount;
         this._isProcessing = false;
+        this._isDisplayedColorAffixAdPaid = false;
         this.clearAllCandidateData();
     }
 
@@ -192,12 +196,13 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     /** 刷新当前展示词条 */
-    private async reloadCurrentCandidates() {
+    private async reloadCurrentCandidates(isColorAffixAdPaid: boolean = false) {
         if (this._isProcessing) {
             return;
         }
 
         this._isProcessing = true;
+        this._isDisplayedColorAffixAdPaid = isColorAffixAdPaid;
         this.refreshActionButtonState();
         this.clearAllCandidateData();
         this.clearDisplayedCandidateNode();
@@ -283,7 +288,7 @@ export class EntrySelectWindow extends BaseWindow {
     /** 选择使用属性词条候选 */
     public selectStatsEntryCandidate(candidateIndex: number) {
         if (this._isProcessing) {
-            return;
+            return false;
         }
         this._isProcessing = true;
         this.refreshActionButtonState();
@@ -298,12 +303,13 @@ export class EntrySelectWindow extends BaseWindow {
 
         this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
         this.hidePopUpWindowAfterCardClickAnimation();
+        return true;
     }
 
     /** 选择使用武器词条候选 */
     public selectWeaponEntryCandidate(candidateIndex: number) {
         if (this._isProcessing) {
-            return;
+            return false;
         }
         this._isProcessing = true;
         this.refreshActionButtonState();
@@ -323,18 +329,19 @@ export class EntrySelectWindow extends BaseWindow {
             );
             this.getHeroController().refreshHeroSkillBySources();
             this.hidePopUpWindowAfterCardClickAnimation();
-            return;
+            return true;
         }
 
         this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
         this.getHeroController().refreshHeroSkillBySources();
         this.hidePopUpWindowAfterCardClickAnimation();
+        return true;
     }
 
     /** 选择使用混合词条候选 */
-    public selectMixedEntryCandidate(candidateIndex: number) {
+    public async selectMixedEntryCandidate(candidateIndex: number) {
         if (this._isProcessing) {
-            return;
+            return false;
         }
         this._isProcessing = true;
         this.refreshActionButtonState();
@@ -355,7 +362,7 @@ export class EntrySelectWindow extends BaseWindow {
             }
             this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
             this.hidePopUpWindowAfterCardClickAnimation();
-            return;
+            return true;
         }
 
         if (mixedEntryCandidate.type === MixedEntryCandidateType.weapon) {
@@ -371,12 +378,12 @@ export class EntrySelectWindow extends BaseWindow {
                 );
                 this.getHeroController().refreshHeroSkillBySources();
                 this.hidePopUpWindowAfterCardClickAnimation();
-                return;
+                return true;
             }
             this.getHeroStats().applyWeaponEntryReward(weaponEntryCandidate.weaponEntryLevelRuntime);
             this.getHeroController().refreshHeroSkillBySources();
             this.hidePopUpWindowAfterCardClickAnimation();
-            return;
+            return true;
         }
 
         if (mixedEntryCandidate.type === MixedEntryCandidateType.colorAffix) {
@@ -384,9 +391,18 @@ export class EntrySelectWindow extends BaseWindow {
             if (colorAffixRuntime === null) {
                 throw new Error(`[EntrySelectWindow] 彩词条候选不存在: candidateIndex=${safeCandidateIndex}`);
             }
+            if (!this._isDisplayedColorAffixAdPaid) {
+                /** 是否完整观看彩词条选择激励视频 */
+                const isRewarded = await app.sdkMgr.playRewardedVideo();
+                if (!isRewarded) {
+                    this._isProcessing = false;
+                    this.refreshActionButtonState();
+                    return false;
+                }
+            }
             this.tryApplyColorAffixReward(colorAffixRuntime);
             this.hidePopUpWindowAfterCardClickAnimation();
-            return;
+            return true;
         }
 
         throw new Error(`[EntrySelectWindow] 未支持的混合词条类型: type=${mixedEntryCandidate.type}`);
@@ -409,7 +425,8 @@ export class EntrySelectWindow extends BaseWindow {
                 if (!isRewarded) {
                     return;
                 }
-                this.reloadCurrentCandidates();
+                this._isProcessing = false;
+                await this.reloadCurrentCandidates(true);
                 hasCompletedRefresh = true;
             }
             finally {
@@ -422,7 +439,7 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         this._refreshRemainCount -= 1;
-        this.reloadCurrentCandidates();
+        await this.reloadCurrentCandidates();
     }
 
     /** 点击全领按钮 */
@@ -465,7 +482,7 @@ export class EntrySelectWindow extends BaseWindow {
         /** 属性词条卡牌 */
         const card = await this.takeCardFromPool('entryStats', candidateIndex);
         await card.initializeStatsEntry(statsEntryCandidate, () => {
-            this.selectStatsEntryCandidate(candidateIndex);
+            return this.selectStatsEntryCandidate(candidateIndex);
         });
     }
 
@@ -476,7 +493,7 @@ export class EntrySelectWindow extends BaseWindow {
         /** 武器词条卡牌 */
         const card = await this.takeCardFromPool(poolKey, candidateIndex);
         await card.initializeWeaponEntry(weaponEntryCandidate, () => {
-            this.selectWeaponEntryCandidate(candidateIndex);
+            return this.selectWeaponEntryCandidate(candidateIndex);
         });
     }
 
@@ -492,7 +509,7 @@ export class EntrySelectWindow extends BaseWindow {
             /** 属性词条卡牌 */
             const card = await this.takeCardFromPool('entryStats', candidateIndex);
             await card.initializeStatsEntry(statsEntryCandidate, () => {
-                this.selectMixedEntryCandidate(candidateIndex);
+                return this.selectMixedEntryCandidate(candidateIndex);
             });
             return;
         }
@@ -509,7 +526,7 @@ export class EntrySelectWindow extends BaseWindow {
             /** 武器词条卡牌 */
             const card = await this.takeCardFromPool(poolKey, candidateIndex);
             await card.initializeWeaponEntry(weaponEntryCandidate, () => {
-                this.selectMixedEntryCandidate(candidateIndex);
+                return this.selectMixedEntryCandidate(candidateIndex);
             });
             return;
         }
@@ -531,7 +548,7 @@ export class EntrySelectWindow extends BaseWindow {
         /** 彩词条卡牌 */
         const card = await this.takeCardFromPool('entryWeaponAdv', candidateIndex);
         await card.initializeColorAffix(colorAffixRuntime, () => {
-            this.selectMixedEntryCandidate(candidateIndex);
+            return this.selectMixedEntryCandidate(candidateIndex);
         });
     }
 

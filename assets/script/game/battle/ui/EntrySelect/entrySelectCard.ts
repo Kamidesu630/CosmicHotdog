@@ -8,7 +8,7 @@ import { StatsEntryCandidate, WeaponEntryCandidate } from './entrySelectTypes';
 const { ccclass } = _decorator;
 
 /** 词条卡牌点击回调 */
-type EntrySelectCardClickHandler = () => void;
+type EntrySelectCardClickHandler = () => boolean | Promise<boolean>;
 
 /** 词条选择卡牌 */
 @ccclass('EntrySelectCard')
@@ -205,15 +205,24 @@ export class EntrySelectCard extends BaseWindow {
     }
 
     /** 响应卡牌点击 */
-    private onClickCard() {
+    private async onClickCard() {
         if (!this._isSelectable || this._hasSelectTriggered) {
             return;
         }
         if (this._clickHandler === null) {
             throw new Error(`[EntrySelectCard] 卡牌点击回调不存在: node=${this.node.name}`);
         }
+
+        this._isSelectable = false;
+        this._button.interactable = false;
+        /** 本次是否成功选取词条 */
+        const hasSelected = await this._clickHandler();
+        if (!hasSelected) {
+            this.enableSelect();
+            return;
+        }
+
         this.playSelectAnimation();
-        this._clickHandler();
         app.audioMgr.playClickClip();
     }
 
