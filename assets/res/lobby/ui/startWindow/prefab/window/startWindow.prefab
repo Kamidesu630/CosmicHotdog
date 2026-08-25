@@ -2424,7 +2424,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "4c74b202-01e6-42f1-b94a-524447e568f4@f9941",
+      "__uuid__": "12d109d9-7a04-47bb-89d5-f0d5d6bb4dba@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -2482,7 +2482,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -0.884,
+      "x": -6,
       "y": 3.968,
       "z": 0
     },
