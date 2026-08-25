@@ -429,7 +429,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 打开局内帮助界面 */
-    private async openBattleHelp() {
+    public async openBattleHelp() {
         app.combatData.battlePauseSystem.pause(BattlePauseReason.HELP);
         const battleHelpWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_HELP_WINDOW);
         if (battleHelpWindow === null) {

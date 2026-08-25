@@ -144,6 +144,8 @@ export class GameView extends BaseView {
             return;
         }
 
+        /** 本次是否需要展示新用户首局教程 */
+        const shouldShowFirstGameHelp = app.userModel.isFirstGameEntry && app.combatData.mapId === 1;
         this._isBattleTransitionRunning = true;
         app.audioMgr.stopBgAudio();
         app.combatData.isBattleFlowActive = true;
@@ -153,6 +155,9 @@ export class GameView extends BaseView {
             await this.enterCurrentBattle();
             app.audioMgr.playBattleAudio();
             app.uiMgr.completeLoadingGameWindow();
+            if (shouldShowFirstGameHelp) {
+                await app.combatData.commonBattleHUD.openBattleHelp();
+            }
             if (app.userModel.isFirstGameEntry) {
                 app.userModel.completeFirstGameEntry();
                 this.startFirstGameHomeResourceWarmup();
