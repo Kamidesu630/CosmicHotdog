@@ -4,6 +4,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
+import { TipsPopUpWindowData } from './tipsPopUpWindow';
 
 const { ccclass } = _decorator;
 
@@ -47,6 +48,9 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
 
     /** 可视区域外预加载商品数量 */
     private _shopUpgradeItemBufferCount: number = 2;
+
+    /** 激励广告升级是否正在处理 */
+    private _isAdUpgradeProcessing: boolean = false;
 
     public constructor() {
         super();
@@ -225,6 +229,9 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
 
     /** 点击购买属性升级 */
     private async onClickPurchase(config: ShopUpgradeConfig) {
+        if (this._isAdUpgradeProcessing) {
+            return;
+        }
         const currentHeroId = app.userModel.useHeroId;
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
@@ -234,7 +241,13 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
 
         const currentCost = getShopUpgradeDisplayLevelConfig(config, currentLevel).cost;
         if (app.userModel.gold < currentCost) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
+            const confirmData: TipsPopUpWindowData = {
+                title: '提示',
+                content: '是否观看广告升级？',
+                onConfirm: this.playAdUpgrade.bind(this, config),
+                onCancel: () => {},
+            };
+            await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
             return;
         }
 
@@ -242,16 +255,21 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         this.applyAttributeUpgradeLevel(config, 1);
     }
 
-    /** 点击广告按钮直接升级两级 */
-    private onClickPlayAdUpgrade(config: ShopUpgradeConfig) {
-        const currentHeroId = app.userModel.useHeroId;
-        const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
-        if (currentLevel >= config.levelConfigList.length) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前商品已满级');
+    /** 完整观看激励广告后免费升级一级 */
+    private async playAdUpgrade(config: ShopUpgradeConfig) {
+        if (this._isAdUpgradeProcessing) {
             return;
         }
-
-        this.applyAttributeUpgradeLevel(config, 2);
+        this._isAdUpgradeProcessing = true;
+        try {
+            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            if (isRewarded) {
+                this.applyAttributeUpgradeLevel(config, 1);
+            }
+        }
+        finally {
+            this._isAdUpgradeProcessing = false;
+        }
     }
 
     /** 应用属性升级等级 */
