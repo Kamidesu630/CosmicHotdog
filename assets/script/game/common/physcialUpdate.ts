@@ -2,6 +2,7 @@ import { _decorator, Label, RichText } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { RewardAdType } from '../window/rewardAdPopUpWindow';
 const { ccclass } = _decorator;
 
 
@@ -33,6 +34,7 @@ export class PhyscialUpdate extends BaseWindow {
     }
 
     private addListener() {
+        this.bindClickEvent(this.views['btn'], this.openPhysicalRewardWindow, true);
         app.notification.on(AppEventType.GAME_UPDATE_PHYSICAL, this.refreshPhysicalDisplay, this);
         app.timeMgr.registerSecondTick(this._physicalTickCallback);
     }
@@ -40,6 +42,13 @@ export class PhyscialUpdate extends BaseWindow {
     protected onDestroy() {
         app.timeMgr.unregisterSecondTick(this._physicalTickCallback);
         super.onDestroy();
+    }
+
+    /** 打开体力奖励弹窗 */
+    private openPhysicalRewardWindow() {
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_PHYSICAL_WINDOW, {
+            rewardType: RewardAdType.PHYSICAL,
+        });
     }
 
     /** 按当前时间刷新体力数据与展示 */
@@ -94,7 +103,7 @@ export class PhyscialUpdate extends BaseWindow {
         if (!this._physicalText) {
             this._physicalText = this.views['txt'].getComponent(RichText);
         }
-        this._physicalText.string = `<color=#4b4b4b><b>${currentPhysical}</b>/</color><color=#d1b600><b>${maxPhysical}</b></color>`;
+        this._physicalText.string = `<color=#FFFFFF><b>${currentPhysical}</b>/</color><color=#FFEB00><b>${maxPhysical}</b></color>`;
     }
 
     /** 更新体力恢复时间文本 */

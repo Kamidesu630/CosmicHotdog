@@ -4,6 +4,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { TipsPopUpWindowData } from './tipsPopUpWindow';
 import { PhyscialUpdate } from '../common/physcialUpdate';
+import { RewardAdType } from './rewardAdPopUpWindow';
 const { ccclass } = _decorator;
 
 @ccclass('startWindow')
@@ -82,7 +83,9 @@ export class StartWindow extends BaseWindow {
 
     /**金币奖励弹窗*/
     public showGoldRewardWindow() {
-        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW);
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, {
+            rewardType: RewardAdType.GOLD,
+        });
     }
 
     /** 加载当前展示角色的大立绘 */
