@@ -11,7 +11,7 @@
     "6c48a": {
       "importer": "texture",
       "uuid": "b0c78e12-8fe8-4bbe-994e-ca31a584fb90@6c48a",
-      "displayName": "icon_entryReward_gold",
+      "displayName": "icon_common_gold",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -35,7 +35,7 @@
     "f9941": {
       "importer": "sprite-frame",
       "uuid": "b0c78e12-8fe8-4bbe-994e-ca31a584fb90@f9941",
-      "displayName": "icon_entryReward_gold",
+      "displayName": "icon_common_gold",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {

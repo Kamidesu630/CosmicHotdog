@@ -40,8 +40,8 @@ export class GoldAdPopUpWindow extends BaseWindow {
     
     /** 初始化弹窗并绑定交互 */
     private addListener(data?: any) {
-        this.bindClickEvent(this.views['btn_1'], this.tripleReward,true);
-        this.bindClickEvent(this.views['btn_2'], this.shareReward,true);
+        this.bindClickEvent(this.views['btn_2'], this.tripleReward,true);
+        this.bindClickEvent(this.views['btn_1'], this.shareReward,true);
         this.bindClickEvent(this.views['btn'], this.closeWindow,true);
         this.refreshShareCountText();
     }
@@ -55,7 +55,7 @@ export class GoldAdPopUpWindow extends BaseWindow {
         this._isRewardProcessing = true;
         try {
             /** 分享是否成功 */
-            const isShared = await this.shareGame();
+            const isShared = await app.sdkMgr.shareGame('一起来玩诡异入侵吧！');
             if (!isShared) {
                 return;
             }
@@ -98,33 +98,6 @@ export class GoldAdPopUpWindow extends BaseWindow {
         this.closeSelf();
     }
 
-    /** 调用当前小游戏平台的分享能力 */
-    private shareGame(): Promise<boolean> {
-        return new Promise((resolve) => {
-            /** 小游戏分享参数 */
-            const shareOptions: ShareAppMessageOptions = {
-                title: '一起来玩宇宙热狗吧！',
-                success: () => {
-                    resolve(true);
-                },
-                fail: (error) => {
-                    console.warn('[GoldAdPopUpWindow] 分享失败', error);
-                    resolve(false);
-                },
-            };
-            if (typeof tt !== 'undefined') {
-                tt.shareAppMessage(shareOptions);
-                return;
-            }
-            if (typeof wx !== 'undefined') {
-                wx.shareAppMessage(shareOptions);
-                return;
-            }
-            console.warn('[GoldAdPopUpWindow] 当前平台不支持分享能力');
-            resolve(false);
-        });
-    }
-
     /** 刷新今日分享次数文本 */
     private refreshShareCountText() {
         if (this._shareCountText === null) {
@@ -132,7 +105,7 @@ export class GoldAdPopUpWindow extends BaseWindow {
         }
         /** 当日已成功领取的分享奖励次数 */
         const shareRewardCount = this.getTodayShareRewardCount();
-        this._shareCountText.string = `今日分享次数（${shareRewardCount}/${this._dailyShareRewardLimit}）`;
+        this._shareCountText.string = `今日分享奖励次数：${shareRewardCount}/${this._dailyShareRewardLimit}`;
     }
 
     /** 获取当日已成功领取的分享奖励次数 */

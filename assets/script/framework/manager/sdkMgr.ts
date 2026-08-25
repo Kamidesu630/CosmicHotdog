@@ -120,6 +120,33 @@ export class SdkMgr {
         });
     }
 
+    /** 调用当前小游戏平台的分享能力 */
+    public shareGame(title: string): Promise<boolean> {
+        return new Promise((resolve) => {
+            /** 小游戏分享参数 */
+            const shareOptions: ShareAppMessageOptions = {
+                title,
+                success: () => {
+                    resolve(true);
+                },
+                fail: (error) => {
+                    console.warn('[SdkMgr] 分享失败', error);
+                    resolve(false);
+                },
+            };
+            if (typeof tt !== 'undefined') {
+                tt.shareAppMessage(shareOptions);
+                return;
+            }
+            if (typeof wx !== 'undefined') {
+                wx.shareAppMessage(shareOptions);
+                return;
+            }
+            console.warn('[SdkMgr] 当前平台不支持分享能力');
+            resolve(false);
+        });
+    }
+
     /** 获取当前小游戏 SDK */
     public get sdk(): MiniGameSdk {
         return this._sdk;
