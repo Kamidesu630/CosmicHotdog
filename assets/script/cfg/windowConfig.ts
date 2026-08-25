@@ -242,7 +242,7 @@ export class WindowConfig {
         // 金币获取奖励弹窗界面
         this.addConfig({
             eventName:AppEventType.GAME_GET_GOLD_WINDOW,
-            prefabPath:"prefab/window/goldAdPopUpWindow",
+            prefabPath:"prefab/goldAdPopUpWindow",
             bundleName:"commonWindow",
             script:GoldAdPopUpWindow,
             isPopUpAnim:true,

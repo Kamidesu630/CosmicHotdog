@@ -33,6 +33,7 @@ export class StartWindow extends BaseWindow {
         this.views["setting"] = null;
         this.views["startBtn"] = null;
         this.views['gold'] = null;
+        this.views['btn'] = null;
 
         this.views['task'] = null;
         this.views['hero'] = null;
@@ -47,13 +48,11 @@ export class StartWindow extends BaseWindow {
     }
 
     public initUI(data?: any) {
-        super.initUI();
+        super.initUI(data);
         this.addListener(data);
-        this.refreshHeroBigSpine();
-        this.refreshHeroHeadIcon();
     }
     
-    public addListener(data?:any){
+    private addListener(data?:any){
         this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
@@ -61,18 +60,26 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
         this.bindClickEvent(this.views['gift'], this.openRewardWindow,true);
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
+        this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroHeadIcon, this);
         this.updateGold();
         this.refreshStartButton();
+        this.refreshHeroBigSpine();
+        this.refreshHeroHeadIcon();
         this.playBgm();
     }
 
     /**播放背景音乐*/
     public playBgm() {
         app.audioMgr.playStartAudioThenBgm();
+    }
+
+    /**金币奖励弹窗*/
+    public showGoldRewardWindow() {
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW);
     }
 
     /** 加载当前展示角色的大立绘 */

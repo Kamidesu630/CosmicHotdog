@@ -1,4 +1,14 @@
 declare global {
+    /** 小游戏分享参数 */
+    interface ShareAppMessageOptions {
+        /** 分享标题 */
+        title: string;
+        /** 分享成功回调 */
+        success: () => void;
+        /** 分享失败回调 */
+        fail: (error: unknown) => void;
+    }
+
     /** 小游戏 SDK 实例 */
     interface MiniGameSdk {
         /** 调用 SDK 提供的功能 */
@@ -46,6 +56,8 @@ declare global {
             /** 场景跳转失败回调 */
             fail: (error: unknown) => void;
         }): void;
+        /** 发起小游戏分享 */
+        shareAppMessage(options: ShareAppMessageOptions): void;
     }
 
     /** 微信小游戏接口 */
@@ -54,6 +66,8 @@ declare global {
         hgSdk: MiniGameSdkConstructor;
         /** 触发手机长时间振动 */
         vibrateLong(options: Record<string, never>): void;
+        /** 发起小游戏分享 */
+        shareAppMessage(options: ShareAppMessageOptions): void;
     }
 
     /** 抖音小游戏全局接口 */
