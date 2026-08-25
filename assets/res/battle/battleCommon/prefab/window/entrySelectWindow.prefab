@@ -672,7 +672,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": -14,
       "z": 0
     },
     "_lrot": {
@@ -751,8 +751,8 @@
     "_string": "等级升级奖励",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 34,
-    "_fontSize": 33,
+    "_actualFontSize": 36,
+    "_fontSize": 35,
     "_fontFamily": "Arial",
     "_lineHeight": 60,
     "_overflow": 2,
@@ -821,8 +821,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 368,
-      "height": 72
+      "width": 496,
+      "height": 155
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
