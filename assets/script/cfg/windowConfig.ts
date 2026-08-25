@@ -19,6 +19,7 @@ import { TipsWindow } from "../game/window/tipsWindow";
 import { TipsPopUpWindow } from "../game/window/tipsPopUpWindow";
 import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
+import { GoldAdPopUpWindow } from "../game/window/goldAdPopUpWindow";
 
 
 /**窗口配置表类型 */
@@ -235,6 +236,15 @@ export class WindowConfig {
             prefabPath:"prefab/window/battleHelpWindow",
             bundleName:"battleHelpWindow",
             script:BattleHelpWindow,
+            isPopUpAnim:true,
+        })
+
+        // 金币获取奖励弹窗界面
+        this.addConfig({
+            eventName:AppEventType.GAME_GET_GOLD_WINDOW,
+            prefabPath:"prefab/window/goldAdPopUpWindow",
+            bundleName:"commonWindow",
+            script:GoldAdPopUpWindow,
             isPopUpAnim:true,
         })
     }
