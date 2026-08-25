@@ -5,6 +5,7 @@ import { HeroController } from '../../../entity/hero/heroController';
 import { HeroStats } from '../../../entity/hero/heroStats';
 import { ColorAffixRuntime } from '../../../../cfg/colorAffixRuntimeData';
 import { EntrySelectCandidateService } from './entrySelectCandidateService';
+import { RewardedVideoAdPlacement } from '../../../../framework/manager/sdkMgr';
 import {
     EntrySelectCard,
 } from './entrySelectCard';
@@ -274,6 +275,10 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
             this._displayedCardRuntimeList[i].card.enableSelect();
         }
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
+        if (this.model === entryWindowModel.colorAffix) {
+            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.OTHER);
+        }
     }
 
     /** 等待下一张卡牌入场 */
@@ -393,7 +398,7 @@ export class EntrySelectWindow extends BaseWindow {
             }
             if (!this._isDisplayedColorAffixAdPaid) {
                 /** 是否完整观看彩词条选择激励视频 */
-                const isRewarded = await app.sdkMgr.playRewardedVideo();
+                const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.OTHER);
                 if (!isRewarded) {
                     this._isProcessing = false;
                     this.refreshActionButtonState();
@@ -421,7 +426,7 @@ export class EntrySelectWindow extends BaseWindow {
             let hasCompletedRefresh = false;
             try {
                 /** 是否完整观看激励视频 */
-                const isRewarded = await app.sdkMgr.playRewardedVideo();
+                const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REFRESH);
                 if (!isRewarded) {
                     return;
                 }
@@ -439,6 +444,9 @@ export class EntrySelectWindow extends BaseWindow {
         }
 
         this._refreshRemainCount -= 1;
+        if (this._refreshRemainCount === 0) {
+            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REFRESH);
+        }
         await this.reloadCurrentCandidates();
     }
 
@@ -457,7 +465,7 @@ export class EntrySelectWindow extends BaseWindow {
         let hasCompletedTakeAll = false;
         try {
             /** 是否完整观看激励视频 */
-            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
             if (!isRewarded) {
                 return;
             }

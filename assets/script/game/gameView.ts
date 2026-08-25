@@ -129,6 +129,7 @@ export class GameView extends BaseView {
 
         const mapInitScript = world.addComponent(MapInitSystems);
         mapInitScript.initUI();
+        app.sdkMgr.trackLevelEnter(app.combatData.mapId);
 
         app.uiMgr.setLoadingGameWindowDescription('正在加载地图与战斗资源...');
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
@@ -280,6 +281,7 @@ export class GameView extends BaseView {
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
+        app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playDefeatClip();
@@ -327,6 +329,7 @@ export class GameView extends BaseView {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playVictoryClip();

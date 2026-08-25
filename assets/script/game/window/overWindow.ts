@@ -7,6 +7,7 @@ import { BattleUnitType } from '../battle/systems/unitRegistrySystem';
 import { HeroController } from '../entity/hero/heroController';
 import { UnitController } from '../entity/unit/unitController';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
+import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 
 const { ccclass } = _decorator;
 
@@ -65,7 +66,7 @@ export class OverWindow extends BaseWindow {
         let hasCompletedRevive = false;
         try {
             /** 是否完整观看激励视频 */
-            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REVIVE);
             if (!isRewarded) {
                 return;
             }
@@ -118,7 +119,7 @@ export class OverWindow extends BaseWindow {
         let hasCompletedRevive = false;
         try {
             /** 是否完整观看激励视频 */
-            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.ADD_TIME);
             if (!isRewarded) {
                 return;
             }
@@ -150,6 +151,13 @@ export class OverWindow extends BaseWindow {
         const gameOverReason = app.combatData.gameOverReason;
         this.views['btn_2'].active = gameOverReason === GameOverReason.HERO_DEAD;
         this.views['btn_3'].active = gameOverReason === GameOverReason.TIME_OUT;
+        if (gameOverReason === GameOverReason.HERO_DEAD) {
+            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REVIVE);
+            return;
+        }
+        if (gameOverReason === GameOverReason.TIME_OUT) {
+            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ADD_TIME);
+        }
     }
 
     /**更新持有金币*/

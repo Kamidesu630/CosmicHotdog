@@ -5,6 +5,7 @@ import { AppEventType } from '../../appEventType';
 import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 import { TipsPopUpWindowData } from './tipsPopUpWindow';
+import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 
 const { ccclass } = _decorator;
 
@@ -247,6 +248,7 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
                 onConfirm: this.playAdUpgrade.bind(this, config),
                 onCancel: () => {},
             };
+            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.LEVEL);
             await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
             return;
         }
@@ -262,7 +264,7 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         }
         this._isAdUpgradeProcessing = true;
         try {
-            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.LEVEL);
             if (isRewarded) {
                 this.applyAttributeUpgradeLevel(config, 1);
             }

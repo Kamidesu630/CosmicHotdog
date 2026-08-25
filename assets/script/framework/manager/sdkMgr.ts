@@ -1,5 +1,23 @@
 import app from '../../app';
 
+/** 激励视频广告位枚举 */
+export enum RewardedVideoAdPlacement {
+    /** 复活 */
+    REVIVE = 1,
+    /** 等级 */
+    LEVEL = 3,
+    /** 金币 */
+    GOLD = 4,
+    /** 加时 */
+    ADD_TIME = 5,
+    /** 多倍领取 */
+    MULTIPLIER_RECEIVE = 10,
+    /** 刷新 */
+    REFRESH = 25,
+    /** 彩词条单选 */
+    OTHER = 68,
+}
+
 /** 小游戏 SDK 管理器 */
 export class SdkMgr {
     /** 当前平台的小游戏 SDK 实例 */
@@ -7,6 +25,9 @@ export class SdkMgr {
 
     /** 广告id */
     private _auditID: string = 'ad_id';
+
+    /** 当前最小循环关卡内完整观看的激励广告次数 */
+    private _currentLevelRewardedAdCount: number = 0;
 
     /** 初始化当前小游戏平台 SDK 并完成登录 */
     public init() {
@@ -19,8 +40,8 @@ export class SdkMgr {
         }
 
         if (this._sdk) {
-            this._sdk.init((初始化结果) => {
-                if (初始化结果.status === 0) {
+            this._sdk.init((res) => {
+                if (res.status === 0) {
                     this._sdk.login(() => {
                         console.log('小游戏 SDK 登录成功');
                     });
@@ -29,9 +50,30 @@ export class SdkMgr {
         }
     }
     
-    /** 播放激励视频 */
-    public playRewardedVideo(): Promise<boolean> {
+    /** 上报进入关卡行为 */
+    public trackLevelEnter(levelId: number) {
+        this._currentLevelRewardedAdCount = 0;
+        this.track('LEVEL_ENTER', {
+            level_id: levelId,
+        });
+    }
+
+    /** 上报关卡失败行为 */
+    public trackLevelLose(levelId: number, duration: number) {
+        this.trackLevelResult('LEVEL_LOSE', levelId, duration);
+    }
+
+    /** 上报关卡通关行为 */
+    public trackLevelPass(levelId: number, duration: number) {
+        this.trackLevelResult('LEVEL_PASS', levelId, duration);
+    }
+
+    /** 播放指定广告位的激励视频 */
+    public playRewardedVideo(adPlacementName: RewardedVideoAdPlacement): Promise<boolean> {
         app.audioMgr.pauseBgAudio();
+        this.track('AD_CLICK', {
+            ad_placement_name: adPlacementName,
+        });
         return new Promise((resolve) => {
             if (!this._sdk) {
                 app.audioMgr.resumeBgAudio();
@@ -43,6 +85,12 @@ export class SdkMgr {
                 this._sdk.createVideoAd(this._auditID, (res) => {
                     app.audioMgr.resumeBgAudio();
                     if (res.state === 'close' && res.isEnded) {
+                        if (app.combatData.isBattleFlowActive) {
+                            this._currentLevelRewardedAdCount = this._currentLevelRewardedAdCount + 1;
+                        }
+                        this.track('AD_VIDEO_FINISH', {
+                            ad_placement_name: adPlacementName,
+                        });
                         console.log('视频播放完成');
                         resolve(true);
                         return;
@@ -59,5 +107,30 @@ export class SdkMgr {
     /** 获取当前小游戏 SDK */
     public get sdk(): MiniGameSdk {
         return this._sdk;
+    }
+
+    /** 上报激励广告位展示 */
+    public trackRewardedVideoAdPlacementShow(adPlacementName: RewardedVideoAdPlacement) {
+        this.track('AD_PLACEMENT_SHOW', {
+            ad_placement_name: adPlacementName,
+        });
+    }
+
+    /** 上报关卡结算行为 */
+    private trackLevelResult(eventName: 'LEVEL_LOSE' | 'LEVEL_PASS', levelId: number, duration: number) {
+        this.track(eventName, {
+            ad_cnt: this._currentLevelRewardedAdCount,
+            duration: Math.max(0, duration | 0),
+            level_id: levelId,
+            coin_amount: app.userModel.gold + app.combatData.battleGoldGain,
+        });
+    }
+
+    /** 调用腾讯广告 SDK 上报行为 */
+    private track(eventName: string, params: Record<string, unknown>) {
+        if (this._sdk === null) {
+            return;
+        }
+        this._sdk.track(eventName, params);
     }
 }

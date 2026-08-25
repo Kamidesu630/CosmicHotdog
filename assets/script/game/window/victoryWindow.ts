@@ -2,6 +2,7 @@ import { _decorator, Button, isValid, Label, RichText, Sprite, SpriteFrame } fro
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
@@ -34,6 +35,7 @@ export class VictoryWindow extends BaseWindow {
         this.addListener();
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshGoldReward();
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.GOLD);
     }
 
     private addListener() {
@@ -103,7 +105,7 @@ export class VictoryWindow extends BaseWindow {
         /** 双倍奖励是否已完整处理 */
         let hasCompletedDoubleReward = false;
         try {
-            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.GOLD);
             if (!isRewarded) {
                 return;
             }
