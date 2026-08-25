@@ -32,7 +32,7 @@ export class HeadSelectWindow extends CommonPopupWindow {
     }
 
     public addListener() {
-        this.spawnWindowBg('选择看板娘', 'prefab/windowMinBg');
+        this.spawnWindowBg('选择看板娘', 'prefab/windowMinBg_1');
     }
 
     /** 初始化已解锁英雄头像列表 */

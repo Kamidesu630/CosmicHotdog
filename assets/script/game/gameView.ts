@@ -31,7 +31,7 @@ export class GameView extends BaseView {
     /** 首局启动页资源后台预加载是否已启动 */
     private _hasStartedFirstGameHomeResourceWarmup: boolean = false;
 
-    public async initUI(data?: any): Promise<void> {
+    public async initUI(data?: any) {
         this.addListener();
         if (app.userModel.isFirstGameEntry) {
             await this.startFirstGameBattle();
