@@ -100,8 +100,13 @@ export class VictoryWindow extends BaseWindow {
         }
 
         this._isActionProcessing = true;
-        const isRewarded = await app.sdkMgr.playRewardedVideo();
-        if(isRewarded){
+        /** 双倍奖励是否已完整处理 */
+        let hasCompletedDoubleReward = false;
+        try {
+            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            if (!isRewarded) {
+                return;
+            }
             /** 本局已结算的基础金币奖励 */
             const battleGoldGain = app.combatData.battleGoldGain;
             /** 双倍后的金币奖励数量 */
@@ -112,10 +117,13 @@ export class VictoryWindow extends BaseWindow {
             /** 奖励数量文本 */
             const rewardCountText = this.views['rewardList'].getChildByName('item').getChildByName('count').getComponent(Label);
             rewardCountText.string = doubleBattleGoldGain.toString();
+            hasCompletedDoubleReward = true;
+        }
+        finally {
             this._isActionProcessing = false;
-        } else {
-            this._isActionProcessing = false;
-            this.setActionButtonInteractable(true);
+            if (!hasCompletedDoubleReward) {
+                this.setActionButtonInteractable(true);
+            }
         }
     }
 

@@ -61,9 +61,14 @@ export class OverWindow extends BaseWindow {
 
         this._isActionProcessing = true;
         this.setActionButtonInteractable(false);
-        /** 是否完整观看激励视频 */
-        const isRewarded = await app.sdkMgr.playRewardedVideo();
-        if (isRewarded) {
+        /** 复活流程是否已完成 */
+        let hasCompletedRevive = false;
+        try {
+            /** 是否完整观看激励视频 */
+            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            if (!isRewarded) {
+                return;
+            }
             const heroController = app.combatData.heroData.node.getComponent(HeroController);
             if (!(heroController instanceof HeroController)) {
                 throw new Error('[OverWindow] 当前英雄控制器不存在，无法执行复活传送');
@@ -79,9 +84,13 @@ export class OverWindow extends BaseWindow {
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
             app.audioMgr.resumeTargetBgm();
             this.closeSelf();
-        } else {
-            this._isActionProcessing = false;
-            this.setActionButtonInteractable(true);
+            hasCompletedRevive = true;
+        }
+        finally {
+            if (!hasCompletedRevive) {
+                this._isActionProcessing = false;
+                this.setActionButtonInteractable(true);
+            }
         }
     }
 
@@ -105,18 +114,27 @@ export class OverWindow extends BaseWindow {
 
         this._isActionProcessing = true;
         this.setActionButtonInteractable(false);
-        /** 是否完整观看激励视频 */
-        const isRewarded = await app.sdkMgr.playRewardedVideo();
-        if (isRewarded) {
+        /** 加时复活流程是否已完成 */
+        let hasCompletedRevive = false;
+        try {
+            /** 是否完整观看激励视频 */
+            const isRewarded = await app.sdkMgr.playRewardedVideo();
+            if (!isRewarded) {
+                return;
+            }
             app.combatData.battleRemainTime += 30;
             app.combatData.gameOverReason = GameOverReason.NONE;
             app.combatData.resetGameOverWarningRequested = true;
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
             app.audioMgr.resumeTargetBgm();
             this.closeSelf();
-        } else {
-            this._isActionProcessing = false;
-            this.setActionButtonInteractable(true);
+            hasCompletedRevive = true;
+        }
+        finally {
+            if (!hasCompletedRevive) {
+                this._isActionProcessing = false;
+                this.setActionButtonInteractable(true);
+            }
         }
     }
 
