@@ -522,7 +522,7 @@ export class UserModel{
                 isCastModeAuto: true,
             },
             progress: {
-                gold: 100,
+                gold: 0,
                 physical: { physical: 100, maxPhysical: 120, time: 0 },
                 useHeroId: 1,
                 displayHeroId: 1,
