@@ -67,10 +67,10 @@ export class EntryRewardWindow extends CommonPopupWindow {
 
     /**发放侧边栏每日奖励*/
     private receiveSidebarReward() {
-        if (app.dailyResetMgr.isTodayCompleted(this._dailyRewardKey)) {
+        if (app.timeMgr.isTodayCompleted(this._dailyRewardKey)) {
             return;
         }
-        app.dailyResetMgr.completeToday(this._dailyRewardKey);
+        app.timeMgr.completeToday(this._dailyRewardKey);
         app.userModel.gold = app.userModel.gold + this._rewardGold;
         this.refreshRewardButtonState();
     }
@@ -78,7 +78,7 @@ export class EntryRewardWindow extends CommonPopupWindow {
     /**刷新每日奖励按钮状态*/
     private refreshRewardButtonState() {
         /**当天是否已领取侧边栏奖励*/
-        const hasReceivedToday = app.dailyResetMgr.isTodayCompleted(this._dailyRewardKey);
+        const hasReceivedToday = app.timeMgr.isTodayCompleted(this._dailyRewardKey);
         this.views['normal'].active = !hasReceivedToday;
         this.views['disabled'].active = hasReceivedToday;
     }

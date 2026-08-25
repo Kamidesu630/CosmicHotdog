@@ -3,8 +3,11 @@ import { LocalCacheMgr, LocalCacheModule } from './localCacheMgr';
 /** 每日重置回调类型 */
 type DailyResetCallback = () => void;
 
-/** 每日限定数据管理器 */
-export class DailyResetMgr {
+/** 秒级调度回调类型 */
+type SecondTickCallback = () => void;
+
+/** 局外时间调度管理器 */
+export class TimeMgr {
     /** 每日数据日期缓存键前缀 */
     private readonly _dateCacheKeyPrefix: string = 'dailyResetDate:';
 
@@ -19,6 +22,12 @@ export class DailyResetMgr {
 
     /** 跨天重置回调列表 */
     private _dailyResetCallbackList: DailyResetCallback[] = [];
+
+    /** 秒级调度回调列表 */
+    private _secondTickCallbackList: SecondTickCallback[] = [];
+
+    /** 上次已调度的秒级时间戳 */
+    private _lastTickSecond: number = 0;
 
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
@@ -45,9 +54,38 @@ export class DailyResetMgr {
         }
     }
 
+    /** 推进局外时间调度 */
+    public tick() {
+        this.refresh();
+        /** 当前秒级时间戳 */
+        const nowSecond = Math.floor(Date.now() / 1000);
+        if (this._lastTickSecond === nowSecond) {
+            return;
+        }
+        this._lastTickSecond = nowSecond;
+        for (let i = 0; i < this._secondTickCallbackList.length; i++) {
+            this._secondTickCallbackList[i]();
+        }
+    }
+
     /** 注册跨天重置回调 */
     public registerDailyReset(callback: DailyResetCallback) {
         this._dailyResetCallbackList.push(callback);
+    }
+
+    /** 注册秒级调度回调 */
+    public registerSecondTick(callback: SecondTickCallback) {
+        this._secondTickCallbackList.push(callback);
+        callback();
+    }
+
+    /** 注销秒级调度回调 */
+    public unregisterSecondTick(callback: SecondTickCallback) {
+        const callbackIndex = this._secondTickCallbackList.indexOf(callback);
+        if (callbackIndex < 0) {
+            return;
+        }
+        this._secondTickCallbackList.splice(callbackIndex, 1);
     }
 
     /** 获取今日次数 */
@@ -56,7 +94,7 @@ export class DailyResetMgr {
         /** 今日缓存次数 */
         const dailyCount = this._localCacheMgr.getNumber(LocalCacheModule.USER, this.getCountCacheKey(dailyKey));
         if (!Number.isInteger(dailyCount) || dailyCount < 0) {
-            console.warn(`[DailyResetMgr] 每日次数缓存非法: key=${dailyKey}, count=${dailyCount}`);
+            console.warn(`[TimeMgr] 每日次数缓存非法: key=${dailyKey}, count=${dailyCount}`);
             this._localCacheMgr.setNumber(LocalCacheModule.USER, this.getCountCacheKey(dailyKey), 0);
             return 0;
         }

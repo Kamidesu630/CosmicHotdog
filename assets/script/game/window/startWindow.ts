@@ -3,6 +3,7 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { TipsPopUpWindowData } from './tipsPopUpWindow';
+import { PhyscialUpdate } from '../common/physcialUpdate';
 const { ccclass } = _decorator;
 
 @ccclass('startWindow')
@@ -67,6 +68,7 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroHeadIcon, this);
         this.updateGold();
+        this.views['physical'].addComponent(PhyscialUpdate).initUI();
         this.refreshStartButton();
         this.refreshHeroBigSpine();
         this.refreshHeroHeadIcon();

@@ -64,7 +64,7 @@ export class GoldAdPopUpWindow extends BaseWindow {
             if (shareRewardCount >= this._dailyShareRewardLimit) {
                 return;
             }
-            app.dailyResetMgr.addTodayCount(this._dailyShareRewardKey);
+            app.timeMgr.addTodayCount(this._dailyShareRewardKey);
             this.grantGoldReward(this._baseGold);
         }
         finally {
@@ -110,7 +110,7 @@ export class GoldAdPopUpWindow extends BaseWindow {
 
     /** 获取当日已成功领取的分享奖励次数 */
     private getTodayShareRewardCount() {
-        return app.dailyResetMgr.getTodayCount(this._dailyShareRewardKey);
+        return app.timeMgr.getTodayCount(this._dailyShareRewardKey);
     }
 
     /** 关闭弹窗 */

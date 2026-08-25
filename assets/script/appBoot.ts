@@ -29,7 +29,7 @@ export class AppBoot extends BaseSceneBoot {
         globalThis.cosmicHotdogLaunchOptions = tt.getLaunchOptionsSync();
         tt.onShow((launchOptions) => {
             globalThis.cosmicHotdogLaunchOptions = launchOptions;
-            app.dailyResetMgr.refresh();
+            app.timeMgr.tick();
         });
     }
 
@@ -41,6 +41,8 @@ export class AppBoot extends BaseSceneBoot {
 
         //初始化
         app.init();
+        app.timeMgr.tick();
+        this.schedule(this.onTimeTick, 1);
         app.audioMgr = this.node.getComponent(AudioMgr);
         app.audioMgr.initSettingControl();
 
@@ -68,6 +70,11 @@ export class AppBoot extends BaseSceneBoot {
         app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');
         await this.initInteract();
         app.uiMgr.completeLoadingGameWindow();
+    }
+
+    /** 推进局外时间调度 */
+    private onTimeTick() {
+        app.timeMgr.tick();
     }
 
     //加载完成时执行
