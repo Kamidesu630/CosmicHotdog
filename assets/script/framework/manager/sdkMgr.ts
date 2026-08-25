@@ -1,3 +1,5 @@
+import app from '../../app';
+
 /** 小游戏 SDK 管理器 */
 export class SdkMgr {
     /** 当前平台的小游戏 SDK 实例 */
@@ -29,20 +31,28 @@ export class SdkMgr {
     
     /** 播放激励视频 */
     public playRewardedVideo(): Promise<boolean> {
+        app.audioMgr.pauseBgAudio();
         return new Promise((resolve) => {
             if (!this._sdk) {
+                app.audioMgr.resumeBgAudio();
                 resolve(false);
                 return;
             }
 
-            this._sdk.createVideoAd(this._auditID, (res) => {
-                if (res.state === 'close' && res.isEnded) {
-                    console.log('视频播放完成');
-                    resolve(true);
-                } else {
+            try {
+                this._sdk.createVideoAd(this._auditID, (res) => {
+                    app.audioMgr.resumeBgAudio();
+                    if (res.state === 'close' && res.isEnded) {
+                        console.log('视频播放完成');
+                        resolve(true);
+                        return;
+                    }
                     resolve(false);
-                }
-            });
+                });
+            } catch (error) {
+                app.audioMgr.resumeBgAudio();
+                throw error;
+            }
         });
     }
 
