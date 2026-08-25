@@ -16,6 +16,7 @@ import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
 import { StartWindow } from "../game/window/startWindow";
 import { TaskWindow } from "../game/window/taskWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
+import { TipsPopUpWindow } from "../game/window/tipsPopUpWindow";
 import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
 
@@ -102,6 +103,14 @@ export class WindowConfig {
             prefabPath:"prefab/window/tipsWindow",
             script:TipsWindow,
             isTipsAnimation:true,
+        })
+        // 通用确认弹窗
+        this.addConfig({
+            eventName:AppEventType.GAME_TIPS_POP_UP_WINDOW,
+            prefabPath:"prefab/tipsPopUpWindow",
+            bundleName:"commonWindow",
+            script:TipsPopUpWindow,
+            isPopUpAnim:true,
         })
 
         // 触摸摇杆

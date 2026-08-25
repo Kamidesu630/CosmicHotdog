@@ -35,6 +35,8 @@ export enum AppEventType {
     GAME_OPEN_SETTING_EVENT = "GAME_OPEN_SETTING_EVENT",
     /**提示窗口 */
     GAME_TIPS_WINDOW = "GAME_TIPS_WINDOW",
+    /**通用确认弹窗 */
+    GAME_TIPS_POP_UP_WINDOW = "GAME_TIPS_POP_UP_WINDOW",
     /**开始窗口 */
     GAME_STARTGAME_WINDOW = "GAME_STARTGAME_WINDOW",
     /**设置窗口 */

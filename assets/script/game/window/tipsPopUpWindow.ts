@@ -1,15 +1,27 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator, Label } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
-/** GM 窗口初始化参数 */
-interface ContentInfoData {
+/** 通用确认弹窗初始化参数 */
+export interface TipsPopUpWindowData {
+    /** 标题文本 */
     title: string;
+    /** 内容文本 */
     content: string;
+    /** 确认后的业务回调 */
+    onConfirm: () => void | Promise<void>;
+    /** 取消后的业务回调 */
+    onCancel: () => void | Promise<void>;
 }
 
 @ccclass('TipsPopUpWindow')
 export class TipsPopUpWindow extends BaseWindow {
+    /** 当前弹窗初始化数据 */
+    private _data: TipsPopUpWindowData = null;
+
+    /** 操作按钮是否正在处理 */
+    private _isActionProcessing: boolean = false;
+
     constructor(){
         super();
         this.views['content'] = null;
@@ -19,37 +31,48 @@ export class TipsPopUpWindow extends BaseWindow {
         this.views['titleTxt'] = null;
     }
 
-    public initUI(data?: ContentInfoData) {
-        super.initUI();
+    public initUI(data: TipsPopUpWindowData) {
+        super.initUI(data);
         this.addListener(data);
     }
     
-    public addListener(data?:ContentInfoData){
+    /** 初始化弹窗展示并绑定交互 */
+    private addListener(data: TipsPopUpWindowData) {
+        this._data = data;
         this.initWindow(data);
-        this.bindClickEvent(this.views['close'], this.onClickClose,true);
-        this.bindClickEvent(this.views['btn_1'], this.onClickCancel,true);
-        this.bindClickEvent(this.views['btn_2'], this.onClickConfirm,true);
+        this.bindClickEvent(this.views['close'], this.onClickClose, true);
+        this.bindClickEvent(this.views['btn_1'], this.onClickCancel, true);
+        this.bindClickEvent(this.views['btn_2'], this.onClickConfirm, true);
     }
 
-    /**初始化窗口*/
-    public initWindow(data?: ContentInfoData) {
-        this.views['titleTxt'].getComponent(Label).string = data?.title || '';
-        this.views['content'].getComponent(Label).string = data?.content || '';
+    /** 初始化窗口文本 */
+    private initWindow(data: TipsPopUpWindowData) {
+        this.views['titleTxt'].getComponent(Label).string = data.title;
+        this.views['content'].getComponent(Label).string = data.content;
     }
 
-    /**点击确认*/
-    private onClickConfirm() {
-        
-    }
-    /**点击取消*/
-    private onClickCancel() {
-        
+    /** 点击确认 */
+    private async onClickConfirm() {
+        if (this._isActionProcessing) {
+            return;
+        }
+        this._isActionProcessing = true;
+        this.closeSelf();
+        await this._data.onConfirm();
     }
 
-    /** 点击关闭窗口 */
+    /** 点击取消 */
+    private async onClickCancel() {
+        if (this._isActionProcessing) {
+            return;
+        }
+        this._isActionProcessing = true;
+        this.closeSelf();
+        await this._data.onCancel();
+    }
+
+    /** 点击关闭窗口，仅关闭提示并保留原业务状态 */
     private onClickClose() {
         this.closeSelf();
     }
-
-
 }

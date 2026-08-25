@@ -2,6 +2,7 @@ import { _decorator, instantiate, isValid, Label, Prefab, Sprite, SpriteFrame } 
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { TipsPopUpWindowData } from './tipsPopUpWindow';
 const { ccclass } = _decorator;
 
 @ccclass('startWindow')
@@ -130,8 +131,13 @@ export class StartWindow extends BaseWindow {
         try {
             const hasUsableSave = await app.battleSaveSystem.hasUsableSave();
             if (hasUsableSave) {
-                await app.battleSaveSystem.prepareResume();
-                app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+                const confirmData: TipsPopUpWindowData = {
+                    title: '提示',
+                    content: '检测到上局存档存在，是否继续游戏？',
+                    onConfirm: this.resumeBattleFromSave.bind(this),
+                    onCancel: this.abandonBattleSave.bind(this),
+                };
+                await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
                 return;
             }
             this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
@@ -139,6 +145,19 @@ export class StartWindow extends BaseWindow {
         finally {
             this._isStartButtonOpening = false;
         }
+    }
+
+    /** 确认后恢复局内存档并进入战斗 */
+    private async resumeBattleFromSave() {
+        await app.battleSaveSystem.prepareResume();
+        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+    }
+
+    /** 放弃局内存档并进入战斗准备界面 */
+    private async abandonBattleSave() {
+        app.battleSaveSystem.clearSave();
+        await this.refreshStartButton();
+        await this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
     }
 
     /** 刷新开始按钮的存档状态 */
