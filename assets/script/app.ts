@@ -25,6 +25,7 @@ import { LocalCacheMgr } from './framework/manager/localCacheMgr';
 import { ColorAffixRuntimeData } from './cfg/colorAffixRuntimeData';
 import { BattleSaveSystem } from './game/globalSystem/battleSaveSystem';
 import { SdkMgr } from './framework/manager/sdkMgr';
+import { DailyResetMgr } from './framework/manager/dailyResetMgr';
 
 const { ccclass, property } = _decorator;
 
@@ -82,6 +83,8 @@ class App{
     private _taskSystem!:TaskSystem;
     /**全局本地缓存管理器 */
     private _localCacheMgr!: LocalCacheMgr;
+    /**每日限定数据管理器 */
+    private _dailyResetMgr!: DailyResetMgr;
     /**局内战斗存档系统 */
     private _battleSaveSystem!: BattleSaveSystem;
 
@@ -108,6 +111,7 @@ class App{
         this._loadResMgr = new LoadResMgr();
         this._localCacheMgr = new LocalCacheMgr();
         this._localCacheMgr.init('cosmic_hotdog');
+        this._dailyResetMgr = new DailyResetMgr(this._localCacheMgr);
         this._battleSaveSystem = new BattleSaveSystem(this._localCacheMgr);
 
         this._userModel = new UserModel();
@@ -286,6 +290,11 @@ class App{
     /**获取全局本地缓存管理器 */
     public get localCacheMgr(): LocalCacheMgr {
         return this._localCacheMgr;
+    }
+
+    /**获取每日限定数据管理器 */
+    public get dailyResetMgr(): DailyResetMgr {
+        return this._dailyResetMgr;
     }
 
     /**获取局内战斗存档系统 */

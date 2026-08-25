@@ -29,6 +29,7 @@ export class AppBoot extends BaseSceneBoot {
         globalThis.cosmicHotdogLaunchOptions = tt.getLaunchOptionsSync();
         tt.onShow((launchOptions) => {
             globalThis.cosmicHotdogLaunchOptions = launchOptions;
+            app.dailyResetMgr.refresh();
         });
     }
 

@@ -1,6 +1,5 @@
 import { _decorator, Label } from 'cc';
 import app from '../../app';
-import { LocalCacheModule } from '../../framework/manager/localCacheMgr';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
@@ -16,11 +15,8 @@ export class GoldAdPopUpWindow extends BaseWindow {
     /** 每日分享奖励上限 */
     private readonly _dailyShareRewardLimit: number = 3;
 
-    /** 每日分享奖励日期缓存键 */
-    private readonly _shareRewardDateCacheKey: string = 'goldAdShareRewardDate';
-
-    /** 每日分享奖励次数缓存键 */
-    private readonly _shareRewardCountCacheKey: string = 'goldAdShareRewardCount';
+    /** 每日分享奖励业务键 */
+    private readonly _dailyShareRewardKey: string = 'goldAdShareReward';
 
     /** 分享次数文本组件 */
     private _shareCountText: Label = null;
@@ -68,7 +64,7 @@ export class GoldAdPopUpWindow extends BaseWindow {
             if (shareRewardCount >= this._dailyShareRewardLimit) {
                 return;
             }
-            this.saveTodayShareRewardCount(shareRewardCount + 1);
+            app.dailyResetMgr.addTodayCount(this._dailyShareRewardKey);
             this.grantGoldReward(this._baseGold);
         }
         finally {
@@ -141,48 +137,7 @@ export class GoldAdPopUpWindow extends BaseWindow {
 
     /** 获取当日已成功领取的分享奖励次数 */
     private getTodayShareRewardCount() {
-        /** 当前本地日期 */
-        const today = this.getLocalDate();
-        /** 最近分享奖励日期 */
-        const lastShareRewardDate = app.localCacheMgr.getString(LocalCacheModule.USER, this._shareRewardDateCacheKey);
-        if (lastShareRewardDate !== today) {
-            this.saveTodayShareRewardCount(0);
-            return 0;
-        }
-        /** 缓存的分享奖励次数 */
-        const shareRewardCount = app.localCacheMgr.getNumber(LocalCacheModule.USER, this._shareRewardCountCacheKey);
-        if (!Number.isInteger(shareRewardCount) || shareRewardCount < 0) {
-            console.warn(`[GoldAdPopUpWindow] 分享奖励次数缓存非法: count=${shareRewardCount}`);
-            this.saveTodayShareRewardCount(0);
-            return 0;
-        }
-        if (shareRewardCount > this._dailyShareRewardLimit) {
-            console.warn(`[GoldAdPopUpWindow] 分享奖励次数超过上限: count=${shareRewardCount}`);
-            this.saveTodayShareRewardCount(this._dailyShareRewardLimit);
-            return this._dailyShareRewardLimit;
-        }
-        return shareRewardCount;
-    }
-
-    /** 保存当日分享奖励次数 */
-    private saveTodayShareRewardCount(shareRewardCount: number) {
-        /** 当前本地日期 */
-        const today = this.getLocalDate();
-        app.localCacheMgr.setString(LocalCacheModule.USER, this._shareRewardDateCacheKey, today);
-        app.localCacheMgr.setNumber(LocalCacheModule.USER, this._shareRewardCountCacheKey, shareRewardCount);
-    }
-
-    /** 获取本地日期标识 */
-    private getLocalDate() {
-        /** 当前时间 */
-        const now = new Date();
-        /** 年份 */
-        const year = now.getFullYear();
-        /** 月份 */
-        const month = `${now.getMonth() + 1}`.padStart(2, '0');
-        /** 日期 */
-        const day = `${now.getDate()}`.padStart(2, '0');
-        return `${year}-${month}-${day}`;
+        return app.dailyResetMgr.getTodayCount(this._dailyShareRewardKey);
     }
 
     /** 关闭弹窗 */

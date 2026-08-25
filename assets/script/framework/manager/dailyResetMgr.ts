@@ -1,0 +1,130 @@
+import { LocalCacheMgr, LocalCacheModule } from './localCacheMgr';
+
+/** 每日重置回调类型 */
+type DailyResetCallback = () => void;
+
+/** 每日限定数据管理器 */
+export class DailyResetMgr {
+    /** 每日数据日期缓存键前缀 */
+    private readonly _dateCacheKeyPrefix: string = 'dailyResetDate:';
+
+    /** 每日数据次数缓存键前缀 */
+    private readonly _countCacheKeyPrefix: string = 'dailyResetCount:';
+
+    /** 每日数据完成状态缓存键前缀 */
+    private readonly _completedCacheKeyPrefix: string = 'dailyResetCompleted:';
+
+    /** 本次运行已确认的本地日期 */
+    private _currentDate: string = '';
+
+    /** 跨天重置回调列表 */
+    private _dailyResetCallbackList: DailyResetCallback[] = [];
+
+    /** 本地缓存管理器 */
+    private _localCacheMgr: LocalCacheMgr;
+
+    constructor(localCacheMgr: LocalCacheMgr) {
+        this._localCacheMgr = localCacheMgr;
+        this.refresh();
+    }
+
+    /** 刷新日期并通知跨天业务 */
+    public refresh() {
+        /** 当前本地日期 */
+        const today = this.getLocalDate();
+        if (this._currentDate === '') {
+            this._currentDate = today;
+            return;
+        }
+        if (this._currentDate === today) {
+            return;
+        }
+        this._currentDate = today;
+        for (let i = 0; i < this._dailyResetCallbackList.length; i++) {
+            this._dailyResetCallbackList[i]();
+        }
+    }
+
+    /** 注册跨天重置回调 */
+    public registerDailyReset(callback: DailyResetCallback) {
+        this._dailyResetCallbackList.push(callback);
+    }
+
+    /** 获取今日次数 */
+    public getTodayCount(dailyKey: string) {
+        this.ensureTodayData(dailyKey);
+        /** 今日缓存次数 */
+        const dailyCount = this._localCacheMgr.getNumber(LocalCacheModule.USER, this.getCountCacheKey(dailyKey));
+        if (!Number.isInteger(dailyCount) || dailyCount < 0) {
+            console.warn(`[DailyResetMgr] 每日次数缓存非法: key=${dailyKey}, count=${dailyCount}`);
+            this._localCacheMgr.setNumber(LocalCacheModule.USER, this.getCountCacheKey(dailyKey), 0);
+            return 0;
+        }
+        return dailyCount;
+    }
+
+    /** 增加今日次数并返回最新次数 */
+    public addTodayCount(dailyKey: string) {
+        /** 当前每日次数 */
+        const dailyCount = this.getTodayCount(dailyKey);
+        /** 最新每日次数 */
+        const nextDailyCount = dailyCount + 1;
+        this._localCacheMgr.setNumber(LocalCacheModule.USER, this.getCountCacheKey(dailyKey), nextDailyCount);
+        return nextDailyCount;
+    }
+
+    /** 判断今日是否已完成 */
+    public isTodayCompleted(dailyKey: string) {
+        this.ensureTodayData(dailyKey);
+        return this._localCacheMgr.getBoolean(LocalCacheModule.USER, this.getCompletedCacheKey(dailyKey));
+    }
+
+    /** 标记今日已完成 */
+    public completeToday(dailyKey: string) {
+        this.ensureTodayData(dailyKey);
+        this._localCacheMgr.setBoolean(LocalCacheModule.USER, this.getCompletedCacheKey(dailyKey), true);
+    }
+
+    /** 确保指定每日数据属于今天 */
+    private ensureTodayData(dailyKey: string) {
+        this.refresh();
+        /** 当前本地日期 */
+        const today = this.getLocalDate();
+        /** 缓存的业务日期 */
+        const cachedDate = this._localCacheMgr.getString(LocalCacheModule.USER, this.getDateCacheKey(dailyKey));
+        if (cachedDate === today) {
+            return;
+        }
+        this._localCacheMgr.setString(LocalCacheModule.USER, this.getDateCacheKey(dailyKey), today);
+        this._localCacheMgr.setNumber(LocalCacheModule.USER, this.getCountCacheKey(dailyKey), 0);
+        this._localCacheMgr.setBoolean(LocalCacheModule.USER, this.getCompletedCacheKey(dailyKey), false);
+    }
+
+    /** 获取日期缓存键 */
+    private getDateCacheKey(dailyKey: string) {
+        return `${this._dateCacheKeyPrefix}${dailyKey}`;
+    }
+
+    /** 获取次数缓存键 */
+    private getCountCacheKey(dailyKey: string) {
+        return `${this._countCacheKeyPrefix}${dailyKey}`;
+    }
+
+    /** 获取完成状态缓存键 */
+    private getCompletedCacheKey(dailyKey: string) {
+        return `${this._completedCacheKeyPrefix}${dailyKey}`;
+    }
+
+    /** 获取本地日期标识 */
+    private getLocalDate() {
+        /** 当前时间 */
+        const now = new Date();
+        /** 年份 */
+        const year = now.getFullYear();
+        /** 月份 */
+        const month = `${now.getMonth() + 1}`.padStart(2, '0');
+        /** 日期 */
+        const day = `${now.getDate()}`.padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+}
