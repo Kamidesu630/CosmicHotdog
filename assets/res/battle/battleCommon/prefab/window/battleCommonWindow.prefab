@@ -681,9 +681,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1.159,
-      "y": 1.159,
-      "z": 0.97
+      "x": 1.731,
+      "y": 1.731,
+      "z": 1.449
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -709,8 +709,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 34,
-      "height": 52
+      "width": 33,
+      "height": 49
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -759,7 +759,7 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": true,
+    "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""

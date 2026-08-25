@@ -609,7 +609,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -89.64600000000002,
+      "x": -93.57,
       "y": -341.444,
       "z": 0
     },
@@ -622,9 +622,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 2.226,
-      "y": 2.226,
-      "z": 2.226
+      "x": 0.708,
+      "y": 0.708,
+      "z": 0.708
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -650,8 +650,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 40,
-      "height": 61
+      "width": 112,
+      "height": 135
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -692,7 +692,7 @@
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 1,
+    "_sizeMode": 2,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -700,7 +700,7 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": true,
+    "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""
@@ -1803,7 +1803,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 64.21199999999999,
+      "x": 50.349,
       "y": -351.566,
       "z": 0
     },
