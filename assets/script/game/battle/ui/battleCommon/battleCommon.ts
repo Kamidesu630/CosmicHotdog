@@ -434,7 +434,9 @@ export class BattleCommon extends BaseWindow {
         const battleHelpWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_HELP_WINDOW);
         if (battleHelpWindow === null) {
             app.combatData.battlePauseSystem.resume(BattlePauseReason.HELP);
+            return false;
         }
+        return true;
     }
 
     /**播放或关闭闪红动画*/

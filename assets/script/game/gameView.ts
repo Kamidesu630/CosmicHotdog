@@ -156,10 +156,13 @@ export class GameView extends BaseView {
             app.audioMgr.playBattleAudio();
             app.uiMgr.completeLoadingGameWindow();
             if (shouldShowFirstGameHelp) {
-                await app.combatData.commonBattleHUD.openBattleHelp();
+                const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp();
+                if (hasOpenedBattleHelp && !app.userModel.hasReportedTutorialStart) {
+                    app.sdkMgr.trackTutorialStart();
+                    app.userModel.markTutorialStartReported();
+                }
             }
-            if (app.userModel.isFirstGameEntry) {
-                app.userModel.completeFirstGameEntry();
+            if (shouldShowFirstGameHelp) {
                 this.startFirstGameHomeResourceWarmup();
             }
         }
@@ -335,6 +338,13 @@ export class GameView extends BaseView {
             return;
         }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        if (app.combatData.mapId === 1 && app.userModel.isFirstGameEntry) {
+            app.userModel.completeFirstGameEntry();
+        }
+        if (app.combatData.mapId === 1 && !app.userModel.hasCompletedTutorial) {
+            app.sdkMgr.trackTutorialFinish();
+            app.userModel.completeTutorial();
+        }
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playVictoryClip();

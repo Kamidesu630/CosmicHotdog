@@ -90,6 +90,10 @@ interface UserCacheSnapshot {
     version: number;
     /**是否已成功进入过游戏*/
     hasCompletedFirstGameEntry?: boolean;
+    /**是否已完成新手教程*/
+    hasCompletedTutorial?: boolean;
+    /**是否已上报新手教程开始*/
+    hasReportedTutorialStart?: boolean;
     /**用户设置*/
     setting: UserSettingCacheData;
     /**用户进度*/
@@ -108,6 +112,12 @@ export class UserModel{
 
     /** 是否尚未成功进入过首局游戏 */
     private _isFirstGameEntry: boolean = true;
+
+    /** 是否已完成新手教程 */
+    private _hasCompletedTutorial: boolean = false;
+
+    /** 是否已经上报过新手教程开始 */
+    private _hasReportedTutorialStart: boolean = false;
 
     /**玩家金币*/
     private _gold: number = 0;
@@ -450,6 +460,10 @@ export class UserModel{
         this.applyProgressCacheData(cacheSnapshot.progress);
         /** 旧版本存档缺少该字段时视为已进入过游戏，保持原有启动流程 */
         this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
+        /** 旧版本存档缺少该字段时视为已完成教程，避免对历史用户重复展示教程 */
+        this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false;
+        /** 旧版本存档缺少该字段时视为已上报教程开始，避免对历史用户重复上报 */
+        this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false;
     }
 
     /** 是否需要直接进入首局战斗 */
@@ -463,6 +477,34 @@ export class UserModel{
             return;
         }
         this._isFirstGameEntry = false;
+        this.saveToLocalCache();
+    }
+
+    /** 是否已经完成新手教程 */
+    public get hasCompletedTutorial() {
+        return this._hasCompletedTutorial;
+    }
+
+    /** 首次通关第一关后固化新手教程完成状态 */
+    public completeTutorial() {
+        if (this._hasCompletedTutorial) {
+            return;
+        }
+        this._hasCompletedTutorial = true;
+        this.saveToLocalCache();
+    }
+
+    /** 是否已经上报过新手教程开始 */
+    public get hasReportedTutorialStart() {
+        return this._hasReportedTutorialStart;
+    }
+
+    /** 固化新手教程开始已上报状态 */
+    public markTutorialStartReported() {
+        if (this._hasReportedTutorialStart) {
+            return;
+        }
+        this._hasReportedTutorialStart = true;
         this.saveToLocalCache();
     }
 
@@ -514,6 +556,8 @@ export class UserModel{
         return {
             version: UserModel.CACHE_VERSION,
             hasCompletedFirstGameEntry: false,
+            hasCompletedTutorial: false,
+            hasReportedTutorialStart: false,
             setting: {
                 isMusic: true,
                 isSound: true,
@@ -552,6 +596,8 @@ export class UserModel{
         return {
             version: UserModel.CACHE_VERSION,
             hasCompletedFirstGameEntry: !this._isFirstGameEntry,
+            hasCompletedTutorial: this._hasCompletedTutorial,
+            hasReportedTutorialStart: this._hasReportedTutorialStart,
             setting: {
                 isMusic: this._isMusic,
                 isSound: this._isSound,
@@ -640,6 +686,16 @@ export class UserModel{
     private isSnapshotStructValid(cacheSnapshot: UserCacheSnapshot) {
         if (cacheSnapshot.hasCompletedFirstGameEntry !== undefined) {
             if (typeof cacheSnapshot.hasCompletedFirstGameEntry !== 'boolean') {
+                return false;
+            }
+        }
+        if (cacheSnapshot.hasCompletedTutorial !== undefined) {
+            if (typeof cacheSnapshot.hasCompletedTutorial !== 'boolean') {
+                return false;
+            }
+        }
+        if (cacheSnapshot.hasReportedTutorialStart !== undefined) {
+            if (typeof cacheSnapshot.hasReportedTutorialStart !== 'boolean') {
                 return false;
             }
         }

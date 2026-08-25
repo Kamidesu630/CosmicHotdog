@@ -68,6 +68,16 @@ export class SdkMgr {
         this.trackLevelResult('LEVEL_PASS', levelId, duration);
     }
 
+    /** 上报新手教程开始行为 */
+    public trackTutorialStart() {
+        this.track('TUTORIAL_START', {});
+    }
+
+    /** 上报新手教程完成行为 */
+    public trackTutorialFinish() {
+        this.track('TUTORIAL_FINISH', {});
+    }
+
     /** 播放指定广告位的激励视频 */
     public playRewardedVideo(adPlacementName: RewardedVideoAdPlacement): Promise<boolean> {
         app.audioMgr.pauseBgAudio();
