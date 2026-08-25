@@ -40,7 +40,7 @@ export class TipsPopUpWindow extends BaseWindow {
     private addListener(data: TipsPopUpWindowData) {
         this._data = data;
         this.initWindow(data);
-        this.bindClickEvent(this.views['close'], this.onClickClose, true);
+        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true);
         this.bindClickEvent(this.views['btn_1'], this.onClickCancel, true);
         this.bindClickEvent(this.views['btn_2'], this.onClickConfirm, true);
     }
