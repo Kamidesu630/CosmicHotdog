@@ -57,7 +57,7 @@ interface UserProgressCacheData {
     /**玩家金币*/
     gold: number;
     /**玩家体力*/
-    physical: { physical: number; maxPhysical: number; time: number };
+    physical: { physical: number; time: number };
     /**当前使用英雄编号*/
     useHeroId: number;
     /**启动页展示英雄编号*/
@@ -134,10 +134,14 @@ export class UserModel{
     }
 
     /**玩家体力*/
-    private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 100, maxPhysical: 120,time:0};
+    private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 30, maxPhysical: 30,time:0};
     /**设置玩家体力*/
     public set physical(val: {physical: number, maxPhysical: number,time:number}) {
-        this._physical = val;
+        this._physical = {
+            physical: Math.max(0, val.physical | 0),
+            maxPhysical: this._physical.maxPhysical,
+            time: Math.max(0, val.time | 0),
+        };
         this.saveToLocalCache();
         app.notification.emit(AppEventType.GAME_UPDATE_PHYSICAL);
     }
@@ -567,7 +571,7 @@ export class UserModel{
             },
             progress: {
                 gold: 0,
-                physical: { physical: 100, maxPhysical: 120, time: 0 },
+                physical: { physical: 30, time: 0 },
                 useHeroId: 1,
                 displayHeroId: 1,
                 unlockedAttributeSlot: 3,
@@ -609,7 +613,6 @@ export class UserModel{
                 gold: this._gold,
                 physical: {
                     physical: this._physical.physical,
-                    maxPhysical: this._physical.maxPhysical,
                     time: this._physical.time,
                 },
                 useHeroId: this._useHeroId,
@@ -640,9 +643,11 @@ export class UserModel{
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
         this._gold = Math.max(0, progressCacheData.gold | 0);
+        /** 固定最大体力值 */
+        const maxPhysical = this._physical.maxPhysical;
         this._physical = {
             physical: Math.max(0, progressCacheData.physical.physical | 0),
-            maxPhysical: Math.max(0, progressCacheData.physical.maxPhysical | 0),
+            maxPhysical,
             time: Math.max(0, progressCacheData.physical.time | 0),
         };
         this._useHeroId = Math.max(1, progressCacheData.useHeroId | 0);

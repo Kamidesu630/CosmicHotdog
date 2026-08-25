@@ -132,7 +132,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         /** 当前体力值 */
         const currentPhysical = Math.max(0, physicalData.physical | 0);
         /** 奖励后的体力值 */
-        const nextPhysical = Math.min(maxPhysical, currentPhysical + rewardCount);
+        const nextPhysical = currentPhysical + rewardCount;
         /** 当前秒级时间戳 */
         const nowSecond = Math.floor(Date.now() / 1000);
         /** 奖励后的恢复时间戳 */
