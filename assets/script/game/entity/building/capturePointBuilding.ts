@@ -311,11 +311,4 @@ export class CapturePointBuilding extends BaseWindow {
         }
         this.buildingController.destroyBuilding();
     }
-
-    protected onDestroy() {
-        if (this._steleNode !== null) {
-            this.recycleStele();
-        }
-        super.onDestroy();
-    }
 }

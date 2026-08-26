@@ -177,14 +177,6 @@ export class AudioMgr extends Component {
         }
     }
 
-    onDestroy() {
-        this.stopLowHealthClip();
-        this.cancelStartAudioBgmTimer();
-        this.cancelBattleIntroBgmTimer();
-        this.cancelBossBattleIntroBgmTimer();
-        this.unbindSettingEvents();
-    }
-
     /** 初始化设置联动（在 app.init 后调用）。 */
     public initSettingControl() {
         this.bindSettingEvents();
