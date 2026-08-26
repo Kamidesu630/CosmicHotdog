@@ -87,6 +87,8 @@ class App{
     private _timeMgr!: TimeMgr;
     /**局内战斗存档系统 */
     private _battleSaveSystem!: BattleSaveSystem;
+    /**运行时配置初始化任务 */
+    private _runtimeDataInitPromise: Promise<void> = null;
 
     /** 小游戏 SDK 管理器 */
     private _sdkMgr!: SdkMgr;
@@ -107,6 +109,7 @@ class App{
         //     return;
         // }
         // this._hasInit = true;
+        this._runtimeDataInitPromise = null;
         this._uiMgr = new UIMgr();
         this._loadResMgr = new LoadResMgr();
         this._localCacheMgr = new LocalCacheMgr();
@@ -139,6 +142,26 @@ class App{
 
         // 默认开启多语言初始化
         this._initLocalization();
+    }
+
+    /** 初始化全部依赖配置表的运行时数据 */
+    public initRuntimeData() {
+        if (this._runtimeDataInitPromise === null) {
+            this._runtimeDataInitPromise = this.initializeRuntimeData();
+        }
+        return this._runtimeDataInitPromise;
+    }
+
+    /** 按依赖顺序整理全部运行时配置 */
+    private async initializeRuntimeData() {
+        await this._entryRuntimeData.ensureInitialized();
+        await this._itemRuntimeData.ensureInitialized();
+        await this._heroRuntimeData.ensureInitialized();
+        await this._prefabSkillRuntimeData.ensureInitialized();
+        await this._colorAffixRuntimeData.ensureInitialized();
+        await this._weaponEntryRuntimeData.ensureInitialized();
+        await this._battleRuleConfig.ensureInitialized();
+        await this._taskSystem.ensureInitialized();
     }
 
     private _initLocalization(){

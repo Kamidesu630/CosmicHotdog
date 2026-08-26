@@ -57,6 +57,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
+        app.objectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
     }
 
     /**初始化游戏*/

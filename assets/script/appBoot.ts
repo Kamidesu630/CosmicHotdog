@@ -55,17 +55,8 @@ export class AppBoot extends BaseSceneBoot {
         app.uiMgr.setLoadingGameWindowDescription('正在初始化游戏数据...');
         /** 按最新配置修正历史局外属性等级并持久化 */
         app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
-        /** 启动阶段同步整理词条运行时配置，尽早暴露配表问题 */
-        await app.entryRuntimeData.ensureInitialized();
-        /** 启动阶段同步整理彩词条运行时配置，尽早暴露配表问题 */
-        await app.colorAffixRuntimeData.ensureInitialized();
-        /** 启动阶段同步整理技能运行时配置，尽早暴露配表问题 */
-        /** 启动阶段同步整理武器词条运行时配置，尽早暴露配表问题 */
-        await app.weaponEntryRuntimeData.ensureInitialized();
-        /** 启动阶段同步整理战斗规则配置，尽早暴露配表问题 */
-        await app.battleRuleConfig.ensureInitialized();
-        /** 启动阶段同步整理任务配置并初始化任务进度 */
-        await app.taskSystem.ensureInitialized();
+        /** 由 App 统一初始化全部运行时配置与缓存资源 */
+        await app.initRuntimeData();
 
         app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');
         await this.initInteract();

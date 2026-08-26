@@ -1,7 +1,8 @@
-import { _decorator, Color, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
+import { _decorator, Color, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
 
 const { ccclass } = _decorator;
 
@@ -25,6 +26,8 @@ interface SpawnWaveDataRow {
 const NORMAL_LEVEL_GRID_COLOR = new Color(46, 106, 120, 255);
 /** Boss 关卡格子颜色 */
 const BOSS_LEVEL_GRID_COLOR = new Color(255, 255, 255, 255);
+/** 体力物品编号 */
+const PHYSICAL_ITEM_ID = 505;
 
 @ccclass('battlePrepWindow')
 export class BattlePrepWindow extends BaseWindow {
@@ -275,7 +278,7 @@ export class BattlePrepWindow extends BaseWindow {
     }
 
     /**启动游戏*/
-    public startGame() {
+    public async startGame() {
         if (!this.consumeOpenActionClick('btnReady')) {
             return;
         }
@@ -290,6 +293,10 @@ export class BattlePrepWindow extends BaseWindow {
                 app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
                 return;
             }
+            await app.objectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
+                itemId: PHYSICAL_ITEM_ID,
+                count: physicalCost,
+            }, app.uiMgr.topWindowNode, new Vec3(0, 0, 0));
             app.battleSaveSystem.clearSave();
             app.combatData.mapId = this._selectedMapId;
             app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
