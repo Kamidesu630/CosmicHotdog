@@ -27,6 +27,9 @@ import { BattleSaveSystem } from './game/globalSystem/battleSaveSystem';
 import { SdkMgr } from './framework/manager/sdkMgr';
 import { TimeMgr } from './framework/manager/timeMgr';
 
+/** 运行时配置初始化进度回调 */
+export type RuntimeDataLoadProgressHandler = (description: string) => void;
+
 const { ccclass, property } = _decorator;
 
 class App{
@@ -148,24 +151,43 @@ class App{
     }
 
     /** 初始化全部依赖配置表的运行时数据 */
-    public initRuntimeData() {
+    public initRuntimeData(onProgress?: RuntimeDataLoadProgressHandler) {
         if (this._runtimeDataInitPromise === null) {
-            this._runtimeDataInitPromise = this.initializeRuntimeData();
+            this._runtimeDataInitPromise = this.initializeRuntimeData(onProgress);
         }
         return this._runtimeDataInitPromise;
     }
 
     /** 按依赖顺序整理全部运行时配置 */
-    private async initializeRuntimeData() {
+    private async initializeRuntimeData(onProgress?: RuntimeDataLoadProgressHandler) {
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在整理词条配置...');
         await this._entryRuntimeData.ensureInitialized();
-        await this._itemRuntimeData.ensureInitialized();
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在预加载物品图标...');
+        await this._itemRuntimeData.ensureInitialized((completedCount, totalCount) => {
+            this.notifyRuntimeDataLoadProgress(onProgress, `正在预加载物品图标 (${completedCount}/${totalCount})...`);
+        });
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在整理英雄配置...');
         await this._heroRuntimeData.ensureInitialized();
-        await this._prefabSkillRuntimeData.ensureInitialized();
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在预加载技能资源...');
+        await this._prefabSkillRuntimeData.ensureInitialized((completedCount, totalCount) => {
+            this.notifyRuntimeDataLoadProgress(onProgress, `正在预加载技能资源 (${completedCount}/${totalCount})...`);
+        });
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在整理彩词条配置...');
         await this._colorAffixRuntimeData.ensureInitialized();
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在整理武器词条配置...');
         await this._weaponEntryRuntimeData.ensureInitialized();
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在读取游戏基础规则...');
         await this._gameRulesConfig.ensureInitialized();
         this._userModel.applyGameRules(this._gameRulesConfig);
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在整理任务配置...');
         await this._taskSystem.ensureInitialized();
+    }
+
+    /** 通知运行时配置初始化进度 */
+    private notifyRuntimeDataLoadProgress(onProgress: RuntimeDataLoadProgressHandler, description: string) {
+        if (onProgress) {
+            onProgress(description);
+        }
     }
 
     private _initLocalization(){

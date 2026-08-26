@@ -3,6 +3,9 @@ import { DataConfig } from './dataConfig';
 import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 import { LoadResMgr } from '../framework/manager/loadResMgr';
 
+/** 物品运行时初始化进度回调 */
+export type ItemRuntimeLoadProgressHandler = (completedCount: number, totalCount: number) => void;
+
 /** 物品原始配置 */
 interface ItemRow {
     /** 物品键 */
@@ -122,14 +125,14 @@ export class ItemRuntimeData {
     }
 
     /** 确保运行时整理完成 */
-    public async ensureInitialized(): Promise<void> {
+    public async ensureInitialized(onProgress?: ItemRuntimeLoadProgressHandler): Promise<void> {
         if (this._isReady) {
             return;
         }
 
         await this._dataConfig.ensureLoaded();
         await this._effectRuntimeData.ensureInitialized();
-        await this.buildRuntimeData();
+        await this.buildRuntimeData(onProgress);
         this._isReady = true;
     }
 
@@ -219,7 +222,7 @@ export class ItemRuntimeData {
     }
 
     /** 构建完整运行时缓存 */
-    private async buildRuntimeData() {
+    private async buildRuntimeData(onProgress?: ItemRuntimeLoadProgressHandler) {
         /** 物品原始配置表 */
         const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('itemData');
         /** 按掉落池编号索引的掉落池原始配置表 */
@@ -228,7 +231,7 @@ export class ItemRuntimeData {
         const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
 
         this._itemRuntimeMap = this.buildItemRuntimeMap(itemTable, effectRuntimeMap);
-        await this.preloadItemSpriteFrameMap(this._itemRuntimeMap);
+        await this.preloadItemSpriteFrameMap(this._itemRuntimeMap, onProgress);
         this._dropPoolRuntimeMap = this.buildDropPoolRuntimeMap(dropPoolItemTable, this._itemRuntimeMap);
         this._itemIdListByTypeMap = this.buildItemIdListByTypeMap(this._itemRuntimeMap);
     }
@@ -338,15 +341,24 @@ export class ItemRuntimeData {
     }
 
     /** 预加载全部物品图片资源 */
-    private async preloadItemSpriteFrameMap(itemRuntimeMap: Map<number, ItemRuntime>) {
+    private async preloadItemSpriteFrameMap(itemRuntimeMap: Map<number, ItemRuntime>, onProgress?: ItemRuntimeLoadProgressHandler) {
         /** 全部物品运行时列表 */
         const itemRuntimeList = Array.from(itemRuntimeMap.values());
+        /** 物品图片总数量 */
+        const totalCount = itemRuntimeList.length;
+        /** 已完成物品图片数量 */
+        let completedCount = 0;
         /** 预加载任务列表 */
         const preloadTaskList: Promise<void>[] = [];
         for (let i = 0; i < itemRuntimeList.length; i++) {
             /** 当前物品运行时数据 */
             const itemRuntime = itemRuntimeList[i];
-            preloadTaskList.push(this.preloadSingleItemSpriteFrame(itemRuntime));
+            preloadTaskList.push(this.preloadSingleItemSpriteFrame(itemRuntime).then(() => {
+                completedCount++;
+                if (onProgress) {
+                    onProgress(completedCount, totalCount);
+                }
+            }));
         }
         await Promise.all(preloadTaskList);
     }

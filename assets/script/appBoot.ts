@@ -56,7 +56,9 @@ export class AppBoot extends BaseSceneBoot {
         /** 按最新配置修正历史局外属性等级并持久化 */
         app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
         /** 由 App 统一初始化全部运行时配置与缓存资源 */
-        await app.initRuntimeData();
+        await app.initRuntimeData((description) => {
+            app.uiMgr.setLoadingGameWindowDescription(description);
+        });
 
         app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');
         await this.initInteract();

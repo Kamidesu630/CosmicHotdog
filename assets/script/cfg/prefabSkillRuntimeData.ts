@@ -1,6 +1,9 @@
 import { instantiate, Node, Prefab } from 'cc';
 import { EffectRuntime } from './effectRuntimeData';
 import { LoadResMgr } from '../framework/manager/loadResMgr';
+
+/** 技能预制体运行时初始化进度回调 */
+export type PrefabSkillRuntimeLoadProgressHandler = (completedCount: number, totalCount: number) => void;
 import { DataConfig } from './dataConfig';
 import {
     BaseSkillConfig,
@@ -221,13 +224,13 @@ export class PrefabSkillRuntimeData {
     }
 
     /** 确保 prefab 技能定义缓存完成 */
-    public async ensureInitialized() {
+    public async ensureInitialized(onProgress?: PrefabSkillRuntimeLoadProgressHandler) {
         if (this._isReady) {
             return;
         }
 
         await this._dataConfig.ensureLoaded();
-        this._skillDefinitionMap = await this.buildSkillDefinitionMap();
+        this._skillDefinitionMap = await this.buildSkillDefinitionMap(onProgress);
         this._isReady = true;
     }
 
@@ -279,10 +282,12 @@ export class PrefabSkillRuntimeData {
     }
 
     /** 构建 prefab 技能定义索引 */
-    private async buildSkillDefinitionMap() {
+    private async buildSkillDefinitionMap(onProgress?: PrefabSkillRuntimeLoadProgressHandler) {
         const newSkillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>(SKILL_DATA_TABLE_NAME);
         const skillDefinitionMap: Map<number, PrefabSkillDefinitionRuntime> = new Map();
         const skillRowKeyList = Object.keys(newSkillTable);
+        /** 技能预制体总数量 */
+        const totalCount = skillRowKeyList.length;
         for (let i = 0; i < skillRowKeyList.length; i++) {
             const skillRowKey = skillRowKeyList[i];
             const skillRow = newSkillTable[skillRowKey];
@@ -295,6 +300,9 @@ export class PrefabSkillRuntimeData {
             const prefabPath = this.readRequiredStringField(skillRow, 'skillPath', SKILL_DATA_TABLE_NAME, skillRowKey);
             const skillDefinition = await this.loadSkillDefinition(skillId, skillRow, prefabBundle, prefabPath);
             skillDefinitionMap.set(skillId, skillDefinition);
+            if (onProgress) {
+                onProgress(i + 1, totalCount);
+            }
         }
         return skillDefinitionMap;
     }
