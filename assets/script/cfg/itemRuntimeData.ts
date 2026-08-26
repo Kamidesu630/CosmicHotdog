@@ -25,10 +25,6 @@ interface ItemRow {
     effectValue: number | number[];
     /** 效果持续时间，支持单值或数组 */
     effectDuration: number | number[];
-    /** 品质 */
-    quality: number;
-    /** 堆叠上限 */
-    stackLimit: number;
 }
 
 /** 掉落池原始配置 */
@@ -69,10 +65,6 @@ export interface ItemRuntime {
     effectValueList: number[];
     /** 效果持续时间列表，与 effectIdList 按索引一一对应 */
     effectDurationList: number[];
-    /** 品质 */
-    quality: number;
-    /** 堆叠上限 */
-    stackLimit: number;
     /** 效果列表 */
     effectList: EffectRuntime[];
     /** 物品图片资源 */
@@ -304,8 +296,6 @@ export class ItemRuntimeData {
                 effectIdList: effectIdList,
                 effectValueList: effectValueList,
                 effectDurationList: effectDurationList,
-                quality: Number(itemRow.quality),
-                stackLimit: Number(itemRow.stackLimit),
                 effectList: effectRuntimeList,
                 spriteFrame: null,
             });

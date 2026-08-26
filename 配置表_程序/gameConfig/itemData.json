@@ -13,9 +13,7 @@
     ],
     "effectDuration": [
       0
-    ],
-    "quality": 1,
-    "stackLimit": 999999
+    ]
   },
   "502": {
     "key": "exp",
@@ -31,9 +29,7 @@
     ],
     "effectDuration": [
       0
-    ],
-    "quality": 1,
-    "stackLimit": 999999
+    ]
   },
   "503": {
     "key": "heal",
@@ -51,9 +47,7 @@
     ],
     "effectDuration": [
       0
-    ],
-    "quality": 1,
-    "stackLimit": 999999
+    ]
   },
   "504": {
     "key": "bigExp",
@@ -69,9 +63,7 @@
     ],
     "effectDuration": [
       0
-    ],
-    "quality": 1,
-    "stackLimit": 999999
+    ]
   },
   "505": {
     "key": "physical",
@@ -87,8 +79,6 @@
     ],
     "effectDuration": [
       0
-    ],
-    "quality": 1,
-    "stackLimit": 999999
+    ]
   }
 }
