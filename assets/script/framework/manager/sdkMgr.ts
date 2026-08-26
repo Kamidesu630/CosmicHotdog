@@ -29,6 +29,9 @@ export class SdkMgr {
     /** 当前最小循环关卡内完整观看的激励广告次数 */
     private _currentLevelRewardedAdCount: number = 0;
 
+    /** GM 无广告模式是否开启 */
+    private _isGmNoAdMode: boolean = false;
+
     /** 初始化当前小游戏平台 SDK 并完成登录 */
     public init() {
         if (typeof tt !== 'undefined') {
@@ -86,6 +89,9 @@ export class SdkMgr {
 
     /** 播放指定广告位的激励视频 */
     public playRewardedVideo(adPlacementName: RewardedVideoAdPlacement): Promise<boolean> {
+        if (this._isGmNoAdMode) {
+            return Promise.resolve(true);
+        }
         app.audioMgr.pauseBgAudio();
         this.track('AD_CLICK', {
             ad_placement_name: adPlacementName,
@@ -150,6 +156,11 @@ export class SdkMgr {
     /** 获取当前小游戏 SDK */
     public get sdk(): MiniGameSdk {
         return this._sdk;
+    }
+
+    /** 开启 GM 无广告模式 */
+    public enableGmNoAdMode() {
+        this._isGmNoAdMode = true;
     }
 
     /** 上报激励广告位展示 */

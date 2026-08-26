@@ -17,6 +17,9 @@ const { ccclass } = _decorator;
 /** GM 单次增加金币数量 */
 const GM_ADD_GOLD_AMOUNT = 5000;
 
+/** GM 单次增加体力数量 */
+const GM_ADD_PHYSICAL_AMOUNT = 9999;
+
 interface MapDataRow {
     /** 地图稳定键 */
     mapKey: string;
@@ -71,6 +74,7 @@ export class GmWindow extends BaseWindow {
         this.views['layout_3'] = null;
         this.views['layout_4'] = null;
         this.views['layout_5'] = null;
+        this.views['layout_6'] = null;
 
         this.views['consoleData_1'] = null;
         this.views['consoleData_2'] = null;
@@ -118,6 +122,8 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_3'), this.onClickClearUserCache);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_4'), this.onClickCompleteAllTasks);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_5'), this.onClickUnlockAllHeroes);
+        this.bindClickEvent(this.views['layout_6'].getChildByName('btn_1'), this.onClickAddPhysical);
+        this.bindClickEvent(this.views['layout_6'].getChildByName('btn_2'), this.onClickEnableNoAdMode);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -139,6 +145,7 @@ export class GmWindow extends BaseWindow {
         this.views['layout_3'].parent.active = isBattleFlowActive;
         this.views['layout_4'].parent.active = isBattleFlowActive;
         this.views['layout_5'].parent.active = true;
+        this.views['layout_6'].parent.active = true;
     }
 
     /** 关闭 GM 窗口 */
@@ -428,6 +435,22 @@ export class GmWindow extends BaseWindow {
     /** 点击增加金币 */
     private onClickAddGold() {
         app.userModel.gold = app.userModel.gold + GM_ADD_GOLD_AMOUNT;
+    }
+
+    /** 点击增加体力 */
+    private onClickAddPhysical() {
+        app.userModel.addPhysical(GM_ADD_PHYSICAL_AMOUNT);
+    }
+
+    /** 点击开启无广告模式 */
+    private onClickEnableNoAdMode() {
+        app.sdkMgr.enableGmNoAdMode();
+        /** 无广告模式按钮文本组件 */
+        const noAdModeLabel = this.views['layout_6']
+            .getChildByName('btn_2')
+            .getChildByName('label')
+            .getComponent(Label);
+        noAdModeLabel.string = '无广告已开启';
     }
 
     /** 点击解锁全部地图关卡 */
