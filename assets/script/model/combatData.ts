@@ -43,6 +43,12 @@ export class CombatData{
     /** 本局金币是否已完成胜利结算 */
     private _hasBattleGoldSettled: boolean = false;
 
+    /** 本局关卡额外奖励是否已完成胜利结算 */
+    private _hasMapRewardSettled: boolean = false;
+
+    /** 本局关卡额外奖励是否已完成双倍结算 */
+    private _hasMapRewardDoubled: boolean = false;
+
     /** 设置当前战斗流程状态 */
     public set isBattleFlowActive(val: boolean) {
         this._isBattleFlowActive = val;
@@ -75,6 +81,24 @@ export class CombatData{
     /** 获取本局通过战斗拾取获得的金币总数 */
     public get battleGoldGain() {
         return this._battleGoldGain;
+    }
+
+    /** 标记并判断本局关卡额外奖励是否允许结算 */
+    public trySettleMapReward() {
+        if (this._hasMapRewardSettled) {
+            return false;
+        }
+        this._hasMapRewardSettled = true;
+        return true;
+    }
+
+    /** 标记并判断本局关卡额外奖励是否允许双倍结算 */
+    public tryDoubleMapReward() {
+        if (!this._hasMapRewardSettled || this._hasMapRewardDoubled) {
+            return false;
+        }
+        this._hasMapRewardDoubled = true;
+        return true;
     }
 
     /** 本局已获得的彩词条编号，0 表示尚未获得 */
@@ -569,6 +593,8 @@ export class CombatData{
         this._isBattleFlowActive = false;
         this._battleGoldGain = 0;
         this._hasBattleGoldSettled = false;
+        this._hasMapRewardSettled = false;
+        this._hasMapRewardDoubled = false;
         this._colorAffixId = 0;
         this._heroData = {
             stats: null,

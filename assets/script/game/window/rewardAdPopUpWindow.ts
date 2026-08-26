@@ -125,23 +125,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
             return;
         }
 
-        /** 当前体力数据 */
-        const physicalData = app.userModel.physical;
-        /** 最大体力值 */
-        const maxPhysical = Math.max(0, physicalData.maxPhysical | 0);
-        /** 当前体力值 */
-        const currentPhysical = Math.max(0, physicalData.physical | 0);
-        /** 奖励后的体力值 */
-        const nextPhysical = currentPhysical + rewardCount;
-        /** 当前秒级时间戳 */
-        const nowSecond = Math.floor(Date.now() / 1000);
-        /** 奖励后的恢复时间戳 */
-        const nextRecoverTime = nextPhysical >= maxPhysical ? nowSecond : physicalData.time;
-        app.userModel.physical = {
-            physical: nextPhysical,
-            maxPhysical,
-            time: nextRecoverTime,
-        };
+        app.userModel.addPhysical(rewardCount);
         this.closeSelf();
     }
 

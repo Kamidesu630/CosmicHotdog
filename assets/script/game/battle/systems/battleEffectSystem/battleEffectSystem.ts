@@ -524,6 +524,9 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addExp':
                 this.battleEffect.applyAddExp(effectRuntime, targetNode, context);
                 return;
+            case 'addPhysical':
+                this.battleEffect.applyAddPhysical(effectRuntime);
+                return;
             case 'addHeal':
                 this.battleEffect.applyAreaHeal(effectRuntime, targetNode, context);
                 return;

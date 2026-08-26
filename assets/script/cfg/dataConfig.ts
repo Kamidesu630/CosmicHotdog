@@ -1,5 +1,10 @@
 import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
+import { assetManager, AssetManager, JsonAsset } from 'cc';
 
+/** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
+const USE_LOCAL_GAME_CONFIG = true;
+/** 本地配置资源分包名称 */
+const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 /** 游戏配置 CDN 根地址 */
 const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/gameConfig';
 /** 单张配置表下载超时时间（毫秒） */
@@ -56,7 +61,7 @@ interface DataConfigCache {
 
 /**
  * 通用数据配置缓存中心（单例）
- * - 数据源：CDN gameConfig 目录下的 JSON 配置
+ * - 数据源：本地 gameConfig 分包或 CDN gameConfig 目录下的 JSON 配置
  * - 启动加载一次后全局复用，避免运行期重复解析
  */
 export class DataConfig {
@@ -106,7 +111,10 @@ export class DataConfig {
         if (this._loadingTask) {
             return this._loadingTask;
         }
-        this._loadingTask = this.loadFromRemoteConfig(onProgress).then(() => {
+        const loadConfigTask = USE_LOCAL_GAME_CONFIG
+            ? this.loadFromLocalConfig(onProgress)
+            : this.loadFromRemoteConfig(onProgress);
+        this._loadingTask = loadConfigTask.then(() => {
             this._loadingTask = null;
         }).catch((error) => {
             this._loadingTask = null;
@@ -114,6 +122,86 @@ export class DataConfig {
             throw error;
         });
         return this._loadingTask;
+    }
+
+    /** 从本地 gameConfig 分包加载并构建全量配置缓存。 */
+    private async loadFromLocalConfig(onProgress?: DataConfigLoadProgressHandler): Promise<void> {
+        this.notifyLoadProgress(onProgress, '正在加载本地游戏配置...');
+        /** 本地配置资源分包 */
+        const configBundle = await this.loadLocalConfigBundle();
+        /** 本地完整配置表 */
+        const tableList = await this.loadLocalTableList(configBundle, onProgress);
+        this.notifyLoadProgress(onProgress, '正在校验本地游戏配置...');
+        /** 校验完成的本地配置缓存 */
+        const nextCache = this.buildDataConfigCache(tableList);
+        this._tableMap = nextCache.tableMap;
+        this._idMapByTable = nextCache.idMapByTable;
+        this._loaded = true;
+    }
+
+    /** 加载本地 gameConfig 分包。 */
+    private loadLocalConfigBundle(): Promise<AssetManager.Bundle> {
+        return new Promise((resolve, reject) => {
+            assetManager.loadBundle(LOCAL_GAME_CONFIG_BUNDLE_NAME, (error, bundle) => {
+                if (error || bundle === null) {
+                    reject(error || new Error('[DataConfig] 本地 gameConfig 分包加载失败'));
+                    return;
+                }
+                resolve(bundle);
+            });
+        });
+    }
+
+    /** 并发加载本地 gameConfig 分包中的全部配置表。 */
+    private async loadLocalTableList(configBundle: AssetManager.Bundle, onProgress?: DataConfigLoadProgressHandler): Promise<RemoteConfigTableData[]> {
+        /** 本地完整配置表 */
+        const tableList: RemoteConfigTableData[] = new Array(REMOTE_CONFIG_TABLE_NAME_LIST.length);
+        /** 下一个待加载的配置表索引 */
+        let nextTableIndex = 0;
+        /** 已完成加载的配置表数量 */
+        let finishedCount = 0;
+        /** 单个本地配置加载任务 */
+        const worker = async () => {
+            while (nextTableIndex < REMOTE_CONFIG_TABLE_NAME_LIST.length) {
+                /** 当前表索引 */
+                const tableIndex = nextTableIndex;
+                nextTableIndex++;
+                /** 当前表名 */
+                const tableName = REMOTE_CONFIG_TABLE_NAME_LIST[tableIndex];
+                tableList[tableIndex] = await this.loadLocalTable(configBundle, tableName);
+                finishedCount++;
+                this.notifyLoadProgress(onProgress, `正在加载本地游戏配置 (${finishedCount}/${REMOTE_CONFIG_TABLE_NAME_LIST.length})...`);
+            }
+        };
+        /** 实际并发任务数量 */
+        const workerCount = Math.min(CONFIG_REQUEST_CONCURRENCY, REMOTE_CONFIG_TABLE_NAME_LIST.length);
+        /** 并发任务列表 */
+        const workerTaskList: Promise<void>[] = [];
+        for (let i = 0; i < workerCount; i++) {
+            workerTaskList.push(worker());
+        }
+        await Promise.all(workerTaskList);
+        return tableList;
+    }
+
+    /** 加载并校验单张本地配置表。 */
+    private loadLocalTable(configBundle: AssetManager.Bundle, tableName: string): Promise<RemoteConfigTableData> {
+        return new Promise((resolve, reject) => {
+            configBundle.load(tableName, JsonAsset, (error, asset) => {
+                if (error || asset === null) {
+                    reject(error || new Error(`[DataConfig] 本地配置表加载失败: table=${tableName}`));
+                    return;
+                }
+                try {
+                    /** 本地配置表内容 */
+                    const rawTable = asset.json as unknown;
+                    this.validateRawTable(tableName, rawTable);
+                    resolve({ tableName, rawTable, content: '', needPersist: false });
+                } catch (loadError) {
+                    reject(loadError);
+                }
+            });
+        });
     }
 
     /** 获取指定分组全部配置（仅适用于“数组型表”）。 */

@@ -150,6 +150,36 @@ export class UserModel{
         return this._physical;
     }
 
+    /** 增加玩家体力 */
+    public addPhysical(physical: number) {
+        this.physical = {
+            physical: this._physical.physical + physical,
+            maxPhysical: this._physical.maxPhysical,
+            time: this._physical.time,
+        };
+    }
+
+    /** 消耗玩家体力 */
+    public tryConsumePhysical(physical: number) {
+        if (this._physical.physical < physical) {
+            return false;
+        }
+        /** 消耗后的当前体力 */
+        const nextPhysical = this._physical.physical - physical;
+        /** 消耗前是否已达到自然恢复阈值 */
+        const wasPhysicalFull = this._physical.physical >= this._physical.maxPhysical;
+        /** 消耗后的恢复时间戳 */
+        const nextRecoverTime = wasPhysicalFull && nextPhysical < this._physical.maxPhysical
+            ? Math.floor(Date.now() / 1000)
+            : this._physical.time;
+        this.physical = {
+            physical: nextPhysical,
+            maxPhysical: this._physical.maxPhysical,
+            time: nextRecoverTime,
+        };
+        return true;
+    }
+
     /**当前使用的英雄*/
     private _useHeroId: number = 1;
     /**设置当前使用的英雄*/

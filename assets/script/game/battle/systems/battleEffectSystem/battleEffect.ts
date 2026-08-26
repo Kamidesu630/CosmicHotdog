@@ -64,6 +64,11 @@ export class BattleEffect {
         heroStats.updateExperience(effectRuntime.value * experienceMultiplier);
     }
 
+    /** 执行增加局外体力效果 */
+    public applyAddPhysical(effectRuntime: EffectRuntime) {
+        app.userModel.addPhysical(effectRuntime.value);
+    }
+
     /** 执行回血效果 */
     public applyAreaHeal(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
         if (context.isHealItemPickup) {

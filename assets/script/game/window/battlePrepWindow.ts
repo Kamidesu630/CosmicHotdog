@@ -12,6 +12,8 @@ interface MapDataRow {
     mapKey: string;
     /** 刷怪波次配置表名称 */
     spawnWave: string;
+    /** 进入关卡消耗的体力 */
+    physical: number;
 }
 
 interface SpawnWaveDataRow {
@@ -278,6 +280,16 @@ export class BattlePrepWindow extends BaseWindow {
             return;
         }
         if (!app.combatData.isBattleFlowActive) {
+            /** 地图配置表 */
+            const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+            /** 当前选中地图配置 */
+            const mapData = mapDataTable[String(this._selectedMapId)];
+            /** 本次进入关卡消耗的体力 */
+            const physicalCost = mapData.physical;
+            if (!app.userModel.tryConsumePhysical(physicalCost)) {
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
+                return;
+            }
             app.battleSaveSystem.clearSave();
             app.combatData.mapId = this._selectedMapId;
             app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);

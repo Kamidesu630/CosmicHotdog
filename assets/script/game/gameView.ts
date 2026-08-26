@@ -12,6 +12,10 @@ const { ccclass } = _decorator;
 interface MapDataRow {
     /** 地图稳定键 */
     mapKey: string;
+    /** 进入关卡消耗的体力 */
+    physical: number;
+    /** 通关额外奖励物品编号列表 */
+    reward: number[];
 }
 
 @ccclass('GameView')
@@ -50,6 +54,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_OPEN_SETTING_EVENT, this.openSettingWindow, this);
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
+        app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
     }
 
     /**初始化游戏*/
@@ -69,9 +74,26 @@ export class GameView extends BaseView {
 
     /** 新用户首次启动时直接进入地图 1 战斗 */
     private async startFirstGameBattle() {
-        app.battleSaveSystem.clearSave();
         app.combatData.mapId = 1;
+        if (!this.tryConsumeCurrentMapPhysical()) {
+            await this.initHome(true);
+            return;
+        }
+        app.battleSaveSystem.clearSave();
         await this.startNormalGame();
+    }
+
+    /** 尝试扣除当前关卡的入场体力 */
+    private tryConsumeCurrentMapPhysical() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图配置 */
+        const mapData = mapDataTable[String(app.combatData.mapId)];
+        if (!app.userModel.tryConsumePhysical(mapData.physical)) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
+            return false;
+        }
+        return true;
     }
 
     /** 清理当前战斗后进入战斗准备界面 */
@@ -215,6 +237,9 @@ export class GameView extends BaseView {
         if (this._isBattleTransitionRunning) {
             return;
         }
+        if (!this.tryConsumeCurrentMapPhysical()) {
+            return;
+        }
 
         this._isBattleTransitionRunning = true;
         app.combatData.isBattleFlowActive = true;
@@ -355,9 +380,45 @@ export class GameView extends BaseView {
         if (settledBattleGold > 0) {
             app.userModel.gold = app.userModel.gold + settledBattleGold;
         }
+        if (app.combatData.trySettleMapReward()) {
+            this.grantMapReward();
+        }
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 发放当前关卡的额外物品奖励 */
+    private grantMapReward() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图配置 */
+        const mapData = mapDataTable[String(app.combatData.mapId)];
+        /** 当前关卡额外奖励物品编号列表 */
+        const rewardItemIdList = mapData.reward;
+        for (let i = 0; i < rewardItemIdList.length; i++) {
+            /** 当前奖励物品编号 */
+            const itemId = rewardItemIdList[i];
+            /** 当前奖励物品运行时数据 */
+            const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
+            if (itemRuntime.itemType !== 'physical') {
+                throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);
+            }
+            /** 体力奖励效果 */
+            const physicalEffect = itemRuntime.effectList[0];
+            if (physicalEffect.effectKey !== 'addPhysical') {
+                throw new Error(`[GameView] 体力奖励效果配置错误: itemId=${itemId}, effectKey=${physicalEffect.effectKey}`);
+            }
+            app.userModel.addPhysical(physicalEffect.value);
+        }
+    }
+
+    /** 发放当前关卡额外奖励的双倍部分 */
+    private doubleMapReward() {
+        if (!app.combatData.tryDoubleMapReward()) {
+            return;
+        }
+        this.grantMapReward();
     }
 
     /** 解锁当前地图的下一难度 */
