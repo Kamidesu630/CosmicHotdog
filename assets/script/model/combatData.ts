@@ -37,6 +37,9 @@ export class CombatData{
     /** 当前是否处于战斗进入、战斗运行或结算流程 */
     private _isBattleFlowActive: boolean = false;
 
+    /** 本局剩余免费刷新词条次数 */
+    private _affixRerollRemainCount: number = 0;
+
     /** 本局通过战斗拾取获得的金币总数 */
     private _battleGoldGain: number = 0;
 
@@ -57,6 +60,25 @@ export class CombatData{
     /** 获取当前战斗流程状态 */
     public get isBattleFlowActive() {
         return this._isBattleFlowActive;
+    }
+
+    /** 初始化本局免费刷新词条次数 */
+    public initializeAffixRerollRemainCount(count: number) {
+        this._affixRerollRemainCount = Math.max(0, count | 0);
+    }
+
+    /** 获取本局剩余免费刷新词条次数 */
+    public get affixRerollRemainCount() {
+        return this._affixRerollRemainCount;
+    }
+
+    /** 尝试消耗一次本局免费刷新词条次数 */
+    public tryConsumeAffixReroll() {
+        if (this._affixRerollRemainCount <= 0) {
+            return false;
+        }
+        this._affixRerollRemainCount -= 1;
+        return true;
     }
 
     /** 累加本局通过战斗拾取获得的金币 */
@@ -591,6 +613,7 @@ export class CombatData{
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
         this._isBattleFlowActive = false;
+        this._affixRerollRemainCount = 0;
         this._battleGoldGain = 0;
         this._hasBattleGoldSettled = false;
         this._hasMapRewardSettled = false;

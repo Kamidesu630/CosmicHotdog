@@ -31,12 +31,6 @@ interface DisplayedEntryCardRuntime {
 
 @ccclass('EntrySelectWindow')
 export class EntrySelectWindow extends BaseWindow {
-    /** 单次开窗可刷新次数上限 */
-    private _refreshMaxCount: number = 0;
-
-    /** 当前剩余刷新次数 */
-    private _refreshRemainCount: number = 0;
-
     /** 当前是否正在处理窗口异步流程 */
     private _isProcessing: boolean = false;
 
@@ -143,8 +137,6 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 重置窗口状态 */
     private resetWindowState() {
-        this._refreshMaxCount = app.gameRulesConfig.defaultAffixRerollCount;
-        this._refreshRemainCount = this._refreshMaxCount;
         this._isProcessing = false;
         this._isDisplayedColorAffixAdPaid = false;
         this.clearAllCandidateData();
@@ -178,7 +170,7 @@ export class EntrySelectWindow extends BaseWindow {
         const refreshTextNode = this.views['txt'];
         /** 广告刷新文本节点 */
         const refreshAdTextNode = this.views['adTxt'];
-        if (this._refreshRemainCount > 0) {
+        if (app.combatData.affixRerollRemainCount > 0) {
             refreshTextNode.active = true;
             refreshAdTextNode.active = false;
         }
@@ -430,7 +422,7 @@ export class EntrySelectWindow extends BaseWindow {
             return;
         }
         
-        if (this._refreshRemainCount <= 0) {
+        if (!app.combatData.tryConsumeAffixReroll()) {
             this._isProcessing = true;
             this.refreshActionButtonState();
             /** 刷新候选是否已完成 */
@@ -454,8 +446,7 @@ export class EntrySelectWindow extends BaseWindow {
             return;
         }
 
-        this._refreshRemainCount -= 1;
-        if (this._refreshRemainCount === 0) {
+        if (app.combatData.affixRerollRemainCount === 0) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REFRESH);
         }
         await this.reloadCurrentCandidates();

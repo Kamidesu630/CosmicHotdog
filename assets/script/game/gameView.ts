@@ -132,6 +132,7 @@ export class GameView extends BaseView {
 
     /** 创建并进入当前战斗 */
     private async enterCurrentBattle() {
+        app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
         /** 战斗加载阶段初始化技能预制体索引并加载技能资源 */
         app.uiMgr.setLoadingGameWindowDescription('正在加载技能资源...');
         await app.prefabSkillRuntimeData.ensureInitialized();
