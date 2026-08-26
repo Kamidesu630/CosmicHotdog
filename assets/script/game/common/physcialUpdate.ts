@@ -15,9 +15,6 @@ export class PhyscialUpdate extends BaseWindow {
     /** 缓存体力倒计时文本组件 */
     private _physicalTimeText: Label = null;
 
-    /** 体力恢复间隔秒数 */
-    private readonly _physicalRecoverIntervalSec: number = 60;
-
     /** 体力秒级调度回调 */
     private readonly _physicalTickCallback = this.refreshPhysicalDisplay.bind(this);
 
@@ -53,6 +50,8 @@ export class PhyscialUpdate extends BaseWindow {
 
     /** 按当前时间刷新体力数据与展示 */
     private refreshPhysicalDisplay() {
+        /** 体力恢复间隔秒数 */
+        const physicalRecoverIntervalSec = app.gameRulesConfig.staminaRecoveryInterval;
         /** 当前体力数据 */
         const physicalData = app.userModel.physical;
         /** 最大体力值 */
@@ -77,14 +76,14 @@ export class PhyscialUpdate extends BaseWindow {
             /** 已经过的恢复秒数 */
             const elapsedSecond = nowSecond - lastRecoverTime;
             /** 可恢复的体力数量 */
-            const recoverCount = Math.floor(elapsedSecond / this._physicalRecoverIntervalSec);
+            const recoverCount = Math.floor(elapsedSecond / physicalRecoverIntervalSec);
             if (recoverCount > 0) {
                 /** 恢复后的体力值 */
                 const nextPhysical = Math.min(maxPhysical, currentPhysical + recoverCount);
                 /** 恢复后的时间戳 */
                 const nextRecoverTime = nextPhysical >= maxPhysical
                     ? nowSecond
-                    : lastRecoverTime + recoverCount * this._physicalRecoverIntervalSec;
+                    : lastRecoverTime + recoverCount * physicalRecoverIntervalSec;
                 app.userModel.physical = {
                     physical: nextPhysical,
                     maxPhysical,
@@ -95,7 +94,7 @@ export class PhyscialUpdate extends BaseWindow {
         }
 
         this.updatePhysicalText(currentPhysical, maxPhysical);
-        this.updatePhysicalTimeText(currentPhysical, maxPhysical, lastRecoverTime, nowSecond);
+        this.updatePhysicalTimeText(currentPhysical, maxPhysical, lastRecoverTime, nowSecond, physicalRecoverIntervalSec);
     }
 
     /** 更新体力数量文本 */
@@ -107,7 +106,7 @@ export class PhyscialUpdate extends BaseWindow {
     }
 
     /** 更新体力恢复时间文本 */
-    private updatePhysicalTimeText(currentPhysical: number, maxPhysical: number, lastRecoverTime: number, nowSecond: number) {
+    private updatePhysicalTimeText(currentPhysical: number, maxPhysical: number, lastRecoverTime: number, nowSecond: number, physicalRecoverIntervalSec: number) {
         if (!this._physicalTimeText) {
             this._physicalTimeText = this.views['time'].getComponent(Label);
         }
@@ -116,9 +115,9 @@ export class PhyscialUpdate extends BaseWindow {
             return;
         }
         /** 本轮恢复已经经过的秒数 */
-        const passedSecond = Math.max(0, nowSecond - lastRecoverTime) % this._physicalRecoverIntervalSec;
+        const passedSecond = Math.max(0, nowSecond - lastRecoverTime) % physicalRecoverIntervalSec;
         /** 距离下一点体力恢复的秒数 */
-        const remainSecond = this._physicalRecoverIntervalSec - passedSecond;
+        const remainSecond = physicalRecoverIntervalSec - passedSecond;
         this._physicalTimeText.string = this.formatPhysicalTime(remainSecond);
     }
 

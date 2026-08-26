@@ -1,0 +1,122 @@
+import { DataConfig } from '../../../cfg/dataConfig';
+
+/** 词条槽固定总上限 */
+export const BATTLE_ENTRY_SLOT_CAPACITY: number = 6;
+
+/** 武器槽固定总上限 */
+export const BATTLE_WEAPON_SLOT_CAPACITY: number = 5;
+
+/** 游戏基础规则配置行 */
+interface GameRulesRow {
+    /** 最大自然恢复体力阈值 */
+    maxStamina: number;
+    /** 自然体力恢复间隔秒数 */
+    staminaRecoveryInterval: number;
+    /** 新用户初始金币 */
+    defaultGold: number;
+    /** 局内默认免费刷新词条次数 */
+    defaultAffixRerollCount: number;
+    /** 新用户默认可用属性槽数量 */
+    defaultAttributeSlotCount: number;
+    /** 新用户默认可用武器槽数量 */
+    defaultWeaponSlotCount: number;
+}
+
+/** 游戏基础规则配置表 */
+interface GameRulesTable {
+    /** 默认规则配置行 */
+    '1': GameRulesRow;
+}
+
+/** 战斗规则配置 */
+export class GameRulesConfig {
+    /** 全局配置表缓存中心 */
+    private _dataConfig: DataConfig;
+
+    /** 是否已完成初始化 */
+    private _isReady: boolean = false;
+
+    /** 最大自然恢复体力阈值 */
+    private _maxStamina: number = 0;
+
+    /** 自然体力恢复间隔秒数 */
+    private _staminaRecoveryInterval: number = 0;
+
+    /** 新用户初始金币 */
+    private _defaultGold: number = 0;
+
+    /** 局内默认免费刷新词条次数 */
+    private _defaultAffixRerollCount: number = 0;
+
+    /** 新用户默认可用属性槽数量 */
+    private _defaultAttributeSlotCount: number = 0;
+
+    /** 新用户默认可用武器槽数量 */
+    private _defaultWeaponSlotCount: number = 0;
+
+    constructor(dataConfig: DataConfig) {
+        this._dataConfig = dataConfig;
+    }
+
+    /** 确保规则配置初始化完成 */
+    public async ensureInitialized() {
+        if (this._isReady) {
+            return;
+        }
+        /** 游戏基础规则配置表 */
+        const gameRulesTable = this._dataConfig.getTable<GameRulesTable>('gameRules');
+        /** 默认游戏基础规则 */
+        const gameRules = gameRulesTable['1'];
+        if (!gameRules || typeof gameRules !== 'object') {
+            throw new Error('[GameRulesConfig] 游戏基础规则配置不存在: table=gameRules, row=1');
+        }
+        this._maxStamina = this.readIntegerRule(gameRules.maxStamina, 'maxStamina', 0);
+        this._staminaRecoveryInterval = this.readIntegerRule(gameRules.staminaRecoveryInterval, 'staminaRecoveryInterval', 1);
+        this._defaultGold = this.readIntegerRule(gameRules.defaultGold, 'defaultGold', 0);
+        this._defaultAffixRerollCount = this.readIntegerRule(gameRules.defaultAffixRerollCount, 'defaultAffixRerollCount', 0);
+        this._defaultAttributeSlotCount = this.readIntegerRule(gameRules.defaultAttributeSlotCount, 'defaultAttributeSlotCount', 0, BATTLE_ENTRY_SLOT_CAPACITY);
+        this._defaultWeaponSlotCount = this.readIntegerRule(gameRules.defaultWeaponSlotCount, 'defaultWeaponSlotCount', 0, BATTLE_WEAPON_SLOT_CAPACITY);
+        this._isReady = true;
+    }
+
+    /** 获取最大自然恢复体力阈值 */
+    public get maxStamina() {
+        return this._maxStamina;
+    }
+
+    /** 获取自然体力恢复间隔秒数 */
+    public get staminaRecoveryInterval() {
+        return this._staminaRecoveryInterval;
+    }
+
+    /** 获取新用户初始金币 */
+    public get defaultGold() {
+        return this._defaultGold;
+    }
+
+    /** 获取局内默认免费刷新词条次数 */
+    public get defaultAffixRerollCount() {
+        return this._defaultAffixRerollCount;
+    }
+
+    /** 获取新用户默认可用属性槽数量 */
+    public get defaultAttributeSlotCount() {
+        return this._defaultAttributeSlotCount;
+    }
+
+    /** 获取新用户默认可用武器槽数量 */
+    public get defaultWeaponSlotCount() {
+        return this._defaultWeaponSlotCount;
+    }
+
+    /** 读取并校验非负整数规则 */
+    private readIntegerRule(value: number, fieldName: string, minValue: number, maxValue?: number) {
+        if (!Number.isInteger(value) || value < minValue) {
+            throw new Error(`[GameRulesConfig] 游戏基础规则字段非法: field=${fieldName}, value=${value}`);
+        }
+        if (maxValue !== undefined && value > maxValue) {
+            throw new Error(`[GameRulesConfig] 游戏基础规则字段超过上限: field=${fieldName}, value=${value}, max=${maxValue}`);
+        }
+        return value;
+    }
+}

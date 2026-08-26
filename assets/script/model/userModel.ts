@@ -3,7 +3,7 @@ import { AppEventType } from "../appEventType";
 import { DataConfig } from "../cfg/dataConfig";
 import { buildShopUpgradeConfigList } from "../cfg/shopUpgradeConfig";
 import { LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
-import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from "../game/battle/config/battleRuleConfig";
+import { GameRulesConfig, BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../game/battle/config/gameRulesConfig';
 
 export interface PlayerHeroAttributeUpgradeData {
     /**属性键*/
@@ -118,6 +118,9 @@ export class UserModel{
 
     /** 是否已经上报过新手教程开始 */
     private _hasReportedTutorialStart: boolean = false;
+
+    /** 是否需要按游戏基础规则初始化新用户 */
+    private _needInitializeNewUserByGameRules: boolean = false;
 
     /**玩家金币*/
     private _gold: number = 0;
@@ -468,6 +471,7 @@ export class UserModel{
     /** 从本地缓存恢复用户数据 */
     public loadFromLocalCache(localCacheMgr: LocalCacheMgr) {
         this._localCacheMgr = localCacheMgr;
+        this._needInitializeNewUserByGameRules = !localCacheMgr.has(LocalCacheModule.USER, UserModel.CACHE_KEY);
         /** 默认缓存快照 */
         const defaultSnapshot = this.createDefaultCacheSnapshot();
         /** 当前缓存快照 */
@@ -498,6 +502,24 @@ export class UserModel{
         this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false;
         /** 旧版本存档缺少该字段时视为已上报教程开始，避免对历史用户重复上报 */
         this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false;
+    }
+
+    /** 按游戏基础规则同步全局体力阈值，并初始化新用户默认数值 */
+    public applyGameRules(gameRules: GameRulesConfig) {
+        this._physical.maxPhysical = gameRules.maxStamina;
+        if (!this._needInitializeNewUserByGameRules) {
+            return;
+        }
+        this._gold = gameRules.defaultGold;
+        this._physical = {
+            physical: gameRules.maxStamina,
+            maxPhysical: gameRules.maxStamina,
+            time: 0,
+        };
+        this._unlockedAttributeSlot = gameRules.defaultAttributeSlotCount;
+        this._unlockedWeaponSlot = gameRules.defaultWeaponSlotCount;
+        this._needInitializeNewUserByGameRules = false;
+        this.saveToLocalCache();
     }
 
     /** 是否需要直接进入首局战斗 */

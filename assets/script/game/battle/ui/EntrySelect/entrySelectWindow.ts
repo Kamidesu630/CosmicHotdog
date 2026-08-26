@@ -32,7 +32,7 @@ interface DisplayedEntryCardRuntime {
 @ccclass('EntrySelectWindow')
 export class EntrySelectWindow extends BaseWindow {
     /** 单次开窗可刷新次数上限 */
-    private _refreshMaxCount: number = 99;
+    private _refreshMaxCount: number = 0;
 
     /** 当前剩余刷新次数 */
     private _refreshRemainCount: number = 0;
@@ -79,6 +79,8 @@ export class EntrySelectWindow extends BaseWindow {
 
         this.views['btn_1'] = null;
         this.views['btn_2'] = null;
+        this.views['txt'] = null;
+        this.views['adTxt'] = null;
     }
 
     public initUI(data?: any) {
@@ -141,6 +143,7 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 重置窗口状态 */
     private resetWindowState() {
+        this._refreshMaxCount = app.gameRulesConfig.defaultAffixRerollCount;
         this._refreshRemainCount = this._refreshMaxCount;
         this._isProcessing = false;
         this._isDisplayedColorAffixAdPaid = false;
@@ -171,11 +174,19 @@ export class EntrySelectWindow extends BaseWindow {
         const refreshButton = refreshButtonNode.getComponent(Button);
         /** 全领按钮组件 */
         const takeAllButton = takeAllButtonNode.getComponent(Button);
-        /** 刷新按钮文本 */
-        const refreshLabel = refreshButtonNode.getChildByName('Label').getComponent(Label);
-
-        refreshLabel.string = `刷新(${this._refreshRemainCount})`;
-        refreshButton.interactable = !this._isProcessing && this._refreshRemainCount > 0;
+        /** 免费刷新文本节点 */
+        const refreshTextNode = this.views['txt'];
+        /** 广告刷新文本节点 */
+        const refreshAdTextNode = this.views['adTxt'];
+        if (this._refreshRemainCount > 0) {
+            refreshTextNode.active = true;
+            refreshAdTextNode.active = false;
+        }
+        else {
+            refreshTextNode.active = false;
+            refreshAdTextNode.active = true;
+        }
+        refreshButton.interactable = !this._isProcessing;
         takeAllButton.interactable = !this._isProcessing && this.hasDisplayedCandidate();
     }
 

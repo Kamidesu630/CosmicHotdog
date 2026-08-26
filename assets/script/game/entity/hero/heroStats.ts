@@ -10,7 +10,7 @@ import { EffectApplyContext } from '../../battle/systems/battleEffectSystem/batt
 import { HeroHpBar } from '../../battle/ui/heroHpBar';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../../cfg/shopUpgradeConfig';
-import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/battleRuleConfig';
+import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/gameRulesConfig';
 import { HeroController } from './heroController';
 import { BattlePauseReason } from '../../battle/systems/battlePauseSystem';
 import { HeroWeapon } from './heroWeapon';

@@ -17,7 +17,7 @@ import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
 import { PrefabSkillRuntimeData } from './cfg/prefabSkillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
-import { BattleRuleConfig } from './game/battle/config/battleRuleConfig';
+import { GameRulesConfig } from './game/battle/config/gameRulesConfig';
 import { TaskRuntimeData } from './cfg/taskRuntimeData';
 import { HeroDataSystem } from './game/entity/hero/heroDataSystem';
 import { TaskSystem } from './game/globalSystem/taskSystem';
@@ -76,7 +76,7 @@ class App{
     /**武器词条运行时整理器 */
     private _weaponEntryRuntimeData!:WeaponEntryRuntimeData;
     /**战斗规则配置 */
-    private _battleRuleConfig!:BattleRuleConfig;
+    private _gameRulesConfig!:GameRulesConfig;
     /**任务运行时整理器 */
     private _taskRuntimeData!:TaskRuntimeData;
     /**英雄数据访问系统 */
@@ -132,7 +132,7 @@ class App{
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData, this._loadResMgr);
         this._prefabSkillRuntimeData = new PrefabSkillRuntimeData(this._dataConfig, this._loadResMgr);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
-        this._battleRuleConfig = new BattleRuleConfig();
+        this._gameRulesConfig = new GameRulesConfig(this._dataConfig);
         this._taskRuntimeData = new TaskRuntimeData(this._dataConfig);
         this._heroDataSystem = new HeroDataSystem(this._userModel, this._heroRuntimeData);
         this._taskSystem = new TaskSystem(this._taskRuntimeData, this._userModel);
@@ -163,7 +163,8 @@ class App{
         await this._prefabSkillRuntimeData.ensureInitialized();
         await this._colorAffixRuntimeData.ensureInitialized();
         await this._weaponEntryRuntimeData.ensureInitialized();
-        await this._battleRuleConfig.ensureInitialized();
+        await this._gameRulesConfig.ensureInitialized();
+        this._userModel.applyGameRules(this._gameRulesConfig);
         await this._taskSystem.ensureInitialized();
     }
 
@@ -298,8 +299,8 @@ class App{
     }
 
     /**获取战斗规则配置 */
-    public get battleRuleConfig(): BattleRuleConfig {
-        return this._battleRuleConfig;
+    public get gameRulesConfig(): GameRulesConfig {
+        return this._gameRulesConfig;
     }
 
     /**获取任务运行时整理器 */

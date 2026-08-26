@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": [
+      "ES2021",
+      "DOM"
+    ],
+    "skipLibCheck": true
+  },
+  "include": [
+    "assets/script/**/*.ts"
+  ]
+}

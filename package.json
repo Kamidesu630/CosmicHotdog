@@ -3,5 +3,11 @@
   "uuid": "12a10165-2a06-4a43-bc2d-89f304c99b08",
   "creator": {
     "version": "3.8.8"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.typecheck.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.8.2"
   }
 }

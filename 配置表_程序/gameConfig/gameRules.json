@@ -1,0 +1,10 @@
+{
+  "1": {
+    "maxStamina": 30,
+    "staminaRecoveryInterval": 60,
+    "defaultGold": 0,
+    "defaultAffixRerollCount": 1,
+    "defaultAttributeSlotCount": 3,
+    "defaultWeaponSlotCount": 3
+  }
+}
