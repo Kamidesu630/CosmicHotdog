@@ -16,6 +16,8 @@ interface MapDataRow {
     physical: number;
     /** 通关额外奖励物品编号列表 */
     reward: number[];
+    /** 通关额外奖励物品数量列表 */
+    rewardNum: number[];
 }
 
 @ccclass('GameView')
@@ -396,20 +398,38 @@ export class GameView extends BaseView {
         const mapData = mapDataTable[String(app.combatData.mapId)];
         /** 当前关卡额外奖励物品编号列表 */
         const rewardItemIdList = mapData.reward;
+        /** 当前关卡额外奖励物品数量列表 */
+        const rewardCountList = mapData.rewardNum;
+        if (rewardItemIdList.length !== rewardCountList.length) {
+            throw new Error(`[GameView] 关卡奖励配置长度不一致: mapId=${app.combatData.mapId}, reward=${rewardItemIdList.length}, rewardNum=${rewardCountList.length}`);
+        }
         for (let i = 0; i < rewardItemIdList.length; i++) {
             /** 当前奖励物品编号 */
             const itemId = rewardItemIdList[i];
+            /** 当前奖励物品数量 */
+            const rewardCount = rewardCountList[i];
+            if (!Number.isInteger(rewardCount) || rewardCount <= 0) {
+                throw new Error(`[GameView] 关卡奖励数量非法: mapId=${app.combatData.mapId}, itemId=${itemId}, rewardNum=${rewardCount}`);
+            }
             /** 当前奖励物品运行时数据 */
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
-            if (itemRuntime.itemType !== 'physical') {
-                throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);
+            /** 当前奖励物品效果 */
+            const rewardEffect = itemRuntime.effectList[0];
+            if (itemRuntime.itemType === 'physical') {
+                if (rewardEffect.effectKey !== 'addPhysical') {
+                    throw new Error(`[GameView] 体力奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
+                }
+                app.userModel.addPhysical(rewardEffect.value * rewardCount);
+                continue;
             }
-            /** 体力奖励效果 */
-            const physicalEffect = itemRuntime.effectList[0];
-            if (physicalEffect.effectKey !== 'addPhysical') {
-                throw new Error(`[GameView] 体力奖励效果配置错误: itemId=${itemId}, effectKey=${physicalEffect.effectKey}`);
+            if (itemRuntime.itemType === 'currency') {
+                if (rewardEffect.effectKey !== 'addGold') {
+                    throw new Error(`[GameView] 金币奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
+                }
+                app.userModel.gold = app.userModel.gold + rewardEffect.value * rewardCount;
+                continue;
             }
-            app.userModel.addPhysical(physicalEffect.value);
+            throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);
         }
     }
 

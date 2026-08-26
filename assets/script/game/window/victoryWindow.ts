@@ -13,6 +13,8 @@ interface MapDataRow {
     mapKey: string;
     /** 通关额外奖励物品编号列表 */
     reward: number[];
+    /** 通关额外奖励物品数量列表 */
+    rewardNum: number[];
 }
 
 @ccclass('victoryWindow')
@@ -188,19 +190,27 @@ export class VictoryWindow extends BaseWindow {
         const mapData = mapDataTable[String(app.combatData.mapId)];
         /** 当前关卡额外奖励物品编号列表 */
         const rewardItemIdList = mapData.reward;
+        /** 当前关卡额外奖励物品数量列表 */
+        const rewardCountList = mapData.rewardNum;
+        if (rewardItemIdList.length !== rewardCountList.length) {
+            throw new Error(`[VictoryWindow] 关卡奖励配置长度不一致: mapId=${app.combatData.mapId}, reward=${rewardItemIdList.length}, rewardNum=${rewardCountList.length}`);
+        }
         this._mapRewardCountTextList.length = 0;
         this._mapRewardCountList.length = 0;
         for (let i = 0; i < rewardItemIdList.length; i++) {
             /** 当前奖励物品运行时数据 */
             const itemRuntime = app.itemRuntimeData.getItemRuntime(rewardItemIdList[i]);
+            /** 当前奖励物品数量 */
+            const rewardCount = rewardCountList[i];
+            if (!Number.isInteger(rewardCount) || rewardCount <= 0) {
+                throw new Error(`[VictoryWindow] 关卡奖励数量非法: mapId=${app.combatData.mapId}, itemId=${itemRuntime.itemId}, rewardNum=${rewardCount}`);
+            }
             /** 当前奖励展示节点 */
             const rewardItem = instantiate(rewardItemNode);
             /** 当前奖励数量文本 */
             const rewardCountText = rewardItem.getChildByName('count').getComponent(Label);
             /** 当前奖励图标 */
             const rewardIcon = rewardItem.getChildByName('icon').getComponent(Sprite);
-            /** 当前奖励基础数量 */
-            const rewardCount = itemRuntime.effectValueList[0];
             rewardItem.active = true;
             rewardCountText.string = rewardCount.toString();
             rewardIcon.spriteFrame = itemRuntime.spriteFrame;
