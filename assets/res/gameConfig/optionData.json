@@ -1,0 +1,418 @@
+{
+  "101": {
+    "name": "攻击力",
+    "entryKey": "attack",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 24,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "102": {
+    "name": "护甲",
+    "entryKey": "armor",
+    "bundle": "common",
+    "icon": "icon/icon_common_armor",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 28,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "103": {
+    "name": "暴击率",
+    "entryKey": "critRate",
+    "bundle": "common",
+    "icon": "icon/icon_common_critRate",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 25,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "104": {
+    "name": "最大生命值",
+    "entryKey": "maxHp",
+    "bundle": "common",
+    "icon": "icon/icon_common_maxHp",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 27,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "105": {
+    "name": "移动速度",
+    "entryKey": "moveSpeed",
+    "bundle": "common",
+    "icon": "icon/icon_common_moveSpeed",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 29,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "106": {
+    "name": "技能范围",
+    "entryKey": "skillRange",
+    "bundle": "common",
+    "icon": "icon/icon_common_skillRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 32,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "107": {
+    "name": "持续时间",
+    "entryKey": "duration",
+    "bundle": "common",
+    "icon": "icon/icon_common_duration",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 33,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "108": {
+    "name": "冷却缩减",
+    "entryKey": "cooldownReduce",
+    "bundle": "common",
+    "icon": "icon/icon_common_cooldownReduce",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 34,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "109": {
+    "name": "弹道数量",
+    "entryKey": "projectileCount",
+    "bundle": "common",
+    "icon": "icon/icon_common_projectileCount",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 17,
+    "value": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "defaultUnlocked": true
+  },
+  "110": {
+    "name": "经验获取",
+    "entryKey": "expGain",
+    "bundle": "common",
+    "icon": "icon/icon_common_expGain",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 39,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "111": {
+    "name": "拾取范围",
+    "entryKey": "pickupRange",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 40,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "112": {
+    "name": "金币加成",
+    "entryKey": "goldGain",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 43,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  },
+  "113": {
+    "name": "自然生命恢复",
+    "entryKey": "healthRegen",
+    "bundle": "common",
+    "icon": "icon/icon_common_pickupRange",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "effectId": 44,
+    "value": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "defaultUnlocked": true
+  }
+}

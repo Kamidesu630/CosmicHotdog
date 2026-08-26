@@ -1,0 +1,91 @@
+{
+  "1": {
+    "startTime": 0,
+    "enemyId": [
+      101
+    ],
+    "count": [
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "2": {
+    "startTime": 20,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      30
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "3": {
+    "startTime": 40,
+    "enemyId": [
+      110,
+      101
+    ],
+    "count": [
+      2,
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.7
+  },
+  "4": {
+    "startTime": 60,
+    "enemyId": [
+      101,
+      102
+    ],
+    "count": [
+      20,
+      20
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.9
+  },
+  "5": {
+    "startTime": 80,
+    "enemyId": [
+      101,
+      152
+    ],
+    "count": [
+      30,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 0.9
+  },
+  "6": {
+    "startTime": 100,
+    "enemyId": [
+      101
+    ],
+    "count": [
+      40
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.1
+  },
+  "7": {
+    "startTime": 120,
+    "enemyId": [
+      101,
+      201,
+      152,
+      102
+    ],
+    "count": [
+      30,
+      1,
+      10,
+      10
+    ],
+    "duration": 20,
+    "baseMultiplier": 1.1
+  }
+}

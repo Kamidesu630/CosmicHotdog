@@ -1,0 +1,57 @@
+{
+  "101": {
+    "name": "死亡冲撞",
+    "skillBundle": "skill",
+    "reaction": 1.5,
+    "skillPath": "enemySkill/deathCharge/prefab/deathCharge",
+    "damage": 100,
+    "cooldown": 5
+  },
+  "102": {
+    "name": "死亡处决",
+    "skillBundle": "skill",
+    "reaction": 5,
+    "skillPath": "enemySkill/deathExecution/prefab/deathExecution",
+    "cooldown": 20
+  },
+  "103": {
+    "name": "钢铁冲击",
+    "skillBundle": "skill",
+    "reaction": 3,
+    "skillPath": "enemySkill/shockwave/prefab/shockwave",
+    "damage": 100,
+    "cooldown": 8
+  },
+  "104": {
+    "name": "月环冲击",
+    "skillBundle": "skill",
+    "reaction": 3,
+    "skillPath": "enemySkill/donutBlast/prefab/donutBlast",
+    "damage": 100,
+    "cooldown": 8
+  },
+  "105": {
+    "name": "波纹齐射",
+    "skillBundle": "skill",
+    "reaction": 3,
+    "skillPath": "enemySkill/waveBarrage/prefab/waveBarrage",
+    "damage": 100,
+    "cooldown": 8
+  },
+  "106": {
+    "name": "地火",
+    "skillBundle": "skill",
+    "reaction": 3,
+    "skillPath": "enemySkill/groundFire/prefab/groundFire",
+    "damage": 100,
+    "cooldown": 8
+  },
+  "107": {
+    "name": "半场刀",
+    "skillBundle": "skill",
+    "reaction": 3,
+    "skillPath": "enemySkill/halfSlash/prefab/halfSlash",
+    "damage": 100,
+    "cooldown": 8
+  }
+}
