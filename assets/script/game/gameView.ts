@@ -5,6 +5,7 @@ import { BaseView } from '../framework/base/baseView';
 import { MapInitSystems } from './battle/systems/mapInitSystems';
 import { BattlePauseReason } from './battle/systems/battlePauseSystem';
 import { HomeWindowWarmupSystem } from './globalSystem/homeWindowWarmupSystem';
+import { BattleWindowWarmupSystem } from './globalSystem/battleWindowWarmupSystem';
 import { GameOverReason } from '../model/combatData';
 import { SettingWindow } from './window/settingWindow';
 const { ccclass } = _decorator;
@@ -28,6 +29,8 @@ export class GameView extends BaseView {
     private readonly _destroyRootNodeCountPerFrame: number = 1;
     /** 主页窗口后台预热系统 */
     private _homeWindowWarmupSystem: HomeWindowWarmupSystem = null;
+    /** 局内窗口后台预热系统 */
+    private _battleWindowWarmupSystem: BattleWindowWarmupSystem = null;
     /** 当前局内设置窗口 */
     private _battleSettingWindow: SettingWindow = null;
     /** 局内设置异步创建请求版本 */
@@ -109,9 +112,16 @@ export class GameView extends BaseView {
     private startHomeWindowWarmup() {
         if (this._homeWindowWarmupSystem === null) {
             this._homeWindowWarmupSystem = this.node.addComponent(HomeWindowWarmupSystem);
-            this._homeWindowWarmupSystem.initUI();
         }
         this._homeWindowWarmupSystem.startWarmup();
+    }
+
+    /** 启动局内窗口后台预热 */
+    private startBattleWindowWarmup() {
+        if (this._battleWindowWarmupSystem === null) {
+            this._battleWindowWarmupSystem = this.node.addComponent(BattleWindowWarmupSystem);
+        }
+        this._battleWindowWarmupSystem.startWarmup();
     }
 
     /** 分帧清理战斗根节点，保留各组件自身的节点销毁生命周期 */
@@ -162,6 +172,7 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
+        this.startBattleWindowWarmup();
         app.sdkMgr.trackLevelEnter(app.combatData.mapId);
     }
 
@@ -487,6 +498,9 @@ export class GameView extends BaseView {
 
     /** 退出当前战斗并清空对象池，保证下一局从全新运行时开始 */
     private async exitCurrentBattleAndClearObjectPools() {
+        if (this._battleWindowWarmupSystem !== null) {
+            this._battleWindowWarmupSystem.stopWarmup();
+        }
         app.audioMgr.stopLowHealthClip();
         const battlePauseSystem = app.combatData.battlePauseSystem;
         if (battlePauseSystem !== null) {

@@ -1,7 +1,6 @@
-import { _decorator, Prefab } from 'cc';
+import { _decorator, Component, Prefab } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { BaseWindow } from '../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
 
@@ -30,7 +29,7 @@ const COMMON_WINDOW_PREFAB_PATH_LIST: string[] = [
  * 不创建窗口节点，不阻塞主页显示；进入战斗时暂停，回到主页后继续。
  */
 @ccclass('HomeWindowWarmupSystem')
-export class HomeWindowWarmupSystem extends BaseWindow {
+export class HomeWindowWarmupSystem extends Component {
     /** 通用弹窗背景是否已预热 */
     private _hasWarmedCommonWindow: boolean = false;
 
@@ -42,15 +41,6 @@ export class HomeWindowWarmupSystem extends BaseWindow {
 
     /** 局内技能资源是否已完成后台预热 */
     private _hasWarmedBattleSkillResources: boolean = false;
-
-    public initUI() {
-        super.initUI();
-        this.addListener();
-    }
-
-    /** 初始化主页窗口预热系统 */
-    private addListener() {
-    }
 
     /** 启动或恢复主页窗口预热 */
     public startWarmup() {
