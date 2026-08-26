@@ -4,7 +4,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
-import { TipsPopUpWindowData } from './tipsPopUpWindow';
+import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 
 const { ccclass } = _decorator;
@@ -244,7 +244,8 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         if (app.userModel.gold < currentCost) {
             const confirmData: TipsPopUpWindowData = {
                 title: '提示',
-                content: '是否观看广告升级？',
+                content: '金币不足，是否观看广告升级？',
+                confirmType: TipsPopUpConfirmType.REWARDED_AD,
                 onConfirm: this.playAdUpgrade.bind(this, config),
                 onCancel: () => {},
             };

@@ -2,7 +2,7 @@ import { _decorator, instantiate, isValid, Label, Prefab, Sprite, SpriteFrame } 
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { TipsPopUpWindowData } from './tipsPopUpWindow';
+import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { PhyscialUpdate } from '../common/physcialUpdate';
 import { RewardAdType } from './rewardAdPopUpWindow';
 const { ccclass } = _decorator;
@@ -147,6 +147,7 @@ export class StartWindow extends BaseWindow {
                 const confirmData: TipsPopUpWindowData = {
                     title: '提示',
                     content: '检测到上局存档存在，是否继续游戏？',
+                    confirmType: TipsPopUpConfirmType.NORMAL,
                     onConfirm: this.resumeBattleFromSave.bind(this),
                     onCancel: this.abandonBattleSave.bind(this),
                 };

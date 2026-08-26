@@ -2,12 +2,22 @@ import { _decorator, Label } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
+/** 通用确认弹窗确认按钮类型 */
+export enum TipsPopUpConfirmType {
+    /** 常规确认按钮 */
+    NORMAL,
+    /** 激励广告确认按钮 */
+    REWARDED_AD,
+}
+
 /** 通用确认弹窗初始化参数 */
 export interface TipsPopUpWindowData {
     /** 标题文本 */
     title: string;
     /** 内容文本 */
     content: string;
+    /** 确认按钮类型 */
+    confirmType: TipsPopUpConfirmType;
     /** 确认后的业务回调 */
     onConfirm: () => void | Promise<void>;
     /** 取消后的业务回调 */
@@ -28,6 +38,7 @@ export class TipsPopUpWindow extends BaseWindow {
         this.views['close'] = null;
         this.views['btn_1'] = null;
         this.views['btn_2'] = null;
+        this.views['btn_3'] = null;
         this.views['titleTxt'] = null;
     }
 
@@ -43,12 +54,15 @@ export class TipsPopUpWindow extends BaseWindow {
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true);
         this.bindClickEvent(this.views['btn_1'], this.onClickCancel, true);
         this.bindClickEvent(this.views['btn_2'], this.onClickConfirm, true);
+        this.bindClickEvent(this.views['btn_3'], this.onClickConfirm, true);
     }
 
     /** 初始化窗口文本 */
     private initWindow(data: TipsPopUpWindowData) {
         this.views['titleTxt'].getComponent(Label).string = data.title;
         this.views['content'].getComponent(Label).string = data.content;
+        this.views['btn_2'].active = data.confirmType === TipsPopUpConfirmType.NORMAL;
+        this.views['btn_3'].active = data.confirmType === TipsPopUpConfirmType.REWARDED_AD;
     }
 
     /** 点击确认 */
