@@ -2347,7 +2347,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -51.5,
-      "y": 4,
+      "y": 5.904,
       "z": 0
     },
     "_lrot": {
@@ -2359,9 +2359,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1.221,
-      "y": 1.221,
-      "z": 1.221
+      "x": 0.717,
+      "y": 0.717,
+      "z": 0.717
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -2387,8 +2387,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 33,
-      "height": 49
+      "width": 64,
+      "height": 64
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",

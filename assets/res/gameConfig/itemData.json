@@ -77,7 +77,7 @@
     "key": "physical",
     "name": "体力",
     "bundle": "common",
-    "itemPath": "item/icon_common_item_bigExp",
+    "itemPath": "item/icon_common_item_physical",
     "itemType": "physical",
     "effectId": [
       47

@@ -49,6 +49,8 @@ class App{
 
     /**对象池管理器*/
     private _objectPoolManager!:ObjectPoolManager;
+    /**全局对象池管理器，不随战斗流程清理*/
+    private _globalObjectPoolManager!:ObjectPoolManager;
 
     /**通用模型*/
     private _commonModel:CommonModel;
@@ -135,6 +137,7 @@ class App{
         this._heroDataSystem = new HeroDataSystem(this._userModel, this._heroRuntimeData);
         this._taskSystem = new TaskSystem(this._taskRuntimeData, this._userModel);
         this._objectPoolManager = new ObjectPoolManager();
+        this._globalObjectPoolManager = new ObjectPoolManager();
         this._sdkMgr = new SdkMgr();
         this._sdkMgr.init();
 
@@ -243,6 +246,10 @@ class App{
     /**获取对象池管理器*/
     public get objectPoolManager(){
         return this._objectPoolManager;
+    }
+    /**获取全局对象池管理器*/
+    public get globalObjectPoolManager() {
+        return this._globalObjectPoolManager;
     }
 
     /**获取多语言管理器（便捷访问）*/

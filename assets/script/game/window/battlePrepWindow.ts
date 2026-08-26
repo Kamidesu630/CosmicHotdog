@@ -1,4 +1,4 @@
-import { _decorator, Color, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, Color, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -293,10 +293,10 @@ export class BattlePrepWindow extends BaseWindow {
                 app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
                 return;
             }
-            await app.objectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
+            await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
                 itemId: PHYSICAL_ITEM_ID,
                 count: physicalCost,
-            }, app.uiMgr.topWindowNode, new Vec3(0, 0, 0));
+            }, app.uiMgr.topWindowNode);
             app.battleSaveSystem.clearSave();
             app.combatData.mapId = this._selectedMapId;
             app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);

@@ -17,9 +17,9 @@ export interface TipsConstInitData {
 @ccclass('TipsConst')
 export class TipsConst extends BaseWindow {
     /** 上飘距离 */
-    private readonly _floatOffsetY: number = 235;
+    private readonly _floatOffsetY: number = 100;
     /** 上飘与淡出时长 */
-    private readonly _animationDuration: number = 2;
+    private readonly _animationDuration: number = 0.5;
     constructor() {
         super();
         this.views['txt'] = null;
@@ -60,7 +60,7 @@ export class TipsConst extends BaseWindow {
         tween(opacity)
             .to(this._animationDuration, { opacity: 0 })
             .call(() => {
-                app.objectPoolManager.recycle(TIPS_CONST_POOL_KEY, this.node);
+                app.globalObjectPoolManager.recycle(TIPS_CONST_POOL_KEY, this.node);
             })
             .start();
     }
