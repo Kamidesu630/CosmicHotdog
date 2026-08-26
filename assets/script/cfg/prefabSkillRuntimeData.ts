@@ -215,6 +215,9 @@ export class PrefabSkillRuntimeData {
     /** 是否已完成初始化 */
     private _isReady = false;
 
+    /** 初始化中的技能预制体任务 */
+    private _initializationTask: Promise<void> = null;
+
     /** 技能定义索引 */
     private _skillDefinitionMap: Map<number, PrefabSkillDefinitionRuntime> = new Map();
 
@@ -228,7 +231,20 @@ export class PrefabSkillRuntimeData {
         if (this._isReady) {
             return;
         }
+        if (this._initializationTask !== null) {
+            return this._initializationTask;
+        }
+        this._initializationTask = this.initializeRuntimeData(onProgress);
+        try {
+            await this._initializationTask;
+        }
+        finally {
+            this._initializationTask = null;
+        }
+    }
 
+    /** 初始化技能预制体运行时数据 */
+    private async initializeRuntimeData(onProgress?: PrefabSkillRuntimeLoadProgressHandler) {
         await this._dataConfig.ensureLoaded();
         this._skillDefinitionMap = await this.buildSkillDefinitionMap(onProgress);
         this._isReady = true;

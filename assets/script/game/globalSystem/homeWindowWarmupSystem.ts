@@ -40,6 +40,9 @@ export class HomeWindowWarmupSystem extends BaseWindow {
     /** 当前是否正在执行预热队列 */
     private _isWarmingUp: boolean = false;
 
+    /** 局内技能资源是否已完成后台预热 */
+    private _hasWarmedBattleSkillResources: boolean = false;
+
     public initUI() {
         super.initUI();
         this.addListener();
@@ -54,7 +57,9 @@ export class HomeWindowWarmupSystem extends BaseWindow {
         if (this._isWarmingUp) {
             return;
         }
-        if (this._hasWarmedCommonWindow && this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
+        if (this._hasWarmedCommonWindow
+            && this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length
+            && this._hasWarmedBattleSkillResources) {
             return;
         }
         this._isWarmingUp = true;
@@ -81,6 +86,17 @@ export class HomeWindowWarmupSystem extends BaseWindow {
             return;
         }
         if (this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
+            if (!this._hasWarmedBattleSkillResources) {
+                try {
+                    await app.prefabSkillRuntimeData.ensureInitialized();
+                    this._hasWarmedBattleSkillResources = true;
+                }
+                catch (error) {
+                    this._isWarmingUp = false;
+                    console.error('[HomeWindowWarmupSystem] 局内技能资源预热失败', error);
+                    return;
+                }
+            }
             this._isWarmingUp = false;
             return;
         }

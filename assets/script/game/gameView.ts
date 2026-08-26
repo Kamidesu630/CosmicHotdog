@@ -133,9 +133,11 @@ export class GameView extends BaseView {
     /** 创建并进入当前战斗 */
     private async enterCurrentBattle() {
         app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
-        /** 战斗加载阶段初始化技能预制体索引并加载技能资源 */
+        /** 战斗加载阶段确保技能预制体资源已加载 */
         app.uiMgr.setLoadingGameWindowDescription('正在加载技能资源...');
-        await app.prefabSkillRuntimeData.ensureInitialized();
+        await app.prefabSkillRuntimeData.ensureInitialized((completedCount, totalCount) => {
+            app.uiMgr.setLoadingGameWindowDescription(`正在加载技能资源 (${completedCount}/${totalCount})...`);
+        });
 
         app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
