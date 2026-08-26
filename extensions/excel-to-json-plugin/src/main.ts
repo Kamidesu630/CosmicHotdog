@@ -155,23 +155,40 @@ function parseExcelCellValue(value: any, fieldType: any): any {
         return value;
     }
 
+    const trimmedType = typeof fieldType === 'string' ? fieldType.trim().toLowerCase() : '';
+
+    if (isArrayFieldType(trimmedType)) {
+        return parseArrayValueByType(String(value).trim(), trimmedType);
+    }
+
     if (typeof value !== 'string') {
         return value;
     }
 
-    const trimmedType = typeof fieldType === 'string' ? fieldType.trim().toLowerCase() : '';
     const trimmedValue = value.trim();
-
     if (trimmedValue === '') {
         return value;
     }
 
-    if (isArrayFieldType(trimmedType)) {
-        return parseArrayValueByType(trimmedValue, trimmedType);
+    if (trimmedType === 'number') {
+        // 数值字段的解析结果
+        const parsedNumber = Number(trimmedValue);
+        if (Number.isNaN(parsedNumber)) {
+            throw new Error(`数值字段解析失败，原始值: ${value}`);
+        }
+        return parsedNumber;
     }
 
-    if (isPureNumberArrayText(trimmedValue)) {
-        return parseNumberArrayText(trimmedValue);
+    if (trimmedType === 'boolean') {
+        // 布尔字段的小写值
+        const lowerValue = trimmedValue.toLowerCase();
+        if (lowerValue === 'true' || lowerValue === '1') {
+            return true;
+        }
+        if (lowerValue === 'false' || lowerValue === '0') {
+            return false;
+        }
+        throw new Error(`布尔字段解析失败，原始值: ${value}`);
     }
 
     return value;
@@ -228,14 +245,6 @@ function parseArrayValueByType(value: string, fieldType: string): any[] {
 
 function splitArrayParts(value: string): string[] {
     return value.split(',').map((part) => part.trim()).filter((part) => part !== '');
-}
-
-function isPureNumberArrayText(value: string): boolean {
-    return /^-?\d+(\.\d+)?(\s*,\s*-?\d+(\.\d+)?)*$/.test(value);
-}
-
-function parseNumberArrayText(value: string): number[] {
-    return splitArrayParts(value).map((part) => Number(part));
 }
 
 function inferTypeScriptType(value: any): string {

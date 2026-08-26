@@ -491,7 +491,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "32": {
     "mapKey": "initMap",
@@ -505,7 +507,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "33": {
     "mapKey": "initMap",
@@ -519,7 +523,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "34": {
     "mapKey": "initMap",
@@ -533,7 +539,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "35": {
     "mapKey": "initMap",
@@ -547,7 +555,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "36": {
     "mapKey": "initMap",
@@ -561,7 +571,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "37": {
     "mapKey": "initMap",
@@ -575,7 +587,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "38": {
     "mapKey": "initMap",
@@ -589,7 +603,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "39": {
     "mapKey": "initMap",
@@ -603,7 +619,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "40": {
     "mapKey": "initMap",
@@ -617,7 +635,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "41": {
     "mapKey": "initMap",
@@ -631,7 +651,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "42": {
     "mapKey": "initMap",
@@ -645,7 +667,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "43": {
     "mapKey": "initMap",
@@ -659,7 +683,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "44": {
     "mapKey": "initMap",
@@ -673,7 +699,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "45": {
     "mapKey": "initMap",
@@ -687,7 +715,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "46": {
     "mapKey": "initMap",
@@ -701,7 +731,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "47": {
     "mapKey": "initMap",
@@ -715,7 +747,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "48": {
     "mapKey": "initMap",
@@ -729,7 +763,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "49": {
     "mapKey": "initMap",
@@ -743,7 +779,9 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   },
   "50": {
     "mapKey": "initMap",
@@ -757,6 +795,8 @@
       2279
     ],
     "physical": 2,
-    "reward": 505
+    "reward": [
+      505
+    ]
   }
 }

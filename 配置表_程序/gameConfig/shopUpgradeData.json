@@ -5,7 +5,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_attack",
     "desc": "提升{value}%攻击力",
-    "effectId": 24,
+    "effectId": [
+      24
+    ],
     "isDefault": true,
     "upgradeTable": "attackUpgrade"
   },
@@ -15,7 +17,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_armor",
     "desc": "提升{value}%护甲",
-    "effectId": 28,
+    "effectId": [
+      28
+    ],
     "isDefault": true,
     "upgradeTable": "armorUpgrade"
   },
@@ -25,7 +29,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_critRate",
     "desc": "提升{value}%暴击率",
-    "effectId": 25,
+    "effectId": [
+      25
+    ],
     "isDefault": false,
     "upgradeTable": "critRateUpgrade"
   },
@@ -35,7 +41,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_maxHp",
     "desc": "提升{value}%最大生命值",
-    "effectId": 27,
+    "effectId": [
+      27
+    ],
     "isDefault": false,
     "upgradeTable": "maxHpUpgrade"
   },
@@ -45,7 +53,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_moveSpeed",
     "desc": "提升{value}%移动速度",
-    "effectId": 29,
+    "effectId": [
+      29
+    ],
     "isDefault": true,
     "upgradeTable": "moveSpeedUpgrade"
   },
@@ -55,7 +65,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_skillRange",
     "desc": "提升{value}%技能范围",
-    "effectId": 32,
+    "effectId": [
+      32
+    ],
     "isDefault": true,
     "upgradeTable": "skillRangeUpgrade"
   },
@@ -65,7 +77,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_duration",
     "desc": "提升{value}%持续时间",
-    "effectId": 33,
+    "effectId": [
+      33
+    ],
     "isDefault": true,
     "upgradeTable": "durationUpgrade"
   },
@@ -75,7 +89,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_cooldownReduce",
     "desc": "提升{value}%冷却缩减",
-    "effectId": 34,
+    "effectId": [
+      34
+    ],
     "isDefault": false,
     "upgradeTable": "cooldownReduceUpgrade"
   },
@@ -85,7 +101,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_projectileCount",
     "desc": "提升{value}点弹道数量",
-    "effectId": 17,
+    "effectId": [
+      17
+    ],
     "isDefault": false,
     "upgradeTable": "projectileCountUpgrade"
   },
@@ -95,7 +113,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_expGain",
     "desc": "提升{value}%经验加成",
-    "effectId": 39,
+    "effectId": [
+      39
+    ],
     "isDefault": false,
     "upgradeTable": "expGainUpgrade"
   },
@@ -105,7 +125,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
     "desc": "提升{value}%拾取范围",
-    "effectId": 40,
+    "effectId": [
+      40
+    ],
     "isDefault": false,
     "upgradeTable": "pickupRangeUpgrade"
   },
@@ -115,7 +137,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
     "desc": "提升{value}%金币加成",
-    "effectId": 43,
+    "effectId": [
+      43
+    ],
     "isDefault": false,
     "upgradeTable": "goldGainUpgrade"
   },
@@ -125,7 +149,9 @@
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
     "desc": "提升{value}%自然恢复力",
-    "effectId": 44,
+    "effectId": [
+      44
+    ],
     "isDefault": false,
     "upgradeTable": "healthRegenUpgrade"
   },
