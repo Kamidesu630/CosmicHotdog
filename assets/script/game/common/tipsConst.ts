@@ -42,6 +42,7 @@ export class TipsConst extends BaseWindow {
         /** 根节点透明度组件 */
         const opacity = this.node.getComponent(UIOpacity);
 
+        this.node.active = true;
         textLabel.string = `-${data.count}`;
         iconSprite.spriteFrame = itemRuntime.spriteFrame;
         this.playFloatFadeAnimation(opacity);

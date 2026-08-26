@@ -6,8 +6,12 @@ import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUp
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
+import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
 
 const { ccclass } = _decorator;
+
+/** 金币物品编号 */
+const GOLD_ITEM_ID = 501;
 
 /** 属性商店项复用节点运行时数据 */
 interface ShopUpgradeItemRuntime {
@@ -255,6 +259,10 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         }
 
         app.userModel.gold = app.userModel.gold - currentCost;
+        await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
+            itemId: GOLD_ITEM_ID,
+            count: currentCost,
+        }, app.uiMgr.topWindowNode);
         this.applyAttributeUpgradeLevel(config, 1);
     }
 
