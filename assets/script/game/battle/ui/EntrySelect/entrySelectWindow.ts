@@ -226,11 +226,14 @@ export class EntrySelectWindow extends BaseWindow {
         /** 当前英雄属性脚本 */
         const heroStats = this.getHeroStats();
         this._statsEntryCandidateList = EntrySelectCandidateService.buildStatsEntryCandidateList(heroStats, 3);
+        /** 属性词条卡牌初始化任务列表 */
+        const cardInitializeTaskList: Promise<void>[] = [];
         for (let i = 0; i < this._statsEntryCandidateList.length; i++) {
             /** 当前候选词条 */
             const statsEntryCandidate = this._statsEntryCandidateList[i];
-            await this.loadStatsEntryWindow(statsEntryCandidate, i);
+            cardInitializeTaskList.push(this.loadStatsEntryWindow(statsEntryCandidate, i));
         }
+        await Promise.all(cardInitializeTaskList);
     }
 
     /** 初始化武器词条三选一 */
@@ -238,11 +241,14 @@ export class EntrySelectWindow extends BaseWindow {
         /** 当前英雄属性脚本 */
         const heroStats = this.getHeroStats();
         this._weaponEntryCandidateList = EntrySelectCandidateService.buildWeaponEntryCandidateList(heroStats, 3);
+        /** 武器词条卡牌初始化任务列表 */
+        const cardInitializeTaskList: Promise<void>[] = [];
         for (let i = 0; i < this._weaponEntryCandidateList.length; i++) {
             /** 当前候选词条 */
             const weaponEntryCandidate = this._weaponEntryCandidateList[i];
-            await this.loadWeaponEntryWindow(weaponEntryCandidate, i);
+            cardInitializeTaskList.push(this.loadWeaponEntryWindow(weaponEntryCandidate, i));
         }
+        await Promise.all(cardInitializeTaskList);
     }
 
     /** 初始化混合词条三选一 */
@@ -250,19 +256,25 @@ export class EntrySelectWindow extends BaseWindow {
         /** 当前英雄属性脚本 */
         const heroStats = this.getHeroStats();
         this._mixedEntryCandidateList = EntrySelectCandidateService.buildMixedEntryCandidateList(heroStats, 3);
+        /** 混合词条卡牌初始化任务列表 */
+        const cardInitializeTaskList: Promise<void>[] = [];
         for (let i = 0; i < this._mixedEntryCandidateList.length; i++) {
             /** 当前混合候选词条 */
             const mixedEntryCandidate = this._mixedEntryCandidateList[i];
-            await this.loadMixedEntryWindow(mixedEntryCandidate, i);
+            cardInitializeTaskList.push(this.loadMixedEntryWindow(mixedEntryCandidate, i));
         }
+        await Promise.all(cardInitializeTaskList);
     }
 
     /** 初始化彩词条专用三选一 */
     private async initializeColorAffixWindow(): Promise<void> {
         this._mixedEntryCandidateList = EntrySelectCandidateService.buildColorAffixCandidateList(3);
+        /** 彩词条卡牌初始化任务列表 */
+        const cardInitializeTaskList: Promise<void>[] = [];
         for (let i = 0; i < this._mixedEntryCandidateList.length; i++) {
-            await this.loadMixedEntryWindow(this._mixedEntryCandidateList[i], i);
+            cardInitializeTaskList.push(this.loadMixedEntryWindow(this._mixedEntryCandidateList[i], i));
         }
+        await Promise.all(cardInitializeTaskList);
     }
 
     /** 按从左到右顺序依次播放卡牌入场动画 */
@@ -786,11 +798,11 @@ export class EntrySelectWindow extends BaseWindow {
         /** 当前词条卡牌脚本 */
         const card = app.objectPoolManager.getCachedScript<EntrySelectCard>(entryNode);
         entryNode.active = false;
-        this._displayedCardRuntimeList.push({
+        this._displayedCardRuntimeList[candidateIndex] = {
             poolKey: poolKey,
             node: entryNode,
             card: card,
-        });
+        };
         return card;
     }
 

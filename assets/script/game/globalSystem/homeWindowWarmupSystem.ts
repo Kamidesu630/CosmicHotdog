@@ -20,6 +20,7 @@ const HOME_WINDOW_WARMUP_EVENT_LIST: AppEventType[] = [
 const COMMON_WINDOW_PREFAB_PATH_LIST: string[] = [
     'prefab/windowBg',
     'prefab/windowMinBg',
+    'prefab/windowMinBg_1'
 ];
 
 /**
