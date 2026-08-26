@@ -61,7 +61,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
-        this.bindClickEvent(this.views['gift'], this.openRewardWindow,true);
+        this.initGiftButtonState();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
@@ -74,6 +74,16 @@ export class StartWindow extends BaseWindow {
         this.refreshHeroBigSpine();
         this.refreshHeroHeadIcon();
         this.playBgm();
+    }
+
+    /** 初始化抖音专属礼物入口 */
+    private initGiftButtonState() {
+        /** 是否运行在抖音小游戏环境 */
+        const isDouyinMiniGame = typeof tt !== 'undefined';
+        this.views['gift'].active = isDouyinMiniGame;
+        if (isDouyinMiniGame) {
+            this.bindClickEvent(this.views['gift'], this.openRewardWindow, true);
+        }
     }
 
     /**播放背景音乐*/
