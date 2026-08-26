@@ -2,11 +2,11 @@ import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
-const USE_LOCAL_GAME_CONFIG = true;
+const USE_LOCAL_GAME_CONFIG = false;
 /** 本地配置资源分包名称 */
 const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 /** 游戏配置 CDN 根地址 */
-const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/gameConfig';
+const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/gameConfig';
 /** 单张配置表下载超时时间（毫秒） */
 const CONFIG_REQUEST_TIMEOUT = 10000;
 /** 配置表并发下载数量 */

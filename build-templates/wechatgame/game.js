@@ -1,15 +1,15 @@
 function __initApp () {  // init app
 globalThis.__wxRequire = require;  // FIX: require cannot work in separate engine 
 wx.hgSdk = require('./HgSdk');
-require('./web-adapter.69d48.js');
+require('./web-adapter');
 const firstScreen = require('./first-screen');
 
 
 // Polyfills bundle.
-require("src/polyfills.bundle.43263.js");
+require("src/polyfills.bundle.js");
 
 // SystemJS support.
-require("src/system.bundle.f45da.js");
+require("src/system.bundle.js");
 
 
 // Adapt for IOS, swap if opposite
@@ -34,10 +34,10 @@ if (canvas){
 // Adjust initial canvas size
 if (canvas && window.devicePixelRatio >= 2) {canvas.width *= info.devicePixelRatio; canvas.height *= info.devicePixelRatio;}
 
-const importMap = require("src/import-map.02623.js").default;
+const importMap = require("src/import-map.js").default;
 System.warmup({
     importMap,
-    importMapUrl: 'src/import-map.02623.js',
+    importMapUrl: 'src/import-map.js',
     defaultHandler: (urlNoSchema) => {
         require('.' + urlNoSchema);
     },
@@ -52,7 +52,7 @@ System.warmup({
 });
 
 firstScreen.start('default', 'default', 'true').then(() => {
-    return System.import('./application.ade72.js');
+    return System.import('./application.js');
 }).then((module) => {
     return firstScreen.setProgress(0.2).then(() => Promise.resolve(module));
 }).then(({ Application }) => {
@@ -69,7 +69,7 @@ function onApplicationCreated(application) {
     return System.import('cc').then((module) => {
         return firstScreen.setProgress(0.6).then(() => Promise.resolve(module));
     }).then((cc) => {
-        require('./engine-adapter.1eea2.js');
+        require('./engine-adapter');
         return application.init(cc);
     }).then(() => {
         return firstScreen.end().then(() => application.start());

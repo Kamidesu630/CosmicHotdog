@@ -179,6 +179,9 @@ export class GameView extends BaseView {
         try {
             await this.enterCurrentBattle();
             app.audioMgr.playBattleAudio();
+            if (shouldShowFirstGameHelp) {
+                await this.preloadFirstGameHelpWindow();
+            }
             app.uiMgr.completeLoadingGameWindow();
             if (shouldShowFirstGameHelp) {
                 const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp();
@@ -199,6 +202,14 @@ export class GameView extends BaseView {
         finally {
             this._isBattleTransitionRunning = false;
         }
+    }
+
+    /** 首局教程展示前预加载窗口及通用背景，避免背景延迟出现 */
+    private async preloadFirstGameHelpWindow() {
+        await Promise.all([
+            app.uiMgr.preloadWindowPrefab(AppEventType.GAME_HELP_WINDOW),
+            app.loadResMgr.loadAsset<Prefab>('prefab/windowMinBg', Prefab, 'commonWindow'),
+        ]);
     }
 
     /** 首局进入战斗后静默预加载启动页及当前英雄展示资源 */
