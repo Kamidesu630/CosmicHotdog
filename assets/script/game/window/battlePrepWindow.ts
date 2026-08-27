@@ -153,7 +153,7 @@ export class BattlePrepWindow extends BaseWindow {
     private async loadBossGridSpriteFrame() {
         /** Boss 关卡警示图片 */
         const bossGridSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            'img_2/img_battlePrep_waringTips/spriteFrame',
+            'img/img_battlePrep_waringTips/spriteFrame',
             SpriteFrame,
             'battlePrepWindow',
         );

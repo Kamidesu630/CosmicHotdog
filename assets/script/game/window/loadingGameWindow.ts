@@ -9,7 +9,7 @@ export class LoadingGameWindow extends BaseWindow {
     /** 假进度上限 */
     private _fakeProgressMax = 0.75;
     /** 假进度推进速度 */
-    private _fakeProgressSpeed = 0.35;
+    private _fakeProgressSpeed = 0.15;
     /** 进度根节点 */
     private _progressNode: Node = null;
     /** 进度条组件 */
