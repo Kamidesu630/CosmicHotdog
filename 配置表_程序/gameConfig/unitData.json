@@ -18,7 +18,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "102": {
     "key": "enemy_melee_2",
@@ -39,7 +39,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "103": {
     "key": "enemy_melee_3",
@@ -60,7 +60,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "104": {
     "key": "enemy_melee_4",
@@ -81,7 +81,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "105": {
     "key": "enemy_melee_5",
@@ -102,7 +102,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "106": {
     "key": "enemy_melee_6",
@@ -123,7 +123,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "107": {
     "key": "enemy_melee_7",
@@ -144,7 +144,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "108": {
     "key": "enemy_melee_8",
@@ -165,7 +165,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "109": {
     "key": "enemy_melee_9",
@@ -186,7 +186,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "110": {
     "key": "enemy_melee_10",
@@ -207,7 +207,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "151": {
     "key": "enemy_ranged_1",
@@ -230,7 +230,7 @@
     "bulletNum": 1,
     "angle": 12,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "152": {
     "key": "enemy_ranged_2",
@@ -253,7 +253,7 @@
     "bulletNum": 3,
     "angle": 12,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "201": {
     "key": "enemy_elites_1",
