@@ -1,4 +1,4 @@
-import { _decorator, Animation, Button, Label, Node, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Button, Label, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { ColorAffixRuntime, resolveColorAffixDescription } from '../../../../cfg/colorAffixRuntimeData';
@@ -15,8 +15,8 @@ type EntrySelectCardClickHandler = () => boolean | Promise<boolean>;
 export class EntrySelectCard extends BaseWindow {
     /** 当前卡牌点击回调 */
     private _clickHandler: EntrySelectCardClickHandler | null = null;
-    /** 是否已经绑定点击事件 */
-    private _isClickEventBound: boolean = false;
+    /** 是否已初始化基础组件缓存 */
+    private _isBaseComponentInitialized: boolean = false;
     /** 当前展示版本，用于忽略过期异步资源加载结果 */
     private _displayVersion: number = 0;
 
@@ -39,17 +39,16 @@ export class EntrySelectCard extends BaseWindow {
         this.views['star'] = null;
     }
 
-    /** 初始化卡牌基础视图和一次性点击事件 */
+    /** 初始化卡牌基础视图和一次性组件缓存 */
     public initUI(data?: any) {
         super.initUI(data);
         this.addListener();
     }
     private addListener() {
-        if (this._isClickEventBound) {
+        if (this._isBaseComponentInitialized) {
             return;
         }
-        this.node.on(Node.EventType.TOUCH_END, this.onClickCard, this);
-        this._isClickEventBound = true;
+        this._isBaseComponentInitialized = true;
 
         this._animation = this.node.getComponent(Animation);
         this._button = this.node.getComponent(Button);
@@ -204,8 +203,8 @@ export class EntrySelectCard extends BaseWindow {
         return this._displayVersion;
     }
 
-    /** 响应卡牌点击 */
-    private async onClickCard() {
+    /** 响应卡牌选择 */
+    public async trySelect() {
         if (!this._isSelectable || this._hasSelectTriggered) {
             return;
         }
