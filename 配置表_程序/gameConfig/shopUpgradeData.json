@@ -135,7 +135,7 @@
     "name": "金币获取加成",
     "entryKey": "goldGain",
     "bundle": "common",
-    "icon": "icon/icon_common_pickupRange_lobby",
+    "icon": "icon/icon_common_goldGain_lobby",
     "desc": "提升{value}%金币加成",
     "effectId": [
       43
@@ -147,7 +147,7 @@
     "name": "自然生命恢复",
     "entryKey": "healthRegen",
     "bundle": "common",
-    "icon": "icon/icon_common_pickupRange_lobby",
+    "icon": "icon/icon_common_healthRegen_lobby",
     "desc": "提升{value}%自然恢复力",
     "effectId": [
       44
