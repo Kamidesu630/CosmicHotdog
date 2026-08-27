@@ -49,6 +49,7 @@ export class EntrySelectCard extends BaseWindow {
             return;
         }
         this._isBaseComponentInitialized = true;
+        this.bindClickEvent(this.node, this.trySelect, true);
 
         this._animation = this.node.getComponent(Animation);
         this._button = this.node.getComponent(Button);

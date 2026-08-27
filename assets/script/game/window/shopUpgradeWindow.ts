@@ -133,10 +133,9 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
             iconLoadVersion: 0,
         };
         this._shopUpgradeItemRuntimeMap.set(itemNode, shopUpgradeItemRuntime);
-        purchaseButtonNode.on(Node.EventType.TOUCH_END, () => {
+        this.bindClickEvent(purchaseButtonNode, () => {
             this.onClickPurchase(shopUpgradeItemRuntime.config);
-            app.audioMgr.playClickClip();
-        }, this);
+        }, true);
     }
 
     /** 将商品配置渲染到复用节点 */

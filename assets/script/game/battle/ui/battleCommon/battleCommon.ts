@@ -116,7 +116,7 @@ export class BattleCommon extends BaseWindow {
         this._expPanel = new ExpPanel(this.views['exp']);
         // 自动瞄准按钮方案暂不生效，施法模式统一由设置窗口控制。
         // this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], this.views['autoAttack']);
-        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
+        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], null, this.bindClickEvent.bind(this));
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
         this._totalBattleWaveCount = this.readTotalBattleWaveCount();

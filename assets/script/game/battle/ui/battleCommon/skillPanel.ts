@@ -1,4 +1,4 @@
-import { Button, EventTouch, instantiate, Label, Node, Prefab } from 'cc';
+import { Button, instantiate, Label, Node, Prefab } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { readSkillCastMode } from '../../../../cfg/prefabSkillRuntimeData';
@@ -27,6 +27,9 @@ interface AutoAttackButtonRuntime {
     skillSlotIndex: number;
 }
 
+/** 普通按钮点击绑定器 */
+type ClickEventBinder = (node: Node, callback: Function, isClickSound: boolean) => void;
+
 /** 战斗技能面板 */
 export class SkillPanel {
     /** 技能根节点 */
@@ -50,9 +53,18 @@ export class SkillPanel {
     /** 自动瞄准按钮列表 */
     private _autoAttackButtonRuntimeList: AutoAttackButtonRuntime[] = [];
 
-    constructor(skillRoot: Node, aimTouchNode: Node, autoAttackNode: Node = null) {
+    /** 普通按钮点击绑定器 */
+    private _bindClickEvent: ClickEventBinder;
+
+    constructor(
+        skillRoot: Node,
+        aimTouchNode: Node,
+        autoAttackNode: Node = null,
+        bindClickEvent: ClickEventBinder = null,
+    ) {
         this._skillRoot = skillRoot;
         this._aimTouchNode = aimTouchNode;
+        this._bindClickEvent = bindClickEvent;
         this._skillAimController = new BattleSkillAimController(
             this.refreshSkillCooldown.bind(this),
             this._aimTouchNode,
@@ -292,24 +304,20 @@ export class SkillPanel {
                 skillSlotIndex: i,
             };
             this._autoAttackButtonRuntimeList.push(buttonRuntime);
-            buttonNode.on(Node.EventType.TOUCH_END, this.onAutoAttackButtonTouchEnd, this);
+            this._bindClickEvent(buttonNode, () => {
+                this.onClickAutoAttackButton(buttonRuntime);
+            }, true);
             buttonNode.active = false;
         }
     }
 
-    /** 解绑自动瞄准按钮事件 */
+    /** 清理自动瞄准按钮运行时引用 */
     private unbindAutoAttackButtonEvent() {
-        for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
-            const buttonRuntime = this._autoAttackButtonRuntimeList[i];
-            buttonRuntime.buttonNode.off(Node.EventType.TOUCH_END, this.onAutoAttackButtonTouchEnd, this);
-        }
         this._autoAttackButtonRuntimeList.length = 0;
     }
 
     /** 点击自动瞄准按钮，切换对应主动技能的施法模式 */
-    private onAutoAttackButtonTouchEnd(event: EventTouch) {
-        const buttonNode = event.currentTarget as Node;
-        const buttonRuntime = this.findAutoAttackButtonRuntime(buttonNode);
+    private onClickAutoAttackButton(buttonRuntime: AutoAttackButtonRuntime) {
         const skillSlotRuntime = this._skillSlotRuntimeList[buttonRuntime.skillSlotIndex];
         if (skillSlotRuntime === undefined) {
             throw new Error(`[SkillPanel] 自动施法按钮未绑定主动技能槽位: index=${buttonRuntime.skillSlotIndex}`);
@@ -326,17 +334,6 @@ export class SkillPanel {
             !isEnabled,
         );
         this.refreshSkillCooldown();
-    }
-
-    /** 查找自动瞄准按钮运行时数据 */
-    private findAutoAttackButtonRuntime(buttonNode: Node) {
-        for (let i = 0; i < this._autoAttackButtonRuntimeList.length; i++) {
-            const buttonRuntime = this._autoAttackButtonRuntimeList[i];
-            if (buttonRuntime.buttonNode === buttonNode) {
-                return buttonRuntime;
-            }
-        }
-        throw new Error(`[SkillPanel] 未找到自动施法按钮运行时数据: node=${buttonNode.name}`);
     }
 
     /** 刷新自动瞄准按钮显示状态 */

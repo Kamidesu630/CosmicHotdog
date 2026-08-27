@@ -1,4 +1,4 @@
-import { _decorator, EventTouch, isValid, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, isValid, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -42,9 +42,6 @@ export class TaskWindow extends CommonPopupWindow {
 
     /** 任务项节点运行时数据映射 */
     private _taskItemRuntimeMap: Map<Node, TaskItemRuntime> = new Map();
-
-    /** 领取按钮节点运行时数据映射 */
-    private _taskConfirmRuntimeMap: Map<Node, TaskItemRuntime> = new Map();
 
     /** 任务虚拟列表控制器 */
     private _taskVirtualList: VerticalVirtualList<TaskDisplayData> = null;
@@ -123,8 +120,9 @@ export class TaskWindow extends CommonPopupWindow {
             iconLoadVersion: 0,
         };
         this._taskItemRuntimeMap.set(taskNode, taskItemRuntime);
-        this._taskConfirmRuntimeMap.set(taskItemRuntime.confirmNode, taskItemRuntime);
-        taskItemRuntime.confirmNode.on(Node.EventType.TOUCH_END, this.onTaskItemTouchEnd, this);
+        this.bindClickEvent(taskItemRuntime.confirmNode, () => {
+            this.onClickTaskItem(taskItemRuntime);
+        }, true);
     }
 
     /** 将任务数据渲染到复用节点 */
@@ -181,13 +179,7 @@ export class TaskWindow extends CommonPopupWindow {
     }
 
     /** 点击复用任务项时领取当前绑定任务奖励 */
-    private onTaskItemTouchEnd(event: EventTouch) {
-        const confirmNode = event.currentTarget as Node;
-        const taskItemRuntime = this._taskConfirmRuntimeMap.get(confirmNode);
-        if (taskItemRuntime === undefined) {
-            throw new Error(`[TaskWindow] 未找到任务领取按钮运行时数据: node=${confirmNode.name}`);
-        }
+    private onClickTaskItem(taskItemRuntime: TaskItemRuntime) {
         app.taskSystem.claimTaskReward(taskItemRuntime.taskId);
-        app.audioMgr.playClickClip();
     }
 }

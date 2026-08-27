@@ -1,4 +1,4 @@
-import { _decorator, Button, EventTouch, Label, Node, tween, UITransform, Vec3 } from 'cc';
+import { _decorator, Button, Label, Node, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
@@ -146,7 +146,6 @@ export class EntrySelectWindow extends BaseWindow {
     private bindActionButtons() {
         this.bindClickEvent(this.views['btn_1'], this.onClickRefreshButton, true);
         this.bindClickEvent(this.views['btn_2'], this.onClickTakeAllButton, true);
-        this.node.on(Node.EventType.TOUCH_END, this.onTouchEndSelectCard, this);
         this.refreshActionButtonState();
     }
 
@@ -304,28 +303,6 @@ export class EntrySelectWindow extends BaseWindow {
                 resolve();
             }, this._cardEnterIntervalSeconds);
         });
-    }
-
-    /** 根据手指松开坐标选择命中的词条卡牌 */
-    private onTouchEndSelectCard(event: EventTouch) {
-        /** 手指松开时的 UI 坐标 */
-        const releasePosition = event.getUILocation();
-        /** 手指松开时的世界坐标 */
-        const releaseWorldPosition = new Vec3(releasePosition.x, releasePosition.y, 0);
-        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
-            /** 当前展示卡牌 */
-            const displayedCardRuntime = this._displayedCardRuntimeList[i];
-            /** 当前卡牌 UI 变换组件 */
-            const cardUITransform = displayedCardRuntime.node.getComponent(UITransform);
-            /** 松开坐标在当前卡牌内的局部位置 */
-            const localReleasePosition = cardUITransform.convertToNodeSpaceAR(releaseWorldPosition);
-            if (Math.abs(localReleasePosition.x) > cardUITransform.width * 0.5
-                || Math.abs(localReleasePosition.y) > cardUITransform.height * 0.5) {
-                continue;
-            }
-            displayedCardRuntime.card.trySelect();
-            return;
-        }
     }
 
     /** 选择使用属性词条候选 */
