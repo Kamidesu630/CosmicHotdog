@@ -197,6 +197,56 @@ export class TaskSystem {
         return '暂未配置解锁条件';
     }
 
+    /** 判断指定英雄的解锁任务当前是否可领取 */
+    public hasClaimableHeroUnlockReward(heroId: number) {
+        this.ensureReady();
+        /** 目标英雄编号 */
+        const targetHeroId = heroId | 0;
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务进度 */
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            if (taskProgressData.isFinished || !taskProgressData.isClaimable) {
+                continue;
+            }
+            /** 当前任务阶段 */
+            const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+            if (currentStageRuntime.rewardKey === 'unlockHero' && currentStageRuntime.rewardValue === targetHeroId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 在角色界面领取指定英雄的解锁任务奖励 */
+    public claimHeroUnlockReward(heroId: number) {
+        this.ensureReady();
+        /** 目标英雄编号 */
+        const targetHeroId = heroId | 0;
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务进度 */
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            if (taskProgressData.isFinished || !taskProgressData.isClaimable) {
+                continue;
+            }
+            /** 当前任务阶段 */
+            const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+            if (currentStageRuntime.rewardKey !== 'unlockHero' || currentStageRuntime.rewardValue !== targetHeroId) {
+                continue;
+            }
+            this.claimTaskReward(taskLineRuntime.taskId);
+            return true;
+        }
+        return false;
+    }
+
     /**领取指定任务当前阶段奖励*/
     public claimTaskReward(taskId: number) {
         this.ensureReady();

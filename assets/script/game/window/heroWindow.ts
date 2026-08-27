@@ -191,6 +191,7 @@ export class HeroWindow extends BaseWindow {
         }
         this.bindClickEvent(this._descTouchNode, this.onClickDescTouch);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
+        app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshHeroProfileState, this);
     }
 
     /** 初始化头像列表与当前英雄详情 */
@@ -519,14 +520,19 @@ export class HeroWindow extends BaseWindow {
         const isSelectedHeroUnlocked = app.heroDataSystem.isHeroUnlocked(this._selectedHeroId);
         /** 当前浏览英雄是否正在出战 */
         const isSelectedHeroUsing = this._selectedHeroId === app.userModel.useHeroId;
+        /** 当前浏览英雄的解锁任务是否可领取 */
+        const isHeroUnlockClaimable = !isSelectedHeroUnlocked && app.taskSystem.hasClaimableHeroUnlockReward(this._selectedHeroId);
         this._normalButtonNode.active = !isSelectedHeroUsing;
-        this._normalButtonLabel.string = isSelectedHeroUnlocked ? '出战' : '未解锁';
+        this._normalButtonLabel.string = isSelectedHeroUnlocked ? '出战' : isHeroUnlockClaimable ? '解锁' : '未解锁';
         this._disableButtonNode.active = isSelectedHeroUsing;
     }
 
     /** 点击出战按钮 */
     private onClickUseHero() {
         if (!app.heroDataSystem.isHeroUnlocked(this._selectedHeroId)) {
+            if (app.taskSystem.claimHeroUnlockReward(this._selectedHeroId)) {
+                return;
+            }
             app.uiMgr.showTopWindow(
                 AppEventType.GAME_TIPS_WINDOW,
                 app.taskSystem.getHeroUnlockRequirement(this._selectedHeroId),
