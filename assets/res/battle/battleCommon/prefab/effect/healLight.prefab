@@ -169,7 +169,7 @@
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 2,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -277,6 +277,7 @@
       "__id__": 0
     },
     "fileId": "3e3w5ZuC1E4a4X4wCB6J/H",
+    "instance": null,
     "targetOverrides": null
   }
 ]
