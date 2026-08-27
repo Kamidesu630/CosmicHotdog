@@ -159,7 +159,7 @@
     "name": "体魄强化",
     "entryKey": "vitality",
     "bundle": "common",
-    "icon": "icon/icon_common_pickupRange_lobby",
+    "icon": "icon/icon_common_attack_lobby",
     "desc": "提升{value}%攻击力、冷却速度、拾取半径",
     "effectId": [
       24,
