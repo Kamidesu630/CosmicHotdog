@@ -56,12 +56,14 @@ export class PathfindingGrid {
     }
 
     /** 网格坐标转世界坐标 */
-    public gridToWorld(gridX: number, gridY: number): Vec3 {
-        return new Vec3(
-            -this.halfGridWidth + (gridX + 0.5) * this._cellWidth,
-            -this.halfGridHeight + (gridY + 0.5) * this._cellHeight,
-            0,
-        );
+    public gridToWorld(gridX: number, gridY: number, out?: Vec3): Vec3 {
+        const worldX = -this.halfGridWidth + (gridX + 0.5) * this._cellWidth;
+        const worldY = -this.halfGridHeight + (gridY + 0.5) * this._cellHeight;
+        if (out !== undefined) {
+            out.set(worldX, worldY, 0);
+            return out;
+        }
+        return new Vec3(worldX, worldY, 0);
     }
 
     /** 判断圆形是否与指定正方形格发生重叠 */
@@ -128,10 +130,11 @@ export class PathfindingGrid {
     public getNearestWalkableGridByWorld(
         worldPos: Vec3,
         isWalkableGrid: (gridX: number, gridY: number) => boolean,
-        maxSearchRadius: number = 6
+        maxSearchRadius: number = 6,
+        minSearchRadius: number = 0,
     ): GridCoord | null {
         const grid = this.worldToGrid(worldPos);
-        return this.findNearestWalkableGrid(grid.x, grid.y, isWalkableGrid, maxSearchRadius);
+        return this.findNearestWalkableGrid(grid.x, grid.y, isWalkableGrid, maxSearchRadius, minSearchRadius);
     }
 
     /** 查找离指定网格最近的可走格 */
@@ -139,20 +142,21 @@ export class PathfindingGrid {
         gridX: number,
         gridY: number,
         isWalkableGrid: (gridX: number, gridY: number) => boolean,
-        maxSearchRadius: number
+        maxSearchRadius: number,
+        minSearchRadius: number = 0,
     ): GridCoord | null {
         /** 起始列，越界时先夹到地图范围内 */
         const clampedX = this.clampGridX(gridX);
         /** 起始行，越界时先夹到地图范围内 */
         const clampedY = this.clampGridY(gridY);
-        if (isWalkableGrid(clampedX, clampedY)) {
+        if (minSearchRadius <= 0 && isWalkableGrid(clampedX, clampedY)) {
             return {
                 x: clampedX,
                 y: clampedY,
             };
         }
 
-        for (let radius = 1; radius <= maxSearchRadius; radius++) {
+        for (let radius = Math.max(1, minSearchRadius); radius <= maxSearchRadius; radius++) {
             const rect = this.buildSearchRect(clampedX, clampedY, radius);
             const nearestGrid = this.scanWalkableOnRectBorder(rect, clampedX, clampedY, isWalkableGrid);
             if (nearestGrid !== null) {

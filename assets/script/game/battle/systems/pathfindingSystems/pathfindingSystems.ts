@@ -34,6 +34,9 @@ interface SharedPathCacheEntry {
     gridPath: GridCoord[];
 }
 
+/** 最近合法落点额外限制 */
+type NearestWalkablePositionFilter = (worldPosition: Vec3) => boolean;
+
 @ccclass('PathfindingSystems')
 export class PathfindingSystems extends BaseWindow {
     /** 网格定义层 */
@@ -60,6 +63,8 @@ export class PathfindingSystems extends BaseWindow {
     private readonly _sharedPathCacheMaxCount: number = 64;
     /** 共享路径走廊缓存，按访问顺序维护 */
     private _sharedPathCache: Map<string, SharedPathCacheEntry> = new Map<string, SharedPathCacheEntry>();
+    /** 最近合法落点查询的候选坐标缓存 */
+    private _nearestWalkableCandidateWorldPosition: Vec3 = new Vec3();
 
     constructor() {
         super();
@@ -387,6 +392,37 @@ export class PathfindingSystems extends BaseWindow {
      */
     public getNearestWalkableGridByWorld(worldPos: Vec3, maxSearchRadius: number = 6): GridCoord | null {
         return this._grid.getNearestWalkableGridByWorld(worldPos, this._blockMap.isWalkableGrid.bind(this._blockMap), maxSearchRadius);
+    }
+
+    /** 按单位体积查找最近合法世界坐标 */
+    public findNearestWalkableWorldPositionWithRadius(
+        worldPosition: Vec3,
+        radius: number,
+        out: Vec3,
+        maxSearchRadius: number = 8,
+        minSearchRadius: number = 0,
+        filter?: NearestWalkablePositionFilter,
+    ) {
+        const nearestGrid = this._grid.getNearestWalkableGridByWorld(
+            worldPosition,
+            (gridX: number, gridY: number) => {
+                if (!this._blockMap.isWalkableGridWithRadius(gridX, gridY, radius)) {
+                    return false;
+                }
+                if (filter === undefined) {
+                    return true;
+                }
+                this._grid.gridToWorld(gridX, gridY, this._nearestWalkableCandidateWorldPosition);
+                return filter(this._nearestWalkableCandidateWorldPosition);
+            },
+            maxSearchRadius,
+            minSearchRadius,
+        );
+        if (nearestGrid === null) {
+            return false;
+        }
+        this._grid.gridToWorld(nearestGrid.x, nearestGrid.y, out);
+        return true;
     }
 
     /**

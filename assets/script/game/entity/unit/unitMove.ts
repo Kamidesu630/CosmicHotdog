@@ -4,7 +4,7 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import type { WorldPathResult } from '../../battle/systems/pathfindingSystems/pathfindingTypes';
 import { UnitStats } from './unitStats';
-import { clampWorldPositionInsidePolygon } from '../../battle/common/bossArenaUtils';
+import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../battle/common/bossArenaUtils';
 
 const { ccclass } = _decorator;
 
@@ -28,6 +28,12 @@ export class UnitMove extends BaseWindow {
 
     /** 邻居分离作用半径倍率 */
     private readonly _avoidanceRadiusScale: number = 2.2;
+
+    /** 持续受阻后触发脱困的等待时长 */
+    private readonly _stuckRecoveryDelay: number = 0.6;
+
+    /** 脱困时搜索最近合法点的最大网格半径 */
+    private readonly _stuckRecoverySearchRadius: number = 8;
 
     /** 邻居分离权重 */
     private readonly _avoidanceWeight: number = 0.65;
@@ -107,8 +113,14 @@ export class UnitMove extends BaseWindow {
     /** 最近一次请求的目标世界坐标缓存 */
     private _requestedTargetWorldPosition: Vec3 = new Vec3();
 
+    /** 脱困目标世界坐标缓存 */
+    private _stuckRecoveryWorldPosition: Vec3 = new Vec3();
+
     /** 邻居分离计时器 */
     private _avoidanceTimer: number = 0;
+
+    /** 连续受阻累计时间 */
+    private _stuckElapsed: number = 0;
     constructor(){
         super();
         this.views['enemy'] = null;
@@ -196,6 +208,9 @@ export class UnitMove extends BaseWindow {
                 }
 
                 if (!this._tryMoveToCandidateLocalPos(nextPos)) {
+                    if (this._tryRecoverFromStuck(dt)) {
+                        return;
+                    }
                     if (this._isDirectChase) {
                         this._requestPathfinding();
                         return;
@@ -211,6 +226,7 @@ export class UnitMove extends BaseWindow {
 
         this._updateFacingByDirection(direction);
         this._applyUnitPosition(nextPos);
+        this._stuckElapsed = 0;
 
         if (this._isDirectChase) {
             return;
@@ -310,6 +326,7 @@ export class UnitMove extends BaseWindow {
         this._onArriveCallback = null;
         this._avoidanceTimer = 0;
         this._cachedAvoidanceDirection.set(0, 0, 0);
+        this._stuckElapsed = 0;
     }
 
     /** 立即传送单位并同步战斗空间索引 */
@@ -511,6 +528,40 @@ export class UnitMove extends BaseWindow {
             return false;
         }
         candidateLocalPos.set(this._clampedLocalPosition);
+        return true;
+    }
+
+    /** 在当前位置不可走或持续受阻时传送到最近合法位置 */
+    private _tryRecoverFromStuck(deltaTime: number) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        this.node.getWorldPosition(this._worldPosition);
+        const isCurrentPositionWalkable = pathfindingSystems.isWalkableWorldWithRadius(this._worldPosition, this.unitStats.size);
+        if (isCurrentPositionWalkable) {
+            this._stuckElapsed += deltaTime;
+            if (this._stuckElapsed < this._stuckRecoveryDelay) {
+                return false;
+            }
+        }
+
+        const minSearchRadius = isCurrentPositionWalkable ? 1 : 0;
+        const recoveryFilter = this.shouldRestrictInsideBossArena()
+            ? (worldPosition: Vec3) => isWorldPositionInsidePolygon(worldPosition, app.combatData.bossArenaWorldPointList)
+            : undefined;
+        const hasRecoveryPosition = pathfindingSystems.findNearestWalkableWorldPositionWithRadius(
+            this._worldPosition,
+            this.unitStats.size,
+            this._stuckRecoveryWorldPosition,
+            this._stuckRecoverySearchRadius,
+            minSearchRadius,
+            recoveryFilter,
+        );
+        this._stuckElapsed = 0;
+        if (!hasRecoveryPosition) {
+            console.warn(`[UnitMove] 单位脱困失败：附近不存在合法位置: node=${this.node.name}`);
+            return false;
+        }
+
+        this.teleportToWorldPosition(this._stuckRecoveryWorldPosition);
         return true;
     }
 

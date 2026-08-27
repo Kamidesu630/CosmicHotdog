@@ -1,7 +1,7 @@
 import { _decorator, CCFloat, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { clampWorldPositionInsidePolygon } from '../../../common/bossArenaUtils';
+import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../../common/bossArenaUtils';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
@@ -17,6 +17,9 @@ const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 export class DeathCharge extends BaseEnemySkill {
     /** 技能日志名 */
     private static readonly SKILL_NAME: string = 'DeathCharge';
+
+    /** 冲锋脱困时搜索最近合法点的最大网格半径 */
+    private readonly _stuckRecoverySearchRadius: number = 8;
 
     /** 冲撞距离 */
     @property({
@@ -80,6 +83,9 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 地图边界裁剪坐标缓存 */
     private _clampedWorldPosition: Vec3 = new Vec3();
+
+    /** 冲锋脱困目标世界坐标缓存 */
+    private _stuckRecoveryWorldPosition: Vec3 = new Vec3();
 
     /** 棱形网格第一条切向候选坐标缓存 */
     private _slideAxisAWorldPosition: Vec3 = new Vec3();
@@ -480,6 +486,9 @@ export class DeathCharge extends BaseEnemySkill {
     private finalizeSkill(isCompleted: boolean) {
         this.hideIndicator();
         this.setChargeSuperArmor(false);
+        if (isCompleted) {
+            this.recoverCasterPositionIfBlocked();
+        }
         this.unlockSkillState();
         this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
@@ -542,6 +551,39 @@ export class DeathCharge extends BaseEnemySkill {
         }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, worldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
+    }
+
+    /** 冲锋结束后将卡入地形的 Boss 恢复到战场内最近合法位置 */
+    private recoverCasterPositionIfBlocked() {
+        const unitRuntime = this.requireUnitRuntime();
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        this.readCasterWorldPosition(this._casterWorldPosition);
+        if (pathfindingSystems.isWalkableWorldWithRadius(this._casterWorldPosition, unitRuntime.stats.size)) {
+            return;
+        }
+
+        const hasRecoveryPosition = pathfindingSystems.findNearestWalkableWorldPositionWithRadius(
+            this._casterWorldPosition,
+            unitRuntime.stats.size,
+            this._stuckRecoveryWorldPosition,
+            this._stuckRecoverySearchRadius,
+            0,
+            (worldPosition: Vec3) => this.isRecoveryPositionInsideBossArena(worldPosition),
+        );
+        if (!hasRecoveryPosition) {
+            console.warn(`[${DeathCharge.SKILL_NAME}] 冲锋脱困失败：Boss 战场内附近不存在合法位置`);
+            return;
+        }
+
+        unitRuntime.move.teleportToWorldPosition(this._stuckRecoveryWorldPosition);
+    }
+
+    /** 判断脱困位置是否满足当前 Boss 战场范围 */
+    private isRecoveryPositionInsideBossArena(worldPosition: Vec3) {
+        if (!app.combatData.isBossArenaActive) {
+            return true;
+        }
+        return isWorldPositionInsidePolygon(worldPosition, app.combatData.bossArenaWorldPointList);
     }
 
     /** 读取当前反应时长 */
