@@ -4,8 +4,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { buildShopUpgradeConfigList, getShopUpgradeDisplayLevelConfig, getShopUpgradeLevelConfigByLevel, ShopUpgradeConfig } from '../../cfg/shopUpgradeConfig';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
-import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
-import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
+import { RewardAdType } from './rewardAdPopUpWindow';
 import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
 
 const { ccclass } = _decorator;
@@ -54,8 +53,8 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
     /** 可视区域外预加载商品数量 */
     private _shopUpgradeItemBufferCount: number = 2;
 
-    /** 激励广告升级是否正在处理 */
-    private _isAdUpgradeProcessing: boolean = false;
+    // 旧版广告直升功能处理锁，当前需求已暂停该功能。
+    // private _isAdUpgradeProcessing: boolean = false;
 
     public constructor() {
         super();
@@ -233,9 +232,10 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
 
     /** 点击购买属性升级 */
     private async onClickPurchase(config: ShopUpgradeConfig) {
-        if (this._isAdUpgradeProcessing) {
-            return;
-        }
+        // 旧版广告直升功能处理中拦截，当前需求已暂停该功能。
+        // if (this._isAdUpgradeProcessing) {
+        //     return;
+        // }
         const currentHeroId = app.userModel.useHeroId;
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
@@ -245,15 +245,22 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
 
         const currentCost = getShopUpgradeDisplayLevelConfig(config, currentLevel).cost;
         if (app.userModel.gold < currentCost) {
-            const confirmData: TipsPopUpWindowData = {
-                title: '提示',
-                content: '金币不足，是否观看广告升级？',
-                confirmType: TipsPopUpConfirmType.REWARDED_AD,
-                onConfirm: this.playAdUpgrade.bind(this, config),
-                onCancel: () => {},
-            };
-            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.LEVEL);
-            await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, {
+                rewardType: RewardAdType.GOLD,
+            });
+            /*
+             * 旧版逻辑：金币不足时弹出确认窗，完整观看广告后直接升级一级。
+             * 当前改为统一进入金币奖励窗，玩家领取金币后自行再次点击升级。
+             * const confirmData = {
+             *     title: '提示',
+             *     content: '金币不足，是否观看广告升级？',
+             *     confirmType: TipsPopUpConfirmType.REWARDED_AD,
+             *     onConfirm: this.playAdUpgrade.bind(this, config),
+             *     onCancel: () => {},
+             * };
+             * app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.LEVEL);
+             * await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+             */
             return;
         }
 
@@ -265,22 +272,25 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         this.applyAttributeUpgradeLevel(config, 1);
     }
 
-    /** 完整观看激励广告后免费升级一级 */
-    private async playAdUpgrade(config: ShopUpgradeConfig) {
-        if (this._isAdUpgradeProcessing) {
-            return;
-        }
-        this._isAdUpgradeProcessing = true;
-        try {
-            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.LEVEL);
-            if (isRewarded) {
-                this.applyAttributeUpgradeLevel(config, 1);
-            }
-        }
-        finally {
-            this._isAdUpgradeProcessing = false;
-        }
-    }
+    /*
+     * 旧版逻辑：完整观看激励广告后免费升级一级。
+     * 当前需求已暂停广告直升，保留注释便于后续恢复或删除。
+     * private async playAdUpgrade(config: ShopUpgradeConfig) {
+     *     if (this._isAdUpgradeProcessing) {
+     *         return;
+     *     }
+     *     this._isAdUpgradeProcessing = true;
+     *     try {
+     *         const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.LEVEL);
+     *         if (isRewarded) {
+     *             this.applyAttributeUpgradeLevel(config, 1);
+     *         }
+     *     }
+     *     finally {
+     *         this._isAdUpgradeProcessing = false;
+     *     }
+     * }
+     */
 
     /** 应用属性升级等级 */
     private applyAttributeUpgradeLevel(config: ShopUpgradeConfig, upgradeLevel: number) {

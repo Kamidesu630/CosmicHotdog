@@ -166,7 +166,7 @@
       34,
       40
     ],
-    "isDefault": true,
+    "isDefault": false,
     "upgradeTable": "vitalityUpgrade"
   }
 }

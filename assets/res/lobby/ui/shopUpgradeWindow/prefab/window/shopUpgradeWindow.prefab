@@ -800,8 +800,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -35.991,
-      "y": 1,
+      "x": -41.774,
+      "y": -0.613,
       "z": 0
     },
     "_lrot": {
@@ -841,7 +841,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 61.79998779296875,
+      "width": 54,
       "height": 54.4
     },
     "_anchorPoint": {
@@ -880,8 +880,8 @@
     "_string": "购买",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 28.9,
-    "_fontSize": 28.9,
+    "_actualFontSize": 25,
+    "_fontSize": 25,
     "_fontFamily": "Arial",
     "_lineHeight": 40,
     "_overflow": 0,
@@ -963,8 +963,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 21.793000000000006,
-      "y": 0.88900000000001,
+      "x": 44.709,
+      "y": 0.351,
       "z": 0
     },
     "_lrot": {
@@ -1016,7 +1016,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -9.209601562499998,
+      "x": -39.786,
       "y": -0.532,
       "z": 0
     },
@@ -1130,7 +1130,7 @@
     },
     "_alignFlags": 8,
     "_target": null,
-    "_left": -28.057601562499997,
+    "_left": -33.472,
     "_right": 64.95999999999987,
     "_top": 0,
     "_bottom": 0,
@@ -1179,12 +1179,12 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 50.716796875,
+      "width": 50.324,
       "height": 39.28
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 0,
+      "x": 0.5,
       "y": 0.5
     },
     "_id": ""
@@ -1215,14 +1215,14 @@
       "b": 135,
       "a": 255
     },
-    "_string": "300",
-    "_horizontalAlign": 0,
+    "_string": "3000",
+    "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 28,
-    "_fontSize": 28,
+    "_actualFontSize": 22,
+    "_fontSize": 30,
     "_fontFamily": "Arial",
-    "_lineHeight": 28,
-    "_overflow": 0,
+    "_lineHeight": 40,
+    "_overflow": 2,
     "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
