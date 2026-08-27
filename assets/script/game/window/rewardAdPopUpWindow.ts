@@ -20,12 +20,6 @@ export interface RewardAdPopUpWindowData {
 
 @ccclass('RewardAdPopUpWindow')
 export class RewardAdPopUpWindow extends BaseWindow {
-    /** 金币奖励基数 */
-    private readonly _baseGoldReward: number = 100;
-
-    /** 体力奖励基数 */
-    private readonly _basePhysicalReward: number = 5;
-
     /** 广告奖励倍数 */
     private readonly _adRewardMultiple: number = 3;
 
@@ -54,6 +48,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         this.views['close'] = null;
         this.views['tips'] = null;
         this.views['btn'] = null;
+        this.views['num'] = null;
     }
 
     public initUI(data: RewardAdPopUpWindowData) {
@@ -67,6 +62,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_2'], this.tripleReward,true);
         this.bindClickEvent(this.views['btn_1'], this.shareReward,true);
         this.bindClickEvent(this.views['btn'], this.closeWindow,true);
+        this.refreshRewardNumber();
         this.refreshShareCountText();
     }
 
@@ -132,9 +128,16 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 获取当前奖励基数 */
     private getBaseReward() {
         if (this._rewardType === RewardAdType.GOLD) {
-            return this._baseGoldReward;
+            return app.gameRulesConfig.goldAdReward;
         }
-        return this._basePhysicalReward;
+        return app.gameRulesConfig.physicalAdReward;
+    }
+
+    /** 刷新奖励基数文本 */
+    private refreshRewardNumber() {
+        /** 奖励数量文本组件 */
+        const rewardNumberLabel = this.views['num'].getComponent(Label);
+        rewardNumberLabel.string = `x${this.getBaseReward()}`;
     }
 
     /** 获取当前奖励的每日分享业务键 */

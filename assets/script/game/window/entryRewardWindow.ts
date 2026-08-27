@@ -1,12 +1,10 @@
-import { _decorator } from 'cc';
+import { _decorator, Label } from 'cc';
 import app from '../../app';
 import { CommonPopupWindow } from './commonPopupWindow';
 const { ccclass } = _decorator;
 
 @ccclass('entryRewardWindow')
 export class EntryRewardWindow extends CommonPopupWindow {
-    /**侧边栏每日奖励金币数量*/
-    private readonly _rewardGold: number = 1000;
     /**侧边栏每日奖励业务键*/
     private readonly _dailyRewardKey: string = 'sidebarReward';
 
@@ -15,6 +13,7 @@ export class EntryRewardWindow extends CommonPopupWindow {
         this.views["windowBg"] = null;
         this.views["normal"] = null;
         this.views["disabled"] = null;
+        this.views["goldNum"] = null;
     }
 
     public initUI(data?: any) {
@@ -25,6 +24,7 @@ export class EntryRewardWindow extends CommonPopupWindow {
     private addListener(data?: any){
         this.spawnWindowBg('领取奖励', 'prefab/windowBg');
         this.bindClickEvent(this.views["normal"],this.clickReward,true);
+        this.refreshRewardGoldText();
         this.refreshRewardButtonState();
     }
 
@@ -71,8 +71,15 @@ export class EntryRewardWindow extends CommonPopupWindow {
             return;
         }
         app.timeMgr.completeToday(this._dailyRewardKey);
-        app.userModel.gold = app.userModel.gold + this._rewardGold;
+        app.userModel.gold = app.userModel.gold + app.gameRulesConfig.sidebarGoldReward;
         this.refreshRewardButtonState();
+    }
+
+    /** 刷新侧边栏金币奖励文本 */
+    private refreshRewardGoldText() {
+        /** 金币奖励文本组件 */
+        const goldNumberLabel = this.views['goldNum'].getComponent(Label);
+        goldNumberLabel.string = `x${app.gameRulesConfig.sidebarGoldReward}`;
     }
 
     /**刷新每日奖励按钮状态*/

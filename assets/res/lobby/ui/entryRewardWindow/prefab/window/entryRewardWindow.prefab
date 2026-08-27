@@ -1782,7 +1782,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt_4",
+    "_name": "goldNum",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

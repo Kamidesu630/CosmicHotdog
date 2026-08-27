@@ -5,6 +5,9 @@
     "defaultGold": 0,
     "defaultAffixRerollCount": 1,
     "defaultAttributeSlotCount": 3,
-    "defaultWeaponSlotCount": 3
+    "defaultWeaponSlotCount": 3,
+    "goldAdReward": 100,
+    "physicalAdReward": 50,
+    "sidebarGoldReward": 100
   }
 }

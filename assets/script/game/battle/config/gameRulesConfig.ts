@@ -20,6 +20,12 @@ interface GameRulesRow {
     defaultAttributeSlotCount: number;
     /** 新用户默认可用武器槽数量 */
     defaultWeaponSlotCount: number;
+    /** 广告金币奖励基数 */
+    goldAdReward: number;
+    /** 广告体力奖励基数 */
+    physicalAdReward: number;
+    /** 侧边栏每日金币奖励 */
+    sidebarGoldReward: number;
 }
 
 /** 游戏基础规则配置表 */
@@ -54,6 +60,15 @@ export class GameRulesConfig {
     /** 新用户默认可用武器槽数量 */
     private _defaultWeaponSlotCount: number = 0;
 
+    /** 广告金币奖励基数 */
+    private _goldAdReward: number = 0;
+
+    /** 广告体力奖励基数 */
+    private _physicalAdReward: number = 0;
+
+    /** 侧边栏每日金币奖励 */
+    private _sidebarGoldReward: number = 0;
+
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
     }
@@ -76,6 +91,9 @@ export class GameRulesConfig {
         this._defaultAffixRerollCount = this.readIntegerRule(gameRules.defaultAffixRerollCount, 'defaultAffixRerollCount', 0);
         this._defaultAttributeSlotCount = this.readIntegerRule(gameRules.defaultAttributeSlotCount, 'defaultAttributeSlotCount', 0, BATTLE_ENTRY_SLOT_CAPACITY);
         this._defaultWeaponSlotCount = this.readIntegerRule(gameRules.defaultWeaponSlotCount, 'defaultWeaponSlotCount', 0, BATTLE_WEAPON_SLOT_CAPACITY);
+        this._goldAdReward = this.readIntegerRule(gameRules.goldAdReward, 'goldAdReward', 0);
+        this._physicalAdReward = this.readIntegerRule(gameRules.physicalAdReward, 'physicalAdReward', 0);
+        this._sidebarGoldReward = this.readIntegerRule(gameRules.sidebarGoldReward, 'sidebarGoldReward', 0);
         this._isReady = true;
     }
 
@@ -107,6 +125,21 @@ export class GameRulesConfig {
     /** 获取新用户默认可用武器槽数量 */
     public get defaultWeaponSlotCount() {
         return this._defaultWeaponSlotCount;
+    }
+
+    /** 获取广告金币奖励基数 */
+    public get goldAdReward() {
+        return this._goldAdReward;
+    }
+
+    /** 获取广告体力奖励基数 */
+    public get physicalAdReward() {
+        return this._physicalAdReward;
+    }
+
+    /** 获取侧边栏每日金币奖励 */
+    public get sidebarGoldReward() {
+        return this._sidebarGoldReward;
     }
 
     /** 读取并校验非负整数规则 */
