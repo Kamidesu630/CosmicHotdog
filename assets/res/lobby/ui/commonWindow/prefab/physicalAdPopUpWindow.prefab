@@ -574,9 +574,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 1.223,
+      "y": 1.223,
+      "z": 1.223
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -639,7 +639,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "b0c78e12-8fe8-4bbe-994e-ca31a584fb90@f9941",
+      "__uuid__": "59eb793e-ef20-4d3f-aed8-97f732254127@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
