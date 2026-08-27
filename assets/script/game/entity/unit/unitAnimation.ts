@@ -115,17 +115,10 @@ export class UnitAnimation extends BaseWindow {
             if (this._spineComponent === null) {
                 this._spineComponent = this.node.getComponent(sp.Skeleton);
             }
-
-            if (this._deathAnimation === null) {
-                this._deathAnimation = this.node.getComponent(Animation);
-                if (this._deathAnimation === null) {
-                    this._deathAnimation = this.node.addComponent(Animation);
-                    this._deathAnimationLoadTask = this.loadDeathOutAnimation();
-                }
-            }
             this._spineComponent.setCompleteListener(null);
             this._spineComponent.color = new Color(255, 255, 255, 255);
         }
+        this.ensureDeathOutAnimation();
         this.unscheduleAllCallbacks();
         this._isAttackPending = false;
         this._attackElapsedSec = 0;
@@ -366,10 +359,37 @@ export class UnitAnimation extends BaseWindow {
         return this.unitController.unitData.animation === true;
     }
 
+    /** 确保死亡淡出动画组件已初始化 */
+    private ensureDeathOutAnimation() {
+        if (this._deathAnimation !== null) {
+            return;
+        }
+        if (this._useClipAnimation) {
+            this._deathAnimation = this.node.parent.addComponent(Animation);
+            this._deathAnimationLoadTask = this.loadClipDeathOutAnimation();
+            return;
+        }
+        this._deathAnimation = this.node.getComponent(Animation);
+        if (this._deathAnimation === null) {
+            this._deathAnimation = this.node.addComponent(Animation);
+            this._deathAnimationLoadTask = this.loadDeathOutAnimation();
+        }
+    }
+
     /** 为动态创建的死亡动画组件挂载通用淡出动画 */
     private async loadDeathOutAnimation() {
         const deathOutAnimation = await app.loadResMgr.loadAsset<AnimationClip>(
             'common/anim/enemyOutAnimation',
+            AnimationClip,
+            'enemy',
+        );
+        this._deathAnimation.defaultClip = deathOutAnimation;
+    }
+
+    /** 为序列帧单位动态创建的死亡动画组件挂载淡出动画 */
+    private async loadClipDeathOutAnimation() {
+        const deathOutAnimation = await app.loadResMgr.loadAsset<AnimationClip>(
+            'common/anim/enemyOutAnimation_2',
             AnimationClip,
             'enemy',
         );

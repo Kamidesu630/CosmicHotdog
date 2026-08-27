@@ -18,7 +18,7 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": true,
-    "animation": false
+    "animation": true
   },
   "102": {
     "key": "enemy_melee_2",
