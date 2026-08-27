@@ -2,7 +2,7 @@
   "ver": "1.0.27",
   "importer": "image",
   "imported": true,
-  "uuid": "9f58b61f-09c2-4a75-a8b0-82a5e44569a8",
+  "uuid": "c1cd3bc6-0b33-4726-9f38-934ae377ed14",
   "files": [
     ".json",
     ".png"
@@ -10,14 +10,14 @@
   "subMetas": {
     "6c48a": {
       "importer": "texture",
-      "uuid": "9f58b61f-09c2-4a75-a8b0-82a5e44569a8@6c48a",
+      "uuid": "c1cd3bc6-0b33-4726-9f38-934ae377ed14@6c48a",
       "displayName": "yingzi",
       "id": "6c48a",
       "name": "texture",
       "userData": {
         "wrapModeS": "clamp-to-edge",
         "wrapModeT": "clamp-to-edge",
-        "imageUuidOrDatabaseUri": "9f58b61f-09c2-4a75-a8b0-82a5e44569a8",
+        "imageUuidOrDatabaseUri": "c1cd3bc6-0b33-4726-9f38-934ae377ed14",
         "isUuid": true,
         "visible": false,
         "minfilter": "linear",
@@ -34,7 +34,7 @@
     },
     "f9941": {
       "importer": "sprite-frame",
-      "uuid": "9f58b61f-09c2-4a75-a8b0-82a5e44569a8@f9941",
+      "uuid": "c1cd3bc6-0b33-4726-9f38-934ae377ed14@f9941",
       "displayName": "yingzi",
       "id": "f9941",
       "name": "spriteFrame",
@@ -113,7 +113,7 @@
           ]
         },
         "isUuid": true,
-        "imageUuidOrDatabaseUri": "9f58b61f-09c2-4a75-a8b0-82a5e44569a8@6c48a",
+        "imageUuidOrDatabaseUri": "c1cd3bc6-0b33-4726-9f38-934ae377ed14@6c48a",
         "atlasUuid": "",
         "trimType": "auto"
       },
@@ -129,6 +129,6 @@
     "type": "sprite-frame",
     "fixAlphaTransparencyArtifacts": false,
     "hasAlpha": true,
-    "redirect": "9f58b61f-09c2-4a75-a8b0-82a5e44569a8@6c48a"
+    "redirect": "c1cd3bc6-0b33-4726-9f38-934ae377ed14@6c48a"
   }
 }
