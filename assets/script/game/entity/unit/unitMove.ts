@@ -166,19 +166,19 @@ export class UnitMove extends BaseWindow {
         direction.multiplyScalar(1 / distance);
         this._pathDirection.multiplyScalar(1 / distance);
 
-        /** 暂停邻居分离，便于观察单位直接按路径移动时的表现 */
-        // const avoidanceDirection = this._isAvoidanceEnabled ? this._computeAvoidanceDirection(dt) : null;
-        // if (avoidanceDirection !== null) {
-        //     direction.x += avoidanceDirection.x * this._avoidanceWeight;
-        //     direction.y += avoidanceDirection.y * this._avoidanceWeight;
-        //     const adjustedLength = direction.length();
-        //     if (adjustedLength > 0.0001) {
-        //         direction.multiplyScalar(1 / adjustedLength);
-        //     } else {
-        //         Vec3.subtract(direction, this._targetPosition, currentPos);
-        //         direction.multiplyScalar(1 / distance);
-        //     }
-        // }
+        /** 可见单位使用邻居分离避免移动重叠，离屏单位不参与计算 */
+        const avoidanceDirection = this._isAvoidanceEnabled ? this._computeAvoidanceDirection(dt) : null;
+        if (avoidanceDirection !== null) {
+            direction.x += avoidanceDirection.x * this._avoidanceWeight;
+            direction.y += avoidanceDirection.y * this._avoidanceWeight;
+            const adjustedLength = direction.length();
+            if (adjustedLength > 0.0001) {
+                direction.multiplyScalar(1 / adjustedLength);
+            } else {
+                Vec3.subtract(direction, this._targetPosition, currentPos);
+                direction.multiplyScalar(1 / distance);
+            }
+        }
 
         const offset = this._moveOffset;
         offset.set(direction);
