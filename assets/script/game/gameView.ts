@@ -29,7 +29,7 @@ export class GameView extends BaseView {
     private readonly _destroyRootNodeCountPerFrame: number = 1;
     /** 主页窗口后台预热系统 */
     private _homeWindowWarmupSystem: HomeWindowWarmupSystem = null;
-    /** 局内窗口后台预热系统 */
+    /** 局内窗口与词条图标预加载系统 */
     private _battleWindowWarmupSystem: BattleWindowWarmupSystem = null;
     /** 当前局内设置窗口 */
     private _battleSettingWindow: SettingWindow = null;
@@ -116,12 +116,14 @@ export class GameView extends BaseView {
         this._homeWindowWarmupSystem.startWarmup();
     }
 
-    /** 启动局内窗口后台预热 */
-    private startBattleWindowWarmup() {
+    /** 在战斗加载进度中预加载局内窗口与词条选择图标 */
+    private async preloadBattleWindowResources() {
         if (this._battleWindowWarmupSystem === null) {
             this._battleWindowWarmupSystem = this.node.addComponent(BattleWindowWarmupSystem);
         }
-        this._battleWindowWarmupSystem.startWarmup();
+        await this._battleWindowWarmupSystem.preloadBeforeBattle((completedCount, totalCount) => {
+            app.uiMgr.setLoadingGameWindowDescription(`正在预加载局内界面与词条图标 (${completedCount}/${totalCount})...`);
+        });
     }
 
     /** 分帧清理战斗根节点，保留各组件自身的节点销毁生命周期 */
@@ -148,6 +150,7 @@ export class GameView extends BaseView {
         await app.prefabSkillRuntimeData.ensureInitialized((completedCount, totalCount) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在加载技能资源 (${completedCount}/${totalCount})...`);
         });
+        await this.preloadBattleWindowResources();
 
         app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
@@ -172,7 +175,6 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
-        this.startBattleWindowWarmup();
         app.sdkMgr.trackLevelEnter(app.combatData.mapId);
     }
 
@@ -498,9 +500,6 @@ export class GameView extends BaseView {
 
     /** 退出当前战斗并清空对象池，保证下一局从全新运行时开始 */
     private async exitCurrentBattleAndClearObjectPools() {
-        if (this._battleWindowWarmupSystem !== null) {
-            this._battleWindowWarmupSystem.stopWarmup();
-        }
         app.audioMgr.stopLowHealthClip();
         const battlePauseSystem = app.combatData.battlePauseSystem;
         if (battlePauseSystem !== null) {

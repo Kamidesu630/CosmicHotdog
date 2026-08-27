@@ -4,8 +4,8 @@ import { AppEventType } from '../../appEventType';
 
 const { ccclass } = _decorator;
 
-/** 局内窗口预热顺序，优先覆盖升级与结算流程 */
-const BATTLE_WINDOW_WARMUP_EVENT_LIST: AppEventType[] = [
+/** 局内窗口预加载顺序，优先覆盖升级与结算流程 */
+const BATTLE_WINDOW_PRELOAD_EVENT_LIST: AppEventType[] = [
     AppEventType.GAME_REWARD_THREE_WINDOW,
     AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
     AppEventType.GAME_VICTORY_WINDOW,
@@ -14,118 +14,52 @@ const BATTLE_WINDOW_WARMUP_EVENT_LIST: AppEventType[] = [
     AppEventType.GAME_HELP_WINDOW,
 ];
 
+/** 局内资源预加载进度回调 */
+type BattleResourcePreloadProgressHandler = (completedCount: number, totalCount: number) => void;
+
 /**
- * 局内窗口后台预热系统
+ * 局内窗口预加载系统
  *
- * 战斗世界就绪后按帧预热局内高频窗口，不阻塞战斗开始。
- * 离开战斗时停止后续任务，下次进入战斗时从未完成位置继续。
+ * 在进入战斗前的加载界面内完成高频局内窗口和词条图标预加载，
+ * 避免战斗开始后继续占用主线程与帧预算。
  */
 @ccclass('BattleWindowWarmupSystem')
 export class BattleWindowWarmupSystem extends Component {
-    /** 下一个待预热窗口索引 */
-    private _nextWarmupIndex: number = 0;
+    /** 在战斗加载阶段预加载局内窗口与词条选择图标 */
+    public async preloadBeforeBattle(onProgress: BattleResourcePreloadProgressHandler) {
+        /** 词条选择图标预加载列表 */
+        const iconPreloadDataList = this.buildEntrySelectIconPreloadDataList();
+        /** 总预加载任务数 */
+        const totalCount = BATTLE_WINDOW_PRELOAD_EVENT_LIST.length + iconPreloadDataList.length;
+        /** 已完成预加载任务数 */
+        let completedCount = 0;
+        onProgress(completedCount, totalCount);
 
-    /** 当前是否正在执行预热 */
-    private _isWarmingUp: boolean = false;
-
-    /** 预热任务版本，用于忽略停止后的异步结果 */
-    private _warmupVersion: number = 0;
-
-    /** 词条选择图标预热列表 */
-    private _entrySelectIconPreloadDataList: Array<{ bundle: string; icon: string }> = [];
-
-    /** 是否已构建词条选择图标预热列表 */
-    private _hasBuiltEntrySelectIconPreloadData: boolean = false;
-
-    /** 下一个待预热词条图标索引 */
-    private _nextEntrySelectIconPreloadIndex: number = 0;
-
-    /** 开始或恢复局内窗口预热 */
-    public startWarmup() {
-        if (this._isWarmingUp || this.hasCompletedAllWarmupTask()) {
-            return;
-        }
-        this._isWarmingUp = true;
-        this._warmupVersion++;
-        this.scheduleOnce(this.processNextWarmup, 0);
-    }
-
-    /** 停止局内窗口预热 */
-    public stopWarmup() {
-        this._isWarmingUp = false;
-        this._warmupVersion++;
-        this.unschedule(this.processNextWarmup);
-    }
-
-    /** 执行一个局内窗口预热任务 */
-    private processNextWarmup = async () => {
-        if (!this._isWarmingUp || !app.combatData.isBattleFlowActive) {
-            this._isWarmingUp = false;
-            return;
-        }
-        /** 当前预热任务版本 */
-        const warmupVersion = this._warmupVersion;
-        if (this._nextWarmupIndex < BATTLE_WINDOW_WARMUP_EVENT_LIST.length) {
-            /** 当前待预热窗口事件 */
-            const eventName = BATTLE_WINDOW_WARMUP_EVENT_LIST[this._nextWarmupIndex];
-            this._nextWarmupIndex += 1;
-            try {
-                await app.uiMgr.preloadWindowPrefab(eventName);
-            }
-            catch (error) {
-                console.error(`[BattleWindowWarmupSystem] 局内窗口预热失败: event=${eventName}`, error);
-            }
-        }
-        else {
-            try {
-                await this.preloadNextEntrySelectIcon();
-            }
-            catch (error) {
-                this._isWarmingUp = false;
-                console.error('[BattleWindowWarmupSystem] 词条选择图标预热失败', error);
-                return;
-            }
+        for (let i = 0; i < BATTLE_WINDOW_PRELOAD_EVENT_LIST.length; i++) {
+            await app.uiMgr.preloadWindowPrefab(BATTLE_WINDOW_PRELOAD_EVENT_LIST[i]);
+            completedCount += 1;
+            onProgress(completedCount, totalCount);
         }
 
-        if (!this._isWarmingUp
-            || warmupVersion !== this._warmupVersion
-            || !app.combatData.isBattleFlowActive) {
-            this._isWarmingUp = false;
-            return;
+        for (let i = 0; i < iconPreloadDataList.length; i++) {
+            /** 当前待预加载图标 */
+            const iconPreloadData = iconPreloadDataList[i];
+            await app.loadResMgr.loadAsset<SpriteFrame>(
+                iconPreloadData.icon + '/spriteFrame',
+                SpriteFrame,
+                iconPreloadData.bundle,
+            );
+            completedCount += 1;
+            onProgress(completedCount, totalCount);
         }
-        this.scheduleOnce(this.processNextWarmup, 0);
-    }
-
-    /** 判断局内窗口与词条图标预热是否均已完成 */
-    private hasCompletedAllWarmupTask() {
-        return this._nextWarmupIndex >= BATTLE_WINDOW_WARMUP_EVENT_LIST.length
-            && this._hasBuiltEntrySelectIconPreloadData
-            && this._nextEntrySelectIconPreloadIndex >= this._entrySelectIconPreloadDataList.length;
-    }
-
-    /** 预热一个词条选择图标，单次任务只占用一个调度帧 */
-    private async preloadNextEntrySelectIcon() {
-        if (!this._hasBuiltEntrySelectIconPreloadData) {
-            this.buildEntrySelectIconPreloadDataList();
-        }
-        if (this._nextEntrySelectIconPreloadIndex >= this._entrySelectIconPreloadDataList.length) {
-            return;
-        }
-
-        /** 当前待预热图标 */
-        const iconPreloadData = this._entrySelectIconPreloadDataList[this._nextEntrySelectIconPreloadIndex];
-        this._nextEntrySelectIconPreloadIndex += 1;
-        await app.loadResMgr.loadAsset<SpriteFrame>(
-            iconPreloadData.icon + '/spriteFrame',
-            SpriteFrame,
-            iconPreloadData.bundle,
-        );
     }
 
     /** 汇总属性、武器、进化和彩词条的全部去重图标 */
     private buildEntrySelectIconPreloadDataList() {
-        /** 已加入预热队列的图标索引 */
+        /** 已加入预加载队列的图标索引 */
         const iconKeySet: Set<string> = new Set<string>();
+        /** 词条选择图标预加载列表 */
+        const iconPreloadDataList: Array<{ bundle: string; icon: string }> = [];
         const addIconPreloadData = (bundle: string, icon: string) => {
             /** 当前图标唯一索引 */
             const iconKey = `${bundle}:${icon}`;
@@ -133,7 +67,7 @@ export class BattleWindowWarmupSystem extends Component {
                 return;
             }
             iconKeySet.add(iconKey);
-            this._entrySelectIconPreloadDataList.push({ bundle: bundle, icon: icon });
+            iconPreloadDataList.push({ bundle: bundle, icon: icon });
         };
 
         const statsEntryRuntimeList = app.entryRuntimeData.entryRuntimeList;
@@ -156,6 +90,6 @@ export class BattleWindowWarmupSystem extends Component {
         for (let i = 0; i < colorAffixRuntimeList.length; i++) {
             addIconPreloadData(colorAffixRuntimeList[i].bundle, colorAffixRuntimeList[i].icon);
         }
-        this._hasBuiltEntrySelectIconPreloadData = true;
+        return iconPreloadDataList;
     }
 }
