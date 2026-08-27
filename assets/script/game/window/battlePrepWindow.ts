@@ -59,6 +59,7 @@ export class BattlePrepWindow extends BaseWindow {
         this.views['sceleLevel'] = null;
         this.views['change'] = null;
         this.views['role'] = null;
+        this.views['physicalCost'] = null;
 
     }
 
@@ -238,6 +239,18 @@ export class BattlePrepWindow extends BaseWindow {
         this._selectedMapId = mapId;
         this._selectedLevelNode = levelNode;
         levelNode.getChildByName('scele').active = true;
+        this.updatePhysicalCost();
+    }
+
+    /** 更新当前选中关卡的体力消耗文本 */
+    private updatePhysicalCost() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前选中地图配置 */
+        const mapData = mapDataTable[String(this._selectedMapId)];
+        /** 体力消耗文本组件 */
+        const physicalCostLabel = this.views['physicalCost'].getComponent(Label);
+        physicalCostLabel.string = `-${mapData.physical}`;
     }
 
     /**返回界面*/
