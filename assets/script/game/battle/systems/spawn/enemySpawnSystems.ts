@@ -100,9 +100,6 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 可视范围外最小额外边距 */
     private spawnOutsidePadding: number = 96;
 
-    /** 刷怪环带厚度 */
-    private spawnRingThickness: number = 160;
-
     /** 单帧单只怪物找点最大尝试次数 */
     private readonly _spawnPositionTryCountPerFrame: number = 8;
 
@@ -557,20 +554,29 @@ export class EnemySpawnSystems extends BaseWindow {
             return app.combatData.bossSpawnWorldPosition.clone();
         }
 
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        const heroNode = app.combatData.heroData.node;
-        const visibleSize = view.getVisibleSize();
-        const minSpawnRadius = Math.max(visibleSize.width, visibleSize.height) * 0.5 + this.spawnOutsidePadding;
         const unitData = this._unitAllData[String(enemyId)];
         const enemySize = Number(unitData.size);
+        return this.findOuterCircleWalkableWorldPosition(enemySize);
+    }
+
+    /** 获取普通怪屏幕外固定出生圆周半径 */
+    public getOuterCircleRadius() {
+        const visibleSize = view.getVisibleSize();
+        return Math.max(visibleSize.width, visibleSize.height) * 0.5 + this.spawnOutsidePadding;
+    }
+
+    /** 在普通怪屏幕外固定圆周上查找可行走世界坐标 */
+    public findOuterCircleWalkableWorldPosition(enemySize: number) {
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        const heroNode = app.combatData.heroData.node;
+        const spawnRadius = this.getOuterCircleRadius();
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
 
         for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
             const angle = Math.random() * Math.PI * 2;
-            const radius = minSpawnRadius + Math.random() * this.spawnRingThickness;
-            const spawnX = this.heroWorldPosition.x + Math.cos(angle) * radius;
-            const spawnY = this.heroWorldPosition.y + Math.sin(angle) * radius;
+            const spawnX = this.heroWorldPosition.x + Math.cos(angle) * spawnRadius;
+            const spawnY = this.heroWorldPosition.y + Math.sin(angle) * spawnRadius;
             this.spawnWorldPosition.set(spawnX, spawnY, this.heroWorldPosition.z);
 
             pathfindingSystems.clampWorldPosInsideMapBounds(

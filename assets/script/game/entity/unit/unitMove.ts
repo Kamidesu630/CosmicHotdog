@@ -312,6 +312,20 @@ export class UnitMove extends BaseWindow {
         this._cachedAvoidanceDirection.set(0, 0, 0);
     }
 
+    /** 立即传送单位并同步战斗空间索引 */
+    public teleportToWorldPosition(worldPosition: Vec3) {
+        this._pathfindingRequestVersion += 1;
+        this.stop();
+
+        const parent = this.node.parent;
+        if (parent) {
+            parent.inverseTransformPoint(this._nextPosition, worldPosition);
+            this._applyUnitPosition(this._nextPosition);
+            return;
+        }
+        this._applyUnitPosition(worldPosition);
+    }
+
     /** 控制邻居分离计算开关，远距离怪物无需参与局部拥挤避让 */
     public setAvoidanceEnabled(enabled: boolean) {
         if (this._isAvoidanceEnabled === enabled) {

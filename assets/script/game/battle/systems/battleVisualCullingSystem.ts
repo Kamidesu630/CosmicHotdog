@@ -27,6 +27,9 @@ export class BattleVisualCullingSystem extends BaseWindow {
     /** 单位表现允许暂停的最小玩家距离 */
     private readonly _visualPauseDistance: number = 600;
 
+    /** 超出屏幕外圆周后的怪物回收距离 */
+    private readonly _relocateDistanceOffset: number = 100;
+
     /** 当前检测帧编号 */
     private _frameIndex: number = 0;
 
@@ -83,6 +86,9 @@ export class BattleVisualCullingSystem extends BaseWindow {
         const halfCameraHeight = this._mainCamera.orthoHeight * 0.5 + this._cameraPadding;
         const halfCameraWidth = halfCameraHeight * visibleSize.width / visibleSize.height;
         const visualPauseDistanceSq = this._visualPauseDistance * this._visualPauseDistance;
+        const outerCircleRadius = app.combatData.enemySpawnSystems.getOuterCircleRadius();
+        const relocateDistance = outerCircleRadius + this._relocateDistanceOffset;
+        const relocateDistanceSq = relocateDistance * relocateDistance;
         this._mainCamera.node.getWorldPosition(this._cameraWorldPosition);
         app.combatData.heroData.node.getWorldPosition(this._heroWorldPosition);
 
@@ -96,6 +102,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
                     halfCameraWidth,
                     halfCameraHeight,
                     visualPauseDistanceSq,
+                    relocateDistanceSq,
                 );
                 continue;
             }
@@ -123,16 +130,29 @@ export class BattleVisualCullingSystem extends BaseWindow {
         halfCameraWidth: number,
         halfCameraHeight: number,
         visualPauseDistanceSq: number,
+        relocateDistanceSq: number,
     ) {
-        if (unitController.campId !== 2 || unitController.getCurrentStatus() === UnitStatus.DIE) {
+        if (unitController.campId !== 2 || unitController.unitType === 'boss' || unitController.getCurrentStatus() === UnitStatus.DIE) {
             unitController.setVisualCulled(false);
             return;
         }
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitNode, this._unitWorldPosition);
-        const heroOffsetX = this._unitWorldPosition.x - this._heroWorldPosition.x;
-        const heroOffsetY = this._unitWorldPosition.y - this._heroWorldPosition.y;
-        const isFarEnough = heroOffsetX * heroOffsetX + heroOffsetY * heroOffsetY > visualPauseDistanceSq;
+        let heroOffsetX = this._unitWorldPosition.x - this._heroWorldPosition.x;
+        let heroOffsetY = this._unitWorldPosition.y - this._heroWorldPosition.y;
+        let heroDistanceSq = heroOffsetX * heroOffsetX + heroOffsetY * heroOffsetY;
+        if (heroDistanceSq > relocateDistanceSq) {
+            const relocateWorldPosition = app.combatData.enemySpawnSystems.findOuterCircleWalkableWorldPosition(unitController.unitStats.size);
+            if (relocateWorldPosition !== null) {
+                unitController.unitMove.teleportToWorldPosition(relocateWorldPosition);
+                this._unitWorldPosition.set(relocateWorldPosition);
+                heroOffsetX = this._unitWorldPosition.x - this._heroWorldPosition.x;
+                heroOffsetY = this._unitWorldPosition.y - this._heroWorldPosition.y;
+                heroDistanceSq = heroOffsetX * heroOffsetX + heroOffsetY * heroOffsetY;
+            }
+        }
+
+        const isFarEnough = heroDistanceSq > visualPauseDistanceSq;
         unitController.setVisualCulled(
             this.isOutsideCamera(this._unitWorldPosition, halfCameraWidth, halfCameraHeight) && isFarEnough,
         );
