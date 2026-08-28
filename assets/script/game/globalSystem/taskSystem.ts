@@ -197,6 +197,28 @@ export class TaskSystem {
         return '暂未配置解锁条件';
     }
 
+    /** 获取指定局外属性的任务解锁条件 */
+    public getShopUpgradeUnlockRequirement(configId: number) {
+        this.ensureReady();
+        /** 目标局外属性配置编号 */
+        const targetConfigId = configId | 0;
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            for (let j = 0; j < taskLineRuntime.stageList.length; j++) {
+                /** 当前任务阶段 */
+                const taskStageRuntime = taskLineRuntime.stageList[j];
+                if (taskStageRuntime.rewardKey !== 'unlockShopUpgrade' || taskStageRuntime.rewardValue !== targetConfigId) {
+                    continue;
+                }
+                return `解锁条件：${this.buildTaskDesc(taskLineRuntime.desc, taskStageRuntime.value, 0)}`;
+            }
+        }
+        return '暂未配置解锁条件';
+    }
+
     /** 判断指定英雄的解锁任务当前是否可领取 */
     public hasClaimableHeroUnlockReward(heroId: number) {
         this.ensureReady();
@@ -221,6 +243,30 @@ export class TaskSystem {
         return false;
     }
 
+    /** 判断指定局外属性的解锁任务当前是否可领取 */
+    public hasClaimableShopUpgradeUnlockReward(configId: number) {
+        this.ensureReady();
+        /** 目标局外属性配置编号 */
+        const targetConfigId = configId | 0;
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务进度 */
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            if (taskProgressData.isFinished || !taskProgressData.isClaimable) {
+                continue;
+            }
+            /** 当前任务阶段 */
+            const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+            if (currentStageRuntime.rewardKey === 'unlockShopUpgrade' && currentStageRuntime.rewardValue === targetConfigId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 在角色界面领取指定英雄的解锁任务奖励 */
     public claimHeroUnlockReward(heroId: number) {
         this.ensureReady();
@@ -239,6 +285,32 @@ export class TaskSystem {
             /** 当前任务阶段 */
             const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
             if (currentStageRuntime.rewardKey !== 'unlockHero' || currentStageRuntime.rewardValue !== targetHeroId) {
+                continue;
+            }
+            this.claimTaskReward(taskLineRuntime.taskId);
+            return true;
+        }
+        return false;
+    }
+
+    /** 在属性商店领取指定局外属性的解锁任务奖励 */
+    public claimShopUpgradeUnlockReward(configId: number) {
+        this.ensureReady();
+        /** 目标局外属性配置编号 */
+        const targetConfigId = configId | 0;
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务进度 */
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            if (taskProgressData.isFinished || !taskProgressData.isClaimable) {
+                continue;
+            }
+            /** 当前任务阶段 */
+            const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
+            if (currentStageRuntime.rewardKey !== 'unlockShopUpgrade' || currentStageRuntime.rewardValue !== targetConfigId) {
                 continue;
             }
             this.claimTaskReward(taskLineRuntime.taskId);

@@ -129,9 +129,9 @@ export class MapInitSystems extends BaseWindow {
         this.initMapTerrainWalkableArea(mapNode);
         await this.initHero();
         this.initBattleCameraSystem();
-        this.initBattleVisualCullingSystem();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
+        this.initBattleVisualCullingSystem();
         await this.initMapDropSystems();
         await this.initBuildingSystems(mapNode);
         if (app.battleSaveSystem.hasPendingResume) {

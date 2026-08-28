@@ -3,6 +3,9 @@ import { buildShopUpgradeConfigList } from "../../../cfg/shopUpgradeConfig";
 import { HeroRuntimeData } from "../../../cfg/heroRuntimeData";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
 
+/** 体魄强化局外属性键 */
+const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';
+
 export class HeroDataSystem {
     /**玩家结果数据模型*/
     private _userModel: UserModel;
@@ -151,9 +154,33 @@ export class HeroDataSystem {
             if (shopUpgradeConfig.isDefault) {
                 return true;
             }
+            if (shopUpgradeConfig.entryKey === VITALITY_SHOP_UPGRADE_ENTRY_KEY) {
+                return this.isAllOtherShopUpgradeMaxLevel();
+            }
             return this.hasUnlockedExtraShopUpgradeEntryKey(entryKey);
         }
         throw new Error(`[HeroDataSystem] 局外属性商店键不存在: entryKey=${entryKey}`);
+    }
+
+    /** 判断当前英雄的其余局外属性是否全部满级 */
+    private isAllOtherShopUpgradeMaxLevel() {
+        /** 属性商店配置列表 */
+        const shopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
+        for (let i = 0; i < shopUpgradeConfigList.length; i++) {
+            /** 当前属性商店配置 */
+            const shopUpgradeConfig = shopUpgradeConfigList[i];
+            if (shopUpgradeConfig.entryKey === VITALITY_SHOP_UPGRADE_ENTRY_KEY) {
+                continue;
+            }
+            if (!this.hasAvailableShopUpgradeEntryKey(shopUpgradeConfig.entryKey)) {
+                return false;
+            }
+            const currentLevel = this.getCurrentHeroAttributeUpgradeLevel(shopUpgradeConfig.entryKey);
+            if (currentLevel < shopUpgradeConfig.levelConfigList.length) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 解锁指定局外属性到当前可用池 */

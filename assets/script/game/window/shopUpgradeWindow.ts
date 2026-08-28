@@ -18,6 +18,9 @@ const PROGRESS_CELL_INACTIVE_COLOR = new Color(51, 51, 51, 255);
 /** 已升级进度格颜色 */
 const PROGRESS_CELL_ACTIVE_COLOR = new Color(26, 94, 102, 255);
 
+/** 体魄强化局外属性键 */
+const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';
+
 /** 属性商店项复用节点运行时数据 */
 interface ShopUpgradeItemRuntime {
     /** 图标精灵 */
@@ -30,6 +33,12 @@ interface ShopUpgradeItemRuntime {
     purchaseButtonNode: Node;
     /** 购买按钮组件 */
     purchaseButton: Button;
+    /** 解锁提示按钮节点 */
+    unlockButtonNode: Node;
+    /** 解锁提示按钮文本 */
+    unlockButtonText: Label;
+    /** 解锁提示按钮默认文本 */
+    unlockButtonDefaultText: string;
     /** 金币文本 */
     goldText: Label;
     /** 广告升级节点 */
@@ -135,6 +144,8 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
     /** 缓存商品项节点与组件，并绑定一次购买事件 */
     private initializeShopUpgradeItemNode(itemNode: Node) {
         const purchaseButtonNode = itemNode.getChildByName('btn');
+        const unlockButtonNode = itemNode.getChildByName('btn_1');
+        const unlockButtonText = unlockButtonNode.getChildByName('img').getChildByName('txt').getComponent(Label);
         const progressBarNode = itemNode.getChildByName('bar');
         const progressCellTemplateNode = progressBarNode.getChildByName('img');
         progressCellTemplateNode.active = false;
@@ -144,6 +155,9 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
             levelText: itemNode.getChildByName('level').getComponent(Label),
             purchaseButtonNode: purchaseButtonNode,
             purchaseButton: purchaseButtonNode.getComponent(Button),
+            unlockButtonNode: unlockButtonNode,
+            unlockButtonText: unlockButtonText,
+            unlockButtonDefaultText: unlockButtonText.string,
             goldText: purchaseButtonNode.getChildByName('img').getChildByName('txt_1').getComponent(Label),
             playAdNode: itemNode.getChildByName('playAd'),
             progressBarNode: progressBarNode,
@@ -159,6 +173,9 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         this.bindClickEvent(purchaseButtonNode, () => {
             this.onClickPurchase(shopUpgradeItemRuntime.config);
         }, true);
+        this.bindClickEvent(unlockButtonNode, () => {
+            this.onClickUnlockButton(shopUpgradeItemRuntime.config);
+        }, true);
     }
 
     /** 将商品配置渲染到复用节点 */
@@ -169,6 +186,10 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         }
         shopUpgradeItemRuntime.config = config;
         const currentLevel = app.heroDataSystem.getCurrentHeroAttributeUpgradeLevel(config.entryKey);
+        const isAvailable = app.heroDataSystem.hasAvailableShopUpgradeEntryKey(config.entryKey);
+        const isUnlockRewardClaimable = !isAvailable
+            && config.entryKey !== VITALITY_SHOP_UPGRADE_ENTRY_KEY
+            && app.taskSystem.hasClaimableShopUpgradeUnlockReward(config.configId);
         const isMaxLevel = currentLevel >= config.levelConfigList.length;
         const displayLevelConfig = getShopUpgradeDisplayLevelConfig(config, currentLevel);
 
@@ -181,8 +202,12 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         shopUpgradeItemRuntime.levelText.string = this.buildLevelText(currentLevel);
         this.refreshShopUpgradeProgressBar(shopUpgradeItemRuntime, config.levelConfigList.length, currentLevel);
         shopUpgradeItemRuntime.playAdNode.active = false;
-        shopUpgradeItemRuntime.purchaseButtonNode.active = !isMaxLevel;
-        if (!isMaxLevel) {
+        shopUpgradeItemRuntime.purchaseButtonNode.active = isAvailable && !isMaxLevel;
+        shopUpgradeItemRuntime.unlockButtonNode.active = !isAvailable;
+        shopUpgradeItemRuntime.unlockButtonText.string = isUnlockRewardClaimable
+            ? '解锁'
+            : shopUpgradeItemRuntime.unlockButtonDefaultText;
+        if (isAvailable && !isMaxLevel) {
             shopUpgradeItemRuntime.goldText.string = `${displayLevelConfig.cost}`;
             shopUpgradeItemRuntime.purchaseButton.interactable = true;
         }
@@ -255,14 +280,16 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
     private buildShopUpgradeConfigList() {
         const allShopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
         const availableShopUpgradeConfigList: ShopUpgradeConfig[] = [];
+        const lockedShopUpgradeConfigList: ShopUpgradeConfig[] = [];
         for (let i = 0; i < allShopUpgradeConfigList.length; i++) {
             const shopUpgradeConfig = allShopUpgradeConfigList[i];
-            if (!app.heroDataSystem.hasAvailableShopUpgradeEntryKey(shopUpgradeConfig.entryKey)) {
+            if (app.heroDataSystem.hasAvailableShopUpgradeEntryKey(shopUpgradeConfig.entryKey)) {
+                availableShopUpgradeConfigList.push(shopUpgradeConfig);
                 continue;
             }
-            availableShopUpgradeConfigList.push(shopUpgradeConfig);
+            lockedShopUpgradeConfigList.push(shopUpgradeConfig);
         }
-        return availableShopUpgradeConfigList;
+        return availableShopUpgradeConfigList.concat(lockedShopUpgradeConfigList);
     }
 
     /** 构建属性说明富文本 */
@@ -297,6 +324,10 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
         // if (this._isAdUpgradeProcessing) {
         //     return;
         // }
+        if (!app.heroDataSystem.hasAvailableShopUpgradeEntryKey(config.entryKey)) {
+            this.onClickUnlockButton(config);
+            return;
+        }
         const currentHeroId = app.userModel.useHeroId;
         const currentLevel = app.heroDataSystem.getHeroAttributeUpgradeLevel(currentHeroId, config.entryKey);
         if (currentLevel >= config.levelConfigList.length) {
@@ -331,6 +362,21 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
             count: currentCost,
         }, app.uiMgr.topWindowNode);
         this.applyAttributeUpgradeLevel(config, 1);
+    }
+
+    /** 点击未解锁属性的提示按钮 */
+    private onClickUnlockButton(config: ShopUpgradeConfig) {
+        if (config.entryKey === VITALITY_SHOP_UPGRADE_ENTRY_KEY) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '解锁条件：其余所有属性均升至满级');
+            return;
+        }
+        if (app.taskSystem.claimShopUpgradeUnlockReward(config.configId)) {
+            return;
+        }
+        app.uiMgr.showTopWindow(
+            AppEventType.GAME_TIPS_WINDOW,
+            app.taskSystem.getShopUpgradeUnlockRequirement(config.configId),
+        );
     }
 
     /*
