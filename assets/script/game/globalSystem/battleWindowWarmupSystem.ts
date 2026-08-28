@@ -11,6 +11,7 @@ const BATTLE_WINDOW_PRELOAD_EVENT_LIST: AppEventType[] = [
     AppEventType.GAME_VICTORY_WINDOW,
     AppEventType.GAME_OVER_WINDOW,
     AppEventType.GAME_SETTING_WINDOW,
+    AppEventType.GAME_OPERATION_MODE_TIP_WINDOW,
     AppEventType.GAME_HELP_WINDOW,
 ];
 

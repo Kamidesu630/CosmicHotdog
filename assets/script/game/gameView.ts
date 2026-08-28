@@ -196,15 +196,11 @@ export class GameView extends BaseView {
             await this.enterCurrentBattle();
             app.audioMgr.playBattleAudio();
             if (shouldShowFirstGameHelp) {
-                await this.preloadFirstGameHelpWindow();
+                await this.preloadFirstGameOnboardingWindow();
             }
             app.uiMgr.completeLoadingGameWindow();
             if (shouldShowFirstGameHelp) {
-                const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp();
-                if (hasOpenedBattleHelp && !app.userModel.hasReportedTutorialStart) {
-                    app.sdkMgr.trackTutorialStart();
-                    app.userModel.markTutorialStartReported();
-                }
+                await this.openFirstGameControlModeWindow();
             }
             if (shouldShowFirstGameHelp) {
                 this.startFirstGameHomeResourceWarmup();
@@ -220,12 +216,38 @@ export class GameView extends BaseView {
         }
     }
 
-    /** 首局教程展示前预加载窗口及通用背景，避免背景延迟出现 */
-    private async preloadFirstGameHelpWindow() {
+    /** 首局引导展示前预加载两个弹窗及通用背景，避免背景延迟出现 */
+    private async preloadFirstGameOnboardingWindow() {
         await Promise.all([
+            app.uiMgr.preloadWindowPrefab(AppEventType.GAME_OPERATION_MODE_TIP_WINDOW),
             app.uiMgr.preloadWindowPrefab(AppEventType.GAME_HELP_WINDOW),
             app.loadResMgr.loadAsset<Prefab>('prefab/windowMinBg', Prefab, 'commonWindow'),
         ]);
+    }
+
+    /** 打开首局操作模式窗口，并保持战斗暂停至教程关闭 */
+    private async openFirstGameControlModeWindow() {
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.HELP);
+        const controlModeWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_OPERATION_MODE_TIP_WINDOW, {
+            onModeSelected: this.openFirstGameBattleHelp.bind(this),
+        });
+        if (controlModeWindow !== null) {
+            return;
+        }
+        app.combatData.battlePauseSystem.resume(BattlePauseReason.HELP);
+        throw new Error('[GameView] 首局操作模式窗口打开失败');
+    }
+
+    /** 玩家确认操作模式后打开首局教程窗口 */
+    private async openFirstGameBattleHelp() {
+        const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp();
+        if (!hasOpenedBattleHelp) {
+            throw new Error('[GameView] 首局教程窗口打开失败');
+        }
+        if (!app.userModel.hasReportedTutorialStart) {
+            app.sdkMgr.trackTutorialStart();
+            app.userModel.markTutorialStartReported();
+        }
     }
 
     /** 首局进入战斗后静默预加载启动页及当前英雄展示资源 */

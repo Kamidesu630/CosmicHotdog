@@ -20,6 +20,7 @@ import { TipsPopUpWindow } from "../game/window/tipsPopUpWindow";
 import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
 import { RewardAdPopUpWindow } from "../game/window/rewardAdPopUpWindow";
+import { ControlModeWindow } from "../game/window/controlModeWindow";
 
 
 /**窗口配置表类型 */
@@ -254,6 +255,15 @@ export class WindowConfig {
             prefabPath:"prefab/physicalAdPopUpWindow",
             bundleName:"commonWindow",
             script:RewardAdPopUpWindow,
+            isPopUpAnim:true,
+        })
+
+        // 操作模式设置提示界面
+        this.addConfig({
+            eventName:AppEventType.GAME_OPERATION_MODE_TIP_WINDOW,
+            prefabPath:"prefab/window/controlModeWindow",
+            bundleName:"battleHelpWindow",
+            script:ControlModeWindow,
             isPopUpAnim:true,
         })
     }
