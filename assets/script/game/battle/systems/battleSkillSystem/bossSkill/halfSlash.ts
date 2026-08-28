@@ -377,6 +377,7 @@ export class HalfSlash extends BaseEnemySkill {
         effectNode.angle = 0;
         effectNode.setScale(1, 1, 1);
         this.resizeCastEffectImage(effectNode);
+        app.audioMgr.playBossHalfmoonBladeCastClip();
         this.playCastEffectAnimation(effectNode);
     }
 

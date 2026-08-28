@@ -3196,6 +3196,26 @@
       "__uuid__": "c0d61357-8eb7-454c-9763-498a049f8b89",
       "__expectedType__": "cc.AudioClip"
     },
+    "bossWaveBarrageCastClip": {
+      "__uuid__": "b0dcd03a-48a6-46a3-92c1-acee75a7df5d",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "bossHalfmoonBladeCastClip": {
+      "__uuid__": "487c42d8-15dd-4bcb-a288-0eb677cf3ae7",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "bossMoonRingCastClip": {
+      "__uuid__": "23808a78-b62e-4a9b-8a2d-5c9ac8a27313",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "boomerangCastClip": {
+      "__uuid__": "eda82ee3-65aa-492f-b762-8702f7741cd9",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "fireBowCastClip": {
+      "__uuid__": "65c5088c-98a6-4c71-a806-ae46b6474dfe",
+      "__expectedType__": "cc.AudioClip"
+    },
     "_id": "aa/X+ZUU9OIYhLsp8z507a"
   },
   {

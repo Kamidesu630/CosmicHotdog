@@ -428,6 +428,7 @@ export class WaveBarrage extends BaseEnemySkill {
         effectNode.active = true;
         effectNode.setScale(1, 1, 1);
         effectNode.angle = this.buildCastEffectAngle(direction);
+        app.audioMgr.playBossWaveBarrageCastClip();
         this.playCastEffectAnimation(effectNode);
     }
 

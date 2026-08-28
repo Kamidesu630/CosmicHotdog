@@ -127,6 +127,21 @@ export class AudioMgr extends Component {
     /** 轨道炮爆炸音效。 */
     @property(AudioClip)
     private orbitalCannonExplodeClip: AudioClip = null!;
+    /** Boss 波纹齐射触发音效。 */
+    @property(AudioClip)
+    private bossWaveBarrageCastClip: AudioClip = null!;
+    /** Boss 半场刀触发音效。 */
+    @property(AudioClip)
+    private bossHalfmoonBladeCastClip: AudioClip = null!;
+    /** Boss 月环触发音效。 */
+    @property(AudioClip)
+    private bossMoonRingCastClip: AudioClip = null!;
+    /** 回旋镖发射音效。 */
+    @property(AudioClip)
+    private boomerangCastClip: AudioClip = null!;
+    /** 火弓发射音效。 */
+    @property(AudioClip)
+    private fireBowCastClip: AudioClip = null!;
 
 
     /** 用户总音量（0~1）。 */
@@ -314,6 +329,26 @@ export class AudioMgr extends Component {
     /** 播放轨道炮爆炸音效。 */
     public playOrbitalCannonExplodeClip() {
         this.playEffectBurst(this.orbitalCannonExplodeClip);
+    }
+    /** 播放 Boss 波纹齐射触发音效。 */
+    public playBossWaveBarrageCastClip() {
+        this.playEffectBurst(this.bossWaveBarrageCastClip);
+    }
+    /** 播放 Boss 半场刀触发音效。 */
+    public playBossHalfmoonBladeCastClip() {
+        this.playEffectBurst(this.bossHalfmoonBladeCastClip);
+    }
+    /** 播放 Boss 月环触发音效。 */
+    public playBossMoonRingCastClip() {
+        this.playEffectBurst(this.bossMoonRingCastClip);
+    }
+    /** 播放回旋镖发射音效。 */
+    public playBoomerangCastClip() {
+        this.playEffectBurst(this.boomerangCastClip);
+    }
+    /** 播放火弓发射音效。 */
+    public playFireBowCastClip() {
+        this.playEffectBurst(this.fireBowCastClip);
     }
     /** 播放启动页背景音乐开场片段。 */
     public playStartAudio() {

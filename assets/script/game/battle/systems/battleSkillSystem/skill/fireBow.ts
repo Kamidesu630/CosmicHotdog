@@ -400,6 +400,7 @@ export class FireBow extends BaseWeaponSkillConfig {
         };
         bulletScript.setTargetData(targetNode, this._shotImpactWorldPosition);
         bulletScript.initBullet(this._shotDirection, skillSource.campId);
+        app.audioMgr.playFireBowCastClip();
     }
 
     /** 在指定世界坐标生成火圈 */

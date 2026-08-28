@@ -493,6 +493,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
             this.notifyRecoveredBoomerang();
         };
         bulletScript.initBullet(direction, skillSource.campId);
+        app.audioMgr.playBoomerangCastClip();
     }
 
     /** 以首个命中目标为中心均匀散射常规子弹 */
