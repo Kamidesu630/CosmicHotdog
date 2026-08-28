@@ -452,6 +452,7 @@ export class BattleSkillAimController {
 
     /** 中断瞄准态 */
     private abortAimState() {
+        this._indicatorRequestId++;
         this._isAimSessionActive = false;
         this._isDraggingAim = false;
         this._aimingSkillId = 0;

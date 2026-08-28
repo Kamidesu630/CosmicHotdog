@@ -246,6 +246,9 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 是否允许手动释放 */
     public canManualCast(casterNode: Node, skillId: number) {
+        if (!app.commonModel.gameStatus) {
+            return false;
+        }
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
         if (!record.skillConfig.isManualCastSkill()) {
             return false;

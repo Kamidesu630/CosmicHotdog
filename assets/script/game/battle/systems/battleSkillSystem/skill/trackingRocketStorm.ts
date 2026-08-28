@@ -205,6 +205,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
             app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetNode, this._targetWorldPosition);
         }
         this.readProjectileSpawnWorldPosition(skillSource, this._projectileSpawnWorldPosition);
+        app.audioMgr.playRocketStormCastClip();
 
         const spawnTaskList: Promise<void>[] = [];
         for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
@@ -268,6 +269,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
+        bulletScript.playRocketStormHitSound = true;
         bulletScript.setTargetData(targetNode, landingWorldPosition);
         if (targetNode !== null) {
             bulletScript.enableTracking(this.buildSearchRange());

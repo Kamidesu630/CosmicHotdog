@@ -330,8 +330,9 @@ export class BattleCommon extends BaseWindow {
         this.enqueueRewardWindow(initData);
     }
 
-    /** 玩家死亡时隐藏词条选择层，保留奖励流程等待复活 */
+    /** 玩家死亡时中断瞄准并隐藏词条选择层，保留奖励流程等待复活 */
     private onHeroDead() {
+        this._skillPanel.cancelAimSessionByExternalPause();
         this.setEntrySelectVisible(false);
     }
 

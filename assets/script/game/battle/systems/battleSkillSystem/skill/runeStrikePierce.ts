@@ -372,7 +372,9 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.setTargetData(lockedTargetNode, this._lockedImpactWorldPosition);
+        bulletScript.playHero1AttackHitSound = true;
         bulletScript.initBullet(this._lockedDirection, skillSource.campId);
+        app.audioMgr.playHero1AttackCastClip();
     }
 
     /** 构建单波子弹数 */

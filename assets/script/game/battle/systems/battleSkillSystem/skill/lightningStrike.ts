@@ -183,6 +183,7 @@ export class LightningStrike extends BaseWeaponSkillConfig {
             return;
         }
         const impactWorldPosition = this.resolveImpactWorldPosition(skillSource, searchRange, cycleRuntime);
+        app.audioMgr.playChainLightningClip();
         this.playLightningEffect(impactWorldPosition, aoeRadius);
         this.applyAoeDamage(skillSource, impactWorldPosition, aoeRadius, effectList, effectContext);
     }
