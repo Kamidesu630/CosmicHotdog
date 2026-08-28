@@ -310,12 +310,13 @@ export class BattlePrepWindow extends BaseWindow {
                 app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
                 return;
             }
-            if (physicalCost > 0) {
-                await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
-                    itemId: PHYSICAL_ITEM_ID,
-                    count: physicalCost,
-                }, app.uiMgr.topWindowNode);
-            }
+            // 暂时关闭进入战斗时的体力消耗提示。
+            // if (physicalCost > 0) {
+            //     await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
+            //         itemId: PHYSICAL_ITEM_ID,
+            //         count: physicalCost,
+            //     }, app.uiMgr.topWindowNode);
+            // }
             app.battleSaveSystem.clearSave();
             app.combatData.mapId = this._selectedMapId;
             app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
