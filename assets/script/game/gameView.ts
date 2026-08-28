@@ -71,6 +71,7 @@ export class GameView extends BaseView {
         this.closeBattleSettingWindow();
         this.invalidateBattleSettingRequest();
         await this.exitCurrentBattleAndClearObjectPools();
+        await this.preloadStartWindowHeroResources();
         if (!isStartupFlow) {
             app.uiMgr.completeLoadingGameWindow();
         }
@@ -113,6 +114,26 @@ export class GameView extends BaseView {
             this._homeWindowWarmupSystem = this.node.addComponent(HomeWindowWarmupSystem);
         }
         this._homeWindowWarmupSystem.startWarmup();
+    }
+
+    /** 预加载启动页当前展示英雄的头像与大立绘资源 */
+    private async preloadStartWindowHeroResources() {
+        app.uiMgr.setLoadingGameWindowDescription('正在预加载启动页角色资源...');
+        await app.heroRuntimeData.ensureInitialized();
+        /** 当前展示英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
+        await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(
+                heroRuntime.bigSpinePath,
+                Prefab,
+                heroRuntime.bundle,
+            ),
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                `${heroRuntime.headPath}/spriteFrame`,
+                SpriteFrame,
+                heroRuntime.bundle,
+            ),
+        ]);
     }
 
     /** 在战斗加载进度中预加载局内窗口与词条选择图标 */
