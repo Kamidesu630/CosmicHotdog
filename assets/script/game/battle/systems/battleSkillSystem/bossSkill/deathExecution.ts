@@ -279,6 +279,7 @@ export class DeathExecution extends BaseEnemySkill {
         const effectNode = instantiate(this.deathEffectPrefab);
         hudEffectParent.addChild(effectNode);
         effectNode.setPosition(0, 0, 0);
+        app.audioMgr.playBossDeathExecutionClip();
 
         const animation = effectNode.getComponent(Animation);
         if (animation === null) {

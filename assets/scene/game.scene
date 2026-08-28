@@ -1301,7 +1301,7 @@
       "__id__": 33
     },
     "_children": [],
-    "_active": false,
+    "_active": true,
     "_components": [
       {
         "__id__": 35
@@ -3214,6 +3214,18 @@
     },
     "fireBowCastClip": {
       "__uuid__": "65c5088c-98a6-4c71-a806-ae46b6474dfe",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "bossDeathChargeCastClip": {
+      "__uuid__": "916c108b-813c-4deb-b0e6-e5712c5cd862",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "bossDeathExecutionClip": {
+      "__uuid__": "878af202-654f-4184-9753-4023fd44f274",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "defeatClip2": {
+      "__uuid__": "8bd40017-1f37-4f6b-9816-6b5e10815a7f",
       "__expectedType__": "cc.AudioClip"
     },
     "_id": "aa/X+ZUU9OIYhLsp8z507a"

@@ -320,6 +320,7 @@ export class HeroAnimation extends BaseWindow {
         effectNode.active = true;
         effectNode.setPosition(0, 0, 0);
         effectNode.setScale(1, 1, 1);
+        app.audioMgr.playDefeatClip2();
 
         /** 特效播放脚本 */
         const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);

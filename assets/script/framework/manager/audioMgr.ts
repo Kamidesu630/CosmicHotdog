@@ -142,6 +142,15 @@ export class AudioMgr extends Component {
     /** 火弓发射音效。 */
     @property(AudioClip)
     private fireBowCastClip: AudioClip = null!;
+    /** Boss 死亡冲锋开始音效。 */
+    @property(AudioClip)
+    private bossDeathChargeCastClip: AudioClip = null!;
+    /** Boss 死亡处决触发音效。 */
+    @property(AudioClip)
+    private bossDeathExecutionClip: AudioClip = null!;
+    /** 玩家死亡收尾特效音效。 */
+    @property(AudioClip)
+    private defeatClip2: AudioClip = null!;
 
 
     /** 用户总音量（0~1）。 */
@@ -349,6 +358,18 @@ export class AudioMgr extends Component {
     /** 播放火弓发射音效。 */
     public playFireBowCastClip() {
         this.playEffectBurst(this.fireBowCastClip);
+    }
+    /** 播放 Boss 死亡冲锋开始音效。 */
+    public playBossDeathChargeCastClip() {
+        this.playEffectBurst(this.bossDeathChargeCastClip);
+    }
+    /** 播放 Boss 死亡处决触发音效。 */
+    public playBossDeathExecutionClip() {
+        this.playEffectBurst(this.bossDeathExecutionClip);
+    }
+    /** 播放玩家死亡收尾特效音效。 */
+    public playDefeatClip2() {
+        this.playEffectBurst(this.defeatClip2);
     }
     /** 播放启动页背景音乐开场片段。 */
     public playStartAudio() {

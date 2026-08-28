@@ -256,6 +256,7 @@ export class DeathCharge extends BaseEnemySkill {
         this.readCasterWorldPosition(this._scanStartWorldPosition);
         this.setChargeSuperArmor(true);
         this._isCharging = true;
+        app.audioMgr.playBossDeathChargeCastClip();
     }
 
     /** 推进冲锋阶段 */
