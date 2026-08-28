@@ -81,16 +81,15 @@ export class GameView extends BaseView {
     /** 新用户首次启动时直接进入地图 1 战斗 */
     private async startFirstGameBattle() {
         app.combatData.mapId = 1;
-        if (!this.tryConsumeCurrentMapPhysical()) {
-            await this.initHome(true);
-            return;
-        }
         app.battleSaveSystem.clearSave();
         await this.startNormalGame();
     }
 
     /** 尝试扣除当前关卡的入场体力 */
     private tryConsumeCurrentMapPhysical() {
+        if (app.userModel.isFirstMapClearFree(app.combatData.mapId)) {
+            return true;
+        }
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
         /** 当前地图配置 */
@@ -194,6 +193,9 @@ export class GameView extends BaseView {
         app.uiMgr.setLoadingGameWindowDescription('正在准备战斗资源...');
         try {
             await this.enterCurrentBattle();
+            if (shouldShowFirstGameHelp) {
+                app.userModel.completeFirstGameEntry();
+            }
             app.audioMgr.playBattleAudio();
             if (shouldShowFirstGameHelp) {
                 await this.preloadFirstGameOnboardingWindow();
@@ -415,9 +417,6 @@ export class GameView extends BaseView {
             return;
         }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
-        if (app.combatData.mapId === 1 && app.userModel.isFirstGameEntry) {
-            app.userModel.completeFirstGameEntry();
-        }
         if (app.combatData.mapId === 1 && !app.userModel.hasCompletedTutorial) {
             app.sdkMgr.trackTutorialFinish();
             app.userModel.completeTutorial();

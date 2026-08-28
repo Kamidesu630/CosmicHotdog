@@ -550,6 +550,11 @@ export class UserModel{
         this.saveToLocalCache();
     }
 
+    /** 第一关首通前是否免除入场体力 */
+    public isFirstMapClearFree(mapId: number) {
+        return mapId === 1 && !this._hasCompletedTutorial;
+    }
+
     /** 是否已经上报过新手教程开始 */
     public get hasReportedTutorialStart() {
         return this._hasReportedTutorialStart;

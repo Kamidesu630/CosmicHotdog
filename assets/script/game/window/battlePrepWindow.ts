@@ -244,13 +244,21 @@ export class BattlePrepWindow extends BaseWindow {
 
     /** 更新当前选中关卡的体力消耗文本 */
     private updatePhysicalCost() {
-        /** 地图配置表 */
-        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
-        /** 当前选中地图配置 */
-        const mapData = mapDataTable[String(this._selectedMapId)];
         /** 体力消耗文本组件 */
         const physicalCostLabel = this.views['physicalCost'].getComponent(Label);
-        physicalCostLabel.string = `-${mapData.physical}`;
+        physicalCostLabel.string = `-${this.getMapPhysicalCost(this._selectedMapId)}`;
+    }
+
+    /** 获取指定关卡本次需要消耗的体力 */
+    private getMapPhysicalCost(mapId: number) {
+        if (app.userModel.isFirstMapClearFree(mapId)) {
+            return 0;
+        }
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图配置 */
+        const mapData = mapDataTable[String(mapId)];
+        return mapData.physical;
     }
 
     /**返回界面*/
@@ -296,20 +304,18 @@ export class BattlePrepWindow extends BaseWindow {
             return;
         }
         if (!app.combatData.isBattleFlowActive) {
-            /** 地图配置表 */
-            const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
-            /** 当前选中地图配置 */
-            const mapData = mapDataTable[String(this._selectedMapId)];
             /** 本次进入关卡消耗的体力 */
-            const physicalCost = mapData.physical;
+            const physicalCost = this.getMapPhysicalCost(this._selectedMapId);
             if (!app.userModel.tryConsumePhysical(physicalCost)) {
                 app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
                 return;
             }
-            await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
-                itemId: PHYSICAL_ITEM_ID,
-                count: physicalCost,
-            }, app.uiMgr.topWindowNode);
+            if (physicalCost > 0) {
+                await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
+                    itemId: PHYSICAL_ITEM_ID,
+                    count: physicalCost,
+                }, app.uiMgr.topWindowNode);
+            }
             app.battleSaveSystem.clearSave();
             app.combatData.mapId = this._selectedMapId;
             app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
