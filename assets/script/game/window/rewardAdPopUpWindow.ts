@@ -74,15 +74,17 @@ export class RewardAdPopUpWindow extends BaseWindow {
 
         /** 当日已成功领取的分享奖励次数 */
         const shareRewardCount = this.getTodayShareRewardCount();
-        if (shareRewardCount >= this._dailyShareRewardLimit) {
-            return;
-        }
+        /** 本次分享是否可领取奖励 */
+        const canReceiveShareReward = shareRewardCount < this._dailyShareRewardLimit;
 
         this._isRewardProcessing = true;
         try {
             /** 分享是否成功 */
             const isShared = await app.sdkMgr.shareGame('一起来玩诡异入侵吧！');
             if (!isShared) {
+                return;
+            }
+            if (!canReceiveShareReward) {
                 return;
             }
             app.timeMgr.addTodayCount(this.getDailyShareRewardKey());
