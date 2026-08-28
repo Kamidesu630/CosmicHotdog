@@ -175,6 +175,23 @@ export class TaskSystem {
         return taskDisplayDataList;
     }
 
+    /** 是否存在可领取的任务奖励 */
+    public hasClaimableTaskReward() {
+        this.ensureReady();
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务进度 */
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            if (!taskProgressData.isFinished && taskProgressData.isClaimable) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 获取指定英雄的任务解锁条件 */
     public getHeroUnlockRequirement(heroId: number) {
         this.ensureReady();

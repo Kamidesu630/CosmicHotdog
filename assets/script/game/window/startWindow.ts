@@ -39,6 +39,7 @@ export class StartWindow extends BaseWindow {
         this.views['physical'] = null;
 
         this.views['task'] = null;
+        this.views['red'] = null;
         this.views['hero'] = null;
         this.views['stats'] = null;
         this.views['setting'] = null;
@@ -68,7 +69,9 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroHeadIcon, this);
+        app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshTaskRedPoint, this);
         this.updateGold();
+        this.refreshTaskRedPoint();
         this.views['physical'].addComponent(PhyscialUpdate).initUI();
         this.refreshStartButton();
         this.refreshHeroBigSpine();
@@ -226,6 +229,11 @@ export class StartWindow extends BaseWindow {
             this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
         }
         this._goldText.string = app.userModel.gold.toString();
+    }
+
+    /** 刷新任务可领取奖励红点 */
+    private refreshTaskRedPoint() {
+        this.views['red'].active = app.taskSystem.hasClaimableTaskReward();
     }
 
     /**开启商店属性窗口*/

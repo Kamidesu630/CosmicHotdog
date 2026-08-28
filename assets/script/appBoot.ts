@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, game, director, AssetManager, physics, PhysicsSystem, JsonAsset, instantiate, Camera, Vec3, Quat, math, resources, BufferAsset } from 'cc';
+import { _decorator, Component, Node, game, director, AssetManager, physics, PhysicsSystem, JsonAsset, instantiate, Camera, Vec3, Quat, math, resources, BufferAsset, AudioClip } from 'cc';
 import { JSB } from 'cc/env';
 import app from './app';
 import { BaseSceneBoot } from './framework/base/baseSceneBoot';
@@ -45,6 +45,9 @@ export class AppBoot extends BaseSceneBoot {
         this.schedule(this.onTimeTick, 1);
         app.audioMgr = this.node.getComponent(AudioMgr);
         app.audioMgr.initSettingControl();
+
+        /** 在启动 Loading 界面显示前预热通用音频，避免首次播放时解码卡顿。 */
+        await app.loadResMgr.preloadBundleDir<AudioClip>('common', 'audio', AudioClip);
 
         /** 等待 Loading 界面自主完成节点绑定，避免启动进度早于 UI 初始化 */
         await app.uiMgr.waitLoadingGameWindowReady();

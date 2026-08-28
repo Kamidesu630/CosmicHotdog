@@ -121,6 +121,20 @@ export class LoadResMgr extends BaseMgr {
         return this.loadAsset(url, type, bundleName);
     }
 
+    /** 预热指定分包目录下的全部同类型资源。 */
+    public async preloadBundleDir<T extends Asset>(bundleName: string, dir: string, type: typeof Asset): Promise<T[]> {
+        const bundle = await this.loadBundle(bundleName);
+        return new Promise<T[]>((resolve, reject) => {
+            bundle.loadDir(dir, type, (err, assets) => {
+                if (err) {
+                    reject(err);
+                    return;
+                }
+                resolve(assets as T[]);
+            });
+        });
+    }
+
     /** 加载 resources 资源 */
     public async loadResources<T extends Asset>(url: string, type?: typeof Asset): Promise<T> {
         return this.loadAsset<T>(url, type);
