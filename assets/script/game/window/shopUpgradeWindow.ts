@@ -1,4 +1,4 @@
-import { _decorator, Button, isValid, Label, Layout, Node, RichText, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, ScrollView, Size, Sprite, SpriteFrame, UITransform } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -11,6 +11,12 @@ const { ccclass } = _decorator;
 
 /** 金币物品编号 */
 const GOLD_ITEM_ID = 501;
+
+/** 未升级进度格颜色 */
+const PROGRESS_CELL_INACTIVE_COLOR = new Color(51, 51, 51, 255);
+
+/** 已升级进度格颜色 */
+const PROGRESS_CELL_ACTIVE_COLOR = new Color(26, 94, 102, 255);
 
 /** 属性商店项复用节点运行时数据 */
 interface ShopUpgradeItemRuntime {
@@ -28,6 +34,16 @@ interface ShopUpgradeItemRuntime {
     goldText: Label;
     /** 广告升级节点 */
     playAdNode: Node;
+    /** 升级进度条节点 */
+    progressBarNode: Node;
+    /** 升级进度条布局组件 */
+    progressBarLayout: Layout;
+    /** 升级进度格模板节点 */
+    progressCellTemplateNode: Node;
+    /** 已创建的升级进度格精灵列表 */
+    progressCellSpriteList: Sprite[];
+    /** 当前进度条格子数量 */
+    progressCellCount: number;
     /** 当前绑定的商品配置 */
     config: ShopUpgradeConfig;
     /** 图标资源唯一键 */
@@ -119,6 +135,9 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
     /** 缓存商品项节点与组件，并绑定一次购买事件 */
     private initializeShopUpgradeItemNode(itemNode: Node) {
         const purchaseButtonNode = itemNode.getChildByName('btn');
+        const progressBarNode = itemNode.getChildByName('bar');
+        const progressCellTemplateNode = progressBarNode.getChildByName('img');
+        progressCellTemplateNode.active = false;
         const shopUpgradeItemRuntime: ShopUpgradeItemRuntime = {
             iconSprite: itemNode.getChildByName('icon').getComponent(Sprite),
             descText: itemNode.getChildByName('txt_1').getComponent(RichText),
@@ -127,6 +146,11 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
             purchaseButton: purchaseButtonNode.getComponent(Button),
             goldText: purchaseButtonNode.getChildByName('img').getChildByName('txt_1').getComponent(Label),
             playAdNode: itemNode.getChildByName('playAd'),
+            progressBarNode: progressBarNode,
+            progressBarLayout: progressBarNode.getComponent(Layout),
+            progressCellTemplateNode: progressCellTemplateNode,
+            progressCellSpriteList: [],
+            progressCellCount: 0,
             config: null,
             iconKey: '',
             iconLoadVersion: 0,
@@ -155,6 +179,7 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
             displayLevelConfig.value,
         );
         shopUpgradeItemRuntime.levelText.string = this.buildLevelText(currentLevel);
+        this.refreshShopUpgradeProgressBar(shopUpgradeItemRuntime, config.levelConfigList.length, currentLevel);
         shopUpgradeItemRuntime.playAdNode.active = false;
         shopUpgradeItemRuntime.purchaseButtonNode.active = !isMaxLevel;
         if (!isMaxLevel) {
@@ -162,6 +187,42 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
             shopUpgradeItemRuntime.purchaseButton.interactable = true;
         }
         this.refreshShopUpgradeItemIcon(itemNode, shopUpgradeItemRuntime, config);
+    }
+
+    /** 刷新属性升级进度条格子 */
+    private refreshShopUpgradeProgressBar(shopUpgradeItemRuntime: ShopUpgradeItemRuntime, maxLevel: number, currentLevel: number) {
+        if (shopUpgradeItemRuntime.progressCellCount !== maxLevel) {
+            this.resizeShopUpgradeProgressCellList(shopUpgradeItemRuntime, maxLevel);
+        }
+        for (let i = 0; i < maxLevel; i++) {
+            const progressCellSprite = shopUpgradeItemRuntime.progressCellSpriteList[i];
+            progressCellSprite.color = i < currentLevel
+                ? PROGRESS_CELL_ACTIVE_COLOR
+                : PROGRESS_CELL_INACTIVE_COLOR;
+        }
+    }
+
+    /** 按词条最高等级调整进度格数量与宽度 */
+    private resizeShopUpgradeProgressCellList(shopUpgradeItemRuntime: ShopUpgradeItemRuntime, maxLevel: number) {
+        const progressCellSpriteList = shopUpgradeItemRuntime.progressCellSpriteList;
+        for (let i = progressCellSpriteList.length; i < maxLevel; i++) {
+            const progressCellNode = instantiate(shopUpgradeItemRuntime.progressCellTemplateNode);
+            progressCellNode.parent = shopUpgradeItemRuntime.progressBarNode;
+            progressCellNode.active = true;
+            progressCellSpriteList.push(progressCellNode.getComponent(Sprite));
+        }
+        for (let i = 0; i < progressCellSpriteList.length; i++) {
+            progressCellSpriteList[i].node.active = i < maxLevel;
+        }
+
+        const progressBarTransform = shopUpgradeItemRuntime.progressBarNode.getComponent(UITransform);
+        const progressCellTransform = shopUpgradeItemRuntime.progressCellTemplateNode.getComponent(UITransform);
+        shopUpgradeItemRuntime.progressBarLayout.cellSize = new Size(
+            progressBarTransform.width / maxLevel,
+            progressCellTransform.height,
+        );
+        shopUpgradeItemRuntime.progressBarLayout.updateLayout();
+        shopUpgradeItemRuntime.progressCellCount = maxLevel;
     }
 
     /** 异步刷新商品图标，仅在图标发生变化时加载 */
