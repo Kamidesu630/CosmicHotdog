@@ -32,6 +32,24 @@ export class SdkMgr {
     /** GM 无广告模式是否开启 */
     private _isGmNoAdMode: boolean = false;
 
+    /** 微信待验证分享结果回调 */
+    private _wechatShareResolve: ((isShared: boolean) => void) = null;
+
+    /** 微信待验证分享是否已进入后台 */
+    private _hasWechatShareHidden: boolean = false;
+
+    /** 微信分享进入后台的时间戳 */
+    private _wechatShareHideTimeMs: number = 0;
+
+    /** 微信分享最短后台停留时间（毫秒） */
+    private readonly _wechatShareMinBackgroundMs: number = 2000;
+
+    /** 微信分享结果等待超时（毫秒） */
+    private readonly _wechatShareResultTimeoutMs: number = 60000;
+
+    /** 微信分享结果等待计时器 */
+    private _wechatShareResultTimer: ReturnType<typeof setTimeout> = null;
+
     /** 初始化当前小游戏平台 SDK 并完成登录 */
     public init() {
         if (typeof tt !== 'undefined') {
@@ -40,6 +58,7 @@ export class SdkMgr {
         } else if (typeof wx !== 'undefined') {
             this._sdk = new wx.hgSdk();
             this._auditID = 'adunit-ac7fcba315934c37';
+            this.bindWechatShareLifecycle();
         }
 
         if (this._sdk) {
@@ -128,29 +147,88 @@ export class SdkMgr {
 
     /** 调用当前小游戏平台的分享能力 */
     public shareGame(title: string): Promise<boolean> {
+        if (typeof tt !== 'undefined') {
+            return this.shareDouyinGame(title);
+        }
+        if (typeof wx !== 'undefined') {
+            return this.shareWechatGame(title);
+        }
+        console.warn('[SdkMgr] 当前平台不支持分享能力');
+        return Promise.resolve(false);
+    }
+
+    /** 调用抖音小游戏分享并使用平台回调判定结果 */
+    private shareDouyinGame(title: string): Promise<boolean> {
         return new Promise((resolve) => {
-            /** 小游戏分享参数 */
-            const shareOptions: ShareAppMessageOptions = {
+            tt.shareAppMessage({
                 title,
                 success: () => {
                     resolve(true);
                 },
                 fail: (error) => {
-                    console.warn('[SdkMgr] 分享失败', error);
+                    console.warn('[SdkMgr] 抖音分享失败', error);
                     resolve(false);
                 },
-            };
-            if (typeof tt !== 'undefined') {
-                tt.shareAppMessage(shareOptions);
-                return;
-            }
-            if (typeof wx !== 'undefined') {
-                wx.shareAppMessage(shareOptions);
-                return;
-            }
-            console.warn('[SdkMgr] 当前平台不支持分享能力');
-            resolve(false);
+            });
         });
+    }
+
+    /** 调用微信小游戏分享并等待前后台切换结果 */
+    private shareWechatGame(title: string): Promise<boolean> {
+        if (this._wechatShareResolve !== null) {
+            return Promise.resolve(false);
+        }
+        return new Promise((resolve) => {
+            this._wechatShareResolve = resolve;
+            this._hasWechatShareHidden = false;
+            this._wechatShareHideTimeMs = 0;
+            this._wechatShareResultTimer = setTimeout(() => {
+                console.warn('[SdkMgr] 微信分享未收到有效前后台切换结果');
+                this.completeWechatShare(false);
+            }, this._wechatShareResultTimeoutMs);
+            try {
+                wx.shareAppMessage({ title });
+            }
+            catch (error) {
+                console.warn('[SdkMgr] 微信拉起分享失败', error);
+                this.completeWechatShare(false);
+            }
+        });
+    }
+
+    /** 绑定微信分享所需的前后台生命周期监听 */
+    private bindWechatShareLifecycle() {
+        wx.onHide(() => {
+            if (this._wechatShareResolve === null) {
+                return;
+            }
+            this._hasWechatShareHidden = true;
+            this._wechatShareHideTimeMs = Date.now();
+        });
+        wx.onShow(() => {
+            if (this._wechatShareResolve === null || !this._hasWechatShareHidden) {
+                return;
+            }
+            /** 微信分享后台停留时长 */
+            const backgroundDurationMs = Date.now() - this._wechatShareHideTimeMs;
+            this.completeWechatShare(backgroundDurationMs >= this._wechatShareMinBackgroundMs);
+        });
+    }
+
+    /** 完成当前微信分享会话并清理状态 */
+    private completeWechatShare(isShared: boolean) {
+        const resolve = this._wechatShareResolve;
+        if (resolve === null) {
+            return;
+        }
+        if (this._wechatShareResultTimer !== null) {
+            clearTimeout(this._wechatShareResultTimer);
+            this._wechatShareResultTimer = null;
+        }
+        this._wechatShareResolve = null;
+        this._hasWechatShareHidden = false;
+        this._wechatShareHideTimeMs = 0;
+        resolve(isShared);
     }
 
     /** 获取当前小游戏 SDK */

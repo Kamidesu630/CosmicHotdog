@@ -4,9 +4,9 @@ declare global {
         /** 分享标题 */
         title: string;
         /** 分享成功回调 */
-        success: () => void;
+        success?: () => void;
         /** 分享失败回调 */
-        fail: (error: unknown) => void;
+        fail?: (error: unknown) => void;
     }
 
     /** 小游戏 SDK 实例 */
@@ -68,6 +68,10 @@ declare global {
         vibrateLong(options: Record<string, never>): void;
         /** 发起小游戏分享 */
         shareAppMessage(options: ShareAppMessageOptions): void;
+        /** 监听小游戏进入后台 */
+        onHide(callback: () => void): void;
+        /** 监听小游戏回到前台 */
+        onShow(callback: () => void): void;
     }
 
     /** 抖音小游戏全局接口 */
