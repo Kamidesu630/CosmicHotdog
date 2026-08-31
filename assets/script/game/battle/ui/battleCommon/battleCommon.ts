@@ -82,6 +82,9 @@ export class BattleCommon extends BaseWindow {
     /** 场上怪物数量文本 */
     private _fieldEnemyNumLabel: Label = null;
 
+    /** 自动瞄准开关文本 */
+    private _autoAttackText: Label = null;
+
     constructor() {
         super();
         this.views['gold'] = null;
@@ -105,20 +108,18 @@ export class BattleCommon extends BaseWindow {
         this.views['dps'] = null;
         this.views['unitNum'] = null;
         this.views['helpBtn'] = null;
-        // 自动瞄准按钮方案暂不生效，保留节点注册逻辑便于后续对比。
-        // this.views['autoAttack'] = null;
         this.views['listArrow'] = null;
+        this.views['autoAttack_2'] = null;
     }
 
     public initUI(data?: unknown) {
         super.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
-        // 自动瞄准按钮方案暂不生效，施法模式统一由设置窗口控制。
-        // this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], this.views['autoAttack']);
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], null, this.bindClickEvent.bind(this));
         this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
         this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
+        this._autoAttackText = this.views['autoAttack_2'].getChildByName('img').getChildByName('txt').getComponent(Label);
         this._totalBattleWaveCount = this.readTotalBattleWaveCount();
         this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
         this.views['unitNum'].active = false;
@@ -186,9 +187,12 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         app.notification.on(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
+        app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.refreshAutoAttackText, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
+        this.bindClickEvent(this.views['autoAttack_2'], this.toggleAutoAttack, true);
+        this.refreshAutoAttackText();
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.refreshHeroBattleUI();
@@ -211,6 +215,16 @@ export class BattleCommon extends BaseWindow {
         this._isStatusIconExpanded = this.views['listBtn'].position.y > 0;
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
+    }
+
+    /** 切换自动瞄准施法模式 */
+    private toggleAutoAttack() {
+        app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
+    }
+
+    /** 刷新自动瞄准开关文本 */
+    private refreshAutoAttackText() {
+        this._autoAttackText.string = app.userModel.isCastModeAuto ? '自动瞄准（开）' : '自动瞄准（关）';
     }
 
     /** 初始化占领进度条脚本 */
