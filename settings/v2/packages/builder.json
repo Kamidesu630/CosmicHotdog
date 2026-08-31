@@ -79,7 +79,7 @@
   "splash-setting": {
     "logo": {
       "image": "project://settings/img_loading_logo.png",
-      "type": "none"
+      "type": "custom"
     },
     "totalTime": 500
   }
