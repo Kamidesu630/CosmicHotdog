@@ -72,6 +72,22 @@ declare global {
         onHide(callback: () => void): void;
         /** 监听小游戏回到前台 */
         onShow(callback: () => void): void;
+        /** 请求微信隐私授权 */
+        requirePrivacyAuthorize(options: {
+            success: () => void;
+            fail: (error: unknown) => void;
+        }): void;
+        /** 获取玩家昵称和头像 */
+        getUserProfile(options: {
+            desc: string;
+            success: (result: {
+                userInfo: {
+                    nickName: string;
+                    avatarUrl: string;
+                };
+            }) => void;
+            fail: (error: unknown) => void;
+        }): void;
     }
 
     /** 抖音小游戏全局接口 */

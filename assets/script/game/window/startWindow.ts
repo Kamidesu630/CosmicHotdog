@@ -20,6 +20,8 @@ export class StartWindow extends BaseWindow {
 
     /** 独立窗口是否正在创建 */
     private _isIndependentWindowOpening: boolean = false;
+    /** 微信排行榜资料授权是否正在处理 */
+    private _isRankProfileAuthorizing: boolean = false;
 
     /** 开始按钮是否正在处理 */
     private _isStartButtonOpening: boolean = false;
@@ -103,8 +105,18 @@ export class StartWindow extends BaseWindow {
         });
     }
     /**开启排行榜窗口*/
-    public openRankWindow() {
-        this.openIndependentWindow(AppEventType.GAME_RANK_WINDOW);
+    public async openRankWindow() {
+        if (this._isRankProfileAuthorizing) {
+            return;
+        }
+        this._isRankProfileAuthorizing = true;
+        try {
+            await app.iaaMgr.authorizeWechatProfile();
+            await this.openIndependentWindow(AppEventType.GAME_RANK_WINDOW);
+        }
+        finally {
+            this._isRankProfileAuthorizing = false;
+        }
     }
 
     /** 加载当前展示角色的大立绘 */

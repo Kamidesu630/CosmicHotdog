@@ -37,6 +37,14 @@ export interface IaaLevelLogData {
     timeUsed: number;
 }
 
+/** 玩家公开资料 */
+interface IaaUserProfile {
+    /** 玩家昵称 */
+    nickname: string;
+    /** 玩家头像地址 */
+    profile: string;
+}
+
 /** IAA 排行条目 */
 export interface IaaRankItem {
     /** 后台账号编号 */
@@ -98,6 +106,8 @@ export class IaaMgr {
     private _pendingLevelLogList: IaaLevelLogData[] = [];
     /** 当前连接周期是否已记录异常 */
     private _hasLoggedLogWebSocketError: boolean = false;
+    /** 已授权的玩家公开资料 */
+    private _userProfile: IaaUserProfile = null;
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
     public async loadTotalRank(): Promise<IaaTotalRankData | null> {
@@ -128,6 +138,29 @@ export class IaaMgr {
         this.flushPendingLevelLogs();
     }
 
+    /** 在微信用户手势中请求公开资料授权 */
+    public async authorizeWechatProfile(): Promise<IaaUserProfile | null> {
+        if (typeof wx === 'undefined') {
+            return null;
+        }
+        if (this._userProfile !== null) {
+            return this._userProfile;
+        }
+        try {
+            await this.requestWechatPrivacyAuthorization();
+            const profile = await this.requestWechatUserProfile();
+            this._userProfile = profile;
+            if (this._session !== null) {
+                this.reportUserProfile(profile).catch((error) => {
+                    console.warn('[IaaMgr] 玩家资料上报失败', error);
+                });
+            }
+            return profile;
+        } catch {
+            return null;
+        }
+    }
+
     /** 确保已取得有效登录会话 */
     private async ensureLogin(): Promise<IaaSession | null> {
         if (this._session !== null) {
@@ -150,16 +183,26 @@ export class IaaMgr {
             return null;
         }
         const loginResult = await this.requestPlatformLoginCode(platformInfo.platform);
-        const response = await this.post<IaaSession>('/client/login', {
+        const loginData: Record<string, string | number> = {
             game_id: IAA_GAME_ID,
             type: IAA_LOGIN_TYPE,
             code: loginResult.code,
-        });
+        };
+        if (this._userProfile !== null) {
+            loginData.nickname = this._userProfile.nickname;
+            loginData.profile = this._userProfile.profile;
+        }
+        const response = await this.post<IaaSession>('/client/login', loginData);
         if (response.code !== 0) {
             throw new Error(`[IaaMgr] 登录失败: code=${response.code}, message=${response.message}`);
         }
         const session = this.parseSession(response.data);
         this._session = session;
+        if (this._userProfile !== null) {
+            this.reportUserProfile(this._userProfile).catch((error) => {
+                console.warn('[IaaMgr] 玩家资料上报失败', error);
+            });
+        }
         return session;
     }
 
@@ -182,6 +225,50 @@ export class IaaMgr {
                 fail: (error) => reject(new Error(`[IaaMgr] 第三方静默登录失败: ${String(error)}`)),
             });
         });
+    }
+
+    /** 请求微信隐私授权 */
+    private requestWechatPrivacyAuthorization(): Promise<void> {
+        return new Promise((resolve, reject) => {
+            wx.requirePrivacyAuthorize({
+                success: resolve,
+                fail: reject,
+            });
+        });
+    }
+
+    /** 请求微信昵称和头像 */
+    private requestWechatUserProfile(): Promise<IaaUserProfile> {
+        return new Promise((resolve, reject) => {
+            wx.getUserProfile({
+                desc: '用于展示排行榜玩家信息',
+                success: (result) => {
+                    resolve({
+                        nickname: result.userInfo.nickName,
+                        profile: result.userInfo.avatarUrl,
+                    });
+                },
+                fail: reject,
+            });
+        });
+    }
+
+    /** 将玩家昵称和头像同步到 IAA 服务端 */
+    private async reportUserProfile(profile: IaaUserProfile) {
+        const session = this._session;
+        if (session === null) {
+            throw new Error('[IaaMgr] 玩家资料上报时登录会话不存在');
+        }
+        const response = await this.post<unknown>('/client/reportUser', {
+            uid: session.uid,
+            token: session.token,
+            game_id: session.gameId,
+            nickname: profile.nickname,
+            profile: profile.profile,
+        });
+        if (response.code !== 0) {
+            throw new Error(`[IaaMgr] 玩家资料上报失败: code=${response.code}, message=${response.message}`);
+        }
     }
 
     /** 确保日志 WebSocket 已连接 */
