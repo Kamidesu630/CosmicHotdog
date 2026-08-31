@@ -6,6 +6,8 @@ const IAA_GAME_ID = 4;
 const IAA_LOGIN_TYPE = 'lingtao168';
 /** IAA 请求超时时间（毫秒） */
 const IAA_REQUEST_TIMEOUT = 10000;
+/** IAA 日志连接重试间隔（毫秒） */
+const IAA_WEBSOCKET_RECONNECT_INTERVAL = 3000;
 
 /** IAA 登录会话 */
 interface IaaSession {
@@ -15,6 +17,24 @@ interface IaaSession {
     token: string;
     /** 后台游戏编号 */
     gameId: number;
+    /** 日志 WebSocket 地址 */
+    websocket: string;
+}
+
+/** 关卡日志数据 */
+export interface IaaLevelLogData {
+    /** 关卡唯一编号 */
+    levelId: string;
+    /** 关卡编号 */
+    level: number;
+    /** 关卡进度百分比 */
+    levelProgress: number;
+    /** 关卡排序值 */
+    levelRank: number;
+    /** 是否通关 */
+    isPass: boolean;
+    /** 关卡耗时秒数 */
+    timeUsed: number;
 }
 
 /** IAA 排行条目 */
@@ -70,6 +90,14 @@ export class IaaMgr {
     private _session: IaaSession = null;
     /** 进行中的登录请求 */
     private _loginPromise: Promise<IaaSession | null> = null;
+    /** IAA 日志 WebSocket 连接 */
+    private _logWebSocket: WebSocket = null;
+    /** IAA 日志重连计时器 */
+    private _logReconnectTimer: ReturnType<typeof setTimeout> = null;
+    /** 等待发送的关卡日志 */
+    private _pendingLevelLogList: IaaLevelLogData[] = [];
+    /** 当前连接周期是否已记录异常 */
+    private _hasLoggedLogWebSocketError: boolean = false;
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
     public async loadTotalRank(): Promise<IaaTotalRankData | null> {
@@ -87,6 +115,17 @@ export class IaaMgr {
             throw new Error(`[IaaMgr] 总榜请求失败: code=${response.code}, message=${response.message}`);
         }
         return this.parseTotalRankData(response.data);
+    }
+
+    /** 上报关卡结束日志 */
+    public async reportLevelLog(data: IaaLevelLogData) {
+        const session = await this.ensureLogin();
+        if (session === null) {
+            return;
+        }
+        this._pendingLevelLogList.push(data);
+        this.ensureLogWebSocket(session);
+        this.flushPendingLevelLogs();
     }
 
     /** 确保已取得有效登录会话 */
@@ -145,6 +184,94 @@ export class IaaMgr {
         });
     }
 
+    /** 确保日志 WebSocket 已连接 */
+    private ensureLogWebSocket(session: IaaSession) {
+        if (this._logWebSocket !== null) {
+            const readyState = this._logWebSocket.readyState;
+            if (readyState === WebSocket.OPEN || readyState === WebSocket.CONNECTING) {
+                return;
+            }
+        }
+        if (this._logReconnectTimer !== null) {
+            clearTimeout(this._logReconnectTimer);
+            this._logReconnectTimer = null;
+        }
+        const query = `game_id=${session.gameId}&uid=${session.uid}&token=${encodeURIComponent(session.token)}`;
+        const separator = session.websocket.indexOf('?') >= 0 ? '&' : '?';
+        const socket = new WebSocket(`${session.websocket}${separator}${query}`);
+        this._logWebSocket = socket;
+        socket.onopen = () => {
+            if (socket !== this._logWebSocket) {
+                return;
+            }
+            this._hasLoggedLogWebSocketError = false;
+            this.flushPendingLevelLogs();
+        };
+        socket.onmessage = (event) => {
+            if (socket !== this._logWebSocket || typeof event.data !== 'string') {
+                return;
+            }
+            try {
+                const message = JSON.parse(event.data) as Record<string, unknown>;
+                if (message.type === 'ping') {
+                    socket.send(JSON.stringify({ type: 'ping' }));
+                }
+            } catch (error) {
+                console.warn('[IaaMgr] 日志 WebSocket 消息格式非法', error);
+            }
+        };
+        socket.onerror = () => {
+            if (socket === this._logWebSocket && !this._hasLoggedLogWebSocketError) {
+                this._hasLoggedLogWebSocketError = true;
+                console.warn('[IaaMgr] 日志 WebSocket 连接异常，等待重连');
+            }
+        };
+        socket.onclose = () => {
+            if (socket !== this._logWebSocket) {
+                return;
+            }
+            this._logWebSocket = null;
+            this.scheduleLogReconnect(session);
+        };
+    }
+
+    /** 安排日志 WebSocket 重连 */
+    private scheduleLogReconnect(session: IaaSession) {
+        if (this._pendingLevelLogList.length === 0 || this._logReconnectTimer !== null) {
+            return;
+        }
+        this._logReconnectTimer = setTimeout(() => {
+            this._logReconnectTimer = null;
+            this.ensureLogWebSocket(session);
+        }, IAA_WEBSOCKET_RECONNECT_INTERVAL);
+    }
+
+    /** 发送已缓存的关卡日志 */
+    private flushPendingLevelLogs() {
+        if (this._logWebSocket === null || this._logWebSocket.readyState !== WebSocket.OPEN) {
+            return;
+        }
+        while (this._pendingLevelLogList.length > 0) {
+            const levelLog = this._pendingLevelLogList[0];
+            this._logWebSocket.send(JSON.stringify({
+                type: 'log',
+                data: {
+                    name: 'log_level',
+                    time: Math.floor(Date.now() / 1000),
+                    log: {
+                        level_id: levelLog.levelId,
+                        level: levelLog.level,
+                        level_progress: levelLog.levelProgress,
+                        level_rank: levelLog.levelRank,
+                        is_pass: levelLog.isPass ? 1 : 0,
+                        time_used: levelLog.timeUsed,
+                    },
+                },
+            }));
+            this._pendingLevelLogList.shift();
+        }
+    }
+
     /** 发送 IAA 标准 POST 请求 */
     private post<T>(path: string, data: Record<string, string | number>): Promise<IaaResponse<T>> {
         return new Promise((resolve, reject) => {
@@ -180,8 +307,13 @@ export class IaaMgr {
             throw new Error('[IaaMgr] 登录响应数据非法');
         }
         const sessionData = data as Record<string, unknown>;
-        if (typeof sessionData.uid !== 'number' || typeof sessionData.token !== 'string' || typeof sessionData.game_id !== 'number') {
-            throw new Error('[IaaMgr] 登录响应缺少 uid、token 或 game_id');
+        if (
+            typeof sessionData.uid !== 'number'
+            || typeof sessionData.token !== 'string'
+            || typeof sessionData.game_id !== 'number'
+            || typeof sessionData.websocket !== 'string'
+        ) {
+            throw new Error('[IaaMgr] 登录响应缺少 uid、token、game_id 或 websocket');
         }
         if (sessionData.game_id !== IAA_GAME_ID) {
             throw new Error(`[IaaMgr] 登录响应游戏编号不匹配: game_id=${sessionData.game_id}`);
@@ -190,6 +322,7 @@ export class IaaMgr {
             uid: sessionData.uid,
             token: sessionData.token,
             gameId: sessionData.game_id,
+            websocket: sessionData.websocket,
         };
     }
 

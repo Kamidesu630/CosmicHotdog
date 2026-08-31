@@ -390,6 +390,7 @@ export class GameView extends BaseView {
     /** 统一处理失败结算界面 */
     private onGameOver() {
         app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        this.reportLevelLog(false);
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playDefeatClip();
@@ -438,6 +439,7 @@ export class GameView extends BaseView {
             return;
         }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        this.reportLevelLog(true);
         if (app.combatData.mapId === 1 && !app.userModel.hasCompletedTutorial) {
             app.sdkMgr.trackTutorialFinish();
             app.userModel.completeTutorial();
@@ -458,6 +460,22 @@ export class GameView extends BaseView {
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 上报当前关卡结算日志，不阻塞本地结算流程 */
+    private reportLevelLog(isPass: boolean) {
+        /** 当前关卡编号 */
+        const level = app.combatData.mapId;
+        app.iaaMgr.reportLevelLog({
+            levelId: String(level),
+            level: level,
+            levelProgress: isPass ? 100 : 0,
+            levelRank: level,
+            isPass: isPass,
+            timeUsed: Math.floor(app.commonModel.battleElapsedSecond),
+        }).catch((error) => {
+            console.warn(`[GameView] 关卡日志上报失败: level=${level}, isPass=${isPass}`, error);
+        });
     }
 
     /** 发放当前关卡的额外物品奖励 */
