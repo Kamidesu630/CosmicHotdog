@@ -58,6 +58,24 @@ declare global {
         }): void;
         /** 发起小游戏分享 */
         shareAppMessage(options: ShareAppMessageOptions): void;
+        /** 打开原生排行榜 */
+        getImRankList(options: {
+            rankType: 'all';
+            rankTitle: string;
+            dataType: 0;
+            relationType: 'default';
+            suffix: string;
+        }): void;
+        /** 写入原生排行榜数据 */
+        setImRankData(options: {
+            rankType: 'all';
+            rankTitle: string;
+            dataType: 0;
+            value: string;
+            priority: number;
+            extra: string;
+            suffix: string;
+        }): void;
     }
 
     /** 微信小游戏接口 */

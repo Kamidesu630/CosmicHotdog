@@ -27,6 +27,7 @@ import { BattleSaveSystem } from './game/globalSystem/battleSaveSystem';
 import { SdkMgr } from './framework/manager/sdkMgr';
 import { TimeMgr } from './framework/manager/timeMgr';
 import { IaaMgr } from './framework/manager/iaaMgr';
+import { DouyinRankMgr } from './framework/manager/douyinRankMgr';
 
 /** 运行时配置初始化进度回调 */
 export type RuntimeDataLoadProgressHandler = (description: string) => void;
@@ -100,6 +101,8 @@ class App{
     private _sdkMgr!: SdkMgr;
     /** IAA 服务端接口管理器 */
     private _iaaMgr!: IaaMgr;
+    /** 抖音原生排行榜管理器 */
+    private _douyinRankMgr!: DouyinRankMgr;
 
     /**
      * 在用户同意协议前的初始化
@@ -147,6 +150,7 @@ class App{
         this._sdkMgr = new SdkMgr();
         this._sdkMgr.init();
         this._iaaMgr = new IaaMgr();
+        this._douyinRankMgr = new DouyinRankMgr();
 
         this._globalFunc = new GlobalFunc();
 
@@ -238,6 +242,11 @@ class App{
     /** 获取 IAA 服务端接口管理器 */
     public get iaaMgr(): IaaMgr {
         return this._iaaMgr;
+    }
+
+    /** 获取抖音原生排行榜管理器 */
+    public get douyinRankMgr(): DouyinRankMgr {
+        return this._douyinRankMgr;
     }
 
     /**

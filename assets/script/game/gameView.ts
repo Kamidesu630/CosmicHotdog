@@ -439,6 +439,9 @@ export class GameView extends BaseView {
             return;
         }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        if (typeof tt !== 'undefined') {
+            app.douyinRankMgr.reportTotalRank(app.combatData.mapId);
+        }
         this.reportLevelLog(true);
         if (app.combatData.mapId === 1 && !app.userModel.hasCompletedTutorial) {
             app.sdkMgr.trackTutorialFinish();

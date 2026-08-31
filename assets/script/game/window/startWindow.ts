@@ -106,6 +106,10 @@ export class StartWindow extends BaseWindow {
     }
     /**开启排行榜窗口*/
     public async openRankWindow() {
+        if (typeof tt !== 'undefined') {
+            app.douyinRankMgr.openTotalRank();
+            return;
+        }
         if (this._isRankProfileAuthorizing) {
             return;
         }
