@@ -111,10 +111,13 @@ export class StartWindow extends BaseWindow {
         }
         this._isRankProfileAuthorizing = true;
         try {
-            await app.iaaMgr.authorizeWechatProfile();
+            try {
+                await app.iaaMgr.authorizeWechatProfile();
+            } catch (error) {
+                console.warn('[StartWindow] 玩家资料授权或同步失败', error);
+            }
             await this.openIndependentWindow(AppEventType.GAME_RANK_WINDOW);
-        }
-        finally {
+        } finally {
             this._isRankProfileAuthorizing = false;
         }
     }

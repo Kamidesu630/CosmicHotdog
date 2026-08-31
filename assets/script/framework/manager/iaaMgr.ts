@@ -108,6 +108,8 @@ export class IaaMgr {
     private _hasLoggedLogWebSocketError: boolean = false;
     /** 已授权的玩家公开资料 */
     private _userProfile: IaaUserProfile = null;
+    /** 已授权资料是否已同步到服务端 */
+    private _hasReportedUserProfile: boolean = false;
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
     public async loadTotalRank(): Promise<IaaTotalRankData | null> {
@@ -144,21 +146,31 @@ export class IaaMgr {
             return null;
         }
         if (this._userProfile !== null) {
+            if (!this._hasReportedUserProfile) {
+                await this.syncAuthorizedUserProfile(this._userProfile);
+            }
             return this._userProfile;
         }
+        let profile: IaaUserProfile;
         try {
             await this.requestWechatPrivacyAuthorization();
-            const profile = await this.requestWechatUserProfile();
-            this._userProfile = profile;
-            if (this._session !== null) {
-                this.reportUserProfile(profile).catch((error) => {
-                    console.warn('[IaaMgr] 玩家资料上报失败', error);
-                });
-            }
-            return profile;
+            profile = await this.requestWechatUserProfile();
         } catch {
             return null;
         }
+        this._userProfile = profile;
+        await this.syncAuthorizedUserProfile(profile);
+        return profile;
+    }
+
+    /** 等待登录完成并同步已授权资料 */
+    private async syncAuthorizedUserProfile(profile: IaaUserProfile) {
+        const session = await this.ensureLogin();
+        if (session === null) {
+            return;
+        }
+        await this.reportUserProfile(profile);
+        this._hasReportedUserProfile = true;
     }
 
     /** 确保已取得有效登录会话 */
@@ -198,11 +210,6 @@ export class IaaMgr {
         }
         const session = this.parseSession(response.data);
         this._session = session;
-        if (this._userProfile !== null) {
-            this.reportUserProfile(this._userProfile).catch((error) => {
-                console.warn('[IaaMgr] 玩家资料上报失败', error);
-            });
-        }
         return session;
     }
 
