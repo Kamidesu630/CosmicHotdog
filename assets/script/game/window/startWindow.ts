@@ -45,6 +45,7 @@ export class StartWindow extends BaseWindow {
         this.views['setting'] = null;
         this.views['task'] = null;
         this.views['gift'] = null;
+        this.views['rank'] = null;
         this.views['main'] = null;
 
         this.views['headIcon'] = null;
@@ -62,6 +63,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
+        this.bindClickEvent(this.views['rank'], this.openRankWindow,true);
         this.initGiftButtonState();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
@@ -99,6 +101,10 @@ export class StartWindow extends BaseWindow {
         app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, {
             rewardType: RewardAdType.GOLD,
         });
+    }
+    /**开启排行榜窗口*/
+    public openRankWindow() {
+        this.openIndependentWindow(AppEventType.GAME_RANK_WINDOW);
     }
 
     /** 加载当前展示角色的大立绘 */
