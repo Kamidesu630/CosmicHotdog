@@ -197,11 +197,10 @@ export class IaaMgr {
             type: IAA_LOGIN_TYPE,
             code: loginResult.code,
         };
-        // 暂时关闭登录时附带的玩家昵称和头像上报。
-        // if (this._userProfile !== null) {
-        //     loginData.nickname = this._userProfile.nickname;
-        //     loginData.profile = this._userProfile.profile;
-        // }
+        if (this._userProfile !== null) {
+            loginData.nickname = this._userProfile.nickname;
+            loginData.profile = this._userProfile.profile;
+        }
         const response = await this.post<IaaSession>('/client/login', loginData);
         if (response.code !== 0) {
             throw new Error(`[IaaMgr] 登录失败: code=${response.code}, message=${response.message}`);
