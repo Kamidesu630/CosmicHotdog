@@ -50,13 +50,6 @@ export interface RankItemData {
     value: number;
 }
 
-/** 排行榜窗口初始化数据 */
-export interface RankWindowData {
-    /** 榜单数据 */
-    rankList: RankItemData[];
-    /** 当前玩家数据 */
-    selfItem: RankItemData;
-}
 
 /** 排行榜窗口 */
 @ccclass('RankWindow')
@@ -79,7 +72,7 @@ export class RankWindow extends BaseWindow {
         this.views['view'] = null;
     }
 
-    public initUI(data?: RankWindowData) {
+    public initUI(data?: any) {
         super.initUI(data);
         this.addListener();
         this.loadRankView(data);
@@ -91,12 +84,12 @@ export class RankWindow extends BaseWindow {
     }
 
     /** 外部刷新榜单展示 */
-    public updateRankList(data: RankWindowData) {
+    public updateRankList(data: any) {
         this.loadRankView(data);
     }
 
     /** 加载榜单展示资源并刷新界面 */
-    private async loadRankView(data?: RankWindowData) {
+    private async loadRankView(data?: any) {
         await this.loadTopRankIcons();
         if (data === undefined) {
             this.renderRankList([], this.getDefaultSelfItem());
