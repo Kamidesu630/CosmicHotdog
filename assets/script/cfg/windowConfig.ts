@@ -274,7 +274,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/rankWindow",
             bundleName:"rankWindow",
             script:RankWindow,
-            isPopUpAnim:true,
+            isBottomAnimation:true,
         })
     }
 }
