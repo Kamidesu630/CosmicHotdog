@@ -390,7 +390,8 @@ export class GameView extends BaseView {
     /** 统一处理失败结算界面 */
     private onGameOver() {
         app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
-        this.reportLevelLog(false);
+        // 暂时关闭失败关卡日志上报入口。
+        // this.reportLevelLog(false);
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playDefeatClip();
@@ -440,9 +441,11 @@ export class GameView extends BaseView {
         }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         if (typeof tt !== 'undefined') {
-            app.douyinRankMgr.reportTotalRank(app.combatData.mapId);
+            // 暂时关闭抖音原生排行榜上报入口。
+            // app.douyinRankMgr.reportTotalRank(app.combatData.mapId);
         }
-        this.reportLevelLog(true);
+        // 暂时关闭通关关卡日志上报入口。
+        // this.reportLevelLog(true);
         if (app.combatData.mapId === 1 && !app.userModel.hasCompletedTutorial) {
             app.sdkMgr.trackTutorialFinish();
             app.userModel.completeTutorial();

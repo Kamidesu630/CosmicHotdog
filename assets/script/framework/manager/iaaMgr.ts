@@ -146,9 +146,6 @@ export class IaaMgr {
             return null;
         }
         if (this._userProfile !== null) {
-            if (!this._hasReportedUserProfile) {
-                await this.syncAuthorizedUserProfile(this._userProfile);
-            }
             return this._userProfile;
         }
         let profile: IaaUserProfile;
@@ -159,7 +156,8 @@ export class IaaMgr {
             return null;
         }
         this._userProfile = profile;
-        await this.syncAuthorizedUserProfile(profile);
+        // 暂时关闭玩家昵称和头像上报入口。
+        // await this.syncAuthorizedUserProfile(profile);
         return profile;
     }
 
@@ -200,10 +198,11 @@ export class IaaMgr {
             type: IAA_LOGIN_TYPE,
             code: loginResult.code,
         };
-        if (this._userProfile !== null) {
-            loginData.nickname = this._userProfile.nickname;
-            loginData.profile = this._userProfile.profile;
-        }
+        // 暂时关闭登录时附带的玩家昵称和头像上报。
+        // if (this._userProfile !== null) {
+        //     loginData.nickname = this._userProfile.nickname;
+        //     loginData.profile = this._userProfile.profile;
+        // }
         const response = await this.post<IaaSession>('/client/login', loginData);
         if (response.code !== 0) {
             throw new Error(`[IaaMgr] 登录失败: code=${response.code}, message=${response.message}`);
