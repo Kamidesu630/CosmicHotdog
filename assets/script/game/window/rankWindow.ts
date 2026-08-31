@@ -2,6 +2,7 @@ import { _decorator, assetManager, ImageAsset, isValid, Label, Node, ScrollView,
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
+import { IaaRankItem } from '../../framework/manager/iaaMgr';
 
 const { ccclass } = _decorator;
 
@@ -48,6 +49,8 @@ export interface RankItemData {
     profile: string;
     /** 排行数值 */
     value: number;
+    /** 服务端排名，未登录时为 0 */
+    rank: number;
 }
 
 
@@ -62,6 +65,8 @@ export class RankWindow extends BaseWindow {
     private _rankVirtualList: VerticalVirtualList<RankItemData> = null;
     /** 当前玩家头像异步加载序号 */
     private _playerAvatarLoadVersion: number = 0;
+    /** 当前榜单请求序号 */
+    private _rankRequestVersion: number = 0;
 
     constructor() {
         super();
@@ -74,13 +79,13 @@ export class RankWindow extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI(data);
-        this.addListener();
-        this.loadRankView(data);
+        this.addListener(data);
     }
 
-    private addListener() {
+    private addListener(data?: any) {
         this.bindClickEvent(this.views['close'], this.closeSelf, true, 'close');
         this.initializeRankVirtualList();
+        this.loadRankView(data);
     }
 
     /** 外部刷新榜单展示 */
@@ -90,12 +95,35 @@ export class RankWindow extends BaseWindow {
 
     /** 加载榜单展示资源并刷新界面 */
     private async loadRankView(data?: any) {
+        const requestVersion = this._rankRequestVersion + 1;
+        this._rankRequestVersion = requestVersion;
         await this.loadTopRankIcons();
-        if (data === undefined) {
-            this.renderRankList([], this.getDefaultSelfItem());
+        if (requestVersion !== this._rankRequestVersion) {
             return;
         }
-        this.renderRankList(data.rankList, data.selfItem);
+        if (data !== undefined) {
+            this.renderRankList(data.rankList, data.selfItem);
+            return;
+        }
+        try {
+            const totalRankData = await app.iaaMgr.loadTotalRank();
+            if (requestVersion !== this._rankRequestVersion) {
+                return;
+            }
+            if (totalRankData === null) {
+                this.renderRankList([], this.getDefaultSelfItem());
+                return;
+            }
+            this.renderRankList(
+                totalRankData.list.map((item) => this.convertIaaRankItem(item)),
+                this.convertIaaRankItem(totalRankData.user),
+            );
+        } catch (error) {
+            console.warn('[RankWindow] 总榜加载失败', error);
+            if (requestVersion === this._rankRequestVersion) {
+                this.renderRankList([], this.getDefaultSelfItem());
+            }
+        }
     }
 
     /** 构建默认当前玩家数据 */
@@ -105,6 +133,18 @@ export class RankWindow extends BaseWindow {
             nickname: '游客',
             profile: '',
             value: app.userModel.level,
+            rank: 0,
+        };
+    }
+
+    /** 将 IAA 排行数据转换为窗口展示数据 */
+    private convertIaaRankItem(item: IaaRankItem): RankItemData {
+        return {
+            uid: String(item.uid),
+            nickname: item.nickname,
+            profile: item.profile,
+            value: item.value,
+            rank: item.rank,
         };
     }
 
@@ -123,37 +163,20 @@ export class RankWindow extends BaseWindow {
         }
     }
 
-    /** 排序、合并当前玩家并刷新全部榜单 */
+    /** 使用服务端排名刷新全部榜单 */
     private renderRankList(sourceRankList: RankItemData[], selfItem: RankItemData) {
-        const rankList = sourceRankList.slice();
-        let hasSelfItem = false;
-        for (let i = 0; i < rankList.length; i++) {
-            if (rankList[i].uid !== selfItem.uid) {
-                continue;
-            }
-            rankList[i] = selfItem;
-            hasSelfItem = true;
-            break;
-        }
-        if (!hasSelfItem) {
-            rankList.push(selfItem);
-        }
-        rankList.sort((leftItem, rightItem) => rightItem.value - leftItem.value);
-        const selfRankIndex = rankList.indexOf(selfItem);
-        if (rankList.length > RANK_MAX_COUNT) {
-            rankList.length = RANK_MAX_COUNT;
-        }
-        this.renderPlayer(selfItem, selfRankIndex);
+        const rankList = sourceRankList.slice(0, RANK_MAX_COUNT);
+        this.renderPlayer(selfItem);
         this.views['scrollview'].getComponent(ScrollView).scrollToTop(0);
         this._rankVirtualList.setDataList(rankList);
     }
 
     /** 渲染当前玩家信息 */
-    private renderPlayer(selfItem: RankItemData, rankIndex: number) {
+    private renderPlayer(selfItem: RankItemData) {
         const playerNode = this.views['player'];
         playerNode.getChildByName('nameTxt').getComponent(Label).string = selfItem.nickname;
         playerNode.getChildByName('valueTxt').getComponent(Label).string = String(selfItem.value);
-        this.updateRankVisual(playerNode, rankIndex);
+        this.updateRankVisual(playerNode, selfItem.rank);
         const avatarSprite = playerNode.getChildByName('headshot').getChildByName('head').getComponent(Sprite);
         this._playerAvatarLoadVersion++;
         this.loadAvatar(avatarSprite, selfItem.profile, this._playerAvatarLoadVersion);
@@ -200,35 +223,38 @@ export class RankWindow extends BaseWindow {
     }
 
     /** 将排行数据渲染到复用节点 */
-    private renderRankItem(rankNode: Node, rankItemData: RankItemData, dataIndex: number) {
+    private renderRankItem(rankNode: Node, rankItemData: RankItemData) {
         const rankItemRuntime = this._rankItemRuntimeMap.get(rankNode);
         if (rankItemRuntime === undefined) {
-            throw new Error(`[RankWindow] 未找到排行项运行时数据: index=${dataIndex}`);
+            throw new Error('[RankWindow] 未找到排行项运行时数据');
         }
         rankItemRuntime.nameLabel.string = rankItemData.nickname;
         rankItemRuntime.valueLabel.string = String(rankItemData.value);
-        this.updateRankItemVisual(rankItemRuntime, dataIndex);
+        this.updateRankItemVisual(rankItemRuntime, rankItemData.rank);
         this.loadRankItemAvatar(rankItemRuntime, rankItemData.profile);
     }
 
     /** 更新名次图标和数字 */
-    private updateRankVisual(rankNode: Node, rankIndex: number) {
+    private updateRankVisual(rankNode: Node, rank: number) {
         const iconNode = rankNode.getChildByName('icon');
         const rankLabelNode = rankNode.getChildByName('levelTxt');
-        iconNode.active = rankIndex < 3;
-        rankLabelNode.active = rankIndex >= 3;
-        rankNode.getChildByName('img').active = rankIndex < 3;
-        rankNode.getChildByName('img_2').active = rankIndex >= 3;
-        if (rankIndex < 3) {
+        const rankIndex = rank - 1;
+        const isTopRank = rankIndex >= 0 && rankIndex < 3;
+        iconNode.active = isTopRank;
+        rankLabelNode.active = !isTopRank;
+        rankNode.getChildByName('img').active = isTopRank;
+        rankNode.getChildByName('img_2').active = !isTopRank;
+        if (isTopRank) {
             iconNode.getComponent(Sprite).spriteFrame = this._topRankIconFrameList[rankIndex];
             return;
         }
-        rankLabelNode.getComponent(Label).string = String(rankIndex + 1);
+        rankLabelNode.getComponent(Label).string = rank > 0 ? String(rank) : '-';
     }
 
     /** 更新复用排行项的名次显示 */
-    private updateRankItemVisual(rankItemRuntime: RankItemRuntime, rankIndex: number) {
-        const isTopRank = rankIndex < 3;
+    private updateRankItemVisual(rankItemRuntime: RankItemRuntime, rank: number) {
+        const rankIndex = rank - 1;
+        const isTopRank = rankIndex >= 0 && rankIndex < 3;
         rankItemRuntime.iconNode.active = isTopRank;
         rankItemRuntime.rankLabelNode.active = !isTopRank;
         rankItemRuntime.topRankBackgroundNode.active = isTopRank;
@@ -237,7 +263,7 @@ export class RankWindow extends BaseWindow {
             rankItemRuntime.iconSprite.spriteFrame = this._topRankIconFrameList[rankIndex];
             return;
         }
-        rankItemRuntime.rankLabel.string = String(rankIndex + 1);
+        rankItemRuntime.rankLabel.string = String(rank);
     }
 
     /** 刷新复用排行项头像 */

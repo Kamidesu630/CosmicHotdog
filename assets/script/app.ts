@@ -26,6 +26,7 @@ import { ColorAffixRuntimeData } from './cfg/colorAffixRuntimeData';
 import { BattleSaveSystem } from './game/globalSystem/battleSaveSystem';
 import { SdkMgr } from './framework/manager/sdkMgr';
 import { TimeMgr } from './framework/manager/timeMgr';
+import { IaaMgr } from './framework/manager/iaaMgr';
 
 /** 运行时配置初始化进度回调 */
 export type RuntimeDataLoadProgressHandler = (description: string) => void;
@@ -97,6 +98,8 @@ class App{
 
     /** 小游戏 SDK 管理器 */
     private _sdkMgr!: SdkMgr;
+    /** IAA 服务端接口管理器 */
+    private _iaaMgr!: IaaMgr;
 
     /**
      * 在用户同意协议前的初始化
@@ -143,6 +146,7 @@ class App{
         this._globalObjectPoolManager = new ObjectPoolManager();
         this._sdkMgr = new SdkMgr();
         this._sdkMgr.init();
+        this._iaaMgr = new IaaMgr();
 
         this._globalFunc = new GlobalFunc();
 
@@ -229,6 +233,11 @@ class App{
     /** 获取小游戏 SDK 管理器 */
     public get sdkMgr(): SdkMgr {
         return this._sdkMgr;
+    }
+
+    /** 获取 IAA 服务端接口管理器 */
+    public get iaaMgr(): IaaMgr {
+        return this._iaaMgr;
     }
 
     /**
