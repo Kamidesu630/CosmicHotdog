@@ -21,7 +21,7 @@ import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
 import { RewardAdPopUpWindow } from "../game/window/rewardAdPopUpWindow";
 import { ControlModeWindow } from "../game/window/controlModeWindow";
-import { RankWindow } from "../game/window/RankWindow";
+import { RankWindow } from "../game/window/rankWindow";
 
 
 /**窗口配置表类型 */
