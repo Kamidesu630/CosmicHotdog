@@ -75,6 +75,12 @@ export class RankWindow extends BaseWindow {
     private _rankRequestVersion: number = 0;
     /** 预制体默认头像精灵帧 */
     private _defaultAvatarSpriteFrame: SpriteFrame = null;
+    /** 头像地址对应的运行时精灵帧缓存 */
+    private _avatarSpriteFrameMap: Map<string, SpriteFrame> = new Map();
+    /** 正在加载的头像任务，用于合并同地址请求 */
+    private _avatarLoadTaskMap: Map<string, Promise<SpriteFrame | null>> = new Map();
+    /** 头像缓存是否已释放 */
+    private _isAvatarCacheReleased: boolean = false;
 
     constructor() {
         super();
@@ -311,7 +317,7 @@ export class RankWindow extends BaseWindow {
     }
 
     /** 加载远程头像 */
-    private loadAvatar(
+    private async loadAvatar(
         avatarSprite: Sprite,
         avatarUrl: string,
         avatarLoadVersion: number,
@@ -324,32 +330,79 @@ export class RankWindow extends BaseWindow {
             return;
         }
         avatarSprite.spriteFrame = defaultAvatarSpriteFrame;
-        assetManager.loadRemote<ImageAsset>(avatarUrl, { ext: WECHAT_AVATAR_IMAGE_EXTENSION }, (error, imageAsset) => {
-            if (error) {
-                console.warn(`[RankWindow] 头像加载失败: ${avatarUrl}`, error);
-                return;
-            }
-            if (imageAsset === null) {
-                console.warn(`[RankWindow] 头像加载结果为空: ${avatarUrl}`);
-                return;
-            }
-            if (!isValid(avatarSprite.node, true)) {
-                return;
-            }
-            if (rankItemRuntime !== undefined && avatarLoadVersion !== rankItemRuntime.avatarLoadVersion) {
-                return;
-            }
-            if (rankItemRuntime === undefined && avatarLoadVersion !== this._playerAvatarLoadVersion) {
-                return;
-            }
-            /** 头像纹理 */
-            const avatarTexture = new Texture2D();
-            avatarTexture.image = imageAsset;
-            /** 头像精灵帧 */
-            const avatarSpriteFrame = new SpriteFrame();
-            avatarSpriteFrame.texture = avatarTexture;
-            avatarSprite.spriteFrame = avatarSpriteFrame;
+        const avatarSpriteFrame = await this.loadAvatarSpriteFrame(avatarUrl);
+        if (avatarSpriteFrame === null) {
+            return;
+        }
+        if (!isValid(avatarSprite.node, true)) {
+            return;
+        }
+        if (rankItemRuntime !== undefined && avatarLoadVersion !== rankItemRuntime.avatarLoadVersion) {
+            return;
+        }
+        if (rankItemRuntime === undefined && avatarLoadVersion !== this._playerAvatarLoadVersion) {
+            return;
+        }
+        avatarSprite.spriteFrame = avatarSpriteFrame;
+    }
+
+    /** 获取头像运行时精灵帧，相同地址只创建一次 */
+    private loadAvatarSpriteFrame(avatarUrl: string) {
+        const cachedSpriteFrame = this._avatarSpriteFrameMap.get(avatarUrl);
+        if (cachedSpriteFrame !== undefined) {
+            return Promise.resolve(cachedSpriteFrame);
+        }
+        const loadingTask = this._avatarLoadTaskMap.get(avatarUrl);
+        if (loadingTask !== undefined) {
+            return loadingTask;
+        }
+        const avatarLoadTask = new Promise<SpriteFrame | null>((resolve) => {
+            assetManager.loadRemote<ImageAsset>(avatarUrl, { ext: WECHAT_AVATAR_IMAGE_EXTENSION }, (error, imageAsset) => {
+                if (error) {
+                    console.warn(`[RankWindow] 头像加载失败: ${avatarUrl}`, error);
+                    resolve(null);
+                    return;
+                }
+                if (imageAsset === null) {
+                    console.warn(`[RankWindow] 头像加载结果为空: ${avatarUrl}`);
+                    resolve(null);
+                    return;
+                }
+                if (this._isAvatarCacheReleased) {
+                    resolve(null);
+                    return;
+                }
+                /** 头像纹理 */
+                const avatarTexture = new Texture2D();
+                avatarTexture.image = imageAsset;
+                /** 头像精灵帧 */
+                const avatarSpriteFrame = new SpriteFrame();
+                avatarSpriteFrame.texture = avatarTexture;
+                this._avatarSpriteFrameMap.set(avatarUrl, avatarSpriteFrame);
+                resolve(avatarSpriteFrame);
+            });
         });
+        this._avatarLoadTaskMap.set(avatarUrl, avatarLoadTask);
+        avatarLoadTask.finally(() => {
+            this._avatarLoadTaskMap.delete(avatarUrl);
+        });
+        return avatarLoadTask;
+    }
+
+    /** 释放本窗口创建的远程头像资源 */
+    private releaseAvatarSpriteFrameCache() {
+        this._isAvatarCacheReleased = true;
+        this._avatarLoadTaskMap.clear();
+        this._avatarSpriteFrameMap.forEach((avatarSpriteFrame) => {
+            avatarSpriteFrame.texture.destroy();
+            avatarSpriteFrame.destroy();
+        });
+        this._avatarSpriteFrameMap.clear();
+    }
+
+    protected onDestroy() {
+        this.releaseAvatarSpriteFrameCache();
+        super.onDestroy();
     }
 
     /** 获取预制体配置的默认头像精灵帧 */
