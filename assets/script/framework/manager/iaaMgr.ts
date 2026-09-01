@@ -3,7 +3,7 @@ const IAA_API_DOMAIN = 'https://iaa.taozigame.com';
 /** 当前游戏在 IAA 后台的编号 */
 const IAA_GAME_ID = 10;
 /** IAA 第三方登录类型，当前使用测试环境 */
-const IAA_LOGIN_TYPE = 'wx';
+const IAA_LOGIN_TYPE = 'lingtao168';
 /** IAA 请求超时时间（毫秒） */
 const IAA_REQUEST_TIMEOUT = 10000;
 /** IAA 日志连接重试间隔（毫秒） */
