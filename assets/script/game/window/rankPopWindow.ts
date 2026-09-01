@@ -1,7 +1,7 @@
 import { _decorator, assetManager, ImageAsset, isValid, Label, Node, ScrollView, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import app from '../../app';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
-import { IaaRankItem } from '../../framework/manager/iaaMgr';
+import { HERO_AVATAR_PROFILE_PREFIX, IaaRankItem } from '../../framework/manager/iaaMgr';
 import { CommonPopupWindow } from './commonPopupWindow';
 
 const { ccclass } = _decorator;
@@ -68,6 +68,8 @@ export class RankPopWindow extends CommonPopupWindow {
     private _avatarLoadTaskMap: Map<string, Promise<SpriteFrame | null>> = new Map();
     /** 头像缓存是否已释放 */
     private _isAvatarCacheReleased: boolean = false;
+    /** 角色编号对应的本地头像缓存 */
+    private _heroAvatarSpriteFrameMap: Map<number, SpriteFrame> = new Map();
 
     constructor() {
         super();
@@ -179,7 +181,26 @@ export class RankPopWindow extends CommonPopupWindow {
 
     /** 刷新复用排行项头像 */
     private loadRankItemAvatar(rankItemRuntime: RankItemRuntime, avatarUrl: string) {
+        if (avatarUrl.startsWith(HERO_AVATAR_PROFILE_PREFIX)) {
+            const heroId = this.getHeroAvatarId(avatarUrl);
+            if (heroId > 0) {
+                if (rankItemRuntime.avatarUrl === avatarUrl) {
+                    return;
+                }
+                rankItemRuntime.avatarUrl = avatarUrl;
+                rankItemRuntime.avatarLoadVersion++;
+                this.loadHeroAvatar(rankItemRuntime, heroId);
+                return;
+            }
+            rankItemRuntime.avatarUrl = avatarUrl;
+            rankItemRuntime.avatarLoadVersion++;
+            rankItemRuntime.avatarSprite.spriteFrame = this.getDefaultAvatarSpriteFrame(rankItemRuntime.avatarSprite);
+            return;
+        }
         if (avatarUrl.length <= 0) {
+            if (rankItemRuntime.avatarUrl === avatarUrl) {
+                return;
+            }
             rankItemRuntime.avatarUrl = avatarUrl;
             rankItemRuntime.avatarLoadVersion++;
             rankItemRuntime.avatarSprite.spriteFrame = this.getDefaultAvatarSpriteFrame(rankItemRuntime.avatarSprite);
@@ -191,6 +212,57 @@ export class RankPopWindow extends CommonPopupWindow {
         rankItemRuntime.avatarUrl = avatarUrl;
         rankItemRuntime.avatarLoadVersion++;
         this.loadAvatar(rankItemRuntime, avatarUrl);
+    }
+
+    /** 解析服务端返回的本地角色头像标识 */
+    private getHeroAvatarId(profile: string) {
+        if (!profile.startsWith(HERO_AVATAR_PROFILE_PREFIX)) {
+            return 0;
+        }
+        const heroId = Number(profile.slice(HERO_AVATAR_PROFILE_PREFIX.length));
+        if (!Number.isInteger(heroId) || heroId <= 0) {
+            console.warn(`[RankPopWindow] 本地角色头像标识非法: ${profile}`);
+            return 0;
+        }
+        return heroId;
+    }
+
+    /** 加载本地角色头像 */
+    private async loadHeroAvatar(rankItemRuntime: RankItemRuntime, heroId: number) {
+        const avatarSprite = rankItemRuntime.avatarSprite;
+        avatarSprite.spriteFrame = this.getDefaultAvatarSpriteFrame(avatarSprite);
+        const avatarLoadVersion = rankItemRuntime.avatarLoadVersion;
+        let heroAvatarSpriteFrame: SpriteFrame;
+        try {
+            heroAvatarSpriteFrame = await this.loadHeroAvatarSpriteFrame(heroId);
+        } catch (error) {
+            console.warn(`[RankPopWindow] 本地角色头像加载失败: heroId=${heroId}`, error);
+            return;
+        }
+        if (!isValid(avatarSprite.node, true)) {
+            return;
+        }
+        if (avatarLoadVersion !== rankItemRuntime.avatarLoadVersion) {
+            return;
+        }
+        avatarSprite.spriteFrame = heroAvatarSpriteFrame;
+    }
+
+    /** 获取本地角色头像精灵帧 */
+    private async loadHeroAvatarSpriteFrame(heroId: number) {
+        const cachedSpriteFrame = this._heroAvatarSpriteFrameMap.get(heroId);
+        if (cachedSpriteFrame !== undefined) {
+            return cachedSpriteFrame;
+        }
+        await app.heroRuntimeData.ensureInitialized();
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(heroId);
+        const heroAvatarSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            `${heroRuntime.headPath}/spriteFrame`,
+            SpriteFrame,
+            heroRuntime.bundle,
+        );
+        this._heroAvatarSpriteFrameMap.set(heroId, heroAvatarSpriteFrame);
+        return heroAvatarSpriteFrame;
     }
 
     /** 加载远程头像 */

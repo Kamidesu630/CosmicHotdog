@@ -10,6 +10,10 @@ const IAA_REQUEST_TIMEOUT = 10000;
 const IAA_WEBSOCKET_RECONNECT_INTERVAL = 3000;
 /** IAA 玩家公开资料缓存键 */
 const IAA_USER_PROFILE_CACHE_KEY = 'iaaUserProfile';
+/** IAA 游客昵称缓存键 */
+const IAA_GUEST_NICKNAME_CACHE_KEY = 'iaaGuestNickname';
+/** 本地角色头像标识前缀 */
+export const HERO_AVATAR_PROFILE_PREFIX = 'hero:';
 
 /** IAA 登录会话 */
 interface IaaSession {
@@ -43,7 +47,7 @@ export interface IaaLevelLogData {
 export interface IaaUserProfile {
     /** 玩家昵称 */
     nickname: string;
-    /** 玩家头像地址 */
+    /** 玩家头像地址或本地角色头像标识 */
     profile: string;
 }
 
@@ -53,7 +57,7 @@ export interface IaaRankItem {
     uid: number;
     /** 玩家昵称 */
     nickname: string;
-    /** 玩家头像地址 */
+    /** 玩家头像地址或本地角色头像标识 */
     profile: string;
     /** 排行数值 */
     value: number;
@@ -176,6 +180,42 @@ export class IaaMgr {
     /** 获取当前已授权的玩家公开资料 */
     public getAuthorizedUserProfile(): IaaUserProfile | null {
         return this._userProfile;
+    }
+
+    /** 未授权微信资料时上报当前展示角色头像 */
+    public async reportCurrentHeroProfile(heroId: number) {
+        if (this._userProfile !== null) {
+            return;
+        }
+        const session = await this.ensureLogin();
+        if (session === null) {
+            return;
+        }
+        await this.reportUserProfile({
+            nickname: this.getGuestNickname(),
+            profile: `${HERO_AVATAR_PROFILE_PREFIX}${heroId}`,
+        });
+    }
+
+    /** 获取固定的游客昵称 */
+    private getGuestNickname() {
+        const cachedNickname = this._localCacheMgr.getString(
+            LocalCacheModule.USER,
+            IAA_GUEST_NICKNAME_CACHE_KEY,
+            '',
+        );
+        if (cachedNickname.length > 0) {
+            if (/^游客\d{4}$/.test(cachedNickname)) {
+                return cachedNickname;
+            }
+            console.warn('[IaaMgr] 游客昵称缓存格式非法，已重新生成');
+        }
+        /** 四位随机数字 */
+        const randomSuffix = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+        /** 游客昵称 */
+        const guestNickname = `游客${randomSuffix}`;
+        this._localCacheMgr.setString(LocalCacheModule.USER, IAA_GUEST_NICKNAME_CACHE_KEY, guestNickname);
+        return guestNickname;
     }
 
     /** 读取本地缓存的玩家公开资料 */

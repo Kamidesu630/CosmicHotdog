@@ -678,7 +678,10 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": null,
+    "_spriteFrame": {
+      "__uuid__": "3b3e5ae5-518d-4c3e-80df-73167126972f@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
     "_type": 0,
     "_fillType": 0,
     "_sizeMode": 0,
@@ -952,6 +955,8 @@
       "__id__": 0
     },
     "fileId": "d5ijIq8gNGD4OUyq+7ixdW",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {

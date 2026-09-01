@@ -116,7 +116,10 @@ export class StartWindow extends BaseWindow {
         this._isRankProfileAuthorizing = true;
         try {
             try {
-                await app.iaaMgr.authorizeWechatProfile();
+                const userProfile = await app.iaaMgr.authorizeWechatProfile();
+                if (userProfile === null) {
+                    await app.iaaMgr.reportCurrentHeroProfile(app.userModel.displayHeroId);
+                }
             } catch (error) {
                 console.warn('[StartWindow] 玩家资料授权或同步失败', error);
             }
