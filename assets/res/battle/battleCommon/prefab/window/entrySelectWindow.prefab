@@ -1107,8 +1107,8 @@
     "_string": "免费刷新",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 30,
-    "_fontSize": 30,
+    "_actualFontSize": 22,
+    "_fontSize": 22,
     "_fontFamily": "Arial",
     "_lineHeight": 40,
     "_overflow": 1,
@@ -1190,7 +1190,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 23.247,
+      "x": 21.325,
       "y": 1.482,
       "z": 0
     },
@@ -1240,8 +1240,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -53.079,
-      "y": -1.482,
+      "x": -49.516,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -1253,9 +1253,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.681,
-      "y": 0.681,
-      "z": 0.681
+      "x": 0.593,
+      "y": 0.593,
+      "z": 0.593
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -1406,8 +1406,8 @@
     "_string": "刷新",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 25,
-    "_fontSize": 25,
+    "_actualFontSize": 22,
+    "_fontSize": 22,
     "_fontFamily": "Arial",
     "_lineHeight": 40,
     "_overflow": 1,
@@ -1793,7 +1793,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 19.843,
+      "x": 18.58,
       "y": 1.482,
       "z": 0
     },
@@ -1873,8 +1873,8 @@
     "_string": "全都要",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 25,
-    "_fontSize": 25,
+    "_actualFontSize": 22,
+    "_fontSize": 22,
     "_fontFamily": "Arial",
     "_lineHeight": 40,
     "_overflow": 1,
@@ -1925,8 +1925,6 @@
       "__id__": 0
     },
     "fileId": "2bOJHLTbFFRKr968GXTSn+",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -1952,7 +1950,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -43.378,
+      "x": -37.714,
       "y": 0,
       "z": 0
     },
@@ -1965,9 +1963,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.681,
-      "y": 0.681,
-      "z": 0.681
+      "x": 0.593,
+      "y": 0.593,
+      "z": 0.593
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -2061,8 +2059,6 @@
       "__id__": 0
     },
     "fileId": "d1ziXSAo1PDYgO5Eg69wd2",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
