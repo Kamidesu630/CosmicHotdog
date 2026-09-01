@@ -12,6 +12,8 @@ const IAA_WEBSOCKET_RECONNECT_INTERVAL = 3000;
 const IAA_USER_PROFILE_CACHE_KEY = 'iaaUserProfile';
 /** IAA 游客昵称缓存键 */
 const IAA_GUEST_NICKNAME_CACHE_KEY = 'iaaGuestNickname';
+/** IAA 排行榜通关数据已上报缓存键 */
+const IAA_RANK_DATA_REPORTED_CACHE_KEY = 'iaaRankDataReported';
 /** 本地角色头像标识前缀 */
 export const HERO_AVATAR_PROFILE_PREFIX = 'hero:';
 
@@ -118,10 +120,17 @@ export class IaaMgr {
     private _userProfile: IaaUserProfile = null;
     /** 已授权资料是否已同步到服务端 */
     private _hasReportedUserProfile: boolean = false;
+    /** 当前存档是否已上报过通关排行榜数据 */
+    private _hasReportedRankData: boolean = false;
 
     public constructor(localCacheMgr: LocalCacheMgr) {
         this._localCacheMgr = localCacheMgr;
         this._userProfile = this.loadUserProfile();
+        this._hasReportedRankData = this._localCacheMgr.getBoolean(
+            LocalCacheModule.USER,
+            IAA_RANK_DATA_REPORTED_CACHE_KEY,
+            false,
+        );
     }
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
@@ -149,8 +158,33 @@ export class IaaMgr {
             return;
         }
         this._pendingLevelLogList.push(data);
+        if (data.isPass) {
+            this.markRankDataReported();
+        }
         this.ensureLogWebSocket(session);
         this.flushPendingLevelLogs();
+    }
+
+    /** 为历史存档补报一次排行榜通关数据 */
+    public async reportSavedRankData(heroId: number, level: number) {
+        if (this._hasReportedRankData) {
+            return;
+        }
+        if (this._userProfile === null) {
+            await this.reportCurrentHeroProfile(heroId);
+        } else if (!this._hasReportedUserProfile) {
+            await this.syncAuthorizedUserProfile(this._userProfile);
+        }
+        /** 存档记录的最高关卡 */
+        const savedLevel = Math.max(1, level | 0);
+        await this.reportLevelLog({
+            levelId: String(savedLevel),
+            level: savedLevel,
+            levelProgress: 100,
+            levelRank: savedLevel,
+            isPass: true,
+            timeUsed: 0,
+        });
     }
 
     /** 在微信用户手势中请求公开资料授权 */
@@ -216,6 +250,15 @@ export class IaaMgr {
         const guestNickname = `游客${randomSuffix}`;
         this._localCacheMgr.setString(LocalCacheModule.USER, IAA_GUEST_NICKNAME_CACHE_KEY, guestNickname);
         return guestNickname;
+    }
+
+    /** 标记当前存档已产生通关排行榜数据 */
+    private markRankDataReported() {
+        if (this._hasReportedRankData) {
+            return;
+        }
+        this._hasReportedRankData = true;
+        this._localCacheMgr.setBoolean(LocalCacheModule.USER, IAA_RANK_DATA_REPORTED_CACHE_KEY, true);
     }
 
     /** 读取本地缓存的玩家公开资料 */

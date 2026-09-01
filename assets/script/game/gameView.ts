@@ -42,6 +42,7 @@ export class GameView extends BaseView {
 
     public async initUI(data?: any) {
         this.addListener();
+        this.reportSavedRankData();
         if (app.userModel.isFirstGameEntry) {
             await this.startFirstGameBattle();
             return;
@@ -61,6 +62,19 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
         app.globalObjectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
+    }
+
+    /** 为已通关第一关的历史存档补报一次排行榜数据 */
+    private reportSavedRankData() {
+        if (!app.userModel.hasCompletedTutorial) {
+            return;
+        }
+        app.iaaMgr.reportSavedRankData(
+            app.userModel.displayHeroId,
+            app.userModel.level,
+        ).catch((error) => {
+            console.warn('[GameView] 历史存档排行榜数据补报失败', error);
+        });
     }
 
     /**初始化游戏*/
