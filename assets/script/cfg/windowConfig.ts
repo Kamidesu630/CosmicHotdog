@@ -21,7 +21,7 @@ import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
 import { RewardAdPopUpWindow } from "../game/window/rewardAdPopUpWindow";
 import { ControlModeWindow } from "../game/window/controlModeWindow";
-import { RankWindow } from "../game/window/rankWindow";
+import { RankPopWindow } from "../game/window/rankPopWindow";
 
 
 /**窗口配置表类型 */
@@ -273,8 +273,8 @@ export class WindowConfig {
             eventName:AppEventType.GAME_RANK_WINDOW,
             prefabPath:"prefab/window/rankWindow",
             bundleName:"rankWindow",
-            script:RankWindow,
-            isBottomAnimation:true,
+            script:RankPopWindow,
+            isPopUpAnim:true,
         })
     }
 }
