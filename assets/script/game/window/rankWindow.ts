@@ -31,6 +31,8 @@ interface RankItemRuntime {
     rankLabel: Label;
     /** 前三名背景节点 */
     topRankBackgroundNode: Node;
+    /** 前三名背景组件 */
+    topRankBackgroundSprite: Sprite;
     /** 其余名次背景节点 */
     normalRankBackgroundNode: Node;
     /** 玩家头像组件 */
@@ -61,6 +63,8 @@ export interface RankItemData {
 export class RankWindow extends BaseWindow {
     /** 前三名图标帧 */
     private _topRankIconFrameList: SpriteFrame[] = [];
+    /** 前三名背景帧 */
+    private _topRankBackgroundFrameList: SpriteFrame[] = [];
     /** 排行项运行时数据映射 */
     private _rankItemRuntimeMap: Map<Node, RankItemRuntime> = new Map();
     /** 排行榜虚拟列表控制器 */
@@ -101,7 +105,7 @@ export class RankWindow extends BaseWindow {
     private async loadRankView(data?: any) {
         const requestVersion = this._rankRequestVersion + 1;
         this._rankRequestVersion = requestVersion;
-        await this.loadTopRankIcons();
+        await this.loadTopRankStyleFrames();
         if (requestVersion !== this._rankRequestVersion) {
             return;
         }
@@ -157,18 +161,28 @@ export class RankWindow extends BaseWindow {
         };
     }
 
-    /** 预加载前三名图标 */
-    private async loadTopRankIcons() {
-        if (this._topRankIconFrameList.length === 3) {
+    /** 预加载前三名图标和背景 */
+    private async loadTopRankStyleFrames() {
+        if (this._topRankIconFrameList.length === 3 && this._topRankBackgroundFrameList.length === 3) {
             return;
         }
-        const pathList = [
+        const iconPathList = [
             'img/icon_leaderboardWindow_1/spriteFrame',
             'img/icon_leaderboardWindow_2/spriteFrame',
             'img/icon_leaderboardWindow_3/spriteFrame',
         ];
-        for (let i = 0; i < pathList.length; i++) {
-            this._topRankIconFrameList[i] = await app.loadResMgr.loadAsset<SpriteFrame>(pathList[i], SpriteFrame, 'rankWindow');
+        const backgroundPathList = [
+            'img/img_leaderboardWindow_bg_1/spriteFrame',
+            'img/img_leaderboardWindow_bg_2/spriteFrame',
+            'img/img_leaderboardWindow_bg_3/spriteFrame',
+        ];
+        for (let i = 0; i < iconPathList.length; i++) {
+            const topRankAssetList = await Promise.all([
+                app.loadResMgr.loadAsset<SpriteFrame>(iconPathList[i], SpriteFrame, 'rankWindow'),
+                app.loadResMgr.loadAsset<SpriteFrame>(backgroundPathList[i], SpriteFrame, 'rankWindow'),
+            ]);
+            this._topRankIconFrameList[i] = topRankAssetList[0];
+            this._topRankBackgroundFrameList[i] = topRankAssetList[1];
         }
     }
 
@@ -216,6 +230,7 @@ export class RankWindow extends BaseWindow {
     private initializeRankItemNode(rankNode: Node) {
         const iconNode = rankNode.getChildByName('icon');
         const rankLabelNode = rankNode.getChildByName('levelTxt');
+        const topRankBackgroundNode = rankNode.getChildByName('img');
         const rankItemRuntime: RankItemRuntime = {
             nameLabel: rankNode.getChildByName('nameTxt').getComponent(Label),
             valueLabel: rankNode.getChildByName('valueTxt').getComponent(Label),
@@ -223,7 +238,8 @@ export class RankWindow extends BaseWindow {
             iconSprite: iconNode.getComponent(Sprite),
             rankLabelNode: rankLabelNode,
             rankLabel: rankLabelNode.getComponent(Label),
-            topRankBackgroundNode: rankNode.getChildByName('img'),
+            topRankBackgroundNode: topRankBackgroundNode,
+            topRankBackgroundSprite: topRankBackgroundNode.getComponent(Sprite),
             normalRankBackgroundNode: rankNode.getChildByName('img_2'),
             avatarSprite: rankNode.getChildByName('headshot').getChildByName('head').getComponent(Sprite),
             avatarUrl: '',
@@ -256,6 +272,7 @@ export class RankWindow extends BaseWindow {
         rankNode.getChildByName('img_2').active = !isTopRank;
         if (isTopRank) {
             iconNode.getComponent(Sprite).spriteFrame = this._topRankIconFrameList[rankIndex];
+            rankNode.getChildByName('img').getComponent(Sprite).spriteFrame = this._topRankBackgroundFrameList[rankIndex];
             return;
         }
         rankLabelNode.getComponent(Label).string = rank > 0 ? String(rank) : '-';
@@ -271,6 +288,7 @@ export class RankWindow extends BaseWindow {
         rankItemRuntime.normalRankBackgroundNode.active = !isTopRank;
         if (isTopRank) {
             rankItemRuntime.iconSprite.spriteFrame = this._topRankIconFrameList[rankIndex];
+            rankItemRuntime.topRankBackgroundSprite.spriteFrame = this._topRankBackgroundFrameList[rankIndex];
             return;
         }
         rankItemRuntime.rankLabel.string = String(rank);

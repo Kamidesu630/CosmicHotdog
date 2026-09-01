@@ -8,6 +8,8 @@ const IAA_LOGIN_TYPE = 'lingtao168';
 const IAA_REQUEST_TIMEOUT = 10000;
 /** IAA 日志连接重试间隔（毫秒） */
 const IAA_WEBSOCKET_RECONNECT_INTERVAL = 3000;
+/** IAA 玩家公开资料缓存键 */
+const IAA_USER_PROFILE_CACHE_KEY = 'iaaUserProfile';
 
 /** IAA 登录会话 */
 interface IaaSession {
@@ -94,6 +96,8 @@ interface MiniGameLoginPlatform {
 
 /** IAA 服务端接口管理器 */
 export class IaaMgr {
+    /** 本地缓存管理器 */
+    private _localCacheMgr: LocalCacheMgr;
     /** 当前登录会话 */
     private _session: IaaSession = null;
     /** 进行中的登录请求 */
@@ -110,6 +114,11 @@ export class IaaMgr {
     private _userProfile: IaaUserProfile = null;
     /** 已授权资料是否已同步到服务端 */
     private _hasReportedUserProfile: boolean = false;
+
+    public constructor(localCacheMgr: LocalCacheMgr) {
+        this._localCacheMgr = localCacheMgr;
+        this._userProfile = this.loadUserProfile();
+    }
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
     public async loadTotalRank(): Promise<IaaTotalRankData | null> {
@@ -159,6 +168,7 @@ export class IaaMgr {
             return null;
         }
         this._userProfile = profile;
+        this.saveUserProfile(profile);
         await this.syncAuthorizedUserProfile(profile);
         return profile;
     }
@@ -166,6 +176,38 @@ export class IaaMgr {
     /** 获取当前已授权的玩家公开资料 */
     public getAuthorizedUserProfile(): IaaUserProfile | null {
         return this._userProfile;
+    }
+
+    /** 读取本地缓存的玩家公开资料 */
+    private loadUserProfile(): IaaUserProfile | null {
+        const cachedProfile = this._localCacheMgr.getObject<unknown>(
+            LocalCacheModule.USER,
+            IAA_USER_PROFILE_CACHE_KEY,
+            null,
+        );
+        if (cachedProfile === null) {
+            return null;
+        }
+        if (typeof cachedProfile !== 'object') {
+            console.warn('[IaaMgr] 玩家公开资料缓存格式非法，已清理');
+            this._localCacheMgr.remove(LocalCacheModule.USER, IAA_USER_PROFILE_CACHE_KEY);
+            return null;
+        }
+        const profile = cachedProfile as Record<string, unknown>;
+        if (typeof profile.nickname !== 'string' || typeof profile.profile !== 'string') {
+            console.warn('[IaaMgr] 玩家公开资料缓存字段非法，已清理');
+            this._localCacheMgr.remove(LocalCacheModule.USER, IAA_USER_PROFILE_CACHE_KEY);
+            return null;
+        }
+        return {
+            nickname: profile.nickname,
+            profile: profile.profile,
+        };
+    }
+
+    /** 保存已授权的玩家公开资料 */
+    private saveUserProfile(profile: IaaUserProfile) {
+        this._localCacheMgr.setObject(LocalCacheModule.USER, IAA_USER_PROFILE_CACHE_KEY, profile);
     }
 
     /** 等待登录完成并同步已授权资料 */
@@ -496,3 +538,4 @@ export class IaaMgr {
         };
     }
 }
+import { LocalCacheMgr, LocalCacheModule } from './localCacheMgr';
