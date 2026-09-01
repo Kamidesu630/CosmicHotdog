@@ -144,21 +144,18 @@ export class SettingWindow extends CommonPopupWindow {
     public musicControl() {
         app.userModel.isMusic = !app.userModel.isMusic;
         this.setButtonState(this.views['musicBtn'], app.userModel.isMusic);
-        console.log(`[SettingWindow] 背景音乐控制: ${app.userModel.isMusic}`);
     }
 
     /**音效控制*/
     public soundControl() {
         app.userModel.isSound = !app.userModel.isSound;
         this.setButtonState(this.views['soundBtn'], app.userModel.isSound);
-        console.log(`[SettingWindow] 音效控制: ${app.userModel.isSound}`);
     }
 
     /**震动控制*/
     public vibrationControl() {
         app.userModel.isVibration = !app.userModel.isVibration;
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
-        console.log(`[SettingWindow] 震动控制: ${app.userModel.isVibration}`);
     }
 
     /** 摇杆操作模式控制 */

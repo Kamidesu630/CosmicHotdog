@@ -4076,7 +4076,7 @@
       "__type__": "cc.Vec3",
       "x": 1,
       "y": 1,
-      "z": 1
+      "z": 1.04
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -4292,7 +4292,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 94,
+      "width": 96,
       "height": 98
     },
     "_anchorPoint": {
@@ -4329,12 +4329,12 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "f056caf0-6ba6-45f1-8833-f106d2867217@f9941",
+      "__uuid__": "c0de64a8-d619-4cbf-8f61-1e00628c2e19@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 1,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
