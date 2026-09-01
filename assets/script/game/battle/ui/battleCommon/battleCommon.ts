@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Label, Node, Prefab, Tween, Vec3, tween } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, Tween, Vec3, Widget, tween } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -188,11 +188,13 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
         app.notification.on(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
         app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.refreshAutoAttackText, this);
+        app.notification.on(AppEventType.MSG_UPDATE_SKILL_LAYOUT, this.refreshSkillLayout, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
         this.bindClickEvent(this.views['autoAttack_2'], this.toggleAutoAttack, true);
         this.refreshAutoAttackText();
+        this.refreshSkillLayout();
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
             this.refreshHeroBattleUI();
@@ -225,6 +227,24 @@ export class BattleCommon extends BaseWindow {
     /** 刷新自动瞄准开关文本 */
     private refreshAutoAttackText() {
         this._autoAttackText.string = app.userModel.isCastModeAuto ? '自动瞄准（开）' : '自动瞄准（关）';
+    }
+
+    /** 刷新技能栏左右布局 */
+    private refreshSkillLayout() {
+        /** 技能栏节点 */
+        const skillNode = this.views['skill'];
+        /** 技能栏对齐组件 */
+        const skillWidget = skillNode.getComponent(Widget);
+        /** 是否显示在右侧 */
+        const isSkillLayoutOpen = app.userModel.isSkillLayoutOpen;
+        skillWidget.isAlignLeft = !isSkillLayoutOpen;
+        skillWidget.isAlignRight = isSkillLayoutOpen;
+        if (isSkillLayoutOpen) {
+            skillWidget.right = 20;
+        } else {
+            skillWidget.left = 20;
+        }
+        skillWidget.updateAlignment();
     }
 
     /** 初始化占领进度条脚本 */

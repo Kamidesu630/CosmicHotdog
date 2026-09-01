@@ -50,6 +50,8 @@ interface UserSettingCacheData {
     isJoystickAuto: boolean;
     /**是否启用自动瞄准施法*/
     isCastModeAuto?: boolean;
+    /** 技能栏是否显示在右侧 */
+    isSkillLayoutOpen?: boolean;
 }
 
 /** 用户本地进度缓存 */
@@ -455,6 +457,19 @@ export class UserModel{
         return this._isCastModeAuto;
     }
 
+    /** 技能栏是否显示在右侧 */
+    private _isSkillLayoutOpen: boolean = true;
+    /** 设置技能栏布局位置 */
+    public set isSkillLayoutOpen(val: boolean) {
+        this._isSkillLayoutOpen = val;
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.MSG_UPDATE_SKILL_LAYOUT, this._isSkillLayoutOpen);
+    }
+    /** 获取技能栏是否显示在右侧 */
+    public get isSkillLayoutOpen(): boolean {
+        return this._isSkillLayoutOpen;
+    }
+
     /**玩家关卡*/
     private _level: number = 1;
     /***设置玩家关卡*/
@@ -625,6 +640,7 @@ export class UserModel{
                 isVibration: true,
                 isJoystickAuto: false,
                 isCastModeAuto: true,
+                isSkillLayoutOpen: true,
             },
             progress: {
                 gold: 0,
@@ -665,6 +681,7 @@ export class UserModel{
                 isVibration: this._isVibration,
                 isJoystickAuto: this._isJoystickAuto,
                 isCastModeAuto: this._isCastModeAuto,
+                isSkillLayoutOpen: this._isSkillLayoutOpen,
             },
             progress: {
                 gold: this._gold,
@@ -695,6 +712,7 @@ export class UserModel{
         this._isVibration = settingCacheData.isVibration === true;
         this._isJoystickAuto = settingCacheData.isJoystickAuto === true;
         this._isCastModeAuto = settingCacheData.isCastModeAuto !== false;
+        this._isSkillLayoutOpen = settingCacheData.isSkillLayoutOpen !== false;
     }
 
     /** 应用进度缓存 */

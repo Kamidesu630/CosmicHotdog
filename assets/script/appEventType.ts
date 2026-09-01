@@ -11,6 +11,8 @@ export enum AppEventType {
     MSG_UPDATE_JOYSTICK_MODE = "MSG_UPDATE_JOYSTICK_MODE",
     /**更新技能施法模式 */
     MSG_UPDATE_CAST_MODE = "MSG_UPDATE_CAST_MODE",
+    /** 更新技能布局位置 */
+    MSG_UPDATE_SKILL_LAYOUT = "MSG_UPDATE_SKILL_LAYOUT",
 
 
 

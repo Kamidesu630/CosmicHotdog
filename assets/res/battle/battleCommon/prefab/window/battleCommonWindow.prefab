@@ -1047,7 +1047,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 305,
-      "y": -35,
+      "y": -182,
       "z": 0
     },
     "_lrot": {
@@ -1153,7 +1153,7 @@
     },
     "_alignFlags": 32,
     "_target": null,
-    "_left": 0,
+    "_left": 630,
     "_right": 20,
     "_top": 0,
     "_bottom": 0,
@@ -1165,7 +1165,7 @@
     "_isAbsBottom": true,
     "_isAbsHorizontalCenter": true,
     "_isAbsVerticalCenter": true,
-    "_originalWidth": 0,
+    "_originalWidth": 100,
     "_originalHeight": 0,
     "_alignMode": 1,
     "_lockFlags": 0,

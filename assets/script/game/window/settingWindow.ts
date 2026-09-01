@@ -43,6 +43,7 @@ export class SettingWindow extends CommonPopupWindow {
         this.views['home'] = null;
         this.views['retry'] = null;
         this.views['cheating'] = null;
+        this.views['layoutBtn'] = null;
     }
 
     public initUI(data?: SettingWindowInitData) {
@@ -109,6 +110,11 @@ export class SettingWindow extends CommonPopupWindow {
         const castMode = this.views['castModeBtn'].getChildByName('btn');
         this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
         this.bindClickEvent(castMode, this.castModeControl);
+
+        /** 技能栏布局切换按钮 */
+        const layout = this.views['layoutBtn'].getChildByName('btn');
+        this.setButtonState(this.views['layoutBtn'], app.userModel.isSkillLayoutOpen);
+        this.bindClickEvent(layout, this.layoutControl);
     }
 
     /** 初始化局内操作按钮 */
@@ -165,6 +171,12 @@ export class SettingWindow extends CommonPopupWindow {
     public castModeControl() {
         app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
         this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
+    }
+
+    /** 技能栏布局位置控制 */
+    public layoutControl() {
+        app.userModel.isSkillLayoutOpen = !app.userModel.isSkillLayoutOpen;
+        this.setButtonState(this.views['layoutBtn'], app.userModel.isSkillLayoutOpen);
     }
 
     /** 点击返回启动界面 */
