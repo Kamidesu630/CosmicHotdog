@@ -1,3 +1,5 @@
+import { LocalCacheMgr } from './localCacheMgr';
+
 /** IAA 接口域名 */
 const IAA_API_DOMAIN = 'https://iaa.taozigame.com';
 /** 当前游戏在 IAA 后台的编号 */
@@ -8,6 +10,12 @@ const IAA_LOGIN_TYPE = 'lingtao168';
 const IAA_REQUEST_TIMEOUT = 10000;
 /** IAA 日志连接重试间隔（毫秒） */
 const IAA_WEBSOCKET_RECONNECT_INTERVAL = 3000;
+/** IAA 日志响应超时时间（毫秒） */
+const IAA_LOG_RESPONSE_TIMEOUT = 10000;
+/** IAA 本地缓存模块 */
+const IAA_CACHE_MODULE = 'iaa';
+/** 待确认关卡日志缓存键 */
+const IAA_PENDING_LEVEL_LOG_CACHE_KEY = 'pendingLevelLogList';
 
 /** IAA 登录会话 */
 interface IaaSession {
@@ -38,7 +46,7 @@ export interface IaaLevelLogData {
 }
 
 /** 玩家公开资料 */
-interface IaaUserProfile {
+export interface IaaUserProfile {
     /** 玩家昵称 */
     nickname: string;
     /** 玩家头像地址 */
@@ -62,7 +70,7 @@ export interface IaaRankItem {
 /** IAA 总榜数据 */
 export interface IaaTotalRankData {
     /** 当前玩家排行数据 */
-    user: IaaRankItem;
+    user: IaaRankItem | null;
     /** 前一百名排行数据 */
     list: IaaRankItem[];
 }
@@ -94,6 +102,8 @@ interface MiniGameLoginPlatform {
 
 /** IAA 服务端接口管理器 */
 export class IaaMgr {
+    /** 本地缓存管理器 */
+    private _localCacheMgr: LocalCacheMgr;
     /** 当前登录会话 */
     private _session: IaaSession = null;
     /** 进行中的登录请求 */
@@ -104,12 +114,21 @@ export class IaaMgr {
     private _logReconnectTimer: ReturnType<typeof setTimeout> = null;
     /** 等待发送的关卡日志 */
     private _pendingLevelLogList: IaaLevelLogData[] = [];
+    /** 是否正在等待当前关卡日志确认 */
+    private _isWaitingLevelLogResponse: boolean = false;
+    /** 关卡日志响应超时计时器 */
+    private _levelLogResponseTimer: ReturnType<typeof setTimeout> = null;
     /** 当前连接周期是否已记录异常 */
     private _hasLoggedLogWebSocketError: boolean = false;
     /** 已授权的玩家公开资料 */
     private _userProfile: IaaUserProfile = null;
     /** 已授权资料是否已同步到服务端 */
     private _hasReportedUserProfile: boolean = false;
+
+    public constructor(localCacheMgr: LocalCacheMgr) {
+        this._localCacheMgr = localCacheMgr;
+        this._pendingLevelLogList = this.loadPendingLevelLogList();
+    }
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
     public async loadTotalRank(): Promise<IaaTotalRankData | null> {
@@ -126,7 +145,10 @@ export class IaaMgr {
         if (response.code !== 0) {
             throw new Error(`[IaaMgr] 总榜请求失败: code=${response.code}, message=${response.message}`);
         }
-        return this.parseTotalRankData(response.data);
+        const totalRankData = this.parseTotalRankData(response.data);
+        this.ensureLogWebSocket(session);
+        this.flushPendingLevelLogs();
+        return totalRankData;
     }
 
     /** 上报关卡结束日志 */
@@ -136,6 +158,7 @@ export class IaaMgr {
             return;
         }
         this._pendingLevelLogList.push(data);
+        this.savePendingLevelLogList();
         this.ensureLogWebSocket(session);
         this.flushPendingLevelLogs();
     }
@@ -146,6 +169,9 @@ export class IaaMgr {
             return null;
         }
         if (this._userProfile !== null) {
+            if (!this._hasReportedUserProfile) {
+                await this.syncAuthorizedUserProfile(this._userProfile);
+            }
             return this._userProfile;
         }
         let profile: IaaUserProfile;
@@ -158,6 +184,11 @@ export class IaaMgr {
         this._userProfile = profile;
         await this.syncAuthorizedUserProfile(profile);
         return profile;
+    }
+
+    /** 获取当前已授权的玩家公开资料 */
+    public getAuthorizedUserProfile(): IaaUserProfile | null {
+        return this._userProfile;
     }
 
     /** 等待登录完成并同步已授权资料 */
@@ -302,13 +333,19 @@ export class IaaMgr {
             if (socket !== this._logWebSocket || typeof event.data !== 'string') {
                 return;
             }
+            let message: Record<string, unknown>;
             try {
-                const message = JSON.parse(event.data) as Record<string, unknown>;
-                if (message.type === 'ping') {
-                    socket.send(JSON.stringify({ type: 'ping' }));
-                }
+                message = JSON.parse(event.data) as Record<string, unknown>;
             } catch (error) {
                 console.warn('[IaaMgr] 日志 WebSocket 消息格式非法', error);
+                return;
+            }
+            if (message.type === 'ping') {
+                socket.send(JSON.stringify({ type: 'ping' }));
+                return;
+            }
+            if (message.type === 'log') {
+                this.handleLevelLogResponse(socket, message);
             }
         };
         socket.onerror = () => {
@@ -321,6 +358,8 @@ export class IaaMgr {
             if (socket !== this._logWebSocket) {
                 return;
             }
+            this.clearLevelLogResponseTimer();
+            this._isWaitingLevelLogResponse = false;
             this._logWebSocket = null;
             this.scheduleLogReconnect(session);
         };
@@ -339,28 +378,127 @@ export class IaaMgr {
 
     /** 发送已缓存的关卡日志 */
     private flushPendingLevelLogs() {
-        if (this._logWebSocket === null || this._logWebSocket.readyState !== WebSocket.OPEN) {
+        if (
+            this._logWebSocket === null
+            || this._logWebSocket.readyState !== WebSocket.OPEN
+            || this._pendingLevelLogList.length === 0
+            || this._isWaitingLevelLogResponse
+        ) {
             return;
         }
-        while (this._pendingLevelLogList.length > 0) {
-            const levelLog = this._pendingLevelLogList[0];
-            this._logWebSocket.send(JSON.stringify({
-                type: 'log',
-                data: {
-                    name: 'log_level',
-                    time: Math.floor(Date.now() / 1000),
-                    log: {
-                        level_id: levelLog.levelId,
-                        level: levelLog.level,
-                        level_progress: levelLog.levelProgress,
-                        level_rank: levelLog.levelRank,
-                        is_pass: levelLog.isPass ? 1 : 0,
-                        time_used: levelLog.timeUsed,
-                    },
+        const levelLog = this._pendingLevelLogList[0];
+        this._isWaitingLevelLogResponse = true;
+        this._logWebSocket.send(JSON.stringify({
+            type: 'log',
+            data: {
+                name: 'log_level',
+                time: Math.floor(Date.now() / 1000),
+                log: {
+                    level_id: levelLog.levelId,
+                    level: levelLog.level,
+                    level_progress: levelLog.levelProgress,
+                    level_rank: levelLog.levelRank,
+                    is_pass: levelLog.isPass ? 1 : 0,
+                    time_used: levelLog.timeUsed,
                 },
-            }));
-            this._pendingLevelLogList.shift();
+            },
+        }));
+        this._levelLogResponseTimer = setTimeout(() => {
+            console.warn('[IaaMgr] 关卡日志确认超时，等待重连补发');
+            this._logWebSocket.close();
+        }, IAA_LOG_RESPONSE_TIMEOUT);
+    }
+
+    /** 处理服务端关卡日志确认 */
+    private handleLevelLogResponse(socket: WebSocket, message: Record<string, unknown>) {
+        if (!this._isWaitingLevelLogResponse) {
+            console.warn('[IaaMgr] 收到未发送关卡日志的确认消息');
+            return;
         }
+        if (typeof message.code !== 'number') {
+            console.warn('[IaaMgr] 关卡日志确认消息缺少状态码');
+            socket.close();
+            return;
+        }
+        if (message.code !== 0) {
+            console.warn(`[IaaMgr] 关卡日志上报失败: code=${message.code}`);
+            socket.close();
+            return;
+        }
+        this.clearLevelLogResponseTimer();
+        this._isWaitingLevelLogResponse = false;
+        this._pendingLevelLogList.shift();
+        this.savePendingLevelLogList();
+        this.flushPendingLevelLogs();
+    }
+
+    /** 清理关卡日志响应超时计时器 */
+    private clearLevelLogResponseTimer() {
+        if (this._levelLogResponseTimer === null) {
+            return;
+        }
+        clearTimeout(this._levelLogResponseTimer);
+        this._levelLogResponseTimer = null;
+    }
+
+    /** 从本地缓存读取待确认的关卡日志 */
+    private loadPendingLevelLogList(): IaaLevelLogData[] {
+        const pendingLevelLogList = this._localCacheMgr.getObject<unknown[]>(
+            IAA_CACHE_MODULE,
+            IAA_PENDING_LEVEL_LOG_CACHE_KEY,
+            [],
+        );
+        if (!Array.isArray(pendingLevelLogList)) {
+            console.warn('[IaaMgr] 待确认关卡日志缓存不是数组，已清理');
+            this._localCacheMgr.remove(IAA_CACHE_MODULE, IAA_PENDING_LEVEL_LOG_CACHE_KEY);
+            return [];
+        }
+        const result: IaaLevelLogData[] = [];
+        try {
+            for (let i = 0; i < pendingLevelLogList.length; i++) {
+                result.push(this.parseLevelLogData(pendingLevelLogList[i]));
+            }
+        } catch (error) {
+            console.warn('[IaaMgr] 待确认关卡日志缓存非法，已清理', error);
+            this._localCacheMgr.remove(IAA_CACHE_MODULE, IAA_PENDING_LEVEL_LOG_CACHE_KEY);
+            return [];
+        }
+        return result;
+    }
+
+    /** 保存待确认的关卡日志 */
+    private savePendingLevelLogList() {
+        this._localCacheMgr.setObject(
+            IAA_CACHE_MODULE,
+            IAA_PENDING_LEVEL_LOG_CACHE_KEY,
+            this._pendingLevelLogList,
+        );
+    }
+
+    /** 校验本地缓存的单条关卡日志 */
+    private parseLevelLogData(data: unknown): IaaLevelLogData {
+        if (typeof data !== 'object' || data === null) {
+            throw new Error('[IaaMgr] 待确认关卡日志格式非法');
+        }
+        const levelLogData = data as Record<string, unknown>;
+        if (
+            typeof levelLogData.levelId !== 'string'
+            || typeof levelLogData.level !== 'number'
+            || typeof levelLogData.levelProgress !== 'number'
+            || typeof levelLogData.levelRank !== 'number'
+            || typeof levelLogData.isPass !== 'boolean'
+            || typeof levelLogData.timeUsed !== 'number'
+        ) {
+            throw new Error('[IaaMgr] 待确认关卡日志字段非法');
+        }
+        return {
+            levelId: levelLogData.levelId,
+            level: levelLogData.level,
+            levelProgress: levelLogData.levelProgress,
+            levelRank: levelLogData.levelRank,
+            isPass: levelLogData.isPass,
+            timeUsed: levelLogData.timeUsed,
+        };
     }
 
     /** 发送 IAA 标准 POST 请求 */
@@ -427,8 +565,33 @@ export class IaaMgr {
             throw new Error('[IaaMgr] 总榜响应缺少榜单列表');
         }
         return {
-            user: this.parseRankItem(rankData.user, 'user'),
+            user: this.parseCurrentUserRankItem(rankData.user),
             list: rankData.list.map((item, index) => this.parseRankItem(item, `list[${index}]`)),
+        };
+    }
+
+    /** 转换当前玩家排行；尚未上榜时服务端可返回空值 */
+    private parseCurrentUserRankItem(data: unknown): IaaRankItem | null {
+        if (data === null || data === undefined || Array.isArray(data)) {
+            return null;
+        }
+        if (typeof data !== 'object') {
+            throw new Error('[IaaMgr] 当前玩家排行数据非法');
+        }
+        const item = data as Record<string, unknown>;
+        if (
+            typeof item.uid !== 'number'
+            || typeof item.value !== 'number'
+            || typeof item.rank !== 'number'
+        ) {
+            return null;
+        }
+        return {
+            uid: item.uid,
+            nickname: typeof item.nickname === 'string' ? item.nickname : '游客',
+            profile: typeof item.profile === 'string' ? item.profile : '',
+            value: item.value,
+            rank: item.rank,
         };
     }
 

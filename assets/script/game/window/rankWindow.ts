@@ -1,4 +1,4 @@
-import { _decorator, assetManager, ImageAsset, isValid, Label, Node, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, assetManager, ImageAsset, isValid, Label, Node, ScrollView, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
@@ -12,6 +12,8 @@ const RANK_MAX_COUNT = 100;
 const RANK_ITEM_SPACING = 16.5;
 /** 可视区域外预加载排行项数量 */
 const RANK_ITEM_BUFFER_COUNT = 2;
+/** 无后缀微信头像的远程图片类型 */
+const WECHAT_AVATAR_IMAGE_EXTENSION = '.png';
 
 /** 排行项复用节点运行时数据 */
 interface RankItemRuntime {
@@ -67,6 +69,8 @@ export class RankWindow extends BaseWindow {
     private _playerAvatarLoadVersion: number = 0;
     /** 当前榜单请求序号 */
     private _rankRequestVersion: number = 0;
+    /** 预制体默认头像精灵帧 */
+    private _defaultAvatarSpriteFrame: SpriteFrame = null;
 
     constructor() {
         super();
@@ -114,9 +118,12 @@ export class RankWindow extends BaseWindow {
                 this.renderRankList([], this.getDefaultSelfItem());
                 return;
             }
+            const selfItem = totalRankData.user === null
+                ? this.getDefaultSelfItem()
+                : this.convertIaaRankItem(totalRankData.user);
             this.renderRankList(
                 totalRankData.list.map((item) => this.convertIaaRankItem(item)),
-                this.convertIaaRankItem(totalRankData.user),
+                selfItem,
             );
         } catch (error) {
             console.warn('[RankWindow] 总榜加载失败', error);
@@ -128,10 +135,12 @@ export class RankWindow extends BaseWindow {
 
     /** 构建默认当前玩家数据 */
     private getDefaultSelfItem(): RankItemData {
+        /** 本地已授权的玩家公开资料 */
+        const userProfile = app.iaaMgr.getAuthorizedUserProfile();
         return {
             uid: '',
-            nickname: '游客',
-            profile: '',
+            nickname: userProfile === null ? '游客' : userProfile.nickname,
+            profile: userProfile === null ? '' : userProfile.profile,
             value: app.userModel.level,
             rank: 0,
         };
@@ -180,6 +189,7 @@ export class RankWindow extends BaseWindow {
         const avatarSprite = playerNode.getChildByName('headshot').getChildByName('head').getComponent(Sprite);
         this._playerAvatarLoadVersion++;
         this.loadAvatar(avatarSprite, selfItem.profile, this._playerAvatarLoadVersion);
+        this.views['player'].active = true;
     }
 
     /** 初始化排行榜虚拟列表 */
@@ -271,7 +281,7 @@ export class RankWindow extends BaseWindow {
         if (avatarUrl.length <= 0) {
             rankItemRuntime.avatarUrl = avatarUrl;
             rankItemRuntime.avatarLoadVersion++;
-            rankItemRuntime.avatarSprite.spriteFrame = null;
+            rankItemRuntime.avatarSprite.spriteFrame = this.getDefaultAvatarSpriteFrame(rankItemRuntime.avatarSprite);
             return;
         }
         if (rankItemRuntime.avatarUrl === avatarUrl) {
@@ -289,18 +299,21 @@ export class RankWindow extends BaseWindow {
         avatarLoadVersion: number,
         rankItemRuntime?: RankItemRuntime,
     ) {
+        /** 头像默认精灵帧 */
+        const defaultAvatarSpriteFrame = this.getDefaultAvatarSpriteFrame(avatarSprite);
         if (avatarUrl.length <= 0) {
-            avatarSprite.spriteFrame = null;
+            avatarSprite.spriteFrame = defaultAvatarSpriteFrame;
             return;
         }
-        avatarSprite.spriteFrame = null;
-        assetManager.loadRemote<ImageAsset>(avatarUrl, (error, imageAsset) => {
+        avatarSprite.spriteFrame = defaultAvatarSpriteFrame;
+        assetManager.loadRemote<ImageAsset>(avatarUrl, { ext: WECHAT_AVATAR_IMAGE_EXTENSION }, (error, imageAsset) => {
             if (error) {
                 console.warn(`[RankWindow] 头像加载失败: ${avatarUrl}`, error);
                 return;
             }
             if (imageAsset === null) {
-                throw new Error(`[RankWindow] 头像加载结果为空: ${avatarUrl}`);
+                console.warn(`[RankWindow] 头像加载结果为空: ${avatarUrl}`);
+                return;
             }
             if (!isValid(avatarSprite.node, true)) {
                 return;
@@ -311,7 +324,26 @@ export class RankWindow extends BaseWindow {
             if (rankItemRuntime === undefined && avatarLoadVersion !== this._playerAvatarLoadVersion) {
                 return;
             }
-            avatarSprite.spriteFrame = SpriteFrame.createWithImage(imageAsset);
+            /** 头像纹理 */
+            const avatarTexture = new Texture2D();
+            avatarTexture.image = imageAsset;
+            /** 头像精灵帧 */
+            const avatarSpriteFrame = new SpriteFrame();
+            avatarSpriteFrame.texture = avatarTexture;
+            avatarSprite.spriteFrame = avatarSpriteFrame;
         });
+    }
+
+    /** 获取预制体配置的默认头像精灵帧 */
+    private getDefaultAvatarSpriteFrame(avatarSprite: Sprite): SpriteFrame {
+        if (this._defaultAvatarSpriteFrame !== null) {
+            return this._defaultAvatarSpriteFrame;
+        }
+        const defaultSpriteFrame = avatarSprite.spriteFrame;
+        if (defaultSpriteFrame === null) {
+            throw new Error('[RankWindow] 头像节点缺少默认精灵帧');
+        }
+        this._defaultAvatarSpriteFrame = defaultSpriteFrame;
+        return this._defaultAvatarSpriteFrame;
     }
 }

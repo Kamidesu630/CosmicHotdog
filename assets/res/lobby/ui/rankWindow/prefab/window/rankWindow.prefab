@@ -1570,7 +1570,7 @@
         "__id__": 125
       }
     ],
-    "_active": false,
+    "_active": true,
     "_components": [
       {
         "__id__": 131
@@ -2598,7 +2598,7 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": true,
+    "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""
@@ -5581,6 +5581,8 @@
       "__id__": 0
     },
     "fileId": "f44AbFhsVEA7xxRUUDRxDt",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -5687,6 +5689,8 @@
       "__id__": 0
     },
     "fileId": "77Ri36z9NM9qXgj2D4BB9L",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
