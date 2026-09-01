@@ -81,6 +81,10 @@ export class UIMgr extends BaseMgr {
     public async showWindow(eventName: AppEventType, data?: any) {
         /** 本次打开请求对应的版本 */
         const requestVersion = this.getWindowRequestVersion(eventName);
+        /** 当前窗口配置 */
+        const windowConfig = this.windowConfig.getWindowConfig(eventName);
+        /** 仅等待未就绪的远程分包，超过三秒才显示全局转圈 */
+        await this.preloadMissingBundlesIfNeed([windowConfig.bundleName]);
         const { config, prefab } = await this.loadWindowPrefab(eventName);
         if (requestVersion !== this.getWindowRequestVersion(eventName)) {
             return null;
@@ -202,7 +206,7 @@ export class UIMgr extends BaseMgr {
             return;
         }
 
-        this.showLoading(loadingText, 0);
+        this.showLoading(loadingText);
         try {
             for (let i = 0; i < missingBundleNameList.length; i++) {
                 await app.loadResMgr.loadBundle(missingBundleNameList[i]);
