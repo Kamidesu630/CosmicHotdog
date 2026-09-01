@@ -4,17 +4,29 @@ import { AppEventType } from '../../appEventType';
 
 const { ccclass } = _decorator;
 
-/** 主页窗口预热顺序，高优先级窗口排在前面 */
-const HOME_WINDOW_WARMUP_EVENT_LIST: AppEventType[] = [
-    AppEventType.GAME_BATTLE_PREP_WINDOW,
-    AppEventType.GAME_HERO_WINDOW,
-    AppEventType.GAME_SETTING_WINDOW,
-    AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,
-    AppEventType.GAME_TASK_WINDOW,
-    AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
-    AppEventType.GAME_VICTORY_WINDOW,
-    AppEventType.GAME_OVER_WINDOW,
-];
+/** 构建主页窗口预热顺序，高优先级窗口排在前面 */
+function buildHomeWindowWarmupEventList(): AppEventType[] {
+    /** 主页常用窗口预热列表 */
+    const eventList: AppEventType[] = [
+        AppEventType.GAME_RANK_WINDOW,
+        AppEventType.GAME_HEAD_SELECT_WINDOW,
+        AppEventType.GAME_BATTLE_PREP_WINDOW,
+        AppEventType.GAME_HERO_WINDOW,
+        AppEventType.GAME_SETTING_WINDOW,
+        AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,
+        AppEventType.GAME_TASK_WINDOW,
+        AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
+        AppEventType.GAME_VICTORY_WINDOW,
+        AppEventType.GAME_OVER_WINDOW,
+    ];
+    if (typeof tt !== 'undefined') {
+        eventList.push(AppEventType.GAME_ENTRY_REWARD_WINDOW);
+    }
+    return eventList;
+}
+
+/** 主页窗口预热顺序 */
+const HOME_WINDOW_WARMUP_EVENT_LIST = buildHomeWindowWarmupEventList();
 
 /** 通用弹窗背景预热路径列表 */
 const COMMON_WINDOW_PREFAB_PATH_LIST: string[] = [
