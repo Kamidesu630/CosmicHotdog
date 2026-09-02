@@ -41,6 +41,9 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 奖励操作是否正在处理 */
     private _isRewardProcessing: boolean = false;
 
+    /** 当前弹窗是否已关闭 */
+    private _isWindowClosed: boolean = false;
+
     constructor(){
         super();
         this.views['btn_1'] = null;
@@ -59,6 +62,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 初始化弹窗并绑定交互 */
     private addListener(data: RewardAdPopUpWindowData) {
         this._rewardType = data.rewardType;
+        this._isWindowClosed = false;
         this.bindClickEvent(this.views['btn_2'], this.tripleReward,true);
         this.bindClickEvent(this.views['btn_1'], this.shareReward,true);
         this.bindClickEvent(this.views['btn'], this.closeWindow,true);
@@ -72,8 +76,10 @@ export class RewardAdPopUpWindow extends BaseWindow {
             return;
         }
 
+        /** 本次分享锁定的奖励类型 */
+        const rewardType = this._rewardType;
         /** 当日已成功领取的分享奖励次数 */
-        const shareRewardCount = this.getTodayShareRewardCount();
+        const shareRewardCount = this.getTodayShareRewardCount(rewardType);
         /** 本次分享是否可领取奖励 */
         const canReceiveShareReward = shareRewardCount < this._dailyShareRewardLimit;
 
@@ -87,8 +93,8 @@ export class RewardAdPopUpWindow extends BaseWindow {
             if (!canReceiveShareReward) {
                 return;
             }
-            app.timeMgr.addTodayCount(this.getDailyShareRewardKey());
-            this.grantReward(this.getBaseReward());
+            app.timeMgr.addTodayCount(this.getDailyShareRewardKey(rewardType));
+            this.grantReward(rewardType, this.getBaseReward(rewardType));
         }
         finally {
             this._isRewardProcessing = false;
@@ -101,14 +107,18 @@ export class RewardAdPopUpWindow extends BaseWindow {
             return;
         }
 
+        /** 本次广告锁定的奖励类型 */
+        const rewardType = this._rewardType;
+        /** 本次广告锁定的广告位 */
+        const rewardedVideoPlacement = this.getRewardedVideoPlacement(rewardType);
         this._isRewardProcessing = true;
         try {
             /** 广告是否完整观看 */
-            const isRewarded = await app.sdkMgr.playRewardedVideo(this.getRewardedVideoPlacement());
+            const isRewarded = await app.sdkMgr.playRewardedVideo(rewardedVideoPlacement);
             if (!isRewarded) {
                 return;
             }
-            this.grantReward(this.getBaseReward() * this._adRewardMultiple);
+            this.grantReward(rewardType, this.getBaseReward(rewardType) * this._adRewardMultiple);
         }
         finally {
             this._isRewardProcessing = false;
@@ -116,20 +126,20 @@ export class RewardAdPopUpWindow extends BaseWindow {
     }
 
     /** 发放奖励并关闭弹窗 */
-    private grantReward(rewardCount: number) {
-        if (this._rewardType === RewardAdType.GOLD) {
+    private grantReward(rewardType: RewardAdType, rewardCount: number) {
+        if (rewardType === RewardAdType.GOLD) {
             app.userModel.gold = app.userModel.gold + rewardCount;
-            this.closeSelf();
+            this.closeWindow();
             return;
         }
 
         app.userModel.addPhysical(rewardCount);
-        this.closeSelf();
+        this.closeWindow();
     }
 
     /** 获取当前奖励基数 */
-    private getBaseReward() {
-        if (this._rewardType === RewardAdType.GOLD) {
+    private getBaseReward(rewardType: RewardAdType) {
+        if (rewardType === RewardAdType.GOLD) {
             return app.gameRulesConfig.goldAdReward;
         }
         return app.gameRulesConfig.physicalAdReward;
@@ -139,20 +149,20 @@ export class RewardAdPopUpWindow extends BaseWindow {
     private refreshRewardNumber() {
         /** 奖励数量文本组件 */
         const rewardNumberLabel = this.views['num'].getComponent(Label);
-        rewardNumberLabel.string = `x${this.getBaseReward()}`;
+        rewardNumberLabel.string = `x${this.getBaseReward(this._rewardType)}`;
     }
 
     /** 获取当前奖励的每日分享业务键 */
-    private getDailyShareRewardKey() {
-        if (this._rewardType === RewardAdType.GOLD) {
+    private getDailyShareRewardKey(rewardType: RewardAdType) {
+        if (rewardType === RewardAdType.GOLD) {
             return this._goldDailyShareRewardKey;
         }
         return this._physicalDailyShareRewardKey;
     }
 
     /** 获取当前奖励的激励广告位 */
-    private getRewardedVideoPlacement() {
-        if (this._rewardType === RewardAdType.GOLD) {
+    private getRewardedVideoPlacement(rewardType: RewardAdType) {
+        if (rewardType === RewardAdType.GOLD) {
             return RewardedVideoAdPlacement.GOLD;
         }
         return RewardedVideoAdPlacement.PHYSICAL;
@@ -164,17 +174,26 @@ export class RewardAdPopUpWindow extends BaseWindow {
             this._shareCountText = this.views['tips'].getComponent(Label);
         }
         /** 当日已成功领取的分享奖励次数 */
-        const shareRewardCount = this.getTodayShareRewardCount();
+        const shareRewardCount = this.getTodayShareRewardCount(this._rewardType);
         this._shareCountText.string = `今日分享奖励次数：${shareRewardCount}/${this._dailyShareRewardLimit}`;
     }
 
     /** 获取当日已成功领取的分享奖励次数 */
-    private getTodayShareRewardCount() {
-        return app.timeMgr.getTodayCount(this.getDailyShareRewardKey());
+    private getTodayShareRewardCount(rewardType: RewardAdType) {
+        return app.timeMgr.getTodayCount(this.getDailyShareRewardKey(rewardType));
     }
 
     /** 关闭弹窗 */
     public closeWindow() {
+        if (this._isWindowClosed) {
+            return;
+        }
+        this._isWindowClosed = true;
         this.closeSelf();
+    }
+
+    protected onDestroy() {
+        this._isWindowClosed = true;
+        super.onDestroy();
     }
 }

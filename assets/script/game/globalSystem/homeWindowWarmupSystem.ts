@@ -15,6 +15,8 @@ function buildHomeWindowWarmupEventList(): AppEventType[] {
         AppEventType.GAME_SETTING_WINDOW,
         AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,
         AppEventType.GAME_TASK_WINDOW,
+        AppEventType.GAME_GET_GOLD_WINDOW,
+        AppEventType.GAME_GET_PHYSICAL_WINDOW,
         AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
         AppEventType.GAME_VICTORY_WINDOW,
         AppEventType.GAME_OVER_WINDOW,
