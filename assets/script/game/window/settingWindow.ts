@@ -186,6 +186,7 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 点击重试当前关卡 */
     private onClickRetry() {
+        app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         this.closeWindow();
         app.notification.emit(AppEventType.GAME_RESTART_EVENT);
     }

@@ -4,6 +4,8 @@ import app from '../../app';
 export enum RewardedVideoAdPlacement {
     /** 复活 */
     REVIVE = 1,
+    /** 体力 */
+    PHYSICAL = 2,
     /** 等级 */
     LEVEL = 3,
     /** 金币 */
@@ -78,6 +80,8 @@ export class SdkMgr {
         this.track('LEVEL_ENTER', {
             enter_level_id: this.getLevelProgress(levelId),
             level_id: levelId,
+            coin_amount: app.userModel.gold,
+            stamina_value: app.userModel.physical.physical,
         });
     }
 

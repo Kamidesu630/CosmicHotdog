@@ -155,7 +155,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         if (this._rewardType === RewardAdType.GOLD) {
             return RewardedVideoAdPlacement.GOLD;
         }
-        return RewardedVideoAdPlacement.OTHER;
+        return RewardedVideoAdPlacement.PHYSICAL;
     }
 
     /** 刷新今日分享次数文本 */

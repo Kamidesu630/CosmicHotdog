@@ -281,10 +281,6 @@ export class GameView extends BaseView {
         if (!hasOpenedBattleHelp) {
             throw new Error('[GameView] 首局教程窗口打开失败');
         }
-        if (!app.userModel.hasReportedTutorialStart) {
-            app.sdkMgr.trackTutorialStart();
-            app.userModel.markTutorialStartReported();
-        }
     }
 
     /** 首局进入战斗后静默预加载启动页及当前英雄展示资源 */
