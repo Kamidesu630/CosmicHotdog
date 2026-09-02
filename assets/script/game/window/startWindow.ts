@@ -77,6 +77,7 @@ export class StartWindow extends BaseWindow {
         this.updateGold();
         this.refreshTaskRedPoint();
         this.views['physical'].addComponent(PhyscialUpdate).initUI();
+        app.uiMgr.registerStartMainNode(this.views['main']);
         this.refreshStartButton();
         this.refreshHeroBigSpine();
         this.refreshHeroHeadIcon();
@@ -273,6 +274,11 @@ export class StartWindow extends BaseWindow {
     public closeStartWindow() {
         app.audioMgr.cancelStartAudioThenBgm();
         this.closeSelf();
+    }
+
+    protected onDestroy() {
+        app.uiMgr.unregisterStartMainNode(this.views['main']);
+        super.onDestroy();
     }
 
     /**开启任务系统窗口*/

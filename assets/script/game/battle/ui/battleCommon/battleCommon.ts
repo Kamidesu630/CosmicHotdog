@@ -85,6 +85,11 @@ export class BattleCommon extends BaseWindow {
     /** 自动瞄准开关文本 */
     private _autoAttackText: Label = null;
 
+    protected onDestroy() {
+        this._skillPanel.destroy();
+        super.onDestroy();
+    }
+
     constructor() {
         super();
         this.views['gold'] = null;

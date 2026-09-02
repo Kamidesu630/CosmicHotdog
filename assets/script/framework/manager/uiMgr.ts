@@ -31,6 +31,10 @@ export class UIMgr extends BaseMgr {
     private _loadingShowTimer: any = null;
     /** 延迟隐藏定时器 */
     private _loadingHideTimer: any = null;
+    /** 启动页角色大立绘节点 */
+    private _startMainNode: Node = null;
+    /** 当前覆盖启动页角色大立绘的窗口集合 */
+    private _startMainCoverWindowSet: Set<BaseWindow> = new Set();
 
     constructor() {
         super();
@@ -97,6 +101,7 @@ export class UIMgr extends BaseMgr {
         windowbg.addChild(node);
         node.setPosition(new Vec3(0, 0, 0));
         const script = node.addComponent(config.script) as BaseWindow;
+        this.bindStartMainCoverWindow(script, config);
         script.initUI(data);
         if (config.isPopUpAnim) {
             script.isPopUpWindow = config.isPopUpAnim;
@@ -111,7 +116,60 @@ export class UIMgr extends BaseMgr {
             script.isTipsAnimation = config.isTipsAnimation;
             script.showBTipsAnimation();
         }
+        if (!config.isPopUpAnim && !config.isBottomAnimation && !config.isTipsAnimation) {
+            script.notifyWindowShowFinished();
+        }
         return script;
+    }
+
+    /** 注册启动页角色大立绘节点 */
+    public registerStartMainNode(startMainNode: Node) {
+        this._startMainNode = startMainNode;
+        this._startMainCoverWindowSet.clear();
+        this.refreshStartMainVisible();
+    }
+
+    /** 注销启动页角色大立绘节点 */
+    public unregisterStartMainNode(startMainNode: Node) {
+        if (this._startMainNode !== startMainNode) {
+            return;
+        }
+        this._startMainNode = null;
+        this._startMainCoverWindowSet.clear();
+    }
+
+    /** 绑定启动页角色大立绘遮挡窗口生命周期 */
+    private bindStartMainCoverWindow(window: BaseWindow, config: any) {
+        if (config.hideStartMain !== true || this._startMainNode === null) {
+            return;
+        }
+        window.setWindowLifecycleCallbacks(
+            () => this.addStartMainCoverWindow(window),
+            () => this.removeStartMainCoverWindow(window),
+        );
+    }
+
+    /** 添加启动页角色大立绘遮挡窗口 */
+    private addStartMainCoverWindow(window: BaseWindow) {
+        if (this._startMainNode === null) {
+            return;
+        }
+        this._startMainCoverWindowSet.add(window);
+        this.refreshStartMainVisible();
+    }
+
+    /** 移除启动页角色大立绘遮挡窗口 */
+    private removeStartMainCoverWindow(window: BaseWindow) {
+        this._startMainCoverWindowSet.delete(window);
+        if (this._startMainNode === null) {
+            return;
+        }
+        this.refreshStartMainVisible();
+    }
+
+    /** 刷新启动页角色大立绘显示状态 */
+    private refreshStartMainVisible() {
+        this._startMainNode.active = this._startMainCoverWindowSet.size === 0;
     }
 
     /**

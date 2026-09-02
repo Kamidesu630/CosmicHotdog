@@ -42,6 +42,8 @@ interface WindowConfigType {
     isBottomAnimation?:boolean,
     /**是否为提示弹窗*/
     isTipsAnimation?:boolean,
+    /** 是否在启动页隐藏角色大立绘 */
+    hideStartMain?: boolean,
 }
 
 interface WindowPattern {
@@ -99,6 +101,7 @@ export class WindowConfig {
             bundleName:"settingWindow",
             script:SettingWindow,
             isPopUpAnim:true,
+            hideStartMain: true,
         })
         // 提示界面
         this.addConfig({
@@ -163,6 +166,7 @@ export class WindowConfig {
             bundleName:"shopUpgradeWindow",
             script:ShopUpgradeWindow,
             isPopUpAnim:true,
+            hideStartMain: true,
         })
         // 战斗准备界面
         this.addConfig({
@@ -171,6 +175,7 @@ export class WindowConfig {
             bundleName:"battlePrepWindow",
             script:BattlePrepWindow,
             isBottomAnimation:true,
+            hideStartMain: true,
         })
         // 胜利过渡界面窗口
         this.addConfig({
@@ -196,6 +201,7 @@ export class WindowConfig {
             bundleName:"taskWindow",
             script:TaskWindow,
             isPopUpAnim:true,
+            hideStartMain: true,
         })
         // 角色界面
         this.addConfig({
@@ -204,6 +210,7 @@ export class WindowConfig {
             bundleName:"heroWindow",
             script:HeroWindow,
             isBottomAnimation:true,
+            hideStartMain: true,
         })
 
         // GM界面
@@ -275,6 +282,7 @@ export class WindowConfig {
             bundleName:"rankWindow",
             script:RankPopWindow,
             isPopUpAnim:true,
+            hideStartMain: true,
         })
     }
 }

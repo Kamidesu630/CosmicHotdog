@@ -29,6 +29,15 @@ export class BaseWindow extends BaseView {
     /**UI根节点 */
     public UiAutoScaler: Node[] = [];
 
+    /** 窗口入场完成回调 */
+    private _onWindowShowFinished: () => void = null;
+
+    /** 窗口开始关闭回调 */
+    private _onWindowCloseStarted: () => void = null;
+
+    /** 窗口是否已经开始关闭 */
+    private _hasWindowCloseStarted: boolean = false;
+
     constructor() {
         super();
     }
@@ -38,6 +47,7 @@ export class BaseWindow extends BaseView {
         this.node.setScale(new Vec3(0, 0, 0));
         tween(this.node)
             .to(0.3, { scale: new Vec3(1, 1, 1) }, { easing: "backInOut" })
+            .call(() => this.notifyWindowShowFinished())
             .start();
     }
 
@@ -48,6 +58,7 @@ export class BaseWindow extends BaseView {
         this.node.setPosition(0, -1500, 0);
         tween(this.node)
             .to(BOTTOM_WINDOW_SHOW_DURATION, { position: new Vec3(0, 0, 0) }, { easing: 'quartOut' })
+            .call(() => this.notifyWindowShowFinished())
             .start();
 
         tween(opacity)
@@ -116,6 +127,7 @@ export class BaseWindow extends BaseView {
 
     /**关闭自身窗口（带动画） */
     public closeSelf(pop?:boolean) {
+        this.notifyWindowCloseStarted();
         if (this.isTipsAnimation) {
             this.hideTipsAnimation();
             return;
@@ -131,6 +143,38 @@ export class BaseWindow extends BaseView {
         }
         else{
             this.node.parent.destroy();
+        }
+    }
+
+    /** 设置窗口生命周期回调 */
+    public setWindowLifecycleCallbacks(onShowFinished: () => void, onCloseStarted: () => void) {
+        this._onWindowShowFinished = onShowFinished;
+        this._onWindowCloseStarted = onCloseStarted;
+    }
+
+    /** 通知窗口入场展示完成 */
+    public notifyWindowShowFinished() {
+        if (this._hasWindowCloseStarted) {
+            return;
+        }
+        const onShowFinished = this._onWindowShowFinished;
+        this._onWindowShowFinished = null;
+        if (onShowFinished !== null) {
+            onShowFinished();
+        }
+    }
+
+    /** 通知窗口开始关闭 */
+    private notifyWindowCloseStarted() {
+        if (this._hasWindowCloseStarted) {
+            return;
+        }
+        this._hasWindowCloseStarted = true;
+        this._onWindowShowFinished = null;
+        const onCloseStarted = this._onWindowCloseStarted;
+        this._onWindowCloseStarted = null;
+        if (onCloseStarted !== null) {
+            onCloseStarted();
         }
     }
 
