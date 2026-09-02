@@ -7,7 +7,7 @@
     "defaultAttributeSlotCount": 3,
     "defaultWeaponSlotCount": 3,
     "goldAdReward": 100,
-    "physicalAdReward": 50,
+    "physicalAdReward": 6,
     "sidebarGoldReward": 100
   }
 }
