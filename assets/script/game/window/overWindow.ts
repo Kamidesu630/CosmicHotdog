@@ -30,6 +30,9 @@ export class OverWindow extends BaseWindow {
         this.views['home'] = null;
         this.views['gold'] = null;
         this.views['timeText'] = null;
+        this.views['title2'] = null;
+        this.views['reviveText'] = null;
+        this.views['addTimeText'] = null;
     }
 
     public initUI(data?: any) {
@@ -84,6 +87,7 @@ export class OverWindow extends BaseWindow {
             app.combatData.commonBattleHUD.setEntrySelectVisible(true);
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
             app.audioMgr.resumeTargetBgm();
+            app.combatData.addReviveCount();
             this.closeSelf();
             hasCompletedRevive = true;
         }
@@ -128,6 +132,7 @@ export class OverWindow extends BaseWindow {
             app.combatData.resetGameOverWarningRequested = true;
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
             app.audioMgr.resumeTargetBgm();
+            app.combatData.addReviveCount();
             this.closeSelf();
             hasCompletedRevive = true;
         }
@@ -149,13 +154,23 @@ export class OverWindow extends BaseWindow {
     /** 刷新复活按钮显示状态 */
     private refreshReviveButtonState() {
         const gameOverReason = app.combatData.gameOverReason;
-        this.views['btn_2'].active = gameOverReason === GameOverReason.HERO_DEAD;
-        this.views['btn_3'].active = gameOverReason === GameOverReason.TIME_OUT;
-        if (gameOverReason === GameOverReason.HERO_DEAD) {
+        /** 本局剩余复活次数 */
+        const remainReviveCount = app.gameRulesConfig.maxReviveCount - app.combatData.reviveCount;
+        /** 是否仍可复活 */
+        const canRevive = remainReviveCount > 0;
+        const isHeroDead = gameOverReason === GameOverReason.HERO_DEAD;
+        const isTimeOut = gameOverReason === GameOverReason.TIME_OUT;
+        this.views['title2'].getComponent(Label).string = isHeroDead ? '是否复活？' : '时间耗尽';
+        this.views['btn_2'].active = canRevive && isHeroDead;
+        this.views['btn_3'].active = canRevive && isTimeOut;
+        const reviveText = remainReviveCount > 1 ? `复活(${remainReviveCount})` : '复活';
+        this.views['reviveText'].getComponent(Label).string = reviveText;
+        this.views['addTimeText'].getComponent(Label).string = reviveText;
+        if (canRevive && isHeroDead) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REVIVE);
             return;
         }
-        if (gameOverReason === GameOverReason.TIME_OUT) {
+        if (canRevive && isTimeOut) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ADD_TIME);
         }
     }

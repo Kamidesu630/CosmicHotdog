@@ -467,6 +467,17 @@ export class CombatData{
         return this._battleRemainTime;
     }
 
+    /** 本局已使用复活次数 */
+    private _reviveCount: number = 0;
+    /** 获取本局已使用复活次数 */
+    public get reviveCount(): number {
+        return this._reviveCount;
+    }
+    /** 增加本局已使用复活次数 */
+    public addReviveCount() {
+        this._reviveCount += 1;
+    }
+
     /** 当前正在进行的关卡波次，未进入波次时为 0 */
     private _currentBattleWave: number = 0;
     /** 设置当前正在进行的关卡波次 */
@@ -648,6 +659,7 @@ export class CombatData{
         this._battleCameraSystem = null;
         this._dropRegistrySystem = null;
         this._battleRemainTime = 0;
+        this._reviveCount = 0;
         this._currentBattleWave = 0;
         this._isBossWaveReached = false;
         this._gameOverReason = GameOverReason.NONE;

@@ -26,6 +26,8 @@ interface GameRulesRow {
     physicalAdReward: number;
     /** 侧边栏每日金币奖励 */
     sidebarGoldReward: number;
+    /** 本局最大复活次数 */
+    maxReviveCount: number;
 }
 
 /** 游戏基础规则配置表 */
@@ -69,6 +71,9 @@ export class GameRulesConfig {
     /** 侧边栏每日金币奖励 */
     private _sidebarGoldReward: number = 0;
 
+    /** 本局最大复活次数 */
+    private _maxReviveCount: number = 0;
+
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
     }
@@ -94,6 +99,7 @@ export class GameRulesConfig {
         this._goldAdReward = this.readIntegerRule(gameRules.goldAdReward, 'goldAdReward', 0);
         this._physicalAdReward = this.readIntegerRule(gameRules.physicalAdReward, 'physicalAdReward', 0);
         this._sidebarGoldReward = this.readIntegerRule(gameRules.sidebarGoldReward, 'sidebarGoldReward', 0);
+        this._maxReviveCount = this.readIntegerRule(gameRules.maxReviveCount, 'maxReviveCount', 0);
         this._isReady = true;
     }
 
@@ -140,6 +146,11 @@ export class GameRulesConfig {
     /** 获取侧边栏每日金币奖励 */
     public get sidebarGoldReward() {
         return this._sidebarGoldReward;
+    }
+
+    /** 获取本局最大复活次数 */
+    public get maxReviveCount() {
+        return this._maxReviveCount;
     }
 
     /** 读取并校验非负整数规则 */

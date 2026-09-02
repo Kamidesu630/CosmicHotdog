@@ -8,6 +8,7 @@
     "defaultWeaponSlotCount": 3,
     "goldAdReward": 100,
     "physicalAdReward": 6,
-    "sidebarGoldReward": 100
+    "sidebarGoldReward": 100,
+    "maxReviveCount": 2
   }
 }
