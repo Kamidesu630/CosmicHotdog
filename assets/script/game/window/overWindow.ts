@@ -128,6 +128,9 @@ export class OverWindow extends BaseWindow {
                 return;
             }
             app.combatData.battleRemainTime += 30;
+            /** 当前英雄控制器 */
+            const heroController = app.combatData.heroData.node.getComponent(HeroController);
+            heroController.startReviveInvincibility();
             app.combatData.gameOverReason = GameOverReason.NONE;
             app.combatData.resetGameOverWarningRequested = true;
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);

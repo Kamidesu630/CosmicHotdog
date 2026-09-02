@@ -13,8 +13,6 @@ import { HeroSkillController as HeroSkillRuntimeController } from './heroSkillCo
 
 const { ccclass } = _decorator;
 
-/** 复活后无敌持续秒数 */
-const REVIVE_INVINCIBLE_DURATION_SECONDS = 2;
 /** 攻击目标指向的保留时长（秒） */
 const ATTACK_TARGET_INDICATOR_HOLD_SECONDS = 1;
 /** 弧度转换角度系数 */
@@ -260,8 +258,15 @@ export class HeroController extends BaseWindow {
     public reviveWithInvincible() {
         this.heroStatsScript.resetStats();
         app.combatData.battleCameraSystem.resetDeathGrayTransition();
-        this.heroStatsScript.startInvincible(REVIVE_INVINCIBLE_DURATION_SECONDS);
-        this.heroEffectScript.playReviveInvincibleBlink(REVIVE_INVINCIBLE_DURATION_SECONDS);
+        this.startReviveInvincibility();
+    }
+
+    /** 开启复活与加时后的无敌状态 */
+    public startReviveInvincibility() {
+        /** 配置的无敌持续秒数 */
+        const durationSeconds = app.gameRulesConfig.reviveInvincibility;
+        this.heroStatsScript.startInvincible(durationSeconds);
+        this.heroEffectScript.playReviveInvincibleBlink(durationSeconds);
     }
 
     /** 移除一个英雄技能 */

@@ -9,6 +9,7 @@
     "goldAdReward": 100,
     "physicalAdReward": 6,
     "sidebarGoldReward": 100,
-    "maxReviveCount": 2
+    "maxReviveCount": 2,
+    "reviveInvincibility": 3
   }
 }

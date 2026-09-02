@@ -28,6 +28,8 @@ interface GameRulesRow {
     sidebarGoldReward: number;
     /** 本局最大复活次数 */
     maxReviveCount: number;
+    /** 复活与加时后的无敌持续秒数 */
+    reviveInvincibility: number;
 }
 
 /** 游戏基础规则配置表 */
@@ -74,6 +76,9 @@ export class GameRulesConfig {
     /** 本局最大复活次数 */
     private _maxReviveCount: number = 0;
 
+    /** 复活与加时后的无敌持续秒数 */
+    private _reviveInvincibility: number = 0;
+
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
     }
@@ -100,6 +105,7 @@ export class GameRulesConfig {
         this._physicalAdReward = this.readIntegerRule(gameRules.physicalAdReward, 'physicalAdReward', 0);
         this._sidebarGoldReward = this.readIntegerRule(gameRules.sidebarGoldReward, 'sidebarGoldReward', 0);
         this._maxReviveCount = this.readIntegerRule(gameRules.maxReviveCount, 'maxReviveCount', 0);
+        this._reviveInvincibility = this.readIntegerRule(gameRules.reviveInvincibility, 'reviveInvincibility', 1);
         this._isReady = true;
     }
 
@@ -151,6 +157,11 @@ export class GameRulesConfig {
     /** 获取本局最大复活次数 */
     public get maxReviveCount() {
         return this._maxReviveCount;
+    }
+
+    /** 获取复活与加时后的无敌持续秒数 */
+    public get reviveInvincibility() {
+        return this._reviveInvincibility;
     }
 
     /** 读取并校验非负整数规则 */
