@@ -295,7 +295,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 432,
+      "width": 288,
       "height": 144.64
     },
     "_anchorPoint": {
@@ -331,7 +331,7 @@
       "b": 59,
       "a": 255
     },
-    "_string": "我是休闲玩家，技能\n请帮我自动瞄准",
+    "_string": "休闲玩家\n（自动瞄准）",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 48,
@@ -747,7 +747,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 432,
+      "width": 288,
       "height": 144.64
     },
     "_anchorPoint": {
@@ -783,7 +783,7 @@
       "b": 87,
       "a": 255
     },
-    "_string": "我是高难玩家，技能\n操作我自己来放",
+    "_string": "高难玩家\n（手动施法）",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 48,

@@ -16,7 +16,7 @@ const GOLD_ITEM_ID = 501;
 const PROGRESS_CELL_INACTIVE_COLOR = new Color(51, 51, 51, 255);
 
 /** 已升级进度格颜色 */
-const PROGRESS_CELL_ACTIVE_COLOR = new Color(26, 94, 102, 255);
+const PROGRESS_CELL_ACTIVE_COLOR = new Color(247, 169, 3, 255);
 
 /** 体魄强化局外属性键 */
 const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';

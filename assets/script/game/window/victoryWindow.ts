@@ -12,9 +12,9 @@ interface MapDataRow {
     /** 地图稳定键 */
     mapKey: string;
     /** 通关额外奖励物品编号列表 */
-    reward: number[];
+    reward?: number[];
     /** 通关额外奖励物品数量列表 */
-    rewardNum: number[];
+    rewardNum?: number[];
 }
 
 @ccclass('victoryWindow')
@@ -192,6 +192,11 @@ export class VictoryWindow extends BaseWindow {
         const rewardItemIdList = mapData.reward;
         /** 当前关卡额外奖励物品数量列表 */
         const rewardCountList = mapData.rewardNum;
+        if (rewardItemIdList === undefined || rewardCountList === undefined) {
+            /** 无额外奖励时也需解除下一关按钮的加载锁定 */
+            this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = true;
+            return;
+        }
         if (rewardItemIdList.length !== rewardCountList.length) {
             throw new Error(`[VictoryWindow] 关卡奖励配置长度不一致: mapId=${app.combatData.mapId}, reward=${rewardItemIdList.length}, rewardNum=${rewardCountList.length}`);
         }

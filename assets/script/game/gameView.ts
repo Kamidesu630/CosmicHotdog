@@ -16,9 +16,9 @@ interface MapDataRow {
     /** 进入关卡消耗的体力 */
     physical: number;
     /** 通关额外奖励物品编号列表 */
-    reward: number[];
+    reward?: number[];
     /** 通关额外奖励物品数量列表 */
-    rewardNum: number[];
+    rewardNum?: number[];
 }
 
 @ccclass('GameView')
@@ -501,6 +501,9 @@ export class GameView extends BaseView {
         const rewardItemIdList = mapData.reward;
         /** 当前关卡额外奖励物品数量列表 */
         const rewardCountList = mapData.rewardNum;
+        if (rewardItemIdList === undefined || rewardCountList === undefined) {
+            return;
+        }
         if (rewardItemIdList.length !== rewardCountList.length) {
             throw new Error(`[GameView] 关卡奖励配置长度不一致: mapId=${app.combatData.mapId}, reward=${rewardItemIdList.length}, rewardNum=${rewardCountList.length}`);
         }

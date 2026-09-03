@@ -10,13 +10,7 @@
       4057,
       2279
     ],
-    "physical": 2,
-    "reward": [
-      505
-    ],
-    "rewardNum": [
-      1
-    ]
+    "physical": 2
   },
   "2": {
     "mapKey": "initMap",
