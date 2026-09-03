@@ -125,6 +125,11 @@ export class EnemyBrain extends UnitBrainBase {
             return this.node.getWorldPosition(this._attackTargetWorldPosition);
         }
 
+        if (this._attackTarget === this._heroNode) {
+            /** 玩家攻击距离判定锚点 */
+            return targetRuntime.hitAreaNode.getWorldPosition(this._attackTargetWorldPosition);
+        }
+
         /** 目标身体锚点 */
         const body = targetRuntime.body;
         if (body !== null) {

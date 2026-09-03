@@ -8,6 +8,9 @@ import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '.
 
 const { ccclass } = _decorator;
 
+/** 怪物建筑与地图阻塞判定半径，始终按怪物中心点通行 */
+const OBSTACLE_COLLISION_RADIUS = 0;
+
 /**
  * UnitMove - 通用单位移动组件
  *
@@ -280,7 +283,7 @@ export class UnitMove extends BaseWindow {
         this._hasMoveTarget = true;
 
         this.node.getWorldPosition(this._worldPosition);
-        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size)) {
+        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, OBSTACLE_COLLISION_RADIUS)) {
             pathfindingSystems.cancelUnitPathfinding(this);
             this._isPathfindingQueued = false;
             this._isDirectChase = true;
@@ -406,7 +409,7 @@ export class UnitMove extends BaseWindow {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         this.node.getWorldPosition(this._worldPosition);
 
-        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, this.unitStats.size)) {
+        if (pathfindingSystems.hasLineOfSightByWorldWithRadius(this._worldPosition, this._requestedTargetWorldPosition, OBSTACLE_COLLISION_RADIUS)) {
             this._isDirectChase = true;
             this._path = [];
             this._pathIndex = 0;
@@ -418,7 +421,7 @@ export class UnitMove extends BaseWindow {
         const result = pathfindingSystems.beginUnitPathfinding(
             this._worldPosition,
             this._requestedTargetWorldPosition,
-            this.unitStats.size,
+            OBSTACLE_COLLISION_RADIUS,
             this,
         );
         if (result === null) {
@@ -518,7 +521,7 @@ export class UnitMove extends BaseWindow {
         } else {
             this._candidateWorldPosition.set(localPos);
         }
-        return pathfindingSystems.isWalkableWorldWithRadius(this._candidateWorldPosition, this.unitStats.size);
+        return pathfindingSystems.isWalkableWorldWithRadius(this._candidateWorldPosition, OBSTACLE_COLLISION_RADIUS);
     }
 
     /** 尝试将候选本地坐标裁到地图边界内，再判断是否可走 */
@@ -535,7 +538,7 @@ export class UnitMove extends BaseWindow {
     private _tryRecoverFromStuck(deltaTime: number) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         this.node.getWorldPosition(this._worldPosition);
-        const isCurrentPositionWalkable = pathfindingSystems.isWalkableWorldWithRadius(this._worldPosition, this.unitStats.size);
+        const isCurrentPositionWalkable = pathfindingSystems.isWalkableWorldWithRadius(this._worldPosition, OBSTACLE_COLLISION_RADIUS);
         if (isCurrentPositionWalkable) {
             this._stuckElapsed += deltaTime;
             if (this._stuckElapsed < this._stuckRecoveryDelay) {
@@ -549,7 +552,7 @@ export class UnitMove extends BaseWindow {
             : undefined;
         const hasRecoveryPosition = pathfindingSystems.findNearestWalkableWorldPositionWithRadius(
             this._worldPosition,
-            this.unitStats.size,
+            OBSTACLE_COLLISION_RADIUS,
             this._stuckRecoveryWorldPosition,
             this._stuckRecoverySearchRadius,
             minSearchRadius,
@@ -582,7 +585,7 @@ export class UnitMove extends BaseWindow {
 
         pathfindingSystems.clampWorldPosInsideMapBounds(
             this._candidateWorldPosition,
-            this.unitStats.size,
+            OBSTACLE_COLLISION_RADIUS,
             this._clampedWorldPosition
         );
 

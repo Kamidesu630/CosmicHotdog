@@ -114,6 +114,10 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         if (targetRuntime === null) {
             return targetNode.getWorldPosition(this._attackTargetWorldPosition);
         }
+        if (targetNode === this._heroNode) {
+            /** 玩家攻击距离判定锚点 */
+            return targetRuntime.hitAreaNode.getWorldPosition(this._attackTargetWorldPosition);
+        }
         if (targetRuntime.body !== null) {
             return targetRuntime.body.getWorldPosition(this._attackTargetWorldPosition);
         }

@@ -22,6 +22,9 @@ const GM_TARGET_RANGE_SPAWN_MIN_RADIUS = 36;
 /** GM 靶场怪物环绕靶点的最大半径 */
 const GM_TARGET_RANGE_SPAWN_MAX_RADIUS = 120;
 
+/** 怪物建筑与地图阻塞判定半径，始终按怪物中心点通行 */
+const ENEMY_OBSTACLE_COLLISION_RADIUS = 0;
+
 /** 激活中的单种怪物生成状态 */
 interface ActiveSpawnEnemyState {
     /** 怪物运行时配置 */
@@ -437,10 +440,7 @@ export class EnemySpawnSystems extends BaseWindow {
             if (this.hasReachedEnemyMaxCount()) {
                 return false;
             }
-            const spawnPosition = this.findSpawnWorldPosition(
-                enemyState.enemySpawnRuntime.enemyId,
-                activeWaveState.waveRuntime,
-            );
+            const spawnPosition = this.findSpawnWorldPosition(activeWaveState.waveRuntime);
             if (spawnPosition === null) {
                 return false;
             }
@@ -544,19 +544,17 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 查找可生成的世界坐标 */
-    private findSpawnWorldPosition(enemyId: number, waveRuntime: SpawnWaveRuntime) {
-        return this.findSpawnWorldPositionByBossState(enemyId, waveRuntime.bossWave);
+    private findSpawnWorldPosition(waveRuntime: SpawnWaveRuntime) {
+        return this.findSpawnWorldPositionByBossState(waveRuntime.bossWave);
     }
 
     /** 按是否为 Boss 查找怪物出生位置 */
-    private findSpawnWorldPositionByBossState(enemyId: number, isBoss: boolean) {
+    private findSpawnWorldPositionByBossState(isBoss: boolean) {
         if (isBoss) {
             return app.combatData.bossSpawnWorldPosition.clone();
         }
 
-        const unitData = this._unitAllData[String(enemyId)];
-        const enemySize = Number(unitData.size);
-        return this.findOuterCircleWalkableWorldPosition(enemySize);
+        return this.findOuterCircleWalkableWorldPosition();
     }
 
     /** 获取普通怪屏幕外固定出生圆周半径 */
@@ -566,7 +564,7 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 在普通怪屏幕外固定圆周上查找可行走世界坐标 */
-    public findOuterCircleWalkableWorldPosition(enemySize: number) {
+    public findOuterCircleWalkableWorldPosition() {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         const heroNode = app.combatData.heroData.node;
         const spawnRadius = this.getOuterCircleRadius();
@@ -581,11 +579,11 @@ export class EnemySpawnSystems extends BaseWindow {
 
             pathfindingSystems.clampWorldPosInsideMapBounds(
                 this.spawnWorldPosition,
-                enemySize,
+                ENEMY_OBSTACLE_COLLISION_RADIUS,
                 this.spawnWorldPosition
             );
 
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this.spawnWorldPosition, enemySize)) {
+            if (!pathfindingSystems.isWalkableWorldWithRadius(this.spawnWorldPosition, ENEMY_OBSTACLE_COLLISION_RADIUS)) {
                 continue;
             }
 
@@ -760,10 +758,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 /** 当前 Boss 波次怪物配置 */
                 const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
                 for (let j = 0; j < enemySpawnRuntime.count; j++) {
-                    const spawnPosition = this.findSpawnWorldPosition(
-                        enemySpawnRuntime.enemyId,
-                        bossWaveRuntime,
-                    );
+                    const spawnPosition = this.findSpawnWorldPosition(bossWaveRuntime);
                     if (spawnPosition === null) {
                         continue;
                     }
@@ -875,7 +870,7 @@ export class EnemySpawnSystems extends BaseWindow {
         const spawnCount = Math.min(GM_TARGET_RANGE_SPAWN_COUNT, remainCount);
         for (let i = 0; i < spawnCount; i++) {
             const enemyId = this.pickTargetRangeEnemyId();
-            const spawnWorldPosition = this.findTargetRangeSpawnWorldPosition(enemyId);
+            const spawnWorldPosition = this.findTargetRangeSpawnWorldPosition();
             if (spawnWorldPosition === null) {
                 throw new Error(`[EnemySpawnSystems] 靶场怪物出生点生成失败，enemyId: ${enemyId}`);
             }
@@ -940,9 +935,7 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 查找靶场普通怪出生位置 */
-    private findTargetRangeSpawnWorldPosition(enemyId: number) {
-        const unitData = this._unitAllData[String(enemyId)];
-        const enemySize = Number(unitData.size);
+    private findTargetRangeSpawnWorldPosition() {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         const targetWorldPosition = app.combatData.bossSpawnWorldPosition;
         for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
@@ -958,7 +951,7 @@ export class EnemySpawnSystems extends BaseWindow {
             }
             pathfindingSystems.clampWorldPosInsideMapBounds(
                 this.spawnWorldPosition,
-                enemySize,
+                ENEMY_OBSTACLE_COLLISION_RADIUS,
                 this._targetRangeClampedWorldPosition,
             );
             clampWorldPositionInsidePolygon(
@@ -966,7 +959,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 app.combatData.bossArenaWorldPointList,
                 this._targetRangeClampedWorldPosition,
             );
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this._targetRangeClampedWorldPosition, enemySize)) {
+            if (!pathfindingSystems.isWalkableWorldWithRadius(this._targetRangeClampedWorldPosition, ENEMY_OBSTACLE_COLLISION_RADIUS)) {
                 continue;
             }
             return this._targetRangeClampedWorldPosition.clone();

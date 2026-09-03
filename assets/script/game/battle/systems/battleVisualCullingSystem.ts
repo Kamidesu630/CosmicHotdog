@@ -142,7 +142,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
         let heroOffsetY = this._unitWorldPosition.y - this._heroWorldPosition.y;
         let heroDistanceSq = heroOffsetX * heroOffsetX + heroOffsetY * heroOffsetY;
         if (heroDistanceSq > relocateDistanceSq) {
-            const relocateWorldPosition = app.combatData.enemySpawnSystems.findOuterCircleWalkableWorldPosition(unitController.unitStats.size);
+            const relocateWorldPosition = app.combatData.enemySpawnSystems.findOuterCircleWalkableWorldPosition();
             if (relocateWorldPosition !== null) {
                 unitController.unitMove.teleportToWorldPosition(relocateWorldPosition);
                 this._unitWorldPosition.set(relocateWorldPosition);
