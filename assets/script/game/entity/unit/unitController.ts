@@ -252,7 +252,7 @@ export class UnitController extends BaseWindow {
 
         if (this._status === status) {
             if (status === UnitStatus.CHASE) {
-                this.unitMove.moveTo(this.unitBrain.attackTargetPosition);
+                this.unitMove.moveToAttackRange(this.unitBrain.attackTargetPosition, this.unitStats.attackRange);
             }
             if (status !== UnitStatus.ATTACK) {
                 return;
@@ -268,7 +268,7 @@ export class UnitController extends BaseWindow {
                 this.targetLoock = false;
                 break;
             case UnitStatus.CHASE:
-                this.unitMove.moveTo(this.unitBrain.attackTargetPosition);
+                this.unitMove.moveToAttackRange(this.unitBrain.attackTargetPosition, this.unitStats.attackRange);
                 this.unitAnimation.playRunAnimation();
                 break;
             case UnitStatus.ATTACK: {

@@ -20,6 +20,14 @@ interface PathfindingSearchRuntime {
     allowedClusterMask: Uint8Array | null;
     /** 是否已从区块走廊切换到整图回退 */
     isFallbackSearch: boolean;
+    /** 是否以攻击范围内任意可达格作为终点 */
+    isAttackRangeSearch: boolean;
+    /** 攻击目标世界坐标 X */
+    targetWorldX: number;
+    /** 攻击目标世界坐标 Y */
+    targetWorldY: number;
+    /** 攻击范围平方 */
+    attackRangeSq: number;
 }
 
 /** A* 搜索层，负责路径计算 */
@@ -166,7 +174,54 @@ export class PathfindingAStar {
             radius: radius,
             allowedClusterMask: allowedClusterMask,
             isFallbackSearch: false,
+            isAttackRangeSearch: false,
+            targetWorldX: endWorldPos.x,
+            targetWorldY: endWorldPos.y,
+            attackRangeSq: 0,
         };
+        this.initializeActiveSearch();
+        return null;
+    }
+
+    /** 初始化一次以攻击范围内任意可达格为终点的可续跑 A* */
+    public beginPathSearchToAttackRangeByWorld(startWorldPos: Vec3, targetWorldPos: Vec3, attackRange: number, radius: number): WorldPathResult | null {
+        if (this._activeSearchRuntime !== null) {
+            throw new Error('[PathfindingAStar] 同一时刻只能进行一次可续跑搜索');
+        }
+        if (attackRange <= 0) {
+            throw new Error(`[PathfindingAStar] 攻击范围必须大于0: attackRange=${attackRange}`);
+        }
+
+        const startGrid = this._grid.getNearestWalkableGridByWorld(
+            startWorldPos,
+            (gridX: number, gridY: number) => this._blockMap.isWalkableGridWithRadius(gridX, gridY, radius)
+        );
+        if (startGrid === null) {
+            return this.buildFailedResult('起点附近不存在可达网格');
+        }
+
+        const startIndex = this._grid.toIndex(startGrid.x, startGrid.y);
+        const targetGrid = this._grid.worldToGrid(targetWorldPos);
+        const attackRangeSq = attackRange * attackRange;
+        this._activeSearchRuntime = {
+            startIndex: startIndex,
+            endIndex: -1,
+            endGridX: targetGrid.x,
+            endGridY: targetGrid.y,
+            radius: radius,
+            allowedClusterMask: null,
+            isFallbackSearch: true,
+            isAttackRangeSearch: true,
+            targetWorldX: targetWorldPos.x,
+            targetWorldY: targetWorldPos.y,
+            attackRangeSq: attackRangeSq,
+        };
+        if (this.isGridInsideAttackRange(startIndex, this._activeSearchRuntime)) {
+            const result = this.buildWorldPathResult([{ x: startGrid.x, y: startGrid.y }]);
+            this._activeSearchRuntime = null;
+            return result;
+        }
+
         this.initializeActiveSearch();
         return null;
     }
@@ -197,8 +252,8 @@ export class PathfindingAStar {
             const currentIndex = this.popOpen(runtime.endGridX, runtime.endGridY);
             this._state[currentIndex] = 2;
             expandedCount += 1;
-            if (currentIndex === runtime.endIndex) {
-                const gridPath = this.buildPath(runtime.endIndex);
+            if (this.isSearchArrived(currentIndex, runtime)) {
+                const gridPath = this.buildPath(currentIndex);
                 this._activeSearchRuntime = null;
                 return this.buildWorldPathResult(gridPath);
             }
@@ -297,6 +352,24 @@ export class PathfindingAStar {
     /** 构建寻路失败结果 */
     private buildFailedResult(reason: string): WorldPathResult {
         return { success: false, reason: reason, worldPath: [], gridPath: [] };
+    }
+
+    /** 判断当前扩展节点是否已进入攻击范围或抵达固定终点 */
+    private isSearchArrived(currentIndex: number, runtime: PathfindingSearchRuntime): boolean {
+        if (!runtime.isAttackRangeSearch) {
+            return currentIndex === runtime.endIndex;
+        }
+        return this.isGridInsideAttackRange(currentIndex, runtime);
+    }
+
+    /** 判断网格中心是否进入攻击目标范围 */
+    private isGridInsideAttackRange(gridIndex: number, runtime: PathfindingSearchRuntime): boolean {
+        const grid = this._grid.getGridCoordBySparseIndex(gridIndex);
+        const worldX = -this._grid.halfGridWidth + (grid.x + 0.5) * this._grid.cellWidth;
+        const worldY = -this._grid.halfGridHeight + (grid.y + 0.5) * this._grid.cellHeight;
+        const offsetX = worldX - runtime.targetWorldX;
+        const offsetY = worldY - runtime.targetWorldY;
+        return offsetX * offsetX + offsetY * offsetY <= runtime.attackRangeSq;
     }
 
     /** 在指定区块走廊内执行 A*，走廊为空时搜索整张地图 */

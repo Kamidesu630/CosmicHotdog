@@ -160,6 +160,32 @@ export class PathfindingSystems extends BaseWindow {
         return null;
     }
 
+    /** 启动一次以攻击范围内任意可达格为终点的单位寻路 */
+    public beginUnitPathfindingToAttackRange(
+        startWorldPos: Vec3,
+        targetWorldPos: Vec3,
+        attackRange: number,
+        radius: number,
+        unitMove: UnitMove,
+    ): WorldPathResult | null {
+        if (this._activePathfindingUnitMove !== null || this._aStar.isPathSearchActive) {
+            throw new Error('[PathfindingSystems] 已存在进行中的 A* 搜索');
+        }
+
+        const result = this._aStar.beginPathSearchToAttackRangeByWorld(
+            startWorldPos,
+            targetWorldPos,
+            attackRange,
+            radius,
+        );
+        if (result !== null) {
+            return result;
+        }
+        this._activePathfindingUnitMove = unitMove;
+        this._activePathfindingCacheKey = null;
+        return null;
+    }
+
     /**
      * 初始化地图网格
      * 用途：

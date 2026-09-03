@@ -74,6 +74,9 @@ export class UnitMove extends BaseWindow {
     /** 当前活动寻路对应的移动请求版本 */
     private _activePathfindingRequestVersion: number = 0;
 
+    /** 追击时允许抵达的攻击范围，0 表示必须抵达目标点 */
+    private _attackRange: number = 0;
+
     /** 是否启用邻居分离计算 */
     private _isAvoidanceEnabled: boolean = true;
 
@@ -261,6 +264,21 @@ export class UnitMove extends BaseWindow {
 
     /** 更新追击目标；直线可达则直追，否则复用已有路径或申请一次 A* */
     public moveTo(targetWorldPosition: Vec3, onArrive?: () => void) {
+        this._attackRange = 0;
+        this._moveTo(targetWorldPosition, onArrive);
+    }
+
+    /** 追击到攻击范围内的任意可达位置 */
+    public moveToAttackRange(targetWorldPosition: Vec3, attackRange: number) {
+        if (attackRange <= 0) {
+            throw new Error(`[UnitMove] 攻击范围必须大于0: attackRange=${attackRange}`);
+        }
+        this._attackRange = attackRange;
+        this._moveTo(targetWorldPosition);
+    }
+
+    /** 更新移动目标；直线可达则直追，否则复用已有路径或申请一次 A* */
+    private _moveTo(targetWorldPosition: Vec3, onArrive?: () => void) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         if (!pathfindingSystems) {
             console.error('[UnitMove] mapPathfindingSystems 未初始化，无法执行寻路');
@@ -327,6 +345,7 @@ export class UnitMove extends BaseWindow {
         this._path = [];
         this._pathIndex = 0;
         this._onArriveCallback = null;
+        this._attackRange = 0;
         this._avoidanceTimer = 0;
         this._cachedAvoidanceDirection.set(0, 0, 0);
         this._stuckElapsed = 0;
@@ -418,12 +437,20 @@ export class UnitMove extends BaseWindow {
             return;
         }
 
-        const result = pathfindingSystems.beginUnitPathfinding(
-            this._worldPosition,
-            this._requestedTargetWorldPosition,
-            OBSTACLE_COLLISION_RADIUS,
-            this,
-        );
+        const result = this._attackRange > 0
+            ? pathfindingSystems.beginUnitPathfindingToAttackRange(
+                this._worldPosition,
+                this._requestedTargetWorldPosition,
+                this._attackRange,
+                OBSTACLE_COLLISION_RADIUS,
+                this,
+            )
+            : pathfindingSystems.beginUnitPathfinding(
+                this._worldPosition,
+                this._requestedTargetWorldPosition,
+                OBSTACLE_COLLISION_RADIUS,
+                this,
+            );
         if (result === null) {
             return;
         }
