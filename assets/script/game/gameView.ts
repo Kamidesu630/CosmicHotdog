@@ -277,10 +277,17 @@ export class GameView extends BaseView {
 
     /** 玩家确认操作模式后打开首局教程窗口 */
     private async openFirstGameBattleHelp() {
-        const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp();
+        const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp({
+            onTutorialClosed: this.onFirstGameBattleHelpClosed.bind(this),
+        });
         if (!hasOpenedBattleHelp) {
             throw new Error('[GameView] 首局教程窗口打开失败');
         }
+    }
+
+    /** 首局教程弹窗关闭后开放教程完成操作判定 */
+    private onFirstGameBattleHelpClosed() {
+        app.userModel.markTutorialHelpClosed();
     }
 
     /** 首局进入战斗后静默预加载启动页及当前英雄展示资源 */
@@ -453,10 +460,6 @@ export class GameView extends BaseView {
             app.douyinRankMgr.reportTotalRank(app.combatData.mapId);
         }
         this.reportLevelLog(true);
-        if (app.combatData.mapId === 1 && !app.userModel.hasCompletedTutorial) {
-            app.sdkMgr.trackTutorialFinish();
-            app.userModel.completeTutorial();
-        }
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playVictoryClip();

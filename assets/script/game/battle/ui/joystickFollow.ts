@@ -71,6 +71,7 @@ export class JoystickFollow extends BaseWindow {
 
     //触摸点击
     touchStart(event) {
+        app.userModel.tryCompleteTutorialByFirstBattleOperation();
         // 新一次按下默认视为停止指令，只有有效拖动后才会重新开始移动
         this._hasDragged = false;
         this.clearJoystickInput();

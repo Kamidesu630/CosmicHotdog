@@ -94,6 +94,8 @@ interface UserCacheSnapshot {
     hasCompletedFirstGameEntry?: boolean;
     /**是否已完成新手教程*/
     hasCompletedTutorial?: boolean;
+    /**首局教程弹窗是否已经关闭*/
+    hasClosedTutorialHelp?: boolean;
     /**是否已上报新手教程开始*/
     hasReportedTutorialStart?: boolean;
     /**用户设置*/
@@ -117,6 +119,9 @@ export class UserModel{
 
     /** 是否已完成新手教程 */
     private _hasCompletedTutorial: boolean = false;
+
+    /** 首局教程弹窗是否已经关闭 */
+    private _hasClosedTutorialHelp: boolean = false;
 
     /** 是否已经上报过新手教程开始 */
     private _hasReportedTutorialStart: boolean = false;
@@ -515,6 +520,9 @@ export class UserModel{
         this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
         /** 旧版本存档缺少该字段时视为已完成教程，避免对历史用户重复展示教程 */
         this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false;
+        /** 仅本版本新流程实际关闭教程弹窗后，才允许通过首次操作完成教程 */
+        this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true
+            || this._hasCompletedTutorial;
         /** 旧版本存档缺少该字段时视为已上报教程开始，避免对历史用户重复上报 */
         this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false;
     }
@@ -556,7 +564,7 @@ export class UserModel{
         return this._hasCompletedTutorial;
     }
 
-    /** 首次通关第一关后固化新手教程完成状态 */
+    /** 首局教程完成后固化新手教程完成状态 */
     public completeTutorial() {
         if (this._hasCompletedTutorial) {
             return;
@@ -565,7 +573,26 @@ export class UserModel{
         this.saveToLocalCache();
     }
 
-    /** 第一关首通前是否免除入场体力 */
+    /** 记录首局教程弹窗已经关闭 */
+    public markTutorialHelpClosed() {
+        if (this._hasClosedTutorialHelp) {
+            return;
+        }
+        this._hasClosedTutorialHelp = true;
+        this.saveToLocalCache();
+    }
+
+    /** 玩家完成首局教程后的首次有效操作时上报并固化教程完成状态 */
+    public tryCompleteTutorialByFirstBattleOperation() {
+        if (this._hasCompletedTutorial || !this._hasClosedTutorialHelp || app.combatData.mapId !== 1) {
+            return false;
+        }
+        app.sdkMgr.trackTutorialFinish();
+        this.completeTutorial();
+        return true;
+    }
+
+    /** 首局教程完成前是否免除第一关入场体力 */
     public isFirstMapClearFree(mapId: number) {
         return mapId === 1 && !this._hasCompletedTutorial;
     }
@@ -633,6 +660,7 @@ export class UserModel{
             version: UserModel.CACHE_VERSION,
             hasCompletedFirstGameEntry: false,
             hasCompletedTutorial: false,
+            hasClosedTutorialHelp: false,
             hasReportedTutorialStart: false,
             setting: {
                 isMusic: true,
@@ -674,6 +702,7 @@ export class UserModel{
             version: UserModel.CACHE_VERSION,
             hasCompletedFirstGameEntry: !this._isFirstGameEntry,
             hasCompletedTutorial: this._hasCompletedTutorial,
+            hasClosedTutorialHelp: this._hasClosedTutorialHelp,
             hasReportedTutorialStart: this._hasReportedTutorialStart,
             setting: {
                 isMusic: this._isMusic,
@@ -771,6 +800,11 @@ export class UserModel{
         }
         if (cacheSnapshot.hasCompletedTutorial !== undefined) {
             if (typeof cacheSnapshot.hasCompletedTutorial !== 'boolean') {
+                return false;
+            }
+        }
+        if (cacheSnapshot.hasClosedTutorialHelp !== undefined) {
+            if (typeof cacheSnapshot.hasClosedTutorialHelp !== 'boolean') {
                 return false;
             }
         }

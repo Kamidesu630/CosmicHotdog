@@ -20,6 +20,12 @@ import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
 
+/** 局内教程弹窗打开参数 */
+interface BattleHelpOpenData {
+    /** 首局教程关闭回调 */
+    onTutorialClosed: () => void;
+}
+
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
     /** 属性状态栏脚本 */
@@ -469,9 +475,9 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 打开局内帮助界面 */
-    public async openBattleHelp() {
+    public async openBattleHelp(data?: BattleHelpOpenData) {
         app.combatData.battlePauseSystem.pause(BattlePauseReason.HELP);
-        const battleHelpWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_HELP_WINDOW);
+        const battleHelpWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_HELP_WINDOW, data);
         if (battleHelpWindow === null) {
             app.combatData.battlePauseSystem.resume(BattlePauseReason.HELP);
             return false;
