@@ -76,9 +76,9 @@ export class SdkMgr {
         }
     }
     
-    /** 上报进入关卡行为 */
-    public trackLevelEnter(levelId: number) {
-        this._currentLevelRewardedAdCount = 0;
+    /** 上报进入关卡行为，可传入存档恢复的广告完整观看次数 */
+    public trackLevelEnter(levelId: number, rewardedAdCount: number = 0) {
+        this._currentLevelRewardedAdCount = Math.max(0, rewardedAdCount | 0);
         this.track('LEVEL_ENTER', {
             enter_level_id: this.getLevelProgress(levelId),
             level_id: levelId,
@@ -95,6 +95,24 @@ export class SdkMgr {
     /** 上报中途退出关卡行为 */
     public trackLevelExit(levelId: number, duration: number) {
         this.trackLevelResult('LEVEL_EXIT', levelId, duration);
+    }
+
+    /** 上报放弃局内存档的关卡退出行为 */
+    public trackSavedLevelExit(
+        levelId: number,
+        duration: number,
+        currentWave: number,
+        battleGoldGain: number,
+        rewardedAdCount: number,
+    ) {
+        this.trackLevelResult(
+            'LEVEL_EXIT',
+            levelId,
+            duration,
+            currentWave,
+            battleGoldGain,
+            rewardedAdCount,
+        );
     }
 
     /** 上报关卡通关行为 */
@@ -134,6 +152,11 @@ export class SdkMgr {
                     if (res.state === 'close' && res.isEnded) {
                         if (app.combatData.isBattleFlowActive) {
                             this._currentLevelRewardedAdCount = this._currentLevelRewardedAdCount + 1;
+                            if (app.battleSaveSystem.hasCurrentSave) {
+                                app.battleSaveSystem.updateCurrentBattleRewardedAdCount(
+                                    this._currentLevelRewardedAdCount,
+                                );
+                            }
                         }
                         this.track('AD_VIDEO_FINISH', {
                             ad_placement_name: adPlacementName,
@@ -242,6 +265,16 @@ export class SdkMgr {
         return this._sdk;
     }
 
+    /** 获取当前最小循环关卡内完整观看的激励广告次数 */
+    public get currentLevelRewardedAdCount() {
+        return this._currentLevelRewardedAdCount;
+    }
+
+    /** 恢复同一局战斗已完整观看的激励广告次数 */
+    public restoreCurrentLevelRewardedAdCount(rewardedAdCount: number) {
+        this._currentLevelRewardedAdCount = Math.max(0, rewardedAdCount | 0);
+    }
+
     /** 开启 GM 无广告模式 */
     public enableGmNoAdMode() {
         this._isGmNoAdMode = true;
@@ -255,18 +288,25 @@ export class SdkMgr {
     }
 
     /** 上报关卡结算行为 */
-    private trackLevelResult(eventName: 'LEVEL_EXIT' | 'LEVEL_LOSE' | 'LEVEL_PASS', levelId: number, duration: number) {
+    private trackLevelResult(
+        eventName: 'LEVEL_EXIT' | 'LEVEL_LOSE' | 'LEVEL_PASS',
+        levelId: number,
+        duration: number,
+        currentWave: number = app.combatData.currentBattleWave,
+        battleGoldGain: number = app.combatData.battleGoldGain,
+        rewardedAdCount: number = this._currentLevelRewardedAdCount,
+    ) {
         this.track(eventName, {
-            ad_cnt: this._currentLevelRewardedAdCount,
+            ad_cnt: Math.max(0, rewardedAdCount | 0),
             duration: Math.max(0, duration | 0),
-            enter_level_id: eventName === 'LEVEL_PASS' ? 1 : this.getLevelProgress(levelId),
+            enter_level_id: eventName === 'LEVEL_PASS' ? 1 : this.getLevelProgress(levelId, currentWave),
             level_id: levelId,
-            coin_amount: app.userModel.gold + app.combatData.battleGoldGain,
+            coin_amount: app.userModel.gold + Math.max(0, battleGoldGain | 0),
         });
     }
 
     /** 按当前波次计算关卡进度，Boss 波次同样计入总波次数 */
-    private getLevelProgress(levelId: number) {
+    private getLevelProgress(levelId: number, currentWave: number = app.combatData.currentBattleWave) {
         /** 当前关卡配置表 */
         const mapTable = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData');
         /** 当前关卡配置 */
@@ -275,8 +315,6 @@ export class SdkMgr {
         const spawnWaveTable = app.dataConfig.getTable<Record<string, unknown>>(mapData.spawnWave);
         /** 按实际波次顺序排列的波次编号列表 */
         const waveIdList = Object.keys(spawnWaveTable).sort((left, right) => Number(left) - Number(right));
-        /** 当前正在进行的波次编号 */
-        const currentWave = app.combatData.currentBattleWave;
         if (currentWave <= 0) {
             return 0;
         }

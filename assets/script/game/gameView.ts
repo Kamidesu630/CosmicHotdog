@@ -178,6 +178,8 @@ export class GameView extends BaseView {
 
     /** 创建并进入当前战斗 */
     private async enterCurrentBattle() {
+        /** 本次是否恢复已有局内存档 */
+        const isResumingBattle = app.battleSaveSystem.hasPendingResume;
         app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
         /** 战斗加载阶段确保技能预制体资源已加载 */
         app.uiMgr.setLoadingGameWindowDescription('正在加载技能资源...');
@@ -209,7 +211,16 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
-        app.sdkMgr.trackLevelEnter(app.combatData.mapId);
+        /** 本次恢复战斗需要继承的完整观看广告次数 */
+        const resumedRewardedAdCount = app.battleSaveSystem.consumeResumedRewardedAdCount();
+        if (isResumingBattle) {
+            app.sdkMgr.restoreCurrentLevelRewardedAdCount(resumedRewardedAdCount);
+        } else {
+            app.sdkMgr.trackLevelEnter(app.combatData.mapId);
+        }
+        if (isResumingBattle && app.battleSaveSystem.hasCurrentSave) {
+            app.battleSaveSystem.updateCurrentBattleRewardedAdCount(resumedRewardedAdCount);
+        }
     }
 
     /** 启动正常游戏模式 */

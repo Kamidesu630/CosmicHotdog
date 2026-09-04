@@ -211,7 +211,7 @@ export class StartWindow extends BaseWindow {
 
     /** 放弃局内存档并进入战斗准备界面 */
     private async abandonBattleSave() {
-        app.battleSaveSystem.clearSave();
+        app.battleSaveSystem.abandonSave();
         await this.refreshStartButton();
         await this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
     }

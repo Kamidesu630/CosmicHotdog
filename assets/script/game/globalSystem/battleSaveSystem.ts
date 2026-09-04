@@ -53,6 +53,8 @@ export interface BattleSaveSnapshot {
     totalBattleExperience: number;
     /** 本局暂存金币 */
     battleGoldGain?: number;
+    /** 本局完整观看的激励广告次数 */
+    rewardedAdCount?: number;
     /** 已选属性词条 */
     entryList: BattleSaveEntryData[];
     /** 已选武器 */
@@ -66,13 +68,17 @@ export class BattleSaveSystem {
     /** 存档缓存键 */
     private readonly _cacheKey: string = 'battle_save';
     /** 当前支持的存档结构版本 */
-    private readonly _saveVersion: number = 4;
+    private readonly _saveVersion: number = 5;
     /** 不含局内金币字段的旧版存档版本 */
     private readonly _legacySaveVersionWithoutBattleGold: number = 3;
+    /** 不含局内广告次数字段的旧版存档版本 */
+    private readonly _legacySaveVersionWithoutRewardedAdCount: number = 4;
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
     /** 本次进入战斗待恢复的存档 */
     private _pendingSnapshot: BattleSaveSnapshot = null;
+    /** 本次恢复战斗需要继承的完整观看广告次数 */
+    private _resumedRewardedAdCount: number = 0;
 
     constructor(localCacheMgr: LocalCacheMgr) {
         this._localCacheMgr = localCacheMgr;
@@ -123,10 +129,21 @@ export class BattleSaveSystem {
             heroExperience: heroStats.currentExperience,
             totalBattleExperience: heroStats.currentTotalBattleExperience,
             battleGoldGain: app.combatData.battleGoldGain,
+            rewardedAdCount: app.sdkMgr.currentLevelRewardedAdCount,
             entryList,
             weaponList,
             colorAffixId: app.combatData.colorAffixId,
         };
+        this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this._cacheKey, snapshot);
+    }
+
+    /** 更新当前局内存档的完整观看广告次数 */
+    public updateCurrentBattleRewardedAdCount(rewardedAdCount: number) {
+        const snapshot = this.readSnapshot();
+        if (snapshot === null) {
+            throw new Error('[BattleSaveSystem] 局内存档不存在，无法更新完整观看广告次数');
+        }
+        snapshot.rewardedAdCount = Math.max(0, rewardedAdCount | 0);
         this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this._cacheKey, snapshot);
     }
 
@@ -147,6 +164,11 @@ export class BattleSaveSystem {
         }
     }
 
+    /** 是否存在当前局内存档 */
+    public get hasCurrentSave() {
+        return this._localCacheMgr.has(LocalCacheModule.BATTLE, this._cacheKey);
+    }
+
     /** 读取并设置本次战斗待恢复的存档 */
     public async prepareResume() {
         const snapshot = this.readSnapshot();
@@ -161,6 +183,9 @@ export class BattleSaveSystem {
             throw new Error(`[BattleSaveSystem] 局内存档校验失败: ${error}`);
         }
         this._pendingSnapshot = snapshot;
+        this._resumedRewardedAdCount = Number.isInteger(snapshot.rewardedAdCount)
+            ? snapshot.rewardedAdCount as number
+            : 0;
         app.combatData.mapId = snapshot.mapId;
         app.userModel.useHeroId = snapshot.heroId;
     }
@@ -168,6 +193,37 @@ export class BattleSaveSystem {
     /** 是否存在待恢复存档 */
     public get hasPendingResume() {
         return this._pendingSnapshot !== null;
+    }
+
+    /** 读取并清空本次恢复战斗需要继承的完整观看广告次数 */
+    public consumeResumedRewardedAdCount() {
+        const rewardedAdCount = this._resumedRewardedAdCount;
+        this._resumedRewardedAdCount = 0;
+        return rewardedAdCount;
+    }
+
+    /** 放弃局内存档并按存档进度上报关卡退出 */
+    public abandonSave() {
+        const snapshot = this.readSnapshot();
+        if (snapshot === null) {
+            throw new Error('[BattleSaveSystem] 局内存档不存在，无法放弃');
+        }
+        /** 旧版存档未记录局内暂存金币时按零处理 */
+        const battleGoldGain = Number.isInteger(snapshot.battleGoldGain)
+            ? snapshot.battleGoldGain as number
+            : 0;
+        /** 旧版存档未记录完整观看广告次数时按零处理 */
+        const rewardedAdCount = Number.isInteger(snapshot.rewardedAdCount)
+            ? snapshot.rewardedAdCount as number
+            : 0;
+        app.sdkMgr.trackSavedLevelExit(
+            snapshot.mapId,
+            snapshot.battleElapsedSeconds,
+            snapshot.wave,
+            battleGoldGain,
+            rewardedAdCount,
+        );
+        this.clearSave();
     }
 
     /** 在英雄与刷怪系统初始化完成后恢复战斗 */
@@ -198,6 +254,7 @@ export class BattleSaveSystem {
     /** 删除局内存档 */
     public clearSave() {
         this._pendingSnapshot = null;
+        this._resumedRewardedAdCount = 0;
         this._localCacheMgr.remove(LocalCacheModule.BATTLE, this._cacheKey);
     }
 
@@ -219,7 +276,11 @@ export class BattleSaveSystem {
 
     /** 校验局内存档与当前配置是否匹配 */
     private async validateSnapshot(snapshot: BattleSaveSnapshot) {
-        if (snapshot.version !== this._saveVersion && snapshot.version !== this._legacySaveVersionWithoutBattleGold) {
+        if (
+            snapshot.version !== this._saveVersion
+            && snapshot.version !== this._legacySaveVersionWithoutRewardedAdCount
+            && snapshot.version !== this._legacySaveVersionWithoutBattleGold
+        ) {
             throw new Error(`[BattleSaveSystem] 存档版本不兼容: version=${snapshot.version}`);
         }
         if (!Number.isInteger(snapshot.mapId) || !Number.isInteger(snapshot.heroId)) {
@@ -247,6 +308,15 @@ export class BattleSaveSystem {
             if (!Number.isInteger(snapshot.battleGoldGain) || snapshot.battleGoldGain < 0) {
                 throw new Error(`[BattleSaveSystem] 本局暂存金币非法: battleGoldGain=${snapshot.battleGoldGain}`);
             }
+            if (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0) {
+                throw new Error(`[BattleSaveSystem] 本局完整观看广告次数非法: rewardedAdCount=${snapshot.rewardedAdCount}`);
+            }
+        }
+        if (
+            snapshot.rewardedAdCount !== undefined
+            && (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0)
+        ) {
+            throw new Error(`[BattleSaveSystem] 本局完整观看广告次数非法: rewardedAdCount=${snapshot.rewardedAdCount}`);
         }
         if (!Array.isArray(snapshot.entryList) || !Array.isArray(snapshot.weaponList)) {
             throw new Error('[BattleSaveSystem] 词条或武器存档列表非法');
