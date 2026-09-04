@@ -8,6 +8,8 @@ interface MapRow {
     spawnWave: string;
     /** 场上敌人最大数量 */
     enemyMaxCount: number;
+    /** 关卡全局怪物系数，未配置时默认为 1 */
+    globalMultiplier?: number;
 }
 
 /** 波次配置 */
@@ -119,6 +121,8 @@ export class EnemySpawnData {
         const spawnWaveTableName = String(mapRow.spawnWave);
         /** 当前地图统一波次配置表 */
         const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(spawnWaveTableName);
+        /** 当前关卡全局怪物系数 */
+        const globalMultiplier = this.parseOptionalPositiveNumber(mapRow.globalMultiplier, 'mapData', mapKey, 'globalMultiplier', 1);
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
             mapId: this._mapId,
@@ -139,7 +143,7 @@ export class EnemySpawnData {
         for (let i = 0; i < waveKeyList.length; i++) {
             const waveKey = waveKeyList[i];
             const waveRow = spawnWaveTable[waveKey];
-            const waveRuntime = this.buildWaveRuntime(waveKey, waveRow);
+            const waveRuntime = this.buildWaveRuntime(waveKey, waveRow, globalMultiplier);
             if (stageRuntime.waveMap.has(waveRuntime.wave)) {
                 throw new Error(`[EnemySpawnData] 波次编号重复: table=${spawnWaveTableName}, wave=${waveRuntime.wave}`);
             }
@@ -154,7 +158,7 @@ export class EnemySpawnData {
     }
 
     /** 构建单波运行时数据 */
-    private buildWaveRuntime(waveKey: string, waveRow: SpawnWaveRow) {
+    private buildWaveRuntime(waveKey: string, waveRow: SpawnWaveRow, globalMultiplier: number) {
         const wave = Number(waveKey);
         if (!Number.isFinite(wave) || wave <= 0) {
             throw new Error(`[EnemySpawnData] 波次编号非法: wave=${waveKey}`);
@@ -174,7 +178,10 @@ export class EnemySpawnData {
         const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWave', waveKey, 'enemyId', true);
         const countList = this.parseRequiredIntegerArray(waveRow.count, 'spawnWave', waveKey, 'count', true);
         const duration = this.parseRequiredNumber(waveRow.duration, 'spawnWave', waveKey, 'duration', false);
-        const baseMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWave', waveKey, 'baseMultiplier', true);
+        /** 波次系数占关卡全局系数的比例 */
+        const waveMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWave', waveKey, 'baseMultiplier', true);
+        /** 最终怪物系数 */
+        const baseMultiplier = globalMultiplier * waveMultiplier;
         this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'count', countList.length);
 
         const enemySpawnList: SpawnEnemyRuntime[] = [];
@@ -288,6 +295,20 @@ export class EnemySpawnData {
             throw new Error(`[EnemySpawnData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${numberValue}`);
         }
         return numberValue;
+    }
+
+    /** 解析可选正数配置，字段缺失时使用默认值 */
+    private parseOptionalPositiveNumber(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+        defaultValue: number,
+    ) {
+        if (rawValue === undefined) {
+            return defaultValue;
+        }
+        return this.parseRequiredNumber(rawValue, tableName, rowKey, fieldName, true);
     }
 
     /** 校验两个配置数组长度一致 */

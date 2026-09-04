@@ -10,7 +10,8 @@
       4057,
       2279
     ],
-    "physical": 2
+    "physical": 2,
+    "globalMultiplier": 1
   },
   "2": {
     "mapKey": "initMap",
