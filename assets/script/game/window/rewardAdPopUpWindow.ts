@@ -1,5 +1,6 @@
 import { _decorator, Label } from 'cc';
 import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
@@ -110,6 +111,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         /** 当日已成功领取的分享奖励次数 */
         const shareRewardCount = this.getTodayShareRewardCount(rewardType);
         if (shareRewardCount >= this._dailyShareRewardLimit) {
+            this.showDailyRewardLimitTip();
             return;
         }
 
@@ -139,6 +141,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         /** 当日已成功领取的广告奖励次数 */
         const adRewardCount = this.getTodayAdRewardCount(rewardType);
         if (adRewardCount >= this._dailyAdRewardLimit) {
+            this.showDailyRewardLimitTip();
             return;
         }
 
@@ -239,6 +242,11 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 获取当日已成功领取的广告奖励次数 */
     private getTodayAdRewardCount(rewardType: RewardAdType) {
         return app.timeMgr.getTodayCount(this.getDailyAdRewardKey(rewardType));
+    }
+
+    /** 显示每日奖励额度已用完提示 */
+    private showDailyRewardLimitTip() {
+        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日奖励已用完');
     }
 
     /** 刷新距离次日零点的重置倒计时 */
