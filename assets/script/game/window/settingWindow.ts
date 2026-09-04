@@ -20,6 +20,9 @@ export class SettingWindow extends CommonPopupWindow {
     /** 开启 GM 窗口所需点击次数 */
     private static readonly GM_WINDOW_CLICK_COUNT: number = 99;
 
+    /** 是否允许通过点击隐藏入口打开 GM 窗口 */
+    public static isGmEnabled: boolean = true;
+
     /** 打开来源 */
     private _source: string = '';
 
@@ -61,6 +64,11 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 连续点击隐藏入口后打开 GM 窗口 */
     private onClickCheating() {
+        if (!SettingWindow.isGmEnabled) {
+            this._cheatingClickCount = 0;
+            return;
+        }
+
         this._cheatingClickCount = this._cheatingClickCount + 1;
         if (this._cheatingClickCount !== SettingWindow.GM_WINDOW_CLICK_COUNT) {
             return;
