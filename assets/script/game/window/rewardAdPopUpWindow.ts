@@ -20,11 +20,17 @@ export interface RewardAdPopUpWindowData {
 
 @ccclass('RewardAdPopUpWindow')
 export class RewardAdPopUpWindow extends BaseWindow {
+    /** 每日重置周期秒数 */
+    private readonly _dailyResetIntervalSecond: number = 24 * 60 * 60;
+
     /** 广告奖励倍数 */
     private readonly _adRewardMultiple: number = 3;
 
     /** 每日分享奖励上限 */
     private readonly _dailyShareRewardLimit: number = 3;
+
+    /** 每日广告奖励上限 */
+    private readonly _dailyAdRewardLimit: number = 3;
 
     /** 金币每日分享奖励业务键 */
     private readonly _goldDailyShareRewardKey: string = 'goldAdShareReward';
@@ -32,11 +38,29 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 体力每日分享奖励业务键 */
     private readonly _physicalDailyShareRewardKey: string = 'physicalAdShareReward';
 
+    /** 金币每日广告奖励业务键 */
+    private readonly _goldDailyAdRewardKey: string = 'goldAdReward';
+
+    /** 体力每日广告奖励业务键 */
+    private readonly _physicalDailyAdRewardKey: string = 'physicalAdReward';
+
     /** 当前奖励类型 */
     private _rewardType: RewardAdType = RewardAdType.GOLD;
 
-    /** 分享次数文本组件 */
+    /** 分享剩余次数文本组件 */
     private _shareCountText: Label = null;
+
+    /** 广告剩余次数文本组件 */
+    private _adCountText: Label = null;
+
+    /** 分享奖励重置倒计时文本组件 */
+    private _shareResetTimeText: Label = null;
+
+    /** 广告奖励重置倒计时文本组件 */
+    private _adResetTimeText: Label = null;
+
+    /** 每日奖励倒计时秒级调度回调 */
+    private readonly _dailyRewardTickCallback = this.refreshDailyResetCountdown.bind(this);
 
     /** 奖励操作是否正在处理 */
     private _isRewardProcessing: boolean = false;
@@ -49,7 +73,10 @@ export class RewardAdPopUpWindow extends BaseWindow {
         this.views['btn_1'] = null;
         this.views['btn_2'] = null;
         this.views['close'] = null;
-        this.views['tips'] = null;
+        this.views['tips_1'] = null;
+        this.views['tips_2'] = null;
+        this.views['time_1'] = null;
+        this.views['time_2'] = null;
         this.views['btn'] = null;
         this.views['num'] = null;
     }
@@ -67,7 +94,8 @@ export class RewardAdPopUpWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_1'], this.shareReward,true);
         this.bindClickEvent(this.views['btn'], this.closeWindow,true);
         this.refreshRewardNumber();
-        this.refreshShareCountText();
+        this.refreshRewardCountText();
+        app.timeMgr.registerSecondTick(this._dailyRewardTickCallback);
         app.sdkMgr.trackRewardedVideoAdPlacementShow(this.getRewardedVideoPlacement(this._rewardType));
     }
 
@@ -81,17 +109,15 @@ export class RewardAdPopUpWindow extends BaseWindow {
         const rewardType = this._rewardType;
         /** 当日已成功领取的分享奖励次数 */
         const shareRewardCount = this.getTodayShareRewardCount(rewardType);
-        /** 本次分享是否可领取奖励 */
-        const canReceiveShareReward = shareRewardCount < this._dailyShareRewardLimit;
+        if (shareRewardCount >= this._dailyShareRewardLimit) {
+            return;
+        }
 
         this._isRewardProcessing = true;
         try {
             /** 分享是否成功 */
             const isShared = await app.sdkMgr.shareGame('一起来玩诡异入侵吧！');
             if (!isShared) {
-                return;
-            }
-            if (!canReceiveShareReward) {
                 return;
             }
             app.timeMgr.addTodayCount(this.getDailyShareRewardKey(rewardType));
@@ -110,6 +136,12 @@ export class RewardAdPopUpWindow extends BaseWindow {
 
         /** 本次广告锁定的奖励类型 */
         const rewardType = this._rewardType;
+        /** 当日已成功领取的广告奖励次数 */
+        const adRewardCount = this.getTodayAdRewardCount(rewardType);
+        if (adRewardCount >= this._dailyAdRewardLimit) {
+            return;
+        }
+
         /** 本次广告锁定的广告位 */
         const rewardedVideoPlacement = this.getRewardedVideoPlacement(rewardType);
         this._isRewardProcessing = true;
@@ -119,6 +151,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
             if (!isRewarded) {
                 return;
             }
+            app.timeMgr.addTodayCount(this.getDailyAdRewardKey(rewardType));
             this.grantReward(rewardType, this.getBaseReward(rewardType) * this._adRewardMultiple);
         }
         finally {
@@ -161,6 +194,14 @@ export class RewardAdPopUpWindow extends BaseWindow {
         return this._physicalDailyShareRewardKey;
     }
 
+    /** 获取当前奖励的每日广告业务键 */
+    private getDailyAdRewardKey(rewardType: RewardAdType) {
+        if (rewardType === RewardAdType.GOLD) {
+            return this._goldDailyAdRewardKey;
+        }
+        return this._physicalDailyAdRewardKey;
+    }
+
     /** 获取当前奖励的激励广告位 */
     private getRewardedVideoPlacement(rewardType: RewardAdType) {
         if (rewardType === RewardAdType.GOLD) {
@@ -169,19 +210,79 @@ export class RewardAdPopUpWindow extends BaseWindow {
         return RewardedVideoAdPlacement.PHYSICAL;
     }
 
-    /** 刷新今日分享次数文本 */
-    private refreshShareCountText() {
+    /** 刷新今日剩余奖励次数文本 */
+    private refreshRewardCountText() {
         if (this._shareCountText === null) {
-            this._shareCountText = this.views['tips'].getComponent(Label);
+            this._shareCountText = this.views['tips_1'].getComponent(Label);
         }
+        if (this._adCountText === null) {
+            this._adCountText = this.views['tips_2'].getComponent(Label);
+        }
+
         /** 当日已成功领取的分享奖励次数 */
         const shareRewardCount = this.getTodayShareRewardCount(this._rewardType);
-        this._shareCountText.string = `今日分享奖励次数：${shareRewardCount}/${this._dailyShareRewardLimit}`;
+        /** 当日已成功领取的广告奖励次数 */
+        const adRewardCount = this.getTodayAdRewardCount(this._rewardType);
+        /** 今日剩余分享奖励次数 */
+        const remainingShareRewardCount = this._dailyShareRewardLimit - shareRewardCount;
+        /** 今日剩余广告奖励次数 */
+        const remainingAdRewardCount = this._dailyAdRewardLimit - adRewardCount;
+        this._shareCountText.string = `今日剩余分享奖励次数:${remainingShareRewardCount}`;
+        this._adCountText.string = `今日剩余广告奖励次数:${remainingAdRewardCount}`;
     }
 
     /** 获取当日已成功领取的分享奖励次数 */
     private getTodayShareRewardCount(rewardType: RewardAdType) {
         return app.timeMgr.getTodayCount(this.getDailyShareRewardKey(rewardType));
+    }
+
+    /** 获取当日已成功领取的广告奖励次数 */
+    private getTodayAdRewardCount(rewardType: RewardAdType) {
+        return app.timeMgr.getTodayCount(this.getDailyAdRewardKey(rewardType));
+    }
+
+    /** 刷新距离次日零点的重置倒计时 */
+    private refreshDailyResetCountdown() {
+        if (this._shareResetTimeText === null) {
+            this._shareResetTimeText = this.views['time_1'].getComponent(Label);
+        }
+        if (this._adResetTimeText === null) {
+            this._adResetTimeText = this.views['time_2'].getComponent(Label);
+        }
+
+        /** 当前本地时间 */
+        const now = new Date();
+        /** 次日零点时间 */
+        const nextDayStartTime = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        /** 距离次日零点的剩余秒数 */
+        const remainingSecond = Math.ceil((nextDayStartTime.getTime() - now.getTime()) / 1000);
+        /** 倒计时文本 */
+        const countdownText = this.formatDailyResetCountdown(remainingSecond);
+        this._shareResetTimeText.string = countdownText;
+        this._adResetTimeText.string = countdownText;
+
+        if (remainingSecond === this._dailyResetIntervalSecond) {
+            this.refreshRewardCountText();
+        }
+    }
+
+    /** 格式化每日重置倒计时 */
+    private formatDailyResetCountdown(remainingSecond: number) {
+        /** 安全的剩余秒数 */
+        const safeRemainingSecond = Math.max(0, remainingSecond | 0);
+        /** 小时数 */
+        const hour = Math.floor(safeRemainingSecond / 3600);
+        /** 分钟数 */
+        const minute = Math.floor(safeRemainingSecond % 3600 / 60);
+        /** 秒数 */
+        const second = safeRemainingSecond % 60;
+        /** 小时文本 */
+        const hourText = hour < 10 ? `0${hour}` : `${hour}`;
+        /** 分钟文本 */
+        const minuteText = minute < 10 ? `0${minute}` : `${minute}`;
+        /** 秒数文本 */
+        const secondText = second < 10 ? `0${second}` : `${second}`;
+        return `${hourText}:${minuteText}:${secondText}`;
     }
 
     /** 关闭弹窗 */
@@ -195,6 +296,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
 
     protected onDestroy() {
         this._isWindowClosed = true;
+        app.timeMgr.unregisterSecondTick(this._dailyRewardTickCallback);
         super.onDestroy();
     }
 }
