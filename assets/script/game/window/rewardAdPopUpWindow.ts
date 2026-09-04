@@ -68,6 +68,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn'], this.closeWindow,true);
         this.refreshRewardNumber();
         this.refreshShareCountText();
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(this.getRewardedVideoPlacement(this._rewardType));
     }
 
     /** 点击分享获得奖励 */
@@ -163,7 +164,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 获取当前奖励的激励广告位 */
     private getRewardedVideoPlacement(rewardType: RewardAdType) {
         if (rewardType === RewardAdType.GOLD) {
-            return RewardedVideoAdPlacement.GOLD;
+            return RewardedVideoAdPlacement.GET_GIFT;
         }
         return RewardedVideoAdPlacement.PHYSICAL;
     }

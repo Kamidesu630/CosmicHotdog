@@ -6,7 +6,7 @@ export enum RewardedVideoAdPlacement {
     REVIVE = 1,
     /** 体力 */
     PHYSICAL = 2,
-    /** 等级 */
+    /** 等级 未实际 */
     LEVEL = 3,
     /** 金币 */
     GOLD = 4,
@@ -14,6 +14,8 @@ export enum RewardedVideoAdPlacement {
     ADD_TIME = 5,
     /** 多倍领取 */
     MULTIPLIER_RECEIVE = 10,
+    /** 获得礼包 */
+    GET_GIFT = 13,
     /** 刷新 */
     REFRESH = 25,
     /** 彩词条单选 */
