@@ -1341,8 +1341,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 210,
-      "height": 479
+      "width": 224,
+      "height": 486
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1378,7 +1378,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "946ee237-23fa-42d1-acda-f99ff1ffffee@f9941",
+      "__uuid__": "7ac77e8c-fda1-4271-9f3d-7ddc01d33323@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,

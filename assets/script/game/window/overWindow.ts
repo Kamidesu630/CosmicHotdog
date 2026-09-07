@@ -32,6 +32,7 @@ export class OverWindow extends BaseWindow {
         this.views['timeText'] = null;
         this.views['title2'] = null;
         this.views['reviveText'] = null;
+        this.views['reviveTips'] = null;
         this.views['addTimeText'] = null;
     }
 
@@ -166,9 +167,9 @@ export class OverWindow extends BaseWindow {
         this.views['title2'].getComponent(Label).string = isHeroDead ? '是否复活？' : '时间耗尽';
         this.views['btn_2'].active = canRevive && isHeroDead;
         this.views['btn_3'].active = canRevive && isTimeOut;
-        const reviveText = remainReviveCount > 1 ? `复活(${remainReviveCount})` : '复活';
-        this.views['reviveText'].getComponent(Label).string = reviveText;
-        this.views['addTimeText'].getComponent(Label).string = reviveText;
+        this.views['reviveText'].getComponent(Label).string = '复活';
+        this.views['reviveTips'].getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>（剩余复活次数:</color><color=#FF3131>${remainReviveCount}</color><color=#FFFFFF>）</color></outline></b>`;
+        this.views['addTimeText'].getComponent(Label).string = remainReviveCount > 1 ? `复活(${remainReviveCount})` : '复活';
         if (canRevive && isHeroDead) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REVIVE);
             return;

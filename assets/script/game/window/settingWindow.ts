@@ -18,10 +18,10 @@ interface SettingWindowInitData {
 @ccclass('settingWindow')
 export class SettingWindow extends CommonPopupWindow {
     /** 开启 GM 窗口所需点击次数 */
-    private static readonly GM_WINDOW_CLICK_COUNT: number = 99;
+    private static readonly GM_WINDOW_CLICK_COUNT: number = 5;
 
     /** 是否允许通过点击隐藏入口打开 GM 窗口 */
-    public static isGmEnabled: boolean = false;
+    public static isGmEnabled: boolean = true;
 
     /** 打开来源 */
     private _source: string = '';
