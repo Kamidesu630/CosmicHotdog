@@ -107,6 +107,7 @@ export class BattleCommon extends BaseWindow {
         this.views['listBtn'] = null;
         this.views['expand'] = null;
         this.views['battleTime'] = null;
+        this.views['waringTimeRoot'] = null;
         this.views['waringTime'] = null;
         this.views['stopBtn'] = null;
         this.views['hitRed'] = null;
@@ -128,7 +129,11 @@ export class BattleCommon extends BaseWindow {
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], null, this.bindClickEvent.bind(this));
-        this._timerPanel = new TimerPanel(this.views['battleTime'], this.views['waringTime']);
+        this._timerPanel = new TimerPanel(
+            this.views['battleTime'],
+            this.views['waringTimeRoot'],
+            this.views['waringTime'],
+        );
         this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
         this._autoAttackText = this.views['autoAttack_2'].getChildByName('img').getChildByName('txt').getComponent(Label);
         this._totalBattleWaveCount = this.readTotalBattleWaveCount();

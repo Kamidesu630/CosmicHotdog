@@ -3144,6 +3144,10 @@
       "__uuid__": "f37bf58d-2631-4cef-9b80-68a0ce4d972f",
       "__expectedType__": "cc.AudioClip"
     },
+    "waringClip": {
+      "__uuid__": "336a9cda-9d52-4e14-9edf-ecde3bc2e5e3",
+      "__expectedType__": "cc.AudioClip"
+    },
     "enemyAttackClip": {
       "__uuid__": "a3ac5ce9-b8f2-438a-b9d6-233eeb3189a1",
       "__expectedType__": "cc.AudioClip"

@@ -88,6 +88,9 @@ export class AudioMgr extends Component {
     /** 残血音效。 */
     @property(AudioClip)
     private lowHealthClip: AudioClip = null!;
+    /** 倒计时警告音效。 */
+    @property(AudioClip)
+    private waringClip: AudioClip = null!;
     /** 怪物攻击音效。 */
     @property(AudioClip)
     private enemyAttackClip: AudioClip = null!;
@@ -286,6 +289,10 @@ export class AudioMgr extends Component {
         this.audioSource2.loop = false;
         this.audioSource2.clip = null;
         this._isLowHealthClipPlaying = false;
+    }
+    /** 播放倒计时警告音效。 */
+    public playWaringClip() {
+        this.playEffect(this.waringClip);
     }
     /** 播放怪物攻击音效。 */
     public playEnemyAttackClip() {

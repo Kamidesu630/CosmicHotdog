@@ -34,6 +34,9 @@ export class TimerPanel {
     /** 警告倒计时根节点 */
     private _warningRoot: Node;
 
+    /** 警告倒计时动画节点 */
+    private _warningAnimationNode: Node;
+
     /** 警告倒计时文本 */
     private _warningTimeText: Label = null;
 
@@ -64,16 +67,17 @@ export class TimerPanel {
     /** 是否已经触发过超时失败 */
     private _hasTriggeredTimeOut: boolean = false;
 
-    constructor(timerRoot: Node, warningRoot: Node) {
+    constructor(timerRoot: Node, warningRoot: Node, warningAnimationNode: Node) {
         this._timerRoot = timerRoot;
         this._warningRoot = warningRoot;
+        this._warningAnimationNode = warningAnimationNode;
     }
 
     /** 初始化局内计时 */
     public init() {
         this._timeText = this._timerRoot.getChildByName('txt').getComponent(Label);
-        this._warningTimeText = this._warningRoot.getChildByName('time').getComponent(Label);
-        this._warningAnimation = this._warningRoot.getComponent(Animation);
+        this._warningTimeText = this._warningAnimationNode.getChildByName('time').getComponent(Label);
+        this._warningAnimation = this._warningAnimationNode.getComponent(Animation);
         app.commonModel.battleElapsedSecond = 0;
         this._displayBattleRemainSecond = -1;
         this._recordedBattleElapsedSecond = -1;
@@ -194,6 +198,7 @@ export class TimerPanel {
         this._warningRoot.active = true;
         this._warningAnimation.stop();
         this._warningAnimation.play('waringRedIn');
+        app.audioMgr.playWaringClip();
     }
 
     /** 隐藏最后阶段失败倒计时 */
