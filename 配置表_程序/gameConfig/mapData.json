@@ -11,7 +11,7 @@
       2279
     ],
     "physical": 2,
-    "globalMultiplier": 1
+    "globalMultiplier": 0.8
   },
   "2": {
     "mapKey": "initMap",
@@ -30,7 +30,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 0.9
   },
   "3": {
     "mapKey": "initMap",
@@ -49,7 +50,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 0.9
   },
   "4": {
     "mapKey": "initMap",

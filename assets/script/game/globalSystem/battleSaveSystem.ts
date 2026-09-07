@@ -137,16 +137,6 @@ export class BattleSaveSystem {
         this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this._cacheKey, snapshot);
     }
 
-    /** 更新当前局内存档的完整观看广告次数 */
-    public updateCurrentBattleRewardedAdCount(rewardedAdCount: number) {
-        const snapshot = this.readSnapshot();
-        if (snapshot === null) {
-            throw new Error('[BattleSaveSystem] 局内存档不存在，无法更新完整观看广告次数');
-        }
-        snapshot.rewardedAdCount = Math.max(0, rewardedAdCount | 0);
-        this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this._cacheKey, snapshot);
-    }
-
     /** 判断是否存在可继续的局内存档 */
     public async hasUsableSave() {
         const snapshot = this.readSnapshot();

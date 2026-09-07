@@ -152,16 +152,10 @@ export class SdkMgr {
                     if (res.state === 'close' && res.isEnded) {
                         if (app.combatData.isBattleFlowActive) {
                             this._currentLevelRewardedAdCount = this._currentLevelRewardedAdCount + 1;
-                            if (app.battleSaveSystem.hasCurrentSave) {
-                                app.battleSaveSystem.updateCurrentBattleRewardedAdCount(
-                                    this._currentLevelRewardedAdCount,
-                                );
-                            }
                         }
                         this.track('AD_VIDEO_FINISH', {
                             ad_placement_name: adPlacementName,
                         });
-                        console.log('视频播放完成');
                         resolve(true);
                         return;
                     }

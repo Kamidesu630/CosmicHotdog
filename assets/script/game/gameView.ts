@@ -218,9 +218,6 @@ export class GameView extends BaseView {
         } else {
             app.sdkMgr.trackLevelEnter(app.combatData.mapId);
         }
-        if (isResumingBattle && app.battleSaveSystem.hasCurrentSave) {
-            app.battleSaveSystem.updateCurrentBattleRewardedAdCount(resumedRewardedAdCount);
-        }
     }
 
     /** 启动正常游戏模式 */
