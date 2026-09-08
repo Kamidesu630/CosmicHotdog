@@ -64,10 +64,14 @@ interface UserProgressCacheData {
     useHeroId: number;
     /**启动页展示英雄编号*/
     displayHeroId?: number;
-    /**当前玩家解锁词条槽*/
-    unlockedAttributeSlot: number;
-    /**当前玩家解锁武器槽*/
-    unlockedWeaponSlot: number;
+    /**旧存档记录的属性总槽位数*/
+    unlockedAttributeSlot?: number;
+    /**旧存档记录的武器总槽位数*/
+    unlockedWeaponSlot?: number;
+    /**当前玩家额外解锁的属性槽位数*/
+    unlockedExtraAttributeSlotCount?: number;
+    /**当前玩家额外解锁的武器槽位数*/
+    unlockedExtraWeaponSlotCount?: number;
     /**玩家英雄局外养成数据*/
     heroList: PlayerHeroData[];
     /**当前玩家额外解锁属性词条池*/
@@ -216,33 +220,54 @@ export class UserModel{
         return this._displayHeroId;
     }
 
-    /**当前玩家解锁词条槽*/
-    private _unlockedAttributeSlot: number = 3;
-    /**设置当前玩家解锁词条槽*/
-    public set unlockedAttributeSlot(val: number) {
-        /** 安全词条槽数量 */
-        const safeSlotCount = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, val | 0));
-        this._unlockedAttributeSlot = safeSlotCount;
+    /**当前玩家额外解锁的属性槽位数*/
+    private _unlockedExtraAttributeSlotCount: number = 0;
+    /**增加当前玩家额外解锁的属性槽位数*/
+    public addUnlockedAttributeSlot(count: number) {
+        /** 增加后的额外属性槽位数 */
+        const nextExtraSlotCount = this._unlockedExtraAttributeSlotCount + Math.max(0, count | 0);
+        this._unlockedExtraAttributeSlotCount = Math.min(BATTLE_ENTRY_SLOT_CAPACITY, nextExtraSlotCount);
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
-    /**获取当前玩家解锁词条槽*/
+    /**获取当前玩家可用属性槽位总数*/
     public get unlockedAttributeSlot(): number {
-        return this._unlockedAttributeSlot;
+        return Math.min(
+            BATTLE_ENTRY_SLOT_CAPACITY,
+            app.gameRulesConfig.defaultAttributeSlotCount + this._unlockedExtraAttributeSlotCount,
+        );
     }
-    /**当前玩家解锁武器槽*/
-    private _unlockedWeaponSlot: number = 3;
-    /**设置当前玩家解锁武器槽*/
-    public set unlockedWeaponSlot(val: number) {
-        /** 安全武器槽数量 */
-        const safeSlotCount = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, val | 0));
-        this._unlockedWeaponSlot = safeSlotCount;
+    /**当前玩家额外解锁的武器槽位数*/
+    private _unlockedExtraWeaponSlotCount: number = 0;
+    /**增加当前玩家额外解锁的武器槽位数*/
+    public addUnlockedWeaponSlot(count: number) {
+        /** 增加后的额外武器槽位数 */
+        const nextExtraSlotCount = this._unlockedExtraWeaponSlotCount + Math.max(0, count | 0);
+        this._unlockedExtraWeaponSlotCount = Math.min(BATTLE_WEAPON_SLOT_CAPACITY, nextExtraSlotCount);
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
-    /**获取当前玩家解锁武器槽*/
+    /**按已领取任务奖励校准额外槽位数*/
+    public syncUnlockedExtraSlotCount(attributeSlotCount: number, weaponSlotCount: number) {
+        /** 校准后的额外属性槽位数 */
+        const syncedAttributeSlotCount = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, attributeSlotCount | 0));
+        /** 校准后的额外武器槽位数 */
+        const syncedWeaponSlotCount = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, weaponSlotCount | 0));
+        if (syncedAttributeSlotCount === this._unlockedExtraAttributeSlotCount
+            && syncedWeaponSlotCount === this._unlockedExtraWeaponSlotCount) {
+            return;
+        }
+        this._unlockedExtraAttributeSlotCount = syncedAttributeSlotCount;
+        this._unlockedExtraWeaponSlotCount = syncedWeaponSlotCount;
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+    }
+    /**获取当前玩家可用武器槽位总数*/
     public get unlockedWeaponSlot(): number {
-        return this._unlockedWeaponSlot;
+        return Math.min(
+            BATTLE_WEAPON_SLOT_CAPACITY,
+            app.gameRulesConfig.defaultWeaponSlotCount + this._unlockedExtraWeaponSlotCount,
+        );
     }
 
     /** 当前玩家额外解锁属性词条池 */
@@ -539,8 +564,8 @@ export class UserModel{
             maxPhysical: gameRules.maxStamina,
             time: 0,
         };
-        this._unlockedAttributeSlot = gameRules.defaultAttributeSlotCount;
-        this._unlockedWeaponSlot = gameRules.defaultWeaponSlotCount;
+        this._unlockedExtraAttributeSlotCount = 0;
+        this._unlockedExtraWeaponSlotCount = 0;
         this._needInitializeNewUserByGameRules = false;
         this.saveToLocalCache();
     }
@@ -675,8 +700,8 @@ export class UserModel{
                 physical: { physical: 30, time: 0 },
                 useHeroId: 1,
                 displayHeroId: 1,
-                unlockedAttributeSlot: 3,
-                unlockedWeaponSlot: 3,
+                unlockedExtraAttributeSlotCount: 0,
+                unlockedExtraWeaponSlotCount: 0,
                 heroList: [
                     {
                         heroId: 1,
@@ -720,8 +745,8 @@ export class UserModel{
                 },
                 useHeroId: this._useHeroId,
                 displayHeroId: this._displayHeroId,
-                unlockedAttributeSlot: this._unlockedAttributeSlot,
-                unlockedWeaponSlot: this._unlockedWeaponSlot,
+                unlockedExtraAttributeSlotCount: this._unlockedExtraAttributeSlotCount,
+                unlockedExtraWeaponSlotCount: this._unlockedExtraWeaponSlotCount,
                 heroList: this.cloneHeroList(this._heroList),
                 unlockedExtraEntryIdList: this._unlockedExtraEntryIdList.slice(),
                 unlockedExtraWeaponEntryIdList: this._unlockedExtraWeaponEntryIdList.slice(),
@@ -758,8 +783,13 @@ export class UserModel{
         this._displayHeroId = progressCacheData.displayHeroId === undefined
             ? this._useHeroId
             : Math.max(1, progressCacheData.displayHeroId | 0);
-        this._unlockedAttributeSlot = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, progressCacheData.unlockedAttributeSlot | 0));
-        this._unlockedWeaponSlot = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, progressCacheData.unlockedWeaponSlot | 0));
+        if (progressCacheData.unlockedExtraAttributeSlotCount !== undefined) {
+            this._unlockedExtraAttributeSlotCount = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, progressCacheData.unlockedExtraAttributeSlotCount | 0));
+            this._unlockedExtraWeaponSlotCount = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, (progressCacheData.unlockedExtraWeaponSlotCount as number) | 0));
+        } else {
+            this._unlockedExtraAttributeSlotCount = 0;
+            this._unlockedExtraWeaponSlotCount = 0;
+        }
         this._heroList = this.cloneHeroList(progressCacheData.heroList);
         if (Array.isArray(progressCacheData.unlockedExtraEntryIdList)) {
             this._unlockedExtraEntryIdList = this.cloneNumberList(progressCacheData.unlockedExtraEntryIdList);
@@ -820,6 +850,22 @@ export class UserModel{
             return false;
         }
         if (!cacheSnapshot.progress.physical) {
+            return false;
+        }
+        /** 是否包含新版额外属性槽位字段 */
+        const hasExtraAttributeSlotCount = cacheSnapshot.progress.unlockedExtraAttributeSlotCount !== undefined;
+        /** 是否包含新版额外武器槽位字段 */
+        const hasExtraWeaponSlotCount = cacheSnapshot.progress.unlockedExtraWeaponSlotCount !== undefined;
+        if (hasExtraAttributeSlotCount !== hasExtraWeaponSlotCount) {
+            return false;
+        }
+        if (hasExtraAttributeSlotCount) {
+            if (!Number.isInteger(cacheSnapshot.progress.unlockedExtraAttributeSlotCount)
+                || !Number.isInteger(cacheSnapshot.progress.unlockedExtraWeaponSlotCount)) {
+                return false;
+            }
+        } else if (!Number.isInteger(cacheSnapshot.progress.unlockedAttributeSlot)
+            || !Number.isInteger(cacheSnapshot.progress.unlockedWeaponSlot)) {
             return false;
         }
         if (!Array.isArray(cacheSnapshot.progress.heroList)) {

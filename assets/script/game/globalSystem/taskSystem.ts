@@ -64,11 +64,6 @@ export class TaskSystem {
         await this._taskRuntimeData.ensureInitialized();
         /** 任务线列表 */
         const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
-        /** 已存档任务进度数量 */
-        const savedTaskCount = Object.keys(this._userModel.taskProgressMap).length;
-        if (savedTaskCount !== taskLineRuntimeList.length) {
-            this._userModel.taskProgressMap = {};
-        }
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
             /** 当前任务线 */
             const taskLineRuntime = taskLineRuntimeList[i];
@@ -76,6 +71,7 @@ export class TaskSystem {
             const firstStageId = taskLineRuntime.stageList[0].stageId;
             this.ensureTaskProgressData(taskLineRuntime.taskId, firstStageId);
         }
+        this.syncClaimedSlotReward();
         this._isReady = true;
     }
 
@@ -355,8 +351,8 @@ export class TaskSystem {
 
         /** 当前阶段 */
         const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
-        this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
         this.addClaimedTaskStageId(taskProgressData, currentStageRuntime.stageId);
+        this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
         this.emitTaskProgressUpdated();
 
         /** 下一阶段索引 */
@@ -491,10 +487,10 @@ export class TaskSystem {
                 app.userModel.gold = app.userModel.gold + safeRewardValue;
                 return;
             case 'addAttributeSlot':
-                app.userModel.unlockedAttributeSlot = app.userModel.unlockedAttributeSlot + safeRewardValue;
+                app.userModel.addUnlockedAttributeSlot(safeRewardValue);
                 return;
             case 'addWeaponSlot':
-                app.userModel.unlockedWeaponSlot = app.userModel.unlockedWeaponSlot + safeRewardValue;
+                app.userModel.addUnlockedWeaponSlot(safeRewardValue);
                 return;
             case 'unlockEntry':
                 app.heroDataSystem.unlockAvailableEntryId(safeRewardValue);
@@ -593,6 +589,37 @@ export class TaskSystem {
                 isSingleRun: stageRuntime.isSingleRun,
             });
         }
+    }
+
+    /**按已领取任务阶段校准槽位奖励*/
+    private syncClaimedSlotReward() {
+        /** 已领取的额外属性槽位总数 */
+        let unlockedAttributeSlotCount = 0;
+        /** 已领取的额外武器槽位总数 */
+        let unlockedWeaponSlotCount = 0;
+        /** 任务线列表 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务进度 */
+            const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
+            for (let j = 0; j < taskProgressData.claimedStageIdList.length; j++) {
+                /** 已领取的任务阶段 */
+                const claimedStageRuntime = this.getCurrentStageRuntime(
+                    taskLineRuntime,
+                    taskProgressData.claimedStageIdList[j],
+                );
+                if (claimedStageRuntime.rewardKey === 'addAttributeSlot') {
+                    unlockedAttributeSlotCount += claimedStageRuntime.rewardValue;
+                    continue;
+                }
+                if (claimedStageRuntime.rewardKey === 'addWeaponSlot') {
+                    unlockedWeaponSlotCount += claimedStageRuntime.rewardValue;
+                }
+            }
+        }
+        this._userModel.syncUnlockedExtraSlotCount(unlockedAttributeSlotCount, unlockedWeaponSlotCount);
     }
 
     /**追加当前阶段显示数据*/
