@@ -36,7 +36,7 @@ export interface DropItemInitData {
     spawnDelaySec: number;
     /** 经验拾取倍率 */
     experienceMultiplier: number;
-    /** 落地后自动回收时长，0 表示永不自动回收 */
+    /** 生成入口提供的默认自动回收时长，物品配置为正数时会覆盖该值 */
     autoRecycleDelaySec: number;
     /** 是否计入全局活跃掉落物上限 */
     countsTowardGlobalActiveLimit?: boolean;
@@ -212,6 +212,8 @@ export class DropItem extends BaseWindow {
     private initDropData(initData: DropItemInitData) {
         this._itemId = initData.itemId | 0;
         this._count = initData.count | 0;
+        /** 目标物品运行时数据 */
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
         if (!Number.isFinite(initData.experienceMultiplier) || initData.experienceMultiplier <= 0) {
             throw new Error(`[DropItem] 经验拾取倍率非法: itemId=${this._itemId}, multiplier=${initData.experienceMultiplier}`);
         }
@@ -225,11 +227,15 @@ export class DropItem extends BaseWindow {
         } else {
             this._countsTowardGlobalActiveLimit = initData.countsTowardGlobalActiveLimit;
         }
+        if (itemRuntime.dropDuration === -1) {
+            this._autoRecycleDelaySec = 0;
+            this._countsTowardGlobalActiveLimit = false;
+        } else if (itemRuntime.dropDuration > 0) {
+            this._autoRecycleDelaySec = itemRuntime.dropDuration;
+        }
         this._spawnWorldPosition.set(initData.spawnWorldPosition);
         this._targetWorldPosition.set(initData.targetWorldPosition);
 
-        /** 目标物品运行时数据 */
-        const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
         this._poolKey = getDropItemPoolKey(itemRuntime);
         this._isSpecialHealDrop = itemRuntime.isSpecialDrop && itemRuntime.itemType === 'heal';
         if (itemRuntime.isSpecialDrop) {

@@ -28,6 +28,8 @@ interface ItemRow {
     effectValue: number | number[];
     /** 效果持续时间，支持单值或数组 */
     effectDuration: number | number[];
+    /** 掉落物持续时间，-1 表示永久，0 或不填表示沿用生成入口默认值 */
+    dropDuration?: number;
 }
 
 /** 掉落池原始配置 */
@@ -68,6 +70,8 @@ export interface ItemRuntime {
     effectValueList: number[];
     /** 效果持续时间列表，与 effectIdList 按索引一一对应 */
     effectDurationList: number[];
+    /** 掉落物持续时间，-1 表示永久，0 表示沿用生成入口默认值 */
+    dropDuration: number;
     /** 效果列表 */
     effectList: EffectRuntime[];
     /** 物品图片资源 */
@@ -260,6 +264,8 @@ export class ItemRuntimeData {
             const effectValueList = this.readRequiredNumberListField(itemRow, 'effectValue', 'itemData', itemRowKey, false);
             /** 效果持续时间列表 */
             const effectDurationList = this.readRequiredNumberListField(itemRow, 'effectDuration', 'itemData', itemRowKey, false);
+            /** 掉落物持续时间 */
+            const dropDuration = this.readDropDuration(itemRow, itemRowKey);
             this.ensureListLengthMatch(itemRowKey, 'effectId', effectIdList.length, 'effectValue', effectValueList.length);
             this.ensureListLengthMatch(itemRowKey, 'effectId', effectIdList.length, 'effectDuration', effectDurationList.length);
             /** 目标效果列表 */
@@ -299,11 +305,25 @@ export class ItemRuntimeData {
                 effectIdList: effectIdList,
                 effectValueList: effectValueList,
                 effectDurationList: effectDurationList,
+                dropDuration: dropDuration,
                 effectList: effectRuntimeList,
                 spriteFrame: null,
             });
         }
         return itemRuntimeMap;
+    }
+
+    /** 读取并校验可选掉落物持续时间 */
+    private readDropDuration(itemRow: ItemRow, itemRowKey: string) {
+        if (!Object.prototype.hasOwnProperty.call(itemRow, 'dropDuration')) {
+            return 0;
+        }
+        /** 掉落物持续时间 */
+        const dropDuration = Number(itemRow.dropDuration);
+        if (!Number.isFinite(dropDuration) || (dropDuration < 0 && dropDuration !== -1)) {
+            throw new Error(`[ItemRuntimeData] 掉落物持续时间非法: table=itemData, row=${itemRowKey}, field=dropDuration, value=${itemRow.dropDuration}`);
+        }
+        return dropDuration;
     }
 
     /** 读取并校验特殊掉落预制体配置 */

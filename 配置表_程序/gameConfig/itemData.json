@@ -47,7 +47,8 @@
     ],
     "effectDuration": [
       0
-    ]
+    ],
+    "dropDuration": -1
   },
   "504": {
     "key": "bigExp",
