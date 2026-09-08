@@ -1,4 +1,4 @@
-import { _decorator, Button, Label, Node, tween, Vec3 } from 'cc';
+import { _decorator, Button, Label, Node, RichText, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
@@ -170,16 +170,36 @@ export class EntrySelectWindow extends BaseWindow {
         const refreshTextNode = this.views['txt'];
         /** 广告刷新文本节点 */
         const refreshAdTextNode = this.views['adTxt'];
-        if (app.combatData.affixRerollRemainCount > 0) {
+        /** 刷新剩余次数提示节点 */
+        const refreshTipsNode = refreshButtonNode.getChildByName('img').getChildByName('tips');
+        /** 全都要剩余次数提示节点 */
+        const takeAllTipsNode = takeAllButtonNode.getChildByName('img').getChildByName('tips');
+        /** 当前是否还有免费刷新次数 */
+        const hasFreeReroll = app.combatData.affixRerollRemainCount > 0;
+        /** 当前是否还有广告刷新次数 */
+        const hasAdReroll = app.combatData.affixAdRerollRemainCount > 0;
+        refreshButtonNode.active = hasFreeReroll || hasAdReroll;
+        takeAllButtonNode.active = app.combatData.takeAllAdRemainCount > 0;
+        takeAllTipsNode.active = app.combatData.takeAllAdRemainCount > 0;
+        if (hasFreeReroll) {
             refreshTextNode.active = true;
             refreshAdTextNode.active = false;
+            refreshTipsNode.active = false;
         }
         else {
             refreshTextNode.active = false;
-            refreshAdTextNode.active = true;
+            refreshAdTextNode.active = hasAdReroll;
+            refreshTipsNode.active = hasAdReroll;
         }
+        refreshTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.affixAdRerollRemainCount);
+        takeAllTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.takeAllAdRemainCount);
         refreshButton.interactable = !this._isProcessing;
         takeAllButton.interactable = !this._isProcessing && this.hasDisplayedCandidate();
+    }
+
+    /** 构建广告剩余次数富文本 */
+    private buildRemainCountRichText(remainCount: number) {
+        return `<b><outline color=#000000 width=2><color=#FFFFFF>（剩余次数:</color><color=#FF3131>${remainCount}</color><color=#FFFFFF>）</color></outline></b>`;
     }
 
     /** 判断当前是否存在展示中的候选 */
@@ -290,7 +310,9 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
             this._displayedCardRuntimeList[i].card.enableSelect();
         }
-        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
+        if (app.combatData.takeAllAdRemainCount > 0) {
+            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
+        }
         if (this.model === entryWindowModel.colorAffix) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.OTHER);
         }
@@ -447,6 +469,8 @@ export class EntrySelectWindow extends BaseWindow {
                 }
                 this._isProcessing = false;
                 await this.reloadCurrentCandidates(true);
+                app.combatData.consumeAffixAdReroll();
+                this.refreshActionButtonState();
                 hasCompletedRefresh = true;
             }
             finally {
@@ -485,6 +509,8 @@ export class EntrySelectWindow extends BaseWindow {
             }
             this.refreshActionButtonState();
             this.applyAllDisplayedCandidateReward();
+            app.combatData.consumeTakeAllAd();
+            this.refreshActionButtonState();
             for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
                 this._displayedCardRuntimeList[i].card.playSelectAnimation();
             }

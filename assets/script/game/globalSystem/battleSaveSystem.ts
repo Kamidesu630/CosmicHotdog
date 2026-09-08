@@ -55,6 +55,12 @@ export interface BattleSaveSnapshot {
     battleGoldGain?: number;
     /** 本局完整观看的激励广告次数 */
     rewardedAdCount?: number;
+    /** 本局剩余免费刷新词条次数 */
+    affixRerollRemainCount?: number;
+    /** 本局剩余广告刷新词条次数 */
+    affixAdRerollRemainCount?: number;
+    /** 本局剩余全都要广告次数 */
+    takeAllAdRemainCount?: number;
     /** 已选属性词条 */
     entryList: BattleSaveEntryData[];
     /** 已选武器 */
@@ -68,7 +74,9 @@ export class BattleSaveSystem {
     /** 存档缓存键 */
     private readonly _cacheKey: string = 'battle_save';
     /** 当前支持的存档结构版本 */
-    private readonly _saveVersion: number = 5;
+    private readonly _saveVersion: number = 6;
+    /** 不含词条选择广告次数字段的旧版存档版本 */
+    private readonly _legacySaveVersionWithoutEntrySelectAdCount: number = 5;
     /** 不含局内金币字段的旧版存档版本 */
     private readonly _legacySaveVersionWithoutBattleGold: number = 3;
     /** 不含局内广告次数字段的旧版存档版本 */
@@ -130,6 +138,9 @@ export class BattleSaveSystem {
             totalBattleExperience: heroStats.currentTotalBattleExperience,
             battleGoldGain: app.combatData.battleGoldGain,
             rewardedAdCount: app.sdkMgr.currentLevelRewardedAdCount,
+            affixRerollRemainCount: app.combatData.affixRerollRemainCount,
+            affixAdRerollRemainCount: app.combatData.affixAdRerollRemainCount,
+            takeAllAdRemainCount: app.combatData.takeAllAdRemainCount,
             entryList,
             weaponList,
             colorAffixId: app.combatData.colorAffixId,
@@ -231,6 +242,13 @@ export class BattleSaveSystem {
                 ? 0
                 : snapshot.battleGoldGain as number;
             app.combatData.setBattleGoldGain(battleGoldGain);
+            if (snapshot.version === this._saveVersion) {
+                app.combatData.initializeAffixRerollRemainCount(snapshot.affixRerollRemainCount as number);
+                app.combatData.initializeEntrySelectAdRemainCount(
+                    snapshot.affixAdRerollRemainCount as number,
+                    snapshot.takeAllAdRemainCount as number,
+                );
+            }
             app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
             await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave);
             this._pendingSnapshot = null;
@@ -268,6 +286,7 @@ export class BattleSaveSystem {
     private async validateSnapshot(snapshot: BattleSaveSnapshot) {
         if (
             snapshot.version !== this._saveVersion
+            && snapshot.version !== this._legacySaveVersionWithoutEntrySelectAdCount
             && snapshot.version !== this._legacySaveVersionWithoutRewardedAdCount
             && snapshot.version !== this._legacySaveVersionWithoutBattleGold
         ) {
@@ -300,6 +319,15 @@ export class BattleSaveSystem {
             }
             if (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0) {
                 throw new Error(`[BattleSaveSystem] 本局完整观看广告次数非法: rewardedAdCount=${snapshot.rewardedAdCount}`);
+            }
+            if (!Number.isInteger(snapshot.affixRerollRemainCount) || snapshot.affixRerollRemainCount < 0) {
+                throw new Error(`[BattleSaveSystem] 本局免费刷新词条次数非法: affixRerollRemainCount=${snapshot.affixRerollRemainCount}`);
+            }
+            if (!Number.isInteger(snapshot.affixAdRerollRemainCount) || snapshot.affixAdRerollRemainCount < 0) {
+                throw new Error(`[BattleSaveSystem] 本局广告刷新词条次数非法: affixAdRerollRemainCount=${snapshot.affixAdRerollRemainCount}`);
+            }
+            if (!Number.isInteger(snapshot.takeAllAdRemainCount) || snapshot.takeAllAdRemainCount < 0) {
+                throw new Error(`[BattleSaveSystem] 本局全都要广告次数非法: takeAllAdRemainCount=${snapshot.takeAllAdRemainCount}`);
             }
         }
         if (

@@ -181,6 +181,7 @@ export class GameView extends BaseView {
         /** 本次是否恢复已有局内存档 */
         const isResumingBattle = app.battleSaveSystem.hasPendingResume;
         app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
+        app.combatData.initializeEntrySelectAdRemainCount(2, 2);
         /** 战斗加载阶段确保技能预制体资源已加载 */
         app.uiMgr.setLoadingGameWindowDescription('正在加载技能资源...');
         await app.prefabSkillRuntimeData.ensureInitialized((completedCount, totalCount) => {

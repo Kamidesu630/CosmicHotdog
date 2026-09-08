@@ -40,6 +40,12 @@ export class CombatData{
     /** 本局剩余免费刷新词条次数 */
     private _affixRerollRemainCount: number = 0;
 
+    /** 本局剩余广告刷新词条次数 */
+    private _affixAdRerollRemainCount: number = 0;
+
+    /** 本局剩余全都要广告次数 */
+    private _takeAllAdRemainCount: number = 0;
+
     /** 本局通过战斗拾取获得的金币总数 */
     private _battleGoldGain: number = 0;
 
@@ -79,6 +85,44 @@ export class CombatData{
         }
         this._affixRerollRemainCount -= 1;
         return true;
+    }
+
+    /** 初始化本局词条选择广告次数 */
+    public initializeEntrySelectAdRemainCount(affixAdRerollCount: number, takeAllAdCount: number) {
+        if (!Number.isInteger(affixAdRerollCount) || affixAdRerollCount < 0) {
+            throw new Error(`[CombatData] 本局广告刷新词条次数非法: affixAdRerollCount=${affixAdRerollCount}`);
+        }
+        if (!Number.isInteger(takeAllAdCount) || takeAllAdCount < 0) {
+            throw new Error(`[CombatData] 本局全都要广告次数非法: takeAllAdCount=${takeAllAdCount}`);
+        }
+        this._affixAdRerollRemainCount = affixAdRerollCount;
+        this._takeAllAdRemainCount = takeAllAdCount;
+    }
+
+    /** 获取本局剩余广告刷新词条次数 */
+    public get affixAdRerollRemainCount() {
+        return this._affixAdRerollRemainCount;
+    }
+
+    /** 获取本局剩余全都要广告次数 */
+    public get takeAllAdRemainCount() {
+        return this._takeAllAdRemainCount;
+    }
+
+    /** 消耗一次本局广告刷新词条次数 */
+    public consumeAffixAdReroll() {
+        if (this._affixAdRerollRemainCount <= 0) {
+            throw new Error('[CombatData] 本局广告刷新词条次数已耗尽');
+        }
+        this._affixAdRerollRemainCount -= 1;
+    }
+
+    /** 消耗一次本局全都要广告次数 */
+    public consumeTakeAllAd() {
+        if (this._takeAllAdRemainCount <= 0) {
+            throw new Error('[CombatData] 本局全都要广告次数已耗尽');
+        }
+        this._takeAllAdRemainCount -= 1;
     }
 
     /** 累加本局通过战斗拾取获得的金币 */
@@ -625,6 +669,8 @@ export class CombatData{
     public resetBattleRuntimeState() {
         this._isBattleFlowActive = false;
         this._affixRerollRemainCount = 0;
+        this._affixAdRerollRemainCount = 0;
+        this._takeAllAdRemainCount = 0;
         this._battleGoldGain = 0;
         this._hasBattleGoldSettled = false;
         this._hasMapRewardSettled = false;
