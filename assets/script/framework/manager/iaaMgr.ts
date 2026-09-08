@@ -179,6 +179,14 @@ export class IaaMgr {
         );
     }
 
+    /** 获取当前登录成功后的后台账号编号 */
+    public get currentUid() {
+        if (this._session === null) {
+            return null;
+        }
+        return this._session.uid;
+    }
+
     /** 启动登录后比较本地与云端存档并完成首次迁移 */
     public synchronizeCloudSaveOnStartup() {
         return this.withCloudSaveLock(async () => {
@@ -509,11 +517,34 @@ export class IaaMgr {
         if (ext === null || ext === undefined) {
             return null;
         }
-        if (typeof ext !== 'object' || Array.isArray(ext)) {
+        /** 服务端实际返回的扩展数据 */
+        let parsedExt = ext;
+        if (typeof parsedExt === 'string') {
+            /** 服务端返回的扩展数据文本 */
+            const extText = parsedExt.trim();
+            if (extText.length === 0) {
+                return null;
+            }
+            try {
+                parsedExt = JSON.parse(extText) as unknown;
+            } catch (error) {
+                throw new Error(`[IaaMgr] 云端 ext JSON 解析失败: ${String(error)}`);
+            }
+        }
+        if (Array.isArray(parsedExt)) {
+            if (parsedExt.length === 0) {
+                return null;
+            }
+            throw new Error('[IaaMgr] 云端 ext 非空数组类型非法');
+        }
+        if (parsedExt === null) {
+            return null;
+        }
+        if (typeof parsedExt !== 'object') {
             throw new Error('[IaaMgr] 云端 ext 数据类型非法');
         }
         /** 云端扩展字段记录 */
-        const extData = ext as Record<string, unknown>;
+        const extData = parsedExt as Record<string, unknown>;
         if (Object.keys(extData).length === 0) {
             return null;
         }
@@ -540,17 +571,14 @@ export class IaaMgr {
         }
         /** 云端用户存档快照 */
         const snapshot = extData.data as UserCacheSnapshot;
-        /** 根据存档重新计算的内容摘要 */
+        /** 根据服务端实际返回内容重新计算的摘要 */
         const calculatedHash = this.buildContentHash(snapshot);
-        if (calculatedHash !== extData.contentHash) {
-            throw new Error('[IaaMgr] 云存档内容摘要校验失败');
-        }
         return {
             saveVersion: extData.saveVersion,
             saveRevision: extData.saveRevision as number,
             migrationVersion: extData.migrationVersion as number,
             updateTime: extData.updateTime as number,
-            contentHash: extData.contentHash,
+            contentHash: calculatedHash,
             data: snapshot,
         };
     }

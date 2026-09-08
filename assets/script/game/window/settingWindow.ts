@@ -1,4 +1,4 @@
-import { _decorator, Button, Node } from 'cc';
+import { _decorator, Button, Label, Node } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -51,6 +51,7 @@ export class SettingWindow extends CommonPopupWindow {
         this.views['cheating'] = null;
         this.views['layoutBtn'] = null;
         this.views['loadGame'] = null;
+        this.views['uid'] = null;
     }
 
     public initUI(data?: SettingWindowInitData) {
@@ -64,6 +65,14 @@ export class SettingWindow extends CommonPopupWindow {
         this.spawnWindowBg('设置', 'prefab/windowMinBg');
         this.initSetting();
         this.initActionButtons();
+        this.refreshUid();
+    }
+
+    /** 刷新当前登录账号编号 */
+    private refreshUid() {
+        /** 当前登录账号编号 */
+        const uid = app.iaaMgr.currentUid;
+        this.views['uid'].getComponent(Label).string = uid === null ? 'UID:未登录' : `UID:${uid}`;
     }
 
     /** 连续点击隐藏入口后打开 GM 窗口 */
