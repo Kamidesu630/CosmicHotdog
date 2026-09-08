@@ -16,6 +16,10 @@ interface GameRulesRow {
     defaultGold: number;
     /** 局内默认免费刷新词条次数 */
     defaultAffixRerollCount: number;
+    /** 每局广告刷新词条次数 */
+    refreshCount: number;
+    /** 每局全都要广告次数 */
+    rerollCount: number;
     /** 新用户默认可用属性槽数量 */
     defaultAttributeSlotCount: number;
     /** 新用户默认可用武器槽数量 */
@@ -58,6 +62,12 @@ export class GameRulesConfig {
     /** 局内默认免费刷新词条次数 */
     private _defaultAffixRerollCount: number = 0;
 
+    /** 每局广告刷新词条次数 */
+    private _refreshCount: number = 0;
+
+    /** 每局全都要广告次数 */
+    private _rerollCount: number = 0;
+
     /** 新用户默认可用属性槽数量 */
     private _defaultAttributeSlotCount: number = 0;
 
@@ -99,6 +109,8 @@ export class GameRulesConfig {
         this._staminaRecoveryInterval = this.readIntegerRule(gameRules.staminaRecoveryInterval, 'staminaRecoveryInterval', 1);
         this._defaultGold = this.readIntegerRule(gameRules.defaultGold, 'defaultGold', 0);
         this._defaultAffixRerollCount = this.readIntegerRule(gameRules.defaultAffixRerollCount, 'defaultAffixRerollCount', 0);
+        this._refreshCount = this.readIntegerRule(gameRules.refreshCount, 'refreshCount', 0);
+        this._rerollCount = this.readIntegerRule(gameRules.rerollCount, 'rerollCount', 0);
         this._defaultAttributeSlotCount = this.readIntegerRule(gameRules.defaultAttributeSlotCount, 'defaultAttributeSlotCount', 0, BATTLE_ENTRY_SLOT_CAPACITY);
         this._defaultWeaponSlotCount = this.readIntegerRule(gameRules.defaultWeaponSlotCount, 'defaultWeaponSlotCount', 0, BATTLE_WEAPON_SLOT_CAPACITY);
         this._goldAdReward = this.readIntegerRule(gameRules.goldAdReward, 'goldAdReward', 0);
@@ -127,6 +139,16 @@ export class GameRulesConfig {
     /** 获取局内默认免费刷新词条次数 */
     public get defaultAffixRerollCount() {
         return this._defaultAffixRerollCount;
+    }
+
+    /** 获取每局广告刷新词条次数 */
+    public get refreshCount() {
+        return this._refreshCount;
+    }
+
+    /** 获取每局全都要广告次数 */
+    public get rerollCount() {
+        return this._rerollCount;
     }
 
     /** 获取新用户默认可用属性槽数量 */
