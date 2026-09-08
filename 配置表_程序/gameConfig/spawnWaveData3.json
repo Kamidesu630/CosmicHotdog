@@ -252,7 +252,7 @@
       10
     ],
     "duration": 20,
-    "baseMultiplier": 1.2
+    "baseMultiplier": 1.1
   },
   "20": {
     "startTime": 350,
@@ -264,6 +264,6 @@
     ],
     "duration": 1,
     "bossWave": true,
-    "baseMultiplier": 1.2
+    "baseMultiplier": 1
   }
 }

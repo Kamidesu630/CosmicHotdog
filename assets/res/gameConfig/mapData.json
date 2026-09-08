@@ -11,7 +11,7 @@
       2279
     ],
     "physical": 2,
-    "globalMultiplier": 1
+    "globalMultiplier": 0.8
   },
   "2": {
     "mapKey": "initMap",
@@ -30,7 +30,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 0.9
   },
   "3": {
     "mapKey": "initMap",
@@ -49,7 +50,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 0.9
   },
   "4": {
     "mapKey": "initMap",
@@ -68,7 +70,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 0.9
   },
   "5": {
     "mapKey": "initMap",
@@ -87,7 +90,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1
   },
   "6": {
     "mapKey": "initMap",
@@ -106,7 +110,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.1
   },
   "7": {
     "mapKey": "initMap",
@@ -125,7 +130,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.1
   },
   "8": {
     "mapKey": "initMap",
@@ -144,7 +150,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.2
   },
   "9": {
     "mapKey": "initMap",
@@ -163,7 +170,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.2
   },
   "10": {
     "mapKey": "initMap",
@@ -182,7 +190,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.25
   },
   "11": {
     "mapKey": "initMap",
@@ -201,7 +210,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.29
   },
   "12": {
     "mapKey": "initMap",
@@ -220,7 +230,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.3
   },
   "13": {
     "mapKey": "initMap",
@@ -239,7 +250,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.37
   },
   "14": {
     "mapKey": "initMap",
@@ -258,7 +270,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.41
   },
   "15": {
     "mapKey": "initMap",
@@ -277,7 +290,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.45
   },
   "16": {
     "mapKey": "initMap",
@@ -296,7 +310,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.5
   },
   "17": {
     "mapKey": "initMap",
@@ -315,7 +330,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.53
   },
   "18": {
     "mapKey": "initMap",
@@ -334,7 +350,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.57
   },
   "19": {
     "mapKey": "initMap",
@@ -353,7 +370,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.61
   },
   "20": {
     "mapKey": "initMap",
@@ -372,7 +390,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.65
   },
   "21": {
     "mapKey": "initMap",
@@ -391,7 +410,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.7
   },
   "22": {
     "mapKey": "initMap",
@@ -410,7 +430,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.73
   },
   "23": {
     "mapKey": "initMap",
@@ -429,7 +450,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.77
   },
   "24": {
     "mapKey": "initMap",
@@ -448,7 +470,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.81
   },
   "25": {
     "mapKey": "initMap",
@@ -467,7 +490,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.8
   },
   "26": {
     "mapKey": "initMap",
@@ -486,7 +510,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.89
   },
   "27": {
     "mapKey": "initMap",
@@ -505,7 +530,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.93
   },
   "28": {
     "mapKey": "initMap",
@@ -524,7 +550,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 1.97
   },
   "29": {
     "mapKey": "initMap",
@@ -543,7 +570,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2
   },
   "30": {
     "mapKey": "initMap",
@@ -562,7 +590,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.05
   },
   "31": {
     "mapKey": "initMap",
@@ -581,7 +610,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.09
   },
   "32": {
     "mapKey": "initMap",
@@ -600,7 +630,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.13
   },
   "33": {
     "mapKey": "initMap",
@@ -619,7 +650,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.17
   },
   "34": {
     "mapKey": "initMap",
@@ -638,7 +670,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.2
   },
   "35": {
     "mapKey": "initMap",
@@ -657,7 +690,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.25
   },
   "36": {
     "mapKey": "initMap",
@@ -676,7 +710,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.29
   },
   "37": {
     "mapKey": "initMap",
@@ -695,7 +730,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.33
   },
   "38": {
     "mapKey": "initMap",
@@ -714,7 +750,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.37
   },
   "39": {
     "mapKey": "initMap",
@@ -733,7 +770,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.41
   },
   "40": {
     "mapKey": "initMap",
@@ -752,7 +790,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.4
   },
   "41": {
     "mapKey": "initMap",
@@ -771,7 +810,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.49
   },
   "42": {
     "mapKey": "initMap",
@@ -790,7 +830,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.53
   },
   "43": {
     "mapKey": "initMap",
@@ -809,7 +850,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.57
   },
   "44": {
     "mapKey": "initMap",
@@ -828,7 +870,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.6
   },
   "45": {
     "mapKey": "initMap",
@@ -847,7 +890,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.65
   },
   "46": {
     "mapKey": "initMap",
@@ -866,7 +910,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.69
   },
   "47": {
     "mapKey": "initMap",
@@ -885,7 +930,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.73
   },
   "48": {
     "mapKey": "initMap",
@@ -904,7 +950,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.8
   },
   "49": {
     "mapKey": "initMap",
@@ -923,7 +970,8 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.81
   },
   "50": {
     "mapKey": "initMap",
@@ -942,6 +990,7 @@
     ],
     "rewardNum": [
       1
-    ]
+    ],
+    "globalMultiplier": 2.85
   }
 }
