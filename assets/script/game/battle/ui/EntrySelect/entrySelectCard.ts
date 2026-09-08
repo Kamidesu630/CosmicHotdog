@@ -37,6 +37,8 @@ export class EntrySelectCard extends BaseWindow {
         this.views['txt_1'] = null;
         this.views['txt_2'] = null;
         this.views['star'] = null;
+        this.views['entry'] = null;
+        this.views['light'] = null;
     }
 
     /** 初始化卡牌基础视图和一次性组件缓存 */
@@ -94,12 +96,16 @@ export class EntrySelectCard extends BaseWindow {
         const effectNameText = EntrySelectDescBuilder.buildEffectNameText(entryLevelRuntime.effectList);
         /** 效果数值文本 */
         const effectValueText = EntrySelectDescBuilder.buildEffectValueText(statsEntryCandidate);
-        /** 词条图标资源 */
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            entryLevelRuntime.icon + '/spriteFrame',
-            SpriteFrame,
-            entryLevelRuntime.bundle,
-        );
+        /** 词条图标、等级背景与光效资源 */
+        const [iconSpriteFrame, entryBackgroundSpriteFrame, lightSpriteFrame] = await Promise.all([
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                entryLevelRuntime.icon + '/spriteFrame',
+                SpriteFrame,
+                entryLevelRuntime.bundle,
+            ),
+            this.loadEntryBackground(statsEntryCandidate.nextLevel),
+            this.loadEntryLight(statsEntryCandidate.nextLevel),
+        ]);
         if (displayVersion !== this._displayVersion) {
             return;
         }
@@ -113,6 +119,14 @@ export class EntrySelectCard extends BaseWindow {
         /** 词条图标 */
         const icon = this.views['img'].getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
+
+        /** 词条等级背景 */
+        const entryBackground = this.views['entry'].getComponent(Sprite);
+        entryBackground.spriteFrame = entryBackgroundSpriteFrame;
+
+        /** 词条等级光效 */
+        const light = this.views['light'].getComponent(Sprite);
+        light.spriteFrame = lightSpriteFrame;
 
         /** 词条名称 */
         const name = this.views['txt'].getComponent(Label);
@@ -135,12 +149,20 @@ export class EntrySelectCard extends BaseWindow {
         const weaponEntryRuntime = weaponEntryCandidate.weaponEntryRuntime;
         /** 武器词条等级运行时数据 */
         const weaponEntryLevelRuntime = weaponEntryCandidate.weaponEntryLevelRuntime;
-        /** 词条图标资源 */
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            weaponEntryLevelRuntime.icon + '/spriteFrame',
-            SpriteFrame,
-            weaponEntryLevelRuntime.bundle,
-        );
+        /** 词条图标、普通武器等级背景与光效资源 */
+        const [iconSpriteFrame, entryBackgroundSpriteFrame, lightSpriteFrame] = await Promise.all([
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                weaponEntryLevelRuntime.icon + '/spriteFrame',
+                SpriteFrame,
+                weaponEntryLevelRuntime.bundle,
+            ),
+            weaponEntryRuntime.isAdvance
+                ? Promise.resolve(null)
+                : this.loadEntryBackground(weaponEntryCandidate.nextLevel),
+            weaponEntryRuntime.isAdvance
+                ? Promise.resolve(null)
+                : this.loadEntryLight(weaponEntryCandidate.nextLevel),
+        ]);
         if (displayVersion !== this._displayVersion) {
             return;
         }
@@ -157,6 +179,15 @@ export class EntrySelectCard extends BaseWindow {
         /** 词条图标 */
         const icon = this.views['img'].getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
+
+        if (entryBackgroundSpriteFrame !== null) {
+            /** 普通武器等级背景 */
+            const entryBackground = this.views['entry'].getComponent(Sprite);
+            entryBackground.spriteFrame = entryBackgroundSpriteFrame;
+            /** 普通武器等级光效 */
+            const light = this.views['light'].getComponent(Sprite);
+            light.spriteFrame = lightSpriteFrame;
+        }
 
         /** 词条名称 */
         const name = this.views['txt'].getComponent(Label);
@@ -202,6 +233,28 @@ export class EntrySelectCard extends BaseWindow {
         this._displayVersion += 1;
         this._clickHandler = clickHandler;
         return this._displayVersion;
+    }
+
+    /** 加载词条等级背景 */
+    private loadEntryBackground(level: number) {
+        return app.loadResMgr.loadAsset<SpriteFrame>(
+            `img/img_battleCommon_stats_${level}/spriteFrame`,
+            SpriteFrame,
+            'battleCommon',
+        );
+    }
+
+    /** 加载词条等级光效 */
+    private loadEntryLight(level: number) {
+        /** 六级属性词条使用彩色背景对应光效 */
+        const lightName = level === 6
+            ? 'img_battleCommon_weapon_light'
+            : 'img_battleCommon_stats_light';
+        return app.loadResMgr.loadAsset<SpriteFrame>(
+            `img/${lightName}/spriteFrame`,
+            SpriteFrame,
+            'battleCommon',
+        );
     }
 
     /** 响应卡牌选择 */
