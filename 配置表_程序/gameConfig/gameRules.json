@@ -10,6 +10,8 @@
     "physicalAdReward": 6,
     "sidebarGoldReward": 100,
     "maxReviveCount": 2,
-    "reviveInvincibility": 3
+    "reviveInvincibility": 3,
+    "refreshCount": 2,
+    "rerollCount": 2
   }
 }

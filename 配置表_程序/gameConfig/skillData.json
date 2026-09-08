@@ -555,7 +555,7 @@
       102,
       104
     ],
-    "desc": "获得持续至抵挡伤害的冰甲，冰甲消耗时对范围内敌人造成伤害并冻结5秒。",
+    "desc": "获得永久冰甲，消耗时对范围内敌人造成伤害并冻结。",
     "skillBundle": "skill",
     "skillPath": "heroSkill/weapon/iceArmor/prefab/iceArmor_adv"
   },

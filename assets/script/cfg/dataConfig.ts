@@ -22,7 +22,7 @@ const REMOTE_CONFIG_CONTENT_PREFIX = 'content:';
 const REMOTE_CONFIG_TABLE_NAME_LIST = [
     '301bossTimeData', 'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
     'colorAffixData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dropPoolItemData', 'durationUpgrade',
-    'effectData', 'enemySkillData', 'expData', 'expGainUpgrade', 'gameRules', 'goldGainUpgrade', 'healthRegenUpgrade',
+    'effectData', 'enemySkillData', 'expData', 'expGainUpgrade', 'gameRules', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'heroData', 'itemData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
     'spawnWaveData2', 'spawnWaveData3', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',

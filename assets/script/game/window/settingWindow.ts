@@ -15,10 +15,16 @@ interface SettingWindowInitData {
     onClosed?: () => void;
 }
 
+/** GM 工具白名单配置 */
+interface GmWhitelistRow {
+    /** 获准使用 GM 工具的账号编号 */
+    uid: number;
+}
+
 @ccclass('settingWindow')
 export class SettingWindow extends CommonPopupWindow {
     /** 开启 GM 窗口所需点击次数 */
-    private static readonly GM_WINDOW_CLICK_COUNT: number = 99;
+    private static readonly GM_WINDOW_CLICK_COUNT: number = 5;
 
     /** 是否允许通过点击隐藏入口打开 GM 窗口 */
     public static isGmEnabled: boolean = false;
@@ -77,7 +83,7 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 连续点击隐藏入口后打开 GM 窗口 */
     private onClickCheating() {
-        if (!SettingWindow.isGmEnabled) {
+        if (!SettingWindow.isGmEnabled && !this.isCurrentUserInGmWhitelist()) {
             this._cheatingClickCount = 0;
             return;
         }
@@ -91,6 +97,25 @@ export class SettingWindow extends CommonPopupWindow {
         app.uiMgr.showWindow(AppEventType.GAME_GM_WINDOW, {
             closeSourceSettingWindow: () => this.closeWindow(),
         });
+    }
+
+    /** 当前登录用户是否在 GM 工具白名单中 */
+    private isCurrentUserInGmWhitelist() {
+        /** 当前登录账号编号 */
+        const currentUid = app.iaaMgr.currentUid;
+        if (currentUid === null) {
+            return false;
+        }
+        /** GM 工具白名单 */
+        const whitelist = app.dataConfig.getTable<Record<string, GmWhitelistRow>>('gmWhitelist');
+        for (const rowId in whitelist) {
+            /** 当前白名单配置 */
+            const row = whitelist[rowId];
+            if (row.uid === currentUid) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 初始化窗口状态 */
