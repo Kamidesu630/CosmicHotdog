@@ -149,7 +149,7 @@ class App{
         this._globalObjectPoolManager = new ObjectPoolManager();
         this._sdkMgr = new SdkMgr();
         this._sdkMgr.init();
-        this._iaaMgr = new IaaMgr(this._localCacheMgr);
+        this._iaaMgr = new IaaMgr(this._localCacheMgr, this._userModel);
         this._douyinRankMgr = new DouyinRankMgr();
 
         this._globalFunc = new GlobalFunc();

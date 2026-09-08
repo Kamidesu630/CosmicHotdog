@@ -91,7 +91,7 @@ interface UserProgressCacheData {
 }
 
 /** 用户本地缓存快照 */
-interface UserCacheSnapshot {
+export interface UserCacheSnapshot {
     /**缓存版本*/
     version: number;
     /**是否已成功进入过游戏*/
@@ -642,6 +642,49 @@ export class UserModel{
             return;
         }
         this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
+    }
+
+    /** 导出完整用户存档快照 */
+    public exportCacheSnapshot() {
+        return this.buildCacheSnapshot();
+    }
+
+    /** 应用云端完整用户存档并统一刷新依赖界面 */
+    public applyCloudCacheSnapshot(cacheSnapshot: UserCacheSnapshot) {
+        if (cacheSnapshot.version !== UserModel.CACHE_VERSION) {
+            throw new Error(
+                `[UserModel] 云端存档版本不匹配: version=${cacheSnapshot.version}, expected=${UserModel.CACHE_VERSION}`,
+            );
+        }
+        if (!this.isSnapshotStructValid(cacheSnapshot)) {
+            throw new Error('[UserModel] 云端存档结构非法');
+        }
+
+        this.applySettingCacheData(cacheSnapshot.setting);
+        this.applyProgressCacheData(cacheSnapshot.progress);
+        this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
+        this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false;
+        this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true
+            || this._hasCompletedTutorial;
+        this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false;
+        this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
+        this.emitCloudCacheAppliedEvents();
+    }
+
+    /** 广播云端存档应用后的数据刷新事件 */
+    private emitCloudCacheAppliedEvents() {
+        app.notification.emit(AppEventType.MSG_UPDATE_ISMUSIC);
+        app.notification.emit(AppEventType.MSG_UPDATE_ISEFFECT);
+        app.notification.emit(AppEventType.MSG_UPDATE_ISVIBRATION);
+        app.notification.emit(AppEventType.MSG_UPDATE_JOYSTICK_MODE, this._isJoystickAuto);
+        app.notification.emit(AppEventType.MSG_UPDATE_CAST_MODE, this._isCastModeAuto);
+        app.notification.emit(AppEventType.MSG_UPDATE_SKILL_LAYOUT, this._isSkillLayoutOpen);
+        app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
+        app.notification.emit(AppEventType.GAME_UPDATE_PHYSICAL);
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        app.notification.emit(AppEventType.UPDATE_HERO_DISPLAY_EVENT);
+        app.notification.emit(AppEventType.UPDATE_LEVEL_RECORD_EVENT);
+        app.notification.emit(AppEventType.UPDATE_TASK_PROGRESS_EVENT);
     }
 
     /** 按当前商店配置修正历史局外属性等级 */

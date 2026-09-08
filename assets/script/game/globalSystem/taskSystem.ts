@@ -75,6 +75,22 @@ export class TaskSystem {
         this._isReady = true;
     }
 
+    /** 云存档应用后补齐任务数据并重新校准已领取槽位奖励 */
+    public refreshAfterCloudSaveLoaded() {
+        this.ensureReady();
+        /** 当前全部任务线 */
+        const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
+        for (let i = 0; i < taskLineRuntimeList.length; i++) {
+            /** 当前任务线 */
+            const taskLineRuntime = taskLineRuntimeList[i];
+            /** 当前任务线首阶段编号 */
+            const firstStageId = taskLineRuntime.stageList[0].stageId;
+            this.ensureTaskProgressData(taskLineRuntime.taskId, firstStageId);
+        }
+        this.syncClaimedSlotReward();
+        this.emitTaskProgressUpdated();
+    }
+
     /** GM 完成全部任务当前阶段但不领取奖励 */
     public async completeAllTasksByGm() {
         await this.ensureInitialized();

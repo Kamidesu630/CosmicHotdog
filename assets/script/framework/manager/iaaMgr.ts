@@ -14,6 +14,12 @@ const IAA_USER_PROFILE_CACHE_KEY = 'iaaUserProfile';
 const IAA_GUEST_NICKNAME_CACHE_KEY = 'iaaGuestNickname';
 /** IAA 排行榜通关数据已上报缓存键 */
 const IAA_RANK_DATA_REPORTED_CACHE_KEY = 'iaaRankDataReported';
+/** 云存档本地同步状态缓存键前缀 */
+const IAA_CLOUD_SAVE_STATE_CACHE_KEY_PREFIX = 'iaaCloudSaveState';
+/** 云存档协议版本 */
+const IAA_CLOUD_SAVE_VERSION = 1;
+/** 云存档迁移版本 */
+const IAA_CLOUD_SAVE_MIGRATION_VERSION = 1;
 /** 本地角色头像标识前缀 */
 export const HERO_AVATAR_PROFILE_PREFIX = 'hero:';
 
@@ -27,7 +33,42 @@ interface IaaSession {
     gameId: number;
     /** 日志 WebSocket 地址 */
     websocket: string;
+    /** 登录响应携带的游戏扩展数据 */
+    ext: unknown;
 }
+
+/** 云存档扩展数据 */
+interface IaaCloudSaveData {
+    /** 云存档协议版本 */
+    saveVersion: number;
+    /** 存档内容修订号 */
+    saveRevision: number;
+    /** 全用户迁移版本 */
+    migrationVersion: number;
+    /** 最近更新时间戳 */
+    updateTime: number;
+    /** 存档内容摘要 */
+    contentHash: string;
+    /** 完整用户存档 */
+    data: UserCacheSnapshot;
+}
+
+/** 用户数据接口响应 */
+interface IaaUserData {
+    /** 游戏扩展数据 */
+    ext: unknown;
+}
+
+/** 本地云存档同步状态 */
+interface IaaCloudSaveState {
+    /** 已知内容修订号 */
+    saveRevision: number;
+    /** 已知本地内容摘要 */
+    contentHash: string;
+}
+
+/** 手动加载云存档结果 */
+export type IaaCloudLoadResult = 'loaded' | 'local-newer' | 'same';
 
 /** 关卡日志数据 */
 export interface IaaLevelLogData {
@@ -104,6 +145,8 @@ interface MiniGameLoginPlatform {
 export class IaaMgr {
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
+    /** 用户数据模型 */
+    private _userModel: UserModel;
     /** 当前登录会话 */
     private _session: IaaSession = null;
     /** 进行中的登录请求 */
@@ -122,15 +165,91 @@ export class IaaMgr {
     private _hasReportedUserProfile: boolean = false;
     /** 当前存档是否已上报过通关排行榜数据 */
     private _hasReportedRankData: boolean = false;
+    /** 云存档操作锁，保证完整快照按触发顺序同步 */
+    private _cloudSaveLock: Promise<void> = Promise.resolve();
 
-    public constructor(localCacheMgr: LocalCacheMgr) {
+    public constructor(localCacheMgr: LocalCacheMgr, userModel: UserModel) {
         this._localCacheMgr = localCacheMgr;
+        this._userModel = userModel;
         this._userProfile = this.loadUserProfile();
         this._hasReportedRankData = this._localCacheMgr.getBoolean(
             LocalCacheModule.USER,
             IAA_RANK_DATA_REPORTED_CACHE_KEY,
             false,
         );
+    }
+
+    /** 启动登录后比较本地与云端存档并完成首次迁移 */
+    public synchronizeCloudSaveOnStartup() {
+        return this.withCloudSaveLock(async () => {
+            /** 当前登录会话 */
+            const session = await this.ensureLogin();
+            if (session === null) {
+                return;
+            }
+            await this.synchronizeStartupSave(session, session.ext);
+        });
+    }
+
+    /** 手动下载云存档，本地版本较新时保持本地数据 */
+    public loadCloudSaveManually() {
+        return this.withCloudSaveLock(async (): Promise<IaaCloudLoadResult> => {
+            /** 当前登录会话 */
+            const session = await this.ensureLogin();
+            if (session === null) {
+                throw new Error('[IaaMgr] 当前环境不支持云存档下载');
+            }
+            /** 当前云端存档 */
+            const cloudSave = await this.requestCloudSave(session);
+            if (cloudSave === null) {
+                throw new Error('[IaaMgr] 云端暂无可用存档');
+            }
+            /** 当前本地完整快照 */
+            const localSnapshot = this._userModel.exportCacheSnapshot();
+            /** 当前本地内容摘要 */
+            const localHash = this.buildContentHash(localSnapshot);
+            /** 当前本地修订状态 */
+            const localState = this.loadCloudSaveState(session.uid, localHash);
+            if (localState.saveRevision > cloudSave.saveRevision) {
+                return 'local-newer';
+            }
+            if (localState.saveRevision === cloudSave.saveRevision && localHash === cloudSave.contentHash) {
+                return 'same';
+            }
+            this.applyCloudSave(session.uid, cloudSave);
+            return 'loaded';
+        });
+    }
+
+    /** 上报当前完整用户存档，结算与主动放弃时调用 */
+    public reportCloudSave() {
+        return this.withCloudSaveLock(async () => {
+            /** 当前登录会话 */
+            const session = await this.ensureLogin();
+            if (session === null) {
+                return;
+            }
+            /** 上报前的云端存档 */
+            const cloudSave = await this.requestCloudSave(session);
+            /** 当前本地完整快照 */
+            const localSnapshot = this._userModel.exportCacheSnapshot();
+            /** 当前本地内容摘要 */
+            const localHash = this.buildContentHash(localSnapshot);
+            /** 当前本地修订状态 */
+            const localState = this.loadCloudSaveState(session.uid, localHash);
+            if (cloudSave !== null && cloudSave.saveRevision > localState.saveRevision) {
+                this.applyCloudSave(session.uid, cloudSave);
+                return;
+            }
+            if (cloudSave !== null
+                && cloudSave.saveRevision === localState.saveRevision
+                && cloudSave.contentHash === localHash) {
+                return;
+            }
+            /** 本次上报修订号 */
+            const nextRevision = Math.max(localState.saveRevision, cloudSave === null ? 0 : cloudSave.saveRevision) + 1;
+            await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
+        });
     }
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
@@ -291,6 +410,248 @@ export class IaaMgr {
     /** 保存已授权的玩家公开资料 */
     private saveUserProfile(profile: IaaUserProfile) {
         this._localCacheMgr.setObject(LocalCacheModule.USER, IAA_USER_PROFILE_CACHE_KEY, profile);
+    }
+
+    /** 启动阶段按版本选择有效存档 */
+    private async synchronizeStartupSave(session: IaaSession, cloudExt: unknown) {
+        /** 登录响应携带的云端存档 */
+        const cloudSave = this.parseCloudSave(cloudExt);
+        /** 当前本地完整快照 */
+        const localSnapshot = this._userModel.exportCacheSnapshot();
+        /** 当前本地内容摘要 */
+        const localHash = this.buildContentHash(localSnapshot);
+        /** 当前本地修订状态 */
+        const localState = this.loadCloudSaveState(session.uid, localHash);
+        if (cloudSave === null) {
+            /** 首次迁移使用的修订号 */
+            const nextRevision = Math.max(1, localState.saveRevision);
+            await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
+            return;
+        }
+        if (cloudSave.saveRevision > localState.saveRevision) {
+            this.applyCloudSave(session.uid, cloudSave);
+            return;
+        }
+        if (cloudSave.saveRevision < localState.saveRevision) {
+            await this.uploadCloudSave(session, localSnapshot, localState.saveRevision, localHash);
+            return;
+        }
+        if (cloudSave.contentHash !== localHash) {
+            this.applyCloudSave(session.uid, cloudSave);
+            return;
+        }
+        this.saveCloudSaveState(session.uid, cloudSave.saveRevision, cloudSave.contentHash);
+        if (cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
+            await this.uploadCloudSave(
+                session,
+                localSnapshot,
+                cloudSave.saveRevision + 1,
+                localHash,
+            );
+        }
+    }
+
+    /** 获取当前用户云存档 */
+    private async requestCloudSave(session: IaaSession) {
+        /** 用户数据接口响应 */
+        const response = await this.post<IaaUserData>('/client/userInfo', {
+            uid: session.uid,
+            token: session.token,
+            game_id: session.gameId,
+        });
+        if (response.code !== 0) {
+            throw new Error(`[IaaMgr] 获取用户数据失败: code=${response.code}, message=${response.message}`);
+        }
+        if (typeof response.data !== 'object' || response.data === null || Array.isArray(response.data)) {
+            throw new Error('[IaaMgr] 获取用户数据响应非法');
+        }
+        return this.parseCloudSave(response.data.ext);
+    }
+
+    /** 上传完整云存档 */
+    private async uploadCloudSave(
+        session: IaaSession,
+        snapshot: UserCacheSnapshot,
+        saveRevision: number,
+        contentHash: string,
+    ) {
+        /** 待上传云存档 */
+        const cloudSave: IaaCloudSaveData = {
+            saveVersion: IAA_CLOUD_SAVE_VERSION,
+            saveRevision,
+            migrationVersion: IAA_CLOUD_SAVE_MIGRATION_VERSION,
+            updateTime: Math.floor(Date.now() / 1000),
+            contentHash,
+            data: snapshot,
+        };
+        /** 云存档上报响应 */
+        const response = await this.post<unknown>('/client/reportGame', {
+            uid: session.uid,
+            token: session.token,
+            game_id: session.gameId,
+            gold: snapshot.progress.gold,
+            ext: cloudSave,
+        });
+        if (response.code !== 0) {
+            throw new Error(`[IaaMgr] 云存档上报失败: code=${response.code}, message=${response.message}`);
+        }
+        this.saveCloudSaveState(session.uid, saveRevision, contentHash);
+    }
+
+    /** 应用服务端完整存档 */
+    private applyCloudSave(uid: number, cloudSave: IaaCloudSaveData) {
+        this._userModel.applyCloudCacheSnapshot(cloudSave.data);
+        this.saveCloudSaveState(uid, cloudSave.saveRevision, cloudSave.contentHash);
+    }
+
+    /** 解析并校验云存档协议 */
+    private parseCloudSave(ext: unknown): IaaCloudSaveData | null {
+        if (ext === null || ext === undefined) {
+            return null;
+        }
+        if (typeof ext !== 'object' || Array.isArray(ext)) {
+            throw new Error('[IaaMgr] 云端 ext 数据类型非法');
+        }
+        /** 云端扩展字段记录 */
+        const extData = ext as Record<string, unknown>;
+        if (Object.keys(extData).length === 0) {
+            return null;
+        }
+        if (extData.saveVersion === undefined) {
+            return null;
+        }
+        if (extData.saveVersion !== IAA_CLOUD_SAVE_VERSION) {
+            throw new Error(`[IaaMgr] 云存档协议版本不匹配: version=${String(extData.saveVersion)}`);
+        }
+        if (!Number.isInteger(extData.saveRevision) || (extData.saveRevision as number) <= 0) {
+            throw new Error('[IaaMgr] 云存档修订号非法');
+        }
+        if (!Number.isInteger(extData.migrationVersion) || (extData.migrationVersion as number) <= 0) {
+            throw new Error('[IaaMgr] 云存档迁移版本非法');
+        }
+        if (!Number.isInteger(extData.updateTime) || (extData.updateTime as number) <= 0) {
+            throw new Error('[IaaMgr] 云存档更新时间非法');
+        }
+        if (typeof extData.contentHash !== 'string') {
+            throw new Error('[IaaMgr] 云存档内容摘要非法');
+        }
+        if (typeof extData.data !== 'object' || extData.data === null || Array.isArray(extData.data)) {
+            throw new Error('[IaaMgr] 云存档用户快照非法');
+        }
+        /** 云端用户存档快照 */
+        const snapshot = extData.data as UserCacheSnapshot;
+        /** 根据存档重新计算的内容摘要 */
+        const calculatedHash = this.buildContentHash(snapshot);
+        if (calculatedHash !== extData.contentHash) {
+            throw new Error('[IaaMgr] 云存档内容摘要校验失败');
+        }
+        return {
+            saveVersion: extData.saveVersion,
+            saveRevision: extData.saveRevision as number,
+            migrationVersion: extData.migrationVersion as number,
+            updateTime: extData.updateTime as number,
+            contentHash: extData.contentHash,
+            data: snapshot,
+        };
+    }
+
+    /** 读取账号对应的本地同步状态，并识别同步后的本地变化 */
+    private loadCloudSaveState(uid: number, currentHash: string): IaaCloudSaveState {
+        /** 当前账号同步状态缓存键 */
+        const cacheKey = this.buildCloudSaveStateCacheKey(uid);
+        /** 当前账号同步状态缓存 */
+        const cachedState = this._localCacheMgr.getObject<unknown>(LocalCacheModule.USER, cacheKey, null);
+        if (cachedState === null) {
+            return { saveRevision: 0, contentHash: currentHash };
+        }
+        if (typeof cachedState !== 'object' || Array.isArray(cachedState)) {
+            throw new Error(`[IaaMgr] 本地云存档同步状态非法: uid=${uid}`);
+        }
+        /** 同步状态字段记录 */
+        const state = cachedState as Record<string, unknown>;
+        if (!Number.isInteger(state.saveRevision) || (state.saveRevision as number) < 0
+            || typeof state.contentHash !== 'string') {
+            throw new Error(`[IaaMgr] 本地云存档同步状态字段非法: uid=${uid}`);
+        }
+        /** 已知云端修订号 */
+        const saveRevision = state.saveRevision as number;
+        if (state.contentHash === currentHash) {
+            return { saveRevision, contentHash: currentHash };
+        }
+        return { saveRevision: saveRevision + 1, contentHash: currentHash };
+    }
+
+    /** 保存账号对应的本地同步状态 */
+    private saveCloudSaveState(uid: number, saveRevision: number, contentHash: string) {
+        /** 待保存同步状态 */
+        const state: IaaCloudSaveState = { saveRevision, contentHash };
+        this._localCacheMgr.setObject(
+            LocalCacheModule.USER,
+            this.buildCloudSaveStateCacheKey(uid),
+            state,
+        );
+    }
+
+    /** 构建账号独立的同步状态缓存键 */
+    private buildCloudSaveStateCacheKey(uid: number) {
+        return `${IAA_CLOUD_SAVE_STATE_CACHE_KEY_PREFIX}_${uid}`;
+    }
+
+    /** 生成稳定的用户存档内容摘要 */
+    private buildContentHash(snapshot: UserCacheSnapshot) {
+        /** 稳定序列化内容 */
+        const content = this.stableSerialize(snapshot);
+        /** FNV-1a 摘要累计值 */
+        let hash = 2166136261;
+        for (let i = 0; i < content.length; i++) {
+            hash ^= content.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        return (hash >>> 0).toString(16).padStart(8, '0');
+    }
+
+    /** 按对象键排序序列化，避免字段顺序造成误判 */
+    private stableSerialize(value: unknown): string {
+        if (value === null || typeof value !== 'object') {
+            return JSON.stringify(value);
+        }
+        if (Array.isArray(value)) {
+            /** 数组元素序列化结果 */
+            const itemList: string[] = [];
+            for (let i = 0; i < value.length; i++) {
+                itemList.push(this.stableSerialize(value[i]));
+            }
+            return `[${itemList.join(',')}]`;
+        }
+        /** 当前对象字段记录 */
+        const record = value as Record<string, unknown>;
+        /** 排序后的字段键列表 */
+        const keyList = Object.keys(record).sort();
+        /** 对象字段序列化结果 */
+        const fieldList: string[] = [];
+        for (let i = 0; i < keyList.length; i++) {
+            /** 当前字段键 */
+            const key = keyList[i];
+            fieldList.push(`${JSON.stringify(key)}:${this.stableSerialize(record[key])}`);
+        }
+        return `{${fieldList.join(',')}}`;
+    }
+
+    /** 串行执行云存档操作，避免旧快照后写覆盖 */
+    private async withCloudSaveLock<T>(operation: () => Promise<T>): Promise<T> {
+        /** 前一个云存档操作锁 */
+        const previousLock = this._cloudSaveLock;
+        /** 当前云存档操作释放函数 */
+        let releaseLock: () => void = null;
+        this._cloudSaveLock = new Promise<void>((resolve) => {
+            releaseLock = resolve;
+        });
+        await previousLock;
+        try {
+            return await operation();
+        } finally {
+            releaseLock();
+        }
     }
 
     /** 等待登录完成并同步已授权资料 */
@@ -504,7 +865,7 @@ export class IaaMgr {
     }
 
     /** 发送 IAA 标准 POST 请求 */
-    private post<T>(path: string, data: Record<string, string | number>): Promise<IaaResponse<T>> {
+    private post<T>(path: string, data: Record<string, unknown>): Promise<IaaResponse<T>> {
         return new Promise((resolve, reject) => {
             const request = new XMLHttpRequest();
             request.open('POST', `${IAA_API_DOMAIN}${path}`, true);
@@ -554,6 +915,7 @@ export class IaaMgr {
             token: sessionData.token,
             gameId: sessionData.game_id,
             websocket: sessionData.websocket,
+            ext: sessionData.ext,
         };
     }
 
@@ -622,3 +984,4 @@ export class IaaMgr {
     }
 }
 import { LocalCacheMgr, LocalCacheModule } from './localCacheMgr';
+import { UserCacheSnapshot, UserModel } from '../../model/userModel';

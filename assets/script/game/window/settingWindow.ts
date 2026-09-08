@@ -1,4 +1,4 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, Button, Node } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -35,6 +35,9 @@ export class SettingWindow extends CommonPopupWindow {
     /** 窗口完成关闭回调 */
     private _onClosed: () => void = null;
 
+    /** 是否正在下载云存档 */
+    private _isLoadingCloudSave: boolean = false;
+
     constructor() {
         super();
         this.views['windowBg'] = null;
@@ -47,6 +50,7 @@ export class SettingWindow extends CommonPopupWindow {
         this.views['retry'] = null;
         this.views['cheating'] = null;
         this.views['layoutBtn'] = null;
+        this.views['loadGame'] = null;
     }
 
     public initUI(data?: SettingWindowInitData) {
@@ -131,12 +135,59 @@ export class SettingWindow extends CommonPopupWindow {
         const isBattleSource = this._source === 'battle';
         this.views['home'].active = isBattleSource;
         this.views['retry'].active = isBattleSource;
+        this.views['loadGame'].active = !isBattleSource;
         if (!isBattleSource) {
+            this.bindClickEvent(this.views['loadGame'], this.onClickLoadGame);
             return;
         }
 
         this.bindClickEvent(this.views['home'], this.onClickHome);
         this.bindClickEvent(this.views['retry'], this.onClickRetry);
+    }
+
+    /** 手动加载云端存档 */
+    private async onClickLoadGame() {
+        if (this._isLoadingCloudSave) {
+            return;
+        }
+        this._isLoadingCloudSave = true;
+        /** 云存档加载按钮组件 */
+        const loadButton = this.views['loadGame'].getComponent(Button);
+        loadButton.interactable = false;
+        try {
+            /** 本次云存档加载结果 */
+            const result = await app.iaaMgr.loadCloudSaveManually();
+            if (result === 'loaded') {
+                app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
+                app.taskSystem.refreshAfterCloudSaveLoaded();
+                if (this.isValid) {
+                    this.refreshSettingButtonState();
+                }
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '云存档加载成功');
+            } else if (result === 'local-newer') {
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '本地存档更新，无需加载');
+            } else {
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前已是最新存档');
+            }
+        } catch (error) {
+            console.warn('[SettingWindow] 云存档下载失败', error);
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '云存档加载失败');
+        } finally {
+            this._isLoadingCloudSave = false;
+            if (this.isValid) {
+                loadButton.interactable = true;
+            }
+        }
+    }
+
+    /** 刷新设置按钮显示状态 */
+    private refreshSettingButtonState() {
+        this.setButtonState(this.views['musicBtn'], app.userModel.isMusic);
+        this.setButtonState(this.views['soundBtn'], app.userModel.isSound);
+        this.setButtonState(this.views['joystickBtn'], app.userModel.isJoystickAuto);
+        this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
+        this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
+        this.setButtonState(this.views['layoutBtn'], app.userModel.isSkillLayoutOpen);
     }
 
     /**关闭设置窗口*/
@@ -188,6 +239,7 @@ export class SettingWindow extends CommonPopupWindow {
     private onClickHome() {
         app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         app.battleSaveSystem.clearSave();
+        this.reportCloudSaveAfterSettlement('主动放弃');
         this.closeWindow();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
@@ -195,8 +247,16 @@ export class SettingWindow extends CommonPopupWindow {
     /** 点击重试当前关卡 */
     private onClickRetry() {
         app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        this.reportCloudSaveAfterSettlement('重新挑战');
         this.closeWindow();
         app.notification.emit(AppEventType.GAME_RESTART_EVENT);
+    }
+
+    /** 结算操作后上报完整云存档 */
+    private reportCloudSaveAfterSettlement(actionName: string) {
+        app.iaaMgr.reportCloudSave().catch((error) => {
+            console.warn(`[SettingWindow] ${actionName}云存档上报失败`, error);
+        });
     }
 
     /**设置按钮状态*/

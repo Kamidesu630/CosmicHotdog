@@ -60,6 +60,15 @@ export class AppBoot extends BaseSceneBoot {
             app.uiMgr.setLoadingGameWindowDescription(description);
         });
 
+        app.uiMgr.setLoadingGameWindowDescription('正在同步云存档...');
+        try {
+            await app.iaaMgr.synchronizeCloudSaveOnStartup();
+            app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
+            app.taskSystem.refreshAfterCloudSaveLoaded();
+        } catch (error) {
+            console.warn('[AppBoot] 启动云存档同步失败', error);
+        }
+
         app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');
         await this.initInteract();
         app.uiMgr.completeLoadingGameWindow();

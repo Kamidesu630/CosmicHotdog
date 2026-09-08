@@ -424,6 +424,7 @@ export class GameView extends BaseView {
         this.invalidateBattleSettingRequest();
         this.closeBattleSettingWindow();
         app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
+        this.reportCloudSaveAfterSettlement('失败');
     }
 
     /** 使未完成的局内设置创建请求失效 */
@@ -483,7 +484,15 @@ export class GameView extends BaseView {
         }
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
+        this.reportCloudSaveAfterSettlement('胜利');
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 结算完成后上报完整云存档，不阻塞结算界面 */
+    private reportCloudSaveAfterSettlement(resultName: string) {
+        app.iaaMgr.reportCloudSave().catch((error) => {
+            console.warn(`[GameView] ${resultName}结算云存档上报失败`, error);
+        });
     }
 
     /** 上报当前关卡结算日志，不阻塞本地结算流程 */
