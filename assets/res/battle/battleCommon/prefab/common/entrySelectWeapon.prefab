@@ -22,7 +22,7 @@
         "__id__": 2
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 163
@@ -1418,7 +1418,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "mask",
+    "_name": "maskLight",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1717,7 +1717,7 @@
       "r": 253,
       "g": 232,
       "b": 64,
-      "a": 180
+      "a": 255
     },
     "_spriteFrame": {
       "__uuid__": "02c08e66-2112-48e2-9198-16aabfa9465a@f9941",
@@ -1993,7 +1993,7 @@
       "r": 253,
       "g": 232,
       "b": 64,
-      "a": 180
+      "a": 255
     },
     "_spriteFrame": {
       "__uuid__": "02c08e66-2112-48e2-9198-16aabfa9465a@f9941",

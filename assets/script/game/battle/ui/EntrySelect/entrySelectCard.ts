@@ -22,12 +22,16 @@ export class EntrySelectCard extends BaseWindow {
 
     /** 动画组件 */
     private _animation:Animation = null;
+    /** 卡牌扫光动画组件 */
+    private _lightAnimation: Animation = null;
     /** 根节点按钮组件 */
     private _button: Button = null;
     /** 是否已经触发选择 */
     private _hasSelectTriggered: boolean = false;
     /** 当前是否允许选择 */
     private _isSelectable: boolean = false;
+    /** 当前卡牌是否播放五级背景扫光 */
+    private _shouldPlayLightEffect: boolean = false;
 
     constructor() {
         super();
@@ -39,6 +43,7 @@ export class EntrySelectCard extends BaseWindow {
         this.views['star'] = null;
         this.views['entry'] = null;
         this.views['light'] = null;
+        this.views['maskLight'] = null;
     }
 
     /** 初始化卡牌基础视图和一次性组件缓存 */
@@ -65,6 +70,10 @@ export class EntrySelectCard extends BaseWindow {
         this._button.interactable = false;
         this._animation.play('entrySelectStatsIn');
         this._animation.getState(this._animation.defaultClip.name).sample();
+        if (this._shouldPlayLightEffect) {
+            this.views['maskLight'].active = true;
+            this._lightAnimation.play('entrySelectLight');
+        }
     }
 
     /** 开放卡牌选择 */
@@ -88,6 +97,10 @@ export class EntrySelectCard extends BaseWindow {
     public async initializeStatsEntry(statsEntryCandidate: StatsEntryCandidate, clickHandler: EntrySelectCardClickHandler) {
         /** 本次展示版本 */
         const displayVersion = this.prepareDisplay(clickHandler);
+        this._shouldPlayLightEffect = statsEntryCandidate.nextLevel === 5;
+        if (this._shouldPlayLightEffect) {
+            this._lightAnimation = this.views['maskLight'].getComponent(Animation);
+        }
         /** 词条运行时数据 */
         const entryRuntime = statsEntryCandidate.entryRuntime;
         /** 词条等级运行时数据 */
@@ -147,6 +160,10 @@ export class EntrySelectCard extends BaseWindow {
         const displayVersion = this.prepareDisplay(clickHandler);
         /** 武器词条运行时数据 */
         const weaponEntryRuntime = weaponEntryCandidate.weaponEntryRuntime;
+        this._shouldPlayLightEffect = !weaponEntryRuntime.isAdvance && weaponEntryCandidate.nextLevel === 5;
+        if (this._shouldPlayLightEffect) {
+            this._lightAnimation = this.views['maskLight'].getComponent(Animation);
+        }
         /** 武器词条等级运行时数据 */
         const weaponEntryLevelRuntime = weaponEntryCandidate.weaponEntryLevelRuntime;
         /** 词条图标、普通武器等级背景与光效资源 */
@@ -204,6 +221,7 @@ export class EntrySelectCard extends BaseWindow {
     public async initializeColorAffix(colorAffixRuntime: ColorAffixRuntime, clickHandler: EntrySelectCardClickHandler) {
         /** 本次展示版本 */
         const displayVersion = this.prepareDisplay(clickHandler);
+        this._shouldPlayLightEffect = false;
         /** 词条图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             colorAffixRuntime.icon + '/spriteFrame',
@@ -226,6 +244,10 @@ export class EntrySelectCard extends BaseWindow {
     public resetForRecycle() {
         this._displayVersion += 1;
         this._clickHandler = null;
+        if (this._shouldPlayLightEffect) {
+            this.views['maskLight'].active = false;
+        }
+        this._shouldPlayLightEffect = false;
     }
 
     /** 准备本次卡牌展示 */
