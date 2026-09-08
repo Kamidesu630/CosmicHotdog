@@ -11,7 +11,7 @@ const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 */
 const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/1.0.8/gameConfig';
 /** 单张配置表下载超时时间（毫秒） */
-const CONFIG_REQUEST_TIMEOUT = 10000;
+const CONFIG_REQUEST_TIMEOUT = 3000;
 /** 配置表并发下载数量 */
 const CONFIG_REQUEST_CONCURRENCY = 10;
 /** 远程配置本地缓存模块键 */
@@ -82,6 +82,8 @@ export class DataConfig {
     private _idMapByTable: { [tableName: string]: { [id: number]: DataConfigRow } } = Object.create(null);
     /** 远程配置本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr = null;
+    /** 当前仍在进行的远程配置请求 */
+    private _activeRemoteRequestSet: Set<XMLHttpRequest> = new Set();
 
     public static get instance(): DataConfig {
         if (!this._instance) {
@@ -309,9 +311,11 @@ export class DataConfig {
         let nextTableIndex = 0;
         /** 已完成的表数量 */
         let finishedCount = 0;
+        /** 本轮远程配置是否已经失败 */
+        let hasLoadFailed = false;
         /** 单个并发工作任务 */
         const worker = async () => {
-            while (nextTableIndex < REMOTE_CONFIG_TABLE_NAME_LIST.length) {
+            while (!hasLoadFailed && nextTableIndex < REMOTE_CONFIG_TABLE_NAME_LIST.length) {
                 /** 当前表索引 */
                 const tableIndex = nextTableIndex;
                 nextTableIndex++;
@@ -319,7 +323,15 @@ export class DataConfig {
                 const tableName = REMOTE_CONFIG_TABLE_NAME_LIST[tableIndex];
                 /** 当前表的本地缓存 */
                 const cachedTable = cachedTableMap[tableName];
-                nextTableList[tableIndex] = await this.loadRemoteTable(tableName, cachedTable);
+                try {
+                    nextTableList[tableIndex] = await this.loadRemoteTable(tableName, cachedTable);
+                } catch (error) {
+                    if (!hasLoadFailed) {
+                        hasLoadFailed = true;
+                        this.abortActiveRemoteRequests();
+                    }
+                    throw error;
+                }
                 finishedCount++;
                 this.notifyLoadProgress(onProgress, `正在检查游戏配置 (${finishedCount}/${REMOTE_CONFIG_TABLE_NAME_LIST.length})...`);
             }
@@ -358,16 +370,38 @@ export class DataConfig {
             request.timeout = CONFIG_REQUEST_TIMEOUT;
             request.setRequestHeader('Accept', 'application/json');
             request.onload = () => {
+                this._activeRemoteRequestSet.delete(request);
                 if (request.status !== 200) {
                     reject(new Error(`[DataConfig] 配置表请求失败: table=${tableName}, status=${request.status}`));
                     return;
                 }
                 resolve(request.responseText);
             };
-            request.onerror = () => reject(new Error(`[DataConfig] 配置表网络请求失败: table=${tableName}`));
-            request.ontimeout = () => reject(new Error(`[DataConfig] 配置表请求超时: table=${tableName}`));
+            request.onerror = () => {
+                this._activeRemoteRequestSet.delete(request);
+                reject(new Error(`[DataConfig] 配置表网络请求失败: table=${tableName}`));
+            };
+            request.ontimeout = () => {
+                this._activeRemoteRequestSet.delete(request);
+                reject(new Error(`[DataConfig] 配置表请求超时: table=${tableName}`));
+            };
+            request.onabort = () => {
+                this._activeRemoteRequestSet.delete(request);
+                reject(new Error(`[DataConfig] 配置表请求已中止: table=${tableName}`));
+            };
+            this._activeRemoteRequestSet.add(request);
             request.send();
         });
+    }
+
+    /** 中止本轮仍在进行的全部远程配置请求 */
+    private abortActiveRemoteRequests() {
+        /** 当前请求列表快照 */
+        const activeRequestList = Array.from(this._activeRemoteRequestSet);
+        this._activeRemoteRequestSet.clear();
+        for (let i = 0; i < activeRequestList.length; i++) {
+            activeRequestList[i].abort();
+        }
     }
 
     /** 解析并校验远程 JSON 内容。 */
