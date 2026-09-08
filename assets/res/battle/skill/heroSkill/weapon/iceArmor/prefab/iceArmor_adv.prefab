@@ -99,7 +99,7 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "获得持续至抵挡伤害的冰甲，冰甲消耗时对范围内敌人造成伤害并冻结5秒。",
+    "configDesc": "冰甲持续永久，冰甲消耗时对范围内敌人造成伤害并冻结5秒。",
     "configAffectedAttrIdList": [
       1
     ],

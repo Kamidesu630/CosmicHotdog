@@ -45,20 +45,22 @@
       20
     ],
     "duration": 20,
-    "baseMultiplier": 0.9
+    "baseMultiplier": 0.7
   },
   "5": {
     "startTime": 80,
     "enemyId": [
       101,
-      152
+      152,
+      153
     ],
     "count": [
       30,
-      10
+      6,
+      1
     ],
     "duration": 20,
-    "baseMultiplier": 0.9
+    "baseMultiplier": 0.7
   },
   "6": {
     "startTime": 100,
@@ -69,7 +71,7 @@
       40
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "7": {
     "startTime": 120,
@@ -77,16 +79,18 @@
       101,
       201,
       152,
-      102
+      102,
+      153
     ],
     "count": [
       30,
       1,
+      8,
       10,
-      10
+      1
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "8": {
     "startTime": 140,
@@ -101,22 +105,24 @@
       20
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "9": {
     "startTime": 160,
     "enemyId": [
       103,
       105,
-      152
+      152,
+      153
     ],
     "count": [
       10,
       20,
-      5
+      5,
+      1
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "10": {
     "startTime": 180,
@@ -129,20 +135,22 @@
       20
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "11": {
     "startTime": 200,
     "enemyId": [
       101,
-      152
+      152,
+      153
     ],
     "count": [
       30,
-      10
+      8,
+      1
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "12": {
     "startTime": 220,
@@ -153,7 +161,7 @@
       40
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "13": {
     "startTime": 240,
@@ -168,7 +176,7 @@
       20
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "14": {
     "startTime": 260,
@@ -181,7 +189,7 @@
       10
     ],
     "duration": 10,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "15": {
     "startTime": 270,
@@ -194,22 +202,24 @@
       20
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "16": {
     "startTime": 290,
     "enemyId": [
       110,
       152,
-      108
+      108,
+      153
     ],
     "count": [
       30,
       5,
-      10
+      10,
+      1
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "17": {
     "startTime": 310,
@@ -222,20 +232,22 @@
       20
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "18": {
     "startTime": 330,
     "enemyId": [
       104,
-      152
+      152,
+      153
     ],
     "count": [
       10,
-      10
+      8,
+      1
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "19": {
     "startTime": 350,
@@ -243,16 +255,18 @@
       109,
       110,
       152,
-      108
+      108,
+      153
     ],
     "count": [
       3,
       30,
       5,
-      10
+      10,
+      1
     ],
     "duration": 20,
-    "baseMultiplier": 1.1
+    "baseMultiplier": 0.7
   },
   "20": {
     "startTime": 350,
@@ -264,6 +278,6 @@
     ],
     "duration": 1,
     "bossWave": true,
-    "baseMultiplier": 1
+    "baseMultiplier": 0.7
   }
 }
