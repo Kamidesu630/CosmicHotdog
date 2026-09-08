@@ -52,15 +52,15 @@ export interface BattleSaveSnapshot {
     /** 本局累计获得经验 */
     totalBattleExperience: number;
     /** 本局暂存金币 */
-    battleGoldGain?: number;
+    battleGoldGain: number;
     /** 本局完整观看的激励广告次数 */
-    rewardedAdCount?: number;
+    rewardedAdCount: number;
     /** 本局剩余免费刷新词条次数 */
-    affixRerollRemainCount?: number;
+    affixRerollRemainCount: number;
     /** 本局剩余广告刷新词条次数 */
-    affixAdRerollRemainCount?: number;
+    affixAdRerollRemainCount: number;
     /** 本局剩余全都要广告次数 */
-    takeAllAdRemainCount?: number;
+    takeAllAdRemainCount: number;
     /** 已选属性词条 */
     entryList: BattleSaveEntryData[];
     /** 已选武器 */
@@ -74,13 +74,7 @@ export class BattleSaveSystem {
     /** 存档缓存键 */
     private readonly _cacheKey: string = 'battle_save';
     /** 当前支持的存档结构版本 */
-    private readonly _saveVersion: number = 6;
-    /** 不含词条选择广告次数字段的旧版存档版本 */
-    private readonly _legacySaveVersionWithoutEntrySelectAdCount: number = 5;
-    /** 不含局内金币字段的旧版存档版本 */
-    private readonly _legacySaveVersionWithoutBattleGold: number = 3;
-    /** 不含局内广告次数字段的旧版存档版本 */
-    private readonly _legacySaveVersionWithoutRewardedAdCount: number = 4;
+    private readonly _saveVersion: number = 7;
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
     /** 本次进入战斗待恢复的存档 */
@@ -154,6 +148,10 @@ export class BattleSaveSystem {
         if (snapshot === null) {
             return false;
         }
+        if (snapshot.version !== this._saveVersion) {
+            this.clearSave();
+            return false;
+        }
         try {
             await this.validateSnapshot(snapshot);
             return true;
@@ -184,9 +182,7 @@ export class BattleSaveSystem {
             throw new Error(`[BattleSaveSystem] 局内存档校验失败: ${error}`);
         }
         this._pendingSnapshot = snapshot;
-        this._resumedRewardedAdCount = Number.isInteger(snapshot.rewardedAdCount)
-            ? snapshot.rewardedAdCount as number
-            : 0;
+        this._resumedRewardedAdCount = snapshot.rewardedAdCount;
         app.combatData.mapId = snapshot.mapId;
         app.userModel.useHeroId = snapshot.heroId;
     }
@@ -209,20 +205,12 @@ export class BattleSaveSystem {
         if (snapshot === null) {
             throw new Error('[BattleSaveSystem] 局内存档不存在，无法放弃');
         }
-        /** 旧版存档未记录局内暂存金币时按零处理 */
-        const battleGoldGain = Number.isInteger(snapshot.battleGoldGain)
-            ? snapshot.battleGoldGain as number
-            : 0;
-        /** 旧版存档未记录完整观看广告次数时按零处理 */
-        const rewardedAdCount = Number.isInteger(snapshot.rewardedAdCount)
-            ? snapshot.rewardedAdCount as number
-            : 0;
         app.sdkMgr.trackSavedLevelExit(
             snapshot.mapId,
             snapshot.battleElapsedSeconds,
             snapshot.wave,
-            battleGoldGain,
-            rewardedAdCount,
+            snapshot.battleGoldGain,
+            snapshot.rewardedAdCount,
         );
         this.clearSave();
     }
@@ -237,18 +225,12 @@ export class BattleSaveSystem {
             this.restoreHeroBuild(snapshot);
             app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
-            /** 旧版金币已在拾取时入账，恢复时不再重复计入局内暂存 */
-            const battleGoldGain = snapshot.version === this._legacySaveVersionWithoutBattleGold
-                ? 0
-                : snapshot.battleGoldGain as number;
-            app.combatData.setBattleGoldGain(battleGoldGain);
-            if (snapshot.version === this._saveVersion) {
-                app.combatData.initializeAffixRerollRemainCount(snapshot.affixRerollRemainCount as number);
-                app.combatData.initializeEntrySelectAdRemainCount(
-                    snapshot.affixAdRerollRemainCount as number,
-                    snapshot.takeAllAdRemainCount as number,
-                );
-            }
+            app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
+            app.combatData.initializeAffixRerollRemainCount(snapshot.affixRerollRemainCount);
+            app.combatData.initializeEntrySelectAdRemainCount(
+                snapshot.affixAdRerollRemainCount,
+                snapshot.takeAllAdRemainCount,
+            );
             app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
             await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave);
             this._pendingSnapshot = null;
@@ -284,12 +266,7 @@ export class BattleSaveSystem {
 
     /** 校验局内存档与当前配置是否匹配 */
     private async validateSnapshot(snapshot: BattleSaveSnapshot) {
-        if (
-            snapshot.version !== this._saveVersion
-            && snapshot.version !== this._legacySaveVersionWithoutEntrySelectAdCount
-            && snapshot.version !== this._legacySaveVersionWithoutRewardedAdCount
-            && snapshot.version !== this._legacySaveVersionWithoutBattleGold
-        ) {
+        if (snapshot.version !== this._saveVersion) {
             throw new Error(`[BattleSaveSystem] 存档版本不兼容: version=${snapshot.version}`);
         }
         if (!Number.isInteger(snapshot.mapId) || !Number.isInteger(snapshot.heroId)) {
@@ -313,28 +290,20 @@ export class BattleSaveSystem {
         if (!Number.isFinite(snapshot.totalBattleExperience) || snapshot.totalBattleExperience < 0) {
             throw new Error(`[BattleSaveSystem] 本局累计经验非法: totalBattleExperience=${snapshot.totalBattleExperience}`);
         }
-        if (snapshot.version === this._saveVersion) {
-            if (!Number.isInteger(snapshot.battleGoldGain) || snapshot.battleGoldGain < 0) {
-                throw new Error(`[BattleSaveSystem] 本局暂存金币非法: battleGoldGain=${snapshot.battleGoldGain}`);
-            }
-            if (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0) {
-                throw new Error(`[BattleSaveSystem] 本局完整观看广告次数非法: rewardedAdCount=${snapshot.rewardedAdCount}`);
-            }
-            if (!Number.isInteger(snapshot.affixRerollRemainCount) || snapshot.affixRerollRemainCount < 0) {
-                throw new Error(`[BattleSaveSystem] 本局免费刷新词条次数非法: affixRerollRemainCount=${snapshot.affixRerollRemainCount}`);
-            }
-            if (!Number.isInteger(snapshot.affixAdRerollRemainCount) || snapshot.affixAdRerollRemainCount < 0) {
-                throw new Error(`[BattleSaveSystem] 本局广告刷新词条次数非法: affixAdRerollRemainCount=${snapshot.affixAdRerollRemainCount}`);
-            }
-            if (!Number.isInteger(snapshot.takeAllAdRemainCount) || snapshot.takeAllAdRemainCount < 0) {
-                throw new Error(`[BattleSaveSystem] 本局全都要广告次数非法: takeAllAdRemainCount=${snapshot.takeAllAdRemainCount}`);
-            }
+        if (!Number.isInteger(snapshot.battleGoldGain) || snapshot.battleGoldGain < 0) {
+            throw new Error(`[BattleSaveSystem] 本局暂存金币非法: battleGoldGain=${snapshot.battleGoldGain}`);
         }
-        if (
-            snapshot.rewardedAdCount !== undefined
-            && (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0)
-        ) {
+        if (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0) {
             throw new Error(`[BattleSaveSystem] 本局完整观看广告次数非法: rewardedAdCount=${snapshot.rewardedAdCount}`);
+        }
+        if (!Number.isInteger(snapshot.affixRerollRemainCount) || snapshot.affixRerollRemainCount < 0) {
+            throw new Error(`[BattleSaveSystem] 本局免费刷新词条次数非法: affixRerollRemainCount=${snapshot.affixRerollRemainCount}`);
+        }
+        if (!Number.isInteger(snapshot.affixAdRerollRemainCount) || snapshot.affixAdRerollRemainCount < 0) {
+            throw new Error(`[BattleSaveSystem] 本局广告刷新词条次数非法: affixAdRerollRemainCount=${snapshot.affixAdRerollRemainCount}`);
+        }
+        if (!Number.isInteger(snapshot.takeAllAdRemainCount) || snapshot.takeAllAdRemainCount < 0) {
+            throw new Error(`[BattleSaveSystem] 本局全都要广告次数非法: takeAllAdRemainCount=${snapshot.takeAllAdRemainCount}`);
         }
         if (!Array.isArray(snapshot.entryList) || !Array.isArray(snapshot.weaponList)) {
             throw new Error('[BattleSaveSystem] 词条或武器存档列表非法');
