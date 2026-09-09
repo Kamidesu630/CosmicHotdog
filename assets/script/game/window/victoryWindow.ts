@@ -120,11 +120,11 @@ export class VictoryWindow extends BaseWindow {
                 return;
             }
             /** 本局已结算的基础金币奖励 */
-            const battleGoldGain = app.combatData.battleGoldGain;
+            const battleGoldReward = app.combatData.settledBattleGoldReward;
             /** 先关闭按钮，阻止连续点击重复发奖 */
             this.views['btn_2'].active = false;
-            app.userModel.addGold(battleGoldGain, '结算界面双倍奖励');
-            this._battleGoldRewardCountText.string = (battleGoldGain * 2).toString();
+            app.userModel.addGold(battleGoldReward, '结算界面双倍奖励');
+            this._battleGoldRewardCountText.string = (battleGoldReward * 2).toString();
             app.notification.emit(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT);
             this.refreshDoubleMapRewardCount();
             hasCompletedDoubleReward = true;
@@ -181,7 +181,7 @@ export class VictoryWindow extends BaseWindow {
         const goldRewardIcon = goldRewardItem.getChildByName('icon').getComponent(Sprite);
         this._battleGoldRewardCountText = goldRewardItem.getChildByName('count').getComponent(Label);
         goldRewardItem.active = true;
-        this._battleGoldRewardCountText.string = app.combatData.battleGoldGain.toString();
+        this._battleGoldRewardCountText.string = app.combatData.settledBattleGoldReward.toString();
         goldRewardIcon.spriteFrame = goldItemRuntime.spriteFrame;
         this.views['rewardList'].addChild(goldRewardItem);
         /** 地图配置表 */

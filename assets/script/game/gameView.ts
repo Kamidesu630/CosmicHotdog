@@ -485,8 +485,12 @@ export class GameView extends BaseView {
         app.audioMgr.playVictoryClip();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
         app.battleSaveSystem.clearSave();
+        /** 本次是否为当前关卡首次通关 */
+        const isFirstMapClear = app.userModel.recordMapClear(app.combatData.mapId);
+        /** 首次通关全额发放，重复通关发放一半 */
+        const battleGoldRewardRate = isFirstMapClear ? 1 : 0.5;
         /** 本局胜利后才将暂存金币正式写入局外存档 */
-        const settledBattleGold = app.combatData.settleBattleGoldGain();
+        const settledBattleGold = app.combatData.settleBattleGoldGain(battleGoldRewardRate);
         if (settledBattleGold > 0) {
             app.userModel.addGold(settledBattleGold, '关卡获得');
         }

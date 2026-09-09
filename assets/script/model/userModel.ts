@@ -86,6 +86,8 @@ interface UserProgressCacheData {
     taskProgressMap: { [taskId: number]: PlayerTaskProgressData };
     /**地图最高已解锁难度记录*/
     mapHighestUnlockedLevelRecord?: { [mapKey: string]: number };
+    /**已通关关卡编号列表*/
+    clearedMapIdList?: number[];
     /**玩家关卡*/
     level: number;
 }
@@ -442,6 +444,9 @@ export class UserModel{
     /** 地图最高已解锁难度映射 */
     private _mapHighestUnlockedLevelMap: Map<string, number> = new Map();
 
+    /** 已通关关卡编号集合 */
+    private _clearedMapIdSet: Set<number> = new Set();
+
     /**玩家英雄局外养成数据*/
     private _heroList: PlayerHeroData[] = [
         {
@@ -575,6 +580,19 @@ export class UserModel{
         if (hasNewUnlockedLevel) {
             this.saveToLocalCache();
         }
+    }
+
+    /** 记录关卡通关并返回本次是否为首次通关 */
+    public recordMapClear(mapId: number) {
+        if (!Number.isInteger(mapId) || mapId <= 0) {
+            throw new Error(`[UserModel] 通关关卡编号非法: mapId=${mapId}`);
+        }
+        if (this._clearedMapIdSet.has(mapId)) {
+            return false;
+        }
+        this._clearedMapIdSet.add(mapId);
+        this.saveToLocalCache();
+        return true;
     }
 
     /**背景音乐状态*/
@@ -915,6 +933,7 @@ export class UserModel{
                 unlockedExtraShopUpgradeEntryKeyList: [],
                 taskProgressMap: Object.create(null),
                 mapHighestUnlockedLevelRecord: Object.create(null),
+                clearedMapIdList: [],
                 level: 1,
             },
             iaaStatistics: undefined,
@@ -954,6 +973,7 @@ export class UserModel{
                 unlockedExtraShopUpgradeEntryKeyList: this._unlockedExtraShopUpgradeEntryKeyList.slice(),
                 taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
                 mapHighestUnlockedLevelRecord: this.buildMapHighestUnlockedLevelRecord(),
+                clearedMapIdList: Array.from(this._clearedMapIdSet).sort((leftMapId, rightMapId) => leftMapId - rightMapId),
                 level: this._level,
             },
             iaaStatistics: this._iaaStatistics === null ? undefined : { ...this._iaaStatistics },
@@ -1014,6 +1034,12 @@ export class UserModel{
         }
         this._taskProgressMap = this.cloneTaskProgressMap(progressCacheData.taskProgressMap);
         this.applyMapHighestUnlockedLevelRecord(progressCacheData.mapHighestUnlockedLevelRecord);
+        if (Array.isArray(progressCacheData.clearedMapIdList)) {
+            this._clearedMapIdSet = new Set(this.cloneNumberList(progressCacheData.clearedMapIdList));
+        } else {
+            /** 旧版本存档没有关卡通关记录，从空记录开始迁移 */
+            this._clearedMapIdSet.clear();
+        }
         this._level = Math.max(1, progressCacheData.level | 0);
     }
 
@@ -1115,6 +1141,10 @@ export class UserModel{
             if (cacheSnapshot.progress.mapHighestUnlockedLevelRecord === null || typeof cacheSnapshot.progress.mapHighestUnlockedLevelRecord !== 'object') {
                 return false;
             }
+        }
+        if (cacheSnapshot.progress.clearedMapIdList !== undefined
+            && !Array.isArray(cacheSnapshot.progress.clearedMapIdList)) {
+            return false;
         }
         if (cacheSnapshot.iaaStatistics !== undefined) {
             /** IAA 日志统计缓存 */

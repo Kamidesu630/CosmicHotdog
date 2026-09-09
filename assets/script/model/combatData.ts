@@ -52,6 +52,9 @@ export class CombatData{
     /** 本局金币是否已完成胜利结算 */
     private _hasBattleGoldSettled: boolean = false;
 
+    /** 本局胜利结算实际发放的基础金币 */
+    private _settledBattleGoldReward: number = 0;
+
     /** 本局关卡额外奖励是否已完成胜利结算 */
     private _hasMapRewardSettled: boolean = false;
 
@@ -135,18 +138,24 @@ export class CombatData{
         this._battleGoldGain = gold;
     }
 
-    /** 结算本局金币并返回本次应入账数量 */
-    public settleBattleGoldGain() {
+    /** 按奖励比例结算本局金币并返回本次应入账数量 */
+    public settleBattleGoldGain(rewardRate: number) {
         if (this._hasBattleGoldSettled) {
             return 0;
         }
         this._hasBattleGoldSettled = true;
-        return this._battleGoldGain;
+        this._settledBattleGoldReward = Math.round(this._battleGoldGain * rewardRate);
+        return this._settledBattleGoldReward;
     }
 
     /** 获取本局通过战斗拾取获得的金币总数 */
     public get battleGoldGain() {
         return this._battleGoldGain;
+    }
+
+    /** 获取本局胜利结算实际发放的基础金币 */
+    public get settledBattleGoldReward() {
+        return this._settledBattleGoldReward;
     }
 
     /** 标记并判断本局关卡额外奖励是否允许结算 */
@@ -673,6 +682,7 @@ export class CombatData{
         this._takeAllAdRemainCount = 0;
         this._battleGoldGain = 0;
         this._hasBattleGoldSettled = false;
+        this._settledBattleGoldReward = 0;
         this._hasMapRewardSettled = false;
         this._hasMapRewardDoubled = false;
         this._colorAffixId = 0;
