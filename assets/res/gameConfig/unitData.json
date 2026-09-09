@@ -36,7 +36,7 @@
     "health": 800,
     "size": 15,
     "dropPoolId": 101,
-    "experienceDropMultiplier": 1,
+    "experienceDropMultiplier": 1.5,
     "useBulletId": 0,
     "canBeExecuted": true,
     "animation": true
@@ -255,6 +255,27 @@
     "canBeExecuted": true,
     "animation": true
   },
+  "153": {
+    "key": "enemy_melee_2",
+    "typeKey": "enemy_melee",
+    "name": "触手怪",
+    "bundle": "enemy",
+    "prefab": "enemy_6/prefab/enemy",
+    "unitType": "enemy",
+    "speed": 110,
+    "attack": 25,
+    "attackRange": 50,
+    "armor": 30,
+    "attackInterval": 0.7,
+    "chaseRange": 500,
+    "health": 800,
+    "size": 15,
+    "dropPoolId": 104,
+    "experienceDropMultiplier": 1.5,
+    "useBulletId": 0,
+    "canBeExecuted": true,
+    "animation": true
+  },
   "201": {
     "key": "enemy_elites_1",
     "typeKey": "enemy_elites",
@@ -271,7 +292,7 @@
     "health": 12500,
     "size": 15,
     "dropPoolId": 101,
-    "experienceDropMultiplier": 1,
+    "experienceDropMultiplier": 3,
     "useBulletId": 0,
     "useSkill": [
       101

@@ -31,7 +31,7 @@
     "rewardNum": [
       1
     ],
-    "globalMultiplier": 0.9
+    "globalMultiplier": 0.8
   },
   "3": {
     "mapKey": "initMap",
@@ -51,7 +51,7 @@
     "rewardNum": [
       1
     ],
-    "globalMultiplier": 0.9
+    "globalMultiplier": 0.8
   },
   "4": {
     "mapKey": "initMap",
@@ -71,7 +71,7 @@
     "rewardNum": [
       1
     ],
-    "globalMultiplier": 0.9
+    "globalMultiplier": 1
   },
   "5": {
     "mapKey": "initMap",
