@@ -187,9 +187,6 @@ export class HeroDataSystem {
     public unlockAvailableShopUpgrade(configId: number) {
         /** 目标局外属性商店配置 */
         const shopUpgradeConfig = this.getShopUpgradeConfig(configId);
-        if (shopUpgradeConfig.isDefault) {
-            return;
-        }
         if (this.hasUnlockedExtraShopUpgradeEntryKey(shopUpgradeConfig.entryKey)) {
             return;
         }
@@ -262,15 +259,6 @@ export class HeroDataSystem {
     public unlockAvailableEntryId(entryId: number) {
         /** 安全词条编号 */
         const safeEntryId = entryId | 0;
-        /** 默认属性词条池 */
-        const defaultEntryIdList = this.getDefaultAvailableEntryIdList();
-        for (let i = 0; i < defaultEntryIdList.length; i++) {
-            if (defaultEntryIdList[i] !== safeEntryId) {
-                continue;
-            }
-            return;
-        }
-
         /** 当前额外解锁属性词条池 */
         const unlockedExtraEntryIdList = this._userModel.unlockedExtraEntryIdList.slice();
         for (let i = 0; i < unlockedExtraEntryIdList.length; i++) {
@@ -287,14 +275,6 @@ export class HeroDataSystem {
     public unlockAvailableWeaponEntryId(entryId: number) {
         /** 安全武器词条编号 */
         const safeEntryId = entryId | 0;
-        /** 默认武器词条池 */
-        const defaultWeaponEntryIdList = this.getDefaultAvailableWeaponEntryIdList();
-        for (let i = 0; i < defaultWeaponEntryIdList.length; i++) {
-            if (defaultWeaponEntryIdList[i] !== safeEntryId) {
-                continue;
-            }
-            return;
-        }
         /** 当前额外解锁武器词条池 */
         const unlockedExtraWeaponEntryIdList = this._userModel.unlockedExtraWeaponEntryIdList.slice();
         for (let i = 0; i < unlockedExtraWeaponEntryIdList.length; i++) {
@@ -305,6 +285,26 @@ export class HeroDataSystem {
         }
         unlockedExtraWeaponEntryIdList.push(safeEntryId);
         this._userModel.unlockedExtraWeaponEntryIdList = unlockedExtraWeaponEntryIdList;
+    }
+
+    /** 根据已领取任务奖励同步英雄解锁状态 */
+    public syncClaimedTaskHeroUnlocks(heroIdList: number[]) {
+        /** 英雄解锁状态是否发生变化 */
+        let hasChanged = false;
+        for (let i = 0; i < heroIdList.length; i++) {
+            /** 任务奖励英雄编号 */
+            const heroId = heroIdList[i] | 0;
+            /** 目标英雄局外数据 */
+            const heroData = this.getHeroData(heroId);
+            if (heroData.unlocked) {
+                continue;
+            }
+            heroData.unlocked = true;
+            hasChanged = true;
+        }
+        if (hasChanged) {
+            this._userModel.heroList = this._userModel.heroList;
+        }
     }
 
     /** 获取配置中默认解锁的属性词条编号列表 */

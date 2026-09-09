@@ -386,18 +386,33 @@ export class UserModel{
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
-    /**按已领取任务奖励校准额外槽位数*/
-    public syncUnlockedExtraSlotCount(attributeSlotCount: number, weaponSlotCount: number) {
+    /** 根据已领取任务奖励同步永久授权 */
+    public syncClaimedTaskRewardAuthorization(
+        attributeSlotCount: number,
+        weaponSlotCount: number,
+        entryIdList: number[],
+        weaponEntryIdList: number[],
+        colorAffixIdList: number[],
+        shopUpgradeEntryKeyList: string[],
+    ) {
         /** 校准后的额外属性槽位数 */
         const syncedAttributeSlotCount = Math.max(0, Math.min(BATTLE_ENTRY_SLOT_CAPACITY, attributeSlotCount | 0));
         /** 校准后的额外武器槽位数 */
         const syncedWeaponSlotCount = Math.max(0, Math.min(BATTLE_WEAPON_SLOT_CAPACITY, weaponSlotCount | 0));
         if (syncedAttributeSlotCount === this._unlockedExtraAttributeSlotCount
-            && syncedWeaponSlotCount === this._unlockedExtraWeaponSlotCount) {
+            && syncedWeaponSlotCount === this._unlockedExtraWeaponSlotCount
+            && this.isNumberListEqual(this._unlockedExtraEntryIdList, entryIdList)
+            && this.isNumberListEqual(this._unlockedExtraWeaponEntryIdList, weaponEntryIdList)
+            && this.isNumberListEqual(this._unlockedColorAffixIdList, colorAffixIdList)
+            && this.isStringListEqual(this._unlockedExtraShopUpgradeEntryKeyList, shopUpgradeEntryKeyList)) {
             return;
         }
         this._unlockedExtraAttributeSlotCount = syncedAttributeSlotCount;
         this._unlockedExtraWeaponSlotCount = syncedWeaponSlotCount;
+        this._unlockedExtraEntryIdList = entryIdList.slice();
+        this._unlockedExtraWeaponEntryIdList = weaponEntryIdList.slice();
+        this._unlockedColorAffixIdList = colorAffixIdList.slice();
+        this._unlockedExtraShopUpgradeEntryKeyList = shopUpgradeEntryKeyList.slice();
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
@@ -1204,6 +1219,32 @@ export class UserModel{
             nextNumList.push(numList[i] | 0);
         }
         return nextNumList;
+    }
+
+    /** 判断两个数字列表是否完全一致 */
+    private isNumberListEqual(leftList: number[], rightList: number[]) {
+        if (leftList.length !== rightList.length) {
+            return false;
+        }
+        for (let i = 0; i < leftList.length; i++) {
+            if (leftList[i] !== rightList[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 判断两个字符串列表是否完全一致 */
+    private isStringListEqual(leftList: string[], rightList: string[]) {
+        if (leftList.length !== rightList.length) {
+            return false;
+        }
+        for (let i = 0; i < leftList.length; i++) {
+            if (leftList[i] !== rightList[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 克隆任务进度映射 */

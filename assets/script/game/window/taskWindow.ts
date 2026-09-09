@@ -23,8 +23,12 @@ interface TaskItemRuntime {
     getNode: Node;
     /** 领取按钮节点 */
     confirmNode: Node;
+    /** 领取按钮文本 */
+    confirmLabel: Label;
     /** 已领取按钮节点 */
     disableNode: Node;
+    /** 已领取按钮文本 */
+    disableLabel: Label;
     /** 图标精灵 */
     iconSprite: Sprite;
     /** 当前绑定的任务编号 */
@@ -113,7 +117,9 @@ export class TaskWindow extends CommonPopupWindow {
             rewardLabel: taskNode.getChildByName('reward').getComponent(Label),
             getNode: taskNode.getChildByName('icon').getChildByName('get'),
             confirmNode: buttonNode.getChildByName('confirm'),
+            confirmLabel: buttonNode.getChildByName('confirm').getChildByName('img').getChildByName('txt').getComponent(Label),
             disableNode: buttonNode.getChildByName('disable'),
+            disableLabel: buttonNode.getChildByName('disable').getChildByName('txt').getComponent(Label),
             iconSprite: taskNode.getChildByName('icon').getChildByName('icon').getComponent(Sprite),
             taskId: 0,
             iconKey: '',
@@ -148,7 +154,9 @@ export class TaskWindow extends CommonPopupWindow {
         taskItemRuntime.rewardLabel.string = taskDisplayData.rewardText;
         taskItemRuntime.getNode.active = taskDisplayData.isFinished;
         taskItemRuntime.confirmNode.active = taskDisplayData.isClaimable && !taskDisplayData.isFinished;
-        taskItemRuntime.disableNode.active = taskDisplayData.isFinished;
+        taskItemRuntime.disableNode.active = !taskDisplayData.isClaimable || taskDisplayData.isFinished;
+        taskItemRuntime.confirmLabel.string = taskDisplayData.isFinished ? '已领取' : '领取';
+        taskItemRuntime.disableLabel.string = taskDisplayData.isFinished ? '已领取' : '领取';
         this.refreshTaskItemIcon(taskNode, taskItemRuntime, taskDisplayData);
     }
 

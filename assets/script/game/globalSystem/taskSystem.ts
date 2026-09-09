@@ -71,7 +71,7 @@ export class TaskSystem {
             const firstStageId = taskLineRuntime.stageList[0].stageId;
             this.ensureTaskProgressData(taskLineRuntime.taskId, firstStageId);
         }
-        this.syncClaimedSlotReward();
+        this.syncClaimedTaskRewardAuthorization();
         this._isReady = true;
     }
 
@@ -87,7 +87,7 @@ export class TaskSystem {
             const firstStageId = taskLineRuntime.stageList[0].stageId;
             this.ensureTaskProgressData(taskLineRuntime.taskId, firstStageId);
         }
-        this.syncClaimedSlotReward();
+        this.syncClaimedTaskRewardAuthorization();
         this.emitTaskProgressUpdated();
     }
 
@@ -607,12 +607,22 @@ export class TaskSystem {
         }
     }
 
-    /**按已领取任务阶段校准槽位奖励*/
-    private syncClaimedSlotReward() {
+    /** 根据已领取任务阶段重建永久授权 */
+    private syncClaimedTaskRewardAuthorization() {
         /** 已领取的额外属性槽位总数 */
         let unlockedAttributeSlotCount = 0;
         /** 已领取的额外武器槽位总数 */
         let unlockedWeaponSlotCount = 0;
+        /** 已领取的属性词条编号集合 */
+        const unlockedEntryIdSet: Set<number> = new Set();
+        /** 已领取的武器词条编号集合 */
+        const unlockedWeaponEntryIdSet: Set<number> = new Set();
+        /** 已领取的彩词条编号集合 */
+        const unlockedColorAffixIdSet: Set<number> = new Set();
+        /** 已领取的局外属性配置编号集合 */
+        const unlockedShopUpgradeConfigIdSet: Set<number> = new Set();
+        /** 已领取的英雄编号集合 */
+        const unlockedHeroIdSet: Set<number> = new Set();
         /** 任务线列表 */
         const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
@@ -626,16 +636,60 @@ export class TaskSystem {
                     taskLineRuntime,
                     taskProgressData.claimedStageIdList[j],
                 );
-                if (claimedStageRuntime.rewardKey === 'addAttributeSlot') {
-                    unlockedAttributeSlotCount += claimedStageRuntime.rewardValue;
-                    continue;
-                }
-                if (claimedStageRuntime.rewardKey === 'addWeaponSlot') {
-                    unlockedWeaponSlotCount += claimedStageRuntime.rewardValue;
+                switch (claimedStageRuntime.rewardKey) {
+                    case 'addGold':
+                        break;
+                    case 'addAttributeSlot':
+                        unlockedAttributeSlotCount += claimedStageRuntime.rewardValue;
+                        break;
+                    case 'addWeaponSlot':
+                        unlockedWeaponSlotCount += claimedStageRuntime.rewardValue;
+                        break;
+                    case 'unlockEntry':
+                        unlockedEntryIdSet.add(claimedStageRuntime.rewardValue);
+                        break;
+                    case 'unlockWeaponEntry':
+                        unlockedWeaponEntryIdSet.add(claimedStageRuntime.rewardValue);
+                        break;
+                    case 'unlockColorAffix':
+                        unlockedColorAffixIdSet.add(claimedStageRuntime.rewardValue);
+                        break;
+                    case 'unlockShopUpgrade':
+                        unlockedShopUpgradeConfigIdSet.add(claimedStageRuntime.rewardValue);
+                        break;
+                    case 'unlockHero':
+                        unlockedHeroIdSet.add(claimedStageRuntime.rewardValue);
+                        break;
+                    default:
+                        throw new Error(`[TaskSystem] 不支持重建的任务奖励类型: rewardKey=${claimedStageRuntime.rewardKey}`);
                 }
             }
         }
-        this._userModel.syncUnlockedExtraSlotCount(unlockedAttributeSlotCount, unlockedWeaponSlotCount);
+
+        /** 已领取的局外属性键列表 */
+        const unlockedShopUpgradeEntryKeyList: string[] = [];
+        unlockedShopUpgradeConfigIdSet.forEach((configId) => {
+            unlockedShopUpgradeEntryKeyList.push(app.heroDataSystem.getShopUpgradeConfig(configId).entryKey);
+        });
+        /** 已领取的属性词条编号列表 */
+        const unlockedEntryIdList = Array.from(unlockedEntryIdSet).sort((left, right) => left - right);
+        /** 已领取的武器词条编号列表 */
+        const unlockedWeaponEntryIdList = Array.from(unlockedWeaponEntryIdSet).sort((left, right) => left - right);
+        /** 已领取的彩词条编号列表 */
+        const unlockedColorAffixIdList = Array.from(unlockedColorAffixIdSet).sort((left, right) => left - right);
+        /** 已领取的英雄编号列表 */
+        const unlockedHeroIdList = Array.from(unlockedHeroIdSet).sort((left, right) => left - right);
+        unlockedShopUpgradeEntryKeyList.sort();
+
+        this._userModel.syncClaimedTaskRewardAuthorization(
+            unlockedAttributeSlotCount,
+            unlockedWeaponSlotCount,
+            unlockedEntryIdList,
+            unlockedWeaponEntryIdList,
+            unlockedColorAffixIdList,
+            unlockedShopUpgradeEntryKeyList,
+        );
+        app.heroDataSystem.syncClaimedTaskHeroUnlocks(unlockedHeroIdList);
     }
 
     /**追加当前阶段显示数据*/
