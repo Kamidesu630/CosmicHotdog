@@ -99,7 +99,7 @@
       50,
       60
     ],
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   },
   "104": {
     "name": "最大生命值",
@@ -167,7 +167,7 @@
       50,
       60
     ],
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   },
   "106": {
     "name": "技能范围",
@@ -201,7 +201,7 @@
       50,
       60
     ],
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   },
   "107": {
     "name": "持续时间",
@@ -269,7 +269,7 @@
       50,
       60
     ],
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   },
   "109": {
     "name": "弹道数量",
@@ -303,7 +303,7 @@
       5,
       6
     ],
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   },
   "110": {
     "name": "经验获取",
@@ -337,7 +337,7 @@
       50,
       60
     ],
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   },
   "111": {
     "name": "拾取范围",
@@ -439,6 +439,6 @@
       50,
       60
     ],
-    "defaultUnlocked": true
+    "defaultUnlocked": false
   }
 }
