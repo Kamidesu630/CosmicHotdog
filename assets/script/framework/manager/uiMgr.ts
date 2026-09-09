@@ -48,6 +48,13 @@ export class UIMgr extends BaseMgr {
     private initMgr() {
     }
 
+    /** 上报成功打开的 UI 界面 */
+    private reportPageShow(eventName: AppEventType) {
+        app.iaaMgr.reportPageShowLog(eventName).catch((error) => {
+            console.warn(`[UIMgr] UI 打开日志上报失败: pageId=${eventName}`, error);
+        });
+    }
+
     /** 按窗口配置加载预制体（自动判断 resources / bundle） */
     private async loadWindowPrefab(eventName: AppEventType): Promise<{ config: any; prefab: Prefab }> {
         const config = this.windowConfig.getWindowConfig(eventName);
@@ -78,6 +85,7 @@ export class UIMgr extends BaseMgr {
         node.setPosition(new Vec3(0, 0, 0));
         const script = node.addComponent(config.script) as BaseWindow;
         script.initUI(data);
+        this.reportPageShow(eventName);
         return script;
     }
 
@@ -103,6 +111,7 @@ export class UIMgr extends BaseMgr {
         const script = node.addComponent(config.script) as BaseWindow;
         this.bindStartMainCoverWindow(script, config);
         script.initUI(data);
+        this.reportPageShow(eventName);
         if (config.isPopUpAnim) {
             script.isPopUpWindow = config.isPopUpAnim;
             script.showPopUpAnimation();
@@ -328,6 +337,7 @@ export class UIMgr extends BaseMgr {
             node.setPosition(new Vec3(0, 0, 0));
             const script = node.addComponent(config.script) as BaseWindow;
             script.initUI(data);
+            this.reportPageShow(eventName);
             if (config.isPopUpAnim) {
                 script.isPopUpWindow = config.isPopUpAnim;
                 script.showPopUpAnimation();
@@ -349,6 +359,7 @@ export class UIMgr extends BaseMgr {
             node.setPosition(new Vec3(0, 0, 0));
             const script = node.addComponent(config.script) as BaseWindow;
             script.initUI(data);
+            this.reportPageShow(eventName);
             if (config.isTipsAnimation) {
                 script.isTipsAnimation = config.isTipsAnimation;
                 script.showBTipsAnimation(data.time);

@@ -439,7 +439,7 @@ export class GmWindow extends BaseWindow {
 
     /** 点击增加体力 */
     private onClickAddPhysical() {
-        app.userModel.addPhysical(GM_ADD_PHYSICAL_AMOUNT);
+        app.userModel.addPhysicalByGm(GM_ADD_PHYSICAL_AMOUNT);
     }
 
     /** 点击开启无广告模式 */

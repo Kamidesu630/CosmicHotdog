@@ -85,6 +85,9 @@ export class SdkMgr {
             coin_amount: app.userModel.gold,
             stamina_value: app.userModel.physical.physical,
         });
+        app.iaaMgr.reportEnterLevelLog(levelId).catch((error) => {
+            console.warn(`[SdkMgr] 进入关卡日志上报失败: levelId=${levelId}`, error);
+        });
     }
 
     /** 上报关卡失败行为 */
@@ -139,6 +142,15 @@ export class SdkMgr {
         this.track('AD_CLICK', {
             ad_placement_name: adPlacementName,
         });
+        /** 广告触发时所在关卡，局外广告传 0 */
+        const levelId = app.combatData.isBattleFlowActive ? app.combatData.mapId : 0;
+        /** 广告触发时的关卡进度百分比 */
+        const rate = levelId > 0 ? this.getLevelProgress(levelId) * 100 : 0;
+        /** 广告位名称 */
+        const placementName = RewardedVideoAdPlacement[adPlacementName];
+        app.iaaMgr.reportAdClickLog(levelId, placementName, rate).catch((error) => {
+            console.warn(`[SdkMgr] 广告点击日志上报失败: placement=${placementName}`, error);
+        });
         return new Promise((resolve) => {
             if (!this._sdk) {
                 app.audioMgr.resumeBgAudio();
@@ -149,12 +161,20 @@ export class SdkMgr {
             try {
                 this._sdk.createVideoAd(this._auditID, (res) => {
                     app.audioMgr.resumeBgAudio();
+                    if (levelId > 0 && res.state === 'close') {
+                        app.iaaMgr.reportVideoLog(levelId, res.isEnded === true).catch((error) => {
+                            console.warn(`[SdkMgr] 激励视频日志上报失败: placement=${placementName}`, error);
+                        });
+                    }
                     if (res.state === 'close' && res.isEnded) {
                         if (app.combatData.isBattleFlowActive) {
                             this._currentLevelRewardedAdCount = this._currentLevelRewardedAdCount + 1;
                         }
                         this.track('AD_VIDEO_FINISH', {
                             ad_placement_name: adPlacementName,
+                        });
+                        app.iaaMgr.recordRewardedAd().catch((error) => {
+                            console.warn('[SdkMgr] 广告次数云存档同步失败', error);
                         });
                         resolve(true);
                         return;
@@ -262,6 +282,11 @@ export class SdkMgr {
     /** 获取当前最小循环关卡内完整观看的激励广告次数 */
     public get currentLevelRewardedAdCount() {
         return this._currentLevelRewardedAdCount;
+    }
+
+    /** 获取当前关卡进度百分比 */
+    public getCurrentLevelProgressPercent(levelId: number) {
+        return this.getLevelProgress(levelId) * 100;
     }
 
     /** 恢复同一局战斗已完整观看的激励广告次数 */

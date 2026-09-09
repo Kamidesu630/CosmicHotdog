@@ -66,7 +66,7 @@ export class BattleEffect {
 
     /** 执行增加局外体力效果 */
     public applyAddPhysical(effectRuntime: EffectRuntime) {
-        app.userModel.addPhysical(effectRuntime.value);
+        app.userModel.addPhysical(effectRuntime.value, '关卡获得');
     }
 
     /** 执行回血效果 */

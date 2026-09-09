@@ -123,7 +123,7 @@ export class VictoryWindow extends BaseWindow {
             const battleGoldGain = app.combatData.battleGoldGain;
             /** 先关闭按钮，阻止连续点击重复发奖 */
             this.views['btn_2'].active = false;
-            app.userModel.gold = app.userModel.gold + battleGoldGain;
+            app.userModel.addGold(battleGoldGain, '结算界面双倍奖励');
             this._battleGoldRewardCountText.string = (battleGoldGain * 2).toString();
             app.notification.emit(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT);
             this.refreshDoubleMapRewardCount();

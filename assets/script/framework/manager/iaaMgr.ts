@@ -19,7 +19,7 @@ const IAA_CLOUD_SAVE_STATE_CACHE_KEY_PREFIX = 'iaaCloudSaveState';
 /** 云存档协议版本 */
 const IAA_CLOUD_SAVE_VERSION = 1;
 /** 云存档迁移版本 */
-const IAA_CLOUD_SAVE_MIGRATION_VERSION = 1;
+const IAA_CLOUD_SAVE_MIGRATION_VERSION = 2;
 /** 本地角色头像标识前缀 */
 export const HERO_AVATAR_PROFILE_PREFIX = 'hero:';
 
@@ -65,6 +65,16 @@ interface IaaCloudSaveState {
     saveRevision: number;
     /** 已知本地内容摘要 */
     contentHash: string;
+}
+
+/** 等待发送的 IAA 日志 */
+interface IaaPendingLog {
+    /** 日志名 */
+    name: string;
+    /** 日志产生时间戳（秒） */
+    time: number;
+    /** 日志业务参数 */
+    log: Record<string, unknown>;
 }
 
 /** 手动加载云存档结果 */
@@ -155,8 +165,8 @@ export class IaaMgr {
     private _logWebSocket: WebSocket = null;
     /** IAA 日志重连计时器 */
     private _logReconnectTimer: ReturnType<typeof setTimeout> = null;
-    /** 等待发送的关卡日志 */
-    private _pendingLevelLogList: IaaLevelLogData[] = [];
+    /** 等待发送的 IAA 日志 */
+    private _pendingLogList: IaaPendingLog[] = [];
     /** 当前连接周期是否已记录异常 */
     private _hasLoggedLogWebSocketError: boolean = false;
     /** 已授权的玩家公开资料 */
@@ -190,12 +200,24 @@ export class IaaMgr {
     /** 启动登录后比较本地与云端存档并完成首次迁移 */
     public synchronizeCloudSaveOnStartup() {
         return this.withCloudSaveLock(async () => {
+            this._userModel.updateIaaLoginStatistics(Date.now());
             /** 当前登录会话 */
             const session = await this.ensureLogin();
             if (session === null) {
                 return;
             }
             await this.synchronizeStartupSave(session, session.ext);
+            /** 当前登录统计是否跨日或首次完成初始化 */
+            const hasLoginStatisticsChanged = this._userModel.updateIaaLoginStatistics(Date.now());
+            if (hasLoginStatisticsChanged) {
+                /** 更新登录统计后的完整本地快照 */
+                const localSnapshot = this._userModel.exportCacheSnapshot();
+                /** 更新登录统计后的内容摘要 */
+                const localHash = this.buildContentHash(localSnapshot);
+                /** 当前云存档修订状态 */
+                const localState = this.loadCloudSaveState(session.uid, localHash);
+                await this.uploadCloudSave(session, localSnapshot, localState.saveRevision + 1, localHash);
+            }
         });
     }
 
@@ -280,16 +302,159 @@ export class IaaMgr {
 
     /** 上报关卡结束日志 */
     public async reportLevelLog(data: IaaLevelLogData) {
+        if (data.isPass) {
+            this.markRankDataReported();
+        }
+        await this.reportLog('log_level', {
+            level_id: data.levelId,
+            level: data.level,
+            level_progress: data.levelProgress,
+            level_rank: data.levelRank,
+            is_pass: data.isPass ? 1 : 0,
+            time_used: data.timeUsed,
+        });
+    }
+
+    /** 上报进入关卡日志 */
+    public reportEnterLevelLog(levelId: number) {
+        return this.reportLog('log_enter_level', {
+            level_id: String(levelId),
+            ...this.buildUserLifecycleLog(),
+        });
+    }
+
+    /** 上报广告按钮点击日志 */
+    public reportAdClickLog(levelId: number, aid: string, rate: number) {
+        return this.reportLog('log_ad_click', {
+            level_id: String(levelId),
+            aid,
+            rate,
+            ...this.buildUserLifecycleLog(),
+        });
+    }
+
+    /** 上报激励视频关闭日志 */
+    public reportVideoLog(levelId: number, isEnded: boolean) {
+        return this.reportLog('log_video', {
+            level_id: String(levelId),
+            level: levelId,
+            is_ended: isEnded ? 1 : 0,
+        });
+    }
+
+    /** 上报道具数量变化日志 */
+    public reportItemChangeLog(
+        changeType: 1 | 2,
+        itemName: '金币' | '体力',
+        way: string,
+        changeNum: number,
+    ) {
+        /** 产出或消耗对应的途径字段 */
+        const wayLog = changeType === 1 ? { get_way: way } : { use_way: way };
+        return this.reportLog('log_item_change', {
+            change_type: changeType,
+            item_name: itemName,
+            ...wayLog,
+            change_num: changeNum,
+            ...this.buildUserLifecycleLog(),
+        });
+    }
+
+    /** 上报 UI 界面打开日志 */
+    public reportPageShowLog(pageId: string) {
+        /** 当前广告统计 */
+        const statistics = this.getIaaStatistics();
+        return this.reportLog('log_page_show', {
+            page_id: pageId,
+            total_ad: statistics.totalAd,
+            day_ad: statistics.dayAd,
+            ...this.buildUserLifecycleLog(),
+        });
+    }
+
+    /** 上报局外技能升阶日志，字段名沿用服务端文档 */
+    public reportSkillUpLog(skillName: string, skillLevel: number) {
+        return this.reportLog('log_skill_up', {
+            still_name: skillName,
+            still_level: skillLevel,
+            ...this.buildUserLifecycleLog(),
+        });
+    }
+
+    /** 上报挑战完成日志，仅传当前已经确认接入的字段 */
+    public reportLevelFinishLog(
+        levelId: number,
+        rate: number,
+        isPass: boolean,
+        levelAd: number,
+        heroName: string,
+    ) {
+        /** 当前广告统计 */
+        const statistics = this.getIaaStatistics();
+        /** 胜利时按文档要求不传进度 */
+        const rateLog = isPass ? Object.create(null) : { rate };
+        return this.reportLog('log_level_finish', {
+            level_id: String(levelId),
+            ...rateLog,
+            finish_result: isPass ? 1 : 0,
+            total_ad: statistics.totalAd,
+            level_ad: levelAd,
+            hero_name: heroName,
+            ...this.buildUserLifecycleLog(),
+        });
+    }
+
+    /** 记录完整观看广告并立即同步云存档 */
+    public recordRewardedAd() {
+        this._userModel.recordIaaRewardedAd(Date.now());
+        return this.reportCloudSave();
+    }
+
+    /** 构建用户生命周期公共日志参数 */
+    private buildUserLifecycleLog() {
+        /** 当前登录统计 */
+        const statistics = this.getIaaStatistics();
+        /** 当前北京时间日期 */
+        const chinaDate = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        /** 注册时间对应的北京时间日期 */
+        const registerDate = new Date(statistics.registerTime * 1000 + 8 * 60 * 60 * 1000)
+            .toISOString()
+            .slice(0, 10);
+        return {
+            is_new: registerDate === chinaDate ? 1 : 0,
+            life: statistics.continuousLoginDays,
+        };
+    }
+
+    /** 获取已完成初始化的 IAA 统计数据 */
+    private getIaaStatistics() {
+        /** 跨零点但未重启游戏时同步推进连续登录与当日广告统计 */
+        const hasLoginStatisticsChanged = this._userModel.updateIaaLoginStatistics(Date.now());
+        if (hasLoginStatisticsChanged && this._session !== null) {
+            this.reportCloudSave().catch((error) => {
+                console.warn('[IaaMgr] 跨日登录统计云存档同步失败', error);
+            });
+        }
+        const statistics = this._userModel.iaaStatistics;
+        if (statistics === null) {
+            throw new Error('[IaaMgr] IAA 登录统计尚未初始化');
+        }
+        return statistics;
+    }
+
+    /** 将日志加入发送队列 */
+    private async reportLog(name: string, log: Record<string, unknown>) {
         const session = await this.ensureLogin();
         if (session === null) {
             return;
         }
-        this._pendingLevelLogList.push(data);
-        if (data.isPass) {
-            this.markRankDataReported();
-        }
+        this._pendingLogList.push({
+            name,
+            time: Math.floor(Date.now() / 1000),
+            log,
+        });
         this.ensureLogWebSocket(session);
-        this.flushPendingLevelLogs();
+        this.flushPendingLogs();
     }
 
     /** 为历史存档补报一次排行榜通关数据 */
@@ -818,7 +983,7 @@ export class IaaMgr {
                 return;
             }
             this._hasLoggedLogWebSocketError = false;
-            this.flushPendingLevelLogs();
+            this.flushPendingLogs();
         };
         socket.onmessage = (event) => {
             if (socket !== this._logWebSocket || typeof event.data !== 'string') {
@@ -853,7 +1018,7 @@ export class IaaMgr {
 
     /** 安排日志 WebSocket 重连 */
     private scheduleLogReconnect(session: IaaSession) {
-        if (this._pendingLevelLogList.length === 0 || this._logReconnectTimer !== null) {
+        if (this._pendingLogList.length === 0 || this._logReconnectTimer !== null) {
             return;
         }
         this._logReconnectTimer = setTimeout(() => {
@@ -862,33 +1027,27 @@ export class IaaMgr {
         }, IAA_WEBSOCKET_RECONNECT_INTERVAL);
     }
 
-    /** 发送已缓存的关卡日志 */
-    private flushPendingLevelLogs() {
+    /** 发送已缓存的 IAA 日志 */
+    private flushPendingLogs() {
         if (
             this._logWebSocket === null
             || this._logWebSocket.readyState !== WebSocket.OPEN
-            || this._pendingLevelLogList.length === 0
+            || this._pendingLogList.length === 0
         ) {
             return;
         }
-        while (this._pendingLevelLogList.length > 0) {
-            const levelLog = this._pendingLevelLogList[0];
+        while (this._pendingLogList.length > 0) {
+            /** 当前待发送日志 */
+            const pendingLog = this._pendingLogList[0];
             this._logWebSocket.send(JSON.stringify({
                 type: 'log',
                 data: {
-                    name: 'log_level',
-                    time: Math.floor(Date.now() / 1000),
-                    log: {
-                        level_id: levelLog.levelId,
-                        level: levelLog.level,
-                        level_progress: levelLog.levelProgress,
-                        level_rank: levelLog.levelRank,
-                        is_pass: levelLog.isPass ? 1 : 0,
-                        time_used: levelLog.timeUsed,
-                    },
+                    name: pendingLog.name,
+                    time: pendingLog.time,
+                    log: pendingLog.log,
                 },
             }));
-            this._pendingLevelLogList.shift();
+            this._pendingLogList.shift();
         }
     }
 

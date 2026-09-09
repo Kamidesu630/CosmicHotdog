@@ -106,6 +106,24 @@ export interface UserCacheSnapshot {
     setting: UserSettingCacheData;
     /**用户进度*/
     progress: UserProgressCacheData;
+    /** IAA 日志统计数据 */
+    iaaStatistics?: IaaStatisticsCacheData;
+}
+
+/** IAA 日志统计缓存 */
+export interface IaaStatisticsCacheData {
+    /** 注册时间戳（秒） */
+    registerTime: number;
+    /** 最近登录日期（北京时间，YYYY-MM-DD） */
+    lastLoginDate: string;
+    /** 连续登录天数 */
+    continuousLoginDays: number;
+    /** 累计完整观看广告次数 */
+    totalAd: number;
+    /** 当日广告统计日期（北京时间，YYYY-MM-DD） */
+    dayAdDate: string;
+    /** 当日完整观看广告次数 */
+    dayAd: number;
 }
 
 export class UserModel{
@@ -133,6 +151,9 @@ export class UserModel{
     /** 是否需要按游戏基础规则初始化新用户 */
     private _needInitializeNewUserByGameRules: boolean = false;
 
+    /** IAA 日志统计数据 */
+    private _iaaStatistics: IaaStatisticsCacheData = null;
+
     /**玩家金币*/
     private _gold: number = 0;
 
@@ -147,10 +168,30 @@ export class UserModel{
         return this._gold;
     }
 
+    /** 增加金币并上报产出流水 */
+    public addGold(gold: number, getWay: string) {
+        if (!Number.isInteger(gold) || gold <= 0) {
+            throw new Error(`[UserModel] 增加金币数量非法: gold=${gold}`);
+        }
+        this.gold = this._gold + gold;
+        this.reportIaaItemChange(1, '金币', getWay, this._gold);
+    }
+
+    /** 消耗金币并上报消耗流水 */
+    public consumeGold(gold: number, useWay: string) {
+        if (!Number.isInteger(gold) || gold <= 0 || gold > this._gold) {
+            throw new Error(`[UserModel] 消耗金币数量非法: gold=${gold}, current=${this._gold}`);
+        }
+        this.gold = this._gold - gold;
+        this.reportIaaItemChange(2, '金币', useWay, this._gold);
+    }
+
     /**玩家体力*/
     private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 30, maxPhysical: 30,time:0};
     /**设置玩家体力*/
     public set physical(val: {physical: number, maxPhysical: number,time:number}) {
+        /** 修改前的体力数量 */
+        const previousPhysical = this._physical.physical;
         this._physical = {
             physical: Math.max(0, val.physical | 0),
             maxPhysical: this._physical.maxPhysical,
@@ -158,23 +199,113 @@ export class UserModel{
         };
         this.saveToLocalCache();
         app.notification.emit(AppEventType.GAME_UPDATE_PHYSICAL);
+        if (this._physical.physical > previousPhysical) {
+            this.reportIaaItemChange(1, '体力', '启动', this._physical.physical);
+        }
     }
     /**获取玩家体力*/
     public get physical(): {physical: number, maxPhysical: number,time:number} {
         return this._physical;
     }
 
+    /** 获取 IAA 日志统计数据 */
+    public get iaaStatistics() {
+        return this._iaaStatistics;
+    }
+
+    /** 按北京时间更新当日登录统计，返回数据是否发生变化 */
+    public updateIaaLoginStatistics(nowMs: number) {
+        /** 当前北京时间日期 */
+        const today = this.getChinaDateText(nowMs);
+        if (this._iaaStatistics === null) {
+            this._iaaStatistics = {
+                registerTime: Math.floor(nowMs / 1000),
+                lastLoginDate: today,
+                continuousLoginDays: 1,
+                totalAd: 0,
+                dayAdDate: today,
+                dayAd: 0,
+            };
+            this.saveToLocalCache();
+            return true;
+        }
+        if (this._iaaStatistics.lastLoginDate === today) {
+            return false;
+        }
+        /** 上次登录日期与今天相隔的自然日数 */
+        const elapsedDay = this.getDateIntervalDay(this._iaaStatistics.lastLoginDate, today);
+        this._iaaStatistics.continuousLoginDays = elapsedDay === 1
+            ? this._iaaStatistics.continuousLoginDays + 1
+            : 1;
+        this._iaaStatistics.lastLoginDate = today;
+        if (this._iaaStatistics.dayAdDate !== today) {
+            this._iaaStatistics.dayAdDate = today;
+            this._iaaStatistics.dayAd = 0;
+        }
+        this.saveToLocalCache();
+        return true;
+    }
+
+    /** 记录一次完整观看广告 */
+    public recordIaaRewardedAd(nowMs: number) {
+        if (this._iaaStatistics === null) {
+            throw new Error('[UserModel] IAA 登录统计尚未初始化');
+        }
+        /** 当前北京时间日期 */
+        const today = this.getChinaDateText(nowMs);
+        if (this._iaaStatistics.dayAdDate !== today) {
+            this._iaaStatistics.dayAdDate = today;
+            this._iaaStatistics.dayAd = 0;
+        }
+        this._iaaStatistics.totalAd = this._iaaStatistics.totalAd + 1;
+        this._iaaStatistics.dayAd = this._iaaStatistics.dayAd + 1;
+        this.saveToLocalCache();
+    }
+
+    /** 获取北京时间日期文本 */
+    private getChinaDateText(nowMs: number) {
+        const chinaDate = new Date(nowMs + 8 * 60 * 60 * 1000);
+        return chinaDate.toISOString().slice(0, 10);
+    }
+
+    /** 计算两个日期文本相隔的自然日数 */
+    private getDateIntervalDay(fromDate: string, toDate: string) {
+        const fromTime = Date.parse(`${fromDate}T00:00:00Z`);
+        const toTime = Date.parse(`${toDate}T00:00:00Z`);
+        if (!Number.isFinite(fromTime) || !Number.isFinite(toTime)) {
+            throw new Error(`[UserModel] IAA 登录日期格式非法: from=${fromDate}, to=${toDate}`);
+        }
+        return Math.floor((toTime - fromTime) / (24 * 60 * 60 * 1000));
+    }
+
     /** 增加玩家体力 */
-    public addPhysical(physical: number) {
-        this.physical = {
-            physical: this._physical.physical + physical,
+    public addPhysical(physical: number, getWay: string) {
+        if (!Number.isInteger(physical) || physical <= 0) {
+            throw new Error(`[UserModel] 增加体力数量非法: physical=${physical}`);
+        }
+        this._physical = {
+            physical: Math.max(0, this._physical.physical + (physical | 0)),
             maxPhysical: this._physical.maxPhysical,
             time: this._physical.time,
         };
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.GAME_UPDATE_PHYSICAL);
+        this.reportIaaItemChange(1, '体力', getWay, this._physical.physical);
+    }
+
+    /** GM 增加体力，不产生正式日志 */
+    public addPhysicalByGm(physical: number) {
+        this._physical = {
+            physical: Math.max(0, this._physical.physical + (physical | 0)),
+            maxPhysical: this._physical.maxPhysical,
+            time: this._physical.time,
+        };
+        this.saveToLocalCache();
+        app.notification.emit(AppEventType.GAME_UPDATE_PHYSICAL);
     }
 
     /** 消耗玩家体力 */
-    public tryConsumePhysical(physical: number) {
+    public tryConsumePhysical(physical: number, useWay: string = '关卡') {
         if (this._physical.physical < physical) {
             return false;
         }
@@ -191,7 +322,15 @@ export class UserModel{
             maxPhysical: this._physical.maxPhysical,
             time: nextRecoverTime,
         };
+        this.reportIaaItemChange(2, '体力', useWay, nextPhysical);
         return true;
+    }
+
+    /** 上报金币或体力数量变化 */
+    private reportIaaItemChange(changeType: 1 | 2, itemName: '金币' | '体力', way: string, changeNum: number) {
+        app.iaaMgr.reportItemChangeLog(changeType, itemName, way, changeNum).catch((error) => {
+            console.warn(`[UserModel] 道具变化日志上报失败: item=${itemName}, way=${way}`, error);
+        });
     }
 
     /**当前使用的英雄*/
@@ -541,6 +680,7 @@ export class UserModel{
 
         this.applySettingCacheData(cacheSnapshot.setting);
         this.applyProgressCacheData(cacheSnapshot.progress);
+        this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);
         /** 旧版本存档缺少该字段时视为已进入过游戏，保持原有启动流程 */
         this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
         /** 旧版本存档缺少该字段时视为已完成教程，避免对历史用户重复展示教程 */
@@ -662,6 +802,7 @@ export class UserModel{
 
         this.applySettingCacheData(cacheSnapshot.setting);
         this.applyProgressCacheData(cacheSnapshot.progress);
+        this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);
         this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
         this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false;
         this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true
@@ -761,6 +902,7 @@ export class UserModel{
                 mapHighestUnlockedLevelRecord: Object.create(null),
                 level: 1,
             },
+            iaaStatistics: undefined,
         };
     }
 
@@ -799,6 +941,7 @@ export class UserModel{
                 mapHighestUnlockedLevelRecord: this.buildMapHighestUnlockedLevelRecord(),
                 level: this._level,
             },
+            iaaStatistics: this._iaaStatistics === null ? undefined : { ...this._iaaStatistics },
         };
     }
 
@@ -857,6 +1000,22 @@ export class UserModel{
         this._taskProgressMap = this.cloneTaskProgressMap(progressCacheData.taskProgressMap);
         this.applyMapHighestUnlockedLevelRecord(progressCacheData.mapHighestUnlockedLevelRecord);
         this._level = Math.max(1, progressCacheData.level | 0);
+    }
+
+    /** 应用 IAA 日志统计缓存 */
+    private applyIaaStatisticsCacheData(iaaStatistics: IaaStatisticsCacheData | undefined) {
+        if (iaaStatistics === undefined) {
+            this._iaaStatistics = null;
+            return;
+        }
+        this._iaaStatistics = {
+            registerTime: Math.max(0, Math.floor(iaaStatistics.registerTime)),
+            lastLoginDate: String(iaaStatistics.lastLoginDate),
+            continuousLoginDays: Math.max(1, iaaStatistics.continuousLoginDays | 0),
+            totalAd: Math.max(0, iaaStatistics.totalAd | 0),
+            dayAdDate: String(iaaStatistics.dayAdDate),
+            dayAd: Math.max(0, iaaStatistics.dayAd | 0),
+        };
     }
 
     /** 保存缓存快照 */
@@ -939,6 +1098,22 @@ export class UserModel{
         }
         if (cacheSnapshot.progress.mapHighestUnlockedLevelRecord !== undefined) {
             if (cacheSnapshot.progress.mapHighestUnlockedLevelRecord === null || typeof cacheSnapshot.progress.mapHighestUnlockedLevelRecord !== 'object') {
+                return false;
+            }
+        }
+        if (cacheSnapshot.iaaStatistics !== undefined) {
+            /** IAA 日志统计缓存 */
+            const statistics = cacheSnapshot.iaaStatistics;
+            if (!Number.isInteger(statistics.registerTime)
+                || statistics.registerTime <= 0
+                || !/^\d{4}-\d{2}-\d{2}$/.test(statistics.lastLoginDate)
+                || !Number.isInteger(statistics.continuousLoginDays)
+                || statistics.continuousLoginDays <= 0
+                || !Number.isInteger(statistics.totalAd)
+                || statistics.totalAd < 0
+                || !/^\d{4}-\d{2}-\d{2}$/.test(statistics.dayAdDate)
+                || !Number.isInteger(statistics.dayAd)
+                || statistics.dayAd < 0) {
                 return false;
             }
         }

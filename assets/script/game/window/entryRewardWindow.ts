@@ -71,7 +71,7 @@ export class EntryRewardWindow extends CommonPopupWindow {
             return;
         }
         app.timeMgr.completeToday(this._dailyRewardKey);
-        app.userModel.gold = app.userModel.gold + app.gameRulesConfig.sidebarGoldReward;
+        app.userModel.addGold(app.gameRulesConfig.sidebarGoldReward, '签到');
         this.refreshRewardButtonState();
     }
 

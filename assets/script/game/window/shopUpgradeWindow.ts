@@ -356,12 +356,15 @@ export class ShopUpgradeWindow extends CommonPopupWindow {
             return;
         }
 
-        app.userModel.gold = app.userModel.gold - currentCost;
+        app.userModel.consumeGold(currentCost, '升阶');
         await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
             itemId: GOLD_ITEM_ID,
             count: currentCost,
         }, app.uiMgr.topWindowNode);
         this.applyAttributeUpgradeLevel(config, 1);
+        app.iaaMgr.reportSkillUpLog(config.name, currentLevel + 1).catch((error) => {
+            console.warn(`[ShopUpgradeWindow] 技能升阶日志上报失败: skill=${config.name}`, error);
+        });
     }
 
     /** 点击未解锁属性的提示按钮 */

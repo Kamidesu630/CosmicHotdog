@@ -420,6 +420,7 @@ export class GameView extends BaseView {
     private onGameOver() {
         app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         this.reportLevelLog(false);
+        this.reportLevelFinishLog(false);
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playDefeatClip();
@@ -473,6 +474,7 @@ export class GameView extends BaseView {
             app.douyinRankMgr.reportTotalRank(app.combatData.mapId);
         }
         this.reportLevelLog(true);
+        this.reportLevelFinishLog(true);
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playVictoryClip();
@@ -481,7 +483,7 @@ export class GameView extends BaseView {
         /** 本局胜利后才将暂存金币正式写入局外存档 */
         const settledBattleGold = app.combatData.settleBattleGoldGain();
         if (settledBattleGold > 0) {
-            app.userModel.gold = app.userModel.gold + settledBattleGold;
+            app.userModel.addGold(settledBattleGold, '关卡获得');
         }
         if (app.combatData.trySettleMapReward()) {
             this.grantMapReward();
@@ -512,6 +514,23 @@ export class GameView extends BaseView {
             timeUsed: Math.floor(app.commonModel.battleElapsedSecond),
         }).catch((error) => {
             console.warn(`[GameView] 关卡日志上报失败: level=${level}, isPass=${isPass}`, error);
+        });
+    }
+
+    /** 上报当前挑战完成日志，不阻塞本地结算流程 */
+    private reportLevelFinishLog(isPass: boolean) {
+        /** 当前关卡编号 */
+        const levelId = app.combatData.mapId;
+        /** 当前出战角色名称 */
+        const heroName = app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId).name;
+        app.iaaMgr.reportLevelFinishLog(
+            levelId,
+            app.sdkMgr.getCurrentLevelProgressPercent(levelId),
+            isPass,
+            app.sdkMgr.currentLevelRewardedAdCount,
+            heroName,
+        ).catch((error) => {
+            console.warn(`[GameView] 挑战完成日志上报失败: level=${levelId}, isPass=${isPass}`, error);
         });
     }
 
@@ -547,14 +566,14 @@ export class GameView extends BaseView {
                 if (rewardEffect.effectKey !== 'addPhysical') {
                     throw new Error(`[GameView] 体力奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
                 }
-                app.userModel.addPhysical(rewardEffect.value * rewardCount);
+                app.userModel.addPhysical(rewardEffect.value * rewardCount, '关卡获得');
                 continue;
             }
             if (itemRuntime.itemType === 'currency') {
                 if (rewardEffect.effectKey !== 'addGold') {
                     throw new Error(`[GameView] 金币奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
                 }
-                app.userModel.gold = app.userModel.gold + rewardEffect.value * rewardCount;
+                app.userModel.addGold(rewardEffect.value * rewardCount, '关卡获得');
                 continue;
             }
             throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);

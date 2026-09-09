@@ -165,12 +165,12 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 发放奖励并关闭弹窗 */
     private grantReward(rewardType: RewardAdType, rewardCount: number) {
         if (rewardType === RewardAdType.GOLD) {
-            app.userModel.gold = app.userModel.gold + rewardCount;
+            app.userModel.addGold(rewardCount, '金币广告奖励');
             this.closeWindow();
             return;
         }
 
-        app.userModel.addPhysical(rewardCount);
+        app.userModel.addPhysical(rewardCount, '体力广告奖励');
         this.closeWindow();
     }
 

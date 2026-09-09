@@ -500,7 +500,7 @@ export class TaskSystem {
         const safeRewardValue = Math.max(0, rewardValue | 0);
         switch (rewardKey) {
             case 'addGold':
-                app.userModel.gold = app.userModel.gold + safeRewardValue;
+                app.userModel.addGold(safeRewardValue, '关卡获得');
                 return;
             case 'addAttributeSlot':
                 app.userModel.addUnlockedAttributeSlot(safeRewardValue);
