@@ -11,7 +11,7 @@
     "speed": 0.5,
     "wrapMode": 1,
     "enableTrsBlending": false,
-    "_duration": 0.45,
+    "_duration": 0.36666666666666664,
     "_hash": 500763545,
     "_tracks": [
       {
@@ -89,12 +89,7 @@
       0.3,
       0.31666666666666665,
       0.3333333333333333,
-      0.35,
-      0.36666666666666664,
-      0.38333333333333336,
-      0.4,
-      0.4166666666666667,
-      0.43333333333333335
+      0.35
     ],
     "_values": [
       {
@@ -130,10 +125,6 @@
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "52fecb96-b8fd-4cf9-8970-c766c19f633b@f9941",
-        "__expectedType__": "cc.SpriteFrame"
-      },
-      {
         "__uuid__": "e83e67ef-573c-4cf3-91a6-332279e720ba@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
@@ -162,10 +153,6 @@
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "e6bb63cb-ec59-4eb2-92bc-d1488080350e@f9941",
-        "__expectedType__": "cc.SpriteFrame"
-      },
-      {
         "__uuid__": "d00d9ee9-e1a6-4478-a17f-72af8b46e935@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
@@ -178,10 +165,6 @@
         "__expectedType__": "cc.SpriteFrame"
       },
       {
-        "__uuid__": "ec27725d-d5d6-44dc-b04c-84c8c999a89a@f9941",
-        "__expectedType__": "cc.SpriteFrame"
-      },
-      {
         "__uuid__": "fd5bade2-ad03-4335-a68f-93bd6ff20b0e@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
@@ -191,14 +174,6 @@
       },
       {
         "__uuid__": "d389fc80-b1d5-4bbe-9556-469537b5af51@f9941",
-        "__expectedType__": "cc.SpriteFrame"
-      },
-      {
-        "__uuid__": "d3054d53-43e1-4f6e-8ed4-112aad3155ce@f9941",
-        "__expectedType__": "cc.SpriteFrame"
-      },
-      {
-        "__uuid__": "1e0fa4ef-4a16-4174-955f-4beddadec373@f9941",
         "__expectedType__": "cc.SpriteFrame"
       },
       null
