@@ -109,6 +109,7 @@ export class OverWindow extends BaseWindow {
         this._isActionProcessing = true;
         this.setActionButtonInteractable(false);
         this.closeSelf();
+        app.notification.emit(AppEventType.GAME_CONFIRM_FAILURE_EVENT);
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 

@@ -51,6 +51,8 @@ export enum AppEventType {
     GAME_REWARD_THREE_WINDOW = "GAME_REWARD_THREE_WINDOW",
     /**游戏结束*/
     GAME_OVER_EVENT = "GAME_OVER_EVENT",
+    /** 玩家在失败界面确认结束本次挑战 */
+    GAME_CONFIRM_FAILURE_EVENT = "GAME_CONFIRM_FAILURE_EVENT",
     /**游戏结束窗口*/
     GAME_OVER_WINDOW = "GAME_OVER_WINDOW",
     /**游戏胜利*/

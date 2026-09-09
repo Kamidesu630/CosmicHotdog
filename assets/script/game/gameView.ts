@@ -59,6 +59,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_RESTART_EVENT, this.restartGame, this);
         app.notification.on(AppEventType.GAME_OPEN_SETTING_EVENT, this.openSettingWindow, this);
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
+        app.notification.on(AppEventType.GAME_CONFIRM_FAILURE_EVENT, this.onGameFailureConfirmed, this);
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
         app.globalObjectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
@@ -418,9 +419,6 @@ export class GameView extends BaseView {
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
-        app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
-        this.reportLevelLog(false);
-        this.reportLevelFinishLog(false);
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playDefeatClip();
@@ -429,6 +427,13 @@ export class GameView extends BaseView {
         this.invalidateBattleSettingRequest();
         this.closeBattleSettingWindow();
         app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
+    }
+
+    /** 玩家放弃复活并返回主页时确认本次挑战失败 */
+    private onGameFailureConfirmed() {
+        app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        this.reportLevelLog(false);
+        this.reportLevelFinishLog(false);
         this.reportCloudSaveAfterSettlement('失败');
     }
 
