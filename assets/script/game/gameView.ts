@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Prefab, SpriteFrame, Widget } from 'cc';
+import { _decorator, input, Input, instantiate, Prefab, SpriteFrame, Widget } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -73,20 +73,14 @@ export class GameView extends BaseView {
     private async startDirectPlayBattle() {
         app.combatData.mapId = app.directPlayMgr.levelId;
         app.battleSaveSystem.clearSave();
-        app.directPlayMgr.setPlayableStartHandler(this.startDirectPlayRuntime.bind(this));
         await this.startNormalGame();
     }
 
-    /** 玩家穿过直玩广告蒙层后正式启动战斗 */
+    /** 玩家首次触摸战斗画面后正式启动直玩战斗 */
     private startDirectPlayRuntime() {
+        app.directPlayMgr.markPlayerEntered();
         /** 当前战斗暂停系统 */
         const battlePauseSystem = app.combatData.battlePauseSystem;
-        if (battlePauseSystem === null) {
-            return;
-        }
-        if (!battlePauseSystem.hasReason(BattlePauseReason.DIRECT_AD)) {
-            return;
-        }
         battlePauseSystem.resume(BattlePauseReason.DIRECT_AD);
         app.audioMgr.playBattleAudio();
     }
@@ -277,6 +271,9 @@ export class GameView extends BaseView {
                 await this.preloadFirstGameOnboardingWindow();
             }
             app.uiMgr.completeLoadingGameWindow();
+            if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
+                input.once(Input.EventType.TOUCH_START, this.startDirectPlayRuntime, this);
+            }
             if (shouldShowFirstGameHelp) {
                 await this.openFirstGameControlModeWindow();
             }

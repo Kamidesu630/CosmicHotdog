@@ -11,10 +11,8 @@ export class DirectPlayMgr {
     private _isActive: boolean = false;
     /** 启动参数指定的关卡编号 */
     private _levelId: number = 0;
-    /** 玩家是否已经穿过直玩广告蒙层 */
+    /** 玩家是否已经通过首次触摸启动直玩战斗 */
     private _hasPlayerEntered: boolean = false;
-    /** 玩家正式进入直玩后的启动回调 */
-    private _playableStartHandler: (() => void) = null;
 
     /** 读取本次微信进入参数 */
     public initialize() {
@@ -33,30 +31,14 @@ export class DirectPlayMgr {
         }
         this._isActive = true;
         this._levelId = levelId;
-        wx.onDirectAdStatusChange((status) => {
-            if (status.isEndByAbnormal) {
-                console.warn('[DirectPlayMgr] 直玩广告异常结束');
-                return;
-            }
-            if (status.isInMask) {
-                return;
-            }
-            if (this._hasPlayerEntered) {
-                return;
-            }
-            this._hasPlayerEntered = true;
-            if (this._playableStartHandler !== null) {
-                this._playableStartHandler();
-            }
-        });
     }
 
-    /** 注册玩家正式进入直玩后的启动回调 */
-    public setPlayableStartHandler(handler: () => void) {
-        this._playableStartHandler = handler;
-        if (this._hasPlayerEntered) {
-            handler();
+    /** 记录玩家已通过首次触摸启动直玩战斗 */
+    public markPlayerEntered() {
+        if (!this._isActive) {
+            throw new Error('[DirectPlayMgr] 非直玩模式不能记录直玩启动状态');
         }
+        this._hasPlayerEntered = true;
     }
 
     /** 校验目标关卡并安装直玩专用配置映射 */
@@ -89,7 +71,7 @@ export class DirectPlayMgr {
         return this._isActive;
     }
 
-    /** 玩家是否已经穿过直玩广告蒙层 */
+    /** 玩家是否已经通过首次触摸启动直玩战斗 */
     public get hasPlayerEntered() {
         return this._hasPlayerEntered;
     }

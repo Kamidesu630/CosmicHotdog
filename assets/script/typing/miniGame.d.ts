@@ -26,14 +26,6 @@ declare global {
         };
     }
 
-    /** 微信直玩广告状态 */
-    interface WXDirectAdStatus {
-        /** 当前是否仍处于直玩广告蒙层阶段 */
-        isInMask: boolean;
-        /** 直玩广告是否异常结束 */
-        isEndByAbnormal: boolean;
-    }
-
     /** 小游戏 SDK 实例 */
     interface MiniGameSdk {
         /** 调用 SDK 提供的功能 */
@@ -111,8 +103,6 @@ declare global {
         vibrateLong(options: Record<string, never>): void;
         /** 获取本次进入小游戏的参数 */
         getEnterOptionsSync(): WXEnterOptions;
-        /** 监听直玩广告状态变化 */
-        onDirectAdStatusChange(listener: (status: WXDirectAdStatus) => void): void;
         /** 发起小游戏分享 */
         shareAppMessage(options: ShareAppMessageOptions): void;
         /** 监听小游戏进入后台 */
