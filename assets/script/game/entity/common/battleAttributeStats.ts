@@ -484,8 +484,13 @@ export abstract class BattleAttributeStats extends BaseWindow {
         const damageReduction = finalArmor / (finalArmor + this.armorConstant);
         const finalDamage = damage * (1 - damageReduction);
         ShowNumber.showDamage(this.node, finalDamage, isCritical);
-        this.currentHp = this._currentHealth - finalDamage;
+        this.currentHp = Math.max(this.getMinimumHealthAfterDamage(), this._currentHealth - finalDamage);
         return finalDamage;
+    }
+
+    /** 获取受击结算后的最低生命值 */
+    protected getMinimumHealthAfterDamage() {
+        return 0;
     }
 
     /** 回复生命值 */

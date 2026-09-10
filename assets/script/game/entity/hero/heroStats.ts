@@ -22,6 +22,9 @@ const { ccclass } = _decorator;
 /** 等级升级弹窗延迟秒数 */
 const LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS = 0.5;
 
+/** 直玩模式最低生命百分比 */
+const DIRECT_PLAY_MIN_HEALTH_RATIO = 0.5;
+
 /** 无敌受伤拦截器键 */
 const INVINCIBLE_DAMAGE_BLOCKER_KEY = 'invincible';
 
@@ -538,6 +541,14 @@ export class HeroStats extends BattleAttributeStats {
             this.playHeroHurtAudio(casterNode);
         }
         return finalDamage;
+    }
+
+    /** 获取受击结算后的最低生命值 */
+    protected getMinimumHealthAfterDamage() {
+        if (app.directPlayMgr.isActive) {
+            return this.maxHealth * DIRECT_PLAY_MIN_HEALTH_RATIO;
+        }
+        return 0;
     }
 
     /** 敌方单位造成实际伤害时播放角色受击音效。 */

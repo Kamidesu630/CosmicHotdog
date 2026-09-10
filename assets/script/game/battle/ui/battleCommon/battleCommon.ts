@@ -363,21 +363,23 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 开启武器三选一窗口 */
-    public openWeaponThreeWindow() {
+    public openWeaponThreeWindow(grantAllOnCardSelect: boolean = false) {
         /** 奖励窗口初始化参数 */
         const initData: EntrySelectWindowInitData = {
             mode: entryWindowModel.weapon,
             titleText: '等级升级奖励',
+            grantAllOnCardSelect: grantAllOnCardSelect,
         };
         this.enqueueRewardWindow(initData);
     }
 
     /** 开启无条件进化武器三选一窗口 */
-    public openAdvanceWeaponThreeWindow(titleText: string = '进化武器奖励') {
+    public openAdvanceWeaponThreeWindow(titleText: string = '进化武器奖励', grantAllOnCardSelect: boolean = false) {
         /** 奖励窗口初始化参数 */
         const initData: EntrySelectWindowInitData = {
             mode: entryWindowModel.advanceWeapon,
             titleText: titleText,
+            grantAllOnCardSelect: grantAllOnCardSelect,
         };
         this.enqueueRewardWindow(initData);
     }

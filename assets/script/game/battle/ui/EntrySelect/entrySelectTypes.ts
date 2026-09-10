@@ -60,6 +60,8 @@ export interface EntrySelectWindowInitData {
     titleText?: string;
     /** 窗口关闭完成回调 */
     onClosed?: () => void;
+    /** 点击任意卡牌时是否发放当前展示的全部奖励 */
+    grantAllOnCardSelect?: boolean;
 }
 
 /** 窗口模式 */

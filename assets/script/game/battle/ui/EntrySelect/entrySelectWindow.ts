@@ -61,6 +61,9 @@ export class EntrySelectWindow extends BaseWindow {
     /** 当前展示的彩词条是否已通过广告刷新支付选择费用 */
     private _isDisplayedColorAffixAdPaid: boolean = false;
 
+    /** 点击任意卡牌时是否发放当前展示的全部奖励 */
+    private _grantAllOnCardSelect: boolean = false;
+
     /** 当前展示的卡牌节点列表 */
     private _displayedCardRuntimeList: DisplayedEntryCardRuntime[] = [];
 
@@ -93,12 +96,14 @@ export class EntrySelectWindow extends BaseWindow {
             this.model = Number(data) as entryWindowModel;
             this._titleText = '等级升级奖励';
             this._onClosed = null;
+            this._grantAllOnCardSelect = false;
             return;
         }
 
         /** 窗口初始化参数 */
         const initData = data as EntrySelectWindowInitData;
         this.model = Number(initData.mode) as entryWindowModel;
+        this._grantAllOnCardSelect = initData.grantAllOnCardSelect === true;
         if (typeof initData.titleText === 'string') {
             this._titleText = initData.titleText;
         }
@@ -374,7 +379,13 @@ export class EntrySelectWindow extends BaseWindow {
             throw new Error(`[EntrySelectWindow] 属性词条候选不存在: candidateIndex=${safeCandidateIndex}`);
         }
 
-        this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+        if (this._grantAllOnCardSelect) {
+            this.applyAllDisplayedCandidateReward();
+            this.playAllDisplayedCardSelectAnimation();
+        }
+        else {
+            this.getHeroStats().applyEntryLevelReward(statsEntryCandidate.entryLevelRuntime);
+        }
         this.hidePopUpWindowAfterCardClickAnimation();
         return true;
     }
@@ -393,6 +404,13 @@ export class EntrySelectWindow extends BaseWindow {
         const weaponEntryCandidate = this._weaponEntryCandidateList[safeCandidateIndex];
         if (!weaponEntryCandidate) {
             throw new Error(`[EntrySelectWindow] 武器词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+        }
+
+        if (this._grantAllOnCardSelect) {
+            this.applyAllDisplayedCandidateReward();
+            this.playAllDisplayedCardSelectAnimation();
+            this.hidePopUpWindowAfterCardClickAnimation();
+            return true;
         }
 
         if (this.model === entryWindowModel.advanceWeapon) {
@@ -712,6 +730,13 @@ export class EntrySelectWindow extends BaseWindow {
             return;
         }
         throw new Error(`[EntrySelectWindow] 未支持的窗口模式: mode=${this.model}`);
+    }
+
+    /** 播放当前全部候选卡牌的选中动画 */
+    private playAllDisplayedCardSelectAnimation() {
+        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+            this._displayedCardRuntimeList[i].card.playSelectAnimation();
+        }
     }
 
     /** 应用当前全部属性词条奖励 */
