@@ -63,11 +63,11 @@
             "configMode": "overwrite",
             "overwriteSettings": {
               "wechatgame": {
-                "compressionType": "merge_all_json",
+                "compressionType": "zip",
                 "isRemote": true
               },
               "bytedance-mini-game": {
-                "compressionType": "merge_all_json",
+                "compressionType": "zip",
                 "isRemote": true
               }
             }
