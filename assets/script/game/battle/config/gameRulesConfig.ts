@@ -121,6 +121,12 @@ export class GameRulesConfig {
         this._isReady = true;
     }
 
+    /** 按当前配置表重新读取游戏规则 */
+    public async reload() {
+        this._isReady = false;
+        await this.ensureInitialized();
+    }
+
     /** 获取最大自然恢复体力阈值 */
     public get maxStamina() {
         return this._maxStamina;

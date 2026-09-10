@@ -48,9 +48,12 @@ export class VictoryWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
         this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = false;
+        this.views['btn_2'].active = !app.directPlayMgr.isActive;
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshMapReward();
-        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.GOLD);
+        if (!app.directPlayMgr.isActive) {
+            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.GOLD);
+        }
         // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         // this.updateGold();
     }
@@ -137,14 +140,21 @@ export class VictoryWindow extends BaseWindow {
         }
     }
 
-    /** 点击返回战斗准备界面 */
-    public onClickHome() {
+    /** 点击确认并离开胜利界面 */
+    public async onClickHome() {
         if (this._isActionProcessing) {
             return;
         }
 
         this._isActionProcessing = true;
         this.setActionButtonInteractable(false);
+        if (app.directPlayMgr.isActive) {
+            app.uiMgr.showLoadingGameWindow();
+            await app.exitDirectPlayMode();
+            this.closeSelf();
+            app.notification.emit(AppEventType.GAME_INIT_GAME);
+            return;
+        }
         /** 结算窗口挂在全局窗口层，需要先主动关闭，再完成战斗清理 */
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_OPEN_BATTLE_PREP_EVENT);

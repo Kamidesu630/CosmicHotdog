@@ -37,6 +37,10 @@ export class DirectPlayMgr {
     private _hasPlayerEntered: boolean = false;
     /** 直玩战斗场景与界面是否已经加载完成 */
     private _isBattleReady: boolean = false;
+    /** 正常模式默认属性槽位数量 */
+    private _normalAttributeSlotCount: number = 0;
+    /** 正常模式默认武器槽位数量 */
+    private _normalWeaponSlotCount: number = 0;
 
     /** 读取本次微信进入参数 */
     public initialize() {
@@ -88,6 +92,8 @@ export class DirectPlayMgr {
         if (gameRules === undefined) {
             throw new Error('[DirectPlayMgr] 默认游戏规则配置不存在: row=1');
         }
+        this._normalAttributeSlotCount = gameRules.defaultAttributeSlotCount;
+        this._normalWeaponSlotCount = gameRules.defaultWeaponSlotCount;
         gameRules.defaultAttributeSlotCount = DIRECT_PLAY_ATTRIBUTE_SLOT_COUNT;
         gameRules.defaultWeaponSlotCount = DIRECT_PLAY_WEAPON_SLOT_COUNT;
 
@@ -114,6 +120,29 @@ export class DirectPlayMgr {
             enumerable: false,
             configurable: true,
         });
+    }
+
+    /** 退出直玩模式并恢复被覆盖的配置 */
+    public exit(dataConfig: DataConfig) {
+        if (!this._isActive) {
+            throw new Error('[DirectPlayMgr] 当前不在直玩模式，不能执行退出');
+        }
+        /** 游戏规则配置表 */
+        const gameRulesTable = dataConfig.getTable<Record<string, DirectPlayGameRulesRow>>('gameRules');
+        /** 默认游戏规则配置 */
+        const gameRules = gameRulesTable['1'];
+        if (gameRules === undefined) {
+            throw new Error('[DirectPlayMgr] 默认游戏规则配置不存在: row=1');
+        }
+        gameRules.defaultAttributeSlotCount = this._normalAttributeSlotCount;
+        gameRules.defaultWeaponSlotCount = this._normalWeaponSlotCount;
+        /** 地图配置表 */
+        const mapDataTable = dataConfig.getTable<Record<string, DirectPlayMapRow>>('mapData');
+        delete mapDataTable[String(DIRECT_PLAY_SPECIAL_LEVEL_ID)];
+        this._isActive = false;
+        this._isBattleReady = false;
+        this._hasPlayerEntered = false;
+        this._levelId = 0;
     }
 
     /** 当前是否为微信直玩模式 */

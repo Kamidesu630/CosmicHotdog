@@ -89,6 +89,11 @@ export class BattleSaveSystem {
         this._isEnabled = isEnabled;
     }
 
+    /** 恢复当前会话的局内战斗存档能力 */
+    public enable() {
+        this._isEnabled = true;
+    }
+
     /** 保存当前局内战斗进度 */
     public saveCurrentBattle() {
         if (!this._isEnabled) {

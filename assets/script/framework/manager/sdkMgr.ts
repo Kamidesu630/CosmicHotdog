@@ -304,6 +304,11 @@ export class SdkMgr {
         this._isGmNoAdMode = true;
     }
 
+    /** 关闭 GM 无广告模式 */
+    public disableGmNoAdMode() {
+        this._isGmNoAdMode = false;
+    }
+
     /** 上报激励广告位展示 */
     public trackRewardedVideoAdPlacementShow(adPlacementName: RewardedVideoAdPlacement) {
         this.track('AD_PLACEMENT_SHOW', {

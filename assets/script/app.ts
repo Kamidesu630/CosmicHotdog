@@ -218,6 +218,31 @@ class App{
         }
     }
 
+    /** 退出直玩并恢复正常游戏所需的数据能力 */
+    public async exitDirectPlayMode() {
+        this._directPlayMgr.exit(this._dataConfig);
+        this._localCacheMgr.enableModule(LocalCacheModule.USER);
+        this._localCacheMgr.enableModule(LocalCacheModule.BATTLE);
+        this._battleSaveSystem.enable();
+        this._sdkMgr.disableGmNoAdMode();
+        await this._gameRulesConfig.reload();
+        this._userModel.loadFromLocalCache(this._localCacheMgr);
+        this._userModel.applyGameRules(this._gameRulesConfig);
+        this._audioMgr.initSettingControl();
+        this._userModel.normalizeShopUpgradeLevelsByConfig(this._dataConfig);
+        this._taskSystem.refreshAfterCloudSaveLoaded();
+        this._iaaMgr.enableBusinessData();
+        this._initLocalization();
+        try {
+            await this._iaaMgr.synchronizeCloudSaveOnStartup();
+            this._userModel.normalizeShopUpgradeLevelsByConfig(this._dataConfig);
+            this._taskSystem.refreshAfterCloudSaveLoaded();
+        }
+        catch (error) {
+            console.warn('[App] 退出直玩后的云存档同步失败', error);
+        }
+    }
+
     public get hasInit() {
         return this._hasInit;
     }

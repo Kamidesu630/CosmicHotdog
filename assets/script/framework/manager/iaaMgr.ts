@@ -192,6 +192,17 @@ export class IaaMgr {
         );
     }
 
+    /** 恢复当前会话的 IAA 业务数据能力 */
+    public enableBusinessData() {
+        this._isBusinessDataEnabled = true;
+        this._userProfile = this.loadUserProfile();
+        this._hasReportedRankData = this._localCacheMgr.getBoolean(
+            LocalCacheModule.USER,
+            IAA_RANK_DATA_REPORTED_CACHE_KEY,
+            false,
+        );
+    }
+
     /** 获取当前登录成功后的后台账号编号 */
     public get currentUid() {
         if (this._session === null) {

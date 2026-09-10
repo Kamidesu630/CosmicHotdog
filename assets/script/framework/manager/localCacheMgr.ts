@@ -36,6 +36,13 @@ export class LocalCacheMgr {
         this._disabledModuleKeySet.add(safeModuleKey);
     }
 
+    /** 恢复当前会话读写指定缓存模块 */
+    public enableModule(moduleKey: string) {
+        /** 安全模块键 */
+        const safeModuleKey = this.normalizeKeySegment(moduleKey, 'moduleKey');
+        this._disabledModuleKeySet.delete(safeModuleKey);
+    }
+
     /** 判断缓存是否存在 */
     public has(moduleKey: string, cacheKey: string) {
         if (this._disabledModuleKeySet.has(moduleKey)) {
