@@ -5578,7 +5578,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -354,
+      "x": -177,
       "y": 0,
       "z": 0
     },
@@ -6122,7 +6122,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
+      "x": 177,
       "y": 0,
       "z": 0
     },
@@ -6603,7 +6603,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt",
+    "_name": "reviveFreeText",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -7128,7 +7128,7 @@
         "__id__": 298
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 336
@@ -7360,7 +7360,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -82.3864375,
+      "x": -77.0583125,
       "y": 0,
       "z": 0
     },
@@ -7620,7 +7620,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt",
+    "_name": "addTimeFreeText",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -7779,7 +7779,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "reviveTips",
+    "_name": "addTimeReviveTips",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -8146,7 +8146,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 808,
+      "width": 454,
       "height": 100
     },
     "_anchorPoint": {

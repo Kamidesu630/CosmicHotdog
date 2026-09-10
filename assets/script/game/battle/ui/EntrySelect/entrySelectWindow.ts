@@ -73,8 +73,10 @@ export class EntrySelectWindow extends BaseWindow {
 
         this.views['btn_1'] = null;
         this.views['btn_2'] = null;
-        this.views['txt'] = null;
+        this.views['freeTxt'] = null;
         this.views['adTxt'] = null;
+        this.views['takeAllTxt'] = null;
+        this.views['takeAllFree'] = null;
     }
 
     public initUI(data?: any) {
@@ -170,9 +172,13 @@ export class EntrySelectWindow extends BaseWindow {
         /** 全领按钮组件 */
         const takeAllButton = takeAllButtonNode.getComponent(Button);
         /** 免费刷新文本节点 */
-        const refreshTextNode = this.views['txt'];
+        const refreshFreeTextNode = this.views['freeTxt'];
         /** 广告刷新文本节点 */
         const refreshAdTextNode = this.views['adTxt'];
+        /** 广告全领文本节点 */
+        const takeAllTextNode = this.views['takeAllTxt'];
+        /** 免费全领文本节点 */
+        const takeAllFreeTextNode = this.views['takeAllFree'];
         /** 刷新剩余次数提示节点 */
         const refreshTipsNode = refreshButtonNode.getChildByName('img').getChildByName('tips');
         /** 全都要剩余次数提示节点 */
@@ -181,19 +187,23 @@ export class EntrySelectWindow extends BaseWindow {
         const hasFreeReroll = app.combatData.affixRerollRemainCount > 0;
         /** 当前是否还有广告刷新次数 */
         const hasAdReroll = app.combatData.affixAdRerollRemainCount > 0;
+        /** GM 无广告模式是否开启 */
+        const isGmNoAdMode = app.sdkMgr.isGmNoAdMode;
         refreshButtonNode.active = hasFreeReroll || hasAdReroll;
         takeAllButtonNode.active = app.combatData.takeAllAdRemainCount > 0;
         takeAllTipsNode.active = app.combatData.takeAllAdRemainCount > 0;
         if (hasFreeReroll) {
-            refreshTextNode.active = true;
+            refreshFreeTextNode.active = true;
             refreshAdTextNode.active = false;
             refreshTipsNode.active = false;
         }
         else {
-            refreshTextNode.active = false;
-            refreshAdTextNode.active = hasAdReroll;
+            refreshFreeTextNode.active = isGmNoAdMode && hasAdReroll;
+            refreshAdTextNode.active = !isGmNoAdMode && hasAdReroll;
             refreshTipsNode.active = hasAdReroll;
         }
+        takeAllTextNode.active = !isGmNoAdMode;
+        takeAllFreeTextNode.active = isGmNoAdMode;
         refreshTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.affixAdRerollRemainCount);
         takeAllTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.takeAllAdRemainCount);
         refreshButton.interactable = !this._isProcessing;

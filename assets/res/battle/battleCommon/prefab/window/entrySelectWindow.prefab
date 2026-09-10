@@ -1202,7 +1202,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt",
+    "_name": "freeTxt",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1300,7 +1300,7 @@
       "b": 255,
       "a": 255
     },
-    "_string": "免费刷新",
+    "_string": "刷新",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -2399,7 +2399,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt",
+    "_name": "takeAllFree",
     "_objFlags": 512,
     "__editorExtras__": {},
     "_parent": {

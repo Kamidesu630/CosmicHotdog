@@ -284,6 +284,11 @@ export class SdkMgr {
         return this._currentLevelRewardedAdCount;
     }
 
+    /** GM 无广告模式是否开启 */
+    public get isGmNoAdMode() {
+        return this._isGmNoAdMode;
+    }
+
     /** 获取当前关卡进度百分比 */
     public getCurrentLevelProgressPercent(levelId: number) {
         return this.getLevelProgress(levelId) * 100;
