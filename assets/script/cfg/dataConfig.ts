@@ -25,7 +25,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'effectData', 'enemySkillData', 'expData', 'expGainUpgrade', 'gameRules', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'heroData', 'itemData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
-    'spawnWaveData2', 'spawnWaveData3', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
+    'spawnWaveData2', 'spawnWaveData3', 'spawnWaveData999', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'weaponOptionData',
 ] as const;
 

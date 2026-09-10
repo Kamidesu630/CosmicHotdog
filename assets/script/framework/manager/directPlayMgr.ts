@@ -4,6 +4,8 @@ import { DataConfig } from '../../cfg/dataConfig';
 const DIRECT_PLAY_SPECIAL_LEVEL_ID = 99999;
 /** 直玩专用关卡复用的配置关卡编号 */
 const DIRECT_PLAY_SPECIAL_CONFIG_LEVEL_ID = 50;
+/** 直玩专用怪物波次配置表 */
+const DIRECT_PLAY_SPAWN_WAVE_TABLE_NAME = 'spawnWaveData999';
 /** 直玩模式默认属性槽位数量 */
 const DIRECT_PLAY_ATTRIBUTE_SLOT_COUNT = 6;
 /** 直玩模式默认武器槽位数量 */
@@ -15,6 +17,14 @@ interface DirectPlayGameRulesRow {
     defaultAttributeSlotCount: number;
     /** 默认武器槽位数量 */
     defaultWeaponSlotCount: number;
+}
+
+/** 直玩模式复用的地图配置 */
+interface DirectPlayMapRow {
+    /** 怪物波次配置表名称 */
+    spawnWave: string;
+    /** 地图配置扩展字段 */
+    [fieldName: string]: unknown;
 }
 
 /** 直玩入口管理器 */
@@ -69,7 +79,7 @@ export class DirectPlayMgr {
         gameRules.defaultWeaponSlotCount = DIRECT_PLAY_WEAPON_SLOT_COUNT;
 
         /** 地图配置表 */
-        const mapDataTable = dataConfig.getTable<Record<string, unknown>>('mapData');
+        const mapDataTable = dataConfig.getTable<Record<string, DirectPlayMapRow>>('mapData');
         if (this._levelId !== DIRECT_PLAY_SPECIAL_LEVEL_ID) {
             if (mapDataTable[String(this._levelId)] === undefined) {
                 throw new Error(`[DirectPlayMgr] 直玩目标关卡配置不存在: level=${this._levelId}`);
@@ -81,8 +91,13 @@ export class DirectPlayMgr {
         if (sourceMapData === undefined) {
             throw new Error(`[DirectPlayMgr] 直玩模板关卡配置不存在: level=${DIRECT_PLAY_SPECIAL_CONFIG_LEVEL_ID}`);
         }
+        /** 直玩专用地图配置 */
+        const directPlayMapData: DirectPlayMapRow = {
+            ...sourceMapData,
+            spawnWave: DIRECT_PLAY_SPAWN_WAVE_TABLE_NAME,
+        };
         Object.defineProperty(mapDataTable, String(DIRECT_PLAY_SPECIAL_LEVEL_ID), {
-            value: sourceMapData,
+            value: directPlayMapData,
             enumerable: false,
             configurable: true,
         });
