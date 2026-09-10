@@ -133,6 +133,8 @@ export enum AppEventType {
     BATTLE_CAMERA_SHAKE_EVENT = "BATTLE_CAMERA_SHAKE_EVENT",
     /**控制摇杆触摸层显示*/
     TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT = "TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT",
+    /** 直玩模式首次按下摇杆 */
+    DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT = "DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT",
 
     //=======================局内通知===============================
     /**更新玩家经验*/

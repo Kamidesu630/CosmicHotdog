@@ -1,4 +1,4 @@
-import { _decorator, input, Input, instantiate, Prefab, SpriteFrame, Widget } from 'cc';
+import { _decorator, instantiate, Prefab, SpriteFrame, Widget } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -66,6 +66,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_CONFIRM_FAILURE_EVENT, this.onGameFailureConfirmed, this);
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
+        app.notification.on(AppEventType.DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT, this.startDirectPlayRuntime, this);
         app.globalObjectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
     }
 
@@ -277,9 +278,6 @@ export class GameView extends BaseView {
                 await this.preloadFirstGameOnboardingWindow();
             }
             app.uiMgr.completeLoadingGameWindow();
-            if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
-                input.once(Input.EventType.TOUCH_START, this.startDirectPlayRuntime, this);
-            }
             if (shouldShowFirstGameHelp) {
                 await this.openFirstGameControlModeWindow();
             }
