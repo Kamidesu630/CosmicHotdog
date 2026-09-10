@@ -4,6 +4,18 @@ import { DataConfig } from '../../cfg/dataConfig';
 const DIRECT_PLAY_SPECIAL_LEVEL_ID = 99999;
 /** 直玩专用关卡复用的配置关卡编号 */
 const DIRECT_PLAY_SPECIAL_CONFIG_LEVEL_ID = 50;
+/** 直玩模式默认属性槽位数量 */
+const DIRECT_PLAY_ATTRIBUTE_SLOT_COUNT = 6;
+/** 直玩模式默认武器槽位数量 */
+const DIRECT_PLAY_WEAPON_SLOT_COUNT = 5;
+
+/** 直玩模式需要覆盖的游戏规则 */
+interface DirectPlayGameRulesRow {
+    /** 默认属性槽位数量 */
+    defaultAttributeSlotCount: number;
+    /** 默认武器槽位数量 */
+    defaultWeaponSlotCount: number;
+}
 
 /** 直玩入口管理器 */
 export class DirectPlayMgr {
@@ -46,6 +58,16 @@ export class DirectPlayMgr {
         if (!this._isActive) {
             return;
         }
+        /** 游戏规则配置表 */
+        const gameRulesTable = dataConfig.getTable<Record<string, DirectPlayGameRulesRow>>('gameRules');
+        /** 默认游戏规则配置 */
+        const gameRules = gameRulesTable['1'];
+        if (gameRules === undefined) {
+            throw new Error('[DirectPlayMgr] 默认游戏规则配置不存在: row=1');
+        }
+        gameRules.defaultAttributeSlotCount = DIRECT_PLAY_ATTRIBUTE_SLOT_COUNT;
+        gameRules.defaultWeaponSlotCount = DIRECT_PLAY_WEAPON_SLOT_COUNT;
+
         /** 地图配置表 */
         const mapDataTable = dataConfig.getTable<Record<string, unknown>>('mapData');
         if (this._levelId !== DIRECT_PLAY_SPECIAL_LEVEL_ID) {

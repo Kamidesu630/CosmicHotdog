@@ -81,6 +81,12 @@ export class GameView extends BaseView {
         app.directPlayMgr.markPlayerEntered();
         /** 当前战斗暂停系统 */
         const battlePauseSystem = app.combatData.battlePauseSystem;
+        /** 当前战斗公共界面 */
+        const battleCommon = app.combatData.commonBattleHUD;
+        battleCommon.openAdvanceWeaponThreeWindow('直玩进化武器奖励');
+        for (let i = 0; i < 3; i++) {
+            battleCommon.openWeaponThreeWindow();
+        }
         battlePauseSystem.resume(BattlePauseReason.DIRECT_AD);
         app.audioMgr.playBattleAudio();
     }
