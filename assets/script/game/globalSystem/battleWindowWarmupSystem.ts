@@ -21,25 +21,25 @@ type BattleResourcePreloadProgressHandler = (completedCount: number, totalCount:
 /**
  * 局内窗口预加载系统
  *
- * 在进入战斗前的加载界面内完成高频局内窗口和词条图标预加载，
- * 避免战斗开始后继续占用主线程与帧预算。
+ * 普通模式可在进入战斗前完成预加载；直玩模式在战斗画面显示后静默执行，
+ * 避免非首屏资源阻塞直玩画面展示。
  */
 @ccclass('BattleWindowWarmupSystem')
 export class BattleWindowWarmupSystem extends Component {
-    /** 在战斗加载阶段预加载局内窗口与词条选择图标 */
-    public async preloadBeforeBattle(onProgress: BattleResourcePreloadProgressHandler) {
+    /** 预加载局内窗口与词条选择图标 */
+    public async preloadBeforeBattle(onProgress?: BattleResourcePreloadProgressHandler) {
         /** 词条选择图标预加载列表 */
         const iconPreloadDataList = this.buildEntrySelectIconPreloadDataList();
         /** 总预加载任务数 */
         const totalCount = BATTLE_WINDOW_PRELOAD_EVENT_LIST.length + iconPreloadDataList.length;
         /** 已完成预加载任务数 */
         let completedCount = 0;
-        onProgress(completedCount, totalCount);
+        this.notifyProgress(onProgress, completedCount, totalCount);
 
         for (let i = 0; i < BATTLE_WINDOW_PRELOAD_EVENT_LIST.length; i++) {
             await app.uiMgr.preloadWindowPrefab(BATTLE_WINDOW_PRELOAD_EVENT_LIST[i]);
             completedCount += 1;
-            onProgress(completedCount, totalCount);
+            this.notifyProgress(onProgress, completedCount, totalCount);
         }
 
         for (let i = 0; i < iconPreloadDataList.length; i++) {
@@ -51,6 +51,13 @@ export class BattleWindowWarmupSystem extends Component {
                 iconPreloadData.bundle,
             );
             completedCount += 1;
+            this.notifyProgress(onProgress, completedCount, totalCount);
+        }
+    }
+
+    /** 通知阻塞加载流程更新进度 */
+    private notifyProgress(onProgress: BattleResourcePreloadProgressHandler | undefined, completedCount: number, totalCount: number) {
+        if (onProgress !== undefined) {
             onProgress(completedCount, totalCount);
         }
     }

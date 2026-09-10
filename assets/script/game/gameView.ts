@@ -188,6 +188,16 @@ export class GameView extends BaseView {
         });
     }
 
+    /** 战斗画面显示后静默预加载非 HUD 局内资源 */
+    private startBattleWindowResourceWarmupInBackground() {
+        if (this._battleWindowWarmupSystem === null) {
+            this._battleWindowWarmupSystem = this.node.addComponent(BattleWindowWarmupSystem);
+        }
+        this._battleWindowWarmupSystem.preloadBeforeBattle().catch(() => {
+            /** 后台预热失败时保留后续界面自身的按需加载流程 */
+        });
+    }
+
     /** 分帧清理战斗根节点，保留各组件自身的节点销毁生命周期 */
     public async clearChild() {
         /** 当前战斗根节点列表快照 */
@@ -218,7 +228,9 @@ export class GameView extends BaseView {
         await app.prefabSkillRuntimeData.ensureInitialized((completedCount, totalCount) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在加载技能资源 (${completedCount}/${totalCount})...`);
         });
-        await this.preloadBattleWindowResources();
+        if (!app.directPlayMgr.isActive) {
+            await this.preloadBattleWindowResources();
+        }
 
         app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
@@ -278,6 +290,9 @@ export class GameView extends BaseView {
                 await this.preloadFirstGameOnboardingWindow();
             }
             app.uiMgr.completeLoadingGameWindow();
+            if (app.directPlayMgr.isActive) {
+                this.startBattleWindowResourceWarmupInBackground();
+            }
             if (shouldShowFirstGameHelp) {
                 await this.openFirstGameControlModeWindow();
             }
