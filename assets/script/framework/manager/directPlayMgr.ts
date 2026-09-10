@@ -35,6 +35,8 @@ export class DirectPlayMgr {
     private _levelId: number = 0;
     /** 玩家是否已经通过首次触摸启动直玩战斗 */
     private _hasPlayerEntered: boolean = false;
+    /** 直玩战斗场景与界面是否已经加载完成 */
+    private _isBattleReady: boolean = false;
 
     /** 读取本次微信进入参数 */
     public initialize() {
@@ -60,7 +62,18 @@ export class DirectPlayMgr {
         if (!this._isActive) {
             throw new Error('[DirectPlayMgr] 非直玩模式不能记录直玩启动状态');
         }
+        if (!this._isBattleReady) {
+            throw new Error('[DirectPlayMgr] 直玩战斗尚未加载完成，不能启动战斗');
+        }
         this._hasPlayerEntered = true;
+    }
+
+    /** 标记直玩战斗场景与界面已经加载完成 */
+    public markBattleReady() {
+        if (!this._isActive) {
+            throw new Error('[DirectPlayMgr] 非直玩模式不能记录直玩战斗就绪状态');
+        }
+        this._isBattleReady = true;
     }
 
     /** 校验目标关卡并安装直玩专用配置映射 */
@@ -111,6 +124,11 @@ export class DirectPlayMgr {
     /** 玩家是否已经通过首次触摸启动直玩战斗 */
     public get hasPlayerEntered() {
         return this._hasPlayerEntered;
+    }
+
+    /** 直玩战斗场景与界面是否已经加载完成 */
+    public get isBattleReady() {
+        return this._isBattleReady;
     }
 
     /** 获取启动参数指定的关卡编号 */

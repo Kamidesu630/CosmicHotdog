@@ -87,7 +87,11 @@ export class JoystickFollow extends BaseWindow {
         
         //设置摇杆世界坐标
         this.joystickMain.setWorldPosition(touchWorldPos);
-        if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
+        if (
+            app.directPlayMgr.isActive
+            && app.directPlayMgr.isBattleReady
+            && !app.directPlayMgr.hasPlayerEntered
+        ) {
             app.notification.emit(AppEventType.DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT);
         }
     }

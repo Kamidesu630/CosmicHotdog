@@ -291,6 +291,7 @@ export class GameView extends BaseView {
             }
             app.uiMgr.completeLoadingGameWindow();
             if (app.directPlayMgr.isActive) {
+                app.directPlayMgr.markBattleReady();
                 this.startBattleWindowResourceWarmupInBackground();
             }
             if (shouldShowFirstGameHelp) {
