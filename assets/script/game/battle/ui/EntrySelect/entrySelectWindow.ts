@@ -126,6 +126,9 @@ export class EntrySelectWindow extends BaseWindow {
             case entryWindowModel.weapon:
                 await this.initializeWeaponEntryWindow();
                 return;
+            case entryWindowModel.advanceWeapon:
+                await this.initializeUnconditionalAdvanceWeaponWindow();
+                return;
             case entryWindowModel.mixing:
                 await this.initializeMixedEntryWindow();
                 return;
@@ -210,6 +213,9 @@ export class EntrySelectWindow extends BaseWindow {
         if (this.model === entryWindowModel.weapon) {
             return this._weaponEntryCandidateList.length > 0;
         }
+        if (this.model === entryWindowModel.advanceWeapon) {
+            return this._weaponEntryCandidateList.length > 0;
+        }
         if (this.model === entryWindowModel.mixing) {
             return this._mixedEntryCandidateList.length > 0;
         }
@@ -265,6 +271,21 @@ export class EntrySelectWindow extends BaseWindow {
         const cardInitializeTaskList: Promise<void>[] = [];
         for (let i = 0; i < this._weaponEntryCandidateList.length; i++) {
             /** 当前候选词条 */
+            const weaponEntryCandidate = this._weaponEntryCandidateList[i];
+            cardInitializeTaskList.push(this.loadWeaponEntryWindow(weaponEntryCandidate, i));
+        }
+        await Promise.all(cardInitializeTaskList);
+    }
+
+    /** 初始化无条件进化武器三选一 */
+    private async initializeUnconditionalAdvanceWeaponWindow(): Promise<void> {
+        /** 当前英雄属性脚本 */
+        const heroStats = this.getHeroStats();
+        this._weaponEntryCandidateList = EntrySelectCandidateService.buildUnconditionalAdvanceWeaponCandidateList(heroStats, 3);
+        /** 进化武器卡牌初始化任务列表 */
+        const cardInitializeTaskList: Promise<void>[] = [];
+        for (let i = 0; i < this._weaponEntryCandidateList.length; i++) {
+            /** 当前进化武器候选 */
             const weaponEntryCandidate = this._weaponEntryCandidateList[i];
             cardInitializeTaskList.push(this.loadWeaponEntryWindow(weaponEntryCandidate, i));
         }
@@ -362,6 +383,16 @@ export class EntrySelectWindow extends BaseWindow {
         const weaponEntryCandidate = this._weaponEntryCandidateList[safeCandidateIndex];
         if (!weaponEntryCandidate) {
             throw new Error(`[EntrySelectWindow] 武器词条候选不存在: candidateIndex=${safeCandidateIndex}`);
+        }
+
+        if (this.model === entryWindowModel.advanceWeapon) {
+            this.getHeroStats().applyUnconditionalWeaponAdvanceReward(
+                weaponEntryCandidate.sourceWeaponSkillId,
+                weaponEntryCandidate.weaponEntryLevelRuntime,
+            );
+            this.getHeroController().refreshHeroSkillBySources();
+            this.hidePopUpWindowAfterCardClickAnimation();
+            return true;
         }
 
         if (weaponEntryCandidate.weaponEntryRuntime.isAdvance) {
@@ -658,6 +689,10 @@ export class EntrySelectWindow extends BaseWindow {
             this.applyAllWeaponEntryReward();
             return;
         }
+        if (this.model === entryWindowModel.advanceWeapon) {
+            this.applyAllUnconditionalAdvanceWeaponReward();
+            return;
+        }
         if (this.model === entryWindowModel.mixing) {
             this.applyAllMixedEntryReward();
             return;
@@ -716,6 +751,21 @@ export class EntrySelectWindow extends BaseWindow {
             if (isNewWeaponEntry) {
                 remainWeaponSlotCount -= 1;
             }
+        }
+        this.getHeroController().refreshHeroSkillBySources();
+    }
+
+    /** 应用当前全部无条件进化武器奖励 */
+    private applyAllUnconditionalAdvanceWeaponReward() {
+        /** 当前英雄属性脚本 */
+        const heroStats = this.getHeroStats();
+        for (let i = 0; i < this._weaponEntryCandidateList.length; i++) {
+            /** 当前进化武器候选 */
+            const weaponEntryCandidate = this._weaponEntryCandidateList[i];
+            heroStats.applyUnconditionalWeaponAdvanceReward(
+                weaponEntryCandidate.sourceWeaponSkillId,
+                weaponEntryCandidate.weaponEntryLevelRuntime,
+            );
         }
         this.getHeroController().refreshHeroSkillBySources();
     }

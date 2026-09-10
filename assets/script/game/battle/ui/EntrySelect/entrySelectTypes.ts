@@ -69,4 +69,6 @@ export enum entryWindowModel {
     mixing = 3,
     /** 彩词条专用选择 */
     colorAffix = 4,
+    /** 无条件进化武器专用选择 */
+    advanceWeapon = 5,
 }

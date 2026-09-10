@@ -20,6 +20,9 @@ export class EntrySelectCandidateService {
         if (mode === entryWindowModel.weapon) {
             return this.hasAnyWeaponCandidate(heroStats);
         }
+        if (mode === entryWindowModel.advanceWeapon) {
+            return this.hasAnyUnconditionalAdvanceWeaponCandidate(heroStats);
+        }
         if (mode === entryWindowModel.mixing) {
             if (this.hasAnyStatsCandidate(heroStats)) {
                 return true;
@@ -47,6 +50,21 @@ export class EntrySelectCandidateService {
         /** 武器待抽池 */
         const remainCandidateList = this.buildWeaponEntryRemainCandidateList(heroStats);
         return this.selectWeaponEntryCandidateList(remainCandidateList, selectCount);
+    }
+
+    /** 构建无条件进化武器候选列表 */
+    public static buildUnconditionalAdvanceWeaponCandidateList(heroStats: HeroStats, selectCount: number) {
+        /** 无条件进化武器待抽池 */
+        const remainCandidateList = this.buildUnconditionalAdvanceWeaponRemainCandidateList(heroStats);
+        /** 实际抽取数量 */
+        const finalSelectCount = Math.min(selectCount | 0, remainCandidateList.length);
+        if (finalSelectCount <= 0) {
+            throw new Error('[EntrySelectWindow] 当前没有可抽取的进化武器');
+        }
+        /** 最终候选列表 */
+        const selectedCandidateList: WeaponEntryCandidate[] = [];
+        this.selectWeaponCandidateListByWeight(remainCandidateList, finalSelectCount, selectedCandidateList);
+        return selectedCandidateList;
     }
 
     /** 构建混合词条候选列表 */
@@ -208,6 +226,24 @@ export class EntrySelectCandidateService {
         return false;
     }
 
+    /** 判断当前是否存在未拥有的进化武器 */
+    private static hasAnyUnconditionalAdvanceWeaponCandidate(heroStats: HeroStats) {
+        /** 全量武器词条配置 */
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            /** 当前武器词条运行时数据 */
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            if (!weaponEntryRuntime.isAdvance) {
+                continue;
+            }
+            if (heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId) > 0) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
     /** 构建属性词条待抽池 */
     private static buildStatsEntryRemainCandidateList(heroStats: HeroStats) {
         /** 当前已拥有词条组数量 */
@@ -316,6 +352,37 @@ export class EntrySelectCandidateService {
                 weaponEntryLevelRuntime: weaponEntryLevelRuntime,
                 currentLevel: currentLevel,
                 nextLevel: nextLevel,
+                sourceWeaponSkillId: weaponEntryRuntime.sourceWeaponSkillId,
+            });
+        }
+        return remainCandidateList;
+    }
+
+    /** 构建无条件进化武器待抽池 */
+    private static buildUnconditionalAdvanceWeaponRemainCandidateList(heroStats: HeroStats) {
+        /** 待抽取候选池 */
+        const remainCandidateList: WeaponEntryCandidate[] = [];
+        /** 全量武器词条配置 */
+        const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+        for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+            /** 当前武器词条运行时数据 */
+            const weaponEntryRuntime = weaponEntryRuntimeList[i];
+            if (!weaponEntryRuntime.isAdvance) {
+                continue;
+            }
+            if (heroStats.getWeaponSkillLevel(weaponEntryRuntime.skillId) > 0) {
+                continue;
+            }
+            /** 进化武器初始等级配置 */
+            const weaponEntryLevelRuntime = weaponEntryRuntime.levelMap.get(1);
+            if (!weaponEntryLevelRuntime) {
+                throw new Error(`[EntrySelectWindow] 进化武器初始等级配置不存在: entryId=${weaponEntryRuntime.entryId}`);
+            }
+            remainCandidateList.push({
+                weaponEntryRuntime: weaponEntryRuntime,
+                weaponEntryLevelRuntime: weaponEntryLevelRuntime,
+                currentLevel: 0,
+                nextLevel: 1,
                 sourceWeaponSkillId: weaponEntryRuntime.sourceWeaponSkillId,
             });
         }

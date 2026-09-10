@@ -164,6 +164,19 @@ export class HeroWeapon {
         throw new Error(`[HeroWeapon] 进化来源武器不存在: sourceSkillId=${safeSourceWeaponSkillId}`);
     }
 
+    /** 无条件应用武器进化奖励，有原版时替换，否则直接新增 */
+    public applyUnconditionalWeaponAdvanceReward(sourceWeaponSkillId: number, weaponEntryLevelRuntime: WeaponEntryLevelRuntime) {
+        const safeSourceWeaponSkillId = sourceWeaponSkillId | 0;
+        for (let i = 0; i < this._ownedWeaponList.length; i++) {
+            if (this._ownedWeaponList[i].skillId !== safeSourceWeaponSkillId) {
+                continue;
+            }
+            this.applyWeaponAdvanceReward(safeSourceWeaponSkillId, weaponEntryLevelRuntime);
+            return;
+        }
+        this.applyWeaponEntryReward(weaponEntryLevelRuntime);
+    }
+
     /** GM 直接设置武器词条 */
     public applyWeaponEntryLevelByGm(
         weaponEntryLevelRuntime: WeaponEntryLevelRuntime,

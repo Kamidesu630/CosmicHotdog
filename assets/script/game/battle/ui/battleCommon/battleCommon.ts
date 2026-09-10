@@ -193,6 +193,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
         app.notification.on(AppEventType.TRIGGER_ATTRIBUTE_THREE_EVENT, this.openAttributeThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_WEAPON_THREE_EVENT, this.openWeaponThreeWindow, this);
+        app.notification.on(AppEventType.TRIGGER_ADVANCE_WEAPON_THREE_EVENT, this.openAdvanceWeaponThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
         app.notification.on(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
         app.notification.on(AppEventType.HERO_BATTLE_UI_READY_EVENT, this.refreshHeroBattleUI, this);
@@ -366,6 +367,16 @@ export class BattleCommon extends BaseWindow {
         const initData: EntrySelectWindowInitData = {
             mode: entryWindowModel.weapon,
             titleText: '等级升级奖励',
+        };
+        this.enqueueRewardWindow(initData);
+    }
+
+    /** 开启无条件进化武器三选一窗口 */
+    public openAdvanceWeaponThreeWindow(titleText: string = '进化武器奖励') {
+        /** 奖励窗口初始化参数 */
+        const initData: EntrySelectWindowInitData = {
+            mode: entryWindowModel.advanceWeapon,
+            titleText: titleText,
         };
         this.enqueueRewardWindow(initData);
     }

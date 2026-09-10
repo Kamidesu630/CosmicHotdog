@@ -769,6 +769,11 @@ export class HeroStats extends BattleAttributeStats {
         this.getHeroWeapon().applyWeaponAdvanceReward(sourceWeaponSkillId, weaponEntryLevelRuntime);
     }
 
+    /** 无条件应用武器进化奖励 */
+    public applyUnconditionalWeaponAdvanceReward(sourceWeaponSkillId: number, weaponEntryLevelRuntime: WeaponEntryLevelRuntime) {
+        this.getHeroWeapon().applyUnconditionalWeaponAdvanceReward(sourceWeaponSkillId, weaponEntryLevelRuntime);
+    }
+
     /** GM 直接设置属性词条 */
     public applyEntryLevelByGm(entryLevelRuntime: EntryLevelRuntime, slotIndex?: number) {
         /** 目标词条编号 */
