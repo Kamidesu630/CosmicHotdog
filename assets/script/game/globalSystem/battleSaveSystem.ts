@@ -77,17 +77,23 @@ export class BattleSaveSystem {
     private readonly _saveVersion: number = 7;
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
+    /** 当前会话是否允许读写局内战斗存档 */
+    private _isEnabled: boolean;
     /** 本次进入战斗待恢复的存档 */
     private _pendingSnapshot: BattleSaveSnapshot = null;
     /** 本次恢复战斗需要继承的完整观看广告次数 */
     private _resumedRewardedAdCount: number = 0;
 
-    constructor(localCacheMgr: LocalCacheMgr) {
+    constructor(localCacheMgr: LocalCacheMgr, isEnabled: boolean = true) {
         this._localCacheMgr = localCacheMgr;
+        this._isEnabled = isEnabled;
     }
 
     /** 保存当前局内战斗进度 */
     public saveCurrentBattle() {
+        if (!this._isEnabled) {
+            return;
+        }
         if (!app.combatData.isBattleFlowActive) {
             return;
         }
@@ -165,6 +171,9 @@ export class BattleSaveSystem {
 
     /** 是否存在当前局内存档 */
     public get hasCurrentSave() {
+        if (!this._isEnabled) {
+            return false;
+        }
         return this._localCacheMgr.has(LocalCacheModule.BATTLE, this._cacheKey);
     }
 
@@ -245,11 +254,17 @@ export class BattleSaveSystem {
     public clearSave() {
         this._pendingSnapshot = null;
         this._resumedRewardedAdCount = 0;
+        if (!this._isEnabled) {
+            return;
+        }
         this._localCacheMgr.remove(LocalCacheModule.BATTLE, this._cacheKey);
     }
 
     /** 读取原始存档 */
     private readSnapshot() {
+        if (!this._isEnabled) {
+            return null;
+        }
         if (!this._localCacheMgr.has(LocalCacheModule.BATTLE, this._cacheKey)) {
             return null;
         }

@@ -52,6 +52,7 @@ export class AppBoot extends BaseSceneBoot {
         await app.dataConfig.init((description) => {
             app.uiMgr.setLoadingGameWindowDescription(description);
         });
+        app.directPlayMgr.prepareMapConfig(app.dataConfig);
         app.uiMgr.setLoadingGameWindowDescription('正在初始化游戏数据...');
         /** 按最新配置修正历史局外属性等级并持久化 */
         app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
@@ -60,13 +61,15 @@ export class AppBoot extends BaseSceneBoot {
             app.uiMgr.setLoadingGameWindowDescription(description);
         });
 
-        app.uiMgr.setLoadingGameWindowDescription('正在同步云存档...');
-        try {
-            await app.iaaMgr.synchronizeCloudSaveOnStartup();
-            app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
-            app.taskSystem.refreshAfterCloudSaveLoaded();
-        } catch (error) {
-            console.warn('[AppBoot] 启动云存档同步失败', error);
+        if (!app.directPlayMgr.isActive) {
+            app.uiMgr.setLoadingGameWindowDescription('正在同步云存档...');
+            try {
+                await app.iaaMgr.synchronizeCloudSaveOnStartup();
+                app.userModel.normalizeShopUpgradeLevelsByConfig(app.dataConfig);
+                app.taskSystem.refreshAfterCloudSaveLoaded();
+            } catch (error) {
+                console.warn('[AppBoot] 启动云存档同步失败', error);
+            }
         }
 
         app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');

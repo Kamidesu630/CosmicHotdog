@@ -21,13 +21,14 @@ import { GameRulesConfig } from './game/battle/config/gameRulesConfig';
 import { TaskRuntimeData } from './cfg/taskRuntimeData';
 import { HeroDataSystem } from './game/entity/hero/heroDataSystem';
 import { TaskSystem } from './game/globalSystem/taskSystem';
-import { LocalCacheMgr } from './framework/manager/localCacheMgr';
+import { LocalCacheMgr, LocalCacheModule } from './framework/manager/localCacheMgr';
 import { ColorAffixRuntimeData } from './cfg/colorAffixRuntimeData';
 import { BattleSaveSystem } from './game/globalSystem/battleSaveSystem';
 import { SdkMgr } from './framework/manager/sdkMgr';
 import { TimeMgr } from './framework/manager/timeMgr';
 import { IaaMgr } from './framework/manager/iaaMgr';
 import { DouyinRankMgr } from './framework/manager/douyinRankMgr';
+import { DirectPlayMgr } from './framework/manager/directPlayMgr';
 
 /** 运行时配置初始化进度回调 */
 export type RuntimeDataLoadProgressHandler = (description: string) => void;
@@ -103,6 +104,8 @@ class App{
     private _iaaMgr!: IaaMgr;
     /** 抖音原生排行榜管理器 */
     private _douyinRankMgr!: DouyinRankMgr;
+    /** 微信直玩入口管理器 */
+    private _directPlayMgr!: DirectPlayMgr;
 
     /**
      * 在用户同意协议前的初始化
@@ -121,12 +124,18 @@ class App{
         // }
         // this._hasInit = true;
         this._runtimeDataInitPromise = null;
+        this._directPlayMgr = new DirectPlayMgr();
+        this._directPlayMgr.initialize();
         this._uiMgr = new UIMgr();
         this._loadResMgr = new LoadResMgr();
         this._localCacheMgr = new LocalCacheMgr();
         this._localCacheMgr.init('cosmic_hotdog');
+        if (this._directPlayMgr.isActive) {
+            this._localCacheMgr.disableModule(LocalCacheModule.USER);
+            this._localCacheMgr.disableModule(LocalCacheModule.BATTLE);
+        }
         this._timeMgr = new TimeMgr(this._localCacheMgr);
-        this._battleSaveSystem = new BattleSaveSystem(this._localCacheMgr);
+        this._battleSaveSystem = new BattleSaveSystem(this._localCacheMgr, !this._directPlayMgr.isActive);
 
         this._userModel = new UserModel();
         this._userModel.loadFromLocalCache(this._localCacheMgr);
@@ -149,13 +158,15 @@ class App{
         this._globalObjectPoolManager = new ObjectPoolManager();
         this._sdkMgr = new SdkMgr();
         this._sdkMgr.init();
-        this._iaaMgr = new IaaMgr(this._localCacheMgr, this._userModel);
+        this._iaaMgr = new IaaMgr(this._localCacheMgr, this._userModel, !this._directPlayMgr.isActive);
         this._douyinRankMgr = new DouyinRankMgr();
 
         this._globalFunc = new GlobalFunc();
 
-        // 默认开启多语言初始化
-        this._initLocalization();
+        if (!this._directPlayMgr.isActive) {
+            // 默认开启多语言初始化
+            this._initLocalization();
+        }
     }
 
     /** 初始化全部依赖配置表的运行时数据 */
@@ -247,6 +258,11 @@ class App{
     /** 获取抖音原生排行榜管理器 */
     public get douyinRankMgr(): DouyinRankMgr {
         return this._douyinRankMgr;
+    }
+
+    /** 获取微信直玩入口管理器 */
+    public get directPlayMgr(): DirectPlayMgr {
+        return this._directPlayMgr;
     }
 
     /**

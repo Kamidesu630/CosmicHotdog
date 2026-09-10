@@ -17,6 +17,8 @@ export enum BattlePauseReason {
     GAME_OVER = 'gameOver',
     /** 胜利结算暂停 */
     VICTORY = 'victory',
+    /** 直玩广告交互前暂停 */
+    DIRECT_AD = 'directAd',
     /** 场景切换与重开暂停 */
     FLOW = 'flow',
 }
@@ -68,8 +70,12 @@ export class BattlePauseSystem {
     }
 
     /** 清空全部暂停来源并切到暂停 */
-    public resetToPaused() {
+    public resetToPaused(reason: BattlePauseReason | string = '') {
         this._pauseReasonSet.clear();
+        const safeReason = String(reason).trim();
+        if (safeReason.length > 0) {
+            this._pauseReasonSet.add(safeReason);
+        }
         this._emitPauseState(false);
     }
 

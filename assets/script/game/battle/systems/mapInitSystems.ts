@@ -17,7 +17,7 @@ import { BuildingController, BuildingData, BuildingInitParams } from '../../enti
 import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
-import { BattlePauseSystem } from './battlePauseSystem';
+import { BattlePauseReason, BattlePauseSystem } from './battlePauseSystem';
 import { BattleTimeSystem } from './battleTimeSystem';
 import { BattleFrameScheduler } from './battleFrameScheduler';
 import { EnemyAiScheduler } from './enemyAiScheduler';
@@ -137,7 +137,11 @@ export class MapInitSystems extends BaseWindow {
         if (app.battleSaveSystem.hasPendingResume) {
             await app.battleSaveSystem.restorePendingBattle();
         }
-        app.combatData.battlePauseSystem.resetToRunning();
+        if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
+            app.combatData.battlePauseSystem.resetToPaused(BattlePauseReason.DIRECT_AD);
+        } else {
+            app.combatData.battlePauseSystem.resetToRunning();
+        }
     }
 
     /** 缓存地图复活点世界坐标列表 */

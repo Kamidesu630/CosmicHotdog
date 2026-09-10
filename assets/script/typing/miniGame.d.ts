@@ -9,6 +9,31 @@ declare global {
         fail?: (error: unknown) => void;
     }
 
+    /** 微信小游戏本次进入参数 */
+    interface WXEnterOptions {
+        /** 小游戏进入场景值 */
+        scene: number;
+        /** 小游戏进入查询参数 */
+        query: { [key: string]: string | undefined };
+        /** 群分享信息票据 */
+        shareTicket: string;
+        /** 来源应用信息 */
+        referrerInfo: {
+            /** 来源应用编号 */
+            appId?: string;
+            /** 来源应用附加数据 */
+            extraData?: Record<string, unknown>;
+        };
+    }
+
+    /** 微信直玩广告状态 */
+    interface WXDirectAdStatus {
+        /** 当前是否仍处于直玩广告蒙层阶段 */
+        isInMask: boolean;
+        /** 直玩广告是否异常结束 */
+        isEndByAbnormal: boolean;
+    }
+
     /** 小游戏 SDK 实例 */
     interface MiniGameSdk {
         /** 调用 SDK 提供的功能 */
@@ -84,12 +109,16 @@ declare global {
         hgSdk: MiniGameSdkConstructor;
         /** 触发手机长时间振动 */
         vibrateLong(options: Record<string, never>): void;
+        /** 获取本次进入小游戏的参数 */
+        getEnterOptionsSync(): WXEnterOptions;
+        /** 监听直玩广告状态变化 */
+        onDirectAdStatusChange(listener: (status: WXDirectAdStatus) => void): void;
         /** 发起小游戏分享 */
         shareAppMessage(options: ShareAppMessageOptions): void;
         /** 监听小游戏进入后台 */
         onHide(callback: () => void): void;
         /** 监听小游戏回到前台 */
-        onShow(callback: () => void): void;
+        onShow(callback: (enterOptions: WXEnterOptions) => void): void;
         /** 请求微信隐私授权 */
         requirePrivacyAuthorize(options: {
             success: () => void;

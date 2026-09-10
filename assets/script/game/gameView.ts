@@ -42,6 +42,10 @@ export class GameView extends BaseView {
 
     public async initUI(data?: any) {
         this.addListener();
+        if (app.directPlayMgr.isActive) {
+            await this.startDirectPlayBattle();
+            return;
+        }
         this.reportSavedRankData();
         if (app.userModel.isFirstGameEntry) {
             await this.startFirstGameBattle();
@@ -63,6 +67,28 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
         app.globalObjectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
+    }
+
+    /** 跳过局外界面并直接进入启动参数指定的直玩关卡 */
+    private async startDirectPlayBattle() {
+        app.combatData.mapId = app.directPlayMgr.levelId;
+        app.battleSaveSystem.clearSave();
+        app.directPlayMgr.setPlayableStartHandler(this.startDirectPlayRuntime.bind(this));
+        await this.startNormalGame();
+    }
+
+    /** 玩家穿过直玩广告蒙层后正式启动战斗 */
+    private startDirectPlayRuntime() {
+        /** 当前战斗暂停系统 */
+        const battlePauseSystem = app.combatData.battlePauseSystem;
+        if (battlePauseSystem === null) {
+            return;
+        }
+        if (!battlePauseSystem.hasReason(BattlePauseReason.DIRECT_AD)) {
+            return;
+        }
+        battlePauseSystem.resume(BattlePauseReason.DIRECT_AD);
+        app.audioMgr.playBattleAudio();
     }
 
     /** 为已通关第一关的历史存档补报一次排行榜数据 */
@@ -244,7 +270,9 @@ export class GameView extends BaseView {
             if (shouldShowFirstGameHelp) {
                 app.userModel.completeFirstGameEntry();
             }
-            app.audioMgr.playBattleAudio();
+            if (!app.directPlayMgr.isActive || app.directPlayMgr.hasPlayerEntered) {
+                app.audioMgr.playBattleAudio();
+            }
             if (shouldShowFirstGameHelp) {
                 await this.preloadFirstGameOnboardingWindow();
             }

@@ -16,6 +16,9 @@ export class LocalCacheMgr {
     /** 模块索引键前缀 */
     private _moduleIndexPrefix: string = '__module__';
 
+    /** 当前会话禁止读写的缓存模块 */
+    private _disabledModuleKeySet: Set<string> = new Set();
+
     /** 初始化缓存前缀 */
     public init(storagePrefix: string) {
         /** 安全前缀 */
@@ -26,8 +29,18 @@ export class LocalCacheMgr {
         this._storagePrefix = safeStoragePrefix;
     }
 
+    /** 禁止当前会话读写指定缓存模块，已有持久化数据保持不变 */
+    public disableModule(moduleKey: string) {
+        /** 安全模块键 */
+        const safeModuleKey = this.normalizeKeySegment(moduleKey, 'moduleKey');
+        this._disabledModuleKeySet.add(safeModuleKey);
+    }
+
     /** 判断缓存是否存在 */
     public has(moduleKey: string, cacheKey: string) {
+        if (this._disabledModuleKeySet.has(moduleKey)) {
+            return false;
+        }
         /** 完整缓存键 */
         const fullCacheKey = this.buildStorageKey(moduleKey, cacheKey);
         return sys.localStorage.getItem(fullCacheKey) !== null;
@@ -35,6 +48,9 @@ export class LocalCacheMgr {
 
     /** 读取字符串缓存 */
     public getString(moduleKey: string, cacheKey: string, defaultValue: string = '') {
+        if (this._disabledModuleKeySet.has(moduleKey)) {
+            return defaultValue;
+        }
         /** 完整缓存键 */
         const fullCacheKey = this.buildStorageKey(moduleKey, cacheKey);
         /** 原始结果 */
@@ -47,6 +63,9 @@ export class LocalCacheMgr {
 
     /** 写入字符串缓存 */
     public setString(moduleKey: string, cacheKey: string, value: string) {
+        if (this._disabledModuleKeySet.has(moduleKey)) {
+            return;
+        }
         /** 完整缓存键 */
         const fullCacheKey = this.buildStorageKey(moduleKey, cacheKey);
         sys.localStorage.setItem(fullCacheKey, value);
@@ -121,6 +140,9 @@ export class LocalCacheMgr {
 
     /** 删除指定缓存 */
     public remove(moduleKey: string, cacheKey: string) {
+        if (this._disabledModuleKeySet.has(moduleKey)) {
+            return;
+        }
         /** 完整缓存键 */
         const fullCacheKey = this.buildStorageKey(moduleKey, cacheKey);
         sys.localStorage.removeItem(fullCacheKey);
@@ -129,6 +151,9 @@ export class LocalCacheMgr {
 
     /** 清空指定模块缓存 */
     public clearModule(moduleKey: string) {
+        if (this._disabledModuleKeySet.has(moduleKey)) {
+            return;
+        }
         /** 模块索引键 */
         const moduleIndexKey = this.buildModuleIndexKey(moduleKey);
         /** 模块缓存键列表 */

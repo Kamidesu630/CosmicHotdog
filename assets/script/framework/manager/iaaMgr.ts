@@ -157,6 +157,8 @@ export class IaaMgr {
     private _localCacheMgr: LocalCacheMgr;
     /** 用户数据模型 */
     private _userModel: UserModel;
+    /** 当前会话是否允许 IAA 业务数据交互 */
+    private _isBusinessDataEnabled: boolean;
     /** 当前登录会话 */
     private _session: IaaSession = null;
     /** 进行中的登录请求 */
@@ -178,9 +180,10 @@ export class IaaMgr {
     /** 云存档操作锁，保证完整快照按触发顺序同步 */
     private _cloudSaveLock: Promise<void> = Promise.resolve();
 
-    public constructor(localCacheMgr: LocalCacheMgr, userModel: UserModel) {
+    public constructor(localCacheMgr: LocalCacheMgr, userModel: UserModel, isBusinessDataEnabled: boolean = true) {
         this._localCacheMgr = localCacheMgr;
         this._userModel = userModel;
+        this._isBusinessDataEnabled = isBusinessDataEnabled;
         this._userProfile = this.loadUserProfile();
         this._hasReportedRankData = this._localCacheMgr.getBoolean(
             LocalCacheModule.USER,
@@ -199,6 +202,9 @@ export class IaaMgr {
 
     /** 启动登录后比较本地与云端存档并完成首次迁移 */
     public synchronizeCloudSaveOnStartup() {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         return this.withCloudSaveLock(async () => {
             this._userModel.updateIaaLoginStatistics(Date.now());
             /** 当前登录会话 */
@@ -223,6 +229,9 @@ export class IaaMgr {
 
     /** 手动下载云存档，本地版本较新时保持本地数据 */
     public loadCloudSaveManually() {
+        if (!this._isBusinessDataEnabled) {
+            throw new Error('[IaaMgr] 当前会话禁止读取云存档');
+        }
         return this.withCloudSaveLock(async (): Promise<IaaCloudLoadResult> => {
             /** 当前登录会话 */
             const session = await this.ensureLogin();
@@ -253,6 +262,9 @@ export class IaaMgr {
 
     /** 上报当前完整用户存档，结算与主动放弃时调用 */
     public reportCloudSave() {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         return this.withCloudSaveLock(async () => {
             /** 当前登录会话 */
             const session = await this.ensureLogin();
@@ -284,6 +296,9 @@ export class IaaMgr {
 
     /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
     public async loadTotalRank(): Promise<IaaTotalRankData | null> {
+        if (!this._isBusinessDataEnabled) {
+            return null;
+        }
         const session = await this.ensureLogin();
         if (session === null) {
             return null;
@@ -302,6 +317,9 @@ export class IaaMgr {
 
     /** 上报关卡结束日志 */
     public async reportLevelLog(data: IaaLevelLogData) {
+        if (!this._isBusinessDataEnabled) {
+            return;
+        }
         if (data.isPass) {
             this.markRankDataReported();
         }
@@ -317,6 +335,9 @@ export class IaaMgr {
 
     /** 上报进入关卡日志 */
     public reportEnterLevelLog(levelId: number) {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         return this.reportLog('log_enter_level', {
             level_id: String(levelId),
             ...this.buildUserLifecycleLog(),
@@ -325,6 +346,9 @@ export class IaaMgr {
 
     /** 上报广告按钮点击日志 */
     public reportAdClickLog(levelId: number, aid: string, rate: number) {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         return this.reportLog('log_ad_click', {
             level_id: String(levelId),
             aid,
@@ -335,6 +359,9 @@ export class IaaMgr {
 
     /** 上报激励视频关闭日志 */
     public reportVideoLog(levelId: number, isEnded: boolean) {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         return this.reportLog('log_video', {
             level_id: String(levelId),
             level: levelId,
@@ -349,6 +376,9 @@ export class IaaMgr {
         way: string,
         changeNum: number,
     ) {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         /** 产出或消耗对应的途径字段 */
         const wayLog = changeType === 1 ? { get_way: way } : { use_way: way };
         return this.reportLog('log_item_change', {
@@ -362,6 +392,9 @@ export class IaaMgr {
 
     /** 上报 UI 界面打开日志 */
     public reportPageShowLog(pageId: string) {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         /** 当前广告统计 */
         const statistics = this.getIaaStatistics();
         return this.reportLog('log_page_show', {
@@ -374,6 +407,9 @@ export class IaaMgr {
 
     /** 上报局外技能升阶日志，字段名沿用服务端文档 */
     public reportSkillUpLog(skillName: string, skillLevel: number) {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         return this.reportLog('log_skill_up', {
             still_name: skillName,
             still_level: skillLevel,
@@ -389,6 +425,9 @@ export class IaaMgr {
         levelAd: number,
         heroName: string,
     ) {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         /** 当前广告统计 */
         const statistics = this.getIaaStatistics();
         /** 胜利时按文档要求不传进度 */
@@ -406,6 +445,9 @@ export class IaaMgr {
 
     /** 记录完整观看广告并立即同步云存档 */
     public recordRewardedAd() {
+        if (!this._isBusinessDataEnabled) {
+            return Promise.resolve();
+        }
         this._userModel.recordIaaRewardedAd(Date.now());
         return this.reportCloudSave();
     }
@@ -444,6 +486,9 @@ export class IaaMgr {
 
     /** 将日志加入发送队列 */
     private async reportLog(name: string, log: Record<string, unknown>) {
+        if (!this._isBusinessDataEnabled) {
+            return;
+        }
         const session = await this.ensureLogin();
         if (session === null) {
             return;
@@ -459,6 +504,9 @@ export class IaaMgr {
 
     /** 为历史存档补报一次排行榜通关数据 */
     public async reportSavedRankData(heroId: number, level: number) {
+        if (!this._isBusinessDataEnabled) {
+            return;
+        }
         if (this._hasReportedRankData) {
             return;
         }
@@ -481,6 +529,9 @@ export class IaaMgr {
 
     /** 在微信用户手势中请求公开资料授权 */
     public async authorizeWechatProfile(): Promise<IaaUserProfile | null> {
+        if (!this._isBusinessDataEnabled) {
+            return null;
+        }
         if (typeof wx === 'undefined') {
             return null;
         }
@@ -510,6 +561,9 @@ export class IaaMgr {
 
     /** 未授权微信资料时上报当前展示角色头像 */
     public async reportCurrentHeroProfile(heroId: number) {
+        if (!this._isBusinessDataEnabled) {
+            return;
+        }
         if (this._userProfile !== null) {
             return;
         }
@@ -859,6 +913,9 @@ export class IaaMgr {
 
     /** 确保已取得有效登录会话 */
     private async ensureLogin(): Promise<IaaSession | null> {
+        if (!this._isBusinessDataEnabled) {
+            return null;
+        }
         if (this._session !== null) {
             return this._session;
         }
@@ -964,6 +1021,9 @@ export class IaaMgr {
 
     /** 确保日志 WebSocket 已连接 */
     private ensureLogWebSocket(session: IaaSession) {
+        if (!this._isBusinessDataEnabled) {
+            throw new Error('[IaaMgr] 当前会话禁止连接 IAA 日志服务');
+        }
         if (this._logWebSocket !== null) {
             const readyState = this._logWebSocket.readyState;
             if (readyState === WebSocket.OPEN || readyState === WebSocket.CONNECTING) {
@@ -1053,6 +1113,9 @@ export class IaaMgr {
 
     /** 发送 IAA 标准 POST 请求 */
     private post<T>(path: string, data: Record<string, unknown>): Promise<IaaResponse<T>> {
+        if (!this._isBusinessDataEnabled) {
+            throw new Error(`[IaaMgr] 当前会话禁止请求 IAA 业务接口: path=${path}`);
+        }
         return new Promise((resolve, reject) => {
             const request = new XMLHttpRequest();
             request.open('POST', `${IAA_API_DOMAIN}${path}`, true);
