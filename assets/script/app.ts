@@ -158,6 +158,9 @@ class App{
         this._globalObjectPoolManager = new ObjectPoolManager();
         this._sdkMgr = new SdkMgr();
         this._sdkMgr.init();
+        if (this._directPlayMgr.isActive) {
+            this._sdkMgr.enableGmNoAdMode();
+        }
         this._iaaMgr = new IaaMgr(this._localCacheMgr, this._userModel, !this._directPlayMgr.isActive);
         this._douyinRankMgr = new DouyinRankMgr();
 
