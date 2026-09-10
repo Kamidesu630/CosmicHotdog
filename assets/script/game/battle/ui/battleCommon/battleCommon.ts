@@ -207,6 +207,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.refreshAutoAttackText, this);
         app.notification.on(AppEventType.MSG_UPDATE_SKILL_LAYOUT, this.refreshSkillLayout, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
+        this.views['stopBtn'].active = !app.directPlayMgr.isActive;
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
         this.bindClickEvent(this.views['autoAttack_2'], this.toggleAutoAttack, true);

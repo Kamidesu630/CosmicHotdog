@@ -169,6 +169,7 @@ export class OverWindow extends BaseWindow {
         const isHeroDead = gameOverReason === GameOverReason.HERO_DEAD;
         const isTimeOut = gameOverReason === GameOverReason.TIME_OUT;
         this.views['title2'].getComponent(Label).string = isHeroDead ? '是否复活？' : '时间耗尽';
+        this.views['btn_1'].active = !app.directPlayMgr.isActive || !isHeroDead;
         this.views['btn_2'].active = canRevive && isHeroDead;
         this.views['btn_3'].active = canRevive && isTimeOut;
         /** 是否显示无广告免费文本 */

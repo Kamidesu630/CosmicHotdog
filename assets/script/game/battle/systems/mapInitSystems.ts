@@ -25,6 +25,9 @@ import { DamageNumberSystem } from './damageNumberSystem';
 import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
+
+/** 直玩模式角色出生点在排序后复活点列表中的下标，对应 pos_2 */
+const DIRECT_PLAY_INITIAL_RESPAWN_INDEX = 1;
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -419,8 +422,10 @@ export class MapInitSystems extends BaseWindow {
 
         this.views['entityRoot'].addChild(player);
 
+        /** 初始出生点下标 */
+        const initialRespawnIndex = app.directPlayMgr.isActive ? DIRECT_PLAY_INITIAL_RESPAWN_INDEX : 0;
         /** 初始出生点世界坐标 */
-        const initialRespawnWorldPosition = app.combatData.respawnWorldPositionList[0];
+        const initialRespawnWorldPosition = app.combatData.respawnWorldPositionList[initialRespawnIndex];
         /** 初始出生点本地坐标 */
         const initialRespawnLocalPosition = new Vec3();
         this.views['entityRoot'].inverseTransformPoint(initialRespawnLocalPosition, initialRespawnWorldPosition);

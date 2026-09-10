@@ -13,6 +13,12 @@ export class HeroDataSystem {
     /**英雄运行时配置*/
     private _heroRuntimeData: HeroRuntimeData;
 
+    /** 直玩模式全量属性词条编号缓存 */
+    private _directPlayEntryIdList: number[] = null;
+
+    /** 直玩模式全量基础武器词条编号缓存 */
+    private _directPlayWeaponEntryIdList: number[] = null;
+
     constructor(userModel: UserModel, heroRuntimeData: HeroRuntimeData) {
         this._userModel = userModel;
         this._heroRuntimeData = heroRuntimeData;
@@ -226,6 +232,16 @@ export class HeroDataSystem {
 
     /** 获取当前可用属性词条池编号列表 */
     public getAvailableEntryIdList() {
+        if (app.directPlayMgr.isActive) {
+            if (this._directPlayEntryIdList === null) {
+                this._directPlayEntryIdList = [];
+                const entryRuntimeList = app.entryRuntimeData.entryRuntimeList;
+                for (let i = 0; i < entryRuntimeList.length; i++) {
+                    this._directPlayEntryIdList.push(entryRuntimeList[i].entryId);
+                }
+            }
+            return this._directPlayEntryIdList;
+        }
         return this.buildMergedEntryIdList(
             this.getDefaultAvailableEntryIdList(),
             this._userModel.unlockedExtraEntryIdList,
@@ -249,6 +265,21 @@ export class HeroDataSystem {
 
     /** 获取当前可用武器词条池编号列表 */
     public getAvailableWeaponEntryIdList() {
+        if (app.directPlayMgr.isActive) {
+            if (this._directPlayWeaponEntryIdList === null) {
+                this._directPlayWeaponEntryIdList = [];
+                const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
+                for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
+                    /** 当前武器词条运行时数据 */
+                    const weaponEntryRuntime = weaponEntryRuntimeList[i];
+                    if (weaponEntryRuntime.isAdvance) {
+                        continue;
+                    }
+                    this._directPlayWeaponEntryIdList.push(weaponEntryRuntime.entryId);
+                }
+            }
+            return this._directPlayWeaponEntryIdList;
+        }
         return this.buildMergedEntryIdList(
             this.getDefaultAvailableWeaponEntryIdList(),
             this._userModel.unlockedExtraWeaponEntryIdList,
