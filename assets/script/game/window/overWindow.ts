@@ -104,13 +104,20 @@ export class OverWindow extends BaseWindow {
     }
 
     /** 点击返回主页 */
-    public onClickHome() {
+    public async onClickHome() {
         if (this._isActionProcessing) {
             return;
         }
 
         this._isActionProcessing = true;
         this.setActionButtonInteractable(false);
+        if (app.directPlayMgr.isActive) {
+            app.uiMgr.showLoadingGameWindow();
+            await app.exitDirectPlayMode();
+            this.closeSelf();
+            app.notification.emit(AppEventType.GAME_INIT_GAME);
+            return;
+        }
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_CONFIRM_FAILURE_EVENT);
         app.notification.emit(AppEventType.GAME_INIT_GAME);
@@ -169,7 +176,7 @@ export class OverWindow extends BaseWindow {
         const isHeroDead = gameOverReason === GameOverReason.HERO_DEAD;
         const isTimeOut = gameOverReason === GameOverReason.TIME_OUT;
         this.views['title2'].getComponent(Label).string = isHeroDead ? '是否复活？' : '时间耗尽';
-        this.views['btn_1'].active = !app.directPlayMgr.isActive || !isHeroDead;
+        this.views['btn_1'].active = true;
         this.views['btn_2'].active = canRevive && isHeroDead;
         this.views['btn_3'].active = canRevive && isTimeOut;
         /** 是否显示无广告免费文本 */
