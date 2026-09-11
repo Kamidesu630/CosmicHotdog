@@ -483,6 +483,9 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
 
     /** 判断自动释放循环是否有效 */
     private isAutoCastLoopActive(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        if (!skillSource.isAutoCastAllowed()) {
+            return false;
+        }
         return this._autoCastLoopVersion === loopVersion && this._isAutoCasting && skillSource.casterNode.isValid && this.node.isValid;
     }
 }

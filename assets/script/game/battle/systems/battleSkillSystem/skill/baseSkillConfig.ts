@@ -78,6 +78,8 @@ export interface BattleSkillSourceRuntime {
     syncAutoCooldownState(cooldownTotal: number, cooldownRemaining: number): void;
     /** 标记自动技能冷却结束 */
     markAutoCooldownReady(): void;
+    /** 当前技能来源是否允许继续自动施法 */
+    isAutoCastAllowed(): boolean;
 }
 
 /** 技能施法几何结果 */

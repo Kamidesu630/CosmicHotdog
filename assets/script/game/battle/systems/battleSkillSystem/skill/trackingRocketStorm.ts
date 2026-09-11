@@ -499,6 +499,9 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     /** 判断无限波次是否仍然有效 */
     private isAutoCastLoopActive(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        if (!skillSource.isAutoCastAllowed()) {
+            return false;
+        }
         return this._autoCastLoopVersion === loopVersion
             && this._isAutoCasting
             && skillSource.casterNode.isValid

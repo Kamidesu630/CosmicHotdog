@@ -3,6 +3,7 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { clampWorldPositionInsidePolygon } from './bossArenaUtils';
 const { ccclass } = _decorator;
 
 /** 生命回复掉落物地面循环动画名称 */
@@ -13,6 +14,9 @@ const HEAL_IN_ANIMATION_NAME = 'healInAnim';
 
 /** 生命回复掉落物拾取动画名称 */
 const HEAL_PICKUP_ANIMATION_NAME = 'healPickupAnim';
+
+/** Boss 掉落金色光柱特效对象池键名 */
+const BOSS_DROP_GOLD_LINE_POOL_KEY = 'bossDropGoldLine';
 
 /** 获取物品对应的掉落对象池键名 */
 export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
@@ -82,6 +86,12 @@ export class DropItem extends BaseWindow {
     /** 当前掉落物视觉是否因离屏裁剪而隐藏 */
     private _isVisualCulled: boolean = false;
 
+    /** Boss 掉落金色光柱特效节点 */
+    private _bossDropGoldLineNode: Node = null;
+
+    /** Boss 掉落金色光柱加载版本 */
+    private _bossDropGoldLineLoadVersion: number = 0;
+
     /** 生命回复拾取动画结束回调 */
     private _healPickupFinishedCallback: (() => void) | null = null;
 
@@ -102,6 +112,9 @@ export class DropItem extends BaseWindow {
 
     /** 过冲本地坐标缓存 */
     private _overshootLocalPosition: Vec3 = new Vec3();
+
+    /** Boss 散落路径点世界坐标缓存 */
+    private _bossScatterPathWorldPosition: Vec3 = new Vec3();
 
     /** 随机缩放缓存 */
     private _randomScale: Vec3 = new Vec3();
@@ -135,6 +148,7 @@ export class DropItem extends BaseWindow {
 
     constructor() {
         super();
+        this.views['goldLine'] = null;
     }
 
     public initUI(data?: any) {
@@ -145,6 +159,7 @@ export class DropItem extends BaseWindow {
         const initData = data as DropItemInitData;
         this.resetRuntimeState();
         this.initDropData(initData);
+        this.refreshBossDropGoldLine();
         this.playSpawnAnimation(initData.spawnDelaySec);
     }
 
@@ -214,6 +229,7 @@ export class DropItem extends BaseWindow {
 
     /** 回收到对象池 */
     public recycleSelf() {
+        this.recycleBossDropGoldLine();
         app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
         app.objectPoolManager.recycle(this._poolKey, this.node);
     }
@@ -295,6 +311,10 @@ export class DropItem extends BaseWindow {
             this._targetLocalPosition.y + 6 + Math.random() * 6,
             this._targetLocalPosition.z,
         );
+        if (this._isBossDrop) {
+            this.clampBossScatterLocalPosition(this._apexLocalPosition);
+            this.clampBossScatterLocalPosition(this._overshootLocalPosition);
+        }
         this._randomScale.set(randomScaleValue, randomScaleValue, 1);
 
         tween(this.node)
@@ -318,6 +338,19 @@ export class DropItem extends BaseWindow {
             .start();
     }
 
+    /** 将 Boss 掉落散布路径点限制在活动区域内 */
+    private clampBossScatterLocalPosition(localPosition: Vec3) {
+        /** 掉落物所在世界根节点 */
+        const parentNode = this.node.parent;
+        Vec3.transformMat4(this._bossScatterPathWorldPosition, localPosition, parentNode.worldMatrix);
+        clampWorldPositionInsidePolygon(
+            this._bossScatterPathWorldPosition,
+            app.combatData.bossArenaWorldPointList,
+            this._bossScatterPathWorldPosition,
+        );
+        parentNode.inverseTransformPoint(localPosition, this._bossScatterPathWorldPosition);
+    }
+
     /** 在落点注册掉落物 */
     private registerDropAtTargetPosition() {
         app.combatData.dropRegistrySystem.registerDrop(
@@ -329,9 +362,53 @@ export class DropItem extends BaseWindow {
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
+    /** 按掉落来源刷新 Boss 金色光柱特效 */
+    private refreshBossDropGoldLine() {
+        this.views['goldLine'].active = this._isBossDrop;
+        if (!this._isBossDrop) {
+            return;
+        }
+        this.spawnBossDropGoldLine();
+    }
+
+    /** 创建并播放 Boss 掉落金色光柱特效 */
+    private async spawnBossDropGoldLine() {
+        /** 本次金色光柱创建版本 */
+        const loadVersion = ++this._bossDropGoldLineLoadVersion;
+        /** Boss 掉落金色光柱特效节点 */
+        const goldLineNode = await app.objectPoolManager.spawnAndInit(
+            BOSS_DROP_GOLD_LINE_POOL_KEY,
+            undefined,
+            this.views['goldLine'],
+        );
+        if (loadVersion !== this._bossDropGoldLineLoadVersion) {
+            app.objectPoolManager.recycle(BOSS_DROP_GOLD_LINE_POOL_KEY, goldLineNode);
+            return;
+        }
+        goldLineNode.active = true;
+        goldLineNode.setPosition(0, 0, 0);
+        goldLineNode.getComponent(Animation).play();
+        this._bossDropGoldLineNode = goldLineNode;
+    }
+
+    /** 回收 Boss 掉落金色光柱特效 */
+    private recycleBossDropGoldLine() {
+        this._bossDropGoldLineLoadVersion += 1;
+        if (!this._isBossDrop && this._bossDropGoldLineNode === null) {
+            return;
+        }
+        this.views['goldLine'].active = false;
+        if (this._bossDropGoldLineNode === null) {
+            return;
+        }
+        app.objectPoolManager.recycle(BOSS_DROP_GOLD_LINE_POOL_KEY, this._bossDropGoldLineNode);
+        this._bossDropGoldLineNode = null;
+    }
+
     /** 重置运行时状态 */
     private resetRuntimeState() {
         Tween.stopAllByTarget(this.node);
+        this.recycleBossDropGoldLine();
         this._dropId = 0;
         this._itemId = 0;
         this._isBossDrop = false;

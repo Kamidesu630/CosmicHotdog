@@ -29,7 +29,7 @@ const ENEMY_OBSTACLE_COLLISION_RADIUS = 0;
 const BOSS_DEATH_SETTLEMENT_DELAY = 10;
 
 /** Boss 死亡后触发全场掉落拾取时的剩余时间 */
-const BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME = 2;
+const BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME = 1;
 
 /** 激活中的单种怪物生成状态 */
 interface ActiveSpawnEnemyState {

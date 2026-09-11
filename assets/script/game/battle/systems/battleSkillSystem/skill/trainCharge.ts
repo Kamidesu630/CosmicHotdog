@@ -621,6 +621,9 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 判断自动循环是否仍然有效 */
     private isAutoCastLoopActive(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        if (!skillSource.isAutoCastAllowed()) {
+            return false;
+        }
         if (this._autoCastLoopVersion !== loopVersion) {
             return false;
         }

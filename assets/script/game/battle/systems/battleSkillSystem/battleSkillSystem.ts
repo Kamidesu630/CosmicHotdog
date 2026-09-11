@@ -121,6 +121,8 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 当前是否暂停 */
     private _isPaused: boolean = false;
+    /** Boss 死亡后是否禁止玩家自动施法 */
+    private _isHeroAutoCastStopped: boolean = false;
     /** 是否已注册到战斗分帧调度器 */
     private _isFrameTaskRegistered: boolean = false;
     /** 注册时绑定的战斗分帧调度器 */
@@ -153,8 +155,10 @@ export class BattleSkillSystem extends BaseWindow {
     public initUI() {
         super.initUI();
         this._isPaused = !app.commonModel.gameStatus;
+        this._isHeroAutoCastStopped = false;
         app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
+        app.notification.on(AppEventType.BOSS_DEAD_EVENT, this.onBossDead, this);
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SKILL_LOGIC, this);
         this._isFrameTaskRegistered = true;
@@ -476,6 +480,11 @@ export class BattleSkillSystem extends BaseWindow {
         this._isPaused = false;
     }
 
+    /** Boss 死亡后停止玩家后续自动施法 */
+    private onBossDead() {
+        this._isHeroAutoCastStopped = true;
+    }
+
     /** 统一预热战斗技能指示器对象池 */
     private async preloadBattleIndicatorPools() {
         await Promise.all([
@@ -615,6 +624,9 @@ export class BattleSkillSystem extends BaseWindow {
         skillSource.markAutoCooldownReady = () => {
             this.markAutoSkillCooldownReady(record.sourceKey);
         };
+        skillSource.isAutoCastAllowed = () => {
+            return !this._isHeroAutoCastStopped || record.casterNode !== app.combatData.heroData.node;
+        };
         return skillSource;
     }
 
@@ -640,6 +652,9 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 尝试自动释放冷却完成的主动技能 */
     private tryAutoCastManualSkill(record: BattleSkillRecord) {
+        if (this._isHeroAutoCastStopped && record.casterNode === app.combatData.heroData.node) {
+            return;
+        }
         if (!record.isManualAutoCastEnabled) {
             return;
         }
