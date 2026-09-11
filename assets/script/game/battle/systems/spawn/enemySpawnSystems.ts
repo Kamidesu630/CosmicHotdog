@@ -4,7 +4,7 @@ import { EnemySpawnData, SpawnEnemyRuntime, SpawnStageRuntime, SpawnWaveRuntime 
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
-import type { UnitInitData } from '../../../entity/unit/unitController';
+import { UnitController, type UnitInitData } from '../../../entity/unit/unitController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
@@ -24,6 +24,15 @@ const GM_TARGET_RANGE_SPAWN_MAX_RADIUS = 120;
 
 /** 怪物建筑与地图阻塞判定半径，始终按怪物中心点通行 */
 const ENEMY_OBSTACLE_COLLISION_RADIUS = 0;
+
+/** Boss 死亡后进入胜利结算前的掉落拾取时间 */
+const BOSS_DEATH_SETTLEMENT_DELAY = 3;
+
+/** Boss 死亡等待期间的拾取范围百分比加成 */
+const BOSS_DEATH_PICKUP_RADIUS_PERCENT = 999;
+
+/** Boss 死亡等待期间的主动拾取检测间隔 */
+const BOSS_DEATH_PICKUP_CHECK_INTERVAL = 0.1;
 
 /** 激活中的单种怪物生成状态 */
 interface ActiveSpawnEnemyState {
@@ -81,6 +90,15 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 是否已经触发过胜利事件 */
     private _hasTriggeredVictory: boolean = false;
+
+    /** Boss 死亡结算延迟剩余时间 */
+    private _bossDeathSettlementRemainingTime: number = 0;
+
+    /** Boss 死亡拾取范围加成是否生效 */
+    private _isBossDeathPickupBonusActive: boolean = false;
+
+    /** Boss 死亡后的主动拾取检测累计时间 */
+    private _bossDeathPickupCheckElapsed: number = 0;
 
     /** 当前是否被 Boss 波次阻塞 */
     private _isBossWaveBlocked: boolean = false;
@@ -173,6 +191,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
         app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this._onGameStart, this);
+        app.notification.on(AppEventType.ENEMY_DEAD_EVENT, this._onEnemyDead, this);
         this._isPauseListenerRegistered = true;
     }
 
@@ -184,6 +203,18 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 游戏恢复 */
     private _onGameStart() {
         this._isPaused = false;
+    }
+
+    /** Boss 死亡后开启结算延迟并扩大角色拾取范围 */
+    private _onEnemyDead(enemyNode: Node) {
+        const unitController = enemyNode.getComponent(UnitController);
+        if (unitController.unitType !== 'boss' || this._isBossDeathPickupBonusActive) {
+            return;
+        }
+        this._bossDeathSettlementRemainingTime = BOSS_DEATH_SETTLEMENT_DELAY;
+        this._bossDeathPickupCheckElapsed = BOSS_DEATH_PICKUP_CHECK_INTERVAL;
+        this._isBossDeathPickupBonusActive = true;
+        app.combatData.heroData.stats.addPickupRadiusPercent(BOSS_DEATH_PICKUP_RADIUS_PERCENT);
     }
 
     /** 初始化生成系统 */
@@ -280,6 +311,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置关卡波次状态 */
     private resetWaveState() {
+        this.clearBossDeathPickupBonus();
         this.elapsedBattleTime = 0;
         this.nextWaveIndex = 0;
         this.nextClearPrevWaveIndex = -1;
@@ -303,6 +335,7 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
 
+        this.updateBossDeathSettlementDelay(deltaTime);
         this.checkVictoryCondition();
         this.updateEnemyCountLog(deltaTime);
         this.updateBossWaveBlockState();
@@ -496,11 +529,43 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._isBossWaveBlocked) {
             return;
         }
+        if (this._isBossDeathPickupBonusActive) {
+            return;
+        }
         if (!this.isDefaultVictoryConditionReached()) {
             return;
         }
         this._hasTriggeredVictory = true;
         app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+    }
+
+    /** 更新 Boss 死亡后的掉落拾取时间 */
+    private updateBossDeathSettlementDelay(deltaTime: number) {
+        if (!this._isBossDeathPickupBonusActive) {
+            return;
+        }
+        this._bossDeathSettlementRemainingTime -= deltaTime;
+        this._bossDeathPickupCheckElapsed += deltaTime;
+        if (this._bossDeathPickupCheckElapsed >= BOSS_DEATH_PICKUP_CHECK_INTERVAL) {
+            this._bossDeathPickupCheckElapsed -= BOSS_DEATH_PICKUP_CHECK_INTERVAL;
+            app.combatData.dropRegistrySystem.tryPickupNearbyByHero();
+        }
+        if (this._bossDeathSettlementRemainingTime > 0) {
+            return;
+        }
+        app.combatData.dropRegistrySystem.tryPickupNearbyByHero();
+        this.clearBossDeathPickupBonus();
+    }
+
+    /** 移除 Boss 死亡等待期间的临时拾取范围加成 */
+    private clearBossDeathPickupBonus() {
+        if (!this._isBossDeathPickupBonusActive) {
+            return;
+        }
+        app.combatData.heroData.stats.addPickupRadiusPercent(-BOSS_DEATH_PICKUP_RADIUS_PERCENT);
+        this._bossDeathSettlementRemainingTime = 0;
+        this._bossDeathPickupCheckElapsed = 0;
+        this._isBossDeathPickupBonusActive = false;
     }
 
     /** 默认胜利条件：最后一波已刷完且场上已无敌人 */
