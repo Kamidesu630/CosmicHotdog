@@ -23,6 +23,10 @@ interface DirectPlayGameRulesRow {
 interface DirectPlayMapRow {
     /** 怪物波次配置表名称 */
     spawnWave: string;
+    /** 通关额外奖励物品编号列表 */
+    reward?: number[];
+    /** 通关额外奖励物品数量列表 */
+    rewardNum?: number[];
     /** 地图配置扩展字段 */
     [fieldName: string]: unknown;
 }
@@ -114,6 +118,8 @@ export class DirectPlayMgr {
         const directPlayMapData: DirectPlayMapRow = {
             ...sourceMapData,
             spawnWave: DIRECT_PLAY_SPAWN_WAVE_TABLE_NAME,
+            reward: [],
+            rewardNum: [],
         };
         Object.defineProperty(mapDataTable, String(DIRECT_PLAY_SPECIAL_LEVEL_ID), {
             value: directPlayMapData,

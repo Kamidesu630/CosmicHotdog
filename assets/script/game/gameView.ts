@@ -85,9 +85,10 @@ export class GameView extends BaseView {
         /** 当前战斗公共界面 */
         const battleCommon = app.combatData.commonBattleHUD;
         battleCommon.openAdvanceWeaponThreeWindow('直玩进化武器奖励', true);
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 1; i++) {
             battleCommon.openWeaponThreeWindow(true);
         }
+
         battlePauseSystem.resume(BattlePauseReason.DIRECT_AD);
         app.audioMgr.playBattleAudio();
     }

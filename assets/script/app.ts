@@ -30,6 +30,9 @@ import { IaaMgr } from './framework/manager/iaaMgr';
 import { DouyinRankMgr } from './framework/manager/douyinRankMgr';
 import { DirectPlayMgr } from './framework/manager/directPlayMgr';
 
+/** 退出直玩后恢复的正常模式默认关卡编号 */
+const NORMAL_MODE_DEFAULT_MAP_ID = 1;
+
 /** 运行时配置初始化进度回调 */
 export type RuntimeDataLoadProgressHandler = (description: string) => void;
 
@@ -221,6 +224,8 @@ class App{
     /** 退出直玩并恢复正常游戏所需的数据能力 */
     public async exitDirectPlayMode() {
         this._directPlayMgr.exit(this._dataConfig);
+        /** 清除直玩关卡选择状态，避免正常界面继续读取直玩临时关卡 */
+        this._combatData.mapId = NORMAL_MODE_DEFAULT_MAP_ID;
         this._localCacheMgr.enableModule(LocalCacheModule.USER);
         this._localCacheMgr.enableModule(LocalCacheModule.BATTLE);
         this._battleSaveSystem.enable();
