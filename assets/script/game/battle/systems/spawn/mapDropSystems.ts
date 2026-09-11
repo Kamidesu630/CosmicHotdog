@@ -630,6 +630,7 @@ export class MapDropSystems extends BaseWindow {
             experienceMultiplier: 1,
             autoRecycleDelaySec: spawnRuntime.poolDuration,
             countsTowardGlobalActiveLimit: itemRuntime.itemType !== 'heal',
+            isBossDrop: false,
         };
         await app.objectPoolManager.spawnAndInit(
             getDropItemPoolKey(itemRuntime),

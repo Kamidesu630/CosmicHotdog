@@ -40,6 +40,8 @@ export interface DropItemInitData {
     autoRecycleDelaySec: number;
     /** 是否计入全局活跃掉落物上限 */
     countsTowardGlobalActiveLimit?: boolean;
+    /** 是否由 Boss 死亡生成 */
+    isBossDrop: boolean;
 }
 
 @ccclass('DropItem')
@@ -61,6 +63,9 @@ export class DropItem extends BaseWindow {
 
     /** 是否计入全局活跃掉落物上限 */
     private _countsTowardGlobalActiveLimit: boolean = true;
+
+    /** 是否由 Boss 死亡生成 */
+    private _isBossDrop: boolean = false;
 
     /** 对象池键名 */
     private _poolKey: string = 'dropItem';
@@ -163,6 +168,11 @@ export class DropItem extends BaseWindow {
         return this._countsTowardGlobalActiveLimit;
     }
 
+    /** 是否由 Boss 死亡生成 */
+    public get isBossDrop() {
+        return this._isBossDrop;
+    }
+
     /** 是否为特殊生命回复掉落物 */
     public get isSpecialHealDrop() {
         return this._isSpecialHealDrop;
@@ -218,6 +228,7 @@ export class DropItem extends BaseWindow {
             throw new Error(`[DropItem] 经验拾取倍率非法: itemId=${this._itemId}, multiplier=${initData.experienceMultiplier}`);
         }
         this._experienceMultiplier = initData.experienceMultiplier;
+        this._isBossDrop = initData.isBossDrop;
         if (!Number.isFinite(initData.autoRecycleDelaySec) || initData.autoRecycleDelaySec < 0) {
             throw new Error(`[DropItem] 自动回收时长非法: itemId=${this._itemId}, delay=${initData.autoRecycleDelaySec}`);
         }
@@ -323,6 +334,7 @@ export class DropItem extends BaseWindow {
         Tween.stopAllByTarget(this.node);
         this._dropId = 0;
         this._itemId = 0;
+        this._isBossDrop = false;
         this._count = 0;
         this._experienceMultiplier = 1;
         this._autoRecycleDelaySec = 10;

@@ -328,6 +328,11 @@ export class BattleCommon extends BaseWindow {
         this._battleWaveText.string = `第${wave}/${this._totalBattleWaveCount}波`;
     }
 
+    /** 显示 Boss 掉落拾取倒计时 */
+    public showBossDropPickupCountdown(remainingSecond: number) {
+        this._battleWaveText.string = `拾取掉落物：${remainingSecond}`;
+    }
+
     protected update(dt: number) {
         this._timerPanel.tick();
         this._goldPanel.tick(dt);

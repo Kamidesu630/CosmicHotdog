@@ -225,7 +225,11 @@ export class UnitStats extends BattleAttributeStats {
         app.combatData.battleEffectSystem.clearEffectsByUnitNode(this.node);
         app.notification.emit(AppEventType.ENEMY_DEAD_EVENT, this.node, this._lastDamageCasterNode);
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
-        this.spawnDeathDrops();
+        /** 本次死亡生成的掉落节点数量 */
+        const deathDropCount = this.spawnDeathDrops();
+        if (this.isBossUnit()) {
+            app.notification.emit(AppEventType.BOSS_DEAD_EVENT, deathDropCount);
+        }
         this.unitController.die();
     }
 
@@ -308,20 +312,20 @@ export class UnitStats extends BattleAttributeStats {
     }
 
     /** 生成死亡掉落 */
-    private async spawnDeathDrops() {
+    private spawnDeathDrops() {
         /** 当前单位掉落池编号 */
         const dropPoolId = Number(this.unitController.unitData.dropPoolId);
         if (!Number.isFinite(dropPoolId)) {
             throw new Error(`[UnitStats] 单位掉落池编号非法: unit=${this.unitController.unitData.name}, dropPoolId=${this.unitController.unitData.dropPoolId}`);
         }
         if (dropPoolId <= 0) {
-            return;
+            return 0;
         }
 
         /** 掉落结果列表 */
         const dropResultList = this.buildDropResultList(dropPoolId);
         if (dropResultList.length <= 0) {
-            return;
+            return 0;
         }
         /** 当前单位经验掉落倍率 */
         const unitExperienceDropMultiplier = this.readExperienceDropMultiplier();
@@ -348,6 +352,7 @@ export class UnitStats extends BattleAttributeStats {
                 spawnDelaySec: i * 0.03,
                 experienceMultiplier: finalExperienceDropMultiplier,
                 autoRecycleDelaySec: 10,
+                isBossDrop: this.isBossUnit(),
             };
             /** 当前掉落物运行时数据 */
             const itemRuntime = app.itemRuntimeData.getItemRuntime(initData.itemId);
@@ -360,6 +365,7 @@ export class UnitStats extends BattleAttributeStats {
                 )
             );
         }
+        return dropResultList.length;
     }
 
     /** 读取当前单位经验掉落倍率 */

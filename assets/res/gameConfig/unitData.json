@@ -411,7 +411,7 @@
     "chaseRange": 500,
     "health": 100000,
     "size": 15,
-    "dropPoolId": 101,
+    "dropPoolId": 105,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": false,

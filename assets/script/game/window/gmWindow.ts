@@ -325,6 +325,7 @@ export class GmWindow extends BaseWindow {
                 spawnDelaySec: i * 0.03,
                 experienceMultiplier: 1,
                 autoRecycleDelaySec: 10,
+                isBossDrop: false,
             };
             /** 当前掉落物运行时数据 */
             const itemRuntime = app.itemRuntimeData.getItemRuntime(initData.itemId);

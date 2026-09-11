@@ -133,6 +133,7 @@ export class ColorAffixController extends BaseWindow {
             spawnDelaySec: 0,
             experienceMultiplier: 1,
             autoRecycleDelaySec: 10,
+            isBossDrop: false,
         };
         app.objectPoolManager.spawnAndInit(
             getDropItemPoolKey(itemRuntime),

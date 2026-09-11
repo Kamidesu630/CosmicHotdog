@@ -40,6 +40,8 @@ export interface DropRuntime {
     worldPosition: Vec3;
     /** 是否正在被拾取 */
     isPicking: boolean;
+    /** 是否由 Boss 死亡生成 */
+    isBossDrop: boolean;
     /** 已存在时间 */
     elapsedLifetime: number;
 }
@@ -72,6 +74,15 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 拾取范围内掉落物候选缓存 */
     private _pickupCandidateDropList: DropRuntime[] = [];
+
+    /** 当前正在播放完成流程的掉落物数量 */
+    private _activePickupCount: number = 0;
+
+    /** 是否正在执行全场掉落收取 */
+    private _isPickingAllDrops: boolean = false;
+
+    /** 全场掉落收取完成回调 */
+    private _pickupAllFinishedCallback: (() => void) | null = null;
 
     /** HUD 代理拾取起点本地坐标缓存 */
     private _hudPickupStartLocalPosition: Vec3 = new Vec3();
@@ -178,6 +189,7 @@ export class DropRegistrySystem extends BaseWindow {
             dropItem: dropItem,
             worldPosition: worldPosition,
             isPicking: false,
+            isBossDrop: dropItem.isBossDrop,
             elapsedLifetime: 0,
         };
 
@@ -196,8 +208,12 @@ export class DropRegistrySystem extends BaseWindow {
             this._autoRecycleDropSet.add(runtime);
         }
         dropItem.bindDropId(dropId);
-        this.recycleExcessDrops();
-        this.tryPickupNearbyByHero();
+        if (this._isPickingAllDrops) {
+            this.pickupDrop(runtime, app.combatData.heroData.node);
+        } else {
+            this.recycleExcessDrops();
+            this.tryPickupNearbyByHero();
+        }
         return runtime;
     }
 
@@ -297,6 +313,20 @@ export class DropRegistrySystem extends BaseWindow {
         }
     }
 
+    /** 触发场上全部掉落物拾取，并在全部效果完成后回调 */
+    public pickupAllDropsByHero(finishedCallback: () => void) {
+        this._isPickingAllDrops = true;
+        this._pickupAllFinishedCallback = finishedCallback;
+        /** 本次全场收取开始时的掉落物列表 */
+        const dropRuntimeList = Array.from(this._dropMap.values());
+        /** 当前玩家节点 */
+        const heroNode = app.combatData.heroData.node;
+        for (let i = 0; i < dropRuntimeList.length; i++) {
+            this.pickupDrop(dropRuntimeList[i], heroNode);
+        }
+        this.tryFinishPickupAllDrops();
+    }
+
     /** 清空整局掉落缓存 */
     public clearAllDrops(shouldClearSpatialHash: boolean = true) {
         this._dropMap.clear();
@@ -308,6 +338,9 @@ export class DropRegistrySystem extends BaseWindow {
         this._autoRecycleDropSet.clear();
         this._pickupCandidateDropList.length = 0;
         this._expiredDropList.length = 0;
+        this._activePickupCount = 0;
+        this._isPickingAllDrops = false;
+        this._pickupAllFinishedCallback = null;
     }
 
     protected onDestroy() {
@@ -317,6 +350,7 @@ export class DropRegistrySystem extends BaseWindow {
     /** 执行一次掉落拾取 */
     private pickupDrop(runtime: DropRuntime, heroNode: Node) {
         runtime.isPicking = true;
+        this._activePickupCount += 1;
         this.unregisterDrop(runtime.dropId);
         /** 当前拾取物品配置 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(runtime.itemId);
@@ -335,6 +369,7 @@ export class DropRegistrySystem extends BaseWindow {
             }
             runtime.dropItem.playSpecialHealPickupAnimation(() => {
                 runtime.dropItem.recycleSelf();
+                this.finishDropPickup(runtime);
             });
             return;
         }
@@ -345,7 +380,32 @@ export class DropRegistrySystem extends BaseWindow {
             }
         }, () => {
             runtime.dropItem.recycleSelf();
+            this.finishDropPickup(runtime);
         });
+    }
+
+    /** 记录单个掉落物完成拾取动画与效果结算 */
+    private finishDropPickup(runtime: DropRuntime) {
+        if (this._activePickupCount <= 0) {
+            throw new Error('[DropRegistrySystem] 掉落拾取完成计数异常');
+        }
+        this._activePickupCount -= 1;
+        if (runtime.isBossDrop) {
+            app.notification.emit(AppEventType.BOSS_DROP_PICKUP_FINISHED_EVENT);
+        }
+        this.tryFinishPickupAllDrops();
+    }
+
+    /** 检查全场掉落物是否已经全部拾取完成 */
+    private tryFinishPickupAllDrops() {
+        if (!this._isPickingAllDrops || this._dropMap.size > 0 || this._activePickupCount > 0) {
+            return;
+        }
+        this._isPickingAllDrops = false;
+        /** 本次全场掉落收取完成回调 */
+        const finishedCallback = this._pickupAllFinishedCallback;
+        this._pickupAllFinishedCallback = null;
+        finishedCallback();
     }
 
     /** 回收超时未拾取的掉落物 */
@@ -404,6 +464,7 @@ export class DropRegistrySystem extends BaseWindow {
                 app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
             }
             app.objectPoolManager.recycle('dropItemHud', hudProxyNode);
+            this.finishDropPickup(runtime);
         });
     }
 
