@@ -213,10 +213,12 @@ export class MapDropSystems extends BaseWindow {
                 throw new Error(`[MapDropSystems] 地图掉落关联单位不存在: unitId=${spawnId}`);
             }
 
-            const warmCount = warmupCountMap.get(spawnId);
-            if (warmCount === undefined) {
+            const configuredWarmCount = warmupCountMap.get(spawnId);
+            if (configuredWarmCount === undefined) {
                 throw new Error(`[MapDropSystems] 地图掉落预热数量不存在: spawnId=${spawnId}`);
             }
+            /** 减半后的地图掉落单位初始预热数量 */
+            const warmCount = Math.ceil(configuredWarmCount * 0.5);
 
             loadTaskList.push(
                 app.objectPoolManager.registerConfigByPath(

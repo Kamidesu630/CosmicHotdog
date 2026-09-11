@@ -261,7 +261,8 @@ export class EnemySpawnSystems extends BaseWindow {
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
             const unitData = this._unitAllData[String(enemyId)];
-            const warmCount = Math.min(enemyWarmupCountMap.get(enemyId) || 0, this._enemyMaxCount);
+            /** 减半后的怪物初始预热数量，后续由对象池按需扩容 */
+            const warmCount = Math.ceil(Math.min(enemyWarmupCountMap.get(enemyId) || 0, this._enemyMaxCount) * 0.5);
             loadTaskList.push(
                 app.objectPoolManager.registerConfigByPath(
                     String(unitData.key),

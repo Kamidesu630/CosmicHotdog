@@ -178,23 +178,13 @@ export class GameView extends BaseView {
         ]);
     }
 
-    /** 在战斗加载进度中预加载局内窗口与词条选择图标 */
-    private async preloadBattleWindowResources() {
-        if (this._battleWindowWarmupSystem === null) {
-            this._battleWindowWarmupSystem = this.node.addComponent(BattleWindowWarmupSystem);
-        }
-        await this._battleWindowWarmupSystem.preloadBeforeBattle((completedCount, totalCount) => {
-            app.uiMgr.setLoadingGameWindowDescription(`正在预加载局内界面与词条图标 (${completedCount}/${totalCount})...`);
-        });
-    }
-
-    /** 战斗画面显示后静默预加载非 HUD 局内资源 */
+    /** 战斗画面显示后静默预加载常用窗口与词条图标 */
     private startBattleWindowResourceWarmupInBackground() {
         if (this._battleWindowWarmupSystem === null) {
             this._battleWindowWarmupSystem = this.node.addComponent(BattleWindowWarmupSystem);
         }
-        this._battleWindowWarmupSystem.preloadBeforeBattle().catch(() => {
-            /** 后台预热失败时保留后续界面自身的按需加载流程 */
+        this._battleWindowWarmupSystem.preloadBeforeBattle().catch((error) => {
+            console.error('[GameView] 局内窗口与词条图标后台预热失败', error);
         });
     }
 
@@ -228,10 +218,6 @@ export class GameView extends BaseView {
         await app.prefabSkillRuntimeData.ensureInitialized((completedCount, totalCount) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在加载技能资源 (${completedCount}/${totalCount})...`);
         });
-        if (!app.directPlayMgr.isActive) {
-            await this.preloadBattleWindowResources();
-        }
-
         app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');
         const worldNode = await app.loadResMgr.loadAsset<Prefab>(
             'prefab/battle/world/world',
@@ -290,9 +276,9 @@ export class GameView extends BaseView {
                 await this.preloadFirstGameOnboardingWindow();
             }
             app.uiMgr.completeLoadingGameWindow();
+            this.startBattleWindowResourceWarmupInBackground();
             if (app.directPlayMgr.isActive) {
                 app.directPlayMgr.markBattleReady();
-                this.startBattleWindowResourceWarmupInBackground();
             }
             if (shouldShowFirstGameHelp) {
                 await this.openFirstGameControlModeWindow();

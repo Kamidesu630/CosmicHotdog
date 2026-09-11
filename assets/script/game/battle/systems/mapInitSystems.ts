@@ -325,25 +325,25 @@ export class MapInitSystems extends BaseWindow {
         //动态预加载血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('heroHpBar','prefab/common/heroHpBar',1,1,'battleCommon','HeroHpBar'));
         //怪物血条
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('enemyHpBar','prefab/common/enemyHpBar',20,100,'battleCommon','EnemyHpBar'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('enemyHpBar','prefab/common/enemyHpBar',10,100,'battleCommon','EnemyHpBar'));
         //动态预加载 Boss 顶部血条
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',4,100,'battleCommon','BossHpBar'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',2,100,'battleCommon','BossHpBar'));
         //动态预加载可视化数值
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',30,100,'battleCommon','ShowNumber'));
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',30,100,'battleCommon','ShowNumber'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',15,100,'battleCommon','ShowNumber'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',15,100,'battleCommon','ShowNumber'));
         //预加载通用命中特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',20,100,app.prefabSkillRuntimeData.getSharedSkillBundle()));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',10,100,app.prefabSkillRuntimeData.getSharedSkillBundle()));
         //预加载死亡文字特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,100,'battleCommon','EffectPlayAnim'));
         //预加载单位死亡灰烬特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',30,100,'enemy','EffectPlayAnim'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',15,100,'enemy','EffectPlayAnim'));
         //预加载方尖碑
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
         //预加载属性词条卡牌
         registerTaskList.push(app.objectPoolManager.registerConfigByPath(
             'entryStats',
             'prefab/common/entrySelectStats',
-            3,
+                2,
             100,
             'battleCommon',
             'EntrySelectCard',
@@ -352,7 +352,7 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath(
             'entryWeapon',
             'prefab/common/entrySelectWeapon',
-            3,
+                2,
             100,
             'battleCommon',
             'EntrySelectCard',
@@ -361,7 +361,7 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath(
             'entryWeaponAdv',
             'prefab/common/entrySelectWeaponAdv',
-            3,
+                2,
             100,
             'battleCommon',
             'EntrySelectCard',
@@ -373,7 +373,7 @@ export class MapInitSystems extends BaseWindow {
             app.objectPoolManager.registerConfigByPath(
                 'dropItem',
                 'prefab/common/dropItem',
-                50,
+                25,
                 100,
                 'battleCommon',
                 'DropItem',
@@ -479,8 +479,8 @@ export class MapInitSystems extends BaseWindow {
             /** 当前子弹对象池键 */
             const bulletKey = this._readRequiredStringField(bulletData, 'key', 'MapInitSystems 子弹配置');
             if (!registeredBulletKeySet.has(bulletKey)) {
-                /** 当前子弹预热数量 */
-                const bulletWarmCount = battleBulletConfig.warmCount;
+                /** 减半后的当前子弹初始预热数量 */
+                const bulletWarmCount = Math.ceil(battleBulletConfig.warmCount * 0.5);
                 registerTaskList.push(
                     app.objectPoolManager.registerConfigByPath(
                         bulletKey,
@@ -498,7 +498,7 @@ export class MapInitSystems extends BaseWindow {
                 hitEffectConfigMap,
                 hitEffectFallbackConfigMap,
                 bulletData,
-                battleBulletConfig.warmCount,
+                Math.ceil(battleBulletConfig.warmCount * 0.5),
             );
         }
 

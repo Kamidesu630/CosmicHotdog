@@ -4,14 +4,15 @@ import { AppEventType } from '../../appEventType';
 
 const { ccclass } = _decorator;
 
-/** 局内窗口预加载顺序，优先覆盖升级与结算流程 */
-const BATTLE_WINDOW_PRELOAD_EVENT_LIST: AppEventType[] = [
-    AppEventType.GAME_REWARD_THREE_WINDOW,
-    AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
-    AppEventType.GAME_VICTORY_WINDOW,
+/** 进入战斗后优先预加载的三选一窗口 */
+const PRIORITY_BATTLE_WINDOW_EVENT = AppEventType.GAME_REWARD_THREE_WINDOW;
+
+/** 词条相关资源完成后继续预加载的局内窗口 */
+const DEFERRED_BATTLE_WINDOW_PRELOAD_EVENT_LIST: AppEventType[] = [
     AppEventType.GAME_OVER_WINDOW,
+    AppEventType.GAME_VICTORY_WINDOW,
+    AppEventType.GAME_VICTORY_TRANSITION_WINDOW,
     AppEventType.GAME_SETTING_WINDOW,
-    AppEventType.GAME_OPERATION_MODE_TIP_WINDOW,
     AppEventType.GAME_HELP_WINDOW,
 ];
 
@@ -21,8 +22,8 @@ type BattleResourcePreloadProgressHandler = (completedCount: number, totalCount:
 /**
  * 局内窗口预加载系统
  *
- * 普通模式可在进入战斗前完成预加载；直玩模式在战斗画面显示后静默执行，
- * 避免非首屏资源阻塞直玩画面展示。
+ * 战斗画面显示后依次加载常用窗口与词条图标，
+ * 避免这些非首屏资源阻塞进入战斗。
  */
 @ccclass('BattleWindowWarmupSystem')
 export class BattleWindowWarmupSystem extends Component {
@@ -31,16 +32,14 @@ export class BattleWindowWarmupSystem extends Component {
         /** 词条选择图标预加载列表 */
         const iconPreloadDataList = this.buildEntrySelectIconPreloadDataList();
         /** 总预加载任务数 */
-        const totalCount = BATTLE_WINDOW_PRELOAD_EVENT_LIST.length + iconPreloadDataList.length;
+        const totalCount = 1 + iconPreloadDataList.length + DEFERRED_BATTLE_WINDOW_PRELOAD_EVENT_LIST.length;
         /** 已完成预加载任务数 */
         let completedCount = 0;
         this.notifyProgress(onProgress, completedCount, totalCount);
 
-        for (let i = 0; i < BATTLE_WINDOW_PRELOAD_EVENT_LIST.length; i++) {
-            await app.uiMgr.preloadWindowPrefab(BATTLE_WINDOW_PRELOAD_EVENT_LIST[i]);
-            completedCount += 1;
-            this.notifyProgress(onProgress, completedCount, totalCount);
-        }
+        await app.uiMgr.preloadWindowPrefab(PRIORITY_BATTLE_WINDOW_EVENT);
+        completedCount += 1;
+        this.notifyProgress(onProgress, completedCount, totalCount);
 
         for (let i = 0; i < iconPreloadDataList.length; i++) {
             /** 当前待预加载图标 */
@@ -50,6 +49,12 @@ export class BattleWindowWarmupSystem extends Component {
                 SpriteFrame,
                 iconPreloadData.bundle,
             );
+            completedCount += 1;
+            this.notifyProgress(onProgress, completedCount, totalCount);
+        }
+
+        for (let i = 0; i < DEFERRED_BATTLE_WINDOW_PRELOAD_EVENT_LIST.length; i++) {
+            await app.uiMgr.preloadWindowPrefab(DEFERRED_BATTLE_WINDOW_PRELOAD_EVENT_LIST[i]);
             completedCount += 1;
             this.notifyProgress(onProgress, completedCount, totalCount);
         }

@@ -47,7 +47,7 @@ export class BattleStatusVfxSystem extends BaseWindow {
             app.objectPoolManager.registerConfigByPath(
                 'vertigo',
                 'prefab/effect/buffEffect/vertigo',
-                30,
+                15,
                 100,
                 'battleCommon',
                 'EffectPlayAnim',
@@ -55,7 +55,7 @@ export class BattleStatusVfxSystem extends BaseWindow {
             app.objectPoolManager.registerConfigByPath(
                 'slow',
                 'prefab/effect/buffEffect/slow',
-                30,
+                15,
                 100,
                 'battleCommon',
                 'EffectPlayAnim',
@@ -63,7 +63,7 @@ export class BattleStatusVfxSystem extends BaseWindow {
             app.objectPoolManager.registerConfigByPath(
                 'freeze',
                 'prefab/effect/buffEffect/freeze',
-                30,
+                15,
                 100,
                 'battleCommon',
                 'EffectPlayAnim',
