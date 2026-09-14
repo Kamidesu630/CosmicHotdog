@@ -9,7 +9,6 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_test",
     "defaultCooldown": false,
-    "scriptName": "PierceProjectile",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlyDuration": 2,
     "autoCastSearchRange": 800,

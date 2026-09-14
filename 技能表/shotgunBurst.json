@@ -9,7 +9,6 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_1",
     "defaultCooldown": false,
-    "scriptName": "ShotgunBurst",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlyDuration": 1.4,
     "autoCastSearchRange": 800,

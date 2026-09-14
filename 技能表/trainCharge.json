@@ -6,7 +6,6 @@
     "attrId": [1],
     "entryIdList": [101, 108, 103],
     "desc": "对目标，召唤灵车穿过，对沿途敌人造成伤害。",
-    "scriptName": "TrainCharge",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlyDuration": 0.6,
     "searchRange": 500,

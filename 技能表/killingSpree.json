@@ -6,7 +6,6 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_3",
     "defaultCooldown": false,
-    "scriptName": "KillingSpree",
     "killCountTrigger": 20,
     "moveSpeedPercent": 150,
     "cooldownCountdownSpeedPercent": 300,

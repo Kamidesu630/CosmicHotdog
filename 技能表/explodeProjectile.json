@@ -9,7 +9,6 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_2",
     "defaultCooldown": true,
-    "scriptName": "ExplodeProjectile",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlyDuration": 1,
     "autoCastSearchRange": 800,

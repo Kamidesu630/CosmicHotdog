@@ -9,7 +9,6 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_7",
     "defaultCooldown": true,
-    "scriptName": "FoxRush",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlyDuration": 2,
     "autoCastSearchRange": 800,

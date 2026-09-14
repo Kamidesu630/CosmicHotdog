@@ -5,7 +5,6 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_6",
     "defaultCooldown": false,
-    "scriptName": "ExtraAmmo",
     "triggerProbability": 0.3,
     "extraProjectileCount": 1
   }

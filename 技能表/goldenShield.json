@@ -7,7 +7,6 @@
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_4",
     "defaultCooldown": false,
-    "scriptName": "GoldenShield",
     "effectiveDamageRangeScaleBase": 1,
     "damageRadius": 150,
     "invincibleDurationSeconds": 1.5,

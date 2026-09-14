@@ -6,7 +6,6 @@
     "attrId": [1],
     "entryIdList": [101, 109, 108, 107, 106],
     "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
-    "scriptName": "FireBow",
     "effectiveDamageRangeScaleBase": 1,
     "enableProjectileEffectScale": true,
     "projectileFlyDuration": 2,
