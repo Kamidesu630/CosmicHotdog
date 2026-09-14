@@ -90,6 +90,9 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         if (skillId !== CHAIN_LIGHTNING_SKILL_ID) {
             throw new Error(`[ChainLightning] 不支持的技能编号: skillId=${skillId}`);
         }
+        this.configEnableProjectileEffectScale = false;
+        this.configExplosionEffectBasePixelDiameter = 150;
+        this.configProjectileBasePixelDiameter = 75;
     }
 
     /** 当前技能是否由脚本自管自动循环 */

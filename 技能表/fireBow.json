@@ -25,7 +25,6 @@
     ],
     "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
     "effectiveDamageRangeScaleBase": 1,
-    "enableProjectileEffectScale": true,
     "projectileFlySpeed": 750,
     "searchRange": 600,
     "projectileCount": 1,

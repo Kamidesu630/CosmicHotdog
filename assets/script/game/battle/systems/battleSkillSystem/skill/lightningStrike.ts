@@ -77,6 +77,9 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         if (skillId !== LIGHTNING_STRIKE_SKILL_ID) {
             throw new Error(`[LightningStrike] 不支持的技能编号: skillId=${skillId}`);
         }
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 100;
+        this.configProjectileBasePixelDiameter = 0;
     }
 
     /** 当前技能由脚本自管自动循环 */

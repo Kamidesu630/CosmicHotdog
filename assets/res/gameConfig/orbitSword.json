@@ -33,7 +33,6 @@
       5,
       6
     ],
-    "isAdvancedWeapon": false,
     "knockbackDistance": 120,
     "knockbackDuration": 0.15,
     "durationByLevel": [
@@ -75,7 +74,6 @@
     "swordCountByLevel": [
       6
     ],
-    "isAdvancedWeapon": true,
     "knockbackDistance": 120,
     "knockbackDuration": 0.15,
     "durationByLevel": [

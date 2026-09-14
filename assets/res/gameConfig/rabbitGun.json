@@ -74,7 +74,6 @@
     ],
     "angle": 30,
     "minRadius": 30,
-    "isAdvancedWeapon": true,
     "slowPercent": 50,
     "stunHitCount": 12,
     "stunDuration": 2,

@@ -32,7 +32,6 @@
     "explosionCount": 1,
     "explosionRadius": 400,
     "experienceBonusDamageRatio": 0.1,
-    "isAdvancedWeapon": false,
     "advancedExperienceDropMultiplier": 1.5
   },
   "10010": {
@@ -60,7 +59,6 @@
     "explosionCount": 1,
     "explosionRadius": 400,
     "experienceBonusDamageRatio": 0.1,
-    "isAdvancedWeapon": true,
     "advancedExperienceDropMultiplier": 1.5
   }
 }

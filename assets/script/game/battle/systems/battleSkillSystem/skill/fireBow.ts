@@ -127,8 +127,6 @@ export class FireBow extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configExplosionEffectBasePixelDiameter = 100;
-        this.configProjectileBasePixelDiameter = 20;
     }
 
     /** 按技能编号初始化表外固定配置 */
@@ -136,6 +134,9 @@ export class FireBow extends BaseWeaponSkillConfig {
         if (skillId !== FIRE_BOW_SKILL_ID) {
             throw new Error(`[FireBow] 不支持的技能编号: skillId=${skillId}`);
         }
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 100;
+        this.configProjectileBasePixelDiameter = 20;
     }
 
     /** 当前技能是否由脚本自身管理自动释放循环 */

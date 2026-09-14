@@ -112,24 +112,16 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
     /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 150;
+        this.configProjectileBasePixelDiameter = 80;
+        this.configProjectileWarmCount = 8;
         if (skillId === BOOMERANG_SKILL_ID) {
-            this.configDesc = '发射血滴子，命中去程与回程沿途敌人各一次。';
-            this.configCooldownByLevel = [6, 5, 5, 4, 4];
-            this.configDamageByLevel = [40, 50, 60, 70, 80];
             this.configIsAdvancedWeapon = false;
-            this.configScatterProjectileFlyDistance = 600;
-            this.configScatterProjectileHitRadius = 50;
-            this.configProjectileCountByLevel = [1, 2, 3, 4, 5];
             return;
         }
         if (skillId === ADVANCED_BOOMERANG_SKILL_ID) {
-            this.configDesc = '血滴子对首个命中的敌人造成弹丸散射效果。';
-            this.configCooldownByLevel = [4];
-            this.configDamageByLevel = [80];
             this.configIsAdvancedWeapon = true;
-            this.configScatterProjectileFlyDistance = 1200;
-            this.configScatterProjectileHitRadius = 35;
-            this.configProjectileCountByLevel = [5];
             return;
         }
         throw new Error(`[Boomerang] 不支持的技能编号: skillId=${skillId}`);
