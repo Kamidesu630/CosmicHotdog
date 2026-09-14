@@ -4,7 +4,7 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
-import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillRuntimeConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass } = _decorator;
@@ -26,22 +26,22 @@ const RUNE_STRIKE_PIERCE_HIT_EFFECT_WARM_COUNT = 10;
 @ccclass('RuneStrikePierce')
 export class RuneStrikePierce extends BaseWeaponSkillConfig {
     /** 单波弹丸数 */
-    public configProjectileCount: number = 1;
+    public configProjectileCount: number = 0;
 
     /** 每级波次数量 */
-    public configWaveCountByLevel: number[] = [3, 4, 5, 6, 7];
+    public configWaveCountByLevel: number[] = [];
 
     /** 单波内弹丸间隔 */
-    public configProjectileInterval: number = 0.05;
+    public configProjectileInterval: number = 0;
 
     /** 波次间隔 */
-    public configWaveInterval: number = 0.1;
+    public configWaveInterval: number = 0;
 
     /** 弹丸飞行距离 */
-    public configProjectileFlyDistance: number = 1500;
+    public configProjectileFlyDistance: number = 0;
 
     /** 弹丸命中半径 */
-    public configProjectileHitRadius: number = 20;
+    public configProjectileHitRadius: number = 0;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredBulletKeySet: Set<string> = new Set<string>();
@@ -66,34 +66,14 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '自动锁定最近敌人，连续发射多波穿透符文弹，对沿途敌人造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 108, 109];
-        this.configCooldownByLevel = [2.5, 2.5, 2.5, 2.5, 2.5];
-        this.configDamageByLevel = [60, 80, 100, 120, 140];
-        this.configSearchRange = 400;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== RUNE_STRIKE_PIERCE_SKILL_ID) {
             throw new Error(`[RuneStrikePierce] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '发射巨量可穿透的符箓，对沿途敌人造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 108, 109];
-        this.configCooldownByLevel = [1.25];
-        this.configDamageByLevel = [140];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 2;
-        this.configSearchRange = 700;
-        this.configProjectileCount = 1;
-        this.configWaveCountByLevel = [7];
-        this.configProjectileInterval = 0.05;
-        this.configWaveInterval = 0.1;
-        this.configProjectileFlyDistance = 1500;
-        this.configProjectileHitRadius = 20;
     }
 
     /** 当前技能是否由脚本自身管理自动释放循环 */
@@ -127,23 +107,6 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
-    }
-
-    /** 构建当前技能对外暴露的最小元信息 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            projectileCount: this.configProjectileCount,
-            waveCountByLevel: this.configWaveCountByLevel.slice(),
-            projectileInterval: this.configProjectileInterval,
-            waveInterval: this.configWaveInterval,
-            projectileFlyDistance: this.configProjectileFlyDistance,
-            projectileHitRadius: this.configProjectileHitRadius,
-        };
     }
 
     /** 执行符文打击穿透变体 */
@@ -247,7 +210,7 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillPreview());
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillConfig());
     }
 
     /** 构建本次技能固定锁定数据 */
@@ -354,7 +317,7 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         if (safeWaveCount <= 0) {
             throw new Error(`[RuneStrikePierce] 波次数必须大于0: skillId=${skillSource.skillId}, waveCount=${waveCount}`);
         }
-        return attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeWaveCount);
+        return attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), safeWaveCount);
     }
 
     /** 构建单波内弹丸间隔 */
@@ -408,7 +371,7 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         projectileHitRadius: number,
     ) {
         const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
-        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建弹丸对象池预热数量 */
@@ -495,10 +458,10 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, out);
     }
 
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+    /** 构建供属性系统使用的最小技能运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
-            ...this.buildBasePrefabConfigPreview(),
+            ...this.buildBaseAttributeSkillConfig(),
             targetRelation: 'enemy',
         };
     }
@@ -506,7 +469,7 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
     /** 构建当前等级伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
         return [{
             effectId: damageEffectTemplate.effectId,

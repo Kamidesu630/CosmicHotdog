@@ -12,6 +12,9 @@ import { UnitBrainBase } from './unitBrainBase';
 
 const { ccclass } = _decorator;
 
+/** 敌方技能索引表名 */
+const ENEMY_SKILL_TABLE_NAME = 'enemySkillData';
+
 /** 支持按技能编号初始化硬编码配置的敌方技能 */
 type HardcodedEnemySkillConfig = BaseEnemySkill & {
     initializeEnemySkillConfig(skillId: number): void;
@@ -35,6 +38,22 @@ export interface EnemySkillTableRow {
     /** 技能冷却 */
     cooldown: unknown;
     [key: string]: unknown;
+}
+
+/** 敌方技能缓存定义 */
+export interface EnemySkillRuntimeDefinition {
+    /** 敌方技能编号 */
+    skillId: number;
+    /** 敌方技能名称 */
+    name: string;
+    /** 默认反应时长 */
+    reaction: number;
+    /** 技能拆分表名 */
+    tableName: string;
+    /** 技能拆分表数据 */
+    skillRow: EnemySkillTableRow;
+    /** 敌方技能脚本构造器 */
+    componentCtor: new () => HardcodedEnemySkillConfig;
 }
 
 /** 拆分表字段对应的技能组件配置字段 */
@@ -72,8 +91,8 @@ const HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP: Map<number, string> = new Map([
 /** 敌方技能脑通用基类 */
 @ccclass('EnemySkillBrainBase')
 export abstract class EnemySkillBrainBase extends UnitBrainBase {
-    /** 敌方技能脚本构造器缓存 */
-    private static _enemySkillCtorMap: Map<number, new () => HardcodedEnemySkillConfig> = new Map();
+    /** 敌方技能定义缓存 */
+    private static _enemySkillDefinitionMap: Map<number, EnemySkillRuntimeDefinition> = new Map();
 
     /** AI 当前目标 */
     protected _attackTarget: Node = null;
@@ -188,15 +207,10 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._attackTargetWorldPosition);
     }
 
-    /** 直接在敌方单位节点上创建硬编码技能组件 */
-    protected async buildHardcodedEnemySkillComponent(
-        skillId: number,
-        skillRow: EnemySkillTableRow,
-        tableName: string,
-        ownerName: string,
-    ) {
-        const safeSkillId = skillId | 0;
-        const componentCtor = this.getEnemySkillCtor(safeSkillId, ownerName);
+    /** 根据缓存定义创建敌方技能组件 */
+    protected async buildEnemySkillRuntimeComponent(definition: EnemySkillRuntimeDefinition) {
+        const safeSkillId = definition.skillId;
+        const componentCtor = definition.componentCtor;
 
         const sameTypeComponentList = this.node.getComponents(componentCtor);
         let runtimeComponent: HardcodedEnemySkillConfig | null = null;
@@ -213,7 +227,12 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
 
         runtimeComponent.initializeEnemySkillConfig(safeSkillId);
         runtimeComponent.configSkillId = safeSkillId;
-        this.applyEnemySkillTableConfig(runtimeComponent, skillRow, tableName, String(safeSkillId));
+        this.applyEnemySkillTableConfig(
+            runtimeComponent,
+            definition.skillRow,
+            definition.tableName,
+            String(safeSkillId),
+        );
         if (typeof runtimeComponent.prepareEnemySkillResources === 'function') {
             await runtimeComponent.prepareEnemySkillResources();
         }
@@ -221,11 +240,23 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         return runtimeComponent;
     }
 
-    /** 获取并缓存敌方技能脚本构造器 */
-    private getEnemySkillCtor(skillId: number, ownerName: string) {
-        const cachedCtor = EnemySkillBrainBase._enemySkillCtorMap.get(skillId);
-        if (cachedCtor !== undefined) {
-            return cachedCtor;
+    /** 获取并缓存敌方技能完整定义 */
+    protected getEnemySkillDefinition(skillId: number, ownerName: string) {
+        const cachedDefinition = EnemySkillBrainBase._enemySkillDefinitionMap.get(skillId);
+        if (cachedDefinition !== undefined) {
+            return cachedDefinition;
+        }
+        const rowKey = String(skillId);
+        const enemySkillIndexTable = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>(ENEMY_SKILL_TABLE_NAME);
+        const skillIndexRow = enemySkillIndexTable[rowKey];
+        if (skillIndexRow === undefined) {
+            throw new Error(`[${ownerName}] 敌方技能配置不存在: skillId=${skillId}`);
+        }
+        const tableName = this.readRequiredStringField(skillIndexRow.table, ENEMY_SKILL_TABLE_NAME, rowKey, 'table');
+        const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillTableRow>>(tableName);
+        const skillRow = enemySkillTable[rowKey];
+        if (skillRow === undefined) {
+            throw new Error(`[${ownerName}] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
         }
         const scriptName = HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP.get(skillId);
         if (scriptName === undefined) {
@@ -235,8 +266,16 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         if (componentCtor === null || componentCtor === undefined) {
             throw new Error(`[${ownerName}] 敌方技能脚本未注册到 Cocos: skillId=${skillId}, scriptName=${scriptName}`);
         }
-        EnemySkillBrainBase._enemySkillCtorMap.set(skillId, componentCtor);
-        return componentCtor;
+        const definition: EnemySkillRuntimeDefinition = {
+            skillId: skillId,
+            name: this.readRequiredStringField(skillRow.name, tableName, rowKey, 'name'),
+            reaction: this.parseNonNegativeNumber(skillRow.reaction, tableName, rowKey, 'reaction'),
+            tableName: tableName,
+            skillRow: skillRow,
+            componentCtor: componentCtor,
+        };
+        EnemySkillBrainBase._enemySkillDefinitionMap.set(skillId, definition);
+        return definition;
     }
 
     /** 将拆分表数值完整应用到技能组件 */

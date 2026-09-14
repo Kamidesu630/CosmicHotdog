@@ -67,62 +67,35 @@ export class GoldenShield extends BaseManualSkillConfig {
     private _effectPoolRegistrationTask: Promise<void> | null = null;
 
     /** 伤害范围半径 */
-    public configDamageRadius: number = 150;
+    public configDamageRadius: number = 0;
 
     /** 无敌持续秒数 */
-    public configInvincibleDurationSeconds: number = 1.5;
+    public configInvincibleDurationSeconds: number = 0;
 
     /** 伤害转护盾比例 */
-    public configDamageToShieldRatio: number = 1;
+    public configDamageToShieldRatio: number = 0;
 
     /** 护盾持续秒数 */
-    public configShieldDurationSeconds: number = 10;
+    public configShieldDurationSeconds: number = 0;
 
     constructor() {
         super();
         this.configAutoCastSearchRange = 0;
-        this.configDesc = '立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总实际伤害的50%转化为永久护盾。';
         this.configAffectedAttrIdList = [];
         this.configAffectedEntryIdList = [];
-        this.configCooldownByLevel = [10];
-        this.configDamageByLevel = [100];
-        this.configDamageToShieldRatio = 0.5;
-        this.configShieldDurationSeconds = -1;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== GOLDEN_SHIELD_SKILL_ID) {
             throw new Error(`[GoldenShield] 不支持的技能编号: skillId=${skillId}`);
         }
         this.configAutoCastSearchRange = 0;
         this.configNeedManualAim = false;
-        this.configDesc = '立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总实际伤害的50%转化为永久护盾。';
         this.configAffectedAttrIdList = [];
         this.configAffectedEntryIdList = [];
-        this.configCooldownByLevel = [10];
-        this.configDamageByLevel = [100];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = false;
         this.configEnableProjectileDurationSpeed = false;
-        this.configDamageRadius = 150;
-        this.configInvincibleDurationSeconds = 1.5;
-        this.configDamageToShieldRatio = 0.5;
-        this.configShieldDurationSeconds = -1;
-    }
-
-    /** 构建金钟罩预览配置 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'casterPosition',
-            triggerKey: 'activeCast',
-            damageRadius: this.configDamageRadius,
-            invincibleDuration: this.configInvincibleDurationSeconds,
-            damageToShieldRatio: this.configDamageToShieldRatio,
-            shieldDuration: this.configShieldDurationSeconds,
-        };
     }
 
     /** 技能注册后初始化特效对象池 */
@@ -416,7 +389,7 @@ export class GoldenShield extends BaseManualSkillConfig {
             effectId: 0,
             name: 'goldenShieldDamage',
             effectKey: 'damage',
-            value: casterStats.buildSkillFinalDamage(skillSource.skillPreview, damageValue),
+            value: casterStats.buildSkillFinalDamage(skillSource.skillRuntimeConfig, damageValue),
             duration: 0,
         } as EffectRuntime;
     }

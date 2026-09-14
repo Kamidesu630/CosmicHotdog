@@ -4,7 +4,7 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
-import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillRuntimeConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass } = _decorator;
@@ -52,22 +52,22 @@ interface FollowerDroneRuntime {
 @ccclass('TrackingRocketStorm')
 export class TrackingRocketStorm extends BaseWeaponSkillConfig {
     /** 单波导弹数量 */
-    public configProjectileCount: number = 3;
+    public configProjectileCount: number = 0;
 
     /** 每级波次数量，-1表示无限波次 */
-    public configWaveCountByLevel: number[] = [-1];
+    public configWaveCountByLevel: number[] = [];
 
     /** 波次间隔 */
-    public configWaveInterval: number = 0.25;
+    public configWaveInterval: number = 0;
 
     /** 落点散布半径 */
-    public configSpawnRadius: number = 50;
+    public configSpawnRadius: number = 0;
 
     /** 导弹飞行速度 */
-    public configProjectileFlySpeed: number = 1100;
+    public configProjectileFlySpeed: number = 0;
 
     /** 导弹爆炸伤害半径 */
-    public configExplosionRadius: number = 75;
+    public configExplosionRadius: number = 0;
 
     /** 已注册导弹对象池键 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -104,35 +104,16 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每波发射追踪导弹，命中目标后自动锁定玩家范围内最近敌人。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 103, 109];
-        this.configCooldownByLevel = [0];
-        this.configDamageByLevel = [65];
-        this.configSearchRange = 600;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== TRACKING_ROCKET_STORM_SKILL_ID) {
             throw new Error(`[TrackingRocketStorm] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '发射巨量咒力弹，自动锁定玩家范围内最近敌人。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 103, 109];
-        this.configCooldownByLevel = [0];
-        this.configDamageByLevel = [10];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 100;
         this.configProjectileBasePixelDiameter = 40;
-        this.configSearchRange = 600;
-        this.configProjectileFlySpeed = 1100;
-        this.configExplosionRadius = 75;
-        this.configProjectileCount = 3;
-        this.configWaveCountByLevel = [-1];
-        this.configWaveInterval = 0.25;
-        this.configSpawnRadius = 50;
     }
 
     /** 当前技能由脚本管理无限波次 */
@@ -165,23 +146,6 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this.recycleFollowerDroneImmediately(skillSource.sourceKey);
-    }
-
-    /** 构建技能预览配置 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'infiniteWave',
-            searchRange: this.configSearchRange,
-            projectileFlySpeed: this.configProjectileFlySpeed,
-            explosionRadius: this.configExplosionRadius,
-            projectileCount: this.configProjectileCount,
-            waveCountByLevel: this.configWaveCountByLevel.slice(),
-            waveInterval: this.configWaveInterval,
-            spawnRadius: this.configSpawnRadius,
-        };
     }
 
     /** 外部主动触发时只发射单波 */
@@ -387,7 +351,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
             throw new Error(`[TrackingRocketStorm] 单波导弹数量必须为正整数: projectileCount=${this.configProjectileCount}`);
         }
         return attributeStats.buildSkillCountValue(
-            this.buildAttributeSkillPreview(),
+            this.buildAttributeSkillConfig(),
             this.configProjectileCount,
         );
     }
@@ -438,7 +402,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         }
         return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
             TRACKING_PROJECTILE_HIT_RADIUS,
-            this.buildAttributeSkillPreview(),
+            this.buildAttributeSkillConfig(),
         );
     }
 
@@ -450,7 +414,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         }
         return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
             this.configExplosionRadius,
-            this.buildAttributeSkillPreview(),
+            this.buildAttributeSkillConfig(),
         );
     }
 
@@ -461,14 +425,14 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
             effectId: 0,
             name: 'trackingRocketStormDamage',
             effectKey: 'damage',
-            value: attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage),
+            value: attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage),
             duration: 0,
         }];
     }
 
-    /** 构建属性系统预览配置 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
-        return { ...this.buildBasePrefabConfigPreview(), targetRelation: 'enemy' };
+    /** 构建属性系统运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
+        return { ...this.buildBaseAttributeSkillConfig(), targetRelation: 'enemy' };
     }
 
     /** 读取施法者世界坐标 */

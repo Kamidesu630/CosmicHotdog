@@ -120,7 +120,7 @@ export class DeathCharge extends BaseEnemySkill {
         return this._isCasting;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeEnemySkillConfig(skillId: number) {
         if (skillId !== DEATH_CHARGE_SKILL_ID) {
             throw new Error(`[${DeathCharge.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
@@ -203,17 +203,6 @@ export class DeathCharge extends BaseEnemySkill {
             return;
         }
         this.finalizeSkill(false);
-    }
-
-    /** 从预览组件同步配置 */
-    public copyConfigFrom(previewComponent: BaseEnemySkill) {
-        if (!(previewComponent instanceof DeathCharge)) {
-            throw new Error(`[${DeathCharge.SKILL_NAME}] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
-        }
-        this.copyBaseConfigFrom(previewComponent);
-        this.configChargeDistance = previewComponent.configChargeDistance;
-        this.configChargeWidth = previewComponent.configChargeWidth;
-        this.configChargeDuration = previewComponent.configChargeDuration;
     }
 
     protected update(dt: number) {

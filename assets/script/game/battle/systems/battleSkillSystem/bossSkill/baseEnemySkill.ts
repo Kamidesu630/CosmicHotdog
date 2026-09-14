@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
@@ -19,26 +19,15 @@ export abstract class BaseEnemySkill extends BaseWindow {
     public configReactionDuration: number = 0;
 
     /** 技能基础伤害 */
-    @property({
-        type: CCFloat,
-        displayName: '技能伤害',
-        tooltip: '技能命中目标时造成的单次基础伤害',
-    })
+
     public configDamage: number = 100;
 
     /** 技能冷却时长 */
-    @property({
-        displayName: '技能冷却时长',
-        tooltip: '单位秒，非时间线触发时生效',
-    })
+
     public configCooldownSeconds: number = 0;
 
     /** 技能索敌范围 */
-    @property({
-        type: CCFloat,
-        displayName: '技能索敌范围',
-        tooltip: '单位像素，非时间线触发时用于判定目标是否可释放；小于等于0表示不额外限制',
-    })
+
     public configSearchRange: number = 0;
 
     /** 剩余冷却时间 */
@@ -102,14 +91,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
     public triggeredAnimationName: string = 'run';
 
     /** 自定义触发后动画持续时间 */
-    @property({
-        type: CCFloat,
-        displayName: '触发后动画持续时间',
-        tooltip: '单位秒，仅在启用触发后动画名后生效',
-        visible(this: BaseEnemySkill) {
-            return this.enableTriggeredAnimationName;
-        },
-    })
+
     public triggeredAnimationDuration: number = 0;
 
     /** 按目标节点触发技能 */
@@ -136,22 +118,6 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 施法单位死亡时的技能处理 */
     public onCasterDeath() {
         this.cancelSkill();
-    }
-
-    /** 从预览组件同步配置 */
-    public abstract copyConfigFrom(previewComponent: BaseEnemySkill): void;
-
-    /** 同步通用配置字段 */
-    protected copyBaseConfigFrom(previewComponent: BaseEnemySkill) {
-        this.configReactionDuration = previewComponent.configReactionDuration;
-        this.configDamage = previewComponent.configDamage;
-        this.configCooldownSeconds = previewComponent.configCooldownSeconds;
-        this.configSearchRange = previewComponent.configSearchRange;
-        this.enableCastAnimationName = previewComponent.enableCastAnimationName;
-        this.castAnimationName = previewComponent.castAnimationName;
-        this.enableTriggeredAnimationName = previewComponent.enableTriggeredAnimationName;
-        this.triggeredAnimationName = previewComponent.triggeredAnimationName;
-        this.triggeredAnimationDuration = previewComponent.triggeredAnimationDuration;
     }
 
     /** 推进技能冷却 */
@@ -248,7 +214,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
         if (unitController === null || !unitController.isValid) {
             return;
         }
-        
+
         if (unitController.unlockEnemySkillBehavior()) {
             return;
         }

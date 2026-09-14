@@ -5,7 +5,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { FireBowBullet } from '../../../../weapon/bullet/fireBowBullet';
-import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillRuntimeConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass } = _decorator;
@@ -57,22 +57,22 @@ interface FireBowDotAreaRuntime {
 @ccclass('FireBow')
 export class FireBow extends BaseWeaponSkillConfig {
     /** 单波弹丸数 */
-    public configProjectileCount: number = 1;
+    public configProjectileCount: number = 0;
 
     /** 每级波次数量 */
-    public configWaveCountByLevel: number[] = [1, 2, 3, 4, 5];
+    public configWaveCountByLevel: number[] = [];
 
     /** 单波内弹丸间隔 */
-    public configProjectileInterval: number = 0.08;
+    public configProjectileInterval: number = 0;
 
     /** 波次间隔 */
-    public configWaveInterval: number = 0.1;
+    public configWaveInterval: number = 0;
 
     /** 弹丸飞行距离 */
-    public configProjectileFlyDistance: number = 1500;
+    public configProjectileFlyDistance: number = 0;
 
     /** 弹丸命中半径 */
-    public configProjectileHitRadius: number = 20;
+    public configProjectileHitRadius: number = 0;
 
     /** 弹丸对象池预热数量 */
     public configProjectileWarmCount: number = 8;
@@ -81,16 +81,16 @@ export class FireBow extends BaseWeaponSkillConfig {
     public configHitEffectWarmCount: number = 8;
 
     /** 火圈半径 */
-    public configDotRadius: number = 50;
+    public configDotRadius: number = 0;
 
     /** 火圈持续时间 */
-    public configDotDuration: number = 1.2;
+    public configDotDuration: number = 0;
 
     /** 火圈伤害间隔 */
-    public configDotTickInterval: number = 0.2;
+    public configDotTickInterval: number = 0;
 
     /** 每级火圈伤害 */
-    public configDotDamageByLevel: number[] = [20, 28, 36, 44, 52];
+    public configDotDamageByLevel: number[] = [];
 
     /** 火圈对象池预热数量 */
     public configDotAreaWarmCount: number = 6;
@@ -127,38 +127,16 @@ export class FireBow extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '自动锁定敌人发射火焰箭，命中后在落点生成持续伤害火圈。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 107, 108, 109];
-        this.configCooldownByLevel = [2.5];
-        this.configDamageByLevel = [40, 60, 80, 100, 120];
-        this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 100;
         this.configProjectileBasePixelDiameter = 20;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 2;
-        this.configSearchRange = 600;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== FIRE_BOW_SKILL_ID) {
             throw new Error(`[FireBow] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '对敌人发射火焰箭，命中后在落点生成持续伤害火圈。';
-        this.configCooldownByLevel = [2.5];
-        this.configDamageByLevel = [40, 60, 80, 100, 120];
-        this.configSearchRange = 600;
-        this.configProjectileCount = 1;
-        this.configWaveCountByLevel = [1, 2, 3, 4, 5];
-        this.configProjectileInterval = 0.08;
-        this.configWaveInterval = 0.1;
-        this.configProjectileFlyDistance = 1500;
-        this.configProjectileHitRadius = 20;
-        this.configDotRadius = 50;
-        this.configDotDuration = 1.2;
-        this.configDotTickInterval = 0.2;
-        this.configDotDamageByLevel = [20, 28, 36, 44, 52];
     }
 
     /** 当前技能是否由脚本自身管理自动释放循环 */
@@ -193,28 +171,6 @@ export class FireBow extends BaseWeaponSkillConfig {
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this.recycleAllDotArea();
-    }
-
-    /** 构建当前技能对外暴露的最小元信息 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            projectileCount: this.configProjectileCount,
-            waveCountByLevel: this.configWaveCountByLevel.slice(),
-            projectileInterval: this.configProjectileInterval,
-            waveInterval: this.configWaveInterval,
-            projectileFlyDuration: this.configProjectileFlyDuration,
-            projectileFlyDistance: this.configProjectileFlyDistance,
-            projectileHitRadius: this.configProjectileHitRadius,
-            dotRadius: this.configDotRadius,
-            dotDuration: this.configDotDuration,
-            dotTickInterval: this.configDotTickInterval,
-            dotDamageByLevel: this.configDotDamageByLevel.slice(),
-        };
     }
 
     /** 执行火弓一次释放 */
@@ -554,7 +510,7 @@ export class FireBow extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillPreview());
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终索敌范围 */
@@ -588,7 +544,7 @@ export class FireBow extends BaseWeaponSkillConfig {
         if (safeWaveCount <= 0) {
             throw new Error(`[FireBow] 波次数必须大于0: skillId=${skillSource.skillId}, waveCount=${waveCount}`);
         }
-        return attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeWaveCount);
+        return attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), safeWaveCount);
     }
 
     /** 构建单波内弹丸间隔 */
@@ -662,7 +618,7 @@ export class FireBow extends BaseWeaponSkillConfig {
         projectileHitRadius: number,
     ) {
         const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
-        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终火圈半径 */
@@ -672,7 +628,7 @@ export class FireBow extends BaseWeaponSkillConfig {
         dotRadius: number,
     ) {
         const baseDotRadius = this.buildDotRadius(dotRadius);
-        return attributeStats.buildSkillRangeValue(baseDotRadius, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(baseDotRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终火圈持续时间 */
@@ -682,7 +638,7 @@ export class FireBow extends BaseWeaponSkillConfig {
         dotDuration: number,
     ) {
         const baseDotDuration = this.buildDotDuration(dotDuration);
-        return attributeStats.buildSkillDurationValue(this.buildAttributeSkillPreview(), baseDotDuration);
+        return attributeStats.buildSkillDurationValue(this.buildAttributeSkillConfig(), baseDotDuration);
     }
 
     /** 构建火圈缩放 */
@@ -783,10 +739,10 @@ export class FireBow extends BaseWeaponSkillConfig {
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, out);
     }
 
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+    /** 构建供属性系统使用的最小技能运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
-            ...this.buildBasePrefabConfigPreview(),
+            ...this.buildBaseAttributeSkillConfig(),
             targetRelation: 'enemy',
         };
     }
@@ -794,7 +750,7 @@ export class FireBow extends BaseWeaponSkillConfig {
     /** 构建直接命中伤害效果列表 */
     private buildHitEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
         return [{
             effectId: damageEffectTemplate.effectId,
@@ -808,7 +764,7 @@ export class FireBow extends BaseWeaponSkillConfig {
     /** 构建火圈伤害效果列表 */
     private buildDotEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDotDamageByLevel, skillSource.skillLevel, 'configDotDamageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
         return [{
             effectId: damageEffectTemplate.effectId,

@@ -2,43 +2,53 @@ import { js, Node } from 'cc';
 import { EffectRuntime } from './effectRuntimeData';
 
 /** 技能运行时初始化进度回调 */
-export type PrefabSkillRuntimeLoadProgressHandler = (completedCount: number, totalCount: number) => void;
+export type SkillRuntimeLoadProgressHandler = (completedCount: number, totalCount: number) => void;
 import { DataConfig } from './dataConfig';
 import {
     BaseSkillConfig,
     BattleSkillCastMode,
-    BattleSkillPrefabConfigPreview,
+    BattleSkillRuntimeConfig,
 } from '../game/battle/systems/battleSkillSystem/skill/baseSkillConfig';
 import '../game/battle/systems/battleSkillSystem/skill/registerSkillConfigScripts';
 
-/** 已脱离配置预制体的技能脚本名索引 */
-const HARDCODED_SKILL_SCRIPT_NAME_MAP: Map<number, string> = new Map([
-    [101, 'PierceProjectile'],
-    [102, 'ExplodeProjectile'],
-    [103, 'KillingSpree'],
-    [104, 'ShotgunBurst'],
-    [105, 'GoldenShield'],
-    [106, 'ExtraAmmo'],
-    [107, 'FoxRush'],
-    [1001, 'RocketStorm'],
-    [1002, 'ChainLightning'],
-    [1003, 'TrainCharge'],
-    [1004, 'RabbitGun'],
-    [1005, 'OrbitSword'],
-    [1006, 'RuneStrike'],
-    [1007, 'FireBow'],
-    [1008, 'IceArmor'],
-    [1009, 'Boomerang'],
-    [1010, 'OrbitalCannon'],
-    [1011, 'ShotgunPierce'],
-    [10002, 'LightningStrike'],
-    [10001, 'TrackingRocketStorm'],
-    [10004, 'RabbitGun'],
-    [10005, 'OrbitSword'],
-    [10006, 'RuneStrikePierce'],
-    [10008, 'IceArmor'],
-    [10009, 'Boomerang'],
-    [10010, 'OrbitalCannon'],
+/** 技能脚本注册信息 */
+interface SkillScriptRegistration {
+    /** 技能脚本名 */
+    scriptName: string;
+    /** 技能施法模式 */
+    castMode: BattleSkillCastMode;
+    /** 是否允许升级 */
+    isUpgrade: boolean;
+}
+
+/** 技能脚本注册索引 */
+const SKILL_SCRIPT_REGISTRATION_MAP: Map<number, SkillScriptRegistration> = new Map([
+    [101, { scriptName: 'PierceProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
+    [102, { scriptName: 'ExplodeProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
+    [103, { scriptName: 'KillingSpree', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [104, { scriptName: 'ShotgunBurst', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
+    [105, { scriptName: 'GoldenShield', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
+    [106, { scriptName: 'ExtraAmmo', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [107, { scriptName: 'FoxRush', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
+    [1001, { scriptName: 'RocketStorm', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1002, { scriptName: 'ChainLightning', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1003, { scriptName: 'TrainCharge', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1004, { scriptName: 'RabbitGun', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1005, { scriptName: 'OrbitSword', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1006, { scriptName: 'RuneStrike', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1007, { scriptName: 'FireBow', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1008, { scriptName: 'IceArmor', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1009, { scriptName: 'Boomerang', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1010, { scriptName: 'OrbitalCannon', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [1011, { scriptName: 'ShotgunPierce', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10001, { scriptName: 'TrackingRocketStorm', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10002, { scriptName: 'LightningStrike', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10004, { scriptName: 'RabbitGun', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10005, { scriptName: 'OrbitSword', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10006, { scriptName: 'RuneStrikePierce', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10008, { scriptName: 'IceArmor', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10009, { scriptName: 'Boomerang', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+    [10010, { scriptName: 'OrbitalCannon', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
 ]);
 
 /** 支持按技能编号初始化硬编码配置的技能脚本 */
@@ -47,8 +57,8 @@ type HardcodedSkillConfig = BaseSkillConfig & {
 };
 
 /** 读取预览字符串字段 */
-export function readSkillPreviewString(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string) {
-    const rawValue = skillPreview[fieldName];
+export function readSkillRuntimeString(skillRuntimeConfig: BattleSkillRuntimeConfig, fieldName: string) {
+    const rawValue = skillRuntimeConfig[fieldName];
     if (rawValue === undefined || rawValue === null) {
         return '';
     }
@@ -56,32 +66,32 @@ export function readSkillPreviewString(skillPreview: BattleSkillPrefabConfigPrev
 }
 
 /** 读取预览数字字段 */
-export function readSkillPreviewNumber(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string) {
-    const rawValue = skillPreview[fieldName];
+export function readSkillRuntimeNumber(skillRuntimeConfig: BattleSkillRuntimeConfig, fieldName: string) {
+    const rawValue = skillRuntimeConfig[fieldName];
     if (rawValue === undefined || rawValue === null || rawValue === '') {
         return 0;
     }
     const numberValue = Number(rawValue);
     if (!Number.isFinite(numberValue)) {
-        throw new Error(`[PrefabSkillRuntimeData] 技能预览数字字段非法: skillId=${skillPreview.skillId}, field=${fieldName}, value=${rawValue}`);
+        throw new Error(`[SkillRuntimeData] 技能运行数字字段非法: skillId=${skillRuntimeConfig.skillId}, field=${fieldName}, value=${rawValue}`);
     }
     return numberValue;
 }
 
 /** 读取预览数组数字字段 */
-export function readSkillPreviewNumberArray(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string) {
-    const rawValue = skillPreview[fieldName];
+export function readSkillRuntimeNumberArray(skillRuntimeConfig: BattleSkillRuntimeConfig, fieldName: string) {
+    const rawValue = skillRuntimeConfig[fieldName];
     if (rawValue === undefined || rawValue === null) {
         return [];
     }
     if (!Array.isArray(rawValue)) {
-        throw new Error(`[PrefabSkillRuntimeData] 技能预览数组字段非法: skillId=${skillPreview.skillId}, field=${fieldName}`);
+        throw new Error(`[SkillRuntimeData] 技能运行数组字段非法: skillId=${skillRuntimeConfig.skillId}, field=${fieldName}`);
     }
     const result: number[] = new Array<number>(rawValue.length);
     for (let i = 0; i < rawValue.length; i++) {
         const numberValue = Number(rawValue[i]);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能预览数组项非法: skillId=${skillPreview.skillId}, field=${fieldName}, value=${rawValue[i]}`);
+            throw new Error(`[SkillRuntimeData] 技能运行数组项非法: skillId=${skillRuntimeConfig.skillId}, field=${fieldName}, value=${rawValue[i]}`);
         }
         result[i] = numberValue;
     }
@@ -89,41 +99,41 @@ export function readSkillPreviewNumberArray(skillPreview: BattleSkillPrefabConfi
 }
 
 /** 按等级读取预览数值 */
-export function readSkillPreviewLevelNumberValue(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string, skillLevel: number) {
-    const rawValue = skillPreview[fieldName];
+export function readSkillRuntimeLevelNumberValue(skillRuntimeConfig: BattleSkillRuntimeConfig, fieldName: string, skillLevel: number) {
+    const rawValue = skillRuntimeConfig[fieldName];
     if (!Array.isArray(rawValue)) {
-        return readSkillPreviewNumber(skillPreview, fieldName);
+        return readSkillRuntimeNumber(skillRuntimeConfig, fieldName);
     }
-    const levelArray = readSkillPreviewNumberArray(skillPreview, fieldName);
+    const levelArray = readSkillRuntimeNumberArray(skillRuntimeConfig, fieldName);
     const safeSkillLevel = skillLevel | 0;
     if (safeSkillLevel <= 0) {
-        throw new Error(`[PrefabSkillRuntimeData] 技能等级非法: skillId=${skillPreview.skillId}, field=${fieldName}, skillLevel=${skillLevel}`);
+        throw new Error(`[SkillRuntimeData] 技能等级非法: skillId=${skillRuntimeConfig.skillId}, field=${fieldName}, skillLevel=${skillLevel}`);
     }
     const levelIndex = Math.min(levelArray.length - 1, safeSkillLevel - 1);
     return levelArray[levelIndex];
 }
 
 /** 读取图标分包 */
-export function readSkillIconBundle(skillPreview: BattleSkillPrefabConfigPreview) {
-    const iconBundle = readSkillPreviewString(skillPreview, 'iconBundle');
+export function readSkillIconBundle(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+    const iconBundle = readSkillRuntimeString(skillRuntimeConfig, 'iconBundle');
     if (iconBundle.length > 0) {
         return iconBundle;
     }
-    return readSkillPreviewString(skillPreview, 'bundleName');
+    return readSkillRuntimeString(skillRuntimeConfig, 'bundleName');
 }
 
 /** 读取图标路径 */
-export function readSkillIconPath(skillPreview: BattleSkillPrefabConfigPreview) {
-    return readSkillPreviewString(skillPreview, 'iconPath');
+export function readSkillIconPath(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+    return readSkillRuntimeString(skillRuntimeConfig, 'iconPath');
 }
 
 /** 读取施法模式 */
-export function readSkillCastMode(skillPreview: BattleSkillPrefabConfigPreview) {
-    const castMode = readSkillPreviewString(skillPreview, 'castMode');
+export function readSkillCastMode(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+    const castMode = readSkillRuntimeString(skillRuntimeConfig, 'castMode');
     if (castMode !== BattleSkillCastMode.AUTO) {
         if (castMode !== BattleSkillCastMode.MANUAL) {
             if (castMode !== BattleSkillCastMode.PASSIVE) {
-                throw new Error(`[PrefabSkillRuntimeData] 技能施法模式非法: skillId=${skillPreview.skillId}, castMode=${castMode}`);
+                throw new Error(`[SkillRuntimeData] 技能施法模式非法: skillId=${skillRuntimeConfig.skillId}, castMode=${castMode}`);
             }
         }
     }
@@ -131,8 +141,8 @@ export function readSkillCastMode(skillPreview: BattleSkillPrefabConfigPreview) 
 }
 
 /** 是否命中指定词条 */
-export function hasPreviewAffectedEntryId(skillPreview: BattleSkillPrefabConfigPreview, entryId: number) {
-    const entryIdList = readSkillPreviewNumberArray(skillPreview, 'affectedEntryIdList');
+export function hasSkillRuntimeAffectedEntryId(skillRuntimeConfig: BattleSkillRuntimeConfig, entryId: number) {
+    const entryIdList = readSkillRuntimeNumberArray(skillRuntimeConfig, 'affectedEntryIdList');
     for (let i = 0; i < entryIdList.length; i++) {
         if ((entryIdList[i] | 0) === (entryId | 0)) {
             return true;
@@ -142,15 +152,15 @@ export function hasPreviewAffectedEntryId(skillPreview: BattleSkillPrefabConfigP
 }
 
 /** 是否命中指定属性键 */
-export function hasPreviewAffectedAttrKey(skillPreview: BattleSkillPrefabConfigPreview, attrKey: string) {
-    const attrIdList = readSkillPreviewNumberArray(skillPreview, 'affectedAttrIdList');
+export function hasSkillRuntimeAffectedAttrKey(skillRuntimeConfig: BattleSkillRuntimeConfig, attrKey: string) {
+    const attrIdList = readSkillRuntimeNumberArray(skillRuntimeConfig, 'affectedAttrIdList');
     if (attrIdList.length <= 0) {
         return false;
     }
     if ((attrIdList[0] | 0) === 1) {
         return true;
     }
-    const affectedAttrKeyList = skillPreview['affectedAttrKeyList'];
+    const affectedAttrKeyList = skillRuntimeConfig['affectedAttrKeyList'];
     if (!Array.isArray(affectedAttrKeyList)) {
         return false;
     }
@@ -163,18 +173,18 @@ export function hasPreviewAffectedAttrKey(skillPreview: BattleSkillPrefabConfigP
 }
 
 /** 读取有效伤害范围比例基数 */
-export function readSkillEffectiveDamageRangeScaleBase(skillPreview: BattleSkillPrefabConfigPreview) {
-    const scaleBase = readSkillPreviewNumber(skillPreview, 'effectiveDamageRangeScaleBase');
+export function readSkillEffectiveDamageRangeScaleBase(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+    const scaleBase = readSkillRuntimeNumber(skillRuntimeConfig, 'effectiveDamageRangeScaleBase');
     if (scaleBase < 0) {
-        throw new Error(`[PrefabSkillRuntimeData] 技能有效伤害范围比例基数非法: skillId=${skillPreview.skillId}, scaleBase=${scaleBase}`);
+        throw new Error(`[SkillRuntimeData] 技能有效伤害范围比例基数非法: skillId=${skillRuntimeConfig.skillId}, scaleBase=${scaleBase}`);
     }
     return scaleBase;
 }
 
 /** 构建技能伤害效果列表 */
-export function buildSkillPreviewEffectList(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+export function buildSkillRuntimeEffectList(skillRuntimeConfig: BattleSkillRuntimeConfig, skillLevel: number) {
     const effectList: EffectRuntime[] = [];
-    const damageValue = readSkillPreviewLevelNumberValue(skillPreview, 'damageByLevel', skillLevel);
+    const damageValue = readSkillRuntimeLevelNumberValue(skillRuntimeConfig, 'damageByLevel', skillLevel);
     if (damageValue > 0) {
         effectList.push({
             effectId: 0,
@@ -222,10 +232,7 @@ const SKILL_ICON_BUNDLE_NAME = 'common';
 /** 技能图标固定目录 */
 const SKILL_ICON_DIRECTORY = 'icon/';
 /** 技能资源固定分包 */
-const SKILL_PREFAB_BUNDLE_NAME = 'skill';
-
-/** 主动技能编号集合 */
-const MANUAL_SKILL_ID_SET: Set<number> = new Set([101, 102, 104, 105, 107]);
+const SKILL_RESOURCE_BUNDLE_NAME = 'skill';
 
 /** 基础属性配置行 */
 interface AttributeRow {
@@ -237,19 +244,19 @@ interface AttributeRow {
 type SkillConfigConstructor = new () => HardcodedSkillConfig;
 
 /** 技能定义运行时 */
-export interface PrefabSkillDefinitionRuntime {
+export interface SkillRuntimeDefinition {
     /** 技能编号 */
     skillId: number;
     /** 技能脚本名 */
     scriptName: string;
     /** 技能脚本构造器 */
     scriptCtor: SkillConfigConstructor;
-    /** 技能预览配置 */
-    preview: BattleSkillPrefabConfigPreview;
+    /** 技能运行时配置 */
+    config: BattleSkillRuntimeConfig;
 }
 
 /** 技能定义缓存中心 */
-export class PrefabSkillRuntimeData {
+export class SkillRuntimeData {
     /** 配置表缓存中心 */
     private _dataConfig: DataConfig;
 
@@ -260,14 +267,14 @@ export class PrefabSkillRuntimeData {
     private _initializationTask: Promise<void> = null;
 
     /** 技能定义索引 */
-    private _skillDefinitionMap: Map<number, PrefabSkillDefinitionRuntime> = new Map();
+    private _skillDefinitionMap: Map<number, SkillRuntimeDefinition> = new Map();
 
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
     }
 
     /** 确保技能定义缓存完成 */
-    public async ensureInitialized(onProgress?: PrefabSkillRuntimeLoadProgressHandler) {
+    public async ensureInitialized(onProgress?: SkillRuntimeLoadProgressHandler) {
         if (this._isReady) {
             return;
         }
@@ -284,7 +291,7 @@ export class PrefabSkillRuntimeData {
     }
 
     /** 初始化技能运行时数据 */
-    private async initializeRuntimeData(onProgress?: PrefabSkillRuntimeLoadProgressHandler) {
+    private async initializeRuntimeData(onProgress?: SkillRuntimeLoadProgressHandler) {
         await this._dataConfig.ensureLoaded();
         this._skillDefinitionMap = this.buildSkillDefinitionMap(onProgress);
         this._isReady = true;
@@ -297,14 +304,14 @@ export class PrefabSkillRuntimeData {
         const safeSkillId = skillId | 0;
         const skillDefinition = this._skillDefinitionMap.get(safeSkillId);
         if (!skillDefinition) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能定义不存在: skillId=${safeSkillId}`);
+            throw new Error(`[SkillRuntimeData] 技能定义不存在: skillId=${safeSkillId}`);
         }
         return skillDefinition;
     }
 
-    /** 获取单个技能预览配置 */
-    public getSkillPreview(skillId: number) {
-        return this.getSkillDefinition(skillId).preview;
+    /** 获取单个技能运行时配置 */
+    public getSkillRuntimeConfig(skillId: number) {
+        return this.getSkillDefinition(skillId).config;
     }
 
     /** 创建技能脚本节点 */
@@ -321,9 +328,9 @@ export class PrefabSkillRuntimeData {
         this.ensureReady();
 
         if (this._skillDefinitionMap.size <= 0) {
-            throw new Error('[PrefabSkillRuntimeData] 技能定义列表为空，无法读取技能公共资源分包');
+            throw new Error('[SkillRuntimeData] 技能定义列表为空，无法读取技能公共资源分包');
         }
-        return SKILL_PREFAB_BUNDLE_NAME;
+        return SKILL_RESOURCE_BUNDLE_NAME;
     }
 
     /** 获取全部技能定义索引 */
@@ -333,9 +340,9 @@ export class PrefabSkillRuntimeData {
     }
 
     /** 构建技能定义索引 */
-    private buildSkillDefinitionMap(onProgress?: PrefabSkillRuntimeLoadProgressHandler) {
+    private buildSkillDefinitionMap(onProgress?: SkillRuntimeLoadProgressHandler) {
         const skillIndexTable = this._dataConfig.getTable<Record<string, SkillIndexRow>>(SKILL_DATA_TABLE_NAME);
-        const skillDefinitionMap: Map<number, PrefabSkillDefinitionRuntime> = new Map();
+        const skillDefinitionMap: Map<number, SkillRuntimeDefinition> = new Map();
         const skillRowKeyList = Object.keys(skillIndexTable);
         /** 技能定义总数量 */
         const totalCount = skillRowKeyList.length;
@@ -344,14 +351,14 @@ export class PrefabSkillRuntimeData {
             const skillIndexRow = skillIndexTable[skillRowKey];
             const skillId = this.readSkillId(skillRowKey);
             if (skillDefinitionMap.has(skillId)) {
-                throw new Error(`[PrefabSkillRuntimeData] 技能编号重复: table=${SKILL_DATA_TABLE_NAME}, row=${skillRowKey}, skillId=${skillId}`);
+                throw new Error(`[SkillRuntimeData] 技能编号重复: table=${SKILL_DATA_TABLE_NAME}, row=${skillRowKey}, skillId=${skillId}`);
             }
 
             const tableName = this.readRequiredStringField(skillIndexRow, 'table', SKILL_DATA_TABLE_NAME, skillRowKey);
             const skillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>(tableName);
             const skillRow = skillTable[skillRowKey];
             if (skillRow === undefined) {
-                throw new Error(`[PrefabSkillRuntimeData] 技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
+                throw new Error(`[SkillRuntimeData] 技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
             }
             const skillDefinition = this.buildSkillDefinition(skillId, skillRow, tableName);
             skillDefinitionMap.set(skillId, skillDefinition);
@@ -364,24 +371,30 @@ export class PrefabSkillRuntimeData {
 
     /** 直接由配置表构建技能定义 */
     private buildSkillDefinition(skillId: number, skillRow: NewSkillRow, tableName: string) {
-        const scriptName = HARDCODED_SKILL_SCRIPT_NAME_MAP.get(skillId);
-        if (scriptName === undefined) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能脚本映射不存在: skillId=${skillId}`);
+        const scriptRegistration = SKILL_SCRIPT_REGISTRATION_MAP.get(skillId);
+        if (scriptRegistration === undefined) {
+            throw new Error(`[SkillRuntimeData] 技能脚本映射不存在: skillId=${skillId}`);
         }
+        const scriptName = scriptRegistration.scriptName;
         const scriptCtor = js.getClassByName(scriptName) as (new () => HardcodedSkillConfig) | null | undefined;
         if (scriptCtor === null || scriptCtor === undefined) {
-            throw new Error(`[PrefabSkillRuntimeData] 硬编码技能脚本未注册: skillId=${skillId}, scriptName=${scriptName}`);
+            throw new Error(`[SkillRuntimeData] 硬编码技能脚本未注册: skillId=${skillId}, scriptName=${scriptName}`);
         }
         return {
             skillId: skillId,
             scriptName: scriptName,
             scriptCtor: scriptCtor,
-            preview: this.buildSkillPreview(skillId, skillRow, tableName),
-        } as PrefabSkillDefinitionRuntime;
+            config: this.buildSkillRuntimeConfig(skillId, skillRow, tableName, scriptRegistration),
+        } as SkillRuntimeDefinition;
     }
 
     /** 直接由技能表构建运行时配置 */
-    private buildSkillPreview(skillId: number, skillRow: NewSkillRow, tableName: string) {
+    private buildSkillRuntimeConfig(
+        skillId: number,
+        skillRow: NewSkillRow,
+        tableName: string,
+        scriptRegistration: SkillScriptRegistration,
+    ) {
         const rowKey = `${skillId}`;
         const skillName = this.readRequiredStringField(skillRow, 'name', tableName, rowKey);
         const iconName = this.readRequiredStringField(skillRow, 'iconPath', tableName, rowKey);
@@ -396,14 +409,14 @@ export class PrefabSkillRuntimeData {
         const tableCooldownByLevel = this.readOptionalNumberArrayField(skillRow, 'cooldown', skillId);
         const tableAffectedAttrIdList = this.readOptionalNumberArrayField(skillRow, 'attrId', skillId);
         const tableAffectedEntryIdList = this.readOptionalNumberArrayField(skillRow, 'entryIdList', skillId);
-        const preview: BattleSkillPrefabConfigPreview = {
+        const preview: BattleSkillRuntimeConfig = {
             ...skillRow,
             skillId: skillId,
             skillName: skillName,
             iconPath: `${SKILL_ICON_DIRECTORY}${iconName}`,
             desc: tableDesc,
-            isUpgrade: !MANUAL_SKILL_ID_SET.has(skillId),
-            castMode: MANUAL_SKILL_ID_SET.has(skillId) ? BattleSkillCastMode.MANUAL : BattleSkillCastMode.AUTO,
+            isUpgrade: scriptRegistration.isUpgrade,
+            castMode: scriptRegistration.castMode,
             bundleName: SKILL_ICON_BUNDLE_NAME,
             iconBundle: SKILL_ICON_BUNDLE_NAME,
             defaultCooldown: defaultCooldown,
@@ -430,14 +443,14 @@ export class PrefabSkillRuntimeData {
     /** 构建技能受影响基础属性结算键列表 */
     private buildAffectedAttrKeyList(
         skillId: number,
-        scriptPreview: BattleSkillPrefabConfigPreview,
+        scriptPreview: BattleSkillRuntimeConfig,
     ) {
         const rawAffectedAttrIdList = scriptPreview['affectedAttrIdList'];
         if (rawAffectedAttrIdList === undefined || rawAffectedAttrIdList === null) {
             return [];
         }
         if (!Array.isArray(rawAffectedAttrIdList)) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能受影响基础属性字段非法: skillId=${skillId}`);
+            throw new Error(`[SkillRuntimeData] 技能受影响基础属性字段非法: skillId=${skillId}`);
         }
 
         /** 技能受影响基础属性编号列表 */
@@ -445,7 +458,7 @@ export class PrefabSkillRuntimeData {
         for (let i = 0; i < rawAffectedAttrIdList.length; i++) {
             const attrId = Number(rawAffectedAttrIdList[i]);
             if (!Number.isSafeInteger(attrId) || attrId < 0) {
-                throw new Error(`[PrefabSkillRuntimeData] 技能受影响基础属性编号非法: skillId=${skillId}, index=${i}, value=${rawAffectedAttrIdList[i]}`);
+                throw new Error(`[SkillRuntimeData] 技能受影响基础属性编号非法: skillId=${skillId}, index=${i}, value=${rawAffectedAttrIdList[i]}`);
             }
             affectedAttrIdList[i] = attrId;
         }
@@ -461,12 +474,12 @@ export class PrefabSkillRuntimeData {
             /** 当前属性配置 */
             const attributeRow = attributeTable[attributeRowKey];
             if (!attributeRow) {
-                throw new Error(`[PrefabSkillRuntimeData] attributeData 缺少技能受影响基础属性映射: skillId=${skillId}, attributeId=${attrId}`);
+                throw new Error(`[SkillRuntimeData] attributeData 缺少技能受影响基础属性映射: skillId=${skillId}, attributeId=${attrId}`);
             }
             /** 当前属性结算键 */
             const statsKey = String(attributeRow.statsKey).trim();
             if (statsKey.length <= 0) {
-                throw new Error(`[PrefabSkillRuntimeData] attributeData 结算键为空: row=${attributeRowKey}, attributeId=${attrId}`);
+                throw new Error(`[SkillRuntimeData] attributeData 结算键为空: row=${attributeRowKey}, attributeId=${attrId}`);
             }
             affectedAttrKeyList.push(statsKey);
         }
@@ -478,11 +491,11 @@ export class PrefabSkillRuntimeData {
         const rowRecord = row as { [key: string]: unknown };
         const rawValue = rowRecord[fieldName];
         if (rawValue === undefined || rawValue === null) {
-            throw new Error(`[PrefabSkillRuntimeData] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            throw new Error(`[SkillRuntimeData] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
         const stringValue = String(rawValue).trim();
         if (stringValue.length <= 0) {
-            throw new Error(`[PrefabSkillRuntimeData] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            throw new Error(`[SkillRuntimeData] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
         return stringValue;
     }
@@ -492,10 +505,10 @@ export class PrefabSkillRuntimeData {
         const rowRecord = row as { [key: string]: unknown };
         const rawValue = rowRecord[fieldName];
         if (rawValue === undefined || rawValue === null) {
-            throw new Error(`[PrefabSkillRuntimeData] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            throw new Error(`[SkillRuntimeData] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
         if (typeof rawValue !== 'boolean') {
-            throw new Error(`[PrefabSkillRuntimeData] 配置布尔字段非法: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+            throw new Error(`[SkillRuntimeData] 配置布尔字段非法: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
         return rawValue;
     }
@@ -509,18 +522,18 @@ export class PrefabSkillRuntimeData {
         }
         if (typeof rawValue === 'number') {
             if (!Number.isFinite(rawValue)) {
-                throw new Error(`[PrefabSkillRuntimeData] 技能表数值字段非法: skillId=${skillId}, field=${fieldName}, value=${rawValue}`);
+                throw new Error(`[SkillRuntimeData] 技能表数值字段非法: skillId=${skillId}, field=${fieldName}, value=${rawValue}`);
             }
             return [rawValue];
         }
         if (!Array.isArray(rawValue)) {
-            throw new Error(`[PrefabSkillRuntimeData] 技能表数值数组字段非法: skillId=${skillId}, field=${fieldName}`);
+            throw new Error(`[SkillRuntimeData] 技能表数值数组字段非法: skillId=${skillId}, field=${fieldName}`);
         }
         const result: number[] = new Array<number>(rawValue.length);
         for (let i = 0; i < rawValue.length; i++) {
             const value = Number(rawValue[i]);
             if (!Number.isFinite(value)) {
-                throw new Error(`[PrefabSkillRuntimeData] 技能表数组项非法: skillId=${skillId}, field=${fieldName}, index=${i}, value=${rawValue[i]}`);
+                throw new Error(`[SkillRuntimeData] 技能表数组项非法: skillId=${skillId}, field=${fieldName}, index=${i}, value=${rawValue[i]}`);
             }
             result[i] = value;
         }
@@ -537,14 +550,14 @@ export class PrefabSkillRuntimeData {
         /** 配置键数值 */
         const keyId = Number(rowKey);
         if (!Number.isSafeInteger(keyId)) {
-            throw new Error(`[PrefabSkillRuntimeData] 配置键不是整数: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            throw new Error(`[SkillRuntimeData] 配置键不是整数: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
         if (mustBePositive) {
             if (keyId <= 0) {
-                throw new Error(`[PrefabSkillRuntimeData] 配置键必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+                throw new Error(`[SkillRuntimeData] 配置键必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}`);
             }
         } else if (keyId < 0) {
-            throw new Error(`[PrefabSkillRuntimeData] 配置键不能小于0: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            throw new Error(`[SkillRuntimeData] 配置键不能小于0: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
         return keyId;
     }
@@ -552,7 +565,7 @@ export class PrefabSkillRuntimeData {
     /** 确保实例已初始化 */
     private ensureReady() {
         if (!this._isReady) {
-            throw new Error('[PrefabSkillRuntimeData] 技能定义尚未初始化，请先调用 ensureInitialized()');
+            throw new Error('[SkillRuntimeData] 技能定义尚未初始化，请先调用 ensureInitialized()');
         }
     }
 }

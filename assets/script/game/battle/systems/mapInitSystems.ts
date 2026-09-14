@@ -56,7 +56,7 @@ export class MapInitSystems extends BaseWindow {
         super.initUI();
         this.addListener();
     }
-    
+
     public addListener(){
         this._initMapTask = this.initMap();
     }
@@ -70,7 +70,7 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /**初始化地图*/
-    public async initMap(){ 
+    public async initMap(){
         app.combatData.battleTimeSystem = new BattleTimeSystem();
         app.combatData.battleTimeSystem.reset();
         app.combatData.battlePauseSystem = new BattlePauseSystem();
@@ -332,7 +332,7 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',15,100,'battleCommon','ShowNumber'));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',15,100,'battleCommon','ShowNumber'));
         //预加载通用命中特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',10,100,app.prefabSkillRuntimeData.getSharedSkillBundle()));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',10,100,app.skillRuntimeData.getSharedSkillBundle()));
         //预加载死亡文字特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,100,'battleCommon','EffectPlayAnim'));
         // 预加载 Boss 掉落金色光柱特效
@@ -412,7 +412,7 @@ export class MapInitSystems extends BaseWindow {
         await Promise.all(registerTaskList);
     }
     /**初始化英雄角色*/
-    public async initHero(){ 
+    public async initHero(){
         await app.heroRuntimeData.ensureInitialized();
 
         const playNode = await app.loadResMgr.loadAsset<Prefab>(
@@ -995,4 +995,4 @@ export class MapInitSystems extends BaseWindow {
     }
 
 
-} 
+}

@@ -15,7 +15,7 @@ import { EntryRuntimeData } from './cfg/entryRuntimeData';
 import { EffectRuntimeData } from './cfg/effectRuntimeData';
 import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
-import { PrefabSkillRuntimeData } from './cfg/prefabSkillRuntimeData';
+import { SkillRuntimeData } from './cfg/skillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
 import { GameRulesConfig } from './game/battle/config/gameRulesConfig';
 import { TaskRuntimeData } from './cfg/taskRuntimeData';
@@ -80,7 +80,7 @@ class App{
     /**物品运行时整理器 */
     private _itemRuntimeData!:ItemRuntimeData;
     /**技能 prefab 运行时整理器 */
-    private _prefabSkillRuntimeData!:PrefabSkillRuntimeData;
+    private _skillRuntimeData!:SkillRuntimeData;
     /**技能运行时整理器 */
     /**武器词条运行时整理器 */
     private _weaponEntryRuntimeData!:WeaponEntryRuntimeData;
@@ -151,7 +151,7 @@ class App{
         this._colorAffixRuntimeData = new ColorAffixRuntimeData(this._dataConfig);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData, this._loadResMgr);
-        this._prefabSkillRuntimeData = new PrefabSkillRuntimeData(this._dataConfig);
+        this._skillRuntimeData = new SkillRuntimeData(this._dataConfig);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._gameRulesConfig = new GameRulesConfig(this._dataConfig);
         this._taskRuntimeData = new TaskRuntimeData(this._dataConfig);
@@ -255,11 +255,11 @@ class App{
     /**
      * 日志管理
      */
-    public get logMgr(){        
+    public get logMgr(){
         return this._logMgr;
     }
 
-    
+
     /**
      * 通知
      */
@@ -373,8 +373,8 @@ class App{
     }
 
     /**获取技能 prefab 运行时整理器 */
-    public get prefabSkillRuntimeData(): PrefabSkillRuntimeData {
-        return this._prefabSkillRuntimeData;
+    public get skillRuntimeData(): SkillRuntimeData {
+        return this._skillRuntimeData;
     }
 
     /**获取技能运行时整理器 */

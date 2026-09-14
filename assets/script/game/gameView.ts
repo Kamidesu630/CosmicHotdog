@@ -216,7 +216,7 @@ export class GameView extends BaseView {
         );
         /** 战斗加载阶段确保技能预制体资源已加载 */
         app.uiMgr.setLoadingGameWindowDescription('正在加载技能资源...');
-        await app.prefabSkillRuntimeData.ensureInitialized((completedCount, totalCount) => {
+        await app.skillRuntimeData.ensureInitialized((completedCount, totalCount) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在加载技能资源 (${completedCount}/${totalCount})...`);
         });
         app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');

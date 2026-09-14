@@ -1,7 +1,7 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
+import { hasSkillRuntimeAffectedEntryId } from '../../../../../cfg/skillRuntimeData';
 import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../../entity/hero/heroStats';
@@ -11,7 +11,7 @@ import type { UnitController } from '../../../../entity/unit/unitController';
 import type { UnitStats } from '../../../../entity/unit/unitStats';
 import {
     BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
+    BattleSkillRuntimeConfig,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
@@ -58,19 +58,19 @@ const ADVANCED_ORBITAL_CANNON_EXP_DROP_ITEM_ID = 504;
 @ccclass('OrbitalCannon')
 export class OrbitalCannon extends BaseWeaponSkillConfig {
     /** 每次施法的爆炸数量 */
-    public configExplosionCount: number = 1;
+    public configExplosionCount: number = 0;
 
     /** 爆炸伤害半径 */
-    public configExplosionRadius: number = 400;
+    public configExplosionRadius: number = 0;
 
     /** 累计经验转伤害比例 */
-    public configExperienceBonusDamageRatio: number = 0.1;
+    public configExperienceBonusDamageRatio: number = 0;
 
     /** 是否为进化武器 */
     public configIsAdvancedWeapon: boolean = false;
 
     /** 进化普通怪经验掉落倍率 */
-    public configAdvancedExperienceDropMultiplier: number = 1.5;
+    public configAdvancedExperienceDropMultiplier: number = 0;
 
     /** 自动施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -92,15 +92,9 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每10秒，在自身周围随机区域引发轨道轰炸，对爆炸范围内的全部敌人造成高额伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 106, 110];
-        this.configCooldownByLevel = [70, 60, 52, 42, 33];
-        this.configDamageByLevel = [1000, 1200, 1400, 1600, 1800];
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 150;
         this.configProjectileBasePixelDiameter = 75;
-        this.configSearchRange = 400;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -110,19 +104,11 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 106, 110];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 150;
         this.configProjectileBasePixelDiameter = 75;
-        this.configSearchRange = 400;
-        this.configExplosionCount = 1;
-        this.configExplosionRadius = 400;
-        this.configExperienceBonusDamageRatio = 0.1;
-        this.configAdvancedExperienceDropMultiplier = 1.5;
         if (skillId === ORBITAL_CANNON_SKILL_ID) {
             this.configDesc = '在自身周围随机区域引发1次爆炸，对爆炸范围敌人造成高额伤害。';
             this.configCooldownByLevel = [70, 60, 52, 42, 33];
@@ -173,20 +159,6 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         this._isAutoCasting = false;
     }
 
-    /** 构建当前预制体配置快照 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'randomAreaAroundCaster',
-            triggerKey: 'activeCast',
-            impactRadius: this.configSearchRange,
-            explosionCount: this.configExplosionCount,
-            explosionRadius: this.configExplosionRadius,
-            experienceBonusDamageRatio: this.configExperienceBonusDamageRatio,
-        };
-    }
-
     /** 执行一次轨道轰炸 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         app.audioMgr.playOrbitalCannonCastClip();
@@ -194,7 +166,7 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const heroStats = this.getHeroStats(skillSource);
         const explosionCount = this.buildExplosionCount();
-        const explosionRadius = this.buildExplosionRadius(attributeStats, skillSource.skillPreview);
+        const explosionRadius = this.buildExplosionRadius(attributeStats, skillSource.skillRuntimeConfig);
         const damageEffectList = this.buildDamageEffectList(skillSource, attributeStats, heroStats);
         const effectContext = this.buildEffectContext(skillSource);
 
@@ -286,8 +258,8 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         heroStats: HeroStats,
     ) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(skillSource.skillPreview, baseDamage)
-            + this.buildExperienceBonusDamage(heroStats, skillSource.skillPreview);
+        const finalDamage = attributeStats.buildSkillFinalDamage(skillSource.skillRuntimeConfig, baseDamage)
+            + this.buildExperienceBonusDamage(heroStats, skillSource.skillRuntimeConfig);
         const effectList: EffectRuntime[] = [{
             effectId: 0,
             name: 'orbitalCannonDamage',
@@ -318,20 +290,20 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
     }
 
     /** 构建最终爆炸半径 */
-    private buildExplosionRadius(attributeStats: BattleAttributeStats, skillPreview: BattleSkillPrefabConfigPreview) {
+    private buildExplosionRadius(attributeStats: BattleAttributeStats, skillRuntimeConfig: BattleSkillRuntimeConfig) {
         const explosionRadius = this.configExplosionRadius;
         if (explosionRadius <= 0) {
             throw new Error(`[OrbitalCannon] 爆炸半径必须大于0: radius=${explosionRadius}`);
         }
-        return attributeStats.buildSkillRangeValue(explosionRadius, skillPreview);
+        return attributeStats.buildSkillRangeValue(explosionRadius, skillRuntimeConfig);
     }
 
     /** 构建累计经验带来的额外伤害 */
     private buildExperienceBonusDamage(
         heroStats: HeroStats,
-        skillPreview: BattleSkillPrefabConfigPreview,
+        skillRuntimeConfig: BattleSkillRuntimeConfig,
     ) {
-        if (!hasPreviewAffectedEntryId(skillPreview, ORBITAL_CANNON_EXP_GAIN_ENTRY_ID)) {
+        if (!hasSkillRuntimeAffectedEntryId(skillRuntimeConfig, ORBITAL_CANNON_EXP_GAIN_ENTRY_ID)) {
             return 0;
         }
         return heroStats.currentTotalBattleExperience * this.readExperienceBonusDamageRatio();
@@ -360,7 +332,7 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillRuntimeConfig);
     }
 
     /** 构建随机爆炸中心 */

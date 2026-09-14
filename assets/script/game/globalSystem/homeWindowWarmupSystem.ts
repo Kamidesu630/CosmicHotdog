@@ -93,7 +93,7 @@ export class HomeWindowWarmupSystem extends Component {
         if (this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length) {
             if (!this._hasWarmedBattleSkillResources) {
                 try {
-                    await app.prefabSkillRuntimeData.ensureInitialized();
+                    await app.skillRuntimeData.ensureInitialized();
                     this._hasWarmedBattleSkillResources = true;
                 }
                 catch (error) {

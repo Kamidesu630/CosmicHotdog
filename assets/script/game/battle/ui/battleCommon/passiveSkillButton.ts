@@ -1,9 +1,9 @@
 import { _decorator, Animation, Color, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
-import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
+import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
+import { BattleSkillRuntimeConfig } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -20,8 +20,8 @@ const PASSIVE_SKILL_TRIGGER_EFFECT_DURATION = 0.5;
 interface PassiveSkillButtonInitData {
     /** 技能编号 */
     skillId: number;
-    /** 技能预览配置 */
-    skillPreview: BattleSkillPrefabConfigPreview;
+    /** 技能运行时配置 */
+    skillRuntimeConfig: BattleSkillRuntimeConfig;
     /** 是否启用进度条 */
     isProgressEnabled: boolean;
     /** 是否启用进度数值文本 */
@@ -90,14 +90,14 @@ export class PassiveSkillButton extends BaseWindow {
         this.views['bar'].active = this._isProgressEnabled;
         this.views['num'].active = this._isProgressEnabled && this._isProgressTextEnabled;
         this._lightNode.active = false;
-        this.loadIcon(data.skillPreview, data.isLoadValid);
+        this.loadIcon(data.skillRuntimeConfig, data.isLoadValid);
         app.notification.on(AppEventType.PLAY_HERO_PASSIVE_SKILL_TRIGGER_EFFECT_EVENT, this.onPassiveSkillTriggered, this);
         if (!this._isProgressEnabled) {
             return;
         }
         this._progressSprite.fillRange = 0;
         this._progressSprite.color = PASSIVE_SKILL_PROGRESS_CHARGING_COLOR;
-        this.loadProgressSprite(data.skillPreview, data.isLoadValid);
+        this.loadProgressSprite(data.skillRuntimeConfig, data.isLoadValid);
         app.notification.on(AppEventType.UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT, this.onPassiveSkillProgressChanged, this);
         this.refreshProgress();
     }
@@ -134,12 +134,12 @@ export class PassiveSkillButton extends BaseWindow {
     }
 
     /** 加载被动技能图标 */
-    private async loadIcon(skillPreview: BattleSkillPrefabConfigPreview, isLoadValid: () => boolean) {
+    private async loadIcon(skillRuntimeConfig: BattleSkillRuntimeConfig, isLoadValid: () => boolean) {
         /** 技能图标资源包名 */
-        const bundleName = readSkillIconBundle(skillPreview);
+        const bundleName = readSkillIconBundle(skillRuntimeConfig);
 
         /** 技能图标资源路径 */
-        const iconPath = readSkillIconPath(skillPreview);
+        const iconPath = readSkillIconPath(skillRuntimeConfig);
 
         /** 开启进度条时使用进度条专用图标，避免与填充层纹理重复 */
         const displayIconPath = this._isProgressEnabled ? iconPath + '_bar' : iconPath;
@@ -157,12 +157,12 @@ export class PassiveSkillButton extends BaseWindow {
     }
 
     /** 加载被动技能进度条图片 */
-    private async loadProgressSprite(skillPreview: BattleSkillPrefabConfigPreview, isLoadValid: () => boolean) {
+    private async loadProgressSprite(skillRuntimeConfig: BattleSkillRuntimeConfig, isLoadValid: () => boolean) {
         /** 技能图标资源包名 */
-        const bundleName = readSkillIconBundle(skillPreview);
+        const bundleName = readSkillIconBundle(skillRuntimeConfig);
 
         /** 技能图标资源路径 */
-        const iconPath = readSkillIconPath(skillPreview);
+        const iconPath = readSkillIconPath(skillRuntimeConfig);
 
         /** 被动技能进度条图片资源 */
         const progressSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(

@@ -1,6 +1,6 @@
 import { _decorator, Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
-import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
+import { buildSkillRuntimeEffectList } from '../../../../../cfg/skillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -33,16 +33,16 @@ export class ChainLightning extends BaseWeaponSkillConfig {
     private _castEffectPrefab: Prefab = null;
 
     /** 每级最大弹射次数 */
-    public configJumpCountByLevel: number[] = [5, 5, 7, 7, 9];
+    public configJumpCountByLevel: number[] = [];
 
     /** 连锁搜索半径 */
-    public configJumpRadius: number = 300;
+    public configJumpRadius: number = 0;
 
     /** 每跳伤害衰减 */
-    public configDamageDecay: number = 0.2;
+    public configDamageDecay: number = 0;
 
     /** 相邻两跳的间隔 */
-    public configJumpInterval: number = 0.05;
+    public configJumpInterval: number = 0;
 
     /** 连锁闪电施法闪光对象池键 */
     private static readonly CAST_LIGHT_POOL_KEY = 'light';
@@ -76,12 +76,6 @@ export class ChainLightning extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每{triggerValue}秒，对最近敌人释放闪电，并在附近敌人间连锁弹射。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 109, 108, 103];
-        this.configCooldownByLevel = [5.5, 4, 4, 2.5, 2.5];
-        this.configDamageByLevel = [100, 190, 280, 370, 460];
-        this.configSearchRange = 500;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -91,19 +85,11 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== CHAIN_LIGHTNING_SKILL_ID) {
             throw new Error(`[ChainLightning] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '对目标释放闪电，并在附近敌人间连锁弹射。';
-        this.configCooldownByLevel = [5.5, 4, 4, 2.5, 2.5];
-        this.configDamageByLevel = [100, 190, 280, 370, 460];
-        this.configSearchRange = 500;
-        this.configJumpCountByLevel = [5, 5, 7, 7, 9];
-        this.configJumpRadius = 300;
-        this.configDamageDecay = 0.2;
-        this.configJumpInterval = 0.05;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -141,28 +127,13 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         this.clearActiveLightningEffectNodeList();
     }
 
-    /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            jumpCountByLevel: this.configJumpCountByLevel.slice(),
-            jumpRadius: this.configJumpRadius,
-            damageDecay: this.configDamageDecay,
-            jumpInterval: this.configJumpInterval,
-        };
-    }
-
     /** 执行连锁闪电 */
     protected async castWeaponSkill(
         skillSource: BattleSkillSourceRuntime,
         castResult: BattleSkillCastResult,
     ) {
         app.audioMgr.playChainLightningClip();
-        const baseEffectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
+        const baseEffectList = buildSkillRuntimeEffectList(skillSource.skillRuntimeConfig, skillSource.skillLevel);
         this.ensureCastLightPoolRegistered();
         await this.playCastLightEffect();
         /** 首个命中目标 */
@@ -352,7 +323,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         }
 
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        return attributeStats.buildSkillCountValue(skillSource.skillPreview, safeJumpCount);
+        return attributeStats.buildSkillCountValue(skillSource.skillRuntimeConfig, safeJumpCount);
     }
 
     /** 构建跳跃半径 */
@@ -367,7 +338,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         }
 
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        return attributeStats.buildSkillRangeValue(jumpRadius, skillSource.skillPreview);
+        return attributeStats.buildSkillRangeValue(jumpRadius, skillSource.skillRuntimeConfig);
     }
 
     /** 构建自动索敌范围 */
@@ -389,7 +360,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillRuntimeConfig);
     }
 
     /** 构建跳跃间隔 */

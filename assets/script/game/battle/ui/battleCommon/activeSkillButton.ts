@@ -1,8 +1,8 @@
 import { _decorator, Button, Label, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
-import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
+import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import { BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
+import { BattleSkillRuntimeConfig } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -10,8 +10,8 @@ const { ccclass } = _decorator;
 interface ActiveSkillButtonInitData {
     /** 技能编号 */
     skillId: number;
-    /** 技能预览配置 */
-    skillPreview: BattleSkillPrefabConfigPreview;
+    /** 技能运行时配置 */
+    skillRuntimeConfig: BattleSkillRuntimeConfig;
     /** 异步资源写入有效性判断 */
     isLoadValid: () => boolean;
 }
@@ -56,7 +56,7 @@ export class ActiveSkillButton extends BaseWindow {
         this._timeText = this.views['time'].getComponent(Label);
         this._timeText.node.active = false;
         this._timeText.string = '';
-        this.loadIcon(data.skillPreview, data.isLoadValid);
+        this.loadIcon(data.skillRuntimeConfig, data.isLoadValid);
     }
 
 
@@ -88,12 +88,12 @@ export class ActiveSkillButton extends BaseWindow {
     }
 
     /** 加载主动技能图标 */
-    private async loadIcon(skillPreview: BattleSkillPrefabConfigPreview, isLoadValid: () => boolean) {
+    private async loadIcon(skillRuntimeConfig: BattleSkillRuntimeConfig, isLoadValid: () => boolean) {
         /** 技能图标资源包名 */
-        const bundleName = readSkillIconBundle(skillPreview);
+        const bundleName = readSkillIconBundle(skillRuntimeConfig);
 
         /** 技能图标资源路径 */
-        const iconPath = readSkillIconPath(skillPreview);
+        const iconPath = readSkillIconPath(skillRuntimeConfig);
 
         /** 技能图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(

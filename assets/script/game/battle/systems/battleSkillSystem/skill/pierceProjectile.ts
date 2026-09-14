@@ -5,7 +5,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import {
     BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
+    BattleSkillRuntimeConfig,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
@@ -46,10 +46,10 @@ export class PierceProjectile extends BaseManualSkillConfig {
     protected configHitEffectPrefab: Prefab | null = null;
 
     /** 飞行距离 */
-    public configFlyDistance: number = 1500;
+    public configFlyDistance: number = 0;
 
     /** 矩形瞄准宽度，同时作为弹丸碰撞半径 */
-    public configHitWidth: number = 100;
+    public configHitWidth: number = 0;
 
     /** 弹丸对象池预热数量 */
     private _projectileWarmCount: number = 4;
@@ -71,18 +71,10 @@ export class PierceProjectile extends BaseManualSkillConfig {
 
     constructor() {
         super();
-        this.configAutoCastSearchRange = 800;
-        this.configDesc = '每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。';
-        this.configAffectedAttrIdList = [1001];
-        this.configAffectedEntryIdList = [101];
-        this.configCooldownByLevel = [7];
-        this.configDamageByLevel = [100];
-        this.configIndicatorShape = 'rect' as never;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 100;
         this.configProjectileBasePixelDiameter = 100;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 2;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
@@ -91,23 +83,11 @@ export class PierceProjectile extends BaseManualSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== PIERCE_PROJECTILE_SKILL_ID) {
             throw new Error(`[PierceProjectile] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configAutoCastSearchRange = 800;
-        this.configNeedManualAim = true;
-        this.configIndicatorShape = 'rect' as never;
-        this.configDesc = '每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。';
-        this.configAffectedAttrIdList = [1001];
-        this.configAffectedEntryIdList = [101];
-        this.configCooldownByLevel = [7];
-        this.configDamageByLevel = [100];
-        this.configEffectiveDamageRangeScaleBase = 1;
-        this.configProjectileFlyDuration = 2;
-        this.configFlyDistance = 1500;
-        this.configHitWidth = 100;
     }
 
     /** 读取与实际弹道一致的矩形瞄准器尺寸 */
@@ -116,20 +96,6 @@ export class PierceProjectile extends BaseManualSkillConfig {
             length: this.configFlyDistance,
             width: this.configHitWidth,
             radius: 0,
-        };
-    }
-
-    /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'aimDirection',
-            triggerKey: 'activeCast',
-            flyDistance: this.configFlyDistance,
-            hitWidth: this.configHitWidth,
-            hitKey: 'segment',
-            hitRadius: this.configHitWidth,
         };
     }
 

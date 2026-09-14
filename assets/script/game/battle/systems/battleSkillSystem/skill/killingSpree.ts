@@ -33,16 +33,16 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     private _activeEffectRuntimeList: KillingSpreeEffectRuntime[] = [];
 
     /** 触发击杀数 */
-    public configKillCountTrigger: number = 20;
+    public configKillCountTrigger: number = 0;
 
     /** 移速提升百分比 */
-    public configMoveSpeedPercent: number = 150;
+    public configMoveSpeedPercent: number = 0;
 
     /** 主动技能冷却倒计时速度提升百分比 */
-    public configCooldownCountdownSpeedPercent: number = 300;
+    public configCooldownCountdownSpeedPercent: number = 0;
 
     /** Buff持续时间 */
-    public configBuffDuration: number = 2;
+    public configBuffDuration: number = 0;
 
     /** 触发特效对象池是否已注册 */
     private _isCastEffectPoolRegistered: boolean = false;
@@ -52,19 +52,15 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升300%。';
-        this.configAffectedAttrIdList = [0];
         this.configEnablePassiveSkillProgress = true;
         this.configEnablePassiveSkillProgressText = true;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== KILLING_SPREE_SKILL_ID) {
             throw new Error(`[KillingSpree] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升300%。';
-        this.configAffectedAttrIdList = [0];
         this.configAffectedEntryIdList = [];
         this.configCooldownByLevel = [];
         this.configDamageByLevel = [];
@@ -74,24 +70,6 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
         this.configSearchRange = 0;
         this.configEnablePassiveSkillProgress = true;
         this.configEnablePassiveSkillProgressText = true;
-        this.configKillCountTrigger = 20;
-        this.configMoveSpeedPercent = 150;
-        this.configCooldownCountdownSpeedPercent = 300;
-        this.configBuffDuration = 2;
-    }
-
-    /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'self',
-            targetKey: 'self',
-            triggerKey: 'killEnemyCount',
-            killCountTrigger: this.configKillCountTrigger,
-            moveSpeedPercent: this.configMoveSpeedPercent,
-            cooldownCountdownSpeedPercent: this.configCooldownCountdownSpeedPercent,
-            buffDuration: this.configBuffDuration,
-        };
     }
 
     /** 获取 HUD 被动技能进度文本 */

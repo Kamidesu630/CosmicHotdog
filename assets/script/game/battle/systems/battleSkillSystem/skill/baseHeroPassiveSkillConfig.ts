@@ -4,23 +4,15 @@ import { AppEventType } from '../../../../../appEventType';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseAutoSkillConfig } from './baseAutoSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /** 英雄被动技能基类，统一 HUD 展示配置 */
 @ccclass('BaseHeroPassiveSkillConfig')
 export abstract class BaseHeroPassiveSkillConfig extends BaseAutoSkillConfig {
     /** 是否显示被动技能进度条 */
-    @property({
-        displayName: '显示进度条',
-        tooltip: '勾选后，HUD 被动技能按钮显示该技能的自定义进度',
-    })
     public configEnablePassiveSkillProgress: boolean = false;
 
     /** 是否显示被动技能进度文本 */
-    @property({
-        displayName: '显示进度文本',
-        tooltip: '勾选后，HUD 被动技能按钮显示当前充能数值与目标数值',
-    })
     public configEnablePassiveSkillProgressText: boolean = false;
 
     /** 当前充能数值 */

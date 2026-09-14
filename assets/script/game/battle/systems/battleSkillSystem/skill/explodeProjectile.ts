@@ -8,7 +8,7 @@ import {
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
     BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
+    BattleSkillRuntimeConfig,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
@@ -43,13 +43,13 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     private _registeredHitEffectPoolKeySet: Set<string> = new Set<string>();
 
     /** 飞行距离 */
-    public configFlyDistance: number = 1500;
+    public configFlyDistance: number = 0;
 
     /** 爆炸半径 */
-    public configExplosionRadius: number = 250;
+    public configExplosionRadius: number = 0;
 
     /** 沿途命中判定半径 */
-    public configTouchHitRadius: number = 80;
+    public configTouchHitRadius: number = 0;
 
     /** 爆炸镜头抖动持续时间 */
     private _explodeShakeDuration: number = 0.50;
@@ -71,13 +71,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     constructor() {
         super();
-        this.configAutoCastSearchRange = 1500;
-        this.configDesc = '每10秒，朝当前瞄准方向发射1枚爆炸弹，命中后在小范围内爆炸，对敌人造成5000点伤害。';
-        this.configAffectedAttrIdList = [1001, 1013];
-        this.configAffectedEntryIdList = [101];
-        this.configCooldownByLevel = [20];
-        this.configDamageByLevel = [5000];
-        this.configIndicatorShape = 'rect' as never;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = EXPLODE_EFFECT_BASE_PIXEL_DIAMETER;
         this.configProjectileBasePixelDiameter = EXPLODE_PROJECTILE_BASE_PIXEL_DIAMETER;
@@ -89,28 +82,15 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== EXPLODE_PROJECTILE_SKILL_ID) {
             throw new Error(`[ExplodeProjectile] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configAutoCastSearchRange = 800;
-        this.configNeedManualAim = true;
-        this.configIndicatorShape = 'rect' as never;
-        this.configDesc = '冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。';
-        this.configAffectedAttrIdList = [1001, 1013];
-        this.configAffectedEntryIdList = [101];
-        this.configCooldownByLevel = [20];
-        this.configDamageByLevel = [1000];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = EXPLODE_EFFECT_BASE_PIXEL_DIAMETER;
         this.configProjectileBasePixelDiameter = EXPLODE_PROJECTILE_BASE_PIXEL_DIAMETER;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 1;
-        this.configFlyDistance = 900;
-        this.configExplosionRadius = 250;
-        this.configTouchHitRadius = 100;
     }
 
     /** 读取主动技能瞄准器形状 */
@@ -126,20 +106,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
             radius: 0,
         };
         return indicatorSize;
-    }
-
-    /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'aimDirection',
-            triggerKey: 'activeCast',
-            flyDistance: this.configFlyDistance,
-            projectileFlyDuration: this.configProjectileFlyDuration,
-            explosionRadius: this.configExplosionRadius,
-            touchHitRadius: this.configTouchHitRadius,
-        };
     }
 
     /** 构建爆炸投射物单发几何结果 */
@@ -264,7 +230,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         if (touchHitRadius <= 0) {
             throw new Error(`[ExplodeProjectile] 沿途命中判定半径必须大于0: radius=${touchHitRadius}`);
         }
-        return attributeStats.buildSkillRangeValue(touchHitRadius, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(touchHitRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终爆炸半径 */
@@ -273,7 +239,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         if (explosionRadius <= 0) {
             throw new Error(`[ExplodeProjectile] 爆炸半径必须大于0: radius=${explosionRadius}`);
         }
-        return attributeStats.buildSkillRangeValue(explosionRadius, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(explosionRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终飞行速度 */
@@ -285,10 +251,10 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
             / this.configProjectileFlyDuration;
     }
 
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+    /** 构建供属性系统使用的最小技能运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
-            ...this.buildBasePrefabConfigPreview(),
+            ...this.buildBaseAttributeSkillConfig(),
             targetRelation: 'enemy',
         };
     }

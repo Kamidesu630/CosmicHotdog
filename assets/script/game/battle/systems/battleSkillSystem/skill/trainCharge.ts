@@ -8,7 +8,7 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import {
     BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
+    BattleSkillRuntimeConfig,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
@@ -40,13 +40,13 @@ const TRAIN_FADE_DURATION_SECONDS = 0.33;
 @ccclass('TrainCharge')
 export class TrainCharge extends BaseWeaponSkillConfig {
     /** 碰撞长度 */
-    public configHitLength: number = 700;
+    public configHitLength: number = 0;
 
     /** 碰撞宽度 */
-    public configHitWidth: number = 200;
+    public configHitWidth: number = 0;
 
     /** 圆周采样半径 */
-    public configSpawnRadius: number = 300;
+    public configSpawnRadius: number = 0;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -83,12 +83,6 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每{triggerValue}秒，对最近敌人，召来一辆列车从目标周围冲锋穿过，对路径上的敌人造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 103];
-        this.configCooldownByLevel = [9, 8, 7, 6, 5];
-        this.configDamageByLevel = [150, 325, 500, 675, 850];
-        this.configSearchRange = 500;
         this.configEnableProjectileEffectScale = true;
         this.configProjectileBasePixelDiameter = TRAIN_PROJECTILE_BASE_PIXEL_DIAMETER;
         this._autoCastResult = {
@@ -106,25 +100,14 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== TRAIN_CHARGE_SKILL_ID) {
             throw new Error(`[TrainCharge] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '对目标，召唤灵车穿过，对沿途敌人造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 103];
-        this.configCooldownByLevel = [7, 6, 5, 4, 3];
-        this.configDamageByLevel = [150, 325, 500, 675, 850];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = true;
         this.configProjectileBasePixelDiameter = TRAIN_PROJECTILE_BASE_PIXEL_DIAMETER;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 0.6;
-        this.configSearchRange = 500;
-        this.configHitLength = 700;
-        this.configHitWidth = 120;
-        this.configSpawnRadius = 300;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -159,20 +142,6 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
-    }
-
-    /** 构建当前预制体配置快照 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            hitLength: this.configHitLength,
-            hitWidth: this.configHitWidth,
-            spawnRadius: this.configSpawnRadius,
-        };
     }
 
     /** 执行一次列车冲刺 */
@@ -418,7 +387,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillPreview());
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终索敌范围 */
@@ -436,7 +405,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         if (hitLength <= 0) {
             throw new Error(`[TrainCharge] 碰撞长度必须大于0: hitLength=${hitLength}`);
         }
-        return attributeStats.buildSkillRangeValue(hitLength, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(hitLength, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终命中宽度 */
@@ -446,7 +415,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         if (hitWidth <= 0) {
             throw new Error(`[TrainCharge] 碰撞宽度必须大于0: hitWidth=${hitWidth}`);
         }
-        return attributeStats.buildSkillRangeValue(hitWidth, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(hitWidth, this.buildAttributeSkillConfig());
     }
 
     /** 构建列车出生半径 */
@@ -475,7 +444,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         /** 当前基础伤害 */
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
         /** 当前最终伤害 */
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
         const effectList: EffectRuntime[] = [{
             effectId: 0,
             name: 'trainChargeDamage',
@@ -496,10 +465,10 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         return effectContext;
     }
 
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+    /** 构建供属性系统使用的最小技能运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
-            ...this.buildBasePrefabConfigPreview(),
+            ...this.buildBaseAttributeSkillConfig(),
             targetRelation: 'enemy',
         };
     }

@@ -1,13 +1,13 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
+import { hasSkillRuntimeAffectedEntryId } from '../../../../../cfg/skillRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { BoomerangBullet } from '../../../../weapon/bullet/boomerangBullet';
 import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
-import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillRuntimeConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass } = _decorator;
@@ -53,28 +53,28 @@ export class Boomerang extends BaseWeaponSkillConfig {
     public configIsAdvancedWeapon: boolean = false;
 
     /** 进化散射常规弹飞行时长 */
-    public configScatterProjectileFlyDuration: number = 1.2;
+    public configScatterProjectileFlyDuration: number = 0;
 
     /** 进化散射常规弹最大飞行距离 */
-    public configScatterProjectileFlyDistance: number = 600;
+    public configScatterProjectileFlyDistance: number = 0;
 
     /** 进化散射常规弹命中判定半径 */
-    public configScatterProjectileHitRadius: number = 50;
+    public configScatterProjectileHitRadius: number = 0;
 
     /** 进化散射常规弹自定义伤害 */
     public configScatterProjectileDamage: number = 0;
 
     /** 每级回旋镖数量 */
-    public configProjectileCountByLevel: number[] = [1, 2, 3, 4, 5];
+    public configProjectileCountByLevel: number[] = [];
 
     /** 回旋镖命中半径 */
-    public configProjectileHitRadius: number = 50;
+    public configProjectileHitRadius: number = 0;
 
     /** 移动速度转伤比例 */
-    public configMoveSpeedToDamageRatio: number = 0.3;
+    public configMoveSpeedToDamageRatio: number = 0;
 
     /** 回旋镖弹丸对象池预热数量 */
-    public configProjectileWarmCount: number = 8;
+    public configProjectileWarmCount: number = 0;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -108,21 +108,10 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每隔{triggerValue}秒发射回旋镖，命中去程与回程沿途敌人各一次。升级会提高回旋镖数量。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 105, 108, 109];
-        this.configCooldownByLevel = [6, 6, 6, 6, 6];
-        this.configDamageByLevel = [60, 85, 110, 135, 160];
-        this.configEffectiveDamageRangeScaleBase = 1;
-        this.configEnableProjectileEffectScale = true;
-        this.configExplosionEffectBasePixelDiameter = 150;
-        this.configProjectileBasePixelDiameter = 80;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 0.6;
-        this.configSearchRange = 600;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId === BOOMERANG_SKILL_ID) {
             this.configDesc = '发射血滴子，命中去程与回程沿途敌人各一次。';
@@ -180,21 +169,6 @@ export class Boomerang extends BaseWeaponSkillConfig {
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this.cancelRecoverWaitTask();
-    }
-
-    /** 构建技能预览配置 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            projectileCount: this.configProjectileCountByLevel.slice(),
-            projectileCountByLevel: this.configProjectileCountByLevel.slice(),
-            projectileFlyDuration: this.configProjectileFlyDuration,
-            projectileHitRadius: this.configProjectileHitRadius,
-        };
     }
 
     /** 执行一次完整回旋镖释放 */
@@ -580,7 +554,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillPreview());
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终索敌范围 */
@@ -589,7 +563,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
         searchRange: number,
     ) {
         const baseSearchRange = this.buildBaseSearchRange(searchRange);
-        return attributeStats.buildSkillRangeValue(baseSearchRange, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(baseSearchRange, this.buildAttributeSkillConfig());
     }
 
     /** 构建基础索敌范围 */
@@ -609,7 +583,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
         if (safeProjectileCount <= 0) {
             throw new Error(`[Boomerang] 回旋镖数量必须大于0: projectileCount=${projectileCount}`);
         }
-        return attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeProjectileCount);
+        return attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), safeProjectileCount);
     }
 
     /** 按最终飞行距离和配置时长计算速度 */
@@ -628,7 +602,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
         if (projectileFlyDistance <= 0) {
             throw new Error(`[Boomerang] 进化散射子弹最大飞行距离必须大于0: projectileFlyDistance=${projectileFlyDistance}`);
         }
-        return attributeStats.buildSkillRangeValue(projectileFlyDistance, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(projectileFlyDistance, this.buildAttributeSkillConfig());
     }
 
     /** 构建进化散射常规弹命中判定半径 */
@@ -639,7 +613,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
         if (projectileHitRadius <= 0) {
             throw new Error(`[Boomerang] 进化散射子弹命中半径必须大于0: projectileHitRadius=${projectileHitRadius}`);
         }
-        return attributeStats.buildSkillRangeValue(projectileHitRadius, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(projectileHitRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建进化散射常规弹伤害效果列表 */
@@ -678,7 +652,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
         flyDistance: number,
     ) {
         const baseFlyDistance = this.buildBaseSearchRange(flyDistance);
-        return attributeStats.buildSkillRangeValue(baseFlyDistance, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(baseFlyDistance, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终命中半径 */
@@ -687,7 +661,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
         projectileHitRadius: number,
     ) {
         const baseProjectileHitRadius = this.buildBaseProjectileHitRadius(projectileHitRadius);
-        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
+        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建基础命中半径 */
@@ -755,10 +729,10 @@ export class Boomerang extends BaseWeaponSkillConfig {
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, out);
     }
 
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+    /** 构建供属性系统使用的最小技能运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
-            ...this.buildBasePrefabConfigPreview(),
+            ...this.buildBaseAttributeSkillConfig(),
             targetRelation: 'enemy',
         };
     }
@@ -768,10 +742,10 @@ export class Boomerang extends BaseWeaponSkillConfig {
         /** 技能基础伤害 */
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
         /** 技能伤害结算后的基础最终值 */
-        const skillPreview = this.buildAttributeSkillPreview();
-        const finalDamage = attributeStats.buildSkillFinalDamage(skillPreview, baseDamage);
+        const skillRuntimeConfig = this.buildAttributeSkillConfig();
+        const finalDamage = attributeStats.buildSkillFinalDamage(skillRuntimeConfig, baseDamage);
         /** 由最终移动速度转化的额外伤害 */
-        const moveSpeedBonusDamage = this.buildMoveSpeedBonusDamage(attributeStats, skillPreview);
+        const moveSpeedBonusDamage = this.buildMoveSpeedBonusDamage(attributeStats, skillRuntimeConfig);
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
         return [{
             effectId: damageEffectTemplate.effectId,
@@ -785,9 +759,9 @@ export class Boomerang extends BaseWeaponSkillConfig {
     /** 按最终移动速度构建额外伤害 */
     private buildMoveSpeedBonusDamage(
         attributeStats: BattleAttributeStats,
-        skillPreview: BattleSkillPrefabConfigPreview,
+        skillRuntimeConfig: BattleSkillRuntimeConfig,
     ) {
-        if (!hasPreviewAffectedEntryId(skillPreview, BOOMERANG_MOVE_SPEED_ENTRY_ID)) {
+        if (!hasSkillRuntimeAffectedEntryId(skillRuntimeConfig, BOOMERANG_MOVE_SPEED_ENTRY_ID)) {
             return 0;
         }
         /** 角色当前最终移动速度 */

@@ -8,7 +8,7 @@ import {
     BattleManualSkillIndicatorShape,
     BattleManualSkillIndicatorSize,
     BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
+    BattleSkillRuntimeConfig,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
 import { BaseManualSkillConfig } from './baseManualSkillConfig';
@@ -51,40 +51,40 @@ interface ShotgunBurstShotPlan {
 @ccclass('ShotgunBurst')
 export class ShotgunBurst extends BaseManualSkillConfig {
     /** 每级发射波次 */
-    public configWaveCountByLevel: number[] = [3, 4, 5, 6, 7];
+    public configWaveCountByLevel: number[] = [];
 
     /** 每级单波弹丸数 */
-    public configProjectileCountByLevel: number[] = [6, 7, 8, 9, 10];
+    public configProjectileCountByLevel: number[] = [];
 
     /** 单波持续时间 */
-    public configWaveEmitDuration: number = 0.18;
+    public configWaveEmitDuration: number = 0;
 
     /** 波次间隔 */
-    public configWaveInterval: number = 0.12;
+    public configWaveInterval: number = 0;
 
     /** 弹丸飞行距离 */
-    public configProjectileFlyDistance: number = 700;
+    public configProjectileFlyDistance: number = 0;
 
     /** 弹丸命中半径 */
-    public configProjectileHitRadius: number = 18;
+    public configProjectileHitRadius: number = 0;
 
     /** 蛇形摆动振幅 */
-    public configSnakeAmplitude: number = 42;
+    public configSnakeAmplitude: number = 0;
 
     /** 蛇形摆动波次数 */
-    public configSnakeWaveCount: number = 1.75;
+    public configSnakeWaveCount: number = 0;
 
     /** 抵达终点判定距离 */
     private _arriveThreshold: number = SHOTGUN_BURST_ARRIVE_THRESHOLD;
 
     /** 扇形张角 */
-    public configSpreadAngle: number = 60;
+    public configSpreadAngle: number = 0;
 
     /** 通道角度步长 */
-    public configChannelStepAngle: number = 5;
+    public configChannelStepAngle: number = 0;
 
     /** 单颗散弹随机偏移角度 */
-    public configRandomOffsetAngle: number = 1.5;
+    public configRandomOffsetAngle: number = 0;
 
     /** 弹丸与命中特效对象池注册任务 */
     private _poolRegistrationTask: Promise<void> | null = null;
@@ -118,46 +118,21 @@ export class ShotgunBurst extends BaseManualSkillConfig {
 
     constructor() {
         super();
-        this.configAutoCastSearchRange = 800;
-        this.configDesc = '点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。';
-        this.configAffectedAttrIdList = [1001];
-        this.configAffectedEntryIdList = [101];
-        this.configCooldownByLevel = [8];
-        this.configDamageByLevel = [70];
         this.configIndicatorShape = BattleManualSkillIndicatorShape.CONICAL;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== SHOTGUN_BURST_SKILL_ID) {
             throw new Error(`[ShotgunBurst] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configAutoCastSearchRange = 800;
         this.configNeedManualAim = true;
         this.configIndicatorShape = BattleManualSkillIndicatorShape.CONICAL;
-        this.configDesc = '点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。';
-        this.configAffectedAttrIdList = [1001];
-        this.configAffectedEntryIdList = [101];
-        this.configCooldownByLevel = [8];
-        this.configDamageByLevel = [70];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = SHOTGUN_BURST_HIT_EFFECT_BASE_PIXEL_DIAMETER;
         this.configProjectileBasePixelDiameter = SHOTGUN_BURST_PROJECTILE_BASE_PIXEL_DIAMETER;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 1.4;
-        this.configWaveCountByLevel = [3];
-        this.configProjectileCountByLevel = [5];
-        this.configWaveEmitDuration = 0.12;
-        this.configWaveInterval = 0.14;
-        this.configProjectileFlyDistance = 700;
-        this.configProjectileHitRadius = 25;
-        this.configSnakeAmplitude = 10;
-        this.configSnakeWaveCount = 6;
         this._arriveThreshold = SHOTGUN_BURST_ARRIVE_THRESHOLD;
-        this.configSpreadAngle = 40;
-        this.configChannelStepAngle = 5;
-        this.configRandomOffsetAngle = 1.5;
     }
 
     /** 注册时预注册对象池 */
@@ -180,29 +155,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
             radius: 0,
         };
         return indicatorSize;
-    }
-
-    /** 构建当前预制体配置快照 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'aimDirection',
-            triggerKey: 'activeCast',
-            waveCountByLevel: this.configWaveCountByLevel.slice(),
-            projectileCountByLevel: this.configProjectileCountByLevel.slice(),
-            waveEmitDuration: this.configWaveEmitDuration,
-            waveInterval: this.configWaveInterval,
-            projectileFlyDuration: this.configProjectileFlyDuration,
-            projectileFlyDistance: this.configProjectileFlyDistance,
-            projectileHitRadius: this.configProjectileHitRadius,
-            snakeAmplitude: this.configSnakeAmplitude,
-            snakeWaveCount: this.configSnakeWaveCount,
-            arriveThreshold: this._arriveThreshold,
-            spreadAngle: this.configSpreadAngle,
-            channelStepAngle: this.configChannelStepAngle,
-            randomOffsetAngle: this.configRandomOffsetAngle,
-        };
     }
 
     /** 手动触发一次霰弹爆发 */
@@ -562,7 +514,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         if (safeWaveCount <= 0) {
             throw new Error(`[ShotgunBurst] 波次数必须大于0: skillId=${skillSource.skillId}, waveCount=${waveCount}`);
         }
-        const finalWaveCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeWaveCount);
+        const finalWaveCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), safeWaveCount);
         if (finalWaveCount <= 0) {
             throw new Error(`[ShotgunBurst] 最终波次数必须大于0: skillId=${skillSource.skillId}, finalWaveCount=${finalWaveCount}`);
         }
@@ -579,7 +531,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         if (safeProjectileCount < 3) {
             throw new Error(`[ShotgunBurst] 单波弹丸数必须大于等于3: skillId=${skillSource.skillId}, projectileCount=${projectileCount}`);
         }
-        const finalProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeProjectileCount);
+        const finalProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), safeProjectileCount);
         if (finalProjectileCount < 3) {
             throw new Error(`[ShotgunBurst] 最终单波弹丸数必须大于等于3: skillId=${skillSource.skillId}, finalProjectileCount=${finalProjectileCount}`);
         }
@@ -684,7 +636,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         projectileFlyDistance: number,
     ) {
         const baseProjectileFlyDistance = this.buildProjectileFlyDistance(projectileFlyDistance);
-        const finalProjectileFlyDistance = attributeStats.buildSkillRangeValue(baseProjectileFlyDistance, this.buildAttributeSkillPreview());
+        const finalProjectileFlyDistance = attributeStats.buildSkillRangeValue(baseProjectileFlyDistance, this.buildAttributeSkillConfig());
         if (finalProjectileFlyDistance <= 0) {
             throw new Error(`[ShotgunBurst] 最终弹丸飞行距离必须大于0: finalProjectileFlyDistance=${finalProjectileFlyDistance}`);
         }
@@ -698,17 +650,17 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         projectileHitRadius: number,
     ) {
         const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
-        const finalProjectileHitRadius = attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillPreview());
+        const finalProjectileHitRadius = attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillConfig());
         if (finalProjectileHitRadius <= 0) {
             throw new Error(`[ShotgunBurst] 最终弹丸命中半径必须大于0: finalProjectileHitRadius=${finalProjectileHitRadius}`);
         }
         return finalProjectileHitRadius;
     }
 
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+    /** 构建供属性系统使用的最小技能运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
-            ...this.buildBasePrefabConfigPreview(),
+            ...this.buildBaseAttributeSkillConfig(),
             targetRelation: 'enemy',
         };
     }
@@ -716,7 +668,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
         return [{
             effectId: damageEffectTemplate.effectId,

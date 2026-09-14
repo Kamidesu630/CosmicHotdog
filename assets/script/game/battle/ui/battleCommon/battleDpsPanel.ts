@@ -1,6 +1,6 @@
 import { _decorator, instantiate, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../../../app';
-import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/prefabSkillRuntimeData';
+import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -311,9 +311,9 @@ export class BattleDpsPanel extends BaseWindow {
             );
         }
 
-        const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-        const bundleName = readSkillIconBundle(skillPreview);
-        const iconPath = readSkillIconPath(skillPreview);
+        const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(skillId);
+        const bundleName = readSkillIconBundle(skillRuntimeConfig);
+        const iconPath = readSkillIconPath(skillRuntimeConfig);
         if (iconPath.length <= 0) {
             throw new Error(`[BattleDpsPanel] 主动技能图标路径为空: skillId=${skillId}`);
         }

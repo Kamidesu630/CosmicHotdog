@@ -102,7 +102,7 @@ export class WaveBarrage extends BaseEnemySkill {
         return this._isCasting;
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeEnemySkillConfig(skillId: number) {
         if (skillId !== WAVE_BARRAGE_SKILL_ID) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
@@ -178,19 +178,6 @@ export class WaveBarrage extends BaseEnemySkill {
             return;
         }
         this.finalizeSkill(false);
-    }
-
-    /** 从预览组件同步配置 */
-    public copyConfigFrom(previewComponent: BaseEnemySkill) {
-        if (!(previewComponent instanceof WaveBarrage)) {
-            throw new Error(`[${WaveBarrage.SKILL_NAME}] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
-        }
-        this.copyBaseConfigFrom(previewComponent);
-        this.configBarrageCount = previewComponent.configBarrageCount;
-        this.configBarrageLength = previewComponent.configBarrageLength;
-        this.configBarrageWidth = previewComponent.configBarrageWidth;
-        this.configEdgeRadius = previewComponent.configEdgeRadius;
-        this._castEffectPrefab = previewComponent._castEffectPrefab;
     }
 
     protected update(dt: number) {

@@ -35,7 +35,7 @@ const WATER_RIPPLE_EFFECT_MAX_COUNT = 100;
 @ccclass('FoxRush')
 export class FoxRush extends PierceProjectile {
     /** 冲击区域展开速度 */
-    public configZoneExpandSpeed: number = 750;
+    public configZoneExpandSpeed: number = 0;
 
     /** 增益区域特效预制体 */
     private _zoneEffectPrefab: Prefab | null = null;
@@ -56,13 +56,13 @@ export class FoxRush extends PierceProjectile {
     private _isWaterRippleEffectPoolRegistered: boolean = false;
 
     /** 增益区域持续时间 */
-    public configZoneDurationSeconds: number = 6;
+    public configZoneDurationSeconds: number = 0;
 
     /** 主动技能冷却速度增益 */
-    public configZoneSkillCooldownPercent: number = 20;
+    public configZoneSkillCooldownPercent: number = 0;
 
     /** 技能伤害增益 */
-    public configZoneSkillDamagePercent: number = 20;
+    public configZoneSkillDamagePercent: number = 0;
 
     /** 矩形范围起点世界坐标 */
     private _zoneStartWorldPosition: Vec3 = new Vec3();
@@ -90,47 +90,19 @@ export class FoxRush extends PierceProjectile {
 
     constructor() {
         super();
-        this.configDesc = '每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害，并生成持续6秒的冲击区域。身处区域时，主动技能冷却速度和技能伤害提升20%。';
-        this.configAffectedAttrIdList = [1001];
-        this.configAffectedEntryIdList = [107];
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== FOX_RUSH_SKILL_ID) {
             throw new Error(`[FoxRush] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '朝瞄准方向释放狐爷，对路径上的敌人造成伤害，并生成增益区域。';
-        this.configAffectedAttrIdList = [1001];
-        this.configAffectedEntryIdList = [107];
-        this.configCooldownByLevel = [8];
-        this.configDamageByLevel = [100];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = FOX_RUSH_HIT_EFFECT_BASE_PIXEL_DIAMETER;
         this.configProjectileBasePixelDiameter = FOX_RUSH_PROJECTILE_BASE_PIXEL_DIAMETER;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 2;
-        this.configAutoCastSearchRange = 800;
         this.configNeedManualAim = true;
         this.configIndicatorShape = 'rect' as never;
-        this.configFlyDistance = 500;
-        this.configHitWidth = 100;
-        this.configZoneExpandSpeed = 750;
-        this.configZoneDurationSeconds = 6;
-        this.configZoneSkillCooldownPercent = 20;
-        this.configZoneSkillDamagePercent = 20;
-    }
-
-    /** 构建当前技能配置快照 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...super.buildPrefabConfigPreview(),
-            zoneExpandSpeed: this.configZoneExpandSpeed,
-            zoneDurationSeconds: this.configZoneDurationSeconds,
-            zoneSkillCooldownPercent: this.configZoneSkillCooldownPercent,
-            zoneSkillDamagePercent: this.configZoneSkillDamagePercent,
-        };
     }
 
     /** 释放贯穿弹并刷新本次冲击区域 */

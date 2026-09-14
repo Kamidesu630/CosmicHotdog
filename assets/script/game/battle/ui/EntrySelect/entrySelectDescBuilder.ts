@@ -1,8 +1,8 @@
 import app from '../../../../app';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
 import { resolveLevelNumberValue } from '../../../../cfg/levelValueResolver';
-import { readSkillPreviewLevelNumberValue, readSkillPreviewString } from '../../../../cfg/prefabSkillRuntimeData';
-import { BattleSkillPrefabConfigPreview } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
+import { readSkillRuntimeLevelNumberValue, readSkillRuntimeString } from '../../../../cfg/skillRuntimeData';
+import { BattleSkillRuntimeConfig } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { StatsEntryCandidate, WeaponEntryCandidate } from './entrySelectTypes';
 
 /** 词条描述构建器 */
@@ -44,14 +44,14 @@ export class EntrySelectDescBuilder {
 
     /** 构建武器等级文本 */
     public static buildWeaponLevelText(weaponEntryCandidate: WeaponEntryCandidate) {
-        /** 技能预览配置 */
-        const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(weaponEntryCandidate.weaponEntryLevelRuntime.skillId);
+        /** 技能运行时配置 */
+        const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(weaponEntryCandidate.weaponEntryLevelRuntime.skillId);
         if (weaponEntryCandidate.currentLevel <= 0) {
-            return this.buildWeaponUnlockDescText(skillPreview, weaponEntryCandidate.nextLevel);
+            return this.buildWeaponUnlockDescText(skillRuntimeConfig, weaponEntryCandidate.nextLevel);
         }
         /** 技能对比条目列表 */
         const compareItemTextList = this.buildWeaponCompareItemTextList(
-            skillPreview,
+            skillRuntimeConfig,
             weaponEntryCandidate.currentLevel,
             weaponEntryCandidate.nextLevel,
         );
@@ -78,31 +78,31 @@ export class EntrySelectDescBuilder {
     }
 
     /** 构建武器新解锁说明文本 */
-    private static buildWeaponUnlockDescText(skillPreview: BattleSkillPrefabConfigPreview, skillLevel: number) {
+    private static buildWeaponUnlockDescText(skillRuntimeConfig: BattleSkillRuntimeConfig, skillLevel: number) {
         /** 技能说明模板 */
-        const descTemplate = readSkillPreviewString(skillPreview, 'desc');
+        const descTemplate = readSkillRuntimeString(skillRuntimeConfig, 'desc');
         if (descTemplate.length <= 0) {
             return `<b>解锁 <color=#F35E18>Lv.${skillLevel}</color></b>`;
         }
 
         /** 说明变量映射 */
         const placeholderValueMap: Map<string, string> = new Map();
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'triggerValue', skillPreview, this.resolveTriggerFieldName(skillPreview), skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'waveCount', skillPreview, 'waveCountByLevel', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'duration', skillPreview, this.resolveDurationFieldName(skillPreview), skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'projectileCount', skillPreview, 'projectileCount', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'range', skillPreview, 'searchRange', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'radius', skillPreview, this.resolveRadiusFieldName(skillPreview), skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'length', skillPreview, this.resolveLengthFieldName(skillPreview), skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'width', skillPreview, this.resolveWidthFieldName(skillPreview), skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'angle', skillPreview, 'angle', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'damage', skillPreview, this.resolveDamageFieldName(skillPreview), skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'heal', skillPreview, 'heal', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'jumpCount', skillPreview, 'jumpCountByLevel', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'jumpRadius', skillPreview, 'jumpRadius', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'spawnRadius', skillPreview, 'spawnRadius', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'minRadius', skillPreview, 'minRadius', skillLevel);
-        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'swordCount', skillPreview, 'swordCountByLevel', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'triggerValue', skillRuntimeConfig, this.resolveTriggerFieldName(skillRuntimeConfig), skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'waveCount', skillRuntimeConfig, 'waveCountByLevel', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'duration', skillRuntimeConfig, this.resolveDurationFieldName(skillRuntimeConfig), skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'projectileCount', skillRuntimeConfig, 'projectileCount', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'range', skillRuntimeConfig, 'searchRange', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'radius', skillRuntimeConfig, this.resolveRadiusFieldName(skillRuntimeConfig), skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'length', skillRuntimeConfig, this.resolveLengthFieldName(skillRuntimeConfig), skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'width', skillRuntimeConfig, this.resolveWidthFieldName(skillRuntimeConfig), skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'angle', skillRuntimeConfig, 'angle', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'damage', skillRuntimeConfig, this.resolveDamageFieldName(skillRuntimeConfig), skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'heal', skillRuntimeConfig, 'heal', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'jumpCount', skillRuntimeConfig, 'jumpCountByLevel', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'jumpRadius', skillRuntimeConfig, 'jumpRadius', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'spawnRadius', skillRuntimeConfig, 'spawnRadius', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'minRadius', skillRuntimeConfig, 'minRadius', skillLevel);
+        this.tryAppendPreviewLevelFieldValue(placeholderValueMap, 'swordCount', skillRuntimeConfig, 'swordCountByLevel', skillLevel);
 
         /** 占位符键列表 */
         const placeholderKeyList = Array.from(placeholderValueMap.keys());
@@ -119,27 +119,27 @@ export class EntrySelectDescBuilder {
     }
 
     /** 构建武器技能对比条目文本列表 */
-    private static buildWeaponCompareItemTextList(skillPreview: BattleSkillPrefabConfigPreview, currentLevel: number, nextLevel: number) {
+    private static buildWeaponCompareItemTextList(skillRuntimeConfig: BattleSkillRuntimeConfig, currentLevel: number, nextLevel: number) {
         /** 对比条目文本列表 */
         const compareItemTextList: string[] = [];
 
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '冷却', skillPreview, this.resolveTriggerFieldName(skillPreview), currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '伤害', skillPreview, this.resolveDamageFieldName(skillPreview), currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '飞弹', skillPreview, 'projectileCount', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '波次', skillPreview, 'waveCountByLevel', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '单波间隔', skillPreview, 'projectileInterval', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '间隔', skillPreview, 'waveInterval', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '持续', skillPreview, this.resolveDurationFieldName(skillPreview), currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '范围', skillPreview, 'searchRange', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '长度', skillPreview, this.resolveLengthFieldName(skillPreview), currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '宽度', skillPreview, this.resolveWidthFieldName(skillPreview), currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '半径', skillPreview, this.resolveRadiusFieldName(skillPreview), currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '角度', skillPreview, 'angle', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '弹射次数', skillPreview, 'jumpCountByLevel', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '弹射半径', skillPreview, 'jumpRadius', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '出生半径', skillPreview, 'spawnRadius', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '最小半径', skillPreview, 'minRadius', currentLevel, nextLevel);
-        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '飞剑数量', skillPreview, 'swordCountByLevel', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '冷却', skillRuntimeConfig, this.resolveTriggerFieldName(skillRuntimeConfig), currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '伤害', skillRuntimeConfig, this.resolveDamageFieldName(skillRuntimeConfig), currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '飞弹', skillRuntimeConfig, 'projectileCount', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '波次', skillRuntimeConfig, 'waveCountByLevel', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '单波间隔', skillRuntimeConfig, 'projectileInterval', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '间隔', skillRuntimeConfig, 'waveInterval', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '持续', skillRuntimeConfig, this.resolveDurationFieldName(skillRuntimeConfig), currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '范围', skillRuntimeConfig, 'searchRange', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '长度', skillRuntimeConfig, this.resolveLengthFieldName(skillRuntimeConfig), currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '宽度', skillRuntimeConfig, this.resolveWidthFieldName(skillRuntimeConfig), currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '半径', skillRuntimeConfig, this.resolveRadiusFieldName(skillRuntimeConfig), currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '角度', skillRuntimeConfig, 'angle', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '弹射次数', skillRuntimeConfig, 'jumpCountByLevel', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '弹射半径', skillRuntimeConfig, 'jumpRadius', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '出生半径', skillRuntimeConfig, 'spawnRadius', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '最小半径', skillRuntimeConfig, 'minRadius', currentLevel, nextLevel);
+        this.appendWeaponCompareItemByPreviewField(compareItemTextList, '飞剑数量', skillRuntimeConfig, 'swordCountByLevel', currentLevel, nextLevel);
 
         return compareItemTextList;
     }
@@ -148,7 +148,7 @@ export class EntrySelectDescBuilder {
     private static appendWeaponCompareItemByPreviewField(
         compareItemTextList: string[],
         label: string,
-        skillPreview: BattleSkillPrefabConfigPreview,
+        skillRuntimeConfig: BattleSkillRuntimeConfig,
         fieldName: string,
         currentLevel: number,
         nextLevel: number,
@@ -159,7 +159,7 @@ export class EntrySelectDescBuilder {
         }
 
         /** 当前字段原始值 */
-        const rawValue = skillPreview[fieldName];
+        const rawValue = skillRuntimeConfig[fieldName];
         if (rawValue === undefined || rawValue === null || rawValue === '') {
             return;
         }
@@ -167,10 +167,10 @@ export class EntrySelectDescBuilder {
         /** 当前等级旧值 */
         let currentValue = 0;
         if (currentLevel > 0) {
-            currentValue = readSkillPreviewLevelNumberValue(skillPreview, fieldName, currentLevel);
+            currentValue = readSkillRuntimeLevelNumberValue(skillRuntimeConfig, fieldName, currentLevel);
         }
         /** 目标等级新值 */
-        const nextValue = readSkillPreviewLevelNumberValue(skillPreview, fieldName, nextLevel);
+        const nextValue = readSkillRuntimeLevelNumberValue(skillRuntimeConfig, fieldName, nextLevel);
         if (Math.abs(currentValue - nextValue) <= 0.001) {
             return;
         }
@@ -185,7 +185,7 @@ export class EntrySelectDescBuilder {
     private static tryAppendPreviewLevelFieldValue(
         placeholderValueMap: Map<string, string>,
         placeholderKey: string,
-        skillPreview: BattleSkillPrefabConfigPreview,
+        skillRuntimeConfig: BattleSkillRuntimeConfig,
         fieldName: string,
         skillLevel: number,
     ) {
@@ -193,7 +193,7 @@ export class EntrySelectDescBuilder {
             return;
         }
         /** 当前字段原始值 */
-        const rawValue = skillPreview[fieldName];
+        const rawValue = skillRuntimeConfig[fieldName];
         this.tryAppendPreviewDescLevelValue(placeholderValueMap, placeholderKey, rawValue, skillLevel);
     }
 
@@ -216,7 +216,7 @@ export class EntrySelectDescBuilder {
                 levelValue.push(value);
             }
             /** 解析后的等级数值 */
-            const resolvedValue = resolveLevelNumberValue(levelValue, skillLevel, 'prefabSkillPreview', `desc.${placeholderKey}`);
+            const resolvedValue = resolveLevelNumberValue(levelValue, skillLevel, 'skillRuntimeConfig', `desc.${placeholderKey}`);
             placeholderValueMap.set(placeholderKey, this.formatCompareNumber(resolvedValue));
             return;
         }
@@ -235,66 +235,66 @@ export class EntrySelectDescBuilder {
     }
 
     /** 解析技能触发字段名 */
-    private static resolveTriggerFieldName(skillPreview: BattleSkillPrefabConfigPreview) {
-        if (skillPreview['cooldownByLevel'] !== undefined) {
+    private static resolveTriggerFieldName(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+        if (skillRuntimeConfig['cooldownByLevel'] !== undefined) {
             return 'cooldownByLevel';
         }
-        if (skillPreview['cooldown'] !== undefined) {
+        if (skillRuntimeConfig['cooldown'] !== undefined) {
             return 'cooldown';
         }
-        if (skillPreview['killCountTrigger'] !== undefined) {
+        if (skillRuntimeConfig['killCountTrigger'] !== undefined) {
             return 'killCountTrigger';
         }
         return '';
     }
 
     /** 解析技能伤害字段名 */
-    private static resolveDamageFieldName(skillPreview: BattleSkillPrefabConfigPreview) {
-        if (skillPreview['damageByLevel'] !== undefined) {
+    private static resolveDamageFieldName(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+        if (skillRuntimeConfig['damageByLevel'] !== undefined) {
             return 'damageByLevel';
         }
-        if (skillPreview['damage'] !== undefined) {
+        if (skillRuntimeConfig['damage'] !== undefined) {
             return 'damage';
         }
         return '';
     }
 
     /** 解析技能持续字段名 */
-    private static resolveDurationFieldName(skillPreview: BattleSkillPrefabConfigPreview) {
-        if (skillPreview['durationByLevel'] !== undefined) {
+    private static resolveDurationFieldName(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+        if (skillRuntimeConfig['durationByLevel'] !== undefined) {
             return 'durationByLevel';
         }
-        if (skillPreview['buffDuration'] !== undefined) {
+        if (skillRuntimeConfig['buffDuration'] !== undefined) {
             return 'buffDuration';
         }
         return '';
     }
 
     /** 解析技能半径字段名 */
-    private static resolveRadiusFieldName(skillPreview: BattleSkillPrefabConfigPreview) {
-        if (skillPreview['radiusByLevel'] !== undefined) {
+    private static resolveRadiusFieldName(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+        if (skillRuntimeConfig['radiusByLevel'] !== undefined) {
             return 'radiusByLevel';
         }
-        if (skillPreview['hitRadius'] !== undefined) {
+        if (skillRuntimeConfig['hitRadius'] !== undefined) {
             return 'hitRadius';
         }
-        if (skillPreview['explosionRadius'] !== undefined) {
+        if (skillRuntimeConfig['explosionRadius'] !== undefined) {
             return 'explosionRadius';
         }
         return '';
     }
 
     /** 解析技能长度字段名 */
-    private static resolveLengthFieldName(skillPreview: BattleSkillPrefabConfigPreview) {
-        if (skillPreview['hitLength'] !== undefined) {
+    private static resolveLengthFieldName(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+        if (skillRuntimeConfig['hitLength'] !== undefined) {
             return 'hitLength';
         }
         return '';
     }
 
     /** 解析技能宽度字段名 */
-    private static resolveWidthFieldName(skillPreview: BattleSkillPrefabConfigPreview) {
-        if (skillPreview['hitWidth'] !== undefined) {
+    private static resolveWidthFieldName(skillRuntimeConfig: BattleSkillRuntimeConfig) {
+        if (skillRuntimeConfig['hitWidth'] !== undefined) {
             return 'hitWidth';
         }
         return '';

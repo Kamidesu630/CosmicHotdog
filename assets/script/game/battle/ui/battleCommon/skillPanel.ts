@@ -1,7 +1,7 @@
 import { Button, instantiate, Label, Node, Prefab } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
-import { readSkillCastMode } from '../../../../cfg/prefabSkillRuntimeData';
+import { readSkillCastMode } from '../../../../cfg/skillRuntimeData';
 import { BattleSkillCastMode } from '../../systems/battleSkillSystem/skill/baseSkillConfig';
 import { ActiveSkillButton } from './activeSkillButton';
 import { BattleSkillAimController } from './battleSkillAimController';
@@ -167,12 +167,12 @@ export class SkillPanel {
             /** 主动技能按钮节点 */
             const slotNode = instantiate(activeSkillPrefab);
             this._skillRoot.addChild(slotNode);
-            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
+            const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(skillId);
             /** 主动技能按钮脚本 */
             const skillButton = slotNode.addComponent(ActiveSkillButton);
             skillButton.initUI({
                 skillId: skillId,
-                skillPreview: skillPreview,
+                skillRuntimeConfig: skillRuntimeConfig,
                 isLoadValid: this.isSkillSlotLoadValid.bind(this, currentIconLoadVersion),
             });
             this._skillSlotRuntimeList.push({
@@ -186,7 +186,7 @@ export class SkillPanel {
             /** 被动技能图标节点 */
             const passiveSkillNode = instantiate(passiveSkillPrefab);
             this._skillRoot.addChild(passiveSkillNode);
-            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
+            const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(skillId);
             /** 被动技能按钮脚本 */
             const skillButton = passiveSkillNode.addComponent(PassiveSkillButton);
             const isProgressEnabled = app.combatData.battleSkillSystem.isHeroPassiveSkillProgressEnabled(
@@ -199,7 +199,7 @@ export class SkillPanel {
             );
             skillButton.initUI({
                 skillId: skillId,
-                skillPreview: skillPreview,
+                skillRuntimeConfig: skillRuntimeConfig,
                 isProgressEnabled: isProgressEnabled,
                 isProgressTextEnabled: isProgressTextEnabled,
                 isLoadValid: this.isSkillSlotLoadValid.bind(this, currentIconLoadVersion),
@@ -220,8 +220,8 @@ export class SkillPanel {
         const manualSkillIdList: number[] = [];
         for (let i = 0; i < useSkillList.length; i++) {
             const skillId = useSkillList[i];
-            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-            if (readSkillCastMode(skillPreview) !== BattleSkillCastMode.MANUAL) {
+            const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(skillId);
+            if (readSkillCastMode(skillRuntimeConfig) !== BattleSkillCastMode.MANUAL) {
                 continue;
             }
             manualSkillIdList.push(skillId);
@@ -235,8 +235,8 @@ export class SkillPanel {
         const heroNode = app.combatData.heroData.node;
         for (let i = 0; i < useSkillList.length; i++) {
             const skillId = useSkillList[i];
-            const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-            const castMode = readSkillCastMode(skillPreview);
+            const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(skillId);
+            const castMode = readSkillCastMode(skillRuntimeConfig);
             if (castMode === BattleSkillCastMode.AUTO || castMode === BattleSkillCastMode.PASSIVE) {
                 if (app.combatData.battleSkillSystem.isHeroPassiveSkill(heroNode, skillId)) {
                     passiveSkillIdList.push(skillId);

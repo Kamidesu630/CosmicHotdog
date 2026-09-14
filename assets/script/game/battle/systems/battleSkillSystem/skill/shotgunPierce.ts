@@ -4,7 +4,7 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
-import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
+import { BattleSkillRuntimeConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 import { ExtraAmmo } from './extraAmmo';
 
@@ -28,25 +28,25 @@ const RADIAN_TO_DEGREE = 180 / Math.PI;
 @ccclass('ShotgunPierce')
 export class ShotgunPierce extends BaseWeaponSkillConfig {
     /** 每级基础总弹道数 */
-    public configProjectileCountByLevel: number[] = [3, 4, 5, 6, 7];
+    public configProjectileCountByLevel: number[] = [];
 
     /** 单波最大弹道数 */
-    public configProjectileCountPerWave: number = 3;
+    public configProjectileCountPerWave: number = 0;
 
     /** 相邻弹道偏转角度 */
-    public configProjectileAngle: number = 15;
+    public configProjectileAngle: number = 0;
 
     /** 弹丸圆周出生半径 */
-    public configProjectileSpawnRadius: number = 60;
+    public configProjectileSpawnRadius: number = 0;
 
     /** 相邻波次等待时间 */
-    public configWaveInterval: number = 0.1;
+    public configWaveInterval: number = 0;
 
     /** 弹丸飞行距离 */
-    public configProjectileFlyDistance: number = 1500;
+    public configProjectileFlyDistance: number = 0;
 
     /** 弹丸命中半径 */
-    public configProjectileHitRadius: number = 20;
+    public configProjectileHitRadius: number = 0;
 
     /** 已注册弹丸对象池键 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -80,35 +80,15 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '锁定最近敌人，分波发射扇形穿透弹，对沿途敌人造成伤害。';
-        this.configAffectedAttrIdList = [1, 1010];
-        this.configAffectedEntryIdList = [101, 103, 108, 109];
-        this.configCooldownByLevel = [2.5, 2.5, 2.5, 2.5, 2.5];
-        this.configDamageByLevel = [60, 80, 100, 120, 140];
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== SHOTGUN_PIERCE_SKILL_ID) {
             throw new Error(`[ShotgunPierce] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。';
-        this.configAffectedAttrIdList = [1, 1010];
-        this.configAffectedEntryIdList = [101, 103, 108, 109];
-        this.configCooldownByLevel = [2.5];
-        this.configDamageByLevel = [60, 80, 100, 120, 140];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = false;
         this.configEnableProjectileDurationSpeed = true;
-        this.configProjectileFlyDuration = 2;
-        this.configSearchRange = 700;
-        this.configProjectileCountByLevel = [1, 1, 1, 1, 1];
-        this.configProjectileCountPerWave = 3;
-        this.configProjectileAngle = 30;
-        this.configProjectileSpawnRadius = 60;
-        this.configWaveInterval = 0.3;
-        this.configProjectileFlyDistance = 1000;
-        this.configProjectileHitRadius = 25;
     }
 
     /** 当前技能由脚本自身管理自动释放 */
@@ -138,22 +118,6 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
     public onSkillSourceUnregistered() {
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
-    }
-
-    /** 构建技能预览配置 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            projectileCountByLevel: this.configProjectileCountByLevel.slice(),
-            projectileCountPerWave: this.configProjectileCountPerWave,
-            projectileAngle: this.configProjectileAngle,
-            projectileSpawnRadius: this.configProjectileSpawnRadius,
-            waveInterval: this.configWaveInterval,
-            searchRange: this.configSearchRange,
-        };
     }
 
     /** 技能施放前领取并锁定本轮额外子弹数量 */
@@ -202,7 +166,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const baseProjectileCount = this.readLevelNumberConfigValue(this.configProjectileCountByLevel, skillSource.skillLevel, 'configProjectileCountByLevel');
-        const regularProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), this.buildProjectileCount(baseProjectileCount));
+        const regularProjectileCount = attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), this.buildProjectileCount(baseProjectileCount));
         const totalProjectileCount = regularProjectileCount + this._currentCastExtraProjectileCount;
         const projectileCountPerWave = this.buildProjectileCountPerWave(this.configProjectileCountPerWave);
         /** 当前弹丸圆周出生半径 */
@@ -263,7 +227,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
         bulletNode.angle = Math.atan2(direction.y, direction.x) * RADIAN_TO_DEGREE;
         const bulletScript = app.objectPoolManager.getCachedScript<PiercingBullet>(bulletNode);
-        const finalHitRadius = attributeStats.buildSkillRangeValue(this.buildProjectileHitRadius(this.configProjectileHitRadius), this.buildAttributeSkillPreview());
+        const finalHitRadius = attributeStats.buildSkillRangeValue(this.buildProjectileHitRadius(this.configProjectileHitRadius), this.buildAttributeSkillConfig());
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
@@ -294,7 +258,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         if (baseCooldown === 0) {
             return 0;
         }
-        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillPreview());
+        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillConfig());
     }
 
     /** 构建本次释放锁定目标与基准方向 */
@@ -355,7 +319,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
         const damageEffectTemplate = this.findEffectTemplateByKey('damage');
-        return [{ effectId: damageEffectTemplate.effectId, name: damageEffectTemplate.name, effectKey: damageEffectTemplate.effectKey, value: attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage), duration: 0 }];
+        return [{ effectId: damageEffectTemplate.effectId, name: damageEffectTemplate.name, effectKey: damageEffectTemplate.effectKey, value: attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage), duration: 0 }];
     }
 
     /** 按效果键读取效果模板 */
@@ -378,8 +342,8 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
     }
 
     /** 构建属性计算预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
-        return { ...this.buildBasePrefabConfigPreview(), targetRelation: 'enemy' };
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
+        return { ...this.buildBaseAttributeSkillConfig(), targetRelation: 'enemy' };
     }
 
     /** 确保对象池注册完成 */

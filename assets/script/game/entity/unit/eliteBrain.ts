@@ -1,7 +1,7 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
-import { EnemySkillBrainBase, EnemySkillIndexRow, EnemySkillTableRow } from './enemySkillBrainBase';
+import { EnemySkillBrainBase } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
 import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 import type { BattleFrameScheduler } from '../../battle/systems/battleFrameScheduler';
@@ -19,9 +19,6 @@ interface EliteSkillRuntime {
     /** 技能组件 */
     component: BaseEnemySkill;
 }
-
-/** 敌方技能配置表名 */
-const ENEMY_SKILL_TABLE_NAME = 'enemySkillData';
 
 /**
  * EliteBrain - 精英单位决策脚本
@@ -262,25 +259,12 @@ export class EliteBrain extends EnemySkillBrainBase {
 
     /** 加载单个精英技能运行时 */
     private async loadEliteSkillRuntime(skillId: number) {
-        const enemySkillIndexTable = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>(ENEMY_SKILL_TABLE_NAME);
-        const skillIndexRow = enemySkillIndexTable[String(skillId)];
-        if (skillIndexRow === undefined) {
-            throw new Error(`[EliteBrain] 敌方技能配置不存在: skillId=${skillId}`);
-        }
-
-        const tableName = this.readRequiredStringField(skillIndexRow.table, ENEMY_SKILL_TABLE_NAME, String(skillId), 'table');
-        const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillTableRow>>(tableName);
-        const skillRow = enemySkillTable[String(skillId)];
-        if (skillRow === undefined) {
-            throw new Error(`[EliteBrain] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
-        }
-        const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, tableName, String(skillId), 'reaction');
-        const skillName = this.readRequiredStringField(skillRow.name, tableName, String(skillId), 'name');
-        const component = await this.buildHardcodedEnemySkillComponent(skillId, skillRow, tableName, 'EliteBrain');
+        const definition = this.getEnemySkillDefinition(skillId, 'EliteBrain');
+        const component = await this.buildEnemySkillRuntimeComponent(definition);
         return {
             skillId: skillId,
-            name: skillName,
-            reaction: skillReaction,
+            name: definition.name,
+            reaction: definition.reaction,
             component: component,
         } as EliteSkillRuntime;
     }

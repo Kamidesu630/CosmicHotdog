@@ -3,10 +3,10 @@ import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import {
-    hasPreviewAffectedAttrKey,
-    readSkillPreviewLevelNumberValue,
-    readSkillPreviewNumber,
-} from '../../../../cfg/prefabSkillRuntimeData';
+    hasSkillRuntimeAffectedAttrKey,
+    readSkillRuntimeLevelNumberValue,
+    readSkillRuntimeNumber,
+} from '../../../../cfg/skillRuntimeData';
 import {
     BaseSkillConfig,
     BattleSkillCastResult,
@@ -172,10 +172,10 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 技能已重复注册: sourceKey=${sourceKey}`);
         }
 
-        const skillDefinition = app.prefabSkillRuntimeData.getSkillDefinition(skillId);
-        const configNode = app.prefabSkillRuntimeData.createSkillConfigNode(skillId);
+        const skillDefinition = app.skillRuntimeData.getSkillDefinition(skillId);
+        const configNode = app.skillRuntimeData.createSkillConfigNode(skillId);
         const skillConfig = this.findSkillConfig(configNode, skillId);
-        skillConfig.applyRuntimeConfigPreview(skillDefinition.preview);
+        skillConfig.applyRuntimeConfig(skillDefinition.config);
         this.node.addChild(configNode);
 
         const record: BattleSkillRecord = {
@@ -608,10 +608,10 @@ export class BattleSkillSystem extends BaseWindow {
             skillId: record.skillId,
             skillConfig: record.skillConfig,
         } as BattleSkillSourceRuntime;
-        Object.defineProperty(skillSource, 'skillPreview', {
+        Object.defineProperty(skillSource, 'skillRuntimeConfig', {
             configurable: true,
             enumerable: true,
-            get: () => app.prefabSkillRuntimeData.getSkillPreview(record.skillId),
+            get: () => app.skillRuntimeData.getSkillRuntimeConfig(record.skillId),
         });
         Object.defineProperty(skillSource, 'skillLevel', {
             configurable: true,
@@ -753,7 +753,7 @@ export class BattleSkillSystem extends BaseWindow {
         if (!record.skillConfig.isManualCastSkill()) {
             return;
         }
-        if (skillSource.skillPreview['defaultCooldown'] !== true) {
+        if (skillSource.skillRuntimeConfig['defaultCooldown'] !== true) {
             return;
         }
         this.startManualCooldown(record, skillSource);
@@ -793,16 +793,16 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 读取主动技能基础冷却时间 */
     private readManualBaseCooldownSeconds(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
-        const skillPreview = skillSource.skillPreview;
+        const skillRuntimeConfig = skillSource.skillRuntimeConfig;
         let baseCooldown = 0;
-        if (skillPreview['cooldownByLevel'] !== undefined) {
-            baseCooldown = readSkillPreviewLevelNumberValue(
-                skillPreview,
+        if (skillRuntimeConfig['cooldownByLevel'] !== undefined) {
+            baseCooldown = readSkillRuntimeLevelNumberValue(
+                skillRuntimeConfig,
                 'cooldownByLevel',
                 record.skillLevel,
             );
-        } else if (skillPreview['cooldown'] !== undefined) {
-            baseCooldown = readSkillPreviewNumber(skillPreview, 'cooldown');
+        } else if (skillRuntimeConfig['cooldown'] !== undefined) {
+            baseCooldown = readSkillRuntimeNumber(skillRuntimeConfig, 'cooldown');
         }
         if (baseCooldown < 0) {
             throw new Error(`[BattleSkillSystem] 主动技能冷却时间不能小于0: skillId=${record.skillId}, cooldown=${baseCooldown}`);
@@ -812,7 +812,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 计算主动技能最终冷却时间 */
     private buildManualCooldownSeconds(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
-        const skillPreview = skillSource.skillPreview;
+        const skillRuntimeConfig = skillSource.skillRuntimeConfig;
         const baseCooldown = record.manualCooldownBase > 0
             ? record.manualCooldownBase
             : this.readManualBaseCooldownSeconds(record, skillSource);
@@ -824,12 +824,12 @@ export class BattleSkillSystem extends BaseWindow {
         if (unitRuntime.stats === null) {
             return baseCooldown;
         }
-        return unitRuntime.stats.buildActiveSkillCooldown(baseCooldown, skillPreview);
+        return unitRuntime.stats.buildActiveSkillCooldown(baseCooldown, skillRuntimeConfig);
     }
 
     /** 计算当前主动技能冷却倒计时速度倍率 */
     private buildManualCooldownCountdownSpeedScale(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
-        if (!hasPreviewAffectedAttrKey(skillSource.skillPreview, 'skillCooldown')) {
+        if (!hasSkillRuntimeAffectedAttrKey(skillSource.skillRuntimeConfig, 'skillCooldown')) {
             return 1;
         }
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(record.casterNode);

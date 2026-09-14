@@ -1,8 +1,8 @@
-import { _decorator, CCFloat, CCInteger, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 
 /** 技能目标阵营关系 */
 export enum BattleSkillTargetRelation {
@@ -36,8 +36,8 @@ export interface BattleManualSkillIndicatorSize {
     radius: number;
 }
 
-/** 技能预制体预览配置 */
-export interface BattleSkillPrefabConfigPreview {
+/** 技能运行时配置 */
+export interface BattleSkillRuntimeConfig {
     /** 技能编号 */
     skillId: number;
     /** 技能名称 */
@@ -68,8 +68,8 @@ export interface BattleSkillSourceRuntime {
     campId: number;
     /** 技能编号 */
     skillId: number;
-    /** 技能预览配置 */
-    skillPreview: BattleSkillPrefabConfigPreview;
+    /** 技能运行时配置 */
+    skillRuntimeConfig: BattleSkillRuntimeConfig;
     /** 技能脚本实例 */
     skillConfig: BaseSkillConfig;
     /** 技能等级 */
@@ -149,112 +149,44 @@ const SKILL_RUNTIME_METADATA_FIELD_SET: Set<string> = new Set([
     'cooldownByLevel',
 ]);
 
-/** 技能预制体配置基类 */
+/** 技能运行配置基类 */
 @ccclass('BaseSkillConfig')
 export abstract class BaseSkillConfig extends BaseWindow {
     /** 技能说明 */
-    @property({
-        displayName: '技能说明',
-        multiline: true,
-        tooltip: '用于直接对照文案与参数是否一致',
-    })
     public configDesc: string = '';
 
     /** 受影响基础属性编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响基础属性ID',
-        tooltip: '当前技能会被这些基础属性放大或改变，根据attributeData对应id',
-    })
     public configAffectedAttrIdList: number[] = [];
 
     /** 受影响词条编号列表 */
-    @property({
-        type: [CCInteger],
-        displayName: '受影响词条ID',
-        tooltip: '当前技能会被这些武器词条放大或改变，根据optionData对应id',
-    })
     public configAffectedEntryIdList: number[] = [];
 
     /** 每级冷却时间 */
-    @property({
-        type: [CCFloat],
-        displayName: '冷却时间',
-        tooltip: '按技能等级配置的释放冷却秒数',
-    })
     public configCooldownByLevel: number[] = [];
 
     /** 每级基础伤害 */
-    @property({
-        type: [CCFloat],
-        displayName: '伤害数值',
-        tooltip: '按技能等级配置的基础伤害',
-    })
     public configDamageByLevel: number[] = [];
 
     /** 有效伤害范围比例基数 */
-    @property({
-        type: CCFloat,
-        displayName: '有效伤害范围比例基数',
-        tooltip: '技能范围提升只放大有效伤害范围的百分比部分，1 为标准收益，2 为双倍收益',
-    })
     public configEffectiveDamageRangeScaleBase: number = 1;
 
     /** 是否启用子弹特效比例缩放 */
-    @property({
-        displayName: '特效比例缩放',
-        tooltip: '勾选后，按最终命中直径与爆炸直径自动缩放弹丸根节点和命中特效根节点',
-    })
     public configEnableProjectileEffectScale: boolean = false;
 
     /** 爆炸特效原始像素直径 */
-    @property({
-        type: CCFloat,
-        displayName: '爆炸特效原始像素直径',
-        tooltip: '命中特效资源在未缩放时的原始直径像素值',
-        visible(this: BaseSkillConfig) {
-            return this.configEnableProjectileEffectScale;
-        },
-    })
     public configExplosionEffectBasePixelDiameter: number = 150;
 
     /** 弹丸原始像素直径 */
-    @property({
-        type: CCFloat,
-        displayName: '弹丸原始像素直径',
-        tooltip: '弹丸资源在未缩放时的原始直径像素值',
-        visible(this: BaseSkillConfig) {
-            return this.configEnableProjectileEffectScale;
-        },
-    })
     public configProjectileBasePixelDiameter: number = 75;
 
     /** 是否按飞行时长计算速度 */
-    @property({
-        displayName: '子弹飞行速度自定义',
-        tooltip: '勾选后不直接使用速度配置，而是按起点到终点距离和飞行时长反推最终飞行速度',
-    })
     public configEnableProjectileDurationSpeed: boolean = false;
 
     /** 子弹飞行时长 */
-    @property({
-        type: CCFloat,
-        displayName: '子弹飞行时长',
-        tooltip: '仅在开启子弹飞行速度自定义后生效，表示从起点飞到终点期望耗时',
-        visible(this: BaseSkillConfig) {
-            return this.configEnableProjectileDurationSpeed;
-        },
-    })
     public configProjectileFlyDuration: number = 0.5;
-
-    /** 预制体配置快照缓存 */
-    private _prefabConfigPreviewCache: BattleSkillPrefabConfigPreview | null = null;
 
     /** 当前全部等待任务 */
     private _waitTaskList: SkillWaitTask[] = [];
-
-    /** 构建当前预制体配置快照 */
-    public abstract buildPrefabConfigPreview(): BattleSkillPrefabConfigPreview;
 
     /** 读取当前技能固定施法模式 */
     protected abstract getSkillCastMode(): BattleSkillCastMode;
@@ -262,17 +194,8 @@ export abstract class BaseSkillConfig extends BaseWindow {
     /** 当前技能是否允许升级 */
     protected abstract getSkillIsUpgrade(): boolean;
 
-    /** 读取当前技能预制体配置快照缓存 */
-    public getPrefabConfigPreview() {
-        if (this._prefabConfigPreviewCache !== null) {
-            return this._prefabConfigPreviewCache;
-        }
-        this._prefabConfigPreviewCache = this.buildPrefabConfigPreview();
-        return this._prefabConfigPreviewCache;
-    }
-
     /** 应用由技能拆分表生成的运行时配置 */
-    public applyRuntimeConfigPreview(preview: BattleSkillPrefabConfigPreview) {
+    public applyRuntimeConfig(preview: BattleSkillRuntimeConfig) {
         const previewRecord = preview as Record<string, unknown>;
         const componentRecord = this as unknown as Record<string, unknown>;
         const fieldNameList = Object.keys(previewRecord);
@@ -295,7 +218,6 @@ export abstract class BaseSkillConfig extends BaseWindow {
                 componentRecord[componentFieldName],
             );
         }
-        this._prefabConfigPreviewCache = null;
     }
 
     /** 校验并复制技能表字段，防止共享数组被技能运行状态修改 */
@@ -482,9 +404,9 @@ export abstract class BaseSkillConfig extends BaseWindow {
         });
     }
 
-    /** 构建公共技能预览字段 */
-    protected buildBasePrefabConfigPreview() {
-        const preview: BattleSkillPrefabConfigPreview = {
+    /** 构建公共技能运行字段 */
+    protected buildBaseAttributeSkillConfig() {
+        const preview: BattleSkillRuntimeConfig = {
             skillId: 0,
             skillName: '',
             iconPath: '',

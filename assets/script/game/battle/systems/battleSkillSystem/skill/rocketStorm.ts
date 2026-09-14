@@ -8,7 +8,7 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
 import {
     BattleSkillCastResult,
-    BattleSkillPrefabConfigPreview,
+    BattleSkillRuntimeConfig,
     BattleSkillScriptProjectileResult,
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
@@ -58,22 +58,22 @@ interface FollowerDroneRuntime {
 @ccclass('RocketStorm')
 export class RocketStorm extends BaseWeaponSkillConfig {
     /** 单轮发射数量 */
-    public configProjectileCount: number = 3;
+    public configProjectileCount: number = 0;
 
     /** 每级波次数量 */
-    public configWaveCountByLevel: number[] = [1, 1, 2, 2, 3];
+    public configWaveCountByLevel: number[] = [];
 
     /** 波次间隔 */
-    public configWaveInterval: number = 0.25;
+    public configWaveInterval: number = 0;
 
     /** 随机落点半径 */
-    public configSpawnRadius: number = 50;
+    public configSpawnRadius: number = 0;
 
     /** 火箭飞行速度 */
-    public configProjectileFlySpeed: number = 1100;
+    public configProjectileFlySpeed: number = 0;
 
     /** 火箭爆炸伤害半径 */
-    public configExplosionRadius: number = 75;
+    public configExplosionRadius: number = 0;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -113,12 +113,6 @@ export class RocketStorm extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '每{triggerValue}秒，对最近敌人，发射{waveCount}枚火箭轰炸。对命中的敌人造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 103, 109];
-        this.configCooldownByLevel = [1, 0.85, 0.7, 0.65, 0.5];
-        this.configDamageByLevel = [45, 50, 55, 60, 65];
-        this.configSearchRange = 600;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -134,27 +128,14 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== ROCKET_STORM_SKILL_ID) {
             throw new Error(`[RocketStorm] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '对目标，发射咒力，对命中范围内的敌人造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 108, 103, 109];
-        this.configCooldownByLevel = [1, 0.85, 0.7, 0.65, 0.5];
-        this.configDamageByLevel = [45, 50, 55, 60, 65];
-        this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 100;
         this.configProjectileBasePixelDiameter = 40;
-        this.configSearchRange = 600;
-        this.configProjectileFlySpeed = 1100;
-        this.configExplosionRadius = 75;
-        this.configProjectileCount = 3;
-        this.configWaveCountByLevel = [1, 1, 2, 2, 3];
-        this.configWaveInterval = 0.25;
-        this.configSpawnRadius = 50;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -219,23 +200,6 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this.recycleFollowerDroneImmediately(skillSource.sourceKey);
-    }
-
-    /** 构建当前预制体配置快照 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            projectileFlySpeed: this.configProjectileFlySpeed,
-            explosionRadius: this.configExplosionRadius,
-            projectileCount: this.configProjectileCount,
-            waveCountByLevel: this.configWaveCountByLevel.slice(),
-            waveInterval: this.configWaveInterval,
-            spawnRadius: this.configSpawnRadius,
-        };
     }
 
     /** 执行一次火箭风暴 */
@@ -452,7 +416,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillPreview());
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, this.buildAttributeSkillConfig());
     }
 
     /** 构建最终索敌范围 */
@@ -476,7 +440,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         /** 最终爆炸半径 */
         const finalExplosionRadius = attributeStats.buildSkillRangeValue(
             this.configExplosionRadius,
-            this.buildAttributeSkillPreview(),
+            this.buildAttributeSkillConfig(),
         );
         return this.configSearchRange + this.buildSpawnRadius() + finalExplosionRadius;
     }
@@ -501,7 +465,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         return attributeStats.buildSkillRangeValue(
             ROCKET_PROJECTILE_HIT_RADIUS,
-            this.buildAttributeSkillPreview(),
+            this.buildAttributeSkillConfig(),
         );
     }
 
@@ -516,7 +480,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         return attributeStats.buildSkillRangeValue(
             this.configExplosionRadius,
-            this.buildAttributeSkillPreview(),
+            this.buildAttributeSkillConfig(),
         );
     }
 
@@ -530,7 +494,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         if (safeProjectileCount <= 0) {
             throw new Error(`[RocketStorm] 单轮火箭数必须大于0: projectileCount=${projectileCount}`);
         }
-        return attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeProjectileCount);
+        return attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), safeProjectileCount);
     }
 
     /** 构建波次数量 */
@@ -565,7 +529,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         /** 当前基础伤害 */
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
         /** 当前最终伤害 */
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillPreview(), baseDamage);
+        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
         const effectList: EffectRuntime[] = [{
             effectId: 0,
             name: 'rocketStormDamage',
@@ -586,10 +550,10 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         return effectContext;
     }
 
-    /** 构建供属性系统使用的最小技能预览 */
-    private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
+    /** 构建供属性系统使用的最小技能运行配置 */
+    private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
-            ...this.buildBasePrefabConfigPreview(),
+            ...this.buildBaseAttributeSkillConfig(),
             targetRelation: 'enemy',
         };
     }

@@ -1,6 +1,6 @@
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
-import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
+import { buildSkillRuntimeEffectList } from '../../../../../cfg/skillRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
@@ -43,34 +43,34 @@ const DEFAULT_FLAME_DIRECTION_Y = 0;
 @ccclass('RabbitGun')
 export class RabbitGun extends BaseWeaponSkillConfig {
     /** 每级持续时间 */
-    public configDurationByLevel: number[] = [8, 8.5, 9, 9.5, 10];
+    public configDurationByLevel: number[] = [];
 
     /** 伤害触发间隔 */
-    public configTickInterval: number = 0.25;
+    public configTickInterval: number = 0;
 
     /** 每级扇形半径 */
-    public configRadiusByLevel: number[] = [225, 275, 325, 375, 425];
+    public configRadiusByLevel: number[] = [];
 
     /** 扇形单侧夹角 */
-    public configAngle: number = 30;
+    public configAngle: number = 0;
 
     /** 最小空心半径 */
-    public configMinRadius: number = 30;
+    public configMinRadius: number = 0;
 
     /** 是否启用兔兔加特林进化效果 */
     public configIsAdvancedWeapon: boolean = false;
 
     /** 进化减速百分比 */
-    public configSlowPercent: number = 30;
+    public configSlowPercent: number = 0;
 
     /** 进化眩晕触发所需命中次数 */
-    public configStunHitCount: number = 6;
+    public configStunHitCount: number = 0;
 
     /** 进化眩晕持续时间 */
-    public configStunDuration: number = 2;
+    public configStunDuration: number = 0;
 
     /** 进化对眩晕目标额外伤害百分比 */
-    public configDamageBonusWhenTargetStunnedPct: number = 50;
+    public configDamageBonusWhenTargetStunnedPct: number = 0;
 
     /** 已注册持续喷射特效对象池键集合 */
     private _registeredSustainEffectPoolKeySet: Set<string> = new Set<string>();
@@ -119,12 +119,6 @@ export class RabbitGun extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '对前方扇形范围内的敌人持续造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 107, 108];
-        this.configCooldownByLevel = [3, 3, 3, 3, 3];
-        this.configDamageByLevel = [20, 45, 70, 95, 120];
-        this.configSearchRange = 400;
         this._castResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -134,7 +128,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId === RABBIT_GUN_SKILL_ID) {
             this.configDesc = '对前方扇形范围内的敌人持续造成伤害。';
@@ -209,27 +203,6 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         this._advancedHitCountMap.clear();
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
-    }
-
-    /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'nearestEnemy',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            durationByLevel: this.configDurationByLevel.slice(),
-            tickInterval: this.configTickInterval,
-            radiusByLevel: this.configRadiusByLevel.slice(),
-            angle: this.configAngle,
-            minRadius: this.configMinRadius,
-            isAdvancedWeapon: this.configIsAdvancedWeapon,
-            slowPercent: this.configSlowPercent,
-            stunHitCount: this.configStunHitCount,
-            stunDuration: this.configStunDuration,
-            damageBonusWhenTargetStunnedPct: this.configDamageBonusWhenTargetStunnedPct,
-        };
     }
 
     /** 执行火焰喷射 */
@@ -376,7 +349,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         castResult: BattleSkillCastResult,
         minRadius: number,
     ) {
-        const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
+        const effectList = buildSkillRuntimeEffectList(skillSource.skillRuntimeConfig, skillSource.skillLevel);
         /** 命中目标列表 */
         const targetNodeList = this.resolveHitTargetList(skillSource, attributeStats, castResult);
         /** 效果上下文 */
@@ -547,7 +520,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         attributeStats: BattleAttributeStats,
         hitRadius: number,
     ) {
-        return attributeStats.buildSkillRangeValue(hitRadius, skillSource.skillPreview);
+        return attributeStats.buildSkillRangeValue(hitRadius, skillSource.skillRuntimeConfig);
     }
 
     /** 尝试解析当前火焰优先方向 */
@@ -751,7 +724,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         if (duration <= 0) {
             throw new Error(`[RabbitGun] 火焰持续时间必须大于0: duration=${duration}`);
         }
-        return attributeStats.buildSkillDurationValue(skillSource.skillPreview, duration);
+        return attributeStats.buildSkillDurationValue(skillSource.skillRuntimeConfig, duration);
     }
 
     /** 构建自动冷却 */
@@ -768,7 +741,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillRuntimeConfig);
     }
 
     /** 构建最小半径 */

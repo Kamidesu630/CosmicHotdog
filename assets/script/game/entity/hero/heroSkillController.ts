@@ -1,7 +1,7 @@
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { HeroRuntime } from '../../../cfg/heroRuntimeData';
-import { readSkillCastMode } from '../../../cfg/prefabSkillRuntimeData';
+import { readSkillCastMode } from '../../../cfg/skillRuntimeData';
 import { BattleSkillCastMode } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
 import { HeroWeapon } from './heroWeapon';
 import { Node } from 'cc';
@@ -248,8 +248,8 @@ export class HeroSkillController {
 
     /** 校验英雄技能施法模式 */
     private validateHeroSkillCastMode(skillId: number) {
-        const skillPreview = app.prefabSkillRuntimeData.getSkillPreview(skillId);
-        const castMode = readSkillCastMode(skillPreview);
+        const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(skillId);
+        const castMode = readSkillCastMode(skillRuntimeConfig);
         if (castMode !== BattleSkillCastMode.MANUAL) {
             if (castMode !== BattleSkillCastMode.AUTO) {
                 if (castMode !== BattleSkillCastMode.PASSIVE) {

@@ -1,9 +1,9 @@
-import { _decorator, CCFloat, Node } from 'cc';
+import { _decorator, Node } from 'cc';
 import app from '../../../../../app';
 import { AppEventType } from '../../../../../appEventType';
 import { BaseSkillConfig, BattleSkillCastMode, BattleSkillSourceRuntime } from './baseSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 /** 自动技能动态冷却推进步长 */
 const AUTO_SKILL_COOLDOWN_STEP = 1 / 60;
 
@@ -11,11 +11,6 @@ const AUTO_SKILL_COOLDOWN_STEP = 1 / 60;
 @ccclass('BaseAutoSkillConfig')
 export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
     /** 自动索敌范围 */
-    @property({
-        type: CCFloat,
-        displayName: '索敌范围',
-        tooltip: '自动技能优先锁定目标时使用的最大搜索半径；无需索敌的自动技能可保留为0',
-    })
     public configSearchRange: number = 0;
 
     /** 自动技能固定返回自动施法 */

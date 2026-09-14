@@ -1,6 +1,6 @@
 import { _decorator, Animation, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
-import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
+import { buildSkillRuntimeEffectList } from '../../../../../cfg/skillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -32,16 +32,16 @@ export class LightningStrike extends BaseWeaponSkillConfig {
     private _lightningEffectPrefab: Prefab = null;
 
     /** 落雷伤害延迟秒数 */
-    public configDamageDelay: number = 0.3;
+    public configDamageDelay: number = 0;
 
     /** 单道落雷附加随机延迟秒数 */
-    public configRandomDelay: number = 1;
+    public configRandomDelay: number = 0;
 
     /** 每轮基础落雷数量 */
-    public configBaseStrikeCount: number = 9;
+    public configBaseStrikeCount: number = 0;
 
     /** 单道落雷伤害半径 */
-    public configAoeRadius: number = 50;
+    public configAoeRadius: number = 0;
 
     /** 施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -63,15 +63,6 @@ export class LightningStrike extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configDesc = '对周围敌人所在位置落下雷霆，造成范围伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 109, 108, 103];
-        this.configCooldownByLevel = [5.5, 4, 4, 2.5, 2.5];
-        this.configDamageByLevel = [100, 190, 280, 370, 460];
-        this.configEnableProjectileEffectScale = true;
-        this.configExplosionEffectBasePixelDiameter = 100;
-        this.configProjectileBasePixelDiameter = 0;
-        this.configSearchRange = 500;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -81,19 +72,11 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         };
     }
 
-    /** 按技能编号写入完整硬编码默认配置 */
+    /** 按技能编号初始化表外固定配置 */
     public initializeSkillConfig(skillId: number) {
         if (skillId !== LIGHTNING_STRIKE_SKILL_ID) {
             throw new Error(`[LightningStrike] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configDesc = '对玩家周围敌人落下雷霆，造成范围伤害。';
-        this.configCooldownByLevel = [2.5];
-        this.configDamageByLevel = [460];
-        this.configSearchRange = 500;
-        this.configDamageDelay = 0.3;
-        this.configRandomDelay = 1;
-        this.configBaseStrikeCount = 9;
-        this.configAoeRadius = 50;
     }
 
     /** 当前技能由脚本自管自动循环 */
@@ -130,29 +113,14 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         this._isAutoCasting = false;
     }
 
-    /** 构建预制体配置快照 */
-    public buildPrefabConfigPreview() {
-        return {
-            ...this.buildBasePrefabConfigPreview(),
-            targetRelation: 'enemy',
-            targetKey: 'allEnemyInRangeByDistance',
-            triggerKey: 'activeCast',
-            searchRange: this.configSearchRange,
-            baseStrikeCount: this.configBaseStrikeCount,
-            aoeRadius: this.configAoeRadius,
-            damageDelay: this.configDamageDelay,
-            randomDelay: this.configRandomDelay,
-        };
-    }
-
     /** 执行一轮落雷 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        const searchRange = this.buildSearchRange(attributeStats, skillSource.skillPreview);
-        const strikeCount = this.buildStrikeCount(attributeStats, skillSource.skillPreview, skillSource.skillLevel);
-        const aoeRadius = this.buildAoeRadius(attributeStats, skillSource.skillPreview);
-        const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
+        const searchRange = this.buildSearchRange(attributeStats, skillSource.skillRuntimeConfig);
+        const strikeCount = this.buildStrikeCount(attributeStats, skillSource.skillRuntimeConfig, skillSource.skillLevel);
+        const aoeRadius = this.buildAoeRadius(attributeStats, skillSource.skillRuntimeConfig);
+        const effectList = buildSkillRuntimeEffectList(skillSource.skillRuntimeConfig, skillSource.skillLevel);
         const effectContext = this.buildEffectContext(skillSource);
 
         /** 当前轮次落雷任务所属循环版本 */
@@ -344,17 +312,17 @@ export class LightningStrike extends BaseWeaponSkillConfig {
     }
 
     /** 构建最终索敌范围 */
-    private buildSearchRange(attributeStats: BattleAttributeStats, skillPreview: BattleSkillSourceRuntime['skillPreview']) {
+    private buildSearchRange(attributeStats: BattleAttributeStats, skillRuntimeConfig: BattleSkillSourceRuntime['skillRuntimeConfig']) {
         if (this.configSearchRange <= 0) {
             throw new Error(`[LightningStrike] 索敌范围必须大于0: range=${this.configSearchRange}`);
         }
-        return attributeStats.buildSkillRangeValue(this.configSearchRange, skillPreview);
+        return attributeStats.buildSkillRangeValue(this.configSearchRange, skillRuntimeConfig);
     }
 
     /** 构建最终落雷数量 */
     private buildStrikeCount(
         attributeStats: BattleAttributeStats,
-        skillPreview: BattleSkillSourceRuntime['skillPreview'],
+        skillRuntimeConfig: BattleSkillSourceRuntime['skillRuntimeConfig'],
         skillLevel: number,
     ) {
         if (skillLevel <= 0) {
@@ -363,15 +331,15 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         if (this.configBaseStrikeCount <= 0) {
             throw new Error(`[LightningStrike] 基础落雷数量必须大于0: count=${this.configBaseStrikeCount}`);
         }
-        return attributeStats.buildSkillCountValue(skillPreview, this.configBaseStrikeCount);
+        return attributeStats.buildSkillCountValue(skillRuntimeConfig, this.configBaseStrikeCount);
     }
 
     /** 构建最终范围伤害半径 */
-    private buildAoeRadius(attributeStats: BattleAttributeStats, skillPreview: BattleSkillSourceRuntime['skillPreview']) {
+    private buildAoeRadius(attributeStats: BattleAttributeStats, skillRuntimeConfig: BattleSkillSourceRuntime['skillRuntimeConfig']) {
         if (this.configAoeRadius <= 0) {
             throw new Error(`[LightningStrike] 落雷伤害半径必须大于0: radius=${this.configAoeRadius}`);
         }
-        return attributeStats.buildSkillRangeValue(this.configAoeRadius, skillPreview);
+        return attributeStats.buildSkillRangeValue(this.configAoeRadius, skillRuntimeConfig);
     }
 
     /** 构建伤害延迟秒数 */
@@ -398,7 +366,7 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         if (baseCooldown <= 0) {
             return 0;
         }
-        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillPreview);
+        return attributeStats.buildActiveSkillCooldown(baseCooldown, skillSource.skillRuntimeConfig);
     }
 
     /** 构建伤害效果上下文 */

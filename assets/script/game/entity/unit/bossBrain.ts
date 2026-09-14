@@ -2,7 +2,7 @@ import { _decorator, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
-import { EnemySkillBrainBase, EnemySkillIndexRow, EnemySkillTableRow } from './enemySkillBrainBase';
+import { EnemySkillBrainBase } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
 import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 import type { BattleFrameScheduler } from '../../battle/systems/battleFrameScheduler';
@@ -10,7 +10,6 @@ import type { BattleFrameScheduler } from '../../battle/systems/battleFrameSched
 const { ccclass } = _decorator;
 
 /** 敌方技能配置表名 */
-const ENEMY_SKILL_TABLE_NAME = 'enemySkillData';
 
 /** Boss 时间线单步配置 */
 interface BossTimelineStepConfig {
@@ -552,25 +551,12 @@ export class BossBrain extends EnemySkillBrainBase {
 
     /** 加载单个 Boss 技能运行时 */
     private async loadBossSkillRuntime(skillId: number) {
-        const enemySkillIndexTable = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>(ENEMY_SKILL_TABLE_NAME);
-        const skillIndexRow = enemySkillIndexTable[String(skillId)];
-        if (skillIndexRow === undefined) {
-            throw new Error(`[BossBrain] Boss 技能配置不存在: skillId=${skillId}`);
-        }
-
-        const tableName = this.readRequiredStringField(skillIndexRow.table, ENEMY_SKILL_TABLE_NAME, String(skillId), 'table');
-        const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillTableRow>>(tableName);
-        const skillRow = enemySkillTable[String(skillId)];
-        if (skillRow === undefined) {
-            throw new Error(`[BossBrain] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
-        }
-        const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, tableName, String(skillId), 'reaction');
-        const skillName = this.readRequiredStringField(skillRow.name, tableName, String(skillId), 'name');
-        const component = await this.buildHardcodedEnemySkillComponent(skillId, skillRow, tableName, 'BossBrain');
+        const definition = this.getEnemySkillDefinition(skillId, 'BossBrain');
+        const component = await this.buildEnemySkillRuntimeComponent(definition);
         return {
             skillId: skillId,
-            name: skillName,
-            reaction: skillReaction,
+            name: definition.name,
+            reaction: definition.reaction,
             component: component,
         } as BossSkillRuntime;
     }
