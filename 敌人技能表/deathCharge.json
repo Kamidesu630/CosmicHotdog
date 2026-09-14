@@ -1,0 +1,20 @@
+{
+  "101": {
+    "name": "死亡冲撞",
+    "damage": 100,
+    "cooldown": 5,
+    "reaction": 1.5,
+    "skillBundle": "skill",
+    "skillPath": "enemySkill/deathCharge/prefab/deathCharge",
+    "scriptName": "DeathCharge",
+    "searchRange": 500,
+    "enableCastAnimationName": true,
+    "castAnimationName": "idle",
+    "enableTriggeredAnimationName": true,
+    "triggeredAnimationName": "move",
+    "triggeredAnimationDuration": 0.5,
+    "chargeDistance": 600,
+    "chargeWidth": 200,
+    "chargeDuration": 0.5
+  }
+}

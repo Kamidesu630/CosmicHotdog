@@ -1,0 +1,23 @@
+{
+  "105": {
+    "name": "波纹齐射",
+    "damage": 100,
+    "cooldown": 8,
+    "reaction": 3,
+    "skillBundle": "skill",
+    "skillPath": "enemySkill/waveBarrage/prefab/waveBarrage",
+    "scriptName": "WaveBarrage",
+    "searchRange": 600,
+    "enableCastAnimationName": true,
+    "castAnimationName": "idle",
+    "enableTriggeredAnimationName": true,
+    "triggeredAnimationName": "attack",
+    "triggeredAnimationDuration": 0.5,
+    "barrageCount": 12,
+    "barrageLength": 800,
+    "barrageWidth": 100,
+    "edgeRadius": 10,
+    "castEffectBundle": "skill",
+    "castEffectPath": "enemySkill/waveBarrage/prefab/barrageEffect"
+  }
+}

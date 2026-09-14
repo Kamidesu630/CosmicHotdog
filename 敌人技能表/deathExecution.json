@@ -1,0 +1,20 @@
+{
+  "102": {
+    "name": "死亡处决",
+    "cooldown": 20,
+    "reaction": 5,
+    "skillBundle": "skill",
+    "skillPath": "enemySkill/deathExecution/prefab/deathExecution",
+    "scriptName": "DeathExecution",
+    "searchRange": 500,
+    "enableCastAnimationName": true,
+    "castAnimationName": "idle",
+    "enableTriggeredAnimationName": true,
+    "triggeredAnimationName": "attack",
+    "triggeredAnimationDuration": 0,
+    "dangerBarBundle": "skill",
+    "dangerBarPath": "enemySkill/deathExecution/prefab/dangerBar",
+    "deathEffectBundle": "skill",
+    "deathEffectPath": "enemySkill/deathExecution/prefab/deathEffect"
+  }
+}

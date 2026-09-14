@@ -1,0 +1,22 @@
+{
+  "106": {
+    "name": "地火",
+    "damage": 100,
+    "cooldown": 8,
+    "reaction": 3,
+    "skillBundle": "skill",
+    "skillPath": "enemySkill/groundFire/prefab/groundFire",
+    "scriptName": "GroundFire",
+    "searchRange": 400,
+    "enableCastAnimationName": true,
+    "castAnimationName": "idle",
+    "enableTriggeredAnimationName": true,
+    "triggeredAnimationName": "attack",
+    "triggeredAnimationDuration": 0.5,
+    "durationSeconds": 6,
+    "spawnIntervalSeconds": 0.4,
+    "radius": 100,
+    "castEffectBundle": "skill",
+    "castEffectPath": "enemySkill/groundFire/prefab/groundFireEffect"
+  }
+}
