@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
@@ -13,8 +13,29 @@ import {
 } from './baseSkillConfig';
 import { BaseManualSkillConfig } from './baseManualSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
 const DEGREE_TO_RADIAN = Math.PI / 180;
+
+/** 灵符爆发技能编号 */
+const SHOTGUN_BURST_SKILL_ID = 104;
+/** 技能资源分包 */
+const SHOTGUN_BURST_BUNDLE = 'skill';
+/** 蛇形符箓弹丸资源路径 */
+const SHOTGUN_BURST_PROJECTILE_PREFAB_PATH = 'heroSkill/hero/shotgunBurst/prefab/shotgunButtle';
+/** 命中特效资源路径 */
+const SHOTGUN_BURST_HIT_EFFECT_PREFAB_PATH = 'common/prefab/goldBoom_1';
+/** 弹丸表现基准直径 */
+const SHOTGUN_BURST_PROJECTILE_BASE_PIXEL_DIAMETER = 50;
+/** 命中特效表现基准直径 */
+const SHOTGUN_BURST_HIT_EFFECT_BASE_PIXEL_DIAMETER = 35;
+/** 弹丸抵达终点判定距离 */
+const SHOTGUN_BURST_ARRIVE_THRESHOLD = 20;
+/** 弹丸对象池预热数量 */
+const SHOTGUN_BURST_PROJECTILE_WARM_COUNT = 24;
+/** 命中特效对象池预热数量 */
+const SHOTGUN_BURST_HIT_EFFECT_WARM_COUNT = 24;
+/** 弹丸与命中特效对象池最大数量 */
+const SHOTGUN_BURST_POOL_MAX_COUNT = 100;
 
 /** 单发散弹计划 */
 interface ShotgunBurstShotPlan {
@@ -29,141 +50,44 @@ interface ShotgunBurstShotPlan {
 /** 霰弹爆发技能脚本 */
 @ccclass('ShotgunBurst')
 export class ShotgunBurst extends BaseManualSkillConfig {
-    /** 散弹预制体 */
-    @property({
-        type: Prefab,
-        displayName: '散弹预制体',
-        tooltip: '拖入 shotgunBurst 实际发射的弹丸预制体，要求根节点挂有 SnakeRuneBullet',
-    })
-    public configProjectilePrefab: Prefab | null = null;
-
-    /** 命中特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '命中特效预制体',
-        tooltip: '拖入散弹命中时播放的特效预制体',
-    })
-    public configHitEffectPrefab: Prefab | null = null;
-
     /** 每级发射波次 */
-    @property({
-        type: [CCInteger],
-        displayName: '发射波次',
-        tooltip: '每次释放总共发射多少波散弹',
-    })
     public configWaveCountByLevel: number[] = [3, 4, 5, 6, 7];
 
     /** 每级单波弹丸数 */
-    @property({
-        type: [CCInteger],
-        displayName: '单波弹丸数',
-        tooltip: '每一波内总共发射多少颗散弹，必须大于等于3',
-    })
     public configProjectileCountByLevel: number[] = [6, 7, 8, 9, 10];
 
     /** 单波持续时间 */
-    @property({
-        type: CCFloat,
-        displayName: '单波持续时间',
-        tooltip: '同一波所有散弹在该时间窗口内随机错开发射',
-    })
     public configWaveEmitDuration: number = 0.18;
 
     /** 波次间隔 */
-    @property({
-        type: CCFloat,
-        displayName: '波次间隔',
-        tooltip: '相邻两波散弹之间的等待时间',
-    })
     public configWaveInterval: number = 0.12;
 
-    /** 弹丸飞行速度 */
-    @property({
-        type: CCFloat,
-        displayName: '弹丸飞行速度',
-        tooltip: '散弹飞行速度',
-    })
-    public configProjectileFlySpeed: number = 900;
-
     /** 弹丸飞行距离 */
-    @property({
-        type: CCFloat,
-        displayName: '弹丸飞行距离',
-        tooltip: '散弹最大飞行距离，同时用于锥形指示器长度',
-    })
     public configProjectileFlyDistance: number = 700;
 
     /** 弹丸命中半径 */
-    @property({
-        type: CCFloat,
-        displayName: '弹丸命中半径',
-        tooltip: '单颗散弹飞行碰撞半径',
-    })
     public configProjectileHitRadius: number = 18;
 
     /** 蛇形摆动振幅 */
-    @property({
-        type: CCFloat,
-        displayName: '蛇形振幅',
-        tooltip: '单颗散弹围绕主路径左右摆动的最大偏移距离',
-    })
     public configSnakeAmplitude: number = 42;
 
     /** 蛇形摆动波次数 */
-    @property({
-        type: CCFloat,
-        displayName: '蛇形波次数',
-        tooltip: '单颗散弹从起点飞到终点过程中总共摆动多少个完整波形',
-    })
     public configSnakeWaveCount: number = 1.75;
 
     /** 抵达终点判定距离 */
-    @property({
-        type: CCFloat,
-        displayName: '抵达阈值',
-        tooltip: '散弹距离终点小于该值时，直接收束到终点并结束',
-    })
-    public configArriveThreshold: number = 12;
+    private _arriveThreshold: number = SHOTGUN_BURST_ARRIVE_THRESHOLD;
 
     /** 扇形张角 */
-    @property({
-        type: CCFloat,
-        displayName: '扇形张角',
-        tooltip: '所有散弹围绕瞄准方向分布的总扇形角度',
-    })
     public configSpreadAngle: number = 60;
 
     /** 通道角度步长 */
-    @property({
-        type: CCFloat,
-        displayName: '通道步长',
-        tooltip: '每条火力通道之间的固定角度间隔',
-    })
     public configChannelStepAngle: number = 5;
 
     /** 单颗散弹随机偏移角度 */
-    @property({
-        type: CCFloat,
-        displayName: '随机偏移角度',
-        tooltip: '单颗散弹在通道中心角基础上附加的随机偏移角度上限',
-    })
     public configRandomOffsetAngle: number = 1.5;
 
-    /** 弹丸对象池预热数量 */
-    @property({
-        type: CCInteger,
-        displayName: '弹丸预热数量',
-        tooltip: '技能注册成功时预热的弹丸数量',
-    })
-    public configProjectileWarmCount: number = 24;
-
-    /** 命中特效对象池预热数量 */
-    @property({
-        type: CCInteger,
-        displayName: '命中特效预热数量',
-        tooltip: '技能注册成功时预热的命中特效数量',
-    })
-    public configHitEffectWarmCount: number = 24;
+    /** 弹丸与命中特效对象池注册任务 */
+    private _poolRegistrationTask: Promise<void> | null = null;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -194,19 +118,51 @@ export class ShotgunBurst extends BaseManualSkillConfig {
 
     constructor() {
         super();
-        this.configAutoCastSearchRange = 700;
-        this.configDesc = '点击释放后，朝瞄准方向连续打出多波散弹，对前方扇形范围内敌人造成伤害。';
-        this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 108, 109];
-        this.configCooldownByLevel = [8, 8, 8, 8, 8];
-        this.configDamageByLevel = [45, 65, 85, 105, 125];
+        this.configAutoCastSearchRange = 800;
+        this.configDesc = '点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。';
+        this.configAffectedAttrIdList = [1001];
+        this.configAffectedEntryIdList = [101];
+        this.configCooldownByLevel = [8];
+        this.configDamageByLevel = [70];
         this.configIndicatorShape = BattleManualSkillIndicatorShape.CONICAL;
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== SHOTGUN_BURST_SKILL_ID) {
+            throw new Error(`[ShotgunBurst] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configAutoCastSearchRange = 800;
+        this.configNeedManualAim = true;
+        this.configIndicatorShape = BattleManualSkillIndicatorShape.CONICAL;
+        this.configDesc = '点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。';
+        this.configAffectedAttrIdList = [1001];
+        this.configAffectedEntryIdList = [101];
+        this.configCooldownByLevel = [8];
+        this.configDamageByLevel = [70];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = SHOTGUN_BURST_HIT_EFFECT_BASE_PIXEL_DIAMETER;
+        this.configProjectileBasePixelDiameter = SHOTGUN_BURST_PROJECTILE_BASE_PIXEL_DIAMETER;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 1.4;
+        this.configWaveCountByLevel = [3];
+        this.configProjectileCountByLevel = [5];
+        this.configWaveEmitDuration = 0.12;
+        this.configWaveInterval = 0.14;
+        this.configProjectileFlyDistance = 700;
+        this.configProjectileHitRadius = 25;
+        this.configSnakeAmplitude = 10;
+        this.configSnakeWaveCount = 6;
+        this._arriveThreshold = SHOTGUN_BURST_ARRIVE_THRESHOLD;
+        this.configSpreadAngle = 40;
+        this.configChannelStepAngle = 5;
+        this.configRandomOffsetAngle = 1.5;
+    }
+
     /** 注册时预注册对象池 */
-    public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
-        return Promise.resolve();
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
     }
 
     /** 读取主动技能瞄准器形状 */
@@ -233,18 +189,16 @@ export class ShotgunBurst extends BaseManualSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'aimDirection',
             triggerKey: 'activeCast',
-            projectilePrefab: this.configProjectilePrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             waveCountByLevel: this.configWaveCountByLevel.slice(),
             projectileCountByLevel: this.configProjectileCountByLevel.slice(),
             waveEmitDuration: this.configWaveEmitDuration,
             waveInterval: this.configWaveInterval,
-            projectileFlySpeed: this.configProjectileFlySpeed,
+            projectileFlyDuration: this.configProjectileFlyDuration,
             projectileFlyDistance: this.configProjectileFlyDistance,
             projectileHitRadius: this.configProjectileHitRadius,
             snakeAmplitude: this.configSnakeAmplitude,
             snakeWaveCount: this.configSnakeWaveCount,
-            arriveThreshold: this.configArriveThreshold,
+            arriveThreshold: this._arriveThreshold,
             spreadAngle: this.configSpreadAngle,
             channelStepAngle: this.configChannelStepAngle,
             randomOffsetAngle: this.configRandomOffsetAngle,
@@ -253,7 +207,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
 
     /** 手动触发一次霰弹爆发 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         if (castResult.castDirection.lengthSqr() <= 0) {
             throw new Error(`[ShotgunBurst] 技能缺少有效瞄准方向: skillId=${skillSource.skillId}`);
         }
@@ -380,7 +334,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         );
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed(finalFlyDistance, this.configProjectileFlyDuration);
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.damageRange = 0;
@@ -388,7 +342,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         bulletScript.hitEffectScale = this.buildExplosionEffectScale(finalHitRadius);
         bulletScript.snakeAmplitude = this.buildSnakeAmplitude(this.configSnakeAmplitude);
         bulletScript.snakeWaveCount = this.buildSnakeWaveCount(this.configSnakeWaveCount);
-        bulletScript.arriveThreshold = this.buildArriveThreshold(this.configArriveThreshold);
+        bulletScript.arriveThreshold = this.buildArriveThreshold(this._arriveThreshold);
         bulletScript.rotateByTangent = true;
         bulletScript.skillHitRadius = 0;
         bulletScript.casterNode = skillSource.casterNode;
@@ -648,12 +602,12 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         return waveInterval;
     }
 
-    /** 构建弹丸飞行速度 */
-    private buildProjectileFlySpeed(projectileFlySpeed: number) {
-        if (projectileFlySpeed <= 0) {
-            throw new Error(`[ShotgunBurst] 弹丸飞行速度必须大于0: projectileFlySpeed=${projectileFlySpeed}`);
+    /** 按最终飞行距离和飞行时间构建弹丸速度 */
+    private buildProjectileFlySpeed(projectileFlyDistance: number, projectileFlyDuration: number) {
+        if (projectileFlyDuration <= 0) {
+            throw new Error(`[ShotgunBurst] 弹丸飞行时间必须大于0: projectileFlyDuration=${projectileFlyDuration}`);
         }
-        return projectileFlySpeed;
+        return projectileFlyDistance / projectileFlyDuration;
     }
 
     /** 构建弹丸飞行距离 */
@@ -751,24 +705,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         return finalProjectileHitRadius;
     }
 
-    /** 构建弹丸对象池预热数量 */
-    private buildProjectileWarmCount(projectileWarmCount: number) {
-        const safeProjectileWarmCount = projectileWarmCount | 0;
-        if (safeProjectileWarmCount <= 0) {
-            throw new Error(`[ShotgunBurst] 弹丸对象池预热数量必须大于0: projectileWarmCount=${projectileWarmCount}`);
-        }
-        return safeProjectileWarmCount;
-    }
-
-    /** 构建命中特效对象池预热数量 */
-    private buildHitEffectWarmCount(hitEffectWarmCount: number) {
-        const safeHitEffectWarmCount = hitEffectWarmCount | 0;
-        if (safeHitEffectWarmCount <= 0) {
-            throw new Error(`[ShotgunBurst] 命中特效对象池预热数量必须大于0: hitEffectWarmCount=${hitEffectWarmCount}`);
-        }
-        return safeHitEffectWarmCount;
-    }
-
     /** 构建供属性系统使用的最小技能预览 */
     private buildAttributeSkillPreview(): BattleSkillPrefabConfigPreview {
         return {
@@ -822,35 +758,46 @@ export class ShotgunBurst extends BaseManualSkillConfig {
     }
 
     /** 确保弹丸对象池已注册 */
-    private ensureProjectilePoolRegistered(skillId: number) {
+    private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
-        if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[ShotgunBurst] 弹丸预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(
-                projectilePoolKey,
-                this.configProjectilePrefab,
-                this.buildProjectileWarmCount(this.configProjectileWarmCount),
-                100,
-                'SnakeRuneBullet',
-            );
-            this._registeredProjectilePoolKeySet.add(projectilePoolKey);
-        }
-
         const hitEffectPoolKey = this.buildHitEffectPoolKey(skillId);
-        if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
+        if (this._registeredProjectilePoolKeySet.has(projectilePoolKey)
+            && this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
             return;
         }
-        if (this.configHitEffectPrefab === null) {
-            throw new Error(`[ShotgunBurst] 命中特效预制体未配置: skillId=${skillId}`);
+        if (this._poolRegistrationTask !== null) {
+            await this._poolRegistrationTask;
+            return;
         }
-        app.objectPoolManager.registerConfig(
-            hitEffectPoolKey,
-            this.configHitEffectPrefab,
-            this.buildHitEffectWarmCount(this.configHitEffectWarmCount),
-            100,
-        );
+        this._poolRegistrationTask = this.registerProjectilePool(projectilePoolKey, hitEffectPoolKey);
+        try {
+            await this._poolRegistrationTask;
+        }
+        finally {
+            this._poolRegistrationTask = null;
+        }
+    }
+
+    /** 按硬编码路径注册弹丸与命中特效对象池 */
+    private async registerProjectilePool(projectilePoolKey: string, hitEffectPoolKey: string) {
+        await Promise.all([
+            app.objectPoolManager.registerConfigByPath(
+                projectilePoolKey,
+                SHOTGUN_BURST_PROJECTILE_PREFAB_PATH,
+                SHOTGUN_BURST_PROJECTILE_WARM_COUNT,
+                SHOTGUN_BURST_POOL_MAX_COUNT,
+                SHOTGUN_BURST_BUNDLE,
+                'SnakeRuneBullet',
+            ),
+            app.objectPoolManager.registerConfigByPath(
+                hitEffectPoolKey,
+                SHOTGUN_BURST_HIT_EFFECT_PREFAB_PATH,
+                SHOTGUN_BURST_HIT_EFFECT_WARM_COUNT,
+                SHOTGUN_BURST_POOL_MAX_COUNT,
+                SHOTGUN_BURST_BUNDLE,
+            ),
+        ]);
+        this._registeredProjectilePoolKeySet.add(projectilePoolKey);
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }
 

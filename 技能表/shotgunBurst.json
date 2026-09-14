@@ -13,14 +13,8 @@
     "defaultCooldown": false,
     "scriptName": "ShotgunBurst",
     "effectiveDamageRangeScaleBase": 1,
-    "enableProjectileEffectScale": true,
-    "explosionEffectBasePixelDiameter": 35,
-    "projectileBasePixelDiameter": 50,
     "projectileFlyDuration": 1.4,
     "autoCastSearchRange": 800,
-    "needManualAim": true,
-    "indicatorShape": "conical",
-    "indicatorCircleRadius": 100,
     "waveCountByLevel": [3],
     "projectileCountByLevel": [5],
     "waveEmitDuration": 0.12,
@@ -29,11 +23,8 @@
     "projectileHitRadius": 25,
     "snakeAmplitude": 10,
     "snakeWaveCount": 6,
-    "arriveThreshold": 20,
     "spreadAngle": 40,
     "channelStepAngle": 5,
-    "randomOffsetAngle": 1.5,
-    "projectileWarmCount": 24,
-    "hitEffectWarmCount": 24
+    "randomOffsetAngle": 1.5
   }
 }

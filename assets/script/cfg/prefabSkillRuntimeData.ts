@@ -15,6 +15,12 @@ import '../game/battle/systems/battleSkillSystem/skill/registerSkillConfigScript
 /** 已脱离配置预制体的技能脚本名索引 */
 const HARDCODED_SKILL_SCRIPT_NAME_MAP: Map<number, string> = new Map([
     [101, 'PierceProjectile'],
+    [102, 'ExplodeProjectile'],
+    [103, 'KillingSpree'],
+    [104, 'ShotgunBurst'],
+    [105, 'GoldenShield'],
+    [106, 'ExtraAmmo'],
+    [107, 'FoxRush'],
     [1001, 'RocketStorm'],
     [1002, 'ChainLightning'],
     [1003, 'TrainCharge'],

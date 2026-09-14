@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
@@ -10,13 +10,31 @@ import {
 } from './baseSkillConfig';
 import { BaseManualSkillConfig } from './baseManualSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 金钟罩技能编号 */
+const GOLDEN_SHIELD_SKILL_ID = 105;
+
+/** 技能资源分包 */
+const GOLDEN_SHIELD_BUNDLE = 'skill';
+
+/** 爆炸特效资源路径 */
+const GOLDEN_SHIELD_EXPLOSION_EFFECT_PREFAB_PATH = 'heroSkill/hero/goldenShield/prefab/boom';
+
+/** 无敌特效资源路径 */
+const GOLDEN_SHIELD_INVINCIBLE_EFFECT_PREFAB_PATH = 'heroSkill/hero/goldenShield/prefab/armor';
 
 /** 爆炸特效对象池预热数量 */
 const GOLDEN_SHIELD_EXPLOSION_EFFECT_WARM_COUNT = 1;
 
+/** 爆炸特效对象池最大数量 */
+const GOLDEN_SHIELD_EXPLOSION_EFFECT_MAX_COUNT = 4;
+
 /** 无敌特效对象池预热数量 */
 const GOLDEN_SHIELD_INVINCIBLE_EFFECT_WARM_COUNT = 1;
+
+/** 无敌特效对象池最大数量 */
+const GOLDEN_SHIELD_INVINCIBLE_EFFECT_MAX_COUNT = 2;
 
 /** 无敌特效入场动画名称 */
 const GOLDEN_SHIELD_INVINCIBLE_IN_ANIM = 'goldArmorInAnim';
@@ -26,9 +44,6 @@ const GOLDEN_SHIELD_INVINCIBLE_LOOP_ANIM = 'goldArmorAnim';
 
 /** 无敌特效退场动画名称 */
 const GOLDEN_SHIELD_INVINCIBLE_OUT_ANIM = 'goldArmorOutAnim';
-
-/** 无动画爆炸特效默认回收时长 */
-const GOLDEN_SHIELD_EXPLOSION_EFFECT_FALLBACK_DURATION = 0.35;
 
 /** 金钟罩主动技能 */
 @ccclass('GoldenShield')
@@ -48,62 +63,52 @@ export class GoldenShield extends BaseManualSkillConfig {
     /** 是否已注册无敌特效对象池 */
     private _isInvincibleEffectPoolRegistered: boolean = false;
 
+    /** 特效资源与对象池注册任务 */
+    private _effectPoolRegistrationTask: Promise<void> | null = null;
+
     /** 伤害范围半径 */
-    @property({
-        type: CCFloat,
-        displayName: '伤害范围半径',
-        tooltip: '以英雄自身为中心的圆形伤害范围半径',
-    })
     public configDamageRadius: number = 150;
 
     /** 无敌持续秒数 */
-    @property({
-        type: CCFloat,
-        displayName: '无敌持续时间',
-        tooltip: '释放技能后完全免疫伤害的持续秒数',
-    })
     public configInvincibleDurationSeconds: number = 1.5;
 
     /** 伤害转护盾比例 */
-    @property({
-        type: CCFloat,
-        displayName: '伤害转护盾比例',
-        tooltip: '造成总实际伤害转化为护盾的比例，1 表示 100%',
-    })
     public configDamageToShieldRatio: number = 1;
 
     /** 护盾持续秒数 */
-    @property({
-        type: CCFloat,
-        displayName: '护盾持续时间',
-        tooltip: '护盾持续秒数，配置 -1 表示无限持续',
-    })
     public configShieldDurationSeconds: number = 10;
-
-    /** 爆炸特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '爆炸特效预制体',
-        tooltip: '拖入技能施放时以英雄自身为中心播放一次的爆炸特效预制体',
-    })
-    public configExplosionEffectPrefab: Prefab | null = null;
-
-    /** 无敌特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '无敌特效预制体',
-        tooltip: '拖入无敌期间挂在英雄 bodyBack 上的特效预制体',
-    })
-    public configInvincibleEffectPrefab: Prefab | null = null;
 
     constructor() {
         super();
-        this.configAutoCastSearchRange = 150;
-        this.configDesc = '立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总伤害的100%转化为持续10秒的护盾。';
+        this.configAutoCastSearchRange = 0;
+        this.configDesc = '立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总实际伤害的50%转化为永久护盾。';
         this.configAffectedAttrIdList = [];
         this.configAffectedEntryIdList = [];
         this.configCooldownByLevel = [10];
         this.configDamageByLevel = [100];
+        this.configDamageToShieldRatio = 0.5;
+        this.configShieldDurationSeconds = -1;
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== GOLDEN_SHIELD_SKILL_ID) {
+            throw new Error(`[GoldenShield] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configAutoCastSearchRange = 0;
+        this.configNeedManualAim = false;
+        this.configDesc = '立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总实际伤害的50%转化为永久护盾。';
+        this.configAffectedAttrIdList = [];
+        this.configAffectedEntryIdList = [];
+        this.configCooldownByLevel = [10];
+        this.configDamageByLevel = [100];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = false;
+        this.configEnableProjectileDurationSpeed = false;
+        this.configDamageRadius = 150;
+        this.configInvincibleDurationSeconds = 1.5;
+        this.configDamageToShieldRatio = 0.5;
+        this.configShieldDurationSeconds = -1;
     }
 
     /** 构建金钟罩预览配置 */
@@ -117,14 +122,12 @@ export class GoldenShield extends BaseManualSkillConfig {
             invincibleDuration: this.configInvincibleDurationSeconds,
             damageToShieldRatio: this.configDamageToShieldRatio,
             shieldDuration: this.configShieldDurationSeconds,
-            explosionEffectPrefab: this.configExplosionEffectPrefab,
-            invincibleEffectPrefab: this.configInvincibleEffectPrefab,
         };
     }
 
     /** 技能注册后初始化特效对象池 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureEffectPoolRegistered(skillSource.skillId);
+        await this.ensureEffectPoolRegistered(skillSource.skillId);
     }
 
     /** 技能注销后回收无敌特效 */
@@ -134,6 +137,7 @@ export class GoldenShield extends BaseManualSkillConfig {
 
     /** 释放金钟罩 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        await this.ensureEffectPoolRegistered(skillSource.skillId);
         app.audioMgr.playHero2Skill1Clip();
         /** 英雄控制器 */
         const heroController = skillSource.casterNode.getComponent(HeroController);
@@ -295,9 +299,6 @@ export class GoldenShield extends BaseManualSkillConfig {
 
     /** 播放爆炸特效 */
     private async playExplosionEffect(skillId: number) {
-        if (this.configExplosionEffectPrefab === null) {
-            return;
-        }
         const effectNode = await app.objectPoolManager.spawnAndInit(
             this.buildExplosionEffectPoolKey(skillId),
             null,
@@ -316,14 +317,17 @@ export class GoldenShield extends BaseManualSkillConfig {
     private playExplosionEffectAnimation(effectNode: Node) {
         /** 爆炸特效动画组件 */
         const animation = effectNode.getComponent(Animation);
-        if (animation === null || animation.defaultClip === null) {
-            return GOLDEN_SHIELD_EXPLOSION_EFFECT_FALLBACK_DURATION;
+        if (animation === null) {
+            throw new Error('[GoldenShield] 爆炸特效缺少 Animation 组件');
+        }
+        if (animation.defaultClip === null) {
+            throw new Error('[GoldenShield] 爆炸特效缺少默认动画');
         }
         animation.play();
         /** 默认动画状态 */
         const animationState = animation.getState(animation.defaultClip.name);
         if (animationState === null) {
-            return GOLDEN_SHIELD_EXPLOSION_EFFECT_FALLBACK_DURATION;
+            throw new Error(`[GoldenShield] 爆炸特效缺少动画状态: animationName=${animation.defaultClip.name}`);
         }
         return animationState.duration;
     }
@@ -338,23 +342,53 @@ export class GoldenShield extends BaseManualSkillConfig {
         app.objectPoolManager.recycle(this.buildExplosionEffectPoolKey(skillId), effectNode);
     }
 
-    /** 确保无敌与爆炸特效对象池已注册 */
-    private ensureEffectPoolRegistered(skillId: number) {
-        if (!this._isExplosionEffectPoolRegistered && this.configExplosionEffectPrefab !== null) {
+    /** 确保无敌与爆炸特效资源及对象池已注册 */
+    private async ensureEffectPoolRegistered(skillId: number) {
+        if (this._isExplosionEffectPoolRegistered && this._isInvincibleEffectPoolRegistered) {
+            return;
+        }
+        if (this._effectPoolRegistrationTask !== null) {
+            await this._effectPoolRegistrationTask;
+            return;
+        }
+        this._effectPoolRegistrationTask = this.loadAndRegisterEffectPool(skillId);
+        try {
+            await this._effectPoolRegistrationTask;
+        }
+        finally {
+            this._effectPoolRegistrationTask = null;
+        }
+    }
+
+    /** 加载特效资源并注册对象池 */
+    private async loadAndRegisterEffectPool(skillId: number) {
+        const prefabList = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(
+                GOLDEN_SHIELD_EXPLOSION_EFFECT_PREFAB_PATH,
+                Prefab,
+                GOLDEN_SHIELD_BUNDLE,
+            ),
+            app.loadResMgr.loadAsset<Prefab>(
+                GOLDEN_SHIELD_INVINCIBLE_EFFECT_PREFAB_PATH,
+                Prefab,
+                GOLDEN_SHIELD_BUNDLE,
+            ),
+        ]);
+        if (!this._isExplosionEffectPoolRegistered) {
             app.objectPoolManager.registerConfig(
                 this.buildExplosionEffectPoolKey(skillId),
-                this.configExplosionEffectPrefab,
+                prefabList[0],
                 GOLDEN_SHIELD_EXPLOSION_EFFECT_WARM_COUNT,
-                4,
+                GOLDEN_SHIELD_EXPLOSION_EFFECT_MAX_COUNT,
             );
             this._isExplosionEffectPoolRegistered = true;
         }
-        if (!this._isInvincibleEffectPoolRegistered && this.configInvincibleEffectPrefab !== null) {
+        if (!this._isInvincibleEffectPoolRegistered) {
             app.objectPoolManager.registerConfig(
                 this.buildInvincibleEffectPoolKey(skillId),
-                this.configInvincibleEffectPrefab,
+                prefabList[1],
                 GOLDEN_SHIELD_INVINCIBLE_EFFECT_WARM_COUNT,
-                2,
+                GOLDEN_SHIELD_INVINCIBLE_EFFECT_MAX_COUNT,
             );
             this._isInvincibleEffectPoolRegistered = true;
         }

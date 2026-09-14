@@ -4,12 +4,18 @@ import { BaseHeroPassiveSkillConfig } from './baseHeroPassiveSkillConfig';
 
 const { ccclass } = _decorator;
 
-/** 额外弹药触发概率 */
-const EXTRA_AMMO_TRIGGER_PROBABILITY = 0.3;
+/** 双生火焰技能编号 */
+const EXTRA_AMMO_SKILL_ID = 106;
 
 /** 额外弹药被动技能配置 */
 @ccclass('ExtraAmmo')
 export class ExtraAmmo extends BaseHeroPassiveSkillConfig {
+    /** 武器完成一次施放后的触发概率 */
+    public configTriggerProbability: number = 0.3;
+
+    /** 单次触发累计的额外子弹数量 */
+    public configExtraProjectileCount: number = 1;
+
     /** 按英雄节点索引的额外弹药实例 */
     private static _runtimeMap: Map<string, ExtraAmmo> = new Map<string, ExtraAmmo>();
 
@@ -21,6 +27,24 @@ export class ExtraAmmo extends BaseHeroPassiveSkillConfig {
         this.configDesc = '任意武器技能每触发一次，有30%概率为霰弹穿透额外积累1颗子弹。';
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== EXTRA_AMMO_SKILL_ID) {
+            throw new Error(`[ExtraAmmo] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '任意武器完成一次施放后，有30%概率为下一次霰弹穿透额外积累1颗子弹。';
+        this.configAffectedAttrIdList = [];
+        this.configAffectedEntryIdList = [];
+        this.configCooldownByLevel = [];
+        this.configDamageByLevel = [];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = false;
+        this.configEnableProjectileDurationSpeed = false;
+        this.configSearchRange = 0;
+        this.configTriggerProbability = 0.3;
+        this.configExtraProjectileCount = 1;
+    }
+
     /** 构建技能预览配置 */
     public buildPrefabConfigPreview() {
         return {
@@ -28,7 +52,8 @@ export class ExtraAmmo extends BaseHeroPassiveSkillConfig {
             targetRelation: 'self',
             targetKey: 'self',
             triggerKey: 'weaponSkillCast',
-            triggerProbability: EXTRA_AMMO_TRIGGER_PROBABILITY,
+            triggerProbability: this.configTriggerProbability,
+            extraProjectileCount: this.configExtraProjectileCount,
         };
     }
 
@@ -58,10 +83,10 @@ export class ExtraAmmo extends BaseHeroPassiveSkillConfig {
 
     /** 响应所属英雄武器的单次完整施放 */
     public onHeroWeaponSkillCast(skillSource: BattleSkillSourceRuntime, _weaponSkillSource: BattleSkillSourceRuntime) {
-        if (Math.random() >= EXTRA_AMMO_TRIGGER_PROBABILITY) {
+        if (Math.random() >= this.configTriggerProbability) {
             return;
         }
-        this._pendingProjectileCount += 1;
+        this._pendingProjectileCount += this.configExtraProjectileCount;
         this.notifyPassiveSkillTriggered(skillSource);
     }
 }

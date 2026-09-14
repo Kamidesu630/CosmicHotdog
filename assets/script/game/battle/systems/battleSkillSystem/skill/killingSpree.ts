@@ -1,16 +1,25 @@
-import { _decorator, Animation, CCFloat, CCInteger, Node, Prefab } from 'cc';
+import { _decorator, Animation, Node } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseHeroPassiveSkillConfig } from './baseHeroPassiveSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 杀戮加速技能编号 */
+const KILLING_SPREE_SKILL_ID = 103;
+/** 技能资源分包 */
+const KILLING_SPREE_BUNDLE = 'skill';
+/** 杀戮加速触发特效资源路径 */
+const KILLING_SPREE_CAST_EFFECT_PREFAB_PATH = 'heroSkill/hero/killingSpree/prefab/massacre';
 
 /** 杀戮加速触发特效对象池键 */
 const KILLING_SPREE_CAST_EFFECT_POOL_KEY = 'killingSpreeCastEffect';
 /** 杀戮加速触发特效预热数量 */
 const KILLING_SPREE_CAST_EFFECT_WARM_COUNT = 2;
+/** 杀戮加速触发特效最大数量 */
+const KILLING_SPREE_CAST_EFFECT_MAX_COUNT = 8;
 
 interface KillingSpreeEffectRuntime {
     /** 特效节点 */
@@ -23,52 +32,52 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     /** 当前激活中的触发特效列表 */
     private _activeEffectRuntimeList: KillingSpreeEffectRuntime[] = [];
 
-    /** 触发特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '触发技能特效',
-        tooltip: '拖入杀戮加速触发时播放的特效预制体',
-    })
-    public configCastEffectPrefab: Prefab | null = null;
-
     /** 触发击杀数 */
-    @property({
-        type: CCInteger,
-        displayName: '触发击杀数',
-        tooltip: '累计击杀达到该数量后触发一次效果',
-    })
     public configKillCountTrigger: number = 20;
 
     /** 移速提升百分比 */
-    @property({
-        type: CCFloat,
-        displayName: '移速提升%',
-        tooltip: '触发后移动速度提升百分比',
-    })
     public configMoveSpeedPercent: number = 150;
 
     /** 主动技能冷却倒计时速度提升百分比 */
-    @property({
-        type: CCFloat,
-        displayName: '主动冷却倒计时速度%',
-        tooltip: '触发后主动技能冷却倒计时速度提升百分比',
-    })
-    public configCooldownCountdownSpeedPercent: number = 150;
+    public configCooldownCountdownSpeedPercent: number = 300;
 
     /** Buff持续时间 */
-    @property({
-        type: CCFloat,
-        displayName: '持续时间',
-        tooltip: '触发增益持续的时间秒数',
-    })
     public configBuffDuration: number = 2;
+
+    /** 触发特效对象池是否已注册 */
+    private _isCastEffectPoolRegistered: boolean = false;
+
+    /** 触发特效对象池注册任务 */
+    private _castEffectPoolRegistrationTask: Promise<void> | null = null;
 
     constructor() {
         super();
-        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升150%。';
+        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升300%。';
         this.configAffectedAttrIdList = [0];
         this.configEnablePassiveSkillProgress = true;
         this.configEnablePassiveSkillProgressText = true;
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== KILLING_SPREE_SKILL_ID) {
+            throw new Error(`[KillingSpree] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升300%。';
+        this.configAffectedAttrIdList = [0];
+        this.configAffectedEntryIdList = [];
+        this.configCooldownByLevel = [];
+        this.configDamageByLevel = [];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = false;
+        this.configEnableProjectileDurationSpeed = false;
+        this.configSearchRange = 0;
+        this.configEnablePassiveSkillProgress = true;
+        this.configEnablePassiveSkillProgressText = true;
+        this.configKillCountTrigger = 20;
+        this.configMoveSpeedPercent = 150;
+        this.configCooldownCountdownSpeedPercent = 300;
+        this.configBuffDuration = 2;
     }
 
     /** 构建当前预制体配置快照，便于后续正式接入技能读取流程 */
@@ -78,7 +87,6 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
             targetRelation: 'self',
             targetKey: 'self',
             triggerKey: 'killEnemyCount',
-            castEffectPrefab: this.configCastEffectPrefab,
             killCountTrigger: this.configKillCountTrigger,
             moveSpeedPercent: this.configMoveSpeedPercent,
             cooldownCountdownSpeedPercent: this.configCooldownCountdownSpeedPercent,
@@ -92,10 +100,9 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     }
 
     /** 技能注册时清空累计状态 */
-    public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this.initPassiveSkillProgress(skillSource, this.configKillCountTrigger);
-        this.ensureCastEffectPoolRegistered();
-        return Promise.resolve();
+        await this.ensureCastEffectPoolRegistered();
     }
 
     /** 技能卸载时清空累计状态 */
@@ -105,11 +112,12 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     }
 
     /** 击杀达标后自动触发增益 */
-    public onKillEnemy(skillSource: BattleSkillSourceRuntime, killCount: number) {
+    public async onKillEnemy(skillSource: BattleSkillSourceRuntime, killCount: number) {
         const isProgressFull = this.accumulatePassiveSkillProgress(skillSource, killCount);
         if (!isProgressFull) {
             return;
         }
+        await this.ensureCastEffectPoolRegistered();
         this.triggerBuff(skillSource);
     }
 
@@ -176,25 +184,32 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     }
 
     /** 确保触发特效对象池已注册 */
-    private ensureCastEffectPoolRegistered() {
-        const effectPrefab = this.configCastEffectPrefab;
-        if (effectPrefab === null) {
+    private async ensureCastEffectPoolRegistered() {
+        if (this._isCastEffectPoolRegistered) {
             return;
         }
-        app.objectPoolManager.registerConfig(
+        if (this._castEffectPoolRegistrationTask !== null) {
+            await this._castEffectPoolRegistrationTask;
+            return;
+        }
+        this._castEffectPoolRegistrationTask = app.objectPoolManager.registerConfigByPath(
             KILLING_SPREE_CAST_EFFECT_POOL_KEY,
-            effectPrefab,
+            KILLING_SPREE_CAST_EFFECT_PREFAB_PATH,
             KILLING_SPREE_CAST_EFFECT_WARM_COUNT,
-            8,
+            KILLING_SPREE_CAST_EFFECT_MAX_COUNT,
+            KILLING_SPREE_BUNDLE,
         );
+        try {
+            await this._castEffectPoolRegistrationTask;
+            this._isCastEffectPoolRegistered = true;
+        }
+        finally {
+            this._castEffectPoolRegistrationTask = null;
+        }
     }
 
     /** 播放触发特效并在持续时间结束后回收 */
     private async playCastEffectForDuration(skillSource: BattleSkillSourceRuntime, duration: number) {
-        const effectPrefab = this.configCastEffectPrefab;
-        if (effectPrefab === null) {
-            throw new Error(`[KillingSpree] 触发技能特效预制体未配置: skillId=${skillSource.skillId}`);
-        }
         /** 玩家身体翻转层节点 */
         const bodyFlipNode = app.combatData.heroData.bodyFlip;
         if (bodyFlipNode === null) {
@@ -247,7 +262,10 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     private playCastEffectAnimation(effectNode: Node) {
         const animation = effectNode.getComponent(Animation);
         if (animation === null) {
-            return;
+            throw new Error('[KillingSpree] 触发特效缺少 Animation 组件');
+        }
+        if (animation.defaultClip === null) {
+            throw new Error('[KillingSpree] 触发特效缺少默认动画');
         }
         animation.play();
     }

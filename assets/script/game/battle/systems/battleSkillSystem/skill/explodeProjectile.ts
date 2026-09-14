@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
@@ -14,7 +14,24 @@ import {
 } from './baseSkillConfig';
 import { BaseManualSkillConfig } from './baseManualSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 惊涛骇浪技能编号 */
+const EXPLODE_PROJECTILE_SKILL_ID = 102;
+/** 技能资源分包 */
+const EXPLODE_PROJECTILE_BUNDLE = 'skill';
+/** 爆炸弹资源路径 */
+const EXPLODE_PROJECTILE_PREFAB_PATH = 'heroSkill/hero/explodeProjectile/prefab/explodeBullet';
+/** 爆炸命中特效资源路径 */
+const EXPLODE_PROJECTILE_HIT_EFFECT_PATH = 'heroSkill/hero/explodeProjectile/prefab/explodeBoom';
+/** 弹丸表现基准直径 */
+const EXPLODE_PROJECTILE_BASE_PIXEL_DIAMETER = 100;
+/** 爆炸特效基准直径 */
+const EXPLODE_EFFECT_BASE_PIXEL_DIAMETER = 125;
+/** 弹丸对象池预热数量 */
+const EXPLODE_PROJECTILE_WARM_COUNT = 4;
+/** 爆炸特效对象池预热数量 */
+const EXPLODE_HIT_EFFECT_WARM_COUNT = 1;
 
 /** 爆炸投射物技能几何执行器 */
 @ccclass('ExplodeProjectile')
@@ -25,52 +42,13 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     /** 已注册命中特效对象池键集合 */
     private _registeredHitEffectPoolKeySet: Set<string> = new Set<string>();
 
-    /** 爆炸弹预制体 */
-    @property({
-        type: Prefab,
-        displayName: '爆炸弹预制体',
-        tooltip: '拖入爆炸投射物实际使用的弹丸预制体',
-    })
-    public configProjectilePrefab: Prefab | null = null;
-
-    /** 爆炸命中特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '爆炸命中特效',
-        tooltip: '拖入爆炸弹命中后播放的特效预制体',
-    })
-    public configHitEffectPrefab: Prefab | null = null;
-
     /** 飞行距离 */
-    @property({
-        type: CCFloat,
-        displayName: '最大飞行距离',
-        tooltip: '瞄准方向终点距离，未命中目标时飞到该距离后爆炸',
-    })
     public configFlyDistance: number = 1500;
 
-    /** 飞行速度 */
-    @property({
-        type: CCFloat,
-        displayName: '飞行速度',
-        tooltip: '爆炸弹飞行速度',
-    })
-    public configFlySpeed: number = 750;
-
     /** 爆炸半径 */
-    @property({
-        type: CCFloat,
-        displayName: '爆炸半径',
-        tooltip: '命中后圆形伤害范围半径',
-    })
     public configExplosionRadius: number = 250;
 
     /** 沿途命中判定半径 */
-    @property({
-        type: CCFloat,
-        displayName: '沿途命中半径',
-        tooltip: '弹丸飞行途中检测敌人的圆形判定半径，命中后立即爆炸',
-    })
     public configTouchHitRadius: number = 80;
 
     /** 爆炸镜头抖动持续时间 */
@@ -100,12 +78,39 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         this.configCooldownByLevel = [20];
         this.configDamageByLevel = [5000];
         this.configIndicatorShape = 'rect' as never;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = EXPLODE_EFFECT_BASE_PIXEL_DIAMETER;
+        this.configProjectileBasePixelDiameter = EXPLODE_PROJECTILE_BASE_PIXEL_DIAMETER;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
             direction: new Vec3(),
             hasLandingPoint: false,
         };
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== EXPLODE_PROJECTILE_SKILL_ID) {
+            throw new Error(`[ExplodeProjectile] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configAutoCastSearchRange = 800;
+        this.configNeedManualAim = true;
+        this.configIndicatorShape = 'rect' as never;
+        this.configDesc = '冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。';
+        this.configAffectedAttrIdList = [1001, 1013];
+        this.configAffectedEntryIdList = [101];
+        this.configCooldownByLevel = [20];
+        this.configDamageByLevel = [1000];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = EXPLODE_EFFECT_BASE_PIXEL_DIAMETER;
+        this.configProjectileBasePixelDiameter = EXPLODE_PROJECTILE_BASE_PIXEL_DIAMETER;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 1;
+        this.configFlyDistance = 900;
+        this.configExplosionRadius = 250;
+        this.configTouchHitRadius = 100;
     }
 
     /** 读取主动技能瞄准器形状 */
@@ -130,12 +135,10 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'aimDirection',
             triggerKey: 'activeCast',
-            projectilePrefab: this.configProjectilePrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             flyDistance: this.configFlyDistance,
-            flySpeed: this.configFlySpeed,
+            projectileFlyDuration: this.configProjectileFlyDuration,
             explosionRadius: this.configExplosionRadius,
-            hitRadius: this.configExplosionRadius,
+            touchHitRadius: this.configTouchHitRadius,
         };
     }
 
@@ -163,14 +166,13 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     }
 
     /** 注册时预注册对象池 */
-    public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
-        return Promise.resolve();
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
     }
 
     /** 手动触发一次爆炸投射物 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
@@ -276,15 +278,11 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     /** 构建最终飞行速度 */
     private buildFinalFlySpeed(projectileResult: BattleSkillScriptProjectileResult) {
-        const flySpeed = this.configFlySpeed;
-        if (flySpeed <= 0) {
-            throw new Error(`[ExplodeProjectile] 飞行速度必须大于0: speed=${flySpeed}`);
+        if (this.configProjectileFlyDuration <= 0) {
+            throw new Error(`[ExplodeProjectile] 飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
         }
-        return this.buildProjectileFlySpeedByDuration(
-            projectileResult.spawnWorldPosition,
-            projectileResult.landingWorldPosition,
-            flySpeed,
-        );
+        return Vec3.distance(projectileResult.spawnWorldPosition, projectileResult.landingWorldPosition)
+            / this.configProjectileFlyDuration;
     }
 
     /** 构建供属性系统使用的最小技能预览 */
@@ -304,17 +302,15 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     }
 
     /** 确保弹丸对象池已注册 */
-    private ensureProjectilePoolRegistered(skillId: number) {
+    private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[ExplodeProjectile] 弹丸预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(
+            await app.objectPoolManager.registerConfigByPath(
                 projectilePoolKey,
-                this.configProjectilePrefab,
-                4,
+                EXPLODE_PROJECTILE_PREFAB_PATH,
+                EXPLODE_PROJECTILE_WARM_COUNT,
                 100,
+                EXPLODE_PROJECTILE_BUNDLE,
                 'PrimaryBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -324,14 +320,12 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
             return;
         }
-        if (this.configHitEffectPrefab === null) {
-            throw new Error(`[ExplodeProjectile] 命中特效预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             hitEffectPoolKey,
-            this.configHitEffectPrefab,
-            1,
+            EXPLODE_PROJECTILE_HIT_EFFECT_PATH,
+            EXPLODE_HIT_EFFECT_WARM_COUNT,
             100,
+            EXPLODE_PROJECTILE_BUNDLE,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

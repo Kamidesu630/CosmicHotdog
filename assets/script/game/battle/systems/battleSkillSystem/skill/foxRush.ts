@@ -1,40 +1,47 @@
-import { _decorator, Animation, CCFloat, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { PierceProjectile } from './pierceProjectile';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+/** 狐爷冲击技能编号 */
+const FOX_RUSH_SKILL_ID = 107;
+/** 技能资源分包 */
+const FOX_RUSH_BUNDLE = 'skill';
+/** 狐爷弹丸资源路径 */
+const FOX_RUSH_PROJECTILE_PREFAB_PATH = 'heroSkill/hero/foxRush/prefab/foxRushBullet';
+/** 狐爷命中特效资源路径 */
+const FOX_RUSH_HIT_EFFECT_PREFAB_PATH = 'heroSkill/hero/foxRush/prefab/foxRushBoom';
+/** 狐爷增益区域资源路径 */
+const FOX_RUSH_ZONE_EFFECT_PREFAB_PATH = 'heroSkill/hero/foxRush/prefab/foxRushFire';
+/** 狐爷水波涟漪资源路径 */
+const FOX_RUSH_WATER_RIPPLE_PREFAB_PATH = 'heroSkill/hero/foxRush/prefab/foxRushWater';
+/** 弹丸表现基准直径 */
+const FOX_RUSH_PROJECTILE_BASE_PIXEL_DIAMETER = 100;
+/** 命中特效表现基准直径 */
+const FOX_RUSH_HIT_EFFECT_BASE_PIXEL_DIAMETER = 100;
+/** 增益区域特效预热数量 */
+const ZONE_EFFECT_WARM_COUNT = 1;
+/** 增益区域特效最大数量 */
+const ZONE_EFFECT_MAX_COUNT = 2;
+/** 水波涟漪特效预热数量 */
 const WATER_RIPPLE_EFFECT_WARM_COUNT = 12;
+/** 水波涟漪特效最大数量 */
 const WATER_RIPPLE_EFFECT_MAX_COUNT = 100;
 
 /** 狐爷冲击技能配置 */
 @ccclass('FoxRush')
 export class FoxRush extends PierceProjectile {
     /** 冲击区域展开速度 */
-    @property({
-        type: CCFloat,
-        displayName: '冲击区域展开速度',
-        tooltip: '冲击区域表现沿施法方向展开的速度',
-    })
-    public configFlySpeed: number = 750;
+    public configZoneExpandSpeed: number = 750;
 
     /** 增益区域特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '增益区域特效预制体',
-        tooltip: '拖入狐爷冲击固定矩形增益区域的视觉特效预制体',
-    })
-    public configZoneEffectPrefab: Prefab | null = null;
+    private _zoneEffectPrefab: Prefab | null = null;
 
     /** 水波涟漪特效 */
-    @property({
-        type: Prefab,
-        displayName: '水波涟漪特效预制体',
-        tooltip: '拖入狐爷冲击水波涟漪特效预制体',
-    })
-    public configWaterRipplePrefab: Prefab | null = null;
+    private _waterRipplePrefab: Prefab | null = null;
 
     /** 当前增益区域特效节点 */
     private _zoneEffectNode: Node | null = null;
@@ -49,27 +56,12 @@ export class FoxRush extends PierceProjectile {
     private _isWaterRippleEffectPoolRegistered: boolean = false;
 
     /** 增益区域持续时间 */
-    @property({
-        type: CCFloat,
-        displayName: '增益持续时间',
-        tooltip: '狐爷冲击固定增益区域的持续秒数',
-    })
     public configZoneDurationSeconds: number = 6;
 
     /** 主动技能冷却速度增益 */
-    @property({
-        type: CCFloat,
-        displayName: '冷却减免增益数值',
-        tooltip: '身处增益区域时获得的主动技能冷却速度百分比',
-    })
     public configZoneSkillCooldownPercent: number = 20;
 
     /** 技能伤害增益 */
-    @property({
-        type: CCFloat,
-        displayName: '伤害提升增益数值',
-        tooltip: '身处增益区域时获得的技能伤害百分比',
-    })
     public configZoneSkillDamagePercent: number = 20;
 
     /** 矩形范围起点世界坐标 */
@@ -103,6 +95,44 @@ export class FoxRush extends PierceProjectile {
         this.configAffectedEntryIdList = [107];
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== FOX_RUSH_SKILL_ID) {
+            throw new Error(`[FoxRush] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '朝瞄准方向释放狐爷，对路径上的敌人造成伤害，并生成增益区域。';
+        this.configAffectedAttrIdList = [1001];
+        this.configAffectedEntryIdList = [107];
+        this.configCooldownByLevel = [8];
+        this.configDamageByLevel = [100];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = FOX_RUSH_HIT_EFFECT_BASE_PIXEL_DIAMETER;
+        this.configProjectileBasePixelDiameter = FOX_RUSH_PROJECTILE_BASE_PIXEL_DIAMETER;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 2;
+        this.configAutoCastSearchRange = 800;
+        this.configNeedManualAim = true;
+        this.configIndicatorShape = 'rect' as never;
+        this.configFlyDistance = 500;
+        this.configHitWidth = 100;
+        this.configZoneExpandSpeed = 750;
+        this.configZoneDurationSeconds = 6;
+        this.configZoneSkillCooldownPercent = 20;
+        this.configZoneSkillDamagePercent = 20;
+    }
+
+    /** 构建当前技能配置快照 */
+    public buildPrefabConfigPreview() {
+        return {
+            ...super.buildPrefabConfigPreview(),
+            zoneExpandSpeed: this.configZoneExpandSpeed,
+            zoneDurationSeconds: this.configZoneDurationSeconds,
+            zoneSkillCooldownPercent: this.configZoneSkillCooldownPercent,
+            zoneSkillDamagePercent: this.configZoneSkillDamagePercent,
+        };
+    }
+
     /** 释放贯穿弹并刷新本次冲击区域 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         await super.cast(skillSource, castResult);
@@ -111,11 +141,21 @@ export class FoxRush extends PierceProjectile {
     }
 
     /** 技能注册时缓存来源并预注册弹丸对象池 */
-    public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        const prefabList = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(FOX_RUSH_PROJECTILE_PREFAB_PATH, Prefab, FOX_RUSH_BUNDLE),
+            app.loadResMgr.loadAsset<Prefab>(FOX_RUSH_HIT_EFFECT_PREFAB_PATH, Prefab, FOX_RUSH_BUNDLE),
+            app.loadResMgr.loadAsset<Prefab>(FOX_RUSH_ZONE_EFFECT_PREFAB_PATH, Prefab, FOX_RUSH_BUNDLE),
+            app.loadResMgr.loadAsset<Prefab>(FOX_RUSH_WATER_RIPPLE_PREFAB_PATH, Prefab, FOX_RUSH_BUNDLE),
+        ]);
+        this.configProjectilePrefab = prefabList[0];
+        this.configHitEffectPrefab = prefabList[1];
+        this._zoneEffectPrefab = prefabList[2];
+        this._waterRipplePrefab = prefabList[3];
         this._skillSource = skillSource;
         this.ensureZoneEffectPoolRegistered(skillSource.skillId);
         this.ensureWaterRippleEffectPoolRegistered(skillSource.skillId);
-        return super.onSkillSourceRegistered(skillSource);
+        await super.onSkillSourceRegistered(skillSource);
     }
 
     /** 技能卸载时移除范围增益 */
@@ -200,7 +240,7 @@ export class FoxRush extends PierceProjectile {
         }
         /** 相对施法方向的垂直距离 */
         const lateralDistance = Math.abs(offsetX * -this._zoneDirection.y + offsetY * this._zoneDirection.x);
-        return lateralDistance <= this.configProjectileBasePixelDiameter * 0.5;
+        return lateralDistance <= this.configHitWidth * 0.5;
     }
 
     /** 施加区域内生效的临时增益 */
@@ -259,14 +299,14 @@ export class FoxRush extends PierceProjectile {
         if (this._isZoneEffectPoolRegistered) {
             return;
         }
-        if (this.configZoneEffectPrefab === null) {
+        if (this._zoneEffectPrefab === null) {
             throw new Error(`[FoxRush] 增益区域特效预制体未配置: skillId=${skillId}`);
         }
         app.objectPoolManager.registerConfig(
             this.buildZoneEffectPoolKey(skillId),
-            this.configZoneEffectPrefab,
-            1,
-            2,
+            this._zoneEffectPrefab,
+            ZONE_EFFECT_WARM_COUNT,
+            ZONE_EFFECT_MAX_COUNT,
         );
         this._isZoneEffectPoolRegistered = true;
     }
@@ -276,12 +316,12 @@ export class FoxRush extends PierceProjectile {
         if (this._isWaterRippleEffectPoolRegistered) {
             return;
         }
-        if (this.configWaterRipplePrefab === null) {
+        if (this._waterRipplePrefab === null) {
             throw new Error(`[FoxRush] 水波涟漪特效预制体未配置: skillId=${skillId}`);
         }
         app.objectPoolManager.registerConfig(
             this.buildWaterRippleEffectPoolKey(skillId),
-            this.configWaterRipplePrefab,
+            this._waterRipplePrefab,
             WATER_RIPPLE_EFFECT_WARM_COUNT,
             WATER_RIPPLE_EFFECT_MAX_COUNT,
         );
@@ -320,7 +360,7 @@ export class FoxRush extends PierceProjectile {
 
     /** 按贯穿弹飞行进度拉伸区域特效长度 */
     private refreshZoneEffectLength() {
-        const visibleLength = Math.min(this.configFlyDistance, this._zoneElapsedSeconds * this.configFlySpeed);
+        const visibleLength = Math.min(this.configFlyDistance, this._zoneElapsedSeconds * this.configZoneExpandSpeed);
         if (visibleLength === this._zoneEffectVisibleLength) {
             return;
         }
