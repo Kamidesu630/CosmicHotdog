@@ -2,19 +2,13 @@
   "103": {
     "name": "钢铁冲击",
     "damage": 100,
-    "cooldown": 8,
+    "cooldown": 5,
     "reaction": 3,
     "skillBundle": "skill",
     "skillPath": "enemySkill/shockwave/prefab/shockwave",
     "scriptName": "Shockwave",
     "searchRange": 400,
-    "enableCastAnimationName": true,
-    "castAnimationName": "idle",
-    "enableTriggeredAnimationName": true,
-    "triggeredAnimationName": "attack",
     "triggeredAnimationDuration": 0.5,
-    "radius": 500,
-    "castEffectBundle": "skill",
-    "castEffectPath": "enemySkill/shockwave/prefab/shockWaveEffect"
+    "radius": 500
   }
 }

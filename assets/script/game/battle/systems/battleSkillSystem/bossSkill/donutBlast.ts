@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -6,7 +6,14 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { RingSkillIndicator } from '../../../ui/indicator/ringSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 月环冲击技能编号 */
+const DONUT_BLAST_SKILL_ID = 104;
+/** 月环冲击固定资源分包 */
+const DONUT_BLAST_BUNDLE = 'skill';
+/** 月环冲击触发特效固定资源路径 */
+const DONUT_BLAST_CAST_EFFECT_PREFAB_PATH = 'enemySkill/donutBlast/prefab/blastEffect';
 
 /** 敌方圆环指示器对象池键 */
 const ENEMY_RING_INDICATOR_POOL_KEY = 'redRing_1';
@@ -24,27 +31,13 @@ export class DonutBlast extends BaseEnemySkill {
     private static readonly SKILL_NAME: string = 'DonutBlast';
 
     /** 内圈半径 */
-    @property({
-        type: CCFloat,
-        displayName: '内圈半径',
-        tooltip: '以自身为中心的安全内圈半径，小于等于该半径的目标不会受伤',
-    })
-    public configInnerRadius: number = 120;
+    public configInnerRadius: number = 200;
 
     /** 外圈半径 */
-    @property({
-        type: CCFloat,
-        displayName: '外圈半径',
-        tooltip: '以自身为中心的爆破外圈半径，大于内圈且小于等于该半径的目标会受伤',
-    })
-    public configOuterRadius: number = 280;
+    public configOuterRadius: number = 600;
 
     /** 触发技能特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '技能释放特效',
-    })
-    public configCastEffectPrefab: Prefab | null = null;
+    private _castEffectPrefab: Prefab = null;
 
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
@@ -92,6 +85,35 @@ export class DonutBlast extends BaseEnemySkill {
         return this._isCasting;
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeEnemySkillConfig(skillId: number) {
+        if (skillId !== DONUT_BLAST_SKILL_ID) {
+            throw new Error(`[${DonutBlast.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configSkillId = DONUT_BLAST_SKILL_ID;
+        this.configReactionDuration = 3;
+        this.configDamage = 100;
+        this.configCooldownSeconds = 5;
+        this.configSearchRange = 300;
+        this.enableCastAnimationName = true;
+        this.castAnimationName = 'idle';
+        this.enableTriggeredAnimationName = true;
+        this.triggeredAnimationName = 'attack';
+        this.triggeredAnimationDuration = 0.5;
+        this.configInnerRadius = 200;
+        this.configOuterRadius = 600;
+    }
+
+    /** 提前加载固定表现资源 */
+    public async prepareEnemySkillResources() {
+        await app.loadResMgr.loadBundle(DONUT_BLAST_BUNDLE);
+        this._castEffectPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            DONUT_BLAST_CAST_EFFECT_PREFAB_PATH,
+            Prefab,
+            DONUT_BLAST_BUNDLE,
+        );
+    }
+
     /** 按目标节点触发一次圆环爆破技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
@@ -137,7 +159,7 @@ export class DonutBlast extends BaseEnemySkill {
         this.copyBaseConfigFrom(previewComponent);
         this.configInnerRadius = previewComponent.configInnerRadius;
         this.configOuterRadius = previewComponent.configOuterRadius;
-        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
+        this._castEffectPrefab = previewComponent._castEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -311,13 +333,9 @@ export class DonutBlast extends BaseEnemySkill {
 
     /** 确保圆环爆破触发特效对象池已注册 */
     private ensureCastEffectPoolRegistered() {
-        const effectPrefab = this.configCastEffectPrefab;
-        if (effectPrefab === null) {
-            return;
-        }
         app.objectPoolManager.registerConfig(
             DONUT_BLAST_CAST_EFFECT_POOL_KEY,
-            effectPrefab,
+            this._castEffectPrefab,
             DONUT_BLAST_CAST_EFFECT_WARM_COUNT,
             DONUT_BLAST_CAST_EFFECT_MAX_COUNT,
         );
@@ -386,7 +404,7 @@ export class DonutBlast extends BaseEnemySkill {
         if (this.configOuterRadius <= this.configInnerRadius) {
             throw new Error(`[${DonutBlast.SKILL_NAME}] 外圈半径必须大于内圈半径: innerRadius=${this.configInnerRadius}, outerRadius=${this.configOuterRadius}`);
         }
-        if (this.configCastEffectPrefab === null) {
+        if (this._castEffectPrefab === null) {
             throw new Error(`[${DonutBlast.SKILL_NAME}] 技能释放特效预制体不能为空`);
         }
     }

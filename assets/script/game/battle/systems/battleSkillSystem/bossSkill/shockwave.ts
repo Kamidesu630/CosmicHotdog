@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -6,7 +6,14 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 钢铁冲击技能编号 */
+const SHOCKWAVE_SKILL_ID = 103;
+/** 钢铁冲击固定资源分包 */
+const SHOCKWAVE_BUNDLE = 'skill';
+/** 钢铁冲击触发特效固定资源路径 */
+const SHOCKWAVE_CAST_EFFECT_PREFAB_PATH = 'enemySkill/shockwave/prefab/shockWaveEffect';
 
 /** 敌方圆形指示器对象池键 */
 const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
@@ -24,19 +31,10 @@ export class Shockwave extends BaseEnemySkill {
     private static readonly SKILL_NAME: string = 'Shockwave';
 
     /** 震荡波半径 */
-    @property({
-        type: CCFloat,
-        displayName: '震荡波半径',
-        tooltip: '以自身为中心的圆形伤害半径',
-    })
-    public configRadius: number = 250;
+    public configRadius: number = 500;
 
     /** 触发技能特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '技能释放特效',
-    })
-    public configCastEffectPrefab: Prefab | null = null;
+    private _castEffectPrefab: Prefab = null;
 
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
@@ -79,6 +77,34 @@ export class Shockwave extends BaseEnemySkill {
     /** 当前是否处于技能流程中 */
     public get isCasting() {
         return this._isCasting;
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeEnemySkillConfig(skillId: number) {
+        if (skillId !== SHOCKWAVE_SKILL_ID) {
+            throw new Error(`[${Shockwave.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configSkillId = SHOCKWAVE_SKILL_ID;
+        this.configReactionDuration = 3;
+        this.configDamage = 100;
+        this.configCooldownSeconds = 5;
+        this.configSearchRange = 400;
+        this.enableCastAnimationName = true;
+        this.castAnimationName = 'idle';
+        this.enableTriggeredAnimationName = true;
+        this.triggeredAnimationName = 'attack';
+        this.triggeredAnimationDuration = 0.5;
+        this.configRadius = 500;
+    }
+
+    /** 提前加载固定表现资源 */
+    public async prepareEnemySkillResources() {
+        await app.loadResMgr.loadBundle(SHOCKWAVE_BUNDLE);
+        this._castEffectPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            SHOCKWAVE_CAST_EFFECT_PREFAB_PATH,
+            Prefab,
+            SHOCKWAVE_BUNDLE,
+        );
     }
 
     /** 按目标节点触发一次震荡波技能 */
@@ -125,7 +151,7 @@ export class Shockwave extends BaseEnemySkill {
         }
         this.copyBaseConfigFrom(previewComponent);
         this.configRadius = previewComponent.configRadius;
-        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
+        this._castEffectPrefab = previewComponent._castEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -293,13 +319,9 @@ export class Shockwave extends BaseEnemySkill {
 
     /** 确保震荡波触发特效对象池已注册 */
     private ensureCastEffectPoolRegistered() {
-        const effectPrefab = this.configCastEffectPrefab;
-        if (effectPrefab === null) {
-            return;
-        }
         app.objectPoolManager.registerConfig(
             SHOCKWAVE_CAST_EFFECT_POOL_KEY,
-            effectPrefab,
+            this._castEffectPrefab,
             SHOCKWAVE_CAST_EFFECT_WARM_COUNT,
             SHOCKWAVE_CAST_EFFECT_MAX_COUNT,
         );
@@ -362,7 +384,7 @@ export class Shockwave extends BaseEnemySkill {
         if (this.configRadius <= 0) {
             throw new Error(`[${Shockwave.SKILL_NAME}] 震荡波半径必须大于0: radius=${this.configRadius}`);
         }
-        if (this.configCastEffectPrefab === null) {
+        if (this._castEffectPrefab === null) {
             throw new Error(`[${Shockwave.SKILL_NAME}] 技能释放特效预制体不能为空`);
         }
     }

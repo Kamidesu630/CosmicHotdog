@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../../common/bossArenaUtils';
@@ -7,7 +7,10 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 死亡冲撞技能编号 */
+const DEATH_CHARGE_SKILL_ID = 101;
 
 /** 敌方矩形指示器对象池键 */
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
@@ -22,27 +25,12 @@ export class DeathCharge extends BaseEnemySkill {
     private readonly _stuckRecoverySearchRadius: number = 8;
 
     /** 冲撞距离 */
-    @property({
-        type: CCFloat,
-        displayName: '冲撞距离',
-        tooltip: '从起点沿锁定方向冲锋的最大距离',
-    })
     public configChargeDistance: number = 500;
 
     /** 冲撞宽度 */
-    @property({
-        type: CCFloat,
-        displayName: '冲撞宽度',
-        tooltip: '沿途伤害判定的矩形宽度',
-    })
     public configChargeWidth: number = 180;
 
     /** 冲撞时长 */
-    @property({
-        type: CCFloat,
-        displayName: '冲撞时长',
-        tooltip: '默认 2 秒内从起点冲锋到终点',
-    })
     public configChargeDuration: number = 2;
 
     /** 当前是否处于技能流程中 */
@@ -130,6 +118,26 @@ export class DeathCharge extends BaseEnemySkill {
     /** 当前是否处于技能流程中 */
     public get isCasting() {
         return this._isCasting;
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeEnemySkillConfig(skillId: number) {
+        if (skillId !== DEATH_CHARGE_SKILL_ID) {
+            throw new Error(`[${DeathCharge.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configSkillId = DEATH_CHARGE_SKILL_ID;
+        this.configReactionDuration = 1.5;
+        this.configDamage = 100;
+        this.configCooldownSeconds = 5;
+        this.configSearchRange = 500;
+        this.enableCastAnimationName = true;
+        this.castAnimationName = 'idle';
+        this.enableTriggeredAnimationName = true;
+        this.triggeredAnimationName = 'move';
+        this.triggeredAnimationDuration = 0.5;
+        this.configChargeDistance = 600;
+        this.configChargeWidth = 200;
+        this.configChargeDuration = 0.5;
     }
 
     /** 按目标节点触发一次冲撞技能 */

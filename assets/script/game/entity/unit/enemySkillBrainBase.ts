@@ -1,12 +1,36 @@
-import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, instantiate, js, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
+import '../../battle/systems/battleSkillSystem/bossSkill/deathCharge';
+import '../../battle/systems/battleSkillSystem/bossSkill/deathExecution';
+import '../../battle/systems/battleSkillSystem/bossSkill/donutBlast';
+import '../../battle/systems/battleSkillSystem/bossSkill/groundFire';
+import '../../battle/systems/battleSkillSystem/bossSkill/halfSlash';
+import '../../battle/systems/battleSkillSystem/bossSkill/shockwave';
+import '../../battle/systems/battleSkillSystem/bossSkill/waveBarrage';
 import { UnitBrainBase } from './unitBrainBase';
 
 const { ccclass } = _decorator;
 
 /** 敌方技能组件构造器 */
 type EnemySkillComponentCtor = new () => BaseEnemySkill;
+
+/** 支持按技能编号初始化硬编码配置的敌方技能 */
+type HardcodedEnemySkillConfig = BaseEnemySkill & {
+    initializeEnemySkillConfig(skillId: number): void;
+    prepareEnemySkillResources?: () => Promise<void>;
+};
+
+/** 已脱离配置预制体的敌方技能脚本名索引 */
+const HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP: Map<number, string> = new Map([
+    [101, 'DeathCharge'],
+    [102, 'DeathExecution'],
+    [103, 'Shockwave'],
+    [104, 'DonutBlast'],
+    [105, 'WaveBarrage'],
+    [106, 'GroundFire'],
+    [107, 'HalfSlash'],
+]);
 
 /** 敌方技能脑通用基类 */
 @ccclass('EnemySkillBrainBase')
@@ -166,6 +190,58 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         }
         runtimeComponent.initUI();
         previewNode.destroy();
+        return runtimeComponent;
+    }
+
+    /** 判断敌方技能是否已改为脚本硬编码创建 */
+    protected hasHardcodedEnemySkillConfig(skillId: number) {
+        return HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP.has(skillId | 0);
+    }
+
+    /** 直接在敌方单位节点上创建硬编码技能组件 */
+    protected async buildHardcodedEnemySkillComponent(
+        skillId: number,
+        skillReaction: number,
+        skillDamage: number | null,
+        skillCooldown: number | null,
+        ownerName: string,
+    ) {
+        const safeSkillId = skillId | 0;
+        const scriptName = HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP.get(safeSkillId);
+        if (scriptName === undefined) {
+            throw new Error(`[${ownerName}] 敌方技能未注册硬编码脚本: skillId=${safeSkillId}`);
+        }
+        const componentCtor = js.getClassByName(scriptName) as (new () => HardcodedEnemySkillConfig) | null | undefined;
+        if (componentCtor === null || componentCtor === undefined) {
+            throw new Error(`[${ownerName}] 敌方技能脚本未注册到 Cocos: skillId=${safeSkillId}, scriptName=${scriptName}`);
+        }
+
+        const sameTypeComponentList = this.node.getComponents(componentCtor);
+        let runtimeComponent: HardcodedEnemySkillConfig | null = null;
+        for (let i = 0; i < sameTypeComponentList.length; i++) {
+            const currentComponent = sameTypeComponentList[i];
+            if ((currentComponent.configSkillId | 0) === safeSkillId) {
+                runtimeComponent = currentComponent;
+                break;
+            }
+        }
+        if (runtimeComponent === null) {
+            runtimeComponent = this.node.addComponent(componentCtor);
+        }
+
+        runtimeComponent.initializeEnemySkillConfig(safeSkillId);
+        runtimeComponent.configSkillId = safeSkillId;
+        runtimeComponent.configReactionDuration = skillReaction;
+        if (skillDamage !== null) {
+            runtimeComponent.configDamage = skillDamage;
+        }
+        if (skillCooldown !== null) {
+            runtimeComponent.configCooldownSeconds = skillCooldown;
+        }
+        if (typeof runtimeComponent.prepareEnemySkillResources === 'function') {
+            await runtimeComponent.prepareEnemySkillResources();
+        }
+        runtimeComponent.initUI();
         return runtimeComponent;
     }
 

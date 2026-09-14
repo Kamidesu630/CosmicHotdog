@@ -585,9 +585,21 @@ export class BossBrain extends EnemySkillBrainBase {
         const skillDamage = this.parseOptionalPositiveNumber(skillRow.damage, ENEMY_SKILL_TABLE_NAME, String(skillId), 'damage');
         const skillCooldown = this.parseOptionalNonNegativeNumber(skillRow.cooldown, ENEMY_SKILL_TABLE_NAME, String(skillId), 'cooldown');
 
-        await app.loadResMgr.loadBundle(skillBundle);
-        const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);
-        const component = this.buildEnemySkillComponent(skillPrefab, skillId, skillReaction, skillDamage, skillCooldown, skillPath, 'BossBrain');
+        let component: BaseEnemySkill;
+        if (this.hasHardcodedEnemySkillConfig(skillId)) {
+            component = await this.buildHardcodedEnemySkillComponent(
+                skillId,
+                skillReaction,
+                skillDamage,
+                skillCooldown,
+                'BossBrain',
+            );
+        }
+        else {
+            await app.loadResMgr.loadBundle(skillBundle);
+            const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);
+            component = this.buildEnemySkillComponent(skillPrefab, skillId, skillReaction, skillDamage, skillCooldown, skillPath, 'BossBrain');
+        }
         return {
             skillId: skillId,
             name: skillName,

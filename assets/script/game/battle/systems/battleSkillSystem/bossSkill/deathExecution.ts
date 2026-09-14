@@ -3,7 +3,19 @@ import app from '../../../../../app';
 import { HudProgressBar } from '../../../ui/battleCommon/hudProgressBar';
 import { BaseEnemySkill } from './baseEnemySkill';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 死亡处决技能编号 */
+const DEATH_EXECUTION_SKILL_ID = 102;
+
+/** 死亡处决固定资源分包 */
+const DEATH_EXECUTION_BUNDLE = 'skill';
+
+/** 技能释放进度条固定资源路径 */
+const DANGER_BAR_PREFAB_PATH = 'enemySkill/deathExecution/prefab/dangerBar';
+
+/** 死亡处决特效固定资源路径 */
+const DEATH_EFFECT_PREFAB_PATH = 'enemySkill/deathExecution/prefab/deathEffect';
 
 /** 死亡处决技能组件 */
 @ccclass('DeathExecution')
@@ -12,20 +24,10 @@ export class DeathExecution extends BaseEnemySkill {
     private static readonly SKILL_NAME: string = 'DeathExecution';
 
     /** 技能释放进度条预制体 */
-    @property({
-        type: Prefab,
-        displayName: '技能释放进度条',
-        tooltip: '拖入危险警告进度条预制体',
-    })
-    public dangerBarPrefab: Prefab | null = null;
+    private _dangerBarPrefab: Prefab = null;
 
     /** 死亡处决特效 */
-    @property({
-        type: Prefab,
-        displayName: '死亡处决特效',
-        tooltip: '拖入死亡处决特效预制体',
-    })
-    public deathEffectPrefab: Prefab | null = null;
+    private _deathEffectPrefab: Prefab = null;
 
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
@@ -70,6 +72,34 @@ export class DeathExecution extends BaseEnemySkill {
         return false;
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeEnemySkillConfig(skillId: number) {
+        if (skillId !== DEATH_EXECUTION_SKILL_ID) {
+            throw new Error(`[${DeathExecution.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configSkillId = DEATH_EXECUTION_SKILL_ID;
+        this.configReactionDuration = 5;
+        this.configDamage = 0;
+        this.configCooldownSeconds = 20;
+        this.configSearchRange = 500;
+        this.enableCastAnimationName = true;
+        this.castAnimationName = 'idle';
+        this.enableTriggeredAnimationName = true;
+        this.triggeredAnimationName = 'attack';
+        this.triggeredAnimationDuration = 0;
+    }
+
+    /** 提前加载固定表现资源 */
+    public async prepareEnemySkillResources() {
+        await app.loadResMgr.loadBundle(DEATH_EXECUTION_BUNDLE);
+        const prefabList = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(DANGER_BAR_PREFAB_PATH, Prefab, DEATH_EXECUTION_BUNDLE),
+            app.loadResMgr.loadAsset<Prefab>(DEATH_EFFECT_PREFAB_PATH, Prefab, DEATH_EXECUTION_BUNDLE),
+        ]);
+        this._dangerBarPrefab = prefabList[0];
+        this._deathEffectPrefab = prefabList[1];
+    }
+
     /** 按目标节点触发一次死亡处决技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
@@ -109,8 +139,8 @@ export class DeathExecution extends BaseEnemySkill {
             throw new Error(`[${DeathExecution.SKILL_NAME}] 配置同步类型不匹配: preview=${previewComponent.constructor.name}`);
         }
         this.copyBaseConfigFrom(previewComponent);
-        this.dangerBarPrefab = previewComponent.dangerBarPrefab;
-        this.deathEffectPrefab = previewComponent.deathEffectPrefab;
+        this._dangerBarPrefab = previewComponent._dangerBarPrefab;
+        this._deathEffectPrefab = previewComponent._deathEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -222,8 +252,11 @@ export class DeathExecution extends BaseEnemySkill {
     /** 校验基础配置 */
     private validateConfig() {
         this.validateBaseConfig(DeathExecution.SKILL_NAME);
-        if (this.dangerBarPrefab === null) {
+        if (this._dangerBarPrefab === null) {
             throw new Error(`[${DeathExecution.SKILL_NAME}] 技能释放进度条预制体不能为空`);
+        }
+        if (this._deathEffectPrefab === null) {
+            throw new Error(`[${DeathExecution.SKILL_NAME}] 死亡处决特效预制体不能为空`);
         }
     }
 
@@ -231,13 +264,10 @@ export class DeathExecution extends BaseEnemySkill {
     private initSkillProgressBar() {
         this.clearSkillProgressBar();
         const topProgressParent = app.combatData.commonBattleHUD.getTopProgressParent;
-        const skillProgressBarNode = instantiate(this.dangerBarPrefab);
+        const skillProgressBarNode = instantiate(this._dangerBarPrefab);
         topProgressParent.addChild(skillProgressBarNode);
 
-        let skillProgressBar = skillProgressBarNode.getComponent(HudProgressBar);
-        if (skillProgressBar === null) {
-            skillProgressBar = skillProgressBarNode.addComponent(HudProgressBar);
-        }
+        const skillProgressBar = skillProgressBarNode.addComponent(HudProgressBar);
         skillProgressBar.initUI();
         skillProgressBar.show();
 
@@ -271,12 +301,8 @@ export class DeathExecution extends BaseEnemySkill {
 
     /** 播放处决特效动画 */
     private playDeathEffect() {
-        if (this.deathEffectPrefab === null) {
-            throw new Error(`[${DeathExecution.SKILL_NAME}] 死亡处决特效预制体不能为空`);
-        }
-
         const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
-        const effectNode = instantiate(this.deathEffectPrefab);
+        const effectNode = instantiate(this._deathEffectPrefab);
         hudEffectParent.addChild(effectNode);
         effectNode.setPosition(0, 0, 0);
         app.audioMgr.playBossDeathExecutionClip();

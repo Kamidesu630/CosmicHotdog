@@ -20,7 +20,7 @@
     "reaction": 3,
     "skillPath": "enemySkill/shockwave/prefab/shockwave",
     "damage": 100,
-    "cooldown": 8
+    "cooldown": 5
   },
   "104": {
     "name": "月环冲击",
@@ -28,7 +28,7 @@
     "reaction": 3,
     "skillPath": "enemySkill/donutBlast/prefab/donutBlast",
     "damage": 100,
-    "cooldown": 8
+    "cooldown": 5
   },
   "105": {
     "name": "波纹齐射",
@@ -36,15 +36,15 @@
     "reaction": 3,
     "skillPath": "enemySkill/waveBarrage/prefab/waveBarrage",
     "damage": 100,
-    "cooldown": 8
+    "cooldown": 5
   },
   "106": {
     "name": "地火",
     "skillBundle": "skill",
     "reaction": 3,
     "skillPath": "enemySkill/groundFire/prefab/groundFire",
-    "damage": 100,
-    "cooldown": 8
+    "damage": 25,
+    "cooldown": 10
   },
   "107": {
     "name": "半场刀",
@@ -52,6 +52,6 @@
     "reaction": 3,
     "skillPath": "enemySkill/halfSlash/prefab/halfSlash",
     "damage": 100,
-    "cooldown": 8
+    "cooldown": 10
   }
 }

@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -6,7 +6,14 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 波纹齐射技能编号 */
+const WAVE_BARRAGE_SKILL_ID = 105;
+/** 波纹齐射固定资源分包 */
+const WAVE_BARRAGE_BUNDLE = 'skill';
+/** 波纹齐射触发特效固定资源路径 */
+const WAVE_BARRAGE_CAST_EFFECT_PREFAB_PATH = 'enemySkill/waveBarrage/prefab/barrageEffect';
 
 /** 敌方矩形指示器对象池键 */
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
@@ -20,43 +27,19 @@ export class WaveBarrage extends BaseEnemySkill {
     private static readonly SKILL_NAME: string = 'WaveBarrage';
 
     /** 齐射矩形数量 */
-    @property({
-        type: CCInteger,
-        displayName: '矩形数量',
-        tooltip: '以目标方向为第一条矩形方向，按 360 度均分的矩形数量',
-    })
-    public configBarrageCount: number = 4;
+    public configBarrageCount: number = 12;
 
     /** 齐射矩形长度 */
-    @property({
-        type: CCFloat,
-        displayName: '矩形长度',
-        tooltip: '每条矩形指示器从中心向外延伸的最大长度',
-    })
-    public configBarrageLength: number = 200;
+    public configBarrageLength: number = 800;
 
     /** 齐射矩形宽度 */
-    @property({
-        type: CCFloat,
-        displayName: '矩形宽度',
-        tooltip: '每条矩形指示器的固定宽度',
-    })
-    public configBarrageWidth: number = 60;
+    public configBarrageWidth: number = 100;
 
     /** 边缘半径 */
-    @property({
-        type: CCFloat,
-        displayName: '边缘半径',
-        tooltip: '矩形指示器从该半径对应的圆周开始向外增长',
-    })
-    public configEdgeRadius: number = 30;
+    public configEdgeRadius: number = 10;
 
     /** 触发技能特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '技能释放特效',
-    })
-    public configCastEffectPrefab: Prefab | null = null;
+    private _castEffectPrefab: Prefab = null;
 
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
@@ -119,6 +102,37 @@ export class WaveBarrage extends BaseEnemySkill {
         return this._isCasting;
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeEnemySkillConfig(skillId: number) {
+        if (skillId !== WAVE_BARRAGE_SKILL_ID) {
+            throw new Error(`[${WaveBarrage.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configSkillId = WAVE_BARRAGE_SKILL_ID;
+        this.configReactionDuration = 3;
+        this.configDamage = 100;
+        this.configCooldownSeconds = 5;
+        this.configSearchRange = 600;
+        this.enableCastAnimationName = true;
+        this.castAnimationName = 'idle';
+        this.enableTriggeredAnimationName = true;
+        this.triggeredAnimationName = 'attack';
+        this.triggeredAnimationDuration = 0.5;
+        this.configBarrageCount = 12;
+        this.configBarrageLength = 800;
+        this.configBarrageWidth = 100;
+        this.configEdgeRadius = 10;
+    }
+
+    /** 提前加载固定表现资源 */
+    public async prepareEnemySkillResources() {
+        await app.loadResMgr.loadBundle(WAVE_BARRAGE_BUNDLE);
+        this._castEffectPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            WAVE_BARRAGE_CAST_EFFECT_PREFAB_PATH,
+            Prefab,
+            WAVE_BARRAGE_BUNDLE,
+        );
+    }
+
     /** 按目标节点触发一次波纹齐射技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
@@ -176,7 +190,7 @@ export class WaveBarrage extends BaseEnemySkill {
         this.configBarrageLength = previewComponent.configBarrageLength;
         this.configBarrageWidth = previewComponent.configBarrageWidth;
         this.configEdgeRadius = previewComponent.configEdgeRadius;
-        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
+        this._castEffectPrefab = previewComponent._castEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -405,13 +419,9 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 确保触发特效对象池已注册 */
     private ensureCastEffectPoolRegistered() {
-        const effectPrefab = this.configCastEffectPrefab;
-        if (effectPrefab === null) {
-            return;
-        }
         app.objectPoolManager.registerConfig(
             WAVE_BARRAGE_CAST_EFFECT_POOL_KEY,
-            effectPrefab,
+            this._castEffectPrefab,
             this.configBarrageCount,
             100,
         );
@@ -482,7 +492,7 @@ export class WaveBarrage extends BaseEnemySkill {
         if (this.configEdgeRadius <= 0) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 边缘半径必须大于0: edgeRadius=${this.configEdgeRadius}`);
         }
-        if (this.configCastEffectPrefab === null) {
+        if (this._castEffectPrefab === null) {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 技能释放特效预制体不能为空`);
         }
     }

@@ -7,7 +7,14 @@ import { BattleAttributeStats } from '../../../../entity/common/battleAttributeS
 import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 半场斩技能编号 */
+const HALF_SLASH_SKILL_ID = 107;
+/** 半场斩固定资源分包 */
+const HALF_SLASH_BUNDLE = 'skill';
+/** 半场斩触发特效固定资源路径 */
+const HALF_SLASH_CAST_EFFECT_PREFAB_PATH = 'enemySkill/halfSlash/prefab/groundFireEffect';
 
 /** 敌方矩形指示器对象池键 */
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_2';
@@ -33,12 +40,7 @@ export class HalfSlash extends BaseEnemySkill {
     private static readonly SKILL_NAME: string = 'HalfSlash';
 
     /** 半场斩触发特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '半场斩触发特效',
-        tooltip: '半场斩命中时播放的特效预制体，由技能特效逻辑使用',
-    })
-    public configCastEffectPrefab: Prefab | null = null;
+    private _castEffectPrefab: Prefab = null;
 
     /** 结算容差 */
     private _hitEpsilon: number = 0.01;
@@ -129,6 +131,34 @@ export class HalfSlash extends BaseEnemySkill {
         this.ensureCastEffectPoolRegistered();
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeEnemySkillConfig(skillId: number) {
+        if (skillId !== HALF_SLASH_SKILL_ID) {
+            throw new Error(`[${HalfSlash.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configSkillId = HALF_SLASH_SKILL_ID;
+        this.configReactionDuration = 3;
+        this.configDamage = 100;
+        this.configCooldownSeconds = 10;
+        this.configSearchRange = 9999;
+        this.enableCastAnimationName = true;
+        this.castAnimationName = 'idle';
+        this.enableTriggeredAnimationName = true;
+        this.triggeredAnimationName = 'move';
+        this.triggeredAnimationDuration = 0.5;
+        this._hitEpsilon = 0.01;
+    }
+
+    /** 提前加载固定表现资源 */
+    public async prepareEnemySkillResources() {
+        await app.loadResMgr.loadBundle(HALF_SLASH_BUNDLE);
+        this._castEffectPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            HALF_SLASH_CAST_EFFECT_PREFAB_PATH,
+            Prefab,
+            HALF_SLASH_BUNDLE,
+        );
+    }
+
     /** 按目标节点触发一次半场斩 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (targetNode === null) {
@@ -175,7 +205,7 @@ export class HalfSlash extends BaseEnemySkill {
         }
         this.copyBaseConfigFrom(previewComponent);
         this._hitEpsilon = previewComponent._hitEpsilon;
-        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
+        this._castEffectPrefab = previewComponent._castEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -353,13 +383,9 @@ export class HalfSlash extends BaseEnemySkill {
 
     /** 确保半场斩触发特效对象池已注册 */
     private ensureCastEffectPoolRegistered() {
-        const effectPrefab = this.configCastEffectPrefab;
-        if (effectPrefab === null) {
-            return;
-        }
         app.objectPoolManager.registerConfig(
             HALF_SLASH_CAST_EFFECT_POOL_KEY,
-            effectPrefab,
+            this._castEffectPrefab,
             HALF_SLASH_CAST_EFFECT_WARM_COUNT,
             HALF_SLASH_CAST_EFFECT_MAX_COUNT,
         );
@@ -586,7 +612,7 @@ export class HalfSlash extends BaseEnemySkill {
     /** 校验基础配置 */
     private validateConfig() {
         this.validateBaseConfig(HalfSlash.SKILL_NAME);
-        if (this.configCastEffectPrefab === null) {
+        if (this._castEffectPrefab === null) {
             throw new Error(`[${HalfSlash.SKILL_NAME}] 半场斩触发特效预制体不能为空`);
         }
     }

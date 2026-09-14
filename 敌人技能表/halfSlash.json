@@ -2,18 +2,12 @@
   "107": {
     "name": "半场刀",
     "damage": 100,
-    "cooldown": 8,
+    "cooldown": 10,
     "reaction": 3,
     "skillBundle": "skill",
     "skillPath": "enemySkill/halfSlash/prefab/halfSlash",
     "scriptName": "HalfSlash",
     "searchRange": 9999,
-    "enableCastAnimationName": true,
-    "castAnimationName": "idle",
-    "enableTriggeredAnimationName": true,
-    "triggeredAnimationName": "move",
-    "triggeredAnimationDuration": 0.5,
-    "castEffectBundle": "skill",
-    "castEffectPath": "enemySkill/halfSlash/prefab/groundFireEffect"
+    "triggeredAnimationDuration": 0.5
   }
 }

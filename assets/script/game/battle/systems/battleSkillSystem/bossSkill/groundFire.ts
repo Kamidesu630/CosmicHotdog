@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -8,7 +8,14 @@ import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndic
 import { BaseEnemySkill } from './baseEnemySkill';
 import { GroundFireDetachedRunner, GroundFireInstanceRuntime } from './groundFireDetachedRunner';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 地火技能编号 */
+const GROUND_FIRE_SKILL_ID = 106;
+/** 地火固定资源分包 */
+const GROUND_FIRE_BUNDLE = 'skill';
+/** 地火触发特效固定资源路径 */
+const GROUND_FIRE_CAST_EFFECT_PREFAB_PATH = 'enemySkill/groundFire/prefab/groundFireEffect';
 
 /** 敌方圆形指示器对象池键 */
 const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
@@ -26,35 +33,16 @@ export class GroundFire extends BaseEnemySkill {
     private static readonly SKILL_NAME: string = 'GroundFire';
 
     /** 技能持续时长 */
-    @property({
-        type: CCFloat,
-        displayName: '持续时长',
-        tooltip: '技能开始后允许继续生成地火的总时长',
-    })
     public configDurationSeconds: number = 6;
 
     /** 地火生成间隔 */
-    @property({
-        type: CCFloat,
-        displayName: '生成间隔',
-        tooltip: '持续时长内每隔多少秒在锁定目标脚下生成一次地火',
-    })
-    public configSpawnIntervalSeconds: number = 1;
+    public configSpawnIntervalSeconds: number = 0.4;
 
     /** 地火半径 */
-    @property({
-        type: CCFloat,
-        displayName: '地火半径',
-        tooltip: '单个地火爆发时的圆形判定半径',
-    })
-    public configRadius: number = 120;
+    public configRadius: number = 100;
 
     /** 触发技能特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '技能释放特效',
-    })
-    public configCastEffectPrefab: Prefab | null = null;
+    private _castEffectPrefab: Prefab = null;
 
     /** 当前是否处于技能流程中 */
     private _isCasting: boolean = false;
@@ -117,6 +105,36 @@ export class GroundFire extends BaseEnemySkill {
     /** 仅在触发动画结束前阻断施法者的常规行为与后续技能 */
     public get shouldBlockOtherSkillsDuringCasting() {
         return !this._isControlReleased;
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeEnemySkillConfig(skillId: number) {
+        if (skillId !== GROUND_FIRE_SKILL_ID) {
+            throw new Error(`[${GroundFire.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configSkillId = GROUND_FIRE_SKILL_ID;
+        this.configReactionDuration = 3;
+        this.configDamage = 25;
+        this.configCooldownSeconds = 10;
+        this.configSearchRange = 400;
+        this.enableCastAnimationName = true;
+        this.castAnimationName = 'idle';
+        this.enableTriggeredAnimationName = true;
+        this.triggeredAnimationName = 'attack';
+        this.triggeredAnimationDuration = 0.5;
+        this.configDurationSeconds = 6;
+        this.configSpawnIntervalSeconds = 0.4;
+        this.configRadius = 100;
+    }
+
+    /** 提前加载固定表现资源 */
+    public async prepareEnemySkillResources() {
+        await app.loadResMgr.loadBundle(GROUND_FIRE_BUNDLE);
+        this._castEffectPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            GROUND_FIRE_CAST_EFFECT_PREFAB_PATH,
+            Prefab,
+            GROUND_FIRE_BUNDLE,
+        );
     }
 
     /** 按目标节点触发一次地火技能 */
@@ -184,7 +202,7 @@ export class GroundFire extends BaseEnemySkill {
         this.configDurationSeconds = previewComponent.configDurationSeconds;
         this.configSpawnIntervalSeconds = previewComponent.configSpawnIntervalSeconds;
         this.configRadius = previewComponent.configRadius;
-        this.configCastEffectPrefab = previewComponent.configCastEffectPrefab;
+        this._castEffectPrefab = previewComponent._castEffectPrefab;
     }
 
     protected update(dt: number) {
@@ -456,7 +474,7 @@ export class GroundFire extends BaseEnemySkill {
             this._damageEffectList,
             this.buildDetachedEffectContext(detachedRunnerNode),
             this.readDetachedCampId(),
-            this.configCastEffectPrefab,
+            this._castEffectPrefab,
         );
         this._groundFireInstanceList.length = 0;
     }
@@ -478,13 +496,9 @@ export class GroundFire extends BaseEnemySkill {
 
     /** 确保地火触发特效对象池已注册 */
     private ensureCastEffectPoolRegistered() {
-        const effectPrefab = this.configCastEffectPrefab;
-        if (effectPrefab === null) {
-            return;
-        }
         app.objectPoolManager.registerConfig(
             GROUND_FIRE_CAST_EFFECT_POOL_KEY,
-            effectPrefab,
+            this._castEffectPrefab,
             GROUND_FIRE_CAST_EFFECT_WARM_COUNT,
             GROUND_FIRE_CAST_EFFECT_MAX_COUNT,
         );
@@ -542,7 +556,7 @@ export class GroundFire extends BaseEnemySkill {
         if (this.configRadius <= 0) {
             throw new Error(`[${GroundFire.SKILL_NAME}] 地火半径必须大于0: radius=${this.configRadius}`);
         }
-        if (this.configCastEffectPrefab === null) {
+        if (this._castEffectPrefab === null) {
             throw new Error(`[${GroundFire.SKILL_NAME}] 技能释放特效预制体不能为空`);
         }
     }
