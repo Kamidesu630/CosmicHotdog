@@ -188,22 +188,22 @@ export function buildSkillPreviewEffectList(skillPreview: BattleSkillPrefabConfi
     return effectList;
 }
 
-/** 新技能索引原始配置 */
+/** 技能索引配置 */
+interface SkillIndexRow {
+    /** 技能拆分表名称 */
+    table: string;
+}
+
+/** 技能拆分表原始配置 */
 interface NewSkillRow {
     /** 技能名称 */
-    name?: string;
-    /** 技能预制体分包 */
-    skillBundle?: string;
-    /** 技能预制体路径 */
-    skillPath?: string;
-    /** 技能图标分包 */
-    iconBundle?: string;
-    /** 技能图标路径 */
-    iconPath?: string;
+    name: string;
+    /** 技能图标资源名 */
+    iconPath: string;
     /** 是否在注册战斗技能后默认进入冷却 */
-    defaultCooldown?: boolean;
+    defaultCooldown: boolean;
     /** 技能说明；填写后覆盖预制体字段 */
-    desc?: string;
+    desc: string;
     /** 每级基础伤害；填写后覆盖预制体字段 */
     damage?: number[];
     /** 每级冷却；填写后覆盖预制体字段 */
@@ -216,6 +216,12 @@ interface NewSkillRow {
 
 /** 技能配置表名 */
 const SKILL_DATA_TABLE_NAME = 'skillData';
+/** 技能图标固定资源分包 */
+const SKILL_ICON_BUNDLE_NAME = 'common';
+/** 技能图标固定目录 */
+const SKILL_ICON_DIRECTORY = 'icon/';
+/** 技能资源固定分包 */
+const SKILL_PREFAB_BUNDLE_NAME = 'skill';
 
 /** 基础属性配置行 */
 interface AttributeRow {
@@ -346,22 +352,31 @@ export class PrefabSkillRuntimeData {
 
     /** 构建 prefab 技能定义索引 */
     private async buildSkillDefinitionMap(onProgress?: PrefabSkillRuntimeLoadProgressHandler) {
-        const newSkillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>(SKILL_DATA_TABLE_NAME);
+        const skillIndexTable = this._dataConfig.getTable<Record<string, SkillIndexRow>>(SKILL_DATA_TABLE_NAME);
         const skillDefinitionMap: Map<number, PrefabSkillDefinitionRuntime> = new Map();
-        const skillRowKeyList = Object.keys(newSkillTable);
+        const skillRowKeyList = Object.keys(skillIndexTable);
         /** 技能预制体总数量 */
         const totalCount = skillRowKeyList.length;
         for (let i = 0; i < skillRowKeyList.length; i++) {
             const skillRowKey = skillRowKeyList[i];
-            const skillRow = newSkillTable[skillRowKey];
+            const skillIndexRow = skillIndexTable[skillRowKey];
             const skillId = this.readSkillId(skillRowKey);
             if (skillDefinitionMap.has(skillId)) {
                 throw new Error(`[PrefabSkillRuntimeData] 技能编号重复: table=${SKILL_DATA_TABLE_NAME}, row=${skillRowKey}, skillId=${skillId}`);
             }
 
-            const prefabBundle = this.readRequiredStringField(skillRow, 'skillBundle', SKILL_DATA_TABLE_NAME, skillRowKey);
-            const prefabPath = this.readRequiredStringField(skillRow, 'skillPath', SKILL_DATA_TABLE_NAME, skillRowKey);
-            const skillDefinition = await this.loadSkillDefinition(skillId, skillRow, prefabBundle, prefabPath);
+            const tableName = this.readRequiredStringField(skillIndexRow, 'table', SKILL_DATA_TABLE_NAME, skillRowKey);
+            const skillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>(tableName);
+            const skillRow = skillTable[skillRowKey];
+            if (skillRow === undefined) {
+                throw new Error(`[PrefabSkillRuntimeData] 技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
+            }
+            const skillDefinition = await this.loadSkillDefinition(
+                skillId,
+                skillRow,
+                SKILL_PREFAB_BUNDLE_NAME,
+                '',
+            );
             skillDefinitionMap.set(skillId, skillDefinition);
             if (onProgress) {
                 onProgress(i + 1, totalCount);
@@ -379,7 +394,7 @@ export class PrefabSkillRuntimeData {
             if (skillConfig === null) {
                 throw new Error(`[PrefabSkillRuntimeData] 硬编码技能节点缺少 BaseSkillConfig: skillId=${skillId}, scriptName=${hardcodedScriptName}`);
             }
-            const preview = this.buildMergedSkillPreview(skillId, skillRow, skillConfig.getPrefabConfigPreview(), prefabBundle);
+            const preview = this.buildMergedSkillPreview(skillId, skillRow, skillConfig.getPrefabConfigPreview());
             configNode.destroy();
             return {
                 skillId: skillId,
@@ -394,7 +409,7 @@ export class PrefabSkillRuntimeData {
         const prefab = await this._loadResMgr.loadAsset<Prefab>(prefabPath, Prefab, prefabBundle);
         const prefabNode = instantiate(prefab);
         const skillConfig = this.findSkillConfigComponent(prefabNode, skillId, prefabBundle, prefabPath);
-        const preview = this.buildMergedSkillPreview(skillId, skillRow, skillConfig.getPrefabConfigPreview(), prefabBundle);
+        const preview = this.buildMergedSkillPreview(skillId, skillRow, skillConfig.getPrefabConfigPreview());
         if ((preview.skillId | 0) !== skillId) {
             throw new Error(`[PrefabSkillRuntimeData] 技能 prefab 配置编号不匹配: skillId=${skillId}, previewSkillId=${preview.skillId}, bundle=${prefabBundle}, path=${prefabPath}`);
         }
@@ -428,18 +443,15 @@ export class PrefabSkillRuntimeData {
         skillId: number,
         skillRow: NewSkillRow,
         scriptPreview: BattleSkillPrefabConfigPreview,
-        prefabBundle: string,
     ) {
         const skillName = this.readRequiredStringField(skillRow, 'name', SKILL_DATA_TABLE_NAME, `${skillId}`);
-        const iconBundle = this.readOptionalStringField(skillRow, 'iconBundle');
-        const iconPath = this.readOptionalStringField(skillRow, 'iconPath');
-        const defaultCooldown = this.readOptionalBooleanField(
+        const iconName = this.readRequiredStringField(skillRow, 'iconPath', SKILL_DATA_TABLE_NAME, `${skillId}`);
+        const defaultCooldown = this.readRequiredBooleanField(
             skillRow,
             'defaultCooldown',
             SKILL_DATA_TABLE_NAME,
             `${skillId}`,
         );
-        const finalIconBundle = iconBundle.length > 0 ? iconBundle : prefabBundle;
         const tableDesc = this.readOptionalStringField(skillRow, 'desc');
         const tableDamageByLevel = this.readOptionalNumberArrayField(skillRow, 'damage', skillId);
         const tableCooldownByLevel = this.readOptionalNumberArrayField(skillRow, 'cooldown', skillId);
@@ -458,9 +470,9 @@ export class PrefabSkillRuntimeData {
             ...mergedPreview,
             skillId: skillId,
             skillName: skillName,
-            iconPath: iconPath,
-            bundleName: finalIconBundle,
-            iconBundle: finalIconBundle,
+            iconPath: `${SKILL_ICON_DIRECTORY}${iconName}`,
+            bundleName: SKILL_ICON_BUNDLE_NAME,
+            iconBundle: SKILL_ICON_BUNDLE_NAME,
             defaultCooldown: defaultCooldown,
             affectedAttrKeyList: affectedAttrKeyList,
         };
@@ -555,12 +567,12 @@ export class PrefabSkillRuntimeData {
         return String(rawValue).trim();
     }
 
-    /** 读取可选布尔字段 */
-    private readOptionalBooleanField(row: object, fieldName: string, tableName: string, rowKey: string) {
+    /** 读取必填布尔字段 */
+    private readRequiredBooleanField(row: object, fieldName: string, tableName: string, rowKey: string) {
         const rowRecord = row as { [key: string]: unknown };
         const rawValue = rowRecord[fieldName];
         if (rawValue === undefined || rawValue === null) {
-            return false;
+            throw new Error(`[PrefabSkillRuntimeData] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }
         if (typeof rawValue !== 'boolean') {
             throw new Error(`[PrefabSkillRuntimeData] 配置布尔字段非法: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);

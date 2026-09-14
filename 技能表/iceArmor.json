@@ -1,29 +1,83 @@
-﻿{
+{
   "1008": {
     "name": "冰甲",
-    "damage": [50, 85, 120, 155, 190],
-    "cooldown": [15, 15, 14, 14, 13],
-    "attrId": [1],
-    "entryIdList": [101, 106, 107, 108, 102, 104],
+    "iconPath": "icon_common_weapon_8",
+    "defaultCooldown": false,
+    "damage": [
+      50,
+      85,
+      120,
+      155,
+      190
+    ],
+    "cooldown": [
+      15,
+      15,
+      14,
+      14,
+      13
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      106,
+      107,
+      108,
+      102,
+      104
+    ],
     "desc": "每隔一段时间获得一个可抵御一次伤害的护盾，护盾消耗时造成伤害。",
     "effectiveDamageRangeScaleBase": 1,
-    "shieldDurationByLevel": [2, 3, 3, 4, 4],
-    "burstRadiusByLevel": [300, 320, 340, 360, 380],
+    "shieldDurationByLevel": [
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "burstRadiusByLevel": [
+      300,
+      320,
+      340,
+      360,
+      380
+    ],
     "armorEntryDamageScale": 0.3,
     "maxHpEntryDamageScale": 0.15
   },
   "10008": {
     "name": "永续冰甲",
-    "damage": [10],
-    "cooldown": [13],
-    "attrId": [1],
-    "entryIdList": [101, 106, 107, 108, 102, 104],
+    "iconPath": "icon_common_weapon_8",
+    "defaultCooldown": false,
+    "damage": [
+      10
+    ],
+    "cooldown": [
+      13
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      106,
+      107,
+      108,
+      102,
+      104
+    ],
     "desc": "获得永久冰甲，消耗时对范围内敌人造成伤害并冻结。",
     "effectiveDamageRangeScaleBase": 1,
     "isAdvancedWeapon": true,
     "advancedFreezeDuration": 5,
-    "shieldDurationByLevel": [-1],
-    "burstRadiusByLevel": [380],
+    "shieldDurationByLevel": [
+      -1
+    ],
+    "burstRadiusByLevel": [
+      380
+    ],
     "armorEntryDamageScale": 0.3,
     "maxHpEntryDamageScale": 0.15
   }

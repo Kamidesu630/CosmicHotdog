@@ -12,19 +12,29 @@ const HERO_1_PASSIVE_SKILL_ID = 103;
 /** 霍燃燃被动技能编号 */
 const HERO_2_PASSIVE_SKILL_ID = 106;
 
+/** 技能图标固定资源分包 */
+const SKILL_ICON_BUNDLE_NAME = 'common';
+
+/** 技能图标固定目录 */
+const SKILL_ICON_DIRECTORY = 'icon/';
+
 /** 技能说明展开动画名称 */
 const SKILL_TIPS_IN_ANIMATION_NAME = 'descTipsIn';
 
 /** 技能说明收起动画名称 */
 const SKILL_TIPS_OUT_ANIMATION_NAME = 'descTipsOut';
 
-/** 技能原始配置 */
+/** 技能索引配置 */
+interface SkillIndexRow {
+    /** 技能拆分表名称 */
+    table: string;
+}
+
+/** 技能拆分表配置 */
 interface SkillDataRow {
     /** 技能名称 */
     name: string;
-    /** 图标分包名 */
-    iconBundle: string;
-    /** 图标路径 */
+    /** 图标资源名 */
     iconPath: string;
     /** 技能说明文本 */
     desc: string;
@@ -222,8 +232,6 @@ export class HeroWindow extends BaseWindow {
 
     /** 后台预热非当前角色的详情预览资源 */
     private async prewarmOtherHeroPreviewAssets(currentHeroId: number) {
-        /** 技能原始配置表 */
-        const skillDataTable = app.dataConfig.getTable<Record<string, SkillDataRow>>('skillData');
         /** 预热资源任务列表 */
         const preloadTaskList: Promise<unknown>[] = [];
         /** 全部英雄运行时列表 */
@@ -250,11 +258,11 @@ export class HeroWindow extends BaseWindow {
                 /** 当前技能编号 */
                 const skillId = heroRuntime.useSkillList[skillIndex];
                 /** 当前技能配置 */
-                const skillData = skillDataTable[String(skillId)];
+                const skillData = this.getSkillData(skillId);
                 preloadTaskList.push(app.loadResMgr.loadAsset<SpriteFrame>(
-                    `${skillData.iconPath}/spriteFrame`,
+                    `${SKILL_ICON_DIRECTORY}${skillData.iconPath}/spriteFrame`,
                     SpriteFrame,
-                    skillData.iconBundle,
+                    SKILL_ICON_BUNDLE_NAME,
                 ));
             }
         }
@@ -361,8 +369,6 @@ export class HeroWindow extends BaseWindow {
     /** 刷新技能预览列表 */
     private async refreshSkillList(heroRuntime: HeroRuntime, refreshVersion: number) {
         this.hideAllSkillTipsImmediately();
-        /** 技能原始配置表 */
-        const skillDataTable = app.dataConfig.getTable<Record<string, SkillDataRow>>('skillData');
         /** 英雄被动技能编号 */
         let passiveSkillId = 0;
         /** 常规技能编号列表 */
@@ -386,7 +392,7 @@ export class HeroWindow extends BaseWindow {
         /** 技能图标加载任务列表 */
         const loadTaskList: Promise<void>[] = [];
         /** 被动技能配置 */
-        const passiveSkillData = skillDataTable[String(passiveSkillId)];
+        const passiveSkillData = this.getSkillData(passiveSkillId);
         this._passiveSkillNode.active = true;
         this._passiveSkillNode.getChildByName('txt').getComponent(Label).string = passiveSkillData.name;
         this._skillTipsViewList[0].tipsLabel.string = passiveSkillData.desc;
@@ -402,13 +408,24 @@ export class HeroWindow extends BaseWindow {
                 continue;
             }
             /** 当前技能配置 */
-            const skillData = skillDataTable[String(skillId)];
+            const skillData = this.getSkillData(skillId);
             skillNode.active = true;
             skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
             this._skillTipsViewList[i + 1].tipsLabel.string = skillData.desc;
             loadTaskList.push(this.loadSkillIcon(skillNode, skillData, refreshVersion));
         }
         await Promise.all(loadTaskList);
+    }
+
+    /** 按技能编号读取拆分表配置 */
+    private getSkillData(skillId: number) {
+        /** 技能索引表 */
+        const skillIndexTable = app.dataConfig.getTable<Record<string, SkillIndexRow>>('skillData');
+        /** 技能索引 */
+        const skillIndex = skillIndexTable[String(skillId)];
+        /** 技能拆分表 */
+        const skillTable = app.dataConfig.getTable<Record<string, SkillDataRow>>(skillIndex.table);
+        return skillTable[String(skillId)];
     }
 
     /** 判断技能是否为当前英雄被动技能 */
@@ -500,9 +517,9 @@ export class HeroWindow extends BaseWindow {
     private async loadSkillIcon(skillNode: Node, skillData: SkillDataRow, refreshVersion: number) {
         /** 技能图标资源 */
         const skillIconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            `${skillData.iconPath}/spriteFrame`,
+            `${SKILL_ICON_DIRECTORY}${skillData.iconPath}/spriteFrame`,
             SpriteFrame,
-            skillData.iconBundle,
+            SKILL_ICON_BUNDLE_NAME,
         );
         if (!this.isDetailRefreshValid(refreshVersion) || !isValid(skillNode, true)) {
             return;

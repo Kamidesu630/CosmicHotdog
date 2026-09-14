@@ -1,0 +1,74 @@
+{
+  "1006": {
+    "name": "符箓",
+    "iconPath": "icon_common_weapon_1",
+    "defaultCooldown": false,
+    "damage": [
+      60,
+      80,
+      100,
+      120,
+      140
+    ],
+    "cooldown": [
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      109
+    ],
+    "desc": "对最近敌人，连续发射符箓飞弹。命中时造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlyDuration": 2,
+    "searchRange": 600,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "projectileInterval": 0.05,
+    "waveInterval": 0.1,
+    "projectileFlyDistance": 1500,
+    "projectileHitRadius": 20
+  },
+  "10006": {
+    "name": "通天箓",
+    "iconPath": "icon_common_weapon_1",
+    "defaultCooldown": false,
+    "damage": [
+      140
+    ],
+    "cooldown": [
+      1.25
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      109
+    ],
+    "desc": "发射巨量可穿透的符箓，对沿途敌人造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlyDuration": 2,
+    "searchRange": 700,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      7
+    ],
+    "projectileInterval": 0.05,
+    "waveInterval": 0.1,
+    "projectileFlyDistance": 1500,
+    "projectileHitRadius": 20
+  }
+}

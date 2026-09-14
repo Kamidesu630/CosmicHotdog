@@ -1,27 +1,67 @@
-﻿{
+{
   "1002": {
     "name": "五雷法",
-    "damage": [100, 190, 280, 370, 460],
-    "cooldown": [5.5, 4, 4, 2.5, 2.5],
-    "attrId": [1],
-    "entryIdList": [101, 109, 108, 103],
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      100,
+      190,
+      280,
+      370,
+      460
+    ],
+    "cooldown": [
+      5.5,
+      4,
+      4,
+      2.5,
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
     "desc": "对目标释放闪电，并在附近敌人间连锁弹射。",
     "effectiveDamageRangeScaleBase": 1,
     "enableProjectileEffectScale": false,
     "explosionEffectBasePixelDiameter": 150,
     "projectileBasePixelDiameter": 75,
     "searchRange": 500,
-    "jumpCountByLevel": [5, 5, 7, 7, 9],
+    "jumpCountByLevel": [
+      5,
+      5,
+      7,
+      7,
+      9
+    ],
     "jumpRadius": 300,
     "damageDecay": 0.2,
     "jumpInterval": 0.05
   },
   "10002": {
     "name": "奔雷决",
-    "damage": [460],
-    "cooldown": [2.5],
-    "attrId": [1],
-    "entryIdList": [101, 109, 108, 103],
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      460
+    ],
+    "cooldown": [
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
     "desc": "对玩家周围敌人落下雷霆，造成范围伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "enableProjectileEffectScale": true,

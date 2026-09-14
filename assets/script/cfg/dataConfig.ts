@@ -26,7 +26,9 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'heroData', 'itemData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
     'spawnWaveData2', 'spawnWaveData3', 'spawnWaveData999', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
-    'weaponOptionData',
+    'weaponOptionData', 'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
+    'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',
+    'rocketStorm', 'runeStrike', 'shotgunBurst', 'shotgunPierce', 'trainCharge',
 ] as const;
 
 /** 配置加载阶段通知 */

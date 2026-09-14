@@ -1,32 +1,86 @@
-﻿{
+{
   "1005": {
     "name": "辟邪剑",
-    "damage": [50, 50, 55, 55, 60],
-    "cooldown": [3],
-    "attrId": [1],
-    "entryIdList": [101, 103, 108, 106, 109, 107],
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      50,
+      50,
+      55,
+      55,
+      60
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
     "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
     "effectiveDamageRangeScaleBase": 1,
-    "swordCountByLevel": [2, 3, 4, 5, 6],
+    "swordCountByLevel": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "isAdvancedWeapon": false,
     "knockbackDistance": 120,
     "knockbackDuration": 0.15,
-    "durationByLevel": [7, 8, 8, 9, 9],
+    "durationByLevel": [
+      7,
+      8,
+      8,
+      9,
+      9
+    ],
     "hitDiameter": 130
   },
   "10005": {
     "name": "黄金回旋",
-    "damage": [50, 50, 55, 55, 60],
-    "cooldown": [3],
-    "attrId": [1],
-    "entryIdList": [101, 103, 108, 106, 109, 107],
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      50,
+      50,
+      55,
+      55,
+      60
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
     "desc": "永久环绕飞剑旋转切割，对命中目标造成伤害并击退。",
     "effectiveDamageRangeScaleBase": 1,
-    "swordCountByLevel": [6],
+    "swordCountByLevel": [
+      6
+    ],
     "isAdvancedWeapon": true,
     "knockbackDistance": 120,
     "knockbackDuration": 0.15,
-    "durationByLevel": [-1],
+    "durationByLevel": [
+      -1
+    ],
     "hitDiameter": 130
   }
 }

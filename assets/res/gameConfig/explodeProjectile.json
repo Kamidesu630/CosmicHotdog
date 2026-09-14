@@ -1,15 +1,22 @@
-﻿{
+{
   "102": {
     "name": "惊涛骇浪",
-    "damage": [1000],
-    "cooldown": [20],
-    "attrId": [1001, 1013],
-    "entryIdList": [101],
-    "desc": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
-    "iconBundle": "common",
-    "iconPath": "icon/icon_common_skill_2",
+    "iconPath": "icon_common_skill_2",
     "defaultCooldown": true,
-    "scriptName": "ExplodeProjectile",
+    "damage": [
+      1000
+    ],
+    "cooldown": [
+      20
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlyDuration": 1,
     "autoCastSearchRange": 800,

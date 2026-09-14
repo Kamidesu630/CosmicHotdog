@@ -1,0 +1,15 @@
+{
+  "103": {
+    "name": "杀戮加速",
+    "iconPath": "icon_common_skill_3",
+    "defaultCooldown": false,
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，移动速度提升150%，主动冷却倒计时速度提升300%。",
+    "killCountTrigger": 20,
+    "moveSpeedPercent": 150,
+    "cooldownCountdownSpeedPercent": 300,
+    "buffDuration": 2
+  }
+}

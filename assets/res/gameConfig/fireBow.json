@@ -1,18 +1,41 @@
-﻿{
+{
   "1007": {
     "name": "火弓",
-    "damage": [40, 60, 80, 100, 120],
-    "cooldown": [2.5],
-    "attrId": [1],
-    "entryIdList": [101, 109, 108, 107, 106],
+    "iconPath": "icon_common_weapon_7",
+    "defaultCooldown": false,
+    "damage": [
+      40,
+      60,
+      80,
+      100,
+      120
+    ],
+    "cooldown": [
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      107,
+      106
+    ],
     "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
-    "scriptName": "FireBow",
     "effectiveDamageRangeScaleBase": 1,
     "enableProjectileEffectScale": true,
     "projectileFlyDuration": 2,
     "searchRange": 600,
     "projectileCount": 1,
-    "waveCountByLevel": [1, 2, 3, 4, 5],
+    "waveCountByLevel": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
     "projectileInterval": 0.08,
     "waveInterval": 0.1,
     "projectileFlyDistance": 1500,
@@ -20,6 +43,12 @@
     "dotRadius": 50,
     "dotDuration": 1.2,
     "dotTickInterval": 0.2,
-    "dotDamageByLevel": [20, 28, 36, 44, 52]
+    "dotDamageByLevel": [
+      20,
+      28,
+      36,
+      44,
+      52
+    ]
   }
 }
