@@ -1,0 +1,23 @@
+﻿{
+  "1011": {
+    "name": "炎炎焰",
+    "damage": [60, 80, 100, 120, 140],
+    "cooldown": [2.5],
+    "attrId": [1, 1010],
+    "entryIdList": [101, 103, 108, 109],
+    "desc": "锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/shotgunPierce/prefab/shotgunPierce",
+    "scriptName": "ShotgunPierce",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlyDuration": 2,
+    "searchRange": 700,
+    "projectileCountByLevel": [1, 1, 1, 1, 1],
+    "projectileCountPerWave": 3,
+    "projectileAngle": 30,
+    "projectileSpawnRadius": 60,
+    "waveInterval": 0.3,
+    "projectileFlyDistance": 1000,
+    "projectileHitRadius": 25
+  }
+}

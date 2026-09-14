@@ -1,0 +1,29 @@
+﻿{
+  "107": {
+    "name": "狐爷冲击",
+    "damage": [100],
+    "cooldown": [8],
+    "attrId": [1001],
+    "entryIdList": [107],
+    "desc": "朝瞄准方向释放狐爷，对路径上的敌人造成伤害，并生成增益区域。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/foxRush/prefab/foxRush",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_7",
+    "defaultCooldown": true,
+    "scriptName": "FoxRush",
+    "effectiveDamageRangeScaleBase": 1,
+    "enableProjectileEffectScale": true,
+    "explosionEffectBasePixelDiameter": 100,
+    "projectileBasePixelDiameter": 100,
+    "projectileFlyDuration": 0.6666666666666666,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "indicatorCircleRadius": 100,
+    "flyDistance": 500,
+    "zoneDurationSeconds": 6,
+    "zoneSkillCooldownPercent": 20,
+    "zoneSkillDamagePercent": 20
+  }
+}

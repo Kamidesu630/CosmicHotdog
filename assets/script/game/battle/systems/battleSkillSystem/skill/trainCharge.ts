@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
@@ -14,7 +14,18 @@ import {
 } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 灵车漂移技能编号 */
+const TRAIN_CHARGE_SKILL_ID = 1003;
+/** 技能资源分包 */
+const TRAIN_CHARGE_BUNDLE = 'skill';
+/** 列车表现资源路径 */
+const TRAIN_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/trainCharge/prefab/trainChargeBullet';
+/** 列车登退场烟雾资源路径 */
+const TRAIN_FALL_EFFECT_PREFAB_PATH = 'heroSkill/weapon/trainCharge/prefab/trainChargeFall';
+/** 列车表现基准直径 */
+const TRAIN_PROJECTILE_BASE_PIXEL_DIAMETER = 50;
 
 /** 列车随机出生角度的整圆弧度 */
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
@@ -28,53 +39,14 @@ const TRAIN_FADE_DURATION_SECONDS = 0.33;
 /** 列车冲刺脚本投射物几何执行器 */
 @ccclass('TrainCharge')
 export class TrainCharge extends BaseWeaponSkillConfig {
-    /** 列车表现预制体 */
-    @property({
-        type: Prefab,
-        displayName: '列车表现预制体',
-        tooltip: '拖入列车冲刺实际使用的表现预制体',
-    })
-    public configTrainEffectPrefab: Prefab | null = null;
-
-    /** 登退场烟雾预制体 */
-    @property({
-        type: Prefab,
-        displayName: '登退场烟雾预制体',
-        tooltip: '拖入列车闪现实际使用的表现预制体',
-    })
-    public configFallEffectPrefab: Prefab | null = null;
-
     /** 碰撞长度 */
-    @property({
-        type: CCFloat,
-        displayName: '碰撞长度',
-        tooltip: '列车冲锋矩形判定长度',
-    })
     public configHitLength: number = 700;
 
     /** 碰撞宽度 */
-    @property({
-        type: CCFloat,
-        displayName: '碰撞宽度',
-        tooltip: '列车冲锋矩形判定宽度',
-    })
     public configHitWidth: number = 200;
 
     /** 圆周采样半径 */
-    @property({
-        type: CCFloat,
-        displayName: '出生半径',
-        tooltip: '围绕目标随机采样列车出现位置的半径',
-    })
     public configSpawnRadius: number = 300;
-
-    /** 列车飞行速度 */
-    @property({
-        type: CCFloat,
-        displayName: '列车飞行速度',
-        tooltip: '列车冲锋弹丸飞行速度',
-    })
-    public configFlySpeed: number = 500;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -117,6 +89,8 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         this.configCooldownByLevel = [9, 8, 7, 6, 5];
         this.configDamageByLevel = [150, 325, 500, 675, 850];
         this.configSearchRange = 500;
+        this.configEnableProjectileEffectScale = true;
+        this.configProjectileBasePixelDiameter = TRAIN_PROJECTILE_BASE_PIXEL_DIAMETER;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -132,6 +106,27 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         };
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== TRAIN_CHARGE_SKILL_ID) {
+            throw new Error(`[TrainCharge] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '对目标，召唤灵车穿过，对沿途敌人造成伤害。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 108, 103];
+        this.configCooldownByLevel = [7, 6, 5, 4, 3];
+        this.configDamageByLevel = [150, 325, 500, 675, 850];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configProjectileBasePixelDiameter = TRAIN_PROJECTILE_BASE_PIXEL_DIAMETER;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 0.6;
+        this.configSearchRange = 500;
+        this.configHitLength = 700;
+        this.configHitWidth = 120;
+        this.configSpawnRadius = 300;
+    }
+
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -139,7 +134,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 技能来源注册后预热对象池并启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         if (!this.isSelfManagedAutoSkill()) {
             return;
         }
@@ -173,8 +168,6 @@ export class TrainCharge extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            trainEffectPrefab: this.configTrainEffectPrefab,
-            fallEffectPrefab: this.configFallEffectPrefab,
             searchRange: this.configSearchRange,
             hitLength: this.configHitLength,
             hitWidth: this.configHitWidth,
@@ -184,7 +177,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 执行一次列车冲刺 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
@@ -467,11 +460,14 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 构建弹丸飞行速度 */
     private buildProjectileFlySpeed(projectileResult: BattleSkillScriptProjectileResult) {
-        return this.buildProjectileFlySpeedByDuration(
-            projectileResult.spawnWorldPosition,
-            projectileResult.landingWorldPosition,
-            this.configFlySpeed,
-        );
+        if (this.configProjectileFlyDuration <= 0) {
+            throw new Error(`[TrainCharge] 列车飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
+        }
+        const distance = Vec3.distance(projectileResult.spawnWorldPosition, projectileResult.landingWorldPosition);
+        if (distance <= 0) {
+            throw new Error(`[TrainCharge] 列车出生点与目标点距离必须大于0: distance=${distance}`);
+        }
+        return distance / this.configProjectileFlyDuration;
     }
 
     /** 构建伤害效果列表 */
@@ -565,40 +561,36 @@ export class TrainCharge extends BaseWeaponSkillConfig {
     }
 
     /** 确保弹丸对象池已注册 */
-    private ensureProjectilePoolRegistered(skillId: number) {
+    private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            this.ensureFallEffectPoolRegistered(skillId);
+            await this.ensureFallEffectPoolRegistered(skillId);
             return;
         }
-        if (this.configTrainEffectPrefab === null) {
-            throw new Error(`[TrainCharge] 列车表现预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             projectilePoolKey,
-            this.configTrainEffectPrefab,
+            TRAIN_PROJECTILE_PREFAB_PATH,
             TRAIN_PROJECTILE_WARM_COUNT,
             100,
+            TRAIN_CHARGE_BUNDLE,
             'PiercingBullet',
         );
         this._registeredProjectilePoolKeySet.add(projectilePoolKey);
-        this.ensureFallEffectPoolRegistered(skillId);
+        await this.ensureFallEffectPoolRegistered(skillId);
     }
 
     /** 确保登退场烟雾对象池已注册 */
-    private ensureFallEffectPoolRegistered(skillId: number) {
+    private async ensureFallEffectPoolRegistered(skillId: number) {
         const fallEffectPoolKey = this.buildFallEffectPoolKey(skillId);
         if (this._registeredFallEffectPoolKeySet.has(fallEffectPoolKey)) {
             return;
         }
-        if (this.configFallEffectPrefab === null) {
-            throw new Error(`[TrainCharge] 列车登退场烟雾预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             fallEffectPoolKey,
-            this.configFallEffectPrefab,
+            TRAIN_FALL_EFFECT_PREFAB_PATH,
             TRAIN_FALL_EFFECT_WARM_COUNT,
             100,
+            TRAIN_CHARGE_BUNDLE,
             'EffectPlayAnim',
         );
         this._registeredFallEffectPoolKeySet.add(fallEffectPoolKey);

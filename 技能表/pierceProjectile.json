@@ -1,0 +1,23 @@
+﻿{
+  "101": {
+    "name": "贯穿攻击",
+    "damage": [100],
+    "cooldown": [7],
+    "attrId": [1001],
+    "entryIdList": [101],
+    "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/pierceProjectile/prefab/pierceProjectile",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_test",
+    "defaultCooldown": false,
+    "scriptName": "PierceProjectile",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlyDuration": 2,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "flyDistance": 1500,
+    "hitWidth": 100
+  }
+}

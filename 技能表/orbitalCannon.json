@@ -1,0 +1,38 @@
+﻿{
+  "1010": {
+    "name": "跟你爆了！",
+    "damage": [1000, 1200, 1400, 1600, 1800],
+    "cooldown": [70, 60, 52, 42, 33],
+    "attrId": [1],
+    "entryIdList": [101, 108, 106, 110],
+    "desc": "在自身周围随机区域引发1次爆炸，对爆炸范围敌人造成高额伤害。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/orbitalCannon/prefab/orbitalCannon",
+    "scriptName": "OrbitalCannon",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 400,
+    "explosionCount": 1,
+    "explosionRadius": 400,
+    "experienceBonusDamageRatio": 0.1,
+    "isAdvancedWeapon": false,
+    "advancedExperienceDropMultiplier": 1.5
+  },
+  "10010": {
+    "name": "超级大爆",
+    "damage": [2000],
+    "cooldown": [25],
+    "attrId": [1],
+    "entryIdList": [101, 108, 106, 110],
+    "desc": "轰炸秒杀全图普通怪物，其经验掉落提升至1.5倍。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/orbitalCannon/prefab/orbitalCannon_adv",
+    "scriptName": "OrbitalCannon",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 400,
+    "explosionCount": 1,
+    "explosionRadius": 400,
+    "experienceBonusDamageRatio": 0.1,
+    "isAdvancedWeapon": true,
+    "advancedExperienceDropMultiplier": 1.5
+  }
+}

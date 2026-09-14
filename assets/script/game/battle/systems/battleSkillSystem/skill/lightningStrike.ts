@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, CCInteger, instantiate, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
@@ -8,7 +8,16 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 进化落雷技能编号 */
+const LIGHTNING_STRIKE_SKILL_ID = 10002;
+
+/** 技能资源分包 */
+const LIGHTNING_STRIKE_BUNDLE = 'skill';
+
+/** 落雷表现资源路径 */
+const LIGHTNING_STRIKE_EFFECT_PREFAB_PATH = 'heroSkill/weapon/chainLightning/prefab/frame_3';
 
 /** 单轮落雷的目标分配状态 */
 interface LightningStrikeCycleRuntime {
@@ -19,45 +28,20 @@ interface LightningStrikeCycleRuntime {
 /** 雷霆之力进化技能脚本执行器 */
 @ccclass('LightningStrike')
 export class LightningStrike extends BaseWeaponSkillConfig {
-    /** 落雷表现预制体 */
-    @property({
-        type: Prefab,
-        displayName: '落雷特效',
-        tooltip: '拖入从天而降的落雷特效预制体；未配置时仅结算伤害',
-    })
-    public configLightningEffectPrefab: Prefab | null = null;
+    /** 落雷表现预制体缓存 */
+    private _lightningEffectPrefab: Prefab = null;
 
     /** 落雷伤害延迟秒数 */
-    @property({
-        type: CCFloat,
-        displayName: '落雷延迟',
-        tooltip: '锁定目标位置后，经过多少秒结算落雷伤害',
-    })
     public configDamageDelay: number = 0.3;
 
     /** 单道落雷附加随机延迟秒数 */
-    @property({
-        type: CCFloat,
-        displayName: '单道随机延迟',
-        tooltip: '每道落雷会在基础延迟后额外随机等待0到该秒数，避免多道落雷同步结算',
-    })
-    public configRandomDelay: number = 0.2;
+    public configRandomDelay: number = 1;
 
     /** 每轮基础落雷数量 */
-    @property({
-        type: CCInteger,
-        displayName: '基础落雷数量',
-        tooltip: '每轮施法的基础落雷数量，最终数量会受技能数量属性影响',
-    })
-    public configBaseStrikeCount: number = 3;
+    public configBaseStrikeCount: number = 9;
 
     /** 单道落雷伤害半径 */
-    @property({
-        type: CCFloat,
-        displayName: '落雷伤害半径',
-        tooltip: '单道落雷的基础圆形伤害半径，最终半径会受技能范围属性影响',
-    })
-    public configAoeRadius: number = 100;
+    public configAoeRadius: number = 50;
 
     /** 施法结果缓存 */
     private _autoCastResult: BattleSkillCastResult;
@@ -84,7 +68,10 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         this.configAffectedEntryIdList = [101, 109, 108, 103];
         this.configCooldownByLevel = [5.5, 4, 4, 2.5, 2.5];
         this.configDamageByLevel = [100, 190, 280, 370, 460];
-        this.configSearchRange = 600;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 100;
+        this.configProjectileBasePixelDiameter = 0;
+        this.configSearchRange = 500;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -94,6 +81,21 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         };
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== LIGHTNING_STRIKE_SKILL_ID) {
+            throw new Error(`[LightningStrike] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '对玩家周围敌人落下雷霆，造成范围伤害。';
+        this.configCooldownByLevel = [2.5];
+        this.configDamageByLevel = [460];
+        this.configSearchRange = 500;
+        this.configDamageDelay = 0.3;
+        this.configRandomDelay = 1;
+        this.configBaseStrikeCount = 9;
+        this.configAoeRadius = 50;
+    }
+
     /** 当前技能由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -101,6 +103,11 @@ export class LightningStrike extends BaseWeaponSkillConfig {
 
     /** 注册后启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        this._lightningEffectPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            LIGHTNING_STRIKE_EFFECT_PREFAB_PATH,
+            Prefab,
+            LIGHTNING_STRIKE_BUNDLE,
+        );
         if (this._isAutoCasting) {
             return;
         }
@@ -130,7 +137,6 @@ export class LightningStrike extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'allEnemyInRangeByDistance',
             triggerKey: 'activeCast',
-            lightningEffectPrefab: this.configLightningEffectPrefab,
             searchRange: this.configSearchRange,
             baseStrikeCount: this.configBaseStrikeCount,
             aoeRadius: this.configAoeRadius,
@@ -190,10 +196,7 @@ export class LightningStrike extends BaseWeaponSkillConfig {
 
     /** 在落点播放已配置的落雷表现 */
     private playLightningEffect(impactWorldPosition: Vec3, aoeRadius: number) {
-        if (this.configLightningEffectPrefab === null) {
-            return;
-        }
-        const effectNode = instantiate(this.configLightningEffectPrefab);
+        const effectNode = instantiate(this._lightningEffectPrefab);
         effectNode.parent = app.combatData.worldRoot.effectRoot;
         effectNode.setWorldPosition(impactWorldPosition);
         effectNode.active = true;

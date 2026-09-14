@@ -1,0 +1,17 @@
+﻿{
+  "106": {
+    "name": "双生火焰",
+    "desc": "任意武器触发时，有30%概率额外发射一枚飞弹。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/extraAmmo/prefab/extraAmmo",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_6",
+    "defaultCooldown": false,
+    "scriptName": "ExtraAmmo",
+    "effectiveDamageRangeScaleBase": 1,
+    "enableProjectileEffectScale": false,
+    "explosionEffectBasePixelDiameter": 150,
+    "projectileBasePixelDiameter": 75,
+    "searchRange": 0
+  }
+}

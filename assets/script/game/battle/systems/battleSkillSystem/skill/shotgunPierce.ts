@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -8,60 +8,45 @@ import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './base
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 import { ExtraAmmo } from './extraAmmo';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+/** 炎炎焰技能编号 */
+const SHOTGUN_PIERCE_SKILL_ID = 1011;
+/** 技能资源分包 */
+const SHOTGUN_PIERCE_BUNDLE = 'skill';
+/** 穿透弹资源路径 */
+const SHOTGUN_PIERCE_PROJECTILE_PATH = 'heroSkill/weapon/shotgunPierce/prefab/shotgunPierceBullet';
+/** 命中特效资源路径 */
+const SHOTGUN_PIERCE_HIT_EFFECT_PATH = 'heroSkill/weapon/shotgunPierce/prefab/shotgunPierceBoom';
+/** 弹丸对象池预热数量 */
+const SHOTGUN_PIERCE_PROJECTILE_WARM_COUNT = 12;
+/** 命中特效对象池预热数量 */
+const SHOTGUN_PIERCE_HIT_EFFECT_WARM_COUNT = 12;
 const DEGREE_TO_RADIAN = Math.PI / 180;
 const RADIAN_TO_DEGREE = 180 / Math.PI;
 
 /** 霰弹穿透技能执行器 */
 @ccclass('ShotgunPierce')
 export class ShotgunPierce extends BaseWeaponSkillConfig {
-    /** 穿透弹预制体 */
-    @property({ type: Prefab, displayName: '穿透弹预制体' })
-    public configProjectilePrefab: Prefab | null = null;
-
-    /** 命中特效预制体 */
-    @property({ type: Prefab, displayName: '命中特效预制体' })
-    public configHitEffectPrefab: Prefab | null = null;
-
     /** 每级基础总弹道数 */
-    @property({ type: [CCInteger], displayName: '每级基础总弹道数' })
     public configProjectileCountByLevel: number[] = [3, 4, 5, 6, 7];
 
     /** 单波最大弹道数 */
-    @property({ type: CCInteger, displayName: '单波最大弹道数' })
     public configProjectileCountPerWave: number = 3;
 
     /** 相邻弹道偏转角度 */
-    @property({ type: CCFloat, displayName: '相邻弹道偏转角度' })
     public configProjectileAngle: number = 15;
 
     /** 弹丸圆周出生半径 */
-    @property({ type: CCFloat, displayName: '弹丸出生半径' })
     public configProjectileSpawnRadius: number = 60;
 
     /** 相邻波次等待时间 */
-    @property({ type: CCFloat, displayName: '波次间隔' })
     public configWaveInterval: number = 0.1;
 
-    /** 弹丸飞行速度 */
-    @property({ type: CCFloat, displayName: '弹丸飞行速度' })
-    public configProjectileFlySpeed: number = 750;
-
     /** 弹丸飞行距离 */
-    @property({ type: CCFloat, displayName: '弹丸飞行距离' })
     public configProjectileFlyDistance: number = 1500;
 
     /** 弹丸命中半径 */
-    @property({ type: CCFloat, displayName: '弹丸命中半径' })
     public configProjectileHitRadius: number = 20;
-
-    /** 弹丸对象池预热数量 */
-    @property({ type: CCInteger, displayName: '弹丸预热数量' })
-    public configProjectileWarmCount: number = 12;
-
-    /** 命中特效对象池预热数量 */
-    @property({ type: CCInteger, displayName: '命中特效预热数量' })
-    public configHitEffectWarmCount: number = 12;
 
     /** 已注册弹丸对象池键 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -102,6 +87,30 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         this.configDamageByLevel = [60, 80, 100, 120, 140];
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== SHOTGUN_PIERCE_SKILL_ID) {
+            throw new Error(`[ShotgunPierce] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。';
+        this.configAffectedAttrIdList = [1, 1010];
+        this.configAffectedEntryIdList = [101, 103, 108, 109];
+        this.configCooldownByLevel = [2.5];
+        this.configDamageByLevel = [60, 80, 100, 120, 140];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = false;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 2;
+        this.configSearchRange = 700;
+        this.configProjectileCountByLevel = [1, 1, 1, 1, 1];
+        this.configProjectileCountPerWave = 3;
+        this.configProjectileAngle = 30;
+        this.configProjectileSpawnRadius = 60;
+        this.configWaveInterval = 0.3;
+        this.configProjectileFlyDistance = 1000;
+        this.configProjectileHitRadius = 25;
+    }
+
     /** 当前技能由脚本自身管理自动释放 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -109,7 +118,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
 
     /** 技能来源注册后启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         if (this._isAutoCasting) {
             return;
         }
@@ -138,8 +147,6 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            projectilePrefab: this.configProjectilePrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             projectileCountByLevel: this.configProjectileCountByLevel.slice(),
             projectileCountPerWave: this.configProjectileCountPerWave,
             projectileAngle: this.configProjectileAngle,
@@ -188,7 +195,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
 
     /** 执行一次完整霰弹穿透发射 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
             throw new Error(`[ShotgunPierce] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
@@ -259,7 +266,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         const finalHitRadius = attributeStats.buildSkillRangeValue(this.buildProjectileHitRadius(this.configProjectileHitRadius), this.buildAttributeSkillPreview());
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.damageRange = 0;
@@ -376,23 +383,30 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
     }
 
     /** 确保对象池注册完成 */
-    private ensureProjectilePoolRegistered(skillId: number) {
+    private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[ShotgunPierce] 弹丸预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(projectilePoolKey, this.configProjectilePrefab, this.buildWarmCount(this.configProjectileWarmCount, '弹丸'), 100, 'PiercingBullet');
+            await app.objectPoolManager.registerConfigByPath(
+                projectilePoolKey,
+                SHOTGUN_PIERCE_PROJECTILE_PATH,
+                SHOTGUN_PIERCE_PROJECTILE_WARM_COUNT,
+                100,
+                SHOTGUN_PIERCE_BUNDLE,
+                'PiercingBullet',
+            );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
         }
         const hitEffectPoolKey = this.buildHitEffectPoolKey(skillId);
         if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
             return;
         }
-        if (this.configHitEffectPrefab === null) {
-            throw new Error(`[ShotgunPierce] 命中特效预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(hitEffectPoolKey, this.configHitEffectPrefab, this.buildWarmCount(this.configHitEffectWarmCount, '命中特效'), 100);
+        await app.objectPoolManager.registerConfigByPath(
+            hitEffectPoolKey,
+            SHOTGUN_PIERCE_HIT_EFFECT_PATH,
+            SHOTGUN_PIERCE_HIT_EFFECT_WARM_COUNT,
+            100,
+            SHOTGUN_PIERCE_BUNDLE,
+        );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }
 
@@ -438,12 +452,12 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         return waveInterval;
     }
 
-    /** 校验弹丸飞行速度 */
-    private buildProjectileFlySpeed(projectileFlySpeed: number) {
-        if (projectileFlySpeed <= 0) {
-            throw new Error(`[ShotgunPierce] 弹丸飞行速度必须大于0: projectileFlySpeed=${projectileFlySpeed}`);
+    /** 按飞行距离和飞行时间计算弹丸速度 */
+    private buildProjectileFlySpeed() {
+        if (this.configProjectileFlyDuration <= 0) {
+            throw new Error(`[ShotgunPierce] 弹丸飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
         }
-        return projectileFlySpeed;
+        return this.configProjectileFlyDistance / this.configProjectileFlyDuration;
     }
 
     /** 校验弹丸飞行距离 */
@@ -460,15 +474,6 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
             throw new Error(`[ShotgunPierce] 弹丸命中半径必须大于0: projectileHitRadius=${projectileHitRadius}`);
         }
         return projectileHitRadius;
-    }
-
-    /** 校验对象池预热数量 */
-    private buildWarmCount(warmCount: number, fieldName: string) {
-        const safeWarmCount = warmCount | 0;
-        if (safeWarmCount <= 0) {
-            throw new Error(`[ShotgunPierce] ${fieldName}对象池预热数量必须大于0: warmCount=${warmCount}`);
-        }
-        return safeWarmCount;
     }
 
     /** 构建弹丸对象池键 */

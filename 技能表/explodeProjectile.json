@@ -1,0 +1,28 @@
+﻿{
+  "102": {
+    "name": "惊涛骇浪",
+    "damage": [1000],
+    "cooldown": [20],
+    "attrId": [1001, 1013],
+    "entryIdList": [101],
+    "desc": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成5000点伤害。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/hero/explodeProjectile/prefab/explodeProjectile",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_2",
+    "defaultCooldown": true,
+    "scriptName": "ExplodeProjectile",
+    "effectiveDamageRangeScaleBase": 1,
+    "enableProjectileEffectScale": true,
+    "explosionEffectBasePixelDiameter": 125,
+    "projectileBasePixelDiameter": 100,
+    "projectileFlyDuration": 1.2,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "indicatorCircleRadius": 250,
+    "flyDistance": 900,
+    "explosionRadius": 250,
+    "touchHitRadius": 100
+  }
+}

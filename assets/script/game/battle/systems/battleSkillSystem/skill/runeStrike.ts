@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -7,99 +7,43 @@ import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
 import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 符箓技能编号 */
+const RUNE_STRIKE_SKILL_ID = 1006;
+/** 技能资源分包 */
+const RUNE_STRIKE_BUNDLE = 'skill';
+/** 符箓弹丸资源路径 */
+const RUNE_STRIKE_PROJECTILE_PATH = 'heroSkill/weapon/runeStrike/prefab/runeStrikeBullet';
+/** 符箓命中特效资源路径 */
+const RUNE_STRIKE_HIT_EFFECT_PATH = 'heroSkill/weapon/runeStrike/prefab/runeStrikeBoom';
+/** 弹丸对象池预热数量 */
+const RUNE_STRIKE_PROJECTILE_WARM_COUNT = 10;
+/** 命中特效对象池预热数量 */
+const RUNE_STRIKE_HIT_EFFECT_WARM_COUNT = 10;
 
 /** 符文打击技能脚本执行器 */
 @ccclass('RuneStrike')
 export class RuneStrike extends BaseWeaponSkillConfig {
-    /** 符文弹预制体 */
-    @property({
-        type: Prefab,
-        displayName: '符文弹预制体',
-        tooltip: '拖入符文打击实际使用的弹丸预制体',
-    })
-    public configProjectilePrefab: Prefab | null = null;
-
-    /** 命中特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '命中特效预制体',
-        tooltip: '拖入符文弹命中时使用的特效预制体',
-    })
-    public configHitEffectPrefab: Prefab | null = null;
-
     /** 单波弹丸数 */
-    @property({
-        type: CCInteger,
-        displayName: '单波弹丸数',
-        tooltip: '每一波内连续射出的弹丸数量',
-    })
     public configProjectileCount: number = 1;
 
     /** 每级波次数量 */
-    @property({
-        type: [CCInteger],
-        displayName: '发射波次',
-        tooltip: '每次技能总共发射多少波符文弹',
-    })
     public configWaveCountByLevel: number[] = [3, 4, 5, 6, 7];
 
     /** 单波内弹丸间隔 */
-    @property({
-        type: CCFloat,
-        displayName: '单波间隔',
-        tooltip: '同一波内连续两发弹丸的间隔时间',
-    })
     public configProjectileInterval: number = 0.05;
 
     /** 波次间隔 */
-    @property({
-        type: CCFloat,
-        displayName: '波次间隔',
-        tooltip: '相邻两波符文弹之间的等待时间',
-    })
     public configWaveInterval: number = 0.1;
 
-    /** 弹丸飞行速度 */
-    @property({
-        type: CCFloat,
-        displayName: '弹丸飞行速度',
-        tooltip: '符文弹飞行速度',
-    })
-    public configProjectileFlySpeed: number = 750;
-
     /** 弹丸飞行距离 */
-    @property({
-        type: CCFloat,
-        displayName: '弹丸飞行距离',
-        tooltip: '符文弹最远飞行距离',
-    })
     public configProjectileFlyDistance: number = 1500;
 
     /** 弹丸命中半径 */
-    @property({
-        type: CCFloat,
-        displayName: '弹丸命中半径',
-        tooltip: '符文弹飞行碰撞半径',
-    })
     public configProjectileHitRadius: number = 20;
 
     /** 弹丸对象池预热数量 */
-    @property({
-        type: CCInteger,
-        displayName: '弹丸预热数量',
-        tooltip: '技能注册成功时预热的弹丸数量',
-    })
-    public configProjectileWarmCount: number = 8;
-
-    /** 命中特效对象池预热数量 */
-    @property({
-        type: CCInteger,
-        displayName: '命中特效预热数量',
-        tooltip: '技能注册成功时预热的命中特效数量',
-    })
-    public configHitEffectWarmCount: number = 8;
-
     /** 已注册弹丸对象池键集合 */
     private _registeredBulletKeySet: Set<string> = new Set<string>();
 
@@ -131,6 +75,28 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         this.configSearchRange = 400;
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== RUNE_STRIKE_SKILL_ID) {
+            throw new Error(`[RuneStrike] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '对最近敌人，连续发射符箓飞弹。命中时造成伤害。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 103, 108, 109];
+        this.configCooldownByLevel = [2.5];
+        this.configDamageByLevel = [60, 80, 100, 120, 140];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 2;
+        this.configSearchRange = 600;
+        this.configProjectileCount = 1;
+        this.configWaveCountByLevel = [3, 4, 5, 6, 7];
+        this.configProjectileInterval = 0.05;
+        this.configWaveInterval = 0.1;
+        this.configProjectileFlyDistance = 1500;
+        this.configProjectileHitRadius = 20;
+    }
+
     /** 当前技能是否由脚本自身管理自动释放循环 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -138,7 +104,7 @@ export class RuneStrike extends BaseWeaponSkillConfig {
 
     /** 技能来源注册后启动自动释放循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureSkillBulletPoolRegistered(skillSource.skillId);
+        await this.ensureSkillBulletPoolRegistered(skillSource.skillId);
         if (!this.isSelfManagedAutoSkill()) {
             return;
         }
@@ -171,14 +137,11 @@ export class RuneStrike extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            projectilePrefab: this.configProjectilePrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             searchRange: this.configSearchRange,
             projectileCount: this.configProjectileCount,
             waveCountByLevel: this.configWaveCountByLevel.slice(),
             projectileInterval: this.configProjectileInterval,
             waveInterval: this.configWaveInterval,
-            projectileFlySpeed: this.configProjectileFlySpeed,
             projectileFlyDistance: this.configProjectileFlyDistance,
             projectileHitRadius: this.configProjectileHitRadius,
         };
@@ -221,10 +184,6 @@ export class RuneStrike extends BaseWeaponSkillConfig {
 
     /** 执行一次完整释放周期 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
-        if (this.configProjectilePrefab === null) {
-            throw new Error(`[RuneStrike] 技能缺少弹丸预制体: skillId=${skillSource.skillId}`);
-        }
-
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
             throw new Error(`[RuneStrike] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
@@ -364,7 +323,7 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         );
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
         bulletScript.damageRange = 0;
@@ -419,11 +378,15 @@ export class RuneStrike extends BaseWeaponSkillConfig {
     }
 
     /** 构建弹丸飞行速度 */
-    private buildProjectileFlySpeed(projectileFlySpeed: number) {
-        if (projectileFlySpeed <= 0) {
-            throw new Error(`[RuneStrike] 弹丸飞行速度必须大于0: projectileFlySpeed=${projectileFlySpeed}`);
+    private buildProjectileFlySpeed() {
+        if (this.configProjectileFlyDuration <= 0) {
+            throw new Error(`[RuneStrike] 弹丸飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
         }
-        return projectileFlySpeed;
+        const distance = Vec3.distance(this._casterWorldPosition, this._lockedImpactWorldPosition);
+        if (distance <= 0) {
+            throw new Error(`[RuneStrike] 弹丸飞行距离必须大于0: distance=${distance}`);
+        }
+        return distance / this.configProjectileFlyDuration;
     }
 
     /** 构建弹丸飞行距离 */
@@ -580,17 +543,15 @@ export class RuneStrike extends BaseWeaponSkillConfig {
     }
 
     /** 确保技能弹丸与命中特效对象池已注册 */
-    private ensureSkillBulletPoolRegistered(skillId: number) {
+    private async ensureSkillBulletPoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredBulletKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[RuneStrike] 弹丸预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(
+            await app.objectPoolManager.registerConfigByPath(
                 projectilePoolKey,
-                this.configProjectilePrefab,
-                this.buildProjectileWarmCount(this.configProjectileWarmCount),
+                RUNE_STRIKE_PROJECTILE_PATH,
+                RUNE_STRIKE_PROJECTILE_WARM_COUNT,
                 100,
+                RUNE_STRIKE_BUNDLE,
                 'PrimaryBullet',
             );
             this._registeredBulletKeySet.add(projectilePoolKey);
@@ -601,15 +562,12 @@ export class RuneStrike extends BaseWeaponSkillConfig {
             return;
         }
 
-        if (this.configHitEffectPrefab === null) {
-            throw new Error(`[RuneStrike] 命中特效预制体未配置: skillId=${skillId}`);
-        }
-
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             hitEffectKey,
-            this.configHitEffectPrefab,
-            this.buildHitEffectWarmCount(this.configHitEffectWarmCount),
+            RUNE_STRIKE_HIT_EFFECT_PATH,
+            RUNE_STRIKE_HIT_EFFECT_WARM_COUNT,
             100,
+            RUNE_STRIKE_BUNDLE,
         );
         this._registeredHitEffectKeySet.add(hitEffectKey);
     }

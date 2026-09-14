@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -173,7 +173,7 @@ export class BattleSkillSystem extends BaseWindow {
         }
 
         const skillDefinition = app.prefabSkillRuntimeData.getSkillDefinition(skillId);
-        const configNode = instantiate(skillDefinition.prefab);
+        const configNode = app.prefabSkillRuntimeData.createSkillConfigNode(skillId);
         const skillConfig = this.findSkillConfig(configNode, skillId);
         skillConfig.applyRuntimeConfigPreview(skillDefinition.preview);
         this.node.addChild(configNode);

@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
@@ -10,7 +10,22 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 普通回旋镖技能编号 */
+const BOOMERANG_SKILL_ID = 1009;
+
+/** 进化回旋镖技能编号 */
+const ADVANCED_BOOMERANG_SKILL_ID = 10009;
+
+/** 技能资源分包 */
+const BOOMERANG_BUNDLE = 'skill';
+
+/** 回旋镖弹丸资源路径 */
+const BOOMERANG_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/boomerang/prefab/boomerangBullet';
+
+/** 进化散射弹资源路径 */
+const BOOMERANG_SCATTER_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/boomerang/prefab/boomerangBulletAdv';
 
 /** 移动速度词条编号 */
 const BOOMERANG_MOVE_SPEED_ENTRY_ID = 105;
@@ -35,113 +50,30 @@ interface BoomerangCycleRuntime {
 @ccclass('Boomerang')
 export class Boomerang extends BaseWeaponSkillConfig {
     /** 是否启用进化散射效果 */
-    @property({
-        displayName: '进化武器',
-        tooltip: '启用后，回旋镖首次命中敌人时在目标中心均匀散射常规子弹',
-    })
     public configIsAdvancedWeapon: boolean = false;
 
-    /** 回旋镖弹丸预制体 */
-    @property({
-        type: Prefab,
-        displayName: '回旋镖弹丸预制体',
-        tooltip: '拖入回旋镖技能实际使用的弹丸预制体',
-    })
-    public configProjectilePrefab: Prefab | null = null;
-
-    /** 进化散射常规弹预制体 */
-    @property({
-        type: Prefab,
-        displayName: '进化散射子弹预制体',
-        tooltip: '拖入挂载 PrimaryBullet 的常规弹表现预制体',
-        visible() {
-            return this.configIsAdvancedWeapon;
-        },
-    })
-    public configScatterProjectilePrefab: Prefab | null = null;
-
-    /** 进化散射常规弹飞行速度 */
-    @property({
-        type: CCFloat,
-        displayName: '进化散射子弹速度',
-        tooltip: '进化散射常规弹的飞行速度',
-        visible() {
-            return this.configIsAdvancedWeapon;
-        },
-    })
-    public configScatterProjectileFlySpeed: number = 1200;
+    /** 进化散射常规弹飞行时长 */
+    public configScatterProjectileFlyDuration: number = 1.2;
 
     /** 进化散射常规弹最大飞行距离 */
-    @property({
-        type: CCFloat,
-        displayName: '进化散射子弹最大距离',
-        tooltip: '进化散射常规弹的基础最大飞行距离，会受技能范围属性影响',
-        visible() {
-            return this.configIsAdvancedWeapon;
-        },
-    })
     public configScatterProjectileFlyDistance: number = 600;
 
     /** 进化散射常规弹命中判定半径 */
-    @property({
-        type: CCFloat,
-        displayName: '进化散射子弹命中半径',
-        tooltip: '进化散射常规弹的命中判定半径，也用于同步显示体积',
-        visible() {
-            return this.configIsAdvancedWeapon;
-        },
-    })
     public configScatterProjectileHitRadius: number = 50;
 
     /** 进化散射常规弹自定义伤害 */
-    @property({
-        type: CCFloat,
-        displayName: '进化散射子弹自定义伤害',
-        tooltip: '0 表示沿用回旋镖最终伤害，大于 0 时散射子弹使用该伤害',
-        visible() {
-            return this.configIsAdvancedWeapon;
-        },
-    })
     public configScatterProjectileDamage: number = 0;
 
     /** 每级回旋镖数量 */
-    @property({
-        type: [CCInteger],
-        displayName: '回旋镖数量',
-        tooltip: '按技能等级配置的单轮总发射数量',
-    })
     public configProjectileCountByLevel: number[] = [1, 2, 3, 4, 5];
 
-    /** 回旋镖飞行速度 */
-    @property({
-        type: CCFloat,
-        displayName: '回旋镖飞行速度',
-        tooltip: '去程与回程统一使用的飞行速度',
-    })
-    public configProjectileFlySpeed: number = 720;
-
     /** 回旋镖命中半径 */
-    @property({
-        type: CCFloat,
-        displayName: '回旋镖命中半径',
-        tooltip: '沿途扫描宽度的一半',
-    })
     public configProjectileHitRadius: number = 50;
 
     /** 移动速度转伤比例 */
-    @property({
-        type: CCFloat,
-        displayName: '移速转伤比例',
-        tooltip: '按最终移动速度乘以该比例，转化为额外伤害；0.3 表示取 30%',
-    })
     public configMoveSpeedToDamageRatio: number = 0.3;
 
     /** 回旋镖弹丸对象池预热数量 */
-    @property({
-        type: CCInteger,
-        displayName: '弹丸预热数量',
-        tooltip: '技能注册成功时预热的回旋镖弹丸数量',
-    })
     public configProjectileWarmCount: number = 8;
 
     /** 已注册弹丸对象池键集合 */
@@ -185,7 +117,34 @@ export class Boomerang extends BaseWeaponSkillConfig {
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 150;
         this.configProjectileBasePixelDiameter = 80;
-        this.configSearchRange = 400;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 0.6;
+        this.configSearchRange = 600;
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId === BOOMERANG_SKILL_ID) {
+            this.configDesc = '发射血滴子，命中去程与回程沿途敌人各一次。';
+            this.configCooldownByLevel = [6, 5, 5, 4, 4];
+            this.configDamageByLevel = [40, 50, 60, 70, 80];
+            this.configIsAdvancedWeapon = false;
+            this.configScatterProjectileFlyDistance = 600;
+            this.configScatterProjectileHitRadius = 50;
+            this.configProjectileCountByLevel = [1, 2, 3, 4, 5];
+            return;
+        }
+        if (skillId === ADVANCED_BOOMERANG_SKILL_ID) {
+            this.configDesc = '血滴子对首个命中的敌人造成弹丸散射效果。';
+            this.configCooldownByLevel = [4];
+            this.configDamageByLevel = [80];
+            this.configIsAdvancedWeapon = true;
+            this.configScatterProjectileFlyDistance = 1200;
+            this.configScatterProjectileHitRadius = 35;
+            this.configProjectileCountByLevel = [5];
+            return;
+        }
+        throw new Error(`[Boomerang] 不支持的技能编号: skillId=${skillId}`);
     }
 
     /** 当前技能是否由脚本自管自动释放循环 */
@@ -195,7 +154,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
     /** 技能来源注册后启动自动释放循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureSkillPoolRegistered(skillSource.skillId);
+        await this.ensureSkillPoolRegistered(skillSource.skillId);
         if (!this.isSelfManagedAutoSkill()) {
             return;
         }
@@ -230,11 +189,10 @@ export class Boomerang extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            projectilePrefab: this.configProjectilePrefab,
             searchRange: this.configSearchRange,
             projectileCount: this.configProjectileCountByLevel.slice(),
             projectileCountByLevel: this.configProjectileCountByLevel.slice(),
-            projectileFlySpeed: this.configProjectileFlySpeed,
+            projectileFlyDuration: this.configProjectileFlyDuration,
             projectileHitRadius: this.configProjectileHitRadius,
         };
     }
@@ -278,10 +236,6 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
     /** 执行单轮回旋镖发射调度 */
     private async castSingleCycle(skillSource: BattleSkillSourceRuntime) {
-        if (this.configProjectilePrefab === null) {
-            throw new Error(`[Boomerang] 技能缺少弹丸预制体: skillId=${skillSource.skillId}`);
-        }
-
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null || casterRuntime === undefined) {
             throw new Error(`[Boomerang] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
@@ -456,7 +410,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
             this.configScatterProjectileHitRadius,
         );
         bulletScript.poolKey = projectilePoolKey;
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(this.configProjectileFlySpeed);
+        bulletScript.flySpeed = this.buildFlySpeedByDuration(finalFlyDistance, this.configProjectileFlyDuration, '回旋镖');
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
@@ -551,7 +505,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
         const bulletScript = this.getScatterBulletScript(bulletNode);
         bulletScript.poolKey = scatterProjectilePoolKey;
-        bulletScript.flySpeed = this.buildScatterProjectileFlySpeed(this.configScatterProjectileFlySpeed);
+        bulletScript.flySpeed = this.buildFlySpeedByDuration(flyDistance, this.configScatterProjectileFlyDuration, '进化散射子弹');
         bulletScript.flyDistance = flyDistance;
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = 0;
@@ -658,20 +612,12 @@ export class Boomerang extends BaseWeaponSkillConfig {
         return attributeStats.buildSkillCountValue(this.buildAttributeSkillPreview(), safeProjectileCount);
     }
 
-    /** 构建回旋镖飞行速度 */
-    private buildProjectileFlySpeed(projectileFlySpeed: number) {
-        if (projectileFlySpeed <= 0) {
-            throw new Error(`[Boomerang] 回旋镖飞行速度必须大于0: projectileFlySpeed=${projectileFlySpeed}`);
+    /** 按最终飞行距离和配置时长计算速度 */
+    private buildFlySpeedByDuration(flyDistance: number, flyDuration: number, projectileName: string) {
+        if (flyDuration <= 0) {
+            throw new Error(`[Boomerang] ${projectileName}飞行时长必须大于0: flyDuration=${flyDuration}`);
         }
-        return projectileFlySpeed;
-    }
-
-    /** 构建进化散射常规弹飞行速度 */
-    private buildScatterProjectileFlySpeed(projectileFlySpeed: number) {
-        if (projectileFlySpeed <= 0) {
-            throw new Error(`[Boomerang] 进化散射子弹飞行速度必须大于0: projectileFlySpeed=${projectileFlySpeed}`);
-        }
-        return projectileFlySpeed;
+        return flyDistance / flyDuration;
     }
 
     /** 构建进化散射常规弹最大飞行距离 */
@@ -892,17 +838,15 @@ export class Boomerang extends BaseWeaponSkillConfig {
     }
 
     /** 确保技能对象池已注册 */
-    private ensureSkillPoolRegistered(skillId: number) {
+    private async ensureSkillPoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[Boomerang] 弹丸预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(
+            await app.objectPoolManager.registerConfigByPath(
                 projectilePoolKey,
-                this.configProjectilePrefab,
+                BOOMERANG_PROJECTILE_PREFAB_PATH,
                 this.buildProjectileWarmCount(this.configProjectileWarmCount),
                 100,
+                BOOMERANG_BUNDLE,
                 'BoomerangBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -916,14 +860,12 @@ export class Boomerang extends BaseWeaponSkillConfig {
         if (this._registeredScatterProjectilePoolKeySet.has(scatterProjectilePoolKey)) {
             return;
         }
-        if (this.configScatterProjectilePrefab === null) {
-            throw new Error(`[Boomerang] 进化散射子弹预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             scatterProjectilePoolKey,
-            this.configScatterProjectilePrefab,
+            BOOMERANG_SCATTER_PROJECTILE_PREFAB_PATH,
             SCATTER_PROJECTILE_WARM_COUNT,
             100,
+            BOOMERANG_BUNDLE,
             'PrimaryBullet',
         );
         this._registeredScatterProjectilePoolKeySet.add(scatterProjectilePoolKey);

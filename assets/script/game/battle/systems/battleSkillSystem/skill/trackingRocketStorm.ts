@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
@@ -7,7 +7,18 @@ import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
 import { BattleSkillPrefabConfigPreview, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 追踪火箭风暴技能编号 */
+const TRACKING_ROCKET_STORM_SKILL_ID = 10001;
+/** 技能资源分包 */
+const TRACKING_ROCKET_STORM_BUNDLE = 'skill';
+/** 跟随无人机资源路径 */
+const TRACKING_DRONE_PREFAB_PATH = 'heroSkill/weapon/rocketStorm/prefab/followerDrone';
+/** 追踪导弹资源路径 */
+const TRACKING_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/rocketStorm/prefab/rocketBullet_adv';
+/** 追踪导弹命中特效路径 */
+const TRACKING_HIT_EFFECT_PREFAB_PATH = 'heroSkill/weapon/rocketStorm/prefab/rocketBoom_adv';
 
 /** 整圆弧度 */
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
@@ -17,22 +28,12 @@ const TRACKING_DRONE_POOL_KEY = 'trackingRocketStormDrone';
 const FOLLOWER_DRONE_IN_ANIM = 'followerDroneIn';
 /** 无人机常驻飞行动画名 */
 const FOLLOWER_DRONE_FLY_ANIM = 'followerDroneFly';
-/** 单波追踪导弹数量 */
-const TRACKING_PROJECTILE_COUNT = 3;
-/** 波次发射间隔 */
-const TRACKING_WAVE_INTERVAL = 0.25;
-/** 初始落点散布半径 */
-const TRACKING_SPAWN_RADIUS = 50;
 /** 导弹对象池预热数量 */
 const TRACKING_PROJECTILE_WARM_COUNT = 8;
 /** 命中特效对象池预热数量 */
 const TRACKING_HIT_EFFECT_WARM_COUNT = 8;
-/** 导弹基础飞行速度 */
-const TRACKING_PROJECTILE_FLY_SPEED = 1100;
 /** 导弹命中判定半径 */
 const TRACKING_PROJECTILE_HIT_RADIUS = 20;
-/** 导弹爆炸范围 */
-const TRACKING_PROJECTILE_EXPLOSION_RADIUS = 75;
 /** 无目标默认轰炸中心半径 */
 const TRACKING_NO_TARGET_CENTER_RADIUS = 250;
 /** 导弹初始朝向随机偏转角度 */
@@ -50,17 +51,23 @@ interface FollowerDroneRuntime {
 /** 追踪魔爆炮进化技能执行器 */
 @ccclass('TrackingRocketStorm')
 export class TrackingRocketStorm extends BaseWeaponSkillConfig {
-    /** 常驻无人机特效 */
-    @property({ type: Prefab, displayName: '常驻无人机特效', tooltip: '拖入追踪魔爆炮常驻跟随无人机预制体' })
-    public configDroneEffectPrefab: Prefab | null = null;
+    /** 单波导弹数量 */
+    public configProjectileCount: number = 3;
 
-    /** 追踪导弹预制体 */
-    @property({ type: Prefab, displayName: '追踪导弹预制体', tooltip: '拖入追踪魔爆炮使用的导弹预制体' })
-    public configProjectilePrefab: Prefab | null = null;
+    /** 每级波次数量，-1表示无限波次 */
+    public configWaveCountByLevel: number[] = [-1];
 
-    /** 导弹命中特效 */
-    @property({ type: Prefab, displayName: '命中特效', tooltip: '拖入追踪魔爆炮命中时播放的特效预制体' })
-    public configHitEffectPrefab: Prefab | null = null;
+    /** 波次间隔 */
+    public configWaveInterval: number = 0.25;
+
+    /** 落点散布半径 */
+    public configSpawnRadius: number = 50;
+
+    /** 导弹飞行速度 */
+    public configProjectileFlySpeed: number = 1100;
+
+    /** 导弹爆炸伤害半径 */
+    public configExplosionRadius: number = 75;
 
     /** 已注册导弹对象池键 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -105,6 +112,29 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         this.configSearchRange = 600;
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== TRACKING_ROCKET_STORM_SKILL_ID) {
+            throw new Error(`[TrackingRocketStorm] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '发射巨量咒力弹，自动锁定玩家范围内最近敌人。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 108, 103, 109];
+        this.configCooldownByLevel = [0];
+        this.configDamageByLevel = [10];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 100;
+        this.configProjectileBasePixelDiameter = 40;
+        this.configSearchRange = 600;
+        this.configProjectileFlySpeed = 1100;
+        this.configExplosionRadius = 75;
+        this.configProjectileCount = 3;
+        this.configWaveCountByLevel = [-1];
+        this.configWaveInterval = 0.25;
+        this.configSpawnRadius = 50;
+    }
+
     /** 当前技能由脚本管理无限波次 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -112,7 +142,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     /** 技能来源注册后启动无人机与无限波次 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         await this.createFollowerDrone(skillSource);
         if (this._isAutoCasting) {
             return;
@@ -144,12 +174,13 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'infiniteWave',
-            droneEffectPrefab: this.configDroneEffectPrefab,
-            projectilePrefab: this.configProjectilePrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             searchRange: this.configSearchRange,
-            projectileCount: TRACKING_PROJECTILE_COUNT,
-            waveInterval: TRACKING_WAVE_INTERVAL,
+            projectileFlySpeed: this.configProjectileFlySpeed,
+            explosionRadius: this.configExplosionRadius,
+            projectileCount: this.configProjectileCount,
+            waveCountByLevel: this.configWaveCountByLevel.slice(),
+            waveInterval: this.configWaveInterval,
+            spawnRadius: this.configSpawnRadius,
         };
     }
 
@@ -160,6 +191,11 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     /** 执行无限波次循环 */
     private async runInfiniteWaveLoop(skillSource: BattleSkillSourceRuntime, loopVersion: number) {
+        const waveCount = this.readLevelNumberConfigValue(this.configWaveCountByLevel, skillSource.skillLevel, 'waveCountByLevel');
+        if (waveCount !== -1) {
+            throw new Error(`[TrackingRocketStorm] 进化技能波次数必须为-1: waveCount=${waveCount}`);
+        }
+        const waveInterval = this.buildWaveInterval();
         while (this.isAutoCastLoopActive(skillSource, loopVersion)) {
             const hasGameStarted = await this.waitForGameRunning(() => this.isAutoCastLoopActive(skillSource, loopVersion));
             if (!hasGameStarted) {
@@ -171,7 +207,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
                 return;
             }
 
-            const hasWaveWaitCompleted = await this.waitForSeconds(TRACKING_WAVE_INTERVAL);
+            const hasWaveWaitCompleted = await this.waitForSeconds(waveInterval);
             if (!hasWaveWaitCompleted) {
                 return;
             }
@@ -180,7 +216,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     /** 发射一波导弹 */
     private async castSingleWave(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
             throw new Error(`[TrackingRocketStorm] 施法者未注册到单位系统: skillId=${skillSource.skillId}`);
@@ -236,7 +272,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         );
         bulletNode.active = true;
         const randomAngle = Math.random() * FULL_CIRCLE_RADIAN + projectileIndex * 0.23;
-        const randomRadius = Math.sqrt(Math.random()) * TRACKING_SPAWN_RADIUS;
+        const randomRadius = Math.sqrt(Math.random()) * this.configSpawnRadius;
         const landingWorldPosition = this.getProjectileLandingWorldPosition(projectileIndex);
         const direction = this.getProjectileDirection(projectileIndex);
         landingWorldPosition.set(
@@ -280,11 +316,14 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
     /** 创建常驻无人机 */
     private async createFollowerDrone(skillSource: BattleSkillSourceRuntime) {
         this.recycleFollowerDroneImmediately(skillSource.sourceKey);
-        if (this.configDroneEffectPrefab === null) {
-            throw new Error(`[TrackingRocketStorm] 无人机预制体未配置: skillId=${skillSource.skillId}`);
-        }
         if (!app.objectPoolManager.hasConfig(TRACKING_DRONE_POOL_KEY)) {
-            app.objectPoolManager.registerConfig(TRACKING_DRONE_POOL_KEY, this.configDroneEffectPrefab, 1, 100);
+            await app.objectPoolManager.registerConfigByPath(
+                TRACKING_DRONE_POOL_KEY,
+                TRACKING_DRONE_PREFAB_PATH,
+                1,
+                100,
+                TRACKING_ROCKET_STORM_BUNDLE,
+            );
         }
         /** 玩家身体背层节点 */
         const bodyBackNode = app.combatData.heroData.bodyBack;
@@ -344,10 +383,21 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     /** 构建单波最终导弹数量 */
     private buildProjectileCount(attributeStats: BattleAttributeStats) {
+        if (!Number.isInteger(this.configProjectileCount) || this.configProjectileCount <= 0) {
+            throw new Error(`[TrackingRocketStorm] 单波导弹数量必须为正整数: projectileCount=${this.configProjectileCount}`);
+        }
         return attributeStats.buildSkillCountValue(
             this.buildAttributeSkillPreview(),
-            TRACKING_PROJECTILE_COUNT,
+            this.configProjectileCount,
         );
+    }
+
+    /** 构建波次间隔 */
+    private buildWaveInterval() {
+        if (this.configWaveInterval <= 0) {
+            throw new Error(`[TrackingRocketStorm] 波次间隔必须大于0: waveInterval=${this.configWaveInterval}`);
+        }
+        return this.configWaveInterval;
     }
 
     /** 获取指定导弹的落点缓存 */
@@ -372,12 +422,12 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     /** 构建最终飞行距离 */
     private buildProjectileFlyDistance(skillSource: BattleSkillSourceRuntime) {
-        return this.buildSearchRange() + TRACKING_SPAWN_RADIUS + this.buildExplosionRange(skillSource);
+        return this.buildSearchRange() + this.configSpawnRadius + this.buildExplosionRange(skillSource);
     }
 
     /** 构建最终飞行速度 */
     private buildProjectileFlySpeed(spawnWorldPosition: Vec3, landingWorldPosition: Vec3) {
-        return this.buildProjectileFlySpeedByDuration(spawnWorldPosition, landingWorldPosition, TRACKING_PROJECTILE_FLY_SPEED);
+        return this.buildProjectileFlySpeedByDuration(spawnWorldPosition, landingWorldPosition, this.configProjectileFlySpeed);
     }
 
     /** 构建最终命中半径 */
@@ -399,7 +449,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
             throw new Error(`[TrackingRocketStorm] 施法者未注册到单位系统: skillId=${skillSource.skillId}`);
         }
         return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
-            TRACKING_PROJECTILE_EXPLOSION_RADIUS,
+            this.configExplosionRadius,
             this.buildAttributeSkillPreview(),
         );
     }
@@ -436,17 +486,15 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
     }
 
     /** 确保对象池已注册 */
-    private ensureProjectilePoolRegistered(skillId: number) {
+    private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[TrackingRocketStorm] 导弹预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(
+            await app.objectPoolManager.registerConfigByPath(
                 projectilePoolKey,
-                this.configProjectilePrefab,
+                TRACKING_PROJECTILE_PREFAB_PATH,
                 TRACKING_PROJECTILE_WARM_COUNT,
                 100,
+                TRACKING_ROCKET_STORM_BUNDLE,
                 'MissileBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -455,14 +503,12 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
             return;
         }
-        if (this.configHitEffectPrefab === null) {
-            throw new Error(`[TrackingRocketStorm] 命中特效预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             hitEffectPoolKey,
-            this.configHitEffectPrefab,
+            TRACKING_HIT_EFFECT_PREFAB_PATH,
             TRACKING_HIT_EFFECT_WARM_COUNT,
             100,
+            TRACKING_ROCKET_STORM_BUNDLE,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

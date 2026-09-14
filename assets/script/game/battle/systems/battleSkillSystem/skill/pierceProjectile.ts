@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -13,6 +13,18 @@ import { BaseManualSkillConfig } from './baseManualSkillConfig';
 
 const { ccclass, property } = _decorator;
 
+/** 贯穿攻击技能编号 */
+const PIERCE_PROJECTILE_SKILL_ID = 101;
+
+/** 技能资源分包 */
+const PIERCE_PROJECTILE_BUNDLE = 'skill';
+
+/** 贯穿弹资源路径 */
+const PIERCE_PROJECTILE_PREFAB_PATH = 'heroSkill/hero/pierceProjectile/prefab/pierceBullet';
+
+/** 贯穿弹命中特效资源路径 */
+const PIERCE_PROJECTILE_HIT_EFFECT_PREFAB_PATH = 'heroSkill/hero/pierceProjectile/prefab/pierceBoom';
+
 interface ProjectileAnimationEventEffectConfig {
     /** 对象池键 */
     poolKey: string;
@@ -25,43 +37,31 @@ interface ProjectileAnimationEventEffectConfig {
 /** 穿透投射物技能几何执行器 */
 @ccclass('PierceProjectile')
 export class PierceProjectile extends BaseManualSkillConfig {
+    /** 派生技能保留的弹丸预制体配置 */
+    @property(Prefab)
+    protected configProjectilePrefab: Prefab | null = null;
+
+    /** 派生技能保留的命中特效预制体配置 */
+    @property(Prefab)
+    protected configHitEffectPrefab: Prefab | null = null;
+
+    /** 飞行距离 */
+    public configFlyDistance: number = 1500;
+
+    /** 矩形瞄准宽度，同时作为弹丸碰撞半径 */
+    public configHitWidth: number = 100;
+
+    /** 弹丸对象池预热数量 */
+    private _projectileWarmCount: number = 4;
+
+    /** 命中特效对象池预热数量 */
+    private _hitEffectWarmCount: number = 4;
+
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
 
     /** 已注册命中特效对象池键集合 */
     private _registeredHitEffectPoolKeySet: Set<string> = new Set<string>();
-
-    /** 贯穿弹预制体 */
-    @property({
-        type: Prefab,
-        displayName: '贯穿弹预制体',
-        tooltip: '拖入贯穿投射物实际使用的弹丸预制体',
-    })
-    public configProjectilePrefab: Prefab | null = null;
-
-    /** 命中特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '命中特效',
-        tooltip: '拖入贯穿弹命中后播放的特效预制体',
-    })
-    public configHitEffectPrefab: Prefab | null = null;
-
-    /** 飞行距离 */
-    @property({
-        type: CCFloat,
-        displayName: '飞行距离',
-        tooltip: '贯穿弹最大飞行距离',
-    })
-    public configFlyDistance: number = 1500;
-
-    /** 飞行速度 */
-    @property({
-        type: CCFloat,
-        displayName: '飞行速度',
-        tooltip: '贯穿弹飞行速度',
-    })
-    public configFlySpeed: number = 750;
 
     /** 施法者世界坐标缓存 */
     private _casterWorldPosition: Vec3 = new Vec3();
@@ -71,13 +71,18 @@ export class PierceProjectile extends BaseManualSkillConfig {
 
     constructor() {
         super();
-        this.configAutoCastSearchRange = 1500;
+        this.configAutoCastSearchRange = 800;
         this.configDesc = '每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。';
         this.configAffectedAttrIdList = [1001];
         this.configAffectedEntryIdList = [101];
         this.configCooldownByLevel = [7];
         this.configDamageByLevel = [100];
         this.configIndicatorShape = 'rect' as never;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 100;
+        this.configProjectileBasePixelDiameter = 100;
+        this.configEnableProjectileDurationSpeed = true;
+        this.configProjectileFlyDuration = 2;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
@@ -86,11 +91,30 @@ export class PierceProjectile extends BaseManualSkillConfig {
         };
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== PIERCE_PROJECTILE_SKILL_ID) {
+            throw new Error(`[PierceProjectile] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configAutoCastSearchRange = 800;
+        this.configNeedManualAim = true;
+        this.configIndicatorShape = 'rect' as never;
+        this.configDesc = '每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。';
+        this.configAffectedAttrIdList = [1001];
+        this.configAffectedEntryIdList = [101];
+        this.configCooldownByLevel = [7];
+        this.configDamageByLevel = [100];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configProjectileFlyDuration = 2;
+        this.configFlyDistance = 1500;
+        this.configHitWidth = 100;
+    }
+
     /** 读取与实际弹道一致的矩形瞄准器尺寸 */
     public getManualIndicatorSize(_skillLevel: number) {
         return {
             length: this.configFlyDistance,
-            width: this.configProjectileBasePixelDiameter,
+            width: this.configHitWidth,
             radius: 0,
         };
     }
@@ -102,12 +126,10 @@ export class PierceProjectile extends BaseManualSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'aimDirection',
             triggerKey: 'activeCast',
-            projectilePrefab: this.configProjectilePrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             flyDistance: this.configFlyDistance,
-            flySpeed: this.configFlySpeed,
+            hitWidth: this.configHitWidth,
             hitKey: 'segment',
-            hitRadius: this.configProjectileBasePixelDiameter * 0.5,
+            hitRadius: this.configHitWidth,
         };
     }
 
@@ -133,14 +155,13 @@ export class PierceProjectile extends BaseManualSkillConfig {
     }
 
     /** 注册时预注册对象池 */
-    public onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
-        return Promise.resolve();
+    public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
     }
 
     /** 手动触发一次穿透投射物 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
@@ -168,9 +189,9 @@ export class PierceProjectile extends BaseManualSkillConfig {
             bulletScript.animationEventEffectAnchorNodeName = animationEventEffectConfig.anchorNodeName;
             bulletScript.animationEventEffectParentNode = animationEventEffectConfig.parentNode;
         }
-        bulletScript.flySpeed = this.configFlySpeed;
+        bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.flyDistance = this.configFlyDistance;
-        bulletScript.hitRadius = this.configProjectileBasePixelDiameter * 0.5;
+        bulletScript.hitRadius = this.configHitWidth;
         bulletScript.damageRange = 0;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.skillEffectList = this.buildEffectList(skillSource);
@@ -240,19 +261,31 @@ export class PierceProjectile extends BaseManualSkillConfig {
     }
 
     /** 确保弹丸对象池已注册 */
-    private ensureProjectilePoolRegistered(skillId: number) {
+    private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[PierceProjectile] 弹丸预制体未配置: skillId=${skillId}`);
+            if (skillId === PIERCE_PROJECTILE_SKILL_ID) {
+                await app.objectPoolManager.registerConfigByPath(
+                    projectilePoolKey,
+                    PIERCE_PROJECTILE_PREFAB_PATH,
+                    this._projectileWarmCount,
+                    100,
+                    PIERCE_PROJECTILE_BUNDLE,
+                    'PiercingBullet',
+                );
             }
-            app.objectPoolManager.registerConfig(
-                projectilePoolKey,
-                this.configProjectilePrefab,
-                4,
-                100,
-                'PiercingBullet',
-            );
+            else {
+                if (this.configProjectilePrefab === null) {
+                    throw new Error(`[PierceProjectile] 派生技能弹丸预制体未配置: skillId=${skillId}`);
+                }
+                app.objectPoolManager.registerConfig(
+                    projectilePoolKey,
+                    this.configProjectilePrefab,
+                    this._projectileWarmCount,
+                    100,
+                    'PiercingBullet',
+                );
+            }
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
         }
 
@@ -260,16 +293,41 @@ export class PierceProjectile extends BaseManualSkillConfig {
         if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
             return;
         }
-        if (this.configHitEffectPrefab === null) {
-            throw new Error(`[PierceProjectile] 命中特效预制体未配置: skillId=${skillId}`);
+        if (skillId === PIERCE_PROJECTILE_SKILL_ID) {
+            await app.objectPoolManager.registerConfigByPath(
+                hitEffectPoolKey,
+                PIERCE_PROJECTILE_HIT_EFFECT_PREFAB_PATH,
+                this._hitEffectWarmCount,
+                100,
+                PIERCE_PROJECTILE_BUNDLE,
+            );
         }
-        app.objectPoolManager.registerConfig(
-            hitEffectPoolKey,
-            this.configHitEffectPrefab,
-            4,
-            100,
-        );
+        else {
+            if (this.configHitEffectPrefab === null) {
+                throw new Error(`[PierceProjectile] 派生技能命中特效预制体未配置: skillId=${skillId}`);
+            }
+            app.objectPoolManager.registerConfig(
+                hitEffectPoolKey,
+                this.configHitEffectPrefab,
+                this._hitEffectWarmCount,
+                100,
+            );
+        }
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
+    }
+
+    /** 按飞行距离和飞行时间计算弹丸速度 */
+    private buildProjectileFlySpeed() {
+        if (this.configFlyDistance <= 0) {
+            throw new Error(`[PierceProjectile] 弹丸飞行距离必须大于0: flyDistance=${this.configFlyDistance}`);
+        }
+        if (this.configProjectileFlyDuration <= 0) {
+            throw new Error(`[PierceProjectile] 弹丸飞行时间必须大于0: flyDuration=${this.configProjectileFlyDuration}`);
+        }
+        if (this.configHitWidth <= 0) {
+            throw new Error(`[PierceProjectile] 命中宽度必须大于0: hitWidth=${this.configHitWidth}`);
+        }
+        return this.configFlyDistance / this.configProjectileFlyDuration;
     }
 
     /** 读取穿透弹脚本 */

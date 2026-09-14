@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, CCInteger, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { resolveLevelNumberValue } from '../../../../../cfg/levelValueResolver';
@@ -14,7 +14,18 @@ import {
 } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 火箭风暴技能编号 */
+const ROCKET_STORM_SKILL_ID = 1001;
+/** 技能资源分包 */
+const ROCKET_STORM_BUNDLE = 'skill';
+/** 跟随无人机资源路径 */
+const FOLLOWER_DRONE_PREFAB_PATH = 'heroSkill/weapon/rocketStorm/prefab/followerDrone';
+/** 火箭弹资源路径 */
+const ROCKET_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/rocketStorm/prefab/rocketBullet_adv';
+/** 火箭命中特效资源路径 */
+const ROCKET_HIT_EFFECT_PREFAB_PATH = 'heroSkill/weapon/rocketStorm/prefab/rocketBoom_adv';
 
 /** 火箭散布角度整圆 */
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
@@ -28,12 +39,8 @@ const FOLLOWER_DRONE_FLY_ANIM = 'followerDroneFly';
 const ROCKET_PROJECTILE_WARM_COUNT = 8;
 /** 火箭命中特效对象池预热数量 */
 const ROCKET_HIT_EFFECT_WARM_COUNT = 8;
-/** 火箭飞行速度 */
-const ROCKET_PROJECTILE_FLY_SPEED = 1100;
 /** 火箭碰撞半径 */
 const ROCKET_PROJECTILE_HIT_RADIUS = 20;
-/** 火箭爆炸半径 */
-const ROCKET_PROJECTILE_EXPLOSION_RADIUS = 75;
 /** 无目标时的默认轰炸中心半径 */
 const ROCKET_STORM_NO_TARGET_CENTER_RADIUS = 250;
 const ROCKET_PROJECTILE_RANDOM_ROTATION_DEGREE = 360;
@@ -50,62 +57,23 @@ interface FollowerDroneRuntime {
 /** 火箭风暴脚本投射物几何执行器 */
 @ccclass('RocketStorm')
 export class RocketStorm extends BaseWeaponSkillConfig {
-
-    /** 常驻无人机特效 */
-    @property({
-        type: Prefab,
-        displayName: '常驻无人机特效',
-        tooltip: '拖入火箭风暴常驻跟随无人机预制体',
-    })
-    public configDroneEffectPrefab: Prefab | null = null;
-
-    /** 火箭弹预制体 */
-    @property({
-        type: Prefab,
-        displayName: '火箭弹预制体',
-        tooltip: '拖入火箭风暴使用的导弹预制体',
-    })
-    public configProjectilePrefab: Prefab | null = null;
-
-    /** 火箭命中特效 */
-    @property({
-        type: Prefab,
-        displayName: '命中特效预制体',
-        tooltip: '拖入火箭命中时播放的特效预制体',
-    })
-    public configHitEffectPrefab: Prefab | null = null;
-
     /** 单轮发射数量 */
-    @property({
-        type: CCInteger,
-        displayName: '单轮火箭数',
-        tooltip: '每一轮同时发射的火箭数量',
-    })
     public configProjectileCount: number = 3;
 
     /** 每级波次数量 */
-    @property({
-        type: [CCInteger],
-        displayName: '发射波次',
-        tooltip: '每次技能总共发射多少轮火箭',
-    })
     public configWaveCountByLevel: number[] = [1, 1, 2, 2, 3];
 
     /** 波次间隔 */
-    @property({
-        type: CCFloat,
-        displayName: '波次间隔',
-        tooltip: '相邻两轮火箭发射之间的等待时间',
-    })
     public configWaveInterval: number = 0.25;
 
     /** 随机落点半径 */
-    @property({
-        type: CCFloat,
-        displayName: '落点半径',
-        tooltip: '围绕目标中心随机散布的半径',
-    })
-    public configSpawnRadius: number = 5;
+    public configSpawnRadius: number = 50;
+
+    /** 火箭飞行速度 */
+    public configProjectileFlySpeed: number = 1100;
+
+    /** 火箭爆炸伤害半径 */
+    public configExplosionRadius: number = 75;
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -166,6 +134,29 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         };
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== ROCKET_STORM_SKILL_ID) {
+            throw new Error(`[RocketStorm] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '对目标，发射咒力，对命中范围内的敌人造成伤害。';
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 108, 103, 109];
+        this.configCooldownByLevel = [1, 0.85, 0.7, 0.65, 0.5];
+        this.configDamageByLevel = [45, 50, 55, 60, 65];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 100;
+        this.configProjectileBasePixelDiameter = 40;
+        this.configSearchRange = 600;
+        this.configProjectileFlySpeed = 1100;
+        this.configExplosionRadius = 75;
+        this.configProjectileCount = 3;
+        this.configWaveCountByLevel = [1, 1, 2, 2, 3];
+        this.configWaveInterval = 0.25;
+        this.configSpawnRadius = 50;
+    }
+
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -174,8 +165,8 @@ export class RocketStorm extends BaseWeaponSkillConfig {
     /** 技能来源注册后挂载无人机并启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this.recycleFollowerDroneImmediately(skillSource.sourceKey);
-        this.ensureFollowerDronePoolRegistered();
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureFollowerDronePoolRegistered();
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
 
         /** 玩家身体背层节点 */
         const bodyBackNode = app.combatData.heroData.bodyBack;
@@ -237,10 +228,9 @@ export class RocketStorm extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            droneEffectPrefab: this.configDroneEffectPrefab,
-            projectilePrefab: this.configProjectilePrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             searchRange: this.configSearchRange,
+            projectileFlySpeed: this.configProjectileFlySpeed,
+            explosionRadius: this.configExplosionRadius,
             projectileCount: this.configProjectileCount,
             waveCountByLevel: this.configWaveCountByLevel.slice(),
             waveInterval: this.configWaveInterval,
@@ -250,7 +240,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
 
     /** 执行一次火箭风暴 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        this.ensureProjectilePoolRegistered(skillSource.skillId);
+        await this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
         if (casterRuntime === null) {
@@ -485,7 +475,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         /** 最终爆炸半径 */
         const finalExplosionRadius = attributeStats.buildSkillRangeValue(
-            ROCKET_PROJECTILE_EXPLOSION_RADIUS,
+            this.configExplosionRadius,
             this.buildAttributeSkillPreview(),
         );
         return this.configSearchRange + this.buildSpawnRadius() + finalExplosionRadius;
@@ -496,7 +486,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         return this.buildProjectileFlySpeedByDuration(
             projectileResult.spawnWorldPosition,
             projectileResult.landingWorldPosition,
-            ROCKET_PROJECTILE_FLY_SPEED,
+            this.configProjectileFlySpeed,
         );
     }
 
@@ -525,7 +515,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         /** 当前属性脚本 */
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         return attributeStats.buildSkillRangeValue(
-            ROCKET_PROJECTILE_EXPLOSION_RADIUS,
+            this.configExplosionRadius,
             this.buildAttributeSkillPreview(),
         );
     }
@@ -677,30 +667,29 @@ export class RocketStorm extends BaseWeaponSkillConfig {
     }
 
     /** 确保跟随无人机对象池已经注册 */
-    private ensureFollowerDronePoolRegistered() {
+    private async ensureFollowerDronePoolRegistered() {
         if (app.objectPoolManager.hasConfig(FOLLOWER_DRONE_POOL_KEY)) {
             return;
         }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             FOLLOWER_DRONE_POOL_KEY,
-            this.configDroneEffectPrefab,
+            FOLLOWER_DRONE_PREFAB_PATH,
             1,
             100,
+            ROCKET_STORM_BUNDLE,
         );
     }
 
     /** 确保火箭弹丸与命中特效对象池已注册 */
-    private ensureProjectilePoolRegistered(skillId: number) {
+    private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (this.configProjectilePrefab === null) {
-                throw new Error(`[RocketStorm] 火箭弹预制体未配置: skillId=${skillId}`);
-            }
-            app.objectPoolManager.registerConfig(
+            await app.objectPoolManager.registerConfigByPath(
                 projectilePoolKey,
-                this.configProjectilePrefab,
+                ROCKET_PROJECTILE_PREFAB_PATH,
                 ROCKET_PROJECTILE_WARM_COUNT,
                 100,
+                ROCKET_STORM_BUNDLE,
                 'MissileBullet',
             );
             this._registeredProjectilePoolKeySet.add(projectilePoolKey);
@@ -710,14 +699,12 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
             return;
         }
-        if (this.configHitEffectPrefab === null) {
-            throw new Error(`[RocketStorm] 命中特效预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             hitEffectPoolKey,
-            this.configHitEffectPrefab,
+            ROCKET_HIT_EFFECT_PREFAB_PATH,
             ROCKET_HIT_EFFECT_WARM_COUNT,
             100,
+            ROCKET_STORM_BUNDLE,
         );
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }

@@ -1,0 +1,19 @@
+﻿{
+  "1003": {
+    "name": "灵车漂移",
+    "damage": [150, 325, 500, 675, 850],
+    "cooldown": [7, 6, 5, 4, 3],
+    "attrId": [1],
+    "entryIdList": [101, 108, 103],
+    "desc": "对目标，召唤灵车穿过，对沿途敌人造成伤害。",
+    "skillBundle": "skill",
+    "skillPath": "heroSkill/weapon/trainCharge/prefab/trainCharge",
+    "scriptName": "TrainCharge",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlyDuration": 0.6,
+    "searchRange": 500,
+    "hitLength": 700,
+    "hitWidth": 120,
+    "spawnRadius": 300
+  }
+}

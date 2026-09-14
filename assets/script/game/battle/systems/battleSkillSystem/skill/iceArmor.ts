@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
@@ -8,7 +8,25 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 普通冰甲技能编号 */
+const ICE_ARMOR_SKILL_ID = 1008;
+
+/** 进化冰甲技能编号 */
+const ADVANCED_ICE_ARMOR_SKILL_ID = 10008;
+
+/** 永久护盾持续时间标记 */
+const PERMANENT_SHIELD_DURATION = -1;
+
+/** 技能资源分包 */
+const ICE_ARMOR_BUNDLE = 'skill';
+
+/** 护盾表现资源路径 */
+const ICE_ARMOR_SHIELD_EFFECT_PREFAB_PATH = 'heroSkill/weapon/iceArmor/prefab/armor';
+
+/** 护盾爆发表现资源路径 */
+const ICE_ARMOR_BURST_EFFECT_PREFAB_PATH = 'heroSkill/weapon/iceArmor/prefab/iceBoom';
 
 /** 护盾状态轮询步长 */
 const ICE_ARMOR_SHIELD_STEP = 1 / 60;
@@ -41,72 +59,21 @@ const ICE_ARMOR_MAX_HP_ENTRY_ID = 104;
 @ccclass('IceArmor')
 export class IceArmor extends BaseWeaponSkillConfig {
     /** 是否启用进化冰甲效果 */
-    @property({
-        displayName: '进化武器',
-        tooltip: '启用后冰甲持续至抵挡伤害，并在爆发范围内冻结敌人',
-    })
     public configIsAdvancedWeapon: boolean = false;
 
     /** 进化冰甲冻结持续时间 */
-    @property({
-        type: CCFloat,
-        displayName: '冻结持续时间',
-        tooltip: '进化冰甲爆发命中敌人后的冻结秒数',
-        visible: function (this: IceArmor) {
-            return this.configIsAdvancedWeapon;
-        },
-    })
     public configAdvancedFreezeDuration: number = 5;
 
     /** 护盾持续时间 */
-    @property({
-        type: [CCFloat],
-        displayName: '护盾持续时间',
-        tooltip: '按技能等级配置的护盾持续秒数',
-        visible: function (this: IceArmor) {
-            return !this.configIsAdvancedWeapon;
-        },
-    })
-    public configShieldDurationByLevel: number[] = [2, 2.2, 2.4, 2.6, 2.8];
+    public configShieldDurationByLevel: number[] = [2, 3, 3, 4, 4];
 
     /** 爆发半径 */
-    @property({
-        type: [CCFloat],
-        displayName: '爆发半径',
-        tooltip: '按技能等级配置的冰甲爆发半径',
-    })
-    public configBurstRadiusByLevel: number[] = [600, 680, 760, 840, 920];
-
-    /** 护盾特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '护盾特效预制体',
-        tooltip: '拖入冰甲护盾生效期间挂在玩家 bodyFlip 上的特效预制体',
-    })
-    public configShieldEffectPrefab: Prefab | null = null;
-
-    /** 护盾爆炸特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '护盾爆炸特效预制体',
-        tooltip: '拖入冰甲结束时在玩家中心播放的爆炸特效预制体',
-    })
-    public configBurstEffectPrefab: Prefab | null = null;
+    public configBurstRadiusByLevel: number[] = [300, 320, 340, 360, 380];
 
     /** 护甲词条伤害折算比例 */
-    @property({
-        type: CCFloat,
-        displayName: '护甲折算比例',
-        tooltip: '当技能声明受护甲词条影响时，护甲词条的固定值与百分比值都会按这个比例折算进爆炸伤害',
-    })
     public configArmorEntryDamageScale: number = 0.3;
 
     /** 生命值词条伤害折算比例 */
-    @property({
-        type: CCFloat,
-        displayName: '生命值折算比例',
-        tooltip: '当技能声明受生命值词条影响时，生命值词条的固定值与百分比值都会按这个比例折算进爆炸伤害',
-    })
     public configMaxHpEntryDamageScale: number = 0.15;
 
     /** 当前自动循环版本号 */
@@ -139,10 +106,45 @@ export class IceArmor extends BaseWeaponSkillConfig {
     constructor() {
         super();
         this.configDesc = '每15秒获得一次持续2秒的冰甲。冰甲结束时对周围敌人造成伤害；期间若抵挡一次伤害，则立刻爆发并进入冷却。';
-        this.configAffectedAttrIdList = [1001, 1007, 1008, 1009];
+        this.configAffectedAttrIdList = [1];
         this.configAffectedEntryIdList = [101, 102, 104, 106, 107, 108];
-        this.configCooldownByLevel = [15, 15, 15, 15, 15];
-        this.configDamageByLevel = [50, 50, 50, 50, 50];
+        this.configCooldownByLevel = [15, 15, 14, 14, 13];
+        this.configDamageByLevel = [50, 85, 120, 155, 190];
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 700;
+        this.configProjectileBasePixelDiameter = 0;
+    }
+
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 106, 107, 108, 102, 104];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 700;
+        this.configProjectileBasePixelDiameter = 0;
+        this.configArmorEntryDamageScale = 0.3;
+        this.configMaxHpEntryDamageScale = 0.15;
+        if (skillId === ICE_ARMOR_SKILL_ID) {
+            this.configDesc = '每隔一段时间获得一个可抵御一次伤害的护盾，护盾消耗时造成伤害。';
+            this.configCooldownByLevel = [15, 15, 14, 14, 13];
+            this.configDamageByLevel = [50, 85, 120, 155, 190];
+            this.configIsAdvancedWeapon = false;
+            this.configShieldDurationByLevel = [2, 3, 3, 4, 4];
+            this.configBurstRadiusByLevel = [300, 320, 340, 360, 380];
+            return;
+        }
+        if (skillId === ADVANCED_ICE_ARMOR_SKILL_ID) {
+            this.configDesc = '获得永久冰甲，消耗时对范围内敌人造成伤害并冻结。';
+            this.configCooldownByLevel = [13];
+            this.configDamageByLevel = [10];
+            this.configIsAdvancedWeapon = true;
+            this.configAdvancedFreezeDuration = 5;
+            this.configShieldDurationByLevel = [PERMANENT_SHIELD_DURATION];
+            this.configBurstRadiusByLevel = [380];
+            return;
+        }
+        throw new Error(`[IceArmor] 不支持的技能编号: skillId=${skillId}`);
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -152,7 +154,8 @@ export class IceArmor extends BaseWeaponSkillConfig {
 
     /** 注册后启动自动循环并挂载受伤拦截 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureEffectPoolRegistered(skillSource.skillId);
+        this.validateShieldDurationConfig();
+        await this.ensureEffectPoolRegistered(skillSource.skillId);
         const heroStats = this.getHeroStats(skillSource);
         heroStats.registerDamageBlocker(
             this.buildDamageBlockerKey(skillSource),
@@ -200,8 +203,6 @@ export class IceArmor extends BaseWeaponSkillConfig {
             advancedFreezeDuration: this.configAdvancedFreezeDuration,
             shieldDurationByLevel: this.configShieldDurationByLevel.slice(),
             burstRadiusByLevel: this.configBurstRadiusByLevel.slice(),
-            shieldEffectPrefab: this.configShieldEffectPrefab,
-            burstEffectPrefab: this.configBurstEffectPrefab,
             armorEntryDamageScale: this.configArmorEntryDamageScale,
             maxHpEntryDamageScale: this.configMaxHpEntryDamageScale,
         };
@@ -520,6 +521,21 @@ export class IceArmor extends BaseWeaponSkillConfig {
         return shieldDuration;
     }
 
+    /** 校验普通和永久护盾的持续时间语义 */
+    private validateShieldDurationConfig() {
+        if (this.configIsAdvancedWeapon) {
+            if (this.configShieldDurationByLevel.length !== 1 || this.configShieldDurationByLevel[0] !== PERMANENT_SHIELD_DURATION) {
+                throw new Error(`[IceArmor] 进化冰甲持续时间必须配置为永久标记: duration=${this.configShieldDurationByLevel}`);
+            }
+            return;
+        }
+        for (let i = 0; i < this.configShieldDurationByLevel.length; i++) {
+            if (this.configShieldDurationByLevel[i] <= 0) {
+                throw new Error(`[IceArmor] 普通冰甲持续时间必须大于0: index=${i}, duration=${this.configShieldDurationByLevel[i]}`);
+            }
+        }
+    }
+
     /** 读取当前等级爆发半径 */
     private readBurstRadius(skillSource: BattleSkillSourceRuntime) {
         const burstRadius = this.readLevelNumberConfigValue(
@@ -535,9 +551,6 @@ export class IceArmor extends BaseWeaponSkillConfig {
 
     /** 展示护盾常驻特效 */
     private async showShieldEffect(skillSource: BattleSkillSourceRuntime, shieldVersion: number) {
-        if (this.configShieldEffectPrefab === null) {
-            return;
-        }
         const bodyFlipNode = app.combatData.heroData.bodyFlip;
         if (bodyFlipNode === null) {
             throw new Error('[IceArmor] 玩家 bodyFlip 节点未初始化');
@@ -601,9 +614,6 @@ export class IceArmor extends BaseWeaponSkillConfig {
 
     /** 播放爆炸特效 */
     private async playBurstEffect(skillId: number, burstRadius: number) {
-        if (this.configBurstEffectPrefab === null) {
-            return;
-        }
         const effectScale = this.buildExplosionEffectScale(burstRadius);
         const burstEffectNode = await app.objectPoolManager.spawnAndInit(
             this.buildBurstEffectPoolKey(skillId),
@@ -720,17 +730,16 @@ export class IceArmor extends BaseWeaponSkillConfig {
     }
 
     /** 确保护盾与爆炸特效对象池已注册 */
-    private ensureEffectPoolRegistered(skillId: number) {
+    private async ensureEffectPoolRegistered(skillId: number) {
         const shieldEffectPoolKey = this.buildShieldEffectPoolKey(skillId);
         if (!this._registeredShieldEffectKeySet.has(shieldEffectPoolKey)) {
-            if (this.configShieldEffectPrefab !== null) {
-                app.objectPoolManager.registerConfig(
-                    shieldEffectPoolKey,
-                    this.configShieldEffectPrefab,
-                    ICE_ARMOR_SHIELD_EFFECT_WARM_COUNT,
-                    4,
-                );
-            }
+            await app.objectPoolManager.registerConfigByPath(
+                shieldEffectPoolKey,
+                ICE_ARMOR_SHIELD_EFFECT_PREFAB_PATH,
+                ICE_ARMOR_SHIELD_EFFECT_WARM_COUNT,
+                4,
+                ICE_ARMOR_BUNDLE,
+            );
             this._registeredShieldEffectKeySet.add(shieldEffectPoolKey);
         }
 
@@ -738,14 +747,13 @@ export class IceArmor extends BaseWeaponSkillConfig {
         if (this._registeredBurstEffectKeySet.has(burstEffectPoolKey)) {
             return;
         }
-        if (this.configBurstEffectPrefab !== null) {
-            app.objectPoolManager.registerConfig(
-                burstEffectPoolKey,
-                this.configBurstEffectPrefab,
-                ICE_ARMOR_BURST_EFFECT_WARM_COUNT,
-                6,
-            );
-        }
+        await app.objectPoolManager.registerConfigByPath(
+            burstEffectPoolKey,
+            ICE_ARMOR_BURST_EFFECT_PREFAB_PATH,
+            ICE_ARMOR_BURST_EFFECT_WARM_COUNT,
+            6,
+            ICE_ARMOR_BUNDLE,
+        );
         this._registeredBurstEffectKeySet.add(burstEffectPoolKey);
     }
 

@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, CCInteger, instantiate, Node, Prefab, tween, UITransform, Vec3 } from 'cc';
+import { _decorator, instantiate, Node, Prefab, tween, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
@@ -8,7 +8,22 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 普通环绕剑技能编号 */
+const ORBIT_SWORD_SKILL_ID = 1005;
+
+/** 进化环绕剑技能编号 */
+const ADVANCED_ORBIT_SWORD_SKILL_ID = 10005;
+
+/** 永久持续时间标记 */
+const PERMANENT_ORBIT_SWORD_DURATION = -1;
+
+/** 技能资源分包 */
+const ORBIT_SWORD_BUNDLE = 'skill';
+
+/** 环绕剑表现资源路径 */
+const ORBIT_SWORD_EFFECT_PREFAB_PATH = 'heroSkill/weapon/orbitSword/prefab/followerSword';
 
 /** 环绕剑刷新步长秒数 */
 const ORBIT_SWORD_UPDATE_INTERVAL = 1 / 60;
@@ -49,78 +64,26 @@ interface OrbitSwordInstance {
 /** 旋风切割技能脚本执行器 */
 @ccclass('OrbitSword')
 export class OrbitSword extends BaseWeaponSkillConfig {
-
-    /** 飞剑表现预制体 */
-    @property({
-        type: Prefab,
-        displayName: '飞剑表现预制体',
-        tooltip: '拖入环绕飞剑实际使用的表现预制体',
-    })
-    public configSwordEffectPrefab: Prefab | null = null;
-
-    /** 命中特效预制体 */
-    @property({
-        type: Prefab,
-        displayName: '命中特效预制体',
-        tooltip: '拖入飞剑命中敌人时播放的受击特效',
-    })
-    public configHitEffectPrefab: Prefab | null = null;
+    /** 环绕剑表现预制体缓存 */
+    private _swordEffectPrefab: Prefab = null;
 
     /** 每级飞剑数量 */
-    @property({
-        type: [CCInteger],
-        displayName: '飞剑数量',
-        tooltip: '每次召唤后围绕自身存在的飞剑数量',
-    })
     public configSwordCountByLevel: number[] = [2, 3, 4, 5, 6];
 
     /** 是否为永久环绕的进化武器 */
-    @property({
-        displayName: '进化武器',
-        tooltip: '勾选后环绕剑永久存在，且命中目标时附加击退',
-    })
     public configIsAdvancedWeapon: boolean = false;
 
     /** 进化武器单次命中的击退距离 */
-    @property({
-        type: CCFloat,
-        displayName: '击退距离',
-        tooltip: '进化武器命中目标后向外推开的距离',
-        visible: function (this: OrbitSword) {
-            return this.configIsAdvancedWeapon;
-        },
-    })
     public configKnockbackDistance: number = 120;
 
     /** 进化武器单次击退的完成时长 */
-    @property({
-        type: CCFloat,
-        displayName: '击退时长',
-        tooltip: '进化武器命中目标后完成击退所需的时间',
-        visible: function (this: OrbitSword) {
-            return this.configIsAdvancedWeapon;
-        },
-    })
     public configKnockbackDuration: number = 0.15;
 
     /** 每级持续时间 */
-    @property({
-        type: [CCFloat],
-        displayName: '持续时间',
-        tooltip: '飞剑持续存在并旋转攻击的时间',
-        visible: function (this: OrbitSword) {
-            return !this.configIsAdvancedWeapon;
-        },
-    })
     public configDurationByLevel: number[] = [7, 8, 8, 9, 9];
 
     /** 单次命中直径 */
-    @property({
-        type: CCFloat,
-        displayName: '命中直径',
-        tooltip: '单把飞剑沿自身正上方延伸的胶囊命中线段长度',
-    })
-    public configHitDiameter: number = 75;
+    public configHitDiameter: number = 130;
 
     /** 剑世界坐标缓存 */
     private _swordWorldPosition: Vec3 = new Vec3();
@@ -171,6 +134,35 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         };
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 103, 108, 106, 109, 107];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configKnockbackDistance = 120;
+        this.configKnockbackDuration = 0.15;
+        this.configHitDiameter = 130;
+        if (skillId === ORBIT_SWORD_SKILL_ID) {
+            this.configDesc = '在自身周围召唤环绕飞剑，对靠近的目标造成伤害。';
+            this.configCooldownByLevel = [3];
+            this.configDamageByLevel = [50, 50, 55, 55, 60];
+            this.configSwordCountByLevel = [2, 3, 4, 5, 6];
+            this.configIsAdvancedWeapon = false;
+            this.configDurationByLevel = [7, 8, 8, 9, 9];
+            return;
+        }
+        if (skillId === ADVANCED_ORBIT_SWORD_SKILL_ID) {
+            this.configDesc = '永久环绕飞剑旋转切割，对命中目标造成伤害并击退。';
+            this.configCooldownByLevel = [3];
+            this.configDamageByLevel = [50, 50, 55, 55, 60];
+            this.configSwordCountByLevel = [6];
+            this.configIsAdvancedWeapon = true;
+            this.configDurationByLevel = [PERMANENT_ORBIT_SWORD_DURATION];
+            return;
+        }
+        throw new Error(`[OrbitSword] 不支持的技能编号: skillId=${skillId}`);
+    }
+
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -178,6 +170,11 @@ export class OrbitSword extends BaseWeaponSkillConfig {
 
     /** 注册后启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        this._swordEffectPrefab = await app.loadResMgr.loadAsset<Prefab>(
+            ORBIT_SWORD_EFFECT_PREFAB_PATH,
+            Prefab,
+            ORBIT_SWORD_BUNDLE,
+        );
         if (!this.isSelfManagedAutoSkill()) {
             return;
         }
@@ -211,8 +208,6 @@ export class OrbitSword extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'self',
             triggerKey: 'activeCast',
-            swordEffectPrefab: this.configSwordEffectPrefab,
-            hitEffectPrefab: this.configHitEffectPrefab,
             swordCountByLevel: this.configSwordCountByLevel.slice(),
             durationByLevel: this.configDurationByLevel.slice(),
             hitDiameter: this.configHitDiameter,
@@ -226,12 +221,6 @@ export class OrbitSword extends BaseWeaponSkillConfig {
     ) {
         this._pendingImmediateRecast = false;
         app.audioMgr.playOrbitSwordHitClip();
-
-        /** 环绕剑表现预制体 */
-        const swordPrefab = skillSource.skillPreview['swordEffectPrefab'] as Prefab | null;
-        if (swordPrefab === null) {
-            throw new Error(`[OrbitSword] 环绕剑特效资源未配置: skillId=${skillSource.skillId}`);
-        }
 
         /** 玩家身体背层节点 */
         const bodyBackNode = app.combatData.heroData.bodyBack;
@@ -253,16 +242,14 @@ export class OrbitSword extends BaseWeaponSkillConfig {
             attributeStats,
             this.readLevelNumberConfigValue(this.configSwordCountByLevel, skillSource.skillLevel, 'swordCountByLevel'),
         );
-        /** 是否为永久环绕的进化技能 */
-        const isAdvancedSkill = this.isAdvancedSkill();
         /** 最终持续时间 */
-        const duration = isAdvancedSkill
-            ? 0
-            : this.buildDuration(
-                skillSource,
-                attributeStats,
-                this.readLevelNumberConfigValue(this.configDurationByLevel, skillSource.skillLevel, 'durationByLevel'),
-            );
+        const duration = this.buildDuration(
+            skillSource,
+            attributeStats,
+            this.readLevelNumberConfigValue(this.configDurationByLevel, skillSource.skillLevel, 'durationByLevel'),
+        );
+        /** 当前是否永久环绕 */
+        const isPermanent = duration === PERMANENT_ORBIT_SWORD_DURATION;
         /** 命中效果列表 */
         const effectList = buildSkillPreviewEffectList(skillSource.skillPreview, skillSource.skillLevel);
         /** 效果上下文 */
@@ -282,7 +269,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         /** 当前全部环绕剑实例 */
         const swordInstanceList = this.createSwordInstanceList(
             orbitRootNode,
-            swordPrefab,
+            this._swordEffectPrefab,
             swordCount,
         );
         /** 固定环绕半径 */
@@ -308,7 +295,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
 
         try {
             this.spawnSingleSword(swordInstanceList[0]);
-            while (isAdvancedSkill || elapsedDuration <= duration) {
+            while (isPermanent || elapsedDuration <= duration) {
                 const deltaSeconds = await this.waitForSecondsAndMeasure(ORBIT_SWORD_UPDATE_INTERVAL);
                 if (deltaSeconds < 0) {
                     return;
@@ -334,7 +321,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
                     effectList,
                     effectContext,
                     swordInstanceList,
-                    isAdvancedSkill,
+                    this.isAdvancedSkill(),
                     hitDiameter,
                     deltaSeconds,
                 );
@@ -363,10 +350,6 @@ export class OrbitSword extends BaseWeaponSkillConfig {
             }
             if (this._pendingImmediateRecast) {
                 this._pendingImmediateRecast = false;
-                continue;
-            }
-
-            if (this.isAdvancedSkill()) {
                 continue;
             }
 
@@ -783,8 +766,11 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         attributeStats: BattleAttributeStats,
         duration: number,
     ) {
+        if (duration === PERMANENT_ORBIT_SWORD_DURATION) {
+            return PERMANENT_ORBIT_SWORD_DURATION;
+        }
         if (duration <= 0) {
-            throw new Error(`[OrbitSword] 环绕剑持续时间必须大于0: duration=${duration}`);
+            throw new Error(`[OrbitSword] 环绕剑持续时间必须为-1或大于0: duration=${duration}`);
         }
         return attributeStats.buildSkillDurationValue(skillSource.skillPreview, duration);
     }

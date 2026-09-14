@@ -1,4 +1,4 @@
-import { _decorator, CCFloat, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { hasPreviewAffectedEntryId } from '../../../../../cfg/prefabSkillRuntimeData';
@@ -16,13 +16,22 @@ import {
 } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 普通轨道炮技能编号 */
+const ORBITAL_CANNON_SKILL_ID = 1010;
+
+/** 进化轨道炮技能编号 */
+const ADVANCED_ORBITAL_CANNON_SKILL_ID = 10010;
+
+/** 技能资源分包 */
+const ORBITAL_CANNON_BUNDLE = 'skill';
+
+/** 轨道炮爆炸表现资源路径 */
+const ORBITAL_CANNON_EXPLOSION_EFFECT_PREFAB_PATH = 'heroSkill/weapon/orbitalCannon/prefab/orbitalCannonEffect';
 
 /** 整圆弧度 */
 const FULL_CIRCLE_RADIAN = Math.PI * 2;
-
-/** 轨道炮默认爆炸次数 */
-const ORBITAL_CANNON_BASE_EXPLOSION_COUNT = 1;
 
 /** 轨道炮爆炸特效对象池预热数量 */
 const ORBITAL_CANNON_EXPLOSION_EFFECT_WARM_COUNT = 6;
@@ -48,46 +57,19 @@ const ADVANCED_ORBITAL_CANNON_EXP_DROP_ITEM_ID = 504;
 /** 轨道炮技能脚本 */
 @ccclass('OrbitalCannon')
 export class OrbitalCannon extends BaseWeaponSkillConfig {
-    /** 爆炸表现预制体，当前可为空 */
-    @property({
-        type: Prefab,
-        displayName: '爆炸特效预制体',
-        tooltip: '拖入轨道炮落点爆炸时播放的特效预制体',
-    })
-    public configExplosionEffectPrefab: Prefab | null = null;
+    /** 每次施法的爆炸数量 */
+    public configExplosionCount: number = 1;
 
     /** 爆炸伤害半径 */
-    @property({
-        type: CCFloat,
-        displayName: '爆炸半径',
-        tooltip: '轨道炮单次爆炸的圆形伤害范围半径',
-    })
-    public configExplosionRadius: number = 800;
+    public configExplosionRadius: number = 400;
 
     /** 累计经验转伤害比例 */
-    @property({
-        type: CCFloat,
-        displayName: '经验转伤比例',
-        tooltip: '本局累计获得经验总数转成额外伤害的比例，0.1 表示取累计经验的 10% 叠加到技能伤害',
-    })
     public configExperienceBonusDamageRatio: number = 0.1;
 
     /** 是否为进化武器 */
-    @property({
-        displayName: '进化武器',
-        tooltip: '勾选后启用进化轨道炮效果，并显示进化专属配置',
-    })
     public configIsAdvancedWeapon: boolean = false;
 
     /** 进化普通怪经验掉落倍率 */
-    @property({
-        type: CCFloat,
-        displayName: '进化经验掉落倍率',
-        tooltip: '进化轨道炮秒杀普通怪物后，其经验掉落拾取时的倍率',
-        visible: function (this: OrbitalCannon) {
-            return this.configIsAdvancedWeapon;
-        },
-    })
     public configAdvancedExperienceDropMultiplier: number = 1.5;
 
     /** 自动施法结果缓存 */
@@ -112,10 +94,13 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         super();
         this.configDesc = '每10秒，在自身周围随机区域引发轨道轰炸，对爆炸范围内的全部敌人造成高额伤害。';
         this.configAffectedAttrIdList = [1];
-        this.configAffectedEntryIdList = [101, 103, 108, 109, 110];
-        this.configCooldownByLevel = [10, 10, 10, 10, 10];
-        this.configDamageByLevel = [1000, 1100, 1200, 1300, 1400];
-        this.configSearchRange = 500;
+        this.configAffectedEntryIdList = [101, 108, 106, 110];
+        this.configCooldownByLevel = [70, 60, 52, 42, 33];
+        this.configDamageByLevel = [1000, 1200, 1400, 1600, 1800];
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 150;
+        this.configProjectileBasePixelDiameter = 75;
+        this.configSearchRange = 400;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -125,6 +110,36 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         };
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        this.configAffectedAttrIdList = [1];
+        this.configAffectedEntryIdList = [101, 108, 106, 110];
+        this.configEffectiveDamageRangeScaleBase = 1;
+        this.configEnableProjectileEffectScale = true;
+        this.configExplosionEffectBasePixelDiameter = 150;
+        this.configProjectileBasePixelDiameter = 75;
+        this.configSearchRange = 400;
+        this.configExplosionCount = 1;
+        this.configExplosionRadius = 400;
+        this.configExperienceBonusDamageRatio = 0.1;
+        this.configAdvancedExperienceDropMultiplier = 1.5;
+        if (skillId === ORBITAL_CANNON_SKILL_ID) {
+            this.configDesc = '在自身周围随机区域引发1次爆炸，对爆炸范围敌人造成高额伤害。';
+            this.configCooldownByLevel = [70, 60, 52, 42, 33];
+            this.configDamageByLevel = [1000, 1200, 1400, 1600, 1800];
+            this.configIsAdvancedWeapon = false;
+            return;
+        }
+        if (skillId === ADVANCED_ORBITAL_CANNON_SKILL_ID) {
+            this.configDesc = '轰炸秒杀全图普通怪物，其经验掉落提升至1.5倍。';
+            this.configCooldownByLevel = [25];
+            this.configDamageByLevel = [2000];
+            this.configIsAdvancedWeapon = true;
+            return;
+        }
+        throw new Error(`[OrbitalCannon] 不支持的技能编号: skillId=${skillId}`);
+    }
+
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -132,7 +147,7 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
 
     /** 注册后启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
-        this.ensureExplosionEffectPoolRegistered(skillSource.skillId);
+        await this.ensureExplosionEffectPoolRegistered(skillSource.skillId);
         if (!this.isSelfManagedAutoSkill()) {
             return;
         }
@@ -166,9 +181,9 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
             targetKey: 'randomAreaAroundCaster',
             triggerKey: 'activeCast',
             impactRadius: this.configSearchRange,
+            explosionCount: this.configExplosionCount,
             explosionRadius: this.configExplosionRadius,
             experienceBonusDamageRatio: this.configExperienceBonusDamageRatio,
-            explosionEffectPrefab: this.configExplosionEffectPrefab,
         };
     }
 
@@ -295,7 +310,11 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
 
     /** 构建最终爆炸次数 */
     private buildExplosionCount() {
-        return ORBITAL_CANNON_BASE_EXPLOSION_COUNT;
+        const explosionCount = this.configExplosionCount | 0;
+        if (explosionCount <= 0) {
+            throw new Error(`[OrbitalCannon] 爆炸次数必须大于0: count=${this.configExplosionCount}`);
+        }
+        return explosionCount;
     }
 
     /** 构建最终爆炸半径 */
@@ -398,9 +417,6 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         damageEffectList: EffectRuntime[],
         effectContext: EffectApplyContext,
     ) {
-        if (this.configExplosionEffectPrefab === null) {
-            throw new Error(`[OrbitalCannon] 爆炸特效预制体未配置: skillId=${skillSource.skillId}`);
-        }
         const effectScale = this.buildExplosionEffectScale(explosionRadius);
         const effectNode = await app.objectPoolManager.spawnAndInit(
             this.buildExplosionEffectPoolKey(skillSource.skillId),
@@ -463,19 +479,17 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
     }
 
     /** 确保爆炸特效对象池已注册 */
-    private ensureExplosionEffectPoolRegistered(skillId: number) {
+    private async ensureExplosionEffectPoolRegistered(skillId: number) {
         const effectPoolKey = this.buildExplosionEffectPoolKey(skillId);
         if (this._registeredExplosionEffectPoolKeySet.has(effectPoolKey)) {
             return;
         }
-        if (this.configExplosionEffectPrefab === null) {
-            throw new Error(`[OrbitalCannon] 爆炸特效预制体未配置: skillId=${skillId}`);
-        }
-        app.objectPoolManager.registerConfig(
+        await app.objectPoolManager.registerConfigByPath(
             effectPoolKey,
-            this.configExplosionEffectPrefab,
+            ORBITAL_CANNON_EXPLOSION_EFFECT_PREFAB_PATH,
             ORBITAL_CANNON_EXPLOSION_EFFECT_WARM_COUNT,
             12,
+            ORBITAL_CANNON_BUNDLE,
             'EffectPlayAnim',
         );
         this._registeredExplosionEffectPoolKeySet.add(effectPoolKey);

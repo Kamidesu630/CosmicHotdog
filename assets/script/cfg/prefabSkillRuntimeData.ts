@@ -1,4 +1,4 @@
-import { instantiate, Node, Prefab } from 'cc';
+import { instantiate, js, Node, Prefab } from 'cc';
 import { EffectRuntime } from './effectRuntimeData';
 import { LoadResMgr } from '../framework/manager/loadResMgr';
 
@@ -11,6 +11,35 @@ import {
     BattleSkillPrefabConfigPreview,
 } from '../game/battle/systems/battleSkillSystem/skill/baseSkillConfig';
 import '../game/battle/systems/battleSkillSystem/skill/registerSkillConfigScripts';
+
+/** 已脱离配置预制体的技能脚本名索引 */
+const HARDCODED_SKILL_SCRIPT_NAME_MAP: Map<number, string> = new Map([
+    [101, 'PierceProjectile'],
+    [1001, 'RocketStorm'],
+    [1002, 'ChainLightning'],
+    [1003, 'TrainCharge'],
+    [1004, 'RabbitGun'],
+    [1005, 'OrbitSword'],
+    [1006, 'RuneStrike'],
+    [1007, 'FireBow'],
+    [1008, 'IceArmor'],
+    [1009, 'Boomerang'],
+    [1010, 'OrbitalCannon'],
+    [1011, 'ShotgunPierce'],
+    [10002, 'LightningStrike'],
+    [10001, 'TrackingRocketStorm'],
+    [10004, 'RabbitGun'],
+    [10005, 'OrbitSword'],
+    [10006, 'RuneStrikePierce'],
+    [10008, 'IceArmor'],
+    [10009, 'Boomerang'],
+    [10010, 'OrbitalCannon'],
+]);
+
+/** 支持按技能编号初始化硬编码配置的技能脚本 */
+type HardcodedSkillConfig = BaseSkillConfig & {
+    initializeSkillConfig(skillId: number): void;
+};
 
 /** 读取预览字符串字段 */
 export function readSkillPreviewString(skillPreview: BattleSkillPrefabConfigPreview, fieldName: string) {
@@ -201,7 +230,7 @@ export interface PrefabSkillDefinitionRuntime {
     /** 技能预览配置 */
     preview: BattleSkillPrefabConfigPreview;
     /** 技能预制体资源 */
-    prefab: Prefab;
+    prefab: Prefab | null;
 }
 
 /** prefab 技能定义缓存中心 */
@@ -267,6 +296,18 @@ export class PrefabSkillRuntimeData {
         return this.getSkillDefinition(skillId).preview;
     }
 
+    /** 创建技能脚本节点 */
+    public createSkillConfigNode(skillId: number) {
+        const skillDefinition = this.getSkillDefinition(skillId);
+        if (skillDefinition.prefab !== null) {
+            return instantiate(skillDefinition.prefab);
+        }
+        if (HARDCODED_SKILL_SCRIPT_NAME_MAP.has(skillId)) {
+            return this.createHardcodedSkillConfigNode(skillId, skillDefinition.scriptName, `skill_${skillId}`);
+        }
+        throw new Error(`[PrefabSkillRuntimeData] 技能缺少创建方式: skillId=${skillId}, scriptName=${skillDefinition.scriptName}`);
+    }
+
     /** 获取单个技能预制体分包 */
     public getSkillPrefabBundle(skillId: number) {
         return this.getSkillDefinition(skillId).prefabBundle;
@@ -325,6 +366,24 @@ export class PrefabSkillRuntimeData {
 
     /** 加载单个技能定义 */
     private async loadSkillDefinition(skillId: number, skillRow: NewSkillRow, prefabBundle: string, prefabPath: string) {
+        const hardcodedScriptName = HARDCODED_SKILL_SCRIPT_NAME_MAP.get(skillId);
+        if (hardcodedScriptName !== undefined) {
+            const configNode = this.createHardcodedSkillConfigNode(skillId, hardcodedScriptName, `skill_preview_${skillId}`);
+            const skillConfig = configNode.getComponent(BaseSkillConfig);
+            if (skillConfig === null) {
+                throw new Error(`[PrefabSkillRuntimeData] 硬编码技能节点缺少 BaseSkillConfig: skillId=${skillId}, scriptName=${hardcodedScriptName}`);
+            }
+            const preview = this.buildMergedSkillPreview(skillId, skillRow, skillConfig.getPrefabConfigPreview(), prefabBundle);
+            configNode.destroy();
+            return {
+                skillId: skillId,
+                prefabBundle: prefabBundle,
+                prefabPath: prefabPath,
+                scriptName: hardcodedScriptName,
+                preview: preview,
+                prefab: null,
+            };
+        }
         await this._loadResMgr.loadBundle(prefabBundle);
         const prefab = await this._loadResMgr.loadAsset<Prefab>(prefabPath, Prefab, prefabBundle);
         const prefabNode = instantiate(prefab);
@@ -344,6 +403,18 @@ export class PrefabSkillRuntimeData {
             preview: preview,
             prefab: prefab,
         };
+    }
+
+    /** 按已注册脚本名创建硬编码技能组件 */
+    private createHardcodedSkillConfigNode(skillId: number, scriptName: string, nodeName: string) {
+        const scriptCtor = js.getClassByName(scriptName) as (new () => HardcodedSkillConfig) | null | undefined;
+        if (scriptCtor === null || scriptCtor === undefined) {
+            throw new Error(`[PrefabSkillRuntimeData] 硬编码技能脚本未注册: skillId=${skillId}, scriptName=${scriptName}`);
+        }
+        const configNode = new Node(nodeName);
+        const skillConfig = configNode.addComponent(scriptCtor);
+        skillConfig.initializeSkillConfig(skillId);
+        return configNode;
     }
 
     /** 合并技能表公共字段与技能脚本扩展字段 */

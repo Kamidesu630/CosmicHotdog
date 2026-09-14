@@ -12,6 +12,14 @@ const WATER_RIPPLE_EFFECT_MAX_COUNT = 100;
 /** 狐爷冲击技能配置 */
 @ccclass('FoxRush')
 export class FoxRush extends PierceProjectile {
+    /** 冲击区域展开速度 */
+    @property({
+        type: CCFloat,
+        displayName: '冲击区域展开速度',
+        tooltip: '冲击区域表现沿施法方向展开的速度',
+    })
+    public configFlySpeed: number = 750;
+
     /** 增益区域特效预制体 */
     @property({
         type: Prefab,

@@ -1,4 +1,4 @@
-import { _decorator, Animation, CCFloat, CCInteger, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { buildSkillPreviewEffectList } from '../../../../../cfg/prefabSkillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
@@ -8,58 +8,40 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
-const { ccclass, property } = _decorator;
+const { ccclass } = _decorator;
+
+/** 普通连锁闪电技能编号 */
+const CHAIN_LIGHTNING_SKILL_ID = 1002;
+
+/** 技能资源分包 */
+const CHAIN_LIGHTNING_BUNDLE = 'skill';
+
+/** 闪电链接特效资源路径 */
+const LIGHTNING_EFFECT_PREFAB_PATH = 'heroSkill/weapon/chainLightning/prefab/frame_1';
+
+/** 施法闪光特效资源路径 */
+const CAST_EFFECT_PREFAB_PATH = 'heroSkill/weapon/chainLightning/prefab/frame_2';
 
 /** 连锁闪电技能脚本执行器 */
 @ccclass('ChainLightning')
 export class ChainLightning extends BaseWeaponSkillConfig {
 
-    /** 连锁闪电表现预制体 */
-    @property({
-        type: Prefab,
-        displayName: '闪电链接特效',
-        tooltip: '拖入连锁闪电每一段链接使用的表现预制体',
-    })
-    public configLightningEffectPrefab: Prefab | null = null;
+    /** 连锁闪电表现预制体缓存 */
+    private _lightningEffectPrefab: Prefab = null;
 
-    /** 触发闪光表现预制体 */
-    @property({
-        type: Prefab,
-        displayName: '触发技能特效',
-        tooltip: '拖入施法瞬间播放的闪光或起手特效预制体',
-    })
-    public configCastEffectPrefab: Prefab | null = null;
+    /** 触发闪光表现预制体缓存 */
+    private _castEffectPrefab: Prefab = null;
 
     /** 每级最大弹射次数 */
-    @property({
-        type: [CCInteger],
-        displayName: '弹射次数',
-        tooltip: '每次施法最多连锁到多少个敌人',
-    })
     public configJumpCountByLevel: number[] = [5, 5, 7, 7, 9];
 
     /** 连锁搜索半径 */
-    @property({
-        type: CCFloat,
-        displayName: '弹射半径',
-        tooltip: '每次从当前目标继续搜索下一个目标的最大半径',
-    })
-    public configJumpRadius: number = 500;
+    public configJumpRadius: number = 300;
 
     /** 每跳伤害衰减 */
-    @property({
-        type: CCFloat,
-        displayName: '伤害衰减',
-        tooltip: '每次后续弹射相对上一跳的伤害衰减比例',
-    })
     public configDamageDecay: number = 0.2;
 
     /** 相邻两跳的间隔 */
-    @property({
-        type: CCFloat,
-        displayName: '弹射间隔',
-        tooltip: '相邻两次弹射之间的等待时间',
-    })
     public configJumpInterval: number = 0.05;
 
     /** 连锁闪电施法闪光对象池键 */
@@ -99,7 +81,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         this.configAffectedEntryIdList = [101, 109, 108, 103];
         this.configCooldownByLevel = [5.5, 4, 4, 2.5, 2.5];
         this.configDamageByLevel = [100, 190, 280, 370, 460];
-        this.configSearchRange = 600;
+        this.configSearchRange = 500;
         this._autoCastResult = {
             centerNode: null,
             centerWorldPosition: new Vec3(),
@@ -109,6 +91,21 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         };
     }
 
+    /** 按技能编号写入完整硬编码默认配置 */
+    public initializeSkillConfig(skillId: number) {
+        if (skillId !== CHAIN_LIGHTNING_SKILL_ID) {
+            throw new Error(`[ChainLightning] 不支持的技能编号: skillId=${skillId}`);
+        }
+        this.configDesc = '对目标释放闪电，并在附近敌人间连锁弹射。';
+        this.configCooldownByLevel = [5.5, 4, 4, 2.5, 2.5];
+        this.configDamageByLevel = [100, 190, 280, 370, 460];
+        this.configSearchRange = 500;
+        this.configJumpCountByLevel = [5, 5, 7, 7, 9];
+        this.configJumpRadius = 300;
+        this.configDamageDecay = 0.2;
+        this.configJumpInterval = 0.05;
+    }
+
     /** 当前技能是否由脚本自管自动循环 */
     public isSelfManagedAutoSkill() {
         return true;
@@ -116,6 +113,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
 
     /** 注册后启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        await this.loadEffectPrefabs();
         if (!this.isSelfManagedAutoSkill()) {
             return;
         }
@@ -150,8 +148,6 @@ export class ChainLightning extends BaseWeaponSkillConfig {
             targetRelation: 'enemy',
             targetKey: 'nearestEnemy',
             triggerKey: 'activeCast',
-            lightningEffectPrefab: this.configLightningEffectPrefab,
-            castEffectPrefab: this.configCastEffectPrefab,
             searchRange: this.configSearchRange,
             jumpCountByLevel: this.configJumpCountByLevel.slice(),
             jumpRadius: this.configJumpRadius,
@@ -338,7 +334,6 @@ export class ChainLightning extends BaseWeaponSkillConfig {
             return null;
         }
         if (targetRuntime.campId === skillSource.campId) {
-            return null;
             throw new Error(`[ChainLightning] 连锁闪电首目标阵营非法: skillId=${skillSource.skillId}, targetNode=${firstTargetNode.name}`);
         }
         return firstTargetNode;
@@ -491,11 +486,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         fromWorldPosition: Vec3,
         toWorldPosition: Vec3,
     ) {
-        const effectPrefab = skillSource.skillPreview['lightningEffectPrefab'] as Prefab | null;
-        if (effectPrefab === null) {
-            return;
-        }
-        const effectNode = instantiate(effectPrefab);
+        const effectNode = instantiate(this._lightningEffectPrefab);
         effectNode.parent = app.combatData.worldRoot.effectRoot;
         effectNode.active = true;
         this._activeLightningEffectNodeList.push(effectNode);
@@ -530,7 +521,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         }
         app.objectPoolManager.registerConfig(
             ChainLightning.CAST_LIGHT_POOL_KEY,
-            this.configCastEffectPrefab,
+            this._castEffectPrefab,
             1,
             100,
         );
@@ -558,7 +549,16 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         this.recycleCastLightLater(effectNode, lifeSeconds);
     }
 
-    /** 加载闪电特效预制体 */
+    /** 加载脚本固定绑定的表现预制体 */
+    private async loadEffectPrefabs() {
+        const prefabList = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(LIGHTNING_EFFECT_PREFAB_PATH, Prefab, CHAIN_LIGHTNING_BUNDLE),
+            app.loadResMgr.loadAsset<Prefab>(CAST_EFFECT_PREFAB_PATH, Prefab, CHAIN_LIGHTNING_BUNDLE),
+        ]);
+        this._lightningEffectPrefab = prefabList[0];
+        this._castEffectPrefab = prefabList[1];
+        this.ensureCastLightPoolRegistered();
+    }
 
     /** 播放闪电特效动画并返回生命周期秒数 */
     private playEffectAnimation(effectNode: Node) {
