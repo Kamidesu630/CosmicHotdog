@@ -1,0 +1,15 @@
+{
+  "105": {
+    "name": "波纹齐射",
+    "damage": 100,
+    "cooldown": 5,
+    "reaction": 3,
+    "scriptName": "WaveBarrage",
+    "searchRange": 600,
+    "triggeredAnimationDuration": 0.5,
+    "barrageCount": 12,
+    "barrageLength": 800,
+    "barrageWidth": 100,
+    "edgeRadius": 10
+  }
+}

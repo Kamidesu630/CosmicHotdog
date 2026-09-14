@@ -4,8 +4,6 @@
     "damage": 100,
     "cooldown": 10,
     "reaction": 3,
-    "skillBundle": "skill",
-    "skillPath": "enemySkill/halfSlash/prefab/halfSlash",
     "scriptName": "HalfSlash",
     "searchRange": 9999,
     "triggeredAnimationDuration": 0.5

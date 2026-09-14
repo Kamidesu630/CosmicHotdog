@@ -4,8 +4,6 @@
     "damage": 100,
     "cooldown": 5,
     "reaction": 1.5,
-    "skillBundle": "skill",
-    "skillPath": "enemySkill/deathCharge/prefab/deathCharge",
     "scriptName": "DeathCharge",
     "searchRange": 500,
     "triggeredAnimationDuration": 0.5,

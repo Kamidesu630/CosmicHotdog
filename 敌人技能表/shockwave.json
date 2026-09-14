@@ -4,8 +4,6 @@
     "damage": 100,
     "cooldown": 5,
     "reaction": 3,
-    "skillBundle": "skill",
-    "skillPath": "enemySkill/shockwave/prefab/shockwave",
     "scriptName": "Shockwave",
     "searchRange": 400,
     "triggeredAnimationDuration": 0.5,

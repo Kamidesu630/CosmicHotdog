@@ -1,0 +1,10 @@
+{
+  "102": {
+    "name": "死亡处决",
+    "cooldown": 20,
+    "reaction": 5,
+    "scriptName": "DeathExecution",
+    "searchRange": 500,
+    "triggeredAnimationDuration": 0
+  }
+}

@@ -1,0 +1,28 @@
+﻿{
+  "104": {
+    "name": "灵符爆发",
+    "damage": [70],
+    "cooldown": [8],
+    "attrId": [1001],
+    "entryIdList": [101],
+    "desc": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+    "iconBundle": "common",
+    "iconPath": "icon/icon_common_skill_1",
+    "defaultCooldown": false,
+    "scriptName": "ShotgunBurst",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlyDuration": 1.4,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [3],
+    "projectileCountByLevel": [5],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  }
+}

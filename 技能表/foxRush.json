@@ -6,8 +6,6 @@
     "attrId": [1001],
     "entryIdList": [107],
     "desc": "朝瞄准方向释放狐爷，对路径上的敌人造成伤害，并生成增益区域。",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/hero/foxRush/prefab/foxRush",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_7",
     "defaultCooldown": true,

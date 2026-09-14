@@ -2,8 +2,6 @@
   "106": {
     "name": "双生火焰",
     "desc": "任意武器完成一次施放后，有30%概率为下一次霰弹穿透额外积累1颗子弹。",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/hero/extraAmmo/prefab/extraAmmo",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_6",
     "defaultCooldown": false,

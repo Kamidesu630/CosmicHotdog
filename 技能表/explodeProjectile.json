@@ -6,8 +6,6 @@
     "attrId": [1001, 1013],
     "entryIdList": [101],
     "desc": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/hero/explodeProjectile/prefab/explodeProjectile",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_2",
     "defaultCooldown": true,

@@ -6,8 +6,6 @@
     "attrId": [1001],
     "entryIdList": [101],
     "desc": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
-    "skillBundle": "skill",
-    "skillPath": "heroSkill/hero/shotgunBurst/prefab/shotgunBurst",
     "iconBundle": "common",
     "iconPath": "icon/icon_common_skill_1",
     "defaultCooldown": false,

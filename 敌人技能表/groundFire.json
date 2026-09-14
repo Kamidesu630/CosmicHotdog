@@ -4,8 +4,6 @@
     "damage": 25,
     "cooldown": 10,
     "reaction": 3,
-    "skillBundle": "skill",
-    "skillPath": "enemySkill/groundFire/prefab/groundFire",
     "scriptName": "GroundFire",
     "searchRange": 400,
     "triggeredAnimationDuration": 0.5,

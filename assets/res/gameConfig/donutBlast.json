@@ -1,0 +1,13 @@
+{
+  "104": {
+    "name": "月环冲击",
+    "damage": 100,
+    "cooldown": 5,
+    "reaction": 3,
+    "scriptName": "DonutBlast",
+    "searchRange": 300,
+    "triggeredAnimationDuration": 0.5,
+    "innerRadius": 200,
+    "outerRadius": 600
+  }
+}
