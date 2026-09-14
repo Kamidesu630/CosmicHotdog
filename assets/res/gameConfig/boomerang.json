@@ -78,7 +78,6 @@
     "searchRange": 600,
     "isAdvancedWeapon": true,
     "scatterProjectileFlyDistance": 1200,
-    "scatterProjectileFlySpeed": 1000,
     "scatterProjectileHitRadius": 35,
     "scatterProjectileDamage": 0,
     "projectileCountByLevel": [
@@ -86,6 +85,7 @@
     ],
     "projectileHitRadius": 50,
     "moveSpeedToDamageRatio": 0.3,
-    "projectileWarmCount": 8
+    "projectileWarmCount": 8,
+    "scatterProjectileFlySpeed": 1000
   }
 }

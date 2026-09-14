@@ -17,7 +17,7 @@
     ],
     "desc": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlyDuration": 1.4,
+    "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
     "waveCountByLevel": [
       3

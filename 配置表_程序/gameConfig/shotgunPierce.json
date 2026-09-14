@@ -25,7 +25,7 @@
     ],
     "desc": "锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlyDuration": 2,
+    "projectileFlySpeed": 500,
     "searchRange": 700,
     "projectileCountByLevel": [
       1,

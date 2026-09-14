@@ -24,7 +24,7 @@
     ],
     "desc": "对最近敌人，连续发射符箓飞弹。命中时造成伤害。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlyDuration": 2,
+    "projectileFlySpeed": 750,
     "searchRange": 600,
     "projectileCount": 1,
     "waveCountByLevel": [
@@ -60,7 +60,7 @@
     ],
     "desc": "发射巨量可穿透的符箓，对沿途敌人造成伤害。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlyDuration": 2,
+    "projectileFlySpeed": 750,
     "searchRange": 700,
     "projectileCount": 1,
     "waveCountByLevel": [
