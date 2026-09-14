@@ -17,7 +17,7 @@
     ],
     "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlyDuration": 2,
+    "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
     "needManualAim": true,
     "indicatorShape": "rect",

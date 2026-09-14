@@ -107,7 +107,6 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         }
         this.configEnableProjectileEffectScale = true;
         this.configProjectileBasePixelDiameter = TRAIN_PROJECTILE_BASE_PIXEL_DIAMETER;
-        this.configEnableProjectileDurationSpeed = true;
     }
 
     /** 当前技能是否由脚本自管自动循环 */
@@ -233,7 +232,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
         bulletScript.fadeInSeconds = TRAIN_FADE_DURATION_SECONDS;
         bulletScript.fadeOutSeconds = TRAIN_FADE_DURATION_SECONDS;
         bulletScript.fadeOutLeadSeconds = TRAIN_FADE_DURATION_SECONDS;
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(projectileResult);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.flyDistance = finalHitLength;
         bulletScript.hitRadius = finalHitWidth * 0.5;
         bulletScript.damageRange = 0;
@@ -428,15 +427,11 @@ export class TrainCharge extends BaseWeaponSkillConfig {
     }
 
     /** 构建弹丸飞行速度 */
-    private buildProjectileFlySpeed(projectileResult: BattleSkillScriptProjectileResult) {
-        if (this.configProjectileFlyDuration <= 0) {
-            throw new Error(`[TrainCharge] 列车飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
+    private buildProjectileFlySpeed() {
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[TrainCharge] 列车飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
         }
-        const distance = Vec3.distance(projectileResult.spawnWorldPosition, projectileResult.landingWorldPosition);
-        if (distance <= 0) {
-            throw new Error(`[TrainCharge] 列车出生点与目标点距离必须大于0: distance=${distance}`);
-        }
-        return distance / this.configProjectileFlyDuration;
+        return this.configProjectileFlySpeed;
     }
 
     /** 构建伤害效果列表 */

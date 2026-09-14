@@ -100,7 +100,6 @@ export class FoxRush extends PierceProjectile {
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = FOX_RUSH_HIT_EFFECT_BASE_PIXEL_DIAMETER;
         this.configProjectileBasePixelDiameter = FOX_RUSH_PROJECTILE_BASE_PIXEL_DIAMETER;
-        this.configEnableProjectileDurationSpeed = true;
         this.configNeedManualAim = true;
         this.configIndicatorShape = 'rect' as never;
     }

@@ -37,7 +37,6 @@ export class ExtraAmmo extends BaseHeroPassiveSkillConfig {
         this.configDamageByLevel = [];
         this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = false;
-        this.configEnableProjectileDurationSpeed = false;
         this.configSearchRange = 0;
     }
 

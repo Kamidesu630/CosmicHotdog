@@ -179,11 +179,8 @@ export abstract class BaseSkillConfig extends BaseWindow {
     /** 弹丸原始像素直径 */
     public configProjectileBasePixelDiameter: number = 75;
 
-    /** 是否按飞行时长计算速度 */
-    public configEnableProjectileDurationSpeed: boolean = false;
-
-    /** 子弹飞行时长 */
-    public configProjectileFlyDuration: number = 0.5;
+    /** 弹丸飞行速度 */
+    public configProjectileFlySpeed: number = 0;
 
     /** 当前全部等待任务 */
     private _waitTaskList: SkillWaitTask[] = [];
@@ -427,8 +424,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
         preview['enableProjectileEffectScale'] = this.configEnableProjectileEffectScale;
         preview['explosionEffectBasePixelDiameter'] = this.configExplosionEffectBasePixelDiameter;
         preview['projectileBasePixelDiameter'] = this.configProjectileBasePixelDiameter;
-        preview['enableProjectileDurationSpeed'] = this.configEnableProjectileDurationSpeed;
-        preview['projectileFlyDuration'] = this.configProjectileFlyDuration;
+        preview['projectileFlySpeed'] = this.configProjectileFlySpeed;
         return preview;
     }
 
@@ -453,11 +449,6 @@ export abstract class BaseSkillConfig extends BaseWindow {
     /** 是否启用子弹特效比例缩放 */
     protected shouldUseProjectileEffectScale() {
         return this.configEnableProjectileEffectScale;
-    }
-
-    /** 是否启用按飞行时长反推速度 */
-    protected shouldUseProjectileDurationSpeed() {
-        return this.configEnableProjectileDurationSpeed;
     }
 
     /** 构建弹丸根节点缩放 */
@@ -488,29 +479,6 @@ export abstract class BaseSkillConfig extends BaseWindow {
             throw new Error(`[BaseSkillConfig] 爆炸特效原始像素直径必须大于0: diameter=${basePixelDiameter}`);
         }
         return finalExplosionRadius * 2 / basePixelDiameter;
-    }
-
-    /** 按起点终点距离和飞行时长反推飞行速度 */
-    protected buildProjectileFlySpeedByDuration(
-        startWorldPosition: Vec3,
-        endWorldPosition: Vec3,
-        defaultFlySpeed: number,
-    ) {
-        if (!this.shouldUseProjectileDurationSpeed()) {
-            return defaultFlySpeed;
-        }
-        if (defaultFlySpeed <= 0) {
-            throw new Error(`[BaseSkillConfig] 默认飞行速度必须大于0: speed=${defaultFlySpeed}`);
-        }
-        const flyDuration = this.configProjectileFlyDuration;
-        if (flyDuration <= 0) {
-            throw new Error(`[BaseSkillConfig] 子弹飞行时长必须大于0: duration=${flyDuration}`);
-        }
-        const distance = Vec3.distance(startWorldPosition, endWorldPosition);
-        if (distance <= 0) {
-            return defaultFlySpeed;
-        }
-        return distance / flyDuration;
     }
 
 }

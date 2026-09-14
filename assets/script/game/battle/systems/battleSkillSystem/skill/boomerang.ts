@@ -52,8 +52,8 @@ export class Boomerang extends BaseWeaponSkillConfig {
     /** 是否启用进化散射效果 */
     public configIsAdvancedWeapon: boolean = false;
 
-    /** 进化散射常规弹飞行时长 */
-    public configScatterProjectileFlyDuration: number = 0;
+    /** 进化散射常规弹飞行速度 */
+    public configScatterProjectileFlySpeed: number = 0;
 
     /** 进化散射常规弹最大飞行距离 */
     public configScatterProjectileFlyDistance: number = 0;
@@ -108,7 +108,6 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
     constructor() {
         super();
-        this.configEnableProjectileDurationSpeed = true;
     }
 
     /** 按技能编号初始化表外固定配置 */
@@ -384,7 +383,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
             this.configScatterProjectileHitRadius,
         );
         bulletScript.poolKey = projectilePoolKey;
-        bulletScript.flySpeed = this.buildFlySpeedByDuration(finalFlyDistance, this.configProjectileFlyDuration, '回旋镖');
+        bulletScript.flySpeed = this.buildFlySpeed(this.configProjectileFlySpeed, '回旋镖');
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
@@ -479,7 +478,7 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
         const bulletScript = this.getScatterBulletScript(bulletNode);
         bulletScript.poolKey = scatterProjectilePoolKey;
-        bulletScript.flySpeed = this.buildFlySpeedByDuration(flyDistance, this.configScatterProjectileFlyDuration, '进化散射子弹');
+        bulletScript.flySpeed = this.buildFlySpeed(this.configScatterProjectileFlySpeed, '进化散射子弹');
         bulletScript.flyDistance = flyDistance;
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = 0;
@@ -586,12 +585,12 @@ export class Boomerang extends BaseWeaponSkillConfig {
         return attributeStats.buildSkillCountValue(this.buildAttributeSkillConfig(), safeProjectileCount);
     }
 
-    /** 按最终飞行距离和配置时长计算速度 */
-    private buildFlySpeedByDuration(flyDistance: number, flyDuration: number, projectileName: string) {
-        if (flyDuration <= 0) {
-            throw new Error(`[Boomerang] ${projectileName}飞行时长必须大于0: flyDuration=${flyDuration}`);
+    /** 校验弹丸飞行速度 */
+    private buildFlySpeed(flySpeed: number, projectileName: string) {
+        if (flySpeed <= 0) {
+            throw new Error(`[Boomerang] ${projectileName}飞行速度必须大于0: flySpeed=${flySpeed}`);
         }
-        return flyDistance / flyDuration;
+        return flySpeed;
     }
 
     /** 构建进化散射常规弹最大飞行距离 */

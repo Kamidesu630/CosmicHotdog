@@ -66,7 +66,6 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
         this.configDamageByLevel = [];
         this.configEffectiveDamageRangeScaleBase = 1;
         this.configEnableProjectileEffectScale = false;
-        this.configEnableProjectileDurationSpeed = false;
         this.configSearchRange = 0;
         this.configEnablePassiveSkillProgress = true;
         this.configEnablePassiveSkillProgressText = true;

@@ -260,7 +260,7 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         const damageRange = this.buildExplosionRange(skillSource);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(this._projectileSpawnWorldPosition, landingWorldPosition);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.flyDistance = this.buildProjectileFlyDistance(skillSource);
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = damageRange;
@@ -390,8 +390,11 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
     }
 
     /** 构建最终飞行速度 */
-    private buildProjectileFlySpeed(spawnWorldPosition: Vec3, landingWorldPosition: Vec3) {
-        return this.buildProjectileFlySpeedByDuration(spawnWorldPosition, landingWorldPosition, this.configProjectileFlySpeed);
+    private buildProjectileFlySpeed() {
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[TrackingRocketStorm] 导弹飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
+        }
+        return this.configProjectileFlySpeed;
     }
 
     /** 构建最终命中半径 */

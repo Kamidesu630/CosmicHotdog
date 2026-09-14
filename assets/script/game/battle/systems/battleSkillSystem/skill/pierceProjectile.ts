@@ -74,7 +74,6 @@ export class PierceProjectile extends BaseManualSkillConfig {
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = 100;
         this.configProjectileBasePixelDiameter = 100;
-        this.configEnableProjectileDurationSpeed = true;
         this._projectileResult = {
             spawnWorldPosition: new Vec3(),
             landingWorldPosition: new Vec3(),
@@ -282,18 +281,18 @@ export class PierceProjectile extends BaseManualSkillConfig {
         this._registeredHitEffectPoolKeySet.add(hitEffectPoolKey);
     }
 
-    /** 按飞行距离和飞行时间计算弹丸速度 */
+    /** 校验弹丸飞行速度 */
     private buildProjectileFlySpeed() {
         if (this.configFlyDistance <= 0) {
             throw new Error(`[PierceProjectile] 弹丸飞行距离必须大于0: flyDistance=${this.configFlyDistance}`);
         }
-        if (this.configProjectileFlyDuration <= 0) {
-            throw new Error(`[PierceProjectile] 弹丸飞行时间必须大于0: flyDuration=${this.configProjectileFlyDuration}`);
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[PierceProjectile] 弹丸飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
         }
         if (this.configHitWidth <= 0) {
             throw new Error(`[PierceProjectile] 命中宽度必须大于0: hitWidth=${this.configHitWidth}`);
         }
-        return this.configFlyDistance / this.configProjectileFlyDuration;
+        return this.configProjectileFlySpeed;
     }
 
     /** 读取穿透弹脚本 */

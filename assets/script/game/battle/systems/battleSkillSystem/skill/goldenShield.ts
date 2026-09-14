@@ -95,7 +95,6 @@ export class GoldenShield extends BaseManualSkillConfig {
         this.configAffectedAttrIdList = [];
         this.configAffectedEntryIdList = [];
         this.configEnableProjectileEffectScale = false;
-        this.configEnableProjectileDurationSpeed = false;
     }
 
     /** 技能注册后初始化特效对象池 */

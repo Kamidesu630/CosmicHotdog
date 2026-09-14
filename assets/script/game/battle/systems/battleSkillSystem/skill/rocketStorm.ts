@@ -376,7 +376,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         const damageRange = this.buildExplosionRange(skillSource);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(projectileResult);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.flyDistance = this.buildProjectileFlyDistance(skillSource);
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = damageRange;
@@ -446,12 +446,11 @@ export class RocketStorm extends BaseWeaponSkillConfig {
     }
 
     /** 构建火箭飞行速度 */
-    private buildProjectileFlySpeed(projectileResult: BattleSkillScriptProjectileResult) {
-        return this.buildProjectileFlySpeedByDuration(
-            projectileResult.spawnWorldPosition,
-            projectileResult.landingWorldPosition,
-            this.configProjectileFlySpeed,
-        );
+    private buildProjectileFlySpeed() {
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[RocketStorm] 火箭飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
+        }
+        return this.configProjectileFlySpeed;
     }
 
     /** 构建火箭命中半径 */

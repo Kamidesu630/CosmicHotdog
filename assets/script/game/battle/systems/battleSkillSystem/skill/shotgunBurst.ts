@@ -131,7 +131,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = SHOTGUN_BURST_HIT_EFFECT_BASE_PIXEL_DIAMETER;
         this.configProjectileBasePixelDiameter = SHOTGUN_BURST_PROJECTILE_BASE_PIXEL_DIAMETER;
-        this.configEnableProjectileDurationSpeed = true;
         this._arriveThreshold = SHOTGUN_BURST_ARRIVE_THRESHOLD;
     }
 
@@ -286,7 +285,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         );
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
-        bulletScript.flySpeed = this.buildProjectileFlySpeed(finalFlyDistance, this.configProjectileFlyDuration);
+        bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.damageRange = 0;
@@ -554,12 +553,12 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         return waveInterval;
     }
 
-    /** 按最终飞行距离和飞行时间构建弹丸速度 */
-    private buildProjectileFlySpeed(projectileFlyDistance: number, projectileFlyDuration: number) {
-        if (projectileFlyDuration <= 0) {
-            throw new Error(`[ShotgunBurst] 弹丸飞行时间必须大于0: projectileFlyDuration=${projectileFlyDuration}`);
+    /** 校验弹丸飞行速度 */
+    private buildProjectileFlySpeed() {
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[ShotgunBurst] 弹丸飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
         }
-        return projectileFlyDistance / projectileFlyDuration;
+        return this.configProjectileFlySpeed;
     }
 
     /** 构建弹丸飞行距离 */

@@ -74,7 +74,6 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         if (skillId !== RUNE_STRIKE_SKILL_ID) {
             throw new Error(`[RuneStrike] 不支持的技能编号: skillId=${skillId}`);
         }
-        this.configEnableProjectileDurationSpeed = true;
     }
 
     /** 当前技能是否由脚本自身管理自动释放循环 */
@@ -342,14 +341,10 @@ export class RuneStrike extends BaseWeaponSkillConfig {
 
     /** 构建弹丸飞行速度 */
     private buildProjectileFlySpeed() {
-        if (this.configProjectileFlyDuration <= 0) {
-            throw new Error(`[RuneStrike] 弹丸飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[RuneStrike] 弹丸飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
         }
-        const distance = Vec3.distance(this._casterWorldPosition, this._lockedImpactWorldPosition);
-        if (distance <= 0) {
-            throw new Error(`[RuneStrike] 弹丸飞行距离必须大于0: distance=${distance}`);
-        }
-        return distance / this.configProjectileFlyDuration;
+        return this.configProjectileFlySpeed;
     }
 
     /** 构建弹丸飞行距离 */

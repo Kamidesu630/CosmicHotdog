@@ -129,7 +129,6 @@ export class FireBow extends BaseWeaponSkillConfig {
         super();
         this.configExplosionEffectBasePixelDiameter = 100;
         this.configProjectileBasePixelDiameter = 20;
-        this.configEnableProjectileDurationSpeed = true;
     }
 
     /** 按技能编号初始化表外固定配置 */
@@ -312,7 +311,7 @@ export class FireBow extends BaseWeaponSkillConfig {
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         const finalFlyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
-        bulletScript.flySpeed = this.buildFireBowProjectileFlySpeed(finalFlyDistance);
+        bulletScript.flySpeed = this.buildFireBowProjectileFlySpeed();
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
@@ -563,12 +562,12 @@ export class FireBow extends BaseWeaponSkillConfig {
         return waveInterval;
     }
 
-    /** 按最终飞行距离和配置时长计算速度 */
-    private buildFireBowProjectileFlySpeed(flyDistance: number) {
-        if (this.configProjectileFlyDuration <= 0) {
-            throw new Error(`[FireBow] 弹丸飞行时长必须大于0: flyDuration=${this.configProjectileFlyDuration}`);
+    /** 校验弹丸飞行速度 */
+    private buildFireBowProjectileFlySpeed() {
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[FireBow] 弹丸飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
         }
-        return flyDistance / this.configProjectileFlyDuration;
+        return this.configProjectileFlySpeed;
     }
 
     /** 构建弹丸飞行距离 */

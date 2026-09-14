@@ -90,7 +90,6 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         this.configEnableProjectileEffectScale = true;
         this.configExplosionEffectBasePixelDiameter = EXPLODE_EFFECT_BASE_PIXEL_DIAMETER;
         this.configProjectileBasePixelDiameter = EXPLODE_PROJECTILE_BASE_PIXEL_DIAMETER;
-        this.configEnableProjectileDurationSpeed = true;
     }
 
     /** 读取主动技能瞄准器形状 */
@@ -165,7 +164,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         const finalExplosionRadius = this.buildExplosionRadius(skillSource, attributeStats);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
-        bulletScript.flySpeed = this.buildFinalFlySpeed(projectileResult);
+        bulletScript.flySpeed = this.buildFinalFlySpeed();
         bulletScript.flyDistance = this.configFlyDistance;
         bulletScript.hitRadius = finalTouchHitRadius;
         bulletScript.damageRange = finalExplosionRadius;
@@ -243,12 +242,11 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
     }
 
     /** 构建最终飞行速度 */
-    private buildFinalFlySpeed(projectileResult: BattleSkillScriptProjectileResult) {
-        if (this.configProjectileFlyDuration <= 0) {
-            throw new Error(`[ExplodeProjectile] 飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
+    private buildFinalFlySpeed() {
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[ExplodeProjectile] 飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
         }
-        return Vec3.distance(projectileResult.spawnWorldPosition, projectileResult.landingWorldPosition)
-            / this.configProjectileFlyDuration;
+        return this.configProjectileFlySpeed;
     }
 
     /** 构建供属性系统使用的最小技能运行配置 */

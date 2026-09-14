@@ -88,7 +88,6 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
             throw new Error(`[ShotgunPierce] 不支持的技能编号: skillId=${skillId}`);
         }
         this.configEnableProjectileEffectScale = false;
-        this.configEnableProjectileDurationSpeed = true;
     }
 
     /** 当前技能由脚本自身管理自动释放 */
@@ -416,12 +415,12 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         return waveInterval;
     }
 
-    /** 按飞行距离和飞行时间计算弹丸速度 */
+    /** 校验弹丸飞行速度 */
     private buildProjectileFlySpeed() {
-        if (this.configProjectileFlyDuration <= 0) {
-            throw new Error(`[ShotgunPierce] 弹丸飞行时间必须大于0: duration=${this.configProjectileFlyDuration}`);
+        if (this.configProjectileFlySpeed <= 0) {
+            throw new Error(`[ShotgunPierce] 弹丸飞行速度必须大于0: speed=${this.configProjectileFlySpeed}`);
         }
-        return this.configProjectileFlyDistance / this.configProjectileFlyDuration;
+        return this.configProjectileFlySpeed;
     }
 
     /** 校验弹丸飞行距离 */
