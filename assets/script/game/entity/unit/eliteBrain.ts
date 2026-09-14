@@ -1,28 +1,12 @@
-import { _decorator, Node, Prefab, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
-import { EnemySkillBrainBase } from './enemySkillBrainBase';
+import { EnemySkillBrainBase, EnemySkillIndexRow, EnemySkillTableRow } from './enemySkillBrainBase';
 import { UnitStatus } from './unitStatus';
 import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 import type { BattleFrameScheduler } from '../../battle/systems/battleFrameScheduler';
 
 const { ccclass } = _decorator;
-
-/** 敌方技能配置 */
-interface EnemySkillConfig {
-    /** 技能名称 */
-    name: string;
-    /** 技能资源分包 */
-    skillBundle: string;
-    /** 默认反应时长 */
-    reaction: number;
-    /** 技能资源路径 */
-    skillPath: string;
-    /** 技能伤害，空值时使用预制体配置 */
-    damage?: unknown;
-    /** 技能冷却，空值时使用预制体配置 */
-    cooldown?: unknown;
-}
 
 /** 精英技能运行时 */
 interface EliteSkillRuntime {
@@ -30,10 +14,6 @@ interface EliteSkillRuntime {
     skillId: number;
     /** 技能名称 */
     name: string;
-    /** 技能资源分包 */
-    skillBundle: string;
-    /** 技能资源路径 */
-    skillPath: string;
     /** 默认反应时长 */
     reaction: number;
     /** 技能组件 */
@@ -282,39 +262,24 @@ export class EliteBrain extends EnemySkillBrainBase {
 
     /** 加载单个精英技能运行时 */
     private async loadEliteSkillRuntime(skillId: number) {
-        const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillConfig>>(ENEMY_SKILL_TABLE_NAME);
-        const skillRow = enemySkillTable[String(skillId)];
-        if (skillRow === undefined) {
+        const enemySkillIndexTable = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>(ENEMY_SKILL_TABLE_NAME);
+        const skillIndexRow = enemySkillIndexTable[String(skillId)];
+        if (skillIndexRow === undefined) {
             throw new Error(`[EliteBrain] 敌方技能配置不存在: skillId=${skillId}`);
         }
 
-        const skillBundle = this.readRequiredStringField(skillRow.skillBundle, ENEMY_SKILL_TABLE_NAME, String(skillId), 'skillBundle');
-        const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, ENEMY_SKILL_TABLE_NAME, String(skillId), 'reaction');
-        const skillPath = this.readRequiredStringField(skillRow.skillPath, ENEMY_SKILL_TABLE_NAME, String(skillId), 'skillPath');
-        const skillName = this.readRequiredStringField(skillRow.name, ENEMY_SKILL_TABLE_NAME, String(skillId), 'name');
-        const skillDamage = this.parseOptionalPositiveNumber(skillRow.damage, ENEMY_SKILL_TABLE_NAME, String(skillId), 'damage');
-        const skillCooldown = this.parseOptionalNonNegativeNumber(skillRow.cooldown, ENEMY_SKILL_TABLE_NAME, String(skillId), 'cooldown');
-
-        let component: BaseEnemySkill;
-        if (this.hasHardcodedEnemySkillConfig(skillId)) {
-            component = await this.buildHardcodedEnemySkillComponent(
-                skillId,
-                skillReaction,
-                skillDamage,
-                skillCooldown,
-                'EliteBrain',
-            );
+        const tableName = this.readRequiredStringField(skillIndexRow.table, ENEMY_SKILL_TABLE_NAME, String(skillId), 'table');
+        const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillTableRow>>(tableName);
+        const skillRow = enemySkillTable[String(skillId)];
+        if (skillRow === undefined) {
+            throw new Error(`[EliteBrain] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
         }
-        else {
-            await app.loadResMgr.loadBundle(skillBundle);
-            const skillPrefab = await app.loadResMgr.loadAsset<Prefab>(skillPath, Prefab, skillBundle);
-            component = this.buildEnemySkillComponent(skillPrefab, skillId, skillReaction, skillDamage, skillCooldown, skillPath, 'EliteBrain');
-        }
+        const skillReaction = this.parseNonNegativeNumber(skillRow.reaction, tableName, String(skillId), 'reaction');
+        const skillName = this.readRequiredStringField(skillRow.name, tableName, String(skillId), 'name');
+        const component = await this.buildHardcodedEnemySkillComponent(skillId, skillRow, tableName, 'EliteBrain');
         return {
             skillId: skillId,
             name: skillName,
-            skillBundle: skillBundle,
-            skillPath: skillPath,
             reaction: skillReaction,
             component: component,
         } as EliteSkillRuntime;

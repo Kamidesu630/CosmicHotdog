@@ -4,7 +4,6 @@
     "damage": 100,
     "cooldown": 10,
     "reaction": 3,
-    "scriptName": "HalfSlash",
     "searchRange": 9999,
     "triggeredAnimationDuration": 0.5
   }

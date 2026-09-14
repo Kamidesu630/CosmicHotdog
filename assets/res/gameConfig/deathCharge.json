@@ -4,7 +4,6 @@
     "damage": 100,
     "cooldown": 5,
     "reaction": 1.5,
-    "scriptName": "DeathCharge",
     "searchRange": 500,
     "triggeredAnimationDuration": 0.5,
     "chargeDistance": 600,

@@ -29,6 +29,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'weaponOptionData', 'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',
     'rocketStorm', 'runeStrike', 'shotgunBurst', 'shotgunPierce', 'trainCharge',
+    'deathCharge', 'deathExecution', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage',
 ] as const;
 
 /** 配置加载阶段通知 */

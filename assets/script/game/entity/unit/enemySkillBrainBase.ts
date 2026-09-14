@@ -21,6 +21,46 @@ type HardcodedEnemySkillConfig = BaseEnemySkill & {
     prepareEnemySkillResources?: () => Promise<void>;
 };
 
+/** 敌方技能索引配置 */
+export interface EnemySkillIndexRow {
+    /** 敌方技能拆分表名称 */
+    table: string;
+}
+
+/** 敌方技能拆分表配置 */
+export interface EnemySkillTableRow {
+    /** 技能名称 */
+    name: string;
+    /** 默认反应时长 */
+    reaction: unknown;
+    /** 技能伤害 */
+    damage?: unknown;
+    /** 技能冷却 */
+    cooldown: unknown;
+    [key: string]: unknown;
+}
+
+/** 拆分表字段对应的技能组件配置字段 */
+const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
+    reaction: 'configReactionDuration',
+    damage: 'configDamage',
+    cooldown: 'configCooldownSeconds',
+    searchRange: 'configSearchRange',
+    triggeredAnimationDuration: 'triggeredAnimationDuration',
+    chargeDistance: 'configChargeDistance',
+    chargeWidth: 'configChargeWidth',
+    chargeDuration: 'configChargeDuration',
+    innerRadius: 'configInnerRadius',
+    outerRadius: 'configOuterRadius',
+    durationSeconds: 'configDurationSeconds',
+    spawnIntervalSeconds: 'configSpawnIntervalSeconds',
+    radius: 'configRadius',
+    barrageCount: 'configBarrageCount',
+    barrageLength: 'configBarrageLength',
+    barrageWidth: 'configBarrageWidth',
+    edgeRadius: 'configEdgeRadius',
+};
+
 /** 已脱离配置预制体的敌方技能脚本名索引 */
 const HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP: Map<number, string> = new Map([
     [101, 'DeathCharge'],
@@ -201,9 +241,8 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
     /** 直接在敌方单位节点上创建硬编码技能组件 */
     protected async buildHardcodedEnemySkillComponent(
         skillId: number,
-        skillReaction: number,
-        skillDamage: number | null,
-        skillCooldown: number | null,
+        skillRow: EnemySkillTableRow,
+        tableName: string,
         ownerName: string,
     ) {
         const safeSkillId = skillId | 0;
@@ -231,18 +270,41 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
 
         runtimeComponent.initializeEnemySkillConfig(safeSkillId);
         runtimeComponent.configSkillId = safeSkillId;
-        runtimeComponent.configReactionDuration = skillReaction;
-        if (skillDamage !== null) {
-            runtimeComponent.configDamage = skillDamage;
-        }
-        if (skillCooldown !== null) {
-            runtimeComponent.configCooldownSeconds = skillCooldown;
-        }
+        this.applyEnemySkillTableConfig(runtimeComponent, skillRow, tableName, String(safeSkillId));
         if (typeof runtimeComponent.prepareEnemySkillResources === 'function') {
             await runtimeComponent.prepareEnemySkillResources();
         }
         runtimeComponent.initUI();
         return runtimeComponent;
+    }
+
+    /** 将拆分表数值完整应用到技能组件 */
+    private applyEnemySkillTableConfig(
+        runtimeComponent: HardcodedEnemySkillConfig,
+        skillRow: EnemySkillTableRow,
+        tableName: string,
+        rowKey: string,
+    ) {
+        const componentConfig = runtimeComponent as unknown as Record<string, unknown>;
+        const fieldNameList = Object.keys(skillRow);
+        for (let i = 0; i < fieldNameList.length; i++) {
+            const fieldName = fieldNameList[i];
+            if (fieldName === 'name') {
+                continue;
+            }
+            const componentFieldName = ENEMY_SKILL_CONFIG_FIELD_MAP[fieldName];
+            if (componentFieldName === undefined) {
+                throw new Error(`[${this.constructor.name}] 敌方技能拆分表存在未注册字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+            }
+            if (!(componentFieldName in runtimeComponent)) {
+                throw new Error(`[${this.constructor.name}] 敌方技能组件缺少配置字段: table=${tableName}, row=${rowKey}, field=${fieldName}, componentField=${componentFieldName}`);
+            }
+            const rawValue = skillRow[fieldName];
+            if (typeof rawValue !== 'number' || !Number.isFinite(rawValue)) {
+                throw new Error(`[${this.constructor.name}] 敌方技能拆分表数值非法: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+            }
+            componentConfig[componentFieldName] = rawValue;
+        }
     }
 
     /** 解析正整数 */

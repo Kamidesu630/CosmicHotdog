@@ -1,0 +1,13 @@
+{
+  "101": {
+    "name": "死亡冲撞",
+    "damage": 100,
+    "cooldown": 5,
+    "reaction": 1.5,
+    "searchRange": 500,
+    "triggeredAnimationDuration": 0.5,
+    "chargeDistance": 600,
+    "chargeWidth": 200,
+    "chargeDuration": 0.5
+  }
+}

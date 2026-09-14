@@ -1,0 +1,10 @@
+{
+  "107": {
+    "name": "半场刀",
+    "damage": 100,
+    "cooldown": 10,
+    "reaction": 3,
+    "searchRange": 9999,
+    "triggeredAnimationDuration": 0.5
+  }
+}
