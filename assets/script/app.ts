@@ -151,7 +151,7 @@ class App{
         this._colorAffixRuntimeData = new ColorAffixRuntimeData(this._dataConfig);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData, this._loadResMgr);
-        this._prefabSkillRuntimeData = new PrefabSkillRuntimeData(this._dataConfig, this._loadResMgr);
+        this._prefabSkillRuntimeData = new PrefabSkillRuntimeData(this._dataConfig);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._gameRulesConfig = new GameRulesConfig(this._dataConfig);
         this._taskRuntimeData = new TaskRuntimeData(this._dataConfig);

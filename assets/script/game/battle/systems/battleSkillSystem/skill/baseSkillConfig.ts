@@ -122,6 +122,33 @@ interface SkillWaitTask {
     resolve: ((result: boolean) => void) | ((result: number) => void);
 }
 
+/** 技能表公共字段与组件字段映射 */
+const SKILL_TABLE_COMMON_FIELD_MAP: Record<string, string> = {
+    desc: 'configDesc',
+    damage: 'configDamageByLevel',
+    cooldown: 'configCooldownByLevel',
+    attrId: 'configAffectedAttrIdList',
+    entryIdList: 'configAffectedEntryIdList',
+};
+
+/** 不写入技能组件的运行时描述字段 */
+const SKILL_RUNTIME_METADATA_FIELD_SET: Set<string> = new Set([
+    'skillId',
+    'skillName',
+    'name',
+    'iconPath',
+    'iconBundle',
+    'bundleName',
+    'defaultCooldown',
+    'isUpgrade',
+    'castMode',
+    'affectedAttrKeyList',
+    'affectedAttrIdList',
+    'affectedEntryIdList',
+    'damageByLevel',
+    'cooldownByLevel',
+]);
+
 /** 技能预制体配置基类 */
 @ccclass('BaseSkillConfig')
 export abstract class BaseSkillConfig extends BaseWindow {
@@ -244,34 +271,61 @@ export abstract class BaseSkillConfig extends BaseWindow {
         return this._prefabConfigPreviewCache;
     }
 
-    /**
-     * 应用由 skillData 合并得到的运行时配置。
-     * 表字段已在合并层完成“有值覆盖、未填写回退预制体”，这里仅同步至实际结算组件。
-     */
+    /** 应用由技能拆分表生成的运行时配置 */
     public applyRuntimeConfigPreview(preview: BattleSkillPrefabConfigPreview) {
-        this.configDesc = preview.desc;
-        this.configAffectedAttrIdList = this.readPreviewNumberArray(preview, 'affectedAttrIdList');
-        this.configAffectedEntryIdList = this.readPreviewNumberArray(preview, 'affectedEntryIdList');
-        this.configCooldownByLevel = this.readPreviewNumberArray(preview, 'cooldownByLevel');
-        this.configDamageByLevel = this.readPreviewNumberArray(preview, 'damageByLevel');
+        const previewRecord = preview as Record<string, unknown>;
+        const componentRecord = this as unknown as Record<string, unknown>;
+        const fieldNameList = Object.keys(previewRecord);
+        for (let i = 0; i < fieldNameList.length; i++) {
+            const fieldName = fieldNameList[i];
+            if (SKILL_RUNTIME_METADATA_FIELD_SET.has(fieldName)) {
+                continue;
+            }
+            const mappedFieldName = SKILL_TABLE_COMMON_FIELD_MAP[fieldName];
+            const componentFieldName = mappedFieldName === undefined
+                ? `config${fieldName.charAt(0).toUpperCase()}${fieldName.slice(1)}`
+                : mappedFieldName;
+            if (!(componentFieldName in componentRecord)) {
+                throw new Error(`[BaseSkillConfig] 技能表字段没有对应组件配置: skillId=${preview.skillId}, field=${fieldName}, componentField=${componentFieldName}`);
+            }
+            componentRecord[componentFieldName] = this.cloneAndValidateRuntimeField(
+                preview.skillId,
+                fieldName,
+                previewRecord[fieldName],
+                componentRecord[componentFieldName],
+            );
+        }
         this._prefabConfigPreviewCache = null;
     }
 
-    /** 将已合并预览中的数值数组复制给运行时组件 */
-    private readPreviewNumberArray(preview: BattleSkillPrefabConfigPreview, fieldName: string) {
-        const rawValue = preview[fieldName];
-        if (!Array.isArray(rawValue)) {
-            return [];
-        }
-        const result: number[] = new Array<number>(rawValue.length);
-        for (let i = 0; i < rawValue.length; i++) {
-            const value = Number(rawValue[i]);
-            if (!Number.isFinite(value)) {
-                throw new Error(`[BaseSkillConfig] 运行时技能配置数组项非法: field=${fieldName}, index=${i}, value=${rawValue[i]}`);
+    /** 校验并复制技能表字段，防止共享数组被技能运行状态修改 */
+    private cloneAndValidateRuntimeField(
+        skillId: number,
+        fieldName: string,
+        rawValue: unknown,
+        currentValue: unknown,
+    ) {
+        if (Array.isArray(currentValue)) {
+            if (!Array.isArray(rawValue)) {
+                throw new Error(`[BaseSkillConfig] 技能表数组字段非法: skillId=${skillId}, field=${fieldName}`);
             }
-            result[i] = value;
+            const result: number[] = new Array<number>(rawValue.length);
+            for (let i = 0; i < rawValue.length; i++) {
+                const itemValue = rawValue[i];
+                if (typeof itemValue !== 'number' || !Number.isFinite(itemValue)) {
+                    throw new Error(`[BaseSkillConfig] 技能表数组项非法: skillId=${skillId}, field=${fieldName}, index=${i}, value=${itemValue}`);
+                }
+                result[i] = itemValue;
+            }
+            return result;
         }
-        return result;
+        if (typeof currentValue !== typeof rawValue) {
+            throw new Error(`[BaseSkillConfig] 技能表字段类型不匹配: skillId=${skillId}, field=${fieldName}, expected=${typeof currentValue}, actual=${typeof rawValue}`);
+        }
+        if (typeof rawValue === 'number' && !Number.isFinite(rawValue)) {
+            throw new Error(`[BaseSkillConfig] 技能表数值字段非法: skillId=${skillId}, field=${fieldName}, value=${rawValue}`);
+        }
+        return rawValue;
     }
 
     /** 当前技能是否允许手动释放 */

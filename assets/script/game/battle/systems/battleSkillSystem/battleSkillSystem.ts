@@ -594,7 +594,7 @@ export class BattleSkillSystem extends BaseWindow {
     private findSkillConfig(configNode: Node, skillId: number) {
         const skillConfig = configNode.getComponent(BaseSkillConfig);
         if (skillConfig === null) {
-            throw new Error(`[BattleSkillSystem] 技能 prefab 根节点缺少 BaseSkillConfig: skillId=${skillId}`);
+            throw new Error(`[BattleSkillSystem] 技能运行节点缺少 BaseSkillConfig: skillId=${skillId}`);
         }
         return skillConfig;
     }
