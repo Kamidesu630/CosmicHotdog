@@ -37,6 +37,8 @@ interface BossTimelineStepRuntime {
 interface BossSkillRuntime {
     /** 技能编号 */
     skillId: number;
+    /** 技能逻辑类型 */
+    skillType: string;
     /** 技能名称 */
     name: string;
     /** 默认反应时长 */
@@ -56,8 +58,8 @@ interface HeroDeadEventData {
 /** Boss 时间线死亡回退秒数 */
 const BOSS_TIMELINE_HERO_DEATH_ROLLBACK_SECONDS = 30;
 
-/** 死亡冲撞技能编号 */
-const DEATH_CHARGE_SKILL_ID = 101;
+/** 死亡冲撞技能逻辑类型 */
+const DEATH_CHARGE_SKILL_TYPE = 'deathCharge';
 
 /** Boss 回场淡出淡入时长 */
 const BOSS_ARENA_CENTER_TELEPORT_FADE_DURATION = 0.33;
@@ -441,7 +443,7 @@ export class BossBrain extends EnemySkillBrainBase {
                 throw new Error(`[BossBrain] 同秒技能批次不能重复技能编号: timeLine=${timelineStepList[i].timeLine}, skillId=${skillId}`);
             }
             addedSkillIdSet.add(skillId);
-            if (skillId === DEATH_CHARGE_SKILL_ID) {
+            if (this.isDeathChargeSkill(skillId)) {
                 containsDeathCharge = true;
             } else {
                 containsNonDeathCharge = true;
@@ -455,7 +457,16 @@ export class BossBrain extends EnemySkillBrainBase {
 
     /** 判断该技能批次是否需要先传送至场地中心 */
     private shouldTeleportToArenaCenterBeforeCast(timelineStepList: BossTimelineStepRuntime[]) {
-        return timelineStepList[0].bossSkillId !== DEATH_CHARGE_SKILL_ID;
+        return !this.isDeathChargeSkill(timelineStepList[0].bossSkillId);
+    }
+
+    /** 判断配置编号是否使用死亡冲撞逻辑 */
+    private isDeathChargeSkill(skillId: number) {
+        const skillRuntime = this._bossSkillRuntimeMap.get(skillId);
+        if (skillRuntime === undefined) {
+            throw new Error(`[BossBrain] Boss 技能运行时缺失: unit=${this.unitController.unitData.name}, skillId=${skillId}`);
+        }
+        return skillRuntime.skillType === DEATH_CHARGE_SKILL_TYPE;
     }
 
     /** 计算 Boss 战场地中心世界坐标 */
@@ -555,6 +566,7 @@ export class BossBrain extends EnemySkillBrainBase {
         const component = await this.buildEnemySkillRuntimeComponent(definition);
         return {
             skillId: skillId,
+            skillType: definition.skillType,
             name: definition.name,
             reaction: definition.reaction,
             component: component,

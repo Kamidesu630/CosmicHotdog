@@ -229,7 +229,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
     private async ensureProjectilePoolRegistered(skillId: number) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillId);
         if (!this._registeredProjectilePoolKeySet.has(projectilePoolKey)) {
-            if (skillId === PIERCE_PROJECTILE_SKILL_ID) {
+            if (this.configProjectilePrefab === null) {
                 await app.objectPoolManager.registerConfigByPath(
                     projectilePoolKey,
                     PIERCE_PROJECTILE_PREFAB_PATH,
@@ -240,9 +240,6 @@ export class PierceProjectile extends BaseManualSkillConfig {
                 );
             }
             else {
-                if (this.configProjectilePrefab === null) {
-                    throw new Error(`[PierceProjectile] 派生技能弹丸预制体未配置: skillId=${skillId}`);
-                }
                 app.objectPoolManager.registerConfig(
                     projectilePoolKey,
                     this.configProjectilePrefab,
@@ -258,7 +255,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
         if (this._registeredHitEffectPoolKeySet.has(hitEffectPoolKey)) {
             return;
         }
-        if (skillId === PIERCE_PROJECTILE_SKILL_ID) {
+        if (this.configHitEffectPrefab === null) {
             await app.objectPoolManager.registerConfigByPath(
                 hitEffectPoolKey,
                 PIERCE_PROJECTILE_HIT_EFFECT_PREFAB_PATH,
@@ -268,9 +265,6 @@ export class PierceProjectile extends BaseManualSkillConfig {
             );
         }
         else {
-            if (this.configHitEffectPrefab === null) {
-                throw new Error(`[PierceProjectile] 派生技能命中特效预制体未配置: skillId=${skillId}`);
-            }
             app.objectPoolManager.registerConfig(
                 hitEffectPoolKey,
                 this.configHitEffectPrefab,

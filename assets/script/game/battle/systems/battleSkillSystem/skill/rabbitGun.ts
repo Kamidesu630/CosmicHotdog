@@ -599,16 +599,10 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         if (this._registeredSustainEffectPoolKeySet.has(poolKey)) {
             return;
         }
-        let prefabPath = '';
-        if (skillId === RABBIT_GUN_SKILL_ID) {
-            prefabPath = RABBIT_GUN_EFFECT_PREFAB_PATH;
-        }
-        else if (skillId === RABBIT_GUN_ADVANCED_SKILL_ID) {
-            prefabPath = RABBIT_GUN_ADVANCED_EFFECT_PREFAB_PATH;
-        }
-        else {
-            throw new Error(`[RabbitGun] 不支持的持续喷射特效技能编号: skillId=${skillId}`);
-        }
+        /** 当前配置对应的持续喷射特效路径 */
+        const prefabPath = this.configIsAdvancedWeapon
+            ? RABBIT_GUN_ADVANCED_EFFECT_PREFAB_PATH
+            : RABBIT_GUN_EFFECT_PREFAB_PATH;
         await app.objectPoolManager.registerConfigByPath(
             poolKey,
             prefabPath,

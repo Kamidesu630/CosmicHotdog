@@ -19,36 +19,38 @@ interface SkillScriptRegistration {
     castMode: BattleSkillCastMode;
     /** 是否允许升级 */
     isUpgrade: boolean;
+    /** 兼容技能脚本表外固定初始化的标准编号 */
+    initializationSkillId: number;
 }
 
-/** 技能脚本注册索引 */
-const SKILL_SCRIPT_REGISTRATION_MAP: Map<number, SkillScriptRegistration> = new Map([
-    [101, { scriptName: 'PierceProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
-    [102, { scriptName: 'ExplodeProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
-    [103, { scriptName: 'KillingSpree', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [104, { scriptName: 'ShotgunBurst', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
-    [105, { scriptName: 'GoldenShield', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
-    [106, { scriptName: 'ExtraAmmo', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [107, { scriptName: 'FoxRush', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false }],
-    [1001, { scriptName: 'RocketStorm', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1002, { scriptName: 'ChainLightning', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1003, { scriptName: 'TrainCharge', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1004, { scriptName: 'RabbitGun', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1005, { scriptName: 'OrbitSword', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1006, { scriptName: 'RuneStrike', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1007, { scriptName: 'FireBow', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1008, { scriptName: 'IceArmor', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1009, { scriptName: 'Boomerang', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1010, { scriptName: 'OrbitalCannon', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [1011, { scriptName: 'ShotgunPierce', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10001, { scriptName: 'TrackingRocketStorm', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10002, { scriptName: 'LightningStrike', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10004, { scriptName: 'RabbitGun', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10005, { scriptName: 'OrbitSword', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10006, { scriptName: 'RuneStrikePierce', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10008, { scriptName: 'IceArmor', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10009, { scriptName: 'Boomerang', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
-    [10010, { scriptName: 'OrbitalCannon', castMode: BattleSkillCastMode.AUTO, isUpgrade: true }],
+/** 技能类型对应脚本注册索引 */
+const SKILL_SCRIPT_REGISTRATION_MAP: Map<string, SkillScriptRegistration> = new Map([
+    ['pierceProjectile', { scriptName: 'PierceProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false, initializationSkillId: 101 }],
+    ['explodeProjectile', { scriptName: 'ExplodeProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false, initializationSkillId: 102 }],
+    ['killingSpree', { scriptName: 'KillingSpree', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 103 }],
+    ['shotgunBurst', { scriptName: 'ShotgunBurst', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false, initializationSkillId: 104 }],
+    ['goldenShield', { scriptName: 'GoldenShield', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false, initializationSkillId: 105 }],
+    ['extraAmmo', { scriptName: 'ExtraAmmo', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 106 }],
+    ['foxRush', { scriptName: 'FoxRush', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false, initializationSkillId: 107 }],
+    ['rocketStorm', { scriptName: 'RocketStorm', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1001 }],
+    ['chainLightning', { scriptName: 'ChainLightning', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1002 }],
+    ['trainCharge', { scriptName: 'TrainCharge', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1003 }],
+    ['rabbitGun', { scriptName: 'RabbitGun', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1004 }],
+    ['orbitSword', { scriptName: 'OrbitSword', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1005 }],
+    ['runeStrike', { scriptName: 'RuneStrike', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1006 }],
+    ['fireBow', { scriptName: 'FireBow', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1007 }],
+    ['iceArmor', { scriptName: 'IceArmor', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1008 }],
+    ['boomerang', { scriptName: 'Boomerang', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1009 }],
+    ['orbitalCannon', { scriptName: 'OrbitalCannon', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1010 }],
+    ['shotgunPierce', { scriptName: 'ShotgunPierce', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 1011 }],
+    ['trackingRocketStorm', { scriptName: 'TrackingRocketStorm', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10001 }],
+    ['lightningStrike', { scriptName: 'LightningStrike', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10002 }],
+    ['rabbitGunAdvanced', { scriptName: 'RabbitGun', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10004 }],
+    ['orbitSwordAdvanced', { scriptName: 'OrbitSword', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10005 }],
+    ['runeStrikePierce', { scriptName: 'RuneStrikePierce', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10006 }],
+    ['iceArmorAdvanced', { scriptName: 'IceArmor', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10008 }],
+    ['boomerangAdvanced', { scriptName: 'Boomerang', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10009 }],
+    ['orbitalCannonAdvanced', { scriptName: 'OrbitalCannon', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 10010 }],
 ]);
 
 /** 支持按技能编号初始化硬编码配置的技能脚本 */
@@ -199,6 +201,8 @@ export function buildSkillRuntimeEffectList(skillRuntimeConfig: BattleSkillRunti
 
 /** 技能索引配置 */
 interface SkillIndexRow {
+    /** 技能逻辑类型 */
+    skillType: string;
     /** 技能拆分表名称 */
     table: string;
 }
@@ -247,6 +251,10 @@ type SkillConfigConstructor = new () => HardcodedSkillConfig;
 export interface SkillRuntimeDefinition {
     /** 技能编号 */
     skillId: number;
+    /** 技能逻辑类型 */
+    skillType: string;
+    /** 技能脚本表外固定初始化使用的标准编号 */
+    configInitializationSkillId: number;
     /** 技能脚本名 */
     scriptName: string;
     /** 技能脚本构造器 */
@@ -319,7 +327,7 @@ export class SkillRuntimeData {
         const skillDefinition = this.getSkillDefinition(skillId);
         const configNode = new Node(`skill_${skillId}`);
         const skillConfig = configNode.addComponent(skillDefinition.scriptCtor);
-        skillConfig.initializeSkillConfig(skillId);
+        skillConfig.initializeSkillConfig(skillDefinition.configInitializationSkillId);
         return configNode;
     }
 
@@ -354,13 +362,14 @@ export class SkillRuntimeData {
                 throw new Error(`[SkillRuntimeData] 技能编号重复: table=${SKILL_DATA_TABLE_NAME}, row=${skillRowKey}, skillId=${skillId}`);
             }
 
+            const skillType = this.readRequiredStringField(skillIndexRow, 'skillType', SKILL_DATA_TABLE_NAME, skillRowKey);
             const tableName = this.readRequiredStringField(skillIndexRow, 'table', SKILL_DATA_TABLE_NAME, skillRowKey);
             const skillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>(tableName);
             const skillRow = skillTable[skillRowKey];
             if (skillRow === undefined) {
                 throw new Error(`[SkillRuntimeData] 技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
             }
-            const skillDefinition = this.buildSkillDefinition(skillId, skillRow, tableName);
+            const skillDefinition = this.buildSkillDefinition(skillId, skillType, skillRow, tableName);
             skillDefinitionMap.set(skillId, skillDefinition);
             if (onProgress) {
                 onProgress(i + 1, totalCount);
@@ -370,10 +379,10 @@ export class SkillRuntimeData {
     }
 
     /** 直接由配置表构建技能定义 */
-    private buildSkillDefinition(skillId: number, skillRow: NewSkillRow, tableName: string) {
-        const scriptRegistration = SKILL_SCRIPT_REGISTRATION_MAP.get(skillId);
+    private buildSkillDefinition(skillId: number, skillType: string, skillRow: NewSkillRow, tableName: string) {
+        const scriptRegistration = SKILL_SCRIPT_REGISTRATION_MAP.get(skillType);
         if (scriptRegistration === undefined) {
-            throw new Error(`[SkillRuntimeData] 技能脚本映射不存在: skillId=${skillId}`);
+            throw new Error(`[SkillRuntimeData] 技能类型没有对应脚本: skillId=${skillId}, skillType=${skillType}`);
         }
         const scriptName = scriptRegistration.scriptName;
         const scriptCtor = js.getClassByName(scriptName) as (new () => HardcodedSkillConfig) | null | undefined;
@@ -382,8 +391,10 @@ export class SkillRuntimeData {
         }
         return {
             skillId: skillId,
+            skillType: skillType,
             scriptName: scriptName,
             scriptCtor: scriptCtor,
+            configInitializationSkillId: scriptRegistration.initializationSkillId,
             config: this.buildSkillRuntimeConfig(skillId, skillRow, tableName, scriptRegistration),
         } as SkillRuntimeDefinition;
     }

@@ -23,6 +23,8 @@ type HardcodedEnemySkillConfig = BaseEnemySkill & {
 
 /** 敌方技能索引配置 */
 export interface EnemySkillIndexRow {
+    /** 敌方技能逻辑类型 */
+    skillType: string;
     /** 敌方技能拆分表名称 */
     table: string;
 }
@@ -44,6 +46,10 @@ export interface EnemySkillTableRow {
 export interface EnemySkillRuntimeDefinition {
     /** 敌方技能编号 */
     skillId: number;
+    /** 敌方技能逻辑类型 */
+    skillType: string;
+    /** 技能脚本表外固定初始化使用的标准编号 */
+    initializationSkillId: number;
     /** 敌方技能名称 */
     name: string;
     /** 默认反应时长 */
@@ -77,15 +83,15 @@ const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
     edgeRadius: 'configEdgeRadius',
 };
 
-/** 已脱离配置预制体的敌方技能脚本名索引 */
-const HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP: Map<number, string> = new Map([
-    [101, 'DeathCharge'],
-    [102, 'DeathExecution'],
-    [103, 'Shockwave'],
-    [104, 'DonutBlast'],
-    [105, 'WaveBarrage'],
-    [106, 'GroundFire'],
-    [107, 'HalfSlash'],
+/** 敌方技能类型对应的脚本与标准初始化编号 */
+const ENEMY_SKILL_SCRIPT_REGISTRATION_MAP: Map<string, { scriptName: string; initializationSkillId: number }> = new Map([
+    ['deathCharge', { scriptName: 'DeathCharge', initializationSkillId: 101 }],
+    ['deathExecution', { scriptName: 'DeathExecution', initializationSkillId: 102 }],
+    ['shockwave', { scriptName: 'Shockwave', initializationSkillId: 103 }],
+    ['donutBlast', { scriptName: 'DonutBlast', initializationSkillId: 104 }],
+    ['waveBarrage', { scriptName: 'WaveBarrage', initializationSkillId: 105 }],
+    ['groundFire', { scriptName: 'GroundFire', initializationSkillId: 106 }],
+    ['halfSlash', { scriptName: 'HalfSlash', initializationSkillId: 107 }],
 ]);
 
 /** 敌方技能脑通用基类 */
@@ -225,7 +231,7 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
             runtimeComponent = this.node.addComponent(componentCtor);
         }
 
-        runtimeComponent.initializeEnemySkillConfig(safeSkillId);
+        runtimeComponent.initializeEnemySkillConfig(definition.initializationSkillId);
         runtimeComponent.configSkillId = safeSkillId;
         this.applyEnemySkillTableConfig(
             runtimeComponent,
@@ -252,22 +258,26 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         if (skillIndexRow === undefined) {
             throw new Error(`[${ownerName}] 敌方技能配置不存在: skillId=${skillId}`);
         }
+        const skillType = this.readRequiredStringField(skillIndexRow.skillType, ENEMY_SKILL_TABLE_NAME, rowKey, 'skillType');
         const tableName = this.readRequiredStringField(skillIndexRow.table, ENEMY_SKILL_TABLE_NAME, rowKey, 'table');
         const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillTableRow>>(tableName);
         const skillRow = enemySkillTable[rowKey];
         if (skillRow === undefined) {
             throw new Error(`[${ownerName}] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
         }
-        const scriptName = HARDCODED_ENEMY_SKILL_SCRIPT_NAME_MAP.get(skillId);
-        if (scriptName === undefined) {
-            throw new Error(`[${ownerName}] 敌方技能未注册硬编码脚本: skillId=${skillId}`);
+        const scriptRegistration = ENEMY_SKILL_SCRIPT_REGISTRATION_MAP.get(skillType);
+        if (scriptRegistration === undefined) {
+            throw new Error(`[${ownerName}] 敌方技能类型没有对应脚本: skillId=${skillId}, skillType=${skillType}`);
         }
+        const scriptName = scriptRegistration.scriptName;
         const componentCtor = js.getClassByName(scriptName) as (new () => HardcodedEnemySkillConfig) | null | undefined;
         if (componentCtor === null || componentCtor === undefined) {
             throw new Error(`[${ownerName}] 敌方技能脚本未注册到 Cocos: skillId=${skillId}, scriptName=${scriptName}`);
         }
         const definition: EnemySkillRuntimeDefinition = {
             skillId: skillId,
+            skillType: skillType,
+            initializationSkillId: scriptRegistration.initializationSkillId,
             name: this.readRequiredStringField(skillRow.name, tableName, rowKey, 'name'),
             reaction: this.parseNonNegativeNumber(skillRow.reaction, tableName, rowKey, 'reaction'),
             tableName: tableName,
