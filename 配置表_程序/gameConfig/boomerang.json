@@ -29,12 +29,8 @@
     ],
     "desc": "发射血滴子，命中去程与回程沿途敌人各一次。",
     "effectiveDamageRangeScaleBase": 1,
-    "enableProjectileEffectScale": true,
-    "explosionEffectBasePixelDiameter": 150,
-    "projectileBasePixelDiameter": 80,
     "projectileFlySpeed": 1000,
     "searchRange": 600,
-    "isAdvancedWeapon": false,
     "scatterProjectileFlyDistance": 600,
     "scatterProjectileHitRadius": 50,
     "scatterProjectileDamage": 0,
@@ -46,8 +42,7 @@
       5
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3,
-    "projectileWarmCount": 8
+    "moveSpeedToDamageRatio": 0.3
   },
   "10009": {
     "name": "子母回旋刃",
@@ -71,12 +66,8 @@
     ],
     "desc": "血滴子对首个命中的敌人造成弹丸散射效果。",
     "effectiveDamageRangeScaleBase": 1,
-    "enableProjectileEffectScale": true,
-    "explosionEffectBasePixelDiameter": 150,
-    "projectileBasePixelDiameter": 80,
     "projectileFlySpeed": 1000,
     "searchRange": 600,
-    "isAdvancedWeapon": true,
     "scatterProjectileFlyDistance": 1200,
     "scatterProjectileHitRadius": 35,
     "scatterProjectileDamage": 0,
@@ -85,7 +76,6 @@
     ],
     "projectileHitRadius": 50,
     "moveSpeedToDamageRatio": 0.3,
-    "projectileWarmCount": 8,
     "scatterProjectileFlySpeed": 1000
   }
 }

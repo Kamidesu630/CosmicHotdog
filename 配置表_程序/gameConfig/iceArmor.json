@@ -78,7 +78,6 @@
     ],
     "armorEntryDamageScale": 0.3,
     "maxHpEntryDamageScale": 0.15,
-    "isAdvancedWeapon": true,
     "advancedFreezeDuration": 5
   }
 }
