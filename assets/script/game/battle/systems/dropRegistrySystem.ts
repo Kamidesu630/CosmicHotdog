@@ -327,6 +327,12 @@ export class DropRegistrySystem extends BaseWindow {
         this.tryFinishPickupAllDrops();
     }
 
+    /** 结束全场掉落收取状态，不影响已经开始的拾取动画 */
+    public stopPickupAllDrops() {
+        this._isPickingAllDrops = false;
+        this._pickupAllFinishedCallback = null;
+    }
+
     /** 清空整局掉落缓存 */
     public clearAllDrops(shouldClearSpatialHash: boolean = true) {
         this._dropMap.clear();

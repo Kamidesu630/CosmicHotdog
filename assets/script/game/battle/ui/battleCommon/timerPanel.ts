@@ -1,7 +1,8 @@
 import { Animation, Label, Node } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
-import { GameOverReason } from '../../../../model/combatData';
+import { BattleMode, GameOverReason } from '../../../../model/combatData';
+import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnData';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 /** 常规波次结束后的额外攻略时间 */
@@ -113,6 +114,13 @@ export class TimerPanel {
         const currentElapsedSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         if (currentElapsedSecond !== this._recordedBattleElapsedSecond) {
             this.recordBattleElapsedSecond(currentElapsedSecond);
+            if (app.combatData.battleMode === BattleMode.ENDLESS) {
+                this.refreshBattleElapsedTimeText(currentElapsedSecond);
+            }
+        }
+
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            return;
         }
 
         if (app.combatData.isBossWaveReached) {
@@ -155,12 +163,22 @@ export class TimerPanel {
         this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
     }
 
+    /** 刷新无尽模式已战斗时间 */
+    private refreshBattleElapsedTimeText(totalSecond: number) {
+        const safeTotalSecond = Math.max(0, totalSecond | 0);
+        const minute = Math.floor(safeTotalSecond / 60);
+        const second = safeTotalSecond % 60;
+        this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
+    }
+
     /** 记录局内累计时长，供结算与任务使用 */
     private recordBattleElapsedSecond(totalSecond: number) {
         const safeTotalSecond = Math.max(0, totalSecond | 0);
         this._recordedBattleElapsedSecond = safeTotalSecond;
         app.commonModel.battleElapsedSecond = safeTotalSecond;
-        app.taskSystem.recordSurviveTimeByCurrentMap(safeTotalSecond);
+        if (app.combatData.battleMode === BattleMode.NORMAL) {
+            app.taskSystem.recordSurviveTimeByCurrentMap(safeTotalSecond);
+        }
     }
 
     /** 更新最后阶段失败倒计时 */
@@ -245,7 +263,9 @@ export class TimerPanel {
             throw new Error(`[TimerPanel] 地图配置不存在: mapId=${mapId}`);
         }
 
-        const spawnWaveTableName = String(mapRow.spawnWave);
+        const spawnWaveTableName = app.combatData.battleMode === BattleMode.ENDLESS
+            ? ENDLESS_SPAWN_WAVE_TABLE_NAME
+            : String(mapRow.spawnWave);
         const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(spawnWaveTableName);
         const waveKeyList = Object.keys(spawnWaveTable);
         let latestNormalWaveEndTime = -1;

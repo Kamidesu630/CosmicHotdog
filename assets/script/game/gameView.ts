@@ -6,7 +6,7 @@ import { MapInitSystems } from './battle/systems/mapInitSystems';
 import { BattlePauseReason } from './battle/systems/battlePauseSystem';
 import { HomeWindowWarmupSystem } from './globalSystem/homeWindowWarmupSystem';
 import { BattleWindowWarmupSystem } from './globalSystem/battleWindowWarmupSystem';
-import { GameOverReason } from '../model/combatData';
+import { BattleMode, GameOverReason } from '../model/combatData';
 import { SettingWindow } from './window/settingWindow';
 const { ccclass } = _decorator;
 
@@ -72,6 +72,7 @@ export class GameView extends BaseView {
 
     /** 跳过局外界面并直接进入启动参数指定的直玩关卡 */
     private async startDirectPlayBattle() {
+        app.combatData.battleMode = BattleMode.NORMAL;
         app.combatData.mapId = app.directPlayMgr.levelId;
         app.battleSaveSystem.clearSave();
         await this.startNormalGame();
@@ -121,6 +122,7 @@ export class GameView extends BaseView {
         this.closeBattleSettingWindow();
         this.invalidateBattleSettingRequest();
         await this.exitCurrentBattleAndClearObjectPools();
+        app.combatData.battleMode = BattleMode.NORMAL;
         await this.preloadStartWindowHeroResources();
         if (!isStartupFlow) {
             app.uiMgr.completeLoadingGameWindow();
@@ -131,6 +133,7 @@ export class GameView extends BaseView {
 
     /** 新用户首次启动时直接进入地图 1 战斗 */
     private async startFirstGameBattle() {
+        app.combatData.battleMode = BattleMode.NORMAL;
         app.combatData.mapId = 1;
         app.battleSaveSystem.clearSave();
         await this.startNormalGame();
@@ -138,6 +141,9 @@ export class GameView extends BaseView {
 
     /** 尝试扣除当前关卡的入场体力 */
     private tryConsumeCurrentMapPhysical() {
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            return true;
+        }
         if (app.userModel.isFirstMapClearFree(app.combatData.mapId)) {
             return true;
         }
@@ -253,7 +259,7 @@ export class GameView extends BaseView {
         const resumedRewardedAdCount = app.battleSaveSystem.consumeResumedRewardedAdCount();
         if (isResumingBattle) {
             app.sdkMgr.restoreCurrentLevelRewardedAdCount(resumedRewardedAdCount);
-        } else {
+        } else if (app.combatData.battleMode === BattleMode.NORMAL) {
             app.sdkMgr.trackLevelEnter(app.combatData.mapId);
         }
     }
@@ -470,6 +476,10 @@ export class GameView extends BaseView {
 
     /** 玩家放弃复活并返回主页时确认本次挑战失败 */
     private onGameFailureConfirmed() {
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this.reportCloudSaveAfterSettlement('无尽模式失败');
+            return;
+        }
         app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         this.reportLevelLog(false);
         this.reportLevelFinishLog(false);
@@ -513,6 +523,10 @@ export class GameView extends BaseView {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this.settleEndlessVictory();
+            return;
+        }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         this.reportLevelLog(true);
         this.reportLevelFinishLog(true);
@@ -547,6 +561,22 @@ export class GameView extends BaseView {
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         this.reportCloudSaveAfterSettlement('胜利');
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 执行无尽模式配置末波胜利结算 */
+    private settleEndlessVictory() {
+        app.audioMgr.stopBgAudio();
+        app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playVictoryClip();
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
+        app.battleSaveSystem.clearSave(BattleMode.ENDLESS);
+        /** 无尽模式全额结算本局获得的金币 */
+        const settledBattleGold = app.combatData.settleBattleGoldGain(1);
+        if (settledBattleGold > 0) {
+            app.userModel.addGold(settledBattleGold, '无尽模式获得');
+        }
+        this.reportCloudSaveAfterSettlement('无尽模式胜利');
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
 
@@ -638,6 +668,9 @@ export class GameView extends BaseView {
 
     /** 发放当前关卡额外奖励的双倍部分 */
     private doubleMapReward() {
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            return;
+        }
         if (!app.combatData.tryDoubleMapReward()) {
             return;
         }

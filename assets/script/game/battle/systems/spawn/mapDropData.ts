@@ -1,5 +1,7 @@
 import app from '../../../../app';
 import { MapDropSpawnType, resolveMapDropSpawnType } from './mapDropSpawnType';
+import { BattleMode } from '../../../../model/combatData';
+import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from './enemySpawnData';
 
 /** 地图配置 */
 interface MapRow {
@@ -105,7 +107,9 @@ export class MapDropData {
         }
 
         /** 当前地图统一波次配置表名称 */
-        const spawnWaveTableName = String(mapRow.spawnWave);
+        const spawnWaveTableName = app.combatData.battleMode === BattleMode.ENDLESS
+            ? ENDLESS_SPAWN_WAVE_TABLE_NAME
+            : String(mapRow.spawnWave);
         /** 当前地图统一波次配置表 */
         const spawnWaveTable = app.dataConfig.getTable<Record<string, MapDropRow>>(spawnWaveTableName);
         this._currentStageRuntime = this.buildStageRuntime(this._mapId, mapRow, spawnWaveTableName, spawnWaveTable);

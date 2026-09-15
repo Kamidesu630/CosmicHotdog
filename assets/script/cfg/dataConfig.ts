@@ -2,7 +2,7 @@ import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
-const USE_LOCAL_GAME_CONFIG = false;
+const USE_LOCAL_GAME_CONFIG = true;
 /** 本地配置资源分包名称 */
 const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 /** 游戏配置 CDN 根地址 
@@ -22,7 +22,7 @@ const REMOTE_CONFIG_CONTENT_PREFIX = 'content:';
 const REMOTE_CONFIG_TABLE_NAME_LIST = [
     '301bossTimeData', 'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
     'colorAffixData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dropPoolItemData', 'durationUpgrade',
-    'effectData', 'enemySkillData', 'expData', 'expGainUpgrade', 'gameRules', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
+    'effectData', 'enemySkillData', 'endlessData', 'expData', 'expGainUpgrade', 'gameRules', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'heroData', 'itemData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
     'spawnWaveData2', 'spawnWaveData3', 'spawnWaveData999', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',

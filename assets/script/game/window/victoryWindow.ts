@@ -3,6 +3,7 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
+import { BattleMode } from '../../model/combatData';
 const { ccclass } = _decorator;
 
 /** 金币物品编号 */
@@ -157,6 +158,10 @@ export class VictoryWindow extends BaseWindow {
         }
         /** 结算窗口挂在全局窗口层，需要先主动关闭，再完成战斗清理 */
         this.closeSelf();
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            app.notification.emit(AppEventType.GAME_INIT_GAME);
+            return;
+        }
         app.notification.emit(AppEventType.GAME_OPEN_BATTLE_PREP_EVENT);
     }
 
@@ -194,6 +199,10 @@ export class VictoryWindow extends BaseWindow {
         this._battleGoldRewardCountText.string = app.combatData.settledBattleGoldReward.toString();
         goldRewardIcon.spriteFrame = goldItemRuntime.spriteFrame;
         this.views['rewardList'].addChild(goldRewardItem);
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = true;
+            return;
+        }
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
         /** 当前地图配置 */

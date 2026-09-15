@@ -1,4 +1,8 @@
 import app from '../../../../app';
+import { BattleMode } from '../../../../model/combatData';
+
+/** 无尽模式波次配置表名称 */
+export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
 
 /** 地图配置 */
 interface MapRow {
@@ -92,14 +96,18 @@ export class EnemySpawnData {
     /** 当前地图编号 */
     private _mapId: number = 1;
 
+    /** 当前构建使用的战斗模式 */
+    private _battleMode: BattleMode = BattleMode.NORMAL;
+
     /** 当前关卡运行时数据 */
     private _currentStageRuntime: SpawnStageRuntime = null;
 
     constructor() {
     }
 
-    public initUI(data?: unknown) {
+    public initUI(data?: unknown, battleMode: BattleMode = app.combatData.battleMode) {
         this._mapId = Number(data);
+        this._battleMode = battleMode;
         this.addListener();
     }
 
@@ -118,11 +126,15 @@ export class EnemySpawnData {
             throw new Error(`[EnemySpawnData] 地图配置不存在: mapId=${this._mapId}`);
         }
         /** 当前地图统一波次配置表名称 */
-        const spawnWaveTableName = String(mapRow.spawnWave);
+        const spawnWaveTableName = this._battleMode === BattleMode.ENDLESS
+            ? ENDLESS_SPAWN_WAVE_TABLE_NAME
+            : String(mapRow.spawnWave);
         /** 当前地图统一波次配置表 */
         const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(spawnWaveTableName);
         /** 当前关卡全局怪物系数 */
-        const globalMultiplier = this.parseOptionalPositiveNumber(mapRow.globalMultiplier, 'mapData', mapKey, 'globalMultiplier', 1);
+        const globalMultiplier = this._battleMode === BattleMode.ENDLESS
+            ? 1
+            : this.parseOptionalPositiveNumber(mapRow.globalMultiplier, 'mapData', mapKey, 'globalMultiplier', 1);
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
             mapId: this._mapId,
@@ -152,7 +164,11 @@ export class EnemySpawnData {
             stageRuntime.waveList.push(waveRuntime);
         }
 
-        stageRuntime.waveList.sort(this.sortWaveRuntime);
+        if (this._battleMode === BattleMode.ENDLESS) {
+            stageRuntime.waveList.sort(this.sortEndlessWaveRuntime);
+        } else {
+            stageRuntime.waveList.sort(this.sortWaveRuntime);
+        }
         this.buildStageWarmupSummary(stageRuntime);
         this._currentStageRuntime = stageRuntime;
     }
@@ -166,9 +182,9 @@ export class EnemySpawnData {
 
         /** 是否为 Boss 波次 */
         const bossWave = waveRow.bossWave === true;
-        /** 波次运行时起始时间，Boss 波不依赖配置时间 */
+        /** 波次运行时起始时间，普通模式 Boss 波不依赖配置时间 */
         let startTime = 0;
-        if (!bossWave) {
+        if (!bossWave || this._battleMode === BattleMode.ENDLESS) {
             startTime = Number(waveRow.startTime);
             if (!Number.isFinite(startTime) || startTime < 0) {
                 throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
@@ -246,6 +262,11 @@ export class EnemySpawnData {
         if (left.startTime !== right.startTime) {
             return left.startTime - right.startTime;
         }
+        return left.wave - right.wave;
+    }
+
+    /** 无尽模式严格按波次编号推进 */
+    private sortEndlessWaveRuntime(left: SpawnWaveRuntime, right: SpawnWaveRuntime) {
         return left.wave - right.wave;
     }
 

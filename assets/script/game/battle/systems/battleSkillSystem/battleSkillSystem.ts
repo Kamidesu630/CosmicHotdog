@@ -485,6 +485,34 @@ export class BattleSkillSystem extends BaseWindow {
         this._isHeroAutoCastStopped = true;
     }
 
+    /** 无尽模式 Boss 拾取阶段结束后恢复玩家自动施法 */
+    public async resumeHeroAutoCastAfterBoss() {
+        this._isHeroAutoCastStopped = false;
+        /** 让已退出的自动施法循环先完成异步收尾 */
+        await Promise.resolve();
+        for (const record of this._skillRecordMap.values()) {
+            if (record.casterNode !== app.combatData.heroData.node) {
+                continue;
+            }
+            const isSelfManagedAutoSkill = record.skillConfig.isSelfManagedAutoSkill;
+            if (isSelfManagedAutoSkill === undefined || !isSelfManagedAutoSkill.call(record.skillConfig)) {
+                continue;
+            }
+            const onSkillSourceRegistered = record.skillConfig.onSkillSourceRegistered;
+            if (onSkillSourceRegistered === undefined) {
+                throw new Error(`[BattleSkillSystem] 自管理自动技能缺少启动入口: skillId=${record.skillId}`);
+            }
+            /** 当前英雄自管理自动技能重启任务 */
+            const restartTask = onSkillSourceRegistered.call(
+                record.skillConfig,
+                this.buildSkillSourceRuntime(record),
+            );
+            restartTask.catch((error) => {
+                console.error(`[BattleSkillSystem] 自管理自动技能重启失败: skillId=${record.skillId}`, error);
+            });
+        }
+    }
+
     /** 统一预热战斗技能指示器对象池 */
     private async preloadBattleIndicatorPools() {
         await Promise.all([

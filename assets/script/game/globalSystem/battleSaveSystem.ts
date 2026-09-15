@@ -6,6 +6,7 @@ import { WeaponEntryLevelRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { LocalCacheMgr, LocalCacheModule } from '../../framework/manager/localCacheMgr';
 import { EnemySpawnData } from '../battle/systems/spawn/enemySpawnData';
 import { HeroController } from '../entity/hero/heroController';
+import { BattleMode } from '../../model/combatData';
 
 /** 局内词条存档数据 */
 interface BattleSaveEntryData {
@@ -31,6 +32,8 @@ interface BattleSaveWeaponData {
 export interface BattleSaveSnapshot {
     /** 存档结构版本 */
     version: number;
+    /** 战斗模式 */
+    battleMode: BattleMode;
     /** 地图编号 */
     mapId: number;
     /** 英雄编号 */
@@ -71,10 +74,12 @@ export interface BattleSaveSnapshot {
 
 /** 局内战斗存档系统 */
 export class BattleSaveSystem {
-    /** 存档缓存键 */
-    private readonly _cacheKey: string = 'battle_save';
+    /** 普通关卡存档缓存键 */
+    private readonly _normalCacheKey: string = 'battle_save';
+    /** 无尽模式存档缓存键 */
+    private readonly _endlessCacheKey: string = 'endless_battle_save';
     /** 当前支持的存档结构版本 */
-    private readonly _saveVersion: number = 7;
+    private readonly _saveVersion: number = 8;
     /** 本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr;
     /** 当前会话是否允许读写局内战斗存档 */
@@ -131,6 +136,7 @@ export class BattleSaveSystem {
 
         const snapshot: BattleSaveSnapshot = {
             version: this._saveVersion,
+            battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
             heroId: app.userModel.useHeroId,
             wave: waveProgress.wave,
@@ -150,26 +156,26 @@ export class BattleSaveSystem {
             weaponList,
             colorAffixId: app.combatData.colorAffixId,
         };
-        this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this._cacheKey, snapshot);
+        this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
     }
 
     /** 判断是否存在可继续的局内存档 */
-    public async hasUsableSave() {
-        const snapshot = this.readSnapshot();
+    public async hasUsableSave(battleMode: BattleMode = BattleMode.NORMAL) {
+        const snapshot = this.readSnapshot(battleMode);
         if (snapshot === null) {
             return false;
         }
         if (snapshot.version !== this._saveVersion) {
-            this.clearSave();
+            this.clearSave(battleMode);
             return false;
         }
         try {
-            await this.validateSnapshot(snapshot);
+            await this.validateSnapshot(snapshot, battleMode);
             return true;
         }
         catch (error) {
             console.warn('[BattleSaveSystem] 局内存档不可用，已删除', error);
-            this.clearSave();
+            this.clearSave(battleMode);
             return false;
         }
     }
@@ -179,25 +185,26 @@ export class BattleSaveSystem {
         if (!this._isEnabled) {
             return false;
         }
-        return this._localCacheMgr.has(LocalCacheModule.BATTLE, this._cacheKey);
+        return this._localCacheMgr.has(LocalCacheModule.BATTLE, this.getCacheKey(app.combatData.battleMode));
     }
 
     /** 读取并设置本次战斗待恢复的存档 */
-    public async prepareResume() {
-        const snapshot = this.readSnapshot();
+    public async prepareResume(battleMode: BattleMode = BattleMode.NORMAL) {
+        const snapshot = this.readSnapshot(battleMode);
         if (snapshot === null) {
             throw new Error('[BattleSaveSystem] 不存在可继续的局内存档');
         }
         try {
-            await this.validateSnapshot(snapshot);
+            await this.validateSnapshot(snapshot, battleMode);
         }
         catch (error) {
-            this.clearSave();
+            this.clearSave(battleMode);
             throw new Error(`[BattleSaveSystem] 局内存档校验失败: ${error}`);
         }
         this._pendingSnapshot = snapshot;
         this._resumedRewardedAdCount = snapshot.rewardedAdCount;
         app.combatData.mapId = snapshot.mapId;
+        app.combatData.battleMode = snapshot.battleMode;
         app.userModel.useHeroId = snapshot.heroId;
     }
 
@@ -214,19 +221,21 @@ export class BattleSaveSystem {
     }
 
     /** 放弃局内存档并按存档进度上报关卡退出 */
-    public abandonSave() {
-        const snapshot = this.readSnapshot();
+    public abandonSave(battleMode: BattleMode = BattleMode.NORMAL) {
+        const snapshot = this.readSnapshot(battleMode);
         if (snapshot === null) {
             throw new Error('[BattleSaveSystem] 局内存档不存在，无法放弃');
         }
-        app.sdkMgr.trackSavedLevelExit(
-            snapshot.mapId,
-            snapshot.battleElapsedSeconds,
-            snapshot.wave,
-            snapshot.battleGoldGain,
-            snapshot.rewardedAdCount,
-        );
-        this.clearSave();
+        if (battleMode === BattleMode.NORMAL) {
+            app.sdkMgr.trackSavedLevelExit(
+                snapshot.mapId,
+                snapshot.battleElapsedSeconds,
+                snapshot.wave,
+                snapshot.battleGoldGain,
+                snapshot.rewardedAdCount,
+            );
+        }
+        this.clearSave(battleMode);
     }
 
     /** 在英雄与刷怪系统初始化完成后恢复战斗 */
@@ -256,26 +265,27 @@ export class BattleSaveSystem {
     }
 
     /** 删除局内存档 */
-    public clearSave() {
+    public clearSave(battleMode: BattleMode = app.combatData.battleMode) {
         this._pendingSnapshot = null;
         this._resumedRewardedAdCount = 0;
         if (!this._isEnabled) {
             return;
         }
-        this._localCacheMgr.remove(LocalCacheModule.BATTLE, this._cacheKey);
+        this._localCacheMgr.remove(LocalCacheModule.BATTLE, this.getCacheKey(battleMode));
     }
 
     /** 读取原始存档 */
-    private readSnapshot() {
+    private readSnapshot(battleMode: BattleMode) {
         if (!this._isEnabled) {
             return null;
         }
-        if (!this._localCacheMgr.has(LocalCacheModule.BATTLE, this._cacheKey)) {
+        const cacheKey = this.getCacheKey(battleMode);
+        if (!this._localCacheMgr.has(LocalCacheModule.BATTLE, cacheKey)) {
             return null;
         }
         const snapshot = this._localCacheMgr.getObject<BattleSaveSnapshot>(
             LocalCacheModule.BATTLE,
-            this._cacheKey,
+            cacheKey,
             null,
         );
         if (snapshot === null) {
@@ -285,9 +295,15 @@ export class BattleSaveSystem {
     }
 
     /** 校验局内存档与当前配置是否匹配 */
-    private async validateSnapshot(snapshot: BattleSaveSnapshot) {
+    private async validateSnapshot(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode) {
         if (snapshot.version !== this._saveVersion) {
             throw new Error(`[BattleSaveSystem] 存档版本不兼容: version=${snapshot.version}`);
+        }
+        if (snapshot.battleMode !== BattleMode.NORMAL && snapshot.battleMode !== BattleMode.ENDLESS) {
+            throw new Error(`[BattleSaveSystem] 存档战斗模式非法: battleMode=${snapshot.battleMode}`);
+        }
+        if (snapshot.battleMode !== expectedBattleMode) {
+            throw new Error(`[BattleSaveSystem] 存档战斗模式不匹配: expected=${expectedBattleMode}, actual=${snapshot.battleMode}`);
         }
         if (!Number.isInteger(snapshot.mapId) || !Number.isInteger(snapshot.heroId)) {
             throw new Error('[BattleSaveSystem] 地图或英雄编号非法');
@@ -340,7 +356,7 @@ export class BattleSaveSystem {
         app.heroRuntimeData.getHeroRuntime(snapshot.heroId);
 
         const enemySpawnData = new EnemySpawnData();
-        enemySpawnData.initUI(snapshot.mapId);
+        enemySpawnData.initUI(snapshot.mapId, snapshot.battleMode);
         const saveWaveRuntime = enemySpawnData.getCurrentStageRuntime().waveMap.get(snapshot.wave);
         if (saveWaveRuntime === undefined || saveWaveRuntime.bossWave !== snapshot.isBossWave) {
             throw new Error(`[BattleSaveSystem] 存档波次不存在或类型不匹配: wave=${snapshot.wave}`);
@@ -362,6 +378,17 @@ export class BattleSaveSystem {
         if (snapshot.colorAffixId !== 0) {
             app.colorAffixRuntimeData.getRuntime(snapshot.colorAffixId);
         }
+    }
+
+    /** 获取指定战斗模式的独立存档键 */
+    private getCacheKey(battleMode: BattleMode) {
+        if (battleMode === BattleMode.NORMAL) {
+            return this._normalCacheKey;
+        }
+        if (battleMode === BattleMode.ENDLESS) {
+            return this._endlessCacheKey;
+        }
+        throw new Error(`[BattleSaveSystem] 不支持的战斗模式: battleMode=${battleMode}`);
     }
 
     /** 恢复英雄构筑与生命值 */

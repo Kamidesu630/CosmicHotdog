@@ -33,7 +33,32 @@ export enum GameOverReason {
     TIME_OUT = 'time_out',
 }
 
+/** 战斗模式 */
+export enum BattleMode {
+    /** 普通关卡 */
+    NORMAL = 'normal',
+    /** 无尽模式 */
+    ENDLESS = 'endless',
+}
+
 export class CombatData{
+    /** 当前战斗模式 */
+    private _battleMode: BattleMode = BattleMode.NORMAL;
+
+    /** 设置当前战斗模式 */
+    public set battleMode(val: BattleMode) {
+        this._battleMode = val;
+    }
+
+    /** 获取当前战斗模式 */
+    public get battleMode() {
+        return this._battleMode;
+    }
+
+    /** 当前是否为无尽模式 */
+    public get isEndlessMode() {
+        return this._battleMode === BattleMode.ENDLESS;
+    }
     /** 当前是否处于战斗进入、战斗运行或结算流程 */
     private _isBattleFlowActive: boolean = false;
 

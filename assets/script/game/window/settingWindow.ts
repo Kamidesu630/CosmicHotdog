@@ -1,6 +1,7 @@
 import { _decorator, Button, Label, Node } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
+import { BattleMode } from '../../model/combatData';
 import { AppEventType } from '../../appEventType';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 const { ccclass } = _decorator;
@@ -27,7 +28,7 @@ export class SettingWindow extends CommonPopupWindow {
     private static readonly GM_WINDOW_CLICK_COUNT: number = 5;
 
     /** 是否允许通过点击隐藏入口打开 GM 窗口 */
-    public static isGmEnabled: boolean = false;
+    public static isGmEnabled: boolean = true;
 
     /** 打开来源 */
     private _source: string = '';
@@ -271,7 +272,9 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 点击返回启动界面 */
     private onClickHome() {
-        app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        if (app.combatData.battleMode === BattleMode.NORMAL) {
+            app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        }
         app.battleSaveSystem.clearSave();
         this.reportCloudSaveAfterSettlement('主动放弃');
         this.closeWindow();
@@ -280,7 +283,9 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 点击重试当前关卡 */
     private onClickRetry() {
-        app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        if (app.combatData.battleMode === BattleMode.NORMAL) {
+            app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        }
         this.reportCloudSaveAfterSettlement('重新挑战');
         this.closeWindow();
         app.notification.emit(AppEventType.GAME_RESTART_EVENT);

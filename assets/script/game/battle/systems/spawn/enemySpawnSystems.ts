@@ -8,6 +8,7 @@ import type { UnitInitData } from '../../../entity/unit/unitController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
+import { BattleMode } from '../../../../model/combatData';
 const { ccclass } = _decorator;
 
 /** GM 默认 Boss 配置编号 */
@@ -105,6 +106,9 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** Boss 掉落倒计时当前显示秒数 */
     private _bossDropCountdownDisplayedSecond: number = 0;
+
+    /** Boss 死亡拾取流程轮次标识 */
+    private _bossDeathSettlementVersion: number = 0;
 
     /** 当前是否被 Boss 波次阻塞 */
     private _isBossWaveBlocked: boolean = false;
@@ -214,6 +218,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** Boss 死亡后开启掉落拾取倒计时 */
     private _onBossDead(deathDropCount: number) {
+        this._bossDeathSettlementVersion += 1;
         this._bossDeathSettlementRemainingTime = BOSS_DEATH_SETTLEMENT_DELAY;
         this._remainingBossDropCount = deathDropCount;
         this._isBossDeathSettlementActive = true;
@@ -222,7 +227,11 @@ export class EnemySpawnSystems extends BaseWindow {
         this._bossDropCountdownDisplayedSecond = BOSS_DEATH_SETTLEMENT_DELAY;
         app.combatData.commonBattleHUD.showBossDropPickupCountdown(this._bossDropCountdownDisplayedSecond);
         if (this._remainingBossDropCount <= 0) {
-            this.finishBossDeathSettlementWait();
+            /** 当前 Boss 死亡拾取流程轮次 */
+            const settlementVersion = this._bossDeathSettlementVersion;
+            this.scheduleOnce(() => {
+                this.finishBossDeathSettlementWait(settlementVersion);
+            }, 0);
         }
     }
 
@@ -233,7 +242,7 @@ export class EnemySpawnSystems extends BaseWindow {
         }
         this._remainingBossDropCount -= 1;
         if (this._remainingBossDropCount <= 0 && !this._hasTriggeredBossDeathPickup) {
-            this.finishBossDeathSettlementWait();
+            this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
         }
     }
 
@@ -360,6 +369,9 @@ export class EnemySpawnSystems extends BaseWindow {
         this.updateBossWaveBlockState();
         this.checkVictoryCondition();
         if (this.isFinished) {
+            return;
+        }
+        if (app.combatData.battleMode === BattleMode.ENDLESS && this._isBossWaveBlocked) {
             return;
         }
 
@@ -571,19 +583,53 @@ export class EnemySpawnSystems extends BaseWindow {
             this._bossDropCountdownDisplayedSecond = displayedSecond;
             app.combatData.commonBattleHUD.showBossDropPickupCountdown(displayedSecond);
         }
+        if (this._bossDeathSettlementRemainingTime <= 0) {
+            this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
+            return;
+        }
         if (!this._hasTriggeredBossDeathPickup
             && this._bossDeathSettlementRemainingTime <= BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME) {
             this._hasTriggeredBossDeathPickup = true;
-            app.combatData.dropRegistrySystem.pickupAllDropsByHero(this.finishBossDeathSettlementWait.bind(this));
+            /** 当前 Boss 死亡拾取流程轮次 */
+            const settlementVersion = this._bossDeathSettlementVersion;
+            app.combatData.dropRegistrySystem.pickupAllDropsByHero(() => {
+                this.finishBossDeathSettlementWait(settlementVersion);
+            });
         }
     }
 
     /** 结束 Boss 死亡后的掉落拾取等待 */
-    private finishBossDeathSettlementWait() {
+    private finishBossDeathSettlementWait(settlementVersion: number) {
+        if (settlementVersion !== this._bossDeathSettlementVersion || !this._isBossDeathSettlementActive) {
+            return;
+        }
         this._bossDeathSettlementRemainingTime = 0;
         this._remainingBossDropCount = 0;
         this._isBossDeathSettlementActive = false;
+        app.combatData.dropRegistrySystem.stopPickupAllDrops();
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this._isBossDeathSettlementReady = false;
+            app.combatData.commonBattleHUD.clearBossArenaSmoke();
+            app.combatData.isBossArenaActive = false;
+            app.combatData.isBossWaveReached = false;
+            this.alignEndlessTimeToNextWave();
+            app.combatData.battleSkillSystem.resumeHeroAutoCastAfterBoss().catch((error) => {
+                console.error('[EnemySpawnSystems] 无尽模式 Boss 战后恢复自动技能失败', error);
+            });
+            app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, app.combatData.currentBattleWave);
+            return;
+        }
         this._isBossDeathSettlementReady = true;
+    }
+
+    /** 无尽模式 Boss 拾取结束后立即对齐到下一波开始时间 */
+    private alignEndlessTimeToNextWave() {
+        if (this.nextWaveIndex >= this.currentStageRuntime.waveList.length) {
+            return;
+        }
+        /** 配置中的下一波运行时数据 */
+        const nextWaveRuntime = this.currentStageRuntime.waveList[this.nextWaveIndex];
+        this.elapsedBattleTime = Math.max(this.elapsedBattleTime, nextWaveRuntime.startTime);
     }
 
     /** 重置 Boss 死亡后的掉落拾取状态 */

@@ -1,5 +1,7 @@
 import { _decorator, Animation, instantiate, Label, Node, Prefab, Tween, Vec3, Widget, tween } from 'cc';
 import app from '../../../../app';
+import { BattleMode } from '../../../../model/combatData';
+import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnData';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleIconList } from './battleIconList';
@@ -316,7 +318,10 @@ export class BattleCommon extends BaseWindow {
         /** 当前关卡配置 */
         const mapRow = mapTable[String(app.combatData.mapId)];
         /** 当前关卡波次配置表 */
-        const spawnWaveTable = app.dataConfig.getTable<Record<string, unknown>>(mapRow.spawnWave);
+        const spawnWaveTableName = app.combatData.battleMode === BattleMode.ENDLESS
+            ? ENDLESS_SPAWN_WAVE_TABLE_NAME
+            : mapRow.spawnWave;
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, unknown>>(spawnWaveTableName);
         return Object.keys(spawnWaveTable).length;
     }
 

@@ -3,6 +3,7 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
+import { BattleMode } from '../../model/combatData';
 
 const { ccclass } = _decorator;
 
@@ -317,7 +318,8 @@ export class BattlePrepWindow extends BaseWindow {
             //         count: physicalCost,
             //     }, app.uiMgr.topWindowNode);
             // }
-            app.battleSaveSystem.clearSave();
+            app.combatData.battleMode = BattleMode.NORMAL;
+            app.battleSaveSystem.clearSave(BattleMode.NORMAL);
             app.combatData.mapId = this._selectedMapId;
             app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
         }

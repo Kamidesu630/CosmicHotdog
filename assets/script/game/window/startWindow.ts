@@ -5,6 +5,7 @@ import { AppEventType } from '../../appEventType';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { PhyscialUpdate } from '../common/physcialUpdate';
 import { RewardAdType } from './rewardAdPopUpWindow';
+import { BattleMode } from '../../model/combatData';
 const { ccclass } = _decorator;
 
 @ccclass('startWindow')
@@ -191,7 +192,8 @@ export class StartWindow extends BaseWindow {
         }
         this._isStartButtonOpening = true;
         try {
-            const hasUsableSave = await app.battleSaveSystem.hasUsableSave();
+            app.combatData.battleMode = BattleMode.NORMAL;
+            const hasUsableSave = await app.battleSaveSystem.hasUsableSave(BattleMode.NORMAL);
             if (hasUsableSave) {
                 const confirmData: TipsPopUpWindowData = {
                     title: '提示',
@@ -211,7 +213,52 @@ export class StartWindow extends BaseWindow {
     }
 
     /**点击进入无尽模式*/
-    public openEndlessMode() {
+    public async openEndlessMode() {
+        if (!this.consumeOpenActionClick('endlessBtn')) {
+            return;
+        }
+        if (this._isStartButtonOpening || app.combatData.isBattleFlowActive) {
+            return;
+        }
+        this._isStartButtonOpening = true;
+        try {
+            app.combatData.battleMode = BattleMode.ENDLESS;
+            const hasUsableSave = await app.battleSaveSystem.hasUsableSave(BattleMode.ENDLESS);
+            if (hasUsableSave) {
+                const confirmData: TipsPopUpWindowData = {
+                    title: '提示',
+                    content: '检测到无尽模式存档，是否继续游戏？',
+                    confirmType: TipsPopUpConfirmType.NORMAL,
+                    onConfirm: this.resumeEndlessBattleFromSave.bind(this),
+                    onCancel: this.abandonEndlessBattleSave.bind(this),
+                };
+                await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+                return;
+            }
+            this.startNewEndlessBattle();
+        } finally {
+            this._isStartButtonOpening = false;
+        }
+    }
+
+    /** 恢复无尽模式存档并进入战斗 */
+    private async resumeEndlessBattleFromSave() {
+        await app.battleSaveSystem.prepareResume(BattleMode.ENDLESS);
+        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+    }
+
+    /** 放弃无尽模式存档并开始新战斗 */
+    private abandonEndlessBattleSave() {
+        app.battleSaveSystem.abandonSave(BattleMode.ENDLESS);
+        this.startNewEndlessBattle();
+    }
+
+    /** 使用当前出战角色开始新的无尽模式战斗 */
+    private startNewEndlessBattle() {
+        app.combatData.battleMode = BattleMode.ENDLESS;
+        app.combatData.mapId = 1;
+        app.battleSaveSystem.clearSave(BattleMode.ENDLESS);
+        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
     }
 
     /** 确认后恢复局内存档并进入战斗 */
