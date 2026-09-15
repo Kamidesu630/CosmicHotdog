@@ -373,6 +373,9 @@ export class UserModel{
     }
     /**获取当前玩家可用属性槽位总数*/
     public get unlockedAttributeSlot(): number {
+        if (app.directPlayMgr.isActive) {
+            return BATTLE_ENTRY_SLOT_CAPACITY;
+        }
         return Math.min(
             BATTLE_ENTRY_SLOT_CAPACITY,
             app.gameRulesConfig.defaultAttributeSlotCount + this._unlockedExtraAttributeSlotCount,
@@ -420,6 +423,9 @@ export class UserModel{
     }
     /**获取当前玩家可用武器槽位总数*/
     public get unlockedWeaponSlot(): number {
+        if (app.directPlayMgr.isActive) {
+            return BATTLE_WEAPON_SLOT_CAPACITY;
+        }
         return Math.min(
             BATTLE_WEAPON_SLOT_CAPACITY,
             app.gameRulesConfig.defaultWeaponSlotCount + this._unlockedExtraWeaponSlotCount,

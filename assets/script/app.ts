@@ -230,7 +230,6 @@ class App{
         this._localCacheMgr.enableModule(LocalCacheModule.BATTLE);
         this._battleSaveSystem.enable();
         this._sdkMgr.disableGmNoAdMode();
-        await this._gameRulesConfig.reload();
         this._userModel.loadFromLocalCache(this._localCacheMgr);
         this._userModel.applyGameRules(this._gameRulesConfig);
         this._audioMgr.initSettingControl();

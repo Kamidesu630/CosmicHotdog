@@ -3,7 +3,7 @@ const IAA_API_DOMAIN = 'https://iaa.taozigame.com';
 /** 微信渠道在 IAA 后台的游戏编号 */
 const IAA_WECHAT_GAME_ID = 10;
 /** 抖音渠道在 IAA 后台的游戏编号 */
-const IAA_DOUYIN_GAME_ID = 11;
+const IAA_DOUYIN_GAME_ID = 12;
 /** 微信渠道 IAA 登录类型 */
 const IAA_WECHAT_LOGIN_TYPE = 'wx';
 /** 抖音渠道 IAA 登录类型 */

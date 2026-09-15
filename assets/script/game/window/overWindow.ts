@@ -22,6 +22,9 @@ export class OverWindow extends BaseWindow {
     /** 是否正在处理结算按钮操作 */
     private _isActionProcessing: boolean = false;
 
+    /** 销毁时是否通知复活弹窗已关闭 */
+    private _shouldNotifyReviveWindowClosed: boolean = false;
+
     constructor() {
         super();
         this.views['btn_1'] = null;
@@ -88,10 +91,10 @@ export class OverWindow extends BaseWindow {
             this.executeReviveCleanup();
             app.combatData.gameOverReason = GameOverReason.NONE;
             app.combatData.resetGameOverWarningRequested = true;
-            app.combatData.commonBattleHUD.setEntrySelectVisible(true);
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
             app.audioMgr.resumeTargetBgm();
             app.combatData.addReviveCount();
+            this._shouldNotifyReviveWindowClosed = true;
             this.closeSelf();
             hasCompletedRevive = true;
         }
@@ -164,6 +167,13 @@ export class OverWindow extends BaseWindow {
         this.views['btn_1'].getChildByName('btn').getComponent(Button).interactable = interactable;
         this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = interactable;
         this.views['btn_3'].getChildByName('btn').getComponent(Button).interactable = interactable;
+    }
+
+    protected onDestroy() {
+        super.onDestroy();
+        if (this._shouldNotifyReviveWindowClosed) {
+            app.notification.emit(AppEventType.HERO_REVIVE_WINDOW_CLOSED_EVENT);
+        }
     }
 
     /** 刷新复活按钮显示状态 */

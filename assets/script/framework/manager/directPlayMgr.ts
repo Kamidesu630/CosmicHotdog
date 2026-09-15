@@ -6,19 +6,6 @@ const DIRECT_PLAY_SPECIAL_LEVEL_ID = 99999;
 const DIRECT_PLAY_SPECIAL_CONFIG_LEVEL_ID = 50;
 /** 直玩专用怪物波次配置表 */
 const DIRECT_PLAY_SPAWN_WAVE_TABLE_NAME = 'spawnWaveData999';
-/** 直玩模式默认属性槽位数量 */
-const DIRECT_PLAY_ATTRIBUTE_SLOT_COUNT = 6;
-/** 直玩模式默认武器槽位数量 */
-const DIRECT_PLAY_WEAPON_SLOT_COUNT = 5;
-
-/** 直玩模式需要覆盖的游戏规则 */
-interface DirectPlayGameRulesRow {
-    /** 默认属性槽位数量 */
-    defaultAttributeSlotCount: number;
-    /** 默认武器槽位数量 */
-    defaultWeaponSlotCount: number;
-}
-
 /** 直玩模式复用的地图配置 */
 interface DirectPlayMapRow {
     /** 怪物波次配置表名称 */
@@ -41,11 +28,6 @@ export class DirectPlayMgr {
     private _hasPlayerEntered: boolean = false;
     /** 直玩战斗场景与界面是否已经加载完成 */
     private _isBattleReady: boolean = false;
-    /** 正常模式默认属性槽位数量 */
-    private _normalAttributeSlotCount: number = 0;
-    /** 正常模式默认武器槽位数量 */
-    private _normalWeaponSlotCount: number = 0;
-
     /** 读取本次微信进入参数 */
     public initialize() {
         if (typeof tt !== 'undefined') {
@@ -92,18 +74,6 @@ export class DirectPlayMgr {
         if (!this._isActive) {
             return;
         }
-        /** 游戏规则配置表 */
-        const gameRulesTable = dataConfig.getTable<Record<string, DirectPlayGameRulesRow>>('gameRules');
-        /** 默认游戏规则配置 */
-        const gameRules = gameRulesTable['1'];
-        if (gameRules === undefined) {
-            throw new Error('[DirectPlayMgr] 默认游戏规则配置不存在: row=1');
-        }
-        this._normalAttributeSlotCount = gameRules.defaultAttributeSlotCount;
-        this._normalWeaponSlotCount = gameRules.defaultWeaponSlotCount;
-        gameRules.defaultAttributeSlotCount = DIRECT_PLAY_ATTRIBUTE_SLOT_COUNT;
-        gameRules.defaultWeaponSlotCount = DIRECT_PLAY_WEAPON_SLOT_COUNT;
-
         /** 地图配置表 */
         const mapDataTable = dataConfig.getTable<Record<string, DirectPlayMapRow>>('mapData');
         if (this._levelId !== DIRECT_PLAY_SPECIAL_LEVEL_ID) {
@@ -131,20 +101,11 @@ export class DirectPlayMgr {
         });
     }
 
-    /** 退出直玩模式并恢复被覆盖的配置 */
+    /** 退出直玩模式并移除直玩专用关卡配置 */
     public exit(dataConfig: DataConfig) {
         if (!this._isActive) {
             throw new Error('[DirectPlayMgr] 当前不在直玩模式，不能执行退出');
         }
-        /** 游戏规则配置表 */
-        const gameRulesTable = dataConfig.getTable<Record<string, DirectPlayGameRulesRow>>('gameRules');
-        /** 默认游戏规则配置 */
-        const gameRules = gameRulesTable['1'];
-        if (gameRules === undefined) {
-            throw new Error('[DirectPlayMgr] 默认游戏规则配置不存在: row=1');
-        }
-        gameRules.defaultAttributeSlotCount = this._normalAttributeSlotCount;
-        gameRules.defaultWeaponSlotCount = this._normalWeaponSlotCount;
         /** 地图配置表 */
         const mapDataTable = dataConfig.getTable<Record<string, DirectPlayMapRow>>('mapData');
         delete mapDataTable[String(DIRECT_PLAY_SPECIAL_LEVEL_ID)];

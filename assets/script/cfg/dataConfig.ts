@@ -9,7 +9,7 @@ const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
  * https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/9.01/gameConfig
  * https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/gameConfig
 */
-const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/dy/0.0.4/gameConfig';
+const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/1.0.11/gameConfig';
 /** 单张配置表下载超时时间（毫秒） */
 const CONFIG_REQUEST_TIMEOUT = 3000;
 /** 配置表并发下载数量 */

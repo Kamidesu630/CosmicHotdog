@@ -196,6 +196,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.TRIGGER_ADVANCE_WEAPON_THREE_EVENT, this.openAdvanceWeaponThreeWindow, this);
         app.notification.on(AppEventType.TRIGGER_REWARD_THREE_EVENT, this.openMixedThreeWindow, this);
         app.notification.on(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
+        app.notification.on(AppEventType.HERO_REVIVE_WINDOW_CLOSED_EVENT, this.onHeroReviveWindowClosed, this);
         app.notification.on(AppEventType.HERO_BATTLE_UI_READY_EVENT, this.refreshHeroBattleUI, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
@@ -405,9 +406,17 @@ export class BattleCommon extends BaseWindow {
         this.setEntrySelectVisible(false);
     }
 
+    /** 复活弹窗关闭完成后恢复词条选择流程 */
+    private onHeroReviveWindowClosed() {
+        this.setEntrySelectVisible(true);
+    }
+
     /** 设置词条选择层显示状态 */
     public setEntrySelectVisible(visible: boolean) {
         this.views['entrySelect'].active = visible;
+        if (visible) {
+            this.tryShowNextRewardWindow();
+        }
     }
 
     /** 切换属性栏展开状态 */
@@ -453,6 +462,9 @@ export class BattleCommon extends BaseWindow {
     /** 尝试显示下一个奖励窗口 */
     private tryShowNextRewardWindow() {
         if (this._isRewardWindowShowing) {
+            return;
+        }
+        if (app.combatData.battlePauseSystem.hasReason(BattlePauseReason.GAME_OVER)) {
             return;
         }
         if (this._rewardWindowQueue.length <= 0) {

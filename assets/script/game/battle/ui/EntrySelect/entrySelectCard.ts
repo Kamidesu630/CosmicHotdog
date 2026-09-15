@@ -69,7 +69,7 @@ export class EntrySelectCard extends BaseWindow {
         this._isSelectable = false;
         this._button.interactable = false;
         this._animation.play('entrySelectStatsIn');
-        this._animation.getState(this._animation.defaultClip.name).sample();
+        this._animation.getState('entrySelectStatsIn').sample();
         if (this._shouldPlayLightEffect) {
             this.views['maskLight'].active = true;
             this._lightAnimation.play('entrySelectLight');

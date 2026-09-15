@@ -159,6 +159,8 @@ export enum AppEventType {
     UPDATE_HP_LOW_EVENT = "UPDATE_HP_LOW_EVENT",
     /**玩家死亡，携带本次致死伤害来源*/
     HERO_DEAD_EVENT = "HERO_DEAD_EVENT",
+    /** 复活弹窗关闭完成 */
+    HERO_REVIVE_WINDOW_CLOSED_EVENT = "HERO_REVIVE_WINDOW_CLOSED_EVENT",
     /**刷新英雄技能栏*/
     UPDATE_HERO_SKILL_EVENT = "UPDATE_HERO_SKILL_EVENT",
     /**刷新英雄被动技能进度*/

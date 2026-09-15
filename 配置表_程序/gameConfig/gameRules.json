@@ -5,14 +5,13 @@
     "defaultGold": 0,
     "defaultAffixRerollCount": 1,
     "defaultAttributeSlotCount": 3,
-    "defaultWeaponSlotCount": 5,
+    "defaultWeaponSlotCount": 3,
     "goldAdReward": 100,
     "physicalAdReward": 6,
     "sidebarGoldReward": 100,
     "maxReviveCount": 2,
     "reviveInvincibility": 3,
     "refreshCount": 2,
-    "rerollCount": 2,
-    "templateId": ""
+    "rerollCount": 2
   }
 }
