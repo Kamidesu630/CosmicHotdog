@@ -543,6 +543,9 @@ export class IaaMgr {
         if (!this._isBusinessDataEnabled) {
             return null;
         }
+        if (typeof tt !== 'undefined') {
+            return null;
+        }
         if (typeof wx === 'undefined') {
             return null;
         }
@@ -967,11 +970,11 @@ export class IaaMgr {
 
     /** 获取当前可用的小程序登录平台 */
     private getLoginPlatform(): { platform: MiniGameLoginPlatform } | null {
-        if (typeof wx !== 'undefined') {
-            return { platform: wx as unknown as MiniGameLoginPlatform };
-        }
         if (typeof tt !== 'undefined') {
             return { platform: tt as unknown as MiniGameLoginPlatform };
+        }
+        if (typeof wx !== 'undefined') {
+            return { platform: wx as unknown as MiniGameLoginPlatform };
         }
         return null;
     }

@@ -48,6 +48,9 @@ export class DirectPlayMgr {
 
     /** 读取本次微信进入参数 */
     public initialize() {
+        if (typeof tt !== 'undefined') {
+            return;
+        }
         if (typeof wx === 'undefined') {
             return;
         }

@@ -175,12 +175,12 @@ export class BattleCameraSystem extends BaseWindow {
         if (!app.userModel.isVibration) {
             return;
         }
-        if (typeof wx !== 'undefined') {
-            wx.vibrateLong({});
-            return;
-        }
         if (typeof tt !== 'undefined') {
             tt.vibrateLong({});
+            return;
+        }
+        if (typeof wx !== 'undefined') {
+            wx.vibrateLong({});
         }
     }
 
