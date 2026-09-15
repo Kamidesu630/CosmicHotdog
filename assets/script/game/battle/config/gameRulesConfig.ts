@@ -34,6 +34,8 @@ interface GameRulesRow {
     maxReviveCount: number;
     /** 复活与加时后的无敌持续秒数 */
     reviveInvincibility: number;
+    /** 抖音分享素材模板编号 */
+    templateId: string;
 }
 
 /** 游戏基础规则配置表 */
@@ -89,6 +91,9 @@ export class GameRulesConfig {
     /** 复活与加时后的无敌持续秒数 */
     private _reviveInvincibility: number = 0;
 
+    /** 抖音分享素材模板编号 */
+    private _templateId: string = '';
+
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
     }
@@ -118,6 +123,7 @@ export class GameRulesConfig {
         this._sidebarGoldReward = this.readIntegerRule(gameRules.sidebarGoldReward, 'sidebarGoldReward', 0);
         this._maxReviveCount = this.readIntegerRule(gameRules.maxReviveCount, 'maxReviveCount', 0);
         this._reviveInvincibility = this.readIntegerRule(gameRules.reviveInvincibility, 'reviveInvincibility', 1);
+        this._templateId = gameRules.templateId;
         this._isReady = true;
     }
 
@@ -190,6 +196,11 @@ export class GameRulesConfig {
     /** 获取复活与加时后的无敌持续秒数 */
     public get reviveInvincibility() {
         return this._reviveInvincibility;
+    }
+
+    /** 获取抖音分享素材模板编号 */
+    public get templateId() {
+        return this._templateId;
     }
 
     /** 读取并校验非负整数规则 */

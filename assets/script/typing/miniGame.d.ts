@@ -3,6 +3,10 @@ declare global {
     interface ShareAppMessageOptions {
         /** 分享标题 */
         title: string;
+        /** 抖音分享素材模板编号 */
+        templateId?: string;
+        /** 分享链接启动参数 */
+        query?: string;
         /** 分享成功回调 */
         success?: () => void;
         /** 分享失败回调 */

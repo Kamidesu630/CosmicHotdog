@@ -205,6 +205,8 @@ export class SdkMgr {
         return new Promise((resolve) => {
             tt.shareAppMessage({
                 title,
+                templateId: app.gameRulesConfig.templateId,
+                query: '',
                 success: () => {
                     resolve(true);
                 },
