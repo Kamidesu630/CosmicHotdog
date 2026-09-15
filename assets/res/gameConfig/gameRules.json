@@ -12,7 +12,6 @@
     "maxReviveCount": 2,
     "reviveInvincibility": 3,
     "refreshCount": 2,
-    "rerollCount": 2,
-    "templateId": ""
+    "rerollCount": 2
   }
 }

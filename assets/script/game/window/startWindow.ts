@@ -36,6 +36,8 @@ export class StartWindow extends BaseWindow {
         super();
         this.views["setting"] = null;
         this.views["startBtn"] = null;
+        this.views["endlessBtn"] = null;
+
         this.views['gold'] = null;
         this.views['btn'] = null;
         this.views['physical'] = null;
@@ -69,6 +71,7 @@ export class StartWindow extends BaseWindow {
         this.initGiftButtonState();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
+        this.bindClickEvent(this.views['endlessBtn'], this.openEndlessMode,true);
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
@@ -205,6 +208,10 @@ export class StartWindow extends BaseWindow {
         finally {
             this._isStartButtonOpening = false;
         }
+    }
+
+    /**点击进入无尽模式*/
+    public openEndlessMode() {
     }
 
     /** 确认后恢复局内存档并进入战斗 */
