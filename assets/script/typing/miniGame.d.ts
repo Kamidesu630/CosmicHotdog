@@ -45,6 +45,13 @@ declare global {
     interface TT {
         /** 抖音小游戏 SDK 构造函数 */
         hgSdk: MiniGameSdkConstructor;
+        /** 登录抖音小游戏账号 */
+        login(options: {
+            /** 登录成功回调 */
+            success: () => void;
+            /** 登录失败回调 */
+            fail: (error: { errMsg: string }) => void;
+        }): void;
         /** 触发手机长时间振动 */
         vibrateLong(options: Record<string, never>): void;
         /** 获取小游戏首次启动参数 */
@@ -86,16 +93,19 @@ declare global {
             dataType: 0;
             relationType: 'default';
             suffix: string;
+            zoneId: string;
+            success: () => void;
+            fail: (error: { errMsg: string }) => void;
         }): void;
         /** 写入原生排行榜数据 */
         setImRankData(options: {
-            rankType: 'all';
-            rankTitle: string;
             dataType: 0;
             value: string;
             priority: number;
             extra: string;
-            suffix: string;
+            zoneId: string;
+            success: () => void;
+            fail: (error: { errMsg: string }) => void;
         }): void;
     }
 

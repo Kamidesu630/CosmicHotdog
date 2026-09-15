@@ -108,7 +108,11 @@ export class StartWindow extends BaseWindow {
     /**开启排行榜窗口*/
     public async openRankWindow() {
         if (typeof tt !== 'undefined') {
-            app.douyinRankMgr.openTotalRank();
+            try {
+                await app.douyinRankMgr.openTotalRank();
+            } catch (error) {
+                console.warn('[StartWindow] 打开抖音排行榜失败', error);
+            }
             return;
         }
         if (this._isRankProfileAuthorizing) {

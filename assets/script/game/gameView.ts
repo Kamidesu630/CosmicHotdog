@@ -104,6 +104,13 @@ export class GameView extends BaseView {
         ).catch((error) => {
             console.warn('[GameView] 历史存档排行榜数据补报失败', error);
         });
+        if (typeof tt !== 'undefined') {
+            /** 兼容旧存档关卡记录后的历史最高成绩 */
+            const highestClearedLevel = Math.max(app.userModel.level, app.userModel.highestClearedMapId);
+            app.douyinRankMgr.reportTotalRank(highestClearedLevel).catch((error) => {
+                console.warn('[GameView] 抖音历史排行榜数据补报失败', error);
+            });
+        }
     }
 
     /**初始化游戏*/
@@ -507,9 +514,6 @@ export class GameView extends BaseView {
             return;
         }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
-        if (typeof tt !== 'undefined') {
-            app.douyinRankMgr.reportTotalRank(app.combatData.mapId);
-        }
         this.reportLevelLog(true);
         this.reportLevelFinishLog(true);
         app.audioMgr.stopBgAudio();
@@ -524,6 +528,13 @@ export class GameView extends BaseView {
             const isFirstMapClear = app.userModel.recordMapClear(app.combatData.mapId);
             /** 首次通关全额发放，重复通关发放一半 */
             battleGoldRewardRate = isFirstMapClear ? 1 : 0.5;
+            if (typeof tt !== 'undefined') {
+                /** 当前存档历史最高通关关卡 */
+                const highestClearedLevel = Math.max(app.userModel.level, app.userModel.highestClearedMapId);
+                app.douyinRankMgr.reportTotalRank(highestClearedLevel).catch((error) => {
+                    console.warn('[GameView] 抖音排行榜数据上报失败', error);
+                });
+            }
         }
         /** 本局胜利后才将暂存金币正式写入局外存档 */
         const settledBattleGold = app.combatData.settleBattleGoldGain(battleGoldRewardRate);

@@ -595,6 +595,18 @@ export class UserModel{
         return true;
     }
 
+    /** 获取历史最高通关关卡编号 */
+    public get highestClearedMapId() {
+        /** 历史最高通关关卡编号 */
+        let highestClearedMapId = 0;
+        this._clearedMapIdSet.forEach((mapId) => {
+            if (mapId > highestClearedMapId) {
+                highestClearedMapId = mapId;
+            }
+        });
+        return highestClearedMapId;
+    }
+
     /**背景音乐状态*/
     private _isMusic: boolean = true;
     /**设置背景音乐状态*/
