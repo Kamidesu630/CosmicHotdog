@@ -1,9 +1,13 @@
 /** IAA 接口域名 */
 const IAA_API_DOMAIN = 'https://iaa.taozigame.com';
-/** 当前游戏在 IAA 后台的编号 */
-const IAA_GAME_ID = 10;
-/** IAA 第三方登录类型，当前使用测试环境 */
-const IAA_LOGIN_TYPE = 'wx';
+/** 微信渠道在 IAA 后台的游戏编号 */
+const IAA_WECHAT_GAME_ID = 10;
+/** 抖音渠道在 IAA 后台的游戏编号 */
+const IAA_DOUYIN_GAME_ID = 11;
+/** 微信渠道 IAA 登录类型 */
+const IAA_WECHAT_LOGIN_TYPE = 'wx';
+/** 抖音渠道 IAA 登录类型 */
+const IAA_DOUYIN_LOGIN_TYPE = 'tt';
 /** IAA 请求超时时间（毫秒） */
 const IAA_REQUEST_TIMEOUT = 10000;
 /** IAA 日志连接重试间隔（毫秒） */
@@ -149,6 +153,16 @@ interface MiniGameLoginPlatform {
         success: (result: MiniGameLoginResult) => void;
         fail: (error: unknown) => void;
     }): void;
+}
+
+/** IAA 小游戏渠道登录配置 */
+interface IaaLoginPlatformInfo {
+    /** 当前渠道小游戏登录接口 */
+    platform: MiniGameLoginPlatform;
+    /** 当前渠道 IAA 后台游戏编号 */
+    gameId: number;
+    /** 当前渠道 IAA 登录类型 */
+    loginType: string;
 }
 
 /** IAA 服务端接口管理器 */
@@ -951,8 +965,8 @@ export class IaaMgr {
         }
         const loginResult = await this.requestPlatformLoginCode(platformInfo.platform);
         const loginData: Record<string, string | number> = {
-            game_id: IAA_GAME_ID,
-            type: IAA_LOGIN_TYPE,
+            game_id: platformInfo.gameId,
+            type: platformInfo.loginType,
             code: loginResult.code,
         };
         if (this._userProfile !== null) {
@@ -963,18 +977,26 @@ export class IaaMgr {
         if (response.code !== 0) {
             throw new Error(`[IaaMgr] 登录失败: code=${response.code}, message=${response.message}`);
         }
-        const session = this.parseSession(response.data);
+        const session = this.parseSession(response.data, platformInfo.gameId);
         this._session = session;
         return session;
     }
 
     /** 获取当前可用的小程序登录平台 */
-    private getLoginPlatform(): { platform: MiniGameLoginPlatform } | null {
+    private getLoginPlatform(): IaaLoginPlatformInfo | null {
         if (typeof tt !== 'undefined') {
-            return { platform: tt as unknown as MiniGameLoginPlatform };
+            return {
+                platform: tt as unknown as MiniGameLoginPlatform,
+                gameId: IAA_DOUYIN_GAME_ID,
+                loginType: IAA_DOUYIN_LOGIN_TYPE,
+            };
         }
         if (typeof wx !== 'undefined') {
-            return { platform: wx as unknown as MiniGameLoginPlatform };
+            return {
+                platform: wx as unknown as MiniGameLoginPlatform,
+                gameId: IAA_WECHAT_GAME_ID,
+                loginType: IAA_WECHAT_LOGIN_TYPE,
+            };
         }
         return null;
     }
@@ -1158,7 +1180,7 @@ export class IaaMgr {
     }
 
     /** 校验并转换登录会话 */
-    private parseSession(data: unknown): IaaSession {
+    private parseSession(data: unknown, expectedGameId: number): IaaSession {
         if (typeof data !== 'object' || data === null) {
             throw new Error('[IaaMgr] 登录响应数据非法');
         }
@@ -1171,8 +1193,8 @@ export class IaaMgr {
         ) {
             throw new Error('[IaaMgr] 登录响应缺少 uid、token、game_id 或 websocket');
         }
-        if (sessionData.game_id !== IAA_GAME_ID) {
-            throw new Error(`[IaaMgr] 登录响应游戏编号不匹配: game_id=${sessionData.game_id}`);
+        if (sessionData.game_id !== expectedGameId) {
+            throw new Error(`[IaaMgr] 登录响应游戏编号不匹配: game_id=${sessionData.game_id}, expected=${expectedGameId}`);
         }
         return {
             uid: sessionData.uid,
