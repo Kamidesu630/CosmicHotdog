@@ -20,6 +20,9 @@ const GM_ADD_GOLD_AMOUNT = 5000;
 /** GM 单次增加体力数量 */
 const GM_ADD_PHYSICAL_AMOUNT = 9999;
 
+/** GM 单次增加技能伤害百分比 */
+const GM_ADD_SKILL_DAMAGE_PERCENT = 10000;
+
 interface MapDataRow {
     /** 地图稳定键 */
     mapKey: string;
@@ -104,6 +107,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_2'), this.onClickEnterVictory);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_3'), this.onClickEnterGameOver);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
+        this.bindClickEvent(this.views['layout_1'].getChildByName('btn_5'), this.onClickAddSkillDamage);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_1'), this.onClickShowWeaponEntryConsole);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_2'), this.onClickShowStatsEntryConsole);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_3'), this.onClickShowItemConsole);
@@ -363,6 +367,16 @@ export class GmWindow extends BaseWindow {
     private onClickReturnHome() {
         this.closeGmWindow();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
+    }
+
+    /** 点击增加当前英雄技能伤害 */
+    private onClickAddSkillDamage() {
+        /** 当前英雄属性脚本 */
+        const heroStats = app.combatData.heroData.stats;
+        if (!(heroStats instanceof HeroStats)) {
+            throw new Error('[GmWindow] 当前英雄属性脚本不存在');
+        }
+        heroStats.addSkillDamagePercent(GM_ADD_SKILL_DAMAGE_PERCENT);
     }
 
     /** 点击提升当前等级 1 级 */

@@ -192,6 +192,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 攻击百分比加成 */
     protected _attackAddPercent: number = 0;
 
+    /** 技能伤害百分比加成 */
+    protected _skillDamageAddPercent: number = 0;
+
     /** 技能范围固定加成 */
     protected _skillRangeAddValue: number = 0;
 
@@ -655,7 +658,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 计算技能最终伤害，按局外基础池与局内词条分层结算 */
     public buildSkillFinalDamage(skillRuntimeConfig: BattleSkillRuntimeConfig, baseDamage: number) {
         /** 临时技能伤害倍率 */
-        const skillDamageScale = (100 + this._timedEffectModifiers.skillDamageAddPercent) / 100;
+        const skillDamageScale = (100 + this._skillDamageAddPercent + this._timedEffectModifiers.skillDamageAddPercent) / 100;
         const isAffectedByBaseAttr = this.isSkillAffectedByBaseAttr(skillRuntimeConfig, 'attack');
         const isAffectedByEntry = hasSkillRuntimeAffectedEntryId(skillRuntimeConfig, 1);
         if (!isAffectedByBaseAttr) {
@@ -740,6 +743,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
         this._armorPercent = 0;
         this._attackAddValue = 0;
         this._attackAddPercent = 0;
+        this._skillDamageAddPercent = 0;
         this._skillRangeAddValue = 0;
         this._skillRangeAddPercent = 0;
         this._coolDownReduce = 0;
@@ -808,6 +812,11 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 叠加攻击百分比 */
     public addAttackPercent(addPercent: number) {
         this._attackAddPercent += addPercent;
+    }
+
+    /** 叠加技能伤害百分比 */
+    public addSkillDamagePercent(addPercent: number) {
+        this._skillDamageAddPercent += addPercent;
     }
 
     /** 叠加技能范围固定值 */
