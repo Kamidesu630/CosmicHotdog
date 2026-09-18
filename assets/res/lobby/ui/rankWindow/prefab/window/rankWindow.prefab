@@ -477,7 +477,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 153.43947964969615,
+      "width": 118.43947964969615,
       "height": 56.4
     },
     "_anchorPoint": {
@@ -513,7 +513,7 @@
       "b": 255,
       "a": 255
     },
-    "_string": "常规模式",
+    "_string": "关卡榜",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 35,
@@ -636,7 +636,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 153.43947964969615,
+      "width": 118.43947964969615,
       "height": 56.4
     },
     "_anchorPoint": {
@@ -672,7 +672,7 @@
       "b": 255,
       "a": 255
     },
-    "_string": "常规模式",
+    "_string": "关卡榜",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 35,
@@ -1029,6 +1029,8 @@
       "__id__": 0
     },
     "fileId": "15r/WsI9tN5agmhNAC2r2B",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -1201,7 +1203,7 @@
         "__id__": 48
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 54

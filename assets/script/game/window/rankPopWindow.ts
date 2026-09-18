@@ -1,4 +1,4 @@
-import { _decorator, assetManager, ImageAsset, isValid, Label, Node, ScrollView, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { _decorator, assetManager, ImageAsset, isValid, Label, Node, ScrollView, Sprite, SpriteFrame, Texture2D, tween, UITransform, Vec3 } from 'cc';
 import app from '../../app';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 import { HERO_AVATAR_PROFILE_PREFIX, IaaRankItem } from '../../framework/manager/iaaMgr';
@@ -54,6 +54,18 @@ interface RankItemRuntime {
 /** 排行榜弹窗 */
 @ccclass('RankPopWindow')
 export class RankPopWindow extends CommonPopupWindow {
+    /** 可选择的榜单名称 */
+    private readonly _modeList: string[] = ['关卡榜', '无尽榜'];
+    /** 当前选中榜单的索引 */
+    private _modeIndex: number = 0;
+    /** 当前居中的榜单名称节点 */
+    private _currentModeText: Node = null;
+    /** 等待滑入的榜单名称节点 */
+    private _standbyModeText: Node = null;
+    /** 榜单名称是否正在切换 */
+    private _isModeSwitching: boolean = false;
+    /** 当前关卡榜请求序号 */
+    private _rankRequestVersion: number = 0;
     /** 排行榜虚拟列表控制器 */
     private _rankVirtualList: VerticalVirtualList<RankItemData> = null;
     /** 排行榜滚动组件 */
@@ -77,6 +89,10 @@ export class RankPopWindow extends CommonPopupWindow {
         this.views['rankList'] = null;
         this.views['content'] = null;
         this.views['list_1'] = null;
+        this.views['modeText_1'] = null;
+        this.views['modeText_2'] = null;
+        this.views['rightModeArrow'] = null;
+        this.views['leftModeArrow'] = null;
     }
 
     public initUI(data?: RankPopInitData) {
@@ -86,31 +102,101 @@ export class RankPopWindow extends CommonPopupWindow {
 
     private addListener(data?: RankPopInitData) {
         this.spawnWindowBg('排行榜', 'prefab/windowBg');
+        this.bindClickEvent(this.views['rightModeArrow'], this.switchToNextMode, true);
+        this.bindClickEvent(this.views['leftModeArrow'], this.switchToPrevMode, true);
+        this._currentModeText = this.views['modeText_2'];
+        this._standbyModeText = this.views['modeText_1'];
+        this.refreshModeSelection();
         this.initializeRankVirtualList();
         this.loadRankView(data);
     }
 
+    /** 向右侧榜单切换 */
+    public switchToNextMode() {
+        this.animateModeSwitch(1);
+    }
+
+    /** 向左侧榜单切换 */
+    public switchToPrevMode() {
+        this.animateModeSwitch(-1);
+    }
+
+    /** 按箭头方向滑动切换榜单名称 */
+    private animateModeSwitch(direction: number) {
+        /** 切换后的榜单索引 */
+        const nextModeIndex = this._modeIndex + direction;
+        if (this._isModeSwitching || nextModeIndex < 0 || nextModeIndex >= this._modeList.length) {
+            return;
+        }
+        this._isModeSwitching = true;
+        this._rankRequestVersion++;
+        this.views['leftModeArrow'].active = false;
+        this.views['rightModeArrow'].active = false;
+        this._standbyModeText.getComponent(Label).string = this._modeList[nextModeIndex];
+        this._standbyModeText.setPosition(direction * 215, this._standbyModeText.position.y, this._standbyModeText.position.z);
+        tween(this._currentModeText)
+            .to(0.3, { position: new Vec3(-direction * 215, this._currentModeText.position.y, this._currentModeText.position.z) },{easing: 'sineOut'})
+            .start();
+        tween(this._standbyModeText)
+            .to(0.3, { position: new Vec3(0, this._standbyModeText.position.y, this._standbyModeText.position.z) },{easing: 'sineOut'})
+            .call(() => {
+                /** 切换前居中的榜单名称节点 */
+                const previousModeText = this._currentModeText;
+                this._currentModeText = this._standbyModeText;
+                this._standbyModeText = previousModeText;
+                this._modeIndex = nextModeIndex;
+                this._isModeSwitching = false;
+                this.refreshModeSelection();
+                if (this._modeIndex === 0) {
+                    this.loadRankView();
+                } else {
+                    this.renderRankList([]);
+                }
+            })
+            .start();
+    }
+
+    /** 刷新榜单名称和可用箭头 */
+    private refreshModeSelection() {
+        this._currentModeText.getComponent(Label).string = this._modeList[this._modeIndex];
+        this.views['leftModeArrow'].active = this._modeIndex > 0;
+        this.views['rightModeArrow'].active = this._modeIndex < this._modeList.length - 1;
+    }
+
     /** 外部刷新榜单展示 */
     public updateRankList(data: RankPopInitData) {
+        if (this._isModeSwitching || this._modeIndex !== 0) {
+            return;
+        }
         this.loadRankView(data);
     }
 
     /** 加载榜单数据并刷新列表 */
     private async loadRankView(data?: RankPopInitData) {
+        if (this._isModeSwitching || this._modeIndex !== 0) {
+            return;
+        }
+        /** 本次关卡榜请求序号 */
+        const requestVersion = ++this._rankRequestVersion;
         if (data !== undefined) {
             this.renderRankList(data.rankList);
             return;
         }
         try {
             const totalRankData = await app.iaaMgr.loadTotalRank();
+            if (requestVersion !== this._rankRequestVersion) {
+                return;
+            }
             if (totalRankData === null) {
                 this.renderRankList([]);
                 return;
             }
             this.renderRankList(totalRankData.list.map((item) => this.convertIaaRankItem(item)));
         } catch (error) {
-            console.warn('[RankPopWindow] 总榜加载失败', error);
-            this.renderRankList([]);
+            if (requestVersion === this._rankRequestVersion) {
+                console.warn('[RankPopWindow] 总榜加载失败', error);
+                this.renderRankList([]);
+            }
         }
     }
 
