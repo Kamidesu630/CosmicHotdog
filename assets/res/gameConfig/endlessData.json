@@ -264,21 +264,6 @@
   "20": {
     "startTime": 380,
     "enemyId": [
-      101,
-      110,
-      102
-    ],
-    "count": [
-      20,
-      20,
-      20
-    ],
-    "duration": 20,
-    "baseMultiplier": 1.1
-  },
-  "21": {
-    "startTime": 400,
-    "enemyId": [
       301
     ],
     "count": [

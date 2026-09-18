@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Prefab, Sprite, SpriteFrame } from 'cc';
+import { _decorator, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -10,6 +10,27 @@ const { ccclass } = _decorator;
 
 @ccclass('startWindow')
 export class StartWindow extends BaseWindow {
+    /** 可选择的游戏模式及显示名称 */
+    private readonly _modeList: { mode: BattleMode; label: string }[] = [
+        { mode: BattleMode.NORMAL, label: '常规模式' },
+        { mode: BattleMode.ENDLESS, label: '无尽模式' },
+    ];
+
+    /** 当前选中模式在列表中的索引 */
+    private _modeIndex: number = 0;
+
+    /** 开始按钮图片刷新序号 */
+    private _startButtonRefreshVersion: number = 0;
+
+    /** 当前居中的模式文字节点 */
+    private _currentModeText: Node = null;
+
+    /** 等待滑入的模式文字节点 */
+    private _standbyModeText: Node = null;
+
+    /** 模式文字是否正在切换 */
+    private _isModeSwitching: boolean = false;
+
     /**缓存金币文本组件*/
     private _goldText: Label = null;
 
@@ -37,7 +58,11 @@ export class StartWindow extends BaseWindow {
         super();
         this.views["setting"] = null;
         this.views["startBtn"] = null;
-        this.views["endlessBtn"] = null;
+        this.views["endless"] = null;
+        this.views['modeText_1'] = null;
+        this.views['modeText_2'] = null;
+        this.views['rightModeArrow'] = null;
+        this.views['leftModeArrow'] = null;
 
         this.views['gold'] = null;
         this.views['btn'] = null;
@@ -64,7 +89,7 @@ export class StartWindow extends BaseWindow {
     
     private addListener(data?:any){
         this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
-        this.bindClickEvent(this.views["startBtn"],this.openSceleMap,true);
+        this.bindClickEvent(this.views["startBtn"],this.onClickStart,true);
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
@@ -72,7 +97,10 @@ export class StartWindow extends BaseWindow {
         this.initGiftButtonState();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
-        this.bindClickEvent(this.views['endlessBtn'], this.openEndlessMode,true);
+        this.bindClickEvent(this.views['rightModeArrow'], this.switchToNextMode,true);
+        this.bindClickEvent(this.views['leftModeArrow'], this.switchToPrevMode,true);
+        this._currentModeText = this.views['modeText_2'];
+        this._standbyModeText = this.views['modeText_1'];
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
@@ -82,7 +110,7 @@ export class StartWindow extends BaseWindow {
         this.refreshTaskRedPoint();
         this.views['physical'].addComponent(PhyscialUpdate).initUI();
         app.uiMgr.registerStartMainNode(this.views['main']);
-        this.refreshStartButton();
+        this.refreshModeSelection();
         this.refreshHeroBigSpine();
         this.refreshHeroHeadIcon();
         this.playBgm();
@@ -135,6 +163,68 @@ export class StartWindow extends BaseWindow {
             await this.openIndependentWindow(AppEventType.GAME_RANK_WINDOW);
         } finally {
             this._isRankProfileAuthorizing = false;
+        }
+    }
+
+    /** 向右侧模式切换 */
+    public switchToNextMode() {
+        this.animateModeSwitch(1);
+    }
+
+    /** 向左侧模式切换 */
+    public switchToPrevMode() {
+        this.animateModeSwitch(-1);
+    }
+
+    /** 按箭头方向滑动切换模式文字 */
+    private animateModeSwitch(direction: number) {
+        /** 切换后的模式索引 */
+        const nextModeIndex = this._modeIndex + direction;
+        if (this._isModeSwitching || nextModeIndex < 0 || nextModeIndex >= this._modeList.length) {
+            return;
+        }
+        this._isModeSwitching = true;
+        this.views['leftModeArrow'].active = false;
+        this.views['rightModeArrow'].active = false;
+        this._standbyModeText.getComponent(Label).string = this._modeList[nextModeIndex].label;
+        this._standbyModeText.setPosition(direction * 180, this._standbyModeText.position.y, this._standbyModeText.position.z);
+        tween(this._currentModeText)
+            .to(0.3, { position: new Vec3(-direction * 180, this._currentModeText.position.y, this._currentModeText.position.z) },{easing: 'sineOut'})
+            .start();
+        tween(this._standbyModeText)
+            .to(0.3, { position: new Vec3(0, this._standbyModeText.position.y, this._standbyModeText.position.z) },{easing: 'sineOut'})
+            .call(() => {
+                /** 切换前居中的模式文字节点 */
+                const previousModeText = this._currentModeText;
+                this._currentModeText = this._standbyModeText;
+                this._standbyModeText = previousModeText;
+                this._modeIndex = nextModeIndex;
+                this._isModeSwitching = false;
+                this.refreshModeSelection();
+            })
+            .start();
+    }
+
+    /** 刷新当前模式的文字、箭头和开始按钮 */
+    private refreshModeSelection() {
+        this._currentModeText.getComponent(Label).string = this._modeList[this._modeIndex].label;
+        this.views['leftModeArrow'].active = this._modeIndex > 0;
+        this.views['rightModeArrow'].active = this._modeIndex < this._modeList.length - 1;
+        this.refreshStartButton();
+    }
+
+    /** 按当前选中的模式开始游戏 */
+    private onClickStart() {
+        if (this._isModeSwitching) {
+            return;
+        }
+        switch (this._modeList[this._modeIndex].mode) {
+            case BattleMode.NORMAL:
+                return this.openSceleMap();
+            case BattleMode.ENDLESS:
+                return this.openEndlessMode();
+            default:
+                throw new Error(`[StartWindow] 不支持的游戏模式: ${this._modeList[this._modeIndex].mode}`);
         }
     }
 
@@ -214,7 +304,7 @@ export class StartWindow extends BaseWindow {
 
     /**点击进入无尽模式*/
     public async openEndlessMode() {
-        if (!this.consumeOpenActionClick('endlessBtn')) {
+        if (!this.consumeOpenActionClick('startBtn')) {
             return;
         }
         if (this._isStartButtonOpening || app.combatData.isBattleFlowActive) {
@@ -276,8 +366,12 @@ export class StartWindow extends BaseWindow {
 
     /** 刷新开始按钮的存档状态 */
     private async refreshStartButton() {
-        const hasUsableSave = await app.battleSaveSystem.hasUsableSave();
-        if (!this.isValid) {
+        /** 本次开始按钮图片刷新序号 */
+        const refreshVersion = ++this._startButtonRefreshVersion;
+        /** 本次刷新对应的模式索引 */
+        const modeIndex = this._modeIndex;
+        const hasUsableSave = await app.battleSaveSystem.hasUsableSave(this._modeList[modeIndex].mode);
+        if (!this.isValid || refreshVersion !== this._startButtonRefreshVersion) {
             return;
         }
         /** 开始按钮背景图片路径 */
@@ -290,7 +384,7 @@ export class StartWindow extends BaseWindow {
             SpriteFrame,
             'startWindow',
         );
-        if (!this.isValid) {
+        if (!this.isValid || refreshVersion !== this._startButtonRefreshVersion) {
             return;
         }
         /** 开始按钮背景组件 */

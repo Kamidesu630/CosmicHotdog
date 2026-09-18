@@ -331,7 +331,9 @@ export class BattleCommon extends BaseWindow {
             this._battleWaveText.string = '击败BOSS';
             return;
         }
-        this._battleWaveText.string = `第${wave}/${this._totalBattleWaveCount}波`;
+        this._battleWaveText.string = app.combatData.battleMode === BattleMode.ENDLESS
+            ? `第${wave}波`
+            : `第${wave}/${this._totalBattleWaveCount}波`;
     }
 
     /** 显示 Boss 掉落拾取倒计时 */
