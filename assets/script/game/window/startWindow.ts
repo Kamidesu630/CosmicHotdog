@@ -12,7 +12,7 @@ const { ccclass } = _decorator;
 export class StartWindow extends BaseWindow {
     /** 可选择的游戏模式及显示名称 */
     private readonly _modeList: { mode: BattleMode; label: string }[] = [
-        { mode: BattleMode.NORMAL, label: '常规模式' },
+        { mode: BattleMode.NORMAL, label: '普通模式' },
         { mode: BattleMode.ENDLESS, label: '无尽模式' },
     ];
 
