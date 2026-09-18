@@ -3,6 +3,8 @@ import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 
 /** 词条原始配置 */
 interface OptionRow extends DataConfigRow {
+    /** 词条类型 */
+    optionType: 'attribute' | 'weapon';
     /** 词条稳定键 */
     entryKey: string;
     /** 词条名称 */
@@ -16,7 +18,7 @@ interface OptionRow extends DataConfigRow {
     /** 抽取权重列表 */
     weight: number[];
     /** 效果编号 */
-    effectId: number;
+    effectId: number[];
     /** 各等级效果数值列表 */
     value: number[];
     /** 是否默认解锁 */
@@ -184,11 +186,22 @@ export class EntryRuntimeData {
     private buildRuntimeData() {
         /** 词条原始配置表 */
         const optionTable = this._dataConfig.getTable<Record<string, OptionRow>>('optionData');
+        /** 属性词条配置表 */
+        const attributeOptionTable: Record<string, OptionRow> = Object.create(null);
+        for (const optionRowKey of Object.keys(optionTable)) {
+            /** 当前词条配置 */
+            const optionRow = optionTable[optionRowKey];
+            if (optionRow.optionType === 'attribute') {
+                attributeOptionTable[optionRowKey] = optionRow;
+            } else if (optionRow.optionType !== 'weapon') {
+                throw new Error(`[EntryRuntimeData] 词条类型非法: row=${optionRowKey}, optionType=${optionRow.optionType}`);
+            }
+        }
         /** 效果运行时索引 */
         const effectRuntimeMap = this._effectRuntimeData.effectRuntimeMap;
 
-        this._entryLevelRuntimeMapByEntryId = this.buildEntryLevelRuntimeMapByEntryId(optionTable, effectRuntimeMap);
-        this._entryRuntimeMap = this.buildEntryRuntimeMap(optionTable, this._entryLevelRuntimeMapByEntryId);
+        this._entryLevelRuntimeMapByEntryId = this.buildEntryLevelRuntimeMapByEntryId(attributeOptionTable, effectRuntimeMap);
+        this._entryRuntimeMap = this.buildEntryRuntimeMap(attributeOptionTable, this._entryLevelRuntimeMapByEntryId);
     }
 
     /** 构建词条等级运行时索引 */
@@ -219,7 +232,12 @@ export class EntryRuntimeData {
             /** 抽取权重列表 */
             const weightList = this.parseRequiredNumberArray(optionRow.weight, 'optionData', optionRowKey, 'weight', true);
             /** 效果编号 */
-            const effectId = this.parseRequiredNumber(optionRow.effectId, 'optionData', optionRowKey, true, 'effectId');
+            const effectIdList = this.parseRequiredNumberArray(optionRow.effectId, 'optionData', optionRowKey, 'effectId', true);
+            if (effectIdList.length !== 1) {
+                throw new Error(`[EntryRuntimeData] 属性词条必须配置一个效果: row=${optionRowKey}, count=${effectIdList.length}`);
+            }
+            /** 属性词条效果编号 */
+            const effectId = effectIdList[0];
             /** 效果数值列表 */
             const effectValueList = this.parseRequiredFloatArray(optionRow.value, 'optionData', optionRowKey, 'value');
             /** 效果模板 */

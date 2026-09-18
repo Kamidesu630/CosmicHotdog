@@ -2,6 +2,8 @@ import { DataConfig } from './dataConfig';
 
 /** 武器词条原始配置 */
 interface WeaponOptionRow {
+    /** 词条类型 */
+    optionType: 'attribute' | 'weapon';
     /** 武器词条稳定键 */
     entryKey: string;
     /** 武器词条名称 */
@@ -16,6 +18,8 @@ interface WeaponOptionRow {
     weight: number[];
     /** 关联技能编号 */
     skillId: number;
+    /** 固定联动属性词条编号，当前阶段暂不生效 */
+    linkOptionId: number;
     /** 是否默认解锁 */
     defaultUnlocked: boolean;
 }
@@ -157,7 +161,19 @@ export class WeaponEntryRuntimeData {
 
     /** 构建完整运行时缓存 */
     private buildRuntimeData() {
-        const weaponOptionTable = this._dataConfig.getTable<Record<string, WeaponOptionRow>>('weaponOptionData');
+        /** 统一词条配置表 */
+        const optionTable = this._dataConfig.getTable<Record<string, WeaponOptionRow>>('optionData');
+        /** 武器词条配置表 */
+        const weaponOptionTable: Record<string, WeaponOptionRow> = Object.create(null);
+        for (const optionRowKey of Object.keys(optionTable)) {
+            /** 当前词条配置 */
+            const optionRow = optionTable[optionRowKey];
+            if (optionRow.optionType === 'weapon') {
+                weaponOptionTable[optionRowKey] = optionRow;
+            } else if (optionRow.optionType !== 'attribute') {
+                throw new Error(`[WeaponEntryRuntimeData] 词条类型非法: row=${optionRowKey}, optionType=${optionRow.optionType}`);
+            }
+        }
         const weaponAdvanceTable = this._dataConfig.getTable<Record<string, WeaponAdvanceRow>>('weaponAdvanceData');
         const mergedWeaponOptionTable = this.buildMergedWeaponOptionTable(weaponOptionTable, weaponAdvanceTable);
         this._weaponEntryLevelRuntimeMapByEntryId = this.buildWeaponEntryLevelRuntimeMapByEntryId(mergedWeaponOptionTable);
@@ -198,13 +214,13 @@ export class WeaponEntryRuntimeData {
         for (let i = 0; i < optionRowKeyList.length; i++) {
             const optionRowKey = optionRowKeyList[i];
             const optionRow = weaponOptionTable[optionRowKey];
-            const entryId = this.parseRequiredNumber(optionRowKey, 'weaponOptionData', optionRowKey, true, 'optionId');
-            const name = this.parseRequiredString(optionRow.name, 'weaponOptionData', optionRowKey, 'name');
-            const bundle = this.parseRequiredString(optionRow.bundle, 'weaponOptionData', optionRowKey, 'bundle');
-            const icon = this.parseRequiredString(optionRow.icon, 'weaponOptionData', optionRowKey, 'icon');
-            const skillId = this.parseRequiredNumber(optionRow.skillId, 'weaponOptionData', optionRowKey, true, 'skillId');
-            const levelList = this.parseRequiredNumberArray(optionRow.level, 'weaponOptionData', optionRowKey, 'level', true);
-            const weightList = this.parseRequiredNumberArray(optionRow.weight, 'weaponOptionData', optionRowKey, 'weight', true);
+            const entryId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'optionId');
+            const name = this.parseRequiredString(optionRow.name, 'optionData', optionRowKey, 'name');
+            const bundle = this.parseRequiredString(optionRow.bundle, 'optionData', optionRowKey, 'bundle');
+            const icon = this.parseRequiredString(optionRow.icon, 'optionData', optionRowKey, 'icon');
+            const skillId = this.parseRequiredNumber(optionRow.skillId, 'optionData', optionRowKey, true, 'skillId');
+            const levelList = this.parseRequiredNumberArray(optionRow.level, 'optionData', optionRowKey, 'level', true);
+            const weightList = this.parseRequiredNumberArray(optionRow.weight, 'optionData', optionRowKey, 'weight', true);
             const isAdvance = this.isAdvanceWeaponRow(optionRow);
             const sourceWeaponEntryId = isAdvance
                 ? this.parseRequiredNumber(optionRow.sourceWeaponId, 'weaponAdvanceData', optionRowKey, true, 'sourceWeaponId')
@@ -216,10 +232,10 @@ export class WeaponEntryRuntimeData {
                 ? this.readSourceWeaponSkillId(sourceWeaponEntryId, weaponOptionTable, optionRowKey)
                 : 0;
             if (weightList.length < levelList.length) {
-                throw new Error(`[WeaponEntryRuntimeData] 权重数量不足: table=weaponOptionData, row=${optionRowKey}, level.length=${levelList.length}, weight.length=${weightList.length}`);
+                throw new Error(`[WeaponEntryRuntimeData] 权重数量不足: table=optionData, row=${optionRowKey}, level.length=${levelList.length}, weight.length=${weightList.length}`);
             }
             if (weaponEntryLevelRuntimeMapByEntryId.has(entryId)) {
-                throw new Error(`[WeaponEntryRuntimeData] 武器词条编号重复: table=weaponOptionData, row=${optionRowKey}, optionId=${entryId}`);
+                throw new Error(`[WeaponEntryRuntimeData] 武器词条编号重复: table=optionData, row=${optionRowKey}, optionId=${entryId}`);
             }
 
             const weaponEntryLevelRuntimeList: WeaponEntryLevelRuntime[] = [];
@@ -227,7 +243,7 @@ export class WeaponEntryRuntimeData {
                 const level = levelList[j];
                 const expectedLevel = j + 1;
                 if (level !== expectedLevel) {
-                    throw new Error(`[WeaponEntryRuntimeData] 武器词条等级不连续: table=weaponOptionData, row=${optionRowKey}, level=${level}, expectedLevel=${expectedLevel}`);
+                    throw new Error(`[WeaponEntryRuntimeData] 武器词条等级不连续: table=optionData, row=${optionRowKey}, level=${level}, expectedLevel=${expectedLevel}`);
                 }
 
                 weaponEntryLevelRuntimeList.push({
@@ -262,19 +278,19 @@ export class WeaponEntryRuntimeData {
         for (let i = 0; i < optionRowKeyList.length; i++) {
             const optionRowKey = optionRowKeyList[i];
             const optionRow = weaponOptionTable[optionRowKey];
-            const entryId = this.parseRequiredNumber(optionRowKey, 'weaponOptionData', optionRowKey, true, 'optionId');
+            const entryId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'optionId');
             const weaponEntryLevelRuntimeList = weaponEntryLevelRuntimeMapByEntryId.get(entryId);
             if (!weaponEntryLevelRuntimeList) {
-                throw new Error(`[WeaponEntryRuntimeData] 武器词条等级配置不存在: table=weaponOptionData, entryId=${entryId}`);
+                throw new Error(`[WeaponEntryRuntimeData] 武器词条等级配置不存在: table=optionData, entryId=${entryId}`);
             }
 
-            const entryKey = this.parseRequiredString(optionRow.entryKey, 'weaponOptionData', optionRowKey, 'entryKey');
+            const entryKey = this.parseRequiredString(optionRow.entryKey, 'optionData', optionRowKey, 'entryKey');
             /** 是否进化词条 */
             const isAdvance = this.isAdvanceWeaponRow(optionRow);
             /** 是否默认解锁 */
             const defaultUnlocked = isAdvance
                 ? false
-                : this.parseRequiredBoolean(optionRow.defaultUnlocked, 'weaponOptionData', optionRowKey, 'defaultUnlocked');
+                : this.parseRequiredBoolean(optionRow.defaultUnlocked, 'optionData', optionRowKey, 'defaultUnlocked');
             const levelMap: Map<number, WeaponEntryLevelRuntime> = new Map();
             for (let j = 0; j < weaponEntryLevelRuntimeList.length; j++) {
                 const weaponEntryLevelRuntime = weaponEntryLevelRuntimeList[j];
@@ -331,7 +347,7 @@ export class WeaponEntryRuntimeData {
 
     /** 读取武器词条配置排序值 */
     private readWeaponOptionSortValue(optionRowKey: string) {
-        return this.parseRequiredNumber(optionRowKey, 'weaponOptionData', optionRowKey, true, 'optionId');
+        return this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'optionId');
     }
 
     /** 读取来源武器技能编号 */
@@ -347,7 +363,7 @@ export class WeaponEntryRuntimeData {
         if (!sourceWeaponRow) {
             throw new Error(`[WeaponEntryRuntimeData] 进化来源武器不存在: row=${rowKey}, sourceWeaponId=${sourceWeaponEntryId}`);
         }
-        return this.parseRequiredNumber(sourceWeaponRow.skillId, 'weaponOptionData', sourceWeaponRowKey, true, 'skillId');
+        return this.parseRequiredNumber(sourceWeaponRow.skillId, 'optionData', sourceWeaponRowKey, true, 'skillId');
     }
 
     /** 解析必填数字数组字段 */

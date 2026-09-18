@@ -2,7 +2,7 @@ import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
-const USE_LOCAL_GAME_CONFIG = false;
+const USE_LOCAL_GAME_CONFIG = true;
 /** 本地配置资源分包名称 */
 const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 /** 游戏配置 CDN 根地址 
@@ -26,7 +26,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'heroData', 'itemData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
     'spawnWaveData2', 'spawnWaveData3', 'spawnWaveData999', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
-    'weaponOptionData', 'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
+    'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',
     'rocketStorm', 'runeStrike', 'shotgunBurst', 'shotgunPierce', 'trainCharge',
     'deathCharge', 'deathExecution', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage',

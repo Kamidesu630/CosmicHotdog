@@ -1,6 +1,7 @@
 {
   "101": {
     "name": "攻击力",
+    "optionType": "attribute",
     "entryKey": "attack",
     "bundle": "common",
     "icon": "icon/icon_common_attack",
@@ -35,6 +36,7 @@
   },
   "102": {
     "name": "护甲",
+    "optionType": "attribute",
     "entryKey": "armor",
     "bundle": "common",
     "icon": "icon/icon_common_armor",
@@ -69,6 +71,7 @@
   },
   "103": {
     "name": "暴击率",
+    "optionType": "attribute",
     "entryKey": "critRate",
     "bundle": "common",
     "icon": "icon/icon_common_critRate",
@@ -103,6 +106,7 @@
   },
   "104": {
     "name": "最大生命值",
+    "optionType": "attribute",
     "entryKey": "maxHp",
     "bundle": "common",
     "icon": "icon/icon_common_maxHp",
@@ -137,6 +141,7 @@
   },
   "105": {
     "name": "移动速度",
+    "optionType": "attribute",
     "entryKey": "moveSpeed",
     "bundle": "common",
     "icon": "icon/icon_common_moveSpeed",
@@ -171,6 +176,7 @@
   },
   "106": {
     "name": "技能范围",
+    "optionType": "attribute",
     "entryKey": "skillRange",
     "bundle": "common",
     "icon": "icon/icon_common_skillRange",
@@ -205,6 +211,7 @@
   },
   "107": {
     "name": "持续时间",
+    "optionType": "attribute",
     "entryKey": "duration",
     "bundle": "common",
     "icon": "icon/icon_common_duration",
@@ -239,6 +246,7 @@
   },
   "108": {
     "name": "冷却缩减",
+    "optionType": "attribute",
     "entryKey": "cooldownReduce",
     "bundle": "common",
     "icon": "icon/icon_common_cooldownReduce",
@@ -273,6 +281,7 @@
   },
   "109": {
     "name": "弹道数量",
+    "optionType": "attribute",
     "entryKey": "projectileCount",
     "bundle": "common",
     "icon": "icon/icon_common_projectileCount",
@@ -307,6 +316,7 @@
   },
   "110": {
     "name": "经验获取",
+    "optionType": "attribute",
     "entryKey": "expGain",
     "bundle": "common",
     "icon": "icon/icon_common_expGain",
@@ -341,6 +351,7 @@
   },
   "111": {
     "name": "拾取范围",
+    "optionType": "attribute",
     "entryKey": "pickupRange",
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
@@ -375,6 +386,7 @@
   },
   "112": {
     "name": "金币加成",
+    "optionType": "attribute",
     "entryKey": "goldGain",
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
@@ -409,6 +421,7 @@
   },
   "113": {
     "name": "自然生命恢复",
+    "optionType": "attribute",
     "entryKey": "healthRegen",
     "bundle": "common",
     "icon": "icon/icon_common_pickupRange",
@@ -439,6 +452,270 @@
       50,
       60
     ],
+    "defaultUnlocked": false
+  },
+  "1001": {
+    "name": "咒灵力",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_1",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_4",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1001,
+    "linkOptionId": 103,
+    "defaultUnlocked": true
+  },
+  "1002": {
+    "name": "五雷法",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_2",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_3",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1002,
+    "linkOptionId": 106,
+    "defaultUnlocked": false
+  },
+  "1003": {
+    "name": "灵车漂移",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_3",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_2",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1003,
+    "linkOptionId": 105,
+    "defaultUnlocked": false
+  },
+  "1004": {
+    "name": "疾风刺",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_4",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_6",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1004,
+    "linkOptionId": 107,
+    "defaultUnlocked": true
+  },
+  "1005": {
+    "name": "辟邪剑",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_5",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_5",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1005,
+    "linkOptionId": 102,
+    "defaultUnlocked": true
+  },
+  "1006": {
+    "name": "符箓",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_6",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_1",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1006,
+    "linkOptionId": 108,
+    "defaultUnlocked": false
+  },
+  "1007": {
+    "name": "火弓",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_7",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_7",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1007,
+    "linkOptionId": 109,
+    "defaultUnlocked": true
+  },
+  "1008": {
+    "name": "冰甲",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_8",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_8",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1008,
+    "linkOptionId": 104,
+    "defaultUnlocked": true
+  },
+  "1009": {
+    "name": "回旋刃",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_9",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_9",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1009,
+    "linkOptionId": 101,
+    "defaultUnlocked": false
+  },
+  "1010": {
+    "name": "跟你爆了！",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_10",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_10",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1010,
+    "linkOptionId": 111,
+    "defaultUnlocked": true
+  },
+  "1011": {
+    "name": "炎炎焰",
+    "optionType": "weapon",
+    "entryKey": "weapon_skill_11",
+    "bundle": "common",
+    "icon": "icon/icon_common_weapon_11",
+    "level": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "weight": [
+      100,
+      100,
+      100,
+      100,
+      100
+    ],
+    "skillId": 1011,
+    "linkOptionId": 113,
     "defaultUnlocked": false
   }
 }
