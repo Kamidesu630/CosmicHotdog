@@ -1,4 +1,4 @@
-import { _decorator, Animation, Button, Label, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Button, instantiate, Label, Node, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { ColorAffixRuntime, resolveColorAffixDescription } from '../../../../cfg/colorAffixRuntimeData';
@@ -22,16 +22,15 @@ export class EntrySelectCard extends BaseWindow {
 
     /** 动画组件 */
     private _animation:Animation = null;
-    /** 卡牌扫光动画组件 */
-    private _lightAnimation: Animation = null;
     /** 根节点按钮组件 */
     private _button: Button = null;
     /** 是否已经触发选择 */
     private _hasSelectTriggered: boolean = false;
     /** 当前是否允许选择 */
     private _isSelectable: boolean = false;
-    /** 当前卡牌是否播放五级背景扫光 */
-    private _shouldPlayLightEffect: boolean = false;
+    /** 固定的六个星位，武器卡牌只显示前五个 */
+    private _starSlots: Node[] = [];
+    private _starLayout: Node = null;
 
     constructor() {
         super();
@@ -43,13 +42,13 @@ export class EntrySelectCard extends BaseWindow {
         this.views['star'] = null;
         this.views['entry'] = null;
         this.views['light'] = null;
-        this.views['maskLight'] = null;
     }
 
     /** 初始化卡牌基础视图和一次性组件缓存 */
     public initUI(data?: any) {
         super.initUI(data);
         this.addListener();
+        this.initializeStarSlots();
     }
     private addListener() {
         if (this._isBaseComponentInitialized) {
@@ -70,10 +69,6 @@ export class EntrySelectCard extends BaseWindow {
         this._button.interactable = false;
         this._animation.play('entrySelectStatsIn');
         this._animation.getState('entrySelectStatsIn').sample();
-        if (this._shouldPlayLightEffect) {
-            this.views['maskLight'].active = true;
-            this._lightAnimation.play('entrySelectLight');
-        }
     }
 
     /** 开放卡牌选择 */
@@ -97,10 +92,7 @@ export class EntrySelectCard extends BaseWindow {
     public async initializeStatsEntry(statsEntryCandidate: StatsEntryCandidate, clickHandler: EntrySelectCardClickHandler) {
         /** 本次展示版本 */
         const displayVersion = this.prepareDisplay(clickHandler);
-        this._shouldPlayLightEffect = statsEntryCandidate.nextLevel === 5;
-        if (this._shouldPlayLightEffect) {
-            this._lightAnimation = this.views['maskLight'].getComponent(Animation);
-        }
+        this.updateStarSlots(6, statsEntryCandidate.nextLevel);
         /** 词条运行时数据 */
         const entryRuntime = statsEntryCandidate.entryRuntime;
         /** 词条等级运行时数据 */
@@ -109,14 +101,13 @@ export class EntrySelectCard extends BaseWindow {
         const effectNameText = EntrySelectDescBuilder.buildEffectNameText(entryLevelRuntime.effectList);
         /** 效果数值文本 */
         const effectValueText = EntrySelectDescBuilder.buildEffectValueText(statsEntryCandidate);
-        /** 词条图标、等级背景与光效资源 */
-        const [iconSpriteFrame, entryBackgroundSpriteFrame, lightSpriteFrame] = await Promise.all([
+        /** 词条图标与光效资源 */
+        const [iconSpriteFrame, lightSpriteFrame] = await Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(
                 entryLevelRuntime.icon + '/spriteFrame',
                 SpriteFrame,
                 entryLevelRuntime.bundle,
             ),
-            this.loadEntryBackground(statsEntryCandidate.nextLevel),
             this.loadEntryLight(statsEntryCandidate.nextLevel),
         ]);
         if (displayVersion !== this._displayVersion) {
@@ -132,10 +123,6 @@ export class EntrySelectCard extends BaseWindow {
         /** 词条图标 */
         const icon = this.views['img'].getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
-
-        /** 词条等级背景 */
-        const entryBackground = this.views['entry'].getComponent(Sprite);
-        entryBackground.spriteFrame = entryBackgroundSpriteFrame;
 
         /** 词条等级光效 */
         const light = this.views['light'].getComponent(Sprite);
@@ -158,24 +145,18 @@ export class EntrySelectCard extends BaseWindow {
     public async initializeWeaponEntry(weaponEntryCandidate: WeaponEntryCandidate, clickHandler: EntrySelectCardClickHandler) {
         /** 本次展示版本 */
         const displayVersion = this.prepareDisplay(clickHandler);
+        this.updateStarSlots(5, weaponEntryCandidate.nextLevel);
         /** 武器词条运行时数据 */
         const weaponEntryRuntime = weaponEntryCandidate.weaponEntryRuntime;
-        this._shouldPlayLightEffect = !weaponEntryRuntime.isAdvance && weaponEntryCandidate.nextLevel === 5;
-        if (this._shouldPlayLightEffect) {
-            this._lightAnimation = this.views['maskLight'].getComponent(Animation);
-        }
         /** 武器词条等级运行时数据 */
         const weaponEntryLevelRuntime = weaponEntryCandidate.weaponEntryLevelRuntime;
-        /** 词条图标、普通武器等级背景与光效资源 */
-        const [iconSpriteFrame, entryBackgroundSpriteFrame, lightSpriteFrame] = await Promise.all([
+        /** 词条图标与光效资源 */
+        const [iconSpriteFrame, lightSpriteFrame] = await Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(
                 weaponEntryLevelRuntime.icon + '/spriteFrame',
                 SpriteFrame,
                 weaponEntryLevelRuntime.bundle,
             ),
-            weaponEntryRuntime.isAdvance
-                ? Promise.resolve(null)
-                : this.loadEntryBackground(weaponEntryCandidate.nextLevel),
             weaponEntryRuntime.isAdvance
                 ? Promise.resolve(null)
                 : this.loadEntryLight(weaponEntryCandidate.nextLevel),
@@ -197,10 +178,7 @@ export class EntrySelectCard extends BaseWindow {
         const icon = this.views['img'].getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
-        if (entryBackgroundSpriteFrame !== null) {
-            /** 普通武器等级背景 */
-            const entryBackground = this.views['entry'].getComponent(Sprite);
-            entryBackground.spriteFrame = entryBackgroundSpriteFrame;
+        if (!weaponEntryRuntime.isAdvance) {
             /** 普通武器等级光效 */
             const light = this.views['light'].getComponent(Sprite);
             light.spriteFrame = lightSpriteFrame;
@@ -221,7 +199,7 @@ export class EntrySelectCard extends BaseWindow {
     public async initializeColorAffix(colorAffixRuntime: ColorAffixRuntime, clickHandler: EntrySelectCardClickHandler) {
         /** 本次展示版本 */
         const displayVersion = this.prepareDisplay(clickHandler);
-        this._shouldPlayLightEffect = false;
+        this._starLayout.active = false;
         /** 词条图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             colorAffixRuntime.icon + '/spriteFrame',
@@ -244,10 +222,6 @@ export class EntrySelectCard extends BaseWindow {
     public resetForRecycle() {
         this._displayVersion += 1;
         this._clickHandler = null;
-        if (this._shouldPlayLightEffect) {
-            this.views['maskLight'].active = false;
-        }
-        this._shouldPlayLightEffect = false;
     }
 
     /** 准备本次卡牌展示 */
@@ -257,18 +231,41 @@ export class EntrySelectCard extends BaseWindow {
         return this._displayVersion;
     }
 
-    /** 加载词条等级背景 */
-    private loadEntryBackground(level: number) {
-        return app.loadResMgr.loadAsset<SpriteFrame>(
-            `img/img_battleCommon_stats_${level}/spriteFrame`,
-            SpriteFrame,
-            'battleCommon',
-        );
+    /** 只在首次初始化时按模板创建六个星位 */
+    private initializeStarSlots() {
+        if (this._starSlots.length > 0) {
+            return;
+        }
+        const entry = this.views['entry'];
+        const layout = entry.getChildByName('layout');
+        const template = layout?.getChildByName('levelStart');
+        if (!template || !template.getChildByName('empty') || !template.getChildByName('startLighten')) {
+            throw new Error('[EntrySelectCard] 星位模板 entry/layout/levelStart 缺少 empty 或 startLighten 节点');
+        }
+        this._starLayout = layout;
+        this._starSlots.push(template);
+        for (let i = 1; i < 6; i++) {
+            const slot = instantiate(template);
+            layout.addChild(slot);
+            this._starSlots.push(slot);
+        }
+    }
+
+    /** 复用时只更新星位与空星、亮星的显隐 */
+    private updateStarSlots(slotCount: number, litCount: number) {
+        this.initializeStarSlots();
+        this._starLayout.active = true;
+        for (let i = 0; i < this._starSlots.length; i++) {
+            const slot = this._starSlots[i];
+            slot.active = i < slotCount;
+            slot.getChildByName('empty').active = i >= litCount;
+            slot.getChildByName('startLighten').active = i < litCount;
+        }
     }
 
     /** 加载词条等级光效 */
     private loadEntryLight(level: number) {
-        /** 六级属性词条使用彩色背景对应光效 */
+        /** 六级属性词条使用彩色光效 */
         const lightName = level === 6
             ? 'img_battleCommon_weapon_light'
             : 'img_battleCommon_stats_light';
@@ -301,10 +298,11 @@ export class EntrySelectCard extends BaseWindow {
         app.audioMgr.playClickClip();
     }
 
-    /**发射粒子特效*/
+    /** 播放卡牌选中时的粒子特效 */
     private fireStat() {
         const effect = this.views['star'].getComponent(ParticleSystem2D);
         this.views['star'].active = true;
         effect.resetSystem();
     }
+
 }
