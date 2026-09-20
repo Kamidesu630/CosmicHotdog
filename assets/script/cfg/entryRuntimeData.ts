@@ -5,22 +5,24 @@ import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 interface OptionRow extends DataConfigRow {
     /** 词条类型 */
     optionType: 'attribute' | 'weapon';
+    /** 词条编号 */
+    optionId: number;
     /** 词条稳定键 */
     entryKey: string;
     /** 词条名称 */
     name: string;
-    /** 图标所在bundle */
-    bundle: string;
     /** 图标路径 */
     icon: string;
-    /** 等级列表 */
-    level: number[];
-    /** 抽取权重列表 */
-    weight: number[];
+    /** 当前等级 */
+    level: number;
+    /** 当前等级抽取权重 */
+    weight: number;
     /** 效果编号 */
-    effectId: number[];
-    /** 各等级效果数值列表 */
-    value: number[];
+    effectId: number;
+    /** 当前等级效果数值 */
+    value: number;
+    /** 当前等级描述 */
+    desc: string;
     /** 是否默认解锁 */
     defaultUnlocked: boolean;
 }
@@ -31,6 +33,8 @@ export interface EntryLevelRuntime {
     entryId: number;
     /** 词条名称 */
     name: string;
+    /** 当前等级描述 */
+    desc: string;
     /** 等级 */
     level: number;
     /** 图标所在bundle */
@@ -220,75 +224,65 @@ export class EntryRuntimeData {
             /** 当前词条配置 */
             const optionRow = optionTable[optionRowKey];
             /** 词条编号 */
-            const entryId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'optionId');
+            const entryId = this.parseRequiredNumber(optionRow.optionId, 'optionData', optionRowKey, true, 'optionId');
             /** 词条名称 */
             const name = this.parseRequiredString(optionRow.name, 'optionData', optionRowKey, 'name');
-            /** 图标所在bundle */
-            const bundle = this.parseRequiredString(optionRow.bundle, 'optionData', optionRowKey, 'bundle');
-            /** 图标路径 */
-            const icon = this.parseRequiredString(optionRow.icon, 'optionData', optionRowKey, 'icon');
-            /** 等级列表 */
-            const levelList = this.parseRequiredNumberArray(optionRow.level, 'optionData', optionRowKey, 'level', true);
-            /** 抽取权重列表 */
-            const weightList = this.parseRequiredNumberArray(optionRow.weight, 'optionData', optionRowKey, 'weight', true);
-            /** 效果编号 */
-            const effectIdList = this.parseRequiredNumberArray(optionRow.effectId, 'optionData', optionRowKey, 'effectId', true);
-            if (effectIdList.length !== 1) {
-                throw new Error(`[EntryRuntimeData] 属性词条必须配置一个效果: row=${optionRowKey}, count=${effectIdList.length}`);
+            /** 图标所在分包 */
+            const bundle = 'common';
+            if (Object.prototype.hasOwnProperty.call(optionRow, 'bundle')) {
+                throw new Error(`[EntryRuntimeData] 词条配置不再使用 bundle 字段: row=${optionRowKey}`);
             }
+            /** 图标路径 */
+            const iconName = this.parseRequiredString(optionRow.icon, 'optionData', optionRowKey, 'icon');
+            if (iconName.indexOf('/') >= 0) {
+                throw new Error(`[EntryRuntimeData] 词条图标只需配置文件名: row=${optionRowKey}, icon=${iconName}`);
+            }
+            const icon = `icon/${iconName}`;
+            /** 当前等级 */
+            const level = this.parseRequiredNumber(optionRow.level, 'optionData', optionRowKey, true, 'level');
+            /** 当前抽取权重 */
+            const weight = this.parseRequiredNumber(optionRow.weight, 'optionData', optionRowKey, true, 'weight');
             /** 属性词条效果编号 */
-            const effectId = effectIdList[0];
-            /** 效果数值列表 */
-            const effectValueList = this.parseRequiredFloatArray(optionRow.value, 'optionData', optionRowKey, 'value');
+            const effectId = this.parseRequiredNumber(optionRow.effectId, 'optionData', optionRowKey, true, 'effectId');
+            /** 当前等级效果数值 */
+            const effectValue = this.parseRequiredFloat(optionRow.value, 'optionData', optionRowKey, 'value');
+            /** 当前等级描述 */
+            const desc = this.parseRequiredString(optionRow.desc, 'optionData', optionRowKey, 'desc');
             /** 效果模板 */
             const effectTemplate = effectRuntimeMap.get(effectId);
             if (!effectTemplate) {
                 throw new Error(`[EntryRuntimeData] 词条效果不存在: table=optionData, row=${optionRowKey}, effectId=${effectId}`);
             }
 
-            this.ensureArrayLengthMatch(optionRowKey, 'level', levelList.length, 'weight', weightList.length);
-            this.ensureArrayLengthMatch(optionRowKey, 'level', levelList.length, 'value', effectValueList.length);
-
             /** 当前词条等级运行时列表 */
-            const entryLevelRuntimeList: EntryLevelRuntime[] = [];
-            for (let j = 0; j < levelList.length; j++) {
-                /** 当前等级 */
-                const level = levelList[j];
-                /** 期望等级 */
-                const expectedLevel = j + 1;
-                if (level !== expectedLevel) {
-                    throw new Error(`[EntryRuntimeData] 词条等级不连续: table=optionData, row=${optionRowKey}, level=${level}, expectedLevel=${expectedLevel}`);
-                }
-
-                /** 当前抽取权重 */
-                const weight = weightList[j];
-                /** 当前等级效果数值 */
-                const effectValue = effectValueList[j];
-                /** 当前等级效果列表 */
-                const effectList: EffectRuntime[] = [
-                    {
-                        effectId: effectTemplate.effectId,
-                        name: effectTemplate.name,
-                        effectKey: effectTemplate.effectKey,
-                        value: effectValue,
-                        duration: effectTemplate.duration,
-                    },
-                ];
-
-                entryLevelRuntimeList.push({
-                    entryId: entryId,
-                    name: name,
-                    level: level,
-                    bundle: bundle,
-                    icon: icon,
-                    weight: weight,
-                    effectId: effectId,
-                    effectValue: effectValue,
-                    effectList: effectList,
-                });
+            let entryLevelRuntimeList = entryLevelRuntimeMapByEntryId.get(entryId);
+            if (entryLevelRuntimeList === undefined) {
+                entryLevelRuntimeList = [];
+                entryLevelRuntimeMapByEntryId.set(entryId, entryLevelRuntimeList);
             }
-
-            entryLevelRuntimeMapByEntryId.set(entryId, entryLevelRuntimeList);
+            if (level !== entryLevelRuntimeList.length + 1) {
+                throw new Error(`[EntryRuntimeData] 词条等级重复或不连续: table=optionData, row=${optionRowKey}, level=${level}`);
+            }
+            /** 当前等级效果列表 */
+            const effectList: EffectRuntime[] = [{
+                effectId: effectTemplate.effectId,
+                name: effectTemplate.name,
+                effectKey: effectTemplate.effectKey,
+                value: effectValue,
+                duration: effectTemplate.duration,
+            }];
+            entryLevelRuntimeList.push({
+                entryId: entryId,
+                name: name,
+                desc: desc,
+                level: level,
+                bundle: bundle,
+                icon: icon,
+                weight: weight,
+                effectId: effectId,
+                effectValue: effectValue,
+                effectList: effectList,
+            });
         }
 
         return entryLevelRuntimeMapByEntryId;
@@ -310,7 +304,10 @@ export class EntryRuntimeData {
             /** 当前词条原始配置 */
             const optionRow = optionTable[optionRowKey];
             /** 当前词条编号 */
-            const entryId = this.parseRequiredNumber(optionRowKey, 'optionData', optionRowKey, true, 'optionId');
+            const entryId = this.parseRequiredNumber(optionRow.optionId, 'optionData', optionRowKey, true, 'optionId');
+            if (entryRuntimeMap.has(entryId)) {
+                continue;
+            }
             /** 当前词条等级列表 */
             const entryLevelRuntimeList = entryLevelRuntimeMapByEntryId.get(entryId);
             if (!entryLevelRuntimeList) {
@@ -346,76 +343,12 @@ export class EntryRuntimeData {
         return entryRuntimeMap;
     }
 
-    /** 校验两个数组长度一致 */
-    private ensureArrayLengthMatch(
-        rowKey: string,
-        leftFieldName: string,
-        leftLength: number,
-        rightFieldName: string,
-        rightLength: number,
-    ) {
-        if (leftLength !== rightLength) {
-            throw new Error(
-                `[EntryRuntimeData] 配置数组长度不一致: table=optionData, row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`,
-            );
-        }
-    }
-
     /** 解析必填布尔字段 */
     private parseRequiredBoolean(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
         if (typeof rawValue !== 'boolean') {
             throw new Error(`[EntryRuntimeData] 配置字段必须是布尔值: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
         return rawValue;
-    }
-
-    /** 解析必填数字数组字段 */
-    private parseRequiredNumberArray(
-        rawValue: unknown,
-        tableName: string,
-        rowKey: string,
-        fieldName: string,
-        mustBePositive: boolean,
-    ) {
-        if (!Array.isArray(rawValue)) {
-            throw new Error(`[EntryRuntimeData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        if (rawValue.length <= 0) {
-            throw new Error(`[EntryRuntimeData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-        }
-
-        /** 数组结果 */
-        const numberList: number[] = [];
-        for (let i = 0; i < rawValue.length; i++) {
-            /** 当前数组项 */
-            const currentValue = rawValue[i];
-            numberList.push(this.parseRequiredNumber(currentValue, tableName, rowKey, mustBePositive, `${fieldName}[${i}]`));
-        }
-        return numberList;
-    }
-
-    /** 解析必填浮点数组字段 */
-    private parseRequiredFloatArray(
-        rawValue: unknown,
-        tableName: string,
-        rowKey: string,
-        fieldName: string,
-    ) {
-        if (!Array.isArray(rawValue)) {
-            throw new Error(`[EntryRuntimeData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        if (rawValue.length <= 0) {
-            throw new Error(`[EntryRuntimeData] 配置数组不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
-        }
-
-        /** 数组结果 */
-        const numberList: number[] = [];
-        for (let i = 0; i < rawValue.length; i++) {
-            /** 当前数组项 */
-            const currentValue = rawValue[i];
-            numberList.push(this.parseRequiredFloat(currentValue, tableName, rowKey, `${fieldName}[${i}]`));
-        }
-        return numberList;
     }
 
     /** 解析必填数字字段 */
@@ -461,8 +394,11 @@ export class EntryRuntimeData {
         rowKey: string,
         fieldName: string,
     ) {
+        if (typeof rawValue !== 'string') {
+            throw new Error(`[EntryRuntimeData] 配置字段不是字符串: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
         /** 字符串结果 */
-        const stringValue = String(rawValue).trim();
+        const stringValue = rawValue.trim();
         if (stringValue.length <= 0) {
             throw new Error(`[EntryRuntimeData] 配置字段不能为空字符串: table=${tableName}, row=${rowKey}, field=${fieldName}`);
         }

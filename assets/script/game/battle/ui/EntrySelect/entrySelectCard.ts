@@ -99,8 +99,8 @@ export class EntrySelectCard extends BaseWindow {
         const entryLevelRuntime = statsEntryCandidate.entryLevelRuntime;
         /** 效果名称文本 */
         const effectNameText = EntrySelectDescBuilder.buildEffectNameText(entryLevelRuntime.effectList);
-        /** 效果数值文本 */
-        const effectValueText = EntrySelectDescBuilder.buildEffectValueText(statsEntryCandidate);
+        /** 当前等级描述文本 */
+        const descriptionText = EntrySelectDescBuilder.buildStatsDescription(entryLevelRuntime);
         /** 词条图标与光效资源 */
         const [iconSpriteFrame, lightSpriteFrame] = await Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(
@@ -114,11 +114,12 @@ export class EntrySelectCard extends BaseWindow {
             return;
         }
 
-        /** 词条等级文本 */
+        /** 新词条标识 */
         const level = this.views['level'].getComponent(Label);
-        level.string = statsEntryCandidate.currentLevel <= 0
-            ? 'New'
-            : `Lv.${statsEntryCandidate.nextLevel}`;
+        level.node.active = statsEntryCandidate.currentLevel <= 0;
+        if (level.node.active) {
+            level.string = 'New';
+        }
 
         /** 词条图标 */
         const icon = this.views['img'].getComponent(Sprite);
@@ -138,7 +139,7 @@ export class EntrySelectCard extends BaseWindow {
 
         /** 变化属性 */
         const stats = this.views['txt_2'].getComponent(RichText);
-        stats.string = effectValueText;
+        stats.string = EntrySelectDescBuilder.wrapWeaponDescRichText(descriptionText);
     }
 
     /** 初始化武器词条卡牌 */
@@ -165,13 +166,11 @@ export class EntrySelectCard extends BaseWindow {
             return;
         }
 
-        /** 词条等级文本 */
+        /** 新词条或进化标识 */
         const level = this.views['level'].getComponent(Label);
-        if (weaponEntryCandidate.currentLevel <= 0) {
+        level.node.active = weaponEntryCandidate.currentLevel <= 0;
+        if (level.node.active) {
             level.string = weaponEntryRuntime.isAdvance ? '进化' : 'New';
-        }
-        else {
-            level.string = `Lv.${weaponEntryCandidate.nextLevel}`;
         }
 
         /** 词条图标 */
@@ -191,7 +190,7 @@ export class EntrySelectCard extends BaseWindow {
         /** 武器描述文本 */
         const stats = this.views['txt_2'].getComponent(RichText);
         stats.string = EntrySelectDescBuilder.wrapWeaponDescRichText(
-            EntrySelectDescBuilder.buildWeaponLevelText(weaponEntryCandidate)
+            EntrySelectDescBuilder.buildWeaponDescription(weaponEntryCandidate)
         );
     }
 
@@ -210,7 +209,10 @@ export class EntrySelectCard extends BaseWindow {
             return;
         }
 
-        this.views['level'].getComponent(Label).string = '彩';
+        /** 彩词条标识 */
+        const level = this.views['level'].getComponent(Label);
+        level.node.active = true;
+        level.string = '彩';
         this.views['img'].getComponent(Sprite).spriteFrame = iconSpriteFrame;
         this.views['txt'].getComponent(Label).string = colorAffixRuntime.name;
         this.views['txt_2'].getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(

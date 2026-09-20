@@ -1,4 +1,4 @@
-{
+﻿{
   "10001": {
     "name": "超级咒术娃",
     "sourceWeaponId": 1001,
@@ -8,8 +8,7 @@
       109
     ],
     "entryKey": "weapon_skill_1_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_4",
+    "icon": "icon_common_weapon_4",
     "level": [
       1
     ],
@@ -27,8 +26,7 @@
       109
     ],
     "entryKey": "weapon_skill_2_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_3",
+    "icon": "icon_common_weapon_3",
     "level": [
       1
     ],
@@ -36,24 +34,6 @@
       1500
     ],
     "skillId": 10002
-  },
-  "10004": {
-    "name": "狂暴扎",
-    "sourceWeaponId": 1004,
-    "requiredOptionIds": [
-      107,
-      108
-    ],
-    "entryKey": "weapon_skill_4_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_6",
-    "level": [
-      1
-    ],
-    "weight": [
-      100
-    ],
-    "skillId": 10004
   },
   "10005": {
     "name": "黄金回旋",
@@ -65,8 +45,7 @@
       107
     ],
     "entryKey": "weapon_skill_5_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_5",
+    "icon": "icon_common_weapon_5",
     "level": [
       1
     ],
@@ -82,8 +61,7 @@
       108
     ],
     "entryKey": "weapon_skill_6_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_1",
+    "icon": "icon_common_weapon_1",
     "level": [
       1
     ],
@@ -99,8 +77,7 @@
       102
     ],
     "entryKey": "weapon_skill_8_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_8",
+    "icon": "icon_common_weapon_8",
     "level": [
       1
     ],
@@ -118,8 +95,7 @@
       109
     ],
     "entryKey": "weapon_skill_9_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_9",
+    "icon": "icon_common_weapon_9",
     "level": [
       1
     ],
@@ -135,8 +111,7 @@
       110
     ],
     "entryKey": "weapon_skill_10_adv",
-    "bundle": "common",
-    "icon": "icon/icon_common_weapon_10",
+    "icon": "icon_common_weapon_10",
     "level": [
       1
     ],

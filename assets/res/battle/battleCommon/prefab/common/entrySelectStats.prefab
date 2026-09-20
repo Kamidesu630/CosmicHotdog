@@ -307,8 +307,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 70,
-      "height": 70
+      "width": 92,
+      "height": 92
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -319,7 +319,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "94CaQTxItPGbnSH2NcNPbf"
+    "fileId": "939kcbFPxMk5Yrn5zDSaAa"
   },
   {
     "__type__": "cc.Sprite",
@@ -343,10 +343,7 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": {
-      "__uuid__": "fd9b2c75-f49b-4be5-82e3-924084343c2a@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
+    "_spriteFrame": null,
     "_type": 0,
     "_fillType": 0,
     "_sizeMode": 0,
@@ -357,14 +354,14 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": true,
+    "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "52gI9+SKNLT59mKirLtQSY"
+    "fileId": "54LYKMT2FM4bt1I7YaJFeN"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -374,7 +371,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "b4QBAjTYdKjbJA0Yt/F2r4",
+    "fileId": "4a1jBAHfZMTqYoSi16QnAf",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
@@ -962,7 +959,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 147,
-      "height": 51.98
+      "height": 67.8
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -987,9 +984,9 @@
     "__prefab": {
       "__id__": 36
     },
-    "_lineHeight": 23,
+    "_lineHeight": 30,
     "_string": "所有攻击减少百分之8",
-    "_horizontalAlign": 0,
+    "_horizontalAlign": 1,
     "_verticalAlign": 0,
     "_fontSize": 20,
     "_fontColor": {
