@@ -1225,7 +1225,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0.096,
+      "y": -5,
       "z": 0
     },
     "_lrot": {
@@ -1294,7 +1294,7 @@
     "_lineHeight": 30,
     "_string": "所有攻击减少百分之8",
     "_horizontalAlign": 1,
-    "_verticalAlign": 1,
+    "_verticalAlign": 0,
     "_fontSize": 20,
     "_fontColor": {
       "__type__": "cc.Color",

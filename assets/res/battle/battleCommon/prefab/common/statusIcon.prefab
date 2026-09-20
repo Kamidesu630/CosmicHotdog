@@ -516,7 +516,7 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": true,
+    "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""
@@ -1669,6 +1669,7 @@
       "__id__": 0
     },
     "fileId": "47nr8q7IpHg4Fl/vR2bQ59",
+    "instance": null,
     "targetOverrides": null
   }
 ]
