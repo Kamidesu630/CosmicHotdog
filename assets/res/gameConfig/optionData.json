@@ -1,4 +1,4 @@
-{
+﻿{
   "101": {
     "name": "攻击力",
     "optionType": "attribute",
@@ -475,7 +475,6 @@
       100
     ],
     "skillId": 1001,
-    "linkOptionId": 103,
     "defaultUnlocked": true
   },
   "1002": {
@@ -499,7 +498,6 @@
       100
     ],
     "skillId": 1002,
-    "linkOptionId": 106,
     "defaultUnlocked": false
   },
   "1003": {
@@ -523,7 +521,6 @@
       100
     ],
     "skillId": 1003,
-    "linkOptionId": 105,
     "defaultUnlocked": false
   },
   "1004": {
@@ -547,7 +544,6 @@
       100
     ],
     "skillId": 1004,
-    "linkOptionId": 107,
     "defaultUnlocked": true
   },
   "1005": {
@@ -571,7 +567,6 @@
       100
     ],
     "skillId": 1005,
-    "linkOptionId": 102,
     "defaultUnlocked": true
   },
   "1006": {
@@ -595,7 +590,6 @@
       100
     ],
     "skillId": 1006,
-    "linkOptionId": 108,
     "defaultUnlocked": false
   },
   "1007": {
@@ -619,7 +613,6 @@
       100
     ],
     "skillId": 1007,
-    "linkOptionId": 109,
     "defaultUnlocked": true
   },
   "1008": {
@@ -643,7 +636,6 @@
       100
     ],
     "skillId": 1008,
-    "linkOptionId": 104,
     "defaultUnlocked": true
   },
   "1009": {
@@ -667,7 +659,6 @@
       100
     ],
     "skillId": 1009,
-    "linkOptionId": 101,
     "defaultUnlocked": false
   },
   "1010": {
@@ -691,7 +682,6 @@
       100
     ],
     "skillId": 1010,
-    "linkOptionId": 111,
     "defaultUnlocked": true
   },
   "1011": {
@@ -715,7 +705,6 @@
       100
     ],
     "skillId": 1011,
-    "linkOptionId": 113,
     "defaultUnlocked": false
   }
 }

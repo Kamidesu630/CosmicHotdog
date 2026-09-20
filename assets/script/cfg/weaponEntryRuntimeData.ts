@@ -18,8 +18,6 @@ interface WeaponOptionRow {
     weight: number[];
     /** 关联技能编号 */
     skillId: number;
-    /** 固定联动属性词条编号，当前阶段暂不生效 */
-    linkOptionId: number;
     /** 是否默认解锁 */
     defaultUnlocked: boolean;
 }
