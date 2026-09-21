@@ -1,46 +1,47 @@
-import { BoxCollider2D, instantiate, Node, Prefab, UITransform, Vec2, Vec3 } from 'cc';
+import { BoxCollider2D, instantiate, Node, UITransform, Vec2, Vec3 } from 'cc';
+import { ChunkGenerationProfile, SpawnItemConfig, SpawnRule } from './chunkGenerationProfile';
 import { deriveSeed, SeededRandom } from './seededRandom';
 
 /** Chunk 障碍注册接口 */
 export interface ChunkObstacleRegistry {
-    /** 注册世界坐标障碍多边形 */
+    /** 注册世界坐标障碍 */
     register(sourceId: string, worldPoints: Vec2[]): void;
-    /** 按来源编号注销障碍 */
+    /** 注销指定来源障碍 */
     unregister(sourceId: string): void;
 }
 
-/** 单类地图元素生成规则 */
-export interface SpawnRule {
-    /** 可随机选择的预制体列表 */
-    prefabList: readonly Prefab[];
-    /** 生成数量 */
-    count: number;
-    /** 基于预制体原始尺寸的缩放浮动比例 */
-    scaleVariance: number;
-    /** 是否允许水平翻转 */
-    allowFlipX: boolean;
-    /** 地图边缘安全距离 */
-    padding: number;
-    /** 是否阻挡移动 */
-    blocksMovement: boolean;
-    /** 出生点圆形排除半径 */
-    spawnExclusionRadius: number;
-}
-
-/** 单 Chunk 生成配置 */
-export interface ChunkGenerationConfig {
+/** Chunk 运行配置 */
+export interface ChunkGeneratorConfig {
     /** Chunk 宽度 */
     width: number;
     /** Chunk 高度 */
     height: number;
-    /** 草地生成规则 */
-    grassRule: SpawnRule;
-    /** 树木生成规则 */
-    treeRule: SpawnRule;
-    /** 石头生成规则 */
-    stoneRule: SpawnRule;
-    /** Chunk 障碍注册器 */
+    /** 连通性检测网格尺寸 */
+    connectivityCellSize: number;
+    /** 连通性检测通行余量 */
+    connectivityClearance: number;
+    /** 障碍注册器 */
     obstacleRegistry: ChunkObstacleRegistry;
+}
+
+/** 已生成障碍占用记录 */
+interface SpawnedObstacle {
+    /** 世界横坐标 */
+    x: number;
+    /** 世界纵坐标 */
+    y: number;
+    /** 程序生成占用半径 */
+    spawnRadius: number;
+}
+
+/** 聚集区域记录 */
+interface SpawnCluster {
+    /** 聚集中心横坐标 */
+    x: number;
+    /** 聚集中心纵坐标 */
+    y: number;
+    /** 聚集区域半径 */
+    radius: number;
 }
 
 /** 单 Chunk 确定性地图生成器 */
@@ -49,204 +50,368 @@ export class ChunkGenerator {
     private readonly _mapNode: Node;
     /** 实体层根节点 */
     private readonly _entityRoot: Node;
-    /** Chunk 生成配置 */
-    private readonly _config: ChunkGenerationConfig;
-    /** 本生成器创建的全部节点 */
+    /** Chunk 运行配置 */
+    private readonly _config: ChunkGeneratorConfig;
+    /** 本生成器创建的节点列表 */
     private readonly _generatedNodeList: Node[] = [];
-    /** 本生成器注册的障碍来源编号列表 */
+    /** 本生成器注册的障碍编号列表 */
     private readonly _obstacleSourceIdList: string[] = [];
-    /** 单个实例寻找合法位置的最大次数 */
-    private readonly _maxPositionAttemptCount: number = 100;
+    /** 已生成障碍占用列表 */
+    private readonly _spawnedObstacleList: SpawnedObstacle[] = [];
+    /** 单个目标最大尝试次数 */
+    private readonly _maxSpawnAttemptCount: number = 30;
 
-    constructor(mapNode: Node, entityRoot: Node, config: ChunkGenerationConfig) {
+    constructor(mapNode: Node, entityRoot: Node, config: ChunkGeneratorConfig) {
         this._mapNode = mapNode;
         this._entityRoot = entityRoot;
         this._config = config;
     }
 
-    /** 使用指定 Seed 生成完整单 Chunk */
-    public generate(seed: number) {
+    /** 使用指定 Seed 和方案生成完整单 Chunk */
+    public generate(seed: number, profile: ChunkGenerationProfile) {
         this.clear();
+        this.spawnByRule(seed, profile, 'tree', this._entityRoot, profile.treeRule);
+        this.spawnByRule(seed, profile, 'stone', this._entityRoot, profile.stoneRule);
         /** 草地挂载节点 */
         const grassRoot = this._mapNode.getChildByName('grass');
-        this.spawnByRule(seed, 'grass', new SeededRandom(deriveSeed(seed, 'grass')), grassRoot, this._config.grassRule);
-        this.spawnByRule(seed, 'tree', new SeededRandom(deriveSeed(seed, 'tree')), this._entityRoot, this._config.treeRule);
-        this.spawnByRule(seed, 'stone', new SeededRandom(deriveSeed(seed, 'stone')), this._entityRoot, this._config.stoneRule);
+        this.spawnByRule(seed, profile, 'grass', grassRoot, profile.grassRule);
     }
 
-    /** 清理本生成器创建的全部节点 */
+    /** 清理生成节点与障碍 */
     public clear() {
-        for (let sourceIndex = 0; sourceIndex < this._obstacleSourceIdList.length; sourceIndex++) {
-            this._config.obstacleRegistry.unregister(this._obstacleSourceIdList[sourceIndex]);
+        for (let index = 0; index < this._obstacleSourceIdList.length; index++) {
+            this._config.obstacleRegistry.unregister(this._obstacleSourceIdList[index]);
         }
         this._obstacleSourceIdList.length = 0;
-        for (let nodeIndex = 0; nodeIndex < this._generatedNodeList.length; nodeIndex++) {
+        this._spawnedObstacleList.length = 0;
+        for (let index = 0; index < this._generatedNodeList.length; index++) {
             /** 当前待销毁节点 */
-            const generatedNode = this._generatedNodeList[nodeIndex];
-            generatedNode.removeFromParent();
-            generatedNode.destroy();
+            const node = this._generatedNodeList[index];
+            node.removeFromParent();
+            node.destroy();
         }
         this._generatedNodeList.length = 0;
     }
 
-    /** 根据单类规则生成地图元素 */
-    private spawnByRule(seed: number, elementType: string, random: SeededRandom, parent: Node, rule: SpawnRule) {
-        /** 横向生成半径 */
-        const halfSpawnWidth = this._config.width * 0.5 - rule.padding;
-        /** 纵向生成半径 */
-        const halfSpawnHeight = this._config.height * 0.5 - rule.padding;
-        if (halfSpawnWidth <= 0 || halfSpawnHeight <= 0) {
-            throw new Error(`[ChunkGenerator] 地图边距超出 Chunk 范围: padding=${rule.padding}`);
-        }
-
-        for (let spawnIndex = 0; spawnIndex < rule.count; spawnIndex++) {
-            /** 当前实例使用的预制体 */
-            const prefab = random.pick(rule.prefabList);
-            /** 当前实例相对预制体尺寸的缩放倍率 */
-            const scaleFactor = random.range(1 - rule.scaleVariance, 1 + rule.scaleVariance);
-            /** 当前实例的水平翻转随机结果 */
-            const randomFlipX = random.next() < 0.5;
-            /** 当前生成节点 */
-            const generatedNode = instantiate(prefab);
-            parent.addChild(generatedNode);
-            /** 预制体原始横向缩放 */
-            const prefabScaleX = generatedNode.scale.x;
-            /** 预制体原始纵向缩放 */
-            const prefabScaleY = generatedNode.scale.y;
-            /** 预制体原始深度缩放 */
-            const prefabScaleZ = generatedNode.scale.z;
-            /** 浮动后的横向缩放 */
-            const scaledX = prefabScaleX * scaleFactor;
-            generatedNode.setScale(
-                rule.allowFlipX && randomFlipX ? -scaledX : scaledX,
-                prefabScaleY * scaleFactor,
-                prefabScaleZ
-            );
-            /** 当前实例包含的阻挡碰撞器列表 */
-            const colliderList = rule.blocksMovement
-                ? generatedNode.getComponentsInChildren(BoxCollider2D)
-                : [];
-            if (rule.blocksMovement && colliderList.length === 0) {
-                throw new Error(`[ChunkGenerator] 阻挡元素缺少 BoxCollider2D: prefab=${prefab.name}`);
-            }
-            this.placeAtValidPosition(generatedNode, colliderList, random, halfSpawnWidth, halfSpawnHeight, rule);
-            this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
-            this._generatedNodeList.push(generatedNode);
+    /** 按方案生成一类元素 */
+    private spawnByRule(seed: number, profile: ChunkGenerationProfile, elementType: string, parent: Node, rule: SpawnRule) {
+        /** 元素随机数生成器 */
+        const random = new SeededRandom(deriveSeed(seed, `${profile.seedKey}_${elementType}`));
+        /** 目标生成数量 */
+        const targetCount = random.rangeInt(rule.minCount, rule.maxCount + 1);
+        /** 聚集区域列表 */
+        const clusterList = this.createClusterList(seed, profile, elementType, rule);
+        /** 聚集目标数量 */
+        const clusteredCount = rule.clusterRule === null ? 0 : Math.min(
+            targetCount,
+            random.rangeInt(rule.clusterRule.minClusteredCount, rule.clusterRule.maxClusteredCount + 1)
+        );
+        for (let index = 0; index < targetCount; index++) {
+            this.trySpawnItem(seed, elementType, index, parent, rule, random, clusterList, index < clusteredCount);
         }
     }
 
-    /** 为实例寻找不侵入出生安全区的位置 */
-    private placeAtValidPosition(
-        generatedNode: Node,
-        colliderList: BoxCollider2D[],
-        random: SeededRandom,
-        halfSpawnWidth: number,
-        halfSpawnHeight: number,
-        rule: SpawnRule
+    /** 创建聚集区域 */
+    private createClusterList(seed: number, profile: ChunkGenerationProfile, elementType: string, rule: SpawnRule) {
+        if (rule.clusterRule === null) {
+            return [];
+        }
+        /** 聚集区域随机数生成器 */
+        const random = new SeededRandom(deriveSeed(seed, `${profile.seedKey}_${elementType}_cluster`));
+        /** 聚集区域数量 */
+        const count = random.rangeInt(rule.clusterRule.minClusterCount, rule.clusterRule.maxClusterCount + 1);
+        /** 聚集区域列表 */
+        const result: SpawnCluster[] = new Array<SpawnCluster>(count);
+        for (let index = 0; index < count; index++) {
+            /** 当前聚集半径 */
+            const radius = random.range(rule.clusterRule.minRadius, rule.clusterRule.maxRadius);
+            /** 聚集中心横向范围 */
+            const rangeX = this._config.width * 0.5 - rule.mapPadding - radius;
+            /** 聚集中心纵向范围 */
+            const rangeY = this._config.height * 0.5 - rule.mapPadding - radius;
+            if (rangeX <= 0 || rangeY <= 0) {
+                throw new Error(`[ChunkGenerator] 聚集区域超出 Chunk 范围: element=${elementType}`);
+            }
+            result[index] = { x: random.range(-rangeX, rangeX), y: random.range(-rangeY, rangeY), radius };
+        }
+        return result;
+    }
+
+    /** 尝试生成单个元素 */
+    private trySpawnItem(
+        seed: number, elementType: string, spawnIndex: number, parent: Node, rule: SpawnRule,
+        random: SeededRandom, clusterList: SpawnCluster[], useCluster: boolean
     ) {
-        for (let attemptIndex = 0; attemptIndex < this._maxPositionAttemptCount; attemptIndex++) {
-            /** 当前候选位置横坐标 */
-            const positionX = random.range(-halfSpawnWidth, halfSpawnWidth);
-            /** 当前候选位置纵坐标 */
-            const positionY = random.range(-halfSpawnHeight, halfSpawnHeight);
-            generatedNode.setPosition(positionX, positionY, 0);
-            if (!rule.blocksMovement || !this.isColliderListInsideExclusionCircle(colliderList, rule.spawnExclusionRadius)) {
-                return;
+        /** 当前资源配置 */
+        const item = this.pickWeightedItem(random, rule.itemList);
+        /** 当前相对缩放倍率 */
+        const scaleFactor = random.range(1 - item.scaleVariance, 1 + item.scaleVariance);
+        /** 当前水平翻转结果 */
+        const flipX = random.next() < 0.5;
+        /** 当前生成节点 */
+        const node = instantiate(item.prefab);
+        parent.addChild(node);
+        /** 预制体原始缩放 */
+        const originalScale = node.scale.clone();
+        node.setScale(item.allowFlipX && flipX ? -originalScale.x * scaleFactor : originalScale.x * scaleFactor, originalScale.y * scaleFactor, originalScale.z);
+        /** 当前碰撞器列表 */
+        const colliderList = item.obstacle ? node.getComponentsInChildren(BoxCollider2D) : [];
+        if (item.obstacle && colliderList.length === 0) {
+            throw new Error(`[ChunkGenerator] 阻挡元素缺少 BoxCollider2D: prefab=${item.prefab.name}`);
+        }
+        /** 当前实际生成占用半径 */
+        const spawnRadius = item.spawnRadius * scaleFactor;
+        if (!this.tryPlaceItem(node, colliderList, rule, random, clusterList, useCluster, spawnRadius)) {
+            node.removeFromParent();
+            node.destroy();
+            return;
+        }
+        this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
+        if (item.obstacle) {
+            this._spawnedObstacleList.push({ x: node.worldPosition.x, y: node.worldPosition.y, spawnRadius });
+        }
+        this._generatedNodeList.push(node);
+    }
+
+    /** 尝试寻找合法且保持连通的位置 */
+    private tryPlaceItem(
+        node: Node, colliderList: BoxCollider2D[], rule: SpawnRule, random: SeededRandom,
+        clusterList: SpawnCluster[], useCluster: boolean, spawnRadius: number
+    ) {
+        /** 横向均匀生成范围 */
+        const rangeX = this._config.width * 0.5 - rule.mapPadding;
+        /** 纵向均匀生成范围 */
+        const rangeY = this._config.height * 0.5 - rule.mapPadding;
+        for (let attempt = 0; attempt < this._maxSpawnAttemptCount; attempt++) {
+            /** 当前候选位置 */
+            const candidate = useCluster ? this.getClusterCandidate(random, clusterList) : new Vec2(random.range(-rangeX, rangeX), random.range(-rangeY, rangeY));
+            node.setPosition(candidate.x, candidate.y, 0);
+            if (colliderList.length > 0 && this.isColliderInsideOriginCircle(colliderList, rule.spawnExclusionRadius)) {
+                continue;
+            }
+            if (colliderList.length > 0 && !this.isSpacingValid(candidate.x, candidate.y, spawnRadius)) {
+                continue;
+            }
+            if (colliderList.length > 0 && !this.isConnectivityPreserved(candidate.x, candidate.y, spawnRadius, rule.mapPadding)) {
+                continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** 在聚集区域内生成均匀圆面候选点 */
+    private getClusterCandidate(random: SeededRandom, clusterList: SpawnCluster[]) {
+        /** 当前聚集区域 */
+        const cluster = random.pick(clusterList);
+        /** 当前极坐标角度 */
+        const angle = random.range(0, Math.PI * 2);
+        /** 当前极坐标半径 */
+        const radius = Math.sqrt(random.next()) * cluster.radius;
+        return new Vec2(cluster.x + Math.cos(angle) * radius, cluster.y + Math.sin(angle) * radius);
+    }
+
+    /** 检查候选障碍生成间距 */
+    private isSpacingValid(x: number, y: number, radius: number) {
+        for (let index = 0; index < this._spawnedObstacleList.length; index++) {
+            /** 当前已有障碍 */
+            const obstacle = this._spawnedObstacleList[index];
+            /** 横向距离 */
+            const dx = x - obstacle.x;
+            /** 纵向距离 */
+            const dy = y - obstacle.y;
+            /** 最小中心距离 */
+            const minimum = radius + obstacle.spawnRadius;
+            if (dx * dx + dy * dy < minimum * minimum) {
+                return false;
             }
         }
-        throw new Error(`[ChunkGenerator] 无法在最大尝试次数内找到合法位置: node=${generatedNode.name}`);
+        return true;
     }
 
-    /** 注册实例的全部移动阻挡区域 */
-    private registerObstacleList(seed: number, elementType: string, spawnIndex: number, colliderList: BoxCollider2D[]) {
-        for (let colliderIndex = 0; colliderIndex < colliderList.length; colliderIndex++) {
-            /** 当前阻挡碰撞器 */
-            const collider = colliderList[colliderIndex];
-            /** 当前障碍来源编号 */
-            const sourceId = `chunk_${seed >>> 0}_${elementType}_${spawnIndex}_${colliderIndex}`;
-            /** 当前碰撞器的世界坐标多边形 */
-            const worldPoints = this.collectBoxColliderWorldPoints(collider);
-            this._config.obstacleRegistry.register(sourceId, worldPoints);
-            this._obstacleSourceIdList.push(sourceId);
+    /** 检查中心到地块四侧的连通性 */
+    private isConnectivityPreserved(candidateX: number, candidateY: number, candidateRadius: number, mapPadding: number) {
+        /** 网格列数 */
+        const columns = Math.ceil(this._config.width / this._config.connectivityCellSize);
+        /** 网格行数 */
+        const rows = Math.ceil(this._config.height / this._config.connectivityCellSize);
+        /** 访问标记 */
+        const visited = new Uint8Array(columns * rows);
+        /** 广度优先队列 */
+        const queue = new Int32Array(columns * rows);
+        /** 中心网格横坐标 */
+        const centerX = Math.floor(columns * 0.5);
+        /** 中心网格纵坐标 */
+        const centerY = Math.floor(rows * 0.5);
+        /** 中心网格下标 */
+        const centerIndex = centerY * columns + centerX;
+        if (this.isCellBlocked(centerX, centerY, columns, rows, candidateX, candidateY, candidateRadius)) {
+            return false;
         }
+        /** 队列读取位置 */
+        let read = 0;
+        /** 队列写入位置 */
+        let write = 1;
+        queue[0] = centerIndex;
+        visited[centerIndex] = 1;
+        while (read < write) {
+            /** 当前网格下标 */
+            const index = queue[read++];
+            /** 当前网格横坐标 */
+            const x = index % columns;
+            /** 当前网格纵坐标 */
+            const y = Math.floor(index / columns);
+            write = this.visitCell(x - 1, y, columns, rows, candidateX, candidateY, candidateRadius, visited, queue, write);
+            write = this.visitCell(x + 1, y, columns, rows, candidateX, candidateY, candidateRadius, visited, queue, write);
+            write = this.visitCell(x, y - 1, columns, rows, candidateX, candidateY, candidateRadius, visited, queue, write);
+            write = this.visitCell(x, y + 1, columns, rows, candidateX, candidateY, candidateRadius, visited, queue, write);
+        }
+        /** 边缘检测偏移 */
+        const edge = Math.max(1, Math.ceil(mapPadding / this._config.connectivityCellSize));
+        /** 四侧目标网格 */
+        const targets = [centerY * columns + edge, centerY * columns + columns - 1 - edge, edge * columns + centerX, (rows - 1 - edge) * columns + centerX];
+        for (let index = 0; index < targets.length; index++) {
+            if (visited[targets[index]] === 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
-    /** 判断任一碰撞器是否侵入出生安全圆 */
-    private isColliderListInsideExclusionCircle(colliderList: BoxCollider2D[], radius: number) {
-        /** 出生安全圆半径平方 */
-        const radiusSquared = radius * radius;
-        for (let colliderIndex = 0; colliderIndex < colliderList.length; colliderIndex++) {
-            /** 当前碰撞器世界坐标多边形 */
-            const worldPoints = this.collectBoxColliderWorldPoints(colliderList[colliderIndex]);
-            if (this.isPolygonIntersectOriginCircle(worldPoints, radiusSquared)) {
+    /** 尝试访问连通网格 */
+    private visitCell(
+        x: number, y: number, columns: number, rows: number,
+        candidateX: number, candidateY: number, candidateRadius: number,
+        visited: Uint8Array, queue: Int32Array, write: number
+    ) {
+        if (x < 0 || x >= columns || y < 0 || y >= rows) {
+            return write;
+        }
+        /** 当前网格下标 */
+        const index = y * columns + x;
+        if (visited[index] !== 0 || this.isCellBlocked(x, y, columns, rows, candidateX, candidateY, candidateRadius)) {
+            return write;
+        }
+        visited[index] = 1;
+        queue[write] = index;
+        return write + 1;
+    }
+
+    /** 判断连通网格是否被障碍占用 */
+    private isCellBlocked(x: number, y: number, columns: number, rows: number, candidateX: number, candidateY: number, candidateRadius: number) {
+        /** 网格中心世界横坐标 */
+        const worldX = (x + 0.5) * this._config.width / columns - this._config.width * 0.5;
+        /** 网格中心世界纵坐标 */
+        const worldY = (y + 0.5) * this._config.height / rows - this._config.height * 0.5;
+        if (this.isPointBlocked(worldX, worldY, candidateX, candidateY, candidateRadius)) {
+            return true;
+        }
+        for (let index = 0; index < this._spawnedObstacleList.length; index++) {
+            /** 当前已有障碍 */
+            const obstacle = this._spawnedObstacleList[index];
+            if (this.isPointBlocked(worldX, worldY, obstacle.x, obstacle.y, obstacle.spawnRadius)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** 判断多边形是否与以世界原点为圆心的圆相交 */
-    private isPolygonIntersectOriginCircle(worldPoints: Vec2[], radiusSquared: number) {
-        /** 世界原点是否位于多边形内部 */
-        let originInside = false;
-        for (let pointIndex = 0, previousIndex = worldPoints.length - 1; pointIndex < worldPoints.length; previousIndex = pointIndex++) {
-            /** 当前多边形顶点 */
-            const currentPoint = worldPoints[pointIndex];
-            /** 上一个多边形顶点 */
-            const previousPoint = worldPoints[previousIndex];
-            if ((currentPoint.y > 0) !== (previousPoint.y > 0)
-                && 0 < (previousPoint.x - currentPoint.x) * -currentPoint.y / (previousPoint.y - currentPoint.y) + currentPoint.x) {
-                originInside = !originInside;
+    /** 判断点是否落入带通行余量的障碍圆 */
+    private isPointBlocked(pointX: number, pointY: number, obstacleX: number, obstacleY: number, obstacleRadius: number) {
+        /** 横向距离 */
+        const dx = pointX - obstacleX;
+        /** 纵向距离 */
+        const dy = pointY - obstacleY;
+        /** 实际阻挡半径 */
+        const radius = obstacleRadius + this._config.connectivityClearance;
+        return dx * dx + dy * dy <= radius * radius;
+    }
+
+    /** 按权重选择资源 */
+    private pickWeightedItem(random: SeededRandom, itemList: readonly SpawnItemConfig[]) {
+        /** 总权重 */
+        let totalWeight = 0;
+        for (let index = 0; index < itemList.length; index++) {
+            if (itemList[index].weight <= 0) {
+                throw new Error(`[ChunkGenerator] 资源权重必须大于 0: prefab=${itemList[index].prefab.name}`);
             }
-            if (this.getOriginToSegmentDistanceSquared(previousPoint, currentPoint) <= radiusSquared) {
-                return true;
+            totalWeight += itemList[index].weight;
+        }
+        if (totalWeight <= 0) {
+            throw new Error('[ChunkGenerator] 资源总权重必须大于 0');
+        }
+        /** 权重落点 */
+        let point = random.range(0, totalWeight);
+        for (let index = 0; index < itemList.length; index++) {
+            point -= itemList[index].weight;
+            if (point < 0) {
+                return itemList[index];
             }
         }
-        return originInside;
+        throw new Error('[ChunkGenerator] 权重选择结果越界');
     }
 
-    /** 计算世界原点到线段的距离平方 */
-    private getOriginToSegmentDistanceSquared(start: Vec2, end: Vec2) {
-        /** 线段横向长度 */
-        const edgeX = end.x - start.x;
-        /** 线段纵向长度 */
-        const edgeY = end.y - start.y;
-        /** 线段长度平方 */
-        const edgeLengthSquared = edgeX * edgeX + edgeY * edgeY;
-        /** 原点在线段上的投影比例 */
-        const projection = Math.max(0, Math.min(1, -(start.x * edgeX + start.y * edgeY) / edgeLengthSquared));
-        /** 线段最近点横坐标 */
-        const closestX = start.x + edgeX * projection;
-        /** 线段最近点纵坐标 */
-        const closestY = start.y + edgeY * projection;
-        return closestX * closestX + closestY * closestY;
+    /** 注册实例障碍 */
+    private registerObstacleList(seed: number, type: string, spawnIndex: number, colliderList: BoxCollider2D[]) {
+        for (let index = 0; index < colliderList.length; index++) {
+            /** 当前障碍编号 */
+            const sourceId = `chunk_${seed >>> 0}_${type}_${spawnIndex}_${index}`;
+            this._config.obstacleRegistry.register(sourceId, this.collectBoxWorldPoints(colliderList[index]));
+            this._obstacleSourceIdList.push(sourceId);
+        }
     }
 
-    /** 采集矩形碰撞器的世界坐标顶点 */
-    private collectBoxColliderWorldPoints(collider: BoxCollider2D) {
-        /** 碰撞器节点变换组件 */
-        const uiTransform = collider.node.getComponent(UITransform);
-        /** 碰撞器横向半尺寸 */
+    /** 判断碰撞器是否侵入出生圆 */
+    private isColliderInsideOriginCircle(colliderList: BoxCollider2D[], radius: number) {
+        /** 出生圆半径平方 */
+        const radiusSquared = radius * radius;
+        for (let index = 0; index < colliderList.length; index++) {
+            /** 当前矩形世界顶点 */
+            const points = this.collectBoxWorldPoints(colliderList[index]);
+            for (let pointIndex = 0; pointIndex < points.length; pointIndex++) {
+                /** 当前线段起点 */
+                const start = points[pointIndex];
+                /** 当前线段终点 */
+                const end = points[(pointIndex + 1) % points.length];
+                /** 线段横向长度 */
+                const edgeX = end.x - start.x;
+                /** 线段纵向长度 */
+                const edgeY = end.y - start.y;
+                /** 投影比例 */
+                const projection = Math.max(0, Math.min(1, -(start.x * edgeX + start.y * edgeY) / (edgeX * edgeX + edgeY * edgeY)));
+                /** 最近点横坐标 */
+                const closestX = start.x + edgeX * projection;
+                /** 最近点纵坐标 */
+                const closestY = start.y + edgeY * projection;
+                if (closestX * closestX + closestY * closestY <= radiusSquared) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** 采集矩形碰撞器世界顶点 */
+    private collectBoxWorldPoints(collider: BoxCollider2D) {
+        /** 节点变换组件 */
+        const transform = collider.node.getComponent(UITransform);
+        /** 横向半尺寸 */
         const halfWidth = collider.size.width * 0.5;
-        /** 碰撞器纵向半尺寸 */
+        /** 纵向半尺寸 */
         const halfHeight = collider.size.height * 0.5;
-        /** 碰撞器局部中心横坐标 */
-        const centerX = collider.offset.x;
-        /** 碰撞器局部中心纵坐标 */
-        const centerY = collider.offset.y;
-        /** 碰撞器局部顶点列表 */
+        /** 局部顶点 */
         const localPoints = [
-            new Vec3(centerX - halfWidth, centerY - halfHeight, 0),
-            new Vec3(centerX + halfWidth, centerY - halfHeight, 0),
-            new Vec3(centerX + halfWidth, centerY + halfHeight, 0),
-            new Vec3(centerX - halfWidth, centerY + halfHeight, 0),
+            new Vec3(collider.offset.x - halfWidth, collider.offset.y - halfHeight),
+            new Vec3(collider.offset.x + halfWidth, collider.offset.y - halfHeight),
+            new Vec3(collider.offset.x + halfWidth, collider.offset.y + halfHeight),
+            new Vec3(collider.offset.x - halfWidth, collider.offset.y + halfHeight),
         ];
-        /** 碰撞器世界坐标顶点列表 */
-        const worldPoints: Vec2[] = new Array<Vec2>(localPoints.length);
-        for (let pointIndex = 0; pointIndex < localPoints.length; pointIndex++) {
-            /** 当前世界坐标顶点 */
-            const worldPoint = uiTransform.convertToWorldSpaceAR(localPoints[pointIndex]);
-            worldPoints[pointIndex] = new Vec2(worldPoint.x, worldPoint.y);
+        /** 世界顶点 */
+        const worldPoints: Vec2[] = new Array<Vec2>(4);
+        for (let index = 0; index < 4; index++) {
+            /** 当前世界点 */
+            const point = transform.convertToWorldSpaceAR(localPoints[index]);
+            worldPoints[index] = new Vec2(point.x, point.y);
         }
         return worldPoints;
     }
