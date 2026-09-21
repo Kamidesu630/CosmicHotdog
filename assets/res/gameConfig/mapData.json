@@ -2,7 +2,7 @@
   "1": {
     "mapKey": "initMap",
     "name": "地图",
-    "bundle": "map_1",
+    "bundle": "map_2",
     "prefab": "prefab/map",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
