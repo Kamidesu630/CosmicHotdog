@@ -1,4 +1,4 @@
-import { _decorator, Camera, Node, Vec3, view } from 'cc';
+import { _decorator, Camera, Node, Sprite, Vec3, view } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { CapturePointBuilding } from '../../entity/building/capturePointBuilding';
@@ -6,6 +6,22 @@ import { UnitController } from '../../entity/unit/unitController';
 import { UnitStatus } from '../../entity/unit/unitStatus';
 
 const { ccclass } = _decorator;
+
+/** 静态地形表现裁剪记录 */
+interface TerrainVisualRecord {
+    /** 地形节点 */
+    node: Node;
+    /** 节点树内的精灵组件 */
+    spriteList: Sprite[];
+    /** 世界横坐标 */
+    worldX: number;
+    /** 世界纵坐标 */
+    worldY: number;
+    /** 在顺序列表中的下标 */
+    listIndex: number;
+    /** 当前是否处于裁剪状态 */
+    isCulled: boolean;
+}
 
 /**
  * 战斗单位视觉裁剪系统
@@ -44,6 +60,15 @@ export class BattleVisualCullingSystem extends BaseWindow {
 
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
+
+    /** 静态地形表现记录表 */
+    private readonly _terrainVisualMap: Map<Node, TerrainVisualRecord> = new Map<Node, TerrainVisualRecord>();
+
+    /** 静态地形表现顺序列表 */
+    private readonly _terrainVisualList: TerrainVisualRecord[] = [];
+
+    /** 地形节点世界坐标缓存 */
+    private readonly _terrainWorldPosition: Vec3 = new Vec3();
 
     public initUI() {
         super.initUI();
@@ -91,6 +116,8 @@ export class BattleVisualCullingSystem extends BaseWindow {
         const relocateDistanceSq = relocateDistance * relocateDistance;
         this._mainCamera.node.getWorldPosition(this._cameraWorldPosition);
         app.combatData.heroData.node.getWorldPosition(this._heroWorldPosition);
+
+        this.refreshTerrainVisualState(halfCameraWidth, halfCameraHeight);
 
         const unitRuntimeList = app.combatData.unitRegistrySystem.getAllUnits();
         for (let i = 0; i < unitRuntimeList.length; i++) {
@@ -163,5 +190,66 @@ export class BattleVisualCullingSystem extends BaseWindow {
         const offsetX = worldPosition.x - this._cameraWorldPosition.x;
         const offsetY = worldPosition.y - this._cameraWorldPosition.y;
         return Math.abs(offsetX) > halfCameraWidth || Math.abs(offsetY) > halfCameraHeight;
+    }
+
+    /** 注册不会移动的程序化地形表现 */
+    public registerTerrainVisual(node: Node) {
+        if (this._terrainVisualMap.has(node)) {
+            throw new Error(`[BattleVisualCullingSystem] 地形表现重复注册: node=${node.name}`);
+        }
+        /** 节点树内的精灵组件 */
+        const spriteList = node.getComponentsInChildren(Sprite);
+        if (spriteList.length === 0) {
+            throw new Error(`[BattleVisualCullingSystem] 地形表现缺少 Sprite: node=${node.name}`);
+        }
+        node.getWorldPosition(this._terrainWorldPosition);
+        /** 新增地形表现记录 */
+        const record: TerrainVisualRecord = {
+            node: node,
+            spriteList: spriteList,
+            worldX: this._terrainWorldPosition.x,
+            worldY: this._terrainWorldPosition.y,
+            listIndex: this._terrainVisualList.length,
+            isCulled: false,
+        };
+        for (let index = 0; index < spriteList.length; index++) {
+            spriteList[index].enabled = true;
+        }
+        this._terrainVisualMap.set(node, record);
+        this._terrainVisualList.push(record);
+    }
+
+    /** 注销程序化地形表现并恢复对象池节点渲染状态 */
+    public unregisterTerrainVisual(node: Node) {
+        const record = this._terrainVisualMap.get(node);
+        if (record === undefined) {
+            throw new Error(`[BattleVisualCullingSystem] 注销未注册的地形表现: node=${node.name}`);
+        }
+        for (let index = 0; index < record.spriteList.length; index++) {
+            record.spriteList[index].enabled = true;
+        }
+        /** 列表末尾记录 */
+        const lastRecord = this._terrainVisualList[this._terrainVisualList.length - 1];
+        this._terrainVisualList[record.listIndex] = lastRecord;
+        lastRecord.listIndex = record.listIndex;
+        this._terrainVisualList.pop();
+        this._terrainVisualMap.delete(node);
+    }
+
+    /** 刷新程序化地形的镜头外表现状态 */
+    private refreshTerrainVisualState(halfCameraWidth: number, halfCameraHeight: number) {
+        for (let recordIndex = 0; recordIndex < this._terrainVisualList.length; recordIndex++) {
+            /** 当前地形表现记录 */
+            const record = this._terrainVisualList[recordIndex];
+            const isCulled = Math.abs(record.worldX - this._cameraWorldPosition.x) > halfCameraWidth
+                || Math.abs(record.worldY - this._cameraWorldPosition.y) > halfCameraHeight;
+            if (record.isCulled === isCulled) {
+                continue;
+            }
+            record.isCulled = isCulled;
+            for (let spriteIndex = 0; spriteIndex < record.spriteList.length; spriteIndex++) {
+                record.spriteList[spriteIndex].enabled = !isCulled;
+            }
+        }
     }
 }

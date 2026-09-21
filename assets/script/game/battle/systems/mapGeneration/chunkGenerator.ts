@@ -119,6 +119,13 @@ export class ChunkGenerator {
         this._generatedNodeList.length = 0;
     }
 
+    /** 遍历本生成器创建的全部地形节点 */
+    public forEachGeneratedNode(callback: (node: Node) => void) {
+        for (let index = 0; index < this._generatedNodeList.length; index++) {
+            callback(this._generatedNodeList[index].node);
+        }
+    }
+
     /** 按方案生成一类元素 */
     private spawnByRule(seed: number, profile: ChunkGenerationProfile, elementType: string, parent: Node, rule: SpawnRule) {
         /** 元素随机数生成器 */

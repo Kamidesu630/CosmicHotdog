@@ -32,6 +32,12 @@ export interface ChunkStreamingWorldConfig {
     recyclePooledNode(poolKey: string, node: Node): void;
 }
 
+/** 程序化地形表现裁剪注册器 */
+export interface ChunkVisualCullingRegistry {
+    registerTerrainVisual(node: Node): void;
+    unregisterTerrainVisual(node: Node): void;
+}
+
 /** 动态九宫格 Chunk Streaming 世界 */
 export class ChunkStreamingWorld {
     /** 世界配置 */
@@ -44,6 +50,8 @@ export class ChunkStreamingWorld {
     private _currentChunkX: number = 0;
     /** 当前地块纵坐标 */
     private _currentChunkY: number = 0;
+    /** 当前地形表现裁剪注册器 */
+    private _visualCullingRegistry: ChunkVisualCullingRegistry = null;
 
     constructor(config: ChunkStreamingWorldConfig) {
         this._config = config;
@@ -103,6 +111,17 @@ export class ChunkStreamingWorld {
     /** 获取当前加载地块键名列表 */
     public getLoadedChunkKeyList() {
         return Array.from(this._loadedChunkMap.keys());
+    }
+
+    /** 接入视觉裁剪系统，并注册当前已生成的地形节点 */
+    public setVisualCullingRegistry(registry: ChunkVisualCullingRegistry) {
+        if (this._visualCullingRegistry !== null) {
+            throw new Error('[ChunkStreamingWorld] 视觉裁剪注册器重复设置');
+        }
+        this._visualCullingRegistry = registry;
+        for (const instance of this._loadedChunkMap.values()) {
+            instance.generator.forEachGeneratedNode((node: Node) => registry.registerTerrainVisual(node));
+        }
     }
 
     /** 使用集合差集刷新目标九宫格 */
@@ -178,6 +197,9 @@ export class ChunkStreamingWorld {
             recyclePooledNode: this._config.recyclePooledNode,
         });
         generator.generate(chunkSeed, createChunkGenerationProfile(chunkType, this._config.prefabSet));
+        if (this._visualCullingRegistry !== null) {
+            generator.forEachGeneratedNode((node: Node) => this._visualCullingRegistry.registerTerrainVisual(node));
+        }
         this._loadedChunkMap.set(key, { coordinate: { x: chunkX, y: chunkY }, mapNode: mapNode, generator: generator });
         if (this._config.showDebug) {
             console.log(`[ChunkStreamingWorld] Load=(${chunkX},${chunkY}) Type=${ChunkType[chunkType]} Seed=${chunkSeed}`);
@@ -190,6 +212,9 @@ export class ChunkStreamingWorld {
         const instance = this._loadedChunkMap.get(key);
         if (instance === undefined) {
             throw new Error(`[ChunkStreamingWorld] 卸载地块不存在: key=${key}`);
+        }
+        if (this._visualCullingRegistry !== null) {
+            instance.generator.forEachGeneratedNode((node: Node) => this._visualCullingRegistry.unregisterTerrainVisual(node));
         }
         instance.generator.clear();
         this._config.recyclePooledNode('pcg_map', instance.mapNode);

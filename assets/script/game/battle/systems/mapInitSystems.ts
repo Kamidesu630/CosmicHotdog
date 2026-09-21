@@ -706,6 +706,9 @@ export class MapInitSystems extends BaseWindow {
     public initBattleVisualCullingSystem() {
         const script = this.node.addComponent(BattleVisualCullingSystem);
         script.initUI();
+        if (this._streamingWorld !== null) {
+            this._streamingWorld.setVisualCullingRegistry(script);
+        }
     }
 
     /** 初始化 2D 排序系统 */
