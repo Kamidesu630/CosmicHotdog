@@ -1,17 +1,15 @@
-import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
+﻿import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import type { UnitInitData } from '../../../entity/unit/unitController';
 import { UnitController } from '../../../entity/unit/unitController';
 import {
-    BuildingType,
     BuildingController,
     type BuildingData,
     type BuildingInitParams,
     type BuildingMapDropLifeController,
 } from '../../../entity/building/buildingController';
-import { isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 import { MapDropData, MapDropSpawnRuntime, MapDropStageRuntime, MapDropWaveRuntime } from './mapDropData';
 import { DropItemInitData, getDropItemPoolKey } from '../../common/dropItem';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
@@ -50,24 +48,16 @@ interface ActiveMapDropRuntimeLife {
 interface MapDropSpawnPosition {
     /** 生成世界坐标 */
     worldPosition: Vec3;
-    /** 占领圈事件点索引，非占领圈为 -1 */
-    capturePointIndex: number;
 }
 
-/** 地图掉落区域运行时数据 */
-interface ItemDropPolygonRuntime {
-    /** 世界坐标顶点列表 */
-    worldPointList: Vec3[];
-    /** 区域最小横坐标 */
-    minX: number;
-    /** 区域最大横坐标 */
-    maxX: number;
-    /** 区域最小纵坐标 */
-    minY: number;
-    /** 区域最大纵坐标 */
-    maxY: number;
-    /** 区域面积 */
-    area: number;
+/** 地图随机事件系统初始化数据 */
+interface MapDropSystemsInitData {
+    /** 地图编号 */
+    mapId: number;
+    /** 地图宽度 */
+    mapWidth: number;
+    /** 地图高度 */
+    mapHeight: number;
 }
 
 @ccclass('MapDropSystems')
@@ -114,34 +104,28 @@ export class MapDropSystems extends BaseWindow {
     /** 注册时绑定的战斗分帧调度器 */
     private _battleFrameScheduler: BattleFrameScheduler = null;
 
-    /** 单帧单个掉落找点最大尝试次数 */
-    private readonly _itemDropPositionTryCountPerFrame: number = 8;
+    /** 单帧单个事件找点最大尝试次数 */
+    private readonly _randomPositionTryCountPerFrame: number = 8;
 
     /** 临时随机世界坐标缓存 */
     private randomWorldPosition: Vec3 = new Vec3();
 
-    /** 已被活跃占领圈占用的地图事件点索引集合 */
-    private activeCapturePointIndexSet: Set<number> = new Set<number>();
+    /** 地图半宽 */
+    private _halfMapWidth: number = 0;
 
-    /** 占领圈节点对应的地图事件点索引 */
-    private capturePointIndexByNode: Map<Node, number> = new Map<Node, number>();
-
-    /** 地图掉落区域运行时列表 */
-    private itemDropPolygonRuntimeList: ItemDropPolygonRuntime[] = [];
-
-    /** 地图掉落区域总面积 */
-    private itemDropPolygonTotalArea: number = 0;
+    /** 地图半高 */
+    private _halfMapHeight: number = 0;
 
     constructor() {
         super();
     }
 
-    public initUI(data?: unknown) {
+    public initUI(data?: MapDropSystemsInitData) {
         super.initUI();
         this.addListener(data);
     }
 
-    public addListener(data?: unknown) {
+    public addListener(data: MapDropSystemsInitData) {
         this.registerPauseListener();
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
@@ -178,12 +162,13 @@ export class MapDropSystems extends BaseWindow {
     }
 
     /** 初始化地图掉落系统 */
-    private async initMapDropSystems(data?: unknown) {
+    private async initMapDropSystems(data: MapDropSystemsInitData) {
         this.mapDropData = new MapDropData();
-        this.mapDropData.initUI(data);
+        this.mapDropData.initUI(data.mapId);
         this._unitAllData = app.dataConfig.getTable('unitData');
         this._buildingAllData = app.dataConfig.getTable('buildingData');
-        this.initItemDropPolygonRuntimeList();
+        this._halfMapWidth = data.mapWidth * 0.5;
+        this._halfMapHeight = data.mapHeight * 0.5;
 
         if (!this.mapDropData.hasCurrentStageRuntime()) {
             this.currentStageRuntime = null;
@@ -252,8 +237,6 @@ export class MapDropSystems extends BaseWindow {
         this.nextWaveIndex = 0;
         this.activeWaveStateList = [];
         this.activeRuntimeLifeList = [];
-        this.activeCapturePointIndexSet.clear();
-        this.capturePointIndexByNode.clear();
         this.isFinished = false;
         this.isProcessingSpawn = false;
     }
@@ -350,16 +333,7 @@ export class MapDropSystems extends BaseWindow {
                 return true;
             }
 
-            try {
-                await this.spawnMapDropRuntime(
-                    spawnState.spawnRuntime,
-                    spawnPosition.worldPosition,
-                    spawnPosition.capturePointIndex,
-                );
-            } catch (error) {
-                this.releaseCapturePointIndex(spawnPosition.capturePointIndex);
-                throw error;
-            }
+            await this.spawnMapDropRuntime(spawnState.spawnRuntime, spawnPosition.worldPosition);
             spawnState.spawnedCount += 1;
             spawnState.nextSpawnTime = this.buildNextSpawnTime(
                 activeWaveState.waveRuntime,
@@ -394,186 +368,38 @@ export class MapDropSystems extends BaseWindow {
         return waveRuntime.startTime + spawnRuntime.spawnInterval * spawnedCount;
     }
 
-    /** 查找一个可生成世界坐标 */
+    /** 在全图范围内随机查找一个可生成世界坐标 */
     private findSpawnWorldPosition(spawnRuntime: MapDropSpawnRuntime) {
-        if (this.isCapturePointBuilding(spawnRuntime)) {
-            return this.findCapturePointSpawnWorldPosition();
-        }
-        if (spawnRuntime.spawnType === 'unit' || spawnRuntime.spawnType === 'item') {
-            return this.findItemDropSpawnWorldPosition(spawnRuntime);
-        }
-        throw new Error(`[MapDropSystems] 不支持的地图掉落生成类型: spawnType=${spawnRuntime.spawnType}, spawnId=${spawnRuntime.spawnId}`);
-    }
-
-    /** 从地图掉落区域并集内随机查找一个可生成世界坐标 */
-    private findItemDropSpawnWorldPosition(spawnRuntime: MapDropSpawnRuntime) {
-        /** 寻路系统实例 */
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
         /** 生成对象体积半径 */
         const spawnRadius = this.resolveSpawnRadius(spawnRuntime);
-        for (let i = 0; i < this._itemDropPositionTryCountPerFrame; i++) {
-            /** 本次随机选中的掉落区域 */
-            const polygonRuntime = this.selectRandomItemDropPolygonRuntime();
-            /** 本次随机横坐标 */
-            const spawnX = polygonRuntime.minX + Math.random() * (polygonRuntime.maxX - polygonRuntime.minX);
-            /** 本次随机纵坐标 */
-            const spawnY = polygonRuntime.minY + Math.random() * (polygonRuntime.maxY - polygonRuntime.minY);
-            this.randomWorldPosition.set(spawnX, spawnY, 0);
-            if (!isWorldPositionInsidePolygon(this.randomWorldPosition, polygonRuntime.worldPointList)) {
-                continue;
-            }
+        /** 可用随机范围半宽 */
+        const randomHalfWidth = this._halfMapWidth - spawnRadius;
+        /** 可用随机范围半高 */
+        const randomHalfHeight = this._halfMapHeight - spawnRadius;
+        if (randomHalfWidth <= 0 || randomHalfHeight <= 0) {
+            throw new Error(`[MapDropSystems] 地图尺寸无法容纳事件对象: spawnId=${spawnRuntime.spawnId}, radius=${spawnRadius}`);
+        }
 
-            /** 当前坐标命中的掉落区域数量 */
-            const overlapCount = this.getItemDropPolygonOverlapCount(this.randomWorldPosition);
-            if (overlapCount > 1 && Math.random() * overlapCount >= 1) {
-                continue;
-            }
+        /** 寻路系统实例 */
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        for (let i = 0; i < this._randomPositionTryCountPerFrame; i++) {
+            const spawnX = (Math.random() * 2 - 1) * randomHalfWidth;
+            const spawnY = (Math.random() * 2 - 1) * randomHalfHeight;
+            this.randomWorldPosition.set(spawnX, spawnY, 0);
             if (!pathfindingSystems.isWalkableWorldWithRadius(this.randomWorldPosition, spawnRadius)) {
                 continue;
             }
             return {
                 worldPosition: this.randomWorldPosition.clone(),
-                capturePointIndex: -1,
             };
         }
-
         return null;
-    }
-
-    /** 按面积权重随机选择一个地图掉落区域 */
-    private selectRandomItemDropPolygonRuntime() {
-        /** 随机面积位置 */
-        const randomAreaPosition = Math.random() * this.itemDropPolygonTotalArea;
-        /** 已累计的区域面积 */
-        let accumulatedArea = 0;
-        for (let i = 0; i < this.itemDropPolygonRuntimeList.length; i++) {
-            /** 当前掉落区域运行时数据 */
-            const polygonRuntime = this.itemDropPolygonRuntimeList[i];
-            accumulatedArea += polygonRuntime.area;
-            if (randomAreaPosition < accumulatedArea) {
-                return polygonRuntime;
-            }
-        }
-        throw new Error('[MapDropSystems] 地图掉落区域面积累计异常');
-    }
-
-    /** 获取指定世界坐标命中的地图掉落区域数量 */
-    private getItemDropPolygonOverlapCount(worldPosition: Vec3) {
-        /** 命中的掉落区域数量 */
-        let overlapCount = 0;
-        for (let i = 0; i < this.itemDropPolygonRuntimeList.length; i++) {
-            /** 当前掉落区域运行时数据 */
-            const polygonRuntime = this.itemDropPolygonRuntimeList[i];
-            if (isWorldPositionInsidePolygon(worldPosition, polygonRuntime.worldPointList)) {
-                overlapCount += 1;
-            }
-        }
-        return overlapCount;
-    }
-
-    /** 初始化地图掉落区域运行时数据 */
-    private initItemDropPolygonRuntimeList() {
-        /** 地图掉落区域世界坐标多边形列表 */
-        const itemDropWorldPolygonList = app.combatData.itemDropWorldPolygonList;
-        if (itemDropWorldPolygonList.length <= 0) {
-            throw new Error('[MapDropSystems] 地图掉落区域为空');
-        }
-
-        this.itemDropPolygonRuntimeList = new Array<ItemDropPolygonRuntime>(itemDropWorldPolygonList.length);
-        this.itemDropPolygonTotalArea = 0;
-        for (let i = 0; i < itemDropWorldPolygonList.length; i++) {
-            /** 当前掉落区域世界坐标顶点列表 */
-            const worldPointList = itemDropWorldPolygonList[i];
-            /** 当前区域最小横坐标 */
-            let minX = worldPointList[0].x;
-            /** 当前区域最大横坐标 */
-            let maxX = worldPointList[0].x;
-            /** 当前区域最小纵坐标 */
-            let minY = worldPointList[0].y;
-            /** 当前区域最大纵坐标 */
-            let maxY = worldPointList[0].y;
-            /** 当前区域有向面积两倍值 */
-            let signedDoubleArea = 0;
-            for (let j = 0; j < worldPointList.length; j++) {
-                /** 当前顶点 */
-                const currentPoint = worldPointList[j];
-                /** 下一顶点 */
-                const nextPoint = worldPointList[(j + 1) % worldPointList.length];
-                minX = Math.min(minX, currentPoint.x);
-                maxX = Math.max(maxX, currentPoint.x);
-                minY = Math.min(minY, currentPoint.y);
-                maxY = Math.max(maxY, currentPoint.y);
-                signedDoubleArea += currentPoint.x * nextPoint.y - nextPoint.x * currentPoint.y;
-            }
-
-            /** 当前区域面积 */
-            const area = Math.abs(signedDoubleArea) * 0.5;
-            if (area <= 0) {
-                throw new Error(`[MapDropSystems] 地图掉落区域面积非法: index=${i}, area=${area}`);
-            }
-            this.itemDropPolygonRuntimeList[i] = {
-                worldPointList: worldPointList,
-                minX: minX,
-                maxX: maxX,
-                minY: minY,
-                maxY: maxY,
-                area: area,
-            };
-            this.itemDropPolygonTotalArea += area;
-        }
-        if (this.itemDropPolygonTotalArea <= 0) {
-            throw new Error('[MapDropSystems] 地图掉落区域总面积非法');
-        }
-    }
-
-    /** 从未被占用的地图事件点中随机查找占领圈生成坐标 */
-    private findCapturePointSpawnWorldPosition() {
-        /** 地图事件点世界坐标列表 */
-        const mapEventWorldPositionList = app.combatData.mapEventWorldPositionList;
-        /** 寻路系统实例 */
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        /** 可用事件点索引列表 */
-        const availablePointIndexList: number[] = [];
-        for (let i = 0; i < mapEventWorldPositionList.length; i++) {
-            if (this.activeCapturePointIndexSet.has(i)) {
-                continue;
-            }
-            if (!pathfindingSystems.isWalkableWorldWithRadius(mapEventWorldPositionList[i], 0)) {
-                continue;
-            }
-            availablePointIndexList.push(i);
-        }
-        if (availablePointIndexList.length <= 0) {
-            return null;
-        }
-
-        /** 随机选中的事件点索引 */
-        const capturePointIndex = availablePointIndexList[Math.floor(Math.random() * availablePointIndexList.length)];
-        this.activeCapturePointIndexSet.add(capturePointIndex);
-        return {
-            worldPosition: mapEventWorldPositionList[capturePointIndex],
-            capturePointIndex: capturePointIndex,
-        };
-    }
-
-    /** 判断当前生成对象是否为占领圈建筑 */
-    private isCapturePointBuilding(spawnRuntime: MapDropSpawnRuntime) {
-        if (spawnRuntime.spawnType !== 'building') {
-            return false;
-        }
-        /** 当前建筑配置 */
-        const buildingData = this._buildingAllData[String(spawnRuntime.spawnId)];
-        if (!buildingData) {
-            throw new Error(`[MapDropSystems] 生成建筑不存在: buildingId=${spawnRuntime.spawnId}`);
-        }
-        return buildingData.type === BuildingType.TRIGGER;
     }
 
     /** 生成单个地图掉落对象 */
     private async spawnMapDropRuntime(
         spawnRuntime: MapDropSpawnRuntime,
         spawnWorldPosition: Vec3,
-        capturePointIndex: number,
     ) {
         if (spawnRuntime.spawnType === 'item') {
             await this.spawnMapDropItem(spawnRuntime, spawnWorldPosition);
@@ -582,9 +408,6 @@ export class MapDropSystems extends BaseWindow {
 
         const unitNode = await this.spawnMapDropNode(spawnRuntime, spawnWorldPosition);
         unitNode.setWorldPosition(spawnWorldPosition);
-        if (capturePointIndex >= 0) {
-            this.capturePointIndexByNode.set(unitNode, capturePointIndex);
-        }
         app.combatData.sorting2DSystem.markSiblingOrderDirty(unitNode);
 
         if (spawnRuntime.spawnType === 'unit') {
@@ -711,8 +534,22 @@ export class MapDropSystems extends BaseWindow {
 
     /** 解析生成对象体积半径 */
     private resolveSpawnRadius(spawnRuntime: MapDropSpawnRuntime) {
-        if (spawnRuntime.spawnType !== 'unit') {
+        if (spawnRuntime.spawnType === 'item') {
             return 0;
+        }
+
+        if (spawnRuntime.spawnType === 'building') {
+            /** 当前建筑配置 */
+            const buildingData = this._buildingAllData[String(spawnRuntime.spawnId)];
+            if (!buildingData) {
+                throw new Error(`[MapDropSystems] 生成建筑不存在: buildingId=${spawnRuntime.spawnId}`);
+            }
+            /** 建筑占地半径 */
+            const buildingRadius = Number(buildingData.ring);
+            if (!Number.isFinite(buildingRadius) || buildingRadius < 0) {
+                throw new Error(`[MapDropSystems] 建筑占地半径非法: buildingId=${spawnRuntime.spawnId}, ring=${buildingData.ring}`);
+            }
+            return buildingRadius;
         }
 
         const unitData = this._unitAllData[String(spawnRuntime.spawnId)];
@@ -796,7 +633,6 @@ export class MapDropSystems extends BaseWindow {
 
     /** 按节点执行地图掉落实例回收 */
     private recycleMapDropRuntimeByNode(targetNode: Node) {
-        this.releaseCapturePointIndexByNode(targetNode);
         const unitRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         if (unitRuntime !== null) {
             const controller = unitRuntime.controller;
@@ -815,21 +651,4 @@ export class MapDropSystems extends BaseWindow {
         throw new Error(`[MapDropSystems] 未支持的地图掉落回收类型: node=${targetNode.name}`);
     }
 
-    /** 释放指定地图事件点索引 */
-    private releaseCapturePointIndex(capturePointIndex: number) {
-        if (capturePointIndex < 0) {
-            return;
-        }
-        this.activeCapturePointIndexSet.delete(capturePointIndex);
-    }
-
-    /** 按占领圈节点释放对应地图事件点 */
-    private releaseCapturePointIndexByNode(targetNode: Node) {
-        const capturePointIndex = this.capturePointIndexByNode.get(targetNode);
-        if (capturePointIndex === undefined) {
-            return;
-        }
-        this.capturePointIndexByNode.delete(targetNode);
-        this.activeCapturePointIndexSet.delete(capturePointIndex);
-    }
 }

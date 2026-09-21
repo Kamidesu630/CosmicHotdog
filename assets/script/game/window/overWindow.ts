@@ -252,31 +252,4 @@ export class OverWindow extends BaseWindow {
         }
     }
 
-    /** 查找距离死亡点最近的复活点 */
-    // private findNearestRespawnWorldPosition() {
-    //     /** 复活点世界坐标列表 */
-    //     const respawnWorldPositionList = app.combatData.respawnWorldPositionList;
-    //     if (respawnWorldPositionList.length <= 0) {
-    //         throw new Error('[OverWindow] 当前关卡没有可用复活点');
-    //     }
-
-    //     /** 玩家死亡世界坐标 */
-    //     const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
-    //     /** 最近复活点 */
-    //     let nearestRespawnWorldPosition = respawnWorldPositionList[0];
-    //     /** 最近距离平方 */
-    //     let nearestDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, nearestRespawnWorldPosition);
-    //     for (let i = 1; i < respawnWorldPositionList.length; i++) {
-    //         /** 当前复活点世界坐标 */
-    //         const currentRespawnWorldPosition = respawnWorldPositionList[i];
-    //         /** 当前距离平方 */
-    //         const currentDistanceSq = Vec3.squaredDistance(heroDeathWorldPosition, currentRespawnWorldPosition);
-    //         if (currentDistanceSq >= nearestDistanceSq) {
-    //             continue;
-    //         }
-    //         nearestDistanceSq = currentDistanceSq;
-    //         nearestRespawnWorldPosition = currentRespawnWorldPosition;
-    //     }
-    //     return nearestRespawnWorldPosition;
-    // }
 }

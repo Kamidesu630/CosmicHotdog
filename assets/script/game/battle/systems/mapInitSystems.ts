@@ -26,8 +26,6 @@ import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
 
-/** 直玩模式角色出生点在排序后复活点列表中的下标，对应 pos_2 */
-const DIRECT_PLAY_INITIAL_RESPAWN_INDEX = 1;
 const { ccclass } = _decorator;
 
 @ccclass('MapInitSystems')
@@ -35,9 +33,6 @@ export class MapInitSystems extends BaseWindow {
     private _mapData:any = null;
     /** 地图初始化任务 */
     private _initMapTask: Promise<void> = null;
-    // 复活点父节点
-    private _resurgence:Node = null;
-
     // boss出生地
     private _bossSpawnPoint:Node = null;
     constructor(){
@@ -93,17 +88,10 @@ export class MapInitSystems extends BaseWindow {
         const mapNode = instantiate(mapPrefab);
         this.views['mapRoot'].addChild(mapNode);
         mapNode.setPosition(0, 0, 0);
-        this._resurgence = mapNode.getChildByName('resurgence');
         this._bossSpawnPoint = mapNode.getChildByName('bossPoint');
-        if (this._resurgence === null) {
-            throw new Error('[MapInitSystems] 地图缺少复活点父节点 resurgence');
-        }
         if (this._bossSpawnPoint === null) {
             throw new Error('[MapInitSystems] 地图缺少 Boss 出生点节点 bossPoint');
         }
-        this.cacheRespawnWorldPositionList();
-        this.cacheMapEventWorldPositionList(mapNode);
-        this.cacheItemDropWorldPolygonList(mapNode);
         this.cacheBossSpawnWorldPosition();
         this.cacheBossArenaWorldPointList();
         app.combatData.isBossArenaActive = false;
@@ -132,7 +120,7 @@ export class MapInitSystems extends BaseWindow {
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
         this.initBattleVisualCullingSystem();
-        await this.initMapDropSystems();
+        await this.initMapDropSystems(mapWidth, mapHeight);
         await this.initBuildingSystems(mapNode);
         if (app.battleSaveSystem.hasPendingResume) {
             await app.battleSaveSystem.restorePendingBattle();
@@ -142,131 +130,6 @@ export class MapInitSystems extends BaseWindow {
         } else {
             app.combatData.battlePauseSystem.resetToRunning();
         }
-    }
-
-    /** 缓存地图复活点世界坐标列表 */
-    private cacheRespawnWorldPositionList() {
-        /** 复活点子节点列表 */
-        const childList = this._resurgence.children;
-        /** 复活点节点列表 */
-        const respawnNodeList: Node[] = [];
-        for (let i = 0; i < childList.length; i++) {
-            /** 当前子节点 */
-            const childNode = childList[i];
-            if (!/^pos_\d+$/.test(childNode.name)) {
-                continue;
-            }
-            respawnNodeList.push(childNode);
-        }
-        if (respawnNodeList.length <= 0) {
-            throw new Error('[MapInitSystems] resurgence 下缺少合法复活点节点 pos_1~pos_x');
-        }
-
-        respawnNodeList.sort((leftNode, rightNode) => {
-            /** 左侧序号 */
-            const leftIndex = Number(leftNode.name.replace('pos_', ''));
-            /** 右侧序号 */
-            const rightIndex = Number(rightNode.name.replace('pos_', ''));
-            return leftIndex - rightIndex;
-        });
-
-        /** 复活点世界坐标列表 */
-        const respawnWorldPositionList: Vec3[] = new Array<Vec3>(respawnNodeList.length);
-        for (let i = 0; i < respawnNodeList.length; i++) {
-            /** 当前复活点世界坐标 */
-            const worldPosition = new Vec3();
-            respawnNodeList[i].getWorldPosition(worldPosition);
-            respawnWorldPositionList[i] = worldPosition;
-        }
-        app.combatData.respawnWorldPositionList = respawnWorldPositionList;
-    }
-
-    /** 缓存地图事件点世界坐标列表 */
-    private cacheMapEventWorldPositionList(mapNode: Node) {
-        /** 地图事件点父节点 */
-        const mapEventPointNode = mapNode.getChildByName('mapEventPoint');
-        if (mapEventPointNode === null) {
-            throw new Error('[MapInitSystems] 地图缺少事件点父节点 mapEventPoint');
-        }
-
-        /** 地图事件点节点列表 */
-        const mapEventNodeList: Node[] = [];
-        for (let i = 0; i < mapEventPointNode.children.length; i++) {
-            /** 当前地图事件点节点 */
-            const childNode = mapEventPointNode.children[i];
-            if (!/^pos_\d+$/.test(childNode.name)) {
-                continue;
-            }
-            mapEventNodeList.push(childNode);
-        }
-        if (mapEventNodeList.length <= 0) {
-            throw new Error('[MapInitSystems] mapEventPoint 下缺少合法事件点节点 pos_1~pos_x');
-        }
-
-        mapEventNodeList.sort((leftNode, rightNode) => {
-            /** 左侧序号 */
-            const leftIndex = Number(leftNode.name.replace('pos_', ''));
-            /** 右侧序号 */
-            const rightIndex = Number(rightNode.name.replace('pos_', ''));
-            return leftIndex - rightIndex;
-        });
-
-        /** 地图事件点世界坐标列表 */
-        const mapEventWorldPositionList: Vec3[] = new Array<Vec3>(mapEventNodeList.length);
-        for (let i = 0; i < mapEventNodeList.length; i++) {
-            /** 当前地图事件点世界坐标 */
-            const worldPosition = new Vec3();
-            mapEventNodeList[i].getWorldPosition(worldPosition);
-            mapEventWorldPositionList[i] = worldPosition;
-        }
-        app.combatData.mapEventWorldPositionList = mapEventWorldPositionList;
-    }
-
-    /** 缓存地图掉落区域世界坐标多边形列表 */
-    private cacheItemDropWorldPolygonList(mapNode: Node) {
-        /** 地图掉落区域节点 */
-        const itemDropNode = mapNode.getChildByName('itemDrop');
-        if (itemDropNode === null) {
-            throw new Error('[MapInitSystems] 地图缺少掉落区域节点 itemDrop');
-        }
-
-        /** 掉落区域多边形碰撞器列表 */
-        const itemDropPolygonColliderList = itemDropNode.getComponents(PolygonCollider2D);
-        if (itemDropPolygonColliderList.length <= 0) {
-            throw new Error('[MapInitSystems] itemDrop 未挂载 PolygonCollider2D');
-        }
-
-        /** 掉落区域世界坐标多边形列表 */
-        const itemDropWorldPolygonList: Vec3[][] = new Array<Vec3[]>(itemDropPolygonColliderList.length);
-        /** itemDrop 世界变换矩阵 */
-        const itemDropWorldMatrix = itemDropNode.worldMatrix;
-        for (let i = 0; i < itemDropPolygonColliderList.length; i++) {
-            /** 当前掉落区域多边形碰撞器 */
-            const polygonCollider = itemDropPolygonColliderList[i];
-            /** 当前掉落区域局部顶点列表 */
-            const localPointList = polygonCollider.points;
-            if (localPointList.length < 3) {
-                throw new Error(`[MapInitSystems] itemDrop 的 PolygonCollider2D 顶点数量不足: index=${i}, count=${localPointList.length}`);
-            }
-
-            /** 当前掉落区域碰撞器局部偏移 */
-            const colliderOffset = polygonCollider.offset;
-            /** 当前掉落区域世界坐标顶点列表 */
-            const worldPointList: Vec3[] = new Array<Vec3>(localPointList.length);
-            /** 顶点本地坐标复用缓存 */
-            const localPosition = new Vec3();
-            for (let j = 0; j < localPointList.length; j++) {
-                /** 当前掉落区域局部顶点 */
-                const localPoint = localPointList[j];
-                /** 当前掉落区域世界顶点 */
-                const worldPosition = new Vec3();
-                localPosition.set(localPoint.x + colliderOffset.x, localPoint.y + colliderOffset.y, 0);
-                Vec3.transformMat4(worldPosition, localPosition, itemDropWorldMatrix);
-                worldPointList[j] = worldPosition;
-            }
-            itemDropWorldPolygonList[i] = worldPointList;
-        }
-        app.combatData.itemDropWorldPolygonList = itemDropWorldPolygonList;
     }
 
     /** 缓存 Boss 出生点世界坐标 */
@@ -421,14 +284,7 @@ export class MapInitSystems extends BaseWindow {
 
         this.views['entityRoot'].addChild(player);
 
-        /** 初始出生点下标 */
-        const initialRespawnIndex = app.directPlayMgr.isActive ? DIRECT_PLAY_INITIAL_RESPAWN_INDEX : 0;
-        /** 初始出生点世界坐标 */
-        const initialRespawnWorldPosition = app.combatData.respawnWorldPositionList[initialRespawnIndex];
-        /** 初始出生点本地坐标 */
-        const initialRespawnLocalPosition = new Vec3();
-        this.views['entityRoot'].inverseTransformPoint(initialRespawnLocalPosition, initialRespawnWorldPosition);
-        player.setPosition(initialRespawnLocalPosition);
+        player.setWorldPosition(0, 0, 0);
 
         const useHeroId = app.userModel.useHeroId;
         const heroData = app.heroRuntimeData.getHeroRuntime(useHeroId);
@@ -605,51 +461,49 @@ export class MapInitSystems extends BaseWindow {
             const waveKey = spawnWaveKeyList[i];
             /** 当前波次配置 */
             const waveData = spawnWaveTable[waveKey];
-            /** 当前波次掉落对象编号列表 */
+            /** 当前波次事件对象编号列表 */
             const spawnIdList = waveData.eventPool;
             if (spawnIdList === undefined) {
                 continue;
             }
             if (!Array.isArray(spawnIdList)) {
-                throw new Error(`[MapInitSystems] 波次掉落对象配置不是数组: table=${this._mapData.spawnWave}, wave=${waveKey}`);
+                throw new Error(`[MapInitSystems] 波次事件对象配置不是数组: table=${this._mapData.spawnWave}, wave=${waveKey}`);
             }
             for (let j = 0; j < spawnIdList.length; j++) {
-                        /** 当前对象ID */
-                        const spawnId = Number(spawnIdList[j]);
-                        /** 当前对象类型 */
-                        const spawnType = resolveMapDropSpawnType(spawnId);
-                        if (spawnType === 'item') {
-                            continue;
-                        }
-                        if (spawnType === 'building') {
-                            /** 当前建筑配置 */
-                            const buildingData = buildingTable[String(spawnId)];
-                            if (!buildingData) {
-                                throw new Error(`[MapInitSystems] 波次掉落关联建筑配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, buildingId=${spawnId}`);
-                            }
-
-                            this._pushBulletDataById(
-                                battleBulletDataList,
-                                bulletTable,
-                                Number(buildingData.useBulletId),
-                                `地图掉落建筑 buildingId=${spawnId}`,
-                                20,
-                            );
-                            continue;
-                        }
-                        /** 当前单位配置 */
-                        const unitData = unitTable[String(spawnId)];
-                        if (!unitData) {
-                            throw new Error(`[MapInitSystems] 波次掉落关联单位配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, unitId=${spawnId}`);
-                        }
-
-                        this._pushBulletDataById(
-                            battleBulletDataList,
-                            bulletTable,
-                            Number(unitData.useBulletId),
-                            `地图掉落单位 unitId=${spawnId}`,
-                            20,
-                        );
+                /** 当前对象ID */
+                const spawnId = Number(spawnIdList[j]);
+                /** 当前对象类型 */
+                const spawnType = resolveMapDropSpawnType(spawnId);
+                if (spawnType === 'item') {
+                    continue;
+                }
+                if (spawnType === 'building') {
+                    /** 当前建筑配置 */
+                    const buildingData = buildingTable[String(spawnId)];
+                    if (!buildingData) {
+                        throw new Error(`[MapInitSystems] 波次事件关联建筑配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, buildingId=${spawnId}`);
+                    }
+                    this._pushBulletDataById(
+                        battleBulletDataList,
+                        bulletTable,
+                        Number(buildingData.useBulletId),
+                        `地图事件建筑 buildingId=${spawnId}`,
+                        20,
+                    );
+                    continue;
+                }
+                /** 当前单位配置 */
+                const unitData = unitTable[String(spawnId)];
+                if (!unitData) {
+                    throw new Error(`[MapInitSystems] 波次事件关联单位配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, unitId=${spawnId}`);
+                }
+                this._pushBulletDataById(
+                    battleBulletDataList,
+                    bulletTable,
+                    Number(unitData.useBulletId),
+                    `地图事件单位 unitId=${spawnId}`,
+                    20,
+                );
             }
         }
 
@@ -889,10 +743,14 @@ export class MapInitSystems extends BaseWindow {
         await script.waitUntilReady();
     }
 
-    /** 初始化地图掉落生成系统 */
-    public async initMapDropSystems() {
+    /** 初始化地图随机事件系统 */
+    public async initMapDropSystems(mapWidth: number, mapHeight: number) {
         const script = this.node.addComponent(MapDropSystems);
-        script.initUI(app.combatData.mapId);
+        script.initUI({
+            mapId: app.combatData.mapId,
+            mapWidth,
+            mapHeight,
+        });
         await script.waitUntilReady();
     }
 
