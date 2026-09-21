@@ -7,8 +7,8 @@
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
     "mapSize": [
-      4057,
-      2279
+      2048,
+      2048
     ],
     "physical": 2,
     "globalMultiplier": 0.8

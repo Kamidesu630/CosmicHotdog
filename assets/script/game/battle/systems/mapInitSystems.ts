@@ -25,6 +25,7 @@ import { DamageNumberSystem } from './damageNumberSystem';
 import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
+import { ChunkGenerationConfig, ChunkGenerator } from './mapGeneration/chunkGenerator';
 
 const { ccclass } = _decorator;
 
@@ -33,6 +34,10 @@ export class MapInitSystems extends BaseWindow {
     private _mapData:any = null;
     /** 地图初始化任务 */
     private _initMapTask: Promise<void> = null;
+    /** 单 Chunk 程序化地图生成器 */
+    private _chunkGenerator: ChunkGenerator = null;
+    /** 第一阶段单 Chunk 测试 Seed */
+    private readonly _chunkSeed: number = 12345;
     constructor(){
         super();
         this.views['worldRoot'] = null;
@@ -106,6 +111,7 @@ export class MapInitSystems extends BaseWindow {
         this.initMapPathfindingSystems(mapWidth, mapHeight);
         this.initPlayerCollisionSystem(mapWidth, mapHeight);
         this.initMapTerrainWalkableArea(mapNode);
+        await this.initProceduralChunk(mapNode, mapBundleName);
         await this.initHero();
         this.initBattleCameraSystem();
         await this.loadObjectPool();
@@ -699,6 +705,69 @@ export class MapInitSystems extends BaseWindow {
             mapHeight,
         });
         await script.waitUntilReady();
+    }
+
+    /** 初始化第一阶段单 Chunk 程序化地图 */
+    private async initProceduralChunk(mapNode: Node, mapBundleName: string) {
+        if (mapBundleName !== 'map_2') {
+            return;
+        }
+        /** 地图装饰预制体加载任务 */
+        const prefabTaskList = [
+            app.loadResMgr.loadAsset<Prefab>('prefab/grass_1', Prefab, mapBundleName),
+            app.loadResMgr.loadAsset<Prefab>('prefab/grass_2', Prefab, mapBundleName),
+            app.loadResMgr.loadAsset<Prefab>('prefab/tree_1', Prefab, mapBundleName),
+            app.loadResMgr.loadAsset<Prefab>('prefab/tree_2', Prefab, mapBundleName),
+            app.loadResMgr.loadAsset<Prefab>('prefab/stone_1', Prefab, mapBundleName),
+            app.loadResMgr.loadAsset<Prefab>('prefab/stone_2', Prefab, mapBundleName),
+            app.loadResMgr.loadAsset<Prefab>('prefab/stone_3', Prefab, mapBundleName),
+        ];
+        /** 已加载的地图装饰预制体 */
+        const prefabList = await Promise.all(prefabTaskList);
+        /** 当前单 Chunk 生成配置 */
+        const generationConfig: ChunkGenerationConfig = {
+            width: this._mapData.mapSize[0],
+            height: this._mapData.mapSize[1],
+            grassRule: {
+                prefabList: [prefabList[0], prefabList[1]],
+                count: 40,
+                scaleVariance: 0.2,
+                allowFlipX: true,
+                padding: 100,
+                blocksMovement: false,
+                spawnExclusionRadius: 0,
+            },
+            treeRule: {
+                prefabList: [prefabList[2], prefabList[3]],
+                count: 20,
+                scaleVariance: 0.3,
+                allowFlipX: true,
+                padding: 100,
+                blocksMovement: true,
+                spawnExclusionRadius: 100,
+            },
+            stoneRule: {
+                prefabList: [prefabList[4], prefabList[5], prefabList[6]],
+                count: 15,
+                scaleVariance: 0.3,
+                allowFlipX: true,
+                padding: 100,
+                blocksMovement: true,
+                spawnExclusionRadius: 100,
+            },
+            obstacleRegistry: {
+                register: (sourceId: string, worldPoints: Vec2[]) => {
+                    app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, sourceId);
+                    app.combatData.playerCollisionSystem.registerObstacle(sourceId, worldPoints);
+                },
+                unregister: (sourceId: string) => {
+                    app.combatData.mapPathfindingSystems.removeStaticBlockBySource(sourceId);
+                    app.combatData.playerCollisionSystem.unregisterObstacle(sourceId);
+                },
+            },
+        };
+        this._chunkGenerator = new ChunkGenerator(mapNode, this.views['entityRoot'], generationConfig);
+        this._chunkGenerator.generate(this._chunkSeed);
     }
 
     /** 初始化地图建筑系统 */

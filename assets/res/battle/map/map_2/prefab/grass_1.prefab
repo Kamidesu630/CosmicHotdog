@@ -45,9 +45,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.575,
-      "y": 0.575,
-      "z": 0.575
+      "x": 0.348,
+      "y": 0.348,
+      "z": 0.348
     },
     "_mobility": 0,
     "_layer": 1,
@@ -141,6 +141,7 @@
       "__id__": 0
     },
     "fileId": "e0dc/6m7VM14p+OvOgjiuj",
+    "instance": null,
     "targetOverrides": null
   }
 ]
