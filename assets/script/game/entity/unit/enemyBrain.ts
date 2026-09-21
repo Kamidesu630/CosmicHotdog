@@ -44,11 +44,13 @@ export class EnemyBrain extends UnitBrainBase {
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
+        this.unitController.unitMove.setLocalFlowNavigationEnabled(true);
         this.registerToCurrentEnemyAiScheduler();
     }
 
     /** 单位回收到对象池时注销普通怪 AI 调度 */
     public onRecycle() {
+        this.unitController.unitMove.setLocalFlowNavigationEnabled(false);
         if (this._registeredEnemyAiScheduler === null) {
             return;
         }
@@ -77,6 +79,7 @@ export class EnemyBrain extends UnitBrainBase {
 
         this._attackTimer += deltaTime;
         this.refreshAttackTarget();
+        this.unitController.unitMove.setPlayerFlowTargetActive(this._attackTarget === this._heroNode);
         if (this._attackTarget === null) {
             this.unitController.setStatus(UnitStatus.IDLE);
             return;

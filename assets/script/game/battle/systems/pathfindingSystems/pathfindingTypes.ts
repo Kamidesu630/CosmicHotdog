@@ -1,23 +1,9 @@
-import { Vec3 } from 'cc';
-
 /** 网格坐标 */
 export interface GridCoord {
     /** 网格 X */
     x: number;
     /** 网格 Y */
     y: number;
-}
-
-/** 世界坐标寻路结果 */
-export interface WorldPathResult {
-    /** 是否寻路成功 */
-    success: boolean;
-    /** 失败原因 */
-    reason: string;
-    /** 世界坐标路径点 */
-    worldPath: Vec3[];
-    /** 网格路径点 */
-    gridPath: GridCoord[];
 }
 
 /** 点击格子查询结果 */

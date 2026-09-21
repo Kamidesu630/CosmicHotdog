@@ -18,8 +18,6 @@ export enum BattleFrameTaskCategory {
     POOL_WARMUP = 'pool_warmup',
     /** 可延后的技能逻辑 */
     SKILL_LOGIC = 'skill_logic',
-    /** 寻路与路径重规划 */
-    PATHFINDING = 'pathfinding',
     /** 弹道命中检测 */
     PROJECTILE = 'projectile',
     /** 伤害飘字创建 */
@@ -78,7 +76,6 @@ export class BattleFrameScheduler extends BaseWindow {
         this._createBucket(BattleFrameTaskCategory.SPAWN, 1);
         this._createBucket(BattleFrameTaskCategory.POOL_WARMUP, 1);
         this._createBucket(BattleFrameTaskCategory.SKILL_LOGIC, 4);
-        this._createBucket(BattleFrameTaskCategory.PATHFINDING, 4);
         this._createBucket(BattleFrameTaskCategory.PROJECTILE, 1, 50);
         this._createBucket(BattleFrameTaskCategory.DAMAGE_NUMBER, 1);
     }
@@ -122,7 +119,6 @@ export class BattleFrameScheduler extends BaseWindow {
         this._processBucket(BattleFrameTaskCategory.SPAWN);
         this._processBucket(BattleFrameTaskCategory.POOL_WARMUP);
         this._processBucket(BattleFrameTaskCategory.SKILL_LOGIC);
-        this._processBucket(BattleFrameTaskCategory.PATHFINDING);
         this._processBucket(BattleFrameTaskCategory.PROJECTILE);
         this._processBucket(BattleFrameTaskCategory.DAMAGE_NUMBER);
     }

@@ -22,6 +22,7 @@ import type { DamageNumberSystem } from "../game/battle/systems/damageNumberSyst
 import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
+import type { LocalFlowFieldManager } from "../game/battle/systems/localFlowField/localFlowFieldManager";
 
 /** 游戏结束原因 */
 export enum GameOverReason {
@@ -413,6 +414,17 @@ export class CombatData{
         return this._mapPathfindingSystems;
     }
 
+    /** 玩家中心局部流场 */
+    private _localFlowFieldManager: LocalFlowFieldManager = null;
+    /** 设置玩家中心局部流场 */
+    public set localFlowFieldManager(val: LocalFlowFieldManager) {
+        this._localFlowFieldManager = val;
+    }
+    /** 获取玩家中心局部流场 */
+    public get localFlowFieldManager() {
+        return this._localFlowFieldManager;
+    }
+
     /** 玩家碰撞系统 */
     private _playerCollisionSystem: PlayerCollisionSystem = null;
     /** 设置玩家碰撞系统 */
@@ -663,6 +675,7 @@ export class CombatData{
         this._damageNumberSystem = null;
         this._enemySpawnSystems = null;
         this._mapPathfindingSystems = null;
+        this._localFlowFieldManager = null;
         this._playerCollisionSystem = null;
         this._battleSpatialHashSystem = null;
         this._unitRegistrySystem = null;

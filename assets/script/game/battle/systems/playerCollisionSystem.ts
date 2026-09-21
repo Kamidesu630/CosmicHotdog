@@ -51,6 +51,8 @@ interface PlayerCollisionHitResult {
 
 @ccclass('PlayerCollisionSystem')
 export class PlayerCollisionSystem extends BaseWindow {
+    /** 障碍或地图边界变化版本，供局部流场按需刷新 */
+    private _navigationRevision: number = 0;
     /** 地图半宽 */
     private _halfMapWidth: number = 0;
     /** 地图半高 */
@@ -93,11 +95,13 @@ export class PlayerCollisionSystem extends BaseWindow {
         this._halfMapWidth = mapWidth * 0.5;
         this._halfMapHeight = mapHeight * 0.5;
         this._mapBoundsEnabled = true;
+        this._navigationRevision += 1;
     }
 
     /** 关闭地图矩形边界，用于动态大世界 */
     public disableMapBounds() {
         this._mapBoundsEnabled = false;
+        this._navigationRevision += 1;
     }
 
     /** 注册或更新玩家碰撞障碍 */
@@ -110,11 +114,13 @@ export class PlayerCollisionSystem extends BaseWindow {
                 this._obstacleList[oldIndex] = obstacle;
             }
             this._obstacleMap.set(sourceId, obstacle);
+            this._navigationRevision += 1;
             return;
         }
 
         this._obstacleMap.set(sourceId, obstacle);
         this._obstacleList.push(obstacle);
+        this._navigationRevision += 1;
     }
 
     /** 移除玩家碰撞障碍 */
@@ -129,12 +135,46 @@ export class PlayerCollisionSystem extends BaseWindow {
             this._obstacleList.splice(index, 1);
         }
         this._obstacleMap.delete(sourceId);
+        this._navigationRevision += 1;
     }
 
     /** 清空全部玩家碰撞障碍 */
     public clearObstacle() {
         this._obstacleMap.clear();
         this._obstacleList.length = 0;
+        this._navigationRevision += 1;
+    }
+
+    /** 当前静态导航数据版本 */
+    public get navigationRevision() {
+        return this._navigationRevision;
+    }
+
+    /** 判断标准圆形导航体能否安全占据指定世界坐标 */
+    public isWorldPositionWalkable(worldPosition: Vec3, radius: number) {
+        if (this._mapBoundsEnabled) {
+            if (worldPosition.x - radius < -this._halfMapWidth || worldPosition.x + radius > this._halfMapWidth
+                || worldPosition.y - radius < -this._halfMapHeight || worldPosition.y + radius > this._halfMapHeight) {
+                return false;
+            }
+        }
+        const minX = worldPosition.x - radius;
+        const maxX = worldPosition.x + radius;
+        const minY = worldPosition.y - radius;
+        const maxY = worldPosition.y + radius;
+        for (let i = 0; i < this._obstacleList.length; i++) {
+            const obstacle = this._obstacleList[i];
+            if (!this._isAabbOverlap(minX, maxX, minY, maxY, obstacle)) {
+                continue;
+            }
+            this._hitResult.hit = false;
+            this._hitResult.penetration = 0;
+            this._tryResolveCircleVsPolygon(worldPosition.x, worldPosition.y, radius, obstacle, this._hitResult);
+            if (this._hitResult.hit) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 解析玩家世界坐标移动并保留切向速度 */

@@ -28,6 +28,7 @@ import { getDropItemPoolKey } from '../common/dropItem';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { sampleChunkTypeWeight } from './mapGeneration/worldGenerationRules';
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
+import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
 
 const { ccclass } = _decorator;
 
@@ -119,6 +120,7 @@ export class MapInitSystems extends BaseWindow {
             this.initMapTerrainWalkableArea(mapNodeList[mapIndex]);
         }
         await this.initHero();
+        this.initLocalFlowFieldManager(mapBundleName === 'map_2');
         if (mapBundleName === 'map_2') {
             this.initChunkStreamingSystem();
         }
@@ -563,6 +565,16 @@ export class MapInitSystems extends BaseWindow {
         app.combatData.mapPathfindingSystems = script;
         script.initUI([mapWidth, mapHeight]);
         // script.showDebugGrid();
+    }
+
+    /** 初始化玩家中心局部流场 */
+    public initLocalFlowFieldManager(unboundedWorld: boolean) {
+        const script = this.node.addComponent(LocalFlowFieldManager);
+        app.combatData.localFlowFieldManager = script;
+        const navigationSource = unboundedWorld
+            ? app.combatData.playerCollisionSystem
+            : app.combatData.mapPathfindingSystems;
+        script.initialize(navigationSource, app.combatData.heroData.node);
     }
 
     /** 初始化玩家几何碰撞系统 */

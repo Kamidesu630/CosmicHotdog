@@ -1,0 +1,679 @@
+import { _decorator, Component, Node, Vec3 } from 'cc';
+import { FlowFieldState, FlowQueryStatus, ILocalFlowField, MonsterNavigationMode } from './localFlowFieldTypes';
+
+const { ccclass } = _decorator;
+
+const CELL_SIZE = 32;
+const GRID_WIDTH = 64;
+const GRID_HEIGHT = 64;
+const CELL_COUNT = GRID_WIDTH * GRID_HEIGHT;
+const HALF_GRID_WIDTH = GRID_WIDTH >> 1;
+const HALF_GRID_HEIGHT = GRID_HEIGHT >> 1;
+const RECENTER_THRESHOLD_CELLS = 2;
+const ENTER_MARGIN_CELLS = 4;
+const EXIT_MARGIN_CELLS = 2;
+const TARGET_RECOVERY_MAX_RADIUS = 4;
+const RECOVERY_MAX_RADIUS = 6;
+const NAV_AGENT_RADIUS = 15;
+const BLOCKED = 0;
+const NORMAL_COST = 1;
+const UNREACHABLE = 0xffff;
+const ORTHOGONAL_COST = 10;
+const DIAGONAL_COST = 14;
+const PROFILE_SAMPLE_COUNT = 256;
+
+/** 局部流场读取的地图导航数据源 */
+interface LocalFlowNavigationSource {
+    /** 当前障碍数据版本 */
+    readonly navigationRevision: number;
+    /** 判断标准导航体能否占据世界坐标 */
+    isWorldPositionWalkable(worldPosition: Vec3, radius: number): boolean;
+}
+
+const DIRECTION_X = new Int8Array([0, 0, 1, 1, 1, 0, -1, -1, -1]);
+const DIRECTION_Y = new Int8Array([0, 1, 1, 0, -1, -1, -1, 0, 1]);
+
+/** 局部流场低开销性能统计 */
+export interface LocalFlowFieldProfile {
+    /** 流场重建次数 */
+    flowRebuildCount: number;
+    /** Cost 全量刷新次数 */
+    costRebuildCount: number;
+    /** 最近一次总重建耗时 */
+    lastRebuildMs: number;
+    /** 历史最大总重建耗时 */
+    maxRebuildMs: number;
+    /** 最近一组样本的 P95 重建耗时 */
+    p95RebuildMs: number;
+    /** 最近一组样本的 P99 重建耗时 */
+    p99RebuildMs: number;
+    /** 最近一次 Cost 构建耗时 */
+    lastCostBuildMs: number;
+    /** 最近一次 Integration 构建耗时 */
+    lastIntegrationBuildMs: number;
+    /** 最近一次 Direction 构建耗时 */
+    lastDirectionBuildMs: number;
+    /** Recovery 尝试次数 */
+    recoveryAttemptCount: number;
+    /** Recovery 成功次数 */
+    recoverySuccessCount: number;
+    /** Recovery 失败次数 */
+    recoveryFailedCount: number;
+    /** 当前直接追击怪物数量 */
+    directMonsterCount: number;
+    /** 当前流场导航怪物数量 */
+    activeFlowMonsterCount: number;
+    /** 当前脱困中怪物数量 */
+    recoverMonsterCount: number;
+    /** 当前脱困失败怪物数量 */
+    recoverFailedMonsterCount: number;
+    /** 查询到非法格的累计次数 */
+    invalidCellCount: number;
+}
+
+/** 玩家中心 64×64 局部流场，所有普通怪共享同一份导航数据 */
+@ccclass('LocalFlowFieldManager')
+export class LocalFlowFieldManager extends Component implements ILocalFlowField {
+    /** 当前流场状态 */
+    private _state: FlowFieldState = FlowFieldState.UNINITIALIZED;
+    /** 地图静态导航数据源 */
+    private _navigationSource: LocalFlowNavigationSource = null;
+    /** 玩家节点 */
+    private _heroNode: Node = null;
+    /** Cost 数据 */
+    private _costField: Uint8Array = new Uint8Array(CELL_COUNT);
+    /** 窗口平移时承接新布局的 Cost 缓冲 */
+    private _costBuffer: Uint8Array = new Uint8Array(CELL_COUNT);
+    /** 积分距离数据 */
+    private readonly _integrationField: Uint16Array = new Uint16Array(CELL_COUNT);
+    /** 流场方向编码 */
+    private readonly _directionField: Uint8Array = new Uint8Array(CELL_COUNT);
+    /** 二叉堆中的格子编号 */
+    private readonly _heapCell: Uint16Array = new Uint16Array(CELL_COUNT);
+    /** 二叉堆中的积分值 */
+    private readonly _heapCost: Uint16Array = new Uint16Array(CELL_COUNT);
+    /** 每个格子当前在堆中的位置 */
+    private readonly _heapPosition: Int16Array = new Int16Array(CELL_COUNT);
+    /** Recovery 搜索队列 */
+    private readonly _recoveryQueue: Uint16Array = new Uint16Array(CELL_COUNT);
+    /** Recovery 访问代次 */
+    private readonly _recoveryVisited: Uint16Array = new Uint16Array(CELL_COUNT);
+    /** 重建耗时环形样本 */
+    private readonly _profileSamples: Float32Array = new Float32Array(PROFILE_SAMPLE_COUNT);
+    /** 百分位计算工作区 */
+    private readonly _profileWorkingSamples: Float32Array = new Float32Array(PROFILE_SAMPLE_COUNT);
+    /** 玩家世界坐标缓存 */
+    private readonly _heroWorldPosition: Vec3 = new Vec3();
+    /** Cost 查询世界坐标缓存 */
+    private readonly _queryWorldPosition: Vec3 = new Vec3();
+    /** 窗口世界格原点 X */
+    private _originWorldCellX: number = 0;
+    /** 窗口世界格原点 Y */
+    private _originWorldCellY: number = 0;
+    /** 上次玩家世界格 X */
+    private _playerWorldCellX: number = 0;
+    /** 上次玩家世界格 Y */
+    private _playerWorldCellY: number = 0;
+    /** 解析后的目标局部格 X */
+    private _targetLocalX: number = -1;
+    /** 解析后的目标局部格 Y */
+    private _targetLocalY: number = -1;
+    /** 上次读取的地图导航版本 */
+    private _navigationRevision: number = -1;
+    /** 本次窗口原点横向移动格数 */
+    private _windowShiftX: number = 0;
+    /** 本次窗口原点纵向移动格数 */
+    private _windowShiftY: number = 0;
+    /** 是否必须完整读取 Cost */
+    private _fullCostRebuild: boolean = true;
+    /** Cost 是否已有可复用数据 */
+    private _costInitialized: boolean = false;
+    /** 二叉堆当前数量 */
+    private _heapCount: number = 0;
+    /** Recovery 当前访问代次 */
+    private _recoveryGeneration: number = 0;
+    /** 性能样本写入位置 */
+    private _profileSampleIndex: number = 0;
+    /** 是否需要刷新目标 */
+    private _targetDirty: boolean = true;
+    /** 是否需要刷新 Cost */
+    private _costDirty: boolean = true;
+    /** 性能统计 */
+    private readonly _profile: LocalFlowFieldProfile = {
+        flowRebuildCount: 0,
+        costRebuildCount: 0,
+        lastRebuildMs: 0,
+        maxRebuildMs: 0,
+        p95RebuildMs: 0,
+        p99RebuildMs: 0,
+        lastCostBuildMs: 0,
+        lastIntegrationBuildMs: 0,
+        lastDirectionBuildMs: 0,
+        recoveryAttemptCount: 0,
+        recoverySuccessCount: 0,
+        recoveryFailedCount: 0,
+        directMonsterCount: 0,
+        activeFlowMonsterCount: 0,
+        recoverMonsterCount: 0,
+        recoverFailedMonsterCount: 0,
+        invalidCellCount: 0,
+    };
+
+    /** 当前流场状态 */
+    public get state() {
+        return this._state;
+    }
+
+    /** 当前性能统计 */
+    public get profile() {
+        return this._profile;
+    }
+
+    /** 绑定地图数据源与玩家 */
+    public initialize(navigationSource: LocalFlowNavigationSource, heroNode: Node) {
+        this._navigationSource = navigationSource;
+        this._heroNode = heroNode;
+        heroNode.getWorldPosition(this._heroWorldPosition);
+        this._playerWorldCellX = Math.floor(this._heroWorldPosition.x / CELL_SIZE);
+        this._playerWorldCellY = Math.floor(this._heroWorldPosition.y / CELL_SIZE);
+        this._originWorldCellX = this._playerWorldCellX - HALF_GRID_WIDTH;
+        this._originWorldCellY = this._playerWorldCellY - HALF_GRID_HEIGHT;
+        this._navigationRevision = navigationSource.navigationRevision;
+        this._targetDirty = true;
+        this._costDirty = true;
+        this.rebuildIfDirty();
+    }
+
+    protected update() {
+        this._heroNode.getWorldPosition(this._heroWorldPosition);
+        const playerWorldCellX = Math.floor(this._heroWorldPosition.x / CELL_SIZE);
+        const playerWorldCellY = Math.floor(this._heroWorldPosition.y / CELL_SIZE);
+        if (playerWorldCellX !== this._playerWorldCellX || playerWorldCellY !== this._playerWorldCellY) {
+            this._playerWorldCellX = playerWorldCellX;
+            this._playerWorldCellY = playerWorldCellY;
+            this._targetDirty = true;
+        }
+
+        const centerWorldCellX = this._originWorldCellX + HALF_GRID_WIDTH;
+        const centerWorldCellY = this._originWorldCellY + HALF_GRID_HEIGHT;
+        if (Math.abs(playerWorldCellX - centerWorldCellX) > RECENTER_THRESHOLD_CELLS
+            || Math.abs(playerWorldCellY - centerWorldCellY) > RECENTER_THRESHOLD_CELLS) {
+            const nextOriginWorldCellX = playerWorldCellX - HALF_GRID_WIDTH;
+            const nextOriginWorldCellY = playerWorldCellY - HALF_GRID_HEIGHT;
+            this._windowShiftX = nextOriginWorldCellX - this._originWorldCellX;
+            this._windowShiftY = nextOriginWorldCellY - this._originWorldCellY;
+            this._originWorldCellX = nextOriginWorldCellX;
+            this._originWorldCellY = nextOriginWorldCellY;
+            this._costDirty = true;
+            this._targetDirty = true;
+        }
+
+        if (this._navigationRevision !== this._navigationSource.navigationRevision) {
+            this._navigationRevision = this._navigationSource.navigationRevision;
+            this._costDirty = true;
+            this._fullCostRebuild = true;
+        }
+        this.rebuildIfDirty();
+    }
+
+    /** 判断世界坐标是否进入内层接管矩形 */
+    public shouldEnter(worldPosition: Vec3) {
+        const localX = Math.floor(worldPosition.x / CELL_SIZE) - this._originWorldCellX;
+        const localY = Math.floor(worldPosition.y / CELL_SIZE) - this._originWorldCellY;
+        return localX >= ENTER_MARGIN_CELLS && localX < GRID_WIDTH - ENTER_MARGIN_CELLS
+            && localY >= ENTER_MARGIN_CELLS && localY < GRID_HEIGHT - ENTER_MARGIN_CELLS;
+    }
+
+    /** 判断世界坐标是否离开外层保持矩形 */
+    public shouldExit(worldPosition: Vec3) {
+        const localX = Math.floor(worldPosition.x / CELL_SIZE) - this._originWorldCellX;
+        const localY = Math.floor(worldPosition.y / CELL_SIZE) - this._originWorldCellY;
+        return localX < EXIT_MARGIN_CELLS || localX >= GRID_WIDTH - EXIT_MARGIN_CELLS
+            || localY < EXIT_MARGIN_CELLS || localY >= GRID_HEIGHT - EXIT_MARGIN_CELLS;
+    }
+
+    /** 判断移动目标是否仍是当前玩家所在格 */
+    public isCurrentTarget(targetWorldPosition: Vec3) {
+        return Math.floor(targetWorldPosition.x / CELL_SIZE) === this._playerWorldCellX
+            && Math.floor(targetWorldPosition.y / CELL_SIZE) === this._playerWorldCellY;
+    }
+
+    /** 判断位置是否位于可走且可达格 */
+    public isWalkableAndReachable(worldPosition: Vec3) {
+        const index = this.worldPositionToIndex(worldPosition);
+        return index >= 0 && this._costField[index] !== BLOCKED && this._integrationField[index] !== UNREACHABLE;
+    }
+
+    /** 查询指定世界坐标的流场方向 */
+    public queryDirection(worldPosition: Vec3, outDirection: Vec3) {
+        outDirection.set(0, 0, 0);
+        if (this._state !== FlowFieldState.READY) {
+            return FlowQueryStatus.FLOW_NOT_READY;
+        }
+        const localX = Math.floor(worldPosition.x / CELL_SIZE) - this._originWorldCellX;
+        const localY = Math.floor(worldPosition.y / CELL_SIZE) - this._originWorldCellY;
+        if (!this.isInsideLocal(localX, localY)) {
+            return FlowQueryStatus.OUTSIDE;
+        }
+        const index = this.localCellToIndex(localX, localY);
+        if (this._costField[index] === BLOCKED) {
+            this._profile.invalidCellCount += 1;
+            return FlowQueryStatus.BLOCKED;
+        }
+        if (this._integrationField[index] === UNREACHABLE) {
+            this._profile.invalidCellCount += 1;
+            return FlowQueryStatus.UNREACHABLE;
+        }
+        if (localX === this._targetLocalX && localY === this._targetLocalY) {
+            return FlowQueryStatus.AT_TARGET;
+        }
+        const directionCode = this._directionField[index];
+        if (directionCode <= 0 || directionCode > 8) {
+            return FlowQueryStatus.INVALID;
+        }
+        outDirection.set(DIRECTION_X[directionCode], DIRECTION_Y[directionCode], 0);
+        return FlowQueryStatus.VALID_DIRECTION;
+    }
+
+    /** 注册一个普通怪导航状态 */
+    public registerMonsterMode(mode: MonsterNavigationMode) {
+        this.changeModeCount(mode, 1);
+    }
+
+    /** 注销一个普通怪导航状态 */
+    public unregisterMonsterMode(mode: MonsterNavigationMode) {
+        this.changeModeCount(mode, -1);
+    }
+
+    /** 记录普通怪导航状态切换 */
+    public changeMonsterMode(previousMode: MonsterNavigationMode, nextMode: MonsterNavigationMode) {
+        if (previousMode === nextMode) {
+            return;
+        }
+        this.changeModeCount(previousMode, -1);
+        this.changeModeCount(nextMode, 1);
+    }
+
+    /** 在有限窗口范围内查找最近的可走且可达格 */
+    public findNearestValidPosition(worldPosition: Vec3, outPosition: Vec3) {
+        this._profile.recoveryAttemptCount += 1;
+        const startLocalX = Math.floor(worldPosition.x / CELL_SIZE) - this._originWorldCellX;
+        const startLocalY = Math.floor(worldPosition.y / CELL_SIZE) - this._originWorldCellY;
+        if (!this.isInsideLocal(startLocalX, startLocalY)) {
+            this._profile.recoveryFailedCount += 1;
+            return false;
+        }
+
+        this._recoveryGeneration += 1;
+        if (this._recoveryGeneration >= UNREACHABLE) {
+            this._recoveryVisited.fill(0);
+            this._recoveryGeneration = 1;
+        }
+        const generation = this._recoveryGeneration;
+        let head = 0;
+        let tail = 0;
+        const startIndex = this.localCellToIndex(startLocalX, startLocalY);
+        this._recoveryQueue[tail++] = startIndex;
+        this._recoveryVisited[startIndex] = generation;
+
+        while (head < tail) {
+            const index = this._recoveryQueue[head++];
+            const localX = index % GRID_WIDTH;
+            const localY = Math.floor(index / GRID_WIDTH);
+            if (Math.max(Math.abs(localX - startLocalX), Math.abs(localY - startLocalY)) > RECOVERY_MAX_RADIUS) {
+                continue;
+            }
+            if (this._costField[index] !== BLOCKED && this._integrationField[index] !== UNREACHABLE) {
+                outPosition.set(
+                    (this._originWorldCellX + localX + 0.5) * CELL_SIZE,
+                    (this._originWorldCellY + localY + 0.5) * CELL_SIZE,
+                    worldPosition.z,
+                );
+                this._profile.recoverySuccessCount += 1;
+                return true;
+            }
+            for (let direction = 1; direction <= 8; direction++) {
+                const nextX = localX + DIRECTION_X[direction];
+                const nextY = localY + DIRECTION_Y[direction];
+                if (!this.isInsideLocal(nextX, nextY)) {
+                    continue;
+                }
+                const nextIndex = this.localCellToIndex(nextX, nextY);
+                if (this._recoveryVisited[nextIndex] === generation) {
+                    continue;
+                }
+                this._recoveryVisited[nextIndex] = generation;
+                this._recoveryQueue[tail++] = nextIndex;
+            }
+        }
+        this._profile.recoveryFailedCount += 1;
+        return false;
+    }
+
+    /** 按 Dirty 状态同步重建流场 */
+    private rebuildIfDirty() {
+        if (!this._targetDirty && !this._costDirty) {
+            return;
+        }
+        const rebuildStart = performance.now();
+        this._state = FlowFieldState.BUILDING;
+        if (this._costDirty) {
+            const costStart = performance.now();
+            this.rebuildCostField();
+            this._profile.lastCostBuildMs = performance.now() - costStart;
+            this._profile.costRebuildCount += 1;
+        }
+        if (!this.resolveTargetCell()) {
+            this._state = FlowFieldState.INVALID_TARGET;
+            this._costDirty = false;
+            this._targetDirty = false;
+            console.warn('[LocalFlowFieldManager] 玩家附近不存在合法流场目标格');
+            return;
+        }
+        const integrationStart = performance.now();
+        this.rebuildIntegrationField();
+        this._profile.lastIntegrationBuildMs = performance.now() - integrationStart;
+        const directionStart = performance.now();
+        this.rebuildDirectionField();
+        this._profile.lastDirectionBuildMs = performance.now() - directionStart;
+        this._costDirty = false;
+        this._targetDirty = false;
+        this._state = FlowFieldState.READY;
+        const rebuildMs = performance.now() - rebuildStart;
+        this._profile.lastRebuildMs = rebuildMs;
+        this._profile.maxRebuildMs = Math.max(this._profile.maxRebuildMs, rebuildMs);
+        this._profile.flowRebuildCount += 1;
+        this._profileSamples[this._profileSampleIndex] = rebuildMs;
+        this._profileSampleIndex = (this._profileSampleIndex + 1) % PROFILE_SAMPLE_COUNT;
+        if (this._profileSampleIndex === 0) {
+            this.updateProfilePercentiles();
+        }
+    }
+
+    /** 全量读取当前窗口的导航 Cost */
+    private rebuildCostField() {
+        if (this._costInitialized && !this._fullCostRebuild
+            && Math.abs(this._windowShiftX) < GRID_WIDTH
+            && Math.abs(this._windowShiftY) < GRID_HEIGHT) {
+            this.rebuildShiftedCostField();
+            this._windowShiftX = 0;
+            this._windowShiftY = 0;
+            return;
+        }
+        for (let localY = 0; localY < GRID_HEIGHT; localY++) {
+            const worldY = (this._originWorldCellY + localY + 0.5) * CELL_SIZE;
+            for (let localX = 0; localX < GRID_WIDTH; localX++) {
+                const worldX = (this._originWorldCellX + localX + 0.5) * CELL_SIZE;
+                this._queryWorldPosition.set(worldX, worldY, 0);
+                const index = this.localCellToIndex(localX, localY);
+                this._costField[index] = this._navigationSource.isWorldPositionWalkable(
+                    this._queryWorldPosition,
+                    NAV_AGENT_RADIUS,
+                ) ? NORMAL_COST : BLOCKED;
+            }
+        }
+        this._costInitialized = true;
+        this._fullCostRebuild = false;
+        this._windowShiftX = 0;
+        this._windowShiftY = 0;
+    }
+
+    /** 复用窗口重叠区域，只查询新进入的行列 */
+    private rebuildShiftedCostField() {
+        for (let localY = 0; localY < GRID_HEIGHT; localY++) {
+            const oldLocalY = localY + this._windowShiftY;
+            const worldY = (this._originWorldCellY + localY + 0.5) * CELL_SIZE;
+            for (let localX = 0; localX < GRID_WIDTH; localX++) {
+                const newIndex = this.localCellToIndex(localX, localY);
+                const oldLocalX = localX + this._windowShiftX;
+                if (this.isInsideLocal(oldLocalX, oldLocalY)) {
+                    this._costBuffer[newIndex] = this._costField[this.localCellToIndex(oldLocalX, oldLocalY)];
+                    continue;
+                }
+                const worldX = (this._originWorldCellX + localX + 0.5) * CELL_SIZE;
+                this._queryWorldPosition.set(worldX, worldY, 0);
+                this._costBuffer[newIndex] = this._navigationSource.isWorldPositionWalkable(
+                    this._queryWorldPosition,
+                    NAV_AGENT_RADIUS,
+                ) ? NORMAL_COST : BLOCKED;
+            }
+        }
+        const oldCostField = this._costField;
+        this._costField = this._costBuffer;
+        this._costBuffer = oldCostField;
+    }
+
+    /** 解析玩家所在格或附近最近合法目标格 */
+    private resolveTargetCell() {
+        const playerLocalX = this._playerWorldCellX - this._originWorldCellX;
+        const playerLocalY = this._playerWorldCellY - this._originWorldCellY;
+        if (this.isInsideLocal(playerLocalX, playerLocalY)) {
+            const playerIndex = this.localCellToIndex(playerLocalX, playerLocalY);
+            if (this._costField[playerIndex] !== BLOCKED) {
+                this._targetLocalX = playerLocalX;
+                this._targetLocalY = playerLocalY;
+                return true;
+            }
+        }
+        for (let radius = 1; radius <= TARGET_RECOVERY_MAX_RADIUS; radius++) {
+            for (let offsetY = -radius; offsetY <= radius; offsetY++) {
+                for (let offsetX = -radius; offsetX <= radius; offsetX++) {
+                    if (Math.max(Math.abs(offsetX), Math.abs(offsetY)) !== radius) {
+                        continue;
+                    }
+                    const localX = playerLocalX + offsetX;
+                    const localY = playerLocalY + offsetY;
+                    if (!this.isInsideLocal(localX, localY)) {
+                        continue;
+                    }
+                    if (this._costField[this.localCellToIndex(localX, localY)] !== BLOCKED) {
+                        this._targetLocalX = localX;
+                        this._targetLocalY = localY;
+                        return true;
+                    }
+                }
+            }
+        }
+        this._targetLocalX = -1;
+        this._targetLocalY = -1;
+        return false;
+    }
+
+    /** 使用无分配二叉堆构建带权积分场 */
+    private rebuildIntegrationField() {
+        this._integrationField.fill(UNREACHABLE);
+        this._heapPosition.fill(-1);
+        this._heapCount = 0;
+        const targetIndex = this.localCellToIndex(this._targetLocalX, this._targetLocalY);
+        this._integrationField[targetIndex] = 0;
+        this.pushOrDecreaseHeap(targetIndex, 0);
+
+        while (this._heapCount > 0) {
+            const currentIndex = this.popHeap();
+            const currentCost = this._integrationField[currentIndex];
+            const currentX = currentIndex % GRID_WIDTH;
+            const currentY = Math.floor(currentIndex / GRID_WIDTH);
+            for (let direction = 1; direction <= 8; direction++) {
+                const nextX = currentX + DIRECTION_X[direction];
+                const nextY = currentY + DIRECTION_Y[direction];
+                if (!this.canMoveBetween(currentX, currentY, nextX, nextY)) {
+                    continue;
+                }
+                const nextIndex = this.localCellToIndex(nextX, nextY);
+                const moveCost = DIRECTION_X[direction] === 0 || DIRECTION_Y[direction] === 0
+                    ? ORTHOGONAL_COST
+                    : DIAGONAL_COST;
+                const nextCost = currentCost + moveCost * this._costField[nextIndex];
+                if (nextCost >= this._integrationField[nextIndex]) {
+                    continue;
+                }
+                this._integrationField[nextIndex] = nextCost;
+                this.pushOrDecreaseHeap(nextIndex, nextCost);
+            }
+        }
+    }
+
+    /** 按积分下降方向生成方向场 */
+    private rebuildDirectionField() {
+        this._directionField.fill(0);
+        for (let localY = 0; localY < GRID_HEIGHT; localY++) {
+            for (let localX = 0; localX < GRID_WIDTH; localX++) {
+                const index = this.localCellToIndex(localX, localY);
+                const currentCost = this._integrationField[index];
+                if (this._costField[index] === BLOCKED || currentCost === UNREACHABLE || currentCost === 0) {
+                    continue;
+                }
+                let bestTotalCost = Number.MAX_SAFE_INTEGER;
+                let bestDirection = 0;
+                for (let direction = 1; direction <= 8; direction++) {
+                    const nextX = localX + DIRECTION_X[direction];
+                    const nextY = localY + DIRECTION_Y[direction];
+                    if (!this.canMoveBetween(localX, localY, nextX, nextY)) {
+                        continue;
+                    }
+                    const nextCost = this._integrationField[this.localCellToIndex(nextX, nextY)];
+                    if (nextCost === UNREACHABLE) {
+                        continue;
+                    }
+                    const moveCost = DIRECTION_X[direction] === 0 || DIRECTION_Y[direction] === 0
+                        ? ORTHOGONAL_COST
+                        : DIAGONAL_COST;
+                    const totalCost = nextCost + moveCost * this._costField[index];
+                    if (totalCost < bestTotalCost) {
+                        bestTotalCost = totalCost;
+                        bestDirection = direction;
+                    }
+                }
+                this._directionField[index] = bestDirection;
+            }
+        }
+    }
+
+    /** 检查八方向邻接与斜向穿角 */
+    private canMoveBetween(fromX: number, fromY: number, toX: number, toY: number) {
+        if (!this.isInsideLocal(toX, toY)) {
+            return false;
+        }
+        if (this._costField[this.localCellToIndex(toX, toY)] === BLOCKED) {
+            return false;
+        }
+        const deltaX = toX - fromX;
+        const deltaY = toY - fromY;
+        if (deltaX === 0 || deltaY === 0) {
+            return true;
+        }
+        return this._costField[this.localCellToIndex(fromX + deltaX, fromY)] !== BLOCKED
+            && this._costField[this.localCellToIndex(fromX, fromY + deltaY)] !== BLOCKED;
+    }
+
+    /** 插入格子或降低其堆权重 */
+    private pushOrDecreaseHeap(cellIndex: number, cost: number) {
+        let heapIndex = this._heapPosition[cellIndex];
+        if (heapIndex < 0) {
+            heapIndex = this._heapCount;
+            this._heapCount += 1;
+            this._heapCell[heapIndex] = cellIndex;
+            this._heapPosition[cellIndex] = heapIndex;
+        }
+        this._heapCost[heapIndex] = cost;
+        while (heapIndex > 0) {
+            const parentIndex = (heapIndex - 1) >> 1;
+            if (this._heapCost[parentIndex] <= cost) {
+                break;
+            }
+            this.swapHeap(heapIndex, parentIndex);
+            heapIndex = parentIndex;
+        }
+    }
+
+    /** 弹出积分最小格 */
+    private popHeap() {
+        const cellIndex = this._heapCell[0];
+        this._heapPosition[cellIndex] = -1;
+        this._heapCount -= 1;
+        if (this._heapCount <= 0) {
+            return cellIndex;
+        }
+        const lastCell = this._heapCell[this._heapCount];
+        const lastCost = this._heapCost[this._heapCount];
+        this._heapCell[0] = lastCell;
+        this._heapCost[0] = lastCost;
+        this._heapPosition[lastCell] = 0;
+        let heapIndex = 0;
+        while (true) {
+            const leftIndex = heapIndex * 2 + 1;
+            if (leftIndex >= this._heapCount) {
+                break;
+            }
+            const rightIndex = leftIndex + 1;
+            let childIndex = leftIndex;
+            if (rightIndex < this._heapCount && this._heapCost[rightIndex] < this._heapCost[leftIndex]) {
+                childIndex = rightIndex;
+            }
+            if (this._heapCost[heapIndex] <= this._heapCost[childIndex]) {
+                break;
+            }
+            this.swapHeap(heapIndex, childIndex);
+            heapIndex = childIndex;
+        }
+        return cellIndex;
+    }
+
+    /** 交换二叉堆节点 */
+    private swapHeap(firstIndex: number, secondIndex: number) {
+        const firstCell = this._heapCell[firstIndex];
+        const firstCost = this._heapCost[firstIndex];
+        const secondCell = this._heapCell[secondIndex];
+        this._heapCell[firstIndex] = secondCell;
+        this._heapCost[firstIndex] = this._heapCost[secondIndex];
+        this._heapPosition[secondCell] = firstIndex;
+        this._heapCell[secondIndex] = firstCell;
+        this._heapCost[secondIndex] = firstCost;
+        this._heapPosition[firstCell] = secondIndex;
+    }
+
+    /** 世界坐标转换为当前窗口数组下标 */
+    private worldPositionToIndex(worldPosition: Vec3) {
+        const localX = Math.floor(worldPosition.x / CELL_SIZE) - this._originWorldCellX;
+        const localY = Math.floor(worldPosition.y / CELL_SIZE) - this._originWorldCellY;
+        if (!this.isInsideLocal(localX, localY)) {
+            return -1;
+        }
+        return this.localCellToIndex(localX, localY);
+    }
+
+    /** 局部格转换为连续数组下标 */
+    private localCellToIndex(localX: number, localY: number) {
+        return localY * GRID_WIDTH + localX;
+    }
+
+    /** 判断局部格是否位于流场窗口内 */
+    private isInsideLocal(localX: number, localY: number) {
+        return localX >= 0 && localX < GRID_WIDTH && localY >= 0 && localY < GRID_HEIGHT;
+    }
+
+    /** 调整指定导航模式的实时数量 */
+    private changeModeCount(mode: MonsterNavigationMode, delta: number) {
+        if (mode === MonsterNavigationMode.DIRECT) {
+            this._profile.directMonsterCount += delta;
+            return;
+        }
+        if (mode === MonsterNavigationMode.FLOW) {
+            this._profile.activeFlowMonsterCount += delta;
+            return;
+        }
+        if (mode === MonsterNavigationMode.RECOVER) {
+            this._profile.recoverMonsterCount += delta;
+            return;
+        }
+        this._profile.recoverFailedMonsterCount += delta;
+    }
+
+    /** 使用预分配工作区低频计算重建耗时百分位 */
+    private updateProfilePercentiles() {
+        this._profileWorkingSamples.set(this._profileSamples);
+        this._profileWorkingSamples.sort();
+        this._profile.p95RebuildMs = this._profileWorkingSamples[Math.floor((PROFILE_SAMPLE_COUNT - 1) * 0.95)];
+        this._profile.p99RebuildMs = this._profileWorkingSamples[Math.floor((PROFILE_SAMPLE_COUNT - 1) * 0.99)];
+    }
+}
