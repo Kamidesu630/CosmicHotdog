@@ -18,6 +18,8 @@ interface ChunkInstance {
     mapNode: Node;
     /** 内容生成器 */
     generator: ChunkGenerator;
+    /** 地块实例唯一编号 */
+    instanceId: number;
 }
 
 /** 动态九宫格世界配置 */
@@ -52,6 +54,14 @@ export class ChunkStreamingWorld {
     private _currentChunkY: number = 0;
     /** 当前地形表现裁剪注册器 */
     private _visualCullingRegistry: ChunkVisualCullingRegistry = null;
+    /** 已注册到视觉裁剪系统的节点集合 */
+    private readonly _visualRegisteredNodeSet: Set<Node> = new Set<Node>();
+    /** 等待分帧生成的地块队列 */
+    private readonly _generationQueue: ChunkInstance[] = [];
+    /** 等待分帧回收的地块队列 */
+    private readonly _unloadQueue: ChunkInstance[] = [];
+    /** 地块实例编号种子 */
+    private _chunkInstanceIdSeed: number = 0;
 
     constructor(config: ChunkStreamingWorldConfig) {
         this._config = config;
@@ -96,6 +106,9 @@ export class ChunkStreamingWorld {
         for (let index = 0; index < keyList.length; index++) {
             this.unloadChunk(keyList[index]);
         }
+        while (this._unloadQueue.length > 0) {
+            this.processUnloadItem();
+        }
     }
 
     /** 获取当前地块坐标 */
@@ -120,7 +133,17 @@ export class ChunkStreamingWorld {
         }
         this._visualCullingRegistry = registry;
         for (const instance of this._loadedChunkMap.values()) {
-            instance.generator.forEachGeneratedNode((node: Node) => registry.registerTerrainVisual(node));
+            instance.generator.forEachGeneratedNode((node: Node) => this.registerGeneratedNodeVisual(node));
+        }
+    }
+
+    /** 按单帧预算处理地块生成与回收 */
+    public processStreamingWork(unloadItemBudget: number, generationItemBudget: number) {
+        for (let index = 0; index < unloadItemBudget && this._unloadQueue.length > 0; index++) {
+            this.processUnloadItem();
+        }
+        for (let index = 0; index < generationItemBudget && this._generationQueue.length > 0; index++) {
+            this.processGenerationItem();
         }
     }
 
@@ -182,7 +205,9 @@ export class ChunkStreamingWorld {
         mapNode.name = `Chunk_${chunkX}_${chunkY}`;
         mapNode.setPosition(originX, originY, 0);
         /** 当前内容生成器 */
-        const generator = new ChunkGenerator(mapNode, this._config.entityRoot, {
+        /** 当前地块实例唯一编号 */
+        const instanceId = ++this._chunkInstanceIdSeed;
+        const generator = new ChunkGenerator(this._config.entityRoot, {
             width: CHUNK_SIZE,
             height: CHUNK_SIZE,
             connectivityCellSize: 64,
@@ -192,15 +217,22 @@ export class ChunkStreamingWorld {
             originY: originY,
             reservedAreaList: reservedAreaList,
             connectivityTargetList: targetList,
-            sourceKey: `${chunkX}_${chunkY}`,
+            sourceKey: `${chunkX}_${chunkY}_${instanceId}`,
             spawnPooledNode: this._config.spawnPooledNode,
             recyclePooledNode: this._config.recyclePooledNode,
+            onGeneratedNode: (node: Node) => this.registerGeneratedNodeVisual(node),
+            onBeforeRecycleNode: (node: Node) => this.unregisterGeneratedNodeVisual(node),
         });
-        generator.generate(chunkSeed, createChunkGenerationProfile(chunkType, this._config.prefabSet));
-        if (this._visualCullingRegistry !== null) {
-            generator.forEachGeneratedNode((node: Node) => this._visualCullingRegistry.registerTerrainVisual(node));
-        }
-        this._loadedChunkMap.set(key, { coordinate: { x: chunkX, y: chunkY }, mapNode: mapNode, generator: generator });
+        generator.beginGenerate(chunkSeed, createChunkGenerationProfile(chunkType, this._config.prefabSet));
+        /** 当前加载地块实例 */
+        const instance: ChunkInstance = {
+            coordinate: { x: chunkX, y: chunkY },
+            mapNode: mapNode,
+            generator: generator,
+            instanceId: instanceId,
+        };
+        this._loadedChunkMap.set(key, instance);
+        this._generationQueue.push(instance);
         if (this._config.showDebug) {
             console.log(`[ChunkStreamingWorld] Load=(${chunkX},${chunkY}) Type=${ChunkType[chunkType]} Seed=${chunkSeed}`);
         }
@@ -213,12 +245,58 @@ export class ChunkStreamingWorld {
         if (instance === undefined) {
             throw new Error(`[ChunkStreamingWorld] 卸载地块不存在: key=${key}`);
         }
-        if (this._visualCullingRegistry !== null) {
-            instance.generator.forEachGeneratedNode((node: Node) => this._visualCullingRegistry.unregisterTerrainVisual(node));
+        const generationIndex = this._generationQueue.indexOf(instance);
+        if (generationIndex >= 0) {
+            this._generationQueue.splice(generationIndex, 1);
         }
-        instance.generator.clear();
-        this._config.recyclePooledNode('pcg_map', instance.mapNode);
         this._loadedChunkMap.delete(key);
+        this._unloadQueue.push(instance);
+    }
+
+    /** 处理队首地块的一个元素生成任务 */
+    private processGenerationItem() {
+        /** 当前生成地块 */
+        const instance = this._generationQueue.shift();
+        if (instance === undefined) {
+            throw new Error('[ChunkStreamingWorld] 生成队列长度与内容不一致');
+        }
+        const isComplete = instance.generator.processGenerationItem();
+        if (!isComplete) {
+            this._generationQueue.push(instance);
+        }
+    }
+
+    /** 处理队首地块的一个元素回收任务 */
+    private processUnloadItem() {
+        /** 当前回收地块 */
+        const instance = this._unloadQueue[0];
+        if (instance === undefined) {
+            throw new Error('[ChunkStreamingWorld] 回收队列长度与内容不一致');
+        }
+        const isComplete = instance.generator.processClearItem();
+        if (!isComplete) {
+            return;
+        }
+        this._config.recyclePooledNode('pcg_map', instance.mapNode);
+        this._unloadQueue.shift();
+    }
+
+    /** 将新生成节点接入视觉裁剪系统 */
+    private registerGeneratedNodeVisual(node: Node) {
+        if (this._visualCullingRegistry === null) {
+            return;
+        }
+        this._visualCullingRegistry.registerTerrainVisual(node);
+        this._visualRegisteredNodeSet.add(node);
+    }
+
+    /** 将即将回收的节点移出视觉裁剪系统 */
+    private unregisterGeneratedNodeVisual(node: Node) {
+        if (!this._visualRegisteredNodeSet.has(node)) {
+            return;
+        }
+        this._visualCullingRegistry.unregisterTerrainVisual(node);
+        this._visualRegisteredNodeSet.delete(node);
     }
 }
 

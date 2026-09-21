@@ -37,6 +37,10 @@ export interface ChunkGeneratorConfig {
     spawnPooledNode(poolKey: string, parent: Node): Node;
     /** 回收池节点 */
     recyclePooledNode(poolKey: string, node: Node): void;
+    /** 单个地形节点生成完成 */
+    onGeneratedNode(node: Node): void;
+    /** 单个地形节点即将回收 */
+    onBeforeRecycleNode(node: Node): void;
 }
 
 /** 已生成障碍占用记录 */
@@ -65,20 +69,36 @@ interface GeneratedNodeRecord {
     node: Node;
     /** 对象池键名 */
     poolKey: string;
+    /** 节点注册的障碍编号列表 */
+    obstacleSourceIdList: string[];
+}
+
+/** 单类元素的分帧生成状态 */
+interface GenerationRuleRuntime {
+    /** 元素类型 */
+    elementType: string;
+    /** 生成规则 */
+    rule: SpawnRule;
+    /** 确定性随机数生成器 */
+    random: SeededRandom;
+    /** 聚集区域列表 */
+    clusterList: SpawnCluster[];
+    /** 聚集生成数量 */
+    clusteredCount: number;
+    /** 目标生成数量 */
+    targetCount: number;
+    /** 下一个生成编号 */
+    nextIndex: number;
 }
 
 /** 单 Chunk 确定性地图生成器 */
 export class ChunkGenerator {
-    /** 基础地图节点 */
-    private readonly _mapNode: Node;
     /** 实体层根节点 */
     private readonly _entityRoot: Node;
     /** Chunk 运行配置 */
     private readonly _config: ChunkGeneratorConfig;
     /** 本生成器创建的节点列表 */
     private readonly _generatedNodeList: GeneratedNodeRecord[] = [];
-    /** 本生成器注册的障碍编号列表 */
-    private readonly _obstacleSourceIdList: string[] = [];
     /** 已生成障碍占用列表 */
     private readonly _spawnedObstacleList: SpawnedObstacle[] = [];
     /** 单个目标最大尝试次数 */
@@ -87,36 +107,59 @@ export class ChunkGenerator {
     private _connectivityVisited: Uint8Array = null;
     /** 连通性队列复用缓存 */
     private _connectivityQueue: Int32Array = null;
+    /** 当前分帧生成任务列表 */
+    private readonly _generationRuleList: GenerationRuleRuntime[] = [];
+    /** 当前分帧生成规则下标 */
+    private _generationRuleIndex: number = 0;
+    /** 当前地块 Seed */
+    private _generationSeed: number = 0;
 
-    constructor(mapNode: Node, entityRoot: Node, config: ChunkGeneratorConfig) {
-        this._mapNode = mapNode;
+    constructor(entityRoot: Node, config: ChunkGeneratorConfig) {
         this._entityRoot = entityRoot;
         this._config = config;
     }
 
-    /** 使用指定 Seed 和方案生成完整单 Chunk */
-    public generate(seed: number, profile: ChunkGenerationProfile) {
+    /** 创建指定 Seed 的分帧生成任务 */
+    public beginGenerate(seed: number, profile: ChunkGenerationProfile) {
         this.clear();
-        this.spawnByRule(seed, profile, 'tree', this._entityRoot, profile.treeRule);
-        this.spawnByRule(seed, profile, 'stone', this._entityRoot, profile.stoneRule);
-        /** 草地挂载节点 */
-        const grassRoot = this._mapNode.getChildByName('grass');
-        this.spawnByRule(seed, profile, 'grass', grassRoot, profile.grassRule);
+        this._generationSeed = seed;
+        this._generationRuleIndex = 0;
+        this._generationRuleList.push(
+            this.createGenerationRuleRuntime(seed, profile, 'tree', profile.treeRule),
+            this.createGenerationRuleRuntime(seed, profile, 'stone', profile.stoneRule),
+        );
+    }
+
+    /** 处理一个地形元素生成任务，返回当前 Chunk 是否完成 */
+    public processGenerationItem() {
+        if (this._generationRuleIndex >= this._generationRuleList.length) {
+            return true;
+        }
+        /** 当前生成规则状态 */
+        const runtime = this._generationRuleList[this._generationRuleIndex];
+        this.trySpawnItem(
+            this._generationSeed,
+            runtime.elementType,
+            runtime.nextIndex,
+            this._entityRoot,
+            runtime.rule,
+            runtime.random,
+            runtime.clusterList,
+            runtime.nextIndex < runtime.clusteredCount,
+        );
+        runtime.nextIndex += 1;
+        if (runtime.nextIndex >= runtime.targetCount) {
+            this._generationRuleIndex += 1;
+        }
+        return this._generationRuleIndex >= this._generationRuleList.length;
     }
 
     /** 清理生成节点与障碍 */
     public clear() {
-        for (let index = 0; index < this._obstacleSourceIdList.length; index++) {
-            this._config.obstacleRegistry.unregister(this._obstacleSourceIdList[index]);
+        this._generationRuleList.length = 0;
+        this._generationRuleIndex = 0;
+        while (!this.processClearItem()) {
         }
-        this._obstacleSourceIdList.length = 0;
-        this._spawnedObstacleList.length = 0;
-        for (let index = 0; index < this._generatedNodeList.length; index++) {
-            /** 当前待销毁节点 */
-            const record = this._generatedNodeList[index];
-            this._config.recyclePooledNode(record.poolKey, record.node);
-        }
-        this._generatedNodeList.length = 0;
     }
 
     /** 遍历本生成器创建的全部地形节点 */
@@ -126,8 +169,26 @@ export class ChunkGenerator {
         }
     }
 
-    /** 按方案生成一类元素 */
-    private spawnByRule(seed: number, profile: ChunkGenerationProfile, elementType: string, parent: Node, rule: SpawnRule) {
+    /** 分帧回收一个生成节点，返回当前 Chunk 是否清理完成 */
+    public processClearItem() {
+        this._generationRuleList.length = 0;
+        this._generationRuleIndex = 0;
+        const record = this._generatedNodeList.pop();
+        if (record === undefined) {
+            this._spawnedObstacleList.length = 0;
+            return true;
+        }
+        this._config.onBeforeRecycleNode(record.node);
+        for (let index = 0; index < record.obstacleSourceIdList.length; index++) {
+            this._config.obstacleRegistry.unregister(record.obstacleSourceIdList[index]);
+        }
+        this._config.recyclePooledNode(record.poolKey, record.node);
+        this._spawnedObstacleList.pop();
+        return this._generatedNodeList.length === 0;
+    }
+
+    /** 创建单类元素的分帧生成状态 */
+    private createGenerationRuleRuntime(seed: number, profile: ChunkGenerationProfile, elementType: string, rule: SpawnRule): GenerationRuleRuntime {
         /** 元素随机数生成器 */
         const random = new SeededRandom(deriveSeed(seed, `${profile.seedKey}_${elementType}`));
         /** 目标生成数量 */
@@ -139,9 +200,15 @@ export class ChunkGenerator {
             targetCount,
             random.rangeInt(rule.clusterRule.minClusteredCount, rule.clusterRule.maxClusteredCount + 1)
         );
-        for (let index = 0; index < targetCount; index++) {
-            this.trySpawnItem(seed, elementType, index, parent, rule, random, clusterList, index < clusteredCount);
-        }
+        return {
+            elementType: elementType,
+            rule: rule,
+            random: random,
+            clusterList: clusterList,
+            clusteredCount: clusteredCount,
+            targetCount: targetCount,
+            nextIndex: 0,
+        };
     }
 
     /** 创建聚集区域 */
@@ -198,11 +265,13 @@ export class ChunkGenerator {
             this._config.recyclePooledNode(item.poolKey, node);
             return;
         }
-        this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
+        /** 当前节点障碍编号列表 */
+        const obstacleSourceIdList = this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
         if (item.obstacle) {
             this._spawnedObstacleList.push({ x: node.position.x - this._config.originX, y: node.position.y - this._config.originY, spawnRadius });
         }
-        this._generatedNodeList.push({ node: node, poolKey: item.poolKey });
+        this._generatedNodeList.push({ node: node, poolKey: item.poolKey, obstacleSourceIdList: obstacleSourceIdList });
+        this._config.onGeneratedNode(node);
     }
 
     /** 尝试寻找合法且保持连通的位置 */
@@ -414,12 +483,15 @@ export class ChunkGenerator {
 
     /** 注册实例障碍 */
     private registerObstacleList(seed: number, type: string, spawnIndex: number, colliderList: BoxCollider2D[]) {
+        /** 当前节点注册的障碍编号列表 */
+        const sourceIdList: string[] = new Array<string>(colliderList.length);
         for (let index = 0; index < colliderList.length; index++) {
             /** 当前障碍编号 */
             const sourceId = `chunk_${this._config.sourceKey}_${seed >>> 0}_${type}_${spawnIndex}_${index}`;
             this._config.obstacleRegistry.register(sourceId, this.collectBoxWorldPoints(colliderList[index]));
-            this._obstacleSourceIdList.push(sourceId);
+            sourceIdList[index] = sourceId;
         }
+        return sourceIdList;
     }
 
     /** 判断碰撞器是否侵入出生圆 */

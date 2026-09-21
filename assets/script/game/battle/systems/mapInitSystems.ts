@@ -739,11 +739,6 @@ export class MapInitSystems extends BaseWindow {
 
     /** 初始化动态九宫格程序化世界 */
     private async initProceduralWorld(mapPrefab: Prefab, mapBundleName: string) {
-        /** 草地预制体列表 */
-        const grassPrefabList = await Promise.all([
-            app.loadResMgr.loadAsset<Prefab>('prefab/grass_1', Prefab, mapBundleName),
-            app.loadResMgr.loadAsset<Prefab>('prefab/grass_2', Prefab, mapBundleName),
-        ]);
         /** 树木预制体列表 */
         const treePrefabList = await Promise.all([
             app.loadResMgr.loadAsset<Prefab>('prefab/tree_1', Prefab, mapBundleName),
@@ -756,9 +751,6 @@ export class MapInitSystems extends BaseWindow {
             app.loadResMgr.loadAsset<Prefab>('prefab/stone_3', Prefab, mapBundleName),
         ]);
         app.objectPoolManager.registerConfig('pcg_map', mapPrefab, 0, 12);
-        for (let index = 0; index < grassPrefabList.length; index++) {
-            app.objectPoolManager.registerConfig(`pcg_${grassPrefabList[index].name}`, grassPrefabList[index], 0, 1000);
-        }
         for (let index = 0; index < treePrefabList.length; index++) {
             app.objectPoolManager.registerConfig(`pcg_${treePrefabList[index].name}`, treePrefabList[index], 0, 600);
         }
@@ -769,7 +761,7 @@ export class MapInitSystems extends BaseWindow {
             mapRoot: this.views['mapRoot'],
             entityRoot: this.views['entityRoot'],
             mapPrefab: mapPrefab,
-            prefabSet: { grassPrefabList, treePrefabList, stonePrefabList },
+            prefabSet: { treePrefabList, stonePrefabList },
             showDebug: this._showWorldGenerationDebug,
             spawnPooledNode: (poolKey: string, parent: Node) => app.objectPoolManager.spawnImmediately(poolKey, parent),
             recyclePooledNode: (poolKey: string, node: Node) => app.objectPoolManager.recycle(poolKey, node),
@@ -790,7 +782,7 @@ export class MapInitSystems extends BaseWindow {
     private initChunkStreamingSystem() {
         /** 地块流送组件 */
         const streamingSystem = this.node.addComponent(ChunkStreamingSystem);
-        streamingSystem.initialize(this._streamingWorld, app.combatData.heroData.node);
+        streamingSystem.initialize(this._streamingWorld, app.combatData.heroData.node, app.combatData.battleFrameScheduler);
     }
 
     /** 创建非程序化地图节点 */

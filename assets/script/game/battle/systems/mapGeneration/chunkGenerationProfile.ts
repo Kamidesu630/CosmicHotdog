@@ -9,8 +9,6 @@ export enum ChunkType {
 
 /** 地图生成资源集合 */
 export interface ChunkPrefabSet {
-    /** 草地预制体列表 */
-    grassPrefabList: readonly Prefab[];
     /** 树木预制体列表 */
     treePrefabList: readonly Prefab[];
     /** 石头预制体列表 */
@@ -73,8 +71,6 @@ export interface ChunkGenerationProfile {
     type: ChunkType;
     /** 派生 Seed 使用的稳定标签 */
     seedKey: string;
-    /** 草地规则 */
-    grassRule: SpawnRule;
     /** 树木规则 */
     treeRule: SpawnRule;
     /** 石头规则 */
@@ -83,8 +79,6 @@ export interface ChunkGenerationProfile {
 
 /** 根据地块类型创建生成方案 */
 export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPrefabSet): ChunkGenerationProfile {
-    /** 草地资源配置 */
-    const grassItemList = createItemList(prefabSet.grassPrefabList, [0, 0].slice(0, prefabSet.grassPrefabList.length), false, 0.2);
     /** 树木资源配置 */
     const treeItemList = createItemList(prefabSet.treePrefabList, [25, 30].slice(0, prefabSet.treePrefabList.length), true, 0.3);
     /** 石头资源配置 */
@@ -94,7 +88,6 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
         return {
             type: type,
             seedKey: 'open',
-            grassRule: createSpawnRule(grassItemList, 40, 60, 100, 0, null),
             treeRule: createSpawnRule(treeItemList, 4, 7, 100, 100, createClusterRule(1, 1, 220, 320, 3, 5)),
             stoneRule: createSpawnRule(stoneItemList, 3, 5, 100, 100, null),
         };
@@ -103,7 +96,6 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
         return {
             type: type,
             seedKey: 'forest',
-            grassRule: createSpawnRule(grassItemList, 30, 50, 100, 0, null),
             treeRule: createSpawnRule(treeItemList, 30, 50, 100, 100, createClusterRule(2, 3, 300, 430, 30, 50)),
             stoneRule: createSpawnRule(stoneItemList, 5, 15, 100, 100, null),
         };
@@ -112,7 +104,6 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
         return {
             type: type,
             seedKey: 'ruins',
-            grassRule: createSpawnRule(grassItemList, 30, 50, 100, 0, null),
             treeRule: createSpawnRule(treeItemList, 3, 10, 100, 100, null),
             stoneRule: createSpawnRule(stoneItemList, 20, 40, 100, 100, createClusterRule(1, 3, 180, 280, 6, 12)),
         };
