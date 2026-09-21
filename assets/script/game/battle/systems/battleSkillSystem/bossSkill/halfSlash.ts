@@ -172,7 +172,7 @@ export class HalfSlash extends BaseEnemySkill {
             return Promise.resolve(false);
         }
 
-        this.resolveArenaRuntime(targetNode);
+        this.resolveMapRuntime(targetNode);
         this._reactionRemaining = this.readCurrentReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;
         this._isCasting = true;
@@ -431,55 +431,21 @@ export class HalfSlash extends BaseEnemySkill {
         animation.play();
     }
 
-    /** 解析并缓存当前场地与半场数据 */
-    private resolveArenaRuntime(targetNode: Node) {
-        const pointList = app.combatData.bossArenaWorldPointList;
-        if (!app.combatData.isBossArenaActive) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] Boss 战区域未启用，无法释放半场斩`);
-        }
-        if (pointList.length !== 4) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] Boss 战区域顶点数量非法: count=${pointList.length}`);
-        }
-
-        const point0 = pointList[0];
-        const point1 = pointList[1];
-        const point2 = pointList[2];
-        const point3 = pointList[3];
-        this._arenaCenterWorldPosition.set(
-            (point0.x + point1.x + point2.x + point3.x) * 0.25,
-            (point0.y + point1.y + point2.y + point3.y) * 0.25,
-            point0.z,
-        );
-
-        const negativeXMidX = (point0.x + point3.x) * 0.5;
-        const negativeXMidY = (point0.y + point3.y) * 0.5;
-        const positiveXMidX = (point1.x + point2.x) * 0.5;
-        const positiveXMidY = (point1.y + point2.y) * 0.5;
-        this._arenaAxisX.set(
-            positiveXMidX - negativeXMidX,
-            positiveXMidY - negativeXMidY,
-            0,
-        );
-        this._arenaWidth = this._arenaAxisX.length();
+    /** 解析并缓存整张地图与半场数据 */
+    private resolveMapRuntime(targetNode: Node) {
+        /** 地图寻路系统 */
+        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        this._arenaCenterWorldPosition.set(0, 0, 0);
+        this._arenaAxisX.set(1, 0, 0);
+        this._arenaAxisY.set(0, 1, 0);
+        this._arenaWidth = pathfindingSystems.getMapWidth();
         if (this._arenaWidth <= 0) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] Boss 战区域宽度非法: width=${this._arenaWidth}`);
+            throw new Error(`[${HalfSlash.SKILL_NAME}] 地图宽度非法: width=${this._arenaWidth}`);
         }
-        this._arenaAxisX.normalize();
-
-        const negativeYMidX = (point0.x + point1.x) * 0.5;
-        const negativeYMidY = (point0.y + point1.y) * 0.5;
-        const positiveYMidX = (point2.x + point3.x) * 0.5;
-        const positiveYMidY = (point2.y + point3.y) * 0.5;
-        this._arenaAxisY.set(
-            positiveYMidX - negativeYMidX,
-            positiveYMidY - negativeYMidY,
-            0,
-        );
-        this._arenaHeight = this._arenaAxisY.length();
+        this._arenaHeight = pathfindingSystems.getMapHeight();
         if (this._arenaHeight <= 0) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] Boss 战区域高度非法: height=${this._arenaHeight}`);
+            throw new Error(`[${HalfSlash.SKILL_NAME}] 地图高度非法: height=${this._arenaHeight}`);
         }
-        this._arenaAxisY.normalize();
 
         this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
         Vec3.subtract(this._targetOffsetWorldPosition, this._targetWorldPosition, this._arenaCenterWorldPosition);

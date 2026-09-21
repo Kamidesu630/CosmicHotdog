@@ -182,13 +182,10 @@ export class EnemySpawnData {
 
         /** 是否为 Boss 波次 */
         const bossWave = waveRow.bossWave === true;
-        /** 波次运行时起始时间，普通模式 Boss 波不依赖配置时间 */
-        let startTime = 0;
-        if (!bossWave || this._battleMode === BattleMode.ENDLESS) {
-            startTime = Number(waveRow.startTime);
-            if (!Number.isFinite(startTime) || startTime < 0) {
-                throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
-            }
+        /** 波次运行时起始时间 */
+        const startTime = Number(waveRow.startTime);
+        if (!Number.isFinite(startTime) || startTime < 0) {
+            throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
         }
 
         const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWave', waveKey, 'enemyId', true);
@@ -254,11 +251,8 @@ export class EnemySpawnData {
         warmupSummary.maxCountByEnemyId = maxCountByEnemyId;
     }
 
-    /** 波次排序：普通波按时间排列，Boss 波固定置于普通波之后 */
+    /** 波次按配置时间排列 */
     private sortWaveRuntime(left: SpawnWaveRuntime, right: SpawnWaveRuntime) {
-        if (left.bossWave !== right.bossWave) {
-            return left.bossWave ? 1 : -1;
-        }
         if (left.startTime !== right.startTime) {
             return left.startTime - right.startTime;
         }

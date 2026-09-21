@@ -3,7 +3,6 @@ import { HeroStats } from './heroStats';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { clampWorldPositionInsidePolygon } from '../../battle/common/bossArenaUtils';
 
 const { ccclass } = _decorator;
 
@@ -42,8 +41,6 @@ export class HeroMove extends BaseWindow {
     private _clampedWorldPosition: Vec3 = new Vec3();
     /** 地图边界裁剪后的本地坐标缓存 */
     private _clampedLocalPosition: Vec3 = new Vec3();
-    /** Boss 战区域裁剪后的世界坐标缓存 */
-    private _bossArenaClampedWorldPosition: Vec3 = new Vec3();
     /** 输入方向缓存，避免移动时重复创建 Vec3 */
     private _moveDirCache: Vec3 = new Vec3();
     /** 本帧位移缓存，避免移动时重复创建 Vec3 */
@@ -107,7 +104,7 @@ export class HeroMove extends BaseWindow {
             this._isMoving = false;
             return;
         }
-        if (app.combatData.isBossBattleTransitionPlaying) {
+        if (app.combatData.isBattleTransitionPlaying) {
             this._isMoving = false;
             return;
         }
@@ -256,23 +253,6 @@ export class HeroMove extends BaseWindow {
     private _applyHeroPosition(localPos: Vec3, pickupCheckDeltaTime?: number) {
         this.node.setPosition(localPos);
         this.node.getWorldPosition(this._heroWorldPosition);
-        if (app.combatData.isBossArenaActive) {
-            clampWorldPositionInsidePolygon(
-                this._heroWorldPosition,
-                app.combatData.bossArenaWorldPointList,
-                this._bossArenaClampedWorldPosition,
-            );
-            if (this._bossArenaClampedWorldPosition.x !== this._heroWorldPosition.x || this._bossArenaClampedWorldPosition.y !== this._heroWorldPosition.y) {
-                const parent = this.node.parent;
-                if (parent) {
-                    parent.inverseTransformPoint(localPos, this._bossArenaClampedWorldPosition);
-                    this.node.setPosition(localPos);
-                } else {
-                    this.node.setWorldPosition(this._bossArenaClampedWorldPosition);
-                }
-                this._heroWorldPosition.set(this._bossArenaClampedWorldPosition);
-            }
-        }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
         this.tryPickupNearbyAfterPositionUpdated(pickupCheckDeltaTime);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);

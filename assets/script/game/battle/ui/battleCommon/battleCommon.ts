@@ -652,26 +652,22 @@ export class BattleCommon extends BaseWindow {
         effectAnimation.play();
     }
 
-    /** 播放 Boss 战转场 */
-    public async playBossBattleTransition(bossNode: Node) {
-        await this._bossBattleTransition.playTransition(bossNode);
-        /** 转场结束后再显示 Boss 顶部血条 */
+    /** 开始 Boss 战表现 */
+    public async startBossBattle(bossNode: Node) {
         const bossRuntime = app.combatData.unitRegistrySystem.getUnitByNode(bossNode);
         if (bossRuntime === null) {
-            throw new Error('[BattleCommon] Boss 战转场结束后未找到 Boss 运行时，无法显示血条');
+            throw new Error('[BattleCommon] Boss 生成后未找到运行时，无法显示血条');
         }
         await this.showBossHp(bossRuntime.stats as UnitStats);
         app.audioMgr.playBossBattleAudio();
-        app.combatData.isBossArenaActive = true;
     }
 
     /** 播放普通怪靶场转场，并在黑幕内准备靶场内容 */
     public async playEnemyTargetRangeTransition(prepareTargetRange: () => Promise<void>) {
         await this._bossBattleTransition.playTargetRangeTransition(
-            app.combatData.bossSpawnWorldPosition,
+            Vec3.ZERO,
             prepareTargetRange,
         );
-        app.combatData.isBossArenaActive = true;
     }
 
     /** 显示靶场 DPS 节点 */

@@ -33,8 +33,6 @@ export class MapInitSystems extends BaseWindow {
     private _mapData:any = null;
     /** 地图初始化任务 */
     private _initMapTask: Promise<void> = null;
-    // boss出生地
-    private _bossSpawnPoint:Node = null;
     constructor(){
         super();
         this.views['worldRoot'] = null;
@@ -88,13 +86,6 @@ export class MapInitSystems extends BaseWindow {
         const mapNode = instantiate(mapPrefab);
         this.views['mapRoot'].addChild(mapNode);
         mapNode.setPosition(0, 0, 0);
-        this._bossSpawnPoint = mapNode.getChildByName('bossPoint');
-        if (this._bossSpawnPoint === null) {
-            throw new Error('[MapInitSystems] 地图缺少 Boss 出生点节点 bossPoint');
-        }
-        this.cacheBossSpawnWorldPosition();
-        this.cacheBossArenaWorldPointList();
-        app.combatData.isBossArenaActive = false;
         app.combatData.isTargetRangeActive = false;
 
         this.initSorting2DSystem();
@@ -130,50 +121,6 @@ export class MapInitSystems extends BaseWindow {
         } else {
             app.combatData.battlePauseSystem.resetToRunning();
         }
-    }
-
-    /** 缓存 Boss 出生点世界坐标 */
-    private cacheBossSpawnWorldPosition() {
-        /** Boss 出生点世界坐标 */
-        const bossSpawnWorldPosition = new Vec3();
-        this._bossSpawnPoint.getWorldPosition(bossSpawnWorldPosition);
-        app.combatData.bossSpawnWorldPosition = bossSpawnWorldPosition;
-    }
-
-    /** 缓存 Boss 战活动区域世界坐标列表 */
-    private cacheBossArenaWorldPointList() {
-        /** Boss 战区域多边形碰撞器，仅作为顶点配置容器 */
-        const bossArenaCollider = this._bossSpawnPoint.getComponent(PolygonCollider2D);
-        if (bossArenaCollider === null) {
-            throw new Error('[MapInitSystems] bossPoint 缺少 Boss 战区域 PolygonCollider2D');
-        }
-
-        /** Boss 战区域局部顶点列表 */
-        const bossArenaLocalPointList = bossArenaCollider.points;
-        if (bossArenaLocalPointList.length !== 4) {
-            throw new Error(`[MapInitSystems] bossPoint 的 Boss 战区域顶点数量非法，预期 4 个，实际 ${bossArenaLocalPointList.length} 个`);
-        }
-
-        /** 多边形碰撞器局部偏移 */
-        const bossArenaOffset = bossArenaCollider.offset;
-        /** Boss 战区域世界坐标顶点列表 */
-        const bossArenaWorldPointList: Vec3[] = new Array<Vec3>(bossArenaLocalPointList.length);
-        /** 顶点本地坐标复用缓存 */
-        const localPosition = new Vec3();
-        /** bossPoint 世界变换矩阵 */
-        const bossPointWorldMatrix = this._bossSpawnPoint.worldMatrix;
-        for (let i = 0; i < bossArenaLocalPointList.length; i++) {
-            /** 当前 Boss 战区域局部顶点 */
-            const localPoint = bossArenaLocalPointList[i];
-            /** 当前 Boss 战区域世界顶点 */
-            const worldPosition = new Vec3();
-            localPosition.set(localPoint.x + bossArenaOffset.x, localPoint.y + bossArenaOffset.y, 0);
-            Vec3.transformMat4(worldPosition, localPosition, bossPointWorldMatrix);
-            bossArenaWorldPointList[i] = worldPosition;
-        }
-
-        bossArenaCollider.enabled = false;
-        app.combatData.bossArenaWorldPointList = bossArenaWorldPointList;
     }
 
     /**对象池预热*/

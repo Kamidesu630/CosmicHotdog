@@ -1,12 +1,11 @@
-import { _decorator, Animation, Node, Vec3 } from 'cc';
+import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { HeroController } from '../../../entity/hero/heroController';
-import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 
 const { ccclass } = _decorator;
 
-/** Boss 战转场脚本 */
+/** 靶场转场脚本 */
 @ccclass('BossBattleTransition')
 export class BossBattleTransition extends BaseWindow {
     /** 黑幕动画组件 */
@@ -20,9 +19,6 @@ export class BossBattleTransition extends BaseWindow {
 
     /** Boss 战玩家圆周传送尝试次数 */
     private _bossTeleportTryCount: number = 16;
-
-    /** Boss 世界坐标缓存 */
-    private _bossWorldPosition: Vec3 = new Vec3();
 
     /** 玩家传送世界坐标缓存 */
     private _teleportWorldPosition: Vec3 = new Vec3();
@@ -39,34 +35,14 @@ export class BossBattleTransition extends BaseWindow {
         this.node.active = false;
     }
 
-    /** 播放 Boss 战黑幕转场 */
-    public async playTransition(bossNode: Node) {
-        if (this._isPlaying) {
-            throw new Error('[BossBattleTransition] Boss 战转场重复触发');
-        }
-
-        this._isPlaying = true;
-        app.combatData.isBossBattleTransitionPlaying = true;
-        this.node.active = true;
-        try {
-            await this.playAnimationOnce('blackInAnim');
-            this.teleportHeroAroundBoss(bossNode);
-            await this.playAnimationOnce('blackOutAnim');
-        } finally {
-            this.node.active = false;
-            app.combatData.isBossBattleTransitionPlaying = false;
-            this._isPlaying = false;
-        }
-    }
-
     /** 播放靶场黑幕转场，并在黑幕内执行靶场准备 */
     public async playTargetRangeTransition(targetWorldPosition: Vec3, prepareTargetRange: () => Promise<void>) {
         if (this._isPlaying) {
-            throw new Error('[BossBattleTransition] Boss 战转场重复触发');
+            throw new Error('[BossBattleTransition] 靶场转场重复触发');
         }
 
         this._isPlaying = true;
-        app.combatData.isBossBattleTransitionPlaying = true;
+        app.combatData.isBattleTransitionPlaying = true;
         this.node.active = true;
         try {
             await this.playAnimationOnce('blackInAnim');
@@ -75,7 +51,7 @@ export class BossBattleTransition extends BaseWindow {
             await this.playAnimationOnce('blackOutAnim');
         } finally {
             this.node.active = false;
-            app.combatData.isBossBattleTransitionPlaying = false;
+            app.combatData.isBattleTransitionPlaying = false;
             this._isPlaying = false;
         }
     }
@@ -92,12 +68,6 @@ export class BossBattleTransition extends BaseWindow {
             this._animation.on(Animation.EventType.FINISHED, onFinished, this);
             this._animation.play(animationName);
         });
-    }
-
-    /** Boss 出生后将玩家传送到周围圆周 */
-    private teleportHeroAroundBoss(bossNode: Node) {
-        bossNode.getWorldPosition(this._bossWorldPosition);
-        this.teleportHeroAroundWorldPosition(this._bossWorldPosition);
     }
 
     /** 将玩家传送到指定靶点周围的合法位置 */
@@ -127,17 +97,9 @@ export class BossBattleTransition extends BaseWindow {
                 targetWorldPosition.y + Math.sin(currentAngle) * this._bossTeleportRadius,
                 targetWorldPosition.z,
             );
-            if (!isWorldPositionInsidePolygon(this._teleportWorldPosition, app.combatData.bossArenaWorldPointList)) {
-                continue;
-            }
             pathfindingSystems.clampWorldPosInsideMapBounds(
                 this._teleportWorldPosition,
                 heroRadius,
-                this._clampedTeleportWorldPosition,
-            );
-            clampWorldPositionInsidePolygon(
-                this._clampedTeleportWorldPosition,
-                app.combatData.bossArenaWorldPointList,
                 this._clampedTeleportWorldPosition,
             );
             if (!pathfindingSystems.isWalkableWorldWithRadius(this._clampedTeleportWorldPosition, heroRadius)) {
@@ -148,6 +110,6 @@ export class BossBattleTransition extends BaseWindow {
             return;
         }
 
-        throw new Error('[BossBattleTransition] Boss 战玩家传送失败：Boss 周围 150 半径圆周上不存在合法落点');
+        throw new Error('[BossBattleTransition] 靶场玩家传送失败：目标周围 150 半径圆周上不存在合法落点');
     }
 }

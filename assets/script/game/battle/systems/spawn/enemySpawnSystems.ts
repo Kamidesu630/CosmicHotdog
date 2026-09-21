@@ -7,7 +7,6 @@ import { BattleUnitType } from '../unitRegistrySystem';
 import type { UnitInitData } from '../../../entity/unit/unitController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
-import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../common/bossArenaUtils';
 import { BattleMode } from '../../../../model/combatData';
 const { ccclass } = _decorator;
 
@@ -404,21 +403,15 @@ export class EnemySpawnSystems extends BaseWindow {
         }
         while (this.nextWaveIndex < this.currentStageRuntime.waveList.length) {
             const waveRuntime = this.currentStageRuntime.waveList[this.nextWaveIndex];
-            if (waveRuntime.bossWave) {
-                if (!this.hasClearedAllPreviousWaveEnemies()) {
+            if (waveRuntime.startTime > this.elapsedBattleTime) {
+                return;
+            }
+            if (waveRuntime.clearPrevEnemy) {
+                this.nextClearPrevWaveIndex = this.nextWaveIndex;
+                if (!this.hasClearedPreviousEnemyForWave()) {
                     return;
                 }
-            } else {
-                if (waveRuntime.startTime > this.elapsedBattleTime) {
-                    return;
-                }
-                if (waveRuntime.clearPrevEnemy) {
-                    this.nextClearPrevWaveIndex = this.nextWaveIndex;
-                    if (!this.hasClearedPreviousEnemyForWave()) {
-                        return;
-                    }
-                    this.nextClearPrevWaveIndex = -1;
-                }
+                this.nextClearPrevWaveIndex = -1;
             }
 
             const activeWaveState = this.buildActiveWaveState(waveRuntime);
@@ -434,17 +427,9 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
-    /** 判断 Boss 波次前的所有波次与敌人是否已清空 */
-    private hasClearedAllPreviousWaveEnemies() {
-        if (this.activeWaveStateList.length > 0) {
-            return false;
-        }
-        return this.getVictoryTrackedEnemyCount() <= 0;
-    }
-
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: SpawnWaveRuntime) {
-        const spawnStartTime = waveRuntime.bossWave ? this.elapsedBattleTime : waveRuntime.startTime;
+        const spawnStartTime = waveRuntime.startTime;
         const enemyStateList: ActiveSpawnEnemyState[] = [];
         for (let i = 0; i < waveRuntime.enemySpawnList.length; i++) {
             const enemySpawnRuntime = waveRuntime.enemySpawnList[i];
@@ -506,7 +491,7 @@ export class EnemySpawnSystems extends BaseWindow {
             if (this.hasReachedEnemyMaxCount()) {
                 return false;
             }
-            const spawnPosition = this.findSpawnWorldPosition(activeWaveState.waveRuntime);
+            const spawnPosition = this.findSpawnWorldPosition();
             if (spawnPosition === null) {
                 return false;
             }
@@ -609,7 +594,6 @@ export class EnemySpawnSystems extends BaseWindow {
         app.combatData.dropRegistrySystem.stopPickupAllDrops();
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
             this._isBossDeathSettlementReady = false;
-            app.combatData.isBossArenaActive = false;
             app.combatData.isBossWaveReached = false;
             this.alignEndlessTimeToNextWave();
             app.combatData.battleSkillSystem.resumeHeroAutoCastAfterBoss().catch((error) => {
@@ -683,16 +667,7 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 查找可生成的世界坐标 */
-    private findSpawnWorldPosition(waveRuntime: SpawnWaveRuntime) {
-        return this.findSpawnWorldPositionByBossState(waveRuntime.bossWave);
-    }
-
-    /** 按是否为 Boss 查找怪物出生位置 */
-    private findSpawnWorldPositionByBossState(isBoss: boolean) {
-        if (isBoss) {
-            return app.combatData.bossSpawnWorldPosition.clone();
-        }
-
+    private findSpawnWorldPosition() {
         return this.findOuterCircleWalkableWorldPosition();
     }
 
@@ -843,7 +818,7 @@ export class EnemySpawnSystems extends BaseWindow {
         app.combatData.isBossWaveReached = true;
         app.combatData.currentBattleWave = waveRuntime.wave;
         app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
-        await app.combatData.commonBattleHUD.playBossBattleTransition(enemyNode);
+        await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
         // this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');
     }
 
@@ -869,7 +844,6 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._isBossDeathSettlementReady) {
             return;
         }
-        app.combatData.isBossArenaActive = false;
     }
 
     /** GM 强制进入 Boss 战 */
@@ -902,7 +876,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 /** 当前 Boss 波次怪物配置 */
                 const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
                 for (let j = 0; j < enemySpawnRuntime.count; j++) {
-                    const spawnPosition = this.findSpawnWorldPosition(bossWaveRuntime);
+                    const spawnPosition = this.findSpawnWorldPosition();
                     if (spawnPosition === null) {
                         continue;
                     }
@@ -937,15 +911,14 @@ export class EnemySpawnSystems extends BaseWindow {
         this._blockingBossNode = null;
         this._isEnemyTargetRangeActive = false;
         app.combatData.isTargetRangeActive = true;
-        app.combatData.isBossArenaActive = false;
         app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
 
-        /** 靶场 Boss 出生点 */
-        const bossSpawnWorldPosition = app.combatData.bossSpawnWorldPosition.clone();
+        /** 靶场 Boss 世界坐标 */
+        const targetRangeBossWorldPosition = new Vec3();
         /** 靶场 Boss 节点 */
         const bossNode = await this.spawnEnemyByInitData(
             GM_DEFAULT_BOSS_ID,
-            bossSpawnWorldPosition,
+            targetRangeBossWorldPosition,
             1,
             {
                 brainTypeOverride: 'neutral',
@@ -955,7 +928,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 useHeroFallback: false,
             },
         );
-        await app.combatData.commonBattleHUD.playBossBattleTransition(bossNode);
+        await app.combatData.commonBattleHUD.startBossBattle(bossNode);
         await app.combatData.commonBattleHUD.startTargetRangeDpsTracking();
         return true;
     }
@@ -983,7 +956,6 @@ export class EnemySpawnSystems extends BaseWindow {
         this._blockingBossNode = null;
         this._isEnemyTargetRangeActive = true;
         app.combatData.isTargetRangeActive = true;
-        app.combatData.isBossArenaActive = false;
         app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
         app.combatData.enemyAiScheduler.setAiPaused(true);
         await app.combatData.commonBattleHUD.playEnemyTargetRangeTransition(async () => {
@@ -1081,7 +1053,8 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 查找靶场普通怪出生位置 */
     private findTargetRangeSpawnWorldPosition() {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        const targetWorldPosition = app.combatData.bossSpawnWorldPosition;
+        /** 靶场中心世界坐标 */
+        const targetWorldPosition = Vec3.ZERO;
         for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
             const angle = Math.random() * Math.PI * 2;
             const radius = GM_TARGET_RANGE_SPAWN_MIN_RADIUS + Math.random() * (GM_TARGET_RANGE_SPAWN_MAX_RADIUS - GM_TARGET_RANGE_SPAWN_MIN_RADIUS);
@@ -1090,17 +1063,9 @@ export class EnemySpawnSystems extends BaseWindow {
                 targetWorldPosition.y + Math.sin(angle) * radius,
                 targetWorldPosition.z,
             );
-            if (!isWorldPositionInsidePolygon(this.spawnWorldPosition, app.combatData.bossArenaWorldPointList)) {
-                continue;
-            }
             pathfindingSystems.clampWorldPosInsideMapBounds(
                 this.spawnWorldPosition,
                 ENEMY_OBSTACLE_COLLISION_RADIUS,
-                this._targetRangeClampedWorldPosition,
-            );
-            clampWorldPositionInsidePolygon(
-                this._targetRangeClampedWorldPosition,
-                app.combatData.bossArenaWorldPointList,
                 this._targetRangeClampedWorldPosition,
             );
             if (!pathfindingSystems.isWalkableWorldWithRadius(this._targetRangeClampedWorldPosition, ENEMY_OBSTACLE_COLLISION_RADIUS)) {

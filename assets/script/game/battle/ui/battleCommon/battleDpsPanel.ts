@@ -183,7 +183,7 @@ export class BattleDpsPanel extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (app.combatData.isBossBattleTransitionPlaying) {
+        if (app.combatData.isBattleTransitionPlaying) {
             return;
         }
         if (dt <= 0) {

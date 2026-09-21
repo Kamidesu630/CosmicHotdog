@@ -160,13 +160,10 @@ export class MapDropData {
             throw new Error(`[MapDropData] 波次编号非法: wave=${rowKey}`);
         }
 
-        /** 波次运行时起始时间，Boss 波不依赖配置时间 */
-        let startTime = 0;
-        if (row.bossWave !== true) {
-            startTime = Number(row.startTime);
-            if (!Number.isFinite(startTime) || startTime < 0) {
-                throw new Error(`[MapDropData] 波次开始时间非法: row=${rowKey}, startTime=${row.startTime}`);
-            }
+        /** 波次运行时起始时间 */
+        const startTime = Number(row.startTime);
+        if (!Number.isFinite(startTime) || startTime < 0) {
+            throw new Error(`[MapDropData] 波次开始时间非法: row=${rowKey}, startTime=${row.startTime}`);
         }
 
         /** 当前波次事件数组解析结果 */

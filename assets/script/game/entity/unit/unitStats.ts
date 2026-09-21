@@ -11,6 +11,9 @@ import type { UnitController } from './unitController';
 
 const { ccclass } = _decorator;
 
+/** Boss 死亡掉落散布半径 */
+const BOSS_DROP_SCATTER_RADIUS = 250;
+
 /**
  * UnitStats - 通用单位数值/配置
  *
@@ -472,64 +475,16 @@ export class UnitStats extends BattleAttributeStats {
         );
     }
 
-    /** 在整个 Boss 限制区域内按面积均匀生成散落目标点 */
+    /** 在 Boss 死亡位置周围按面积均匀生成散落目标点 */
     private buildBossScatterWorldPosition(originWorldPosition: Vec3) {
-        /** Boss 限制区域世界坐标顶点列表 */
-        const arenaPointList = app.combatData.bossArenaWorldPointList;
-        if (arenaPointList.length < 3) {
-            throw new Error(`[UnitStats] Boss 掉落散布区域顶点数量不足: count=${arenaPointList.length}`);
-        }
-        /** 以首个顶点为公共点拆分后的三角形总面积 */
-        let totalTriangleArea = 0;
-        for (let i = 1; i < arenaPointList.length - 1; i++) {
-            totalTriangleArea += this.calculateTriangleArea(arenaPointList[0], arenaPointList[i], arenaPointList[i + 1]);
-        }
-        if (totalTriangleArea <= 0.000001) {
-            throw new Error(`[UnitStats] Boss 掉落散布区域面积非法: area=${totalTriangleArea}`);
-        }
-        /** 按面积选取三角形的随机值 */
-        let randomAreaValue = Math.random() * totalTriangleArea;
-        for (let i = 1; i < arenaPointList.length - 1; i++) {
-            /** 当前候选三角形面积 */
-            const triangleArea = this.calculateTriangleArea(arenaPointList[0], arenaPointList[i], arenaPointList[i + 1]);
-            if (randomAreaValue > triangleArea) {
-                randomAreaValue -= triangleArea;
-                continue;
-            }
-            return this.buildRandomPointInsideTriangle(
-                arenaPointList[0],
-                arenaPointList[i],
-                arenaPointList[i + 1],
-                originWorldPosition.z,
-            );
-        }
-        throw new Error('[UnitStats] Boss 掉落散布三角形选取失败');
-    }
-
-    /** 计算三角形面积 */
-    private calculateTriangleArea(pointA: Vec3, pointB: Vec3, pointC: Vec3) {
-        return Math.abs(
-            (pointB.x - pointA.x) * (pointC.y - pointA.y)
-            - (pointB.y - pointA.y) * (pointC.x - pointA.x),
-        ) * 0.5;
-    }
-
-    /** 在三角形内部按面积均匀生成随机点 */
-    private buildRandomPointInsideTriangle(pointA: Vec3, pointB: Vec3, pointC: Vec3, worldPositionZ: number) {
-        /** 用于构建均匀重心坐标的随机平方根 */
-        const randomRoot = Math.sqrt(Math.random());
-        /** 第二个重心坐标随机值 */
-        const randomRatio = Math.random();
-        /** 顶点 A 的重心权重 */
-        const weightA = 1 - randomRoot;
-        /** 顶点 B 的重心权重 */
-        const weightB = randomRoot * (1 - randomRatio);
-        /** 顶点 C 的重心权重 */
-        const weightC = randomRoot * randomRatio;
+        /** 当前散落角度 */
+        const angle = Math.random() * Math.PI * 2;
+        /** 面积均匀分布的散落半径 */
+        const radius = Math.sqrt(Math.random()) * BOSS_DROP_SCATTER_RADIUS;
         return new Vec3(
-            pointA.x * weightA + pointB.x * weightB + pointC.x * weightC,
-            pointA.y * weightA + pointB.y * weightB + pointC.y * weightC,
-            worldPositionZ,
+            originWorldPosition.x + Math.cos(angle) * radius,
+            originWorldPosition.y + Math.sin(angle) * radius,
+            originWorldPosition.z,
         );
     }
 

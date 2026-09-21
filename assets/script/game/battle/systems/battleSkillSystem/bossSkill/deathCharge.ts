@@ -1,7 +1,6 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../../common/bossArenaUtils';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
@@ -378,19 +377,11 @@ export class DeathCharge extends BaseEnemySkill {
         return true;
     }
 
-    /** 将冲锋候选坐标限制在地图与当前 Boss 战区域内 */
+    /** 将冲锋候选坐标限制在地图范围内 */
     private clampChargeCandidateInsideMoveBounds(candidateWorldPosition: Vec3, radius: number) {
         const pathfindingSystems = app.combatData.mapPathfindingSystems;
         pathfindingSystems.clampWorldPosInsideMapBounds(candidateWorldPosition, radius, this._clampedWorldPosition);
         candidateWorldPosition.set(this._clampedWorldPosition);
-        if (!app.combatData.isBossArenaActive) {
-            return;
-        }
-        clampWorldPositionInsidePolygon(
-            candidateWorldPosition,
-            app.combatData.bossArenaWorldPointList,
-            candidateWorldPosition,
-        );
     }
 
     /** 扫描本帧沿途命中目标 */
@@ -566,22 +557,13 @@ export class DeathCharge extends BaseEnemySkill {
             this._stuckRecoveryWorldPosition,
             this._stuckRecoverySearchRadius,
             0,
-            (worldPosition: Vec3) => this.isRecoveryPositionInsideBossArena(worldPosition),
         );
         if (!hasRecoveryPosition) {
-            console.warn(`[${DeathCharge.SKILL_NAME}] 冲锋脱困失败：Boss 战场内附近不存在合法位置`);
+            console.warn(`[${DeathCharge.SKILL_NAME}] 冲锋脱困失败：附近不存在合法位置`);
             return;
         }
 
         unitRuntime.move.teleportToWorldPosition(this._stuckRecoveryWorldPosition);
-    }
-
-    /** 判断脱困位置是否满足当前 Boss 战场范围 */
-    private isRecoveryPositionInsideBossArena(worldPosition: Vec3) {
-        if (!app.combatData.isBossArenaActive) {
-            return true;
-        }
-        return isWorldPositionInsidePolygon(worldPosition, app.combatData.bossArenaWorldPointList);
     }
 
     /** 读取当前反应时长 */

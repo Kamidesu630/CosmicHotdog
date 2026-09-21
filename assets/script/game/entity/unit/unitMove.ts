@@ -4,7 +4,6 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import type { WorldPathResult } from '../../battle/systems/pathfindingSystems/pathfindingTypes';
 import { UnitStats } from './unitStats';
-import { clampWorldPositionInsidePolygon, isWorldPositionInsidePolygon } from '../../battle/common/bossArenaUtils';
 
 const { ccclass } = _decorator;
 
@@ -113,8 +112,6 @@ export class UnitMove extends BaseWindow {
     private _clampedWorldPosition: Vec3 = new Vec3();
     /** 地图边界裁剪后的本地坐标缓存 */
     private _clampedLocalPosition: Vec3 = new Vec3();
-    /** Boss 战区域裁剪后的世界坐标缓存 */
-    private _bossArenaClampedWorldPosition: Vec3 = new Vec3();
 
     /** 最近一次请求的目标世界坐标缓存 */
     private _requestedTargetWorldPosition: Vec3 = new Vec3();
@@ -288,13 +285,6 @@ export class UnitMove extends BaseWindow {
         this._pathfindingRequestVersion += 1;
 
         this._requestedTargetWorldPosition.set(targetWorldPosition);
-        if (this.shouldRestrictInsideBossArena()) {
-            clampWorldPositionInsidePolygon(
-                this._requestedTargetWorldPosition,
-                app.combatData.bossArenaWorldPointList,
-                this._requestedTargetWorldPosition,
-            );
-        }
         if (onArrive !== undefined) {
             this._onArriveCallback = onArrive;
         }
@@ -514,23 +504,6 @@ export class UnitMove extends BaseWindow {
     private _applyUnitPosition(localPos: Vec3) {
         this.node.setPosition(localPos);
         this.node.getWorldPosition(this._worldPosition);
-        if (this.shouldRestrictInsideBossArena()) {
-            clampWorldPositionInsidePolygon(
-                this._worldPosition,
-                app.combatData.bossArenaWorldPointList,
-                this._bossArenaClampedWorldPosition,
-            );
-            if (this._bossArenaClampedWorldPosition.x !== this._worldPosition.x || this._bossArenaClampedWorldPosition.y !== this._worldPosition.y) {
-                const parent = this.node.parent;
-                if (parent) {
-                    parent.inverseTransformPoint(localPos, this._bossArenaClampedWorldPosition);
-                    this.node.setPosition(localPos);
-                } else {
-                    this.node.setWorldPosition(this._bossArenaClampedWorldPosition);
-                }
-                this._worldPosition.set(this._bossArenaClampedWorldPosition);
-            }
-        }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._worldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
@@ -574,16 +547,12 @@ export class UnitMove extends BaseWindow {
         }
 
         const minSearchRadius = isCurrentPositionWalkable ? 1 : 0;
-        const recoveryFilter = this.shouldRestrictInsideBossArena()
-            ? (worldPosition: Vec3) => isWorldPositionInsidePolygon(worldPosition, app.combatData.bossArenaWorldPointList)
-            : undefined;
         const hasRecoveryPosition = pathfindingSystems.findNearestWalkableWorldPositionWithRadius(
             this._worldPosition,
             OBSTACLE_COLLISION_RADIUS,
             this._stuckRecoveryWorldPosition,
             this._stuckRecoverySearchRadius,
             minSearchRadius,
-            recoveryFilter,
         );
         this._stuckElapsed = 0;
         if (!hasRecoveryPosition) {
@@ -710,11 +679,4 @@ export class UnitMove extends BaseWindow {
         return this._cachedAvoidanceDirection;
     }
 
-    /** 当前单位是否需要受 Boss 战区域限制 */
-    private shouldRestrictInsideBossArena() {
-        if (!app.combatData.isBossArenaActive) {
-            return false;
-        }
-        return this.unitStats.unitController.unitType === 'boss';
-    }
 }

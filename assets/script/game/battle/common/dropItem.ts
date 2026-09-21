@@ -3,7 +3,6 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { clampWorldPositionInsidePolygon } from './bossArenaUtils';
 const { ccclass } = _decorator;
 
 /** 生命回复掉落物地面循环动画名称 */
@@ -112,9 +111,6 @@ export class DropItem extends BaseWindow {
 
     /** 过冲本地坐标缓存 */
     private _overshootLocalPosition: Vec3 = new Vec3();
-
-    /** Boss 散落路径点世界坐标缓存 */
-    private _bossScatterPathWorldPosition: Vec3 = new Vec3();
 
     /** 随机缩放缓存 */
     private _randomScale: Vec3 = new Vec3();
@@ -311,10 +307,6 @@ export class DropItem extends BaseWindow {
             this._targetLocalPosition.y + 6 + Math.random() * 6,
             this._targetLocalPosition.z,
         );
-        if (this._isBossDrop) {
-            this.clampBossScatterLocalPosition(this._apexLocalPosition);
-            this.clampBossScatterLocalPosition(this._overshootLocalPosition);
-        }
         this._randomScale.set(randomScaleValue, randomScaleValue, 1);
 
         tween(this.node)
@@ -336,19 +328,6 @@ export class DropItem extends BaseWindow {
                 this.registerDropAtTargetPosition();
             })
             .start();
-    }
-
-    /** 将 Boss 掉落散布路径点限制在活动区域内 */
-    private clampBossScatterLocalPosition(localPosition: Vec3) {
-        /** 掉落物所在世界根节点 */
-        const parentNode = this.node.parent;
-        Vec3.transformMat4(this._bossScatterPathWorldPosition, localPosition, parentNode.worldMatrix);
-        clampWorldPositionInsidePolygon(
-            this._bossScatterPathWorldPosition,
-            app.combatData.bossArenaWorldPointList,
-            this._bossScatterPathWorldPosition,
-        );
-        parentNode.inverseTransformPoint(localPosition, this._bossScatterPathWorldPosition);
     }
 
     /** 在落点注册掉落物 */

@@ -34,7 +34,7 @@ export class BattleTimeSystem {
     public update() {
         const currentTimeMs = Date.now();
         this._deltaSeconds = 0;
-        if (!app.commonModel.gameStatus || app.combatData.isBossBattleTransitionPlaying) {
+        if (!app.commonModel.gameStatus || app.combatData.isBattleTransitionPlaying) {
             this._lastTimeMs = currentTimeMs;
             this._isRunning = false;
             return;

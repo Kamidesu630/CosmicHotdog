@@ -62,7 +62,7 @@ const BOSS_TIMELINE_HERO_DEATH_ROLLBACK_SECONDS = 30;
 const DEATH_CHARGE_SKILL_TYPE = 'deathCharge';
 
 /** Boss 回场淡出淡入时长 */
-const BOSS_ARENA_CENTER_TELEPORT_FADE_DURATION = 0.33;
+const BOSS_MAP_CENTER_TELEPORT_FADE_DURATION = 0.33;
 
 /**
  * BossBrain - Boss 单位决策脚本
@@ -106,8 +106,8 @@ export class BossBrain extends EnemySkillBrainBase {
     /** 当前绑定的 Boss AI 分帧调度器 */
     private _registeredBattleFrameScheduler: BattleFrameScheduler = null;
 
-    /** Boss 战场地中心世界坐标缓存 */
-    private _bossArenaCenterWorldPosition: Vec3 = new Vec3();
+    /** 地图中心世界坐标缓存 */
+    private _mapCenterWorldPosition: Vec3 = new Vec3();
 
     /** Boss 回场传送透明度组件 */
     private _arenaCenterTeleportOpacity: UIOpacity = null;
@@ -168,7 +168,7 @@ export class BossBrain extends EnemySkillBrainBase {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (app.combatData.isBossBattleTransitionPlaying) {
+        if (app.combatData.isBattleTransitionPlaying) {
             return;
         }
         this._timelineElapsedTime += deltaTime;
@@ -344,7 +344,7 @@ export class BossBrain extends EnemySkillBrainBase {
 
     /** 淡出、传送至场地中心并淡入后起手非冲刺技能 */
     private teleportToArenaCenterBeforeCast(timelineStepList: BossTimelineStepRuntime[]) {
-        this.resolveBossArenaCenterWorldPosition();
+        this.resolveMapCenterWorldPosition();
         this._pendingCenterCastTimelineStepList.length = 0;
         for (let i = 0; i < timelineStepList.length; i++) {
             this._pendingCenterCastTimelineStepList.push(timelineStepList[i]);
@@ -354,11 +354,11 @@ export class BossBrain extends EnemySkillBrainBase {
         Tween.stopAllByTarget(this._arenaCenterTeleportOpacity);
         this._arenaCenterTeleportOpacity.opacity = 255;
         tween(this._arenaCenterTeleportOpacity)
-            .to(BOSS_ARENA_CENTER_TELEPORT_FADE_DURATION, { opacity: 0 })
+            .to(BOSS_MAP_CENTER_TELEPORT_FADE_DURATION, { opacity: 0 })
             .call(() => {
                 this.teleportBossToArenaCenter();
             })
-            .to(BOSS_ARENA_CENTER_TELEPORT_FADE_DURATION, { opacity: 255 })
+            .to(BOSS_MAP_CENTER_TELEPORT_FADE_DURATION, { opacity: 255 })
             .call(() => {
                 this.startPendingCenterCastSkill();
             })
@@ -387,8 +387,8 @@ export class BossBrain extends EnemySkillBrainBase {
             return;
         }
 
-        this.node.setWorldPosition(this._bossArenaCenterWorldPosition);
-        app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._bossArenaCenterWorldPosition);
+        this.node.setWorldPosition(this._mapCenterWorldPosition);
+        app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._mapCenterWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty();
     }
 
@@ -469,26 +469,9 @@ export class BossBrain extends EnemySkillBrainBase {
         return skillRuntime.skillType === DEATH_CHARGE_SKILL_TYPE;
     }
 
-    /** 计算 Boss 战场地中心世界坐标 */
-    private resolveBossArenaCenterWorldPosition() {
-        if (!app.combatData.isBossArenaActive) {
-            throw new Error('[BossBrain] Boss 战区域未启用，无法回到场地中心起手技能');
-        }
-
-        const pointList = app.combatData.bossArenaWorldPointList;
-        if (pointList.length !== 4) {
-            throw new Error(`[BossBrain] Boss 战区域顶点数量非法: count=${pointList.length}`);
-        }
-
-        const point0 = pointList[0];
-        const point1 = pointList[1];
-        const point2 = pointList[2];
-        const point3 = pointList[3];
-        this._bossArenaCenterWorldPosition.set(
-            (point0.x + point1.x + point2.x + point3.x) * 0.25,
-            (point0.y + point1.y + point2.y + point3.y) * 0.25,
-            point0.z,
-        );
+    /** 计算地图中心世界坐标 */
+    private resolveMapCenterWorldPosition() {
+        this._mapCenterWorldPosition.set(0, 0, this.node.worldPosition.z);
     }
 
     /** 动态挂载并缓存 Boss 回场传送透明度组件 */

@@ -388,6 +388,16 @@ export class PathfindingSystems extends BaseWindow {
         return this._blockMap.isWalkableWorldWithRadius(worldPos, radius);
     }
 
+    /** 获取地图宽度 */
+    public getMapWidth() {
+        return this._grid.mapWidth;
+    }
+
+    /** 获取地图高度 */
+    public getMapHeight() {
+        return this._grid.mapHeight;
+    }
+
     /**
      * 判断两点之间是否可以直线通过
      * @param startWorldPos 起点世界坐标

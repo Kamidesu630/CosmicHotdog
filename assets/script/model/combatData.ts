@@ -600,48 +600,15 @@ export class CombatData{
         return this._resetGameOverWarningRequested;
     }
 
-    /** Boss 出生点世界坐标 */
-    private _bossSpawnWorldPosition: Vec3 = new Vec3();
-    /** 设置 Boss 出生点世界坐标 */
-    public set bossSpawnWorldPosition(val: Vec3) {
-        this._bossSpawnWorldPosition.set(val);
+    /** 是否正在播放战斗转场 */
+    private _isBattleTransitionPlaying: boolean = false;
+    /** 设置战斗转场状态 */
+    public set isBattleTransitionPlaying(val: boolean) {
+        this._isBattleTransitionPlaying = val;
     }
-    /** 获取 Boss 出生点世界坐标 */
-    public get bossSpawnWorldPosition(): Vec3 {
-        return this._bossSpawnWorldPosition;
-    }
-
-    /** 是否正在播放 Boss 战转场 */
-    private _isBossBattleTransitionPlaying: boolean = false;
-    /** 设置 Boss 战转场状态 */
-    public set isBossBattleTransitionPlaying(val: boolean) {
-        this._isBossBattleTransitionPlaying = val;
-    }
-    /** 获取 Boss 战转场状态 */
-    public get isBossBattleTransitionPlaying(): boolean {
-        return this._isBossBattleTransitionPlaying;
-    }
-
-    /** Boss 战活动区域世界坐标顶点列表 */
-    private _bossArenaWorldPointList: Vec3[] = [];
-    /** 设置 Boss 战活动区域世界坐标顶点列表 */
-    public set bossArenaWorldPointList(val: Vec3[]) {
-        this._bossArenaWorldPointList = val;
-    }
-    /** 获取 Boss 战活动区域世界坐标顶点列表 */
-    public get bossArenaWorldPointList(): Vec3[] {
-        return this._bossArenaWorldPointList;
-    }
-
-    /** 是否启用 Boss 战活动区域限制 */
-    private _isBossArenaActive: boolean = false;
-    /** 设置 Boss 战活动区域限制状态 */
-    public set isBossArenaActive(val: boolean) {
-        this._isBossArenaActive = val;
-    }
-    /** 获取 Boss 战活动区域限制状态 */
-    public get isBossArenaActive(): boolean {
-        return this._isBossArenaActive;
+    /** 获取战斗转场状态 */
+    public get isBattleTransitionPlaying(): boolean {
+        return this._isBattleTransitionPlaying;
     }
 
     /** 是否处于 GM 靶场模式 */
@@ -712,10 +679,7 @@ export class CombatData{
         this._isBossWaveReached = false;
         this._gameOverReason = GameOverReason.NONE;
         this._resetGameOverWarningRequested = false;
-        this._bossSpawnWorldPosition.set(0, 0, 0);
-        this._isBossBattleTransitionPlaying = false;
-        this._bossArenaWorldPointList = [];
-        this._isBossArenaActive = false;
+        this._isBattleTransitionPlaying = false;
         this._isTargetRangeActive = false;
         this._heroDeathWorldPosition.set(0, 0, 0);
         this._heroLastMoveDirection.set(1, 0, 0);

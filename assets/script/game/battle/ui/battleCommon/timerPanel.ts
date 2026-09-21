@@ -103,7 +103,7 @@ export class TimerPanel {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (app.combatData.isBossBattleTransitionPlaying) {
+        if (app.combatData.isBattleTransitionPlaying) {
             return;
         }
 
