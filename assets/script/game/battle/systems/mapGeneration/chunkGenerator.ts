@@ -1,6 +1,7 @@
 import { BoxCollider2D, instantiate, Node, UITransform, Vec2, Vec3 } from 'cc';
 import { ChunkGenerationProfile, SpawnItemConfig, SpawnRule } from './chunkGenerationProfile';
 import { deriveSeed, SeededRandom } from './seededRandom';
+import { isSpawnCircleIntersectReservedArea, ReservedArea } from './reservedArea';
 
 /** Chunk 障碍注册接口 */
 export interface ChunkObstacleRegistry {
@@ -22,6 +23,16 @@ export interface ChunkGeneratorConfig {
     connectivityClearance: number;
     /** 障碍注册器 */
     obstacleRegistry: ChunkObstacleRegistry;
+    /** 地块世界中心横坐标 */
+    originX: number;
+    /** 地块世界中心纵坐标 */
+    originY: number;
+    /** 地块本地保留区域列表 */
+    reservedAreaList: readonly ReservedArea[];
+    /** 连通性目标点列表 */
+    connectivityTargetList: readonly Vec2[];
+    /** 障碍来源编号前缀 */
+    sourceKey: string;
 }
 
 /** 已生成障碍占用记录 */
@@ -60,6 +71,10 @@ export class ChunkGenerator {
     private readonly _spawnedObstacleList: SpawnedObstacle[] = [];
     /** 单个目标最大尝试次数 */
     private readonly _maxSpawnAttemptCount: number = 30;
+    /** 连通性访问标记复用缓存 */
+    private _connectivityVisited: Uint8Array = null;
+    /** 连通性队列复用缓存 */
+    private _connectivityQueue: Int32Array = null;
 
     constructor(mapNode: Node, entityRoot: Node, config: ChunkGeneratorConfig) {
         this._mapNode = mapNode;
@@ -168,7 +183,7 @@ export class ChunkGenerator {
         }
         this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
         if (item.obstacle) {
-            this._spawnedObstacleList.push({ x: node.worldPosition.x, y: node.worldPosition.y, spawnRadius });
+            this._spawnedObstacleList.push({ x: node.position.x - this._config.originX, y: node.position.y - this._config.originY, spawnRadius });
         }
         this._generatedNodeList.push(node);
     }
@@ -185,17 +200,36 @@ export class ChunkGenerator {
         for (let attempt = 0; attempt < this._maxSpawnAttemptCount; attempt++) {
             /** 当前候选位置 */
             const candidate = useCluster ? this.getClusterCandidate(random, clusterList) : new Vec2(random.range(-rangeX, rangeX), random.range(-rangeY, rangeY));
-            node.setPosition(candidate.x, candidate.y, 0);
+            /** 当前节点是否直接挂在实体根节点 */
+            const useWorldOffset = node.parent === this._entityRoot;
+            node.setPosition(
+                useWorldOffset ? candidate.x + this._config.originX : candidate.x,
+                useWorldOffset ? candidate.y + this._config.originY : candidate.y,
+                0
+            );
+            if (colliderList.length > 0 && this.isInsideReservedArea(candidate.x, candidate.y, spawnRadius)) {
+                continue;
+            }
             if (colliderList.length > 0 && this.isColliderInsideOriginCircle(colliderList, rule.spawnExclusionRadius)) {
                 continue;
             }
             if (colliderList.length > 0 && !this.isSpacingValid(candidate.x, candidate.y, spawnRadius)) {
                 continue;
             }
-            if (colliderList.length > 0 && !this.isConnectivityPreserved(candidate.x, candidate.y, spawnRadius, rule.mapPadding)) {
+            if (colliderList.length > 0 && !this.isConnectivityPreserved(candidate.x, candidate.y, spawnRadius)) {
                 continue;
             }
             return true;
+        }
+        return false;
+    }
+
+    /** 判断候选障碍是否侵入任一保留区域 */
+    private isInsideReservedArea(x: number, y: number, radius: number) {
+        for (let index = 0; index < this._config.reservedAreaList.length; index++) {
+            if (isSpawnCircleIntersectReservedArea(x, y, radius, this._config.reservedAreaList[index])) {
+                return true;
+            }
         }
         return false;
     }
@@ -230,15 +264,23 @@ export class ChunkGenerator {
     }
 
     /** 检查中心到地块四侧的连通性 */
-    private isConnectivityPreserved(candidateX: number, candidateY: number, candidateRadius: number, mapPadding: number) {
+    private isConnectivityPreserved(candidateX: number, candidateY: number, candidateRadius: number) {
         /** 网格列数 */
         const columns = Math.ceil(this._config.width / this._config.connectivityCellSize);
         /** 网格行数 */
         const rows = Math.ceil(this._config.height / this._config.connectivityCellSize);
+        /** 连通网格总数 */
+        const cellCount = columns * rows;
+        if (this._connectivityVisited === null || this._connectivityVisited.length !== cellCount) {
+            this._connectivityVisited = new Uint8Array(cellCount);
+            this._connectivityQueue = new Int32Array(cellCount);
+        } else {
+            this._connectivityVisited.fill(0);
+        }
         /** 访问标记 */
-        const visited = new Uint8Array(columns * rows);
+        const visited = this._connectivityVisited;
         /** 广度优先队列 */
-        const queue = new Int32Array(columns * rows);
+        const queue = this._connectivityQueue;
         /** 中心网格横坐标 */
         const centerX = Math.floor(columns * 0.5);
         /** 中心网格纵坐标 */
@@ -266,12 +308,14 @@ export class ChunkGenerator {
             write = this.visitCell(x, y - 1, columns, rows, candidateX, candidateY, candidateRadius, visited, queue, write);
             write = this.visitCell(x, y + 1, columns, rows, candidateX, candidateY, candidateRadius, visited, queue, write);
         }
-        /** 边缘检测偏移 */
-        const edge = Math.max(1, Math.ceil(mapPadding / this._config.connectivityCellSize));
-        /** 四侧目标网格 */
-        const targets = [centerY * columns + edge, centerY * columns + columns - 1 - edge, edge * columns + centerX, (rows - 1 - edge) * columns + centerX];
-        for (let index = 0; index < targets.length; index++) {
-            if (visited[targets[index]] === 0) {
+        for (let index = 0; index < this._config.connectivityTargetList.length; index++) {
+            /** 当前连接目标 */
+            const target = this._config.connectivityTargetList[index];
+            /** 当前目标网格横坐标 */
+            const targetX = Math.max(0, Math.min(columns - 1, Math.floor((target.x + this._config.width * 0.5) / this._config.width * columns)));
+            /** 当前目标网格纵坐标 */
+            const targetY = Math.max(0, Math.min(rows - 1, Math.floor((target.y + this._config.height * 0.5) / this._config.height * rows)));
+            if (visited[targetY * columns + targetX] === 0) {
                 return false;
             }
         }
@@ -355,7 +399,7 @@ export class ChunkGenerator {
     private registerObstacleList(seed: number, type: string, spawnIndex: number, colliderList: BoxCollider2D[]) {
         for (let index = 0; index < colliderList.length; index++) {
             /** 当前障碍编号 */
-            const sourceId = `chunk_${seed >>> 0}_${type}_${spawnIndex}_${index}`;
+            const sourceId = `chunk_${this._config.sourceKey}_${seed >>> 0}_${type}_${spawnIndex}_${index}`;
             this._config.obstacleRegistry.register(sourceId, this.collectBoxWorldPoints(colliderList[index]));
             this._obstacleSourceIdList.push(sourceId);
         }

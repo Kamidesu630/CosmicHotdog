@@ -55,3 +55,20 @@ export function deriveSeed(seed: number, label: string) {
     }
     return hash >>> 0;
 }
+
+/** 根据基础 Seed 和多个数字参数生成稳定派生 Seed */
+export function deriveSeedFromNumbers(seed: number, ...valueList: number[]) {
+    /** FNV-1a 哈希状态 */
+    let hash = 2166136261;
+    /** 全部哈希数字 */
+    const numberList = [seed, ...valueList];
+    for (let valueIndex = 0; valueIndex < numberList.length; valueIndex++) {
+        /** 当前无符号数字 */
+        const value = numberList[valueIndex] >>> 0;
+        for (let byteIndex = 0; byteIndex < 4; byteIndex++) {
+            hash ^= (value >>> (byteIndex * 8)) & 0xFF;
+            hash = Math.imul(hash, 16777619);
+        }
+    }
+    return hash >>> 0;
+}
