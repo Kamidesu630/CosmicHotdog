@@ -90,11 +90,8 @@ export class MapInitSystems extends BaseWindow {
         await app.loadResMgr.loadBundle(mapBundleName);
 
         const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(mapPrefabName, Prefab, mapBundleName);
-        const smokePrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/smoke', Prefab, mapBundleName);
         const mapNode = instantiate(mapPrefab);
-        const smokeNode = instantiate(smokePrefab);
         this.views['mapRoot'].addChild(mapNode);
-        this.views['uiRoot'].addChild(smokeNode);
         mapNode.setPosition(0, 0, 0);
         this._resurgence = mapNode.getChildByName('resurgence');
         this._bossSpawnPoint = mapNode.getChildByName('bossPoint');

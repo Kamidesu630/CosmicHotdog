@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Label, Node, Prefab, Tween, Vec3, Widget, tween } from 'cc';
+import { _decorator, Animation, Label, Node, Tween, Vec3, Widget, tween } from 'cc';
 import app from '../../../../app';
 import { BattleMode } from '../../../../model/combatData';
 import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnData';
@@ -80,9 +80,6 @@ export class BattleCommon extends BaseWindow {
 
     /** Boss 战黑幕转场脚本 */
     private _bossBattleTransition: BossBattleTransition = null;
-
-    /** Boss 战场景烟雾节点 */
-    private _bossSmokeNode: Node = null;
 
     /** 靶场 DPS 面板脚本 */
     private _battleDpsPanel: BattleDpsPanel = null;
@@ -657,7 +654,6 @@ export class BattleCommon extends BaseWindow {
 
     /** 播放 Boss 战转场 */
     public async playBossBattleTransition(bossNode: Node) {
-        await this.showBossArenaSmoke();
         await this._bossBattleTransition.playTransition(bossNode);
         /** 转场结束后再显示 Boss 顶部血条 */
         const bossRuntime = app.combatData.unitRegistrySystem.getUnitByNode(bossNode);
@@ -671,7 +667,6 @@ export class BattleCommon extends BaseWindow {
 
     /** 播放普通怪靶场转场，并在黑幕内准备靶场内容 */
     public async playEnemyTargetRangeTransition(prepareTargetRange: () => Promise<void>) {
-        this.clearBossArenaSmoke();
         await this._bossBattleTransition.playTargetRangeTransition(
             app.combatData.bossSpawnWorldPosition,
             prepareTargetRange,
@@ -713,29 +708,5 @@ export class BattleCommon extends BaseWindow {
     /** 上报单个技能伤害统计 */
     public reportTargetRangeSkillDamage(skillId: number, damage: number) {
         this._battleDpsPanel.recordSkillDamage(skillId, damage);
-    }
-
-    /** 显示 Boss 战场景烟雾 */
-    private async showBossArenaSmoke() {
-        this.clearBossArenaSmoke();
-        /** 当前地图配置表 */
-        const mapTable = app.dataConfig.getTable<Record<string, { bundle: string }>>('mapData');
-        /** 当前地图配置 */
-        const mapRow = mapTable[String(app.combatData.mapId)];
-        /** Boss 战场景烟雾预制体 */
-        const bossSmokePrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/bossSmoke', Prefab, mapRow.bundle);
-        /** Boss 战场景烟雾实例节点 */
-        const bossSmokeNode = instantiate(bossSmokePrefab);
-        app.combatData.worldRoot.uiRoot.addChild(bossSmokeNode);
-        bossSmokeNode.setPosition(0, 0, 0);
-        this._bossSmokeNode = bossSmokeNode;
-    }
-
-    /** 清理 Boss 战场景烟雾 */
-    public clearBossArenaSmoke() {
-        if (this._bossSmokeNode !== null) {
-            this._bossSmokeNode.destroy();
-            this._bossSmokeNode = null;
-        }
     }
 }

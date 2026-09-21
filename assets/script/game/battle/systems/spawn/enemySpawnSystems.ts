@@ -609,7 +609,6 @@ export class EnemySpawnSystems extends BaseWindow {
         app.combatData.dropRegistrySystem.stopPickupAllDrops();
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
             this._isBossDeathSettlementReady = false;
-            app.combatData.commonBattleHUD.clearBossArenaSmoke();
             app.combatData.isBossArenaActive = false;
             app.combatData.isBossWaveReached = false;
             this.alignEndlessTimeToNextWave();
@@ -870,7 +869,6 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._isBossDeathSettlementReady) {
             return;
         }
-        app.combatData.commonBattleHUD.clearBossArenaSmoke();
         app.combatData.isBossArenaActive = false;
     }
 
