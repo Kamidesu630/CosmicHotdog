@@ -393,6 +393,11 @@ export class ObjectPoolManager extends Component {
         pool.put(node);
     }
 
+    /** 立即从对象池取出节点，用于同步地图生成 */
+    public spawnImmediately(key: PoolItemKey, parent: Node) {
+        return this._spawnAndInitImmediately(key, undefined, parent);
+    }
+
     /**
      * 清理当前战斗关联的对象池运行时状态
      *

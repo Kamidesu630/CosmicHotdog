@@ -1,4 +1,4 @@
-import { BoxCollider2D, instantiate, Node, UITransform, Vec2, Vec3 } from 'cc';
+import { BoxCollider2D, Node, UITransform, Vec2, Vec3 } from 'cc';
 import { ChunkGenerationProfile, SpawnItemConfig, SpawnRule } from './chunkGenerationProfile';
 import { deriveSeed, SeededRandom } from './seededRandom';
 import { isSpawnCircleIntersectReservedArea, ReservedArea } from './reservedArea';
@@ -33,6 +33,10 @@ export interface ChunkGeneratorConfig {
     connectivityTargetList: readonly Vec2[];
     /** 障碍来源编号前缀 */
     sourceKey: string;
+    /** 同步取出池节点 */
+    spawnPooledNode(poolKey: string, parent: Node): Node;
+    /** 回收池节点 */
+    recyclePooledNode(poolKey: string, node: Node): void;
 }
 
 /** 已生成障碍占用记录 */
@@ -55,6 +59,14 @@ interface SpawnCluster {
     radius: number;
 }
 
+/** 已生成池节点记录 */
+interface GeneratedNodeRecord {
+    /** 节点实例 */
+    node: Node;
+    /** 对象池键名 */
+    poolKey: string;
+}
+
 /** 单 Chunk 确定性地图生成器 */
 export class ChunkGenerator {
     /** 基础地图节点 */
@@ -64,7 +76,7 @@ export class ChunkGenerator {
     /** Chunk 运行配置 */
     private readonly _config: ChunkGeneratorConfig;
     /** 本生成器创建的节点列表 */
-    private readonly _generatedNodeList: Node[] = [];
+    private readonly _generatedNodeList: GeneratedNodeRecord[] = [];
     /** 本生成器注册的障碍编号列表 */
     private readonly _obstacleSourceIdList: string[] = [];
     /** 已生成障碍占用列表 */
@@ -101,9 +113,8 @@ export class ChunkGenerator {
         this._spawnedObstacleList.length = 0;
         for (let index = 0; index < this._generatedNodeList.length; index++) {
             /** 当前待销毁节点 */
-            const node = this._generatedNodeList[index];
-            node.removeFromParent();
-            node.destroy();
+            const record = this._generatedNodeList[index];
+            this._config.recyclePooledNode(record.poolKey, record.node);
         }
         this._generatedNodeList.length = 0;
     }
@@ -164,8 +175,8 @@ export class ChunkGenerator {
         /** 当前水平翻转结果 */
         const flipX = random.next() < 0.5;
         /** 当前生成节点 */
-        const node = instantiate(item.prefab);
-        parent.addChild(node);
+        const node = this._config.spawnPooledNode(item.poolKey, parent);
+        node.active = true;
         /** 预制体原始缩放 */
         const originalScale = node.scale.clone();
         node.setScale(item.allowFlipX && flipX ? -originalScale.x * scaleFactor : originalScale.x * scaleFactor, originalScale.y * scaleFactor, originalScale.z);
@@ -177,15 +188,14 @@ export class ChunkGenerator {
         /** 当前实际生成占用半径 */
         const spawnRadius = item.spawnRadius * scaleFactor;
         if (!this.tryPlaceItem(node, colliderList, rule, random, clusterList, useCluster, spawnRadius)) {
-            node.removeFromParent();
-            node.destroy();
+            this._config.recyclePooledNode(item.poolKey, node);
             return;
         }
         this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
         if (item.obstacle) {
             this._spawnedObstacleList.push({ x: node.position.x - this._config.originX, y: node.position.y - this._config.originY, spawnRadius });
         }
-        this._generatedNodeList.push(node);
+        this._generatedNodeList.push({ node: node, poolKey: item.poolKey });
     }
 
     /** 尝试寻找合法且保持连通的位置 */

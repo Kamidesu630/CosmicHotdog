@@ -55,6 +55,8 @@ export class PlayerCollisionSystem extends BaseWindow {
     private _halfMapWidth: number = 0;
     /** 地图半高 */
     private _halfMapHeight: number = 0;
+    /** 是否启用地图矩形边界 */
+    private _mapBoundsEnabled: boolean = false;
 
     /** 玩家障碍缓存表 */
     private _obstacleMap: Map<string, PlayerCollisionObstacle> = new Map<string, PlayerCollisionObstacle>();
@@ -90,6 +92,12 @@ export class PlayerCollisionSystem extends BaseWindow {
     public initMapBounds(mapWidth: number, mapHeight: number) {
         this._halfMapWidth = mapWidth * 0.5;
         this._halfMapHeight = mapHeight * 0.5;
+        this._mapBoundsEnabled = true;
+    }
+
+    /** 关闭地图矩形边界，用于动态大世界 */
+    public disableMapBounds() {
+        this._mapBoundsEnabled = false;
     }
 
     /** 注册或更新玩家碰撞障碍 */
@@ -148,7 +156,9 @@ export class PlayerCollisionSystem extends BaseWindow {
                 this._resolvedPosition.y + this._remainingOffset.y,
                 currentWorldPos.z
             );
-            this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
+            if (this._mapBoundsEnabled) {
+                this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
+            }
 
             this._findCollision(this._resolvedPosition, this._candidatePosition, radius, this._hitResult);
             if (!this._hitResult.hit) {
@@ -158,7 +168,9 @@ export class PlayerCollisionSystem extends BaseWindow {
 
             this._candidatePosition.x += this._hitResult.normalX * this._hitResult.penetration;
             this._candidatePosition.y += this._hitResult.normalY * this._hitResult.penetration;
-            this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
+            if (this._mapBoundsEnabled) {
+                this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
+            }
             this._resolvedPosition.set(this._candidatePosition);
 
             this._remainingOffset.set(

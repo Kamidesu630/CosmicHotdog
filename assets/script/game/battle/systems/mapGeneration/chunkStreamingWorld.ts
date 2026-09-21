@@ -1,0 +1,203 @@
+import { Node, Prefab, Vec2 } from 'cc';
+import { ChunkPrefabSet, ChunkType, createChunkGenerationProfile } from './chunkGenerationProfile';
+import { ChunkGenerator, ChunkObstacleRegistry } from './chunkGenerator';
+import { ReservedArea } from './reservedArea';
+import { CHUNK_SIZE, CONNECTION_DEPTH, createConnectionReservedAreaList, getChunkConnectionSet, getChunkSeed, getChunkType, SPAWN_SAFE_RADIUS } from './worldGenerationRules';
+
+/** 地块坐标 */
+export interface ChunkCoordinate {
+    x: number;
+    y: number;
+}
+
+/** 已加载地块实例 */
+interface ChunkInstance {
+    /** 地块坐标 */
+    coordinate: ChunkCoordinate;
+    /** 地图节点 */
+    mapNode: Node;
+    /** 内容生成器 */
+    generator: ChunkGenerator;
+}
+
+/** 动态九宫格世界配置 */
+export interface ChunkStreamingWorldConfig {
+    mapRoot: Node;
+    entityRoot: Node;
+    mapPrefab: Prefab;
+    prefabSet: ChunkPrefabSet;
+    obstacleRegistry: ChunkObstacleRegistry;
+    showDebug: boolean;
+    spawnPooledNode(poolKey: string, parent: Node): Node;
+    recyclePooledNode(poolKey: string, node: Node): void;
+}
+
+/** 动态九宫格 Chunk Streaming 世界 */
+export class ChunkStreamingWorld {
+    /** 世界配置 */
+    private readonly _config: ChunkStreamingWorldConfig;
+    /** 当前加载的地块表 */
+    private readonly _loadedChunkMap: Map<string, ChunkInstance> = new Map<string, ChunkInstance>();
+    /** 世界 Seed */
+    private _worldSeed: number = 0;
+    /** 当前地块横坐标 */
+    private _currentChunkX: number = 0;
+    /** 当前地块纵坐标 */
+    private _currentChunkY: number = 0;
+
+    constructor(config: ChunkStreamingWorldConfig) {
+        this._config = config;
+    }
+
+    /** 初始化玩家所在位置周围的九宫格 */
+    public initialize(worldSeed: number, worldX: number, worldY: number) {
+        this.clear();
+        this._worldSeed = worldSeed;
+        /** 初始地块坐标 */
+        const coordinate = this.worldToChunk(worldX, worldY);
+        this._currentChunkX = coordinate.x;
+        this._currentChunkY = coordinate.y;
+        this.refreshLoadedChunks(coordinate.x, coordinate.y);
+    }
+
+    /** 根据玩家世界位置刷新九宫格，仅跨地块时生效 */
+    public refreshByWorldPosition(worldX: number, worldY: number) {
+        /** 玩家当前地块坐标 */
+        const coordinate = this.worldToChunk(worldX, worldY);
+        if (coordinate.x === this._currentChunkX && coordinate.y === this._currentChunkY) {
+            return false;
+        }
+        this._currentChunkX = coordinate.x;
+        this._currentChunkY = coordinate.y;
+        this.refreshLoadedChunks(coordinate.x, coordinate.y);
+        return true;
+    }
+
+    /** 世界坐标转换为统一地块坐标 */
+    public worldToChunk(worldX: number, worldY: number): ChunkCoordinate {
+        return {
+            x: Math.floor((worldX + CHUNK_SIZE * 0.5) / CHUNK_SIZE),
+            y: Math.floor((worldY + CHUNK_SIZE * 0.5) / CHUNK_SIZE),
+        };
+    }
+
+    /** 清理全部已加载地块 */
+    public clear() {
+        /** 当前全部地块键名 */
+        const keyList = Array.from(this._loadedChunkMap.keys());
+        for (let index = 0; index < keyList.length; index++) {
+            this.unloadChunk(keyList[index]);
+        }
+    }
+
+    /** 获取当前地块坐标 */
+    public getCurrentChunkCoordinate(): ChunkCoordinate {
+        return { x: this._currentChunkX, y: this._currentChunkY };
+    }
+
+    /** 获取当前加载地块数量 */
+    public getLoadedChunkCount() {
+        return this._loadedChunkMap.size;
+    }
+
+    /** 获取当前加载地块键名列表 */
+    public getLoadedChunkKeyList() {
+        return Array.from(this._loadedChunkMap.keys());
+    }
+
+    /** 使用集合差集刷新目标九宫格 */
+    private refreshLoadedChunks(centerX: number, centerY: number) {
+        /** 新目标地块坐标表 */
+        const requiredMap: Map<string, ChunkCoordinate> = new Map<string, ChunkCoordinate>();
+        for (let y = centerY - 1; y <= centerY + 1; y++) {
+            for (let x = centerX - 1; x <= centerX + 1; x++) {
+                requiredMap.set(getChunkKey(x, y), { x: x, y: y });
+            }
+        }
+        /** 旧地块键名列表 */
+        const loadedKeyList = Array.from(this._loadedChunkMap.keys());
+        for (let index = 0; index < loadedKeyList.length; index++) {
+            if (!requiredMap.has(loadedKeyList[index])) {
+                this.unloadChunk(loadedKeyList[index]);
+            }
+        }
+        for (const [key, coordinate] of requiredMap) {
+            if (!this._loadedChunkMap.has(key)) {
+                this.loadChunk(key, coordinate.x, coordinate.y);
+            }
+        }
+        if (this._config.showDebug) {
+            console.log(`[ChunkStreamingWorld] Current=(${centerX},${centerY}) Loaded=${this._loadedChunkMap.size}`, this.getLoadedChunkKeyList());
+        }
+    }
+
+    /** 加载单个坐标地块 */
+    private loadChunk(key: string, chunkX: number, chunkY: number) {
+        /** 地块世界中心横坐标 */
+        const originX = chunkX * CHUNK_SIZE;
+        /** 地块世界中心纵坐标 */
+        const originY = chunkY * CHUNK_SIZE;
+        /** 当前地块 Seed */
+        const chunkSeed = getChunkSeed(this._worldSeed, chunkX, chunkY);
+        /** 当前地块类型 */
+        const chunkType = getChunkType(chunkSeed, chunkX, chunkY);
+        /** 当前四边连接 */
+        const connectionSet = getChunkConnectionSet(this._worldSeed, chunkX, chunkY);
+        /** 当前保留区域 */
+        const reservedAreaList: ReservedArea[] = createConnectionReservedAreaList(connectionSet);
+        if (chunkX === 0 && chunkY === 0) {
+            reservedAreaList.push({ shape: 'circle', x: 0, y: 0, radius: SPAWN_SAFE_RADIUS });
+        }
+        /** 地块半尺寸 */
+        const halfSize = CHUNK_SIZE * 0.5;
+        /** 四侧连通目标 */
+        const targetList = [
+            new Vec2(-halfSize + CONNECTION_DEPTH * 0.5, connectionSet.left.center),
+            new Vec2(halfSize - CONNECTION_DEPTH * 0.5, connectionSet.right.center),
+            new Vec2(connectionSet.bottom.center, -halfSize + CONNECTION_DEPTH * 0.5),
+            new Vec2(connectionSet.top.center, halfSize - CONNECTION_DEPTH * 0.5),
+        ];
+        /** 当前基础地图节点 */
+        const mapNode = this._config.spawnPooledNode('pcg_map', this._config.mapRoot);
+        mapNode.active = true;
+        mapNode.name = `Chunk_${chunkX}_${chunkY}`;
+        mapNode.setPosition(originX, originY, 0);
+        /** 当前内容生成器 */
+        const generator = new ChunkGenerator(mapNode, this._config.entityRoot, {
+            width: CHUNK_SIZE,
+            height: CHUNK_SIZE,
+            connectivityCellSize: 64,
+            connectivityClearance: 25,
+            obstacleRegistry: this._config.obstacleRegistry,
+            originX: originX,
+            originY: originY,
+            reservedAreaList: reservedAreaList,
+            connectivityTargetList: targetList,
+            sourceKey: `${chunkX}_${chunkY}`,
+            spawnPooledNode: this._config.spawnPooledNode,
+            recyclePooledNode: this._config.recyclePooledNode,
+        });
+        generator.generate(chunkSeed, createChunkGenerationProfile(chunkType, this._config.prefabSet));
+        this._loadedChunkMap.set(key, { coordinate: { x: chunkX, y: chunkY }, mapNode: mapNode, generator: generator });
+        if (this._config.showDebug) {
+            console.log(`[ChunkStreamingWorld] Load=(${chunkX},${chunkY}) Type=${ChunkType[chunkType]} Seed=${chunkSeed}`);
+        }
+    }
+
+    /** 卸载指定地块 */
+    private unloadChunk(key: string) {
+        /** 当前地块实例 */
+        const instance = this._loadedChunkMap.get(key);
+        if (instance === undefined) {
+            throw new Error(`[ChunkStreamingWorld] 卸载地块不存在: key=${key}`);
+        }
+        instance.generator.clear();
+        this._config.recyclePooledNode('pcg_map', instance.mapNode);
+        this._loadedChunkMap.delete(key);
+    }
+}
+
+/** 生成统一且无冲突的地块键名 */
+export function getChunkKey(x: number, y: number) {
+    return `${x},${y}`;
+}

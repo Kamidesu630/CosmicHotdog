@@ -25,8 +25,9 @@ import { DamageNumberSystem } from './damageNumberSystem';
 import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
-import { FixedGridWorldGenerator, FIXED_WORLD_SIZE } from './mapGeneration/fixedGridWorldGenerator';
+import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { sampleChunkTypeWeight } from './mapGeneration/worldGenerationRules';
+import { ChunkStreamingSystem } from './chunkStreamingSystem';
 
 const { ccclass } = _decorator;
 
@@ -35,8 +36,8 @@ export class MapInitSystems extends BaseWindow {
     private _mapData:any = null;
     /** 地图初始化任务 */
     private _initMapTask: Promise<void> = null;
-    /** 固定九宫格世界生成器 */
-    private _worldGenerator: FixedGridWorldGenerator = null;
+    /** 动态九宫格世界 */
+    private _streamingWorld: ChunkStreamingWorld = null;
     /** 测试用世界 Seed */
     private _worldSeed: number = 9527;
     /** 是否输出九宫格生成调试信息 */
@@ -105,11 +106,11 @@ export class MapInitSystems extends BaseWindow {
         this.initDamageNumberSystem();
         this.initBattleSkillSystem();
         /** 当前地图配置的宽度 */
-        const mapWidth = mapBundleName === 'map_2' ? FIXED_WORLD_SIZE : this._mapData.mapSize[0];
+        const mapWidth = this._mapData.mapSize[0];
         /** 当前地图配置的高度 */
-        const mapHeight = mapBundleName === 'map_2' ? FIXED_WORLD_SIZE : this._mapData.mapSize[1];
+        const mapHeight = this._mapData.mapSize[1];
         this.initMapPathfindingSystems(mapWidth, mapHeight);
-        this.initPlayerCollisionSystem(mapWidth, mapHeight);
+        this.initPlayerCollisionSystem(mapWidth, mapHeight, mapBundleName === 'map_2');
         /** 当前世界全部地图节点 */
         const mapNodeList = mapBundleName === 'map_2'
             ? await this.initProceduralWorld(mapPrefab, mapBundleName)
@@ -118,6 +119,9 @@ export class MapInitSystems extends BaseWindow {
             this.initMapTerrainWalkableArea(mapNodeList[mapIndex]);
         }
         await this.initHero();
+        if (mapBundleName === 'map_2') {
+            this.initChunkStreamingSystem();
+        }
         this.initBattleCameraSystem();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
@@ -562,12 +566,16 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化玩家几何碰撞系统 */
-    public initPlayerCollisionSystem(mapWidth: number, mapHeight: number) {
+    public initPlayerCollisionSystem(mapWidth: number, mapHeight: number, unboundedWorld: boolean = false) {
         /** 玩家碰撞系统实例 */
         const script = this.node.addComponent(PlayerCollisionSystem);
         app.combatData.playerCollisionSystem = script;
         script.initUI();
-        script.initMapBounds(mapWidth, mapHeight);
+        if (unboundedWorld) {
+            script.disableMapBounds();
+        } else {
+            script.initMapBounds(mapWidth, mapHeight);
+        }
         script.clearObstacle();
     }
 
@@ -714,7 +722,7 @@ export class MapInitSystems extends BaseWindow {
         await script.waitUntilReady();
     }
 
-    /** 初始化固定九宫格程序化世界 */
+    /** 初始化动态九宫格程序化世界 */
     private async initProceduralWorld(mapPrefab: Prefab, mapBundleName: string) {
         /** 草地预制体列表 */
         const grassPrefabList = await Promise.all([
@@ -732,25 +740,42 @@ export class MapInitSystems extends BaseWindow {
             app.loadResMgr.loadAsset<Prefab>('prefab/stone_2', Prefab, mapBundleName),
             app.loadResMgr.loadAsset<Prefab>('prefab/stone_3', Prefab, mapBundleName),
         ]);
-        this._worldGenerator = new FixedGridWorldGenerator({
+        app.objectPoolManager.registerConfig('pcg_map', mapPrefab, 0, 12);
+        for (let index = 0; index < grassPrefabList.length; index++) {
+            app.objectPoolManager.registerConfig(`pcg_${grassPrefabList[index].name}`, grassPrefabList[index], 0, 1000);
+        }
+        for (let index = 0; index < treePrefabList.length; index++) {
+            app.objectPoolManager.registerConfig(`pcg_${treePrefabList[index].name}`, treePrefabList[index], 0, 600);
+        }
+        for (let index = 0; index < stonePrefabList.length; index++) {
+            app.objectPoolManager.registerConfig(`pcg_${stonePrefabList[index].name}`, stonePrefabList[index], 0, 500);
+        }
+        this._streamingWorld = new ChunkStreamingWorld({
             mapRoot: this.views['mapRoot'],
             entityRoot: this.views['entityRoot'],
             mapPrefab: mapPrefab,
             prefabSet: { grassPrefabList, treePrefabList, stonePrefabList },
             showDebug: this._showWorldGenerationDebug,
+            spawnPooledNode: (poolKey: string, parent: Node) => app.objectPoolManager.spawnImmediately(poolKey, parent),
+            recyclePooledNode: (poolKey: string, node: Node) => app.objectPoolManager.recycle(poolKey, node),
             obstacleRegistry: {
                 register: (sourceId: string, worldPoints: Vec2[]) => {
-                    app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, sourceId);
                     app.combatData.playerCollisionSystem.registerObstacle(sourceId, worldPoints);
                 },
                 unregister: (sourceId: string) => {
-                    app.combatData.mapPathfindingSystems.removeStaticBlockBySource(sourceId);
                     app.combatData.playerCollisionSystem.unregisterObstacle(sourceId);
                 },
             },
         });
-        this._worldGenerator.generate(this._worldSeed);
-        return this._worldGenerator.getMapNodeList();
+        this._streamingWorld.initialize(this._worldSeed, 0, 0);
+        return [];
+    }
+
+    /** 初始化玩家驱动的地块流送系统 */
+    private initChunkStreamingSystem() {
+        /** 地块流送组件 */
+        const streamingSystem = this.node.addComponent(ChunkStreamingSystem);
+        streamingSystem.initialize(this._streamingWorld, app.combatData.heroData.node);
     }
 
     /** 创建非程序化地图节点 */

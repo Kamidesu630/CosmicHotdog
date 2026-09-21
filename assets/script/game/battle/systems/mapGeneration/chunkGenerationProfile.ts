@@ -21,6 +21,8 @@ export interface ChunkPrefabSet {
 export interface SpawnItemConfig {
     /** 生成预制体 */
     prefab: Prefab;
+    /** 对象池键名 */
+    poolKey: string;
     /** 随机选择权重 */
     weight: number;
     /** 程序生成占用半径 */
@@ -128,6 +130,7 @@ function createItemList(prefabList: readonly Prefab[], spawnRadiusList: readonly
     for (let itemIndex = 0; itemIndex < prefabList.length; itemIndex++) {
         itemList[itemIndex] = {
             prefab: prefabList[itemIndex],
+            poolKey: `pcg_${prefabList[itemIndex].name}`,
             weight: 1,
             spawnRadius: spawnRadiusList[itemIndex],
             obstacle: obstacle,
