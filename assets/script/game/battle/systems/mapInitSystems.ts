@@ -578,7 +578,7 @@ export class MapInitSystems extends BaseWindow {
         const navigationSource = unboundedWorld
             ? app.combatData.playerCollisionSystem
             : app.combatData.mapPathfindingSystems;
-        script.initialize(navigationSource, app.combatData.heroData.node);
+        script.initialize(navigationSource, app.combatData.heroData.node, unboundedWorld);
         /** 性能测试期间保留系统实例，但暂停后续逐帧寻路计算 */
         script.enabled = !MONSTER_DIRECT_CHASE_PERFORMANCE_TEST;
     }

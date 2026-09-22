@@ -80,9 +80,9 @@ export interface ChunkGenerationProfile {
 /** 根据地块类型创建生成方案 */
 export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPrefabSet): ChunkGenerationProfile {
     /** 树木资源配置 */
-    const treeItemList = createItemList(prefabSet.treePrefabList, [25, 30].slice(0, prefabSet.treePrefabList.length), true, 0.3);
+    const treeItemList = createItemList(prefabSet.treePrefabList, [25, 30].slice(0, prefabSet.treePrefabList.length), true, 0.25);
     /** 石头资源配置 */
-    const stoneItemList = createItemList(prefabSet.stonePrefabList, [40, 50, 45].slice(0, prefabSet.stonePrefabList.length), true, 0.3);
+    const stoneItemList = createItemList(prefabSet.stonePrefabList, [40, 50, 45].slice(0, prefabSet.stonePrefabList.length), true, 0.25);
 
     if (type === ChunkType.Open) {
         return {

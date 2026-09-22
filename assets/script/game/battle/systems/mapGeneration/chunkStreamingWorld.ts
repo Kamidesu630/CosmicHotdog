@@ -20,6 +20,12 @@ interface ChunkInstance {
     generator: ChunkGenerator;
     /** 地块实例唯一编号 */
     instanceId: number;
+    /** 地块内容是否已经全部生成 */
+    generationComplete: boolean;
+    /** 开始实际回收前的剩余等待时间 */
+    unloadRemainingTime: number;
+    /** 是否已经开始逐项回收 */
+    unloadStarted: boolean;
 }
 
 /** 动态九宫格世界配置 */
@@ -46,6 +52,10 @@ export class ChunkStreamingWorld {
     private readonly _config: ChunkStreamingWorldConfig;
     /** 当前加载的地块表 */
     private readonly _loadedChunkMap: Map<string, ChunkInstance> = new Map<string, ChunkInstance>();
+    /** 当前九宫格需要保留的地块坐标表 */
+    private readonly _requiredChunkMap: Map<string, ChunkCoordinate> = new Map<string, ChunkCoordinate>();
+    /** 已离开九宫格且正在等待或执行回收的地块表 */
+    private readonly _unloadingChunkMap: Map<string, ChunkInstance> = new Map<string, ChunkInstance>();
     /** 世界 Seed */
     private _worldSeed: number = 0;
     /** 当前地块横坐标 */
@@ -62,6 +72,10 @@ export class ChunkStreamingWorld {
     private readonly _unloadQueue: ChunkInstance[] = [];
     /** 地块实例编号种子 */
     private _chunkInstanceIdSeed: number = 0;
+    /** 切换中心地块所需越过边界的额外距离 */
+    private readonly _switchHysteresis: number = 192;
+    /** 地块实际回收前允许玩家折返的等待时间 */
+    private readonly _unloadGraceDuration: number = 0.4;
 
     constructor(config: ChunkStreamingWorldConfig) {
         this._config = config;
@@ -80,8 +94,8 @@ export class ChunkStreamingWorld {
 
     /** 根据玩家世界位置刷新九宫格，仅跨地块时生效 */
     public refreshByWorldPosition(worldX: number, worldY: number) {
-        /** 玩家当前地块坐标 */
-        const coordinate = this.worldToChunk(worldX, worldY);
+        /** 带边界滞回的下一个中心地块坐标 */
+        const coordinate = this.resolveStreamingCenterCoordinate(worldX, worldY);
         if (coordinate.x === this._currentChunkX && coordinate.y === this._currentChunkY) {
             return false;
         }
@@ -89,6 +103,23 @@ export class ChunkStreamingWorld {
         this._currentChunkY = coordinate.y;
         this.refreshLoadedChunks(coordinate.x, coordinate.y);
         return true;
+    }
+
+    /** 根据当前位置与当前中心地块计算带滞回的流送中心 */
+    private resolveStreamingCenterCoordinate(worldX: number, worldY: number): ChunkCoordinate {
+        const halfChunkSize = CHUNK_SIZE * 0.5;
+        const switchDistance = halfChunkSize + this._switchHysteresis;
+        let nextChunkX = this._currentChunkX;
+        let nextChunkY = this._currentChunkY;
+        const currentCenterX = this._currentChunkX * CHUNK_SIZE;
+        const currentCenterY = this._currentChunkY * CHUNK_SIZE;
+        if (worldX - currentCenterX > switchDistance || worldX - currentCenterX < -switchDistance) {
+            nextChunkX = Math.floor((worldX + halfChunkSize) / CHUNK_SIZE);
+        }
+        if (worldY - currentCenterY > switchDistance || worldY - currentCenterY < -switchDistance) {
+            nextChunkY = Math.floor((worldY + halfChunkSize) / CHUNK_SIZE);
+        }
+        return { x: nextChunkX, y: nextChunkY };
     }
 
     /** 世界坐标转换为统一地块坐标 */
@@ -101,10 +132,14 @@ export class ChunkStreamingWorld {
 
     /** 清理全部已加载地块 */
     public clear() {
+        this._requiredChunkMap.clear();
         /** 当前全部地块键名 */
         const keyList = Array.from(this._loadedChunkMap.keys());
         for (let index = 0; index < keyList.length; index++) {
-            this.unloadChunk(keyList[index]);
+            this.unloadChunk(keyList[index], 0);
+        }
+        for (let index = 0; index < this._unloadQueue.length; index++) {
+            this._unloadQueue[index].unloadRemainingTime = 0;
         }
         while (this._unloadQueue.length > 0) {
             this.processUnloadItem();
@@ -138,9 +173,18 @@ export class ChunkStreamingWorld {
     }
 
     /** 按单帧预算处理地块生成与回收 */
-    public processStreamingWork(unloadItemBudget: number, generationItemBudget: number) {
+    public processStreamingWork(unloadItemBudget: number, generationItemBudget: number, deltaTime: number) {
+        for (let index = 0; index < this._unloadQueue.length; index++) {
+            const instance = this._unloadQueue[index];
+            if (instance.unloadStarted || instance.unloadRemainingTime <= 0) {
+                continue;
+            }
+            instance.unloadRemainingTime = Math.max(0, instance.unloadRemainingTime - deltaTime);
+        }
         for (let index = 0; index < unloadItemBudget && this._unloadQueue.length > 0; index++) {
-            this.processUnloadItem();
+            if (!this.processUnloadItem()) {
+                break;
+            }
         }
         for (let index = 0; index < generationItemBudget && this._generationQueue.length > 0; index++) {
             this.processGenerationItem();
@@ -161,28 +205,36 @@ export class ChunkStreamingWorld {
         this._generationQueue.splice(generationIndex, 1);
         while (!instance.generator.processGenerationItem()) {
         }
+        instance.generationComplete = true;
     }
 
     /** 使用集合差集刷新目标九宫格 */
     private refreshLoadedChunks(centerX: number, centerY: number) {
-        /** 新目标地块坐标表 */
-        const requiredMap: Map<string, ChunkCoordinate> = new Map<string, ChunkCoordinate>();
+        this._requiredChunkMap.clear();
         for (let y = centerY - 1; y <= centerY + 1; y++) {
             for (let x = centerX - 1; x <= centerX + 1; x++) {
-                requiredMap.set(getChunkKey(x, y), { x: x, y: y });
+                this._requiredChunkMap.set(getChunkKey(x, y), { x: x, y: y });
             }
         }
         /** 旧地块键名列表 */
         const loadedKeyList = Array.from(this._loadedChunkMap.keys());
         for (let index = 0; index < loadedKeyList.length; index++) {
-            if (!requiredMap.has(loadedKeyList[index])) {
+            if (!this._requiredChunkMap.has(loadedKeyList[index])) {
                 this.unloadChunk(loadedKeyList[index]);
             }
         }
-        for (const [key, coordinate] of requiredMap) {
-            if (!this._loadedChunkMap.has(key)) {
-                this.loadChunk(key, coordinate.x, coordinate.y);
+        for (const [key, coordinate] of this._requiredChunkMap) {
+            if (this._loadedChunkMap.has(key)) {
+                continue;
             }
+            const unloadingInstance = this._unloadingChunkMap.get(key);
+            if (unloadingInstance !== undefined) {
+                if (!unloadingInstance.unloadStarted) {
+                    this.restorePendingUnloadChunk(key, unloadingInstance);
+                }
+                continue;
+            }
+            this.loadChunk(key, coordinate.x, coordinate.y);
         }
         if (this._config.showDebug) {
             console.log(`[ChunkStreamingWorld] Current=(${centerX},${centerY}) Loaded=${this._loadedChunkMap.size}`, this.getLoadedChunkKeyList());
@@ -246,6 +298,9 @@ export class ChunkStreamingWorld {
             mapNode: mapNode,
             generator: generator,
             instanceId: instanceId,
+            generationComplete: false,
+            unloadRemainingTime: 0,
+            unloadStarted: false,
         };
         this._loadedChunkMap.set(key, instance);
         this._generationQueue.push(instance);
@@ -255,7 +310,7 @@ export class ChunkStreamingWorld {
     }
 
     /** 卸载指定地块 */
-    private unloadChunk(key: string) {
+    private unloadChunk(key: string, graceDuration: number = this._unloadGraceDuration) {
         /** 当前地块实例 */
         const instance = this._loadedChunkMap.get(key);
         if (instance === undefined) {
@@ -266,7 +321,25 @@ export class ChunkStreamingWorld {
             this._generationQueue.splice(generationIndex, 1);
         }
         this._loadedChunkMap.delete(key);
+        instance.unloadRemainingTime = graceDuration;
+        instance.unloadStarted = false;
+        this._unloadingChunkMap.set(key, instance);
         this._unloadQueue.push(instance);
+    }
+
+    /** 玩家折返时恢复尚未开始回收的地块 */
+    private restorePendingUnloadChunk(key: string, instance: ChunkInstance) {
+        const unloadIndex = this._unloadQueue.indexOf(instance);
+        if (unloadIndex < 0) {
+            throw new Error(`[ChunkStreamingWorld] 待恢复地块不在回收队列: key=${key}`);
+        }
+        this._unloadQueue.splice(unloadIndex, 1);
+        this._unloadingChunkMap.delete(key);
+        instance.unloadRemainingTime = 0;
+        this._loadedChunkMap.set(key, instance);
+        if (!instance.generationComplete) {
+            this._generationQueue.push(instance);
+        }
     }
 
     /** 处理队首地块的一个元素生成任务 */
@@ -277,24 +350,41 @@ export class ChunkStreamingWorld {
             throw new Error('[ChunkStreamingWorld] 生成队列长度与内容不一致');
         }
         const isComplete = instance.generator.processGenerationItem();
-        if (!isComplete) {
+        if (isComplete) {
+            instance.generationComplete = true;
+        } else {
             this._generationQueue.push(instance);
         }
     }
 
     /** 处理队首地块的一个元素回收任务 */
     private processUnloadItem() {
-        /** 当前回收地块 */
-        const instance = this._unloadQueue[0];
-        if (instance === undefined) {
-            throw new Error('[ChunkStreamingWorld] 回收队列长度与内容不一致');
+        let unloadIndex = -1;
+        for (let index = 0; index < this._unloadQueue.length; index++) {
+            if (this._unloadQueue[index].unloadRemainingTime <= 0) {
+                unloadIndex = index;
+                break;
+            }
         }
+        if (unloadIndex < 0) {
+            return false;
+        }
+        /** 当前回收地块 */
+        const instance = this._unloadQueue[unloadIndex];
+        instance.unloadStarted = true;
         const isComplete = instance.generator.processClearItem();
         if (!isComplete) {
-            return;
+            return true;
         }
         this._config.recyclePooledNode('pcg_map', instance.mapNode);
-        this._unloadQueue.shift();
+        this._unloadQueue.splice(unloadIndex, 1);
+        const key = getChunkKey(instance.coordinate.x, instance.coordinate.y);
+        this._unloadingChunkMap.delete(key);
+        const requiredCoordinate = this._requiredChunkMap.get(key);
+        if (requiredCoordinate !== undefined) {
+            this.loadChunk(key, requiredCoordinate.x, requiredCoordinate.y);
+        }
+        return true;
     }
 
     /** 将新生成节点接入视觉裁剪系统 */

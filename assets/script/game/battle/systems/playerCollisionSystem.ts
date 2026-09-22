@@ -1,5 +1,6 @@
 import { _decorator, Vec2, Vec3 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { NavigationChangeVisitor } from './localFlowField/localFlowFieldTypes';
 
 const { ccclass } = _decorator;
 
@@ -67,6 +68,18 @@ interface PlayerCollisionHitResult {
 export class PlayerCollisionSystem extends BaseWindow {
     /** 障碍或地图边界变化版本，供局部流场按需刷新 */
     private _navigationRevision: number = 0;
+    /** 是否存在尚未消费的导航变化 */
+    private _hasNavigationChange: boolean = false;
+    /** 尚未消费的导航变化是否影响全部范围 */
+    private _navigationChangeFull: boolean = false;
+    /** 尚未消费的导航变化范围最小 X 列表 */
+    private readonly _navigationChangeMinXList: number[] = [];
+    /** 尚未消费的导航变化范围最大 X 列表 */
+    private readonly _navigationChangeMaxXList: number[] = [];
+    /** 尚未消费的导航变化范围最小 Y 列表 */
+    private readonly _navigationChangeMinYList: number[] = [];
+    /** 尚未消费的导航变化范围最大 Y 列表 */
+    private readonly _navigationChangeMaxYList: number[] = [];
     /** 地图半宽 */
     private _halfMapWidth: number = 0;
     /** 地图半高 */
@@ -115,13 +128,13 @@ export class PlayerCollisionSystem extends BaseWindow {
         this._halfMapWidth = mapWidth * 0.5;
         this._halfMapHeight = mapHeight * 0.5;
         this._mapBoundsEnabled = true;
-        this._navigationRevision += 1;
+        this._markFullNavigationChange();
     }
 
     /** 关闭地图矩形边界，用于动态大世界 */
     public disableMapBounds() {
         this._mapBoundsEnabled = false;
-        this._navigationRevision += 1;
+        this._markFullNavigationChange();
     }
 
     /** 注册或更新玩家碰撞障碍 */
@@ -129,12 +142,13 @@ export class PlayerCollisionSystem extends BaseWindow {
         const obstacle = this._buildObstacle(sourceId, worldPoints);
         const oldObstacle = this._obstacleMap.get(sourceId);
         if (oldObstacle !== undefined) {
+            this._markNavigationChangeByObstacle(oldObstacle);
             this._removeObstacleFromSpatialHash(oldObstacle);
         }
 
         this._obstacleMap.set(sourceId, obstacle);
         this._insertObstacleIntoSpatialHash(obstacle);
-        this._navigationRevision += 1;
+        this._markNavigationChangeByObstacle(obstacle);
     }
 
     /** 移除玩家碰撞障碍 */
@@ -146,20 +160,73 @@ export class PlayerCollisionSystem extends BaseWindow {
 
         this._removeObstacleFromSpatialHash(obstacle);
         this._obstacleMap.delete(sourceId);
-        this._navigationRevision += 1;
+        this._markNavigationChangeByObstacle(obstacle);
     }
 
     /** 清空全部玩家碰撞障碍 */
     public clearObstacle() {
+        if (this._obstacleMap.size > 0) {
+            this._markFullNavigationChange();
+        }
         this._obstacleMap.clear();
         this._spatialHashColumnMap.clear();
         this._queryObstacleList.length = 0;
-        this._navigationRevision += 1;
     }
 
     /** 当前静态导航数据版本 */
     public get navigationRevision() {
         return this._navigationRevision;
+    }
+
+    /** 访问并清空自上次消费以来累计的导航变化范围 */
+    public consumeNavigationChanges(visitor: NavigationChangeVisitor) {
+        if (!this._hasNavigationChange) {
+            return false;
+        }
+        if (this._navigationChangeFull) {
+            visitor(true, 0, 0, 0, 0);
+        } else {
+            for (let index = 0; index < this._navigationChangeMinXList.length; index++) {
+                visitor(
+                    false,
+                    this._navigationChangeMinXList[index],
+                    this._navigationChangeMaxXList[index],
+                    this._navigationChangeMinYList[index],
+                    this._navigationChangeMaxYList[index],
+                );
+            }
+        }
+        this._navigationChangeMinXList.length = 0;
+        this._navigationChangeMaxXList.length = 0;
+        this._navigationChangeMinYList.length = 0;
+        this._navigationChangeMaxYList.length = 0;
+        this._hasNavigationChange = false;
+        this._navigationChangeFull = false;
+        return true;
+    }
+
+    /** 标记整个导航范围发生变化 */
+    private _markFullNavigationChange() {
+        this._navigationRevision += 1;
+        this._hasNavigationChange = true;
+        this._navigationChangeFull = true;
+        this._navigationChangeMinXList.length = 0;
+        this._navigationChangeMaxXList.length = 0;
+        this._navigationChangeMinYList.length = 0;
+        this._navigationChangeMaxYList.length = 0;
+    }
+
+    /** 合并一个障碍的导航变化范围 */
+    private _markNavigationChangeByObstacle(obstacle: PlayerCollisionObstacle) {
+        this._navigationRevision += 1;
+        this._hasNavigationChange = true;
+        if (this._navigationChangeFull) {
+            return;
+        }
+        this._navigationChangeMinXList.push(obstacle.minX);
+        this._navigationChangeMaxXList.push(obstacle.maxX);
+        this._navigationChangeMinYList.push(obstacle.minY);
+        this._navigationChangeMaxYList.push(obstacle.maxY);
     }
 
     /** 判断标准圆形导航体能否安全占据指定世界坐标 */

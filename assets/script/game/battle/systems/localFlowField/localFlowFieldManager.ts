@@ -1,5 +1,5 @@
 import { _decorator, Component, Node, Vec3 } from 'cc';
-import { FlowFieldState, FlowQueryStatus, ILocalFlowField, MonsterNavigationMode } from './localFlowFieldTypes';
+import { FlowFieldState, FlowQueryStatus, ILocalFlowField, MonsterNavigationMode, NavigationChangeVisitor } from './localFlowFieldTypes';
 
 const { ccclass } = _decorator;
 
@@ -28,6 +28,12 @@ interface LocalFlowNavigationSource {
     readonly navigationRevision: number;
     /** 判断标准导航体能否占据世界坐标 */
     isWorldPositionWalkable(worldPosition: Vec3, radius: number): boolean;
+}
+
+/** 支持按世界范围报告变化的动态导航数据源 */
+interface RegionalLocalFlowNavigationSource extends LocalFlowNavigationSource {
+    /** 访问并清空累计的导航变化范围 */
+    consumeNavigationChanges(visitor: NavigationChangeVisitor): boolean;
 }
 
 const DIRECTION_X = new Int8Array([0, 0, 1, 1, 1, 0, -1, -1, -1]);
@@ -78,6 +84,8 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     private _state: FlowFieldState = FlowFieldState.UNINITIALIZED;
     /** 地图静态导航数据源 */
     private _navigationSource: LocalFlowNavigationSource = null;
+    /** 支持区域变化通知的动态导航数据源 */
+    private _regionalNavigationSource: RegionalLocalFlowNavigationSource = null;
     /** 玩家节点 */
     private _heroNode: Node = null;
     /** Cost 数据 */
@@ -126,6 +134,14 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     private _windowShiftY: number = 0;
     /** 是否必须完整读取 Cost */
     private _fullCostRebuild: boolean = true;
+    /** 待刷新的 Cost 局部范围最小 X */
+    private _dirtyCostMinX: number = GRID_WIDTH;
+    /** 待刷新的 Cost 局部范围最大 X */
+    private _dirtyCostMaxX: number = -1;
+    /** 待刷新的 Cost 局部范围最小 Y */
+    private _dirtyCostMinY: number = GRID_HEIGHT;
+    /** 待刷新的 Cost 局部范围最大 Y */
+    private _dirtyCostMaxY: number = -1;
     /** Cost 是否已有可复用数据 */
     private _costInitialized: boolean = false;
     /** 二叉堆当前数量 */
@@ -159,6 +175,17 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         invalidCellCount: 0,
     };
 
+    /** 动态导航变化访问器，避免消费变化范围时创建临时闭包 */
+    private readonly _navigationChangeVisitor: NavigationChangeVisitor = (
+        full: boolean,
+        minX: number,
+        maxX: number,
+        minY: number,
+        maxY: number,
+    ) => {
+        this.markCostDirtyByWorldBounds(full, minX, maxX, minY, maxY);
+    };
+
     /** 当前流场状态 */
     public get state() {
         return this._state;
@@ -170,8 +197,11 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     }
 
     /** 绑定地图数据源与玩家 */
-    public initialize(navigationSource: LocalFlowNavigationSource, heroNode: Node) {
+    public initialize(navigationSource: LocalFlowNavigationSource, heroNode: Node, useRegionalNavigationChanges: boolean = false) {
         this._navigationSource = navigationSource;
+        this._regionalNavigationSource = useRegionalNavigationChanges
+            ? navigationSource as RegionalLocalFlowNavigationSource
+            : null;
         this._heroNode = heroNode;
         heroNode.getWorldPosition(this._heroWorldPosition);
         this._playerWorldCellX = Math.floor(this._heroWorldPosition.x / CELL_SIZE);
@@ -179,8 +209,12 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         this._originWorldCellX = this._playerWorldCellX - HALF_GRID_WIDTH;
         this._originWorldCellY = this._playerWorldCellY - HALF_GRID_HEIGHT;
         this._navigationRevision = navigationSource.navigationRevision;
+        if (this._regionalNavigationSource !== null) {
+            this._regionalNavigationSource.consumeNavigationChanges(this._navigationChangeVisitor);
+        }
         this._targetDirty = true;
         this._costDirty = true;
+        this._fullCostRebuild = true;
         this.rebuildIfDirty();
     }
 
@@ -210,10 +244,39 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
 
         if (this._navigationRevision !== this._navigationSource.navigationRevision) {
             this._navigationRevision = this._navigationSource.navigationRevision;
-            this._costDirty = true;
-            this._fullCostRebuild = true;
+            if (this._regionalNavigationSource === null) {
+                this._costDirty = true;
+                this._fullCostRebuild = true;
+            } else if (!this._regionalNavigationSource.consumeNavigationChanges(this._navigationChangeVisitor)) {
+                throw new Error('[LocalFlowFieldManager] 导航版本变化但缺少区域变化数据');
+            }
         }
         this.rebuildIfDirty();
+    }
+
+    /** 按障碍世界范围标记需要重新采样的 Cost 格 */
+    private markCostDirtyByWorldBounds(full: boolean, minX: number, maxX: number, minY: number, maxY: number) {
+        if (full) {
+            this._costDirty = true;
+            this._fullCostRebuild = true;
+            return;
+        }
+        /** 障碍体积变化会影响的局部格最小 X */
+        const localMinX = Math.floor((minX - NAV_AGENT_RADIUS) / CELL_SIZE) - this._originWorldCellX;
+        /** 障碍体积变化会影响的局部格最大 X */
+        const localMaxX = Math.floor((maxX + NAV_AGENT_RADIUS) / CELL_SIZE) - this._originWorldCellX;
+        /** 障碍体积变化会影响的局部格最小 Y */
+        const localMinY = Math.floor((minY - NAV_AGENT_RADIUS) / CELL_SIZE) - this._originWorldCellY;
+        /** 障碍体积变化会影响的局部格最大 Y */
+        const localMaxY = Math.floor((maxY + NAV_AGENT_RADIUS) / CELL_SIZE) - this._originWorldCellY;
+        if (localMaxX < 0 || localMinX >= GRID_WIDTH || localMaxY < 0 || localMinY >= GRID_HEIGHT) {
+            return;
+        }
+        this._dirtyCostMinX = Math.min(this._dirtyCostMinX, Math.max(0, localMinX));
+        this._dirtyCostMaxX = Math.max(this._dirtyCostMaxX, Math.min(GRID_WIDTH - 1, localMaxX));
+        this._dirtyCostMinY = Math.min(this._dirtyCostMinY, Math.max(0, localMinY));
+        this._dirtyCostMaxY = Math.max(this._dirtyCostMaxY, Math.min(GRID_HEIGHT - 1, localMaxY));
+        this._costDirty = true;
     }
 
     /** 判断世界坐标是否进入内层接管矩形 */
@@ -392,14 +455,26 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
 
     /** 全量读取当前窗口的导航 Cost */
     private rebuildCostField() {
-        if (this._costInitialized && !this._fullCostRebuild
-            && Math.abs(this._windowShiftX) < GRID_WIDTH
-            && Math.abs(this._windowShiftY) < GRID_HEIGHT) {
-            this.rebuildShiftedCostField();
+        if (this._costInitialized && !this._fullCostRebuild) {
+            if (this._windowShiftX !== 0 || this._windowShiftY !== 0) {
+                if (Math.abs(this._windowShiftX) < GRID_WIDTH && Math.abs(this._windowShiftY) < GRID_HEIGHT) {
+                    this.rebuildShiftedCostField();
+                } else {
+                    this.rebuildFullCostField();
+                    return;
+                }
+            }
+            this.rebuildDirtyCostField();
+            this.resetCostDirtyRange();
             this._windowShiftX = 0;
             this._windowShiftY = 0;
             return;
         }
+        this.rebuildFullCostField();
+    }
+
+    /** 全量读取当前窗口的导航 Cost */
+    private rebuildFullCostField() {
         for (let localY = 0; localY < GRID_HEIGHT; localY++) {
             const worldY = (this._originWorldCellY + localY + 0.5) * CELL_SIZE;
             for (let localX = 0; localX < GRID_WIDTH; localX++) {
@@ -414,8 +489,35 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         }
         this._costInitialized = true;
         this._fullCostRebuild = false;
+        this.resetCostDirtyRange();
         this._windowShiftX = 0;
         this._windowShiftY = 0;
+    }
+
+    /** 只重新采样障碍变化覆盖的 Cost 格 */
+    private rebuildDirtyCostField() {
+        if (this._dirtyCostMaxX < this._dirtyCostMinX || this._dirtyCostMaxY < this._dirtyCostMinY) {
+            return;
+        }
+        for (let localY = this._dirtyCostMinY; localY <= this._dirtyCostMaxY; localY++) {
+            const worldY = (this._originWorldCellY + localY + 0.5) * CELL_SIZE;
+            for (let localX = this._dirtyCostMinX; localX <= this._dirtyCostMaxX; localX++) {
+                const worldX = (this._originWorldCellX + localX + 0.5) * CELL_SIZE;
+                this._queryWorldPosition.set(worldX, worldY, 0);
+                this._costField[this.localCellToIndex(localX, localY)] = this._navigationSource.isWorldPositionWalkable(
+                    this._queryWorldPosition,
+                    NAV_AGENT_RADIUS,
+                ) ? NORMAL_COST : BLOCKED;
+            }
+        }
+    }
+
+    /** 清空 Cost 局部脏范围 */
+    private resetCostDirtyRange() {
+        this._dirtyCostMinX = GRID_WIDTH;
+        this._dirtyCostMaxX = -1;
+        this._dirtyCostMinY = GRID_HEIGHT;
+        this._dirtyCostMaxY = -1;
     }
 
     /** 复用窗口重叠区域，只查询新进入的行列 */

@@ -251,9 +251,7 @@ export class ChunkGenerator {
         /** 当前生成节点 */
         const node = this._config.spawnPooledNode(item.poolKey, parent);
         node.active = true;
-        /** 预制体原始缩放 */
-        const originalScale = node.scale.clone();
-        node.setScale(item.allowFlipX && flipX ? -originalScale.x * scaleFactor : originalScale.x * scaleFactor, originalScale.y * scaleFactor, originalScale.z);
+        node.setScale(item.allowFlipX && flipX ? -scaleFactor : scaleFactor, scaleFactor, 1);
         /** 当前碰撞器列表 */
         const colliderList = item.obstacle ? node.getComponentsInChildren(BoxCollider2D) : [];
         if (item.obstacle && colliderList.length === 0) {

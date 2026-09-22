@@ -38,8 +38,12 @@ export class ChunkStreamingSystem extends Component implements BattleFrameTask {
     };
 
     /** 由战斗分帧调度器执行本帧地块工作 */
-    public processFrameTask() {
-        this._streamingWorld.processStreamingWork(this._unloadItemBudgetPerFrame, this._generationItemBudgetPerFrame);
+    public processFrameTask(deltaTime: number) {
+        this._streamingWorld.processStreamingWork(
+            this._unloadItemBudgetPerFrame,
+            this._generationItemBudgetPerFrame,
+            deltaTime,
+        );
     }
 
     protected onDestroy() {
