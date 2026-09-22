@@ -99,8 +99,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
+      "x": 0.7,
+      "y": 0.7,
       "z": 1
     },
     "_mobility": 0,
@@ -169,7 +169,7 @@
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 1,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -247,13 +247,13 @@
     "_restitution": 0,
     "_offset": {
       "__type__": "cc.Vec2",
-      "x": 9.1,
-      "y": 16
+      "x": 3.6,
+      "y": 7.2
     },
     "_size": {
       "__type__": "cc.Size",
-      "width": 145.1,
-      "height": 60
+      "width": 113,
+      "height": 42.4
     },
     "_id": ""
   },
