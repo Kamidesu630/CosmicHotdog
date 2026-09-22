@@ -51,6 +51,7 @@ export class MapInitSystems extends BaseWindow {
         super();
         this.views['worldRoot'] = null;
         this.views['mapRoot'] = null;
+        this.views['mapLightRoot'] = null;
         this.views['entityRoot'] = null;
         this.views['bulletRoot'] = null;
         this.views['effectRoot'] = null;
@@ -84,6 +85,7 @@ export class MapInitSystems extends BaseWindow {
         app.combatData.battlePauseSystem.resetToPaused();
         app.combatData.worldRoot = {
             mapRoot: this.views['mapRoot'],
+            mapLightRoot: this.views['mapLightRoot'],
             entityRoot: this.views['entityRoot'],
             bulletRoot: this.views['bulletRoot'],
             effectRoot: this.views['effectRoot'],
@@ -268,9 +270,39 @@ export class MapInitSystems extends BaseWindow {
 
         playerScript.initUI();
 
+        await this.initPlayerFireLight(player, heroData.bundle);
+
         // const monsetrScript = this.views['enemy'].addComponent(UnitController);
         // monsetrScript.enemyId = 1;
         // monsetrScript.initUI();
+    }
+
+    /** 初始化分别位于地图层与子弹层的角色火把光晕 */
+    private async initPlayerFireLight(player: Node, playerBundleName: string) {
+        /** 地图层与子弹层火把光晕预制体 */
+        const [mapFireLightPrefab, bulletFireLightPrefab] = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(
+                'common/prefab/playerFireLight',
+                Prefab,
+                playerBundleName,
+            ),
+            app.loadResMgr.loadAsset<Prefab>(
+                'common/prefab/playerFireLight_2',
+                Prefab,
+                playerBundleName,
+            ),
+        ]);
+        /** 地图层火把光晕 */
+        const mapFireLight = instantiate(mapFireLightPrefab);
+        /** 子弹层火把光晕 */
+        const bulletFireLight = instantiate(bulletFireLightPrefab);
+        this.views['mapLightRoot'].addChild(mapFireLight);
+        this.views['bulletRoot'].addChild(bulletFireLight);
+
+        app.combatData.unitRegistrySystem.registerUnitPositionSyncNodes(
+            player,
+            [mapFireLight, bulletFireLight],
+        );
     }
 
     /**动态加载资源*/

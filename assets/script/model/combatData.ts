@@ -326,13 +326,13 @@ export class CombatData{
     }
 
     /**世界根节点*/
-    private _worldRoot:{mapRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node} = null;
+    private _worldRoot:{mapRoot:Node,mapLightRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node} = null;
     /**设置地图根节点*/
-    set worldRoot(val:{mapRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node}){
+    set worldRoot(val:{mapRoot:Node,mapLightRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node}){
         this._worldRoot = val;
     }
     /**获取地图根节点*/
-    get worldRoot():{mapRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node}{
+    get worldRoot():{mapRoot:Node,mapLightRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node}{
         return this._worldRoot;
     }
 

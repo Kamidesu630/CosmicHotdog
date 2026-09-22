@@ -91,6 +91,8 @@ export interface BattleUnitRuntime {
     worldPosition: Vec3;
     /** 是否启用世界坐标缓存 */
     useWorldPositionCache: boolean;
+    /** 随单位世界坐标同步的节点列表 */
+    positionSyncNodes: Node[];
     /** 受击区域的最大世界延伸半径 */
     targetSpatialRadius: number;
 }
@@ -193,6 +195,7 @@ export class UnitRegistrySystem extends BaseWindow {
             hitAreaNode: null,
             worldPosition: null,
             useWorldPositionCache: false,
+            positionSyncNodes: [],
             targetSpatialRadius: 0,
         };
 
@@ -287,13 +290,7 @@ export class UnitRegistrySystem extends BaseWindow {
             return;
         }
 
-        if (runtime.worldPosition === null) {
-            runtime.worldPosition = new Vec3();
-        }
-        runtime.worldPosition.set(worldPosition);
-        runtime.useWorldPositionCache = true;
-        this._updateRuntimeSpatialBucket(runtime, worldPosition);
-        this._updateRuntimeTargetSpatialBucket(runtime, worldPosition);
+        this._updateRuntimeWorldPosition(runtime, worldPosition);
     }
 
     /**
@@ -307,13 +304,26 @@ export class UnitRegistrySystem extends BaseWindow {
             return;
         }
 
-        if (runtime.worldPosition === null) {
-            runtime.worldPosition = new Vec3();
+        this._updateRuntimeWorldPosition(runtime, worldPosition);
+    }
+
+    /**
+     * 注册随单位世界坐标同步的节点
+     * @param unitNode 单位节点
+     * @param syncNodes 需要同步坐标的节点列表
+     */
+    public registerUnitPositionSyncNodes(unitNode: Node, syncNodes: Node[]) {
+        const runtime = this.getUnitByNode(unitNode);
+        if (runtime === null) {
+            throw new Error('[UnitRegistrySystem] 注册坐标同步节点失败：单位尚未注册');
         }
-        runtime.worldPosition.set(worldPosition);
-        runtime.useWorldPositionCache = true;
-        this._updateRuntimeSpatialBucket(runtime, worldPosition);
-        this._updateRuntimeTargetSpatialBucket(runtime, worldPosition);
+
+        for (let i = 0; i < syncNodes.length; i++) {
+            runtime.positionSyncNodes.push(syncNodes[i]);
+        }
+        /** 单位当前世界坐标 */
+        const worldPosition = this.getUnitWorldPositionByNode(unitNode);
+        this._syncRuntimePositionNodes(runtime, worldPosition);
     }
 
     /**
@@ -343,6 +353,27 @@ export class UnitRegistrySystem extends BaseWindow {
             return node.getWorldPosition(out);
         }
         return node.getWorldPosition();
+    }
+
+    /** 更新单位坐标缓存、空间索引及坐标同步节点 */
+    private _updateRuntimeWorldPosition(runtime: BattleUnitRuntime, worldPosition: Vec3) {
+        if (runtime.worldPosition === null) {
+            runtime.worldPosition = new Vec3();
+        }
+        runtime.worldPosition.set(worldPosition);
+        runtime.useWorldPositionCache = true;
+        this._updateRuntimeSpatialBucket(runtime, worldPosition);
+        this._updateRuntimeTargetSpatialBucket(runtime, worldPosition);
+        this._syncRuntimePositionNodes(runtime, worldPosition);
+    }
+
+    /** 将单位世界坐标同步到已登记节点 */
+    private _syncRuntimePositionNodes(runtime: BattleUnitRuntime, worldPosition: Vec3) {
+        /** 当前单位登记的坐标同步节点 */
+        const syncNodes = runtime.positionSyncNodes;
+        for (let i = 0; i < syncNodes.length; i++) {
+            syncNodes[i].setWorldPosition(worldPosition);
+        }
     }
 
     /**
