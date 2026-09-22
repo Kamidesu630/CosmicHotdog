@@ -35,6 +35,20 @@ interface PlayerCollisionObstacle {
     minY: number;
     /** 包围盒最大 Y */
     maxY: number;
+    /** 当前占用的空间哈希网格列表 */
+    gridCellList: PlayerCollisionGridCell[];
+    /** 最近一次候选查询代次 */
+    queryGeneration: number;
+}
+
+/** 玩家碰撞空间哈希网格 */
+interface PlayerCollisionGridCell {
+    /** 网格横坐标 */
+    cellX: number;
+    /** 网格纵坐标 */
+    cellY: number;
+    /** 网格内障碍列表 */
+    obstacleList: PlayerCollisionObstacle[];
 }
 
 /** 碰撞结果缓存 */
@@ -62,8 +76,14 @@ export class PlayerCollisionSystem extends BaseWindow {
 
     /** 玩家障碍缓存表 */
     private _obstacleMap: Map<string, PlayerCollisionObstacle> = new Map<string, PlayerCollisionObstacle>();
-    /** 玩家障碍顺序列表 */
-    private _obstacleList: PlayerCollisionObstacle[] = [];
+    /** 空间哈希网格尺寸 */
+    private readonly _spatialHashCellSize: number = 256;
+    /** 按横纵坐标组织的障碍空间哈希 */
+    private _spatialHashColumnMap: Map<number, Map<number, PlayerCollisionGridCell>> = new Map<number, Map<number, PlayerCollisionGridCell>>();
+    /** 当前查询候选障碍复用列表 */
+    private _queryObstacleList: PlayerCollisionObstacle[] = [];
+    /** 当前候选查询代次 */
+    private _queryGeneration: number = 0;
 
     /** 单次解算最大迭代次数 */
     private _maxResolveIteration: number = 3;
@@ -109,17 +129,11 @@ export class PlayerCollisionSystem extends BaseWindow {
         const obstacle = this._buildObstacle(sourceId, worldPoints);
         const oldObstacle = this._obstacleMap.get(sourceId);
         if (oldObstacle !== undefined) {
-            const oldIndex = this._obstacleList.indexOf(oldObstacle);
-            if (oldIndex >= 0) {
-                this._obstacleList[oldIndex] = obstacle;
-            }
-            this._obstacleMap.set(sourceId, obstacle);
-            this._navigationRevision += 1;
-            return;
+            this._removeObstacleFromSpatialHash(oldObstacle);
         }
 
         this._obstacleMap.set(sourceId, obstacle);
-        this._obstacleList.push(obstacle);
+        this._insertObstacleIntoSpatialHash(obstacle);
         this._navigationRevision += 1;
     }
 
@@ -130,10 +144,7 @@ export class PlayerCollisionSystem extends BaseWindow {
             return;
         }
 
-        const index = this._obstacleList.indexOf(obstacle);
-        if (index >= 0) {
-            this._obstacleList.splice(index, 1);
-        }
+        this._removeObstacleFromSpatialHash(obstacle);
         this._obstacleMap.delete(sourceId);
         this._navigationRevision += 1;
     }
@@ -141,7 +152,8 @@ export class PlayerCollisionSystem extends BaseWindow {
     /** 清空全部玩家碰撞障碍 */
     public clearObstacle() {
         this._obstacleMap.clear();
-        this._obstacleList.length = 0;
+        this._spatialHashColumnMap.clear();
+        this._queryObstacleList.length = 0;
         this._navigationRevision += 1;
     }
 
@@ -162,8 +174,9 @@ export class PlayerCollisionSystem extends BaseWindow {
         const maxX = worldPosition.x + radius;
         const minY = worldPosition.y - radius;
         const maxY = worldPosition.y + radius;
-        for (let i = 0; i < this._obstacleList.length; i++) {
-            const obstacle = this._obstacleList[i];
+        const obstacleList = this._collectObstacleCandidates(minX, maxX, minY, maxY);
+        for (let i = 0; i < obstacleList.length; i++) {
+            const obstacle = obstacleList[i];
             if (!this._isAabbOverlap(minX, maxX, minY, maxY, obstacle)) {
                 continue;
             }
@@ -315,7 +328,90 @@ export class PlayerCollisionSystem extends BaseWindow {
             maxX: maxX,
             minY: minY,
             maxY: maxY,
+            gridCellList: [],
+            queryGeneration: 0,
         };
+    }
+
+    /** 将障碍写入覆盖到的空间哈希网格 */
+    private _insertObstacleIntoSpatialHash(obstacle: PlayerCollisionObstacle) {
+        const minCellX = Math.floor(obstacle.minX / this._spatialHashCellSize);
+        const maxCellX = Math.floor(obstacle.maxX / this._spatialHashCellSize);
+        const minCellY = Math.floor(obstacle.minY / this._spatialHashCellSize);
+        const maxCellY = Math.floor(obstacle.maxY / this._spatialHashCellSize);
+        for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
+            let rowMap = this._spatialHashColumnMap.get(cellX);
+            if (rowMap === undefined) {
+                rowMap = new Map<number, PlayerCollisionGridCell>();
+                this._spatialHashColumnMap.set(cellX, rowMap);
+            }
+            for (let cellY = minCellY; cellY <= maxCellY; cellY++) {
+                let gridCell = rowMap.get(cellY);
+                if (gridCell === undefined) {
+                    gridCell = { cellX: cellX, cellY: cellY, obstacleList: [] };
+                    rowMap.set(cellY, gridCell);
+                }
+                gridCell.obstacleList.push(obstacle);
+                obstacle.gridCellList.push(gridCell);
+            }
+        }
+    }
+
+    /** 从空间哈希网格移除障碍 */
+    private _removeObstacleFromSpatialHash(obstacle: PlayerCollisionObstacle) {
+        for (let cellIndex = 0; cellIndex < obstacle.gridCellList.length; cellIndex++) {
+            const gridCell = obstacle.gridCellList[cellIndex];
+            const obstacleIndex = gridCell.obstacleList.indexOf(obstacle);
+            if (obstacleIndex < 0) {
+                throw new Error(`[PlayerCollisionSystem] 空间哈希缺少待移除障碍: sourceId=${obstacle.sourceId}`);
+            }
+            const lastObstacle = gridCell.obstacleList[gridCell.obstacleList.length - 1];
+            gridCell.obstacleList[obstacleIndex] = lastObstacle;
+            gridCell.obstacleList.pop();
+            if (gridCell.obstacleList.length > 0) {
+                continue;
+            }
+            const rowMap = this._spatialHashColumnMap.get(gridCell.cellX);
+            if (rowMap === undefined) {
+                throw new Error(`[PlayerCollisionSystem] 空间哈希缺少待移除列: cellX=${gridCell.cellX}`);
+            }
+            rowMap.delete(gridCell.cellY);
+            if (rowMap.size === 0) {
+                this._spatialHashColumnMap.delete(gridCell.cellX);
+            }
+        }
+        obstacle.gridCellList.length = 0;
+    }
+
+    /** 收集查询包围盒覆盖网格内的去重障碍 */
+    private _collectObstacleCandidates(minX: number, maxX: number, minY: number, maxY: number) {
+        this._queryGeneration += 1;
+        this._queryObstacleList.length = 0;
+        const minCellX = Math.floor(minX / this._spatialHashCellSize);
+        const maxCellX = Math.floor(maxX / this._spatialHashCellSize);
+        const minCellY = Math.floor(minY / this._spatialHashCellSize);
+        const maxCellY = Math.floor(maxY / this._spatialHashCellSize);
+        for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
+            const rowMap = this._spatialHashColumnMap.get(cellX);
+            if (rowMap === undefined) {
+                continue;
+            }
+            for (let cellY = minCellY; cellY <= maxCellY; cellY++) {
+                const gridCell = rowMap.get(cellY);
+                if (gridCell === undefined) {
+                    continue;
+                }
+                for (let obstacleIndex = 0; obstacleIndex < gridCell.obstacleList.length; obstacleIndex++) {
+                    const obstacle = gridCell.obstacleList[obstacleIndex];
+                    if (obstacle.queryGeneration === this._queryGeneration) {
+                        continue;
+                    }
+                    obstacle.queryGeneration = this._queryGeneration;
+                    this._queryObstacleList.push(obstacle);
+                }
+            }
+        }
+        return this._queryObstacleList;
     }
 
     /** 将世界坐标夹到地图矩形边界内 */
@@ -370,9 +466,10 @@ export class PlayerCollisionSystem extends BaseWindow {
         /** 扫掠包围盒最大 Y */
         const sweepMaxY = Math.max(fromWorldPos.y, candidateWorldPos.y) + radius;
 
-        for (let i = 0; i < this._obstacleList.length; i++) {
+        const obstacleList = this._collectObstacleCandidates(sweepMinX, sweepMaxX, sweepMinY, sweepMaxY);
+        for (let i = 0; i < obstacleList.length; i++) {
             /** 当前障碍 */
-            const obstacle = this._obstacleList[i];
+            const obstacle = obstacleList[i];
             if (!this._isAabbOverlap(sweepMinX, sweepMaxX, sweepMinY, sweepMaxY, obstacle)) {
                 continue;
             }
