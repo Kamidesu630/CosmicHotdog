@@ -46,6 +46,12 @@ export interface ChunkVisualCullingRegistry {
     unregisterTerrainVisual(node: Node): void;
 }
 
+/** 程序化地形遮挡透明注册器 */
+export interface ChunkOcclusionFadeRegistry {
+    registerOccluder(node: Node): void;
+    unregisterOccluder(node: Node): void;
+}
+
 /** 动态九宫格 Chunk Streaming 世界 */
 export class ChunkStreamingWorld {
     /** 世界配置 */
@@ -66,6 +72,10 @@ export class ChunkStreamingWorld {
     private _visualCullingRegistry: ChunkVisualCullingRegistry = null;
     /** 已注册到视觉裁剪系统的节点集合 */
     private readonly _visualRegisteredNodeSet: Set<Node> = new Set<Node>();
+    /** 当前地形遮挡透明注册器 */
+    private _occlusionFadeRegistry: ChunkOcclusionFadeRegistry = null;
+    /** 已注册到遮挡透明系统的节点集合 */
+    private readonly _occlusionRegisteredNodeSet: Set<Node> = new Set<Node>();
     /** 等待分帧生成的地块队列 */
     private readonly _generationQueue: ChunkInstance[] = [];
     /** 等待分帧回收的地块队列 */
@@ -169,6 +179,21 @@ export class ChunkStreamingWorld {
         this._visualCullingRegistry = registry;
         for (const instance of this._loadedChunkMap.values()) {
             instance.generator.forEachGeneratedNode((node: Node) => this.registerGeneratedNodeVisual(node));
+        }
+    }
+
+    /** 接入遮挡透明系统，并注册当前已生成的遮挡节点 */
+    public setOcclusionFadeRegistry(registry: ChunkOcclusionFadeRegistry) {
+        if (this._occlusionFadeRegistry !== null) {
+            throw new Error('[ChunkStreamingWorld] 遮挡透明注册器重复设置');
+        }
+        this._occlusionFadeRegistry = registry;
+        for (const instance of this._loadedChunkMap.values()) {
+            instance.generator.forEachGeneratedNode((node: Node, occludesPlayer: boolean) => {
+                if (occludesPlayer) {
+                    this.registerGeneratedNodeOcclusion(node);
+                }
+            });
         }
     }
 
@@ -288,8 +313,18 @@ export class ChunkStreamingWorld {
             sourceKey: `${chunkX}_${chunkY}_${instanceId}`,
             spawnPooledNode: this._config.spawnPooledNode,
             recyclePooledNode: this._config.recyclePooledNode,
-            onGeneratedNode: (node: Node) => this.registerGeneratedNodeVisual(node),
-            onBeforeRecycleNode: (node: Node) => this.unregisterGeneratedNodeVisual(node),
+            onGeneratedNode: (node: Node, occludesPlayer: boolean) => {
+                this.registerGeneratedNodeVisual(node);
+                if (occludesPlayer) {
+                    this.registerGeneratedNodeOcclusion(node);
+                }
+            },
+            onBeforeRecycleNode: (node: Node, occludesPlayer: boolean) => {
+                this.unregisterGeneratedNodeVisual(node);
+                if (occludesPlayer) {
+                    this.unregisterGeneratedNodeOcclusion(node);
+                }
+            },
         });
         generator.beginGenerate(chunkSeed, createChunkGenerationProfile(chunkType, this._config.prefabSet));
         /** 当前加载地块实例 */
@@ -403,6 +438,24 @@ export class ChunkStreamingWorld {
         }
         this._visualCullingRegistry.unregisterTerrainVisual(node);
         this._visualRegisteredNodeSet.delete(node);
+    }
+
+    /** 将新生成节点接入遮挡透明系统 */
+    private registerGeneratedNodeOcclusion(node: Node) {
+        if (this._occlusionFadeRegistry === null) {
+            return;
+        }
+        this._occlusionFadeRegistry.registerOccluder(node);
+        this._occlusionRegisteredNodeSet.add(node);
+    }
+
+    /** 将即将回收的节点移出遮挡透明系统 */
+    private unregisterGeneratedNodeOcclusion(node: Node) {
+        if (!this._occlusionRegisteredNodeSet.has(node)) {
+            return;
+        }
+        this._occlusionFadeRegistry.unregisterOccluder(node);
+        this._occlusionRegisteredNodeSet.delete(node);
     }
 }
 

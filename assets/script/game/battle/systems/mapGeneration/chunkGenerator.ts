@@ -38,9 +38,9 @@ export interface ChunkGeneratorConfig {
     /** 回收池节点 */
     recyclePooledNode(poolKey: string, node: Node): void;
     /** 单个地形节点生成完成 */
-    onGeneratedNode(node: Node): void;
+    onGeneratedNode(node: Node, occludesPlayer: boolean): void;
     /** 单个地形节点即将回收 */
-    onBeforeRecycleNode(node: Node): void;
+    onBeforeRecycleNode(node: Node, occludesPlayer: boolean): void;
 }
 
 /** 已生成障碍占用记录 */
@@ -71,6 +71,8 @@ interface GeneratedNodeRecord {
     poolKey: string;
     /** 节点注册的障碍编号列表 */
     obstacleSourceIdList: string[];
+    /** 是否会遮挡玩家视线 */
+    occludesPlayer: boolean;
 }
 
 /** 单类元素的分帧生成状态 */
@@ -163,9 +165,11 @@ export class ChunkGenerator {
     }
 
     /** 遍历本生成器创建的全部地形节点 */
-    public forEachGeneratedNode(callback: (node: Node) => void) {
+    public forEachGeneratedNode(callback: (node: Node, occludesPlayer: boolean) => void) {
         for (let index = 0; index < this._generatedNodeList.length; index++) {
-            callback(this._generatedNodeList[index].node);
+            /** 当前生成节点记录 */
+            const record = this._generatedNodeList[index];
+            callback(record.node, record.occludesPlayer);
         }
     }
 
@@ -178,7 +182,7 @@ export class ChunkGenerator {
             this._spawnedObstacleList.length = 0;
             return true;
         }
-        this._config.onBeforeRecycleNode(record.node);
+        this._config.onBeforeRecycleNode(record.node, record.occludesPlayer);
         for (let index = 0; index < record.obstacleSourceIdList.length; index++) {
             this._config.obstacleRegistry.unregister(record.obstacleSourceIdList[index]);
         }
@@ -268,8 +272,13 @@ export class ChunkGenerator {
         if (item.obstacle) {
             this._spawnedObstacleList.push({ x: node.position.x - this._config.originX, y: node.position.y - this._config.originY, spawnRadius });
         }
-        this._generatedNodeList.push({ node: node, poolKey: item.poolKey, obstacleSourceIdList: obstacleSourceIdList });
-        this._config.onGeneratedNode(node);
+        this._generatedNodeList.push({
+            node: node,
+            poolKey: item.poolKey,
+            obstacleSourceIdList: obstacleSourceIdList,
+            occludesPlayer: item.occludesPlayer,
+        });
+        this._config.onGeneratedNode(node, item.occludesPlayer);
     }
 
     /** 尝试寻找合法且保持连通的位置 */

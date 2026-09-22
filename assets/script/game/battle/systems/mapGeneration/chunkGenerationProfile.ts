@@ -31,6 +31,8 @@ export interface SpawnItemConfig {
     scaleVariance: number;
     /** 是否允许水平翻转 */
     allowFlipX: boolean;
+    /** 是否会遮挡玩家视线 */
+    occludesPlayer: boolean;
 }
 
 /** 聚集区域生成规则 */
@@ -80,9 +82,9 @@ export interface ChunkGenerationProfile {
 /** 根据地块类型创建生成方案 */
 export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPrefabSet): ChunkGenerationProfile {
     /** 树木资源配置 */
-    const treeItemList = createItemList(prefabSet.treePrefabList, [25, 30].slice(0, prefabSet.treePrefabList.length), true, 0.25);
+    const treeItemList = createItemList(prefabSet.treePrefabList, [25, 30].slice(0, prefabSet.treePrefabList.length), true, 0.25, true);
     /** 石头资源配置 */
-    const stoneItemList = createItemList(prefabSet.stonePrefabList, [40, 50, 45].slice(0, prefabSet.stonePrefabList.length), true, 0.25);
+    const stoneItemList = createItemList(prefabSet.stonePrefabList, [40, 50, 45].slice(0, prefabSet.stonePrefabList.length), true, 0.25, false);
 
     if (type === ChunkType.Open) {
         return {
@@ -112,7 +114,13 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
 }
 
 /** 创建同类资源配置列表 */
-function createItemList(prefabList: readonly Prefab[], spawnRadiusList: readonly number[], obstacle: boolean, scaleVariance: number) {
+function createItemList(
+    prefabList: readonly Prefab[],
+    spawnRadiusList: readonly number[],
+    obstacle: boolean,
+    scaleVariance: number,
+    occludesPlayer: boolean,
+) {
     if (prefabList.length !== spawnRadiusList.length) {
         throw new Error('[ChunkGenerationProfile] 预制体与生成半径数量不一致');
     }
@@ -127,6 +135,7 @@ function createItemList(prefabList: readonly Prefab[], spawnRadiusList: readonly
             obstacle: obstacle,
             scaleVariance: scaleVariance,
             allowFlipX: true,
+            occludesPlayer: occludesPlayer,
         };
     }
     return itemList;

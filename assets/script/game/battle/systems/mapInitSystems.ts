@@ -24,6 +24,7 @@ import { EnemyAiScheduler } from './enemyAiScheduler';
 import { DamageNumberSystem } from './damageNumberSystem';
 import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
+import { BattleOcclusionFadeSystem } from './battleOcclusionFadeSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { sampleChunkTypeWeight } from './mapGeneration/worldGenerationRules';
@@ -134,6 +135,7 @@ export class MapInitSystems extends BaseWindow {
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
         this.initBattleVisualCullingSystem();
+        this.initBattleOcclusionFadeSystem();
         await this.initMapDropSystems(mapWidth, mapHeight);
         for (let mapIndex = 0; mapIndex < mapNodeList.length; mapIndex++) {
             await this.initBuildingSystems(mapNodeList[mapIndex]);
@@ -765,6 +767,17 @@ export class MapInitSystems extends BaseWindow {
             unboundedWorld: this._mapData.bundle === 'map_2',
         });
         await script.waitUntilReady();
+    }
+
+    /** 初始化角色遮挡物半透明系统 */
+    public initBattleOcclusionFadeSystem() {
+        if (this._streamingWorld === null) {
+            return;
+        }
+        /** 遮挡物半透明系统 */
+        const script = this.node.addComponent(BattleOcclusionFadeSystem);
+        script.initUI();
+        this._streamingWorld.setOcclusionFadeRegistry(script);
     }
 
     /** 初始化地图随机事件系统 */
