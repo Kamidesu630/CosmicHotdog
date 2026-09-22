@@ -1,5 +1,5 @@
 import { _decorator, Component, Node, Vec3 } from 'cc';
-import { FlowFieldState, FlowQueryStatus, ILocalFlowField, MonsterNavigationMode, NavigationChangeVisitor } from './localFlowFieldTypes';
+import { FlowFieldState, FlowPatchState, FlowQueryStatus, ILocalFlowField, MonsterNavigationMode, NavigationChangeVisitor } from './localFlowFieldTypes';
 
 const { ccclass } = _decorator;
 
@@ -9,7 +9,7 @@ const GRID_HEIGHT = 64;
 const CELL_COUNT = GRID_WIDTH * GRID_HEIGHT;
 const HALF_GRID_WIDTH = GRID_WIDTH >> 1;
 const HALF_GRID_HEIGHT = GRID_HEIGHT >> 1;
-const RECENTER_THRESHOLD_CELLS = 2;
+const RECENTER_THRESHOLD_CELLS = 4;
 const ENTER_MARGIN_CELLS = 4;
 const EXIT_MARGIN_CELLS = 2;
 const TARGET_RECOVERY_MAX_RADIUS = 4;
@@ -21,6 +21,8 @@ const UNREACHABLE = 0xffff;
 const ORTHOGONAL_COST = 10;
 const DIAGONAL_COST = 14;
 const PROFILE_SAMPLE_COUNT = 256;
+const PATCH_RADIUS_CELLS = 6;
+const PATCH_MAX_TARGET_DISTANCE_CELLS = 4;
 
 /** 局部流场读取的地图导航数据源 */
 interface LocalFlowNavigationSource {
@@ -75,6 +77,22 @@ export interface LocalFlowFieldProfile {
     recoverFailedMonsterCount: number;
     /** 查询到非法格的累计次数 */
     invalidCellCount: number;
+    /** 局部方向修补构建次数 */
+    patchBuildCount: number;
+    /** 局部方向修补成功次数 */
+    patchSuccessCount: number;
+    /** 局部方向修补回退全量重建次数 */
+    patchFallbackCount: number;
+    /** 最近一次局部方向修补耗时 */
+    lastPatchBuildMs: number;
+    /** 历史最大局部方向修补耗时 */
+    maxPatchBuildMs: number;
+    /** 最近一次局部方向修补覆盖格数 */
+    lastPatchCellCount: number;
+    /** 局部方向修补平均覆盖格数 */
+    averagePatchCellCount: number;
+    /** 最近一次 Base Target 与 Current Target 的格距 */
+    baseTargetDistanceCells: number;
 }
 
 /** 玩家中心 64×64 局部流场，所有普通怪共享同一份导航数据 */
@@ -92,10 +110,18 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     private _costField: Uint8Array = new Uint8Array(CELL_COUNT);
     /** 窗口平移时承接新布局的 Cost 缓冲 */
     private _costBuffer: Uint8Array = new Uint8Array(CELL_COUNT);
-    /** 积分距离数据 */
+    /** 对应 Base Target 的权威积分距离数据 */
     private readonly _integrationField: Uint16Array = new Uint16Array(CELL_COUNT);
-    /** 流场方向编码 */
+    /** 对应 Base Target 的权威方向编码 */
     private readonly _directionField: Uint8Array = new Uint8Array(CELL_COUNT);
+    /** 对应 Current Target 的局部修补积分数据 */
+    private readonly _patchIntegrationField: Uint16Array = new Uint16Array(CELL_COUNT);
+    /** 对应 Current Target 的局部修补方向编码 */
+    private readonly _patchDirectionField: Uint8Array = new Uint8Array(CELL_COUNT);
+    /** 当前格是否存在有效局部修补方向 */
+    private readonly _patchValidField: Uint8Array = new Uint8Array(CELL_COUNT);
+    /** Patch 路径校验访问标记 */
+    private readonly _patchTraceVisited: Uint8Array = new Uint8Array(CELL_COUNT);
     /** 二叉堆中的格子编号 */
     private readonly _heapCell: Uint16Array = new Uint16Array(CELL_COUNT);
     /** 二叉堆中的积分值 */
@@ -122,10 +148,24 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     private _playerWorldCellX: number = 0;
     /** 上次玩家世界格 Y */
     private _playerWorldCellY: number = 0;
-    /** 解析后的目标局部格 X */
-    private _targetLocalX: number = -1;
-    /** 解析后的目标局部格 Y */
-    private _targetLocalY: number = -1;
+    /** 当前玩家解析后的目标局部格 X */
+    private _currentTargetLocalX: number = -1;
+    /** 当前玩家解析后的目标局部格 Y */
+    private _currentTargetLocalY: number = -1;
+    /** 最近一次全量重建使用的目标局部格 X */
+    private _baseTargetLocalX: number = -1;
+    /** 最近一次全量重建使用的目标局部格 Y */
+    private _baseTargetLocalY: number = -1;
+    /** 当前局部修补状态 */
+    private _patchState: FlowPatchState = FlowPatchState.NONE;
+    /** Patch 区域最小 X */
+    private _patchMinX: number = 0;
+    /** Patch 区域最大 X */
+    private _patchMaxX: number = -1;
+    /** Patch 区域最小 Y */
+    private _patchMinY: number = 0;
+    /** Patch 区域最大 Y */
+    private _patchMaxY: number = -1;
     /** 上次读取的地图导航版本 */
     private _navigationRevision: number = -1;
     /** 本次窗口原点横向移动格数 */
@@ -173,6 +213,14 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         recoverMonsterCount: 0,
         recoverFailedMonsterCount: 0,
         invalidCellCount: 0,
+        patchBuildCount: 0,
+        patchSuccessCount: 0,
+        patchFallbackCount: 0,
+        lastPatchBuildMs: 0,
+        maxPatchBuildMs: 0,
+        lastPatchCellCount: 0,
+        averagePatchCellCount: 0,
+        baseTargetDistanceCells: 0,
     };
 
     /** 动态导航变化访问器，避免消费变化范围时创建临时闭包 */
@@ -194,6 +242,11 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     /** 当前性能统计 */
     public get profile() {
         return this._profile;
+    }
+
+    /** 当前局部方向修补状态 */
+    public get patchState() {
+        return this._patchState;
     }
 
     /** 绑定地图数据源与玩家 */
@@ -327,10 +380,12 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
             this._profile.invalidCellCount += 1;
             return FlowQueryStatus.UNREACHABLE;
         }
-        if (localX === this._targetLocalX && localY === this._targetLocalY) {
+        if (localX === this._currentTargetLocalX && localY === this._currentTargetLocalY) {
             return FlowQueryStatus.AT_TARGET;
         }
-        const directionCode = this._directionField[index];
+        const directionCode = this._patchState === FlowPatchState.READY && this._patchValidField[index] !== 0
+            ? this._patchDirectionField[index]
+            : this._directionField[index];
         if (directionCode <= 0 || directionCode > 8) {
             return FlowQueryStatus.INVALID;
         }
@@ -418,8 +473,7 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         if (!this._targetDirty && !this._costDirty) {
             return;
         }
-        const rebuildStart = performance.now();
-        this._state = FlowFieldState.BUILDING;
+        const costWasDirty = this._costDirty;
         if (this._costDirty) {
             const costStart = performance.now();
             this.rebuildCostField();
@@ -433,14 +487,37 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
             console.warn('[LocalFlowFieldManager] 玩家附近不存在合法流场目标格');
             return;
         }
+        this._costDirty = false;
+        this._targetDirty = false;
+        if (!costWasDirty && this._state === FlowFieldState.READY
+            && this._currentTargetLocalX === this._baseTargetLocalX
+            && this._currentTargetLocalY === this._baseTargetLocalY) {
+            this.clearPatch();
+            this._profile.baseTargetDistanceCells = 0;
+            return;
+        }
+        if (!costWasDirty && this._state === FlowFieldState.READY && this.canBuildPatch()) {
+            if (this.rebuildPatch()) {
+                return;
+            }
+            this._profile.patchFallbackCount += 1;
+        }
+        this.rebuildBaseFlow();
+    }
+
+    /** 全量重建权威 Base Integration 与 Base Direction */
+    private rebuildBaseFlow() {
+        const rebuildStart = performance.now();
+        this._state = FlowFieldState.BUILDING;
+        this.clearPatch();
         const integrationStart = performance.now();
         this.rebuildIntegrationField();
         this._profile.lastIntegrationBuildMs = performance.now() - integrationStart;
         const directionStart = performance.now();
         this.rebuildDirectionField();
         this._profile.lastDirectionBuildMs = performance.now() - directionStart;
-        this._costDirty = false;
-        this._targetDirty = false;
+        this._baseTargetLocalX = this._currentTargetLocalX;
+        this._baseTargetLocalY = this._currentTargetLocalY;
         this._state = FlowFieldState.READY;
         const rebuildMs = performance.now() - rebuildStart;
         this._profile.lastRebuildMs = rebuildMs;
@@ -552,8 +629,8 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         if (this.isInsideLocal(playerLocalX, playerLocalY)) {
             const playerIndex = this.localCellToIndex(playerLocalX, playerLocalY);
             if (this._costField[playerIndex] !== BLOCKED) {
-                this._targetLocalX = playerLocalX;
-                this._targetLocalY = playerLocalY;
+                this._currentTargetLocalX = playerLocalX;
+                this._currentTargetLocalY = playerLocalY;
                 return true;
             }
         }
@@ -569,16 +646,230 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
                         continue;
                     }
                     if (this._costField[this.localCellToIndex(localX, localY)] !== BLOCKED) {
-                        this._targetLocalX = localX;
-                        this._targetLocalY = localY;
+                        this._currentTargetLocalX = localX;
+                        this._currentTargetLocalY = localY;
                         return true;
                     }
                 }
             }
         }
-        this._targetLocalX = -1;
-        this._targetLocalY = -1;
+        this._currentTargetLocalX = -1;
+        this._currentTargetLocalY = -1;
         return false;
+    }
+
+    /** 判断本次仅 Target 变化是否允许尝试局部方向修补 */
+    private canBuildPatch() {
+        if (this._baseTargetLocalX < 0 || this._baseTargetLocalY < 0) {
+            return false;
+        }
+        const targetDistance = Math.max(
+            Math.abs(this._currentTargetLocalX - this._baseTargetLocalX),
+            Math.abs(this._currentTargetLocalY - this._baseTargetLocalY),
+        );
+        this._profile.baseTargetDistanceCells = targetDistance;
+        return targetDistance > 0 && targetDistance <= PATCH_MAX_TARGET_DISTANCE_CELLS;
+    }
+
+    /** 构建 Current Target 周围的局部方向修补 */
+    private rebuildPatch() {
+        const patchStart = performance.now();
+        this._patchState = FlowPatchState.BUILDING;
+        this._profile.patchBuildCount += 1;
+        this._patchMinX = Math.max(
+            0,
+            Math.min(this._baseTargetLocalX, this._currentTargetLocalX) - PATCH_RADIUS_CELLS,
+        );
+        this._patchMaxX = Math.min(
+            GRID_WIDTH - 1,
+            Math.max(this._baseTargetLocalX, this._currentTargetLocalX) + PATCH_RADIUS_CELLS,
+        );
+        this._patchMinY = Math.max(
+            0,
+            Math.min(this._baseTargetLocalY, this._currentTargetLocalY) - PATCH_RADIUS_CELLS,
+        );
+        this._patchMaxY = Math.min(
+            GRID_HEIGHT - 1,
+            Math.max(this._baseTargetLocalY, this._currentTargetLocalY) + PATCH_RADIUS_CELLS,
+        );
+        this._patchValidField.fill(0);
+        this._patchDirectionField.fill(0);
+        this._patchIntegrationField.fill(UNREACHABLE);
+        this.rebuildPatchIntegration();
+        this.rebuildPatchDirection();
+        const patchCellCount = (this._patchMaxX - this._patchMinX + 1) * (this._patchMaxY - this._patchMinY + 1);
+        this._profile.lastPatchCellCount = patchCellCount;
+        if (!this.validatePatchConnection()) {
+            this._patchState = FlowPatchState.FAILED;
+            this.recordPatchBuildTime(patchStart);
+            return false;
+        }
+        this._patchState = FlowPatchState.READY;
+        this._profile.patchSuccessCount += 1;
+        this._profile.averagePatchCellCount += (
+            patchCellCount - this._profile.averagePatchCellCount
+        ) / this._profile.patchSuccessCount;
+        this.recordPatchBuildTime(patchStart);
+        return true;
+    }
+
+    /** 在 Patch Region 内构建到 Current Target 的积分场 */
+    private rebuildPatchIntegration() {
+        this._heapPosition.fill(-1);
+        this._heapCount = 0;
+        const targetIndex = this.localCellToIndex(this._currentTargetLocalX, this._currentTargetLocalY);
+        this._patchIntegrationField[targetIndex] = 0;
+        this.pushOrDecreaseHeap(targetIndex, 0);
+        while (this._heapCount > 0) {
+            const currentIndex = this.popHeap();
+            const currentCost = this._patchIntegrationField[currentIndex];
+            const currentX = currentIndex % GRID_WIDTH;
+            const currentY = Math.floor(currentIndex / GRID_WIDTH);
+            for (let direction = 1; direction <= 8; direction++) {
+                const nextX = currentX + DIRECTION_X[direction];
+                const nextY = currentY + DIRECTION_Y[direction];
+                if (!this.isInsidePatch(nextX, nextY)
+                    || !this.canMoveBetween(currentX, currentY, nextX, nextY)) {
+                    continue;
+                }
+                const nextIndex = this.localCellToIndex(nextX, nextY);
+                const moveCost = DIRECTION_X[direction] === 0 || DIRECTION_Y[direction] === 0
+                    ? ORTHOGONAL_COST
+                    : DIAGONAL_COST;
+                const nextCost = currentCost + moveCost * this._costField[nextIndex];
+                if (nextCost >= this._patchIntegrationField[nextIndex]) {
+                    continue;
+                }
+                this._patchIntegrationField[nextIndex] = nextCost;
+                this.pushOrDecreaseHeap(nextIndex, nextCost);
+            }
+        }
+    }
+
+    /** 根据局部积分场生成 Patch Direction */
+    private rebuildPatchDirection() {
+        for (let localY = this._patchMinY; localY <= this._patchMaxY; localY++) {
+            for (let localX = this._patchMinX; localX <= this._patchMaxX; localX++) {
+                const index = this.localCellToIndex(localX, localY);
+                const currentCost = this._patchIntegrationField[index];
+                if (currentCost === UNREACHABLE || this._costField[index] === BLOCKED) {
+                    continue;
+                }
+                this._patchValidField[index] = 1;
+                if (currentCost === 0) {
+                    continue;
+                }
+                let bestTotalCost = Number.MAX_SAFE_INTEGER;
+                let bestDirection = 0;
+                for (let direction = 1; direction <= 8; direction++) {
+                    const nextX = localX + DIRECTION_X[direction];
+                    const nextY = localY + DIRECTION_Y[direction];
+                    if (!this.isInsidePatch(nextX, nextY)
+                        || !this.canMoveBetween(localX, localY, nextX, nextY)) {
+                        continue;
+                    }
+                    const nextCost = this._patchIntegrationField[this.localCellToIndex(nextX, nextY)];
+                    if (nextCost === UNREACHABLE) {
+                        continue;
+                    }
+                    const moveCost = DIRECTION_X[direction] === 0 || DIRECTION_Y[direction] === 0
+                        ? ORTHOGONAL_COST
+                        : DIAGONAL_COST;
+                    const totalCost = nextCost + moveCost * this._costField[index];
+                    if (totalCost < bestTotalCost) {
+                        bestTotalCost = totalCost;
+                        bestDirection = direction;
+                    }
+                }
+                this._patchDirectionField[index] = bestDirection;
+            }
+        }
+    }
+
+    /** 校验 Base Flow 进入 Patch 后能够稳定抵达 Current Target */
+    private validatePatchConnection() {
+        const baseTargetIndex = this.localCellToIndex(this._baseTargetLocalX, this._baseTargetLocalY);
+        if (this._patchValidField[baseTargetIndex] === 0) {
+            return false;
+        }
+        if (!this.validatePatchBoundaryEntries()) {
+            return false;
+        }
+        this._patchTraceVisited.fill(0);
+        let localX = this._baseTargetLocalX;
+        let localY = this._baseTargetLocalY;
+        const maxTraceSteps = (this._patchMaxX - this._patchMinX + 1)
+            * (this._patchMaxY - this._patchMinY + 1);
+        for (let step = 0; step <= maxTraceSteps; step++) {
+            if (localX === this._currentTargetLocalX && localY === this._currentTargetLocalY) {
+                return true;
+            }
+            const index = this.localCellToIndex(localX, localY);
+            if (this._patchTraceVisited[index] !== 0) {
+                return false;
+            }
+            this._patchTraceVisited[index] = 1;
+            const direction = this._patchDirectionField[index];
+            if (direction <= 0 || direction > 8) {
+                return false;
+            }
+            localX += DIRECTION_X[direction];
+            localY += DIRECTION_Y[direction];
+            if (!this.isInsidePatch(localX, localY)) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /** 校验所有从 Base Flow 进入 Patch 的边界入口均可被接管 */
+    private validatePatchBoundaryEntries() {
+        const outerMinX = Math.max(0, this._patchMinX - 1);
+        const outerMaxX = Math.min(GRID_WIDTH - 1, this._patchMaxX + 1);
+        const outerMinY = Math.max(0, this._patchMinY - 1);
+        const outerMaxY = Math.min(GRID_HEIGHT - 1, this._patchMaxY + 1);
+        for (let localY = outerMinY; localY <= outerMaxY; localY++) {
+            for (let localX = outerMinX; localX <= outerMaxX; localX++) {
+                if (this.isInsidePatch(localX, localY)) {
+                    continue;
+                }
+                const index = this.localCellToIndex(localX, localY);
+                const direction = this._directionField[index];
+                if (direction <= 0 || direction > 8 || this._integrationField[index] === UNREACHABLE) {
+                    continue;
+                }
+                const nextX = localX + DIRECTION_X[direction];
+                const nextY = localY + DIRECTION_Y[direction];
+                if (this.isInsidePatch(nextX, nextY)
+                    && this._patchValidField[this.localCellToIndex(nextX, nextY)] === 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** 清空局部方向修补 */
+    private clearPatch() {
+        this._patchState = FlowPatchState.NONE;
+        this._patchValidField.fill(0);
+        this._patchMinX = 0;
+        this._patchMaxX = -1;
+        this._patchMinY = 0;
+        this._patchMaxY = -1;
+    }
+
+    /** 记录一次局部方向修补耗时 */
+    private recordPatchBuildTime(patchStart: number) {
+        const patchBuildMs = performance.now() - patchStart;
+        this._profile.lastPatchBuildMs = patchBuildMs;
+        this._profile.maxPatchBuildMs = Math.max(this._profile.maxPatchBuildMs, patchBuildMs);
+    }
+
+    /** 判断局部格是否位于当前 Patch Region */
+    private isInsidePatch(localX: number, localY: number) {
+        return localX >= this._patchMinX && localX <= this._patchMaxX
+            && localY >= this._patchMinY && localY <= this._patchMaxY;
     }
 
     /** 使用无分配二叉堆构建带权积分场 */
@@ -586,7 +877,7 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         this._integrationField.fill(UNREACHABLE);
         this._heapPosition.fill(-1);
         this._heapCount = 0;
-        const targetIndex = this.localCellToIndex(this._targetLocalX, this._targetLocalY);
+        const targetIndex = this.localCellToIndex(this._currentTargetLocalX, this._currentTargetLocalY);
         this._integrationField[targetIndex] = 0;
         this.pushOrDecreaseHeap(targetIndex, 0);
 

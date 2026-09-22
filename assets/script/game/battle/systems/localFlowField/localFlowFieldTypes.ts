@@ -21,6 +21,14 @@ export enum FlowFieldState {
     BUILD_FAILED,
 }
 
+/** 当前局部方向修补状态 */
+export enum FlowPatchState {
+    NONE,
+    BUILDING,
+    READY,
+    FAILED,
+}
+
 /** 单次流场方向查询结果 */
 export enum FlowQueryStatus {
     VALID_DIRECTION,
