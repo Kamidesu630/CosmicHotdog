@@ -143,7 +143,7 @@
     "node": {
       "__id__": 1
     },
-    "_enabled": true,
+    "_enabled": false,
     "__prefab": {
       "__id__": 7
     },
@@ -178,6 +178,7 @@
       "__id__": 0
     },
     "fileId": "71AZK+8HBNg5kz6Wk2r6RJ",
+    "instance": null,
     "targetOverrides": null
   }
 ]

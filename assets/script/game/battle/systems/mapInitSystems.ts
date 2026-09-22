@@ -29,8 +29,12 @@ import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { sampleChunkTypeWeight } from './mapGeneration/worldGenerationRules';
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
 import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
+import { MONSTER_DIRECT_CHASE_PERFORMANCE_TEST } from './localFlowField/localFlowFieldTypes';
 
 const { ccclass } = _decorator;
+
+/** 性能测试期间暂停程序化地形注册到玩家碰撞系统 */
+const PROCEDURAL_TERRAIN_PLAYER_COLLISION_REGISTRATION_PAUSED = false;
 
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
@@ -575,6 +579,8 @@ export class MapInitSystems extends BaseWindow {
             ? app.combatData.playerCollisionSystem
             : app.combatData.mapPathfindingSystems;
         script.initialize(navigationSource, app.combatData.heroData.node);
+        /** 性能测试期间保留系统实例，但暂停后续逐帧寻路计算 */
+        script.enabled = !MONSTER_DIRECT_CHASE_PERFORMANCE_TEST;
     }
 
     /** 初始化玩家几何碰撞系统 */
@@ -764,7 +770,7 @@ export class MapInitSystems extends BaseWindow {
             app.objectPoolManager.registerConfig(poolKey, stonePrefabList[index], 100, 500);
         }
         await app.objectPoolManager.waitForRegisteredPoolWarmup(terrainPoolKeyList, (completedCount: number, totalCount: number) => {
-            app.uiMgr.setLoadingGameWindowDescription(`正在预热地形资源 (${completedCount}/${totalCount})...`);
+            app.uiMgr.setLoadingGameWindowDescription(`正在生成地形 (${completedCount}/${totalCount})...`);
         });
         app.uiMgr.setLoadingGameWindowDescription('正在生成初始地形...');
         this._streamingWorld = new ChunkStreamingWorld({
@@ -777,9 +783,15 @@ export class MapInitSystems extends BaseWindow {
             recyclePooledNode: (poolKey: string, node: Node) => app.objectPoolManager.recycle(poolKey, node),
             obstacleRegistry: {
                 register: (sourceId: string, worldPoints: Vec2[]) => {
+                    if (PROCEDURAL_TERRAIN_PLAYER_COLLISION_REGISTRATION_PAUSED) {
+                        return;
+                    }
                     app.combatData.playerCollisionSystem.registerObstacle(sourceId, worldPoints);
                 },
                 unregister: (sourceId: string) => {
+                    if (PROCEDURAL_TERRAIN_PLAYER_COLLISION_REGISTRATION_PAUSED) {
+                        return;
+                    }
                     app.combatData.playerCollisionSystem.unregisterObstacle(sourceId);
                 },
             },

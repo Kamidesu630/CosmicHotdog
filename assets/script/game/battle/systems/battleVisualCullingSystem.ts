@@ -40,6 +40,9 @@ export class BattleVisualCullingSystem extends BaseWindow {
     /** 镜头可视区域外扩边距 */
     private readonly _cameraPadding: number = 400;
 
+    /** 地形裁剪重新检测所需的玩家累计移动距离 */
+    private readonly _terrainCullingMovementThreshold: number = 64;
+
     /** 单位表现允许暂停的最小玩家距离 */
     private readonly _visualPauseDistance: number = 600;
 
@@ -70,6 +73,12 @@ export class BattleVisualCullingSystem extends BaseWindow {
     /** 地形节点世界坐标缓存 */
     private readonly _terrainWorldPosition: Vec3 = new Vec3();
 
+    /** 上次执行地形裁剪时的玩家世界坐标 */
+    private readonly _lastTerrainCullingHeroPosition: Vec3 = new Vec3();
+
+    /** 地形裁剪列表是否需要强制刷新 */
+    private _terrainCullingDirty: boolean = true;
+
     public initUI() {
         super.initUI();
         this.addListener();
@@ -79,6 +88,8 @@ export class BattleVisualCullingSystem extends BaseWindow {
     private addListener() {
         this._frameIndex = 0;
         this._mainCamera = null;
+        this._terrainCullingDirty = true;
+        this._lastTerrainCullingHeroPosition.set(0, 0, 0);
     }
 
     protected update() {
@@ -108,7 +119,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
     /** 刷新战斗对象的视觉节点激活状态 */
     private refreshUnitVisualState() {
         const visibleSize = view.getVisibleSize();
-        const halfCameraHeight = this._mainCamera.orthoHeight * 0.5 + this._cameraPadding;
+        const halfCameraHeight = this._mainCamera.orthoHeight + this._cameraPadding;
         const halfCameraWidth = halfCameraHeight * visibleSize.width / visibleSize.height;
         const visualPauseDistanceSq = this._visualPauseDistance * this._visualPauseDistance;
         const outerCircleRadius = app.combatData.enemySpawnSystems.getOuterCircleRadius();
@@ -117,7 +128,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
         this._mainCamera.node.getWorldPosition(this._cameraWorldPosition);
         app.combatData.heroData.node.getWorldPosition(this._heroWorldPosition);
 
-        this.refreshTerrainVisualState(halfCameraWidth, halfCameraHeight);
+        this.refreshTerrainVisualStateIfNeeded(halfCameraWidth, halfCameraHeight);
 
         const unitRuntimeList = app.combatData.unitRegistrySystem.getAllUnits();
         for (let i = 0; i < unitRuntimeList.length; i++) {
@@ -217,6 +228,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
         }
         this._terrainVisualMap.set(node, record);
         this._terrainVisualList.push(record);
+        this._terrainCullingDirty = true;
     }
 
     /** 注销程序化地形表现并恢复对象池节点渲染状态 */
@@ -234,6 +246,20 @@ export class BattleVisualCullingSystem extends BaseWindow {
         lastRecord.listIndex = record.listIndex;
         this._terrainVisualList.pop();
         this._terrainVisualMap.delete(node);
+        this._terrainCullingDirty = true;
+    }
+
+    /** 玩家移动或地形列表变化后按需刷新静态地形裁剪 */
+    private refreshTerrainVisualStateIfNeeded(halfCameraWidth: number, halfCameraHeight: number) {
+        const offsetX = this._heroWorldPosition.x - this._lastTerrainCullingHeroPosition.x;
+        const offsetY = this._heroWorldPosition.y - this._lastTerrainCullingHeroPosition.y;
+        const movementThresholdSq = this._terrainCullingMovementThreshold * this._terrainCullingMovementThreshold;
+        if (!this._terrainCullingDirty && offsetX * offsetX + offsetY * offsetY < movementThresholdSq) {
+            return;
+        }
+        this.refreshTerrainVisualState(halfCameraWidth, halfCameraHeight);
+        this._lastTerrainCullingHeroPosition.set(this._heroWorldPosition);
+        this._terrainCullingDirty = false;
     }
 
     /** 刷新程序化地形的镜头外表现状态 */

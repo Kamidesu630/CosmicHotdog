@@ -1,7 +1,7 @@
 import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { FlowFieldState, FlowQueryStatus, MonsterNavigationMode } from '../../battle/systems/localFlowField/localFlowFieldTypes';
+import { FlowFieldState, FlowQueryStatus, MONSTER_DIRECT_CHASE_PERFORMANCE_TEST, MonsterNavigationMode } from '../../battle/systems/localFlowField/localFlowFieldTypes';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { UnitStats } from './unitStats';
 
@@ -89,7 +89,9 @@ export class UnitMove extends BaseWindow {
         }
 
         const flowField = app.combatData.localFlowFieldManager;
-        const useLocalFlow = this._localFlowNavigationEnabled && this._playerFlowTargetActive;
+        const useLocalFlow = !MONSTER_DIRECT_CHASE_PERFORMANCE_TEST
+            && this._localFlowNavigationEnabled
+            && this._playerFlowTargetActive;
         if (!useLocalFlow) {
             this.changeNavigationMode(MonsterNavigationMode.DIRECT);
             this._flowDirection.set(offsetX / targetDistance, offsetY / targetDistance, 0);
@@ -98,7 +100,9 @@ export class UnitMove extends BaseWindow {
         }
 
         this._moveDirection.set(this._flowDirection);
-        if (this._navigationMode === MonsterNavigationMode.FLOW && this._avoidanceRequested) {
+        if (!MONSTER_DIRECT_CHASE_PERFORMANCE_TEST
+            && this._navigationMode === MonsterNavigationMode.FLOW
+            && this._avoidanceRequested) {
             const avoidanceDirection = this.computeAvoidanceDirection(deltaTime);
             if (avoidanceDirection !== null) {
                 this._moveDirection.x += avoidanceDirection.x * this._avoidanceWeight;
@@ -289,6 +293,11 @@ export class UnitMove extends BaseWindow {
 
     /** 标记该单位是否使用普通怪局部流场 */
     public setLocalFlowNavigationEnabled(enabled: boolean) {
+        if (MONSTER_DIRECT_CHASE_PERFORMANCE_TEST) {
+            this._localFlowNavigationEnabled = false;
+            this._navigationMode = MonsterNavigationMode.DIRECT;
+            return;
+        }
         if (this._localFlowNavigationEnabled === enabled) {
             return;
         }

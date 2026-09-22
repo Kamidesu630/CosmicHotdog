@@ -10,6 +10,9 @@ import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
 const { ccclass } = _decorator;
 
+/** 性能测试期间暂停自动怪物生成 */
+const ENEMY_AUTO_SPAWN_PERFORMANCE_TEST_PAUSED = true;
+
 /** GM 默认 Boss 配置编号 */
 const GM_DEFAULT_BOSS_ID = 301;
 
@@ -356,6 +359,9 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 执行一次怪物生成分帧任务 */
     public processFrameTask(deltaTime: number) {
+        if (ENEMY_AUTO_SPAWN_PERFORMANCE_TEST_PAUSED) {
+            return;
+        }
         if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }

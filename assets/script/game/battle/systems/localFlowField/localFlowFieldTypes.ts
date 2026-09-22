@@ -1,5 +1,8 @@
 import { Vec3 } from 'cc';
 
+/** 性能测试期间强制怪物直线追击，并暂停局部流场更新 */
+export const MONSTER_DIRECT_CHASE_PERFORMANCE_TEST = true;
+
 /** 局部流场构建状态 */
 export enum FlowFieldState {
     UNINITIALIZED,
