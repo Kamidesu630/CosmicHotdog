@@ -728,7 +728,10 @@ export class MapInitSystems extends BaseWindow {
     public async initEnemySpawnerSystems(){
         const script = this.node.addComponent(EnemySpawnSystems);
         app.combatData.enemySpawnSystems = script;
-        script.initUI(app.combatData.mapId);
+        script.initUI({
+            mapId: app.combatData.mapId,
+            unboundedWorld: this._mapData.bundle === 'map_2',
+        });
         await script.waitUntilReady();
     }
 

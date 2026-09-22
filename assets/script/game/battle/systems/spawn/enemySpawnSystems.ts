@@ -11,7 +11,7 @@ import { BattleMode } from '../../../../model/combatData';
 const { ccclass } = _decorator;
 
 /** 性能测试期间暂停自动怪物生成 */
-const ENEMY_AUTO_SPAWN_PERFORMANCE_TEST_PAUSED = true;
+const ENEMY_AUTO_SPAWN_PERFORMANCE_TEST_PAUSED = false;
 
 /** GM 默认 Boss 配置编号 */
 const GM_DEFAULT_BOSS_ID = 301;
@@ -54,6 +54,14 @@ interface ActiveWaveState {
     enemyStateList: ActiveSpawnEnemyState[];
     /** 是否已打印开始日志 */
     hasLoggedStart: boolean;
+}
+
+/** 怪物生成系统初始化数据 */
+export interface EnemySpawnSystemsInitData {
+    /** 地图编号 */
+    mapId: number;
+    /** 是否使用无边界程序化世界 */
+    unboundedWorld: boolean;
 }
 
 @ccclass('EnemySpawnSystems')
@@ -166,6 +174,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 当前是否为普通怪靶场 */
     private _isEnemyTargetRangeActive: boolean = false;
 
+    /** 是否使用无边界程序化世界的碰撞数据生成怪物 */
+    private _unboundedWorld: boolean = false;
+
     /** 当前关卡是否已达到彩词条解锁波次 */
     public get isColorAffixAvailable() {
         if (this.currentStageRuntime === null) {
@@ -182,12 +193,12 @@ export class EnemySpawnSystems extends BaseWindow {
         super();
     }
 
-    public initUI(data?: unknown) {
+    public initUI(data: EnemySpawnSystemsInitData) {
         super.initUI();
         this.addListener(data);
     }
 
-    public addListener(data?: unknown) {
+    public addListener(data: EnemySpawnSystemsInitData) {
         this._registerPauseListener();
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
@@ -249,9 +260,10 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 初始化生成系统 */
-    private async initSpawnSystems(data?: unknown) {
+    private async initSpawnSystems(data: EnemySpawnSystemsInitData) {
+        this._unboundedWorld = data.unboundedWorld;
         this.enemySpawnData = new EnemySpawnData();
-        this.enemySpawnData.initUI(data);
+        this.enemySpawnData.initUI(data.mapId);
 
         this._unitAllData = app.dataConfig.getTable('unitData');
         this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
@@ -685,7 +697,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 在普通怪屏幕外固定圆周上查找可行走世界坐标 */
     public findOuterCircleWalkableWorldPosition() {
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
         const heroNode = app.combatData.heroData.node;
         const spawnRadius = this.getOuterCircleRadius();
 
@@ -697,6 +708,17 @@ export class EnemySpawnSystems extends BaseWindow {
             const spawnY = this.heroWorldPosition.y + Math.sin(angle) * spawnRadius;
             this.spawnWorldPosition.set(spawnX, spawnY, this.heroWorldPosition.z);
 
+            if (this._unboundedWorld) {
+                if (!app.combatData.playerCollisionSystem.isWorldPositionWalkable(
+                    this.spawnWorldPosition,
+                    ENEMY_OBSTACLE_COLLISION_RADIUS,
+                )) {
+                    continue;
+                }
+                return this.spawnWorldPosition.clone();
+            }
+
+            const pathfindingSystems = app.combatData.mapPathfindingSystems;
             pathfindingSystems.clampWorldPosInsideMapBounds(
                 this.spawnWorldPosition,
                 ENEMY_OBSTACLE_COLLISION_RADIUS,
