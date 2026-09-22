@@ -750,13 +750,23 @@ export class MapInitSystems extends BaseWindow {
             app.loadResMgr.loadAsset<Prefab>('prefab/stone_2', Prefab, mapBundleName),
             app.loadResMgr.loadAsset<Prefab>('prefab/stone_3', Prefab, mapBundleName),
         ]);
-        app.objectPoolManager.registerConfig('pcg_map', mapPrefab, 0, 12);
+        /** 程序化地形对象池键名列表 */
+        const terrainPoolKeyList: string[] = ['pcg_map'];
+        app.objectPoolManager.registerConfig('pcg_map', mapPrefab, 9, 12);
         for (let index = 0; index < treePrefabList.length; index++) {
-            app.objectPoolManager.registerConfig(`pcg_${treePrefabList[index].name}`, treePrefabList[index], 0, 600);
+            const poolKey = `pcg_${treePrefabList[index].name}`;
+            terrainPoolKeyList.push(poolKey);
+            app.objectPoolManager.registerConfig(poolKey, treePrefabList[index], 150, 600);
         }
         for (let index = 0; index < stonePrefabList.length; index++) {
-            app.objectPoolManager.registerConfig(`pcg_${stonePrefabList[index].name}`, stonePrefabList[index], 0, 500);
+            const poolKey = `pcg_${stonePrefabList[index].name}`;
+            terrainPoolKeyList.push(poolKey);
+            app.objectPoolManager.registerConfig(poolKey, stonePrefabList[index], 100, 500);
         }
+        await app.objectPoolManager.waitForRegisteredPoolWarmup(terrainPoolKeyList, (completedCount: number, totalCount: number) => {
+            app.uiMgr.setLoadingGameWindowDescription(`正在预热地形资源 (${completedCount}/${totalCount})...`);
+        });
+        app.uiMgr.setLoadingGameWindowDescription('正在生成初始地形...');
         this._streamingWorld = new ChunkStreamingWorld({
             mapRoot: this.views['mapRoot'],
             entityRoot: this.views['entityRoot'],

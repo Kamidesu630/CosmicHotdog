@@ -126,6 +126,8 @@ export class ObjectPoolManager extends Component {
     private _warmQueue: Array<() => void> = [];
     /** 分帧预热任务是否正在执行 */
     private _isWarmQueueRunning = false;
+    /** 加载流程是否正在独占消费预热队列 */
+    private _isBlockingWarmupRunning = false;
     /** 分帧预热队列版本号，用于中断旧任务 */
     private _warmQueueVersion = 0;
     /** 自动回收令牌自增序号 */
@@ -172,6 +174,9 @@ export class ObjectPoolManager extends Component {
     /** 执行一个对象池预热任务 */
     public processFrameTask() {
         this._processSpawnRequestQueue();
+        if (this._isBlockingWarmupRunning) {
+            return;
+        }
         for (let i = 0; i < this._warmTaskCountPerFrame; i++) {
             if (this._warmQueue.length <= 0) {
                 return;
@@ -412,6 +417,7 @@ export class ObjectPoolManager extends Component {
         this._warmQueue.length = 0;
         this._warmQueueVersion++;
         this._isWarmQueueRunning = false;
+        this._isBlockingWarmupRunning = false;
         this._battleFrameScheduler = null;
         this._clearInvalidActiveNodeReferences();
     }
@@ -642,6 +648,62 @@ export class ObjectPoolManager extends Component {
             if (activeNodeList.length <= 0) {
                 this._activeNodeListMap.delete(key);
             }
+        }
+    }
+
+    /** 等待指定对象池完成注册配置中的预热目标 */
+    public async waitForRegisteredPoolWarmup(
+        keyList: readonly PoolItemKey[],
+        onProgress: (completedCount: number, totalCount: number) => void,
+    ) {
+        /** 指定对象池预热目标总数 */
+        let totalCount = 0;
+        for (let index = 0; index < keyList.length; index++) {
+            const config = this._configMap.get(keyList[index]);
+            if (config === undefined) {
+                throw new Error(`[ObjectPoolManager] 等待预热的对象池配置不存在: key=${keyList[index]}`);
+            }
+            totalCount += Math.min(config.maxCount, config.warmCount);
+        }
+
+        if (this._isBlockingWarmupRunning) {
+            throw new Error('[ObjectPoolManager] 已存在阻塞加载流程的对象池预热任务');
+        }
+        this._isBlockingWarmupRunning = true;
+        try {
+            while (true) {
+                /** 当前已完成预热数量 */
+                let completedCount = 0;
+                for (let index = 0; index < keyList.length; index++) {
+                    const key = keyList[index];
+                    const config = this._configMap.get(key);
+                    if (config === undefined) {
+                        throw new Error(`[ObjectPoolManager] 预热过程中对象池配置丢失: key=${key}`);
+                    }
+                    const pool = this._ensurePool(key);
+                    completedCount += Math.min(this._getTotalNodeCount(key, pool), Math.min(config.maxCount, config.warmCount));
+                }
+                onProgress(completedCount, totalCount);
+                if (completedCount >= totalCount) {
+                    return;
+                }
+
+                let processCount = 0;
+                while (processCount < this._warmTaskCountPerFrame && this._warmQueue.length > 0) {
+                    const warmTask = this._warmQueue.shift();
+                    if (warmTask === undefined) {
+                        throw new Error('[ObjectPoolManager] 预热队列长度与任务内容不一致');
+                    }
+                    warmTask();
+                    processCount += 1;
+                }
+                if (processCount === 0) {
+                    throw new Error('[ObjectPoolManager] 指定对象池未达到预热目标，但预热队列已经为空');
+                }
+                await this._waitNextFrame();
+            }
+        } finally {
+            this._isBlockingWarmupRunning = false;
         }
     }
 
