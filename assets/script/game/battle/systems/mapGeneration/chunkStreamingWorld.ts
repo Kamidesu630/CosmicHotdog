@@ -147,6 +147,22 @@ export class ChunkStreamingWorld {
         }
     }
 
+    /** 在加载阶段立即完成玩家当前所在地块的全部内容生成 */
+    public completeCurrentChunkGenerationDuringLoading() {
+        const key = getChunkKey(this._currentChunkX, this._currentChunkY);
+        const instance = this._loadedChunkMap.get(key);
+        if (instance === undefined) {
+            throw new Error(`[ChunkStreamingWorld] 当前地块尚未加载: key=${key}`);
+        }
+        const generationIndex = this._generationQueue.indexOf(instance);
+        if (generationIndex < 0) {
+            throw new Error(`[ChunkStreamingWorld] 当前地块不在待生成队列: key=${key}`);
+        }
+        this._generationQueue.splice(generationIndex, 1);
+        while (!instance.generator.processGenerationItem()) {
+        }
+    }
+
     /** 使用集合差集刷新目标九宫格 */
     private refreshLoadedChunks(centerX: number, centerY: number) {
         /** 新目标地块坐标表 */

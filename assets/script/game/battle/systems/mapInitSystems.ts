@@ -797,6 +797,7 @@ export class MapInitSystems extends BaseWindow {
             },
         });
         this._streamingWorld.initialize(this._worldSeed, 0, 0);
+        this._streamingWorld.completeCurrentChunkGenerationDuringLoading();
         return [];
     }
 
