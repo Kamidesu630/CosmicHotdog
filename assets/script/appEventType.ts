@@ -153,8 +153,8 @@ export enum AppEventType {
     UPDATE_ENTRY_STATUS_EVENT = "UPDATE_ENTRY_STATUS_EVENT",
     /**英雄战斗界面数据已就绪*/
     HERO_BATTLE_UI_READY_EVENT = "HERO_BATTLE_UI_READY_EVENT",
-    /**血量不足提示*/
-    UPDATE_HP_LOW_EVENT = "UPDATE_HP_LOW_EVENT",
+    /**玩家受到实际伤害时播放闪红提示*/
+    HERO_HIT_FLASH_RED_EVENT = "HERO_HIT_FLASH_RED_EVENT",
     /**玩家死亡，携带本次致死伤害来源*/
     HERO_DEAD_EVENT = "HERO_DEAD_EVENT",
     /** 复活弹窗关闭完成 */

@@ -153,9 +153,6 @@ export class HeroStats extends BattleAttributeStats {
     /** 是否已经处理过死亡 */
     private _isDead: boolean = false;
 
-    /** 当前是否处于低血量状态 */
-    private _isHpLow: boolean = false;
-
     /** 是否正在初始化英雄属性，初始化期间不触发血量表现 */
     private _isInitializingHeroAttribute: boolean = false;
 
@@ -237,7 +234,6 @@ export class HeroStats extends BattleAttributeStats {
         this._isInitializingHeroAttribute = true;
         this.cacheHpPosNode();
         this._isDead = false;
-        this._isHpLow = false;
         this.syncBattleSlotLimit();
         this._baseAttack = this.heroData.baseAttack;
         this._baseCritRate = this.heroData.baseCritRate;
@@ -538,6 +534,7 @@ export class HeroStats extends BattleAttributeStats {
         /** 本次护甲结算后的实际伤害。 */
         const finalDamage = super.takeDamage(shieldDamage, casterNode, isCritical, sourceId);
         if (finalDamage > 0) {
+            app.notification.emit(AppEventType.HERO_HIT_FLASH_RED_EVENT);
             this.playHeroHurtAudio(casterNode);
         }
         return finalDamage;
@@ -1059,7 +1056,6 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isInitializingHeroAttribute) {
             return;
         }
-        this.updateHpLowState();
         if (this._isHpFeedbackHidden) {
             return;
         }
@@ -1134,7 +1130,6 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead) {
             return;
         }
-        this.updateHpLowState();
         this._isDead = true;
         if (this.hpUiNode) {
             const hpUiNode = this.hpUiNode;
@@ -1152,17 +1147,6 @@ export class HeroStats extends BattleAttributeStats {
         const heroController = this.node.getComponent(HeroController);
         heroController.enterDeadState();
         app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
-    }
-
-    /** 按 20% 阈值更新低血量事件状态 */
-    private updateHpLowState() {
-        /** 当前血量是否低于 20% */
-        const isHpLow = this.currentHp / this.maxHealth < 0.2;
-        if (this._isHpLow === isHpLow) {
-            return;
-        }
-        this._isHpLow = isHpLow;
-        app.notification.emit(AppEventType.UPDATE_HP_LOW_EVENT, isHpLow);
     }
 
     /** 初始化英雄武器根源数据 */

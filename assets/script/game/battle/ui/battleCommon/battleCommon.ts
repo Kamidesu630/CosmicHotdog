@@ -224,7 +224,7 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.HERO_BATTLE_UI_READY_EVENT, this.refreshHeroBattleUI, this);
         app.notification.on(AppEventType.UPDATE_ENTRY_STATUS_EVENT, this.refreshEntryStatusIconList, this);
         app.notification.on(AppEventType.UPDATE_HERO_SKILL_EVENT, this.refreshHeroSkillDisplay, this);
-        app.notification.on(AppEventType.UPDATE_HP_LOW_EVENT, this.playOrCloseHitFlashRed, this);
+        app.notification.on(AppEventType.HERO_HIT_FLASH_RED_EVENT, this.playHitFlashRed, this);
         app.notification.on(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
         app.notification.on(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
@@ -253,7 +253,7 @@ export class BattleCommon extends BaseWindow {
         this._expPanel.init(experience, nextLevelExp, level);
         this._timerPanel.init();
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
-        this.playOrCloseHitFlashRed(false);
+        this.views['hitRed'].active = false;
         this.initStatusIconExpandState();
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
@@ -591,18 +591,12 @@ export class BattleCommon extends BaseWindow {
         return true;
     }
 
-    /**播放或关闭闪红动画*/
-    public playOrCloseHitFlashRed(boolean: boolean) {
-        if(boolean){
-            this.views['hitRed'].active = true;
-            this._hitRedAnim.play();
-            app.audioMgr.playLowHealthClip();
-        }
-        else{
-            this.views['hitRed'].active = false;
-            this._hitRedAnim.stop();
-            app.audioMgr.stopLowHealthClip();
-        }
+    /** 玩家受到实际伤害时播放一次闪红动画 */
+    private playHitFlashRed() {
+        this.views['hitRed'].active = true;
+        this._hitRedAnim.play();
+        // 残血循环音效暂时停用。
+        // app.audioMgr.playLowHealthClip();
     }
 
     /** 显示占领进度条 */
