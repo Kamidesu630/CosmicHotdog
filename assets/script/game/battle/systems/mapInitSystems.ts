@@ -27,12 +27,15 @@ import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { BattleOcclusionFadeSystem } from './battleOcclusionFadeSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
-import { sampleChunkTypeWeight } from './mapGeneration/worldGenerationRules';
+import { CHUNK_SIZE, sampleChunkTypeWeight } from './mapGeneration/worldGenerationRules';
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
 import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
 import { MONSTER_DIRECT_CHASE_PERFORMANCE_TEST } from './localFlowField/localFlowFieldTypes';
 
 const { ccclass } = _decorator;
+
+/** 地图预制体在地图资源包内的固定路径 */
+const MAP_PREFAB_PATH = 'prefab/map';
 
 /** 性能测试期间暂停程序化地形注册到玩家碰撞系统 */
 const PROCEDURAL_TERRAIN_PLAYER_COLLISION_REGISTRATION_PAUSED = false;
@@ -95,11 +98,10 @@ export class MapInitSystems extends BaseWindow {
         let mapData:any = app.dataConfig.getTable("mapData");
         this._mapData = mapData[String(app.combatData.mapId)];
 
-        const mapBundleName = this._mapData.bundle;
-        const mapPrefabName = this._mapData.prefab;
+        const mapBundleName = this._mapData.mapKey;
         await app.loadResMgr.loadBundle(mapBundleName);
 
-        const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(mapPrefabName, Prefab, mapBundleName);
+        const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(MAP_PREFAB_PATH, Prefab, mapBundleName);
         app.combatData.isTargetRangeActive = false;
 
         this.initSorting2DSystem();
@@ -113,33 +115,18 @@ export class MapInitSystems extends BaseWindow {
         this.initEnemyAiScheduler();
         this.initDamageNumberSystem();
         this.initBattleSkillSystem();
-        /** 当前地图配置的宽度 */
-        const mapWidth = this._mapData.mapSize[0];
-        /** 当前地图配置的高度 */
-        const mapHeight = this._mapData.mapSize[1];
-        this.initMapPathfindingSystems(mapWidth, mapHeight);
-        this.initPlayerCollisionSystem(mapWidth, mapHeight, mapBundleName === 'map_2');
-        /** 当前世界全部地图节点 */
-        const mapNodeList = mapBundleName === 'map_2'
-            ? await this.initProceduralWorld(mapPrefab, mapBundleName)
-            : [this.createStaticMapNode(mapPrefab)];
-        for (let mapIndex = 0; mapIndex < mapNodeList.length; mapIndex++) {
-            this.initMapTerrainWalkableArea(mapNodeList[mapIndex]);
-        }
+        this.initMapPathfindingSystems(CHUNK_SIZE, CHUNK_SIZE);
+        this.initPlayerCollisionSystem();
+        await this.initProceduralWorld(mapPrefab, mapBundleName);
         await this.initHero();
-        this.initLocalFlowFieldManager(mapBundleName === 'map_2');
-        if (mapBundleName === 'map_2') {
-            this.initChunkStreamingSystem();
-        }
+        this.initLocalFlowFieldManager();
+        this.initChunkStreamingSystem();
         this.initBattleCameraSystem();
         await this.loadObjectPool();
         await this.initEnemySpawnerSystems();
         this.initBattleVisualCullingSystem();
         this.initBattleOcclusionFadeSystem();
-        await this.initMapDropSystems(mapWidth, mapHeight);
-        for (let mapIndex = 0; mapIndex < mapNodeList.length; mapIndex++) {
-            await this.initBuildingSystems(mapNodeList[mapIndex]);
-        }
+        await this.initMapDropSystems();
         if (app.battleSaveSystem.hasPendingResume) {
             await app.battleSaveSystem.restorePendingBattle();
         }
@@ -606,28 +593,21 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化玩家中心局部流场 */
-    public initLocalFlowFieldManager(unboundedWorld: boolean) {
+    public initLocalFlowFieldManager() {
         const script = this.node.addComponent(LocalFlowFieldManager);
         app.combatData.localFlowFieldManager = script;
-        const navigationSource = unboundedWorld
-            ? app.combatData.playerCollisionSystem
-            : app.combatData.mapPathfindingSystems;
-        script.initialize(navigationSource, app.combatData.heroData.node, unboundedWorld);
+        script.initialize(app.combatData.playerCollisionSystem, app.combatData.heroData.node, true);
         /** 性能测试期间保留系统实例，但暂停后续逐帧寻路计算 */
         script.enabled = !MONSTER_DIRECT_CHASE_PERFORMANCE_TEST;
     }
 
     /** 初始化玩家几何碰撞系统 */
-    public initPlayerCollisionSystem(mapWidth: number, mapHeight: number, unboundedWorld: boolean = false) {
+    public initPlayerCollisionSystem() {
         /** 玩家碰撞系统实例 */
         const script = this.node.addComponent(PlayerCollisionSystem);
         app.combatData.playerCollisionSystem = script;
         script.initUI();
-        if (unboundedWorld) {
-            script.disableMapBounds();
-        } else {
-            script.initMapBounds(mapWidth, mapHeight);
-        }
+        script.disableMapBounds();
         script.clearObstacle();
     }
 
@@ -764,7 +744,7 @@ export class MapInitSystems extends BaseWindow {
         app.combatData.enemySpawnSystems = script;
         script.initUI({
             mapId: app.combatData.mapId,
-            unboundedWorld: this._mapData.bundle === 'map_2',
+            unboundedWorld: true,
         });
         await script.waitUntilReady();
     }
@@ -781,42 +761,33 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化地图随机事件系统 */
-    public async initMapDropSystems(mapWidth: number, mapHeight: number) {
+    public async initMapDropSystems() {
         const script = this.node.addComponent(MapDropSystems);
         script.initUI({
             mapId: app.combatData.mapId,
-            mapWidth,
-            mapHeight,
         });
         await script.waitUntilReady();
     }
 
     /** 初始化动态九宫格程序化世界 */
     private async initProceduralWorld(mapPrefab: Prefab, mapBundleName: string) {
+        /** 当前地图预制体目录内的全部资源 */
+        const mapPrefabList = await app.loadResMgr.preloadBundleDir<Prefab>(mapBundleName, 'prefab', Prefab);
         /** 树木预制体列表 */
-        const treePrefabList = await Promise.all([
-            app.loadResMgr.loadAsset<Prefab>('prefab/tree_1', Prefab, mapBundleName),
-            app.loadResMgr.loadAsset<Prefab>('prefab/tree_2', Prefab, mapBundleName),
-        ]);
+        const treePrefabList = this.collectProceduralPrefabList(mapPrefabList, /^tree_(\d+)$/);
         /** 石头预制体列表 */
-        const stonePrefabList = await Promise.all([
-            app.loadResMgr.loadAsset<Prefab>('prefab/stone_1', Prefab, mapBundleName),
-            app.loadResMgr.loadAsset<Prefab>('prefab/stone_2', Prefab, mapBundleName),
-            app.loadResMgr.loadAsset<Prefab>('prefab/stone_3', Prefab, mapBundleName),
-        ]);
+        const stonePrefabList = this.collectProceduralPrefabList(mapPrefabList, /^stone_(\d+)$/);
+        /** 草丛预制体列表 */
+        const grassPrefabList = this.collectProceduralPrefabList(mapPrefabList, /^grass_(\d+)$/);
+        /** 当前地图对象池键前缀 */
+        const poolKeyPrefix = `pcg_${mapBundleName}`;
         /** 程序化地形对象池键名列表 */
-        const terrainPoolKeyList: string[] = ['pcg_map'];
-        app.objectPoolManager.registerConfig('pcg_map', mapPrefab, 9, 12);
-        for (let index = 0; index < treePrefabList.length; index++) {
-            const poolKey = `pcg_${treePrefabList[index].name}`;
-            terrainPoolKeyList.push(poolKey);
-            app.objectPoolManager.registerConfig(poolKey, treePrefabList[index], 150, 600);
-        }
-        for (let index = 0; index < stonePrefabList.length; index++) {
-            const poolKey = `pcg_${stonePrefabList[index].name}`;
-            terrainPoolKeyList.push(poolKey);
-            app.objectPoolManager.registerConfig(poolKey, stonePrefabList[index], 100, 500);
-        }
+        const mapPoolKey = `${poolKeyPrefix}_map`;
+        const terrainPoolKeyList: string[] = [mapPoolKey];
+        app.objectPoolManager.registerConfig(mapPoolKey, mapPrefab, 9, 12);
+        this.registerProceduralPrefabPoolList(terrainPoolKeyList, treePrefabList, poolKeyPrefix, 300, 1200);
+        this.registerProceduralPrefabPoolList(terrainPoolKeyList, stonePrefabList, poolKeyPrefix, 300, 1500);
+        this.registerProceduralPrefabPoolList(terrainPoolKeyList, grassPrefabList, poolKeyPrefix, 180, 600);
         await app.objectPoolManager.waitForRegisteredPoolWarmup(terrainPoolKeyList, (completedCount: number, totalCount: number) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在生成地形 (${completedCount}/${totalCount})...`);
         });
@@ -825,7 +796,8 @@ export class MapInitSystems extends BaseWindow {
             mapRoot: this.views['mapRoot'],
             entityRoot: this.views['entityRoot'],
             mapPrefab: mapPrefab,
-            prefabSet: { treePrefabList, stonePrefabList },
+            mapPoolKey: mapPoolKey,
+            prefabSet: { poolKeyPrefix, treePrefabList, stonePrefabList, grassPrefabList },
             showDebug: this._showWorldGenerationDebug,
             spawnPooledNode: (poolKey: string, parent: Node) => app.objectPoolManager.spawnImmediately(poolKey, parent),
             recyclePooledNode: (poolKey: string, node: Node) => app.objectPoolManager.recycle(poolKey, node),
@@ -849,20 +821,45 @@ export class MapInitSystems extends BaseWindow {
         return [];
     }
 
+    /** 按命名规则收集并稳定排序程序化预制体 */
+    private collectProceduralPrefabList(prefabList: readonly Prefab[], namePattern: RegExp) {
+        /** 匹配命名规则的预制体列表 */
+        const matchedPrefabList = prefabList.filter((prefab) => namePattern.test(prefab.name));
+        matchedPrefabList.sort((left, right) => {
+            const leftIndex = Number(left.name.substring(left.name.lastIndexOf('_') + 1));
+            const rightIndex = Number(right.name.substring(right.name.lastIndexOf('_') + 1));
+            return leftIndex - rightIndex;
+        });
+        return matchedPrefabList;
+    }
+
+    /** 注册单类程序化预制体对象池 */
+    private registerProceduralPrefabPoolList(
+        terrainPoolKeyList: string[],
+        prefabList: readonly Prefab[],
+        poolKeyPrefix: string,
+        totalWarmCount: number,
+        totalMaxCount: number,
+    ) {
+        if (prefabList.length === 0) {
+            return;
+        }
+        /** 单个预制体的预热数量 */
+        const warmCount = Math.ceil(totalWarmCount / prefabList.length);
+        /** 单个预制体的最大缓存数量 */
+        const maxCount = Math.ceil(totalMaxCount / prefabList.length);
+        for (let index = 0; index < prefabList.length; index++) {
+            const poolKey = `${poolKeyPrefix}_${prefabList[index].name}`;
+            terrainPoolKeyList.push(poolKey);
+            app.objectPoolManager.registerConfig(poolKey, prefabList[index], warmCount, maxCount);
+        }
+    }
+
     /** 初始化玩家驱动的地块流送系统 */
     private initChunkStreamingSystem() {
         /** 地块流送组件 */
         const streamingSystem = this.node.addComponent(ChunkStreamingSystem);
         streamingSystem.initialize(this._streamingWorld, app.combatData.heroData.node, app.combatData.battleFrameScheduler);
-    }
-
-    /** 创建非程序化地图节点 */
-    private createStaticMapNode(mapPrefab: Prefab) {
-        /** 当前地图节点 */
-        const mapNode = instantiate(mapPrefab);
-        this.views['mapRoot'].addChild(mapNode);
-        mapNode.setPosition(0, 0, 0);
-        return mapNode;
     }
 
     /** 输出指定样本量的地块类型权重统计 */

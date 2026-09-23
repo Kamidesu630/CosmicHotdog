@@ -73,6 +73,8 @@ interface GeneratedNodeRecord {
     obstacleSourceIdList: string[];
     /** 是否会遮挡玩家视线 */
     occludesPlayer: boolean;
+    /** 是否占用障碍间距记录 */
+    occupiesObstacleSpace: boolean;
 }
 
 /** 单类元素的分帧生成状态 */
@@ -126,10 +128,9 @@ export class ChunkGenerator {
         this.clear();
         this._generationSeed = seed;
         this._generationRuleIndex = 0;
-        this._generationRuleList.push(
-            this.createGenerationRuleRuntime(seed, profile, 'tree', profile.treeRule),
-            this.createGenerationRuleRuntime(seed, profile, 'stone', profile.stoneRule),
-        );
+        this.pushGenerationRule(seed, profile, 'tree', profile.treeRule);
+        this.pushGenerationRule(seed, profile, 'stone', profile.stoneRule);
+        this.pushGenerationRule(seed, profile, 'grass', profile.grassRule);
     }
 
     /** 处理一个地形元素生成任务，返回当前 Chunk 是否完成 */
@@ -187,8 +188,18 @@ export class ChunkGenerator {
             this._config.obstacleRegistry.unregister(record.obstacleSourceIdList[index]);
         }
         this._config.recyclePooledNode(record.poolKey, record.node);
-        this._spawnedObstacleList.pop();
+        if (record.occupiesObstacleSpace) {
+            this._spawnedObstacleList.pop();
+        }
         return this._generatedNodeList.length === 0;
+    }
+
+    /** 资源列表非空时添加对应生成任务 */
+    private pushGenerationRule(seed: number, profile: ChunkGenerationProfile, elementType: string, rule: SpawnRule) {
+        if (rule.itemList.length === 0) {
+            return;
+        }
+        this._generationRuleList.push(this.createGenerationRuleRuntime(seed, profile, elementType, rule));
     }
 
     /** 创建单类元素的分帧生成状态 */
@@ -277,6 +288,7 @@ export class ChunkGenerator {
             poolKey: item.poolKey,
             obstacleSourceIdList: obstacleSourceIdList,
             occludesPlayer: item.occludesPlayer,
+            occupiesObstacleSpace: item.obstacle,
         });
         this._config.onGeneratedNode(node, item.occludesPlayer);
     }

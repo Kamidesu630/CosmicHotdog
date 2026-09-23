@@ -9,10 +9,14 @@ export enum ChunkType {
 
 /** 地图生成资源集合 */
 export interface ChunkPrefabSet {
+    /** 当前地图对象池键前缀 */
+    poolKeyPrefix: string;
     /** 树木预制体列表 */
     treePrefabList: readonly Prefab[];
     /** 石头预制体列表 */
     stonePrefabList: readonly Prefab[];
+    /** 草丛预制体列表 */
+    grassPrefabList: readonly Prefab[];
 }
 
 /** 单个生成资源配置 */
@@ -77,14 +81,18 @@ export interface ChunkGenerationProfile {
     treeRule: SpawnRule;
     /** 石头规则 */
     stoneRule: SpawnRule;
+    /** 草丛规则 */
+    grassRule: SpawnRule;
 }
 
 /** 根据地块类型创建生成方案 */
 export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPrefabSet): ChunkGenerationProfile {
     /** 树木资源配置 */
-    const treeItemList = createItemList(prefabSet.treePrefabList, [25, 30].slice(0, prefabSet.treePrefabList.length), true, 0.25, true);
+    const treeItemList = createItemList(prefabSet.treePrefabList, prefabSet.poolKeyPrefix, 25, true, 0.25, true);
     /** 石头资源配置 */
-    const stoneItemList = createItemList(prefabSet.stonePrefabList, [40, 50, 45].slice(0, prefabSet.stonePrefabList.length), true, 0.25, false);
+    const stoneItemList = createItemList(prefabSet.stonePrefabList, prefabSet.poolKeyPrefix, 40, true, 0.25, false);
+    /** 草丛资源配置 */
+    const grassItemList = createItemList(prefabSet.grassPrefabList, prefabSet.poolKeyPrefix, 0, false, 0.25, false);
 
     if (type === ChunkType.Open) {
         return {
@@ -92,6 +100,7 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
             seedKey: 'open',
             treeRule: createSpawnRule(treeItemList, 4, 7, 100, 100, createClusterRule(1, 1, 220, 320, 3, 5)),
             stoneRule: createSpawnRule(stoneItemList, 3, 5, 100, 100, null),
+            grassRule: createSpawnRule(grassItemList, 12, 20, 60, 0, null),
         };
     }
     if (type === ChunkType.Forest) {
@@ -100,6 +109,7 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
             seedKey: 'forest',
             treeRule: createSpawnRule(treeItemList, 30, 50, 100, 100, createClusterRule(2, 3, 300, 430, 30, 50)),
             stoneRule: createSpawnRule(stoneItemList, 5, 15, 100, 100, null),
+            grassRule: createSpawnRule(grassItemList, 20, 35, 60, 0, createClusterRule(2, 4, 180, 320, 12, 24)),
         };
     }
     if (type === ChunkType.Ruins) {
@@ -108,6 +118,7 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
             seedKey: 'ruins',
             treeRule: createSpawnRule(treeItemList, 3, 10, 100, 100, null),
             stoneRule: createSpawnRule(stoneItemList, 20, 40, 100, 100, createClusterRule(1, 3, 180, 280, 6, 12)),
+            grassRule: createSpawnRule(grassItemList, 8, 16, 60, 0, null),
         };
     }
     throw new Error(`[ChunkGenerationProfile] 不支持的地块类型: ${type}`);
@@ -116,22 +127,20 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
 /** 创建同类资源配置列表 */
 function createItemList(
     prefabList: readonly Prefab[],
-    spawnRadiusList: readonly number[],
+    poolKeyPrefix: string,
+    spawnRadius: number,
     obstacle: boolean,
     scaleVariance: number,
     occludesPlayer: boolean,
 ) {
-    if (prefabList.length !== spawnRadiusList.length) {
-        throw new Error('[ChunkGenerationProfile] 预制体与生成半径数量不一致');
-    }
     /** 资源配置列表 */
     const itemList: SpawnItemConfig[] = new Array<SpawnItemConfig>(prefabList.length);
     for (let itemIndex = 0; itemIndex < prefabList.length; itemIndex++) {
         itemList[itemIndex] = {
             prefab: prefabList[itemIndex],
-            poolKey: `pcg_${prefabList[itemIndex].name}`,
+            poolKey: `${poolKeyPrefix}_${prefabList[itemIndex].name}`,
             weight: 1,
-            spawnRadius: spawnRadiusList[itemIndex],
+            spawnRadius: spawnRadius,
             obstacle: obstacle,
             scaleVariance: scaleVariance,
             allowFlipX: true,

@@ -2,11 +2,10 @@
   "ver": "1.2.0",
   "importer": "directory",
   "imported": true,
-  "uuid": "f13e7f8d-ec0b-4dea-9ce5-b961180f3396",
+  "uuid": "08b2e765-b5ac-4bdc-b4df-e98ba5e73f80",
   "files": [],
   "subMetas": {},
   "userData": {
-    "isBundle": true,
-    "bundleConfigID": "75QrrVykdJf4qFkAEY9dIz"
+    "isBundle": true
   }
 }

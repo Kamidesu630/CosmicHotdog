@@ -14,6 +14,7 @@ import { MapDropData, MapDropSpawnRuntime, MapDropStageRuntime, MapDropWaveRunti
 import { DropItemInitData, getDropItemPoolKey } from '../../common/dropItem';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
+import { CHUNK_SIZE } from '../mapGeneration/worldGenerationRules';
 const { ccclass } = _decorator;
 
 /** 激活中的单种地图掉落生成状态 */
@@ -54,10 +55,6 @@ interface MapDropSpawnPosition {
 interface MapDropSystemsInitData {
     /** 地图编号 */
     mapId: number;
-    /** 地图宽度 */
-    mapWidth: number;
-    /** 地图高度 */
-    mapHeight: number;
 }
 
 @ccclass('MapDropSystems')
@@ -110,12 +107,6 @@ export class MapDropSystems extends BaseWindow {
     /** 临时随机世界坐标缓存 */
     private randomWorldPosition: Vec3 = new Vec3();
 
-    /** 地图半宽 */
-    private _halfMapWidth: number = 0;
-
-    /** 地图半高 */
-    private _halfMapHeight: number = 0;
-
     constructor() {
         super();
     }
@@ -167,9 +158,6 @@ export class MapDropSystems extends BaseWindow {
         this.mapDropData.initUI(data.mapId);
         this._unitAllData = app.dataConfig.getTable('unitData');
         this._buildingAllData = app.dataConfig.getTable('buildingData');
-        this._halfMapWidth = data.mapWidth * 0.5;
-        this._halfMapHeight = data.mapHeight * 0.5;
-
         if (!this.mapDropData.hasCurrentStageRuntime()) {
             this.currentStageRuntime = null;
             this.resetRuntimeState();
@@ -368,25 +356,21 @@ export class MapDropSystems extends BaseWindow {
         return waveRuntime.startTime + spawnRuntime.spawnInterval * spawnedCount;
     }
 
-    /** 在全图范围内随机查找一个可生成世界坐标 */
+    /** 在玩家周边已加载地块内随机查找一个可生成世界坐标 */
     private findSpawnWorldPosition(spawnRuntime: MapDropSpawnRuntime) {
         /** 生成对象体积半径 */
         const spawnRadius = this.resolveSpawnRadius(spawnRuntime);
-        /** 可用随机范围半宽 */
-        const randomHalfWidth = this._halfMapWidth - spawnRadius;
-        /** 可用随机范围半高 */
-        const randomHalfHeight = this._halfMapHeight - spawnRadius;
-        if (randomHalfWidth <= 0 || randomHalfHeight <= 0) {
-            throw new Error(`[MapDropSystems] 地图尺寸无法容纳事件对象: spawnId=${spawnRuntime.spawnId}, radius=${spawnRadius}`);
-        }
-
-        /** 寻路系统实例 */
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        /** 玩家当前位置 */
+        const heroWorldPosition = app.combatData.heroData.node.worldPosition;
+        /** 玩家周边随机范围半径 */
+        const randomRadius = CHUNK_SIZE - spawnRadius;
+        /** 玩家碰撞系统实例 */
+        const playerCollisionSystem = app.combatData.playerCollisionSystem;
         for (let i = 0; i < this._randomPositionTryCountPerFrame; i++) {
-            const spawnX = (Math.random() * 2 - 1) * randomHalfWidth;
-            const spawnY = (Math.random() * 2 - 1) * randomHalfHeight;
+            const spawnX = heroWorldPosition.x + (Math.random() * 2 - 1) * randomRadius;
+            const spawnY = heroWorldPosition.y + (Math.random() * 2 - 1) * randomRadius;
             this.randomWorldPosition.set(spawnX, spawnY, 0);
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this.randomWorldPosition, spawnRadius)) {
+            if (!playerCollisionSystem.isWorldPositionWalkable(this.randomWorldPosition, spawnRadius)) {
                 continue;
             }
             return {

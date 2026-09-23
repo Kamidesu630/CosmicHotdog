@@ -33,6 +33,8 @@ export interface ChunkStreamingWorldConfig {
     mapRoot: Node;
     entityRoot: Node;
     mapPrefab: Prefab;
+    /** 地块底图对象池键 */
+    mapPoolKey: string;
     prefabSet: ChunkPrefabSet;
     obstacleRegistry: ChunkObstacleRegistry;
     showDebug: boolean;
@@ -293,7 +295,7 @@ export class ChunkStreamingWorld {
             new Vec2(connectionSet.top.center, halfSize - CONNECTION_DEPTH * 0.5),
         ];
         /** 当前基础地图节点 */
-        const mapNode = this._config.spawnPooledNode('pcg_map', this._config.mapRoot);
+        const mapNode = this._config.spawnPooledNode(this._config.mapPoolKey, this._config.mapRoot);
         mapNode.active = true;
         mapNode.name = `Chunk_${chunkX}_${chunkY}`;
         mapNode.setPosition(originX, originY, 0);
@@ -411,7 +413,7 @@ export class ChunkStreamingWorld {
         if (!isComplete) {
             return true;
         }
-        this._config.recyclePooledNode('pcg_map', instance.mapNode);
+        this._config.recyclePooledNode(this._config.mapPoolKey, instance.mapNode);
         this._unloadQueue.splice(unloadIndex, 1);
         const key = getChunkKey(instance.coordinate.x, instance.coordinate.y);
         this._unloadingChunkMap.delete(key);
