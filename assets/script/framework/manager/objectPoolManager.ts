@@ -30,7 +30,7 @@
  */
 import { _decorator, Component, Node, NodePool, Vec3, instantiate, Animation, Prefab, js } from 'cc';
 import app from '../../app';
-import { PoolItemConfig } from './poolItemConfig';
+import { PoolCapacityPolicy, PoolItemConfig } from './poolItemConfig';
 import { BattleFrameScheduler, BattleFrameTaskCategory } from '../../game/battle/systems/battleFrameScheduler';
 
 const { ccclass, property } = _decorator;
@@ -244,7 +244,14 @@ export class ObjectPoolManager extends Component {
      * - 注册成功后可立即通过 key 使用 spawnAndInit
      * - 若 warmCount 大于 0，仅补齐到目标预热数量
      */
-    public registerConfig(key: PoolItemKey, prefab: Prefab, warmCount: number = 0, maxCount: number = 50, scriptName: string = "") {
+    public registerConfig(
+        key: PoolItemKey,
+        prefab: Prefab,
+        warmCount: number = 0,
+        maxCount: number = 50,
+        scriptName: string = "",
+        capacityPolicy: PoolCapacityPolicy = PoolCapacityPolicy.CACHE_ONLY,
+    ) {
         const safeKey = key.trim();
         if (!safeKey) {
             return;
@@ -266,6 +273,7 @@ export class ObjectPoolManager extends Component {
         config.warmCount = safeWarmCount;
         config.maxCount = safeMaxCount;
         config.scriptName = safeScriptName;
+        config.capacityPolicy = capacityPolicy;
 
         this._configMap.set(safeKey, config);
 
@@ -288,13 +296,21 @@ export class ObjectPoolManager extends Component {
      * - 先通过 LoadResMgr 加载 Prefab
      * - 再复用 registerConfig 完成配置注册与后台预热
      */
-    public async registerConfigByPath(key: PoolItemKey, prefabPath: string, warmCount: number = 0, maxCount: number = 50, bundleName: string = "", scriptName: string = "") {
+    public async registerConfigByPath(
+        key: PoolItemKey,
+        prefabPath: string,
+        warmCount: number = 0,
+        maxCount: number = 50,
+        bundleName: string = "",
+        scriptName: string = "",
+        capacityPolicy: PoolCapacityPolicy = PoolCapacityPolicy.CACHE_ONLY,
+    ) {
         const safePath = prefabPath.trim();
         if (!safePath) {
             return;
         }
         const prefab = await app.loadResMgr.loadAsset<Prefab>(safePath, Prefab, bundleName);
-        this.registerConfig(key, prefab, warmCount, maxCount, scriptName);
+        this.registerConfig(key, prefab, warmCount, maxCount, scriptName, capacityPolicy);
     }
 
     /**
@@ -536,14 +552,14 @@ export class ObjectPoolManager extends Component {
         let node: Node;
         if (pool.size() > 0) {
             node = pool.get();
-        } else if (this._getTotalNodeCount(key, pool) < config.maxCount) {
+        } else if (config.capacityPolicy === PoolCapacityPolicy.CACHE_ONLY || this._getTotalNodeCount(key, pool) < config.maxCount) {
             node = instantiate(config.prefab);
             this._ensurePoolScript(node, config.scriptName);
-        } else if (this._canReuseOldestActiveNode(key)) {
+        } else if (config.capacityPolicy === PoolCapacityPolicy.REUSE_OLDEST) {
             node = this._getOldestActiveNode(key);
             this._invalidateAutoRecycleToken(node);
             this._stopAllAnimations(node);
-        } else if (this._tryRecycleOldestActiveNodeForFullPool(key, pool)) {
+        } else if (config.capacityPolicy === PoolCapacityPolicy.BUSINESS_RECYCLE && this._tryRecycleOldestActiveNodeForFullPool(key, pool)) {
             node = pool.get();
         } else {
             return null;
@@ -563,11 +579,6 @@ export class ObjectPoolManager extends Component {
             throw new Error(`[ObjectPoolManager] 对象池已达到总实例上限且没有可复用节点: key=${key}`);
         }
         return node;
-    }
-
-    /** 判断当前对象池是否允许覆盖最早的活跃表现节点 */
-    private _canReuseOldestActiveNode(key: PoolItemKey) {
-        return key === 'critNormal' || key === 'critRed' || key === 'commonHitEffect';
     }
 
     /**

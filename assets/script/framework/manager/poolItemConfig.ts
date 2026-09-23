@@ -2,6 +2,16 @@ import { _decorator, CCInteger, Prefab } from 'cc';
 
 const { ccclass, property } = _decorator;
 
+/** 对象池容量策略 */
+export enum PoolCapacityPolicy {
+    /** 仅限制空闲缓存数量，活跃实例由业务系统控制 */
+    CACHE_ONLY,
+    /** 达到总实例上限后复用最早的活跃节点 */
+    REUSE_OLDEST,
+    /** 达到总实例上限后交由业务处理器安全回收 */
+    BUSINESS_RECYCLE,
+}
+
 /**
  * PoolItemConfig - 对象池配置项（可序列化）
  *
@@ -23,6 +33,9 @@ const { ccclass, property } = _decorator;
  */
 @ccclass('PoolItemConfig')
 export class PoolItemConfig {
+    /** 容量处理策略，默认只限制空闲缓存数量 */
+    public capacityPolicy: PoolCapacityPolicy = PoolCapacityPolicy.CACHE_ONLY;
+
     @property({
         displayName: "中文备注",
         tooltip: "配置项的中文说明（仅用于编辑器标识，不影响运行）"
@@ -52,8 +65,8 @@ export class PoolItemConfig {
 
     @property({
         type: CCInteger,
-        displayName: "最大容量",
-        tooltip: "对象池最大容量（超出时不再回收，直接销毁；建议：子弹类 50-250，轻量表现类 5-40，UI类 50-200）",
+        displayName: "最大缓存数量",
+        tooltip: "空闲对象最大缓存数量；特殊容量策略下同时作为总实例上限",
         min: 1
     })
     public maxCount: number = 50;

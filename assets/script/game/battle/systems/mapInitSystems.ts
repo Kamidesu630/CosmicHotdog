@@ -29,6 +29,7 @@ import { CHUNK_SIZE, sampleChunkTypeWeight } from './mapGeneration/worldGenerati
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
 import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
 import { MONSTER_DIRECT_CHASE_PERFORMANCE_TEST } from './localFlowField/localFlowFieldTypes';
+import { PoolCapacityPolicy } from '../../../framework/manager/poolItemConfig';
 
 const { ccclass } = _decorator;
 
@@ -168,10 +169,10 @@ export class MapInitSystems extends BaseWindow {
         //动态预加载 Boss 顶部血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',2,100,'battleCommon','BossHpBar'));
         //动态预加载可视化数值
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',15,100,'battleCommon','ShowNumber'));
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',15,100,'battleCommon','ShowNumber'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',15,100,'battleCommon','ShowNumber', PoolCapacityPolicy.REUSE_OLDEST));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',15,100,'battleCommon','ShowNumber', PoolCapacityPolicy.REUSE_OLDEST));
         //预加载通用命中特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',10,100,app.skillRuntimeData.getSharedSkillBundle()));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',10,100,app.skillRuntimeData.getSharedSkillBundle(), '', PoolCapacityPolicy.REUSE_OLDEST));
         //预加载死亡文字特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,100,'battleCommon','EffectPlayAnim'));
         // 预加载 Boss 掉落金色光柱特效
@@ -218,6 +219,7 @@ export class MapInitSystems extends BaseWindow {
                 100,
                 'battleCommon',
                 'DropItem',
+                PoolCapacityPolicy.BUSINESS_RECYCLE,
             )
         );
         const itemRuntimeIterator = app.itemRuntimeData.itemRuntimeMap.values();
@@ -236,6 +238,7 @@ export class MapInitSystems extends BaseWindow {
                     100,
                     itemRuntime.specialBundle,
                     'DropItem',
+                    PoolCapacityPolicy.BUSINESS_RECYCLE,
                 )
             );
         }
@@ -401,6 +404,8 @@ export class MapInitSystems extends BaseWindow {
                     hitEffectConfig.warmCount,
                     100,
                     hitEffectConfig.bundleName,
+                    '',
+                    PoolCapacityPolicy.REUSE_OLDEST,
                 )
             );
         }
@@ -791,7 +796,7 @@ export class MapInitSystems extends BaseWindow {
         /** 程序化地形对象池键名列表 */
         const mapPoolKey = `${poolKeyPrefix}_map`;
         const terrainPoolKeyList: string[] = [mapPoolKey];
-        app.objectPoolManager.registerConfig(mapPoolKey, mapPrefab, 9, 12);
+        app.objectPoolManager.registerConfig(mapPoolKey, mapPrefab, 9, 100);
         this.registerProceduralPrefabPoolList(terrainPoolKeyList, treePrefabList, poolKeyPrefix, 225, 1200);
         this.registerProceduralPrefabPoolList(terrainPoolKeyList, stonePrefabList, poolKeyPrefix, 225, 1500);
         this.registerProceduralPrefabPoolList(terrainPoolKeyList, grassPrefabList, poolKeyPrefix, 20, 600);
