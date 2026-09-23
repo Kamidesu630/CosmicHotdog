@@ -440,7 +440,7 @@ export class BattleCommon extends BaseWindow {
         /** 属性栏目标坐标 */
         const targetPosition = new Vec3(
             listBtn.position.x,
-            isExpanding ? 174.5 : -27,
+            isExpanding ? 197 : 38.5,
             listBtn.position.z,
         );
         this._isStatusIconMovePlaying = true;
