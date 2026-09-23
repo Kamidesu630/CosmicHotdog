@@ -1,4 +1,4 @@
-import { Animation, AnimationClip, Label, Node, Sprite } from 'cc';
+import { Animation, AnimationClip, Label, Node, Sprite, UITransform } from 'cc';
 
 /** 战斗经验面板 */
 export class ExpPanel {
@@ -20,8 +20,11 @@ export class ExpPanel {
     /** 火焰零进度横坐标 */
     private _effectStartPositionX: number = 0;
 
-    /** 火焰零进度纵坐标 */
-    private _effectStartPositionY: number = 0;
+    /** 火焰满进度横坐标 */
+    private _effectEndPositionX: number = 0;
+
+    /** 火焰纵坐标 */
+    private _effectPositionY: number = 0;
 
     /** 经验目标值 */
     private _targetExp: number = 0;
@@ -113,8 +116,13 @@ export class ExpPanel {
     /** 初始化常驻经验火焰 */
     private initExpEffect() {
         this._effectNode = this._expRoot.getChildByName('effect');
-        this._effectStartPositionX = this._effectNode.position.x;
-        this._effectStartPositionY = this._effectNode.position.y;
+        /** 经验条尺寸组件 */
+        const progressTransform = this._expProgress.node.getComponent(UITransform);
+        /** 经验条实际宽度 */
+        const progressWidth = progressTransform.contentSize.width * this._expProgress.node.scale.x;
+        this._effectStartPositionX = this._expProgress.node.position.x - progressWidth * progressTransform.anchorX;
+        this._effectEndPositionX = this._effectStartPositionX + progressWidth;
+        this._effectPositionY = this._effectNode.position.y;
 
         /** 常驻火焰动画组件 */
         const effectAnimation = this._effectNode.getChildByName('blueFire').getComponent(Animation);
@@ -124,15 +132,12 @@ export class ExpPanel {
         effectAnimationState.wrapMode = AnimationClip.WrapMode.Loop;
     }
 
-    /** 根据圆环进度刷新火焰位置 */
+    /** 根据长条进度刷新火焰位置 */
     private updateExpEffectPosition(fillRange: number) {
-        /** 正向填充经 X 镜像后在画面中为顺时针 */
-        const radians = -fillRange * Math.PI * 2;
-        const cos = Math.cos(radians);
-        const sin = Math.sin(radians);
-        const positionX = this._effectStartPositionX * cos - this._effectStartPositionY * sin;
-        const positionY = this._effectStartPositionX * sin + this._effectStartPositionY * cos;
-        this._effectNode.setPosition(positionX, positionY, 0);
+        /** 火焰当前横坐标 */
+        const positionX = this._effectStartPositionX
+            + (this._effectEndPositionX - this._effectStartPositionX) * fillRange;
+        this._effectNode.setPosition(positionX, this._effectPositionY, 0);
     }
 
     /** 推进整数显示值 */
