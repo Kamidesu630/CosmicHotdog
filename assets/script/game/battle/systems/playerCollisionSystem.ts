@@ -80,13 +80,6 @@ export class PlayerCollisionSystem extends BaseWindow {
     private readonly _navigationChangeMinYList: number[] = [];
     /** 尚未消费的导航变化范围最大 Y 列表 */
     private readonly _navigationChangeMaxYList: number[] = [];
-    /** 地图半宽 */
-    private _halfMapWidth: number = 0;
-    /** 地图半高 */
-    private _halfMapHeight: number = 0;
-    /** 是否启用地图矩形边界 */
-    private _mapBoundsEnabled: boolean = false;
-
     /** 玩家障碍缓存表 */
     private _obstacleMap: Map<string, PlayerCollisionObstacle> = new Map<string, PlayerCollisionObstacle>();
     /** 空间哈希网格尺寸 */
@@ -121,20 +114,6 @@ export class PlayerCollisionSystem extends BaseWindow {
     }
 
     public addListener() {
-    }
-
-    /** 初始化地图矩形边界 */
-    public initMapBounds(mapWidth: number, mapHeight: number) {
-        this._halfMapWidth = mapWidth * 0.5;
-        this._halfMapHeight = mapHeight * 0.5;
-        this._mapBoundsEnabled = true;
-        this._markFullNavigationChange();
-    }
-
-    /** 关闭地图矩形边界，用于动态大世界 */
-    public disableMapBounds() {
-        this._mapBoundsEnabled = false;
-        this._markFullNavigationChange();
     }
 
     /** 注册或更新玩家碰撞障碍 */
@@ -231,12 +210,6 @@ export class PlayerCollisionSystem extends BaseWindow {
 
     /** 判断标准圆形导航体能否安全占据指定世界坐标 */
     public isWorldPositionWalkable(worldPosition: Vec3, radius: number) {
-        if (this._mapBoundsEnabled) {
-            if (worldPosition.x - radius < -this._halfMapWidth || worldPosition.x + radius > this._halfMapWidth
-                || worldPosition.y - radius < -this._halfMapHeight || worldPosition.y + radius > this._halfMapHeight) {
-                return false;
-            }
-        }
         const minX = worldPosition.x - radius;
         const maxX = worldPosition.x + radius;
         const minY = worldPosition.y - radius;
@@ -276,10 +249,6 @@ export class PlayerCollisionSystem extends BaseWindow {
                 this._resolvedPosition.y + this._remainingOffset.y,
                 currentWorldPos.z
             );
-            if (this._mapBoundsEnabled) {
-                this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
-            }
-
             this._findCollision(this._resolvedPosition, this._candidatePosition, radius, this._hitResult);
             if (!this._hitResult.hit) {
                 this._resolvedPosition.set(this._candidatePosition);
@@ -288,9 +257,6 @@ export class PlayerCollisionSystem extends BaseWindow {
 
             this._candidatePosition.x += this._hitResult.normalX * this._hitResult.penetration;
             this._candidatePosition.y += this._hitResult.normalY * this._hitResult.penetration;
-            if (this._mapBoundsEnabled) {
-                this._clampInsideMapBounds(this._candidatePosition, radius, this._candidatePosition);
-            }
             this._resolvedPosition.set(this._candidatePosition);
 
             this._remainingOffset.set(
@@ -479,42 +445,6 @@ export class PlayerCollisionSystem extends BaseWindow {
             }
         }
         return this._queryObstacleList;
-    }
-
-    /** 将世界坐标夹到地图矩形边界内 */
-    private _clampInsideMapBounds(worldPos: Vec3, radius: number, outWorldPos: Vec3) {
-        /** 左边界 */
-        const minX = -this._halfMapWidth + radius;
-        /** 右边界 */
-        const maxX = this._halfMapWidth - radius;
-        /** 下边界 */
-        const minY = -this._halfMapHeight + radius;
-        /** 上边界 */
-        const maxY = this._halfMapHeight - radius;
-
-        let clampedX = worldPos.x;
-        if (minX <= maxX) {
-            if (clampedX < minX) {
-                clampedX = minX;
-            } else if (clampedX > maxX) {
-                clampedX = maxX;
-            }
-        } else {
-            clampedX = 0;
-        }
-
-        let clampedY = worldPos.y;
-        if (minY <= maxY) {
-            if (clampedY < minY) {
-                clampedY = minY;
-            } else if (clampedY > maxY) {
-                clampedY = maxY;
-            }
-        } else {
-            clampedY = 0;
-        }
-
-        outWorldPos.set(clampedX, clampedY, worldPos.z);
     }
 
     /** 查找候选位置是否压入障碍 */

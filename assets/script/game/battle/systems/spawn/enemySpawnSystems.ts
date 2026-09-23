@@ -60,8 +60,6 @@ interface ActiveWaveState {
 export interface EnemySpawnSystemsInitData {
     /** 地图编号 */
     mapId: number;
-    /** 是否使用无边界程序化世界 */
-    unboundedWorld: boolean;
 }
 
 @ccclass('EnemySpawnSystems')
@@ -132,9 +130,6 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 临时生成世界坐标缓存 */
     private spawnWorldPosition: Vec3 = new Vec3();
 
-    /** 靶场怪物地图边界裁剪坐标缓存 */
-    private _targetRangeClampedWorldPosition: Vec3 = new Vec3();
-
     /** 可视范围外最小额外边距 */
     private spawnOutsidePadding: number = 96;
 
@@ -170,9 +165,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 当前是否为普通怪靶场 */
     private _isEnemyTargetRangeActive: boolean = false;
-
-    /** 是否使用无边界程序化世界的碰撞数据生成怪物 */
-    private _unboundedWorld: boolean = false;
 
     /** 当前关卡是否已达到彩词条解锁波次 */
     public get isColorAffixAvailable() {
@@ -256,7 +248,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 初始化生成系统 */
     private async initSpawnSystems(data: EnemySpawnSystemsInitData) {
-        this._unboundedWorld = data.unboundedWorld;
         this.enemySpawnData = new EnemySpawnData();
         this.enemySpawnData.initUI(data.mapId);
 
@@ -693,27 +684,12 @@ export class EnemySpawnSystems extends BaseWindow {
             const spawnY = this.heroWorldPosition.y + Math.sin(angle) * spawnRadius;
             this.spawnWorldPosition.set(spawnX, spawnY, this.heroWorldPosition.z);
 
-            if (this._unboundedWorld) {
-                if (!app.combatData.playerCollisionSystem.isWorldPositionWalkable(
-                    this.spawnWorldPosition,
-                    ENEMY_OBSTACLE_COLLISION_RADIUS,
-                )) {
-                    continue;
-                }
-                return this.spawnWorldPosition.clone();
-            }
-
-            const pathfindingSystems = app.combatData.mapPathfindingSystems;
-            pathfindingSystems.clampWorldPosInsideMapBounds(
+            if (!app.combatData.playerCollisionSystem.isWorldPositionWalkable(
                 this.spawnWorldPosition,
                 ENEMY_OBSTACLE_COLLISION_RADIUS,
-                this.spawnWorldPosition
-            );
-
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this.spawnWorldPosition, ENEMY_OBSTACLE_COLLISION_RADIUS)) {
+            )) {
                 continue;
             }
-
             return this.spawnWorldPosition.clone();
         }
 
@@ -1064,7 +1040,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 查找靶场普通怪出生位置 */
     private findTargetRangeSpawnWorldPosition() {
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
         /** 靶场中心世界坐标 */
         const targetWorldPosition = Vec3.ZERO;
         for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
@@ -1075,15 +1050,13 @@ export class EnemySpawnSystems extends BaseWindow {
                 targetWorldPosition.y + Math.sin(angle) * radius,
                 targetWorldPosition.z,
             );
-            pathfindingSystems.clampWorldPosInsideMapBounds(
+            if (!app.combatData.playerCollisionSystem.isWorldPositionWalkable(
                 this.spawnWorldPosition,
                 ENEMY_OBSTACLE_COLLISION_RADIUS,
-                this._targetRangeClampedWorldPosition,
-            );
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this._targetRangeClampedWorldPosition, ENEMY_OBSTACLE_COLLISION_RADIUS)) {
+            )) {
                 continue;
             }
-            return this._targetRangeClampedWorldPosition.clone();
+            return this.spawnWorldPosition.clone();
         }
         return null;
     }

@@ -4,7 +4,6 @@ import app from '../../../app';
 import { HospitalBuilding } from './hospitalBuilding';
 import { TurretBuilding } from './turretBuilding';
 import { CapturePointBuilding } from './capturePointBuilding';
-import { BuildingMarker } from './buildingMarker';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 const { ccclass } = _decorator;
 
@@ -94,12 +93,8 @@ export interface BuildingMapDropLifeController {
  * 建筑初始化参数
  */
 export interface BuildingInitParams {
-    /** 建筑标记组件 */
-    marker: BuildingMarker;
     /** 建筑ID */
     buildingId: number;
-    /** 寻路静态占地来源ID列表 */
-    staticBlockSourceIdList: string[];
     /** 地图掉落实例生命周期控制器 */
     mapDropLifeController?: BuildingMapDropLifeController;
 }
@@ -114,14 +109,8 @@ export class BuildingController extends BaseWindow {
 
     /**建筑数据*/
     public buildingData: BuildingData = null;
-    /** 建筑标记组件 */
-    public buildingMarker: BuildingMarker = null;
-    /** 寻路静态占地来源ID列表 */
-    public staticBlockSourceIdList: string[] = [];
     /** 地图掉落实例生命周期控制器 */
     public mapDropLifeController: BuildingMapDropLifeController = null;
-    /** 是否已清理建筑占地 */
-    private _hasClearedStaticBlock: boolean = false;
     /** 建筑单位编号 */
     private _unitId: number = 0;
 
@@ -151,8 +140,6 @@ export class BuildingController extends BaseWindow {
         this.campId = configData.campId;
 
         this.buildingId = buildingId;
-        this.buildingMarker = data.marker;
-        this.staticBlockSourceIdList = data.staticBlockSourceIdList;
         this.mapDropLifeController = data.mapDropLifeController || null;
         this.buildingData = {
             ...buildingData,
@@ -184,23 +171,8 @@ export class BuildingController extends BaseWindow {
 
     /**建筑毁灭*/
     public destroyBuilding() {
-        this._clearStaticBlockArea();
         app.combatData.unitRegistrySystem.unregisterUnit(this._unitId);
         this.node.destroy();
-    }
-
-    /** 清理建筑静态占地 */
-    private _clearStaticBlockArea() {
-        if (this._hasClearedStaticBlock) {
-            return;
-        }
-        for (let i = 0; i < this.staticBlockSourceIdList.length; i++) {
-            /** 当前静态占地来源ID */
-            const staticBlockSourceId = this.staticBlockSourceIdList[i];
-            app.combatData.mapPathfindingSystems.removeStaticBlockBySource(staticBlockSourceId);
-            app.combatData.playerCollisionSystem.unregisterObstacle(staticBlockSourceId);
-        }
-        this._hasClearedStaticBlock = true;
     }
 
     /** 注册建筑到单位系统 */

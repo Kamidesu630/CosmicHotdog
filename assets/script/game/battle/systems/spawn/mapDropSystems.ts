@@ -491,9 +491,7 @@ export class MapDropSystems extends BaseWindow {
         const mapDropLifeController = this.createMapDropLifeController(buildingNode);
         const buildingController = buildingNode.addComponent(BuildingController);
         const initParams: BuildingInitParams = {
-            marker: null,
             buildingId: buildingId,
-            staticBlockSourceIdList: [],
             mapDropLifeController: mapDropLifeController,
         };
         buildingController.initUI(initParams);

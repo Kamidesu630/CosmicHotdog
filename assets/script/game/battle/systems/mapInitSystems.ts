@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, PolygonCollider2D, Prefab, UITransform, Vec2, Vec3 } from 'cc';
+import { _decorator, instantiate, Node, Prefab, Vec2 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem/battleEffectSystem';
@@ -13,8 +13,6 @@ import { HeroController } from '../../entity/hero/heroController';
 import { EnemySpawnSystems } from './spawn/enemySpawnSystems';
 import { MapDropSystems } from './spawn/mapDropSystems';
 import { resolveMapDropSpawnType } from './spawn/mapDropSpawnType';
-import { BuildingController, BuildingData, BuildingInitParams } from '../../entity/building/buildingController';
-import { BuildingMarker } from '../../entity/building/buildingMarker';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
 import { BattlePauseReason, BattlePauseSystem } from './battlePauseSystem';
@@ -646,36 +644,7 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(PlayerCollisionSystem);
         app.combatData.playerCollisionSystem = script;
         script.initUI();
-        script.disableMapBounds();
         script.clearObstacle();
-    }
-
-    /**
-     * 初始化地图地形禁行区域
-     * 规则：
-     * - 仅地图 prefab 根节点上挂载的 PolygonCollider2D 视为禁行区，不区分启用状态；
-     * - 地图禁行区按原始命中格严格生效，不走建筑占地那套规则化补齐逻辑；
-     * - 未配置任何 PolygonCollider2D 时，保持整张地图矩形区域默认可走。
-     */
-    public initMapTerrainWalkableArea(mapNode: Node) {
-        /** 地图根节点上的全部多边形碰撞器 */
-        const polygonColliderList = mapNode.getComponents(PolygonCollider2D);
-        if (polygonColliderList.length <= 0) {
-            return;
-        }
-
-        /** 寻路系统实例 */
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        /** 玩家碰撞系统实例 */
-        const playerCollisionSystem = app.combatData.playerCollisionSystem;
-        for (let i = 0; i < polygonColliderList.length; i++) {
-            /** 当前地图区域碰撞器 */
-            const polygonCollider = polygonColliderList[i];
-            /** 当前区域世界坐标多边形 */
-            const worldPoints = this._collectPolygonWorldPoints(polygonCollider);
-            pathfindingSystems.setStaticBlockedByWorldPolygon(worldPoints, true, false);
-            playerCollisionSystem.registerObstacle(`mapTerrain_${polygonCollider.uuid}`, worldPoints);
-        }
     }
 
     /** 初始化单位注册系统 */
@@ -783,7 +752,6 @@ export class MapInitSystems extends BaseWindow {
         app.combatData.enemySpawnSystems = script;
         script.initUI({
             mapId: app.combatData.mapId,
-            unboundedWorld: true,
         });
         await script.waitUntilReady();
     }
@@ -909,101 +877,5 @@ export class MapInitSystems extends BaseWindow {
         console.log(`[MapInitSystems] ChunkType统计 sample=${sampleCount}`, result);
         return result;
     }
-
-    /** 初始化地图建筑系统 */
-    public async initBuildingSystems(map:Node){
-        /** 地图上的全部建筑标记 */
-        const markerList = map.getComponentsInChildren(BuildingMarker);
-        /** 建筑配置表 */
-        const buildingTable = app.dataConfig.getTable<Record<string, BuildingData>>('buildingData');
-        /** 建筑世界坐标缓存，避免循环内反复创建对象 */
-        const worldPosition = new Vec3();
-        for (let i = 0; i < markerList.length; i++) {
-            /** 当前建筑标记 */
-            const marker = markerList[i];
-            marker.initUI();
-            /** 当前建筑ID */
-            const buildingId = marker.buildingId;
-            /** 当前建筑配置 */
-            const buildingData = buildingTable[String(buildingId)];
-            if (!buildingData) {
-                throw new Error(`[MapInitSystems] 建筑配置不存在，buildingId=${buildingId}，marker=${marker.node.name}`);
-            }
-
-            await app.loadResMgr.loadBundle(buildingData.bundle);
-            /** 当前建筑预制体 */
-            const buildingPrefab = await app.loadResMgr.loadAsset<Prefab>(
-                buildingData.prefab,
-                Prefab,
-                buildingData.bundle,
-            );
-            /** 当前建筑实体节点 */
-            const buildingNode = instantiate(buildingPrefab);
-            this.views['entityRoot'].addChild(buildingNode);
-
-            marker.node.getWorldPosition(worldPosition);
-            buildingNode.setWorldPosition(worldPosition);
-            buildingNode.setRotation(marker.node.rotation);
-            buildingNode.setScale(marker.node.scale);
-            buildingNode.name = marker.node.name;
-            /** 当前建筑静态占地来源ID列表 */
-            const staticBlockSourceIdList = this._registerBuildingBlockedArea(buildingNode);
-
-            /** 当前建筑控制器 */
-            const buildingController = buildingNode.addComponent(BuildingController);
-            /** 当前建筑初始化参数 */
-            const initParams: BuildingInitParams = {
-                marker,
-                buildingId,
-                staticBlockSourceIdList,
-            };
-            buildingController.initUI(initParams);
-        }
-    }
-
-    /** 注册建筑占地区域到寻路系统 */
-    private _registerBuildingBlockedArea(buildingNode: Node): string[] {
-        /** 当前建筑全部碰撞器 */
-        const polygonColliderList = buildingNode.getComponents(PolygonCollider2D);
-        if (polygonColliderList.length <= 0) {
-            throw new Error(`[MapInitSystems] 建筑缺少 PolygonCollider2D，node=${buildingNode.name}`);
-        }
-
-        /** 建筑静态占地来源ID列表 */
-        const staticBlockSourceIdList: string[] = new Array<string>(polygonColliderList.length);
-        for (let i = 0; i < polygonColliderList.length; i++) {
-            /** 当前建筑碰撞器 */
-            const polygonCollider = polygonColliderList[i];
-            /** 当前静态占地来源ID */
-            const staticBlockSourceId = `building_${buildingNode.uuid}_${polygonCollider.uuid}`;
-            /** 世界坐标多边形点列表 */
-            const worldPoints = this._collectPolygonWorldPoints(polygonCollider);
-            app.combatData.mapPathfindingSystems.addStaticBlockByWorldPolygon(worldPoints, staticBlockSourceId);
-            app.combatData.playerCollisionSystem.registerObstacle(staticBlockSourceId, worldPoints);
-            staticBlockSourceIdList[i] = staticBlockSourceId;
-        }
-        return staticBlockSourceIdList;
-    }
-
-    /** 采集碰撞器世界坐标多边形 */
-    private _collectPolygonWorldPoints(polygonCollider: PolygonCollider2D): Vec2[] {
-        /** 当前碰撞器节点 */
-        const colliderNode = polygonCollider.node;
-        /** 当前变换组件 */
-        const uiTransform = colliderNode.getComponent(UITransform);
-        /** 碰撞器局部点列表 */
-        const localPoints = polygonCollider.points;
-        /** 世界坐标多边形点列表 */
-        const worldPoints: Vec2[] = new Array<Vec2>(localPoints.length);
-        for (let i = 0; i < localPoints.length; i++) {
-            /** 当前局部点 */
-            const localPoint = localPoints[i];
-            /** 当前世界点 */
-            const worldPoint = uiTransform.convertToWorldSpaceAR(new Vec3(localPoint.x, localPoint.y, 0));
-            worldPoints[i] = new Vec2(worldPoint.x, worldPoint.y);
-        }
-        return worldPoints;
-    }
-
 
 }
