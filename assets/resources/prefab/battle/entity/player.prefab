@@ -126,7 +126,7 @@
     "_priority": 0,
     "_fov": 45,
     "_fovAxis": 0,
-    "_orthoHeight": 867,
+    "_orthoHeight": 1000,
     "_near": 0,
     "_far": 1000,
     "_color": {
@@ -289,8 +289,6 @@
       "__id__": 0
     },
     "fileId": "e6A9jlOl5JNIB5FVUVE2Ky",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {

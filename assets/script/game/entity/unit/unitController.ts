@@ -351,7 +351,7 @@ export class UnitController extends BaseWindow {
         }
         this._isVisualCulled = isVisualCulled;
         this.views['enemyAnim'].active = !isVisualCulled;
-        this.unitMove.setAvoidanceEnabled(!isVisualCulled);
+        this.unitMove.setRvoAvoidanceEnabled(!isVisualCulled);
     }
 
     /** 眩晕时取消普通攻击并强制进入待机状态 */

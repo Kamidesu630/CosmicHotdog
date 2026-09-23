@@ -385,15 +385,18 @@ export class UnitRegistrySystem extends BaseWindow {
     }
 
     /**
-     * 获取指定圆形范围内的同类型单位
-     * 返回结果按单位注册顺序排列，保证避让上限触发顺序与原全量遍历一致。
+     * 获取指定矩形粗筛范围内的同类型单位
      * @param centerWorldPosition 查询中心世界坐标
      * @param radius 查询半径
      * @param unitType 单位类型
+     * @param result 调用方复用的结果列表
      */
-    public getUnitsByTypeNearWorldPosition(centerWorldPosition: Vec3, radius: number, unitType: BattleUnitType) {
-        /** 附近同类型单位列表 */
-        const result: BattleUnitRuntime[] = [];
+    public getUnitsByTypeNearWorldPosition(
+        centerWorldPosition: Vec3,
+        radius: number,
+        unitType: BattleUnitType,
+        result: BattleUnitRuntime[],
+    ) {
         this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.UNIT,
             centerWorldPosition.x - radius,
@@ -402,13 +405,15 @@ export class UnitRegistrySystem extends BaseWindow {
             centerWorldPosition.y + radius,
             result,
         );
-        for (let i = result.length - 1; i >= 0; i--) {
-            if (result[i].unitType !== unitType) {
-                result.splice(i, 1);
+        let writeIndex = 0;
+        for (let i = 0; i < result.length; i++) {
+            const runtime = result[i];
+            if (runtime.unitType === unitType) {
+                result[writeIndex] = runtime;
+                writeIndex += 1;
             }
         }
-
-        result.sort((left, right) => left.unitId - right.unitId);
+        result.length = writeIndex;
         return result;
     }
 

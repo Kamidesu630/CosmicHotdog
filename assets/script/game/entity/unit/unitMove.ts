@@ -10,22 +10,26 @@ const { ccclass } = _decorator;
 /** 通用单位移动组件，普通怪追击玩家时使用共享局部流场 */
 @ccclass('UnitMove')
 export class UnitMove extends BaseWindow {
-    /** 邻居分离计算间隔 */
-    private readonly _avoidanceInterval: number = 0.12;
-    /** 邻居分离作用半径倍率 */
-    private readonly _avoidanceRadiusScale: number = 2.2;
-    /** 邻居分离权重 */
-    private readonly _avoidanceWeight: number = 0.65;
-    /** 邻居避障有效邻居数上限 */
-    private readonly _maxAvoidanceNeighborCount: number = 30;
+    /** RVO 安全速度刷新间隔 */
+    private readonly _rvoUpdateInterval: number = 0.1;
+    /** RVO 预测时间范围 */
+    private readonly _rvoTimeHorizon: number = 0.8;
+    /** RVO 邻居搜索半径倍率 */
+    private readonly _rvoNeighborRadiusScale: number = 7;
+    /** RVO 最多参与求解的最近邻数量 */
+    private readonly _rvoMaxNeighborCount: number = 12;
+    /** RVO 圆形代理间距倍率 */
+    private readonly _rvoRadiusScale: number = 1.1;
+    /** RVO 方向采样数量 */
+    private readonly _rvoDirectionSampleCount: number = 16;
     /** 是否正在移动 */
     private _isMoving: boolean = false;
     /** 是否允许使用玩家中心局部流场 */
     private _localFlowNavigationEnabled: boolean = false;
     /** 当前追击目标是否为玩家 */
     private _playerFlowTargetActive: boolean = false;
-    /** 外部系统请求的邻居分离开关 */
-    private _avoidanceRequested: boolean = true;
+    /** 外部系统请求的 RVO 避障开关 */
+    private _rvoAvoidanceRequested: boolean = true;
     /** 当前导航模式 */
     private _navigationMode: MonsterNavigationMode = MonsterNavigationMode.DIRECT;
     /** 追击时允许停止的攻击范围 */
@@ -46,16 +50,40 @@ export class UnitMove extends BaseWindow {
     private readonly _flowDirection: Vec3 = new Vec3();
     /** 最终移动方向缓存 */
     private readonly _moveDirection: Vec3 = new Vec3();
-    /** 邻居分离方向缓存 */
-    private readonly _avoidanceDirection: Vec3 = new Vec3();
-    /** 缓存的邻居分离方向 */
-    private readonly _cachedAvoidanceDirection: Vec3 = new Vec3();
+    /** 当前实际移动速度 */
+    private readonly _currentVelocity: Vec3 = new Vec3();
+    /** 缓存的 RVO 安全速度 */
+    private readonly _cachedRvoVelocity: Vec3 = new Vec3();
+    /** RVO 完全重叠恢复方向 */
+    private readonly _rvoEscapeDirection: Vec3 = new Vec3();
+    /** RVO 同向绕行的固定侧向 */
+    private _rvoPassingSide: number = 1;
+    /** 本次 RVO 求解是否需要主动错开纵向队列 */
+    private _rvoSideBiasActive: boolean = false;
+    /** RVO 邻居查询复用列表 */
+    private readonly _rvoQueryRuntimeList: BattleUnitRuntime[] = [];
+    /** RVO 最近邻运行时缓存 */
+    private readonly _rvoNeighborRuntimeList: BattleUnitRuntime[] = [];
+    /** RVO 最近邻距离平方缓存 */
+    private readonly _rvoNeighborDistanceSqList: number[] = [];
+    /** RVO 邻居横向相对坐标缓存 */
+    private readonly _rvoNeighborOffsetXList: number[] = [];
+    /** RVO 邻居纵向相对坐标缓存 */
+    private readonly _rvoNeighborOffsetYList: number[] = [];
+    /** RVO 邻居横向速度缓存 */
+    private readonly _rvoNeighborVelocityXList: number[] = [];
+    /** RVO 邻居纵向速度缓存 */
+    private readonly _rvoNeighborVelocityYList: number[] = [];
+    /** RVO 邻居合并半径缓存 */
+    private readonly _rvoNeighborRadiusList: number[] = [];
     /** 邻居世界坐标缓存 */
     private readonly _otherWorldPosition: Vec3 = new Vec3();
     /** Recovery 目标世界坐标缓存 */
     private readonly _recoveryWorldPosition: Vec3 = new Vec3();
-    /** 邻居分离计时器 */
-    private _avoidanceTimer: number = 0;
+    /** RVO 安全速度刷新计时器 */
+    private _rvoUpdateTimer: number = 0;
+    /** 是否已经安排首次 RVO 错峰更新 */
+    private _rvoFirstUpdateScheduled: boolean = false;
 
     constructor() {
         super();
@@ -99,40 +127,32 @@ export class UnitMove extends BaseWindow {
             return;
         }
 
-        this._moveDirection.set(this._flowDirection);
+        const moveSpeed = this.unitStats.speed;
+        this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
         if (!MONSTER_DIRECT_CHASE_PERFORMANCE_TEST
             && this._navigationMode === MonsterNavigationMode.FLOW
-            && this._avoidanceRequested) {
-            const avoidanceDirection = this.computeAvoidanceDirection(deltaTime);
-            if (avoidanceDirection !== null) {
-                this._moveDirection.x += avoidanceDirection.x * this._avoidanceWeight;
-                this._moveDirection.y += avoidanceDirection.y * this._avoidanceWeight;
-                const adjustedLength = this._moveDirection.length();
-                if (adjustedLength > 0.0001) {
-                    this._moveDirection.multiplyScalar(1 / adjustedLength);
-                } else {
-                    this._moveDirection.set(this._flowDirection);
-                }
-            }
+            && this._rvoAvoidanceRequested) {
+            this.computeRvoVelocity(deltaTime, this._moveDirection);
         }
 
-        const moveDistance = this.unitStats.speed * deltaTime;
         this._nextWorldPosition.set(
-            this._worldPosition.x + this._moveDirection.x * moveDistance,
-            this._worldPosition.y + this._moveDirection.y * moveDistance,
+            this._worldPosition.x + this._moveDirection.x * deltaTime,
+            this._worldPosition.y + this._moveDirection.y * deltaTime,
             this._worldPosition.z,
         );
 
-        if (moveDistance >= targetDistance) {
+        const forwardDistance = (this._moveDirection.x * offsetX + this._moveDirection.y * offsetY)
+            / targetDistance * deltaTime;
+        if (forwardDistance >= targetDistance) {
             this._nextWorldPosition.set(this._targetWorldPosition);
         }
 
         if (this._navigationMode === MonsterNavigationMode.FLOW
             && !flowField.isWalkableAndReachable(this._nextWorldPosition)) {
-            this._moveDirection.set(this._flowDirection);
+            this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
             this._nextWorldPosition.set(
-                this._worldPosition.x + this._flowDirection.x * moveDistance,
-                this._worldPosition.y + this._flowDirection.y * moveDistance,
+                this._worldPosition.x + this._moveDirection.x * deltaTime,
+                this._worldPosition.y + this._moveDirection.y * deltaTime,
                 this._worldPosition.z,
             );
             if (!flowField.isWalkableAndReachable(this._nextWorldPosition)) {
@@ -143,6 +163,7 @@ export class UnitMove extends BaseWindow {
 
         this.applyWorldPosition(this._nextWorldPosition);
         this.updateFacingByDirection(this._moveDirection);
+        this._currentVelocity.set(this._moveDirection);
     }
 
     /** 解析本帧局部流场方向与导航模式切换 */
@@ -281,8 +302,10 @@ export class UnitMove extends BaseWindow {
         this._onArriveCallback = null;
         this._attackRange = 0;
         this.changeNavigationMode(MonsterNavigationMode.DIRECT);
-        this._avoidanceTimer = 0;
-        this._cachedAvoidanceDirection.set(0, 0, 0);
+        this._rvoUpdateTimer = 0;
+        this._rvoFirstUpdateScheduled = false;
+        this._currentVelocity.set(0, 0, 0);
+        this._cachedRvoVelocity.set(0, 0, 0);
     }
 
     /** 立即传送单位并同步战斗空间索引 */
@@ -319,20 +342,29 @@ export class UnitMove extends BaseWindow {
         }
     }
 
-    /** 控制邻居分离计算开关 */
-    public setAvoidanceEnabled(enabled: boolean) {
-        if (this._avoidanceRequested === enabled) {
+    /** 控制 RVO 局部避障开关 */
+    public setRvoAvoidanceEnabled(enabled: boolean) {
+        if (this._rvoAvoidanceRequested === enabled) {
             return;
         }
-        this._avoidanceRequested = enabled;
-        this._avoidanceTimer = 0;
-        this._cachedAvoidanceDirection.set(0, 0, 0);
+        this._rvoAvoidanceRequested = enabled;
+        this._rvoUpdateTimer = 0;
+        this._rvoFirstUpdateScheduled = false;
+        this._cachedRvoVelocity.set(0, 0, 0);
+    }
+
+    /** 将当前实际速度写入调用方缓存 */
+    public writeCurrentVelocity(outVelocity: Vec3) {
+        outVelocity.set(this._currentVelocity);
+        return outVelocity;
     }
 
     /** 完成当前移动 */
     private completeMovement() {
         this._isMoving = false;
         this._playerFlowTargetActive = false;
+        this._currentVelocity.set(0, 0, 0);
+        this._cachedRvoVelocity.set(0, 0, 0);
         const callback = this._onArriveCallback;
         this._onArriveCallback = null;
         if (callback !== null) {
@@ -367,12 +399,14 @@ export class UnitMove extends BaseWindow {
     /** 重置对象池复用时的导航状态 */
     private resetNavigationRuntime() {
         this._isMoving = false;
-        this._avoidanceRequested = true;
+        this._rvoAvoidanceRequested = true;
         this.changeNavigationMode(MonsterNavigationMode.DIRECT);
         this._attackRange = 0;
         this._onArriveCallback = null;
-        this._avoidanceTimer = 0;
-        this._cachedAvoidanceDirection.set(0, 0, 0);
+        this._rvoUpdateTimer = 0;
+        this._rvoFirstUpdateScheduled = false;
+        this._currentVelocity.set(0, 0, 0);
+        this._cachedRvoVelocity.set(0, 0, 0);
     }
 
     /** 切换导航模式并同步实时统计 */
@@ -386,28 +420,41 @@ export class UnitMove extends BaseWindow {
         this._navigationMode = nextMode;
     }
 
-    /** 计算邻居分离方向 */
-    private computeAvoidanceDirection(deltaTime: number): Vec3 | null {
-        this._avoidanceTimer -= deltaTime;
-        if (this._avoidanceTimer > 0) {
-            return this._cachedAvoidanceDirection.lengthSqr() > 0.000001 ? this._cachedAvoidanceDirection : null;
+    /** 计算并缓存 RVO 安全速度 */
+    private computeRvoVelocity(deltaTime: number, preferredVelocity: Vec3) {
+        this._rvoUpdateTimer -= deltaTime;
+        if (this._rvoUpdateTimer > 0) {
+            preferredVelocity.set(this._cachedRvoVelocity);
+            return;
         }
-        this._avoidanceTimer = this._avoidanceInterval;
-        this.node.getWorldPosition(this._worldPosition);
-        const selfSize = this.unitStats.size;
-        const queryRadius = selfSize * this._avoidanceRadiusScale * 2;
-        const queryRadiusSq = queryRadius * queryRadius;
-        this._avoidanceDirection.set(0, 0, 0);
         const selfRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.node);
         if (selfRuntime === null) {
-            throw new Error('[UnitMove] 当前单位未注册到单位系统，无法执行邻居分离');
+            throw new Error('[UnitMove] 当前单位未注册到单位系统，无法执行 RVO 避障');
         }
+        if (!this._rvoFirstUpdateScheduled) {
+            this._rvoFirstUpdateScheduled = true;
+            this._rvoUpdateTimer = selfRuntime.unitId % 6 * this._rvoUpdateInterval / 6;
+            this._cachedRvoVelocity.set(preferredVelocity);
+            if (this._rvoUpdateTimer > 0) {
+                return;
+            }
+        }
+        this._rvoUpdateTimer = this._rvoUpdateInterval;
+        const selfSize = this.unitStats.size;
+        const preferredSpeed = preferredVelocity.length();
+        const queryRadius = Math.max(
+            selfSize * this._rvoNeighborRadiusScale,
+            preferredSpeed * this._rvoTimeHorizon + selfSize * 2,
+        );
+        const queryRadiusSq = queryRadius * queryRadius;
         const sameTypeUnits = app.combatData.unitRegistrySystem.getUnitsByTypeNearWorldPosition(
             this._worldPosition,
             queryRadius,
             selfRuntime.unitType,
-        ) as BattleUnitRuntime[];
-        let neighborCount = 0;
+            this._rvoQueryRuntimeList,
+        );
+        this._rvoNeighborRuntimeList.length = 0;
+        this._rvoNeighborDistanceSqList.length = 0;
         for (let i = 0; i < sameTypeUnits.length; i++) {
             const runtime = sameTypeUnits[i];
             if (runtime.node === this.node || !runtime.node.active) {
@@ -417,34 +464,221 @@ export class UnitMove extends BaseWindow {
             const deltaX = this._worldPosition.x - this._otherWorldPosition.x;
             const deltaY = this._worldPosition.y - this._otherWorldPosition.y;
             const distanceSq = deltaX * deltaX + deltaY * deltaY;
-            if (distanceSq <= 0.0001 || distanceSq > queryRadiusSq) {
+            if (distanceSq > queryRadiusSq) {
                 continue;
             }
-            const distance = Math.sqrt(distanceSq);
-            const separationRadius = (selfSize + (runtime.stats as UnitStats).size) * this._avoidanceRadiusScale;
-            if (distance >= separationRadius) {
+            this.insertNearestRvoNeighbor(runtime, distanceSq);
+        }
+        if (this._rvoNeighborRuntimeList.length === 0) {
+            this._cachedRvoVelocity.set(preferredVelocity);
+            return;
+        }
+        this.prepareRvoNeighborData(selfRuntime, selfSize);
+        this.solveRvoVelocity(preferredVelocity, preferredSpeed);
+        preferredVelocity.set(this._cachedRvoVelocity);
+    }
+
+    /** 按距离插入固定容量的 RVO 最近邻列表 */
+    private insertNearestRvoNeighbor(runtime: BattleUnitRuntime, distanceSq: number) {
+        let insertIndex = this._rvoNeighborDistanceSqList.length;
+        while (insertIndex > 0 && distanceSq < this._rvoNeighborDistanceSqList[insertIndex - 1]) {
+            insertIndex -= 1;
+        }
+        if (insertIndex >= this._rvoMaxNeighborCount) {
+            return;
+        }
+        const previousCount = this._rvoNeighborRuntimeList.length;
+        const nextCount = Math.min(previousCount + 1, this._rvoMaxNeighborCount);
+        this._rvoNeighborRuntimeList.length = nextCount;
+        this._rvoNeighborDistanceSqList.length = nextCount;
+        for (let i = nextCount - 1; i > insertIndex; i--) {
+            this._rvoNeighborRuntimeList[i] = this._rvoNeighborRuntimeList[i - 1];
+            this._rvoNeighborDistanceSqList[i] = this._rvoNeighborDistanceSqList[i - 1];
+        }
+        this._rvoNeighborRuntimeList[insertIndex] = runtime;
+        this._rvoNeighborDistanceSqList[insertIndex] = distanceSq;
+    }
+
+    /** 缓存 RVO 求解需要的邻居位置、速度与代理半径 */
+    private prepareRvoNeighborData(selfRuntime: BattleUnitRuntime, selfSize: number) {
+        const neighborCount = this._rvoNeighborRuntimeList.length;
+        this._rvoPassingSide = (selfRuntime.unitId & 1) === 0 ? 1 : -1;
+        this._rvoEscapeDirection.set(0, 0, 0);
+        let hasOverlap = false;
+        for (let i = 0; i < neighborCount; i++) {
+            const runtime = this._rvoNeighborRuntimeList[i];
+            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.node, this._otherWorldPosition);
+            let offsetX = this._otherWorldPosition.x - this._worldPosition.x;
+            let offsetY = this._otherWorldPosition.y - this._worldPosition.y;
+            const combinedRadius = (selfSize + (runtime.stats as UnitStats).size) * this._rvoRadiusScale;
+            const distanceSq = offsetX * offsetX + offsetY * offsetY;
+            if (distanceSq <= 0.0001) {
+                const pairSeed = ((Math.min(selfRuntime.unitId, runtime.unitId) * 73856093)
+                    ^ (Math.max(selfRuntime.unitId, runtime.unitId) * 19349663)) >>> 0;
+                const angle = pairSeed % 1024 / 1024 * Math.PI * 2;
+                const side = selfRuntime.unitId < runtime.unitId ? -1 : 1;
+                offsetX = Math.cos(angle) * side * 0.01;
+                offsetY = Math.sin(angle) * side * 0.01;
+            }
+            const distance = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
+            if (distance < combinedRadius) {
+                hasOverlap = true;
+                const penetrationWeight = (combinedRadius - distance) / combinedRadius;
+                this._rvoEscapeDirection.x -= offsetX / distance * penetrationWeight;
+                this._rvoEscapeDirection.y -= offsetY / distance * penetrationWeight;
+            }
+            const neighborMove = runtime.move as UnitMove;
+            neighborMove.writeCurrentVelocity(this._otherWorldPosition);
+            this._rvoNeighborOffsetXList[i] = offsetX;
+            this._rvoNeighborOffsetYList[i] = offsetY;
+            this._rvoNeighborVelocityXList[i] = this._otherWorldPosition.x;
+            this._rvoNeighborVelocityYList[i] = this._otherWorldPosition.y;
+            this._rvoNeighborRadiusList[i] = combinedRadius;
+        }
+        this._rvoNeighborOffsetXList.length = neighborCount;
+        this._rvoNeighborOffsetYList.length = neighborCount;
+        this._rvoNeighborVelocityXList.length = neighborCount;
+        this._rvoNeighborVelocityYList.length = neighborCount;
+        this._rvoNeighborRadiusList.length = neighborCount;
+        const escapeLength = this._rvoEscapeDirection.length();
+        if (escapeLength > 0.0001) {
+            this._rvoEscapeDirection.multiplyScalar(1 / escapeLength);
+        } else if (hasOverlap) {
+            const fallbackAngle = selfRuntime.unitId % 1024 / 1024 * Math.PI * 2;
+            this._rvoEscapeDirection.set(Math.cos(fallbackAngle), Math.sin(fallbackAngle), 0);
+        }
+    }
+
+    /** 从固定速度样本中选择碰撞风险最低的 RVO 安全速度 */
+    private solveRvoVelocity(preferredVelocity: Vec3, preferredSpeed: number) {
+        this._rvoSideBiasActive = this.shouldApplyRvoSideBias(preferredVelocity, preferredSpeed);
+        let bestVelocityX = preferredVelocity.x;
+        let bestVelocityY = preferredVelocity.y;
+        let bestScore = this.evaluateRvoVelocity(bestVelocityX, bestVelocityY, preferredVelocity, preferredSpeed);
+        const baseAngle = Math.atan2(preferredVelocity.y, preferredVelocity.x);
+        for (let angleStep = 1; angleStep <= 3; angleStep++) {
+            const angleOffset = angleStep * Math.PI / 36;
+            for (let side = -1; side <= 1; side += 2) {
+                const angle = baseAngle + angleOffset * side;
+                const candidateX = Math.cos(angle) * preferredSpeed;
+                const candidateY = Math.sin(angle) * preferredSpeed;
+                const score = this.evaluateRvoVelocity(candidateX, candidateY, preferredVelocity, preferredSpeed);
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestVelocityX = candidateX;
+                    bestVelocityY = candidateY;
+                }
+            }
+        }
+        for (let speedLevel = 0; speedLevel < 3; speedLevel++) {
+            const speedScale = speedLevel === 0 ? 1 : speedLevel === 1 ? 0.65 : 0.3;
+            const candidateSpeed = preferredSpeed * speedScale;
+            for (let directionIndex = 0; directionIndex < this._rvoDirectionSampleCount; directionIndex++) {
+                const angle = baseAngle + directionIndex * Math.PI * 2 / this._rvoDirectionSampleCount;
+                const candidateX = Math.cos(angle) * candidateSpeed;
+                const candidateY = Math.sin(angle) * candidateSpeed;
+                const score = this.evaluateRvoVelocity(candidateX, candidateY, preferredVelocity, preferredSpeed);
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestVelocityX = candidateX;
+                    bestVelocityY = candidateY;
+                }
+            }
+        }
+        const stopScore = this.evaluateRvoVelocity(0, 0, preferredVelocity, preferredSpeed);
+        if (stopScore < bestScore) {
+            bestVelocityX = 0;
+            bestVelocityY = 0;
+        }
+        this._cachedRvoVelocity.set(bestVelocityX, bestVelocityY, 0);
+    }
+
+    /** 判断当前是否存在需要主动横向错开的同向近邻 */
+    private shouldApplyRvoSideBias(preferredVelocity: Vec3, preferredSpeed: number) {
+        if (preferredSpeed <= 0.0001) {
+            return false;
+        }
+        const directionX = preferredVelocity.x / preferredSpeed;
+        const directionY = preferredVelocity.y / preferredSpeed;
+        for (let i = 0; i < this._rvoNeighborRuntimeList.length; i++) {
+            const offsetX = this._rvoNeighborOffsetXList[i];
+            const offsetY = this._rvoNeighborOffsetYList[i];
+            const combinedRadius = this._rvoNeighborRadiusList[i];
+            const forwardDistance = offsetX * directionX + offsetY * directionY;
+            if (forwardDistance <= 0 || forwardDistance >= combinedRadius * 3) {
                 continue;
             }
-            const weight = (separationRadius - distance) / separationRadius;
-            this._avoidanceDirection.x += deltaX / distance * weight;
-            this._avoidanceDirection.y += deltaY / distance * weight;
-            neighborCount += 1;
-            if (neighborCount > this._maxAvoidanceNeighborCount) {
-                this._cachedAvoidanceDirection.set(0, 0, 0);
-                return null;
+            const lateralDistance = Math.abs(offsetX * -directionY + offsetY * directionX);
+            if (lateralDistance >= combinedRadius * 0.8) {
+                continue;
+            }
+            const neighborForwardSpeed = this._rvoNeighborVelocityXList[i] * directionX
+                + this._rvoNeighborVelocityYList[i] * directionY;
+            if (neighborForwardSpeed >= -preferredSpeed * 0.2) {
+                return true;
             }
         }
-        if (neighborCount === 0) {
-            this._cachedAvoidanceDirection.set(0, 0, 0);
-            return null;
+        return false;
+    }
+
+    /** 评估一个候选速度的目标偏差与预测碰撞风险 */
+    private evaluateRvoVelocity(candidateX: number, candidateY: number, preferredVelocity: Vec3, preferredSpeed: number) {
+        const speedDenominator = Math.max(preferredSpeed * preferredSpeed, 0.0001);
+        const deviationX = candidateX - preferredVelocity.x;
+        const deviationY = candidateY - preferredVelocity.y;
+        let score = (deviationX * deviationX + deviationY * deviationY) / speedDenominator;
+        const candidateLength = Math.sqrt(candidateX * candidateX + candidateY * candidateY);
+        const preferredDirectionX = preferredVelocity.x / Math.max(preferredSpeed, 0.0001);
+        const preferredDirectionY = preferredVelocity.y / Math.max(preferredSpeed, 0.0001);
+        const forwardSpeed = candidateX * preferredDirectionX + candidateY * preferredDirectionY;
+        const speedLoss = Math.max(0, preferredSpeed - forwardSpeed) / Math.max(preferredSpeed, 0.0001);
+        score += speedLoss * speedLoss * 1.5;
+        if (this._rvoSideBiasActive && candidateLength > 0.0001) {
+            const rightDirectionX = -preferredDirectionY;
+            const rightDirectionY = preferredDirectionX;
+            const signedSideSpeed = (candidateX * rightDirectionX + candidateY * rightDirectionY)
+                / candidateLength * this._rvoPassingSide;
+            if (signedSideSpeed >= 0) {
+                score -= signedSideSpeed * 0.18;
+            } else {
+                score += -signedSideSpeed * 0.35;
+            }
         }
-        this._avoidanceDirection.multiplyScalar(1 / neighborCount);
-        const length = this._avoidanceDirection.length();
-        if (length <= 0.0001) {
-            this._cachedAvoidanceDirection.set(0, 0, 0);
-            return null;
+        if (this._rvoEscapeDirection.lengthSqr() > 0.0001) {
+            const escapeAlignment = candidateLength > 0.0001
+                ? (candidateX * this._rvoEscapeDirection.x + candidateY * this._rvoEscapeDirection.y) / candidateLength
+                : 0;
+            score += (1 - escapeAlignment) * 30;
         }
-        this._cachedAvoidanceDirection.set(this._avoidanceDirection).multiplyScalar(1 / length);
-        return this._cachedAvoidanceDirection;
+        const horizon = this._rvoTimeHorizon;
+        for (let i = 0; i < this._rvoNeighborRuntimeList.length; i++) {
+            const offsetX = this._rvoNeighborOffsetXList[i];
+            const offsetY = this._rvoNeighborOffsetYList[i];
+            const combinedRadius = this._rvoNeighborRadiusList[i];
+            const distanceSq = offsetX * offsetX + offsetY * offsetY;
+            const reciprocalCenterX = (this._currentVelocity.x + this._rvoNeighborVelocityXList[i]) * 0.5;
+            const reciprocalCenterY = (this._currentVelocity.y + this._rvoNeighborVelocityYList[i]) * 0.5;
+            const relativeVelocityX = candidateX - reciprocalCenterX;
+            const relativeVelocityY = candidateY - reciprocalCenterY;
+            const relativeSpeedSq = relativeVelocityX * relativeVelocityX + relativeVelocityY * relativeVelocityY;
+            const approachDistance = offsetX * relativeVelocityX + offsetY * relativeVelocityY;
+            let closestTime = relativeSpeedSq > 0.0001 ? approachDistance / relativeSpeedSq : 0;
+            closestTime = Math.max(0, Math.min(horizon, closestTime));
+            const closestX = offsetX - relativeVelocityX * closestTime;
+            const closestY = offsetY - relativeVelocityY * closestTime;
+            const closestDistanceSq = closestX * closestX + closestY * closestY;
+            const radiusSq = combinedRadius * combinedRadius;
+            if (distanceSq < radiusSq) {
+                const distance = Math.sqrt(distanceSq);
+                score += 80 + (combinedRadius - distance) / combinedRadius * 80;
+                continue;
+            }
+            if (approachDistance <= 0 || closestDistanceSq >= radiusSq) {
+                continue;
+            }
+            score += (horizon - closestTime) / horizon * 24
+                + (radiusSq - closestDistanceSq) / radiusSq * 12;
+        }
+        return score;
     }
 }
