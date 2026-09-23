@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, instantiate, Node, Prefab, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
@@ -196,21 +196,20 @@ export class BattleIconList extends BaseWindow {
         );
         icon.spriteFrame = iconSpriteFrame;
 
-        /** 当前词条等级底板 */
-        const levelBg = activeIcon.getChildByName('levelBg');
-        /** 当前词条等级文本 */
-        const level = levelBg.getChildByName('level').getComponent(Label);
+        // 等级显示逻辑暂时停用，仅保留词条图标
+        // const levelBg = activeIcon.getChildByName('levelBg');
+        // levelBg.active = false;
+        // const level = levelBg.getChildByName('level').getComponent(Label);
         if (isAdvance) {
-            levelBg.active = false;
             lightNode.active = true;
             const lightAnimation = lightNode.getComponent(Animation);
             lightAnimation.play();
             return;
         }
 
-        levelBg.active = true;
+        // levelBg.active = true;
         lightNode.active = false;
-        level.string = `Lv.${levelValue}`;
+        // level.string = `Lv.${levelValue}`;
     }
 
     /** 更新指定武器槽图标 */

@@ -1,4 +1,4 @@
-import { _decorator, Animation, Label, Node, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Node, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -27,11 +27,9 @@ export class BattleWeaponIcon extends BaseWindow {
     /** 图标组件 */
     private _iconSprite: Sprite = null;
 
-    /** 等级底板节点 */
-    private _levelBgNode: Node = null;
-
-    /** 等级文本组件 */
-    private _levelLabel: Label = null;
+    // 武器等级显示暂时停用
+    // private _levelBgNode: Node = null;
+    // private _levelLabel: Label = null;
 
     /** 光效动画组件 */
     private _lightAnimation: Animation = null;
@@ -48,8 +46,9 @@ export class BattleWeaponIcon extends BaseWindow {
         this.views['mask'] = null;
         this.views['cooldownProgress'] = null;
         this.views['iconImage'] = null;
-        this.views['levelBg'] = null;
-        this.views['level'] = null;
+        // 武器等级节点注册暂时停用
+        // this.views['levelBg'] = null;
+        // this.views['level'] = null;
     }
 
     /** 初始化图标节点缓存 */
@@ -67,8 +66,9 @@ export class BattleWeaponIcon extends BaseWindow {
         this._cooldownMaskNode = this.views['mask'];
         this._cooldownProgressSprite = this.views['cooldownProgress'].getComponent(Sprite);
         this._iconSprite = this.views['iconImage'].getComponent(Sprite);
-        this._levelBgNode = this.views['levelBg'];
-        this._levelLabel = this.views['level'].getComponent(Label);
+        // 武器等级节点缓存暂时停用
+        // this._levelBgNode = this.views['levelBg'];
+        // this._levelLabel = this.views['level'].getComponent(Label);
         this._lightAnimation = this._lightNode.getComponent(Animation);
         this.showEmpty();
     }
@@ -81,14 +81,15 @@ export class BattleWeaponIcon extends BaseWindow {
         this._cooldownNode.active = true;
         this._iconSprite.spriteFrame = iconSpriteFrame;
         if (isAdvance) {
-            this._levelBgNode.active = false;
+            // this._levelBgNode.active = false;
             this._lightNode.active = true;
             this._lightAnimation.play();
         }
         else {
-            this._levelBgNode.active = true;
+            // 武器等级显示暂时停用，仅保留武器图标
+            // this._levelBgNode.active = true;
             this._lightNode.active = false;
-            this._levelLabel.string = `Lv.${levelValue}`;
+            // this._levelLabel.string = `Lv.${levelValue}`;
         }
         this.showReady();
     }
