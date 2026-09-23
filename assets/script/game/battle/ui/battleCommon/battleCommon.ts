@@ -1,7 +1,5 @@
 import { _decorator, Animation, Label, Node, Tween, Vec3, Widget, tween } from 'cc';
 import app from '../../../../app';
-import { BattleMode } from '../../../../model/combatData';
-import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnData';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleIconList } from './battleIconList';
@@ -53,12 +51,6 @@ export class BattleCommon extends BaseWindow {
 
     /** 局内计时面板 */
     private _timerPanel: TimerPanel = null;
-
-    /** 当前波次文本 */
-    private _battleWaveText: Label = null;
-
-    /** 当前关卡总波次数 */
-    private _totalBattleWaveCount: number = 1;
 
     /** 奖励窗口队列 */
     private _rewardWindowQueue: EntrySelectWindowInitData[] = [];
@@ -148,9 +140,7 @@ export class BattleCommon extends BaseWindow {
             this.views['waringTimeRoot'],
             this.views['waringTime'],
         );
-        this._battleWaveText = this.views['battleTime'].getChildByName('txt_1').getComponent(Label);
         this._autoAttackText = this.views['autoAttack_2'].getChildByName('img').getChildByName('txt').getComponent(Label);
-        this._totalBattleWaveCount = this.readTotalBattleWaveCount();
         this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
         this.views['unitNum'].active = false;
         this.initBattleDpsPanel();
@@ -218,7 +208,6 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
         app.notification.on(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
-        app.notification.on(AppEventType.UPDATE_BATTLE_WAVE_EVENT, this.refreshBattleWaveText, this);
         app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.refreshAutoAttackText, this);
         app.notification.on(AppEventType.MSG_UPDATE_SKILL_LAYOUT, this.refreshSkillLayout, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
@@ -244,7 +233,6 @@ export class BattleCommon extends BaseWindow {
         }
         this._expPanel.init(experience, nextLevelExp, level);
         this._timerPanel.init();
-        this.refreshBattleWaveText(1);
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
         this.playOrCloseHitFlashRed(false);
         this.initStatusIconExpandState();
@@ -332,36 +320,6 @@ export class BattleCommon extends BaseWindow {
     /** 更新经验 */
     public updateExp(experience: number, nextLevelExp: number, level: number) {
         this._expPanel.updateExp(experience, nextLevelExp, level);
-    }
-
-    /** 读取当前关卡总波次数 */
-    private readTotalBattleWaveCount() {
-        /** 当前关卡配置表 */
-        const mapTable = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData');
-        /** 当前关卡配置 */
-        const mapRow = mapTable[String(app.combatData.mapId)];
-        /** 当前关卡波次配置表 */
-        const spawnWaveTableName = app.combatData.battleMode === BattleMode.ENDLESS
-            ? ENDLESS_SPAWN_WAVE_TABLE_NAME
-            : mapRow.spawnWave;
-        const spawnWaveTable = app.dataConfig.getTable<Record<string, unknown>>(spawnWaveTableName);
-        return Object.keys(spawnWaveTable).length;
-    }
-
-    /** 刷新当前波次文本 */
-    private refreshBattleWaveText(wave: number) {
-        if (app.combatData.isBossWaveReached) {
-            this._battleWaveText.string = '击败BOSS';
-            return;
-        }
-        this._battleWaveText.string = app.combatData.battleMode === BattleMode.ENDLESS
-            ? `第${wave}波`
-            : `第${wave}/${this._totalBattleWaveCount}波`;
-    }
-
-    /** 显示 Boss 掉落拾取倒计时 */
-    public showBossDropPickupCountdown(remainingSecond: number) {
-        this._battleWaveText.string = `拾取掉落物：${remainingSecond}`;
     }
 
     protected update(dt: number) {

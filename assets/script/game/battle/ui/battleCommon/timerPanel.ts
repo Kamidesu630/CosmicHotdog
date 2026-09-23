@@ -4,6 +4,7 @@ import { AppEventType } from '../../../../appEventType';
 import { BattleMode, GameOverReason } from '../../../../model/combatData';
 import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnData';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
+import { SkyTimePanel } from './skyTimePanel';
 
 /** 常规波次结束后的额外攻略时间 */
 const BATTLE_CLEAR_EXTEND_SECOND = 30;
@@ -29,9 +30,6 @@ export class TimerPanel {
     /** 计时根节点 */
     private _timerRoot: Node;
 
-    /** 局内计时文本组件 */
-    private _timeText: Label = null;
-
     /** 警告倒计时根节点 */
     private _warningRoot: Node;
 
@@ -43,9 +41,6 @@ export class TimerPanel {
 
     /** 警告动画组件 */
     private _warningAnimation: Animation = null;
-
-    /** 当前显示的主倒计时整秒值 */
-    private _displayBattleRemainSecond: number = -1;
 
     /** 当前记录的局内累计整秒值 */
     private _recordedBattleElapsedSecond: number = -1;
@@ -76,11 +71,9 @@ export class TimerPanel {
 
     /** 初始化局内计时 */
     public init() {
-        this._timeText = this._timerRoot.getChildByName('txt').getComponent(Label);
         this._warningTimeText = this._warningAnimationNode.getChildByName('time').getComponent(Label);
         this._warningAnimation = this._warningAnimationNode.getComponent(Animation);
         app.commonModel.battleElapsedSecond = 0;
-        this._displayBattleRemainSecond = -1;
         this._recordedBattleElapsedSecond = -1;
         this._displayWarningRemainSecond = -1;
         this._isWarningShowing = false;
@@ -94,8 +87,8 @@ export class TimerPanel {
         this._warningRoot.active = false;
         this._warningAnimation.off(Animation.EventType.FINISHED, this.onWarningAnimationFinished, this);
         this._warningAnimation.on(Animation.EventType.FINISHED, this.onWarningAnimationFinished, this);
-        this.refreshBattleRemainTimeText(app.combatData.battleRemainTime);
         this.refreshWarningTimeText(app.combatData.battleRemainTime);
+        this.initSkyTimePanel();
     }
 
     /** 逐帧更新局内计时 */
@@ -114,9 +107,6 @@ export class TimerPanel {
         const currentElapsedSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         if (currentElapsedSecond !== this._recordedBattleElapsedSecond) {
             this.recordBattleElapsedSecond(currentElapsedSecond);
-            if (app.combatData.battleMode === BattleMode.ENDLESS) {
-                this.refreshBattleElapsedTimeText(currentElapsedSecond);
-            }
         }
 
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
@@ -141,34 +131,27 @@ export class TimerPanel {
         app.combatData.battleRemainTime -= app.combatData.battleTimeSystem.deltaSeconds;
         if (app.combatData.battleRemainTime <= 0) {
             app.combatData.battleRemainTime = 0;
-            this.refreshBattleRemainTimeText(0);
             this.refreshWarningTimeText(0);
             this.triggerTimeOutGameOver();
             return;
         }
 
-        const currentRemainSecond = Math.ceil(app.combatData.battleRemainTime);
-        if (currentRemainSecond !== this._displayBattleRemainSecond) {
-            this.refreshBattleRemainTimeText(currentRemainSecond);
-        }
         this.updateWarningCountDown();
     }
 
-    /** 刷新局内主倒计时文本 */
-    private refreshBattleRemainTimeText(totalSecond: number) {
-        const safeTotalSecond = Math.max(0, totalSecond | 0);
-        const minute = Math.floor(safeTotalSecond / 60);
-        const second = safeTotalSecond % 60;
-        this._displayBattleRemainSecond = safeTotalSecond;
-        this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
-    }
+    /** 初始化独立天幕时间面板 */
+    private initSkyTimePanel() {
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this._timerRoot.active = false;
+            return;
+        }
 
-    /** 刷新无尽模式已战斗时间 */
-    private refreshBattleElapsedTimeText(totalSecond: number) {
-        const safeTotalSecond = Math.max(0, totalSecond | 0);
-        const minute = Math.floor(safeTotalSecond / 60);
-        const second = safeTotalSecond % 60;
-        this._timeText.string = `${this.formatTimeNumber(minute)}:${this.formatTimeNumber(second)}`;
+        this._timerRoot.active = true;
+        let skyTimePanel = this._timerRoot.getComponent(SkyTimePanel);
+        if (skyTimePanel === null) {
+            skyTimePanel = this._timerRoot.addComponent(SkyTimePanel);
+        }
+        skyTimePanel.initUI({ totalBattleSecond: app.combatData.battleRemainTime });
     }
 
     /** 记录局内累计时长，供结算与任务使用 */

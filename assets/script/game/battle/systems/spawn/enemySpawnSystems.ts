@@ -114,9 +114,6 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 是否已经触发 Boss 死亡后的全场掉落拾取 */
     private _hasTriggeredBossDeathPickup: boolean = false;
 
-    /** Boss 掉落倒计时当前显示秒数 */
-    private _bossDropCountdownDisplayedSecond: number = 0;
-
     /** Boss 死亡拾取流程轮次标识 */
     private _bossDeathSettlementVersion: number = 0;
 
@@ -237,8 +234,6 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossDeathSettlementActive = true;
         this._isBossDeathSettlementReady = false;
         this._hasTriggeredBossDeathPickup = false;
-        this._bossDropCountdownDisplayedSecond = BOSS_DEATH_SETTLEMENT_DELAY;
-        app.combatData.commonBattleHUD.showBossDropPickupCountdown(this._bossDropCountdownDisplayedSecond);
         if (this._remainingBossDropCount <= 0) {
             /** 当前 Boss 死亡拾取流程轮次 */
             const settlementVersion = this._bossDeathSettlementVersion;
@@ -312,7 +307,6 @@ export class EnemySpawnSystems extends BaseWindow {
             this.nextWaveIndex += 1;
         }
         app.combatData.currentBattleWave = waveRuntime.wave;
-        app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
     }
 
     /** 校验局内存档波次 */
@@ -436,7 +430,6 @@ export class EnemySpawnSystems extends BaseWindow {
             this.activeWaveStateList.push(activeWaveState);
             this.nextWaveIndex += 1;
             app.combatData.currentBattleWave = waveRuntime.wave;
-            app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
             // 波次开始时写入重开点，闪退后从当前波重新开始
             app.battleSaveSystem.saveCurrentBattle();
             if (waveRuntime.bossWave) {
@@ -580,12 +573,6 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
         this._bossDeathSettlementRemainingTime = Math.max(0, this._bossDeathSettlementRemainingTime - deltaTime);
-        /** 当前倒计时显示秒数 */
-        const displayedSecond = Math.max(0, Math.ceil(this._bossDeathSettlementRemainingTime));
-        if (displayedSecond !== this._bossDropCountdownDisplayedSecond) {
-            this._bossDropCountdownDisplayedSecond = displayedSecond;
-            app.combatData.commonBattleHUD.showBossDropPickupCountdown(displayedSecond);
-        }
         if (this._bossDeathSettlementRemainingTime <= 0) {
             this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
             return;
@@ -617,7 +604,6 @@ export class EnemySpawnSystems extends BaseWindow {
             app.combatData.battleSkillSystem.resumeHeroAutoCastAfterBoss().catch((error) => {
                 console.error('[EnemySpawnSystems] 无尽模式 Boss 战后恢复自动技能失败', error);
             });
-            app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, app.combatData.currentBattleWave);
             return;
         }
         this._isBossDeathSettlementReady = true;
@@ -640,7 +626,6 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossDeathSettlementActive = false;
         this._isBossDeathSettlementReady = false;
         this._hasTriggeredBossDeathPickup = false;
-        this._bossDropCountdownDisplayedSecond = 0;
     }
 
     /** 默认胜利条件：最后一波已刷完且场上已无敌人 */
@@ -845,7 +830,6 @@ export class EnemySpawnSystems extends BaseWindow {
         this._blockingBossNode = enemyNode;
         app.combatData.isBossWaveReached = true;
         app.combatData.currentBattleWave = waveRuntime.wave;
-        app.notification.emit(AppEventType.UPDATE_BATTLE_WAVE_EVENT, waveRuntime.wave);
         await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
         // this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');
     }
