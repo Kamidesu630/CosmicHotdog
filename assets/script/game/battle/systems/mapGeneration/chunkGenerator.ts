@@ -99,6 +99,8 @@ interface GenerationRuleRuntime {
 export class ChunkGenerator {
     /** 实体层根节点 */
     private readonly _entityRoot: Node;
+    /** 地图层根节点 */
+    private readonly _mapRoot: Node;
     /** Chunk 运行配置 */
     private readonly _config: ChunkGeneratorConfig;
     /** 本生成器创建的节点列表 */
@@ -118,8 +120,9 @@ export class ChunkGenerator {
     /** 当前地块 Seed */
     private _generationSeed: number = 0;
 
-    constructor(entityRoot: Node, config: ChunkGeneratorConfig) {
+    constructor(entityRoot: Node, mapRoot: Node, config: ChunkGeneratorConfig) {
         this._entityRoot = entityRoot;
+        this._mapRoot = mapRoot;
         this._config = config;
     }
 
@@ -263,8 +266,10 @@ export class ChunkGenerator {
         const scaleFactor = random.range(1 - item.scaleVariance, 1 + item.scaleVariance);
         /** 当前水平翻转结果 */
         const flipX = random.next() < 0.5;
+        /** 当前挂载根节点 */
+        const targetParent = item.attachToMapRoot ? this._mapRoot : parent;
         /** 当前生成节点 */
-        const node = this._config.spawnPooledNode(item.poolKey, parent);
+        const node = this._config.spawnPooledNode(item.poolKey, targetParent);
         node.active = true;
         node.setScale(item.allowFlipX && flipX ? -scaleFactor : scaleFactor, scaleFactor, 1);
         /** 当前碰撞器列表 */
@@ -306,7 +311,7 @@ export class ChunkGenerator {
             /** 当前候选位置 */
             const candidate = useCluster ? this.getClusterCandidate(random, clusterList) : new Vec2(random.range(-rangeX, rangeX), random.range(-rangeY, rangeY));
             /** 当前节点是否直接挂在实体根节点 */
-            const useWorldOffset = node.parent === this._entityRoot;
+            const useWorldOffset = node.parent === this._entityRoot || node.parent === this._mapRoot;
             node.setPosition(
                 useWorldOffset ? candidate.x + this._config.originX : candidate.x,
                 useWorldOffset ? candidate.y + this._config.originY : candidate.y,

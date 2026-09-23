@@ -302,7 +302,7 @@ export class ChunkStreamingWorld {
         /** 当前内容生成器 */
         /** 当前地块实例唯一编号 */
         const instanceId = ++this._chunkInstanceIdSeed;
-        const generator = new ChunkGenerator(this._config.entityRoot, {
+        const generator = new ChunkGenerator(this._config.entityRoot, this._config.mapRoot, {
             width: CHUNK_SIZE,
             height: CHUNK_SIZE,
             connectivityCellSize: 64,

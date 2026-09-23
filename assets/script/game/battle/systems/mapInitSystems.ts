@@ -98,7 +98,7 @@ export class MapInitSystems extends BaseWindow {
         let mapData:any = app.dataConfig.getTable("mapData");
         this._mapData = mapData[String(app.combatData.mapId)];
 
-        const mapBundleName = this._mapData.mapKey;
+        const mapBundleName = this._mapData.bundle;
         await app.loadResMgr.loadBundle(mapBundleName);
 
         const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(MAP_PREFAB_PATH, Prefab, mapBundleName);
@@ -259,17 +259,27 @@ export class MapInitSystems extends BaseWindow {
 
         playerScript.initUI();
 
-        await this.initPlayerFireLight(player, heroData.bundle);
+        if (typeof this._mapData.daytime !== 'boolean') {
+            throw new Error(`[MapInitSystems] 地图昼夜配置非法: mapId=${app.combatData.mapId}, daytime=${this._mapData.daytime}`);
+        }
+        if (this._mapData.daytime === false) {
+            await this.initPlayerNightVisual(player, heroData.bundle);
+        }
 
         // const monsetrScript = this.views['enemy'].addComponent(UnitController);
         // monsetrScript.enemyId = 1;
         // monsetrScript.initUI();
     }
 
-    /** 初始化分别位于地图层与子弹层的角色火把光晕 */
-    private async initPlayerFireLight(player: Node, playerBundleName: string) {
-        /** 地图层与子弹层火把光晕预制体 */
-        const [mapFireLightPrefab, bulletFireLightPrefab] = await Promise.all([
+    /** 初始化角色火把及分别位于地图层与子弹层的火把光晕 */
+    private async initPlayerNightVisual(player: Node, playerBundleName: string) {
+        /** 角色火把与双层火把光晕预制体 */
+        const [torchPrefab, mapFireLightPrefab, bulletFireLightPrefab] = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(
+                'common/prefab/huoba',
+                Prefab,
+                playerBundleName,
+            ),
             app.loadResMgr.loadAsset<Prefab>(
                 'common/prefab/playerFireLight',
                 Prefab,
@@ -281,6 +291,15 @@ export class MapInitSystems extends BaseWindow {
                 playerBundleName,
             ),
         ]);
+        /** 角色手部火把 */
+        const torch = instantiate(torchPrefab);
+        const handNode = player
+            .getChildByName('hero')
+            .getChildByName('root')
+            .getChildByName('heroAnim')
+            .getChildByName('hand');
+        handNode.addChild(torch);
+        torch.setPosition(0, 0, 0);
         /** 地图层火把光晕 */
         const mapFireLight = instantiate(mapFireLightPrefab);
         /** 子弹层火把光晕 */

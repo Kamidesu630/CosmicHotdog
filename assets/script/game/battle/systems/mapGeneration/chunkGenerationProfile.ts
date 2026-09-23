@@ -37,6 +37,8 @@ export interface SpawnItemConfig {
     allowFlipX: boolean;
     /** 是否会遮挡玩家视线 */
     occludesPlayer: boolean;
+    /** 是否挂载到地图根节点 */
+    attachToMapRoot: boolean;
 }
 
 /** 聚集区域生成规则 */
@@ -88,11 +90,11 @@ export interface ChunkGenerationProfile {
 /** 根据地块类型创建生成方案 */
 export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPrefabSet): ChunkGenerationProfile {
     /** 树木资源配置 */
-    const treeItemList = createItemList(prefabSet.treePrefabList, prefabSet.poolKeyPrefix, 25, true, 0.25, true);
+    const treeItemList = createItemList(prefabSet.treePrefabList, prefabSet.poolKeyPrefix, 25, true, 0.25, true, false);
     /** 石头资源配置 */
-    const stoneItemList = createItemList(prefabSet.stonePrefabList, prefabSet.poolKeyPrefix, 40, true, 0.25, false);
+    const stoneItemList = createItemList(prefabSet.stonePrefabList, prefabSet.poolKeyPrefix, 40, true, 0.25, false, false);
     /** 草丛资源配置 */
-    const grassItemList = createItemList(prefabSet.grassPrefabList, prefabSet.poolKeyPrefix, 0, false, 0.25, false);
+    const grassItemList = createItemList(prefabSet.grassPrefabList, prefabSet.poolKeyPrefix, 0, false, 0.25, false, true);
 
     if (type === ChunkType.Open) {
         return {
@@ -132,6 +134,7 @@ function createItemList(
     obstacle: boolean,
     scaleVariance: number,
     occludesPlayer: boolean,
+    attachToMapRoot: boolean,
 ) {
     /** 资源配置列表 */
     const itemList: SpawnItemConfig[] = new Array<SpawnItemConfig>(prefabList.length);
@@ -145,6 +148,7 @@ function createItemList(
             scaleVariance: scaleVariance,
             allowFlipX: true,
             occludesPlayer: occludesPlayer,
+            attachToMapRoot: attachToMapRoot,
         };
     }
     return itemList;

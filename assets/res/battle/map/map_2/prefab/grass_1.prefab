@@ -74,7 +74,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "img",
+    "_name": "img_1",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -95,8 +95,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 5.347,
+      "x": -11.51,
+      "y": 25.282,
       "z": 0
     },
     "_lrot": {
@@ -108,9 +108,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 0.446,
+      "y": 0.446,
+      "z": 0.446
     },
     "_mobility": 0,
     "_layer": 1,
@@ -210,7 +210,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "map_1_grass (6)",
+    "_name": "img_2",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -244,9 +244,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 0.446,
+      "y": 0.446,
+      "z": 0.446
     },
     "_mobility": 0,
     "_layer": 1,
@@ -346,7 +346,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "map_1_grass (4)",
+    "_name": "img_3",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -367,7 +367,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -99.44,
+      "x": -72.052,
       "y": 44.325,
       "z": 0
     },
@@ -380,9 +380,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 0.446,
+      "y": 0.446,
+      "z": 0.446
     },
     "_mobility": 0,
     "_layer": 1,
@@ -482,7 +482,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "map_1_grass (4)-001",
+    "_name": "img_4",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -516,9 +516,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 0.446,
+      "y": 0.446,
+      "z": 0.446
     },
     "_mobility": 0,
     "_layer": 1,
@@ -618,7 +618,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "map_1_grass (4)-002",
+    "_name": "img_5",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -639,8 +639,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 94.424,
-      "y": 44.325,
+      "x": -17.734,
+      "y": 29.252,
       "z": 0
     },
     "_lrot": {
@@ -652,9 +652,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": -1,
-      "y": 1,
-      "z": 1
+      "x": -0.446,
+      "y": 0.446,
+      "z": 0.446
     },
     "_mobility": 0,
     "_layer": 1,

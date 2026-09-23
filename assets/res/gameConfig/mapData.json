@@ -1,10 +1,22 @@
 {
   "1": {
-    "mapKey": "map_1",
+    "mapKey": "forest",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 50,
     "physical": 2,
-    "globalMultiplier": 0.8
+    "globalMultiplier": 0.8,
+    "daytime": false
+  },
+  "2": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData1",
+    "enemyMaxCount": 50,
+    "physical": 2,
+    "globalMultiplier": 0.8,
+    "daytime": true
   }
 }

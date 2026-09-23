@@ -13,6 +13,8 @@ const BATTLE_CLEAR_EXTEND_SECOND = 30;
 interface MapRow {
     /** 刷怪与掉落波次配置表名称 */
     spawnWave: string;
+    /** 当前地图是否为白天 */
+    daytime: boolean;
 }
 
 /** 刷怪波次配置 */
@@ -151,7 +153,24 @@ export class TimerPanel {
         if (skyTimePanel === null) {
             skyTimePanel = this._timerRoot.addComponent(SkyTimePanel);
         }
-        skyTimePanel.initUI({ totalBattleSecond: app.combatData.battleRemainTime });
+        skyTimePanel.initUI({
+            totalBattleSecond: app.combatData.battleRemainTime,
+            daytime: this.readMapDaytime(),
+        });
+    }
+
+    /** 读取当前地图昼夜配置 */
+    private readMapDaytime() {
+        const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
+        const mapId = app.combatData.mapId;
+        const mapRow = mapTable[String(mapId)];
+        if (!mapRow) {
+            throw new Error(`[TimerPanel] 地图配置不存在: mapId=${mapId}`);
+        }
+        if (typeof mapRow.daytime !== 'boolean') {
+            throw new Error(`[TimerPanel] 地图昼夜配置非法: mapId=${mapId}, daytime=${mapRow.daytime}`);
+        }
+        return mapRow.daytime;
     }
 
     /** 记录局内累计时长，供结算与任务使用 */

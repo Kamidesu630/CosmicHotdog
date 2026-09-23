@@ -8,6 +8,8 @@ const { ccclass } = _decorator;
 export interface SkyTimePanelInitData {
     /** 当前关卡完整倒计时秒数 */
     totalBattleSecond: number;
+    /** 当前地图是否为白天 */
+    daytime: boolean;
 }
 
 /** 天幕虚拟时间面板 */
@@ -17,10 +19,10 @@ export class SkyTimePanel extends BaseWindow {
     private readonly _dayMinuteCount: number = 24 * 60;
 
     /** 虚拟时间起始分钟 */
-    private readonly _startVirtualMinute: number = 22 * 60;
+    private _startVirtualMinute: number = 0;
 
     /** 虚拟时间结束分钟 */
-    private readonly _endVirtualMinute: number = 30 * 60;
+    private _endVirtualMinute: number = 0;
 
     /** 虚拟时间刷新间隔分钟 */
     private readonly _virtualMinuteStep: number = 5;
@@ -53,7 +55,12 @@ export class SkyTimePanel extends BaseWindow {
         if (!Number.isFinite(data.totalBattleSecond) || data.totalBattleSecond <= 0) {
             throw new Error(`[SkyTimePanel] 关卡完整倒计时非法: totalBattleSecond=${data.totalBattleSecond}`);
         }
+        if (typeof data.daytime !== 'boolean') {
+            throw new Error(`[SkyTimePanel] 地图昼夜配置非法: daytime=${data.daytime}`);
+        }
         this._totalBattleSecond = data.totalBattleSecond;
+        this._startVirtualMinute = data.daytime ? 10 * 60 : 22 * 60;
+        this._endVirtualMinute = data.daytime ? 18 * 60 : 30 * 60;
         this._displayVirtualStep = -1;
         this._timeText = this.views['txt'].getComponent(Label);
         this._skyNode = this.views['sky'];
