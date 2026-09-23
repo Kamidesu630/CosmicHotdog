@@ -22,6 +22,12 @@ import { BattlePauseReason } from '../../systems/battlePauseSystem';
 
 const { ccclass } = _decorator;
 
+/** 属性栏展开纵坐标 */
+const STATUS_ICON_EXPANDED_POSITION_Y = 197;
+
+/** 属性栏收起纵坐标 */
+const STATUS_ICON_COLLAPSED_POSITION_Y = 38.5;
+
 /** 局内教程弹窗打开参数 */
 interface BattleHelpOpenData {
     /** 首局教程关闭回调 */
@@ -71,6 +77,15 @@ export class BattleCommon extends BaseWindow {
 
     /** 属性栏位移动画是否正在播放 */
     private _isStatusIconMovePlaying: boolean = false;
+
+    /** 词条选择期间是否正在管理属性栏状态 */
+    private _isRewardStatusIconSessionActive: boolean = false;
+
+    /** 词条选择开始时属性栏是否展开 */
+    private _rewardStatusIconInitialExpanded: boolean = false;
+
+    /** 词条选择期间玩家是否手动切换过属性栏 */
+    private _hasRewardStatusIconManualChanged: boolean = false;
 
     /** Boss 血条脚本映射 */
     private _bossHpBarMap: Map<Node, BossHpBar> = new Map();
@@ -232,9 +247,20 @@ export class BattleCommon extends BaseWindow {
         this.refreshBattleWaveText(1);
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
         this.playOrCloseHitFlashRed(false);
-        this._isStatusIconExpanded = this.views['listBtn'].position.y > 0;
+        this.initStatusIconExpandState();
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
+    }
+
+    /** 初始化属性栏为收起状态 */
+    private initStatusIconExpandState() {
+        /** 属性栏按钮节点 */
+        const listBtn = this.views['listBtn'];
+        listBtn.setPosition(listBtn.position.x, STATUS_ICON_COLLAPSED_POSITION_Y, listBtn.position.z);
+        this.views['expand'].active = false;
+        this.views['listArrow'].setRotationFromEuler(0, 0, 180);
+        this._isStatusIconExpanded = false;
+        this._isStatusIconMovePlaying = false;
     }
 
     /** 切换自动瞄准施法模式 */
@@ -429,10 +455,16 @@ export class BattleCommon extends BaseWindow {
             return;
         }
 
+        if (this._isRewardStatusIconSessionActive) {
+            this._hasRewardStatusIconManualChanged = true;
+        }
+        this.setStatusIconExpanded(!this._isStatusIconExpanded);
+    }
+
+    /** 设置属性栏展开状态 */
+    private setStatusIconExpanded(isExpanding: boolean) {
         /** 属性栏按钮节点 */
         const listBtn = this.views['listBtn'];
-        /** 属性栏目标展开状态 */
-        const isExpanding = !this._isStatusIconExpanded;
         this.views['listArrow'].setRotationFromEuler(0, 0, isExpanding ? 0 : 180);
         if (isExpanding) {
             this.views['expand'].active = true;
@@ -440,15 +472,15 @@ export class BattleCommon extends BaseWindow {
         /** 属性栏目标坐标 */
         const targetPosition = new Vec3(
             listBtn.position.x,
-            isExpanding ? 197 : 38.5,
+            isExpanding ? STATUS_ICON_EXPANDED_POSITION_Y : STATUS_ICON_COLLAPSED_POSITION_Y,
             listBtn.position.z,
         );
+        this._isStatusIconExpanded = isExpanding;
         this._isStatusIconMovePlaying = true;
         Tween.stopAllByTarget(listBtn);
         tween(listBtn)
             .to(0.5, { position: targetPosition }, { easing: 'quartOut' })
             .call(() => {
-                this._isStatusIconExpanded = isExpanding;
                 if (!isExpanding) {
                     this.views['expand'].active = false;
                 }
@@ -472,6 +504,7 @@ export class BattleCommon extends BaseWindow {
             return;
         }
         if (this._rewardWindowQueue.length <= 0) {
+            this.finishRewardStatusIconSession();
             app.combatData.battlePauseSystem.resume(BattlePauseReason.REWARD);
             return;
         }
@@ -485,6 +518,7 @@ export class BattleCommon extends BaseWindow {
             return;
         }
 
+        this.beginRewardStatusIconSession();
         this._isRewardWindowShowing = true;
         app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
         this._skillPanel.cancelAimSessionByExternalPause();
@@ -498,6 +532,33 @@ export class BattleCommon extends BaseWindow {
     private onRewardWindowClosed() {
         this._isRewardWindowShowing = false;
         this.tryShowNextRewardWindow();
+    }
+
+    /** 开始词条选择期间的属性栏状态管理 */
+    private beginRewardStatusIconSession() {
+        if (this._isRewardStatusIconSessionActive) {
+            return;
+        }
+
+        this._isRewardStatusIconSessionActive = true;
+        this._rewardStatusIconInitialExpanded = this._isStatusIconExpanded;
+        this._hasRewardStatusIconManualChanged = false;
+        if (!this._rewardStatusIconInitialExpanded) {
+            this.setStatusIconExpanded(true);
+        }
+    }
+
+    /** 结束词条选择期间的属性栏状态管理 */
+    private finishRewardStatusIconSession() {
+        if (!this._isRewardStatusIconSessionActive) {
+            return;
+        }
+
+        if (!this._hasRewardStatusIconManualChanged && !this._rewardStatusIconInitialExpanded) {
+            this.setStatusIconExpanded(false);
+        }
+        this._isRewardStatusIconSessionActive = false;
+        this._hasRewardStatusIconManualChanged = false;
     }
 
     /** 被高优先级界面要求中断当前技能瞄准 */
