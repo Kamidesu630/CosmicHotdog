@@ -785,9 +785,9 @@ export class MapInitSystems extends BaseWindow {
         const mapPoolKey = `${poolKeyPrefix}_map`;
         const terrainPoolKeyList: string[] = [mapPoolKey];
         app.objectPoolManager.registerConfig(mapPoolKey, mapPrefab, 9, 12);
-        this.registerProceduralPrefabPoolList(terrainPoolKeyList, treePrefabList, poolKeyPrefix, 300, 1200);
-        this.registerProceduralPrefabPoolList(terrainPoolKeyList, stonePrefabList, poolKeyPrefix, 300, 1500);
-        this.registerProceduralPrefabPoolList(terrainPoolKeyList, grassPrefabList, poolKeyPrefix, 180, 600);
+        this.registerProceduralPrefabPoolList(terrainPoolKeyList, treePrefabList, poolKeyPrefix, 225, 1200);
+        this.registerProceduralPrefabPoolList(terrainPoolKeyList, stonePrefabList, poolKeyPrefix, 225, 1500);
+        this.registerProceduralPrefabPoolList(terrainPoolKeyList, grassPrefabList, poolKeyPrefix, 20, 600);
         await app.objectPoolManager.waitForRegisteredPoolWarmup(terrainPoolKeyList, (completedCount: number, totalCount: number) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在生成地形 (${completedCount}/${totalCount})...`);
         });

@@ -100,7 +100,7 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
             seedKey: 'open',
             treeRule: createSpawnRule(treeItemList, 4, 7, 100, 100, createClusterRule(1, 1, 220, 320, 3, 5)),
             stoneRule: createSpawnRule(stoneItemList, 3, 5, 100, 100, null),
-            grassRule: createSpawnRule(grassItemList, 12, 20, 60, 0, null),
+            grassRule: createSpawnRule(grassItemList, 1, 3, 60, 0, null),
         };
     }
     if (type === ChunkType.Forest) {
@@ -109,7 +109,7 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
             seedKey: 'forest',
             treeRule: createSpawnRule(treeItemList, 30, 50, 100, 100, createClusterRule(2, 3, 300, 430, 30, 50)),
             stoneRule: createSpawnRule(stoneItemList, 5, 15, 100, 100, null),
-            grassRule: createSpawnRule(grassItemList, 20, 35, 60, 0, createClusterRule(2, 4, 180, 320, 12, 24)),
+            grassRule: createSpawnRule(grassItemList, 1, 3, 60, 0, null),
         };
     }
     if (type === ChunkType.Ruins) {
@@ -118,7 +118,7 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
             seedKey: 'ruins',
             treeRule: createSpawnRule(treeItemList, 3, 10, 100, 100, null),
             stoneRule: createSpawnRule(stoneItemList, 20, 40, 100, 100, createClusterRule(1, 3, 180, 280, 6, 12)),
-            grassRule: createSpawnRule(grassItemList, 8, 16, 60, 0, null),
+            grassRule: createSpawnRule(grassItemList, 1, 3, 60, 0, null),
         };
     }
     throw new Error(`[ChunkGenerationProfile] 不支持的地块类型: ${type}`);
