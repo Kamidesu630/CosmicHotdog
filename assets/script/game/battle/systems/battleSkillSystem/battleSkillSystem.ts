@@ -103,8 +103,6 @@ interface BattleSkillRecord {
     needRefreshDefaultCooldownByInitialLevel: boolean;
     /** 主动技能是否开启自动施法 */
     isManualAutoCastEnabled: boolean;
-    /** 主动技能是否开启自动瞄准手动施法 */
-    isManualAutoAimEnabled: boolean;
     /** 自动技能总冷却时长 */
     autoCooldownTotal: number;
     /** 自动技能剩余冷却时长 */
@@ -193,7 +191,6 @@ export class BattleSkillSystem extends BaseWindow {
             manualCooldownProgress: 0,
             needRefreshDefaultCooldownByInitialLevel: false,
             isManualAutoCastEnabled: false,
-            isManualAutoAimEnabled: true,
             autoCooldownTotal: 0,
             autoCooldownRemaining: 0,
             lastFrameProcessTime: this._skillFrameElapsedTime,
@@ -279,24 +276,6 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 当前技能不是主动技能配置: skillId=${skillId}`);
         }
         return record.isManualAutoCastEnabled;
-    }
-
-    /** 设置主动技能自动瞄准手动施法开关 */
-    public setManualSkillAutoAimEnabled(casterNode: Node, skillId: number, enabled: boolean) {
-        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
-        if (!(record.skillConfig instanceof BaseManualSkillConfig)) {
-            throw new Error(`[BattleSkillSystem] 当前技能不是主动技能配置: skillId=${skillId}`);
-        }
-        record.isManualAutoAimEnabled = enabled;
-    }
-
-    /** 查询主动技能自动瞄准手动施法是否开启 */
-    public isManualSkillAutoAimEnabled(casterNode: Node, skillId: number) {
-        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
-        if (!(record.skillConfig instanceof BaseManualSkillConfig)) {
-            throw new Error(`[BattleSkillSystem] 当前技能不是主动技能配置: skillId=${skillId}`);
-        }
-        return record.isManualAutoAimEnabled;
     }
 
     /** 读取主动技能配置脚本 */
@@ -705,40 +684,6 @@ export class BattleSkillSystem extends BaseWindow {
             castDirection: this._autoCastResultCache.castDirection.clone(),
         };
         this.castManualSkillRecord(record, castResult);
-    }
-
-    /** 按最近敌人方向执行一次主动技能手动施法 */
-    public castManualSkillWithAutoAim(casterNode: Node, skillId: number) {
-        const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
-        if (!record.skillConfig.isManualCastSkill()) {
-            throw new Error(`[BattleSkillSystem] 非手动技能不可自动瞄准施法: skillId=${skillId}`);
-        }
-        if (record.isManualAutoCastEnabled) {
-            throw new Error(`[BattleSkillSystem] 主动技能已开启自动施法，不可手动释放: skillId=${skillId}`);
-        }
-        if (!(record.skillConfig instanceof BaseManualSkillConfig)) {
-            throw new Error(`[BattleSkillSystem] 自动瞄准技能不是主动技能配置: skillId=${skillId}`);
-        }
-        if (!record.skillConfig.cast) {
-            throw new Error(`[BattleSkillSystem] 技能脚本未实现 cast 入口: skillId=${skillId}`);
-        }
-        if (record.manualCooldownRemaining > 0) {
-            throw new Error(`[BattleSkillSystem] 主动技能冷却中不可释放: skillId=${skillId}, remain=${record.manualCooldownRemaining}`);
-        }
-
-        const skillSource = this.buildSkillSourceRuntime(record);
-        if (!record.skillConfig.tryBuildAutoCastResult(skillSource, this._autoCastResultCache)) {
-            return false;
-        }
-        const castResult: BattleSkillCastResult = {
-            centerNode: this._autoCastResultCache.centerNode,
-            centerWorldPosition: this._autoCastResultCache.centerWorldPosition.clone(),
-            targetNode: this._autoCastResultCache.targetNode,
-            targetWorldPosition: this._autoCastResultCache.targetWorldPosition.clone(),
-            castDirection: this._autoCastResultCache.castDirection.clone(),
-        };
-        this.castManualSkillRecord(record, castResult);
-        return true;
     }
 
     /** 执行主动技能释放并启动冷却 */

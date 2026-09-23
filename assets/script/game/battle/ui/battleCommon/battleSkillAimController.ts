@@ -208,12 +208,6 @@ export class BattleSkillAimController {
 
         app.userModel.tryCompleteTutorialByFirstBattleOperation();
 
-        if (app.combatData.battleSkillSystem.isManualSkillAutoAimEnabled(heroNode, skillId)) {
-            app.combatData.battleSkillSystem.castManualSkillWithAutoAim(heroNode, skillId);
-            this._refreshCooldownCallback();
-            return;
-        }
-
         const manualSkillConfig = app.combatData.battleSkillSystem.getManualSkillConfig(heroNode, skillId);
         if (!manualSkillConfig.needManualAim()) {
             app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId, Vec3.RIGHT);

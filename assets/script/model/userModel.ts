@@ -48,7 +48,7 @@ interface UserSettingCacheData {
     isVibration: boolean;
     /**是否启用自动摇杆*/
     isJoystickAuto: boolean;
-    /**是否启用自动瞄准施法*/
+    /** 是否启用主动技能自动施法 */
     isCastModeAuto?: boolean;
     /** 技能栏是否显示在右侧 */
     isSkillLayoutOpen?: boolean;
@@ -664,15 +664,15 @@ export class UserModel{
         return this._isJoystickAuto;
     }
 
-    /** 自动瞄准施法状态 */
+    /** 主动技能自动施法状态 */
     private _isCastModeAuto: boolean = true;
-    /** 设置自动瞄准施法状态 */
+    /** 设置主动技能自动施法状态 */
     public set isCastModeAuto(val: boolean) {
         this._isCastModeAuto = val;
         this.saveToLocalCache();
         app.notification.emit(AppEventType.MSG_UPDATE_CAST_MODE, this._isCastModeAuto);
     }
-    /** 获取自动瞄准施法状态 */
+    /** 获取主动技能自动施法状态 */
     public get isCastModeAuto(): boolean {
         return this._isCastModeAuto;
     }

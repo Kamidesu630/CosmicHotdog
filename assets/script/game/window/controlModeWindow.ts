@@ -5,7 +5,7 @@ const { ccclass } = _decorator;
 
 /** 操作模式窗口初始化参数 */
 interface ControlModeWindowInitData {
-    /** 玩家确认施法模式后的回调 */
+    /** 玩家确认自动施法模式后的回调 */
     onModeSelected: () => Promise<void>;
 }
 
@@ -35,13 +35,13 @@ export class ControlModeWindow extends CommonPopupWindow {
         app.userModel.markTutorialStartReported();
     }
 
-    /** 初始化操作模式选择按钮 */
+    /** 初始化自动施法模式选择按钮 */
     private addListener(data: ControlModeWindowInitData) {
         this.bindClickEvent(this.views['btn_1'], () => this.selectCastMode(true, data));
         this.bindClickEvent(this.views['btn_2'], () => this.selectCastMode(false, data));
     }
 
-    /** 确认技能施法模式并进入首局教程 */
+    /** 确认主动技能自动施法模式并进入首局教程 */
     private async selectCastMode(isAuto: boolean, data: ControlModeWindowInitData) {
         if (this._hasSelectedMode) {
             return;

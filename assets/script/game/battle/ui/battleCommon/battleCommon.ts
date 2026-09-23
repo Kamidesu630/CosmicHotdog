@@ -1,4 +1,4 @@
-import { _decorator, Animation, Label, Node, Tween, Vec3, Widget, tween } from 'cc';
+import { _decorator, Animation, Label, Node, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -25,6 +25,15 @@ const STATUS_ICON_EXPANDED_POSITION_Y = 197;
 
 /** 属性栏收起纵坐标 */
 const STATUS_ICON_COLLAPSED_POSITION_Y = 38.5;
+
+/** 自动施法开启图标路径 */
+const AUTO_CAST_ENABLED_ICON_PATH = 'img/icon_battleCommon_autoSkill/spriteFrame';
+
+/** 自动施法关闭图标路径 */
+const AUTO_CAST_DISABLED_ICON_PATH = 'img/icon_battleCommon_autoSkill2/spriteFrame';
+
+/** 战斗通用资源包名 */
+const BATTLE_COMMON_BUNDLE_NAME = 'battleCommon';
 
 /** 局内教程弹窗打开参数 */
 interface BattleHelpOpenData {
@@ -94,10 +103,20 @@ export class BattleCommon extends BaseWindow {
     /** 场上怪物数量文本 */
     private _fieldEnemyNumLabel: Label = null;
 
-    /** 自动瞄准开关文本 */
-    private _autoAttackText: Label = null;
+    /** 自动施法按钮图标 */
+    private _autoAttackIcon: Sprite = null;
+
+    /** 自动施法开启图标资源 */
+    private _autoCastEnabledSpriteFrame: SpriteFrame = null;
+
+    /** 自动施法关闭图标资源 */
+    private _autoCastDisabledSpriteFrame: SpriteFrame = null;
+
+    /** 自动施法图标加载批次号 */
+    private _autoAttackIconLoadVersion: number = 0;
 
     protected onDestroy() {
+        this._autoAttackIconLoadVersion += 1;
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -127,20 +146,21 @@ export class BattleCommon extends BaseWindow {
         this.views['unitNum'] = null;
         this.views['helpBtn'] = null;
         this.views['listArrow'] = null;
-        this.views['autoAttack_2'] = null;
+        this.views['autoAttack'] = null;
     }
 
     public initUI(data?: unknown) {
         super.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
-        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch'], null, this.bindClickEvent.bind(this));
+        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(
             this.views['battleTime'],
             this.views['waringTimeRoot'],
             this.views['waringTime'],
         );
-        this._autoAttackText = this.views['autoAttack_2'].getChildByName('img').getChildByName('txt').getComponent(Label);
+        this._autoAttackIcon = this.views['autoAttack'].getChildByName('img').getChildByName('icon').getComponent(Sprite);
+        this.loadAutoAttackIcon();
         this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
         this.views['unitNum'].active = false;
         this.initBattleDpsPanel();
@@ -208,14 +228,13 @@ export class BattleCommon extends BaseWindow {
         app.notification.on(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT, this.showCaptureProgressBar, this);
         app.notification.on(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this.updateCaptureProgressBar, this);
         app.notification.on(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.hideCaptureProgressBar, this);
-        app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.refreshAutoAttackText, this);
+        app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.refreshAutoAttackIcon, this);
         app.notification.on(AppEventType.MSG_UPDATE_SKILL_LAYOUT, this.refreshSkillLayout, this);
         this.bindClickEvent(this.views['listBtn'], this.showExtendAttribute,true);
         this.views['stopBtn'].active = !app.directPlayMgr.isActive;
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
-        this.bindClickEvent(this.views['autoAttack_2'], this.toggleAutoAttack, true);
-        this.refreshAutoAttackText();
+        this.bindClickEvent(this.views['autoAttack'], this.toggleAutoAttack, true);
         this.refreshSkillLayout();
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
@@ -251,14 +270,42 @@ export class BattleCommon extends BaseWindow {
         this._isStatusIconMovePlaying = false;
     }
 
-    /** 切换自动瞄准施法模式 */
+    /** 切换主动技能自动施法模式 */
     private toggleAutoAttack() {
         app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
     }
 
-    /** 刷新自动瞄准开关文本 */
-    private refreshAutoAttackText() {
-        this._autoAttackText.string = app.userModel.isCastModeAuto ? '自动瞄准（开）' : '自动瞄准（关）';
+    /** 动态加载自动施法按钮图标 */
+    private async loadAutoAttackIcon() {
+        const loadVersion = ++this._autoAttackIconLoadVersion;
+        const [enabledSpriteFrame, disabledSpriteFrame] = await Promise.all([
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                AUTO_CAST_ENABLED_ICON_PATH,
+                SpriteFrame,
+                BATTLE_COMMON_BUNDLE_NAME,
+            ),
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                AUTO_CAST_DISABLED_ICON_PATH,
+                SpriteFrame,
+                BATTLE_COMMON_BUNDLE_NAME,
+            ),
+        ]);
+        if (loadVersion !== this._autoAttackIconLoadVersion) {
+            return;
+        }
+        this._autoCastEnabledSpriteFrame = enabledSpriteFrame;
+        this._autoCastDisabledSpriteFrame = disabledSpriteFrame;
+        this.refreshAutoAttackIcon();
+    }
+
+    /** 刷新自动施法按钮图标 */
+    private refreshAutoAttackIcon() {
+        if (this._autoCastEnabledSpriteFrame === null || this._autoCastDisabledSpriteFrame === null) {
+            return;
+        }
+        this._autoAttackIcon.spriteFrame = app.userModel.isCastModeAuto
+            ? this._autoCastEnabledSpriteFrame
+            : this._autoCastDisabledSpriteFrame;
     }
 
     /** 刷新技能栏左右布局 */

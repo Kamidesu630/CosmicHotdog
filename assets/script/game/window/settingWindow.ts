@@ -258,7 +258,7 @@ export class SettingWindow extends CommonPopupWindow {
         this.setButtonState(this.views['joystickBtn'], app.userModel.isJoystickAuto);
     }
 
-    /** 技能施法模式控制 */
+    /** 主动技能自动施法控制 */
     public castModeControl() {
         app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
         this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
