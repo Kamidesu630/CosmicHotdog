@@ -21,6 +21,8 @@ export class ChunkStreamingSystem extends Component implements BattleFrameTask {
     private readonly _unloadItemBudgetPerFrame: number = 12;
     /** 单帧最多生成的地形元素数量 */
     private readonly _generationItemBudgetPerFrame: number = 2;
+    /** 是否已经完成流送系统清理 */
+    private _isShutdown: boolean = false;
 
     /** 初始化并启动玩家位置检测 */
     public initialize(streamingWorld: ChunkStreamingWorld, playerNode: Node, battleFrameScheduler: BattleFrameScheduler) {
@@ -47,6 +49,17 @@ export class ChunkStreamingSystem extends Component implements BattleFrameTask {
     }
 
     protected onDestroy() {
+        if (!this._isShutdown && this._streamingWorld !== null) {
+            throw new Error('[ChunkStreamingSystem] 销毁前未执行显式 shutdown');
+        }
+    }
+
+    /** 注销调度任务并回收当前程序化世界 */
+    public shutdown() {
+        if (this._isShutdown) {
+            return;
+        }
+        this._isShutdown = true;
         this.unschedule(this.checkPlayerChunk);
         this._battleFrameScheduler.unregisterTask(BattleFrameTaskCategory.SPAWN, this);
         this._streamingWorld.clear();

@@ -27,6 +27,8 @@ export class GameView extends BaseView {
     private _isBattleTransitionRunning: boolean = false;
     /** 每帧最多销毁的战斗根节点数量 */
     private readonly _destroyRootNodeCountPerFrame: number = 1;
+    /** 当前战斗初始化与生命周期管理器 */
+    private _currentMapInitSystems: MapInitSystems = null;
     /** 主页窗口后台预热系统 */
     private _homeWindowWarmupSystem: HomeWindowWarmupSystem = null;
     /** 局内窗口与词条图标预加载系统 */
@@ -249,6 +251,7 @@ export class GameView extends BaseView {
         worldRoot.setWorldPosition(0, 0, 0);
 
         const mapInitScript = world.addComponent(MapInitSystems);
+        this._currentMapInitSystems = mapInitScript;
         mapInitScript.initUI();
 
         app.uiMgr.setLoadingGameWindowDescription('正在加载地图与战斗资源...');
@@ -303,6 +306,7 @@ export class GameView extends BaseView {
         }
         catch (error) {
             app.combatData.isBattleFlowActive = false;
+            await this.exitCurrentBattleAndClearObjectPools();
             app.uiMgr.hideLoadingGameWindow();
             throw error;
         }
@@ -403,6 +407,7 @@ export class GameView extends BaseView {
             app.uiMgr.completeLoadingGameWindow();
         } catch (error) {
             app.combatData.isBattleFlowActive = false;
+            await this.exitCurrentBattleAndClearObjectPools();
             app.uiMgr.hideLoadingGameWindow();
             this._isBattleTransitionRunning = false;
             throw error;
@@ -712,6 +717,10 @@ export class GameView extends BaseView {
         const battlePauseSystem = app.combatData.battlePauseSystem;
         if (battlePauseSystem !== null) {
             battlePauseSystem.pause(BattlePauseReason.FLOW);
+        }
+        if (this._currentMapInitSystems !== null) {
+            this._currentMapInitSystems.shutdownBattleSystems();
+            this._currentMapInitSystems = null;
         }
         await this.clearChild();
         await this.waitForNodeDestroyFlush();

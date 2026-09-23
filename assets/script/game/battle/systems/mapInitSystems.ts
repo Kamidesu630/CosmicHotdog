@@ -47,6 +47,10 @@ export class MapInitSystems extends BaseWindow {
     private _initMapTask: Promise<void> = null;
     /** 动态九宫格世界 */
     private _streamingWorld: ChunkStreamingWorld = null;
+    /** 玩家驱动的地块流送组件 */
+    private _chunkStreamingSystem: ChunkStreamingSystem = null;
+    /** 战斗系统是否已经显式关闭 */
+    private _isBattleSystemsShutdown: boolean = false;
     /** 测试用世界 Seed */
     private _worldSeed: number = 9527;
     /** 是否输出九宫格生成调试信息 */
@@ -79,6 +83,22 @@ export class MapInitSystems extends BaseWindow {
             throw new Error('[MapInitSystems] 地图初始化任务尚未创建');
         }
         await this._initMapTask;
+    }
+
+    /** 在战斗根节点销毁前显式关闭依赖型系统 */
+    public shutdownBattleSystems() {
+        if (this._isBattleSystemsShutdown) {
+            return;
+        }
+        this._isBattleSystemsShutdown = true;
+        if (this._chunkStreamingSystem !== null) {
+            this._chunkStreamingSystem.shutdown();
+            this._chunkStreamingSystem = null;
+            return;
+        }
+        if (this._streamingWorld !== null) {
+            this._streamingWorld.clear();
+        }
     }
 
     /**初始化地图*/
@@ -879,6 +899,7 @@ export class MapInitSystems extends BaseWindow {
         /** 地块流送组件 */
         const streamingSystem = this.node.addComponent(ChunkStreamingSystem);
         streamingSystem.initialize(this._streamingWorld, app.combatData.heroData.node, app.combatData.battleFrameScheduler);
+        this._chunkStreamingSystem = streamingSystem;
     }
 
     /** 输出指定样本量的地块类型权重统计 */
