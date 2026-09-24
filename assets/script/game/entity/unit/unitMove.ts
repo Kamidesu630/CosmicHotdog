@@ -7,6 +7,28 @@ import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
 
+/** RVO 微转向角度余弦表 */
+const RVO_MICRO_ANGLE_COS = new Float32Array([
+    Math.cos(Math.PI / 36),
+    Math.cos(Math.PI / 18),
+    Math.cos(Math.PI / 12),
+]);
+/** RVO 微转向角度正弦表 */
+const RVO_MICRO_ANGLE_SIN = new Float32Array([
+    Math.sin(Math.PI / 36),
+    Math.sin(Math.PI / 18),
+    Math.sin(Math.PI / 12),
+]);
+/** RVO 全方向采样余弦表 */
+const RVO_DIRECTION_COS = new Float32Array(16);
+/** RVO 全方向采样正弦表 */
+const RVO_DIRECTION_SIN = new Float32Array(16);
+for (let directionIndex = 0; directionIndex < 16; directionIndex++) {
+    const angle = directionIndex * Math.PI * 2 / 16;
+    RVO_DIRECTION_COS[directionIndex] = Math.cos(angle);
+    RVO_DIRECTION_SIN[directionIndex] = Math.sin(angle);
+}
+
 /** 通用单位移动组件，普通怪追击玩家时使用共享局部流场 */
 @ccclass('UnitMove')
 export class UnitMove extends BaseWindow {
@@ -547,31 +569,55 @@ export class UnitMove extends BaseWindow {
     /** 从固定速度样本中选择碰撞风险最低的 RVO 安全速度 */
     private solveRvoVelocity(preferredVelocity: Vec3, preferredSpeed: number) {
         this._rvoSideBiasActive = this.shouldApplyRvoSideBias(preferredVelocity, preferredSpeed);
+        const hasEscapeDirection = this._rvoEscapeDirection.lengthSqr() > 0.0001;
+        if (!this._rvoSideBiasActive
+            && !hasEscapeDirection
+            && !this.hasRvoCollisionRisk(preferredVelocity.x, preferredVelocity.y)) {
+            this._cachedRvoVelocity.set(preferredVelocity);
+            return;
+        }
+
+        const preferredDirectionX = preferredVelocity.x / Math.max(preferredSpeed, 0.0001);
+        const preferredDirectionY = preferredVelocity.y / Math.max(preferredSpeed, 0.0001);
         let bestVelocityX = preferredVelocity.x;
         let bestVelocityY = preferredVelocity.y;
         let bestScore = this.evaluateRvoVelocity(bestVelocityX, bestVelocityY, preferredVelocity, preferredSpeed);
-        const baseAngle = Math.atan2(preferredVelocity.y, preferredVelocity.x);
-        for (let angleStep = 1; angleStep <= 3; angleStep++) {
-            const angleOffset = angleStep * Math.PI / 36;
+        let bestMicroVelocityX = preferredVelocity.x;
+        let bestMicroVelocityY = preferredVelocity.y;
+        let bestMicroScore = Number.MAX_SAFE_INTEGER;
+        for (let angleIndex = 0; angleIndex < RVO_MICRO_ANGLE_COS.length; angleIndex++) {
+            const angleCos = RVO_MICRO_ANGLE_COS[angleIndex];
+            const angleSin = RVO_MICRO_ANGLE_SIN[angleIndex];
             for (let side = -1; side <= 1; side += 2) {
-                const angle = baseAngle + angleOffset * side;
-                const candidateX = Math.cos(angle) * preferredSpeed;
-                const candidateY = Math.sin(angle) * preferredSpeed;
+                const signedSin = angleSin * side;
+                const candidateX = (preferredDirectionX * angleCos - preferredDirectionY * signedSin) * preferredSpeed;
+                const candidateY = (preferredDirectionX * signedSin + preferredDirectionY * angleCos) * preferredSpeed;
                 const score = this.evaluateRvoVelocity(candidateX, candidateY, preferredVelocity, preferredSpeed);
                 if (score < bestScore) {
                     bestScore = score;
                     bestVelocityX = candidateX;
                     bestVelocityY = candidateY;
                 }
+                if (score < bestMicroScore) {
+                    bestMicroScore = score;
+                    bestMicroVelocityX = candidateX;
+                    bestMicroVelocityY = candidateY;
+                }
             }
         }
+        if (!hasEscapeDirection && !this.hasRvoCollisionRisk(bestMicroVelocityX, bestMicroVelocityY)) {
+            this._cachedRvoVelocity.set(bestMicroVelocityX, bestMicroVelocityY, 0);
+            return;
+        }
+
         for (let speedLevel = 0; speedLevel < 3; speedLevel++) {
             const speedScale = speedLevel === 0 ? 1 : speedLevel === 1 ? 0.65 : 0.3;
             const candidateSpeed = preferredSpeed * speedScale;
             for (let directionIndex = 0; directionIndex < this._rvoDirectionSampleCount; directionIndex++) {
-                const angle = baseAngle + directionIndex * Math.PI * 2 / this._rvoDirectionSampleCount;
-                const candidateX = Math.cos(angle) * candidateSpeed;
-                const candidateY = Math.sin(angle) * candidateSpeed;
+                const directionCos = RVO_DIRECTION_COS[directionIndex];
+                const directionSin = RVO_DIRECTION_SIN[directionIndex];
+                const candidateX = (preferredDirectionX * directionCos - preferredDirectionY * directionSin) * candidateSpeed;
+                const candidateY = (preferredDirectionX * directionSin + preferredDirectionY * directionCos) * candidateSpeed;
                 const score = this.evaluateRvoVelocity(candidateX, candidateY, preferredVelocity, preferredSpeed);
                 if (score < bestScore) {
                     bestScore = score;
@@ -586,6 +632,40 @@ export class UnitMove extends BaseWindow {
             bestVelocityY = 0;
         }
         this._cachedRvoVelocity.set(bestVelocityX, bestVelocityY, 0);
+    }
+
+    /** 判断候选速度在预测时间内是否存在邻居碰撞风险 */
+    private hasRvoCollisionRisk(candidateX: number, candidateY: number) {
+        const horizon = this._rvoTimeHorizon;
+        for (let i = 0; i < this._rvoNeighborRuntimeList.length; i++) {
+            const offsetX = this._rvoNeighborOffsetXList[i];
+            const offsetY = this._rvoNeighborOffsetYList[i];
+            const combinedRadius = this._rvoNeighborRadiusList[i];
+            const radiusSq = combinedRadius * combinedRadius;
+            const distanceSq = offsetX * offsetX + offsetY * offsetY;
+            if (distanceSq < radiusSq) {
+                return true;
+            }
+            const reciprocalCenterX = (this._currentVelocity.x + this._rvoNeighborVelocityXList[i]) * 0.5;
+            const reciprocalCenterY = (this._currentVelocity.y + this._rvoNeighborVelocityYList[i]) * 0.5;
+            const relativeVelocityX = candidateX - reciprocalCenterX;
+            const relativeVelocityY = candidateY - reciprocalCenterY;
+            const relativeSpeedSq = relativeVelocityX * relativeVelocityX + relativeVelocityY * relativeVelocityY;
+            if (relativeSpeedSq <= 0.0001) {
+                continue;
+            }
+            const approachDistance = offsetX * relativeVelocityX + offsetY * relativeVelocityY;
+            if (approachDistance <= 0) {
+                continue;
+            }
+            const closestTime = Math.min(horizon, approachDistance / relativeSpeedSq);
+            const closestX = offsetX - relativeVelocityX * closestTime;
+            const closestY = offsetY - relativeVelocityY * closestTime;
+            if (closestX * closestX + closestY * closestY < radiusSq) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 判断当前是否存在需要主动横向错开的同向近邻 */

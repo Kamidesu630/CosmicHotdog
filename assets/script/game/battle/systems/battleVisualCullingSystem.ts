@@ -52,8 +52,8 @@ export class BattleVisualCullingSystem extends BaseWindow {
     /** 单位表现允许暂停的最小玩家距离 */
     private readonly _visualPauseDistance: number = 600;
 
-    /** 超出屏幕外圆周后的怪物回收距离 */
-    private readonly _relocateDistanceOffset: number = 100;
+    // /** 超出屏幕外圆周后的怪物回收距离 */
+    // private readonly _relocateDistanceOffset: number = 100;
 
     /** 当前检测帧编号 */
     private _frameIndex: number = 0;
@@ -70,11 +70,17 @@ export class BattleVisualCullingSystem extends BaseWindow {
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
 
-    /** RVO 进入范围平方 */
-    private _rvoEnterRadiusSq: number = 0;
+    /** RVO 进入范围横向半宽 */
+    private _rvoEnterHalfWidth: number = 0;
 
-    /** RVO 退出范围平方 */
-    private _rvoExitRadiusSq: number = 0;
+    /** RVO 进入范围纵向半高 */
+    private _rvoEnterHalfHeight: number = 0;
+
+    /** RVO 退出范围横向半宽 */
+    private _rvoExitHalfWidth: number = 0;
+
+    /** RVO 退出范围纵向半高 */
+    private _rvoExitHalfHeight: number = 0;
 
     /** 静态地形表现记录表 */
     private readonly _terrainVisualMap: Map<Node, TerrainVisualRecord> = new Map<Node, TerrainVisualRecord>();
@@ -136,9 +142,9 @@ export class BattleVisualCullingSystem extends BaseWindow {
         const halfCameraHeight = this._mainCamera.orthoHeight + this._cameraPadding;
         const halfCameraWidth = halfCameraHeight * visibleSize.width / visibleSize.height;
         const visualPauseDistanceSq = this._visualPauseDistance * this._visualPauseDistance;
-        const outerCircleRadius = app.combatData.enemySpawnSystems.getOuterCircleRadius();
-        const relocateDistance = outerCircleRadius + this._relocateDistanceOffset;
-        const relocateDistanceSq = relocateDistance * relocateDistance;
+        // const outerCircleRadius = app.combatData.enemySpawnSystems.getOuterCircleRadius();
+        // const relocateDistance = outerCircleRadius + this._relocateDistanceOffset;
+        // const relocateDistanceSq = relocateDistance * relocateDistance;
         this._mainCamera.node.getWorldPosition(this._cameraWorldPosition);
         this.refreshRvoCameraRangeByVisibleSize(visibleSize.width, visibleSize.height);
         app.combatData.heroData.node.getWorldPosition(this._heroWorldPosition);
@@ -155,7 +161,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
                     halfCameraWidth,
                     halfCameraHeight,
                     visualPauseDistanceSq,
-                    relocateDistanceSq,
+                    // relocateDistanceSq,
                 );
                 continue;
             }
@@ -183,7 +189,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
         halfCameraWidth: number,
         halfCameraHeight: number,
         visualPauseDistanceSq: number,
-        relocateDistanceSq: number,
+        // relocateDistanceSq: number,
     ) {
         if (unitController.campId !== 2 || unitController.unitType === 'boss' || unitController.getCurrentStatus() === UnitStatus.DIE) {
             unitController.setVisualCulled(false);
@@ -194,16 +200,16 @@ export class BattleVisualCullingSystem extends BaseWindow {
         let heroOffsetX = this._unitWorldPosition.x - this._heroWorldPosition.x;
         let heroOffsetY = this._unitWorldPosition.y - this._heroWorldPosition.y;
         let heroDistanceSq = heroOffsetX * heroOffsetX + heroOffsetY * heroOffsetY;
-        if (heroDistanceSq > relocateDistanceSq) {
-            const relocateWorldPosition = app.combatData.enemySpawnSystems.findOuterCircleWalkableWorldPosition();
-            if (relocateWorldPosition !== null) {
-                unitController.unitMove.teleportToWorldPosition(relocateWorldPosition);
-                this._unitWorldPosition.set(relocateWorldPosition);
-                heroOffsetX = this._unitWorldPosition.x - this._heroWorldPosition.x;
-                heroOffsetY = this._unitWorldPosition.y - this._heroWorldPosition.y;
-                heroDistanceSq = heroOffsetX * heroOffsetX + heroOffsetY * heroOffsetY;
-            }
-        }
+        // if (heroDistanceSq > relocateDistanceSq) {
+        //     const relocateWorldPosition = app.combatData.enemySpawnSystems.findOuterCircleWalkableWorldPosition();
+        //     if (relocateWorldPosition !== null) {
+        //         unitController.unitMove.teleportToWorldPosition(relocateWorldPosition);
+        //         this._unitWorldPosition.set(relocateWorldPosition);
+        //         heroOffsetX = this._unitWorldPosition.x - this._heroWorldPosition.x;
+        //         heroOffsetY = this._unitWorldPosition.y - this._heroWorldPosition.y;
+        //         heroDistanceSq = heroOffsetX * heroOffsetX + heroOffsetY * heroOffsetY;
+        //     }
+        // }
 
         const isFarEnough = heroDistanceSq > visualPauseDistanceSq;
         unitController.setVisualCulled(
@@ -218,12 +224,13 @@ export class BattleVisualCullingSystem extends BaseWindow {
         return Math.abs(offsetX) > halfCameraWidth || Math.abs(offsetY) > halfCameraHeight;
     }
 
-    /** 判断世界坐标是否位于 RVO 相机范围，退出时使用滞回半径 */
+    /** 判断世界坐标是否位于 RVO 相机矩形范围，退出时使用滞回边距 */
     public isWorldPositionInsideRvoRange(worldPosition: Vec3, currentlyInside: boolean) {
         const offsetX = worldPosition.x - this._cameraWorldPosition.x;
         const offsetY = worldPosition.y - this._cameraWorldPosition.y;
-        const distanceSq = offsetX * offsetX + offsetY * offsetY;
-        return distanceSq <= (currentlyInside ? this._rvoExitRadiusSq : this._rvoEnterRadiusSq);
+        const halfWidth = currentlyInside ? this._rvoExitHalfWidth : this._rvoEnterHalfWidth;
+        const halfHeight = currentlyInside ? this._rvoExitHalfHeight : this._rvoEnterHalfHeight;
+        return Math.abs(offsetX) <= halfWidth && Math.abs(offsetY) <= halfHeight;
     }
 
     /** 按当前可视尺寸刷新 RVO 相机范围 */
@@ -233,17 +240,14 @@ export class BattleVisualCullingSystem extends BaseWindow {
         this.refreshRvoCameraRangeByVisibleSize(visibleSize.width, visibleSize.height);
     }
 
-    /** 使用相机可视矩形外接圆计算 RVO 范围 */
+    /** 使用相机可视矩形计算 RVO 范围 */
     private refreshRvoCameraRangeByVisibleSize(visibleWidth: number, visibleHeight: number) {
         const halfCameraHeight = this._mainCamera.orthoHeight;
         const halfCameraWidth = halfCameraHeight * visibleWidth / visibleHeight;
-        const visibleRadius = Math.sqrt(
-            halfCameraWidth * halfCameraWidth + halfCameraHeight * halfCameraHeight,
-        );
-        const enterRadius = visibleRadius + this._rvoRangePadding;
-        const exitRadius = enterRadius + this._rvoRangeHysteresis;
-        this._rvoEnterRadiusSq = enterRadius * enterRadius;
-        this._rvoExitRadiusSq = exitRadius * exitRadius;
+        this._rvoEnterHalfWidth = halfCameraWidth + this._rvoRangePadding;
+        this._rvoEnterHalfHeight = halfCameraHeight + this._rvoRangePadding;
+        this._rvoExitHalfWidth = this._rvoEnterHalfWidth + this._rvoRangeHysteresis;
+        this._rvoExitHalfHeight = this._rvoEnterHalfHeight + this._rvoRangeHysteresis;
     }
 
     /** 注册不会移动的程序化地形表现 */

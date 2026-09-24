@@ -44,7 +44,7 @@ export class EnemyAiScheduler extends BaseWindow {
     /** 中距离 AI 检查帧间隔 */
     private readonly _middleIntervalFrame: number = 16;
     /** 远距离 AI 检查帧间隔 */
-    private readonly _farIntervalFrame: number = 30;
+    private readonly _farIntervalFrame: number = 60;
     /** 近距离进入中距离的阈值平方 */
     private readonly _nearToMiddleDistanceSq: number = 220 * 220;
     /** 中距离回到近距离的阈值平方 */
@@ -95,6 +95,7 @@ export class EnemyAiScheduler extends BaseWindow {
             lastProcessTime: this._elapsedTime,
         };
         this._runtimeMap.set(brain, runtime);
+        this.refreshHeroWorldPosition();
         runtime.tier = this.resolveDistanceTier(runtime);
         const intervalFrame = this.getIntervalFrame(runtime.tier);
         this.scheduleRuntime(runtime, this._frameIndex + this._runtimeMap.size % intervalFrame);
@@ -134,6 +135,7 @@ export class EnemyAiScheduler extends BaseWindow {
         if (this._isAiPaused) {
             return;
         }
+        this.refreshHeroWorldPosition();
         this.processTierQueue(EnemyAiDistanceTier.NEAR);
         this.processTierQueue(EnemyAiDistanceTier.MIDDLE);
         this.processTierQueue(EnemyAiDistanceTier.FAR);
@@ -191,8 +193,6 @@ export class EnemyAiScheduler extends BaseWindow {
 
     /** 按玩家距离计算怪物当前 AI 档位，包含阈值滞回 */
     private resolveDistanceTier(runtime: EnemyAiRuntime): EnemyAiDistanceTier {
-        const heroNode = app.combatData.heroData.node;
-        heroNode.getWorldPosition(this._heroWorldPosition);
         runtime.brain.node.getWorldPosition(this._enemyWorldPosition);
         const offsetX = this._enemyWorldPosition.x - this._heroWorldPosition.x;
         const offsetY = this._enemyWorldPosition.y - this._heroWorldPosition.y;
@@ -210,6 +210,14 @@ export class EnemyAiScheduler extends BaseWindow {
             return distanceSq > this._middleToFarDistanceSq ? EnemyAiDistanceTier.FAR : EnemyAiDistanceTier.MIDDLE;
         }
         return distanceSq < this._farToMiddleDistanceSq ? EnemyAiDistanceTier.MIDDLE : EnemyAiDistanceTier.FAR;
+    }
+
+    /** 从单位管理器读取本帧玩家世界坐标缓存 */
+    private refreshHeroWorldPosition() {
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
+            app.combatData.heroData.node,
+            this._heroWorldPosition,
+        );
     }
 
     /** 获取距离档位的执行间隔 */
