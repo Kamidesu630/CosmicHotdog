@@ -40,6 +40,14 @@ interface RegionalLocalFlowNavigationSource extends LocalFlowNavigationSource {
 
 const DIRECTION_X = new Int8Array([0, 0, 1, 1, 1, 0, -1, -1, -1]);
 const DIRECTION_Y = new Int8Array([0, 1, 1, 0, -1, -1, -1, 0, 1]);
+/** 流场世界方向横向分量，斜向已归一化 */
+const WORLD_DIRECTION_X = new Float32Array([
+    0, 0, 0.70710678, 1, 0.70710678, 0, -0.70710678, -1, -0.70710678,
+]);
+/** 流场世界方向纵向分量，斜向已归一化 */
+const WORLD_DIRECTION_Y = new Float32Array([
+    0, 1, 0.70710678, 0, -0.70710678, -1, -0.70710678, 0, 0.70710678,
+]);
 
 /** 局部流场低开销性能统计 */
 export interface LocalFlowFieldProfile {
@@ -389,7 +397,7 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         if (directionCode <= 0 || directionCode > 8) {
             return FlowQueryStatus.INVALID;
         }
-        outDirection.set(DIRECTION_X[directionCode], DIRECTION_Y[directionCode], 0);
+        outDirection.set(WORLD_DIRECTION_X[directionCode], WORLD_DIRECTION_Y[directionCode], 0);
         return FlowQueryStatus.VALID_DIRECTION;
     }
 

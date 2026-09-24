@@ -1,28 +1,6 @@
 {
-  "1": {
-    "startTime": 0,
-    "enemyId": [
-      110
-    ],
-    "count": [
-      30
-    ],
-    "duration": 15,
-    "baseMultiplier": 0.7
-  },
-  "2": {
-    "startTime": 15,
-    "enemyId": [
-      110
-    ],
-    "count": [
-      60
-    ],
-    "duration": 15,
-    "baseMultiplier": 0.7
-  },
   "3": {
-    "startTime": 30,
+    "startTime": 5,
     "enemyId": [
       110
     ],
@@ -34,42 +12,9 @@
     "baseMultiplier": 0.7
   },
   "4": {
-    "startTime": 45,
+    "startTime": 10,
     "enemyId": [
       110
-    ],
-    "count": [
-      20
-    ],
-    "duration": 0,
-    "isClusterWave": true
-  },
-  "5": {
-    "startTime": 60,
-    "enemyId": [
-      110
-    ],
-    "count": [
-      90
-    ],
-    "duration": 30,
-    "baseMultiplier": 0.7
-  },
-  "6": {
-    "startTime": 60,
-    "enemyId": [
-      101
-    ],
-    "count": [
-      15
-    ],
-    "duration": 30,
-    "baseMultiplier": 0.7
-  },
-  "7": {
-    "startTime": 90,
-    "enemyId": [
-      101
     ],
     "count": [
       20
@@ -78,8 +23,20 @@
     "isClusterWave": true,
     "baseMultiplier": 0.7
   },
+  "7": {
+    "startTime": 15,
+    "enemyId": [
+      101
+    ],
+    "count": [
+      20
+    ],
+    "duration": 20,
+    "isClusterWave": true,
+    "baseMultiplier": 0.7
+  },
   "8": {
-    "startTime": 95,
+    "startTime": 25,
     "enemyId": [
       101
     ],
@@ -90,8 +47,9 @@
     "isClusterWave": true,
     "baseMultiplier": 0.7
   },
+  
   "9": {
-    "startTime": 100,
+    "startTime": 30,
     "enemyId": [
       101
     ],
