@@ -684,7 +684,7 @@ export class UnitMove extends BaseWindow {
                 continue;
             }
             const lateralDistance = Math.abs(offsetX * -directionY + offsetY * directionX);
-            if (lateralDistance >= combinedRadius * 0.8) {
+            if (lateralDistance >= combinedRadius * 1.3) {
                 continue;
             }
             const neighborForwardSpeed = this._rvoNeighborVelocityXList[i] * directionX
