@@ -32,6 +32,8 @@ interface SpawnWaveRow {
     bossWave?: boolean;
     /** 是否需要清空前置敌人后才触发 */
     clearPrevEnemy?: boolean;
+    /** 是否为集群冲锋波 */
+    isClusterWave?: boolean;
 }
 
 /** 单种怪物的波次运行时数据 */
@@ -62,6 +64,8 @@ export interface SpawnWaveRuntime {
     bossWave: boolean;
     /** 是否需要清空前置敌人后才触发 */
     clearPrevEnemy: boolean;
+    /** 是否为集群冲锋波 */
+    isClusterWave: boolean;
 }
 
 /** 对象池预热统计 */
@@ -220,6 +224,7 @@ export class EnemySpawnData {
             totalCount: totalCount,
             bossWave: bossWave,
             clearPrevEnemy: waveRow.clearPrevEnemy === true,
+            isClusterWave: waveRow.isClusterWave === true,
         };
     }
 

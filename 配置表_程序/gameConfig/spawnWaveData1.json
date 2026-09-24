@@ -42,7 +42,8 @@
       20
     ],
     "duration": 0,
-    "isClusterWave": true
+    "isClusterWave": true,
+    "baseMultiplier": 0.7
   },
   "5": {
     "startTime": 60,

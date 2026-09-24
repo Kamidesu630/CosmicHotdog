@@ -28,6 +28,9 @@ const GM_TARGET_RANGE_SPAWN_MAX_RADIUS = 120;
 /** 怪物建筑与地图阻塞判定半径，始终按怪物中心点通行 */
 const ENEMY_OBSTACLE_COLLISION_RADIUS = 0;
 
+/** 集群冲锋波出生区域半径 */
+const CLUSTER_WAVE_SPAWN_RADIUS = 150;
+
 /** Boss 死亡后的全场掉落拾取倒计时时长 */
 const BOSS_DEATH_SETTLEMENT_DELAY = 10;
 
@@ -54,6 +57,8 @@ interface ActiveWaveState {
     enemyStateList: ActiveSpawnEnemyState[];
     /** 是否已打印开始日志 */
     hasLoggedStart: boolean;
+    /** 集群冲锋波锁定的出生区域中心 */
+    clusterSpawnCenter: Vec3 | null;
 }
 
 /** 怪物生成系统初始化数据 */
@@ -432,6 +437,10 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: SpawnWaveRuntime) {
         const spawnStartTime = waveRuntime.startTime;
+        /** 集群冲锋波出生区域中心 */
+        const clusterSpawnCenter = waveRuntime.isClusterWave
+            ? this.buildClusterWaveSpawnCenter()
+            : null;
         const enemyStateList: ActiveSpawnEnemyState[] = [];
         for (let i = 0; i < waveRuntime.enemySpawnList.length; i++) {
             const enemySpawnRuntime = waveRuntime.enemySpawnList[i];
@@ -446,6 +455,7 @@ export class EnemySpawnSystems extends BaseWindow {
             spawnStartTime: spawnStartTime,
             enemyStateList: enemyStateList,
             hasLoggedStart: false,
+            clusterSpawnCenter: clusterSpawnCenter,
         };
     }
 
@@ -493,7 +503,16 @@ export class EnemySpawnSystems extends BaseWindow {
             if (this.hasReachedEnemyMaxCount()) {
                 return false;
             }
-            const spawnPosition = this.findSpawnWorldPosition();
+            /** 本次怪物出生坐标 */
+            let spawnPosition: Vec3 | null;
+            if (activeWaveState.waveRuntime.isClusterWave) {
+                if (activeWaveState.clusterSpawnCenter === null) {
+                    throw new Error(`[EnemySpawnSystems] 集群冲锋波缺少出生区域中心: wave=${activeWaveState.waveRuntime.wave}`);
+                }
+                spawnPosition = this.findClusterWaveSpawnWorldPosition(activeWaveState.clusterSpawnCenter);
+            } else {
+                spawnPosition = this.findSpawnWorldPosition();
+            }
             if (spawnPosition === null) {
                 return false;
             }
@@ -663,6 +682,44 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 查找可生成的世界坐标 */
     private findSpawnWorldPosition() {
         return this.findOuterCircleWalkableWorldPosition();
+    }
+
+    /** 按玩家最后移动方向锁定集群冲锋波出生区域中心 */
+    private buildClusterWaveSpawnCenter() {
+        /** 玩家节点 */
+        const heroNode = app.combatData.heroData.node;
+        /** 玩家最后一次有效移动方向 */
+        const moveDirection = app.combatData.heroLastMoveDirection;
+        /** 标准屏幕外出生圆周半径 */
+        const spawnRadius = this.getOuterCircleRadius();
+
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
+        this.spawnWorldPosition.set(moveDirection).normalize().multiplyScalar(spawnRadius);
+        this.spawnWorldPosition.add(this.heroWorldPosition);
+        return this.spawnWorldPosition.clone();
+    }
+
+    /** 在集群冲锋波锁定区域内查找可行走世界坐标 */
+    private findClusterWaveSpawnWorldPosition(clusterSpawnCenter: Vec3) {
+        for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
+            /** 集群区域内随机角度 */
+            const angle = Math.random() * Math.PI * 2;
+            /** 集群区域内均匀圆面随机半径 */
+            const radius = Math.sqrt(Math.random()) * CLUSTER_WAVE_SPAWN_RADIUS;
+            this.spawnWorldPosition.set(
+                clusterSpawnCenter.x + Math.cos(angle) * radius,
+                clusterSpawnCenter.y + Math.sin(angle) * radius,
+                clusterSpawnCenter.z,
+            );
+            if (!app.combatData.playerCollisionSystem.isWorldPositionWalkable(
+                this.spawnWorldPosition,
+                ENEMY_OBSTACLE_COLLISION_RADIUS,
+            )) {
+                continue;
+            }
+            return this.spawnWorldPosition.clone();
+        }
+        return null;
     }
 
     /** 获取普通怪屏幕外固定出生圆周半径 */
@@ -1108,6 +1165,7 @@ export class EnemySpawnSystems extends BaseWindow {
             totalCount: 1,
             bossWave: true,
             clearPrevEnemy: false,
+            isClusterWave: false,
         };
     }
 
