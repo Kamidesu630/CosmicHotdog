@@ -28,8 +28,8 @@ export class UnitMove extends BaseWindow {
     private _localFlowNavigationEnabled: boolean = false;
     /** 当前追击目标是否为玩家 */
     private _playerFlowTargetActive: boolean = false;
-    /** 外部系统请求的 RVO 避障开关 */
-    private _rvoAvoidanceRequested: boolean = true;
+    /** 当前是否位于 RVO 相机范围 */
+    private _isInsideRvoCameraRange: boolean = true;
     /** 当前导航模式 */
     private _navigationMode: MonsterNavigationMode = MonsterNavigationMode.DIRECT;
     /** 追击时允许停止的攻击范围 */
@@ -130,9 +130,15 @@ export class UnitMove extends BaseWindow {
         const moveSpeed = this.unitStats.speed;
         this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
         if (!MONSTER_DIRECT_CHASE_PERFORMANCE_TEST
-            && this._navigationMode === MonsterNavigationMode.FLOW
-            && this._rvoAvoidanceRequested) {
-            this.computeRvoVelocity(deltaTime, this._moveDirection);
+            && this._localFlowNavigationEnabled
+            && this._playerFlowTargetActive) {
+            this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
+                this._worldPosition,
+                this._isInsideRvoCameraRange,
+            );
+            if (this._isInsideRvoCameraRange) {
+                this.computeRvoVelocity(deltaTime, this._moveDirection);
+            }
         }
 
         this._nextWorldPosition.set(
@@ -342,17 +348,6 @@ export class UnitMove extends BaseWindow {
         }
     }
 
-    /** 控制 RVO 局部避障开关 */
-    public setRvoAvoidanceEnabled(enabled: boolean) {
-        if (this._rvoAvoidanceRequested === enabled) {
-            return;
-        }
-        this._rvoAvoidanceRequested = enabled;
-        this._rvoUpdateTimer = 0;
-        this._rvoFirstUpdateScheduled = false;
-        this._cachedRvoVelocity.set(0, 0, 0);
-    }
-
     /** 将当前实际速度写入调用方缓存 */
     public writeCurrentVelocity(outVelocity: Vec3) {
         outVelocity.set(this._currentVelocity);
@@ -399,7 +394,7 @@ export class UnitMove extends BaseWindow {
     /** 重置对象池复用时的导航状态 */
     private resetNavigationRuntime() {
         this._isMoving = false;
-        this._rvoAvoidanceRequested = true;
+        this._isInsideRvoCameraRange = true;
         this.changeNavigationMode(MonsterNavigationMode.DIRECT);
         this._attackRange = 0;
         this._onArriveCallback = null;

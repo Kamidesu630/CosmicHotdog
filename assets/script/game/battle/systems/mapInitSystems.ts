@@ -738,6 +738,7 @@ export class MapInitSystems extends BaseWindow {
     /** 初始化战斗单位视觉裁剪系统 */
     public initBattleVisualCullingSystem() {
         const script = this.node.addComponent(BattleVisualCullingSystem);
+        app.combatData.battleVisualCullingSystem = script;
         script.initUI();
         if (this._streamingWorld !== null) {
             this._streamingWorld.setVisualCullingRegistry(script);

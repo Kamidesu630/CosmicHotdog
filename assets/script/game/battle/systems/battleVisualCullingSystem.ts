@@ -40,6 +40,12 @@ export class BattleVisualCullingSystem extends BaseWindow {
     /** 镜头可视区域外扩边距 */
     private readonly _cameraPadding: number = 400;
 
+    /** RVO 可视范围外扩边距 */
+    private readonly _rvoRangePadding: number = 100;
+
+    /** RVO 可视范围退出滞回距离 */
+    private readonly _rvoRangeHysteresis: number = 80;
+
     /** 地形裁剪重新检测所需的玩家累计移动距离 */
     private readonly _terrainCullingMovementThreshold: number = 64;
 
@@ -63,6 +69,12 @@ export class BattleVisualCullingSystem extends BaseWindow {
 
     /** 玩家世界坐标缓存 */
     private _heroWorldPosition: Vec3 = new Vec3();
+
+    /** RVO 进入范围平方 */
+    private _rvoEnterRadiusSq: number = 0;
+
+    /** RVO 退出范围平方 */
+    private _rvoExitRadiusSq: number = 0;
 
     /** 静态地形表现记录表 */
     private readonly _terrainVisualMap: Map<Node, TerrainVisualRecord> = new Map<Node, TerrainVisualRecord>();
@@ -90,6 +102,8 @@ export class BattleVisualCullingSystem extends BaseWindow {
         this._mainCamera = null;
         this._terrainCullingDirty = true;
         this._lastTerrainCullingHeroPosition.set(0, 0, 0);
+        this.ensureMainCameraReady();
+        this.refreshRvoCameraRange();
     }
 
     protected update() {
@@ -126,6 +140,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
         const relocateDistance = outerCircleRadius + this._relocateDistanceOffset;
         const relocateDistanceSq = relocateDistance * relocateDistance;
         this._mainCamera.node.getWorldPosition(this._cameraWorldPosition);
+        this.refreshRvoCameraRangeByVisibleSize(visibleSize.width, visibleSize.height);
         app.combatData.heroData.node.getWorldPosition(this._heroWorldPosition);
 
         this.refreshTerrainVisualStateIfNeeded(halfCameraWidth, halfCameraHeight);
@@ -201,6 +216,34 @@ export class BattleVisualCullingSystem extends BaseWindow {
         const offsetX = worldPosition.x - this._cameraWorldPosition.x;
         const offsetY = worldPosition.y - this._cameraWorldPosition.y;
         return Math.abs(offsetX) > halfCameraWidth || Math.abs(offsetY) > halfCameraHeight;
+    }
+
+    /** 判断世界坐标是否位于 RVO 相机范围，退出时使用滞回半径 */
+    public isWorldPositionInsideRvoRange(worldPosition: Vec3, currentlyInside: boolean) {
+        const offsetX = worldPosition.x - this._cameraWorldPosition.x;
+        const offsetY = worldPosition.y - this._cameraWorldPosition.y;
+        const distanceSq = offsetX * offsetX + offsetY * offsetY;
+        return distanceSq <= (currentlyInside ? this._rvoExitRadiusSq : this._rvoEnterRadiusSq);
+    }
+
+    /** 按当前可视尺寸刷新 RVO 相机范围 */
+    private refreshRvoCameraRange() {
+        const visibleSize = view.getVisibleSize();
+        this._mainCamera.node.getWorldPosition(this._cameraWorldPosition);
+        this.refreshRvoCameraRangeByVisibleSize(visibleSize.width, visibleSize.height);
+    }
+
+    /** 使用相机可视矩形外接圆计算 RVO 范围 */
+    private refreshRvoCameraRangeByVisibleSize(visibleWidth: number, visibleHeight: number) {
+        const halfCameraHeight = this._mainCamera.orthoHeight;
+        const halfCameraWidth = halfCameraHeight * visibleWidth / visibleHeight;
+        const visibleRadius = Math.sqrt(
+            halfCameraWidth * halfCameraWidth + halfCameraHeight * halfCameraHeight,
+        );
+        const enterRadius = visibleRadius + this._rvoRangePadding;
+        const exitRadius = enterRadius + this._rvoRangeHysteresis;
+        this._rvoEnterRadiusSq = enterRadius * enterRadius;
+        this._rvoExitRadiusSq = exitRadius * exitRadius;
     }
 
     /** 注册不会移动的程序化地形表现 */

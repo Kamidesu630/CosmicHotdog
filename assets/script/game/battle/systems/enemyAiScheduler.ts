@@ -96,7 +96,6 @@ export class EnemyAiScheduler extends BaseWindow {
         };
         this._runtimeMap.set(brain, runtime);
         runtime.tier = this.resolveDistanceTier(runtime);
-        this.applyRvoAvoidanceState(runtime);
         const intervalFrame = this.getIntervalFrame(runtime.tier);
         this.scheduleRuntime(runtime, this._frameIndex + this._runtimeMap.size % intervalFrame);
     }
@@ -175,7 +174,6 @@ export class EnemyAiScheduler extends BaseWindow {
 
             const nextTier = this.resolveDistanceTier(runtime);
             runtime.tier = nextTier;
-            this.applyRvoAvoidanceState(runtime);
             this.scheduleRuntime(runtime, this._frameIndex + this.getIntervalFrame(nextTier));
         }
     }
@@ -234,11 +232,6 @@ export class EnemyAiScheduler extends BaseWindow {
             return this._middleQueueWheel;
         }
         return this._farQueueWheel;
-    }
-
-    /** 远距离普通怪暂停 RVO 避障，节省不参与战斗区域的局部求解开销 */
-    private applyRvoAvoidanceState(runtime: EnemyAiRuntime) {
-        runtime.brain.unitController.unitMove.setRvoAvoidanceEnabled(runtime.tier !== EnemyAiDistanceTier.FAR);
     }
 
 }

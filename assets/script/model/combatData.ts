@@ -23,6 +23,7 @@ import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnS
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
 import type { LocalFlowFieldManager } from "../game/battle/systems/localFlowField/localFlowFieldManager";
+import type { BattleVisualCullingSystem } from "../game/battle/systems/battleVisualCullingSystem";
 
 /** 游戏结束原因 */
 export enum GameOverReason {
@@ -458,6 +459,17 @@ export class CombatData{
         return this._battleSpatialHashSystem;
     }
 
+    /** 战斗单位视觉裁剪系统 */
+    private _battleVisualCullingSystem: BattleVisualCullingSystem = null;
+    /** 设置战斗单位视觉裁剪系统 */
+    public set battleVisualCullingSystem(val: BattleVisualCullingSystem) {
+        this._battleVisualCullingSystem = val;
+    }
+    /** 获取战斗单位视觉裁剪系统 */
+    public get battleVisualCullingSystem(): BattleVisualCullingSystem {
+        return this._battleVisualCullingSystem;
+    }
+
     /** 2D 排序系统 */
     private _sorting2DSystem: Sorting2DSystem = null;
     /** 设置 2D 排序系统 */
@@ -678,6 +690,7 @@ export class CombatData{
         this._localFlowFieldManager = null;
         this._playerCollisionSystem = null;
         this._battleSpatialHashSystem = null;
+        this._battleVisualCullingSystem = null;
         this._unitRegistrySystem = null;
         this._sorting2DSystem = null;
         this._battleEffectSystem = null;
