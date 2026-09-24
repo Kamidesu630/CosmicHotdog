@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3, view } from 'cc';
+import { _decorator, Camera, Node, Vec3, view } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EnemySpawnData, SpawnEnemyRuntime, SpawnStageRuntime, SpawnWaveRuntime } from './enemySpawnData';
 import app from '../../../../app';
@@ -135,6 +135,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 临时生成世界坐标缓存 */
     private spawnWorldPosition: Vec3 = new Vec3();
 
+    /** 战斗主相机 */
+    private _mainCamera: Camera = null;
+
     /** 可视范围外最小额外边距 */
     private spawnOutsidePadding: number = 96;
 
@@ -256,6 +259,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this.enemySpawnData = new EnemySpawnData();
         this.enemySpawnData.initUI(data.mapId);
 
+        this._mainCamera = app.combatData.heroData.node.getChildByName('mainCamera').getComponent(Camera);
         this._unitAllData = app.dataConfig.getTable('unitData');
         this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
         this._enemyMaxCount = this.currentStageRuntime.enemyMaxCount;
@@ -690,8 +694,8 @@ export class EnemySpawnSystems extends BaseWindow {
         const heroNode = app.combatData.heroData.node;
         /** 玩家最后一次有效移动方向 */
         const moveDirection = app.combatData.heroLastMoveDirection;
-        /** 标准屏幕外出生圆周半径 */
-        const spawnRadius = this.getOuterCircleRadius();
+        /** 保证整个集群生成圆位于标准出生半径之外的中心距离 */
+        const spawnRadius = this.getOuterCircleRadius() + CLUSTER_WAVE_SPAWN_RADIUS;
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
         this.spawnWorldPosition.set(moveDirection).normalize().multiplyScalar(spawnRadius);
@@ -724,8 +728,13 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 获取普通怪屏幕外固定出生圆周半径 */
     public getOuterCircleRadius() {
+        /** 当前可见区域像素尺寸 */
         const visibleSize = view.getVisibleSize();
-        return Math.max(visibleSize.width, visibleSize.height) * 0.5 + this.spawnOutsidePadding;
+        /** 相机世界坐标半高 */
+        const halfCameraHeight = this._mainCamera.orthoHeight;
+        /** 相机世界坐标半宽 */
+        const halfCameraWidth = halfCameraHeight * visibleSize.width / visibleSize.height;
+        return Math.max(halfCameraWidth, halfCameraHeight) + this.spawnOutsidePadding;
     }
 
     /** 在普通怪屏幕外固定圆周上查找可行走世界坐标 */
