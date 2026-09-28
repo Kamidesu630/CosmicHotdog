@@ -55,6 +55,12 @@ export class UnitMove extends BaseWindow {
     private _faceTargetWhileMoving: boolean = false;
     /** 离屏单位移动更新间隔 */
     private readonly _offscreenMovementInterval: number = 1 / 30;
+    /** 障碍通道复查间隔 */
+    private readonly _directPathCheckInterval: number = 0.2;
+    /** 缓存直追通道允许的端点位移 */
+    private readonly _directPathAnchorRange: number = 16;
+    /** 缓存直追通道允许的端点位移平方 */
+    private readonly _directPathAnchorRangeSq: number = 16 * 16;
     /** 是否允许使用玩家中心局部流场 */
     private _localFlowNavigationEnabled: boolean = false;
     /** 当前追击目标是否为玩家 */
@@ -63,6 +69,16 @@ export class UnitMove extends BaseWindow {
     private _isInsideRvoCameraRange: boolean = true;
     /** 当前导航模式 */
     private _navigationMode: MonsterNavigationMode = MonsterNavigationMode.DIRECT;
+    /** 当前直追通道是否已确认畅通 */
+    private _directPathClear: boolean = false;
+    /** 直追通道复查倒计时 */
+    private _directPathCheckTimer: number = 0;
+    /** 上次直追通道查询的障碍版本 */
+    private _directPathNavigationRevision: number = -1;
+    /** 上次直追通道查询的怪物坐标 */
+    private readonly _directPathStartAnchor: Vec3 = new Vec3();
+    /** 上次直追通道查询的目标坐标 */
+    private readonly _directPathTargetAnchor: Vec3 = new Vec3();
     /** 追击时允许停止的攻击范围 */
     private _attackRange: number = 0;
     /** 当前移动目标世界坐标 */
@@ -190,6 +206,13 @@ export class UnitMove extends BaseWindow {
         if (!useLocalFlow) {
             this.changeNavigationMode(MonsterNavigationMode.DIRECT);
             this._flowDirection.set(offsetX / targetDistance, offsetY / targetDistance, 0);
+        } else if (flowField.state === FlowFieldState.READY
+            && flowField.shouldEnter(this._worldPosition)
+            && this._navigationMode !== MonsterNavigationMode.RECOVER
+            && this._navigationMode !== MonsterNavigationMode.RECOVER_FAILED
+            && this.isDirectPathAvailable(deltaTime, this.unitStats.speed)) {
+            this.changeNavigationMode(MonsterNavigationMode.DIRECT);
+            this._flowDirection.set(offsetX / targetDistance, offsetY / targetDistance, 0);
         } else if (!this.resolveFlowDirection()) {
             return;
         }
@@ -301,6 +324,55 @@ export class UnitMove extends BaseWindow {
         this._flowDirection.set(offsetX / distance, offsetY / distance, 0);
     }
 
+    /** 错峰检查并复用安全的直追通道 */
+    private isDirectPathAvailable(deltaTime: number, moveSpeed: number) {
+        /** 当前障碍系统 */
+        const collisionSystem = app.combatData.playerCollisionSystem;
+        /** 当前障碍版本 */
+        const navigationRevision = collisionSystem.navigationRevision;
+        if (this._directPathNavigationRevision !== navigationRevision) {
+            this._directPathNavigationRevision = navigationRevision;
+            this._directPathClear = false;
+            this._directPathCheckTimer = this._unitRuntime.unitId % 12
+                * this._directPathCheckInterval / 12;
+        }
+        this._directPathCheckTimer -= deltaTime;
+        if (!this._directPathClear && this._directPathCheckTimer > 0) {
+            return false;
+        }
+        /** 怪物离上次查询位置的横向位移 */
+        const startOffsetX = this._worldPosition.x - this._directPathStartAnchor.x;
+        /** 怪物离上次查询位置的纵向位移 */
+        const startOffsetY = this._worldPosition.y - this._directPathStartAnchor.y;
+        /** 目标离上次查询位置的横向位移 */
+        const targetOffsetX = this._targetWorldPosition.x - this._directPathTargetAnchor.x;
+        /** 目标离上次查询位置的纵向位移 */
+        const targetOffsetY = this._targetWorldPosition.y - this._directPathTargetAnchor.y;
+        /** 直追通道缓存是否仍覆盖当前两端位置 */
+        const anchorsInsideRange = startOffsetX * startOffsetX + startOffsetY * startOffsetY
+            <= this._directPathAnchorRangeSq
+            && targetOffsetX * targetOffsetX + targetOffsetY * targetOffsetY
+            <= this._directPathAnchorRangeSq;
+        if (this._directPathClear && anchorsInsideRange
+            && moveSpeed * deltaTime <= this._directPathAnchorRange) {
+            return true;
+        }
+        if (moveSpeed * deltaTime > this._directPathAnchorRange) {
+            return false;
+        }
+        /** 通道半径包含怪物体积、端点位移和本帧移动余量 */
+        const corridorRadius = this.unitStats.size + this._directPathAnchorRange * 2;
+        this._directPathClear = collisionSystem.isDirectPathClear(
+            this._worldPosition,
+            this._targetWorldPosition,
+            corridorRadius,
+        );
+        this._directPathStartAnchor.set(this._worldPosition);
+        this._directPathTargetAnchor.set(this._targetWorldPosition);
+        this._directPathCheckTimer = this._directPathCheckInterval;
+        return this._directPathClear;
+    }
+
     /** 执行一次受现有地图碰撞约束的击退位移 */
     public moveByKnockback(direction: Vec3, distance: number) {
         if (distance <= 0) {
@@ -377,6 +449,7 @@ export class UnitMove extends BaseWindow {
         this._rvoFirstUpdateScheduled = false;
         this._currentVelocity.set(0, 0, 0);
         this._cachedRvoVelocity.set(0, 0, 0);
+        this.resetDirectPathCache();
     }
 
     /** 立即传送单位并同步战斗空间索引 */
@@ -396,10 +469,14 @@ export class UnitMove extends BaseWindow {
             this._navigationMode = MonsterNavigationMode.DIRECT;
         }
         this._localFlowNavigationEnabled = enabled;
+        this.resetDirectPathCache();
     }
 
     /** 标记当前移动目标是否应由玩家中心流场接管 */
     public setPlayerFlowTargetActive(active: boolean) {
+        if (this._playerFlowTargetActive && !active) {
+            this.resetDirectPathCache();
+        }
         this._playerFlowTargetActive = active;
         if (!active) {
             this.changeNavigationMode(MonsterNavigationMode.DIRECT);
@@ -470,6 +547,14 @@ export class UnitMove extends BaseWindow {
         this._rvoFirstUpdateScheduled = false;
         this._currentVelocity.set(0, 0, 0);
         this._cachedRvoVelocity.set(0, 0, 0);
+        this.resetDirectPathCache();
+    }
+
+    /** 清空对象池复用与目标切换留下的通道判定 */
+    private resetDirectPathCache() {
+        this._directPathClear = false;
+        this._directPathCheckTimer = 0;
+        this._directPathNavigationRevision = -1;
     }
 
     /** 从统一调度器移除当前移动单位 */

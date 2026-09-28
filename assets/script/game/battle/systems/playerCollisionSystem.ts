@@ -230,6 +230,74 @@ export class PlayerCollisionSystem extends BaseWindow {
         return true;
     }
 
+    /** 判断带半径的直线路径是否避开所有障碍包围盒 */
+    public isDirectPathClear(startWorldPos: Vec3, endWorldPos: Vec3, radius: number) {
+        if (this._obstacleMap.size === 0) {
+            return true;
+        }
+        /** 直线路径覆盖的最小横坐标 */
+        const minX = Math.min(startWorldPos.x, endWorldPos.x) - radius;
+        /** 直线路径覆盖的最大横坐标 */
+        const maxX = Math.max(startWorldPos.x, endWorldPos.x) + radius;
+        /** 直线路径覆盖的最小纵坐标 */
+        const minY = Math.min(startWorldPos.y, endWorldPos.y) - radius;
+        /** 直线路径覆盖的最大纵坐标 */
+        const maxY = Math.max(startWorldPos.y, endWorldPos.y) + radius;
+        /** 空间哈希筛出的障碍列表 */
+        const obstacleList = this._collectObstacleCandidates(minX, maxX, minY, maxY);
+        /** 路径横向位移 */
+        const deltaX = endWorldPos.x - startWorldPos.x;
+        /** 路径纵向位移 */
+        const deltaY = endWorldPos.y - startWorldPos.y;
+        for (let i = 0; i < obstacleList.length; i++) {
+            /** 当前障碍 */
+            const obstacle = obstacleList[i];
+            /** 障碍横向扩张后的最小坐标 */
+            const obstacleMinX = obstacle.minX - radius;
+            /** 障碍横向扩张后的最大坐标 */
+            const obstacleMaxX = obstacle.maxX + radius;
+            /** 障碍纵向扩张后的最小坐标 */
+            const obstacleMinY = obstacle.minY - radius;
+            /** 障碍纵向扩张后的最大坐标 */
+            const obstacleMaxY = obstacle.maxY + radius;
+            /** 线段进入扩张包围盒的比例 */
+            let enter = 0;
+            /** 线段离开扩张包围盒的比例 */
+            let exit = 1;
+            if (deltaX === 0) {
+                if (startWorldPos.x < obstacleMinX || startWorldPos.x > obstacleMaxX) {
+                    continue;
+                }
+            } else {
+                /** 横向进入比例 */
+                const firstX = (obstacleMinX - startWorldPos.x) / deltaX;
+                /** 横向离开比例 */
+                const secondX = (obstacleMaxX - startWorldPos.x) / deltaX;
+                enter = Math.max(enter, Math.min(firstX, secondX));
+                exit = Math.min(exit, Math.max(firstX, secondX));
+            }
+            if (enter > exit) {
+                continue;
+            }
+            if (deltaY === 0) {
+                if (startWorldPos.y < obstacleMinY || startWorldPos.y > obstacleMaxY) {
+                    continue;
+                }
+            } else {
+                /** 纵向进入比例 */
+                const firstY = (obstacleMinY - startWorldPos.y) / deltaY;
+                /** 纵向离开比例 */
+                const secondY = (obstacleMaxY - startWorldPos.y) / deltaY;
+                enter = Math.max(enter, Math.min(firstY, secondY));
+                exit = Math.min(exit, Math.max(firstY, secondY));
+            }
+            if (enter <= exit) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** 解析玩家世界坐标移动并保留切向速度 */
     public resolveWorldMovement(currentWorldPos: Vec3, desiredWorldPos: Vec3, radius: number, outWorldPos: Vec3): Vec3 {
         this._remainingOffset.set(
