@@ -632,8 +632,56 @@ export class UnitMove extends BaseWindow {
             return;
         }
         this.prepareRvoNeighborData(selfRuntime, selfSize);
+        this.applyCrowdFlankDirection(preferredVelocity, preferredSpeed);
         this.solveRvoVelocity(preferredVelocity, preferredSpeed);
         preferredVelocity.set(this._cachedRvoVelocity);
+    }
+
+    /** 前方拥堵时沿固定侧向绕行，避免后排怪物持续挤向同一位置 */
+    private applyCrowdFlankDirection(preferredVelocity: Vec3, preferredSpeed: number) {
+        if (preferredSpeed <= 0.0001) {
+            return;
+        }
+        /** 朝追击目标的单位方向 */
+        const forwardX = preferredVelocity.x / preferredSpeed;
+        const forwardY = preferredVelocity.y / preferredSpeed;
+        /** 位于追击方向前方的近邻数量 */
+        let blockingNeighborCount = 0;
+        for (let i = 0; i < this._rvoNeighborRuntimeList.length; i++) {
+            const offsetX = this._rvoNeighborOffsetXList[i];
+            const offsetY = this._rvoNeighborOffsetYList[i];
+            const combinedRadius = this._rvoNeighborRadiusList[i];
+            const forwardDistance = offsetX * forwardX + offsetY * forwardY;
+            if (forwardDistance <= 0 || forwardDistance >= combinedRadius * 3) {
+                continue;
+            }
+            const lateralDistance = Math.abs(offsetX * -forwardY + offsetY * forwardX);
+            if (lateralDistance >= combinedRadius * 1.25) {
+                continue;
+            }
+            blockingNeighborCount += 1;
+            if (blockingNeighborCount >= 2) {
+                break;
+            }
+        }
+        if (blockingNeighborCount < 2) {
+            return;
+        }
+        /** 按单位编号固定绕行侧，避免每次 RVO 更新时左右摆动 */
+        const side = this._rvoPassingSide;
+        /** 绕行时保留向目标推进的分量 */
+        const flankVelocityX = (forwardX * 0.8 - forwardY * side * 0.6) * preferredSpeed;
+        const flankVelocityY = (forwardY * 0.8 + forwardX * side * 0.6) * preferredSpeed;
+        /** 绕行方向下一次 RVO 更新前预计到达的位置 */
+        this._nextWorldPosition.set(
+            this._worldPosition.x + flankVelocityX * this._rvoUpdateInterval,
+            this._worldPosition.y + flankVelocityY * this._rvoUpdateInterval,
+            this._worldPosition.z,
+        );
+        if (!app.combatData.playerCollisionSystem.isWorldPositionWalkable(this._nextWorldPosition, this.unitStats.size)) {
+            return;
+        }
+        preferredVelocity.set(flankVelocityX, flankVelocityY, 0);
     }
 
     /** 从单位运行时直接读取位置，跳过按节点查询注册表 */
