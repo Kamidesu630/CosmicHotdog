@@ -43,6 +43,10 @@ export class UnitMove extends BaseWindow {
     private readonly _rvoMaxNeighborCount: number = 12;
     /** RVO 圆形代理间距倍率 */
     private readonly _rvoRadiusScale: number = 1.25;
+    /** 最长拦截预判时间 */
+    private readonly _maxInterceptSeconds: number = 2;
+    /** 最远拦截预判距离 */
+    private readonly _maxInterceptDistance: number = 240;
     /** RVO 方向采样数量 */
     private readonly _rvoDirectionSampleCount: number = 16;
     /** 是否正在移动 */
@@ -83,6 +87,8 @@ export class UnitMove extends BaseWindow {
     private _attackRange: number = 0;
     /** 当前移动目标世界坐标 */
     private readonly _targetWorldPosition: Vec3 = new Vec3();
+    /** 玩家移动时的拦截目标世界坐标 */
+    private readonly _interceptWorldPosition: Vec3 = new Vec3();
     /** 到达最终目标后的回调 */
     private _onArriveCallback: () => void = null;
     /** 关联的单位数值脚本 */
@@ -203,16 +209,30 @@ export class UnitMove extends BaseWindow {
         const flowField = app.combatData.localFlowFieldManager;
         const useLocalFlow = this._localFlowNavigationEnabled
             && this._playerFlowTargetActive;
+        /** 当前是否允许检查通往拦截点的直追通道 */
+        const canCheckDirectPath = useLocalFlow
+            && flowField.state === FlowFieldState.READY
+            && flowField.shouldEnter(this._worldPosition)
+            && this._navigationMode !== MonsterNavigationMode.RECOVER
+            && this._navigationMode !== MonsterNavigationMode.RECOVER_FAILED;
+        /** 本次直追通道使用的目标点 */
+        const directTarget = canCheckDirectPath && targetDistance > this._attackRange + 10
+            && this.buildInterceptWorldPosition(offsetX, offsetY, targetDistance)
+            ? this._interceptWorldPosition
+            : this._targetWorldPosition;
         if (!useLocalFlow) {
             this.changeNavigationMode(MonsterNavigationMode.DIRECT);
             this._flowDirection.set(offsetX / targetDistance, offsetY / targetDistance, 0);
-        } else if (flowField.state === FlowFieldState.READY
-            && flowField.shouldEnter(this._worldPosition)
-            && this._navigationMode !== MonsterNavigationMode.RECOVER
-            && this._navigationMode !== MonsterNavigationMode.RECOVER_FAILED
-            && this.isDirectPathAvailable(deltaTime, this.unitStats.speed)) {
+        } else if (canCheckDirectPath
+            && this.isDirectPathAvailable(deltaTime, this.unitStats.speed, directTarget)) {
             this.changeNavigationMode(MonsterNavigationMode.DIRECT);
-            this._flowDirection.set(offsetX / targetDistance, offsetY / targetDistance, 0);
+            /** 到拦截点的横向距离 */
+            const directOffsetX = directTarget.x - this._worldPosition.x;
+            /** 到拦截点的纵向距离 */
+            const directOffsetY = directTarget.y - this._worldPosition.y;
+            /** 到拦截点的距离 */
+            const directDistance = Math.sqrt(directOffsetX * directOffsetX + directOffsetY * directOffsetY);
+            this._flowDirection.set(directOffsetX / directDistance, directOffsetY / directDistance, 0);
         } else if (!this.resolveFlowDirection()) {
             return;
         }
@@ -312,6 +332,58 @@ export class UnitMove extends BaseWindow {
         return false;
     }
 
+    /** 根据玩家实际速度求抵达攻击范围的拦截点 */
+    private buildInterceptWorldPosition(offsetX: number, offsetY: number, targetDistance: number) {
+        /** 玩家实际世界速度 */
+        const heroVelocity = app.combatData.heroWorldVelocity;
+        /** 玩家速度平方 */
+        const heroSpeedSq = heroVelocity.x * heroVelocity.x + heroVelocity.y * heroVelocity.y;
+        if (heroSpeedSq <= 0.0001) {
+            return false;
+        }
+        /** 怪物移动速度 */
+        const moveSpeed = this.unitStats.speed;
+        /** 到达攻击范围的相遇方程二次项 */
+        const a = heroSpeedSq - moveSpeed * moveSpeed;
+        /** 到达攻击范围的相遇方程一次项 */
+        const b = 2 * (offsetX * heroVelocity.x + offsetY * heroVelocity.y - moveSpeed * this._attackRange);
+        /** 到达攻击范围的相遇方程常数项 */
+        const c = targetDistance * targetDistance - this._attackRange * this._attackRange;
+        /** 预计相遇时间；无正解时采用受限前瞻 */
+        let interceptSeconds = this._maxInterceptSeconds;
+        if (Math.abs(a) <= 0.0001) {
+            if (b < 0) {
+                interceptSeconds = -c / b;
+            }
+        } else {
+            const discriminant = b * b - 4 * a * c;
+            if (discriminant >= 0) {
+                const root = Math.sqrt(discriminant);
+                const firstTime = (-b - root) / (2 * a);
+                const secondTime = (-b + root) / (2 * a);
+                if (firstTime > 0 && secondTime > 0) {
+                    interceptSeconds = Math.min(firstTime, secondTime);
+                } else if (firstTime > 0) {
+                    interceptSeconds = firstTime;
+                } else if (secondTime > 0) {
+                    interceptSeconds = secondTime;
+                }
+            }
+        }
+        /** 预测时间和距离均有限制，避免朝地图远处追逐 */
+        interceptSeconds = Math.min(
+            interceptSeconds,
+            this._maxInterceptSeconds,
+            this._maxInterceptDistance / Math.sqrt(heroSpeedSq),
+        );
+        this._interceptWorldPosition.set(
+            this._targetWorldPosition.x + heroVelocity.x * interceptSeconds,
+            this._targetWorldPosition.y + heroVelocity.y * interceptSeconds,
+            this._targetWorldPosition.z,
+        );
+        return true;
+    }
+
     /** 设置无地形查询的直接追击方向 */
     private setDirectDirection() {
         const offsetX = this._targetWorldPosition.x - this._worldPosition.x;
@@ -325,7 +397,7 @@ export class UnitMove extends BaseWindow {
     }
 
     /** 错峰检查并复用安全的直追通道 */
-    private isDirectPathAvailable(deltaTime: number, moveSpeed: number) {
+    private isDirectPathAvailable(deltaTime: number, moveSpeed: number, directTarget: Vec3) {
         /** 当前障碍系统 */
         const collisionSystem = app.combatData.playerCollisionSystem;
         /** 当前障碍版本 */
@@ -345,9 +417,9 @@ export class UnitMove extends BaseWindow {
         /** 怪物离上次查询位置的纵向位移 */
         const startOffsetY = this._worldPosition.y - this._directPathStartAnchor.y;
         /** 目标离上次查询位置的横向位移 */
-        const targetOffsetX = this._targetWorldPosition.x - this._directPathTargetAnchor.x;
+        const targetOffsetX = directTarget.x - this._directPathTargetAnchor.x;
         /** 目标离上次查询位置的纵向位移 */
-        const targetOffsetY = this._targetWorldPosition.y - this._directPathTargetAnchor.y;
+        const targetOffsetY = directTarget.y - this._directPathTargetAnchor.y;
         /** 直追通道缓存是否仍覆盖当前两端位置 */
         const anchorsInsideRange = startOffsetX * startOffsetX + startOffsetY * startOffsetY
             <= this._directPathAnchorRangeSq
@@ -364,11 +436,11 @@ export class UnitMove extends BaseWindow {
         const corridorRadius = this.unitStats.size + this._directPathAnchorRange * 2;
         this._directPathClear = collisionSystem.isDirectPathClear(
             this._worldPosition,
-            this._targetWorldPosition,
+            directTarget,
             corridorRadius,
         );
         this._directPathStartAnchor.set(this._worldPosition);
-        this._directPathTargetAnchor.set(this._targetWorldPosition);
+        this._directPathTargetAnchor.set(directTarget);
         this._directPathCheckTimer = this._directPathCheckInterval;
         return this._directPathClear;
     }

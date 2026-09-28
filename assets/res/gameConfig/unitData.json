@@ -6,7 +6,7 @@
     "bundle": "enemy",
     "prefab": "enemy_1/prefab/enemy",
     "unitType": "enemy",
-    "speed": 150,
+    "speed": 180,
     "attack": 10,
     "attackRange": 50,
     "armor": 0,

@@ -81,6 +81,8 @@ export class HeroMove extends BaseWindow {
     public addListener(){
         app.notification.on(AppEventType.GAME_PAUSE, this.onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this.onGameStart, this);
+        this.node.getWorldPosition(this._heroWorldPosition);
+        app.combatData.heroWorldVelocity.set(0, 0, 0);
     }
 
     update(deltaTime: number) {
@@ -91,6 +93,7 @@ export class HeroMove extends BaseWindow {
     private onGamePause(){
         this._isPaused = true;
         this._pickupCheckElapsedSeconds = 0;
+        app.combatData.heroWorldVelocity.set(0, 0, 0);
     }
     private onGameStart(){
         this._isPaused = false;
@@ -100,6 +103,7 @@ export class HeroMove extends BaseWindow {
      * @param deltaTime 帧间隔时间
      */
     public execute(deltaTime: number) {
+        app.combatData.heroWorldVelocity.set(0, 0, 0);
         if (this._isPaused) {
             this._isMoving = false;
             return;
@@ -251,8 +255,20 @@ export class HeroMove extends BaseWindow {
 
     /** 应用玩家位置并同步到单位注册表缓存 */
     private _applyHeroPosition(localPos: Vec3, pickupCheckDeltaTime?: number) {
+        /** 本次位移前的玩家世界坐标 */
+        const previousX = this._heroWorldPosition.x;
+        const previousY = this._heroWorldPosition.y;
+        app.combatData.heroWorldVelocity.set(0, 0, 0);
         this.node.setPosition(localPos);
         this.node.getWorldPosition(this._heroWorldPosition);
+        if (pickupCheckDeltaTime !== undefined && pickupCheckDeltaTime > 0) {
+            /** 根据碰撞修正后的实际位移更新玩家世界速度 */
+            app.combatData.heroWorldVelocity.set(
+                (this._heroWorldPosition.x - previousX) / pickupCheckDeltaTime,
+                (this._heroWorldPosition.y - previousY) / pickupCheckDeltaTime,
+                0,
+            );
+        }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, this._heroWorldPosition);
         this.tryPickupNearbyAfterPositionUpdated(pickupCheckDeltaTime);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);

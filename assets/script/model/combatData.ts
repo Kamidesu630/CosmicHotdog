@@ -226,6 +226,9 @@ export class CombatData{
     /** 玩家最后一次有效移动方向 */
     private _heroLastMoveDirection: Vec3 = new Vec3(1, 0, 0);
 
+    /** 玩家根据实际位移计算的世界速度 */
+    private _heroWorldVelocity: Vec3 = new Vec3();
+
     /**设置方向盘数据*/
     set joystickData(val:{joystickDir:Vec3,joystickAngle:number,joystickRawDir:Vec3}){
         this._joystickData = val;
@@ -242,6 +245,11 @@ export class CombatData{
     /** 获取玩家最后一次有效移动方向 */
     get heroLastMoveDirection() {
         return this._heroLastMoveDirection;
+    }
+
+    /** 获取玩家实际世界速度，供追击中的怪物共享 */
+    get heroWorldVelocity() {
+        return this._heroWorldVelocity;
     }
 
     /** 技能瞄准方向 */
@@ -724,6 +732,7 @@ export class CombatData{
         this._isTargetRangeActive = false;
         this._heroDeathWorldPosition.set(0, 0, 0);
         this._heroLastMoveDirection.set(1, 0, 0);
+        this._heroWorldVelocity.set(0, 0, 0);
         this._skillAimDirection.set(0, 0, 0);
         app.commonModel.battleElapsedSecond = 0;
         app.commonModel.gameStatus = false;
