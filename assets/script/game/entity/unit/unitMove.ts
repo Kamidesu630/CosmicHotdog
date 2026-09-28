@@ -1,10 +1,9 @@
 import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { FlowFieldState, FlowQueryStatus, MONSTER_DIRECT_CHASE_PERFORMANCE_TEST, MonsterNavigationMode } from '../../battle/systems/localFlowField/localFlowFieldTypes';
+import { FlowFieldState, FlowQueryStatus, MonsterNavigationMode } from '../../battle/systems/localFlowField/localFlowFieldTypes';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import type { UnitMovementSystem } from '../../battle/systems/unitMovementSystem';
-import { MONSTER_PERFORMANCE_PROFILE_ENABLED, MonsterPerformanceProfile } from '../../battle/systems/monsterPerformanceProfile';
 import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
@@ -186,8 +185,7 @@ export class UnitMove extends BaseWindow {
         }
 
         const flowField = app.combatData.localFlowFieldManager;
-        const useLocalFlow = !MONSTER_DIRECT_CHASE_PERFORMANCE_TEST
-            && this._localFlowNavigationEnabled
+        const useLocalFlow = this._localFlowNavigationEnabled
             && this._playerFlowTargetActive;
         if (!useLocalFlow) {
             this.changeNavigationMode(MonsterNavigationMode.DIRECT);
@@ -198,20 +196,14 @@ export class UnitMove extends BaseWindow {
 
         const moveSpeed = this.unitStats.speed;
         this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
-        if (!MONSTER_DIRECT_CHASE_PERFORMANCE_TEST
-            && this._localFlowNavigationEnabled
+        if (this._localFlowNavigationEnabled
             && this._playerFlowTargetActive) {
             this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
                 this._worldPosition,
                 this._isInsideRvoCameraRange,
             );
             if (this._isInsideRvoCameraRange) {
-                /** 本次 RVO 开始时间，仅开启采样时读取 */
-                const rvoStartTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
                 this.computeRvoVelocity(deltaTime, this._moveDirection);
-                if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-                    MonsterPerformanceProfile.recordRvo(performance.now() - rvoStartTime);
-                }
             }
         }
 
@@ -395,19 +387,12 @@ export class UnitMove extends BaseWindow {
 
     /** 标记该单位是否使用普通怪局部流场 */
     public setLocalFlowNavigationEnabled(enabled: boolean) {
-        if (MONSTER_DIRECT_CHASE_PERFORMANCE_TEST) {
-            this._localFlowNavigationEnabled = false;
-            this._navigationMode = MonsterNavigationMode.DIRECT;
-            return;
-        }
         if (this._localFlowNavigationEnabled === enabled) {
             return;
         }
         if (enabled) {
             this._navigationMode = MonsterNavigationMode.DIRECT;
-            app.combatData.localFlowFieldManager.registerMonsterMode(MonsterNavigationMode.DIRECT);
         } else {
-            app.combatData.localFlowFieldManager.unregisterMonsterMode(this._navigationMode);
             this._navigationMode = MonsterNavigationMode.DIRECT;
         }
         this._localFlowNavigationEnabled = enabled;
@@ -503,13 +488,10 @@ export class UnitMove extends BaseWindow {
         super.onDestroy();
     }
 
-    /** 切换导航模式并同步实时统计 */
+    /** 切换导航模式 */
     private changeNavigationMode(nextMode: MonsterNavigationMode) {
         if (this._navigationMode === nextMode) {
             return;
-        }
-        if (this._localFlowNavigationEnabled) {
-            app.combatData.localFlowFieldManager.changeMonsterMode(this._navigationMode, nextMode);
         }
         this._navigationMode = nextMode;
     }
@@ -538,17 +520,12 @@ export class UnitMove extends BaseWindow {
             preferredSpeed * this._rvoTimeHorizon + selfSize * 2,
         );
         const queryRadiusSq = queryRadius * queryRadius;
-        /** RVO 邻居查询开始时间，仅采样时读取 */
-        const queryStartTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         const sameTypeUnits = app.combatData.unitRegistrySystem.getRvoNeighborsNearWorldPosition(
             this._worldPosition,
             queryRadius,
             selfRuntime.unitType,
             this._rvoQueryRuntimeList,
         );
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordRvoCandidates(sameTypeUnits.length);
-        }
         this._rvoNeighborRuntimeList.length = 0;
         this._rvoNeighborDistanceSqList.length = 0;
         for (let i = 0; i < sameTypeUnits.length; i++) {
@@ -565,25 +542,12 @@ export class UnitMove extends BaseWindow {
             }
             this.insertNearestRvoNeighbor(runtime, distanceSq);
         }
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordRvoQuery(performance.now() - queryStartTime);
-        }
         if (this._rvoNeighborRuntimeList.length === 0) {
             this._cachedRvoVelocity.set(preferredVelocity);
             return;
         }
-        /** RVO 邻居数据准备开始时间，仅采样时读取 */
-        const prepareStartTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         this.prepareRvoNeighborData(selfRuntime, selfSize);
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordRvoPrepare(performance.now() - prepareStartTime);
-        }
-        /** RVO 速度求解开始时间，仅采样时读取 */
-        const solveStartTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         this.solveRvoVelocity(preferredVelocity, preferredSpeed);
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordRvoSolve(performance.now() - solveStartTime);
-        }
         preferredVelocity.set(this._cachedRvoVelocity);
     }
 
@@ -726,10 +690,6 @@ export class UnitMove extends BaseWindow {
         if (!hasEscapeDirection && !this.hasRvoCollisionRisk(bestMicroVelocityX, bestMicroVelocityY)) {
             this._cachedRvoVelocity.set(bestMicroVelocityX, bestMicroVelocityY, 0);
             return;
-        }
-
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordRvoFullSolve();
         }
 
         for (let speedLevel = 0; speedLevel < 3; speedLevel++) {

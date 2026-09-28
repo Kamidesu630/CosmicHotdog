@@ -26,19 +26,15 @@ import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import { BattleOcclusionFadeSystem } from './battleOcclusionFadeSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
-import { CHUNK_SIZE, sampleChunkTypeWeight } from './mapGeneration/worldGenerationRules';
+import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
 import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
-import { MONSTER_DIRECT_CHASE_PERFORMANCE_TEST } from './localFlowField/localFlowFieldTypes';
 import { PoolCapacityPolicy } from '../../../framework/manager/poolItemConfig';
 
 const { ccclass } = _decorator;
 
 /** 地图预制体在地图资源包内的固定路径 */
 const MAP_PREFAB_PATH = 'prefab/map';
-
-/** 性能测试期间暂停程序化地形注册到玩家碰撞系统 */
-const PROCEDURAL_TERRAIN_PLAYER_COLLISION_REGISTRATION_PAUSED = false;
 
 @ccclass('MapInitSystems')
 export class MapInitSystems extends BaseWindow {
@@ -641,8 +637,6 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(LocalFlowFieldManager);
         app.combatData.localFlowFieldManager = script;
         script.initialize(app.combatData.playerCollisionSystem, app.combatData.heroData.node, true);
-        /** 性能测试期间保留系统实例，但暂停后续逐帧寻路计算 */
-        script.enabled = !MONSTER_DIRECT_CHASE_PERFORMANCE_TEST;
     }
 
     /** 初始化玩家几何碰撞系统 */
@@ -825,15 +819,9 @@ export class MapInitSystems extends BaseWindow {
             recyclePooledNode: (poolKey: string, node: Node) => app.objectPoolManager.recycle(poolKey, node),
             obstacleRegistry: {
                 register: (sourceId: string, worldPoints: Vec2[]) => {
-                    if (PROCEDURAL_TERRAIN_PLAYER_COLLISION_REGISTRATION_PAUSED) {
-                        return;
-                    }
                     app.combatData.playerCollisionSystem.registerObstacle(sourceId, worldPoints);
                 },
                 unregister: (sourceId: string) => {
-                    if (PROCEDURAL_TERRAIN_PLAYER_COLLISION_REGISTRATION_PAUSED) {
-                        return;
-                    }
                     app.combatData.playerCollisionSystem.unregisterObstacle(sourceId);
                 },
             },
@@ -883,14 +871,6 @@ export class MapInitSystems extends BaseWindow {
         const streamingSystem = this.node.addComponent(ChunkStreamingSystem);
         streamingSystem.initialize(this._streamingWorld, app.combatData.heroData.node, app.combatData.battleFrameScheduler);
         this._chunkStreamingSystem = streamingSystem;
-    }
-
-    /** 输出指定样本量的地块类型权重统计 */
-    public testChunkTypeWeight(sampleCount: number) {
-        /** 当前权重统计结果 */
-        const result = sampleChunkTypeWeight(this._worldSeed, sampleCount);
-        console.log(`[MapInitSystems] ChunkType统计 sample=${sampleCount}`, result);
-        return result;
     }
 
 }

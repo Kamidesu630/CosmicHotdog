@@ -10,9 +10,6 @@ import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
 const { ccclass } = _decorator;
 
-/** 性能测试期间暂停自动怪物生成 */
-const ENEMY_AUTO_SPAWN_PERFORMANCE_TEST_PAUSED = false;
-
 /** GM 默认 Boss 配置编号 */
 const GM_DEFAULT_BOSS_ID = 301;
 
@@ -55,8 +52,6 @@ interface ActiveWaveState {
     spawnStartTime: number;
     /** 当前波次各怪物生成状态 */
     enemyStateList: ActiveSpawnEnemyState[];
-    /** 是否已打印开始日志 */
-    hasLoggedStart: boolean;
     /** 集群冲锋波锁定的出生区域中心 */
     clusterSpawnCenter: Vec3 | null;
 }
@@ -143,9 +138,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 单帧单只怪物找点最大尝试次数 */
     private readonly _spawnPositionTryCountPerFrame: number = 8;
-
-    /** 调试模式 */
-    private debugMode: boolean = true;
 
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
@@ -365,9 +357,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 执行一次怪物生成分帧任务 */
     public processFrameTask(deltaTime: number) {
-        if (ENEMY_AUTO_SPAWN_PERFORMANCE_TEST_PAUSED) {
-            return;
-        }
         if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
@@ -394,7 +383,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this.processActiveWaveList();
     }
 
-    /** 每秒打印一次场上怪物数量 */
+    /** 每秒刷新一次场上怪物数量显示 */
     private updateEnemyCountLog(dt: number) {
         this._enemyCountLogElapsed += dt;
         if (this._enemyCountLogElapsed < 1) {
@@ -458,7 +447,6 @@ export class EnemySpawnSystems extends BaseWindow {
             waveRuntime: waveRuntime,
             spawnStartTime: spawnStartTime,
             enemyStateList: enemyStateList,
-            hasLoggedStart: false,
             clusterSpawnCenter: clusterSpawnCenter,
         };
     }
@@ -469,15 +457,9 @@ export class EnemySpawnSystems extends BaseWindow {
         try {
             for (let i = this.activeWaveStateList.length - 1; i >= 0; i--) {
                 const activeWaveState = this.activeWaveStateList[i];
-                if (!activeWaveState.hasLoggedStart) {
-                    activeWaveState.hasLoggedStart = true;
-                    // this.debugLog(activeWaveState.waveRuntime.wave, '开始刷新');
-                }
-
                 const hasSpawned = await this.processSingleWave(activeWaveState);
                 const isWaveFinished = this.isWaveFinished(activeWaveState);
                 if (isWaveFinished) {
-                    // this.debugLog(activeWaveState.waveRuntime.wave, '生成完毕');
                     this.activeWaveStateList.splice(i, 1);
                 }
                 if (hasSpawned) {
@@ -831,15 +813,6 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
-    /** 调试日志 */
-    private debugLog(wave: number, phase: string) {
-        if (!this.debugMode) {
-            return;
-        }
-
-        console.log(`[EnemySpawnSystems] ${phase} wave=${wave}, enemyCount=${this.getCurrentEnemyCount()}`);
-    }
-
     /** 判断清前怪波次是否已满足触发条件 */
     private hasClearedPreviousEnemyForWave() {
         if (this.nextClearPrevWaveIndex < 0) {
@@ -873,7 +846,6 @@ export class EnemySpawnSystems extends BaseWindow {
         app.combatData.isBossWaveReached = true;
         app.combatData.currentBattleWave = waveRuntime.wave;
         await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
-        // this.debugLog(waveRuntime.wave, 'Boss 已出现，暂停后续波次');
     }
 
     /** 更新 Boss 波次阻塞状态 */

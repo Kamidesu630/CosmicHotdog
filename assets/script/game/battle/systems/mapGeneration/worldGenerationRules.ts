@@ -108,25 +108,3 @@ function getEdgeConnection(worldSeed: number, orientation: number, edgeX: number
         width: random.range(CONNECTION_MIN_WIDTH, CONNECTION_MAX_WIDTH),
     };
 }
-
-/** 统计大量坐标的地块类型权重结果 */
-export function sampleChunkTypeWeight(worldSeed: number, sampleCount: number) {
-    /** 各类型统计数量 */
-    const result = { open: 0, forest: 0, ruins: 0 };
-    for (let index = 1; index <= sampleCount; index++) {
-        /** 当前测试横坐标 */
-        const chunkX = index;
-        /** 当前测试纵坐标 */
-        const chunkY = -index;
-        /** 当前测试类型 */
-        const type = getChunkType(getChunkSeed(worldSeed, chunkX, chunkY), chunkX, chunkY);
-        if (type === ChunkType.Open) {
-            result.open++;
-        } else if (type === ChunkType.Forest) {
-            result.forest++;
-        } else {
-            result.ruins++;
-        }
-    }
-    return result;
-}

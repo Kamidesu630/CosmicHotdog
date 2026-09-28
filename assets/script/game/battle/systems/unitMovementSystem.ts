@@ -1,7 +1,6 @@
 import { _decorator, Component } from 'cc';
 import app from '../../../app';
 import type { UnitMove } from '../../entity/unit/unitMove';
-import { MONSTER_PERFORMANCE_PROFILE_ENABLED, MonsterPerformanceProfile } from './monsterPerformanceProfile';
 
 const { ccclass } = _decorator;
 
@@ -39,10 +38,6 @@ export class UnitMovementSystem extends Component {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        /** 本帧移动调度开始时间，仅开启采样时读取 */
-        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
-        /** 本帧实际推进的活跃移动单位数量 */
-        const movingCount = this._activeMoves.size;
         this._isProcessing = true;
         try {
             /** 本帧开始时已登记的活跃移动单位 */
@@ -56,10 +51,6 @@ export class UnitMovementSystem extends Component {
                 this._activeMoves.add(move);
             }
             this._pendingMoves.clear();
-        }
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordMovement(performance.now() - startTime, movingCount);
-            MonsterPerformanceProfile.advanceFrame(deltaTime, movingCount);
         }
     }
 

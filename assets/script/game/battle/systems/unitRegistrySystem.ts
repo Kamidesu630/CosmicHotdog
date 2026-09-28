@@ -2,7 +2,6 @@ import { _decorator, BoxCollider2D, CircleCollider2D, Collider2D, Component, Nod
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
-import { MONSTER_PERFORMANCE_PROFILE_ENABLED, MonsterPerformanceProfile } from './monsterPerformanceProfile';
 
 const { ccclass } = _decorator;
 
@@ -317,12 +316,7 @@ export class UnitRegistrySystem extends BaseWindow {
 
     /** 已绑定运行时的移动单位直接同步世界坐标，省去每帧按节点查表 */
     public updateUnitWorldPositionByRuntime(runtime: BattleUnitRuntime, worldPosition: Vec3) {
-        /** 空间索引维护开始时间，仅采样时读取 */
-        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         this._updateRuntimeWorldPosition(runtime, worldPosition);
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordRegistry(performance.now() - startTime);
-        }
     }
 
     /**
@@ -533,8 +527,6 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param maxDistance 最大搜索距离
      */
     public findNearestEnemyNode(node: Node, maxDistance: number) {
-        /** 本次索敌开始时间，仅开启采样时读取 */
-        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         const selfRuntime = this.getUnitByNode(node);
         if (selfRuntime === null) {
             throw new Error('[UnitRegistrySystem] 查询最近敌人失败：节点未注册到单位系统');
@@ -590,9 +582,6 @@ export class UnitRegistrySystem extends BaseWindow {
             nearestNode = targetRuntime.node;
         }
 
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordTarget(performance.now() - startTime);
-        }
         return nearestNode;
     }
 
@@ -603,8 +592,6 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param maxDistance 最大搜索距离
      */
     public findNearestEnemyNodeByPosition(centerWorldPosition: Vec3, selfCampId: number, maxDistance: number) {
-        /** 本次按坐标索敌开始时间，仅开启采样时读取 */
-        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         const targetPosition = this._nearestTargetWorldPosition;
         let nearestNode: Node = null;
         /** 当前最佳目标距离平方 */
@@ -644,9 +631,6 @@ export class UnitRegistrySystem extends BaseWindow {
             nearestNode = targetRuntime.node;
         }
 
-        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
-            MonsterPerformanceProfile.recordTarget(performance.now() - startTime);
-        }
         return nearestNode;
     }
 

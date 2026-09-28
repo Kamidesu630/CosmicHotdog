@@ -1,5 +1,5 @@
 import { _decorator, Component, Node, Vec3 } from 'cc';
-import { FlowFieldState, FlowPatchState, FlowQueryStatus, ILocalFlowField, MonsterNavigationMode, NavigationChangeVisitor } from './localFlowFieldTypes';
+import { FlowFieldState, FlowPatchState, FlowQueryStatus, ILocalFlowField, NavigationChangeVisitor } from './localFlowFieldTypes';
 
 const { ccclass } = _decorator;
 
@@ -20,7 +20,6 @@ const NORMAL_COST = 1;
 const UNREACHABLE = 0xffff;
 const ORTHOGONAL_COST = 10;
 const DIAGONAL_COST = 14;
-const PROFILE_SAMPLE_COUNT = 256;
 const PATCH_RADIUS_CELLS = 6;
 const PATCH_MAX_TARGET_DISTANCE_CELLS = 4;
 
@@ -48,60 +47,6 @@ const WORLD_DIRECTION_X = new Float32Array([
 const WORLD_DIRECTION_Y = new Float32Array([
     0, 1, 0.70710678, 0, -0.70710678, -1, -0.70710678, 0, 0.70710678,
 ]);
-
-/** 局部流场低开销性能统计 */
-export interface LocalFlowFieldProfile {
-    /** 流场重建次数 */
-    flowRebuildCount: number;
-    /** Cost 全量刷新次数 */
-    costRebuildCount: number;
-    /** 最近一次总重建耗时 */
-    lastRebuildMs: number;
-    /** 历史最大总重建耗时 */
-    maxRebuildMs: number;
-    /** 最近一组样本的 P95 重建耗时 */
-    p95RebuildMs: number;
-    /** 最近一组样本的 P99 重建耗时 */
-    p99RebuildMs: number;
-    /** 最近一次 Cost 构建耗时 */
-    lastCostBuildMs: number;
-    /** 最近一次 Integration 构建耗时 */
-    lastIntegrationBuildMs: number;
-    /** 最近一次 Direction 构建耗时 */
-    lastDirectionBuildMs: number;
-    /** Recovery 尝试次数 */
-    recoveryAttemptCount: number;
-    /** Recovery 成功次数 */
-    recoverySuccessCount: number;
-    /** Recovery 失败次数 */
-    recoveryFailedCount: number;
-    /** 当前直接追击怪物数量 */
-    directMonsterCount: number;
-    /** 当前流场导航怪物数量 */
-    activeFlowMonsterCount: number;
-    /** 当前脱困中怪物数量 */
-    recoverMonsterCount: number;
-    /** 当前脱困失败怪物数量 */
-    recoverFailedMonsterCount: number;
-    /** 查询到非法格的累计次数 */
-    invalidCellCount: number;
-    /** 局部方向修补构建次数 */
-    patchBuildCount: number;
-    /** 局部方向修补成功次数 */
-    patchSuccessCount: number;
-    /** 局部方向修补回退全量重建次数 */
-    patchFallbackCount: number;
-    /** 最近一次局部方向修补耗时 */
-    lastPatchBuildMs: number;
-    /** 历史最大局部方向修补耗时 */
-    maxPatchBuildMs: number;
-    /** 最近一次局部方向修补覆盖格数 */
-    lastPatchCellCount: number;
-    /** 局部方向修补平均覆盖格数 */
-    averagePatchCellCount: number;
-    /** 最近一次 Base Target 与 Current Target 的格距 */
-    baseTargetDistanceCells: number;
-}
 
 /** 玩家中心 64×64 局部流场，所有普通怪共享同一份导航数据 */
 @ccclass('LocalFlowFieldManager')
@@ -140,10 +85,6 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     private readonly _recoveryQueue: Uint16Array = new Uint16Array(CELL_COUNT);
     /** Recovery 访问代次 */
     private readonly _recoveryVisited: Uint16Array = new Uint16Array(CELL_COUNT);
-    /** 重建耗时环形样本 */
-    private readonly _profileSamples: Float32Array = new Float32Array(PROFILE_SAMPLE_COUNT);
-    /** 百分位计算工作区 */
-    private readonly _profileWorkingSamples: Float32Array = new Float32Array(PROFILE_SAMPLE_COUNT);
     /** 玩家世界坐标缓存 */
     private readonly _heroWorldPosition: Vec3 = new Vec3();
     /** Cost 查询世界坐标缓存 */
@@ -196,41 +137,10 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     private _heapCount: number = 0;
     /** Recovery 当前访问代次 */
     private _recoveryGeneration: number = 0;
-    /** 性能样本写入位置 */
-    private _profileSampleIndex: number = 0;
     /** 是否需要刷新目标 */
     private _targetDirty: boolean = true;
     /** 是否需要刷新 Cost */
     private _costDirty: boolean = true;
-    /** 性能统计 */
-    private readonly _profile: LocalFlowFieldProfile = {
-        flowRebuildCount: 0,
-        costRebuildCount: 0,
-        lastRebuildMs: 0,
-        maxRebuildMs: 0,
-        p95RebuildMs: 0,
-        p99RebuildMs: 0,
-        lastCostBuildMs: 0,
-        lastIntegrationBuildMs: 0,
-        lastDirectionBuildMs: 0,
-        recoveryAttemptCount: 0,
-        recoverySuccessCount: 0,
-        recoveryFailedCount: 0,
-        directMonsterCount: 0,
-        activeFlowMonsterCount: 0,
-        recoverMonsterCount: 0,
-        recoverFailedMonsterCount: 0,
-        invalidCellCount: 0,
-        patchBuildCount: 0,
-        patchSuccessCount: 0,
-        patchFallbackCount: 0,
-        lastPatchBuildMs: 0,
-        maxPatchBuildMs: 0,
-        lastPatchCellCount: 0,
-        averagePatchCellCount: 0,
-        baseTargetDistanceCells: 0,
-    };
-
     /** 动态导航变化访问器，避免消费变化范围时创建临时闭包 */
     private readonly _navigationChangeVisitor: NavigationChangeVisitor = (
         full: boolean,
@@ -245,11 +155,6 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
     /** 当前流场状态 */
     public get state() {
         return this._state;
-    }
-
-    /** 当前性能统计 */
-    public get profile() {
-        return this._profile;
     }
 
     /** 当前局部方向修补状态 */
@@ -381,11 +286,9 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         }
         const index = this.localCellToIndex(localX, localY);
         if (this._costField[index] === BLOCKED) {
-            this._profile.invalidCellCount += 1;
             return FlowQueryStatus.BLOCKED;
         }
         if (this._integrationField[index] === UNREACHABLE) {
-            this._profile.invalidCellCount += 1;
             return FlowQueryStatus.UNREACHABLE;
         }
         if (localX === this._currentTargetLocalX && localY === this._currentTargetLocalY) {
@@ -401,32 +304,11 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         return FlowQueryStatus.VALID_DIRECTION;
     }
 
-    /** 注册一个普通怪导航状态 */
-    public registerMonsterMode(mode: MonsterNavigationMode) {
-        this.changeModeCount(mode, 1);
-    }
-
-    /** 注销一个普通怪导航状态 */
-    public unregisterMonsterMode(mode: MonsterNavigationMode) {
-        this.changeModeCount(mode, -1);
-    }
-
-    /** 记录普通怪导航状态切换 */
-    public changeMonsterMode(previousMode: MonsterNavigationMode, nextMode: MonsterNavigationMode) {
-        if (previousMode === nextMode) {
-            return;
-        }
-        this.changeModeCount(previousMode, -1);
-        this.changeModeCount(nextMode, 1);
-    }
-
     /** 在有限窗口范围内查找最近的可走且可达格 */
     public findNearestValidPosition(worldPosition: Vec3, outPosition: Vec3) {
-        this._profile.recoveryAttemptCount += 1;
         const startLocalX = Math.floor(worldPosition.x / CELL_SIZE) - this._originWorldCellX;
         const startLocalY = Math.floor(worldPosition.y / CELL_SIZE) - this._originWorldCellY;
         if (!this.isInsideLocal(startLocalX, startLocalY)) {
-            this._profile.recoveryFailedCount += 1;
             return false;
         }
 
@@ -455,7 +337,6 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
                     (this._originWorldCellY + localY + 0.5) * CELL_SIZE,
                     worldPosition.z,
                 );
-                this._profile.recoverySuccessCount += 1;
                 return true;
             }
             for (let direction = 1; direction <= 8; direction++) {
@@ -472,7 +353,6 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
                 this._recoveryQueue[tail++] = nextIndex;
             }
         }
-        this._profile.recoveryFailedCount += 1;
         return false;
     }
 
@@ -483,10 +363,7 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         }
         const costWasDirty = this._costDirty;
         if (this._costDirty) {
-            const costStart = performance.now();
             this.rebuildCostField();
-            this._profile.lastCostBuildMs = performance.now() - costStart;
-            this._profile.costRebuildCount += 1;
         }
         if (!this.resolveTargetCell()) {
             this._state = FlowFieldState.INVALID_TARGET;
@@ -501,41 +378,25 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
             && this._currentTargetLocalX === this._baseTargetLocalX
             && this._currentTargetLocalY === this._baseTargetLocalY) {
             this.clearPatch();
-            this._profile.baseTargetDistanceCells = 0;
             return;
         }
         if (!costWasDirty && this._state === FlowFieldState.READY && this.canBuildPatch()) {
             if (this.rebuildPatch()) {
                 return;
             }
-            this._profile.patchFallbackCount += 1;
         }
         this.rebuildBaseFlow();
     }
 
     /** 全量重建权威 Base Integration 与 Base Direction */
     private rebuildBaseFlow() {
-        const rebuildStart = performance.now();
         this._state = FlowFieldState.BUILDING;
         this.clearPatch();
-        const integrationStart = performance.now();
         this.rebuildIntegrationField();
-        this._profile.lastIntegrationBuildMs = performance.now() - integrationStart;
-        const directionStart = performance.now();
         this.rebuildDirectionField();
-        this._profile.lastDirectionBuildMs = performance.now() - directionStart;
         this._baseTargetLocalX = this._currentTargetLocalX;
         this._baseTargetLocalY = this._currentTargetLocalY;
         this._state = FlowFieldState.READY;
-        const rebuildMs = performance.now() - rebuildStart;
-        this._profile.lastRebuildMs = rebuildMs;
-        this._profile.maxRebuildMs = Math.max(this._profile.maxRebuildMs, rebuildMs);
-        this._profile.flowRebuildCount += 1;
-        this._profileSamples[this._profileSampleIndex] = rebuildMs;
-        this._profileSampleIndex = (this._profileSampleIndex + 1) % PROFILE_SAMPLE_COUNT;
-        if (this._profileSampleIndex === 0) {
-            this.updateProfilePercentiles();
-        }
     }
 
     /** 全量读取当前窗口的导航 Cost */
@@ -675,15 +536,12 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
             Math.abs(this._currentTargetLocalX - this._baseTargetLocalX),
             Math.abs(this._currentTargetLocalY - this._baseTargetLocalY),
         );
-        this._profile.baseTargetDistanceCells = targetDistance;
         return targetDistance > 0 && targetDistance <= PATCH_MAX_TARGET_DISTANCE_CELLS;
     }
 
     /** 构建 Current Target 周围的局部方向修补 */
     private rebuildPatch() {
-        const patchStart = performance.now();
         this._patchState = FlowPatchState.BUILDING;
-        this._profile.patchBuildCount += 1;
         this._patchMinX = Math.max(
             0,
             Math.min(this._baseTargetLocalX, this._currentTargetLocalX) - PATCH_RADIUS_CELLS,
@@ -705,19 +563,11 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         this._patchIntegrationField.fill(UNREACHABLE);
         this.rebuildPatchIntegration();
         this.rebuildPatchDirection();
-        const patchCellCount = (this._patchMaxX - this._patchMinX + 1) * (this._patchMaxY - this._patchMinY + 1);
-        this._profile.lastPatchCellCount = patchCellCount;
         if (!this.validatePatchConnection()) {
             this._patchState = FlowPatchState.FAILED;
-            this.recordPatchBuildTime(patchStart);
             return false;
         }
         this._patchState = FlowPatchState.READY;
-        this._profile.patchSuccessCount += 1;
-        this._profile.averagePatchCellCount += (
-            patchCellCount - this._profile.averagePatchCellCount
-        ) / this._profile.patchSuccessCount;
-        this.recordPatchBuildTime(patchStart);
         return true;
     }
 
@@ -865,13 +715,6 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         this._patchMaxX = -1;
         this._patchMinY = 0;
         this._patchMaxY = -1;
-    }
-
-    /** 记录一次局部方向修补耗时 */
-    private recordPatchBuildTime(patchStart: number) {
-        const patchBuildMs = performance.now() - patchStart;
-        this._profile.lastPatchBuildMs = patchBuildMs;
-        this._profile.maxPatchBuildMs = Math.max(this._profile.maxPatchBuildMs, patchBuildMs);
     }
 
     /** 判断局部格是否位于当前 Patch Region */
@@ -1053,28 +896,4 @@ export class LocalFlowFieldManager extends Component implements ILocalFlowField 
         return localX >= 0 && localX < GRID_WIDTH && localY >= 0 && localY < GRID_HEIGHT;
     }
 
-    /** 调整指定导航模式的实时数量 */
-    private changeModeCount(mode: MonsterNavigationMode, delta: number) {
-        if (mode === MonsterNavigationMode.DIRECT) {
-            this._profile.directMonsterCount += delta;
-            return;
-        }
-        if (mode === MonsterNavigationMode.FLOW) {
-            this._profile.activeFlowMonsterCount += delta;
-            return;
-        }
-        if (mode === MonsterNavigationMode.RECOVER) {
-            this._profile.recoverMonsterCount += delta;
-            return;
-        }
-        this._profile.recoverFailedMonsterCount += delta;
-    }
-
-    /** 使用预分配工作区低频计算重建耗时百分位 */
-    private updateProfilePercentiles() {
-        this._profileWorkingSamples.set(this._profileSamples);
-        this._profileWorkingSamples.sort();
-        this._profile.p95RebuildMs = this._profileWorkingSamples[Math.floor((PROFILE_SAMPLE_COUNT - 1) * 0.95)];
-        this._profile.p99RebuildMs = this._profileWorkingSamples[Math.floor((PROFILE_SAMPLE_COUNT - 1) * 0.99)];
-    }
 }
