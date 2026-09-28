@@ -9,6 +9,7 @@
     ],
     "duration": 0,
     "isClusterWave": true,
+    "clusterWave": 3,
     "baseMultiplier": 0.7
   },
   "4": {
