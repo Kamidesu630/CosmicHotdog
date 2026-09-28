@@ -54,6 +54,8 @@ interface ActiveWaveState {
     enemyStateList: ActiveSpawnEnemyState[];
     /** 集群冲锋波锁定的出生区域中心 */
     clusterSpawnCenter: Vec3 | null;
+    /** 是否已经显示敌群来袭警告 */
+    hasShownEnemyWaveWarning: boolean;
 }
 
 /** 怪物生成系统初始化数据 */
@@ -448,6 +450,7 @@ export class EnemySpawnSystems extends BaseWindow {
             spawnStartTime: spawnStartTime,
             enemyStateList: enemyStateList,
             clusterSpawnCenter: clusterSpawnCenter,
+            hasShownEnemyWaveWarning: false,
         };
     }
 
@@ -507,6 +510,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 spawnPosition,
                 activeWaveState.waveRuntime.baseMultiplier,
             );
+            await this.showClusterWaveArrival(activeWaveState, enemyNode);
             await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
             enemyState.spawnedCount += 1;
             enemyState.nextSpawnTime = this.buildNextSpawnTime(
@@ -517,6 +521,20 @@ export class EnemySpawnSystems extends BaseWindow {
             return true;
         }
         return false;
+    }
+
+    /** 在集群冲锋波首只怪物出现时显示一次来袭表现 */
+    private async showClusterWaveArrival(activeWaveState: ActiveWaveState, firstEnemyNode: Node) {
+        if (!activeWaveState.waveRuntime.isClusterWave || activeWaveState.waveRuntime.bossWave) {
+            return;
+        }
+        if (activeWaveState.hasShownEnemyWaveWarning) {
+            return;
+        }
+
+        activeWaveState.hasShownEnemyWaveWarning = true;
+        app.combatData.commonBattleHUD.showEnemyWaveWarning(false);
+        await app.combatData.commonBattleHUD.showClusterWaveIndicator(firstEnemyNode);
     }
 
     /** 判断当前波次是否已经刷完 */
@@ -845,6 +863,8 @@ export class EnemySpawnSystems extends BaseWindow {
         this._blockingBossNode = enemyNode;
         app.combatData.isBossWaveReached = true;
         app.combatData.currentBattleWave = waveRuntime.wave;
+        app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
+        await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
         await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
     }
 

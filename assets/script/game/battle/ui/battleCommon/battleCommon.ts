@@ -17,6 +17,13 @@ import { BossHpBar } from './bossHpBar';
 import { BossBattleTransition } from './bossBattleTransition';
 import { BattleDpsPanel } from './battleDpsPanel';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
+import {
+    BOSS_INDICATOR_ICON_PATH,
+    CLUSTER_INDICATOR_ICON_PATH,
+    ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+    ENEMY_WAVE_INDICATOR_POOL_KEY,
+    EnemyWaveIndicator,
+} from './enemyWaveIndicator';
 
 const { ccclass } = _decorator;
 
@@ -115,8 +122,22 @@ export class BattleCommon extends BaseWindow {
     /** 自动施法图标加载批次号 */
     private _autoAttackIconLoadVersion: number = 0;
 
+    /** 敌群警告横幅动画 */
+    private _enemyWaveWarningAnimation: Animation = null;
+
+    /** 敌群警告横幅文本 */
+    private _enemyWaveWarningLabel: Label = null;
+
+    /** Boss 节点与持续方向指示器映射 */
+    private _bossWaveIndicatorMap: Map<Node, EnemyWaveIndicator> = new Map();
+
+    /** 正在加载方向指示器的 Boss 节点集合 */
+    private _bossWaveIndicatorLoadingSet: Set<Node> = new Set();
+
     protected onDestroy() {
         this._autoAttackIconLoadVersion += 1;
+        this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
+        this.clearAllBossWaveIndicator();
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -147,6 +168,8 @@ export class BattleCommon extends BaseWindow {
         this.views['helpBtn'] = null;
         this.views['listArrow'] = null;
         this.views['autoAttack'] = null;
+        this.views['waring'] = null;
+        this.views['waringIndicator'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -254,9 +277,107 @@ export class BattleCommon extends BaseWindow {
         this._timerPanel.init();
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
         this.views['hitRed'].active = false;
+        this._enemyWaveWarningAnimation = this.views['waring'].getComponent(Animation);
+        this._enemyWaveWarningLabel = this.views['waring'].getChildByName('img').getChildByName('txt').getComponent(Label);
+        this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
+        this._enemyWaveWarningAnimation.on(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
+        this.views['waring'].active = false;
         this.initStatusIconExpandState();
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
+    }
+
+    /** 播放敌群或首领来袭警告 */
+    public showEnemyWaveWarning(isBossWave: boolean) {
+        this._enemyWaveWarningLabel.string = isBossWave ? '首 领 来 袭！' : '敌 群 来 袭！';
+        this.views['waring'].active = true;
+        this._enemyWaveWarningAnimation.stop();
+        this._enemyWaveWarningAnimation.play();
+        app.audioMgr.playWaringClip();
+    }
+
+    /** 敌群警告横幅动画播放完成 */
+    private onEnemyWaveWarningFinished() {
+        this.views['waring'].active = false;
+    }
+
+    /** 显示一次敌群屏幕边缘方向指示 */
+    public async showClusterWaveIndicator(targetNode: Node) {
+        /** 敌群方向图标资源 */
+        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            CLUSTER_INDICATOR_ICON_PATH,
+            SpriteFrame,
+            ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+        );
+        await app.objectPoolManager.spawnAndInit(
+            ENEMY_WAVE_INDICATOR_POOL_KEY,
+            {
+                isBoss: false,
+                targetNode: targetNode,
+                iconSpriteFrame: iconSpriteFrame,
+            },
+            this.views['waringIndicator'],
+        );
+    }
+
+    /** 显示 Boss 屏幕边缘持续方向指示 */
+    public async showBossWaveIndicator(bossNode: Node) {
+        if (this._bossWaveIndicatorMap.has(bossNode) || this._bossWaveIndicatorLoadingSet.has(bossNode)) {
+            return;
+        }
+
+        this._bossWaveIndicatorLoadingSet.add(bossNode);
+        try {
+            /** Boss 方向图标资源 */
+            const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
+                BOSS_INDICATOR_ICON_PATH,
+                SpriteFrame,
+                ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+            );
+            /** Boss 方向指示器节点 */
+            const indicatorNode = await app.objectPoolManager.spawnAndInit(
+                ENEMY_WAVE_INDICATOR_POOL_KEY,
+                {
+                    isBoss: true,
+                    targetNode: bossNode,
+                    iconSpriteFrame: iconSpriteFrame,
+                },
+                this.views['waringIndicator'],
+            );
+            /** Boss 方向指示器脚本 */
+            const indicator = app.objectPoolManager.getCachedScript<EnemyWaveIndicator>(indicatorNode);
+            /** Boss 单位运行时数据 */
+            const bossRuntime = app.combatData.unitRegistrySystem.getUnitByNode(bossNode);
+            if (bossRuntime === null || (bossRuntime.stats as UnitStats).isDead) {
+                indicator.recycleSelf();
+                return;
+            }
+            this._bossWaveIndicatorMap.set(bossNode, indicator);
+        } finally {
+            this._bossWaveIndicatorLoadingSet.delete(bossNode);
+        }
+    }
+
+    /** 移除指定 Boss 的持续方向指示器 */
+    private removeBossWaveIndicator(bossNode: Node) {
+        this._bossWaveIndicatorLoadingSet.delete(bossNode);
+        const indicator = this._bossWaveIndicatorMap.get(bossNode);
+        if (indicator === undefined) {
+            return;
+        }
+        this._bossWaveIndicatorMap.delete(bossNode);
+        indicator.recycleSelf();
+    }
+
+    /** 清理全部 Boss 持续方向指示器 */
+    private clearAllBossWaveIndicator() {
+        /** 当前全部 Boss 方向指示器 */
+        const indicatorList = Array.from(this._bossWaveIndicatorMap.values());
+        this._bossWaveIndicatorMap.clear();
+        this._bossWaveIndicatorLoadingSet.clear();
+        for (let i = 0; i < indicatorList.length; i++) {
+            indicatorList[i].recycleSelf();
+        }
     }
 
     /** 初始化属性栏为收起状态 */
@@ -658,6 +779,7 @@ export class BattleCommon extends BaseWindow {
     /** 移除 Boss 血条 */
     public removeBossHp(unitStats: UnitStats) {
         const bossNode = unitStats.node;
+        this.removeBossWaveIndicator(bossNode);
         const bossHpBar = this._bossHpBarMap.get(bossNode);
         if (bossHpBar === undefined) {
             this._bossHpLoadingSet.delete(bossNode);

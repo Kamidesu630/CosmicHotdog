@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, Prefab, Vec2 } from 'cc';
+import { _decorator, instantiate, Node, Prefab, SpriteFrame, Vec2 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem/battleEffectSystem';
@@ -23,6 +23,14 @@ import { UnitMovementSystem } from './unitMovementSystem';
 import { DamageNumberSystem } from './damageNumberSystem';
 import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
+import {
+    BOSS_INDICATOR_ICON_PATH,
+    CLUSTER_INDICATOR_ICON_PATH,
+    ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+    ENEMY_WAVE_INDICATOR_POOL_KEY,
+    ENEMY_WAVE_INDICATOR_PREFAB_PATH,
+    ENEMY_WAVE_INDICATOR_SCRIPT_NAME,
+} from '../ui/battleCommon/enemyWaveIndicator';
 import { BattleOcclusionFadeSystem } from './battleOcclusionFadeSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
@@ -166,6 +174,15 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('enemyHpBar','prefab/common/enemyHpBar',10,100,'battleCommon','EnemyHpBar'));
         //动态预加载 Boss 顶部血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',2,100,'battleCommon','BossHpBar'));
+        // 动态预加载敌群方向指示器
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+            ENEMY_WAVE_INDICATOR_POOL_KEY,
+            ENEMY_WAVE_INDICATOR_PREFAB_PATH,
+            2,
+            10,
+            ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+            ENEMY_WAVE_INDICATOR_SCRIPT_NAME,
+        ));
         //动态预加载可视化数值
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',15,100,'battleCommon','ShowNumber', PoolCapacityPolicy.REUSE_OLDEST));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',15,100,'battleCommon','ShowNumber', PoolCapacityPolicy.REUSE_OLDEST));
@@ -249,7 +266,19 @@ export class MapInitSystems extends BaseWindow {
                 'battleCommon',
             )
         );
-        await Promise.all(registerTaskList);
+        await Promise.all([
+            ...registerTaskList,
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                CLUSTER_INDICATOR_ICON_PATH,
+                SpriteFrame,
+                ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+            ),
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                BOSS_INDICATOR_ICON_PATH,
+                SpriteFrame,
+                ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+            ),
+        ]);
     }
     /**初始化英雄角色*/
     public async initHero(){
