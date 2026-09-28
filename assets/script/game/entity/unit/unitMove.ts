@@ -118,8 +118,8 @@ export class UnitMove extends BaseWindow {
     private readonly _rvoNeighborReciprocalXList: number[] = [];
     /** RVO 邻居互惠速度中心纵坐标缓存 */
     private readonly _rvoNeighborReciprocalYList: number[] = [];
-    /** RVO 邻居当前重叠惩罚缓存 */
-    private readonly _rvoNeighborOverlapPenaltyList: number[] = [];
+    /** RVO 未重叠近邻下标缓存，重叠近邻的固定惩罚不影响速度排序 */
+    private readonly _rvoNonOverlappingNeighborIndexList: number[] = [];
     /** 本次 RVO 首选方向横坐标 */
     private _rvoPreferredDirectionX: number = 0;
     /** 本次 RVO 首选方向纵坐标 */
@@ -538,6 +538,8 @@ export class UnitMove extends BaseWindow {
             preferredSpeed * this._rvoTimeHorizon + selfSize * 2,
         );
         const queryRadiusSq = queryRadius * queryRadius;
+        /** RVO 邻居查询开始时间，仅采样时读取 */
+        const queryStartTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         const sameTypeUnits = app.combatData.unitRegistrySystem.getRvoNeighborsNearWorldPosition(
             this._worldPosition,
             queryRadius,
@@ -563,12 +565,25 @@ export class UnitMove extends BaseWindow {
             }
             this.insertNearestRvoNeighbor(runtime, distanceSq);
         }
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordRvoQuery(performance.now() - queryStartTime);
+        }
         if (this._rvoNeighborRuntimeList.length === 0) {
             this._cachedRvoVelocity.set(preferredVelocity);
             return;
         }
+        /** RVO 邻居数据准备开始时间，仅采样时读取 */
+        const prepareStartTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         this.prepareRvoNeighborData(selfRuntime, selfSize);
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordRvoPrepare(performance.now() - prepareStartTime);
+        }
+        /** RVO 速度求解开始时间，仅采样时读取 */
+        const solveStartTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         this.solveRvoVelocity(preferredVelocity, preferredSpeed);
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordRvoSolve(performance.now() - solveStartTime);
+        }
         preferredVelocity.set(this._cachedRvoVelocity);
     }
 
@@ -605,6 +620,7 @@ export class UnitMove extends BaseWindow {
     /** 缓存 RVO 求解需要的邻居位置、速度与代理半径 */
     private prepareRvoNeighborData(selfRuntime: BattleUnitRuntime, selfSize: number) {
         const neighborCount = this._rvoNeighborRuntimeList.length;
+        this._rvoNonOverlappingNeighborIndexList.length = 0;
         this._rvoPassingSide = (selfRuntime.unitId & 1) === 0 ? 1 : -1;
         this._rvoEscapeDirection.set(0, 0, 0);
         let hasOverlap = false;
@@ -632,18 +648,19 @@ export class UnitMove extends BaseWindow {
             }
             const neighborMove = runtime.move as UnitMove;
             neighborMove.writeCurrentVelocity(this._otherWorldPosition);
+            const combinedRadiusSq = combinedRadius * combinedRadius;
+            if (distanceSq >= combinedRadiusSq) {
+                this._rvoNonOverlappingNeighborIndexList.push(i);
+            }
             this._rvoNeighborOffsetXList[i] = offsetX;
             this._rvoNeighborOffsetYList[i] = offsetY;
             this._rvoNeighborVelocityXList[i] = this._otherWorldPosition.x;
             this._rvoNeighborVelocityYList[i] = this._otherWorldPosition.y;
             this._rvoNeighborRadiusList[i] = combinedRadius;
-            this._rvoNeighborRadiusSqList[i] = combinedRadius * combinedRadius;
+            this._rvoNeighborRadiusSqList[i] = combinedRadiusSq;
             this._rvoNeighborOffsetSqList[i] = distanceSq;
             this._rvoNeighborReciprocalXList[i] = (this._currentVelocity.x + this._otherWorldPosition.x) * 0.5;
             this._rvoNeighborReciprocalYList[i] = (this._currentVelocity.y + this._otherWorldPosition.y) * 0.5;
-            this._rvoNeighborOverlapPenaltyList[i] = distanceSq < combinedRadius * combinedRadius
-                ? 80 + (combinedRadius - distance) / combinedRadius * 80
-                : 0;
         }
         this._rvoNeighborOffsetXList.length = neighborCount;
         this._rvoNeighborOffsetYList.length = neighborCount;
@@ -654,7 +671,6 @@ export class UnitMove extends BaseWindow {
         this._rvoNeighborOffsetSqList.length = neighborCount;
         this._rvoNeighborReciprocalXList.length = neighborCount;
         this._rvoNeighborReciprocalYList.length = neighborCount;
-        this._rvoNeighborOverlapPenaltyList.length = neighborCount;
         const escapeLength = this._rvoEscapeDirection.length();
         if (escapeLength > 0.0001) {
             this._rvoEscapeDirection.multiplyScalar(1 / escapeLength);
@@ -712,6 +728,10 @@ export class UnitMove extends BaseWindow {
             return;
         }
 
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordRvoFullSolve();
+        }
+
         for (let speedLevel = 0; speedLevel < 3; speedLevel++) {
             const speedScale = speedLevel === 0 ? 1 : speedLevel === 1 ? 0.65 : 0.3;
             const candidateSpeed = preferredSpeed * speedScale;
@@ -738,15 +758,14 @@ export class UnitMove extends BaseWindow {
 
     /** 判断候选速度在预测时间内是否存在邻居碰撞风险 */
     private hasRvoCollisionRisk(candidateX: number, candidateY: number) {
+        if (this._rvoNonOverlappingNeighborIndexList.length !== this._rvoNeighborRuntimeList.length) {
+            return true;
+        }
         const horizon = this._rvoTimeHorizon;
-        for (let i = 0; i < this._rvoNeighborRuntimeList.length; i++) {
+        for (let i = 0; i < this._rvoNonOverlappingNeighborIndexList.length; i++) {
             const offsetX = this._rvoNeighborOffsetXList[i];
             const offsetY = this._rvoNeighborOffsetYList[i];
             const radiusSq = this._rvoNeighborRadiusSqList[i];
-            const distanceSq = this._rvoNeighborOffsetSqList[i];
-            if (distanceSq < radiusSq) {
-                return true;
-            }
             const reciprocalCenterX = this._rvoNeighborReciprocalXList[i];
             const reciprocalCenterY = this._rvoNeighborReciprocalYList[i];
             const relativeVelocityX = candidateX - reciprocalCenterX;
@@ -801,6 +820,7 @@ export class UnitMove extends BaseWindow {
     private evaluateRvoVelocity(candidateX: number, candidateY: number, preferredVelocity: Vec3, preferredSpeed: number) {
         const deviationX = candidateX - preferredVelocity.x;
         const deviationY = candidateY - preferredVelocity.y;
+        /** 重叠近邻的惩罚对所有候选速度相同，不参与最优速度排序 */
         let score = (deviationX * deviationX + deviationY * deviationY) / this._rvoPreferredSpeedDenominator;
         const candidateLength = this._rvoSideBiasActive || this._rvoEscapeDirection.lengthSqr() > 0.0001
             ? Math.sqrt(candidateX * candidateX + candidateY * candidateY)
@@ -828,27 +848,33 @@ export class UnitMove extends BaseWindow {
             score += (1 - escapeAlignment) * 30;
         }
         const horizon = this._rvoTimeHorizon;
-        for (let i = 0; i < this._rvoNeighborRuntimeList.length; i++) {
+        const nonOverlappingNeighborIndexList = this._rvoNonOverlappingNeighborIndexList;
+        for (let neighborIndex = 0; neighborIndex < nonOverlappingNeighborIndexList.length; neighborIndex++) {
+            const i = nonOverlappingNeighborIndexList[neighborIndex];
             const offsetX = this._rvoNeighborOffsetXList[i];
             const offsetY = this._rvoNeighborOffsetYList[i];
-            const distanceSq = this._rvoNeighborOffsetSqList[i];
             const reciprocalCenterX = this._rvoNeighborReciprocalXList[i];
             const reciprocalCenterY = this._rvoNeighborReciprocalYList[i];
             const relativeVelocityX = candidateX - reciprocalCenterX;
             const relativeVelocityY = candidateY - reciprocalCenterY;
-            const relativeSpeedSq = relativeVelocityX * relativeVelocityX + relativeVelocityY * relativeVelocityY;
             const approachDistance = offsetX * relativeVelocityX + offsetY * relativeVelocityY;
-            let closestTime = relativeSpeedSq > 0.0001 ? approachDistance / relativeSpeedSq : 0;
-            closestTime = Math.max(0, Math.min(horizon, closestTime));
+            if (approachDistance <= 0) {
+                continue;
+            }
+            const relativeSpeedSq = relativeVelocityX * relativeVelocityX + relativeVelocityY * relativeVelocityY;
+            if (relativeSpeedSq <= 0.0001) {
+                continue;
+            }
+            const radiusSq = this._rvoNeighborRadiusSqList[i];
+            const crossDistance = offsetX * relativeVelocityY - offsetY * relativeVelocityX;
+            if (crossDistance * crossDistance >= radiusSq * relativeSpeedSq) {
+                continue;
+            }
+            const closestTime = Math.min(horizon, approachDistance / relativeSpeedSq);
             const closestX = offsetX - relativeVelocityX * closestTime;
             const closestY = offsetY - relativeVelocityY * closestTime;
             const closestDistanceSq = closestX * closestX + closestY * closestY;
-            const radiusSq = this._rvoNeighborRadiusSqList[i];
-            if (distanceSq < radiusSq) {
-                score += this._rvoNeighborOverlapPenaltyList[i];
-                continue;
-            }
-            if (approachDistance <= 0 || closestDistanceSq >= radiusSq) {
+            if (closestDistanceSq >= radiusSq) {
                 continue;
             }
             score += (horizon - closestTime) / horizon * 24

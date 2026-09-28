@@ -5,6 +5,7 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import type { UnitController } from './unitController';
 import type { UnitStats } from './unitStats';
 import { UnitBrainBase } from './unitBrainBase';
+import { MONSTER_HIDE_ENEMY_SPRITE_PERFORMANCE_TEST } from '../../battle/systems/monsterPerformanceProfile';
 
 
 const { ccclass } = _decorator;
@@ -111,6 +112,10 @@ export class UnitAnimation extends BaseWindow {
                 this._spriteComponent = this.node.getComponent(Sprite);
             }
             this._spriteComponent.color = new Color(255, 255, 255, 255);
+            /** 诊断构建仅关闭敌方精灵渲染，保留动画事件与战斗逻辑 */
+            if (MONSTER_HIDE_ENEMY_SPRITE_PERFORMANCE_TEST) {
+                this._spriteComponent.enabled = this.unitController.campId !== 2;
+            }
         } else {
             if (this._spineComponent === null) {
                 this._spineComponent = this.node.getComponent(sp.Skeleton);

@@ -1,6 +1,9 @@
 /** 真机怪物性能采样开关，本轮 225 怪瓶颈定位后应关闭 */
 export const MONSTER_PERFORMANCE_PROFILE_ENABLED = true;
 
+/** 仅用于真机渲染对照测试，正常构建必须保持关闭 */
+export const MONSTER_HIDE_ENEMY_SPRITE_PERFORMANCE_TEST = false;
+
 /** 汇总怪物相关高频路径的耗时与调用量，关闭时不执行计时 */
 export class MonsterPerformanceProfile {
     /** 本轮累计秒数 */
@@ -25,6 +28,14 @@ export class MonsterPerformanceProfile {
     private static _rvoMs: number = 0;
     /** 本轮 RVO 处理次数 */
     private static _rvoCount: number = 0;
+    /** 本轮 RVO 邻居粗筛与最近邻选择总耗时 */
+    private static _rvoQueryMs: number = 0;
+    /** 本轮 RVO 邻居速度数据准备总耗时 */
+    private static _rvoPrepareMs: number = 0;
+    /** 本轮 RVO 速度求解总耗时 */
+    private static _rvoSolveMs: number = 0;
+    /** 本轮进入完整方向采样的 RVO 次数 */
+    private static _rvoFullSolveCount: number = 0;
     /** 本轮 RVO 粗筛候选总数 */
     private static _rvoCandidateCount: number = 0;
     /** 本轮实际执行的 RVO 粗筛次数 */
@@ -59,6 +70,22 @@ export class MonsterPerformanceProfile {
     public static recordRvo(durationMs: number) {
         this._rvoMs += durationMs;
         this._rvoCount += 1;
+    }
+
+    public static recordRvoQuery(durationMs: number) {
+        this._rvoQueryMs += durationMs;
+    }
+
+    public static recordRvoPrepare(durationMs: number) {
+        this._rvoPrepareMs += durationMs;
+    }
+
+    public static recordRvoSolve(durationMs: number) {
+        this._rvoSolveMs += durationMs;
+    }
+
+    public static recordRvoFullSolve() {
+        this._rvoFullSolveCount += 1;
     }
 
     public static recordRvoCandidates(candidateCount: number) {
@@ -96,6 +123,10 @@ export class MonsterPerformanceProfile {
             + `target=${(this._targetMs / this._frameCount).toFixed(2)}ms/f(${this._targetCount}) `
             + `ai=${(this._aiMs / this._frameCount).toFixed(2)}ms/f `
             + `rvo=${(this._rvoMs / this._frameCount).toFixed(2)}ms/f(${this._rvoCount}) `
+            + `rvoQuery=${(this._rvoQueryMs / this._frameCount).toFixed(2)}ms/f `
+            + `rvoPrepare=${(this._rvoPrepareMs / this._frameCount).toFixed(2)}ms/f `
+            + `rvoSolve=${(this._rvoSolveMs / this._frameCount).toFixed(2)}ms/f `
+            + `rvoFull=${this._rvoFullSolveCount}/${this._rvoQueryCount} `
             + `rvoCandidates=${(this._rvoCandidateCount / Math.max(this._rvoQueryCount, 1)).toFixed(1)}/${this._maxRvoCandidateCount} `
             + `registry=${(this._registryMs / this._frameCount).toFixed(2)}ms/f(${this._registryCount}) `
             + `sort=${(this._sortMs / this._frameCount).toFixed(2)}ms/f(${this._sortCount})`,
@@ -116,6 +147,10 @@ export class MonsterPerformanceProfile {
         this._aiMs = 0;
         this._rvoMs = 0;
         this._rvoCount = 0;
+        this._rvoQueryMs = 0;
+        this._rvoPrepareMs = 0;
+        this._rvoSolveMs = 0;
+        this._rvoFullSolveCount = 0;
         this._rvoCandidateCount = 0;
         this._rvoQueryCount = 0;
         this._maxRvoCandidateCount = 0;
