@@ -27,6 +27,8 @@ export class EnemyBrain extends UnitBrainBase {
     private _attackTimer: number = 0;
     /** 目标世界坐标复用缓存 */
     private _attackTargetWorldPosition: Vec3 = new Vec3();
+    /** 当前怪物世界坐标复用缓存 */
+    private _selfWorldPosition: Vec3 = new Vec3();
     /** 当前绑定的普通怪 AI 调度器 */
     private _registeredEnemyAiScheduler: EnemyAiScheduler = null;
 
@@ -86,10 +88,15 @@ export class EnemyBrain extends UnitBrainBase {
         }
 
         const targetWorldPosition = this._getAttackTargetWorldPosition();
-        const distanceToTarget = Vec3.distance(this.node.worldPosition, targetWorldPosition);
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(this.node, this._selfWorldPosition);
+        const offsetX = targetWorldPosition.x - this._selfWorldPosition.x;
+        const offsetY = targetWorldPosition.y - this._selfWorldPosition.y;
+        const offsetZ = targetWorldPosition.z - this._selfWorldPosition.z;
+        const distanceSq = offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ;
+        const attackRangeSq = this.unitStats.attackRange * this.unitStats.attackRange;
         
         /** 目标进入攻击范围且冷却结束时，立即进入攻击状态 */
-        if (distanceToTarget <= this.unitStats.attackRange) {
+        if (distanceSq <= attackRangeSq) {
             if (this._attackTimer >= this.unitStats.attackInterval) {
                 this.unitController.setStatus(UnitStatus.ATTACK);
                 this._attackTimer = 0;
@@ -99,7 +106,7 @@ export class EnemyBrain extends UnitBrainBase {
             }
         }
         /** 目标不在攻击范围但仍在追击范围内时，进入追击状态 */
-        else if (this.shouldChaseCurrentTarget(distanceToTarget)) {
+        else if (this.shouldChaseCurrentTarget(distanceSq)) {
             this.unitController.setStatus(UnitStatus.CHASE);
             return;
         }
@@ -161,11 +168,11 @@ export class EnemyBrain extends UnitBrainBase {
     }
 
     /** 判断当前目标是否应继续追击 */
-    private shouldChaseCurrentTarget(distanceToTarget: number) {
+    private shouldChaseCurrentTarget(distanceSq: number) {
         if (this._attackTarget === this._heroNode) {
             return this.canUseHeroFallback();
         }
-        return distanceToTarget <= this.unitStats.chaseRange;
+        return distanceSq <= this.unitStats.chaseRange * this.unitStats.chaseRange;
     }
 
     /** 判断是否可使用玩家兜底目标 */

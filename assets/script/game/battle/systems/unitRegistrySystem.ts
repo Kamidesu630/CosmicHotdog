@@ -2,6 +2,7 @@ import { _decorator, BoxCollider2D, CircleCollider2D, Collider2D, Component, Nod
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
+import { MONSTER_PERFORMANCE_PROFILE_ENABLED, MonsterPerformanceProfile } from './monsterPerformanceProfile';
 
 const { ccclass } = _decorator;
 
@@ -137,6 +138,9 @@ export class UnitRegistrySystem extends BaseWindow {
     /** 最近目标查询坐标复用缓存 */
     private _nearestTargetWorldPosition: Vec3 = new Vec3();
 
+    /** 发起索敌单位的世界坐标复用缓存 */
+    private _nearestSelfWorldPosition: Vec3 = new Vec3();
+
     /** 最近目标空间哈希候选列表复用缓存 */
     private _nearestCandidateRuntimeList: BattleUnitRuntime[] = [];
 
@@ -229,7 +233,11 @@ export class UnitRegistrySystem extends BaseWindow {
         this._nodeUnitIdMap.delete(runtime.node.uuid);
         this._getTypeBucket(runtime.unitType).delete(unitId);
         this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT, runtime.unitId);
+        this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT_RVO, runtime.unitId);
         this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT_TARGET, runtime.unitId);
+        if (runtime.campId !== 2) {
+            this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.ENEMY_OPPONENT_TARGET, runtime.unitId);
+        }
     }
 
     /**
@@ -305,6 +313,16 @@ export class UnitRegistrySystem extends BaseWindow {
         }
 
         this._updateRuntimeWorldPosition(runtime, worldPosition);
+    }
+
+    /** 已绑定运行时的移动单位直接同步世界坐标，省去每帧按节点查表 */
+    public updateUnitWorldPositionByRuntime(runtime: BattleUnitRuntime, worldPosition: Vec3) {
+        /** 空间索引维护开始时间，仅采样时读取 */
+        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
+        this._updateRuntimeWorldPosition(runtime, worldPosition);
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordRegistry(performance.now() - startTime);
+        }
     }
 
     /**
@@ -417,6 +435,33 @@ export class UnitRegistrySystem extends BaseWindow {
         return result;
     }
 
+    /** 获取避让半径附近的同类单位，沿用调用方复用的结果列表 */
+    public getRvoNeighborsNearWorldPosition(
+        centerWorldPosition: Vec3,
+        radius: number,
+        unitType: BattleUnitType,
+        result: BattleUnitRuntime[],
+    ) {
+        this._battleSpatialHashSystem.queryWorldBounds(
+            BattleSpatialHashChannel.UNIT_RVO,
+            centerWorldPosition.x - radius,
+            centerWorldPosition.y - radius,
+            centerWorldPosition.x + radius,
+            centerWorldPosition.y + radius,
+            result,
+        );
+        let writeIndex = 0;
+        for (let i = 0; i < result.length; i++) {
+            const runtime = result[i];
+            if (runtime.unitType === unitType) {
+                result[writeIndex] = runtime;
+                writeIndex += 1;
+            }
+        }
+        result.length = writeIndex;
+        return result;
+    }
+
     /**
      * 获取指定圆形范围内的受击锚点单位
      * 返回结果按单位注册顺序排列，保证同距离目标的原有选择顺序不变。
@@ -488,23 +533,29 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param maxDistance 最大搜索距离
      */
     public findNearestEnemyNode(node: Node, maxDistance: number) {
+        /** 本次索敌开始时间，仅开启采样时读取 */
+        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         const selfRuntime = this.getUnitByNode(node);
         if (selfRuntime === null) {
             throw new Error('[UnitRegistrySystem] 查询最近敌人失败：节点未注册到单位系统');
         }
 
-        const selfPosition = new Vec3();
+        const selfPosition = this._nearestSelfWorldPosition;
         if (selfRuntime.body) {
             selfRuntime.body.getWorldPosition(selfPosition);
         } else {
             this.getUnitWorldPositionByNode(node, selfPosition);
         }
 
-        const targetPosition = new Vec3();
+        const targetPosition = this._nearestTargetWorldPosition;
         let nearestNode: Node = null;
-        let nearestDistance = maxDistance;
+        /** 当前最佳目标距离平方 */
+        let nearestDistanceSq = maxDistance * maxDistance;
+        /** 同距离候选按单位编号保持原有选择顺序 */
+        let nearestUnitId = 0;
 
-        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(selfPosition, maxDistance);
+        /** 当前索敌范围内的可攻击候选 */
+        const nearbyUnitList = this.queryNearestTargetCandidates(selfPosition, maxDistance, selfRuntime.campId);
         for (const targetRuntime of nearbyUnitList) {
             if (targetRuntime.node === node) {
                 continue;
@@ -528,15 +579,20 @@ export class UnitRegistrySystem extends BaseWindow {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
 
-            const distance = Vec3.distance(selfPosition, targetPosition);
-            if (distance > nearestDistance) {
+            /** 当前候选与发起者的距离平方 */
+            const distanceSq = Vec3.squaredDistance(selfPosition, targetPosition);
+            if (distanceSq > nearestDistanceSq || (distanceSq === nearestDistanceSq && targetRuntime.unitId < nearestUnitId)) {
                 continue;
             }
 
-            nearestDistance = distance;
+            nearestDistanceSq = distanceSq;
+            nearestUnitId = targetRuntime.unitId;
             nearestNode = targetRuntime.node;
         }
 
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordTarget(performance.now() - startTime);
+        }
         return nearestNode;
     }
 
@@ -547,15 +603,17 @@ export class UnitRegistrySystem extends BaseWindow {
      * @param maxDistance 最大搜索距离
      */
     public findNearestEnemyNodeByPosition(centerWorldPosition: Vec3, selfCampId: number, maxDistance: number) {
+        /** 本次按坐标索敌开始时间，仅开启采样时读取 */
+        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         const targetPosition = this._nearestTargetWorldPosition;
         let nearestNode: Node = null;
-        let nearestDistance = maxDistance;
+        /** 当前最佳目标距离平方 */
+        let nearestDistanceSq = maxDistance * maxDistance;
+        /** 同距离候选按单位编号保持原有选择顺序 */
+        let nearestUnitId = 0;
 
-        const nearbyUnitList = this.getUnitsNearTargetWorldPosition(
-            centerWorldPosition,
-            maxDistance,
-            this._nearestCandidateRuntimeList,
-        );
+        /** 当前索敌范围内的可攻击候选 */
+        const nearbyUnitList = this.queryNearestTargetCandidates(centerWorldPosition, maxDistance, selfCampId);
         for (const targetRuntime of nearbyUnitList) {
             if (!this._isRuntimeTargetable(targetRuntime)) {
                 continue;
@@ -575,16 +633,40 @@ export class UnitRegistrySystem extends BaseWindow {
                 this.getUnitWorldPositionByNode(targetRuntime.node, targetPosition);
             }
 
-            const distance = Vec3.distance(centerWorldPosition, targetPosition);
-            if (distance > nearestDistance) {
+            /** 当前候选与查询中心的距离平方 */
+            const distanceSq = Vec3.squaredDistance(centerWorldPosition, targetPosition);
+            if (distanceSq > nearestDistanceSq || (distanceSq === nearestDistanceSq && targetRuntime.unitId < nearestUnitId)) {
                 continue;
             }
 
-            nearestDistance = distance;
+            nearestDistanceSq = distanceSq;
+            nearestUnitId = targetRuntime.unitId;
             nearestNode = targetRuntime.node;
         }
 
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordTarget(performance.now() - startTime);
+        }
         return nearestNode;
+    }
+
+    /** 查询可攻击目标；敌方单位跳过数量最多的同阵营空间桶 */
+    private queryNearestTargetCandidates(centerWorldPosition: Vec3, radius: number, selfCampId: number) {
+        /** 包含受击区域延伸半径的查询半径 */
+        const expandedRadius = radius + this._maxTargetSpatialRadius;
+        /** 敌方单位使用只含可攻击阵营的索引通道 */
+        const channel = selfCampId === 2
+            ? BattleSpatialHashChannel.ENEMY_OPPONENT_TARGET
+            : BattleSpatialHashChannel.UNIT_TARGET;
+        this._battleSpatialHashSystem.queryWorldBounds(
+            channel,
+            centerWorldPosition.x - expandedRadius,
+            centerWorldPosition.y - expandedRadius,
+            centerWorldPosition.x + expandedRadius,
+            centerWorldPosition.y + expandedRadius,
+            this._nearestCandidateRuntimeList,
+        );
+        return this._nearestCandidateRuntimeList;
     }
 
     /**
@@ -921,7 +1003,9 @@ export class UnitRegistrySystem extends BaseWindow {
         this._unitHitShapeMap.clear();
         if (shouldClearSpatialHash) {
             this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT);
+            this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT_RVO);
             this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT_TARGET);
+            this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.ENEMY_OPPONENT_TARGET);
         }
         this._maxTargetSpatialRadius = 0;
 
@@ -1297,6 +1381,12 @@ export class UnitRegistrySystem extends BaseWindow {
             runtime,
             worldPosition,
         );
+        this._battleSpatialHashSystem.updateWorldPosition(
+            BattleSpatialHashChannel.UNIT_RVO,
+            runtime.unitId,
+            runtime,
+            worldPosition,
+        );
     }
 
     /** 按受击锚点坐标更新单位所在的目标空间哈希桶 */
@@ -1315,6 +1405,14 @@ export class UnitRegistrySystem extends BaseWindow {
             runtime,
             targetPosition,
         );
+        if (runtime.campId !== 2) {
+            this._battleSpatialHashSystem.updateWorldPosition(
+                BattleSpatialHashChannel.ENEMY_OPPONENT_TARGET,
+                runtime.unitId,
+                runtime,
+                targetPosition,
+            );
+        }
     }
 
     /** 更新单位受击区域的世界延伸半径，用于扩大空间粗筛边界 */

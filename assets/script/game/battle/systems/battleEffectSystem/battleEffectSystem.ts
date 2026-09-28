@@ -10,6 +10,7 @@ import {
 } from '../../../entity/common/battleAttributeStats';
 import { BattleEffect } from './battleEffect';
 import type { BattleStatusVfxKey } from '../battleStatusVfxSystem';
+import { UnitController } from '../../../entity/unit/unitController';
 
 const { ccclass } = _decorator;
 
@@ -276,6 +277,9 @@ export class BattleEffectSystem extends BaseWindow {
             const dirtyUnitIdSet: Set<number> = new Set();
             dirtyUnitIdSet.add(targetRuntime.unitId);
             this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+        } else if (targetRuntime.controller instanceof UnitController) {
+            /** 硬控施加时立即停止怪物行为，不等待下一次 AI 调度 */
+            targetRuntime.controller.forceStunIdleState();
         }
         app.combatData.battleStatusVfxSystem.applyControlStatusVfx(
             effectKey,

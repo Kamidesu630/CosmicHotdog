@@ -18,6 +18,7 @@ import { BattlePauseSystem } from "../game/battle/systems/battlePauseSystem";
 import { BattleTimeSystem } from "../game/battle/systems/battleTimeSystem";
 import { BattleFrameScheduler } from "../game/battle/systems/battleFrameScheduler";
 import type { EnemyAiScheduler } from "../game/battle/systems/enemyAiScheduler";
+import type { UnitMovementSystem } from "../game/battle/systems/unitMovementSystem";
 import type { DamageNumberSystem } from "../game/battle/systems/damageNumberSystem";
 import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
@@ -381,6 +382,19 @@ export class CombatData{
         return this._enemyAiScheduler;
     }
 
+    /** 战斗单位统一移动调度器 */
+    private _unitMovementSystem: UnitMovementSystem = null;
+
+    /** 设置战斗单位统一移动调度器 */
+    public set unitMovementSystem(val: UnitMovementSystem) {
+        this._unitMovementSystem = val;
+    }
+
+    /** 获取战斗单位统一移动调度器 */
+    public get unitMovementSystem(): UnitMovementSystem {
+        return this._unitMovementSystem;
+    }
+
     /** 伤害飘字分帧系统 */
     private _damageNumberSystem: DamageNumberSystem = null;
     /** 设置伤害飘字分帧系统 */
@@ -684,6 +698,7 @@ export class CombatData{
         this._battlePauseSystem = null;
         this._battleFrameScheduler = null;
         this._enemyAiScheduler = null;
+        this._unitMovementSystem = null;
         this._damageNumberSystem = null;
         this._enemySpawnSystems = null;
         this._mapPathfindingSystems = null;

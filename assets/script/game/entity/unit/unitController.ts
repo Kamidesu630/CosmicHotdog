@@ -220,23 +220,8 @@ export class UnitController extends BaseWindow {
             this.views['body'],
         );
         this._unitId = runtime.unitId;
+        this.unitMove.bindUnitRuntime(runtime);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
-    }
-
-    update(dt: number) {
-        if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
-            this.forceStunIdleState();
-            return;
-        }
-        if (this._isBusy || !this.unitBrain || !this.unitMove) {
-            return;
-        }
-
-        if (this._status === UnitStatus.CHASE) {
-            const playerPosition = this.unitBrain.attackTargetPosition;
-            this.unitMove.faceTargetSmooth(playerPosition);
-            this.targetLoock = true;
-        }
     }
 
     /**
@@ -270,6 +255,7 @@ export class UnitController extends BaseWindow {
             case UnitStatus.CHASE:
                 this.unitMove.moveToAttackRange(this.unitBrain.attackTargetPosition, this.unitStats.attackRange);
                 this.unitAnimation.playRunAnimation();
+                this.targetLoock = true;
                 break;
             case UnitStatus.ATTACK: {
                 this._isBusy = true;
@@ -351,6 +337,11 @@ export class UnitController extends BaseWindow {
         }
         this._isVisualCulled = isVisualCulled;
         this.views['enemyAnim'].active = !isVisualCulled;
+    }
+
+    /** 当前单位表现是否因离屏而暂停 */
+    public get isVisualCulled() {
+        return this._isVisualCulled;
     }
 
     /** 眩晕时取消普通攻击并强制进入待机状态 */
@@ -441,6 +432,7 @@ export class UnitController extends BaseWindow {
 
     /** 单位回收 */
     public recycle() {
+        this.unitMove.stop();
         this.unitBrain.onRecycle();
         this.unitStats.recycleHpUi();
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);

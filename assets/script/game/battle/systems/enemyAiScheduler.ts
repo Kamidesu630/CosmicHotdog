@@ -3,6 +3,7 @@ import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleFrameTaskCategory } from './battleFrameScheduler';
 import type { EnemyBrain } from '../../entity/unit/enemyBrain';
+import { MONSTER_PERFORMANCE_PROFILE_ENABLED, MonsterPerformanceProfile } from './monsterPerformanceProfile';
 
 const { ccclass } = _decorator;
 
@@ -130,6 +131,8 @@ export class EnemyAiScheduler extends BaseWindow {
 
     /** 执行本帧到期的普通怪 AI */
     public processFrameTask(deltaTime: number) {
+        /** 普通怪 AI 调度开始时间，仅采样时读取 */
+        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
         this._frameIndex += 1;
         this._elapsedTime += deltaTime;
         if (this._isAiPaused) {
@@ -139,6 +142,9 @@ export class EnemyAiScheduler extends BaseWindow {
         this.processTierQueue(EnemyAiDistanceTier.NEAR);
         this.processTierQueue(EnemyAiDistanceTier.MIDDLE);
         this.processTierQueue(EnemyAiDistanceTier.FAR);
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordAi(performance.now() - startTime);
+        }
     }
 
     /** 创建指定长度的时间轮 */
@@ -193,7 +199,7 @@ export class EnemyAiScheduler extends BaseWindow {
 
     /** 按玩家距离计算怪物当前 AI 档位，包含阈值滞回 */
     private resolveDistanceTier(runtime: EnemyAiRuntime): EnemyAiDistanceTier {
-        runtime.brain.node.getWorldPosition(this._enemyWorldPosition);
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(runtime.brain.node, this._enemyWorldPosition);
         const offsetX = this._enemyWorldPosition.x - this._heroWorldPosition.x;
         const offsetY = this._enemyWorldPosition.y - this._heroWorldPosition.y;
         const distanceSq = offsetX * offsetX + offsetY * offsetY;

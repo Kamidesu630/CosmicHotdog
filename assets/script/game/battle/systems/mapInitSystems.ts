@@ -19,6 +19,7 @@ import { BattlePauseReason, BattlePauseSystem } from './battlePauseSystem';
 import { BattleTimeSystem } from './battleTimeSystem';
 import { BattleFrameScheduler } from './battleFrameScheduler';
 import { EnemyAiScheduler } from './enemyAiScheduler';
+import { UnitMovementSystem } from './unitMovementSystem';
 import { DamageNumberSystem } from './damageNumberSystem';
 import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
@@ -131,6 +132,7 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleStatusVfxSystem();
         this.initBattleItemSystem();
         this.initBattleFrameScheduler();
+        this.initUnitMovementSystem();
         this.initEnemyAiScheduler();
         this.initDamageNumberSystem();
         this.initBattleSkillSystem();
@@ -714,6 +716,13 @@ export class MapInitSystems extends BaseWindow {
         const script = this.node.addComponent(EnemyAiScheduler);
         app.combatData.enemyAiScheduler = script;
         script.initUI();
+    }
+
+    /** 初始化战斗单位统一移动调度器 */
+    public initUnitMovementSystem() {
+        /** 战斗单位统一移动调度组件 */
+        const script = this.node.addComponent(UnitMovementSystem);
+        app.combatData.unitMovementSystem = script;
     }
 
     /** 初始化伤害飘字分帧系统 */

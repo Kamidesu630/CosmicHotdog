@@ -7,8 +7,12 @@ const { ccclass } = _decorator;
 export enum BattleSpatialHashChannel {
     /** 单位根节点坐标 */
     UNIT = 'unit',
+    /** 单位近邻避让专用坐标 */
+    UNIT_RVO = 'unitRvo',
     /** 单位受击锚点坐标 */
     UNIT_TARGET = 'unitTarget',
+    /** 敌方单位可攻击的非敌方阵营受击锚点 */
+    ENEMY_OPPONENT_TARGET = 'enemyOpponentTarget',
     /** 已落地掉落物坐标 */
     DROP = 'drop',
 }
@@ -38,6 +42,9 @@ export class BattleSpatialHashSystem extends BaseWindow {
     /** 空间哈希单格边长 */
     public readonly cellSize: number = 320;
 
+    /** 避让邻居索引单格边长 */
+    private readonly _rvoCellSize: number = 128;
+
     /** 各频道条目表 */
     private _entryMapByChannel: Map<BattleSpatialHashChannel, Map<number, BattleSpatialHashEntry>> = new Map();
 
@@ -55,6 +62,7 @@ export class BattleSpatialHashSystem extends BaseWindow {
 
     /** 注册空间对象 */
     public register(channel: BattleSpatialHashChannel, id: number, data: unknown, worldPosition: Vec3) {
+        const cellSize = this.getCellSize(channel);
         const entryMap = this.getEntryMap(channel);
         if (entryMap.has(id)) {
             throw new Error(`[BattleSpatialHashSystem] 空间对象重复注册: channel=${channel}, id=${id}`);
@@ -62,8 +70,8 @@ export class BattleSpatialHashSystem extends BaseWindow {
         const entry: BattleSpatialHashEntry = {
             id: id,
             data: data,
-            cellX: Math.floor(worldPosition.x / this.cellSize),
-            cellY: Math.floor(worldPosition.y / this.cellSize),
+            cellX: Math.floor(worldPosition.x / cellSize),
+            cellY: Math.floor(worldPosition.y / cellSize),
         };
         entryMap.set(id, entry);
         this.addEntryToBucket(channel, entry);
@@ -71,14 +79,15 @@ export class BattleSpatialHashSystem extends BaseWindow {
 
     /** 更新空间对象位置，仅跨格时移动桶成员 */
     public updateWorldPosition(channel: BattleSpatialHashChannel, id: number, data: unknown, worldPosition: Vec3) {
+        const cellSize = this.getCellSize(channel);
         const entryMap = this.getEntryMap(channel);
         const entry = entryMap.get(id);
         if (entry === undefined) {
             this.register(channel, id, data, worldPosition);
             return;
         }
-        const cellX = Math.floor(worldPosition.x / this.cellSize);
-        const cellY = Math.floor(worldPosition.y / this.cellSize);
+        const cellX = Math.floor(worldPosition.x / cellSize);
+        const cellY = Math.floor(worldPosition.y / cellSize);
         entry.data = data;
         if (entry.cellX === cellX && entry.cellY === cellY) {
             return;
@@ -110,10 +119,11 @@ export class BattleSpatialHashSystem extends BaseWindow {
         result: T[],
     ) {
         result.length = 0;
-        const minCellX = Math.floor(minX / this.cellSize);
-        const maxCellX = Math.floor(maxX / this.cellSize);
-        const minCellY = Math.floor(minY / this.cellSize);
-        const maxCellY = Math.floor(maxY / this.cellSize);
+        const cellSize = this.getCellSize(channel);
+        const minCellX = Math.floor(minX / cellSize);
+        const maxCellX = Math.floor(maxX / cellSize);
+        const minCellY = Math.floor(minY / cellSize);
+        const maxCellY = Math.floor(maxY / cellSize);
         const bucketMap = this.getBucketMap(channel);
         for (let cellY = minCellY; cellY <= maxCellY; cellY++) {
             for (let cellX = minCellX; cellX <= maxCellX; cellX++) {
@@ -183,6 +193,11 @@ export class BattleSpatialHashSystem extends BaseWindow {
     /** 获取空间桶键 */
     private getCellKey(cellX: number, cellY: number) {
         return `${cellX}:${cellY}`;
+    }
+
+    /** 按用途选取空间索引粒度 */
+    private getCellSize(channel: BattleSpatialHashChannel) {
+        return channel === BattleSpatialHashChannel.UNIT_RVO ? this._rvoCellSize : this.cellSize;
     }
 
 }

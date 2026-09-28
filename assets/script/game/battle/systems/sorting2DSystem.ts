@@ -1,5 +1,6 @@
 import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { MONSTER_PERFORMANCE_PROFILE_ENABLED, MonsterPerformanceProfile } from './monsterPerformanceProfile';
 
 const { ccclass } = _decorator;
 
@@ -52,12 +53,18 @@ export class Sorting2DSystem extends BaseWindow {
     }
 
     protected update(dt: number) {
-        if (this._needFullRefresh) {
-            this.refreshAllChildrenSiblingOrder();
+        if (!this._needFullRefresh && this._dirtyNodeSet.size === 0) {
             return;
         }
-        if (this._dirtyNodeSet.size > 0) {
+        /** 本次排序开始时间，仅开启采样时读取 */
+        const startTime = MONSTER_PERFORMANCE_PROFILE_ENABLED ? performance.now() : 0;
+        if (this._needFullRefresh) {
+            this.refreshAllChildrenSiblingOrder();
+        } else {
             this.refreshDirtyChildrenSiblingOrder();
+        }
+        if (MONSTER_PERFORMANCE_PROFILE_ENABLED) {
+            MonsterPerformanceProfile.recordSort(performance.now() - startTime);
         }
     }
 

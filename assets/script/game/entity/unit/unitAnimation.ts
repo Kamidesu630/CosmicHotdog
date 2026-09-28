@@ -134,6 +134,8 @@ export class UnitAnimation extends BaseWindow {
             this.isInit = true;
         }
         this._syncAnimationTimeScale();
+        /** Spine 待命时停用脚本逐帧回调，序列帧动画保留动画事件组件 */
+        this.enabled = this._useClipAnimation;
     }
 
     protected update(dt: number) {
@@ -151,6 +153,7 @@ export class UnitAnimation extends BaseWindow {
 
         this._isAttackPending = false;
         this._attackElapsedSec = 0;
+        this.enabled = false;
         this.onAttack();
     }
 
@@ -202,12 +205,14 @@ export class UnitAnimation extends BaseWindow {
         }
         this._isAttackPending = true;
         this._attackElapsedSec = 0;
+        this.enabled = true;
     }
 
     /** 取消普通攻击动画及其待触发的命中判定 */
     public cancelAttackAnimation() {
         this._isAttackPending = false;
         this._attackElapsedSec = 0;
+        this.enabled = this._useClipAnimation;
         this.clearFinishedCallback();
     }
 

@@ -4,7 +4,7 @@
     "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData1",
-    "enemyMaxCount": 300,
+    "enemyMaxCount": 225,
     "physical": 2,
     "globalMultiplier": 0.8,
     "daytime": false
@@ -14,7 +14,7 @@
     "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData1",
-    "enemyMaxCount": 300,
+    "enemyMaxCount": 225,
     "physical": 2,
     "globalMultiplier": 0.8,
     "daytime": true

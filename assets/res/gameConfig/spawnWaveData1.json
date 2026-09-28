@@ -61,12 +61,12 @@
     "baseMultiplier": 0.7
   },
   "10": {
-    "startTime": 100,
+    "startTime": 30,
     "enemyId": [
       110
     ],
     "count": [
-      60
+      300
     ],
     "duration": 30,
     "baseMultiplier": 0.7
