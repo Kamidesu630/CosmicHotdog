@@ -22,7 +22,7 @@ interface SpawnWaveRow {
     startTime?: number;
     /** 本波怪物编号列表 */
     enemyId: number[];
-    /** 对应怪物数量列表 */
+    /** 对应怪物数量列表；集群波中为每个集群各自的数量 */
     count: number[];
     /** 本波怪物共享持续时间 */
     duration: number;
@@ -34,6 +34,8 @@ interface SpawnWaveRow {
     clearPrevEnemy?: boolean;
     /** 是否为集群冲锋波 */
     isClusterWave?: boolean;
+    /** 本波集群数量，未配置时沿用单集群设置 */
+    clusterWave?: number;
 }
 
 /** 单种怪物的波次运行时数据 */
@@ -66,6 +68,8 @@ export interface SpawnWaveRuntime {
     clearPrevEnemy: boolean;
     /** 是否为集群冲锋波 */
     isClusterWave: boolean;
+    /** 本波集群数量 */
+    clusterCount: number;
 }
 
 /** 对象池预热统计 */
@@ -201,11 +205,24 @@ export class EnemySpawnData {
         const baseMultiplier = globalMultiplier * waveMultiplier;
         this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'count', countList.length);
 
+        /** 配置的集群数量 */
+        const configuredClusterCount = waveRow.clusterWave;
+        if (configuredClusterCount !== undefined
+            && (!Number.isInteger(configuredClusterCount) || configuredClusterCount < 0)) {
+            throw new Error(`[EnemySpawnData] 集群数量非法: row=${waveKey}, clusterWave=${configuredClusterCount}`);
+        }
+        /** 旧配置仅标记集群时保持单集群行为 */
+        const clusterCount = configuredClusterCount > 0 ? configuredClusterCount : waveRow.isClusterWave === true ? 1 : 0;
+
         const enemySpawnList: SpawnEnemyRuntime[] = [];
         let totalCount = 0;
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
-            const count = countList[i];
+            /** 当前怪物在全部集群中的生成总量 */
+            const count = countList[i] * Math.max(1, clusterCount);
+            if (!Number.isSafeInteger(count)) {
+                throw new Error(`[EnemySpawnData] 集群怪物总量非法: row=${waveKey}, enemyId=${enemyId}, count=${count}`);
+            }
             const spawnInterval = count > 0 && duration > 0 ? duration / count : 0;
             enemySpawnList.push({
                 enemyId: enemyId,
@@ -224,7 +241,8 @@ export class EnemySpawnData {
             totalCount: totalCount,
             bossWave: bossWave,
             clearPrevEnemy: waveRow.clearPrevEnemy === true,
-            isClusterWave: waveRow.isClusterWave === true,
+            isClusterWave: clusterCount > 0,
+            clusterCount: clusterCount,
         };
     }
 

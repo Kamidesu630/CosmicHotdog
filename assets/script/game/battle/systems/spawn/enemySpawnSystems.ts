@@ -68,10 +68,12 @@ interface ActiveWaveState {
     spawnStartTime: number;
     /** 当前波次各怪物生成状态 */
     enemyStateList: ActiveSpawnEnemyState[];
-    /** 集群冲锋波锁定的矩形出生区域 */
-    clusterSpawnArea: ClusterWaveSpawnArea | null;
+    /** 集群冲锋波锁定的矩形出生区域列表 */
+    clusterSpawnAreas: ClusterWaveSpawnArea[];
     /** 是否已经显示敌群来袭警告 */
     hasShownEnemyWaveWarning: boolean;
+    /** 各集群是否已经显示方向指示器 */
+    hasShownClusterIndicatorList: boolean[];
 }
 
 /** 怪物生成系统初始化数据 */
@@ -448,10 +450,10 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: SpawnWaveRuntime) {
         const spawnStartTime = waveRuntime.startTime;
-        /** 集群冲锋波矩形出生区域 */
-        const clusterSpawnArea = waveRuntime.isClusterWave
-            ? this.buildClusterWaveSpawnArea()
-            : null;
+        /** 集群冲锋波矩形出生区域列表 */
+        const clusterSpawnAreas = waveRuntime.isClusterWave
+            ? this.buildClusterWaveSpawnAreas(waveRuntime.clusterCount)
+            : [];
         const enemyStateList: ActiveSpawnEnemyState[] = [];
         for (let i = 0; i < waveRuntime.enemySpawnList.length; i++) {
             const enemySpawnRuntime = waveRuntime.enemySpawnList[i];
@@ -465,8 +467,9 @@ export class EnemySpawnSystems extends BaseWindow {
             waveRuntime: waveRuntime,
             spawnStartTime: spawnStartTime,
             enemyStateList: enemyStateList,
-            clusterSpawnArea: clusterSpawnArea,
+            clusterSpawnAreas: clusterSpawnAreas,
             hasShownEnemyWaveWarning: false,
+            hasShownClusterIndicatorList: new Array(clusterSpawnAreas.length).fill(false),
         };
     }
 
@@ -510,11 +513,13 @@ export class EnemySpawnSystems extends BaseWindow {
             }
             /** 本次怪物出生坐标 */
             let spawnPosition: Vec3 | null;
+            /** 本只怪物所属的集群下标 */
+            let clusterIndex = -1;
             if (activeWaveState.waveRuntime.isClusterWave) {
-                if (activeWaveState.clusterSpawnArea === null) {
-                    throw new Error(`[EnemySpawnSystems] 集群冲锋波缺少出生区域: wave=${activeWaveState.waveRuntime.wave}`);
-                }
-                spawnPosition = this.findClusterWaveSpawnWorldPosition(activeWaveState.clusterSpawnArea);
+                clusterIndex = enemyState.spawnedCount % activeWaveState.clusterSpawnAreas.length;
+                /** 本只怪物所属的集群出生区域 */
+                const clusterSpawnArea = activeWaveState.clusterSpawnAreas[clusterIndex];
+                spawnPosition = this.findClusterWaveSpawnWorldPosition(clusterSpawnArea);
             } else {
                 spawnPosition = this.findSpawnWorldPosition();
             }
@@ -526,7 +531,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 spawnPosition,
                 activeWaveState.waveRuntime.baseMultiplier,
             );
-            await this.showClusterWaveArrival(activeWaveState, enemyNode);
+            await this.showClusterWaveArrival(activeWaveState, enemyNode, clusterIndex);
             await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
             enemyState.spawnedCount += 1;
             enemyState.nextSpawnTime = this.buildNextSpawnTime(
@@ -539,17 +544,19 @@ export class EnemySpawnSystems extends BaseWindow {
         return false;
     }
 
-    /** 在集群冲锋波首只怪物出现时显示一次来袭表现 */
-    private async showClusterWaveArrival(activeWaveState: ActiveWaveState, firstEnemyNode: Node) {
+    /** 在各集群首只怪物出现时显示方向指示，整波只播放一次警告 */
+    private async showClusterWaveArrival(activeWaveState: ActiveWaveState, firstEnemyNode: Node, clusterIndex: number) {
         if (!activeWaveState.waveRuntime.isClusterWave || activeWaveState.waveRuntime.bossWave) {
             return;
         }
-        if (activeWaveState.hasShownEnemyWaveWarning) {
+        if (!activeWaveState.hasShownEnemyWaveWarning) {
+            activeWaveState.hasShownEnemyWaveWarning = true;
+            app.combatData.commonBattleHUD.showEnemyWaveWarning(false);
+        }
+        if (activeWaveState.hasShownClusterIndicatorList[clusterIndex]) {
             return;
         }
-
-        activeWaveState.hasShownEnemyWaveWarning = true;
-        app.combatData.commonBattleHUD.showEnemyWaveWarning(false);
+        activeWaveState.hasShownClusterIndicatorList[clusterIndex] = true;
         await app.combatData.commonBattleHUD.showClusterWaveIndicator(firstEnemyNode);
     }
 
@@ -704,25 +711,55 @@ export class EnemySpawnSystems extends BaseWindow {
         return this.findOuterCircleWalkableWorldPosition();
     }
 
-    /** 按玩家最后移动方向锁定集群冲锋波矩形出生区域 */
-    private buildClusterWaveSpawnArea() {
+    /** 按玩家最后移动方向锁定本波全部集群的矩形出生区域 */
+    private buildClusterWaveSpawnAreas(clusterCount: number) {
         /** 玩家节点 */
         const heroNode = app.combatData.heroData.node;
         /** 玩家最后一次有效移动方向 */
         const moveDirection = app.combatData.heroLastMoveDirection;
         /** 矩形内侧长边所在的屏幕外圆周半径 */
         const spawnRadius = this.getOuterCircleRadius();
-
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
-        /** 出生区域朝屏幕外的单位方向 */
-        const outwardDirection = moveDirection.clone().normalize();
-        /** 矩形内侧长边的中点 */
-        const innerEdgeCenter = new Vec3(
-            this.heroWorldPosition.x + outwardDirection.x * spawnRadius,
-            this.heroWorldPosition.y + outwardDirection.y * spawnRadius,
-            this.heroWorldPosition.z,
-        );
-        return { innerEdgeCenter, outwardDirection, spawnedPositions: [] };
+        /** 玩家前进方向的单位向量 */
+        const forwardDirection = moveDirection.clone().normalize();
+        /** 第三个集群优先选择的垂直方向 */
+        const firstSide = Math.random() < 0.5 ? 1 : -1;
+        /** 本波锁定的全部出生区域 */
+        const spawnAreas: ClusterWaveSpawnArea[] = [];
+        for (let i = 0; i < clusterCount; i++) {
+            /** 当前集群朝屏幕外的横向方向 */
+            let directionX: number;
+            /** 当前集群朝屏幕外的纵向方向 */
+            let directionY: number;
+            if (i === 0) {
+                directionX = forwardDirection.x;
+                directionY = forwardDirection.y;
+            } else if (i === 1) {
+                directionX = -forwardDirection.x;
+                directionY = -forwardDirection.y;
+            } else if (i === 2) {
+                directionX = -forwardDirection.y * firstSide;
+                directionY = forwardDirection.x * firstSide;
+            } else if (i === 3) {
+                directionX = forwardDirection.y * firstSide;
+                directionY = -forwardDirection.x * firstSide;
+            } else {
+                /** 第五个起从完整圆周随机选择方向 */
+                const angle = Math.random() * Math.PI * 2;
+                directionX = Math.cos(angle);
+                directionY = Math.sin(angle);
+            }
+            /** 当前集群朝屏幕外的单位方向 */
+            const outwardDirection = new Vec3(directionX, directionY, 0);
+            /** 矩形内侧长边的中点 */
+            const innerEdgeCenter = new Vec3(
+                this.heroWorldPosition.x + directionX * spawnRadius,
+                this.heroWorldPosition.y + directionY * spawnRadius,
+                this.heroWorldPosition.z,
+            );
+            spawnAreas.push({ innerEdgeCenter, outwardDirection, spawnedPositions: [] });
+        }
+        return spawnAreas;
     }
 
     /** 在集群冲锋波锁定的矩形区域内查找间隔足够的可行走坐标 */
@@ -1207,6 +1244,7 @@ export class EnemySpawnSystems extends BaseWindow {
             bossWave: true,
             clearPrevEnemy: false,
             isClusterWave: false,
+            clusterCount: 0,
         };
     }
 
