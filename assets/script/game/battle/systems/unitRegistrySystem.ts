@@ -2,6 +2,7 @@ import { _decorator, BoxCollider2D, CircleCollider2D, Collider2D, Component, Nod
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
+import { UNIT_RVO_AVOIDANCE_ENABLED } from './crowdRvoGroups';
 
 const { ccclass } = _decorator;
 
@@ -1365,12 +1366,14 @@ export class UnitRegistrySystem extends BaseWindow {
             runtime,
             worldPosition,
         );
-        this._battleSpatialHashSystem.updateWorldPosition(
-            BattleSpatialHashChannel.UNIT_RVO,
-            runtime.unitId,
-            runtime,
-            worldPosition,
-        );
+        if (UNIT_RVO_AVOIDANCE_ENABLED) {
+            this._battleSpatialHashSystem.updateWorldPosition(
+                BattleSpatialHashChannel.UNIT_RVO,
+                runtime.unitId,
+                runtime,
+                worldPosition,
+            );
+        }
     }
 
     /** 按受击锚点坐标更新单位所在的目标空间哈希桶 */

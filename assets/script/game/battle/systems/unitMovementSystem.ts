@@ -1,6 +1,7 @@
 import { _decorator, Component } from 'cc';
 import app from '../../../app';
 import type { UnitMove } from '../../entity/unit/unitMove';
+import { CrowdRvoGroups, UNIT_RVO_AVOIDANCE_ENABLED } from './crowdRvoGroups';
 
 const { ccclass } = _decorator;
 
@@ -13,6 +14,23 @@ export class UnitMovementSystem extends Component {
     private readonly _pendingMoves: Set<UnitMove> = new Set<UnitMove>();
     /** 当前是否正在遍历移动单位 */
     private _isProcessing: boolean = false;
+    /** 近场怪群的临时避让分组 */
+    public readonly crowdRvoGroups: CrowdRvoGroups = new CrowdRvoGroups();
+    /** 是否启用临时小组避让，便于同场景对照旧算法 */
+    private _crowdRvoEnabled = true;
+
+    /** 切换小组避让与原有逐单位 RVO */
+    public setCrowdRvoEnabled(enabled: boolean) {
+        if (this._crowdRvoEnabled === enabled) {
+            return;
+        }
+        this._crowdRvoEnabled = enabled;
+        if (enabled) {
+            this.crowdRvoGroups.requestRefresh();
+        } else {
+            this.crowdRvoGroups.clear();
+        }
+    }
 
     /** 登记开始移动的单位 */
     public registerMove(move: UnitMove) {
@@ -31,12 +49,16 @@ export class UnitMovementSystem extends Component {
         if (!this._activeMoves.delete(move) && !this._pendingMoves.delete(move)) {
             throw new Error('[UnitMovementSystem] 移动单位注销失败，单位未登记');
         }
+        this.crowdRvoGroups.removeMove(move);
     }
 
     /** 推进本帧所有活跃移动 */
     protected update(deltaTime: number) {
         if (!app.commonModel.gameStatus) {
             return;
+        }
+        if (UNIT_RVO_AVOIDANCE_ENABLED && this._crowdRvoEnabled) {
+            this.crowdRvoGroups.update(deltaTime, this._activeMoves);
         }
         this._isProcessing = true;
         try {
@@ -57,5 +79,6 @@ export class UnitMovementSystem extends Component {
     protected onDestroy() {
         this._activeMoves.clear();
         this._pendingMoves.clear();
+        this.crowdRvoGroups.clear();
     }
 }

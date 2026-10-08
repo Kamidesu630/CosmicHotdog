@@ -110,6 +110,18 @@ export class BattleCommon extends BaseWindow {
     /** 场上怪物数量文本 */
     private _fieldEnemyNumLabel: Label = null;
 
+    /** 当前避障组数量文本 */
+    private _rvoGroupNumLabel: Label = null;
+
+    /** 避障组数量显示刷新间隔 */
+    private readonly _rvoGroupNumRefreshInterval = 0.1;
+
+    /** 避障组数量显示累计刷新时间 */
+    private _rvoGroupNumRefreshElapsed = 0;
+
+    /** 上次显示的避障组数量 */
+    private _lastDisplayedRvoGroupNum = -1;
+
     /** 自动施法按钮图标 */
     private _autoAttackIcon: Sprite = null;
 
@@ -164,7 +176,9 @@ export class BattleCommon extends BaseWindow {
         this.views['effectParent'] = null;
         this.views['black'] = null;
         this.views['dps'] = null;
+        this.views['gmTest'] = null;
         this.views['unitNum'] = null;
+        this.views['rvoNum'] = null;
         this.views['helpBtn'] = null;
         this.views['listArrow'] = null;
         this.views['autoAttack'] = null;
@@ -173,22 +187,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     public initUI(data?: unknown) {
-        super.initUI();
-        this._goldPanel = new GoldPanel(this.views['gold']);
-        this._expPanel = new ExpPanel(this.views['exp']);
-        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
-        this._timerPanel = new TimerPanel(
-            this.views['battleTime'],
-            this.views['waringTimeRoot'],
-            this.views['waringTime'],
-        );
-        this._autoAttackIcon = this.views['autoAttack'].getChildByName('img').getChildByName('icon').getComponent(Sprite);
-        this.loadAutoAttackIcon();
-        this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
-        this.views['unitNum'].active = false;
-        this.initBattleDpsPanel();
-        this.initGuideArrowSystem();
-        this.initBossBattleTransition();
+        super.initUI(data);
         this.addListener();
     }
 
@@ -234,7 +233,25 @@ export class BattleCommon extends BaseWindow {
         this._bossBattleTransition = bossBattleTransition;
     }
 
-    public addListener() {
+    private addListener() {
+        this._goldPanel = new GoldPanel(this.views['gold']);
+        this._expPanel = new ExpPanel(this.views['exp']);
+        this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
+        this._timerPanel = new TimerPanel(
+            this.views['battleTime'],
+            this.views['waringTimeRoot'],
+            this.views['waringTime'],
+        );
+        this._autoAttackIcon = this.views['autoAttack'].getChildByName('img').getChildByName('icon').getComponent(Sprite);
+        this.loadAutoAttackIcon();
+        this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
+        this._rvoGroupNumLabel = this.views['rvoNum'].getComponent(Label);
+        this.views['gmTest'].active = false;
+        this._rvoGroupNumRefreshElapsed = 0;
+        this._lastDisplayedRvoGroupNum = -1;
+        this.initBattleDpsPanel();
+        this.initGuideArrowSystem();
+        this.initBossBattleTransition();
         app.combatData.commonBattleHUD = this;
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         app.notification.on(AppEventType.UPDATE_EXP_EVENT, this.updateExp, this);
@@ -496,6 +513,13 @@ export class BattleCommon extends BaseWindow {
         this._expPanel.tick(dt);
         this._skillPanel.tick(dt);
         this._weaponIconList.refreshWeaponCooldown();
+        if (this.views['gmTest'].active) {
+            this._rvoGroupNumRefreshElapsed += dt;
+            if (this._rvoGroupNumRefreshElapsed >= this._rvoGroupNumRefreshInterval) {
+                this._rvoGroupNumRefreshElapsed %= this._rvoGroupNumRefreshInterval;
+                this.refreshRvoGroupNum();
+            }
+        }
     }
 
     /** 刷新英雄技能栏 */
@@ -859,8 +883,9 @@ export class BattleCommon extends BaseWindow {
 
     /** 显示场上怪物数量 */
     public showFieldEnemyNum(unitCount: number) {
-        this.views['unitNum'].active = true;
+        this.views['gmTest'].active = true;
         this.refreshFieldEnemyNum(unitCount);
+        this.refreshRvoGroupNum();
     }
 
     /** 刷新场上怪物数量 */
@@ -870,7 +895,17 @@ export class BattleCommon extends BaseWindow {
 
     /** 场上怪物数量是否正在显示 */
     public get isFieldEnemyNumVisible() {
-        return this.views['unitNum'].active;
+        return this.views['gmTest'].active;
+    }
+
+    /** 刷新当前非空避障代理数量，包含单成员代理 */
+    private refreshRvoGroupNum() {
+        /** 当前有效避障代理数量 */
+        const groupCount = app.combatData.unitMovementSystem.crowdRvoGroups.groupCount;
+        if (groupCount !== this._lastDisplayedRvoGroupNum) {
+            this._lastDisplayedRvoGroupNum = groupCount;
+            this._rvoGroupNumLabel.string = `避障组数量：${groupCount}`;
+        }
     }
 
     /** 开始靶场 DPS 统计 */
