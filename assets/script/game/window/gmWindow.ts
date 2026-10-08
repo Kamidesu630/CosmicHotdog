@@ -764,7 +764,7 @@ export class GmWindow extends BaseWindow {
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             itemRuntime.itemPath + '/spriteFrame',
             SpriteFrame,
-            itemRuntime.bundle,
+            'common',
         );
         iconSprite.spriteFrame = iconSpriteFrame;
         nameLabel.string = itemRuntime.name;

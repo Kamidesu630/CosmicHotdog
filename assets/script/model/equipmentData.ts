@@ -1,9 +1,11 @@
-/** 装备配置，沿用物品表的资源字段 */
+/** 独立装备表配置，图标固定使用 common 分包 */
 export interface EquipmentRow {
+    /** 装备配置键 */
+    key: string;
+    /** 装备名称 */
+    name: string;
     /** 装备所属部位类型 */
     itemType: string;
-    /** 图标所属分包 */
-    bundle: string;
     /** 图标资源路径 */
     itemPath: string;
     /** 品质等级 */
@@ -12,6 +14,10 @@ export interface EquipmentRow {
     level: number;
     /** 战力 */
     combat: number;
+    /** 装备专属效果键，不引用通用效果表 */
+    effectKey: string;
+    /** 装备效果数值列表，具体加成规则由后续装备系统定义 */
+    effectValue: number[];
 }
 
 /** 装备存档，每个列表元素代表一件独立装备，0 表示空槽 */
@@ -31,7 +37,7 @@ export class EquipmentData {
     private _state: EquipmentSnapshot = { warehouse: [], heroes: {} };
 
     constructor(
-        /** 物品表读取入口 */
+        /** 独立装备表读取入口 */
         private readonly _getTable: () => Record<string, EquipmentRow>,
         /** 装备变化后统一保存和通知 */
         private readonly _onChanged: () => void,
@@ -47,8 +53,18 @@ export class EquipmentData {
         if (!Number.isInteger(row.grade) || row.grade < 1 || row.grade > 5 ||
             !Number.isInteger(row.level) || row.level < 1 ||
             !Number.isFinite(row.combat) || row.combat < 0 ||
-            typeof row.bundle !== 'string' || typeof row.itemPath !== 'string') {
+            typeof row.key !== 'string' || row.key.trim().length === 0 ||
+            typeof row.name !== 'string' || row.name.trim().length === 0 ||
+            typeof row.itemPath !== 'string' || row.itemPath.trim().length === 0 ||
+            typeof row.effectKey !== 'string' || row.effectKey.trim().length === 0 ||
+            !Array.isArray(row.effectValue) || row.effectValue.length === 0) {
             throw new Error(`[EquipmentData] 装备配置非法: itemId=${itemId}`);
+        }
+        /** 当前装备效果数值索引 */
+        for (let i = 0; i < row.effectValue.length; i++) {
+            if (!Number.isFinite(row.effectValue[i])) {
+                throw new Error(`[EquipmentData] 装备效果数值非法: itemId=${itemId}, index=${i}`);
+            }
         }
         return row;
     }

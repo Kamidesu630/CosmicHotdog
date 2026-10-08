@@ -1,4 +1,4 @@
-import { SpriteFrame } from 'cc';
+﻿import { SpriteFrame } from 'cc';
 import { DataConfig } from './dataConfig';
 import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 import { LoadResMgr } from '../framework/manager/loadResMgr';
@@ -6,14 +6,12 @@ import { LoadResMgr } from '../framework/manager/loadResMgr';
 /** 物品运行时初始化进度回调 */
 export type ItemRuntimeLoadProgressHandler = (completedCount: number, totalCount: number) => void;
 
-/** 物品原始配置 */
+/** 独立掉落物原始配置，普通图标固定使用 common 分包 */
 interface ItemRow {
     /** 物品键 */
     key: string;
     /** 物品名称 */
     name: string;
-    /** 分包名 */
-    bundle: string;
     /** 物品图片路径 */
     itemPath: string;
     /** 特殊掉落预制体所属分包，仅特殊掉落物填写 */
@@ -42,7 +40,7 @@ interface DropPoolItemRow {
     count: number[];
 }
 
-/** 物品运行时数据 */
+/** 掉落物运行时数据，不包含装备和主动使用消耗品 */
 export interface ItemRuntime {
     /** 物品编号 */
     itemId: number;
@@ -50,8 +48,6 @@ export interface ItemRuntime {
     key: string;
     /** 物品名称 */
     name: string;
-    /** 分包名 */
-    bundle: string;
     /** 兼容旧界面的图标路径 */
     icon: string;
     /** 物品图片路径 */
@@ -142,11 +138,10 @@ export class ItemRuntimeData {
 
     /**
      * 获取物品运行时数据
-     * @param itemId 物品编号，对应 itemData 顶层键
+     * @param itemId 物品编号，对应 dropItemData 顶层键
      * @returns ItemRuntime 物品运行时结构
      * - `itemId`：物品编号
      * - `key`：物品键
-     * - `bundle`：资源分包名
      * - `itemPath`：掉落图片路径
      * - `itemType`：物品类型
      * - `effectList`：拾取后执行的效果列表
@@ -187,7 +182,7 @@ export class ItemRuntimeData {
 
     /**
      * 获取指定物品类型的全部物品编号
-     * @param itemType 物品类型字符串，对应 itemData 表中的 itemType
+     * @param itemType 物品类型字符串，对应 dropItemData 表中的 itemType
      * @returns number[] 当前类型下的全部物品编号列表
      */
     public getItemIdListByType(itemType: string) {
@@ -228,7 +223,7 @@ export class ItemRuntimeData {
     /** 构建完整运行时缓存 */
     private async buildRuntimeData(onProgress?: ItemRuntimeLoadProgressHandler) {
         /** 物品原始配置表 */
-        const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('itemData');
+        const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('dropItemData');
         /** 按掉落池编号索引的掉落池原始配置表 */
         const dropPoolItemTable = this._dataConfig.getTable<Record<string, DropPoolItemRow>>('dropPoolItemData');
         /** 效果运行时索引 */
@@ -255,15 +250,15 @@ export class ItemRuntimeData {
             /** 物品配置 */
             const itemRow = itemTable[itemRowKey];
             /** 物品编号 */
-            const itemId = this.parseConfigKeyId('itemData', itemRowKey, 'itemId');
+            const itemId = this.parseConfigKeyId('dropItemData', itemRowKey, 'itemId');
             /** 特殊掉落预制体配置 */
             const specialDropConfig = this.readSpecialDropConfig(itemRow, itemRowKey);
             /** 效果编号列表 */
-            const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'itemData', itemRowKey);
+            const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'dropItemData', itemRowKey);
             /** 效果数值列表 */
-            const effectValueList = this.readRequiredNumberListField(itemRow, 'effectValue', 'itemData', itemRowKey, false);
+            const effectValueList = this.readRequiredNumberListField(itemRow, 'effectValue', 'dropItemData', itemRowKey, false);
             /** 效果持续时间列表 */
-            const effectDurationList = this.readRequiredNumberListField(itemRow, 'effectDuration', 'itemData', itemRowKey, false);
+            const effectDurationList = this.readRequiredNumberListField(itemRow, 'effectDuration', 'dropItemData', itemRowKey, false);
             /** 掉落物持续时间 */
             const dropDuration = this.readDropDuration(itemRow, itemRowKey);
             this.ensureListLengthMatch(itemRowKey, 'effectId', effectIdList.length, 'effectValue', effectValueList.length);
@@ -280,7 +275,7 @@ export class ItemRuntimeData {
                 /** 当前效果运行时数据 */
                 const effectRuntime = effectRuntimeMap.get(effectId);
                 if (!effectRuntime) {
-                    throw new Error(`[ItemRuntimeData] 物品效果不存在: table=itemData, row=${itemRowKey}, effectId=${effectId}`);
+                    throw new Error(`[ItemRuntimeData] 物品效果不存在: table=dropItemData, row=${itemRowKey}, effectId=${effectId}`);
                 }
                 effectRuntimeList.push({
                     effectId: effectRuntime.effectId,
@@ -295,7 +290,6 @@ export class ItemRuntimeData {
                 itemId: itemId,
                 key: String(itemRow.key),
                 name: String(itemRow.name),
-                bundle: String(itemRow.bundle),
                 icon: String(itemRow.itemPath),
                 itemPath: String(itemRow.itemPath),
                 isSpecialDrop: specialDropConfig.isSpecialDrop,
@@ -321,7 +315,7 @@ export class ItemRuntimeData {
         /** 掉落物持续时间 */
         const dropDuration = Number(itemRow.dropDuration);
         if (!Number.isFinite(dropDuration) || (dropDuration < 0 && dropDuration !== -1)) {
-            throw new Error(`[ItemRuntimeData] 掉落物持续时间非法: table=itemData, row=${itemRowKey}, field=dropDuration, value=${itemRow.dropDuration}`);
+            throw new Error(`[ItemRuntimeData] 掉落物持续时间非法: table=dropItemData, row=${itemRowKey}, field=dropDuration, value=${itemRow.dropDuration}`);
         }
         return dropDuration;
     }
@@ -333,7 +327,7 @@ export class ItemRuntimeData {
         /** 是否配置特殊路径字段 */
         const hasSpecialPath = Object.prototype.hasOwnProperty.call(itemRow, 'specialPath');
         if (hasSpecialBundle !== hasSpecialPath) {
-            throw new Error(`[ItemRuntimeData] 特殊掉落预制体配置不完整: table=itemData, row=${itemRowKey}`);
+            throw new Error(`[ItemRuntimeData] 特殊掉落预制体配置不完整: table=dropItemData, row=${itemRowKey}`);
         }
         if (!hasSpecialBundle) {
             return {
@@ -348,10 +342,10 @@ export class ItemRuntimeData {
         /** 特殊掉落预制体路径 */
         const specialPath = itemRow.specialPath;
         if (typeof specialBundle !== 'string' || specialBundle.trim().length <= 0) {
-            throw new Error(`[ItemRuntimeData] 特殊掉落预制体分包非法: table=itemData, row=${itemRowKey}`);
+            throw new Error(`[ItemRuntimeData] 特殊掉落预制体分包非法: table=dropItemData, row=${itemRowKey}`);
         }
         if (typeof specialPath !== 'string' || specialPath.trim().length <= 0) {
-            throw new Error(`[ItemRuntimeData] 特殊掉落预制体路径非法: table=itemData, row=${itemRowKey}`);
+            throw new Error(`[ItemRuntimeData] 特殊掉落预制体路径非法: table=dropItemData, row=${itemRowKey}`);
         }
         return {
             isSpecialDrop: true,
@@ -390,7 +384,7 @@ export class ItemRuntimeData {
         itemRuntime.spriteFrame = await this._loadResMgr.loadAsset<SpriteFrame>(
             spriteFramePath,
             SpriteFrame,
-            itemRuntime.bundle,
+            'common',
         );
     }
 
@@ -601,7 +595,7 @@ export class ItemRuntimeData {
         leftLength: number,
         rightFieldName: string,
         rightLength: number,
-        tableName: string = 'itemData',
+        tableName: string = 'dropItemData',
     ) {
         if (leftLength === rightLength) {
             return;

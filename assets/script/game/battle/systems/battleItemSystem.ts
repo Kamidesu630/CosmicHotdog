@@ -1,4 +1,4 @@
-import { _decorator, Node } from 'cc';
+﻿import { _decorator, Node } from 'cc';
 import app from '../../../app';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -18,7 +18,7 @@ export class BattleItemSystem extends BaseWindow {
 
     /**
      * 按物品编号执行物品效果
-     * @param itemId 物品编号，对应 itemData 表主键
+     * @param itemId 物品编号，对应 dropItemData 表主键
      * @param targetNode 生效目标节点，表示这次物品效果作用到谁
      */
     public async applyItemById(

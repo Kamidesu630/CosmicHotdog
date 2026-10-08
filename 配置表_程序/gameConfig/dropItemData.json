@@ -2,7 +2,6 @@
   "501": {
     "key": "gold",
     "name": "金币",
-    "bundle": "common",
     "itemPath": "item/icon_common_item_gold",
     "itemType": "currency",
     "effectId": [
@@ -18,7 +17,6 @@
   "502": {
     "key": "exp",
     "name": "经验",
-    "bundle": "common",
     "itemPath": "item/icon_common_item_exp",
     "itemType": "exp",
     "effectId": [
@@ -34,7 +32,6 @@
   "503": {
     "key": "heal",
     "name": "生命值恢复",
-    "bundle": "common",
     "itemPath": "item/icon_common_item_heal",
     "itemType": "heal",
     "effectId": [
@@ -53,7 +50,6 @@
   "504": {
     "key": "bigExp",
     "name": "大经验",
-    "bundle": "common",
     "itemPath": "item/icon_common_item_bigExp",
     "itemType": "exp",
     "effectId": [
@@ -69,7 +65,6 @@
   "505": {
     "key": "physical",
     "name": "体力",
-    "bundle": "common",
     "itemPath": "item/icon_common_item_physical",
     "itemType": "physical",
     "effectId": [
@@ -81,21 +76,5 @@
     "effectDuration": [
       0
     ]
-  },
-  "506": {
-    "key": "weapon_1",
-    "name": "葫芦",
-    "bundle": "common",
-    "itemPath": "item/icon_common_item_bigExp",
-    "itemType": "weapon",
-    "effectId": [
-      1
-    ],
-    "effectValue": [
-      1
-    ],
-    "grade": 1,
-    "level": 1,
-    "combat": 50
   }
 }

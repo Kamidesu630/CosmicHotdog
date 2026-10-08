@@ -1,0 +1,15 @@
+{
+  "506": {
+    "key": "weapon_1",
+    "name": "葫芦",
+    "itemPath": "item/icon_common_item_bigExp",
+    "itemType": "weapon",
+    "grade": 1,
+    "level": 1,
+    "combat": 50,
+    "effectKey": "1",
+    "effectValue": [
+      1
+    ]
+  }
+}

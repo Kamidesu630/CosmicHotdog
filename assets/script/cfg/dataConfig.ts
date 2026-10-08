@@ -21,9 +21,9 @@ const REMOTE_CONFIG_CONTENT_PREFIX = 'content:';
 /** 当前客户端支持的全部远程配置表名称 */
 const REMOTE_CONFIG_TABLE_NAME_LIST = [
     '301bossTimeData', 'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
-    'colorAffixData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dropPoolItemData', 'durationUpgrade',
-    'effectData', 'enemySkillData', 'endlessData', 'expData', 'expGainUpgrade', 'gameRules', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
-    'heroData', 'itemData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
+    'colorAffixData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
+    'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'expData', 'expGainUpgrade', 'gameRules', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
+    'heroData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
     'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',

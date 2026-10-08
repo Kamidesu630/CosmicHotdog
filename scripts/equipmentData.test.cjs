@@ -22,8 +22,8 @@ const table = {};
 /** 固定部位类型 */
 const types = ['head', 'clothing', 'legs', 'weapon', 'accessory'];
 for (let i = 0; i < types.length; i++) {
-    table[100 + i] = { itemType: types[i], bundle: 'common', itemPath: 'item/test', grade: 1,
-        level: 1, combat: 10 };
+    table[100 + i] = { key: `equipment_${i}`, name: '测试装备', itemType: types[i], itemPath: 'item/test', grade: 1,
+        level: 1, combat: 10, effectKey: 'equipmentSpecial', effectValue: [1] };
 }
 table[200] = { ...table[104], combat: 20 };
 table[201] = { ...table[104], combat: 30 };

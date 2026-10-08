@@ -1,4 +1,4 @@
-import { _decorator, Label, Sprite, Tween, UIOpacity, Vec3, tween } from 'cc';
+﻿import { _decorator, Label, Sprite, Tween, UIOpacity, Vec3, tween } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 const { ccclass } = _decorator;
@@ -8,7 +8,7 @@ export const TIPS_CONST_POOL_KEY = 'tipsConst';
 
 /** 通用消耗提示初始化数据 */
 export interface TipsConstInitData {
-    /** 消耗物品编号，对应 itemData 顶层键 */
+    /** 消耗物品编号，对应 dropItemData 顶层键 */
     itemId: number;
     /** 消耗数量，传入正数后自动显示为负数 */
     count: number;

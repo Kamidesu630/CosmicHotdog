@@ -134,7 +134,7 @@ export interface IaaStatisticsCacheData {
 export class UserModel{
     /** 装备数据统一接入本地及云端用户快照 */
     public readonly equipment = new EquipmentData(
-        () => app.dataConfig.getTable<Record<string, EquipmentRow>>('itemData'),
+        () => app.dataConfig.getTable<Record<string, EquipmentRow>>('equipmentData'),
         () => {
             this.saveToLocalCache();
             app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);

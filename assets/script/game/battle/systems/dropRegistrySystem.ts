@@ -1,4 +1,4 @@
-import { _decorator, Camera, Layers, Node, Sprite, tween, Tween, UITransform, Vec3 } from 'cc';
+﻿import { _decorator, Camera, Layers, Node, Sprite, tween, Tween, UITransform, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -150,7 +150,7 @@ export class DropRegistrySystem extends BaseWindow {
     /**
      * 注册一个可拾取掉落物
      * @param node 掉落物节点，通常是挂了 DropItem 的地面物体
-     * @param itemId 物品编号，对应 itemData 表主键
+     * @param itemId 物品编号，对应 dropItemData 表主键
      * @param count 物品数量，表示这一个掉落节点拾取后发放几次该物品
      * @param dropItem 掉落表现脚本，用于绑定 dropId 和回收动画
      * @returns DropRuntime 掉落运行时结构

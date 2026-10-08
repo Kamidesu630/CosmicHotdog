@@ -246,7 +246,7 @@ export class EquipWindow extends BaseWindow {
             view.levelLabel.string = `Lv.${row.level}`;
             view.iconSprite.spriteFrame = null;
             if (!this._icons.has(itemId)) {
-                this._icons.set(itemId, app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, row.bundle));
+                this._icons.set(itemId, app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common'));
             }
             this._icons.get(itemId).then((frame) => {
                 if (version === view.version && isValid(view.node, true)) {
