@@ -62,10 +62,12 @@ async function main() {
     const { ItemRuntimeData } = loadModule('assets/script/cfg/itemRuntimeData.ts');
     /** 装备数据类 */
     const { EquipmentData } = loadModule('assets/script/model/equipmentData.ts');
+    /** 品质成长配置整理类 */
+    const { EquipmentGrowthData } = loadModule('assets/script/cfg/equipmentGrowthData.ts');
     /** 实际游戏配置缓存 */
     const config = new DataConfig();
     await config.ensureLoaded();
-    for (const tableName of ['dropItemData', 'consumableData', 'equipmentData', 'dropPoolItemData']) {
+    for (const tableName of ['dropItemData', 'consumableData', 'equipmentData', 'equipmentGrowthData', 'dropPoolItemData']) {
         assert.ok(loadedTables.includes(tableName));
         assert.deepEqual(config.getTable(tableName), readConfig(tableName));
         assert.deepEqual(readConfig(tableName), JSON.parse(fs.readFileSync(
@@ -116,8 +118,67 @@ async function main() {
     }
     /** 独立装备配置 */
     const equipmentTable = config.getTable('equipmentData');
+    /** 装备品质和初始强化等级校验 */
+    const growthData = new EquipmentGrowthData(config);
+    await growthData.ensureInitialized();
+    assert.deepEqual([1, 2, 3, 4, 5].map((grade) => growthData.getGrowth(grade).maxLevel), [5, 10, 15, 20, 25]);
+    assert.equal(Object.keys(equipmentTable).length, 26);
+    /** 项目真实属性键集合 */
+    const attributeKeys = new Set(Object.values(config.getTable('attributeData')).map((row) => row.statsKey));
+    /** 新模板部位数量 */
+    const templateCounts = { head: 0, clothing: 0, legs: 0, weapon: 0, accessory: 0 };
+    for (const [itemId, row] of Object.entries(equipmentTable)) {
+        assert.equal(row.initEnhanceLevel, 0);
+        assert.equal(row.level, 1);
+        assert.ok(fs.existsSync(path.join(projectRoot, 'assets/res/common', `${row.itemPath}.png`)));
+        if (itemId !== '506') {
+            assert.ok(attributeKeys.has(row.effectKey));
+            assert.equal(row.effectValue.length, 1);
+            templateCounts[row.itemType]++;
+        }
+    }
+    assert.deepEqual(Object.values(templateCounts), [5, 5, 5, 5, 5]);
+    /** 按文档公式核验配置中的品质及强化倍率，不执行玩家强化操作 */
+    const combatByConfig = (baseCombat, grade, level) => {
+        /** 当前品质成长参数 */
+        const growth = growthData.getGrowth(grade);
+        return Math.round(baseCombat * growth.attributeRate * (1 + level * growth.enhanceRate));
+    };
+    /** 文档要求的品质一测试配置 */
+    const commonGrowth = growthData.getGrowth(1);
+    assert.equal(combatByConfig(50, 1, 5), 60);
+    assert.equal(combatByConfig(50, 5, 25), 300);
+    assert.equal(Math.ceil(commonGrowth.costBase * Math.pow(commonGrowth.costRate, 0)), 100);
+    assert.equal(Math.ceil(commonGrowth.costBase * Math.pow(commonGrowth.costRate, 1)), 113);
+    console.log('成长配置公式核验：普通+5战力=60；传说+25战力=300；普通+0升+1成本=100；普通+1升+2成本=113');
+    /** 非法品质成长配置的边界值 */
+    const invalidGrowthValues = { maxLevel: -1, attributeRate: 0, enhanceRate: -0.01, costBase: -1, costRate: 0.99 };
+    for (const [field, value] of Object.entries(invalidGrowthValues)) {
+        /** 当前非法成长配置 */
+        const invalidGrowthTable = { ...config.getTable('equipmentGrowthData'), 1: { ...commonGrowth, [field]: value } };
+        await assert.rejects(() => new EquipmentGrowthData({
+            ensureLoaded: async () => {},
+            getTable: (name) => name === 'equipmentGrowthData' ? invalidGrowthTable : equipmentTable,
+        }).ensureInitialized(), /品质成长配置非法/);
+    }
+    /** 缺失品质的成长表 */
+    const missingGrowthTable = { ...config.getTable('equipmentGrowthData') };
+    delete missingGrowthTable[5];
+    await assert.rejects(() => new EquipmentGrowthData({
+        ensureLoaded: async () => {},
+        getTable: (name) => name === 'equipmentGrowthData' ? missingGrowthTable : equipmentTable,
+    }).ensureInitialized(), /品质成长配置缺失/);
+    /** 初始强化超过品质上限的装备配置 */
+    const invalidEnhanceTable = { ...equipmentTable, 506: { ...equipmentTable[506], initEnhanceLevel: 6 } };
+    await assert.rejects(() => new EquipmentGrowthData({
+        ensureLoaded: async () => {},
+        getTable: (name) => name === 'equipmentData' ? invalidEnhanceTable : config.getTable(name),
+    }).ensureInitialized(), /初始品质或强化等级非法/);
     /** 使用正式装备表创建的仓库 */
     const equipment = new EquipmentData(() => equipmentTable, () => {});
+    for (const itemId of Object.keys(equipmentTable)) {
+        equipment.getRow(Number(itemId));
+    }
     equipment.restore({ warehouse: [506], heroes: {} });
     assert.equal(equipment.equipAll(1), true);
     assert.equal(equipment.getSlots(1)[3], 506);

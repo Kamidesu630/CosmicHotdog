@@ -15,6 +15,7 @@ import { EntryRuntimeData } from './cfg/entryRuntimeData';
 import { EffectRuntimeData } from './cfg/effectRuntimeData';
 import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
+import { EquipmentGrowthData } from './cfg/equipmentGrowthData';
 import { SkillRuntimeData } from './cfg/skillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
 import { GameRulesConfig } from './game/battle/config/gameRulesConfig';
@@ -79,6 +80,8 @@ class App{
     private _heroRuntimeData!:HeroRuntimeData;
     /**物品运行时整理器 */
     private _itemRuntimeData!:ItemRuntimeData;
+    /** 装备品质及强化成长配置 */
+    private _equipmentGrowthData!: EquipmentGrowthData;
     /**技能 prefab 运行时整理器 */
     private _skillRuntimeData!:SkillRuntimeData;
     /**技能运行时整理器 */
@@ -151,6 +154,7 @@ class App{
         this._colorAffixRuntimeData = new ColorAffixRuntimeData(this._dataConfig);
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData, this._loadResMgr);
+        this._equipmentGrowthData = new EquipmentGrowthData(this._dataConfig);
         this._skillRuntimeData = new SkillRuntimeData(this._dataConfig);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._gameRulesConfig = new GameRulesConfig(this._dataConfig);
@@ -187,6 +191,8 @@ class App{
     private async initializeRuntimeData(onProgress?: RuntimeDataLoadProgressHandler) {
         this.notifyRuntimeDataLoadProgress(onProgress, '正在整理词条配置...');
         await this._entryRuntimeData.ensureInitialized();
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在校验装备成长配置...');
+        await this._equipmentGrowthData.ensureInitialized();
         this.notifyRuntimeDataLoadProgress(onProgress, '正在预加载物品图标...');
         await this._itemRuntimeData.ensureInitialized((completedCount, totalCount) => {
             this.notifyRuntimeDataLoadProgress(onProgress, `正在预加载物品图标 (${completedCount}/${totalCount})...`);
@@ -369,6 +375,11 @@ class App{
     /**获取物品运行时整理器 */
     public get itemRuntimeData(): ItemRuntimeData {
         return this._itemRuntimeData;
+    }
+
+    /** 获取装备品质及强化成长配置 */
+    public get equipmentGrowthData() {
+        return this._equipmentGrowthData;
     }
 
     /**获取技能 prefab 运行时整理器 */

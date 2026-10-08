@@ -12,6 +12,8 @@ export interface EquipmentRow {
     grade: number;
     /** 装备等级 */
     level: number;
+    /** 初始强化等级，与原有装备等级分开保存 */
+    initEnhanceLevel: number;
     /** 战力 */
     combat: number;
     /** 装备专属效果键，不引用通用效果表 */
@@ -52,6 +54,7 @@ export class EquipmentData {
         }
         if (!Number.isInteger(row.grade) || row.grade < 1 || row.grade > 5 ||
             !Number.isInteger(row.level) || row.level < 1 ||
+            !Number.isInteger(row.initEnhanceLevel) || row.initEnhanceLevel < 0 ||
             !Number.isFinite(row.combat) || row.combat < 0 ||
             typeof row.key !== 'string' || row.key.trim().length === 0 ||
             typeof row.name !== 'string' || row.name.trim().length === 0 ||
