@@ -36,8 +36,6 @@
     "name": "生命值恢复",
     "bundle": "common",
     "itemPath": "item/icon_common_item_heal",
-    "specialBundle": "battleCommon",
-    "specialPath": "prefab/item/dropHeal",
     "itemType": "heal",
     "effectId": [
       5
@@ -48,7 +46,9 @@
     "effectDuration": [
       0
     ],
-    "dropDuration": -1
+    "dropDuration": -1,
+    "specialBundle": "battleCommon",
+    "specialPath": "prefab/item/dropHeal"
   },
   "504": {
     "key": "bigExp",
@@ -81,5 +81,21 @@
     "effectDuration": [
       0
     ]
+  },
+  "506": {
+    "key": "weapon_1",
+    "name": "葫芦",
+    "bundle": "common",
+    "itemPath": "item/icon_common_item_bigExp",
+    "itemType": "weapon",
+    "effectId": [
+      1
+    ],
+    "effectValue": [
+      1
+    ],
+    "grade": 1,
+    "level": 1,
+    "combat": 50
   }
 }

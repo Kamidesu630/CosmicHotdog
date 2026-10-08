@@ -1,0 +1,15 @@
+新增装备系统界面：
+界面预制体名称为equipWindow，对应界面脚本逻辑为：equipWindow
+battleHero战斗角色预览，结构与heroWindow选择界面一致，根据sceleHeroRoot选定的角色动态切换；sceleHeroRoot结构与heroWindow一致，逻辑是点击头像及切换角色，每个角色装备的装备互相独立；
+
+新增equip，下辖两个子节点left、right，各自3个子节点，左边equip_1~3右边equip_4~6；equip_1~3分别是头部、服饰、腿部装备；equip_4~6分别是武器、饰品1、饰品2；equip节点grade带有img节点动态替换common/item/img_common_grade_1~5；根据物品表中grade等级，如果是1则替换为img_common_grade_1以此类推；
+icon是图标同理也有一个img图片节点，动态替换物品表中的icon字段；level为道具等级，带有一个txt节点，动态修改为物品表中的level字段，格式为Lv.xx；
+scele为选定框，点击后选定该物品，再次点击取消；为唯一状态，如果点击equip_1后再次点击equip_2则1灭，2亮；
+
+equipAll为一键装备道具，点击后将玩家所有部位，替换为玩家仓库中持有的同类战力值即物品表中combat字段最大的装备，如果仓库中没有战力大于已装备战力则不替换；
+combat为战力值统计，带有一个num子节点，统计玩家携带装备的战力值直接赋值
+
+mainContent_1带有三个子节点heal、attack、details，heal、attack主要修改玩家生命值与对应的攻击力，参数为角色+装备携带后的最后加成；
+details下辖一个btn子节点，点击btn按钮后跳转角色选择界面；
+
+mainContent_2为仓库节点mainContent_2/warehouse/view/content/item重点是这个，玩家仓库每有一个道具则克隆一个item节点，并动态修改节点内容，结构与equip节点一致，逻辑同equip节点一致；区别在于equip_1点亮的时候，在点击仓库中的item，如果装备类型一致则两者互相替换如果不一致则equip_1灭item亮，反之如果玩家先点击仓库中的item，在点击equip_1如果装备类型一致则两者互相替换，反之则取消点击，点亮equip_1，item则灭；
