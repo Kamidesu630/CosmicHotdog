@@ -77,6 +77,7 @@ export class StartWindow extends BaseWindow {
         this.views['gift'] = null;
         this.views['rank'] = null;
         this.views['main'] = null;
+        this.views['equip'] = null;
 
         this.views['headIcon'] = null;
 
@@ -94,6 +95,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
         this.bindClickEvent(this.views['rank'], this.openRankWindow,true);
+        this.bindClickEvent(this.views['equip'], this.openEquipWindow,true);
         this.initGiftButtonState();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
@@ -441,6 +443,11 @@ export class StartWindow extends BaseWindow {
     /**开启英雄系统窗口*/
     public openHeroWindow() {
         this.openIndependentWindow(AppEventType.GAME_HERO_WINDOW);
+    }
+
+    /**开启装备系统窗口*/
+    public openEquipWindow() {
+        this.openIndependentWindow(AppEventType.GAME_EQUIP_WINDOW);
     }
 
     /**开启头像选择窗口*/

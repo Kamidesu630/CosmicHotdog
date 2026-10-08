@@ -22,6 +22,7 @@ import { VictoryWindow } from "../game/window/victoryWindow";
 import { RewardAdPopUpWindow } from "../game/window/rewardAdPopUpWindow";
 import { ControlModeWindow } from "../game/window/controlModeWindow";
 import { RankPopWindow } from "../game/window/rankPopWindow";
+import { EquipWindow } from "../game/window/equipWindow";
 
 
 /**窗口配置表类型 */
@@ -281,6 +282,16 @@ export class WindowConfig {
             prefabPath:"prefab/window/rankWindow",
             bundleName:"rankWindow",
             script:RankPopWindow,
+            isPopUpAnim:true,
+            hideStartMain: true,
+        })
+
+        // 角色装备界面
+        this.addConfig({
+            eventName:AppEventType.GAME_EQUIP_WINDOW,
+            prefabPath:"prefab/window/equipWindow",
+            bundleName:"equipWindow",
+            script:EquipWindow,
             isPopUpAnim:true,
             hideStartMain: true,
         })
