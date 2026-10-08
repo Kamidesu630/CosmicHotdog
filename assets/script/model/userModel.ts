@@ -4,6 +4,7 @@ import { DataConfig } from "../cfg/dataConfig";
 import { buildShopUpgradeConfigList } from "../cfg/shopUpgradeConfig";
 import { LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
 import { GameRulesConfig, BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../game/battle/config/gameRulesConfig';
+import { EquipmentData, EquipmentRow, EquipmentSnapshot } from './equipmentData';
 
 export interface PlayerHeroAttributeUpgradeData {
     /**属性键*/
@@ -56,6 +57,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 装备仓库与各角色装备，旧存档迁移时允许缺失 */
+    equipment?: EquipmentSnapshot;
     /**玩家金币*/
     gold: number;
     /**玩家体力*/
@@ -129,6 +132,14 @@ export interface IaaStatisticsCacheData {
 }
 
 export class UserModel{
+    /** 装备数据统一接入本地及云端用户快照 */
+    public readonly equipment = new EquipmentData(
+        () => app.dataConfig.getTable<Record<string, EquipmentRow>>('itemData'),
+        () => {
+            this.saveToLocalCache();
+            app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        },
+    );
     /** 用户缓存版本 */
     private static readonly CACHE_VERSION = 1;
 
@@ -975,6 +986,7 @@ export class UserModel{
                 isSkillLayoutOpen: this._isSkillLayoutOpen,
             },
             progress: {
+                equipment: this.equipment.snapshot(),
                 gold: this._gold,
                 physical: {
                     physical: this._physical.physical,
@@ -1010,6 +1022,7 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        this.equipment.restore(progressCacheData.equipment);
         this._gold = Math.max(0, progressCacheData.gold | 0);
         /** 固定最大体力值 */
         const maxPhysical = this._physical.maxPhysical;

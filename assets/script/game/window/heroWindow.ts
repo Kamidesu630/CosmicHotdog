@@ -157,9 +157,7 @@ export class HeroWindow extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI(data);
-        this.cacheNode();
-        this.addListener();
-        this.initializeHeroWindow();
+        this.addListener(data);
     }
 
     /** 缓存固定界面节点 */
@@ -189,7 +187,8 @@ export class HeroWindow extends BaseWindow {
     }
 
     /** 绑定窗口交互与数据事件 */
-    private addListener() {
+    private addListener(data?: { heroId?: number }) {
+        this.cacheNode();
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose,true,'close');
         this.bindClickEvent(this._normalButtonNode, this.onClickUseHero,true);
         for (let i = 0; i < this._skillTipsViewList.length; i++) {
@@ -202,10 +201,11 @@ export class HeroWindow extends BaseWindow {
         this.bindClickEvent(this._descTouchNode, this.onClickDescTouch);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshHeroProfileState, this);
+        this.initializeHeroWindow(data).catch((error) => console.error('[HeroWindow] 界面初始化失败', error));
     }
 
     /** 初始化头像列表与当前英雄详情 */
-    private async initializeHeroWindow() {
+    private async initializeHeroWindow(data?: { heroId?: number }) {
         /** 本次头像资源刷新序号 */
         const refreshVersion = ++this._heroHeadRefreshVersion;
         await app.heroRuntimeData.ensureInitialized();
@@ -218,7 +218,7 @@ export class HeroWindow extends BaseWindow {
 
         this._heroHeadPrefab = heroHeadPrefab;
         /** 当前出战英雄编号 */
-        const currentHeroId = app.userModel.useHeroId;
+        const currentHeroId = data !== undefined && data.heroId !== undefined ? data.heroId : app.userModel.useHeroId;
         this._selectedHeroId = currentHeroId;
         await Promise.all([
             this.buildHeroHeadList(refreshVersion),
@@ -335,15 +335,17 @@ export class HeroWindow extends BaseWindow {
 
     /** 刷新角色基础信息 */
     private refreshHeroBasicInfo(heroRuntime: HeroRuntime) {
+        /** 当前角色基础属性与现有局外养成后的最终属性 */
+        const attributes = app.heroDataSystem.getHeroPreviewAttributes(heroRuntime.heroId);
         /** 生命值预览比例 */
-        const healthRate = Math.max(0, Math.min(1, heroRuntime.health / this._healthBarMaxValue));
+        const healthRate = Math.max(0, Math.min(1, attributes.health / this._healthBarMaxValue));
         /** 攻击力预览比例 */
-        const attackRate = Math.max(0, Math.min(1, heroRuntime.baseAttack / this._attackBarMaxValue));
+        const attackRate = Math.max(0, Math.min(1, attributes.attack / this._attackBarMaxValue));
         this._heroNameLabel.string = heroRuntime.name;
         this.playAttributeBarAnimation(this._healthBarSprite, healthRate);
-        this._healthValueLabel.string = `${heroRuntime.health}`;
+        this._healthValueLabel.string = `${attributes.health}`;
         this.playAttributeBarAnimation(this._attackBarSprite, attackRate);
-        this._attackValueLabel.string = `${heroRuntime.baseAttack}`;
+        this._attackValueLabel.string = `${attributes.attack}`;
         this._descLabel.string = heroRuntime.desc;
     }
 

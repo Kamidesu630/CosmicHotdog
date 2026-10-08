@@ -96,6 +96,7 @@
     ],
     "grade": 1,
     "level": 1,
-    "combat": 50
+    "combat": 50,
+    "effectDuration": [0]
   }
 }

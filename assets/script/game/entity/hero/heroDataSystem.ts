@@ -1,5 +1,5 @@
 import app from "../../../app";
-import { buildShopUpgradeConfigList } from "../../../cfg/shopUpgradeConfig";
+import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel } from "../../../cfg/shopUpgradeConfig";
 import { HeroRuntimeData } from "../../../cfg/heroRuntimeData";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
 
@@ -49,6 +49,43 @@ export class HeroDataSystem {
         heroList.push(newHeroData);
         this._userModel.heroList = heroList;
         return newHeroData;
+    }
+
+    /** 获取角色最终生命与攻击预览，计算顺序与战斗属性一致 */
+    public getHeroPreviewAttributes(heroId: number) {
+        /** 角色基础配置 */
+        const hero = this._heroRuntimeData.getHeroRuntime(heroId);
+        /** 固定属性加成及百分比累计值 */
+        const modifiers = { health: 0, healthPercent: 0, attack: 0, attackPercent: 0 };
+        /** 局外商店完整配置 */
+        const configs = buildShopUpgradeConfigList(app.dataConfig);
+        for (const config of configs) {
+            if (!this.hasAvailableShopUpgradeEntryKey(config.entryKey)) {
+                continue;
+            }
+            /** 当前角色购买等级 */
+            const level = this.getHeroAttributeUpgradeLevel(heroId, config.entryKey);
+            if (level > 0) {
+                /** 对应等级的最终效果值 */
+                const value = getShopUpgradeLevelConfigByLevel(config, level).value;
+                /** 本项效果编号列表 */
+                const effectIds = Array.isArray(config.effectId) ? config.effectId : [config.effectId];
+                for (const effectId of effectIds) {
+                    /** 对应属性效果执行键 */
+                    const key = app.effectRuntimeData.getEffectRuntime(effectId).effectKey;
+                    switch (key) {
+                        case 'addMaxHp': modifiers.health += value; break;
+                        case 'addMaxHpPct': modifiers.healthPercent += value; break;
+                        case 'addAttack': modifiers.attack += value; break;
+                        case 'addAttackPct': modifiers.attackPercent += value; break;
+                    }
+                }
+            }
+        }
+        return {
+            health: (hero.health + modifiers.health) * (100 + modifiers.healthPercent) / 100,
+            attack: (hero.baseAttack + modifiers.attack) * (100 + modifiers.attackPercent) / 100,
+        };
     }
 
     /**获取当前使用英雄局外养成数据*/

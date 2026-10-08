@@ -13,3 +13,17 @@ mainContent_1带有三个子节点heal、attack、details，heal、attack主要�
 details下辖一个btn子节点，点击btn按钮后跳转角色选择界面；
 
 mainContent_2为仓库节点mainContent_2/warehouse/view/content/item重点是这个，玩家仓库每有一个道具则克隆一个item节点，并动态修改节点内容，结构与equip节点一致，逻辑同equip节点一致；区别在于equip_1点亮的时候，在点击仓库中的item，如果装备类型一致则两者互相替换如果不一致则equip_1灭item亮，反之如果玩家先点击仓库中的item，在点击equip_1如果装备类型一致则两者互相替换，反之则取消点击，点亮equip_1，item则灭；
+
+节点获取方式采用this.views['left'].getChildByName('equip_1')；类似这样的形式，不改节点名称
+
+实现约定：
+- dismantle 暂不处理。
+- 装备配置沿用 itemData 表。itemType 依次使用 head、clothing、legs、weapon、accessory；两个饰品槽共用 accessory 类型。
+- 图标沿用现有 itemPath 字段（物品运行时的 icon 字段由 itemPath 映射），bundle 指定图标分包。
+- 装备配置必须提供 grade（1~5）、level（正整数）、combat（非负数）。itemData 不使用 health、attack 字段计算装备加成。
+- 装备的生命值、攻击力加成计算方式待定，当前仅统计装备战力；生命、攻击展示及战斗属性沿用角色基础属性与现有局外养成逻辑。
+- 仓库及角色装备写入用户快照 progress.equipment，本地保存与云端同步沿用现有快照链路。旧存档缺少该模块时初始化为空仓库和空槽，不自动发放装备。
+- 获得装备入口为 app.userModel.equipment.addItem(物品编号, 数量)，默认数量 1；例如 addItem(506) 获得一件当前配置的武器。
+- 同编号的不同装备按独立件数保存。装备只属于仓库或一个角色，同类型换装后原装备返回仓库。一键装备不会从其他角色身上拿装备。
+- 换装成功后取消选中。仓库展示项按最大已展示数量复用，关闭窗口后随界面释放。
+- 数据规则验证命令：node scripts/equipmentData.test.cjs；类型检查：npm run typecheck。
