@@ -91,6 +91,8 @@ export enum AppEventType {
     GAME_RANK_WINDOW = "GAME_RANK_WINDOW",
     /**角色装备界面*/
     GAME_EQUIP_WINDOW = "GAME_EQUIP_WINDOW",
+    /**装备详情界面*/
+    GAME_EQUIP_POP_WINDOW = "GAME_EQUIP_POP_WINDOW",
 
 
 
