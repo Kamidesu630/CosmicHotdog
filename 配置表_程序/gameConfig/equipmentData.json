@@ -1,18 +1,4 @@
 {
-  "506": {
-    "key": "weapon_1",
-    "name": "葫芦",
-    "itemPath": "item/icon_item_head",
-    "itemType": "weapon",
-    "grade": 1,
-    "level": 1,
-    "combat": 50,
-    "effectKey": "1",
-    "effectValue": [
-      1
-    ],
-    "initEnhanceLevel": 0
-  },
   "507": {
     "key": "equipment_head_1",
     "name": "布巾",

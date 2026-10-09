@@ -693,7 +693,7 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": true,
+    "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""
@@ -1387,7 +1387,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "90250b79-b257-4d8d-a83a-08f78f3bdbf8@f9941",
+      "__uuid__": "3434f685-51f3-4807-9951-adda0f13059c@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -1500,6 +1500,7 @@
       "__id__": 0
     },
     "fileId": "e0kTe4s5ZABqYdppaVQ0M8",
+    "instance": null,
     "targetOverrides": null
   }
 ]
