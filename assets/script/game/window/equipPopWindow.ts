@@ -56,6 +56,9 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['main_1'] = null;
         this.views['main_2'] = null;
         this.views['main_3'] = null;
+        this.views['equipmentPowerPanel'] = null;
+        this.views['equipmentPowerValue'] = null;
+        this.views['equipmentPowerPreview'] = null;
     }
 
     public initUI(data: EquipPopWindowData) {
@@ -74,7 +77,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this._attributeContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_1');
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
-        this.views['main_2'].getChildByName('layout').getChildByName('stats_2').active = false;
+        this.views['equipmentPowerPanel'].active = true;
         /** 装备与卸下按钮容器 */
         const equip = this.views['main_3'].getChildByName('equip');
         equip.getChildByName('btn_1').getComponent(Button).interactable = false;
@@ -117,6 +120,14 @@ export class EquipPopWindow extends CommonPopupWindow {
         const row = app.userModel.equipment.getRow(item.itemId);
         /** 当前品质成长配置 */
         const growth = app.equipmentGrowthData.getGrowth(row.grade);
+        /** 当前装备和下一等级候选评分，不写入正式实例 */
+        const power = app.userModel.equipment.getPower(item.uid);
+        /** 满级时不提供强化候选值 */
+        const preview = app.userModel.equipment.getEnhancePreview(item.uid);
+        this.views['equipmentPowerValue'].getComponent(Label).string = `当前战力：${power.totalPower}`;
+        this.views['equipmentPowerPreview'].getComponent(Label).string = preview === null
+            ? '已满级'
+            : `下一级战力：${preview.power.totalPower}（变化 ${preview.power.totalPower - power.totalPower}）`;
         /** 基础展示区 */
         const main = this.views['main_1'];
         main.getChildByName('item').getChildByName('grade').getChildByName('img').getComponent(Sprite).spriteFrame = this._gradeFrame;
@@ -148,7 +159,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                 const display = ATTRIBUTE_VIEWS[attribute.key];
                 node.getChildByName('txt').getComponent(Label).string = display.name;
                 node.getChildByName('icon').getComponent(Sprite).spriteFrame = this._attributeFrames[display.icon - 1];
-                node.getChildByName('num').getComponent(Label).string = `+${Number(attribute.value.toFixed(2))}${display.percent ? '%' : ''}`;
+                node.getChildByName('num').getComponent(Label).string = `${attribute.value >= 0 ? '+' : ''}${Number(attribute.value.toFixed(2))}${display.percent ? '%' : ''}`;
             }
         }
         this._attributeContainer.getComponent(Layout).updateLayout();

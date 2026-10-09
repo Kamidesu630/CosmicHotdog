@@ -140,6 +140,7 @@ export class UserModel{
             app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
         },
         (grade) => app.equipmentGrowthData.getGrowth(grade),
+        (attributes) => app.combatPowerWeightData.calculate(attributes),
     );
     /** 用户缓存版本 */
     private static readonly CACHE_VERSION = 1;

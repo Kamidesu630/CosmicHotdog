@@ -2,6 +2,7 @@ import app from "../../../app";
 import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel } from "../../../cfg/shopUpgradeConfig";
 import { HeroRuntimeData } from "../../../cfg/heroRuntimeData";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
+import { buildHeroPowerSnapshot, HeroPowerEffect } from '../../../model/heroPowerSnapshot';
 
 /** 体魄强化局外属性键 */
 const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';
@@ -51,14 +52,14 @@ export class HeroDataSystem {
         return newHeroData;
     }
 
-    /** 获取角色最终生命与攻击预览，计算顺序与战斗属性一致 */
+    /** 获取角色局外最终属性快照，固定属性先相加再应用百分比成长 */
     public getHeroPreviewAttributes(heroId: number) {
         /** 角色基础配置 */
         const hero = this._heroRuntimeData.getHeroRuntime(heroId);
         /** 当前角色穿戴装备的固定属性加成 */
         const equipment = this._userModel.equipment.getHeroAttributes(heroId);
-        /** 固定属性加成及百分比累计值 */
-        const modifiers = { health: 0, healthPercent: 0, attack: 0, attackPercent: 0 };
+        /** 当前角色已生效的局外效果 */
+        const effects: HeroPowerEffect[] = [];
         /** 局外商店完整配置 */
         const configs = buildShopUpgradeConfigList(app.dataConfig);
         for (const config of configs) {
@@ -75,19 +76,19 @@ export class HeroDataSystem {
                 for (const effectId of effectIds) {
                     /** 对应属性效果执行键 */
                     const key = app.effectRuntimeData.getEffectRuntime(effectId).effectKey;
-                    switch (key) {
-                        case 'addMaxHp': modifiers.health += value; break;
-                        case 'addMaxHpPct': modifiers.healthPercent += value; break;
-                        case 'addAttack': modifiers.attack += value; break;
-                        case 'addAttackPct': modifiers.attackPercent += value; break;
-                    }
+                    effects.push({ key, value });
                 }
             }
         }
-        return {
-            health: (hero.health + equipment.maxHp + modifiers.health) * (100 + modifiers.healthPercent) / 100,
-            attack: (hero.baseAttack + equipment.attack + modifiers.attack) * (100 + modifiers.attackPercent) / 100,
-        };
+        return buildHeroPowerSnapshot({
+            attack: hero.baseAttack, armor: hero.armor, maxHp: hero.health, moveSpeed: hero.speed,
+            critRate: hero.baseCritRate, critDamage: hero.baseCritDamage, pickupRange: hero.pickupRadius,
+        }, equipment, effects);
+    }
+
+    /** 最终角色属性只评分一次，不叠加六件装备评分 */
+    public getHeroPower(heroId: number) {
+        return app.combatPowerWeightData.calculate(this.getHeroPreviewAttributes(heroId).powerAttributes);
     }
 
     /**获取当前使用英雄局外养成数据*/

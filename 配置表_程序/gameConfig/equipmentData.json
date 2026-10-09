@@ -4,349 +4,324 @@
     "name": "布巾",
     "itemPath": "item/icon_item_head_1",
     "itemType": "head",
+    "desc": "占位",
     "grade": 1,
-    "combat": 20,
     "effectKey": "maxHp",
     "effectValue": [
       30
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "508": {
     "key": "equipment_head_2",
     "name": "道冠",
     "itemPath": "item/icon_item_head_2",
     "itemType": "head",
+    "desc": "占位",
     "grade": 2,
-    "combat": 30,
     "effectKey": "maxHp",
     "effectValue": [
       50
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "509": {
     "key": "equipment_head_3",
     "name": "镇魂帽",
     "itemPath": "item/icon_item_head_3",
     "itemType": "head",
+    "desc": "占位",
     "grade": 3,
-    "combat": 40,
     "effectKey": "armor",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "510": {
     "key": "equipment_head_4",
     "name": "玄铁盔",
     "itemPath": "item/icon_item_head_4",
     "itemType": "head",
+    "desc": "占位",
     "grade": 4,
-    "combat": 50,
     "effectKey": "armor",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "511": {
     "key": "equipment_head_5",
     "name": "天师冠",
     "itemPath": "item/icon_item_head_5",
     "itemType": "head",
+    "desc": "占位",
     "grade": 5,
-    "combat": 60,
     "effectKey": "maxHp",
     "effectValue": [
       150
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "512": {
     "key": "equipment_clothing_1",
     "name": "布衣",
     "itemPath": "item/icon_item_clothing_1",
     "itemType": "clothing",
+    "desc": "占位",
     "grade": 1,
-    "combat": 20,
     "effectKey": "maxHp",
     "effectValue": [
       40
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "513": {
     "key": "equipment_clothing_2",
     "name": "护身道袍",
     "itemPath": "item/icon_item_clothing_2",
     "itemType": "clothing",
+    "desc": "占位",
     "grade": 2,
-    "combat": 30,
     "effectKey": "armor",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "514": {
     "key": "equipment_clothing_3",
     "name": "镇邪法衣",
     "itemPath": "item/icon_item_clothing_3",
     "itemType": "clothing",
+    "desc": "占位",
     "grade": 3,
-    "combat": 40,
     "effectKey": "maxHp",
     "effectValue": [
       100
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "515": {
     "key": "equipment_clothing_4",
     "name": "玄铁甲",
     "itemPath": "item/icon_item_clothing_4",
     "itemType": "clothing",
+    "desc": "占位",
     "grade": 4,
-    "combat": 50,
     "effectKey": "armor",
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "516": {
     "key": "equipment_clothing_5",
     "name": "天师法袍",
     "itemPath": "item/icon_item_clothing_5",
     "itemType": "clothing",
+    "desc": "占位",
     "grade": 5,
-    "combat": 60,
     "effectKey": "maxHp",
     "effectValue": [
       180
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "517": {
     "key": "equipment_legs_1",
     "name": "布鞋",
     "itemPath": "item/icon_item_legs_1",
     "itemType": "legs",
+    "desc": "占位",
     "grade": 1,
-    "combat": 20,
     "effectKey": "maxHp",
     "effectValue": [
       20
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "518": {
     "key": "equipment_legs_2",
     "name": "疾行靴",
     "itemPath": "item/icon_item_legs_2",
     "itemType": "legs",
+    "desc": "占位",
     "grade": 2,
-    "combat": 30,
     "effectKey": "moveSpeed",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "519": {
     "key": "equipment_legs_3",
     "name": "踏风履",
     "itemPath": "item/icon_item_legs_3",
     "itemType": "legs",
+    "desc": "占位",
     "grade": 3,
-    "combat": 40,
     "effectKey": "moveSpeed",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "520": {
     "key": "equipment_legs_4",
     "name": "玄铁战靴",
     "itemPath": "item/icon_item_legs_4",
     "itemType": "legs",
+    "desc": "占位",
     "grade": 4,
-    "combat": 50,
     "effectKey": "maxHp",
     "effectValue": [
       100
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "521": {
     "key": "equipment_legs_5",
     "name": "追魂靴",
     "itemPath": "item/icon_item_legs_5",
     "itemType": "legs",
+    "desc": "占位",
     "grade": 5,
-    "combat": 60,
     "effectKey": "moveSpeed",
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "522": {
     "key": "equipment_weapon_1",
     "name": "桃木剑",
     "itemPath": "item/icon_item_weapon_1",
     "itemType": "weapon",
+    "desc": "占位",
     "grade": 1,
-    "combat": 20,
     "effectKey": "attack",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "523": {
     "key": "equipment_weapon_2",
     "name": "铜钱剑",
     "itemPath": "item/icon_item_weapon_2",
     "itemType": "weapon",
+    "desc": "占位",
     "grade": 2,
-    "combat": 30,
     "effectKey": "attack",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "524": {
     "key": "equipment_weapon_3",
     "name": "斩鬼刀",
     "itemPath": "item/icon_item_weapon_3",
     "itemType": "weapon",
+    "desc": "占位",
     "grade": 3,
-    "combat": 40,
     "effectKey": "attack",
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "525": {
     "key": "equipment_weapon_4",
     "name": "七星剑",
     "itemPath": "item/icon_item_weapon_4",
     "itemType": "weapon",
+    "desc": "占位",
     "grade": 4,
-    "combat": 50,
     "effectKey": "attack",
     "effectValue": [
       12
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "526": {
     "key": "equipment_weapon_5",
     "name": "诛邪法剑",
     "itemPath": "item/icon_item_weapon_5",
     "itemType": "weapon",
+    "desc": "占位",
     "grade": 5,
-    "combat": 60,
     "effectKey": "attack",
     "effectValue": [
       16
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "527": {
     "key": "equipment_accessory_1",
     "name": "五帝钱",
     "itemPath": "item/icon_item_accessory_1",
     "itemType": "accessory",
+    "desc": "占位",
     "grade": 1,
-    "combat": 20,
     "effectKey": "attack",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "528": {
     "key": "equipment_accessory_2",
     "name": "护心镜",
     "itemPath": "item/icon_item_accessory_2",
     "itemType": "accessory",
+    "desc": "占位",
     "grade": 2,
-    "combat": 30,
     "effectKey": "maxHp",
     "effectValue": [
       50
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "529": {
     "key": "equipment_accessory_3",
     "name": "招魂铃",
     "itemPath": "item/icon_item_accessory_3",
     "itemType": "accessory",
+    "desc": "占位",
     "grade": 3,
-    "combat": 40,
     "effectKey": "critRate",
     "effectValue": [
       1
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "530": {
     "key": "equipment_accessory_4",
     "name": "阴阳玉",
     "itemPath": "item/icon_item_accessory_4",
     "itemType": "accessory",
+    "desc": "占位",
     "grade": 4,
-    "combat": 50,
     "effectKey": "armor",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   },
   "531": {
     "key": "equipment_accessory_5",
     "name": "八卦佩",
     "itemPath": "item/icon_item_accessory_5",
     "itemType": "accessory",
+    "desc": "占位",
     "grade": 5,
-    "combat": 60,
     "effectKey": "critDamage",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1,
-    "desc": "占位"
+    "initEnhanceLevel": 1
   }
 }

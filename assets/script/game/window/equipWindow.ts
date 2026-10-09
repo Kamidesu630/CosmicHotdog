@@ -228,10 +228,10 @@ export class EquipWindow extends BaseWindow {
             }
         }
         this._content.getComponent(Layout).updateLayout();
-        /** 当前角色装备战力 */
-        const combat = app.userModel.equipment.getCombat(this._heroId);
         /** 角色基础属性与现有局外养成后的最终属性 */
         const attributes = app.heroDataSystem.getHeroPreviewAttributes(this._heroId);
+        /** 直接评分最终角色属性，不重复汇总装备战力 */
+        const combat = app.combatPowerWeightData.calculate(attributes.powerAttributes).totalPower;
         this.views['combat'].getChildByName('num').getComponent(Label).string = `${combat}`;
         this.views['heal'].getChildByName('num').getComponent(Label).string = `${attributes.health}`;
         this.views['attack'].getChildByName('num').getComponent(Label).string = `${attributes.attack}`;

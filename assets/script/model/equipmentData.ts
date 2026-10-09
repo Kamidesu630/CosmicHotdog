@@ -1,5 +1,7 @@
 ﻿import type { EquipmentGrowthRuntime } from '../cfg/equipmentGrowthData';
 
+import type { PowerResult } from './combatPowerCalculator';
+
 /** 装备静态配置，图标固定使用 common 分包 */
 export interface EquipmentRow {
     /** 配置键 */
@@ -16,8 +18,6 @@ export interface EquipmentRow {
     grade: number;
     /** 初始装备等级，从一级开始 */
     initEnhanceLevel: number;
-    /** 基础战力 */
-    combat: number;
     /** 单个或多个属性键 */
     effectKey: string | string[];
     /** 对应基础属性值 */
@@ -75,6 +75,8 @@ export class EquipmentData {
         private readonly _onChanged: () => void,
         /** 品质成长配置入口 */
         private readonly _getGrowth: (grade: number) => EquipmentGrowthRuntime,
+        /** 统一属性评分入口 */
+        private readonly _calculatePower: (attributes: Readonly<Record<string, number>>) => PowerResult,
     ) {}
 
     /** 查询并校验装备静态配置 */
@@ -88,7 +90,6 @@ export class EquipmentData {
         const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
         if (!Number.isInteger(row.grade) || row.grade < 1 || row.grade > 5 ||
             !Number.isSafeInteger(row.initEnhanceLevel) || row.initEnhanceLevel < 1 ||
-            !Number.isFinite(row.combat) || row.combat < 0 ||
             typeof row.key !== 'string' || row.key.trim().length === 0 ||
             typeof row.name !== 'string' || row.name.trim().length === 0 ||
             typeof row.desc !== 'string' || row.desc.trim().length === 0 ||
@@ -98,7 +99,7 @@ export class EquipmentData {
             throw new Error(`[EquipmentData] 装备配置非法: itemId=${itemId}`);
         }
         for (let i = 0; i < keys.length; i++) {
-            if (!ATTRIBUTE_KEYS.includes(keys[i]) || !Number.isFinite(row.effectValue[i]) || row.effectValue[i] < 0) {
+            if (!ATTRIBUTE_KEYS.includes(keys[i]) || !Number.isFinite(row.effectValue[i])) {
                 throw new Error(`[EquipmentData] 装备属性非法: itemId=${itemId}, index=${i}`);
             }
         }
@@ -233,20 +234,28 @@ export class EquipmentData {
     public equipAll(heroId: number) {
         /** 当前角色实例槽位 */
         const slots = this.getSlotInstances(heroId);
+        /** 单次操作缓存每件装备的类型和评分，避免六个槽位反复计算 */
+        const candidates = new Map<number, { itemType: string; combat: number }>();
+        for (const item of [...this._state.warehouse, ...slots]) {
+            if (item !== null) candidates.set(item.uid, {
+                itemType: this.getRow(item.itemId).itemType,
+                combat: this.getInstanceCombat(item),
+            });
+        }
         /** 是否发生装备变化 */
         let changed = false;
         for (let slot = 0; slot < 6; slot++) {
             /** 当前槽位最低替换战力 */
-            let bestCombat = slots[slot] === null ? -1 : this.getInstanceCombat(slots[slot]);
+            let bestCombat = slots[slot] === null ? -1 : candidates.get(slots[slot].uid).combat;
             /** 最佳仓库位置 */
             let bestIndex = -1;
             for (let i = 0; i < this._state.warehouse.length; i++) {
                 /** 当前候选装备 */
                 const item = this._state.warehouse[i];
                 /** 候选装备最终战力 */
-                const combat = this.getInstanceCombat(item);
-                if (this.getRow(item.itemId).itemType === SLOT_TYPES[slot] && combat > bestCombat) {
-                    bestCombat = combat;
+                const candidate = candidates.get(item.uid);
+                if (candidate.itemType === SLOT_TYPES[slot] && candidate.combat > bestCombat) {
+                    bestCombat = candidate.combat;
                     bestIndex = i;
                 }
             }
@@ -270,13 +279,18 @@ export class EquipmentData {
     public getAttributes(uid: number) {
         /** 当前实例 */
         const item = this.findInstance(uid);
+        return this.getInstanceAttributes(item, item.enhanceLevel);
+    }
+
+    /** 当前属性与强化预览共用成长公式，不修改实例等级 */
+    private getInstanceAttributes(item: EquipmentInstance, enhanceLevel: number) {
         /** 静态装备配置 */
         const row = this.getRow(item.itemId);
         /** 品质成长配置 */
         const growth = this._getGrowth(row.grade);
         /** 属性键列表 */
         const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
-        return keys.map((key, index) => ({ key, value: row.effectValue[index] * growth.attributeRate * (1 + (item.enhanceLevel - 1) * growth.enhanceRate) }));
+        return keys.map((key, index) => ({ key, value: row.effectValue[index] * growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate) }));
     }
 
     /** 汇总角色已装备的普通属性 */
@@ -291,9 +305,30 @@ export class EquipmentData {
         return result;
     }
 
-    /** 汇总装备最终战力 */
+    /** 装备属性统一累计后评分，仅用于装备贡献查询，不是角色总战力 */
     public getCombat(heroId: number) {
-        return this.getSlotInstances(heroId).reduce((sum, item) => sum + (item === null ? 0 : this.getInstanceCombat(item)), 0);
+        return this._calculatePower(this.getHeroAttributes(heroId)).totalPower;
+    }
+
+    /** 查询单件装备战力及属性贡献明细 */
+    public getPower(uid: number) {
+        /** 当前实例 */
+        const item = this.findInstance(uid);
+        return this.calculateInstancePower(item, item.enhanceLevel);
+    }
+
+    /** 下一等级候选结果，满级无预览，全程不写存档和正式属性 */
+    public getEnhancePreview(uid: number) {
+        /** 当前实例 */
+        const item = this.findInstance(uid);
+        /** 当前品质最高等级 */
+        const maxLevel = this._getGrowth(this.getRow(item.itemId).grade).maxLevel;
+        if (item.enhanceLevel === maxLevel) return null;
+        return {
+            enhanceLevel: item.enhanceLevel + 1,
+            attributes: this.getInstanceAttributes(item, item.enhanceLevel + 1),
+            power: this.calculateInstancePower(item, item.enhanceLevel + 1),
+        };
     }
 
     /** 满级返回 null，禁止提供可支付的费用 */
@@ -410,11 +445,15 @@ export class EquipmentData {
     /** 计算最终装备战力 */
     private getInstanceCombat(item: EquipmentInstance) {
         this.validateInstance(item);
-        /** 静态装备配置 */
-        const row = this.getRow(item.itemId);
-        /** 品质成长参数 */
-        const growth = this._getGrowth(row.grade);
-        return Math.round(row.combat * growth.attributeRate * (1 + (item.enhanceLevel - 1) * growth.enhanceRate));
+        return this.calculateInstancePower(item, item.enhanceLevel).totalPower;
+    }
+
+    /** 先汇总同名属性再评分，品质及强化只在属性计算中作用一次 */
+    private calculateInstancePower(item: EquipmentInstance, enhanceLevel: number) {
+        /** 单件装备贡献属性 */
+        const attributes = { attack: 0, armor: 0, maxHp: 0, moveSpeed: 0, critRate: 0, critDamage: 0 };
+        for (const attribute of this.getInstanceAttributes(item, enhanceLevel)) attributes[attribute.key] += attribute.value;
+        return this._calculatePower(attributes);
     }
 
     /** 校验角色编号 */

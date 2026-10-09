@@ -5,7 +5,7 @@ import { EquipmentRow } from '../model/equipmentData';
 export interface EquipmentGrowthRow {
     /** 当前品质最高强化等级 */
     maxLevel: number;
-    /** 品质基础属性及战力倍率 */
+    /** 品质基础属性倍率，战力由最终属性评分 */
     attributeRate: number;
     /** 每一级强化的线性成长率 */
     enhanceRate: number;

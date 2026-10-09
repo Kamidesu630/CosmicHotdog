@@ -16,6 +16,7 @@ import { EffectRuntimeData } from './cfg/effectRuntimeData';
 import { HeroRuntimeData } from './cfg/heroRuntimeData';
 import { ItemRuntimeData } from './cfg/itemRuntimeData';
 import { EquipmentGrowthData } from './cfg/equipmentGrowthData';
+import { CombatPowerWeightData } from './cfg/combatPowerWeightData';
 import { SkillRuntimeData } from './cfg/skillRuntimeData';
 import { WeaponEntryRuntimeData } from './cfg/weaponEntryRuntimeData';
 import { GameRulesConfig } from './game/battle/config/gameRulesConfig';
@@ -82,6 +83,8 @@ class App{
     private _itemRuntimeData!:ItemRuntimeData;
     /** 装备品质及强化成长配置 */
     private _equipmentGrowthData!: EquipmentGrowthData;
+    /** 启动校验的统一战力评分配置 */
+    private _combatPowerWeightData!: CombatPowerWeightData;
     /**技能 prefab 运行时整理器 */
     private _skillRuntimeData!:SkillRuntimeData;
     /**技能运行时整理器 */
@@ -155,6 +158,7 @@ class App{
         this._heroRuntimeData = new HeroRuntimeData(this._dataConfig);
         this._itemRuntimeData = new ItemRuntimeData(this._dataConfig, this._effectRuntimeData, this._loadResMgr);
         this._equipmentGrowthData = new EquipmentGrowthData(this._dataConfig);
+        this._combatPowerWeightData = new CombatPowerWeightData(this._dataConfig);
         this._skillRuntimeData = new SkillRuntimeData(this._dataConfig);
         this._weaponEntryRuntimeData = new WeaponEntryRuntimeData(this._dataConfig);
         this._gameRulesConfig = new GameRulesConfig(this._dataConfig);
@@ -193,6 +197,8 @@ class App{
         await this._entryRuntimeData.ensureInitialized();
         this.notifyRuntimeDataLoadProgress(onProgress, '正在校验装备成长配置...');
         await this._equipmentGrowthData.ensureInitialized();
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在校验战力权重配置...');
+        await this._combatPowerWeightData.ensureInitialized();
         this.notifyRuntimeDataLoadProgress(onProgress, '正在预加载物品图标...');
         await this._itemRuntimeData.ensureInitialized((completedCount, totalCount) => {
             this.notifyRuntimeDataLoadProgress(onProgress, `正在预加载物品图标 (${completedCount}/${totalCount})...`);
@@ -380,6 +386,11 @@ class App{
     /** 获取装备品质及强化成长配置 */
     public get equipmentGrowthData() {
         return this._equipmentGrowthData;
+    }
+
+    /** 装备与角色共用的属性评分服务 */
+    public get combatPowerWeightData() {
+        return this._combatPowerWeightData;
     }
 
     /**获取技能 prefab 运行时整理器 */

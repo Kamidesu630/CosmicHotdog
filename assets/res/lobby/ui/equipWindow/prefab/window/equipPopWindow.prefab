@@ -3977,7 +3977,7 @@
     "__prefab": {
       "__id__": 164
     },
-    "_resizeMode": 0,
+    "_resizeMode": 1,
     "_layoutType": 2,
     "_cellSize": {
       "__type__": "cc.Size",
@@ -4018,7 +4018,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "stats_2",
+    "_name": "equipmentPowerPanel",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -4230,7 +4230,7 @@
       "b": 255,
       "a": 255
     },
-    "_string": "特殊效果",
+    "_string": "装备战力",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 26,
@@ -4522,7 +4522,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt",
+    "_name": "equipmentPowerValue",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -4543,7 +4543,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -160.99,
+      "x": -225,
       "y": 0,
       "z": 0
     },
@@ -4584,8 +4584,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 84,
-      "height": 54.4
+      "width": 450,
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -4620,14 +4620,14 @@
       "b": 255,
       "a": 255
     },
-    "_string": "套装效果",
+    "_string": "当前战力：0",
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
-    "_fontSize": 20,
+    "_fontSize": 22,
     "_fontFamily": "Arial",
-    "_lineHeight": 40,
-    "_overflow": 0,
+    "_lineHeight": 28,
+    "_overflow": 1,
     "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -4688,7 +4688,7 @@
       "__id__": 183
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 191
@@ -4830,7 +4830,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 509,
-      "height": 41
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -4915,7 +4915,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt_1",
+    "_name": "equipmentPowerPreview",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -4936,8 +4936,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -161.097,
-      "y": 34.14,
+      "x": -225,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -4977,8 +4977,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 110.73828125,
-      "height": 31.72
+      "width": 450,
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -5013,14 +5013,14 @@
       "b": 255,
       "a": 255
     },
-    "_string": "2件：xxxxx",
+    "_string": "下一级战力：0（变化 0）",
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
-    "_fontSize": 20,
+    "_fontSize": 22,
     "_fontFamily": "Arial",
-    "_lineHeight": 22,
-    "_overflow": 0,
+    "_lineHeight": 28,
+    "_overflow": 1,
     "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
@@ -5081,7 +5081,7 @@
       "__id__": 199
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 207
@@ -5246,7 +5246,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 509,
-      "height": 100
+      "height": 36
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -5325,7 +5325,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 509,
-      "height": 118
+      "height": 113
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -5350,7 +5350,7 @@
     "__prefab": {
       "__id__": 220
     },
-    "_resizeMode": 0,
+    "_resizeMode": 1,
     "_layoutType": 2,
     "_cellSize": {
       "__type__": "cc.Size",
@@ -5429,7 +5429,7 @@
     "__prefab": {
       "__id__": 225
     },
-    "_resizeMode": 0,
+    "_resizeMode": 1,
     "_layoutType": 2,
     "_cellSize": {
       "__type__": "cc.Size",

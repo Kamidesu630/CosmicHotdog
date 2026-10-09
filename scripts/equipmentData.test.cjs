@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 /** 运行行为断言 */
 const assert = require('node:assert/strict');
+/** 统一正式评分入口 */
+const { calculatePower } = require('./combatPowerTestHelpers.cjs');
 /** 源码转译后的模块容器 */
 const equipmentModule = { exports: {} };
 /** 装备源码文件路径 */
@@ -27,15 +29,15 @@ const table = {};
 const types = ['head', 'clothing', 'legs', 'weapon', 'accessory'];
 for (let i = 0; i < types.length; i++) {
     table[100 + i] = { key: `equipment_${i}`, name: '测试装备', desc: '测试装备说明', itemType: types[i], itemPath: 'item/test', grade: 1,
-        initEnhanceLevel: 1, combat: 10, effectKey: 'maxHp', effectValue: [1] };
+        initEnhanceLevel: 1, effectKey: 'attack', effectValue: [2] };
 }
-table[200] = { ...table[104], combat: 20 };
-table[201] = { ...table[104], combat: 30 };
-table[202] = { ...table[103], combat: 0 };
+table[200] = { ...table[104], effectValue: [4] };
+table[201] = { ...table[104], effectValue: [6] };
+table[202] = { ...table[103], effectValue: [0] };
 /** 装备变化通知次数 */
 let notifications = 0;
 /** 本轮装备数据 */
-const data = new EquipmentData(() => table, () => ++notifications, getGrowth);
+const data = new EquipmentData(() => table, () => ++notifications, getGrowth, calculatePower);
 assert.deepEqual(data.getSlots(1), [0, 0, 0, 0, 0, 0]);
 data.addItem(103, 2);
 assert.equal(data.exchange(1, 0, 0), false);
@@ -68,7 +70,7 @@ assert.equal(data.getSlots(1)[4], 104);
 /** 独立存档副本 */
 const snapshot = data.snapshot();
 /** 从存档恢复的数据 */
-const restored = new EquipmentData(() => table, () => {}, getGrowth);
+const restored = new EquipmentData(() => table, () => {}, getGrowth, calculatePower);
 restored.restore(snapshot);
 assert.deepEqual(restored.snapshot(), snapshot);
 snapshot.warehouse.length = 0;
@@ -85,7 +87,7 @@ assert.throws(() => data.addItem(103, 0), /数量非法/);
 assert.throws(() => data.exchange(1, 6, 0), /装备槽索引非法/);
 assert.throws(() => data.exchange(1, 3, 99), /仓库索引非法/);
 /** 各部位完整自动装备场景 */
-const complete = new EquipmentData(() => table, () => {}, getGrowth);
+const complete = new EquipmentData(() => table, () => {}, getGrowth, calculatePower);
 for (let i = 0; i < types.length; i++) {
     complete.addItem(100 + i);
 }
@@ -100,7 +102,7 @@ const liveIds = Object.keys(liveTable).map(Number);
 /** 批量入库触发的保存及刷新次数 */
 let batchNotifications = 0;
 /** 批量发放测试数据 */
-const batch = new EquipmentData(() => liveTable, () => ++batchNotifications, getGrowth);
+const batch = new EquipmentData(() => liveTable, () => ++batchNotifications, getGrowth, calculatePower);
 batch.addItem(liveIds[0]);
 assert.equal(batch.addAllItemsByGm(), liveIds.length);
 assert.deepEqual(batch.warehouse, [liveIds[0], ...liveIds]);
@@ -112,7 +114,7 @@ assert.deepEqual(batch.getSlots(1), [0, 0, 0, 0, 0, 0]);
 /** 畸形配置不应导致前面的合法装备部分入库 */
 const invalidBatch = new EquipmentData(() => ({ ...liveTable, 9999: { ...liveTable[liveIds[0]], itemType: 'invalid' } }), () => {
     throw new Error('非法配置不得触发保存');
-}, getGrowth);
+}, getGrowth, calculatePower);
 assert.throws(() => invalidBatch.addAllItemsByGm(), /装备编号或类型非法/);
 assert.deepEqual(invalidBatch.warehouse, []);
 /** GM 预制体序列化节点 */
@@ -123,7 +125,7 @@ assert.equal(gmButtons.length, 1);
 assert.equal(gmPrefab[gmButtons[0]._parent.__id__]._name, 'layout_6');
 assert.equal(gmButtons[0]._active, true);
 /** 独立强化测试使用正式配置与成长参数 */
-const enhanced = new EquipmentData(() => liveTable, () => {}, getGrowth);
+const enhanced = new EquipmentData(() => liveTable, () => {}, getGrowth, calculatePower);
 enhanced.addItem(522, 2);
 /** 同种装备的两件独立实例 */
 const [first, second] = enhanced.getWarehouseInstances();
@@ -161,7 +163,7 @@ assert.equal(enhanced.enhance(first.uid, gold, charge), 'MAX_LEVEL');
 assert.equal(gold, maxGold);
 assert.equal(enhanced.getEnhanceCost(first.uid), null);
 /** 重载后强化等级及稳定编号仍然保留 */
-const reloaded = new EquipmentData(() => liveTable, () => {}, getGrowth);
+const reloaded = new EquipmentData(() => liveTable, () => {}, getGrowth, calculatePower);
 reloaded.restore(enhanced.snapshot());
 assert.equal(reloaded.getInstance(first.uid).enhanceLevel, 5);
 assert.equal(reloaded.getInstance(second.uid).enhanceLevel, 1);
@@ -179,7 +181,7 @@ let configReady = false;
 const migrated = new EquipmentData(() => {
     assert.equal(configReady, true);
     return liveTable;
-}, () => {}, getGrowth);
+}, () => {}, getGrowth, calculatePower);
 migrated.restore({ warehouse: [522, 522], heroes: { 1: [0, 0, 0, 0, 527, 527] } });
 assert.deepEqual(migrated.snapshot().warehouse, [522, 522]);
 configReady = true;
@@ -199,7 +201,7 @@ assert.ok(migrated.getWarehouseInstances().some(item => item.uid === accessories
 /** 多属性必须等长，属性计算不静默截断 */
 const multipleTable = { ...liveTable, 507: { ...liveTable[507], effectKey: ['maxHp', 'armor'], effectValue: [30, 2] } };
 /** 双属性装备测试服务 */
-const multiple = new EquipmentData(() => multipleTable, () => {}, getGrowth);
+const multiple = new EquipmentData(() => multipleTable, () => {}, getGrowth, calculatePower);
 multiple.addItem(507);
 assert.deepEqual(multiple.getAttributes(multiple.getWarehouseInstances()[0].uid), [{ key: 'maxHp', value: 30 }, { key: 'armor', value: 2 }]);
 multipleTable[507].effectValue = [30];
