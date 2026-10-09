@@ -78,6 +78,12 @@ export class GmWindow extends BaseWindow {
         this.views['layout_4'] = null;
         this.views['layout_5'] = null;
         this.views['layout_6'] = null;
+        this.views['btn_3'] = null;
+        this.views['btn_gameOver'] = null;
+        this.views['btn_itemConsole'] = null;
+        this.views['btn_bossTargetRange'] = null;
+        this.views['btn_pauseEnemyAi'] = null;
+        this.views['btn_clearUserCache'] = null;
 
         this.views['consoleData_1'] = null;
         this.views['consoleData_2'] = null;
@@ -87,7 +93,11 @@ export class GmWindow extends BaseWindow {
     }
 
     public initUI(data?: GmWindowInitData) {
-        super.initUI();
+        super.initUI(data);
+        this.addListener(data);
+    }
+
+    private addListener(data?: GmWindowInitData){
         if (data !== undefined && data.closeSourceSettingWindow !== undefined) {
             this._closeSourceSettingWindow = data.closeSourceSettingWindow;
         }
@@ -97,37 +107,34 @@ export class GmWindow extends BaseWindow {
         }
         this.initConsoleState();
         this.refreshBattleOnlyLayoutVisible();
-        this.addListener();
-    }
-    
-    public addListener(){
         this.bindClickEvent(this.views['close'], this.closeWindow);
         this.bindClickEvent(this.views['btn'], this.onClickConfirm);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_1'), this.onClickEnterBossBattle);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_2'), this.onClickEnterVictory);
-        this.bindClickEvent(this.views['layout_1'].getChildByName('btn_3'), this.onClickEnterGameOver);
+        this.bindClickEvent(this.views['btn_gameOver'], this.onClickEnterGameOver);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_5'), this.onClickAddSkillDamage);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_1'), this.onClickShowWeaponEntryConsole);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_2'), this.onClickShowStatsEntryConsole);
-        this.bindClickEvent(this.views['layout_2'].getChildByName('btn_3'), this.onClickShowItemConsole);
+        this.bindClickEvent(this.views['btn_itemConsole'], this.onClickShowItemConsole);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_1'), this.onClickLevelUpOnce);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_2'), this.onClickRestoreFullHp);
-        this.bindClickEvent(this.views['layout_3'].getChildByName('btn_3'), this.onClickEnterBossTargetRange);
+        this.bindClickEvent(this.views['btn_bossTargetRange'], this.onClickEnterBossTargetRange);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_4'), this.onClickSelectColorAffix);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_5'), this.onClickToggleDebugGrid);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_1'), this.onClickSpawnTargetRangeEnemy);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_2'), this.onClickResumeEnemyAi);
-        this.bindClickEvent(this.views['layout_4'].getChildByName('btn_3'), this.onClickPauseEnemyAi);
+        this.bindClickEvent(this.views['btn_pauseEnemyAi'], this.onClickPauseEnemyAi);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_4'), this.onClickPlayAllEnemyMoveAnimation);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_5'), this.onClickShowFieldEnemyNum);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_1'), this.onClickAddGold);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_2'), this.onClickUnlockAllMapLevels);
-        this.bindClickEvent(this.views['layout_5'].getChildByName('btn_3'), this.onClickClearUserCache);
+        this.bindClickEvent(this.views['btn_clearUserCache'], this.onClickClearUserCache);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_4'), this.onClickCompleteAllTasks);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_5'), this.onClickUnlockAllHeroes);
         this.bindClickEvent(this.views['layout_6'].getChildByName('btn_1'), this.onClickAddPhysical);
         this.bindClickEvent(this.views['layout_6'].getChildByName('btn_2'), this.onClickEnableNoAdMode);
+        this.bindClickEvent(this.views['btn_3'], this.onClickAddAllEquipment);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -455,6 +462,11 @@ export class GmWindow extends BaseWindow {
     /** 点击增加体力 */
     private onClickAddPhysical() {
         app.userModel.addPhysicalByGm(GM_ADD_PHYSICAL_AMOUNT);
+    }
+
+    /** 点击将装备表中每种装备各添加一件到玩家仓库 */
+    private onClickAddAllEquipment() {
+        app.userModel.equipment.addAllItemsByGm();
     }
 
     /** 点击开启无广告模式 */

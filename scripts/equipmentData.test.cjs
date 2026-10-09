@@ -89,4 +89,33 @@ complete.addItem(104);
 complete.equipAll(1);
 assert.deepEqual(complete.getSlots(1), [100, 101, 102, 103, 104, 104]);
 assert.deepEqual(complete.warehouse, []);
-console.log('装备数据验证通过：类型匹配、空槽、交换、六部位、双饰品、跨角色、战力比较、存档迁移和异常输入');
+/** 正式装备配置，验证 GM 按配置发放而非固定物品列表 */
+const liveTable = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/res/gameConfig/equipmentData.json'), 'utf8'));
+/** 正式配置中的装备编号 */
+const liveIds = Object.keys(liveTable).map(Number);
+/** 批量入库触发的保存及刷新次数 */
+let batchNotifications = 0;
+/** 批量发放测试数据 */
+const batch = new EquipmentData(() => liveTable, () => ++batchNotifications);
+batch.addItem(liveIds[0]);
+assert.equal(batch.addAllItemsByGm(), liveIds.length);
+assert.deepEqual(batch.warehouse, [liveIds[0], ...liveIds]);
+assert.equal(batchNotifications, 2);
+assert.equal(batch.addAllItemsByGm(), liveIds.length);
+assert.deepEqual(batch.warehouse, [liveIds[0], ...liveIds, ...liveIds]);
+assert.equal(batchNotifications, 3);
+assert.deepEqual(batch.getSlots(1), [0, 0, 0, 0, 0, 0]);
+/** 畸形配置不应导致前面的合法装备部分入库 */
+const invalidBatch = new EquipmentData(() => ({ ...liveTable, 9999: { ...liveTable[liveIds[0]], itemType: 'invalid' } }), () => {
+    throw new Error('非法配置不得触发保存');
+});
+assert.throws(() => invalidBatch.addAllItemsByGm(), /装备编号或类型非法/);
+assert.deepEqual(invalidBatch.warehouse, []);
+/** GM 预制体序列化节点 */
+const gmPrefab = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/resources/prefab/window/gmWindow.prefab'), 'utf8'));
+/** 新按钮必须具有唯一名称以支持 BaseView 自动注册 */
+const gmButtons = gmPrefab.filter(node => node.__type__ === 'cc.Node' && node._name === 'btn_3');
+assert.equal(gmButtons.length, 1);
+assert.equal(gmPrefab[gmButtons[0]._parent.__id__]._name, 'layout_6');
+assert.equal(gmButtons[0]._active, true);
+console.log('装备数据验证通过：装备交换及存档、GM全部装备入库、重复发放、单次通知、非法配置原子校验和按钮唯一性');

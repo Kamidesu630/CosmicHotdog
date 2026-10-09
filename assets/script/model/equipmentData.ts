@@ -104,6 +104,22 @@ export class EquipmentData {
         this._onChanged();
     }
 
+    /** GM 发放装备表中每种装备各一件，全部校验后统一保存和通知 */
+    public addAllItemsByGm() {
+        /** 当前装备表的全部编号 */
+        const itemIds = Object.keys(this._getTable()).map(Number);
+        for (const itemId of itemIds) {
+            this.getRow(itemId);
+        }
+        for (const itemId of itemIds) {
+            this._state.warehouse.push(itemId);
+        }
+        if (itemIds.length > 0) {
+            this._onChanged();
+        }
+        return itemIds.length;
+    }
+
     /** 仓库与角色槽位交换，类型不一致属于正常操作分支 */
     public exchange(heroId: number, slotIndex: number, warehouseIndex: number) {
         this.validateSlotIndex(slotIndex);
