@@ -17,13 +17,17 @@ const compiled = ts.transpileModule(fs.readFileSync(sourcePath, 'utf8'), {
 new Function('exports', 'module', compiled)(equipmentModule.exports, equipmentModule);
 /** 装备数据类 */
 const { EquipmentData } = equipmentModule.exports;
+/** 正式品质成长参数 */
+const growthTable = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/res/gameConfig/equipmentGrowthData.json'), 'utf8'));
+/** 测试共用品质成长读取入口 */
+const getGrowth = grade => ({ ...growthTable[grade], grade });
 /** 测试装备配置，覆盖六部位、零战力、相同类型和不同战力 */
 const table = {};
 /** 固定部位类型 */
 const types = ['head', 'clothing', 'legs', 'weapon', 'accessory'];
 for (let i = 0; i < types.length; i++) {
-    table[100 + i] = { key: `equipment_${i}`, name: '测试装备', itemType: types[i], itemPath: 'item/test', grade: 1,
-        level: 1, initEnhanceLevel: 0, combat: 10, effectKey: 'equipmentSpecial', effectValue: [1] };
+    table[100 + i] = { key: `equipment_${i}`, name: '测试装备', desc: '测试装备说明', itemType: types[i], itemPath: 'item/test', grade: 1,
+        initEnhanceLevel: 1, combat: 10, effectKey: 'maxHp', effectValue: [1] };
 }
 table[200] = { ...table[104], combat: 20 };
 table[201] = { ...table[104], combat: 30 };
@@ -31,7 +35,7 @@ table[202] = { ...table[103], combat: 0 };
 /** 装备变化通知次数 */
 let notifications = 0;
 /** 本轮装备数据 */
-const data = new EquipmentData(() => table, () => ++notifications);
+const data = new EquipmentData(() => table, () => ++notifications, getGrowth);
 assert.deepEqual(data.getSlots(1), [0, 0, 0, 0, 0, 0]);
 data.addItem(103, 2);
 assert.equal(data.exchange(1, 0, 0), false);
@@ -64,13 +68,13 @@ assert.equal(data.getSlots(1)[4], 104);
 /** 独立存档副本 */
 const snapshot = data.snapshot();
 /** 从存档恢复的数据 */
-const restored = new EquipmentData(() => table, () => {});
+const restored = new EquipmentData(() => table, () => {}, getGrowth);
 restored.restore(snapshot);
 assert.deepEqual(restored.snapshot(), snapshot);
 snapshot.warehouse.length = 0;
 assert.deepEqual(restored.warehouse, [201]);
 restored.restore(undefined);
-assert.deepEqual(restored.snapshot(), { warehouse: [], heroes: {} });
+assert.deepEqual(restored.snapshot(), { version: 2, nextUid: 1, warehouse: [], heroes: {} });
 assert.throws(() => restored.restore({ warehouse: [-1], heroes: {} }), /存档装备编号非法/);
 assert.throws(() => restored.restore({ warehouse: [], heroes: { 1: [103] } }), /装备槽数量非法/);
 assert.throws(() => restored.restore({ warehouse: [], heroes: { '01': [0, 0, 0, 0, 0, 0] } }), /存档角色键非法/);
@@ -81,7 +85,7 @@ assert.throws(() => data.addItem(103, 0), /数量非法/);
 assert.throws(() => data.exchange(1, 6, 0), /装备槽索引非法/);
 assert.throws(() => data.exchange(1, 3, 99), /仓库索引非法/);
 /** 各部位完整自动装备场景 */
-const complete = new EquipmentData(() => table, () => {});
+const complete = new EquipmentData(() => table, () => {}, getGrowth);
 for (let i = 0; i < types.length; i++) {
     complete.addItem(100 + i);
 }
@@ -96,7 +100,7 @@ const liveIds = Object.keys(liveTable).map(Number);
 /** 批量入库触发的保存及刷新次数 */
 let batchNotifications = 0;
 /** 批量发放测试数据 */
-const batch = new EquipmentData(() => liveTable, () => ++batchNotifications);
+const batch = new EquipmentData(() => liveTable, () => ++batchNotifications, getGrowth);
 batch.addItem(liveIds[0]);
 assert.equal(batch.addAllItemsByGm(), liveIds.length);
 assert.deepEqual(batch.warehouse, [liveIds[0], ...liveIds]);
@@ -108,7 +112,7 @@ assert.deepEqual(batch.getSlots(1), [0, 0, 0, 0, 0, 0]);
 /** 畸形配置不应导致前面的合法装备部分入库 */
 const invalidBatch = new EquipmentData(() => ({ ...liveTable, 9999: { ...liveTable[liveIds[0]], itemType: 'invalid' } }), () => {
     throw new Error('非法配置不得触发保存');
-});
+}, getGrowth);
 assert.throws(() => invalidBatch.addAllItemsByGm(), /装备编号或类型非法/);
 assert.deepEqual(invalidBatch.warehouse, []);
 /** GM 预制体序列化节点 */
@@ -118,4 +122,86 @@ const gmButtons = gmPrefab.filter(node => node.__type__ === 'cc.Node' && node._n
 assert.equal(gmButtons.length, 1);
 assert.equal(gmPrefab[gmButtons[0]._parent.__id__]._name, 'layout_6');
 assert.equal(gmButtons[0]._active, true);
-console.log('装备数据验证通过：装备交换及存档、GM全部装备入库、重复发放、单次通知、非法配置原子校验和按钮唯一性');
+/** 独立强化测试使用正式配置与成长参数 */
+const enhanced = new EquipmentData(() => liveTable, () => {}, getGrowth);
+enhanced.addItem(522, 2);
+/** 同种装备的两件独立实例 */
+const [first, second] = enhanced.getWarehouseInstances();
+assert.notEqual(first.uid, second.uid);
+/** 强化前后余额与扣费次数 */
+let gold = 10000;
+/** 金币消耗回调累计次数 */
+let charges = 0;
+/** 本次单件强化扣费入口 */
+const charge = cost => { gold -= cost; charges++; };
+assert.equal(enhanced.enhance(first.uid, 99, charge), 'INSUFFICIENT_GOLD');
+assert.equal(charges, 0);
+assert.equal(enhanced.getInstance(first.uid).enhanceLevel, 1);
+assert.equal(enhanced.getAttributes(first.uid)[0].value, 3);
+assert.equal(enhanced.enhance(first.uid, gold, charge), 'SUCCESS');
+assert.equal(gold, 9900);
+assert.equal(enhanced.getEnhanceCost(first.uid), 113);
+assert.equal(enhanced.getInstance(second.uid).enhanceLevel, 1);
+assert.equal(enhanced.getAttributes(first.uid)[0].value, 3.12);
+enhanced.equip(1, first.uid);
+assert.equal(enhanced.getSlotInstances(1)[3].uid, first.uid);
+assert.equal(enhanced.getHeroAttributes(1).attack, 3.12);
+enhanced.unequip(1, first.uid);
+assert.equal(enhanced.getInstance(first.uid).enhanceLevel, 2);
+assert.equal(enhanced.getSlots(1)[3], 0);
+/** 扣费异常必须显式传播且恢复强化等级 */
+assert.throws(() => enhanced.enhance(first.uid, gold, () => { throw new Error('扣费失败'); }), /扣费失败/);
+assert.equal(enhanced.getInstance(first.uid).enhanceLevel, 2);
+for (let level = 2; level < 5; level++) assert.equal(enhanced.enhance(first.uid, gold, charge), 'SUCCESS');
+assert.equal(charges, 4);
+assert.equal(enhanced.getAttributes(first.uid)[0].value, 3 * 1.16);
+/** 满级前的最终余额 */
+const maxGold = gold;
+assert.equal(enhanced.enhance(first.uid, gold, charge), 'MAX_LEVEL');
+assert.equal(gold, maxGold);
+assert.equal(enhanced.getEnhanceCost(first.uid), null);
+/** 重载后强化等级及稳定编号仍然保留 */
+const reloaded = new EquipmentData(() => liveTable, () => {}, getGrowth);
+reloaded.restore(enhanced.snapshot());
+assert.equal(reloaded.getInstance(first.uid).enhanceLevel, 5);
+assert.equal(reloaded.getInstance(second.uid).enhanceLevel, 1);
+/** 零级存档不自动迁移，明确暴露无效测试数据 */
+const zeroLevelSave = enhanced.snapshot();
+zeroLevelSave.warehouse[0].enhanceLevel = 0;
+assert.throws(() => reloaded.restore(zeroLevelSave), /存档实例非法/);
+/** 重复实例引用必须报错 */
+const duplicateSave = enhanced.snapshot();
+duplicateSave.warehouse.push({ ...duplicateSave.warehouse[0] });
+assert.throws(() => reloaded.restore(duplicateSave), /编号重复/);
+/** 旧存档在配置尚未加载时可以先恢复和导出 */
+let configReady = false;
+/** 旧编号存档的延迟迁移测试 */
+const migrated = new EquipmentData(() => {
+    assert.equal(configReady, true);
+    return liveTable;
+}, () => {}, getGrowth);
+migrated.restore({ warehouse: [522, 522], heroes: { 1: [0, 0, 0, 0, 527, 527] } });
+assert.deepEqual(migrated.snapshot().warehouse, [522, 522]);
+configReady = true;
+assert.equal(new Set([...migrated.getWarehouseInstances(), ...migrated.getSlotInstances(1).filter(item => item !== null)].map(item => item.uid)).size, 4);
+/** 两个饰品槽优先空槽，替换后旧实例回到仓库 */
+migrated.addItem(528, 3);
+/** 三件新饰品的稳定编号 */
+const accessories = migrated.getWarehouseInstances().filter(item => item.itemId === 528);
+migrated.unequip(1, migrated.getSlotInstances(1)[4].uid);
+migrated.equip(1, accessories[0].uid);
+migrated.unequip(1, migrated.getSlotInstances(1)[5].uid);
+migrated.equip(1, accessories[1].uid);
+assert.equal(migrated.getSlotInstances(1)[5].uid, accessories[1].uid);
+migrated.equip(1, accessories[2].uid);
+assert.equal(migrated.getSlotInstances(1)[4].uid, accessories[2].uid);
+assert.ok(migrated.getWarehouseInstances().some(item => item.uid === accessories[0].uid));
+/** 多属性必须等长，属性计算不静默截断 */
+const multipleTable = { ...liveTable, 507: { ...liveTable[507], effectKey: ['maxHp', 'armor'], effectValue: [30, 2] } };
+/** 双属性装备测试服务 */
+const multiple = new EquipmentData(() => multipleTable, () => {}, getGrowth);
+multiple.addItem(507);
+assert.deepEqual(multiple.getAttributes(multiple.getWarehouseInstances()[0].uid), [{ key: 'maxHp', value: 30 }, { key: 'armor', value: 2 }]);
+multipleTable[507].effectValue = [30];
+assert.throws(() => multiple.getRow(507), /装备配置非法/);
+console.log('装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换与多属性校验');

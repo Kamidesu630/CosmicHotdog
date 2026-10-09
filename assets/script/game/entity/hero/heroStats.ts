@@ -247,6 +247,14 @@ export class HeroStats extends BattleAttributeStats {
         this._naturalHpRegenAddPercent = 0;
         this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this._resetBattleAttributeState();
+        /** 当前出战角色的装备基础加成，重置后只应用一次 */
+        const equipment = app.userModel.equipment.getHeroAttributes(app.userModel.useHeroId);
+        this._baseAttack += equipment.attack;
+        this._baseArmor += equipment.armor;
+        this._baseMaxHealth += equipment.maxHp;
+        this._baseSpeed += equipment.moveSpeed;
+        this._baseCritRate += equipment.critRate;
+        this._baseCritDamage += equipment.critDamage;
         this._outGameEntryEffectValueMap.clear();
         this._outGameEntryLevelValueMap.clear();
         this._currentHealth = this.maxHealth;

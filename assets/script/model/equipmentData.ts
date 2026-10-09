@@ -1,179 +1,261 @@
-/** 独立装备表配置，图标固定使用 common 分包 */
+﻿import type { EquipmentGrowthRuntime } from '../cfg/equipmentGrowthData';
+
+/** 装备静态配置，图标固定使用 common 分包 */
 export interface EquipmentRow {
-    /** 装备配置键 */
+    /** 配置键 */
     key: string;
-    /** 装备名称 */
+    /** 名称 */
     name: string;
-    /** 装备所属部位类型 */
+    /** 物品说明 */
+    desc: string;
+    /** 所属部位 */
     itemType: string;
-    /** 图标资源路径 */
+    /** 图标路径 */
     itemPath: string;
-    /** 品质等级 */
+    /** 品质 */
     grade: number;
-    /** 装备等级 */
-    level: number;
-    /** 初始强化等级，与原有装备等级分开保存 */
+    /** 初始装备等级，从一级开始 */
     initEnhanceLevel: number;
-    /** 战力 */
+    /** 基础战力 */
     combat: number;
-    /** 装备专属效果键，不引用通用效果表 */
-    effectKey: string;
-    /** 装备效果数值列表，具体加成规则由后续装备系统定义 */
+    /** 单个或多个属性键 */
+    effectKey: string | string[];
+    /** 对应基础属性值 */
     effectValue: number[];
 }
 
-/** 装备存档，每个列表元素代表一件独立装备，0 表示空槽 */
-export interface EquipmentSnapshot {
-    /** 仓库物品编号列表，允许相同编号的多件装备 */
+/** 每件装备独立保存，换装时整体移动 */
+export interface EquipmentInstance {
+    /** 持久化唯一编号 */
+    uid: number;
+    /** 静态配置编号 */
+    itemId: number;
+    /** 当前强化等级 */
+    enhanceLevel: number;
+}
+
+/** 旧版编号存档，加载后按需迁移 */
+interface LegacyEquipmentSnapshot {
+    /** 仓库装备编号 */
     warehouse: number[];
-    /** 按角色编号保存的六个装备槽 */
+    /** 角色装备编号，零为空槽 */
     heroes: Record<string, number[]>;
 }
 
-/** 六个装备槽依次对应的类型，两个饰品槽共用类型 */
-const SLOT_TYPES = ['head', 'clothing', 'legs', 'weapon', 'accessory', 'accessory'];
+/** 当前装备实例存档 */
+interface EquipmentInstanceSnapshot {
+    /** 实例存档版本 */
+    version: 2;
+    /** 下次分配的实例编号 */
+    nextUid: number;
+    /** 未穿戴装备实例 */
+    warehouse: EquipmentInstance[];
+    /** 各角色装备实例，空槽为 null */
+    heroes: Record<string, (EquipmentInstance | null)[]>;
+}
 
-/** 装备数据与交换规则，无逐帧逻辑 */
+/** 兼容旧版的装备存档 */
+export type EquipmentSnapshot = LegacyEquipmentSnapshot | EquipmentInstanceSnapshot;
+/** 六个固定槽位类型 */
+const SLOT_TYPES = ['head', 'clothing', 'legs', 'weapon', 'accessory', 'accessory'];
+/** 允许展示和应用的普通属性 */
+const ATTRIBUTE_KEYS = ['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage'];
+
+/** 装备实例、穿戴和成长服务，无逐帧更新 */
 export class EquipmentData {
-    /** 当前装备存档 */
-    private _state: EquipmentSnapshot = { warehouse: [], heroes: {} };
+    /** 当前实例存档 */
+    private _state: EquipmentInstanceSnapshot = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
+    /** 配置加载前保留的旧版存档 */
+    private _legacy: LegacyEquipmentSnapshot = null;
 
     constructor(
-        /** 独立装备表读取入口 */
+        /** 静态配置读取入口 */
         private readonly _getTable: () => Record<string, EquipmentRow>,
-        /** 装备变化后统一保存和通知 */
+        /** 统一保存并通知装备变化 */
         private readonly _onChanged: () => void,
+        /** 品质成长配置入口 */
+        private readonly _getGrowth: (grade: number) => EquipmentGrowthRuntime,
     ) {}
 
-    /** 查询并校验装备配置，非装备物品不可进入装备仓库 */
+    /** 查询并校验装备静态配置 */
     public getRow(itemId: number) {
         /** 目标装备配置 */
         const row = this._getTable()[String(itemId)];
-        if (!Number.isInteger(itemId) || itemId <= 0 || row === undefined || !SLOT_TYPES.includes(row.itemType)) {
+        if (!Number.isSafeInteger(itemId) || itemId <= 0 || row === undefined || !SLOT_TYPES.includes(row.itemType)) {
             throw new Error(`[EquipmentData] 装备编号或类型非法: itemId=${itemId}`);
         }
+        /** 普通属性键列表 */
+        const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
         if (!Number.isInteger(row.grade) || row.grade < 1 || row.grade > 5 ||
-            !Number.isInteger(row.level) || row.level < 1 ||
-            !Number.isInteger(row.initEnhanceLevel) || row.initEnhanceLevel < 0 ||
+            !Number.isSafeInteger(row.initEnhanceLevel) || row.initEnhanceLevel < 1 ||
             !Number.isFinite(row.combat) || row.combat < 0 ||
             typeof row.key !== 'string' || row.key.trim().length === 0 ||
             typeof row.name !== 'string' || row.name.trim().length === 0 ||
+            typeof row.desc !== 'string' || row.desc.trim().length === 0 ||
             typeof row.itemPath !== 'string' || row.itemPath.trim().length === 0 ||
-            typeof row.effectKey !== 'string' || row.effectKey.trim().length === 0 ||
-            !Array.isArray(row.effectValue) || row.effectValue.length === 0) {
+            !Array.isArray(keys) || keys.length === 0 ||
+            !Array.isArray(row.effectValue) || keys.length !== row.effectValue.length) {
             throw new Error(`[EquipmentData] 装备配置非法: itemId=${itemId}`);
         }
-        /** 当前装备效果数值索引 */
-        for (let i = 0; i < row.effectValue.length; i++) {
-            if (!Number.isFinite(row.effectValue[i])) {
-                throw new Error(`[EquipmentData] 装备效果数值非法: itemId=${itemId}, index=${i}`);
+        for (let i = 0; i < keys.length; i++) {
+            if (!ATTRIBUTE_KEYS.includes(keys[i]) || !Number.isFinite(row.effectValue[i]) || row.effectValue[i] < 0) {
+                throw new Error(`[EquipmentData] 装备属性非法: itemId=${itemId}, index=${i}`);
             }
         }
         return row;
     }
 
-    /** 返回仓库快照，避免外部绕过交换及存档规则 */
+    /** 兼容现有界面的仓库编号快照 */
     public get warehouse() {
-        return this._state.warehouse.slice();
+        return this.getWarehouseInstances().map(item => item.itemId);
     }
 
-    /** 返回角色装备快照，未装备的角色使用六个空槽 */
+    /** 读取独立仓库实例副本 */
+    public getWarehouseInstances() {
+        this.ensureMigrated();
+        return this._state.warehouse.map(item => ({ ...this.validateInstance(item) }));
+    }
+
+    /** 兼容现有角色六槽编号快照 */
     public getSlots(heroId: number) {
-        this.validateHeroId(heroId);
-        /** 角色已有装备 */
-        const slots = this._state.heroes[String(heroId)];
-        if (slots !== undefined) {
-            for (let i = 0; i < slots.length; i++) {
-                if (slots[i] !== 0 && this.getRow(slots[i]).itemType !== SLOT_TYPES[i]) {
-                    throw new Error(`[EquipmentData] 存档装备与槽位类型不匹配: heroId=${heroId}, slotIndex=${i}, itemId=${slots[i]}`);
-                }
-            }
-        }
-        return slots === undefined ? [0, 0, 0, 0, 0, 0] : slots.slice();
+        return this.getSlotInstances(heroId).map(item => item === null ? 0 : item.itemId);
     }
 
-    /** 获得装备，供奖励等业务入口调用，不自动发放配置表中的物品 */
+    /** 读取角色装备实例副本 */
+    public getSlotInstances(heroId: number) {
+        this.ensureMigrated();
+        this.validateHeroId(heroId);
+        /** 当前角色装备槽 */
+        const slots = this._state.heroes[String(heroId)];
+        if (slots === undefined) return Array<EquipmentInstance | null>(6).fill(null);
+        return slots.map((item, index) => {
+            if (item === null) return null;
+            this.validateInstance(item);
+            if (this.getRow(item.itemId).itemType !== SLOT_TYPES[index]) {
+                throw new Error(`[EquipmentData] 存档装备与槽位类型不匹配: heroId=${heroId}, slotIndex=${index}`);
+            }
+            return { ...item };
+        });
+    }
+
+    /** 按稳定编号定位实例，结构性缺失直接报错 */
+    private findInstance(uid: number) {
+        this.ensureMigrated();
+        /** 仓库中的目标实例 */
+        const item = this._state.warehouse.find(value => value.uid === uid);
+        if (item !== undefined) return this.validateInstance(item);
+        for (const slots of Object.values(this._state.heroes)) {
+            /** 角色已穿戴的目标实例 */
+            const equipped = slots.find(value => value !== null && value.uid === uid);
+            if (equipped !== undefined) return this.validateInstance(equipped);
+        }
+        throw new Error(`[EquipmentData] 装备实例不存在: uid=${uid}`);
+    }
+
+    /** 读取单件实例副本 */
+    public getInstance(uid: number) {
+        return { ...this.findInstance(uid) };
+    }
+
+    /** 获得装备，每件均分配独立编号 */
     public addItem(itemId: number, count = 1) {
+        this.ensureMigrated();
         this.getRow(itemId);
-        if (!Number.isInteger(count) || count <= 0) {
-            throw new Error(`[EquipmentData] 获得装备数量非法: count=${count}`);
-        }
-        for (let i = 0; i < count; i++) {
-            this._state.warehouse.push(itemId);
-        }
+        if (!Number.isSafeInteger(count) || count <= 0) throw new Error(`[EquipmentData] 获得装备数量非法: count=${count}`);
+        for (let i = 0; i < count; i++) this._state.warehouse.push(this.createInstance(itemId));
         this._onChanged();
     }
 
-    /** GM 发放装备表中每种装备各一件，全部校验后统一保存和通知 */
+    /** GM 校验全部配置后批量发放 */
     public addAllItemsByGm() {
-        /** 当前装备表的全部编号 */
-        const itemIds = Object.keys(this._getTable()).map(Number);
-        for (const itemId of itemIds) {
-            this.getRow(itemId);
+        this.ensureMigrated();
+        /** 全部装备配置编号 */
+        const ids = Object.keys(this._getTable()).map(Number);
+        for (const id of ids) {
+            /** 配置及初始强化等级 */
+            const row = this.getRow(id);
+            if (row.initEnhanceLevel > this._getGrowth(row.grade).maxLevel) throw new Error(`[EquipmentData] 初始强化等级非法: itemId=${id}`);
         }
-        for (const itemId of itemIds) {
-            this._state.warehouse.push(itemId);
-        }
-        if (itemIds.length > 0) {
-            this._onChanged();
-        }
-        return itemIds.length;
+        for (const id of ids) this._state.warehouse.push(this.createInstance(id));
+        if (ids.length > 0) this._onChanged();
+        return ids.length;
     }
 
-    /** 仓库与角色槽位交换，类型不一致属于正常操作分支 */
+    /** 仓库与指定角色槽交换，整体保留强化等级 */
     public exchange(heroId: number, slotIndex: number, warehouseIndex: number) {
         this.validateSlotIndex(slotIndex);
-        /** 当前角色装备 */
-        const slots = this.getSlots(heroId);
-        /** 仓库中本次选中的装备编号 */
-        const itemId = this._state.warehouse[warehouseIndex];
-        if (!Number.isInteger(warehouseIndex) || itemId === undefined) {
-            throw new Error(`[EquipmentData] 仓库索引非法: index=${warehouseIndex}`);
-        }
-        if (this.getRow(itemId).itemType !== SLOT_TYPES[slotIndex]) {
-            return false;
-        }
-        /** 被替换的装备编号 */
-        const oldItemId = slots[slotIndex];
-        slots[slotIndex] = itemId;
-        if (oldItemId === 0) {
-            this._state.warehouse.splice(warehouseIndex, 1);
-        } else {
-            this._state.warehouse[warehouseIndex] = oldItemId;
-        }
+        /** 当前角色装备槽副本 */
+        const slots = this.getSlotInstances(heroId);
+        /** 仓库中待穿戴实例 */
+        const item = this._state.warehouse[warehouseIndex];
+        if (!Number.isInteger(warehouseIndex) || item === undefined) throw new Error(`[EquipmentData] 仓库索引非法: index=${warehouseIndex}`);
+        this.validateInstance(item);
+        if (this.getRow(item.itemId).itemType !== SLOT_TYPES[slotIndex]) return false;
+        /** 被替换的实例 */
+        const old = slots[slotIndex];
+        slots[slotIndex] = item;
+        if (old === null) this._state.warehouse.splice(warehouseIndex, 1);
+        else this._state.warehouse[warehouseIndex] = old;
         this._state.heroes[String(heroId)] = slots;
         this._onChanged();
         return true;
     }
 
-    /** 一键装备，只从仓库选择战力更高的同类装备，最后统一保存 */
+    /** 自动定位部位，饰品优先空槽，满槽时替换第一个 */
+    public equip(heroId: number, uid: number) {
+        /** 当前待装备实例 */
+        const item = this.getInstance(uid);
+        /** 对应部位的第一个槽位 */
+        let slot = SLOT_TYPES.indexOf(this.getRow(item.itemId).itemType);
+        /** 当前角色实例槽位 */
+        const slots = this.getSlotInstances(heroId);
+        if (slot === 4 && slots[4] !== null && slots[5] === null) slot = 5;
+        /** 稳定编号对应的仓库索引 */
+        const index = this._state.warehouse.findIndex(value => value.uid === uid);
+        if (index === -1) throw new Error(`[EquipmentData] 待装备实例不在仓库: uid=${uid}`);
+        this.exchange(heroId, slot, index);
+    }
+
+    /** 卸下指定实例并返回仓库 */
+    public unequip(heroId: number, uid: number) {
+        /** 当前角色实例槽位 */
+        const slots = this.getSlotInstances(heroId);
+        /** 指定装备所在槽位 */
+        const index = slots.findIndex(item => item !== null && item.uid === uid);
+        if (index === -1) throw new Error(`[EquipmentData] 待卸下实例不属于当前角色: uid=${uid}, heroId=${heroId}`);
+        this._state.warehouse.push(slots[index]);
+        slots[index] = null;
+        this._state.heroes[String(heroId)] = slots;
+        this._onChanged();
+    }
+
+    /** 一键装备依据最终战力比较，统一通知一次 */
     public equipAll(heroId: number) {
-        /** 当前角色装备 */
-        const slots = this.getSlots(heroId);
-        /** 本轮是否发生替换 */
+        /** 当前角色实例槽位 */
+        const slots = this.getSlotInstances(heroId);
+        /** 是否发生装备变化 */
         let changed = false;
-        for (let slotIndex = 0; slotIndex < slots.length; slotIndex++) {
-            /** 当前槽位装备编号 */
-            const oldItemId = slots[slotIndex];
-            /** 本次可替换的最高战力，空槽允许装备零战力道具 */
-            let bestCombat = oldItemId === 0 ? -1 : this.getRow(oldItemId).combat;
-            /** 本次最佳仓库索引 */
+        for (let slot = 0; slot < 6; slot++) {
+            /** 当前槽位最低替换战力 */
+            let bestCombat = slots[slot] === null ? -1 : this.getInstanceCombat(slots[slot]);
+            /** 最佳仓库位置 */
             let bestIndex = -1;
             for (let i = 0; i < this._state.warehouse.length; i++) {
-                /** 本次候选装备 */
-                const row = this.getRow(this._state.warehouse[i]);
-                if (row.itemType === SLOT_TYPES[slotIndex] && row.combat > bestCombat) {
-                    bestCombat = row.combat;
+                /** 当前候选装备 */
+                const item = this._state.warehouse[i];
+                /** 候选装备最终战力 */
+                const combat = this.getInstanceCombat(item);
+                if (this.getRow(item.itemId).itemType === SLOT_TYPES[slot] && combat > bestCombat) {
+                    bestCombat = combat;
                     bestIndex = i;
                 }
             }
             if (bestIndex !== -1) {
-                slots[slotIndex] = this._state.warehouse[bestIndex];
-                if (oldItemId === 0) {
-                    this._state.warehouse.splice(bestIndex, 1);
-                } else {
-                    this._state.warehouse[bestIndex] = oldItemId;
-                }
+                /** 被替换实例 */
+                const old = slots[slot];
+                slots[slot] = this._state.warehouse[bestIndex];
+                if (old === null) this._state.warehouse.splice(bestIndex, 1);
+                else this._state.warehouse[bestIndex] = old;
                 changed = true;
             }
         }
@@ -184,85 +266,164 @@ export class EquipmentData {
         return changed;
     }
 
-    /** 汇总当前角色携带装备的战力 */
-    public getCombat(heroId: number) {
-        /** 当前角色装备 */
-        const slots = this.getSlots(heroId);
-        /** 装备战力累计值 */
-        let combat = 0;
-        for (let i = 0; i < slots.length; i++) {
-            if (slots[i] !== 0) {
-                /** 当前槽位装备 */
-                const row = this.getRow(slots[i]);
-                combat += row.combat;
+    /** 单件最终属性每次从基础值计算，保留百分比精度 */
+    public getAttributes(uid: number) {
+        /** 当前实例 */
+        const item = this.findInstance(uid);
+        /** 静态装备配置 */
+        const row = this.getRow(item.itemId);
+        /** 品质成长配置 */
+        const growth = this._getGrowth(row.grade);
+        /** 属性键列表 */
+        const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
+        return keys.map((key, index) => ({ key, value: row.effectValue[index] * growth.attributeRate * (1 + (item.enhanceLevel - 1) * growth.enhanceRate) }));
+    }
+
+    /** 汇总角色已装备的普通属性 */
+    public getHeroAttributes(heroId: number) {
+        /** 六种属性累计值 */
+        const result = { attack: 0, armor: 0, maxHp: 0, moveSpeed: 0, critRate: 0, critDamage: 0 };
+        for (const item of this.getSlotInstances(heroId)) {
+            if (item !== null) {
+                for (const attribute of this.getAttributes(item.uid)) result[attribute.key] += attribute.value;
             }
         }
-        return combat;
+        return result;
     }
 
-    /** 导出独立存档副本 */
-    public snapshot() {
-        /** 角色装备列表副本，无需序列化再解析 */
-        const heroes: Record<string, number[]> = {};
-        for (const heroKey of Object.keys(this._state.heroes)) {
-            heroes[heroKey] = this._state.heroes[heroKey].slice();
+    /** 汇总装备最终战力 */
+    public getCombat(heroId: number) {
+        return this.getSlotInstances(heroId).reduce((sum, item) => sum + (item === null ? 0 : this.getInstanceCombat(item)), 0);
+    }
+
+    /** 满级返回 null，禁止提供可支付的费用 */
+    public getEnhanceCost(uid: number) {
+        /** 当前实例 */
+        const item = this.findInstance(uid);
+        /** 当前品质成长参数 */
+        const growth = this._getGrowth(this.getRow(item.itemId).grade);
+        if (item.enhanceLevel === growth.maxLevel) return null;
+        /** 本级强化费用 */
+        const cost = Math.ceil(growth.costBase * Math.pow(growth.costRate, item.enhanceLevel - 1));
+        if (!Number.isSafeInteger(cost) || cost < 0) throw new Error(`[EquipmentData] 强化费用非法: uid=${uid}, cost=${cost}`);
+        return cost;
+    }
+
+    /** 同步强化事务，等级先更新使金币保存包含本次强化 */
+    public enhance(uid: number, gold: number, consumeGold: (cost: number) => void) {
+        /** 本次强化费用 */
+        const cost = this.getEnhanceCost(uid);
+        if (cost === null) return 'MAX_LEVEL';
+        if (!Number.isSafeInteger(gold) || gold < 0) throw new Error(`[EquipmentData] 金币数量非法: gold=${gold}`);
+        if (gold < cost) return 'INSUFFICIENT_GOLD';
+        /** 实际保存的目标实例 */
+        const item = this.findInstance(uid);
+        item.enhanceLevel++;
+        try {
+            if (cost > 0) consumeGold(cost);
+        } catch (error) {
+            item.enhanceLevel--;
+            throw error;
         }
-        return { warehouse: this._state.warehouse.slice(), heroes };
+        this._onChanged();
+        return 'SUCCESS';
     }
 
-    /** 导入外部存档，旧存档缺少装备模块时迁移为空仓库 */
+    /** 返回深复制存档，配置加载前保留旧数据 */
+    public snapshot(): EquipmentSnapshot {
+        return JSON.parse(JSON.stringify(this._legacy === null ? this._state : this._legacy));
+    }
+
+    /** 导入外部存档，基础结构检查不依赖尚未加载的配置 */
     public restore(snapshot: EquipmentSnapshot | undefined) {
         if (snapshot === undefined) {
-            this._state = { warehouse: [], heroes: {} };
-        } else {
-            if (snapshot === null || !Array.isArray(snapshot.warehouse) ||
-                snapshot.heroes === null || typeof snapshot.heroes !== 'object' || Array.isArray(snapshot.heroes)) {
-                throw new Error('[EquipmentData] 装备存档结构非法');
+            this._state = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
+            this._legacy = null;
+            return;
+        }
+        if (snapshot === null || !Array.isArray(snapshot.warehouse) || snapshot.heroes === null ||
+            typeof snapshot.heroes !== 'object' || Array.isArray(snapshot.heroes)) throw new Error('[EquipmentData] 装备存档结构非法');
+        /** 当前实例存档或旧版编号存档 */
+        const current = 'version' in snapshot ? snapshot as EquipmentInstanceSnapshot : null;
+        if (current !== null && (current.version !== 2 || !Number.isSafeInteger(current.nextUid) || current.nextUid <= 0)) throw new Error('[EquipmentData] 装备存档版本或编号非法');
+        /** 已使用的实例编号 */
+        const used = new Set<number>();
+        /** 校验外部存档中的单个条目 */
+        const check = (value: number | EquipmentInstance | null, allowEmpty: boolean) => {
+            if (allowEmpty && value === (current === null ? 0 : null)) return;
+            if (current === null) {
+                if (!Number.isSafeInteger(value) || Number(value) <= 0) throw new Error('[EquipmentData] 存档装备编号非法');
+            } else {
+                /** 待校验实例 */
+                const item = value as EquipmentInstance;
+                if (item === null || typeof item !== 'object' || !Number.isSafeInteger(item.itemId) || item.itemId <= 0 ||
+                    !Number.isSafeInteger(item.uid) || item.uid <= 0 || item.uid >= current.nextUid || used.has(item.uid) ||
+                    !Number.isSafeInteger(item.enhanceLevel) || item.enhanceLevel < 1) throw new Error('[EquipmentData] 存档实例非法或编号重复');
+                used.add(item.uid);
             }
-            for (const itemId of snapshot.warehouse) {
-                this.validateStoredItemId(itemId, false);
+        };
+        for (const item of snapshot.warehouse) check(item, false);
+        for (const [key, slots] of Object.entries(snapshot.heroes)) {
+            this.validateHeroId(Number(key));
+            if (String(Number(key)) !== key) throw new Error(`[EquipmentData] 存档角色键非法: heroKey=${key}`);
+            if (!Array.isArray(slots) || slots.length !== 6) throw new Error(`[EquipmentData] 角色装备槽数量非法: heroId=${key}`);
+            for (const item of slots) check(item, true);
+        }
+        if (current !== null) {
+            this._state = JSON.parse(JSON.stringify(current));
+            this._legacy = null;
+        } else this._legacy = JSON.parse(JSON.stringify(snapshot));
+    }
+
+    /** 首次使用时迁移旧存档，失败保持原数据并抛出错误 */
+    private ensureMigrated() {
+        if (this._legacy !== null) {
+            /** 迁移前的实例状态 */
+            const previous = this._state;
+            this._state = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
+            try {
+                this._state.warehouse = this._legacy.warehouse.map(id => this.createInstance(id));
+                for (const [key, slots] of Object.entries(this._legacy.heroes)) this._state.heroes[key] = slots.map(id => id === 0 ? null : this.createInstance(id));
+                this._legacy = null;
+            } catch (error) {
+                this._state = previous;
+                throw error;
             }
-            for (const heroKey of Object.keys(snapshot.heroes)) {
-                this.validateHeroId(Number(heroKey));
-                if (String(Number(heroKey)) !== heroKey) {
-                    throw new Error(`[EquipmentData] 存档角色键非法: heroKey=${heroKey}`);
-                }
-                /** 外部存档的角色装备槽 */
-                const slots = snapshot.heroes[heroKey];
-                if (!Array.isArray(slots) || slots.length !== 6) {
-                    throw new Error(`[EquipmentData] 角色装备槽数量非法: heroId=${heroKey}`);
-                }
-                for (const itemId of slots) {
-                    this.validateStoredItemId(itemId, true);
-                }
-            }
-            /** 已校验的角色装备副本 */
-            const heroes: Record<string, number[]> = {};
-            for (const heroKey of Object.keys(snapshot.heroes)) {
-                heroes[heroKey] = snapshot.heroes[heroKey].slice();
-            }
-            this._state = { warehouse: snapshot.warehouse.slice(), heroes };
         }
     }
 
-    /** 存档读取早于配置加载，先校验编号，配置由实际使用入口校验 */
-    private validateStoredItemId(itemId: number, allowEmpty: boolean) {
-        if (!Number.isInteger(itemId) || itemId < (allowEmpty ? 0 : 1)) {
-            throw new Error(`[EquipmentData] 存档装备编号非法: itemId=${itemId}`);
-        }
+    /** 创建合法初始实例 */
+    private createInstance(itemId: number) {
+        /** 当前静态装备配置 */
+        const row = this.getRow(itemId);
+        if (!Number.isSafeInteger(this._state.nextUid + 1)) throw new Error('[EquipmentData] 装备实例编号超出范围');
+        if (row.initEnhanceLevel > this._getGrowth(row.grade).maxLevel) throw new Error(`[EquipmentData] 初始强化等级非法: itemId=${itemId}`);
+        return { uid: this._state.nextUid++, itemId, enhanceLevel: row.initEnhanceLevel };
+    }
+
+    /** 配置可用后检查实例等级上限 */
+    private validateInstance(item: EquipmentInstance) {
+        if (!Number.isSafeInteger(item.enhanceLevel) || item.enhanceLevel < 1 || item.enhanceLevel > this._getGrowth(this.getRow(item.itemId).grade).maxLevel) throw new Error(`[EquipmentData] 实例强化等级非法: uid=${item.uid}`);
+        return item;
+    }
+
+    /** 计算最终装备战力 */
+    private getInstanceCombat(item: EquipmentInstance) {
+        this.validateInstance(item);
+        /** 静态装备配置 */
+        const row = this.getRow(item.itemId);
+        /** 品质成长参数 */
+        const growth = this._getGrowth(row.grade);
+        return Math.round(row.combat * growth.attributeRate * (1 + (item.enhanceLevel - 1) * growth.enhanceRate));
     }
 
     /** 校验角色编号 */
     private validateHeroId(heroId: number) {
-        if (!Number.isInteger(heroId) || heroId <= 0) {
-            throw new Error(`[EquipmentData] 角色编号非法: heroId=${heroId}`);
-        }
+        if (!Number.isSafeInteger(heroId) || heroId <= 0) throw new Error(`[EquipmentData] 角色编号非法: heroId=${heroId}`);
     }
 
-    /** 校验固定六个装备槽索引 */
-    private validateSlotIndex(slotIndex: number) {
-        if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= 6) {
-            throw new Error(`[EquipmentData] 装备槽索引非法: slotIndex=${slotIndex}`);
-        }
+    /** 校验六槽索引 */
+    private validateSlotIndex(index: number) {
+        if (!Number.isInteger(index) || index < 0 || index >= 6) throw new Error(`[EquipmentData] 装备槽索引非法: slotIndex=${index}`);
     }
 }

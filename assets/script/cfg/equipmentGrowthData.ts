@@ -9,7 +9,7 @@ export interface EquipmentGrowthRow {
     attributeRate: number;
     /** 每一级强化的线性成长率 */
     enhanceRate: number;
-    /** 从强化零级升到一级的金币成本 */
+    /** 装备一级升到二级的金币成本 */
     costBase: number;
     /** 强化金币成本的指数增长倍率 */
     costRate: number;
@@ -51,7 +51,7 @@ export class EquipmentGrowthData {
             if (!Number.isInteger(grade) || grade < 1 || grade > 5 || String(grade) !== rowKey || growthMap.has(grade)) {
                 throw new Error(`[EquipmentGrowthData] 品质编号非法或重复: grade=${rowKey}`);
             }
-            if (!Number.isSafeInteger(row.maxLevel) || row.maxLevel < 0 ||
+            if (!Number.isSafeInteger(row.maxLevel) || row.maxLevel < 1 ||
                 !Number.isFinite(row.attributeRate) || row.attributeRate <= 0 ||
                 !Number.isFinite(row.enhanceRate) || row.enhanceRate < 0 ||
                 !Number.isFinite(row.costBase) || row.costBase < 0 ||
@@ -74,7 +74,7 @@ export class EquipmentGrowthData {
             /** 装备默认品质对应的成长配置 */
             const growth = growthMap.get(row.grade);
             if (growth === undefined || !Number.isSafeInteger(row.initEnhanceLevel) ||
-                row.initEnhanceLevel < 0 || row.initEnhanceLevel > growth.maxLevel) {
+                row.initEnhanceLevel < 1 || row.initEnhanceLevel > growth.maxLevel) {
                 throw new Error(`[EquipmentGrowthData] 装备初始品质或强化等级非法: itemId=${itemId}, grade=${row.grade}, initEnhanceLevel=${row.initEnhanceLevel}`);
             }
         }

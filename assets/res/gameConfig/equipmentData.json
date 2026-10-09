@@ -5,13 +5,13 @@
     "itemPath": "item/icon_item_head_1",
     "itemType": "head",
     "grade": 1,
-    "level": 1,
     "combat": 20,
     "effectKey": "maxHp",
     "effectValue": [
       30
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "508": {
     "key": "equipment_head_2",
@@ -19,13 +19,13 @@
     "itemPath": "item/icon_item_head_2",
     "itemType": "head",
     "grade": 2,
-    "level": 1,
     "combat": 30,
     "effectKey": "maxHp",
     "effectValue": [
       50
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "509": {
     "key": "equipment_head_3",
@@ -33,13 +33,13 @@
     "itemPath": "item/icon_item_head_3",
     "itemType": "head",
     "grade": 3,
-    "level": 1,
     "combat": 40,
     "effectKey": "armor",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "510": {
     "key": "equipment_head_4",
@@ -47,13 +47,13 @@
     "itemPath": "item/icon_item_head_4",
     "itemType": "head",
     "grade": 4,
-    "level": 1,
     "combat": 50,
     "effectKey": "armor",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "511": {
     "key": "equipment_head_5",
@@ -61,13 +61,13 @@
     "itemPath": "item/icon_item_head_5",
     "itemType": "head",
     "grade": 5,
-    "level": 1,
     "combat": 60,
     "effectKey": "maxHp",
     "effectValue": [
       150
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "512": {
     "key": "equipment_clothing_1",
@@ -75,13 +75,13 @@
     "itemPath": "item/icon_item_clothing_1",
     "itemType": "clothing",
     "grade": 1,
-    "level": 1,
     "combat": 20,
     "effectKey": "maxHp",
     "effectValue": [
       40
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "513": {
     "key": "equipment_clothing_2",
@@ -89,13 +89,13 @@
     "itemPath": "item/icon_item_clothing_2",
     "itemType": "clothing",
     "grade": 2,
-    "level": 1,
     "combat": 30,
     "effectKey": "armor",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "514": {
     "key": "equipment_clothing_3",
@@ -103,13 +103,13 @@
     "itemPath": "item/icon_item_clothing_3",
     "itemType": "clothing",
     "grade": 3,
-    "level": 1,
     "combat": 40,
     "effectKey": "maxHp",
     "effectValue": [
       100
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "515": {
     "key": "equipment_clothing_4",
@@ -117,13 +117,13 @@
     "itemPath": "item/icon_item_clothing_4",
     "itemType": "clothing",
     "grade": 4,
-    "level": 1,
     "combat": 50,
     "effectKey": "armor",
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "516": {
     "key": "equipment_clothing_5",
@@ -131,13 +131,13 @@
     "itemPath": "item/icon_item_clothing_5",
     "itemType": "clothing",
     "grade": 5,
-    "level": 1,
     "combat": 60,
     "effectKey": "maxHp",
     "effectValue": [
       180
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "517": {
     "key": "equipment_legs_1",
@@ -145,13 +145,13 @@
     "itemPath": "item/icon_item_legs_1",
     "itemType": "legs",
     "grade": 1,
-    "level": 1,
     "combat": 20,
     "effectKey": "maxHp",
     "effectValue": [
       20
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "518": {
     "key": "equipment_legs_2",
@@ -159,13 +159,13 @@
     "itemPath": "item/icon_item_legs_2",
     "itemType": "legs",
     "grade": 2,
-    "level": 1,
     "combat": 30,
     "effectKey": "moveSpeed",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "519": {
     "key": "equipment_legs_3",
@@ -173,13 +173,13 @@
     "itemPath": "item/icon_item_legs_3",
     "itemType": "legs",
     "grade": 3,
-    "level": 1,
     "combat": 40,
     "effectKey": "moveSpeed",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "520": {
     "key": "equipment_legs_4",
@@ -187,13 +187,13 @@
     "itemPath": "item/icon_item_legs_4",
     "itemType": "legs",
     "grade": 4,
-    "level": 1,
     "combat": 50,
     "effectKey": "maxHp",
     "effectValue": [
       100
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "521": {
     "key": "equipment_legs_5",
@@ -201,13 +201,13 @@
     "itemPath": "item/icon_item_legs_5",
     "itemType": "legs",
     "grade": 5,
-    "level": 1,
     "combat": 60,
     "effectKey": "moveSpeed",
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "522": {
     "key": "equipment_weapon_1",
@@ -215,13 +215,13 @@
     "itemPath": "item/icon_item_weapon_1",
     "itemType": "weapon",
     "grade": 1,
-    "level": 1,
     "combat": 20,
     "effectKey": "attack",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "523": {
     "key": "equipment_weapon_2",
@@ -229,13 +229,13 @@
     "itemPath": "item/icon_item_weapon_2",
     "itemType": "weapon",
     "grade": 2,
-    "level": 1,
     "combat": 30,
     "effectKey": "attack",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "524": {
     "key": "equipment_weapon_3",
@@ -243,13 +243,13 @@
     "itemPath": "item/icon_item_weapon_3",
     "itemType": "weapon",
     "grade": 3,
-    "level": 1,
     "combat": 40,
     "effectKey": "attack",
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "525": {
     "key": "equipment_weapon_4",
@@ -257,13 +257,13 @@
     "itemPath": "item/icon_item_weapon_4",
     "itemType": "weapon",
     "grade": 4,
-    "level": 1,
     "combat": 50,
     "effectKey": "attack",
     "effectValue": [
       12
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "526": {
     "key": "equipment_weapon_5",
@@ -271,13 +271,13 @@
     "itemPath": "item/icon_item_weapon_5",
     "itemType": "weapon",
     "grade": 5,
-    "level": 1,
     "combat": 60,
     "effectKey": "attack",
     "effectValue": [
       16
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "527": {
     "key": "equipment_accessory_1",
@@ -285,13 +285,13 @@
     "itemPath": "item/icon_item_accessory_1",
     "itemType": "accessory",
     "grade": 1,
-    "level": 1,
     "combat": 20,
     "effectKey": "attack",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "528": {
     "key": "equipment_accessory_2",
@@ -299,13 +299,13 @@
     "itemPath": "item/icon_item_accessory_2",
     "itemType": "accessory",
     "grade": 2,
-    "level": 1,
     "combat": 30,
     "effectKey": "maxHp",
     "effectValue": [
       50
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "529": {
     "key": "equipment_accessory_3",
@@ -313,13 +313,13 @@
     "itemPath": "item/icon_item_accessory_3",
     "itemType": "accessory",
     "grade": 3,
-    "level": 1,
     "combat": 40,
     "effectKey": "critRate",
     "effectValue": [
       1
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "530": {
     "key": "equipment_accessory_4",
@@ -327,13 +327,13 @@
     "itemPath": "item/icon_item_accessory_4",
     "itemType": "accessory",
     "grade": 4,
-    "level": 1,
     "combat": 50,
     "effectKey": "armor",
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   },
   "531": {
     "key": "equipment_accessory_5",
@@ -341,12 +341,12 @@
     "itemPath": "item/icon_item_accessory_5",
     "itemType": "accessory",
     "grade": 5,
-    "level": 1,
     "combat": 60,
     "effectKey": "critDamage",
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 0
+    "initEnhanceLevel": 1,
+    "desc": "占位"
   }
 }

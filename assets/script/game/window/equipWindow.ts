@@ -1,7 +1,8 @@
-import { _decorator, instantiate, isValid, Label, Layout, Node, Prefab, Sprite, SpriteFrame } from 'cc';
+import { _decorator, instantiate, isValid, Label, Layout, Node, Prefab, ScrollView, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { EquipmentInstance } from '../../model/equipmentData';
 const { ccclass } = _decorator;
 
 /** 装备界面初始化参数 */
@@ -34,6 +35,8 @@ interface EquipmentView {
     warehouseIndex: number;
     /** 图标异步刷新序号 */
     version: number;
+    /** 当前显示的独立装备编号，零为空槽 */
+    uid: number;
 }
 
 @ccclass('equipWindow')
@@ -58,6 +61,8 @@ export class EquipWindow extends BaseWindow {
     private _icons: Map<number, Promise<SpriteFrame>> = new Map();
     /** 英雄头像节点索引 */
     private _heads: Map<number, Node> = new Map();
+    /** 避免快速点击重复打开详情弹窗 */
+    private _openingDetails = false;
 
     constructor(){
         super();
@@ -118,6 +123,8 @@ export class EquipWindow extends BaseWindow {
         });
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
         this.selectHero(this._heroId);
+        // 首次打开时列表已完成布局，立即定位顶部；后续装备刷新保留滚动位置。
+        this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
     }
 
     /** 创建角色头像，复用角色选择界面的资源 */
@@ -185,6 +192,7 @@ export class EquipWindow extends BaseWindow {
             slotIndex,
             warehouseIndex: -1,
             version: 0,
+            uid: 0,
         };
         view.selected.active = false;
         node.getChildByName('lock').active = false;
@@ -196,12 +204,12 @@ export class EquipWindow extends BaseWindow {
     private refresh() {
         this.selectView(null);
         /** 当前角色装备槽 */
-        const slots = app.userModel.equipment.getSlots(this._heroId);
+        const slots = app.userModel.equipment.getSlotInstances(this._heroId);
         for (let i = 0; i < slots.length; i++) {
             this.renderItem(this._slots[i], slots[i]);
         }
         /** 当前仓库列表 */
-        const warehouse = app.userModel.equipment.warehouse;
+        const warehouse = app.userModel.equipment.getWarehouseInstances();
         for (let i = this._items.length; i < warehouse.length; i++) {
             /** 新增的仓库展示项 */
             const node = instantiate(this._itemTemplate);
@@ -233,7 +241,10 @@ export class EquipWindow extends BaseWindow {
     }
 
     /** 按物品表刷新品质、等级和图标，空槽隐藏装备内容 */
-    private renderItem(view: EquipmentView, itemId: number) {
+    private renderItem(view: EquipmentView, item: EquipmentInstance | null) {
+        /** 当前实例对应的静态装备编号 */
+        const itemId = item === null ? 0 : item.itemId;
+        view.uid = item === null ? 0 : item.uid;
         /** 本次图标请求序号 */
         const version = ++view.version;
         view.grade.active = itemId !== 0;
@@ -243,7 +254,7 @@ export class EquipWindow extends BaseWindow {
             /** 当前装备配置 */
             const row = app.userModel.equipment.getRow(itemId);
             view.gradeSprite.spriteFrame = this._grades[row.grade - 1];
-            view.levelLabel.string = `Lv.${row.level}`;
+            view.levelLabel.string = `Lv.${item.enhanceLevel}`;
             view.iconSprite.spriteFrame = null;
             if (!this._icons.has(itemId)) {
                 this._icons.set(itemId, app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common'));
@@ -256,23 +267,18 @@ export class EquipWindow extends BaseWindow {
         }
     }
 
-    /** 唯一选中，两侧类型一致则交换，否则转移选中 */
+    /** 点击已穿戴或仓库装备直接打开详情，空槽没有详情 */
     private onItemClick(view: EquipmentView) {
-        /** 点击前选中项 */
-        const selected = this._selected;
-        if (selected === view) {
-            this.selectView(null);
-        } else if (selected !== null && (selected.slotIndex === -1) !== (view.slotIndex === -1)) {
-            /** 本次操作装备槽 */
-            const slot = selected.slotIndex === -1 ? view : selected;
-            /** 本次操作仓库项 */
-            const item = selected.slotIndex === -1 ? selected : view;
-            this.selectView(null);
-            if (!app.userModel.equipment.exchange(this._heroId, slot.slotIndex, item.warehouseIndex)) {
-                this.selectView(view);
-            }
-        } else {
-            this.selectView(view);
+        if (view.uid !== 0 && !this._openingDetails) {
+            this._openingDetails = true;
+            app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, {
+                heroId: this._heroId,
+                uid: view.uid,
+            }).catch((error) => {
+                console.error('[EquipWindow] 打开装备详情失败', error);
+            }).finally(() => {
+                this._openingDetails = false;
+            });
         }
     }
 

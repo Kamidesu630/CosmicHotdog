@@ -139,6 +139,7 @@ export class UserModel{
             this.saveToLocalCache();
             app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
         },
+        (grade) => app.equipmentGrowthData.getGrowth(grade),
     );
     /** 用户缓存版本 */
     private static readonly CACHE_VERSION = 1;
@@ -197,6 +198,21 @@ export class UserModel{
         }
         this.gold = this._gold - gold;
         this.reportIaaItemChange(2, '金币', useWay, this._gold);
+    }
+
+    /** 装备等级与金币一起保存，避免出现中间状态存档 */
+    public enhanceEquipment(uid: number) {
+        /** 本次强化费用，满级时不扣费 */
+        const cost = this.equipment.getEnhanceCost(uid);
+        /** 数据层先校验等级与余额，再同步修改并统一保存 */
+        const result = this.equipment.enhance(uid, this._gold, amount => {
+            this._gold -= amount;
+        });
+        if (result === 'SUCCESS' && cost > 0) {
+            app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
+            this.reportIaaItemChange(2, '金币', '装备强化', this._gold);
+        }
+        return result;
     }
 
     /**玩家体力*/

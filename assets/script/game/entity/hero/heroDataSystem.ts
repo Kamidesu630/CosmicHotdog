@@ -55,6 +55,8 @@ export class HeroDataSystem {
     public getHeroPreviewAttributes(heroId: number) {
         /** 角色基础配置 */
         const hero = this._heroRuntimeData.getHeroRuntime(heroId);
+        /** 当前角色穿戴装备的固定属性加成 */
+        const equipment = this._userModel.equipment.getHeroAttributes(heroId);
         /** 固定属性加成及百分比累计值 */
         const modifiers = { health: 0, healthPercent: 0, attack: 0, attackPercent: 0 };
         /** 局外商店完整配置 */
@@ -83,8 +85,8 @@ export class HeroDataSystem {
             }
         }
         return {
-            health: (hero.health + modifiers.health) * (100 + modifiers.healthPercent) / 100,
-            attack: (hero.baseAttack + modifiers.attack) * (100 + modifiers.attackPercent) / 100,
+            health: (hero.health + equipment.maxHp + modifiers.health) * (100 + modifiers.healthPercent) / 100,
+            attack: (hero.baseAttack + equipment.attack + modifiers.attack) * (100 + modifiers.attackPercent) / 100,
         };
     }
 

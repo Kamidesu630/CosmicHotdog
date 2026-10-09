@@ -122,14 +122,16 @@ async function main() {
     const growthData = new EquipmentGrowthData(config);
     await growthData.ensureInitialized();
     assert.deepEqual([1, 2, 3, 4, 5].map((grade) => growthData.getGrowth(grade).maxLevel), [5, 10, 15, 20, 25]);
-    assert.equal(Object.keys(equipmentTable).length, 26);
+    assert.equal(Object.keys(equipmentTable).length, 25);
     /** 项目真实属性键集合 */
     const attributeKeys = new Set(Object.values(config.getTable('attributeData')).map((row) => row.statsKey));
     /** 新模板部位数量 */
     const templateCounts = { head: 0, clothing: 0, legs: 0, weapon: 0, accessory: 0 };
     for (const [itemId, row] of Object.entries(equipmentTable)) {
-        assert.equal(row.initEnhanceLevel, 0);
-        assert.equal(row.level, 1);
+        assert.equal(row.initEnhanceLevel, 1);
+        assert.equal(Object.hasOwn(row, 'level'), false);
+        assert.equal(typeof row.desc, 'string');
+        assert.ok(row.desc.length > 0);
         assert.ok(fs.existsSync(path.join(projectRoot, 'assets/res/common', `${row.itemPath}.png`)));
         if (itemId !== '506') {
             assert.ok(attributeKeys.has(row.effectKey));
@@ -142,15 +144,16 @@ async function main() {
     const combatByConfig = (baseCombat, grade, level) => {
         /** 当前品质成长参数 */
         const growth = growthData.getGrowth(grade);
-        return Math.round(baseCombat * growth.attributeRate * (1 + level * growth.enhanceRate));
+        return Math.round(baseCombat * growth.attributeRate * (1 + (level - 1) * growth.enhanceRate));
     };
     /** 文档要求的品质一测试配置 */
     const commonGrowth = growthData.getGrowth(1);
-    assert.equal(combatByConfig(50, 1, 5), 60);
-    assert.equal(combatByConfig(50, 5, 25), 300);
+    assert.equal(combatByConfig(50, 1, 1), 50);
+    assert.equal(combatByConfig(50, 1, 5), 58);
+    assert.equal(combatByConfig(50, 5, 25), 294);
     assert.equal(Math.ceil(commonGrowth.costBase * Math.pow(commonGrowth.costRate, 0)), 100);
     assert.equal(Math.ceil(commonGrowth.costBase * Math.pow(commonGrowth.costRate, 1)), 113);
-    console.log('成长配置公式核验：普通+5战力=60；传说+25战力=300；普通+0升+1成本=100；普通+1升+2成本=113');
+    console.log('成长配置公式核验：普通1级战力=50；普通5级战力=58；传说25级战力=294；普通1升2成本=100；普通2升3成本=113');
     /** 非法品质成长配置的边界值 */
     const invalidGrowthValues = { maxLevel: -1, attributeRate: 0, enhanceRate: -0.01, costBase: -1, costRate: 0.99 };
     for (const [field, value] of Object.entries(invalidGrowthValues)) {
@@ -169,31 +172,31 @@ async function main() {
         getTable: (name) => name === 'equipmentGrowthData' ? missingGrowthTable : equipmentTable,
     }).ensureInitialized(), /品质成长配置缺失/);
     /** 初始强化超过品质上限的装备配置 */
-    const invalidEnhanceTable = { ...equipmentTable, 506: { ...equipmentTable[506], initEnhanceLevel: 6 } };
+    const invalidEnhanceTable = { ...equipmentTable, 507: { ...equipmentTable[507], initEnhanceLevel: 6 } };
     await assert.rejects(() => new EquipmentGrowthData({
         ensureLoaded: async () => {},
         getTable: (name) => name === 'equipmentData' ? invalidEnhanceTable : config.getTable(name),
     }).ensureInitialized(), /初始品质或强化等级非法/);
     /** 使用正式装备表创建的仓库 */
-    const equipment = new EquipmentData(() => equipmentTable, () => {});
+    const equipment = new EquipmentData(() => equipmentTable, () => {}, grade => growthData.getGrowth(grade));
     for (const itemId of Object.keys(equipmentTable)) {
         equipment.getRow(Number(itemId));
     }
-    equipment.restore({ warehouse: [506], heroes: {} });
+    equipment.restore({ warehouse: [522], heroes: {} });
     assert.equal(equipment.equipAll(1), true);
-    assert.equal(equipment.getSlots(1)[3], 506);
-    assert.equal(equipment.getCombat(1), 50);
-    assert.equal(typeof equipment.getRow(506).effectKey, 'string');
-    assert.deepEqual(equipment.getRow(506).effectValue, [1]);
+    assert.equal(equipment.getSlots(1)[3], 522);
+    assert.equal(equipment.getCombat(1), 20);
+    assert.equal(typeof equipment.getRow(522).effectKey, 'string');
+    assert.deepEqual(equipment.getRow(522).effectValue, [3]);
     for (const field of ['bundle', 'effectId', 'effectDuration']) {
-        assert.equal(Object.hasOwn(equipment.getRow(506), field), false);
+        assert.equal(Object.hasOwn(equipment.getRow(522), field), false);
     }
-    /** 非通用效果键必须允许保存，装备效果无需引用效果表 */
-    const specialTable = { ...equipmentTable, 506: { ...equipmentTable[506], effectKey: 'equipmentExclusive' } };
-    assert.equal(new EquipmentData(() => specialTable, () => {}).getRow(506).effectKey, 'equipmentExclusive');
+    /** 未支持的属性必须明确报错，不把结构错误改成零加成 */
+    const specialTable = { ...equipmentTable, 522: { ...equipmentTable[522], effectKey: 'equipmentExclusive' } };
+    assert.throws(() => new EquipmentData(() => specialTable, () => {}, grade => growthData.getGrowth(grade)).getRow(522), /装备属性非法/);
     /** 非法装备效果类型应明确报错 */
-    const invalidTable = { ...equipmentTable, 506: { ...equipmentTable[506], effectKey: 1 } };
-    assert.throws(() => new EquipmentData(() => invalidTable, () => {}).getRow(506), /装备配置非法/);
+    const invalidTable = { ...equipmentTable, 522: { ...equipmentTable[522], effectKey: 1 } };
+    assert.throws(() => new EquipmentData(() => invalidTable, () => {}, grade => growthData.getGrowth(grade)).getRow(522), /装备配置非法/);
     console.log('配置迁移验证通过：正式表加载、JSON同步、固定分包、拾取效果、特殊掉落、掉落池、装备分表和存档兼容');
 }
 
