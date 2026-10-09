@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "e863c0b3-2890-4dee-8404-72a5bb58f8eb",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "e863c0b3-2890-4dee-8404-72a5bb58f8eb@6c48a",
+      "displayName": "icon_item_clothing_1",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "e863c0b3-2890-4dee-8404-72a5bb58f8eb",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "e863c0b3-2890-4dee-8404-72a5bb58f8eb@f9941",
+      "displayName": "icon_item_clothing_1",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 3,
+        "trimX": 13,
+        "trimY": 4,
+        "width": 64,
+        "height": 76,
+        "rawWidth": 90,
+        "rawHeight": 90,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -32,
+            -38,
+            0,
+            32,
+            -38,
+            0,
+            -32,
+            38,
+            0,
+            32,
+            38,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            13,
+            86,
+            77,
+            86,
+            13,
+            10,
+            77,
+            10
+          ],
+          "nuv": [
+            0.14444444444444443,
+            0.1111111111111111,
+            0.8555555555555555,
+            0.1111111111111111,
+            0.14444444444444443,
+            0.9555555555555556,
+            0.8555555555555555,
+            0.9555555555555556
+          ],
+          "minPos": [
+            -32,
+            -38,
+            0
+          ],
+          "maxPos": [
+            32,
+            38,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "e863c0b3-2890-4dee-8404-72a5bb58f8eb@6c48a",
+        "atlasUuid": "",
+        "trimType": "auto"
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "fixAlphaTransparencyArtifacts": false,
+    "hasAlpha": true,
+    "redirect": "e863c0b3-2890-4dee-8404-72a5bb58f8eb@6c48a"
+  }
+}

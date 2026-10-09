@@ -91,7 +91,7 @@ export class EquipWindow extends BaseWindow {
         /** 品质资源并行加载任务 */
         const gradeTasks: Promise<SpriteFrame>[] = [];
         for (let i = 1; i <= 5; i++) {
-            gradeTasks.push(app.loadResMgr.loadAsset<SpriteFrame>(`item/img_common_grade_${i}/spriteFrame`, SpriteFrame, 'common'));
+            gradeTasks.push(app.loadResMgr.loadAsset<SpriteFrame>(`item/img_item_grade_${i}/spriteFrame`, SpriteFrame, 'common'));
         }
         this._grades = await Promise.all(gradeTasks);
         if (!isValid(this.node, true)) {
