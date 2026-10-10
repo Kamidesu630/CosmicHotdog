@@ -1,4 +1,4 @@
-import { _decorator, Button, Label, RichText, Vec3 } from 'cc';
+﻿import { _decorator, Button, Label, RichText, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -52,7 +52,8 @@ export class OverWindow extends BaseWindow {
     public addListener() {
         // this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.retryGame);
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.reviveHero);
-        this.bindClickEvent(this.views['btn_3'].getChildByName('btn'), this.reviveAddTime);
+        // 暂停使用超时加时复活入口，保留供后续其他模式复用。
+        // this.bindClickEvent(this.views['btn_3'].getChildByName('btn'), this.reviveAddTime);
         this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
         // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         // this.updateGold();
@@ -126,41 +127,42 @@ export class OverWindow extends BaseWindow {
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 
-    /** 复活增加计时 */
-    public async reviveAddTime() {
-        if (this._isActionProcessing) {
-            return;
-        }
-
-        this._isActionProcessing = true;
-        this.setActionButtonInteractable(false);
-        /** 加时复活流程是否已完成 */
-        let hasCompletedRevive = false;
-        try {
-            /** 是否完整观看激励视频 */
-            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.ADD_TIME);
-            if (!isRewarded) {
-                return;
-            }
-            app.combatData.battleRemainTime += 30;
-            /** 当前英雄控制器 */
-            const heroController = app.combatData.heroData.node.getComponent(HeroController);
-            heroController.startReviveInvincibility();
-            app.combatData.gameOverReason = GameOverReason.NONE;
-            app.combatData.resetGameOverWarningRequested = true;
-            app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
-            app.audioMgr.resumeTargetBgm();
-            app.combatData.addReviveCount();
-            this.closeSelf();
-            hasCompletedRevive = true;
-        }
-        finally {
-            if (!hasCompletedRevive) {
-                this._isActionProcessing = false;
-                this.setActionButtonInteractable(true);
-            }
-        }
-    }
+    // 暂停使用超时加时复活流程，保留供后续其他模式复用。
+    //     /** 复活增加计时 */
+    //     public async reviveAddTime() {
+    //         if (this._isActionProcessing) {
+    //             return;
+    //         }
+    // 
+    //         this._isActionProcessing = true;
+    //         this.setActionButtonInteractable(false);
+    //         /** 加时复活流程是否已完成 */
+    //         let hasCompletedRevive = false;
+    //         try {
+    //             /** 是否完整观看激励视频 */
+    //             const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.ADD_TIME);
+    //             if (!isRewarded) {
+    //                 return;
+    //             }
+    //             app.combatData.battleRemainTime += 30;
+    //             /** 当前英雄控制器 */
+    //             const heroController = app.combatData.heroData.node.getComponent(HeroController);
+    //             heroController.startReviveInvincibility();
+    //             app.combatData.gameOverReason = GameOverReason.NONE;
+    //             app.combatData.resetGameOverWarningRequested = true;
+    //             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
+    //             app.audioMgr.resumeTargetBgm();
+    //             app.combatData.addReviveCount();
+    //             this.closeSelf();
+    //             hasCompletedRevive = true;
+    //         }
+    //         finally {
+    //             if (!hasCompletedRevive) {
+    //                 this._isActionProcessing = false;
+    //                 this.setActionButtonInteractable(true);
+    //             }
+    //         }
+    //     }
 
     /** 设置结算操作按钮是否可点击 */
     private setActionButtonInteractable(interactable: boolean) {
@@ -184,11 +186,13 @@ export class OverWindow extends BaseWindow {
         /** 是否仍可复活 */
         const canRevive = remainReviveCount > 0;
         const isHeroDead = gameOverReason === GameOverReason.HERO_DEAD;
-        const isTimeOut = gameOverReason === GameOverReason.TIME_OUT;
+        // const isTimeOut = gameOverReason === GameOverReason.TIME_OUT;
         this.views['title2'].getComponent(Label).string = isHeroDead ? '是否复活？' : '时间耗尽';
         this.views['btn_1'].active = true;
         this.views['btn_2'].active = canRevive && isHeroDead;
-        this.views['btn_3'].active = canRevive && isTimeOut;
+        // 暂停显示超时加时复活按钮。
+        // this.views['btn_3'].active = canRevive && isTimeOut;
+        this.views['btn_3'].active = false;
         /** 是否显示无广告免费文本 */
         const isGmNoAdMode = app.sdkMgr.isGmNoAdMode;
         this.views['reviveText'].active = !isGmNoAdMode;
@@ -205,9 +209,10 @@ export class OverWindow extends BaseWindow {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REVIVE);
             return;
         }
-        if (canRevive && isTimeOut) {
-            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ADD_TIME);
-        }
+        // 暂停上报已停用的加时复活广告入口曝光。
+        // if (canRevive && isTimeOut) {
+        //     app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ADD_TIME);
+        // }
     }
 
     /**更新持有金币*/

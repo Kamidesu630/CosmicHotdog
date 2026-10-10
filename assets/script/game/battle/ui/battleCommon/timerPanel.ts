@@ -1,4 +1,4 @@
-import { Animation, Label, Node } from 'cc';
+﻿import { Animation, Label, Node } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleMode, GameOverReason } from '../../../../model/combatData';
@@ -115,12 +115,13 @@ export class TimerPanel {
             return;
         }
 
-        if (app.combatData.isBossWaveReached) {
-            if (this._isWarningShowing) {
-                this.hideWarningCountDown();
-            }
-            return;
-        }
+        // 暂停使用 Boss 阶段停止倒计时逻辑，保留供后续其他模式复用。
+        // if (app.combatData.isBossWaveReached) {
+        //     if (this._isWarningShowing) {
+        //         this.hideWarningCountDown();
+        //     }
+        //     return;
+        // }
 
         if (this._hasTriggeredTimeOut && app.combatData.battleRemainTime > 0 && app.combatData.gameOverReason === GameOverReason.NONE) {
             this._hasTriggeredTimeOut = false;

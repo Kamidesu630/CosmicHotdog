@@ -1,4 +1,4 @@
-import { _decorator, Camera, Node, Vec3, view } from 'cc';
+﻿import { _decorator, Camera, Node, Vec3, view } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EnemySpawnData, SpawnEnemyRuntime, SpawnStageRuntime, SpawnWaveRuntime } from './enemySpawnData';
 import app from '../../../../app';
@@ -597,7 +597,9 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._isBossDeathSettlementActive) {
             return;
         }
-        if (!this._isBossDeathSettlementReady && !this.isDefaultVictoryConditionReached()) {
+        // 暂停使用刷完全部波次且清空敌人的胜利条件，保留供后续其他模式复用。
+        // if (!this._isBossDeathSettlementReady && !this.isDefaultVictoryConditionReached()) {
+        if (!this._isBossDeathSettlementReady) {
             return;
         }
         this._hasTriggeredVictory = true;
