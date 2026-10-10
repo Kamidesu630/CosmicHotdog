@@ -7,7 +7,8 @@
     "enemyMaxCount": 500,
     "physical": 2,
     "globalMultiplier": 0.8,
-    "daytime": false
+    "daytime": false,
+    "dropGroupId": 1
   },
   "2": {
     "mapKey": "forest",
@@ -17,6 +18,7 @@
     "enemyMaxCount": 500,
     "physical": 2,
     "globalMultiplier": 0.8,
-    "daytime": true
+    "daytime": true,
+    "dropGroupId": 1
   }
 }
