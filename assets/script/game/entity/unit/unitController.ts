@@ -46,6 +46,8 @@ export interface UnitInitData {
     excludeFromVictoryCondition?: boolean;
     /** GM 追加 Boss 不触发波次死亡结算和自动施法停止 */
     skipBossDeathSettlement?: boolean;
+    /** Boss 是否出生即追击，关闭时等待玩家攻击后激活 */
+    hatred?: boolean;
     /** 其他单位配置字段 */
     [key: string]: unknown;
 }
@@ -208,6 +210,13 @@ export class UnitController extends BaseWindow {
         this.registerUnit();
 
         this.setStatus(UnitStatus.IDLE);
+    }
+
+    /** 玩家攻击时激活 Boss 仇恨，静止靶场等其他大脑保持原行为 */
+    public activateBossHatredByPlayerAttack(casterNode: Node | undefined) {
+        if (this.unitBrain instanceof BossBrain) {
+            this.unitBrain.activateHatredByPlayerAttack(casterNode);
+        }
     }
 
     /** 注册单位运行时 */

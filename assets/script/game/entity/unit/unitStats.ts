@@ -112,6 +112,9 @@ export class UnitStats extends BattleAttributeStats {
         }
         this._lastDamageCasterNode = casterNode || null;
         damage = this.buildColorAffixDamage(damage, casterNode);
+        if (damage > 0) {
+            this.unitController.activateBossHatredByPlayerAttack(casterNode);
+        }
         this.hitFlashRed();
         if (isCritical) {
             app.audioMgr.playEnemyCriticalHitClip();

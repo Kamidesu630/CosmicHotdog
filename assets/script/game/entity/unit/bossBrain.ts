@@ -69,12 +69,15 @@ const BOSS_MAP_CENTER_TELEPORT_FADE_DURATION = 0.33;
  *
  * 用途：
  * - 在常规追击与平A基础上，额外推进 Boss 自身时间线；
- * - 时间线按 Boss 出生后经过时间触发，不使用全局战斗时间；
+ * - 时间线按仇恨激活后经过时间触发，主动 Boss 出生即激活，不使用全局战斗时间；
  * - 技能不会打断平A，到点后先入队，待平A结束后再顺序释放。
  */
 @ccclass('BossBrain')
 export class BossBrain extends EnemySkillBrainBase {
-    /** 出生后的时间线累计时长 */
+    /** 是否已激活仇恨，激活后持续执行正常 Boss 决策 */
+    private _hasHatred: boolean = true;
+
+    /** 仇恨激活后的时间线累计时长 */
     private _timelineElapsedTime: number = 0;
 
     /** 普通攻击计时器 */
@@ -130,6 +133,7 @@ export class BossBrain extends EnemySkillBrainBase {
         this._heroNode = app.combatData.heroData.node;
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
+        this._hasHatred = this.unitController.unitData.hatred !== false;
         this._timelineElapsedTime = 0;
         this._attackTimer = this.unitStats.attackInterval;
         this._isBossReady = false;
@@ -141,8 +145,19 @@ export class BossBrain extends EnemySkillBrainBase {
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
         this.initializeBossRuntime(this._runtimeVersion);
-        this.registerToCurrentBattleFrameScheduler();
+        if (this._hasHatred) {
+            this.registerToCurrentBattleFrameScheduler();
+        }
         this.registerHeroDeadListener();
+    }
+
+    /** 玩家首次攻击激活仇恨，并从此刻开始推进 Boss 时间线 */
+    public activateHatredByPlayerAttack(casterNode: Node | undefined) {
+        if (this._hasHatred || casterNode !== this._heroNode) {
+            return;
+        }
+        this._hasHatred = true;
+        this.registerToCurrentBattleFrameScheduler();
     }
 
     /** 单位回收到对象池时注销 Boss AI 分帧任务 */

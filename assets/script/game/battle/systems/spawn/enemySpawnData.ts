@@ -30,6 +30,8 @@ interface SpawnWaveRow {
     baseMultiplier: number;
     /** 是否为 Boss 波次 */
     bossWave?: boolean;
+    /** Boss 是否出生即激活仇恨；未配置时沿用主动追击 */
+    hatred?: boolean;
     /** 是否需要清空前置敌人后才触发 */
     clearPrevEnemy?: boolean;
     /** 是否为集群冲锋波 */
@@ -64,6 +66,8 @@ export interface SpawnWaveRuntime {
     totalCount: number;
     /** 是否为 Boss 波次 */
     bossWave: boolean;
+    /** Boss 是否出生即激活仇恨 */
+    hatred: boolean;
     /** 是否需要清空前置敌人后才触发 */
     clearPrevEnemy: boolean;
     /** 是否为集群冲锋波 */
@@ -190,6 +194,9 @@ export class EnemySpawnData {
 
         /** 是否为 Boss 波次 */
         const bossWave = waveRow.bossWave === true;
+        if (waveRow.hatred !== undefined && typeof waveRow.hatred !== 'boolean') {
+            throw new Error(`[EnemySpawnData] Boss 仇恨配置必须为布尔值: row=${waveKey}, hatred=${waveRow.hatred}`);
+        }
         /** 波次运行时起始时间 */
         const startTime = Number(waveRow.startTime);
         if (!Number.isFinite(startTime) || startTime < 0) {
@@ -240,6 +247,7 @@ export class EnemySpawnData {
             enemySpawnList: enemySpawnList,
             totalCount: totalCount,
             bossWave: bossWave,
+            hatred: waveRow.hatred !== false,
             clearPrevEnemy: waveRow.clearPrevEnemy === true,
             isClusterWave: clusterCount > 0,
             clusterCount: clusterCount,

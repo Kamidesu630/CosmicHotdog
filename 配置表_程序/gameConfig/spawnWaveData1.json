@@ -112,6 +112,7 @@
     ],
     "duration": 0,
     "bossWave": true,
+    "hatred": true,
     "baseMultiplier": 0.7
   }
 }

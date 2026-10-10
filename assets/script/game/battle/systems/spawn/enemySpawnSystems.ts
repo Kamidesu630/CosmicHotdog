@@ -152,6 +152,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 可视范围外最小额外边距 */
     private spawnOutsidePadding: number = 96;
+    /** Boss 在相机可视长边长度之外额外增加的出生距离 */
+    private _bossSpawnOutsidePadding: number = 1000;
 
     /** 单帧单只怪物找点最大尝试次数 */
     private readonly _spawnPositionTryCountPerFrame: number = 8;
@@ -438,7 +440,7 @@ export class EnemySpawnSystems extends BaseWindow {
             app.combatData.currentBattleWave = waveRuntime.wave;
             // 波次开始时写入重开点，闪退后从当前波重新开始
             app.battleSaveSystem.saveCurrentBattle();
-            if (waveRuntime.bossWave) {
+            if (waveRuntime.bossWave && app.combatData.battleMode === BattleMode.ENDLESS) {
                 return;
             }
         }
@@ -512,13 +514,14 @@ export class EnemySpawnSystems extends BaseWindow {
             let spawnPosition: Vec3 | null;
             /** 本只怪物所属的集群下标 */
             let clusterIndex = -1;
-            if (activeWaveState.waveRuntime.isClusterWave) {
+            if (activeWaveState.waveRuntime.isClusterWave
+                && this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType !== 'boss') {
                 clusterIndex = enemyState.spawnedCount % activeWaveState.clusterSpawnAreas.length;
                 /** 本只怪物所属的集群出生区域 */
                 const clusterSpawnArea = activeWaveState.clusterSpawnAreas[clusterIndex];
                 spawnPosition = this.findClusterWaveSpawnWorldPosition(clusterSpawnArea);
             } else {
-                spawnPosition = this.findSpawnWorldPosition();
+                spawnPosition = this.findSpawnWorldPosition(enemyState.enemySpawnRuntime.enemyId);
             }
             if (spawnPosition === null) {
                 return false;
@@ -527,6 +530,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 enemyState.enemySpawnRuntime.enemyId,
                 spawnPosition,
                 activeWaveState.waveRuntime.baseMultiplier,
+                activeWaveState.waveRuntime.hatred,
             );
             await this.showClusterWaveArrival(activeWaveState, enemyNode, clusterIndex);
             await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
@@ -707,8 +711,10 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 查找可生成的世界坐标 */
-    private findSpawnWorldPosition() {
-        return this.findOuterCircleWalkableWorldPosition();
+    private findSpawnWorldPosition(enemyId: number) {
+        /** 本次生成单位是否为 Boss */
+        const isBoss = this._unitAllData[String(enemyId)].unitType === 'boss';
+        return this.findOuterCircleWalkableWorldPosition(this.getOuterCircleRadius(isBoss));
     }
 
     /** 按玩家最后移动方向锁定本波全部集群的矩形出生区域 */
@@ -803,21 +809,23 @@ export class EnemySpawnSystems extends BaseWindow {
         return null;
     }
 
-    /** 获取普通怪屏幕外固定出生圆周半径 */
-    public getOuterCircleRadius() {
+    /** 获取出生圆周半径，Boss 使用可视长边长度加额外距离 */
+    public getOuterCircleRadius(isBoss: boolean = false) {
         /** 当前可见区域像素尺寸 */
         const visibleSize = view.getVisibleSize();
         /** 相机世界坐标半高 */
         const halfCameraHeight = this._mainCamera.orthoHeight;
         /** 相机世界坐标半宽 */
         const halfCameraWidth = halfCameraHeight * visibleSize.width / visibleSize.height;
+        if (isBoss) {
+            return Math.max(halfCameraWidth, halfCameraHeight) * 2 + this._bossSpawnOutsidePadding;
+        }
         return Math.max(halfCameraWidth, halfCameraHeight) + this.spawnOutsidePadding;
     }
 
-    /** 在普通怪屏幕外固定圆周上查找可行走世界坐标 */
-    public findOuterCircleWalkableWorldPosition() {
+    /** 在指定出生圆周上查找可行走世界坐标，默认使用普通怪距离 */
+    public findOuterCircleWalkableWorldPosition(spawnRadius: number = this.getOuterCircleRadius()) {
         const heroNode = app.combatData.heroData.node;
-        const spawnRadius = this.getOuterCircleRadius();
 
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this.heroWorldPosition);
 
@@ -844,8 +852,9 @@ export class EnemySpawnSystems extends BaseWindow {
         enemyId: number,
         spawnWorldPosition: Vec3,
         baseMultiplier: number,
+        hatred: boolean,
     ) {
-        const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier);
+        const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier, { hatred });
         enemyObject.setWorldPosition(spawnWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
         return enemyObject;
@@ -927,7 +936,7 @@ export class EnemySpawnSystems extends BaseWindow {
         return this.getVictoryTrackedEnemyCount() <= 0;
     }
 
-    /** 尝试按 Boss 波次建立阻塞 */
+    /** 显示 Boss 波次表现，仅无尽模式建立后续波次阻塞 */
     private async tryBlockByBossWave(waveRuntime: SpawnWaveRuntime, enemyNode: Node) {
         if (!waveRuntime.bossWave) {
             return;
@@ -936,10 +945,11 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
 
-        this._isBossWaveBlocked = true;
-        this._blockingBossNode = enemyNode;
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this._isBossWaveBlocked = true;
+            this._blockingBossNode = enemyNode;
+        }
         app.combatData.isBossWaveReached = true;
-        app.combatData.currentBattleWave = waveRuntime.wave;
         app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
         await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
         await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
@@ -987,7 +997,7 @@ export class EnemySpawnSystems extends BaseWindow {
             const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
             for (let j = 0; j < enemySpawnRuntime.count; j++) {
                 /** 本次 GM 追加 Boss 的出生坐标 */
-                const spawnPosition = this.findSpawnWorldPosition();
+                const spawnPosition = this.findSpawnWorldPosition(enemySpawnRuntime.enemyId);
                 if (spawnPosition === null) {
                     throw new Error('[EnemySpawnSystems] GM 生成 Boss 失败：未找到可行走的出生点');
                 }
@@ -997,7 +1007,7 @@ export class EnemySpawnSystems extends BaseWindow {
                     enemySpawnRuntime.enemyId,
                     spawnPosition,
                     bossWaveRuntime.baseMultiplier,
-                    { skipBossDeathSettlement: true },
+                    { skipBossDeathSettlement: true, hatred: bossWaveRuntime.hatred },
                 );
                 app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
                 await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
@@ -1239,6 +1249,7 @@ export class EnemySpawnSystems extends BaseWindow {
             }],
             totalCount: 1,
             bossWave: true,
+            hatred: true,
             clearPrevEnemy: false,
             isClusterWave: false,
             clusterCount: 0,

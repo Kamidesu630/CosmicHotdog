@@ -62,14 +62,16 @@
     "baseMultiplier": 0.7
   },
   "10": {
-    "startTime": 30,
+    "startTime": 40,
     "enemyId": [
-      110
+      301
     ],
     "count": [
-      300
+      1
     ],
-    "duration": 30,
+    "duration": 0,
+    "bossWave": true,
+    "hatred": true,
     "baseMultiplier": 0.7
   }
 }
