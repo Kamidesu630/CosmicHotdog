@@ -167,10 +167,26 @@ const reloaded = new EquipmentData(() => liveTable, () => {}, getGrowth, calcula
 reloaded.restore(enhanced.snapshot());
 assert.equal(reloaded.getInstance(first.uid).enhanceLevel, 5);
 assert.equal(reloaded.getInstance(second.uid).enhanceLevel, 1);
-/** 零级存档不自动迁移，明确暴露无效测试数据 */
+/** 旧版零级存档清空装备，恢复后可正常发放并再次保存 */
 const zeroLevelSave = enhanced.snapshot();
 zeroLevelSave.warehouse[0].enhanceLevel = 0;
-assert.throws(() => reloaded.restore(zeroLevelSave), /存档实例非法/);
+assert.equal(reloaded.restore(zeroLevelSave), true);
+assert.deepEqual(reloaded.snapshot(), { version: 2, nextUid: 1, warehouse: [], heroes: {} });
+reloaded.addItem(522);
+assert.equal(reloaded.getWarehouseInstances()[0].enhanceLevel, 1);
+assert.equal(reloaded.restore(reloaded.snapshot()), false);
+/** 已穿戴的零级装备同样清理，避免启动后查询角色属性再次失败 */
+const equippedZeroSave = enhanced.snapshot();
+equippedZeroSave.heroes[1] = [null, null, null, equippedZeroSave.warehouse.shift(), null, null];
+equippedZeroSave.heroes[1][3].enhanceLevel = 0;
+assert.equal(reloaded.restore(equippedZeroSave), true);
+assert.deepEqual(reloaded.getSlots(1), [0, 0, 0, 0, 0, 0]);
+/** 零级兼容不掩盖其他非法字段，也不修改恢复前的合法状态 */
+const invalidZeroSave = enhanced.snapshot();
+invalidZeroSave.warehouse[0].enhanceLevel = 0;
+invalidZeroSave.warehouse[1].enhanceLevel = -1;
+assert.throws(() => reloaded.restore(invalidZeroSave), /存档实例非法/);
+assert.deepEqual(reloaded.snapshot(), { version: 2, nextUid: 1, warehouse: [], heroes: {} });
 /** 重复实例引用必须报错 */
 const duplicateSave = enhanced.snapshot();
 duplicateSave.warehouse.push({ ...duplicateSave.warehouse[0] });

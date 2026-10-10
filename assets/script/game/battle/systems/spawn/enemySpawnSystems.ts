@@ -240,6 +240,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** Boss 死亡后开启掉落拾取倒计时 */
     private _onBossDead(deathDropCount: number) {
+        app.combatData.commonBattleHUD.recordMainQuestBossKilled();
         this._bossDeathSettlementVersion += 1;
         this._bossDeathSettlementRemainingTime = BOSS_DEATH_SETTLEMENT_DELAY;
         this._remainingBossDropCount = deathDropCount;
@@ -600,6 +601,10 @@ export class EnemySpawnSystems extends BaseWindow {
         // 暂停使用刷完全部波次且清空敌人的胜利条件，保留供后续其他模式复用。
         // if (!this._isBossDeathSettlementReady && !this.isDefaultVictoryConditionReached()) {
         if (!this._isBossDeathSettlementReady) {
+            return;
+        }
+        // 普通关卡仅在白天主线完成后沿用 Boss 掉落结算，黑夜等待日出。
+        if (app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.commonBattleHUD.isMainQuestCompleted) {
             return;
         }
         this._hasTriggeredVictory = true;
@@ -1031,6 +1036,10 @@ export class EnemySpawnSystems extends BaseWindow {
         this.nextClearPrevWaveIndex = -1;
         this.nextWaveIndex = this.currentStageRuntime.waveList.length;
         this.isFinished = true;
+        // 普通关卡仅在白天主线完成后沿用 Boss 掉落结算，黑夜等待日出。
+        if (app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.commonBattleHUD.isMainQuestCompleted) {
+            return;
+        }
         this._hasTriggeredVictory = true;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
@@ -1076,6 +1085,10 @@ export class EnemySpawnSystems extends BaseWindow {
         this.nextClearPrevWaveIndex = -1;
         this.nextWaveIndex = this.currentStageRuntime.waveList.length;
         this.isFinished = true;
+        // 普通关卡仅在白天主线完成后沿用 Boss 掉落结算，黑夜等待日出。
+        if (app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.commonBattleHUD.isMainQuestCompleted) {
+            return;
+        }
         this._hasTriggeredVictory = true;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;

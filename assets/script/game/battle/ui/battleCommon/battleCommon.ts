@@ -1,4 +1,4 @@
-import { _decorator, Animation, Label, Node, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+﻿import { _decorator, Animation, Label, Node, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -9,6 +9,7 @@ import { GoldPanel } from './goldPanel';
 import { ExpPanel } from './expPanel';
 import { SkillPanel } from './skillPanel';
 import { TimerPanel } from './timerPanel';
+import { BattleQuestPanel } from './battleQuestPanel';
 import { EntrySelectWindow } from '../EntrySelect/entrySelectWindow';
 import { EntrySelectWindowInitData, entryWindowModel } from '../EntrySelect/entrySelectTypes';
 import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
@@ -67,6 +68,9 @@ export class BattleCommon extends BaseWindow {
 
     /** 局内计时面板 */
     private _timerPanel: TimerPanel = null;
+
+    /** 局内主线任务面板 */
+    private _questPanel: BattleQuestPanel;
 
     /** 奖励窗口队列 */
     private _rewardWindowQueue: EntrySelectWindowInitData[] = [];
@@ -184,6 +188,7 @@ export class BattleCommon extends BaseWindow {
         this.views['autoAttack'] = null;
         this.views['waring'] = null;
         this.views['waringIndicator'] = null;
+        this.views['task'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -291,6 +296,8 @@ export class BattleCommon extends BaseWindow {
             level = app.combatData.heroData.stats.currentLevel;
         }
         this._expPanel.init(experience, nextLevelExp, level);
+        this._questPanel = this.views['task'].addComponent(BattleQuestPanel);
+        this._questPanel.initUI();
         this._timerPanel.init();
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
         this.views['hitRed'].active = false;
@@ -302,6 +309,21 @@ export class BattleCommon extends BaseWindow {
         this.initStatusIconExpandState();
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
+    }
+
+    /** 当前昼夜主线任务是否完成 */
+    public get isMainQuestCompleted() {
+        return this._questPanel.isMainQuestCompleted;
+    }
+
+    /** 记录白天主线的 Boss 击杀 */
+    public recordMainQuestBossKilled() {
+        this._questPanel.recordBossKilled();
+    }
+
+    /** 完成黑夜存活主线，返回是否应判定胜利 */
+    public completeMainSurvivalQuest() {
+        return this._questPanel.completeSurvivalQuest();
     }
 
     /** 播放敌群或首领来袭警告 */

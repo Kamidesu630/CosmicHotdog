@@ -1,4 +1,4 @@
-import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
+﻿import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
@@ -25,7 +25,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentGrowthData', 'expData', 'expGainUpgrade', 'gameRules', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'heroData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1',
-    'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
+    'questData', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',
     'rocketStorm', 'runeStrike', 'shotgunBurst', 'shotgunPierce', 'trainCharge',

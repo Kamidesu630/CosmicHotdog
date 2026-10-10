@@ -369,12 +369,12 @@ export class EquipmentData {
         return JSON.parse(JSON.stringify(this._legacy === null ? this._state : this._legacy));
     }
 
-    /** 导入外部存档，基础结构检查不依赖尚未加载的配置 */
+    /** 导入外部存档，返回是否清理了旧版零级装备，不依赖尚未加载的配置 */
     public restore(snapshot: EquipmentSnapshot | undefined) {
         if (snapshot === undefined) {
             this._state = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
             this._legacy = null;
-            return;
+            return false;
         }
         if (snapshot === null || !Array.isArray(snapshot.warehouse) || snapshot.heroes === null ||
             typeof snapshot.heroes !== 'object' || Array.isArray(snapshot.heroes)) throw new Error('[EquipmentData] 装备存档结构非法');
@@ -383,6 +383,8 @@ export class EquipmentData {
         if (current !== null && (current.version !== 2 || !Number.isSafeInteger(current.nextUid) || current.nextUid <= 0)) throw new Error('[EquipmentData] 装备存档版本或编号非法');
         /** 已使用的实例编号 */
         const used = new Set<number>();
+        /** 旧版零级装备需要整体清理，完整校验后再修改当前状态 */
+        let hasZeroLevel = false;
         /** 校验外部存档中的单个条目 */
         const check = (value: number | EquipmentInstance | null, allowEmpty: boolean) => {
             if (allowEmpty && value === (current === null ? 0 : null)) return;
@@ -393,8 +395,9 @@ export class EquipmentData {
                 const item = value as EquipmentInstance;
                 if (item === null || typeof item !== 'object' || !Number.isSafeInteger(item.itemId) || item.itemId <= 0 ||
                     !Number.isSafeInteger(item.uid) || item.uid <= 0 || item.uid >= current.nextUid || used.has(item.uid) ||
-                    !Number.isSafeInteger(item.enhanceLevel) || item.enhanceLevel < 1) throw new Error('[EquipmentData] 存档实例非法或编号重复');
+                    !Number.isSafeInteger(item.enhanceLevel) || item.enhanceLevel < 0) throw new Error('[EquipmentData] 存档实例非法或编号重复');
                 used.add(item.uid);
+                if (item.enhanceLevel === 0) hasZeroLevel = true;
             }
         };
         for (const item of snapshot.warehouse) check(item, false);
@@ -404,10 +407,16 @@ export class EquipmentData {
             if (!Array.isArray(slots) || slots.length !== 6) throw new Error(`[EquipmentData] 角色装备槽数量非法: heroId=${key}`);
             for (const item of slots) check(item, true);
         }
+        if (hasZeroLevel) {
+            this._state = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
+            this._legacy = null;
+            return true;
+        }
         if (current !== null) {
             this._state = JSON.parse(JSON.stringify(current));
             this._legacy = null;
         } else this._legacy = JSON.parse(JSON.stringify(snapshot));
+        return false;
     }
 
     /** 首次使用时迁移旧存档，失败保持原数据并抛出错误 */

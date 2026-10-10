@@ -65,6 +65,9 @@ export class TimerPanel {
     /** 是否已经触发过超时失败 */
     private _hasTriggeredTimeOut: boolean = false;
 
+    /** 开局缓存地图昼夜状态，避免逐帧读取配置 */
+    private _isDaytime: boolean;
+
     constructor(timerRoot: Node, warningRoot: Node, warningAnimationNode: Node) {
         this._timerRoot = timerRoot;
         this._warningRoot = warningRoot;
@@ -90,6 +93,7 @@ export class TimerPanel {
         this._warningAnimation.off(Animation.EventType.FINISHED, this.onWarningAnimationFinished, this);
         this._warningAnimation.on(Animation.EventType.FINISHED, this.onWarningAnimationFinished, this);
         this.refreshWarningTimeText(app.combatData.battleRemainTime);
+        this._isDaytime = this.readMapDaytime();
         this.initSkyTimePanel();
     }
 
@@ -131,15 +135,31 @@ export class TimerPanel {
             return;
         }
 
+        // 白天击杀任务已完成时等待 Boss 掉落结算，避免拾取期间再判超时失败。
+        if (app.combatData.commonBattleHUD.isMainQuestCompleted) {
+            if (this._isWarningShowing) {
+                this.hideWarningCountDown();
+            }
+            return;
+        }
+
         app.combatData.battleRemainTime -= app.combatData.battleTimeSystem.deltaSeconds;
         if (app.combatData.battleRemainTime <= 0) {
             app.combatData.battleRemainTime = 0;
             this.refreshWarningTimeText(0);
-            this.triggerTimeOutGameOver();
+            if (app.combatData.commonBattleHUD.completeMainSurvivalQuest()) {
+                this.hideWarningCountDown();
+                app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+            } else {
+                this.triggerTimeOutGameOver();
+            }
             return;
         }
 
-        this.updateWarningCountDown();
+        // 黑夜结束代表日出胜利，不播放失败倒计时预警。
+        if (this._isDaytime) {
+            this.updateWarningCountDown();
+        }
     }
 
     /** 初始化独立天幕时间面板 */

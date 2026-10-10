@@ -758,7 +758,8 @@ export class UserModel{
         }
 
         this.applySettingCacheData(cacheSnapshot.setting);
-        this.applyProgressCacheData(cacheSnapshot.progress);
+        /** 全部用户数据恢复完成后再保存零级装备清理结果 */
+        const equipmentReset = this.applyProgressCacheData(cacheSnapshot.progress);
         this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);
         /** 旧版本存档缺少该字段时视为已进入过游戏，保持原有启动流程 */
         this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
@@ -769,6 +770,7 @@ export class UserModel{
             || this._hasCompletedTutorial;
         /** 旧版本存档缺少该字段时视为已上报教程开始，避免对历史用户重复上报 */
         this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false;
+        if (equipmentReset) this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
     }
 
     /** 按游戏基础规则同步全局体力阈值，并初始化新用户默认数值 */
@@ -1039,7 +1041,8 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
-        this.equipment.restore(progressCacheData.equipment);
+        /** 本次恢复是否清理了旧版零级装备 */
+        const equipmentReset = this.equipment.restore(progressCacheData.equipment);
         this._gold = Math.max(0, progressCacheData.gold | 0);
         /** 固定最大体力值 */
         const maxPhysical = this._physical.maxPhysical;
@@ -1089,6 +1092,7 @@ export class UserModel{
             this._clearedMapIdSet.clear();
         }
         this._level = Math.max(1, progressCacheData.level | 0);
+        return equipmentReset;
     }
 
     /** 应用 IAA 日志统计缓存 */

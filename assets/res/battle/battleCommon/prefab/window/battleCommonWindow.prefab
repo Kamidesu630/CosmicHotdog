@@ -11688,7 +11688,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "layout",
+    "_name": "questLayout",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -11796,7 +11796,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "bg",
+    "_name": "questBackground",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -11932,7 +11932,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "text",
+    "_name": "questText",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
