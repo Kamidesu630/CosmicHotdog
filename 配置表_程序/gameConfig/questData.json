@@ -92,7 +92,7 @@
     "required": false,
     "completionAction": "reward",
     "startTime": 120,
-    "duration": 60,
+    "duration": 10,
     "description": "击败精英怪",
     "weight": 30
   }

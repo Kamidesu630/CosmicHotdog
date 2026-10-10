@@ -52,7 +52,7 @@ export class BattleQuestItem extends BaseWindow {
         this._displayCount = count;
         this._displaySecond = remainSecond;
         /** 仅限时任务追加红色倒计时 */
-        const countdownText = remainSecond === -1 ? '' : `<color=#E00000>（${remainSecond}）</color>`;
+        const countdownText = remainSecond === -1 ? '' : `<color=#FF0000>（${remainSecond}）</color>`;
         this._text.string = `<b><color=#FFFFFF>${this._quest.description} </color><color=#FFB800>${count}/${this._quest.targetCount}</color>${countdownText}</b>`;
     }
 }
