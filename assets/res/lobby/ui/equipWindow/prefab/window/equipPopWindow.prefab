@@ -2912,7 +2912,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": 193,
       "z": 0
     },
     "_lrot": {
@@ -2969,7 +2969,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 132.5,
+      "y": -43,
       "z": 0
     },
     "_lrot": {
@@ -3023,7 +3023,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 38.5,
+      "y": 20.5,
       "z": 0
     },
     "_lrot": {
@@ -3416,7 +3416,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -2.5,
+      "y": -20.5,
       "z": 0
     },
     "_lrot": {
@@ -3952,7 +3952,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 509,
-      "height": 118
+      "height": 82
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -4050,7 +4050,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 14.5,
+      "y": -140.5,
       "z": 0
     },
     "_lrot": {
@@ -4104,7 +4104,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 38.5,
+      "y": 36,
       "z": 0
     },
     "_lrot": {
@@ -4623,7 +4623,7 @@
     "_string": "当前战力：0",
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
-    "_actualFontSize": 20,
+    "_actualFontSize": 22,
     "_fontSize": 22,
     "_fontFamily": "Arial",
     "_lineHeight": 28,
@@ -4887,7 +4887,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -73,
+      "y": -38.5,
       "z": 0
     },
     "_lrot": {
@@ -5016,7 +5016,7 @@
     "_string": "下一级战力：0（变化 0）",
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
-    "_actualFontSize": 20,
+    "_actualFontSize": 22,
     "_fontSize": 22,
     "_fontFamily": "Arial",
     "_lineHeight": 28,
@@ -5096,7 +5096,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -161.097,
-      "y": 2.4200000000000017,
+      "y": -33.86,
       "z": 0
     },
     "_lrot": {
@@ -5404,12 +5404,12 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 509,
-      "height": 387
+      "height": 197
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
       "x": 0.5,
-      "y": 0.5
+      "y": 1
     },
     "_id": ""
   },
