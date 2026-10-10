@@ -145,6 +145,8 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         }
         /** 当前属性脚本 */
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        /** 弹丸创建前锁定本次进攻属性 */
+        const effectList = this.buildEffectList(skillSource);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
@@ -159,9 +161,9 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
         const bulletScript = this.getBulletScript(bulletNode);
         /** 当前最终沿途命中半径 */
-        const finalTouchHitRadius = this.buildTouchHitRadius(skillSource, attributeStats);
+        const finalTouchHitRadius = this.configTouchHitRadius * this.readDamageRangeScale(effectList);
         /** 当前最终爆炸半径 */
-        const finalExplosionRadius = this.buildExplosionRadius(skillSource, attributeStats);
+        const finalExplosionRadius = this.configExplosionRadius * this.readDamageRangeScale(effectList);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.flySpeed = this.buildFinalFlySpeed();
@@ -176,7 +178,7 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         bulletScript.explodeShakeFrequency = this._explodeShakeFrequency;
         bulletScript.playHero1Skill2ExplodeSound = true;
         bulletScript.casterNode = skillSource.casterNode;
-        bulletScript.skillEffectList = this.buildEffectList(skillSource);
+        bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
         bulletScript.setTargetData(null, projectileResult.landingWorldPosition);
         bulletScript.initBullet(projectileResult.direction, skillSource.campId);
@@ -199,18 +201,11 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
 
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime) {
-        const damageValue = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        if (damageValue <= 0) {
-            throw new Error(`[ExplodeProjectile] 伤害必须大于0: damage=${damageValue}`);
-        }
-        const effectList: EffectRuntime[] = [{
-            effectId: 0,
-            name: 'explodeProjectileDamage',
-            effectKey: 'damage',
-            value: damageValue,
-            duration: 0,
-        }];
-        return effectList;
+        /** 单次施法伤害系数与进攻快照 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        const attributeStats = casterRuntime.stats as BattleAttributeStats;
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建效果上下文 */

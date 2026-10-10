@@ -1,6 +1,5 @@
 import { _decorator, Animation, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
-import { buildSkillRuntimeEffectList } from '../../../../../cfg/skillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -123,7 +122,8 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         const searchRange = this.buildSearchRange(attributeStats, skillSource.skillRuntimeConfig);
         const strikeCount = this.buildStrikeCount(attributeStats, skillSource.skillRuntimeConfig, skillSource.skillLevel);
         const aoeRadius = this.buildAoeRadius(attributeStats, skillSource.skillRuntimeConfig);
-        const effectList = buildSkillRuntimeEffectList(skillSource.skillRuntimeConfig, skillSource.skillLevel);
+        const effectList = [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig,
+            this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel'))];
         const effectContext = this.buildEffectContext(skillSource);
 
         /** 当前轮次落雷任务所属循环版本 */

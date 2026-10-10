@@ -1,4 +1,5 @@
 import { DataConfig } from './dataConfig';
+import type { SkillDamageSnapshot } from '../game/battle/damage/damageContracts';
 
 /** 效果原始配置 */
 interface EffectRow {
@@ -20,6 +21,10 @@ interface EffectRow {
  * - `duration`：持续时间，0 表示即时效果
  */
 export interface EffectRuntime {
+    /** 技能施法锁定的进攻属性，非技能效果不携带。 */
+    skillDamageSnapshot?: SkillDamageSnapshot;
+    /** 持续时间已由施法入口计算，效果生命周期不得二次加成。 */
+    durationIsFinal?: boolean;
     /** 效果编号 */
     effectId: number;
     /** 效果名称 */

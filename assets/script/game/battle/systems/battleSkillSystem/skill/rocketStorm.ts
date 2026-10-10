@@ -371,13 +371,15 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         /** 当前火箭脚本 */
         const bulletScript = this.getBulletScript(bulletNode);
         /** 当前命中半径 */
-        const hitRadius = this.buildHitRadius(skillSource);
+        /** 延迟弹丸沿用施法范围，不因后续Buff变化而改变 */
+        const rangeScale = this.readDamageRangeScale(effectList);
+        const hitRadius = ROCKET_PROJECTILE_HIT_RADIUS * rangeScale;
         /** 当前爆炸范围 */
-        const damageRange = this.buildExplosionRange(skillSource);
+        const damageRange = this.configExplosionRadius * rangeScale;
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
-        bulletScript.flyDistance = this.buildProjectileFlyDistance(skillSource);
+        bulletScript.flyDistance = this.configSearchRange + this.buildSpawnRadius() + damageRange;
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = damageRange;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(hitRadius);
@@ -453,36 +455,6 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         return this.configProjectileFlySpeed;
     }
 
-    /** 构建火箭命中半径 */
-    private buildHitRadius(skillSource: BattleSkillSourceRuntime) {
-        /** 当前施法者运行时 */
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[RocketStorm] 火箭风暴施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        /** 当前属性脚本 */
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        return attributeStats.buildSkillRangeValue(
-            ROCKET_PROJECTILE_HIT_RADIUS,
-            this.buildAttributeSkillConfig(),
-        );
-    }
-
-    /** 构建火箭爆炸范围 */
-    private buildExplosionRange(skillSource: BattleSkillSourceRuntime) {
-        /** 当前施法者运行时 */
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[RocketStorm] 火箭风暴施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
-        }
-        /** 当前属性脚本 */
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        return attributeStats.buildSkillRangeValue(
-            this.configExplosionRadius,
-            this.buildAttributeSkillConfig(),
-        );
-    }
-
     /** 构建单轮火箭数量 */
     private buildProjectileCount(
         skillSource: BattleSkillSourceRuntime,
@@ -525,18 +497,9 @@ export class RocketStorm extends BaseWeaponSkillConfig {
 
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        /** 当前基础伤害 */
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        /** 当前最终伤害 */
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
-        const effectList: EffectRuntime[] = [{
-            effectId: 0,
-            name: 'rocketStormDamage',
-            effectKey: 'damage',
-            value: finalDamage,
-            duration: 0,
-        }];
-        return effectList;
+        /** 施法等级对应的攻击力百分比系数 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建效果上下文 */

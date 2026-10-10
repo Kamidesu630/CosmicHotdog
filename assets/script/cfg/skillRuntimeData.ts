@@ -1,5 +1,4 @@
 import { js, Node } from 'cc';
-import { EffectRuntime } from './effectRuntimeData';
 
 /** 技能运行时初始化进度回调 */
 export type SkillRuntimeLoadProgressHandler = (completedCount: number, totalCount: number) => void;
@@ -172,31 +171,6 @@ export function hasSkillRuntimeAffectedAttrKey(skillRuntimeConfig: BattleSkillRu
         }
     }
     return false;
-}
-
-/** 读取有效伤害范围比例基数 */
-export function readSkillEffectiveDamageRangeScaleBase(skillRuntimeConfig: BattleSkillRuntimeConfig) {
-    const scaleBase = readSkillRuntimeNumber(skillRuntimeConfig, 'effectiveDamageRangeScaleBase');
-    if (scaleBase < 0) {
-        throw new Error(`[SkillRuntimeData] 技能有效伤害范围比例基数非法: skillId=${skillRuntimeConfig.skillId}, scaleBase=${scaleBase}`);
-    }
-    return scaleBase;
-}
-
-/** 构建技能伤害效果列表 */
-export function buildSkillRuntimeEffectList(skillRuntimeConfig: BattleSkillRuntimeConfig, skillLevel: number) {
-    const effectList: EffectRuntime[] = [];
-    const damageValue = readSkillRuntimeLevelNumberValue(skillRuntimeConfig, 'damageByLevel', skillLevel);
-    if (damageValue > 0) {
-        effectList.push({
-            effectId: 0,
-            name: 'skillDamage',
-            effectKey: 'damage',
-            value: damageValue,
-            duration: 0,
-        });
-    }
-    return effectList;
 }
 
 /** 技能索引配置 */
@@ -421,6 +395,10 @@ export class SkillRuntimeData {
         const tableAffectedAttrIdList = this.readOptionalNumberArrayField(skillRow, 'attrId', skillId);
         const tableAffectedEntryIdList = this.readOptionalNumberArrayField(skillRow, 'entryIdList', skillId);
         const preview: BattleSkillRuntimeConfig = {
+            /** 新功能系数的中性配置，表中可明确覆盖。 */
+            rangeCoefficient: 1,
+            durationCoefficient: 1,
+            minCooldownSeconds: 0.2,
             ...skillRow,
             skillId: skillId,
             skillName: skillName,

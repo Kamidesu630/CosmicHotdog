@@ -1,6 +1,5 @@
 import { _decorator, Animation, instantiate, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
-import { buildSkillRuntimeEffectList } from '../../../../../cfg/skillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -136,15 +135,8 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         castResult: BattleSkillCastResult,
     ) {
         app.audioMgr.playChainLightningClip();
-        const baseEffectList = buildSkillRuntimeEffectList(skillSource.skillRuntimeConfig, skillSource.skillLevel);
-        this.ensureCastLightPoolRegistered();
-        await this.playCastLightEffect();
-        /** 首个命中目标 */
-        const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
-        if (firstTargetNode === null) {
-            return;
-        }
-
+        const baseEffectList = [this.getAttributeStats(app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode).stats, skillSource.skillId).buildSkillDamageEffect(skillSource.skillRuntimeConfig,
+            this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel'))];
         /** 最大跳跃次数 */
         const jumpCount = this.buildJumpCount(
             skillSource,
@@ -159,6 +151,14 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         const jumpInterval = this.buildJumpInterval(
             this.configJumpInterval,
         );
+        this.ensureCastLightPoolRegistered();
+        await this.playCastLightEffect();
+        /** 首个命中目标 */
+        const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
+        if (firstTargetNode === null) {
+            return;
+        }
+
         /** 已命中单位集合 */
         const hitUnitIdSet: Set<number> = new Set();
         /** 当前目标节点 */
@@ -398,6 +398,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
                 nextValue = effectRuntime.value * damageFactor;
             }
             this._jumpEffectList.push({
+                skillDamageSnapshot: effectRuntime.skillDamageSnapshot,
                 effectId: effectRuntime.effectId,
                 name: effectRuntime.name,
                 effectKey: effectRuntime.effectKey,

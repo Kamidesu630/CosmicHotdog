@@ -1,3 +1,5 @@
+import { calculateSkillSnapshotDamage } from '../../damage/damageContracts';
+import type { SkillDamageSnapshot } from '../../damage/damageContracts';
 import { _decorator, Node } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
@@ -12,7 +14,6 @@ export interface EffectApplyContext {
     sourceType: string;
     sourceId: number;
     casterNode: Node;
-    damageValueOverride?: unknown;
     itemExperienceMultiplier?: number;
     /** 是否由生命回复道具拾取触发 */
     isHealItemPickup?: boolean;
@@ -94,16 +95,16 @@ export class BattleEffect {
 
     /** 执行直接伤害效果 */
     public applyDamage(effectRuntime: EffectRuntime, targetNode: Node, context: EffectApplyContext) {
+        /** 目标实时属性 */
         const attributeStats = this.getAttributeStats(targetNode);
-        let baseDamage = this.resolveDamageBaseValue(effectRuntime.value, context);
-        /** 对眩晕目标的额外伤害百分比 */
-        const damageBonusWhenTargetStunnedPct = context.damageBonusWhenTargetStunnedPct;
-        if (damageBonusWhenTargetStunnedPct !== undefined && damageBonusWhenTargetStunnedPct !== 0) {
-            if (app.combatData.battleEffectSystem.isUnitStunned(targetNode)) {
-                baseDamage = baseDamage * (100 + damageBonusWhenTargetStunnedPct) / 100;
-            }
-        }
-        const damageResult = this.buildDamageResult(baseDamage, context);
+        /** 非技能伤害仍按原绝对值结算 */
+        const damageValue = effectRuntime.value;
+        /** 目标眩晕状态在命中时采样，进攻属性保持施法值 */
+        const targetBonus = context.damageBonusWhenTargetStunnedPct !== undefined
+            && app.combatData.battleEffectSystem.isUnitStunned(targetNode) ? context.damageBonusWhenTargetStunnedPct : 0;
+        /** 唯一技能进攻结算，不重读施法者属性或技能等级 */
+        const damageResult = this.buildDamageResult(damageValue, context, effectRuntime.skillDamageSnapshot, targetBonus);
+        /** 护甲、护盾、阻挡与生命仍由现有受击入口独立结算 */
         const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical, context.sourceId);
         if (damageResult.isCritical && finalDamage > 0 && context.casterNode === app.combatData.heroData.node) {
             app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
@@ -123,87 +124,20 @@ export class BattleEffect {
         app.combatData.commonBattleHUD.reportTargetRangeSkillDamage(context.sourceId, finalDamage);
     }
 
-    /** 解析本次效果最终基础伤害 */
-    private resolveDamageBaseValue(defaultDamageValue: number, context: EffectApplyContext) {
-        const overrideValue = context.damageValueOverride;
-        if (overrideValue === undefined || overrideValue === null || overrideValue === '') {
-            return defaultDamageValue;
-        }
-        if (typeof overrideValue === 'number') {
-            return overrideValue;
-        }
-        if (Array.isArray(overrideValue)) {
-            if (context.sourceType !== 'skill') {
-                throw new Error(`[BattleEffect] 非技能来源的 damageValueOverride 不允许使用数组: sourceType=${context.sourceType}, sourceId=${context.sourceId}`);
-            }
-            if (overrideValue.length <= 0) {
-                throw new Error(`[BattleEffect] 技能伤害数组不能为空: sourceId=${context.sourceId}`);
-            }
-
-            const skillLevel = app.combatData.battleSkillSystem.getSkillLevel(context.casterNode, context.sourceId);
-            const levelIndex = Math.max(0, (skillLevel | 0) - 1);
-            if (levelIndex < overrideValue.length) {
-                return this.parseDamageNumber(overrideValue[levelIndex], context);
-            }
-            return this.parseDamageNumber(overrideValue[overrideValue.length - 1], context);
-        }
-        return this.parseDamageNumber(overrideValue, context);
-    }
-
-    /** 解析单个伤害数值 */
-    private parseDamageNumber(rawValue: unknown, context: EffectApplyContext) {
-        const numberValue = Number(rawValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[BattleEffect] 伤害数值非法: sourceType=${context.sourceType}, sourceId=${context.sourceId}, value=${rawValue}`);
-        }
-        return numberValue;
-    }
-
     /** 构建本次效果伤害结果 */
-    private buildDamageResult(baseDamage: number, context: EffectApplyContext) {
-        if (context.sourceType !== 'skill') {
-            return {
-                damage: baseDamage,
-                isCritical: false,
-            };
-        }
+    private buildDamageResult(damagePercent: number, context: EffectApplyContext, snapshot: SkillDamageSnapshot | undefined, targetBonus: number) {
+        if (context.sourceType !== 'skill') return { damage: damagePercent, isCritical: false };
+        if (snapshot === undefined) throw new Error('[技能伤害] 技能效果缺少施法快照: ' + context.sourceId);
+        /** 每个命中独立暴击采样 */
+        const isCritical = snapshot.critRate > 0 && Math.random() * 100 < snapshot.critRate;
+        /** 攻击系数、转伤及技能增伤只计算一次 */
+        const normalDamage = calculateSkillSnapshotDamage(snapshot, damagePercent, targetBonus);
+        return { damage: normalDamage * (isCritical ? 1 + snapshot.critDamage / 100 : 1), isCritical };
+    }
 
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(context.casterNode);
-        if (!casterRuntime) {
-            throw new Error(`[BattleEffect] 技能施法者未注册到单位系统: sourceId=${context.sourceId}, node=${context.casterNode.name}`);
-        }
-        if (!(casterRuntime.stats instanceof BattleAttributeStats)) {
-            throw new Error(`[BattleEffect] 技能施法者数值脚本不支持暴击计算: sourceId=${context.sourceId}, node=${context.casterNode.name}`);
-        }
-
-        const casterStats = casterRuntime.stats as BattleAttributeStats;
-        /** 技能运行时配置 */
-        const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(context.sourceId);
-        /** 当前技能最终暴击率 */
-        const skillCritRate = casterStats.buildSkillCritRate(skillRuntimeConfig);
-        if (skillCritRate <= 0) {
-            return {
-                damage: casterStats.buildSkillFinalDamage(skillRuntimeConfig, baseDamage),
-                isCritical: false,
-            };
-        }
-
-        const isCritical = Math.random() * 100 < skillCritRate;
-        if (!isCritical) {
-            return {
-                damage: casterStats.buildSkillFinalDamage(skillRuntimeConfig, baseDamage),
-                isCritical: false,
-            };
-        }
-
-        /** 未暴击时的技能最终伤害 */
-        const normalSkillDamage = casterStats.buildSkillFinalDamage(skillRuntimeConfig, baseDamage);
-        /** 暴击后的技能最终伤害 */
-        const criticalDamage = normalSkillDamage * (100 + casterStats.buildSkillCritDamage(skillRuntimeConfig)) / 100;
-        return {
-            damage: criticalDamage,
-            isCritical: true,
-        };
+    /** 永久及局外技能增伤进入相同来源属性池。 */
+    public applySkillDamagePercent(effectRuntime: EffectRuntime, targetNode: Node) {
+        this.getAttributeStats(targetNode).addSkillDamagePercent(effectRuntime.value);
     }
 
     //==================================直接数值提升类效果=================================================

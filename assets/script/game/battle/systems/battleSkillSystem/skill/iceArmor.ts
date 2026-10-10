@@ -1,5 +1,6 @@
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
+import type { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { hasSkillRuntimeAffectedEntryId } from '../../../../../cfg/skillRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../../entity/hero/heroStats';
@@ -212,9 +213,19 @@ export class IceArmor extends BaseWeaponSkillConfig {
         }
     }
 
+    /** 本轮护盾开启时锁定的爆发效果 */
+    private _burstEffectList: EffectRuntime[] = [];
+    /** 本轮护盾开启时锁定的爆发范围 */
+    private _burstRadius: number = 0;
+
     /** 执行一次护盾开启、等待与爆发结算 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime) {
         const loopVersion = this._autoCastLoopVersion;
+        /** 护盾开启即锁定攻击、转伤及几何，受击爆发不重读属性 */
+        const attributeStats = this.getAttributeStats(this.getCasterRuntime(skillSource).stats, skillSource.skillId);
+        this._burstEffectList = [this.buildBurstDamage(attributeStats, skillSource.skillRuntimeConfig, skillSource.skillLevel)];
+        this._burstRadius = attributeStats.buildSkillRangeValue(this.readBurstRadius(skillSource), skillSource.skillRuntimeConfig);
+        const shieldDuration = this.buildShieldDuration(skillSource);
         const shieldVersion = this.activateShield();
         const shieldConsumedWaitPromise = this.configIsAdvancedWeapon
             ? this.createShieldConsumedWait()
@@ -223,7 +234,6 @@ export class IceArmor extends BaseWeaponSkillConfig {
         if (shieldConsumedWaitPromise !== null) {
             await shieldConsumedWaitPromise;
         } else {
-            const shieldDuration = this.buildShieldDuration(skillSource);
             let elapsedDuration = 0;
             while (elapsedDuration < shieldDuration) {
                 if (!this.isAutoCastLoopActive(skillSource, loopVersion)) {
@@ -289,28 +299,13 @@ export class IceArmor extends BaseWeaponSkillConfig {
     /** 结算一次范围伤害 */
     private applyBurstDamage(skillSource: BattleSkillSourceRuntime) {
         const casterRuntime = this.getCasterRuntime(skillSource);
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        const burstRadius = attributeStats.buildSkillRangeValue(
-            this.readBurstRadius(skillSource),
-            skillSource.skillRuntimeConfig,
-        );
-        const burstDamage = this.buildBurstDamage(
-            attributeStats,
-            skillSource.skillRuntimeConfig,
-            skillSource.skillLevel,
-        );
+        const burstRadius = this._burstRadius;
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
             sourceId: skillSource.skillId,
             casterNode: skillSource.casterNode,
         };
-        const effectList = [{
-            effectId: 0,
-            name: 'skillDamage',
-            effectKey: 'damage',
-            value: burstDamage,
-            duration: 0,
-        }];
+        const effectList = this._burstEffectList;
         /** 进化冰甲本次爆发冻结时长 */
         const freezeDuration = this.configIsAdvancedWeapon
             ? this.readAdvancedFreezeDuration()
@@ -402,20 +397,20 @@ export class IceArmor extends BaseWeaponSkillConfig {
         skillLevel: number,
     ) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillLevel, 'damageByLevel');
-        let finalDamage = attributeStats.buildSkillFinalDamage(skillRuntimeConfig, baseDamage);
-        finalDamage += this.buildScaledFinalAttributeDamageBonus(
+        let specialDamage = 0;
+        specialDamage += this.buildScaledFinalAttributeDamageBonus(
             skillRuntimeConfig,
             ICE_ARMOR_ARMOR_ENTRY_ID,
             attributeStats.armor,
             this.readEntryDamageScale(this.configArmorEntryDamageScale, 'armorEntryDamageScale'),
         );
-        finalDamage += this.buildScaledFinalAttributeDamageBonus(
+        specialDamage += this.buildScaledFinalAttributeDamageBonus(
             skillRuntimeConfig,
             ICE_ARMOR_MAX_HP_ENTRY_ID,
             attributeStats.maxHealth,
             this.readEntryDamageScale(this.configMaxHpEntryDamageScale, 'maxHpEntryDamageScale'),
         );
-        return finalDamage;
+        return attributeStats.buildSkillDamageEffect(skillRuntimeConfig, baseDamage, specialDamage);
     }
 
     /** 构建指定最终属性折算出的额外伤害 */

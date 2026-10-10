@@ -252,22 +252,11 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
     }
 
     /** 构建最终伤害效果列表 */
-    private buildDamageEffectList(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-        heroStats: HeroStats,
-    ) {
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(skillSource.skillRuntimeConfig, baseDamage)
-            + this.buildExperienceBonusDamage(heroStats, skillSource.skillRuntimeConfig);
-        const effectList: EffectRuntime[] = [{
-            effectId: 0,
-            name: 'orbitalCannonDamage',
-            effectKey: 'damage',
-            value: finalDamage,
-            duration: 0,
-        }];
-        return effectList;
+    private buildDamageEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats, heroStats: HeroStats) {
+        /** 经验转伤锁定在本次施法，普通怪秒杀仍使用独立路径 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        const specialDamage = this.buildExperienceBonusDamage(heroStats, skillSource.skillRuntimeConfig);
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent, specialDamage)];
     }
 
     /** 构建效果上下文 */

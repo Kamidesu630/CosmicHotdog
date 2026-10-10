@@ -1,5 +1,6 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
+import type { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -164,11 +165,19 @@ export abstract class BaseSkillConfig extends BaseWindow {
     /** 每级冷却时间 */
     public configCooldownByLevel: number[] = [];
 
-    /** 每级基础伤害 */
+    /** 每级攻击力伤害系数，100表示100% */
     public configDamageByLevel: number[] = [];
 
     /** 有效伤害范围比例基数 */
     public configEffectiveDamageRangeScaleBase: number = 1;
+    /** 基础范围倍率，与范围加成百分比独立 */
+    public configRangeCoefficient: number = 1;
+    /** 基础持续倍率 */
+    public configDurationCoefficient: number = 1;
+    /** 普通技能最低冷却秒数，零冷却连续模式豁免 */
+    public configMinCooldownSeconds: number = 0.2;
+    /** 完整配置构建时解析的属性继承键 */
+    private configAffectedAttrKeyList: string[] = [];
 
     /** 是否启用子弹特效比例缩放 */
     public configEnableProjectileEffectScale: boolean = false;
@@ -193,6 +202,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
 
     /** 应用由技能拆分表生成的运行时配置 */
     public applyRuntimeConfig(preview: BattleSkillRuntimeConfig) {
+        this.configAffectedAttrKeyList = (preview['affectedAttrKeyList'] as string[]).slice();
         const previewRecord = preview as Record<string, unknown>;
         const componentRecord = this as unknown as Record<string, unknown>;
         const fieldNameList = Object.keys(previewRecord);
@@ -412,6 +422,10 @@ export abstract class BaseSkillConfig extends BaseWindow {
             castMode: this.getSkillCastMode(),
             bundleName: '',
             affectedAttrIdList: this.configAffectedAttrIdList.slice(),
+            affectedAttrKeyList: this.configAffectedAttrKeyList,
+            rangeCoefficient: this.configRangeCoefficient,
+            durationCoefficient: this.configDurationCoefficient,
+            minCooldownSeconds: this.configMinCooldownSeconds,
             affectedEntryIdList: this.configAffectedEntryIdList.slice(),
         };
         if (this.configCooldownByLevel.length > 0) {
@@ -426,6 +440,14 @@ export abstract class BaseSkillConfig extends BaseWindow {
         preview['projectileBasePixelDiameter'] = this.configProjectileBasePixelDiameter;
         preview['projectileFlySpeed'] = this.configProjectileFlySpeed;
         return preview;
+    }
+
+    /** 延迟生成的弹丸使用施法范围快照，不再读取角色当前范围。 */
+    protected readDamageRangeScale(effects: readonly EffectRuntime[]) {
+        /** 同次施法所有伤害效果共享的范围倍率 */
+        const snapshot = effects[0].skillDamageSnapshot;
+        if (snapshot === undefined) throw new Error('[技能属性] 延迟攻击缺少范围快照');
+        return snapshot.rangeScale;
     }
 
     /** 按等级读取公共数组数值 */

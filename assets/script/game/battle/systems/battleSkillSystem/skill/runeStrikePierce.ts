@@ -274,11 +274,8 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
 
         const bulletScript = this.getBulletScript(bulletNode);
         /** 当前最终命中半径 */
-        const finalHitRadius = this.buildFinalProjectileHitRadius(
-            skillSource,
-            attributeStats,
-            this.configProjectileHitRadius,
-        );
+        /** 碰撞范围使用本次施法快照 */
+        const finalHitRadius = this.buildProjectileHitRadius(this.configProjectileHitRadius) * this.readDamageRangeScale(effectList);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
@@ -357,16 +354,6 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
             throw new Error(`[RuneStrikePierce] 弹丸命中半径必须大于0: projectileHitRadius=${projectileHitRadius}`);
         }
         return projectileHitRadius;
-    }
-
-    /** 构建最终弹丸命中半径 */
-    private buildFinalProjectileHitRadius(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-        projectileHitRadius: number,
-    ) {
-        const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
-        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillConfig());
     }
 
     /** 构建弹丸对象池预热数量 */
@@ -463,29 +450,9 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
 
     /** 构建当前等级伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
-        const damageEffectTemplate = this.findEffectTemplateByKey('damage');
-        return [{
-            effectId: damageEffectTemplate.effectId,
-            name: damageEffectTemplate.name,
-            effectKey: damageEffectTemplate.effectKey,
-            value: finalDamage,
-            duration: 0,
-        }];
-    }
-
-    /** 按效果键查找效果模板 */
-    private findEffectTemplateByKey(effectKey: string) {
-        const effectRuntimeMap = app.effectRuntimeData.effectRuntimeMap;
-        const effectRuntimeList = Array.from(effectRuntimeMap.values());
-        for (let i = 0; i < effectRuntimeList.length; i++) {
-            const effectRuntime = effectRuntimeList[i];
-            if (effectRuntime.effectKey === effectKey) {
-                return effectRuntime;
-            }
-        }
-        throw new Error(`[RuneStrikePierce] 效果模板不存在: effectKey=${effectKey}`);
+        /** 施法等级对应的攻击力百分比系数 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 获取支持战斗属性计算的数值脚本 */

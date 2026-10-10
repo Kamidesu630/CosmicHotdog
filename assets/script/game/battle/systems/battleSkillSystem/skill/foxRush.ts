@@ -1,5 +1,6 @@
 import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleSkillCastResult, BattleSkillSourceRuntime } from './baseSkillConfig';
@@ -57,6 +58,8 @@ export class FoxRush extends PierceProjectile {
 
     /** 增益区域持续时间 */
     public configZoneDurationSeconds: number = 0;
+    /** 本次施法锁定的区域持续时间 */
+    private _zoneDurationSeconds: number = 0;
 
     /** 主动技能冷却速度增益 */
     public configZoneSkillCooldownPercent: number = 0;
@@ -106,6 +109,9 @@ export class FoxRush extends PierceProjectile {
 
     /** 释放贯穿弹并刷新本次冲击区域 */
     public async cast(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        /** 冲击与区域共享同次施法的持续属性采样时机 */
+        const attributeStats = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode).stats as BattleAttributeStats;
+        this._zoneDurationSeconds = attributeStats.buildSkillDurationValue(skillSource.skillRuntimeConfig, this.configZoneDurationSeconds);
         await super.cast(skillSource, castResult);
         app.audioMgr.playHero2Skill2Clip();
         await this.activateZone(skillSource, castResult);
@@ -163,7 +169,7 @@ export class FoxRush extends PierceProjectile {
         }
         this._zoneElapsedSeconds += deltaTime;
         const skillSource = this.getRegisteredSkillSource();
-        if (this._zoneElapsedSeconds >= this.configZoneDurationSeconds) {
+        if (this._zoneElapsedSeconds >= this._zoneDurationSeconds) {
             this.deactivateZone(skillSource);
             return;
         }
@@ -228,14 +234,16 @@ export class FoxRush extends PierceProjectile {
                 name: 'foxRushSkillCooldown',
                 effectKey: 'addSkillCooldownPct',
                 value: this.configZoneSkillCooldownPercent,
-                duration: this.configZoneDurationSeconds - this._zoneElapsedSeconds,
+                duration: this._zoneDurationSeconds - this._zoneElapsedSeconds,
+                durationIsFinal: true,
             },
             {
                 effectId: 0,
                 name: 'foxRushSkillDamage',
                 effectKey: 'addSkillDamagePct',
                 value: this.configZoneSkillDamagePercent,
-                duration: this.configZoneDurationSeconds - this._zoneElapsedSeconds,
+                duration: this._zoneDurationSeconds - this._zoneElapsedSeconds,
+                durationIsFinal: true,
             },
         ];
         app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, skillSource.casterNode);

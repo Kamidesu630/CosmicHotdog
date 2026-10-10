@@ -308,7 +308,8 @@ export class FireBow extends BaseWeaponSkillConfig {
         bulletNode.angle = Math.atan2(this._shotDirection.y, this._shotDirection.x) * 180 / Math.PI;
 
         const bulletScript = this.getBulletScript(bulletNode);
-        const finalHitRadius = this.buildFinalProjectileHitRadius(skillSource, attributeStats, this.configProjectileHitRadius);
+        /** 直击碰撞与火圈共享施法范围采样 */
+        const finalHitRadius = this.buildProjectileHitRadius(this.configProjectileHitRadius) * this.readDamageRangeScale(hitEffectList);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         const finalFlyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
@@ -611,16 +612,6 @@ export class FireBow extends BaseWeaponSkillConfig {
         return dotTickInterval;
     }
 
-    /** 构建最终弹丸命中半径 */
-    private buildFinalProjectileHitRadius(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-        projectileHitRadius: number,
-    ) {
-        const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
-        return attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillConfig());
-    }
-
     /** 构建最终火圈半径 */
     private buildFinalDotRadius(
         skillSource: BattleSkillSourceRuntime,
@@ -749,30 +740,16 @@ export class FireBow extends BaseWeaponSkillConfig {
 
     /** 构建直接命中伤害效果列表 */
     private buildHitEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
-        const damageEffectTemplate = this.findEffectTemplateByKey('damage');
-        return [{
-            effectId: damageEffectTemplate.effectId,
-            name: damageEffectTemplate.name,
-            effectKey: damageEffectTemplate.effectKey,
-            value: finalDamage,
-            duration: 0,
-        }];
+        /** 直击与火圈各自配置攻击力百分比，同次施法锁定属性 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建火圈伤害效果列表 */
     private buildDotEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        const baseDamage = this.readLevelNumberConfigValue(this.configDotDamageByLevel, skillSource.skillLevel, 'configDotDamageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
-        const damageEffectTemplate = this.findEffectTemplateByKey('damage');
-        return [{
-            effectId: damageEffectTemplate.effectId,
-            name: damageEffectTemplate.name,
-            effectKey: damageEffectTemplate.effectKey,
-            value: finalDamage,
-            duration: 0,
-        }];
+        /** 直击与火圈各自配置攻击力百分比，同次施法锁定属性 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDotDamageByLevel, skillSource.skillLevel, 'configDotDamageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建效果上下文 */
@@ -782,19 +759,6 @@ export class FireBow extends BaseWeaponSkillConfig {
             sourceId: skillSource.skillId,
             casterNode: skillSource.casterNode,
         } as EffectApplyContext;
-    }
-
-    /** 按效果键查找效果模板 */
-    private findEffectTemplateByKey(effectKey: string) {
-        const effectRuntimeMap = app.effectRuntimeData.effectRuntimeMap;
-        const effectRuntimeList = Array.from(effectRuntimeMap.values());
-        for (let i = 0; i < effectRuntimeList.length; i++) {
-            const effectRuntime = effectRuntimeList[i];
-            if (effectRuntime.effectKey === effectKey) {
-                return effectRuntime;
-            }
-        }
-        throw new Error(`[FireBow] 效果模板不存在: effectKey=${effectKey}`);
     }
 
     /** 获取支持战斗属性计算的数值脚本 */

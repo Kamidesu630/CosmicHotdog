@@ -1,6 +1,6 @@
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
-import { buildSkillRuntimeEffectList } from '../../../../../cfg/skillRuntimeData';
+import type { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
@@ -217,6 +217,9 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         }
         /** 施法者属性脚本 */
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        /** 整轮持续攻击共享施法进攻快照 */
+        const effectList = [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig,
+            this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel'))];
         /** 伤害间隔 */
         const tickInterval = this.buildTickInterval(
             this.configTickInterval,
@@ -288,7 +291,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
                 }
 
                 elapsedTickDuration -= tickInterval;
-                this.applyFlameDamage(skillSource, attributeStats, this._castResult, minRadius);
+                this.applyFlameDamage(skillSource, attributeStats, this._castResult, minRadius, effectList, finalHitRadius);
                 if (elapsedDuration >= duration) {
                     return;
                 }
@@ -348,10 +351,11 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         attributeStats: BattleAttributeStats,
         castResult: BattleSkillCastResult,
         minRadius: number,
+        effectList: EffectRuntime[],
+        hitRadius: number,
     ) {
-        const effectList = buildSkillRuntimeEffectList(skillSource.skillRuntimeConfig, skillSource.skillLevel);
         /** 命中目标列表 */
-        const targetNodeList = this.resolveHitTargetList(skillSource, attributeStats, castResult);
+        const targetNodeList = this.resolveHitTargetList(skillSource, attributeStats, castResult, hitRadius);
         /** 效果上下文 */
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
@@ -451,13 +455,8 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         skillSource: BattleSkillSourceRuntime,
         attributeStats: BattleAttributeStats,
         castResult: BattleSkillCastResult,
+        hitRadius: number,
     ) {
-        /** 当前命中半径 */
-        const hitRadius = this.buildHitRadius(
-            skillSource,
-            attributeStats,
-            this.readLevelNumberConfigValue(this.configRadiusByLevel, skillSource.skillLevel, 'radiusByLevel'),
-        );
         if (hitRadius <= 0) {
             throw new Error(`[RabbitGun] 火焰命中半径必须大于0: radius=${hitRadius}`);
         }

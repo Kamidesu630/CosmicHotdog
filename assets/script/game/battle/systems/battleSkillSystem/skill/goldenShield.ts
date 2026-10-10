@@ -119,15 +119,17 @@ export class GoldenShield extends BaseManualSkillConfig {
         const casterStats = this.getCasterAttributeStats(skillSource);
         /** 本次范围伤害效果 */
         const damageEffect = this.buildDamageEffect(skillSource, casterStats);
+        /** 无范围继承时仍应用基础范围系数，施法期间保持不变 */
+        const damageRadius = casterStats.buildSkillRangeValue(this.readDamageRadius(), skillSource.skillRuntimeConfig);
         /** 本次伤害效果上下文 */
         const effectContext = this.buildEffectContext(skillSource);
         castResult.centerNode.getWorldPosition(this._casterWorldPosition);
-        this.playExplosionEffect(skillSource.skillId);
+        this.playExplosionEffect(skillSource.skillId, damageRadius);
         /** 范围内敌方单位列表 */
         const targetRuntimeList = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
             this._casterWorldPosition,
             skillSource.campId,
-            this.readDamageRadius(),
+            damageRadius,
         );
         /** 本次造成的总实际伤害 */
         let totalDamage = 0;
@@ -270,7 +272,7 @@ export class GoldenShield extends BaseManualSkillConfig {
     }
 
     /** 播放爆炸特效 */
-    private async playExplosionEffect(skillId: number) {
+    private async playExplosionEffect(skillId: number, damageRadius: number) {
         const effectNode = await app.objectPoolManager.spawnAndInit(
             this.buildExplosionEffectPoolKey(skillId),
             null,
@@ -279,7 +281,9 @@ export class GoldenShield extends BaseManualSkillConfig {
         );
         effectNode.active = true;
         effectNode.angle = 0;
-        effectNode.setScale(1, 1, 1);
+        /** 爆炸表现随实际范围同比例缩放，默认范围保持原表现 */
+        const visualScale = damageRadius / this.readDamageRadius();
+        effectNode.setScale(visualScale, visualScale, visualScale);
         /** 爆炸特效回收延迟秒数 */
         const recycleDelaySeconds = this.playExplosionEffectAnimation(effectNode);
         this.recycleExplosionEffectLater(skillId, effectNode, recycleDelaySeconds);
@@ -378,19 +382,9 @@ export class GoldenShield extends BaseManualSkillConfig {
 
     /** 构建伤害效果 */
     private buildDamageEffect(skillSource: BattleSkillSourceRuntime, casterStats: BattleAttributeStats) {
-        /** 当前等级基础伤害 */
-        const damageValue = this.readLevelNumberConfigValue(
-            this.configDamageByLevel,
-            skillSource.skillLevel,
-            'damageByLevel',
-        );
-        return {
-            effectId: 0,
-            name: 'goldenShieldDamage',
-            effectKey: 'damage',
-            value: casterStats.buildSkillFinalDamage(skillSource.skillRuntimeConfig, damageValue),
-            duration: 0,
-        } as EffectRuntime;
+        /** 金钟罩改为攻击系数伤害，转盾仍取受击入口返回值 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return casterStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent);
     }
 
     /** 构建伤害效果上下文 */

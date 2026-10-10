@@ -256,11 +256,9 @@ export class ShotgunBurst extends BaseManualSkillConfig {
     ) {
         this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         this.rotateDirection(baseDirection, angleOffset, this._shotDirection);
-        const finalFlyDistance = this.buildFinalProjectileFlyDistance(
-            skillSource,
-            attributeStats,
-            this.configProjectileFlyDistance,
-        );
+        /** 波次中的各弹丸沿用施法范围 */
+        const rangeScale = this.readDamageRangeScale(effectList);
+        const finalFlyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance) * rangeScale;
         this._landingWorldPosition.set(
             this._casterWorldPosition.x + this._shotDirection.x * finalFlyDistance,
             this._casterWorldPosition.y + this._shotDirection.y * finalFlyDistance,
@@ -278,11 +276,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         bulletNode.angle = Math.atan2(this._shotDirection.y, this._shotDirection.x) * 180 / Math.PI;
 
         const bulletScript = this.getBulletScript(bulletNode);
-        const finalHitRadius = this.buildFinalProjectileHitRadius(
-            skillSource,
-            attributeStats,
-            this.configProjectileHitRadius,
-        );
+        const finalHitRadius = this.buildProjectileHitRadius(this.configProjectileHitRadius) * rangeScale;
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
@@ -628,34 +622,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
         return arriveThreshold;
     }
 
-    /** 构建最终弹丸飞行距离 */
-    private buildFinalProjectileFlyDistance(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-        projectileFlyDistance: number,
-    ) {
-        const baseProjectileFlyDistance = this.buildProjectileFlyDistance(projectileFlyDistance);
-        const finalProjectileFlyDistance = attributeStats.buildSkillRangeValue(baseProjectileFlyDistance, this.buildAttributeSkillConfig());
-        if (finalProjectileFlyDistance <= 0) {
-            throw new Error(`[ShotgunBurst] 最终弹丸飞行距离必须大于0: finalProjectileFlyDistance=${finalProjectileFlyDistance}`);
-        }
-        return finalProjectileFlyDistance;
-    }
-
-    /** 构建最终弹丸命中半径 */
-    private buildFinalProjectileHitRadius(
-        skillSource: BattleSkillSourceRuntime,
-        attributeStats: BattleAttributeStats,
-        projectileHitRadius: number,
-    ) {
-        const baseProjectileHitRadius = this.buildProjectileHitRadius(projectileHitRadius);
-        const finalProjectileHitRadius = attributeStats.buildSkillRangeValue(baseProjectileHitRadius, this.buildAttributeSkillConfig());
-        if (finalProjectileHitRadius <= 0) {
-            throw new Error(`[ShotgunBurst] 最终弹丸命中半径必须大于0: finalProjectileHitRadius=${finalProjectileHitRadius}`);
-        }
-        return finalProjectileHitRadius;
-    }
-
     /** 构建供属性系统使用的最小技能运行配置 */
     private buildAttributeSkillConfig(): BattleSkillRuntimeConfig {
         return {
@@ -666,16 +632,9 @@ export class ShotgunBurst extends BaseManualSkillConfig {
 
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
-        const damageEffectTemplate = this.findEffectTemplateByKey('damage');
-        return [{
-            effectId: damageEffectTemplate.effectId,
-            name: damageEffectTemplate.name,
-            effectKey: damageEffectTemplate.effectKey,
-            value: finalDamage,
-            duration: 0,
-        }];
+        /** 施法等级对应的攻击力百分比系数 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建效果上下文 */
@@ -685,19 +644,6 @@ export class ShotgunBurst extends BaseManualSkillConfig {
             sourceId: skillSource.skillId,
             casterNode: skillSource.casterNode,
         } as EffectApplyContext;
-    }
-
-    /** 按效果键查找效果模板 */
-    private findEffectTemplateByKey(effectKey: string) {
-        const effectRuntimeMap = app.effectRuntimeData.effectRuntimeMap;
-        const effectRuntimeList = Array.from(effectRuntimeMap.values());
-        for (let i = 0; i < effectRuntimeList.length; i++) {
-            const effectRuntime = effectRuntimeList[i];
-            if (effectRuntime.effectKey === effectKey) {
-                return effectRuntime;
-            }
-        }
-        throw new Error(`[ShotgunBurst] 效果模板不存在: effectKey=${effectKey}`);
     }
 
     /** 获取支持战斗属性计算的数值脚本 */

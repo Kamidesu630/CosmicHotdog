@@ -256,8 +256,10 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         bulletNode.angle = Math.atan2(spawnDirection.y, spawnDirection.x) * 180 / Math.PI;
 
         const bulletScript = app.objectPoolManager.getCachedScript<MissileBullet>(bulletNode);
-        const hitRadius = this.buildHitRadius(skillSource);
-        const damageRange = this.buildExplosionRange(skillSource);
+        /** 延迟弹丸沿用施法范围，不因后续Buff变化而改变 */
+        const rangeScale = this.readDamageRangeScale(effectList);
+        const hitRadius = TRACKING_PROJECTILE_HIT_RADIUS * rangeScale;
+        const damageRange = this.configExplosionRadius * rangeScale;
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
@@ -397,18 +399,6 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         return this.configProjectileFlySpeed;
     }
 
-    /** 构建最终命中半径 */
-    private buildHitRadius(skillSource: BattleSkillSourceRuntime) {
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[TrackingRocketStorm] 施法者未注册到单位系统: skillId=${skillSource.skillId}`);
-        }
-        return this.getAttributeStats(casterRuntime.stats, skillSource.skillId).buildSkillRangeValue(
-            TRACKING_PROJECTILE_HIT_RADIUS,
-            this.buildAttributeSkillConfig(),
-        );
-    }
-
     /** 构建最终爆炸范围 */
     private buildExplosionRange(skillSource: BattleSkillSourceRuntime) {
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
@@ -423,14 +413,9 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
 
     /** 构建技能伤害效果 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        return [{
-            effectId: 0,
-            name: 'trackingRocketStormDamage',
-            effectKey: 'damage',
-            value: attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage),
-            duration: 0,
-        }];
+        /** 施法等级对应的攻击力百分比系数 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建属性系统运行配置 */

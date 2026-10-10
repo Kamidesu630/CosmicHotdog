@@ -1,5 +1,6 @@
 import { _decorator, Animation, Node } from 'cc';
 import app from '../../../../../app';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleSkillSourceRuntime } from './baseSkillConfig';
@@ -102,6 +103,13 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     private triggerBuff(skillSource: BattleSkillSourceRuntime) {
         app.audioMgr.playHero1Skill3Clip();
         const effectList = this.buildBuffEffectList();
+        /** 原被动持续时间由目标属性修正，表现与实际生命周期使用同一结果 */
+        const attributeStats = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode).stats as BattleAttributeStats;
+        const finalDuration = attributeStats.buildTimedEffectDuration(effectList[0].duration);
+        for (const effect of effectList) {
+            effect.duration = finalDuration;
+            effect.durationIsFinal = true;
+        }
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
             sourceId: skillSource.skillId,

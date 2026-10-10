@@ -1,6 +1,5 @@
 import { _decorator, instantiate, Node, Prefab, tween, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
-import { buildSkillRuntimeEffectList } from '../../../../../cfg/skillRuntimeData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -227,7 +226,8 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         /** 当前是否永久环绕 */
         const isPermanent = duration === PERMANENT_ORBIT_SWORD_DURATION;
         /** 命中效果列表 */
-        const effectList = buildSkillRuntimeEffectList(skillSource.skillRuntimeConfig, skillSource.skillLevel);
+        const effectList = [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig,
+            this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel'))];
         /** 效果上下文 */
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',

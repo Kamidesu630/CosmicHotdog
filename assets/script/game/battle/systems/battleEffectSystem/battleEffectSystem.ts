@@ -19,7 +19,6 @@ export interface EffectApplyContext {
     sourceType: string;
     sourceId: number;
     casterNode: Node;
-    damageValueOverride?: unknown;
     itemExperienceMultiplier?: number;
     /** 是否由生命回复道具拾取触发 */
     isHealItemPickup?: boolean;
@@ -135,11 +134,11 @@ export class BattleEffectSystem extends BaseWindow {
             }
 
             timedEffect.remainingDuration -= battleDeltaSeconds;
-            dirtyUnitIdSet.add(timedEffect.unitId);
             if (timedEffect.remainingDuration > 0) {
                 continue;
             }
 
+            dirtyUnitIdSet.add(timedEffect.unitId);
             this._timedEffectList.splice(i, 1);
         }
 
@@ -188,9 +187,18 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return;
         }
+        /** 普通单位记录属性来源；非属性目标沿用原效果入口。 */
+        const attributeStats = targetRuntime.stats instanceof BattleAttributeStats ? targetRuntime.stats : null;
         for (let i = 0; i < effectList.length; i++) {
+            /** 当前效果实例 */
             const effectRuntime = effectList[i];
-            this.applySingleEffect(effectRuntime, context, targetRuntime.node);
+            // 保留效果顺序；词条升级由英雄的外层事务统一发布。
+            if (attributeStats !== null) attributeStats.beginAttributeSource(context.sourceType, context.sourceId);
+            try {
+                this.applySingleEffect(effectRuntime, context, targetRuntime.node);
+            } finally {
+                if (attributeStats !== null) attributeStats.endAttributeSource();
+            }
         }
     }
 
@@ -621,6 +629,9 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addSkillCooldownPct':
                 this.battleEffect.applySkillCooldownPercent(effectRuntime, targetNode);
                 return;
+            case 'addSkillDamagePct':
+                this.battleEffect.applySkillDamagePercent(effectRuntime, targetNode);
+                return;
             case 'addProjectileCountPct':
                 this.battleEffect.applyProjectileCountPercent(effectRuntime, targetNode);
                 return;
@@ -659,7 +670,8 @@ export class BattleEffectSystem extends BaseWindow {
             throw new Error(`[BattleEffectSystem] 持续效果目标未注册: effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
         }
         const attributeStats = this.getAttributeStats(targetRuntime.stats, `effectKey=${effectRuntime.effectKey}, targetNode=${targetNode.name}`);
-        const finalDuration = attributeStats.buildTimedEffectDuration(effectRuntime.duration);
+        const finalDuration = effectRuntime.durationIsFinal === true
+            ? effectRuntime.duration : attributeStats.buildTimedEffectDuration(effectRuntime.duration);
         if (finalDuration <= 0) {
             return;
         }

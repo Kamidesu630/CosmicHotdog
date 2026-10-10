@@ -436,18 +436,9 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        /** 当前基础伤害 */
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        /** 当前最终伤害 */
-        const finalDamage = attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage);
-        const effectList: EffectRuntime[] = [{
-            effectId: 0,
-            name: 'trainChargeDamage',
-            effectKey: 'damage',
-            value: finalDamage,
-            duration: 0,
-        }];
-        return effectList;
+        /** 施法等级对应的攻击力百分比系数 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建效果上下文 */

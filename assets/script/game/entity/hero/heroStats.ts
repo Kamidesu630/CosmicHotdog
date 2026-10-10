@@ -1,3 +1,5 @@
+import { CharacterAttributeState } from '../../battle/attribute/characterAttributeState';
+import type { AttributeKey } from '../../battle/attribute/attributeTypes';
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -162,9 +164,6 @@ export class HeroStats extends BattleAttributeStats {
     /** 每秒自然生命回复值 */
     private _naturalHpRegen: number = 0;
 
-    /** 自然生命回复百分比加成 */
-    private _naturalHpRegenAddPercent: number = 0;
-
     /** 上次完成自然回复结算的战斗整秒数 */
     private _lastNaturalHpRegenSecond: number = 0;
 
@@ -229,9 +228,45 @@ export class HeroStats extends BattleAttributeStats {
         this.initHeroAttribute();
     }
 
+    /** 英雄必须完成属性初始化，缺失状态直接暴露结构错误。 */
+    protected readCharacterAttribute(key: AttributeKey, legacyValue: number) {
+        return this.requireCharacterAttributes().get(key);
+    }
+
+    /** 获取已初始化的英雄属性计算状态。 */
+    private requireCharacterAttributes() {
+        if (this._characterAttributes === null) throw new Error('[HeroStats] 统一属性尚未初始化');
+        return this._characterAttributes;
+    }
+
+    /** 英雄经验按局外、局内两层计算，最终一次取整。 */
+    public calculateExperienceGain(exp: number) {
+        return this.requireCharacterAttributes().calculateGain('expGain', exp);
+    }
+
+    /** 英雄金币按局外、局内两层计算，最终一次取整。 */
+    public calculateGoldGain(gold: number) {
+        return this.requireCharacterAttributes().calculateGain('goldGain', gold);
+    }
+
+    /** 临时效果持续时间由目标当前百分比总和修正，沿用既有采样时机。 */
+    public buildTimedEffectDuration(baseDuration: number) {
+        if (baseDuration <= 0) return baseDuration;
+        /** 目标持续百分比直接加算，不再次分层乘算 */
+        const modifiers = this.requireCharacterAttributes().getSkillModifiers('duration', true, [], true);
+        if (modifiers.flat !== 0) throw new Error('[技能属性] 固定持续秒数需先迁移为百分比');
+        return Math.max(0, baseDuration * (1 + modifiers.percent / 100));
+    }
+
+    /** 主动技能倒计时速度读取各来源直接加算的百分比。 */
+    public get skillCooldownPercent() {
+        return this.requireCharacterAttributes().getSkillModifiers('activeCooldownSpeed', true, [], true).percent;
+    }
+
     /** 初始化英雄属性 */
     public initHeroAttribute() {
         this._isInitializingHeroAttribute = true;
+        this._characterAttributes = null;
         this.cacheHpPosNode();
         this._isDead = false;
         this.syncBattleSlotLimit();
@@ -244,11 +279,18 @@ export class HeroStats extends BattleAttributeStats {
         this._baseMaxHealth = this.heroData.health;
         this._basePickupRadius = this.heroData.pickupRadius;
         this._naturalHpRegen = this.heroData.hpRegen;
-        this._naturalHpRegenAddPercent = 0;
         this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this._resetBattleAttributeState();
+        /** 英雄配置基础值不混入装备与养成，按来源进入独立计算器。 */
+        this._characterAttributes = new CharacterAttributeState({
+            attack: this._baseAttack, critRate: this._baseCritRate, critDamage: this._baseCritDamage,
+            armor: this._baseArmor, moveSpeed: this._baseSpeed, maxHp: this._baseMaxHealth,
+            pickupRange: this._basePickupRadius, hpRegen: this._naturalHpRegen,
+            attackInterval: this._baseAttackInterval, attackRange: this._baseAttackRange, skillRange: this._baseSkillRange,
+        });
         /** 当前出战角色的装备基础加成，重置后只应用一次 */
         const equipment = app.userModel.equipment.getHeroAttributes(app.userModel.useHeroId);
+        this._characterAttributes.setEquipment(equipment);
         this._baseAttack += equipment.attack;
         this._baseArmor += equipment.armor;
         this._baseMaxHealth += equipment.maxHp;
@@ -296,8 +338,7 @@ export class HeroStats extends BattleAttributeStats {
     private applyOutGameAttributeUpgrade() {
         /**属性商店完整配置列表*/
         const shopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
-        /**局外加成效果列表*/
-        const effectList: EffectRuntime[] = [];
+
         for (let i = 0; i < shopUpgradeConfigList.length; i++) {
             /**当前属性商店配置*/
             const config = shopUpgradeConfigList[i];
@@ -317,21 +358,13 @@ export class HeroStats extends BattleAttributeStats {
                 /** 当前局外效果 */
                 const outGameEffect = outGameEffectList[effectIndex];
                 this.collectOutGameEntryEquivalentValue(config.configId, outGameEffect);
-                effectList.push(outGameEffect);
             }
+            /** 当前养成项的局外来源上下文 */
+            const effectContext: EffectApplyContext = {
+                sourceType: 'outGameUpgrade', sourceId: config.configId, casterNode: this.node,
+            };
+            app.combatData.battleEffectSystem.applyEffectList(outGameEffectList, effectContext, this.node);
         }
-
-        if (effectList.length <= 0) {
-            return;
-        }
-
-        /**局外效果应用上下文*/
-        const effectContext: EffectApplyContext = {
-            sourceType: 'outGameUpgrade',
-            sourceId: 0,
-            casterNode: this.node,
-        };
-        app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, this.node);
     }
 
     /**收集局外加成对应的词条等效数值*/
@@ -416,7 +449,7 @@ export class HeroStats extends BattleAttributeStats {
             app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
             return;
         }
-        const finalExp = exp > 0 ? this._applyIntegerPercentBonus(exp, this.experienceAddValue, this.experienceAddPercent) : exp;
+        const finalExp = exp > 0 ? this.calculateExperienceGain(exp) : exp;
         this.experience += finalExp;
         if (finalExp > 0) {
             this.totalBattleExperience += finalExp;
@@ -603,12 +636,12 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 获取每秒自然生命回复值 */
     public get naturalHpRegen(): number {
-        return this._naturalHpRegen * (100 + this._naturalHpRegenAddPercent) / 100;
+        return this.readCharacterAttribute('hpRegen', 0);
     }
 
     /** 叠加自然生命回复百分比 */
     public addNaturalHpRegenPercent(addPercent: number) {
-        this._naturalHpRegenAddPercent += addPercent;
+        this.recordCharacterAttribute('hpRegen', 'ADD_PERCENT', addPercent);
     }
 
     /** 根据战斗逻辑时间结算自然生命回复 */
@@ -743,13 +776,27 @@ export class HeroStats extends BattleAttributeStats {
         if (targetLevel !== expectedLevel) {
             throw new Error(`[HeroStats] 词条升级等级非法: entryId=${entryId}, currentLevel=${currentLevel}, targetLevel=${targetLevel}, expectedLevel=${expectedLevel}`);
         }
+        this.beginAttributeSource('entry', entryId);
+        try {
+            this.allocateEntryStatusSlot(entryId);
+            if (currentLevel > 0) {
+                /** 当前等级运行时数据 */
+                const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(entryId).levelMap.get(currentLevel);
+                app.combatData.battleEffectSystem.applyEffectList(
+                    this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                    {
+                        sourceType: 'entry',
+                        sourceId: entryId,
+                        casterNode: this.node,
+                    },
+                    this.node,
+                );
+            }
 
-        this.allocateEntryStatusSlot(entryId);
-        if (currentLevel > 0) {
-            /** 当前等级运行时数据 */
-            const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(entryId).levelMap.get(currentLevel);
+            this._entryLevelMap.set(entryId, targetLevel);
+            this.refreshEntryEffectCache(entryId);
             app.combatData.battleEffectSystem.applyEffectList(
-                this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                entryLevelRuntime.effectList,
                 {
                     sourceType: 'entry',
                     sourceId: entryId,
@@ -757,19 +804,9 @@ export class HeroStats extends BattleAttributeStats {
                 },
                 this.node,
             );
+        } finally {
+            this.endAttributeSource();
         }
-
-        this._entryLevelMap.set(entryId, targetLevel);
-        this.refreshEntryEffectCache(entryId);
-        app.combatData.battleEffectSystem.applyEffectList(
-            entryLevelRuntime.effectList,
-            {
-                sourceType: 'entry',
-                sourceId: entryId,
-                casterNode: this.node,
-            },
-            this.node,
-        );
         app.taskSystem.recordTaskProgressByMax('entryTypeCount', 'all', this.entryTypeCount);
         app.taskSystem.recordTaskProgressByMax('heroMaxHealth', 'all', Math.floor(this.maxHealth));
         app.notification.emit(AppEventType.UPDATE_ENTRY_STATUS_EVENT);
@@ -953,13 +990,35 @@ export class HeroStats extends BattleAttributeStats {
         const safeTargetLevel = targetLevel | 0;
         /** 当前词条等级 */
         const currentLevel = this.getEntryLevel(safeEntryId);
-        if (currentLevel > 0) {
-            const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel);
-            if (currentEntryLevelRuntime === undefined) {
-                throw new Error(`[HeroStats] 当前词条等级配置不存在: entryId=${safeEntryId}, level=${currentLevel}`);
+        /** 先确认目标等级存在，禁止撤销旧等级后才报配置错误 */
+        const targetEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(safeTargetLevel);
+        if (targetEntryLevelRuntime === undefined) {
+            throw new Error(`[HeroStats] 目标词条等级配置不存在: entryId=${safeEntryId}, level=${safeTargetLevel}`);
+        }
+        /** 当前已生效的等级配置，未持有该词条时明确为 null */
+        const currentEntryLevelRuntime = currentLevel > 0
+            ? app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel) : null;
+        if (currentEntryLevelRuntime === undefined) {
+            throw new Error(`[HeroStats] 当前词条等级配置不存在: entryId=${safeEntryId}, level=${currentLevel}`);
+        }
+        this.beginAttributeSource('entry', safeEntryId);
+        try {
+            if (currentEntryLevelRuntime !== null) {
+                app.combatData.battleEffectSystem.applyEffectList(
+                    this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                    {
+                        sourceType: 'entry',
+                        sourceId: safeEntryId,
+                        casterNode: this.node,
+                    },
+                    this.node,
+                );
             }
+
+            this._entryLevelMap.set(safeEntryId, safeTargetLevel);
+            this.refreshEntryEffectCache(safeEntryId);
             app.combatData.battleEffectSystem.applyEffectList(
-                this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                targetEntryLevelRuntime.effectList,
                 {
                     sourceType: 'entry',
                     sourceId: safeEntryId,
@@ -967,23 +1026,9 @@ export class HeroStats extends BattleAttributeStats {
                 },
                 this.node,
             );
+        } finally {
+            this.endAttributeSource();
         }
-
-        this._entryLevelMap.set(safeEntryId, safeTargetLevel);
-        this.refreshEntryEffectCache(safeEntryId);
-        const targetEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(safeTargetLevel);
-        if (targetEntryLevelRuntime === undefined) {
-            throw new Error(`[HeroStats] 目标词条等级配置不存在: entryId=${safeEntryId}, level=${safeTargetLevel}`);
-        }
-        app.combatData.battleEffectSystem.applyEffectList(
-            targetEntryLevelRuntime.effectList,
-            {
-                sourceType: 'entry',
-                sourceId: safeEntryId,
-                casterNode: this.node,
-            },
-            this.node,
-        );
     }
 
     /** 直接把词条设置到指定槽位 */
@@ -1011,34 +1056,39 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 直接移除指定词条 */
     private removeEntryDirect(entryId: number) {
-        /** 安全词条编号 */
-        const safeEntryId = entryId | 0;
-        /** 当前词条等级 */
-        const currentLevel = this.getEntryLevel(safeEntryId);
-        if (currentLevel > 0) {
-            const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel);
-            if (currentEntryLevelRuntime === undefined) {
-                throw new Error(`[HeroStats] 移除词条时缺少等级配置: entryId=${safeEntryId}, level=${currentLevel}`);
+        this.beginAttributeSource('entry', entryId);
+        try {
+            /** 安全词条编号 */
+            const safeEntryId = entryId | 0;
+            /** 当前词条等级 */
+            const currentLevel = this.getEntryLevel(safeEntryId);
+            if (currentLevel > 0) {
+                const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel);
+                if (currentEntryLevelRuntime === undefined) {
+                    throw new Error(`[HeroStats] 移除词条时缺少等级配置: entryId=${safeEntryId}, level=${currentLevel}`);
+                }
+                app.combatData.battleEffectSystem.applyEffectList(
+                    this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
+                    {
+                        sourceType: 'entry',
+                        sourceId: safeEntryId,
+                        casterNode: this.node,
+                    },
+                    this.node,
+                );
             }
-            app.combatData.battleEffectSystem.applyEffectList(
-                this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
-                {
-                    sourceType: 'entry',
-                    sourceId: safeEntryId,
-                    casterNode: this.node,
-                },
-                this.node,
-            );
-        }
 
-        const currentSlotIndex = this._entryStatusSlotMap.get(safeEntryId);
-        if (currentSlotIndex !== undefined) {
-            this._entryStatusSlotMap.delete(safeEntryId);
-            this._statusSlotEntryMap.delete(currentSlotIndex);
+            const currentSlotIndex = this._entryStatusSlotMap.get(safeEntryId);
+            if (currentSlotIndex !== undefined) {
+                this._entryStatusSlotMap.delete(safeEntryId);
+                this._statusSlotEntryMap.delete(currentSlotIndex);
+            }
+            this._entryLevelMap.delete(safeEntryId);
+            this._entryEffectValueMap.delete(safeEntryId);
+            this._entryLevelValueMap.delete(safeEntryId);
+        } finally {
+            this.endAttributeSource();
         }
-        this._entryLevelMap.delete(safeEntryId);
-        this._entryEffectValueMap.delete(safeEntryId);
-        this._entryLevelValueMap.delete(safeEntryId);
     }
 
     /** 查找第一个空属性槽 */

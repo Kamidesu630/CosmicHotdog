@@ -226,7 +226,8 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         bulletNode.setWorldPosition(this._projectileSpawnWorldPosition);
         bulletNode.angle = Math.atan2(direction.y, direction.x) * RADIAN_TO_DEGREE;
         const bulletScript = app.objectPoolManager.getCachedScript<PiercingBullet>(bulletNode);
-        const finalHitRadius = attributeStats.buildSkillRangeValue(this.buildProjectileHitRadius(this.configProjectileHitRadius), this.buildAttributeSkillConfig());
+        /** 多波穿透弹共享施法范围 */
+        const finalHitRadius = this.buildProjectileHitRadius(this.configProjectileHitRadius) * this.readDamageRangeScale(effectList);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
@@ -316,20 +317,9 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
 
     /** 构建伤害效果 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'configDamageByLevel');
-        const damageEffectTemplate = this.findEffectTemplateByKey('damage');
-        return [{ effectId: damageEffectTemplate.effectId, name: damageEffectTemplate.name, effectKey: damageEffectTemplate.effectKey, value: attributeStats.buildSkillFinalDamage(this.buildAttributeSkillConfig(), baseDamage), duration: 0 }];
-    }
-
-    /** 按效果键读取效果模板 */
-    private findEffectTemplateByKey(effectKey: string) {
-        const effectRuntimeList = Array.from(app.effectRuntimeData.effectRuntimeMap.values());
-        for (let i = 0; i < effectRuntimeList.length; i++) {
-            if (effectRuntimeList[i].effectKey === effectKey) {
-                return effectRuntimeList[i];
-            }
-        }
-        throw new Error(`[ShotgunPierce] 效果模板不存在: effectKey=${effectKey}`);
+        /** 施法等级对应的攻击力百分比系数 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 获取战斗属性脚本 */

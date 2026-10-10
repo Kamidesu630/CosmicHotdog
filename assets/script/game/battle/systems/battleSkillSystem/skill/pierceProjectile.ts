@@ -1,5 +1,6 @@
 import { _decorator, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
@@ -132,6 +133,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
         if (casterRuntime === null) {
             throw new Error(`[PierceProjectile] 穿透投射物施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
+        /** 弹丸创建前锁定本次进攻属性 */
+        const effectList = this.buildEffectList(skillSource);
         const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
@@ -155,11 +158,11 @@ export class PierceProjectile extends BaseManualSkillConfig {
             bulletScript.animationEventEffectParentNode = animationEventEffectConfig.parentNode;
         }
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
-        bulletScript.flyDistance = this.configFlyDistance;
-        bulletScript.hitRadius = this.configHitWidth;
+        bulletScript.flyDistance = this.configFlyDistance * this.readDamageRangeScale(effectList);
+        bulletScript.hitRadius = this.configHitWidth * this.readDamageRangeScale(effectList);
         bulletScript.damageRange = 0;
         bulletScript.casterNode = skillSource.casterNode;
-        bulletScript.skillEffectList = this.buildEffectList(skillSource);
+        bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = this.buildEffectContext(skillSource);
         bulletScript.setTargetData(null, projectileResult.landingWorldPosition);
         bulletScript.initBullet(projectileResult.direction, skillSource.campId);
@@ -201,18 +204,11 @@ export class PierceProjectile extends BaseManualSkillConfig {
 
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime) {
-        const damageValue = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        if (damageValue <= 0) {
-            throw new Error(`[PierceProjectile] 伤害必须大于0: damage=${damageValue}`);
-        }
-        const effectList: EffectRuntime[] = [{
-            effectId: 0,
-            name: 'pierceProjectileDamage',
-            effectKey: 'damage',
-            value: damageValue,
-            duration: 0,
-        }];
-        return effectList;
+        /** 单次施法伤害系数与进攻快照 */
+        const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
+        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+        const attributeStats = casterRuntime.stats as BattleAttributeStats;
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建效果上下文 */
