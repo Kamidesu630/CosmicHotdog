@@ -236,9 +236,6 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return;
         }
-        if (this.isNeutralityBox(targetRuntime)) {
-            return;
-        }
         if (duration <= 0) {
             throw new Error(`[BattleEffectSystem] 控制效果持续时间必须大于0: effectKey=${effectKey}, duration=${duration}`);
         }
@@ -317,9 +314,6 @@ export class BattleEffectSystem extends BaseWindow {
     public applyKnockbackEffect(direction: Vec3, distance: number, duration: number, targetNode: Node) {
         const targetRuntime = this.ensureTargetNode(targetNode);
         if (targetRuntime === null) {
-            return;
-        }
-        if (this.isNeutralityBox(targetRuntime)) {
             return;
         }
         if (distance <= 0) {
@@ -425,9 +419,6 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return;
         }
-        if (this.isNeutralityBox(targetRuntime)) {
-            return;
-        }
         const sourceKey = this.buildSuperArmorSourceKey(context);
         let sourceSet = this._superArmorSourceSetMap.get(targetRuntime.unitId);
         if (isEnabled) {
@@ -455,7 +446,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        return this.isNeutralityBox(targetRuntime) || this.isUnitIdSuperArmored(targetRuntime.unitId);
+        return this.isUnitIdSuperArmored(targetRuntime.unitId);
     }
 
     /** 判断目标是否处于眩晕状态 */
@@ -464,7 +455,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        if (this.isNeutralityBox(targetRuntime) || this.isUnitIdSuperArmored(targetRuntime.unitId)) {
+        if (this.isUnitIdSuperArmored(targetRuntime.unitId)) {
             return false;
         }
         /** 当前目标眩晕来源数量 */
@@ -478,7 +469,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        if (this.isNeutralityBox(targetRuntime) || this.isUnitIdSuperArmored(targetRuntime.unitId)) {
+        if (this.isUnitIdSuperArmored(targetRuntime.unitId)) {
             return false;
         }
         const stunSourceCount = this._stunSourceCountMap.get(targetRuntime.unitId);
@@ -513,8 +504,7 @@ export class BattleEffectSystem extends BaseWindow {
         if (targetRuntime === null) {
             return false;
         }
-        return !this.isNeutralityBox(targetRuntime)
-            && !this.isUnitIdSuperArmored(targetRuntime.unitId)
+        return !this.isUnitIdSuperArmored(targetRuntime.unitId)
             && this._knockbackUnitIdSet.has(targetRuntime.unitId);
     }
 
@@ -871,13 +861,6 @@ export class BattleEffectSystem extends BaseWindow {
     private isUnitIdSuperArmored(unitId: number) {
         const sourceSet = this._superArmorSourceSetMap.get(unitId);
         return sourceSet !== undefined && sourceSet.size > 0;
-    }
-
-    /** 判断当前目标是否为永久霸体的中立宝箱 */
-    private isNeutralityBox(targetRuntime: { controller: unknown }) {
-        /** 单位控制器提供的配置类型 */
-        const unitTypeProvider = targetRuntime.controller as { unitType: string };
-        return unitTypeProvider.unitType === 'neutrality_box';
     }
 
     /** 构建霸体来源键 */
