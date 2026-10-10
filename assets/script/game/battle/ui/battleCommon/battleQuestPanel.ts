@@ -1,10 +1,11 @@
-﻿import { _decorator, instantiate, Node } from 'cc';
+import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleMode, GameOverReason } from '../../../../model/combatData';
 import type { UnitController } from '../../../entity/unit/unitController';
-import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow } from '../../systems/battleSideQuestSystem';
+import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow, SideQuestSaveEntry, ObeliskSaveEntry } from '../../systems/battleSideQuestSystem';
+import { BuildingController, BuildingData } from '../../../entity/building/buildingController';
 import { BattleQuestItem } from './battleQuestItem';
 const { ccclass } = _decorator;
 
@@ -33,6 +34,12 @@ export class BattleQuestPanel extends BaseWindow {
     private _sideItemMap = new Map<number, BattleQuestItem>();
     /** 任务显示项递增序号 */
     private _nextItemIndex = 1;
+    /** 本局未修复的方尖碑，包括支线超时后保留的目标 */
+    private _obelisks = new Map<number, BuildingController>();
+    /** 恢复时任务目标的位置及修复进度 */
+    private _restoreObelisks = new Map<number, ObeliskSaveEntry>();
+    /** 场景退出后阻止异步建筑挂载 */
+    private _disposed = false;
 
     constructor() {
         super();
@@ -67,18 +74,73 @@ export class BattleQuestPanel extends BaseWindow {
         }
         this._mainItem = this.createItem(this._mainQuest, -1);
         this._sideQuestSystem = new BattleSideQuestSystem(questTable, mapRow.ecologyMonsterIds, {
-            spawnTarget: (data, isCurrent) => app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent),
+            spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)
+                : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent),
             addItem: (data, row) => this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds)),
             refreshItem: (instanceId, remainSeconds) => this._sideItemMap.get(instanceId).refreshProgress(0, remainSeconds),
             removeItem: instanceId => {
                 this._sideItemMap.get(instanceId).node.destroy();
                 this._sideItemMap.delete(instanceId);
             },
-            grantReward: () => app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '精英任务奖励'),
-            reportError: error => console.error('[BattleQuestPanel] 精英任务生成失败', error),
+            grantReward: () => app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '支线任务奖励'),
+            reportError: error => console.error('[BattleQuestPanel] 支线任务生成失败', error),
         });
         app.notification.on(AppEventType.ENEMY_DEAD_EVENT, this.onEnemyDead, this);
         app.notification.on(AppEventType.BATTLE_QUEST_TARGET_RECYCLED, this.onQuestTargetRecycled, this);
+        app.notification.on(AppEventType.BATTLE_OBELISK_REPAIRED, this.onObeliskRepaired, this);
+    }
+
+    /** 方尖碑沿用 Boss 外圆可行走点生成，独立于波次事件生命周期 */
+    private async spawnObelisk(data: SideQuestSaveEntry, isCurrent: () => boolean) {
+        /** 方尖碑建筑配置 */
+        const row = app.dataConfig.getTable<Record<string, BuildingData>>('buildingData')['1099'];
+        await app.combatData.enemySpawnSystems.waitUntilReady();
+        await app.loadResMgr.loadBundle(row.bundle);
+        /** 已加载的占点圈预制体 */
+        const prefab = await app.loadResMgr.loadAsset<Prefab>(row.prefab, Prefab, row.bundle);
+        if (!isCurrent()) {
+            return;
+        }
+        /** 该目标恢复时保存的状态 */
+        const saved = this._restoreObelisks.get(data.instanceId);
+        /** 本次独立出生点，不持有生成器共用坐标缓存 */
+        let position: Vec3;
+        if (saved !== undefined) {
+            position = new Vec3(saved.position.x, saved.position.y, saved.position.z);
+        } else {
+            // 找不到可行走点时跨帧重试，同时检查任务是否已经结束。
+            while (isCurrent()) {
+                /** 本帧候选出生位置 */
+                const candidate = app.combatData.enemySpawnSystems.findOuterCircleWalkableWorldPosition(app.combatData.enemySpawnSystems.getOuterCircleRadius(true));
+                if (candidate !== null) {
+                    position = candidate.clone();
+                    break;
+                }
+                await new Promise<void>(resolve => this.scheduleOnce(resolve, 0));
+            }
+            if (!isCurrent()) {
+                return;
+            }
+        }
+        /** 本次生成的建筑节点 */
+        const node = instantiate(prefab);
+        node.parent = app.combatData.worldRoot.mapRoot;
+        node.setWorldPosition(position);
+        /** 方尖碑控制器 */
+        const controller = node.addComponent(BuildingController);
+        controller.initUI({ buildingId: 1099, battleQuestInstanceId: data.instanceId, captureSeconds: saved === undefined ? 0 : saved.captureSeconds });
+        this._obelisks.set(data.instanceId, controller);
+    }
+
+    /** 修复后移除地图存档目标，尝试发放未超时任务的额外奖励 */
+    private onObeliskRepaired(instanceId: number | undefined) {
+        if (instanceId === undefined) {
+            return;
+        }
+        this._obelisks.delete(instanceId);
+        if (!app.combatData.isTargetRangeActive && app.combatData.gameOverReason === GameOverReason.NONE) {
+            this._sideQuestSystem.completeTarget(instanceId, app.combatData.battleTimeSystem.elapsedSeconds);
+        }
     }
 
     /** 克隆任务模板，初始化描述、进度和独立倒计时 */
@@ -117,13 +179,53 @@ export class BattleQuestPanel extends BaseWindow {
         if (app.combatData.battleMode !== BattleMode.NORMAL) {
             return undefined;
         }
-        return this._sideQuestSystem.getSaveData(app.combatData.battleTimeSystem.elapsedSeconds);
+        /** 任务倒计时与概率进度存档 */
+        const data = this._sideQuestSystem.getSaveData(app.combatData.battleTimeSystem.elapsedSeconds);
+        data.obelisks = [];
+        /** 逐座保存未完成方尖碑及其任务实例编号 */
+        for (const [instanceId, controller] of this._obelisks) {
+            if (controller.node.isValid && !controller.capturePoint.isFinished) {
+                /** 建筑当前世界坐标 */
+                const position = controller.node.worldPosition;
+                data.obelisks.push({ instanceId, position: { x: position.x, y: position.y, z: position.z }, captureSeconds: controller.capturePoint.captureSeconds });
+            }
+        }
+        return data;
     }
 
     /** 继续战斗时恢复任务目标及剩余时间 */
     public async restoreSideQuests(data: SideQuestSaveData | undefined, elapsedSeconds: number) {
         if (app.combatData.battleMode === BattleMode.NORMAL) {
-            await this._sideQuestSystem.restore(data, elapsedSeconds);
+            // v2 存档没有方尖碑字段；新版同时恢复有效任务和已超时的地图目标。
+            if (data !== undefined && data.obelisks !== undefined) {
+                /** 验证每座方尖碑的位置与累计修复秒数 */
+                for (const entry of data.obelisks) {
+                    if (!Number.isInteger(entry.instanceId) || entry.instanceId <= 0 || entry.instanceId >= data.nextInstanceId
+                        || this._restoreObelisks.has(entry.instanceId) || !Number.isFinite(entry.captureSeconds) || entry.captureSeconds < 0
+                        || entry.captureSeconds >= app.dataConfig.getTable<Record<string, BuildingData>>('buildingData')['1099'].captureDuration
+                        || !Number.isFinite(entry.position.x) || !Number.isFinite(entry.position.y) || !Number.isFinite(entry.position.z)) {
+                        throw new Error(`[BattleQuestPanel] 方尖碑存档非法: instanceId=${entry.instanceId}`);
+                    }
+                    this._restoreObelisks.set(entry.instanceId, entry);
+                }
+                /** 同一实例编号只能对应一种任务目标 */
+                for (const entry of data.entries) {
+                    if (entry.enemyId !== 1099 && this._restoreObelisks.has(entry.instanceId)) {
+                        throw new Error(`[BattleQuestPanel] 方尖碑与精英任务实例冲突: instanceId=${entry.instanceId}`);
+                    }
+                }
+            }
+            try {
+                await this._sideQuestSystem.restore(data, elapsedSeconds);
+                /** 有效任务之外仍需恢复的超时方尖碑 */
+                for (const entry of this._restoreObelisks.values()) {
+                    if (!this._obelisks.has(entry.instanceId)) {
+                        await this.spawnObelisk({ instanceId: entry.instanceId, questId: '3001', enemyId: 1099, remainSeconds: -1 }, () => !this._disposed);
+                    }
+                }
+            } finally {
+                this._restoreObelisks.clear();
+            }
         }
     }
 
@@ -144,6 +246,9 @@ export class BattleQuestPanel extends BaseWindow {
     }
 
     protected onDestroy() {
+        this._disposed = true;
+        this._obelisks.clear();
+        this._restoreObelisks.clear();
         // 初始化失败或无尽模式下没有创建任务系统，销毁时只清理已创建的调度器。
         if (this._sideQuestSystem !== null) {
             this._sideQuestSystem.dispose();

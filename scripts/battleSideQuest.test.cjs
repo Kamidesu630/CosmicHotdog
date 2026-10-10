@@ -8,8 +8,108 @@ const { load, readConfig, extractClass } = require('./phase0TestHelpers.cjs');
 /** 正式奖励任务调度器 */
 const { BattleSideQuestSystem } = load('assets/script/game/battle/systems/battleSideQuestSystem.ts');
 
+test('v3真实配置包含方尖碑和精英，方尖碑按权重触发且不用精英随机编号', async () => {
+    /** 真实 v3 候选系统 */
+    const { system, calls } = setup({ includeObelisk: true });
+    assert.equal(await system.triggerByGm(0), 'started');
+    assert.equal(calls.spawned[0].enemyId, 1099);
+    assert.equal(calls.added[0].questId, '3001');
+    system.completeTarget(1, 5);
+    assert.equal(calls.rewards, 1);
+    system.tick(30);
+    assert.equal(calls.added[1].questId, '3001');
+    /** 权重选择精英的稳定序列 */
+    const samples = [0.9, 0.999];
+    /** GM 同样能够抽到精英 */
+    const elite = setup({ includeObelisk: true, random: () => samples.shift() });
+    await elite.system.triggerByGm(0);
+    assert.equal(elite.calls.added[0].questId, '3003');
+    assert.equal(elite.calls.spawned[0].enemyId, 203);
+});
+
+test('v3限时内修复额外奖励一次，超时修复不再发任务奖励，允许方尖碑不限时恢复', async () => {
+    /** 只有修复任务的配置 */
+    const table = { '3001': readConfig('questData')['3001'] };
+    /** 修复任务系统 */
+    const { system, calls } = setup({ table, includeObelisk: true, random: () => 0.9 });
+    await system.triggerByGm(0);
+    system.completeTarget(1, 59.99);
+    system.completeTarget(1, 59.99);
+    assert.equal(calls.rewards, 1);
+    await system.triggerByGm(60);
+    system.tick(120);
+    system.completeTarget(2, 125);
+    assert.equal(calls.rewards, 1);
+    assert.deepEqual(calls.removed, [1, 2]);
+    table['3001'].duration = -1;
+    /** 不限时方尖碑恢复系统 */
+    const restored = setup({ table, includeObelisk: true });
+    await restored.system.restore({ nextCheckSecond: 150, nextInstanceId: 4, entries: [{ instanceId: 3, questId: '3001', enemyId: 1099, remainSeconds: -1 }] }, 120);
+    assert.equal(restored.calls.spawned[0].enemyId, 1099);
+    restored.system.completeTarget(3, 999);
+    assert.equal(restored.calls.rewards, 1);
+});
+
+/** 捕获组件正式方法的模拟引擎依赖 */
+const captureApp = { commonModel: { gameStatus: true }, combatData: { battleTimeSystem: { deltaSeconds: 1 }, heroData: { node: { getWorldPosition: position => Object.assign(position, { x: 0, y: 0, z: 0 }) } } }, notification: { emit() {} }, taskSystem: { recordTaskProgressByAdd() {} } };
+/** 使用正式占点算法，不在测试中重写计算规则 */
+const CaptureMethods = extractClass('assets/script/game/entity/building/capturePointBuilding.ts', ['update', 'updateCaptureProgress', 'finishCapture'], { app: captureApp, AppEventType: { HIDE_CAPTURE_PROGRESS_EVENT: 'hide', UPDATE_CAPTURE_PROGRESS_EVENT: 'update', BATTLE_OBELISK_REPAIRED: 'repaired', TRIGGER_REWARD_THREE_EVENT: 'reward' }, Vec3: { distance: (a, b) => Math.hypot(a.x - b.x, a.y - b.y) } });
+
+test('实际修复算法：五秒完成，离开每秒回退0.25，暂停冻结，返回续修，最低为零', () => {
+    /** 正式方法载体 */
+    const capture = new CaptureMethods();
+    /** 占点中心，可切换玩家是否在范围内 */
+    const center = { x: 0, y: 0, z: 0 };
+    Object.assign(capture, { _isFinished: false, _steleNode: {}, _isCapturing: false, _ringRadius: 150, _captureDuration: 5, _captureElapsedTime: 0, _heroWorldPosition: {}, _captureCenterWorldPosition: {}, node: { getWorldPosition: position => Object.assign(position, center) }, buildingController: { mapDropLifeController: null, battleQuestInstanceId: 1 }, setVisualCulled() {}, playSteleRepairAnimation() {}, syncRepairAnimation() {}, playSteleCompleteAnimation() {} });
+    captureApp.commonModel.gameStatus = true;
+    capture.update(); capture.update();
+    assert.equal(capture._captureElapsedTime, 2);
+    center.x = 300;
+    capture.update();
+    assert.equal(capture._captureElapsedTime, 1.75);
+    assert.equal(capture._isFinished, false);
+    captureApp.commonModel.gameStatus = false;
+    capture.update();
+    assert.equal(capture._captureElapsedTime, 1.75);
+    captureApp.commonModel.gameStatus = true;
+    center.x = 0;
+    capture.update();
+    assert.equal(capture._captureElapsedTime, 2.75);
+    center.x = 300;
+    for (let i = 0; i < 20; i++) capture.update();
+    assert.equal(capture._captureElapsedTime, 0);
+    center.x = 0;
+    for (let i = 0; i < 5; i++) capture.update();
+    assert.equal(capture._captureElapsedTime, 5);
+    assert.equal(capture._isFinished, true);
+});
+
+test('实际修复完成入口：自身奖励一次，限时额外奖励独立排队，超时仍给自身奖励', async () => {
+    /** 正式任务系统及其事件记录 */
+    const { system, calls } = setup({ includeObelisk: true });
+    await system.triggerByGm(0);
+    /** 本轮固有奖励次数 */
+    let inherentRewards = 0;
+    /** 模拟正式通知连接任务完成和奖励队列 */
+    captureApp.notification.emit = (event, id) => { if (event === 'repaired') system.completeTarget(id, captureApp.combatData.battleTimeSystem.elapsedSeconds); if (event === 'reward') inherentRewards++; };
+    /** 创建已完成五秒修复的组件 */
+    const create = id => Object.assign(new CaptureMethods(), { _isFinished: false, node: {}, buildingController: { battleQuestInstanceId: id }, playSteleCompleteAnimation() {} });
+    captureApp.combatData.battleTimeSystem.elapsedSeconds = 5;
+    /** 第一座未超时方尖碑 */
+    const first = create(1);
+    first.finishCapture(true); first.finishCapture(true);
+    assert.equal(calls.rewards, 1); assert.equal(inherentRewards, 1);
+    await system.triggerByGm(10);
+    captureApp.combatData.battleTimeSystem.elapsedSeconds = 71;
+    create(2).finishCapture(true);
+    assert.equal(calls.rewards, 1); assert.equal(inherentRewards, 2);
+    captureApp.notification.emit = () => {};
+});
+
 /** 创建可控概率、真实配置和场景回调记录 */
-function setup({ table = readConfig('questData'), random = () => 0, spawn = async () => {} } = {}) {
+function setup({ table = readConfig('questData'), random = () => 0, spawn = async () => {}, includeObelisk = false } = {}) {
+    // 精英回归用例固定精英候选池，v3 用例显式保留方尖碑候选。
+    if (!includeObelisk) delete table['3001'];
     /** 场景操作记录 */
     const calls = { added: [], removed: [], refreshes: [], rewards: 0, spawned: [], errors: [] };
     /** 正式任务系统实例 */
@@ -23,6 +123,92 @@ function setup({ table = readConfig('questData'), random = () => 0, spawn = asyn
     }, random);
     return { system, calls };
 }
+
+test('实际HUD多方尖碑进度显示最近目标，一座离开不隐藏另一座', () => {
+    /** HUD正式显示逻辑的最小依赖 */
+    const app = { combatData: { heroData: { node: { worldPosition: { x: 0, y: 0 } } } } };
+    /** 正式HUD方法载体 */
+    const Hud = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', ['updateCaptureProgressBar', 'hideCaptureProgressBar', 'refreshCaptureProgressTarget'], { app, Vec3: { squaredDistance: (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 } });
+    /** 当前HUD显示记录 */
+    const display = { visible: false, progress: 0 };
+    /** HUD实例 */
+    const hud = Object.assign(new Hud(), { _captureProgressTargets: new Map(), _captureProgressBar: { show: () => display.visible = true, hide: () => display.visible = false, showProgress: value => display.progress = value } });
+    /** 近处和远处的两个方尖碑 */
+    const near = { isValid: true, worldPosition: { x: 10, y: 0 } }, far = { isValid: true, worldPosition: { x: 100, y: 0 } };
+    hud.updateCaptureProgressBar(0.8, near);
+    hud.updateCaptureProgressBar(0.2, far);
+    assert.equal(display.progress, 0.8);
+    hud.hideCaptureProgressBar(near);
+    assert.equal(display.visible, true);
+    assert.equal(display.progress, 0.2);
+    hud.hideCaptureProgressBar(far);
+    assert.equal(display.visible, false);
+});
+
+test('实际方尖碑存档包含已超时目标；恢复位置进度，活动任务与超时目标不重复生成', async () => {
+    /** 使用正式任务倒计时的系统 */
+    const first = setup({ includeObelisk: true, table: { '3001': readConfig('questData')['3001'] } });
+    await first.system.triggerByGm(0);
+    await first.system.triggerByGm(30);
+    /** 面板正式方法的应用依赖 */
+    const app = { combatData: { battleMode: 'normal', battleTimeSystem: { elapsedSeconds: 65 } }, dataConfig: { getTable: () => ({ '1099': { captureDuration: 5 } }) } };
+    /** 面板正式存档方法 */
+    const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestPanel.ts', ['getSideQuestSaveData', 'restoreSideQuests'], { app, BattleMode: { NORMAL: 'normal' } });
+    /** 两座方尖碑各自的当前位置和进度 */
+    const obelisks = new Map([1, 2].map(id => [id, { node: { isValid: true, worldPosition: { x: id * 100, y: 20, z: 0 } }, capturePoint: { isFinished: false, captureSeconds: id } }]));
+    /** 保存前面板 */
+    const before = Object.assign(new Panel(), { _sideQuestSystem: first.system, _obelisks: obelisks });
+    /** 实际存档结果 */
+    const snapshot = before.getSideQuestSaveData();
+    assert.deepEqual(snapshot.entries.map(entry => entry.instanceId), [2]);
+    assert.deepEqual(snapshot.obelisks.map(entry => entry.instanceId), [1, 2]);
+    /** 恢复后建筑生成记录 */
+    const spawned = [];
+    /** 恢复后面板 */
+    const after = Object.assign(new Panel(), { _obelisks: new Map(), _restoreObelisks: new Map(), _disposed: false });
+    after.spawnObelisk = async data => { spawned.push({ id: data.instanceId, saved: after._restoreObelisks.get(data.instanceId) }); after._obelisks.set(data.instanceId, {}); };
+    after._sideQuestSystem = new BattleSideQuestSystem({ '3001': readConfig('questData')['3001'] }, [], { spawnTarget: data => after.spawnObelisk(data), addItem() {}, refreshItem() {}, removeItem() {}, grantReward() {}, reportError: error => { throw error; } });
+    await after.restoreSideQuests(snapshot, 65);
+    assert.deepEqual(spawned.map(entry => entry.id).sort(), [1, 2]);
+    assert.equal(spawned.find(entry => entry.id === 1).saved.captureSeconds, 1);
+    assert.deepEqual(spawned.find(entry => entry.id === 2).saved.position, { x: 200, y: 20, z: 0 });
+    assert.equal(after._restoreObelisks.size, 0);
+    assert.equal(after._sideQuestSystem.getSaveData(65).entries[0].remainSeconds, 25);
+    snapshot.obelisks[0].captureSeconds = -1;
+    await assert.rejects(after.restoreSideQuests(snapshot, 65), /方尖碑存档非法/);
+});
+
+test('实际引导按最近未修复且范围外的方尖碑选择，完成一座继续指向另一座', () => {
+    /** 英雄位置 */
+    const hero = { x: 0, y: 0 };
+    /** 建筑运行时列表 */
+    const buildings = [100, 300, 500].map((x, index) => ({ controller: { buildingId: 1099, buildingData: { ring: 150 }, capturePoint: { isFinished: false } }, node: { x, y: 0, index } }));
+    /** 正式引导的单位注册依赖 */
+    const app = { combatData: { heroData: { node: hero }, unitRegistrySystem: { getUnitsByType: () => buildings, getUnitWorldPositionByNode: (node, result) => Object.assign(result, node) } } };
+    /** 正式引导搜索方法 */
+    const Guide = extractClass('assets/script/game/battle/ui/battleCommon/guideArrowSystem.ts', ['findTargetBuildingController'], { app, BattleUnitType: { BUILDING: 4 } });
+    /** 引导搜索实例 */
+    const guide = Object.assign(new Guide(), { _heroWorldPosition: {}, _targetWorldPosition: {} });
+    /** 同类型箭头运行时 */
+    const runtime = { targetBuildingId: 1099 };
+    guide.findTargetBuildingController(runtime);
+    assert.equal(runtime.targetNode.index, 1);
+    buildings[1].controller.capturePoint.isFinished = true;
+    guide.findTargetBuildingController(runtime);
+    assert.equal(runtime.targetNode.index, 2);
+    buildings[2].controller.capturePoint.isFinished = true;
+    guide.findTargetBuildingController(runtime);
+    assert.equal(runtime.targetNode, null);
+});
+
+test('实际波次事件入口忽略旧方尖碑及治疗包事件字段', () => {
+    /** 正式地图事件数据方法 */
+    const Data = extractClass('assets/script/game/battle/systems/spawn/mapDropData.ts', ['buildWaveRuntime', 'assertSameArrayLength'], { resolveMapDropSpawnType: () => { throw Error('不应解析旧事件'); } });
+    /** 明确保留旧配置也不触发事件 */
+    const result = new Data().buildWaveRuntime('1', { startTime: 0, eventPool: [1099, 501], eventCount: [2, 3], eventDuration: [0, 0], eventDuration_1: [60, 60] });
+    assert.deepEqual(result.spawnList, []);
+    assert.equal(result.totalCount, 0);
+});
 
 test('开始时间门槛120秒；每30秒抽取一次；第一版只抽已实现的奖励精英任务', () => {
     /** 当前真实配置下的任务系统 */

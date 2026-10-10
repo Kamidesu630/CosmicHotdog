@@ -71,7 +71,8 @@
     "completionAction": "reward",
     "duration": 60,
     "description": "修复方尖碑",
-    "weight": 40
+    "weight": 40,
+    "startTime": 0
   },
   "3002": {
     "questKey": "build_tower",

@@ -1,4 +1,6 @@
 ﻿export enum AppEventType {
+    /** 方尖碑修复完成，携带所属支线实例编号 */
+    BATTLE_OBELISK_REPAIRED = 'BATTLE_OBELISK_REPAIRED',
     /**更新加载界面进度条 */
     MSG_UPDATE_LOADING_PROGRESS = "MSG_UPDATE_LOADING_PROGRESS",
     /**更新是否播放音乐 */

@@ -22,7 +22,7 @@ export interface SideQuestSaveEntry {
     instanceId: number;
     /** 配置任务编号 */
     questId: string;
-    /** 本次任务目标怪物编号 */
+    /** 本次任务目标编号，修复任务使用建筑 1099，击杀任务使用怪物编号 */
     enemyId: number;
     /** 剩余任务时间，负一表示不限时 */
     remainSeconds: number;
@@ -30,12 +30,24 @@ export interface SideQuestSaveEntry {
 
 /** 奖励任务系统存档 */
 export interface SideQuestSaveData {
+    /** 包含已超时但仍可修复的方尖碑；旧存档没有此字段 */
+    obelisks?: ObeliskSaveEntry[];
     /** 下一次任务概率判定时间 */
     nextCheckSecond: number;
     /** 下一个任务实例编号 */
     nextInstanceId: number;
     /** 当前奖励任务列表 */
     entries: SideQuestSaveEntry[];
+}
+
+/** 地图中尚未修复完成的方尖碑存档 */
+export interface ObeliskSaveEntry {
+    /** 所属任务实例编号 */
+    instanceId: number;
+    /** 世界坐标 */
+    position: { x: number; y: number; z: number };
+    /** 已累计的修复秒数 */
+    captureSeconds: number;
 }
 
 /** 奖励任务运行时 */
@@ -95,22 +107,22 @@ export class BattleSideQuestSystem {
         this._enemyIds = enemyIds;
         this._callbacks = callbacks;
         this._random = random;
-        // 第一版仅把已实现的精英击杀任务放入奖励池。
+        // 奖励池目前支持精英击杀与方尖碑修复。
         for (const questId in table) {
             /** 当前任务配置 */
             const row = table[questId];
-            if (row.completionAction !== 'reward' || row.objectiveType !== 'killElite') {
+            if (row.completionAction !== 'reward' || (row.objectiveType !== 'killElite' && row.objectiveType !== 'repairObelisk')) {
                 continue;
             }
             if (!Number.isFinite(row.startTime) || row.startTime < 0 || !Number.isFinite(row.weight) || row.weight < 0
                 || !Number.isFinite(row.duration) || (row.duration !== -1 && row.duration <= 0) || row.targetCount !== 1) {
-                throw new Error(`[BattleSideQuestSystem] 精英任务配置非法: questId=${questId}`);
+                throw new Error(`[BattleSideQuestSystem] 支线任务配置非法: questId=${questId}`);
             }
             if (row.weight > 0) {
                 this._candidates.push({ questId, row });
             }
         }
-        if (this._candidates.length > 0 && enemyIds.length === 0) {
+        if (this._candidates.some(candidate => candidate.row.objectiveType === 'killElite') && enemyIds.length === 0) {
             throw new Error('[BattleSideQuestSystem] 地图精英怪物组为空');
         }
     }
@@ -156,7 +168,7 @@ export class BattleSideQuestSystem {
                 weightTicket -= candidate.row.weight;
                 if (weightTicket < 0) {
                     /** 从地图生态怪物组中等概率选择的目标 */
-                    const enemyId = this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
+                    const enemyId = candidate.row.objectiveType === 'repairObelisk' ? 1099 : this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
                     /** 本次任务的初始存档数据 */
                     const data: SideQuestSaveEntry = {
                         instanceId: this._nextInstanceId++, questId: candidate.questId, enemyId, remainSeconds: candidate.row.duration,
@@ -188,7 +200,7 @@ export class BattleSideQuestSystem {
             weightTicket -= candidate.row.weight;
             if (weightTicket < 0) {
                 /** 随机选出的地图精英目标编号 */
-                const enemyId = this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
+                const enemyId = candidate.row.objectiveType === 'repairObelisk' ? 1099 : this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
                 /** 本次强制触发的任务数据 */
                 const data: SideQuestSaveEntry = {
                     instanceId: this._nextInstanceId++, questId: candidate.questId, enemyId, remainSeconds: candidate.row.duration,
@@ -263,7 +275,7 @@ export class BattleSideQuestSystem {
             const candidate = this._candidates.find(value => value.questId === entry.questId);
             if (candidate === undefined || !Number.isInteger(entry.instanceId) || entry.instanceId <= 0
                 || entry.instanceId >= data.nextInstanceId || this._tasks.has(entry.instanceId)
-                || !this._enemyIds.includes(entry.enemyId) || !Number.isFinite(entry.remainSeconds)
+                || (candidate.row.objectiveType === 'repairObelisk' ? entry.enemyId !== 1099 : !this._enemyIds.includes(entry.enemyId)) || !Number.isFinite(entry.remainSeconds)
                 || (candidate.row.duration === -1 ? entry.remainSeconds !== -1 : entry.remainSeconds <= 0 || entry.remainSeconds > candidate.row.duration)) {
                 throw new Error(`[BattleSideQuestSystem] 支线任务存档条目非法: instanceId=${entry.instanceId}`);
             }

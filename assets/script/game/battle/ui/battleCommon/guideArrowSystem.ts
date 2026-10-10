@@ -165,8 +165,8 @@ export class GuideArrowSystem extends BaseWindow {
 
     /** 更新单个引导箭头 */
     private updateSingleGuideArrow(guideRuntime: GuideArrowRuntime, dt: number) {
+        this.trySearchTarget(guideRuntime, dt);
         if (!this.isGuideTargetValid(guideRuntime)) {
-            this.trySearchTarget(guideRuntime, dt);
             if (!this.isGuideTargetValid(guideRuntime)) {
                 guideRuntime.arrowNode.active = false;
                 return;
@@ -233,6 +233,9 @@ export class GuideArrowSystem extends BaseWindow {
             if (buildingController.buildingId !== guideRuntime.targetBuildingId) {
                 continue;
             }
+            if (buildingController.capturePoint !== null && buildingController.capturePoint.isFinished) {
+                continue;
+            }
 
             /** 当前建筑节点 */
             const buildingNode = buildingRuntime.node;
@@ -243,6 +246,10 @@ export class GuideArrowSystem extends BaseWindow {
             const offsetY = this._targetWorldPosition.y - this._heroWorldPosition.y;
             /** 当前距离平方 */
             const distanceSqr = offsetX * offsetX + offsetY * offsetY;
+            // 范围内正在修复的方尖碑无需箭头，其他目标继续独立引导。
+            if (buildingController.capturePoint !== null && distanceSqr <= buildingController.buildingData.ring * buildingController.buildingData.ring) {
+                continue;
+            }
             if (distanceSqr >= nearestDistanceSqr) {
                 continue;
             }
@@ -273,6 +280,11 @@ export class GuideArrowSystem extends BaseWindow {
             return false;
         }
         if (guideRuntime.targetController.buildingId !== guideRuntime.targetBuildingId) {
+            this.clearGuideTarget(guideRuntime);
+            return false;
+        }
+        if (guideRuntime.targetController.capturePoint !== null
+            && (guideRuntime.targetController.capturePoint.isFinished || guideRuntime.targetController.capturePoint.isCapturing)) {
             this.clearGuideTarget(guideRuntime);
             return false;
         }

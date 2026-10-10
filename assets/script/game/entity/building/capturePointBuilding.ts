@@ -1,14 +1,10 @@
-import { _decorator, Animation, Node, sp, UITransform, Vec3 } from 'cc';
+import { _decorator, Animation, isValid, Node, sp, UITransform, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import type { BuildingController } from './buildingController';
-import { GuideArrowControlEvent, GuideArrowControlState } from '../../battle/ui/battleCommon/guideArrowSystem';
+
 const { ccclass } = _decorator;
-
-/** 占点圈引导键 */
-const CAPTURE_GUIDE_KEY = 'capture_1099';
-
 /** 方尖碑对象池键 */
 const STELE_POOL_KEY = 'stele';
 
@@ -55,6 +51,8 @@ export class CapturePointBuilding extends BaseWindow {
 
     /** 当前方尖碑节点 */
     private _steleNode: Node = null;
+    /** 对象池方尖碑骨骼组件，生成时缓存 */
+    private _steleSkeleton: sp.Skeleton = null;
 
     /** 当前游戏是否暂停 */
     private _isGamePaused: boolean = false;
@@ -67,14 +65,15 @@ export class CapturePointBuilding extends BaseWindow {
 
     constructor() {
         super();
+        this.views['captureRingImage'] = null;
     }
 
     public initUI(data?: BuildingController) {
-        super.initUI();
+        super.initUI(data);
         this.addListener(data);
     }
 
-    public addListener(data?: BuildingController) {
+    private addListener(data: BuildingController) {
         this.buildingController = data;
         this._isGamePaused = !app.commonModel.gameStatus;
         app.notification.on(AppEventType.GAME_PAUSE, this.pauseSteleAnimation, this);
@@ -94,11 +93,13 @@ export class CapturePointBuilding extends BaseWindow {
             throw new Error(`[CapturePointBuilding] 占点时长非法: buildingId=${this.buildingController.buildingId}, captureDuration=${this.buildingController.buildingData.captureDuration}`);
         }
 
-        this._ringImageNode = this.node.getChildByName('img');
+        this._captureElapsedTime = this.buildingController.captureSeconds;
+        this._ringImageNode = this.views['captureRingImage'];
         this._ringImageTransform = this._ringImageNode.getComponent(UITransform);
+        /** 占点圈显示直径 */
         const ringDiameter = this._ringRadius * 2;
         this._ringImageTransform.setContentSize(ringDiameter, ringDiameter);
-        this.spawnStele();
+        this.spawnStele().catch(error => console.error('[CapturePointBuilding] 方尖碑视觉生成失败', error));
     }
 
     update() {
@@ -122,11 +123,15 @@ export class CapturePointBuilding extends BaseWindow {
             return;
         }
 
-        if (!this._isCapturing) {
-            return;
+        if (this._isCapturing) {
+            this._isCapturing = false;
+            app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.node);
         }
-
-        this.finishCapture(false);
+        // 离开范围后每秒回退 0.25 秒，五秒完整进度需要二十秒归零。
+        if (this._captureElapsedTime > 0) {
+            this._captureElapsedTime = Math.max(0, this._captureElapsedTime - app.combatData.battleTimeSystem.deltaSeconds * 0.25);
+            this.syncRepairAnimation();
+        }
     }
 
     /** 更新占点进度 */
@@ -138,19 +143,14 @@ export class CapturePointBuilding extends BaseWindow {
                 this.buildingController.mapDropLifeController.pauseRecycleTimer();
             }
             this.playSteleRepairAnimation();
-            /** 引导箭头控制事件 */
-            const guideEventData: GuideArrowControlEvent = {
-                guideKey: CAPTURE_GUIDE_KEY,
-                state: GuideArrowControlState.HIDE,
-            };
-            app.notification.emit(AppEventType.GUIDE_ARROW_CONTROL_EVENT, guideEventData);
-            app.notification.emit(AppEventType.SHOW_CAPTURE_PROGRESS_EVENT);
+
         }
 
-        this._captureElapsedTime += dt;
+        this._captureElapsedTime = Math.min(this._captureDuration, this._captureElapsedTime + dt);
+        this.syncRepairAnimation();
         app.notification.emit(
             AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT,
-            this._captureElapsedTime / this._captureDuration,
+            this._captureElapsedTime / this._captureDuration, this.node,
         );
         if (this._captureElapsedTime < this._captureDuration) {
             return;
@@ -165,17 +165,12 @@ export class CapturePointBuilding extends BaseWindow {
             return;
         }
         this._isFinished = true;
-        /** 引导箭头控制事件 */
-        const guideEventData: GuideArrowControlEvent = {
-            guideKey: CAPTURE_GUIDE_KEY,
-            state: GuideArrowControlState.COMPLETE,
-        };
-        app.notification.emit(AppEventType.GUIDE_ARROW_CONTROL_EVENT, guideEventData);
-        app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT);
+        app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.node);
 
         if (isSuccess) {
             app.taskSystem.recordTaskProgressByAdd('capturePoint', 'all', 1);
             this.playSteleCompleteAnimation();
+            app.notification.emit(AppEventType.BATTLE_OBELISK_REPAIRED, this.buildingController.battleQuestInstanceId);
             app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '占领奖励');
             return;
         }
@@ -194,15 +189,18 @@ export class CapturePointBuilding extends BaseWindow {
             this._captureCenterWorldPosition,
         );
         /** 异步取出期间占领圈已销毁 */
-        if (!this.node.isValid) {
+        if (!isValid(this.node, true)) {
             app.objectPoolManager.recycle(STELE_POOL_KEY, steleNode);
             return;
         }
         steleNode.active = true;
         steleNode.setWorldPosition(this._captureCenterWorldPosition);
         this._steleNode = steleNode;
+        this._steleSkeleton = steleNode.getComponentInChildren(sp.Skeleton);
         this.initSteleAnimation();
-        this._steleNode.getChildByName('img').active = !this._isVisualCulled;
+        this.playSteleRepairAnimation();
+        this.syncRepairAnimation();
+        this._steleSkeleton.node.active = !this._isVisualCulled;
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
@@ -217,7 +215,7 @@ export class CapturePointBuilding extends BaseWindow {
         this._isVisualCulled = isVisualCulled;
         this._ringImageNode.active = !isVisualCulled;
         if (this._steleNode !== null) {
-            this._steleNode.getChildByName('img').active = !isVisualCulled;
+            this._steleSkeleton.node.active = !isVisualCulled;
         }
     }
 
@@ -227,7 +225,7 @@ export class CapturePointBuilding extends BaseWindow {
         steleAnimation.off(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
         steleAnimation.stop();
 
-        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        const steleSkeleton = this._steleSkeleton;
         steleSkeleton.color.set(255, 255, 255, 255);
         this._steleResumeTimeScale = 1;
         steleSkeleton.timeScale = this._isGamePaused ? 0 : this._steleResumeTimeScale;
@@ -236,15 +234,40 @@ export class CapturePointBuilding extends BaseWindow {
 
     /** 播放方尖碑修复动画 */
     private playSteleRepairAnimation() {
-        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        const steleSkeleton = this._steleSkeleton;
         this._steleResumeTimeScale = STELE_REPAIR_ANIMATION_DURATION / this._captureDuration;
-        steleSkeleton.timeScale = this._isGamePaused ? 0 : this._steleResumeTimeScale;
+        steleSkeleton.timeScale = 0;
         steleSkeleton.setAnimation(0, STELE_REPAIR_ANIMATION_NAME, false);
+    }
+
+    /** 将修复动画定位到实际进度，支持返回范围续修及离开倒退 */
+    private syncRepairAnimation() {
+        /** 当前方尖碑骨骼动画 */
+        const skeleton = this._steleSkeleton;
+        skeleton.getCurrent(0).trackTime = STELE_REPAIR_ANIMATION_DURATION * this._captureElapsedTime / this._captureDuration;
+    }
+
+    /** 当前累计修复秒数 */
+    public get captureSeconds() { return this._captureElapsedTime; }
+
+    /** 是否已经修复完成 */
+    public get isFinished() { return this._isFinished; }
+
+    /** 当前玩家是否正在范围内修复 */
+    public get isCapturing() { return this._isCapturing && !this._isFinished; }
+
+    /** 场景销毁时同步清理独立挂载的方尖碑视觉 */
+    protected onDestroy() {
+        app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.node);
+        if (this._steleNode !== null && this._steleNode.isValid) {
+            this.recycleStele();
+        }
+        super.onDestroy();
     }
 
     /** 播放方尖碑占领完成动画 */
     private playSteleCompleteAnimation() {
-        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        const steleSkeleton = this._steleSkeleton;
         steleSkeleton.timeScale = 0;
 
         const steleAnimation = this._steleNode.getComponent(Animation);
@@ -263,7 +286,7 @@ export class CapturePointBuilding extends BaseWindow {
             return;
         }
 
-        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        const steleSkeleton = this._steleSkeleton;
         if (steleSkeleton.timeScale > 0) {
             this._steleResumeTimeScale = steleSkeleton.timeScale;
         }
@@ -280,9 +303,9 @@ export class CapturePointBuilding extends BaseWindow {
             return;
         }
 
-        const steleSkeleton = this._steleNode.getChildByName('img').getComponent(sp.Skeleton);
+        const steleSkeleton = this._steleSkeleton;
         if (!this._isFinished) {
-            steleSkeleton.timeScale = this._steleResumeTimeScale;
+            steleSkeleton.timeScale = 0;
         }
 
         const steleAnimation = this._steleNode.getComponent(Animation);
@@ -301,6 +324,7 @@ export class CapturePointBuilding extends BaseWindow {
         steleAnimation.off(Animation.EventType.FINISHED, this.onSteleCompleteAnimationFinished, this);
         app.objectPoolManager.recycle(STELE_POOL_KEY, this._steleNode);
         this._steleNode = null;
+        this._steleSkeleton = null;
     }
 
     /** 结束占领圈建筑生命周期 */

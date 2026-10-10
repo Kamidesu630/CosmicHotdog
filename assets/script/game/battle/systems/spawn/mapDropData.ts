@@ -167,7 +167,8 @@ export class MapDropData {
         }
 
         /** 当前波次事件数组解析结果 */
-        const eventArrayData = this.parseOptionalEventArrayData(row, rowKey);
+        // v3 方尖碑由支线任务生成，治疗包波次事件取消，不再读取旧事件列。
+        const eventArrayData = { spawnIdList: [], countList: [], durationList: [], poolDurationList: [] };
         /** 生成对象编号列表 */
         const spawnIdList = eventArrayData.spawnIdList;
         const countList = eventArrayData.countList;

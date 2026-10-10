@@ -93,6 +93,10 @@ export interface BuildingMapDropLifeController {
  * 建筑初始化参数
  */
 export interface BuildingInitParams {
+    /** 支线任务实例编号 */
+    battleQuestInstanceId?: number;
+    /** 存档恢复的修复秒数 */
+    captureSeconds?: number;
     /** 建筑ID */
     buildingId: number;
     /** 地图掉落实例生命周期控制器 */
@@ -101,6 +105,12 @@ export interface BuildingInitParams {
 
 @ccclass('BuildingController')
 export class BuildingController extends BaseWindow {
+    /** 本次建筑对应的支线任务编号 */
+    public battleQuestInstanceId: number;
+    /** 初始化时恢复的修复秒数 */
+    public captureSeconds = 0;
+    /** 建筑占点控制器 */
+    public capturePoint: CapturePointBuilding = null;
     /**建筑使用id*/
     public buildingId: number;
 
@@ -118,12 +128,12 @@ export class BuildingController extends BaseWindow {
         super();
     }
 
-    public initUI(data?: any) {
-        super.initUI();
+    public initUI(data?: BuildingInitParams) {
+        super.initUI(data);
         this.addListener(data);
     }
     
-    public addListener(data?: BuildingInitParams){
+    private addListener(data: BuildingInitParams){
         this.initBuildingData(data);
     }
 
@@ -140,6 +150,8 @@ export class BuildingController extends BaseWindow {
         this.campId = configData.campId;
 
         this.buildingId = buildingId;
+        this.battleQuestInstanceId = data.battleQuestInstanceId;
+        this.captureSeconds = data.captureSeconds === undefined ? 0 : data.captureSeconds;
         this.mapDropLifeController = data.mapDropLifeController || null;
         this.buildingData = {
             ...buildingData,
@@ -161,7 +173,8 @@ export class BuildingController extends BaseWindow {
                 break;
 
             case BuildingType.TRIGGER:
-                this.node.addComponent(CapturePointBuilding).initUI(this);
+                this.capturePoint = this.node.addComponent(CapturePointBuilding);
+                this.capturePoint.initUI(this);
                 break;
 
             default:

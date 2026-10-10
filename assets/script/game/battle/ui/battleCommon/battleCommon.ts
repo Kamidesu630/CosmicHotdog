@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, Label, Node, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+import { _decorator, Animation, Label, Node, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -52,6 +52,8 @@ interface BattleHelpOpenData {
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
+    /** 玩家范围内各方尖碑的独立修复进度 */
+    private _captureProgressTargets = new Map<Node, number>();
     /** 属性状态栏脚本 */
     private _statusIconList: BattleIconList = null;
 
@@ -789,13 +791,47 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 更新占领进度条 */
-    private updateCaptureProgressBar(progress: number) {
-        this._captureProgressBar.showProgress(progress);
+    private updateCaptureProgressBar(progress: number, target: Node) {
+        this._captureProgressTargets.set(target, progress);
+        this.refreshCaptureProgressTarget();
     }
 
     /** 隐藏占领进度条 */
-    private hideCaptureProgressBar() {
-        this._captureProgressBar.hide();
+    private hideCaptureProgressBar(target?: Node) {
+        if (target === undefined) {
+            this._captureProgressTargets.clear();
+        } else {
+            this._captureProgressTargets.delete(target);
+        }
+        this.refreshCaptureProgressTarget();
+    }
+
+    /** 重叠范围显示最近方尖碑，一座完成或离开不会隐藏其他目标进度 */
+    private refreshCaptureProgressTarget() {
+        /** 最近方尖碑距离平方 */
+        let nearestDistance = Number.POSITIVE_INFINITY;
+        /** 最近方尖碑进度，负一表示当前没有修复目标 */
+        let nearestProgress = -1;
+        /** 逐座比较当前占点目标与其独立进度 */
+        for (const [target, progress] of this._captureProgressTargets) {
+            // 同帧建筑可能销毁，清理已经无效的目标。
+            if (!target.isValid) {
+                this._captureProgressTargets.delete(target);
+                continue;
+            }
+            /** 目标到玩家的距离平方 */
+            const distance = Vec3.squaredDistance(target.worldPosition, app.combatData.heroData.node.worldPosition);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestProgress = progress;
+            }
+        }
+        if (nearestProgress < 0) {
+            this._captureProgressBar.hide();
+        } else {
+            this._captureProgressBar.show();
+            this._captureProgressBar.showProgress(nearestProgress);
+        }
     }
 
     /** 显示 Boss 血条 */
