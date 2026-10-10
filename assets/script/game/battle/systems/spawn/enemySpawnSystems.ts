@@ -950,9 +950,13 @@ export class EnemySpawnSystems extends BaseWindow {
             this._blockingBossNode = enemyNode;
         }
         app.combatData.isBossWaveReached = true;
-        app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
+        if (waveRuntime.hatred) {
+            app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
+        }
         await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
-        await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
+        if (waveRuntime.hatred) {
+            await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
+        }
     }
 
     /** 更新 Boss 波次阻塞状态 */
@@ -1009,9 +1013,13 @@ export class EnemySpawnSystems extends BaseWindow {
                     bossWaveRuntime.baseMultiplier,
                     { skipBossDeathSettlement: true, hatred: bossWaveRuntime.hatred },
                 );
-                app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
+                if (bossWaveRuntime.hatred) {
+                    app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
+                }
                 await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
-                await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
+                if (bossWaveRuntime.hatred) {
+                    await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
+                }
             }
         }
         return true;

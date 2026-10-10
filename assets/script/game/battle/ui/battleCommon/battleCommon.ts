@@ -327,8 +327,8 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 播放敌群或首领来袭警告 */
-    public showEnemyWaveWarning(isBossWave: boolean) {
-        this._enemyWaveWarningLabel.string = isBossWave ? '首 领 来 袭！' : '敌 群 来 袭！';
+    public showEnemyWaveWarning(isBossWave: boolean, warningText: string = isBossWave ? '首 领 来 袭！' : '敌 群 来 袭！') {
+        this._enemyWaveWarningLabel.string = warningText;
         this.views['waring'].active = true;
         this._enemyWaveWarningAnimation.stop();
         this._enemyWaveWarningAnimation.play();
@@ -811,6 +811,8 @@ export class BattleCommon extends BaseWindow {
         }
 
         this._bossHpBarMap.set(bossNode, bossHpBar);
+        // 血条异步创建期间可能继续受击，挂载后同步最新血量。
+        bossHpBar.refreshHp(unitStats.currentHp, unitStats.maxHealth);
     }
 
     /** 刷新 Boss 血条 */
@@ -888,6 +890,16 @@ export class BattleCommon extends BaseWindow {
         }
         await this.showBossHp(bossRuntime.stats as UnitStats);
         app.audioMgr.playBossBattleAudio();
+    }
+
+    /** 被动 Boss 首次激活仇恨时显示警告和血条 */
+    public async startBossBattleByHatred(unitStats: UnitStats) {
+        this.showEnemyWaveWarning(true, '你惊动了高危目标');
+        await this.showBossHp(unitStats);
+        // 首次攻击可能直接击杀 Boss，异步血条返回后不再启动战斗音乐。
+        if (!unitStats.isDead) {
+            app.audioMgr.playBossBattleAudio();
+        }
     }
 
     /** 播放普通怪靶场转场，并在黑幕内准备靶场内容 */

@@ -8,6 +8,8 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 const BattleMode = { NORMAL: 0, ENDLESS: 1 };
 /** 玩家节点。 */
 const heroNode = {};
+/** Boss 警告、指示器和战斗表现的触发记录。 */
+const bossPresentationEvents = [];
 /** 受控战斗上下文。 */
 const app = {
     commonModel: { gameStatus: true },
@@ -15,9 +17,10 @@ const app = {
         heroData: { node: heroNode },
         battleMode: BattleMode.NORMAL,
         commonBattleHUD: {
-            showEnemyWaveWarning() {},
-            async showBossWaveIndicator() {},
-            async startBossBattle() {},
+            showEnemyWaveWarning() { bossPresentationEvents.push('warning'); },
+            async showBossWaveIndicator() { bossPresentationEvents.push('indicator'); },
+            async startBossBattle() { bossPresentationEvents.push('battle'); },
+            async startBossBattleByHatred() { bossPresentationEvents.push('awaken'); },
         },
         battleEffectSystem: { isUnitHardControlled: () => false },
     },
@@ -30,7 +33,7 @@ const WaveData = extractClass('assets/script/game/battle/systems/spawn/enemySpaw
 ]);
 /** 波次调度的正式方法。 */
 const SpawnSystem = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
-    'activateReadyWaveList', 'tryBlockByBossWave', 'spawnEnemy',
+    'activateReadyWaveList', 'tryBlockByBossWave', 'spawnEnemy', 'spawnBossByGm',
 ], { app, BattleMode });
 /** Boss 状态常量。 */
 const UnitStatus = { DIE: 'die', IDLE: 'idle', CHASE: 'chase', ATTACK: 'attack' };
@@ -121,6 +124,7 @@ test('波次 hatred 确实传入对象池初始化数据', async () => {
 });
 
 test('未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次攻击只激活一次', () => {
+    bossPresentationEvents.length = 0;
     /** 未激活 Boss。 */
     const boss = createBoss(false);
     assert.equal(boss.registrations, 0);
@@ -131,6 +135,7 @@ test('未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次�
     boss.activateHatredByPlayerAttack(heroNode);
     boss.activateHatredByPlayerAttack(heroNode);
     assert.equal(boss.registrations, 1);
+    assert.deepEqual(bossPresentationEvents, ['awaken']);
     boss._isBossReady = true;
     boss.processFrameTask(0.5);
     assert.equal(boss._timelineElapsedTime, 0.5);
@@ -168,4 +173,62 @@ test('正式受击入口仅用玩家正伤害激活 Boss', () => {
     assert.equal(boss.registrations, 0);
     stats.takeDamage(10, heroNode);
     assert.equal(boss.registrations, 1);
+});
+
+test('被动 Boss 出生仅显示指示器，主动 Boss 保留警告和血条', async () => {
+    for (const hatred of [false, true]) {
+        bossPresentationEvents.length = 0;
+        /** 本轮 Boss 波表现入口。 */
+        const system = new SpawnSystem();
+        await system.tryBlockByBossWave({ bossWave: true, hatred }, {});
+        assert.deepEqual(bossPresentationEvents, hatred ? ['warning', 'indicator', 'battle'] : ['indicator']);
+    }
+});
+
+test('GM 被动 Boss 出生同样只显示指示器', async () => {
+    bossPresentationEvents.length = 0;
+    /** GM 追加生成入口。 */
+    const system = new SpawnSystem();
+    Object.assign(system, {
+        isReady: true,
+        findNextBossWaveRuntime: () => ({ hatred: false, baseMultiplier: 1, enemySpawnList: [{ enemyId: 301, count: 1 }] }),
+        findSpawnWorldPosition: () => ({}), spawnEnemyByInitData: async () => ({}),
+    });
+    await system.spawnBossByGm();
+    assert.deepEqual(bossPresentationEvents, ['indicator']);
+});
+
+test('受击激活警告文字准确，异步血条完成后更新首次受击血量', async () => {
+    /** 正式 HUD 表现方法。 */
+    const Hud = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', [
+        'showEnemyWaveWarning', 'startBossBattleByHatred', 'showBossHp',
+    ], { app });
+    /** 本次待创建血条的异步完成回调。 */
+    let finishLoading;
+    /** 实际展示的血量记录。 */
+    const displayedHp = [];
+    /** 单位血量与生命周期。 */
+    const stats = { node: {}, currentHp: 100, maxHealth: 100, isDead: false };
+    /** HUD 组件和缓存。 */
+    const hud = new Hud();
+    Object.assign(hud, {
+        _enemyWaveWarningLabel: { string: '' },
+        _enemyWaveWarningAnimation: { stop() {}, play() {} },
+        views: { waring: { active: false }, topCommonBar: {} },
+        _bossHpBarMap: new Map(), _bossHpLoadingSet: new Set(),
+    });
+    app.audioMgr.playWaringClip = () => {};
+    app.audioMgr.playBossBattleAudio = () => {};
+    app.objectPoolManager = {
+        spawnAndInit: () => new Promise(resolve => { finishLoading = resolve; }),
+        getCachedScript: () => ({ refreshHp: hp => displayedHp.push(hp) }),
+    };
+    /** 首次攻击触发的异步表现。 */
+    const showing = hud.startBossBattleByHatred(stats);
+    assert.equal(hud._enemyWaveWarningLabel.string, '你惊动了高危目标');
+    assert.equal(hud.views.waring.active, true);
+    stats.currentHp = 70;
+    finishLoading({});
+    await showing;
+    assert.deepEqual(displayedHp, [70]);
 });

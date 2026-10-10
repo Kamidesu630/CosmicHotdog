@@ -158,6 +158,7 @@ export class BossBrain extends EnemySkillBrainBase {
         }
         this._hasHatred = true;
         this.registerToCurrentBattleFrameScheduler();
+        app.combatData.commonBattleHUD.startBossBattleByHatred(this.unitStats);
     }
 
     /** 单位回收到对象池时注销 Boss AI 分帧任务 */
