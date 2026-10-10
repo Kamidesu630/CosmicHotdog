@@ -230,7 +230,7 @@ export class UnitStats extends BattleAttributeStats {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         /** 本次死亡生成的掉落节点数量 */
         const deathDropCount = this.spawnDeathDrops();
-        if (this.isBossUnit()) {
+        if (this.isBossUnit() && this.unitController.unitData.skipBossDeathSettlement !== true) {
             app.notification.emit(AppEventType.BOSS_DEAD_EVENT, deathDropCount);
         }
         this.unitController.die();

@@ -352,10 +352,10 @@ export class GmWindow extends BaseWindow {
         await Promise.all(spawnTaskList);
     }
 
-    /** 点击进入 Boss 战 */
-    private onClickEnterBossBattle() {
+    /** 点击追加生成 Boss */
+    private async onClickEnterBossBattle() {
         this.closeGmWindow();
-        this.enterBossBattleByGm();
+        await this.enterBossBattleByGm();
     }
 
     /** 点击进入胜利结算 */
@@ -563,13 +563,13 @@ export class GmWindow extends BaseWindow {
         }
     }
 
-    /** GM 强制进入 Boss 战 */
+    /** GM 追加生成 Boss */
     private async enterBossBattleByGm() {
         const enemySpawnSystems = app.combatData.enemySpawnSystems;
         if (enemySpawnSystems === null) {
             throw new Error('[GmWindow] 当前敌人刷怪系统不存在');
         }
-        await enemySpawnSystems.enterBossWaveByGm();
+        await enemySpawnSystems.spawnBossByGm();
     }
 
     /** GM 进入 Boss 靶场 */

@@ -138,9 +138,6 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 当前是否被 Boss 波次阻塞 */
     private _isBossWaveBlocked: boolean = false;
 
-    /** GM Boss 生成尚未完成时阻止空场触发胜利 */
-    private _isBossWavePreparing: boolean = false;
-
     /** 当前阻塞后续波次的 Boss 节点 */
     private _blockingBossNode: Node = null;
 
@@ -371,7 +368,6 @@ export class EnemySpawnSystems extends BaseWindow {
         this._hasTriggeredVictory = false;
         this._enemyCountLogElapsed = 0;
         this._isBossWaveBlocked = false;
-        this._isBossWavePreparing = false;
         this._blockingBossNode = null;
         this._isEnemyTargetRangeActive = false;
     }
@@ -587,9 +583,6 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 检查当前关卡胜利条件 */
     private checkVictoryCondition() {
         if (this._hasTriggeredVictory) {
-            return;
-        }
-        if (this._isBossWavePreparing) {
             return;
         }
         if (this._isBossWaveBlocked) {
@@ -976,10 +969,10 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
-    /** GM 强制进入 Boss 战 */
-    public async enterBossWaveByGm() {
+    /** GM 追加生成 Boss，不改变当前刷怪进度或阻塞后续波次 */
+    public async spawnBossByGm() {
         if (!this.isReady) {
-            return false;
+            throw new Error('[EnemySpawnSystems] 刷怪系统尚未就绪，无法通过 GM 生成 Boss');
         }
 
         /** 当前关卡配置的 Boss 波次 */
@@ -989,40 +982,29 @@ export class EnemySpawnSystems extends BaseWindow {
             await this.ensureEnemyPoolLoaded(GM_DEFAULT_BOSS_ID);
         }
 
-        this._isBossWavePreparing = true;
-        try {
-            this.clearAllCurrentEnemiesByGm();
-            this.activeWaveStateList.length = 0;
-            this.nextClearPrevWaveIndex = -1;
-            this.elapsedBattleTime = Math.max(this.elapsedBattleTime, bossWaveRuntime.startTime);
-            this.nextWaveIndex = this.currentStageRuntime.waveList.length;
-            this.isFinished = true;
-            this._hasTriggeredVictory = false;
-            this._isBossWaveBlocked = false;
-            this._blockingBossNode = null;
-            app.combatData.isTargetRangeActive = false;
-
-            for (let i = 0; i < bossWaveRuntime.enemySpawnList.length; i++) {
-                /** 当前 Boss 波次怪物配置 */
-                const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
-                for (let j = 0; j < enemySpawnRuntime.count; j++) {
-                    const spawnPosition = this.findSpawnWorldPosition();
-                    if (spawnPosition === null) {
-                        continue;
-                    }
-
-                    const enemyNode = await this.spawnEnemy(
-                        enemySpawnRuntime.enemyId,
-                        spawnPosition,
-                        bossWaveRuntime.baseMultiplier,
-                    );
-                    await this.tryBlockByBossWave(bossWaveRuntime, enemyNode);
+        for (let i = 0; i < bossWaveRuntime.enemySpawnList.length; i++) {
+            /** 当前 Boss 波次怪物配置 */
+            const enemySpawnRuntime = bossWaveRuntime.enemySpawnList[i];
+            for (let j = 0; j < enemySpawnRuntime.count; j++) {
+                /** 本次 GM 追加 Boss 的出生坐标 */
+                const spawnPosition = this.findSpawnWorldPosition();
+                if (spawnPosition === null) {
+                    throw new Error('[EnemySpawnSystems] GM 生成 Boss 失败：未找到可行走的出生点');
                 }
+
+                /** 不触发波次死亡结算的 GM Boss 节点 */
+                const enemyNode = await this.spawnEnemyByInitData(
+                    enemySpawnRuntime.enemyId,
+                    spawnPosition,
+                    bossWaveRuntime.baseMultiplier,
+                    { skipBossDeathSettlement: true },
+                );
+                app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
+                await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
+                await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
             }
-        } finally {
-            this._isBossWavePreparing = false;
         }
-        return this._isBossWaveBlocked;
+        return true;
     }
 
     /** GM 进入 Boss 靶场 */

@@ -105,12 +105,13 @@
   "10": {
     "startTime": 100,
     "enemyId": [
-      110
+      301
     ],
     "count": [
-      60
+      1
     ],
-    "duration": 30,
+    "duration": 0,
+    "bossWave": true,
     "baseMultiplier": 0.7
   }
 }

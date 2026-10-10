@@ -44,6 +44,8 @@ export interface UnitInitData {
     gmLockHp?: boolean;
     /** 是否不参与主关卡胜利判定 */
     excludeFromVictoryCondition?: boolean;
+    /** GM 追加 Boss 不触发波次死亡结算和自动施法停止 */
+    skipBossDeathSettlement?: boolean;
     /** 其他单位配置字段 */
     [key: string]: unknown;
 }

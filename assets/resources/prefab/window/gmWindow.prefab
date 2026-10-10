@@ -1714,7 +1714,7 @@
       "b": 0,
       "a": 255
     },
-    "_string": "Boss战",
+    "_string": "生成Boss",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
