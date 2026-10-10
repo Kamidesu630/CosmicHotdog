@@ -1,5 +1,6 @@
-import { _decorator, Node, Vec3 } from 'cc';
+﻿import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
+import { AppEventType } from '../../../appEventType';
 import { BossBrain } from './bossBrain';
 import { EliteBrain } from './eliteBrain';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -46,6 +47,8 @@ export interface UnitInitData {
     excludeFromVictoryCondition?: boolean;
     /** GM 追加 Boss 不触发波次死亡结算和自动施法停止 */
     skipBossDeathSettlement?: boolean;
+    /** 本次生成绑定的局内精英任务实例编号 */
+    battleQuestInstanceId?: number;
     /** Boss 是否出生即追击，关闭时等待玩家攻击后激活 */
     hatred?: boolean;
     /** 其他单位配置字段 */
@@ -443,6 +446,10 @@ export class UnitController extends BaseWindow {
 
     /** 单位回收 */
     public recycle() {
+        // 任务目标回收属于已知生命周期事件，普通怪物没有任务实例标记。
+        if (this.unitData.battleQuestInstanceId !== undefined) {
+            app.notification.emit(AppEventType.BATTLE_QUEST_TARGET_RECYCLED, this.unitData.battleQuestInstanceId);
+        }
         this.unitMove.stop();
         this.unitBrain.onRecycle();
         this.unitStats.recycleHpUi();

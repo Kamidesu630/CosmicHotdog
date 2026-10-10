@@ -1,4 +1,4 @@
-import { _decorator, EditBox, instantiate, Label, Node, Sprite, SpriteFrame, Vec3 } from 'cc';
+﻿import { _decorator, EditBox, instantiate, Label, Node, Sprite, SpriteFrame, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -62,6 +62,8 @@ export class GmWindow extends BaseWindow {
 
     /** 本次 GM 窗口是否暂停了局内战斗 */
     private _isBattlePausedByGm: boolean = false;
+    /** 是否正在生成GM支线任务，防止异步点击重复触发 */
+    private _isSideQuestTriggering = false;
 
     /** 来源设置窗口关闭回调 */
     private _closeSourceSettingWindow: () => void = null;
@@ -78,6 +80,7 @@ export class GmWindow extends BaseWindow {
         this.views['layout_4'] = null;
         this.views['layout_5'] = null;
         this.views['layout_6'] = null;
+        this.views['btn_triggerSideQuest'] = null;
         this.views['btn_3'] = null;
         this.views['btn_gameOver'] = null;
         this.views['btn_itemConsole'] = null;
@@ -135,6 +138,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_6'].getChildByName('btn_1'), this.onClickAddPhysical);
         this.bindClickEvent(this.views['layout_6'].getChildByName('btn_2'), this.onClickEnableNoAdMode);
         this.bindClickEvent(this.views['btn_3'], this.onClickAddAllEquipment);
+        this.bindClickEvent(this.views['btn_triggerSideQuest'], this.onClickTriggerSideQuest);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -157,6 +161,7 @@ export class GmWindow extends BaseWindow {
         this.views['layout_4'].parent.active = isBattleFlowActive;
         this.views['layout_5'].parent.active = true;
         this.views['layout_6'].parent.active = true;
+        this.views['btn_triggerSideQuest'].active = isBattleFlowActive;
     }
 
     /** 关闭 GM 窗口 */
@@ -457,6 +462,32 @@ export class GmWindow extends BaseWindow {
     /** 点击增加金币 */
     private onClickAddGold() {
         app.userModel.gold = app.userModel.gold + GM_ADD_GOLD_AMOUNT;
+    }
+
+    /** 点击立即生成一条奖励支线，成功后关闭GM并恢复战斗 */
+    private async onClickTriggerSideQuest() {
+        if (this._isSideQuestTriggering) {
+            return;
+        }
+        this._isSideQuestTriggering = true;
+        try {
+            /** 本次强制触发结果 */
+            const result = await app.combatData.commonBattleHUD.triggerSideQuestByGm();
+            // 目标生成跨帧，玩家可能已经关闭GM窗口。
+            if (!this.node.isValid) {
+                return;
+            }
+            if (result === 'started') {
+                this.closeGmWindow();
+            } else {
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
+                    result === 'limit' ? '最多同时存在两条支线任务' : '当前状态无法触发支线任务');
+            }
+        } catch (error) {
+            console.error('[GmWindow] 触发支线任务失败', error);
+        } finally {
+            this._isSideQuestTriggering = false;
+        }
     }
 
     /** 点击增加体力 */

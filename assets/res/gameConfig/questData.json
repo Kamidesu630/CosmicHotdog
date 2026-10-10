@@ -7,6 +7,7 @@
     "required": true,
     "completionAction": "win",
     "description": "日落前击杀鬼新娘",
+    "duration": -1,
     "weight": 0
   },
   "1002": {
@@ -17,6 +18,7 @@
     "required": true,
     "completionAction": "win",
     "description": "存活至日出",
+    "duration": -1,
     "weight": 0
   },
   "1003": {
@@ -27,6 +29,7 @@
     "required": false,
     "completionAction": "win",
     "description": "夜晚80%刷狂暴Boss；击杀提前胜利；不击杀不影响日出胜利",
+    "duration": -1,
     "weight": 0
   },
   "2001": {
@@ -36,6 +39,7 @@
     "targetCount": 30,
     "required": false,
     "completionAction": "reward",
+    "duration": 60,
     "description": "随机击杀指定怪物任务示例",
     "weight": 40
   },
@@ -46,6 +50,7 @@
     "targetCount": 60,
     "required": false,
     "completionAction": "reward",
+    "duration": 60,
     "description": "随机击杀指定怪物任务示例",
     "weight": 35
   },
@@ -56,6 +61,7 @@
     "targetCount": 100,
     "required": false,
     "completionAction": "reward",
+    "duration": 60,
     "description": "随机击杀指定怪物任务示例",
     "weight": 25
   },
@@ -66,6 +72,7 @@
     "targetCount": 1,
     "required": false,
     "completionAction": "reward",
+    "duration": 60,
     "description": "修复方尖碑",
     "weight": 40
   },
@@ -76,6 +83,7 @@
     "targetCount": 1,
     "required": false,
     "completionAction": "reward",
+    "duration": 60,
     "description": "建造防御塔",
     "weight": 30
   },
@@ -86,6 +94,8 @@
     "targetCount": 1,
     "required": false,
     "completionAction": "reward",
+    "startTime": 120,
+    "duration": 60,
     "description": "击败精英怪",
     "weight": 30
   }

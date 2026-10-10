@@ -9,6 +9,8 @@ interface BattleQuestItemData {
     quest: BattleQuestRow;
     /** 已完成次数 */
     count: number;
+    /** 剩余任务秒数，省略或负一表示不显示倒计时 */
+    remainSeconds?: number;
 }
 
 /** 局内任务列表项 */
@@ -18,6 +20,10 @@ export class BattleQuestItem extends BaseWindow {
     private _text: RichText;
     /** 当前任务配置 */
     private _quest: BattleQuestRow;
+    /** 上次显示的任务进度 */
+    private _displayCount = -1;
+    /** 上次显示的倒计时整秒数 */
+    private _displaySecond = -2;
 
     constructor() {
         super();
@@ -33,12 +39,21 @@ export class BattleQuestItem extends BaseWindow {
     private addListener(data: BattleQuestItemData) {
         this._text = this.views['questText'].getComponent(RichText);
         this._quest = data.quest;
-        this.refreshProgress(data.count);
+        this.refreshProgress(data.count, data.remainSeconds);
     }
 
     /** 仅在任务进度变化时刷新显示 */
-    public refreshProgress(count: number) {
-        this._text.string = `<b><color=#FFFFFF>${this._quest.description} </color><color=#FFB800>${count}/${this._quest.targetCount}</color></b>`;
+    public refreshProgress(count: number, remainSeconds = -1) {
+        /** 向上取整后的任务剩余秒数 */
+        const remainSecond = remainSeconds === -1 ? -1 : Math.max(0, Math.ceil(remainSeconds));
+        if (count === this._displayCount && remainSecond === this._displaySecond) {
+            return;
+        }
+        this._displayCount = count;
+        this._displaySecond = remainSecond;
+        /** 仅限时任务追加红色倒计时 */
+        const countdownText = remainSecond === -1 ? '' : `<color=#E00000>（${remainSecond}）</color>`;
+        this._text.string = `<b><color=#FFFFFF>${this._quest.description} </color><color=#FFB800>${count}/${this._quest.targetCount}</color>${countdownText}</b>`;
     }
 }
 

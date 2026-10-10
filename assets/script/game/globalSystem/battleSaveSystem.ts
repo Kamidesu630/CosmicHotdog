@@ -1,4 +1,4 @@
-import app from '../../app';
+﻿import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { ColorAffixRuntime } from '../../cfg/colorAffixRuntimeData';
 import { EntryLevelRuntime } from '../../cfg/entryRuntimeData';
@@ -7,6 +7,7 @@ import { LocalCacheMgr, LocalCacheModule } from '../../framework/manager/localCa
 import { EnemySpawnData } from '../battle/systems/spawn/enemySpawnData';
 import { HeroController } from '../entity/hero/heroController';
 import { BattleMode } from '../../model/combatData';
+import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
 
 /** 局内词条存档数据 */
 interface BattleSaveEntryData {
@@ -46,6 +47,8 @@ export interface BattleSaveSnapshot {
     battleElapsedSeconds: number;
     /** 局内剩余倒计时 */
     battleRemainTime: number;
+    /** 随机奖励任务存档，旧版本没有此字段 */
+    sideQuests?: SideQuestSaveData;
     /** 英雄当前生命值 */
     heroHp: number;
     /** 英雄当前等级 */
@@ -143,6 +146,7 @@ export class BattleSaveSystem {
             isBossWave: waveProgress.isBossWave,
             battleElapsedSeconds: app.combatData.battleTimeSystem.elapsedSeconds,
             battleRemainTime: app.combatData.battleRemainTime,
+            sideQuests: app.combatData.commonBattleHUD.getSideQuestSaveData(),
             heroHp: heroStats.currentHp,
             heroLevel: heroStats.currentLevel,
             heroExperience: heroStats.currentExperience,
@@ -256,6 +260,7 @@ export class BattleSaveSystem {
             );
             app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
             await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave);
+            await app.combatData.commonBattleHUD.restoreSideQuests(snapshot.sideQuests, snapshot.battleElapsedSeconds);
             this._pendingSnapshot = null;
         }
         catch (error) {

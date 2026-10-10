@@ -10,6 +10,7 @@ import { ExpPanel } from './expPanel';
 import { SkillPanel } from './skillPanel';
 import { TimerPanel } from './timerPanel';
 import { BattleQuestPanel } from './battleQuestPanel';
+import type { SideQuestSaveData } from '../../systems/battleSideQuestSystem';
 import { EntrySelectWindow } from '../EntrySelect/entrySelectWindow';
 import { EntrySelectWindowInitData, entryWindowModel } from '../EntrySelect/entrySelectTypes';
 import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
@@ -311,6 +312,21 @@ export class BattleCommon extends BaseWindow {
         this.hideCaptureProgressBar();
     }
 
+    /** GM立即触发一条局内奖励支线 */
+    public async triggerSideQuestByGm() {
+        return await this._questPanel.triggerSideQuestByGm();
+    }
+
+    /** 获取局内奖励任务存档 */
+    public getSideQuestSaveData() {
+        return this._questPanel.getSideQuestSaveData();
+    }
+
+    /** 恢复局内奖励任务 */
+    public async restoreSideQuests(data: SideQuestSaveData | undefined, elapsedSeconds: number) {
+        await this._questPanel.restoreSideQuests(data, elapsedSeconds);
+    }
+
     /** 当前昼夜主线任务是否完成 */
     public get isMainQuestCompleted() {
         return this._questPanel.isMainQuestCompleted;
@@ -531,6 +547,7 @@ export class BattleCommon extends BaseWindow {
 
     protected update(dt: number) {
         this._timerPanel.tick();
+        this._questPanel.tick();
         this._goldPanel.tick(dt);
         this._expPanel.tick(dt);
         this._skillPanel.tick(dt);

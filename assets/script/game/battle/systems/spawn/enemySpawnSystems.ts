@@ -4,7 +4,7 @@ import { EnemySpawnData, SpawnEnemyRuntime, SpawnStageRuntime, SpawnWaveRuntime 
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
-import type { UnitInitData } from '../../../entity/unit/unitController';
+import type { UnitController, UnitInitData } from '../../../entity/unit/unitController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
@@ -873,6 +873,48 @@ export class EnemySpawnSystems extends BaseWindow {
         return enemyObject;
     }
 
+    /** 复用 Boss 出生点及对象池生成精英，不进入 Boss 波次和胜利结算 */
+    public async spawnQuestElite(enemyId: number, instanceId: number, isCurrent: () => boolean) {
+        await this.waitUntilReady();
+        if (!isCurrent()) {
+            return;
+        }
+        await this.ensureEnemyPoolLoaded(enemyId);
+        if (!isCurrent()) {
+            return;
+        }
+        /** 精英任务目标配置 */
+        const unitData = this._unitAllData[String(enemyId)];
+        if (unitData.unitType !== 'elites') {
+            throw new Error(`[EnemySpawnSystems] 生态怪物组包含非精英单位: enemyId=${enemyId}`);
+        }
+        /** 按 Boss 相同规则计算的可行走出生点 */
+        const spawnPosition = this.findSpawnWorldPosition(enemyId);
+        if (spawnPosition === null) {
+            throw new Error(`[EnemySpawnSystems] 精英任务出生点不可用: enemyId=${enemyId}`);
+        }
+        /** 当前地图的全局怪物倍率 */
+        const mapRow = app.dataConfig.getTable<Record<string, { globalMultiplier: number }>>('mapData')[String(app.combatData.mapId)];
+        /** 本次异步生成绑定的单位注册系统，防止切局后误操作新单位 */
+        const registry = app.combatData.unitRegistrySystem;
+        /** 绑定任务实例标记的精英节点 */
+        const enemyNode = await this.spawnEnemyByInitData(enemyId, spawnPosition, mapRow.globalMultiplier, {
+            battleQuestInstanceId: instanceId, skipBossDeathSettlement: true, hatred: true, canBeExecuted: false,
+        });
+        // 资源加载和对象池取用跨帧，任务可能已超时或界面已销毁。
+        if (!isCurrent()) {
+            if (registry !== app.combatData.unitRegistrySystem) {
+                enemyNode.destroy();
+                return;
+            }
+            /** 异步返回时仍属于本任务的目标运行时 */
+            const runtime = registry.getUnitByNode(enemyNode);
+            if (runtime !== null && (runtime.controller as UnitController).unitData.battleQuestInstanceId === instanceId) {
+                (runtime.controller as UnitController).recycle();
+            }
+        }
+    }
+
     /** 取出怪物对象 */
     private async getEnemyObject(
         enemyId: number,
@@ -1036,10 +1078,6 @@ export class EnemySpawnSystems extends BaseWindow {
         this.nextClearPrevWaveIndex = -1;
         this.nextWaveIndex = this.currentStageRuntime.waveList.length;
         this.isFinished = true;
-        // 普通关卡仅在白天主线完成后沿用 Boss 掉落结算，黑夜等待日出。
-        if (app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.commonBattleHUD.isMainQuestCompleted) {
-            return;
-        }
         this._hasTriggeredVictory = true;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
@@ -1085,10 +1123,6 @@ export class EnemySpawnSystems extends BaseWindow {
         this.nextClearPrevWaveIndex = -1;
         this.nextWaveIndex = this.currentStageRuntime.waveList.length;
         this.isFinished = true;
-        // 普通关卡仅在白天主线完成后沿用 Boss 掉落结算，黑夜等待日出。
-        if (app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.commonBattleHUD.isMainQuestCompleted) {
-            return;
-        }
         this._hasTriggeredVictory = true;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;

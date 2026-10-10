@@ -6,6 +6,11 @@
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 500,
     "physical": 2,
+    "ecologyMonsterIds": [
+      201,
+      202,
+      203
+    ],
     "globalMultiplier": 0.8,
     "daytime": false,
     "dropGroupId": 1
@@ -17,6 +22,11 @@
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 500,
     "physical": 2,
+    "ecologyMonsterIds": [
+      201,
+      202,
+      203
+    ],
     "globalMultiplier": 0.8,
     "daytime": true,
     "dropGroupId": 1

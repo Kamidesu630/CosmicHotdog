@@ -1,4 +1,4 @@
-export enum AppEventType {
+﻿export enum AppEventType {
     /**更新加载界面进度条 */
     MSG_UPDATE_LOADING_PROGRESS = "MSG_UPDATE_LOADING_PROGRESS",
     /**更新是否播放音乐 */
@@ -147,6 +147,8 @@ export enum AppEventType {
     HERO_PICKUP_ITEM_EVENT = "HERO_PICKUP_ITEM_EVENT",
     /** 敌人死亡 */
     ENEMY_DEAD_EVENT = "ENEMY_DEAD_EVENT",
+    /** 局内任务目标被对象池回收 */
+    BATTLE_QUEST_TARGET_RECYCLED = 'BATTLE_QUEST_TARGET_RECYCLED',
     /** Boss 死亡 */
     BOSS_DEAD_EVENT = "BOSS_DEAD_EVENT",
     /** Boss 掉落物完成拾取动画与效果结算 */
