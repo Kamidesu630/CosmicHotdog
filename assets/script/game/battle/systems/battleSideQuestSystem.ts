@@ -1,4 +1,6 @@
-﻿/** 可参与随机事件的任务配置 */
+﻿import type { BattleEnemySaveState } from './spawn/enemySpawnSystems';
+
+/** 可参与随机事件的任务配置 */
 export interface SideQuestRow {
     /** 任务目标类型 */
     objectiveType: string;
@@ -26,6 +28,8 @@ export interface SideQuestSaveEntry {
     enemyId: number;
     /** 剩余任务时间，负一表示不限时 */
     remainSeconds: number;
+    /** 支线精英的存档状态，方尖碑及旧存档没有此字段 */
+    targetState?: BattleEnemySaveState;
 }
 
 /** 奖励任务系统存档 */

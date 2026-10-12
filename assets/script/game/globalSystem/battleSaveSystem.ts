@@ -8,6 +8,8 @@ import { EnemySpawnData } from '../battle/systems/spawn/enemySpawnData';
 import { HeroController } from '../entity/hero/heroController';
 import { BattleMode, BattleBackpackItem } from '../../model/combatData';
 import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
+import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems/spawn/enemySpawnSystems';
+import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
 
 /** 局内词条存档数据 */
 interface BattleSaveEntryData {
@@ -43,6 +45,10 @@ export interface BattleSaveSnapshot {
     wave: number;
     /** 是否重开 Boss 波 */
     isBossWave: boolean;
+    /** 场上 Boss 及生成进度，旧存档没有此字段 */
+    bosses?: BattleBossSaveData;
+    /** 已知地块的宝箱记录，旧存档没有此字段 */
+    treasureBoxes?: TreasureBoxSaveEntry[];
     /** 局内累计战斗时间 */
     battleElapsedSeconds: number;
     /** 局内剩余倒计时 */
@@ -51,6 +57,15 @@ export interface BattleSaveSnapshot {
     sideQuests?: SideQuestSaveData;
     /** 英雄当前生命值 */
     heroHp: number;
+    /** 英雄世界坐标，旧存档没有此字段 */
+    heroWorldPosition?: {
+        /** 世界横坐标 */
+        x: number;
+        /** 世界纵坐标 */
+        y: number;
+        /** 世界深度坐标 */
+        z: number;
+    };
     /** 英雄当前等级 */
     heroLevel: number;
     /** 当前等级经验 */
@@ -139,6 +154,8 @@ export class BattleSaveSystem {
             });
         }
 
+        /** 保存时英雄所在的世界坐标 */
+        const heroWorldPosition = app.combatData.heroData.node.worldPosition;
         const snapshot: BattleSaveSnapshot = {
             version: this._saveVersion,
             battleMode: app.combatData.battleMode,
@@ -146,10 +163,17 @@ export class BattleSaveSystem {
             heroId: app.userModel.useHeroId,
             wave: waveProgress.wave,
             isBossWave: waveProgress.isBossWave,
+            bosses: enemySpawnSystems.getBossSaveData(),
+            treasureBoxes: app.combatData.dropRegistrySystem.getTreasureBoxSaveData(),
             battleElapsedSeconds: app.combatData.battleTimeSystem.elapsedSeconds,
             battleRemainTime: app.combatData.battleRemainTime,
             sideQuests: app.combatData.commonBattleHUD.getSideQuestSaveData(),
             heroHp: heroStats.currentHp,
+            heroWorldPosition: {
+                x: heroWorldPosition.x,
+                y: heroWorldPosition.y,
+                z: heroWorldPosition.z,
+            },
             heroLevel: heroStats.currentLevel,
             heroExperience: heroStats.currentExperience,
             totalBattleExperience: heroStats.currentTotalBattleExperience,
@@ -220,6 +244,22 @@ export class BattleSaveSystem {
         return this._pendingSnapshot !== null;
     }
 
+    /** 待恢复的英雄世界坐标，新开战斗或旧存档没有坐标 */
+    public get pendingHeroWorldPosition() {
+        if (this._pendingSnapshot === null) {
+            return undefined;
+        }
+        return this._pendingSnapshot.heroWorldPosition;
+    }
+
+    /** 待恢复的已知宝箱记录，新开战斗及旧存档没有此字段 */
+    public get pendingTreasureBoxes() {
+        if (this._pendingSnapshot === null) {
+            return undefined;
+        }
+        return this._pendingSnapshot.treasureBoxes;
+    }
+
     /** 读取并清空本次恢复战斗需要继承的完整观看广告次数 */
     public consumeResumedRewardedAdCount() {
         const rewardedAdCount = this._resumedRewardedAdCount;
@@ -264,7 +304,7 @@ export class BattleSaveSystem {
                 snapshot.takeAllAdRemainCount,
             );
             app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
-            await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave);
+            await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave, snapshot.bosses);
             await app.combatData.commonBattleHUD.restoreSideQuests(snapshot.sideQuests, snapshot.battleElapsedSeconds);
             this._pendingSnapshot = null;
         }
@@ -328,6 +368,14 @@ export class BattleSaveSystem {
         if (!Number.isFinite(snapshot.heroHp) || snapshot.heroHp <= 0) {
             throw new Error(`[BattleSaveSystem] 英雄生命值非法: heroHp=${snapshot.heroHp}`);
         }
+        if (snapshot.heroWorldPosition !== undefined) {
+            /** 存档提供的英雄世界坐标 */
+            const heroWorldPosition = snapshot.heroWorldPosition;
+            if (heroWorldPosition === null || !Number.isFinite(heroWorldPosition.x)
+                || !Number.isFinite(heroWorldPosition.y) || !Number.isFinite(heroWorldPosition.z)) {
+                throw new Error('[BattleSaveSystem] 英雄世界坐标非法');
+            }
+        }
         if (!Number.isInteger(snapshot.heroLevel) || snapshot.heroLevel <= 0) {
             throw new Error(`[BattleSaveSystem] 英雄等级非法: heroLevel=${snapshot.heroLevel}`);
         }
@@ -372,6 +420,57 @@ export class BattleSaveSystem {
         if (saveWaveRuntime === undefined || saveWaveRuntime.bossWave !== snapshot.isBossWave) {
             throw new Error(`[BattleSaveSystem] 存档波次不存在或类型不匹配: wave=${snapshot.wave}`);
         }
+        /** 怪物配置，用于校验外部存档目标 */
+        const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        if (snapshot.bosses !== undefined) {
+            if (snapshot.bosses.settlement !== undefined
+                && (!Number.isFinite(snapshot.bosses.settlement.remainingSeconds)
+                    || snapshot.bosses.settlement.remainingSeconds < 0
+                    || typeof snapshot.bosses.settlement.ready !== 'boolean')) {
+                throw new Error('[BattleSaveSystem] Boss 结算状态非法');
+            }
+            /** 本次地图的波次配置 */
+            const stage = enemySpawnData.getCurrentStageRuntime();
+            /** 防止同一生成条目重复记录 */
+            const progressKeys = new Set<string>();
+            for (const progress of snapshot.bosses.spawnCounts) {
+                /** 生成条目的来源波次 */
+                const waveRuntime = stage.waveMap.get(progress.wave);
+                if (waveRuntime === undefined || !Number.isInteger(progress.entryIndex)
+                    || progress.entryIndex < 0 || progress.entryIndex >= waveRuntime.enemySpawnList.length
+                    || !Number.isInteger(progress.count) || progress.count < 0
+                    || progress.count > waveRuntime.enemySpawnList[progress.entryIndex].count
+                    || waveRuntime.startTime > saveWaveRuntime.startTime
+                    || unitTable[String(waveRuntime.enemySpawnList[progress.entryIndex].enemyId)].unitType !== 'boss'
+                    || progressKeys.has(`${progress.wave}:${progress.entryIndex}`)) {
+                    throw new Error('[BattleSaveSystem] Boss 生成进度非法');
+                }
+                progressKeys.add(`${progress.wave}:${progress.entryIndex}`);
+            }
+            for (const entry of snapshot.bosses.entries) {
+                this.validateEnemyState(entry, 'boss', unitTable);
+                if (entry.wave !== undefined) {
+                    /** 存档 Boss 的来源波次 */
+                    const waveRuntime = stage.waveMap.get(entry.wave);
+                    if (waveRuntime === undefined || !Number.isInteger(entry.entryIndex)
+                        || entry.entryIndex < 0 || entry.entryIndex >= waveRuntime.enemySpawnList.length
+                        || waveRuntime.enemySpawnList[entry.entryIndex].enemyId !== entry.enemyId
+                        || !progressKeys.has(`${entry.wave}:${entry.entryIndex}`)) {
+                        throw new Error('[BattleSaveSystem] Boss 来源波次非法');
+                    }
+                }
+            }
+        }
+        if (snapshot.sideQuests !== undefined) {
+            for (const entry of snapshot.sideQuests.entries) {
+                if (entry.targetState !== undefined) {
+                    this.validateEnemyState(entry.targetState, 'elites', unitTable);
+                    if (entry.targetState.enemyId !== entry.enemyId) {
+                        throw new Error('[BattleSaveSystem] 支线精英存档目标不匹配');
+                    }
+                }
+            }
+        }
         for (let i = 0; i < snapshot.entryList.length; i++) {
             const entryData = snapshot.entryList[i];
             const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryData.entryId);
@@ -388,6 +487,18 @@ export class BattleSaveSystem {
         }
         if (snapshot.colorAffixId !== 0) {
             app.colorAffixRuntimeData.getRuntime(snapshot.colorAffixId);
+        }
+    }
+
+    /** 校验需要恢复的 Boss 与支线精英必要状态 */
+    private validateEnemyState(entry: BattleEnemySaveState, unitType: string, table: Record<string, { unitType: string }>) {
+        if (!Number.isInteger(entry.enemyId) || table[String(entry.enemyId)] === undefined
+            || table[String(entry.enemyId)].unitType !== unitType
+            || !Number.isFinite(entry.hp) || entry.hp <= 0
+            || !Number.isFinite(entry.baseMultiplier) || entry.baseMultiplier <= 0
+            || typeof entry.hatred !== 'boolean' || typeof entry.skipBossDeathSettlement !== 'boolean'
+            || !Number.isFinite(entry.position.x) || !Number.isFinite(entry.position.y) || !Number.isFinite(entry.position.z)) {
+            throw new Error('[BattleSaveSystem] Boss 或支线精英状态非法');
         }
     }
 

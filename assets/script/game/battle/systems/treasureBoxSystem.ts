@@ -1,4 +1,4 @@
-import { Node, SpriteFrame, Vec3 } from 'cc';
+﻿import { Node, SpriteFrame, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import type { EquipmentRow } from '../../../model/equipmentData';
@@ -9,6 +9,16 @@ import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
 import type { ChunkCoordinate, ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
 import { TreasureBoxMapData, TreasureBoxReward, TreasureBoxRewardData, TreasureBoxRewardGroup } from './treasureBoxRewardData';
+
+/** 已探索地块的宝箱记录，不预生成未知地块 */
+export interface TreasureBoxSaveEntry {
+    /** 地块坐标键 */
+    chunkKey: string;
+    /** 宝箱位置，空表示该地块已抽取但没有宝箱 */
+    position: { x: number; y: number; z: number } | null;
+    /** 是否已经开启 */
+    opened: boolean;
+}
 
 /** 当前地面宝箱的空间与地块索引 */
 export interface TreasureBoxRuntime {
@@ -99,6 +109,37 @@ export class TreasureBoxSystem {
     /** 地图初始化时绑定完整地块世界 */
     public bindStreamingWorld(world: ChunkStreamingWorld) {
         this._streamingWorld = world;
+    }
+
+    /** 只保存本局已知地块的抽取结果与开启状态 */
+    public getSaveData(): TreasureBoxSaveEntry[] {
+        /** 已探索地块的宝箱存档列表 */
+        const entries: TreasureBoxSaveEntry[] = [];
+        for (const [chunkKey, position] of this._chunkRollMap) {
+            entries.push({ chunkKey, opened: this._openedChunkSet.has(chunkKey),
+                position: position === null ? null : { x: position.x, y: position.y, z: position.z } });
+        }
+        return entries;
+    }
+
+    /** 在地块生成前恢复已知宝箱，防止重抽和重复开箱 */
+    public restoreSaveData(entries: TreasureBoxSaveEntry[] | undefined) {
+        // 旧存档没有宝箱记录，保留原有按地块抽取流程。
+        if (entries !== undefined) {
+            for (const entry of entries) {
+                if (typeof entry.chunkKey !== 'string' || !/^-?\d+,-?\d+$/.test(entry.chunkKey)
+                    || this._chunkRollMap.has(entry.chunkKey) || typeof entry.opened !== 'boolean'
+                    || (entry.position !== null && (!Number.isFinite(entry.position.x)
+                        || !Number.isFinite(entry.position.y) || !Number.isFinite(entry.position.z)))) {
+                    throw new Error('[TreasureBoxSystem] 宝箱存档记录非法');
+                }
+                this._chunkRollMap.set(entry.chunkKey, entry.position === null ? null
+                    : new Vec3(entry.position.x, entry.position.y, entry.position.z));
+                if (entry.opened) {
+                    this._openedChunkSet.add(entry.chunkKey);
+                }
+            }
+        }
     }
 
     /** GM每次点击各地块追加一个宝箱，并让后续新地块必定生成 */

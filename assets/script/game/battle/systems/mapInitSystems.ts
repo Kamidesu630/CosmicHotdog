@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, Prefab, SpriteFrame, Vec2 } from 'cc';
+﻿import { _decorator, instantiate, Node, Prefab, SpriteFrame, Vec2 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem/battleEffectSystem';
@@ -148,6 +148,7 @@ export class MapInitSystems extends BaseWindow {
         this.initPlayerCollisionSystem();
         await app.itemRuntimeData.ensureInitialized();
         this._treasureBoxSystem = new TreasureBoxSystem(this._mapData);
+        this._treasureBoxSystem.restoreSaveData(app.battleSaveSystem.pendingTreasureBoxes);
         app.combatData.dropRegistrySystem.bindTreasureBoxSystem(this._treasureBoxSystem);
         await this._treasureBoxSystem.prepare();
         await this.initProceduralWorld(mapPrefab, mapBundleName);
@@ -301,7 +302,13 @@ export class MapInitSystems extends BaseWindow {
 
         this.views['entityRoot'].addChild(player);
 
-        player.setWorldPosition(0, 0, 0);
+        /** 待恢复的英雄世界坐标，旧存档沿用原点出生 */
+        const heroWorldPosition = app.battleSaveSystem.pendingHeroWorldPosition;
+        if (heroWorldPosition === undefined) {
+            player.setWorldPosition(0, 0, 0);
+        } else {
+            player.setWorldPosition(heroWorldPosition.x, heroWorldPosition.y, heroWorldPosition.z);
+        }
 
         const useHeroId = app.userModel.useHeroId;
         const heroData = app.heroRuntimeData.getHeroRuntime(useHeroId);
@@ -866,7 +873,13 @@ export class MapInitSystems extends BaseWindow {
             },
         });
         this._treasureBoxSystem.bindStreamingWorld(this._streamingWorld);
-        this._streamingWorld.initialize(this._worldSeed, 0, 0);
+        /** 按存档位置加载初始地块，旧存档沿用原点区域 */
+        const heroWorldPosition = app.battleSaveSystem.pendingHeroWorldPosition;
+        if (heroWorldPosition === undefined) {
+            this._streamingWorld.initialize(this._worldSeed, 0, 0);
+        } else {
+            this._streamingWorld.initialize(this._worldSeed, heroWorldPosition.x, heroWorldPosition.y);
+        }
         this._streamingWorld.completeCurrentChunkGenerationDuringLoading();
         return [];
     }

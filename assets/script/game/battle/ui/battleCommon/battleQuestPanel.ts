@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
+﻿import { _decorator, instantiate, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -7,6 +7,7 @@ import type { UnitController } from '../../../entity/unit/unitController';
 import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow, SideQuestSaveEntry, ObeliskSaveEntry } from '../../systems/battleSideQuestSystem';
 import { BuildingController, BuildingData } from '../../../entity/building/buildingController';
 import { BattleQuestItem } from './battleQuestItem';
+import { BattleUnitType } from '../../systems/unitRegistrySystem';
 const { ccclass } = _decorator;
 
 /** 局内任务基础显示配置 */
@@ -75,7 +76,7 @@ export class BattleQuestPanel extends BaseWindow {
         this._mainItem = this.createItem(this._mainQuest, -1);
         this._sideQuestSystem = new BattleSideQuestSystem(questTable, mapRow.ecologyMonsterIds, {
             spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)
-                : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent),
+                : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent, data.targetState),
             addItem: (data, row) => this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds)),
             refreshItem: (instanceId, remainSeconds) => this._sideItemMap.get(instanceId).refreshProgress(0, remainSeconds),
             removeItem: instanceId => {
@@ -181,6 +182,22 @@ export class BattleQuestPanel extends BaseWindow {
         }
         /** 任务倒计时与概率进度存档 */
         const data = this._sideQuestSystem.getSaveData(app.combatData.battleTimeSystem.elapsedSeconds);
+        // 任务运行时可能继承上次存档数据，每次保存都以当前场上目标为准。
+        for (const entry of data.entries) {
+            delete entry.targetState;
+        }
+        for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
+            /** 当前敌方目标控制器 */
+            const controller = runtime.controller as UnitController;
+            if (controller.unitData.unitType === 'elites' && controller.unitStats.currentHp > 0
+                && controller.unitData.battleQuestInstanceId !== undefined) {
+                /** 对应的有效支线任务条目 */
+                const entry = data.entries.find(value => value.instanceId === controller.unitData.battleQuestInstanceId);
+                if (entry !== undefined) {
+                    entry.targetState = app.combatData.enemySpawnSystems.getEnemySaveState(controller);
+                }
+            }
+        }
         data.obelisks = [];
         /** 逐座保存未完成方尖碑及其任务实例编号 */
         for (const [instanceId, controller] of this._obelisks) {

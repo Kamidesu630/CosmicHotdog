@@ -55,6 +55,11 @@ export class DropRegistrySystem extends BaseWindow {
         this._treasureBoxSystem = system;
     }
 
+    /** 获取本局已知地块的宝箱存档 */
+    public getTreasureBoxSaveData() {
+        return this._treasureBoxSystem.getSaveData();
+    }
+
     /** 获取需要参与现有视觉裁剪的宝箱 */
     public getTreasureBoxes() {
         return this._treasureBoxSystem.getActiveBoxes();

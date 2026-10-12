@@ -1,4 +1,4 @@
-import { _decorator, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
+﻿import { _decorator, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
@@ -149,6 +149,11 @@ export class BossBrain extends EnemySkillBrainBase {
             this.registerToCurrentBattleFrameScheduler();
         }
         this.registerHeroDeadListener();
+    }
+
+    /** 存档读取当前仇恨状态 */
+    public get hasHatred() {
+        return this._hasHatred;
     }
 
     /** 玩家首次攻击激活仇恨，并从此刻开始推进 Boss 时间线 */

@@ -151,9 +151,9 @@ test('实际方尖碑存档包含已超时目标；恢复位置进度，活动�
     await first.system.triggerByGm(0);
     await first.system.triggerByGm(30);
     /** 面板正式方法的应用依赖 */
-    const app = { combatData: { battleMode: 'normal', battleTimeSystem: { elapsedSeconds: 65 } }, dataConfig: { getTable: () => ({ '1099': { captureDuration: 5 } }) } };
+    const app = { combatData: { battleMode: 'normal', battleTimeSystem: { elapsedSeconds: 65 }, unitRegistrySystem: { getUnitsByType: () => [] } }, dataConfig: { getTable: () => ({ '1099': { captureDuration: 5 } }) } };
     /** 面板正式存档方法 */
-    const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestPanel.ts', ['getSideQuestSaveData', 'restoreSideQuests'], { app, BattleMode: { NORMAL: 'normal' } });
+    const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestPanel.ts', ['getSideQuestSaveData', 'restoreSideQuests'], { app, BattleMode: { NORMAL: 'normal' }, BattleUnitType: { ENEMY: 'enemy' } });
     /** 两座方尖碑各自的当前位置和进度 */
     const obelisks = new Map([1, 2].map(id => [id, { node: { isValid: true, worldPosition: { x: id * 100, y: 20, z: 0 } }, capturePoint: { isFinished: false, captureSeconds: id } }]));
     /** 保存前面板 */

@@ -51,6 +51,12 @@ export interface UnitInitData {
     battleQuestInstanceId?: number;
     /** Boss 是否出生即追击，关闭时等待玩家攻击后激活 */
     hatred?: boolean;
+    /** 存档恢复使用的怪物配置编号 */
+    battleEnemyId?: number;
+    /** 波次生成来源，支线与独立生成目标没有此字段 */
+    battleSpawnWave?: number;
+    /** 来源波次内的怪物配置下标 */
+    battleSpawnEntryIndex?: number;
     /** 其他单位配置字段 */
     [key: string]: unknown;
 }
@@ -220,6 +226,11 @@ export class UnitController extends BaseWindow {
         if (this.unitBrain instanceof BossBrain) {
             this.unitBrain.activateHatredByPlayerAttack(casterNode);
         }
+    }
+
+    /** 保存当前仇恨状态，普通精英不参与独立存档 */
+    public getSaveHatred() {
+        return this.unitBrain instanceof BossBrain ? this.unitBrain.hasHatred : true;
     }
 
     /** 注册单位运行时 */

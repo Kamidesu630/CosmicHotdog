@@ -13,6 +13,36 @@ const { ccclass } = _decorator;
 /** GM 默认 Boss 配置编号 */
 const GM_DEFAULT_BOSS_ID = 301;
 
+/** 独立保存的 Boss 或支线精英状态，不保存普通怪物 */
+export interface BattleEnemySaveState {
+    /** 怪物配置编号 */
+    enemyId: number;
+    /** 世界坐标 */
+    position: { x: number; y: number; z: number };
+    /** 当前生命值 */
+    hp: number;
+    /** 生成时使用的基础倍率 */
+    baseMultiplier: number;
+    /** 当前是否已经激活仇恨 */
+    hatred: boolean;
+    /** 是否跳过主线 Boss 死亡结算 */
+    skipBossDeathSettlement: boolean;
+    /** 波次生成来源，独立生成目标没有此字段 */
+    wave?: number;
+    /** 来源波次内的怪物配置下标 */
+    entryIndex?: number;
+}
+
+/** 已生成的 Boss 及其波次生成进度 */
+export interface BattleBossSaveData {
+    /** 当前仍存活的 Boss */
+    entries: BattleEnemySaveState[];
+    /** 已执行的 Boss 生成数量，避免恢复当前波时重复生成 */
+    spawnCounts: { wave: number; entryIndex: number; count: number }[];
+    /** Boss 已死亡后的结算阶段，旧存档没有此字段 */
+    settlement?: { remainingSeconds: number; ready: boolean };
+}
+
 /** GM 靶场单次生成怪物数量 */
 const GM_TARGET_RANGE_SPAWN_COUNT = 10;
 
@@ -98,6 +128,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 下一个待激活波次下标 */
     private nextWaveIndex: number = 0;
+    /** Boss 波次条目已经生成的数量，跨普通波保存 */
+    private _bossSpawnCountMap = new Map<string, { wave: number; entryIndex: number; count: number }>();
 
     /** 下一个待处理清场触发波次下标 */
     private nextClearPrevWaveIndex: number = -1;
@@ -304,7 +336,7 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 按局内存档指定波次重开战斗 */
-    public async resumeFromSaveWave(wave: number, isBossWave: boolean) {
+    public async resumeFromSaveWave(wave: number, isBossWave: boolean, bosses?: BattleBossSaveData) {
         if (!this.isReady) {
             throw new Error('[EnemySpawnSystems] 刷怪系统尚未就绪，无法恢复局内进度');
         }
@@ -312,6 +344,11 @@ export class EnemySpawnSystems extends BaseWindow {
         const waveRuntime = this.currentStageRuntime.waveMap.get(wave) as SpawnWaveRuntime;
         const waveIndex = this.currentStageRuntime.waveList.indexOf(waveRuntime);
         this.resetWaveState();
+        if (bosses !== undefined) {
+            for (const progress of bosses.spawnCounts) {
+                this._bossSpawnCountMap.set(`${progress.wave}:${progress.entryIndex}`, { ...progress });
+            }
+        }
         this.elapsedBattleTime = waveRuntime.startTime;
         this.nextWaveIndex = waveIndex;
         if (waveRuntime.bossWave) {
@@ -319,6 +356,96 @@ export class EnemySpawnSystems extends BaseWindow {
             this.nextWaveIndex += 1;
         }
         app.combatData.currentBattleWave = waveRuntime.wave;
+        if (bosses !== undefined) {
+            if (bosses.settlement !== undefined) {
+                this._bossDeathSettlementRemainingTime = bosses.settlement.remainingSeconds;
+                this._isBossDeathSettlementReady = bosses.settlement.ready;
+                this._isBossDeathSettlementActive = !bosses.settlement.ready;
+                app.combatData.commonBattleHUD.recordMainQuestBossKilled();
+            }
+            /** 已恢复过待生成 Boss 的来源波次 */
+            const pendingBossWaves = new Set<number>();
+            for (const progress of bosses.spawnCounts) {
+                /** 当前生成进度的来源波次 */
+                const sourceWave = this.currentStageRuntime.waveMap.get(progress.wave) as SpawnWaveRuntime;
+                if (this.currentStageRuntime.waveList.indexOf(sourceWave) < waveIndex
+                    && progress.count < sourceWave.enemySpawnList[progress.entryIndex].count
+                    && !pendingBossWaves.has(progress.wave)) {
+                    /** 只续生成前置波尚未生成的 Boss，不重开前置普通怪 */
+                    const pendingState = this.buildActiveWaveState(sourceWave);
+                    for (const state of pendingState.enemyStateList) {
+                        if (this._unitAllData[String(state.enemySpawnRuntime.enemyId)].unitType !== 'boss') {
+                            state.spawnedCount = state.enemySpawnRuntime.count;
+                        }
+                    }
+                    this.activeWaveStateList.push(pendingState);
+                    pendingBossWaves.add(progress.wave);
+                }
+            }
+            for (const entry of bosses.entries) {
+                /** 恢复后的 Boss 节点 */
+                const bossNode = await this.restoreSavedEnemy(entry);
+                if (entry.wave !== undefined) {
+                    /** Boss 的原始来源波次，表现按当前仇恨恢复 */
+                    const bossWave = this.currentStageRuntime.waveMap.get(entry.wave) as SpawnWaveRuntime;
+                    await this.tryBlockByBossWave({ ...bossWave, hatred: entry.hatred }, bossNode);
+                }
+            }
+        }
+    }
+
+    /** 读取一个目标的独立存档状态 */
+    public getEnemySaveState(controller: UnitController): BattleEnemySaveState {
+        /** 目标当前世界坐标 */
+        const position = controller.node.worldPosition;
+        return {
+            enemyId: controller.unitData.battleEnemyId,
+            position: { x: position.x, y: position.y, z: position.z },
+            hp: controller.unitStats.currentHp,
+            baseMultiplier: controller.baseMultiplier,
+            hatred: controller.getSaveHatred(),
+            skipBossDeathSettlement: controller.unitData.skipBossDeathSettlement === true,
+            wave: controller.unitData.battleSpawnWave,
+            entryIndex: controller.unitData.battleSpawnEntryIndex,
+        };
+    }
+
+    /** 按需扫描场上 Boss，不增加逐帧存档工作 */
+    public getBossSaveData(): BattleBossSaveData {
+        /** 当前存活 Boss 的必要状态 */
+        const entries: BattleEnemySaveState[] = [];
+        for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
+            /** 当前敌方单位控制器 */
+            const controller = runtime.controller as UnitController;
+            if (controller.unitData.unitType === 'boss' && controller.unitStats.currentHp > 0) {
+                entries.push(this.getEnemySaveState(controller));
+            }
+        }
+        return {
+            entries,
+            spawnCounts: Array.from(this._bossSpawnCountMap.values(), progress => ({ ...progress })),
+            settlement: this._isBossDeathSettlementActive || this._isBossDeathSettlementReady
+                ? { remainingSeconds: this._bossDeathSettlementRemainingTime, ready: this._isBossDeathSettlementReady }
+                : undefined,
+        };
+    }
+
+    /** 从存档坐标生成独立目标并恢复生命值 */
+    public async restoreSavedEnemy(entry: BattleEnemySaveState) {
+        await this.ensureEnemyPoolLoaded(entry.enemyId);
+        /** 存档目标世界坐标 */
+        const position = new Vec3(entry.position.x, entry.position.y, entry.position.z);
+        /** 恢复后的目标节点 */
+        const node = await this.spawnEnemyByInitData(entry.enemyId, position, entry.baseMultiplier, {
+            hatred: entry.hatred,
+            skipBossDeathSettlement: entry.skipBossDeathSettlement,
+            battleSpawnWave: entry.wave,
+            battleSpawnEntryIndex: entry.entryIndex,
+        });
+        /** 恢复后的目标控制器 */
+        const controller = app.combatData.unitRegistrySystem.getUnitByNode(node).controller as UnitController;
+        controller.unitStats.currentHp = entry.hp;
+        return node;
     }
 
     /** 校验局内存档波次 */
@@ -360,6 +487,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置关卡波次状态 */
     private resetWaveState() {
+        this._bossSpawnCountMap.clear();
         this.resetBossDeathSettlementState();
         this.elapsedBattleTime = 0;
         this.nextWaveIndex = 0;
@@ -456,10 +584,16 @@ export class EnemySpawnSystems extends BaseWindow {
         const enemyStateList: ActiveSpawnEnemyState[] = [];
         for (let i = 0; i < waveRuntime.enemySpawnList.length; i++) {
             const enemySpawnRuntime = waveRuntime.enemySpawnList[i];
+            /** 已独立恢复的 Boss 生成进度 */
+            const bossProgress = this._bossSpawnCountMap.get(`${waveRuntime.wave}:${i}`);
+            if (bossProgress === undefined && this._unitAllData[String(enemySpawnRuntime.enemyId)].unitType === 'boss') {
+                this._bossSpawnCountMap.set(`${waveRuntime.wave}:${i}`, { wave: waveRuntime.wave, entryIndex: i, count: 0 });
+            }
             enemyStateList.push({
                 enemySpawnRuntime: enemySpawnRuntime,
-                spawnedCount: 0,
-                nextSpawnTime: spawnStartTime,
+                spawnedCount: bossProgress === undefined ? 0 : bossProgress.count,
+                nextSpawnTime: bossProgress === undefined ? spawnStartTime
+                    : this.buildNextSpawnTime(spawnStartTime, enemySpawnRuntime, bossProgress.count),
             });
         }
         return {
@@ -526,12 +660,20 @@ export class EnemySpawnSystems extends BaseWindow {
             if (spawnPosition === null) {
                 return false;
             }
+            /** 当前目标是否需要独立保留波次生成进度 */
+            const isBoss = this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType === 'boss';
             const enemyNode = await this.spawnEnemy(
                 enemyState.enemySpawnRuntime.enemyId,
                 spawnPosition,
                 activeWaveState.waveRuntime.baseMultiplier,
                 activeWaveState.waveRuntime.hatred,
+                isBoss ? { battleSpawnWave: activeWaveState.waveRuntime.wave, battleSpawnEntryIndex: i } : undefined,
             );
+            if (isBoss) {
+                this._bossSpawnCountMap.set(`${activeWaveState.waveRuntime.wave}:${i}`, {
+                    wave: activeWaveState.waveRuntime.wave, entryIndex: i, count: enemyState.spawnedCount + 1,
+                });
+            }
             await this.showClusterWaveArrival(activeWaveState, enemyNode, clusterIndex);
             await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
             enemyState.spawnedCount += 1;
@@ -853,8 +995,9 @@ export class EnemySpawnSystems extends BaseWindow {
         spawnWorldPosition: Vec3,
         baseMultiplier: number,
         hatred: boolean,
+        sourceData?: Partial<UnitInitData>,
     ) {
-        const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier, { hatred });
+        const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier, { hatred, ...sourceData });
         enemyObject.setWorldPosition(spawnWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
         return enemyObject;
@@ -874,7 +1017,7 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 复用 Boss 出生点及对象池生成精英，不进入 Boss 波次和胜利结算 */
-    public async spawnQuestElite(enemyId: number, instanceId: number, isCurrent: () => boolean) {
+    public async spawnQuestElite(enemyId: number, instanceId: number, isCurrent: () => boolean, saved?: BattleEnemySaveState) {
         await this.waitUntilReady();
         if (!isCurrent()) {
             return;
@@ -889,7 +1032,8 @@ export class EnemySpawnSystems extends BaseWindow {
             throw new Error(`[EnemySpawnSystems] 生态怪物组包含非精英单位: enemyId=${enemyId}`);
         }
         /** 按 Boss 相同规则计算的可行走出生点 */
-        const spawnPosition = this.findSpawnWorldPosition(enemyId);
+        const spawnPosition = saved === undefined ? this.findSpawnWorldPosition(enemyId)
+            : new Vec3(saved.position.x, saved.position.y, saved.position.z);
         if (spawnPosition === null) {
             throw new Error(`[EnemySpawnSystems] 精英任务出生点不可用: enemyId=${enemyId}`);
         }
@@ -898,9 +1042,14 @@ export class EnemySpawnSystems extends BaseWindow {
         /** 本次异步生成绑定的单位注册系统，防止切局后误操作新单位 */
         const registry = app.combatData.unitRegistrySystem;
         /** 绑定任务实例标记的精英节点 */
-        const enemyNode = await this.spawnEnemyByInitData(enemyId, spawnPosition, mapRow.globalMultiplier, {
+        const enemyNode = await this.spawnEnemyByInitData(enemyId, spawnPosition, saved === undefined ? mapRow.globalMultiplier : saved.baseMultiplier, {
             battleQuestInstanceId: instanceId, skipBossDeathSettlement: true, hatred: true, canBeExecuted: false,
         });
+        if (saved !== undefined) {
+            /** 恢复后的任务精英控制器 */
+            const controller = registry.getUnitByNode(enemyNode).controller as UnitController;
+            controller.unitStats.currentHp = saved.hp;
+        }
         // 资源加载和对象池取用跨帧，任务可能已超时或界面已销毁。
         if (!isCurrent()) {
             if (registry !== app.combatData.unitRegistrySystem) {
@@ -928,6 +1077,7 @@ export class EnemySpawnSystems extends BaseWindow {
         }
         const spawnEnemyData: UnitInitData = {
             ...unitData,
+            battleEnemyId: enemyId,
             baseMultiplier: baseMultiplier,
             runtimeCampId: 2,
             useHeroFallback: true,
