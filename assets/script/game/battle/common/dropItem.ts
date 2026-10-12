@@ -1,13 +1,16 @@
-import { _decorator, Animation, Node, Sprite, Tween, tween, Vec3 } from 'cc';
+import { _decorator, Animation, Node, Sprite, SpriteFrame, Tween, tween, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { DropHealAnimation } from './dropHealAnimation';
+import { DeopHeal } from './deopHeal';
 const { ccclass } = _decorator;
 
 /** Boss 掉落金色光柱特效对象池键名 */
 const BOSS_DROP_GOLD_LINE_POOL_KEY = 'bossDropGoldLine';
+
+/** 宝箱装备奖励独立对象池键，避免普通掉落满载时回收装备 */
+export const TREASURE_EQUIPMENT_DROP_POOL_KEY = 'treasureEquipmentDrop';
 
 /** 获取物品对应的掉落对象池键名 */
 export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
@@ -19,6 +22,10 @@ export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
 
 /** 掉落物初始化参数 */
 export interface DropItemInitData {
+    /** 装备奖励外观，传入时使用装备拾取流程 */
+    equipmentReward?: { itemId: number; spriteFrame: SpriteFrame };
+    /** 是否显示奖励金色光柱 */
+    showGoldLine?: boolean;
     /** 物品编号 */
     itemId: number;
     /** 物品数量 */
@@ -62,6 +69,12 @@ export class DropItem extends BaseWindow {
     /** 是否由 Boss 死亡生成 */
     private _isBossDrop: boolean = false;
 
+    /** 当前是否需要显示金色光柱 */
+    private _showGoldLine: boolean = false;
+
+    /** 装备奖励编号，0表示普通掉落物品 */
+    private _equipmentItemId: number = 0;
+
     /** 对象池键名 */
     private _poolKey: string = 'dropItem';
 
@@ -72,7 +85,7 @@ export class DropItem extends BaseWindow {
     private _specialDropAnimation: Animation = null;
 
     /** 生命回复掉落物的独立动画控制组件 */
-    private _healDropAnimation: DropHealAnimation = null;
+    private _healDropAnimation: DeopHeal = null;
 
     /** 当前是否为特殊生命回复掉落物 */
     private _isSpecialHealDrop: boolean = false;
@@ -178,6 +191,11 @@ export class DropItem extends BaseWindow {
         return this._isBossDrop;
     }
 
+    /** 获取需要发放到仓库的装备编号 */
+    public get equipmentItemId() {
+        return this._equipmentItemId;
+    }
+
     /** 是否为特殊生命回复掉落物 */
     public get isSpecialHealDrop() {
         return this._isSpecialHealDrop;
@@ -228,13 +246,12 @@ export class DropItem extends BaseWindow {
     private initDropData(initData: DropItemInitData) {
         this._itemId = initData.itemId | 0;
         this._count = initData.count | 0;
-        /** 目标物品运行时数据 */
-        const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
         if (!Number.isFinite(initData.experienceMultiplier) || initData.experienceMultiplier <= 0) {
             throw new Error(`[DropItem] 经验拾取倍率非法: itemId=${this._itemId}, multiplier=${initData.experienceMultiplier}`);
         }
         this._experienceMultiplier = initData.experienceMultiplier;
         this._isBossDrop = initData.isBossDrop;
+        this._showGoldLine = initData.showGoldLine === true || this._isBossDrop;
         if (!Number.isFinite(initData.autoRecycleDelaySec) || initData.autoRecycleDelaySec < 0) {
             throw new Error(`[DropItem] 自动回收时长非法: itemId=${this._itemId}, delay=${initData.autoRecycleDelaySec}`);
         }
@@ -244,21 +261,40 @@ export class DropItem extends BaseWindow {
         } else {
             this._countsTowardGlobalActiveLimit = initData.countsTowardGlobalActiveLimit;
         }
+        this._spawnWorldPosition.set(initData.spawnWorldPosition);
+        this._targetWorldPosition.set(initData.targetWorldPosition);
+
+        this.initDropAppearance(initData);
+
+        this.node.setScale(this._defaultScale);
+        this.node.setRotationFromEuler(0, 0, 0);
+        this.node.setWorldPosition(this._spawnWorldPosition);
+        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
+    }
+
+    /** 装备奖励共用散落表现，普通物品继续使用物品运行时配置 */
+    private initDropAppearance(initData: DropItemInitData) {
+        if (initData.equipmentReward !== undefined) {
+            this._equipmentItemId = initData.equipmentReward.itemId;
+            this._poolKey = TREASURE_EQUIPMENT_DROP_POOL_KEY;
+            this.ensureItemSprite().spriteFrame = initData.equipmentReward.spriteFrame;
+            this.resetChildLocalPosition();
+            return;
+        }
+        /** 目标物品运行时数据 */
+        const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
         if (itemRuntime.dropDuration === -1) {
             this._autoRecycleDelaySec = 0;
             this._countsTowardGlobalActiveLimit = false;
         } else if (itemRuntime.dropDuration > 0) {
             this._autoRecycleDelaySec = itemRuntime.dropDuration;
         }
-        this._spawnWorldPosition.set(initData.spawnWorldPosition);
-        this._targetWorldPosition.set(initData.targetWorldPosition);
-
         this._poolKey = getDropItemPoolKey(itemRuntime);
         this._isSpecialHealDrop = itemRuntime.isSpecialDrop && itemRuntime.itemType === 'heal';
         if (itemRuntime.isSpecialDrop) {
             if (this._isSpecialHealDrop) {
                 if (this._healDropAnimation === null) {
-                    this._healDropAnimation = this.node.addComponent(DropHealAnimation);
+                    this._healDropAnimation = this.node.addComponent(DeopHeal);
                 }
                 this._healDropAnimation.initUI();
             } else {
@@ -269,10 +305,6 @@ export class DropItem extends BaseWindow {
             this.resetChildLocalPosition();
         }
 
-        this.node.setScale(this._defaultScale);
-        this.node.setRotationFromEuler(0, 0, 0);
-        this.node.setWorldPosition(this._spawnWorldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
     /** 播放出生散落动画 */
@@ -340,8 +372,8 @@ export class DropItem extends BaseWindow {
 
     /** 按掉落来源刷新 Boss 金色光柱特效 */
     private refreshBossDropGoldLine() {
-        this.views['goldLine'].active = this._isBossDrop;
-        if (!this._isBossDrop) {
+        this.views['goldLine'].active = this._showGoldLine;
+        if (!this._showGoldLine) {
             return;
         }
         this.spawnBossDropGoldLine();
@@ -370,7 +402,7 @@ export class DropItem extends BaseWindow {
     /** 回收 Boss 掉落金色光柱特效 */
     private recycleBossDropGoldLine() {
         this._bossDropGoldLineLoadVersion += 1;
-        if (!this._isBossDrop && this._bossDropGoldLineNode === null) {
+        if (!this._showGoldLine && this._bossDropGoldLineNode === null) {
             return;
         }
         this.views['goldLine'].active = false;
@@ -388,6 +420,8 @@ export class DropItem extends BaseWindow {
         this._dropId = 0;
         this._itemId = 0;
         this._isBossDrop = false;
+        this._showGoldLine = false;
+        this._equipmentItemId = 0;
         this._count = 0;
         this._experienceMultiplier = 1;
         this._autoRecycleDelaySec = 10;

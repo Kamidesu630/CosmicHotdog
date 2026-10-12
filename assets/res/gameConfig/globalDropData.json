@@ -6,9 +6,14 @@
       2
     ],
     "rewardWeights": [
-      60,
+      10,
+      10,
+      80
+    ],
+    "rewardNum": [
       30,
-      10
+      1,
+      1
     ],
     "equipmentQualityWeights": [
       65,
@@ -17,7 +22,7 @@
       4,
       1
     ],
-    "description": "初期示例：金币70%、道具20%、装备10%"
+    "description": "初期：金币60%、词条30%、装备10%"
   },
   "2": {
     "rewardIds": [
@@ -30,6 +35,11 @@
       30,
       10
     ],
+    "rewardNum": [
+      30,
+      1,
+      1
+    ],
     "equipmentQualityWeights": [
       65,
       25,
@@ -37,7 +47,7 @@
       4,
       1
     ],
-    "description": "中期示例：金币60%、道具25%、装备15%"
+    "description": "中期：金币60%、词条30%、装备10%"
   },
   "3": {
     "rewardIds": [
@@ -50,6 +60,11 @@
       30,
       10
     ],
+    "rewardNum": [
+      30,
+      1,
+      1
+    ],
     "equipmentQualityWeights": [
       65,
       25,
@@ -57,6 +72,6 @@
       4,
       1
     ],
-    "description": "后期示例：金币50%、道具25%、装备25%"
+    "description": "后期：金币60%、词条30%、装备10%"
   }
 }

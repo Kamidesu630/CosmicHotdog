@@ -13,8 +13,8 @@ const HEAL_SPIN_ANIMATION_NAME = 'healSpinAnim';
 const HEAL_PICKUP_ANIMATION_NAME = 'healPickupAnim';
 
 /** 仅控制生命回复掉落物动画，不参与拾取和回血结算 */
-@ccclass('DropHealAnimation')
-export class DropHealAnimation extends BaseWindow {
+@ccclass('DeopHeal')
+export class DeopHeal extends BaseWindow {
     /** 当前节点的动画组件 */
     private _animation: Animation = null;
 

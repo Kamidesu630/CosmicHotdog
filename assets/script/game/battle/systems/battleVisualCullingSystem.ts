@@ -173,6 +173,9 @@ export class BattleVisualCullingSystem extends BaseWindow {
             const dropItem = dropRuntime.dropItem;
             dropItem.setVisualCulled(this.isOutsideCamera(dropRuntime.worldPosition, halfCameraWidth, halfCameraHeight));
         }
+        for (const runtime of app.combatData.dropRegistrySystem.getTreasureBoxes()) {
+            runtime.box.setVisualCulled(this.isOutsideCamera(runtime.worldPosition, halfCameraWidth, halfCameraHeight));
+        }
     }
 
     /** 按单位控制器刷新单位表现状态 */

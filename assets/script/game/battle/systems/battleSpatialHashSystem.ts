@@ -15,6 +15,8 @@ export enum BattleSpatialHashChannel {
     ENEMY_OPPONENT_TARGET = 'enemyOpponentTarget',
     /** 已落地掉落物坐标 */
     DROP = 'drop',
+    /** 已生成的近身交互宝箱 */
+    TREASURE_BOX = 'treasureBox',
 }
 
 /** 空间哈希条目 */

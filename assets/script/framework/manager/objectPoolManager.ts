@@ -415,8 +415,8 @@ export class ObjectPoolManager extends Component {
     }
 
     /** 立即从对象池取出节点，用于同步地图生成 */
-    public spawnImmediately(key: PoolItemKey, parent: Node) {
-        return this._spawnAndInitImmediately(key, undefined, parent);
+    public spawnImmediately(key: PoolItemKey, parent: Node, data?: any) {
+        return this._spawnAndInitImmediately(key, data, parent);
     }
 
     /**

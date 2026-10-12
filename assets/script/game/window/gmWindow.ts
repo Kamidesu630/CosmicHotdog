@@ -81,6 +81,7 @@ export class GmWindow extends BaseWindow {
         this.views['layout_5'] = null;
         this.views['layout_6'] = null;
         this.views['btn_triggerSideQuest'] = null;
+        this.views['btn_spawnTreasureBoxes'] = null;
         this.views['btn_3'] = null;
         this.views['btn_gameOver'] = null;
         this.views['btn_itemConsole'] = null;
@@ -139,6 +140,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_6'].getChildByName('btn_2'), this.onClickEnableNoAdMode);
         this.bindClickEvent(this.views['btn_3'], this.onClickAddAllEquipment);
         this.bindClickEvent(this.views['btn_triggerSideQuest'], this.onClickTriggerSideQuest);
+        this.bindClickEvent(this.views['btn_spawnTreasureBoxes'], this.onClickSpawnTreasureBoxes);
         this.bindClickEvent(this.views['consoleData_1'].getChildByName('touch'), this.hideWeaponEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_2'].getChildByName('touch'), this.hideStatsEntryConsole, false);
         this.bindClickEvent(this.views['consoleData_3'].getChildByName('touch'), this.hideItemConsole, false);
@@ -162,6 +164,13 @@ export class GmWindow extends BaseWindow {
         this.views['layout_5'].parent.active = true;
         this.views['layout_6'].parent.active = true;
         this.views['btn_triggerSideQuest'].active = isBattleFlowActive;
+        this.views['btn_spawnTreasureBoxes'].active = isBattleFlowActive;
+    }
+
+    /** 点击刷新当前地块宝箱，并让本局后续新地块必定生成 */
+    private onClickSpawnTreasureBoxes() {
+        app.combatData.dropRegistrySystem.spawnTreasureBoxesByGm();
+        this.closeGmWindow();
     }
 
     /** 关闭 GM 窗口 */

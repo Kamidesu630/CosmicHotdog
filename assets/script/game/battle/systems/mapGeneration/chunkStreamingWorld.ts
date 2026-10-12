@@ -40,6 +40,10 @@ export interface ChunkStreamingWorldConfig {
     showDebug: boolean;
     spawnPooledNode(poolKey: string, parent: Node): Node;
     recyclePooledNode(poolKey: string, node: Node): void;
+    /** 单个地块地形全部生成完成 */
+    onChunkGenerated(coordinate: ChunkCoordinate, instanceId: number): void;
+    /** 单个地块实际开始回收 */
+    onChunkUnloading(instanceId: number): void;
 }
 
 /** 程序化地形表现裁剪注册器 */
@@ -168,6 +172,20 @@ export class ChunkStreamingWorld {
         return this._loadedChunkMap.size;
     }
 
+    /** GM刷新前立即完成已加载地块，确保宝箱采样时障碍已经登记 */
+    public completePendingGenerationByGm() {
+        while (this._generationQueue.length > 0) {
+            this.processGenerationItem();
+        }
+    }
+
+    /** 遍历当前已加载地块，不包含正在卸载的旧地块 */
+    public forEachLoadedChunk(callback: (coordinate: ChunkCoordinate, instanceId: number) => void) {
+        for (const instance of this._loadedChunkMap.values()) {
+            callback(instance.coordinate, instance.instanceId);
+        }
+    }
+
     /** 获取当前加载地块键名列表 */
     public getLoadedChunkKeyList() {
         return Array.from(this._loadedChunkMap.keys());
@@ -233,6 +251,7 @@ export class ChunkStreamingWorld {
         while (!instance.generator.processGenerationItem()) {
         }
         instance.generationComplete = true;
+        this._config.onChunkGenerated(instance.coordinate, instance.instanceId);
     }
 
     /** 使用集合差集刷新目标九宫格 */
@@ -389,6 +408,7 @@ export class ChunkStreamingWorld {
         const isComplete = instance.generator.processGenerationItem();
         if (isComplete) {
             instance.generationComplete = true;
+            this._config.onChunkGenerated(instance.coordinate, instance.instanceId);
         } else {
             this._generationQueue.push(instance);
         }
@@ -408,6 +428,9 @@ export class ChunkStreamingWorld {
         }
         /** 当前回收地块 */
         const instance = this._unloadQueue[unloadIndex];
+        if (!instance.unloadStarted) {
+            this._config.onChunkUnloading(instance.instanceId);
+        }
         instance.unloadStarted = true;
         const isComplete = instance.generator.processClearItem();
         if (!isComplete) {

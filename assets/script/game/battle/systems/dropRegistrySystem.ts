@@ -4,14 +4,13 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { DropItem } from '../common/dropItem';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
+import { CLOSE_PICKUP_RADIUS } from '../common/dropPickupRules';
+import type { TreasureBoxSystem } from './treasureBoxSystem';
 
 const { ccclass } = _decorator;
 
 /** 场上可拾取掉落物全局上限 */
 const MAX_ACTIVE_DROP_COUNT = 100;
-
-/** 近身拾取半径 */
-const CLOSE_PICKUP_RADIUS = 50;
 
 /**
  * 掉落运行时缓存
@@ -48,6 +47,23 @@ export interface DropRuntime {
 
 @ccclass('DropRegistrySystem')
 export class DropRegistrySystem extends BaseWindow {
+    /** 当前战斗的宝箱系统，使用同一次玩家坐标采样检测近身交互 */
+    private _treasureBoxSystem: TreasureBoxSystem = null;
+
+    /** 在地图生成前绑定地块宝箱系统 */
+    public bindTreasureBoxSystem(system: TreasureBoxSystem) {
+        this._treasureBoxSystem = system;
+    }
+
+    /** 获取需要参与现有视觉裁剪的宝箱 */
+    public getTreasureBoxes() {
+        return this._treasureBoxSystem.getActiveBoxes();
+    }
+
+    /** GM立即刷新宝箱，并覆盖本局后续新地块的生成概率 */
+    public spawnTreasureBoxesByGm() {
+        this._treasureBoxSystem.spawnByGm();
+    }
     /** 本局通用空间哈希，销毁阶段不能再依赖已重置的 CombatData */
     private _battleSpatialHashSystem: BattleSpatialHashSystem = null;
 
@@ -311,6 +327,9 @@ export class DropRegistrySystem extends BaseWindow {
             }
             this.pickupDrop(runtime, targetHeroNode);
         }
+        if (app.commonModel.gameStatus) {
+            this._treasureBoxSystem.tryPickupNearby(this._heroWorldPosition);
+        }
     }
 
     /** 触发场上全部掉落物拾取，并在全部效果完成后回调 */
@@ -358,6 +377,15 @@ export class DropRegistrySystem extends BaseWindow {
         runtime.isPicking = true;
         this._activePickupCount += 1;
         this.unregisterDrop(runtime.dropId);
+        if (runtime.dropItem.equipmentItemId > 0) {
+            runtime.dropItem.playPickupAnimation(heroNode, () => {
+                app.userModel.equipment.addItem(runtime.dropItem.equipmentItemId, runtime.count);
+            }, () => {
+                runtime.dropItem.recycleSelf();
+                this.finishDropPickup(runtime);
+            });
+            return;
+        }
         /** 当前拾取物品配置 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(runtime.itemId);
         app.notification.emit(AppEventType.HERO_PICKUP_ITEM_EVENT, runtime.itemId, runtime.count);

@@ -38,6 +38,7 @@ import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
 import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
 import { PoolCapacityPolicy } from '../../../framework/manager/poolItemConfig';
+import { TreasureBoxSystem } from './treasureBoxSystem';
 
 const { ccclass } = _decorator;
 
@@ -51,6 +52,8 @@ export class MapInitSystems extends BaseWindow {
     private _initMapTask: Promise<void> = null;
     /** 动态九宫格世界 */
     private _streamingWorld: ChunkStreamingWorld = null;
+    /** 当前战斗的地块宝箱与奖励系统 */
+    private _treasureBoxSystem: TreasureBoxSystem = null;
     /** 玩家驱动的地块流送组件 */
     private _chunkStreamingSystem: ChunkStreamingSystem = null;
     /** 战斗系统是否已经显式关闭 */
@@ -98,10 +101,11 @@ export class MapInitSystems extends BaseWindow {
         if (this._chunkStreamingSystem !== null) {
             this._chunkStreamingSystem.shutdown();
             this._chunkStreamingSystem = null;
-            return;
-        }
-        if (this._streamingWorld !== null) {
+        } else if (this._streamingWorld !== null) {
             this._streamingWorld.clear();
+        }
+        if (this._treasureBoxSystem !== null) {
+            this._treasureBoxSystem.shutdown();
         }
     }
 
@@ -142,6 +146,10 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems(CHUNK_SIZE, CHUNK_SIZE);
         this.initPlayerCollisionSystem();
+        await app.itemRuntimeData.ensureInitialized();
+        this._treasureBoxSystem = new TreasureBoxSystem(this._mapData);
+        app.combatData.dropRegistrySystem.bindTreasureBoxSystem(this._treasureBoxSystem);
+        await this._treasureBoxSystem.prepare();
         await this.initProceduralWorld(mapPrefab, mapBundleName);
         await this.initHero();
         this.initLocalFlowFieldManager();
@@ -846,6 +854,8 @@ export class MapInitSystems extends BaseWindow {
             showDebug: this._showWorldGenerationDebug,
             spawnPooledNode: (poolKey: string, parent: Node) => app.objectPoolManager.spawnImmediately(poolKey, parent),
             recyclePooledNode: (poolKey: string, node: Node) => app.objectPoolManager.recycle(poolKey, node),
+            onChunkGenerated: (coordinate, instanceId) => this._treasureBoxSystem.onChunkGenerated(coordinate, instanceId),
+            onChunkUnloading: instanceId => this._treasureBoxSystem.onChunkUnloading(instanceId),
             obstacleRegistry: {
                 register: (sourceId: string, worldPoints: Vec2[]) => {
                     app.combatData.playerCollisionSystem.registerObstacle(sourceId, worldPoints);
@@ -855,6 +865,7 @@ export class MapInitSystems extends BaseWindow {
                 },
             },
         });
+        this._treasureBoxSystem.bindStreamingWorld(this._streamingWorld);
         this._streamingWorld.initialize(this._worldSeed, 0, 0);
         this._streamingWorld.completeCurrentChunkGenerationDuringLoading();
         return [];
