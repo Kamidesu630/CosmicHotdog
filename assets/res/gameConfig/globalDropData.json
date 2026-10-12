@@ -6,9 +6,9 @@
       2
     ],
     "rewardWeights": [
-      10,
-      10,
-      80
+      70,
+      20,
+      10
     ],
     "rewardNum": [
       30,

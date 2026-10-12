@@ -57,6 +57,7 @@ export class ItemIcon extends BaseWindow {
         this.views['iconImage'] = null;
         this.views['level'] = null;
         this.views['levelText'] = null;
+        this.views['count'] = null;
         this.views['countText'] = null;
         this.views['lock'] = null;
         this.views['scele'] = null;
@@ -99,7 +100,8 @@ export class ItemIcon extends BaseWindow {
             this.views['grade'].active = row.grade !== undefined;
             this.views['icon'].active = true;
             this.views['level'].active = data.enhanceLevel !== undefined;
-            this.views['countText'].active = data.count !== undefined;
+            this.views['count'].active = data.count !== undefined;
+            this.views['countText'].active = true;
             this._levelLabel.string = data.enhanceLevel === undefined ? '' : `Lv.${data.enhanceLevel}`;
             this._countLabel.string = data.count === undefined ? '' : `${data.count}`;
             if (this._itemId !== data.itemId || this._grade !== (row.grade === undefined ? 0 : row.grade) || (!this._loading && this._iconSprite.spriteFrame === null)) {
@@ -129,7 +131,7 @@ export class ItemIcon extends BaseWindow {
         this.views['grade'].active = false;
         this.views['icon'].active = false;
         this.views['level'].active = false;
-        this.views['countText'].active = false;
+        this.views['count'].active = false;
         this._gradeSprite.spriteFrame = null;
         this._iconSprite.spriteFrame = null;
         this._levelLabel.string = '';
