@@ -36,6 +36,7 @@ export class TipsPopUpWindow extends BaseWindow {
         super();
         this.views['content'] = null;
         this.views['close'] = null;
+        this.views['touch'] = null;
         this.views['btn_1'] = null;
         this.views['btn_2'] = null;
         this.views['btn_3'] = null;
@@ -52,6 +53,7 @@ export class TipsPopUpWindow extends BaseWindow {
         this._data = data;
         this.initWindow(data);
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true);
+        this.bindClickEvent(this.views['touch'], this.onClickClose, true);
         this.bindClickEvent(this.views['btn_1'], this.onClickCancel, true);
         this.bindClickEvent(this.views['btn_2'], this.onClickConfirm, true);
         this.bindClickEvent(this.views['btn_3'], this.onClickConfirm, true);

@@ -74,6 +74,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         this.views['btn_1'] = null;
         this.views['btn_2'] = null;
         this.views['close'] = null;
+        this.views['touch'] = null;
         this.views['tips_1'] = null;
         this.views['tips_2'] = null;
         this.views['time_1'] = null;
@@ -94,6 +95,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_2'], this.tripleReward,true);
         this.bindClickEvent(this.views['btn_1'], this.shareReward,true);
         this.bindClickEvent(this.views['btn'], this.closeWindow,true);
+        this.bindClickEvent(this.views['touch'], this.closeWindow,true);
         this.refreshRewardNumber();
         this.refreshRewardCountText();
         app.timeMgr.registerSecondTick(this._dailyRewardTickCallback);

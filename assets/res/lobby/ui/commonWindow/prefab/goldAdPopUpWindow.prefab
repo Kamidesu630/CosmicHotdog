@@ -200,6 +200,9 @@
       },
       {
         "__id__": 9
+      },
+      {
+        "__id__": 127
       }
     ],
     "_prefab": {
@@ -3171,5 +3174,23 @@
     "fileId": "b7lsIGTahAfpRpTaYgCc0O",
     "instance": null,
     "targetOverrides": null
+  },
+  {
+    "__type__": "cc.BlockInputEvents",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 6
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 128
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "2bbcc433-a9ff-4049-9f2d-d9f53e64886c"
   }
 ]

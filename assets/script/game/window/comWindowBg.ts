@@ -20,6 +20,7 @@ export class ComWindowBg extends BaseWindow {
         super();
         this.views['titleTxt'] = null;
         this.views['close'] = null;
+        this.views['touch'] = null;
     }
 
     public initUI(data: ComWindowBgInitData) {
@@ -27,10 +28,11 @@ export class ComWindowBg extends BaseWindow {
         this.addListener(data);
     }
 
-    public addListener(data: ComWindowBgInitData) {
+    private addListener(data: ComWindowBgInitData) {
         this.views['titleTxt'].getComponent(Label).string = data.title;
         this._closeCallback = data.closeCallback;
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true, 'close');
+        this.bindClickEvent(this.views['touch'], this.onClickClose, true, 'close');
     }
 
     /** 点击关闭窗口 */
