@@ -134,3 +134,127 @@ test('旧续关存档中的经验和回血条目不进入背包及后续存档',
     assert.deepEqual(combat.getBattleBackpackItems().map(item => item.itemId), [505, 507]);
     assert.deepEqual(combat.getBattleBackpackSaveData().map(item => item.itemId), [505, 507]);
 });
+
+/** 装备详情测试节点，固定子节点必须明确构造。 */
+function detailNode(name, children = []) {
+    /** 节点组件展示状态。 */
+    const component = { string: '', interactable: true, spriteFrame: null, updateLayout() {} };
+    return { name, active: true, children, component,
+        getChildByName(childName) { return this.children.find(child => child.name === childName); },
+        getComponent() { return component; },
+        addChild(child) { this.children.push(child); },
+    };
+}
+
+/** 构造详情窗口固定节点和引擎替身，执行正式初始化与刷新代码。 */
+function createDetailContext() {
+    /** 隔离的战斗与仓库环境。 */
+    const context = createContext();
+    /** 应用与正式装备服务。 */
+    const { app, equipment } = context;
+    /** 装备品质成长配置。 */
+    const growth = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig/equipmentGrowthData.json'), 'utf8'));
+    app.equipmentGrowthData = { getGrowth: grade => growth[grade] };
+    app.loadResMgr = { loadAsset: async assetPath => assetPath };
+    /** 详情注册的刷新事件数量。 */
+    let listeners = 0;
+    app.notification.on = () => listeners++;
+    /** 窗口基类替身，不执行引擎动画。 */
+    class CommonPopupWindow {
+        constructor() { this.views = {}; this.node = {}; this.bindings = []; }
+        spawnWindowBg() { return Promise.resolve(); }
+        bindClickEvent(node, callback) { this.bindings.push({ node, callback }); }
+    }
+    /** 正式装备详情类。 */
+    const { EquipPopWindow } = loadSource('assets/script/game/window/equipPopWindow.ts', {
+        cc: { _decorator: { ccclass: () => target => target }, isValid: () => true,
+            instantiate: () => detailNode('stats_1', ['txt', 'icon', 'num'].map(name => detailNode(name))) },
+        '../../app': { default: app }, '../../appEventType': { AppEventType: {} },
+        './commonPopupWindow': { CommonPopupWindow }, '../common/itemIcon': { ItemIcon: class {} },
+    });
+    /** 装备详情实例。 */
+    const window = new EquipPopWindow();
+    window.views.main_1 = detailNode('main_1', [
+        detailNode('stats', [detailNode('desc')]), detailNode('level', [detailNode('txt')]),
+        detailNode('name', [detailNode('txt', [detailNode('bg', [detailNode('type')])]), detailNode('txt_1')]),
+    ]);
+    window.views.main_2 = detailNode('main_2', [detailNode('layout', [detailNode('stats_1', [detailNode('stats_1')])])]);
+    window.views.main_3 = detailNode('main_3', [
+        detailNode('equip', [detailNode('btn_1'), detailNode('btn_2')]),
+        detailNode('intensify', [detailNode('btn_1')]), detailNode('decompose', [detailNode('btn_1')]), detailNode('gold'),
+    ]);
+    /** 不加载实际图片的物品图标。 */
+    const icon = { initUI() {}, setData() {} };
+    window.views.item = { getComponent: () => icon };
+    for (const name of ['equipmentPowerPanel', 'equipmentPowerValue', 'equipmentPowerPreview']) window.views[name] = detailNode(name);
+    return { ...context, window, listeners: () => listeners, equipment };
+}
+
+test('临时装备详情隐藏操作和预览，只读展示属性与战力且不查询仓库实例', async () => {
+    /** 当前详情测试环境。 */
+    const { window, equipment, listeners, saves } = createDetailContext();
+    for (const name of ['getInstance', 'getEnhancePreview', 'getEnhanceCost', 'getSlotInstances']) {
+        equipment[name] = () => { throw new Error(`只读详情不应调用 ${name}`); };
+    }
+    await window.addListener({ item: { itemId: 507, enhanceLevel: 1 } });
+    assert.equal(window.views.main_3.active, false);
+    assert.equal(window.views.equipmentPowerPreview.active, false);
+    assert.match(window.views.equipmentPowerValue.component.string, /当前战力/);
+    assert.equal(window.views.main_1.getChildByName('name').getChildByName('txt').component.string, '布巾');
+    assert.equal(window._attributeRows.length, 1);
+    assert.equal(window.bindings.length, 0);
+    assert.equal(listeners(), 0);
+    window.onEnhance();
+    assert.equal(saves(), 0);
+});
+
+test('局外装备详情保留操作、强化预览与角色刷新事件', async () => {
+    /** 当前详情测试环境。 */
+    const { window, equipment, listeners } = createDetailContext();
+    /** 正式入库的装备。 */
+    const item = equipment.addItem(507)[0];
+    await window.addListener({ heroId: 1, uid: item.uid });
+    assert.equal(window.views.main_3.active, true);
+    assert.equal(window.views.equipmentPowerPreview.active, true);
+    assert.match(window.views.equipmentPowerPreview.component.string, /下一级战力/);
+    assert.equal(window.bindings.length, 3);
+    assert.equal(listeners(), 1);
+    assert.deepEqual(equipment.getItemAttributes(item), equipment.getAttributes(item.uid));
+});
+
+test('复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建', async () => {
+    /** 当前隔离应用环境。 */
+    const { app } = createContext();
+    /** 本次打开详情的数据记录。 */
+    const opened = [];
+    /** 控制资源加载完成时机。 */
+    let finishOpen;
+    app.audioMgr = { playClickClip() {} };
+    app.uiMgr = { showWindow(eventName, data) {
+        opened.push(data);
+        return new Promise(resolve => { finishOpen = resolve; });
+    } };
+    /** 最小窗口基类。 */
+    class CommonPopupWindow { constructor() { this.views = {}; } }
+    /** 正式临时背包类。 */
+    const { BackpackPopWindow } = loadSource('assets/script/game/window/backpackPopWindow.ts', {
+        cc: { _decorator: { ccclass: () => target => target } },
+        '../../app': { default: app }, '../../appEventType': { AppEventType: {} },
+        './commonPopupWindow': { CommonPopupWindow }, '../common/itemIcon': {},
+        '../battle/systems/battlePauseSystem': {},
+    });
+    /** 当前背包实例和复用图标节点。 */
+    const window = new BackpackPopWindow();
+    const iconNode = {};
+    window._itemDataMap.set(iconNode, { itemId: 501, count: 8 });
+    window.onItemClick(iconNode);
+    assert.equal(opened.length, 0);
+    window._itemDataMap.set(iconNode, { itemId: 507, count: 1, enhanceLevel: 1 });
+    window._itemDataMap.set(iconNode, { itemId: 508, count: 1, enhanceLevel: 1 });
+    window.onItemClick(iconNode);
+    window.onItemClick(iconNode);
+    assert.deepEqual(opened, [{ item: { itemId: 508, enhanceLevel: 1 } }]);
+    finishOpen();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(window._openingDetails, false);
+});

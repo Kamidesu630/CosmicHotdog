@@ -342,6 +342,11 @@ export class EquipmentData {
         return this.calculateInstancePower(item, item.enhanceLevel);
     }
 
+    /** 查询未入库装备的最终属性，复用正式成长公式 */
+    public getItemAttributes(item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>) {
+        return this.getInstanceAttributes(item, item.enhanceLevel);
+    }
+
     /** 下一等级候选结果，满级无预览，全程不写存档和正式属性 */
     public getEnhancePreview(uid: number) {
         /** 当前实例 */

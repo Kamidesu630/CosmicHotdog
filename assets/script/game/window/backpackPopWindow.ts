@@ -1,5 +1,6 @@
 ﻿import { _decorator, instantiate, isValid, Layout, Node, ScrollView, UITransform } from 'cc';
 import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
 import { ItemIcon } from '../common/itemIcon';
 import { BattleBackpackItem } from '../../model/combatData';
@@ -19,6 +20,10 @@ export interface BackpackWindowData {
 export class BackpackPopWindow extends CommonPopupWindow {
     /** 当前窗口所属战斗的暂停管理器 */
     private _pauseSystem: BattlePauseSystem;
+    /** 复用图标当前绑定的背包条目 */
+    private _itemDataMap = new Map<Node, BattleBackpackItem>();
+    /** 是否正在加载装备详情，避免快速点击重复打开 */
+    private _openingDetails = false;
 
     constructor() {
         super();
@@ -80,7 +85,10 @@ export class BackpackPopWindow extends CommonPopupWindow {
             itemLocalX: 0,
             bufferCount: 2,
             initItemNode: row => {
-                for (const iconNode of row.children) iconNode.getComponent(ItemIcon).initUI();
+                for (const iconNode of row.children) {
+                    iconNode.getComponent(ItemIcon).initUI();
+                    this.bindClickEvent(iconNode, () => this.onItemClick(iconNode), false);
+                }
             },
             renderItem: (row, items) => {
                 for (let column = 0; column < columnCount; column++) {
@@ -88,6 +96,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
                     const iconNode = row.children[column];
                     /** 当前列条目，最后一行可以不足整行 */
                     const item = items[column];
+                    this._itemDataMap.set(iconNode, item);
                     iconNode.active = item !== undefined;
                     if (item !== undefined) {
                         iconNode.getComponent(ItemIcon).setData(item.enhanceLevel === undefined
@@ -106,8 +115,26 @@ export class BackpackPopWindow extends CommonPopupWindow {
         scrollView.scrollToTop(0);
     }
 
+    /** 点击当前绑定的装备打开只读详情，消耗品不打开装备窗口 */
+    private onItemClick(iconNode: Node) {
+        /** 图标复用后的当前条目 */
+        const item = this._itemDataMap.get(iconNode);
+        if (item.enhanceLevel !== undefined && !this._openingDetails) {
+            this._openingDetails = true;
+            app.audioMgr.playClickClip();
+            app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, {
+                item: { itemId: item.itemId, enhanceLevel: item.enhanceLevel },
+            }).catch(error => {
+                console.error('[BackpackPopWindow] 装备详情打开失败', error);
+            }).finally(() => {
+                this._openingDetails = false;
+            });
+        }
+    }
+
     /** 关闭动画结束后释放本窗口暂停来源 */
     protected onDestroy() {
+        this._itemDataMap.clear();
         this._pauseSystem.resume(BattlePauseReason.BACKPACK);
         super.onDestroy();
     }

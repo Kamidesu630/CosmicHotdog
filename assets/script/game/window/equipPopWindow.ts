@@ -3,16 +3,26 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
 import { ItemIcon } from '../common/itemIcon';
+import type { EquipmentInstance } from '../../model/equipmentData';
 
 const { ccclass } = _decorator;
 
 /** 装备详情使用稳定实例编号定位，不依赖仓库排序 */
-export interface EquipPopWindowData {
+interface OwnedEquipPopWindowData {
     /** 当前浏览角色 */
     heroId: number;
     /** 目标装备实例编号 */
     uid: number;
 }
+
+/** 局内装备只读详情参数，不依赖局外实例编号 */
+interface BattleEquipPopWindowData {
+    /** 暂存装备的编号和初始强化等级 */
+    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>;
+}
+
+/** 局外操作详情或局内只读详情 */
+export type EquipPopWindowData = OwnedEquipPopWindowData | BattleEquipPopWindowData;
 
 /** 普通属性展示映射，顺序对应图标编号 */
 const ATTRIBUTE_VIEWS = {
@@ -70,7 +80,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.spawnWindowBg('装备详情', 'prefab/windowBg');
         this._data = data;
         /** 当前装备实例 */
-        const item = app.userModel.equipment.getInstance(data.uid);
+        const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
         /** 当前实例及静态配置 */
         const row = app.userModel.equipment.getRow(item.itemId);
         this._itemIcon = this.views['item'].getComponent(ItemIcon);
@@ -79,6 +89,24 @@ export class EquipPopWindow extends CommonPopupWindow {
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
         this.views['equipmentPowerPanel'].active = true;
+        this.views['main_3'].active = 'uid' in data;
+        this.views['equipmentPowerPreview'].active = 'uid' in data;
+        if ('uid' in data) this.bindEquipmentActions(data);
+        /** 详情名称背景与属性图标，物品图片由通用组件加载 */
+        const frames = await Promise.all([
+            app.loadResMgr.loadAsset<SpriteFrame>(`img/img_equipWindow_grade_${row.grade}/spriteFrame`, SpriteFrame, 'equipWindow'),
+            ...Array.from({ length: 6 }, (_, index) => app.loadResMgr.loadAsset<SpriteFrame>(`img/icon_equipWindow_${index + 1}/spriteFrame`, SpriteFrame, 'equipWindow')),
+        ]);
+        if (!isValid(this.node, true)) return;
+        this._nameFrame = frames[0];
+        this._attributeFrames = frames.slice(1);
+        this._ready = true;
+        if ('uid' in data) app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+        this.refresh();
+    }
+
+    /** 仅局外装备绑定穿戴、卸下和强化操作 */
+    private bindEquipmentActions(data: OwnedEquipPopWindowData) {
         /** 装备与卸下按钮容器 */
         const equip = this.views['main_3'].getChildByName('equip');
         equip.getChildByName('btn_1').getComponent(Button).interactable = false;
@@ -98,35 +126,28 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         });
         this.bindClickEvent(this.views['main_3'].getChildByName('intensify').getChildByName('btn_1'), this.onEnhance);
-        /** 详情名称背景与属性图标，物品图片由通用组件加载 */
-        const frames = await Promise.all([
-            app.loadResMgr.loadAsset<SpriteFrame>(`img/img_equipWindow_grade_${row.grade}/spriteFrame`, SpriteFrame, 'equipWindow'),
-            ...Array.from({ length: 6 }, (_, index) => app.loadResMgr.loadAsset<SpriteFrame>(`img/icon_equipWindow_${index + 1}/spriteFrame`, SpriteFrame, 'equipWindow')),
-        ]);
-        if (!isValid(this.node, true)) return;
-        this._nameFrame = frames[0];
-        this._attributeFrames = frames.slice(1);
-        this._ready = true;
-        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
-        this.refresh();
     }
 
     /** 事件驱动刷新强化等级、费用和属性，属性行只扩容复用 */
     private refresh() {
+        /** 当前详情入口参数 */
+        const data = this._data;
         /** 当前装备实例 */
-        const item = app.userModel.equipment.getInstance(this._data.uid);
+        const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
         /** 当前装备静态配置 */
         const row = app.userModel.equipment.getRow(item.itemId);
         /** 当前品质成长配置 */
         const growth = app.equipmentGrowthData.getGrowth(row.grade);
         /** 当前装备和下一等级候选评分，不写入正式实例 */
-        const power = app.userModel.equipment.getPower(item.uid);
-        /** 满级时不提供强化候选值 */
-        const preview = app.userModel.equipment.getEnhancePreview(item.uid);
+        const power = app.userModel.equipment.getItemPower(item);
         this.views['equipmentPowerValue'].getComponent(Label).string = `当前战力：${power.totalPower}`;
-        this.views['equipmentPowerPreview'].getComponent(Label).string = preview === null
-            ? '已满级'
-            : `下一级战力：${preview.power.totalPower}（变化 ${preview.power.totalPower - power.totalPower}）`;
+        if ('uid' in data) {
+            /** 满级时不提供强化候选值，局内只读模式不计算预览 */
+            const preview = app.userModel.equipment.getEnhancePreview(data.uid);
+            this.views['equipmentPowerPreview'].getComponent(Label).string = preview === null
+                ? '已满级'
+                : `下一级战力：${preview.power.totalPower}（变化 ${preview.power.totalPower - power.totalPower}）`;
+        }
         /** 基础展示区 */
         const main = this.views['main_1'];
         this._itemIcon.setData({ itemId: item.itemId });
@@ -139,7 +160,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         name.getChildByName('txt').getChildByName('bg').getChildByName('type').getComponent(Label).string = GRADE_NAMES[row.grade - 1];
         name.getChildByName('txt_1').getComponent(Label).string = `装备类型：${SLOT_NAMES[row.itemType]}`;
         /** 已计算的最终普通属性 */
-        const attributes = app.userModel.equipment.getAttributes(item.uid);
+        const attributes = app.userModel.equipment.getItemAttributes(item);
         for (let i = this._attributeRows.length; i < attributes.length; i++) {
             /** 新增属性展示行 */
             const node = instantiate(this._attributeTemplate);
@@ -162,8 +183,13 @@ export class EquipPopWindow extends CommonPopupWindow {
         }
         this._attributeContainer.getComponent(Layout).updateLayout();
         this.views['main_2'].getChildByName('layout').getComponent(Layout).updateLayout();
+        if ('uid' in data) this.refreshEquipmentActions(data);
+    }
+
+    /** 仅刷新局外装备的操作按钮和费用 */
+    private refreshEquipmentActions(data: OwnedEquipPopWindowData) {
         /** 是否由当前角色穿戴此实例 */
-        const equipped = app.userModel.equipment.getSlotInstances(this._data.heroId).some(value => value !== null && value.uid === item.uid);
+        const equipped = app.userModel.equipment.getSlotInstances(data.heroId).some(value => value !== null && value.uid === data.uid);
         /** 装备操作按钮 */
         const equip = this.views['main_3'].getChildByName('equip');
         equip.getChildByName('btn_1').active = !equipped;
@@ -171,7 +197,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         equip.getChildByName('btn_1').getComponent(Button).interactable = true;
         equip.getChildByName('btn_2').getComponent(Button).interactable = true;
         /** 下一等级费用，满级不展示可支付数值 */
-        const cost = app.userModel.equipment.getEnhanceCost(item.uid);
+        const cost = app.userModel.equipment.getEnhanceCost(data.uid);
         this.views['main_3'].getChildByName('gold').getComponent(Label).string = cost === null ? '已满级' : `${cost}`;
         /** 强化按钮达到当前品质最高等级后隐藏 */
         const enhanceButton = this.views['main_3'].getChildByName('intensify').getChildByName('btn_1');
@@ -181,7 +207,7 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 强化成功由统一事件刷新，正常失败只提示 */
     private onEnhance() {
-        if (this._ready) {
+        if (this._ready && 'uid' in this._data) {
             /** 本次同步强化结果 */
             const result = app.userModel.enhanceEquipment(this._data.uid);
             if (result !== 'SUCCESS') {
