@@ -147,6 +147,8 @@
       "__id__": 0
     },
     "fileId": "4eYPYMlf5A4rc041sjzF5/",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -185,8 +187,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.44,
-      "y": 0.44,
+      "x": 0.88,
+      "y": 0.88,
       "z": 0.44
     },
     "_mobility": 0,

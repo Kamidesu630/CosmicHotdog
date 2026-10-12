@@ -24,6 +24,7 @@ import { ControlModeWindow } from "../game/window/controlModeWindow";
 import { RankPopWindow } from "../game/window/rankPopWindow";
 import { EquipWindow } from "../game/window/equipWindow";
 import { EquipPopWindow } from "../game/window/equipPopWindow";
+import { BackpackPopWindow } from "../game/window/backpackPopWindow";
 
 
 /**窗口配置表类型 */
@@ -303,6 +304,15 @@ export class WindowConfig {
             prefabPath:"prefab/window/equipPopWindow",
             bundleName:"equipWindow",
             script:EquipPopWindow,
+            isPopUpAnim:true,
+        })
+
+        // 临时背包弹窗
+        this.addConfig({
+            eventName:AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW,
+            prefabPath:"prefab/window/backpackPopWindow",
+            bundleName:"battleCommon",
+            script:BackpackPopWindow,
             isPopUpAnim:true,
         })
     }
