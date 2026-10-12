@@ -3,6 +3,7 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { EquipmentInstance } from '../../model/equipmentData';
+import { ItemIcon } from '../common/itemIcon';
 const { ccclass } = _decorator;
 
 /** 装备界面初始化参数 */
@@ -15,26 +16,8 @@ interface EquipWindowData {
 interface EquipmentView {
     /** 装备项根节点 */
     node: Node;
-    /** 品质容器 */
-    grade: Node;
-    /** 品质底图 */
-    gradeSprite: Sprite;
-    /** 图标容器 */
-    icon: Node;
-    /** 物品图标 */
-    iconSprite: Sprite;
-    /** 等级容器 */
-    level: Node;
-    /** 等级文本 */
-    levelLabel: Label;
-    /** 选中框 */
-    selected: Node;
-    /** 装备槽索引，仓库项为 -1 */
-    slotIndex: number;
-    /** 仓库索引，装备槽为 -1 */
-    warehouseIndex: number;
-    /** 图标异步刷新序号 */
-    version: number;
+    /** 通用物品展示组件 */
+    itemIcon: ItemIcon;
     /** 当前显示的独立装备编号，零为空槽 */
     uid: number;
 }
@@ -55,10 +38,6 @@ export class EquipWindow extends BaseWindow {
     private _itemTemplate: Node = null;
     /** 仓库内容容器 */
     private _content: Node = null;
-    /** 品质图片缓存 */
-    private _grades: SpriteFrame[] = [];
-    /** 物品图片加载任务缓存 */
-    private _icons: Map<number, Promise<SpriteFrame>> = new Map();
     /** 英雄头像节点索引 */
     private _heads: Map<number, Node> = new Map();
     /** 避免快速点击重复打开详情弹窗 */
@@ -77,6 +56,11 @@ export class EquipWindow extends BaseWindow {
         this.views['attack'] = null;
         this.views['details'] = null;
         this.views['warehouse'] = null;
+        this.views['warehouseContent'] = null;
+        this.views['warehouseItem'] = null;
+        for (let i = 1; i <= 6; i++) {
+            this.views[`equip_${i}`] = null;
+        }
     }
 
     public initUI(data?: EquipWindowData) {
@@ -87,25 +71,17 @@ export class EquipWindow extends BaseWindow {
     /** 缓存节点、加载资源并绑定界面交互 */
     private async addListener(data?: EquipWindowData) {
         this._heroId = data !== undefined && data.heroId !== undefined ? data.heroId : app.userModel.useHeroId;
-        this._content = this.views['warehouse'].getChildByName('view').getChildByName('content');
-        this._itemTemplate = this._content.getChildByName('item');
+        this._content = this.views['warehouseContent'];
+        this._itemTemplate = this.views['warehouseItem'];
         this._itemTemplate.active = false;
         this._content.getComponent(Layout).resizeMode = Layout.ResizeMode.CONTAINER;
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true, 'close');
         await app.heroRuntimeData.ensureInitialized();
-        /** 品质资源并行加载任务 */
-        const gradeTasks: Promise<SpriteFrame>[] = [];
-        for (let i = 1; i <= 5; i++) {
-            gradeTasks.push(app.loadResMgr.loadAsset<SpriteFrame>(`item/img_item_grade_${i}/spriteFrame`, SpriteFrame, 'common'));
-        }
-        this._grades = await Promise.all(gradeTasks);
         if (!isValid(this.node, true)) {
             return;
         }
         for (let i = 0; i < 6; i++) {
-            /** 固定装备槽，不修改预制体节点名称 */
-            const node = this.views[i < 3 ? 'left' : 'right'].getChildByName(`equip_${i + 1}`);
-            this._slots.push(this.createView(node, i));
+            this._slots.push(this.createView(this.views[`equip_${i + 1}`]));
         }
         await this.buildHeads();
         if (!isValid(this.node, true)) {
@@ -178,24 +154,14 @@ export class EquipWindow extends BaseWindow {
     }
 
     /** 缓存固定组件并只绑定一次点击事件 */
-    private createView(node: Node, slotIndex: number): EquipmentView {
+    private createView(node: Node): EquipmentView {
         /** 当前装备项缓存 */
         const view: EquipmentView = {
             node,
-            grade: node.getChildByName('grade'),
-            gradeSprite: node.getChildByName('grade').getChildByName('img').getComponent(Sprite),
-            icon: node.getChildByName('icon'),
-            iconSprite: node.getChildByName('icon').getChildByName('img').getComponent(Sprite),
-            level: node.getChildByName('level'),
-            levelLabel: node.getChildByName('level').getChildByName('txt').getComponent(Label),
-            selected: node.getChildByName('scele'),
-            slotIndex,
-            warehouseIndex: -1,
-            version: 0,
+            itemIcon: node.getComponent(ItemIcon),
             uid: 0,
         };
-        view.selected.active = false;
-        node.getChildByName('lock').active = false;
+        view.itemIcon.initUI({ itemId: 0 });
         this.bindClickEvent(node, () => this.onItemClick(view));
         return view;
     }
@@ -214,17 +180,16 @@ export class EquipWindow extends BaseWindow {
             /** 新增的仓库展示项 */
             const node = instantiate(this._itemTemplate);
             this._content.addChild(node);
-            this._items.push(this.createView(node, -1));
+            this._items.push(this.createView(node));
         }
         for (let i = 0; i < this._items.length; i++) {
             /** 当前仓库项 */
             const view = this._items[i];
             view.node.active = i < warehouse.length;
-            view.warehouseIndex = i;
             if (view.node.active) {
                 this.renderItem(view, warehouse[i]);
             } else {
-                ++view.version;
+                view.itemIcon.showEmpty();
             }
         }
         this._content.getComponent(Layout).updateLayout();
@@ -240,31 +205,13 @@ export class EquipWindow extends BaseWindow {
         }
     }
 
-    /** 按物品表刷新品质、等级和图标，空槽隐藏装备内容 */
+    /** 将装备实例转换为通用图标数据，保留详情所需实例编号 */
     private renderItem(view: EquipmentView, item: EquipmentInstance | null) {
-        /** 当前实例对应的静态装备编号 */
-        const itemId = item === null ? 0 : item.itemId;
         view.uid = item === null ? 0 : item.uid;
-        /** 本次图标请求序号 */
-        const version = ++view.version;
-        view.grade.active = itemId !== 0;
-        view.icon.active = itemId !== 0;
-        view.level.active = itemId !== 0;
-        if (itemId !== 0) {
-            /** 当前装备配置 */
-            const row = app.userModel.equipment.getRow(itemId);
-            view.gradeSprite.spriteFrame = this._grades[row.grade - 1];
-            view.levelLabel.string = `Lv.${item.enhanceLevel}`;
-            view.iconSprite.spriteFrame = null;
-            if (!this._icons.has(itemId)) {
-                this._icons.set(itemId, app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common'));
-            }
-            this._icons.get(itemId).then((frame) => {
-                if (version === view.version && isValid(view.node, true)) {
-                    view.iconSprite.spriteFrame = frame;
-                }
-            }).catch((error) => console.error(`[EquipWindow] 装备图标加载失败: itemId=${itemId}`, error));
-        }
+        view.itemIcon.setData(item === null ? { itemId: 0 } : {
+            itemId: item.itemId,
+            enhanceLevel: item.enhanceLevel,
+        });
     }
 
     /** 点击已穿戴或仓库装备直接打开详情，空槽没有详情 */
@@ -285,11 +232,11 @@ export class EquipWindow extends BaseWindow {
     /** 更新唯一选中框，空值表示正常取消选中 */
     private selectView(view: EquipmentView) {
         if (this._selected !== null) {
-            this._selected.selected.active = false;
+            this._selected.itemIcon.setSelected(false);
         }
         this._selected = view;
         if (view !== null) {
-            view.selected.active = true;
+            view.itemIcon.setSelected(true);
         }
     }
 

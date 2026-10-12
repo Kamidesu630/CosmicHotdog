@@ -2,7 +2,7 @@
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
-import { ComWindowBg } from './comWindowBg';
+import { ItemIcon } from '../common/itemIcon';
 
 const { ccclass } = _decorator;
 
@@ -41,12 +41,10 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _attributeContainer: Node;
     /** 固定属性行模板 */
     private _attributeTemplate: Node;
-    /** 品质图标底框 */
-    private _gradeFrame: SpriteFrame;
     /** 品质名称背景框 */
     private _nameFrame: SpriteFrame;
-    /** 装备物品图标 */
-    private _itemFrame: SpriteFrame;
+    /** 只展示品质和图片的通用物品组件 */
+    private _itemIcon: ItemIcon;
     /** 六种属性图标 */
     private _attributeFrames: SpriteFrame[] = [];
 
@@ -56,6 +54,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['main_1'] = null;
         this.views['main_2'] = null;
         this.views['main_3'] = null;
+        this.views['item'] = null;
         this.views['equipmentPowerPanel'] = null;
         this.views['equipmentPowerValue'] = null;
         this.views['equipmentPowerPreview'] = null;
@@ -63,17 +62,19 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     public initUI(data: EquipPopWindowData) {
         super.initUI(data);
-        this.addListener(data).catch(error => console.error('[EquipPopWindow] 装备详情初始化失败', error));
+        this.addListener(data);
     }
 
     /** 缓存结构、绑定交互并并行加载一次所需资源 */
     private async addListener(data: EquipPopWindowData) {
+        this.spawnWindowBg('装备详情', 'prefab/windowBg');
         this._data = data;
+        /** 当前装备实例 */
+        const item = app.userModel.equipment.getInstance(data.uid);
         /** 当前实例及静态配置 */
-        const row = app.userModel.equipment.getRow(app.userModel.equipment.getInstance(data.uid).itemId);
-        /** 预制体中已有的背景，不重复生成 */
-        const background = this.views['windowBg'].getChildByName('windowBg');
-        background.addComponent(ComWindowBg).initUI({ title: '装备详情', closeCallback: () => this.closeWindow() });
+        const row = app.userModel.equipment.getRow(item.itemId);
+        this._itemIcon = this.views['item'].getComponent(ItemIcon);
+        this._itemIcon.initUI({ itemId: item.itemId });
         this._attributeContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_1');
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
@@ -97,16 +98,14 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         });
         this.bindClickEvent(this.views['main_3'].getChildByName('intensify').getChildByName('btn_1'), this.onEnhance);
-        /** 所有资源加载任务，图标与品质框分别来自已有分包 */
+        /** 详情名称背景与属性图标，物品图片由通用组件加载 */
         const frames = await Promise.all([
-            app.loadResMgr.loadAsset<SpriteFrame>(`item/img_item_grade_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
             app.loadResMgr.loadAsset<SpriteFrame>(`img/img_equipWindow_grade_${row.grade}/spriteFrame`, SpriteFrame, 'equipWindow'),
-            app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common'),
             ...Array.from({ length: 6 }, (_, index) => app.loadResMgr.loadAsset<SpriteFrame>(`img/icon_equipWindow_${index + 1}/spriteFrame`, SpriteFrame, 'equipWindow')),
         ]);
         if (!isValid(this.node, true)) return;
-        [this._gradeFrame, this._nameFrame, this._itemFrame] = frames;
-        this._attributeFrames = frames.slice(3);
+        this._nameFrame = frames[0];
+        this._attributeFrames = frames.slice(1);
         this._ready = true;
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
         this.refresh();
@@ -130,8 +129,7 @@ export class EquipPopWindow extends CommonPopupWindow {
             : `下一级战力：${preview.power.totalPower}（变化 ${preview.power.totalPower - power.totalPower}）`;
         /** 基础展示区 */
         const main = this.views['main_1'];
-        main.getChildByName('item').getChildByName('grade').getChildByName('img').getComponent(Sprite).spriteFrame = this._gradeFrame;
-        main.getChildByName('item').getChildByName('icon').getChildByName('img').getComponent(Sprite).spriteFrame = this._itemFrame;
+        this._itemIcon.setData({ itemId: item.itemId });
         main.getChildByName('stats').getChildByName('desc').getComponent(Label).string = row.desc;
         main.getChildByName('level').getChildByName('txt').getComponent(Label).string = `等级：${item.enhanceLevel}/${growth.maxLevel}`;
         /** 名称与品质显示节点 */
