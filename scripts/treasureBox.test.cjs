@@ -217,7 +217,8 @@ test('装备只在拾取飞行完成后入库，结束后完成掉落回收', ()
     registry._activePickupCount = 0;
     registry.unregisterDrop = () => {};
     registry.finishDropPickup = () => calls.finished++;
-    app.userModel = { equipment: { addItem(id, count) { assert.equal(id, 101); assert.equal(count, 1); calls.grants++; } } };
+    app.userModel = { equipment: { addItem(id, count) { assert.equal(id, 101); assert.equal(count, 1); calls.grants++; return [{ uid: 1, itemId: id, enhanceLevel: 1 }]; } } };
+    app.combatData.commonBattleHUD = { showEquipmentPickupNotice(items) { assert.equal(items[0].itemId, 101); } };
     /** 模拟飞行结束事件 */
     let apply;
     let finish;

@@ -163,8 +163,16 @@ export class EquipmentData {
         this.ensureMigrated();
         this.getRow(itemId);
         if (!Number.isSafeInteger(count) || count <= 0) throw new Error(`[EquipmentData] 获得装备数量非法: count=${count}`);
-        for (let i = 0; i < count; i++) this._state.warehouse.push(this.createInstance(itemId));
+        /** 本次新增实例，供获取提示使用实际编号与强化等级 */
+        const added: EquipmentInstance[] = [];
+        for (let i = 0; i < count; i++) {
+            /** 本次创建的独立装备实例 */
+            const item = this.createInstance(itemId);
+            this._state.warehouse.push(item);
+            added.push({ ...item });
+        }
         this._onChanged();
+        return added;
     }
 
     /** GM 校验全部配置后批量发放 */

@@ -7889,7 +7889,7 @@
     "propertyPath": [
       "_name"
     ],
-    "value": "equip"
+    "value": "item"
   },
   {
     "__type__": "cc.TargetInfo",
@@ -7907,8 +7907,8 @@
     ],
     "value": {
       "__type__": "cc.Vec3",
-      "x": -207.885,
-      "y": -3.625,
+      "x": -209.436,
+      "y": 9.331,
       "z": 0
     }
   },
@@ -8472,6 +8472,8 @@
       "__id__": 0
     },
     "fileId": "52m3xQ1uRLdbTK97Jk54FF",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {

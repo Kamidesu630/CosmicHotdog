@@ -19,6 +19,8 @@ import { BossHpBar } from './bossHpBar';
 import { BossBattleTransition } from './bossBattleTransition';
 import { BattleDpsPanel } from './battleDpsPanel';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
+import { EquipmentPickupNotice } from './equipmentPickupNotice';
+import type { EquipmentInstance } from '../../../../model/equipmentData';
 import {
     BOSS_INDICATOR_ICON_PATH,
     CLUSTER_INDICATOR_ICON_PATH,
@@ -52,6 +54,8 @@ interface BattleHelpOpenData {
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
+    /** 局内装备获取提示队列组件 */
+    private _equipmentPickupNotice: EquipmentPickupNotice;
     /** 玩家范围内各方尖碑的独立修复进度 */
     private _captureProgressTargets = new Map<Node, number>();
     /** 属性状态栏脚本 */
@@ -192,11 +196,17 @@ export class BattleCommon extends BaseWindow {
         this.views['waring'] = null;
         this.views['waringIndicator'] = null;
         this.views['task'] = null;
+        this.views['getItem'] = null;
     }
 
     public initUI(data?: unknown) {
         super.initUI(data);
         this.addListener();
+    }
+
+    /** 装备拾取入库后按实际实例顺序显示获取提示 */
+    public showEquipmentPickupNotice(items: EquipmentInstance[]) {
+        this._equipmentPickupNotice.enqueue(items);
     }
 
     /** 初始化靶场 DPS 面板 */
@@ -242,6 +252,8 @@ export class BattleCommon extends BaseWindow {
     }
 
     private addListener() {
+        this._equipmentPickupNotice = this.views['getItem'].addComponent(EquipmentPickupNotice);
+        this._equipmentPickupNotice.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
