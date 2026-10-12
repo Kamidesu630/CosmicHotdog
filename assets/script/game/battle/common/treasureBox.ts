@@ -93,6 +93,7 @@ export class TreasureBox extends BaseWindow {
 
     /** 切换开箱图片并收缩整个节点 */
     private playOpenAnimation(finishedCallback: () => void) {
+        app.audioMgr.playTreasureBoxClip();
         this.views['img_1'].active = false;
         this.views['img_2'].active = true;
         tween(this.node)

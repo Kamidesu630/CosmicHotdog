@@ -85,6 +85,9 @@ export class AudioMgr extends Component {
     /** 血包回血音效。 */
     @property(AudioClip)
     private healthPackHealClip: AudioClip = null!;
+    /** 宝箱开启音效。 */
+    @property(AudioClip)
+    private treasureBoxClip: AudioClip = null!;
     /** 残血音效。 */
     @property(AudioClip)
     private lowHealthClip: AudioClip = null!;
@@ -269,6 +272,10 @@ export class AudioMgr extends Component {
     /** 播放血包回血音效。 */
     public playHealthPackHealClip() {
         this.playEffectBurst(this.healthPackHealClip);
+    }
+    /** 播放宝箱开启音效。 */
+    public playTreasureBoxClip() {
+        this.playEffectBurst(this.treasureBoxClip);
     }
     /** 播放残血音效。 */
     public playLowHealthClip() {
