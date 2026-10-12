@@ -13,6 +13,7 @@
     ],
     "globalMultiplier": 0.8,
     "daytime": false,
+    "boxWeights": 5,
     "dropGroupId": 1
   },
   "2": {
@@ -29,6 +30,7 @@
     ],
     "globalMultiplier": 0.8,
     "daytime": true,
+    "boxWeights": 5,
     "dropGroupId": 1
   }
 }

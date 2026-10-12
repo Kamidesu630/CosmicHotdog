@@ -3,16 +3,8 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { DropHealAnimation } from './dropHealAnimation';
 const { ccclass } = _decorator;
-
-/** 生命回复掉落物地面循环动画名称 */
-const HEAL_SPIN_ANIMATION_NAME = 'healSpinAnim';
-
-/** 生命回复掉落物入场动画名称 */
-const HEAL_IN_ANIMATION_NAME = 'healInAnim';
-
-/** 生命回复掉落物拾取动画名称 */
-const HEAL_PICKUP_ANIMATION_NAME = 'healPickupAnim';
 
 /** Boss 掉落金色光柱特效对象池键名 */
 const BOSS_DROP_GOLD_LINE_POOL_KEY = 'bossDropGoldLine';
@@ -79,6 +71,9 @@ export class DropItem extends BaseWindow {
     /** 特殊掉落物循环动画组件 */
     private _specialDropAnimation: Animation = null;
 
+    /** 生命回复掉落物的独立动画控制组件 */
+    private _healDropAnimation: DropHealAnimation = null;
+
     /** 当前是否为特殊生命回复掉落物 */
     private _isSpecialHealDrop: boolean = false;
 
@@ -90,12 +85,6 @@ export class DropItem extends BaseWindow {
 
     /** Boss 掉落金色光柱加载版本 */
     private _bossDropGoldLineLoadVersion: number = 0;
-
-    /** 生命回复拾取动画结束回调 */
-    private _healPickupFinishedCallback: (() => void) | null = null;
-
-    /** 生命回复入场动画结束回调 */
-    private _healInFinishedCallback: (() => void) | null = null;
 
     /** 出生世界坐标缓存 */
     private _spawnWorldPosition: Vec3 = new Vec3();
@@ -145,18 +134,23 @@ export class DropItem extends BaseWindow {
     constructor() {
         super();
         this.views['goldLine'] = null;
+        this.views['img'] = null;
     }
 
     public initUI(data?: any) {
-        super.initUI();
+        super.initUI(data);
+        this.addListener(data);
+    }
+
+    /** 初始化掉落数据、展示状态与暂停事件 */
+    private addListener(data: DropItemInitData) {
         this.node.active = true;
         this.setVisualCulled(false);
         this.registerPauseListener();
-        const initData = data as DropItemInitData;
         this.resetRuntimeState();
-        this.initDropData(initData);
+        this.initDropData(data);
         this.refreshBossDropGoldLine();
-        this.playSpawnAnimation(initData.spawnDelaySec);
+        this.playSpawnAnimation(data.spawnDelaySec);
     }
 
     /** 绑定注册后的掉落编号 */
@@ -195,7 +189,7 @@ export class DropItem extends BaseWindow {
             return;
         }
         this._isVisualCulled = isVisualCulled;
-        this.node.getChildByName('img').active = !isVisualCulled;
+        this.views['img'].active = !isVisualCulled;
     }
 
     /** 播放被拾取动画 */
@@ -220,7 +214,7 @@ export class DropItem extends BaseWindow {
         }
         this.setVisualCulled(false);
         Tween.stopAllByTarget(this.node);
-        this.playHealPickupAnimation(finishCallback);
+        this._healDropAnimation.playPickupAnimation(finishCallback);
     }
 
     /** 回收到对象池 */
@@ -262,9 +256,13 @@ export class DropItem extends BaseWindow {
         this._poolKey = getDropItemPoolKey(itemRuntime);
         this._isSpecialHealDrop = itemRuntime.isSpecialDrop && itemRuntime.itemType === 'heal';
         if (itemRuntime.isSpecialDrop) {
-            const specialDropAnimation = this.ensureSpecialDropAnimation();
-            if (!this._isSpecialHealDrop) {
-                specialDropAnimation.play();
+            if (this._isSpecialHealDrop) {
+                if (this._healDropAnimation === null) {
+                    this._healDropAnimation = this.node.addComponent(DropHealAnimation);
+                }
+                this._healDropAnimation.initUI();
+            } else {
+                this.ensureSpecialDropAnimation().play();
             }
         } else {
             this.ensureItemSprite().spriteFrame = itemRuntime.spriteFrame;
@@ -319,8 +317,7 @@ export class DropItem extends BaseWindow {
                 this.node.setScale(this._defaultScale);
                 this.node.setRotationFromEuler(0, 0, 0);
                 if (this._isSpecialHealDrop) {
-                    this.playHealInAnimation(() => {
-                        this.ensureSpecialDropAnimation().play(HEAL_SPIN_ANIMATION_NAME);
+                    this._healDropAnimation.playInAnimation(() => {
                         this.registerDropAtTargetPosition();
                     });
                     return;
@@ -397,10 +394,6 @@ export class DropItem extends BaseWindow {
         this._countsTowardGlobalActiveLimit = true;
         this._poolKey = 'dropItem';
         this._isSpecialHealDrop = false;
-        this.clearHealPickupFinishedCallback();
-        this._healPickupFinishedCallback = null;
-        this.clearHealInFinishedCallback();
-        this._healInFinishedCallback = null;
         this.node.setScale(this._defaultScale);
         this.node.setRotationFromEuler(0, 0, 0);
         this.syncTweenPauseState();
@@ -419,7 +412,7 @@ export class DropItem extends BaseWindow {
         if (this._itemSprite !== null) {
             return this._itemSprite;
         }
-        this._itemSprite = this.node.getChildByName('img').getComponent(Sprite);
+        this._itemSprite = this.views['img'].getComponent(Sprite);
         return this._itemSprite;
     }
 
@@ -430,60 +423,6 @@ export class DropItem extends BaseWindow {
         }
         this._specialDropAnimation = this.node.getComponent(Animation);
         return this._specialDropAnimation;
-    }
-
-    /** 播放生命回复掉落物拾取动画 */
-    private playHealPickupAnimation(finishCallback: () => void) {
-        const specialDropAnimation = this.ensureSpecialDropAnimation();
-        this.clearHealPickupFinishedCallback();
-        this._healPickupFinishedCallback = finishCallback;
-        specialDropAnimation.on(Animation.EventType.FINISHED, this.onHealPickupAnimationFinished, this);
-        specialDropAnimation.play(HEAL_PICKUP_ANIMATION_NAME);
-    }
-
-    /** 播放生命回复掉落物入场动画 */
-    private playHealInAnimation(finishCallback: () => void) {
-        const specialDropAnimation = this.ensureSpecialDropAnimation();
-        this.clearHealInFinishedCallback();
-        this._healInFinishedCallback = finishCallback;
-        specialDropAnimation.on(Animation.EventType.FINISHED, this.onHealInAnimationFinished, this);
-        specialDropAnimation.play(HEAL_IN_ANIMATION_NAME);
-    }
-
-    /** 生命回复掉落物入场动画结束 */
-    private onHealInAnimationFinished() {
-        const finishCallback = this._healInFinishedCallback;
-        this.clearHealInFinishedCallback();
-        this._healInFinishedCallback = null;
-        if (finishCallback === null) {
-            return;
-        }
-        finishCallback();
-    }
-
-    /** 生命回复掉落物拾取动画结束 */
-    private onHealPickupAnimationFinished() {
-        const finishCallback = this._healPickupFinishedCallback;
-        this.clearHealPickupFinishedCallback();
-        this._healPickupFinishedCallback = null;
-        if (finishCallback === null) {
-            return;
-        }
-        finishCallback();
-    }
-
-    /** 清理生命回复拾取动画结束回调 */
-    private clearHealPickupFinishedCallback() {
-        if (this._specialDropAnimation !== null) {
-            this._specialDropAnimation.off(Animation.EventType.FINISHED, this.onHealPickupAnimationFinished, this);
-        }
-    }
-
-    /** 清理生命回复入场动画结束回调 */
-    private clearHealInFinishedCallback() {
-        if (this._specialDropAnimation !== null) {
-            this._specialDropAnimation.off(Animation.EventType.FINISHED, this.onHealInAnimationFinished, this);
-        }
     }
 
     /** 注册暂停恢复事件 */

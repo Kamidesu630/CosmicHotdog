@@ -10,8 +10,8 @@ const { ccclass } = _decorator;
 /** 场上可拾取掉落物全局上限 */
 const MAX_ACTIVE_DROP_COUNT = 100;
 
-/** 生命回复掉落物固定拾取半径 */
-const HEAL_DROP_PICKUP_RADIUS = 50;
+/** 近身拾取半径 */
+const CLOSE_PICKUP_RADIUS = 50;
 
 /**
  * 掉落运行时缓存
@@ -287,7 +287,7 @@ export class DropRegistrySystem extends BaseWindow {
         /** 玩家当前拾取半径 */
         const heroPickupRadius = app.combatData.heroData.stats.pickupRadius;
 
-        const maxPickupRadius = Math.max(heroPickupRadius, HEAL_DROP_PICKUP_RADIUS);
+        const maxPickupRadius = Math.max(heroPickupRadius, CLOSE_PICKUP_RADIUS);
         this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.DROP,
             this._heroWorldPosition.x - maxPickupRadius,
@@ -301,9 +301,9 @@ export class DropRegistrySystem extends BaseWindow {
             if (runtime.isPicking) {
                 continue;
             }
-            /** 当前掉落物的拾取半径，生命回复掉落物使用固定范围 */
+            /** 当前掉落物的拾取半径，生命回复掉落物使用近身拾取范围 */
             const pickupRadius = runtime.dropItem.isSpecialHealDrop
-                ? HEAL_DROP_PICKUP_RADIUS
+                ? CLOSE_PICKUP_RADIUS
                 : heroPickupRadius;
             const distance = Vec3.distance(this._heroWorldPosition, runtime.worldPosition);
             if (distance > pickupRadius) {

@@ -11,7 +11,7 @@
     "6c48a": {
       "importer": "texture",
       "uuid": "f4c48fe3-4d65-4e69-b767-f3296687be7d@6c48a",
-      "displayName": "img_item_box",
+      "displayName": "img_battle_box",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -35,20 +35,20 @@
     "f9941": {
       "importer": "sprite-frame",
       "uuid": "f4c48fe3-4d65-4e69-b767-f3296687be7d@f9941",
-      "displayName": "img_item_box",
+      "displayName": "img_battle_box",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {
         "trimThreshold": 1,
         "rotated": false,
         "offsetX": 0,
-        "offsetY": 0,
-        "trimX": 0,
-        "trimY": 0,
-        "width": 128,
-        "height": 113,
+        "offsetY": -0.5,
+        "trimX": 6,
+        "trimY": 17,
+        "width": 116,
+        "height": 95,
         "rawWidth": 128,
-        "rawHeight": 113,
+        "rawHeight": 128,
         "borderTop": 0,
         "borderBottom": 0,
         "borderLeft": 0,
@@ -60,17 +60,17 @@
         "meshType": 0,
         "vertices": {
           "rawPosition": [
-            -64,
-            -56.5,
+            -58,
+            -47.5,
             0,
-            64,
-            -56.5,
+            58,
+            -47.5,
             0,
-            -64,
-            56.5,
+            -58,
+            47.5,
             0,
-            64,
-            56.5,
+            58,
+            47.5,
             0
           ],
           "indexes": [
@@ -82,33 +82,33 @@
             3
           ],
           "uv": [
-            0,
-            113,
-            128,
-            113,
-            0,
-            0,
-            128,
-            0
+            6,
+            111,
+            122,
+            111,
+            6,
+            16,
+            122,
+            16
           ],
           "nuv": [
-            0,
-            0,
-            1,
-            0,
-            0,
-            1,
-            1,
-            1
+            0.046875,
+            0.125,
+            0.953125,
+            0.125,
+            0.046875,
+            0.8671875,
+            0.953125,
+            0.8671875
           ],
           "minPos": [
-            -64,
-            -56.5,
+            -58,
+            -47.5,
             0
           ],
           "maxPos": [
-            64,
-            56.5,
+            58,
+            47.5,
             0
           ]
         },

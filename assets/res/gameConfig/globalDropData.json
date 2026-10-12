@@ -1,13 +1,13 @@
 {
   "1": {
     "rewardIds": [
+      501,
       1,
-      2,
-      3
+      2
     ],
     "rewardWeights": [
-      70,
-      20,
+      60,
+      30,
       10
     ],
     "equipmentQualityWeights": [
@@ -21,13 +21,13 @@
   },
   "2": {
     "rewardIds": [
+      501,
       1,
-      2,
-      3
+      2
     ],
     "rewardWeights": [
-      70,
-      20,
+      60,
+      30,
       10
     ],
     "equipmentQualityWeights": [
@@ -41,13 +41,13 @@
   },
   "3": {
     "rewardIds": [
+      501,
       1,
-      2,
-      3
+      2
     ],
     "rewardWeights": [
-      70,
-      20,
+      60,
+      30,
       10
     ],
     "equipmentQualityWeights": [

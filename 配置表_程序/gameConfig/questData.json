@@ -71,8 +71,7 @@
     "completionAction": "reward",
     "duration": 60,
     "description": "修复方尖碑",
-    "weight": 40,
-    "startTime": 0
+    "weight": 40
   },
   "3002": {
     "questKey": "build_tower",
@@ -93,7 +92,7 @@
     "required": false,
     "completionAction": "reward",
     "startTime": 120,
-    "duration": 10,
+    "duration": 60,
     "description": "击败精英怪",
     "weight": 30
   }
