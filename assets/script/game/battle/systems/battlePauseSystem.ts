@@ -3,6 +3,8 @@ import { AppEventType } from '../../../appEventType';
 
 /** 战斗暂停来源 */
 export enum BattlePauseReason {
+    /** 临时背包窗口暂停 */
+    BACKPACK = 'backpack',
     /** 技能瞄准暂停 */
     SKILL_AIM = 'skillAim',
     /** 词条奖励暂停 */

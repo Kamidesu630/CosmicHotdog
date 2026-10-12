@@ -13,17 +13,17 @@ const NOTICE_DISPLAY_SECONDS = 3;
 /** 提示收起时的横坐标 */
 const NOTICE_HIDDEN_X = 256;
 
-/** 入库时记录的单件装备展示信息 */
+/** 拾取时记录的单件装备展示信息 */
 interface EquipmentNoticeData {
     /** 物品图标与强化等级 */
-    item: EquipmentInstance;
+    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>;
     /** 装备名称 */
     name: string;
-    /** 装备入库时的战力 */
+    /** 装备拾取时的战力 */
     power: number;
 }
 
-/** 局内装备获取提示，按入库顺序逐个播放 */
+/** 局内装备获取提示，按拾取顺序逐个播放 */
 @ccclass('EquipmentPickupNotice')
 export class EquipmentPickupNotice extends BaseWindow {
     /** 尚未展示的装备队列 */
@@ -68,13 +68,13 @@ export class EquipmentPickupNotice extends BaseWindow {
         this.node.active = false;
     }
 
-    /** 装备入库后逐件排队，数量为二时展示两次 */
-    public enqueue(items: EquipmentInstance[]) {
+    /** 装备拾取后逐件排队，数量为二时展示两次 */
+    public enqueue(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>[]) {
         for (const item of items) {
             this._queue.push({
                 item,
                 name: app.userModel.equipment.getRow(item.itemId).name,
-                power: app.userModel.equipment.getPower(item.uid).totalPower,
+                power: app.userModel.equipment.getItemPower(item).totalPower,
             });
         }
         this.showNext();

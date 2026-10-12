@@ -9,6 +9,8 @@ const ITEM_TABLES = ['equipmentData', 'dropItemData', 'consumableData'];
 
 /** 通用物品图标展示数据 */
 export interface ItemIconData {
+    /** 界面指定的展示品质，不传时使用物品配置 */
+    grade?: number;
     /** 物品配置编号，零表示空槽 */
     itemId: number;
     /** 显示数量，不传时隐藏 */
@@ -32,6 +34,8 @@ export class ItemIcon extends BaseWindow {
     private _initialized = false;
     /** 当前展示的物品编号 */
     private _itemId = 0;
+    /** 当前实际展示品质，零表示无品质底图 */
+    private _grade = 0;
     /** 图片请求序号，防止复用或清空后被旧请求覆盖 */
     private _version = 0;
     /** 当前物品图片是否仍在加载 */
@@ -87,15 +91,20 @@ export class ItemIcon extends BaseWindow {
             this.showEmpty();
         } else {
             /** 当前物品的静态展示配置 */
-            const row = this.getRow(data.itemId);
+            const row = { ...this.getRow(data.itemId) };
+            if (data.grade !== undefined) {
+                if (!Number.isInteger(data.grade) || data.grade < 1 || data.grade > 5) throw new Error(`[ItemIcon] 展示品质非法: grade=${data.grade}`);
+                row.grade = data.grade;
+            }
             this.views['grade'].active = row.grade !== undefined;
             this.views['icon'].active = true;
             this.views['level'].active = data.enhanceLevel !== undefined;
             this.views['countText'].active = data.count !== undefined;
             this._levelLabel.string = data.enhanceLevel === undefined ? '' : `Lv.${data.enhanceLevel}`;
             this._countLabel.string = data.count === undefined ? '' : `${data.count}`;
-            if (this._itemId !== data.itemId || (!this._loading && this._iconSprite.spriteFrame === null)) {
+            if (this._itemId !== data.itemId || this._grade !== (row.grade === undefined ? 0 : row.grade) || (!this._loading && this._iconSprite.spriteFrame === null)) {
                 this._itemId = data.itemId;
+                this._grade = row.grade === undefined ? 0 : row.grade;
                 this._loading = true;
                 this._gradeSprite.spriteFrame = null;
                 this._iconSprite.spriteFrame = null;
@@ -114,6 +123,7 @@ export class ItemIcon extends BaseWindow {
     /** 清空展示并使尚未完成的图片请求失效 */
     public showEmpty() {
         this._itemId = 0;
+        this._grade = 0;
         this._loading = false;
         ++this._version;
         this.views['grade'].active = false;

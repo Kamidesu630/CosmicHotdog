@@ -25,6 +25,17 @@ import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
 import type { LocalFlowFieldManager } from "../game/battle/systems/localFlowField/localFlowFieldManager";
 import type { BattleVisualCullingSystem } from "../game/battle/systems/battleVisualCullingSystem";
+import type { EquipmentInstance } from './equipmentData';
+
+/** 局内背包条目，装备逐件保存，其他物品按编号累计 */
+export interface BattleBackpackItem {
+    /** 物品配置编号 */
+    itemId: number;
+    /** 暂存数量 */
+    count: number;
+    /** 装备初始强化等级，非装备不填写 */
+    enhanceLevel?: number;
+}
 
 /** 游戏结束原因 */
 export enum GameOverReason {
@@ -45,6 +56,104 @@ export enum BattleMode {
 }
 
 export class CombatData{
+    /** 本局按拾取顺序排列的背包物品 */
+    private _battleBackpack: BattleBackpackItem[] = [];
+    /** 可叠加物品索引，拾取时常数时间累计 */
+    private _battleBackpackStackMap = new Map<number, BattleBackpackItem>();
+    /** 本局背包是否已经发放 */
+    private _hasBattleBackpackSettled = false;
+
+    /** 读取背包快照，金币始终排在第一格 */
+    public getBattleBackpackItems() {
+        /** 按拾取顺序复制的条目 */
+        const items = this._battleBackpack.map(item => ({ ...item }));
+        if (this._battleGoldGain > 0) items.unshift({ itemId: 501, count: this._battleGoldGain });
+        return items;
+    }
+
+    /** 累计非金币物品，金币统一使用已有暂存数值 */
+    public addBattleBackpackItem(itemId: number, count: number) {
+        if (!Number.isSafeInteger(count) || count <= 0) throw new Error(`[CombatData] 背包物品数量非法: itemId=${itemId}, count=${count}`);
+        /** 已经存在的叠加条目 */
+        const item = this._battleBackpackStackMap.get(itemId);
+        if (item === undefined) {
+            /** 首次拾取的条目 */
+            const added = { itemId, count };
+            this._battleBackpack.push(added);
+            this._battleBackpackStackMap.set(itemId, added);
+        } else {
+            item.count += count;
+        }
+    }
+
+    /** 暂存装备并返回提示数据，胜利前不分配局外实例编号 */
+    public addBattleEquipment(itemId: number, count: number) {
+        /** 装备静态配置 */
+        const row = app.userModel.equipment.getRow(itemId);
+        if (!Number.isSafeInteger(count) || count <= 0) throw new Error(`[CombatData] 背包装备数量非法: count=${count}`);
+        /** 本次逐件获得的装备 */
+        const items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>[] = [];
+        for (let i = 0; i < count; i++) {
+            /** 单件装备展示数据 */
+            const item = { itemId, enhanceLevel: row.initEnhanceLevel };
+            this._battleBackpack.push({ ...item, count: 1 });
+            items.push(item);
+        }
+        return items;
+    }
+
+    /** 校验外部续关存档中的背包内容 */
+    public validateBattleBackpack(items: BattleBackpackItem[]) {
+        if (!Array.isArray(items)) throw new Error('[CombatData] 背包存档不是数组');
+        /** 叠加物品存档编号，防止重复条目破坏恢复后的索引 */
+        const stackIds = new Set<number>();
+        for (const item of items) {
+            if (item === null || !Number.isSafeInteger(item.itemId) || !Number.isSafeInteger(item.count) || item.count <= 0) {
+                throw new Error('[CombatData] 背包存档条目非法');
+            }
+            if (item.enhanceLevel !== undefined) {
+                if (item.count !== 1 || item.enhanceLevel !== app.userModel.equipment.getRow(item.itemId).initEnhanceLevel) {
+                    throw new Error(`[CombatData] 背包装备存档非法: itemId=${item.itemId}`);
+                }
+            } else {
+                if (item.itemId === 501 || app.dataConfig.getTable('dropItemData')[String(item.itemId)] === undefined || stackIds.has(item.itemId)) {
+                    throw new Error(`[CombatData] 背包物品存档编号非法或重复: itemId=${item.itemId}`);
+                }
+                stackIds.add(item.itemId);
+            }
+        }
+    }
+
+    /** 背包存档不重复保存金币，金币沿用已有独立字段 */
+    public getBattleBackpackSaveData() {
+        return this._battleBackpack.map(item => ({ ...item }));
+    }
+
+    /** 恢复暂存条目及叠加索引 */
+    public restoreBattleBackpack(items: BattleBackpackItem[]) {
+        this.validateBattleBackpack(items);
+        // 旧续关存档曾记录经验、回血等即时物品，现在只恢复可带出的装备与体力。
+        this._battleBackpack = items.filter(item => item.enhanceLevel !== undefined || item.itemId === 505).map(item => ({ ...item }));
+        this._battleBackpackStackMap.clear();
+        for (const item of this._battleBackpack) {
+            if (item.enhanceLevel === undefined) this._battleBackpackStackMap.set(item.itemId, item);
+        }
+    }
+
+    /** 胜利时发放装备与体力，经验和回血已经在局内生效 */
+    public settleBattleBackpack() {
+        if (this._hasBattleBackpackSettled) return;
+        /** 本次批量入库的装备编号 */
+        const equipmentIds: number[] = [];
+        for (const item of this._battleBackpack) {
+            if (item.enhanceLevel !== undefined) equipmentIds.push(item.itemId);
+        }
+        app.userModel.equipment.addItems(equipmentIds);
+        /** 本局暂存体力 */
+        const physical = this._battleBackpackStackMap.get(505);
+        if (physical !== undefined) app.userModel.addPhysical(physical.count, '关卡获得');
+        this._hasBattleBackpackSettled = true;
+    }
     /** 当前战斗模式 */
     private _battleMode: BattleMode = BattleMode.NORMAL;
 
@@ -681,6 +790,9 @@ export class CombatData{
 
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
+        this._battleBackpack.length = 0;
+        this._battleBackpackStackMap.clear();
+        this._hasBattleBackpackSettled = false;
         this._isBattleFlowActive = false;
         this._affixRerollRemainCount = 0;
         this._affixAdRerollRemainCount = 0;

@@ -379,8 +379,8 @@ export class DropRegistrySystem extends BaseWindow {
         this.unregisterDrop(runtime.dropId);
         if (runtime.dropItem.equipmentItemId > 0) {
             runtime.dropItem.playPickupAnimation(heroNode, () => {
-                /** 入库后的真实装备实例，用于逐件显示战力与图标 */
-                const items = app.userModel.equipment.addItem(runtime.dropItem.equipmentItemId, runtime.count);
+                /** 暂存的装备逐件显示战力与图标，胜利后才入库 */
+                const items = app.combatData.addBattleEquipment(runtime.dropItem.equipmentItemId, runtime.count);
                 app.combatData.commonBattleHUD.showEquipmentPickupNotice(items);
             }, () => {
                 runtime.dropItem.recycleSelf();

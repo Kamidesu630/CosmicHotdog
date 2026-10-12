@@ -65,9 +65,9 @@ export class BattleEffect {
         heroStats.updateExperience(effectRuntime.value * experienceMultiplier);
     }
 
-    /** 执行增加局外体力效果 */
+    /** 暂存体力，胜利后发放到局外 */
     public applyAddPhysical(effectRuntime: EffectRuntime) {
-        app.userModel.addPhysical(effectRuntime.value, '关卡获得');
+        app.combatData.addBattleBackpackItem(505, effectRuntime.value);
     }
 
     /** 执行回血效果 */

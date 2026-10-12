@@ -175,6 +175,18 @@ export class EquipmentData {
         return added;
     }
 
+    /** 胜利时批量发放暂存装备，只保存并通知一次 */
+    public addItems(itemIds: number[]) {
+        this.ensureMigrated();
+        for (const itemId of itemIds) {
+            /** 即将发放的装备配置 */
+            const row = this.getRow(itemId);
+            if (row.initEnhanceLevel > this._getGrowth(row.grade).maxLevel) throw new Error(`[EquipmentData] 初始强化等级非法: itemId=${itemId}`);
+        }
+        for (const itemId of itemIds) this._state.warehouse.push(this.createInstance(itemId));
+        if (itemIds.length > 0) this._onChanged();
+    }
+
     /** GM 校验全部配置后批量发放 */
     public addAllItemsByGm() {
         this.ensureMigrated();
@@ -291,7 +303,7 @@ export class EquipmentData {
     }
 
     /** 当前属性与强化预览共用成长公式，不修改实例等级 */
-    private getInstanceAttributes(item: EquipmentInstance, enhanceLevel: number) {
+    private getInstanceAttributes(item: Pick<EquipmentInstance, 'itemId'>, enhanceLevel: number) {
         /** 静态装备配置 */
         const row = this.getRow(item.itemId);
         /** 品质成长配置 */
@@ -322,6 +334,11 @@ export class EquipmentData {
     public getPower(uid: number) {
         /** 当前实例 */
         const item = this.findInstance(uid);
+        return this.calculateInstancePower(item, item.enhanceLevel);
+    }
+
+    /** 计算尚未入库的局内装备战力，不依赖实例编号 */
+    public getItemPower(item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>) {
         return this.calculateInstancePower(item, item.enhanceLevel);
     }
 
@@ -466,7 +483,7 @@ export class EquipmentData {
     }
 
     /** 先汇总同名属性再评分，品质及强化只在属性计算中作用一次 */
-    private calculateInstancePower(item: EquipmentInstance, enhanceLevel: number) {
+    private calculateInstancePower(item: Pick<EquipmentInstance, 'itemId'>, enhanceLevel: number) {
         /** 单件装备贡献属性 */
         const attributes = { attack: 0, armor: 0, maxHp: 0, moveSpeed: 0, critRate: 0, critDamage: 0 };
         for (const attribute of this.getInstanceAttributes(item, enhanceLevel)) attributes[attribute.key] += attribute.value;

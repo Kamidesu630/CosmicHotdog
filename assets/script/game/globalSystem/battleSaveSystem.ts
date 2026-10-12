@@ -6,7 +6,7 @@ import { WeaponEntryLevelRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { LocalCacheMgr, LocalCacheModule } from '../../framework/manager/localCacheMgr';
 import { EnemySpawnData } from '../battle/systems/spawn/enemySpawnData';
 import { HeroController } from '../entity/hero/heroController';
-import { BattleMode } from '../../model/combatData';
+import { BattleMode, BattleBackpackItem } from '../../model/combatData';
 import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
 
 /** 局内词条存档数据 */
@@ -59,6 +59,8 @@ export interface BattleSaveSnapshot {
     totalBattleExperience: number;
     /** 本局暂存金币 */
     battleGoldGain: number;
+    /** 局内暂存背包，旧版八号存档没有该字段且装备已入库 */
+    battleBackpack?: BattleBackpackItem[];
     /** 本局完整观看的激励广告次数 */
     rewardedAdCount: number;
     /** 本局剩余免费刷新词条次数 */
@@ -152,6 +154,7 @@ export class BattleSaveSystem {
             heroExperience: heroStats.currentExperience,
             totalBattleExperience: heroStats.currentTotalBattleExperience,
             battleGoldGain: app.combatData.battleGoldGain,
+            battleBackpack: app.combatData.getBattleBackpackSaveData(),
             rewardedAdCount: app.sdkMgr.currentLevelRewardedAdCount,
             affixRerollRemainCount: app.combatData.affixRerollRemainCount,
             affixAdRerollRemainCount: app.combatData.affixAdRerollRemainCount,
@@ -253,6 +256,8 @@ export class BattleSaveSystem {
             app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
             app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
+            // 旧存档的装备已发放，不能再次补发，只恢复新增字段内的暂存物品。
+            if (snapshot.battleBackpack !== undefined) app.combatData.restoreBattleBackpack(snapshot.battleBackpack);
             app.combatData.initializeAffixRerollRemainCount(snapshot.affixRerollRemainCount);
             app.combatData.initializeEntrySelectAdRemainCount(
                 snapshot.affixAdRerollRemainCount,
@@ -301,6 +306,7 @@ export class BattleSaveSystem {
 
     /** 校验局内存档与当前配置是否匹配 */
     private async validateSnapshot(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode) {
+        if (snapshot.battleBackpack !== undefined) app.combatData.validateBattleBackpack(snapshot.battleBackpack);
         if (snapshot.version !== this._saveVersion) {
             throw new Error(`[BattleSaveSystem] 存档版本不兼容: version=${snapshot.version}`);
         }

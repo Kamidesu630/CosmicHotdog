@@ -1,4 +1,4 @@
-import { instantiate, Prefab } from 'cc';
+import { instantiate, isValid, Prefab } from 'cc';
 import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { ComWindowBg } from './comWindowBg';
@@ -15,6 +15,8 @@ export class CommonPopupWindow extends BaseWindow {
     protected async spawnWindowBg(title: string, prefabPath: string = 'prefab/windowBg') {
         /** 通用弹窗背景预制体 */
         const windowBgPrefab = await app.loadResMgr.loadAsset<Prefab>(prefabPath, Prefab, 'commonWindow');
+        // 窗口可能在资源加载期间随场景退出销毁，此时不再创建背景。
+        if (!isValid(this.node, true)) return null;
         /** 通用弹窗背景实例 */
         const windowBgNode = instantiate(windowBgPrefab);
         /** 通用弹窗背景挂载节点 */

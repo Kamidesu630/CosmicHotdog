@@ -158,6 +158,7 @@ export class BattleCommon extends BaseWindow {
     private _bossWaveIndicatorLoadingSet: Set<Node> = new Set();
 
     protected onDestroy() {
+        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW);
         this._autoAttackIconLoadVersion += 1;
         this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
         this.clearAllBossWaveIndicator();
@@ -197,6 +198,7 @@ export class BattleCommon extends BaseWindow {
         this.views['waringIndicator'] = null;
         this.views['task'] = null;
         this.views['getItem'] = null;
+        this.views['backpack'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -204,8 +206,8 @@ export class BattleCommon extends BaseWindow {
         this.addListener();
     }
 
-    /** 装备拾取入库后按实际实例顺序显示获取提示 */
-    public showEquipmentPickupNotice(items: EquipmentInstance[]) {
+    /** 装备拾取暂存后按顺序显示获取提示 */
+    public showEquipmentPickupNotice(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>[]) {
         this._equipmentPickupNotice.enqueue(items);
     }
 
@@ -294,6 +296,7 @@ export class BattleCommon extends BaseWindow {
         this.views['stopBtn'].active = !app.directPlayMgr.isActive;
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
+        this.bindClickEvent(this.views['backpack'], this.openBackpack, true);
         this.bindClickEvent(this.views['autoAttack'], this.toggleAutoAttack, true);
         this.refreshSkillLayout();
         this.initStatusIcon();
@@ -776,6 +779,21 @@ export class BattleCommon extends BaseWindow {
             pauseGame: true,
             resumeGameOnClose: true,
         });
+    }
+
+    /** 打开背包前暂停，加载失败或请求失效时释放暂停来源 */
+    private async openBackpack() {
+        /** 当前战斗暂停管理器，避免异步加载结束后误操作下一局 */
+        const pauseSystem = app.combatData.battlePauseSystem;
+        pauseSystem.pause(BattlePauseReason.BACKPACK);
+        try {
+            /** 唯一背包窗口实例 */
+            const window = await app.uiMgr.showUniqueWindow(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW, { pauseSystem });
+            if (window === null) pauseSystem.resume(BattlePauseReason.BACKPACK);
+        } catch (error) {
+            pauseSystem.resume(BattlePauseReason.BACKPACK);
+            console.error('[BattleCommon] 临时背包打开失败', error);
+        }
     }
 
     /** 打开局内帮助界面 */

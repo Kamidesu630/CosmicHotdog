@@ -563,6 +563,7 @@ export class GameView extends BaseView {
         if (app.combatData.trySettleMapReward()) {
             this.grantMapReward();
         }
+        if (!app.directPlayMgr.isActive) app.combatData.settleBattleBackpack();
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         this.reportCloudSaveAfterSettlement('胜利');
@@ -581,6 +582,7 @@ export class GameView extends BaseView {
         if (settledBattleGold > 0) {
             app.userModel.addGold(settledBattleGold, '无尽模式获得');
         }
+        app.combatData.settleBattleBackpack();
         this.reportCloudSaveAfterSettlement('无尽模式胜利');
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
