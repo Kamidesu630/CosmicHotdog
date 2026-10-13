@@ -33,6 +33,10 @@ interface SkillIndexRow {
 
 /** 技能拆分表配置 */
 interface SkillDataRow {
+    /** 技能业务编号 */
+    skillId: number;
+    /** 配置行等级 */
+    level: number;
     /** 技能名称 */
     name: string;
     /** 图标资源名 */
@@ -465,7 +469,22 @@ export class HeroWindow extends BaseWindow {
         const skillIndex = skillIndexTable[String(skillId)];
         /** 技能拆分表 */
         const skillTable = app.dataConfig.getTable<Record<string, SkillDataRow>>(skillIndex.table);
-        return skillTable[String(skillId)];
+        /** 界面默认展示一级配置，按行内技能编号定位 */
+        let skillData: SkillDataRow = null;
+        for (const rowKey of Object.keys(skillTable)) {
+            /** 当前技能配置行 */
+            const row = skillTable[rowKey];
+            if (row.skillId === skillId && row.level === 1) {
+                if (skillData !== null) {
+                    throw new Error(`[HeroWindow] 技能一级配置重复: table=${skillIndex.table}, skillId=${skillId}`);
+                }
+                skillData = row;
+            }
+        }
+        if (skillData === null) {
+            throw new Error(`[HeroWindow] 技能一级配置不存在: table=${skillIndex.table}, skillId=${skillId}`);
+        }
+        return skillData;
     }
 
     /** 判断技能是否为当前英雄被动技能 */

@@ -31,6 +31,10 @@ export interface EnemySkillIndexRow {
 
 /** 敌方技能拆分表配置 */
 export interface EnemySkillTableRow {
+    /** 技能业务编号 */
+    skillId: number;
+    /** 配置行等级 */
+    level: number;
     /** 技能名称 */
     name: string;
     /** 默认反应时长 */
@@ -98,7 +102,7 @@ const ENEMY_SKILL_SCRIPT_REGISTRATION_MAP: Map<string, { scriptName: string; ini
 @ccclass('EnemySkillBrainBase')
 export abstract class EnemySkillBrainBase extends UnitBrainBase {
     /** 敌方技能定义缓存 */
-    private static _enemySkillDefinitionMap: Map<number, EnemySkillRuntimeDefinition> = new Map();
+    private static _enemySkillDefinitionMap: Map<string, EnemySkillRuntimeDefinition> = new Map();
 
     /** AI 当前目标 */
     protected _attackTarget: Node = null;
@@ -247,8 +251,13 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
     }
 
     /** 获取并缓存敌方技能完整定义 */
-    protected getEnemySkillDefinition(skillId: number, ownerName: string) {
-        const cachedDefinition = EnemySkillBrainBase._enemySkillDefinitionMap.get(skillId);
+    protected getEnemySkillDefinition(skillId: number, ownerName: string, skillLevel: number = 1) {
+        if (!Number.isSafeInteger(skillLevel) || skillLevel <= 0) {
+            throw new Error(`[${ownerName}] 敌方技能等级非法: skillId=${skillId}, level=${skillLevel}`);
+        }
+        /** 技能和等级共同组成缓存键 */
+        const cacheKey = `${skillId}_${skillLevel}`;
+        const cachedDefinition = EnemySkillBrainBase._enemySkillDefinitionMap.get(cacheKey);
         if (cachedDefinition !== undefined) {
             return cachedDefinition;
         }
@@ -261,9 +270,24 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         const skillType = this.readRequiredStringField(skillIndexRow.skillType, ENEMY_SKILL_TABLE_NAME, rowKey, 'skillType');
         const tableName = this.readRequiredStringField(skillIndexRow.table, ENEMY_SKILL_TABLE_NAME, rowKey, 'table');
         const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillTableRow>>(tableName);
-        const skillRow = enemySkillTable[rowKey];
-        if (skillRow === undefined) {
-            throw new Error(`[${ownerName}] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
+        /** 仅首次创建定义时扫描拆分表，后续复用等级缓存 */
+        let skillRow: EnemySkillTableRow = null;
+        for (const configRowKey of Object.keys(enemySkillTable)) {
+            /** 当前敌方技能配置行 */
+            const row = enemySkillTable[configRowKey];
+            if (!Number.isSafeInteger(row.skillId) || row.skillId <= 0
+                || !Number.isSafeInteger(row.level) || row.level <= 0) {
+                throw new Error(`[${ownerName}] 敌方技能编号和等级必须为正整数: table=${tableName}, row=${configRowKey}`);
+            }
+            if (row.skillId === skillId && row.level === skillLevel) {
+                if (skillRow !== null) {
+                    throw new Error(`[${ownerName}] 敌方技能等级配置重复: table=${tableName}, skillId=${skillId}, level=${skillLevel}`);
+                }
+                skillRow = row;
+            }
+        }
+        if (skillRow === null) {
+            throw new Error(`[${ownerName}] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}, level=${skillLevel}`);
         }
         const scriptRegistration = ENEMY_SKILL_SCRIPT_REGISTRATION_MAP.get(skillType);
         if (scriptRegistration === undefined) {
@@ -284,7 +308,7 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
             skillRow: skillRow,
             componentCtor: componentCtor,
         };
-        EnemySkillBrainBase._enemySkillDefinitionMap.set(skillId, definition);
+        EnemySkillBrainBase._enemySkillDefinitionMap.set(cacheKey, definition);
         return definition;
     }
 
@@ -299,7 +323,7 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         const fieldNameList = Object.keys(skillRow);
         for (let i = 0; i < fieldNameList.length; i++) {
             const fieldName = fieldNameList[i];
-            if (fieldName === 'name') {
+            if (fieldName === 'name' || fieldName === 'skillId' || fieldName === 'level') {
                 continue;
             }
             const componentFieldName = ENEMY_SKILL_CONFIG_FIELD_MAP[fieldName];

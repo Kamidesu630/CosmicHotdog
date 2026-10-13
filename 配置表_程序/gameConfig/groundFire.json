@@ -1,5 +1,7 @@
 {
-  "106": {
+  "1": {
+    "level": 1,
+    "skillId": 106,
     "name": "地火",
     "damage": 25,
     "cooldown": 10,

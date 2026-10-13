@@ -1,5 +1,7 @@
 {
-  "107": {
+  "1": {
+    "level": 1,
+    "skillId": 107,
     "name": "狐爷冲击",
     "iconPath": "icon_common_skill_7",
     "defaultCooldown": true,

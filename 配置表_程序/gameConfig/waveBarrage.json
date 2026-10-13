@@ -1,5 +1,7 @@
 {
-  "105": {
+  "1": {
+    "level": 1,
+    "skillId": 105,
     "name": "波纹齐射",
     "damage": 100,
     "cooldown": 5,

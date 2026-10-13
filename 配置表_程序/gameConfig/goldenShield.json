@@ -1,5 +1,7 @@
 {
-  "105": {
+  "1": {
+    "level": 1,
+    "skillId": 105,
     "name": "金钟罩",
     "iconPath": "icon_common_skill_4",
     "defaultCooldown": false,

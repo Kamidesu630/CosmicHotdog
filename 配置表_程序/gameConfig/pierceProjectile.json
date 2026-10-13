@@ -1,5 +1,7 @@
 {
-  "101": {
+  "1": {
+    "level": 1,
+    "skillId": 101,
     "name": "贯穿攻击",
     "iconPath": "icon_common_test",
     "defaultCooldown": false,

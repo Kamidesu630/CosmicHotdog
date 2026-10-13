@@ -1,5 +1,7 @@
 {
-  "104": {
+  "1": {
+    "level": 1,
+    "skillId": 104,
     "name": "月环冲击",
     "damage": 100,
     "cooldown": 5,

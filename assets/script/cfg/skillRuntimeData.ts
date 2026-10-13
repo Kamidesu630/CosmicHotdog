@@ -183,6 +183,10 @@ interface SkillIndexRow {
 
 /** 技能拆分表原始配置 */
 interface NewSkillRow {
+    /** 技能业务编号，与 JSON 行索引无关 */
+    skillId: number;
+    /** 当前配置行的技能等级 */
+    level: number;
     /** 技能名称 */
     name: string;
     /** 技能图标资源名 */
@@ -235,6 +239,8 @@ export interface SkillRuntimeDefinition {
     scriptCtor: SkillConfigConstructor;
     /** 技能运行时配置 */
     config: BattleSkillRuntimeConfig;
+    /** 技能等级对应的运行时配置 */
+    configByLevel: Map<number, BattleSkillRuntimeConfig>;
 }
 
 /** 技能定义缓存中心 */
@@ -292,8 +298,22 @@ export class SkillRuntimeData {
     }
 
     /** 获取单个技能运行时配置 */
-    public getSkillRuntimeConfig(skillId: number) {
-        return this.getSkillDefinition(skillId).config;
+    public getSkillRuntimeConfig(skillId: number, skillLevel: number = 1) {
+        if (!Number.isSafeInteger(skillLevel) || skillLevel <= 0) {
+            throw new Error(`[SkillRuntimeData] 技能等级非法: skillId=${skillId}, skillLevel=${skillLevel}`);
+        }
+        /** 当前技能定义及等级配置 */
+        const definition = this.getSkillDefinition(skillId);
+        // 单行配置通过行内数组描述各等级，沿用现有数组取值规则。
+        if (definition.configByLevel.size === 1) {
+            return definition.config;
+        }
+        /** 按等级拆行的技能必须具有对应等级配置 */
+        const config = definition.configByLevel.get(skillLevel);
+        if (config === undefined) {
+            throw new Error(`[SkillRuntimeData] 技能等级配置不存在: skillId=${skillId}, level=${skillLevel}`);
+        }
+        return config;
     }
 
     /** 创建技能脚本节点 */
@@ -326,6 +346,8 @@ export class SkillRuntimeData {
         const skillIndexTable = this._dataConfig.getTable<Record<string, SkillIndexRow>>(SKILL_DATA_TABLE_NAME);
         const skillDefinitionMap: Map<number, SkillRuntimeDefinition> = new Map();
         const skillRowKeyList = Object.keys(skillIndexTable);
+        /** 每张拆分表只扫描一次，按技能编号和等级建立索引 */
+        const rowMapByTable: Map<string, Map<number, Map<number, NewSkillRow>>> = new Map();
         /** 技能定义总数量 */
         const totalCount = skillRowKeyList.length;
         for (let i = 0; i < skillRowKeyList.length; i++) {
@@ -338,18 +360,66 @@ export class SkillRuntimeData {
 
             const skillType = this.readRequiredStringField(skillIndexRow, 'skillType', SKILL_DATA_TABLE_NAME, skillRowKey);
             const tableName = this.readRequiredStringField(skillIndexRow, 'table', SKILL_DATA_TABLE_NAME, skillRowKey);
-            const skillTable = this._dataConfig.getTable<Record<string, NewSkillRow>>(tableName);
-            const skillRow = skillTable[skillRowKey];
-            if (skillRow === undefined) {
+            /** 当前拆分表的业务索引 */
+            let skillRowMap = rowMapByTable.get(tableName);
+            if (skillRowMap === undefined) {
+                skillRowMap = this.buildSkillRowMap(tableName);
+                rowMapByTable.set(tableName, skillRowMap);
+            }
+            /** 当前技能各等级的原始配置 */
+            const skillRowsByLevel = skillRowMap.get(skillId);
+            if (skillRowsByLevel === undefined) {
                 throw new Error(`[SkillRuntimeData] 技能拆分表缺少配置: table=${tableName}, skillId=${skillId}`);
             }
+            /** 技能注册和默认展示使用一级配置 */
+            const skillRow = skillRowsByLevel.get(1);
+            if (skillRow === undefined) {
+                throw new Error(`[SkillRuntimeData] 技能拆分表缺少一级配置: table=${tableName}, skillId=${skillId}`);
+            }
             const skillDefinition = this.buildSkillDefinition(skillId, skillType, skillRow, tableName);
+            for (const [level, row] of skillRowsByLevel) {
+                if (level !== 1) {
+                    skillDefinition.configByLevel.set(level, this.buildSkillRuntimeConfig(
+                        skillId, row, tableName, SKILL_SCRIPT_REGISTRATION_MAP.get(skillType),
+                    ));
+                }
+            }
             skillDefinitionMap.set(skillId, skillDefinition);
             if (onProgress) {
                 onProgress(i + 1, totalCount);
             }
         }
         return skillDefinitionMap;
+    }
+
+    /** 从行内字段建立技能和等级索引，禁止使用 JSON 键作为技能编号 */
+    private buildSkillRowMap(tableName: string) {
+        /** 原始拆分表 */
+        const table = this._dataConfig.getTable<Record<string, NewSkillRow>>(tableName);
+        /** 技能编号和等级索引 */
+        const skillRowMap: Map<number, Map<number, NewSkillRow>> = new Map();
+        for (const rowKey of Object.keys(table)) {
+            /** 当前配置行 */
+            const row = table[rowKey];
+            for (const fieldName of ['skillId', 'level']) {
+                /** 当前业务编号或等级 */
+                const value = row[fieldName];
+                if (!Number.isSafeInteger(value) || (value as number) <= 0) {
+                    throw new Error(`[SkillRuntimeData] 技能表字段必须为正整数: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${value}`);
+                }
+            }
+            /** 当前技能的等级索引 */
+            let rowsByLevel = skillRowMap.get(row.skillId);
+            if (rowsByLevel === undefined) {
+                rowsByLevel = new Map();
+                skillRowMap.set(row.skillId, rowsByLevel);
+            }
+            if (rowsByLevel.has(row.level)) {
+                throw new Error(`[SkillRuntimeData] 技能等级配置重复: table=${tableName}, row=${rowKey}, skillId=${row.skillId}, level=${row.level}`);
+            }
+            rowsByLevel.set(row.level, row);
+        }
+        return skillRowMap;
     }
 
     /** 直接由配置表构建技能定义 */
@@ -363,13 +433,16 @@ export class SkillRuntimeData {
         if (scriptCtor === null || scriptCtor === undefined) {
             throw new Error(`[SkillRuntimeData] 硬编码技能脚本未注册: skillId=${skillId}, scriptName=${scriptName}`);
         }
+        /** 一级运行时配置，同时作为默认展示配置 */
+        const config = this.buildSkillRuntimeConfig(skillId, skillRow, tableName, scriptRegistration);
         return {
             skillId: skillId,
             skillType: skillType,
             scriptName: scriptName,
             scriptCtor: scriptCtor,
             configInitializationSkillId: scriptRegistration.initializationSkillId,
-            config: this.buildSkillRuntimeConfig(skillId, skillRow, tableName, scriptRegistration),
+            config: config,
+            configByLevel: new Map([[1, config]]),
         } as SkillRuntimeDefinition;
     }
 

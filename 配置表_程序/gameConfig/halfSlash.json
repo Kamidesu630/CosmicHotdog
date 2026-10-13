@@ -1,5 +1,7 @@
 {
-  "107": {
+  "1": {
+    "level": 1,
+    "skillId": 107,
     "name": "半场刀",
     "damage": 100,
     "cooldown": 10,

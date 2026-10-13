@@ -1,5 +1,7 @@
 {
-  "103": {
+  "1": {
+    "level": 1,
+    "skillId": 103,
     "name": "杀戮加速",
     "iconPath": "icon_common_skill_3",
     "defaultCooldown": false,

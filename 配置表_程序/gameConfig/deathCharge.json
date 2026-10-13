@@ -1,5 +1,7 @@
 {
-  "101": {
+  "1": {
+    "level": 1,
+    "skillId": 101,
     "name": "死亡冲撞",
     "damage": 100,
     "cooldown": 5,

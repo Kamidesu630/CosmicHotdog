@@ -1,5 +1,7 @@
 {
-  "1008": {
+  "1": {
+    "level": 1,
+    "skillId": 1008,
     "name": "冰甲",
     "iconPath": "icon_common_weapon_8",
     "defaultCooldown": false,
@@ -47,7 +49,9 @@
     "armorEntryDamageScale": 0.3,
     "maxHpEntryDamageScale": 0.15
   },
-  "10008": {
+  "2": {
+    "level": 1,
+    "skillId": 10008,
     "name": "永续冰甲",
     "iconPath": "icon_common_weapon_8",
     "defaultCooldown": false,

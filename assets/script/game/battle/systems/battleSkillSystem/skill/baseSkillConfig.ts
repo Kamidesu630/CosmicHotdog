@@ -135,6 +135,7 @@ const SKILL_TABLE_COMMON_FIELD_MAP: Record<string, string> = {
 /** 不写入技能组件的运行时描述字段 */
 const SKILL_RUNTIME_METADATA_FIELD_SET: Set<string> = new Set([
     'skillId',
+    'level',
     'skillName',
     'name',
     'iconPath',

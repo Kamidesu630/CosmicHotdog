@@ -1,5 +1,7 @@
 {
-  "102": {
+  "1": {
+    "level": 1,
+    "skillId": 102,
     "name": "惊涛骇浪",
     "iconPath": "icon_common_skill_2",
     "defaultCooldown": true,

@@ -23,7 +23,9 @@ const skillRoot = 'assets/script/game/battle/systems/battleSkillSystem/skill/';
 /** 按当前配置构建完整继承开关，明确提供新增中性系数。 */
 function config(id, changes = {}) {
     /** 当前技能表行。 */
-    const row = readConfig(registrations[id].table)[id];
+    const row = Object.values(readConfig(registrations[id].table))
+        .find(row => row.skillId === Number(id) && row.level === 1);
+    assert.ok(row, `技能一级配置缺失: skillId=${id}`);
     /** 基础属性编号到实际属性键的配置映射。 */
     const attributes = readConfig('attributeData');
     return { ...row, skillId: Number(id), affectedAttrIdList: row.attrId === undefined ? [] : row.attrId,
@@ -364,7 +366,9 @@ test('真实配置构建为26技能提供功能系数，自建配置保持属性
     const Base = currentMethods(skillRoot + 'baseSkillConfig.ts', ['buildBaseAttributeSkillConfig']);
     for (const [id, registration] of Object.entries(registrations)) {
         /** 当前配置完整运行结果。 */
-        const row = readConfig(registration.table)[id];
+        const row = Object.values(readConfig(registration.table))
+            .find(row => row.skillId === Number(id) && row.level === 1);
+        assert.ok(row, `技能一级配置缺失: skillId=${id}`);
         const preview = runtime.buildSkillRuntimeConfig(Number(id), row, registration.table, { castMode: 'auto', isUpgrade: true });
         assert.equal(preview.rangeCoefficient, 1);
         assert.equal(preview.durationCoefficient, 1);

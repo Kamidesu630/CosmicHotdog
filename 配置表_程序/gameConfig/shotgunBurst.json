@@ -1,5 +1,45 @@
 {
-  "104": {
+  "1": {
+    "level": 1,
+    "skillId": 104,
+    "name": "灵符爆发",
+    "iconPath": "icon_common_skill_1",
+    "defaultCooldown": false,
+    "damage": [
+      70
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 500,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [
+      3
+    ],
+    "projectileCountByLevel": [
+      5
+    ],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  },
+  "2": {
+    "level": 2,
+    "skillId": 104,
     "name": "灵符爆发",
     "iconPath": "icon_common_skill_1",
     "defaultCooldown": false,

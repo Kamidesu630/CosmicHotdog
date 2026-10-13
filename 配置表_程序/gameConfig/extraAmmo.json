@@ -1,5 +1,7 @@
 {
-  "106": {
+  "1": {
+    "level": 1,
+    "skillId": 106,
     "name": "双生火焰",
     "iconPath": "icon_common_skill_6",
     "defaultCooldown": false,

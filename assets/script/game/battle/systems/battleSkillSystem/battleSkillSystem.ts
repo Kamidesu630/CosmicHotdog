@@ -9,6 +9,7 @@ import {
 } from '../../../../cfg/skillRuntimeData';
 import {
     BaseSkillConfig,
+    BattleSkillRuntimeConfig,
     BattleSkillCastResult,
     BattleSkillSourceRuntime,
 } from './skill/baseSkillConfig';
@@ -75,6 +76,8 @@ const HERO_CONICAL_INDICATOR_BUNDLE = 'skill';
 
 /** 技能注册记录 */
 interface BattleSkillRecord {
+    /** 当前等级运行时配置，升级时更新 */
+    skillRuntimeConfig: BattleSkillRuntimeConfig;
     /** 来源唯一键 */
     sourceKey: string;
     /** 施法者节点 */
@@ -177,6 +180,7 @@ export class BattleSkillSystem extends BaseWindow {
         this.node.addChild(configNode);
 
         const record: BattleSkillRecord = {
+            skillRuntimeConfig: skillDefinition.config,
             sourceKey: sourceKey,
             casterNode: casterNode,
             campId: campId | 0,
@@ -230,6 +234,12 @@ export class BattleSkillSystem extends BaseWindow {
         const safeSkillLevel = skillLevel | 0;
         if (safeSkillLevel <= 0) {
             throw new Error(`[BattleSkillSystem] 技能等级非法: skillId=${skillId}, skillLevel=${skillLevel}`);
+        }
+        /** 当前等级配置，只有配置行切换时重新应用组件参数 */
+        const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(record.skillId, safeSkillLevel);
+        if (record.skillRuntimeConfig !== skillRuntimeConfig) {
+            record.skillConfig.applyRuntimeConfig(skillRuntimeConfig);
+            record.skillRuntimeConfig = skillRuntimeConfig;
         }
         record.skillLevel = safeSkillLevel;
         if (!record.isSkillLevelInitialized && record.needRefreshDefaultCooldownByInitialLevel) {
@@ -618,7 +628,7 @@ export class BattleSkillSystem extends BaseWindow {
         Object.defineProperty(skillSource, 'skillRuntimeConfig', {
             configurable: true,
             enumerable: true,
-            get: () => app.skillRuntimeData.getSkillRuntimeConfig(record.skillId),
+            get: () => record.skillRuntimeConfig,
         });
         Object.defineProperty(skillSource, 'skillLevel', {
             configurable: true,

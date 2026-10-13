@@ -116,10 +116,15 @@ function convertExcelFiles(files: string[], outputPath: string, generateTypes: b
 
             workbook.SheetNames.forEach((sheetName: string) => {
                 const worksheet = workbook.Sheets[sheetName];
+                // A1 字段固定作为 JSON 索引，字段名称不受限制。
+                const keyFieldName = worksheet['A1'].v;
+                if (typeof keyFieldName !== 'string' || keyFieldName.trim() === '') {
+                    throw new Error(`工作表 ${sheetName} 的 A1 必须填写索引字段名`);
+                }
                 const rawData = XLSX.utils.sheet_to_json(worksheet, { raw: false });
 
                 // 智能处理Excel数据，转换为键值对对象格式
-                const processedData = processExcelData(rawData);
+                const processedData = processExcelData(rawData, keyFieldName);
 
                 // 导出文件直接使用工作表名，避免叠加Excel文件名前缀
                 const jsonFileName = `${sheetName}.json`;
@@ -339,7 +344,7 @@ function toPascalCase(str: string): string {
  * 第3行：类型说明（不参与转换）
  * 第4行开始：实际数据
  */
-function processExcelData(rawData: any[]): Record<string, any> {
+function processExcelData(rawData: any[], keyFieldName: string): Record<string, any> {
     if (!rawData || rawData.length === 0) {
         return {};
     }
@@ -349,17 +354,6 @@ function processExcelData(rawData: any[]): Record<string, any> {
     // 第1行字段名由 sheet_to_json 作为对象键，这里直接使用
     const fieldNames = Object.keys(rawData[0]);
     if (fieldNames.length === 0) {
-        return {};
-    }
-
-    // 找到KEY字段名
-    const keyFieldName = fieldNames.find(key =>
-        key.includes('KEY') || key.includes('key') || key.includes('Key') ||
-        key.includes('编号') || key.includes('ID') || key.includes('id')
-    );
-
-    if (!keyFieldName) {
-        console.warn('[Excel Plugin] No KEY field found in:', fieldNames);
         return {};
     }
 
@@ -394,6 +388,9 @@ function processExcelData(rawData: any[]): Record<string, any> {
     dataRows.forEach(row => {
         const keyValue = row[keyFieldName];
         if (keyValue === undefined || keyValue === null) return;
+        if (Object.prototype.hasOwnProperty.call(result, keyValue)) {
+            throw new Error(`索引字段 ${keyFieldName} 存在重复值: ${keyValue}`);
+        }
 
         const dataObject: Record<string, any> = {};
 
