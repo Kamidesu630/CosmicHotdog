@@ -246,6 +246,17 @@ export class MapInitSystems extends BaseWindow {
                 PoolCapacityPolicy.BUSINESS_RECYCLE,
             )
         );
+        registerTaskList.push(
+            app.objectPoolManager.registerConfigByPath(
+                'dropExp',
+                'prefab/item/dropExp',
+                25,
+                100,
+                'battleCommon',
+                'DropItem',
+                PoolCapacityPolicy.BUSINESS_RECYCLE,
+            )
+        );
         const itemRuntimeIterator = app.itemRuntimeData.itemRuntimeMap.values();
         for (const itemRuntime of itemRuntimeIterator) {
             if (!itemRuntime.isSpecialDrop) {

@@ -146,7 +146,7 @@ export class DropRegistrySystem extends BaseWindow {
      * 因此必须以对象池提供的活跃节点为准，不能只遍历已注册掉落物。
      */
     private recycleOldestActiveDropItem(poolKey: string, oldestActiveNode: Node) {
-        if (poolKey !== 'dropItem' && !poolKey.startsWith('dropItem_special_')) {
+        if (poolKey !== 'dropItem' && poolKey !== 'dropExp' && !poolKey.startsWith('dropItem_special_')) {
             return false;
         }
         const dropItem = oldestActiveNode.getComponent(DropItem);

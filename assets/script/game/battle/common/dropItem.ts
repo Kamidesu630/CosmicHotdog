@@ -15,7 +15,7 @@ export const TREASURE_EQUIPMENT_DROP_POOL_KEY = 'treasureEquipmentDrop';
 /** 获取物品对应的掉落对象池键名 */
 export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
     if (!itemRuntime.isSpecialDrop) {
-        return 'dropItem';
+        return itemRuntime.itemType === 'exp' ? 'dropExp' : 'dropItem';
     }
     return `dropItem_special_${itemRuntime.itemId}`;
 }
