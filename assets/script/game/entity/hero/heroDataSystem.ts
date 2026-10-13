@@ -3,6 +3,7 @@ import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel } from "..
 import { HeroRuntimeData } from "../../../cfg/heroRuntimeData";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
 import { buildHeroPowerSnapshot, HeroPowerEffect } from '../../../model/heroPowerSnapshot';
+import { getHeroStarEffects, getHeroStarGrowth, HERO_MAX_STAR, HeroStarGrowthRow } from '../../../cfg/heroStarGrowthData';
 
 /** 体魄强化局外属性键 */
 const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';
@@ -45,6 +46,7 @@ export class HeroDataSystem {
             heroId: safeHeroId,
             unlocked: this._heroRuntimeData.getHeroRuntime(safeHeroId).defaultUnlocked,
             outGameLevel: 0,
+            fragmentCount: 0,
             attributeUpgradeList: [],
         };
         heroList.push(newHeroData);
@@ -53,13 +55,13 @@ export class HeroDataSystem {
     }
 
     /** 获取角色局外最终属性快照，固定属性先相加再应用百分比成长 */
-    public getHeroPreviewAttributes(heroId: number) {
+    public getHeroPreviewAttributes(heroId: number, star: number = this.getHeroData(heroId).outGameLevel) {
         /** 角色基础配置 */
         const hero = this._heroRuntimeData.getHeroRuntime(heroId);
         /** 当前角色穿戴装备的固定属性加成 */
         const equipment = this._userModel.equipment.getHeroAttributes(heroId);
         /** 当前角色已生效的局外效果 */
-        const effects: HeroPowerEffect[] = [];
+        const effects: HeroPowerEffect[] = this.getHeroStarEffects(heroId, star);
         /** 局外商店完整配置 */
         const configs = buildShopUpgradeConfigList(app.dataConfig);
         for (const config of configs) {
@@ -80,10 +82,69 @@ export class HeroDataSystem {
                 }
             }
         }
-        return buildHeroPowerSnapshot({
+        /** 与战斗一致的局外最终属性 */
+        const snapshot = buildHeroPowerSnapshot({
             attack: hero.baseAttack, armor: hero.armor, maxHp: hero.health, moveSpeed: hero.speed,
             critRate: hero.baseCritRate, critDamage: hero.baseCritDamage, pickupRange: hero.pickupRadius,
         }, equipment, effects);
+        /** 自然恢复固定加成 */
+        let regenFlat = 0;
+        /** 自然恢复百分比加成 */
+        let regenPercent = 0;
+        for (const effect of effects) {
+            if (effect.key === 'addHealthRegen') regenFlat += effect.value;
+            if (effect.key === 'addHealthRegenPct') regenPercent += effect.value;
+        }
+        return { ...snapshot, displayAttributes: { ...snapshot.powerAttributes,
+            critDamage: snapshot.powerAttributes.critDamage + hero.baseCritDamage,
+            hpRegen: (hero.hpRegen + regenFlat) * (100 + regenPercent) / 100 } };
+    }
+
+    /** 查询角色累计星级效果 */
+    public getHeroStarEffects(heroId: number, star: number = this.getHeroData(heroId).outGameLevel) {
+        return getHeroStarEffects(app.dataConfig.getTable<Record<string, HeroStarGrowthRow>>('heroStarGrowthData'),
+            this._heroRuntimeData.getHeroRuntime(heroId).starGrowthGroupId, star);
+    }
+
+    /** 查询下一星配置，满星属于正常业务分支 */
+    public getNextHeroStarGrowth(heroId: number) {
+        /** 当前角色存档 */
+        const heroData = this.getHeroData(heroId);
+        if (heroData.outGameLevel === HERO_MAX_STAR) return null;
+        return getHeroStarGrowth(app.dataConfig.getTable<Record<string, HeroStarGrowthRow>>('heroStarGrowthData'),
+            this._heroRuntimeData.getHeroRuntime(heroId).starGrowthGroupId, heroData.outGameLevel + 1);
+    }
+
+    /** 根据碎片物品编号增加对应角色碎片，并持久化通知界面 */
+    public addHeroFragments(itemId: number, count: number) {
+        if (!Number.isSafeInteger(count) || count <= 0) {
+            throw new Error(`[HeroDataSystem] 碎片数量非法: itemId=${itemId}, count=${count}`);
+        }
+        /** 碎片对应角色 */
+        const hero = Array.from(this._heroRuntimeData.heroRuntimeMap.values()).find(value => value.fragmentItemId === itemId);
+        if (hero === undefined) throw new Error(`[HeroDataSystem] 碎片没有对应角色: itemId=${itemId}`);
+        /** 当前角色存档 */
+        const heroData = this.getHeroData(hero.heroId);
+        if (!Number.isSafeInteger(heroData.fragmentCount + count)) throw new Error('[HeroDataSystem] 碎片数量超出安全整数范围');
+        heroData.fragmentCount += count;
+        this._userModel.heroList = this._userModel.heroList;
+    }
+
+    /** 同步扣除碎片并进阶一次，连续点击时每次重新检查存档 */
+    public advanceHero(heroId: number) {
+        /** 当前角色存档 */
+        const heroData = this.getHeroData(heroId);
+        /** 下一星配置 */
+        const growth = this.getNextHeroStarGrowth(heroId);
+        if (!heroData.unlocked || growth === null || heroData.fragmentCount < growth.fragmentCost) return null;
+        /** 进阶前完整属性 */
+        const before = this.getHeroPreviewAttributes(heroId);
+        /** 进阶后完整属性，先计算成功再修改存档 */
+        const after = this.getHeroPreviewAttributes(heroId, growth.star);
+        heroData.fragmentCount -= growth.fragmentCost;
+        heroData.outGameLevel = growth.star;
+        this._userModel.heroList = this._userModel.heroList;
+        return { heroId, star: growth.star, growth, before, after };
     }
 
     /** 最终角色属性只评分一次，不叠加六件装备评分 */
@@ -436,3 +497,4 @@ export class HeroDataSystem {
         }
     }
 }
+

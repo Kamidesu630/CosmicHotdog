@@ -1,4 +1,4 @@
-﻿import { _decorator, Node } from 'cc';
+import { _decorator, Node } from 'cc';
 import app from '../../../app';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -51,6 +51,10 @@ export class BattleItemSystem extends BaseWindow {
         /** 经验拾取倍率 */
         experienceMultiplier: number = 1,
     ) {
+        if (itemRuntime.itemType === 'fragment') {
+            app.heroDataSystem.addHeroFragments(itemRuntime.itemId, 1);
+            return;
+        }
         if (!Number.isFinite(experienceMultiplier) || experienceMultiplier <= 0) {
             throw new Error(`[BattleItemSystem] 经验拾取倍率非法: itemId=${itemRuntime.itemId}, multiplier=${experienceMultiplier}`);
         }
@@ -65,3 +69,4 @@ export class BattleItemSystem extends BaseWindow {
         app.combatData.battleEffectSystem.applyEffectList(itemRuntime.effectList, context, targetNode);
     }
 }
+

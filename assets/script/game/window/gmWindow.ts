@@ -36,6 +36,9 @@ interface GmWindowInitData {
 
 @ccclass('GmWindow')
 export class GmWindow extends BaseWindow {
+    /** GM 单次给予每个角色的碎片数量 */
+    private readonly _heroFragmentAmount = 999;
+
     /** 属性词条编号最小值 */
     private static readonly STATS_ENTRY_MIN_ID: number = 101;
 
@@ -118,6 +121,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_gameOver'], this.onClickEnterGameOver);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_5'), this.onClickAddSkillDamage);
+        this.bindClickEvent(this.views['layout_6'].getChildByName('btn_6'), this.onClickAddAllHeroFragments);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_1'), this.onClickShowWeaponEntryConsole);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_2'), this.onClickShowStatsEntryConsole);
         this.bindClickEvent(this.views['btn_itemConsole'], this.onClickShowItemConsole);
@@ -471,6 +475,14 @@ export class GmWindow extends BaseWindow {
     /** 点击增加金币 */
     private onClickAddGold() {
         app.userModel.gold = app.userModel.gold + GM_ADD_GOLD_AMOUNT;
+    }
+
+    /** 点击给予所有角色各 999 个碎片，沿用碎片存档与通知流程 */
+    private onClickAddAllHeroFragments() {
+        /** 当前角色运行时配置 */
+        for (const hero of app.heroRuntimeData.heroRuntimeMap.values()) {
+            app.heroDataSystem.addHeroFragments(hero.fragmentItemId, this._heroFragmentAmount);
+        }
     }
 
     /** 点击立即生成一条奖励支线，成功后关闭GM并恢复战斗 */

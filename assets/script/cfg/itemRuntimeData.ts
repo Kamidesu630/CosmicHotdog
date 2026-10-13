@@ -250,14 +250,16 @@ export class ItemRuntimeData {
             const itemId = this.parseConfigKeyId('dropItemData', itemRowKey, 'itemId');
             /** 宝箱由宝箱系统负责外观与奖励，不使用普通拾取效果 */
             const isBox = itemRow.itemType === 'box';
+            /** 碎片直接入角色存档，不执行战斗属性效果 */
+            const hasNoPickupEffects = isBox || itemRow.itemType === 'fragment';
             /** 特殊掉落预制体配置 */
             const specialDropConfig = this.readSpecialDropConfig(itemRow, itemRowKey);
             /** 效果编号列表 */
-            const effectIdList = isBox ? [] : this.readRequiredEffectIdListField(itemRow, 'effectId', 'dropItemData', itemRowKey);
+            const effectIdList = hasNoPickupEffects ? [] : this.readRequiredEffectIdListField(itemRow, 'effectId', 'dropItemData', itemRowKey);
             /** 效果数值列表 */
-            const effectValueList = isBox ? [] : this.readRequiredNumberListField(itemRow, 'effectValue', 'dropItemData', itemRowKey, false);
+            const effectValueList = hasNoPickupEffects ? [] : this.readRequiredNumberListField(itemRow, 'effectValue', 'dropItemData', itemRowKey, false);
             /** 效果持续时间列表 */
-            const effectDurationList = isBox ? [] : this.readRequiredNumberListField(itemRow, 'effectDuration', 'dropItemData', itemRowKey, false);
+            const effectDurationList = hasNoPickupEffects ? [] : this.readRequiredNumberListField(itemRow, 'effectDuration', 'dropItemData', itemRowKey, false);
             /** 掉落物持续时间 */
             const dropDuration = this.readDropDuration(itemRow, itemRowKey);
             this.ensureListLengthMatch(itemRowKey, 'effectId', effectIdList.length, 'effectValue', effectValueList.length);

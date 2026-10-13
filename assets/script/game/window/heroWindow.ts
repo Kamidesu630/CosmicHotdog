@@ -3,6 +3,7 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { HeroRuntime } from '../../cfg/heroRuntimeData';
+import { HERO_MAX_STAR } from '../../cfg/heroStarGrowthData';
 
 const { ccclass } = _decorator;
 
@@ -54,6 +55,20 @@ interface SkillTipsView {
 
 @ccclass('heroWindow')
 export class HeroWindow extends BaseWindow {
+    /** 固定五颗星的点亮节点 */
+    private _starImages: Node[] = [];
+    /** 碎片进度条 */
+    private _fragmentBar: Sprite;
+    /** 碎片数量文本 */
+    private _fragmentNum: Label;
+    /** 碎片名称文本 */
+    private _fragmentName: Label;
+    /** 碎片图标组件 */
+    private _fragmentSprite: Sprite;
+    /** 可进阶按钮 */
+    private _advanceButton: Node;
+    /** 禁用进阶按钮 */
+    private _advanceDisable: Node;
     /** 角色大立绘挂载点 */
     private _mainHeroNode: Node = null;
 
@@ -153,6 +168,8 @@ export class HeroWindow extends BaseWindow {
         this.views['skill_3'] = null;
         this.views['appearance'] = null;
         this.views['descTouch'] = null;
+        this.views['upgrading'] = null;
+        this.views['starLayout'] = null;
     }
 
     public initUI(data?: any) {
@@ -189,6 +206,27 @@ export class HeroWindow extends BaseWindow {
     /** 绑定窗口交互与数据事件 */
     private addListener(data?: { heroId?: number }) {
         this.cacheNode();
+        /** 星级布局及模板 */
+        const starLayout = this.views['starLayout'];
+        /** 星星模板 */
+        const starTemplate = starLayout.getChildByName('star_1');
+        for (let index = 0; index < HERO_MAX_STAR; index++) {
+            /** 当前星星节点 */
+            const star = index === 0 ? starTemplate : instantiate(starTemplate);
+            if (index > 0) starLayout.addChild(star);
+            this._starImages.push(star.getChildByName('img_2'));
+        }
+        /** 进阶碎片展示区 */
+        const fragment = this.views['upgrading'].getChildByName('hero');
+        this._fragmentBar = fragment.getChildByName('bar').getComponent(Sprite);
+        this._fragmentNum = fragment.getChildByName('num').getComponent(Label);
+        this._fragmentName = fragment.getChildByName('name').getComponent(Label);
+        this._fragmentSprite = fragment.getChildByName('fragment').getComponent(Sprite);
+        /** 进阶按钮容器 */
+        const advanceButtons = this.views['upgrading'].getChildByName('btn');
+        this._advanceButton = advanceButtons.getChildByName('confirm');
+        this._advanceDisable = advanceButtons.getChildByName('disable');
+        this.bindClickEvent(this._advanceButton, this.onClickAdvanceHero);
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose,true,'close');
         this.bindClickEvent(this._normalButtonNode, this.onClickUseHero,true);
         for (let i = 0; i < this._skillTipsViewList.length; i++) {
@@ -289,7 +327,7 @@ export class HeroWindow extends BaseWindow {
             this._heroHeadNodeMap.set(heroRuntime.heroId, heroHeadNode);
             this.bindClickEvent(heroHeadNode, () => {
                 if (this._selectedHeroId !== heroRuntime.heroId) {
-                    this.selectHero(heroRuntime.heroId);
+                    this.selectHero(heroRuntime.heroId).catch(error => console.error('[HeroWindow] 切换角色失败', error));
                 }
             });
             loadTaskList.push(this.loadHeroHeadSprite(heroHeadNode, heroRuntime, refreshVersion));
@@ -324,12 +362,12 @@ export class HeroWindow extends BaseWindow {
         const refreshVersion = ++this._detailRefreshVersion;
         this._selectedHeroId = heroRuntime.heroId;
         this.refreshHeroProfileState();
-        this.refreshHeroBasicInfo(heroRuntime);
 
         await Promise.all([
             this.refreshHeroPrefab(this._mainHeroNode, heroRuntime.bigSpinePath, heroRuntime.bundle, refreshVersion),
             this.refreshHeroPrefab(this._heroSpineNode, heroRuntime.battlePreviewPath, heroRuntime.bundle, refreshVersion),
             this.refreshSkillList(heroRuntime, refreshVersion),
+            this.refreshFragmentIcon(heroRuntime, refreshVersion),
         ]);
     }
 
@@ -544,6 +582,45 @@ export class HeroWindow extends BaseWindow {
         this._normalButtonNode.active = !isSelectedHeroUsing;
         this._normalButtonLabel.string = isSelectedHeroUnlocked ? '出战' : isHeroUnlockClaimable ? '解锁' : '未解锁';
         this._disableButtonNode.active = isSelectedHeroUsing;
+        this.refreshAdvanceState();
+        this.refreshHeroBasicInfo(app.heroRuntimeData.getHeroRuntime(this._selectedHeroId));
+    }
+
+    /** 按当前存档刷新星级、进度及进阶按钮 */
+    private refreshAdvanceState() {
+        /** 当前角色存档 */
+        const heroData = app.heroDataSystem.getHeroData(this._selectedHeroId);
+        /** 下一星配置，满星时为空 */
+        const growth = app.heroDataSystem.getNextHeroStarGrowth(this._selectedHeroId);
+        for (let index = 0; index < this._starImages.length; index++) {
+            this._starImages[index].active = index < heroData.outGameLevel;
+        }
+        this._fragmentBar.fillRange = growth === null ? 1 : Math.min(1, heroData.fragmentCount / growth.fragmentCost);
+        this._fragmentNum.string = growth === null ? '已满星' : `${heroData.fragmentCount}/${growth.fragmentCost}`;
+        this._advanceButton.active = heroData.unlocked && growth !== null && heroData.fragmentCount >= growth.fragmentCost;
+        this._advanceDisable.active = !this._advanceButton.active;
+        this._advanceDisable.getChildByName('txt').getComponent(Label).string = growth === null ? '已满星' : heroData.unlocked ? '碎片不足' : '未解锁';
+    }
+
+    /** 选择角色时加载对应碎片外观，旧请求不覆盖新角色 */
+    private async refreshFragmentIcon(hero: HeroRuntime, refreshVersion: number) {
+        /** 角色碎片配置 */
+        const fragment = app.dataConfig.getTable<Record<string, { name: string; itemPath: string }>>('dropItemData')[String(hero.fragmentItemId)];
+        this._fragmentName.string = fragment.name;
+        this._fragmentSprite.spriteFrame = null;
+        /** 对应角色碎片图片 */
+        const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${fragment.itemPath}/spriteFrame`, SpriteFrame, 'common');
+        if (!this.isDetailRefreshValid(refreshVersion)) return;
+        this._fragmentSprite.spriteFrame = frame;
+    }
+
+    /** 执行进阶并打开本次属性变化弹窗 */
+    private onClickAdvanceHero() {
+        /** 已成功保存的本次进阶结果 */
+        const result = app.heroDataSystem.advanceHero(this._selectedHeroId);
+        if (result === null) return;
+        app.uiMgr.showWindow(AppEventType.GAME_HERO_ADVANCE_POP_WINDOW, result)
+            .catch(error => console.error('[HeroWindow] 进阶成功弹窗打开失败', error));
     }
 
     /** 点击出战按钮 */
@@ -576,3 +653,4 @@ export class HeroWindow extends BaseWindow {
         this.closeSelf();
     }
 }
+

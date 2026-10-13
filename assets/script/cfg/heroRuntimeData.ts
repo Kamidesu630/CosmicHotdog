@@ -2,6 +2,10 @@ import { DataConfig } from './dataConfig';
 
 /** 英雄原始配置 */
 interface HeroRow {
+    /** 角色碎片物品编号 */
+    fragmentItemId: number;
+    /** 星级成长组编号 */
+    starGrowthGroupId: number;
     /** 英雄键 */
     key: string;
     /** 英雄名称 */
@@ -76,6 +80,10 @@ export interface HeroLevelRuntime {
 
 /** 英雄运行时数据 */
 export interface HeroRuntime {
+    /** 角色碎片物品编号 */
+    fragmentItemId: number;
+    /** 星级成长组编号 */
+    starGrowthGroupId: number;
     /** 英雄编号 */
     heroId: number;
     /** 英雄键 */
@@ -374,6 +382,8 @@ export class HeroRuntimeData {
                 baseAttackAnim: Number(heroRow.baseAttackAnim),
                 useFrameAnimation: heroRow.animation === true,
                 defaultUnlocked: this.readRequiredBooleanField(heroRow, 'defaultUnlocked', 'heroData', heroRowKey),
+                fragmentItemId: this.readRequiredNumberField(heroRow, 'fragmentItemId', 'heroData', heroRowKey),
+                starGrowthGroupId: this.readRequiredNumberField(heroRow, 'starGrowthGroupId', 'heroData', heroRowKey),
                 useSkillList: this.readUseSkillIdList(heroRow, 'heroData', heroRowKey),
                 initWeaponEntryIdList: this.readInitWeaponEntryIdList(heroRow, 'heroData', heroRowKey),
                 pickupRadius: Number(heroRow.pickupRadius),
@@ -578,3 +588,4 @@ export class HeroRuntimeData {
         }
     }
 }
+

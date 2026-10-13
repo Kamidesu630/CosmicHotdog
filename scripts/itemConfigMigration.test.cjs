@@ -104,8 +104,12 @@ async function main() {
     /** 实际掉落运行时 */
     const items = new ItemRuntimeData(config, effects, loader);
     await items.ensureInitialized();
-    assert.equal(items.itemRuntimeMap.size, 6);
-    assert.equal(iconRequests.length, 5);
+    assert.equal(items.itemRuntimeMap.size, 8);
+    assert.equal(iconRequests.length, 7);
+    for (const itemId of [20001, 20002]) {
+        assert.equal(items.getItemRuntime(itemId).itemType, 'fragment');
+        assert.deepEqual(items.getItemRuntime(itemId).effectList, []);
+    }
     assert.equal(items.getItemRuntime(501).effectList[0].effectKey, 'addGold');
     assert.equal(items.getItemRuntime(502).effectList[0].effectKey, 'addExp');
     assert.equal(items.getItemRuntime(505).effectList[0].effectKey, 'addPhysical');

@@ -1,4 +1,4 @@
-﻿import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
+import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
@@ -23,7 +23,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     '301bossTimeData', 'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
     'colorAffixData', 'combatPowerWeightData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentGrowthData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
-    'heroData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
+    'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1','spawnWaveData2',
     'questData', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
@@ -514,3 +514,4 @@ export class DataConfig {
         return (index + 1) | 0;
     }
 }
+

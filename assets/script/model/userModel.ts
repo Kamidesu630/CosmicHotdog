@@ -18,8 +18,10 @@ export interface PlayerHeroData {
     heroId: number;
     /**是否已解锁*/
     unlocked: boolean;
-    /**局外升级等级*/
+    /**局外进阶星级，零至五星*/
     outGameLevel: number;
+    /** 当前持有的角色碎片数量 */
+    fragmentCount: number;
     /**局外属性购买数据列表*/
     attributeUpgradeList: PlayerHeroAttributeUpgradeData[];
 }
@@ -487,6 +489,7 @@ export class UserModel{
             heroId: 1,
             unlocked: true,
             outGameLevel: 0,
+            fragmentCount: 0,
             attributeUpgradeList: [],
         },
     ];
@@ -972,6 +975,7 @@ export class UserModel{
                         heroId: 1,
                         unlocked: true,
                         outGameLevel: 0,
+                        fragmentCount: 0,
                         attributeUpgradeList: [],
                     },
                 ],
@@ -1253,10 +1257,18 @@ export class UserModel{
         for (let i = 0; i < heroList.length; i++) {
             /** 当前英雄数据 */
             const heroData = heroList[i];
+            // 旧存档没有碎片字段，仅在存档迁移边界补零。
+            /** 当前碎片数量 */
+            const fragmentCount = heroData.fragmentCount === undefined ? 0 : heroData.fragmentCount;
+            if (!Number.isSafeInteger(fragmentCount) || fragmentCount < 0 ||
+                !Number.isInteger(heroData.outGameLevel) || heroData.outGameLevel < 0 || heroData.outGameLevel > 5) {
+                throw new Error(`[UserModel] 角色进阶存档非法: heroId=${heroData.heroId}`);
+            }
             nextHeroList.push({
                 heroId: heroData.heroId | 0,
                 unlocked: heroData.unlocked === true,
                 outGameLevel: Math.max(0, heroData.outGameLevel | 0),
+                fragmentCount,
                 attributeUpgradeList: this.cloneAttributeUpgradeList(heroData.attributeUpgradeList),
             });
         }
@@ -1354,3 +1366,4 @@ export class UserModel{
         return nextTaskProgressMap;
     }
 }
+

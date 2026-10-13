@@ -40,6 +40,7 @@ function createBattle() {
             return tables.get(name);
         } },
         heroDataSystem: { hasAvailableShopUpgradeEntryKey: () => true,
+            getHeroStarEffects: () => load('assets/script/cfg/heroStarGrowthData.ts').getHeroStarEffects(readConfig('heroStarGrowthData'), 1001, app.userModel.starLevel),
             getCurrentHeroAttributeUpgradeLevel: key => purchases.has(key) ? purchases.get(key) : 0 },
         effectRuntimeData: { getEffectRuntime(id) { return { effectId: id, ...readConfig('effectData')[id] }; } },
         heroRuntimeData: { getHeroLevelRuntimeList: () => [{ level: 1, needExp: 9999 }, { level: 2, needExp: 99999 }] },
@@ -109,6 +110,8 @@ function createBattle() {
     const { BattleEffect } = loadActual('assets/script/game/battle/systems/battleEffectSystem/battleEffect.ts');
     /** 当前测试英雄。 */
     const hero = new HeroStats();
+    // 每个测试从零星开始，可在用例中显式设置目标星级。
+    app.userModel.starLevel = 0;
     hero.node = { name: '测试英雄', isValid: true };
     hero.heroData = { baseAttack: 100, baseCritRate: 10, baseCritDamage: 100, armor: 20,
         speed: 100, health: 100, pickupRadius: 10, hpRegen: 10, size: 1, expGroupId: 1 };
@@ -371,3 +374,23 @@ test('未初始化英雄属性显式报错；怪物原公式及非属性目标�
 });
 
 module.exports = { createBattle, effect, close };
+
+test('进阶属性进入局外层，与装备及商店加算，重新入局不重复累计', () => {
+    /** 当前测试战斗 */
+    const battle = createBattle();
+    battle.app.userModel.starLevel = 2;
+    battle.purchases.set('attack', 1);
+    battle.hero.initHeroAttribute();
+    close(battle.hero.attack, 120 * 1.07);
+    close(battle.hero.maxHealth, 120 * 1.06);
+    close(battle.hero.armor, 25 * 1.03);
+    close(battle.hero.currentCritRate, 13);
+    close(battle.hero.naturalHpRegen, 10.3);
+    battle.hero.initHeroAttribute();
+    close(battle.hero.attack, 120 * 1.07);
+    close(battle.hero.maxHealth, 120 * 1.06);
+    battle.app.userModel.starLevel = 5;
+    battle.hero.initHeroAttribute();
+    close(battle.hero.attack, 120 * 1.21);
+    close(battle.hero.maxHealth, 120 * 1.20);
+});

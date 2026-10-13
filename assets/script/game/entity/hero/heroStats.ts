@@ -336,6 +336,11 @@ export class HeroStats extends BattleAttributeStats {
 
     /**应用局外属性购买加成*/
     private applyOutGameAttributeUpgrade() {
+        /** 当前角色累计进阶效果，与局外预览共用数值 */
+        const starEffects = app.heroDataSystem.getHeroStarEffects(app.userModel.useHeroId);
+        app.combatData.battleEffectSystem.applyEffectList(starEffects.map(effect => ({
+            effectId: 0, name: '角色进阶', effectKey: effect.key, value: effect.value, duration: 0,
+        })), { sourceType: 'outGameUpgrade', sourceId: -app.userModel.useHeroId, casterNode: this.node }, this.node);
         /**属性商店完整配置列表*/
         const shopUpgradeConfigList = buildShopUpgradeConfigList(app.dataConfig);
 
@@ -1289,3 +1294,4 @@ export class HeroStats extends BattleAttributeStats {
         return remainActualDamage / (1 - damageReduction);
     }
 }
+
