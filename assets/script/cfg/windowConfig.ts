@@ -25,6 +25,7 @@ import { RankPopWindow } from "../game/window/rankPopWindow";
 import { EquipWindow } from "../game/window/equipWindow";
 import { EquipPopWindow } from "../game/window/equipPopWindow";
 import { BackpackPopWindow } from "../game/window/backpackPopWindow";
+import { HeroAdvancePopWindow } from "../game/window/heroAdvancePopWindow";
 
 
 /**窗口配置表类型 */
@@ -313,6 +314,14 @@ export class WindowConfig {
             prefabPath:"prefab/window/backpackPopWindow",
             bundleName:"equipWindow",
             script:BackpackPopWindow,
+            isPopUpAnim:true,
+        })
+        // 角色进阶弹窗
+        this.addConfig({
+            eventName:AppEventType.GAME_HERO_ADVANCE_POP_WINDOW,
+            prefabPath:"prefab/window/heroPopWindow",
+            bundleName:"heroWindow",
+            script:HeroAdvancePopWindow,
             isPopUpAnim:true,
         })
     }

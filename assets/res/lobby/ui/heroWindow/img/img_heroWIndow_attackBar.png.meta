@@ -11,7 +11,7 @@
     "6c48a": {
       "importer": "texture",
       "uuid": "dcd62504-25ac-4ba5-93a9-3c6a4cc31239@6c48a",
-      "displayName": "img_heroWIndow_attackBar",
+      "displayName": "img_heroWindow_attackBar",
       "id": "6c48a",
       "name": "texture",
       "userData": {
@@ -35,7 +35,7 @@
     "f9941": {
       "importer": "sprite-frame",
       "uuid": "dcd62504-25ac-4ba5-93a9-3c6a4cc31239@f9941",
-      "displayName": "img_heroWIndow_attackBar",
+      "displayName": "img_heroWindow_attackBar",
       "id": "f9941",
       "name": "spriteFrame",
       "userData": {
