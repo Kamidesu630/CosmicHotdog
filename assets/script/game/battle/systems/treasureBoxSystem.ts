@@ -18,6 +18,10 @@ export interface TreasureBoxSaveEntry {
     position: { x: number; y: number; z: number } | null;
     /** 是否已经开启 */
     opened: boolean;
+    /** 追加宝箱的独立编号，旧记录及随机地块宝箱没有此字段 */
+    boxId?: number;
+    /** 是否为 Boss 死亡追加的宝箱 */
+    isBossDrop?: boolean;
 }
 
 /** 当前地面宝箱的空间与地块索引 */
@@ -32,6 +36,10 @@ export interface TreasureBoxRuntime {
     worldPosition: Vec3;
     /** 宝箱交互组件 */
     box: TreasureBox;
+    /** 追加宝箱记录编号，随机地块宝箱没有此字段 */
+    extraBoxId?: number;
+    /** 是否参加 Boss 结算自动开箱 */
+    isBossDrop: boolean;
 }
 
 /** 事件驱动的宝箱生成、近身拾取与奖励系统 */
@@ -42,6 +50,16 @@ export class TreasureBoxSystem {
     private readonly _chunkRollMap = new Map<string, Vec3 | null>();
     /** 本局已经开启宝箱的地块 */
     private readonly _openedChunkSet = new Set<string>();
+    /** 怪物掉落及GM追加的独立宝箱记录 */
+    private readonly _extraBoxMap = new Map<number, TreasureBoxSaveEntry>();
+    /** 按地块索引追加宝箱，重载时只访问当前地块 */
+    private readonly _extraBoxesByChunk = new Map<string, TreasureBoxSaveEntry[]>();
+    /** 当前已有实体的追加宝箱编号 */
+    private readonly _activeExtraBoxIds = new Set<number>();
+    /** 本局追加宝箱编号种子 */
+    private _nextExtraBoxId = 1;
+    /** Boss 宝箱正在生成奖励或播放开箱动画的数量 */
+    private _pendingBossBoxRewards = 0;
     /** 当前地块实例对应的未开启宝箱 */
     private readonly _boxByChunkInstance = new Map<number, Set<TreasureBox>>();
     /** 本局GM是否将新地块宝箱概率设为100% */
@@ -92,6 +110,15 @@ export class TreasureBoxSystem {
     public onChunkGenerated(coordinate: ChunkCoordinate, instanceId: number) {
         /** 同局地块键 */
         const key = `${coordinate.x},${coordinate.y}`;
+        /** 当前地块独立追加的宝箱 */
+        const extraBoxes = this._extraBoxesByChunk.get(key);
+        if (extraBoxes !== undefined) {
+            for (const entry of extraBoxes) {
+                if (!entry.opened && !this._activeExtraBoxIds.has(entry.boxId)) {
+                    this.spawnBox(key, instanceId, new Vec3(entry.position.x, entry.position.y, entry.position.z), entry.boxId);
+                }
+            }
+        }
         if (this._openedChunkSet.has(key)) {
             return;
         }
@@ -119,6 +146,9 @@ export class TreasureBoxSystem {
             entries.push({ chunkKey, opened: this._openedChunkSet.has(chunkKey),
                 position: position === null ? null : { x: position.x, y: position.y, z: position.z } });
         }
+        for (const entry of this._extraBoxMap.values()) {
+            entries.push({ ...entry, position: { ...entry.position } });
+        }
         return entries;
     }
 
@@ -128,10 +158,23 @@ export class TreasureBoxSystem {
         if (entries !== undefined) {
             for (const entry of entries) {
                 if (typeof entry.chunkKey !== 'string' || !/^-?\d+,-?\d+$/.test(entry.chunkKey)
-                    || this._chunkRollMap.has(entry.chunkKey) || typeof entry.opened !== 'boolean'
+                    || typeof entry.opened !== 'boolean'
                     || (entry.position !== null && (!Number.isFinite(entry.position.x)
                         || !Number.isFinite(entry.position.y) || !Number.isFinite(entry.position.z)))) {
                     throw new Error('[TreasureBoxSystem] 宝箱存档记录非法');
+                }
+                if (entry.boxId !== undefined) {
+                    if (!Number.isSafeInteger(entry.boxId) || entry.boxId <= 0 || entry.position === null
+                        || this._extraBoxMap.has(entry.boxId)
+                        || (entry.isBossDrop !== undefined && typeof entry.isBossDrop !== 'boolean')) {
+                        throw new Error('[TreasureBoxSystem] 追加宝箱存档非法');
+                    }
+                    this.addExtraBoxRecord({ ...entry, position: { ...entry.position } });
+                    this._nextExtraBoxId = Math.max(this._nextExtraBoxId, entry.boxId + 1);
+                    continue;
+                }
+                if (this._chunkRollMap.has(entry.chunkKey)) {
+                    throw new Error('[TreasureBoxSystem] 宝箱存档记录非法：重复地块抽取记录');
                 }
                 this._chunkRollMap.set(entry.chunkKey, entry.position === null ? null
                     : new Vec3(entry.position.x, entry.position.y, entry.position.z));
@@ -154,14 +197,85 @@ export class TreasureBoxSystem {
             const position = this.findSpawnPosition(coordinate);
             /** 当前地块坐标键 */
             const key = `${coordinate.x},${coordinate.y}`;
-            this._chunkRollMap.set(key, position);
-            this._openedChunkSet.delete(key);
-            this.spawnBox(key, instanceId, position);
+            /** 本次GM追加的独立宝箱 */
+            const entry: TreasureBoxSaveEntry = { chunkKey: key, position: { x: position.x, y: position.y, z: position.z },
+                opened: false, boxId: this._nextExtraBoxId++, isBossDrop: false };
+            this.addExtraBoxRecord(entry);
+            this.spawnBox(key, instanceId, position, entry.boxId);
         });
     }
 
+    /** 记录独立宝箱，并建立所在地图地块索引 */
+    private addExtraBoxRecord(entry: TreasureBoxSaveEntry) {
+        this._extraBoxMap.set(entry.boxId, entry);
+        /** 当前地块追加宝箱列表 */
+        let entries = this._extraBoxesByChunk.get(entry.chunkKey);
+        if (entries === undefined) {
+            entries = [];
+            this._extraBoxesByChunk.set(entry.chunkKey, entries);
+        }
+        entries.push(entry);
+    }
+
+    /** 物品506在掉落位置生成宝箱，未加载地块只保存记录 */
+    public spawnDroppedBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition?: Vec3) {
+        /** 掉落位置所属地块 */
+        const coordinate = this._streamingWorld.worldToChunk(position.x, position.y);
+        /** 当前目标地块实例，远处掉落没有实体 */
+        const instanceId = this._streamingWorld.getLoadedChunkInstanceId(coordinate);
+        /** 避免散落点嵌入地图障碍，必要时在该地块重新选点 */
+        const spawnPosition = instanceId !== null && !app.combatData.playerCollisionSystem.isWorldPositionWalkable(position, 50)
+            ? this.findSpawnPosition(coordinate) : position;
+        /** 当前掉落宝箱的独立记录 */
+        const entry: TreasureBoxSaveEntry = {
+            boxId: this._nextExtraBoxId++, chunkKey: `${coordinate.x},${coordinate.y}`, opened: false, isBossDrop,
+            position: { x: spawnPosition.x, y: spawnPosition.y, z: spawnPosition.z },
+        };
+        this.addExtraBoxRecord(entry);
+        if (instanceId !== null) {
+            /** 新掉落宝箱实体，读档与地块重载不重播掉落动画 */
+            const box = this.spawnBox(entry.chunkKey, instanceId, spawnPosition, entry.boxId);
+            if (spawnWorldPosition !== undefined) {
+                box.playSpawnAnimation(spawnWorldPosition);
+            }
+        }
+    }
+
+    /** Boss 结算时只自动打开 Boss 死亡掉落的宝箱 */
+    public pickupBossDrops() {
+        for (const entry of this._extraBoxMap.values()) {
+            if (entry.isBossDrop && !entry.opened && !this._activeExtraBoxIds.has(entry.boxId)) {
+                // 结算收取允许远处宝箱临时创建，独立于已经卸载的地图地块。
+                this.spawnBox(entry.chunkKey, -1, new Vec3(entry.position.x, entry.position.y, entry.position.z), entry.boxId);
+            }
+        }
+        for (const runtime of Array.from(this._runtimeByBox.values())) {
+            if (runtime.isBossDrop) {
+                runtime.box.pickup(true);
+            }
+        }
+    }
+
+    /** 已生成的 Boss 宝箱和开箱奖励是否仍在等待完成 */
+    public get hasPendingBossDrops() {
+        if (this._pendingBossBoxRewards > 0) {
+            return true;
+        }
+        for (const entry of this._extraBoxMap.values()) {
+            if (entry.isBossDrop && !entry.opened) {
+                return true;
+            }
+        }
+        for (const runtime of this._runtimeByBox.values()) {
+            if (runtime.isBossDrop) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 共用宝箱取池、地块引用与空间注册流程 */
-    private spawnBox(key: string, instanceId: number, worldPosition: Vec3) {
+    private spawnBox(key: string, instanceId: number, worldPosition: Vec3, extraBoxId?: number) {
         /** 本次宝箱初始化数据 */
         const data: TreasureBoxInitData = {
             worldPosition: worldPosition,
@@ -173,7 +287,12 @@ export class TreasureBoxSystem {
         /** 当前宝箱交互组件 */
         const box = app.objectPoolManager.getCachedScript<TreasureBox>(node);
         /** 当前宝箱运行时 */
-        const runtime: TreasureBoxRuntime = { id: this._nextBoxId++, chunkInstanceId: instanceId, chunkKey: key, worldPosition: worldPosition, box: box };
+        const runtime: TreasureBoxRuntime = { id: this._nextBoxId++, chunkInstanceId: instanceId, chunkKey: key,
+            worldPosition: worldPosition, box: box, extraBoxId,
+            isBossDrop: extraBoxId !== undefined && this._extraBoxMap.get(extraBoxId).isBossDrop === true };
+        if (extraBoxId !== undefined) {
+            this._activeExtraBoxIds.add(extraBoxId);
+        }
         this._runtimeByBox.set(box, runtime);
         /** 当前地块全部未开启宝箱，允许GM重复追加 */
         let boxes = this._boxByChunkInstance.get(instanceId);
@@ -183,6 +302,7 @@ export class TreasureBoxSystem {
         }
         boxes.add(box);
         app.combatData.battleSpatialHashSystem.register(BattleSpatialHashChannel.TREASURE_BOX, runtime.id, runtime, worldPosition);
+        return box;
     }
 
     /** 在完整地形中查找不与障碍重叠的随机位置 */
@@ -235,16 +355,25 @@ export class TreasureBoxSystem {
     private pickupBox(box: TreasureBox) {
         /** 已注册的宝箱运行时 */
         const runtime = this._runtimeByBox.get(box);
-        this._openedChunkSet.add(runtime.chunkKey);
+        if (runtime.extraBoxId === undefined) {
+            this._openedChunkSet.add(runtime.chunkKey);
+        } else {
+            this._extraBoxMap.get(runtime.extraBoxId).opened = true;
+        }
         this.removeChunkBox(runtime);
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
         /** 奖励类型抽一次，每件装备分别抽品质和装备 */
         const rewards = this._rewardData.rollReward();
+        /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
+        const rewardTasks: Promise<void>[] = [];
+        if (runtime.isBossDrop) {
+            this._pendingBossBoxRewards += 1;
+        }
         for (const reward of rewards) {
             if (reward.kind !== 'entry') {
-                this.spawnRewardDrop(reward, runtime.worldPosition).catch(error => {
+                rewardTasks.push(this.spawnRewardDrop(reward, runtime.worldPosition).catch(error => {
                     console.error('[TreasureBoxSystem] 宝箱奖励掉落生成失败', error);
-                });
+                }));
             }
         }
         return () => {
@@ -255,11 +384,25 @@ export class TreasureBoxSystem {
                     }
                 }
             }
+            if (runtime.isBossDrop) {
+                Promise.all(rewardTasks).then(() => {
+                    this._pendingBossBoxRewards -= 1;
+                    if (!this._isShutdown) {
+                        app.combatData.dropRegistrySystem.finishTreasureBoxPickup();
+                    }
+                }).catch(error => console.error('[TreasureBoxSystem] Boss宝箱收取完成通知失败', error));
+            }
         };
     }
 
     /** 普通物品与装备复用怪物死亡散落动画，并显示奖励光柱 */
     private async spawnRewardDrop(reward: Exclude<TreasureBoxReward, { kind: 'entry' }>, origin: Vec3) {
+        if (reward.kind === 'item' && app.itemRuntimeData.getItemRuntime(reward.itemId).itemType === 'box') {
+            for (let index = 0; index < reward.count; index++) {
+                this.spawnDroppedBox(origin, false, origin);
+            }
+            return;
+        }
         /** 奖励散落角度 */
         const angle = Math.random() * Math.PI * 2;
         /** 与普通怪物掉落相同的散落半径 */
@@ -302,6 +445,9 @@ export class TreasureBoxSystem {
         }
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
         this._runtimeByBox.delete(box);
+        if (runtime.extraBoxId !== undefined) {
+            this._activeExtraBoxIds.delete(runtime.extraBoxId);
+        }
     }
 
     /** 供现有视觉裁剪系统刷新宝箱表现 */
@@ -327,6 +473,9 @@ export class TreasureBoxSystem {
         }
         this._chunkRollMap.clear();
         this._openedChunkSet.clear();
+        this._extraBoxMap.clear();
+        this._extraBoxesByChunk.clear();
+        this._activeExtraBoxIds.clear();
         this._candidateBoxes.length = 0;
     }
 }

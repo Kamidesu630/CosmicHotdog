@@ -291,7 +291,7 @@
     "chaseRange": 500,
     "health": 12500,
     "size": 15,
-    "dropPoolId": 101,
+    "dropPoolId": 104,
     "experienceDropMultiplier": 3,
     "useBulletId": 0,
     "useSkill": [
@@ -315,7 +315,7 @@
     "chaseRange": 500,
     "health": 15000,
     "size": 15,
-    "dropPoolId": 101,
+    "dropPoolId": 104,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
@@ -339,7 +339,7 @@
     "chaseRange": 500,
     "health": 17500,
     "size": 15,
-    "dropPoolId": 101,
+    "dropPoolId": 104,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
@@ -363,7 +363,7 @@
     "chaseRange": 500,
     "health": 20000,
     "size": 15,
-    "dropPoolId": 101,
+    "dropPoolId": 104,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
@@ -387,7 +387,7 @@
     "chaseRange": 500,
     "health": 22500,
     "size": 15,
-    "dropPoolId": 101,
+    "dropPoolId": 104,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "useSkill": [
@@ -411,7 +411,7 @@
     "chaseRange": 500,
     "health": 100000,
     "size": 15,
-    "dropPoolId": 101,
+    "dropPoolId": 104,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": false,

@@ -85,7 +85,7 @@ class Vec3 {
     static squaredDistance(a, b) { return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2; }
 }
 /** 正式宝箱系统中负责地块与拾取的真实方法 */
-const BoxMethods = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', ['onChunkGenerated', 'onChunkUnloading', 'pickupBox', 'unregisterBox', 'tryPickupNearby', 'spawnBox', 'removeChunkBox', 'spawnByGm'], {
+const BoxMethods = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', ['onChunkGenerated', 'onChunkUnloading', 'pickupBox', 'unregisterBox', 'tryPickupNearby', 'spawnBox', 'removeChunkBox', 'spawnByGm', 'addExtraBoxRecord'], {
     app, Vec3, TREASURE_BOX_POOL_KEY: 'treasureBox', BattleSpatialHashChannel: { TREASURE_BOX: 'treasureBox' }, CLOSE_PICKUP_RADIUS: 50, AppEventType: { TRIGGER_REWARD_THREE_EVENT: 'entryReward' },
 });
 
@@ -96,6 +96,7 @@ function createBoxSystem(shouldSpawn = true) {
     const calls = { rolls: 0, pickups: 0, entries: 0, spawns: 0 };
     Object.assign(system, {
         _chunkRollMap: new Map(), _openedChunkSet: new Set(), _boxByChunkInstance: new Map(), _runtimeByBox: new Map(), _candidateBoxes: [], _nextBoxId: 1,
+        _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(), _nextExtraBoxId: 1,
         _rewardData: { shouldSpawn() { calls.rolls++; return shouldSpawn; }, rollReward() { return [{ kind: 'entry', count: 1 }]; } },
         findSpawnPosition() { return new Vec3(0, 0, 0); },
     });
@@ -218,6 +219,7 @@ test('装备只在拾取飞行完成后入库，结束后完成掉落回收', ()
     registry.unregisterDrop = () => {};
     registry.finishDropPickup = () => calls.finished++;
     app.userModel = { equipment: { addItem(id, count) { assert.equal(id, 101); assert.equal(count, 1); calls.grants++; return [{ uid: 1, itemId: id, enhanceLevel: 1 }]; } } };
+    app.combatData.addBattleEquipment = (id, count) => app.userModel.equipment.addItem(id, count);
     app.combatData.commonBattleHUD = { showEquipmentPickupNotice(items) { assert.equal(items[0].itemId, 101); } };
     /** 模拟飞行结束事件 */
     let apply;
@@ -231,6 +233,7 @@ test('装备只在拾取飞行完成后入库，结束后完成掉落回收', ()
 });
 
 test('开箱切换图片并使用0.3秒缓动，复用时恢复关闭状态', () => {
+    app.audioMgr = { playTreasureBoxClip() {} };
     /** 缓动参数与完成事件缓存 */
     const calls = { stopped: 0, paused: 0, finished: 0 };
     const Tween = { stopAllByTarget() { calls.stopped++; }, pauseAllByTarget() { calls.paused++; }, resumeAllByTarget() {} };

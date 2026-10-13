@@ -12,7 +12,8 @@
     ],
     "effectDuration": [
       0
-    ]
+    ],
+    "dropDuration": -1
   },
   "502": {
     "key": "exp",
@@ -27,7 +28,8 @@
     ],
     "effectDuration": [
       0
-    ]
+    ],
+    "dropDuration": -1
   },
   "503": {
     "key": "heal",
@@ -60,7 +62,8 @@
     ],
     "effectDuration": [
       0
-    ]
+    ],
+    "dropDuration": -1
   },
   "505": {
     "key": "physical",
@@ -75,6 +78,13 @@
     ],
     "effectDuration": [
       0
-    ]
+    ],
+    "dropDuration": -1
+  },
+  "506": {
+    "key": "box",
+    "name": "宝箱",
+    "itemType": "box",
+    "dropDuration": -1
   }
 }

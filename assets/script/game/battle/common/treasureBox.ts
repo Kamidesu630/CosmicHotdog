@@ -33,6 +33,16 @@ export class TreasureBox extends BaseWindow {
     private _data: TreasureBoxInitData = null;
     /** 是否已经开始拾取 */
     private _isPicked: boolean = false;
+    /** 是否正在播放掉落散落动画，落地前不能近身拾取 */
+    private _isSpawning = false;
+    /** Boss 结算发起收取时，等待落地再开箱 */
+    private _pickupAfterSpawn = false;
+    /** 散落动画目标本地坐标缓存 */
+    private readonly _targetLocalPosition = new Vec3();
+    /** 散落动画抛物线顶点缓存 */
+    private readonly _apexLocalPosition = new Vec3();
+    /** 散落动画回弹位置缓存 */
+    private readonly _overshootLocalPosition = new Vec3();
 
     constructor() {
         super();
@@ -51,6 +61,8 @@ export class TreasureBox extends BaseWindow {
     private addListener(data: TreasureBoxInitData) {
         this._data = data;
         this._isPicked = false;
+        this._isSpawning = false;
+        this._pickupAfterSpawn = false;
         this.resetClosedState();
         this.node.setWorldPosition(data.worldPosition);
         this.views['goldLine'].active = false;
@@ -77,7 +89,13 @@ export class TreasureBox extends BaseWindow {
     }
 
     /** 执行一次近身拾取，同一宝箱只结算一次 */
-    public pickup() {
+    public pickup(waitForLanding: boolean = false) {
+        if (this._isSpawning) {
+            if (waitForLanding) {
+                this._pickupAfterSpawn = true;
+            }
+            return;
+        }
         if (this._isPicked) {
             return;
         }
@@ -89,6 +107,44 @@ export class TreasureBox extends BaseWindow {
             this.recycleSelf();
             onOpened();
         });
+    }
+
+    /** 掉落宝箱从怪物位置抛起、落地并回弹，沿用普通掉落的三段时长 */
+    public playSpawnAnimation(spawnWorldPosition: Vec3) {
+        this._isSpawning = true;
+        this.node.setWorldPosition(spawnWorldPosition);
+        this.node.parent.inverseTransformPoint(this._targetLocalPosition, this._data.worldPosition);
+        /** 当前出生本地坐标 */
+        const startPosition = this.node.position;
+        /** 抛物线高度 */
+        const riseHeight = 60 + Math.random() * 20;
+        this._apexLocalPosition.set(
+            (startPosition.x + this._targetLocalPosition.x) * 0.5,
+            Math.max(startPosition.y, this._targetLocalPosition.y) + riseHeight,
+            (startPosition.z + this._targetLocalPosition.z) * 0.5,
+        );
+        this._overshootLocalPosition.set(
+            this._targetLocalPosition.x + (Math.random() - 0.5) * 8,
+            this._targetLocalPosition.y + 6 + Math.random() * 6,
+            this._targetLocalPosition.z,
+        );
+        tween(this.node)
+            .to(0.1, { position: this._apexLocalPosition }, { easing: 'quadOut' })
+            .to(0.2, { position: this._overshootLocalPosition }, { easing: 'quadIn' })
+            .to(0.18, { position: this._targetLocalPosition }, { easing: 'bounceOut' })
+            .call(() => {
+                this.node.setPosition(this._targetLocalPosition);
+                this._isSpawning = false;
+                app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
+                if (this._pickupAfterSpawn) {
+                    this._pickupAfterSpawn = false;
+                    this.pickup();
+                }
+            })
+            .start();
+        if (!app.commonModel.gameStatus) {
+            this.onGamePause();
+        }
     }
 
     /** 切换开箱图片并收缩整个节点 */

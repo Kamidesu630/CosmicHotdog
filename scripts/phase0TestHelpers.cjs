@@ -42,7 +42,7 @@ function extractClass(relative, methods, dependencies = {}) {
     const found = new Map();
     /** 遍历类方法，不执行Cocos装饰器。 */
     function visit(node) {
-        if (ts.isMethodDeclaration(node) && methods.includes(node.name.getText(ast))) found.set(node.name.getText(ast), node.getText(ast));
+        if ((ts.isMethodDeclaration(node) || ts.isGetAccessorDeclaration(node)) && methods.includes(node.name.getText(ast))) found.set(node.name.getText(ast), node.getText(ast));
         ts.forEachChild(node, visit);
     }
     visit(ast);

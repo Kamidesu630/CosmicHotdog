@@ -149,6 +149,7 @@ test('Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡
     /** 主线完成恢复次数 */
     let recorded = 0;
     app.combatData.commonBattleHUD = { recordMainQuestBossKilled: () => recorded++ };
+    app.combatData.dropRegistrySystem = { hasPendingBossBoxes: false };
     await system.resumeFromSaveWave(1, true, { entries: [], spawnCounts: [{ wave: 1, entryIndex: 0, count: 2 }],
         settlement: { remainingSeconds: 5, ready: false } });
     assert.equal(system._isBossDeathSettlementActive, true);
@@ -199,7 +200,7 @@ test('已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不�
     /** 保存前宝箱记录 */
     const first = Object.assign(new Boxes(), { _chunkRollMap: new Map([
         ['0,0', new Vec3(10, 20, 0)], ['1,0', new Vec3(1200, 30, 0)], ['2,0', null],
-    ]), _openedChunkSet: new Set(['1,0']) });
+    ]), _openedChunkSet: new Set(['1,0']), _extraBoxMap: new Map() });
     /** 模拟真实 JSON 存取后的数据 */
     const snapshot = JSON.parse(JSON.stringify(first.getSaveData()));
     /** 恢复后的生成位置记录 */
@@ -208,6 +209,7 @@ test('已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不�
     let rolls = 0;
     /** 读取后的宝箱系统 */
     const after = Object.assign(new Boxes(), { _chunkRollMap: new Map(), _openedChunkSet: new Set(),
+        _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(),
         _rewardData: { shouldSpawn: () => { rolls++; return true; } },
         findSpawnPosition: () => new Vec3(4000, 0, 0), spawnBox: (key, id, position) => spawned.push({ key, position }) });
     after.restoreSaveData(snapshot);

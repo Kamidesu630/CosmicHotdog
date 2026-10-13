@@ -104,7 +104,7 @@ async function main() {
     /** 实际掉落运行时 */
     const items = new ItemRuntimeData(config, effects, loader);
     await items.ensureInitialized();
-    assert.equal(items.itemRuntimeMap.size, 5);
+    assert.equal(items.itemRuntimeMap.size, 6);
     assert.equal(iconRequests.length, 5);
     assert.equal(items.getItemRuntime(501).effectList[0].effectKey, 'addGold');
     assert.equal(items.getItemRuntime(502).effectList[0].effectKey, 'addExp');
@@ -117,13 +117,16 @@ async function main() {
     assert.equal(heal.specialBundle, 'battleCommon');
     assert.equal(heal.specialPath, 'prefab/item/dropHeal');
     assert.ok(fs.existsSync(path.join(projectRoot, 'assets/res/battle', heal.specialBundle, `${heal.specialPath}.prefab`)));
-    assert.throws(() => items.getItemRuntime(506), /物品运行时数据不存在/);
+    assert.equal(items.getItemRuntime(506).itemType, 'box');
+    assert.deepEqual(items.getItemRuntime(506).effectList, []);
+    assert.equal(items.getItemRuntime(506).spriteFrame, null);
+    assert.throws(() => items.getItemRuntime(507), /物品运行时数据不存在/);
     assert.deepEqual(items.getItemIdListByType('exp'), [502, 504]);
-    assert.deepEqual(items.getDropPoolRuntime(104).entryList.map((entry) => entry.itemId), [501, 502, 503]);
+    assert.deepEqual(items.getDropPoolRuntime(104).entryList.map((entry) => entry.itemId), [501, 504, 506]);
     assert.deepEqual(items.getDropPoolRuntime(104).entryList.map((entry) => entry.weight), [100, 100, 100]);
     for (const item of items.itemRuntimeMap.values()) {
         assert.equal(Object.hasOwn(item, 'bundle'), false);
-        assert.ok(item.spriteFrame instanceof cocos.SpriteFrame);
+        if (item.itemType !== 'box') assert.ok(item.spriteFrame instanceof cocos.SpriteFrame);
     }
     /** 独立装备配置 */
     const equipmentTable = config.getTable('equipmentData');

@@ -12,20 +12,20 @@ interface ItemRow {
     key: string;
     /** 物品名称 */
     name: string;
-    /** 物品图片路径 */
-    itemPath: string;
+    /** 物品图片路径，宝箱类型不填写 */
+    itemPath?: string;
     /** 特殊掉落预制体所属分包，仅特殊掉落物填写 */
     specialBundle?: string;
     /** 特殊掉落预制体路径，仅特殊掉落物填写 */
     specialPath?: string;
     /** 物品类型 */
     itemType: string;
-    /** 效果编号，支持单值或数组 */
-    effectId: number | number[];
-    /** 效果数值，支持单值或数组 */
-    effectValue: number | number[];
-    /** 效果持续时间，支持单值或数组 */
-    effectDuration: number | number[];
+    /** 效果编号，支持单值或数组，宝箱类型不填写 */
+    effectId?: number | number[];
+    /** 效果数值，支持单值或数组，宝箱类型不填写 */
+    effectValue?: number | number[];
+    /** 效果持续时间，支持单值或数组，宝箱类型不填写 */
+    effectDuration?: number | number[];
     /** 掉落物持续时间，-1 表示永久，0 或不填表示沿用生成入口默认值 */
     dropDuration?: number;
 }
@@ -248,14 +248,16 @@ export class ItemRuntimeData {
             const itemRow = itemTable[itemRowKey];
             /** 物品编号 */
             const itemId = this.parseConfigKeyId('dropItemData', itemRowKey, 'itemId');
+            /** 宝箱由宝箱系统负责外观与奖励，不使用普通拾取效果 */
+            const isBox = itemRow.itemType === 'box';
             /** 特殊掉落预制体配置 */
             const specialDropConfig = this.readSpecialDropConfig(itemRow, itemRowKey);
             /** 效果编号列表 */
-            const effectIdList = this.readRequiredEffectIdListField(itemRow, 'effectId', 'dropItemData', itemRowKey);
+            const effectIdList = isBox ? [] : this.readRequiredEffectIdListField(itemRow, 'effectId', 'dropItemData', itemRowKey);
             /** 效果数值列表 */
-            const effectValueList = this.readRequiredNumberListField(itemRow, 'effectValue', 'dropItemData', itemRowKey, false);
+            const effectValueList = isBox ? [] : this.readRequiredNumberListField(itemRow, 'effectValue', 'dropItemData', itemRowKey, false);
             /** 效果持续时间列表 */
-            const effectDurationList = this.readRequiredNumberListField(itemRow, 'effectDuration', 'dropItemData', itemRowKey, false);
+            const effectDurationList = isBox ? [] : this.readRequiredNumberListField(itemRow, 'effectDuration', 'dropItemData', itemRowKey, false);
             /** 掉落物持续时间 */
             const dropDuration = this.readDropDuration(itemRow, itemRowKey);
             this.ensureListLengthMatch(itemRowKey, 'effectId', effectIdList.length, 'effectValue', effectValueList.length);
@@ -287,8 +289,8 @@ export class ItemRuntimeData {
                 itemId: itemId,
                 key: String(itemRow.key),
                 name: String(itemRow.name),
-                icon: String(itemRow.itemPath),
-                itemPath: String(itemRow.itemPath),
+                icon: isBox ? '' : String(itemRow.itemPath),
+                itemPath: isBox ? '' : String(itemRow.itemPath),
                 isSpecialDrop: specialDropConfig.isSpecialDrop,
                 specialBundle: specialDropConfig.specialBundle,
                 specialPath: specialDropConfig.specialPath,
@@ -354,7 +356,7 @@ export class ItemRuntimeData {
     /** 预加载全部物品图片资源 */
     private async preloadItemSpriteFrameMap(itemRuntimeMap: Map<number, ItemRuntime>, onProgress?: ItemRuntimeLoadProgressHandler) {
         /** 全部物品运行时列表 */
-        const itemRuntimeList = Array.from(itemRuntimeMap.values());
+        const itemRuntimeList = Array.from(itemRuntimeMap.values()).filter(item => item.itemType !== 'box');
         /** 物品图片总数量 */
         const totalCount = itemRuntimeList.length;
         /** 已完成物品图片数量 */

@@ -186,6 +186,13 @@ export class ChunkStreamingWorld {
         }
     }
 
+    /** 查询目标坐标是否已有地块实例，远处掉落可延迟创建实体 */
+    public getLoadedChunkInstanceId(coordinate: ChunkCoordinate) {
+        /** 目标位置的已加载地块，远处掉落允许只保留记录 */
+        const instance = this._loadedChunkMap.get(getChunkKey(coordinate.x, coordinate.y));
+        return instance === undefined ? null : instance.instanceId;
+    }
+
     /** 获取当前加载地块键名列表 */
     public getLoadedChunkKeyList() {
         return Array.from(this._loadedChunkMap.keys());

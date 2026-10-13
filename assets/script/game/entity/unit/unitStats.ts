@@ -343,14 +343,23 @@ export class UnitStats extends BattleAttributeStats {
         this.node.getWorldPosition(this._dropSpawnWorldPosition);
         /** 掉落生成任务列表 */
         const spawnTaskList: Promise<Node>[] = [];
+        /** 参与 Boss 普通掉落拾取计数的数量，宝箱由宝箱系统独立等待 */
+        let ordinaryDropCount = 0;
         for (let i = 0; i < dropResultList.length; i++) {
             /** 当前掉落条目 */
             const dropResult = dropResultList[i];
             /** 当前散落目标点 */
             const targetWorldPosition = this.buildScatterWorldPosition(this._dropSpawnWorldPosition);
+            /** 当前掉落物实际编号与运行时配置，避免普通掉落重复查询 */
+            const itemId = this.resolveDeathDropItemId(dropResult.itemId);
+            const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
+            if (itemRuntime.itemType === 'box') {
+                app.combatData.dropRegistrySystem.spawnDroppedTreasureBox(targetWorldPosition, this.isBossUnit(), this._dropSpawnWorldPosition);
+                continue;
+            }
             /** 当前掉落初始化参数 */
             const initData: DropItemInitData = {
-                itemId: this.resolveDeathDropItemId(dropResult.itemId),
+                itemId: itemId,
                 count: dropResult.count,
                 spawnWorldPosition: this._dropSpawnWorldPosition.clone(),
                 targetWorldPosition: targetWorldPosition,
@@ -360,8 +369,7 @@ export class UnitStats extends BattleAttributeStats {
                 autoRecycleDelaySec: 10,
                 isBossDrop: this.isBossUnit(),
             };
-            /** 当前掉落物运行时数据 */
-            const itemRuntime = app.itemRuntimeData.getItemRuntime(initData.itemId);
+            ordinaryDropCount += 1;
             spawnTaskList.push(
                 app.objectPoolManager.spawnAndInit(
                     getDropItemPoolKey(itemRuntime),
@@ -371,7 +379,7 @@ export class UnitStats extends BattleAttributeStats {
                 )
             );
         }
-        return dropResultList.length;
+        return ordinaryDropCount;
     }
 
     /** 读取当前单位经验掉落倍率 */

@@ -69,6 +69,21 @@ export class DropRegistrySystem extends BaseWindow {
     public spawnTreasureBoxesByGm() {
         this._treasureBoxSystem.spawnByGm();
     }
+
+    /** 掉落物宝箱复用地图宝箱的奖励与地块生命周期 */
+    public spawnDroppedTreasureBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition: Vec3) {
+        this._treasureBoxSystem.spawnDroppedBox(position, isBossDrop, spawnWorldPosition);
+    }
+
+    /** Boss 宝箱及其奖励是否仍在完成过程中 */
+    public get hasPendingBossBoxes() {
+        return this._treasureBoxSystem.hasPendingBossDrops;
+    }
+
+    /** 开箱动画与奖励生成完成后检查全场收取 */
+    public finishTreasureBoxPickup() {
+        this.tryFinishPickupAllDrops();
+    }
     /** 本局通用空间哈希，销毁阶段不能再依赖已重置的 CombatData */
     private _battleSpatialHashSystem: BattleSpatialHashSystem = null;
 
@@ -341,6 +356,7 @@ export class DropRegistrySystem extends BaseWindow {
     public pickupAllDropsByHero(finishedCallback: () => void) {
         this._isPickingAllDrops = true;
         this._pickupAllFinishedCallback = finishedCallback;
+        this._treasureBoxSystem.pickupBossDrops();
         /** 本次全场收取开始时的掉落物列表 */
         const dropRuntimeList = Array.from(this._dropMap.values());
         /** 当前玩家节点 */
@@ -439,7 +455,8 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 检查全场掉落物是否已经全部拾取完成 */
     private tryFinishPickupAllDrops() {
-        if (!this._isPickingAllDrops || this._dropMap.size > 0 || this._activePickupCount > 0) {
+        if (!this._isPickingAllDrops || this._dropMap.size > 0 || this._activePickupCount > 0
+            || this.hasPendingBossBoxes) {
             return;
         }
         this._isPickingAllDrops = false;
