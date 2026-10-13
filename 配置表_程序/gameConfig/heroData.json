@@ -29,7 +29,9 @@
     "headPath": "hero_1/img/img_common_head",
     "battlePreviewPath": "hero_1/prefab/heroPreview",
     "desc": "角色介绍",
-    "defaultUnlocked": true
+    "defaultUnlocked": true,
+    "fragmentItemId": 20001,
+    "starGrowthGroupId": 1001
   },
   "2": {
     "key": "hero_2",
@@ -61,6 +63,8 @@
     "headPath": "hero_2/img/img_common_head",
     "battlePreviewPath": "hero_2/prefab/heroPreview",
     "desc": "角色介绍",
-    "defaultUnlocked": false
+    "defaultUnlocked": false,
+    "fragmentItemId": 20002,
+    "starGrowthGroupId": 1002
   }
 }
