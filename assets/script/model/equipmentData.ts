@@ -67,6 +67,8 @@ export class EquipmentData {
     private _state: EquipmentInstanceSnapshot = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
     /** 配置加载前保留的旧版存档 */
     private _legacy: LegacyEquipmentSnapshot = null;
+    /** 恢复存档后，等配置加载完成再清理已删除的装备编号 */
+    private _needsConfigCleanup = false;
 
     constructor(
         /** 静态配置读取入口 */
@@ -402,6 +404,7 @@ export class EquipmentData {
     /** 导入外部存档，返回是否清理了旧版零级装备，不依赖尚未加载的配置 */
     public restore(snapshot: EquipmentSnapshot | undefined) {
         if (snapshot === undefined) {
+            this._needsConfigCleanup = false;
             this._state = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
             this._legacy = null;
             return false;
@@ -438,6 +441,7 @@ export class EquipmentData {
             for (const item of slots) check(item, true);
         }
         if (hasZeroLevel) {
+            this._needsConfigCleanup = false;
             this._state = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
             this._legacy = null;
             return true;
@@ -446,11 +450,14 @@ export class EquipmentData {
             this._state = JSON.parse(JSON.stringify(current));
             this._legacy = null;
         } else this._legacy = JSON.parse(JSON.stringify(snapshot));
+        this._needsConfigCleanup = true;
         return false;
     }
 
     /** 首次使用时迁移旧存档，失败保持原数据并抛出错误 */
     private ensureMigrated() {
+        /** 本次是否清理了配置中不存在的装备 */
+        const cleaned = this._needsConfigCleanup && this.removeMissingEquipment();
         if (this._legacy !== null) {
             /** 迁移前的实例状态 */
             const previous = this._state;
@@ -464,6 +471,46 @@ export class EquipmentData {
                 throw error;
             }
         }
+        this._needsConfigCleanup = false;
+        if (cleaned) {
+            this._onChanged();
+        }
+    }
+
+    /** 仓库移除已删除装备，角色槽位置空，不改变有效装备的实例和强化等级 */
+    private removeMissingEquipment() {
+        /** 配置加载后的完整装备表 */
+        const table = this._getTable();
+        /** 待清理的旧版或实例存档 */
+        const snapshot = this._legacy === null ? this._state : this._legacy;
+        /** 本次清理的旧装备编号，统一打印一次 */
+        const removedIds = new Set<number>();
+        for (let index = snapshot.warehouse.length - 1; index >= 0; index--) {
+            /** 当前仓库装备编号 */
+            const item = snapshot.warehouse[index];
+            const itemId = typeof item === 'number' ? item : item.itemId;
+            if (table[String(itemId)] === undefined) {
+                snapshot.warehouse.splice(index, 1);
+                removedIds.add(itemId);
+            }
+        }
+        for (const slots of Object.values(snapshot.heroes)) {
+            for (let index = 0; index < slots.length; index++) {
+                /** 当前装备槽内容，零或空表示未装备 */
+                const item = slots[index];
+                if (item === null || item === 0) continue;
+                /** 当前装备槽的配置编号 */
+                const itemId = typeof item === 'number' ? item : item.itemId;
+                if (table[String(itemId)] === undefined) {
+                    slots[index] = this._legacy === null ? null : 0;
+                    removedIds.add(itemId);
+                }
+            }
+        }
+        if (removedIds.size > 0) {
+            console.warn('[EquipmentData] 已清理配置中不存在的存档装备', Array.from(removedIds));
+        }
+        return removedIds.size > 0;
     }
 
     /** 创建合法初始实例 */

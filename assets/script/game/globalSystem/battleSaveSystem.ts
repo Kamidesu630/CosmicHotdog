@@ -346,6 +346,8 @@ export class BattleSaveSystem {
 
     /** 校验局内存档与当前配置是否匹配 */
     private async validateSnapshot(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode) {
+        /** 校验前的局内背包条目数，用于持久化已删除装备的清理结果 */
+        const backpackCount = snapshot.battleBackpack === undefined ? 0 : snapshot.battleBackpack.length;
         if (snapshot.battleBackpack !== undefined) app.combatData.validateBattleBackpack(snapshot.battleBackpack);
         if (snapshot.version !== this._saveVersion) {
             throw new Error(`[BattleSaveSystem] 存档版本不兼容: version=${snapshot.version}`);
@@ -487,6 +489,9 @@ export class BattleSaveSystem {
         }
         if (snapshot.colorAffixId !== 0) {
             app.colorAffixRuntimeData.getRuntime(snapshot.colorAffixId);
+        }
+        if (snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
+            this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
         }
     }
 

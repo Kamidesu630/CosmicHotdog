@@ -107,11 +107,20 @@ export class CombatData{
         if (!Array.isArray(items)) throw new Error('[CombatData] 背包存档不是数组');
         /** 叠加物品存档编号，防止重复条目破坏恢复后的索引 */
         const stackIds = new Set<number>();
-        for (const item of items) {
-            if (item === null || !Number.isSafeInteger(item.itemId) || !Number.isSafeInteger(item.count) || item.count <= 0) {
+        /** 本次清理的局内暂存装备编号 */
+        const removedIds = new Set<number>();
+        for (let index = items.length - 1; index >= 0; index--) {
+            /** 当前外部背包存档条目 */
+            const item = items[index];
+            if (item === null || !Number.isSafeInteger(item.itemId) || item.itemId <= 0 || !Number.isSafeInteger(item.count) || item.count <= 0) {
                 throw new Error('[CombatData] 背包存档条目非法');
             }
             if (item.enhanceLevel !== undefined) {
+                if (app.dataConfig.getTable('equipmentData')[String(item.itemId)] === undefined) {
+                    items.splice(index, 1);
+                    removedIds.add(item.itemId);
+                    continue;
+                }
                 if (item.count !== 1 || item.enhanceLevel !== app.userModel.equipment.getRow(item.itemId).initEnhanceLevel) {
                     throw new Error(`[CombatData] 背包装备存档非法: itemId=${item.itemId}`);
                 }
@@ -121,6 +130,9 @@ export class CombatData{
                 }
                 stackIds.add(item.itemId);
             }
+        }
+        if (removedIds.size > 0) {
+            console.warn('[CombatData] 已清理局内存档中配置不存在的装备', Array.from(removedIds));
         }
     }
 
