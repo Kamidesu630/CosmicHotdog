@@ -63,20 +63,20 @@ test('金币固定首格、消耗品叠加、装备逐件暂存且胜利前不�
     /** 当前测试会话。 */
     const { combat, equipment, saves } = createContext();
     combat.addBattleBackpackItem(505, 2);
-    combat.addBattleEquipment(507, 2);
+    combat.addBattleEquipment(601, 2);
     combat.addBattleBackpackItem(505, 3);
     assert.equal(equipment.getWarehouseInstances().length, 0);
     assert.equal(saves(), 0);
-    assert.deepEqual(combat.getBattleBackpackItems().map(item => [item.itemId, item.count]), [[505, 5], [507, 1], [507, 1]]);
+    assert.deepEqual(combat.getBattleBackpackItems().map(item => [item.itemId, item.count]), [[505, 5], [601, 1], [601, 1]]);
     combat.addBattleGoldGain(7);
     assert.deepEqual(combat.getBattleBackpackItems()[0], { itemId: 501, count: 7 });
-    assert.equal(equipment.getItemPower({ itemId: 507, enhanceLevel: 1 }).totalPower > 0, true);
+    assert.equal(equipment.getItemPower({ itemId: 601, enhanceLevel: 1 }).totalPower > 0, true);
 });
 
 test('胜利只发放装备与体力一次，装备批量入库仅写一次存档', () => {
     /** 当前测试会话。 */
     const { combat, equipment, app, saves } = createContext();
-    combat.addBattleEquipment(507, 30);
+    combat.addBattleEquipment(601, 30);
     combat.addBattleBackpackItem(505, 4);
     combat.settleBattleBackpack();
     combat.settleBattleBackpack();
@@ -89,7 +89,7 @@ test('胜利只发放装备与体力一次，装备批量入库仅写一次存�
 test('背包续关快照隔离，恢复后继续叠加，失败重置不发放', () => {
     /** 当前测试会话。 */
     const first = createContext();
-    first.combat.addBattleEquipment(507, 1);
+    first.combat.addBattleEquipment(601, 1);
     first.combat.addBattleBackpackItem(505, 2);
     /** 序列化后的续关数据。 */
     const snapshot = JSON.parse(JSON.stringify(first.combat.getBattleBackpackSaveData()));
@@ -129,10 +129,10 @@ test('旧续关存档中的经验和回血条目不进入背包及后续存档',
         { itemId: 503, count: 3 },
         { itemId: 504, count: 4 },
         { itemId: 505, count: 2 },
-        { itemId: 507, count: 1, enhanceLevel: 1 },
+        { itemId: 601, count: 1, enhanceLevel: 1 },
     ]);
-    assert.deepEqual(combat.getBattleBackpackItems().map(item => item.itemId), [505, 507]);
-    assert.deepEqual(combat.getBattleBackpackSaveData().map(item => item.itemId), [505, 507]);
+    assert.deepEqual(combat.getBattleBackpackItems().map(item => item.itemId), [505, 601]);
+    assert.deepEqual(combat.getBattleBackpackSaveData().map(item => item.itemId), [505, 601]);
 });
 
 /** 装备详情测试节点，固定子节点必须明确构造。 */
@@ -180,9 +180,12 @@ function createDetailContext() {
     ]);
     window.views.main_2 = detailNode('main_2', [detailNode('layout', [detailNode('stats_1', [detailNode('stats_1')])])]);
     window.views.main_3 = detailNode('main_3', [
-        detailNode('equip', [detailNode('btn_1'), detailNode('btn_2')]),
-        detailNode('intensify', [detailNode('btn_1')]), detailNode('decompose', [detailNode('btn_1')]), detailNode('gold'),
+        detailNode('btnRoot', [
+            detailNode('equip', [detailNode('btn_1'), detailNode('btn_2')]),
+            detailNode('intensify', [detailNode('btn_1')]), detailNode('decompose', [detailNode('btn_1')]),
+        ]), detailNode('gold'),
     ]);
+    window.views.equip = window.views.main_3.getChildByName('btnRoot').getChildByName('equip');
     /** 不加载实际图片的物品图标。 */
     const icon = { initUI() {}, setData() {} };
     window.views.item = { getComponent: () => icon };
@@ -196,7 +199,7 @@ test('临时装备详情隐藏操作和预览，只读展示属性与战力且�
     for (const name of ['getInstance', 'getEnhancePreview', 'getEnhanceCost', 'getSlotInstances']) {
         equipment[name] = () => { throw new Error(`只读详情不应调用 ${name}`); };
     }
-    await window.addListener({ item: { itemId: 507, enhanceLevel: 1 } });
+    await window.addListener({ item: { itemId: 601, enhanceLevel: 1 } });
     assert.equal(window.views.main_3.active, false);
     assert.equal(window.views.equipmentPowerPreview.active, false);
     assert.match(window.views.equipmentPowerValue.component.string, /当前战力/);
@@ -212,7 +215,7 @@ test('局外装备详情保留操作、强化预览与角色刷新事件', async
     /** 当前详情测试环境。 */
     const { window, equipment, listeners } = createDetailContext();
     /** 正式入库的装备。 */
-    const item = equipment.addItem(507)[0];
+    const item = equipment.addItem(601)[0];
     await window.addListener({ heroId: 1, uid: item.uid });
     assert.equal(window.views.main_3.active, true);
     assert.equal(window.views.equipmentPowerPreview.active, true);
@@ -249,12 +252,93 @@ test('复用图标点击读取当前装备，消耗品不打开详情且加载�
     window._itemDataMap.set(iconNode, { itemId: 501, count: 8 });
     window.onItemClick(iconNode);
     assert.equal(opened.length, 0);
-    window._itemDataMap.set(iconNode, { itemId: 507, count: 1, enhanceLevel: 1 });
-    window._itemDataMap.set(iconNode, { itemId: 508, count: 1, enhanceLevel: 1 });
+    window._itemDataMap.set(iconNode, { itemId: 601, count: 1, enhanceLevel: 1 });
+    window._itemDataMap.set(iconNode, { itemId: 602, count: 1, enhanceLevel: 1 });
     window.onItemClick(iconNode);
     window.onItemClick(iconNode);
-    assert.deepEqual(opened, [{ item: { itemId: 508, enhanceLevel: 1 } }]);
+    assert.deepEqual(opened, [{ item: { itemId: 602, enhanceLevel: 1 } }]);
     finishOpen();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(window._openingDetails, false);
+});
+
+test('局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档', () => {
+    /** 隔离的正式装备服务。 */
+    const { equipment } = createContext();
+    /** 三件同类型装备，每件独立编号。 */
+    const added = equipment.addItem(601, 3);
+    equipment.equip(1, added[0].uid);
+    equipment.equip(2, added[1].uid);
+    /** 全部拥有装备快照。 */
+    const items = equipment.getAllInstances();
+    assert.equal(equipment.getWarehouseInstances().length, 1);
+    assert.equal(items.length, 3);
+    assert.deepEqual(new Set(items.map(item => item.uid)), new Set(added.map(item => item.uid)));
+    items[0].enhanceLevel = 99;
+    assert.equal(equipment.getAllInstances()[0].enhanceLevel, 1);
+});
+
+test('局外背包详情只隐藏equip容器，保留强化、费用和下一等级预览', async () => {
+    /** 当前详情环境。 */
+    const { window, equipment, listeners } = createDetailContext();
+    /** 已穿戴到其他角色的真实装备。 */
+    const item = equipment.addItem(601)[0];
+    equipment.equip(2, item.uid);
+    await window.addListener({ heroId: 1, uid: item.uid, hideEquip: true });
+    assert.equal(window.views.equip.active, false);
+    assert.equal(window.views.main_3.active, true);
+    assert.equal(window.views.equipmentPowerPreview.active, true);
+    assert.match(window.views.equipmentPowerPreview.component.string, /下一级战力/);
+    assert.equal(window.bindings.length, 1);
+    assert.equal(window.bindings[0].node, window.views.main_3.getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1'));
+    assert.equal(window.views.main_3.getChildByName('gold').component.string, String(equipment.getEnhanceCost(item.uid)));
+    assert.equal(listeners(), 1);
+    window.refresh();
+    assert.equal(window.views.equip.active, false);
+});
+
+test('局外背包仅展示装备，点击传真实编号，强化刷新且关闭不恢复战斗', async () => {
+    /** 隔离的正式库存与应用。 */
+    const { app, equipment } = createContext();
+    /** 本次装备详情打开参数。 */
+    const opened = [];
+    app.userModel.useHeroId = 1;
+    app.userModel.gold = 999;
+    app.userModel.physical = 30;
+    app.audioMgr = { playClickClip() {} };
+    app.uiMgr = { showWindow: async (eventName, data) => { opened.push(data); } };
+    /** 最小窗口基类，销毁时不触发战斗事件。 */
+    class CommonPopupWindow { constructor() { this.views = {}; } onDestroy() {} }
+    /** 正式背包窗口类。 */
+    const { BackpackPopWindow } = loadSource('assets/script/game/window/backpackPopWindow.ts', {
+        cc: { _decorator: { ccclass: () => target => target } },
+        '../../app': { default: app }, '../../appEventType': { AppEventType: {} },
+        './commonPopupWindow': { CommonPopupWindow }, '../common/itemIcon': {},
+        '../battle/systems/battlePauseSystem': {},
+    });
+    /** 一件仓库装备和一件其他角色穿戴装备。 */
+    const added = equipment.addItem(601, 2);
+    equipment.equip(2, added[0].uid);
+    /** 当前局外窗口。 */
+    const window = new BackpackPopWindow();
+    window._isHome = true;
+    window._columnCount = 5;
+    /** 虚拟列表接收的当前行数据。 */
+    let rows;
+    window._list = { setDataList(value) { rows = value; } };
+    window.refreshItems();
+    assert.equal(rows.flat().length, 2);
+    assert.deepEqual(new Set(rows.flat().map(item => item.uid)), new Set(added.map(item => item.uid)));
+    assert.equal(rows.flat().some(item => item.itemId === 501 || item.itemId === 505), false);
+    /** 当前装备图标。 */
+    const iconNode = {};
+    window._itemDataMap.set(iconNode, rows[0][0]);
+    window.onItemClick(iconNode);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(opened, [{ heroId: 1, uid: rows[0][0].uid, hideEquip: true }]);
+    equipment.enhance(added[0].uid, 999999, () => {});
+    window.refreshItems();
+    assert.equal(rows.flat().find(item => item.uid === added[0].uid).enhanceLevel, 2);
+    window.onDestroy();
+    assert.equal(app.commonModel.gameStatus, true);
 });

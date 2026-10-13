@@ -78,6 +78,7 @@ export class StartWindow extends BaseWindow {
         this.views['rank'] = null;
         this.views['main'] = null;
         this.views['equip'] = null;
+        this.views['backpack'] = null;
 
         this.views['headIcon'] = null;
 
@@ -96,6 +97,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
         this.bindClickEvent(this.views['rank'], this.openRankWindow,true);
         this.bindClickEvent(this.views['equip'], this.openEquipWindow,true);
+        this.bindClickEvent(this.views['backpack'], this.openBackpackWindow,true);
         this.initGiftButtonState();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
@@ -450,6 +452,11 @@ export class StartWindow extends BaseWindow {
         this.openIndependentWindow(AppEventType.GAME_EQUIP_WINDOW);
     }
 
+    /** 打开玩家实际拥有物品的局外背包 */
+    public openBackpackWindow() {
+        this.openIndependentWindow(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW, { mode: 'home' });
+    }
+
     /**开启头像选择窗口*/
     public openHeadSelectWindow() {
         this.openIndependentWindow(AppEventType.GAME_HEAD_SELECT_WINDOW);
@@ -479,7 +486,7 @@ export class StartWindow extends BaseWindow {
     }
 
     /** 打开启动页独立窗口 */
-    private async openIndependentWindow(eventName: AppEventType) {
+    private async openIndependentWindow(eventName: AppEventType, data?: unknown) {
         if (!this.consumeOpenActionClick('independentWindow')) {
             return;
         }
@@ -489,7 +496,10 @@ export class StartWindow extends BaseWindow {
 
         this._isIndependentWindowOpening = true;
         try {
-            await app.uiMgr.showWindow(eventName);
+            await app.uiMgr.showWindow(eventName, data);
+        }
+        catch (error) {
+            console.error(`[StartWindow] 独立窗口打开失败: eventName=${eventName}`, error);
         }
         finally {
             this._isIndependentWindowOpening = false;

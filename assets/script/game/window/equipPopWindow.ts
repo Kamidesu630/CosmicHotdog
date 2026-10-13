@@ -13,6 +13,8 @@ interface OwnedEquipPopWindowData {
     heroId: number;
     /** 目标装备实例编号 */
     uid: number;
+    /** 从局外背包进入时隐藏装备与卸下按钮容器 */
+    hideEquip?: boolean;
 }
 
 /** 局内装备只读详情参数，不依赖局外实例编号 */
@@ -64,6 +66,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['main_1'] = null;
         this.views['main_2'] = null;
         this.views['main_3'] = null;
+        this.views['equip'] = null;
         this.views['item'] = null;
         this.views['equipmentPowerPanel'] = null;
         this.views['equipmentPowerValue'] = null;
@@ -91,6 +94,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['equipmentPowerPanel'].active = true;
         this.views['main_3'].active = 'uid' in data;
         this.views['equipmentPowerPreview'].active = 'uid' in data;
+        this.views['equip'].active = 'uid' in data && data.hideEquip !== true;
         if ('uid' in data) this.bindEquipmentActions(data);
         /** 详情名称背景与属性图标，物品图片由通用组件加载 */
         const frames = await Promise.all([
@@ -108,24 +112,26 @@ export class EquipPopWindow extends CommonPopupWindow {
     /** 仅局外装备绑定穿戴、卸下和强化操作 */
     private bindEquipmentActions(data: OwnedEquipPopWindowData) {
         /** 装备与卸下按钮容器 */
-        const equip = this.views['main_3'].getChildByName('equip');
+        const equip = this.views['equip'];
         equip.getChildByName('btn_1').getComponent(Button).interactable = false;
         equip.getChildByName('btn_2').getComponent(Button).interactable = false;
-        this.views['main_3'].getChildByName('intensify').getChildByName('btn_1').getComponent(Button).interactable = false;
-        this.views['main_3'].getChildByName('decompose').getChildByName('btn_1').getComponent(Button).interactable = false;
-        this.bindClickEvent(equip.getChildByName('btn_1'), () => {
-            if (this._ready) {
-                app.userModel.equipment.equip(data.heroId, data.uid);
-                this.closeWindow();
-            }
-        });
-        this.bindClickEvent(equip.getChildByName('btn_2'), () => {
-            if (this._ready) {
-                app.userModel.equipment.unequip(data.heroId, data.uid);
-                this.closeWindow();
-            }
-        });
-        this.bindClickEvent(this.views['main_3'].getChildByName('intensify').getChildByName('btn_1'), this.onEnhance);
+        this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1').getComponent(Button).interactable = false;
+        this.views['main_3'].getChildByName('btnRoot').getChildByName('decompose').getChildByName('btn_1').getComponent(Button).interactable = false;
+        if (data.hideEquip !== true) {
+            this.bindClickEvent(equip.getChildByName('btn_1'), () => {
+                if (this._ready) {
+                    app.userModel.equipment.equip(data.heroId, data.uid);
+                    this.closeWindow();
+                }
+            });
+            this.bindClickEvent(equip.getChildByName('btn_2'), () => {
+                if (this._ready) {
+                    app.userModel.equipment.unequip(data.heroId, data.uid);
+                    this.closeWindow();
+                }
+            });
+        }
+        this.bindClickEvent(this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1'), this.onEnhance);
     }
 
     /** 事件驱动刷新强化等级、费用和属性，属性行只扩容复用 */
@@ -188,19 +194,21 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 仅刷新局外装备的操作按钮和费用 */
     private refreshEquipmentActions(data: OwnedEquipPopWindowData) {
-        /** 是否由当前角色穿戴此实例 */
-        const equipped = app.userModel.equipment.getSlotInstances(data.heroId).some(value => value !== null && value.uid === data.uid);
-        /** 装备操作按钮 */
-        const equip = this.views['main_3'].getChildByName('equip');
-        equip.getChildByName('btn_1').active = !equipped;
-        equip.getChildByName('btn_2').active = equipped;
-        equip.getChildByName('btn_1').getComponent(Button).interactable = true;
-        equip.getChildByName('btn_2').getComponent(Button).interactable = true;
+        if (data.hideEquip !== true) {
+            /** 是否由当前角色穿戴此实例 */
+            const equipped = app.userModel.equipment.getSlotInstances(data.heroId).some(value => value !== null && value.uid === data.uid);
+            /** 装备操作按钮 */
+            const equip = this.views['equip'];
+            equip.getChildByName('btn_1').active = !equipped;
+            equip.getChildByName('btn_2').active = equipped;
+            equip.getChildByName('btn_1').getComponent(Button).interactable = true;
+            equip.getChildByName('btn_2').getComponent(Button).interactable = true;
+        }
         /** 下一等级费用，满级不展示可支付数值 */
         const cost = app.userModel.equipment.getEnhanceCost(data.uid);
         this.views['main_3'].getChildByName('gold').getComponent(Label).string = cost === null ? '已满级' : `${cost}`;
         /** 强化按钮达到当前品质最高等级后隐藏 */
-        const enhanceButton = this.views['main_3'].getChildByName('intensify').getChildByName('btn_1');
+        const enhanceButton = this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1');
         enhanceButton.active = cost !== null;
         enhanceButton.getComponent(Button).interactable = cost !== null;
     }

@@ -5,23 +5,45 @@ import { CommonPopupWindow } from './commonPopupWindow';
 import { ItemIcon } from '../common/itemIcon';
 import { BattleBackpackItem } from '../../model/combatData';
 import { BattlePauseReason, BattlePauseSystem } from '../battle/systems/battlePauseSystem';
+import type { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
 
 /** 背包窗口初始化参数 */
-export interface BackpackWindowData {
+interface BattleBackpackWindowData {
     /** 打开窗口时所属战斗的暂停管理器 */
     pauseSystem: BattlePauseSystem;
 }
 
-/** 临时背包弹窗，按可见行复用图标节点 */
+/** 局外背包初始化参数 */
+interface HomeBackpackWindowData {
+    /** 使用玩家实际库存，不接入战斗暂停 */
+    mode: 'home';
+}
+
+/** 局内暂存或局外库存背包参数 */
+export type BackpackWindowData = BattleBackpackWindowData | HomeBackpackWindowData;
+
+/** 共用图标条目，局外装备保留真实实例编号 */
+interface BackpackItem extends BattleBackpackItem {
+    /** 局外装备唯一编号，局内暂存装备没有该字段 */
+    uid?: number;
+}
+
+/** 局内外背包弹窗，按可见行复用图标节点 */
 @ccclass('backpackPopWindow')
 export class BackpackPopWindow extends CommonPopupWindow {
     /** 当前窗口所属战斗的暂停管理器 */
     private _pauseSystem: BattlePauseSystem;
+    /** 当前是否为局外库存背包 */
+    private _isHome = false;
+    /** 背包虚拟行列表 */
+    private _list: VerticalVirtualList<BackpackItem[]>;
+    /** 从预制体计算的每行列数 */
+    private _columnCount = 0;
     /** 复用图标当前绑定的背包条目 */
-    private _itemDataMap = new Map<Node, BattleBackpackItem>();
+    private _itemDataMap = new Map<Node, BackpackItem>();
     /** 是否正在加载装备详情，避免快速点击重复打开 */
     private _openingDetails = false;
 
@@ -40,8 +62,9 @@ export class BackpackPopWindow extends CommonPopupWindow {
 
     /** 初始化固定节点、虚拟列表和窗口背景 */
     private addListener(data: BackpackWindowData) {
-        this._pauseSystem = data.pauseSystem;
-        this.spawnWindowBg('临时背包', 'prefab/windowBg').catch(error => {
+        this._isHome = 'mode' in data;
+        if ('pauseSystem' in data) this._pauseSystem = data.pauseSystem;
+        this.spawnWindowBg(this._isHome ? '背包' : '临时背包', 'prefab/windowBg').catch(error => {
             console.error('[BackpackPopWindow] 背包背景加载失败', error);
             if (isValid(this.node, true)) this.closeWindow();
         });
@@ -59,6 +82,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         const contentTransform = content.getComponent(UITransform);
         /** 每行图标数量，沿用预制体宽度和间距 */
         const columnCount = Math.floor((contentTransform.width - layout.paddingLeft - layout.paddingRight + layout.spacingX) / (itemSize.width + layout.spacingX));
+        this._columnCount = columnCount;
         /** 每行的纵向步进 */
         const stepHeight = itemSize.height + layout.spacingY;
         /** 模板行节点 */
@@ -76,7 +100,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         content.setPosition(0, scrollView.view.getComponent(UITransform).height / 2);
         content.addChild(rowNode);
         /** 只维护可视区域及缓冲行的图标 */
-        const list = this.createVerticalVirtualList<BattleBackpackItem[]>({
+        this._list = this.createVerticalVirtualList<BackpackItem[]>({
             scrollView,
             contentNode: content,
             templateNode: rowNode,
@@ -106,25 +130,40 @@ export class BackpackPopWindow extends CommonPopupWindow {
                 }
             },
         });
-        /** 打开时读取一次快照，暂停期间无需持续刷新 */
-        const items = app.combatData.getBattleBackpackItems();
-        /** 按网格列数划分的虚拟行数据 */
-        const rows: BattleBackpackItem[][] = [];
-        for (let index = 0; index < items.length; index += columnCount) rows.push(items.slice(index, index + columnCount));
-        list.setDataList(rows);
+        this.refreshItems();
+        if (this._isHome) app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshItems, this);
         scrollView.scrollToTop(0);
     }
 
-    /** 点击当前绑定的装备打开只读详情，消耗品不打开装备窗口 */
+    /** 局外只读取实际装备库存，不把金币和体力转换成道具 */
+    private getItems(): BackpackItem[] {
+        return this._isHome
+            ? app.userModel.equipment.getAllInstances().map(item => ({ ...item, count: 1 }))
+            : app.combatData.getBattleBackpackItems();
+    }
+
+    /** 按需刷新数据，强化事件更新等级并复用现有可见节点 */
+    private refreshItems() {
+        /** 当前模式对应的背包快照 */
+        const items = this.getItems();
+        /** 按网格列数划分的虚拟行数据 */
+        const rows: BackpackItem[][] = [];
+        for (let index = 0; index < items.length; index += this._columnCount) rows.push(items.slice(index, index + this._columnCount));
+        this._list.setDataList(rows);
+    }
+
+    /** 点击当前装备按局内外入口打开详情，消耗品不打开装备窗口 */
     private onItemClick(iconNode: Node) {
         /** 图标复用后的当前条目 */
         const item = this._itemDataMap.get(iconNode);
         if (item.enhanceLevel !== undefined && !this._openingDetails) {
             this._openingDetails = true;
             app.audioMgr.playClickClip();
-            app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, {
-                item: { itemId: item.itemId, enhanceLevel: item.enhanceLevel },
-            }).catch(error => {
+            /** 局外使用真实实例并隐藏穿戴区，局内只读展示暂存装备 */
+            const data = this._isHome
+                ? { heroId: app.userModel.useHeroId, uid: item.uid, hideEquip: true }
+                : { item: { itemId: item.itemId, enhanceLevel: item.enhanceLevel } };
+            app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, data).catch(error => {
                 console.error('[BackpackPopWindow] 装备详情打开失败', error);
             }).finally(() => {
                 this._openingDetails = false;
@@ -135,7 +174,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
     /** 关闭动画结束后释放本窗口暂停来源 */
     protected onDestroy() {
         this._itemDataMap.clear();
-        this._pauseSystem.resume(BattlePauseReason.BACKPACK);
+        if (!this._isHome) this._pauseSystem.resume(BattlePauseReason.BACKPACK);
         super.onDestroy();
     }
 }

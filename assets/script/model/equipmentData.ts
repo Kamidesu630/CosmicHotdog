@@ -119,6 +119,18 @@ export class EquipmentData {
         return this._state.warehouse.map(item => ({ ...this.validateInstance(item) }));
     }
 
+    /** 读取全部拥有的装备，包括仓库和所有角色已穿戴实例 */
+    public getAllInstances() {
+        /** 仓库实例副本，穿戴实例追加在后 */
+        const items = this.getWarehouseInstances();
+        for (const slots of Object.values(this._state.heroes)) {
+            for (const item of slots) {
+                if (item !== null) items.push({ ...this.validateInstance(item) });
+            }
+        }
+        return items;
+    }
+
     /** 兼容现有角色六槽编号快照 */
     public getSlots(heroId: number) {
         return this.getSlotInstances(heroId).map(item => item === null ? 0 : item.itemId);
