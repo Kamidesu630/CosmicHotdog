@@ -1,0 +1,65 @@
+/** 测试入口和行为断言 */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+/** 提取正式掉落与配置解析方法 */
+const { extractClass } = require('./phase0TestHelpers.cjs');
+
+/** 使用可控随机数验证正式掉落算法 */
+function roll(weights, samples, counts = weights.map(() => 1)) {
+    /** 本次独立判定的随机数序列 */
+    const randomValues = samples.slice();
+    /** 当前掉落池条目 */
+    const entryList = weights.map((weight, index) => ({ itemId: 501 + index, weight, count: counts[index] }));
+    /** 正式死亡掉落方法实例 */
+    const Stats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['buildDropResultList'], {
+        app: { itemRuntimeData: { getDropPoolRuntime: () => ({ entryList }) } },
+        Math: { random: () => {
+            assert.ok(randomValues.length > 0, '不应多抽随机数');
+            return randomValues.shift();
+        } },
+    });
+    /** 掉落算法输出 */
+    const result = new Stats().buildDropResultList(1);
+    assert.equal(randomValues.length, 0);
+    return result;
+}
+
+test('金币100必掉，经验50独立判定，命中后按count生成', () => {
+    assert.deepEqual(roll([100, 50], [0.49], [2, 3]), [
+        { itemId: 501, count: 1 }, { itemId: 501, count: 1 },
+        { itemId: 502, count: 1 }, { itemId: 502, count: 1 }, { itemId: 502, count: 1 },
+    ]);
+    assert.deepEqual(roll([100, 50], [0.5]), [{ itemId: 501, count: 1 }]);
+});
+
+test('概率合计不限制掉落项数，两个50可以同时命中或都不命中', () => {
+    assert.deepEqual(roll([50, 50], [0.1, 0.2]), [{ itemId: 501, count: 1 }, { itemId: 502, count: 1 }]);
+    assert.deepEqual(roll([50, 50], [0.5, 0.99]), []);
+    assert.deepEqual(roll([50, 50, 50], [0.1, 0.2, 0.3]), [
+        { itemId: 501, count: 1 }, { itemId: 502, count: 1 }, { itemId: 503, count: 1 },
+    ]);
+});
+
+test('零不掉落，百分之百必掉，两种固定概率不消耗随机数', () => {
+    assert.deepEqual(roll([0, 100], []), [{ itemId: 502, count: 1 }]);
+    assert.deepEqual(roll([0], []), []);
+    assert.deepEqual(roll([100, 100], []), [{ itemId: 501, count: 1 }, { itemId: 502, count: 1 }]);
+});
+
+test('配置允许零到一百概率，拒绝越界及非整数，不修改现有必掉数量', () => {
+    /** 正式配置解析方法实例 */
+    const Items = extractClass('assets/script/cfg/itemRuntimeData.ts', [
+        'buildDropPoolRuntimeMap', 'readRequiredNumberListField', 'parseRequiredNumber',
+        'parseConfigKeyId', 'ensureListLengthMatch',
+    ]);
+    /** 正式配置解析器 */
+    const items = new Items();
+    /** 最小物品配置依赖 */
+    const itemMap = new Map([[501, {}], [502, {}]]);
+    /** 掉落池测试配置 */
+    const row = { itemId: [501, 502], weight: [100, 0], count: [5, 10] };
+    assert.deepEqual(items.buildDropPoolRuntimeMap({ '1': row }, itemMap).get(1).entryList.map(entry => entry.count), [5, 10]);
+    for (const weight of [-1, 101, 50.5, NaN]) {
+        assert.throws(() => items.buildDropPoolRuntimeMap({ '1': { ...row, weight: [100, weight] } }, itemMap));
+    }
+});

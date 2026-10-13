@@ -34,7 +34,7 @@ interface ItemRow {
 interface DropPoolItemRow {
     /** 物品编号列表 */
     itemId: number[];
-    /** 权重列表 */
+    /** 各物品独立掉落概率，使用零到一百的整数百分比 */
     weight: number[];
     /** 固定掉落数量列表 */
     count: number[];
@@ -78,7 +78,7 @@ export interface ItemRuntime {
 export interface DropEntryRuntime {
     /** 物品编号 */
     itemId: number;
-    /** 权重 */
+    /** 当前物品独立掉落概率，使用零到一百的整数百分比 */
     weight: number;
     /** 固定掉落数量 */
     count: number;
@@ -92,8 +92,6 @@ export interface DropPoolRuntime {
     dropPoolId: number;
     /** 掉落条目列表 */
     entryList: DropEntryRuntime[];
-    /** 总权重 */
-    totalWeight: number;
 }
 
 export class ItemRuntimeData {
@@ -165,7 +163,6 @@ export class ItemRuntimeData {
      * @returns DropPoolRuntime 掉落池运行时结构
      * - `dropPoolId`：掉落池编号
      * - `entryList`：掉落条目列表，每项包含 `itemId`、`weight`、`count`、`itemRuntime`
-     * - `totalWeight`：当前掉落池总权重
      */
     public getDropPoolRuntime(dropPoolId: number) {
         this.ensureReady();
@@ -406,8 +403,8 @@ export class ItemRuntimeData {
             const dropPoolId = this.parseConfigKeyId('dropPoolItemData', dropPoolRowKey, 'dropPoolId');
             /** 物品编号列表 */
             const itemIdList = this.readRequiredNumberListField(dropPoolRow, 'itemId', 'dropPoolItemData', dropPoolRowKey, true, true, true);
-            /** 掉落权重列表 */
-            const weightList = this.readRequiredNumberListField(dropPoolRow, 'weight', 'dropPoolItemData', dropPoolRowKey, true, true);
+            /** 各条目独立掉落概率列表 */
+            const weightList = this.readRequiredNumberListField(dropPoolRow, 'weight', 'dropPoolItemData', dropPoolRowKey, false, true, true);
             /** 固定掉落数量列表 */
             const countList = this.readRequiredNumberListField(dropPoolRow, 'count', 'dropPoolItemData', dropPoolRowKey, true, true, true);
             this.ensureListLengthMatch(dropPoolRowKey, 'itemId', itemIdList.length, 'weight', weightList.length, 'dropPoolItemData');
@@ -415,8 +412,6 @@ export class ItemRuntimeData {
 
             /** 掉落条目列表 */
             const entryList: DropEntryRuntime[] = [];
-            /** 掉落池总权重 */
-            let totalWeight = 0;
             for (let j = 0; j < itemIdList.length; j++) {
                 /** 当前物品编号 */
                 const itemId = itemIdList[j];
@@ -425,8 +420,11 @@ export class ItemRuntimeData {
                 if (!itemRuntime) {
                     throw new Error(`[ItemRuntimeData] 掉落池引用了不存在的物品: table=dropPoolItemData, row=${dropPoolRowKey}, itemId=${itemId}`);
                 }
-                /** 当前掉落权重 */
+                /** 当前条目独立掉落概率 */
                 const weight = weightList[j];
+                if (weight < 0 || weight > 100) {
+                    throw new Error(`[ItemRuntimeData] 掉落概率必须在0到100之间: table=dropPoolItemData, row=${dropPoolRowKey}, index=${j}, weight=${weight}`);
+                }
                 /** 当前固定掉落数量 */
                 const count = countList[j];
                 entryList.push({
@@ -435,12 +433,10 @@ export class ItemRuntimeData {
                     count: count,
                     itemRuntime: itemRuntime,
                 });
-                totalWeight += weight;
             }
             dropPoolRuntimeMap.set(dropPoolId, {
                 dropPoolId: dropPoolId,
                 entryList: entryList,
-                totalWeight: totalWeight,
             });
         }
         return dropPoolRuntimeMap;

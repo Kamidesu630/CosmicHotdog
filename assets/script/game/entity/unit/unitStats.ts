@@ -1,7 +1,6 @@
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
-import { DropEntryRuntime } from '../../../cfg/itemRuntimeData';
 import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { EnemyHpBar } from '../../battle/ui/enemyHpBar';
@@ -403,22 +402,13 @@ export class UnitStats extends BattleAttributeStats {
         /** 掉落结果列表 */
         const dropResultList: { itemId: number; count: number }[] = [];
 
-        /** 本轮掉落条目候选列表 */
-        const remainEntryList = dropPoolRuntime.entryList.slice();
-        /** 本轮应掉落的条目次数 */
-        let dropEntryCount = Math.ceil(dropPoolRuntime.totalWeight / 100);
-        if (dropEntryCount <= 0) {
-            dropEntryCount = 1;
-        }
-        if (dropEntryCount > remainEntryList.length) {
-            dropEntryCount = remainEntryList.length;
-        }
-
-        for (let i = 0; i < dropEntryCount; i++) {
-            /** 剩余总权重 */
-            const remainTotalWeight = this.calculateTotalWeight(remainEntryList);
-            /** 当前命中的掉落条目 */
-            const selectedEntry = this.selectDropEntry(remainEntryList, remainTotalWeight);
+        for (let i = 0; i < dropPoolRuntime.entryList.length; i++) {
+            /** 当前条目独立判定掉落概率，零不掉落，百分之百不抽随机数 */
+            const selectedEntry = dropPoolRuntime.entryList[i];
+            if (selectedEntry.weight === 0
+                || (selectedEntry.weight < 100 && Math.random() * 100 >= selectedEntry.weight)) {
+                continue;
+            }
             /** 本次固定掉落数量 */
             const dropCount = selectedEntry.count;
             for (let j = 0; j < dropCount; j++) {
@@ -427,35 +417,8 @@ export class UnitStats extends BattleAttributeStats {
                     count: 1,
                 });
             }
-
-            const selectedIndex = remainEntryList.indexOf(selectedEntry);
-            remainEntryList.splice(selectedIndex, 1);
         }
         return dropResultList;
-    }
-
-    /** 按权重选择掉落条目 */
-    private selectDropEntry(entryList: DropEntryRuntime[], totalWeight: number) {
-        /** 当前随机权重点 */
-        let remainWeight = Math.random() * totalWeight;
-        for (let i = 0; i < entryList.length; i++) {
-            /** 当前掉落条目 */
-            const entry = entryList[i];
-            remainWeight -= entry.weight;
-            if (remainWeight <= 0) {
-                return entry;
-            }
-        }
-        return entryList[entryList.length - 1];
-    }
-
-    /** 计算条目列表总权重 */
-    private calculateTotalWeight(entryList: DropEntryRuntime[]) {
-        let totalWeight = 0;
-        for (let i = 0; i < entryList.length; i++) {
-            totalWeight += entryList[i].weight;
-        }
-        return totalWeight;
     }
 
     /** 生成单个掉落的散落目标点 */

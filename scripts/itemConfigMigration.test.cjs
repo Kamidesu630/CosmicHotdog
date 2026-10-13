@@ -120,7 +120,7 @@ async function main() {
     assert.throws(() => items.getItemRuntime(506), /物品运行时数据不存在/);
     assert.deepEqual(items.getItemIdListByType('exp'), [502, 504]);
     assert.deepEqual(items.getDropPoolRuntime(104).entryList.map((entry) => entry.itemId), [501, 502, 503]);
-    assert.equal(items.getDropPoolRuntime(104).totalWeight, 300);
+    assert.deepEqual(items.getDropPoolRuntime(104).entryList.map((entry) => entry.weight), [100, 100, 100]);
     for (const item of items.itemRuntimeMap.values()) {
         assert.equal(Object.hasOwn(item, 'bundle'), false);
         assert.ok(item.spriteFrame instanceof cocos.SpriteFrame);
