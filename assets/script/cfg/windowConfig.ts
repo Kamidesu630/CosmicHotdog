@@ -17,6 +17,7 @@ import { StartWindow } from "../game/window/startWindow";
 import { TaskWindow } from "../game/window/taskWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
 import { TipsPopUpWindow } from "../game/window/tipsPopUpWindow";
+import { ItemPopWindow } from "../game/window/itemPopWindow";
 import { VictoryAnimWindow } from "../game/window/victoryAnimWindow";
 import { VictoryWindow } from "../game/window/victoryWindow";
 import { RewardAdPopUpWindow } from "../game/window/rewardAdPopUpWindow";
@@ -122,6 +123,15 @@ export class WindowConfig {
             bundleName:"commonWindow",
             script:TipsPopUpWindow,
             isPopUpAnim:true,
+        })
+
+        // 商品购买确认弹窗
+        this.addConfig({
+            eventName: AppEventType.GAME_ITEM_POP_WINDOW,
+            prefabPath: "prefab/itemPopWindow",
+            bundleName: "commonWindow",
+            script: ItemPopWindow,
+            isPopUpAnim: true,
         })
 
         // 触摸摇杆
@@ -337,3 +347,4 @@ export class WindowConfig {
         })
     }
 }
+

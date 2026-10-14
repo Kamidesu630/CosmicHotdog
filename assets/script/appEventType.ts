@@ -1,4 +1,4 @@
-﻿export enum AppEventType {
+export enum AppEventType {
     /** 方尖碑修复完成，携带所属支线实例编号 */
     BATTLE_OBELISK_REPAIRED = 'BATTLE_OBELISK_REPAIRED',
     /**更新加载界面进度条 */
@@ -41,6 +41,8 @@
     GAME_TIPS_WINDOW = "GAME_TIPS_WINDOW",
     /**通用确认弹窗 */
     GAME_TIPS_POP_UP_WINDOW = "GAME_TIPS_POP_UP_WINDOW",
+    /** 商品购买确认弹窗 */
+    GAME_ITEM_POP_WINDOW = "GAME_ITEM_POP_WINDOW",
     /**开始窗口 */
     GAME_STARTGAME_WINDOW = "GAME_STARTGAME_WINDOW",
     /**设置窗口 */
@@ -190,3 +192,4 @@
     /**触发奖励三选一奖励*/
     TRIGGER_REWARD_THREE_EVENT = "TRIGGER_REWARD_THREE_EVENT",
 }
+

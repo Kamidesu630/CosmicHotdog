@@ -280,3 +280,102 @@ test('真实广告按钮取消不扣次数，重复点击只播放一次，窗�
     assert.equal(draws, before);
     assert.equal(window._refreshing, false);
 });
+
+/** 创建使用真实点击和购买方法的确认流程 */
+function createPurchaseWindow(state) {
+    /** 已展示的购买确认参数 */
+    const popups = [];
+    /** 用户可见的业务提示 */
+    const tips = [];
+    /** 本次确认流程的应用入口 */
+    const app = { userModel: { dailyShop: state.shop }, uiMgr: {
+        showTopWindow(event, message) { tips.push(message); },
+        showUniqueWindow(event, data) { popups.push(data); return Promise.resolve({}); },
+    } };
+    /** 正式商城点击和确认后购买方法 */
+    const Window = extractClass('assets/script/game/window/shopWindow.ts', ['onClickProduct', 'purchaseProduct'], {
+        app, AppEventType: { GAME_TIPS_WINDOW: 'tips', GAME_ITEM_POP_WINDOW: 'confirm' }, isValid: () => true,
+    });
+    /** 测试商城窗口 */
+    const window = new Window();
+    state.shop.ensureToday();
+    window._revision = state.shop.revision;
+    window._refreshing = false;
+    window.node = {};
+    window.refreshProducts = () => { window._revision = state.shop.revision; };
+    return { window, popups, tips };
+}
+
+test('点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示', () => {
+    /** 当前商城及确认流程 */
+    const state = createShop();
+    /** 使用真实方法的商城窗口 */
+    const flow = createPurchaseWindow(state);
+    /** 首个槽位展示商品 */
+    const offer = state.shop.getOffers()[0];
+    /** 打开确认前余额 */
+    const before = state.gold();
+    flow.window.onClickProduct({ slotId: offer.slotId });
+    assert.equal(flow.popups.length, 1);
+    assert.equal(flow.popups[0].itemId, offer.itemId);
+    assert.equal(flow.popups[0].quantity, offer.quantity);
+    assert.equal(state.gold(), before);
+    assert.equal(state.equipment.warehouse.length, 0);
+    flow.popups[0].onConfirm();
+    assert.equal(state.gold(), before - offer.price);
+    assert.equal(state.equipment.warehouse.length, offer.quantity);
+    flow.window.onClickProduct({ slotId: offer.slotId });
+    assert.equal(flow.popups.length, 1);
+    assert.equal(flow.tips.at(-1), '今日已售罄');
+    assert.equal(state.gold(), before - offer.price);
+});
+
+test('确认时重新检查金币和商品轮次，弹窗期间刷新不会购买新商品', () => {
+    /** 当前商城及确认流程 */
+    const state = createShop();
+    /** 使用真实方法的商城窗口 */
+    const flow = createPurchaseWindow(state);
+    flow.window.onClickProduct({ slotId: 1 });
+    state.setGold(0);
+    flow.popups[0].onConfirm();
+    assert.equal(state.gold(), 0);
+    assert.equal(state.shop.getOffers()[0].remainingCount, 1);
+    assert.equal(flow.tips.at(-1), '金币不足');
+    state.setGold(1000000);
+    flow.window.onClickProduct({ slotId: 1 });
+    state.shop.refreshGoods();
+    flow.window.refreshProducts();
+    flow.popups[1].onConfirm();
+    assert.equal(state.gold(), 1000000);
+    assert.equal(state.equipment.warehouse.length, 0);
+    assert.equal(flow.tips.at(-1), '商品已刷新，请重新选择');
+});
+
+test('购买弹窗取消不扣费，关闭动画期间连续确认只执行一次购买', () => {
+    /** 当前商城及确认流程 */
+    const state = createShop();
+    /** 使用真实方法的商城窗口 */
+    const flow = createPurchaseWindow(state);
+    flow.window.onClickProduct({ slotId: 1 });
+    /** 正式购买弹窗的确认和取消方法 */
+    const Popup = extractClass('assets/script/game/window/itemPopWindow.ts', ['onClickConfirm', 'onClickCancel']);
+    /** 即将取消的弹窗 */
+    const cancelled = new Popup();
+    cancelled._data = flow.popups[0];
+    cancelled._handled = false;
+    cancelled.closeSelf = () => {};
+    cancelled.onClickCancel();
+    cancelled.onClickConfirm();
+    assert.equal(state.gold(), 1000000);
+    assert.equal(state.equipment.warehouse.length, 0);
+    /** 确认购买的弹窗 */
+    const confirmed = new Popup();
+    confirmed._data = flow.popups[0];
+    confirmed._handled = false;
+    confirmed.closeSelf = () => {};
+    confirmed.onClickConfirm();
+    confirmed.onClickConfirm();
+    confirmed.onClickCancel();
+    assert.equal(state.equipment.warehouse.length, 1);
+    assert.equal(flow.tips.filter(message => message === '购买成功').length, 1);
+});

@@ -5,6 +5,7 @@ import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { ItemIcon } from '../common/itemIcon';
 import { RewardAdType } from './rewardAdPopUpWindow';
+import { ItemPopWindowData } from './itemPopWindow';
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
 
@@ -108,15 +109,17 @@ export class ShopWindow extends BaseWindow {
         /** 新商品节点 */
         const node = instantiate(this._template);
         this._layout.node.addChild(node);
+        /** 商品展示内容统一位于新增的根容器下 */
+        const root = node.getChildByName('root');
         /** 新商品视图及固定组件 */
         const product: ShopProductView = {
             node, slotId: 0,
-            item: node.getChildByName('item').getComponent(ItemIcon),
-            name: node.getChildByName('name').getComponent(Label),
-            quantity: node.getChildByName('num').getComponent(Label),
-            price: node.getChildByName('gold').getChildByName('num').getComponent(Label),
-            restriction: node.getChildByName('restriction').getChildByName('txt').getComponent(Label),
-            soldOut: node.getChildByName('soldOut'),
+            item: root.getChildByName('item').getComponent(ItemIcon),
+            name: root.getChildByName('name').getComponent(Label),
+            quantity: root.getChildByName('num').getComponent(Label),
+            price: root.getChildByName('gold').getChildByName('num').getComponent(Label),
+            restriction: root.getChildByName('restriction').getChildByName('txt').getComponent(Label),
+            soldOut: root.getChildByName('soldOut'),
         };
         product.item.initUI({ itemId: 0 });
         this.bindClickEvent(node, () => this.onClickProduct(product), true);
@@ -168,11 +171,41 @@ export class ShopWindow extends BaseWindow {
         this._timeText.string = `<b><color=#FFFFFF>刷新时间：</color><color=#FFC200>${hours}:${minutes}:${remainder}</color></b>`;
     }
 
-    /** 同步购买，售罄及金币不足按正常业务提示 */
+    /** 未售罄商品先确认购买，售罄商品只显示提示 */
     private onClickProduct(product: ShopProductView) {
         if (this._refreshing) return;
+        app.userModel.dailyShop.ensureToday();
+        if (this._revision !== app.userModel.dailyShop.revision) {
+            this.refreshProducts();
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+            return;
+        }
+        /** 当前槽位商品，点击时读取真实限购状态 */
+        const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === product.slotId);
+        if (offer.remainingCount === 0) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
+            return;
+        }
+        /** 弹窗打开时的商品轮次，确认时不得替换为刷新后的轮次 */
+        const revision = this._revision;
+        /** 购买确认数据，不持有会被刷新复用的商品视图 */
+        const data: ItemPopWindowData = {
+            itemId: offer.itemId,
+            name: offer.name,
+            quantity: offer.quantity,
+            onConfirm: () => {
+                if (isValid(this.node, true)) this.purchaseProduct(offer.slotId, revision);
+            },
+        };
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => {
+            console.error('[ShopWindow] 购买确认弹窗打开失败', error);
+        });
+    }
+
+    /** 确认后同步购买，重新检查金币、限购及商品轮次 */
+    private purchaseProduct(slotId: number, revision: string) {
         /** 本次购买结果 */
-        const result = app.userModel.dailyShop.buy(product.slotId, this._revision);
+        const result = app.userModel.dailyShop.buy(slotId, revision);
         this.refreshProducts();
         if (result === 'soldOut') {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
@@ -218,6 +251,7 @@ export class ShopWindow extends BaseWindow {
         super.onDestroy();
     }
 }
+
 
 
 
