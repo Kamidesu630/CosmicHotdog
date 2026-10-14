@@ -205,6 +205,8 @@ class App{
         });
         this.notifyRuntimeDataLoadProgress(onProgress, '正在整理英雄配置...');
         await this._heroRuntimeData.ensureInitialized();
+        this.notifyRuntimeDataLoadProgress(onProgress, '正在整理技能配置...');
+        await this._skillRuntimeData.ensureInitialized();
         this.notifyRuntimeDataLoadProgress(onProgress, '正在整理彩词条配置...');
         await this._colorAffixRuntimeData.ensureInitialized();
         this.notifyRuntimeDataLoadProgress(onProgress, '正在整理武器词条配置...');

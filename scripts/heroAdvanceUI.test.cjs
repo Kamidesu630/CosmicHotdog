@@ -11,6 +11,28 @@ const { HERO_STAR_ATTRIBUTES, HERO_MAX_STAR } = require('./combatPowerTestHelper
 /** 明确的组件类型替身 */
 const Label = 'cc.Label', Sprite = 'cc.Sprite', Layout = 'cc.Layout', RichText = 'cc.RichText';
 
+test('启动阶段完成技能索引初始化，错误继续向上传递', async () => {
+    /** 使用正式启动流程验证技能配置依赖 */
+    const App = extractClass('assets/script/app.ts', ['initializeRuntimeData']);
+    /** 启动流程实例 */
+    const app = new App();
+    /** 已初始化的配置顺序 */
+    const initialized = [];
+    for (const field of ['_entryRuntimeData', '_equipmentGrowthData', '_combatPowerWeightData',
+        '_itemRuntimeData', '_heroRuntimeData', '_skillRuntimeData', '_colorAffixRuntimeData',
+        '_weaponEntryRuntimeData', '_gameRulesConfig', '_taskSystem']) {
+        app[field] = { async ensureInitialized() { initialized.push(field); } };
+    }
+    app._userModel = { applyGameRules() {} };
+    app.notifyRuntimeDataLoadProgress = () => {};
+    await app.initializeRuntimeData();
+    assert.equal(initialized.filter(field => field === '_skillRuntimeData').length, 1);
+    assert.ok(initialized.indexOf('_skillRuntimeData') > initialized.indexOf('_heroRuntimeData'));
+    assert.ok(initialized.indexOf('_skillRuntimeData') < initialized.indexOf('_taskSystem'));
+    app._skillRuntimeData.ensureInitialized = async () => { throw new Error('技能索引初始化失败'); };
+    await assert.rejects(app.initializeRuntimeData(), /技能索引初始化失败/);
+});
+
 test('提前打开英雄窗口时等待技能配置初始化，失败继续向上抛出', async () => {
     /** 技能初始化完成通知 */
     let finishSkillInitialization;
@@ -149,7 +171,7 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     /** 实际属性展示行 */
     const rows = layout.getChildByName('stats_1').children.filter(row => row.name === 'content_1' && row.active);
     assert.equal(rows.length, 7);
-    assert.equal(rows[0].getChildByName('num').getComponent(RichText).string, '<color=#ffffff>1→</color><color=#ff9900>2</color>');
+    assert.equal(rows[0].getChildByName('num').getComponent(RichText).string, '<b><outline color=#000000 width=2><color=#ffffff>1→</color><color=#ff9900>2</color></outline></b>');
     assert.equal(icons.length, 8);
 });
 

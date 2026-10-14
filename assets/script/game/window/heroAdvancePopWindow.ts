@@ -68,7 +68,7 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
             const oldValue = this.formatValue(data.before.displayAttributes[attribute.key], attribute.percent);
             /** 进阶后显示值 */
             const newValue = this.formatValue(data.after.displayAttributes[attribute.key], attribute.percent);
-            row.getChildByName('num').getComponent(RichText).string = `<color=#ffffff>${oldValue}→</color><color=#ff9900>${newValue}</color>`;
+            row.getChildByName('num').getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#ffffff>${oldValue}→</color><color=#ff9900>${newValue}</color></outline></b>`;
             tasks.push(this.loadSprite(row.getChildByName('icon').getComponent(Sprite),
                 attribute.key === 'critDamage' ? 'img/icon_equipWindow_6/spriteFrame' : `icon/icon_common_${attribute.icon}_lobby/spriteFrame`,
                 attribute.key === 'critDamage' ? 'equipWindow' : 'common'));
