@@ -4,6 +4,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { ItemIcon } from '../common/itemIcon';
+import { RewardAdType } from './rewardAdPopUpWindow';
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
 
@@ -46,6 +47,8 @@ export class ShopWindow extends BaseWindow {
     private _timeText: RichText;
     /** 刷新次数富文本 */
     private _refreshTips: RichText;
+    /** 玩家持有金币文本 */
+    private _goldText: Label;
     /** 当前展示商品轮次 */
     private _revision = '';
     /** 广告正在播放，避免重复刷新与购买 */
@@ -57,6 +60,8 @@ export class ShopWindow extends BaseWindow {
         super();
         this.views['dailyShop_1'] = null;
         this.views['content'] = null;
+        this.views['close'] = null;
+        this.views['userGold'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -76,9 +81,26 @@ export class ShopWindow extends BaseWindow {
         this._baseHeight = this._dailyTransform.height;
         this._timeText = dailyShop.getChildByName('time').getChildByName('text').getComponent(RichText);
         this._refreshTips = dailyShop.getChildByName('refresh').getChildByName('tips').getComponent(RichText);
+        this._goldText = this.views['userGold'].getChildByName('txt').getComponent(Label);
+        this.bindClickEvent(this.views['close'], this.closeSelf, true, 'close');
+        this.bindClickEvent(this.views['userGold'].getChildByName('btn'), this.showGoldRewardWindow, true);
         this.bindClickEvent(dailyShop.getChildByName('refresh').getChildByName('btn_1'), this.onClickRefresh, true);
+        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        this.updateGold();
         app.timeMgr.registerSecondTick(this._secondTick);
         app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REFRESH);
+    }
+
+    /** 金币变化时更新缓存文本，购买与奖励共用现有通知 */
+    private updateGold() {
+        this._goldText.string = app.userModel.gold.toString();
+    }
+
+    /** 与启动页一致，点击金币加号打开金币奖励弹窗 */
+    private showGoldRewardWindow() {
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, {
+            rewardType: RewardAdType.GOLD,
+        });
     }
 
     /** 克隆商品模板并缓存组件，后续刷新复用节点 */
@@ -196,5 +218,6 @@ export class ShopWindow extends BaseWindow {
         super.onDestroy();
     }
 }
+
 
 
