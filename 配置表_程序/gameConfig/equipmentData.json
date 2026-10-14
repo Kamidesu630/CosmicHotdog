@@ -10,7 +10,9 @@
     "effectValue": [
       30
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1000
   },
   "602": {
     "key": "equipment_head_2",
@@ -23,7 +25,9 @@
     "effectValue": [
       50
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 2500
   },
   "603": {
     "key": "equipment_head_3",
@@ -36,7 +40,9 @@
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 5000
   },
   "604": {
     "key": "equipment_head_4",
@@ -49,7 +55,9 @@
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 10000
   },
   "605": {
     "key": "equipment_head_5",
@@ -62,7 +70,9 @@
     "effectValue": [
       150
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 200000
   },
   "606": {
     "key": "equipment_clothing_1",
@@ -75,7 +85,9 @@
     "effectValue": [
       40
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1000
   },
   "607": {
     "key": "equipment_clothing_2",
@@ -88,7 +100,9 @@
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 2500
   },
   "608": {
     "key": "equipment_clothing_3",
@@ -101,7 +115,9 @@
     "effectValue": [
       100
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 5000
   },
   "609": {
     "key": "equipment_clothing_4",
@@ -114,7 +130,9 @@
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 10000
   },
   "610": {
     "key": "equipment_clothing_5",
@@ -127,7 +145,9 @@
     "effectValue": [
       180
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 20000
   },
   "611": {
     "key": "equipment_legs_1",
@@ -140,7 +160,9 @@
     "effectValue": [
       20
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1000
   },
   "612": {
     "key": "equipment_legs_2",
@@ -153,7 +175,9 @@
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 2500
   },
   "613": {
     "key": "equipment_legs_3",
@@ -166,7 +190,9 @@
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 5000
   },
   "614": {
     "key": "equipment_legs_4",
@@ -179,7 +205,9 @@
     "effectValue": [
       100
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 10000
   },
   "615": {
     "key": "equipment_legs_5",
@@ -192,7 +220,9 @@
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 200000
   },
   "616": {
     "key": "equipment_weapon_1",
@@ -205,7 +235,9 @@
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1000
   },
   "617": {
     "key": "equipment_weapon_2",
@@ -218,7 +250,9 @@
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 2500
   },
   "618": {
     "key": "equipment_weapon_3",
@@ -231,7 +265,9 @@
     "effectValue": [
       8
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 5000
   },
   "619": {
     "key": "equipment_weapon_4",
@@ -244,7 +280,9 @@
     "effectValue": [
       12
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 10000
   },
   "620": {
     "key": "equipment_weapon_5",
@@ -257,7 +295,9 @@
     "effectValue": [
       16
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 20000
   },
   "621": {
     "key": "equipment_accessory_1",
@@ -270,7 +310,9 @@
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1000
   },
   "622": {
     "key": "equipment_accessory_2",
@@ -283,7 +325,9 @@
     "effectValue": [
       50
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 2500
   },
   "623": {
     "key": "equipment_accessory_3",
@@ -296,7 +340,9 @@
     "effectValue": [
       1
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 5000
   },
   "624": {
     "key": "equipment_accessory_4",
@@ -309,7 +355,9 @@
     "effectValue": [
       3
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 10000
   },
   "625": {
     "key": "equipment_accessory_5",
@@ -322,6 +370,8 @@
     "effectValue": [
       5
     ],
-    "initEnhanceLevel": 1
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 200000
   }
 }

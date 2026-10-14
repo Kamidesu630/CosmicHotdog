@@ -26,6 +26,7 @@ import { EquipWindow } from "../game/window/equipWindow";
 import { EquipPopWindow } from "../game/window/equipPopWindow";
 import { BackpackPopWindow } from "../game/window/backpackPopWindow";
 import { HeroAdvancePopWindow } from "../game/window/heroAdvancePopWindow";
+import { ShopWindow } from "../game/window/shopWindow";
 
 
 /**窗口配置表类型 */
@@ -323,6 +324,16 @@ export class WindowConfig {
             bundleName:"heroWindow",
             script:HeroAdvancePopWindow,
             isPopUpAnim:true,
+        })
+
+        // 商城界面
+        this.addConfig({
+            eventName:AppEventType.GAME_SHOP_WINDOW,
+            prefabPath:"prefab/window/shopWindow",
+            bundleName:"shopWindow",
+            script:ShopWindow,
+            isBottomAnimation:true,
+            hideStartMain: true,
         })
     }
 }
