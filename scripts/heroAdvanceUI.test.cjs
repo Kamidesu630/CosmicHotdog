@@ -11,6 +11,40 @@ const { HERO_STAR_ATTRIBUTES, HERO_MAX_STAR } = require('./combatPowerTestHelper
 /** 明确的组件类型替身 */
 const Label = 'cc.Label', Sprite = 'cc.Sprite', Layout = 'cc.Layout', RichText = 'cc.RichText';
 
+test('提前打开英雄窗口时等待技能配置初始化，失败继续向上抛出', async () => {
+    /** 技能初始化完成通知 */
+    let finishSkillInitialization;
+    /** 模拟尚未完成的技能初始化 */
+    const skillInitialization = new Promise(resolve => { finishSkillInitialization = resolve; });
+    /** 初始化及展示调用顺序 */
+    const calls = [];
+    /** 明确提供窗口依赖，保留正式初始化方法 */
+    const dependencies = { Prefab: 'cc.Prefab', app: {
+        heroRuntimeData: { async ensureInitialized() { calls.push('英雄数据'); } },
+        skillRuntimeData: { async ensureInitialized() { calls.push('技能数据'); await skillInitialization; } },
+        loadResMgr: { async loadAsset() { calls.push('加载头像'); return {}; } },
+        userModel: { useHeroId: 1 },
+    } };
+    /** 当前正式初始化方法 */
+    const Window = extractClass('assets/script/game/window/heroWindow.ts', ['initializeHeroWindow'], dependencies);
+    /** 等待依赖的窗口实例 */
+    const window = new Window();
+    window._heroHeadRefreshVersion = 0;
+    window.isHeroHeadRefreshValid = () => true;
+    window.buildHeroHeadList = async () => { calls.push('头像列表'); };
+    window.selectHero = async () => { calls.push('展示技能'); };
+    window.prewarmOtherHeroPreviewAssets = () => {};
+    /** 本次窗口初始化任务 */
+    const initialization = window.initializeHeroWindow();
+    await Promise.resolve();
+    assert.deepEqual(calls, ['英雄数据', '技能数据']);
+    finishSkillInitialization();
+    await initialization;
+    assert.deepEqual(calls, ['英雄数据', '技能数据', '加载头像', '头像列表', '展示技能']);
+    dependencies.app.skillRuntimeData.ensureInitialized = async () => { throw new Error('技能配置加载失败'); };
+    await assert.rejects(window.initializeHeroWindow(), /技能配置加载失败/);
+});
+
 /** 从真实预制体构造节点与组件替身，仅替换引擎操作 */
 function readPrefab(name) {
     /** 实际序列化内容 */
@@ -102,6 +136,7 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     /** 进阶后显示用完整属性 */
     const after = Object.fromEntries(HERO_STAR_ATTRIBUTES.map(attribute => [attribute.key, 2]));
     popup.addListener({ heroId: 1, star: 5, growth: readConfig('heroStarGrowthData')['100105'],
+        skillUpgrades: [],
         before: { displayAttributes: before }, after: { displayAttributes: after } });
     await Promise.resolve();
     assert.equal(closeBindings, 1);
@@ -165,10 +200,11 @@ test('连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器�
     const Hero = extractClass('assets/script/game/window/heroWindow.ts', ['onClickAdvanceHero'], {
         AppEventType: { GAME_HERO_ADVANCE_POP_WINDOW: 'advance' },
         app: { heroDataSystem: { advanceHero: () => star < 5 ? { star: ++star } : null },
+            heroRuntimeData: { getHeroRuntime: () => ({ heroId: 1 }) },
             uiMgr: { showWindow(event, data) { opening = manager.showWindow(event, data); return opening; } } },
     });
     /** 当前英雄界面 */
-    const hero = Object.assign(new Hero(), { _selectedHeroId: 1 });
+    const hero = Object.assign(new Hero(), { _selectedHeroId: 1, refreshSkillList: async () => {} });
     for (let targetStar = 1; targetStar <= 5; targetStar++) {
         hero.onClickAdvanceHero();
         /** 实际创建的弹窗 */
@@ -185,4 +221,46 @@ test('连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器�
     const lastOpening = opening;
     hero.onClickAdvanceHero();
     assert.equal(opening, lastOpening);
+});
+
+test('一星成功弹窗按本次技能提升克隆两栏，显示技能名称图标及强化名称描述', async () => {
+    /** 正式技能强化数据 */
+    const { readHeroStarSkillUpgrades } = require('./combatPowerTestHelpers.cjs').loadSource('assets/script/cfg/heroStarGrowthData.ts');
+    /** 正式一星成长配置 */
+    const growth = readConfig('heroStarGrowthData')['100101'];
+    /** 本次图片路径 */
+    const iconPaths = [];
+    /** 直接从正式技能拆分表读取二级名称及图标 */
+    const skillRuntimeData = { getSkillRuntimeConfig(id, level) {
+        /** 对应二级技能行 */
+        const row = Object.values(readConfig(readConfig('skillData')[id].table)).find(row => row.skillId === id && row.level === level);
+        return { skillName: row.name, iconPath: 'icon/' + row.iconPath };
+    } };
+    /** 实际弹窗展示方法 */
+    const Popup = extractClass('assets/script/game/window/heroAdvancePopWindow.ts', ['addListener', 'formatValue'], {
+        HERO_MAX_STAR, HERO_STAR_ATTRIBUTES, Label, Sprite, Layout, RichText, instantiate: node => node.clone(),
+        app: { skillRuntimeData, heroRuntimeData: { getHeroRuntime: () => ({ headPath: 'hero_1/img/img_common_head', bundle: 'player' }) } },
+    });
+    /** 使用真实预制体初始化本次弹窗 */
+    const popup = Object.assign(new Popup(), { views: views(readPrefab('heroPopWindow'), ['main_1', 'main_2', 'main_3', 'starLayout']),
+        spawnWindowBg: async () => {}, closeWindow() {}, bindClickEvent() {},
+        async loadSprite(sprite, path, bundle) { iconPaths.push(path); } });
+    /** 属性显示测试数据 */
+    const attributes = Object.fromEntries(HERO_STAR_ATTRIBUTES.map(attribute => [attribute.key, 1]));
+    popup.addListener({ heroId: 1, star: 1, growth, skillUpgrades: readHeroStarSkillUpgrades(growth),
+        before: { displayAttributes: attributes }, after: { displayAttributes: attributes } });
+    await Promise.resolve();
+    /** 实际克隆的技能强化区 */
+    const rows = popup.views.main_2.getChildByName('layout').children.filter(row => row.name === 'stats_2' && row.active);
+    assert.equal(rows.length, 2);
+    for (let index = 0; index < rows.length; index++) {
+        assert.equal(rows[index].getChildByName('title').getChildByName('txt').getComponent(Label).string,
+            skillRuntimeData.getSkillRuntimeConfig(growth.skillId[index], growth.skillLevel[index]).skillName);
+        assert.equal(rows[index].getChildByName('content_1').getChildByName('txt').getComponent(Label).string, growth.skillUpgradeName[index]);
+        assert.equal(rows[index].getChildByName('content_2').getChildByName('txt').getComponent(Label).string, growth.skillUpgradeDesc[index]);
+        /** 预期技能图标路径 */
+        const icon = skillRuntimeData.getSkillRuntimeConfig(growth.skillId[index], growth.skillLevel[index]).iconPath;
+        assert.ok(iconPaths.includes(icon + '/spriteFrame'));
+        assert.ok(fs.existsSync(`assets/res/common/${icon}.png`));
+    }
 });

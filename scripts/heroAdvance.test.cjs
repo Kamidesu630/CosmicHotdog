@@ -17,7 +17,14 @@ function createHeroes() {
     /** 英雄数据服务 */
     const { HeroDataSystem } = loadSource('assets/script/game/entity/hero/heroDataSystem.ts', app);
     /** 英雄配置及编号索引 */
-    const map = new Map(Object.entries(readConfig('heroData')).map(([id, row]) => [Number(id), { ...row, heroId: Number(id) }]));
+    const map = new Map(Object.entries(readConfig('heroData')).map(([id, row]) => [Number(id), { ...row, heroId: Number(id), useSkillList: row.useSkill }]));
+    /** 按正式拆分表校验实际技能等级 */
+    app.skillRuntimeData = { getSkillRuntimeConfig(skillId, level) {
+        /** 对应技能等级的正式配置 */
+        const row = Object.values(readConfig(readConfig('skillData')[skillId].table)).find(value => value.skillId === skillId && value.level === level);
+        if (row === undefined) throw new Error(`技能等级配置不存在: skillId=${skillId}, level=${level}`);
+        return row;
+    } };
     /** 存档写入次数 */
     let writes = 0;
     /** 当前测试角色存档 */
@@ -30,7 +37,7 @@ function createHeroes() {
     /** 实际进阶服务 */
     const heroes = new HeroDataSystem(user, { heroRuntimeMap: map, getHeroRuntime: id => map.get(id) });
     app.heroDataSystem = heroes;
-    return { heroes, user, writes: () => writes };
+    return { heroes, user, app, writes: () => writes };
 }
 
 test('碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费', () => {
@@ -119,4 +126,57 @@ test('碎片使用真实物品拾取入口入库', () => {
     });
     new Items().applyItemRuntime({ itemId: 20001, itemType: 'fragment' }, {});
     assert.equal(state.heroes.getHeroData(1).fragmentCount, 1);
+});
+
+test('进阶获得本次技能强化，后续无强化星级保留等级，重新加载星级恢复技能等级', () => {
+    /** 当前角色服务及存档 */
+    const state = createHeroes();
+    assert.deepEqual([...state.heroes.getHeroSkillLevels(1)], [[103, 1], [104, 1], [102, 1]]);
+    state.heroes.addHeroFragments(20001, 385);
+    /** 第一次升阶结果 */
+    const first = state.heroes.advanceHero(1);
+    assert.deepEqual(first.skillUpgrades.map(upgrade => [upgrade.skillId, upgrade.skillLevel]), [[104, 2], [102, 2]]);
+    assert.deepEqual([...state.heroes.getHeroSkillLevels(1)], [[103, 1], [104, 2], [102, 2]]);
+    for (let star = 2; star <= 5; star++) {
+        assert.deepEqual(state.heroes.advanceHero(1).skillUpgrades, []);
+        assert.equal(state.heroes.getHeroSkillLevels(1).get(104), 2);
+    }
+    /** 实际存档克隆入口 */
+    const User = extractClass('assets/script/model/userModel.ts', ['cloneHeroList', 'cloneAttributeUpgradeList']);
+    /** 重新加载后的角色服务 */
+    const reloaded = createHeroes();
+    reloaded.user.heroList = new User().cloneHeroList(state.user.heroList);
+    assert.equal(reloaded.heroes.getHeroSkillLevels(1).get(104), 2);
+    assert.equal(reloaded.heroes.getHeroSkillLevels(1).get(102), 2);
+    assert.equal(reloaded.heroes.getHeroSkillLevels(2).get(105), 1);
+});
+
+test('强化数组缺项、长度不一致、重复技能或非法等级直接报错', () => {
+    /** 正式一星配置 */
+    const row = readConfig('heroStarGrowthData')['100101'];
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillLevel: undefined }), /数组不完整/);
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillUpgradeDesc: ['描述'] }), /长度不一致/);
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillId: [104, 104] }), /配置非法/);
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillLevel: [0, 2] }), /配置非法/);
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillUpgradeName: ['', '名称'] }), /配置非法/);
+    /** 成长配置副本 */
+    const table = readConfig('heroStarGrowthData');
+    table['100101'].skillId = [999, 102];
+    assert.throws(() => growthModule.getHeroStarSkillLevels(table, 1001, 1, [103, 104, 102]), /技能不属于/);
+    table['100101'] = row;
+    table['100102'] = { ...table['100102'], skillId: [104], skillLevel: [2], skillUpgradeName: ['强化'], skillUpgradeDesc: ['描述'] };
+    assert.throws(() => growthModule.getHeroStarSkillLevels(table, 1001, 2, [103, 104, 102]), /目标等级未提升/);
+    table['100102'].skillLevel = [3];
+    assert.equal(growthModule.getHeroStarSkillLevels(table, 1001, 5, [103, 104, 102]).get(104), 3);
+});
+
+test('技能等级配置不存在时进阶失败，不扣碎片也不改变星级', () => {
+    /** 当前角色服务及存档 */
+    const state = createHeroes();
+    state.heroes.addHeroFragments(20001, 10);
+    state.app.skillRuntimeData.getSkillRuntimeConfig = () => { throw new Error('技能等级配置不存在'); };
+    assert.throws(() => state.heroes.advanceHero(1), /技能等级配置不存在/);
+    assert.equal(state.heroes.getHeroData(1).outGameLevel, 0);
+    assert.equal(state.heroes.getHeroData(1).fragmentCount, 10);
+    assert.equal(state.writes(), 1);
 });

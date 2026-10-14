@@ -3,7 +3,7 @@ import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel } from "..
 import { HeroRuntimeData } from "../../../cfg/heroRuntimeData";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
 import { buildHeroPowerSnapshot, HeroPowerEffect } from '../../../model/heroPowerSnapshot';
-import { getHeroStarEffects, getHeroStarGrowth, HERO_MAX_STAR, HeroStarGrowthRow } from '../../../cfg/heroStarGrowthData';
+import { getHeroStarEffects, getHeroStarGrowth, getHeroStarSkillLevels, readHeroStarSkillUpgrades, HERO_MAX_STAR, HeroStarGrowthRow } from '../../../cfg/heroStarGrowthData';
 
 /** 体魄强化局外属性键 */
 const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';
@@ -106,6 +106,19 @@ export class HeroDataSystem {
             this._heroRuntimeData.getHeroRuntime(heroId).starGrowthGroupId, star);
     }
 
+    /** 查询角色已取得的进阶技能等级，并核对实际技能配置 */
+    public getHeroSkillLevels(heroId: number, star: number = this.getHeroData(heroId).outGameLevel) {
+        /** 角色基础技能与成长组 */
+        const hero = this._heroRuntimeData.getHeroRuntime(heroId);
+        /** 已取得星级对应的技能等级 */
+        const levels = getHeroStarSkillLevels(app.dataConfig.getTable<Record<string, HeroStarGrowthRow>>('heroStarGrowthData'),
+            hero.starGrowthGroupId, star, hero.useSkillList);
+        for (const [skillId, level] of levels) {
+            app.skillRuntimeData.getSkillRuntimeConfig(skillId, level);
+        }
+        return levels;
+    }
+
     /** 查询下一星配置，满星属于正常业务分支 */
     public getNextHeroStarGrowth(heroId: number) {
         /** 当前角色存档 */
@@ -141,10 +154,14 @@ export class HeroDataSystem {
         const before = this.getHeroPreviewAttributes(heroId);
         /** 进阶后完整属性，先计算成功再修改存档 */
         const after = this.getHeroPreviewAttributes(heroId, growth.star);
+        // 在扣费前检查角色技能归属、累计等级及实际等级配置。
+        this.getHeroSkillLevels(heroId, growth.star);
+        /** 本次进阶技能强化快照 */
+        const skillUpgrades = readHeroStarSkillUpgrades(growth);
         heroData.fragmentCount -= growth.fragmentCost;
         heroData.outGameLevel = growth.star;
         this._userModel.heroList = this._userModel.heroList;
-        return { heroId, star: growth.star, growth, before, after };
+        return { heroId, star: growth.star, growth, before, after, skillUpgrades };
     }
 
     /** 最终角色属性只评分一次，不叠加六件装备评分 */

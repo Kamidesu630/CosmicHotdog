@@ -10,7 +10,23 @@
     "critRateBonus": 0,
     "critDamageBonus": 0,
     "hpRegenBonus": 0,
-    "description": "攻击+3%、生命+3%"
+    "description": "攻击+3%、生命+3%",
+    "skillId": [
+      104,
+      102
+    ],
+    "skillLevel": [
+      2,
+      2
+    ],
+    "skillUpgradeName": [
+      "灵符爆发·强化 I",
+      "惊涛骇浪·强化 I"
+    ],
+    "skillUpgradeDesc": [
+      "灵符爆发伤害提升15%",
+      "惊涛骇浪伤害提升30%"
+    ]
   },
   "100102": {
     "groupId": 1001,

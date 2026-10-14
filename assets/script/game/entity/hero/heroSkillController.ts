@@ -206,10 +206,8 @@ export class HeroSkillController {
     /** 用当前技能来源同步技能列表 */
     private syncCurrentSkillListFromSources() {
         const currentSkillList = this.buildBaseSkillList();
-        const currentSkillLevelMap: Map<number, number> = new Map();
-        for (let i = 0; i < currentSkillList.length; i++) {
-            currentSkillLevelMap.set(currentSkillList[i], 1);
-        }
+        /** 已取得的进阶技能等级，换装及读档刷新时也从星级重新推导 */
+        const currentSkillLevelMap = app.heroDataSystem.getHeroSkillLevels(this._heroData.heroId);
 
         const weaponSkillIdList = this._heroWeapon.getOwnedWeaponSkillIdList();
         for (let i = 0; i < weaponSkillIdList.length; i++) {

@@ -251,6 +251,7 @@ export class HeroWindow extends BaseWindow {
         /** 本次头像资源刷新序号 */
         const refreshVersion = ++this._heroHeadRefreshVersion;
         await app.heroRuntimeData.ensureInitialized();
+        await app.skillRuntimeData.ensureInitialized();
 
         /** 头像项预制体 */
         const heroHeadPrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/heroHead', Prefab, 'common');
@@ -413,6 +414,8 @@ export class HeroWindow extends BaseWindow {
     /** 刷新技能预览列表 */
     private async refreshSkillList(heroRuntime: HeroRuntime, refreshVersion: number) {
         this.hideAllSkillTipsImmediately();
+        /** 本次刷新共用角色进阶技能等级，避免各技能重复计算 */
+        const skillLevels = app.heroDataSystem.getHeroSkillLevels(heroRuntime.heroId);
         /** 英雄被动技能编号 */
         let passiveSkillId = 0;
         /** 常规技能编号列表 */
@@ -436,7 +439,7 @@ export class HeroWindow extends BaseWindow {
         /** 技能图标加载任务列表 */
         const loadTaskList: Promise<void>[] = [];
         /** 被动技能配置 */
-        const passiveSkillData = this.getSkillData(passiveSkillId);
+        const passiveSkillData = this.getSkillData(passiveSkillId, skillLevels.get(passiveSkillId));
         this._passiveSkillNode.active = true;
         this._passiveSkillNode.getChildByName('txt').getComponent(Label).string = passiveSkillData.name;
         this._skillTipsViewList[0].tipsLabel.string = passiveSkillData.desc;
@@ -452,7 +455,7 @@ export class HeroWindow extends BaseWindow {
                 continue;
             }
             /** 当前技能配置 */
-            const skillData = this.getSkillData(skillId);
+            const skillData = this.getSkillData(skillId, skillLevels.get(skillId));
             skillNode.active = true;
             skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
             this._skillTipsViewList[i + 1].tipsLabel.string = skillData.desc;
@@ -462,27 +465,27 @@ export class HeroWindow extends BaseWindow {
     }
 
     /** 按技能编号读取拆分表配置 */
-    private getSkillData(skillId: number) {
+    private getSkillData(skillId: number, skillLevel: number = 1) {
         /** 技能索引表 */
         const skillIndexTable = app.dataConfig.getTable<Record<string, SkillIndexRow>>('skillData');
         /** 技能索引 */
         const skillIndex = skillIndexTable[String(skillId)];
         /** 技能拆分表 */
         const skillTable = app.dataConfig.getTable<Record<string, SkillDataRow>>(skillIndex.table);
-        /** 界面默认展示一级配置，按行内技能编号定位 */
+        /** 按角色已取得的等级及行内技能编号定位 */
         let skillData: SkillDataRow = null;
         for (const rowKey of Object.keys(skillTable)) {
             /** 当前技能配置行 */
             const row = skillTable[rowKey];
-            if (row.skillId === skillId && row.level === 1) {
+            if (row.skillId === skillId && row.level === skillLevel) {
                 if (skillData !== null) {
-                    throw new Error(`[HeroWindow] 技能一级配置重复: table=${skillIndex.table}, skillId=${skillId}`);
+                    throw new Error(`[HeroWindow] 技能等级配置重复: table=${skillIndex.table}, skillId=${skillId}, level=${skillLevel}`);
                 }
                 skillData = row;
             }
         }
         if (skillData === null) {
-            throw new Error(`[HeroWindow] 技能一级配置不存在: table=${skillIndex.table}, skillId=${skillId}`);
+            throw new Error(`[HeroWindow] 技能等级配置不存在: table=${skillIndex.table}, skillId=${skillId}, level=${skillLevel}`);
         }
         return skillData;
     }
@@ -638,6 +641,8 @@ export class HeroWindow extends BaseWindow {
         /** 已成功保存的本次进阶结果 */
         const result = app.heroDataSystem.advanceHero(this._selectedHeroId);
         if (result === null) return;
+        this.refreshSkillList(app.heroRuntimeData.getHeroRuntime(this._selectedHeroId), this._detailRefreshVersion)
+            .catch(error => console.error('[HeroWindow] 进阶后技能说明刷新失败', error));
         app.uiMgr.showWindow(AppEventType.GAME_HERO_ADVANCE_POP_WINDOW, result)
             .catch(error => console.error('[HeroWindow] 进阶成功弹窗打开失败', error));
     }

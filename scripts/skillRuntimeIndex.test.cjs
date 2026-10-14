@@ -86,7 +86,7 @@ test('同技能多等级精确取行，单行数组保留原有升级数值', as
     assert.equal(runtime.getSkillRuntimeConfig(104).damageByLevel[0], 70);
     assert.equal(runtime.getSkillRuntimeConfig(104, 2).damageByLevel[0], 123);
     assert.equal(runtime.getSkillRuntimeConfig(104, 2).projectileFlySpeed, 900);
-    assert.throws(() => runtime.getSkillRuntimeConfig(104, 3), /技能等级配置不存在/);
+    assert.throws(() => runtime.getSkillRuntimeConfig(104, 999), /技能等级配置不存在/);
     assert.throws(() => runtime.getSkillRuntimeConfig(104, 1.5), /技能等级非法/);
     assert.equal(runtime.getSkillRuntimeConfig(1006, 5), runtime.getSkillRuntimeConfig(1006));
     assert.equal(readSkillRuntimeLevelNumberValue(runtime.getSkillRuntimeConfig(1006, 5), 'damageByLevel', 5), 140);
@@ -135,12 +135,12 @@ test('战斗升级同步组件参数与来源配置，同等级不重复应用�
     assert.equal(record.skillConfig.config, runtime.getSkillRuntimeConfig(104, 2));
     battle.setSkillLevel({}, 104, 2);
     assert.equal(applyCount, 1);
-    assert.throws(() => battle.setSkillLevel({}, 104, 3), /技能等级配置不存在/);
+    assert.throws(() => battle.setSkillLevel({}, 104, 999), /技能等级配置不存在/);
     assert.equal(record.skillLevel, 2);
     assert.equal(source.skillRuntimeConfig.level, 2);
 });
 
-test('英雄窗口按技能编号显示一级配置，缺失及重复直接报错', () => {
+test('英雄窗口按技能编号和指定等级显示配置，缺失及重复直接报错', () => {
     /** 可替换的技能拆分表。 */
     let rune = readConfig('runeStrike');
     /** 当前正式窗口读取方法。 */
@@ -152,11 +152,13 @@ test('英雄窗口按技能编号显示一级配置，缺失及重复直接报�
     assert.equal(window.getSkillData(1006).name, '符箓');
     assert.equal(window.getSkillData(10006).name, '通天箓');
     assert.equal(window.getSkillData(104).level, 1);
+    assert.equal(window.getSkillData(104, 2).level, 2);
+    assert.equal(window.getSkillData(102, 2).level, 2);
     rune = { arbitrary: rune['1'] };
     assert.equal(window.getSkillData(1006).skillId, 1006);
-    assert.throws(() => window.getSkillData(10006), /一级配置不存在/);
+    assert.throws(() => window.getSkillData(10006), /等级配置不存在/);
     rune.another = rune.arbitrary;
-    assert.throws(() => window.getSkillData(1006), /一级配置重复/);
+    assert.throws(() => window.getSkillData(1006), /等级配置重复/);
 });
 
 test('怪物技能按编号和等级缓存，应用组件时排除新增元数据', () => {
@@ -193,4 +195,61 @@ test('怪物技能按编号和等级缓存，应用组件时排除新增元数�
     EnemySkillBrainBase._enemySkillDefinitionMap.clear();
     table.duplicate = table.other;
     assert.throws(() => brain.getEnemySkillDefinition(101, '测试怪物', 2), /等级配置重复/);
+});
+
+test('英雄一星后以二级技能入局，刷新来源及重新入局保留强化并正确切换实际技能配置', async () => {
+    /** 完整技能运行时缓存 */
+    const runtime = await createRuntime();
+    /** 正式进阶等级计算入口 */
+    const { getHeroStarSkillLevels } = require('./combatPowerTestHelpers.cjs').loadSource('assets/script/cfg/heroStarGrowthData.ts');
+    /** 当前角色星级 */
+    let star = 0;
+    /** 此技能控制器所需的运行时服务 */
+    const app = { skillRuntimeData: runtime, heroDataSystem: {
+        getHeroSkillLevels: () => getHeroStarSkillLevels(readConfig('heroStarGrowthData'), 1001, star, [103, 104, 102]),
+    }, weaponEntryRuntimeData: { findWeaponEntryRuntimeBySkillId: () => null },
+        notification: { emit() {} }, combatData: { heroData: { currentSkillList: [], currentSkillLevelMap: new Map() } } };
+    /** 正式技能等级切换入口 */
+    const Battle = extractClass('assets/script/game/battle/systems/battleSkillSystem/battleSkillSystem.ts', ['setSkillLevel'], { app });
+    /** 实际技能记录 */
+    const records = new Map();
+    /** 以明确的节点注册边界隔离引擎，等级切换沿用正式逻辑 */
+    const battle = Object.assign(new Battle(), { buildSourceKey: (node, id) => id, requireSkillRecord: id => records.get(id),
+        registerSkillById(node, camp, skillId) {
+            assert.equal(records.has(skillId), false);
+            records.set(skillId, { skillId, skillRuntimeConfig: runtime.getSkillRuntimeConfig(skillId), skillLevel: 1,
+                isSkillLevelInitialized: false, needRefreshDefaultCooldownByInitialLevel: false,
+                skillConfig: { applyRuntimeConfig(config) { this.config = config; } } });
+        } });
+    app.combatData.battleSkillSystem = battle;
+    /** 正式英雄技能来源同步、注册及刷新方法 */
+    const Controller = extractClass('assets/script/game/entity/hero/heroSkillController.ts', [
+        'registerHeroSkill', 'refreshHeroSkillBySources', 'syncCurrentSkillListFromSources', 'buildBaseSkillList', 'readCurrentSkillList', 'validateHeroSkillCastMode',
+    ], { app, readSkillCastMode: config => config.castMode, BattleSkillCastMode: base.BattleSkillCastMode, AppEventType: {} });
+    /** 每次入局重新创建的控制器 */
+    function createController() {
+        return Object.assign(new Controller(), { _heroNode: {}, _heroData: { heroId: 1, useSkillList: [103, 104, 102] },
+            _registeredSkillIdList: [], _heroWeapon: { getOwnedWeaponSkillIdList: () => [] } });
+    }
+    createController().registerHeroSkill();
+    assert.equal(records.get(104).skillLevel, 1);
+    records.clear();
+    star = 1;
+    /** 进阶后的实际控制器 */
+    const controller = createController();
+    controller.registerHeroSkill();
+    assert.equal(records.get(103).skillLevel, 1);
+    assert.equal(records.get(104).skillLevel, 2);
+    assert.equal(records.get(102).skillLevel, 2);
+    assert.equal(records.get(104).skillConfig.config, runtime.getSkillRuntimeConfig(104, 2));
+    assert.equal(records.get(102).skillConfig.config, runtime.getSkillRuntimeConfig(102, 2));
+    assert.equal(records.get(104).skillRuntimeConfig.damageByLevel[0], readConfig('shotgunBurst')['2'].damage[0]);
+    star = 5;
+    controller.refreshHeroSkillBySources();
+    assert.equal(records.get(104).skillLevel, 2);
+    assert.equal(records.get(102).skillLevel, 2);
+    records.clear();
+    createController().registerHeroSkill();
+    assert.equal(records.get(104).skillLevel, 2);
+    assert.equal(records.get(102).skillLevel, 2);
 });

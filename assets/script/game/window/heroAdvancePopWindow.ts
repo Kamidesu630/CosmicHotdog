@@ -44,8 +44,9 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
         this.views['main_1'].getChildByName('start').getChildByName('txt').getComponent(Label).string = `角色已进阶至${data.star}星`;
         /** 属性及技能布局 */
         const layout = this.views['main_2'].getChildByName('layout');
-        // 当前成长表没有技能变化配置，隐藏技能展示模板。
-        layout.getChildByName('stats_2').active = false;
+        /** 技能强化展示模板 */
+        const skillTemplate = layout.getChildByName('stats_2');
+        skillTemplate.active = false;
         /** 属性行容器 */
         const attributes = layout.getChildByName('stats_1');
         /** 属性行模板 */
@@ -71,6 +72,21 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
             tasks.push(this.loadSprite(row.getChildByName('icon').getComponent(Sprite),
                 attribute.key === 'critDamage' ? 'img/icon_equipWindow_6/spriteFrame' : `icon/icon_common_${attribute.icon}_lobby/spriteFrame`,
                 attribute.key === 'critDamage' ? 'equipWindow' : 'common'));
+        }
+        for (const upgrade of data.skillUpgrades) {
+            /** 本次变化的技能配置 */
+            const skill = app.skillRuntimeData.getSkillRuntimeConfig(upgrade.skillId, upgrade.skillLevel);
+            /** 当前技能强化展示区 */
+            const row = instantiate(skillTemplate);
+            row.active = true;
+            layout.addChild(row);
+            /** 技能标题节点 */
+            const title = row.getChildByName('title');
+            title.getChildByName('txt').getComponent(Label).string = skill.skillName;
+            row.getChildByName('content_1').getChildByName('txt').getComponent(Label).string = upgrade.name;
+            row.getChildByName('content_2').getChildByName('txt').getComponent(Label).string = upgrade.desc;
+            tasks.push(this.loadSprite(title.getChildByName('icon').getComponent(Sprite), `${skill.iconPath}/spriteFrame`, 'common'));
+            row.getComponent(Layout).updateLayout();
         }
         attributes.getComponent(Layout).updateLayout();
         layout.getComponent(Layout).updateLayout();
