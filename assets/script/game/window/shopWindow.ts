@@ -1,22 +1,200 @@
-import { _decorator, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, instantiate, isValid, Label, Layout, Node, RichText, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
+import { ItemIcon } from '../common/itemIcon';
+/** 组件注册装饰器 */
 const { ccclass } = _decorator;
 
+/** 商品槽位固定组件缓存 */
+interface ShopProductView {
+    /** 商品根节点 */
+    node: Node;
+    /** 配置槽位编号 */
+    slotId: number;
+    /** 标准物品图标 */
+    item: ItemIcon;
+    /** 商品名称 */
+    name: Label;
+    /** 商品数量 */
+    quantity: Label;
+    /** 金币价格 */
+    price: Label;
+    /** 剩余限购次数 */
+    restriction: Label;
+    /** 售罄遮罩 */
+    soldOut: Node;
+}
+
+/** 每日道具商城，复用商品节点并使用公共秒级调度 */
 @ccclass('shopWindow')
 export class ShopWindow extends BaseWindow {
-    constructor(){
+    /** 可复用的商品视图 */
+    private _products: ShopProductView[] = [];
+    /** 预制体商品模板 */
+    private _template: Node;
+    /** 商品排列组件 */
+    private _layout: Layout;
+    /** 滚动内容排列组件 */
+    private _contentLayout: Layout;
+    /** 每日商城容器尺寸 */
+    private _dailyTransform: UITransform;
+    /** 单行商品时的默认高度 */
+    private _baseHeight = 0;
+    /** 倒计时富文本 */
+    private _timeText: RichText;
+    /** 刷新次数富文本 */
+    private _refreshTips: RichText;
+    /** 当前展示商品轮次 */
+    private _revision = '';
+    /** 广告正在播放，避免重复刷新与购买 */
+    private _refreshing = false;
+    /** 可注册和注销的秒级回调 */
+    private readonly _secondTick = () => this.refreshTime();
+
+    constructor() {
         super();
-
+        this.views['dailyShop_1'] = null;
+        this.views['content'] = null;
     }
 
-    public initUI(data?: any) {
+    public initUI(data?: unknown) {
         super.initUI(data);
-        this.addListener(data);
-    }
-    
-    private addListener(data?:any){
+        this.addListener();
     }
 
-} 
+    /** 保留预制体节点名称，缓存固定组件并绑定交互 */
+    private addListener() {
+        /** 每日商城容器 */
+        const dailyShop = this.views['dailyShop_1'];
+        this._layout = dailyShop.getChildByName('layout').getComponent(Layout);
+        this._contentLayout = this.views['content'].getComponent(Layout);
+        this._template = this._layout.node.getChildByName('product_1');
+        this._template.active = false;
+        this._dailyTransform = dailyShop.getComponent(UITransform);
+        this._baseHeight = this._dailyTransform.height;
+        this._timeText = dailyShop.getChildByName('time').getChildByName('text').getComponent(RichText);
+        this._refreshTips = dailyShop.getChildByName('refresh').getChildByName('tips').getComponent(RichText);
+        this.bindClickEvent(dailyShop.getChildByName('refresh').getChildByName('btn_1'), this.onClickRefresh, true);
+        app.timeMgr.registerSecondTick(this._secondTick);
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REFRESH);
+    }
+
+    /** 克隆商品模板并缓存组件，后续刷新复用节点 */
+    private createProduct() {
+        /** 新商品节点 */
+        const node = instantiate(this._template);
+        this._layout.node.addChild(node);
+        /** 新商品视图及固定组件 */
+        const product: ShopProductView = {
+            node, slotId: 0,
+            item: node.getChildByName('item').getComponent(ItemIcon),
+            name: node.getChildByName('name').getComponent(Label),
+            quantity: node.getChildByName('num').getComponent(Label),
+            price: node.getChildByName('gold').getChildByName('num').getComponent(Label),
+            restriction: node.getChildByName('restriction').getChildByName('txt').getComponent(Label),
+            soldOut: node.getChildByName('soldOut'),
+        };
+        product.item.initUI({ itemId: 0 });
+        this.bindClickEvent(node, () => this.onClickProduct(product), true);
+        return product;
+    }
+
+    /** 商品变化时更新列表和高度，不在每秒重建列表 */
+    private refreshProducts() {
+        /** 当前商品数据 */
+        const offers = app.userModel.dailyShop.getOffers();
+        while (this._products.length < offers.length) this._products.push(this.createProduct());
+        for (let i = 0; i < this._products.length; i++) {
+            /** 当前复用视图 */
+            const product = this._products[i];
+            product.node.active = i < offers.length;
+            if (i >= offers.length) continue;
+            /** 对应槽位商品 */
+            const offer = offers[i];
+            product.slotId = offer.slotId;
+            product.item.setData({ itemId: offer.itemId });
+            product.name.string = offer.name;
+            product.quantity.string = `x${offer.quantity}`;
+            product.price.string = `${offer.price}`;
+            product.restriction.string = `限购 ${offer.remainingCount}/${offer.buyLimit}`;
+            product.soldOut.active = offer.remainingCount === 0;
+        }
+        this._layout.updateLayout();
+        /** 两个商品一行，按文档每新增一行扩展一个商品高度 */
+        const extraRows = Math.max(0, Math.ceil(offers.length / 2) - 1);
+        this._dailyTransform.height = this._baseHeight + extraRows *
+            this._template.getComponent(UITransform).height;
+        this._contentLayout.updateLayout();
+        this._revision = app.userModel.dailyShop.revision;
+        this._refreshTips.string = `<b><color=#FFFFFF>今日剩余：</color><color=#FFC200>${app.userModel.dailyShop.remainingRefreshCount}/${app.userModel.dailyShop.refreshLimit}</color></b>`;
+    }
+
+    /** 秒级倒计时，跨日自动更新商品和刷新次数 */
+    private refreshTime() {
+        app.userModel.dailyShop.ensureToday();
+        if (this._revision !== app.userModel.dailyShop.revision) this.refreshProducts();
+        /** 距离下次零点的剩余秒数 */
+        const seconds = Math.max(0, Math.ceil((app.userModel.dailyShop.nextRefreshTime - Date.now()) / 1000));
+        /** 倒计时小时部分 */
+        const hours = `${Math.floor(seconds / 3600)}`.padStart(2, '0');
+        /** 倒计时分钟部分 */
+        const minutes = `${Math.floor(seconds / 60) % 60}`.padStart(2, '0');
+        /** 倒计时秒数部分 */
+        const remainder = `${seconds % 60}`.padStart(2, '0');
+        this._timeText.string = `<b><color=#FFFFFF>刷新时间：</color><color=#FFC200>${hours}:${minutes}:${remainder}</color></b>`;
+    }
+
+    /** 同步购买，售罄及金币不足按正常业务提示 */
+    private onClickProduct(product: ShopProductView) {
+        if (this._refreshing) return;
+        /** 本次购买结果 */
+        const result = app.userModel.dailyShop.buy(product.slotId, this._revision);
+        this.refreshProducts();
+        if (result === 'soldOut') {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
+        } else if (result === 'insufficientGold') {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
+        } else if (result === 'refreshed') {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+        } else {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '购买成功');
+        }
+    }
+
+    /** 完整观看广告才刷新，关闭窗口后仍兑现已获得的刷新 */
+    private async onClickRefresh() {
+        if (this._refreshing) return;
+        this.refreshTime();
+        if (app.userModel.dailyShop.remainingRefreshCount === 0) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日刷新次数已用完');
+            return;
+        }
+        this._refreshing = true;
+        try {
+            /** 是否完整观看广告 */
+            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REFRESH);
+            if (!rewarded) return;
+            app.userModel.dailyShop.refreshGoods();
+            if (isValid(this.node, true)) {
+                this.refreshTime();
+                if (app.userModel.dailyShop.remainingRefreshCount > 0) {
+                    app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REFRESH);
+                }
+            }
+        } catch (error) {
+            console.error('[ShopWindow] 广告刷新商城失败', error);
+        } finally {
+            this._refreshing = false;
+        }
+    }
+
+    /** 销毁时注销秒级回调 */
+    protected onDestroy() {
+        app.timeMgr.unregisterSecondTick(this._secondTick);
+        super.onDestroy();
+    }
+}
+
+

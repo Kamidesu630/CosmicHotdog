@@ -627,7 +627,7 @@ export class HeroWindow extends BaseWindow {
     /** 选择角色时加载对应碎片外观，旧请求不覆盖新角色 */
     private async refreshFragmentIcon(hero: HeroRuntime, refreshVersion: number) {
         /** 角色碎片配置 */
-        const fragment = app.dataConfig.getTable<Record<string, { name: string; itemPath: string }>>('dropItemData')[String(hero.fragmentItemId)];
+        const fragment = app.dataConfig.getTable<Record<string, { name: string; itemPath: string }>>('consumableData')[String(hero.fragmentItemId)];
         this._fragmentName.string = fragment.name;
         this._fragmentSprite.spriteFrame = null;
         /** 对应角色碎片图片 */
@@ -677,4 +677,5 @@ export class HeroWindow extends BaseWindow {
         this.closeSelf();
     }
 }
+
 

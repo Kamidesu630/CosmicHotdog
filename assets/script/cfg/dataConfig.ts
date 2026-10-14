@@ -21,10 +21,10 @@ const REMOTE_CONFIG_CONTENT_PREFIX = 'content:';
 /** 当前客户端支持的全部远程配置表名称 */
 const REMOTE_CONFIG_TABLE_NAME_LIST = [
     '301bossTimeData', 'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
-    'colorAffixData', 'combatPowerWeightData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
+    'colorAffixData', 'combatPowerWeightData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dailyShopSlotData', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentGrowthData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
-    'projectileCountUpgrade', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1','spawnWaveData2',
+    'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1','spawnWaveData2',
     'questData', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',
@@ -514,4 +514,5 @@ export class DataConfig {
         return (index + 1) | 0;
     }
 }
+
 

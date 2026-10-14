@@ -1,0 +1,282 @@
+/** 测试运行入口 */
+const test = require('node:test');
+/** 行为断言 */
+const assert = require('node:assert/strict');
+/** 真实源码与配置读取 */
+const { loadSource, readConfig, calculatePower } = require('./combatPowerTestHelpers.cjs');
+/** 正式商城数据规则 */
+const { DailyShopData } = loadSource('assets/script/model/dailyShopData.ts');
+/** 正式装备入库规则 */
+const { EquipmentData } = loadSource('assets/script/model/equipmentData.ts');
+/** 使用正式用户模型方法核验整份快照 */
+const { extractClass } = require('./phase0TestHelpers.cjs');
+
+/** 创建使用正式配置的商城与发奖入口 */
+function createShop() {
+    /** 本轮金币余额 */
+    let gold = 1000000;
+    /** 最近一次持久化快照 */
+    let saved;
+    /** 碎片入库记录 */
+    const fragments = new Map();
+    /** 正式装备配置 */
+    const equipmentTable = readConfig('equipmentData');
+    /** 正式品质成长配置 */
+    const growthTable = readConfig('equipmentGrowthData');
+    /** 装备仓库 */
+    const equipment = new EquipmentData(() => equipmentTable, () => {}, grade => growthTable[grade], calculatePower);
+    /** 使用实际权重池和槽位表的商城 */
+    const shop = new DailyShopData(readConfig, () => { saved = shop.snapshot(); }, () => gold, (itemId, count, price) => {
+        gold -= price;
+        if (equipmentTable[itemId] !== undefined) equipment.addItem(itemId, count);
+        else fragments.set(itemId, (fragments.has(itemId) ? fragments.get(itemId) : 0) + count);
+    });
+    return { shop, equipment, fragments, gold: () => gold, setGold: value => { gold = value; }, saved: () => saved };
+}
+
+test('正式配置生成八个槽位，指定装备池与碎片池有效，关闭重开不重抽', () => {
+    /** 当前测试商城 */
+    const state = createShop();
+    assert.equal(state.shop.ensureToday(), true);
+    /** 首次抽中的商品列表 */
+    const offers = state.shop.getOffers();
+    assert.equal(offers.length, 8);
+    assert.ok(readConfig('equipmentData')[offers[0].itemId]);
+    assert.equal(readConfig('consumableData')[offers[1].itemId].itemType, 'fragment');
+    assert.equal(state.shop.ensureToday(), false);
+    assert.deepEqual(state.shop.getOffers(), offers);
+    /** 模拟关闭应用后从已保存快照恢复 */
+    const reopened = createShop();
+    reopened.shop.restore(state.saved());
+    assert.equal(reopened.shop.ensureToday(), false);
+    assert.deepEqual(reopened.shop.getOffers(), offers);
+});
+
+test('购买按单价乘数量扣费，装备与碎片入库，售罄不能重复扣费', () => {
+    /** 当前测试商城 */
+    const state = createShop();
+    state.shop.ensureToday();
+    for (const offer of state.shop.getOffers().slice(0, 2)) {
+        /** 购买前余额 */
+        const before = state.gold();
+        /** 物品单价配置 */
+        const table = readConfig('equipmentData')[offer.itemId] === undefined ? 'consumableData' : 'equipmentData';
+        assert.equal(offer.price, readConfig(table)[offer.itemId].price * offer.quantity);
+        assert.equal(state.shop.buy(offer.slotId, state.shop.revision), 'success');
+        assert.equal(state.gold(), before - offer.price);
+        assert.equal(state.shop.getOffers().find(value => value.slotId === offer.slotId).remainingCount, 0);
+        assert.equal(state.shop.buy(offer.slotId, state.shop.revision), 'soldOut');
+        assert.equal(state.gold(), before - offer.price);
+        if (table === 'equipmentData') assert.equal(state.equipment.warehouse.length, offer.quantity);
+        else assert.equal(state.fragments.get(offer.itemId), offer.quantity);
+    }
+    /** 重新打开仍保留售罄记录 */
+    const reopened = createShop();
+    reopened.shop.restore(state.saved());
+    reopened.shop.ensureToday();
+    assert.equal(reopened.shop.getOffers()[0].remainingCount, 0);
+    assert.equal(reopened.shop.getOffers()[1].remainingCount, 0);
+});
+
+test('金币不足不扣费不消耗限购，购买失败显式抛错并撤销购买记录', () => {
+    /** 当前测试商城 */
+    const state = createShop();
+    state.shop.ensureToday();
+    state.setGold(0);
+    assert.equal(state.shop.buy(1, state.shop.revision), 'insufficientGold');
+    assert.equal(state.shop.getOffers()[0].remainingCount, 1);
+    assert.equal(state.gold(), 0);
+    /** 模拟发奖接口失败 */
+    const failing = new DailyShopData(readConfig, () => {}, () => 1000000, () => { throw new Error('发奖失败'); });
+    failing.ensureToday();
+    assert.throws(() => failing.buy(1, failing.revision), /发奖失败/);
+    assert.equal(failing.getOffers()[0].remainingCount, 1);
+});
+
+test('广告刷新最多五次，重启后保留次数，刷新解除售罄并拒绝旧商品轮次', () => {
+    /** 当前测试商城 */
+    const state = createShop();
+    state.shop.ensureToday();
+    /** 刷新前轮次 */
+    const oldRevision = state.shop.revision;
+    state.shop.buy(1, oldRevision);
+    assert.equal(state.shop.refreshGoods(), true);
+    assert.equal(state.shop.remainingRefreshCount, 4);
+    assert.equal(state.shop.getOffers()[0].remainingCount, 1);
+    /** 刷新前余额 */
+    const before = state.gold();
+    assert.equal(state.shop.buy(1, oldRevision), 'refreshed');
+    assert.equal(state.gold(), before);
+    for (let i = 0; i < 4; i++) assert.equal(state.shop.refreshGoods(), true);
+    assert.equal(state.shop.remainingRefreshCount, 0);
+    assert.equal(state.shop.refreshGoods(), false);
+    /** 模拟退出应用后的商城 */
+    const reopened = createShop();
+    reopened.shop.restore(state.saved());
+    reopened.shop.ensureToday();
+    assert.equal(reopened.shop.remainingRefreshCount, 0);
+    assert.equal(reopened.shop.refreshGoods(), false);
+});
+
+test('跨日重置商品、限购与次数，跨日旧商品点击不会扣费', () => {
+    /** 当前测试商城 */
+    const state = createShop();
+    state.shop.ensureToday();
+    /** 昨日存档 */
+    const yesterday = state.shop.snapshot();
+    yesterday.day = new Date(new Date(yesterday.day).setDate(new Date(yesterday.day).getDate() - 1)).getTime();
+    yesterday.refreshCount = 5;
+    yesterday.slots.forEach(slot => { slot.boughtCount = 1; });
+    state.shop.restore(yesterday);
+    /** 跨日前商品轮次 */
+    const oldRevision = state.shop.revision;
+    assert.equal(state.shop.buy(1, oldRevision), 'refreshed');
+    assert.equal(state.gold(), 1000000);
+    assert.equal(state.shop.remainingRefreshCount, 5);
+    assert.ok(state.shop.getOffers().every(offer => offer.remainingCount === 1));
+    /** 下一次刷新确实位于本地零点 */
+    const midnight = new Date(state.shop.nextRefreshTime);
+    assert.equal(midnight.getHours(), 0);
+    assert.equal(midnight.getMinutes(), 0);
+});
+
+test('权重边界抽取、禁用槽位、外部存档损坏与缺失商品池明确处理', () => {
+    /** 各配置表测试副本 */
+    const tables = Object.fromEntries(['dailyShopSlotData', 'shopGoodsPoolData', 'equipmentData', 'consumableData'].map(name => [name, readConfig(name)]));
+    tables.dailyShopSlotData[8].enabled = 0;
+    /** 可控随机数的原方法 */
+    const originalRandom = Math.random;
+    try {
+        Math.random = () => 0;
+        /** 固定抽取首个候选的商城 */
+        const first = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
+        first.ensureToday();
+        assert.equal(first.getOffers().length, 7);
+        assert.equal(first.getOffers()[0].itemId, 601);
+        assert.equal(first.getOffers()[1].quantity, 1);
+        Math.random = () => 0.999999;
+        /** 固定抽取最后候选的商城 */
+        const last = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
+        last.ensureToday();
+        assert.equal(last.getOffers()[0].itemId, 624);
+        assert.equal(last.getOffers()[1].quantity, 10);
+        assert.throws(() => last.restore({ day: 1, refreshCount: 6, slots: [] }), /存档非法/);
+        /** 重复槽位的损坏存档 */
+        const corrupt = last.snapshot();
+        corrupt.slots.push({ ...corrupt.slots[0] });
+        assert.throws(() => last.restore(corrupt), /槽位存档非法/);
+        tables.dailyShopSlotData[1].poolId = 999;
+        assert.throws(() => new DailyShopData(name => tables[name], () => {}, () => 0, () => {}).ensureToday(), /商品池为空/);
+    } finally {
+        Math.random = originalRandom;
+    }
+});
+
+test('真实用户模型扣费与装备、碎片、限购状态一起保存，用户快照保留商城', () => {
+    /** 配置与事件入口 */
+    const app = { dataConfig: { getTable: readConfig }, notification: { emit() {} }, heroDataSystem: null };
+    /** 真实用户模型的快照与购买方法 */
+    const User = extractClass('assets/script/model/userModel.ts', [
+        'purchaseDailyShopGoods', 'createDefaultCacheSnapshot', 'buildCacheSnapshot', 'applyProgressCacheData',
+        'cloneHeroList', 'cloneAttributeUpgradeList', 'cloneNumberList', 'cloneStringList', 'cloneTaskProgressMap',
+        'buildMapHighestUnlockedLevelRecord', 'applyMapHighestUnlockedLevelRecord',
+    ], { app, UserModel: { CACHE_VERSION: 1 }, AppEventType: { GAME_UPDATE_GOLD: 'gold' },
+        BATTLE_ENTRY_SLOT_CAPACITY: 6, BATTLE_WEAPON_SLOT_CAPACITY: 6 });
+    /** 当前用户实例 */
+    const user = new User();
+    /** 最近一次完整持久化快照 */
+    let saved;
+    user._physical = { maxPhysical: 30 };
+    user._mapHighestUnlockedLevelMap = new Map();
+    user._clearedMapIdSet = new Set();
+    user._iaaStatistics = null;
+    user.reportIaaItemChange = () => {};
+    user.saveToLocalCache = () => { saved = user.buildCacheSnapshot(); };
+    user.dailyShop = new DailyShopData(readConfig, user.saveToLocalCache, () => user._gold,
+        (itemId, count, price) => user.purchaseDailyShopGoods(itemId, count, price));
+    /** 正式装备和成长表 */
+    const equipmentTable = readConfig('equipmentData');
+    /** 正式装备成长参数 */
+    const growthTable = readConfig('equipmentGrowthData');
+    user.equipment = new EquipmentData(() => equipmentTable, user.saveToLocalCache, grade => growthTable[grade], calculatePower);
+    user.applyProgressCacheData(user.createDefaultCacheSnapshot().progress);
+    user._gold = 100000;
+    /** 正式碎片发奖方法 */
+    const { HeroDataSystem } = loadSource('assets/script/game/entity/hero/heroDataSystem.ts', app);
+    /** 本次发奖使用的角色编号索引 */
+    const heroMap = new Map(Object.entries(readConfig('heroData')).map(([key, row]) => [Number(key), { ...row, heroId: Number(key) }]));
+    app.heroDataSystem = new HeroDataSystem({
+        get heroList() { return user._heroList; },
+        set heroList(value) { user._heroList = value; user.saveToLocalCache(); },
+    }, { heroRuntimeMap: heroMap, getHeroRuntime: id => heroMap.get(id) });
+    /** 使用第一个候选，使碎片固定发给初始角色 */
+    const originalRandom = Math.random;
+    try {
+        Math.random = () => 0;
+        user.dailyShop.ensureToday();
+    } finally {
+        Math.random = originalRandom;
+    }
+    /** 购买前余额 */
+    const before = user._gold;
+    /** 购买前两件商品 */
+    const offers = user.dailyShop.getOffers();
+    assert.equal(user.dailyShop.buy(1, user.dailyShop.revision), 'success');
+    assert.equal(saved.progress.gold, before - offers[0].price);
+    assert.equal(saved.progress.equipment.warehouse[0].itemId, offers[0].itemId);
+    assert.equal(saved.progress.dailyShop.slots[0].boughtCount, 1);
+    assert.equal(user.dailyShop.buy(2, user.dailyShop.revision), 'success');
+    assert.equal(saved.progress.gold, before - offers[0].price - offers[1].price);
+    assert.equal(saved.progress.heroList[0].fragmentCount, offers[1].quantity);
+    assert.equal(saved.progress.dailyShop.slots[1].boughtCount, 1);
+    user.dailyShop.restore(undefined);
+    user.applyProgressCacheData(saved.progress);
+    assert.deepEqual(user.dailyShop.snapshot(), saved.progress.dailyShop);
+    assert.equal(user._gold, saved.progress.gold);
+});
+
+test('真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励', async () => {
+    /** 当前测试商城 */
+    const state = createShop();
+    /** 广告调用次数 */
+    let adCalls = 0;
+    /** 当前待完成广告的回调 */
+    let finishAd;
+    /** 模拟窗口是否仍然有效 */
+    let valid = true;
+    /** 界面刷新计数 */
+    let draws = 0;
+    /** 广告与商城入口 */
+    const app = { userModel: { dailyShop: state.shop }, uiMgr: { showTopWindow() {} }, sdkMgr: {
+        playRewardedVideo() { adCalls++; return new Promise(resolve => { finishAd = resolve; }); },
+        trackRewardedVideoAdPlacementShow() {},
+    } };
+    /** 真实广告刷新方法 */
+    const Window = extractClass('assets/script/game/window/shopWindow.ts', ['onClickRefresh'], {
+        app, AppEventType: { GAME_TIPS_WINDOW: 'tips' }, RewardedVideoAdPlacement: { REFRESH: 25 }, isValid: () => valid,
+    });
+    /** 测试窗口，节点渲染独立计数 */
+    const window = new Window();
+    window.node = {};
+    window._refreshing = false;
+    window.refreshTime = () => { state.shop.ensureToday(); draws++; };
+    /** 第一次广告，取消不刷新 */
+    const cancelled = window.onClickRefresh();
+    await window.onClickRefresh();
+    assert.equal(adCalls, 1);
+    assert.equal(state.shop.remainingRefreshCount, 5);
+    finishAd(false);
+    await cancelled;
+    assert.equal(state.shop.remainingRefreshCount, 5);
+    assert.equal(window._refreshing, false);
+    /** 第二次广告播放完成前窗口已经销毁 */
+    const rewarded = window.onClickRefresh();
+    /** 销毁前已有的界面刷新次数 */
+    const before = draws;
+    valid = false;
+    finishAd(true);
+    await rewarded;
+    assert.equal(state.shop.remainingRefreshCount, 4);
+    assert.equal(draws, before);
+    assert.equal(window._refreshing, false);
+});

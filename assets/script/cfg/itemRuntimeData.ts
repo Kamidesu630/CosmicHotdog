@@ -1,4 +1,4 @@
-﻿import { SpriteFrame } from 'cc';
+import { SpriteFrame } from 'cc';
 import { DataConfig } from './dataConfig';
 import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 import { LoadResMgr } from '../framework/manager/loadResMgr';
@@ -220,7 +220,12 @@ export class ItemRuntimeData {
     /** 构建完整运行时缓存 */
     private async buildRuntimeData(onProgress?: ItemRuntimeLoadProgressHandler) {
         /** 物品原始配置表 */
-        const itemTable = this._dataConfig.getTable<Record<string, ItemRow>>('dropItemData');
+        const itemTable = { ...this._dataConfig.getTable<Record<string, ItemRow>>('dropItemData') };
+        /** 角色碎片迁入消耗品表，仍参与现有碎片掉落与发奖流程 */
+        const consumableTable = this._dataConfig.getTable<Record<string, ItemRow>>('consumableData');
+        for (const key of Object.keys(consumableTable)) {
+            if (consumableTable[key].itemType === 'fragment') itemTable[key] = consumableTable[key];
+        }
         /** 按掉落池编号索引的掉落池原始配置表 */
         const dropPoolItemTable = this._dataConfig.getTable<Record<string, DropPoolItemRow>>('dropPoolItemData');
         /** 效果运行时索引 */
@@ -613,3 +618,4 @@ export class ItemRuntimeData {
         }
     }
 }
+

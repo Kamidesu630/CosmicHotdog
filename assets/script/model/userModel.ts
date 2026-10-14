@@ -5,6 +5,7 @@ import { buildShopUpgradeConfigList } from "../cfg/shopUpgradeConfig";
 import { LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
 import { GameRulesConfig, BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../game/battle/config/gameRulesConfig';
 import { EquipmentData, EquipmentRow, EquipmentSnapshot } from './equipmentData';
+import { DailyShopData, DailyShopSnapshot } from './dailyShopData';
 
 export interface PlayerHeroAttributeUpgradeData {
     /**属性键*/
@@ -59,6 +60,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 每日商城商品及购买状态，旧存档允许缺失 */
+    dailyShop?: DailyShopSnapshot | null;
     /** 装备仓库与各角色装备，旧存档迁移时允许缺失 */
     equipment?: EquipmentSnapshot;
     /**玩家金币*/
@@ -134,6 +137,13 @@ export interface IaaStatisticsCacheData {
 }
 
 export class UserModel{
+    /** 每日商城统一接入本地与云端用户快照 */
+    public readonly dailyShop = new DailyShopData(
+        <T>(name: string) => app.dataConfig.getTable<Record<string, T>>(name),
+        () => this.saveToLocalCache(),
+        () => this._gold,
+        (itemId, count, price) => this.purchaseDailyShopGoods(itemId, count, price),
+    );
     /** 装备数据统一接入本地及云端用户快照 */
     public readonly equipment = new EquipmentData(
         () => app.dataConfig.getTable<Record<string, EquipmentRow>>('equipmentData'),
@@ -201,6 +211,23 @@ export class UserModel{
         }
         this.gold = this._gold - gold;
         this.reportIaaItemChange(2, '金币', useWay, this._gold);
+    }
+
+    /** 商城扣费与商品一起保存，发奖异常时显式回滚扣费并抛出 */
+    private purchaseDailyShopGoods(itemId: number, count: number, price: number) {
+        this._gold -= price;
+        try {
+            if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
+                this.equipment.addItem(itemId, count);
+            } else {
+                app.heroDataSystem.addHeroFragments(itemId, count);
+            }
+        } catch (error) {
+            this._gold += price;
+            throw error;
+        }
+        app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
+        this.reportIaaItemChange(2, '金币', '每日商城购买', this._gold);
     }
 
     /** 装备等级与金币一起保存，避免出现中间状态存档 */
@@ -1010,6 +1037,7 @@ export class UserModel{
             },
             progress: {
                 equipment: this.equipment.snapshot(),
+                dailyShop: this.dailyShop.snapshot(),
                 gold: this._gold,
                 physical: {
                     physical: this._physical.physical,
@@ -1045,6 +1073,7 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        this.dailyShop.restore(progressCacheData.dailyShop);
         /** 本次恢复是否清理了旧版零级装备 */
         const equipmentReset = this.equipment.restore(progressCacheData.equipment);
         this._gold = Math.max(0, progressCacheData.gold | 0);
@@ -1366,4 +1395,5 @@ export class UserModel{
         return nextTaskProgressMap;
     }
 }
+
 
