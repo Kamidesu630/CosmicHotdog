@@ -1,1 +1,36 @@
-{}
+{
+  "20001": {
+    "key": "fragment_1",
+    "name": "姜世梅碎片",
+    "itemPath": "item/icon_fragment_1",
+    "itemType": "fragment",
+    "currencyType": "gold",
+    "price": 1000
+  },
+  "20002": {
+    "key": "fragment_2",
+    "name": "道姑碎片",
+    "itemPath": "item/icon_fragment_2",
+    "itemType": "fragment",
+    "currencyType": "gold",
+    "price": 1000
+  },
+  "20003": {
+    "key": "test",
+    "name": "测试物品",
+    "itemPath": "item/icon_fragment_1",
+    "itemType": "test",
+    "effectId": [
+      5
+    ],
+    "effectValue": [
+      50
+    ],
+    "effectDuration": [
+      0
+    ],
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 1000
+  }
+}
