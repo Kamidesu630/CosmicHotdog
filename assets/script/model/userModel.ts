@@ -6,6 +6,7 @@ import { LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCache
 import { GameRulesConfig, BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../game/battle/config/gameRulesConfig';
 import { EquipmentData, EquipmentRow, EquipmentSnapshot } from './equipmentData';
 import { DailyShopData, DailyShopSnapshot } from './dailyShopData';
+import { DailySignData, DailySignRow, DailySignSnapshot } from './dailySignData';
 
 export interface PlayerHeroAttributeUpgradeData {
     /**属性键*/
@@ -60,6 +61,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 累计签到进度，旧版本存档允许缺失 */
+    dailySign?: DailySignSnapshot;
     /** 每日商城商品及购买状态，旧存档允许缺失 */
     dailyShop?: DailyShopSnapshot | null;
     /** 装备仓库与各角色装备，旧存档迁移时允许缺失 */
@@ -137,6 +140,11 @@ export interface IaaStatisticsCacheData {
 }
 
 export class UserModel{
+    /** 每日签到进度与奖励纳入同一份本地及云端快照 */
+    public readonly dailySign = new DailySignData(
+        () => app.dataConfig.getTable<Record<string, DailySignRow>>('dailySignData'),
+        (itemId, count) => this.grantDailySignReward(itemId, count),
+    );
     /** 每日商城统一接入本地与云端用户快照 */
     public readonly dailyShop = new DailyShopData(
         <T>(name: string) => app.dataConfig.getTable<Record<string, T>>(name),
@@ -211,6 +219,17 @@ export class UserModel{
         }
         this.gold = this._gold - gold;
         this.reportIaaItemChange(2, '金币', useWay, this._gold);
+    }
+
+    /** 复用现有金币、装备及角色碎片入口，保存时已包含签到进度 */
+    private grantDailySignReward(itemId: number, count: number) {
+        if (itemId === 501) {
+            this.addGold(count, '每日签到');
+        } else if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
+            this.equipment.addItem(itemId, count);
+        } else {
+            app.heroDataSystem.addHeroFragments(itemId, count);
+        }
     }
 
     /** 商城扣费与商品一起保存，发奖异常时显式回滚扣费并抛出 */
@@ -1064,6 +1083,7 @@ export class UserModel{
             progress: {
                 equipment: this.equipment.snapshot(),
                 dailyShop: this.dailyShop.snapshot(),
+                dailySign: this.dailySign.snapshot(),
                 gold: this._gold,
                 physical: {
                     physical: this._physical.physical,
@@ -1099,6 +1119,7 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        this.dailySign.restore(progressCacheData.dailySign);
         this.dailyShop.restore(progressCacheData.dailyShop);
         /** 本次恢复是否清理了旧版零级装备 */
         const equipmentReset = this.equipment.restore(progressCacheData.equipment);

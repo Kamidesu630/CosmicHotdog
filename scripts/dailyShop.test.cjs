@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const { loadSource, readConfig, calculatePower } = require('./combatPowerTestHelpers.cjs');
 /** 正式商城数据规则 */
 const { DailyShopData } = loadSource('assets/script/model/dailyShopData.ts');
+/** 用户快照新增的正式签到数据 */
+const { DailySignData } = loadSource('assets/script/model/dailySignData.ts');
 /** 正式装备入库规则 */
 const { EquipmentData } = loadSource('assets/script/model/equipmentData.ts');
 /** 使用正式用户模型方法核验整份快照 */
@@ -301,6 +303,7 @@ test('真实用户模型扣费与装备、碎片、限购状态一起保存，�
         BATTLE_ENTRY_SLOT_CAPACITY: 6, BATTLE_WEAPON_SLOT_CAPACITY: 6 });
     /** 当前用户实例 */
     const user = new User();
+    user.dailySign = new DailySignData(() => readConfig('dailySignData'), () => {});
     /** 最近一次完整持久化快照 */
     let saved;
     user._physical = { maxPhysical: 30 };
@@ -350,6 +353,12 @@ test('真实用户模型扣费与装备、碎片、限购状态一起保存，�
     user.applyProgressCacheData(saved.progress);
     assert.deepEqual(user.dailyShop.snapshot(), saved.progress.dailyShop);
     assert.equal(user._gold, saved.progress.gold);
+    user.dailySign.restore({ claimedDays: 1, lastClaimDate: user.dailySign.today });
+    user.saveToLocalCache();
+    user.dailySign.restore(undefined);
+    user.applyProgressCacheData(saved.progress);
+    assert.deepEqual(user.dailySign.snapshot(), saved.progress.dailySign);
+    assert.equal(user.dailySign.getStatus(2), 'locked');
 });
 
 test('真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励', async () => {

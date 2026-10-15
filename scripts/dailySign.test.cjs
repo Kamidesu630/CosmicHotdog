@@ -1,0 +1,166 @@
+/** 测试运行入口 */
+const test = require('node:test');
+/** 行为断言 */
+const assert = require('node:assert/strict');
+/** 源码和正式配置读取 */
+const { loadSource, readConfig } = require('./combatPowerTestHelpers.cjs');
+/** 正式签到数据模型 */
+const { DailySignData } = loadSource('assets/script/model/dailySignData.ts');
+/** 源码方法提取，避免启动完整引擎 */
+const { extractClass } = require('./phase0TestHelpers.cjs');
+/** 文件读取入口 */
+const fs = require('node:fs');
+/** 项目路径解析 */
+const path = require('node:path');
+
+test('每天仅领一次，禁止跳领，漏签保留累计进度，七天结束', () => {
+    /** 实际发出的奖励列表 */
+    const granted = [];
+    /** 使用正式七天奖励表的签到数据 */
+    const sign = new DailySignData(() => readConfig('dailySignData'), (itemId, count) => granted.push([itemId, count]));
+    /** 受控本地日期 */
+    let today = new Date(2026, 9, 15).getTime();
+    Object.defineProperty(sign, 'today', { get: () => today });
+    assert.equal(sign.getStatus(1), 'claimable');
+    assert.equal(sign.claim(2), null);
+    for (let day = 1; day <= 7; day++) {
+        assert.equal(sign.claim(day).day, day);
+        assert.equal(sign.getStatus(day), 'claimed');
+        assert.equal(sign.claim(day), null);
+        if (day < 7) {
+            assert.equal(sign.getStatus(day + 1), 'locked');
+            // 第三天前漏签三天，仍然领取累计第三天。
+            today += (day === 2 ? 4 : 1) * 86400000;
+            assert.equal(sign.getStatus(day + 1), 'claimable');
+        }
+    }
+    today += 86400000;
+    assert.equal(sign.getStatus(1), 'claimed');
+    assert.equal(sign.claim(7), null);
+    assert.deepEqual(granted, [[501, 50], [602, 1], [607, 1], [612, 1], [617, 1], [622, 1], [20001, 20]]);
+});
+
+test('保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖', () => {
+    /** 发奖时保存的签到快照 */
+    let saved;
+    /** 保存与发奖共用同一条同步链路 */
+    const sign = new DailySignData(() => readConfig('dailySignData'), () => { saved = sign.snapshot(); });
+    sign.claim(1);
+    assert.equal(saved.claimedDays, 1);
+    assert.equal(saved.lastClaimDate, sign.today);
+    /** 重新登录恢复的签到模型 */
+    const restored = new DailySignData(() => readConfig('dailySignData'), () => assert.fail('不能重复发奖'));
+    restored.restore(saved);
+    assert.equal(restored.claim(1), null);
+    assert.equal(restored.claim(2), null);
+    Object.defineProperty(restored, 'today', { get: () => saved.lastClaimDate - 86400000 });
+    assert.equal(restored.claim(2), null);
+    saved.claimedDays = 7;
+    assert.equal(restored.snapshot().claimedDays, 1);
+    restored.restore(undefined);
+    assert.deepEqual(restored.snapshot(), { claimedDays: 0, lastClaimDate: 0 });
+});
+
+test('发奖失败明确抛出并恢复领取资格，损坏配置和存档明确报错', () => {
+    /** 发奖入口异常的签到模型 */
+    const sign = new DailySignData(() => readConfig('dailySignData'), () => { throw new Error('发奖失败'); });
+    assert.throws(() => sign.claim(1), /发奖失败/);
+    assert.equal(sign.getStatus(1), 'claimable');
+    assert.equal(sign.snapshot().claimedDays, 0);
+    for (const snapshot of [null, { claimedDays: 8, lastClaimDate: sign.today }, { claimedDays: 1, lastClaimDate: 0 }]) {
+        assert.throws(() => sign.restore(snapshot), /签到存档非法/);
+    }
+    assert.throws(() => sign.claim(8), /签到天数非法/);
+    /** 缺少一天的外部配置 */
+    const table = readConfig('dailySignData');
+    delete table[7];
+    assert.throws(() => new DailySignData(() => table, () => {}).claim(1), /签到配置必须为七天/);
+});
+
+test('真实用户发奖方法将金币、装备和碎片路由到项目现有入口', () => {
+    /** 项目发奖入口调用记录 */
+    const grants = [];
+    /** 配置及角色碎片入口 */
+    const app = { dataConfig: { getTable: readConfig }, heroDataSystem: { addHeroFragments: (...args) => grants.push(['fragment', ...args]) } };
+    /** 正式用户模型中的签到发奖方法 */
+    const User = extractClass('assets/script/model/userModel.ts', ['grantDailySignReward'], { app });
+    /** 待核验的发奖用户 */
+    const user = new User();
+    user.addGold = (...args) => grants.push(['gold', ...args]);
+    user.equipment = { addItem: (...args) => grants.push(['equipment', ...args]) };
+    for (const row of Object.values(readConfig('dailySignData'))) user.grantDailySignReward(row.rewardIds, row.rewardCounts);
+    assert.deepEqual(grants, [['gold', 50, '每日签到'], ['equipment', 602, 1], ['equipment', 607, 1], ['equipment', 612, 1],
+        ['equipment', 617, 1], ['equipment', 622, 1], ['fragment', 20001, 20]]);
+});
+
+test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换', () => {
+    /** 使用真实数据模型的窗口应用依赖 */
+    const app = { userModel: { dailySign: new DailySignData(() => readConfig('dailySignData'), () => {}) } };
+    /** 真实窗口刷新方法 */
+    const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['refreshStatus'], {
+        app, Color: { WHITE: '#FFFFFF' },
+    });
+    /** 待核验的七天窗口 */
+    const window = new Window();
+    window._claimableColor = '#FFEB00';
+    window._days = Array.from({ length: 7 }, () => ({ button: {}, locked: {}, claimable: {}, claimed: {},
+        day: {}, icon: {}, num: {}, check: {}, stats: {} }));
+    window.refreshStatus();
+    /** 初始可领取的第一天 */
+    const first = window._days[0];
+    /** 尚未开启的第二天 */
+    const second = window._days[1];
+    assert.equal(first.claimable.active, true);
+    assert.equal(first.button.interactable, true);
+    assert.equal(first.stats.string, '待领取');
+    assert.equal(first.stats.color, '#FFEB00');
+    assert.equal(first.day.color, '#FFEB00');
+    assert.equal(second.locked.active, true);
+    assert.equal(second.stats.string, '未开启');
+    assert.equal(second.stats.color, '#FFFFFF');
+    app.userModel.dailySign.claim(1);
+    window.refreshStatus();
+    assert.equal(first.claimable.active, false);
+    assert.equal(first.claimed.active, true);
+    assert.equal(first.check.active, true);
+    assert.equal(first.button.interactable, false);
+    assert.equal(first.stats.string, '已领取');
+    assert.equal(first.day.color, '#FFFFFF');
+    assert.equal(first.stats.color, '#FFFFFF');
+    assert.equal(second.button.interactable, false);
+    /** 次日本地零点 */
+    const tomorrow = app.userModel.dailySign.today + 86400000;
+    Object.defineProperty(app.userModel.dailySign, 'today', { get: () => tomorrow });
+    window.refreshStatus();
+    assert.equal(second.claimable.active, true);
+    assert.equal(second.stats.string, '待领取');
+});
+
+test('签到预制体保留原名子节点且层级组件匹配，首页入口存在', () => {
+    /** 待检查的预制体内容 */
+    const prefab = JSON.parse(fs.readFileSync(path.resolve(__dirname,
+        '../assets/res/lobby/ui/dailyCheckInWindow/prefab/window/dailyCheckInWindow.prefab'), 'utf8'));
+    /** 实际固定节点列表 */
+    const nodes = prefab.filter(row => row.__type__ === 'cc.Node');
+    for (let day = 1; day <= 7; day++) {
+        /** 当前天数的唯一格子节点 */
+        const contents = nodes.filter(node => node._name === `content_${day}`);
+        assert.equal(contents.length, 1, `content_${day}`);
+        /** 格子下保留原名的根容器 */
+        const root = contents[0]._children.map(ref => prefab[ref.__id__]).find(node => node._name === 'root');
+        /** 当前格子内部节点，按实际层级获取 */
+        const children = root._children.map(ref => prefab[ref.__id__]);
+        for (const name of ['locked', 'claimable', 'claimed', 'day', 'icon', 'num', 'check', 'stats']) {
+            assert.equal(children.filter(node => node._name === name).length, 1, `content_${day}/root/${name}`);
+        }
+        for (const name of ['day', 'num', 'stats']) {
+            /** 文本固定节点 */
+            const node = children.find(node => node._name === name);
+            assert.ok(node._components.some(ref => prefab[ref.__id__].__type__ === 'cc.Label'));
+        }
+    }
+    /** 首页实际预制体 */
+    const start = JSON.parse(fs.readFileSync(path.resolve(__dirname,
+        '../assets/res/lobby/ui/startWindow/prefab/window/startWindow.prefab'), 'utf8'));
+    assert.equal(start.filter(row => row.__type__ === 'cc.Node' && row._name === 'dailyCheckIn').length, 1);
+});

@@ -80,6 +80,7 @@ export class StartWindow extends BaseWindow {
         this.views['equip'] = null;
         this.views['backpack'] = null;
         this.views['shop'] = null;
+        this.views['dailyCheckIn'] = null;
 
         this.views['headIcon'] = null;
 
@@ -100,6 +101,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['equip'], this.openEquipWindow,true);
         this.bindClickEvent(this.views['backpack'], this.openBackpackWindow,true);
         this.bindClickEvent(this.views['shop'], this.openShopWindow,true);
+        this.bindClickEvent(this.views['dailyCheckIn'], this.openDailyCheckInWindow, true);
         this.initGiftButtonState();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
@@ -426,6 +428,11 @@ export class StartWindow extends BaseWindow {
     /**开启商店属性窗口*/
     public openShopAttributeWindow() {
         this.openIndependentWindow(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
+    }
+
+    /** 打开每日签到窗口 */
+    private openDailyCheckInWindow() {
+        this.openIndependentWindow(AppEventType.GAME_DAILY_CHECK_IN_WINDOW);
     }
 
     /** 打开每日道具商城 */

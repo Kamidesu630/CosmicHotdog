@@ -1,20 +1,140 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+﻿import { _decorator, Button, Color, isValid, Label, Node, Sprite, SpriteFrame } from 'cc';
+import app from '../../app';
+import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
-const { ccclass, property } = _decorator;
 
+/** 组件注册装饰器 */
+const { ccclass } = _decorator;
+
+/** 每天签到展示使用的固定组件 */
+interface DailySignView {
+    /** 签到按钮 */
+    button: Button;
+    /** 未开启背景 */
+    locked: Node;
+    /** 待领取背景 */
+    claimable: Node;
+    /** 已领取背景 */
+    claimed: Node;
+    /** 天数文本 */
+    day: Label;
+    /** 奖励图标 */
+    icon: Sprite;
+    /** 奖励数量 */
+    num: Label;
+    /** 领取成功勾 */
+    check: Node;
+    /** 状态文本 */
+    stats: Label;
+}
+
+/** 七日签到窗口，只在领取或跨日时刷新状态 */
 @ccclass('dailyCheckInWindow')
 export class DailyCheckInWindow extends BaseWindow {
-    constructor(){
+    /** 七天固定视图缓存 */
+    private _days: DailySignView[] = [];
+    /** 待领取文本颜色 */
+    private readonly _claimableColor = new Color(255, 235, 0, 255);
+    /** 最近展示日期 */
+    private _displayDate = 0;
+    /** 共用秒级调度，只比较日期，不重复刷新界面 */
+    private readonly _secondTick = () => {
+        if (this._displayDate !== app.userModel.dailySign.today) this.refreshStatus();
+    };
+
+    constructor() {
         super();
+        this.views['close'] = null;
+        for (let day = 1; day <= 7; day++) {
+            this.views[`content_${day}`] = null;
+        }
     }
 
-    public initUI(data?: any) {
-        super.initUI();
-        this.addListener(data);
-    }
-    
-    public addListener(data?:any){
+    public initUI(data?: unknown) {
+        super.initUI(data);
+        this.addListener();
     }
 
+    /** 从签到格子逐层获取原名子节点，初始化时缓存组件并绑定交互 */
+    private addListener() {
+        this.bindClickEvent(this.views['close'].getChildByName('btn'), this.closeSelf, true, 'close');
+        for (const reward of app.userModel.dailySign.rewards) {
+            /** 当前累计签到天数 */
+            const day = reward.day;
+            /** 当前签到格子的根容器 */
+            const root = this.views[`content_${day}`].getChildByName('root');
+            /** 当前签到格子的组件，仅初始化时查找 */
+            const view: DailySignView = {
+                button: this.views[`content_${day}`].getComponent(Button),
+                locked: root.getChildByName('locked'),
+                claimable: root.getChildByName('claimable'),
+                claimed: root.getChildByName('claimed'),
+                day: root.getChildByName('day').getComponent(Label),
+                icon: root.getChildByName('icon').getComponent(Sprite),
+                num: root.getChildByName('num').getComponent(Label),
+                check: root.getChildByName('check'),
+                stats: root.getChildByName('stats').getComponent(Label),
+            };
+            this._days.push(view);
+            view.day.string = `第${day}天`;
+            view.num.string = `x${reward.rewardCounts}`;
+            this.bindClickEvent(view.button.node, () => this.claim(day), true);
+        }
+        this.refreshStatus();
+        app.timeMgr.registerSecondTick(this._secondTick);
+        this.uiReady = this.loadRewardIcons().catch((error) => {
+            console.error('[DailyCheckInWindow] 签到奖励图标加载失败', error);
+            return false;
+        });
+    }
 
+    /** 复用资源管理器缓存并行加载七个物品图片，错误统一在初始化入口记录 */
+    private async loadRewardIcons() {
+        await Promise.all(app.userModel.dailySign.rewards.map(async (reward, index) => {
+            /** 当前奖励所属配置表 */
+            const tableName = reward.rewardIds === 501 ? 'dropItemData' :
+                app.dataConfig.getTable('equipmentData')[String(reward.rewardIds)] !== undefined ? 'equipmentData' : 'consumableData';
+            /** 奖励物品配置 */
+            const row = app.dataConfig.getTable<Record<string, { itemPath: string }>>(tableName)[String(reward.rewardIds)];
+            /** 物品图片资源 */
+            const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common');
+            // 图片异步返回时窗口可能已经关闭，仅在仍有效时写入。
+            if (isValid(this.node, true)) this._days[index].icon.spriteFrame = frame;
+        }));
+        return true;
+    }
+
+    /** 统一刷新三态背景、按钮、勾选及文字颜色 */
+    private refreshStatus() {
+        this._displayDate = app.userModel.dailySign.today;
+        for (let index = 0; index < this._days.length; index++) {
+            /** 当前签到格子的视图 */
+            const view = this._days[index];
+            /** 当前领取状态 */
+            const status = app.userModel.dailySign.getStatus(index + 1);
+            view.locked.active = status === 'locked';
+            view.claimable.active = status === 'claimable';
+            view.claimed.active = status === 'claimed';
+            view.check.active = status === 'claimed';
+            view.button.interactable = status === 'claimable';
+            view.stats.string = status === 'locked' ? '未开启' : status === 'claimable' ? '待领取' : '已领取';
+            view.stats.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
+            view.day.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
+        }
+    }
+
+    /** 发奖完成后刷新状态并显示通用获得物品弹窗 */
+    private claim(day: number) {
+        /** 本次实际领取奖励，已领或未解锁时为空 */
+        const reward = app.userModel.dailySign.claim(day);
+        this.refreshStatus();
+        if (reward !== null) {
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_ITEM_WINDOW, { itemId: reward.rewardIds, count: reward.rewardCounts });
+        }
+    }
+
+    protected onDestroy() {
+        app.timeMgr.unregisterSecondTick(this._secondTick);
+        super.onDestroy();
+    }
 }
