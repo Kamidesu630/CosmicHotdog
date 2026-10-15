@@ -29,6 +29,7 @@ import { BackpackPopWindow } from "../game/window/backpackPopWindow";
 import { HeroAdvancePopWindow } from "../game/window/heroAdvancePopWindow";
 import { ShopWindow } from "../game/window/shopWindow";
 import { DailyCheckInWindow } from "../game/window/dailyCheckInWindow";
+import { TalentWindow } from "../game/window/talentWindow";
 
 
 /**窗口配置表类型 */
@@ -353,6 +354,15 @@ export class WindowConfig {
             prefabPath:"prefab/window/dailyCheckInWindow",
             bundleName:"dailyCheckInWindow",
             script:DailyCheckInWindow,
+            isPopUpAnim:true,
+        })
+
+        // 天赋加点
+        this.addConfig({
+            eventName:AppEventType.GAME_TALENT_WINDOW,
+            prefabPath:"prefab/window/talentWindow",
+            bundleName:"shopUpgradeWindow",
+            script:TalentWindow,
             isPopUpAnim:true,
         })
     }

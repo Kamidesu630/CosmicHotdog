@@ -319,6 +319,8 @@ test('真实用户模型扣费与装备、碎片、限购状态一起保存，�
     /** 正式装备成长参数 */
     const growthTable = readConfig('equipmentGrowthData');
     user.equipment = new EquipmentData(() => equipmentTable, user.saveToLocalCache, grade => growthTable[grade], calculatePower);
+    // 用户快照新增账号天赋字段，测试账号使用正式模型迁移旧存档。
+    user.talent = new (loadSource('assets/script/model/talentData.ts').TalentData)(() => readConfig('talentData'), () => {}, () => user._gold);
     user.applyProgressCacheData(user.createDefaultCacheSnapshot().progress);
     user._gold = 100000;
     /** 正式碎片发奖方法 */

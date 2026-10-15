@@ -104,7 +104,7 @@ const { HeroDataSystem } = loadSource('assets/script/game/entity/hero/heroDataSy
 /** 独立的角色购买等级 */
 const heroLevels = { 1: [], 2: [] };
 /** 实际装备数据与角色永久养成数据 */
-const user = { equipment, useHeroId: 1, heroList: [1, 2].map(heroId => ({ heroId, unlocked: true, attributeUpgradeList: heroLevels[heroId] })),
+const user = { talent: { effects: [] }, equipment, useHeroId: 1, heroList: [1, 2].map(heroId => ({ heroId, unlocked: true, attributeUpgradeList: heroLevels[heroId] })),
     unlockedExtraShopUpgradeEntryKeyList: [] };
 /** 角色基础配置读取 */
 const heroRuntime = { getHeroRuntime: id => ({ ...readConfig('heroData')[id], defaultUnlocked: true }) };

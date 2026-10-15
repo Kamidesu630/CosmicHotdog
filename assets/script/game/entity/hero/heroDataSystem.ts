@@ -62,6 +62,7 @@ export class HeroDataSystem {
         const equipment = this._userModel.equipment.getHeroAttributes(heroId);
         /** 当前角色已生效的局外效果 */
         const effects: HeroPowerEffect[] = this.getHeroStarEffects(heroId, star);
+        effects.push(...this._userModel.talent.effects);
         /** 局外商店完整配置 */
         const configs = buildShopUpgradeConfigList(app.dataConfig);
         for (const config of configs) {

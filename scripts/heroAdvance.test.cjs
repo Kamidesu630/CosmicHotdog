@@ -30,7 +30,7 @@ function createHeroes() {
     /** 当前测试角色存档 */
     let list = [{ heroId: 1, unlocked: true, outGameLevel: 0, fragmentCount: 0, attributeUpgradeList: [] }];
     /** 存档服务替身 */
-    const user = { useHeroId: 1, unlockedExtraShopUpgradeEntryKeyList: [], equipment: {
+    const user = { talent: { effects: [] }, useHeroId: 1, unlockedExtraShopUpgradeEntryKeyList: [], equipment: {
         getHeroAttributes: () => ({ attack: 10, armor: 5, maxHp: 100, moveSpeed: 0, critRate: 0, critDamage: 0 }),
     }, get heroList() { return list; }, set heroList(value) { list = value; writes++; } };
     app.userModel = user;
@@ -179,4 +179,22 @@ test('技能等级配置不存在时进阶失败，不扣碎片也不改变星�
     assert.equal(state.heroes.getHeroData(1).outGameLevel, 0);
     assert.equal(state.heroes.getHeroData(1).fragmentCount, 10);
     assert.equal(state.writes(), 1);
+});
+
+test('账号天赋与角色预览属性共用累计值', () => {
+    /** 真实角色预览服务 */
+    const state = createHeroes();
+    /** 无天赋的对照属性 */
+    const before = state.heroes.getHeroPreviewAttributes(1);
+    /** 账号天赋模型 */
+    const { TalentData } = loadSource('assets/script/model/talentData.ts');
+    state.user.talent = new TalentData(() => readConfig('talentData'), () => {}, () => 0);
+    state.user.talent.restore(33);
+    /** 加点后的角色属性 */
+    const after = state.heroes.getHeroPreviewAttributes(1);
+    assert.equal(after.attack - before.attack, state.user.talent.totals.attack);
+    assert.equal(after.health - before.health, state.user.talent.totals.maxHp);
+    assert.equal(after.displayAttributes.hpRegen - before.displayAttributes.hpRegen, 40);
+    assert.equal(after.displayAttributes.critRate - before.displayAttributes.critRate, 0.5);
+    assert.equal(after.displayAttributes.critDamage - before.displayAttributes.critDamage, 10);
 });

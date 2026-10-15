@@ -24,7 +24,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'colorAffixData', 'combatPowerWeightData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dailyShopSlotData', 'dailySignData', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentGrowthData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
-    'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1','spawnWaveData2',
+    'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'talentData', 'skillData', 'skillRangeUpgrade', 'spawnWaveData1','spawnWaveData2',
     'questData', 'taskData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',

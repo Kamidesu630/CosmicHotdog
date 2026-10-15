@@ -1,3 +1,4 @@
+import type { UnitController } from '../unit/unitController';
 import { CharacterAttributeState } from '../../battle/attribute/characterAttributeState';
 import type { AttributeKey } from '../../battle/attribute/attributeTypes';
 import { _decorator, Animation, Node, Vec3 } from 'cc';
@@ -60,6 +61,36 @@ export type HeroDamageShieldStateListener = (shieldValue: number) => void;
  */
 @ccclass('HeroStats')
 export class HeroStats extends BattleAttributeStats {
+    /** 本局锁定的普通怪物固定增伤 */
+    private _talentMonsterDamageBonus = 0;
+    /** 本局锁定的首领固定增伤 */
+    private _talentBossDamageBonus = 0;
+    /** 本局锁定的普通怪物固定减伤 */
+    private _talentMonsterDamageReduction = 0;
+    /** 本局锁定的首领固定减伤 */
+    private _talentBossDamageReduction = 0;
+
+    /** 根据目标种类取得本局天赋固定增伤 */
+    public getTalentDamageBonus(isBoss: boolean) {
+        return isBoss ? this._talentBossDamageBonus : this._talentMonsterDamageBonus;
+    }
+
+    /** 每局初始化一次天赋来源，不在命中时遍历配置 */
+    private applyTalentAttributes() {
+        /** 当前账号已进化的累计天赋 */
+        const values = app.userModel.talent.totals;
+        this._characterAttributes.begin('outGameUpgrade', -1000001);
+        for (const key of ['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage'] as const) {
+            this._characterAttributes.add(key, 'FLAT', values[key]);
+        }
+        this._characterAttributes.add('hpRegen', 'FLAT', values.healthRegen);
+        this._characterAttributes.end();
+        this._talentMonsterDamageBonus = values.monsterDamageBonus;
+        this._talentBossDamageBonus = values.bossDamageBonus;
+        this._talentMonsterDamageReduction = values.monsterDamageReduction;
+        this._talentBossDamageReduction = values.bossDamageReduction;
+    }
+
     /** 应用彩词条的立即生效属性 */
     public applyColorAffix(colorAffixRuntime: ColorAffixRuntime) {
         const effectList: EffectRuntime[] = [];
@@ -291,6 +322,7 @@ export class HeroStats extends BattleAttributeStats {
         /** 当前出战角色的装备基础加成，重置后只应用一次 */
         const equipment = app.userModel.equipment.getHeroAttributes(app.userModel.useHeroId);
         this._characterAttributes.setEquipment(equipment);
+        this.applyTalentAttributes();
         this._baseAttack += equipment.attack;
         this._baseArmor += equipment.armor;
         this._baseMaxHealth += equipment.maxHp;
@@ -563,7 +595,16 @@ export class HeroStats extends BattleAttributeStats {
         if (this.isInvincibleActive()) {
             return 0;
         }
-        /** 护盾吸收后仍需结算的原始伤害 */
+        /** 无施法者的环境伤害不参与怪物天赋减伤 */
+        if (casterNode !== undefined && casterNode !== null) {
+            /** 伤害来源可能已随跨帧弹丸销毁，只处理仍在注册表中的敌方单位 */
+            const source = app.combatData.unitRegistrySystem.getUnitByNode(casterNode);
+            if (source !== null && source.campId === 2) {
+                damage = Math.max(0, damage - ((source.controller as UnitController).unitType === 'boss'
+                    ? this._talentBossDamageReduction : this._talentMonsterDamageReduction));
+            }
+        }
+        /** 天赋减伤后再由护盾吸收原始伤害 */
         const shieldDamage = this.consumeDamageShield(damage);
         if (shieldDamage <= 0) {
             return 0;

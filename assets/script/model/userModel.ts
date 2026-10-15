@@ -1,3 +1,4 @@
+import { TalentData, TalentRow } from "./talentData";
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { DataConfig } from "../cfg/dataConfig";
@@ -61,6 +62,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 账号共享天赋进度，旧版本存档允许缺失 */
+    talentLevel?: number;
     /** 累计签到进度，旧版本存档允许缺失 */
     dailySign?: DailySignSnapshot;
     /** 每日商城商品及购买状态，旧存档允许缺失 */
@@ -140,6 +143,35 @@ export interface IaaStatisticsCacheData {
 }
 
 export class UserModel{
+    /** 账号天赋进度，和金币一起写入本地与云端快照 */
+    public readonly talent = new TalentData(
+        () => app.dataConfig.getTable<Record<string, TalentRow>>('talentData'),
+        price => this.purchaseTalent(price),
+        () => this._gold,
+    );
+
+    /** 扣费与进化进度一次保存，失败时回滚金币并暴露错误 */
+    private purchaseTalent(price: number) {
+        this._gold -= price;
+        try {
+            this.saveToLocalCache();
+        } catch (error) {
+            this._gold += price;
+            throw error;
+        }
+    }
+
+    /** 保存成功后再发送通知，界面异常不会撤销已经落盘的进化 */
+    public evolveTalent(level: number) {
+        /** 本次天赋进化结果 */
+        const result = this.talent.evolve(level);
+        if (result === 'success') {
+            app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
+            this.reportIaaItemChange(2, '金币', '天赋进化', this._gold);
+        }
+        return result;
+    }
+
     /** 每日签到进度与奖励纳入同一份本地及云端快照 */
     public readonly dailySign = new DailySignData(
         () => app.dataConfig.getTable<Record<string, DailySignRow>>('dailySignData'),
@@ -1036,6 +1068,7 @@ export class UserModel{
                 isSkillLayoutOpen: true,
             },
             progress: {
+                talentLevel: 0,
                 gold: 0,
                 physical: { physical: 30, time: 0 },
                 useHeroId: 1,
@@ -1084,6 +1117,7 @@ export class UserModel{
                 equipment: this.equipment.snapshot(),
                 dailyShop: this.dailyShop.snapshot(),
                 dailySign: this.dailySign.snapshot(),
+                talentLevel: this.talent.level,
                 gold: this._gold,
                 physical: {
                     physical: this._physical.physical,
@@ -1119,6 +1153,7 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        this.talent.restore(progressCacheData.talentLevel);
         this.dailySign.restore(progressCacheData.dailySign);
         this.dailyShop.restore(progressCacheData.dailyShop);
         /** 本次恢复是否清理了旧版零级装备 */

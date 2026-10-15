@@ -33,7 +33,7 @@ function createBattle() {
     /** 可观察的局内时间与应用服务。 */
     const app = {
         commonModel: { gameStatus: true },
-        userModel: { useHeroId: 1, unlockedAttributeSlot: 6, unlockedWeaponSlot: 5,
+        userModel: { talent: new (load('assets/script/model/talentData.ts').TalentData)(() => readConfig('talentData'), () => {}, () => 0), useHeroId: 1, unlockedAttributeSlot: 6, unlockedWeaponSlot: 5,
             equipment: { getHeroAttributes: () => ({ attack: 20, armor: 5, maxHp: 20, moveSpeed: 10, critRate: 2, critDamage: 10 }) } },
         dataConfig: { getTable(name) {
             if (!tables.has(name)) tables.set(name, readConfig(name));
@@ -393,4 +393,47 @@ test('进阶属性进入局外层，与装备及商店加算，重新入局不�
     battle.hero.initHeroAttribute();
     close(battle.hero.attack, 120 * 1.21);
     close(battle.hero.maxHealth, 120 * 1.20);
+});
+
+test('账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位', () => {
+    /** 包含正式天赋配置的战斗 */
+    const battle = createBattle();
+    battle.app.userModel.talent.restore(33);
+    battle.hero.initHeroAttribute();
+    /** 本次账号累计天赋 */
+    const values = battle.app.userModel.talent.totals;
+    close(battle.hero.attack, 120 + values.attack);
+    close(battle.hero.maxHealth, 120 + values.maxHp);
+    close(battle.hero.armor, 25 + values.armor);
+    close(battle.hero.speed, 110 + values.moveSpeed);
+    close(battle.hero.currentCritRate, 12.5);
+    close(battle.hero.currentCritDamage, 120);
+    close(battle.hero.naturalHpRegen, 50);
+    battle.hero.initHeroAttribute();
+    close(battle.hero.attack, 120 + values.attack);
+    close(battle.hero.naturalHpRegen, 50);
+    assert.equal(battle.hero.getTalentDamageBonus(false), 18);
+    assert.equal(battle.hero.getTalentDamageBonus(true), 36);
+});
+
+test('怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数', () => {
+    /** 本局天赋账号 */
+    const battle = createBattle();
+    battle.app.userModel.talent.restore(33);
+    battle.hero.initHeroAttribute();
+    battle.app.directPlayMgr = { isActive: false };
+    battle.hero.consumeDamageShield = damage => damage;
+    battle.hero.playHeroHurtAudio = () => {};
+    /** 普通敌方单位节点 */
+    const monster = { name: '普通怪物' };
+    /** 首领敌方单位节点 */
+    const boss = { name: '首领' };
+    battle.units.set(monster, { campId: 2, controller: { unitType: 'normal' } });
+    battle.units.set(boss, { campId: 2, controller: { unitType: 'boss' } });
+    /** 本次护甲的实际承伤倍率 */
+    const multiplier = 1 - battle.hero.armor / (battle.hero.armor + battle.hero.armorConstant);
+    close(battle.hero.takeDamage(50, monster), 35 * multiplier);
+    close(battle.hero.takeDamage(50, boss), 20 * multiplier);
+    close(battle.hero.takeDamage(50), 50 * multiplier);
+    close(battle.hero.takeDamage(10, monster), 0);
 });

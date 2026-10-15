@@ -105,6 +105,8 @@ export enum AppEventType {
     GAME_SHOP_WINDOW = "GAME_SHOP_WINDOW",
     /**每日签到*/
     GAME_DAILY_CHECK_IN_WINDOW = "GAME_DAILY_CHECK_IN_WINDOW",
+    /**天赋加点*/
+    GAME_TALENT_WINDOW = "GAME_TALENT_WINDOW",
 
 
 

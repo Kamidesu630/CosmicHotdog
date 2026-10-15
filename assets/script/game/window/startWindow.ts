@@ -442,9 +442,9 @@ export class StartWindow extends BaseWindow {
             app.userModel.dailySign.getStatus(reward.day) === 'claimable');
     }
 
-    /**开启商店属性窗口*/
+    /** 开启账号天赋加点窗口 */
     public openShopAttributeWindow() {
-        this.openIndependentWindow(AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW);
+        this.openIndependentWindow(AppEventType.GAME_TALENT_WINDOW);
     }
 
     /** 打开每日签到窗口 */

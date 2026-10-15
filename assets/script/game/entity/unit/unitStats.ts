@@ -121,6 +121,9 @@ export class UnitStats extends BattleAttributeStats {
         else {
             app.audioMgr.playEnemyHurtClip();
         }
+        if (casterNode === app.combatData.heroData.node && this.unitController.campId === 2) {
+            damage += app.combatData.heroData.stats.getTalentDamageBonus(this.unitController.unitType === 'boss');
+        }
         if (this.isGmLockHpEnabled()) {
             const finalArmor = this.armor;
             const damageReduction = finalArmor / (finalArmor + this.armorConstant);
