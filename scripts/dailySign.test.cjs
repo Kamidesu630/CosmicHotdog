@@ -103,7 +103,8 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     /** 待核验的七天窗口 */
     const window = new Window();
     window._claimableColor = '#FFEB00';
-    window._days = Array.from({ length: 7 }, () => ({ button: {}, locked: {}, claimable: {}, claimed: {},
+    window._days = Array.from({ length: 7 }, (_, index) => ({ isEquipment: index >= 1 && index <= 5,
+        button: {}, locked: {}, claimable: {}, claimed: {},
         day: {}, icon: {}, num: {}, check: {}, stats: {} }));
     window.refreshStatus();
     /** 初始可领取的第一天 */
@@ -134,6 +135,82 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     window.refreshStatus();
     assert.equal(second.claimable.active, true);
     assert.equal(second.stats.string, '待领取');
+});
+
+test('装备详情暂不开放，只有待领取点击发奖，其他状态不打开弹窗', () => {
+    /** 实际发奖记录 */
+    const grants = [];
+    /** 打开的窗口和初始化数据 */
+    const opened = [];
+    /** 正式装备配置 */
+    const equipmentTable = readConfig('equipmentData');
+    /** 复用正式签到模型的窗口依赖 */
+    const app = {
+        userModel: {
+            dailySign: new DailySignData(() => readConfig('dailySignData'), (...args) => grants.push(args)),
+            equipment: { getRow: id => equipmentTable[id] },
+        },
+        uiMgr: { showUniqueWindow: (event, data) => { opened.push({ event, data }); return Promise.resolve(); } },
+    };
+    /** 实际领取和详情分支 */
+    const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['onClickReward', 'claim'], {
+        app, AppEventType: { GAME_EQUIP_POP_WINDOW: 'detail', GAME_GET_ITEM_WINDOW: 'reward' },
+    });
+    /** 待核验窗口 */
+    const window = new Window();
+    window._days = app.userModel.dailySign.rewards.map(row => ({ isEquipment: equipmentTable[row.rewardIds] !== undefined }));
+    window.refreshStatus = () => {};
+    window.onClickReward(2);
+    assert.equal(opened.length, 0);
+    assert.equal(grants.length, 0);
+    window.onClickReward(7);
+    assert.equal(opened.length, 0);
+    app.userModel.dailySign.restore({ claimedDays: 1, lastClaimDate: app.userModel.dailySign.today - 86400000 });
+    window.onClickReward(2);
+    assert.deepEqual(grants, [[602, 1]]);
+    assert.deepEqual(opened[0], { event: 'reward', data: { itemId: 602, count: 1 } });
+    window.onClickReward(2);
+    assert.equal(opened.length, 1);
+    assert.equal(grants.length, 1);
+    window.onClickReward(1);
+    assert.equal(opened.length, 1);
+});
+
+test('每次启动首次进入主页有奖励才自动弹出，返回主页不重复弹出', async () => {
+    /** 今日领取情况，覆盖待领取、今日已领和七天结束 */
+    for (const claimedDays of [0, 1, 7]) {
+        /** 主页加载与签到弹窗调用顺序 */
+        const calls = [];
+        /** 当前用户签到模型 */
+        const sign = new DailySignData(() => readConfig('dailySignData'), () => {});
+        if (claimedDays > 0) sign.restore({ claimedDays, lastClaimDate: sign.today });
+        /** 启动流程依赖，仍执行正式主页初始化方法 */
+        const app = {
+            userModel: { dailySign: sign }, combatData: {},
+            uiMgr: {
+                showLoadingGameWindow() {}, completeLoadingGameWindow() {},
+                showResidenWindow: async event => { calls.push(event); },
+                showUniqueWindow: async event => { calls.push(event); },
+            },
+        };
+        /** 正式主页入口 */
+        const Game = extractClass('assets/script/game/gameView.ts', ['initHome'], {
+            app, BattleMode: { NORMAL: 'normal' },
+            AppEventType: { GAME_STARTGAME_WINDOW: 'home', GAME_DAILY_CHECK_IN_WINDOW: 'sign' },
+        });
+        /** 当前启动实例 */
+        const game = new Game();
+        game._hasCheckedDailySign = false;
+        game.closeBattleSettingWindow = () => {};
+        game.invalidateBattleSettingRequest = () => {};
+        game.exitCurrentBattleAndClearObjectPools = async () => {};
+        game.preloadStartWindowHeroResources = async () => {};
+        game.startHomeWindowWarmup = () => {};
+        await game.initHome(true);
+        assert.deepEqual(calls, claimedDays === 0 ? ['home', 'sign'] : ['home']);
+        await game.initHome();
+        assert.equal(calls.filter(event => event === 'sign').length, claimedDays === 0 ? 1 : 0);
+    }
 });
 
 test('签到预制体保留原名子节点且层级组件匹配，首页入口存在', () => {

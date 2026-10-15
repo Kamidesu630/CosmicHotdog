@@ -432,7 +432,9 @@ export class StartWindow extends BaseWindow {
 
     /** 打开每日签到窗口 */
     private openDailyCheckInWindow() {
-        this.openIndependentWindow(AppEventType.GAME_DAILY_CHECK_IN_WINDOW);
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_DAILY_CHECK_IN_WINDOW).catch(error => {
+            console.error('[StartWindow] 每日签到窗口打开失败', error);
+        });
     }
 
     /** 打开每日道具商城 */

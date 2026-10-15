@@ -41,6 +41,8 @@ export class GameView extends BaseView {
     private _battleSettingOpeningRequestVersion: number = -1;
     /** 首局启动页资源后台预加载是否已启动 */
     private _hasStartedFirstGameHomeResourceWarmup: boolean = false;
+    /** 每次启动只在首次进入主页时检查签到自动弹出 */
+    private _hasCheckedDailySign: boolean = false;
 
     public async initUI(data?: any) {
         this.addListener();
@@ -131,6 +133,12 @@ export class GameView extends BaseView {
         }
         await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
         this.startHomeWindowWarmup();
+        if (!this._hasCheckedDailySign) {
+            this._hasCheckedDailySign = true;
+            if (app.userModel.dailySign.rewards.some(reward => app.userModel.dailySign.getStatus(reward.day) === 'claimable')) {
+                await app.uiMgr.showUniqueWindow(AppEventType.GAME_DAILY_CHECK_IN_WINDOW);
+            }
+        }
     }
 
     /** 新用户首次启动时直接进入地图 1 战斗 */

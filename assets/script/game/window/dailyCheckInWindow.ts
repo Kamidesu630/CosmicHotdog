@@ -2,12 +2,15 @@
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
+// import type { EquipPopWindowData } from './equipPopWindow';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
 
 /** 每天签到展示使用的固定组件 */
 interface DailySignView {
+    // /** 是否为允许预览详情的装备奖励，详情入口暂不开放 */
+    // isEquipment: boolean;
     /** 签到按钮 */
     button: Button;
     /** 未开启背景 */
@@ -45,6 +48,7 @@ export class DailyCheckInWindow extends BaseWindow {
     constructor() {
         super();
         this.views['close'] = null;
+        this.views['touch'] = null;
         for (let day = 1; day <= 7; day++) {
             this.views[`content_${day}`] = null;
         }
@@ -58,6 +62,7 @@ export class DailyCheckInWindow extends BaseWindow {
     /** 从签到格子逐层获取原名子节点，初始化时缓存组件并绑定交互 */
     private addListener() {
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.closeSelf, true, 'close');
+        this.bindClickEvent(this.views['touch'], this.closeSelf, true, 'close');
         for (const reward of app.userModel.dailySign.rewards) {
             /** 当前累计签到天数 */
             const day = reward.day;
@@ -65,6 +70,7 @@ export class DailyCheckInWindow extends BaseWindow {
             const root = this.views[`content_${day}`].getChildByName('root');
             /** 当前签到格子的组件，仅初始化时查找 */
             const view: DailySignView = {
+                // isEquipment: app.dataConfig.getTable('equipmentData')[String(reward.rewardIds)] !== undefined,
                 button: this.views[`content_${day}`].getComponent(Button),
                 locked: root.getChildByName('locked'),
                 claimable: root.getChildByName('claimable'),
@@ -78,7 +84,7 @@ export class DailyCheckInWindow extends BaseWindow {
             this._days.push(view);
             view.day.string = `第${day}天`;
             view.num.string = `x${reward.rewardCounts}`;
-            this.bindClickEvent(view.button.node, () => this.claim(day), true);
+            this.bindClickEvent(view.button.node, () => this.onClickReward(day), true);
         }
         this.refreshStatus();
         app.timeMgr.registerSecondTick(this._secondTick);
@@ -121,6 +127,25 @@ export class DailyCheckInWindow extends BaseWindow {
             view.stats.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
             view.day.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
         }
+    }
+
+    /** 仅待领取时发奖，装备详情入口暂不开放 */
+    private onClickReward(day: number) {
+        if (app.userModel.dailySign.getStatus(day) === 'claimable') {
+            this.claim(day);
+        }
+        // 装备详情入口暂时关闭，后续需要时恢复此分支及装备按钮交互。
+        // else if (this._days[day - 1].isEquipment) {
+        //     /** 当前奖励对应的装备配置编号 */
+        //     const itemId = app.userModel.dailySign.rewards[day - 1].rewardIds;
+        //     /** 复用局内只读详情参数，使用奖励装备的初始强化等级 */
+        //     const data: EquipPopWindowData = {
+        //         item: { itemId, enhanceLevel: app.userModel.equipment.getRow(itemId).initEnhanceLevel },
+        //     };
+        //     app.uiMgr.showUniqueWindow(AppEventType.GAME_EQUIP_POP_WINDOW, data).catch(error => {
+        //         console.error('[DailyCheckInWindow] 签到装备详情打开失败', error);
+        //     });
+        // }
     }
 
     /** 发奖完成后刷新状态并显示通用获得物品弹窗 */
