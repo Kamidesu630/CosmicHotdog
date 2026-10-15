@@ -33,6 +33,14 @@ export class StartWindow extends BaseWindow {
 
     /**缓存金币文本组件*/
     private _goldText: Label = null;
+    /** 签到入口的红点节点，初始化时按层级缓存 */
+    private _dailySignRed: Node = null;
+    /** 签到红点最近刷新日期 */
+    private _dailySignDate = 0;
+    /** 共用秒级调度，仅跨日时更新签到红点 */
+    private readonly _dailySignTick = () => {
+        if (this._dailySignDate !== app.userModel.dailySign.today) this.refreshDailySignRedPoint();
+    };
 
     /** 按钮防重复点击时间戳 */
     private _buttonClickTimeMap: { [buttonKey: string]: number } = Object.create(null);
@@ -69,7 +77,6 @@ export class StartWindow extends BaseWindow {
         this.views['physical'] = null;
 
         this.views['task'] = null;
-        this.views['red'] = null;
         this.views['hero'] = null;
         this.views['stats'] = null;
         this.views['setting'] = null;
@@ -92,6 +99,7 @@ export class StartWindow extends BaseWindow {
     }
     
     private addListener(data?:any){
+        this._dailySignRed = this.views['dailyCheckIn'].getChildByName('btn').getChildByName('red');
         this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.onClickStart,true);
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
@@ -114,6 +122,8 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroHeadIcon, this);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshTaskRedPoint, this);
+        app.notification.on(AppEventType.UPDATE_DAILY_SIGN_EVENT, this.refreshDailySignRedPoint, this);
+        app.timeMgr.registerSecondTick(this._dailySignTick);
         this.updateGold();
         this.refreshTaskRedPoint();
         this.views['physical'].addComponent(PhyscialUpdate).initUI();
@@ -422,7 +432,14 @@ export class StartWindow extends BaseWindow {
 
     /** 刷新任务可领取奖励红点 */
     private refreshTaskRedPoint() {
-        this.views['red'].active = app.taskSystem.hasClaimableTaskReward();
+        this.views['task'].getChildByName('btn').getChildByName('red').active = app.taskSystem.hasClaimableTaskReward();
+    }
+
+    /** 有待领取奖励才显示，关闭签到弹窗不会清除红点 */
+    private refreshDailySignRedPoint() {
+        this._dailySignDate = app.userModel.dailySign.today;
+        this._dailySignRed.active = app.userModel.dailySign.rewards.some(reward =>
+            app.userModel.dailySign.getStatus(reward.day) === 'claimable');
     }
 
     /**开启商店属性窗口*/
@@ -449,6 +466,7 @@ export class StartWindow extends BaseWindow {
     }
 
     protected onDestroy() {
+        app.timeMgr.unregisterSecondTick(this._dailySignTick);
         app.uiMgr.unregisterStartMainNode(this.views['main']);
         super.onDestroy();
     }

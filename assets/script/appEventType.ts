@@ -135,6 +135,8 @@ export enum AppEventType {
     UPDATE_HERO_DISPLAY_EVENT = "UPDATE_HERO_DISPLAY_EVENT",
     /**更新任务进度显示*/
     UPDATE_TASK_PROGRESS_EVENT = "UPDATE_TASK_PROGRESS_EVENT",
+    /** 签到奖励领取完成，刷新启动页红点 */
+    UPDATE_DAILY_SIGN_EVENT = 'UPDATE_DAILY_SIGN_EVENT',
     /**显示占领进度条*/
     SHOW_CAPTURE_PROGRESS_EVENT = "SHOW_CAPTURE_PROGRESS_EVENT",
     /**更新占领进度条*/

@@ -154,6 +154,7 @@ export class DailyCheckInWindow extends BaseWindow {
         const reward = app.userModel.dailySign.claim(day);
         this.refreshStatus();
         if (reward !== null) {
+            app.notification.emit(AppEventType.UPDATE_DAILY_SIGN_EVENT);
             app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_ITEM_WINDOW, { itemId: reward.rewardIds, count: reward.rewardCounts });
         }
     }

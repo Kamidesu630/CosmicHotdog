@@ -13,3 +13,6 @@ equipWindow新增unequipAll按钮，点击后卸下当前选择角色所有已�
 gameRules配置表新增salvageMultiplier为百分比；帮我将装备详情页的decompose实装下，点击以后分解装备按装备物品价值的百分之salvageMultiplier进行回收；
 
 tipsPopUpWindow新增content_2节点，点击分解按钮后弹出tipsPopUpWindow提示弹窗，隐藏content节点显示content_2，标题为“确认分解”；content_2/txt_2为分解价格，格式为“x10000”；玩家点击确认后才完成分解；分解成功后物品删除
+
+优化v4：
+启动界面像topUi_2/dailyCheckIn等系列按钮，都有一个red红点

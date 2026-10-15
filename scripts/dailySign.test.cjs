@@ -150,6 +150,7 @@ test('装备详情暂不开放，只有待领取点击发奖，其他状态不�
             dailySign: new DailySignData(() => readConfig('dailySignData'), (...args) => grants.push(args)),
             equipment: { getRow: id => equipmentTable[id] },
         },
+        notification: { emit() {} },
         uiMgr: { showUniqueWindow: (event, data) => { opened.push({ event, data }); return Promise.resolve(); } },
     };
     /** 实际领取和详情分支 */
@@ -174,6 +175,50 @@ test('装备详情暂不开放，只有待领取点击发奖，其他状态不�
     assert.equal(grants.length, 1);
     window.onClickReward(1);
     assert.equal(opened.length, 1);
+});
+
+test('启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点', () => {
+    /** 使用真实签到模型的启动页依赖 */
+    const app = {
+        userModel: { dailySign: new DailySignData(() => readConfig('dailySignData'), () => {}) },
+        taskSystem: { hasClaimableTaskReward: () => true },
+    };
+    /** 正式红点刷新方法 */
+    const Home = extractClass('assets/script/game/window/startWindow.ts', ['refreshDailySignRedPoint', 'refreshTaskRedPoint'], { app });
+    /** 启动页实例 */
+    const home = new Home();
+    /** 独立的任务红点 */
+    const taskRed = { active: false };
+    home._dailySignRed = { active: false };
+    home.views = { task: { getChildByName: name => {
+        assert.equal(name, 'btn');
+        return { getChildByName: childName => { assert.equal(childName, 'red'); return taskRed; } };
+    } } };
+    home.refreshDailySignRedPoint();
+    assert.equal(home._dailySignRed.active, true);
+    /** 正式领取方法触发启动页刷新事件 */
+    app.notification = { emit: event => { assert.equal(event, 'signChanged'); home.refreshDailySignRedPoint(); } };
+    app.uiMgr = { showUniqueWindow() {} };
+    /** 实际签到领取入口 */
+    const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['claim'], {
+        app, AppEventType: { UPDATE_DAILY_SIGN_EVENT: 'signChanged', GAME_GET_ITEM_WINDOW: 'reward' },
+    });
+    /** 待领取的签到窗口 */
+    const window = new Window();
+    window.refreshStatus = () => {};
+    window.claim(1);
+    assert.equal(home._dailySignRed.active, false);
+    home.refreshTaskRedPoint();
+    assert.equal(taskRed.active, true);
+    assert.equal(home._dailySignRed.active, false);
+    /** 下一个自然日 */
+    const tomorrow = app.userModel.dailySign.today + 86400000;
+    Object.defineProperty(app.userModel.dailySign, 'today', { get: () => tomorrow });
+    home.refreshDailySignRedPoint();
+    assert.equal(home._dailySignRed.active, true);
+    app.userModel.dailySign.restore({ claimedDays: 7, lastClaimDate: tomorrow - 86400000 });
+    home.refreshDailySignRedPoint();
+    assert.equal(home._dailySignRed.active, false);
 });
 
 test('每次启动首次进入主页有奖励才自动弹出，返回主页不重复弹出', async () => {
