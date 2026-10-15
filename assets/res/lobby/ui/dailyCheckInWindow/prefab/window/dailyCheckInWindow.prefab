@@ -629,6 +629,8 @@
       "__id__": 0
     },
     "fileId": "18jlgoQkJB56GmuAMz5uPc",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -1094,6 +1096,8 @@
       "__id__": 0
     },
     "fileId": "3eD0x2mr5N5JKHj4mfZbAm",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -12710,6 +12714,8 @@
       "__id__": 0
     },
     "fileId": "ac/4nLG9RBWpoh5nyqfPvQ",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
