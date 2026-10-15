@@ -16,6 +16,10 @@ export interface EquipmentRow {
     itemPath: string;
     /** 品质 */
     grade: number;
+    /** 物品定价货币 */
+    currencyType: string;
+    /** 装备基础物品价值 */
+    price: number;
     /** 初始装备等级，从一级开始 */
     initEnhanceLevel: number;
     /** 单个或多个属性键 */
@@ -262,6 +266,61 @@ export class EquipmentData {
         slots[index] = null;
         this._state.heroes[String(heroId)] = slots;
         this._onChanged();
+    }
+
+    /** 一键卸下当前角色全部装备，保留实例和强化等级并统一通知一次 */
+    public unequipAll(heroId: number) {
+        /** 当前角色实例槽位 */
+        const slots = this.getSlotInstances(heroId);
+        /** 本次是否卸下了装备 */
+        let changed = false;
+        for (let index = 0; index < slots.length; index++) {
+            if (slots[index] !== null) {
+                this._state.warehouse.push(slots[index]);
+                slots[index] = null;
+                changed = true;
+            }
+        }
+        if (changed) {
+            this._state.heroes[String(heroId)] = slots;
+            this._onChanged();
+        }
+        return changed;
+    }
+
+    /** 按基础物品价值和百分比计算回收金币，零碎金币向下取整 */
+    public getSalvageGold(uid: number, multiplier: number) {
+        /** 待回收装备的静态配置 */
+        const row = this.getRow(this.findInstance(uid).itemId);
+        if (row.currencyType !== 'gold' || !Number.isSafeInteger(row.price) || row.price < 0 ||
+            !Number.isFinite(multiplier) || multiplier < 0 || multiplier > 100) {
+            throw new Error(`[EquipmentData] 装备回收价格或比例非法: uid=${uid}, price=${row.price}, multiplier=${multiplier}`);
+        }
+        return Math.floor(row.price * multiplier / 100);
+    }
+
+    /** 删除指定独立实例，仓库和任意角色已穿戴装备均可定位 */
+    public remove(uid: number) {
+        /** 校验后定位的正式装备实例 */
+        const item = this.findInstance(uid);
+        /** 实例所在的仓库或角色槽位数组 */
+        let source: (EquipmentInstance | null)[] = this._state.warehouse;
+        /** 实例在所属数组中的位置 */
+        let index = source.indexOf(item);
+        if (index === -1) {
+            source = Object.values(this._state.heroes).find(slots => slots.includes(item));
+            index = source.indexOf(item);
+        }
+        if (source === this._state.warehouse) source.splice(index, 1);
+        else source[index] = null;
+        try {
+            this._onChanged();
+        } catch (error) {
+            // 保存失败时恢复原位置，由调用方同步恢复金币并暴露错误。
+            if (source === this._state.warehouse) source.splice(index, 0, item);
+            else source[index] = item;
+            throw error;
+        }
     }
 
     /** 一键装备依据最终战力比较，统一通知一次 */

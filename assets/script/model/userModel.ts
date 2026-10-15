@@ -245,6 +245,32 @@ export class UserModel{
         return result;
     }
 
+    /** 读取确认分解弹窗展示的回收金币 */
+    public getEquipmentSalvageGold(uid: number) {
+        return this.equipment.getSalvageGold(uid, app.gameRulesConfig.salvageMultiplier);
+    }
+
+    /** 装备删除与回收金币同步保存，再统一通知金币变化 */
+    public decomposeEquipment(uid: number) {
+        /** 本次装备回收金币 */
+        const gold = this.getEquipmentSalvageGold(uid);
+        if (!Number.isSafeInteger(this._gold + gold)) {
+            throw new Error(`[UserModel] 分解后金币数量非法: gold=${this._gold}, salvageGold=${gold}`);
+        }
+        this._gold += gold;
+        try {
+            this.equipment.remove(uid);
+        } catch (error) {
+            this._gold -= gold;
+            throw error;
+        }
+        if (gold > 0) {
+            app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
+            this.reportIaaItemChange(1, '金币', '装备分解', this._gold);
+        }
+        return gold;
+    }
+
     /**玩家体力*/
     private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 30, maxPhysical: 30,time:0};
     /**设置玩家体力*/

@@ -4,6 +4,7 @@ import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
 import { ItemIcon } from '../common/itemIcon';
 import type { EquipmentInstance } from '../../model/equipmentData';
+import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 
 const { ccclass } = _decorator;
 
@@ -47,6 +48,8 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _data: EquipPopWindowData;
     /** 是否完成资源加载 */
     private _ready = false;
+    /** 避免连续点击重复打开分解确认弹窗 */
+    private _openingDecompose = false;
     /** 可复用普通属性行 */
     private _attributeRows: Node[] = [];
     /** 属性容器及模板 */
@@ -71,6 +74,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['equipmentPowerPanel'] = null;
         this.views['equipmentPowerValue'] = null;
         this.views['equipmentPowerPreview'] = null;
+        this.views['decomposeButton'] = null;
     }
 
     public initUI(data: EquipPopWindowData) {
@@ -109,14 +113,15 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.refresh();
     }
 
-    /** 仅局外装备绑定穿戴、卸下和强化操作 */
+    /** 仅局外装备绑定穿戴、卸下、强化和分解操作 */
     private bindEquipmentActions(data: OwnedEquipPopWindowData) {
         /** 装备与卸下按钮容器 */
         const equip = this.views['equip'];
         equip.getChildByName('btn_1').getComponent(Button).interactable = false;
         equip.getChildByName('btn_2').getComponent(Button).interactable = false;
         this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1').getComponent(Button).interactable = false;
-        this.views['main_3'].getChildByName('btnRoot').getChildByName('decompose').getChildByName('btn_1').getComponent(Button).interactable = false;
+        this.views['decomposeButton'].getComponent(Button).interactable = false;
+        this.bindClickEvent(this.views['decomposeButton'], this.onDecompose);
         if (data.hideEquip !== true) {
             this.bindClickEvent(equip.getChildByName('btn_1'), () => {
                 if (this._ready) {
@@ -194,6 +199,7 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 仅刷新局外装备的操作按钮和费用 */
     private refreshEquipmentActions(data: OwnedEquipPopWindowData) {
+        this.views['decomposeButton'].getComponent(Button).interactable = true;
         if (data.hideEquip !== true) {
             /** 是否由当前角色穿戴此实例 */
             const equipped = app.userModel.equipment.getSlotInstances(data.heroId).some(value => value !== null && value.uid === data.uid);
@@ -211,6 +217,48 @@ export class EquipPopWindow extends CommonPopupWindow {
         const enhanceButton = this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1');
         enhanceButton.active = cost !== null;
         enhanceButton.getComponent(Button).interactable = cost !== null;
+    }
+
+    /** 分解前展示回收金币，确认前保留装备和金币 */
+    private async onDecompose() {
+        if (this._ready && 'uid' in this._data && !this._openingDecompose) {
+            this._openingDecompose = true;
+            try {
+                /** 本次确认所对应的独立装备实例 */
+                const uid = this._data.uid;
+                /** 分解确认弹窗参数 */
+                const confirmData: TipsPopUpWindowData = {
+                    title: '确认分解',
+                    content: '',
+                    salvageGold: app.userModel.getEquipmentSalvageGold(uid),
+                    confirmType: TipsPopUpConfirmType.NORMAL,
+                    onConfirm: () => this.confirmDecompose(uid),
+                    onCancel: () => {},
+                };
+                await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+            } catch (error) {
+                console.error('[EquipPopWindow] 分解确认弹窗打开失败', error);
+            } finally {
+                this._openingDecompose = false;
+            }
+        }
+    }
+
+    /** 确认回调可能晚于场景退出，存活时才执行分解并关闭详情 */
+    private confirmDecompose(uid: number) {
+        if (isValid(this.node, true)) {
+            // 删除装备前解除当前详情的刷新监听，避免删除事件再次读取旧实例。
+            app.notification.off(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+            try {
+                app.userModel.decomposeEquipment(uid);
+            } catch (error) {
+                app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+                console.error('[EquipPopWindow] 装备分解失败', error);
+                return;
+            }
+            this._ready = false;
+            this.closeWindow();
+        }
     }
 
     /** 强化成功由统一事件刷新，正常失败只提示 */

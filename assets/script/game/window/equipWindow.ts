@@ -50,6 +50,7 @@ export class EquipWindow extends BaseWindow {
         this.views['heroSpine'] = null;
         this.views['heroHead'] = null;
         this.views['equipAll'] = null;
+        this.views['unequipAllButton'] = null;
         this.views['combat'] = null;
         this.views['heal'] = null;
         this.views['attack'] = null;
@@ -98,6 +99,10 @@ export class EquipWindow extends BaseWindow {
         this.bindClickEvent(this.views['equipAll'].getChildByName('normal'), () => {
             this.selectView(null);
             app.userModel.equipment.equipAll(this._heroId);
+        });
+        this.bindClickEvent(this.views['unequipAllButton'], () => {
+            this.selectView(null);
+            app.userModel.equipment.unequipAll(this._heroId);
         });
         this.bindClickEvent(this.views['details'].getChildByName('btn'), () => {
             // 已从角色页进入时退回原层级，避免两页互跳累积返回记录。

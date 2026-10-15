@@ -6954,7 +6954,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "btn_1",
+    "_name": "decomposeButton",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

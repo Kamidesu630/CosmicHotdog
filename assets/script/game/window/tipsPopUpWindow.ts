@@ -16,6 +16,8 @@ export interface TipsPopUpWindowData {
     title: string;
     /** 内容文本 */
     content: string;
+    /** 装备分解回收金币，传入时使用第二内容区 */
+    salvageGold?: number;
     /** 确认按钮类型 */
     confirmType: TipsPopUpConfirmType;
     /** 确认后的业务回调 */
@@ -35,6 +37,8 @@ export class TipsPopUpWindow extends BaseWindow {
     constructor(){
         super();
         this.views['content'] = null;
+        this.views['content_2'] = null;
+        this.views['txt_2'] = null;
         this.views['close'] = null;
         this.views['touch'] = null;
         this.views['btn_1'] = null;
@@ -63,6 +67,11 @@ export class TipsPopUpWindow extends BaseWindow {
     private initWindow(data: TipsPopUpWindowData) {
         this.views['titleTxt'].getComponent(Label).string = data.title;
         this.views['content'].getComponent(Label).string = data.content;
+        this.views['content'].active = data.salvageGold === undefined;
+        this.views['content_2'].active = data.salvageGold !== undefined;
+        if (data.salvageGold !== undefined) {
+            this.views['txt_2'].getComponent(Label).string = `x${data.salvageGold}`;
+        }
         this.views['btn_2'].active = data.confirmType === TipsPopUpConfirmType.NORMAL;
         this.views['btn_3'].active = data.confirmType === TipsPopUpConfirmType.REWARDED_AD;
     }
@@ -89,6 +98,10 @@ export class TipsPopUpWindow extends BaseWindow {
 
     /** 点击关闭窗口，仅关闭提示并保留原业务状态 */
     private onClickClose() {
+        if (this._isActionProcessing) {
+            return;
+        }
+        this._isActionProcessing = true;
         this.closeSelf();
     }
 }

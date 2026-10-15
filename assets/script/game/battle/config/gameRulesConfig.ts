@@ -36,6 +36,8 @@ interface GameRulesRow {
     reviveInvincibility: number;
     /** 抖音分享素材模板编号 */
     templateId: string;
+    /** 装备分解回收基础价值的百分比 */
+    salvageMultiplier: number;
 }
 
 /** 游戏基础规则配置表 */
@@ -93,6 +95,8 @@ export class GameRulesConfig {
 
     /** 抖音分享素材模板编号 */
     private _templateId: string = '';
+    /** 装备分解回收基础价值的百分比 */
+    private _salvageMultiplier = 0;
 
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
@@ -124,7 +128,16 @@ export class GameRulesConfig {
         this._maxReviveCount = this.readIntegerRule(gameRules.maxReviveCount, 'maxReviveCount', 0);
         this._reviveInvincibility = this.readIntegerRule(gameRules.reviveInvincibility, 'reviveInvincibility', 1);
         this._templateId = gameRules.templateId;
+        if (!Number.isFinite(gameRules.salvageMultiplier) || gameRules.salvageMultiplier < 0 || gameRules.salvageMultiplier > 100) {
+            throw new Error(`[GameRulesConfig] 装备分解回收百分比非法: salvageMultiplier=${gameRules.salvageMultiplier}`);
+        }
+        this._salvageMultiplier = gameRules.salvageMultiplier;
         this._isReady = true;
+    }
+
+    /** 获取装备分解回收基础价值的百分比 */
+    public get salvageMultiplier() {
+        return this._salvageMultiplier;
     }
 
     /** 按当前配置表重新读取游戏规则 */
