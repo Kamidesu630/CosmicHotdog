@@ -12,6 +12,10 @@ interface TalentItem {
     node: Node;
     /** 图标和详情共同缩放的展示节点 */
     layout: Node;
+    /** 图标和详情的自动布局组件 */
+    layoutComponent: Layout;
+    /** 属性与确认区域的自动布局组件 */
+    descriptionLayout: Layout;
     /** 天赋图标节点 */
     mainIcon: Node;
     /** 天赋图标精灵 */
@@ -117,40 +121,26 @@ export class TalentWindow extends BaseWindow {
     private createItem(node: Node): TalentItem {
         /** 图标与详情共同父节点 */
         const layout = node.getChildByName('layout');
-        layout.getComponent(Layout).enabled = false;
-        layout.setPosition(-120, 0, 0);
         /** 天赋图标父节点 */
         const mainIcon = layout.getChildByName('mainIcon');
-        mainIcon.setPosition(0, 0, 0);
-        mainIcon.getComponent(UITransform).setContentSize(180, 170);
         /** 详情节点 */
         const description = layout.getChildByName('mainDesc');
-        description.setPosition(160, 0, 0);
         /** 详情字段布局 */
         const fields = description.getChildByName('layout');
-        fields.getComponent(Layout).enabled = false;
-        fields.setPosition(0, 0, 0);
         /** 进化按钮区域 */
         const confirm = fields.getChildByName('confirm');
-        confirm.setPosition(0, -30, 0);
-        confirm.getChildByName('btn_1').setPosition(75, 0, 0);
-        confirm.getChildByName('num').setPosition(-85, 0, 0);
-        confirm.getChildByName('num').getComponent(Label).fontSize = 18;
         /** 属性说明文本 */
         const text = fields.getChildByName('txt_1').getComponent(Label);
-        text.node.setPosition(-70, 28, 0);
-        text.fontSize = 23;
         /** 天赋详情背景 */
         const background = mainIcon.getChildByName('mainDescBg');
-        background.getComponent(UITransform).setContentSize(330, 100);
-        background.setScale(1, 1.4, 1);
         /** 连接线保持固定间距，不随展示节点缩放 */
         const line = node.getChildByName('line').getComponent(Sprite);
-        line.node.setPosition(-120, 0, 0);
         line.node.getComponent(UITransform).setContentSize(38, this._step);
         /** 完整缓存复用项 */
         const item: TalentItem = {
             node, layout, mainIcon, description, confirm, text, background, line,
+            layoutComponent: layout.getComponent(Layout),
+            descriptionLayout: fields.getComponent(Layout),
             icon: mainIcon.getChildByName('iconBig').getChildByName('icon').getComponent(Sprite),
             level: mainIcon.getChildByName('levelBg').getChildByName('txt').getComponent(Label),
             lock: mainIcon.getChildByName('lock'), check: mainIcon.getChildByName('check'),
@@ -176,12 +166,15 @@ export class TalentWindow extends BaseWindow {
         /** 可见底部对应的最低等级下标，额外保留一项 */
         const first = Math.max(0, Math.min(app.userModel.talent.rows.length - this._items.length,
             Math.floor((this._contentHeight - offset - this._viewHeight - this._padding) / this._step) - 1));
+        /** 仅在复用节点换绑后更新绘制顺序 */
+        let orderChanged = false;
         for (let index = 0; index < this._items.length; index++) {
             /** 环形复用项，跨过一格只换绑一个节点 */
             const item = this._items[(first + index) % this._items.length];
             /** 本项配置下标 */
             const dataIndex = first + index;
             if (item.index !== dataIndex) {
+                orderChanged = true;
                 item.index = dataIndex;
                 item.node.setPosition(0, -this._contentHeight + this._padding + dataIndex * this._step, 0);
                 this.renderItem(item);
@@ -191,6 +184,12 @@ export class TalentWindow extends BaseWindow {
             /** 在一个节点间距内平滑放大至一点二倍 */
             const scale = 1 + 0.2 * Math.max(0, 1 - distance / this._step);
             item.layout.setScale(scale, scale, 1);
+        }
+        if (orderChanged) {
+            // 低等级先绘制，让上方天赋图标遮住下方节点延伸出的连线。
+            for (let index = 0; index < this._items.length; index++) {
+                this._items[(first + index) % this._items.length].node.setSiblingIndex(index);
+            }
         }
     }
 
@@ -221,10 +220,12 @@ export class TalentWindow extends BaseWindow {
         item.background.active = selected;
         item.description.active = selected;
         item.confirm.active = !locked && !evolved;
-        item.text.node.setPosition(-70, !locked && !evolved ? 28 : 0, 0);
         item.text.string = getTalentDescription(row);
         item.text.color = locked ? this._lockedColor : this._unlockedColor;
         item.price.string = `x${row.price}`;
+        // 详情与确认区域显隐后，由预制体布局自动排列子节点。
+        item.descriptionLayout.updateLayout();
+        item.layoutComponent.updateLayout();
         this.refreshIcon(item, row).catch(error => console.error('[TalentWindow] 天赋图标加载失败', error));
     }
 
