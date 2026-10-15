@@ -64,11 +64,19 @@ export class EquipWindow extends BaseWindow {
 
     public initUI(data?: HeroEquipWindowData) {
         super.initUI(data);
-        this.addListener(data).catch((error) => console.error('[EquipWindow] 界面初始化失败', error));
+        this.addListener(data);
     }
 
     /** 缓存节点、加载资源并绑定界面交互 */
-    private async addListener(data?: HeroEquipWindowData) {
+    private addListener(data?: HeroEquipWindowData) {
+        this.uiReady = this.initializeEquipWindow(data).then(() => true).catch((error) => {
+            console.error('[EquipWindow] 界面初始化失败', error);
+            return false;
+        });
+    }
+
+    /** 初始化装备首屏，切页时等待角色预览与仓库准备完成 */
+    private async initializeEquipWindow(data?: HeroEquipWindowData) {
         this._previousWindowData = data !== undefined && data.previous !== undefined ? data.previous : null;
         this._heroId = data !== undefined && data.heroId !== undefined ? data.heroId : app.userModel.useHeroId;
         this._content = this.views['warehouseContent'];
@@ -101,7 +109,10 @@ export class EquipWindow extends BaseWindow {
             });
         });
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
-        this.selectHero(this._heroId);
+        await this.selectHero(this._heroId);
+        if (!isValid(this.node, true)) {
+            return;
+        }
         // 首次打开时列表已完成布局，立即定位顶部；后续装备刷新保留滚动位置。
         this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
     }
@@ -121,7 +132,9 @@ export class EquipWindow extends BaseWindow {
             const head = instantiate(prefab);
             this.views['heroHead'].addChild(head);
             this._heads.set(hero.heroId, head);
-            this.bindClickEvent(head, () => this.selectHero(hero.heroId));
+            this.bindClickEvent(head, () => {
+                this.selectHero(hero.heroId).catch((error) => console.error('[EquipWindow] 角色预览加载失败', error));
+            });
             /** 当前角色头像图片 */
             const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${hero.headPath}/spriteFrame`, SpriteFrame, hero.bundle);
             if (isValid(head, true)) {
@@ -138,7 +151,7 @@ export class EquipWindow extends BaseWindow {
             head.getChildByName('scele').active = id === heroId;
         }
         this.refresh();
-        this.refreshPreview().catch((error) => console.error('[EquipWindow] 角色预览加载失败', error));
+        return this.refreshPreview();
     }
 
     /** 刷新角色预览，过期异步请求不得覆盖新选择 */
@@ -249,14 +262,8 @@ export class EquipWindow extends BaseWindow {
         this._isSwitchingWindow = true;
         try {
             /** 本次打开的角色界面，空值表示打开请求已取消 */
-            const window = await app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW, data);
-            if (window !== null) {
-                if (isValid(this.node, true)) {
-                    this.closeSelf();
-                } else {
-                    window.closeSelf();
-                }
-            } else {
+            const window = await app.uiMgr.slideWindow(this, AppEventType.GAME_HERO_WINDOW, -1, data);
+            if (window === null) {
                 this._isSwitchingWindow = false;
             }
         } catch (error) {

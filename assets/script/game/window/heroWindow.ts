@@ -260,7 +260,10 @@ export class HeroWindow extends BaseWindow {
         this.bindClickEvent(this._descTouchNode, this.onClickDescTouch);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshHeroProfileState, this);
-        this.initializeHeroWindow(data).catch((error) => console.error('[HeroWindow] 界面初始化失败', error));
+        this.uiReady = this.initializeHeroWindow(data).then(() => true).catch((error) => {
+            console.error('[HeroWindow] 界面初始化失败', error);
+            return false;
+        });
     }
 
     /** 初始化头像列表与当前英雄详情 */
@@ -706,14 +709,8 @@ export class HeroWindow extends BaseWindow {
         this._isSwitchingWindow = true;
         try {
             /** 本次打开的装备界面，空值表示打开请求已取消 */
-            const window = await app.uiMgr.showWindow(AppEventType.GAME_EQUIP_WINDOW, data);
-            if (window !== null) {
-                if (isValid(this.node, true)) {
-                    this.closeSelf();
-                } else {
-                    window.closeSelf();
-                }
-            } else {
+            const window = await app.uiMgr.slideWindow(this, AppEventType.GAME_EQUIP_WINDOW, 1, data);
+            if (window === null) {
                 this._isSwitchingWindow = false;
             }
         } catch (error) {

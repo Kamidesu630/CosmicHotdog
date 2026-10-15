@@ -1,4 +1,4 @@
-import { _decorator, Component, Node, tween, Vec3, UIOpacity, view } from 'cc';
+import { _decorator, Component, Node, tween, Vec3, UIOpacity, view, BlockInputEvents, UITransform, Widget, Tween, isValid } from 'cc';
 import { BaseView } from './baseView';
 
 const { ccclass, property } = _decorator;
@@ -8,6 +8,9 @@ export const BOTTOM_WINDOW_SHOW_DURATION: number = 0.5;
 
 @ccclass('BaseWindow')
 export class BaseWindow extends BaseView {
+
+    /** 首屏内容是否初始化成功，横向切页前等待此任务 */
+    public uiReady: Promise<boolean> = Promise.resolve(true);
 
     /**是否为弹窗 */
     public isPopUpWindow: boolean = false;
@@ -63,6 +66,56 @@ export class BaseWindow extends BaseView {
 
         tween(opacity)
             .to(0.2, { opacity: 255 })
+            .start();
+    }
+
+    /** 同步横向切换到目标窗口，正方向向右，负方向向左 */
+    public slideToWindow(target: BaseWindow, direction: 1 | -1) {
+        /** 两个窗口共用的界面容器 */
+        const windowNode = this.node.parent.parent;
+        /** 当前可见区域的横向位移 */
+        const distance = windowNode.getComponent(UITransform).width * direction;
+        /** 目标界面的固定遮罩 */
+        const targetBlack = target.node.parent.getChildByName('black');
+        /** 原界面的根节点对齐组件 */
+        const sourceWidget = this.node.getComponent(Widget);
+        /** 目标界面的根节点对齐组件 */
+        const targetWidget = target.node.getComponent(Widget);
+        targetBlack.active = false;
+        target.node.parent.active = true;
+        sourceWidget.updateAlignment();
+        targetWidget.updateAlignment();
+        sourceWidget.enabled = false;
+        targetWidget.enabled = false;
+        Tween.stopAllByTarget(this.node);
+        this.node.setPosition(0, 0, 0);
+        this.node.setScale(1, 1, 1);
+        if (this.isBottomAnimation) {
+            /** 原界面入场期间可能仍在变化的透明度 */
+            const opacity = this.node.getComponent(UIOpacity);
+            Tween.stopAllByTarget(opacity);
+            opacity.opacity = 255;
+        }
+        this.notifyWindowShowFinished();
+        target.node.setPosition(-distance, 0, 0);
+        /** 切页期间阻止点击穿透到两侧按钮的透明节点 */
+        const inputBlocker = new Node('windowSlideInput');
+        inputBlocker.layer = target.node.layer;
+        inputBlocker.addComponent(UITransform).setContentSize(windowNode.getComponent(UITransform).contentSize);
+        inputBlocker.addComponent(BlockInputEvents);
+        windowNode.addChild(inputBlocker);
+        tween(this.node)
+            .to(BOTTOM_WINDOW_SHOW_DURATION, { position: new Vec3(distance, 0, 0) }, { easing: 'quartOut' })
+            .start();
+        tween(target.node)
+            .to(BOTTOM_WINDOW_SHOW_DURATION, { position: new Vec3(0, 0, 0) }, { easing: 'quartOut' })
+            .call(() => {
+                targetWidget.enabled = true;
+                targetBlack.active = true;
+                target.notifyWindowShowFinished();
+                if (isValid(this.node, true)) this.closeImmediately();
+                inputBlocker.destroy();
+            })
             .start();
     }
 
@@ -144,6 +197,12 @@ export class BaseWindow extends BaseView {
         else{
             this.node.parent.destroy();
         }
+    }
+
+    /** 切页完成后直接释放窗口，正常触发关闭生命周期 */
+    public closeImmediately() {
+        this.notifyWindowCloseStarted();
+        this.node.parent.destroy();
     }
 
     /** 设置窗口生命周期回调 */

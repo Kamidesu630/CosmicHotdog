@@ -1,4 +1,4 @@
-﻿import { Node, Label, director, instantiate, Prefab, Vec3, assetManager, UIOpacity } from 'cc';
+﻿import { Node, Label, director, instantiate, Prefab, Vec3, assetManager, UIOpacity, isValid } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseMgr } from '../base/baseMgr';
@@ -90,7 +90,7 @@ export class UIMgr extends BaseMgr {
     }
 
     /** 显示窗口 */
-    public async showWindow(eventName: AppEventType, data?: any) {
+    public async showWindow(eventName: AppEventType, data?: any, playShowAnimation = true) {
         /** 本次打开请求对应的版本 */
         const requestVersion = this.getWindowRequestVersion(eventName);
         /** 当前窗口配置 */
@@ -104,7 +104,7 @@ export class UIMgr extends BaseMgr {
 
         const node = instantiate(prefab);
         const windowbg = instantiate(this.windowNode.getChildByName('windowClickMask'));
-        windowbg.active = true;
+        windowbg.active = playShowAnimation;
         this.windowNode.addChild(windowbg);
         windowbg.addChild(node);
         node.setPosition(new Vec3(0, 0, 0));
@@ -112,23 +112,49 @@ export class UIMgr extends BaseMgr {
         this.bindStartMainCoverWindow(script, config);
         script.initUI(data);
         this.reportPageShow(eventName);
+        script.isPopUpWindow = config.isPopUpAnim === true;
+        script.isBottomAnimation = config.isBottomAnimation === true;
+        script.isTipsAnimation = config.isTipsAnimation === true;
+        if (script.isBottomAnimation) {
+            node.addComponent(UIOpacity);
+        }
+        if (!playShowAnimation) {
+            return script;
+        }
         if (config.isPopUpAnim) {
-            script.isPopUpWindow = config.isPopUpAnim;
             script.showPopUpAnimation();
         }
         if (config.isBottomAnimation) {
-            node.addComponent(UIOpacity);
-            script.isBottomAnimation = config.isBottomAnimation;
             script.showBottomAnimation();
         }
         if (config.isTipsAnimation) {
-            script.isTipsAnimation = config.isTipsAnimation;
             script.showBTipsAnimation();
         }
         if (!config.isPopUpAnim && !config.isBottomAnimation && !config.isTipsAnimation) {
             script.notifyWindowShowFinished();
         }
         return script;
+    }
+
+    /** 角色与装备同步横向切页，正方向向右，负方向向左 */
+    public async slideWindow(source: BaseWindow, eventName: AppEventType, direction: 1 | -1, data?: unknown) {
+        /** 在隐藏状态下创建的目标界面 */
+        const target = await this.showWindow(eventName, data, false);
+        if (target === null) return null;
+        try {
+            /** 目标首屏内容是否加载成功 */
+            const ready = await target.uiReady;
+            // 等待资源期间可能切换场景或销毁界面，只清理仍存活的目标页。
+            if (!ready || !isValid(source.node, true) || !isValid(target.node, true)) {
+                if (isValid(target.node, true)) target.closeImmediately();
+                return null;
+            }
+            source.slideToWindow(target, direction);
+            return target;
+        } catch (error) {
+            if (isValid(target.node, true)) target.closeImmediately();
+            throw error;
+        }
     }
 
     /** 注册启动页角色大立绘节点 */
