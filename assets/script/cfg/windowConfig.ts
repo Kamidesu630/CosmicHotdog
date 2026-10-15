@@ -28,6 +28,7 @@ import { EquipPopWindow } from "../game/window/equipPopWindow";
 import { BackpackPopWindow } from "../game/window/backpackPopWindow";
 import { HeroAdvancePopWindow } from "../game/window/heroAdvancePopWindow";
 import { ShopWindow } from "../game/window/shopWindow";
+import { DailyCheckInWindow } from "../game/window/dailyCheckInWindow";
 
 
 /**窗口配置表类型 */
@@ -344,6 +345,15 @@ export class WindowConfig {
             script:ShopWindow,
             isBottomAnimation:true,
             hideStartMain: true,
+        })
+
+        // 每日签到
+        this.addConfig({
+            eventName:AppEventType.GAME_DAILY_CHECK_IN_WINDOW,
+            prefabPath:"prefab/window/dailyCheckInWindow",
+            bundleName:"dailyCheckInWindow",
+            script:DailyCheckInWindow,
+            isPopUpAnim:true,
         })
     }
 }
