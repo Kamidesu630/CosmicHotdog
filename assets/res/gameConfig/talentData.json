@@ -1,0 +1,602 @@
+{
+  "1": {
+    "level": 1,
+    "talentType": "attack",
+    "value": 3,
+    "price": 334
+  },
+  "2": {
+    "level": 2,
+    "talentType": "maxHp",
+    "value": 20,
+    "price": 340
+  },
+  "3": {
+    "level": 3,
+    "talentType": "armor",
+    "value": 2,
+    "price": 364
+  },
+  "4": {
+    "level": 4,
+    "talentType": "attack",
+    "value": 3,
+    "price": 417
+  },
+  "5": {
+    "level": 5,
+    "talentType": "maxHp",
+    "value": 20,
+    "price": 516
+  },
+  "6": {
+    "level": 6,
+    "talentType": "armor",
+    "value": 2,
+    "price": 678
+  },
+  "7": {
+    "level": 7,
+    "talentType": "monsterDamageReduction",
+    "value": 15,
+    "price": 924
+  },
+  "8": {
+    "level": 8,
+    "talentType": "attack",
+    "value": 3,
+    "price": 1274
+  },
+  "9": {
+    "level": 9,
+    "talentType": "maxHp",
+    "value": 20,
+    "price": 1753
+  },
+  "10": {
+    "level": 10,
+    "talentType": "armor",
+    "value": 4,
+    "price": 2384
+  },
+  "11": {
+    "level": 11,
+    "talentType": "attack",
+    "value": 3,
+    "price": 3192
+  },
+  "12": {
+    "level": 12,
+    "talentType": "maxHp",
+    "value": 20,
+    "price": 4206
+  },
+  "13": {
+    "level": 13,
+    "talentType": "armor",
+    "value": 4,
+    "price": 5454
+  },
+  "14": {
+    "level": 14,
+    "talentType": "bossDamageReduction",
+    "value": 30,
+    "price": 6964
+  },
+  "15": {
+    "level": 15,
+    "talentType": "healthRegen",
+    "value": 20,
+    "price": 8768
+  },
+  "16": {
+    "level": 16,
+    "talentType": "attack",
+    "value": 6,
+    "price": 10898
+  },
+  "17": {
+    "level": 17,
+    "talentType": "maxHp",
+    "value": 24,
+    "price": 13386
+  },
+  "18": {
+    "level": 18,
+    "talentType": "armor",
+    "value": 6,
+    "price": 16266
+  },
+  "19": {
+    "level": 19,
+    "talentType": "attack",
+    "value": 6,
+    "price": 19573
+  },
+  "20": {
+    "level": 20,
+    "talentType": "maxHp",
+    "value": 24,
+    "price": 23342
+  },
+  "21": {
+    "level": 21,
+    "talentType": "armor",
+    "value": 6,
+    "price": 27611
+  },
+  "22": {
+    "level": 22,
+    "talentType": "monsterDamageBonus",
+    "value": 18,
+    "price": 32416
+  },
+  "23": {
+    "level": 23,
+    "talentType": "attack",
+    "value": 6,
+    "price": 37797
+  },
+  "24": {
+    "level": 24,
+    "talentType": "maxHp",
+    "value": 24,
+    "price": 43792
+  },
+  "25": {
+    "level": 25,
+    "talentType": "armor",
+    "value": 8,
+    "price": 50443
+  },
+  "26": {
+    "level": 26,
+    "talentType": "attack",
+    "value": 6,
+    "price": 57789
+  },
+  "27": {
+    "level": 27,
+    "talentType": "maxHp",
+    "value": 24,
+    "price": 65873
+  },
+  "28": {
+    "level": 28,
+    "talentType": "armor",
+    "value": 8,
+    "price": 74737
+  },
+  "29": {
+    "level": 29,
+    "talentType": "bossDamageBonus",
+    "value": 36,
+    "price": 84424
+  },
+  "30": {
+    "level": 30,
+    "talentType": "healthRegen",
+    "value": 20,
+    "price": 94980
+  },
+  "31": {
+    "level": 31,
+    "talentType": "critRate",
+    "value": 0.005,
+    "price": 106448
+  },
+  "32": {
+    "level": 32,
+    "talentType": "critDamage",
+    "value": 0.1,
+    "price": 118875
+  },
+  "33": {
+    "level": 33,
+    "talentType": "moveSpeed",
+    "value": 15,
+    "price": 132306
+  },
+  "34": {
+    "level": 34,
+    "talentType": "attack",
+    "value": 9,
+    "price": 146789
+  },
+  "35": {
+    "level": 35,
+    "talentType": "maxHp",
+    "value": 28,
+    "price": 162371
+  },
+  "36": {
+    "level": 36,
+    "talentType": "armor",
+    "value": 10,
+    "price": 179102
+  },
+  "37": {
+    "level": 37,
+    "talentType": "attack",
+    "value": 9,
+    "price": 197029
+  },
+  "38": {
+    "level": 38,
+    "talentType": "maxHp",
+    "value": 28,
+    "price": 216204
+  },
+  "39": {
+    "level": 39,
+    "talentType": "armor",
+    "value": 10,
+    "price": 236675
+  },
+  "40": {
+    "level": 40,
+    "talentType": "monsterDamageReduction",
+    "value": 39,
+    "price": 258496
+  },
+  "41": {
+    "level": 41,
+    "talentType": "attack",
+    "value": 9,
+    "price": 281716
+  },
+  "42": {
+    "level": 42,
+    "talentType": "maxHp",
+    "value": 32,
+    "price": 306390
+  },
+  "43": {
+    "level": 43,
+    "talentType": "armor",
+    "value": 12,
+    "price": 332569
+  },
+  "44": {
+    "level": 44,
+    "talentType": "attack",
+    "value": 12,
+    "price": 360307
+  },
+  "45": {
+    "level": 45,
+    "talentType": "maxHp",
+    "value": 32,
+    "price": 389659
+  },
+  "46": {
+    "level": 46,
+    "talentType": "armor",
+    "value": 12,
+    "price": 420680
+  },
+  "47": {
+    "level": 47,
+    "talentType": "bossDamageReduction",
+    "value": 78,
+    "price": 453424
+  },
+  "48": {
+    "level": 48,
+    "talentType": "healthRegen",
+    "value": 20,
+    "price": 487949
+  },
+  "49": {
+    "level": 49,
+    "talentType": "attack",
+    "value": 12,
+    "price": 524310
+  },
+  "50": {
+    "level": 50,
+    "talentType": "maxHp",
+    "value": 36,
+    "price": 562566
+  },
+  "51": {
+    "level": 51,
+    "talentType": "armor",
+    "value": 14,
+    "price": 602772
+  },
+  "52": {
+    "level": 52,
+    "talentType": "attack",
+    "value": 15,
+    "price": 644989
+  },
+  "53": {
+    "level": 53,
+    "talentType": "maxHp",
+    "value": 48,
+    "price": 689275
+  },
+  "54": {
+    "level": 54,
+    "talentType": "armor",
+    "value": 14,
+    "price": 735690
+  },
+  "55": {
+    "level": 55,
+    "talentType": "monsterDamageBonus",
+    "value": 63,
+    "price": 784293
+  },
+  "56": {
+    "level": 56,
+    "talentType": "attack",
+    "value": 18,
+    "price": 835145
+  },
+  "57": {
+    "level": 57,
+    "talentType": "maxHp",
+    "value": 56,
+    "price": 888307
+  },
+  "58": {
+    "level": 58,
+    "talentType": "armor",
+    "value": 16,
+    "price": 943841
+  },
+  "59": {
+    "level": 59,
+    "talentType": "attack",
+    "value": 21,
+    "price": 1001809
+  },
+  "60": {
+    "level": 60,
+    "talentType": "maxHp",
+    "value": 88,
+    "price": 1062274
+  },
+  "61": {
+    "level": 61,
+    "talentType": "armor",
+    "value": 16,
+    "price": 1125298
+  },
+  "62": {
+    "level": 62,
+    "talentType": "bossDamageBonus",
+    "value": 126,
+    "price": 1190947
+  },
+  "63": {
+    "level": 63,
+    "talentType": "healthRegen",
+    "value": 20,
+    "price": 1259283
+  },
+  "64": {
+    "level": 64,
+    "talentType": "critRate",
+    "value": 0.015,
+    "price": 1330372
+  },
+  "65": {
+    "level": 65,
+    "talentType": "critDamage",
+    "value": 0.1,
+    "price": 1404279
+  },
+  "66": {
+    "level": 66,
+    "talentType": "moveSpeed",
+    "value": 15,
+    "price": 1481070
+  },
+  "67": {
+    "level": 67,
+    "talentType": "attack",
+    "value": 27,
+    "price": 1560811
+  },
+  "68": {
+    "level": 68,
+    "talentType": "maxHp",
+    "value": 120,
+    "price": 1643568
+  },
+  "69": {
+    "level": 69,
+    "talentType": "armor",
+    "value": 16,
+    "price": 1729410
+  },
+  "70": {
+    "level": 70,
+    "talentType": "attack",
+    "value": 33,
+    "price": 1818403
+  },
+  "71": {
+    "level": 71,
+    "talentType": "maxHp",
+    "value": 164,
+    "price": 1910616
+  },
+  "72": {
+    "level": 72,
+    "talentType": "armor",
+    "value": 16,
+    "price": 2006118
+  },
+  "73": {
+    "level": 73,
+    "talentType": "monsterDamageReduction",
+    "value": 90,
+    "price": 2104978
+  },
+  "74": {
+    "level": 74,
+    "talentType": "attack",
+    "value": 39,
+    "price": 2207265
+  },
+  "75": {
+    "level": 75,
+    "talentType": "maxHp",
+    "value": 220,
+    "price": 2313049
+  },
+  "76": {
+    "level": 76,
+    "talentType": "armor",
+    "value": 24,
+    "price": 2422402
+  },
+  "77": {
+    "level": 77,
+    "talentType": "attack",
+    "value": 48,
+    "price": 2535394
+  },
+  "78": {
+    "level": 78,
+    "talentType": "maxHp",
+    "value": 296,
+    "price": 2652096
+  },
+  "79": {
+    "level": 79,
+    "talentType": "armor",
+    "value": 24,
+    "price": 2772581
+  },
+  "80": {
+    "level": 80,
+    "talentType": "bossDamageReduction",
+    "value": 180,
+    "price": 2896920
+  },
+  "81": {
+    "level": 81,
+    "talentType": "healthRegen",
+    "value": 24,
+    "price": 3025187
+  },
+  "82": {
+    "level": 82,
+    "talentType": "attack",
+    "value": 57,
+    "price": 3157456
+  },
+  "83": {
+    "level": 83,
+    "talentType": "maxHp",
+    "value": 396,
+    "price": 3293798
+  },
+  "84": {
+    "level": 84,
+    "talentType": "armor",
+    "value": 32,
+    "price": 3434290
+  },
+  "85": {
+    "level": 85,
+    "talentType": "attack",
+    "value": 69,
+    "price": 3579005
+  },
+  "86": {
+    "level": 86,
+    "talentType": "maxHp",
+    "value": 528,
+    "price": 3728019
+  },
+  "87": {
+    "level": 87,
+    "talentType": "armor",
+    "value": 32,
+    "price": 3881407
+  },
+  "88": {
+    "level": 88,
+    "talentType": "monsterDamageBonus",
+    "value": 123,
+    "price": 4039244
+  },
+  "89": {
+    "level": 89,
+    "talentType": "attack",
+    "value": 84,
+    "price": 4201608
+  },
+  "90": {
+    "level": 90,
+    "talentType": "maxHp",
+    "value": 704,
+    "price": 4368574
+  },
+  "91": {
+    "level": 91,
+    "talentType": "armor",
+    "value": 40,
+    "price": 4540221
+  },
+  "92": {
+    "level": 92,
+    "talentType": "attack",
+    "value": 102,
+    "price": 4716625
+  },
+  "93": {
+    "level": 93,
+    "talentType": "maxHp",
+    "value": 1048,
+    "price": 4897865
+  },
+  "94": {
+    "level": 94,
+    "talentType": "armor",
+    "value": 72,
+    "price": 5084019
+  },
+  "95": {
+    "level": 95,
+    "talentType": "bossDamageBonus",
+    "value": 246,
+    "price": 5275165
+  },
+  "96": {
+    "level": 96,
+    "talentType": "healthRegen",
+    "value": 28,
+    "price": 5471384
+  },
+  "97": {
+    "level": 97,
+    "talentType": "critRate",
+    "value": 0.02,
+    "price": 5672755
+  },
+  "98": {
+    "level": 98,
+    "talentType": "critDamage",
+    "value": 0.1,
+    "price": 5879358
+  },
+  "99": {
+    "level": 99,
+    "talentType": "moveSpeed",
+    "value": 15,
+    "price": 6091273
+  },
+  "100": {
+    "level": 100,
+    "talentType": "healthRegen",
+    "value": 28,
+    "price": 6308581
+  }
+}
