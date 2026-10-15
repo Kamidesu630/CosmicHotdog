@@ -1,19 +1,28 @@
-import { _decorator, Camera, Color, Component, instantiate, Label, Node, Prefab, ProgressBar, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+import { _decorator } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
-const { ccclass, property } = _decorator;
+import { ItemIcon, ItemIconData } from '../common/itemIcon';
 
+/** 组件注册装饰器 */
+const { ccclass } = _decorator;
+
+/** 获得物品展示弹窗，复用通用物品图标数据 */
 @ccclass('getItemWindow')
 export class GetItemWindow extends BaseWindow {
-    constructor(){
+    constructor() {
         super();
+        this.views['item'] = null;
+        this.views['touch'] = null;
     }
 
-    public initUI(data?: any) {
-        super.initUI();
-        this.addListener();
-    }
-    
-    public addListener(){
+    public initUI(data: ItemIconData) {
+        super.initUI(data);
+        this.addListener(data);
     }
 
+    /** 显示实际获得物品和数量，点击触摸层关闭弹窗 */
+    private addListener(data: ItemIconData) {
+        this.views['item'].getComponent(ItemIcon).initUI(data);
+        this.bindClickEvent(this.views['touch'], this.closeSelf, true, 'close');
+    }
 }
+

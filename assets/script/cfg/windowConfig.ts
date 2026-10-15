@@ -240,7 +240,7 @@ export class WindowConfig {
         this.addConfig({
             eventName:AppEventType.GAME_GET_ITEM_WINDOW,
             prefabPath:"prefab/window/getItemWindow",
-            bundleName:"getItemWindow",
+            bundleName:"shopWindow",
             script:GetItemWindow,
             isPopUpAnim:true,
         })
@@ -347,4 +347,5 @@ export class WindowConfig {
         })
     }
 }
+
 

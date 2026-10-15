@@ -11,6 +11,123 @@ const { EquipmentData } = loadSource('assets/script/model/equipmentData.ts');
 /** 使用正式用户模型方法核验整份快照 */
 const { extractClass } = require('./phase0TestHelpers.cjs');
 
+/** 构造同物品跨池、不同数量的去重测试配置 */
+function createRepeatTables(isRepeat) {
+    return {
+        equipmentData: readConfig('equipmentData'),
+        consumableData: readConfig('consumableData'),
+        dailyShopSlotData: {
+            1: { poolId: 101, buyLimit: 1, enabled: 1 },
+            2: { poolId: 102, buyLimit: 1, enabled: 1 },
+            3: { poolId: 102, buyLimit: 1, enabled: 1 },
+        },
+        shopGoodsPoolData: {
+            1: { poolId: 101, itemId: 601, quantity: 1, weight: 100, enabled: 1, isRepeat },
+            2: { poolId: 102, itemId: 601, quantity: 5, weight: 999, enabled: 1, isRepeat },
+            3: { poolId: 102, itemId: 602, quantity: 1, weight: 1, enabled: 1, isRepeat },
+            4: { poolId: 102, itemId: 603, quantity: 1, weight: 3, enabled: 1, isRepeat },
+        },
+    };
+}
+
+test('禁止重复按物品编号跨池剔除，数量不同也不能重复，刷新后恢复候选', () => {
+    /** 本轮跨池去重配置 */
+    const tables = createRepeatTables(false);
+    /** 固定抽取首个可选商品，便于核对刷新前后结果 */
+    const originalRandom = Math.random;
+    try {
+        Math.random = () => 0;
+        /** 使用真实抽取方法的商城 */
+        const shop = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
+        shop.ensureToday();
+        assert.deepEqual(shop.getOffers().map(offer => offer.itemId), [601, 602, 603]);
+        assert.equal(shop.refreshGoods(), true);
+        assert.deepEqual(shop.getOffers().map(offer => offer.itemId), [601, 602, 603]);
+    } finally {
+        Math.random = originalRandom;
+    }
+});
+
+test('允许重复的物品保留候选，同物品可跨池以不同数量出现', () => {
+    /** 所有物品均允许重复的配置 */
+    const tables = createRepeatTables(true);
+    /** 固定抽取首个候选 */
+    const originalRandom = Math.random;
+    try {
+        Math.random = () => 0;
+        /** 使用真实抽取方法的商城 */
+        const shop = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
+        shop.ensureToday();
+        assert.deepEqual(shop.getOffers().map(offer => [offer.itemId, offer.quantity]), [[601, 1], [601, 5], [601, 5]]);
+    } finally {
+        Math.random = originalRandom;
+    }
+});
+
+test('剔除后按剩余权重重新抽取，正确处理累计权重边界', () => {
+    /** 待验证的边界随机值与预期第二槽商品 */
+    const cases = [[0.249999, 602], [0.25, 603]];
+    /** 保留随机数原方法 */
+    const originalRandom = Math.random;
+    try {
+        /** 第二槽剩余权重为1与3，分界点为四分之一 */
+        for (const [boundary, expectedItemId] of cases) {
+            /** 本轮配置，首槽抽走权重较大的同物品候选 */
+            const tables = createRepeatTables(false);
+            /** 当前随机数调用次数 */
+            let calls = 0;
+            Math.random = () => calls++ === 1 ? boundary : 0;
+            /** 使用真实抽取方法的商城 */
+            const shop = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
+            shop.ensureToday();
+            assert.equal(shop.getOffers()[1].itemId, expectedItemId);
+        }
+    } finally {
+        Math.random = originalRandom;
+    }
+});
+
+test('去重耗尽显式报错且不保存半轮商品，重复规则缺失或冲突直接报错', () => {
+    /** 后续槽位只有已抽中物品的配置 */
+    const tables = createRepeatTables(false);
+    delete tables.shopGoodsPoolData[3];
+    delete tables.shopGoodsPoolData[4];
+    /** 存档写入次数 */
+    let writes = 0;
+    /** 将在第二槽耗尽候选的商城 */
+    const shop = new DailyShopData(name => tables[name], () => { writes++; }, () => 0, () => {});
+    assert.throws(() => shop.ensureToday(), /去重后商品池为空.*slotId=2, poolId=102/);
+    assert.equal(shop.snapshot(), null);
+    assert.equal(writes, 0);
+    /** 缺少布尔字段的配置不使用默认兜底 */
+    const missing = createRepeatTables(false);
+    delete missing.shopGoodsPoolData[1].isRepeat;
+    assert.throws(() => new DailyShopData(name => missing[name], () => {}, () => 0, () => {}).ensureToday(), /商品池配置非法/);
+    /** 同物品在两个池的规则冲突 */
+    const conflicting = createRepeatTables(false);
+    conflicting.shopGoodsPoolData[2].isRepeat = true;
+    assert.throws(() => new DailyShopData(name => conflicting[name], () => {}, () => 0, () => {}).ensureToday(), /重复规则不一致/);
+});
+
+test('正式配置的装备本轮不重复，允许重复的碎片仍可多次抽中', () => {
+    /** 固定抽取候选末端，使碎片重复出现 */
+    const originalRandom = Math.random;
+    try {
+        Math.random = () => 0.999999;
+        /** 使用正式配置的商城 */
+        const state = createShop();
+        state.shop.ensureToday();
+        /** 本轮实际商品编号 */
+        const itemIds = state.shop.getOffers().map(offer => offer.itemId);
+        /** 本轮装备编号列表 */
+        const equipmentIds = itemIds.filter(id => readConfig('equipmentData')[id] !== undefined);
+        assert.equal(new Set(equipmentIds).size, equipmentIds.length);
+        assert.ok(itemIds.filter(id => id === 20002).length > 1);
+    } finally {
+        Math.random = originalRandom;
+    }
+});
+
 /** 创建使用正式配置的商城与发奖入口 */
 function createShop() {
     /** 本轮金币余额 */
@@ -287,14 +404,17 @@ function createPurchaseWindow(state) {
     const popups = [];
     /** 用户可见的业务提示 */
     const tips = [];
+    /** 购买成功后显示的物品及数量 */
+    const receivedItems = [];
     /** 本次确认流程的应用入口 */
     const app = { userModel: { dailyShop: state.shop }, uiMgr: {
         showTopWindow(event, message) { tips.push(message); },
         showUniqueWindow(event, data) { popups.push(data); return Promise.resolve({}); },
+        showWindow(event, data) { receivedItems.push(data); return Promise.resolve({}); },
     } };
     /** 正式商城点击和确认后购买方法 */
     const Window = extractClass('assets/script/game/window/shopWindow.ts', ['onClickProduct', 'purchaseProduct'], {
-        app, AppEventType: { GAME_TIPS_WINDOW: 'tips', GAME_ITEM_POP_WINDOW: 'confirm' }, isValid: () => true,
+        app, AppEventType: { GAME_TIPS_WINDOW: 'tips', GAME_ITEM_POP_WINDOW: 'confirm', GAME_GET_ITEM_WINDOW: 'received' }, isValid: () => true,
     });
     /** 测试商城窗口 */
     const window = new Window();
@@ -303,7 +423,7 @@ function createPurchaseWindow(state) {
     window._refreshing = false;
     window.node = {};
     window.refreshProducts = () => { window._revision = state.shop.revision; };
-    return { window, popups, tips };
+    return { window, popups, tips, receivedItems };
 }
 
 test('点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示', () => {
@@ -321,12 +441,15 @@ test('点击未售罄商品只打开确认弹窗，确认后才扣费发奖；�
     assert.equal(flow.popups[0].quantity, offer.quantity);
     assert.equal(state.gold(), before);
     assert.equal(state.equipment.warehouse.length, 0);
+    assert.equal(flow.receivedItems.length, 0);
     flow.popups[0].onConfirm();
     assert.equal(state.gold(), before - offer.price);
     assert.equal(state.equipment.warehouse.length, offer.quantity);
+    assert.deepEqual(flow.receivedItems, [{ itemId: offer.itemId, count: offer.quantity }]);
     flow.window.onClickProduct({ slotId: offer.slotId });
     assert.equal(flow.popups.length, 1);
     assert.equal(flow.tips.at(-1), '今日已售罄');
+    assert.equal(flow.receivedItems.length, 1);
     assert.equal(state.gold(), before - offer.price);
 });
 
@@ -341,6 +464,7 @@ test('确认时重新检查金币和商品轮次，弹窗期间刷新不会购�
     assert.equal(state.gold(), 0);
     assert.equal(state.shop.getOffers()[0].remainingCount, 1);
     assert.equal(flow.tips.at(-1), '金币不足');
+    assert.equal(flow.receivedItems.length, 0);
     state.setGold(1000000);
     flow.window.onClickProduct({ slotId: 1 });
     state.shop.refreshGoods();
@@ -349,6 +473,7 @@ test('确认时重新检查金币和商品轮次，弹窗期间刷新不会购�
     assert.equal(state.gold(), 1000000);
     assert.equal(state.equipment.warehouse.length, 0);
     assert.equal(flow.tips.at(-1), '商品已刷新，请重新选择');
+    assert.equal(flow.receivedItems.length, 0);
 });
 
 test('购买弹窗取消不扣费，关闭动画期间连续确认只执行一次购买', () => {
@@ -368,6 +493,7 @@ test('购买弹窗取消不扣费，关闭动画期间连续确认只执行一�
     cancelled.onClickConfirm();
     assert.equal(state.gold(), 1000000);
     assert.equal(state.equipment.warehouse.length, 0);
+    assert.equal(flow.receivedItems.length, 0);
     /** 确认购买的弹窗 */
     const confirmed = new Popup();
     confirmed._data = flow.popups[0];
@@ -377,5 +503,5 @@ test('购买弹窗取消不扣费，关闭动画期间连续确认只执行一�
     confirmed.onClickConfirm();
     confirmed.onClickCancel();
     assert.equal(state.equipment.warehouse.length, 1);
-    assert.equal(flow.tips.filter(message => message === '购买成功').length, 1);
+    assert.equal(flow.receivedItems.length, 1);
 });

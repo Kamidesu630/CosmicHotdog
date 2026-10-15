@@ -214,7 +214,14 @@ export class ShopWindow extends BaseWindow {
         } else if (result === 'refreshed') {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
         } else {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '购买成功');
+            /** 成功购买的槽位物品及数量，沿用本轮商品配置 */
+            const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === slotId);
+            app.uiMgr.showWindow(AppEventType.GAME_GET_ITEM_WINDOW, {
+                itemId: offer.itemId,
+                count: offer.quantity,
+            }).catch(error => {
+                console.error('[ShopWindow] 获得物品弹窗打开失败', error);
+            });
         }
     }
 
@@ -251,6 +258,7 @@ export class ShopWindow extends BaseWindow {
         super.onDestroy();
     }
 }
+
 
 
 

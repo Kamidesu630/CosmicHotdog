@@ -18,6 +18,8 @@ interface ShopGoodsRow {
     quantity: number;
     /** 抽取权重 */
     weight: number;
+    /** 同一轮商城是否允许相同物品再次出现 */
+    isRepeat: boolean;
     /** 是否启用 */
     enabled: number;
 }
@@ -93,6 +95,8 @@ export class DailyShopData {
         const enabledSlots: { slotId: number; row: DailyShopSlotRow }[] = [];
         /** 本轮构建的商品池索引 */
         const pools = new Map<number, number[]>();
+        /** 相同物品在不同池及数量配置中的重复规则必须一致 */
+        const repeatByItem = new Map<number, boolean>();
         /** 商品池配置行编号 */
         for (const key of Object.keys(goods)) {
             /** 当前商品配置 */
@@ -100,9 +104,13 @@ export class DailyShopData {
             if (row.enabled !== 1) continue;
             if (!Number.isSafeInteger(Number(key)) || Number(key) <= 0 ||
                 !Number.isSafeInteger(row.quantity) || row.quantity <= 0 ||
-                !Number.isFinite(row.weight) || row.weight <= 0) {
+                !Number.isFinite(row.weight) || row.weight <= 0 || typeof row.isRepeat !== 'boolean') {
                 throw new Error(`[DailyShopData] 商品池配置非法: goodsId=${key}`);
             }
+            if (repeatByItem.has(row.itemId) && repeatByItem.get(row.itemId) !== row.isRepeat) {
+                throw new Error(`[DailyShopData] 同一物品的重复规则不一致: goodsId=${key}, itemId=${row.itemId}`);
+            }
+            repeatByItem.set(row.itemId, row.isRepeat);
             this.getItem(row.itemId);
             if (!pools.has(row.poolId)) pools.set(row.poolId, []);
             pools.get(row.poolId).push(Number(key));
@@ -136,21 +144,31 @@ export class DailyShopData {
         return item;
     }
 
-    /** 按权重生成一轮商品，允许不同槽位抽中同一种物品 */
+    /** 按剩余候选权重生成商品，不可重复物品按编号跨池剔除 */
     private rollSlots() {
         /** 商品池配置表 */
         const goods = this._getTable<ShopGoodsRow>('shopGoodsPoolData');
+        /** 仅本轮生效的不可重复物品编号，下一轮重新生成 */
+        const excludedItemIds = new Set<number>();
         return this._slots.map(slot => {
-            /** 此槽位的候选配置编号 */
-            const candidates = this._pools.get(slot.row.poolId);
+            /** 过滤前面槽位已抽中的不可重复物品，保留数量不同的可重复条目 */
+            const candidates = this._pools.get(slot.row.poolId).filter(id => !excludedItemIds.has(goods[String(id)].itemId));
             /** 候选商品总权重 */
             const totalWeight = candidates.reduce((sum, id) => sum + goods[String(id)].weight, 0);
+            if (totalWeight <= 0 || !Number.isFinite(totalWeight)) {
+                throw new Error(`[DailyShopData] 去重后商品池为空或总权重非法: slotId=${slot.slotId}, poolId=${slot.row.poolId}`);
+            }
             /** 本次权重随机值 */
             let remainingWeight = Math.random() * totalWeight;
             /** 按累计权重遍历的商品编号 */
             for (const goodsId of candidates) {
-                remainingWeight -= goods[String(goodsId)].weight;
-                if (remainingWeight < 0) return { slotId: slot.slotId, goodsId, boughtCount: 0 };
+                /** 当前候选商品配置 */
+                const row = goods[String(goodsId)];
+                remainingWeight -= row.weight;
+                if (remainingWeight < 0) {
+                    if (!row.isRepeat) excludedItemIds.add(row.itemId);
+                    return { slotId: slot.slotId, goodsId, boughtCount: 0 };
+                }
             }
             throw new Error(`[DailyShopData] 商品权重抽取失败: slotId=${slot.slotId}`);
         });
