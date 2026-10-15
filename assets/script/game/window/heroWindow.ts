@@ -7,6 +7,14 @@ import { HERO_MAX_STAR } from '../../cfg/heroStarGrowthData';
 
 const { ccclass } = _decorator;
 
+/** 角色与装备界面的初始化参数及逐级返回记录 */
+export interface HeroEquipWindowData {
+    /** 初始浏览角色，不传时采用出战角色 */
+    heroId?: number;
+    /** 上一级界面的参数，两种界面交替进入 */
+    previous?: HeroEquipWindowData;
+}
+
 /** 姜世梅被动技能编号 */
 const HERO_1_PASSIVE_SKILL_ID = 103;
 
@@ -59,6 +67,10 @@ interface SkillTipsView {
 
 @ccclass('heroWindow')
 export class HeroWindow extends BaseWindow {
+    /** 上一级装备界面的返回参数，空值表示返回原入口 */
+    private _previousWindowData: HeroEquipWindowData = null;
+    /** 是否正在切换或关闭界面，防止重复点击 */
+    private _isSwitchingWindow = false;
     /** 固定五颗星的点亮节点 */
     private _starImages: Node[] = [];
     /** 碎片进度条 */
@@ -160,6 +172,8 @@ export class HeroWindow extends BaseWindow {
     constructor() {
         super();
         this.views['close'] = null;
+        this.views['equip'] = null;
+        this.views['equipButton'] = null;
         this.views['mainHero'] = null;
         this.views['heroSpine'] = null;
         this.views['name'] = null;
@@ -176,7 +190,7 @@ export class HeroWindow extends BaseWindow {
         this.views['starLayout'] = null;
     }
 
-    public initUI(data?: any) {
+    public initUI(data?: HeroEquipWindowData) {
         super.initUI(data);
         this.addListener(data);
     }
@@ -208,7 +222,10 @@ export class HeroWindow extends BaseWindow {
     }
 
     /** 绑定窗口交互与数据事件 */
-    private addListener(data?: { heroId?: number }) {
+    private addListener(data?: HeroEquipWindowData) {
+        this._previousWindowData = data !== undefined && data.previous !== undefined ? data.previous : null;
+        this.views['equip'].active = false;
+        this.bindClickEvent(this.views['equipButton'], this.onClickEquip);
         this.cacheNode();
         /** 星级布局及模板 */
         const starLayout = this.views['starLayout'];
@@ -247,7 +264,7 @@ export class HeroWindow extends BaseWindow {
     }
 
     /** 初始化头像列表与当前英雄详情 */
-    private async initializeHeroWindow(data?: { heroId?: number }) {
+    private async initializeHeroWindow(data?: HeroEquipWindowData) {
         /** 本次头像资源刷新序号 */
         const refreshVersion = ++this._heroHeadRefreshVersion;
         await app.heroRuntimeData.ensureInitialized();
@@ -597,6 +614,7 @@ export class HeroWindow extends BaseWindow {
         }
         /** 当前浏览英雄是否已解锁 */
         const isSelectedHeroUnlocked = app.heroDataSystem.isHeroUnlocked(this._selectedHeroId);
+        this.views['equip'].active = isSelectedHeroUnlocked;
         /** 当前浏览英雄是否正在出战 */
         const isSelectedHeroUsing = this._selectedHeroId === app.userModel.useHeroId;
         /** 当前浏览英雄的解锁任务是否可领取 */
@@ -672,9 +690,45 @@ export class HeroWindow extends BaseWindow {
         return this._detailRefreshVersion === refreshVersion && isValid(this.node, true);
     }
 
-    /** 关闭英雄选择窗口 */
+    /** 打开当前角色的装备并记录返回位置 */
+    private onClickEquip() {
+        this.switchToEquipWindow({
+            heroId: this._selectedHeroId,
+            previous: { heroId: this._selectedHeroId, previous: this._previousWindowData },
+        });
+    }
+
+    /** 成功打开装备页后释放当前界面，失败时保留原界面 */
+    private async switchToEquipWindow(data: HeroEquipWindowData) {
+        if (this._isSwitchingWindow) return;
+        this._isSwitchingWindow = true;
+        try {
+            /** 本次打开的装备界面，空值表示打开请求已取消 */
+            const window = await app.uiMgr.showWindow(AppEventType.GAME_EQUIP_WINDOW, data);
+            if (window !== null) {
+                if (isValid(this.node, true)) {
+                    this.closeSelf();
+                } else {
+                    window.closeSelf();
+                }
+            } else {
+                this._isSwitchingWindow = false;
+            }
+        } catch (error) {
+            this._isSwitchingWindow = false;
+            console.error('[HeroWindow] 切换装备界面失败', error);
+        }
+    }
+
+    /** 返回上一级装备界面，无返回记录时关闭到原入口 */
     private onClickClose() {
-        this.closeSelf();
+        if (this._isSwitchingWindow) return;
+        if (this._previousWindowData !== null) {
+            this.switchToEquipWindow(this._previousWindowData);
+        } else {
+            this._isSwitchingWindow = true;
+            this.closeSelf();
+        }
     }
 }
 

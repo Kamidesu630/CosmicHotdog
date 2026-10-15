@@ -10306,7 +10306,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "normal",
+    "_name": "equipButton",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {

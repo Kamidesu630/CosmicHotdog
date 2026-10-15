@@ -4,13 +4,8 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { EquipmentInstance } from '../../model/equipmentData';
 import { ItemIcon } from '../common/itemIcon';
+import type { HeroEquipWindowData } from './heroWindow';
 const { ccclass } = _decorator;
-
-/** 装备界面初始化参数 */
-interface EquipWindowData {
-    /** 初始浏览角色，不传时采用出战角色 */
-    heroId?: number;
-}
 
 /** 单个装备项的固定组件缓存 */
 interface EquipmentView {
@@ -24,6 +19,10 @@ interface EquipmentView {
 
 @ccclass('equipWindow')
 export class EquipWindow extends BaseWindow {
+    /** 上一级角色界面的返回参数，空值表示返回原入口 */
+    private _previousWindowData: HeroEquipWindowData = null;
+    /** 是否正在切换或关闭界面，防止重复点击 */
+    private _isSwitchingWindow = false;
     /** 当前浏览角色 */
     private _heroId = 0;
     /** 角色预览请求序号 */
@@ -63,13 +62,14 @@ export class EquipWindow extends BaseWindow {
         }
     }
 
-    public initUI(data?: EquipWindowData) {
+    public initUI(data?: HeroEquipWindowData) {
         super.initUI(data);
         this.addListener(data).catch((error) => console.error('[EquipWindow] 界面初始化失败', error));
     }
 
     /** 缓存节点、加载资源并绑定界面交互 */
-    private async addListener(data?: EquipWindowData) {
+    private async addListener(data?: HeroEquipWindowData) {
+        this._previousWindowData = data !== undefined && data.previous !== undefined ? data.previous : null;
         this._heroId = data !== undefined && data.heroId !== undefined ? data.heroId : app.userModel.useHeroId;
         this._content = this.views['warehouseContent'];
         this._itemTemplate = this.views['warehouseItem'];
@@ -92,10 +92,10 @@ export class EquipWindow extends BaseWindow {
             app.userModel.equipment.equipAll(this._heroId);
         });
         this.bindClickEvent(this.views['details'].getChildByName('btn'), () => {
-            app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW, { heroId: this._heroId }).catch((error) => {
-                console.error('[EquipWindow] 打开角色详情失败', error);
+            this.switchToHeroWindow({
+                heroId: this._heroId,
+                previous: { heroId: this._heroId, previous: this._previousWindowData },
             });
-            this.onClickClose();
         });
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
         this.selectHero(this._heroId);
@@ -240,8 +240,36 @@ export class EquipWindow extends BaseWindow {
         }
     }
 
-    /** 关闭装备窗口 */
+    /** 成功打开角色页后释放当前界面，失败时保留原界面 */
+    private async switchToHeroWindow(data: HeroEquipWindowData) {
+        if (this._isSwitchingWindow) return;
+        this._isSwitchingWindow = true;
+        try {
+            /** 本次打开的角色界面，空值表示打开请求已取消 */
+            const window = await app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW, data);
+            if (window !== null) {
+                if (isValid(this.node, true)) {
+                    this.closeSelf();
+                } else {
+                    window.closeSelf();
+                }
+            } else {
+                this._isSwitchingWindow = false;
+            }
+        } catch (error) {
+            this._isSwitchingWindow = false;
+            console.error('[EquipWindow] 切换角色界面失败', error);
+        }
+    }
+
+    /** 返回上一级角色界面，无返回记录时关闭到原入口 */
     private onClickClose() {
-        this.closeSelf();
+        if (this._isSwitchingWindow) return;
+        if (this._previousWindowData !== null) {
+            this.switchToHeroWindow(this._previousWindowData);
+        } else {
+            this._isSwitchingWindow = true;
+            this.closeSelf();
+        }
     }
 }

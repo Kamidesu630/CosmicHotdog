@@ -306,7 +306,7 @@ export class WindowConfig {
             prefabPath:"prefab/window/equipWindow",
             bundleName:"equipWindow",
             script:EquipWindow,
-            isPopUpAnim:true,
+            isBottomAnimation:true,
             hideStartMain: true,
         })
 
