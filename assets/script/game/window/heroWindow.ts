@@ -7,12 +7,10 @@ import { HERO_MAX_STAR } from '../../cfg/heroStarGrowthData';
 
 const { ccclass } = _decorator;
 
-/** 角色与装备界面的初始化参数及逐级返回记录 */
+/** 角色与装备界面的初始化参数 */
 export interface HeroEquipWindowData {
     /** 初始浏览角色，不传时采用出战角色 */
     heroId?: number;
-    /** 上一级界面的参数，两种界面交替进入 */
-    previous?: HeroEquipWindowData;
 }
 
 /** 姜世梅被动技能编号 */
@@ -67,8 +65,6 @@ interface SkillTipsView {
 
 @ccclass('heroWindow')
 export class HeroWindow extends BaseWindow {
-    /** 上一级装备界面的返回参数，空值表示返回原入口 */
-    private _previousWindowData: HeroEquipWindowData = null;
     /** 是否正在切换或关闭界面，防止重复点击 */
     private _isSwitchingWindow = false;
     /** 固定五颗星的点亮节点 */
@@ -223,7 +219,6 @@ export class HeroWindow extends BaseWindow {
 
     /** 绑定窗口交互与数据事件 */
     private addListener(data?: HeroEquipWindowData) {
-        this._previousWindowData = data !== undefined && data.previous !== undefined ? data.previous : null;
         this.views['equip'].active = false;
         this.bindClickEvent(this.views['equipButton'], this.onClickEquip);
         this.cacheNode();
@@ -693,13 +688,10 @@ export class HeroWindow extends BaseWindow {
         return this._detailRefreshVersion === refreshVersion && isValid(this.node, true);
     }
 
-    /** 打开当前角色的装备，已从装备页进入时退回原层级 */
+    /** 横向切换到当前角色的装备界面 */
     private onClickEquip() {
         this.switchToEquipWindow({
             heroId: this._selectedHeroId,
-            previous: this._previousWindowData === null
-                ? { heroId: this._selectedHeroId, previous: null }
-                : this._previousWindowData.previous,
         });
     }
 
@@ -719,15 +711,11 @@ export class HeroWindow extends BaseWindow {
         }
     }
 
-    /** 返回上一级装备界面，无返回记录时关闭到原入口 */
+    /** 关闭角色界面，返回启动界面 */
     private onClickClose() {
         if (this._isSwitchingWindow) return;
-        if (this._previousWindowData !== null) {
-            this.switchToEquipWindow(this._previousWindowData);
-        } else {
-            this._isSwitchingWindow = true;
-            this.closeSelf();
-        }
+        this._isSwitchingWindow = true;
+        this.closeSelf();
     }
 }
 

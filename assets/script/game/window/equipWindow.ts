@@ -19,8 +19,6 @@ interface EquipmentView {
 
 @ccclass('equipWindow')
 export class EquipWindow extends BaseWindow {
-    /** 上一级角色界面的返回参数，空值表示返回原入口 */
-    private _previousWindowData: HeroEquipWindowData = null;
     /** 是否正在切换或关闭界面，防止重复点击 */
     private _isSwitchingWindow = false;
     /** 当前浏览角色 */
@@ -78,7 +76,6 @@ export class EquipWindow extends BaseWindow {
 
     /** 初始化装备首屏，切页时等待角色预览与仓库准备完成 */
     private async initializeEquipWindow(data?: HeroEquipWindowData) {
-        this._previousWindowData = data !== undefined && data.previous !== undefined ? data.previous : null;
         this._heroId = data !== undefined && data.heroId !== undefined ? data.heroId : app.userModel.useHeroId;
         this._content = this.views['warehouseContent'];
         this._itemTemplate = this.views['warehouseItem'];
@@ -105,12 +102,8 @@ export class EquipWindow extends BaseWindow {
             app.userModel.equipment.unequipAll(this._heroId);
         });
         this.bindClickEvent(this.views['details'].getChildByName('btn'), () => {
-            // 已从角色页进入时退回原层级，避免两页互跳累积返回记录。
             this.switchToHeroWindow({
                 heroId: this._heroId,
-                previous: this._previousWindowData === null
-                    ? { heroId: this._heroId, previous: null }
-                    : this._previousWindowData.previous,
             });
         });
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
@@ -277,14 +270,10 @@ export class EquipWindow extends BaseWindow {
         }
     }
 
-    /** 返回上一级角色界面，无返回记录时关闭到原入口 */
+    /** 关闭装备界面，返回启动界面 */
     private onClickClose() {
         if (this._isSwitchingWindow) return;
-        if (this._previousWindowData !== null) {
-            this.switchToHeroWindow(this._previousWindowData);
-        } else {
-            this._isSwitchingWindow = true;
-            this.closeSelf();
-        }
+        this._isSwitchingWindow = true;
+        this.closeSelf();
     }
 }
