@@ -690,11 +690,13 @@ export class HeroWindow extends BaseWindow {
         return this._detailRefreshVersion === refreshVersion && isValid(this.node, true);
     }
 
-    /** 打开当前角色的装备并记录返回位置 */
+    /** 打开当前角色的装备，已从装备页进入时退回原层级 */
     private onClickEquip() {
         this.switchToEquipWindow({
             heroId: this._selectedHeroId,
-            previous: { heroId: this._selectedHeroId, previous: this._previousWindowData },
+            previous: this._previousWindowData === null
+                ? { heroId: this._selectedHeroId, previous: null }
+                : this._previousWindowData.previous,
         });
     }
 

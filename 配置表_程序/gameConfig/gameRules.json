@@ -12,6 +12,7 @@
     "maxReviveCount": 2,
     "reviveInvincibility": 3,
     "refreshCount": 2,
-    "rerollCount": 2
+    "rerollCount": 2,
+    "salvageMultiplier": 50
   }
 }

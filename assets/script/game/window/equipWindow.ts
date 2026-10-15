@@ -92,9 +92,12 @@ export class EquipWindow extends BaseWindow {
             app.userModel.equipment.equipAll(this._heroId);
         });
         this.bindClickEvent(this.views['details'].getChildByName('btn'), () => {
+            // 已从角色页进入时退回原层级，避免两页互跳累积返回记录。
             this.switchToHeroWindow({
                 heroId: this._heroId,
-                previous: { heroId: this._heroId, previous: this._previousWindowData },
+                previous: this._previousWindowData === null
+                    ? { heroId: this._heroId, previous: null }
+                    : this._previousWindowData.previous,
             });
         });
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
