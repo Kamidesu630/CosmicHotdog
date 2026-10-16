@@ -23,21 +23,34 @@ function createContext(objects = common, index = 1) {
     /** 测试用品质和图标组件 */
     class Sprite { spriteFrame = null; }
     /** 测试用文本组件 */
-    class Label { string = ''; }
+    class Label {
+        /** 当前显示的文本 */
+        string = '';
+        /** 预制体配置的文本行高 */
+        lineHeight = 0;
+        updateRenderData() {
+            this.transform.height = this.baseHeight + (Math.max(1, Math.ceil(this.string.length / 9)) - 1) * 23;
+        }
+    }
+    /** 测试用节点尺寸及名称对齐组件 */
+    class UITransform {}
+    class Widget { updateAlignment() {} }
     /** 测试配置表 */
     const tables = {
         equipmentData: { 101: { itemPath: 'item/equipA', grade: 1 }, 102: { itemPath: 'item/equipB', grade: 5 } },
-        dropItemData: { 501: { itemPath: 'item/gold' } },
-        consumableData: {},
+        dropItemData: { 501: { itemPath: 'item/gold', name: '勾玉', desc: '通用货币，可用于购买与养成。' } },
+        consumableData: { 20001: { itemPath: 'item/fragment', name: '姜世梅碎片', desc: '凝聚姜世梅力量的碎片，可用于角色进阶。' } },
     };
     /** 测试应用依赖 */
     const app = {
+        notification: { targetOff() {} },
         dataConfig: { getTable: name => tables[name] },
         loadResMgr: { loadAsset: url => new Promise((resolve, reject) => requests.push({ url, resolve, reject })) },
     };
     /** 正式脚本所需引擎接口 */
     const cc = {
-        Component, Sprite, Label, SpriteFrame: class {},
+        Component, Sprite, Label, UITransform, Widget,
+        Node: { EventType: { TOUCH_END: 'touch-end' } }, SpriteFrame: class {},
         _decorator: { ccclass: () => target => target },
         isValid: node => node.valid,
     };
@@ -71,19 +84,34 @@ function createContext(objects = common, index = 1) {
             /** 当前序列化组件类型 */
             const type = objects[ref.__id__].__type__;
             if (type === 'cc.Sprite') components.set(Sprite, new Sprite());
-            if (type === 'cc.Label') components.set(Label, new Label());
+            if (type === 'cc.Label') components.set(Label, Object.assign(new Label(), { lineHeight: objects[ref.__id__]._lineHeight }));
+            if (type === 'cc.UITransform') components.set(UITransform, Object.assign(new UITransform(), objects[ref.__id__]._contentSize));
+            if (type === 'cc.Widget') components.set(Widget, new Widget());
         }
+        if (components.has(Label)) {
+            components.get(Label).transform = components.get(UITransform);
+            components.get(Label).baseHeight = components.get(UITransform).height;
+        }
+        /** 节点上已绑定的点击事件 */
+        const listeners = [];
         return {
             name: serialized._name, active: serialized._active, valid: true,
             children: serialized._children.map(ref => build(ref.__id__)),
             getComponent: type => components.get(type),
+            on: (type, callback, owner) => listeners.push(() => callback.call(owner)),
+            click: () => listeners.forEach(callback => callback()),
+            setPosition(x, y, z) { this.position = { x, y, z }; },
         };
     }
     /** 当前测试图标 */
-    const icon = new ItemIcon();
-    icon.node = build(index);
-    icon.initUI();
-    return { icon, requests, errors };
+    function createIcon() {
+        /** 使用同一个脚本类，以验证全局单气泡 */
+        const icon = new ItemIcon();
+        icon.node = build(index);
+        icon.initUI();
+        return icon;
+    }
+    return { icon: createIcon(), createIcon, requests, errors, BaseWindow: baseWindow.BaseWindow };
 }
 
 /** 等待正式异步图片更新完成 */
@@ -103,7 +131,7 @@ test('数量和强化等级按需显示，相同物品不重复请求图片', as
     icon.setData({ itemId: 101 });
     assert.equal(requests.length, 2);
     assert.equal(icon.views.level.active, false);
-    assert.equal(icon.views.countText.active, false);
+    assert.equal(icon.views.count.active, false);
     icon.setData({ itemId: 501, count: 10 });
     assert.equal(icon.views.grade.active, false);
     assert.equal(requests.length, 3);
@@ -152,17 +180,90 @@ test('非法编号显式报错，资源失败输出错误且允许重试', async
 test('公共预制体和六个装备槽均绑定组件，固定节点可由真实 BaseView 解析', () => {
     /** 序列化脚本组件类型 */
     const type = 'ca13deotS9OBpGDhUyei94y';
-    for (const [objects, indices] of [[common, [1]], [equipment, [48, 118, 188, 264, 334, 404]]]) {
+    for (const objects of [common, equipment]) {
+        /** 从实际脚本绑定查找图标，避免预制体节点增减导致固定下标过期 */
+        const indices = objects.filter(object => object.__type__ === type).map(object => object.node.__id__);
+        assert.equal(indices.length, objects === common ? 1 : 6);
         for (const index of indices) {
             assert.equal(objects[index]._components.filter(ref => objects[ref.__id__].__type__ === type).length, 1);
             /** 当前预制体节点对应的图标 */
             const { icon } = createContext(objects, index);
             assert.equal(icon.views.icon.active, false);
-            assert.equal(icon.views.countText.active, false);
+            assert.equal(icon.views.count.active, false);
+            assert.equal(icon.views.desc.active, false);
             icon.setSelected(true);
             assert.equal(icon.views.scele.active, true);
         }
     }
-    assert.equal(equipment[623]._name, 'warehouseContent');
-    assert.equal(equipment[627].value, 'warehouseItem');
+    assert.ok(equipment.some(object => object._name === 'warehouseContent'));
+    assert.ok(equipment.some(object => object.value === 'warehouseItem'));
+});
+
+test('非装备再次点击隐藏，再次展开不累加高度，切换时保持唯一气泡', () => {
+    /** 共用全局显示状态的两个图标 */
+    const { icon, createIcon } = createContext();
+    /** 用于切换显示的第二个图标 */
+    const other = createIcon();
+    icon.setData({ itemId: 501 });
+    icon.node.click();
+    assert.equal(icon.views.desc.active, true);
+    assert.equal(icon._nameLabel.string, '勾玉');
+    assert.equal(icon._contentLabel.string, '通用货币，可用于购买与养成。');
+    assert.equal(icon._descriptionTransform.height, 144);
+    assert.deepEqual(icon.views.desc.position, { x: 0, y: 50, z: 0 });
+    icon.initUI({ itemId: 501 });
+    icon.node.click();
+    assert.equal(icon.views.desc.active, false);
+    icon.node.click();
+    assert.equal(icon.views.desc.active, true);
+    assert.equal(icon._descriptionTransform.height, 144);
+    other.setData({ itemId: 20001 });
+    other.node.click();
+    assert.equal(icon.views.desc.active, false);
+    assert.equal(other.views.desc.active, true);
+    icon.setData({ itemId: 101 });
+    icon.node.click();
+    assert.equal(icon.views.desc.active, false);
+    assert.equal(other.views.desc.active, false);
+});
+
+test('气泡随物品切换、空槽、界面隐藏和销毁关闭，重新点击可再次显示', () => {
+    /** 当前测试图标 */
+    const { icon } = createContext();
+    icon.setData({ itemId: 501 });
+    icon.node.click();
+    icon.setData({ itemId: 20001 });
+    assert.equal(icon.views.desc.active, false);
+    icon.node.click();
+    assert.equal(icon._descriptionTransform.height, 167);
+    icon.showEmpty();
+    assert.equal(icon.views.desc.active, false);
+    icon.node.click();
+    assert.equal(icon.views.desc.active, false);
+    icon.setData({ itemId: 501 });
+    icon.node.click();
+    icon.onDisable();
+    assert.equal(icon.views.desc.active, false);
+    icon.node.click();
+    assert.equal(icon._descriptionTransform.height, 144);
+    icon.onDisable();
+    icon.onDestroy();
+    assert.equal(icon.views.desc.active, false);
+});
+
+test('嵌套图标的描述节点不会抢占宿主窗口的名称和内容绑定', () => {
+    /** 共用真实视图解析逻辑的图标与窗口基类 */
+    const { icon, BaseWindow } = createContext();
+    /** 位于物品图标之后的宿主窗口节点，复现购买弹窗的遍历顺序 */
+    const name = { name: 'name', children: [] };
+    /** 宿主窗口自己的购买说明节点 */
+    const content = { name: 'content', children: [] };
+    /** 预注册名称和内容的宿主窗口 */
+    const window = new BaseWindow();
+    window.views['name'] = null;
+    window.views['content'] = null;
+    window.node = { children: [icon.node, name, content] };
+    window.initUI();
+    assert.equal(window.views['name'], name);
+    assert.equal(window.views['content'], content);
 });

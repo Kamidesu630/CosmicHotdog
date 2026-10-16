@@ -1782,7 +1782,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "name",
+    "_name": "itemDescName",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1980,7 +1980,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "content",
+    "_name": "itemDescContent",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
