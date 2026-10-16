@@ -98,7 +98,7 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     const app = { userModel: { dailySign: new DailySignData(() => readConfig('dailySignData'), () => {}) } };
     /** 真实窗口刷新方法 */
     const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['refreshStatus'], {
-        app, Color: { WHITE: '#FFFFFF' },
+        app, Color: { WHITE: '#FFFFFF', BLACK: '#000000' },
     });
     /** 待核验的七天窗口 */
     const window = new Window();
@@ -114,7 +114,7 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     assert.equal(first.claimable.active, true);
     assert.equal(first.button.interactable, true);
     assert.equal(first.stats.string, '待领取');
-    assert.equal(first.stats.color, '#FFEB00');
+    assert.equal(first.stats.color, '#000000');
     assert.equal(first.day.color, '#FFEB00');
     assert.equal(second.locked.active, true);
     assert.equal(second.stats.string, '未开启');

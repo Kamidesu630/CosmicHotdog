@@ -124,7 +124,7 @@ export class DailyCheckInWindow extends BaseWindow {
             view.check.active = status === 'claimed';
             view.button.interactable = status === 'claimable';
             view.stats.string = status === 'locked' ? '未开启' : status === 'claimable' ? '待领取' : '已领取';
-            view.stats.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
+            view.stats.color = status === 'claimable' ? Color.BLACK : Color.WHITE;
             view.day.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
         }
     }
