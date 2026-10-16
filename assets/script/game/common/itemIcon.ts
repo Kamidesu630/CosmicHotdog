@@ -1,4 +1,4 @@
-import { _decorator, isValid, Label, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { _decorator, EventTouch, isValid, Label, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
 import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
 
@@ -86,6 +86,7 @@ export class ItemIcon extends BaseWindow {
         this.views['desc'] = null;
         this.views['itemDescName'] = null;
         this.views['itemDescContent'] = null;
+        this.views['itemDescTouch'] = null;
     }
 
     /** 初始化固定组件并显示传入的物品 */
@@ -110,6 +111,7 @@ export class ItemIcon extends BaseWindow {
             this._contentBaseHeight = this._contentTransform.height + this._contentLabel.lineHeight;
             this.views['desc'].active = false;
             this.node.on(Node.EventType.TOUCH_END, this.showDescription, this);
+            this.views['itemDescTouch'].on(Node.EventType.TOUCH_END, this.onDescriptionTouch, this);
             this.views['lock'].active = false;
             this.setSelected(false);
             this._initialized = true;
@@ -202,6 +204,12 @@ export class ItemIcon extends BaseWindow {
             this.views['desc'].setPosition(0, this.node.getComponent(UITransform).height / 2, 0);
             ItemIcon._descriptionOwner = this;
         }
+    }
+
+    /** 触摸遮罩时关闭气泡，阻止事件冒泡到物品后再次展开 */
+    private onDescriptionTouch(event: EventTouch) {
+        event.propagationStopped = true;
+        this.hideDescription();
     }
 
     /** 仅隐藏已有气泡，不回收或销毁节点 */

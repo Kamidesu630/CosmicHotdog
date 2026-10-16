@@ -98,8 +98,8 @@ function createContext(objects = common, index = 1) {
             name: serialized._name, active: serialized._active, valid: true,
             children: serialized._children.map(ref => build(ref.__id__)),
             getComponent: type => components.get(type),
-            on: (type, callback, owner) => listeners.push(() => callback.call(owner)),
-            click: () => listeners.forEach(callback => callback()),
+            on: (type, callback, owner) => listeners.push(event => callback.call(owner, event)),
+            click: (event = { propagationStopped: false }) => listeners.forEach(callback => callback(event)),
             setPosition(x, y, z) { this.position = { x, y, z }; },
         };
     }
@@ -266,4 +266,19 @@ test('嵌套图标的描述节点不会抢占宿主窗口的名称和内容绑�
     window.initUI();
     assert.equal(window.views['name'], name);
     assert.equal(window.views['content'], content);
+});
+
+test('描述触摸节点结束事件关闭气泡并阻止冒泡重新展开', () => {
+    /** 当前图标及其触摸遮罩 */
+    const { icon } = createContext();
+    /** 可检查传播状态的触摸结束事件 */
+    const event = { propagationStopped: false };
+    icon.setData({ itemId: 501 });
+    icon.node.click();
+    assert.equal(icon.views.desc.active, true);
+    icon.views.itemDescTouch.click(event);
+    assert.equal(event.propagationStopped, true);
+    assert.equal(icon.views.desc.active, false);
+    icon.node.click();
+    assert.equal(icon.views.desc.active, true);
 });
