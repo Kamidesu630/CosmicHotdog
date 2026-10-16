@@ -1,5 +1,6 @@
-import { _decorator, EventTouch, Label, Node, UITransform, Widget } from 'cc';
+import { _decorator, EventTouch, Label, UITransform, Widget } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
+import app from '../../app';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
@@ -36,7 +37,6 @@ export class ItemDesc extends BaseWindow {
         super();
         this.views['itemDescName'] = null;
         this.views['itemDescContent'] = null;
-        this.views['itemDescTouch'] = null;
     }
 
     public initUI(data: ItemDescData) {
@@ -54,25 +54,31 @@ export class ItemDesc extends BaseWindow {
             this._nameWidget = this.views['itemDescName'].getComponent(Widget);
             this._baseHeight = this._background.height;
             this._baseContentHeight = this._contentTransform.height;
-            this.views['itemDescTouch'].on(Node.EventType.TOUCH_END, this.onTouchClose, this);
             this._initialized = true;
         }
         this._nameLabel.string = data.name;
         this._content.string = data.desc;
-        this.node.active = false;
+        this.hide();
     }
 
     /** 显示时同步实际换行高度，避免重复展开累加背景 */
-    public show() {
-        this.node.active = true;
-        this._content.updateRenderData(true);
-        this._background.height = this._baseHeight + Math.max(0, this._contentTransform.height - this._baseContentHeight);
-        this._nameWidget.updateAlignment();
+    public show(event?: EventTouch) {
+        if (app.uiMgr.showItemDesc(this, event)) {
+            this.node.active = true;
+            this._content.updateRenderData(true);
+            this._background.height = this._baseHeight + Math.max(0, this._contentTransform.height - this._baseContentHeight);
+            this._nameWidget.updateAlignment();
+        }
     }
 
-    /** 关闭触摸区域时阻止事件冒泡，避免触发所属物品的点击 */
-    private onTouchClose(event: EventTouch) {
-        event.propagationStopped = true;
+    /** 隐藏描述并释放公共 UI 捕获监听 */
+    public hide() {
+        app.uiMgr.releaseItemDesc(this);
         this.node.active = false;
     }
+
+    // /** 所属窗口或物品隐藏时同步释放监听 */
+    // protected onDisable() {
+    //     app.uiMgr.releaseItemDesc(this);
+    // }
 }

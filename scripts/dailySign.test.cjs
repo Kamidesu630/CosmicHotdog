@@ -199,6 +199,7 @@ test('待领取点击发奖，未开启及已领取点击切换唯一描述且�
         tips: {
             node: { active: false, parent: { children: [] }, setSiblingIndex() {} },
             show() { this.node.active = true; },
+            hide() { this.node.active = false; },
         },
     }));
     window.refreshStatus = () => window.hideTips();
@@ -228,7 +229,11 @@ test('待领取点击发奖，未开启及已领取点击切换唯一描述且�
     assert.equal(window._days[0].tips.node.active, false);
 });
 
-test('共用描述框填入名称和描述，按换行增高，触摸结束关闭并阻止冒泡', () => {
+test('共用描述框按换行增高，任意触摸关闭且不阻止原事件', () => {
+    /** 正式 UI 捕获管理逻辑 */
+    const { createDescriptionUI } = require('./itemDescTestHelpers.cjs');
+    /** 当前 Canvas 输入环境 */
+    const descriptionUI = createDescriptionUI();
     /** 描述背景和内容尺寸 */
     const background = { height: 121 };
     const contentSize = { height: 28.98 };
@@ -241,10 +246,9 @@ test('共用描述框填入名称和描述，按换行增高，触摸结束关�
     /** 通过组件类型区分内容文本和尺寸 */
     class Label {}
     class UITransform {}
-    /** 已注册的触摸结束回调 */
-    let touchEnd;
     /** 正式描述初始化与显示方法 */
-    const Tips = extractClass('assets/script/game/common/itemDesc.ts', ['addListener', 'show', 'onTouchClose'], {
+    const Tips = extractClass('assets/script/game/common/itemDesc.ts', ['addListener', 'show', 'hide', 'onDisable'], {
+        app: { uiMgr: descriptionUI.manager },
         Label, UITransform, Widget: class {}, Node: { EventType: { TOUCH_END: 'touch-end' } },
     });
     /** 当前描述实例 */
@@ -253,10 +257,6 @@ test('共用描述框填入名称和描述，按换行增高，触摸结束关�
     tips.views = {
         itemDescName: { getComponent: type => type === Label ? name : { updateAlignment() {} } },
         itemDescContent: { getComponent: type => type === Label ? content : contentSize },
-        itemDescTouch: { on(type, callback, owner) {
-            assert.equal(type, 'touch-end');
-            touchEnd = event => callback.call(owner, event);
-        } },
     };
     tips.addListener({ name: '角色碎片', desc: '三行物品描述' });
     assert.equal(name.string, '角色碎片');
@@ -278,10 +278,10 @@ test('共用描述框填入名称和描述，按换行增高，触摸结束关�
     tips.show();
     assert.equal(background.height, 121);
     /** 当前触摸的传播状态 */
-    const event = { propagationStopped: false };
-    touchEnd(event);
+    const event = descriptionUI.touchStart();
     assert.equal(tips.node.active, false);
-    assert.equal(event.propagationStopped, true);
+    assert.equal(event.propagationStopped, false);
+    assert.equal(descriptionUI.listeners.size, 0);
 });
 
 test('启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点', () => {

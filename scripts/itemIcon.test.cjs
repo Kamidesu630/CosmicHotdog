@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 const test = require('node:test');
+/** 使用正式 UI 捕获管理逻辑。 */
+const { createDescriptionUI } = require('./itemDescTestHelpers.cjs');
 
 /** 项目根目录 */
 const root = path.resolve(__dirname, '..');
@@ -16,6 +18,8 @@ const equipment = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/lobby/u
 
 /** 为正式脚本提供独立的节点、资源及配置环境 */
 function createContext(objects = common, index = 1) {
+    /** 当前测试的公共 UI 触摸入口。 */
+    const descriptionUI = createDescriptionUI();
     /** 等待测试手动完成的图片请求 */
     const requests = [];
     /** 捕获真实异常日志 */
@@ -45,6 +49,7 @@ function createContext(objects = common, index = 1) {
     };
     /** 测试应用依赖 */
     const app = {
+        uiMgr: descriptionUI.manager,
         notification: { targetOff() {} },
         dataConfig: { getTable: name => tables[name] },
         loadResMgr: { loadAsset: url => new Promise((resolve, reject) => requests.push({ url, resolve, reject })) },
@@ -75,7 +80,7 @@ function createContext(objects = common, index = 1) {
     /** 正式窗口基类 */
     const baseWindow = load('assets/script/framework/base/baseWindow.ts', { cc, './baseView': baseView });
     /** 正式共用描述组件，测试不替换描述展示逻辑 */
-    const description = load('assets/script/game/common/itemDesc.ts', { cc, '../../framework/base/baseWindow': baseWindow });
+    const description = load('assets/script/game/common/itemDesc.ts', { cc, '../../framework/base/baseWindow': baseWindow, '../../app': { default: app } });
     /** 描述预制体中实际绑定的脚本标识 */
     const descriptionType = descriptionPrefab[1]._components.map(ref => descriptionPrefab[ref.__id__].__type__).find(type => !type.startsWith('cc.'));
     /** 正式物品组件 */
@@ -121,21 +126,24 @@ function createContext(objects = common, index = 1) {
             children: serialized._children.map(ref => build(ref.__id__, serializedObjects)),
             getComponent: type => components.get(type),
             on: (type, callback, owner) => listeners.push(event => callback.call(owner, event)),
-            click: (event = { propagationStopped: false }) => listeners.forEach(callback => callback(event)),
+            click: (event = { touch: {}, propagationStopped: false }) => {
+                descriptionUI.touchStart(event.touch);
+                listeners.forEach(callback => callback(event));
+            },
             setPosition(x, y, z) { this.position = { x, y, z }; },
         };
         if (components.has(description.ItemDesc)) components.get(description.ItemDesc).node = node;
         return node;
     }
     /** 当前测试图标 */
-    function createIcon() {
+    function createIcon(initialize = true) {
         /** 使用同一个脚本类，以验证全局单气泡 */
         const icon = new ItemIcon();
         icon.node = build(index);
-        icon.initUI();
+        if (initialize) icon.initUI();
         return icon;
     }
-    return { icon: createIcon(), createIcon, requests, errors, BaseWindow: baseWindow.BaseWindow };
+    return { icon: createIcon(), createIcon, requests, errors, descriptionUI, BaseWindow: baseWindow.BaseWindow };
 }
 
 /** 等待正式异步图片更新完成 */
@@ -292,19 +300,52 @@ test('嵌套图标的描述节点不会抢占宿主窗口的名称和内容绑�
     assert.equal(window.views['content'], content);
 });
 
-test('描述触摸节点结束事件关闭气泡并阻止冒泡重新展开', () => {
-    /** 当前图标及其触摸遮罩 */
-    const { icon } = createContext();
-    /** 可检查传播状态的触摸结束事件 */
-    const event = { propagationStopped: false };
+test('任意触摸关闭描述且不阻止传播，下一次图标点击可以重新展开', () => {
+    /** 当前图标及公共捕获入口 */
+    const { icon, descriptionUI } = createContext();
     icon.setData({ itemId: 501 });
     icon.node.click();
     assert.equal(icon.views.itemDesc.active, true);
-    icon._description.views.itemDescTouch.click(event);
-    assert.equal(event.propagationStopped, true);
+    /** 未命中物品的空白触摸 */
+    const event = descriptionUI.touchStart();
+    assert.equal(event.propagationStopped, false);
     assert.equal(icon.views.itemDesc.active, false);
+    assert.equal(descriptionUI.listeners.size, 0);
     icon.node.click();
     assert.equal(icon.views.itemDesc.active, true);
+});
+
+test('同编号的新手势可以重新展开，窗口失活时释放捕获监听', () => {
+    /** 当前图标和 Canvas 捕获环境 */
+    const { icon, descriptionUI } = createContext();
+    icon.setData({ itemId: 20001 });
+    icon.node.click({ touch: { id: 0 }, propagationStopped: false });
+    assert.equal(icon.views.itemDesc.active, true);
+    icon.node.click({ touch: { id: 0 }, propagationStopped: false });
+    assert.equal(icon.views.itemDesc.active, false);
+    assert.equal(descriptionUI.listeners.size, 0);
+    icon.node.click({ touch: { id: 0 }, propagationStopped: false });
+    assert.equal(icon.views.itemDesc.active, true);
+    icon._description.onDisable();
+    assert.equal(descriptionUI.listeners.size, 0);
+    assert.equal(descriptionUI.manager._itemDesc, null);
+});
+
+test('背包重挂节点及商店隐藏模板可先触发失活，初始化后仍正常显示和清理描述', () => {
+    /** 允许推迟初始化的真实图标测试环境 */
+    const { createIcon, descriptionUI } = createContext();
+    /** 尚未执行界面初始化的模板图标 */
+    const icon = createIcon(false);
+    assert.equal(icon._initialized, false);
+    assert.doesNotThrow(() => icon.onDisable());
+    assert.doesNotThrow(() => icon.onDisable());
+    icon.initUI({ itemId: 20001 });
+    icon.node.click();
+    assert.equal(icon.views.itemDesc.active, true);
+    assert.equal(descriptionUI.listeners.size, 1);
+    icon.onDisable();
+    assert.equal(icon.views.itemDesc.active, false);
+    assert.equal(descriptionUI.listeners.size, 0);
 });
 
 test('商店列表可关闭描述，购买详情默认允许，复用时关闭已展开气泡', () => {

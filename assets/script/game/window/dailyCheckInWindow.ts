@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Color, isValid, Label, Node, Sprite, SpriteFrame } from 'cc';
+﻿import { _decorator, Button, Color, EventTouch, isValid, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
@@ -99,7 +99,10 @@ export class DailyCheckInWindow extends BaseWindow {
             this._days.push(view);
             view.day.string = `第${day}天`;
             view.num.string = `x${reward.rewardCounts}`;
-            this.bindClickEvent(view.button.node, () => this.onClickReward(day), true);
+            view.button.node.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+                this.onClickReward(day, event);
+                app.audioMgr.playClickClip();
+            }, this);
         }
         this.refreshStatus();
         app.timeMgr.registerSecondTick(this._secondTick);
@@ -146,7 +149,7 @@ export class DailyCheckInWindow extends BaseWindow {
     }
 
     /** 待领取时发奖，其余状态切换物品描述 */
-    private onClickReward(day: number) {
+    private onClickReward(day: number, event?: EventTouch) {
         if (app.userModel.dailySign.getStatus(day) === 'claimable') {
             this.claim(day);
         }
@@ -170,7 +173,7 @@ export class DailyCheckInWindow extends BaseWindow {
             this.hideTips();
             if (!wasShown) {
                 tips.node.setSiblingIndex(tips.node.parent.children.length - 1);
-                tips.show();
+                tips.show(event);
                 this._openTips = tips;
             }
         }
@@ -179,7 +182,7 @@ export class DailyCheckInWindow extends BaseWindow {
     /** 隐藏当前描述，保留节点供下次复用 */
     private hideTips() {
         if (this._openTips !== null) {
-            this._openTips.node.active = false;
+            this._openTips.hide();
             this._openTips = null;
         }
     }

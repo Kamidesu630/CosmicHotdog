@@ -1,4 +1,4 @@
-import { _decorator, isValid, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, EventTouch, isValid, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { ItemDesc } from './itemDesc';
@@ -37,8 +37,6 @@ interface ItemIconRow {
 /** 通用物品展示组件，非装备点击显示描述，装备点击由所属界面负责 */
 @ccclass('ItemIcon')
 export class ItemIcon extends BaseWindow {
-    /** 全局当前显示描述的图标，空值表示没有气泡 */
-    private static _descriptionOwner: ItemIcon = null;
     /** 当前非装备物品配置，装备和空槽不显示气泡 */
     private _descriptionRow: ItemIconRow = null;
     /** 预制体上已绑定的共用物品描述组件 */
@@ -168,32 +166,26 @@ export class ItemIcon extends BaseWindow {
     }
 
     /** 点击当前展开物品时隐藏，点击其他非装备时切换描述 */
-    private showDescription() {
+    private showDescription(event: EventTouch) {
         /** 本次点击前是否已经展开当前物品 */
-        const wasShown = ItemIcon._descriptionOwner === this && this._description.node.active;
-        if (ItemIcon._descriptionOwner !== null) {
-            ItemIcon._descriptionOwner.hideDescription();
-        }
+        const wasShown = this._description.node.active;
+        this.hideDescription();
         if (!wasShown && this._descriptionRow !== null) {
             this._description.initUI(this._descriptionRow);
             this._description.node.setPosition(0, this.node.getComponent(UITransform).height / 2, 0);
-            this._description.show();
-            ItemIcon._descriptionOwner = this;
+            this._description.show(event);
         }
     }
 
     /** 仅隐藏已有气泡，不回收或销毁节点 */
     private hideDescription() {
-        if (ItemIcon._descriptionOwner === this) {
-            this._description.node.active = false;
-            ItemIcon._descriptionOwner = null;
-        }
+        this._description.hide();
     }
 
-    /** 图标或所属界面隐藏时清理全局显示状态 */
-    protected onDisable() {
-        this.hideDescription();
-    }
+    /** 节点可能在初始化前因隐藏模板或调整层级而失活，仅清理已初始化的描述 */
+    // protected onDisable() {
+    //     if (this._initialized) this.hideDescription();
+    // }
 
     /** 按物品编号读取装备、掉落物或消耗品配置，未知编号直接报错 */
     private getRow(itemId: number) {

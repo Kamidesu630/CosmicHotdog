@@ -1,5 +1,6 @@
-﻿import { Node, Label, director, instantiate, Prefab, Vec3, assetManager, UIOpacity, isValid } from 'cc';
+﻿import { Canvas, EventTouch, Node, Label, director, instantiate, Prefab, Touch, Vec3, assetManager, UIOpacity, isValid } from 'cc';
 import app from '../../app';
+import type { ItemDesc } from '../../game/common/itemDesc';
 import { AppEventType } from '../../appEventType';
 import { BaseMgr } from '../base/baseMgr';
 import { WindowConfig } from '../../cfg/windowConfig';
@@ -10,6 +11,46 @@ import { LoadingGameWindow } from '../../game/window/loadingGameWindow';
  * 窗口创建管理器
  */
 export class UIMgr extends BaseMgr {
+    /** 当前展开的物品描述，全局最多显示一个 */
+    private _itemDesc: ItemDesc = null;
+    /** 描述展开期间监听捕获事件的 Canvas 节点 */
+    private _itemDescTouchRoots: Node[] = [];
+    /** 关闭描述的完整手势，弱引用键避免关闭后继续持有窗口 */
+    private _itemDescDismissTouches = new WeakMap<ItemDesc, Touch>();
+
+    /** 注册唯一描述及下一次触摸监听，不拦截原按钮事件 */
+    public showItemDesc(description: ItemDesc, event?: EventTouch) {
+        if (event !== undefined && this._itemDescDismissTouches.get(description) === event.touch) {
+            return false;
+        }
+        if (this._itemDesc !== null) this._itemDesc.hide();
+        this._itemDescDismissTouches.delete(description);
+        this._itemDesc = description;
+        for (const canvas of director.getScene().getComponentsInChildren(Canvas)) {
+            this._itemDescTouchRoots.push(canvas.node);
+            canvas.node.on(Node.EventType.TOUCH_START, this.onItemDescTouchStart, this, true);
+        }
+        return true;
+    }
+
+    /** 释放当前描述的捕获监听，关闭后不占用全屏触摸区域 */
+    public releaseItemDesc(description: ItemDesc) {
+        if (this._itemDesc === description) {
+            this._itemDesc = null;
+            for (const root of this._itemDescTouchRoots) {
+                root.off(Node.EventType.TOUCH_START, this.onItemDescTouchStart, this, true);
+            }
+            this._itemDescTouchRoots.length = 0;
+        }
+    }
+
+    /** 捕获下一次按下并关闭描述，后续按下和抬起仍交给原目标 */
+    private onItemDescTouchStart(event: EventTouch) {
+        if (this._itemDesc !== null) {
+            this._itemDescDismissTouches.set(this._itemDesc, event.touch);
+            this._itemDesc.hide();
+        }
+    }
 
     /** 窗口配置表类 */
     private windowConfig: WindowConfig;
