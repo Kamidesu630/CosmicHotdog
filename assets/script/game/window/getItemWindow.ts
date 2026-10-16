@@ -1,4 +1,5 @@
 import { _decorator } from 'cc';
+import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { ItemIcon, ItemIconData } from '../common/itemIcon';
 
@@ -23,6 +24,7 @@ export class GetItemWindow extends BaseWindow {
     private addListener(data: ItemIconData) {
         this.views['item'].getComponent(ItemIcon).initUI(data);
         this.bindClickEvent(this.views['touch'], this.closeSelf, true, 'close');
+        app.audioMgr.playGetItemClip();
     }
 }
 

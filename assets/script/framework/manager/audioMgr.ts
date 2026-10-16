@@ -157,6 +157,9 @@ export class AudioMgr extends Component {
     /** 玩家死亡收尾特效音效。 */
     @property(AudioClip)
     private defeatClip2: AudioClip = null!;
+    /** 获得物品音效 */
+    @property(AudioClip)
+    private getItemClip: AudioClip = null!;
 
 
     /** 用户总音量（0~1）。 */
@@ -277,6 +280,11 @@ export class AudioMgr extends Component {
     public playTreasureBoxClip() {
         this.playEffectBurst(this.treasureBoxClip);
     }
+    /** 播放获得物品音效。 */
+    public playGetItemClip() {
+        this.playEffect(this.getItemClip);
+    }
+
     /** 播放残血音效。 */
     public playLowHealthClip() {
         if (this._isLowHealthClipPlaying || !this._isEffectEnabled) {
