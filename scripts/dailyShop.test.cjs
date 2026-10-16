@@ -297,6 +297,7 @@ test('真实用户模型扣费与装备、碎片、限购状态一起保存，�
     /** 真实用户模型的快照与购买方法 */
     const User = extractClass('assets/script/model/userModel.ts', [
         'purchaseDailyShopGoods', 'createDefaultCacheSnapshot', 'buildCacheSnapshot', 'applyProgressCacheData',
+        'addConsumableItem', 'cloneConsumableCounts',
         'cloneHeroList', 'cloneAttributeUpgradeList', 'cloneNumberList', 'cloneStringList', 'cloneTaskProgressMap',
         'buildMapHighestUnlockedLevelRecord', 'applyMapHighestUnlockedLevelRecord',
     ], { app, UserModel: { CACHE_VERSION: 1 }, AppEventType: { GAME_UPDATE_GOLD: 'gold' },
@@ -361,6 +362,16 @@ test('真实用户模型扣费与装备、碎片、限购状态一起保存，�
     user.applyProgressCacheData(saved.progress);
     assert.deepEqual(user.dailySign.snapshot(), saved.progress.dailySign);
     assert.equal(user.dailySign.getStatus(2), 'locked');
+    /** 非碎片消耗品购买与金币在同一份用户快照中保存 */
+    const beforeConsumable = user._gold;
+    user.purchaseDailyShopGoods(20003, 2, 100);
+    assert.equal(saved.progress.gold, beforeConsumable - 100);
+    assert.equal(saved.progress.consumableCounts[20003], 2);
+    user._consumableCounts[20003] = 99;
+    user.applyProgressCacheData(saved.progress);
+    assert.equal(user._consumableCounts[20003], 2);
+    user._consumableCounts[20003] = 3;
+    assert.equal(saved.progress.consumableCounts[20003], 2);
 });
 
 test('真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励', async () => {

@@ -32,7 +32,7 @@ class Vec3 {
 /** 创建彼此隔离的战斗、装备与事件环境。 */
 function createContext() {
     /** 使用正式静态配置。 */
-    const tables = Object.fromEntries(['equipmentData', 'equipmentGrowthData', 'dropItemData'].map(name => [
+    const tables = Object.fromEntries(['equipmentData', 'equipmentGrowthData', 'dropItemData', 'consumableData'].map(name => [
         name, JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig', name + '.json'), 'utf8')),
     ]));
     /** 存档写入次数。 */
@@ -171,6 +171,7 @@ function createDetailContext() {
             instantiate: () => detailNode('stats_1', ['txt', 'icon', 'num'].map(name => detailNode(name))) },
         '../../app': { default: app }, '../../appEventType': { AppEventType: {} },
         './commonPopupWindow': { CommonPopupWindow }, '../common/itemIcon': { ItemIcon: class {} },
+        './tipsPopUpWindow': { TipsPopUpConfirmType: { NORMAL: 0 } },
     });
     /** 装备详情实例。 */
     const window = new EquipPopWindow();
@@ -186,6 +187,7 @@ function createDetailContext() {
         ]), detailNode('gold'),
     ]);
     window.views.equip = window.views.main_3.getChildByName('btnRoot').getChildByName('equip');
+    window.views.decomposeButton = window.views.main_3.getChildByName('btnRoot').getChildByName('decompose').getChildByName('btn_1');
     /** 不加载实际图片的物品图标。 */
     const icon = { initUI() {}, setData() {} };
     window.views.item = { getComponent: () => icon };
@@ -220,7 +222,7 @@ test('局外装备详情保留操作、强化预览与角色刷新事件', async
     assert.equal(window.views.main_3.active, true);
     assert.equal(window.views.equipmentPowerPreview.active, true);
     assert.match(window.views.equipmentPowerPreview.component.string, /下一级战力/);
-    assert.equal(window.bindings.length, 3);
+    assert.equal(window.bindings.length, 4);
     assert.equal(listeners(), 1);
     assert.deepEqual(equipment.getItemAttributes(item), equipment.getAttributes(item.uid));
 });
@@ -289,15 +291,16 @@ test('局外背包详情只隐藏equip容器，保留强化、费用和下一等
     assert.equal(window.views.main_3.active, true);
     assert.equal(window.views.equipmentPowerPreview.active, true);
     assert.match(window.views.equipmentPowerPreview.component.string, /下一级战力/);
-    assert.equal(window.bindings.length, 1);
-    assert.equal(window.bindings[0].node, window.views.main_3.getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1'));
+    assert.equal(window.bindings.length, 2);
+    assert.equal(window.bindings[0].node, window.views.decomposeButton);
+    assert.equal(window.bindings[1].node, window.views.main_3.getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1'));
     assert.equal(window.views.main_3.getChildByName('gold').component.string, String(equipment.getEnhanceCost(item.uid)));
     assert.equal(listeners(), 1);
     window.refresh();
     assert.equal(window.views.equip.active, false);
 });
 
-test('局外背包仅展示装备，点击传真实编号，强化刷新且关闭不恢复战斗', async () => {
+test('局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片', async () => {
     /** 隔离的正式库存与应用。 */
     const { app, equipment } = createContext();
     /** 本次装备详情打开参数。 */
@@ -305,6 +308,23 @@ test('局外背包仅展示装备，点击传真实编号，强化刷新且关�
     app.userModel.useHeroId = 1;
     app.userModel.gold = 999;
     app.userModel.physical = 30;
+    app.userModel.heroList = [
+        { heroId: 1, fragmentCount: 12 },
+        { heroId: 2, fragmentCount: 0 },
+        { heroId: 3, fragmentCount: 3 },
+    ];
+    app.heroRuntimeData = {
+        getHeroRuntime: heroId => ({ fragmentItemId: { 1: 20001, 2: 20002, 3: 505 }[heroId] }),
+    };
+    /** 真实消耗品库存汇总方法，包含非碎片物品 */
+    const { extractClass } = require('./phase0TestHelpers.cjs');
+    /** 仅隔离用户模型初始化，不替换实际库存读取逻辑 */
+    const Inventory = extractClass('assets/script/model/userModel.ts', ['getConsumableItems'], { app });
+    /** 用于窗口读取的实际库存数据 */
+    const inventory = new Inventory();
+    inventory.heroList = app.userModel.heroList;
+    inventory._consumableCounts = { 20003: 4, 501: 500 };
+    app.userModel.getConsumableItems = () => inventory.getConsumableItems();
     app.audioMgr = { playClickClip() {} };
     app.uiMgr = { showWindow: async (eventName, data) => { opened.push(data); } };
     /** 最小窗口基类，销毁时不触发战斗事件。 */
@@ -327,18 +347,29 @@ test('局外背包仅展示装备，点击传真实编号，强化刷新且关�
     let rows;
     window._list = { setDataList(value) { rows = value; } };
     window.refreshItems();
-    assert.equal(rows.flat().length, 2);
-    assert.deepEqual(new Set(rows.flat().map(item => item.uid)), new Set(added.map(item => item.uid)));
-    assert.equal(rows.flat().some(item => item.itemId === 501 || item.itemId === 505), false);
+    assert.equal(rows.flat().length, 4);
+    assert.deepEqual(new Set(rows.flat().filter(item => item.uid !== undefined).map(item => item.uid)), new Set(added.map(item => item.uid)));
+    assert.deepEqual(rows.flat().find(item => item.itemId === 20001), { itemId: 20001, count: 12 });
+    assert.deepEqual(rows.flat().find(item => item.itemId === 20003), { itemId: 20003, count: 4 });
+    assert.equal(rows.flat().some(item => item.itemId >= 500 && item.itemId < 600), false);
+    assert.equal(rows.flat().some(item => item.itemId === 20002), false);
     /** 当前装备图标。 */
     const iconNode = {};
     window._itemDataMap.set(iconNode, rows[0][0]);
     window.onItemClick(iconNode);
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(opened, [{ heroId: 1, uid: rows[0][0].uid, hideEquip: true }]);
+    window._itemDataMap.set(iconNode, rows.flat().find(item => item.itemId === 20001));
+    window.onItemClick(iconNode);
+    assert.equal(opened.length, 1);
     equipment.enhance(added[0].uid, 999999, () => {});
+    app.userModel.heroList[0].fragmentCount = 7;
+    app.userModel.heroList[1].fragmentCount = 5;
     window.refreshItems();
     assert.equal(rows.flat().find(item => item.uid === added[0].uid).enhanceLevel, 2);
+    assert.equal(rows.flat().find(item => item.itemId === 20001).count, 7);
+    assert.deepEqual(rows.flat().find(item => item.itemId === 20002), { itemId: 20002, count: 5 });
+    assert.equal(app.userModel.heroList[0].fragmentCount, 7);
     window.onDestroy();
     assert.equal(app.commonModel.gameStatus, true);
 });

@@ -62,6 +62,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 普通消耗品库存，角色碎片沿用角色数据，旧存档允许缺失 */
+    consumableCounts?: Record<string, number>;
     /** 账号共享天赋进度，旧版本存档允许缺失 */
     talentLevel?: number;
     /** 累计签到进度，旧版本存档允许缺失 */
@@ -143,6 +145,72 @@ export interface IaaStatisticsCacheData {
 }
 
 export class UserModel{
+    /** 普通消耗品按物品编号叠加的实际库存 */
+    private _consumableCounts: Record<string, number> = Object.create(null);
+
+    /** 汇总消耗品配置中的实际库存，碎片读取角色现有数量 */
+    public getConsumableItems() {
+        /** 各角色实际持有的碎片数量 */
+        const counts = { ...this._consumableCounts };
+        for (const hero of this.heroList) {
+            /** 角色对应的碎片物品编号 */
+            const itemId = app.heroRuntimeData.getHeroRuntime(hero.heroId).fragmentItemId;
+            counts[itemId] = hero.fragmentCount;
+        }
+        /** 当前消耗品配置表，库存仅展示有效配置中的物品 */
+        const table = app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData');
+        /** 已持有的可叠加物品列表 */
+        const items: { itemId: number; count: number }[] = [];
+        for (const key of Object.keys(table)) {
+            /** 对应配置物品的实际数量 */
+            const count = counts[key];
+            if (count > 0) items.push({ itemId: Number(key), count });
+        }
+        return items;
+    }
+
+    /** 发放消耗品，碎片沿用角色入口，其他物品叠加并持久化 */
+    public addConsumableItem(itemId: number, count: number) {
+        /** 本次发放物品的消耗品配置 */
+        const row = app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData')[String(itemId)];
+        if (row === undefined || !Number.isSafeInteger(count) || count <= 0) {
+            throw new Error(`[UserModel] 消耗品发放数据非法: itemId=${itemId}, count=${count}`);
+        }
+        if (row.itemType === 'fragment') {
+            app.heroDataSystem.addHeroFragments(itemId, count);
+        } else {
+            /** 发放前的库存记录，未持有的物品没有记录 */
+            const previous = this._consumableCounts[itemId];
+            /** 本次发放后的叠加数量 */
+            const total = (previous === undefined ? 0 : previous) + count;
+            if (!Number.isSafeInteger(total)) throw new Error(`[UserModel] 消耗品数量超出安全整数范围: itemId=${itemId}`);
+            this._consumableCounts[itemId] = total;
+            try {
+                this.saveToLocalCache();
+            } catch (error) {
+                if (previous === undefined) delete this._consumableCounts[itemId];
+                else this._consumableCounts[itemId] = previous;
+                throw error;
+            }
+            app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        }
+    }
+
+    /** 校验并复制外部消耗品存档，旧版本缺少该字段时初始化空库存 */
+    private cloneConsumableCounts(data: Record<string, number> | undefined) {
+        /** 与外部存档隔离的库存副本 */
+        const counts: Record<string, number> = Object.create(null);
+        if (data !== undefined) {
+            if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new Error('[UserModel] 消耗品库存存档非法');
+            for (const [key, count] of Object.entries(data)) {
+                if (!Number.isSafeInteger(Number(key)) || Number(key) <= 0 || String(Number(key)) !== key || !Number.isSafeInteger(count) || count <= 0) {
+                    throw new Error(`[UserModel] 消耗品库存存档非法: itemId=${key}, count=${count}`);
+                }
+                counts[key] = count;
+            }
+        }
+        return counts;
+    }
     /** 账号天赋进度，和金币一起写入本地与云端快照 */
     public readonly talent = new TalentData(
         () => app.dataConfig.getTable<Record<string, TalentRow>>('talentData'),
@@ -260,7 +328,7 @@ export class UserModel{
         } else if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
             this.equipment.addItem(itemId, count);
         } else {
-            app.heroDataSystem.addHeroFragments(itemId, count);
+            this.addConsumableItem(itemId, count);
         }
     }
 
@@ -271,7 +339,7 @@ export class UserModel{
             if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
                 this.equipment.addItem(itemId, count);
             } else {
-                app.heroDataSystem.addHeroFragments(itemId, count);
+                this.addConsumableItem(itemId, count);
             }
         } catch (error) {
             this._gold += price;
@@ -1115,6 +1183,7 @@ export class UserModel{
             },
             progress: {
                 equipment: this.equipment.snapshot(),
+                consumableCounts: { ...this._consumableCounts },
                 dailyShop: this.dailyShop.snapshot(),
                 dailySign: this.dailySign.snapshot(),
                 talentLevel: this.talent.level,
@@ -1153,6 +1222,7 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        this._consumableCounts = this.cloneConsumableCounts(progressCacheData.consumableCounts);
         this.talent.restore(progressCacheData.talentLevel);
         this.dailySign.restore(progressCacheData.dailySign);
         this.dailyShop.restore(progressCacheData.dailyShop);

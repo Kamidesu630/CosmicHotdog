@@ -135,11 +135,13 @@ export class BackpackPopWindow extends CommonPopupWindow {
         scrollView.scrollToTop(0);
     }
 
-    /** 局外只读取实际装备库存，不把金币和体力转换成道具 */
+    /** 局外展示装备表与消耗品表对应的实际库存 */
     private getItems(): BackpackItem[] {
-        return this._isHome
-            ? app.userModel.equipment.getAllInstances().map(item => ({ ...item, count: 1 }))
-            : app.combatData.getBattleBackpackItems();
+        if (!this._isHome) return app.combatData.getBattleBackpackItems();
+        /** 保留独立编号和强化等级的装备库存 */
+        const items: BackpackItem[] = app.userModel.equipment.getAllInstances().map(item => ({ ...item, count: 1 }));
+        items.push(...app.userModel.getConsumableItems());
+        return items;
     }
 
     /** 按需刷新数据，强化事件更新等级并复用现有可见节点 */

@@ -83,7 +83,7 @@ test('真实用户发奖方法将金币、装备和碎片路由到项目现有�
     /** 配置及角色碎片入口 */
     const app = { dataConfig: { getTable: readConfig }, heroDataSystem: { addHeroFragments: (...args) => grants.push(['fragment', ...args]) } };
     /** 正式用户模型中的签到发奖方法 */
-    const User = extractClass('assets/script/model/userModel.ts', ['grantDailySignReward'], { app });
+    const User = extractClass('assets/script/model/userModel.ts', ['grantDailySignReward', 'addConsumableItem'], { app });
     /** 待核验的发奖用户 */
     const user = new User();
     user.addGold = (...args) => grants.push(['gold', ...args]);
@@ -91,6 +91,40 @@ test('真实用户发奖方法将金币、装备和碎片路由到项目现有�
     for (const row of Object.values(readConfig('dailySignData'))) user.grantDailySignReward(row.rewardIds, row.rewardCounts);
     assert.deepEqual(grants, [['gold', 50, '每日签到'], ['equipment', 602, 1], ['equipment', 607, 1], ['equipment', 612, 1],
         ['equipment', 617, 1], ['equipment', 622, 1], ['fragment', 20001, 20]]);
+});
+
+test('普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存', () => {
+    /** 正式配置及库存刷新通知记录 */
+    const events = [];
+    /** 本次库存测试的应用依赖 */
+    const app = { dataConfig: { getTable: readConfig }, notification: { emit: event => events.push(event) } };
+    /** 使用正式发放、购买及外部存档校验方法 */
+    const User = extractClass('assets/script/model/userModel.ts', [
+        'addConsumableItem', 'purchaseDailyShopGoods', 'cloneConsumableCounts',
+    ], { app, AppEventType: { UPDATE_HERO_PROFILE_EVENT: 'inventory', GAME_UPDATE_GOLD: 'gold' } });
+    /** 当前测试用户 */
+    const user = new User();
+    user._consumableCounts = user.cloneConsumableCounts(undefined);
+    user._gold = 1000;
+    user.saveToLocalCache = () => {};
+    user.addConsumableItem(20003, 2);
+    user.addConsumableItem(20003, 3);
+    assert.equal(user._consumableCounts[20003], 5);
+    assert.deepEqual(events, ['inventory', 'inventory']);
+    /** 与用户运行时状态隔离的库存快照 */
+    const snapshot = user.cloneConsumableCounts(user._consumableCounts);
+    snapshot[20003] = 8;
+    assert.equal(user._consumableCounts[20003], 5);
+    user.saveToLocalCache = () => { throw new Error('库存保存失败'); };
+    assert.throws(() => user.purchaseDailyShopGoods(20003, 2, 100), /库存保存失败/);
+    assert.equal(user._gold, 1000);
+    assert.equal(user._consumableCounts[20003], 5);
+    assert.equal(events.length, 2);
+    assert.throws(() => user.addConsumableItem(20003, -1), /发放数据非法/);
+    assert.throws(() => user.addConsumableItem(99999, 1), /发放数据非法/);
+    for (const data of [null, [], { 20003: -1 }, { 20003: 1.5 }, { invalid: 1 }]) {
+        assert.throws(() => user.cloneConsumableCounts(data), /库存存档非法/);
+    }
 });
 
 test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换', () => {
