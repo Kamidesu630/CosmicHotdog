@@ -12,7 +12,6 @@ import { HeadSelectWindow } from "../game/window/headSelectWindow";
 import { HeroWindow } from "../game/window/heroWindow";
 import { OverWindow } from "../game/window/overWindow";
 import { SettingWindow } from "../game/window/settingWindow";
-import { ShopUpgradeWindow } from "../game/window/shopUpgradeWindow";
 import { StartWindow } from "../game/window/startWindow";
 import { TaskWindow } from "../game/window/taskWindow";
 import { TipsWindow } from "../game/window/tipsWindow";
@@ -175,15 +174,6 @@ export class WindowConfig {
             bundleName:"victoryWindow",
             script:VictoryWindow,
             isBottomAnimation:true,
-        })
-        // 商店升级界面
-        this.addConfig({
-            eventName:AppEventType.GAME_SHOP_ATTRIBUTE_WINDOW,
-            prefabPath:"prefab/window/shopUpgradeWindow",
-            bundleName:"shopUpgradeWindow",
-            script:ShopUpgradeWindow,
-            isPopUpAnim:true,
-            hideStartMain: true,
         })
         // 战斗准备界面
         this.addConfig({
