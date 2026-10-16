@@ -1,4 +1,4 @@
-import { _decorator } from 'cc';
+import { _decorator, Animation, ParticleSystem2D } from 'cc';
 import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { ItemIcon, ItemIconData } from '../common/itemIcon';
@@ -13,6 +13,7 @@ export class GetItemWindow extends BaseWindow {
         super();
         this.views['item'] = null;
         this.views['touch'] = null;
+        this.views['startParticle'] = null;
     }
 
     public initUI(data: ItemIconData) {
@@ -24,6 +25,8 @@ export class GetItemWindow extends BaseWindow {
     private addListener(data: ItemIconData) {
         this.views['item'].getComponent(ItemIcon).initUI(data);
         this.bindClickEvent(this.views['touch'], this.closeSelf, true, 'close');
+        this.node.getComponent(Animation).play();
+        this.views['startParticle'].getComponent(ParticleSystem2D).resetSystem();
         app.audioMgr.playGetItemClip();
     }
 }
