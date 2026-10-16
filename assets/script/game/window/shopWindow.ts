@@ -139,7 +139,7 @@ export class ShopWindow extends BaseWindow {
             /** 对应槽位商品 */
             const offer = offers[i];
             product.slotId = offer.slotId;
-            product.item.setData({ itemId: offer.itemId });
+            product.item.setData({ itemId: offer.itemId, descriptionEnabled: false });
             product.name.string = offer.name;
             product.quantity.string = `x${offer.quantity}`;
             product.price.string = `${offer.price}`;

@@ -124,7 +124,7 @@ test('数量和强化等级按需显示，相同物品不重复请求图片', as
     icon.setData({ itemId: 101, count: 4, enhanceLevel: 5 });
     assert.equal(requests.length, 2);
     assert.equal(icon._levelLabel.string, 'Lv.5');
-    assert.equal(icon._countLabel.string, '4');
+    assert.equal(icon._countLabel.string, 'x4');
     assert.equal(icon.views.countText.active, true);
     requests.forEach(request => request.resolve(request.url));
     await flush();
@@ -281,4 +281,21 @@ test('描述触摸节点结束事件关闭气泡并阻止冒泡重新展开', ()
     assert.equal(icon.views.desc.active, false);
     icon.node.click();
     assert.equal(icon.views.desc.active, true);
+});
+
+test('商店列表可关闭描述，购买详情默认允许，复用时关闭已展开气泡', () => {
+    /** 模拟列表和购买详情的独立图标 */
+    const { icon, createIcon } = createContext();
+    /** 购买确认中的物品图标 */
+    const detail = createIcon();
+    icon.setData({ itemId: 20001, descriptionEnabled: false });
+    icon.node.click();
+    assert.equal(icon.views.desc.active, false);
+    detail.setData({ itemId: 20001 });
+    detail.node.click();
+    assert.equal(detail.views.desc.active, true);
+    detail.setData({ itemId: 20001, descriptionEnabled: false });
+    assert.equal(detail.views.desc.active, false);
+    detail.node.click();
+    assert.equal(detail.views.desc.active, false);
 });

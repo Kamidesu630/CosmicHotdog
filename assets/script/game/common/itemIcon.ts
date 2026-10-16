@@ -17,6 +17,8 @@ export interface ItemIconData {
     count?: number;
     /** 装备强化等级，不传时隐藏 */
     enhanceLevel?: number;
+    /** 是否允许点击显示描述，默认允许，商店列表关闭 */
+    descriptionEnabled?: boolean;
 }
 
 /** 各物品配置表共用的展示字段 */
@@ -131,8 +133,8 @@ export class ItemIcon extends BaseWindow {
             const config = this.getRow(data.itemId);
             /** 当前物品的静态展示配置 */
             const row = { ...config.row };
-            if (this._itemId !== data.itemId) this.hideDescription();
-            this._descriptionRow = config.isEquipment ? null : row;
+            if (this._itemId !== data.itemId || data.descriptionEnabled === false) this.hideDescription();
+            this._descriptionRow = config.isEquipment || data.descriptionEnabled === false ? null : row;
             if (data.grade !== undefined) {
                 if (!Number.isInteger(data.grade) || data.grade < 1 || data.grade > 5) throw new Error(`[ItemIcon] 展示品质非法: grade=${data.grade}`);
                 row.grade = data.grade;
@@ -143,7 +145,7 @@ export class ItemIcon extends BaseWindow {
             this.views['count'].active = data.count !== undefined;
             this.views['countText'].active = true;
             this._levelLabel.string = data.enhanceLevel === undefined ? '' : `Lv.${data.enhanceLevel}`;
-            this._countLabel.string = data.count === undefined ? '' : `${data.count}`;
+            this._countLabel.string = data.count === undefined ? '' : `x${data.count}`;
             if (this._itemId !== data.itemId || this._grade !== (row.grade === undefined ? 0 : row.grade) || (!this._loading && this._iconSprite.spriteFrame === null)) {
                 this._itemId = data.itemId;
                 this._grade = row.grade === undefined ? 0 : row.grade;
