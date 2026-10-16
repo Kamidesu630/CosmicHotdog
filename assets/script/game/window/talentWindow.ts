@@ -112,6 +112,7 @@ export class TalentWindow extends BaseWindow {
             this._items.push(this.createItem(node));
         }
         this._selected = Math.min(app.userModel.talent.level, app.userModel.talent.rows.length - 1);
+        // 滚动事件随子节点销毁自动清理，窗口销毁时不再访问已释放的 ScrollView。
         this._scroll.node.on(ScrollView.EventType.SCROLLING, this.refreshVisible, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshState, this);
         this.centerSelected(0);
@@ -153,7 +154,7 @@ export class TalentWindow extends BaseWindow {
         this.bindClickEvent(mainIcon, () => {
             this._selected = item.index;
             this.refreshState();
-            this.centerSelected(0.25);
+            this.centerSelected(1.5);
         });
         this.bindClickEvent(confirm.getChildByName('btn_1'), () => this.evolve(item));
         return item;
@@ -274,8 +275,4 @@ export class TalentWindow extends BaseWindow {
         }
     }
 
-    protected onDestroy() {
-        this._scroll.node.off(ScrollView.EventType.SCROLLING, this.refreshVisible, this);
-        super.onDestroy();
-    }
 }

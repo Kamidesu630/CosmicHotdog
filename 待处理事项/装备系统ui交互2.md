@@ -15,3 +15,6 @@ intensify下辖一个btn_1节点，点击如果金币足够则强化一级装备
 decompose下辖一个btn_1节点，点击分解装备，并返还一定金币（暂时不需要处理）；
 
 节点获取方式采用this.views['left'].getChildByName('equip_1')；类似这样的形式，不改节点名称
+
+优化v2：
+总体逻辑是正确的

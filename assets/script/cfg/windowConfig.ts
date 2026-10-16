@@ -363,7 +363,8 @@ export class WindowConfig {
             prefabPath:"prefab/window/talentWindow",
             bundleName:"shopUpgradeWindow",
             script:TalentWindow,
-            isPopUpAnim:true,
+            isBottomAnimation:true,
+            hideStartMain: true,
         })
     }
 }
