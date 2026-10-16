@@ -131,12 +131,13 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     /** 使用真实数据模型的窗口应用依赖 */
     const app = { userModel: { dailySign: new DailySignData(() => readConfig('dailySignData'), () => {}) } };
     /** 真实窗口刷新方法 */
-    const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['refreshStatus'], {
+    const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['refreshStatus', 'hideTips'], {
         app, Color: { WHITE: '#FFFFFF', BLACK: '#000000' },
     });
     /** 待核验的七天窗口 */
     const window = new Window();
     window._claimableColor = '#FFEB00';
+    window._openTips = null;
     window._days = Array.from({ length: 7 }, (_, index) => ({ isEquipment: index >= 1 && index <= 5,
         button: {}, locked: {}, claimable: {}, claimed: {},
         day: {}, icon: {}, num: {}, check: {}, stats: {} }));
@@ -158,11 +159,11 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     assert.equal(first.claimable.active, false);
     assert.equal(first.claimed.active, true);
     assert.equal(first.check.active, true);
-    assert.equal(first.button.interactable, false);
+    assert.equal(first.button.interactable, true);
     assert.equal(first.stats.string, '已领取');
     assert.equal(first.day.color, '#FFFFFF');
     assert.equal(first.stats.color, '#FFFFFF');
-    assert.equal(second.button.interactable, false);
+    assert.equal(second.button.interactable, true);
     /** 次日本地零点 */
     const tomorrow = app.userModel.dailySign.today + 86400000;
     Object.defineProperty(app.userModel.dailySign, 'today', { get: () => tomorrow });
@@ -171,7 +172,7 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     assert.equal(second.stats.string, '待领取');
 });
 
-test('装备详情暂不开放，只有待领取点击发奖，其他状态不打开弹窗', () => {
+test('待领取点击发奖，未开启及已领取点击切换唯一描述且不打开奖励或装备弹窗', () => {
     /** 实际发奖记录 */
     const grants = [];
     /** 打开的窗口和初始化数据 */
@@ -188,17 +189,28 @@ test('装备详情暂不开放，只有待领取点击发奖，其他状态不�
         uiMgr: { showUniqueWindow: (event, data) => { opened.push({ event, data }); return Promise.resolve(); } },
     };
     /** 实际领取和详情分支 */
-    const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['onClickReward', 'claim'], {
+    const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['onClickReward', 'claim', 'hideTips', 'onDisable'], {
         app, AppEventType: { GAME_EQUIP_POP_WINDOW: 'detail', GAME_GET_ITEM_WINDOW: 'reward' },
     });
     /** 待核验窗口 */
     const window = new Window();
-    window._days = app.userModel.dailySign.rewards.map(row => ({ isEquipment: equipmentTable[row.rewardIds] !== undefined }));
-    window.refreshStatus = () => {};
+    window._openTips = null;
+    window._days = app.userModel.dailySign.rewards.map(() => ({
+        tips: {
+            node: { active: false, parent: { children: [] }, setSiblingIndex() {} },
+            show() { this.node.active = true; },
+        },
+    }));
+    window.refreshStatus = () => window.hideTips();
     window.onClickReward(2);
+    assert.equal(window._days[1].tips.node.active, true);
     assert.equal(opened.length, 0);
     assert.equal(grants.length, 0);
     window.onClickReward(7);
+    assert.equal(window._days[1].tips.node.active, false);
+    assert.equal(window._days[6].tips.node.active, true);
+    window.onClickReward(7);
+    assert.equal(window._days[6].tips.node.active, false);
     assert.equal(opened.length, 0);
     app.userModel.dailySign.restore({ claimedDays: 1, lastClaimDate: app.userModel.dailySign.today - 86400000 });
     window.onClickReward(2);
@@ -207,8 +219,69 @@ test('装备详情暂不开放，只有待领取点击发奖，其他状态不�
     window.onClickReward(2);
     assert.equal(opened.length, 1);
     assert.equal(grants.length, 1);
+    assert.equal(window._days[1].tips.node.active, true);
     window.onClickReward(1);
     assert.equal(opened.length, 1);
+    assert.equal(window._days[1].tips.node.active, false);
+    assert.equal(window._days[0].tips.node.active, true);
+    window.onDisable();
+    assert.equal(window._days[0].tips.node.active, false);
+});
+
+test('共用描述框填入名称和描述，按换行增高，触摸结束关闭并阻止冒泡', () => {
+    /** 描述背景和内容尺寸 */
+    const background = { height: 121 };
+    const contentSize = { height: 28.98 };
+    /** 名称文本 */
+    const name = { string: '' };
+    /** 本次描述实际渲染后的高度 */
+    let contentHeight = 28.98;
+    /** 描述文本按本次实际换行高度更新尺寸 */
+    const content = { string: '', lineHeight: 23, updateRenderData() { contentSize.height = contentHeight; } };
+    /** 通过组件类型区分内容文本和尺寸 */
+    class Label {}
+    class UITransform {}
+    /** 已注册的触摸结束回调 */
+    let touchEnd;
+    /** 正式描述初始化与显示方法 */
+    const Tips = extractClass('assets/script/game/common/itemDesc.ts', ['addListener', 'show', 'onTouchClose'], {
+        Label, UITransform, Widget: class {}, Node: { EventType: { TOUCH_END: 'touch-end' } },
+    });
+    /** 当前描述实例 */
+    const tips = new Tips();
+    tips.node = { active: true, getComponent: () => background };
+    tips.views = {
+        itemDescName: { getComponent: type => type === Label ? name : { updateAlignment() {} } },
+        itemDescContent: { getComponent: type => type === Label ? content : contentSize },
+        itemDescTouch: { on(type, callback, owner) {
+            assert.equal(type, 'touch-end');
+            touchEnd = event => callback.call(owner, event);
+        } },
+    };
+    tips.addListener({ name: '角色碎片', desc: '三行物品描述' });
+    assert.equal(name.string, '角色碎片');
+    assert.equal(content.string, '三行物品描述');
+    assert.equal(tips.node.active, false);
+    tips.show();
+    assert.equal(tips.node.active, true);
+    assert.equal(background.height, 121);
+    contentHeight = 51.98;
+    tips.show();
+    assert.equal(background.height, 144);
+    contentHeight = 74.98;
+    tips.show();
+    assert.equal(background.height, 167);
+    tips.show();
+    assert.equal(background.height, 167);
+    tips.addListener({ name: '勾玉', desc: '单行描述' });
+    contentHeight = 28.98;
+    tips.show();
+    assert.equal(background.height, 121);
+    /** 当前触摸的传播状态 */
+    const event = { propagationStopped: false };
+    touchEnd(event);
+    assert.equal(tips.node.active, false);
+    assert.equal(event.propagationStopped, true);
 });
 
 test('启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点', () => {
@@ -306,6 +379,14 @@ test('签到预制体保留原名子节点且层级组件匹配，首页入口�
         const root = contents[0]._children.map(ref => prefab[ref.__id__]).find(node => node._name === 'root');
         /** 当前格子内部节点，按实际层级获取 */
         const children = root._children.map(ref => prefab[ref.__id__]);
+        /** 每天描述实例的唯一名称及默认隐藏设置 */
+        const tipInfo = children.filter(node => node._prefab !== undefined).map(node => prefab[node._prefab.__id__])
+            .find(info => info.asset && info.asset.__uuid__ === '0e1e8214-e56a-4d83-a9bf-df2ea1bdf2cf');
+        assert.ok(tipInfo);
+        /** 嵌套预制体上的名称和显隐覆盖 */
+        const overrides = prefab[tipInfo.instance.__id__].propertyOverrides.map(ref => prefab[ref.__id__]);
+        assert.equal(overrides.find(row => row.propertyPath[0] === '_name').value, `dailySignTips_${day}`);
+        assert.equal(overrides.find(row => row.propertyPath[0] === '_active').value, false);
         for (const name of ['locked', 'claimable', 'claimed', 'day', 'icon', 'num', 'check', 'stats']) {
             assert.equal(children.filter(node => node._name === name).length, 1, `content_${day}/root/${name}`);
         }

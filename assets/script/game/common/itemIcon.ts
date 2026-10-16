@@ -1,6 +1,7 @@
-import { _decorator, EventTouch, isValid, Label, Node, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { _decorator, isValid, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
+import { ItemDesc } from './itemDesc';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
@@ -40,20 +41,8 @@ export class ItemIcon extends BaseWindow {
     private static _descriptionOwner: ItemIcon = null;
     /** 当前非装备物品配置，装备和空槽不显示气泡 */
     private _descriptionRow: ItemIconRow = null;
-    /** 气泡背景尺寸组件 */
-    private _descriptionTransform: UITransform;
-    /** 描述内容尺寸组件 */
-    private _contentTransform: UITransform;
-    /** 气泡名称文本 */
-    private _nameLabel: Label;
-    /** 气泡描述文本 */
-    private _contentLabel: Label;
-    /** 气泡名称顶部对齐组件 */
-    private _nameWidget: Widget;
-    /** 气泡原始背景高度，已预留两行描述空间 */
-    private _descriptionBaseHeight = 0;
-    /** 原始背景可容纳的两行描述高度 */
-    private _contentBaseHeight = 0;
+    /** 预制体上已绑定的共用物品描述组件 */
+    private _description: ItemDesc;
     /** 是否已经缓存固定组件 */
     private _initialized = false;
     /** 当前展示的物品编号 */
@@ -85,10 +74,7 @@ export class ItemIcon extends BaseWindow {
         this.views['countText'] = null;
         this.views['lock'] = null;
         this.views['scele'] = null;
-        this.views['desc'] = null;
-        this.views['itemDescName'] = null;
-        this.views['itemDescContent'] = null;
-        this.views['itemDescTouch'] = null;
+        this.views['itemDesc'] = null;
     }
 
     /** 初始化固定组件并显示传入的物品 */
@@ -104,16 +90,9 @@ export class ItemIcon extends BaseWindow {
             this._iconSprite = this.views['iconImage'].getComponent(Sprite);
             this._levelLabel = this.views['levelText'].getComponent(Label);
             this._countLabel = this.views['countText'].getComponent(Label);
-            this._descriptionTransform = this.views['desc'].getComponent(UITransform);
-            this._contentTransform = this.views['itemDescContent'].getComponent(UITransform);
-            this._nameLabel = this.views['itemDescName'].getComponent(Label);
-            this._contentLabel = this.views['itemDescContent'].getComponent(Label);
-            this._nameWidget = this.views['itemDescName'].getComponent(Widget);
-            this._descriptionBaseHeight = this._descriptionTransform.height;
-            this._contentBaseHeight = this._contentTransform.height + this._contentLabel.lineHeight;
-            this.views['desc'].active = false;
+            this._description = this.views['itemDesc'].getComponent(ItemDesc);
+            this._description.node.active = false;
             this.node.on(Node.EventType.TOUCH_END, this.showDescription, this);
-            this.views['itemDescTouch'].on(Node.EventType.TOUCH_END, this.onDescriptionTouch, this);
             this.views['lock'].active = false;
             this.setSelected(false);
             this._initialized = true;
@@ -191,33 +170,22 @@ export class ItemIcon extends BaseWindow {
     /** 点击当前展开物品时隐藏，点击其他非装备时切换描述 */
     private showDescription() {
         /** 本次点击前是否已经展开当前物品 */
-        const wasShown = ItemIcon._descriptionOwner === this;
+        const wasShown = ItemIcon._descriptionOwner === this && this._description.node.active;
         if (ItemIcon._descriptionOwner !== null) {
             ItemIcon._descriptionOwner.hideDescription();
         }
         if (!wasShown && this._descriptionRow !== null) {
-            this._nameLabel.string = this._descriptionRow.name;
-            this._contentLabel.string = this._descriptionRow.desc;
-            this.views['desc'].active = true;
-            this._contentLabel.updateRenderData(true);
-            this._descriptionTransform.height = this._descriptionBaseHeight +
-                Math.max(0, this._contentTransform.height - this._contentBaseHeight);
-            this._nameWidget.updateAlignment();
-            this.views['desc'].setPosition(0, this.node.getComponent(UITransform).height / 2, 0);
+            this._description.initUI(this._descriptionRow);
+            this._description.node.setPosition(0, this.node.getComponent(UITransform).height / 2, 0);
+            this._description.show();
             ItemIcon._descriptionOwner = this;
         }
-    }
-
-    /** 触摸遮罩时关闭气泡，阻止事件冒泡到物品后再次展开 */
-    private onDescriptionTouch(event: EventTouch) {
-        event.propagationStopped = true;
-        this.hideDescription();
     }
 
     /** 仅隐藏已有气泡，不回收或销毁节点 */
     private hideDescription() {
         if (ItemIcon._descriptionOwner === this) {
-            this.views['desc'].active = false;
+            this._description.node.active = false;
             ItemIcon._descriptionOwner = null;
         }
     }

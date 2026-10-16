@@ -9,6 +9,8 @@ const test = require('node:test');
 const root = path.resolve(__dirname, '..');
 /** 公共物品预制体 */
 const common = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/common/prefab/itemIcon.prefab'), 'utf8'));
+/** 图标与签到共用的描述预制体 */
+const descriptionPrefab = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/common/prefab/itemDesc.prefab'), 'utf8'));
 /** 装备界面预制体 */
 const equipment = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/lobby/ui/equipWindow/prefab/window/equipWindow.prefab'), 'utf8'));
 
@@ -72,21 +74,40 @@ function createContext(objects = common, index = 1) {
     const baseView = load('assets/script/framework/base/baseView.ts', { cc, '../../app': { default: app } });
     /** 正式窗口基类 */
     const baseWindow = load('assets/script/framework/base/baseWindow.ts', { cc, './baseView': baseView });
+    /** 正式共用描述组件，测试不替换描述展示逻辑 */
+    const description = load('assets/script/game/common/itemDesc.ts', { cc, '../../framework/base/baseWindow': baseWindow });
+    /** 描述预制体中实际绑定的脚本标识 */
+    const descriptionType = descriptionPrefab[1]._components.map(ref => descriptionPrefab[ref.__id__].__type__).find(type => !type.startsWith('cc.'));
     /** 正式物品组件 */
-    const { ItemIcon } = load('assets/script/game/common/itemIcon.ts', { cc, '../../app': { default: app }, '../../framework/base/baseWindow': baseWindow });
+    const { ItemIcon } = load('assets/script/game/common/itemIcon.ts', { cc, '../../app': { default: app }, '../../framework/base/baseWindow': baseWindow, './itemDesc': description });
     /** 按预制体结构建立测试节点，组件缺失会立即抛错 */
-    function build(nodeIndex) {
+    function build(nodeIndex, serializedObjects = objects) {
         /** 当前序列化节点 */
-        const serialized = objects[nodeIndex];
+        const serialized = serializedObjects[nodeIndex];
+        if (serialized._components === undefined) {
+            /** 展开真实的嵌套描述预制体并应用实例名称和显隐覆盖 */
+            const info = serializedObjects[serialized._prefab.__id__];
+            assert.equal(info.asset.__uuid__, '0e1e8214-e56a-4d83-a9bf-df2ea1bdf2cf');
+            /** 当前嵌套描述节点 */
+            const node = build(1, descriptionPrefab);
+            for (const ref of serializedObjects[info.instance.__id__].propertyOverrides) {
+                /** 当前实例的属性覆盖 */
+                const override = serializedObjects[ref.__id__];
+                if (override.propertyPath[0] === '_name') node.name = override.value;
+                if (override.propertyPath[0] === '_active') node.active = override.value;
+            }
+            return node;
+        }
         /** 当前固定组件集合 */
         const components = new Map();
         for (const ref of serialized._components) {
             /** 当前序列化组件类型 */
-            const type = objects[ref.__id__].__type__;
+            const type = serializedObjects[ref.__id__].__type__;
             if (type === 'cc.Sprite') components.set(Sprite, new Sprite());
-            if (type === 'cc.Label') components.set(Label, Object.assign(new Label(), { lineHeight: objects[ref.__id__]._lineHeight }));
-            if (type === 'cc.UITransform') components.set(UITransform, Object.assign(new UITransform(), objects[ref.__id__]._contentSize));
+            if (type === 'cc.Label') components.set(Label, Object.assign(new Label(), { lineHeight: serializedObjects[ref.__id__]._lineHeight }));
+            if (type === 'cc.UITransform') components.set(UITransform, Object.assign(new UITransform(), serializedObjects[ref.__id__]._contentSize));
             if (type === 'cc.Widget') components.set(Widget, new Widget());
+            if (type === descriptionType) components.set(description.ItemDesc, new description.ItemDesc());
         }
         if (components.has(Label)) {
             components.get(Label).transform = components.get(UITransform);
@@ -94,14 +115,17 @@ function createContext(objects = common, index = 1) {
         }
         /** 节点上已绑定的点击事件 */
         const listeners = [];
-        return {
+        /** 已恢复组件绑定的当前节点 */
+        const node = {
             name: serialized._name, active: serialized._active, valid: true,
-            children: serialized._children.map(ref => build(ref.__id__)),
+            children: serialized._children.map(ref => build(ref.__id__, serializedObjects)),
             getComponent: type => components.get(type),
             on: (type, callback, owner) => listeners.push(event => callback.call(owner, event)),
             click: (event = { propagationStopped: false }) => listeners.forEach(callback => callback(event)),
             setPosition(x, y, z) { this.position = { x, y, z }; },
         };
+        if (components.has(description.ItemDesc)) components.get(description.ItemDesc).node = node;
+        return node;
     }
     /** 当前测试图标 */
     function createIcon() {
@@ -190,7 +214,7 @@ test('公共预制体和六个装备槽均绑定组件，固定节点可由真�
             const { icon } = createContext(objects, index);
             assert.equal(icon.views.icon.active, false);
             assert.equal(icon.views.count.active, false);
-            assert.equal(icon.views.desc.active, false);
+            assert.equal(icon.views.itemDesc.active, false);
             icon.setSelected(true);
             assert.equal(icon.views.scele.active, true);
         }
@@ -206,25 +230,25 @@ test('非装备再次点击隐藏，再次展开不累加高度，切换时保�
     const other = createIcon();
     icon.setData({ itemId: 501 });
     icon.node.click();
-    assert.equal(icon.views.desc.active, true);
-    assert.equal(icon._nameLabel.string, '勾玉');
-    assert.equal(icon._contentLabel.string, '通用货币，可用于购买与养成。');
-    assert.equal(icon._descriptionTransform.height, 144);
-    assert.deepEqual(icon.views.desc.position, { x: 0, y: 50, z: 0 });
+    assert.equal(icon.views.itemDesc.active, true);
+    assert.equal(icon._description._nameLabel.string, '勾玉');
+    assert.equal(icon._description._content.string, '通用货币，可用于购买与养成。');
+    assert.equal(icon._description._background.height, 144);
+    assert.deepEqual(icon.views.itemDesc.position, { x: 0, y: 50, z: 0 });
     icon.initUI({ itemId: 501 });
     icon.node.click();
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
     icon.node.click();
-    assert.equal(icon.views.desc.active, true);
-    assert.equal(icon._descriptionTransform.height, 144);
+    assert.equal(icon.views.itemDesc.active, true);
+    assert.equal(icon._description._background.height, 144);
     other.setData({ itemId: 20001 });
     other.node.click();
-    assert.equal(icon.views.desc.active, false);
-    assert.equal(other.views.desc.active, true);
+    assert.equal(icon.views.itemDesc.active, false);
+    assert.equal(other.views.itemDesc.active, true);
     icon.setData({ itemId: 101 });
     icon.node.click();
-    assert.equal(icon.views.desc.active, false);
-    assert.equal(other.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
+    assert.equal(other.views.itemDesc.active, false);
 });
 
 test('气泡随物品切换、空槽、界面隐藏和销毁关闭，重新点击可再次显示', () => {
@@ -233,22 +257,22 @@ test('气泡随物品切换、空槽、界面隐藏和销毁关闭，重新点�
     icon.setData({ itemId: 501 });
     icon.node.click();
     icon.setData({ itemId: 20001 });
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
     icon.node.click();
-    assert.equal(icon._descriptionTransform.height, 167);
+    assert.equal(icon._description._background.height, 167);
     icon.showEmpty();
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
     icon.node.click();
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
     icon.setData({ itemId: 501 });
     icon.node.click();
     icon.onDisable();
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
     icon.node.click();
-    assert.equal(icon._descriptionTransform.height, 144);
+    assert.equal(icon._description._background.height, 144);
     icon.onDisable();
     icon.onDestroy();
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
 });
 
 test('嵌套图标的描述节点不会抢占宿主窗口的名称和内容绑定', () => {
@@ -275,12 +299,12 @@ test('描述触摸节点结束事件关闭气泡并阻止冒泡重新展开', ()
     const event = { propagationStopped: false };
     icon.setData({ itemId: 501 });
     icon.node.click();
-    assert.equal(icon.views.desc.active, true);
-    icon.views.itemDescTouch.click(event);
+    assert.equal(icon.views.itemDesc.active, true);
+    icon._description.views.itemDescTouch.click(event);
     assert.equal(event.propagationStopped, true);
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
     icon.node.click();
-    assert.equal(icon.views.desc.active, true);
+    assert.equal(icon.views.itemDesc.active, true);
 });
 
 test('商店列表可关闭描述，购买详情默认允许，复用时关闭已展开气泡', () => {
@@ -290,12 +314,12 @@ test('商店列表可关闭描述，购买详情默认允许，复用时关闭�
     const detail = createIcon();
     icon.setData({ itemId: 20001, descriptionEnabled: false });
     icon.node.click();
-    assert.equal(icon.views.desc.active, false);
+    assert.equal(icon.views.itemDesc.active, false);
     detail.setData({ itemId: 20001 });
     detail.node.click();
-    assert.equal(detail.views.desc.active, true);
+    assert.equal(detail.views.itemDesc.active, true);
     detail.setData({ itemId: 20001, descriptionEnabled: false });
-    assert.equal(detail.views.desc.active, false);
+    assert.equal(detail.views.itemDesc.active, false);
     detail.node.click();
-    assert.equal(detail.views.desc.active, false);
+    assert.equal(detail.views.itemDesc.active, false);
 });

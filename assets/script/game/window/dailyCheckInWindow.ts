@@ -2,6 +2,7 @@
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
+import { ItemDesc } from '../common/itemDesc';
 // import type { EquipPopWindowData } from './equipPopWindow';
 
 /** 组件注册装饰器 */
@@ -11,6 +12,8 @@ const { ccclass } = _decorator;
 interface DailySignView {
     // /** 是否为允许预览详情的装备奖励，详情入口暂不开放 */
     // isEquipment: boolean;
+    /** 当前奖励的描述框 */
+    tips: ItemDesc;
     /** 签到按钮 */
     button: Button;
     /** 未开启背景 */
@@ -36,6 +39,8 @@ interface DailySignView {
 export class DailyCheckInWindow extends BaseWindow {
     /** 七天固定视图缓存 */
     private _days: DailySignView[] = [];
+    /** 当前展开的描述框，空值表示没有展开 */
+    private _openTips: ItemDesc = null;
     /** 待领取文本颜色 */
     private readonly _claimableColor = new Color(255, 235, 0, 255);
     /** 最近展示日期 */
@@ -51,6 +56,7 @@ export class DailyCheckInWindow extends BaseWindow {
         this.views['touch'] = null;
         for (let day = 1; day <= 7; day++) {
             this.views[`content_${day}`] = null;
+            this.views[`dailySignTips_${day}`] = null;
         }
     }
 
@@ -68,9 +74,18 @@ export class DailyCheckInWindow extends BaseWindow {
             const day = reward.day;
             /** 当前签到格子的根容器 */
             const root = this.views[`content_${day}`].getChildByName('root');
+            /** 当前奖励的配置及描述 */
+            const tableName = reward.rewardIds === 501 ? 'dropItemData' :
+                app.dataConfig.getTable('equipmentData')[String(reward.rewardIds)] !== undefined ? 'equipmentData' : 'consumableData';
+            /** 配置表中对应的名称和描述 */
+            const row = app.dataConfig.getTable<Record<string, { name: string; desc: string }>>(tableName)[String(reward.rewardIds)];
+            /** 使用描述预制体上已经绑定的组件 */
+            const tips = this.views[`dailySignTips_${day}`].getComponent(ItemDesc);
+            tips.initUI(row);
             /** 当前签到格子的组件，仅初始化时查找 */
             const view: DailySignView = {
                 // isEquipment: app.dataConfig.getTable('equipmentData')[String(reward.rewardIds)] !== undefined,
+                tips,
                 button: this.views[`content_${day}`].getComponent(Button),
                 locked: root.getChildByName('locked'),
                 claimable: root.getChildByName('claimable'),
@@ -112,6 +127,7 @@ export class DailyCheckInWindow extends BaseWindow {
 
     /** 统一刷新三态背景、按钮、勾选及文字颜色 */
     private refreshStatus() {
+        this.hideTips();
         this._displayDate = app.userModel.dailySign.today;
         for (let index = 0; index < this._days.length; index++) {
             /** 当前签到格子的视图 */
@@ -122,19 +138,19 @@ export class DailyCheckInWindow extends BaseWindow {
             view.claimable.active = status === 'claimable';
             view.claimed.active = status === 'claimed';
             view.check.active = status === 'claimed';
-            view.button.interactable = status === 'claimable';
+            view.button.interactable = true;
             view.stats.string = status === 'locked' ? '未开启' : status === 'claimable' ? '待领取' : '已领取';
             view.stats.color = status === 'claimable' ? Color.BLACK : Color.WHITE;
             view.day.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
         }
     }
 
-    /** 仅待领取时发奖，装备详情入口暂不开放 */
+    /** 待领取时发奖，其余状态切换物品描述 */
     private onClickReward(day: number) {
         if (app.userModel.dailySign.getStatus(day) === 'claimable') {
             this.claim(day);
         }
-        // 装备详情入口暂时关闭，后续需要时恢复此分支及装备按钮交互。
+        // 装备详情入口暂时关闭，后续需要时恢复此分支及相关声明。
         // else if (this._days[day - 1].isEquipment) {
         //     /** 当前奖励对应的装备配置编号 */
         //     const itemId = app.userModel.dailySign.rewards[day - 1].rewardIds;
@@ -146,6 +162,31 @@ export class DailyCheckInWindow extends BaseWindow {
         //         console.error('[DailyCheckInWindow] 签到装备详情打开失败', error);
         //     });
         // }
+        else {
+            /** 本次点击格子的描述框 */
+            const tips = this._days[day - 1].tips;
+            /** 点击前是否已经展开该描述 */
+            const wasShown = tips.node.active;
+            this.hideTips();
+            if (!wasShown) {
+                tips.node.setSiblingIndex(tips.node.parent.children.length - 1);
+                tips.show();
+                this._openTips = tips;
+            }
+        }
+    }
+
+    /** 隐藏当前描述，保留节点供下次复用 */
+    private hideTips() {
+        if (this._openTips !== null) {
+            this._openTips.node.active = false;
+            this._openTips = null;
+        }
+    }
+
+    /** 窗口隐藏时关闭描述 */
+    protected onDisable() {
+        this.hideTips();
     }
 
     /** 发奖完成后刷新状态并显示通用获得物品弹窗 */
