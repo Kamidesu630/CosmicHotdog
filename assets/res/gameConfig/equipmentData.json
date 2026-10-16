@@ -4,7 +4,7 @@
     "name": "布巾",
     "itemPath": "item/icon_item_head_1",
     "itemType": "head",
-    "desc": "占位",
+    "desc": "朴素的束发布巾。",
     "grade": 1,
     "effectKey": "maxHp",
     "effectValue": [
@@ -19,7 +19,7 @@
     "name": "道冠",
     "itemPath": "item/icon_item_head_2",
     "itemType": "head",
-    "desc": "占位",
+    "desc": "修道之人所戴法冠。",
     "grade": 2,
     "effectKey": "maxHp",
     "effectValue": [
@@ -34,7 +34,7 @@
     "name": "镇魂帽",
     "itemPath": "item/icon_item_head_3",
     "itemType": "head",
-    "desc": "占位",
+    "desc": "镇魂护顶的法帽。",
     "grade": 3,
     "effectKey": "armor",
     "effectValue": [
@@ -49,7 +49,7 @@
     "name": "玄铁盔",
     "itemPath": "item/icon_item_head_4",
     "itemType": "head",
-    "desc": "占位",
+    "desc": "玄铁铸就的坚盔。",
     "grade": 4,
     "effectKey": "armor",
     "effectValue": [
@@ -64,7 +64,7 @@
     "name": "天师冠",
     "itemPath": "item/icon_item_head_5",
     "itemType": "head",
-    "desc": "占位",
+    "desc": "天师传承的法冠。",
     "grade": 5,
     "effectKey": "maxHp",
     "effectValue": [
@@ -79,7 +79,7 @@
     "name": "布衣",
     "itemPath": "item/icon_item_clothing_1",
     "itemType": "clothing",
-    "desc": "占位",
+    "desc": "粗布缝制的衣衫。",
     "grade": 1,
     "effectKey": "maxHp",
     "effectValue": [
@@ -94,7 +94,7 @@
     "name": "护身道袍",
     "itemPath": "item/icon_item_clothing_2",
     "itemType": "clothing",
-    "desc": "占位",
+    "desc": "绘有护身符纹的道袍。",
     "grade": 2,
     "effectKey": "armor",
     "effectValue": [
@@ -109,7 +109,7 @@
     "name": "镇邪法衣",
     "itemPath": "item/icon_item_clothing_3",
     "itemType": "clothing",
-    "desc": "占位",
+    "desc": "镇邪护体的法衣。",
     "grade": 3,
     "effectKey": "maxHp",
     "effectValue": [
@@ -124,7 +124,7 @@
     "name": "玄铁甲",
     "itemPath": "item/icon_item_clothing_4",
     "itemType": "clothing",
-    "desc": "占位",
+    "desc": "玄铁锻造的重甲。",
     "grade": 4,
     "effectKey": "armor",
     "effectValue": [
@@ -139,7 +139,7 @@
     "name": "天师法袍",
     "itemPath": "item/icon_item_clothing_5",
     "itemType": "clothing",
-    "desc": "占位",
+    "desc": "蕴含天师法力的长袍。",
     "grade": 5,
     "effectKey": "maxHp",
     "effectValue": [
@@ -154,7 +154,7 @@
     "name": "布鞋",
     "itemPath": "item/icon_item_legs_1",
     "itemType": "legs",
-    "desc": "占位",
+    "desc": "轻便耐穿的布鞋。",
     "grade": 1,
     "effectKey": "maxHp",
     "effectValue": [
@@ -169,7 +169,7 @@
     "name": "疾行靴",
     "itemPath": "item/icon_item_legs_2",
     "itemType": "legs",
-    "desc": "占位",
+    "desc": "便于赶路的轻靴。",
     "grade": 2,
     "effectKey": "moveSpeed",
     "effectValue": [
@@ -184,7 +184,7 @@
     "name": "踏风履",
     "itemPath": "item/icon_item_legs_3",
     "itemType": "legs",
-    "desc": "占位",
+    "desc": "踏风而行的法履。",
     "grade": 3,
     "effectKey": "moveSpeed",
     "effectValue": [
@@ -199,7 +199,7 @@
     "name": "玄铁战靴",
     "itemPath": "item/icon_item_legs_4",
     "itemType": "legs",
-    "desc": "占位",
+    "desc": "玄铁护足的战靴。",
     "grade": 4,
     "effectKey": "maxHp",
     "effectValue": [
@@ -214,7 +214,7 @@
     "name": "追魂靴",
     "itemPath": "item/icon_item_legs_5",
     "itemType": "legs",
-    "desc": "占位",
+    "desc": "追魂逐影的灵靴。",
     "grade": 5,
     "effectKey": "moveSpeed",
     "effectValue": [
@@ -229,7 +229,7 @@
     "name": "桃木剑",
     "itemPath": "item/icon_item_weapon_1",
     "itemType": "weapon",
-    "desc": "占位",
+    "desc": "桃木削成的法剑。",
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
@@ -244,7 +244,7 @@
     "name": "铜钱剑",
     "itemPath": "item/icon_item_weapon_2",
     "itemType": "weapon",
-    "desc": "占位",
+    "desc": "铜钱串成的法剑。",
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
@@ -259,7 +259,7 @@
     "name": "斩鬼刀",
     "itemPath": "item/icon_item_weapon_3",
     "itemType": "weapon",
-    "desc": "占位",
+    "desc": "斩鬼破邪的利刃。",
     "grade": 3,
     "effectKey": "attack",
     "effectValue": [
@@ -274,7 +274,7 @@
     "name": "七星剑",
     "itemPath": "item/icon_item_weapon_4",
     "itemType": "weapon",
-    "desc": "占位",
+    "desc": "刻有七星纹的法剑。",
     "grade": 4,
     "effectKey": "attack",
     "effectValue": [
@@ -289,7 +289,7 @@
     "name": "诛邪法剑",
     "itemPath": "item/icon_item_weapon_5",
     "itemType": "weapon",
-    "desc": "占位",
+    "desc": "凝聚诛邪法力的灵剑。",
     "grade": 5,
     "effectKey": "attack",
     "effectValue": [
@@ -304,7 +304,7 @@
     "name": "五帝钱",
     "itemPath": "item/icon_item_accessory_1",
     "itemType": "accessory",
-    "desc": "占位",
+    "desc": "串联五帝古钱的法器。",
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
@@ -319,7 +319,7 @@
     "name": "护心镜",
     "itemPath": "item/icon_item_accessory_2",
     "itemType": "accessory",
-    "desc": "占位",
+    "desc": "护住心脉的宝镜。",
     "grade": 2,
     "effectKey": "maxHp",
     "effectValue": [
@@ -334,7 +334,7 @@
     "name": "招魂铃",
     "itemPath": "item/icon_item_accessory_3",
     "itemType": "accessory",
-    "desc": "占位",
+    "desc": "铃音引魂的法器。",
     "grade": 3,
     "effectKey": "critRate",
     "effectValue": [
@@ -349,7 +349,7 @@
     "name": "阴阳玉",
     "itemPath": "item/icon_item_accessory_4",
     "itemType": "accessory",
-    "desc": "占位",
+    "desc": "阴阳相济的灵玉。",
     "grade": 4,
     "effectKey": "armor",
     "effectValue": [
@@ -364,7 +364,7 @@
     "name": "八卦佩",
     "itemPath": "item/icon_item_accessory_5",
     "itemType": "accessory",
-    "desc": "占位",
+    "desc": "铭刻八卦的玉佩。",
     "grade": 5,
     "effectKey": "critDamage",
     "effectValue": [

@@ -68,7 +68,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "title",
+    "_name": "name",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -329,7 +329,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 188,
-      "height": 51.98
+      "height": 28.98
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -364,7 +364,7 @@
       "b": 39,
       "a": 255
     },
-    "_string": "常见通用货币可用于购买一切购买",
+    "_string": "常见通用货币可用于",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,

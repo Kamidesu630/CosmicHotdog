@@ -2,6 +2,7 @@
   "20001": {
     "key": "fragment_1",
     "name": "姜世梅碎片",
+    "desc": "凝聚姜世梅力量的碎片，可用于角色进阶。",
     "itemPath": "item/icon_fragment_1",
     "itemType": "fragment",
     "currencyType": "gold",
@@ -10,6 +11,7 @@
   "20002": {
     "key": "fragment_2",
     "name": "道姑碎片",
+    "desc": "凝聚道姑力量的碎片，可用于角色进阶。",
     "itemPath": "item/icon_fragment_2",
     "itemType": "fragment",
     "currencyType": "gold",
@@ -18,6 +20,7 @@
   "20003": {
     "key": "test",
     "name": "测试物品",
+    "desc": "测试用消耗品，使用恢复生命。",
     "itemPath": "item/icon_fragment_1",
     "itemType": "test",
     "effectId": [
