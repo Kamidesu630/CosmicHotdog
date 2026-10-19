@@ -643,8 +643,8 @@ export class HeroStats extends BattleAttributeStats {
                     ? this._talentBossDamageReduction : this._talentMonsterDamageReduction));
             }
         }
-        /** 天赋减伤后再由护盾吸收原始伤害 */
-        const shieldDamage = this.consumeDamageShield(damage);
+        /** 固定减伤后依次结算护甲、独立免伤，护盾吸收的是实际伤害 */
+        const shieldDamage = this.consumeDamageShield(this.calculateTakenDamage(damage));
         if (shieldDamage <= 0) {
             return 0;
         }
@@ -657,8 +657,8 @@ export class HeroStats extends BattleAttributeStats {
         }
         this._lastDamageCasterNode = casterNode || null;
         this._lastDamageSourceId = sourceId;
-        /** 本次护甲结算后的实际伤害。 */
-        const finalDamage = super.takeDamage(shieldDamage, casterNode, isCritical, sourceId);
+        /** 护盾和阻挡后直接扣血，不重复应用护甲与免伤 */
+        const finalDamage = this.applyHealthDamage(shieldDamage, isCritical);
         if (finalDamage > 0) {
             app.notification.emit(AppEventType.HERO_HIT_FLASH_RED_EVENT);
             this.playHeroHurtAudio(casterNode);
@@ -1352,15 +1352,11 @@ export class HeroStats extends BattleAttributeStats {
         this.refreshDamageShieldUi();
     }
 
-    /** 吸收伤害后返回仍需结算的原始伤害 */
-    private consumeDamageShield(damage: number) {
+    /** 吸收已结算护甲与免伤的实际伤害，返回仍需扣除的生命值 */
+    private consumeDamageShield(actualDamage: number) {
         if (this.totalDamageShield <= 0) {
-            return damage;
+            return actualDamage;
         }
-        /** 当前护甲对应的伤害减免比例 */
-        const damageReduction = this.armor / (this.armor + this.armorConstant);
-        /** 本次护甲减免后的实际伤害 */
-        const actualDamage = damage * (1 - damageReduction);
         /** 套装护盾先吸收，技能护盾保留原来的到期和耗尽通知 */
         const setAbsorb = Math.min(this._equipmentSetShield, actualDamage);
         this._equipmentSetShield -= setAbsorb;
@@ -1371,7 +1367,7 @@ export class HeroStats extends BattleAttributeStats {
         const remainActualDamage = actualDamage - setAbsorb - skillAbsorb;
         if (skillAbsorb > 0) this.notifyDamageShieldStateChanged();
         this.refreshDamageShieldUi();
-        return remainActualDamage / (1 - damageReduction);
+        return remainActualDamage;
     }
 }
 

@@ -14,9 +14,12 @@ export interface SkillDamageSnapshot {
     readonly rangeScale: number;
 }
 
-/** 技能系数以百分数配置，衰减及目标条件只修正攻击系数部分。 */
+/** 独立免伤上限，护甲减伤另行计算。 */
+export const MAX_DAMAGE_REDUCTION_PERCENT = 80;
+
+/** 技能系数以百分数配置，普通增伤与命中时的条件增伤同池加算。 */
 export function calculateSkillSnapshotDamage(snapshot: SkillDamageSnapshot, damagePercent: number, targetBonusPercent: number) {
     /** 本次技能攻击伤害 */
-    const attackDamage = snapshot.attack * damagePercent / 100 * (1 + targetBonusPercent / 100);
-    return (attackDamage + snapshot.specialDamage) * Math.max(0, 1 + snapshot.bonusPercent / 100);
+    const attackDamage = snapshot.attack * damagePercent / 100;
+    return (attackDamage + snapshot.specialDamage) * Math.max(0, 1 + (snapshot.bonusPercent + targetBonusPercent) / 100);
 }

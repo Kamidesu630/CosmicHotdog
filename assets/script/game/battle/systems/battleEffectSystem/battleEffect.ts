@@ -100,12 +100,16 @@ export class BattleEffect {
         /** 非技能伤害仍按原绝对值结算 */
         const damageValue = effectRuntime.value;
         /** 目标眩晕状态在命中时采样，进攻属性保持施法值 */
-        const targetBonus = context.damageBonusWhenTargetStunnedPct !== undefined
+        const stunnedBonus = context.damageBonusWhenTargetStunnedPct !== undefined
             && app.combatData.battleEffectSystem.isUnitStunned(targetNode) ? context.damageBonusWhenTargetStunnedPct : 0;
+        /** 技能普通增伤与彩词条、套装条件在命中时合并，只应用一次 */
+        const targetBonus = context.sourceType === 'skill'
+            ? stunnedBonus + attributeStats.getIncomingDamageBonusPercent(context.casterNode) : 0;
         /** 唯一技能进攻结算，不重读施法者属性或技能等级 */
         const damageResult = this.buildDamageResult(damageValue, context, effectRuntime.skillDamageSnapshot, targetBonus);
         /** 护甲、护盾、阻挡与生命仍由现有受击入口独立结算 */
-        const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical, context.sourceId);
+        const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical,
+            context.sourceId, false, context.sourceType === 'skill');
         if (damageResult.isCritical && finalDamage > 0 && context.casterNode === app.combatData.heroData.node) {
             app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
         }
@@ -169,6 +173,11 @@ export class BattleEffect {
     public applyArmor(effectRuntime: EffectRuntime, targetNode: Node) {
         const attributeStats = this.getAttributeStats(targetNode);
         attributeStats.addArmor(effectRuntime.value);
+    }
+
+    /** 增加独立免伤百分点，不改变护甲 */
+    public applyDamageReduction(effectRuntime: EffectRuntime, targetNode: Node) {
+        this.getAttributeStats(targetNode).addDamageReduction(effectRuntime.value);
     }
 
     /** 执行移动速度提升效果 */

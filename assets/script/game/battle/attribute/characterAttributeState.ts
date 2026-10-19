@@ -1,5 +1,6 @@
 import { AttributeRuntime, AttributeSnapshot } from './attributeRuntime';
 import { calculateAttribute } from './attributeCalculator';
+import { MAX_DAMAGE_REDUCTION_PERCENT } from '../damage/damageContracts';
 import { ATTRIBUTE_KEYS, AttributeKey, AttributeLayer, AttributeModifier, AttributeRule, AttributeSource, ModifierOperation } from './attributeTypes';
 
 /** 当前英雄配置及通用基础字段必须完整提供，禁止缺字段自动归零。 */
@@ -29,7 +30,7 @@ export class CharacterAttributeState {
     private readonly contexts: SourceContext[] = [];
     /** 本次事务修改过的来源 */
     private readonly dirtySources = new Set<string>();
-    /** 最终边界，仅弹丸数取整，不启用软阈值 */
+    /** 最终边界，独立免伤最高八成，仅弹丸数取整 */
     private readonly rules: Record<AttributeKey, AttributeRule>;
     /** 角色作用域，所有来源使用同一个查询对象 */
     private readonly query = { scopes: [{ kind: 'character' as const, id: 'hero' }], tags: [], conditions: [] };
@@ -80,6 +81,7 @@ export class CharacterAttributeState {
             completeBases[key] = bases[key];
         }
         completeBases.cooldownSpeed = 100;
+        this.rules.damageReduction = { min: 0, max: MAX_DAMAGE_REDUCTION_PERCENT, softCap: null, rounding: 'none' };
         completeBases.activeCooldownSpeed = 100;
         completeBases.skillDamageBonus = 100;
         completeBases.weaponDamageBonus = 100;

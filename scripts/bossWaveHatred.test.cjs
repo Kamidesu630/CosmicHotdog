@@ -166,7 +166,8 @@ test('正式受击入口仅用玩家正伤害激活 Boss', () => {
     controller.unitBrain = boss;
     Object.assign(stats, {
         unitController: controller, armor: 0, armorConstant: 100,
-        buildColorAffixDamage: damage => damage, hitFlashRed() {}, isGmLockHpEnabled: () => true,
+        getIncomingDamageBonusPercent: () => 0, calculateTakenDamage: damage => damage,
+        hitFlashRed() {}, isGmLockHpEnabled: () => true,
     });
     stats.takeDamage(10, {});
     stats.takeDamage(0, heroNode);

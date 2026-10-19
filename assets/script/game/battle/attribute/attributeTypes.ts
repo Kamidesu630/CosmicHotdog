@@ -2,12 +2,12 @@
 export type AttributeKey = 'attack' | 'maxHp' | 'armor' | 'moveSpeed' | 'critRate' | 'critDamage'
     | 'attackInterval' | 'skillRange' | 'duration' | 'cooldownSpeed' | 'activeCooldownSpeed'
     | 'projectileCount' | 'pickupRange' | 'hpRegen' | 'expGain' | 'goldGain' | 'projectileSpeed'
-    | 'weaponDamageBonus' | 'skillDamageBonus' | 'attackRange' | 'cooldownReduction';
+    | 'weaponDamageBonus' | 'skillDamageBonus' | 'attackRange' | 'cooldownReduction' | 'damageReduction';
 
 /** 配置加载时也校验稳定键，不能只依赖编译期类型。 */
 export const ATTRIBUTE_KEYS: readonly AttributeKey[] = Object.freeze(['attack', 'maxHp', 'armor', 'moveSpeed', 'critRate', 'critDamage',
     'attackInterval', 'skillRange', 'duration', 'cooldownSpeed', 'activeCooldownSpeed', 'projectileCount', 'pickupRange',
-    'hpRegen', 'expGain', 'goldGain', 'projectileSpeed', 'weaponDamageBonus', 'skillDamageBonus', 'attackRange', 'cooldownReduction']);
+    'hpRegen', 'expGain', 'goldGain', 'projectileSpeed', 'weaponDamageBonus', 'skillDamageBonus', 'attackRange', 'cooldownReduction', 'damageReduction']);
 
 /** 属性来源只负责追踪，计算层必须显式指定。 */
 export type AttributeSource = 'heroBase' | 'equipment' | 'outGameProgress' | 'heroPassive'

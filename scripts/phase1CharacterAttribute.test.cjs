@@ -60,6 +60,7 @@ function createBattle() {
         'assets/script/game/entity/common/battleAttributeStats.ts',
         'assets/script/game/entity/hero/heroStats.ts',
         'assets/script/game/entity/hero/equipmentSetController.ts',
+        'assets/script/game/entity/unit/unitStats.ts',
         'assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts',
         'assets/script/game/battle/systems/battleEffectSystem/battleEffect.ts',
     ]);
@@ -74,6 +75,8 @@ function createBattle() {
         'assets/script/game/entity/unit/unitController.ts': {},
         'assets/script/game/battle/systems/unitRegistrySystem.ts': { BattleUnitType: { ENEMY: 'enemy' } },
         'assets/script/game/battle/common/dropItem.ts': {},
+        'assets/script/game/battle/systems/battleSkillSystem/bossSkill/baseEnemySkill.ts': { BaseEnemySkill: class {} },
+        'assets/script/game/battle/ui/enemyHpBar.ts': {},
         'assets/script/model/combatData.ts': {},
         'assets/script/game/battle/systems/battlePauseSystem.ts': {},
         'assets/script/cfg/skillRuntimeData.ts': {
@@ -107,6 +110,8 @@ function createBattle() {
     const { HeroStats } = loadActual('assets/script/game/entity/hero/heroStats.ts');
     /** 完整正式通用单位类。 */
     const { BattleAttributeStats } = loadActual('assets/script/game/entity/common/battleAttributeStats.ts');
+    /** 敌人的真实属性及受击入口，供伤害链路回归验证 */
+    const { UnitStats } = loadActual('assets/script/game/entity/unit/unitStats.ts');
     /** 完整正式效果系统类。 */
     const { BattleEffectSystem } = loadActual('assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts');
     /** 完整正式效果执行类。 */
@@ -137,7 +142,7 @@ function createBattle() {
         entries.set(id, { levelMap: new Map(levels.map((effects, index) => [index + 1,
             { entryId: id, level: index + 1, effectList: effects, value: index + 1 }])) });
     }
-    return { hero, system, app, units, purchases, entries, healthEvents, apply, setEntry, BattleAttributeStats };
+    return { hero, system, app, units, purchases, entries, healthEvents, apply, setEntry, BattleAttributeStats, UnitStats };
 }
 
 /** 与配置结构一致的测试效果。 */

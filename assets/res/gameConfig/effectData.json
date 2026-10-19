@@ -280,5 +280,11 @@
     "effectKey": "addPhysical",
     "value": 0,
     "duration": 0
+  },
+  "48": {
+    "name": "独立免伤（百分点）",
+    "effectKey": "addDamageReduction",
+    "value": 0,
+    "duration": 0
   }
 }

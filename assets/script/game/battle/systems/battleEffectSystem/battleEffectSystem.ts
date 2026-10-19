@@ -553,6 +553,9 @@ export class BattleEffectSystem extends BaseWindow {
             case 'addArmor':
                 this.battleEffect.applyArmor(effectRuntime, targetNode);
                 return;
+            case 'addDamageReduction':
+                this.battleEffect.applyDamageReduction(effectRuntime, targetNode);
+                return;
             case 'addMoveSpeed':
                 this.battleEffect.applyMoveSpeed(effectRuntime, targetNode);
                 return;
@@ -704,6 +707,7 @@ export class BattleEffectSystem extends BaseWindow {
     /** 是否为支持持续的属性效果 */
     private isTimedStatEffect(effectKey: string) {
         switch (effectKey) {
+            case 'addDamageReduction':
             case 'addAttack':
             case 'addCritRate':
             case 'addCritDamage':
@@ -954,6 +958,9 @@ export class BattleEffectSystem extends BaseWindow {
     /** 汇总单条持续效果 */
     private accumulateTimedEffectModifier(modifiers: TimedAttributeModifiers, timedEffect: TimedEffectInstance) {
         switch (timedEffect.effectKey) {
+            case 'addDamageReduction':
+                modifiers.damageReductionAddValue += timedEffect.value;
+                return;
             case 'addAttack':
                 modifiers.attackAddValue += timedEffect.value;
                 return;

@@ -98,11 +98,11 @@ export class EquipmentSetController {
     private get now() { return app.combatData.battleTimeSystem.elapsedSeconds; }
 
     /** 大型怪物条件仅作用于玩家直接伤害 */
-    public modifyDirectDamage(damage: number, target: UnitStats) {
+    public getDirectDamageBonusPercent(target: UnitStats) {
         /** 走阴法衣配置 */
         const set = this._sets.get('shamanSet');
         return set !== undefined && set.count >= 4 && this.isLarge(target)
-            ? damage * (1 + set.row.effectValue_2[0] / 100) : damage;
+            ? set.row.effectValue_2[0] : 0;
     }
 
     /** 伤害结算前施加印记，致死攻击也能引爆 */

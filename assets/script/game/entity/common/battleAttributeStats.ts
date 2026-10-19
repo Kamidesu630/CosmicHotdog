@@ -1,5 +1,6 @@
 import type { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import { CharacterAttributeState } from '../../battle/attribute/characterAttributeState';
+import { MAX_DAMAGE_REDUCTION_PERCENT } from '../../battle/damage/damageContracts';
 import type { AttributeKey } from '../../battle/attribute/attributeTypes';
 import { _decorator, Node } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -38,6 +39,8 @@ export interface TimedAttributeModifiers {
     armorAddValue: number;
     /** 护甲百分比加成 */
     armorAddPercent: number;
+    /** 独立免伤增加的百分点 */
+    damageReductionAddValue: number;
     /** 速度固定加成 */
     speedAddValue: number;
     /** 速度百分比加成 */
@@ -96,6 +99,7 @@ export function createEmptyTimedAttributeModifiers(): TimedAttributeModifiers {
         maxHealthAddPercent: 0,
         armorAddValue: 0,
         armorAddPercent: 0,
+        damageReductionAddValue: 0,
         speedAddValue: 0,
         speedAddPercent: 0,
         attackIntervalAddValue: 0,
@@ -182,6 +186,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 护甲常数 */
     protected armorConstant: number = 100;
+
+    /** 永久效果累计的独立免伤百分点 */
+    private _damageReductionAddValue = 0;
 
     /** 速度固定加成值 */
     protected _speedAddValue: number = 0;
@@ -528,11 +535,31 @@ export abstract class BattleAttributeStats extends BaseWindow {
         return this._skillCooldownPercent + this._timedEffectModifiers.skillCooldownAddPercent;
     }
 
-    /** 造成伤害 */
-    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0) {
-        const finalArmor = this.armor;
-        const damageReduction = finalArmor / (finalArmor + this.armorConstant);
-        const finalDamage = damage * (1 - damageReduction);
+    /** 获取独立免伤百分点，各来源加算后统一限制为零至八成 */
+    public get damageReductionPercent() {
+        return this.readCharacterAttribute('damageReduction', Math.min(MAX_DAMAGE_REDUCTION_PERCENT,
+            Math.max(0, this._damageReductionAddValue + this._timedEffectModifiers.damageReductionAddValue)));
+    }
+
+    /** 读取命中时的目标条件增伤，通用单位没有附加条件 */
+    public getIncomingDamageBonusPercent(casterNode: Node | undefined) {
+        return 0;
+    }
+
+    /** 护甲与独立免伤分别相乘，护盾和扣血共用同一次承伤结果 */
+    protected calculateTakenDamage(damage: number) {
+        return Math.max(0, damage) * this.armorConstant / (this.armor + this.armorConstant)
+            * (1 - this.damageReductionPercent / 100);
+    }
+
+    /** 普通伤害入口；后两个参数供单位子类区分套装触发伤害及已合并的目标条件增伤 */
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0,
+        isEquipmentSetDamage = false, targetBonusesApplied = false) {
+        return this.applyHealthDamage(this.calculateTakenDamage(damage), isCritical);
+    }
+
+    /** 以已减免的伤害扣血，禁止再次计算护甲或免伤 */
+    protected applyHealthDamage(finalDamage: number, isCritical: boolean) {
         ShowNumber.showDamage(this.node, finalDamage, isCritical);
         this.currentHp = Math.max(this.getMinimumHealthAfterDamage(), this._currentHealth - finalDamage);
         return finalDamage;
@@ -560,6 +587,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
             { key: 'moveSpeed', operation: 'ADD_PERCENT', value: modifiers.speedAddPercent },
             { key: 'armor', operation: 'FLAT', value: modifiers.armorAddValue },
             { key: 'armor', operation: 'ADD_PERCENT', value: modifiers.armorAddPercent },
+            { key: 'damageReduction', operation: 'FLAT', value: modifiers.damageReductionAddValue },
             { key: 'attack', operation: 'FLAT', value: modifiers.attackAddValue },
             { key: 'attack', operation: 'ADD_PERCENT', value: modifiers.attackAddPercent },
             { key: 'skillDamageBonus', operation: 'ADD_PERCENT', value: modifiers.skillDamageAddPercent },
@@ -767,6 +795,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
         this._speedAddPercent = 0;
         this._armorAddValue = 0;
         this._armorPercent = 0;
+        this._damageReductionAddValue = 0;
         this._attackAddValue = 0;
         this._attackAddPercent = 0;
         this._skillDamageAddPercent = 0;
@@ -835,6 +864,12 @@ export abstract class BattleAttributeStats extends BaseWindow {
     public addArmorPercent(addPercent: number) {
         this.recordCharacterAttribute('armor', 'ADD_PERCENT', addPercent);
         this._armorPercent += addPercent;
+    }
+
+    /** 叠加独立免伤百分点，撤销及到期后从原始累计值重新计算上限 */
+    public addDamageReduction(addValue: number) {
+        this.recordCharacterAttribute('damageReduction', 'FLAT', addValue);
+        this._damageReductionAddValue += addValue;
     }
 
     /** 叠加攻击固定值 */

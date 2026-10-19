@@ -108,14 +108,16 @@ export class UnitStats extends BattleAttributeStats {
     }
 
     /** 受到伤害 */
-    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0, isEquipmentSetDamage: boolean = false) {
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0,
+        isEquipmentSetDamage: boolean = false, targetBonusesApplied = false) {
         if (this._isDead) {
             return 0;
         }
         this._lastDamageCasterNode = casterNode || null;
         this._lastDamageAllowsEquipmentSet = !isEquipmentSetDamage && casterNode === app.combatData.heroData.node && this.unitController.campId === 2;
-        if (!isEquipmentSetDamage) damage = this.buildColorAffixDamage(damage, casterNode);
-        if (this._lastDamageAllowsEquipmentSet) damage = app.combatData.heroData.stats.equipmentSetEffects.modifyDirectDamage(damage, this);
+        if (!isEquipmentSetDamage && !targetBonusesApplied) {
+            damage *= Math.max(0, 1 + this.getIncomingDamageBonusPercent(casterNode) / 100);
+        }
         if (damage > 0) {
             this.unitController.activateBossHatredByPlayerAttack(casterNode);
         }
@@ -135,9 +137,8 @@ export class UnitStats extends BattleAttributeStats {
         const unitId = directHit ? app.combatData.unitRegistrySystem.getUnitByNode(this.node).unitId : 0;
         if (directHit) app.combatData.heroData.stats.equipmentSetEffects.beforeDirectHit(this);
         if (this.isGmLockHpEnabled()) {
-            const finalArmor = this.armor;
-            const damageReduction = finalArmor / (finalArmor + this.armorConstant);
-            const finalDamage = damage * (1 - damageReduction);
+            /** 锁血模式沿用同一套护甲与独立免伤公式 */
+            const finalDamage = this.calculateTakenDamage(damage);
             ShowNumber.showDamage(this.node, finalDamage, isCritical);
             if (directHit && finalDamage > 0) app.combatData.heroData.stats.equipmentSetEffects.afterDirectHit(this.node.worldPosition, unitId);
             return finalDamage;
@@ -148,31 +149,37 @@ export class UnitStats extends BattleAttributeStats {
         return finalDamage;
     }
 
-    /** 结算彩词条的全伤害与距离伤害 */
-    private buildColorAffixDamage(damage: number, casterNode: Node | undefined) {
+    /** 彩词条与套装条件返回百分点，与技能普通增伤加算 */
+    public getIncomingDamageBonusPercent(casterNode: Node | undefined) {
         if (casterNode !== app.combatData.heroData.node) {
-            return damage;
+            return 0;
         }
+        return this.getColorAffixDamageBonusPercent(casterNode) + (this.unitController.campId === 2
+            ? app.combatData.heroData.stats.equipmentSetEffects.getDirectDamageBonusPercent(this) : 0);
+    }
+
+    /** 读取彩词条的全伤害与距离条件增伤百分点 */
+    private getColorAffixDamageBonusPercent(casterNode: Node) {
         const colorAffixId = app.combatData.colorAffixId;
         if (colorAffixId === 201) {
-            return damage * 1.4;
+            return 40;
         }
         if (colorAffixId === 214) {
-            return damage * 1.5;
+            return 50;
         }
         if (colorAffixId !== 204 && colorAffixId !== 212) {
-            return damage;
+            return 0;
         }
         casterNode.getWorldPosition(this._damageCasterWorldPosition);
         this.node.getWorldPosition(this._dropSpawnWorldPosition);
         const distance = Vec3.distance(this._damageCasterWorldPosition, this._dropSpawnWorldPosition);
         if (colorAffixId === 204 && distance <= 100) {
-            return damage * 1.2;
+            return 20;
         }
         if (colorAffixId === 212 && distance > 200) {
-            return damage * 1.2;
+            return 20;
         }
-        return damage;
+        return 0;
     }
 
     /** 回复生命值 */

@@ -178,7 +178,7 @@ test('大型怪物只包括精英和首领，套装与召唤物伤害不接受�
     for (const type of ['enemy', 'elites', 'boss']) {
         /** 当前类型的敌人 */
         const target = state.addTarget(type);
-        assert.equal(state.controller.modifyDirectDamage(100, target.stats), type === 'enemy' ? 100 : 120);
+        assert.equal(state.controller.getDirectDamageBonusPercent(target.stats), type === 'enemy' ? 0 : 20);
         target.stats.takeDamage(50, state.hero.node, false, 0, true);
         assert.equal(state.hits.at(-1).damage, 50);
         target.stats.takeDamage(50, {}, false);
@@ -299,7 +299,7 @@ test('同类4+2件混品质时，二件套不会覆盖已激活的四件触发�
     const Type = state.controller.constructor;
     const controller = new Type(state.hero, [{ row: table[4], count: 4 }, { row: table[8], count: 2 }]);
     const target = state.addTarget('elites');
-    assert.equal(controller.modifyDirectDamage(100, target.stats), 120);
+    assert.equal(controller.getDirectDamageBonusPercent(target.stats), 20);
 });
 
 test('回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期', async () => {

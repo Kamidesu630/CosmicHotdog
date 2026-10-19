@@ -132,14 +132,14 @@ test('攻击仍分层，技能增伤加算，施法快照不受后续属性和�
     } finally { Math.random = originalRandom; }
 });
 
-test('目标条件只放大攻击系数部分，特殊转伤吃一次普通增伤，暴击独立', () => {
+test('目标条件与普通增伤加算，特殊转伤同池放大，暴击独立', () => {
     /** 正式角色与效果系统。 */
     const { hero, system, apply } = createBattle();
     hero.initHeroAttribute();
     apply([effect('addSkillDamagePct', 20)], 'skill', 1);
     /** 特殊伤害20与角色攻击120分别追踪。 */
     const castEffect = hero.buildSkillDamageEffect(config(10004), 100, 20);
-    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, 100, 50), 240);
+    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, 100, 50), 238);
     /** 每次命中可独立暴击，使用锁定暴伤。 */
     const originalRandom = Math.random;
     Math.random = () => 0;
@@ -147,7 +147,7 @@ test('目标条件只放大攻击系数部分，特殊转伤吃一次普通增�
         /** 实际命中阶段的暴击结果。 */
         const hit = system.battleEffect.buildDamageResult(100, { sourceType: 'skill', sourceId: 10004 }, castEffect.skillDamageSnapshot, 50);
         assert.equal(hit.isCritical, true);
-        close(hit.damage, 504);
+        close(hit.damage, 499.8);
     } finally { Math.random = originalRandom; }
 });
 
