@@ -195,7 +195,7 @@
     "bundle": "enemy",
     "prefab": "enemy_3/prefab/enemy",
     "unitType": "enemy",
-    "speed": 130,
+    "speed": 80,
     "attack": 10,
     "attackRange": 50,
     "armor": 0,
@@ -417,5 +417,25 @@
     "canBeExecuted": false,
     "timelineTable": "301bossTimeData",
     "animation": false
+  },
+  "401": {
+    "key": "enemy_melee_401",
+    "typeKey": "enemy_melee",
+    "name": "骷髅怪",
+    "bundle": "enemy",
+    "prefab": "enemy_11/prefab/enemy",
+    "unitType": "enemy",
+    "speed": 90,
+    "attack": 25,
+    "attackRange": 50,
+    "armor": 20,
+    "attackInterval": 1,
+    "chaseRange": 500,
+    "health": 500,
+    "size": 15,
+    "experienceDropMultiplier": 1,
+    "useBulletId": 0,
+    "canBeExecuted": true,
+    "animation": true
   }
 }

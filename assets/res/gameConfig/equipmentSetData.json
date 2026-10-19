@@ -1,0 +1,256 @@
+{
+  "1": {
+    "setKey": "travelerWhite",
+    "setName": "山野行装",
+    "effectKey": "travelerSet",
+    "effectValue_1": [
+      10
+    ],
+    "effectValue_2": [
+      20
+    ],
+    "effectValue_3": [
+      5,
+      3
+    ],
+    "effectDesc": "2件：防御力+10%；4件：生命恢复速度+20%；6件：击杀敌人有5%概率恢复3%最大生命值"
+  },
+  "2": {
+    "setKey": "taoistWhite",
+    "setName": "游方道装",
+    "effectKey": "taoistSet",
+    "effectValue_1": [
+      8
+    ],
+    "effectValue_2": [
+      40
+    ],
+    "effectValue_3": [
+      5,
+      40,
+      3
+    ],
+    "effectDesc": "2件：攻击力+8%；4件：暴击伤害+40%；6件：击杀敌人有5%概率额外提升40%暴击伤害，持续3秒（不可叠加，可刷新）"
+  },
+  "3": {
+    "setKey": "watchmanWhite",
+    "setName": "巡夜更衣",
+    "effectKey": "watchmanSet",
+    "effectValue_1": [
+      10
+    ],
+    "effectValue_2": [
+      0.3
+    ],
+    "effectValue_3": [
+      35
+    ],
+    "effectDesc": "2件：最大生命值+10%；4件：击杀敌人获得最大生命值0.3%的护盾；6件：护盾上限提升至最大生命值的35%"
+  },
+  "4": {
+    "setKey": "shamanWhite",
+    "setName": "走阴法衣",
+    "effectKey": "shamanSet",
+    "effectValue_1": [
+      8
+    ],
+    "effectValue_2": [
+      20
+    ],
+    "effectValue_3": [
+      10,
+      10
+    ],
+    "effectDesc": "2件：暴击率+8%；4件：对大型怪物伤害+20%；6件：击杀大型怪物有10%概率额外掉落10金币"
+  },
+  "5": {
+    "setKey": "travelerGreen",
+    "setName": "坚韧行装",
+    "effectKey": "travelerSet",
+    "effectValue_1": [
+      12
+    ],
+    "effectValue_2": [
+      25
+    ],
+    "effectValue_3": [
+      6,
+      3.8
+    ],
+    "effectDesc": "2件：防御力+12%；4件：生命恢复速度+25%；6件：击杀敌人有6%概率恢复3.8%最大生命值"
+  },
+  "6": {
+    "setKey": "taoistGreen",
+    "setName": "开光道装",
+    "effectKey": "taoistSet",
+    "effectValue_1": [
+      10
+    ],
+    "effectValue_2": [
+      50
+    ],
+    "effectValue_3": [
+      6,
+      50,
+      3
+    ],
+    "effectDesc": "2件：攻击力+10%；4件：暴击伤害+50%；6件：击杀敌人有6%概率额外提升50%暴击伤害，持续3秒（不可叠加，可刷新）"
+  },
+  "7": {
+    "setKey": "watchmanGreen",
+    "setName": "守夜更衣",
+    "effectKey": "watchmanSet",
+    "effectValue_1": [
+      12
+    ],
+    "effectValue_2": [
+      0.38
+    ],
+    "effectValue_3": [
+      44
+    ],
+    "effectDesc": "2件：最大生命值+12%；4件：击杀敌人获得最大生命值0.38%的护盾；6件：护盾上限提升至最大生命值的44%"
+  },
+  "8": {
+    "setKey": "shamanGreen",
+    "setName": "通幽法衣",
+    "effectKey": "shamanSet",
+    "effectValue_1": [
+      10
+    ],
+    "effectValue_2": [
+      25
+    ],
+    "effectValue_3": [
+      12,
+      10
+    ],
+    "effectDesc": "2件：暴击率+10%；4件：对大型怪物伤害+25%；6件：击杀大型怪物有12%概率额外掉落10金币"
+  },
+  "9": {
+    "setKey": "travelerBlue",
+    "setName": "百炼行装",
+    "effectKey": "travelerSet",
+    "effectValue_1": [
+      15
+    ],
+    "effectValue_2": [
+      30
+    ],
+    "effectValue_3": [
+      8,
+      4.5
+    ],
+    "effectDesc": "2件：防御力+15%；4件：生命恢复速度+30%；6件：击杀敌人有8%概率恢复4.5%最大生命值"
+  },
+  "10": {
+    "setKey": "taoistBlue",
+    "setName": "玄门道装",
+    "effectKey": "taoistSet",
+    "effectValue_1": [
+      12
+    ],
+    "effectValue_2": [
+      60
+    ],
+    "effectValue_3": [
+      8,
+      60,
+      3
+    ],
+    "effectDesc": "2件：攻击力+12%；4件：暴击伤害+60%；6件：击杀敌人有8%概率额外提升60%暴击伤害，持续3秒（不可叠加，可刷新）"
+  },
+  "11": {
+    "setKey": "watchmanBlue",
+    "setName": "镇夜更衣",
+    "effectKey": "watchmanSet",
+    "effectValue_1": [
+      15
+    ],
+    "effectValue_2": [
+      0.45
+    ],
+    "effectValue_3": [
+      52
+    ],
+    "effectDesc": "2件：最大生命值+15%；4件：击杀敌人获得最大生命值0.45%的护盾；6件：护盾上限提升至最大生命值的52%"
+  },
+  "12": {
+    "setKey": "shamanBlue",
+    "setName": "摄魂法衣",
+    "effectKey": "shamanSet",
+    "effectValue_1": [
+      12
+    ],
+    "effectValue_2": [
+      30
+    ],
+    "effectValue_3": [
+      15,
+      10
+    ],
+    "effectDesc": "2件：暴击率+12%；4件：对大型怪物伤害+30%；6件：击杀大型怪物有15%概率额外掉落10金币"
+  },
+  "13": {
+    "setKey": "tianshiSet",
+    "setName": "天师镇邪",
+    "effectKey": "tianshiSet",
+    "effectValue_1": [
+      5
+    ],
+    "effectValue_2": [
+      10
+    ],
+    "effectValue_3": [
+      1
+    ],
+    "effectDesc": "2件：攻击命中有5%概率触发雷击；4件：雷击触发概率提升至10%；6件：每次触发时额外对1名随机敌人释放雷击"
+  },
+  "14": {
+    "setKey": "underworldSet",
+    "setName": "阴司拘魂",
+    "effectKey": "underworldSet",
+    "effectValue_1": [
+      30
+    ],
+    "effectValue_2": [
+      20
+    ],
+    "effectValue_3": [
+      1
+    ],
+    "effectDesc": "2件：每隔30秒召唤1名阴兵；4件：召唤间隔缩短至20秒；6件：每次召唤数量+1"
+  },
+  "15": {
+    "setKey": "demonGuardSet",
+    "setName": "玄甲镇魔",
+    "effectKey": "demonGuardSet",
+    "effectValue_1": [
+      5
+    ],
+    "effectValue_2": [
+      10
+    ],
+    "effectValue_3": [
+      2
+    ],
+    "effectDesc": "2件：受到敌人攻击有5%概率释放冲击波；4件：触发概率提升至10%；6件：每次触发额外释放2道冲击波"
+  },
+  "16": {
+    "setKey": "zhongkuiSet",
+    "setName": "钟馗伏魔",
+    "effectKey": "zhongkuiSet",
+    "effectValue_1": [
+      10,
+      5
+    ],
+    "effectValue_2": [
+      15,
+      30
+    ],
+    "effectValue_3": [
+      15
+    ],
+    "effectDesc": "2件：攻击有10%概率施加持续5秒的伏魔印记，标记目标死亡时爆炸；4件：触发概率提升至15%，爆炸范围+30%；6件：被标记Boss受到伤害+15%"
+  }
+}
