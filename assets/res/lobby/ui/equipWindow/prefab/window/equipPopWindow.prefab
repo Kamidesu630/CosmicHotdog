@@ -695,6 +695,8 @@
       "__id__": 0
     },
     "fileId": "99bKDvTtBBQY3kp3BjyDcm",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -3743,7 +3745,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -160.99,
+      "x": -189.669,
       "y": 0.3,
       "z": 0
     },
@@ -3888,7 +3890,7 @@
       "__id__": 150
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 158
