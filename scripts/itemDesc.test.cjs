@@ -2,6 +2,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createDescriptionUI } = require('./itemDescTestHelpers.cjs');
+/** 提取窗口管理器保留的正式转发入口。 */
+const { extractClass } = require('./phase0TestHelpers.cjs');
 
 /** 可控制完成时机的首次资源请求。 */
 function deferred() {
@@ -20,6 +22,38 @@ function request(ui, name, parent = ui.root) {
     parent.addChild(owner);
     return { owner, name, desc: name, worldPosition: new ui.Vec3(10, 20, 0) };
 }
+
+test('uiMgr 只转发请求和关闭所属描述，保留返回任务及加载错误', async () => {
+    /** 正式转发入口与独立管理器。 */
+    const Facade = extractClass('assets/script/framework/manager/uiMgr.ts', ['showItemDesc', 'hideItemDesc']);
+    const ui = createDescriptionUI();
+    const facade = Object.assign(new Facade(), { _itemDescMgr: ui.manager });
+    const data = request(ui, 'item');
+    assert.equal(await facade.showItemDesc(data), true);
+    facade.hideItemDesc(data.owner);
+    assert.equal(ui.description.node.active, false);
+    assert.equal(ui.listenerCount, 0);
+    /** 下层失败时仍返回原任务，不截断错误链。 */
+    const failed = Promise.reject(new Error('资源加载失败'));
+    facade._itemDescMgr = { showItemDesc: () => failed };
+    assert.equal(facade.showItemDesc(data), failed);
+    await assert.rejects(failed, /资源加载失败/);
+});
+
+test('等待资源期间承载层变化，展示时取得当前容器', async () => {
+    /** 等待中的资源与当前承载层回调。 */
+    const resource = deferred();
+    const ui = createDescriptionUI({ load: () => resource.promise });
+    const opening = ui.manager.showItemDesc(request(ui, 'item'));
+    /** 模拟场景切换后重新提供承载层。 */
+    const nextLayer = new ui.TestNode('nextOverlay');
+    nextLayer.components.set(ui.UITransform, new ui.UITransform(nextLayer));
+    ui.root.addChild(nextLayer);
+    ui.manager._getParent = () => nextLayer;
+    resource.resolve({});
+    assert.equal(await opening, true);
+    assert.equal(ui.description.node.parent, nextLayer);
+});
 
 test('加载期间切换物品只展示最后一次请求，共享一次加载和实例', async () => {
     /** 延迟资源、管理器和两个竞争请求。 */

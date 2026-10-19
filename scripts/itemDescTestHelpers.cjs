@@ -117,7 +117,7 @@ function createDescriptionUI(options = {}) {
         return [{ node: root }];
     } }) };
     /** 正式描述管理方法。 */
-    const Manager = extractClass('assets/script/framework/manager/uiMgr.ts', [
+    const Manager = extractClass('assets/script/framework/manager/itemDescMgr.ts', [
         'showItemDesc', 'loadItemDesc', 'hideItemDesc', 'onItemDescTouchStart', 'onItemDescOwnerDestroyed',
     ], { app, Canvas, director, Node: TestNode, Vec3, UITransform, Prefab: class {}, ItemDesc: DescriptionType,
         isValid: node => node.valid,
@@ -132,7 +132,7 @@ function createDescriptionUI(options = {}) {
     /** 当前 UI 管理器及其初始状态。 */
     const manager = Object.assign(new Manager(), {
         _itemDesc: null, _itemDescLoading: null, _itemDescOwner: null, _itemDescVersion: 0,
-        _itemDescPosition: new Vec3(), _itemDescTouchRoots: [], _itemDescDismissTouches: new WeakMap(), topWindowNode: layer,
+        _itemDescPosition: new Vec3(), _itemDescTouchRoots: [], _itemDescDismissTouches: new WeakMap(), _getParent: () => layer,
     });
     return {
         manager, layer, root, Vec3, UITransform, TestNode,
