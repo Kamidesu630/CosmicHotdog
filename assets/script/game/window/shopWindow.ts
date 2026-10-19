@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Layout, Node, RichText, UITransform } from 'cc';
+import { _decorator, Animation, instantiate, isValid, Label, Layout, Node, RichText, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -54,6 +54,8 @@ export class ShopWindow extends BaseWindow {
     private _revision = '';
     /** 广告正在播放，避免重复刷新与购买 */
     private _refreshing = false;
+    /** 等待获得物品弹窗关闭的售罄槽位及对应商品轮次 */
+    private _pendingSoldOut = new Map<number, string>();
     /** 可注册和注销的秒级回调 */
     private readonly _secondTick = () => this.refreshTime();
 
@@ -144,7 +146,8 @@ export class ShopWindow extends BaseWindow {
             product.quantity.string = `x${offer.quantity}`;
             product.price.string = `${offer.price}`;
             product.restriction.string = `限购 ${offer.remainingCount}/${offer.buyLimit}`;
-            product.soldOut.active = offer.remainingCount === 0;
+            product.soldOut.active = offer.remainingCount === 0 &&
+                this._pendingSoldOut.get(offer.slotId) !== app.userModel.dailyShop.revision;
         }
         this._layout.updateLayout();
         /** 两个商品一行，按文档每新增一行扩展一个商品高度 */
@@ -206,6 +209,11 @@ export class ShopWindow extends BaseWindow {
     private purchaseProduct(slotId: number, revision: string) {
         /** 本次购买结果 */
         const result = app.userModel.dailyShop.buy(slotId, revision);
+        if (result === 'success') {
+            /** 达到限购上限的槽位暂缓显示售罄，购买数据仍立即保存 */
+            const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === slotId);
+            if (offer.remainingCount === 0) this._pendingSoldOut.set(slotId, revision);
+        }
         this.refreshProducts();
         if (result === 'soldOut') {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
@@ -219,10 +227,31 @@ export class ShopWindow extends BaseWindow {
             app.uiMgr.showWindow(AppEventType.GAME_GET_ITEM_WINDOW, {
                 itemId: offer.itemId,
                 count: offer.quantity,
+                onClosed: () => this.revealSoldOut(slotId, revision),
             }).catch(error => {
+                if (isValid(this.node, true) && this._pendingSoldOut.get(slotId) === revision) {
+                    this._pendingSoldOut.delete(slotId);
+                    this.refreshProducts();
+                }
                 console.error('[ShopWindow] 获得物品弹窗打开失败', error);
             });
         }
+    }
+
+    /** 奖励窗口完全关闭后，仅对仍属于原轮次的商品播放售罄反馈 */
+    private revealSoldOut(slotId: number, revision: string) {
+        if (!isValid(this.node, true) || this._pendingSoldOut.get(slotId) !== revision) return;
+        this._pendingSoldOut.delete(slotId);
+        app.userModel.dailyShop.ensureToday();
+        if (app.userModel.dailyShop.revision !== revision) {
+            this.refreshTime();
+            return;
+        }
+        this.refreshProducts();
+        /** 原购买槽位对应的复用视图 */
+        const product = this._products.find(value => value.slotId === slotId);
+        product.soldOut.getComponent(Animation).play();
+        // app.audioMgr.playSoldOutClip();
     }
 
     /** 完整观看广告才刷新，关闭窗口后仍兑现已获得的刷新 */

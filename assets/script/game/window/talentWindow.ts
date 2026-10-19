@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, AudioClip, Color, ParticleSystem2D, Prefab, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, tween, Tween, UITransform, Vec2, Widget, isValid } from 'cc';
+﻿import { _decorator, Animation, Color, ParticleSystem2D, Prefab, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, tween, Tween, UITransform, Vec2, Widget, isValid } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
@@ -101,8 +101,6 @@ export class TalentWindow extends BaseWindow {
     private _lineBarAnimationDuration = 0.5;
     /** 已扣费升级但仍在等待连接线填充完成的等级 */
     private readonly _pendingUpgradeLevels = new Set<number>();
-    /** 升级特效音频，在窗口打开时加载 */
-    private _upgradeEffectClip: AudioClip;
     /** 特效生命周期版本，关闭或隐藏窗口时使待处理请求失效 */
     private _upgradeEffectVersion = 0;
     /** 锁定节点颜色 */
@@ -379,19 +377,15 @@ export class TalentWindow extends BaseWindow {
         }
     }
 
-    /** 窗口打开时并行准备特效及音效，失败显式记录且不影响加点数据 */
+    /** 窗口打开时准备特效，失败显式记录且不影响加点数据 */
     private async prepareUpgradeEffect() {
         try {
-            /** 特效预制体及同步播放的音效资源 */
-            const [prefab, clip] = await Promise.all([
-                app.loadResMgr.loadAsset<Prefab>('prefab/upgradeEffect', Prefab, 'shopUpgradeWindow'),
-                app.loadResMgr.loadAsset<AudioClip>('audio/sfx_upgrade_effect', AudioClip, 'common'),
-            ]);
+            /** 升级特效预制体，固定音效由音频管理器持有 */
+            const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/upgradeEffect', Prefab, 'shopUpgradeWindow');
             app.globalObjectPoolManager.registerConfig(TALENT_UPGRADE_EFFECT_POOL_KEY, prefab, 1, 8);
-            this._upgradeEffectClip = clip;
             return true;
         } catch (error) {
-            console.error('[TalentWindow] 升级特效及音效准备失败', error);
+            console.error('[TalentWindow] 升级特效准备失败', error);
             return false;
         }
     }
@@ -425,7 +419,7 @@ export class TalentWindow extends BaseWindow {
         for (const particle of effect.particles) particle.resetSystem();
         effect.animation.once(Animation.EventType.FINISHED, effect.onFinished, this);
         effect.animation.play();
-        app.audioMgr.playUpgradeEffectClip(this._upgradeEffectClip);
+        app.audioMgr.playUpgradeEffectClip();
     }
 
     /** 播放完毕、列表项换绑或窗口关闭时，将活跃特效归还全局池 */

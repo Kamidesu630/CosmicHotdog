@@ -428,24 +428,42 @@ function createPurchaseWindow(state) {
     const tips = [];
     /** 购买成功后显示的物品及数量 */
     const receivedItems = [];
+    /** 售罄动画和音效的实际触发次数 */
+    let animations = 0;
+    /** 售罄音效触发次数 */
+    let sounds = 0;
     /** 本次确认流程的应用入口 */
-    const app = { userModel: { dailyShop: state.shop }, uiMgr: {
+    const app = { userModel: { dailyShop: state.shop }, audioMgr: {
+        playSoldOutClip() { sounds++; },
+    }, uiMgr: {
         showTopWindow(event, message) { tips.push(message); },
         showUniqueWindow(event, data) { popups.push(data); return Promise.resolve({}); },
         showWindow(event, data) { receivedItems.push(data); return Promise.resolve({}); },
     } };
     /** 正式商城点击和确认后购买方法 */
-    const Window = extractClass('assets/script/game/window/shopWindow.ts', ['onClickProduct', 'purchaseProduct'], {
-        app, AppEventType: { GAME_TIPS_WINDOW: 'tips', GAME_ITEM_POP_WINDOW: 'confirm', GAME_GET_ITEM_WINDOW: 'received' }, isValid: () => true,
+    const Window = extractClass('assets/script/game/window/shopWindow.ts', ['onClickProduct', 'purchaseProduct', 'refreshProducts', 'revealSoldOut'], {
+        app, AppEventType: { GAME_TIPS_WINDOW: 'tips', GAME_ITEM_POP_WINDOW: 'confirm', GAME_GET_ITEM_WINDOW: 'received' },
+        isValid: node => node.valid, Animation: 'Animation', UITransform: 'UITransform',
     });
     /** 测试商城窗口 */
     const window = new Window();
     state.shop.ensureToday();
     window._revision = state.shop.revision;
     window._refreshing = false;
-    window.node = {};
-    window.refreshProducts = () => { window._revision = state.shop.revision; };
-    return { window, popups, tips, receivedItems };
+    window.node = { valid: true };
+    window._pendingSoldOut = new Map();
+    window._products = state.shop.getOffers().map(offer => ({
+        slotId: offer.slotId, node: {}, item: { setData() {} }, name: {}, quantity: {}, price: {}, restriction: {},
+        soldOut: { active: false, getComponent() { return { play() { animations++; } }; } },
+    }));
+    window._layout = { updateLayout() {} };
+    window._contentLayout = { updateLayout() {} };
+    window._dailyTransform = {};
+    window._baseHeight = 330;
+    window._template = { getComponent() { return { height: 100 }; } };
+    window._refreshTips = {};
+    window.refreshTime = () => window.refreshProducts();
+    return { window, popups, tips, receivedItems, animations: () => animations, sounds: () => sounds };
 }
 
 test('点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示', () => {
@@ -467,7 +485,19 @@ test('点击未售罄商品只打开确认弹窗，确认后才扣费发奖；�
     flow.popups[0].onConfirm();
     assert.equal(state.gold(), before - offer.price);
     assert.equal(state.equipment.warehouse.length, offer.quantity);
-    assert.deepEqual(flow.receivedItems, [{ itemId: offer.itemId, count: offer.quantity }]);
+    assert.deepEqual(flow.receivedItems.map(data => ({ itemId: data.itemId, count: data.count })), [{ itemId: offer.itemId, count: offer.quantity }]);
+    assert.equal(flow.window._products[0].soldOut.active, false);
+    flow.window.refreshProducts();
+    assert.equal(flow.window._products[0].soldOut.active, false);
+    assert.equal(flow.animations(), 0);
+    assert.equal(flow.sounds(), 0);
+    flow.receivedItems[0].onClosed();
+    assert.equal(flow.window._products[0].soldOut.active, true);
+    assert.equal(flow.animations(), 1);
+    assert.equal(flow.sounds(), 1);
+    flow.receivedItems[0].onClosed();
+    assert.equal(flow.animations(), 1);
+    assert.equal(flow.sounds(), 1);
     flow.window.onClickProduct({ slotId: offer.slotId });
     assert.equal(flow.popups.length, 1);
     assert.equal(flow.tips.at(-1), '今日已售罄');
@@ -526,4 +556,66 @@ test('购买弹窗取消不扣费，关闭动画期间连续确认只执行一�
     confirmed.onClickCancel();
     assert.equal(state.equipment.warehouse.length, 1);
     assert.equal(flow.receivedItems.length, 1);
+});
+
+test('奖励关闭前商品刷新或商城销毁，不对新商品播放旧售罄反馈', () => {
+    /** 奖励弹窗仍打开时，将实际商城推进到下一轮 */
+    const currentState = createShop();
+    const current = createPurchaseWindow(currentState);
+    current.window.onClickProduct({ slotId: 1 });
+    current.popups[0].onConfirm();
+    currentState.shop.refreshGoods();
+    current.window.refreshProducts();
+    current.receivedItems[0].onClosed();
+    assert.equal(current.animations(), 0);
+    assert.equal(current.sounds(), 0);
+    assert.equal(current.window._products[0].soldOut.active, false);
+    /** 已销毁商城的回调只结束等待，不访问节点组件 */
+    const destroyed = createPurchaseWindow(createShop());
+    destroyed.window.onClickProduct({ slotId: 1 });
+    destroyed.popups[0].onConfirm();
+    destroyed.window.node.valid = false;
+    destroyed.receivedItems[0].onClosed();
+    assert.equal(destroyed.animations(), 0);
+    assert.equal(destroyed.sounds(), 0);
+});
+
+test('限购多次的商品未买完时，关闭奖励弹窗不播放售罄反馈', () => {
+    /** 配置测试副本 */
+    const tables = Object.fromEntries(['dailyShopSlotData', 'shopGoodsPoolData', 'equipmentData', 'consumableData'].map(name => [name, readConfig(name)]));
+    tables.dailyShopSlotData[1].buyLimit = 2;
+    /** 支持两次购买的商城 */
+    const shop = new DailyShopData(name => tables[name], () => {}, () => 1000000, () => {});
+    /** 使用真实购买与展示方法 */
+    const flow = createPurchaseWindow({ shop });
+    flow.window.onClickProduct({ slotId: 1 });
+    flow.popups[0].onConfirm();
+    flow.receivedItems[0].onClosed();
+    assert.equal(flow.window._products[0].soldOut.active, false);
+    assert.equal(flow.animations(), 0);
+    flow.window.onClickProduct({ slotId: 1 });
+    flow.popups[1].onConfirm();
+    assert.equal(flow.window._products[0].soldOut.active, false);
+    flow.receivedItems[1].onClosed();
+    assert.equal(flow.window._products[0].soldOut.active, true);
+    assert.equal(flow.animations(), 1);
+    assert.equal(flow.sounds(), 1);
+});
+
+test('获得物品窗口在销毁阶段才通知关闭，未传回调的其他奖励保持兼容', () => {
+    /** 记录销毁生命周期顺序 */
+    const events = [];
+    /** 正式奖励窗口销毁方法 */
+    const Reward = extractClass('assets/script/game/window/getItemWindow.ts', ['onDestroy']);
+    Object.setPrototypeOf(Reward.prototype, { onDestroy() { events.push('base'); } });
+    /** 已绑定关闭回调的商城奖励窗口 */
+    const reward = new Reward();
+    reward._onClosed = () => events.push('closed');
+    assert.deepEqual(events, []);
+    reward.onDestroy();
+    assert.deepEqual(events, ['base', 'closed']);
+    /** 签到等未绑定关闭回调的奖励窗口 */
+    const ordinary = new Reward();
+    ordinary.onDestroy();
+    assert.deepEqual(events, ['base', 'closed', 'base']);
 });

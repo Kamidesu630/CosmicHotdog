@@ -13,20 +13,6 @@
     "rewardValue": 1,
     "isSingleRun": true
   },
-  "2": {
-    "taskId": 2,
-    "stageId": 1,
-    "title": "成长任务",
-    "desc": "进化{value}个武器",
-    "bundle": "common",
-    "icon": "icon_common_task_2",
-    "eventKey": "weaponAdvance",
-    "target": "all",
-    "value": 1,
-    "rewardKey": "unlockEntry",
-    "rewardValue": 109,
-    "isSingleRun": true
-  },
   "3": {
     "taskId": 3,
     "stageId": 1,

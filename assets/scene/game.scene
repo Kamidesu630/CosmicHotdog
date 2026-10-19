@@ -3240,6 +3240,14 @@
       "__uuid__": "3a88a41c-8670-4ff7-9236-26eaceef65e6",
       "__expectedType__": "cc.AudioClip"
     },
+    "soldOutClip": {
+      "__uuid__": "3ab5ee07-56b4-4544-b68c-0c0a83153761",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "upgradeEffectClip": {
+      "__uuid__": "4110fcca-b06d-41de-8442-7e377ce610d6",
+      "__expectedType__": "cc.AudioClip"
+    },
     "_id": "aa/X+ZUU9OIYhLsp8z507a"
   },
   {

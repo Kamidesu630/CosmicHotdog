@@ -22,8 +22,6 @@ function createWindow() {
     Animation.EventType = { FINISHED: 'finished' };
     /** 引擎资源类型标识 */
     class Prefab {}
-    /** 引擎音频类型标识 */
-    class AudioClip {}
     /** 引擎粒子类型标识 */
     class ParticleSystem2D {}
     /** 最小缓动器，完成时执行正式回调 */
@@ -51,19 +49,19 @@ function createWindow() {
             },
             recycle(key, node) { recycled.push(node); },
         },
-        audioMgr: { playUpgradeEffectClip: clip => sounds.push(clip) },
+        audioMgr: { playUpgradeEffectClip: () => sounds.push('sfx_upgrade_effect') },
     };
     /** 正式窗口的升级表现方法 */
     const Window = extractClass('assets/script/game/window/talentWindow.ts', [
         'playLineBarAnimation', 'finishUpgradeIcon', 'playUpgradeEffect', 'recycleUpgradeEffect', 'stopUpgradeEffects', 'onDisable',
-    ], { app, Animation, Prefab, AudioClip, ParticleSystem2D, tween,
+    ], { app, Animation, Prefab, ParticleSystem2D, tween,
         Tween: { stopAllByTarget: target => tweens.delete(target) }, isValid: node => node.valid,
         TALENT_UPGRADE_EFFECT_POOL_KEY: 'talentUpgradeEffect' });
     /** 当前测试窗口 */
     const window = new Window();
     Object.assign(window, {
         node: { valid: true }, uiReady: Promise.resolve(true), _upgradeEffectVersion: 0,
-        _upgradeEffectClip: { name: 'sfx_upgrade_effect' }, _lineBarAnimationDuration: 0.5,
+        _lineBarAnimationDuration: 0.5,
         _pendingUpgradeLevels: new Set(), _unlockedColor: 'white',
         _items: Array.from({ length: 3 }, (_, index) => ({ index, bindingVersion: 1,
             iconBigSprite: { color: 'gray' }, icon: { color: 'gray' },
@@ -98,7 +96,7 @@ test('第二级先填充前一级连线，完成后特效与音效只在本次�
     await Promise.resolve();
     assert.equal(state.spawned.length, 1);
     assert.equal(state.spawned[0].parent, state.window._items[1].iconBig);
-    assert.deepEqual(state.sounds, [state.window._upgradeEffectClip]);
+    assert.deepEqual(state.sounds, ['sfx_upgrade_effect']);
     assert.equal(state.window._items[0].upgradeEffect, null);
     assert.equal(state.window._items[1].upgradeEffect.particles[0].resets, 1);
 });
@@ -178,14 +176,15 @@ test('升级音效使用现有音量与音效开关，不绕过音频管理器',
     /** 当前音效服务 */
     const audio = new Audio();
     Object.assign(audio, { _isEffectEnabled: true, userVolume01: 0.4, audioSource2: { playOneShot: (clip, volume) => calls.push({ clip, volume }) } });
-    /** 预加载的音效资源 */
+    /** 音频管理器持有的固定音效资源 */
     const clip = { name: 'sfx_upgrade_effect' };
-    audio.playUpgradeEffectClip(clip);
+    audio.upgradeEffectClip = clip;
+    audio.playUpgradeEffectClip();
     assert.deepEqual(calls, [{ clip, volume: 0.4 }]);
     audio._isEffectEnabled = false;
-    audio.playUpgradeEffectClip(clip);
+    audio.playUpgradeEffectClip();
     audio._isEffectEnabled = true;
     audio.userVolume01 = 0;
-    audio.playUpgradeEffectClip(clip);
+    audio.playUpgradeEffectClip();
     assert.equal(calls.length, 1);
 });

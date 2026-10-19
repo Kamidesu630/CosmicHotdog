@@ -160,6 +160,12 @@ export class AudioMgr extends Component {
     /** 获得物品音效 */
     @property(AudioClip)
     private getItemClip: AudioClip = null!;
+    /** 商城商品售罄音效 */
+    @property(AudioClip)
+    private soldOutClip: AudioClip = null!;
+    /** 天赋升级特效音效 */
+    @property(AudioClip)
+    private upgradeEffectClip: AudioClip = null!;
 
 
     /** 用户总音量（0~1）。 */
@@ -229,8 +235,8 @@ export class AudioMgr extends Component {
         this.playEffectBurst(this.clickClip2);
     }
     /** 播放天赋升级特效音效，沿用统一音量与音效开关 */
-    public playUpgradeEffectClip(clip: AudioClip) {
-        this.playEffect(clip);
+    public playUpgradeEffectClip() {
+        this.playEffect(this.upgradeEffectClip);
     }
     /** 播放敌人暴击音效。 */
     public playEnemyCriticalHitClip() {
@@ -287,6 +293,11 @@ export class AudioMgr extends Component {
     /** 播放获得物品音效。 */
     public playGetItemClip() {
         this.playEffect(this.getItemClip);
+    }
+
+    /** 播放商城售罄音效，沿用统一音效开关与音量 */
+    public playSoldOutClip() {
+        this.playEffect(this.soldOutClip);
     }
 
     /** 播放残血音效。 */
