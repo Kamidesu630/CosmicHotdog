@@ -1,10 +1,27 @@
-﻿import { _decorator, Color, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2, Widget, isValid } from 'cc';
+﻿import { _decorator, Animation, AudioClip, Color, ParticleSystem2D, Prefab, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, tween, Tween, UITransform, Vec2, Widget, isValid } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { getTalentDescription, TALENT_PRESENTATION, TalentRow } from '../../model/talentData';
 
 const { ccclass } = _decorator;
+
+/** 天赋升级特效的全局对象池键 */
+const TALENT_UPGRADE_EFFECT_POOL_KEY = 'talentUpgradeEffect';
+
+/** 单次升级特效的播放及回收状态 */
+interface TalentUpgradeEffect {
+    /** 从对象池取出的特效节点 */
+    node: Node;
+    /** 特效主体动画 */
+    animation: Animation;
+    /** 特效内的粒子组件 */
+    particles: ParticleSystem2D[];
+    /** 主体动画结束后的尾效检查入口 */
+    onFinished: () => void;
+    /** 等待粒子全部消散后回收的检查回调 */
+    checkRecycle: () => void;
+}
 
 /** 复用天赋项的固定节点缓存 */
 interface TalentItem {
@@ -18,6 +35,14 @@ interface TalentItem {
     descriptionLayout: Layout;
     /** 天赋图标节点 */
     mainIcon: Node;
+    /** 升级特效的固定挂载节点 */
+    iconBig: Node;
+    /** 天赋图标外框精灵 */
+    iconBigSprite: Sprite;
+    /** 当前绑定版本，防止异步特效出现在已复用的其他等级 */
+    bindingVersion: number;
+    /** 本项正在播放的升级特效，空值表示没有特效 */
+    upgradeEffect: TalentUpgradeEffect | null;
     /** 天赋图标精灵 */
     icon: Sprite;
     /** 等级文本 */
@@ -38,6 +63,10 @@ interface TalentItem {
     price: Label;
     /** 通往下一等级的连接线 */
     line: Sprite;
+    /** 通往下一等级的连接线填充进度 */
+    lineBar: Sprite;
+    /** 当前连接线是否正在播放进化动画 */
+    lineBarAnimating: boolean;
     /** 锁定时需要变色的精灵 */
     sprites: Sprite[];
     /** 锁定时需要变色的文本 */
@@ -68,6 +97,14 @@ export class TalentWindow extends BaseWindow {
     private _contentHeight = 0;
     /** 首尾留白，确保端点也能居中 */
     private _padding = 0;
+    /** 天赋连接线填充动画时长，单位秒 */
+    private _lineBarAnimationDuration = 0.5;
+    /** 已扣费升级但仍在等待连接线填充完成的等级 */
+    private readonly _pendingUpgradeLevels = new Set<number>();
+    /** 升级特效音频，在窗口打开时加载 */
+    private _upgradeEffectClip: AudioClip;
+    /** 特效生命周期版本，关闭或隐藏窗口时使待处理请求失效 */
+    private _upgradeEffectVersion = 0;
     /** 锁定节点颜色 */
     private readonly _lockedColor = new Color(75, 75, 75, 255);
     /** 已解锁节点颜色 */
@@ -89,6 +126,7 @@ export class TalentWindow extends BaseWindow {
 
     /** 绑定固定节点与事件，按视口容量创建复用项 */
     private addListener() {
+        this.uiReady = this.prepareUpgradeEffect();
         this.bindClickEvent(this.views['close'], () => this.closeSelf(), true, 'close');
         this.views['close'].setSiblingIndex(this.node.children.length - 1);
         this._scroll = this.views['list'].getComponent(ScrollView);
@@ -140,6 +178,12 @@ export class TalentWindow extends BaseWindow {
         /** 完整缓存复用项 */
         const item: TalentItem = {
             node, layout, mainIcon, description, confirm, text, background, line,
+            iconBig: mainIcon.getChildByName('iconBig'),
+            iconBigSprite: mainIcon.getChildByName('iconBig').getComponent(Sprite),
+            bindingVersion: 0,
+            upgradeEffect: null,
+            lineBar: node.getChildByName('lineBar').getComponent(Sprite),
+            lineBarAnimating: false,
             layoutComponent: layout.getComponent(Layout),
             descriptionLayout: fields.getComponent(Layout),
             icon: mainIcon.getChildByName('iconBig').getChildByName('icon').getComponent(Sprite),
@@ -151,6 +195,8 @@ export class TalentWindow extends BaseWindow {
         };
         item.icon.sizeMode = Sprite.SizeMode.CUSTOM;
         item.icon.node.getComponent(UITransform).setContentSize(100, 100);
+        // 在填充精灵所属节点销毁时停止动画，不在窗口销毁后访问子组件。
+        item.lineBar.node.on(Node.EventType.NODE_DESTROYED, () => Tween.stopAllByTarget(item.lineBar), this);
         this.bindClickEvent(mainIcon, () => {
             this._selected = item.index;
             this.refreshState();
@@ -176,6 +222,12 @@ export class TalentWindow extends BaseWindow {
             const dataIndex = first + index;
             if (item.index !== dataIndex) {
                 orderChanged = true;
+                // 复用项换绑时结束旧等级动画，新进度由存档状态直接恢复。
+                Tween.stopAllByTarget(item.lineBar);
+                if (item.lineBarAnimating) this.finishUpgradeIcon(item.index + 2);
+                item.lineBarAnimating = false;
+                this.recycleUpgradeEffect(item);
+                item.bindingVersion++;
                 item.index = dataIndex;
                 item.node.setPosition(0, -this._contentHeight + this._padding + dataIndex * this._step, 0);
                 this.renderItem(item);
@@ -213,10 +265,20 @@ export class TalentWindow extends BaseWindow {
         const color = locked ? this._lockedColor : this._unlockedColor;
         for (const sprite of item.sprites) sprite.color = color;
         for (const label of item.labels) label.color = color;
-        item.line.color = color;
+        /** 图标与外框在升级且连接线填充完成后恢复白色 */
+        const iconColor = evolved && !this._pendingUpgradeLevels.has(row.level) ? this._unlockedColor : this._lockedColor;
+        item.iconBigSprite.color = iconColor;
+        item.icon.color = iconColor;
+        // 上方连接线与图标同步，等待本级进度条填满后再变白。
+        item.line.color = iconColor;
         item.line.node.active = item.index < app.userModel.talent.rows.length - 1;
+        item.lineBar.node.active = item.line.node.active;
+        if (!item.lineBarAnimating) {
+            // 当前节点的线段连接下一等级，第一级无需填充前置连线。
+            item.lineBar.fillRange = row.level + 1 <= app.userModel.talent.level ? 1 : 0;
+        }
         item.lock.active = locked;
-        item.check.active = evolved;
+        item.check.active = evolved && !this._pendingUpgradeLevels.has(row.level);
         item.level.string = String(row.level);
         item.background.active = selected;
         item.description.active = selected;
@@ -271,8 +333,134 @@ export class TalentWindow extends BaseWindow {
             return;
         }
         if (result === 'success') {
+            this.playLineBarAnimation(app.userModel.talent.rows[item.index].level, item);
             app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
         }
     }
 
+    /** 从第二级开始，成功进化后填充连接前一级与本级的线段 */
+    private playLineBarAnimation(level: number, targetItem: TalentItem) {
+        /** 本次成功升级时的目标绑定版本 */
+        const bindingVersion = targetItem.bindingVersion;
+        /** 本次成功升级时的窗口生命周期版本 */
+        const effectVersion = this._upgradeEffectVersion;
+        if (level === 1) {
+            this.playUpgradeEffect(targetItem, bindingVersion, effectVersion);
+        }
+        for (const item of this._items) {
+            if (item.index === level - 2) {
+                this._pendingUpgradeLevels.add(level);
+                Tween.stopAllByTarget(item.lineBar);
+                item.lineBar.fillRange = 0;
+                item.lineBarAnimating = true;
+                tween(item.lineBar)
+                    .to(this._lineBarAnimationDuration, { fillRange: 1 }, { easing: 'quadOut' })
+                    .call(() => {
+                        item.lineBarAnimating = false;
+                        this.finishUpgradeIcon(level);
+                        this.playUpgradeEffect(targetItem, bindingVersion, effectVersion);
+                    })
+                    .start();
+            }
+        }
+    }
+
+    /** 连接线完成或因节点复用结束时，将对应已升级图标恢复白色 */
+    private finishUpgradeIcon(level: number) {
+        if (this._pendingUpgradeLevels.delete(level)) {
+            for (const item of this._items) {
+                if (item.index === level - 1) {
+                    item.iconBigSprite.color = this._unlockedColor;
+                    item.icon.color = this._unlockedColor;
+                    item.line.color = this._unlockedColor;
+                    item.check.active = true;
+                }
+            }
+        }
+    }
+
+    /** 窗口打开时并行准备特效及音效，失败显式记录且不影响加点数据 */
+    private async prepareUpgradeEffect() {
+        try {
+            /** 特效预制体及同步播放的音效资源 */
+            const [prefab, clip] = await Promise.all([
+                app.loadResMgr.loadAsset<Prefab>('prefab/upgradeEffect', Prefab, 'shopUpgradeWindow'),
+                app.loadResMgr.loadAsset<AudioClip>('audio/sfx_upgrade_effect', AudioClip, 'common'),
+            ]);
+            app.globalObjectPoolManager.registerConfig(TALENT_UPGRADE_EFFECT_POOL_KEY, prefab, 1, 8);
+            this._upgradeEffectClip = clip;
+            return true;
+        } catch (error) {
+            console.error('[TalentWindow] 升级特效及音效准备失败', error);
+            return false;
+        }
+    }
+
+    /** 进度条完成后，在本次升级图标处播放特效与音效 */
+    private async playUpgradeEffect(item: TalentItem, bindingVersion: number, effectVersion: number) {
+        /** 资源加载结果，失败已在准备入口记录 */
+        const ready = await this.uiReady;
+        // 等待资源期间允许关闭窗口或滚动换绑，此时取消这次表现请求。
+        if (!ready || !isValid(this.node, true) || effectVersion !== this._upgradeEffectVersion
+            || bindingVersion !== item.bindingVersion) return;
+        this.recycleUpgradeEffect(item);
+        /** 已准备好的对象池同步取用，不在挂载后引入异步等待 */
+        const node = app.globalObjectPoolManager.spawnImmediately(TALENT_UPGRADE_EFFECT_POOL_KEY, item.iconBig);
+        node.setPosition(0, 0, 0);
+        node.setScale(1, 1, 1);
+        /** 本次特效播放状态 */
+        const effect: TalentUpgradeEffect = {
+            node,
+            animation: node.getComponent(Animation),
+            particles: node.getComponentsInChildren(ParticleSystem2D),
+            onFinished: () => this.schedule(effect.checkRecycle, 0.05),
+            checkRecycle: () => {
+                if (effect.particles.every(particle => !particle.active && particle.particleCount === 0)) {
+                    this.recycleUpgradeEffect(item);
+                }
+            },
+        };
+        item.upgradeEffect = effect;
+        node.active = true;
+        for (const particle of effect.particles) particle.resetSystem();
+        effect.animation.once(Animation.EventType.FINISHED, effect.onFinished, this);
+        effect.animation.play();
+        app.audioMgr.playUpgradeEffectClip(this._upgradeEffectClip);
+    }
+
+    /** 播放完毕、列表项换绑或窗口关闭时，将活跃特效归还全局池 */
+    private recycleUpgradeEffect(item: TalentItem) {
+        /** 本项特效为空属于未播放或已回收的正常状态 */
+        const effect = item.upgradeEffect;
+        if (effect !== null) {
+            item.upgradeEffect = null;
+            this.unschedule(effect.checkRecycle);
+            effect.animation.off(Animation.EventType.FINISHED, effect.onFinished, this);
+            for (const particle of effect.particles) particle.stopSystem();
+            app.globalObjectPoolManager.recycle(TALENT_UPGRADE_EFFECT_POOL_KEY, effect.node);
+        }
+    }
+
+    /** 在子节点销毁前取消表现请求并回收活跃特效 */
+    private stopUpgradeEffects() {
+        this._upgradeEffectVersion++;
+        for (const item of this._items) {
+            Tween.stopAllByTarget(item.lineBar);
+            if (item.lineBarAnimating) this.finishUpgradeIcon(item.index + 2);
+            item.lineBarAnimating = false;
+            this.recycleUpgradeEffect(item);
+        }
+    }
+
+    public closeSelf(pop?: boolean) {
+        this.stopUpgradeEffects();
+        super.closeSelf(pop);
+    }
+
+    protected onDisable() {
+        this.stopUpgradeEffects();
+    }
+
 }
+
+

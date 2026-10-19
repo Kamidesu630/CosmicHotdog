@@ -228,6 +228,10 @@ export class AudioMgr extends Component {
     public playClickClip2() {
         this.playEffectBurst(this.clickClip2);
     }
+    /** 播放天赋升级特效音效，沿用统一音量与音效开关 */
+    public playUpgradeEffectClip(clip: AudioClip) {
+        this.playEffect(clip);
+    }
     /** 播放敌人暴击音效。 */
     public playEnemyCriticalHitClip() {
         this.playEffectBurst(this.enemyCriticalHitClip);
