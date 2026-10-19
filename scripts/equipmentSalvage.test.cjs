@@ -1,4 +1,4 @@
-/** 测试入口 */
+﻿/** 测试入口 */
 const test = require('node:test');
 /** 严格断言 */
 const assert = require('node:assert/strict');
@@ -79,7 +79,7 @@ test('一键卸下只处理当前角色，保留实例与等级，统一保存�
     /** 测试用户与保存记录 */
     const { user, saves } = createUser();
     user.equipment.addItem(601, 2);
-    user.equipment.addItem(616);
+    user.equipment.addItem(617);
     /** 当前角色的头部实例 */
     const head = user.equipment.getWarehouseInstances()[0];
     user.equipment.equip(1, head.uid);
@@ -236,3 +236,4 @@ test('确认只分解一次，删除前解除详情刷新监听，原有普通�
     assert.equal(tips.views.content.string, '原有内容');
     assert.equal(tips.views.content_2.active, false);
 });
+

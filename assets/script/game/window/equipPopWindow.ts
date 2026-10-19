@@ -1,9 +1,9 @@
-﻿import { _decorator, Button, instantiate, isValid, Label, Layout, Node, Sprite, SpriteFrame } from 'cc';
+﻿import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
 import { ItemIcon } from '../common/itemIcon';
-import type { EquipmentInstance } from '../../model/equipmentData';
+import type { EquipmentInstance, EquipmentSetRow } from '../../model/equipmentData';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 
 const { ccclass } = _decorator;
@@ -39,7 +39,12 @@ const ATTRIBUTE_VIEWS = {
 /** 品质名称 */
 const GRADE_NAMES = ['普通', '优秀', '稀有', '史诗', '传说'];
 /** 装备部位中文名称 */
-const SLOT_NAMES = { head: '头部', clothing: '身体', legs: '腿部', weapon: '武器', accessory: '饰品' };
+const SLOT_NAMES = { head: '头部', clothing: '身体', legs: '腿部', weapon: '武器', necklace: '项链', amulet: '护符' };
+
+/** 套装效果激活颜色 */
+const SET_ACTIVE_COLOR = new Color(0, 224, 255, 255);
+/** 套装效果未激活颜色 */
+const SET_INACTIVE_COLOR = new Color(168, 168, 168, 255);
 
 /** 装备详情弹窗 */
 @ccclass('equipPopWindow')
@@ -56,6 +61,12 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _attributeContainer: Node;
     /** 固定属性行模板 */
     private _attributeTemplate: Node;
+    /** 当前装备所属套装配置 */
+    private _setRow: EquipmentSetRow;
+    /** 套装效果容器 */
+    private _setContainer: Node;
+    /** 按配置生成并复用的效果文本 */
+    private _setLabels: Label[] = [];
     /** 品质名称背景框 */
     private _nameFrame: SpriteFrame;
     /** 只展示品质和图片的通用物品组件 */
@@ -71,9 +82,6 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['main_3'] = null;
         this.views['equip'] = null;
         this.views['item'] = null;
-        this.views['equipmentPowerPanel'] = null;
-        this.views['equipmentPowerValue'] = null;
-        this.views['equipmentPowerPreview'] = null;
         this.views['decomposeButton'] = null;
     }
 
@@ -95,9 +103,33 @@ export class EquipPopWindow extends CommonPopupWindow {
         this._attributeContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_1');
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
-        this.views['equipmentPowerPanel'].active = true;
+        this._setContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_2');
+        /** 当前装备对应的套装，按完整关联键区分品质 */
+        const setTable = app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData');
+        this._setRow = Object.values(setTable).find(set => set.setKey === row.setKey);
+        if (this._setRow === undefined) {
+            throw new Error(`[EquipPopWindow] 装备套装配置缺失: itemId=${item.itemId}, setKey=${row.setKey}`);
+        }
+        /** 固定套装效果行模板，克隆后保留原节点名称 */
+        const setTemplate = this._setContainer.getChildByName('stats_1');
+        setTemplate.active = false;
+        for (const description of this._setRow.effectDesc) {
+            /** 当前效果展示行 */
+            const effectNode = instantiate(setTemplate);
+            this._setContainer.addChild(effectNode);
+            effectNode.active = true;
+            /** 沿用预制体的自动换行配置，保留效果行原有留白 */
+            const label = effectNode.getChildByName('txt').getComponent(Label);
+            /** 设置描述前的单行文本高度 */
+            const textTransform = label.getComponent(UITransform);
+            /** 用于计算换行后新增的文本高度 */
+            const initialTextHeight = textTransform.height;
+            label.string = description;
+            label.updateRenderData(true);
+            effectNode.getComponent(UITransform).height += Math.max(0, textTransform.height - initialTextHeight);
+            this._setLabels.push(label);
+        }
         this.views['main_3'].active = 'uid' in data;
-        this.views['equipmentPowerPreview'].active = 'uid' in data;
         this.views['equip'].active = 'uid' in data && data.hideEquip !== true;
         if ('uid' in data) this.bindEquipmentActions(data);
         /** 详情名称背景与属性图标，物品图片由通用组件加载 */
@@ -149,16 +181,6 @@ export class EquipPopWindow extends CommonPopupWindow {
         const row = app.userModel.equipment.getRow(item.itemId);
         /** 当前品质成长配置 */
         const growth = app.equipmentGrowthData.getGrowth(row.grade);
-        /** 当前装备和下一等级候选评分，不写入正式实例 */
-        const power = app.userModel.equipment.getItemPower(item);
-        this.views['equipmentPowerValue'].getComponent(Label).string = `当前战力：${power.totalPower}`;
-        if ('uid' in data) {
-            /** 满级时不提供强化候选值，局内只读模式不计算预览 */
-            const preview = app.userModel.equipment.getEnhancePreview(data.uid);
-            this.views['equipmentPowerPreview'].getComponent(Label).string = preview === null
-                ? '已满级'
-                : `下一级战力：${preview.power.totalPower}（变化 ${preview.power.totalPower - power.totalPower}）`;
-        }
         /** 基础展示区 */
         const main = this.views['main_1'];
         this._itemIcon.setData({ itemId: item.itemId });
@@ -193,8 +215,29 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         }
         this._attributeContainer.getComponent(Layout).updateLayout();
+        this.refreshSetEffects();
         this.views['main_2'].getChildByName('layout').getComponent(Layout).updateLayout();
         if ('uid' in data) this.refreshEquipmentActions(data);
+    }
+
+    /** 只统计当前角色已穿戴装备，不将仓库和局内掉落计入组合 */
+    private refreshSetEffects() {
+        /** 局外使用浏览角色，局内使用当前出战角色 */
+        const heroId = 'uid' in this._data ? this._data.heroId : app.userModel.useHeroId;
+        /** 当前角色六个穿戴槽 */
+        const slots = app.userModel.equipment.getSlotInstances(heroId);
+        /** 同套装实际穿戴数量，项链与护符分别计件 */
+        let count = 0;
+        for (const item of slots) {
+            if (item !== null && app.userModel.equipment.getRow(item.itemId).setKey === this._setRow.setKey) count++;
+        }
+        /** 套装名称及穿戴进度沿用青色，全部激活所需件数对应最后一档条件 */
+        this._setContainer.getChildByName('title').getChildByName('txt').getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>套装效果 · </color><color=#00E0FF>${this._setRow.setName}（${count}/${this._setLabels.length * 2}）</color></outline></b>`;
+        for (let i = 0; i < this._setLabels.length; i++) {
+            // 配置描述依次对应二、四、六件套条件。
+            this._setLabels[i].color = count >= (i + 1) * 2 ? SET_ACTIVE_COLOR : SET_INACTIVE_COLOR;
+        }
+        this._setContainer.getComponent(Layout).updateLayout();
     }
 
     /** 仅刷新局外装备的操作按钮和费用 */
@@ -273,3 +316,6 @@ export class EquipPopWindow extends CommonPopupWindow {
         }
     }
 }
+
+
+

@@ -26,6 +26,26 @@ export interface EquipmentRow {
     effectKey: string | string[];
     /** 对应基础属性值 */
     effectValue: number[];
+    /** 同品质套装关联键 */
+    setKey: string;
+}
+
+/** 套装展示配置，效果参数暂不参与属性计算 */
+export interface EquipmentSetRow {
+    /** 与装备关联的套装键 */
+    setKey: string;
+    /** 套装名称 */
+    setName: string;
+    /** 后续实际效果使用的执行键 */
+    effectKey: string;
+    /** 二件套效果参数 */
+    effectValue_1: number[];
+    /** 四件套效果参数 */
+    effectValue_2: number[];
+    /** 六件套效果参数 */
+    effectValue_3: number[];
+    /** 按二、四、六件顺序排列的效果描述 */
+    effectDesc: string[];
 }
 
 /** 每件装备独立保存，换装时整体移动 */
@@ -61,7 +81,7 @@ interface EquipmentInstanceSnapshot {
 /** 兼容旧版的装备存档 */
 export type EquipmentSnapshot = LegacyEquipmentSnapshot | EquipmentInstanceSnapshot;
 /** 六个固定槽位类型 */
-const SLOT_TYPES = ['head', 'clothing', 'legs', 'weapon', 'accessory', 'accessory'];
+const SLOT_TYPES = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'];
 /** 允许展示和应用的普通属性 */
 const ATTRIBUTE_KEYS = ['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage'];
 
@@ -240,15 +260,12 @@ export class EquipmentData {
         return true;
     }
 
-    /** 自动定位部位，饰品优先空槽，满槽时替换第一个 */
+    /** 按配置部位定位六个固定槽位 */
     public equip(heroId: number, uid: number) {
         /** 当前待装备实例 */
         const item = this.getInstance(uid);
-        /** 对应部位的第一个槽位 */
-        let slot = SLOT_TYPES.indexOf(this.getRow(item.itemId).itemType);
-        /** 当前角色实例槽位 */
-        const slots = this.getSlotInstances(heroId);
-        if (slot === 4 && slots[4] !== null && slots[5] === null) slot = 5;
+        /** 对应部位的固定槽位 */
+        const slot = SLOT_TYPES.indexOf(this.getRow(item.itemId).itemType);
         /** 稳定编号对应的仓库索引 */
         const index = this._state.warehouse.findIndex(value => value.uid === uid);
         if (index === -1) throw new Error(`[EquipmentData] 待装备实例不在仓库: uid=${uid}`);
@@ -623,3 +640,6 @@ export class EquipmentData {
         if (!Number.isInteger(index) || index < 0 || index >= 6) throw new Error(`[EquipmentData] 装备槽索引非法: slotIndex=${index}`);
     }
 }
+
+
+

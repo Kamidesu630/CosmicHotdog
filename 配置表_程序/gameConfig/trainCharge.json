@@ -1,6 +1,7 @@
 {
   "1": {
-    "id_1": 1003,
+    "level": 1,
+    "skillId": 1003,
     "name": "灵车漂移",
     "iconPath": "icon_common_weapon_2",
     "defaultCooldown": false,

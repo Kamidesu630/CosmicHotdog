@@ -32,7 +32,7 @@ class Vec3 {
 /** 创建彼此隔离的战斗、装备与事件环境。 */
 function createContext() {
     /** 使用正式静态配置。 */
-    const tables = Object.fromEntries(['equipmentData', 'equipmentGrowthData', 'dropItemData', 'consumableData'].map(name => [
+    const tables = Object.fromEntries(['equipmentData', 'equipmentSetData', 'equipmentGrowthData', 'dropItemData', 'consumableData'].map(name => [
         name, JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig', name + '.json'), 'utf8')),
     ]));
     /** 存档写入次数。 */
@@ -45,7 +45,7 @@ function createContext() {
         attributes => ({ totalPower: Object.values(attributes).reduce((sum, value) => sum + value, 0) }));
     /** 应用依赖替身。 */
     const app = {
-        userModel: { equipment, physical: 0, addPhysical(count) { this.physical += count; } },
+        userModel: { equipment, useHeroId: 1, physical: 0, addPhysical(count) { this.physical += count; } },
         dataConfig: { getTable: name => tables[name] },
         commonModel: { gameStatus: true },
         notification: { emit() {} },
@@ -138,7 +138,7 @@ test('旧续关存档中的经验和回血条目不进入背包及后续存档',
 /** 装备详情测试节点，固定子节点必须明确构造。 */
 function detailNode(name, children = []) {
     /** 节点组件展示状态。 */
-    const component = { string: '', interactable: true, spriteFrame: null, updateLayout() {} };
+    const component = { string: '', interactable: true, spriteFrame: null, height: 36, updateLayout() {}, updateRenderData() {}, getComponent() { return this; } };
     return { name, active: true, children, component,
         getChildByName(childName) { return this.children.find(child => child.name === childName); },
         getComponent() { return component; },
@@ -168,6 +168,8 @@ function createDetailContext() {
     /** 正式装备详情类。 */
     const { EquipPopWindow } = loadSource('assets/script/game/window/equipPopWindow.ts', {
         cc: { _decorator: { ccclass: () => target => target }, isValid: () => true,
+            Color: class { constructor(r, g, b, a) { Object.assign(this, { r, g, b, a }); } },
+            Label: { Overflow: { RESIZE_HEIGHT: 3 } },
             instantiate: () => detailNode('stats_1', ['txt', 'icon', 'num'].map(name => detailNode(name))) },
         '../../app': { default: app }, '../../appEventType': { AppEventType: {} },
         './commonPopupWindow': { CommonPopupWindow }, '../common/itemIcon': { ItemIcon: class {} },
@@ -179,7 +181,7 @@ function createDetailContext() {
         detailNode('stats', [detailNode('desc')]), detailNode('level', [detailNode('txt')]),
         detailNode('name', [detailNode('txt', [detailNode('bg', [detailNode('type')])]), detailNode('txt_1')]),
     ]);
-    window.views.main_2 = detailNode('main_2', [detailNode('layout', [detailNode('stats_1', [detailNode('stats_1')])])]);
+    window.views.main_2 = detailNode('main_2', [detailNode('layout', [detailNode('stats_1', [detailNode('stats_1')]), detailNode('stats_2', [detailNode('title', [detailNode('txt')]), detailNode('stats_1')])])]);
     window.views.main_3 = detailNode('main_3', [
         detailNode('btnRoot', [
             detailNode('equip', [detailNode('btn_1'), detailNode('btn_2')]),
@@ -191,21 +193,18 @@ function createDetailContext() {
     /** 不加载实际图片的物品图标。 */
     const icon = { initUI() {}, setData() {} };
     window.views.item = { getComponent: () => icon };
-    for (const name of ['equipmentPowerPanel', 'equipmentPowerValue', 'equipmentPowerPreview']) window.views[name] = detailNode(name);
     return { ...context, window, listeners: () => listeners, equipment };
 }
 
-test('临时装备详情隐藏操作和预览，只读展示属性与战力且不查询仓库实例', async () => {
+test('临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例', async () => {
     /** 当前详情测试环境。 */
     const { window, equipment, listeners, saves } = createDetailContext();
-    for (const name of ['getInstance', 'getEnhancePreview', 'getEnhanceCost', 'getSlotInstances']) {
+    for (const name of ['getInstance', 'getEnhancePreview', 'getEnhanceCost']) {
         equipment[name] = () => { throw new Error(`只读详情不应调用 ${name}`); };
     }
     await window.addListener({ item: { itemId: 601, enhanceLevel: 1 } });
     assert.equal(window.views.main_3.active, false);
-    assert.equal(window.views.equipmentPowerPreview.active, false);
-    assert.match(window.views.equipmentPowerValue.component.string, /当前战力/);
-    assert.equal(window.views.main_1.getChildByName('name').getChildByName('txt').component.string, '布巾');
+    assert.equal(window.views.main_1.getChildByName('name').getChildByName('txt').component.string, '粗布巾');
     assert.equal(window._attributeRows.length, 1);
     assert.equal(window.bindings.length, 0);
     assert.equal(listeners(), 0);
@@ -213,15 +212,13 @@ test('临时装备详情隐藏操作和预览，只读展示属性与战力且�
     assert.equal(saves(), 0);
 });
 
-test('局外装备详情保留操作、强化预览与角色刷新事件', async () => {
+test('局外装备详情保留操作与角色刷新事件', async () => {
     /** 当前详情测试环境。 */
     const { window, equipment, listeners } = createDetailContext();
     /** 正式入库的装备。 */
     const item = equipment.addItem(601)[0];
     await window.addListener({ heroId: 1, uid: item.uid });
     assert.equal(window.views.main_3.active, true);
-    assert.equal(window.views.equipmentPowerPreview.active, true);
-    assert.match(window.views.equipmentPowerPreview.component.string, /下一级战力/);
     assert.equal(window.bindings.length, 4);
     assert.equal(listeners(), 1);
     assert.deepEqual(equipment.getItemAttributes(item), equipment.getAttributes(item.uid));
@@ -280,7 +277,7 @@ test('局外背包汇总仓库与所有角色穿戴装备，保留独立编号�
     assert.equal(equipment.getAllInstances()[0].enhanceLevel, 1);
 });
 
-test('局外背包详情只隐藏equip容器，保留强化、费用和下一等级预览', async () => {
+test('局外背包详情只隐藏equip容器，保留强化和费用', async () => {
     /** 当前详情环境。 */
     const { window, equipment, listeners } = createDetailContext();
     /** 已穿戴到其他角色的真实装备。 */
@@ -289,8 +286,6 @@ test('局外背包详情只隐藏equip容器，保留强化、费用和下一等
     await window.addListener({ heroId: 1, uid: item.uid, hideEquip: true });
     assert.equal(window.views.equip.active, false);
     assert.equal(window.views.main_3.active, true);
-    assert.equal(window.views.equipmentPowerPreview.active, true);
-    assert.match(window.views.equipmentPowerPreview.component.string, /下一级战力/);
     assert.equal(window.bindings.length, 2);
     assert.equal(window.bindings[0].node, window.views.decomposeButton);
     assert.equal(window.bindings[1].node, window.views.main_3.getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1'));
@@ -373,3 +368,46 @@ test('局外背包显示装备表和消耗品表的实际库存，包含普通�
     window.onDestroy();
     assert.equal(app.commonModel.gameStatus, true);
 });
+
+
+/** 检查套装配置关联、穿戴计件和详情行复用，避免把持有数量当成穿戴数量。 */
+test('套装按同品质实际穿戴数量激活二四六件，项链护符分别计件且刷新复用效果行', async () => {
+    /** 正式装备服务和详情窗口。 */
+    const { app, window, equipment } = createDetailContext();
+    /** 白色山野套装六个部位，项链护符占用两个独立槽位。 */
+    const table = app.dataConfig.getTable('equipmentData');
+    /** 按部位寻找同套装装备，避免依赖配置编号顺序。 */
+    const itemIds = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'].map(type =>
+        Number(Object.keys(table).find(id => table[id].itemType === type && table[id].setKey === 'travelerWhite')));
+    /** 实际入库但尚未穿戴的六件装备。 */
+    const items = itemIds.map(id => equipment.addItem(id)[0]);
+    await window.addListener({ heroId: 1, uid: items[0].uid });
+    /** 正式配置的三段套装描述。 */
+    const set = Object.values(app.dataConfig.getTable('equipmentSetData')).find(row => row.setKey === 'travelerWhite');
+    assert.deepEqual(window._setLabels.map(label => label.string), set.effectDesc);
+    /** 返回每行是否显示激活颜色。 */
+    const active = () => window._setLabels.map(label => label.color.r === 0 && label.color.g === 224 && label.color.b === 255);
+    assert.deepEqual(active(), [false, false, false]);
+    /** 保存效果行引用，后续刷新不能重复克隆。 */
+    const labels = [...window._setLabels];
+    for (let i = 0; i < items.length; i++) {
+        equipment.equip(1, items[i].uid);
+        window.refresh();
+        assert.deepEqual(active(), [i + 1 >= 2, i + 1 >= 4, i + 1 >= 6]);
+    }
+    assert.deepEqual(window._setLabels, labels);
+    equipment.unequip(1, items[5].uid);
+    window.refresh();
+    assert.deepEqual(active(), [true, true, false]);
+    /** 同系列不同品质不能凑成本品质六件套。 */
+    const greenId = Number(Object.keys(table).find(id => table[id].itemType === 'amulet' && table[id].setKey === 'travelerGreen'));
+    equipment.equip(1, equipment.addItem(greenId)[0].uid);
+    window.refresh();
+    assert.deepEqual(active(), [true, true, false]);
+    /** 其他角色穿戴不应计入当前浏览角色。 */
+    equipment.equip(2, items[5].uid);
+    window.refresh();
+    assert.deepEqual(active(), [true, true, false]);
+});
+
+

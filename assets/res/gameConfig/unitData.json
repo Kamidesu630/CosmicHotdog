@@ -418,8 +418,8 @@
     "timelineTable": "301bossTimeData",
     "animation": false
   },
-  "401": {
-    "key": "enemy_melee_401",
+  "901": {
+    "key": "enemy_melee_901",
     "typeKey": "enemy_melee",
     "name": "骷髅怪",
     "bundle": "enemy",
