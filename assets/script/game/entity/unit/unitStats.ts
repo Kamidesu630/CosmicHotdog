@@ -55,6 +55,8 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 最后一次伤害来源节点 */
     private _lastDamageCasterNode: Node = null;
+    /** 最后一次命中是否允许触发玩家套装击杀效果 */
+    private _lastDamageAllowsEquipmentSet = false;
 
     /** 本次死亡经验掉落倍率 */
     private _deathExperienceDropMultiplier: number = 1;
@@ -85,6 +87,7 @@ export class UnitStats extends BattleAttributeStats {
         this.recycleHpUi();
         this._isDead = false;
         this._lastDamageCasterNode = null;
+        this._lastDamageAllowsEquipmentSet = false;
         this._deathExperienceDropMultiplier = 1;
         this._deathExperienceDropReplacementItemId = 0;
         const baseMultiplier = this.readBaseMultiplier();
@@ -105,12 +108,14 @@ export class UnitStats extends BattleAttributeStats {
     }
 
     /** 受到伤害 */
-    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false) {
+    public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0, isEquipmentSetDamage: boolean = false) {
         if (this._isDead) {
             return 0;
         }
         this._lastDamageCasterNode = casterNode || null;
-        damage = this.buildColorAffixDamage(damage, casterNode);
+        this._lastDamageAllowsEquipmentSet = !isEquipmentSetDamage && casterNode === app.combatData.heroData.node && this.unitController.campId === 2;
+        if (!isEquipmentSetDamage) damage = this.buildColorAffixDamage(damage, casterNode);
+        if (this._lastDamageAllowsEquipmentSet) damage = app.combatData.heroData.stats.equipmentSetEffects.modifyDirectDamage(damage, this);
         if (damage > 0) {
             this.unitController.activateBossHatredByPlayerAttack(casterNode);
         }
@@ -121,17 +126,26 @@ export class UnitStats extends BattleAttributeStats {
         else {
             app.audioMgr.playEnemyHurtClip();
         }
-        if (casterNode === app.combatData.heroData.node && this.unitController.campId === 2) {
+        if (!isEquipmentSetDamage && casterNode === app.combatData.heroData.node && this.unitController.campId === 2) {
             damage += app.combatData.heroData.stats.getTalentDamageBonus(this.unitController.unitType === 'boss');
         }
+        /** 本次直接命中资格独立保存，套装范围伤害可能同步重入当前单位 */
+        const directHit = this._lastDamageAllowsEquipmentSet && damage > 0;
+        /** 命中时单位生命周期编号 */
+        const unitId = directHit ? app.combatData.unitRegistrySystem.getUnitByNode(this.node).unitId : 0;
+        if (directHit) app.combatData.heroData.stats.equipmentSetEffects.beforeDirectHit(this);
         if (this.isGmLockHpEnabled()) {
             const finalArmor = this.armor;
             const damageReduction = finalArmor / (finalArmor + this.armorConstant);
             const finalDamage = damage * (1 - damageReduction);
             ShowNumber.showDamage(this.node, finalDamage, isCritical);
+            if (directHit && finalDamage > 0) app.combatData.heroData.stats.equipmentSetEffects.afterDirectHit(this.node.worldPosition, unitId);
             return finalDamage;
         }
-        return super.takeDamage(damage, casterNode, isCritical);
+        /** 护甲结算后的实际伤害 */
+        const finalDamage = super.takeDamage(damage, casterNode, isCritical, sourceId);
+        if (directHit && finalDamage > 0) app.combatData.heroData.stats.equipmentSetEffects.afterDirectHit(this.node.worldPosition, unitId);
+        return finalDamage;
     }
 
     /** 结算彩词条的全伤害与距离伤害 */
@@ -173,6 +187,7 @@ export class UnitStats extends BattleAttributeStats {
     public resetStats() {
         this.recycleHpUi();
         this._isDead = false;
+        this._lastDamageAllowsEquipmentSet = false;
         this._deathExperienceDropMultiplier = 1;
         this._deathExperienceDropReplacementItemId = 0;
         this.currentHp = this.maxHealth;
@@ -191,6 +206,7 @@ export class UnitStats extends BattleAttributeStats {
             throw new Error(`[UnitStats] 技能处决经验替换物品不是经验类型: unit=${this.unitController.unitData.name}, itemId=${experienceDropReplacementItemId}`);
         }
         this._lastDamageCasterNode = casterNode;
+        this._lastDamageAllowsEquipmentSet = casterNode === app.combatData.heroData.node && this.unitController.campId === 2;
         this._deathExperienceDropMultiplier = experienceDropMultiplier;
         this._deathExperienceDropReplacementItemId = experienceDropReplacementItemId;
         this.currentHp = 0;
@@ -216,6 +232,9 @@ export class UnitStats extends BattleAttributeStats {
             return;
         }
         this._isDead = true;
+        if (this.unitController.campId === 2) {
+            app.combatData.heroData.stats.equipmentSetEffects.onEnemyDeath(this, this._lastDamageAllowsEquipmentSet);
+        }
         this.recycleHpUi();
         if (this.isBossUnit()) {
             app.combatData.commonBattleHUD.removeBossHp(this);

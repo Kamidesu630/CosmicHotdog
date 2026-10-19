@@ -19,6 +19,9 @@ import { BattlePauseReason } from '../../battle/systems/battlePauseSystem';
 import { HeroWeapon } from './heroWeapon';
 import { ColorAffixRuntime } from '../../../cfg/colorAffixRuntimeData';
 import { ColorAffixController } from './colorAffixController';
+import { EquipmentSetController } from './equipmentSetController';
+import { getEquipmentSetAttributeEffects, resolveEquipmentSets } from '../../../model/equipmentSetRuntime';
+import type { EquipmentSetRow } from '../../../model/equipmentData';
 
 const { ccclass } = _decorator;
 
@@ -61,6 +64,10 @@ export type HeroDamageShieldStateListener = (shieldValue: number) => void;
  */
 @ccclass('HeroStats')
 export class HeroStats extends BattleAttributeStats {
+    /** 当前战斗套装效果，仅在初始化装备快照时创建 */
+    public equipmentSetEffects: EquipmentSetController;
+    /** 巡夜套装独立护盾，不覆盖技能限时护盾 */
+    private _equipmentSetShield = 0;
     /** 本局锁定的普通怪物固定增伤 */
     private _talentMonsterDamageBonus = 0;
     /** 本局锁定的首领固定增伤 */
@@ -322,6 +329,23 @@ export class HeroStats extends BattleAttributeStats {
         /** 当前出战角色的装备基础加成，重置后只应用一次 */
         const equipment = app.userModel.equipment.getHeroAttributes(app.userModel.useHeroId);
         this._characterAttributes.setEquipment(equipment);
+        /** 当前装备激活的套装快照 */
+        const sets = resolveEquipmentSets(app.userModel.equipment, app.userModel.useHeroId,
+            app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'));
+        this.equipmentSetEffects = new EquipmentSetController(this, sets);
+        this._characterAttributes.begin('outGameUpgrade', -1000002);
+        for (const effect of getEquipmentSetAttributeEffects(sets)) {
+            switch (effect.key) {
+                case 'addArmorPct': this.addArmorPercent(effect.value); break;
+                case 'addAttackPct': this.addAttackPercent(effect.value); break;
+                case 'addHealthRegenPct': this.addNaturalHpRegenPercent(effect.value); break;
+                case 'addMaxHpPct': this._characterAttributes.add('maxHp', 'ADD_PERCENT', effect.value); break;
+                case 'addCritRate': this.addCritRate(effect.value); break;
+                case 'addCritDamage': this.addCritDamage(effect.value); break;
+            }
+        }
+        this._characterAttributes.end();
+        this._equipmentSetShield = 0;
         this.applyTalentAttributes();
         this._baseAttack += equipment.attack;
         this._baseArmor += equipment.armor;
@@ -531,6 +555,7 @@ export class HeroStats extends BattleAttributeStats {
         this._isDead = false;
         this._invincibleRemainSeconds = 0;
         this._damageShieldRemainValue = 0;
+        this._equipmentSetShield = 0;
         this._damageShieldRemainSeconds = 0;
         this.notifyDamageShieldStateChanged();
         this.refreshDamageShieldUi();
@@ -574,6 +599,17 @@ export class HeroStats extends BattleAttributeStats {
         return this._damageShieldRemainValue;
     }
 
+    /** 叠加套装永久护盾，达到上限后不影响其他来源护盾 */
+    public addEquipmentSetShield(value: number, cap: number) {
+        this._equipmentSetShield = Math.min(cap, this._equipmentSetShield + value);
+        this.refreshDamageShieldUi();
+    }
+
+    /** 血条显示技能护盾与套装护盾之和 */
+    private get totalDamageShield() {
+        return this._damageShieldRemainValue + this._equipmentSetShield;
+    }
+
     /** 注册数值护盾状态监听 */
     public registerDamageShieldStateListener(listenerKey: string, listener: HeroDamageShieldStateListener) {
         if (listenerKey.trim().length <= 0) {
@@ -594,6 +630,9 @@ export class HeroStats extends BattleAttributeStats {
         }
         if (this.isInvincibleActive()) {
             return 0;
+        }
+        if (damage > 0 && casterNode !== undefined && casterNode !== null) {
+            this.equipmentSetEffects.onAttacked(casterNode);
         }
         /** 无施法者的环境伤害不参与怪物天赋减伤 */
         if (casterNode !== undefined && casterNode !== null) {
@@ -755,6 +794,7 @@ export class HeroStats extends BattleAttributeStats {
         this.updateNaturalHpRegen();
         this.updateInvincible(dt);
         this.updateDamageShield(dt);
+        this.equipmentSetEffects.tick(app.combatData.battleTimeSystem.deltaSeconds);
     }
 
     /** 获取基础攻击动画时长 */
@@ -1178,7 +1218,7 @@ export class HeroStats extends BattleAttributeStats {
                 ownerStats: this,
                 maxHp: this.maxHealth,
                 curHp: this.currentHp,
-                shieldValue: this._damageShieldRemainValue,
+                shieldValue: this.totalDamageShield,
             };
             try {
                 const hpUiNode = await app.objectPoolManager.spawnAndInit('heroHpBar', data, app.combatData.worldRoot.uiRoot);
@@ -1193,7 +1233,7 @@ export class HeroStats extends BattleAttributeStats {
                     script: hpBar,
                 };
                 hpBar.refreshHp(this.currentHp, this.maxHealth);
-                hpBar.refreshShield(this._damageShieldRemainValue);
+                hpBar.refreshShield(this.totalDamageShield);
             }
             finally {
                 this._isCreatingHpUi = false;
@@ -1207,12 +1247,12 @@ export class HeroStats extends BattleAttributeStats {
     /** 刷新护盾血条表现 */
     private refreshDamageShieldUi() {
         if (this.hpUiNode === null) {
-            if (this._damageShieldRemainValue > 0) {
+            if (this.totalDamageShield > 0) {
                 this.showHpUi();
             }
             return;
         }
-        this.hpUiNode.script.refreshShield(this._damageShieldRemainValue);
+        this.hpUiNode.script.refreshShield(this.totalDamageShield);
     }
 
     /** 通知数值护盾状态变更 */
@@ -1314,23 +1354,22 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 吸收伤害后返回仍需结算的原始伤害 */
     private consumeDamageShield(damage: number) {
-        if (this._damageShieldRemainValue <= 0) {
+        if (this.totalDamageShield <= 0) {
             return damage;
         }
         /** 当前护甲对应的伤害减免比例 */
         const damageReduction = this.armor / (this.armor + this.armorConstant);
         /** 本次护甲减免后的实际伤害 */
         const actualDamage = damage * (1 - damageReduction);
-        if (this._damageShieldRemainValue >= actualDamage) {
-            this._damageShieldRemainValue -= actualDamage;
-            this.notifyDamageShieldStateChanged();
-            this.refreshDamageShieldUi();
-            return 0;
-        }
-        /** 护盾耗尽后仍需结算的实际伤害 */
-        const remainActualDamage = actualDamage - this._damageShieldRemainValue;
-        this._damageShieldRemainValue = 0;
-        this.notifyDamageShieldStateChanged();
+        /** 套装护盾先吸收，技能护盾保留原来的到期和耗尽通知 */
+        const setAbsorb = Math.min(this._equipmentSetShield, actualDamage);
+        this._equipmentSetShield -= setAbsorb;
+        /** 技能护盾承担的伤害 */
+        const skillAbsorb = Math.min(this._damageShieldRemainValue, actualDamage - setAbsorb);
+        this._damageShieldRemainValue -= skillAbsorb;
+        /** 两类护盾吸收后的剩余实际伤害 */
+        const remainActualDamage = actualDamage - setAbsorb - skillAbsorb;
+        if (skillAbsorb > 0) this.notifyDamageShieldStateChanged();
         this.refreshDamageShieldUi();
         return remainActualDamage / (1 - damageReduction);
     }

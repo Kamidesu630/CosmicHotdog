@@ -34,7 +34,7 @@ function createBattle() {
     const app = {
         commonModel: { gameStatus: true },
         userModel: { talent: new (load('assets/script/model/talentData.ts').TalentData)(() => readConfig('talentData'), () => {}, () => 0), useHeroId: 1, unlockedAttributeSlot: 6, unlockedWeaponSlot: 5,
-            equipment: { getHeroAttributes: () => ({ attack: 20, armor: 5, maxHp: 20, moveSpeed: 10, critRate: 2, critDamage: 10 }) } },
+            equipment: { getSlotInstances: () => [], getHeroAttributes: () => ({ attack: 20, armor: 5, maxHp: 20, moveSpeed: 10, critRate: 2, critDamage: 10 }) } },
         dataConfig: { getTable(name) {
             if (!tables.has(name)) tables.set(name, readConfig(name));
             return tables.get(name);
@@ -59,6 +59,7 @@ function createBattle() {
     const actualFiles = new Set([
         'assets/script/game/entity/common/battleAttributeStats.ts',
         'assets/script/game/entity/hero/heroStats.ts',
+        'assets/script/game/entity/hero/equipmentSetController.ts',
         'assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts',
         'assets/script/game/battle/systems/battleEffectSystem/battleEffect.ts',
     ]);
@@ -71,6 +72,8 @@ function createBattle() {
         'assets/script/game/entity/hero/heroWeapon.ts': {},
         'assets/script/game/entity/hero/colorAffixController.ts': {},
         'assets/script/game/entity/unit/unitController.ts': {},
+        'assets/script/game/battle/systems/unitRegistrySystem.ts': { BattleUnitType: { ENEMY: 'enemy' } },
+        'assets/script/game/battle/common/dropItem.ts': {},
         'assets/script/model/combatData.ts': {},
         'assets/script/game/battle/systems/battlePauseSystem.ts': {},
         'assets/script/cfg/skillRuntimeData.ts': {
@@ -82,7 +85,7 @@ function createBattle() {
     function loadActual(relative) {
         if (modules.has(relative)) return modules.get(relative);
         if (Object.hasOwn(stubs, relative)) return stubs[relative];
-        if (relative.includes('/attribute/') || relative.includes('/damage/') || ['assets/script/appEventType.ts',
+        if (relative.includes('/attribute/') || relative.includes('/damage/') || ['assets/script/model/equipmentSetRuntime.ts', 'assets/script/appEventType.ts',
             'assets/script/cfg/shopUpgradeConfig.ts', 'assets/script/game/battle/config/gameRulesConfig.ts'].includes(relative)) return load(relative);
         if (!actualFiles.has(relative)) throw new Error(`未声明的测试依赖: ${relative}`);
         /** 提前注册容器，允许效果执行器引用英雄类。 */
@@ -141,6 +144,62 @@ function createBattle() {
 function effect(effectKey, value, duration = 0) { return { effectId: 0, name: '测试属性', effectKey, value, duration }; }
 /** 浮点误差容差断言。 */
 function close(actual, expected) { assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`); }
+
+test('四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留', () => {
+    for (const setId of [1, 2, 3, 4]) {
+        /** 独立角色战斗状态 */
+        const { hero, app } = createBattle();
+        /** 当前套装配置 */
+        const row = readConfig('equipmentSetData')[setId];
+        app.userModel.equipment.getSlotInstances = () => Array.from({ length: 6 }, (_, itemId) => ({ itemId }));
+        app.userModel.equipment.getRow = () => ({ setKey: row.setKey });
+        hero.initHeroAttribute();
+        /** 满继承技能快照参数 */
+        const config = { affectedAttrIdList: [1], affectedAttrKeyList: [], affectedEntryIdList: [], rangeCoefficient: 1, castMode: 'auto' };
+        if (setId === 1) {
+            close(hero.armor, 27.5);
+            close(hero.naturalHpRegen, 12);
+        }
+        if (setId === 2) {
+            close(hero.attack, 129.6);
+            close(hero.currentCritDamage, 150);
+            close(hero.buildSkillDamageEffect(config, 100).skillDamageSnapshot.critDamage, 150);
+        }
+        if (setId === 3) close(hero.maxHealth, 132);
+        if (setId === 4) {
+            close(hero.currentCritRate, 20);
+            close(hero.buildSkillDamageEffect(config, 100).skillDamageSnapshot.critRate, 20);
+        }
+        /** 重入前属性快照 */
+        const before = [hero.attack, hero.armor, hero.maxHealth, hero.currentCritRate, hero.currentCritDamage, hero.naturalHpRegen];
+        hero.initHeroAttribute();
+        assert.deepEqual([hero.attack, hero.armor, hero.maxHealth, hero.currentCritRate, hero.currentCritDamage, hero.naturalHpRegen], before);
+        app.userModel.equipment.getSlotInstances = () => [];
+        hero.initHeroAttribute();
+        close(hero.currentCritRate, 12);
+        close(hero.currentCritDamage, 110);
+        close(hero.maxHealth, 120);
+    }
+});
+
+test('套装护盾独立累计与吸收，技能护盾到期不清空套装护盾', () => {
+    /** 实际英雄护盾接口 */
+    const { hero } = createBattle();
+    hero.initHeroAttribute();
+    hero.refreshDamageShieldUi = () => {};
+    hero.addEquipmentSetShield(15, 20);
+    hero.addEquipmentSetShield(15, 20);
+    hero.applyDamageShield(50, 1);
+    assert.equal(hero.totalDamageShield, 70);
+    assert.equal(hero.damageShieldRemainValue, 50);
+    assert.equal(hero.consumeDamageShield(10), 0);
+    assert.equal(hero.damageShieldRemainValue, 50);
+    hero.updateDamageShield(1);
+    assert.ok(hero.totalDamageShield > 0);
+    assert.equal(hero.damageShieldRemainValue, 0);
+    assert.ok(hero.consumeDamageShield(100) > 0);
+    assert.equal(hero.totalDamageShield, 0);
+});
 
 test('完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计', () => {
     /** 包含真实养成表的测试战斗。 */

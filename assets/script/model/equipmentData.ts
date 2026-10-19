@@ -30,15 +30,15 @@ export interface EquipmentRow {
     setKey: string;
 }
 
-/** 套装展示配置，效果参数暂不参与属性计算 */
+/** 套装展示与战斗效果共用配置 */
 export interface EquipmentSetRow {
     /** 与装备关联的套装键 */
     setKey: string;
     /** 套装名称 */
     setName: string;
-    /** 后续实际效果使用的执行键 */
+    /** 实际效果使用的执行键 */
     effectKey: string;
-    /** 二件套效果参数 */
+    /** 二件套参数；阴司为间隔、数量、单位编号、寿命，钟馗为概率、印记时长、冷却、伤害系数 */
     effectValue_1: number[];
     /** 四件套效果参数 */
     effectValue_2: number[];

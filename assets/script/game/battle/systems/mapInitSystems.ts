@@ -33,6 +33,9 @@ import {
 } from '../ui/battleCommon/enemyWaveIndicator';
 import { BattleOcclusionFadeSystem } from './battleOcclusionFadeSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
+import { resolveEquipmentSets } from '../../../model/equipmentSetRuntime';
+import type { EquipmentSetRow } from '../../../model/equipmentData';
+import type { UnitInitData } from '../../entity/unit/unitController';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
@@ -177,6 +180,16 @@ export class MapInitSystems extends BaseWindow {
 
         /** 对象池注册任务列表 */
         const registerTaskList: Promise<void>[] = [];
+        /** 本局已激活套装，仅为实际需要的召唤物预热资源 */
+        const sets = resolveEquipmentSets(app.userModel.equipment, app.userModel.useHeroId,
+            app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'));
+        for (const set of sets) {
+            if (set.row.effectKey === 'underworldSet') {
+                /** 召唤单位配置，缺配置直接暴露加载错误 */
+                const unit = app.dataConfig.getTable<Record<string, UnitInitData>>('unitData')[String(set.row.effectValue_1[2])];
+                registerTaskList.push(app.objectPoolManager.registerConfigByPath(unit.key, String(unit.prefab), 2, 8, String(unit.bundle), 'UnitController'));
+            }
+        }
         //动态预加载血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('heroHpBar','prefab/common/heroHpBar',1,1,'battleCommon','HeroHpBar'));
         //怪物血条

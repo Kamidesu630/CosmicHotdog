@@ -1,0 +1,384 @@
+import { Color, Graphics, Node, Vec3 } from 'cc';
+import app from '../../../app';
+import type { ActiveEquipmentSet } from '../../../model/equipmentSetRuntime';
+import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
+import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
+import type { UnitInitData } from '../unit/unitController';
+import type { UnitStats } from '../unit/unitStats';
+import type { HeroStats } from './heroStats';
+
+/** 可复用的套装特效节点 */
+interface SetVisual {
+    /** 特效节点 */
+    node: Node;
+    /** 绘制组件 */
+    graphics: Graphics;
+    /** 剩余显示时间 */
+    remaining: number;
+}
+
+/** 持续前进的冲击波，沿途同一敌人仅命中一次 */
+interface SetWave {
+    /** 当前世界坐标 */
+    position: Vec3;
+    /** 单位方向 */
+    direction: Vec3;
+    /** 已移动距离 */
+    distance: number;
+    /** 施放时锁定伤害 */
+    damage: number;
+    /** 已命中单位编号 */
+    hitIds: Set<number>;
+    /** 跟随波头的表现 */
+    visual: SetVisual;
+}
+
+/** 伏魔印记状态 */
+interface SetMark {
+    /** 标记单位的数值组件 */
+    stats: UnitStats;
+    /** 到期战斗时间 */
+    expiresAt: number;
+    /** 标记表现 */
+    visual: SetVisual;
+}
+
+/** 纯战斗调度，无独立组件及无效逐帧回调 */
+export class EquipmentSetController {
+    /** 按效果键缓存的已激活套装 */
+    private readonly _sets = new Map<string, ActiveEquipmentSet>();
+    /** 下一次允许落雷的战斗时间 */
+    private _lightningReadyAt = 0;
+    /** 下一次允许施加印记的战斗时间 */
+    private _markReadyAt = 0;
+    /** 下一次召唤的战斗时间 */
+    private _summonAt = 0;
+    /** 游方道装临时暴伤到期时间 */
+    private _critExpiresAt = 0;
+    /** 当前临时暴伤增量 */
+    private _critBonus = 0;
+    /** 仍在场上的骷髅兵，使用注册编号防止对象池复用误杀 */
+    private readonly _summons: { unitId: number; expiresAt: number }[] = [];
+    /** 有效伏魔印记 */
+    private readonly _marks = new Map<number, SetMark>();
+    /** 正在移动的冲击波 */
+    private readonly _waves: SetWave[] = [];
+    /** 本局复用的表现节点，随战斗根节点销毁 */
+    private readonly _visuals: SetVisual[] = [];
+    /** 默认雷击伤害半径，不继承词条范围 */
+    private readonly _lightningRadius = 80;
+    /** 默认爆炸半径，不继承词条范围 */
+    private readonly _explosionRadius = 100;
+    /** 四件护盾默认上限占最大生命值的百分比 */
+    private readonly _baseShieldCap = 20;
+    /** 冲击波固定宽度 */
+    private readonly _waveWidth = 60;
+    /** 冲击波固定长度 */
+    private readonly _waveLength = 400;
+    /** 冲击波固定速度 */
+    private readonly _waveSpeed = 500;
+
+    constructor(
+        /** 所属英雄属性 */
+        private readonly _hero: HeroStats,
+        /** 本局装备快照 */
+        sets: readonly ActiveEquipmentSet[],
+    ) {
+        for (const set of sets) {
+            /** 同类混品质时，触发效果取实际已激活的最高档，常驻属性仍分别累计 */
+            const previous = this._sets.get(set.row.effectKey);
+            if (previous === undefined || set.count > previous.count) this._sets.set(set.row.effectKey, set);
+        }
+        /** 召唤套装 */
+        const summon = this._sets.get('underworldSet');
+        if (summon !== undefined) this._summonAt = this.now + this.summonInterval(summon);
+    }
+
+    /** 战斗时间统一跟随暂停系统 */
+    private get now() { return app.combatData.battleTimeSystem.elapsedSeconds; }
+
+    /** 大型怪物条件仅作用于玩家直接伤害 */
+    public modifyDirectDamage(damage: number, target: UnitStats) {
+        /** 走阴法衣配置 */
+        const set = this._sets.get('shamanSet');
+        return set !== undefined && set.count >= 4 && this.isLarge(target)
+            ? damage * (1 + set.row.effectValue_2[0] / 100) : damage;
+    }
+
+    /** 伤害结算前施加印记，致死攻击也能引爆 */
+    public beforeDirectHit(target: UnitStats) {
+        /** 钟馗套装配置 */
+        const set = this._sets.get('zhongkuiSet');
+        if (set !== undefined && this.now >= this._markReadyAt && this.roll(set.count >= 4 ? set.row.effectValue_2[0] : set.row.effectValue_1[0])) {
+            /** 目标本次生命周期编号 */
+            const id = app.combatData.unitRegistrySystem.getUnitByNode(target.node).unitId;
+            /** 已有印记，刷新时复用原表现 */
+            const previous = this._marks.get(id);
+            /** 标记显示节点 */
+            const visual = previous === undefined ? this.showVisual('mark', target.node.worldPosition, 18, set.row.effectValue_1[1]) : previous.visual;
+            visual.remaining = set.row.effectValue_1[1];
+            this._marks.set(id, { stats: target, expiresAt: this.now + set.row.effectValue_1[1], visual });
+            this._markReadyAt = this.now + set.row.effectValue_1[2];
+        }
+    }
+
+    /** 实际命中后触发落雷，先占用冷却再造成任何套装伤害 */
+    public afterDirectHit(position: Vec3, targetId: number) {
+        /** 天师套装配置 */
+        const set = this._sets.get('tianshiSet');
+        if (set !== undefined && this.now >= this._lightningReadyAt && this.roll(set.count >= 4 ? set.row.effectValue_2[0] : set.row.effectValue_1[0])) {
+            this._lightningReadyAt = this.now + set.row.effectValue_1[2];
+            /** 施放时锁定攻击伤害，额外落雷共用快照 */
+            const damage = this._hero.attack * set.row.effectValue_1[1] / 100;
+            this.strike(position, damage);
+            /** 首次落雷后仍存活的额外目标，不重复原目标 */
+            const candidates = set.count >= 6 ? app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)
+                .filter(unit => unit.unitId !== targetId && unit.campId === 2 && unit.stats.currentHp > 0) : [];
+            /** 不足额外目标数量时，仅对现有目标各追加一次 */
+            const extraCount = set.count >= 6 ? Math.min(set.row.effectValue_3[0], candidates.length) : 0;
+            for (let index = 0; index < extraCount; index++) {
+                /** 随机候选下标 */
+                const randomIndex = Math.floor(Math.random() * candidates.length);
+                /** 随机额外目标 */
+                const extra = candidates.splice(randomIndex, 1)[0];
+                if (app.combatData.unitRegistrySystem.hasUnit(extra.unitId) && extra.stats.currentHp > 0) {
+                    this.strike(extra.node.worldPosition, damage);
+                }
+            }
+        }
+    }
+
+    /** 死亡始终清理印记；只有玩家直接击杀触发套装击杀效果 */
+    public onEnemyDeath(target: UnitStats, directKill: boolean) {
+        if (this._sets.size === 0) return;
+        /** 死亡单位编号 */
+        const id = app.combatData.unitRegistrySystem.getUnitByNode(target.node).unitId;
+        /** 当前印记 */
+        const mark = this._marks.get(id);
+        this._marks.delete(id);
+        if (mark !== undefined) mark.visual.remaining = 0;
+        if (directKill) {
+            /** 山野行装配置 */
+            const traveler = this._sets.get('travelerSet');
+            if (traveler !== undefined && traveler.count >= 6 && this.roll(traveler.row.effectValue_3[0])) {
+                this._hero.heal(this._hero.maxHealth * traveler.row.effectValue_3[1] / 100);
+            }
+            /** 游方道装配置 */
+            const taoist = this._sets.get('taoistSet');
+            if (taoist !== undefined && taoist.count >= 6 && this.roll(taoist.row.effectValue_3[0])) {
+                if (this._critBonus === 0) {
+                    this._critBonus = taoist.row.effectValue_3[1];
+                    this._hero.addCritDamage(this._critBonus);
+                }
+                this._critExpiresAt = this.now + taoist.row.effectValue_3[2];
+            }
+            /** 巡夜更衣配置 */
+            const watchman = this._sets.get('watchmanSet');
+            if (watchman !== undefined && watchman.count >= 4) {
+                this._hero.addEquipmentSetShield(this._hero.maxHealth * watchman.row.effectValue_2[0] / 100,
+                    this._hero.maxHealth * (watchman.count >= 6 ? watchman.row.effectValue_3[0] : this._baseShieldCap) / 100);
+            }
+            /** 走阴法衣配置 */
+            const shaman = this._sets.get('shamanSet');
+            if (shaman !== undefined && shaman.count >= 6 && this.isLarge(target) && this.roll(shaman.row.effectValue_3[0])) {
+                this.dropGold(target.node.worldPosition.clone(), shaman.row.effectValue_3[1]);
+            }
+            if (mark !== undefined && mark.expiresAt > this.now) {
+                /** 钟馗爆炸配置 */
+                const set = this._sets.get('zhongkuiSet');
+                /** 固定半径仅接受六件套修正 */
+                const radius = this._explosionRadius * (set.count >= 6 ? 1 + set.row.effectValue_3[0] / 100 : 1);
+                this.showVisual('explosion', target.node.worldPosition, radius, 0.3);
+                this.damageArea(target.node.worldPosition, radius, this._hero.attack * set.row.effectValue_1[3] / 100);
+            }
+        }
+    }
+
+    /** 敌方攻击命中玩家时触发，护盾吸收也属于受击 */
+    public onAttacked(casterNode: Node) {
+        /** 玄甲套装配置 */
+        const set = this._sets.get('demonGuardSet');
+        if (set === undefined) return;
+        /** 攻击者可能随跨帧弹丸死亡，只对仍在注册表中的敌人反击 */
+        const source = app.combatData.unitRegistrySystem.getUnitByNode(casterNode);
+        if (source === null || source.campId !== 2) return;
+        if (!this.roll(set.count >= 4 ? set.row.effectValue_2[0] : set.row.effectValue_1[0])) return;
+        /** 玩家出生位置快照 */
+        const position = this._hero.node.worldPosition.clone();
+        /** 指向攻击者的角度，重合时零角度即向右 */
+        const angle = Math.atan2(source.node.worldPosition.y - position.y, source.node.worldPosition.x - position.x);
+        /** 六件套追加冲击波数量 */
+        const count = 1 + (set.count >= 6 ? set.row.effectValue_3[0] : 0);
+        for (let index = 0; index < count; index++) {
+            /** 多道冲击波均匀向四周释放 */
+            const directionAngle = angle + index * Math.PI * 2 / count;
+            this._waves.push({ position: position.clone(), direction: new Vec3(Math.cos(directionAngle), Math.sin(directionAngle), 0),
+                distance: 0, damage: this._hero.attack * set.row.effectValue_1[1] / 100, hitIds: new Set(),
+                visual: this.showVisual('wave', position, this._waveWidth / 2, this._waveLength / this._waveSpeed) });
+        }
+    }
+
+    /** 借用英雄已有更新入口，仅维护实际激活的计时状态 */
+    public tick(dt: number) {
+        if (dt <= 0 || this._sets.size === 0) return;
+        if (this._critBonus > 0 && this.now >= this._critExpiresAt) {
+            this._hero.addCritDamage(-this._critBonus);
+            this._critBonus = 0;
+        }
+        for (const visual of this._visuals) {
+            if (visual.remaining > 0) visual.remaining = Math.max(0, visual.remaining - dt);
+            visual.node.active = visual.remaining > 0;
+        }
+        for (const [id, mark] of this._marks) {
+            if (this.now >= mark.expiresAt || !app.combatData.unitRegistrySystem.hasUnit(id)) {
+                mark.visual.remaining = 0;
+                this._marks.delete(id);
+            } else {
+                mark.visual.node.setWorldPosition(mark.stats.node.worldPosition);
+            }
+        }
+        this.updateWaves(dt);
+        /** 本局注册系统 */
+        const registry = app.combatData.unitRegistrySystem;
+        for (let index = this._summons.length - 1; index >= 0; index--) {
+            /** 单个召唤物状态 */
+            const summon = this._summons[index];
+            if (!registry.hasUnit(summon.unitId) || this.now >= summon.expiresAt) {
+                if (registry.hasUnit(summon.unitId)) registry.getUnit(summon.unitId).stats.currentHp = 0;
+                this._summons.splice(index, 1);
+            }
+        }
+        /** 阴司套装配置 */
+        const set = this._sets.get('underworldSet');
+        if (set !== undefined && this._hero.currentHp > 0 && this.now >= this._summonAt) {
+            this._summonAt = this.now + this.summonInterval(set);
+            this.spawnSkeletons(set).catch(error => console.error('[EquipmentSet] 骷髅兵召唤失败', error));
+        }
+    }
+
+    /** 冲击波按每帧经过的矩形扫掠，避免高速穿透漏伤 */
+    private updateWaves(dt: number) {
+        for (let index = this._waves.length - 1; index >= 0; index--) {
+            /** 当前波头 */
+            const wave = this._waves[index];
+            /** 本次实际移动长度 */
+            const step = Math.min(this._waveLength - wave.distance, dt * this._waveSpeed);
+            /** 空间哈希返回的沿途目标 */
+            const targets = app.combatData.unitRegistrySystem.findTargetsInForwardRectByWorldPosition(wave.position, 1, wave.direction, step, this._waveWidth);
+            for (const target of targets) {
+                if (target.campId === 2 && !wave.hitIds.has(target.unitId)) {
+                    wave.hitIds.add(target.unitId);
+                    (target.stats as UnitStats).takeDamage(wave.damage, this._hero.node, false, 0, true);
+                }
+            }
+            wave.distance += step;
+            wave.position.x += wave.direction.x * step;
+            wave.position.y += wave.direction.y * step;
+            wave.visual.node.setWorldPosition(wave.position);
+            if (wave.distance >= this._waveLength) this._waves.splice(index, 1);
+        }
+    }
+
+    /** 一次落雷及其范围伤害 */
+    private strike(position: Vec3, damage: number) {
+        this.showVisual('lightning', position, this._lightningRadius, 0.2);
+        this.damageArea(position, this._lightningRadius, damage);
+    }
+
+    /** 明确来源的套装伤害不读取词条、暴击、技能范围或彩词条加成 */
+    private damageArea(position: Vec3, radius: number, damage: number) {
+        /** 已通过空间哈希筛选的范围目标 */
+        const targets = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(position, 1, radius);
+        for (const target of targets) {
+            if (target.campId === 2) (target.stats as UnitStats).takeDamage(damage, this._hero.node, false, 0, true);
+        }
+    }
+
+    /** 阴司四件套覆盖间隔 */
+    private summonInterval(set: ActiveEquipmentSet) {
+        return set.count >= 4 ? set.row.effectValue_2[0] : set.row.effectValue_1[0];
+    }
+
+    /** 901 号单位使用友军阵营及现有 AI，伤害来源保持召唤物自身 */
+    private async spawnSkeletons(set: ActiveEquipmentSet) {
+        /** 当前战斗对象，异步返回时检查是否已换局 */
+        const combat = app.combatData;
+        /** 本次异步生成所属的注册表与英雄节点，换局后不得写入新注册表 */
+        const registry = combat.unitRegistrySystem;
+        const heroNode = this._hero.node;
+        /** 骷髅兵配置 */
+        const row = app.dataConfig.getTable<Record<string, UnitInitData>>('unitData')[String(set.row.effectValue_1[2])];
+        /** 本次召唤数量 */
+        const count = set.row.effectValue_1[1] + (set.count >= 6 ? set.row.effectValue_3[0] : 0);
+        for (let index = 0; index < count; index++) {
+            /** 骷髅兵出生位置，分散在玩家左右 */
+            const position = heroNode.worldPosition.clone();
+            position.x += (index % 2 === 0 ? 1 : -1) * 40;
+            /** 友军初始化参数 */
+            const data: UnitInitData = { ...row, runtimeCampId: 1, useHeroFallback: false, excludeFromVictoryCondition: true, dropPoolId: 0 };
+            /** 从已预热对象池取出的骷髅兵 */
+            const node = await app.objectPoolManager.spawnAndInit(row.key, data, combat.worldRoot.entityRoot, position);
+            // 对象池生成跨帧，战斗根节点销毁后不能再访问新一局注册表。
+            if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid) {
+                node.destroy();
+                return;
+            }
+            this._summons.push({ unitId: registry.getUnitByNode(node).unitId,
+                expiresAt: this.now + set.row.effectValue_1[3] });
+        }
+    }
+
+    /** 精英与首领均归类为大型怪物 */
+    private isLarge(target: UnitStats) {
+        return target.unitController.unitType === 'elites' || target.unitController.unitType === 'boss';
+    }
+
+    /** 百分数概率判定 */
+    private roll(chance: number) { return Math.random() * 100 < chance; }
+
+    /** 额外金币仍走现有掉落及拾取链路 */
+    private dropGold(position: Vec3, count: number) {
+        /** 金币物品配置 */
+        const item = app.itemRuntimeData.getItemRuntime(501);
+        /** 金币掉落初始化参数 */
+        const data: DropItemInitData = { itemId: 501, count, spawnWorldPosition: position, targetWorldPosition: position,
+            spawnDelaySec: 0, experienceMultiplier: 1, autoRecycleDelaySec: 10, isBossDrop: false };
+        app.objectPoolManager.spawnAndInit(getDropItemPoolKey(item), data, app.combatData.worldRoot.entityRoot, position)
+            .catch(error => console.error('[EquipmentSet] 套装金币掉落失败', error));
+    }
+
+    /** 复用轻量绘制节点，表现尺寸完全独立于词条 */
+    private showVisual(kind: 'mark' | 'wave' | 'lightning' | 'explosion', position: Vec3, radius: number, duration: number) {
+        /** 空闲表现对象 */
+        let visual = this._visuals.find(value => value.remaining <= 0);
+        if (visual === undefined) {
+            /** 本局特效节点 */
+            const node = new Node('equipmentSetEffect');
+            node.layer = this._hero.node.layer;
+            app.combatData.worldRoot.effectRoot.addChild(node);
+            visual = { node, graphics: node.addComponent(Graphics), remaining: 0 };
+            this._visuals.push(visual);
+        }
+        visual.remaining = duration;
+        visual.node.active = true;
+        visual.node.setWorldPosition(position);
+        visual.graphics.clear();
+        visual.graphics.lineWidth = kind === 'lightning' ? 5 : 3;
+        visual.graphics.strokeColor = kind === 'mark' ? new Color(255, 80, 60, 255) : new Color(255, 220, 100, 220);
+        visual.graphics.circle(0, 0, radius);
+        if (kind === 'lightning') {
+            visual.graphics.moveTo(0, 150);
+            visual.graphics.lineTo(-15, 90);
+            visual.graphics.lineTo(15, 60);
+            visual.graphics.lineTo(0, 0);
+        }
+        if (kind === 'mark') {
+            visual.graphics.moveTo(-12, -12);
+            visual.graphics.lineTo(12, 12);
+            visual.graphics.moveTo(-12, 12);
+            visual.graphics.lineTo(12, -12);
+        }
+        visual.graphics.stroke();
+        return visual;
+    }
+}

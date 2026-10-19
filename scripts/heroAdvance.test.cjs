@@ -31,6 +31,7 @@ function createHeroes() {
     let list = [{ heroId: 1, unlocked: true, outGameLevel: 0, fragmentCount: 0, attributeUpgradeList: [] }];
     /** 存档服务替身 */
     const user = { talent: { effects: [] }, useHeroId: 1, unlockedExtraShopUpgradeEntryKeyList: [], equipment: {
+        getSlotInstances: () => [],
         getHeroAttributes: () => ({ attack: 10, armor: 5, maxHp: 100, moveSpeed: 0, critRate: 0, critDamage: 0 }),
     }, get heroList() { return list; }, set heroList(value) { list = value; writes++; } };
     app.userModel = user;
@@ -39,6 +40,31 @@ function createHeroes() {
     app.heroDataSystem = heroes;
     return { heroes, user, app, writes: () => writes };
 }
+
+test('套装常驻属性同步进入局外角色预览，卸装恢复原值', () => {
+    for (const id of [1, 2, 3, 4]) {
+        /** 当前角色及套装配置 */
+        const state = createHeroes();
+        const row = readConfig('equipmentSetData')[id];
+        const before = state.heroes.getHeroPreviewAttributes(1);
+        state.user.equipment.getSlotInstances = () => Array.from({ length: 6 }, (_, itemId) => ({ itemId }));
+        state.user.equipment.getRow = () => ({ setKey: row.setKey });
+        /** 装备六件套后的实际预览 */
+        const after = state.heroes.getHeroPreviewAttributes(1);
+        if (id === 1) {
+            assert.ok(Math.abs(after.powerAttributes.armor - before.powerAttributes.armor * 1.1) < 1e-8);
+            assert.equal(after.displayAttributes.hpRegen, before.displayAttributes.hpRegen * 1.2);
+        }
+        if (id === 2) {
+            assert.ok(Math.abs(after.attack - before.attack * 1.08) < 1e-8);
+            assert.equal(after.powerAttributes.critDamage, before.powerAttributes.critDamage + 40);
+        }
+        if (id === 3) assert.ok(Math.abs(after.health - before.health * 1.1) < 1e-8);
+        if (id === 4) assert.equal(after.powerAttributes.critRate, before.powerAttributes.critRate + 8);
+        state.user.equipment.getSlotInstances = () => [];
+        assert.deepEqual(state.heroes.getHeroPreviewAttributes(1), before);
+    }
+});
 
 test('碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费', () => {
     /** 测试存档与服务 */

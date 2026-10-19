@@ -19,4 +19,4 @@ stats_1/txt对应的equipmentSetData配置表中effectDesc字段；
 
 补充内容v2：
 stats_2/title/txt；调整为富文本，
-结构为 “套装效果 · XXXX套装名称” 全文吧加粗，2黑描边，套装效果为白色，套装名称为00E0FF，对应的套装名称即为equipmentSetData配置表中setName字段
+结构为 “套装效果 · XXXX套装名称 ” 全文吧加粗，2黑描边，套装效果为白色，套装名称为00E0FF，对应的套装名称即为equipmentSetData配置表中setName字段

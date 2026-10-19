@@ -4,6 +4,8 @@ import { HeroRuntimeData } from "../../../cfg/heroRuntimeData";
 import { PlayerHeroData, UserModel } from "../../../model/userModel";
 import { buildHeroPowerSnapshot, HeroPowerEffect } from '../../../model/heroPowerSnapshot';
 import { getHeroStarEffects, getHeroStarGrowth, getHeroStarSkillLevels, readHeroStarSkillUpgrades, HERO_MAX_STAR, HeroStarGrowthRow } from '../../../cfg/heroStarGrowthData';
+import { getEquipmentSetAttributeEffects, resolveEquipmentSets } from '../../../model/equipmentSetRuntime';
+import type { EquipmentSetRow } from '../../../model/equipmentData';
 
 /** 体魄强化局外属性键 */
 const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';
@@ -63,6 +65,8 @@ export class HeroDataSystem {
         /** 当前角色已生效的局外效果 */
         const effects: HeroPowerEffect[] = this.getHeroStarEffects(heroId, star);
         effects.push(...this._userModel.talent.effects);
+        effects.push(...getEquipmentSetAttributeEffects(resolveEquipmentSets(this._userModel.equipment, heroId,
+            app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'))));
         /** 局外商店完整配置 */
         const configs = buildShopUpgradeConfigList(app.dataConfig);
         for (const config of configs) {

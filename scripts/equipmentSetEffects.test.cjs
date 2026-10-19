@@ -1,0 +1,322 @@
+'use strict';
+/** 行为测试与严格断言 */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+/** 源码与配置读取 */
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const { loadSource, readConfig } = require('./combatPowerTestHelpers.cjs');
+/** 正式纯配置解析器 */
+const { resolveEquipmentSets, getEquipmentSetAttributeEffects } = loadSource('assets/script/model/equipmentSetRuntime.ts');
+/** 正式套装配置 */
+const table = readConfig('equipmentSetData');
+
+/** 仅替换引擎表现，所有套装规则执行正式源码 */
+function createBattle(setIds, count = 6) {
+    /** 测试世界坐标 */
+    class Vec3 {
+        constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
+        clone() { return new Vec3(this.x, this.y, this.z); }
+    }
+    /** 表现绘制替身 */
+    class Graphics { clear() {} circle() {} moveTo() {} lineTo() {} stroke() {} }
+    /** 仅保留实际使用的节点操作 */
+    class Node {
+        constructor() { this.worldPosition = new Vec3(); this.isValid = true; this.active = true; }
+        setWorldPosition(value) { this.worldPosition = value.clone(); }
+        addComponent(Type) { return new Type(); }
+        addChild() {}
+        destroy() { this.isValid = false; }
+    }
+    /** 单位注册表与可观察的请求 */
+    const units = new Map();
+    const hits = [];
+    const ranges = [];
+    const spawns = [];
+    /** 当前递增生命周期编号 */
+    let nextId = 1;
+    /** 使用正式伤害入口的基础数值替身，死亡仍走 UnitStats 正式实现 */
+    class BattleAttributeStats {
+        constructor() { this.views = {}; this.currentHp = 10000; this.armor = 0; this.armorConstant = 100; }
+        takeDamage(damage, caster, critical, sourceId) {
+            hits.push({ target: this.node, damage, caster, critical, sourceId });
+            this.currentHp -= damage;
+            if (this.currentHp <= 0) this.onCurrentHealthZero();
+            return damage;
+        }
+    }
+    /** 测试英雄及可观察属性 */
+    const hero = { node: new Node(), attack: 100, maxHealth: 1000, currentHp: 500, critBonus: 0, healed: 0,
+        addCritDamage(value) { this.critBonus += value; }, heal(value) { this.healed += value; },
+        addEquipmentSetShield(value, cap) { this.shield = Math.min(cap, (this.shield === undefined ? 0 : this.shield) + value); },
+        getTalentDamageBonus() { return 500; } };
+    /** 实际代码依赖的应用边界 */
+    const app = { combatData: { heroData: { node: hero.node, stats: hero }, colorAffixId: 214,
+        battleTimeSystem: { elapsedSeconds: 0 }, worldRoot: { effectRoot: new Node(), entityRoot: new Node() },
+        battleEffectSystem: { clearEffectsByUnitNode() {} }, battleSkillSystem: { notifyEnemyKilled() {} },
+        unitRegistrySystem: {
+            getUnitByNode(node) { return Array.from(units.values()).find(unit => unit.node === node) || null; },
+            getUnit(id) { return units.has(id) ? units.get(id) : null; },
+            hasUnit(id) { return units.has(id); },
+            getUnitsByType() { return Array.from(units.values()).filter(unit => unit.campId === 2); },
+            unregisterUnitByNode(node) { for (const [id, unit] of units) if (unit.node === node) units.delete(id); },
+            findTargetsInRangeByWorldPosition(position, camp, radius) {
+                ranges.push({ position: position.clone(), radius });
+                return Array.from(units.values()).filter(unit => unit.campId !== camp && unit.stats.currentHp > 0
+                    && Math.hypot(unit.node.worldPosition.x - position.x, unit.node.worldPosition.y - position.y) <= radius);
+            },
+            findTargetsInForwardRectByWorldPosition() { return Array.from(units.values()); },
+        } }, dataConfig: { getTable: readConfig }, audioMgr: { playEnemyCriticalHitClip() {}, playEnemyHurtClip() {} },
+        taskSystem: { recordKillEnemy() {} }, notification: { emit() {} }, itemRuntimeData: { getItemRuntime: () => ({}) },
+        objectPoolManager: { async spawnAndInit(key, data, parent, position) {
+            spawns.push({ key, data });
+            if (key === 'gold') return new Node();
+            return addTarget('enemy', 1, position.x).node;
+        } } };
+    /** 每个测试隔离编译模块 */
+    function loadGame(file) {
+        /** 当前源码转译结果 */
+        const compiled = ts.transpileModule(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), {
+            compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS, experimentalDecorators: true },
+        }).outputText;
+        /** 独立模块导出 */
+        const container = { exports: {} };
+        new Function('require', 'exports', 'module', compiled)(name => {
+            if (name === 'cc') return { Vec3, Node, Graphics, Color: class {}, _decorator: { ccclass: () => Type => Type } };
+            if (name.endsWith('/app')) return { default: app };
+            if (name.endsWith('/appEventType')) return { AppEventType: {} };
+            if (name.endsWith('/unitRegistrySystem')) return { BattleUnitType: { ENEMY: 'enemy' } };
+            if (name.endsWith('/dropItem')) return { getDropItemPoolKey: () => 'gold' };
+            if (name.endsWith('/battleAttributeStats')) return { BattleAttributeStats };
+            if (name.endsWith('/baseEnemySkill')) return { BaseEnemySkill: class {} };
+            if (name.endsWith('/enemyHpBar')) return {};
+            if (name.endsWith('/showNumber')) return { ShowNumber: { showDamage() {} } };
+            throw new Error(`未声明测试依赖: ${name}`);
+        }, container.exports, container);
+        return container.exports;
+    }
+    /** 完整套装控制器及单位数值入口 */
+    const { EquipmentSetController } = loadGame('assets/script/game/entity/hero/equipmentSetController.ts');
+    const { UnitStats } = loadGame('assets/script/game/entity/unit/unitStats.ts');
+    /** 当前装备快照 */
+    const sets = setIds.map(id => ({ row: table[id], count }));
+    const controller = hero.equipmentSetEffects = new EquipmentSetController(hero, sets);
+    // 固定为必定触发，具体概率用例再显式覆盖。
+    controller.roll = () => true;
+    /** 注册实际 UnitStats 实例，跳过不参与规则验证的表现与掉落 */
+    function addTarget(type = 'enemy', campId = 2, x = 0) {
+        /** 测试节点与数值组件 */
+        const node = new Node();
+        const stats = new UnitStats();
+        node.worldPosition.x = x;
+        node.getComponents = () => [];
+        stats.node = node;
+        stats.unitController = { unitType: type, campId, unitData: { gmLockHp: false, skipBossDeathSettlement: true },
+            activateBossHatredByPlayerAttack() {}, die() {} };
+        stats.hitFlashRed = () => {};
+        stats.recycleHpUi = () => {};
+        stats.spawnDeathDrops = () => 0;
+        stats.readTaskTypeKey = () => type;
+        /** 单位本次生命周期 */
+        const unit = { unitId: nextId++, node, stats, campId, controller: stats.unitController };
+        units.set(unit.unitId, unit);
+        return unit;
+    }
+    /** 推进真实战斗时间并执行正式计时逻辑 */
+    function advance(seconds) { app.combatData.battleTimeSystem.elapsedSeconds += seconds; controller.tick(seconds); }
+    return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3 };
+}
+
+test('同品质套装按2、4、6件累计，混品质不凑件，配置缺失直接报错', () => {
+    /** 测试装备服务，只替换存档读取 */
+    const equipment = { getSlotInstances: () => Array.from({ length: 6 }, (_, itemId) => ({ itemId })),
+        getRow: id => ({ setKey: id < 3 ? 'travelerWhite' : 'travelerGreen' }) };
+    /** 混品质得到两个独立二件套 */
+    const sets = resolveEquipmentSets(equipment, 1, table);
+    assert.deepEqual(sets.map(set => set.count), [3, 3]);
+    assert.deepEqual(getEquipmentSetAttributeEffects(sets).map(effect => effect.key), ['addArmorPct', 'addArmorPct']);
+    for (let count = 1; count <= 6; count++) {
+        equipment.getSlotInstances = () => Array.from({ length: count }, (_, itemId) => ({ itemId }));
+        equipment.getRow = () => ({ setKey: 'travelerWhite' });
+        assert.equal(getEquipmentSetAttributeEffects(resolveEquipmentSets(equipment, 1, table)).length, count < 2 ? 0 : count < 4 ? 1 : 2);
+    }
+    assert.throws(() => resolveEquipmentSets(equipment, 1, {}), /缺失或重复/);
+    assert.throws(() => resolveEquipmentSets(equipment, 1, { 1: { ...table[1], effectValue_3: [] } }), /参数非法/);
+});
+
+test('山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加', () => {
+    /** 两种击杀效果同时激活的测试环境 */
+    const state = createBattle([1, 2]);
+    const target = state.addTarget();
+    state.controller.onEnemyDeath(target.stats, false);
+    assert.equal(state.hero.healed, 0);
+    state.controller.onEnemyDeath(target.stats, true);
+    assert.equal(state.hero.healed, 30);
+    assert.equal(state.hero.critBonus, 40);
+    state.advance(2);
+    state.controller.onEnemyDeath(target.stats, true);
+    state.advance(2);
+    assert.equal(state.hero.critBonus, 40);
+    state.advance(1);
+    assert.equal(state.hero.critBonus, 0);
+});
+
+test('巡夜四件护盾上限20%，六件提升至35%，不受召唤物击杀触发', () => {
+    for (const count of [4, 6]) {
+        /** 当前档位战斗状态 */
+        const state = createBattle([3], count);
+        const target = state.addTarget();
+        for (let index = 0; index < 200; index++) state.controller.onEnemyDeath(target.stats, true);
+        assert.equal(state.hero.shield, count === 4 ? 200 : 350);
+    }
+});
+
+test('大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条', async () => {
+    /** 六件走阴法衣 */
+    const state = createBattle([4]);
+    for (const type of ['enemy', 'elites', 'boss']) {
+        /** 当前类型的敌人 */
+        const target = state.addTarget(type);
+        assert.equal(state.controller.modifyDirectDamage(100, target.stats), type === 'enemy' ? 100 : 120);
+        target.stats.takeDamage(50, state.hero.node, false, 0, true);
+        assert.equal(state.hits.at(-1).damage, 50);
+        target.stats.takeDamage(50, {}, false);
+        assert.equal(state.hits.at(-1).damage, 50);
+        state.controller.onEnemyDeath(target.stats, true);
+    }
+    await Promise.resolve();
+    assert.equal(state.spawns.length, 2);
+    assert.equal(state.spawns[0].data.count, 10);
+});
+
+test('天师概率覆盖、共享冷却、额外落雷且不会递归触发套装', () => {
+    /** 六件天师套装，两个分离目标 */
+    const state = createBattle([13]);
+    const target = state.addTarget('enemy', 2, 0);
+    state.addTarget('enemy', 2, 300);
+    state.controller.afterDirectHit(target.node.worldPosition, target.unitId);
+    assert.equal(state.hits.length, 2);
+    assert.ok(state.hits.every(hit => hit.damage === 50 && hit.critical === false));
+    state.controller.afterDirectHit(target.node.worldPosition, target.unitId);
+    assert.equal(state.hits.length, 2);
+    state.advance(2);
+    state.controller.afterDirectHit(target.node.worldPosition, target.unitId);
+    assert.equal(state.hits.length, 4);
+    for (const count of [2, 4]) {
+        /** 概率在两档之间的固定随机数 */
+        const battle = createBattle([13], count);
+        battle.controller.roll = chance => 7.5 < chance;
+        const enemy = battle.addTarget();
+        battle.controller.afterDirectHit(enemy.node.worldPosition, enemy.unitId);
+        assert.equal(battle.hits.length, count === 2 ? 0 : 1);
+    }
+});
+
+test('阴司按配置间隔召唤901友军，六件追加数量，20秒自动死亡', async () => {
+    for (const count of [2, 4, 6]) {
+        /** 当前档位的召唤环境 */
+        const state = createBattle([14], count);
+        state.advance(count >= 4 ? 19 : 29);
+        assert.equal(state.spawns.length, 0);
+        state.advance(1);
+        await Promise.resolve();
+        await Promise.resolve();
+        assert.equal(state.spawns.length, count === 6 ? 2 : 1);
+        assert.ok(state.spawns.every(spawn => spawn.key === 'enemy_melee_901' && spawn.data.runtimeCampId === 1
+            && spawn.data.useHeroFallback === false && spawn.data.dropPoolId === 0));
+        /** 首次召唤物 */
+        const first = Array.from(state.units.values())[0];
+        state.advance(19);
+        assert.ok(first.stats.currentHp > 0);
+        state.advance(1);
+        assert.equal(first.stats.currentHp, 0);
+    }
+});
+
+test('玄甲冲击波沿途只命中一次，六件共三道且套装伤害不递归', () => {
+    /** 六件玄甲与触发攻击者 */
+    const state = createBattle([15]);
+    const attacker = state.addTarget();
+    state.controller.onAttacked(attacker.node);
+    state.advance(0.1);
+    assert.equal(state.hits.length, 3);
+    assert.ok(state.hits.every(hit => hit.damage === 30));
+    state.advance(0.1);
+    assert.equal(state.hits.length, 3);
+    state.advance(1);
+    assert.equal(state.controller._waves.length, 0);
+});
+
+test('伏魔印记致死命中立即爆炸，4件仅概率变化，6件扩大范围；套装击杀不连锁', () => {
+    for (const count of [2, 4, 6]) {
+        /** 各档位伏魔印记 */
+        const state = createBattle([16], count);
+        const target = state.addTarget();
+        const nearby = state.addTarget('enemy', 2, 120);
+        target.stats.currentHp = 10;
+        target.stats.takeDamage(10, state.hero.node);
+        assert.equal(state.ranges[0].radius, count === 6 ? 130 : 100);
+        assert.equal(state.hits.filter(hit => hit.target === nearby.node).length, count === 6 ? 1 : 0);
+        if (count === 6) assert.equal(state.hits.at(-1).damage, 200);
+        assert.equal(state.controller._marks.size, 0);
+    }
+    /** 套装伤害击杀已被标记的目标不产生额外爆炸 */
+    const state = createBattle([16]);
+    const target = state.addTarget();
+    state.controller.beforeDirectHit(target.stats);
+    target.stats.takeDamage(20000, state.hero.node, false, 0, true);
+    assert.equal(state.ranges.length, 0);
+    assert.equal(state.controller._marks.size, 0);
+});
+
+test('伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币', () => {
+    /** 所有击杀效果与印记同时激活的边界测试 */
+    const state = createBattle([1, 2, 3, 4, 16]);
+    const target = state.addTarget('elites');
+    state.controller.beforeDirectHit(target.stats);
+    state.advance(5);
+    target.stats.takeDamage(20000, {}, false);
+    assert.equal(state.ranges.length, 0);
+    assert.equal(state.hero.healed, 0);
+    assert.equal(state.hero.critBonus, 0);
+    assert.equal(state.hero.shield, undefined);
+    assert.equal(state.spawns.length, 0);
+});
+
+test('两份配置保持一致，召唤与钟馗的各档参数符合文档', () => {
+    assert.deepEqual(table, JSON.parse(fs.readFileSync(path.join(__dirname, '../配置表_程序/gameConfig/equipmentSetData.json'), 'utf8')));
+    assert.deepEqual(table[14].effectValue_1, [30, 1, 901, 20]);
+    assert.deepEqual(table[16].effectValue_1, [10, 5, 3, 200]);
+    assert.deepEqual(table[16].effectValue_2, [15]);
+    assert.deepEqual(table[16].effectValue_3, [30]);
+});
+
+test('同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果', () => {
+    /** 走阴同类的四件白装和两件绿装 */
+    const state = createBattle([]);
+    /** 正式构造器，传入两个独立套装快照 */
+    const Type = state.controller.constructor;
+    const controller = new Type(state.hero, [{ row: table[4], count: 4 }, { row: table[8], count: 2 }]);
+    const target = state.addTarget('elites');
+    assert.equal(controller.modifyDirectDamage(100, target.stats), 120);
+});
+
+test('回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期', async () => {
+    /** 钟馗印记的回收边界 */
+    const marks = createBattle([16]);
+    const target = marks.addTarget();
+    marks.controller.beforeDirectHit(target.stats);
+    marks.units.delete(target.unitId);
+    marks.advance(0.1);
+    assert.equal(marks.controller._marks.size, 0);
+    /** 阴司召唤物回收边界 */
+    const state = createBattle([14], 2);
+    state.advance(30);
+    await Promise.resolve();
+    const first = Array.from(state.units.values())[0];
+    state.units.delete(first.unitId);
+    const replacement = state.addTarget();
+    state.advance(20);
+    assert.equal(replacement.stats.currentHp, 10000);
+});
