@@ -177,7 +177,7 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
 
 test('连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器并允许再次打开', async () => {
     /** 正式窗口关闭逻辑 */
-    const Popup = extractClass('assets/script/framework/base/baseWindow.ts', ['closeSelf', 'notifyWindowCloseStarted']);
+    const Popup = extractClass('assets/script/framework/base/baseWindow.ts', ['closeSelf', 'notifyWindowCloseStarted'], { app: { uiMgr: { hideItemDesc() {} } } });
     /** 引擎节点生命周期替身 */
     class WindowNode {
         constructor(name) { this.name = name; this.children = []; this.isValid = true; }

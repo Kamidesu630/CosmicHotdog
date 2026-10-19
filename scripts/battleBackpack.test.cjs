@@ -326,7 +326,7 @@ test('局外背包显示装备表和消耗品表的实际库存，包含普通�
     inventory._consumableCounts = { 20003: 4, 501: 500 };
     app.userModel.getConsumableItems = () => inventory.getConsumableItems();
     app.audioMgr = { playClickClip() {} };
-    app.uiMgr = { showWindow: async (eventName, data) => { opened.push(data); } };
+    app.uiMgr = { hideItemDesc() {}, showWindow: async (eventName, data) => { opened.push(data); } };
     /** 最小窗口基类，销毁时不触发战斗事件。 */
     class CommonPopupWindow { constructor() { this.views = {}; } onDestroy() {} }
     /** 正式背包窗口类。 */

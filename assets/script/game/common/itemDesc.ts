@@ -1,12 +1,11 @@
-import { _decorator, EventTouch, Label, UITransform, Widget } from 'cc';
+import { _decorator, Label, UITransform, Widget } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
-import app from '../../app';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
 
 /** 物品描述展示数据 */
-interface ItemDescData {
+export interface ItemDescData {
     /** 物品名称 */
     name: string;
     /** 物品描述 */
@@ -16,7 +15,7 @@ interface ItemDescData {
 /** 公共物品描述框，直接复用已有节点并按内容增高 */
 @ccclass('itemDesc')
 export class ItemDesc extends BaseWindow {
-    /** 固定组件和触摸事件是否已经初始化 */
+    /** 固定组件是否已经初始化 */
     private _initialized = false;
     /** 背景尺寸组件 */
     private _background: UITransform;
@@ -44,7 +43,7 @@ export class ItemDesc extends BaseWindow {
         this.addListener(data);
     }
 
-    /** 固定组件和事件只初始化一次，复用时更新物品文本 */
+    /** 固定组件只初始化一次，复用时更新物品文本 */
     private addListener(data: ItemDescData) {
         if (!this._initialized) {
             this._background = this.node.getComponent(UITransform);
@@ -61,24 +60,16 @@ export class ItemDesc extends BaseWindow {
         this.hide();
     }
 
-    /** 显示时同步实际换行高度，避免重复展开累加背景 */
-    public show(event?: EventTouch) {
-        if (app.uiMgr.showItemDesc(this, event)) {
-            this.node.active = true;
-            this._content.updateRenderData(true);
-            this._background.height = this._baseHeight + Math.max(0, this._contentTransform.height - this._baseContentHeight);
-            this._nameWidget.updateAlignment();
-        }
+    /** 只负责文本布局及显示，位置和交互由 UI 管理器统一处理 */
+    public show() {
+        this.node.active = true;
+        this._content.updateRenderData(true);
+        this._background.height = this._baseHeight + Math.max(0, this._contentTransform.height - this._baseContentHeight);
+        this._nameWidget.updateAlignment();
     }
 
-    /** 隐藏描述并释放公共 UI 捕获监听 */
+    /** 隐藏共用描述节点，保留供下一物品复用 */
     public hide() {
-        app.uiMgr.releaseItemDesc(this);
         this.node.active = false;
     }
-
-    // /** 所属窗口或物品隐藏时同步释放监听 */
-    // protected onDisable() {
-    //     app.uiMgr.releaseItemDesc(this);
-    // }
 }

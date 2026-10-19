@@ -70,6 +70,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         });
         /** 背包滚动组件 */
         const scrollView = this.views['backpack'].getComponent(ScrollView);
+        scrollView.node.on(ScrollView.EventType.SCROLLING, this.hideItemDescription, this);
         /** 背包内容节点 */
         const content = this.views['content'];
         /** 编辑器中的网格布局参数 */
@@ -146,12 +147,18 @@ export class BackpackPopWindow extends CommonPopupWindow {
 
     /** 按需刷新数据，强化事件更新等级并复用现有可见节点 */
     private refreshItems() {
+        this.hideItemDescription();
         /** 当前模式对应的背包快照 */
         const items = this.getItems();
         /** 按网格列数划分的虚拟行数据 */
         const rows: BackpackItem[][] = [];
         for (let index = 0; index < items.length; index += this._columnCount) rows.push(items.slice(index, index + this._columnCount));
         this._list.setDataList(rows);
+    }
+
+    /** 列表滚动或数据复用时收起描述，避免显示在旧物品位置 */
+    private hideItemDescription() {
+        app.uiMgr.hideItemDesc(this.node);
     }
 
     /** 点击当前装备按局内外入口打开详情，消耗品不打开装备窗口 */

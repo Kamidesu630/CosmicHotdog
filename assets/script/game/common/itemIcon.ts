@@ -1,7 +1,6 @@
-import { _decorator, EventTouch, isValid, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, EventTouch, isValid, Label, Node, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
 import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
-import { ItemDesc } from './itemDesc';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
@@ -20,6 +19,8 @@ export interface ItemIconData {
     enhanceLevel?: number;
     /** 是否允许点击显示描述，默认允许，商店列表关闭 */
     descriptionEnabled?: boolean;
+    /** 可选专用定位节点，指定时直接使用其世界坐标，否则使用图标顶部中心 */
+    descriptionAnchor?: Node;
 }
 
 /** 各物品配置表共用的展示字段 */
@@ -39,8 +40,12 @@ interface ItemIconRow {
 export class ItemIcon extends BaseWindow {
     /** 当前非装备物品配置，装备和空槽不显示气泡 */
     private _descriptionRow: ItemIconRow = null;
-    /** 预制体上已绑定的共用物品描述组件 */
-    private _description: ItemDesc;
+    /** 图标固定尺寸组件 */
+    private _itemTransform: UITransform;
+    /** 可选描述锚点，空值时使用图标顶部中心 */
+    private _descriptionAnchor: Node = null;
+    /** 点击时复用的世界坐标向量 */
+    private _descriptionPosition = new Vec3();
     /** 是否已经缓存固定组件 */
     private _initialized = false;
     /** 当前展示的物品编号 */
@@ -72,7 +77,6 @@ export class ItemIcon extends BaseWindow {
         this.views['countText'] = null;
         this.views['lock'] = null;
         this.views['scele'] = null;
-        this.views['itemDesc'] = null;
     }
 
     /** 初始化固定组件并显示传入的物品 */
@@ -88,8 +92,7 @@ export class ItemIcon extends BaseWindow {
             this._iconSprite = this.views['iconImage'].getComponent(Sprite);
             this._levelLabel = this.views['levelText'].getComponent(Label);
             this._countLabel = this.views['countText'].getComponent(Label);
-            this._description = this.views['itemDesc'].getComponent(ItemDesc);
-            this._description.node.active = false;
+            this._itemTransform = this.node.getComponent(UITransform);
             this.node.on(Node.EventType.TOUCH_END, this.showDescription, this);
             this.views['lock'].active = false;
             this.setSelected(false);
@@ -100,6 +103,7 @@ export class ItemIcon extends BaseWindow {
 
     /** 更新物品展示；数量与等级变化不重新加载图片 */
     public setData(data: ItemIconData) {
+        if (data.descriptionAnchor !== undefined) this._descriptionAnchor = data.descriptionAnchor;
         if (!Number.isSafeInteger(data.itemId) || data.itemId < 0) {
             throw new Error(`[ItemIcon] 物品编号非法: itemId=${data.itemId}`);
         }
@@ -167,25 +171,29 @@ export class ItemIcon extends BaseWindow {
 
     /** 点击当前展开物品时隐藏，点击其他非装备时切换描述 */
     private showDescription(event: EventTouch) {
-        /** 本次点击前是否已经展开当前物品 */
-        const wasShown = this._description.node.active;
-        this.hideDescription();
-        if (!wasShown && this._descriptionRow !== null) {
-            this._description.initUI(this._descriptionRow);
-            this._description.node.setPosition(0, this.node.getComponent(UITransform).height / 2, 0);
-            this._description.show(event);
+        if (this._descriptionRow !== null) {
+            if (this._descriptionAnchor === null) {
+                this._descriptionPosition.set(0, this._itemTransform.height * (1 - this._itemTransform.anchorY), 0);
+                this._itemTransform.convertToWorldSpaceAR(this._descriptionPosition, this._descriptionPosition);
+            } else {
+                Vec3.copy(this._descriptionPosition, this._descriptionAnchor.worldPosition);
+            }
+            app.uiMgr.showItemDesc({
+                owner: this.node,
+                worldPosition: this._descriptionPosition,
+                name: this._descriptionRow.name,
+                desc: this._descriptionRow.desc,
+                event,
+            }).catch(error => {
+                console.error(`[ItemIcon] 物品描述展示失败: itemId=${this._itemId}`, error);
+            });
         }
     }
 
     /** 仅隐藏已有气泡，不回收或销毁节点 */
     private hideDescription() {
-        this._description.hide();
+        app.uiMgr.hideItemDesc(this.node);
     }
-
-    /** 节点可能在初始化前因隐藏模板或调整层级而失活，仅清理已初始化的描述 */
-    // protected onDisable() {
-    //     if (this._initialized) this.hideDescription();
-    // }
 
     /** 按物品编号读取装备、掉落物或消耗品配置，未知编号直接报错 */
     private getRow(itemId: number) {

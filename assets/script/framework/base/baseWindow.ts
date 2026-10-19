@@ -1,5 +1,6 @@
 import { _decorator, Component, Node, tween, Vec3, UIOpacity, view, BlockInputEvents, UITransform, Widget, Tween, isValid } from 'cc';
 import { BaseView } from './baseView';
+import app from '../../app';
 
 const { ccclass, property } = _decorator;
 
@@ -229,6 +230,7 @@ export class BaseWindow extends BaseView {
             return;
         }
         this._hasWindowCloseStarted = true;
+        app.uiMgr.hideItemDesc(this.node);
         this._onWindowShowFinished = null;
         const onCloseStarted = this._onWindowCloseStarted;
         this._onWindowCloseStarted = null;
