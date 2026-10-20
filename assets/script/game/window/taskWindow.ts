@@ -275,7 +275,7 @@ export class TaskWindow extends CommonPopupWindow {
                 point.check.active = claimed;
             }
             point.claimable = claimable;
-            point.title.string = `${row.requiredPoint}活跃奖励${claimed ? '（已领取）' : ''}`;
+            point.title.string = `${row.requiredPoint}活跃奖励`;
             // 图标按奖励条目数复用，物品堆叠数量显示在对应图标上。
             while (point.items.length < row.rewardIds.length) {
                 /** 由标准图标模板克隆的奖励项 */
