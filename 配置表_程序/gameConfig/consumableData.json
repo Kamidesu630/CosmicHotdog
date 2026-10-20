@@ -40,7 +40,7 @@
     "key": "enhanceMat_1",
     "name": "朱砂",
     "desc": "传统符箓绘制和镇邪仪式中的常见材料，用于装备强化，从+5升+6开始消耗。",
-    "itemPath": "item/icon_fragment_1",
+    "itemPath": "item/icon_item_enhance_1",
     "itemType": "enhanceMat",
     "currencyType": "gold",
     "price": 500
