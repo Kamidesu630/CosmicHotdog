@@ -298,7 +298,7 @@ test('局外背包详情只隐藏equip容器，保留强化和费用', async () 
     assert.equal(window.bindings.length, 2);
     assert.equal(window.bindings[0].node, window.views.decomposeButton);
     assert.equal(window.bindings[1].node, window.views.main_3.getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1'));
-    assert.equal(window._consumeLabels[0].string, String(equipment.getEnhanceCost(item.uid)));
+    assert.equal(window._consumeLabels[0].string, `x${equipment.getEnhanceCost(item.uid)}`);
     assert.equal(listeners(), 2);
     window.refresh();
     assert.equal(window.views.equip.active, false);

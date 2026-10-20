@@ -217,7 +217,7 @@ test('费用行随强化门槛扩容并复用，缺材料标红，满级隐藏�
     delete user._consumableCounts[20004];
     detail.refreshEnhanceCosts();
     assert.equal(clones, 2);
-    assert.equal(detail._consumeLabels[1].string, '1');
+    assert.equal(detail._consumeLabels[1].string, 'x1');
     assert.equal(detail._consumeLabels[1].color, 'red');
     assert.equal(detail._consumeLabels[1].node.getChildByName('icon').spriteFrame, '朱砂图标');
     user._consumableCounts[20004] = 100;

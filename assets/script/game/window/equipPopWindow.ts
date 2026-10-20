@@ -307,7 +307,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                 const cost = costs[index];
                 /** 金币沿用货币余额，材料沿用消耗品库存 */
                 const owned = cost.itemId === 501 ? app.userModel.gold : app.userModel.getEnhanceMaterialCount(cost.itemId);
-                label.string = `${cost.count}`;
+                label.string = `x${cost.count}`;
                 label.color = owned >= cost.count ? Color.WHITE : Color.RED;
                 label.node.getChildByName('icon').getComponent(Sprite).spriteFrame = this._consumeFrames.get(cost.itemId);
                 label.updateRenderData(true);
