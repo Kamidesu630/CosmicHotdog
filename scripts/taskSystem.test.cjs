@@ -346,6 +346,11 @@ function taskWindow(world) {
     class Label {}
     /** 精灵组件替身 */
     class Sprite {}
+    /** 任务图标颜色替身 */
+    class Color {
+        static WHITE = new Color(255, 255, 255, 255);
+        constructor(r, g, b, a) { Object.assign(this, { r, g, b, a }); }
+    }
     /** 布局组件替身 */
     class Layout { updateLayout() {} }
     /** 尺寸组件替身 */
@@ -457,7 +462,7 @@ function taskWindow(world) {
     world.app.loadResMgr = { async loadAsset() { return {}; } };
     /** 正式任务窗口类 */
     const { TaskWindow } = sourceModule('assets/script/game/window/taskWindow.ts', {
-        cc: { _decorator: { ccclass: () => Type => Type }, Animation, Canvas,
+        cc: { _decorator: { ccclass: () => Type => Type }, Animation, Canvas, Color,
             director: { getScene() { return { getComponentsInChildren(type) { assert.equal(type, Canvas); return [{ node: touchRoot }]; } }; } },
             input, Input: { EventType: { TOUCH_START: 'start', MOUSE_WHEEL: 'wheel', KEY_DOWN: 'key' } },
             instantiate, isValid: () => true, Label, Layout, Node, ScrollView, Sprite, tween, Tween: { stopAllByTarget() {} }, UITransform },

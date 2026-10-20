@@ -1,4 +1,4 @@
-import { _decorator, Animation, Canvas, director, EventTouch, input, Input, instantiate, isValid, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, Touch, tween, Tween, UITransform } from 'cc';
+import { _decorator, Animation, Canvas, Color, director, EventTouch, input, Input, instantiate, isValid, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, Touch, tween, Tween, UITransform } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -70,6 +70,9 @@ export class TaskWindow extends CommonPopupWindow {
 
     /** 任务项节点运行时数据映射 */
     private _taskItemRuntimeMap: Map<Node, TaskItemRuntime> = new Map();
+
+    /** 已领取完成的任务图标颜色 */
+    private readonly _finishedIconColor = new Color(75, 75, 75, 255);
 
     /** 每日和每周共用的虚拟列表 */
     private _dailyVirtualList: VerticalVirtualList<TaskDisplayData>;
@@ -384,6 +387,7 @@ export class TaskWindow extends CommonPopupWindow {
         taskItemRuntime.progressLabel.string = `${taskDisplayData.progressValue}/${taskDisplayData.targetValue}`;
         taskItemRuntime.rewardLabel.string = taskDisplayData.rewardText;
         taskItemRuntime.getNode.active = taskDisplayData.isFinished;
+        taskItemRuntime.iconSprite.color = taskDisplayData.isFinished ? this._finishedIconColor : Color.WHITE;
         taskItemRuntime.confirmNode.active = taskDisplayData.isClaimable && !taskDisplayData.isFinished;
         taskItemRuntime.disableNode.active = !taskDisplayData.isClaimable || taskDisplayData.isFinished;
         taskItemRuntime.confirmLabel.string = taskDisplayData.isFinished ? '已领取' : '领取';
