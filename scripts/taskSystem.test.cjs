@@ -323,8 +323,14 @@ test('预制体三页与五档结构完整，标准物品图标保留，移除�
     const layout = child(child(child(child(window, 'dailyAndWeekly'), 'activity'), 'progress'), 'layout');
     assert.equal(layout._children.length, 5);
     for (let tier = 1; tier <= 5; tier++) {
+        /** 实际档位外层按钮 */
+        const button = child(layout, `point_${tier}`);
+        /** 实际档位内部动画节点 */
+        const point = child(button, 'point');
+        assert.ok(button._components.some(ref => rows[ref.__id__].__type__ === 'cc.Button'));
+        assert.ok(point._components.some(ref => rows[ref.__id__].__type__ === 'cc.Animation'));
         /** 实际档位描述 */
-        const desc = child(child(layout, `point_${tier}`), 'desc');
+        const desc = child(point, 'desc');
         assert.deepEqual(desc._components.map(ref => rows[ref.__id__].__type__), ['cc.UITransform', 'cc.Sprite']);
         /** 说明中的标准物品预制体引用，保留各槽位原有名称 */
         const item = rows[child(desc, 'layout')._children[0].__id__];
@@ -334,6 +340,8 @@ test('预制体三页与五档结构完整，标准物品图标保留，移除�
 
 /** 将实际预制体结构接入轻量引擎替身，运行真实窗口初始化与交互 */
 function taskWindow(world) {
+    /** 画布组件替身 */
+    class Canvas {}
     /** 文本组件替身 */
     class Label {}
     /** 精灵组件替身 */
@@ -355,12 +363,15 @@ function taskWindow(world) {
     class ItemIcon { initUI(data) { this.data = data; } }
     /** 固定节点结构替身 */
     class Node {
-        static EventType = { TOUCH_END: 'end' };
-        constructor(name) { this.name = name; this.children = []; this.active = true; this.components = new Map(); this.position = { x: 0 }; }
+        static EventType = { TOUCH_START: 'start', TOUCH_END: 'end' };
+        constructor(name) { this.name = name; this.children = []; this.active = true; this.components = new Map(); this.position = { x: 0 }; this.events = []; }
         getChildByName(name) { return this.children.find(node => node.name === name); }
         getComponent(type) { return this.components.get(type); }
         addChild(node) { node.parent = this; this.children.push(node); }
-        on() {}
+        on(type, callback, target, useCapture = false) { this.events.push({ type, callback, target, useCapture }); }
+        off(type, callback, target, useCapture = false) {
+            this.events = this.events.filter(listener => listener.type !== type || listener.callback !== callback || listener.target !== target || listener.useCapture !== useCapture);
+        }
     }
     /** 序列化组件名映射 */
     const componentTypes = { 'cc.Label': Label, 'cc.Sprite': Sprite, 'cc.Layout': Layout, 'cc.UITransform': UITransform, 'cc.ScrollView': ScrollView, 'cc.Animation': Animation };
@@ -433,7 +444,12 @@ function taskWindow(world) {
         node.components.set(ItemIcon, icon);
         return node;
     };
-    world.app.audioMgr = { playGetItemClip() {} };
+    /** 缓动表现替身，现有界面回归直接推进至终点 */
+    const tween = target => ({
+        to(duration, properties) { this.properties = properties; return this; },
+        start() { Object.assign(target, this.properties); },
+    });
+    world.app.audioMgr = { clicks: 0, playClickClip() { this.clicks++; }, playGetItemClip() {} };
     world.app.uiMgr = {
         opened: [],
         showWindow(event, data) { this.opened.push({ event, data }); return Promise.resolve(); },
@@ -441,16 +457,22 @@ function taskWindow(world) {
     world.app.loadResMgr = { async loadAsset() { return {}; } };
     /** 正式任务窗口类 */
     const { TaskWindow } = sourceModule('assets/script/game/window/taskWindow.ts', {
-        cc: { _decorator: { ccclass: () => Type => Type }, Animation, input, Input: { EventType: { TOUCH_START: 'start', MOUSE_WHEEL: 'wheel', KEY_DOWN: 'key' } },
-            instantiate, isValid: () => true, Label, Layout, Node, ScrollView, Sprite, UITransform },
+        cc: { _decorator: { ccclass: () => Type => Type }, Animation, Canvas,
+            director: { getScene() { return { getComponentsInChildren(type) { assert.equal(type, Canvas); return [{ node: touchRoot }]; } }; } },
+            input, Input: { EventType: { TOUCH_START: 'start', MOUSE_WHEEL: 'wheel', KEY_DOWN: 'key' } },
+            instantiate, isValid: () => true, Label, Layout, Node, ScrollView, Sprite, tween, Tween: { stopAllByTarget() {} }, UITransform },
         './commonPopupWindow': { CommonPopupWindow }, '../../app': { default: world.app },
         '../../appEventType': { AppEventType: { UPDATE_TASK_PROGRESS_EVENT: 'task', GAME_GET_ITEM_WINDOW: 'items' } }, '../common/itemIcon': { ItemIcon },
     });
     /** 当前窗口实例 */
     const window = new TaskWindow();
     window.node = build(rows[0].data.__id__);
+    /** 实际画布祖先节点，覆盖捕获事件的注册与清理 */
+    const touchRoot = new Node('Canvas');
+    touchRoot.components.set(Canvas, { node: touchRoot });
+    touchRoot.addChild(window.node);
     window.initUI();
-    return { window, listeners, Label };
+    return { window, listeners, Label, touchRoot };
 }
 
 test('真实窗口初始化三页互斥，五档图标按条目复用，溢出活跃值显示满格', async context => {
@@ -480,20 +502,23 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     assert.equal(window._achievementPanel.active, true);
 });
 
-test('未达标及已领取点击显示说明，任意触摸关闭且同一手势不重开，窗口销毁注销监听', async context => {
+test('说明通过画布捕获空白点击关闭，同一手势不重开，窗口销毁注销监听', async context => {
     /** 实际任务环境 */
     const world = await taskWorld(context);
     /** 真实窗口与全局输入替身 */
-    const { window, listeners } = taskWindow(world);
+    const { window, listeners, touchRoot } = taskWindow(world);
     /** 第一档活跃奖励 */
     const point = window._activityPoints[0];
     /** 打开奖励说明的触摸 */
     const event = { touch: {} };
     window.onClickActivity(point, 1, event);
     assert.equal(point.desc.active, true);
-    /** 下次任意触摸 */
-    const next = { touch: {} };
-    window.onGlobalTouchStart(next);
+    /** 画布上的触摸捕获监听 */
+    const capture = touchRoot.events.find(listener => listener.type === 'start' && listener.useCapture);
+    assert.equal(listeners.has('start'), false);
+    /** 下次点击空白处，事件不需要从子节点冒泡 */
+    const next = { touch: {}, target: 'blank' };
+    capture.callback.call(capture.target, next);
     assert.equal(point.desc.active, false);
     window.onClickActivity(point, 1, next);
     assert.equal(point.desc.active, false);
@@ -504,8 +529,14 @@ test('未达标及已领取点击显示说明，任意触摸关闭且同一手�
     window.refreshTaskList();
     window.onClickActivity(point, 1, { touch: {} });
     assert.equal(point.desc.active, true);
+    /** 会阻止冒泡的控件仍先经过画布捕获，原控件交互保持可用 */
+    const buttonEvent = { touch: {}, propagationStopped: false };
+    capture.callback.call(capture.target, buttonEvent);
+    assert.equal(point.desc.active, false);
+    assert.equal(buttonEvent.propagationStopped, false);
     window.onDestroy();
     assert.equal(listeners.size, 0);
+    assert.equal(touchRoot.events.length, 0);
 });
 
 test('五档达标播放动画，领取立即停止对应动画并仅弹出一次全部实际奖励', async context => {
@@ -514,12 +545,24 @@ test('五档达标播放动画，领取立即停止对应动画并仅弹出一�
     world.system.getTaskActivityData('daily').rewards[0].rewardCounts = [3, 7];
     /** 真实任务窗口 */
     const { window } = taskWindow(world);
+    for (const point of window._activityPoints) {
+        /** 当前动画的实际播放方法 */
+        const play = point.animation.play.bind(point.animation);
+        point.animation.play = () => {
+            assert.equal(point.light.active, true);
+            assert.equal(point.check.active, false);
+            play();
+        };
+    }
     await world.system.completeAllTasksByGm();
     for (let id = 101; id <= 105; id++) world.system.claimTaskReward(id);
     assert.ok(window._activityPoints.every(point => point.animation.playing));
     /** 第一档奖励节点 */
     const first = window._activityPoints[0];
-    window.onClickActivity(first, 1, { touch: {} });
+    /** 外层按钮绑定的领取事件 */
+    const click = first.node.events.find(listener => listener.type === 'end');
+    click.callback.call(click.target, { touch: {} });
+    assert.equal(world.app.audioMgr.clicks, 1);
     assert.equal(first.animation.playing, false);
     assert.equal(first.light.active, false);
     assert.equal(first.check.active, true);
@@ -536,6 +579,7 @@ test('五档达标播放动画，领取立即停止对应动画并仅弹出一�
     world.setTime('2026-10-20T00:00:00');
     world.app.timeMgr.tick();
     assert.ok(window._activityPoints.every(point => !point.animation.playing));
+    assert.ok(window._activityPoints.every(point => !point.light.active && !point.check.active));
 });
 
 /** 奖励弹窗的轻量引擎环境，执行正式图标克隆及关闭生命周期 */

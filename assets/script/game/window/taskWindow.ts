@@ -1,4 +1,4 @@
-import { _decorator, Animation, EventTouch, input, Input, instantiate, isValid, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, Touch, UITransform } from 'cc';
+import { _decorator, Animation, Canvas, director, EventTouch, input, Input, instantiate, isValid, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, Touch, tween, Tween, UITransform } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -43,7 +43,7 @@ interface TaskItemRuntime {
 
 /** 单档活跃奖励的固定节点缓存 */
 interface ActivityPointRuntime {
-    /** 奖励节点 */
+    /** 外层奖励按钮节点 */
     node: Node;
     /** 门槛文本 */
     label: Label;
@@ -85,12 +85,18 @@ export class TaskWindow extends CommonPopupWindow {
     private _activityPoints: ActivityPointRuntime[] = [];
     /** 活跃进度条 */
     private _activityBar: Sprite;
+    /** 活跃值增长动画时长，单位秒 */
+    private _activityBarAnimationDuration = 0.25;
+    /** 当前动画的目标进度，负值表示首次展示或刚切换页签 */
+    private _activityBarTarget = -1;
     /** 当前展开的奖励说明 */
     private _shownPoint: ActivityPointRuntime = null;
     /** 本次手势刚关闭的说明，避免抬起时立即重开 */
     private _dismissedPoint: ActivityPointRuntime = null;
     /** 关闭说明的触摸手势 */
     private _dismissedTouch: Touch = null;
+    /** 监听触摸捕获的画布节点，窗口销毁时统一清理 */
+    private _touchRoots: Node[] = [];
 
     /** 可视区域外预加载任务项数量 */
     private _taskItemBufferCount: number = 2;
@@ -125,7 +131,10 @@ export class TaskWindow extends CommonPopupWindow {
         }
         this.initializeActivityPoints();
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.onTaskProgressUpdated, this);
-        input.on(Input.EventType.TOUCH_START, this.onGlobalTouchStart, this);
+        for (const canvas of director.getScene().getComponentsInChildren(Canvas)) {
+            this._touchRoots.push(canvas.node);
+            canvas.node.on(Node.EventType.TOUCH_START, this.onCanvasTouchStart, this, true);
+        }
         input.on(Input.EventType.MOUSE_WHEEL, this.hideActivityDesc, this);
         input.on(Input.EventType.KEY_DOWN, this.hideActivityDesc, this);
         this.selectTab('daily');
@@ -173,6 +182,10 @@ export class TaskWindow extends CommonPopupWindow {
     /** 切换互斥页签并刷新共用面板标题 */
     private selectTab(type: TaskType) {
         this.hideActivityDesc();
+        if (this._taskType !== type) {
+            Tween.stopAllByTarget(this._activityBar);
+            this._activityBarTarget = -1;
+        }
         this._taskType = type;
         for (const tab of this._tabs) {
             tab.normal.active = tab.type !== type;
@@ -198,13 +211,15 @@ export class TaskWindow extends CommonPopupWindow {
         const progress = this.views['dailyAndWeekly'].getChildByName('activity').getChildByName('progress');
         this._activityBar = progress.getChildByName('bar').getComponent(Sprite);
         for (let index = 1; index <= 5; index++) {
-            /** 当前档位节点 */
-            const node = progress.getChildByName('layout').getChildByName(`point_${index}`);
+            /** 当前档位外层按钮 */
+            const button = progress.getChildByName('layout').getChildByName(`point_${index}`);
+            /** 当前档位内部展示及动画节点 */
+            const node = button.getChildByName('point');
             /** 当前档位说明 */
             const desc = node.getChildByName('desc');
             /** 当前档位固定缓存 */
             const point: ActivityPointRuntime = {
-                node, desc, label: node.getChildByName('txt').getComponent(Label),
+                node: button, desc, label: node.getChildByName('txt').getComponent(Label),
                 light: node.getChildByName('light'), check: node.getChildByName('check'),
                 animation: node.getComponent(Animation), title: desc.getChildByName('title').getComponent(Label),
                 items: [desc.getChildByName('layout').children[0].getComponent(ItemIcon)],
@@ -212,7 +227,10 @@ export class TaskWindow extends CommonPopupWindow {
             };
             desc.active = false;
             this._activityPoints.push(point);
-            node.on(Node.EventType.TOUCH_END, (event: EventTouch) => this.onClickActivity(point, index, event), this);
+            button.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+                this.onClickActivity(point, index, event);
+                app.audioMgr.playClickClip();
+            }, this);
         }
     }
 
@@ -220,7 +238,20 @@ export class TaskWindow extends CommonPopupWindow {
     private refreshActivity() {
         /** 当前周期活跃值与五档配置 */
         const data = app.taskSystem.getTaskActivityData(this._taskType as TaskCycleType);
-        this._activityBar.fillRange = Math.min(1, data.cycle.point / data.rewards[4].requiredPoint);
+        /** 限制在满格以内的实际目标进度 */
+        const targetRate = Math.min(1, data.cycle.point / data.rewards[4].requiredPoint);
+        if (targetRate !== this._activityBarTarget) {
+            Tween.stopAllByTarget(this._activityBar);
+            if (this._activityBarTarget < 0 || targetRate < this._activityBarTarget) {
+                this._activityBar.fillRange = targetRate;
+            } else {
+                // 连续领取时从当前显示进度继续增长，同目标刷新不重复启动动画。
+                tween(this._activityBar)
+                    .to(this._activityBarAnimationDuration, { fillRange: targetRate }, { easing: 'quadOut' })
+                    .start();
+            }
+            this._activityBarTarget = targetRate;
+        }
         for (let index = 0; index < this._activityPoints.length; index++) {
             /** 当前档位缓存 */
             const point = this._activityPoints[index];
@@ -231,10 +262,15 @@ export class TaskWindow extends CommonPopupWindow {
             /** 当前档位是否可领取 */
             const claimable = data.cycle.point >= row.requiredPoint && !claimed;
             point.label.string = `${row.requiredPoint}`;
-            point.check.active = claimed;
-            point.light.active = claimable;
-            if (claimable && (!point.claimable || !point.animation.getState(point.animation.defaultClip.name).isPlaying)) point.animation.play();
-            if (!claimable) point.animation.stop();
+            if (claimable) {
+                point.light.active = true;
+                point.check.active = false;
+                if (!point.claimable || !point.animation.getState(point.animation.defaultClip.name).isPlaying) point.animation.play();
+            } else {
+                point.animation.stop();
+                point.light.active = false;
+                point.check.active = claimed;
+            }
             point.claimable = claimable;
             point.title.string = `${row.requiredPoint}活跃奖励${claimed ? '（已领取）' : ''}`;
             // 图标按奖励条目数复用，物品堆叠数量显示在对应图标上。
@@ -273,8 +309,8 @@ export class TaskWindow extends CommonPopupWindow {
         }
     }
 
-    /** 下一次任意触摸先关闭说明，保留原控件交互 */
-    private onGlobalTouchStart(event: EventTouch) {
+    /** 在画布捕获阶段收起说明，空白处及阻止冒泡的控件都可触发 */
+    private onCanvasTouchStart(event: EventTouch) {
         this._dismissedPoint = this._shownPoint;
         this._dismissedTouch = event.touch;
         this.hideActivityDesc();
@@ -290,7 +326,11 @@ export class TaskWindow extends CommonPopupWindow {
 
     /** 窗口销毁时清理全局输入监听 */
     protected onDestroy() {
-        input.off(Input.EventType.TOUCH_START, this.onGlobalTouchStart, this);
+        Tween.stopAllByTarget(this._activityBar);
+        for (const root of this._touchRoots) {
+            root.off(Node.EventType.TOUCH_START, this.onCanvasTouchStart, this, true);
+        }
+        this._touchRoots.length = 0;
         input.off(Input.EventType.MOUSE_WHEEL, this.hideActivityDesc, this);
         input.off(Input.EventType.KEY_DOWN, this.hideActivityDesc, this);
         super.onDestroy();
