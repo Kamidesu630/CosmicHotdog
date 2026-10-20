@@ -1,6 +1,6 @@
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { TaskLineRuntime, TaskRuntimeData } from '../../cfg/taskRuntimeData';
+import { TaskCycleType, TaskLineRuntime, TaskRuntimeData, TaskType } from '../../cfg/taskRuntimeData';
 import { PlayerTaskProgressData, UserModel } from '../../model/userModel';
 
 interface MapRow {
@@ -14,6 +14,8 @@ interface UnitRow {
 }
 
 export interface TaskDisplayData {
+    /** 页内配置排序 */
+    sortOrder: number;
     /**阶段编号*/
     stageId: number;
     /**任务编号*/
@@ -73,11 +75,13 @@ export class TaskSystem {
         }
         this.syncClaimedTaskRewardAuthorization();
         this._isReady = true;
+        app.timeMgr.refresh();
+        this.refreshTaskPeriods();
+        app.timeMgr.registerDailyReset(this.refreshTaskPeriods.bind(this));
     }
 
     /** 云存档应用后补齐任务数据并重新校准已领取槽位奖励 */
     public refreshAfterCloudSaveLoaded() {
-        this.ensureReady();
         /** 当前全部任务线 */
         const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
@@ -88,6 +92,8 @@ export class TaskSystem {
             this.ensureTaskProgressData(taskLineRuntime.taskId, firstStageId);
         }
         this.syncClaimedTaskRewardAuthorization();
+        app.timeMgr.refresh();
+        this.refreshTaskPeriods();
         this.emitTaskProgressUpdated();
     }
 
@@ -163,7 +169,7 @@ export class TaskSystem {
     }
 
     /**获取任务显示列表*/
-    public getTaskDisplayDataList() {
+    public getTaskDisplayDataList(taskType: TaskType = 'achievement') {
         this.ensureReady();
         /** 任务显示列表 */
         const taskDisplayDataList: TaskDisplayData[] = [];
@@ -172,6 +178,7 @@ export class TaskSystem {
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
             /** 当前任务线 */
             const taskLineRuntime = taskLineRuntimeList[i];
+            if (taskLineRuntime.taskType !== taskType) continue;
             /** 任务进度 */
             const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
             if (!taskProgressData) {
@@ -190,6 +197,13 @@ export class TaskSystem {
     /** 是否存在可领取的任务奖励 */
     public hasClaimableTaskReward() {
         this.ensureReady();
+        for (const type of ['daily', 'weekly'] as TaskCycleType[]) {
+            /** 当前周期活跃值及领取记录 */
+            const cycle = this._userModel.taskCycleData[type];
+            if (this._taskRuntimeData.getActivityRewards(type).some(row => cycle.point >= row.requiredPoint && !cycle.claimedTierList.includes(row.tier))) {
+                return true;
+            }
+        }
         /** 任务线列表 */
         const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
@@ -368,22 +382,82 @@ export class TaskSystem {
         /** 当前阶段 */
         const currentStageRuntime = this.getCurrentStageRuntime(taskLineRuntime, taskProgressData.currentStageId);
         this.addClaimedTaskStageId(taskProgressData, currentStageRuntime.stageId);
-        this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
-        this.emitTaskProgressUpdated();
 
         /** 下一阶段索引 */
         const nextStageIndex = this.getStageIndexByStageId(taskLineRuntime, currentStageRuntime.stageId) + 1;
         if (nextStageIndex >= taskLineRuntime.stageList.length) {
             this.finishTask(taskProgressData);
-            this.emitTaskProgressUpdated();
-            return;
+        } else {
+            /** 下一阶段 */
+            const nextStageRuntime = taskLineRuntime.stageList[nextStageIndex];
+            this.setTaskCurrentStageId(taskProgressData, nextStageRuntime.stageId);
         }
-
-        /** 下一阶段 */
-        const nextStageRuntime = taskLineRuntime.stageList[nextStageIndex];
-        this.setTaskCurrentStageId(taskProgressData, nextStageRuntime.stageId);
-        this.emitTaskProgressUpdated();
+        if (taskLineRuntime.taskType === 'achievement') {
+            this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
+        } else {
+            this._userModel.taskCycleData[taskLineRuntime.taskType].point += currentStageRuntime.activityPoint;
+        }
         this.refreshTaskClaimableState(taskLineRuntime);
+        this.emitTaskProgressUpdated();
+    }
+
+    /** 获取当前周期活跃值及奖励状态 */
+    public getTaskActivityData(type: TaskCycleType) {
+        this.ensureReady();
+        return { cycle: this._userModel.taskCycleData[type], rewards: this._taskRuntimeData.getActivityRewards(type) };
+    }
+
+    /** 领取单档活跃奖励，同步标记避免连续点击重复发放 */
+    public claimTaskActivityReward(type: TaskCycleType, tier: number) {
+        this.ensureReady();
+        /** 指定档位奖励 */
+        const row = this._taskRuntimeData.getActivityRewards(type)[tier - 1];
+        /** 当前周期数据 */
+        const cycle = this._userModel.taskCycleData[type];
+        if (cycle.point < row.requiredPoint || cycle.claimedTierList.includes(tier)) return false;
+        cycle.claimedTierList.push(tier);
+        for (let index = 0; index < row.rewardIds.length; index++) {
+            this._userModel.grantTaskActivityReward(row.rewardIds[index], row.rewardCounts[index]);
+        }
+        this.emitTaskProgressUpdated();
+        return true;
+    }
+
+    /** 由统一时间调度器在本地每日零点检查并清空过期任务 */
+    private refreshTaskPeriods() {
+        /** 本次是否发生周期切换或登录进度变化 */
+        let changed = false;
+        for (const type of ['daily', 'weekly'] as TaskCycleType[]) {
+            /** 当前周期存档 */
+            const cycle = this._userModel.taskCycleData[type];
+            /** 应使用的周期编号 */
+            const period = type === 'daily' ? app.timeMgr.dailyPeriod : app.timeMgr.weeklyPeriod;
+            if (cycle.period !== period) {
+                cycle.period = period;
+                cycle.point = 0;
+                cycle.claimedTierList.length = 0;
+                for (const line of this._taskRuntimeData.taskLineRuntimeList) {
+                    if (line.taskType !== type) continue;
+                    /** 需要重置的任务进度 */
+                    const progress = this.getTaskProgressData(line.taskId);
+                    this.setTaskCurrentStageId(progress, line.stageList[0].stageId);
+                    progress.claimedStageIdList.length = 0;
+                }
+                changed = true;
+            }
+        }
+        // 当天进入游戏或在线跨过零点都视为本周期已登录，不自动领取。
+        for (const line of this._taskRuntimeData.taskLineRuntimeList) {
+            if (line.taskType !== 'daily' || line.stageList[0].eventKey !== 'dailyLogin') continue;
+            /** 当前每日登录任务 */
+            const progress = this.getTaskProgressData(line.taskId);
+            if (!progress.isFinished && !progress.isClaimable) {
+                progress.progressValue = 1;
+                progress.isClaimable = progress.progressValue >= line.stageList[0].value;
+                changed = true;
+            }
+        }
+        if (changed) this.emitTaskProgressUpdated();
     }
 
     /**根据怪物编号读取任务目标类型键*/
@@ -419,14 +493,14 @@ export class TaskSystem {
         }
 
         /** 新进度值 */
-        const nextProgressValue = Math.max(taskProgressData.progressValue, currentValue);
+        const nextProgressValue = Math.min(currentStageRuntime.value, Math.max(taskProgressData.progressValue, currentValue));
         if (nextProgressValue === taskProgressData.progressValue) {
             return;
         }
 
         this.setTaskProgressValue(taskProgressData, nextProgressValue);
-        this.emitTaskProgressUpdated();
         this.refreshTaskClaimableState(taskLineRuntime);
+        return true;
     }
 
     /**按累加值推进任务进度*/
@@ -444,14 +518,17 @@ export class TaskSystem {
         }
 
         /** 新进度值 */
-        const nextProgressValue = taskProgressData.progressValue + addValue;
+        const nextProgressValue = Math.min(currentStageRuntime.value, taskProgressData.progressValue + addValue);
+        if (nextProgressValue === taskProgressData.progressValue) return false;
         this.setTaskProgressValue(taskProgressData, nextProgressValue);
-        this.emitTaskProgressUpdated();
         this.refreshTaskClaimableState(taskLineRuntime);
+        return true;
     }
 
     /**按事件键分发任务进度*/
     private recordTaskProgress(eventKey: string, targetKey: string, value: number, isMaxValue: boolean) {
+        /** 同一事件只保存及通知一次，避免多个任务同时推进时重复刷新 */
+        let changed = false;
         const taskLineRuntimeList = this._taskRuntimeData.taskLineRuntimeList;
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
             const taskLineRuntime = taskLineRuntimeList[i];
@@ -464,11 +541,12 @@ export class TaskSystem {
                 continue;
             }
             if (isMaxValue) {
-                this.updateTaskProgressByMax(taskLineRuntime, targetKey, value);
+                if (this.updateTaskProgressByMax(taskLineRuntime, targetKey, value)) changed = true;
                 continue;
             }
-            this.updateTaskProgressByAdd(taskLineRuntime, targetKey, value);
+            if (this.updateTaskProgressByAdd(taskLineRuntime, targetKey, value)) changed = true;
         }
+        if (changed) this.emitTaskProgressUpdated();
     }
 
     /**刷新任务当前阶段是否可领取*/
@@ -484,13 +562,11 @@ export class TaskSystem {
         if (taskProgressData.progressValue >= currentStageRuntime.value) {
             if (!taskProgressData.isClaimable) {
                 this.setTaskClaimable(taskProgressData, true);
-                this.emitTaskProgressUpdated();
             }
             return;
         }
         if (taskProgressData.isClaimable) {
             this.setTaskClaimable(taskProgressData, false);
-            this.emitTaskProgressUpdated();
         }
     }
 
@@ -538,6 +614,8 @@ export class TaskSystem {
     /**构建奖励描述文本*/
     private buildRewardText(rewardKey: string, rewardValue: number) {
         switch (rewardKey) {
+            case 'activity':
+                return `活跃值 +${rewardValue}`;
             case 'addGold':
                 return `奖励：金币 +${rewardValue}`;
             case 'addAttributeSlot':
@@ -591,6 +669,7 @@ export class TaskSystem {
             /** 当前已领取阶段 */
             const stageRuntime = this.getCurrentStageRuntime(taskLineRuntime, claimedStageId);
             taskDisplayDataList.push({
+                sortOrder: taskLineRuntime.sortOrder,
                 stageId: stageRuntime.stageId,
                 taskId: taskLineRuntime.taskId,
                 title: taskLineRuntime.title,
@@ -628,6 +707,7 @@ export class TaskSystem {
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
             /** 当前任务线 */
             const taskLineRuntime = taskLineRuntimeList[i];
+            if (taskLineRuntime.taskType !== 'achievement') continue;
             /** 当前任务进度 */
             const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
             for (let j = 0; j < taskProgressData.claimedStageIdList.length; j++) {
@@ -705,6 +785,7 @@ export class TaskSystem {
             ? 0
             : Math.min(taskProgressData.progressValue, currentStageRuntime.value);
         taskDisplayDataList.push({
+            sortOrder: taskLineRuntime.sortOrder,
             stageId: currentStageRuntime.stageId,
             taskId: taskLineRuntime.taskId,
             title: taskLineRuntime.title,
@@ -760,6 +841,7 @@ export class TaskSystem {
         if (leftPriority !== rightPriority) {
             return leftPriority - rightPriority;
         }
+        if (left.sortOrder !== right.sortOrder) return left.sortOrder - right.sortOrder;
         if (left.taskId !== right.taskId) {
             return left.taskId - right.taskId;
         }
@@ -803,7 +885,6 @@ export class TaskSystem {
             isFinished: firstStageId <= 0,
         };
         taskProgressMap[safeTaskId] = taskProgressData;
-        this.emitTaskProgressUpdated();
         return taskProgressData;
     }
 
@@ -869,5 +950,6 @@ export class TaskSystem {
         if (!this._isReady) {
             throw new Error('[TaskSystem] 任务系统尚未初始化，请先调用 ensureInitialized()');
         }
+        app.timeMgr.refresh();
     }
 }

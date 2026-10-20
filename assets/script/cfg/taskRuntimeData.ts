@@ -1,5 +1,24 @@
 import { DataConfig, DataConfigRow } from './dataConfig';
 
+/** 任务所属页签 */
+export type TaskType = 'daily' | 'weekly' | 'achievement';
+/** 可重置的任务周期类型 */
+export type TaskCycleType = 'daily' | 'weekly';
+
+/** 活跃奖励阶段配置 */
+export interface TaskActivityRewardRow {
+    /** 所属周期 */
+    activityType: TaskCycleType;
+    /** 奖励阶段 */
+    tier: number;
+    /** 所需活跃值 */
+    requiredPoint: number;
+    /** 奖励物品编号 */
+    rewardIds: number[];
+    /** 对应物品数量 */
+    rewardCounts: number[];
+}
+
 interface TaskRow extends DataConfigRow {
     /**任务编号*/
     taskId: number;
@@ -9,16 +28,20 @@ interface TaskRow extends DataConfigRow {
     title: string;
     /**任务描述模板*/
     desc: string;
-    /**图标分包*/
-    bundle: string;
     /**图标路径*/
     icon: string;
     /**目标键*/
     target: string;
     /**任务事件键*/
     eventKey: string;
-    /**是否单局任务*/
-    isSingleRun: boolean;
+    /** 任务类别 */
+    taskType: TaskType;
+    /** 进度累计范围 */
+    progressScope: 'singleRun' | 'cumulative';
+    /** 页内排序 */
+    sortOrder: number;
+    /** 领取任务获得的活跃值 */
+    activityPoint: number;
     /**阶段目标值*/
     value: number;
     /**奖励键*/
@@ -28,6 +51,8 @@ interface TaskRow extends DataConfigRow {
 }
 
 export interface TaskStageRuntime {
+    /** 领取获得的活跃值 */
+    activityPoint: number;
     /**阶段编号*/
     stageId: number;
     /**图标分包*/
@@ -49,6 +74,10 @@ export interface TaskStageRuntime {
 }
 
 export interface TaskLineRuntime {
+    /** 任务类别 */
+    taskType: TaskType;
+    /** 页内排序 */
+    sortOrder: number;
     /**任务编号*/
     taskId: number;
     /**任务标题*/
@@ -71,6 +100,9 @@ export class TaskRuntimeData {
 
     /**任务运行时索引*/
     private _taskLineRuntimeMap: Map<number, TaskLineRuntime> = new Map();
+
+    /** 按周期缓存的五档活跃奖励 */
+    private _activityRewardMap: Record<TaskCycleType, TaskActivityRewardRow[]> = { daily: [], weekly: [] };
 
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
@@ -105,6 +137,12 @@ export class TaskRuntimeData {
         return taskLineRuntime;
     }
 
+    /** 获取已校验的活跃奖励阶段 */
+    public getActivityRewards(taskType: TaskCycleType) {
+        this.ensureReady();
+        return this._activityRewardMap[taskType];
+    }
+
     /**构建完整任务运行时缓存*/
     private buildRuntimeData() {
         /** 任务主表 */
@@ -118,22 +156,80 @@ export class TaskRuntimeData {
             const taskRow = taskTable[rowId];
             const taskId = this.parseRequiredPositiveNumber(taskRow.taskId, 'taskData', rowId, 'taskId');
             const stageId = this.parseRequiredPositiveNumber(taskRow.stageId, 'taskData', rowId, 'stageId');
+            if (!['daily', 'weekly', 'achievement'].includes(taskRow.taskType)
+                || !['singleRun', 'cumulative'].includes(taskRow.progressScope)
+                || !Number.isInteger(taskRow.activityPoint) || taskRow.activityPoint < 0
+                || !Number.isInteger(taskRow.sortOrder) || taskRow.sortOrder < 0) {
+                throw new Error(`[TaskRuntimeData] 任务分类、进度范围、排序或活跃值非法: row=${rowId}`);
+            }
             let taskLineRuntime = this._taskLineRuntimeMap.get(taskId);
             if (!taskLineRuntime) {
-                taskLineRuntime = { taskId: taskId, title: this.parseRequiredString(taskRow.title, 'taskData', rowId, 'title'), desc: this.parseRequiredString(taskRow.desc, 'taskData', rowId, 'desc'), stageList: [] };
+                taskLineRuntime = { taskType: taskRow.taskType, sortOrder: taskRow.sortOrder, taskId: taskId, title: this.parseRequiredString(taskRow.title, 'taskData', rowId, 'title'), desc: this.parseRequiredString(taskRow.desc, 'taskData', rowId, 'desc'), stageList: [] };
                 this._taskLineRuntimeMap.set(taskId, taskLineRuntime);
                 this._taskLineRuntimeList.push(taskLineRuntime);
             }
-            taskLineRuntime.stageList.push({ stageId: stageId, bundle: this.parseRequiredString(taskRow.bundle, 'taskData', rowId, 'bundle'), icon: this.parseRequiredString(taskRow.icon, 'taskData', rowId, 'icon'), eventKey: this.parseRequiredString(taskRow.eventKey, 'taskData', rowId, 'eventKey'), isSingleRun: this.parseRequiredBoolean(taskRow.isSingleRun, 'taskData', rowId, 'isSingleRun'), target: this.parseRequiredString(taskRow.target, 'taskData', rowId, 'target'), value: this.parseRequiredPositiveNumber(taskRow.value, 'taskData', rowId, 'value'), rewardKey: this.parseRequiredString(taskRow.rewardKey, 'taskData', rowId, 'rewardKey'), rewardValue: this.parseRequiredPositiveNumber(taskRow.rewardValue, 'taskData', rowId, 'rewardValue') });
+            if (taskLineRuntime.taskType !== taskRow.taskType || taskLineRuntime.stageList.some(stage => stage.stageId === stageId)) {
+                throw new Error(`[TaskRuntimeData] 任务类别不一致或阶段重复: row=${rowId}, taskId=${taskId}, stageId=${stageId}`);
+            }
+            taskLineRuntime.stageList.push({
+                stageId, activityPoint: taskRow.activityPoint,
+                bundle: 'common',
+                icon: this.parseRequiredString(taskRow.icon, 'taskData', rowId, 'icon'),
+                eventKey: this.parseRequiredString(taskRow.eventKey, 'taskData', rowId, 'eventKey'),
+                isSingleRun: taskRow.progressScope === 'singleRun',
+                target: this.parseRequiredString(taskRow.target, 'taskData', rowId, 'target'),
+                value: this.parseRequiredPositiveNumber(taskRow.value, 'taskData', rowId, 'value'),
+                rewardKey: taskRow.taskType === 'achievement' ? this.parseRequiredString(taskRow.rewardKey, 'taskData', rowId, 'rewardKey') : 'activity',
+                rewardValue: taskRow.taskType === 'achievement' ? this.parseRequiredPositiveNumber(taskRow.rewardValue, 'taskData', rowId, 'rewardValue') : taskRow.activityPoint,
+            });
         }
         this._taskLineRuntimeList.sort((left, right) => left.taskId - right.taskId);
         for (let i = 0; i < this._taskLineRuntimeList.length; i++) {
             this._taskLineRuntimeList[i].stageList.sort((left, right) => left.stageId - right.stageId);
         }
+        this.buildActivityRewards();
+    }
+
+    /** 校验奖励槽位及物品，运行期直接使用缓存 */
+    private buildActivityRewards() {
+        /** 活跃奖励配置表 */
+        const table = this._dataConfig.getTable<Record<string, TaskActivityRewardRow>>('taskActivityRewardData');
+        /** 奖励允许使用的物品表 */
+        const itemTables = ['equipmentData', 'dropItemData', 'consumableData'].map(name => this._dataConfig.getTable(name));
+        this._activityRewardMap = { daily: [], weekly: [] };
+        for (const row of Object.values(table)) {
+            if (!['daily', 'weekly'].includes(row.activityType) || !Number.isInteger(row.tier) || row.tier < 1 || row.tier > 5
+                || !Number.isInteger(row.requiredPoint) || row.requiredPoint <= 0
+                || !Array.isArray(row.rewardIds) || !Array.isArray(row.rewardCounts)
+                || row.rewardIds.length === 0 || row.rewardIds.length !== row.rewardCounts.length) {
+                throw new Error('[TaskRuntimeData] 活跃奖励配置非法');
+            }
+            for (let index = 0; index < row.rewardIds.length; index++) {
+                if (!Number.isSafeInteger(row.rewardIds[index]) || !itemTables.some(items => items[String(row.rewardIds[index])] !== undefined)
+                    || !Number.isSafeInteger(row.rewardCounts[index]) || row.rewardCounts[index] <= 0) {
+                    throw new Error(`[TaskRuntimeData] 活跃奖励物品或数量非法: type=${row.activityType}, tier=${row.tier}`);
+                }
+                if (itemTables[1][String(row.rewardIds[index])] !== undefined && row.rewardIds[index] !== 501) {
+                    throw new Error(`[TaskRuntimeData] 活跃奖励不支持局内掉落物品: itemId=${row.rewardIds[index]}`);
+                }
+            }
+            this._activityRewardMap[row.activityType].push(row);
+        }
+        for (const type of ['daily', 'weekly'] as TaskCycleType[]) {
+            /** 当前周期五档奖励 */
+            const rows = this._activityRewardMap[type];
+            rows.sort((left, right) => left.tier - right.tier);
+            if (rows.length !== 5 || rows.some((row, index) => row.tier !== index + 1 || (index > 0 && row.requiredPoint <= rows[index - 1].requiredPoint))) {
+                throw new Error(`[TaskRuntimeData] 活跃奖励必须为门槛递增的五档: type=${type}`);
+            }
+        }
     }
 
     /**解析必填字符串字段*/
     private parseRequiredString(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        if (typeof rawValue !== 'string') {
+            throw new Error(`[TaskRuntimeData] 配置字段必须为字符串: table=${tableName}, row=${rowKey}, field=${fieldName}`);
+        }
         /** 字符串结果 */
         const stringValue = String(rawValue).trim();
         if (stringValue.length <= 0) {
@@ -146,18 +242,10 @@ export class TaskRuntimeData {
     private parseRequiredPositiveNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
         /** 数值结果 */
         const numberValue = Number(rawValue);
-        if (!Number.isFinite(numberValue) || numberValue <= 0) {
+        if (!Number.isSafeInteger(numberValue) || numberValue <= 0) {
             throw new Error(`[TaskRuntimeData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
         }
         return numberValue | 0;
-    }
-
-    /**解析必填布尔配置字段*/
-    private parseRequiredBoolean(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
-        if (typeof rawValue !== 'boolean') {
-            throw new Error(`[TaskRuntimeData] 配置字段必须为布尔值: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        return rawValue;
     }
 
     /**确保当前实例已初始化*/

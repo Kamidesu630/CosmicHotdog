@@ -20,6 +20,12 @@ export class TimeMgr {
     /** 本次运行已确认的本地日期 */
     private _currentDate: string = '';
 
+    /** 本地日历对应的每日周期编号 */
+    private _dailyPeriod = 0;
+
+    /** 以本地周一零点划分的每周周期编号 */
+    private _weeklyPeriod = 0;
+
     /** 跨天重置回调列表 */
     private _dailyResetCallbackList: DailyResetCallback[] = [];
 
@@ -41,14 +47,16 @@ export class TimeMgr {
     public refresh() {
         /** 当前本地日期 */
         const today = this.getLocalDate();
-        if (this._currentDate === '') {
-            this._currentDate = today;
-            return;
-        }
         if (this._currentDate === today) {
             return;
         }
+        /** 首次建立日期时不触发跨天业务 */
+        const isFirstDate = this._currentDate === '';
         this._currentDate = today;
+        // 仅用本地年月日生成连续日历编号，不按固定毫秒长度推算本地零点。
+        this._dailyPeriod = Date.parse(today) / 86400000;
+        this._weeklyPeriod = Math.floor((this._dailyPeriod - 4) / 7);
+        if (isFirstDate) return;
         for (let i = 0; i < this._dailyResetCallbackList.length; i++) {
             this._dailyResetCallbackList[i]();
         }
@@ -71,6 +79,16 @@ export class TimeMgr {
     /** 注册跨天重置回调 */
     public registerDailyReset(callback: DailyResetCallback) {
         this._dailyResetCallbackList.push(callback);
+    }
+
+    /** 获取最近刷新后的本地每日周期，使用前调用 refresh */
+    public get dailyPeriod() {
+        return this._dailyPeriod;
+    }
+
+    /** 获取最近刷新后的本地每周周期，周一零点进入新周期 */
+    public get weeklyPeriod() {
+        return this._weeklyPeriod;
     }
 
     /** 注册秒级调度回调 */
@@ -156,7 +174,7 @@ export class TimeMgr {
     /** 获取本地日期标识 */
     private getLocalDate() {
         /** 当前时间 */
-        const now = new Date();
+        const now = new Date(Date.now());
         /** 年份 */
         const year = now.getFullYear();
         /** 月份 */

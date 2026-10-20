@@ -44,6 +44,24 @@ export interface PlayerTaskProgressData {
     isFinished: boolean;
 }
 
+/** 单个任务周期的持久化状态 */
+export interface TaskCycleProgressData {
+    /** 统一时间调度器提供的本地刷新周期编号 */
+    period: number;
+    /** 已领取任务累计的活跃值 */
+    point: number;
+    /** 已领取的活跃奖励阶段 */
+    claimedTierList: number[];
+}
+
+/** 每日及每周任务周期存档 */
+export interface TaskCycleData {
+    /** 每日周期 */
+    daily: TaskCycleProgressData;
+    /** 每周周期 */
+    weekly: TaskCycleProgressData;
+}
+
 /** 用户本地设置缓存 */
 interface UserSettingCacheData {
     /**背景音乐开关*/
@@ -62,6 +80,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 新版周期任务存档，旧存档缺失时首次初始化 */
+    taskCycleData?: TaskCycleData;
     /** 普通消耗品库存，角色碎片沿用角色数据，旧存档允许缺失 */
     consumableCounts?: Record<string, number>;
     /** 账号共享天赋进度，旧版本存档允许缺失 */
@@ -332,6 +352,17 @@ export class UserModel{
         }
     }
 
+    /** 发放已校验的任务活跃奖励，沿用金币、装备及消耗品入口 */
+    public grantTaskActivityReward(itemId: number, count: number) {
+        if (itemId === 501) {
+            this.addGold(count, '任务活跃奖励');
+        } else if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
+            this.equipment.addItem(itemId, count);
+        } else {
+            this.addConsumableItem(itemId, count);
+        }
+    }
+
     /** 商城扣费与商品一起保存，发奖异常时显式回滚扣费并抛出 */
     private purchaseDailyShopGoods(itemId: number, count: number, price: number) {
         this._gold -= price;
@@ -347,6 +378,7 @@ export class UserModel{
         }
         app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
         this.reportIaaItemChange(2, '金币', '每日商城购买', this._gold);
+        app.taskSystem.recordTaskProgressByAdd('dailyShopBuy', 'all', 1);
     }
 
     /** 装备等级与金币一起保存，避免出现中间状态存档 */
@@ -357,6 +389,9 @@ export class UserModel{
         const result = this.equipment.enhance(uid, this._gold, amount => {
             this._gold -= amount;
         });
+        if (result === 'SUCCESS') {
+            app.taskSystem.recordTaskProgressByAdd('equipEnhance', 'all', 1);
+        }
         if (result === 'SUCCESS' && cost > 0) {
             app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
             this.reportIaaItemChange(2, '金币', '装备强化', this._gold);
@@ -648,6 +683,12 @@ export class UserModel{
 
     /** 当前玩家任务进度结果 */
     private _taskProgressMap: { [taskId: number]: PlayerTaskProgressData } = Object.create(null);
+
+    /** 当前周期状态，与任务进度一起保存 */
+    public taskCycleData: TaskCycleData = {
+        daily: { period: 0, point: 0, claimedTierList: [] },
+        weekly: { period: 0, point: 0, claimedTierList: [] },
+    };
 
     /** 地图最高已解锁难度映射 */
     private _mapHighestUnlockedLevelMap: Map<string, number> = new Map();
@@ -1202,6 +1243,10 @@ export class UserModel{
                 unlockedColorAffixIdList: this._unlockedColorAffixIdList.slice(),
                 unlockedExtraShopUpgradeEntryKeyList: this._unlockedExtraShopUpgradeEntryKeyList.slice(),
                 taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
+                taskCycleData: {
+                    daily: { ...this.taskCycleData.daily, claimedTierList: this.taskCycleData.daily.claimedTierList.slice() },
+                    weekly: { ...this.taskCycleData.weekly, claimedTierList: this.taskCycleData.weekly.claimedTierList.slice() },
+                },
                 mapHighestUnlockedLevelRecord: this.buildMapHighestUnlockedLevelRecord(),
                 clearedMapIdList: Array.from(this._clearedMapIdSet).sort((leftMapId, rightMapId) => leftMapId - rightMapId),
                 level: this._level,
@@ -1269,6 +1314,7 @@ export class UserModel{
             this._unlockedExtraShopUpgradeEntryKeyList = [];
         }
         this._taskProgressMap = this.cloneTaskProgressMap(progressCacheData.taskProgressMap);
+        this.taskCycleData = this.cloneTaskCycleData(progressCacheData.taskCycleData);
         this.applyMapHighestUnlockedLevelRecord(progressCacheData.mapHighestUnlockedLevelRecord);
         if (Array.isArray(progressCacheData.clearedMapIdList)) {
             this._clearedMapIdSet = new Set(this.cloneNumberList(progressCacheData.clearedMapIdList));
@@ -1522,7 +1568,31 @@ export class UserModel{
         return true;
     }
 
-    /** 克隆任务进度映射 */
+    /** 复制周期状态，旧存档缺失字段时迁移，损坏数据显式报错 */
+    private cloneTaskCycleData(data: TaskCycleData | undefined): TaskCycleData {
+        if (data === undefined) {
+            return {
+                daily: { period: 0, point: 0, claimedTierList: [] },
+                weekly: { period: 0, point: 0, claimedTierList: [] },
+            };
+        }
+        /** 隔离数组引用后的周期存档 */
+        const result = {} as TaskCycleData;
+        for (const type of ['daily', 'weekly'] as const) {
+            /** 外部存档中的单个周期 */
+            const cycle = data[type];
+            if (cycle === undefined || !Number.isSafeInteger(cycle.period) || cycle.period < 0
+                || !Number.isSafeInteger(cycle.point) || cycle.point < 0 || !Array.isArray(cycle.claimedTierList)
+                || cycle.claimedTierList.some(tier => !Number.isInteger(tier) || tier < 1 || tier > 5)
+                || new Set(cycle.claimedTierList).size !== cycle.claimedTierList.length) {
+                throw new Error(`[UserModel] 任务周期存档非法: type=${type}`);
+            }
+            result[type] = { period: cycle.period, point: cycle.point, claimedTierList: cycle.claimedTierList.slice() };
+        }
+        return result;
+    }
+
+    /** 复制任务进度并隔离阶段数组 */
     private cloneTaskProgressMap(taskProgressMap: { [taskId: number]: PlayerTaskProgressData }) {
         /** 新任务进度映射 */
         const nextTaskProgressMap: { [taskId: number]: PlayerTaskProgressData } = Object.create(null);

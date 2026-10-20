@@ -189,7 +189,11 @@ export class DailyCheckInWindow extends BaseWindow {
         this.refreshStatus();
         if (reward !== null) {
             app.notification.emit(AppEventType.UPDATE_DAILY_SIGN_EVENT);
-            app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_ITEM_WINDOW, { itemId: reward.rewardIds, count: reward.rewardCounts });
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_ITEM_WINDOW, {
+                items: [{ itemId: reward.rewardIds, count: reward.rewardCounts }],
+            }).catch(error => {
+                console.error('[DailyCheckInWindow] 签到奖励弹窗打开失败', error);
+            });
         }
     }
 

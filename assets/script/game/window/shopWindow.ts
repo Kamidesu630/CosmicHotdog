@@ -225,8 +225,7 @@ export class ShopWindow extends BaseWindow {
             /** 成功购买的槽位物品及数量，沿用本轮商品配置 */
             const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === slotId);
             app.uiMgr.showWindow(AppEventType.GAME_GET_ITEM_WINDOW, {
-                itemId: offer.itemId,
-                count: offer.quantity,
+                items: [{ itemId: offer.itemId, count: offer.quantity }],
                 onClosed: () => this.revealSoldOut(slotId, revision),
             }).catch(error => {
                 if (isValid(this.node, true) && this._pendingSoldOut.get(slotId) === revision) {

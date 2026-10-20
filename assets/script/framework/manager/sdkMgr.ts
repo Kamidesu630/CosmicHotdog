@@ -136,6 +136,7 @@ export class SdkMgr {
     /** 播放指定广告位的激励视频 */
     public playRewardedVideo(adPlacementName: RewardedVideoAdPlacement): Promise<boolean> {
         if (this._isGmNoAdMode) {
+            app.taskSystem.recordTaskProgressByAdd('rewardAdComplete', 'all', 1);
             return Promise.resolve(true);
         }
         app.audioMgr.pauseBgAudio();
@@ -167,6 +168,7 @@ export class SdkMgr {
                         });
                     }
                     if (res.state === 'close' && res.isEnded) {
+                        app.taskSystem.recordTaskProgressByAdd('rewardAdComplete', 'all', 1);
                         if (app.combatData.isBattleFlowActive) {
                             this._currentLevelRewardedAdCount = this._currentLevelRewardedAdCount + 1;
                         }

@@ -364,6 +364,7 @@ export class TreasureBoxSystem {
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
         /** 奖励类型抽一次，每件装备分别抽品质和装备 */
         const rewards = this._rewardData.rollReward();
+        app.taskSystem.recordTaskProgressByAdd('openChest', 'inGame', 1);
         /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
         const rewardTasks: Promise<void>[] = [];
         if (runtime.isBossDrop) {
