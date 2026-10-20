@@ -1,0 +1,8 @@
+{
+  "1": {
+    "itemId": 20004,
+    "startLevel": 6,
+    "quadraticRate": 0.05,
+    "linearRate": 0.5
+  }
+}

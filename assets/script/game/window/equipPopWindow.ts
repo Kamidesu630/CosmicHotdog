@@ -73,6 +73,14 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _itemIcon: ItemIcon;
     /** 六种属性图标 */
     private _attributeFrames: SpriteFrame[] = [];
+    /** 强化费用容器，沿用预制体原节点名称 */
+    private _consumeContainer: Node;
+    /** 克隆费用项时使用的隐藏模板 */
+    private _consumeTemplate: Node;
+    /** 按需扩容并复用的费用文本 */
+    private _consumeLabels: Label[] = [];
+    /** 本窗口使用的金币及材料图标，只加载一次 */
+    private _consumeFrames = new Map<number, SpriteFrame>();
 
     constructor() {
         super();
@@ -130,18 +138,37 @@ export class EquipPopWindow extends CommonPopupWindow {
             this._setLabels.push(label);
         }
         this.views['main_3'].active = 'uid' in data;
+        this._consumeContainer = this.views['main_3'].getChildByName('layout');
+        this._consumeTemplate = this._consumeContainer.getChildByName('consume_1');
+        this._consumeTemplate.active = false;
         this.views['equip'].active = 'uid' in data && data.hideEquip !== true;
         if ('uid' in data) this.bindEquipmentActions(data);
+        /** 提前加载本品质强化过程中可能出现的费用图标，升级跨过门槛时无需再次加载 */
+        const consumeItemIds = 'uid' in data ? [501, ...app.equipmentGrowthData
+            .getEnhanceMaterialCosts(app.equipmentGrowthData.getGrowth(row.grade).maxLevel).map(cost => cost.itemId)] : [];
         /** 详情名称背景与属性图标，物品图片由通用组件加载 */
         const frames = await Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(`img/img_equipWindow_grade_${row.grade}/spriteFrame`, SpriteFrame, 'equipWindow'),
             ...Array.from({ length: 6 }, (_, index) => app.loadResMgr.loadAsset<SpriteFrame>(`img/icon_equipWindow_${index + 1}/spriteFrame`, SpriteFrame, 'equipWindow')),
+            ...consumeItemIds.map(itemId => {
+                /** 金币和强化材料各自所属的配置表 */
+                const tableName = itemId === 501 ? 'dropItemData' : 'consumableData';
+                /** 费用物品图标配置，固定从common分包加载 */
+                const itemRow = app.dataConfig.getTable<Record<string, { itemPath: string }>>(tableName)[itemId];
+                return app.loadResMgr.loadAsset<SpriteFrame>(`${itemRow.itemPath}/spriteFrame`, SpriteFrame, 'common');
+            }),
         ]);
         if (!isValid(this.node, true)) return;
         this._nameFrame = frames[0];
-        this._attributeFrames = frames.slice(1);
+        this._attributeFrames = frames.slice(1, 7);
+        for (let index = 0; index < consumeItemIds.length; index++) {
+            this._consumeFrames.set(consumeItemIds[index], frames[7 + index]);
+        }
         this._ready = true;
-        if ('uid' in data) app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+        if ('uid' in data) {
+            app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+            app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
+        }
         this.refresh();
     }
 
@@ -253,13 +280,44 @@ export class EquipPopWindow extends CommonPopupWindow {
             equip.getChildByName('btn_1').getComponent(Button).interactable = true;
             equip.getChildByName('btn_2').getComponent(Button).interactable = true;
         }
-        /** 下一等级费用，满级不展示可支付数值 */
-        const cost = app.userModel.equipment.getEnhanceCost(data.uid);
-        this.views['main_3'].getChildByName('gold').getComponent(Label).string = cost === null ? '已满级' : `${cost}`;
+        this.refreshEnhanceCosts();
+    }
+
+    /** 金币与材料共用费用行，数量变化只改文本和颜色，不重复创建或加载图标 */
+    private refreshEnhanceCosts() {
+        /** 当前局外装备详情参数 */
+        const data = this._data as OwnedEquipPopWindowData;
+        /** 与实际扣除共用的强化费用，满级时隐藏整个费用区 */
+        const costs = app.userModel.getEquipmentEnhanceCosts(data.uid);
+        /** 本次实际费用项数量 */
+        const count = costs === null ? 0 : costs.length;
+        this._consumeContainer.active = count > 0;
+        for (let index = this._consumeLabels.length; index < count; index++) {
+            /** 新增费用行，仅在已有行不足时创建 */
+            const consume = instantiate(this._consumeTemplate);
+            this._consumeContainer.addChild(consume);
+            this._consumeLabels.push(consume.getComponent(Label));
+        }
+        for (let index = 0; index < this._consumeLabels.length; index++) {
+            /** 当前复用的费用文本 */
+            const label = this._consumeLabels[index];
+            label.node.active = index < count;
+            if (index < count) {
+                /** 当前费用物品及实际拥有数量 */
+                const cost = costs[index];
+                /** 金币沿用货币余额，材料沿用消耗品库存 */
+                const owned = cost.itemId === 501 ? app.userModel.gold : app.userModel.getEnhanceMaterialCount(cost.itemId);
+                label.string = `${cost.count}`;
+                label.color = owned >= cost.count ? Color.WHITE : Color.RED;
+                label.node.getChildByName('icon').getComponent(Sprite).spriteFrame = this._consumeFrames.get(cost.itemId);
+                label.updateRenderData(true);
+            }
+        }
+        this._consumeContainer.getComponent(Layout).updateLayout();
         /** 强化按钮达到当前品质最高等级后隐藏 */
         const enhanceButton = this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1');
-        enhanceButton.active = cost !== null;
-        enhanceButton.getComponent(Button).interactable = cost !== null;
+        enhanceButton.active = costs !== null;
+        enhanceButton.getComponent(Button).interactable = costs !== null;
     }
 
     /** 分解前展示回收金币，确认前保留装备和金币 */
@@ -292,10 +350,12 @@ export class EquipPopWindow extends CommonPopupWindow {
         if (isValid(this.node, true)) {
             // 删除装备前解除当前详情的刷新监听，避免删除事件再次读取旧实例。
             app.notification.off(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+            app.notification.off(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
             try {
                 app.userModel.decomposeEquipment(uid);
             } catch (error) {
                 app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+                app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
                 console.error('[EquipPopWindow] 装备分解失败', error);
                 return;
             }
@@ -310,7 +370,8 @@ export class EquipPopWindow extends CommonPopupWindow {
             /** 本次同步强化结果 */
             const result = app.userModel.enhanceEquipment(this._data.uid);
             if (result !== 'SUCCESS') {
-                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, result === 'MAX_LEVEL' ? '装备已达到最高等级' : '金币不足')
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
+                    result === 'MAX_LEVEL' ? '装备已达到最高等级' : result === 'INSUFFICIENT_MATERIAL' ? '强化材料不足' : '金币不足')
                     .catch(error => console.error('[EquipPopWindow] 强化提示打开失败', error));
             }
         }

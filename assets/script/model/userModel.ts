@@ -381,18 +381,68 @@ export class UserModel{
         app.taskSystem.recordTaskProgressByAdd('dailyShopBuy', 'all', 1);
     }
 
-    /** 装备等级与金币一起保存，避免出现中间状态存档 */
+    /** 强化材料未持有时数量为零，库存沿用普通消耗品存档 */
+    public getEnhanceMaterialCount(itemId: number) {
+        /** 当前库存，未持有的物品没有记录 */
+        const count = this._consumableCounts[itemId];
+        return count === undefined ? 0 : count;
+    }
+
+    /** 界面与扣费共用本次费用，金币排在材料之前，满级没有费用 */
+    public getEquipmentEnhanceCosts(uid: number) {
+        /** 现有品质对应的金币费用 */
+        const gold = this.equipment.getEnhanceCost(uid);
+        if (gold === null) return null;
+        return [
+            { itemId: 501, count: gold },
+            ...app.equipmentGrowthData.getEnhanceMaterialCosts(this.equipment.getInstance(uid).enhanceLevel + 1),
+        ];
+    }
+
+    /** 装备等级、金币和材料在同一次存档中提交，保存失败时一起回滚 */
     public enhanceEquipment(uid: number) {
-        /** 本次强化费用，满级时不扣费 */
-        const cost = this.equipment.getEnhanceCost(uid);
-        /** 数据层先校验等级与余额，再同步修改并统一保存 */
-        const result = this.equipment.enhance(uid, this._gold, amount => {
-            this._gold -= amount;
-        });
+        /** 界面和实际扣除共用的完整费用 */
+        const costs = this.getEquipmentEnhanceCosts(uid);
+        if (costs === null) return 'MAX_LEVEL';
+        /** 保留既有金币不足提示的优先级 */
+        const goldCost = costs[0].count;
+        if (this._gold < goldCost) return 'INSUFFICIENT_GOLD';
+        /** 除金币外的材料费用 */
+        const materials = costs.slice(1);
+        for (const material of materials) {
+            if (this.getEnhanceMaterialCount(material.itemId) < material.count) return 'INSUFFICIENT_MATERIAL';
+        }
+        /** 发生提交异常时恢复的金币余额 */
+        const previousGold = this._gold;
+        /** 保留材料原记录，回滚时区分零库存和不存在的键 */
+        const previousCounts = materials.map(material => this._consumableCounts[material.itemId]);
+        /** 数据层返回的本次强化结果 */
+        let result: ReturnType<EquipmentData['enhance']>;
+        try {
+            result = this.equipment.enhance(uid, this._gold, amount => {
+                this._gold -= amount;
+                for (const material of materials) {
+                    /** 扣除后的剩余库存，零库存不写入存档 */
+                    const remaining = this.getEnhanceMaterialCount(material.itemId) - material.count;
+                    if (remaining === 0) delete this._consumableCounts[material.itemId];
+                    else this._consumableCounts[material.itemId] = remaining;
+                }
+            }, () => this.saveToLocalCache());
+        } catch (error) {
+            this._gold = previousGold;
+            for (let index = 0; index < materials.length; index++) {
+                /** 本次回滚的材料编号 */
+                const itemId = materials[index].itemId;
+                if (previousCounts[index] === undefined) delete this._consumableCounts[itemId];
+                else this._consumableCounts[itemId] = previousCounts[index];
+            }
+            throw error;
+        }
         if (result === 'SUCCESS') {
+            app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
             app.taskSystem.recordTaskProgressByAdd('equipEnhance', 'all', 1);
         }
-        if (result === 'SUCCESS' && cost > 0) {
+        if (result === 'SUCCESS' && goldCost > 0) {
             app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
             this.reportIaaItemChange(2, '金币', '装备强化', this._gold);
         }

@@ -464,8 +464,10 @@ export class EquipmentData {
         return cost;
     }
 
-    /** 同步强化事务，等级先更新使金币保存包含本次强化 */
-    public enhance(uid: number, gold: number, consumeGold: (cost: number) => void) {
+    /** 同步强化事务，先更新等级再提交；调用方可单独提交存档以便保存后再通知界面 */
+    public enhance(uid: number, gold: number, consumeGold: (cost: number) => void,
+        /** 本次强化的提交入口，默认沿用装备变化处理 */
+        commit: () => void = this._onChanged) {
         /** 本次强化费用 */
         const cost = this.getEnhanceCost(uid);
         if (cost === null) return 'MAX_LEVEL';
@@ -475,12 +477,12 @@ export class EquipmentData {
         const item = this.findInstance(uid);
         item.enhanceLevel++;
         try {
-            if (cost > 0) consumeGold(cost);
+            consumeGold(cost);
+            commit();
         } catch (error) {
             item.enhanceLevel--;
             throw error;
         }
-        this._onChanged();
         return 'SUCCESS';
     }
 

@@ -139,11 +139,14 @@ test('旧续关存档中的经验和回血条目不进入背包及后续存档',
 function detailNode(name, children = []) {
     /** 节点组件展示状态。 */
     const component = { string: '', interactable: true, spriteFrame: null, height: 36, updateLayout() {}, updateRenderData() {}, getComponent() { return this; } };
-    return { name, active: true, children, component,
+    /** 组件需要回溯所属节点，费用行沿用Label本身显示数量。 */
+    const node = { name, active: true, children, component,
         getChildByName(childName) { return this.children.find(child => child.name === childName); },
         getComponent() { return component; },
         addChild(child) { this.children.push(child); },
     };
+    component.node = node;
+    return node;
 }
 
 /** 构造详情窗口固定节点和引擎替身，执行正式初始化与刷新代码。 */
@@ -154,7 +157,13 @@ function createDetailContext() {
     const { app, equipment } = context;
     /** 装备品质成长配置。 */
     const growth = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig/equipmentGrowthData.json'), 'utf8'));
-    app.equipmentGrowthData = { getGrowth: grade => growth[grade] };
+    app.equipmentGrowthData = { getGrowth: grade => growth[grade], getEnhanceMaterialCosts: () => [] };
+    app.userModel.gold = 100000;
+    app.userModel.getEquipmentEnhanceCosts = uid => {
+        /** 此处白色装备详情只有金币费用，材料边界由独立测试覆盖。 */
+        const count = equipment.getEnhanceCost(uid);
+        return count === null ? null : [{ itemId: 501, count }];
+    };
     app.loadResMgr = { loadAsset: async assetPath => assetPath };
     /** 详情注册的刷新事件数量。 */
     let listeners = 0;
@@ -186,7 +195,7 @@ function createDetailContext() {
         detailNode('btnRoot', [
             detailNode('equip', [detailNode('btn_1'), detailNode('btn_2')]),
             detailNode('intensify', [detailNode('btn_1')]), detailNode('decompose', [detailNode('btn_1')]),
-        ]), detailNode('gold'),
+        ]), detailNode('layout', [detailNode('consume_1', [detailNode('icon')])]),
     ]);
     window.views.equip = window.views.main_3.getChildByName('btnRoot').getChildByName('equip');
     window.views.decomposeButton = window.views.main_3.getChildByName('btnRoot').getChildByName('decompose').getChildByName('btn_1');
@@ -220,7 +229,7 @@ test('局外装备详情保留操作与角色刷新事件', async () => {
     await window.addListener({ heroId: 1, uid: item.uid });
     assert.equal(window.views.main_3.active, true);
     assert.equal(window.bindings.length, 4);
-    assert.equal(listeners(), 1);
+    assert.equal(listeners(), 2);
     assert.deepEqual(equipment.getItemAttributes(item), equipment.getAttributes(item.uid));
 });
 
@@ -289,8 +298,8 @@ test('局外背包详情只隐藏equip容器，保留强化和费用', async () 
     assert.equal(window.bindings.length, 2);
     assert.equal(window.bindings[0].node, window.views.decomposeButton);
     assert.equal(window.bindings[1].node, window.views.main_3.getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1'));
-    assert.equal(window.views.main_3.getChildByName('gold').component.string, String(equipment.getEnhanceCost(item.uid)));
-    assert.equal(listeners(), 1);
+    assert.equal(window._consumeLabels[0].string, String(equipment.getEnhanceCost(item.uid)));
+    assert.equal(listeners(), 2);
     window.refresh();
     assert.equal(window.views.equip.active, false);
 });
