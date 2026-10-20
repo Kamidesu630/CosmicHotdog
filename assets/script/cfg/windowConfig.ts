@@ -231,8 +231,8 @@ export class WindowConfig {
         // 物品奖励界面
         this.addConfig({
             eventName:AppEventType.GAME_GET_ITEM_WINDOW,
-            prefabPath:"prefab/window/getItemWindow",
-            bundleName:"shopWindow",
+            prefabPath:"prefab/getItemWindow",
+            bundleName:"commonWindow",
             script:GetItemWindow,
             isPopUpAnim:true,
         })
@@ -358,5 +358,6 @@ export class WindowConfig {
         })
     }
 }
+
 
 
