@@ -126,7 +126,7 @@ assert.equal(gmPrefab[gmButtons[0]._parent.__id__]._name, 'layout_6');
 assert.equal(gmButtons[0]._active, true);
 /** 独立强化测试使用正式配置与成长参数 */
 const enhanced = new EquipmentData(() => liveTable, () => {}, getGrowth, calculatePower);
-enhanced.addItem(649, 2);
+enhanced.addItem(30001, 2);
 /** 同种装备的两件独立实例 */
 const [first, second] = enhanced.getWarehouseInstances();
 assert.notEqual(first.uid, second.uid);
@@ -172,7 +172,7 @@ const zeroLevelSave = enhanced.snapshot();
 zeroLevelSave.warehouse[0].enhanceLevel = 0;
 assert.equal(reloaded.restore(zeroLevelSave), true);
 assert.deepEqual(reloaded.snapshot(), { version: 2, nextUid: 1, warehouse: [], heroes: {} });
-reloaded.addItem(649);
+reloaded.addItem(30001);
 assert.equal(reloaded.getWarehouseInstances()[0].enhanceLevel, 1);
 assert.equal(reloaded.restore(reloaded.snapshot()), false);
 /** 已穿戴的零级装备同样清理，避免启动后查询角色属性再次失败 */
@@ -198,8 +198,8 @@ const migrated = new EquipmentData(() => {
     assert.equal(configReady, true);
     return liveTable;
 }, () => {}, getGrowth, calculatePower);
-migrated.restore({ warehouse: [649, 649], heroes: { 1: [0, 0, 0, 0, 665, 681] } });
-assert.deepEqual(migrated.snapshot().warehouse, [649, 649]);
+migrated.restore({ warehouse: [30001, 30001], heroes: { 1: [0, 0, 0, 0, 665, 681] } });
+assert.deepEqual(migrated.snapshot().warehouse, [30001, 30001]);
 configReady = true;
 assert.equal(new Set([...migrated.getWarehouseInstances(), ...migrated.getSlotInstances(1).filter(item => item !== null)].map(item => item.uid)).size, 4);
 /** 项链和护符各自替换对应槽位，旧实例回到仓库 */

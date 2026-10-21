@@ -259,6 +259,7 @@ class App{
         catch (error) {
             console.warn('[App] 退出直玩后的云存档同步失败', error);
         }
+        this._heroDataSystem.initializeDefaultWeapons();
     }
 
     public get hasInit() {

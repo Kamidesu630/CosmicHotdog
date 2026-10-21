@@ -343,7 +343,7 @@ export class StartWindow extends BaseWindow {
                 await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
                 return;
             }
-            this.startNewEndlessBattle();
+            await this.startNewEndlessBattle();
         } finally {
             this._isStartButtonOpening = false;
         }
@@ -356,13 +356,31 @@ export class StartWindow extends BaseWindow {
     }
 
     /** 放弃无尽模式存档并开始新战斗 */
-    private abandonEndlessBattleSave() {
+    private async abandonEndlessBattleSave() {
         app.battleSaveSystem.abandonSave(BattleMode.ENDLESS);
-        this.startNewEndlessBattle();
+        await this.startNewEndlessBattle();
     }
 
     /** 使用当前出战角色开始新的无尽模式战斗 */
-    private startNewEndlessBattle() {
+    private async startNewEndlessBattle() {
+        if (app.userModel.equipment.getWeaponLoadout(app.userModel.useHeroId).entryId === 0) {
+            /** 无尽新局使用相同的未装备确认，续局直接恢复原有构筑 */
+            const confirmData: TipsPopUpWindowData = {
+                title: '提示',
+                content: '当前角色未装备武器，是否仍要进入游戏？',
+                confirmType: TipsPopUpConfirmType.NORMAL,
+                onConfirm: () => this.enterNewEndlessBattle(),
+                onCancel: () => {},
+            };
+            await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+            return;
+        }
+        this.enterNewEndlessBattle();
+    }
+
+    /** 开始新无尽战斗，确认前不覆盖存档 */
+    private enterNewEndlessBattle() {
+        if (app.combatData.isBattleFlowActive) return;
         app.combatData.battleMode = BattleMode.ENDLESS;
         app.combatData.mapId = 1;
         app.battleSaveSystem.clearSave(BattleMode.ENDLESS);

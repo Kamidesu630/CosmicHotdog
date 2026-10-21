@@ -70,6 +70,8 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _setContainer: Node;
     /** 按配置生成并复用的效果文本 */
     private _setLabels: Label[] = [];
+    /** 每条武器说明独立占用一行，刷新时复用 */
+    private _weaponFeatureRows: Node[] = [];
     /** 品质名称背景框 */
     private _nameFrame: SpriteFrame;
     /** 只展示品质和图片的通用物品组件 */
@@ -109,14 +111,48 @@ export class EquipPopWindow extends CommonPopupWindow {
         const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
         /** 当前实例及静态配置 */
         const row = app.userModel.equipment.getRow(item.itemId);
+        /** 武器与防具共用特性区，分别展示武器词条和套装效果 */
+        const isWeapon = row.itemType === 'weapon';
         this._itemIcon = this.views['item'].getComponent(ItemIcon);
         this._itemIcon.initUI({ itemId: item.itemId });
         this._attributeContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_1');
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
         this._setContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_2');
-        this._setContainer.active = row.itemType !== 'weapon';
-        if (this._setContainer.active) {
+        this._setContainer.active = true;
+        /** 沿用预制体原名称的特性展示行 */
+        const featureRow = this._setContainer.getChildByName('stats_1');
+        /** 武器特性富文本节点 */
+        const weaponDescription = featureRow.getChildByName('txt_1');
+        /** 武器特性星标节点 */
+        const weaponIcon = featureRow.getChildByName('icon');
+        featureRow.active = isWeapon;
+        featureRow.getChildByName('txt').active = !isWeapon;
+        weaponDescription.active = isWeapon;
+        weaponIcon.active = isWeapon;
+        if (isWeapon) {
+            this._setContainer.getChildByName('title').getChildByName('txt').getComponent(RichText).string = '<b><outline color=#000000 width=2><color=#FFFFFF>武器特性</color></outline></b>';
+            /** 配置数组每项对应一条独立说明，强化说明单独展示 */
+            const descriptions = row.weaponFeatureDesc;
+            this._weaponFeatureRows.push(featureRow);
+            for (let index = 1; index < descriptions.length; index++) {
+                /** 保留原节点名称和子结构的额外说明行 */
+                const extraRow = instantiate(featureRow);
+                this._setContainer.addChild(extraRow);
+                this._weaponFeatureRows.push(extraRow);
+            }
+            for (let index = 0; index < descriptions.length; index++) {
+                /** 当前说明的独立富文本节点 */
+                const descriptionNode = this._weaponFeatureRows[index].getChildByName('txt_1');
+                descriptionNode.getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>${descriptions[index].trim()}</color></outline></b>`;
+                /** 富文本实际换行高度，保留上下描边空间 */
+                const descriptionHeight = descriptionNode.getComponent(UITransform).height;
+                /** 当前说明行尺寸，长说明在本行内自动换行 */
+                const featureTransform = this._weaponFeatureRows[index].getComponent(UITransform);
+                featureTransform.height = Math.max(featureTransform.height, descriptionHeight + 4);
+                this._weaponFeatureRows[index].getChildByName('icon').getComponent(Sprite).spriteFrame = null;
+            }
+        } else {
             /** 当前装备对应的套装，按完整关联键区分品质 */
             const setTable = app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData');
             this._setRow = Object.values(setTable).find(set => set.setKey === row.setKey);
@@ -124,7 +160,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                 throw new Error(`[EquipPopWindow] 装备套装配置缺失: itemId=${item.itemId}, setKey=${row.setKey}`);
             }
             /** 固定套装效果行模板，克隆后保留原节点名称 */
-            const setTemplate = this._setContainer.getChildByName('stats_1');
+            const setTemplate = featureRow;
             setTemplate.active = false;
             for (const description of this._setRow.effectDesc) {
                 /** 当前效果展示行 */
@@ -163,12 +199,19 @@ export class EquipPopWindow extends CommonPopupWindow {
                 const itemRow = app.dataConfig.getTable<Record<string, { itemPath: string }>>(tableName)[itemId];
                 return app.loadResMgr.loadAsset<SpriteFrame>(`${itemRow.itemPath}/spriteFrame`, SpriteFrame, 'common');
             }),
+            ...(isWeapon ? [app.loadResMgr.loadAsset<SpriteFrame>('img2/img_equipEnhance_star/spriteFrame', SpriteFrame, 'equipWindow')] : []),
         ]);
         if (!isValid(this.node, true)) return;
         this._nameFrame = frames[0];
         this._attributeFrames = frames.slice(1, 7);
         for (let index = 0; index < consumeItemIds.length; index++) {
             this._consumeFrames.set(consumeItemIds[index], frames[7 + index]);
+        }
+        if (isWeapon) {
+            for (const feature of this._weaponFeatureRows) {
+                feature.getChildByName('icon').getComponent(Sprite).spriteFrame = frames[7 + consumeItemIds.length];
+            }
+            this._setContainer.getComponent(Layout).updateLayout();
         }
         this._ready = true;
         if ('uid' in data) {
@@ -248,7 +291,7 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         }
         this._attributeContainer.getComponent(Layout).updateLayout();
-        if (this._setContainer.active) this.refreshSetEffects();
+        if (row.itemType !== 'weapon') this.refreshSetEffects();
         this.views['main_2'].getChildByName('layout').getComponent(Layout).updateLayout();
         if ('uid' in data) this.refreshEquipmentActions(data);
     }

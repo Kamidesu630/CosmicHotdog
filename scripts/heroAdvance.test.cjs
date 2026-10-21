@@ -31,6 +31,7 @@ function createHeroes() {
     let list = [{ heroId: 1, unlocked: true, outGameLevel: 0, fragmentCount: 0, attributeUpgradeList: [] }];
     /** 存档服务替身 */
     const user = { talent: { effects: [] }, useHeroId: 1, unlockedExtraShopUpgradeEntryKeyList: [], equipment: {
+        ensureStarterWeapon() {},
         getSlotInstances: () => [],
         getHeroAttributes: () => ({ attack: 10, armor: 5, maxHp: 100, moveSpeed: 0, critRate: 0, critDamage: 0 }),
     }, get heroList() { return list; }, set heroList(value) { list = value; writes++; } };

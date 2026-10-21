@@ -1,5 +1,5 @@
 import app from '../../../app';
-import { HeroRuntime } from '../../../cfg/heroRuntimeData';
+import type { WeaponLoadout } from '../../../model/equipmentData';
 import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
 
 /** 英雄持有武器数据 */
@@ -20,31 +20,52 @@ export interface HeroOwnedWeaponData {
 
 /** 英雄武器根源数据 */
 export class HeroWeapon {
-    /** 英雄运行时数据 */
-    private _heroData: HeroRuntime;
+    /** 本局开局武器绑定，局外换装不改变已开始的战斗 */
+    private readonly _initialWeaponLoadout: Readonly<WeaponLoadout>;
+
+    /** 关联基础及进化技能的定向增伤，施法时直接查询 */
+    private readonly _skillDamageBonuses = new Map<number, number>();
 
     /** 当前持有武器列表 */
     private _ownedWeaponList: HeroOwnedWeaponData[] = [];
 
-    constructor(heroData: HeroRuntime) {
-        this._heroData = heroData;
+    constructor(loadout: WeaponLoadout) {
+        if (!Number.isSafeInteger(loadout.entryId) || loadout.entryId < 0 ||
+            !Number.isFinite(loadout.skillDamageBonusPercent) || loadout.skillDamageBonusPercent < 0 ||
+            (loadout.entryId === 0 && loadout.skillDamageBonusPercent !== 0)) {
+            throw new Error('[HeroWeapon] 开局武器绑定非法');
+        }
+        this._initialWeaponLoadout = Object.freeze({ ...loadout });
+        if (loadout.entryId > 0) {
+            /** 武器绑定必须指向基础词条 */
+            const initialEntry = app.weaponEntryRuntimeData.getWeaponEntryRuntime(loadout.entryId);
+            if (initialEntry.isAdvance) throw new Error('[HeroWeapon] 装备不能绑定进化词条');
+            for (const entry of app.weaponEntryRuntimeData.weaponEntryRuntimeList) {
+                if (entry.entryId === loadout.entryId || entry.sourceWeaponEntryId === loadout.entryId) {
+                    this._skillDamageBonuses.set(entry.skillId, loadout.skillDamageBonusPercent);
+                }
+            }
+        }
+    }
+
+    /** 提供给局内存档的开局绑定快照 */
+    public get initialWeaponLoadout() {
+        return this._initialWeaponLoadout;
+    }
+
+    /** 只读技能增伤索引，不在每次攻击时解析装备配置 */
+    public get skillDamageBonuses(): ReadonlyMap<number, number> {
+        return this._skillDamageBonuses;
     }
 
     /** 初始化初始武器列表 */
     public initializeOwnedWeaponList() {
         this._ownedWeaponList.length = 0;
-        const initWeaponEntryIdList = this.readInitialWeaponEntryIdList();
-        for (let i = 0; i < initWeaponEntryIdList.length; i++) {
-            const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(initWeaponEntryIdList[i]);
-            this._ownedWeaponList.push({
-                slotIndex: i + 1,
-                entryId: weaponEntryRuntime.entryId,
-                skillId: weaponEntryRuntime.skillId,
-                level: 1,
-                isAdvance: weaponEntryRuntime.isAdvance,
-                sourceWeaponEntryId: weaponEntryRuntime.sourceWeaponEntryId,
-            });
-        }
+        if (this._initialWeaponLoadout.entryId === 0) return;
+        /** 实际穿戴武器提供的唯一初始词条 */
+        const entry = app.weaponEntryRuntimeData.getWeaponEntryRuntime(this._initialWeaponLoadout.entryId);
+        this._ownedWeaponList.push({ slotIndex: 1, entryId: entry.entryId, skillId: entry.skillId, level: 1,
+            isAdvance: entry.isAdvance, sourceWeaponEntryId: entry.sourceWeaponEntryId });
     }
 
     /** 获取持有武器列表 */
@@ -87,7 +108,7 @@ export class HeroWeapon {
             const sourceEntryId = ownedWeaponData.sourceWeaponEntryId > 0
                 ? ownedWeaponData.sourceWeaponEntryId
                 : ownedWeaponData.entryId;
-            return this._heroData.initWeaponEntryIdList.indexOf(sourceEntryId) >= 0;
+            return sourceEntryId === this._initialWeaponLoadout.entryId;
         }
         return false;
     }
@@ -295,24 +316,6 @@ export class HeroWeapon {
         });
         this.sortOwnedWeaponListBySlot();
         return true;
-    }
-
-    /** 读取初始武器词条编号列表 */
-    private readInitialWeaponEntryIdList() {
-        if (this._heroData.initWeaponEntryIdList.length > 0) {
-            return this._heroData.initWeaponEntryIdList.slice();
-        }
-
-        const initWeaponEntryIdList: number[] = [];
-        for (let i = 0; i < this._heroData.useSkillList.length; i++) {
-            const skillId = this._heroData.useSkillList[i];
-            const weaponEntryRuntime = app.weaponEntryRuntimeData.findWeaponEntryRuntimeBySkillId(skillId);
-            if (weaponEntryRuntime === null) {
-                continue;
-            }
-            initWeaponEntryIdList.push(weaponEntryRuntime.entryId);
-        }
-        return initWeaponEntryIdList;
     }
 
     /** 按词条编号查找武器索引 */

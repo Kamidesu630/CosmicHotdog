@@ -149,6 +149,14 @@ function detailNode(name, children = []) {
     return node;
 }
 
+/** 模拟引擎克隆时保留模板及子节点的显示状态 */
+function cloneDetailNode(template) {
+    /** 独立克隆节点，避免说明行共享子节点 */
+    const node = detailNode(template.name, template.children.map(cloneDetailNode));
+    node.active = template.active;
+    return node;
+}
+
 /** 构造详情窗口固定节点和引擎替身，执行正式初始化与刷新代码。 */
 function createDetailContext() {
     /** 隔离的战斗与仓库环境。 */
@@ -179,7 +187,7 @@ function createDetailContext() {
         cc: { _decorator: { ccclass: () => target => target }, isValid: () => true,
             Color: class { constructor(r, g, b, a) { Object.assign(this, { r, g, b, a }); } },
             Label: { Overflow: { RESIZE_HEIGHT: 3 } },
-            instantiate: () => detailNode('stats_1', ['txt', 'icon', 'num'].map(name => detailNode(name))) },
+            instantiate: cloneDetailNode },
         '../../app': { default: app }, '../../appEventType': { AppEventType: {} },
         './commonPopupWindow': { CommonPopupWindow }, '../common/itemIcon': { ItemIcon: class {} },
         './tipsPopUpWindow': { TipsPopUpConfirmType: { NORMAL: 0 } },
@@ -190,7 +198,11 @@ function createDetailContext() {
         detailNode('stats', [detailNode('desc')]), detailNode('level', [detailNode('txt')]),
         detailNode('name', [detailNode('txt', [detailNode('bg', [detailNode('type')])]), detailNode('txt_1')]),
     ]);
-    window.views.main_2 = detailNode('main_2', [detailNode('layout', [detailNode('stats_1', [detailNode('stats_1')]), detailNode('stats_2', [detailNode('title', [detailNode('txt')]), detailNode('stats_1')])])]);
+    /** 从正式详情预制体构建属性和特性区，保留原节点名称与层级 */
+    const detailPrefab = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/lobby/ui/equipWindow/prefab/window/equipPopWindow.prefab'), 'utf8'));
+    /** 递归保留固定节点名称及层级 */
+    const buildDetail = data => detailNode(data._name, data._children.map(ref => buildDetail(detailPrefab[ref.__id__])));
+    window.views.main_2 = buildDetail(detailPrefab.find(row => row.__type__ === 'cc.Node' && row._name === 'main_2'));
     window.views.main_3 = detailNode('main_3', [
         detailNode('btnRoot', [
             detailNode('equip', [detailNode('btn_1'), detailNode('btn_2')]),
@@ -380,7 +392,7 @@ test('局外背包显示装备表和消耗品表的实际库存，包含普通�
 
 
 /** 检查套装配置关联、穿戴计件和详情行复用，避免把持有数量当成穿戴数量。 */
-test('独立武器详情隐藏套装区，仍可展示基础属性和穿戴操作', async () => {
+test('武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作', async () => {
     /** 正式详情窗口与装备服务 */
     const { app, window, equipment } = createDetailContext();
     /** 当前配置中的独立武器 */
@@ -391,8 +403,14 @@ test('独立武器详情隐藏套装区，仍可展示基础属性和穿戴操�
     /** 入库后的武器实例 */
     const item = equipment.addItem(itemId)[0];
     await window.addListener({ heroId: 1, uid: item.uid });
-    assert.equal(window._setContainer.active, false);
+    assert.equal(window._setContainer.active, true);
     assert.equal(window._setLabels.length, 0);
+    assert.equal(window._setContainer.getChildByName('stats_1').getChildByName('txt').active, false);
+    assert.equal(window._setContainer.getChildByName('stats_1').getChildByName('txt_1').active, true);
+    assert.equal(window._setContainer.getChildByName('stats_1').getChildByName('icon').active, true);
+    assert.ok(window._setContainer.getChildByName('title').getChildByName('txt').component.string.includes('武器特性'));
+    assert.ok(window._setContainer.getChildByName('stats_1').getChildByName('txt_1').component.string.includes(table[itemId].weaponFeatureDesc[0]));
+    assert.equal(window._setContainer.getChildByName('stats_1').getChildByName('icon').component.spriteFrame, 'img2/img_equipEnhance_star/spriteFrame');
     assert.ok(window._attributeRows.length > 0);
     assert.equal(window.views.equip.active, true);
     window.refresh();
@@ -436,6 +454,61 @@ test('套装按同品质实际穿戴数量激活二四五件，项链护符分�
     equipment.equip(2, items[4].uid);
     window.refresh();
     assert.deepEqual(active(), [true, true, false]);
+});
+
+test('十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式', async () => {
+    /** 逐件验证实际武器数据，局内入口不读取仓库 */
+    const table = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig/equipmentData.json'), 'utf8'));
+    for (const [id, row] of Object.entries(table)) {
+        if (row.itemType === 'weapon') {
+            /** 当前只读弹窗及实际装备数据服务 */
+            const { window, equipment } = createDetailContext();
+            equipment.getInstance = () => { throw new Error('只读详情不应查询仓库'); };
+            await window.addListener({ item: { itemId: Number(id), enhanceLevel: 1 } });
+            /** 每条说明对应的实际节点与富文本 */
+            const features = window._setContainer.children.filter(node => node.name === 'stats_1' && node.active);
+            /** 配置说明顺序与展示行保持一致 */
+            const descriptions = row.weaponFeatureDesc;
+            assert.ok(Array.isArray(descriptions));
+            assert.equal(features.length, row.grade === 2 ? 2 : 1);
+            assert.equal(features.length, descriptions.length);
+            for (const [index, feature] of features.entries()) {
+                /** 当前行的真实展示内容 */
+                const text = feature.getChildByName('txt_1').component.string;
+                assert.ok(text.startsWith('<b><outline color=#000000 width=2><color=#FFFFFF>'));
+                assert.ok(text.includes(descriptions[index]));
+                assert.equal(feature.getChildByName('txt').active, false);
+                assert.equal(feature.getChildByName('txt_1').active, true);
+                assert.equal(feature.getChildByName('icon').active, true);
+                assert.equal(feature.getChildByName('icon').component.spriteFrame, 'img2/img_equipEnhance_star/spriteFrame');
+            }
+            assert.match(features[0].getChildByName('txt_1').component.string, /<color=#FF9900>.+<\/color>词条/);
+            assert.equal(features[0].getChildByName('txt_1').component.string.includes('20%'), false);
+            if (row.grade === 2) assert.ok(features[1].getChildByName('txt_1').component.string.includes('20%'));
+            assert.equal(window.views.main_3.active, false);
+            assert.equal(window.views.equip.active, false);
+            assert.equal(window._setContainer.getChildByName('stats_1').getChildByName('icon').component.spriteFrame, 'img2/img_equipEnhance_star/spriteFrame');
+            window.refresh();
+            window.refresh();
+            assert.deepEqual(window._setContainer.children.filter(node => node.name === 'stats_1' && node.active), features);
+            assert.deepEqual(window._weaponFeatureRows, features);
+            assert.equal(window._setLabels.length, 0);
+        }
+    }
+});
+
+test('新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行', async () => {
+    /** 使用真实绿色武器及可编辑的配置缓存 */
+    const { app, window } = createDetailContext();
+    /** 本次详情的静态配置 */
+    const row = app.dataConfig.getTable('equipmentData')[30011];
+    row.weaponFeatureDesc.push('额外强化说明\n同一说明内的换行内容');
+    await window.addListener({ item: { itemId: 30011, enhanceLevel: 1 } });
+    assert.equal(window._weaponFeatureRows.length, 3);
+    assert.equal(window._weaponFeatureRows[2].name, 'stats_1');
+    assert.ok(window._weaponFeatureRows[2].getChildByName('txt_1').component.string.includes('额外强化说明\n同一说明内的换行内容'));
+    assert.notEqual(window._weaponFeatureRows[0], window._weaponFeatureRows[1]);
+    assert.notEqual(window._weaponFeatureRows[1], window._weaponFeatureRows[2]);
 });
 
 

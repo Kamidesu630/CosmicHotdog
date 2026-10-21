@@ -72,6 +72,8 @@ export class AppBoot extends BaseSceneBoot {
             }
         }
 
+        // 云存档可能覆盖本地装备，最终存档确定后再迁移及发放默认武器。
+        app.heroDataSystem.initializeDefaultWeapons();
         app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');
         await this.initInteract();
         app.uiMgr.completeLoadingGameWindow();

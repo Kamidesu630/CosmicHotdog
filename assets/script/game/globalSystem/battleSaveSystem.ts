@@ -10,6 +10,7 @@ import { BattleMode, BattleBackpackItem } from '../../model/combatData';
 import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
 import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems/spawn/enemySpawnSystems';
 import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
+import type { WeaponLoadout } from '../../model/equipmentData';
 
 /** 局内词条存档数据 */
 interface BattleSaveEntryData {
@@ -33,6 +34,8 @@ interface BattleSaveWeaponData {
 
 /** 局内战斗存档数据 */
 export interface BattleSaveSnapshot {
+    /** 本局初始武器绑定及增伤，旧存档没有此字段 */
+    initialWeaponLoadout?: WeaponLoadout;
     /** 存档结构版本 */
     version: number;
     /** 战斗模式 */
@@ -161,6 +164,7 @@ export class BattleSaveSystem {
             battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
             heroId: app.userModel.useHeroId,
+            initialWeaponLoadout: { ...app.combatData.heroData.weapon.initialWeaponLoadout },
             wave: waveProgress.wave,
             isBossWave: waveProgress.isBossWave,
             bosses: enemySpawnSystems.getBossSaveData(),
@@ -250,6 +254,14 @@ export class BattleSaveSystem {
             return undefined;
         }
         return this._pendingSnapshot.heroWorldPosition;
+    }
+
+    /** 旧局内存档不凭当前装备额外增加武器或增伤 */
+    public get pendingWeaponLoadout(): WeaponLoadout {
+        if (this._pendingSnapshot === null) throw new Error('[BattleSaveSystem] 没有待恢复的武器绑定');
+        return this._pendingSnapshot.initialWeaponLoadout === undefined
+            ? { entryId: 0, skillDamageBonusPercent: 0 }
+            : { ...this._pendingSnapshot.initialWeaponLoadout };
     }
 
     /** 待恢复的已知宝箱记录，新开战斗及旧存档没有此字段 */
@@ -415,6 +427,18 @@ export class BattleSaveSystem {
         await app.weaponEntryRuntimeData.ensureInitialized();
         await app.colorAffixRuntimeData.ensureInitialized();
         app.heroRuntimeData.getHeroRuntime(snapshot.heroId);
+        if (snapshot.initialWeaponLoadout !== undefined) {
+            /** 外部存档提供的开局武器绑定 */
+            const loadout = snapshot.initialWeaponLoadout;
+            if (loadout === null || !Number.isSafeInteger(loadout.entryId) || loadout.entryId < 0 ||
+                !Number.isFinite(loadout.skillDamageBonusPercent) || loadout.skillDamageBonusPercent < 0 ||
+                (loadout.entryId === 0 && loadout.skillDamageBonusPercent !== 0)) {
+                throw new Error('[BattleSaveSystem] 初始武器绑定存档非法');
+            }
+            if (loadout.entryId > 0 && app.weaponEntryRuntimeData.getWeaponEntryRuntime(loadout.entryId).isAdvance) {
+                throw new Error('[BattleSaveSystem] 初始武器绑定必须为基础词条');
+            }
+        }
 
         const enemySpawnData = new EnemySpawnData();
         enemySpawnData.initUI(snapshot.mapId, snapshot.battleMode);
@@ -526,6 +550,8 @@ export class BattleSaveSystem {
         if (heroController === null) {
             throw new Error('[BattleSaveSystem] 英雄控制器不存在，无法恢复局内存档');
         }
+        // 续局完全按保存的武器列表恢复，不能残留初始化时加入的一级武器。
+        heroWeapon.ownedWeaponList.length = 0;
 
         for (let i = 0; i < snapshot.entryList.length; i++) {
             const entryData = snapshot.entryList[i];

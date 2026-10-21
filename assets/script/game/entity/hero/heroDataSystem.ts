@@ -28,6 +28,15 @@ export class HeroDataSystem {
         this._heroRuntimeData = heroRuntimeData;
     }
 
+    /** 配置与存档加载后补发默认武器，旧账号迁移及重登均不会重复领取 */
+    public initializeDefaultWeapons() {
+        for (const hero of this._heroRuntimeData.heroRuntimeMap.values()) {
+            if (this.isHeroUnlocked(hero.heroId)) {
+                this._userModel.equipment.ensureStarterWeapon(hero.heroId, hero.defaultWeaponItemId);
+            }
+        }
+    }
+
     /**获取指定英雄局外养成数据*/
     public getHeroData(heroId: number) {
         /**安全英雄编号*/
@@ -53,6 +62,9 @@ export class HeroDataSystem {
         };
         heroList.push(newHeroData);
         this._userModel.heroList = heroList;
+        if (newHeroData.unlocked) {
+            this._userModel.equipment.ensureStarterWeapon(safeHeroId, this._heroRuntimeData.getHeroRuntime(safeHeroId).defaultWeaponItemId);
+        }
         return newHeroData;
     }
 
@@ -205,6 +217,7 @@ export class HeroDataSystem {
         }
         heroData.unlocked = true;
         this._userModel.heroList = this._userModel.heroList;
+        this._userModel.equipment.ensureStarterWeapon(heroId, this._heroRuntimeData.getHeroRuntime(heroId).defaultWeaponItemId);
     }
 
     /**获取指定英雄某个属性的局外购买等级*/
@@ -454,6 +467,7 @@ export class HeroDataSystem {
                 continue;
             }
             heroData.unlocked = true;
+            this._userModel.equipment.ensureStarterWeapon(heroId, this._heroRuntimeData.getHeroRuntime(heroId).defaultWeaponItemId);
             hasChanged = true;
         }
         if (hasChanged) {

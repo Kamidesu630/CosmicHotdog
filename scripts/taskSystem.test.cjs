@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /** 行为断言 */
 const assert = require('node:assert/strict');
@@ -66,6 +66,8 @@ async function taskWorld(context, time = '2026-10-19T23:59:59') {
         taskProgressMap: {},
         taskCycleData: { daily: { period: 0, point: 0, claimedTierList: [] }, weekly: { period: 0, point: 0, claimedTierList: [] } },
         saves: 0, slots: 0,
+        /** 已实际领取的属性词条奖励 */
+        unlockedEntries: [],
         saveToLocalCache() { this.saves++; },
         syncClaimedTaskRewardAuthorization(slots) { this.slots = slots; },
         addUnlockedAttributeSlot(count) { this.slots += count; },
@@ -86,7 +88,7 @@ async function taskWorld(context, time = '2026-10-19T23:59:59') {
                 }
             },
         },
-        heroDataSystem: { syncClaimedTaskHeroUnlocks() {}, getShopUpgradeConfig(id) { return { name: `属性${id}`, entryKey: `属性${id}` }; } },
+        heroDataSystem: { unlockAvailableEntryId(id) { user.unlockedEntries.push(id); }, syncClaimedTaskHeroUnlocks() {}, getShopUpgradeConfig(id) { return { name: `属性${id}`, entryKey: `属性${id}` }; } },
         entryRuntimeData: { getEntryRuntime(id) { return { name: `词条${id}` }; } },
         weaponEntryRuntimeData: { getWeaponEntryRuntime(id) { return { name: `武器${id}` }; } },
         heroRuntimeData: { getHeroRuntime(id) { return { name: `英雄${id}` }; } },
@@ -107,10 +109,11 @@ test('新版配置按三类分组，修正重复任务、英雄名称和 Boss �
     const world = await taskWorld(context);
     assert.equal(world.system.getTaskDisplayDataList('daily').length, 5);
     assert.equal(world.system.getTaskDisplayDataList('weekly').length, 6);
+    assert.ok(Object.values(readConfig('taskData')).every(row => !['unlockWeaponEntry', 'addWeaponSlot', 'addAttributeSlot'].includes(row.rewardKey)));
     /** 当前配置中按显示顺序排列的成就任务 */
     const achievements = Object.values(readConfig('taskData')).filter(row => row.taskType === 'achievement').sort((left, right) => left.sortOrder - right.sortOrder);
     assert.deepEqual(world.system.getTaskDisplayDataList('achievement').map(row => row.taskId), achievements.map(row => row.taskId));
-    assert.equal(world.runtime.getTaskLineRuntime(readConfig('taskData')[24].taskId).stageList[0].target, 'hero_1');
+    assert.equal(world.runtime.getTaskLineRuntime(readConfig('taskData')[6].taskId).stageList[0].target, 'hero_1');
     assert.equal(world.runtime.getTaskLineRuntime(readConfig('taskData')[11].taskId).stageList[0].target, 'hero_2');
     assert.equal(world.runtime.getTaskLineRuntime(203).stageList[0].target, 'enemy_boss');
     for (const file of ['taskData', 'taskActivityRewardData']) {
@@ -164,8 +167,8 @@ test('统一调度器在本地零点清空未领任务、活跃值及领取记�
     world.system.claimTaskActivityReward('daily', 1);
     world.system.recordTaskProgressByAdd('equipEnhance', 'all', 1);
     world.system.recordKillEnemy('enemy_boss', 3);
-    world.system.recordTaskProgressByMax('entryTypeCount', 'all', 3);
-    world.system.claimTaskReward(1);
+    world.system.recordTaskProgressByMax('weaponAdvance', 'all', 1);
+    world.system.claimTaskReward(2);
     /** 跨周期前已实际发放的奖励 */
     const rewardCount = world.grants.length;
     world.setTime('2026-10-20T00:00:00');
@@ -177,9 +180,10 @@ test('统一调度器在本地零点清空未领任务、活跃值及领取记�
     assert.deepEqual(world.user.taskProgressMap[101].claimedStageIdList, []);
     assert.equal(world.user.taskProgressMap[101].isClaimable, true);
     assert.equal(world.user.taskProgressMap[203].progressValue, 3);
-    assert.equal(world.user.taskProgressMap[1].isFinished, true);
+    assert.equal(world.user.taskProgressMap[2].isFinished, true);
     assert.equal(world.grants.length, rewardCount);
-    assert.equal(world.user.slots, 1);
+    assert.equal(world.user.slots, 0);
+    assert.deepEqual(world.user.unlockedEntries, [109]);
 });
 
 test('本地周一零点同时重置，领取前检查周期，周活跃值允许累积到一百二十', async context => {
@@ -289,11 +293,11 @@ test('旧存档周期字段迁移，数组深复制，损坏的外部领取记�
 test('重复任务阶段及奖励配置错误必须暴露，不允许静默忽略', async () => {
     /** 直接加载并隔离配置 */
     const tables = Object.fromEntries(['taskData', 'taskActivityRewardData', 'equipmentData', 'dropItemData', 'consumableData'].map(name => [name, readConfig(name)]));
-    tables.taskData[24].taskId = tables.taskData[11].taskId;
+    tables.taskData[6].taskId = tables.taskData[11].taskId;
     /** 错误配置整理器 */
     const invalid = new TaskRuntimeData({ async ensureLoaded() {}, getTable(name) { return tables[name]; } });
     await assert.rejects(invalid.ensureInitialized(), /阶段重复/);
-    tables.taskData[24].taskId = 10;
+    tables.taskData[6].taskId = 6;
     tables.taskActivityRewardData[1].rewardCounts.pop();
     /** 奖励数组长度不符的整理器 */
     const invalidReward = new TaskRuntimeData({ async ensureLoaded() {}, getTable(name) { return tables[name]; } });

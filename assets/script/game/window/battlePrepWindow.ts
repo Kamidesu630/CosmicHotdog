@@ -4,6 +4,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
 import { BattleMode } from '../../model/combatData';
+import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 
 const { ccclass } = _decorator;
 
@@ -304,6 +305,23 @@ export class BattlePrepWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('btnReady')) {
             return;
         }
+        if (app.userModel.equipment.getWeaponLoadout(app.userModel.useHeroId).entryId === 0) {
+            /** 未装备时先确认，取消不消耗体力、不清理存档 */
+            const confirmData: TipsPopUpWindowData = {
+                title: '提示',
+                content: '当前角色未装备武器，是否仍要进入游戏？',
+                confirmType: TipsPopUpConfirmType.NORMAL,
+                onConfirm: () => this.enterSelectedBattle(),
+                onCancel: () => {},
+            };
+            await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+            return;
+        }
+        this.enterSelectedBattle();
+    }
+
+    /** 确认装备状态后按当前关卡进入战斗，只在此处扣除体力 */
+    private enterSelectedBattle() {
         if (!app.combatData.isBattleFlowActive) {
             /** 本次进入关卡消耗的体力 */
             const physicalCost = this.getMapPhysicalCost(this._selectedMapId);

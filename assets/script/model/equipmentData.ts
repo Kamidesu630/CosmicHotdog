@@ -28,6 +28,22 @@ export interface EquipmentRow {
     effectValue: number[];
     /** 同品质套装关联键，独立武器为空字符串 */
     setKey: string;
+    /** 武器提供的初始词条编号，其他部位不填写 */
+    weaponOptionId?: number;
+    /** 关联武器的额外效果键，与参数按索引对应 */
+    weaponEffectKeys?: string[];
+    /** 额外效果参数，百分比使用百分点 */
+    weaponEffectValues?: number[];
+    /** 武器特性富文本说明数组，每项独立展示，词条名称在配置中标为橙色 */
+    weaponFeatureDesc?: string[];
+}
+
+/** 开局确定的武器词条与定向增伤，独立于局外后续换装 */
+export interface WeaponLoadout {
+    /** 初始基础武器词条编号，零表示未装备 */
+    entryId: number;
+    /** 对应武器及其进化技能的普通增伤百分点 */
+    skillDamageBonusPercent: number;
 }
 
 /** 套装展示与战斗效果共用配置 */
@@ -68,6 +84,8 @@ interface LegacyEquipmentSnapshot {
 
 /** 当前装备实例存档 */
 interface EquipmentInstanceSnapshot {
+    /** 已领取默认武器的角色，旧存档没有此字段 */
+    starterWeaponHeroIds?: number[];
     /** 实例存档版本 */
     version: 2;
     /** 下次分配的实例编号 */
@@ -158,6 +176,55 @@ export class EquipmentData {
     /** 兼容现有角色六槽编号快照 */
     public getSlots(heroId: number) {
         return this.getSlotInstances(heroId).map(item => item === null ? 0 : item.itemId);
+    }
+
+    /** 每名角色只赠送一次，已有武器时保留穿戴并将赠品放入仓库 */
+    public ensureStarterWeapon(heroId: number, itemId: number) {
+        /** 迁移并清理旧装备后的角色槽位 */
+        const slots = this.getSlotInstances(heroId);
+        /** 默认武器配置 */
+        const row = this.getRow(itemId);
+        if (row.itemType !== 'weapon' || row.grade !== 1) {
+            throw new Error(`[EquipmentData] 默认武器必须为灰色武器: heroId=${heroId}, itemId=${itemId}`);
+        }
+        // 仅在旧版存档没有领取记录时创建，卸装不会清除记录。
+        if (this._state.starterWeaponHeroIds === undefined) this._state.starterWeaponHeroIds = [];
+        if (this._state.starterWeaponHeroIds.includes(heroId)) return;
+        /** 本次赠送的独立实例 */
+        const item = this.createInstance(itemId);
+        if (slots[3] === null) {
+            slots[3] = item;
+            this._state.heroes[String(heroId)] = slots;
+        } else {
+            this._state.warehouse.push(item);
+        }
+        this._state.starterWeaponHeroIds.push(heroId);
+        this._onChanged();
+    }
+
+    /** 按当前实际穿戴武器生成开局数据，不从角色技能推导 */
+    public getWeaponLoadout(heroId: number): WeaponLoadout {
+        /** 固定武器槽的实际实例 */
+        const item = this.getSlotInstances(heroId)[3];
+        if (item === null) return { entryId: 0, skillDamageBonusPercent: 0 };
+        /** 新版武器专属配置 */
+        const row = this.getRow(item.itemId);
+        if (!Number.isSafeInteger(row.weaponOptionId) || row.weaponOptionId <= 0 ||
+            !Array.isArray(row.weaponEffectKeys) || !Array.isArray(row.weaponEffectValues) ||
+            row.weaponEffectKeys.length !== row.weaponEffectValues.length) {
+            throw new Error(`[EquipmentData] 武器词条或额外效果配置非法: itemId=${item.itemId}`);
+        }
+        /** 同一关联技能的普通增伤总值 */
+        let skillDamageBonusPercent = 0;
+        for (let index = 0; index < row.weaponEffectKeys.length; index++) {
+            /** 额外效果参数 */
+            const value = row.weaponEffectValues[index];
+            if (row.weaponEffectKeys[index] !== 'skillDamageBonusPct' || !Number.isFinite(value) || value < 0) {
+                throw new Error(`[EquipmentData] 未支持或非法的武器效果: itemId=${item.itemId}, index=${index}`);
+            }
+            skillDamageBonusPercent += value;
+        }
+        return { entryId: row.weaponOptionId, skillDamageBonusPercent };
     }
 
     /** 读取角色装备实例副本 */
@@ -504,6 +571,13 @@ export class EquipmentData {
         /** 当前实例存档或旧版编号存档 */
         const current = 'version' in snapshot ? snapshot as EquipmentInstanceSnapshot : null;
         if (current !== null && (current.version !== 2 || !Number.isSafeInteger(current.nextUid) || current.nextUid <= 0)) throw new Error('[EquipmentData] 装备存档版本或编号非法');
+        if (current !== null && current.starterWeaponHeroIds !== undefined) {
+            if (!Array.isArray(current.starterWeaponHeroIds) ||
+                current.starterWeaponHeroIds.some(id => !Number.isSafeInteger(id) || id <= 0) ||
+                new Set(current.starterWeaponHeroIds).size !== current.starterWeaponHeroIds.length) {
+                throw new Error('[EquipmentData] 默认武器领取记录非法');
+            }
+        }
         /** 已使用的实例编号 */
         const used = new Set<number>();
         /** 旧版零级装备需要整体清理，完整校验后再修改当前状态 */

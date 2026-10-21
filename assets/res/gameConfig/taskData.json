@@ -1,20 +1,4 @@
 {
-  "1": {
-    "taskId": 1,
-    "stageId": 1,
-    "title": "成长成就",
-    "desc": "一局内选到{value}个不同属性",
-    "icon": "icon_common_task_1",
-    "eventKey": "entryTypeCount",
-    "target": "all",
-    "value": 3,
-    "rewardKey": "addAttributeSlot",
-    "rewardValue": 1,
-    "taskType": "achievement",
-    "progressScope": "singleRun",
-    "sortOrder": 1,
-    "activityPoint": 0
-  },
   "2": {
     "taskId": 2,
     "stageId": 1,
@@ -29,22 +13,6 @@
     "taskType": "achievement",
     "progressScope": "singleRun",
     "sortOrder": 2,
-    "activityPoint": 0
-  },
-  "3": {
-    "taskId": 3,
-    "stageId": 1,
-    "title": "成长成就",
-    "desc": "存活{value}秒",
-    "icon": "icon_common_task_3",
-    "eventKey": "surviveTime",
-    "target": "all",
-    "value": 120,
-    "rewardKey": "unlockWeaponEntry",
-    "rewardValue": 1009,
-    "taskType": "achievement",
-    "progressScope": "singleRun",
-    "sortOrder": 3,
     "activityPoint": 0
   },
   "4": {
@@ -77,22 +45,6 @@
     "taskType": "achievement",
     "progressScope": "singleRun",
     "sortOrder": 5,
-    "activityPoint": 0
-  },
-  "7": {
-    "taskId": 7,
-    "stageId": 1,
-    "title": "成长成就",
-    "desc": "达到{value}级",
-    "icon": "icon_common_task_7",
-    "eventKey": "heroLevel",
-    "target": "hero_1",
-    "value": 20,
-    "rewardKey": "unlockWeaponEntry",
-    "rewardValue": 1002,
-    "taskType": "achievement",
-    "progressScope": "singleRun",
-    "sortOrder": 6,
     "activityPoint": 0
   },
   "8": {
@@ -303,38 +255,6 @@
     "sortOrder": 20,
     "activityPoint": 0
   },
-  "21": {
-    "taskId": 22,
-    "stageId": 1,
-    "title": "成长成就",
-    "desc": "通关难度3",
-    "icon": "icon_common_task_7",
-    "eventKey": "clearStage",
-    "target": "3",
-    "value": 1,
-    "rewardKey": "addAttributeSlot",
-    "rewardValue": 1,
-    "taskType": "achievement",
-    "progressScope": "singleRun",
-    "sortOrder": 21,
-    "activityPoint": 0
-  },
-  "22": {
-    "taskId": 23,
-    "stageId": 1,
-    "title": "成长成就",
-    "desc": "同时拥有{value}个属性",
-    "icon": "icon_common_task_1",
-    "eventKey": "entryTypeCount",
-    "target": "all",
-    "value": 4,
-    "rewardKey": "addAttributeSlot",
-    "rewardValue": 1,
-    "taskType": "achievement",
-    "progressScope": "singleRun",
-    "sortOrder": 22,
-    "activityPoint": 0
-  },
   "23": {
     "taskId": 24,
     "stageId": 1,
@@ -349,22 +269,6 @@
     "taskType": "achievement",
     "progressScope": "singleRun",
     "sortOrder": 23,
-    "activityPoint": 0
-  },
-  "24": {
-    "taskId": 10,
-    "stageId": 1,
-    "title": "成长成就",
-    "desc": "将姜世梅达到{value}级",
-    "icon": "icon_common_task_4",
-    "eventKey": "heroLevel",
-    "target": "hero_1",
-    "value": 20,
-    "rewardKey": "unlockWeaponEntry",
-    "rewardValue": 1003,
-    "taskType": "achievement",
-    "progressScope": "singleRun",
-    "sortOrder": 9,
     "activityPoint": 0
   },
   "101": {

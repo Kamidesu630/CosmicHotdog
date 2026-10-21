@@ -10,6 +10,8 @@ const path = require('node:path');
 const { createBattle, effect, close } = require('./phase1CharacterAttribute.test.cjs');
 /** 正式配置及项目根目录 */
 const { readConfig, root, load } = require('./phase0TestHelpers.cjs');
+/** 读取武器词条与武器持有的完整正式实现 */
+const { loadSource } = require('./combatPowerTestHelpers.cjs');
 
 /** 仅跳过表现服务，保留完整属性、技能命中与受击结算 */
 function damageBattle() {
@@ -44,6 +46,42 @@ function enemy(battle, armor = 100, type = 'enemy') {
 
 /** 不继承暴击的普通主动技能，避免随机样本干扰结算顺序 */
 const skill = { affectedAttrIdList: [], affectedAttrKeyList: [], affectedEntryIdList: [], rangeCoefficient: 1, castMode: 'manual' };
+
+test('绿色武器定向增伤进入真实施法与命中链路，同池加算且不影响其他技能', async context => {
+    /** 固定不触发随机暴击，专门核对技能增伤 */
+    context.mock.method(Math, 'random', () => 0.99);
+    /** 实际英雄、敌人及效果系统 */
+    const battle = damageBattle();
+    /** 正式词条整理器 */
+    const { WeaponEntryRuntimeData } = loadSource('assets/script/cfg/weaponEntryRuntimeData.ts');
+    const runtime = new WeaponEntryRuntimeData({ async ensureLoaded() {}, getTable: readConfig });
+    await runtime.ensureInitialized();
+    /** 从武器绑定生成真实的基础及进化技能索引 */
+    const { HeroWeapon } = loadSource('assets/script/game/entity/hero/heroWeapon.ts', { weaponEntryRuntimeData: runtime });
+    const weapon = new HeroWeapon({ entryId: 1006, skillDamageBonusPercent: 20 });
+    /** 通过正式初始化方法将武器及增伤接入实际英雄 */
+    battle.hero.getHeroWeapon = () => weapon;
+    battle.hero.constructor.prototype.initializeHeroWeapon.call(battle.hero);
+    /** 同一无护甲目标，避免目标状态影响前后比较 */
+    const target = enemy(battle, 0);
+    /** 未绑定技能与绑定基础技能的施法数据 */
+    const otherSkill = { ...skill, skillId: 1002 };
+    const boundSkill = { ...skill, skillId: 1006 };
+    const base = battle.hero.buildSkillDamageEffect(otherSkill, 100);
+    const boosted = battle.hero.buildSkillDamageEffect(boundSkill, 100);
+    assert.equal(boosted.skillDamageSnapshot.bonusPercent - base.skillDamageSnapshot.bonusPercent, 20);
+    /** 正式技能命中上下文 */
+    const contextData = { sourceType: 'skill', sourceId: 1006, casterNode: battle.hero.node };
+    const baseDamage = battle.system.battleEffect.applyDamage(base, target.node, contextData);
+    close(battle.system.battleEffect.applyDamage(boosted, target.node, contextData), baseDamage * 1.2);
+    battle.apply([effect('addSkillDamagePct', 30)], 'outGameUpgrade', 1);
+    const stacked = battle.hero.buildSkillDamageEffect(boundSkill, 100);
+    close(battle.system.battleEffect.applyDamage(stacked, target.node, contextData), baseDamage * 1.5);
+    assert.equal(battle.hero.buildSkillDamageEffect(otherSkill, 100).skillDamageSnapshot.bonusPercent, 30);
+    assert.equal(battle.hero.buildSkillDamageEffect({ ...boundSkill, skillId: 10006 }, 100).skillDamageSnapshot.bonusPercent, 50);
+    // 已发射的技能仍保持施法快照，不因后续属性变化被再次放大。
+    close(battle.system.battleEffect.applyDamage(boosted, target.node, contextData), baseDamage * 1.2);
+});
 
 test('护心镜六档为独立免伤，升级替换、降级、移除与重新入局不残留', async () => {
     /** 当前账号与实际词条配置 */

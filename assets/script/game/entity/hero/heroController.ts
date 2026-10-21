@@ -128,7 +128,12 @@ export class HeroController extends BaseWindow {
         // 初始化英雄状态控制
         this.heroStatsScript = this.node.addComponent(HeroStats);
         this.heroStatsScript.heroData = this.heroData;
-        const heroWeapon = new HeroWeapon(this.heroData);
+        /** 续局继承原绑定，新局读取实际穿戴装备 */
+        const weaponLoadout = app.battleSaveSystem.hasPendingResume
+            ? app.battleSaveSystem.pendingWeaponLoadout
+            : app.userModel.equipment.getWeaponLoadout(this.heroData.heroId);
+        /** 本局持有武器及定向增伤来源 */
+        const heroWeapon = new HeroWeapon(weaponLoadout);
         this._heroSkillController = new HeroSkillRuntimeController(this.node, this.heroData, heroWeapon);
         app.combatData.heroData.weapon = heroWeapon;
         app.combatData.heroData.skillController = this._heroSkillController;

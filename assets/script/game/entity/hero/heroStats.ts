@@ -17,6 +17,7 @@ import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../b
 import { HeroController } from './heroController';
 import { BattlePauseReason } from '../../battle/systems/battlePauseSystem';
 import { HeroWeapon } from './heroWeapon';
+import type { BattleSkillRuntimeConfig } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
 import { ColorAffixRuntime } from '../../../cfg/colorAffixRuntimeData';
 import { ColorAffixController } from './colorAffixController';
 import { EquipmentSetController } from './equipmentSetController';
@@ -147,6 +148,21 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 英雄数据 */
     heroData: HeroRuntime;
+
+    /** 开局装备确定的定向技能增伤索引，其他技能不受影响 */
+    private _weaponSkillDamageBonuses: ReadonlyMap<number, number> = new Map();
+
+    /** 在施法快照中合并装备增伤，命中时不重复计算 */
+    public buildSkillDamageEffect(skillRuntimeConfig: BattleSkillRuntimeConfig, damagePercent: number, specialDamage = 0) {
+        /** 原有攻击、暴击及普通增伤快照 */
+        const effect = super.buildSkillDamageEffect(skillRuntimeConfig, damagePercent, specialDamage);
+        /** 当前技能专属的装备增伤 */
+        const bonus = this._weaponSkillDamageBonuses.get(skillRuntimeConfig.skillId);
+        if (bonus === undefined || bonus === 0) return effect;
+        effect.skillDamageSnapshot = Object.freeze({ ...effect.skillDamageSnapshot,
+            bonusPercent: effect.skillDamageSnapshot.bonusPercent + bonus });
+        return effect;
+    }
 
     /** 英雄当前经验 */
     private experience: number = 0;
@@ -1296,6 +1312,7 @@ export class HeroStats extends BattleAttributeStats {
     /** 初始化英雄武器根源数据 */
     private initializeHeroWeapon() {
         this.getHeroWeapon().initializeOwnedWeaponList();
+        this._weaponSkillDamageBonuses = this.getHeroWeapon().skillDamageBonuses;
     }
 
     /** 获取英雄武器根源数据 */

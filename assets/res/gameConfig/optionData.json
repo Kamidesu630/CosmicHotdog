@@ -849,7 +849,7 @@
     "desc": "释放连锁闪电并在敌人间跳跃",
     "weight": 100,
     "skillId": 1002,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "85": {
     "optionId": 1002,
@@ -861,7 +861,7 @@
     "desc": "闪电跳跃伤害衰减降低",
     "weight": 100,
     "skillId": 1002,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "86": {
     "optionId": 1002,
@@ -873,7 +873,7 @@
     "desc": "闪电跳跃目标数量+20%",
     "weight": 100,
     "skillId": 1002,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "87": {
     "optionId": 1002,
@@ -885,7 +885,7 @@
     "desc": "闪电攻击间隔-20%",
     "weight": 100,
     "skillId": 1002,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "88": {
     "optionId": 1002,
@@ -897,7 +897,7 @@
     "desc": "闪电伤害+20%",
     "weight": 100,
     "skillId": 1002,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "89": {
     "optionId": 1003,
@@ -909,7 +909,7 @@
     "desc": "召唤红轿随机冲撞敌人",
     "weight": 100,
     "skillId": 1003,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "90": {
     "optionId": 1003,
@@ -921,7 +921,7 @@
     "desc": "红轿攻击间隔缩短",
     "weight": 100,
     "skillId": 1003,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "91": {
     "optionId": 1003,
@@ -933,7 +933,7 @@
     "desc": "红轿冲击距离增加",
     "weight": 100,
     "skillId": 1003,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "92": {
     "optionId": 1003,
@@ -945,7 +945,7 @@
     "desc": "红轿伤害提升",
     "weight": 100,
     "skillId": 1003,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "93": {
     "optionId": 1003,
@@ -957,7 +957,7 @@
     "desc": "红轿数量+1",
     "weight": 100,
     "skillId": 1003,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "99": {
     "optionId": 1005,
@@ -1029,7 +1029,7 @@
     "desc": "发射3枚符箓攻击敌人",
     "weight": 100,
     "skillId": 1006,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "105": {
     "optionId": 1006,
@@ -1041,7 +1041,7 @@
     "desc": "额外增加1枚符箓并缩短20%攻击间隔",
     "weight": 100,
     "skillId": 1006,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "106": {
     "optionId": 1006,
@@ -1053,7 +1053,7 @@
     "desc": "额外增加1枚符箓并提升20%伤害",
     "weight": 100,
     "skillId": 1006,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "107": {
     "optionId": 1006,
@@ -1065,7 +1065,7 @@
     "desc": "额外扩散2枚符箓",
     "weight": 100,
     "skillId": 1006,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "108": {
     "optionId": 1006,
@@ -1077,7 +1077,7 @@
     "desc": "符箓造成爆炸伤害",
     "weight": 100,
     "skillId": 1006,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "109": {
     "optionId": 1007,
@@ -1209,7 +1209,7 @@
     "desc": "发射1枚八卦飞镜，抵达最大飞行距离后折返并对沿途敌人造成伤害",
     "weight": 100,
     "skillId": 1009,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "120": {
     "optionId": 1009,
@@ -1221,7 +1221,7 @@
     "desc": "八卦飞镜数量 +1",
     "weight": 100,
     "skillId": 1009,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "121": {
     "optionId": 1009,
@@ -1233,7 +1233,7 @@
     "desc": "八卦飞镜体积 +30%",
     "weight": 100,
     "skillId": 1009,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "122": {
     "optionId": 1009,
@@ -1245,7 +1245,7 @@
     "desc": "八卦飞镜数量 +1",
     "weight": 100,
     "skillId": 1009,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "123": {
     "optionId": 1009,
@@ -1257,7 +1257,7 @@
     "desc": "八卦飞镜飞行速度提升",
     "weight": 100,
     "skillId": 1009,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "124": {
     "optionId": 1010,
@@ -1329,7 +1329,7 @@
     "desc": "发射1枚离火弹，穿透沿途所有敌人",
     "weight": 100,
     "skillId": 1011,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "130": {
     "optionId": 1011,
@@ -1341,7 +1341,7 @@
     "desc": "离火弹数量+1，攻击伤害提升",
     "weight": 100,
     "skillId": 1011,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "131": {
     "optionId": 1011,
@@ -1353,7 +1353,7 @@
     "desc": "离火弹体积增加",
     "weight": 100,
     "skillId": 1011,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "132": {
     "optionId": 1011,
@@ -1365,7 +1365,7 @@
     "desc": "离火弹数量+1，攻击间隔缩短",
     "weight": 100,
     "skillId": 1011,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "133": {
     "optionId": 1011,
@@ -1377,6 +1377,6 @@
     "desc": "离火弹命中敌人附加点燃效果，并提升伤害",
     "weight": 100,
     "skillId": 1011,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   }
 }
