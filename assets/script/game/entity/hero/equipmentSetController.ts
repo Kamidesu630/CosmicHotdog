@@ -132,10 +132,10 @@ export class EquipmentSetController {
             const damage = this._hero.attack * set.row.effectValue_1[1] / 100;
             this.strike(position, damage);
             /** 首次落雷后仍存活的额外目标，不重复原目标 */
-            const candidates = set.count >= 6 ? app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)
+            const candidates = set.count >= 5 ? app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)
                 .filter(unit => unit.unitId !== targetId && unit.campId === 2 && unit.stats.currentHp > 0) : [];
             /** 不足额外目标数量时，仅对现有目标各追加一次 */
-            const extraCount = set.count >= 6 ? Math.min(set.row.effectValue_3[0], candidates.length) : 0;
+            const extraCount = set.count >= 5 ? Math.min(set.row.effectValue_3[0], candidates.length) : 0;
             for (let index = 0; index < extraCount; index++) {
                 /** 随机候选下标 */
                 const randomIndex = Math.floor(Math.random() * candidates.length);
@@ -160,12 +160,12 @@ export class EquipmentSetController {
         if (directKill) {
             /** 山野行装配置 */
             const traveler = this._sets.get('travelerSet');
-            if (traveler !== undefined && traveler.count >= 6 && this.roll(traveler.row.effectValue_3[0])) {
+            if (traveler !== undefined && traveler.count >= 5 && this.roll(traveler.row.effectValue_3[0])) {
                 this._hero.heal(this._hero.maxHealth * traveler.row.effectValue_3[1] / 100);
             }
             /** 游方道装配置 */
             const taoist = this._sets.get('taoistSet');
-            if (taoist !== undefined && taoist.count >= 6 && this.roll(taoist.row.effectValue_3[0])) {
+            if (taoist !== undefined && taoist.count >= 5 && this.roll(taoist.row.effectValue_3[0])) {
                 if (this._critBonus === 0) {
                     this._critBonus = taoist.row.effectValue_3[1];
                     this._hero.addCritDamage(this._critBonus);
@@ -176,18 +176,18 @@ export class EquipmentSetController {
             const watchman = this._sets.get('watchmanSet');
             if (watchman !== undefined && watchman.count >= 4) {
                 this._hero.addEquipmentSetShield(this._hero.maxHealth * watchman.row.effectValue_2[0] / 100,
-                    this._hero.maxHealth * (watchman.count >= 6 ? watchman.row.effectValue_3[0] : this._baseShieldCap) / 100);
+                    this._hero.maxHealth * (watchman.count >= 5 ? watchman.row.effectValue_3[0] : this._baseShieldCap) / 100);
             }
             /** 走阴法衣配置 */
             const shaman = this._sets.get('shamanSet');
-            if (shaman !== undefined && shaman.count >= 6 && this.isLarge(target) && this.roll(shaman.row.effectValue_3[0])) {
+            if (shaman !== undefined && shaman.count >= 5 && this.isLarge(target) && this.roll(shaman.row.effectValue_3[0])) {
                 this.dropGold(target.node.worldPosition.clone(), shaman.row.effectValue_3[1]);
             }
             if (mark !== undefined && mark.expiresAt > this.now) {
                 /** 钟馗爆炸配置 */
                 const set = this._sets.get('zhongkuiSet');
-                /** 固定半径仅接受六件套修正 */
-                const radius = this._explosionRadius * (set.count >= 6 ? 1 + set.row.effectValue_3[0] / 100 : 1);
+                /** 固定半径仅接受五件套修正 */
+                const radius = this._explosionRadius * (set.count >= 5 ? 1 + set.row.effectValue_3[0] / 100 : 1);
                 this.showVisual('explosion', target.node.worldPosition, radius, 0.3);
                 this.damageArea(target.node.worldPosition, radius, this._hero.attack * set.row.effectValue_1[3] / 100);
             }
@@ -207,8 +207,8 @@ export class EquipmentSetController {
         const position = this._hero.node.worldPosition.clone();
         /** 指向攻击者的角度，重合时零角度即向右 */
         const angle = Math.atan2(source.node.worldPosition.y - position.y, source.node.worldPosition.x - position.x);
-        /** 六件套追加冲击波数量 */
-        const count = 1 + (set.count >= 6 ? set.row.effectValue_3[0] : 0);
+        /** 五件套追加冲击波数量 */
+        const count = 1 + (set.count >= 5 ? set.row.effectValue_3[0] : 0);
         for (let index = 0; index < count; index++) {
             /** 多道冲击波均匀向四周释放 */
             const directionAngle = angle + index * Math.PI * 2 / count;
@@ -309,7 +309,7 @@ export class EquipmentSetController {
         /** 骷髅兵配置 */
         const row = app.dataConfig.getTable<Record<string, UnitInitData>>('unitData')[String(set.row.effectValue_1[2])];
         /** 本次召唤数量 */
-        const count = set.row.effectValue_1[1] + (set.count >= 6 ? set.row.effectValue_3[0] : 0);
+        const count = set.row.effectValue_1[1] + (set.count >= 5 ? set.row.effectValue_3[0] : 0);
         for (let index = 0; index < count; index++) {
             /** 骷髅兵出生位置，分散在玩家左右 */
             const position = heroNode.worldPosition.clone();

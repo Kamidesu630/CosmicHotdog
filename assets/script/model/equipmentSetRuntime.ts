@@ -17,13 +17,17 @@ const PARAM_COUNTS: Record<string, number[]> = {
 
 /** 不同品质的 setKey 独立计数，不能只按效果键混穿激活 */
 export function resolveEquipmentSets(equipment: EquipmentData, heroId: number, table: Record<string, EquipmentSetRow>) {
-    /** 六个槽位的套装件数 */
+    /** 头、身体、鞋、项链、护符的套装件数，武器独立 */
     const counts = new Map<string, number>();
     for (const item of equipment.getSlotInstances(heroId)) {
         if (item !== null) {
-            /** 当前装备的同品质套装键 */
-            const key = equipment.getRow(item.itemId).setKey;
-            counts.set(key, (counts.has(key) ? counts.get(key) : 0) + 1);
+            /** 当前装备配置，武器不参与套装组合 */
+            const row = equipment.getRow(item.itemId);
+            if (row.itemType !== 'weapon') {
+                /** 当前装备的同品质套装键 */
+                const key = row.setKey;
+                counts.set(key, (counts.has(key) ? counts.get(key) : 0) + 1);
+            }
         }
     }
     /** 已激活套装列表 */

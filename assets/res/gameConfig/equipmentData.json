@@ -746,7 +746,7 @@
     "effectValue": [
       3
     ],
-    "setKey": "travelerWhite",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 1000
@@ -762,7 +762,7 @@
     "effectValue": [
       5
     ],
-    "setKey": "taoistWhite",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 2500
@@ -778,7 +778,7 @@
     "effectValue": [
       8
     ],
-    "setKey": "watchmanWhite",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 5000
@@ -794,7 +794,7 @@
     "effectValue": [
       12
     ],
-    "setKey": "shamanWhite",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 10000
@@ -810,7 +810,7 @@
     "effectValue": [
       16
     ],
-    "setKey": "travelerGreen",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 1000
@@ -826,7 +826,7 @@
     "effectValue": [
       3
     ],
-    "setKey": "taoistGreen",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 2500
@@ -842,7 +842,7 @@
     "effectValue": [
       5
     ],
-    "setKey": "watchmanGreen",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 5000
@@ -858,7 +858,7 @@
     "effectValue": [
       8
     ],
-    "setKey": "shamanGreen",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 10000
@@ -874,7 +874,7 @@
     "effectValue": [
       12
     ],
-    "setKey": "travelerBlue",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 1000
@@ -890,7 +890,7 @@
     "effectValue": [
       16
     ],
-    "setKey": "taoistBlue",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 2500
@@ -906,7 +906,7 @@
     "effectValue": [
       3
     ],
-    "setKey": "watchmanBlue",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 5000
@@ -922,7 +922,7 @@
     "effectValue": [
       5
     ],
-    "setKey": "shamanBlue",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 10000
@@ -938,7 +938,7 @@
     "effectValue": [
       8
     ],
-    "setKey": "tianshiSet",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 1000
@@ -954,7 +954,7 @@
     "effectValue": [
       12
     ],
-    "setKey": "underworldSet",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 2500
@@ -970,7 +970,7 @@
     "effectValue": [
       16
     ],
-    "setKey": "demonGuardSet",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 5000
@@ -986,7 +986,7 @@
     "effectValue": [
       3
     ],
-    "setKey": "zhongkuiSet",
+    "setKey": "",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 10000

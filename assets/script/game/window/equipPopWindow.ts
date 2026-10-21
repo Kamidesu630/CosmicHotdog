@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -115,30 +115,33 @@ export class EquipPopWindow extends CommonPopupWindow {
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
         this._setContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_2');
-        /** 当前装备对应的套装，按完整关联键区分品质 */
-        const setTable = app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData');
-        this._setRow = Object.values(setTable).find(set => set.setKey === row.setKey);
-        if (this._setRow === undefined) {
-            throw new Error(`[EquipPopWindow] 装备套装配置缺失: itemId=${item.itemId}, setKey=${row.setKey}`);
-        }
-        /** 固定套装效果行模板，克隆后保留原节点名称 */
-        const setTemplate = this._setContainer.getChildByName('stats_1');
-        setTemplate.active = false;
-        for (const description of this._setRow.effectDesc) {
-            /** 当前效果展示行 */
-            const effectNode = instantiate(setTemplate);
-            this._setContainer.addChild(effectNode);
-            effectNode.active = true;
-            /** 沿用预制体的自动换行配置，保留效果行原有留白 */
-            const label = effectNode.getChildByName('txt').getComponent(Label);
-            /** 设置描述前的单行文本高度 */
-            const textTransform = label.getComponent(UITransform);
-            /** 用于计算换行后新增的文本高度 */
-            const initialTextHeight = textTransform.height;
-            label.string = description;
-            label.updateRenderData(true);
-            effectNode.getComponent(UITransform).height += Math.max(0, textTransform.height - initialTextHeight);
-            this._setLabels.push(label);
+        this._setContainer.active = row.itemType !== 'weapon';
+        if (this._setContainer.active) {
+            /** 当前装备对应的套装，按完整关联键区分品质 */
+            const setTable = app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData');
+            this._setRow = Object.values(setTable).find(set => set.setKey === row.setKey);
+            if (this._setRow === undefined) {
+                throw new Error(`[EquipPopWindow] 装备套装配置缺失: itemId=${item.itemId}, setKey=${row.setKey}`);
+            }
+            /** 固定套装效果行模板，克隆后保留原节点名称 */
+            const setTemplate = this._setContainer.getChildByName('stats_1');
+            setTemplate.active = false;
+            for (const description of this._setRow.effectDesc) {
+                /** 当前效果展示行 */
+                const effectNode = instantiate(setTemplate);
+                this._setContainer.addChild(effectNode);
+                effectNode.active = true;
+                /** 沿用预制体的自动换行配置，保留效果行原有留白 */
+                const label = effectNode.getChildByName('txt').getComponent(Label);
+                /** 设置描述前的单行文本高度 */
+                const textTransform = label.getComponent(UITransform);
+                /** 用于计算换行后新增的文本高度 */
+                const initialTextHeight = textTransform.height;
+                label.string = description;
+                label.updateRenderData(true);
+                effectNode.getComponent(UITransform).height += Math.max(0, textTransform.height - initialTextHeight);
+                this._setLabels.push(label);
+            }
         }
         this.views['main_3'].active = 'uid' in data;
         this._consumeContainer = this.views['main_3'].getChildByName('layout');
@@ -245,7 +248,7 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         }
         this._attributeContainer.getComponent(Layout).updateLayout();
-        this.refreshSetEffects();
+        if (this._setContainer.active) this.refreshSetEffects();
         this.views['main_2'].getChildByName('layout').getComponent(Layout).updateLayout();
         if ('uid' in data) this.refreshEquipmentActions(data);
     }
@@ -259,13 +262,17 @@ export class EquipPopWindow extends CommonPopupWindow {
         /** 同套装实际穿戴数量，项链与护符分别计件 */
         let count = 0;
         for (const item of slots) {
-            if (item !== null && app.userModel.equipment.getRow(item.itemId).setKey === this._setRow.setKey) count++;
+            if (item !== null) {
+                /** 武器独立，仅统计五个套装部位 */
+                const row = app.userModel.equipment.getRow(item.itemId);
+                if (row.itemType !== 'weapon' && row.setKey === this._setRow.setKey) count++;
+            }
         }
         /** 套装名称及穿戴进度沿用青色，全部激活所需件数对应最后一档条件 */
-        this._setContainer.getChildByName('title').getChildByName('txt').getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>套装效果 · </color><color=#00E0FF>${this._setRow.setName}（${count}/${this._setLabels.length * 2}）</color></outline></b>`;
+        this._setContainer.getChildByName('title').getChildByName('txt').getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>套装效果 · </color><color=#00E0FF>${this._setRow.setName}（${count}/5）</color></outline></b>`;
         for (let i = 0; i < this._setLabels.length; i++) {
-            // 配置描述依次对应二、四、六件套条件。
-            this._setLabels[i].color = count >= (i + 1) * 2 ? SET_ACTIVE_COLOR : SET_INACTIVE_COLOR;
+            // 配置描述依次对应二、四、五件套条件。
+            this._setLabels[i].color = count >= (i === 2 ? 5 : (i + 1) * 2) ? SET_ACTIVE_COLOR : SET_INACTIVE_COLOR;
         }
         this._setContainer.getComponent(Layout).updateLayout();
     }

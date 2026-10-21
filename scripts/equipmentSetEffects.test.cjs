@@ -13,7 +13,7 @@ const { resolveEquipmentSets, getEquipmentSetAttributeEffects } = loadSource('as
 const table = readConfig('equipmentSetData');
 
 /** 仅替换引擎表现，所有套装规则执行正式源码 */
-function createBattle(setIds, count = 6) {
+function createBattle(setIds, count = 5) {
     /** 测试世界坐标 */
     class Vec3 {
         constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
@@ -128,21 +128,47 @@ function createBattle(setIds, count = 6) {
     return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3 };
 }
 
-test('同品质套装按2、4、6件累计，混品质不凑件，配置缺失直接报错', () => {
+test('同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错', () => {
     /** 测试装备服务，只替换存档读取 */
     const equipment = { getSlotInstances: () => Array.from({ length: 6 }, (_, itemId) => ({ itemId })),
-        getRow: id => ({ setKey: id < 3 ? 'travelerWhite' : 'travelerGreen' }) };
+        getRow: id => ({ itemType: id === 3 ? 'weapon' : 'head', setKey: id < 3 ? 'travelerWhite' : 'travelerGreen' }) };
     /** 混品质得到两个独立二件套 */
     const sets = resolveEquipmentSets(equipment, 1, table);
-    assert.deepEqual(sets.map(set => set.count), [3, 3]);
+    assert.deepEqual(sets.map(set => set.count), [3, 2]);
     assert.deepEqual(getEquipmentSetAttributeEffects(sets).map(effect => effect.key), ['addArmorPct', 'addArmorPct']);
-    for (let count = 1; count <= 6; count++) {
+    for (let count = 1; count <= 5; count++) {
         equipment.getSlotInstances = () => Array.from({ length: count }, (_, itemId) => ({ itemId }));
-        equipment.getRow = () => ({ setKey: 'travelerWhite' });
+        equipment.getRow = () => ({ itemType: 'head', setKey: 'travelerWhite' });
         assert.equal(getEquipmentSetAttributeEffects(resolveEquipmentSets(equipment, 1, table)).length, count < 2 ? 0 : count < 4 ? 1 : 2);
     }
     assert.throws(() => resolveEquipmentSets(equipment, 1, {}), /缺失或重复/);
     assert.throws(() => resolveEquipmentSets(equipment, 1, { 1: { ...table[1], effectValue_3: [] } }), /参数非法/);
+});
+
+test('武器不计入二、四、五件套，五个套装部位无需武器即可满套', () => {
+    /** 六个穿戴槽位，保留旧武器套装键以验证旧配置也不会凑件 */
+    const types = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'];
+    /** 当前角色的穿戴快照 */
+    let slots = [];
+    /** 直接执行正式套装统计 */
+    const equipment = { getSlotInstances: () => slots,
+        getRow: id => ({ itemType: types[id], setKey: 'travelerWhite' }) };
+    for (const ids of [[0, 3], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 4, 5], [0, 1, 2, 3, 4, 5]]) {
+        slots = ids.map(itemId => ({ itemId }));
+        /** 仅五个非武器部位参与组合 */
+        const count = ids.filter(id => id !== 3).length;
+        assert.deepEqual(resolveEquipmentSets(equipment, 1, table).map(set => set.count), count < 2 ? [] : [count]);
+    }
+});
+
+test('四件尚未激活原六件的回血和暴伤效果，五件即可激活', () => {
+    for (const count of [4, 5]) {
+        /** 两种最高档击杀效果 */
+        const state = createBattle([1, 2], count);
+        state.controller.onEnemyDeath(state.addTarget().stats, true);
+        assert.equal(state.hero.healed, count === 5 ? 30 : 0);
+        assert.equal(state.hero.critBonus, count === 5 ? 40 : 0);
+    }
 });
 
 test('山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加', () => {
@@ -162,8 +188,8 @@ test('山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷�
     assert.equal(state.hero.critBonus, 0);
 });
 
-test('巡夜四件护盾上限20%，六件提升至35%，不受召唤物击杀触发', () => {
-    for (const count of [4, 6]) {
+test('巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发', () => {
+    for (const count of [4, 5]) {
         /** 当前档位战斗状态 */
         const state = createBattle([3], count);
         const target = state.addTarget();
@@ -173,7 +199,7 @@ test('巡夜四件护盾上限20%，六件提升至35%，不受召唤物击杀�
 });
 
 test('大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条', async () => {
-    /** 六件走阴法衣 */
+    /** 五件走阴法衣 */
     const state = createBattle([4]);
     for (const type of ['enemy', 'elites', 'boss']) {
         /** 当前类型的敌人 */
@@ -191,7 +217,7 @@ test('大型怪物只包括精英和首领，套装与召唤物伤害不接受�
 });
 
 test('天师概率覆盖、共享冷却、额外落雷且不会递归触发套装', () => {
-    /** 六件天师套装，两个分离目标 */
+    /** 五件天师套装，两个分离目标 */
     const state = createBattle([13]);
     const target = state.addTarget('enemy', 2, 0);
     state.addTarget('enemy', 2, 300);
@@ -213,8 +239,8 @@ test('天师概率覆盖、共享冷却、额外落雷且不会递归触发套�
     }
 });
 
-test('阴司按配置间隔召唤901友军，六件追加数量，20秒自动死亡', async () => {
-    for (const count of [2, 4, 6]) {
+test('阴司按配置间隔召唤901友军，五件追加数量，20秒自动死亡', async () => {
+    for (const count of [2, 4, 5]) {
         /** 当前档位的召唤环境 */
         const state = createBattle([14], count);
         state.advance(count >= 4 ? 19 : 29);
@@ -222,7 +248,7 @@ test('阴司按配置间隔召唤901友军，六件追加数量，20秒自动死
         state.advance(1);
         await Promise.resolve();
         await Promise.resolve();
-        assert.equal(state.spawns.length, count === 6 ? 2 : 1);
+        assert.equal(state.spawns.length, count === 5 ? 2 : 1);
         assert.ok(state.spawns.every(spawn => spawn.key === 'enemy_melee_901' && spawn.data.runtimeCampId === 1
             && spawn.data.useHeroFallback === false && spawn.data.dropPoolId === 0));
         /** 首次召唤物 */
@@ -234,8 +260,8 @@ test('阴司按配置间隔召唤901友军，六件追加数量，20秒自动死
     }
 });
 
-test('玄甲冲击波沿途只命中一次，六件共三道且套装伤害不递归', () => {
-    /** 六件玄甲与触发攻击者 */
+test('玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归', () => {
+    /** 五件玄甲与触发攻击者 */
     const state = createBattle([15]);
     const attacker = state.addTarget();
     state.controller.onAttacked(attacker.node);
@@ -248,17 +274,17 @@ test('玄甲冲击波沿途只命中一次，六件共三道且套装伤害不�
     assert.equal(state.controller._waves.length, 0);
 });
 
-test('伏魔印记致死命中立即爆炸，4件仅概率变化，6件扩大范围；套装击杀不连锁', () => {
-    for (const count of [2, 4, 6]) {
+test('伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁', () => {
+    for (const count of [2, 4, 5]) {
         /** 各档位伏魔印记 */
         const state = createBattle([16], count);
         const target = state.addTarget();
         const nearby = state.addTarget('enemy', 2, 120);
         target.stats.currentHp = 10;
         target.stats.takeDamage(10, state.hero.node);
-        assert.equal(state.ranges[0].radius, count === 6 ? 130 : 100);
-        assert.equal(state.hits.filter(hit => hit.target === nearby.node).length, count === 6 ? 1 : 0);
-        if (count === 6) assert.equal(state.hits.at(-1).damage, 200);
+        assert.equal(state.ranges[0].radius, count === 5 ? 130 : 100);
+        assert.equal(state.hits.filter(hit => hit.target === nearby.node).length, count === 5 ? 1 : 0);
+        if (count === 5) assert.equal(state.hits.at(-1).damage, 200);
         assert.equal(state.controller._marks.size, 0);
     }
     /** 套装伤害击杀已被标记的目标不产生额外爆炸 */

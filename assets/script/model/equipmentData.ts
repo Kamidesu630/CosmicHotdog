@@ -26,7 +26,7 @@ export interface EquipmentRow {
     effectKey: string | string[];
     /** 对应基础属性值 */
     effectValue: number[];
-    /** 同品质套装关联键 */
+    /** 同品质套装关联键，独立武器为空字符串 */
     setKey: string;
 }
 
@@ -42,9 +42,9 @@ export interface EquipmentSetRow {
     effectValue_1: number[];
     /** 四件套效果参数 */
     effectValue_2: number[];
-    /** 六件套效果参数 */
+    /** 五件套效果参数 */
     effectValue_3: number[];
-    /** 按二、四、六件顺序排列的效果描述 */
+    /** 按二、四、五件顺序排列的效果描述 */
     effectDesc: string[];
 }
 

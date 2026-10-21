@@ -380,15 +380,33 @@ test('局外背包显示装备表和消耗品表的实际库存，包含普通�
 
 
 /** 检查套装配置关联、穿戴计件和详情行复用，避免把持有数量当成穿戴数量。 */
-test('套装按同品质实际穿戴数量激活二四六件，项链护符分别计件且刷新复用效果行', async () => {
+test('独立武器详情隐藏套装区，仍可展示基础属性和穿戴操作', async () => {
+    /** 正式详情窗口与装备服务 */
+    const { app, window, equipment } = createDetailContext();
+    /** 当前配置中的独立武器 */
+    const table = app.dataConfig.getTable('equipmentData');
+    /** 武器配置编号 */
+    const itemId = Number(Object.keys(table).find(id => table[id].itemType === 'weapon'));
+    assert.equal(table[itemId].setKey, '');
+    /** 入库后的武器实例 */
+    const item = equipment.addItem(itemId)[0];
+    await window.addListener({ heroId: 1, uid: item.uid });
+    assert.equal(window._setContainer.active, false);
+    assert.equal(window._setLabels.length, 0);
+    assert.ok(window._attributeRows.length > 0);
+    assert.equal(window.views.equip.active, true);
+    window.refresh();
+});
+
+test('套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行', async () => {
     /** 正式装备服务和详情窗口。 */
     const { app, window, equipment } = createDetailContext();
-    /** 白色山野套装六个部位，项链护符占用两个独立槽位。 */
+    /** 白色山野套装五个部位，项链护符占用两个独立槽位。 */
     const table = app.dataConfig.getTable('equipmentData');
     /** 按部位寻找同套装装备，避免依赖配置编号顺序。 */
-    const itemIds = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'].map(type =>
+    const itemIds = ['head', 'clothing', 'legs', 'necklace', 'amulet'].map(type =>
         Number(Object.keys(table).find(id => table[id].itemType === type && table[id].setKey === 'travelerWhite')));
-    /** 实际入库但尚未穿戴的六件装备。 */
+    /** 实际入库但尚未穿戴的五件装备。 */
     const items = itemIds.map(id => equipment.addItem(id)[0]);
     await window.addListener({ heroId: 1, uid: items[0].uid });
     /** 正式配置的三段套装描述。 */
@@ -402,19 +420,20 @@ test('套装按同品质实际穿戴数量激活二四六件，项链护符分�
     for (let i = 0; i < items.length; i++) {
         equipment.equip(1, items[i].uid);
         window.refresh();
-        assert.deepEqual(active(), [i + 1 >= 2, i + 1 >= 4, i + 1 >= 6]);
+        assert.deepEqual(active(), [i + 1 >= 2, i + 1 >= 4, i + 1 >= 5]);
+        assert.ok(window._setContainer.getChildByName('title').getChildByName('txt').getComponent().string.includes(`（${i + 1}/5）`));
     }
     assert.deepEqual(window._setLabels, labels);
-    equipment.unequip(1, items[5].uid);
+    equipment.unequip(1, items[4].uid);
     window.refresh();
     assert.deepEqual(active(), [true, true, false]);
-    /** 同系列不同品质不能凑成本品质六件套。 */
+    /** 同系列不同品质不能凑成本品质五件套。 */
     const greenId = Number(Object.keys(table).find(id => table[id].itemType === 'amulet' && table[id].setKey === 'travelerGreen'));
     equipment.equip(1, equipment.addItem(greenId)[0].uid);
     window.refresh();
     assert.deepEqual(active(), [true, true, false]);
     /** 其他角色穿戴不应计入当前浏览角色。 */
-    equipment.equip(2, items[5].uid);
+    equipment.equip(2, items[4].uid);
     window.refresh();
     assert.deepEqual(active(), [true, true, false]);
 });
