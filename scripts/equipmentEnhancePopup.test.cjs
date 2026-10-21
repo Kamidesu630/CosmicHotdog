@@ -20,6 +20,8 @@ const prefab = JSON.parse(fs.readFileSync('assets/res/lobby/ui/equipWindow/prefa
 const goldLight = JSON.parse(fs.readFileSync('assets/res/lobby/ui/commonWindow/prefab/particle/goldLight.prefab', 'utf8'));
 /** 金光预制体资源标识 */
 const goldLightMeta = JSON.parse(fs.readFileSync('assets/res/lobby/ui/commonWindow/prefab/particle/goldLight.prefab.meta', 'utf8'));
+/** 标准物品预制体资源标识，节点序号随编辑器保存变化 */
+const itemIconMeta = JSON.parse(fs.readFileSync('assets/res/common/prefab/itemIcon.prefab.meta', 'utf8'));
 
 /** 根据真实序列化节点构建最小界面环境，缺失组件直接报错 */
 function createPopup() {
@@ -65,24 +67,34 @@ function createPopup() {
         const node = new Node();
         node.name = data._name;
         node.active = data._active;
-        if (index === 29) {
-            node.name = prefab[32].value;
+        /** 当前节点的预制体关联，按资源标识区分内嵌节点 */
+        const info = prefab[data._prefab.__id__];
+        if (info.asset.__uuid__ !== undefined) {
+            /** 内嵌预制体的节点名覆盖 */
+            const instance = prefab[info.instance.__id__];
+            node.name = instance.propertyOverrides.map(ref => prefab[ref.__id__]).find(override => override.propertyPath[0] === '_name').value;
+        }
+        if (info.asset.__uuid__ === itemIconMeta.uuid) {
             node.components.set(ItemIcon, { initUI(data) { this.data = data; } });
             /** 标准物品图标内部也有等级节点，防止误绑定外部强化等级栏 */
             const itemLevel = new Node();
             itemLevel.name = 'level';
             node.addChild(itemLevel);
-        } else if (prefab[data._prefab.__id__].asset.__uuid__ === goldLightMeta.uuid) {
-            /** 使用弹窗内嵌金光的实际名称覆盖 */
-            const instance = prefab[prefab[data._prefab.__id__].instance.__id__];
-            node.name = instance.propertyOverrides.map(ref => prefab[ref.__id__]).find(override => override.propertyPath[0] === '_name').value;
+        } else if (info.asset.__uuid__ === goldLightMeta.uuid) {
             assert.ok(goldLight[goldLight[1]._components.find(ref => goldLight[ref.__id__].__type__ === 'cc.Animation').__id__]._defaultClip);
             node.components.set('cc.Animation', { play() { effects.animations++; } });
-        } else {
+        } else if (info.asset.__uuid__ === undefined) {
             for (const ref of data._components) {
                 /** 当前序列化组件 */
                 const component = prefab[ref.__id__];
-                node.components.set(component.__type__, { string: component._string, updateLayout() {} });
+                if (component.__type__ === 'cc.Animation') {
+                    assert.ok(component._defaultClip, `${node.name} 缺少默认动画`);
+                    node.components.set(component.__type__, { plays: 0, play() { this.plays++; } });
+                } else if (component.__type__ === 'cc.UITransform') {
+                    node.components.set(component.__type__, { height: component._contentSize.height });
+                } else {
+                    node.components.set(component.__type__, { string: component._string, updateLayout() {} });
+                }
             }
             for (const child of data._children) node.addChild(build(child.__id__));
         }
@@ -118,7 +130,7 @@ function createPopup() {
     /** 已声明的引擎与应用依赖 */
     const dependencies = {
         cc: { _decorator: { ccclass: () => Type => Type }, instantiate: clone, isValid: node => node.isValid,
-            Animation: 'cc.Animation', Label: 'cc.Label', Layout: 'cc.Layout', Sprite: 'cc.Sprite', SpriteFrame: 'cc.SpriteFrame' },
+            Animation: 'cc.Animation', Label: 'cc.Label', Layout: 'cc.Layout', Sprite: 'cc.Sprite', SpriteFrame: 'cc.SpriteFrame', UITransform: 'cc.UITransform' },
         '../../app': { default: app }, '../../framework/base/baseWindow': { BaseWindow },
         '../common/itemIcon': { ItemIcon }, './commonPopupWindow': { CommonPopupWindow },
     };
@@ -150,6 +162,8 @@ test('真实预制体展示多属性、百分比、单件战力及品质，确�
             assert.deepEqual(popup.background, { title: null, path: 'prefab/windowEquipBg' });
             assert.equal(popup.node.getChildByName('level').getChildByName('txt_1').getComponent('cc.Label').string, '+1');
             assert.equal(popup.node.getChildByName('level').getChildByName('txt_2').getComponent('cc.Label').string, '+2');
+            assert.equal(popup.node.getChildByName('level').getComponent('cc.Animation').plays, 1);
+            assert.equal(popup.views.combat.getComponent('cc.Animation').plays, 1);
             assert.equal(popup.views.name.getChildByName('txt').getComponent('cc.Label').string, row.name);
             assert.equal(popup.views.name.getChildByName('txt').getChildByName('grade').getComponent('cc.Sprite').spriteFrame, `icon/img_item_grade_mini_${grade}/spriteFrame`);
             assert.deepEqual(popup.views.item.getChildByName('item').getComponent(ItemIcon).data, { itemId, enhanceLevel: 2 });
@@ -170,14 +184,16 @@ test('真实预制体展示多属性、百分比、单件战力及品质，确�
                 assert.ok(Number.isInteger(after[index].value));
                 assert.ok(Number.isInteger(after[index].value - before[index].value));
                 /** 当前行内的指定文本 */
-                const label = name => visible[index].children.find(node => node.name === name).getComponent('cc.Label').string;
+                const label = name => visible[index].getChildByName('mask').getChildByName(name).getComponent('cc.Label').string;
                 assert.equal(label('num_1'), format(before[index].value));
                 assert.equal(label('num_2'), `${format(after[index].value)}（+${format(after[index].value - before[index].value)}）`);
+                assert.equal(visible[index].getComponent('cc.Animation').plays, 1);
             }
             /** 正式评分计算结果 */
             const oldPower = equipment.getItemPower({ itemId, enhanceLevel: 1 }).totalPower;
             /** 强化后正式评分 */
             const newPower = equipment.getItemPower({ itemId, enhanceLevel: 2 }).totalPower;
+            assert.equal(popup.views.combat.getChildByName('icon').getChildByName('title').getChildByName('num_1').getComponent('cc.Label').string, `${oldPower}`);
             assert.equal(popup.views.combat.getChildByName('num_2').getComponent('cc.Label').string, `${newPower}（+${newPower - oldPower}）`);
             assert.equal(resources.length, after.length + 1);
             assert.deepEqual(effects, { animations: 1, audio: 1 });

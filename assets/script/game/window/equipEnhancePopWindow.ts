@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, isValid, Label, Layout, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, instantiate, isValid, Label, Layout, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { ItemIcon } from '../common/itemIcon';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -74,6 +74,7 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
         const level = this.views['main_1'].parent.getChildByName('level');
         level.getChildByName('txt_1').getComponent(Label).string = `+${data.beforeLevel}`;
         level.getChildByName('txt_2').getComponent(Label).string = `+${data.afterLevel}`;
+        level.getComponent(Animation).play();
         /** 强化前后独立等级数据，避免后续操作改变本次对比 */
         const before = { itemId: data.itemId, enhanceLevel: data.beforeLevel };
         /** 强化后的等级数据 */
@@ -100,20 +101,26 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
             const display = ATTRIBUTE_VIEWS[attribute.key];
             /** 强化前属性值 */
             const beforeValue = beforeAttributes[index].value;
-            attributeRow.getChildByName('txt').getComponent(Label).string = display.name;
-            attributeRow.getChildByName('num_1').getComponent(Label).string = formatValue(beforeValue, display.percent);
-            attributeRow.getChildByName('num_2').getComponent(Label).string = `${formatValue(attribute.value, display.percent)}（+${formatValue(attribute.value - beforeValue, display.percent)}）`;
-            this.loadSprite(attributeRow.getChildByName('icon').getComponent(Sprite), `icon/icon_attr_${display.icon}/spriteFrame`)
+            /** 属性内容位于动画控制的遮罩节点内 */
+            const mask = attributeRow.getChildByName('mask');
+            mask.getChildByName('txt').getComponent(Label).string = display.name;
+            mask.getChildByName('num_1').getComponent(Label).string = formatValue(beforeValue, display.percent);
+            mask.getChildByName('num_2').getComponent(Label).string = `${formatValue(attribute.value, display.percent)}（+${formatValue(attribute.value - beforeValue, display.percent)}）`;
+            this.loadSprite(mask.getChildByName('icon').getComponent(Sprite), `icon/icon_attr_${display.icon}/spriteFrame`)
                 .catch(error => console.error('[EquipEnhancePopWindow] 属性图标加载失败', error));
+            attributeRow.getComponent(Animation).play();
         }
         attributes.getComponent(Layout).updateLayout();
         layout.getComponent(Layout).updateLayout();
+        // 属性布局完成后同步背景高度，并额外延长20。
+        this.views['main_1'].getChildByName('bg').getComponent(UITransform).height = layout.getComponent(UITransform).height + 20;
         /** 单件装备强化前战力 */
         const beforePower = app.userModel.equipment.getItemPower(before).totalPower;
         /** 单件装备强化后战力 */
         const afterPower = app.userModel.equipment.getItemPower(after).totalPower;
-        this.views['combat'].getChildByName('num_1').getComponent(Label).string = `${beforePower}`;
+        this.views['combat'].getChildByName('icon').getChildByName('title').getChildByName('num_1').getComponent(Label).string = `${beforePower}`;
         this.views['combat'].getChildByName('num_2').getComponent(Label).string = `${afterPower}（+${afterPower - beforePower}）`;
+        this.views['combat'].getComponent(Animation).play();
     }
 
     /** 加载通用分包图片，异步加载期间关闭弹窗后不再访问销毁节点 */
