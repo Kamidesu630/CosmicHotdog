@@ -13,3 +13,7 @@ type_1/img_dis为常态，选中某个类别后，对应按钮的img_nor显示�
 list列表展开是arrow x轴缩放为-1，收起为1
 
 节点获取方式采用this.views['left'].getChildByName('equip_1')；类似这样的形式，不改节点名称
+
+
+补充内容2：
+sceleHeroRoot追加两个节点right/btn  left/btn，除了点击头像直接切换人物外，点击这两个按钮也可以切换人物

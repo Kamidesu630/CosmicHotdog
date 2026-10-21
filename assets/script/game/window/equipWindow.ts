@@ -41,6 +41,8 @@ export class EquipWindow extends BaseWindow {
     private _content: Node = null;
     /** 英雄头像节点索引 */
     private _heads: Map<number, Node> = new Map();
+    /** 按头像排列顺序缓存的角色编号，用于左右循环切换 */
+    private _heroIds: number[] = [];
     /** 避免快速点击重复打开详情弹窗 */
     private _openingDetails = false;
     /** 角色名称文本 */
@@ -73,6 +75,7 @@ export class EquipWindow extends BaseWindow {
         this.views['right'] = null;
         this.views['heroSpine'] = null;
         this.views['heroHead'] = null;
+        this.views['sceleHeroRoot'] = null;
         this.views['equipAll'] = null;
         this.views['unequipAllButton'] = null;
         this.views['combat'] = null;
@@ -122,6 +125,8 @@ export class EquipWindow extends BaseWindow {
         if (!isValid(this.node, true)) {
             return;
         }
+        this.bindClickEvent(this.views['sceleHeroRoot'].getChildByName('left').getChildByName('btn'), () => this.cycleHero(-1));
+        this.bindClickEvent(this.views['sceleHeroRoot'].getChildByName('right').getChildByName('btn'), () => this.cycleHero(1));
         this.bindClickEvent(this.views['equipAll'].getChildByName('normal'), () => {
             this.selectView(null);
             app.userModel.equipment.equipAll(this._heroId);
@@ -245,6 +250,7 @@ export class EquipWindow extends BaseWindow {
         this.views['heroHead'].destroyAllChildren();
         /** 按编号排序的角色列表 */
         const heroes = Array.from(app.heroRuntimeData.heroRuntimeMap.values()).sort((left, right) => left.heroId - right.heroId);
+        this._heroIds = heroes.map(hero => hero.heroId);
         await Promise.all(heroes.map(async (hero) => {
             /** 当前头像项 */
             const head = instantiate(prefab);
@@ -259,6 +265,15 @@ export class EquipWindow extends BaseWindow {
                 head.getChildByName('head').getComponent(Sprite).spriteFrame = frame;
             }
         }));
+    }
+
+    /** 按头像顺序切换相邻角色，首尾循环并沿用角色展示刷新 */
+    private cycleHero(direction: number) {
+        /** 当前角色在头像列表中的位置 */
+        const index = this._heroIds.indexOf(this._heroId);
+        /** 首尾循环后的目标角色位置 */
+        const nextIndex = (index + direction + this._heroIds.length) % this._heroIds.length;
+        this.selectHero(this._heroIds[nextIndex]).catch((error) => console.error('[EquipWindow] 角色预览加载失败', error));
     }
 
     /** 切换浏览角色并刷新独立装备 */
