@@ -5,7 +5,7 @@ import { EliteBrain } from './eliteBrain';
 
 const { ccclass } = _decorator;
 
-/** Boss 复用精英怪的技能冷却、索敌与轮询施法逻辑。 */
+/** Boss 复用精英怪的技能冷却、索敌、随机选技与施法间隔逻辑。 */
 @ccclass('BossBrain')
 export class BossBrain extends EliteBrain {
     /** 是否已激活仇恨，激活后持续执行 Boss 决策 */

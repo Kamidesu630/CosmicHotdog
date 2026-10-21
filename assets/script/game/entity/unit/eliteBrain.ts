@@ -25,7 +25,8 @@ interface EliteSkillRuntime {
  *
  * 用途：
  * - 负责精英单位的索敌、追击、普攻与技能释放；
- * - 技能按自身冷却驱动，到时后朝当前目标释放一次；
+ * - 从冷却就绪且目标在范围内的技能中等概率随机选取一个；
+ * - 技能流程结束后额外等待 3～6 秒，再允许下一次施法；
  * - 技能释放完成后，再继续回到常规追击与普攻流程。
  */
 @ccclass('EliteBrain')
@@ -36,8 +37,17 @@ export class EliteBrain extends EnemySkillBrainBase {
     /** 精英技能运行时列表 */
     private _eliteSkillRuntimeList: EliteSkillRuntime[] = [];
 
-    /** 当前技能轮询下标 */
-    private _nextSkillIndex: number = 0;
+    /** 两次技能流程之间的最短间隔秒数 */
+    private readonly _minSkillCastInterval: number = 3;
+
+    /** 两次技能流程之间的最长间隔秒数 */
+    private readonly _maxSkillCastInterval: number = 6;
+
+    /** 距离允许下次施法的剩余秒数 */
+    private _skillCastIntervalRemaining: number = 0;
+
+    /** 是否正在等待上一次技能流程结束 */
+    private _isSkillCastPending: boolean = false;
 
     /** 是否已完成技能初始化 */
     private _isEliteSkillReady: boolean = false;
@@ -58,7 +68,8 @@ export class EliteBrain extends EnemySkillBrainBase {
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
-        this._nextSkillIndex = 0;
+        this._skillCastIntervalRemaining = 0;
+        this._isSkillCastPending = false;
         this._isEliteSkillReady = false;
         this._runtimeVersion += 1;
         this.cancelExistingEnemySkillComponents();
@@ -95,6 +106,7 @@ export class EliteBrain extends EnemySkillBrainBase {
         }
 
         this._attackTimer += deltaTime;
+        this._skillCastIntervalRemaining = Math.max(0, this._skillCastIntervalRemaining - deltaTime);
         /** 硬控仅中断普通行为，技能冷却与释放流程保持运行 */
         const isHardControlled = app.combatData.battleEffectSystem.isUnitHardControlled(this.node);
         if (isHardControlled) {
@@ -180,51 +192,57 @@ export class EliteBrain extends EnemySkillBrainBase {
             return;
         }
         this._eliteSkillRuntimeList = eliteSkillRuntimeList;
-        this._nextSkillIndex = 0;
         this._isEliteSkillReady = true;
     }
 
-    /** 尝试启动一个已就绪的精英技能 */
+    /** 从满足冷却和范围条件的技能中等概率随机施法，不创建临时数组 */
     private tryCastReadyEliteSkill() {
-        if (this._eliteSkillRuntimeList.length <= 0) {
+        if (this._eliteSkillRuntimeList.length === 0 || this._isSkillCastPending || this._skillCastIntervalRemaining > 0) {
             return false;
         }
-
+        /** 本次施法目标 */
+        const castTarget = this.resolveEnemySkillTarget();
+        /** 当前随机选中的技能下标，负数表示没有可用技能 */
+        let selectedSkillIndex = -1;
+        /** 满足冷却和范围条件的技能数量 */
+        let readySkillCount = 0;
+        /** 本单位的技能总数 */
         const skillCount = this._eliteSkillRuntimeList.length;
         for (let i = 0; i < skillCount; i++) {
-            const skillIndex = (this._nextSkillIndex + i) % skillCount;
-            const skillRuntime = this._eliteSkillRuntimeList[skillIndex];
+            /** 当前候选技能运行时 */
+            const skillRuntime = this._eliteSkillRuntimeList[i];
             if (skillRuntime.component.isCasting) {
                 continue;
             }
             if (!skillRuntime.component.isSkillReady()) {
                 continue;
             }
-            const castTarget = this.resolveEnemySkillTarget();
-            if (castTarget === null) {
-                return false;
-            }
             if (!this.isTargetInEliteSkillSearchRange(skillRuntime.component, castTarget)) {
                 continue;
             }
-            this.unitController.unitMove.faceTarget(this.getAttackTargetWorldPosition());
-            /** 本次施法所属的技能运行时版本 */
-            const runtimeVersion = this._runtimeVersion;
-            skillRuntime.component.triggerByTargetNode(
-                castTarget,
-                skillRuntime.reaction,
-                false,
-            ).then((hasCastCompleted) => {
-                if (runtimeVersion !== this._runtimeVersion) {
-                    return;
-                }
-                if (hasCastCompleted) {
-                    this._nextSkillIndex = (skillIndex + 1) % skillCount;
-                }
-            });
-            return true;
+            readySkillCount += 1;
+            if (Math.random() < 1 / readySkillCount) {
+                selectedSkillIndex = i;
+            }
         }
-        return false;
+        if (selectedSkillIndex < 0) {
+            return false;
+        }
+        /** 随机选中的可用技能 */
+        const skillRuntime = this._eliteSkillRuntimeList[selectedSkillIndex];
+        this.unitController.unitMove.faceTarget(this.getAttackTargetWorldPosition());
+        /** 本次施法所属的技能运行时版本 */
+        const runtimeVersion = this._runtimeVersion;
+        this._isSkillCastPending = true;
+        skillRuntime.component.triggerByTargetNode(castTarget, skillRuntime.reaction, false).then(() => {
+            if (runtimeVersion !== this._runtimeVersion) {
+                return;
+            }
+            this._isSkillCastPending = false;
+            this._skillCastIntervalRemaining = this._minSkillCastInterval
+                + Math.random() * (this._maxSkillCastInterval - this._minSkillCastInterval);
+        });
+        return true;
     }
 
     /** 判断目标是否进入当前技能索敌范围 */

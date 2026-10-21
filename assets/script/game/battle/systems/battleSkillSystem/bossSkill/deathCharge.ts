@@ -20,8 +20,8 @@ export class DeathCharge extends BaseEnemySkill {
     /** 技能日志名 */
     private static readonly SKILL_NAME: string = 'DeathCharge';
 
-    /** 冲锋脱困时搜索最近合法点的最大网格半径 */
-    private readonly _stuckRecoverySearchRadius: number = 8;
+    /** 冲锋碰撞解算单步的最大距离，防止高速穿越薄障碍 */
+    private readonly _maxChargeStepDistance: number = 16;
 
     /** 冲撞距离 */
     public configChargeDistance: number = 500;
@@ -71,20 +71,8 @@ export class DeathCharge extends BaseEnemySkill {
     /** 地图边界裁剪坐标缓存 */
     private _clampedWorldPosition: Vec3 = new Vec3();
 
-    /** 冲锋脱困目标世界坐标缓存 */
-    private _stuckRecoveryWorldPosition: Vec3 = new Vec3();
-
-    /** 棱形网格第一条切向候选坐标缓存 */
-    private _slideAxisAWorldPosition: Vec3 = new Vec3();
-
-    /** 棱形网格第二条切向候选坐标缓存 */
-    private _slideAxisBWorldPosition: Vec3 = new Vec3();
-
     /** 本帧实际位移方向缓存 */
     private _stepDirection: Vec3 = new Vec3();
-
-    /** 上一帧扫描起点缓存 */
-    private _scanStartWorldPosition: Vec3 = new Vec3();
 
     /** 本帧实际位移缓存 */
     private _stepOffset: Vec3 = new Vec3();
@@ -185,7 +173,6 @@ export class DeathCharge extends BaseEnemySkill {
         this._isCompleted = false;
         this.resetTriggeredFinishState();
         this._hitUnitIdSet.clear();
-        this._scanStartWorldPosition.set(this._chargeStartWorldPosition);
         this.buildDamageEffectList();
         this.buildEffectContext();
         this.lockSkillState();
@@ -228,9 +215,7 @@ export class DeathCharge extends BaseEnemySkill {
             return;
         }
         if (!this._isCharging) {
-            if (this._reactionRemaining > 0) {
-                this.updateReaction(dt);
-            }
+            this.updateReaction(dt);
             return;
         }
         this.updateCharge(dt);
@@ -249,7 +234,6 @@ export class DeathCharge extends BaseEnemySkill {
         this.startTriggeredStateLock();
         this.hideIndicator();
         this.stopUnitMove();
-        this.readCasterWorldPosition(this._scanStartWorldPosition);
         this.setChargeSuperArmor(true);
         this._isCharging = true;
         app.audioMgr.playBossDeathChargeCastClip();
@@ -270,31 +254,35 @@ export class DeathCharge extends BaseEnemySkill {
             return;
         }
 
-        this.readCasterWorldPosition(this._casterWorldPosition);
-        this._stepOffset.set(
-            this._lockedDirection.x * frameMoveDistance,
-            this._lockedDirection.y * frameMoveDistance,
-            0,
-        );
-        this._candidateWorldPosition.set(
-            this._casterWorldPosition.x + this._stepOffset.x,
-            this._casterWorldPosition.y + this._stepOffset.y,
-            this._casterWorldPosition.z,
-        );
-
-        this.tryMoveChargeStep(this._casterWorldPosition, this._candidateWorldPosition);
-        this._stepOffset.set(
-            this._candidateWorldPosition.x - this._casterWorldPosition.x,
-            this._candidateWorldPosition.y - this._casterWorldPosition.y,
-            0,
-        );
-        const actualMoveDistance = this._stepOffset.length();
-        if (actualMoveDistance > 0.01) {
-            this._stepDirection.set(this._stepOffset);
-            this._stepDirection.normalize();
-            this.scanChargeHit(this._scanStartWorldPosition, this._stepDirection, actualMoveDistance);
+        /** 施法单位体积 */
+        const radius = this.requireUnitRuntime().stats.size;
+        /** 单次位移不超过单位半径和固定上限 */
+        const maxStepDistance = Math.max(1, Math.min(radius, this._maxChargeStepDistance));
+        /** 本帧需要解算的位移段数 */
+        const stepCount = Math.max(1, Math.ceil(frameMoveDistance / maxStepDistance));
+        /** 每段沿锁定方向推进的距离 */
+        const stepDistance = frameMoveDistance / stepCount;
+        for (let i = 0; i < stepCount; i++) {
+            this.readCasterWorldPosition(this._casterWorldPosition);
+            this._candidateWorldPosition.set(
+                this._casterWorldPosition.x + this._lockedDirection.x * stepDistance,
+                this._casterWorldPosition.y + this._lockedDirection.y * stepDistance,
+                this._casterWorldPosition.z,
+            );
+            this.tryMoveChargeStep(this._casterWorldPosition, this._candidateWorldPosition);
+            this._stepOffset.set(
+                this._candidateWorldPosition.x - this._casterWorldPosition.x,
+                this._candidateWorldPosition.y - this._casterWorldPosition.y,
+                0,
+            );
+            /** 当前小步实际移动距离 */
+            const actualMoveDistance = this._stepOffset.length();
+            if (actualMoveDistance <= 0.01) {
+                break;
+            }
+            this._stepDirection.set(this._stepOffset).normalize();
+            this.scanChargeHit(this._casterWorldPosition, this._stepDirection, actualMoveDistance);
         }
-        this._scanStartWorldPosition.set(this._candidateWorldPosition);
         this._chargeElapsed += dt;
         this._chargeMovedDistance = nextMovedDistance;
         if (this._chargeMovedDistance >= this.configChargeDistance) {
@@ -306,75 +294,18 @@ export class DeathCharge extends BaseEnemySkill {
         }
     }
 
-    /** 尝试执行单步冲锋位移，受阻时保留棱形网格切向位移 */
+    /** 使用当前地图多边形碰撞解算冲锋位移，沿障碍切向滑动 */
     private tryMoveChargeStep(currentWorldPosition: Vec3, candidateWorldPosition: Vec3) {
-        const unitRuntime = this.requireUnitRuntime();
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        if (!pathfindingSystems) {
-            this.applyWorldPosition(candidateWorldPosition);
-            return;
-        }
-
-        this.clampChargeCandidateInsideMoveBounds(candidateWorldPosition, unitRuntime.stats.size);
-        if (this.canMoveChargeStepTo(currentWorldPosition, candidateWorldPosition, unitRuntime.stats.size)) {
-            this.applyWorldPosition(candidateWorldPosition);
-            return;
-        }
-
-        const offsetX = candidateWorldPosition.x - currentWorldPosition.x;
-        const offsetY = candidateWorldPosition.y - currentWorldPosition.y;
-        const axisAProjection = (offsetX + offsetY) * 0.5;
-        const axisBProjection = (offsetX - offsetY) * 0.5;
-        const axisALengthSq = axisAProjection * axisAProjection * 2;
-        const axisBLengthSq = axisBProjection * axisBProjection * 2;
-
-        this._slideAxisAWorldPosition.set(
-            currentWorldPosition.x + axisAProjection,
-            currentWorldPosition.y + axisAProjection,
-            currentWorldPosition.z,
+        /** 施法单位的碰撞半径 */
+        const radius = this.requireUnitRuntime().stats.size;
+        this.clampChargeCandidateInsideMoveBounds(candidateWorldPosition, radius);
+        app.combatData.playerCollisionSystem.resolveWorldMovement(
+            currentWorldPosition,
+            candidateWorldPosition,
+            radius,
+            candidateWorldPosition,
         );
-        this._slideAxisBWorldPosition.set(
-            currentWorldPosition.x + axisBProjection,
-            currentWorldPosition.y - axisBProjection,
-            currentWorldPosition.z,
-        );
-
-        if (axisALengthSq >= axisBLengthSq) {
-            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisAWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
-                return;
-            }
-            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisBWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
-                return;
-            }
-        } else {
-            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisBWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
-                return;
-            }
-            if (this.tryMoveChargeStepTo(currentWorldPosition, this._slideAxisAWorldPosition, unitRuntime.stats.size, candidateWorldPosition)) {
-                return;
-            }
-        }
-
-        candidateWorldPosition.set(currentWorldPosition);
-    }
-
-    /** 判断冲锋能否移动到指定世界坐标 */
-    private canMoveChargeStepTo(currentWorldPosition: Vec3, candidateWorldPosition: Vec3, radius: number) {
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        return pathfindingSystems.hasLineOfSightByWorldWithRadius(currentWorldPosition, candidateWorldPosition, radius)
-            && pathfindingSystems.isWalkableWorldWithRadius(candidateWorldPosition, radius);
-    }
-
-    /** 尝试移动到切向候选坐标，并将实际落点回写 */
-    private tryMoveChargeStepTo(currentWorldPosition: Vec3, slideCandidateWorldPosition: Vec3, radius: number, outWorldPosition: Vec3) {
-        this._clampedWorldPosition.set(slideCandidateWorldPosition);
-        this.clampChargeCandidateInsideMoveBounds(this._clampedWorldPosition, radius);
-        if (!this.canMoveChargeStepTo(currentWorldPosition, this._clampedWorldPosition, radius)) {
-            return false;
-        }
-        outWorldPosition.set(this._clampedWorldPosition);
-        this.applyWorldPosition(outWorldPosition);
-        return true;
+        this.applyWorldPosition(candidateWorldPosition);
     }
 
     /** 将冲锋候选坐标限制在地图范围内 */
@@ -475,9 +406,6 @@ export class DeathCharge extends BaseEnemySkill {
     private finalizeSkill(isCompleted: boolean) {
         this.hideIndicator();
         this.setChargeSuperArmor(false);
-        if (isCompleted) {
-            this.recoverCasterPositionIfBlocked();
-        }
         this.unlockSkillState();
         this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
@@ -540,30 +468,6 @@ export class DeathCharge extends BaseEnemySkill {
         }
         app.combatData.unitRegistrySystem.updateUnitWorldPositionByNode(this.node, worldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
-    }
-
-    /** 冲锋结束后将卡入地形的 Boss 恢复到战场内最近合法位置 */
-    private recoverCasterPositionIfBlocked() {
-        const unitRuntime = this.requireUnitRuntime();
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        this.readCasterWorldPosition(this._casterWorldPosition);
-        if (pathfindingSystems.isWalkableWorldWithRadius(this._casterWorldPosition, unitRuntime.stats.size)) {
-            return;
-        }
-
-        const hasRecoveryPosition = pathfindingSystems.findNearestWalkableWorldPositionWithRadius(
-            this._casterWorldPosition,
-            unitRuntime.stats.size,
-            this._stuckRecoveryWorldPosition,
-            this._stuckRecoverySearchRadius,
-            0,
-        );
-        if (!hasRecoveryPosition) {
-            console.warn(`[${DeathCharge.SKILL_NAME}] 冲锋脱困失败：附近不存在合法位置`);
-            return;
-        }
-
-        unitRuntime.move.teleportToWorldPosition(this._stuckRecoveryWorldPosition);
     }
 
     /** 读取当前反应时长 */

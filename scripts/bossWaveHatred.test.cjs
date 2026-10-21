@@ -37,11 +37,14 @@ const SpawnSystem = extractClass('assets/script/game/battle/systems/spawn/enemyS
 ], { app, BattleMode });
 /** Boss 状态常量。 */
 const UnitStatus = { DIE: 'die', IDLE: 'idle', CHASE: 'chase', ATTACK: 'attack' };
+/** 可控随机数，保留其他正式数学运算。 */
+const skillMath = Object.create(Math);
+skillMath.random = () => 0.5;
 /** Boss 与精英共用的初始化、决策与施法方法。 */
 const EliteBrain = extractClass('assets/script/game/entity/unit/eliteBrain.ts', [
     'addListener', 'processFrameTask', 'tryCastReadyEliteSkill', 'isTargetInEliteSkillSearchRange',
     'hasBlockingCastingEliteSkill', 'readUseSkillIdList', 'onRecycle',
-], { app, UnitStatus, Vec3: { distance: () => 100 } });
+], { app, UnitStatus, Vec3: { distance: () => 100 }, Math: skillMath });
 /** 隔离引擎调度器，记录实际注册次数。 */
 EliteBrain.prototype.registerToCurrentBattleFrameScheduler = function () { this.registrations++; };
 /** Boss 仇恨激活及过场控制的正式方法。 */
@@ -71,6 +74,7 @@ function createBoss(hatred) {
         unitStats: { attackInterval: 1, attackRange: 10 },
         node: { activeInHierarchy: true, worldPosition: {} },
         _eliteSkillRuntimeList: [], _runtimeVersion: 0,
+        _minSkillCastInterval: 3, _maxSkillCastInterval: 6,
         registrations: 0,
         readUseHeroFallback: () => true, cancelExistingEnemySkillComponents() {},
         initializeEliteSkillRuntime() {},
@@ -133,7 +137,7 @@ test('未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次�
     /** 未激活 Boss。 */
     const boss = createBoss(false);
     assert.equal(boss.registrations, 0);
-    assert.equal(boss._nextSkillIndex, 0);
+    assert.equal(boss._skillCastIntervalRemaining, 0);
     boss.activateHatredByPlayerAttack({});
     boss.activateHatredByPlayerAttack(undefined);
     assert.equal(boss.registrations, 0);
@@ -147,21 +151,23 @@ test('未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次�
     assert.equal(boss.lastStatus, UnitStatus.CHASE);
 });
 
-test('主动 Boss 沿用原流程，复用初始化重新清除仇恨与技能轮询状态', () => {
+test('主动 Boss 沿用原流程，复用初始化重新清除仇恨与施法间隔', () => {
     /** 初始主动 Boss。 */
     const boss = createBoss(true);
     assert.equal(boss.registrations, 1);
-    boss._nextSkillIndex = 3;
+    boss._skillCastIntervalRemaining = 5;
+    boss._isSkillCastPending = true;
     boss.unitController.unitData.hatred = false;
     boss.addListener();
     assert.equal(boss._hasHatred, false);
-    assert.equal(boss._nextSkillIndex, 0);
+    assert.equal(boss._skillCastIntervalRemaining, 0);
+    assert.equal(boss._isSkillCastPending, false);
     assert.equal(boss.registrations, 1);
     boss.activateHatredByPlayerAttack(heroNode);
     assert.equal(boss.registrations, 2);
 });
 
-test('Boss 按冷却与范围选择技能，完成后轮询下一技能且不忽略冷却', async () => {
+test('Boss 排除冷却中及超范围技能，施法完成后等待随机间隔且继续追击', async () => {
     /** 共用正式决策方法的 Boss。 */
     const boss = createBoss(true);
     /** 本次技能的实际触发记录。 */
@@ -183,16 +189,48 @@ test('Boss 按冷却与范围选择技能，完成后轮询下一技能且不忽
     boss.processFrameTask(0.1);
     await Promise.resolve();
     assert.deepEqual(casts, [[103, heroNode, 2, false]]);
-    assert.equal(boss._nextSkillIndex, 0);
+    assert.equal(boss._skillCastIntervalRemaining, 4.5);
     boss._eliteSkillRuntimeList[0] = skill(101, true, 200);
-    boss.processFrameTask(0.1);
+    boss.processFrameTask(4.4);
+    assert.equal(casts.length, 1);
+    assert.equal(boss.lastStatus, UnitStatus.CHASE);
+    boss.processFrameTask(0.2);
     await Promise.resolve();
     assert.equal(casts[1][0], 101);
-    assert.equal(boss._nextSkillIndex, 1);
-    boss._eliteSkillRuntimeList[1] = skill(107, true, 200, false);
-    boss.processFrameTask(0.1);
+    assert.equal(boss._skillCastIntervalRemaining, 4.5);
+    boss._eliteSkillRuntimeList = [skill(103, true, 200, false)];
+    boss.processFrameTask(4.5);
     await Promise.resolve();
-    assert.equal(boss._nextSkillIndex, 1);
+    assert.equal(boss._skillCastIntervalRemaining, 4.5);
+});
+
+test('精英与 Boss 共用随机选技规则，并覆盖施法间隔的上下界', async () => {
+    for (const Brain of [EliteBrain, BossBrain]) {
+        /** 共用正式施法方法的单位。 */
+        const brain = createBoss(true);
+        Object.setPrototypeOf(brain, Brain.prototype);
+        /** 本轮实际选中的技能编号。 */
+        const chosen = [];
+        brain.resolveEnemySkillTarget = () => heroNode;
+        brain.unitController.unitMove = { faceTarget() {} };
+        brain.readTargetWorldPosition = () => ({});
+        brain._isEliteSkillReady = true;
+        brain._eliteSkillRuntimeList = [101, 103, 104].map(id => ({ reaction: 1, component: {
+            isCasting: false, isSkillReady: () => true, configSearchRange: 200,
+            triggerByTargetNode: async () => { chosen.push(id); return true; },
+        } }));
+        skillMath.random = () => 0;
+        brain.processFrameTask(0.1);
+        await Promise.resolve();
+        assert.deepEqual(chosen, [104]);
+        assert.equal(brain._skillCastIntervalRemaining, 3);
+        skillMath.random = () => 0.999999;
+        brain.processFrameTask(3);
+        await Promise.resolve();
+        assert.deepEqual(chosen, [104, 101]);
+        assert.ok(brain._skillCastIntervalRemaining > 5.99 && brain._skillCastIntervalRemaining < 6);
+    }
+    skillMath.random = () => 0.5;
 });
 
 test('Boss 过场与阻塞施法期间不启动其他技能，异步完成不能污染回收状态', async () => {
@@ -222,11 +260,14 @@ test('Boss 过场与阻塞施法期间不启动其他技能，异步完成不能
     component.isCasting = false;
     boss.processFrameTask(1);
     assert.equal(casts, 1);
+    component.shouldBlockOtherSkillsDuringCasting = false;
+    boss.processFrameTask(10);
+    assert.equal(casts, 1);
     boss._registeredBattleFrameScheduler = null;
     boss.onRecycle();
     finishCast(true);
     await Promise.resolve();
-    assert.equal(boss._nextSkillIndex, 0);
+    assert.equal(boss._skillCastIntervalRemaining, 0);
 });
 
 test('正式受击入口仅用玩家正伤害激活 Boss', () => {
