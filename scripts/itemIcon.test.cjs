@@ -44,7 +44,7 @@ function createContext(objects = common, index = 1) {
     class Widget { updateAlignment() {} }
     /** 测试配置表 */
     const tables = {
-        equipmentData: { 101: { itemPath: 'item/equipA', grade: 1 }, 102: { itemPath: 'item/equipB', grade: 5 } },
+        equipmentData: { 101: { itemPath: 'item/equipA', grade: 1, itemType: 'head' }, 102: { itemPath: 'item/equipB', grade: 5, itemType: 'amulet' } },
         dropItemData: { 501: { itemPath: 'item/gold', name: '勾玉', desc: '通用货币，可用于购买与养成。' } },
         consumableData: { 20001: { itemPath: 'item/fragment', name: '姜世梅碎片', desc: '凝聚姜世梅力量的碎片，可用于角色进阶。' } },
     };
@@ -91,11 +91,11 @@ function createContext(objects = common, index = 1) {
         /** 当前序列化节点 */
         const serialized = serializedObjects[nodeIndex];
         if (serialized._components === undefined) {
-            /** 展开真实的嵌套描述预制体并应用实例名称和显隐覆盖 */
+            /** 展开真实的嵌套预制体并应用实例名称和显隐覆盖 */
             const info = serializedObjects[serialized._prefab.__id__];
-            assert.equal(info.asset.__uuid__, '0e1e8214-e56a-4d83-a9bf-df2ea1bdf2cf');
-            /** 当前嵌套描述节点 */
-            const node = build(1, descriptionPrefab);
+            assert.ok(['0e1e8214-e56a-4d83-a9bf-df2ea1bdf2cf', '118e1163-482e-452d-a167-d33409c91774'].includes(info.asset.__uuid__));
+            /** 当前嵌套节点 */
+            const node = build(1, info.asset.__uuid__ === '118e1163-482e-452d-a167-d33409c91774' ? common : descriptionPrefab);
             for (const ref of serializedObjects[info.instance.__id__].propertyOverrides) {
                 /** 当前实例的属性覆盖 */
                 const override = serializedObjects[ref.__id__];
@@ -121,6 +121,7 @@ function createContext(objects = common, index = 1) {
         }
         /** 已恢复组件绑定的当前节点 */
         const node = new TestNode(serialized._name);
+        node.getChildByName = name => node.children.find(child => child.name === name);
         node.active = serialized._active;
         node.components = components;
         if (serialized._lpos !== undefined) node.position = new Vec3(serialized._lpos.x, serialized._lpos.y, serialized._lpos.z);
@@ -162,19 +163,19 @@ test('数量和强化等级按需显示，相同物品不重复请求图片', as
     const { icon, requests } = createContext();
     icon.setData({ itemId: 101, count: 2, enhanceLevel: 3 });
     icon.setData({ itemId: 101, count: 4, enhanceLevel: 5 });
-    assert.equal(requests.length, 2);
+    assert.equal(requests.length, 4);
     assert.equal(icon._levelLabel.string, 'Lv.5');
     assert.equal(icon._countLabel.string, 'x4');
     assert.equal(icon.views.countText.active, true);
     requests.forEach(request => request.resolve(request.url));
     await flush();
     icon.setData({ itemId: 101 });
-    assert.equal(requests.length, 2);
+    assert.equal(requests.length, 4);
     assert.equal(icon.views.level.active, false);
     assert.equal(icon.views.count.active, false);
     icon.setData({ itemId: 501, count: 10 });
     assert.equal(icon.views.grade.active, false);
-    assert.equal(requests.length, 3);
+    assert.equal(requests.length, 5);
 });
 
 test('过期请求、清空和异步销毁不会覆盖当前图标', async () => {
@@ -182,23 +183,49 @@ test('过期请求、清空和异步销毁不会覆盖当前图标', async () =>
     const { icon, requests } = createContext();
     icon.setData({ itemId: 101 });
     icon.setData({ itemId: 102 });
-    requests.slice(2).forEach(request => request.resolve(request.url));
+    requests.slice(4).forEach(request => request.resolve(request.url));
     await flush();
     assert.equal(icon._iconSprite.spriteFrame, 'item/equipB/spriteFrame');
-    requests.slice(0, 2).forEach(request => request.resolve(request.url));
+    assert.equal(icon._typeIcon.spriteFrame, 'item/icon_item_type_6/spriteFrame');
+    assert.equal(icon._typeBackground.spriteFrame, 'item/bg_item_type_5/spriteFrame');
+    requests.slice(0, 4).forEach(request => request.resolve(request.url));
     await flush();
     assert.equal(icon._iconSprite.spriteFrame, 'item/equipB/spriteFrame');
+    assert.equal(icon._typeIcon.spriteFrame, 'item/icon_item_type_6/spriteFrame');
     icon.setData({ itemId: 501 });
     icon.showEmpty();
-    requests[4].resolve('旧图片');
+    requests[8].resolve('旧图片');
     await flush();
     assert.equal(icon._iconSprite.spriteFrame, null);
     assert.equal(icon.views.icon.active, false);
+    assert.equal(icon.views.type.active, false);
+    assert.equal(icon._typeBackground.spriteFrame, null);
+    assert.equal(icon._typeIcon.spriteFrame, null);
     icon.setData({ itemId: 501 });
     icon.node.valid = false;
-    requests[5].resolve('已销毁节点的图片');
+    requests[9].resolve('已销毁节点的图片');
     await flush();
     assert.equal(icon._iconSprite.spriteFrame, null);
+});
+
+test('装备显示部位与品级，覆盖品级后刷新底图，非装备隐藏部位', async () => {
+    /** 当前图标和待完成资源请求 */
+    const { icon, requests } = createContext();
+    icon.setData({ itemId: 101 });
+    assert.equal(icon.views.type.active, true);
+    requests.forEach(request => request.resolve(request.url));
+    await flush();
+    assert.equal(icon._typeIcon.spriteFrame, 'item/icon_item_type_1/spriteFrame');
+    assert.equal(icon._typeBackground.spriteFrame, 'item/bg_item_type_1/spriteFrame');
+    icon.setData({ itemId: 101, grade: 3 });
+    requests.slice(4).forEach(request => request.resolve(request.url));
+    await flush();
+    assert.equal(icon._typeBackground.spriteFrame, 'item/bg_item_type_3/spriteFrame');
+    icon.setData({ itemId: 501 });
+    assert.equal(icon.views.type.active, false);
+    requests[8].resolve(requests[8].url);
+    await flush();
+    assert.equal(icon._typeIcon.spriteFrame, null);
 });
 
 test('非法编号显式报错，资源失败输出错误且允许重试', async () => {
@@ -217,13 +244,14 @@ test('非法编号显式报错，资源失败输出错误且允许重试', async
     assert.equal(icon._iconSprite.spriteFrame, '重试图片');
 });
 
-test('公共图标及六个装备槽不再内嵌描述组件，固定节点仍能由 BaseView 解析', () => {
+test('公共图标、六个装备槽和仓库模板的固定节点均能由 BaseView 解析', () => {
     /** 序列化图标脚本标识 */
     const type = 'ca13deotS9OBpGDhUyei94y';
     for (const objects of [common, equipment]) {
         /** 根据实际组件绑定定位图标 */
-        const indices = objects.filter(object => object.__type__ === type).map(object => object.node.__id__);
-        assert.equal(indices.length, objects === common ? 1 : 6);
+        const indices = objects.filter(object => object.__type__ === type).map(object => object.node.__id__)
+            .concat(objects.filter(object => object.__type__ === 'cc.PrefabInfo' && object.asset.__uuid__ === '118e1163-482e-452d-a167-d33409c91774').map(object => object.root.__id__));
+        assert.equal(indices.length, objects === common ? 1 : 7);
         for (const index of indices) {
             /** 当前图标与公共描述管理器 */
             const { icon, descriptionUI } = createContext(objects, index);

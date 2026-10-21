@@ -6,6 +6,8 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 /** 支持按编号查询的物品配置表 */
 const ITEM_TABLES = ['equipmentData', 'dropItemData', 'consumableData'];
+/** 装备部位图标的资源编号顺序 */
+const EQUIPMENT_TYPES = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'];
 
 /** 通用物品图标展示数据 */
 export interface ItemIconData {
@@ -33,6 +35,8 @@ interface ItemIconRow {
     itemPath: string;
     /** 品质，无品质的物品不显示品质底图 */
     grade?: number;
+    /** 装备所属部位，其他物品不使用 */
+    itemType?: string;
 }
 
 /** 通用物品展示组件，非装备点击显示描述，装备点击由所属界面负责 */
@@ -64,6 +68,10 @@ export class ItemIcon extends BaseWindow {
     private _levelLabel: Label;
     /** 数量文本组件 */
     private _countLabel: Label;
+    /** 装备部位底图组件 */
+    private _typeBackground: Sprite;
+    /** 装备部位图标组件 */
+    private _typeIcon: Sprite;
 
     constructor() {
         super();
@@ -77,6 +85,7 @@ export class ItemIcon extends BaseWindow {
         this.views['countText'] = null;
         this.views['lock'] = null;
         this.views['scele'] = null;
+        this.views['type'] = null;
     }
 
     /** 初始化固定组件并显示传入的物品 */
@@ -92,6 +101,8 @@ export class ItemIcon extends BaseWindow {
             this._iconSprite = this.views['iconImage'].getComponent(Sprite);
             this._levelLabel = this.views['levelText'].getComponent(Label);
             this._countLabel = this.views['countText'].getComponent(Label);
+            this._typeBackground = this.views['type'].getChildByName('bg').getComponent(Sprite);
+            this._typeIcon = this.views['type'].getChildByName('bg').getChildByName('icon').getComponent(Sprite);
             this._itemTransform = this.node.getComponent(UITransform);
             this.node.on(Node.EventType.TOUCH_END, this.showDescription, this);
             this.views['lock'].active = false;
@@ -114,6 +125,9 @@ export class ItemIcon extends BaseWindow {
             const config = this.getRow(data.itemId);
             /** 当前物品的静态展示配置 */
             const row = { ...config.row };
+            /** 当前装备对应的部位资源编号，零表示非装备 */
+            const typeIndex = config.isEquipment ? EQUIPMENT_TYPES.indexOf(row.itemType) + 1 : 0;
+            if (config.isEquipment && typeIndex === 0) throw new Error(`[ItemIcon] 装备部位配置非法: itemId=${data.itemId}, itemType=${row.itemType}`);
             if (this._itemId !== data.itemId || data.descriptionEnabled === false) this.hideDescription();
             this._descriptionRow = config.isEquipment || data.descriptionEnabled === false ? null : row;
             if (data.grade !== undefined) {
@@ -122,6 +136,7 @@ export class ItemIcon extends BaseWindow {
             }
             this.views['grade'].active = row.grade !== undefined;
             this.views['icon'].active = true;
+            this.views['type'].active = config.isEquipment;
             this.views['level'].active = data.enhanceLevel !== undefined;
             this.views['count'].active = data.count !== undefined;
             this.views['countText'].active = true;
@@ -133,9 +148,11 @@ export class ItemIcon extends BaseWindow {
                 this._loading = true;
                 this._gradeSprite.spriteFrame = null;
                 this._iconSprite.spriteFrame = null;
+                this._typeBackground.spriteFrame = null;
+                this._typeIcon.spriteFrame = null;
                 /** 本次图片刷新序号 */
                 const version = ++this._version;
-                this.refreshImages(row, version).catch((error) => {
+                this.refreshImages(row, version, typeIndex).catch((error) => {
                     if (version === this._version) {
                         this._loading = false;
                     }
@@ -157,8 +174,11 @@ export class ItemIcon extends BaseWindow {
         this.views['icon'].active = false;
         this.views['level'].active = false;
         this.views['count'].active = false;
+        this.views['type'].active = false;
         this._gradeSprite.spriteFrame = null;
         this._iconSprite.spriteFrame = null;
+        this._typeBackground.spriteFrame = null;
+        this._typeIcon.spriteFrame = null;
         this._levelLabel.string = '';
         this._countLabel.string = '';
         this.setSelected(false);
@@ -212,17 +232,23 @@ export class ItemIcon extends BaseWindow {
     }
 
     /** 使用资源管理器共享缓存并行加载，跨帧销毁及过期请求只做必要判断 */
-    private async refreshImages(row: ItemIconRow, version: number) {
+    private async refreshImages(row: ItemIconRow, version: number, typeIndex: number) {
         /** 图标与可选品质图片，资源管理器会合并并发请求 */
         const frames = await Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common'),
             row.grade === undefined ? Promise.resolve(null) :
                 app.loadResMgr.loadAsset<SpriteFrame>(`item/img_item_grade_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
+            typeIndex === 0 ? Promise.resolve(null) :
+                app.loadResMgr.loadAsset<SpriteFrame>(`item/bg_item_type_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
+            typeIndex === 0 ? Promise.resolve(null) :
+                app.loadResMgr.loadAsset<SpriteFrame>(`item/icon_item_type_${typeIndex}/spriteFrame`, SpriteFrame, 'common'),
         ]);
         if (version === this._version && isValid(this.node, true)) {
             this._loading = false;
             this._iconSprite.spriteFrame = frames[0];
             this._gradeSprite.spriteFrame = frames[1];
+            this._typeBackground.spriteFrame = frames[2];
+            this._typeIcon.spriteFrame = frames[3];
         }
     }
 }
