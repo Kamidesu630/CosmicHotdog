@@ -385,7 +385,7 @@ export class EquipmentData {
         return changed;
     }
 
-    /** 单件最终属性每次从基础值计算，保留百分比精度 */
+    /** 单件最终属性每次从基础值计算，各项属性统一向下取整 */
     public getAttributes(uid: number) {
         /** 当前实例 */
         const item = this.findInstance(uid);
@@ -400,7 +400,7 @@ export class EquipmentData {
         const growth = this._getGrowth(row.grade);
         /** 属性键列表 */
         const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
-        return keys.map((key, index) => ({ key, value: row.effectValue[index] * growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate) }));
+        return keys.map((key, index) => ({ key, value: Math.floor(row.effectValue[index] * growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate)) }));
     }
 
     /** 汇总角色已装备的普通属性 */

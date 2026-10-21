@@ -5,6 +5,7 @@ import { CommonPopupWindow } from './commonPopupWindow';
 import { ItemIcon } from '../common/itemIcon';
 import type { EquipmentInstance, EquipmentSetRow } from '../../model/equipmentData';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
+import type { EquipEnhancePopWindowData } from './equipEnhancePopWindow';
 
 const { ccclass } = _decorator;
 
@@ -55,6 +56,8 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _ready = false;
     /** 避免连续点击重复打开分解确认弹窗 */
     private _openingDecompose = false;
+    /** 成功弹窗加载期间阻止重复强化 */
+    private _openingEnhance = false;
     /** 可复用普通属性行 */
     private _attributeRows: Node[] = [];
     /** 属性容器及模板 */
@@ -364,15 +367,31 @@ export class EquipPopWindow extends CommonPopupWindow {
         }
     }
 
-    /** 强化成功由统一事件刷新，正常失败只提示 */
-    private onEnhance() {
-        if (this._ready && 'uid' in this._data) {
-            /** 本次同步强化结果 */
-            const result = app.userModel.enhanceEquipment(this._data.uid);
-            if (result !== 'SUCCESS') {
-                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
-                    result === 'MAX_LEVEL' ? '装备已达到最高等级' : result === 'INSUFFICIENT_MATERIAL' ? '强化材料不足' : '金币不足')
-                    .catch(error => console.error('[EquipPopWindow] 强化提示打开失败', error));
+    /** 成功后展示本次等级快照，正常失败沿用原有提示 */
+    private async onEnhance() {
+        if (this._ready && 'uid' in this._data && !this._openingEnhance) {
+            this._openingEnhance = true;
+            try {
+                /** 本次强化前的装备实例副本 */
+                const item = app.userModel.equipment.getInstance(this._data.uid);
+                /** 本次同步强化结果 */
+                const result = app.userModel.enhanceEquipment(this._data.uid);
+                if (result === 'SUCCESS') {
+                    /** 仅传递数值快照，不传递可变装备引用 */
+                    const data: EquipEnhancePopWindowData = {
+                        itemId: item.itemId,
+                        beforeLevel: item.enhanceLevel,
+                        afterLevel: app.userModel.equipment.getInstance(this._data.uid).enhanceLevel,
+                    };
+                    await app.uiMgr.showUniqueWindow(AppEventType.GAME_EQUIP_ENHANCE_POP_WINDOW, data);
+                } else {
+                    await app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
+                        result === 'MAX_LEVEL' ? '装备已达到最高等级' : result === 'INSUFFICIENT_MATERIAL' ? '强化材料不足' : '金币不足');
+                }
+            } catch (error) {
+                console.error('[EquipPopWindow] 装备强化或结果弹窗打开失败', error);
+            } finally {
+                this._openingEnhance = false;
             }
         }
     }

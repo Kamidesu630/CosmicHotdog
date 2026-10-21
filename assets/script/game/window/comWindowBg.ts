@@ -5,8 +5,8 @@ const { ccclass } = _decorator;
 
 /** 通用弹窗背景初始化参数 */
 interface ComWindowBgInitData {
-    /** 弹窗标题 */
-    title: string;
+    /** 弹窗标题，明确传空表示使用不含标题节点的背景 */
+    title: string | null;
     /** 关闭弹窗回调 */
     closeCallback: () => void;
 }
@@ -29,7 +29,7 @@ export class ComWindowBg extends BaseWindow {
     }
 
     private addListener(data: ComWindowBgInitData) {
-        this.views['titleTxt'].getComponent(Label).string = data.title;
+        if (data.title !== null) this.views['titleTxt'].getComponent(Label).string = data.title;
         this._closeCallback = data.closeCallback;
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true, 'close');
         this.bindClickEvent(this.views['touch'], this.onClickClose, true, 'close');

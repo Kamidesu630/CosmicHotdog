@@ -76,8 +76,8 @@ const changesBefore = changes;
 /** 下一等级候选结果 */
 const preview = equipment.getEnhancePreview(sword.uid);
 assert.equal(preview.enhanceLevel, 2);
-assert.equal(preview.power.totalPower, 16);
-assert.equal(preview.attributes[0].value, 3.12);
+assert.equal(preview.power.totalPower, 15);
+assert.equal(preview.attributes[0].value, 3);
 assert.deepEqual(equipment.snapshot(), saveBefore);
 assert.equal(changes, changesBefore);
 equipment.equip(1, sword.uid);

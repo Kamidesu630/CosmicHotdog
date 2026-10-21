@@ -24,6 +24,7 @@ import { ControlModeWindow } from "../game/window/controlModeWindow";
 import { RankPopWindow } from "../game/window/rankPopWindow";
 import { EquipWindow } from "../game/window/equipWindow";
 import { EquipPopWindow } from "../game/window/equipPopWindow";
+import { EquipEnhancePopWindow } from "../game/window/equipEnhancePopWindow";
 import { BackpackPopWindow } from "../game/window/backpackPopWindow";
 import { HeroAdvancePopWindow } from "../game/window/heroAdvancePopWindow";
 import { ShopWindow } from "../game/window/shopWindow";
@@ -308,6 +309,15 @@ export class WindowConfig {
             prefabPath:"prefab/window/equipPopWindow",
             bundleName:"equipWindow",
             script:EquipPopWindow,
+            isPopUpAnim:true,
+        })
+
+        // 装备强化成功弹窗
+        this.addConfig({
+            eventName:AppEventType.GAME_EQUIP_ENHANCE_POP_WINDOW,
+            prefabPath:"prefab/window/equipEnhancePopWindow",
+            bundleName:"equipWindow",
+            script:EquipEnhancePopWindow,
             isPopUpAnim:true,
         })
 

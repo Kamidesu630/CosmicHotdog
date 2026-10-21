@@ -161,7 +161,7 @@ async function main() {
     const combatByConfig = (baseAttack, grade, level) => {
         /** 当前品质成长参数 */
         const growth = growthData.getGrowth(grade);
-        return calculatePower({ attack: baseAttack * growth.attributeRate * (1 + (level - 1) * growth.enhanceRate) }).totalPower;
+        return calculatePower({ attack: Math.floor(baseAttack * growth.attributeRate * (1 + (level - 1) * growth.enhanceRate)) }).totalPower;
     };
     /** 文档要求的品质一测试配置 */
     const commonGrowth = growthData.getGrowth(1);

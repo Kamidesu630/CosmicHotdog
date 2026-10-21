@@ -95,6 +95,8 @@ export enum AppEventType {
     GAME_EQUIP_WINDOW = "GAME_EQUIP_WINDOW",
     /**装备详情界面*/
     GAME_EQUIP_POP_WINDOW = "GAME_EQUIP_POP_WINDOW",
+    /**装备强化成功弹窗*/
+    GAME_EQUIP_ENHANCE_POP_WINDOW = "GAME_EQUIP_ENHANCE_POP_WINDOW",
     /**临时背包弹窗*/
     GAME_TEMP_BACKPACK_POP_WINDOW = "GAME_TEMP_BACKPACK_POP_WINDOW",
     /**角色进阶弹窗*/
