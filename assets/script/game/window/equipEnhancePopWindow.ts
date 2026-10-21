@@ -65,7 +65,7 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
         const grade = name.getChildByName('grade');
         name.getComponent(Label).string = row.name;
         grade.getChildByName('txt').getComponent(Label).string = GRADE_NAMES[row.grade - 1];
-        this.loadSprite(grade.getComponent(Sprite), `item/img_item_grade_mini_${row.grade}/spriteFrame`)
+        this.loadSprite(grade.getComponent(Sprite), `icon/img_item_grade_mini_${row.grade}/spriteFrame`)
             .catch(error => console.error('[EquipEnhancePopWindow] 品质框加载失败', error));
         /** 从主区域同级取得等级栏，避免与物品图标内部的同名等级节点混淆 */
         const level = this.views['main_1'].parent.getChildByName('level');

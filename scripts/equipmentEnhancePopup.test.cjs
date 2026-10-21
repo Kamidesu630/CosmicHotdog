@@ -138,7 +138,7 @@ test('真实预制体展示多属性、百分比、单件战力及品质，确�
             assert.equal(popup.node.getChildByName('level').getChildByName('txt_1').getComponent('cc.Label').string, '+1');
             assert.equal(popup.node.getChildByName('level').getChildByName('txt_2').getComponent('cc.Label').string, '+2');
             assert.equal(popup.views.name.getChildByName('txt').getComponent('cc.Label').string, row.name);
-            assert.equal(popup.views.name.getChildByName('txt').getChildByName('grade').getComponent('cc.Sprite').spriteFrame, `item/img_item_grade_mini_${grade}/spriteFrame`);
+            assert.equal(popup.views.name.getChildByName('txt').getChildByName('grade').getComponent('cc.Sprite').spriteFrame, `icon/img_item_grade_mini_${grade}/spriteFrame`);
             assert.deepEqual(popup.views.item.getChildByName('item').getComponent(ItemIcon).data, { itemId, enhanceLevel: 2 });
             /** 强化前后的正式属性 */
             const before = equipment.getItemAttributes({ itemId, enhanceLevel: 1 });

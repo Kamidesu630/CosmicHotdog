@@ -237,11 +237,11 @@ export class ItemIcon extends BaseWindow {
         const frames = await Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common'),
             row.grade === undefined ? Promise.resolve(null) :
-                app.loadResMgr.loadAsset<SpriteFrame>(`item/img_item_grade_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
+                app.loadResMgr.loadAsset<SpriteFrame>(`icon/img_item_grade_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
             typeIndex === 0 ? Promise.resolve(null) :
-                app.loadResMgr.loadAsset<SpriteFrame>(`item/bg_item_type_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
+                app.loadResMgr.loadAsset<SpriteFrame>(`icon/bg_item_type_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
             typeIndex === 0 ? Promise.resolve(null) :
-                app.loadResMgr.loadAsset<SpriteFrame>(`item/icon_item_type_${typeIndex}/spriteFrame`, SpriteFrame, 'common'),
+                app.loadResMgr.loadAsset<SpriteFrame>(`icon/icon_item_type_${typeIndex}/spriteFrame`, SpriteFrame, 'common'),
         ]);
         if (version === this._version && isValid(this.node, true)) {
             this._loading = false;
