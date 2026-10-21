@@ -44,5 +44,15 @@
     "itemType": "enhanceMat",
     "currencyType": "gold",
     "price": 500
+  },
+  "20005": {
+    "key": "reviveCoin",
+    "name": "复活币",
+    "desc": "复活消耗1枚，免广告且不占复活次数。",
+    "itemPath": "item/icon_item_revive",
+    "itemType": "reviveCoin",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 1000
   }
 }

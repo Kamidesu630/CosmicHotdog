@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Label, RichText, Vec3 } from 'cc';
+﻿import { _decorator, Button, isValid, Label, RichText, Sprite, SpriteFrame, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -8,6 +8,7 @@ import { HeroController } from '../entity/hero/heroController';
 import { UnitController } from '../entity/unit/unitController';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
+import { REVIVE_COIN_ITEM_ID } from '../../model/userModel';
 
 const { ccclass } = _decorator;
 
@@ -25,6 +26,9 @@ export class OverWindow extends BaseWindow {
     /** 销毁时是否通知复活弹窗已关闭 */
     private _shouldNotifyReviveWindowClosed: boolean = false;
 
+    /** 复活入口原始广告图标 */
+    private _reviveAdIcon: SpriteFrame = null;
+
     constructor() {
         super();
         this.views['btn_1'] = null;
@@ -40,16 +44,18 @@ export class OverWindow extends BaseWindow {
         this.views['addTimeReviveTips'] = null;
         this.views['addTimeText'] = null;
         this.views['addTimeFreeText'] = null;
+        this.views['revivePlayAd'] = null;
     }
 
     public initUI(data?: any) {
-        super.initUI();
+        super.initUI(data);
         this.addListener();
-        this.refreshReviveButtonState();
-        this.updateTime(app.commonModel.battleElapsedSecond);
     }
 
-    public addListener() {
+    private addListener() {
+        this._reviveAdIcon = this.views['revivePlayAd'].getComponent(Sprite).spriteFrame;
+        this.refreshReviveButtonState();
+        this.updateTime(app.commonModel.battleElapsedSecond);
         // this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.retryGame);
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.reviveHero);
         // 暂停使用超时加时复活入口，保留供后续其他模式复用。
@@ -71,15 +77,22 @@ export class OverWindow extends BaseWindow {
             return;
         }
 
+        /** 有复活币时优先使用，不受广告复活次数限制 */
+        const useReviveCoin = app.userModel.reviveCoinCount > 0;
+        if (app.combatData.gameOverReason !== GameOverReason.HERO_DEAD ||
+            (!useReviveCoin && app.combatData.reviveCount >= app.gameRulesConfig.maxReviveCount)) {
+            return;
+        }
+
         this._isActionProcessing = true;
         this.setActionButtonInteractable(false);
         /** 复活流程是否已完成 */
         let hasCompletedRevive = false;
         try {
-            /** 是否完整观看激励视频 */
-            const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REVIVE);
-            if (!isRewarded) {
-                return;
+            if (!useReviveCoin) {
+                /** 是否完整观看激励视频 */
+                const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REVIVE);
+                if (!isRewarded) return;
             }
             const heroController = app.combatData.heroData.node.getComponent(HeroController);
             if (!(heroController instanceof HeroController)) {
@@ -87,6 +100,10 @@ export class OverWindow extends BaseWindow {
             }
             /** 玩家死亡世界坐标 */
             const heroDeathWorldPosition = app.combatData.heroDeathWorldPosition;
+            if (useReviveCoin && !app.userModel.consumeReviveCoin()) {
+                this.refreshReviveButtonState();
+                return;
+            }
             heroController.heroMoveScript.teleportToWorldPosition(heroDeathWorldPosition);
             heroController.reviveWithInvincible();
             this.executeReviveCleanup();
@@ -94,7 +111,7 @@ export class OverWindow extends BaseWindow {
             app.combatData.resetGameOverWarningRequested = true;
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
             app.audioMgr.resumeTargetBgm();
-            app.combatData.addReviveCount();
+            if (!useReviveCoin) app.combatData.addReviveCount();
             this._shouldNotifyReviveWindowClosed = true;
             this.closeSelf();
             hasCompletedRevive = true;
@@ -183,8 +200,12 @@ export class OverWindow extends BaseWindow {
         const gameOverReason = app.combatData.gameOverReason;
         /** 本局剩余复活次数 */
         const remainReviveCount = app.gameRulesConfig.maxReviveCount - app.combatData.reviveCount;
-        /** 是否仍可复活 */
-        const canRevive = remainReviveCount > 0;
+        /** 当前复活币库存 */
+        const reviveCoinCount = app.userModel.reviveCoinCount;
+        /** 是否优先使用复活币 */
+        const hasReviveCoin = reviveCoinCount > 0;
+        /** 有道具或剩余广告次数时允许复活 */
+        const canRevive = hasReviveCoin || remainReviveCount > 0;
         const isHeroDead = gameOverReason === GameOverReason.HERO_DEAD;
         // const isTimeOut = gameOverReason === GameOverReason.TIME_OUT;
         this.views['title2'].getComponent(Label).string = isHeroDead ? '是否复活？' : '时间耗尽';
@@ -195,17 +216,23 @@ export class OverWindow extends BaseWindow {
         this.views['btn_3'].active = false;
         /** 是否显示无广告免费文本 */
         const isGmNoAdMode = app.sdkMgr.isGmNoAdMode;
-        this.views['reviveText'].active = !isGmNoAdMode;
-        this.views['reviveFreeText'].active = isGmNoAdMode;
+        this.views['reviveText'].active = hasReviveCoin || !isGmNoAdMode;
+        this.views['reviveFreeText'].active = !hasReviveCoin && isGmNoAdMode;
+        this.views['revivePlayAd'].active = hasReviveCoin || !isGmNoAdMode;
+        this.refreshReviveIcon(hasReviveCoin).catch(error => {
+            console.error('[OverWindow] 复活币图标加载失败', error);
+        });
         this.views['addTimeText'].active = !isGmNoAdMode;
         this.views['addTimeFreeText'].active = isGmNoAdMode;
         this.views['reviveText'].getComponent(Label).string = '复活';
         /** 剩余复活次数提示文本 */
-        const reviveTipsText = `<b><outline color=#000000 width=2><color=#FFFFFF>（剩余复活次数:</color><color=#FF3131>${remainReviveCount}</color><color=#FFFFFF>）</color></outline></b>`;
+        const reviveTipsText = hasReviveCoin
+            ? `<b><outline color=#000000 width=2><color=#FFFFFF>（复活币:</color><color=#FF3131>${reviveCoinCount}</color><color=#FFFFFF>，本次消耗1枚）</color></outline></b>`
+            : `<b><outline color=#000000 width=2><color=#FFFFFF>（剩余复活次数:</color><color=#FF3131>${remainReviveCount}</color><color=#FFFFFF>）</color></outline></b>`;
         this.views['reviveTips'].getComponent(RichText).string = reviveTipsText;
         this.views['addTimeReviveTips'].getComponent(RichText).string = reviveTipsText;
         this.views['addTimeText'].getComponent(Label).string = remainReviveCount > 1 ? `复活(${remainReviveCount})` : '复活';
-        if (canRevive && isHeroDead) {
+        if (!hasReviveCoin && canRevive && isHeroDead) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REVIVE);
             return;
         }
@@ -213,6 +240,20 @@ export class OverWindow extends BaseWindow {
         // if (canRevive && isTimeOut) {
         //     app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ADD_TIME);
         // }
+    }
+
+    /** 按实际库存替换复活图标，异步结束时确认窗口仍有效 */
+    private async refreshReviveIcon(hasReviveCoin: boolean) {
+        /** 复活入口图像组件 */
+        const sprite = this.views['revivePlayAd'].getComponent(Sprite);
+        sprite.spriteFrame = this._reviveAdIcon;
+        if (hasReviveCoin) {
+            /** 复活币配置的通用物品图标路径 */
+            const row = app.dataConfig.getTable<Record<string, { itemPath: string }>>('consumableData')[String(REVIVE_COIN_ITEM_ID)];
+            /** 加载中的复活币图片 */
+            const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common');
+            if (isValid(this.node, true) && app.userModel.reviveCoinCount > 0) sprite.spriteFrame = frame;
+        }
     }
 
     /**更新持有金币*/

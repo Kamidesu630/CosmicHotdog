@@ -164,9 +164,36 @@ export interface IaaStatisticsCacheData {
     dayAd: number;
 }
 
+/** 复活币消耗品编号，与物品表保持一致 */
+export const REVIVE_COIN_ITEM_ID = 20005;
+
 export class UserModel{
     /** 普通消耗品按物品编号叠加的实际库存 */
     private _consumableCounts: Record<string, number> = Object.create(null);
+
+    /** 当前持有的复活币数量，未持有时库存没有对应记录 */
+    public get reviveCoinCount() {
+        /** 当前复活币库存记录 */
+        const count = this._consumableCounts[REVIVE_COIN_ITEM_ID];
+        return count === undefined ? 0 : count;
+    }
+
+    /** 扣除一枚复活币并持久化，保存失败恢复库存并抛出错误 */
+    public consumeReviveCoin() {
+        /** 本次扣除前的库存 */
+        const previous = this.reviveCoinCount;
+        if (previous === 0) return false;
+        if (previous === 1) delete this._consumableCounts[REVIVE_COIN_ITEM_ID];
+        else this._consumableCounts[REVIVE_COIN_ITEM_ID] = previous - 1;
+        try {
+            this.saveToLocalCache();
+        } catch (error) {
+            this._consumableCounts[REVIVE_COIN_ITEM_ID] = previous;
+            throw error;
+        }
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        return true;
+    }
 
     /** 汇总消耗品配置中的实际库存，碎片读取角色现有数量 */
     public getConsumableItems() {

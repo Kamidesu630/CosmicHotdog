@@ -13,7 +13,6 @@ import { BattleQuestPanel } from './battleQuestPanel';
 import type { SideQuestSaveData } from '../../systems/battleSideQuestSystem';
 import { EntrySelectWindow } from '../EntrySelect/entrySelectWindow';
 import { EntrySelectWindowInitData, entryWindowModel } from '../EntrySelect/entrySelectTypes';
-import { GuideArrowRegisterConfig, GuideArrowSystem } from './guideArrowSystem';
 import { HudProgressBar } from './hudProgressBar';
 import { BossHpBar } from './bossHpBar';
 import { BossBattleTransition } from './bossBattleTransition';
@@ -182,7 +181,6 @@ export class BattleCommon extends BaseWindow {
         this.views['stopBtn'] = null;
         this.views['hitRed'] = null;
         this.views['captureBar'] = null;
-        this.views['guideArrowRang'] = null;
         this.views['touch'] = null;
         this.views['topCommonBar'] = null;
         this.views['effectParent'] = null;
@@ -222,26 +220,6 @@ export class BattleCommon extends BaseWindow {
         this._battleDpsPanel = battleDpsPanel;
     }
 
-    /** 初始化引导箭头系统 */
-    private initGuideArrowSystem() {
-        /** 引导范围节点 */
-        const guideArrowRangeNode = this.views['guideArrowRang'];
-        /** 引导箭头系统脚本 */
-        let guideArrowSystem = guideArrowRangeNode.getComponent(GuideArrowSystem);
-        if (guideArrowSystem === null) {
-            guideArrowSystem = guideArrowRangeNode.addComponent(GuideArrowSystem);
-        }
-        /** 引导箭头注册配置列表 */
-        const guideConfigList: GuideArrowRegisterConfig[] = [
-            {
-                guideKey: 'capture_1099',
-                targetBuildingId: 1099,
-                arrowNodeName: 'guideArrow',
-            },
-        ];
-        guideArrowSystem.initUI(guideConfigList);
-    }
-
     /** 初始化 Boss 战黑幕转场脚本 */
     private initBossBattleTransition() {
         const blackNode = this.views['black'];
@@ -272,7 +250,6 @@ export class BattleCommon extends BaseWindow {
         this._rvoGroupNumRefreshElapsed = 0;
         this._lastDisplayedRvoGroupNum = -1;
         this.initBattleDpsPanel();
-        this.initGuideArrowSystem();
         this.initBossBattleTransition();
         app.combatData.commonBattleHUD = this;
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);

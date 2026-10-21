@@ -105,6 +105,9 @@ export class UnitStats extends BattleAttributeStats {
         this._basePickupRadius = this.readUnitOptionalNumber('pickupRadius', 0);
         this._resetBattleAttributeState();
         this._currentHealth = this.maxHealth;
+        if (this.unitController.unitType === 'elites' || this.isBossUnit()) {
+            this.showHpUi();
+        }
     }
 
     /** 受到伤害 */
@@ -230,7 +233,9 @@ export class UnitStats extends BattleAttributeStats {
             app.combatData.commonBattleHUD.refreshBossHp(this);
             return;
         }
-        this.showHpUi();
+        if (this.unitController.unitType === 'elites') {
+            this.showHpUi();
+        }
     }
 
     /** 血量归零后执行单位死亡链路 */
@@ -272,13 +277,12 @@ export class UnitStats extends BattleAttributeStats {
         if (this._isDead) {
             return;
         }
-        if (this.isBossUnit()) {
+        if (this.unitController.unitType !== 'elites' && !this.isBossUnit()) {
             return;
         }
 
         if (this.hpUiNode) {
             this.hpUiNode.script.refreshHp(this.currentHp, this.maxHealth);
-            this.hpUiNode.script.updateHideTime();
             return;
         }
         if (this._isCreatingHpUi) {
@@ -288,14 +292,17 @@ export class UnitStats extends BattleAttributeStats {
         this._isCreatingHpUi = true;
         /** 本次血条创建对应的单位生命周期版本 */
         const requestHpUiVersion = this._hpUiVersion;
+        /** 血条或标识初始化参数 */
         const data = {
             target: this._hpPosNode,
             ownerStats: this,
             maxHp: this.maxHealth,
             curHp: this.currentHp,
+            isBoss: this.isBossUnit(),
         };
         try {
-            const hpUiNode = await app.objectPoolManager.spawnAndInit('enemyHpBar', data, app.combatData.worldRoot.uiRoot);
+            /** 精英使用血条，Boss 使用独立常驻标识 */
+            const hpUiNode = await app.objectPoolManager.spawnAndInit(data.isBoss ? 'marking' : 'enemyHpBar', data, app.combatData.worldRoot.uiRoot);
             /** 当前血条脚本 */
             const hpBar = app.objectPoolManager.getCachedScript<EnemyHpBar>(hpUiNode);
 
@@ -309,7 +316,6 @@ export class UnitStats extends BattleAttributeStats {
                 script: hpBar,
             };
             hpBar.refreshHp(this.currentHp, this.maxHealth);
-            hpBar.updateHideTime();
         }
         finally {
             if (requestHpUiVersion === this._hpUiVersion) {

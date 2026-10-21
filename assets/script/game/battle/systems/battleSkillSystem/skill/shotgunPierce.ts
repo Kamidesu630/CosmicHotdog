@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+﻿import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -288,7 +288,6 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
             Vec3.subtract(this._baseDirection, this._targetWorldPosition, this._casterWorldPosition);
             if (this._baseDirection.lengthSqr() > 0) {
                 this._baseDirection.normalize();
-                this.notifyHeroWeaponAttackTarget(skillSource, targetNode);
                 return targetNode;
             }
         }

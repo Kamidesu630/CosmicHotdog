@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+﻿import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -250,7 +250,6 @@ export class RuneStrike extends BaseWeaponSkillConfig {
             } else {
                 this._lockedDirection.normalize();
             }
-            this.notifyHeroWeaponAttackTarget(skillSource, targetNode);
             return targetNode;
         }
 

@@ -1,4 +1,4 @@
-export enum AppEventType {
+﻿export enum AppEventType {
     /** 方尖碑修复完成，携带所属支线实例编号 */
     BATTLE_OBELISK_REPAIRED = 'BATTLE_OBELISK_REPAIRED',
     /**更新加载界面进度条 */
@@ -187,8 +187,6 @@ export enum AppEventType {
     UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT = "UPDATE_HERO_PASSIVE_SKILL_PROGRESS_EVENT",
     /**播放英雄被动技能触发反馈*/
     PLAY_HERO_PASSIVE_SKILL_TRIGGER_EFFECT_EVENT = "PLAY_HERO_PASSIVE_SKILL_TRIGGER_EFFECT_EVENT",
-    /**英雄武器锁定攻击目标*/
-    HERO_WEAPON_ATTACK_TARGET_EVENT = "HERO_WEAPON_ATTACK_TARGET_EVENT",
     /**触发属性三选一奖励*/
     TRIGGER_ATTRIBUTE_THREE_EVENT = "TRIGGER_ATTRIBUTE_THREE_EVENT",
     /**触发武器三选一奖励*/
@@ -198,4 +196,3 @@ export enum AppEventType {
     /**触发奖励三选一奖励*/
     TRIGGER_REWARD_THREE_EVENT = "TRIGGER_REWARD_THREE_EVENT",
 }
-

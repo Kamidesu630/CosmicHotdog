@@ -551,10 +551,9 @@ export class GameView extends BaseView {
         /** 直玩模式不结算局内金币 */
         let battleGoldRewardRate = 0;
         if (!app.directPlayMgr.isActive) {
-            /** 本次是否为当前关卡首次通关 */
-            const isFirstMapClear = app.userModel.recordMapClear(app.combatData.mapId);
-            /** 首次通关全额发放，重复通关发放一半 */
-            battleGoldRewardRate = isFirstMapClear ? 1 : 0.5;
+            app.userModel.recordMapClear(app.combatData.mapId);
+            /** 每次通关均全额发放本局金币 */
+            battleGoldRewardRate = 1;
             if (typeof tt !== 'undefined') {
                 /** 当前存档历史最高通关关卡 */
                 const highestClearedLevel = Math.max(app.userModel.level, app.userModel.highestClearedMapId);

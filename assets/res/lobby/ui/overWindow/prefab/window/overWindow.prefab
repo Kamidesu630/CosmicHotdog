@@ -6319,7 +6319,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "playAd",
+    "_name": "revivePlayAd",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
