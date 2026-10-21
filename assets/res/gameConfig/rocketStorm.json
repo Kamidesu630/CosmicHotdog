@@ -7,17 +7,17 @@
     "defaultCooldown": false,
     "damage": [
       45,
-      50,
-      55,
-      60,
-      65
+      45,
+      45,
+      54,
+      54
     ],
     "cooldown": [
       1,
-      0.85,
-      0.7,
-      0.65,
-      0.5
+      1,
+      0.8,
+      0.8,
+      0.8
     ],
     "attrId": [
       1
@@ -26,7 +26,8 @@
       101,
       108,
       103,
-      109
+      109,
+      106
     ],
     "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
     "effectiveDamageRangeScaleBase": 1,
@@ -36,13 +37,20 @@
     "projectileCount": 3,
     "waveCountByLevel": [
       1,
-      1,
       2,
       2,
-      3
+      2,
+      2
     ],
     "waveInterval": 0.25,
-    "spawnRadius": 50
+    "spawnRadius": 50,
+    "explosionRadiusByLevel": [
+      75,
+      75,
+      75,
+      75,
+      90
+    ]
   },
   "2": {
     "level": 1,

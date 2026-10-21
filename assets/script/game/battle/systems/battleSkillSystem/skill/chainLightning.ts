@@ -39,6 +39,8 @@ export class ChainLightning extends BaseWeaponSkillConfig {
 
     /** 每跳伤害衰减 */
     public configDamageDecay: number = 0;
+    /** 普通技能每级数值 */
+    public configDamageDecayByLevel: number[] = [];
 
     /** 相邻两跳的间隔 */
     public configJumpInterval: number = 0;
@@ -191,7 +193,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
             );
             hitUnitIdSet.add(currentTargetRuntime.unitId);
 
-            const jumpDamageDecay = this.configDamageDecay;
+            const jumpDamageDecay = this.readLevelNumberConfigValue(this.configDamageDecayByLevel, skillSource.skillLevel, 'damageDecay');
             const jumpEffectList = this.buildJumpEffectList(
                 baseEffectList,
                 jumpDamageDecay,

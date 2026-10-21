@@ -40,7 +40,9 @@ const TRAIN_FADE_DURATION_SECONDS = 0.33;
 @ccclass('TrainCharge')
 export class TrainCharge extends BaseWeaponSkillConfig {
     /** 碰撞长度 */
-    public configHitLength: number = 0;
+    public configHitLength: number[] = [];
+    /** 每级列车数量 */
+    public configProjectileCountByLevel: number[] = [];
 
     /** 碰撞宽度 */
     public configHitWidth: number = 0;
@@ -146,62 +148,66 @@ export class TrainCharge extends BaseWeaponSkillConfig {
     /** 执行一次列车冲刺 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
         await this.ensureProjectilePoolRegistered(skillSource.skillId);
-        const projectileResult = this.buildProjectileResult(skillSource, castResult, 0, 0);
-        /** 当前施法者运行时 */
-        const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
-        if (casterRuntime === null) {
-            throw new Error(`[TrainCharge] 列车冲刺施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+        /** 本次施放的列车数量 */
+        const projectileCount = this.readLevelNumberConfigValue(this.configProjectileCountByLevel, skillSource.skillLevel, 'projectileCountByLevel');
+        for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
+            const projectileResult = this.buildProjectileResult(skillSource, castResult, projectileIndex, 0);
+            /** 当前施法者运行时 */
+            const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
+            if (casterRuntime === null) {
+                throw new Error(`[TrainCharge] 列车冲刺施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
+            }
+            /** 当前属性脚本 */
+            const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+            /** 当前最终命中长度 */
+            const finalHitLength = this.buildHitLength(skillSource, attributeStats);
+            /** 当前最终命中宽度 */
+            const finalHitWidth = this.buildHitWidth(skillSource, attributeStats);
+            /** 当前弹丸与烟雾统一视觉缩放 */
+            const projectileVisualScale = this.buildProjectileVisualScale(finalHitWidth * 0.5);
+            /** 当前入场列车弹道快照 */
+            const trainProjectileResult: BattleSkillScriptProjectileResult = {
+                spawnWorldPosition: new Vec3(
+                    projectileResult.spawnWorldPosition.x,
+                    projectileResult.spawnWorldPosition.y,
+                    projectileResult.spawnWorldPosition.z,
+                ),
+                landingWorldPosition: new Vec3(
+                    projectileResult.landingWorldPosition.x,
+                    projectileResult.landingWorldPosition.y,
+                    projectileResult.landingWorldPosition.z,
+                ),
+                direction: new Vec3(
+                    projectileResult.direction.x,
+                    projectileResult.direction.y,
+                    projectileResult.direction.z,
+                ),
+                hasLandingPoint: true,
+            };
+            /** 当前目标节点快照 */
+            const targetNode = castResult.targetNode;
+            /** 当前技能效果快照 */
+            const skillEffectList = this.buildEffectList(skillSource, attributeStats);
+            /** 当前技能效果上下文快照 */
+            const skillEffectContext = this.buildEffectContext(skillSource);
+            await this.spawnFallEffect(
+                skillSource.skillId,
+                trainProjectileResult.spawnWorldPosition,
+                projectileVisualScale,
+                () => {
+                    this.spawnTrainProjectile(
+                        skillSource,
+                        targetNode,
+                        trainProjectileResult,
+                        finalHitLength,
+                        finalHitWidth,
+                        projectileVisualScale,
+                        skillEffectList,
+                        skillEffectContext,
+                    );
+                },
+            );
         }
-        /** 当前属性脚本 */
-        const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        /** 当前最终命中长度 */
-        const finalHitLength = this.buildHitLength(skillSource, attributeStats);
-        /** 当前最终命中宽度 */
-        const finalHitWidth = this.buildHitWidth(skillSource, attributeStats);
-        /** 当前弹丸与烟雾统一视觉缩放 */
-        const projectileVisualScale = this.buildProjectileVisualScale(finalHitWidth * 0.5);
-        /** 当前入场列车弹道快照 */
-        const trainProjectileResult: BattleSkillScriptProjectileResult = {
-            spawnWorldPosition: new Vec3(
-                projectileResult.spawnWorldPosition.x,
-                projectileResult.spawnWorldPosition.y,
-                projectileResult.spawnWorldPosition.z,
-            ),
-            landingWorldPosition: new Vec3(
-                projectileResult.landingWorldPosition.x,
-                projectileResult.landingWorldPosition.y,
-                projectileResult.landingWorldPosition.z,
-            ),
-            direction: new Vec3(
-                projectileResult.direction.x,
-                projectileResult.direction.y,
-                projectileResult.direction.z,
-            ),
-            hasLandingPoint: true,
-        };
-        /** 当前目标节点快照 */
-        const targetNode = castResult.targetNode;
-        /** 当前技能效果快照 */
-        const skillEffectList = this.buildEffectList(skillSource, attributeStats);
-        /** 当前技能效果上下文快照 */
-        const skillEffectContext = this.buildEffectContext(skillSource);
-        await this.spawnFallEffect(
-            skillSource.skillId,
-            trainProjectileResult.spawnWorldPosition,
-            projectileVisualScale,
-            () => {
-                this.spawnTrainProjectile(
-                    skillSource,
-                    targetNode,
-                    trainProjectileResult,
-                    finalHitLength,
-                    finalHitWidth,
-                    projectileVisualScale,
-                    skillEffectList,
-                    skillEffectContext,
-                );
-            },
-        );
     }
 
     /** 根据入场烟雾帧事件生成列车弹丸 */
@@ -400,7 +406,7 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 构建最终命中长度 */
     private buildHitLength(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        const hitLength = this.configHitLength;
+        const hitLength = this.readLevelNumberConfigValue(this.configHitLength, skillSource.skillLevel, 'hitLength');
         if (hitLength <= 0) {
             throw new Error(`[TrainCharge] 碰撞长度必须大于0: hitLength=${hitLength}`);
         }

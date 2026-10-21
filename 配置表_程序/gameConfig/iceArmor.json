@@ -14,9 +14,9 @@
     ],
     "cooldown": [
       15,
-      15,
       14,
       14,
+      13,
       13
     ],
     "attrId": [
@@ -28,9 +28,10 @@
       107,
       108,
       102,
-      104
+      104,
+      103
     ],
-    "desc": "每隔一段时间获得一个可抵御一次伤害的护盾，护盾消耗时造成伤害。",
+    "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。",
     "effectiveDamageRangeScaleBase": 1,
     "shieldDurationByLevel": [
       2,
@@ -47,7 +48,23 @@
       380
     ],
     "armorEntryDamageScale": 0.3,
-    "maxHpEntryDamageScale": 0.15
+    "maxHpEntryDamageScale": 0.15,
+    "maxShieldStacksByLevel": [
+      1,
+      1,
+      1,
+      1,
+      2
+    ],
+    "burstEnabledByLevel": [
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "burstKnockbackDistance": 120,
+    "burstKnockbackDuration": 0.15
   },
   "2": {
     "level": 1,

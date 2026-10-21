@@ -77,6 +77,21 @@ export class IceArmor extends BaseWeaponSkillConfig {
     /** 生命值词条伤害折算比例 */
     public configMaxHpEntryDamageScale: number = 0;
 
+    /** 普通替身符每级可储存层数 */
+    public configMaxShieldStacksByLevel: number[] = [];
+    /** 普通替身符每级是否开启消耗爆发 */
+    public configBurstEnabledByLevel: number[] = [];
+    /** 消耗替身符时的击退距离 */
+    public configBurstKnockbackDistance = 0;
+    /** 消耗替身符时的击退时长 */
+    public configBurstKnockbackDuration = 0;
+    /** 当前储存的普通替身符层数 */
+    private _shieldStacks = 0;
+    /** 击退目标坐标复用缓存 */
+    private _burstTargetPosition = new Vec3();
+    /** 击退方向复用缓存 */
+    private _burstKnockbackDirection = new Vec3();
+
     /** 当前自动循环版本号 */
     private _autoCastLoopVersion: number = 0;
 
@@ -178,6 +193,7 @@ export class IceArmor extends BaseWeaponSkillConfig {
         this._autoCastLoopVersion += 1;
         this._isAutoCasting = false;
         this._isShieldActive = false;
+        this._shieldStacks = 0;
         this._shieldVersion += 1;
         this.resolveShieldConsumedWait();
         this.releaseShieldEffectNode(skillSource.skillId);
@@ -220,6 +236,22 @@ export class IceArmor extends BaseWeaponSkillConfig {
 
     /** 执行一次护盾开启、等待与爆发结算 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime) {
+        if (!this.configIsAdvancedWeapon) {
+            /** 普通替身符按间隔补充一层，达到上限时等待消耗 */
+            const capacity = this.readLevelNumberConfigValue(this.configMaxShieldStacksByLevel, skillSource.skillLevel, 'maxShieldStacksByLevel');
+            if (this._shieldStacks >= capacity) return;
+            /** 补充时锁定爆发伤害与范围 */
+            const stats = this.getAttributeStats(this.getCasterRuntime(skillSource).stats, skillSource.skillId);
+            this._burstEffectList = [this.buildBurstDamage(stats, skillSource.skillRuntimeConfig, skillSource.skillLevel)];
+            this._burstRadius = stats.buildSkillRangeValue(this.readBurstRadius(skillSource), skillSource.skillRuntimeConfig);
+            this._shieldStacks++;
+            if (!this._isShieldActive) {
+                /** 第一层开启护盾表现，后续叠层不重复创建 */
+                const version = this.activateShield();
+                await this.showShieldEffect(skillSource, version);
+            }
+            return;
+        }
         const loopVersion = this._autoCastLoopVersion;
         /** 护盾开启即锁定攻击、转伤及几何，受击爆发不重读属性 */
         const attributeStats = this.getAttributeStats(this.getCasterRuntime(skillSource).stats, skillSource.skillId);
@@ -276,6 +308,18 @@ export class IceArmor extends BaseWeaponSkillConfig {
         if (!this._isShieldActive) {
             return false;
         }
+        if (!this.configIsAdvancedWeapon) {
+            this._shieldStacks--;
+            if (this._shieldStacks === 0) {
+                this._isShieldActive = false;
+                this._shieldVersion++;
+                this.releaseShieldEffectNode(skillSource.skillId);
+            }
+            if (this.readLevelNumberConfigValue(this.configBurstEnabledByLevel, skillSource.skillLevel, 'burstEnabledByLevel') > 0) {
+                this.applyBurstDamage(skillSource);
+            }
+            return true;
+        }
         const shieldVersion = this._shieldVersion;
         this.finishShieldAndBurst(skillSource, shieldVersion);
         return true;
@@ -320,6 +364,13 @@ export class IceArmor extends BaseWeaponSkillConfig {
             burstRadius,
         );
         for (let i = 0; i < targetRuntimeList.length; i++) {
+            if (!this.configIsAdvancedWeapon) {
+                app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntimeList[i].node, this._burstTargetPosition);
+                Vec3.subtract(this._burstKnockbackDirection, this._burstTargetPosition, this._burstCenterWorldPosition);
+                if (this._burstKnockbackDirection.lengthSqr() === 0) this._burstKnockbackDirection.set(1, 0, 0);
+                app.combatData.battleEffectSystem.applyKnockbackEffect(this._burstKnockbackDirection,
+                    this.configBurstKnockbackDistance, this.configBurstKnockbackDuration, targetRuntimeList[i].node);
+            }
             app.combatData.battleEffectSystem.applyEffectList(
                 effectList,
                 effectContext,

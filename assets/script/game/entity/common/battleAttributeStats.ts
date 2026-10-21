@@ -653,10 +653,14 @@ export abstract class BattleAttributeStats extends BaseWindow {
         /** 冷却速度百分比和固定减秒分别加算 */
         const speed = this.readSkillModifiers('cooldownSpeed', 'cooldownReduce', 108, skillRuntimeConfig);
         const reduction = this.readSkillModifiers('cooldownReduction', 'cooldownReduce', 108, skillRuntimeConfig);
-        if (speed.percent <= -100) throw new Error('[技能属性] 冷却速度必须大于-100%');
+        /** 更漏按词条描述直接缩短攻击间隔，其他来源继续提高冷却速度 */
+        const entryReduction = skillRuntimeConfig === undefined || hasSkillRuntimeAffectedEntryId(skillRuntimeConfig, 108)
+            ? this.getEntryEffectValue(108, 'addCooldownReducePct') : 0;
+        const speedPercent = speed.percent - entryReduction;
+        if (speedPercent <= -100) throw new Error('[技能属性] 冷却速度必须大于-100%');
         /** 普通技能最低冷却，连续技能零冷却在入口豁免 */
         const minimum = skillRuntimeConfig === undefined ? 0.2 : this.readSkillCoefficient(skillRuntimeConfig, 'minCooldownSeconds');
-        return Math.max(minimum, (baseCooldown / (1 + speed.percent / 100) - reduction.flat));
+        return Math.max(minimum, (baseCooldown / (1 + speedPercent / 100) * Math.max(0, 1 - entryReduction / 100) - reduction.flat));
     }
 
     /** 计算技能最终暴击率，按局外基础池与局内词条分层结算 */

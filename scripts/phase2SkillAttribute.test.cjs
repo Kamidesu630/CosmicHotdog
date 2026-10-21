@@ -225,7 +225,7 @@ for (const [id, registration] of Object.entries(registrations)) {
             host.configMaxHpEntryDamageScale = 0.15;
         } else {
             /** 在实际施法方法构建效果后终止，不执行引擎表现及异步攻击循环。 */
-            const Methods = currentMethods(skillRoot + script + '.ts', ['castWeaponSkill'], { app, PERMANENT_ORBIT_SWORD_DURATION: -1 });
+            const Methods = currentMethods(skillRoot + script + '.ts', ['castWeaponSkill'], { app, PERMANENT_ORBIT_SWORD_DURATION: -1, ORBIT_SWORD_ROTATE_SPEED: 360 });
             host = new Methods();
             host.getCasterRuntime = () => ({ stats: hero });
             host.getAttributeStats = () => hero;
@@ -233,6 +233,8 @@ for (const [id, registration] of Object.entries(registrations)) {
             host.configDamageByLevel = skillConfig.damage;
             host.configSwordCountByLevel = skillConfig.swordCountByLevel;
             host.configDurationByLevel = skillConfig.durationByLevel;
+            host.configRotateSpeedByLevel = skillConfig.rotateSpeedByLevel;
+            host.configIsAdvancedWeapon = Number(id) >= 10000;
             host.buildSwordCount = (_source, _stats, base) => base;
             host.buildDuration = (_source, _stats, base) => base;
             host.buildSearchRange = () => 100;

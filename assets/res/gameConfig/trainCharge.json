@@ -31,8 +31,21 @@
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "searchRange": 500,
-    "hitLength": 700,
+    "hitLength": [
+      700,
+      700,
+      840,
+      840,
+      840
+    ],
     "hitWidth": 120,
-    "spawnRadius": 300
+    "spawnRadius": 300,
+    "projectileCountByLevel": [
+      1,
+      1,
+      1,
+      1,
+      2
+    ]
   }
 }

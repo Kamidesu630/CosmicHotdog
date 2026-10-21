@@ -84,7 +84,11 @@ export class FireBow extends BaseWeaponSkillConfig {
     public configDotRadius: number = 0;
 
     /** 火圈持续时间 */
-    public configDotDuration: number = 0;
+    public configDotDuration: number[] = [];
+    /** 每级火圈减速百分比 */
+    public configSlowPercentByLevel: number[] = [];
+    /** 火圈减速持续秒数 */
+    public configSlowDuration = 0;
 
     /** 火圈伤害间隔 */
     public configDotTickInterval: number = 0;
@@ -243,9 +247,12 @@ export class FireBow extends BaseWeaponSkillConfig {
         const waveInterval = this.buildWaveInterval(this.configWaveInterval);
         const hitEffectList = this.buildHitEffectList(skillSource, attributeStats);
         const dotEffectList = this.buildDotEffectList(skillSource, attributeStats);
+        /** 五级火圈每次伤害同时刷新减速 */
+        const slowPercent = this.readLevelNumberConfigValue(this.configSlowPercentByLevel, skillSource.skillLevel, 'slowPercentByLevel');
+        if (slowPercent > 0) dotEffectList.push({ effectId: 0, name: '火圈减速', effectKey: 'slow', value: slowPercent, duration: this.configSlowDuration });
         const effectContext = this.buildEffectContext(skillSource);
         const finalDotRadius = this.buildFinalDotRadius(skillSource, attributeStats, this.configDotRadius);
-        const finalDotDuration = this.buildFinalDotDuration(skillSource, attributeStats, this.configDotDuration);
+        const finalDotDuration = this.buildFinalDotDuration(skillSource, attributeStats, this.readLevelNumberConfigValue(this.configDotDuration, skillSource.skillLevel, 'dotDuration'));
         const finalDotTickInterval = this.buildDotTickInterval(this.configDotTickInterval);
         const finalDotVisualScale = this.buildDotVisualScale(finalDotRadius);
 

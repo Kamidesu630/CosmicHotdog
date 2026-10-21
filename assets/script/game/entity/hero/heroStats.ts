@@ -740,6 +740,11 @@ export class HeroStats extends BattleAttributeStats {
         return this.readCharacterAttribute('hpRegen', 0);
     }
 
+    /** 叠加每秒自然生命回复固定值 */
+    public addNaturalHpRegen(addValue: number) {
+        this.recordCharacterAttribute('hpRegen', 'FLAT', addValue);
+    }
+
     /** 叠加自然生命回复百分比 */
     public addNaturalHpRegenPercent(addPercent: number) {
         this.recordCharacterAttribute('hpRegen', 'ADD_PERCENT', addPercent);

@@ -74,6 +74,8 @@ export class RocketStorm extends BaseWeaponSkillConfig {
 
     /** 火箭爆炸伤害半径 */
     public configExplosionRadius: number = 0;
+    /** 普通技能每级数值 */
+    public configExplosionRadiusByLevel: number[] = [];
 
     /** 已注册弹丸对象池键集合 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -375,7 +377,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         const rangeScale = this.readDamageRangeScale(effectList);
         const hitRadius = ROCKET_PROJECTILE_HIT_RADIUS * rangeScale;
         /** 当前爆炸范围 */
-        const damageRange = this.configExplosionRadius * rangeScale;
+        const damageRange = this.readLevelNumberConfigValue(this.configExplosionRadiusByLevel, skillSource.skillLevel, 'explosionRadius') * rangeScale;
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
@@ -441,7 +443,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         /** 最终爆炸半径 */
         const finalExplosionRadius = attributeStats.buildSkillRangeValue(
-            this.configExplosionRadius,
+            this.readLevelNumberConfigValue(this.configExplosionRadiusByLevel, skillSource.skillLevel, 'explosionRadius'),
             this.buildAttributeSkillConfig(),
         );
         return this.configSearchRange + this.buildSpawnRadius() + finalExplosionRadius;

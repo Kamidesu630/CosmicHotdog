@@ -39,12 +39,26 @@
     "projectileCountByLevel": [
       1,
       2,
+      2,
       3,
-      4,
-      5
+      3
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3
+    "moveSpeedToDamageRatio": 0.3,
+    "projectileHitRadiusByLevel": [
+      50,
+      50,
+      65,
+      65,
+      65
+    ],
+    "projectileFlySpeedByLevel": [
+      1000,
+      1000,
+      1000,
+      1000,
+      1200
+    ]
   },
   "2": {
     "level": 1,

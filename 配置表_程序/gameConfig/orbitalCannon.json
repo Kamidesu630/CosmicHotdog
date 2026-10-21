@@ -13,11 +13,11 @@
       1800
     ],
     "cooldown": [
-      70,
-      60,
-      52,
-      42,
-      33
+      30,
+      25,
+      25,
+      20,
+      20
     ],
     "attrId": [
       1
@@ -26,15 +26,30 @@
       101,
       108,
       106,
-      110
+      110,
+      103
     ],
-    "desc": "在自身周围随机区域引发1次爆炸，对爆炸范围敌人造成高额伤害。",
+    "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
     "experienceBonusDamageRatio": 0.1,
-    "advancedExperienceDropMultiplier": 1.5
+    "advancedExperienceDropMultiplier": 1.5,
+    "explosionRadiusByLevel": [
+      400,
+      400,
+      480,
+      480,
+      480
+    ],
+    "explosionCountByLevel": [
+      1,
+      1,
+      1,
+      1,
+      2
+    ]
   },
   "2": {
     "level": 1,

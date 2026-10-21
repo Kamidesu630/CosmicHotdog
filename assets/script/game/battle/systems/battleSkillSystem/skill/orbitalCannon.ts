@@ -62,6 +62,10 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
 
     /** 爆炸伤害半径 */
     public configExplosionRadius: number = 0;
+    /** 普通天雷每级爆炸半径 */
+    public configExplosionRadiusByLevel: number[] = [];
+    /** 普通天雷每级轰击次数 */
+    public configExplosionCountByLevel: number[] = [];
 
     /** 累计经验转伤害比例 */
     public configExperienceBonusDamageRatio: number = 0;
@@ -165,8 +169,8 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
         const casterRuntime = this.getCasterRuntime(skillSource);
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const heroStats = this.getHeroStats(skillSource);
-        const explosionCount = this.buildExplosionCount();
-        const explosionRadius = this.buildExplosionRadius(attributeStats, skillSource.skillRuntimeConfig);
+        const explosionCount = this.buildExplosionCount(skillSource);
+        const explosionRadius = this.buildExplosionRadius(attributeStats, skillSource.skillRuntimeConfig, skillSource.skillLevel);
         const damageEffectList = this.buildDamageEffectList(skillSource, attributeStats, heroStats);
         const effectContext = this.buildEffectContext(skillSource);
 
@@ -270,8 +274,9 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
     }
 
     /** 构建最终爆炸次数 */
-    private buildExplosionCount() {
-        const explosionCount = this.configExplosionCount | 0;
+    private buildExplosionCount(skillSource: BattleSkillSourceRuntime) {
+        const explosionCount = this.configIsAdvancedWeapon ? this.configExplosionCount
+            : this.readLevelNumberConfigValue(this.configExplosionCountByLevel, skillSource.skillLevel, 'explosionCountByLevel');
         if (explosionCount <= 0) {
             throw new Error(`[OrbitalCannon] 爆炸次数必须大于0: count=${this.configExplosionCount}`);
         }
@@ -279,8 +284,9 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
     }
 
     /** 构建最终爆炸半径 */
-    private buildExplosionRadius(attributeStats: BattleAttributeStats, skillRuntimeConfig: BattleSkillRuntimeConfig) {
-        const explosionRadius = this.configExplosionRadius;
+    private buildExplosionRadius(attributeStats: BattleAttributeStats, skillRuntimeConfig: BattleSkillRuntimeConfig, skillLevel: number) {
+        const explosionRadius = this.configIsAdvancedWeapon ? this.configExplosionRadius
+            : this.readLevelNumberConfigValue(this.configExplosionRadiusByLevel, skillLevel, 'explosionRadiusByLevel');
         if (explosionRadius <= 0) {
             throw new Error(`[OrbitalCannon] 爆炸半径必须大于0: radius=${explosionRadius}`);
         }

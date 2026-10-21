@@ -13,7 +13,11 @@
       140
     ],
     "cooldown": [
-      2.5
+      2.5,
+      2.5,
+      2.5,
+      2,
+      2
     ],
     "attrId": [
       1,
@@ -31,16 +35,31 @@
     "searchRange": 700,
     "projectileCountByLevel": [
       1,
-      1,
-      1,
-      1,
-      1
+      2,
+      2,
+      3,
+      3
     ],
     "projectileCountPerWave": 3,
     "projectileAngle": 30,
     "projectileSpawnRadius": 60,
     "waveInterval": 0.3,
     "projectileFlyDistance": 1000,
-    "projectileHitRadius": 25
+    "projectileHitRadius": [
+      25,
+      25,
+      30,
+      30,
+      30
+    ],
+    "burnDamageByLevel": [
+      0,
+      0,
+      0,
+      0,
+      20
+    ],
+    "burnDuration": 3,
+    "burnTickInterval": 1
   }
 }

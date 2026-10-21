@@ -1265,7 +1265,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 147,
+      "width": 171,
       "height": 67.8
     },
     "_anchorPoint": {
@@ -1291,11 +1291,11 @@
     "__prefab": {
       "__id__": 50
     },
-    "_lineHeight": 30,
+    "_lineHeight": 26,
     "_string": "所有攻击减少百分之8",
     "_horizontalAlign": 1,
     "_verticalAlign": 0,
-    "_fontSize": 20,
+    "_fontSize": 18,
     "_fontColor": {
       "__type__": "cc.Color",
       "r": 255,
@@ -1303,7 +1303,7 @@
       "b": 255,
       "a": 255
     },
-    "_maxWidth": 147,
+    "_maxWidth": 171,
     "_fontFamily": "Arial",
     "_font": null,
     "_isSystemFontUsed": true,

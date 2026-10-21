@@ -8,12 +8,16 @@
     "damage": [
       60,
       80,
-      100,
+      96,
       120,
       140
     ],
     "cooldown": [
-      2.5
+      2.5,
+      2,
+      2,
+      2,
+      2
     ],
     "attrId": [
       1
@@ -33,13 +37,28 @@
       3,
       4,
       5,
-      6,
-      7
+      5,
+      5
     ],
     "projectileInterval": 0.05,
     "waveInterval": 0.1,
     "projectileFlyDistance": 1500,
-    "projectileHitRadius": 20
+    "projectileHitRadius": 20,
+    "scatterCountByLevel": [
+      0,
+      0,
+      0,
+      2,
+      2
+    ],
+    "scatterAngle": 30,
+    "explosionRadiusByLevel": [
+      0,
+      0,
+      0,
+      0,
+      75
+    ]
   },
   "2": {
     "level": 1,

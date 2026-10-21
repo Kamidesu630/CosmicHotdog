@@ -7,17 +7,17 @@
     "defaultCooldown": false,
     "damage": [
       100,
-      190,
-      280,
-      370,
-      460
+      100,
+      100,
+      100,
+      120
     ],
     "cooldown": [
       5.5,
-      4,
-      4,
-      2.5,
-      2.5
+      5.5,
+      5.5,
+      4.4,
+      4.4
     ],
     "attrId": [
       1
@@ -34,13 +34,20 @@
     "jumpCountByLevel": [
       5,
       5,
-      7,
-      7,
-      9
+      6,
+      6,
+      6
     ],
     "jumpRadius": 300,
     "damageDecay": 0.2,
-    "jumpInterval": 0.05
+    "jumpInterval": 0.05,
+    "damageDecayByLevel": [
+      0.2,
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ]
   },
   "2": {
     "level": 1,

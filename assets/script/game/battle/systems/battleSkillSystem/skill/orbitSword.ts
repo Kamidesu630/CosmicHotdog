@@ -83,6 +83,12 @@ export class OrbitSword extends BaseWeaponSkillConfig {
 
     /** 单次命中直径 */
     public configHitDiameter: number = 0;
+    /** 普通剑每级命中直径 */
+    public configHitDiameterByLevel: number[] = [];
+    /** 普通剑每级旋转角速度 */
+    public configRotateSpeedByLevel: number[] = [];
+    /** 本轮旋转速度快照 */
+    private _rotateSpeed = ORBIT_SWORD_ROTATE_SPEED;
 
     /** 剑世界坐标缓存 */
     private _swordWorldPosition: Vec3 = new Vec3();
@@ -195,6 +201,8 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         castResult: BattleSkillCastResult,
     ) {
         this._pendingImmediateRecast = false;
+        this._rotateSpeed = this.configIsAdvancedWeapon ? ORBIT_SWORD_ROTATE_SPEED
+            : this.readLevelNumberConfigValue(this.configRotateSpeedByLevel, skillSource.skillLevel, 'rotateSpeedByLevel');
         app.audioMgr.playOrbitSwordHitClip();
 
         /** 玩家身体背层节点 */
@@ -252,7 +260,8 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         const baseOrbitRadius = swordInstanceList[0].swordNode.position.y;
         this.applyOrbitRadius(swordInstanceList, baseOrbitRadius);
         /** 基础命中直径 */
-        const baseHitDiameter = this.configHitDiameter;
+        const baseHitDiameter = this.configIsAdvancedWeapon ? this.configHitDiameter
+            : this.readLevelNumberConfigValue(this.configHitDiameterByLevel, skillSource.skillLevel, 'hitDiameterByLevel');
         /** 最终命中直径 */
         const hitDiameter = this.buildHitDiameter(skillSource, attributeStats, baseHitDiameter);
         this.applySwordHitDiameter(swordInstanceList, hitDiameter);
@@ -281,7 +290,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
                     this._pendingImmediateRecast = true;
                     return;
                 }
-                orbitRootNode.angle += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
+                orbitRootNode.angle += this._rotateSpeed * deltaSeconds;
 
                 while (nextSpawnIndex < swordInstanceList.length) {
                     if (elapsedDuration < nextSpawnTime) {
@@ -297,7 +306,6 @@ export class OrbitSword extends BaseWeaponSkillConfig {
                     effectList,
                     effectContext,
                     swordInstanceList,
-                    this.isAdvancedSkill(),
                     hitDiameter,
                     deltaSeconds,
                 );
@@ -429,7 +437,6 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         swordInstanceList: OrbitSwordInstance[],
-        isAdvancedSkill: boolean,
         hitDiameter: number,
         deltaSeconds: number,
     ) {
@@ -441,7 +448,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
             }
 
             this.updateSwordHitCycle(swordInstance, deltaSeconds);
-            swordInstance.rotationDegreeSinceHitCheck += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
+            swordInstance.rotationDegreeSinceHitCheck += this._rotateSpeed * deltaSeconds;
             swordInstance.swordNode.getWorldPosition(this._swordWorldPosition);
             this._swordHitEndLocalPosition.set(0, hitDiameter, 0);
             Vec3.transformMat4(
@@ -477,9 +484,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
                 }
                 hitUnitIdSet.add(targetRuntime.unitId);
                 app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetRuntime.node);
-                if (isAdvancedSkill) {
-                    this.applyAdvancedKnockback(targetRuntime);
-                }
+                this.applySwordKnockback(targetRuntime);
             }
             swordInstance.previousHitSegmentStartWorldPosition.set(this._swordWorldPosition);
             swordInstance.previousHitSegmentEndWorldPosition.set(this._swordHitEndWorldPosition);
@@ -489,7 +494,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
 
     /** 推进单把剑的命中周期 */
     private updateSwordHitCycle(swordInstance: OrbitSwordInstance, deltaSeconds: number) {
-        swordInstance.rotationDegreeSinceHitReset += ORBIT_SWORD_ROTATE_SPEED * deltaSeconds;
+        swordInstance.rotationDegreeSinceHitReset += this._rotateSpeed * deltaSeconds;
         if (swordInstance.rotationDegreeSinceHitReset < 360) {
             return;
         }
@@ -677,21 +682,17 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         return distanceX * distanceX + distanceY * distanceY + distanceZ * distanceZ <= hitRadius * hitRadius;
     }
 
-    /** 对进化旋风切割器命中的敌人施加击退 */
-    private applyAdvancedKnockback(targetRuntime: BattleUnitRuntime) {
+    /** 对环绕剑命中的敌人施加击退 */
+    private applySwordKnockback(targetRuntime: BattleUnitRuntime) {
         this.readUnitWorldPosition(targetRuntime, this._targetWorldPosition);
         Vec3.subtract(this._knockbackDirection, this._targetWorldPosition, this._swordWorldPosition);
+        if (this._knockbackDirection.lengthSqr() === 0) this._knockbackDirection.set(1, 0, 0);
         app.combatData.battleEffectSystem.applyKnockbackEffect(
             this._knockbackDirection,
             this.configKnockbackDistance,
             this.configKnockbackDuration,
             targetRuntime.node,
         );
-    }
-
-    /** 判断是否为永久环绕的进化旋风切割器 */
-    private isAdvancedSkill() {
-        return this.configIsAdvancedWeapon;
     }
 
     /** 构建最终剑数量 */
@@ -720,7 +721,8 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const baseSwordCount = this.readLevelNumberConfigValue(this.configSwordCountByLevel, skillSource.skillLevel, 'swordCountByLevel');
         const latestSwordCount = this.buildSwordCount(skillSource, attributeStats, baseSwordCount);
-        const latestHitDiameter = this.buildHitDiameter(skillSource, attributeStats, this.configHitDiameter);
+        const latestHitDiameter = this.buildHitDiameter(skillSource, attributeStats, this.configIsAdvancedWeapon ? this.configHitDiameter
+            : this.readLevelNumberConfigValue(this.configHitDiameterByLevel, skillSource.skillLevel, 'hitDiameterByLevel'));
         return latestSwordCount !== currentSwordCount || latestHitDiameter !== currentHitDiameter;
     }
 
@@ -773,7 +775,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         if (angleStep <= 0) {
             throw new Error(`[OrbitSword] 环绕剑夹角必须大于0: angleStep=${angleStep}`);
         }
-        return angleStep / ORBIT_SWORD_ROTATE_SPEED;
+        return angleStep / this._rotateSpeed;
     }
 
     /** 读取单位世界坐标 */

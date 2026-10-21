@@ -1,4 +1,4 @@
-import { _decorator, Animation, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleUnitRuntime, BulletSegmentHitResult } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
@@ -74,6 +74,7 @@ export class PrimaryBullet extends bulletBase {
         this._isWaitingFinishCheck = false;
         this.ignoredHitUnitId = 0;
         this.skillEffectList = null;
+        this.onSkillHit = null;
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
@@ -282,6 +283,7 @@ export class PrimaryBullet extends bulletBase {
         this._isWaitingFinishCheck = false;
         this.onBeforeRecycle();
         this.skillEffectList = null;
+        this.onSkillHit = null;
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';

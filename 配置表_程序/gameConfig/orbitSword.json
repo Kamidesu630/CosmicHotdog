@@ -9,8 +9,8 @@
       50,
       50,
       55,
-      55,
-      60
+      66,
+      66
     ],
     "cooldown": [
       3
@@ -42,9 +42,23 @@
       8,
       8,
       9,
-      9
+      10
     ],
-    "hitDiameter": 130
+    "hitDiameter": 130,
+    "rotateSpeedByLevel": [
+      360,
+      432,
+      432,
+      432,
+      432
+    ],
+    "hitDiameterByLevel": [
+      130,
+      130,
+      156,
+      156,
+      156
+    ]
   },
   "2": {
     "level": 1,

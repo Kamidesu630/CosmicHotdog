@@ -69,6 +69,10 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
     /** 回旋镖命中半径 */
     public configProjectileHitRadius: number = 0;
+    /** 普通飞镜每级尺寸 */
+    public configProjectileHitRadiusByLevel: number[] = [];
+    /** 普通飞镜每级飞行速度 */
+    public configProjectileFlySpeedByLevel: number[] = [];
 
     /** 移动速度转伤比例 */
     public configMoveSpeedToDamageRatio: number = 0;
@@ -366,12 +370,14 @@ export class Boomerang extends BaseWeaponSkillConfig {
         const bulletScript = this.getBulletScript(bulletNode);
         /** 主弹与散射弹使用同次施法范围 */
         const rangeScale = this.readDamageRangeScale(effectList);
-        const finalHitRadius = this.buildBaseProjectileHitRadius(this.configProjectileHitRadius) * rangeScale;
+        const finalHitRadius = this.buildBaseProjectileHitRadius(this.configIsAdvancedWeapon ? this.configProjectileHitRadius
+            : this.readLevelNumberConfigValue(this.configProjectileHitRadiusByLevel, skillSource.skillLevel, 'projectileHitRadiusByLevel')) * rangeScale;
         const finalFlyDistance = this.buildBaseSearchRange(this.configSearchRange) * rangeScale;
         const finalScatterFlyDistance = this.configScatterProjectileFlyDistance * rangeScale;
         const finalScatterHitRadius = this.configScatterProjectileHitRadius * rangeScale;
         bulletScript.poolKey = projectilePoolKey;
-        bulletScript.flySpeed = this.buildFlySpeed(this.configProjectileFlySpeed, '回旋镖');
+        bulletScript.flySpeed = this.buildFlySpeed(this.configIsAdvancedWeapon ? this.configProjectileFlySpeed
+            : this.readLevelNumberConfigValue(this.configProjectileFlySpeedByLevel, skillSource.skillLevel, 'projectileFlySpeedByLevel'), '回旋镖');
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);

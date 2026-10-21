@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+﻿import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { EffectRuntime } from '../../../../cfg/effectRuntimeData';
@@ -70,6 +70,22 @@ interface KnockbackEffectInstance {
     speed: number;
 }
 
+/** 同技能在同目标上的可刷新持续伤害 */
+interface DamageOverTimeInstance {
+    /** 目标单位编号 */
+    unitId: number;
+    /** 施放时锁定的伤害效果 */
+    effectList: EffectRuntime[];
+    /** 技能来源上下文 */
+    context: EffectApplyContext;
+    /** 剩余持续秒数 */
+    remainingDuration: number;
+    /** 距下次伤害的秒数 */
+    tickRemaining: number;
+    /** 伤害间隔秒数 */
+    tickInterval: number;
+}
+
 @ccclass('BattleEffectSystem')
 export class BattleEffectSystem extends BaseWindow {
     /**战斗效果脚本*/
@@ -83,6 +99,9 @@ export class BattleEffectSystem extends BaseWindow {
 
     /** 击退效果实例列表 */
     private _knockbackEffectList: KnockbackEffectInstance[] = [];
+
+    /** 仅在存在点燃时推进的持续伤害实例 */
+    private _damageOverTimeList: DamageOverTimeInstance[] = [];
 
     /** 正在击退的单位编号集合 */
     private _knockbackUnitIdSet: Set<number> = new Set();
@@ -118,11 +137,12 @@ export class BattleEffectSystem extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
-        if (this._timedEffectList.length === 0 && this._controlEffectList.length === 0 && this._knockbackEffectList.length === 0) {
+        if (this._timedEffectList.length === 0 && this._controlEffectList.length === 0 && this._knockbackEffectList.length === 0 && this._damageOverTimeList.length === 0) {
             return;
         }
         /** 当前局内时间增量 */
         const battleDeltaSeconds = app.combatData.battleTimeSystem.deltaSeconds;
+        this.updateDamageOverTime(battleDeltaSeconds);
 
         const dirtyUnitIdSet: Set<number> = new Set();
         for (let i = this._timedEffectList.length - 1; i >= 0; i--) {
@@ -165,6 +185,47 @@ export class BattleEffectSystem extends BaseWindow {
 
         this.updateKnockbackEffects(dt);
         this.refreshTimedEffectModifiers(dirtyUnitIdSet);
+    }
+
+    /** 命中刷新同技能点燃，不额外堆叠同来源实例 */
+    public applyDamageOverTime(effect: EffectRuntime, interval: number, duration: number, context: EffectApplyContext, targetNode: Node) {
+        if (interval <= 0 || duration <= 0) throw new Error('[BattleEffectSystem] 持续伤害间隔和时长必须大于零');
+        /** 命中后目标可能已经死亡并注销 */
+        const target = this.ensureTargetNode(targetNode);
+        if (target === null) return;
+        /** 同目标同技能已有的点燃 */
+        const existing = this._damageOverTimeList.find(item => item.unitId === target.unitId
+            && item.context.sourceId === context.sourceId && item.context.sourceType === context.sourceType);
+        if (existing !== undefined) {
+            existing.effectList[0] = effect;
+            existing.context = context;
+            existing.remainingDuration = duration;
+            existing.tickInterval = interval;
+            existing.tickRemaining = Math.min(existing.tickRemaining, interval);
+            return;
+        }
+        this._damageOverTimeList.push({ unitId: target.unitId, effectList: [effect], context, remainingDuration: duration,
+            tickRemaining: interval, tickInterval: interval });
+    }
+
+    /** 只推进仍存活目标的点燃，伤害沿用施放快照与正常防御结算 */
+    private updateDamageOverTime(dt: number) {
+        for (let index = this._damageOverTimeList.length - 1; index >= 0; index--) {
+            /** 当前持续伤害及目标 */
+            const item = this._damageOverTimeList[index];
+            const target = app.combatData.unitRegistrySystem.getUnit(item.unitId);
+            if (target === null || target === undefined) {
+                this._damageOverTimeList.splice(index, 1);
+                continue;
+            }
+            item.tickRemaining -= Math.min(dt, item.remainingDuration);
+            item.remainingDuration -= dt;
+            while (item.tickRemaining <= 0) {
+                item.tickRemaining += item.tickInterval;
+                this.applyEffectList(item.effectList, item.context, target.node);
+            }
+            if (item.remainingDuration <= 0) this._damageOverTimeList.splice(index, 1);
+        }
     }
 
     /** 游戏暂停时停止推进持续效果倒计时 */
@@ -514,6 +575,10 @@ export class BattleEffectSystem extends BaseWindow {
         context: EffectApplyContext,
         targetNode: Node,
     ) {
+        if (effectRuntime.effectKey === 'slow') {
+            this.applyControlEffect('slow', effectRuntime.value, effectRuntime.duration, context, targetNode);
+            return;
+        }
         if (effectRuntime.duration > 0) {
             this.applyTimedEffect(effectRuntime, context, targetNode);
             return;
@@ -639,6 +704,9 @@ export class BattleEffectSystem extends BaseWindow {
                 return;
             case 'addHealthRegenPct':
                 this.battleEffect.applyHealthRegenPercent(effectRuntime, targetNode);
+                return;
+            case 'addHealthRegen':
+                this.battleEffect.applyHealthRegen(effectRuntime, targetNode);
                 return;
             case 'addPickupRangePct':
                 this.battleEffect.applyPickupRangePercent(effectRuntime, targetNode);

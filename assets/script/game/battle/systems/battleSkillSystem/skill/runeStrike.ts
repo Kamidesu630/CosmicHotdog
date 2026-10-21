@@ -42,6 +42,12 @@ export class RuneStrike extends BaseWeaponSkillConfig {
 
     /** 弹丸命中半径 */
     public configProjectileHitRadius: number = 0;
+    /** 每级额外扩散符箓数 */
+    public configScatterCountByLevel: number[] = [];
+    /** 扩散符箓夹角 */
+    public configScatterAngle = 0;
+    /** 每级命中爆炸半径 */
+    public configExplosionRadiusByLevel: number[] = [];
 
     /** 弹丸对象池预热数量 */
     /** 已注册弹丸对象池键集合 */
@@ -195,6 +201,19 @@ export class RuneStrike extends BaseWeaponSkillConfig {
                 return;
             }
         }
+        await this.castScatter(skillSource, attributeStats, effectList, effectContext, lockedTargetNode);
+    }
+
+    /** 额外扩散使用同一批伤害快照，在常规波次后向两侧发射 */
+    private async castScatter(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats,
+        effectList: EffectRuntime[], context: EffectApplyContext, target: Node | null) {
+        /** 当前等级额外扩散数量 */
+        const count = this.readLevelNumberConfigValue(this.configScatterCountByLevel, skillSource.skillLevel, 'scatterCountByLevel');
+        for (let index = 0; index < count; index++) {
+            /** 扩散方向在锁定方向两侧对称展开 */
+            const offset = (index - (count - 1) / 2) * this.configScatterAngle;
+            await this.spawnRuneStrikeBullet(skillSource, attributeStats, effectList, context, target, offset);
+        }
     }
 
     /** 构建当前等级最终冷却时长 */
@@ -264,6 +283,7 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         lockedTargetNode: Node | null,
+        angleOffset = 0,
     ) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const bulletNode = await app.objectPoolManager.spawnAndInit(
@@ -274,7 +294,11 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         bulletNode.active = true;
         this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         bulletNode.setWorldPosition(this._casterWorldPosition);
-        bulletNode.angle = Math.atan2(this._lockedDirection.y, this._lockedDirection.x) * 180 / Math.PI;
+        /** 扩散弹独立方向，不改写本轮锁定方向 */
+        const angle = angleOffset * Math.PI / 180;
+        const direction = new Vec3(this._lockedDirection.x * Math.cos(angle) - this._lockedDirection.y * Math.sin(angle),
+            this._lockedDirection.x * Math.sin(angle) + this._lockedDirection.y * Math.cos(angle), 0);
+        bulletNode.angle = Math.atan2(direction.y, direction.x) * 180 / Math.PI;
 
         const bulletScript = this.getBulletScript(bulletNode);
         /** 当前最终命中半径 */
@@ -285,7 +309,8 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
-        bulletScript.damageRange = 0;
+        bulletScript.damageRange = this.readLevelNumberConfigValue(this.configExplosionRadiusByLevel, skillSource.skillLevel, 'explosionRadiusByLevel')
+            * this.readDamageRangeScale(effectList);
         bulletScript.skillHitRadius = 0;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
         bulletScript.hitEffectScale = 1;
@@ -293,7 +318,7 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.setTargetData(lockedTargetNode, this._lockedImpactWorldPosition);
-        bulletScript.initBullet(this._lockedDirection, skillSource.campId);
+        bulletScript.initBullet(direction, skillSource.campId);
         bulletScript.playHero1AttackHitSound = true;
         app.audioMgr.playHero1AttackCastClip();
     }

@@ -46,7 +46,13 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
     public configProjectileFlyDistance: number = 0;
 
     /** 弹丸命中半径 */
-    public configProjectileHitRadius: number = 0;
+    public configProjectileHitRadius: number[] = [];
+    /** 每级点燃单次伤害系数 */
+    public configBurnDamageByLevel: number[] = [];
+    /** 点燃持续秒数 */
+    public configBurnDuration = 0;
+    /** 点燃伤害间隔秒数 */
+    public configBurnTickInterval = 0;
 
     /** 已注册弹丸对象池键 */
     private _registeredProjectilePoolKeySet: Set<string> = new Set<string>();
@@ -227,7 +233,7 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         bulletNode.angle = Math.atan2(direction.y, direction.x) * RADIAN_TO_DEGREE;
         const bulletScript = app.objectPoolManager.getCachedScript<PiercingBullet>(bulletNode);
         /** 多波穿透弹共享施法范围 */
-        const finalHitRadius = this.buildProjectileHitRadius(this.configProjectileHitRadius) * this.readDamageRangeScale(effectList);
+        const finalHitRadius = this.buildProjectileHitRadius(this.readLevelNumberConfigValue(this.configProjectileHitRadius, skillSource.skillLevel, 'projectileHitRadius')) * this.readDamageRangeScale(effectList);
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
@@ -239,6 +245,18 @@ export class ShotgunPierce extends BaseWeaponSkillConfig {
         bulletScript.hitEffectScale = this.buildExplosionEffectScale(finalHitRadius);
         bulletScript.skillEffectList = effectList;
         bulletScript.skillEffectContext = effectContext;
+        /** 五级点燃独立采样并由统一效果系统推进 */
+        const burnDamage = this.readLevelNumberConfigValue(this.configBurnDamageByLevel, skillSource.skillLevel, 'burnDamageByLevel');
+        if (burnDamage > 0) {
+            /** 本次点燃的进攻快照 */
+            const burnEffect = attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, burnDamage);
+            /** 旧弹丸命中时沿用本次施放的点燃计时参数 */
+            const burnInterval = this.configBurnTickInterval;
+            const burnDuration = this.configBurnDuration;
+            bulletScript.onSkillHit = runtime => app.combatData.battleEffectSystem.applyDamageOverTime(
+                burnEffect, burnInterval, burnDuration, effectContext, runtime.node,
+            );
+        }
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.playHitEffectOnTarget = true;
         bulletScript.setTargetData(targetNode, this._targetWorldPosition);

@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
@@ -125,6 +125,7 @@ export class PiercingBullet extends bulletBase {
         this._segmentHitRuntimeList.length = 0;
         this._nearbyRuntimeList.length = 0;
         this.skillEffectList = null;
+        this.onSkillHit = null;
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';
@@ -390,6 +391,7 @@ export class PiercingBullet extends bulletBase {
         this._segmentHitRuntimeList.length = 0;
         this._nearbyRuntimeList.length = 0;
         this.skillEffectList = null;
+        this.onSkillHit = null;
         this.skillEffectContext = null;
         this.casterNode = null;
         this.hitEffectKey = '';

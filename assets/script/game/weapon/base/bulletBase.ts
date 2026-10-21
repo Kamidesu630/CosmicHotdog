@@ -63,6 +63,9 @@ export class bulletBase extends BaseWindow {
     /** 技能效果列表，为空表示沿用普通弹丸伤害逻辑 */
     public skillEffectList: EffectRuntime[] | null = null;
 
+    /** 本次技能弹丸命中后的额外效果 */
+    public onSkillHit: ((runtime: BattleUnitRuntime) => void) | null = null;
+
     /** 技能效果上下文 */
     public skillEffectContext: EffectApplyContext | null = null;
 
@@ -236,6 +239,7 @@ export class bulletBase extends BaseWindow {
                 throw new Error(`[${this.constructor.name}] skillEffectList 已设置但 skillEffectContext 为空`);
             }
             app.combatData.battleEffectSystem.applyEffectList(this.skillEffectList, this.skillEffectContext, runtime.node);
+            if (this.onSkillHit !== null) this.onSkillHit(runtime);
             return;
         }
 

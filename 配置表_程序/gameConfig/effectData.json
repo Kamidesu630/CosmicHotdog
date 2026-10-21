@@ -286,5 +286,11 @@
     "effectKey": "addDamageReduction",
     "value": 0,
     "duration": 0
+  },
+  "49": {
+    "name": "所有攻击增伤（百分比）",
+    "effectKey": "addSkillDamagePct",
+    "value": 0,
+    "duration": 0
   }
 }
