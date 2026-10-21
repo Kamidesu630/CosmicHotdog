@@ -1340,7 +1340,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "name",
+    "_name": "shopProductName",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1689,7 +1689,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "num",
+    "_name": "shopProductPrice",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -1698,6 +1698,9 @@
     "_children": [
       {
         "__id__": 64
+      },
+      {
+        "__id__": 270
       }
     ],
     "_active": true,
@@ -1743,7 +1746,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "icon",
+    "_name": "shopGoldIcon",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -2258,7 +2261,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "txt",
+    "_name": "shopProductRestriction",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -2458,7 +2461,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "num",
+    "_name": "shopProductQuantity",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -6253,5 +6256,180 @@
         "__id__": 41
       }
     ]
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "shopRefreshIcon",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "_parent": {
+      "__id__": 63
+    },
+    "_children": [],
+    "_active": false,
+    "_components": [
+      {
+        "__id__": 271
+      },
+      {
+        "__id__": 273
+      },
+      {
+        "__id__": 275
+      }
+    ],
+    "_prefab": {
+      "__id__": 277
+    },
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": -38.492999999999995,
+      "y": 0.6850000000000591,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "w": 1
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 0.909,
+      "y": 0.909,
+      "z": 0.909
+    },
+    "_mobility": 0,
+    "_layer": 33554432,
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.UITransform",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 270
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 272
+    },
+    "_contentSize": {
+      "__type__": "cc.Size",
+      "width": 36,
+      "height": 24.4
+    },
+    "_anchorPoint": {
+      "__type__": "cc.Vec2",
+      "x": 0.5,
+      "y": 0.5
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "jsOuaQlEjUHSVrVay9ZFxw"
+  },
+  {
+    "__type__": "cc.Sprite",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 270
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 274
+    },
+    "_customMaterial": null,
+    "_srcBlendFactor": 2,
+    "_dstBlendFactor": 4,
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 255
+    },
+    "_spriteFrame": {
+      "__uuid__": "2529fec0-bdf8-4ad9-ba29-1120e5175d64@f9941",
+      "__expectedType__": "cc.SpriteFrame"
+    },
+    "_type": 0,
+    "_fillType": 0,
+    "_sizeMode": 0,
+    "_fillCenter": {
+      "__type__": "cc.Vec2",
+      "x": 0,
+      "y": 0
+    },
+    "_fillStart": 0,
+    "_fillRange": 0,
+    "_isTrimmedMode": true,
+    "_useGrayscale": false,
+    "_atlas": null,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "JFVp5pWp2c+ASlEEu26K1A"
+  },
+  {
+    "__type__": "cc.Widget",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 270
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 276
+    },
+    "_alignFlags": 8,
+    "_target": null,
+    "_left": -36,
+    "_right": 51.37659375,
+    "_top": 0,
+    "_bottom": 0,
+    "_horizontalCenter": 0,
+    "_verticalCenter": 0,
+    "_isAbsLeft": true,
+    "_isAbsRight": true,
+    "_isAbsTop": true,
+    "_isAbsBottom": true,
+    "_isAbsHorizontalCenter": true,
+    "_isAbsVerticalCenter": true,
+    "_originalWidth": 36,
+    "_originalHeight": 0,
+    "_alignMode": 1,
+    "_lockFlags": 0,
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "8JPEsm34tiFM+q+pmTkoxw"
+  },
+  {
+    "__type__": "cc.PrefabInfo",
+    "root": {
+      "__id__": 1
+    },
+    "asset": {
+      "__id__": 0
+    },
+    "fileId": "g8OAnrfbWUHSe/ULxbAMsQ",
+    "instance": null,
+    "targetOverrides": null,
+    "nestedPrefabInstanceRoots": null
   }
 ]

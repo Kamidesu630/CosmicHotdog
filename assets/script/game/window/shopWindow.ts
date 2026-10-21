@@ -3,31 +3,11 @@ import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
-import { ItemIcon } from '../common/itemIcon';
+import { ShopProductView } from '../common/shopProductView';
 import { RewardAdType } from './rewardAdPopUpWindow';
 import { ItemPopWindowData } from './itemPopWindow';
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
-
-/** 商品槽位固定组件缓存 */
-interface ShopProductView {
-    /** 商品根节点 */
-    node: Node;
-    /** 配置槽位编号 */
-    slotId: number;
-    /** 标准物品图标 */
-    item: ItemIcon;
-    /** 商品名称 */
-    name: Label;
-    /** 商品数量 */
-    quantity: Label;
-    /** 金币价格 */
-    price: Label;
-    /** 剩余限购次数 */
-    restriction: Label;
-    /** 售罄遮罩 */
-    soldOut: Node;
-}
 
 /** 每日道具商城，复用商品节点并使用公共秒级调度 */
 @ccclass('shopWindow')
@@ -111,19 +91,9 @@ export class ShopWindow extends BaseWindow {
         /** 新商品节点 */
         const node = instantiate(this._template);
         this._layout.node.addChild(node);
-        /** 商品展示内容统一位于新增的根容器下 */
-        const root = node.getChildByName('root');
         /** 新商品视图及固定组件 */
-        const product: ShopProductView = {
-            node, slotId: 0,
-            item: root.getChildByName('item').getComponent(ItemIcon),
-            name: root.getChildByName('name').getComponent(Label),
-            quantity: root.getChildByName('num').getComponent(Label),
-            price: root.getChildByName('gold').getChildByName('num').getComponent(Label),
-            restriction: root.getChildByName('restriction').getChildByName('txt').getComponent(Label),
-            soldOut: root.getChildByName('soldOut'),
-        };
-        product.item.initUI({ itemId: 0 });
+        const product = node.addComponent(ShopProductView);
+        product.initUI();
         this.bindClickEvent(node, () => this.onClickProduct(product), true);
         return product;
     }
@@ -142,11 +112,15 @@ export class ShopWindow extends BaseWindow {
             const offer = offers[i];
             product.slotId = offer.slotId;
             product.item.setData({ itemId: offer.itemId, descriptionEnabled: false });
-            product.name.string = offer.name;
+            product.nameText.string = offer.name;
             product.quantity.string = `x${offer.quantity}`;
-            product.price.string = `${offer.price}`;
+            product.price.string = offer.remainingCount > 0 || offer.isEquipment ? `${offer.price}`
+                : offer.canRefreshPurchase ? '刷新购买' : '今日已售罄';
+            product.price.fontSize = offer.remainingCount === 0 && !offer.isEquipment ? 18 : 20;
+            product.goldIcon.active = offer.remainingCount > 0 || offer.isEquipment;
+            product.refreshIcon.active = offer.canRefreshPurchase;
             product.restriction.string = `限购 ${offer.remainingCount}/${offer.buyLimit}`;
-            product.soldOut.active = offer.remainingCount === 0 &&
+            product.soldOut.active = offer.isEquipment && offer.remainingCount === 0 &&
                 this._pendingSoldOut.get(offer.slotId) !== app.userModel.dailyShop.revision;
         }
         this._layout.updateLayout();
@@ -174,7 +148,7 @@ export class ShopWindow extends BaseWindow {
         this._timeText.string = `<b><color=#FFFFFF>刷新时间：</color><color=#FFC200>${hours}:${minutes}:${remainder}</color></b>`;
     }
 
-    /** 未售罄商品先确认购买，售罄商品只显示提示 */
+    /** 未售罄商品先确认购买，非装备商品售罄后可通过广告恢复一次购买 */
     private onClickProduct(product: ShopProductView) {
         if (this._refreshing) return;
         app.userModel.dailyShop.ensureToday();
@@ -186,6 +160,10 @@ export class ShopWindow extends BaseWindow {
         /** 当前槽位商品，点击时读取真实限购状态 */
         const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === product.slotId);
         if (offer.remainingCount === 0) {
+            if (offer.canRefreshPurchase) {
+                this.onClickRefreshPurchase(offer.slotId, this._revision);
+                return;
+            }
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
             return;
         }
@@ -207,12 +185,13 @@ export class ShopWindow extends BaseWindow {
 
     /** 确认后同步购买，重新检查金币、限购及商品轮次 */
     private purchaseProduct(slotId: number, revision: string) {
+        if (this._refreshing) return;
         /** 本次购买结果 */
         const result = app.userModel.dailyShop.buy(slotId, revision);
         if (result === 'success') {
             /** 达到限购上限的槽位暂缓显示售罄，购买数据仍立即保存 */
             const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === slotId);
-            if (offer.remainingCount === 0) this._pendingSoldOut.set(slotId, revision);
+            if (offer.isEquipment && offer.remainingCount === 0) this._pendingSoldOut.set(slotId, revision);
         }
         this.refreshProducts();
         if (result === 'soldOut') {
@@ -234,6 +213,30 @@ export class ShopWindow extends BaseWindow {
                 }
                 console.error('[ShopWindow] 获得物品弹窗打开失败', error);
             });
+        }
+    }
+
+    /** 广告完成只恢复购买资格，金币扣费与发奖仍走原购买流程 */
+    private async onClickRefreshPurchase(slotId: number, revision: string) {
+        if (this._refreshing) return;
+        this._refreshing = true;
+        try {
+            /** 是否完整观看广告，取消时不消耗今日额度 */
+            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REFRESH);
+            if (!rewarded) return;
+            /** 数据层校验轮次与今日额度，窗口销毁后仍兑现有效奖励 */
+            const result = app.userModel.dailyShop.refreshPurchase(slotId, revision);
+            if (isValid(this.node, true)) {
+                this.refreshTime();
+                this.refreshProducts();
+                if (result === 'refreshed') {
+                    app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+                }
+            }
+        } catch (error) {
+            console.error('[ShopWindow] 广告恢复商品购买次数失败', error);
+        } finally {
+            this._refreshing = false;
         }
     }
 
@@ -286,8 +289,3 @@ export class ShopWindow extends BaseWindow {
         super.onDestroy();
     }
 }
-
-
-
-
-

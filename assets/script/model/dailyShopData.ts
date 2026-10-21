@@ -44,6 +44,8 @@ interface DailyShopSlotState {
     goodsId: number;
     /** 已购买次数 */
     boughtCount: number;
+    /** 今日是否已通过广告恢复过该槽位的购买次数 */
+    purchaseRefreshUsed: boolean;
 }
 
 /** 每日商城存档，与金币和物品一起进入用户快照 */
@@ -167,7 +169,7 @@ export class DailyShopData {
                 remainingWeight -= row.weight;
                 if (remainingWeight < 0) {
                     if (!row.isRepeat) excludedItemIds.add(row.itemId);
-                    return { slotId: slot.slotId, goodsId, boughtCount: 0 };
+                    return { slotId: slot.slotId, goodsId, boughtCount: 0, purchaseRefreshUsed: false };
                 }
             }
             throw new Error(`[DailyShopData] 商品权重抽取失败: slotId=${slot.slotId}`);
@@ -225,11 +227,14 @@ export class DailyShopData {
             }
             /** 当前物品配置 */
             const item = this.getItem(row.itemId);
+            /** 装备保持原有限购规则，仅非装备商品允许恢复购买次数 */
+            const isEquipment = this._getTable<ShopItemRow>('equipmentData')[String(row.itemId)] !== undefined;
             /** 一组商品的总价 */
             const price = item.price * row.quantity;
             if (!Number.isSafeInteger(price)) throw new Error(`[DailyShopData] 商品总价超出安全整数范围: goodsId=${state.goodsId}`);
             return { slotId: state.slotId, itemId: row.itemId, name: item.name, quantity: row.quantity,
-                price, buyLimit: slot.buyLimit, remainingCount: slot.buyLimit - state.boughtCount };
+                price, buyLimit: slot.buyLimit, remainingCount: slot.buyLimit - state.boughtCount,
+                isEquipment, canRefreshPurchase: !isEquipment && state.boughtCount === slot.buyLimit && !state.purchaseRefreshUsed };
         });
     }
 
@@ -239,10 +244,29 @@ export class DailyShopData {
         if (this.remainingRefreshCount === 0) return false;
         /** 本次新商品，生成成功后再消耗次数 */
         const slots = this.rollSlots();
+        // 整店换货保留每个槽位今日已使用的购买恢复额度。
+        for (const slot of slots) {
+            slot.purchaseRefreshUsed = this._state.slots.find(value => value.slotId === slot.slotId).purchaseRefreshUsed;
+        }
         this._state.slots = slots;
         this._state.refreshCount++;
         this._onChanged();
         return true;
+    }
+
+    /** 完整观看广告后恢复一次购买，跨日或整店换货后不修改旧商品 */
+    public refreshPurchase(slotId: number, revision: string) {
+        this.ensureToday();
+        if (revision !== this.revision) return 'refreshed';
+        /** 当前槽位的真实购买状态 */
+        const offer = this.getOffers().find(value => value.slotId === slotId);
+        if (!offer.canRefreshPurchase) return 'unavailable';
+        /** 与购买记录一起持久化今日恢复额度 */
+        const state = this._state.slots.find(value => value.slotId === slotId);
+        state.boughtCount--;
+        state.purchaseRefreshUsed = true;
+        this._onChanged();
+        return 'success';
     }
 
     /** 同步购买并持久化，预期业务失败返回明确状态 */
@@ -288,12 +312,16 @@ export class DailyShopData {
         for (const slot of snapshot.slots) {
             if (!Number.isSafeInteger(slot.slotId) || slot.slotId <= 0 || seenSlots.has(slot.slotId) ||
                 !Number.isSafeInteger(slot.goodsId) || slot.goodsId <= 0 ||
-                !Number.isSafeInteger(slot.boughtCount) || slot.boughtCount < 0) {
+                !Number.isSafeInteger(slot.boughtCount) || slot.boughtCount < 0 ||
+                (slot.purchaseRefreshUsed !== undefined && typeof slot.purchaseRefreshUsed !== 'boolean')) {
                 throw new Error('[DailyShopData] 商城槽位存档非法');
             }
             seenSlots.add(slot.slotId);
         }
-        this._state = { ...snapshot, slots: snapshot.slots.map(slot => ({ ...slot })) };
+        this._state = { ...snapshot, slots: snapshot.slots.map(slot => ({ ...slot,
+            // 仅迁移旧版本存档缺失的新字段，非法字段已在上方显式报错。
+            purchaseRefreshUsed: slot.purchaseRefreshUsed === undefined ? false : slot.purchaseRefreshUsed,
+        })) };
     }
 }
 
