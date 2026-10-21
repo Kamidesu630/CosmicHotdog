@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Layout, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, instantiate, isValid, Label, Layout, Sprite, SpriteFrame } from 'cc';
 import app from '../../app';
 import { ItemIcon } from '../common/itemIcon';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -39,6 +39,7 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
     constructor() {
         super();
         this.views['windowBg'] = null;
+        this.views['goldLight'] = null;
         this.views['item'] = null;
         this.views['name'] = null;
         this.views['main_1'] = null;
@@ -55,6 +56,8 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
     private addListener(data: EquipEnhancePopWindowData) {
         // 强化标题由弹窗自带图片展示，装备背景没有通用标题节点。
         this.spawnWindowBg(null, 'prefab/windowEquipBg').catch(error => console.error('[EquipEnhancePopWindow] 背景加载失败', error));
+        this.views['goldLight'].getComponent(Animation).play();
+        app.audioMgr.playGetItemClip();
         this.bindClickEvent(this.views['config'].getChildByName('btn'), this.closeWindow, true, 'close');
         /** 当前装备静态配置 */
         const row = app.userModel.equipment.getRow(data.itemId);

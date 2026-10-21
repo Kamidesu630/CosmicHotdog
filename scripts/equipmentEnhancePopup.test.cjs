@@ -16,6 +16,10 @@ const { EquipmentData } = loadSource('assets/script/model/equipmentData.ts');
 const { AppEventType } = loadSource('assets/script/appEventType.ts');
 /** 真实强化预制体 */
 const prefab = JSON.parse(fs.readFileSync('assets/res/lobby/ui/equipWindow/prefab/window/equipEnhancePopWindow.prefab', 'utf8'));
+/** 弹窗内已挂载的金光特效及资源编号 */
+const goldLight = JSON.parse(fs.readFileSync('assets/res/lobby/ui/commonWindow/prefab/particle/goldLight.prefab', 'utf8'));
+/** 金光预制体资源标识 */
+const goldLightMeta = JSON.parse(fs.readFileSync('assets/res/lobby/ui/commonWindow/prefab/particle/goldLight.prefab.meta', 'utf8'));
 
 /** 根据真实序列化节点构建最小界面环境，缺失组件直接报错 */
 function createPopup() {
@@ -68,6 +72,12 @@ function createPopup() {
             const itemLevel = new Node();
             itemLevel.name = 'level';
             node.addChild(itemLevel);
+        } else if (prefab[data._prefab.__id__].asset.__uuid__ === goldLightMeta.uuid) {
+            /** 使用弹窗内嵌金光的实际名称覆盖 */
+            const instance = prefab[prefab[data._prefab.__id__].instance.__id__];
+            node.name = instance.propertyOverrides.map(ref => prefab[ref.__id__]).find(override => override.propertyPath[0] === '_name').value;
+            assert.ok(goldLight[goldLight[1]._components.find(ref => goldLight[ref.__id__].__type__ === 'cc.Animation').__id__]._defaultClip);
+            node.components.set('cc.Animation', { play() { effects.animations++; } });
         } else {
             for (const ref of data._components) {
                 /** 当前序列化组件 */
@@ -89,12 +99,15 @@ function createPopup() {
     }
     /** 图标请求记录，验证资源路径确实存在 */
     const resources = [];
+    /** 金光根节点动画与获得物品音效的触发次数 */
+    const effects = { animations: 0, audio: 0 };
     /** 使用正式配置与评分的装备服务 */
     const equipment = new EquipmentData(() => readConfig('equipmentData'), () => {},
         grade => ({ ...readConfig('equipmentGrowthData')[grade], grade }), calculatePower);
     /** 界面依赖 */
-    const app = { userModel: { equipment }, loadResMgr: { async loadAsset(path, type, bundle) {
+    const app = { userModel: { equipment }, audioMgr: { playGetItemClip() { effects.audio++; } }, loadResMgr: { async loadAsset(path, type, bundle) {
         resources.push({ path, bundle });
+        assert.equal(type, 'cc.SpriteFrame');
         assert.ok(fs.existsSync(`assets/res/${bundle}/${path.replace('/spriteFrame', '.png')}`), path);
         return path;
     } } };
@@ -105,7 +118,7 @@ function createPopup() {
     /** 已声明的引擎与应用依赖 */
     const dependencies = {
         cc: { _decorator: { ccclass: () => Type => Type }, instantiate: clone, isValid: node => node.isValid,
-            Label: 'cc.Label', Layout: 'cc.Layout', Sprite: 'cc.Sprite', SpriteFrame: 'cc.SpriteFrame' },
+            Animation: 'cc.Animation', Label: 'cc.Label', Layout: 'cc.Layout', Sprite: 'cc.Sprite', SpriteFrame: 'cc.SpriteFrame' },
         '../../app': { default: app }, '../../framework/base/baseWindow': { BaseWindow },
         '../common/itemIcon': { ItemIcon }, './commonPopupWindow': { CommonPopupWindow },
     };
@@ -118,7 +131,7 @@ function createPopup() {
     /** 待展示窗口 */
     const popup = new container.exports.EquipEnhancePopWindow();
     popup.node = build(1);
-    return { popup, resources, equipment, ItemIcon };
+    return { popup, resources, equipment, ItemIcon, effects };
 }
 
 test('真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭', async () => {
@@ -129,7 +142,7 @@ test('真实预制体展示多属性、百分比、单件战力及品质，确�
     for (let grade = 1; grade <= 5; grade++) {
         for (const [id, row] of rows.filter(([, row]) => row.grade === grade)) {
             /** 当前独立弹窗 */
-            const { popup, resources, equipment, ItemIcon } = createPopup();
+            const { popup, resources, equipment, ItemIcon, effects } = createPopup();
             /** 当前装备配置编号 */
             const itemId = Number(id);
             popup.initUI({ itemId, beforeLevel: 1, afterLevel: 2 });
@@ -167,11 +180,25 @@ test('真实预制体展示多属性、百分比、单件战力及品质，确�
             const newPower = equipment.getItemPower({ itemId, enhanceLevel: 2 }).totalPower;
             assert.equal(popup.views.combat.getChildByName('num_2').getComponent('cc.Label').string, `${newPower}（+${newPower - oldPower}）`);
             assert.equal(resources.length, after.length + 1);
+            assert.deepEqual(effects, { animations: 1, audio: 1 });
+            assert.equal(popup.views.goldLight, popup.node.getChildByName('goldLight'));
             popup.views.config.getChildByName('btn').click();
             assert.equal(popup.closed, true);
         }
     }
     assert.equal(seen.size, 6);
+});
+
+test('初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点', () => {
+    /** 使用已有金光节点的强化弹窗 */
+    const { popup, effects, resources } = createPopup();
+    /** 初始化前的内嵌金光节点 */
+    const effect = popup.node.getChildByName('goldLight');
+    popup.initUI({ itemId: 605, beforeLevel: 1, afterLevel: 2 });
+    assert.equal(popup.views.goldLight, effect);
+    assert.equal(popup.node.children.filter(node => node.name === 'goldLight').length, 1);
+    assert.deepEqual(effects, { animations: 1, audio: 1 });
+    assert.ok(resources.every(resource => !resource.path.includes('goldLight')));
 });
 
 test('读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化', async () => {
