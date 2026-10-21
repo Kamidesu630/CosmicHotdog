@@ -37,10 +37,19 @@ const SpawnSystem = extractClass('assets/script/game/battle/systems/spawn/enemyS
 ], { app, BattleMode });
 /** Boss 状态常量。 */
 const UnitStatus = { DIE: 'die', IDLE: 'idle', CHASE: 'chase', ATTACK: 'attack' };
-/** Boss 初始化和受击激活的正式方法。 */
-const BossBrain = extractClass('assets/script/game/entity/unit/bossBrain.ts', [
-    'addListener', 'activateHatredByPlayerAttack', 'processFrameTask',
+/** Boss 与精英共用的初始化、决策与施法方法。 */
+const EliteBrain = extractClass('assets/script/game/entity/unit/eliteBrain.ts', [
+    'addListener', 'processFrameTask', 'tryCastReadyEliteSkill', 'isTargetInEliteSkillSearchRange',
+    'hasBlockingCastingEliteSkill', 'readUseSkillIdList', 'onRecycle',
 ], { app, UnitStatus, Vec3: { distance: () => 100 } });
+/** 隔离引擎调度器，记录实际注册次数。 */
+EliteBrain.prototype.registerToCurrentBattleFrameScheduler = function () { this.registrations++; };
+/** Boss 仇恨激活及过场控制的正式方法。 */
+const BossBrain = extractClass('assets/script/game/entity/unit/bossBrain.ts', [
+    'addListener', 'activateHatredByPlayerAttack', 'processFrameTask', 'registerToCurrentBattleFrameScheduler',
+], { app });
+// 恢复正式源码的继承关系，使 super 调用进入真实精英方法。
+Object.setPrototypeOf(BossBrain.prototype, EliteBrain.prototype);
 /** 单位受击的正式方法；锁血模式只隔离父类扣血。 */
 const UnitStats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['takeDamage'], {
     app, ShowNumber: { showDamage() {} },
@@ -61,14 +70,10 @@ function createBoss(hatred) {
         },
         unitStats: { attackInterval: 1, attackRange: 10 },
         node: { activeInHierarchy: true, worldPosition: {} },
-        _pendingSkillStepQueue: [], _bossSkillRuntimeMap: new Map(),
-        _timelineSkillAnchorSecondsBySkillId: new Map(), _runtimeVersion: 0,
+        _eliteSkillRuntimeList: [], _runtimeVersion: 0,
         registrations: 0,
-        ensureArenaCenterTeleportOpacity() {}, resetArenaCenterTeleportState() {},
         readUseHeroFallback: () => true, cancelExistingEnemySkillComponents() {},
-        initializeBossRuntime() {}, registerHeroDeadListener() {},
-        registerToCurrentBattleFrameScheduler() { this.registrations++; },
-        activateReadyTimelineStep() {}, hasBlockingCastingBossSkill: () => false,
+        initializeEliteSkillRuntime() {},
         refreshAttackTarget() { this._attackTarget = heroNode; },
         shouldChaseCurrentTarget: () => true,
         getAttackTargetWorldPosition: () => ({}),
@@ -128,7 +133,7 @@ test('未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次�
     /** 未激活 Boss。 */
     const boss = createBoss(false);
     assert.equal(boss.registrations, 0);
-    assert.equal(boss._timelineElapsedTime, 0);
+    assert.equal(boss._nextSkillIndex, 0);
     boss.activateHatredByPlayerAttack({});
     boss.activateHatredByPlayerAttack(undefined);
     assert.equal(boss.registrations, 0);
@@ -136,24 +141,92 @@ test('未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次�
     boss.activateHatredByPlayerAttack(heroNode);
     assert.equal(boss.registrations, 1);
     assert.deepEqual(bossPresentationEvents, ['awaken']);
-    boss._isBossReady = true;
+    boss._isEliteSkillReady = true;
     boss.processFrameTask(0.5);
-    assert.equal(boss._timelineElapsedTime, 0.5);
+    assert.equal(boss._attackTimer, 1.5);
     assert.equal(boss.lastStatus, UnitStatus.CHASE);
 });
 
-test('主动 Boss 沿用原流程，复用初始化重新清除仇恨与时间线', () => {
+test('主动 Boss 沿用原流程，复用初始化重新清除仇恨与技能轮询状态', () => {
     /** 初始主动 Boss。 */
     const boss = createBoss(true);
     assert.equal(boss.registrations, 1);
-    boss._timelineElapsedTime = 50;
+    boss._nextSkillIndex = 3;
     boss.unitController.unitData.hatred = false;
     boss.addListener();
     assert.equal(boss._hasHatred, false);
-    assert.equal(boss._timelineElapsedTime, 0);
+    assert.equal(boss._nextSkillIndex, 0);
     assert.equal(boss.registrations, 1);
     boss.activateHatredByPlayerAttack(heroNode);
     assert.equal(boss.registrations, 2);
+});
+
+test('Boss 按冷却与范围选择技能，完成后轮询下一技能且不忽略冷却', async () => {
+    /** 共用正式决策方法的 Boss。 */
+    const boss = createBoss(true);
+    /** 本次技能的实际触发记录。 */
+    const casts = [];
+    /** 创建具有独立冷却、范围与结果的技能运行时。 */
+    const skill = (id, ready, range, completed = true) => ({
+        reaction: 2,
+        component: {
+            isCasting: false, configSearchRange: range,
+            isSkillReady: () => ready,
+            triggerByTargetNode: async (...args) => { casts.push([id, ...args]); return completed; },
+        },
+    });
+    boss._eliteSkillRuntimeList = [skill(101, false, 200), skill(107, true, 50), skill(103, true, 200)];
+    boss._isEliteSkillReady = true;
+    boss.resolveEnemySkillTarget = () => heroNode;
+    boss.readTargetWorldPosition = () => ({});
+    boss.unitController.unitMove = { faceTarget() {} };
+    boss.processFrameTask(0.1);
+    await Promise.resolve();
+    assert.deepEqual(casts, [[103, heroNode, 2, false]]);
+    assert.equal(boss._nextSkillIndex, 0);
+    boss._eliteSkillRuntimeList[0] = skill(101, true, 200);
+    boss.processFrameTask(0.1);
+    await Promise.resolve();
+    assert.equal(casts[1][0], 101);
+    assert.equal(boss._nextSkillIndex, 1);
+    boss._eliteSkillRuntimeList[1] = skill(107, true, 200, false);
+    boss.processFrameTask(0.1);
+    await Promise.resolve();
+    assert.equal(boss._nextSkillIndex, 1);
+});
+
+test('Boss 过场与阻塞施法期间不启动其他技能，异步完成不能污染回收状态', async () => {
+    /** 正式 Boss 决策上下文。 */
+    const boss = createBoss(true);
+    /** 延迟返回的技能完成回调。 */
+    let finishCast;
+    /** 技能启动次数。 */
+    let casts = 0;
+    /** 可阻塞其他技能的异步技能。 */
+    const component = {
+        isCasting: false, shouldBlockOtherSkillsDuringCasting: true, configSearchRange: 0,
+        isSkillReady: () => true,
+        triggerByTargetNode: () => { casts++; return new Promise(resolve => { finishCast = resolve; }); },
+    };
+    boss._eliteSkillRuntimeList = [{ component, reaction: 1 }, { component, reaction: 1 }];
+    boss._isEliteSkillReady = true;
+    boss.resolveEnemySkillTarget = () => heroNode;
+    boss.unitController.unitMove = { faceTarget() {} };
+    app.combatData.isBattleTransitionPlaying = true;
+    boss.processFrameTask(1);
+    assert.equal(casts, 0);
+    app.combatData.isBattleTransitionPlaying = false;
+    component.isCasting = true;
+    boss.processFrameTask(1);
+    assert.equal(casts, 0);
+    component.isCasting = false;
+    boss.processFrameTask(1);
+    assert.equal(casts, 1);
+    boss._registeredBattleFrameScheduler = null;
+    boss.onRecycle();
+    finishCast(true);
+    await Promise.resolve();
+    assert.equal(boss._nextSkillIndex, 0);
 });
 
 test('正式受击入口仅用玩家正伤害激活 Boss', () => {

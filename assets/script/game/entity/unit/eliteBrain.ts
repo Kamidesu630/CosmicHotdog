@@ -67,12 +67,18 @@ export class EliteBrain extends EnemySkillBrainBase {
         this.registerToCurrentBattleFrameScheduler();
     }
 
-    /** 单位回收到对象池时注销精英 AI 分帧任务 */
+    /** 当前单位使用的 AI 分帧调度分类 */
+    protected get frameTaskCategory() {
+        return BattleFrameTaskCategory.ELITE_AI;
+    }
+
+    /** 单位回收到对象池时注销 AI 分帧任务并使异步初始化失效 */
     public onRecycle() {
+        this._runtimeVersion += 1;
         if (this._registeredBattleFrameScheduler === null) {
             return;
         }
-        this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ELITE_AI, this);
+        this._registeredBattleFrameScheduler.unregisterTask(this.frameTaskCategory, this);
         this._registeredBattleFrameScheduler = null;
     }
 
@@ -149,16 +155,16 @@ export class EliteBrain extends EnemySkillBrainBase {
     }
 
     /** 绑定当前战斗的精英 AI 分帧调度器 */
-    private registerToCurrentBattleFrameScheduler() {
+    protected registerToCurrentBattleFrameScheduler() {
         /** 当前战斗的分帧调度器 */
         const currentBattleFrameScheduler = app.combatData.battleFrameScheduler;
         if (this._registeredBattleFrameScheduler === currentBattleFrameScheduler) {
             return;
         }
         if (this._registeredBattleFrameScheduler !== null && this._registeredBattleFrameScheduler.isValid) {
-            this._registeredBattleFrameScheduler.unregisterTask(BattleFrameTaskCategory.ELITE_AI, this);
+            this._registeredBattleFrameScheduler.unregisterTask(this.frameTaskCategory, this);
         }
-        currentBattleFrameScheduler.registerTask(BattleFrameTaskCategory.ELITE_AI, this);
+        currentBattleFrameScheduler.registerTask(this.frameTaskCategory, this);
         this._registeredBattleFrameScheduler = currentBattleFrameScheduler;
     }
 

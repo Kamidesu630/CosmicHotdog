@@ -415,7 +415,15 @@
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
     "canBeExecuted": false,
-    "timelineTable": "301bossTimeData",
+    "useSkill": [
+      101,
+      107,
+      103,
+      105,
+      104,
+      106,
+      102
+    ],
     "animation": false
   },
   "901": {
