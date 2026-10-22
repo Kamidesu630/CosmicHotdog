@@ -1476,8 +1476,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 40,
-      "height": 27.72
+      "width": 44,
+      "height": 31.72
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1507,8 +1507,8 @@
     "_dstBlendFactor": 4,
     "_color": {
       "__type__": "cc.Color",
-      "r": 126,
-      "g": 50,
+      "r": 255,
+      "g": 143,
       "b": 0,
       "a": 255
     },
@@ -1529,7 +1529,7 @@
     "_isUnderline": false,
     "_underlineHeight": 2,
     "_cacheMode": 0,
-    "_enableOutline": false,
+    "_enableOutline": true,
     "_outlineColor": {
       "__type__": "cc.Color",
       "r": 0,
@@ -7559,12 +7559,12 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "d228a154-e188-4a28-9133-37c8b32a09e7@f9941",
+      "__uuid__": "9c1e2ced-bc92-4a75-9395-369ee11d1554@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
-    "_type": 0,
+    "_type": 1,
     "_fillType": 0,
-    "_sizeMode": 2,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,

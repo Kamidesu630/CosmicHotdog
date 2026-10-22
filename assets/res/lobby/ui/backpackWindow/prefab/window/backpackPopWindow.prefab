@@ -5885,7 +5885,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 232,
+      "y": 30,
       "z": 0
     },
     "_lrot": {
@@ -5996,7 +5996,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": 371,
       "z": 0
     },
     "_lrot": {
@@ -6105,7 +6105,7 @@
     "value": {
       "__type__": "cc.Vec3",
       "x": -212,
-      "y": 98.5,
+      "y": -72,
       "z": 0
     }
   },
@@ -6192,7 +6192,7 @@
     "_anchorPoint": {
       "__type__": "cc.Vec2",
       "x": 0.5,
-      "y": 0.5
+      "y": 1
     },
     "_id": ""
   },
@@ -6266,7 +6266,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 570,
-      "height": 341
+      "height": 742
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -6375,7 +6375,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 570,
-      "height": 341
+      "height": 742
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",

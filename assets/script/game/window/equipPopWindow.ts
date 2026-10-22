@@ -28,7 +28,7 @@ interface BattleEquipPopWindowData {
 /** 局外操作详情或局内只读详情 */
 export type EquipPopWindowData = OwnedEquipPopWindowData | BattleEquipPopWindowData;
 
-/** 普通属性展示映射，顺序对应图标编号 */
+/** 普通属性展示映射，图标编号对应通用图标加载顺序 */
 const ATTRIBUTE_VIEWS = {
     attack: { name: '攻击力', icon: 1, percent: false },
     armor: { name: '防御力', icon: 2, percent: false },
@@ -37,6 +37,8 @@ const ATTRIBUTE_VIEWS = {
     critRate: { name: '暴击率', icon: 5, percent: true },
     critDamage: { name: '暴击伤害', icon: 6, percent: true },
 };
+/** 按属性展示顺序加载的通用图标名称 */
+const ATTRIBUTE_ICON_NAMES = ['attack', 'defense', 'hp', 'move_speed', 'crit_rate', 'crit_damage'];
 /** 品质名称 */
 const GRADE_NAMES = ['普通', '优秀', '稀有', '史诗', '传说'];
 /** 装备部位中文名称 */
@@ -68,6 +70,12 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _setRow: EquipmentSetRow;
     /** 套装效果容器 */
     private _setContainer: Node;
+    /** 特性区单行背景的原始高度 */
+    private _featureBaseHeight: number;
+    /** 特性说明每增加一行时扩展的高度 */
+    private _featureLineHeight = 29;
+    /** 属性区域底框在布局高度之外额外延长的高度 */
+    private _backgroundExtraHeight = 20;
     /** 按配置生成并复用的效果文本 */
     private _setLabels: Label[] = [];
     /** 每条武器说明独立占用一行，刷新时复用 */
@@ -100,12 +108,12 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     public initUI(data: EquipPopWindowData) {
         super.initUI(data);
-        this.addListener(data);
+        this.addListener(data).catch(error => console.error('[EquipPopWindow] 详情初始化失败', error));
     }
 
     /** 缓存结构、绑定交互并并行加载一次所需资源 */
     private async addListener(data: EquipPopWindowData) {
-        this.spawnWindowBg('装备详情', 'prefab/windowBg');
+        this.spawnWindowBg(null, 'prefab/windowEquipBg').catch(error => console.error('[EquipPopWindow] 背景加载失败', error));
         this._data = data;
         /** 当前装备实例 */
         const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
@@ -122,6 +130,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this._setContainer.active = true;
         /** 沿用预制体原名称的特性展示行 */
         const featureRow = this._setContainer.getChildByName('stats_1');
+        this._featureBaseHeight = featureRow.getChildByName('bg').getComponent(UITransform).height;
         /** 武器特性富文本节点 */
         const weaponDescription = featureRow.getChildByName('txt_1');
         /** 武器特性星标节点 */
@@ -144,12 +153,10 @@ export class EquipPopWindow extends CommonPopupWindow {
             for (let index = 0; index < descriptions.length; index++) {
                 /** 当前说明的独立富文本节点 */
                 const descriptionNode = this._weaponFeatureRows[index].getChildByName('txt_1');
-                descriptionNode.getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>${descriptions[index].trim()}</color></outline></b>`;
-                /** 富文本实际换行高度，保留上下描边空间 */
-                const descriptionHeight = descriptionNode.getComponent(UITransform).height;
-                /** 当前说明行尺寸，长说明在本行内自动换行 */
-                const featureTransform = this._weaponFeatureRows[index].getComponent(UITransform);
-                featureTransform.height = Math.max(featureTransform.height, descriptionHeight + 4);
+                /** 当前武器说明，赋值后富文本同步完成换行测量 */
+                const description = descriptionNode.getComponent(RichText);
+                description.string = `<b><outline color=#000000 width=2><color=#FFFFFF>${descriptions[index].trim()}</color></outline></b>`;
+                this.updateFeatureRowHeight(this._weaponFeatureRows[index], description);
                 this._weaponFeatureRows[index].getChildByName('icon').getComponent(Sprite).spriteFrame = null;
             }
         } else {
@@ -167,15 +174,11 @@ export class EquipPopWindow extends CommonPopupWindow {
                 const effectNode = instantiate(setTemplate);
                 this._setContainer.addChild(effectNode);
                 effectNode.active = true;
-                /** 沿用预制体的自动换行配置，保留效果行原有留白 */
+                /** 沿用预制体的自动换行配置 */
                 const label = effectNode.getChildByName('txt').getComponent(Label);
-                /** 设置描述前的单行文本高度 */
-                const textTransform = label.getComponent(UITransform);
-                /** 用于计算换行后新增的文本高度 */
-                const initialTextHeight = textTransform.height;
                 label.string = description;
                 label.updateRenderData(true);
-                effectNode.getComponent(UITransform).height += Math.max(0, textTransform.height - initialTextHeight);
+                this.updateFeatureRowHeight(effectNode, label);
                 this._setLabels.push(label);
             }
         }
@@ -190,8 +193,8 @@ export class EquipPopWindow extends CommonPopupWindow {
             .getEnhanceMaterialCosts(app.equipmentGrowthData.getGrowth(row.grade).maxLevel).map(cost => cost.itemId)] : [];
         /** 详情名称背景与属性图标，物品图片由通用组件加载 */
         const frames = await Promise.all([
-            app.loadResMgr.loadAsset<SpriteFrame>(`img/img_equipWindow_grade_${row.grade}/spriteFrame`, SpriteFrame, 'equipWindow'),
-            ...Array.from({ length: 6 }, (_, index) => app.loadResMgr.loadAsset<SpriteFrame>(`img/icon_equipWindow_${index + 1}/spriteFrame`, SpriteFrame, 'equipWindow')),
+            app.loadResMgr.loadAsset<SpriteFrame>(`icon/img_item_grade_mini_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
+            ...ATTRIBUTE_ICON_NAMES.map(name => app.loadResMgr.loadAsset<SpriteFrame>(`icon/icon_attr_${name}/spriteFrame`, SpriteFrame, 'common')),
             ...consumeItemIds.map(itemId => {
                 /** 金币和强化材料各自所属的配置表 */
                 const tableName = itemId === 501 ? 'dropItemData' : 'consumableData';
@@ -219,6 +222,16 @@ export class EquipPopWindow extends CommonPopupWindow {
             app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
         }
         this.refresh();
+    }
+
+    /** 根据实际换行数同步特性行与背景高度，保留单行原始留白 */
+    private updateFeatureRowHeight(row: Node, text: Label | RichText) {
+        /** 文本高度包含字体留白，按行高取整得到实际行数 */
+        const lineCount = Math.max(1, Math.round(text.getComponent(UITransform).height / text.lineHeight));
+        /** 每增加一行，行容器与背景统一增加指定高度 */
+        const height = this._featureBaseHeight + (lineCount - 1) * this._featureLineHeight;
+        row.getComponent(UITransform).height = height;
+        row.getChildByName('bg').getComponent(UITransform).height = height;
     }
 
     /** 仅局外装备绑定穿戴、卸下、强化和分解操作 */
@@ -267,7 +280,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         name.getChildByName('txt').getComponent(Label).string = row.name;
         name.getChildByName('txt').getChildByName('bg').getComponent(Sprite).spriteFrame = this._nameFrame;
         name.getChildByName('txt').getChildByName('bg').getChildByName('type').getComponent(Label).string = GRADE_NAMES[row.grade - 1];
-        name.getChildByName('txt_1').getComponent(Label).string = `装备类型：${SLOT_NAMES[row.itemType]}`;
+        name.getChildByName('txt_1').getChildByName('txt_2').getComponent(Label).string = SLOT_NAMES[row.itemType];
         /** 已计算的最终普通属性 */
         const attributes = app.userModel.equipment.getItemAttributes(item);
         for (let i = this._attributeRows.length; i < attributes.length; i++) {
@@ -292,7 +305,10 @@ export class EquipPopWindow extends CommonPopupWindow {
         }
         this._attributeContainer.getComponent(Layout).updateLayout();
         if (row.itemType !== 'weapon') this.refreshSetEffects();
-        this.views['main_2'].getChildByName('layout').getComponent(Layout).updateLayout();
+        /** 先完成内部布局，再同步背景高度并额外延长 */
+        const layout = this.views['main_2'].getChildByName('layout');
+        layout.getComponent(Layout).updateLayout();
+        this.views['main_2'].getChildByName('bigBg').getComponent(UITransform).height = layout.getComponent(UITransform).height + this._backgroundExtraHeight;
         if ('uid' in data) this.refreshEquipmentActions(data);
     }
 
