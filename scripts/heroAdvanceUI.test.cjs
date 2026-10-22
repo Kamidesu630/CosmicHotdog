@@ -9,7 +9,7 @@ const { extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 /** 正式成长字段 */
 const { HERO_STAR_ATTRIBUTES, HERO_MAX_STAR } = require('./combatPowerTestHelpers.cjs').loadSource('assets/script/cfg/heroStarGrowthData.ts');
 /** 明确的组件类型替身 */
-const Label = 'cc.Label', Sprite = 'cc.Sprite', Layout = 'cc.Layout', RichText = 'cc.RichText';
+const Label = 'cc.Label', Sprite = 'cc.Sprite', Layout = 'cc.Layout', RichText = 'cc.RichText', Animation = 'cc.Animation';
 
 test('启动阶段完成技能索引初始化，错误继续向上传递', async () => {
     /** 使用正式启动流程验证技能配置依赖 */
@@ -73,19 +73,31 @@ function readPrefab(name) {
     /** 实际序列化内容 */
     const data = JSON.parse(fs.readFileSync(`assets/res/lobby/ui/heroWindow/prefab/window/${name}.prefab`, 'utf8'));
     /** 预制体节点转换 */
-    function convert(index) {
+    function convert(index, serialized = data, includeChildren = true) {
         /** 当前序列化节点 */
-        const source = data[index];
+        const source = serialized[index];
+        /** 当前节点的预制体关联 */
+        const info = serialized[source._prefab.__id__];
+        if (info.asset.__uuid__ !== undefined) {
+            /** 实际内嵌金光预制体 */
+            const nested = JSON.parse(fs.readFileSync('assets/res/lobby/ui/commonWindow/prefab/particle/goldLight.prefab', 'utf8'));
+            /** 金光资源标识 */
+            const meta = JSON.parse(fs.readFileSync('assets/res/lobby/ui/commonWindow/prefab/particle/goldLight.prefab.meta', 'utf8'));
+            assert.equal(info.asset.__uuid__, meta.uuid);
+            // 金光只验证根动画，粒子子节点不参与界面交互。
+            return convert(nested[0].data.__id__, nested, false);
+        }
         /** 当前组件索引 */
-        const components = new Map(source._components.map(value => [data[value.__id__].__type__, {
-            type: data[value.__id__]._type, fillType: data[value.__id__]._fillType,
-            fillStart: data[value.__id__]._fillStart, string: '', updateLayout() {},
+        const components = new Map(source._components.map(value => [serialized[value.__id__].__type__, {
+            type: serialized[value.__id__]._type, fillType: serialized[value.__id__]._fillType,
+            fillStart: serialized[value.__id__]._fillStart, string: '', updateLayout() {},
+            plays: 0, play() { assert.ok(serialized[value.__id__]._defaultClip); this.plays++; },
         }]));
         /** 当前测试节点 */
-        const node = { name: source._name, active: source._active, children: source._children.map(value => convert(value.__id__)),
+        const node = { name: source._name, active: source._active, children: includeChildren ? source._children.map(value => convert(value.__id__, serialized)) : [],
             getChildByName(name) { return this.children.find(child => child.name === name); },
             getComponent(type) { assert.ok(components.has(type), `预制体组件缺失: ${this.name}/${type}`); return components.get(type); },
-            addChild(child) { this.children.push(child); }, clone() { return convert(index); } };
+            addChild(child) { this.children.push(child); }, clone() { return convert(index, serialized, includeChildren); } };
         return node;
     }
     return convert(1);
@@ -142,10 +154,12 @@ test('真实进阶界面在碎片不足、可进阶及满星时更新按钮与�
 });
 
 test('真实成功弹窗预制体显示五颗星、七项属性、中文提示与关闭操作', async () => {
+    /** 获得物品音效播放次数 */
+    let audioPlays = 0;
     /** 实际界面方法 */
     const Popup = extractClass('assets/script/game/window/heroAdvancePopWindow.ts', ['addListener', 'formatValue'], {
-        HERO_MAX_STAR, HERO_STAR_ATTRIBUTES, Label, Sprite, Layout, RichText, instantiate: node => node.clone(),
-        app: { heroRuntimeData: { getHeroRuntime: () => ({ headPath: 'hero_1/img/img_common_head', bundle: 'player' }) } },
+        HERO_MAX_STAR, HERO_STAR_ATTRIBUTES, Label, Sprite, Layout, RichText, Animation, instantiate: node => node.clone(),
+        app: { audioMgr: { playGetItemClip() { audioPlays++; } }, heroRuntimeData: { getHeroRuntime: () => ({ headPath: 'hero_1/img/img_common_head', bundle: 'player' }) } },
     });
     /** 实际成功弹窗 */
     const root = readPrefab('heroPopWindow');
@@ -156,7 +170,7 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     /** 图片目录映射 */
     const folders = { player: 'assets/res/battle/entity/player', common: 'assets/res/common', equipWindow: 'assets/res/lobby/ui/equipWindow' };
     /** 当前弹窗方法实例 */
-    const popup = Object.assign(new Popup(), { views: views(root, ['main_1', 'main_2', 'main_3', 'starLayout']),
+    const popup = Object.assign(new Popup(), { views: views(root, ['main_1', 'main_2', 'main_3', 'starLayout', 'goldLight']),
         spawnWindowBg: async () => {}, closeWindow() {}, bindClickEvent: () => closeBindings++,
         async loadSprite(sprite, path, bundle) {
             assert.ok(fs.existsSync(`${folders[bundle]}/${path.replace('/spriteFrame', '.png')}`), `图标资源缺失: ${bundle}/${path}`);
@@ -171,6 +185,8 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
         before: { displayAttributes: before }, after: { displayAttributes: after } });
     await Promise.resolve();
     assert.equal(closeBindings, 1);
+    assert.equal(audioPlays, 1);
+    assert.equal(popup.views.goldLight.getComponent(Animation).plays, 1);
     assert.equal(popup.views.starLayout.children.length, 5);
     assert.ok(popup.views.starLayout.children.every(star => star.getChildByName('img_2').active));
     assert.equal(popup.views.main_1.getChildByName('start').getChildByName('txt').getComponent(Label).string, '角色已进阶至5星');
@@ -277,11 +293,11 @@ test('一星成功弹窗按本次技能提升克隆两栏，显示技能名称�
     } };
     /** 实际弹窗展示方法 */
     const Popup = extractClass('assets/script/game/window/heroAdvancePopWindow.ts', ['addListener', 'formatValue'], {
-        HERO_MAX_STAR, HERO_STAR_ATTRIBUTES, Label, Sprite, Layout, RichText, instantiate: node => node.clone(),
-        app: { skillRuntimeData, heroRuntimeData: { getHeroRuntime: () => ({ headPath: 'hero_1/img/img_common_head', bundle: 'player' }) } },
+        HERO_MAX_STAR, HERO_STAR_ATTRIBUTES, Label, Sprite, Layout, RichText, Animation, instantiate: node => node.clone(),
+        app: { audioMgr: { playGetItemClip() {} }, skillRuntimeData, heroRuntimeData: { getHeroRuntime: () => ({ headPath: 'hero_1/img/img_common_head', bundle: 'player' }) } },
     });
     /** 使用真实预制体初始化本次弹窗 */
-    const popup = Object.assign(new Popup(), { views: views(readPrefab('heroPopWindow'), ['main_1', 'main_2', 'main_3', 'starLayout']),
+    const popup = Object.assign(new Popup(), { views: views(readPrefab('heroPopWindow'), ['main_1', 'main_2', 'main_3', 'starLayout', 'goldLight']),
         spawnWindowBg: async () => {}, closeWindow() {}, bindClickEvent() {},
         async loadSprite(sprite, path, bundle) { iconPaths.push(path); } });
     /** 属性显示测试数据 */

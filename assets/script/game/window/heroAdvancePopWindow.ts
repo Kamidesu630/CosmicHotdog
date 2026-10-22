@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Layout, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, instantiate, isValid, Label, Layout, Sprite, SpriteFrame } from 'cc';
 import app from '../../app';
 import { HERO_MAX_STAR, HERO_STAR_ATTRIBUTES } from '../../cfg/heroStarGrowthData';
 import type { HeroDataSystem } from '../entity/hero/heroDataSystem';
@@ -16,6 +16,7 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
     constructor() {
         super();
         this.views['windowBg'] = null;
+        this.views['goldLight'] = null;
         this.views['main_1'] = null;
         this.views['main_2'] = null;
         this.views['main_3'] = null;
@@ -30,6 +31,8 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
     /** 绑定关闭操作并按本次快照创建展示节点 */
     private addListener(data: HeroAdvancePopWindowData) {
         this.spawnWindowBg('进阶成功', 'prefab/windowBg').catch(error => console.error('[HeroAdvancePopWindow] 背景加载失败', error));
+        this.views['goldLight'].getComponent(Animation).play();
+        app.audioMgr.playGetItemClip();
         this.bindClickEvent(this.views['main_3'].getChildByName('confirm').getChildByName('btn_1'), this.closeWindow, true, 'close');
         /** 星星布局 */
         const starLayout = this.views['starLayout'];
