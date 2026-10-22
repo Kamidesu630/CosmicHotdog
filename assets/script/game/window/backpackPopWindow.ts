@@ -1,4 +1,4 @@
-﻿import { _decorator, instantiate, isValid, Layout, Node, ScrollView, UITransform } from 'cc';
+﻿import { _decorator, Canvas, director, EventTouch, instantiate, Layout, Label, Node, ScrollView, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -6,9 +6,12 @@ import { ItemIcon } from '../common/itemIcon';
 import { BattleBackpackItem } from '../../model/combatData';
 import { BattlePauseReason, BattlePauseSystem } from '../battle/systems/battlePauseSystem';
 import type { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
+import { ComWindowBg } from './comWindowBg';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
+/** 默认排序沿用装备界面的部位顺序 */
+const EQUIPMENT_PARTS = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'];
 
 /** 背包窗口初始化参数 */
 interface BattleBackpackWindowData {
@@ -46,6 +49,26 @@ export class BackpackPopWindow extends CommonPopupWindow {
     private _itemDataMap = new Map<Node, BackpackItem>();
     /** 是否正在加载装备详情，避免快速点击重复打开 */
     private _openingDetails = false;
+    /** 当前筛选类别：全部、武器、防具、饰品、道具 */
+    private _filterType = 1;
+    /** 五个类别标签节点 */
+    private _filterTags: Node[] = [];
+    /** 五个类别标签的选中背景 */
+    private _filterImages: Node[] = [];
+    /** 当前排序模式：等级、品级、默认部位 */
+    private _sortMode = 3;
+    /** 当前排序是否升序 */
+    private _sortAscending = true;
+    /** 包含下拉列表的排序按钮 */
+    private _sortButton: Node;
+    /** 排序下拉列表 */
+    private _sortList: Node;
+    /** 排序模式文本 */
+    private _sortLabel: Label;
+    /** 排序展开箭头 */
+    private _sortArrow: Node;
+    /** 展开期间监听外部触摸的画布节点 */
+    private _sortTouchRoot: Node = null;
 
     constructor() {
         super();
@@ -53,6 +76,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         this.views['backpack'] = null;
         this.views['content'] = null;
         this.views['item'] = null;
+        this.views['main'] = null;
     }
 
     public initUI(data: BackpackWindowData) {
@@ -64,10 +88,13 @@ export class BackpackPopWindow extends CommonPopupWindow {
     private addListener(data: BackpackWindowData) {
         this._isHome = 'mode' in data;
         if ('pauseSystem' in data) this._pauseSystem = data.pauseSystem;
-        this.spawnWindowBg(this._isHome ? '背包' : '临时背包', 'prefab/windowBg').catch(error => {
-            console.error('[BackpackPopWindow] 背包背景加载失败', error);
-            if (isValid(this.node, true)) this.closeWindow();
+        /** 预制体内置背景，复用通用背景的标题和关闭交互 */
+        const background = this.views['windowBg'].getChildByName('windowBg');
+        background.addComponent(ComWindowBg).initUI({
+            title: this._isHome ? '背包' : '临时背包',
+            closeCallback: this.closeWindow.bind(this),
         });
+        this.initializeBackpackControls();
         /** 背包滚动组件 */
         const scrollView = this.views['backpack'].getComponent(ScrollView);
         scrollView.node.on(ScrollView.EventType.SCROLLING, this.hideItemDescription, this);
@@ -136,6 +163,96 @@ export class BackpackPopWindow extends CommonPopupWindow {
         scrollView.scrollToTop(0);
     }
 
+    /** 使用现有节点名称缓存筛选和排序按钮，只绑定一次事件 */
+    private initializeBackpackControls() {
+        /** 内置背景中的标签布局 */
+        const layout = this.views['windowBg'].getChildByName('windowBg').getChildByName('layout');
+        for (let index = 1; index <= 5; index++) {
+            /** 当前类别标签 */
+            const tag = layout.getChildByName(`tag_${index}`);
+            /** 标签背景容器 */
+            const root = tag.getChildByName('btn').getChildByName('root');
+            root.getChildByName('img_1').active = true;
+            this._filterTags.push(tag);
+            this._filterImages.push(root.getChildByName('img_2'));
+            this.bindClickEvent(tag, () => {
+                this._filterType = index;
+                this.refreshFilterTags();
+                this.setSortExpanded(false);
+                this.refreshItems();
+                this.views['backpack'].getComponent(ScrollView).scrollToTop(0);
+            });
+        }
+        this.refreshFilterTags();
+        this._sortButton = this.views['main'].getChildByName('type_1');
+        /** 排序按钮内容容器 */
+        const sortContent = this._sortButton.getChildByName('btn');
+        this._sortList = sortContent.getChildByName('list');
+        this._sortLabel = sortContent.getChildByName('txt').getComponent(Label);
+        this._sortArrow = sortContent.getChildByName('arrow');
+        this._sortList.active = false;
+        this._sortArrow.setScale(1, this._sortArrow.scale.y, this._sortArrow.scale.z);
+        for (let mode = 1; mode <= 3; mode++) {
+            /** 当前排序选项 */
+            const option = this._sortList.getChildByName(`type_${mode}`);
+            /** 预制体已有的排序文字 */
+            const label = option.getChildByName('btn').getChildByName('txt').getComponent(Label).string;
+            if (mode === this._sortMode) this._sortLabel.string = label;
+            this.bindClickEvent(option, () => {
+                this._sortAscending = mode === this._sortMode ? !this._sortAscending : true;
+                this._sortMode = mode;
+                this._sortLabel.string = label;
+                this.setSortExpanded(false);
+                this.refreshItems();
+                this.views['backpack'].getComponent(ScrollView).scrollToTop(0);
+            });
+        }
+        this._sortButton.on(Node.EventType.TOUCH_END, this.onSortButtonTouch, this);
+    }
+
+    /** 选中标签点亮背景并放大，其他标签恢复原始大小 */
+    private refreshFilterTags() {
+        for (let index = 0; index < this._filterTags.length; index++) {
+            /** 当前标签是否选中 */
+            const selected = index === this._filterType - 1;
+            /** 当前标签显示缩放 */
+            const scale = selected ? 1.2 : 1;
+            this._filterImages[index].active = selected;
+            this._filterTags[index].setScale(scale, scale, this._filterTags[index].scale.z);
+        }
+    }
+
+    /** 排序选项的触摸冒泡时不重新展开列表 */
+    private onSortButtonTouch(event: EventTouch) {
+        /** 本次触摸的原始节点 */
+        const target = event.target as Node;
+        if (target !== this._sortList && !target.isChildOf(this._sortList)) {
+            this.setSortExpanded(!this._sortList.active);
+            app.audioMgr.playClickClip();
+        }
+    }
+
+    /** 只在列表展开期间监听画布触摸 */
+    private setSortExpanded(expanded: boolean) {
+        this._sortList.active = expanded;
+        this._sortArrow.setScale(expanded ? -1 : 1, this._sortArrow.scale.y, this._sortArrow.scale.z);
+        if (this._sortTouchRoot !== null) {
+            this._sortTouchRoot.off(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
+            this._sortTouchRoot = null;
+        }
+        if (expanded) {
+            this._sortTouchRoot = director.getScene().getComponentInChildren(Canvas).node;
+            this._sortTouchRoot.on(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
+        }
+    }
+
+    /** 点击排序区域之外时收起下拉列表 */
+    private onSortOutsideTouch(event: EventTouch) {
+        /** 本次触摸的原始节点 */
+        const target = event.target as Node;
+        if (target !== this._sortButton && !target.isChildOf(this._sortButton)) this.setSortExpanded(false);
+    }
+
     /** 局外展示装备表与消耗品表对应的实际库存 */
     private getItems(): BackpackItem[] {
         if (!this._isHome) return app.combatData.getBattleBackpackItems();
@@ -148,8 +265,33 @@ export class BackpackPopWindow extends CommonPopupWindow {
     /** 按需刷新数据，强化事件更新等级并复用现有可见节点 */
     private refreshItems() {
         this.hideItemDescription();
-        /** 当前模式对应的背包快照 */
-        const items = this.getItems();
+        /** 当前模式对应的背包快照，比较前缓存配置与原始顺序 */
+        const entries = this.getItems().map((item, index) => {
+            /** 非装备统一归入道具，不查询装备配置 */
+            const row = item.enhanceLevel === undefined ? null : app.userModel.equipment.getRow(item.itemId);
+            return { item, index, part: row === null ? 6 : EQUIPMENT_PARTS.indexOf(row.itemType), grade: row === null ? 1 : row.grade };
+        }).filter(entry => this._filterType === 1 ||
+            (this._filterType === 2 && entry.part === 3) ||
+            (this._filterType === 3 && entry.part < 3) ||
+            (this._filterType === 4 && entry.part >= 4 && entry.part < 6) ||
+            (this._filterType === 5 && entry.part === 6));
+        /** 数值排序方向，默认模式始终保持部位顺序 */
+        const direction = this._sortAscending ? 1 : -1;
+        entries.sort((left, right) => {
+            // 临时背包金币始终置顶，其他道具按无强化等级参与排序。
+            if (left.item.itemId === 501 || right.item.itemId === 501) return Number(right.item.itemId === 501) - Number(left.item.itemId === 501);
+            /** 左侧条目的强化等级排序值 */
+            const leftLevel = left.item.enhanceLevel === undefined ? 0 : left.item.enhanceLevel;
+            /** 右侧条目的强化等级排序值 */
+            const rightLevel = right.item.enhanceLevel === undefined ? 0 : right.item.enhanceLevel;
+            /** 当前模式的比较结果 */
+            const difference = this._sortMode === 1 ? (leftLevel - rightLevel) * direction :
+                this._sortMode === 2 ? (left.grade - right.grade) * direction :
+                    left.part - right.part || (left.grade - right.grade) * direction;
+            return difference || left.index - right.index;
+        });
+        /** 排序后的物品快照，不修改实际库存和局内暂存顺序 */
+        const items = entries.map(entry => entry.item);
         /** 按网格列数划分的虚拟行数据 */
         const rows: BackpackItem[][] = [];
         for (let index = 0; index < items.length; index += this._columnCount) rows.push(items.slice(index, index + this._columnCount));
@@ -182,8 +324,12 @@ export class BackpackPopWindow extends CommonPopupWindow {
 
     /** 关闭动画结束后释放本窗口暂停来源 */
     protected onDestroy() {
+        if (this._sortTouchRoot !== null) {
+            this._sortTouchRoot.off(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
+        }
         this._itemDataMap.clear();
         if (!this._isHome) this._pauseSystem.resume(BattlePauseReason.BACKPACK);
         super.onDestroy();
     }
 }
+
