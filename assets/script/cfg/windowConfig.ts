@@ -325,7 +325,7 @@ export class WindowConfig {
         this.addConfig({
             eventName:AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW,
             prefabPath:"prefab/window/backpackPopWindow",
-            bundleName:"equipWindow",
+            bundleName:"backpackWindow",
             script:BackpackPopWindow,
             isPopUpAnim:true,
         })
