@@ -122,9 +122,9 @@ function createContext(home = true) {
 test('五类标签正确筛选，选中点亮并放大，取消后恢复', () => {
     /** 当前测试窗口 */
     const { window, visible, equipment } = createContext();
-    assert.deepEqual(visible(), [3, 2, 5, 6, 1, 7, 4, 20004, 20005]);
+    assert.deepEqual(visible(), [20004, 20005, 3, 2, 5, 6, 1, 7, 4]);
     /** 各分类预期结果 */
-    const expected = [[3, 2, 5, 6, 1, 7, 4, 20004, 20005], [1], [3, 2, 5, 6], [7, 4], [20004, 20005]];
+    const expected = [[20004, 20005, 3, 2, 5, 6, 1, 7, 4], [1], [3, 2, 5, 6], [7, 4], [20004, 20005]];
     for (let index = 0; index < 5; index++) {
         window._filterTags[index].click();
         assert.deepEqual(visible(), expected[index]);
@@ -134,25 +134,31 @@ test('五类标签正确筛选，选中点亮并放大，取消后恢复', () =>
     assert.deepEqual(equipment.map(item => item.uid), [1, 2, 3, 4, 5, 6, 7]);
 });
 
-test('三种排序支持方向切换，局内金币始终置顶，清空库存后列表清空', () => {
+test('三种排序遵循各自优先级及道具位置，清空库存后列表清空', () => {
     /** 当前局内测试窗口 */
     const { window, visible, equipment, consumables } = createContext(false);
+    assert.equal(window._sortLabel.string, '默认');
     /** 通过实际选项回调切换模式 */
-    const choose = mode => window._sortList.getChildByName(`type_${mode}`).click();
+    const choose = mode => {
+        /** 通过预制体文字定位用户实际点击的选项，避免编号映射错误 */
+        const option = window._sortList.children.find(node => node.getChildByName('btn').getChildByName('txt').component.string === ['等级', '品级', '默认'][mode - 1]);
+        option.click();
+        assert.equal(window._sortLabel.string, ['等级', '品级', '默认'][mode - 1]);
+    };
     choose(1);
     assert.deepEqual(visible(), [501, 20004, 20005, 4, 2, 3, 1, 5, 6, 7]);
     choose(1);
-    assert.deepEqual(visible(), [501, 7, 6, 5, 1, 3, 2, 4, 20004, 20005]);
+    assert.deepEqual(visible(), [7, 6, 5, 1, 3, 2, 4, 501, 20004, 20005]);
     choose(2);
-    assert.deepEqual(visible(), [501, 3, 4, 20004, 20005, 1, 5, 2, 6, 7]);
+    assert.deepEqual(visible(), [3, 4, 1, 5, 2, 6, 7, 501, 20004, 20005]);
     choose(2);
-    assert.deepEqual(visible(), [501, 7, 6, 2, 1, 5, 3, 4, 20004, 20005]);
+    assert.deepEqual(visible(), [7, 6, 2, 1, 5, 3, 4, 501, 20004, 20005]);
     choose(3);
-    assert.deepEqual(visible(), [501, 3, 2, 5, 6, 1, 7, 4, 20004, 20005]);
+    assert.deepEqual(visible(), [501, 20004, 20005, 3, 2, 5, 6, 1, 7, 4]);
     choose(3);
-    assert.deepEqual(visible(), [501, 2, 3, 5, 6, 1, 7, 4, 20004, 20005]);
+    assert.deepEqual(visible(), [2, 3, 5, 6, 1, 7, 4, 501, 20004, 20005]);
     assert.equal(window._sortList.active, false);
-    assert.equal(window._sortLabel.string, window._sortList.getChildByName('type_3').getChildByName('btn').getChildByName('txt').component.string);
+    assert.equal(window._sortLabel.string, '默认');
     window._isHome = true;
     equipment.length = 0;
     consumables.length = 0;
@@ -165,10 +171,12 @@ test('选项冒泡不重开菜单，外部触摸关闭，销毁移除监听并�
     const { window, canvas, resumed } = createContext(false);
     window.onSortButtonTouch({ target: window._sortButton });
     assert.equal(window._sortList.active, true);
-    assert.equal(window._sortArrow.scale.x, -1);
+    assert.equal(window._sortArrow.scale.x, 1);
+    assert.equal(window._sortArrow.scale.y, -1);
     window._sortList.getChildByName('type_1').click();
     window.onSortButtonTouch({ target: window._sortList.getChildByName('type_1') });
     assert.equal(window._sortList.active, false);
+    assert.equal(window._sortArrow.scale.y, 1);
     assert.equal(canvas.events.size, 0);
     window.setSortExpanded(true);
     canvas.events.get('start')({ target: window.views.main });

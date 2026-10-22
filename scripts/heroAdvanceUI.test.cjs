@@ -77,7 +77,10 @@ function readPrefab(name) {
         /** 当前序列化节点 */
         const source = data[index];
         /** 当前组件索引 */
-        const components = new Map(source._components.map(value => [data[value.__id__].__type__, { string: '', updateLayout() {} }]));
+        const components = new Map(source._components.map(value => [data[value.__id__].__type__, {
+            type: data[value.__id__]._type, fillType: data[value.__id__]._fillType,
+            fillStart: data[value.__id__]._fillStart, string: '', updateLayout() {},
+        }]));
         /** 当前测试节点 */
         const node = { name: source._name, active: source._active, children: source._children.map(value => convert(value.__id__)),
             getChildByName(name) { return this.children.find(child => child.name === name); },
@@ -117,20 +120,24 @@ test('真实进阶界面在碎片不足、可进阶及满星时更新按钮与�
     const window = Object.assign(new Window(), { _selectedHeroId: 1, _starImages: Array.from({ length: 5 }, () => ({ active: false })),
         _fragmentBar: fragment.getChildByName('bar').getComponent(Sprite), _fragmentNum: fragment.getChildByName('num').getComponent(RichText),
         _advanceButton: buttons.getChildByName('confirm'), _advanceDisable: buttons.getChildByName('disable') });
+    // 进度条必须采用从左侧开始的水平填充，普通模式不会显示填充比例变化。
+    assert.equal(window._fragmentBar.type, 3);
+    assert.equal(window._fragmentBar.fillType, 0);
+    assert.equal(window._fragmentBar.fillStart, 0);
     window.refreshAdvanceState();
     assert.equal(window._advanceButton.active, false);
-    assert.equal(window._fragmentNum.string, '<color=#ff0000>9</color>/10');
+    assert.equal(window._fragmentNum.string, '<b><color=#ff0000>9</color>/10</b>');
     assert.equal(window._fragmentBar.fillRange, 0.9);
     hero.fragmentCount = 10;
     window.refreshAdvanceState();
     assert.equal(window._advanceButton.active, true);
     assert.equal(window._advanceDisable.active, false);
-    assert.equal(window._fragmentNum.string, '10/10');
+    assert.equal(window._fragmentNum.string, '<b>10/10</b>');
     hero.outGameLevel = 5;
     growth = null;
     window.refreshAdvanceState();
     assert.equal(window._advanceButton.active, false);
-    assert.equal(window._fragmentNum.string, '已满星');
+    assert.equal(window._fragmentNum.string, '<b>已满星</b>');
     assert.equal(window._starImages.filter(value => value.active).length, 5);
 });
 

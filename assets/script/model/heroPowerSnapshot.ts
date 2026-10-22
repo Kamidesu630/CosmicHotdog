@@ -87,13 +87,15 @@ export function buildHeroPowerSnapshot(
     attributes.cooldownReduce = cooldownSpeedToReduction(percent.cooldownReduce);
     /** 主动倒计时速度仅评分在通用冷却缩减后的额外收益，避免重复贡献 */
     attributes.skillCooldown = (100 - attributes.cooldownReduce) * cooldownSpeedToReduction(percent.skillCooldown) / 100;
+    // 所有加成汇总完成后统一向下取整，评分与角色预览读取相同整数结果。
+    for (const key of Object.keys(attributes)) attributes[key] = Math.floor(attributes[key]);
     return {
         health: attributes.maxHp,
         attack: attributes.attack,
         powerAttributes: {
             ...attributes,
             critRate: Math.min(100, Math.max(0, attributes.critRate)),
-            critDamage: attributes.critDamage - base.critDamage,
+            critDamage: attributes.critDamage - Math.floor(base.critDamage),
         },
     };
 }

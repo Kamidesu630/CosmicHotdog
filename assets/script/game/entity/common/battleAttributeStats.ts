@@ -684,9 +684,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
 
         if (isAffectedByEntry) {
-            return this.buildEntryOnlyPercentBonusValue(critRateBasePool, 103, 'addCritRate', 'addCritRatePct');
+            return Math.floor(this.buildEntryOnlyPercentBonusValue(critRateBasePool, 103, 'addCritRate', 'addCritRatePct'));
         }
-        return critRateBasePool;
+        return Math.floor(critRateBasePool);
     }
 
     /** 计算技能最终暴击伤害 */
@@ -710,9 +710,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
         }
 
         if (isAffectedByEntry) {
-            return this.buildEntryOnlyPercentBonusValue(critDamageBasePool, 103, 'addCritDamage', 'addCritDamagePct');
+            return Math.floor(this.buildEntryOnlyPercentBonusValue(critDamageBasePool, 103, 'addCritDamage', 'addCritDamagePct'));
         }
-        return critDamageBasePool;
+        return Math.floor(critDamageBasePool);
     }
 
     /** 构建一次施法的伤害效果，等级系数与进攻属性不在命中时重读。 */

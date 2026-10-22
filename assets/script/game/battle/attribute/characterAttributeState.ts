@@ -30,7 +30,7 @@ export class CharacterAttributeState {
     private readonly contexts: SourceContext[] = [];
     /** 本次事务修改过的来源 */
     private readonly dirtySources = new Set<string>();
-    /** 最终边界，独立免伤最高八成，仅弹丸数取整 */
+    /** 最终边界，角色属性在完整结算后向下取整，时间量单独保留秒单位 */
     private readonly rules: Record<AttributeKey, AttributeRule>;
     /** 角色作用域，所有来源使用同一个查询对象 */
     private readonly query = { scopes: [{ kind: 'character' as const, id: 'hero' }], tags: [], conditions: [] };
@@ -74,14 +74,14 @@ export class CharacterAttributeState {
             // 尚无基础配置的修正量属性以零为计算基数，不代替必填英雄字段。
             completeBases[key] = 0;
             this.rules[key] = { min: key === 'maxHp' ? 1 : 0, max: null, softCap: null,
-                rounding: key === 'projectileCount' ? 'floor' : 'none' };
+                rounding: key === 'attackInterval' || key === 'duration' || key === 'cooldownReduction' ? 'none' : 'floor' };
         }
         for (const key of ['attack', 'critRate', 'critDamage', 'armor', 'moveSpeed', 'maxHp', 'pickupRange',
             'hpRegen', 'attackInterval', 'attackRange', 'skillRange'] as const) {
             completeBases[key] = bases[key];
         }
         completeBases.cooldownSpeed = 100;
-        this.rules.damageReduction = { min: 0, max: MAX_DAMAGE_REDUCTION_PERCENT, softCap: null, rounding: 'none' };
+        this.rules.damageReduction = { min: 0, max: MAX_DAMAGE_REDUCTION_PERCENT, softCap: null, rounding: 'floor' };
         completeBases.activeCooldownSpeed = 100;
         completeBases.skillDamageBonus = 100;
         completeBases.weaponDamageBonus = 100;

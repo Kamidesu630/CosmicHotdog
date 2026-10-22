@@ -95,9 +95,9 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
         Promise.all(tasks).catch(error => console.error('[HeroAdvancePopWindow] 进阶展示资源加载失败', error));
     }
 
-    /** 属性保留两位小数并去掉无意义尾零 */
+    /** 属性统一向下取整，百分比保留单位 */
     private formatValue(value: number, percent: boolean) {
-        return `${Number(value.toFixed(2))}${percent ? '%' : ''}`;
+        return `${Math.floor(value)}${percent ? '%' : ''}`;
     }
 
     /** 异步加载图片，关闭弹窗后不再操作销毁节点 */

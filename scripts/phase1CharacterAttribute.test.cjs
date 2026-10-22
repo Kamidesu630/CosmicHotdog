@@ -162,11 +162,11 @@ test('四类套装常驻属性进入真实英雄与技能快照，重入及卸�
         /** 满继承技能快照参数 */
         const config = { affectedAttrIdList: [1], affectedAttrKeyList: [], affectedEntryIdList: [], rangeCoefficient: 1, castMode: 'auto' };
         if (setId === 1) {
-            close(hero.armor, 27.5);
+            close(hero.armor, 27);
             close(hero.naturalHpRegen, 12);
         }
         if (setId === 2) {
-            close(hero.attack, 129.6);
+            close(hero.attack, 129);
             close(hero.currentCritDamage, 150);
             close(hero.buildSkillDamageEffect(config, 100).skillDamageSnapshot.critDamage, 150);
         }
@@ -213,11 +213,11 @@ test('完整英雄入局使用真实商店配置，装备与养成只应用一�
     battle.hero.initHeroAttribute();
     /** 当前配置第一等级攻击百分比。 */
     const pct = readConfig('attackUpgrade')['1'].value;
-    close(battle.hero.attack, 120 * (1 + pct / 100));
+    close(battle.hero.attack, Math.floor(120 * (1 + pct / 100)));
     battle.apply([effect('addAttack', 10), effect('addAttackPct', 30)]);
-    close(battle.hero.attack, (120 * (1 + pct / 100) + 10) * 1.3);
+    close(battle.hero.attack, Math.floor((120 * (1 + pct / 100) + 10) * 1.3));
     battle.hero.initHeroAttribute();
-    close(battle.hero.attack, 120 * (1 + pct / 100));
+    close(battle.hero.attack, Math.floor(120 * (1 + pct / 100)));
     assert.equal(battle.hero.currentHp, battle.hero.maxHealth);
 });
 
@@ -259,14 +259,14 @@ test('实际复活入口恢复满血并保留本局词条，Buff到期后不会�
     close(hero.attack, 156);
 });
 
-test('两层属性经实际效果入口聚合：204→304.2，不沿用总百分比相加的旧公式', () => {
+test('两层属性经实际效果入口聚合，最终向下取整为304', () => {
     /** 完整角色与效果系统。 */
     const { hero, apply } = createBattle();
     hero.initHeroAttribute();
     apply([effect('addAttack', 50), effect('addAttackPct', 20)], 'outGameUpgrade', 501);
     close(hero.attack, 204);
     apply([effect('addAttack', 30), effect('addAttackPct', 30)], 'entry', 101);
-    close(hero.attack, 304.2);
+    close(hero.attack, 304);
     assert.notEqual(hero.attack, 300);
 });
 
@@ -391,11 +391,11 @@ test('主要getter统一读取结果，负减益受最终边界保护，不启�
         effect('addCritRatePct', 20), effect('addCritDamagePct', 20), effect('addPickupRangePct', 20)], 'outGameUpgrade', 1);
     apply([effect('addArmorPct', 30), effect('addMoveSpeedPct', 30), effect('addCritRatePct', 30),
         effect('addCritDamagePct', 30), effect('addPickupRangePct', 30), effect('addSkillCooldownPct', 30)]);
-    close(hero.armor, 54.6);
-    close(hero.speed, 171.6);
-    close(hero.currentCritRate, 18.72);
-    close(hero.currentCritDamage, 171.6);
-    close(hero.pickupRadius, 15.6);
+    close(hero.armor, 54);
+    close(hero.speed, 171);
+    close(hero.currentCritRate, 18);
+    close(hero.currentCritDamage, 171);
+    close(hero.pickupRadius, 15);
     close(hero.skillCooldownPercent, 30);
     apply([effect('addArmor', -1000), effect('addMoveSpeedPct', -500), effect('addMaxHpPct', -500)]);
     assert.equal(hero.armor, 0);
@@ -445,17 +445,17 @@ test('进阶属性进入局外层，与装备及商店加算，重新入局不�
     battle.app.userModel.starLevel = 2;
     battle.purchases.set('attack', 1);
     battle.hero.initHeroAttribute();
-    close(battle.hero.attack, 120 * 1.07);
-    close(battle.hero.maxHealth, 120 * 1.06);
-    close(battle.hero.armor, 25 * 1.03);
+    close(battle.hero.attack, 128);
+    close(battle.hero.maxHealth, 127);
+    close(battle.hero.armor, 25);
     close(battle.hero.currentCritRate, 13);
-    close(battle.hero.naturalHpRegen, 10.3);
+    close(battle.hero.naturalHpRegen, 10);
     battle.hero.initHeroAttribute();
-    close(battle.hero.attack, 120 * 1.07);
-    close(battle.hero.maxHealth, 120 * 1.06);
+    close(battle.hero.attack, 128);
+    close(battle.hero.maxHealth, 127);
     battle.app.userModel.starLevel = 5;
     battle.hero.initHeroAttribute();
-    close(battle.hero.attack, 120 * 1.21);
+    close(battle.hero.attack, 145);
     close(battle.hero.maxHealth, 120 * 1.20);
 });
 
@@ -470,7 +470,7 @@ test('账号天赋进入局外层，重复入局不累计，回血与暴击使�
     close(battle.hero.maxHealth, 120 + values.maxHp);
     close(battle.hero.armor, 25 + values.armor);
     close(battle.hero.speed, 110 + values.moveSpeed);
-    close(battle.hero.currentCritRate, 12.5);
+    close(battle.hero.currentCritRate, 12);
     close(battle.hero.currentCritDamage, 120);
     close(battle.hero.naturalHpRegen, 50);
     battle.hero.initHeroAttribute();

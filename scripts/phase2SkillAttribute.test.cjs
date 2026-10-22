@@ -114,19 +114,19 @@ test('攻击仍分层，技能增伤加算，施法快照不受后续属性和�
     hero.initHeroAttribute();
     apply([effect('addAttackPct', 20), effect('addSkillDamagePct', 20)], 'outGameUpgrade', 1);
     apply([effect('addAttackPct', 30), effect('addSkillDamagePct', 30)], 'entry', 101);
-    close(hero.attack, 187.2);
+    close(hero.attack, 187);
     /** 正式施法效果。 */
     const castEffect = hero.buildSkillDamageEffect(config(1001), 150, 20);
-    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 451.2);
+    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 450.75);
     assert.ok(Object.isFrozen(castEffect.skillDamageSnapshot));
     apply([effect('addAttackPct', 100), effect('addSkillDamagePct', 100)], 'skill', 1);
-    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 451.2);
+    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 450.75);
     /** 实际命中入口，未暴击时只结算一次新公式。 */
     const originalRandom = Math.random;
     Math.random = () => 0.999;
     try {
         close(system.battleEffect.buildDamageResult(castEffect.value,
-            { sourceType: 'skill', sourceId: 1001 }, castEffect.skillDamageSnapshot, 0).damage, 451.2);
+            { sourceType: 'skill', sourceId: 1001 }, castEffect.skillDamageSnapshot, 0).damage, 450.75);
         assert.throws(() => system.battleEffect.buildDamageResult(100,
             { sourceType: 'skill', sourceId: 1001 }, undefined, 0), /缺少施法快照/);
     } finally { Math.random = originalRandom; }

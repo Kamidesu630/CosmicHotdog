@@ -188,7 +188,7 @@ export class EquipWindow extends BaseWindow {
         this._sortLabel = sortContent.getChildByName('txt').getComponent(Label);
         this._sortArrow = sortContent.getChildByName('arrow');
         this._sortList.active = false;
-        this._sortArrow.setScale(1, this._sortArrow.scale.y, this._sortArrow.scale.z);
+        this._sortArrow.setScale(1, 1, this._sortArrow.scale.z);
         sortContent.getChildByName('img_dis').active = true;
         sortContent.getChildByName('img_nor').active = false;
         for (let mode = 1; mode <= 3; mode++) {
@@ -222,7 +222,7 @@ export class EquipWindow extends BaseWindow {
     /** 仅在下拉列表展开时捕获画布触摸，不拦截原有按钮事件 */
     private setSortExpanded(expanded: boolean) {
         this._sortList.active = expanded;
-        this._sortArrow.setScale(expanded ? -1 : 1, this._sortArrow.scale.y, this._sortArrow.scale.z);
+        this._sortArrow.setScale(1, expanded ? -1 : 1, this._sortArrow.scale.z);
         if (this._sortTouchRoot !== null) {
             this._sortTouchRoot.off(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
             this._sortTouchRoot = null;

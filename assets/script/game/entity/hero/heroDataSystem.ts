@@ -113,8 +113,8 @@ export class HeroDataSystem {
             if (effect.key === 'addHealthRegenPct') regenPercent += effect.value;
         }
         return { ...snapshot, displayAttributes: { ...snapshot.powerAttributes,
-            critDamage: snapshot.powerAttributes.critDamage + hero.baseCritDamage,
-            hpRegen: (hero.hpRegen + regenFlat) * (100 + regenPercent) / 100 } };
+            critDamage: snapshot.powerAttributes.critDamage + Math.floor(hero.baseCritDamage),
+            hpRegen: Math.floor((hero.hpRegen + regenFlat) * (100 + regenPercent) / 100) } };
     }
 
     /** 查询角色累计星级效果 */

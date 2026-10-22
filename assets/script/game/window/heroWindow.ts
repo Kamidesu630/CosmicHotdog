@@ -381,7 +381,7 @@ export class HeroWindow extends BaseWindow {
         for (let index = 0; index < HERO_ATTRIBUTES.length; index++) {
             /** 当前展示属性 */
             const attribute = HERO_ATTRIBUTES[index];
-            this._attributeLabels[index].string = `${Number(attributes[attribute.key].toFixed(2))}${attribute.percent ? '%' : ''}`;
+            this._attributeLabels[index].string = `${Math.floor(attributes[attribute.key])}${attribute.percent ? '%' : ''}`;
         }
     }
 
@@ -629,8 +629,8 @@ export class HeroWindow extends BaseWindow {
             this._starImages[index].active = index < heroData.outGameLevel;
         }
         this._fragmentBar.fillRange = growth === null ? 1 : Math.min(1, heroData.fragmentCount / growth.fragmentCost);
-        this._fragmentNum.string = growth === null ? '已满星'
-            : `${heroData.fragmentCount < growth.fragmentCost ? `<color=#ff0000>${heroData.fragmentCount}</color>` : heroData.fragmentCount}/${growth.fragmentCost}`;
+        this._fragmentNum.string = growth === null ? '<b>已满星</b>'
+            : `<b>${heroData.fragmentCount < growth.fragmentCost ? `<color=#ff0000>${heroData.fragmentCount}</color>` : heroData.fragmentCount}/${growth.fragmentCost}</b>`;
         this._advanceButton.active = heroData.unlocked && growth !== null && heroData.fragmentCount >= growth.fragmentCost;
         this._advanceDisable.active = !this._advanceButton.active;
         this._advanceDisable.getChildByName('txt').getComponent(Label).string = growth === null ? '已满星' : heroData.unlocked ? '碎片不足' : '未解锁';

@@ -177,6 +177,7 @@ test('等级、品级和默认排序支持升降序，选定后更新文字并�
     assert.equal(window._sortLabel.string, window._sortList.getChildByName('type_3').getChildByName('btn').getChildByName('txt').component.string);
     assert.equal(window._sortList.active, false);
     assert.equal(window._sortArrow.scale.x, 1);
+    assert.equal(window._sortArrow.scale.y, 1);
 });
 
 test('菜单外触摸收起且继续传播，内部触摸与冒泡不会错误开关，销毁释放监听', () => {
@@ -186,7 +187,8 @@ test('菜单外触摸收起且继续传播，内部触摸与冒泡不会错误�
     const touch = { target: window._sortButton };
     window.onSortButtonTouch(touch);
     assert.equal(window._sortList.active, true);
-    assert.equal(window._sortArrow.scale.x, -1);
+    assert.equal(window._sortArrow.scale.x, 1);
+    assert.equal(window._sortArrow.scale.y, -1);
     assert.equal(canvas.events.size, 1);
     /** 列表内选项触摸 */
     const inside = { target: window._sortList.getChildByName('type_1') };

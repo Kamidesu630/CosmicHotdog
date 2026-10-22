@@ -53,18 +53,50 @@ test('套装常驻属性同步进入局外角色预览，卸装恢复原值', ()
         /** 装备六件套后的实际预览 */
         const after = state.heroes.getHeroPreviewAttributes(1);
         if (id === 1) {
-            assert.ok(Math.abs(after.powerAttributes.armor - before.powerAttributes.armor * 1.1) < 1e-8);
-            assert.equal(after.displayAttributes.hpRegen, before.displayAttributes.hpRegen * 1.2);
+            assert.equal(after.powerAttributes.armor, Math.floor(before.powerAttributes.armor * 1.1));
+            assert.equal(after.displayAttributes.hpRegen, Math.floor(before.displayAttributes.hpRegen * 1.2));
         }
         if (id === 2) {
-            assert.ok(Math.abs(after.attack - before.attack * 1.08) < 1e-8);
+            assert.equal(after.attack, Math.floor(before.attack * 1.08));
             assert.equal(after.powerAttributes.critDamage, before.powerAttributes.critDamage + 40);
         }
-        if (id === 3) assert.ok(Math.abs(after.health - before.health * 1.1) < 1e-8);
+        if (id === 3) assert.equal(after.health, Math.floor(before.health * 1.1));
         if (id === 4) assert.equal(after.powerAttributes.critRate, before.powerAttributes.critRate + 8);
         state.user.equipment.getSlotInstances = () => [];
         assert.deepEqual(state.heroes.getHeroPreviewAttributes(1), before);
     }
+});
+
+test('角色预览与战斗属性在加成汇总后向下取整，小数来源仍可累计生效', () => {
+    /** 当前角色及其基础配置 */
+    const state = createHeroes();
+    /** 实际角色配置 */
+    const hero = state.heroes._heroRuntimeData.getHeroRuntime(1);
+    Object.assign(hero, { baseAttack: 20.8, armor: 5.7, health: 100.9, speed: 101.2,
+        baseCritRate: 5.4, baseCritDamage: 30.8, pickupRadius: 20.9, hpRegen: 1.9 });
+    /** 小数装备来源不能在汇总前丢失 */
+    const equipment = { attack: 0.4, armor: 0.4, maxHp: 0.4, moveSpeed: 0.4, critRate: 0.4, critDamage: 0.4 };
+    state.user.equipment.getHeroAttributes = () => equipment;
+    state.user.talent.effects = [{ key: 'addAttackPct', value: 1.25 }, { key: 'addAttackPct', value: 1.25 }];
+    /** 正式战斗属性状态 */
+    const { CharacterAttributeState } = loadSource('assets/script/game/battle/attribute/characterAttributeState.ts');
+    /** 战斗侧使用相同基础值及局外来源 */
+    const battle = new CharacterAttributeState({ attack: hero.baseAttack, armor: hero.armor, maxHp: hero.health,
+        moveSpeed: hero.speed, critRate: hero.baseCritRate, critDamage: hero.baseCritDamage, pickupRange: hero.pickupRadius,
+        hpRegen: hero.hpRegen, attackInterval: 0.5, attackRange: 1, skillRange: 1 });
+    battle.setEquipment(equipment);
+    battle.begin('outGameUpgrade', 1);
+    battle.add('attack', 'ADD_PERCENT', 1.25);
+    battle.add('attack', 'ADD_PERCENT', 1.25);
+    battle.end();
+    /** 局外最终预览 */
+    const preview = state.heroes.getHeroPreviewAttributes(1);
+    assert.equal(preview.attack, 21);
+    for (const key of ['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage', 'pickupRange', 'hpRegen']) {
+        assert.ok(Number.isInteger(preview.displayAttributes[key]));
+        assert.equal(battle.get(key), preview.displayAttributes[key]);
+    }
+    assert.equal(preview.displayAttributes.critDamage, 31);
 });
 
 test('碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费', () => {
@@ -76,7 +108,7 @@ test('碎片不足不扣费，恰好够用升一星，连续点击不能重复�
     const result = state.heroes.advanceHero(1);
     assert.equal(result.star, 1);
     assert.equal(result.before.attack, 30);
-    assert.equal(result.after.attack, 30.9);
+    assert.equal(result.after.attack, 30);
     assert.equal(result.after.health, 618);
     assert.equal(state.user.heroList[0].fragmentCount, 0);
     assert.equal(state.heroes.advanceHero(1), null);
@@ -95,10 +127,10 @@ test('五星总计消耗385碎片，属性逐星累计，满星不再扣费', ()
     const preview = state.heroes.getHeroPreviewAttributes(1);
     assert.equal(preview.attack, 36);
     assert.equal(preview.health, 720);
-    assert.equal(preview.displayAttributes.armor, 11.2);
+    assert.equal(preview.displayAttributes.armor, 11);
     assert.equal(preview.displayAttributes.critRate, 23);
     assert.equal(preview.displayAttributes.critDamage, 58);
-    assert.equal(preview.displayAttributes.hpRegen, 1.12);
+    assert.equal(preview.displayAttributes.hpRegen, 1);
     assert.ok(state.heroes.getHeroPower(1).totalPower > calculatePower(state.heroes.getHeroPreviewAttributes(1, 0).powerAttributes).totalPower);
 });
 
@@ -222,6 +254,6 @@ test('账号天赋与角色预览属性共用累计值', () => {
     assert.equal(after.attack - before.attack, state.user.talent.totals.attack);
     assert.equal(after.health - before.health, state.user.talent.totals.maxHp);
     assert.equal(after.displayAttributes.hpRegen - before.displayAttributes.hpRegen, 40);
-    assert.equal(after.displayAttributes.critRate - before.displayAttributes.critRate, 0.5);
+    assert.equal(after.displayAttributes.critRate - before.displayAttributes.critRate, 0);
     assert.equal(after.displayAttributes.critDamage - before.displayAttributes.critDamage, 10);
 });

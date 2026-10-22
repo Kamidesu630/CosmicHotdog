@@ -191,10 +191,12 @@ export class BackpackPopWindow extends CommonPopupWindow {
         this._sortLabel = sortContent.getChildByName('txt').getComponent(Label);
         this._sortArrow = sortContent.getChildByName('arrow');
         this._sortList.active = false;
-        this._sortArrow.setScale(1, this._sortArrow.scale.y, this._sortArrow.scale.z);
-        for (let mode = 1; mode <= 3; mode++) {
+        this._sortArrow.setScale(1, 1, this._sortArrow.scale.z);
+        for (let index = 1; index <= 3; index++) {
+            /** 背包选项依次为默认、等级、品级，映射到实际排序模式 */
+            const mode = index === 1 ? 3 : index - 1;
             /** 当前排序选项 */
-            const option = this._sortList.getChildByName(`type_${mode}`);
+            const option = this._sortList.getChildByName(`type_${index}`);
             /** 预制体已有的排序文字 */
             const label = option.getChildByName('btn').getChildByName('txt').getComponent(Label).string;
             if (mode === this._sortMode) this._sortLabel.string = label;
@@ -235,7 +237,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
     /** 只在列表展开期间监听画布触摸 */
     private setSortExpanded(expanded: boolean) {
         this._sortList.active = expanded;
-        this._sortArrow.setScale(expanded ? -1 : 1, this._sortArrow.scale.y, this._sortArrow.scale.z);
+        this._sortArrow.setScale(1, expanded ? -1 : 1, this._sortArrow.scale.z);
         if (this._sortTouchRoot !== null) {
             this._sortTouchRoot.off(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
             this._sortTouchRoot = null;
@@ -278,8 +280,12 @@ export class BackpackPopWindow extends CommonPopupWindow {
         /** 数值排序方向，默认模式始终保持部位顺序 */
         const direction = this._sortAscending ? 1 : -1;
         entries.sort((left, right) => {
-            // 临时背包金币始终置顶，其他道具按无强化等级参与排序。
-            if (left.item.itemId === 501 || right.item.itemId === 501) return Number(right.item.itemId === 501) - Number(left.item.itemId === 501);
+            /** 道具与装备的类别差值，等级模式不参与类别排序 */
+            const categoryDifference = Number(left.part === 6) - Number(right.part === 6);
+            if (this._sortMode !== 1 && categoryDifference !== 0) {
+                // 默认升序道具在前、倒序在后，品级模式始终将道具放在末尾。
+                return this._sortMode === 3 ? -categoryDifference * direction : categoryDifference;
+            }
             /** 左侧条目的强化等级排序值 */
             const leftLevel = left.item.enhanceLevel === undefined ? 0 : left.item.enhanceLevel;
             /** 右侧条目的强化等级排序值 */
