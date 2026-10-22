@@ -691,7 +691,7 @@ export class GameView extends BaseView {
         this.grantMapReward();
     }
 
-    /** 解锁当前地图的下一难度 */
+    /** 解锁当前地图的下一关卡 */
     private unlockNextMapLevel() {
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
@@ -703,7 +703,7 @@ export class GameView extends BaseView {
         const mapIdList = Object.keys(mapDataTable)
             .map((mapIdKey) => Number(mapIdKey))
             .sort((leftMapId, rightMapId) => leftMapId - rightMapId);
-        /** 将要解锁的难度编号 */
+        /** 将要解锁的关卡编号 */
         let unlockedMapId = mapId;
 
         for (let i = 0; i < mapIdList.length; i++) {

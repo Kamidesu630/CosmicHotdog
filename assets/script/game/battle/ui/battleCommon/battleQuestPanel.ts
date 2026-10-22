@@ -60,8 +60,8 @@ export class BattleQuestPanel extends BaseWindow {
         if (app.combatData.battleMode !== BattleMode.NORMAL) {
             return;
         }
-        /** 当前地图昼夜及精英组配置 */
-        const mapRow = app.dataConfig.getTable<Record<string, { daytime: boolean; ecologyMonsterIds: number[] }>>('mapData')[String(app.combatData.mapId)];
+        /** 当前地图昼夜、精英组及精英开放时间配置 */
+        const mapRow = app.dataConfig.getTable<Record<string, { daytime: boolean; ecologyMonsterIds: number[]; eliteStartTime: number }>>('mapData')[String(app.combatData.mapId)];
         if (typeof mapRow.daytime !== 'boolean') {
             throw new Error(`[BattleQuestPanel] 地图昼夜配置非法: mapId=${app.combatData.mapId}`);
         }
@@ -69,12 +69,27 @@ export class BattleQuestPanel extends BaseWindow {
         const questId = mapRow.daytime ? '1001' : '1002';
         /** 本局任务配置总表 */
         const questTable = app.dataConfig.getTable<Record<string, SideQuestRow>>('questData');
+        /** 按本关精英开放时间生成支线候选，不修改共用任务表 */
+        const stageQuestTable: Record<string, SideQuestRow> = {};
+        /** 逐项处理本局可使用的任务编号 */
+        for (const questId in questTable) {
+            /** 共用任务配置 */
+            const row = questTable[questId];
+            if (row.objectiveType === 'killElite') {
+                if (mapRow.eliteStartTime < 0) {
+                    continue;
+                }
+                stageQuestTable[questId] = { ...row, startTime: Math.max(row.startTime, mapRow.eliteStartTime) };
+            } else {
+                stageQuestTable[questId] = row;
+            }
+        }
         this._mainQuest = questTable[questId];
         if (this._mainQuest.targetCount !== 1 || this._mainQuest.objectiveType !== (mapRow.daytime ? 'killBoss' : 'surviveUntilEnd')) {
             throw new Error(`[BattleQuestPanel] 主线任务目标配置非法: questId=${questId}`);
         }
         this._mainItem = this.createItem(this._mainQuest, -1);
-        this._sideQuestSystem = new BattleSideQuestSystem(questTable, mapRow.ecologyMonsterIds, {
+        this._sideQuestSystem = new BattleSideQuestSystem(stageQuestTable, mapRow.ecologyMonsterIds, {
             spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)
                 : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent, data.targetState),
             addItem: (data, row) => this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds)),

@@ -9,6 +9,8 @@ import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
+    /** 大关与小关组成的显示编号 */
+    levelName: string;
     /** 地图显示名称 */
     name: string;
     /** 地图稳定键 */
@@ -42,7 +44,7 @@ export class BattlePrepWindow extends BaseWindow {
     /** 当前选中的地图编号 */
     private _selectedMapId: number = 1;
 
-    /** 当前选中的难度节点 */
+    /** 当前选中的关卡节点 */
     private _selectedLevelNode: Node = null;
 
     /** Boss 关卡警示图片帧 */
@@ -80,14 +82,14 @@ export class BattlePrepWindow extends BaseWindow {
         this.updateHeroHeadIcon();
     }
 
-    /** 初始化难度列表 */
+    /** 初始化关卡列表 */
     private initLevelList() {
-        /** 难度列表内容节点 */
+        /** 关卡列表内容节点 */
         const contentNode = this.views['sceleLevel']
             .getChildByName('levelList')
             .getChildByName('view')
             .getChildByName('content');
-        /** 难度节点模板 */
+        /** 关卡节点模板 */
         const levelTemplateNode = contentNode.getChildByName('level');
         /** 常规关卡格子图片帧 */
         const normalGridSpriteFrame = levelTemplateNode.getChildByName('grid').getComponent(Sprite).spriteFrame;
@@ -105,13 +107,13 @@ export class BattlePrepWindow extends BaseWindow {
         const unlockedMapIdList = mapIdList.filter((mapId) => {
             /** 当前地图配置 */
             const mapData = mapDataTable[String(mapId)];
-            /** 当前地图最高已解锁难度 */
+            /** 当前地图最高已解锁关卡 */
             const highestUnlockedLevel = app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
             return mapId <= highestUnlockedLevel;
         });
 
         if (unlockedMapIdList.length === 0) {
-            throw new Error('[BattlePrepWindow] 地图配置为空，无法初始化难度列表');
+            throw new Error('[BattlePrepWindow] 地图配置为空，无法初始化关卡列表');
         }
 
         levelTemplateNode.active = false;
@@ -123,17 +125,17 @@ export class BattlePrepWindow extends BaseWindow {
             const mapId = mapIdList[i];
             /** 当前地图配置 */
             const mapData = mapDataTable[String(mapId)];
-            /** 当前难度节点 */
+            /** 当前关卡节点 */
             const levelNode = instantiate(levelTemplateNode);
-            /** 难度文本组件 */
+            /** 关卡文本组件 */
             const levelLabel = levelNode.getChildByName('txt').getComponent(Label);
             /** 关卡格子图片组件 */
             const levelGridSprite = levelNode.getChildByName('grid').getComponent(Sprite);
-            /** 是否锁定当前难度 */
+            /** 是否锁定当前关卡 */
             const isLocked = mapId > app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
 
             levelNode.active = true;
-            levelLabel.string = String(mapId);
+            levelLabel.string = mapData.levelName;
             levelNode.getChildByName('lock').active = isLocked;
             this.refreshLevelGridStyle(levelGridSprite, mapData);
             contentNode.addChild(levelNode);
@@ -202,13 +204,13 @@ export class BattlePrepWindow extends BaseWindow {
 
     /** 将默认选中关卡滚动至可视区域中心 */
     private scrollSelectedLevelToCenter(contentNode: Node) {
-        /** 难度滚动列表节点 */
+        /** 关卡滚动列表节点 */
         const levelListNode = this.views['sceleLevel'].getChildByName('levelList');
-        /** 难度滚动组件 */
+        /** 关卡滚动组件 */
         const levelScrollView = levelListNode.getComponent(ScrollView);
-        /** 难度网格布局组件 */
+        /** 关卡网格布局组件 */
         const levelLayout = contentNode.getComponent(Layout);
-        /** 难度节点尺寸组件 */
+        /** 关卡节点尺寸组件 */
         const levelTransform = contentNode.getChildByName('level').getComponent(UITransform);
 
         // 为列表末尾预留一整行空白，避免最后一行选中关卡紧贴可视区域底部。
@@ -232,7 +234,7 @@ export class BattlePrepWindow extends BaseWindow {
         levelScrollView.scrollToOffset(new Vec2(0, scrollOffset), 0);
     }
 
-    /** 选择指定难度 */
+    /** 选择指定关卡 */
     private selectLevel(mapId: number, levelNode: Node) {
         if (this._selectedLevelNode !== null) {
             this._selectedLevelNode.getChildByName('scele').active = false;

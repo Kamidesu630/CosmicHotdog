@@ -120,7 +120,7 @@ interface UserProgressCacheData {
     unlockedExtraShopUpgradeEntryKeyList: string[];
     /**当前玩家任务进度结果*/
     taskProgressMap: { [taskId: number]: PlayerTaskProgressData };
-    /**地图最高已解锁难度记录*/
+    /**地图最高已解锁关卡记录*/
     mapHighestUnlockedLevelRecord?: { [mapKey: string]: number };
     /**已通关关卡编号列表*/
     clearedMapIdList?: number[];
@@ -767,7 +767,7 @@ export class UserModel{
         weekly: { period: 0, point: 0, claimedTierList: [] },
     };
 
-    /** 地图最高已解锁难度映射 */
+    /** 地图最高已解锁关卡映射 */
     private _mapHighestUnlockedLevelMap: Map<string, number> = new Map();
 
     /** 已通关关卡编号集合 */
@@ -862,9 +862,9 @@ export class UserModel{
         this.saveToLocalCache();
     }
 
-    /** 获取地图最高已解锁难度 */
+    /** 获取地图最高已解锁关卡 */
     public getMapHighestUnlockedLevel(mapKey: string) {
-        /** 已记录最高已解锁难度 */
+        /** 已记录最高已解锁关卡 */
         const highestUnlockedLevel = this._mapHighestUnlockedLevelMap.get(mapKey);
         if (highestUnlockedLevel === undefined) {
             return 1;
@@ -872,9 +872,9 @@ export class UserModel{
         return highestUnlockedLevel;
     }
 
-    /** 解锁地图指定难度 */
+    /** 解锁地图指定关卡 */
     public unlockMapLevel(mapKey: string, level: number) {
-        /** 当前已记录最高已解锁难度 */
+        /** 当前已记录最高已解锁关卡 */
         const highestUnlockedLevel = this.getMapHighestUnlockedLevel(mapKey);
         if (level <= highestUnlockedLevel) {
             return;
@@ -883,7 +883,7 @@ export class UserModel{
         this.saveToLocalCache();
     }
 
-    /** 批量更新各地图最高已解锁难度，仅在数据变化时保存一次缓存 */
+    /** 批量更新各地图最高已解锁关卡，仅在数据变化时保存一次缓存 */
     public unlockMapLevelList(mapHighestUnlockedLevelRecord: { [mapKey: string]: number }) {
         /** 是否存在新的解锁记录 */
         let hasNewUnlockedLevel = false;
@@ -893,9 +893,9 @@ export class UserModel{
         for (let i = 0; i < mapKeyList.length; i++) {
             /** 当前地图稳定键 */
             const mapKey = mapKeyList[i];
-            /** 目标最高已解锁难度 */
+            /** 目标最高已解锁关卡 */
             const targetHighestUnlockedLevel = mapHighestUnlockedLevelRecord[mapKey];
-            /** 当前已记录最高已解锁难度 */
+            /** 当前已记录最高已解锁关卡 */
             const highestUnlockedLevel = this.getMapHighestUnlockedLevel(mapKey);
 
             if (targetHighestUnlockedLevel > highestUnlockedLevel) {
@@ -1525,9 +1525,9 @@ export class UserModel{
         return true;
     }
 
-    /** 构建地图最高已解锁难度缓存记录 */
+    /** 构建地图最高已解锁关卡缓存记录 */
     private buildMapHighestUnlockedLevelRecord() {
-        /** 地图最高已解锁难度缓存记录 */
+        /** 地图最高已解锁关卡缓存记录 */
         const mapHighestUnlockedLevelRecord: { [mapKey: string]: number } = Object.create(null);
         this._mapHighestUnlockedLevelMap.forEach((highestUnlockedLevel, mapKey) => {
             mapHighestUnlockedLevelRecord[mapKey] = highestUnlockedLevel;
@@ -1535,7 +1535,7 @@ export class UserModel{
         return mapHighestUnlockedLevelRecord;
     }
 
-    /** 应用地图最高已解锁难度缓存记录 */
+    /** 应用地图最高已解锁关卡缓存记录 */
     private applyMapHighestUnlockedLevelRecord(mapHighestUnlockedLevelRecord: { [mapKey: string]: number }) {
         this._mapHighestUnlockedLevelMap.clear();
         if (mapHighestUnlockedLevelRecord === undefined) {
@@ -1546,7 +1546,7 @@ export class UserModel{
         for (let i = 0; i < mapKeyList.length; i++) {
             /** 当前地图键 */
             const mapKey = mapKeyList[i];
-            /** 当前地图最高已解锁难度 */
+            /** 当前地图最高已解锁关卡 */
             const highestUnlockedLevel = mapHighestUnlockedLevelRecord[mapKey] | 0;
             if (highestUnlockedLevel > 1) {
                 this._mapHighestUnlockedLevelMap.set(mapKey, highestUnlockedLevel);

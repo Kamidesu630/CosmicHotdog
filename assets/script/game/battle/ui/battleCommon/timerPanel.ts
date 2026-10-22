@@ -6,7 +6,7 @@ import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnDat
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
 import { SkyTimePanel } from './skyTimePanel';
 
-/** 常规波次结束后的额外攻略时间 */
+/** 最后一波开始后的剩余挑战时间 */
 const BATTLE_CLEAR_EXTEND_SECOND = 30;
 
 /** 地图配置 */
@@ -291,7 +291,8 @@ export class TimerPanel {
             : String(mapRow.spawnWave);
         const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(spawnWaveTableName);
         const waveKeyList = Object.keys(spawnWaveTable);
-        let latestNormalWaveEndTime = -1;
+        /** 最后一个常规波次的刷新时间 */
+        let latestNormalWaveStartTime = -1;
         for (let i = 0; i < waveKeyList.length; i++) {
             const waveKey = waveKeyList[i];
             const waveRow = spawnWaveTable[waveKey];
@@ -300,25 +301,17 @@ export class TimerPanel {
             }
 
             const startTime = Number(waveRow.startTime);
-            const duration = Number(waveRow.duration);
             if (!Number.isFinite(startTime) || startTime < 0) {
                 throw new Error(`[TimerPanel] 常规波次开始时间非法: table=${spawnWaveTableName}, wave=${waveKey}, startTime=${waveRow.startTime}`);
             }
-            if (!Number.isFinite(duration) || duration < 0) {
-                throw new Error(`[TimerPanel] 常规波次持续时间非法: table=${spawnWaveTableName}, wave=${waveKey}, duration=${waveRow.duration}`);
-            }
-
-            const waveEndTime = startTime + duration;
-            if (waveEndTime > latestNormalWaveEndTime) {
-                latestNormalWaveEndTime = waveEndTime;
-            }
+            latestNormalWaveStartTime = Math.max(latestNormalWaveStartTime, startTime);
         }
 
-        if (latestNormalWaveEndTime < 0) {
+        if (latestNormalWaveStartTime < 0) {
             throw new Error(`[TimerPanel] 地图缺少常规波次: mapId=${mapId}, table=${spawnWaveTableName}`);
         }
 
-        return latestNormalWaveEndTime + BATTLE_CLEAR_EXTEND_SECOND;
+        return latestNormalWaveStartTime + BATTLE_CLEAR_EXTEND_SECOND;
     }
 
     /** 触发超时失败 */

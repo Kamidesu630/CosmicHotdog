@@ -98,7 +98,7 @@ export class VictoryWindow extends BaseWindow {
             if (candidateMapId <= currentMapId) {
                 continue;
             }
-            /** 当前地图最高已解锁难度 */
+            /** 当前地图最高已解锁关卡 */
             const highestUnlockedLevel = app.userModel.getMapHighestUnlockedLevel(currentMapData.mapKey);
             if (candidateMapId <= highestUnlockedLevel) {
                 return candidateMapId;
