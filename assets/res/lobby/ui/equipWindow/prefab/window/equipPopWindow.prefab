@@ -3977,7 +3977,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 500,
-      "height": 40
+      "height": 42
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -4044,6 +4044,8 @@
       "__id__": 0
     },
     "fileId": "2fGS4NEcpC+YqLFvR7zC4v",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -4111,7 +4113,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 424,
-      "height": 40.54
+      "height": 69.53999999999999
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -4146,7 +4148,7 @@
       "b": 165,
       "a": 255
     },
-    "_string": "2件套效果2件套效果2件套效果2件",
+    "_string": "2件套效果2件套效果2件套效果2件2件套效果2件套效果2件套效果2件",
     "_horizontalAlign": 0,
     "_verticalAlign": 1,
     "_actualFontSize": 22,
@@ -4228,7 +4230,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -160.99,
+      "x": -184.214,
       "y": -2,
       "z": 0
     },
@@ -4269,7 +4271,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 390,
+      "width": 392,
       "height": 37.8
     },
     "_anchorPoint": {
@@ -4357,7 +4359,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -178.609,
+      "x": -201.833,
       "y": -20.9,
       "z": 0
     },
@@ -4484,7 +4486,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 509,
+      "width": 500,
       "height": 42
     },
     "_anchorPoint": {
@@ -4706,6 +4708,8 @@
       "__id__": 0
     },
     "fileId": "e9hFEEWlRGipZdoUhAqeCf",
+    "instance": null,
+    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
