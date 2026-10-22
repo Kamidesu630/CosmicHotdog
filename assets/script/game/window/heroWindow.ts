@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, Tween, tween } from 'cc';
+import { _decorator, Animation, EventTouch, instantiate, isValid, Label, Layout, Node, Prefab, RichText, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -28,8 +28,15 @@ const SKILL_ICON_DIRECTORY = 'icon/';
 /** 技能说明展开动画名称 */
 const SKILL_TIPS_IN_ANIMATION_NAME = 'descTipsIn';
 
-/** 技能说明收起动画名称 */
-const SKILL_TIPS_OUT_ANIMATION_NAME = 'descTipsOut';
+/** 属性展示顺序与固定图标名称 */
+const HERO_ATTRIBUTES = [
+    { name: '攻击', key: 'attack', icon: 'attack', percent: false },
+    { name: '防御', key: 'armor', icon: 'defense', percent: false },
+    { name: '生命', key: 'maxHp', icon: 'hp', percent: false },
+    { name: '暴击', key: 'critRate', icon: 'crit_rate', percent: true },
+    { name: '爆伤', key: 'critDamage', icon: 'crit_damage', percent: true },
+    { name: '速度', key: 'moveSpeed', icon: 'move_speed', percent: false },
+] as const;
 
 /** 技能索引配置 */
 interface SkillIndexRow {
@@ -61,6 +68,18 @@ interface SkillTipsView {
     tipsLabel: Label;
     /** 技能说明动画组件 */
     tipsAnimation: Animation;
+    /** 技能名称文本 */
+    titleLabel: Label;
+    /** 标题顶部对齐组件 */
+    titleWidget: Widget;
+    /** 背景尺寸组件 */
+    background: UITransform;
+    /** 描述尺寸组件 */
+    contentTransform: UITransform;
+    /** 背景原始高度 */
+    baseHeight: number;
+    /** 描述原始高度 */
+    baseContentHeight: number;
 }
 
 @ccclass('heroWindow')
@@ -72,7 +91,7 @@ export class HeroWindow extends BaseWindow {
     /** 碎片进度条 */
     private _fragmentBar: Sprite;
     /** 碎片数量文本 */
-    private _fragmentNum: Label;
+    private _fragmentNum: RichText;
     /** 碎片名称文本 */
     private _fragmentName: Label;
     /** 碎片图标组件 */
@@ -93,20 +112,8 @@ export class HeroWindow extends BaseWindow {
     /** 角色头像列表容器 */
     private _heroHeadContentNode: Node = null;
 
-    /** 生命值预览进度条 */
-    private _healthBarSprite: Sprite = null;
-
-    /** 生命值预览数值文本 */
-    private _healthValueLabel: Label = null;
-
-    /** 攻击力预览进度条 */
-    private _attackBarSprite: Sprite = null;
-
-    /** 攻击力预览数值文本 */
-    private _attackValueLabel: Label = null;
-
-    /** 角色说明文本 */
-    private _descLabel: Label = null;
+    /** 六项属性数值文本，顺序与属性配置一致 */
+    private _attributeLabels: Label[] = [];
 
     /** 出战按钮根节点 */
     private _actionButtonNode: Node = null;
@@ -132,17 +139,8 @@ export class HeroWindow extends BaseWindow {
     /** 技能说明展示节点列表 */
     private _skillTipsViewList: SkillTipsView[] = [];
 
-    /** 技能说明关闭点击区域 */
-    private _descTouchNode: Node = null;
-
     /** 当前展开的技能说明 */
     private _openedSkillTipsView: SkillTipsView = null;
-
-    /** 技能说明点击请求序号 */
-    private _skillTipsRequestVersion: number = 0;
-
-    /** 技能说明是否正在收起 */
-    private _isSkillTipsClosing: boolean = false;
 
     /** 英雄头像项索引 */
     private _heroHeadNodeMap: Map<number, Node> = new Map();
@@ -156,15 +154,6 @@ export class HeroWindow extends BaseWindow {
     /** 详情资源刷新序号 */
     private _detailRefreshVersion: number = 0;
 
-    /** 生命值进度条满值 */
-    private readonly _healthBarMaxValue: number = 1000;
-
-    /** 攻击力进度条满值 */
-    private readonly _attackBarMaxValue: number = 100;
-
-    /** 属性进度条过渡时长秒 */
-    private readonly _attributeBarAnimationDuration: number = 0.25;
-
     constructor() {
         super();
         this.views['close'] = null;
@@ -174,14 +163,11 @@ export class HeroWindow extends BaseWindow {
         this.views['heroSpine'] = null;
         this.views['name'] = null;
         this.views['heroHead'] = null;
-        this.views['heal'] = null;
-        this.views['attack'] = null;
-        this.views['desc'] = null;
+        this.views['attr'] = null;
         this.views['skill_1'] = null;
         this.views['skill_2'] = null;
         this.views['skill_3'] = null;
         this.views['appearance'] = null;
-        this.views['descTouch'] = null;
         this.views['upgrading'] = null;
         this.views['starLayout'] = null;
     }
@@ -197,11 +183,6 @@ export class HeroWindow extends BaseWindow {
         this._heroSpineNode = this.views['heroSpine'];
         this._heroNameLabel = this.views['name'].getChildByName('txt').getComponent(Label);
         this._heroHeadContentNode = this.views['heroHead'];
-        this._healthBarSprite = this.views['heal'].getChildByName('bar').getComponent(Sprite);
-        this._healthValueLabel = this.views['heal'].getChildByName('barNum').getComponent(Label);
-        this._attackBarSprite = this.views['attack'].getChildByName('bar').getComponent(Sprite);
-        this._attackValueLabel = this.views['attack'].getChildByName('barNum').getComponent(Label);
-        this._descLabel = this.views['desc'].getComponent(Label);
         this._passiveSkillNode = this.views['skill_1'];
         this._normalSkillNodeList = [this.views['skill_2'], this.views['skill_3']];
         this._skillTipsViewList = [
@@ -209,8 +190,6 @@ export class HeroWindow extends BaseWindow {
             this.createSkillTipsView(this._normalSkillNodeList[0]),
             this.createSkillTipsView(this._normalSkillNodeList[1]),
         ];
-        this._descTouchNode = this.views['descTouch'];
-        this._descTouchNode.active = false;
         this._actionButtonNode = this.views['appearance'];
         this._normalButtonNode = this._actionButtonNode.getChildByName('normal');
         this._normalButtonLabel = this._normalButtonNode.getChildByName('img').getChildByName('txt').getComponent(Label);
@@ -235,7 +214,7 @@ export class HeroWindow extends BaseWindow {
         /** 进阶碎片展示区 */
         const fragment = this.views['upgrading'].getChildByName('hero');
         this._fragmentBar = fragment.getChildByName('bar').getComponent(Sprite);
-        this._fragmentNum = fragment.getChildByName('num').getComponent(Label);
+        this._fragmentNum = fragment.getChildByName('num').getComponent(RichText);
         this._fragmentName = fragment.getChildByName('name').getComponent(Label);
         this._fragmentSprite = fragment.getChildByName('fragment').getComponent(Sprite);
         /** 进阶按钮容器 */
@@ -252,7 +231,7 @@ export class HeroWindow extends BaseWindow {
                 this.onClickSkillTips(skillTipsView);
             });
         }
-        this.bindClickEvent(this._descTouchNode, this.onClickDescTouch);
+        this.node.on(Node.EventType.TOUCH_START, this.onSkillTipsTouchStart, this, true);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshHeroProfileState, this);
         this.uiReady = this.initializeHeroWindow(data).then(() => true).catch((error) => {
@@ -265,8 +244,11 @@ export class HeroWindow extends BaseWindow {
     private async initializeHeroWindow(data?: HeroEquipWindowData) {
         /** 本次头像资源刷新序号 */
         const refreshVersion = ++this._heroHeadRefreshVersion;
-        await app.heroRuntimeData.ensureInitialized();
-        await app.skillRuntimeData.ensureInitialized();
+        await Promise.all([
+            app.heroRuntimeData.ensureInitialized(),
+            app.skillRuntimeData.ensureInitialized(),
+            this.initializeAttributes(),
+        ]);
 
         /** 头像项预制体 */
         const heroHeadPrefab = await app.loadResMgr.loadAsset<Prefab>('prefab/heroHead', Prefab, 'common');
@@ -394,25 +376,46 @@ export class HeroWindow extends BaseWindow {
     /** 刷新角色基础信息 */
     private refreshHeroBasicInfo(heroRuntime: HeroRuntime) {
         /** 当前角色基础属性与现有局外养成后的最终属性 */
-        const attributes = app.heroDataSystem.getHeroPreviewAttributes(heroRuntime.heroId);
-        /** 生命值预览比例 */
-        const healthRate = Math.max(0, Math.min(1, attributes.health / this._healthBarMaxValue));
-        /** 攻击力预览比例 */
-        const attackRate = Math.max(0, Math.min(1, attributes.attack / this._attackBarMaxValue));
+        const attributes = app.heroDataSystem.getHeroPreviewAttributes(heroRuntime.heroId).displayAttributes;
         this._heroNameLabel.string = heroRuntime.name;
-        this.playAttributeBarAnimation(this._healthBarSprite, healthRate);
-        this._healthValueLabel.string = `${attributes.health}`;
-        this.playAttributeBarAnimation(this._attackBarSprite, attackRate);
-        this._attackValueLabel.string = `${attributes.attack}`;
-        this._descLabel.string = heroRuntime.desc;
+        for (let index = 0; index < HERO_ATTRIBUTES.length; index++) {
+            /** 当前展示属性 */
+            const attribute = HERO_ATTRIBUTES[index];
+            this._attributeLabels[index].string = `${Number(attributes[attribute.key].toFixed(2))}${attribute.percent ? '%' : ''}`;
+        }
     }
 
-    /** 播放属性进度条过渡动画 */
-    private playAttributeBarAnimation(barSprite: Sprite, targetRate: number) {
-        Tween.stopAllByTarget(barSprite);
-        tween(barSprite)
-            .to(this._attributeBarAnimationDuration, { fillRange: targetRate }, { easing: 'quadOut' })
-            .start();
+    /** 初始化六项属性，模板本身作为第一项，图标仅加载一次 */
+    private async initializeAttributes() {
+        /** 属性布局容器 */
+        const layout = this.views['attr'].getChildByName('layout');
+        /** 属性行模板 */
+        const template = layout.getChildByName('attr_1');
+        /** 属性图标加载任务 */
+        const tasks: Promise<void>[] = [];
+        for (let index = 0; index < HERO_ATTRIBUTES.length; index++) {
+            /** 当前属性配置 */
+            const attribute = HERO_ATTRIBUTES[index];
+            /** 当前属性行 */
+            const row = index === 0 ? template : instantiate(template);
+            if (index > 0) layout.addChild(row);
+            row.getChildByName('txt_1').getComponent(Label).string = attribute.name;
+            /** 当前属性数值文本 */
+            const valueLabel = row.getChildByName('txt_2').getComponent(Label);
+            valueLabel.string = '0';
+            this._attributeLabels.push(valueLabel);
+            tasks.push(this.loadAttributeIcon(row.getChildByName('icon').getComponent(Sprite), attribute.icon));
+        }
+        layout.getComponent(Layout).updateLayout();
+        await Promise.all(tasks);
+    }
+
+    /** 窗口异步销毁后不再写入属性图标 */
+    private async loadAttributeIcon(sprite: Sprite, icon: string) {
+        /** 当前属性图标资源 */
+        const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`icon/icon_attr_${icon}/spriteFrame`, SpriteFrame, 'common');
+        if (!isValid(this.node, true)) return;
+        sprite.spriteFrame = frame;
     }
 
     /** 刷新角色预制体 */
@@ -458,6 +461,7 @@ export class HeroWindow extends BaseWindow {
         this._passiveSkillNode.active = true;
         this._passiveSkillNode.getChildByName('txt').getComponent(Label).string = passiveSkillData.name;
         this._skillTipsViewList[0].tipsLabel.string = passiveSkillData.desc;
+        this._skillTipsViewList[0].titleLabel.string = passiveSkillData.name;
         loadTaskList.push(this.loadSkillIcon(this._passiveSkillNode, passiveSkillData, refreshVersion));
 
         for (let i = 0; i < this._normalSkillNodeList.length; i++) {
@@ -474,6 +478,7 @@ export class HeroWindow extends BaseWindow {
             skillNode.active = true;
             skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
             this._skillTipsViewList[i + 1].tipsLabel.string = skillData.desc;
+            this._skillTipsViewList[i + 1].titleLabel.string = skillData.name;
             loadTaskList.push(this.loadSkillIcon(skillNode, skillData, refreshVersion));
         }
         await Promise.all(loadTaskList);
@@ -516,11 +521,25 @@ export class HeroWindow extends BaseWindow {
         const tipsNode = skillNode.getChildByName('tips');
         /** 技能说明背景节点 */
         const tipsBackgroundNode = tipsNode.getChildByName('bg');
+        /** 技能描述文本 */
+        const tipsLabel = tipsBackgroundNode.getChildByName('txt').getComponent(Label);
+        /** 技能说明标题节点 */
+        const titleNode = tipsBackgroundNode.getChildByName('title');
+        /** 技能说明背景尺寸 */
+        const background = tipsBackgroundNode.getComponent(UITransform);
+        /** 技能描述尺寸 */
+        const contentTransform = tipsLabel.node.getComponent(UITransform);
         return {
             skillNode: skillNode,
             tipsNode: tipsNode,
-            tipsLabel: tipsBackgroundNode.getChildByName('txt').getComponent(Label),
+            tipsLabel: tipsLabel,
             tipsAnimation: tipsNode.getComponent(Animation),
+            titleLabel: titleNode.getComponent(Label),
+            titleWidget: titleNode.getComponent(Widget),
+            background: background,
+            contentTransform: contentTransform,
+            baseHeight: background.height,
+            baseContentHeight: contentTransform.height,
         };
     }
 
@@ -529,65 +548,41 @@ export class HeroWindow extends BaseWindow {
         this.switchSkillTips(skillTipsView);
     }
 
-    /** 点击说明关闭区域 */
-    private onClickDescTouch() {
-        this._skillTipsRequestVersion++;
-        this.closeOpenedSkillTips();
+    /** 捕获其他区域触摸，技能按钮自身交给点击逻辑切换 */
+    private onSkillTipsTouchStart(event: EventTouch) {
+        if (this._openedSkillTipsView !== null) {
+            /** 本次触摸目标节点 */
+            const target = event.target as Node;
+            for (const view of this._skillTipsViewList) {
+                if (target === view.skillNode || target.isChildOf(view.skillNode)) {
+                    return;
+                }
+            }
+            this.hideAllSkillTipsImmediately();
+        }
     }
 
-    /** 切换当前展开的技能说明 */
-    private async switchSkillTips(skillTipsView: SkillTipsView) {
-        if (this._isSkillTipsClosing) {
-            return;
-        }
-        /** 本次技能说明点击请求序号 */
-        const requestVersion = ++this._skillTipsRequestVersion;
-        if (this._openedSkillTipsView === skillTipsView) {
-            await this.closeOpenedSkillTips();
-            return;
-        }
-        await this.closeOpenedSkillTips();
-        if (requestVersion !== this._skillTipsRequestVersion) {
-            return;
-        }
+    /** 切换提示并按实际文本高度更新背景与标题位置 */
+    private switchSkillTips(skillTipsView: SkillTipsView) {
+        /** 重复点击当前技能时只收起 */
+        const wasOpened = this._openedSkillTipsView === skillTipsView;
+        this.hideAllSkillTipsImmediately();
+        if (wasOpened) return;
         skillTipsView.tipsNode.active = true;
+        skillTipsView.tipsLabel.updateRenderData(true);
+        skillTipsView.background.height = skillTipsView.baseHeight + Math.max(0, skillTipsView.contentTransform.height - skillTipsView.baseContentHeight);
+        skillTipsView.titleWidget.updateAlignment();
         skillTipsView.tipsAnimation.play(SKILL_TIPS_IN_ANIMATION_NAME);
         this._openedSkillTipsView = skillTipsView;
-        this._descTouchNode.active = true;
-    }
-
-    /** 收起当前展开的技能说明 */
-    private async closeOpenedSkillTips() {
-        /** 当前展开的技能说明 */
-        const openedSkillTipsView = this._openedSkillTipsView;
-        if (openedSkillTipsView === null) {
-            return;
-        }
-        if (this._isSkillTipsClosing) {
-            return;
-        }
-        this._isSkillTipsClosing = true;
-        openedSkillTipsView.tipsAnimation.play(SKILL_TIPS_OUT_ANIMATION_NAME);
-        await new Promise<void>((resolve) => {
-            openedSkillTipsView.tipsAnimation.once(Animation.EventType.FINISHED, resolve);
-        });
-        this._isSkillTipsClosing = false;
-        openedSkillTipsView.tipsNode.active = false;
-        if (this._openedSkillTipsView === openedSkillTipsView) {
-            this._openedSkillTipsView = null;
-            this._descTouchNode.active = false;
-        }
     }
 
     /** 立即收起全部技能说明 */
     private hideAllSkillTipsImmediately() {
-        this._skillTipsRequestVersion++;
         for (let i = 0; i < this._skillTipsViewList.length; i++) {
+            this._skillTipsViewList[i].tipsAnimation.stop();
             this._skillTipsViewList[i].tipsNode.active = false;
         }
         this._openedSkillTipsView = null;
-        this._isSkillTipsClosing = false;
-        this._descTouchNode.active = false;
     }
 
     /** 加载单个技能图标 */
@@ -634,7 +629,8 @@ export class HeroWindow extends BaseWindow {
             this._starImages[index].active = index < heroData.outGameLevel;
         }
         this._fragmentBar.fillRange = growth === null ? 1 : Math.min(1, heroData.fragmentCount / growth.fragmentCost);
-        this._fragmentNum.string = growth === null ? '已满星' : `${heroData.fragmentCount}/${growth.fragmentCost}`;
+        this._fragmentNum.string = growth === null ? '已满星'
+            : `${heroData.fragmentCount < growth.fragmentCost ? `<color=#ff0000>${heroData.fragmentCount}</color>` : heroData.fragmentCount}/${growth.fragmentCost}`;
         this._advanceButton.active = heroData.unlocked && growth !== null && heroData.fragmentCount >= growth.fragmentCost;
         this._advanceDisable.active = !this._advanceButton.active;
         this._advanceDisable.getChildByName('txt').getComponent(Label).string = growth === null ? '已满星' : heroData.unlocked ? '碎片不足' : '未解锁';
