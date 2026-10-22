@@ -304,8 +304,8 @@ export class SkillRuntimeData {
         }
         /** 当前技能定义及等级配置 */
         const definition = this.getSkillDefinition(skillId);
-        // 单行配置通过行内数组描述各等级，沿用现有数组取值规则。
-        if (definition.configByLevel.size === 1) {
+        // 主动、被动及进化技能保留原有单行数组，普通武器必须精确取等级行。
+        if (definition.configByLevel.size === 1 && (skillId < 1001 || skillId > 1011)) {
             return definition.config;
         }
         /** 按等级拆行的技能必须具有对应等级配置 */

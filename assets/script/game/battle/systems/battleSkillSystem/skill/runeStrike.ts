@@ -47,8 +47,8 @@ export class RuneStrike extends BaseWeaponSkillConfig {
     public configScatterCountByLevel: number[] = [];
     /** 扩散符箓夹角 */
     public configScatterAngle = 0;
-    /** 穿透效果解锁等级 */
-    public configPierceLevel = 0;
+    /** 当前等级是否启用穿透 */
+    public configPiercing = false;
 
     /** 弹丸对象池预热数量 */
     /** 已注册弹丸对象池键集合 */
@@ -286,7 +286,7 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         angleOffset = 0,
     ) {
         /** 本发弹丸是否已解锁穿透 */
-        const isPiercing = skillSource.skillLevel >= this.configPierceLevel;
+        const isPiercing = this.configPiercing;
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId, isPiercing);
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             projectilePoolKey,

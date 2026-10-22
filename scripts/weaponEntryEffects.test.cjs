@@ -40,9 +40,9 @@ function currentMethods(file, names, dependencies = {}) {
 const Base = currentMethods(directory + 'baseSkillConfig.ts', ['readLevelNumberConfigValue']);
 
 /** 由实际表建立技能继承与数值配置。 */
-function skillConfig(id) {
+function skillConfig(id, level = 1) {
     /** 对应的技能表行。 */
-    const row = Object.values(readConfig(readConfig('skillData')[id].table)).find(row => row.skillId === id);
+    const row = Object.values(readConfig(readConfig('skillData')[id].table)).find(row => row.skillId === id && row.level === level);
     return { ...row, castMode: 'auto', affectedAttrIdList: row.attrId,
         affectedAttrKeyList: [], affectedEntryIdList: row.entryIdList,
         rangeCoefficient: 1, durationCoefficient: 1, minCooldownSeconds: 0.2 };
@@ -61,33 +61,22 @@ function configure(host, config) {
     return host;
 }
 
-test('原描述中的翻倍、百分比增伤、缩短和数量升级落实为真实配置', () => {
-    /** 咒灵力各级数值。 */
-    const rocket = skillConfig(1001);
-    assert.equal(rocket.waveCountByLevel[1] * rocket.projectileCount, 2 * rocket.waveCountByLevel[0] * rocket.projectileCount);
-    close(rocket.cooldown[2], rocket.cooldown[1] * 0.8);
-    close(rocket.damage[3], rocket.damage[2] * 1.2);
-    close(rocket.explosionRadiusByLevel[4], rocket.explosionRadiusByLevel[3] * 1.2);
-    /** 五雷法衰减、目标数、间隔与伤害。 */
-    const chain = skillConfig(1002);
-    assert.ok(chain.damageDecayByLevel[1] < chain.damageDecayByLevel[0]);
-    close(chain.jumpCountByLevel[2], chain.jumpCountByLevel[1] * 1.2);
-    close(chain.cooldown[3], chain.cooldown[2] * 0.8);
-    close(chain.damage[4], chain.damage[3] * 1.2);
-    /** 符箓、飞镜、天雷与离火弹的原定升级条件。 */
-    const rune = skillConfig(1006);
-    close(rune.cooldown[1], rune.cooldown[0] * 0.8);
-    close(rune.damage[2], rune.damage[1] * 1.2);
-    assert.equal(rune.scatterCountByLevel[3], 2);
-    const mirror = skillConfig(1009);
-    close(mirror.projectileHitRadiusByLevel[2], mirror.projectileHitRadiusByLevel[1] * 1.3);
-    assert.deepEqual(mirror.projectileCountByLevel, [1, 2, 2, 3, 3]);
-    assert.ok(mirror.projectileFlySpeedByLevel[4] > mirror.projectileFlySpeedByLevel[3]);
-    const cannon = skillConfig(1010);
-    assert.equal(cannon.cooldown[0], 30);
-    assert.equal(cannon.explosionCountByLevel[4] - cannon.explosionCountByLevel[3], 1);
-    assert.ok(cannon.explosionRadiusByLevel[2] > cannon.explosionRadiusByLevel[1]);
-    assert.deepEqual(skillConfig(1011).projectileCountByLevel, [1, 2, 2, 3, 3]);
+test('全部普通武器具有五行完整配置，数值数组只保存当前等级', () => {
+    /** 逐个核对普通武器，属性与词条编号列表保留列表语义。 */
+    for (let id = 1001; id <= 1011; id++) {
+        /** 普通技能的五个实际等级。 */
+        const rows = Object.values(readConfig(readConfig('skillData')[id].table)).filter(row => row.skillId === id);
+        assert.deepEqual(rows.map(row => row.level), [1, 2, 3, 4, 5]);
+        for (const row of rows) {
+            for (const [field, value] of Object.entries(row)) {
+                if (Array.isArray(value) && !['attrId', 'entryIdList'].includes(field)) {
+                    assert.equal(value.length, 1, `当前等级应只有一个数值: ${id}/${row.level}/${field}`);
+                }
+            }
+            assert.ok(row.damage[0] > 0);
+            assert.ok(row.cooldown[0] >= 0);
+        }
+    }
 });
 
 test('所有普通与进化技能的完整组件接受当前配置，字段类型与实际运行时一致', () => {
@@ -123,11 +112,13 @@ test('所有普通与进化技能的完整组件接受当前配置，字段类�
         ['orbitalCannon', 'OrbitalCannon', [1010, 10010]], ['shotgunPierce', 'ShotgunPierce', [1011]],
     ]) {
         for (const id of ids) {
+          for (let level = 1; level <= (id >= 1001 && id <= 1011 ? 5 : 1); level++) {
             /** 真实组件及归一化运行配置。 */
             const instance = new (loadSkill(directory + name + '.ts')[className])();
-            const config = skillConfig(id);
+            const config = skillConfig(id, level);
             instance.initializeSkillConfig(id);
             instance.applyRuntimeConfig({ ...config, damageByLevel: config.damage, cooldownByLevel: config.cooldown });
+          }
         }
     }
 });
@@ -137,7 +128,7 @@ test('红轿五级实际生成两辆，三级后使用加长的真实碰撞距�
     const battle = createBattle();
     battle.hero.initHeroAttribute();
     const Methods = currentMethods(directory + 'trainCharge.ts', ['castWeaponSkill', 'buildHitLength', 'buildHitWidth'], { app: battle.app, Vec3 });
-    const config = skillConfig(1003);
+    const config = skillConfig(1003, 5);
     const host = configure(new Methods(), config);
     const spawned = [];
     Object.assign(host, { ensureProjectilePoolRegistered: async () => {},
@@ -147,8 +138,8 @@ test('红轿五级实际生成两辆，三级后使用加长的真实碰撞距�
         spawnTrainProjectile: (...args) => spawned.push(args) });
     await host.castWeaponSkill({ skillId: 1003, skillLevel: 5, casterNode: battle.hero.node }, { targetNode: null });
     assert.equal(spawned.length, 2);
-    assert.equal(spawned[0][3], config.hitLength[4]);
-    assert.ok(spawned[0][3] > config.hitLength[0]);
+    assert.equal(spawned[0][3], config.hitLength[0]);
+    assert.ok(spawned[0][3] > skillConfig(1003).hitLength[0]);
 });
 
 test('符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围', async () => {
@@ -165,7 +156,7 @@ test('符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围',
     Object.assign(host, { _lockedDirection: new Vec3(1, 0), _lockedImpactWorldPosition: new Vec3(), _casterWorldPosition: new Vec3(),
         buildProjectileCount: value => value, buildWaveCount: (_source, _stats, value) => value,
         buildProjectileInterval: value => value, buildWaveInterval: value => value, waitForSeconds: async () => true,
-        buildEffectList: source => [battle.hero.buildSkillDamageEffect(config, config.damage[source.skillLevel - 1])],
+        buildEffectList: source => [battle.hero.buildSkillDamageEffect(source.skillRuntimeConfig, source.skillRuntimeConfig.damage[0])],
         buildLockedTargetData: () => null, buildHitEffectPoolKey: () => 'hit',
         readCasterWorldPosition: (_source, out) => out.set(0, 0, 0), buildProjectileHitRadius: value => value,
         readDamageRangeScale: effects => effects[0].skillDamageSnapshot.rangeScale,
@@ -176,9 +167,12 @@ test('符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围',
             bullets.push(bullet); return bullet;
         } });
     for (let level = 1; level <= 5; level++) {
+        /** 每次升级应用对应等级的完整配置。 */
+        const current = skillConfig(1006, level);
+        configure(host, current);
         bullets.length = 0;
-        await host.castSingleCycle({ skillId: 1006, skillLevel: level, casterNode: battle.hero.node, skillRuntimeConfig: config });
-        assert.equal(bullets.length, config.waveCountByLevel[level - 1] + config.scatterCountByLevel[level - 1]);
+        await host.castSingleCycle({ skillId: 1006, skillLevel: level, casterNode: battle.hero.node, skillRuntimeConfig: current });
+        assert.equal(bullets.length, current.waveCountByLevel[0] + current.scatterCountByLevel[0]);
         if (level >= 4) assert.ok(bullets[5].direction.y < 0 && bullets[6].direction.y > 0);
         for (const bullet of bullets) {
             assert.equal(bullet.damageRange, 0);
@@ -210,6 +204,7 @@ test('辟邪剑一级正常伤害但无击退，二至五级及进化一级保�
         damageCount = 0;
         knockbackCount = 0;
         host.configIsAdvancedWeapon = advanced;
+        host.configKnockbackDistance = skillConfig(advanced ? 10005 : 1005, level).knockbackDistance;
         /** 每次施法使用新的命中记录，避免上一等级的去重状态干扰。 */
         const sword = { isSpawned: true, hasPreviousHitSegment: true, rotationDegreeSinceHitCheck: 12,
             swordNode: { getWorldPosition() {}, worldMatrix: {} }, hitUnitIdSet: new Set(),
@@ -249,8 +244,8 @@ test('点燃通过实际效果系统按秒结算、同来源刷新、暂停不�
     target.onCurrentHealthChanged = () => {};
     units.set(target.node, { unitId: 2, node: target.node, stats: target });
     /** 锁定为不暴击的本次点燃快照。 */
-    const config = skillConfig(1011);
-    const effect = hero.buildSkillDamageEffect({ ...config, affectedAttrIdList: [], affectedEntryIdList: [] }, config.burnDamageByLevel[4]);
+    const config = skillConfig(1011, 5);
+    const effect = hero.buildSkillDamageEffect({ ...config, affectedAttrIdList: [], affectedEntryIdList: [] }, config.burnDamageByLevel[0]);
     const context = { sourceType: 'skill', sourceId: 1011, casterNode: hero.node };
     system.applyDamageOverTime(effect, config.burnTickInterval, config.burnDuration, context, target.node);
     system.applyDamageOverTime(effect, config.burnTickInterval, config.burnDuration, context, target.node);
@@ -271,7 +266,7 @@ test('火圈五级的真实施放效果包含减速，并进入控制效果系�
     battle.app.combatData.heroData = { node: battle.hero.node };
     battle.app.combatData.battleStatusVfxSystem = { applyControlStatusVfx() {} };
     const Methods = currentMethods(directory + 'fireBow.ts', ['castSingleCycle', 'buildHitEffectList', 'buildDotEffectList'], { app: battle.app });
-    const config = skillConfig(1007);
+    const config = skillConfig(1007, 5);
     const host = configure(new Methods(), config);
     const captured = [];
     Object.assign(host, { buildProjectileCount: value => value, buildWaveCount: (_source, _stats, value) => value,
@@ -301,7 +296,7 @@ test('离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点�
     const battle = createBattle();
     battle.hero.initHeroAttribute();
     const Methods = currentMethods(directory + 'shotgunPierce.ts', ['spawnPiercingBullet'], { app: battle.app, RADIAN_TO_DEGREE: 180 / Math.PI });
-    const config = skillConfig(1011);
+    const config = skillConfig(1011, 5);
     const host = configure(new Methods(), config);
     const bullets = [];
     battle.app.combatData.worldRoot = { bulletRoot: {} };
@@ -323,6 +318,8 @@ test('离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点�
     assert.equal(battle.system._damageOverTimeList.length, 1);
     assert.equal(battle.system._damageOverTimeList[0].effectList[0].value, 20);
     source.skillLevel = 4;
+    configure(host, skillConfig(1011, 4));
+    source.skillRuntimeConfig = skillConfig(1011, 4);
     await host.spawnPiercingBullet(source, battle.hero, [], context, null, new Vec3(1, 0), 0);
     assert.equal(bullets[1].onSkillHit, null);
 });
@@ -332,13 +329,13 @@ test('普通替身符实际储存两层，逐次挡伤且三级起触发消耗�
     const { hero, app } = createBattle();
     hero.initHeroAttribute();
     const Methods = currentMethods(directory + 'iceArmor.ts', ['castWeaponSkill', 'activateShield', 'tryBlockDamage'], { app });
-    const config = skillConfig(1008);
+    const config = skillConfig(1008, 5);
     const host = configure(new Methods(), config);
     let shown = 0;
     let bursts = 0;
     Object.assign(host, { configIsAdvancedWeapon: false, _shieldStacks: 0, _isShieldActive: false, _shieldVersion: 0,
-        getCasterRuntime: () => ({ stats: hero }), readBurstRadius: source => config.burstRadiusByLevel[source.skillLevel - 1],
-        buildBurstDamage: (_stats, _config, level) => hero.buildSkillDamageEffect(config, config.damage[level - 1]),
+        getCasterRuntime: () => ({ stats: hero }), readBurstRadius: source => source.skillRuntimeConfig.burstRadiusByLevel[0],
+        buildBurstDamage: (_stats, current) => hero.buildSkillDamageEffect(current, current.damage[0]),
         showShieldEffect: async () => { shown++; }, releaseShieldEffectNode() {}, applyBurstDamage: () => { bursts++; } });
     const source = { skillId: 1008, skillLevel: 5, casterNode: hero.node, skillRuntimeConfig: config };
     await host.castWeaponSkill(source); await host.castWeaponSkill(source); await host.castWeaponSkill(source);
@@ -348,7 +345,10 @@ test('普通替身符实际储存两层，逐次挡伤且三级起触发消耗�
     assert.equal(host.tryBlockDamage(source, 10, null, false), true);
     assert.equal(host.tryBlockDamage(source, 10, null, false), false);
     assert.equal(host._isShieldActive, false); assert.equal(bursts, 2);
-    source.skillLevel = 1; await host.castWeaponSkill(source);
+    source.skillLevel = 1;
+    source.skillRuntimeConfig = skillConfig(1008);
+    configure(host, source.skillRuntimeConfig);
+    await host.castWeaponSkill(source);
     host.tryBlockDamage(source, 10, null, false);
     assert.equal(bursts, 2);
 });

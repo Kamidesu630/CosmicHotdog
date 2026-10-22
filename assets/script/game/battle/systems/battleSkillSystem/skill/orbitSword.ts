@@ -484,7 +484,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
                 }
                 hitUnitIdSet.add(targetRuntime.unitId);
                 app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetRuntime.node);
-                if (this.configIsAdvancedWeapon || skillSource.skillLevel >= 2) {
+                if (this.configKnockbackDistance > 0) {
                     this.applySwordKnockback(targetRuntime);
                 }
             }

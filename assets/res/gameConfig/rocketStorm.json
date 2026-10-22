@@ -1,57 +1,4 @@
 {
-  "1": {
-    "level": 1,
-    "skillId": 1001,
-    "name": "咒灵力",
-    "iconPath": "icon_common_weapon_4",
-    "defaultCooldown": false,
-    "damage": [
-      45,
-      45,
-      45,
-      54,
-      54
-    ],
-    "cooldown": [
-      1,
-      1,
-      0.8,
-      0.8,
-      0.8
-    ],
-    "attrId": [
-      1
-    ],
-    "entryIdList": [
-      101,
-      108,
-      103,
-      109,
-      106
-    ],
-    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
-    "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 1100,
-    "explosionRadius": 75,
-    "searchRange": 600,
-    "projectileCount": 3,
-    "waveCountByLevel": [
-      1,
-      2,
-      2,
-      2,
-      2
-    ],
-    "waveInterval": 0.25,
-    "spawnRadius": 50,
-    "explosionRadiusByLevel": [
-      75,
-      75,
-      75,
-      75,
-      90
-    ]
-  },
   "2": {
     "level": 1,
     "skillId": 10001,
@@ -84,5 +31,190 @@
     ],
     "waveInterval": 0.25,
     "spawnRadius": 50
+  },
+  "10011": {
+    "level": 1,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      45
+    ],
+    "cooldown": [
+      1
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 1100,
+    "explosionRadius": 75,
+    "searchRange": 600,
+    "projectileCount": 3,
+    "waveCountByLevel": [
+      1
+    ],
+    "waveInterval": 0.25,
+    "spawnRadius": 50,
+    "explosionRadiusByLevel": [
+      75
+    ]
+  },
+  "10012": {
+    "level": 2,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      45
+    ],
+    "cooldown": [
+      1
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 1100,
+    "explosionRadius": 75,
+    "searchRange": 600,
+    "projectileCount": 3,
+    "waveCountByLevel": [
+      2
+    ],
+    "waveInterval": 0.25,
+    "spawnRadius": 50,
+    "explosionRadiusByLevel": [
+      75
+    ]
+  },
+  "10013": {
+    "level": 3,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      45
+    ],
+    "cooldown": [
+      0.8
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 1100,
+    "explosionRadius": 75,
+    "searchRange": 600,
+    "projectileCount": 3,
+    "waveCountByLevel": [
+      2
+    ],
+    "waveInterval": 0.25,
+    "spawnRadius": 50,
+    "explosionRadiusByLevel": [
+      75
+    ]
+  },
+  "10014": {
+    "level": 4,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      54
+    ],
+    "cooldown": [
+      0.8
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 1100,
+    "explosionRadius": 75,
+    "searchRange": 600,
+    "projectileCount": 3,
+    "waveCountByLevel": [
+      2
+    ],
+    "waveInterval": 0.25,
+    "spawnRadius": 50,
+    "explosionRadiusByLevel": [
+      75
+    ]
+  },
+  "10015": {
+    "level": 5,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      54
+    ],
+    "cooldown": [
+      0.8
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 1100,
+    "explosionRadius": 75,
+    "searchRange": 600,
+    "projectileCount": 3,
+    "waveCountByLevel": [
+      2
+    ],
+    "waveInterval": 0.25,
+    "spawnRadius": 50,
+    "explosionRadiusByLevel": [
+      90
+    ]
   }
 }

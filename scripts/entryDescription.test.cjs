@@ -20,9 +20,10 @@ function createBuilder(overrides = new Map()) {
     /** 由正式技能配置建立同名运行时字段。 */
     const app = { skillRuntimeData: { getSkillRuntimeConfig(skillId, level = 1) {
         requests.push({ skillId, level });
+        if (overrides.has(`${skillId}:${level}`)) return overrides.get(`${skillId}:${level}`);
         if (overrides.has(skillId)) return overrides.get(skillId);
-        /** 目标技能的单行等级数组配置。 */
-        const row = Object.values(readConfig(skills[skillId].table)).find(row => row.skillId === skillId);
+        /** 目标技能等级对应的完整配置行。 */
+        const row = Object.values(readConfig(skills[skillId].table)).find(row => row.skillId === skillId && row.level === level);
         assert.ok(row, `技能配置不存在: ${skillId}`);
         return { ...row, damageByLevel: row.damage, cooldownByLevel: row.cooldown };
     } } };
@@ -88,6 +89,18 @@ test('只调整技能配置即可更新数量、伤害与冷却，无需修改�
     assert.match(plain(builder.buildWeaponDescription(candidate(cooldownRow))), /缩短50%/);
 });
 
+test('拆行后升级说明比较前后两行，调整一个等级不会改变相邻等级', () => {
+    /** 使用符箓的真实二级说明和拆分后的独立等级行。 */
+    const row = options.find(row => row.optionId === 1006 && row.level === 2);
+    const rows = Object.values(readConfig('runeStrike')).filter(row => row.skillId === 1006);
+    const { builder } = createBuilder();
+    assert.equal(plain(builder.buildWeaponDescription(candidate(row))), '额外增加1枚符箓，基础攻击间隔缩短20%');
+    /** 只覆盖二级，一级仍由正式源表提供，差值必须来自两行。 */
+    const second = { ...rows.find(row => row.level === 2), waveCountByLevel: [9], cooldownByLevel: [1.25] };
+    const { builder: changed } = createBuilder(new Map([['1006:2', second]]));
+    assert.equal(plain(changed.buildWeaponDescription(candidate(row))), '额外增加6枚符箓，基础攻击间隔缩短50%');
+});
+
 test('短数组延续末项、比例转百分数与属性新值遵循配置语义', () => {
     /** 单项数组供五级共享，不复制一套显示数值。 */
     const row = { ...options.find(row => row.optionId === 1002 && row.level === 5),
@@ -136,12 +149,12 @@ test('原始 Excel 经现有导表器导出与两份 JSON 一致，进化配置�
         const plugin = require('../extensions/excel-to-json-plugin/dist/main.cjs');
         /** 本次修改的全部配置源表。 */
         const skillDirectory = path.join(root, '配置表_程序/技能系统/玩家技能');
-        const skillFiles = fs.readdirSync(skillDirectory).filter(name => /^(1001|1002|1003|1005|1006|1007|1008|1009|1010|1011)_.*\.xlsx$/.test(name));
+        const skillFiles = fs.readdirSync(skillDirectory).filter(name => /^10(?:0[1-9]|1[01])_.*\.xlsx$/.test(name));
         plugin.methods['convert-files']({ files: [path.join(root, '配置表_程序/词条系统.xlsx'), path.join(root, '配置表_程序/效果表.xlsx'),
             ...skillFiles.map(name => path.join(skillDirectory, name))],
             outputPath: directory, generateTypes: false });
         for (const name of ['optionData', 'weaponAdvanceData', 'effectData', 'rocketStorm', 'chainLightning', 'trainCharge',
-            'orbitSword', 'runeStrike', 'fireBow', 'iceArmor', 'boomerang', 'orbitalCannon', 'shotgunPierce']) {
+            'rabbitGun', 'orbitSword', 'runeStrike', 'fireBow', 'iceArmor', 'boomerang', 'orbitalCannon', 'shotgunPierce']) {
             /** 原始表、程序源与游戏资源必须含有相同的配置。 */
             const exported = JSON.parse(fs.readFileSync(path.join(directory, name + '.json'), 'utf8'));
             const source = JSON.parse(fs.readFileSync(path.join(root, '配置表_程序/gameConfig', name + '.json'), 'utf8'));

@@ -67,7 +67,7 @@ test('全部技能按行内编号加载，JSON 行索引改变不影响普通及
     /** 符箓拆分表使用与技能编号无关的新行索引。 */
     const rune = readConfig('runeStrike');
     /** 真实运行时。 */
-    const runtime = await createRuntime({ runeStrike: { arbitrary: rune['1'], another: rune['2'] } });
+    const runtime = await createRuntime({ runeStrike: Object.fromEntries(Object.values(rune).map((row, index) => ['arbitrary_' + index, row])) });
     assert.equal(runtime.skillDefinitionMap.size, Object.keys(readConfig('skillData')).length);
     assert.equal(runtime.getSkillRuntimeConfig(1006).skillName, '符箓');
     assert.equal(runtime.getSkillRuntimeConfig(10006).skillName, '通天箓');
@@ -76,7 +76,7 @@ test('全部技能按行内编号加载，JSON 行索引改变不影响普通及
     assert.equal(runtime.createSkillConfigNode(1006).name, 'skill_1006');
 });
 
-test('同技能多等级精确取行，单行数组保留原有升级数值', async () => {
+test('普通武器精确读取五级行，主动与进化技能保留既有配置', async () => {
     /** 修改二级配置以确认读取的是二级行。 */
     const shotgun = readConfig('shotgunBurst');
     shotgun['2'].damage = [123];
@@ -88,13 +88,15 @@ test('同技能多等级精确取行，单行数组保留原有升级数值', as
     assert.equal(runtime.getSkillRuntimeConfig(104, 2).projectileFlySpeed, 900);
     assert.throws(() => runtime.getSkillRuntimeConfig(104, 999), /技能等级配置不存在/);
     assert.throws(() => runtime.getSkillRuntimeConfig(104, 1.5), /技能等级非法/);
-    assert.equal(runtime.getSkillRuntimeConfig(1006, 5), runtime.getSkillRuntimeConfig(1006));
+    assert.notEqual(runtime.getSkillRuntimeConfig(1006, 5), runtime.getSkillRuntimeConfig(1006));
+    assert.equal(runtime.getSkillRuntimeConfig(1006, 5).level, 5);
+    assert.throws(() => runtime.getSkillRuntimeConfig(1006, 6), /技能等级配置不存在/);
     assert.equal(readSkillRuntimeLevelNumberValue(runtime.getSkillRuntimeConfig(1006, 5), 'damageByLevel', 5), 140);
 });
 
 test('字段缺失、重复等级及一级缺失直接暴露配置错误', async () => {
     /** 一级符箓原始行。 */
-    const row = readConfig('runeStrike')['1'];
+    const row = Object.values(readConfig('runeStrike')).find(row => row.skillId === 1006 && row.level === 1);
     await assert.rejects(createRuntime({ runeStrike: { 1: { ...row, skillId: undefined } } }), /field=skillId/);
     await assert.rejects(createRuntime({ runeStrike: { 1: { ...row, level: 0 } } }), /field=level/);
     await assert.rejects(createRuntime({ runeStrike: { 1: row, 2: row } }), /技能等级配置重复/);
@@ -140,6 +142,36 @@ test('战斗升级同步组件参数与来源配置，同等级不重复应用�
     assert.equal(source.skillRuntimeConfig.level, 2);
 });
 
+test('十一种普通武器逐级升级和降级均切换整行配置，缺级不延续一级', async () => {
+    /** 正式配置索引及战斗等级切换入口。 */
+    const runtime = await createRuntime();
+    const Battle = extractClass('assets/script/game/battle/systems/battleSkillSystem/battleSkillSystem.ts',
+        ['setSkillLevel', 'buildSkillSourceRuntime'], { app: { skillRuntimeData: runtime } });
+    for (let skillId = 1001; skillId <= 1011; skillId++) {
+        /** 当前武器的独立战斗记录，组件应用保留真实行引用。 */
+        const record = { skillId, skillLevel: 1, skillRuntimeConfig: runtime.getSkillRuntimeConfig(skillId),
+            isSkillLevelInitialized: true, needRefreshDefaultCooldownByInitialLevel: false,
+            skillConfig: { applyRuntimeConfig(config) { this.config = config; } } };
+        const battle = new Battle();
+        battle.buildSourceKey = () => 'weapon';
+        battle.requireSkillRecord = () => record;
+        /** 已创建施法来源在升级后读取新行。 */
+        const source = battle.buildSkillSourceRuntime(record);
+        for (const level of [2, 3, 4, 5, 1]) {
+            battle.setSkillLevel({}, skillId, level);
+            assert.equal(source.skillRuntimeConfig.level, level);
+            assert.equal(record.skillConfig.config, runtime.getSkillRuntimeConfig(skillId, level));
+            assert.equal(record.skillConfig.config.damageByLevel.length, 1);
+        }
+        assert.throws(() => battle.setSkillLevel({}, skillId, 6), /技能等级配置不存在/);
+        assert.equal(record.skillLevel, 1);
+    }
+    /** 普通武器误删到只剩一级时，也不能复用一级配置。 */
+    const table = Object.fromEntries(Object.entries(readConfig('runeStrike')).filter(([, row]) => row.skillId !== 1006 || row.level === 1));
+    const missing = await createRuntime({ runeStrike: table });
+    assert.throws(() => missing.getSkillRuntimeConfig(1006, 2), /技能等级配置不存在/);
+});
+
 test('英雄窗口按技能编号和指定等级显示配置，缺失及重复直接报错', () => {
     /** 可替换的技能拆分表。 */
     let rune = readConfig('runeStrike');
@@ -154,7 +186,7 @@ test('英雄窗口按技能编号和指定等级显示配置，缺失及重复�
     assert.equal(window.getSkillData(104).level, 1);
     assert.equal(window.getSkillData(104, 2).level, 2);
     assert.equal(window.getSkillData(102, 2).level, 2);
-    rune = { arbitrary: rune['1'] };
+    rune = { arbitrary: Object.values(rune).find(row => row.skillId === 1006 && row.level === 1) };
     assert.equal(window.getSkillData(1006).skillId, 1006);
     assert.throws(() => window.getSkillData(10006), /等级配置不存在/);
     rune.another = rune.arbitrary;

@@ -21,10 +21,10 @@ const registrations = readConfig('skillData');
 const skillRoot = 'assets/script/game/battle/systems/battleSkillSystem/skill/';
 
 /** 按当前配置构建完整继承开关，明确提供新增中性系数。 */
-function config(id, changes = {}) {
+function config(id, changes = {}, level = 1) {
     /** 当前技能表行。 */
     const row = Object.values(readConfig(registrations[id].table))
-        .find(row => row.skillId === Number(id) && row.level === 1);
+        .find(row => row.skillId === Number(id) && row.level === level);
     assert.ok(row, `技能一级配置缺失: skillId=${id}`);
     /** 基础属性编号到实际属性键的配置映射。 */
     const attributes = readConfig('attributeData');
@@ -197,7 +197,7 @@ for (const [id, registration] of Object.entries(registrations)) {
         hero.initHeroAttribute();
         apply([effect('addSkillDamagePct', 20)], 'skill', 1);
         /** 当前技能配置。 */
-        const skillConfig = config(id);
+        let skillConfig = config(id);
         if (skillConfig.damage === undefined) {
             assert.ok(Number(id) === 103 || Number(id) === 106);
             return;
@@ -241,7 +241,15 @@ for (const [id, registration] of Object.entries(registrations)) {
             host.buildStrikeCount = () => 1;
             host.buildAoeRadius = () => 100;
         }
-        for (let level = 1; level <= skillConfig.damage.length; level++) {
+        for (let level = 1; level <= (Number(id) >= 1001 && Number(id) <= 1011 ? 5 : skillConfig.damage.length); level++) {
+            if (Number(id) >= 1001 && Number(id) <= 1011) {
+                skillConfig = config(id, {}, level);
+                host.configDamageByLevel = skillConfig.damage;
+                host.configDotDamageByLevel = skillConfig.dotDamageByLevel;
+                host.configSwordCountByLevel = skillConfig.swordCountByLevel;
+                host.configDurationByLevel = skillConfig.durationByLevel;
+                host.configRotateSpeedByLevel = skillConfig.rotateSpeedByLevel;
+            }
             /** 当前等级施法来源。 */
             const source = { skillId: Number(id), skillLevel: level, skillRuntimeConfig: skillConfig, casterNode: hero.node };
             /** 已由实际施法方法调用的效果构建入口。 */
@@ -262,10 +270,12 @@ for (const [id, registration] of Object.entries(registrations)) {
                 try { await assert.rejects(host.castWeaponSkill(source, {}), error => error === captured); }
                 finally { hero.buildSkillDamageEffect = buildEffect; }
             }
-            assert.equal(damageEffect.value, skillConfig.damage[level - 1]);
+            /** 单行数组只保存当前级数值，进化及主动技能保留原有数组。 */
+            const expectedDamage = skillConfig.damage[Math.min(level - 1, skillConfig.damage.length - 1)];
+            assert.equal(damageEffect.value, expectedDamage);
             assert.equal(damageEffect.skillDamageSnapshot.attack, hero.attack);
             close(calculateSkillSnapshotDamage(damageEffect.skillDamageSnapshot, damageEffect.value, 0),
-                hero.attack * skillConfig.damage[level - 1] / 100 * 1.2);
+                hero.attack * expectedDamage / 100 * 1.2);
         }
     });
 }
@@ -349,11 +359,13 @@ test('冰甲、移速及经验转伤执行当前正式特殊方法，火弓各�
     const Fire = currentMethods(skillRoot + 'fireBow.ts', ['buildDotEffectList']);
     const fire = new Fire();
     fire.readLevelNumberConfigValue = BaseMethods.prototype.readLevelNumberConfigValue;
-    fire.configDotDamageByLevel = config(1007).dotDamageByLevel;
-    for (let level = 1; level <= fire.configDotDamageByLevel.length; level++) {
+    for (let level = 1; level <= 5; level++) {
+        /** 每一级分别读取该级火圈伤害。 */
+        const current = config(1007, {}, level);
+        fire.configDotDamageByLevel = current.dotDamageByLevel;
         /** 本级DOT效果。 */
-        const dot = fire.buildDotEffectList({ skillLevel: level, skillRuntimeConfig: config(1007) }, hero)[0];
-        close(calculateSkillSnapshotDamage(dot.skillDamageSnapshot, dot.value, 0), 120 * fire.configDotDamageByLevel[level - 1] / 100 * 1.2);
+        const dot = fire.buildDotEffectList({ skillLevel: level, skillRuntimeConfig: current }, hero)[0];
+        close(calculateSkillSnapshotDamage(dot.skillDamageSnapshot, dot.value, 0), 120 * fire.configDotDamageByLevel[0] / 100 * 1.2);
     }
 });
 
