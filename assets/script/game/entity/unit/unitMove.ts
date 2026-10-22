@@ -4,8 +4,6 @@ import { BaseWindow } from '../../../framework/base/baseWindow';
 import { FlowFieldState, FlowQueryStatus, MonsterNavigationMode } from '../../battle/systems/localFlowField/localFlowFieldTypes';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import type { UnitMovementSystem } from '../../battle/systems/unitMovementSystem';
-import type { CrowdRvoCandidate, CrowdRvoGroup } from '../../battle/systems/crowdRvoGroups';
-import { UNIT_RVO_AVOIDANCE_ENABLED } from '../../battle/systems/crowdRvoGroups';
 import { UnitStats } from './unitStats';
 
 const { ccclass } = _decorator;
@@ -45,8 +43,6 @@ export class UnitMove extends BaseWindow {
     private readonly _rvoMaxNeighborCount: number = 12;
     /** RVO 圆形代理间距倍率 */
     private readonly _rvoRadiusScale: number = 1.25;
-    /** 多成员代理允许有限交叠，避免包围圆互推过强 */
-    private readonly _crowdGroupRadiusScale: number = 0.75;
     /** 最长拦截预判时间 */
     private readonly _maxInterceptSeconds: number = 2;
     /** 最远拦截预判距离 */
@@ -122,17 +118,7 @@ export class UnitMove extends BaseWindow {
     /** RVO 邻居查询复用列表 */
     private readonly _rvoQueryRuntimeList: BattleUnitRuntime[] = [];
     /** RVO 最近邻运行时缓存 */
-    private readonly _rvoNeighborRuntimeList: Array<BattleUnitRuntime | CrowdRvoGroup> = [];
-    /** 小组代理邻居查询复用列表 */
-    private readonly _rvoQueryGroupList: CrowdRvoGroup[] = [];
-    /** 当前临时避让小组 */
-    private _crowdRvoGroup: CrowdRvoGroup = null;
-    /** 小组求解时暂存个体世界坐标 */
-    private readonly _savedIndividualWorldPosition: Vec3 = new Vec3();
-    /** 小组求解时暂存个体实际速度 */
-    private readonly _savedIndividualVelocity: Vec3 = new Vec3();
-    /** 小组求解时可修改的期望速度副本 */
-    private readonly _groupSolvePreferredVelocity: Vec3 = new Vec3();
+    private readonly _rvoNeighborRuntimeList: BattleUnitRuntime[] = [];
     /** RVO 最近邻距离平方缓存 */
     private readonly _rvoNeighborDistanceSqList: number[] = [];
     /** RVO 邻居横向相对坐标缓存 */
@@ -189,35 +175,6 @@ export class UnitMove extends BaseWindow {
     /** 绑定本次对象池取出后新注册的单位运行时 */
     public bindUnitRuntime(runtime: BattleUnitRuntime) {
         this._unitRuntime = runtime;
-    }
-
-    /** 写入当前怪物参与临时分组所需的导航数据 */
-    public writeCrowdRvoCandidate(out: CrowdRvoCandidate) {
-        if (!this._isMoving || !this._localFlowNavigationEnabled || !this._playerFlowTargetActive
-            || !this._isInsideRvoCameraRange || this._flowDirection.lengthSqr() < 0.5) {
-            return false;
-        }
-        this.node.getWorldPosition(out.position);
-        out.preferredVelocity.set(this._flowDirection).multiplyScalar(this.unitStats.speed);
-        out.currentVelocity.set(this._currentVelocity);
-        out.radius = this.unitStats.size;
-        out.unitId = this._unitRuntime.unitId;
-        return true;
-    }
-
-    /** 写入怪物当前位置，供小组计算代理覆盖范围 */
-    public writeCrowdWorldPosition(out: Vec3) {
-        this.readRuntimeWorldPosition(this._unitRuntime, out);
-    }
-
-    /** 绑定本轮临时避让小组 */
-    public setCrowdRvoGroup(group: CrowdRvoGroup) {
-        this._crowdRvoGroup = group;
-    }
-
-    /** 当前临时避让小组 */
-    public get crowdRvoGroup() {
-        return this._crowdRvoGroup;
     }
 
     /** 由统一调度器推进一次活跃移动 */
@@ -282,7 +239,7 @@ export class UnitMove extends BaseWindow {
 
         const moveSpeed = this.unitStats.speed;
         this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
-        if (UNIT_RVO_AVOIDANCE_ENABLED && this._localFlowNavigationEnabled
+        if (this._localFlowNavigationEnabled
             && this._playerFlowTargetActive) {
             this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
                 this._worldPosition,
@@ -584,9 +541,6 @@ export class UnitMove extends BaseWindow {
             this._navigationMode = MonsterNavigationMode.DIRECT;
         }
         this._localFlowNavigationEnabled = enabled;
-        if (!enabled && this._crowdRvoGroup !== null) {
-            this._registeredMovementSystem.crowdRvoGroups.removeMove(this);
-        }
         this.resetDirectPathCache();
     }
 
@@ -594,9 +548,6 @@ export class UnitMove extends BaseWindow {
     public setPlayerFlowTargetActive(active: boolean) {
         if (this._playerFlowTargetActive && !active) {
             this.resetDirectPathCache();
-            if (this._crowdRvoGroup !== null) {
-                this._registeredMovementSystem.crowdRvoGroups.removeMove(this);
-            }
         }
         this._playerFlowTargetActive = active;
         if (!active) {
@@ -608,6 +559,75 @@ export class UnitMove extends BaseWindow {
     public writeCurrentVelocity(outVelocity: Vec3) {
         outVelocity.set(this._currentVelocity);
         return outVelocity;
+    }
+
+    /** 当前是否正在主动移动，静止邻居不承担互惠避让责任 */
+    public get isMoving() {
+        return this._isMoving;
+    }
+
+    /** 攻击或待机时复用 AI 分帧调度，仅对重叠近邻做限速分离 */
+    public processStationarySeparation(deltaTime: number) {
+        if (this._isMoving || !this._localFlowNavigationEnabled || !this._playerFlowTargetActive
+            || app.combatData.battleEffectSystem.isUnitKnockedBack(this.node)) {
+            return;
+        }
+        this.node.getWorldPosition(this._worldPosition);
+        this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
+            this._worldPosition, this._isInsideRvoCameraRange);
+        if (!this._isInsideRvoCameraRange) {
+            return;
+        }
+        /** 当前单位的注册数据 */
+        const selfRuntime = this._unitRuntime;
+        /** 当前单位的避让半径 */
+        const selfSize = this.unitStats.size;
+        /** 沿用独立 RVO 的近场搜索范围 */
+        const queryRadius = selfSize * this._rvoNeighborRadiusScale;
+        /** 空间索引筛出的同类邻居 */
+        const neighbors = app.combatData.unitRegistrySystem.getRvoNeighborsNearWorldPosition(
+            this._worldPosition, queryRadius, selfRuntime.unitType, this._rvoQueryRuntimeList);
+        this._rvoNeighborRuntimeList.length = 0;
+        this._rvoNeighborDistanceSqList.length = 0;
+        /** 仅保留固定数量的最近邻，避免密集攻击时全量两两分离 */
+        for (const runtime of neighbors) {
+            if (runtime === selfRuntime || !runtime.node.active) {
+                continue;
+            }
+            this.readRuntimeWorldPosition(runtime, this._otherWorldPosition);
+            /** 邻居与当前单位的横向距离 */
+            const dx = this._otherWorldPosition.x - this._worldPosition.x;
+            /** 邻居与当前单位的纵向距离 */
+            const dy = this._otherWorldPosition.y - this._worldPosition.y;
+            /** 邻居中心距离平方 */
+            const distanceSq = dx * dx + dy * dy;
+            if (distanceSq <= queryRadius * queryRadius) {
+                this.insertNearestRvoNeighbor(runtime, distanceSq);
+            }
+        }
+        this.prepareRvoNeighborData(selfRuntime, selfSize);
+        if (this._rvoEscapeDirection.lengthSqr() <= 0.0001) {
+            return;
+        }
+        /** 当前最深的重叠距离 */
+        let maxPenetration = 0;
+        /** 按实际重叠距离限制修正量，防止接近分离完成时来回抖动 */
+        for (let i = 0; i < this._rvoNeighborRuntimeList.length; i++) {
+            maxPenetration = Math.max(maxPenetration,
+                this._rvoNeighborRadiusList[i] - Math.sqrt(this._rvoNeighborOffsetSqList[i]));
+        }
+        /** 单次修正最多消解一半重叠，并限制低帧率时的位移 */
+        const separationDistance = Math.min(maxPenetration * 0.5,
+            this.unitStats.speed * Math.min(deltaTime, this._rvoUpdateInterval) * 0.5);
+        this._nextWorldPosition.set(
+            this._worldPosition.x + this._rvoEscapeDirection.x * separationDistance,
+            this._worldPosition.y + this._rvoEscapeDirection.y * separationDistance,
+            this._worldPosition.z,
+        );
+        if (app.combatData.playerCollisionSystem.isDirectPathClear(
+            this._worldPosition, this._nextWorldPosition, selfSize)) {
+            this.applyWorldPosition(this._nextWorldPosition);
+        }
     }
 
     /** 完成当前移动 */
@@ -704,36 +724,6 @@ export class UnitMove extends BaseWindow {
 
     /** 计算并缓存 RVO 安全速度 */
     private computeRvoVelocity(deltaTime: number, preferredVelocity: Vec3) {
-        /** 当前单位的临时避让代理 */
-        const group = this._crowdRvoGroup;
-        if (group !== null) {
-            /** 当前单位的期望速度大小 */
-            const preferredSpeed = preferredVelocity.length();
-            /** 小组的期望速度大小 */
-            const groupSpeed = group.preferredVelocity.length();
-            /** 当前方向与小组方向的相似度 */
-            const directionDot = Vec3.dot(preferredVelocity, group.preferredVelocity)
-                / (preferredSpeed * groupSpeed);
-            if (preferredSpeed > 0.0001 && groupSpeed > 0.0001
-                && directionDot >= this._registeredMovementSystem.crowdRvoGroups.stayDirectionDot
-                && Math.abs(preferredSpeed - groupSpeed) <= Math.max(preferredSpeed, groupSpeed)
-                    * this._registeredMovementSystem.crowdRvoGroups.staySpeedTolerance) {
-                if (!group.solved) {
-                    this.solveCrowdGroupRvo(group);
-                }
-                preferredVelocity.x += group.safeVelocity.x - group.preferredVelocity.x;
-                preferredVelocity.y += group.safeVelocity.y - group.preferredVelocity.y;
-                /** 应用共享修正后的速度大小 */
-                const correctedSpeed = preferredVelocity.length();
-                if (correctedSpeed > preferredSpeed) {
-                    preferredVelocity.multiplyScalar(preferredSpeed / correctedSpeed);
-                }
-                this.applyCrowdMemberSeparation(group, preferredVelocity, preferredSpeed);
-                return;
-            }
-            /** 障碍两侧导航方向分离时立即改用独立求解 */
-            this._registeredMovementSystem.crowdRvoGroups.removeMove(this);
-        }
         this._rvoUpdateTimer -= deltaTime;
         if (this._rvoUpdateTimer > 0) {
             preferredVelocity.set(this._cachedRvoVelocity);
@@ -782,118 +772,10 @@ export class UnitMove extends BaseWindow {
             this._cachedRvoVelocity.set(preferredVelocity);
             return;
         }
-        this.prepareRvoNeighborData(selfRuntime.unitId, selfSize);
+        this.prepareRvoNeighborData(selfRuntime, selfSize);
         this.applyCrowdFlankDirection(preferredVelocity, preferredSpeed);
         this.solveRvoVelocity(preferredVelocity, preferredSpeed);
         preferredVelocity.set(this._cachedRvoVelocity);
-    }
-
-    /** 复用现有 RVO 采样器对小组代理进行一次求解 */
-    private solveCrowdGroupRvo(group: CrowdRvoGroup) {
-        group.solved = true;
-        this._savedIndividualWorldPosition.set(this._worldPosition);
-        this._savedIndividualVelocity.set(this._currentVelocity);
-        this._worldPosition.set(group.position);
-        this._currentVelocity.set(group.currentVelocity);
-        /** 小组的期望速度大小 */
-        const preferredSpeed = group.preferredVelocity.length();
-        /** 包含最大代理尺寸的邻居查询半径 */
-        const queryRadius = preferredSpeed * this._rvoTimeHorizon + group.radius
-            + this._registeredMovementSystem.crowdRvoGroups.maxGroupRadius;
-        /** 邻居查询半径平方 */
-        const queryRadiusSq = queryRadius * queryRadius;
-        /** 附近的小组代理 */
-        const neighbors = this._registeredMovementSystem.crowdRvoGroups.queryGroups(
-            group, queryRadius, this._rvoQueryGroupList);
-        this._rvoNeighborRuntimeList.length = 0;
-        this._rvoNeighborDistanceSqList.length = 0;
-        /** 按中心距离选择最近的小组 */
-        for (const neighbor of neighbors) {
-            /** 邻组中心的横向偏移 */
-            const dx = neighbor.position.x - group.position.x;
-            /** 邻组中心的纵向偏移 */
-            const dy = neighbor.position.y - group.position.y;
-            /** 邻组中心距离平方 */
-            const distanceSq = dx * dx + dy * dy;
-            if (distanceSq <= queryRadiusSq) {
-                this.insertNearestRvoNeighbor(neighbor, distanceSq);
-            }
-        }
-        if (this._rvoNeighborRuntimeList.length === 0) {
-            group.safeVelocity.set(group.preferredVelocity);
-        } else {
-            this.prepareRvoNeighborData(group.id, group.radius, group.members.length);
-            this._groupSolvePreferredVelocity.set(group.preferredVelocity);
-            this.applyCrowdFlankDirection(this._groupSolvePreferredVelocity, preferredSpeed);
-            this.solveRvoVelocity(this._groupSolvePreferredVelocity, preferredSpeed);
-            group.safeVelocity.set(this._cachedRvoVelocity);
-        }
-        this._worldPosition.set(this._savedIndividualWorldPosition);
-        this._currentVelocity.set(this._savedIndividualVelocity);
-    }
-
-    /** 仅在小组内部执行有限的近邻推开，避免成员完全堆叠 */
-    private applyCrowdMemberSeparation(group: CrowdRvoGroup, velocity: Vec3, preferredSpeed: number) {
-        if (group.members.length < 2) {
-            return;
-        }
-        /** 组内横向推开量 */
-        let pushX = 0;
-        /** 组内纵向推开量 */
-        let pushY = 0;
-        /** 逐个成员计算有限推开 */
-        for (const member of group.members) {
-            if (member === this) {
-                continue;
-            }
-            member.writeCrowdWorldPosition(this._otherWorldPosition);
-            /** 当前成员与邻居的横向距离 */
-            const dx = this._worldPosition.x - this._otherWorldPosition.x;
-            /** 当前成员与邻居的纵向距离 */
-            const dy = this._worldPosition.y - this._otherWorldPosition.y;
-            /** 当前成员与邻居的距离平方 */
-            const distanceSq = dx * dx + dy * dy;
-            /** 触发轻量推开的距离 */
-            const separationDistance = (this.unitStats.size + member.unitStats.size) * 0.8;
-            if (distanceSq >= separationDistance * separationDistance) {
-                continue;
-            }
-            if (distanceSq <= 0.0001) {
-                /** 当前成员编号 */
-                const selfId = this._unitRuntime.unitId;
-                /** 重叠邻居编号 */
-                const otherId = member._unitRuntime.unitId;
-                /** 成对成员共用的方向种子 */
-                const pairSeed = ((Math.min(selfId, otherId) * 73856093)
-                    ^ (Math.max(selfId, otherId) * 19349663)) >>> 0;
-                /** 重叠成员的固定分离角度 */
-                const angle = pairSeed % 1024 / 1024 * Math.PI * 2;
-                /** 成对成员相反的推开侧向 */
-                const side = selfId < otherId ? -1 : 1;
-                pushX += Math.cos(angle) * side;
-                pushY += Math.sin(angle) * side;
-            } else {
-                /** 当前成员与邻居的实际距离 */
-                const distance = Math.sqrt(distanceSq);
-                /** 根据重叠程度缩放的推开权重 */
-                const weight = (separationDistance - distance) / separationDistance;
-                pushX += dx / distance * weight;
-                pushY += dy / distance * weight;
-            }
-        }
-        /** 合成后的组内推开方向长度 */
-        const pushLength = Math.sqrt(pushX * pushX + pushY * pushY);
-        if (pushLength > 0.0001) {
-            /** 受限的组内推开速度 */
-            const pushSpeed = Math.min(pushLength, 1) * preferredSpeed * 0.25;
-            velocity.x += pushX / pushLength * pushSpeed;
-            velocity.y += pushY / pushLength * pushSpeed;
-            /** 推开后的实际速度大小 */
-            const correctedSpeed = velocity.length();
-            if (correctedSpeed > preferredSpeed) {
-                velocity.multiplyScalar(preferredSpeed / correctedSpeed);
-            }
-        }
     }
 
     /** 前方拥堵时沿固定侧向绕行，避免后排怪物持续挤向同一位置 */
@@ -953,7 +835,7 @@ export class UnitMove extends BaseWindow {
     }
 
     /** 按距离插入固定容量的 RVO 最近邻列表 */
-    private insertNearestRvoNeighbor(runtime: BattleUnitRuntime | CrowdRvoGroup, distanceSq: number) {
+    private insertNearestRvoNeighbor(runtime: BattleUnitRuntime, distanceSq: number) {
         let insertIndex = this._rvoNeighborDistanceSqList.length;
         while (insertIndex > 0 && distanceSq < this._rvoNeighborDistanceSqList[insertIndex - 1]) {
             insertIndex -= 1;
@@ -974,37 +856,24 @@ export class UnitMove extends BaseWindow {
     }
 
     /** 缓存 RVO 求解需要的邻居位置、速度与代理半径 */
-    private prepareRvoNeighborData(selfId: number, selfSize: number, groupMemberCount: number = 0) {
+    private prepareRvoNeighborData(selfRuntime: BattleUnitRuntime, selfSize: number) {
         const neighborCount = this._rvoNeighborRuntimeList.length;
         this._rvoNonOverlappingNeighborIndexList.length = 0;
-        this._rvoPassingSide = (selfId & 1) === 0 ? 1 : -1;
+        this._rvoPassingSide = (selfRuntime.unitId & 1) === 0 ? 1 : -1;
         this._rvoEscapeDirection.set(0, 0, 0);
         let hasOverlap = false;
         for (let i = 0; i < neighborCount; i++) {
             const runtime = this._rvoNeighborRuntimeList[i];
-            if ('members' in runtime) {
-                this._otherWorldPosition.set(runtime.position);
-            } else {
-                this.readRuntimeWorldPosition(runtime, this._otherWorldPosition);
-            }
+            this.readRuntimeWorldPosition(runtime, this._otherWorldPosition);
             let offsetX = this._otherWorldPosition.x - this._worldPosition.x;
             let offsetY = this._otherWorldPosition.y - this._worldPosition.y;
-            /** 邻居代理或个体的碰撞半径 */
-            const neighborRadius = 'members' in runtime ? runtime.radius : (runtime.stats as UnitStats).size;
-            /** 邻组包含的独立单位数量 */
-            const neighborMemberCount = 'members' in runtime ? runtime.members.length : 0;
-            /** 多成员代理使用较软的避让边界 */
-            const radiusScale = groupMemberCount > 1 || neighborMemberCount > 1
-                ? this._crowdGroupRadiusScale : this._rvoRadiusScale;
-            const combinedRadius = (selfSize + neighborRadius) * radiusScale;
+            const combinedRadius = (selfSize + (runtime.stats as UnitStats).size) * this._rvoRadiusScale;
             const distanceSq = offsetX * offsetX + offsetY * offsetY;
             if (distanceSq <= 0.0001) {
-                /** 邻居代理或个体的稳定编号 */
-                const neighborId = 'members' in runtime ? runtime.id : runtime.unitId;
-                const pairSeed = ((Math.min(selfId, neighborId) * 73856093)
-                    ^ (Math.max(selfId, neighborId) * 19349663)) >>> 0;
+                const pairSeed = ((Math.min(selfRuntime.unitId, runtime.unitId) * 73856093)
+                    ^ (Math.max(selfRuntime.unitId, runtime.unitId) * 19349663)) >>> 0;
                 const angle = pairSeed % 1024 / 1024 * Math.PI * 2;
-                const side = selfId < neighborId ? -1 : 1;
+                const side = selfRuntime.unitId < runtime.unitId ? -1 : 1;
                 offsetX = Math.cos(angle) * side * 0.01;
                 offsetY = Math.sin(angle) * side * 0.01;
             }
@@ -1015,12 +884,8 @@ export class UnitMove extends BaseWindow {
                 this._rvoEscapeDirection.x -= offsetX / distance * penetrationWeight;
                 this._rvoEscapeDirection.y -= offsetY / distance * penetrationWeight;
             }
-            if ('members' in runtime) {
-                this._otherWorldPosition.set(runtime.currentVelocity);
-            } else {
-                const neighborMove = runtime.move as UnitMove;
-                neighborMove.writeCurrentVelocity(this._otherWorldPosition);
-            }
+            const neighborMove = runtime.move as UnitMove;
+            neighborMove.writeCurrentVelocity(this._otherWorldPosition);
             const combinedRadiusSq = combinedRadius * combinedRadius;
             if (distanceSq >= combinedRadiusSq) {
                 this._rvoNonOverlappingNeighborIndexList.push(i);
@@ -1032,8 +897,12 @@ export class UnitMove extends BaseWindow {
             this._rvoNeighborRadiusList[i] = combinedRadius;
             this._rvoNeighborRadiusSqList[i] = combinedRadiusSq;
             this._rvoNeighborOffsetSqList[i] = distanceSq;
-            this._rvoNeighborReciprocalXList[i] = (this._currentVelocity.x + this._otherWorldPosition.x) * 0.5;
-            this._rvoNeighborReciprocalYList[i] = (this._currentVelocity.y + this._otherWorldPosition.y) * 0.5;
+            /** 静止邻居不会主动让路，当前移动单位承担完整避让责任 */
+            const reciprocalWeight = neighborMove.isMoving ? 0.5 : 0;
+            this._rvoNeighborReciprocalXList[i] = this._currentVelocity.x * reciprocalWeight
+                + this._otherWorldPosition.x * (1 - reciprocalWeight);
+            this._rvoNeighborReciprocalYList[i] = this._currentVelocity.y * reciprocalWeight
+                + this._otherWorldPosition.y * (1 - reciprocalWeight);
         }
         this._rvoNeighborOffsetXList.length = neighborCount;
         this._rvoNeighborOffsetYList.length = neighborCount;
@@ -1048,7 +917,7 @@ export class UnitMove extends BaseWindow {
         if (escapeLength > 0.0001) {
             this._rvoEscapeDirection.multiplyScalar(1 / escapeLength);
         } else if (hasOverlap) {
-            const fallbackAngle = selfId % 1024 / 1024 * Math.PI * 2;
+            const fallbackAngle = selfRuntime.unitId % 1024 / 1024 * Math.PI * 2;
             this._rvoEscapeDirection.set(Math.cos(fallbackAngle), Math.sin(fallbackAngle), 0);
         }
     }

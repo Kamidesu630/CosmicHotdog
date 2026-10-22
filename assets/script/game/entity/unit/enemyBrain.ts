@@ -74,6 +74,9 @@ export class EnemyBrain extends UnitBrainBase {
             return;
         }
 
+        /** 攻击与待机期间仍按现有分帧频率消解重叠，不切换攻击状态 */
+        this.unitController.unitMove.processStationarySeparation(deltaTime);
+
         /** 攻击动作等不可打断状态期间，暂停大脑决策 */
         if (this.unitController.isBusy()) {
             return;
