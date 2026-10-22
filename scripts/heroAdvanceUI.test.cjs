@@ -52,6 +52,7 @@ test('提前打开英雄窗口时等待技能配置初始化，失败继续向�
     /** 等待依赖的窗口实例 */
     const window = new Window();
     window._heroHeadRefreshVersion = 0;
+    window.initializeAttributes = async () => {};
     window.isHeroHeadRefreshValid = () => true;
     window.buildHeroHeadList = async () => { calls.push('头像列表'); };
     window.selectHero = async () => { calls.push('展示技能'); };
@@ -114,16 +115,17 @@ test('真实进阶界面在碎片不足、可进阶及满星时更新按钮与�
     const buttons = registered.upgrading.getChildByName('btn');
     /** 初始化实际界面方法所需缓存 */
     const window = Object.assign(new Window(), { _selectedHeroId: 1, _starImages: Array.from({ length: 5 }, () => ({ active: false })),
-        _fragmentBar: fragment.getChildByName('bar').getComponent(Sprite), _fragmentNum: fragment.getChildByName('num').getComponent(Label),
+        _fragmentBar: fragment.getChildByName('bar').getComponent(Sprite), _fragmentNum: fragment.getChildByName('num').getComponent(RichText),
         _advanceButton: buttons.getChildByName('confirm'), _advanceDisable: buttons.getChildByName('disable') });
     window.refreshAdvanceState();
     assert.equal(window._advanceButton.active, false);
-    assert.equal(window._fragmentNum.string, '9/10');
+    assert.equal(window._fragmentNum.string, '<color=#ff0000>9</color>/10');
     assert.equal(window._fragmentBar.fillRange, 0.9);
     hero.fragmentCount = 10;
     window.refreshAdvanceState();
     assert.equal(window._advanceButton.active, true);
     assert.equal(window._advanceDisable.active, false);
+    assert.equal(window._fragmentNum.string, '10/10');
     hero.outGameLevel = 5;
     growth = null;
     window.refreshAdvanceState();
@@ -171,7 +173,15 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     /** 实际属性展示行 */
     const rows = layout.getChildByName('stats_1').children.filter(row => row.name === 'content_1' && row.active);
     assert.equal(rows.length, 7);
-    assert.equal(rows[0].getChildByName('num').getComponent(RichText).string, '<b><outline color=#000000 width=2><color=#ffffff>1→</color><color=#ff9900>2</color></outline></b>');
+    for (let index = 0; index < rows.length; index++) {
+        /** 当前属性百分比单位 */
+        const suffix = HERO_STAR_ATTRIBUTES[index].percent ? '%' : '';
+        assert.equal(rows[index].getChildByName('txt_1').getComponent(Label).string, `1${suffix}`);
+        assert.equal(rows[index].getChildByName('txt_2').getComponent(Label).string, `2${suffix}`);
+        assert.equal(rows[index].getChildByName('num'), undefined);
+        assert.match(icons[index + 1], /^icon\/icon_attr_.*\/spriteFrame$/);
+    }
+    assert.equal(layout.getChildByName('stats_1').getChildByName('title').getChildByName('icon'), undefined);
     assert.equal(icons.length, 8);
 });
 

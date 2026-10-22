@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Layout, RichText, Sprite, SpriteFrame } from 'cc';
+import { _decorator, instantiate, isValid, Label, Layout, Sprite, SpriteFrame } from 'cc';
 import app from '../../app';
 import { HERO_MAX_STAR, HERO_STAR_ATTRIBUTES } from '../../cfg/heroStarGrowthData';
 import type { HeroDataSystem } from '../entity/hero/heroDataSystem';
@@ -33,12 +33,9 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
         this.bindClickEvent(this.views['main_3'].getChildByName('confirm').getChildByName('btn_1'), this.closeWindow, true, 'close');
         /** 星星布局 */
         const starLayout = this.views['starLayout'];
-        /** 星星模板 */
-        const starTemplate = starLayout.getChildByName('star_1');
         for (let index = 0; index < HERO_MAX_STAR; index++) {
             /** 当前星星 */
-            const star = index === 0 ? starTemplate : instantiate(starTemplate);
-            if (index > 0) starLayout.addChild(star);
+            const star = starLayout.getChildByName(`star_${index + 1}`);
             star.getChildByName('img_2').active = index < data.star;
         }
         this.views['main_1'].getChildByName('start').getChildByName('txt').getComponent(Label).string = `角色已进阶至${data.star}星`;
@@ -54,6 +51,11 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
         template.active = false;
         /** 图标加载任务 */
         const tasks: Promise<unknown>[] = [];
+        /** 属性图标名称映射，生命恢复沿用生命图标 */
+        const attributeIcons = {
+            attack: 'attack', maxHp: 'hp', armor: 'defense', moveSpeed: 'move_speed',
+            critRate: 'crit_rate', critDamage: 'crit_damage', hpRegen: 'hp',
+        };
         /** 对应英雄资源配置 */
         const hero = app.heroRuntimeData.getHeroRuntime(data.heroId);
         tasks.push(this.loadSprite(this.views['main_1'].getChildByName('head').getChildByName('icon').getComponent(Sprite), `${hero.headPath}/spriteFrame`, hero.bundle));
@@ -68,10 +70,10 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
             const oldValue = this.formatValue(data.before.displayAttributes[attribute.key], attribute.percent);
             /** 进阶后显示值 */
             const newValue = this.formatValue(data.after.displayAttributes[attribute.key], attribute.percent);
-            row.getChildByName('num').getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#ffffff>${oldValue}→</color><color=#ff9900>${newValue}</color></outline></b>`;
+            row.getChildByName('txt_1').getComponent(Label).string = oldValue;
+            row.getChildByName('txt_2').getComponent(Label).string = newValue;
             tasks.push(this.loadSprite(row.getChildByName('icon').getComponent(Sprite),
-                attribute.key === 'critDamage' ? 'img/icon_equipWindow_6/spriteFrame' : `icon/icon_common_${attribute.icon}_lobby/spriteFrame`,
-                attribute.key === 'critDamage' ? 'equipWindow' : 'common'));
+                `icon/icon_attr_${attributeIcons[attribute.key]}/spriteFrame`, 'common'));
         }
         for (const upgrade of data.skillUpgrades) {
             /** 本次变化的技能配置 */
