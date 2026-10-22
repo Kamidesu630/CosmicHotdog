@@ -52,13 +52,7 @@
       2
     ],
     "scatterAngle": 30,
-    "explosionRadiusByLevel": [
-      0,
-      0,
-      0,
-      0,
-      75
-    ]
+    "pierceLevel": 5
   },
   "2": {
     "level": 1,

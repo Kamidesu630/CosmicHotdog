@@ -4,6 +4,7 @@ import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
+import { PiercingBullet } from '../../../../weapon/bullet/piercingBullet';
 import { BattleSkillRuntimeConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
@@ -46,8 +47,8 @@ export class RuneStrike extends BaseWeaponSkillConfig {
     public configScatterCountByLevel: number[] = [];
     /** 扩散符箓夹角 */
     public configScatterAngle = 0;
-    /** 每级命中爆炸半径 */
-    public configExplosionRadiusByLevel: number[] = [];
+    /** 穿透效果解锁等级 */
+    public configPierceLevel = 0;
 
     /** 弹丸对象池预热数量 */
     /** 已注册弹丸对象池键集合 */
@@ -284,7 +285,9 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         lockedTargetNode: Node | null,
         angleOffset = 0,
     ) {
-        const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
+        /** 本发弹丸是否已解锁穿透 */
+        const isPiercing = skillSource.skillLevel >= this.configPierceLevel;
+        const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId, isPiercing);
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             projectilePoolKey,
             null,
@@ -308,8 +311,7 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.flyDistance = this.buildProjectileFlyDistance(this.configProjectileFlyDistance);
-        bulletScript.damageRange = this.readLevelNumberConfigValue(this.configExplosionRadiusByLevel, skillSource.skillLevel, 'explosionRadiusByLevel')
-            * this.readDamageRangeScale(effectList);
+        bulletScript.damageRange = 0;
         bulletScript.skillHitRadius = 0;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
         bulletScript.hitEffectScale = 1;
@@ -317,6 +319,12 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         bulletScript.skillEffectContext = effectContext;
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.setTargetData(lockedTargetNode, this._lockedImpactWorldPosition);
+        if (isPiercing) {
+            /** 穿透弹只在命中目标时播放特效，终点不播放爆炸表现 */
+            const piercingBullet = bulletScript as PiercingBullet;
+            piercingBullet.playHitEffectOnTarget = true;
+            piercingBullet.playEndHitEffect = false;
+        }
         bulletScript.initBullet(direction, skillSource.campId);
         bulletScript.playHero1AttackHitSound = true;
         app.audioMgr.playHero1AttackCastClip();
@@ -493,15 +501,19 @@ export class RuneStrike extends BaseWeaponSkillConfig {
 
     /** 确保技能弹丸与命中特效对象池已注册 */
     private async ensureSkillBulletPoolRegistered(skillId: number) {
-        const projectilePoolKey = this.buildProjectilePoolKey(skillId);
-        if (!this._registeredBulletKeySet.has(projectilePoolKey)) {
+        for (const isPiercing of [false, true]) {
+            /** 普通弹与穿透弹使用独立对象池，避免组件混用 */
+            const projectilePoolKey = this.buildProjectilePoolKey(skillId, isPiercing);
+            if (this._registeredBulletKeySet.has(projectilePoolKey)) {
+                continue;
+            }
             await app.objectPoolManager.registerConfigByPath(
                 projectilePoolKey,
                 RUNE_STRIKE_PROJECTILE_PATH,
                 RUNE_STRIKE_PROJECTILE_WARM_COUNT,
                 100,
                 RUNE_STRIKE_BUNDLE,
-                'PrimaryBullet',
+                isPiercing ? 'PiercingBullet' : 'PrimaryBullet',
             );
             this._registeredBulletKeySet.add(projectilePoolKey);
         }
@@ -523,12 +535,12 @@ export class RuneStrike extends BaseWeaponSkillConfig {
 
     /** 获取符文打击弹丸脚本 */
     private getBulletScript(bulletNode: Node) {
-        return app.objectPoolManager.getCachedScript<PrimaryBullet>(bulletNode);
+        return app.objectPoolManager.getCachedScript<PrimaryBullet | PiercingBullet>(bulletNode);
     }
 
     /** 构建弹丸对象池键 */
-    private buildProjectilePoolKey(skillId: number) {
-        return `skill_${skillId}_runeStrike_bullet`;
+    private buildProjectilePoolKey(skillId: number, isPiercing = false) {
+        return isPiercing ? `skill_${skillId}_runeStrike_piercing_bullet` : `skill_${skillId}_runeStrike_bullet`;
     }
 
     /** 构建命中特效对象池键 */

@@ -151,11 +151,11 @@ test('红轿五级实际生成两辆，三级后使用加长的真实碰撞距�
     assert.ok(spawned[0][3] > config.hitLength[0]);
 });
 
-test('符箓实际发射常规五枚加两枚扩散，五级弹丸携带爆炸范围', async () => {
+test('符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围', async () => {
     /** 真实发射与弹丸参数构建方法。 */
     const battle = createBattle();
     battle.hero.initHeroAttribute();
-    const Methods = currentMethods(directory + 'runeStrike.ts', ['castSingleCycle', 'castScatter', 'spawnRuneStrikeBullet'], { app: battle.app, Vec3 });
+    const Methods = currentMethods(directory + 'runeStrike.ts', ['castSingleCycle', 'castScatter', 'spawnRuneStrikeBullet', 'buildProjectilePoolKey'], { app: battle.app, Vec3 });
     const config = skillConfig(1006);
     const host = configure(new Methods(), config);
     const bullets = [];
@@ -166,7 +166,7 @@ test('符箓实际发射常规五枚加两枚扩散，五级弹丸携带爆炸�
         buildProjectileCount: value => value, buildWaveCount: (_source, _stats, value) => value,
         buildProjectileInterval: value => value, buildWaveInterval: value => value, waitForSeconds: async () => true,
         buildEffectList: source => [battle.hero.buildSkillDamageEffect(config, config.damage[source.skillLevel - 1])],
-        buildLockedTargetData: () => null, buildProjectilePoolKey: () => 'rune', buildHitEffectPoolKey: () => 'hit',
+        buildLockedTargetData: () => null, buildHitEffectPoolKey: () => 'hit',
         readCasterWorldPosition: (_source, out) => out.set(0, 0, 0), buildProjectileHitRadius: value => value,
         readDamageRangeScale: effects => effects[0].skillDamageSnapshot.rangeScale,
         buildProjectileFlySpeed: () => config.projectileFlySpeed, buildProjectileFlyDistance: value => value,
@@ -175,10 +175,67 @@ test('符箓实际发射常规五枚加两枚扩散，五级弹丸携带爆炸�
             const bullet = { setTargetData() {}, initBullet(direction) { this.direction = new Vec3().set(direction); } };
             bullets.push(bullet); return bullet;
         } });
-    await host.castSingleCycle({ skillId: 1006, skillLevel: 5, casterNode: battle.hero.node, skillRuntimeConfig: config });
-    assert.equal(bullets.length, 7);
-    assert.ok(bullets[5].direction.y < 0 && bullets[6].direction.y > 0);
-    for (const bullet of bullets) assert.equal(bullet.damageRange, config.explosionRadiusByLevel[4]);
+    for (let level = 1; level <= 5; level++) {
+        bullets.length = 0;
+        await host.castSingleCycle({ skillId: 1006, skillLevel: level, casterNode: battle.hero.node, skillRuntimeConfig: config });
+        assert.equal(bullets.length, config.waveCountByLevel[level - 1] + config.scatterCountByLevel[level - 1]);
+        if (level >= 4) assert.ok(bullets[5].direction.y < 0 && bullets[6].direction.y > 0);
+        for (const bullet of bullets) {
+            assert.equal(bullet.damageRange, 0);
+            assert.equal(bullet.poolKey, level === 5 ? 'skill_1006_runeStrike_piercing_bullet' : 'skill_1006_runeStrike_bullet');
+            if (level === 5) {
+                assert.equal(bullet.playHitEffectOnTarget, true);
+                assert.equal(bullet.playEndHitEffect, false);
+            }
+        }
+    }
+});
+
+test('辟邪剑一级正常伤害但无击退，二至五级及进化一级保留击退', () => {
+    /** 分别记录伤害与击退，几何查询固定为已命中目标。 */
+    let damageCount = 0;
+    let knockbackCount = 0;
+    const app = { combatData: { battleEffectSystem: { applyEffectList() { damageCount++; } } } };
+    const Methods = currentMethods(directory + 'orbitSword.ts', ['tryApplySwordHit'], {
+        app, Vec3: { transformMat4(out, position) { out.set(position); } }, ORBIT_SWORD_HIT_CHECK_ANGLE_STEP: 12,
+    });
+    /** 只替换与等级判定无关的碰撞计算边界。 */
+    const host = Object.assign(new Methods(), {
+        _rotateSpeed: 360, _swordWorldPosition: new Vec3(), _swordHitEndLocalPosition: new Vec3(),
+        _swordHitEndWorldPosition: new Vec3(), updateSwordHitCycle() {},
+        findEnemyListInSwordSweepCapsule: () => [{ unitId: 1, node: {} }],
+        applySwordKnockback() { knockbackCount++; },
+    });
+    for (const [advanced, level, expected] of [[false, 1, 0], [false, 2, 1], [false, 3, 1], [false, 4, 1], [false, 5, 1], [true, 1, 1]]) {
+        damageCount = 0;
+        knockbackCount = 0;
+        host.configIsAdvancedWeapon = advanced;
+        /** 每次施法使用新的命中记录，避免上一等级的去重状态干扰。 */
+        const sword = { isSpawned: true, hasPreviousHitSegment: true, rotationDegreeSinceHitCheck: 12,
+            swordNode: { getWorldPosition() {}, worldMatrix: {} }, hitUnitIdSet: new Set(),
+            previousHitSegmentStartWorldPosition: new Vec3(), previousHitSegmentEndWorldPosition: new Vec3() };
+        host.tryApplySwordHit({ skillLevel: level, campId: 1 }, [], {}, [sword], 130, 1 / 60);
+        assert.equal(damageCount, 1);
+        assert.equal(knockbackCount, expected);
+    }
+});
+
+test('符箓普通与穿透对象池分别绑定对应组件，重复注册不增加对象池', async () => {
+    /** 记录真实注册方法提交的对象池参数。 */
+    const registrations = [];
+    const app = { objectPoolManager: { async registerConfigByPath(...args) { registrations.push(args); } } };
+    const Methods = currentMethods(directory + 'runeStrike.ts', ['ensureSkillBulletPoolRegistered', 'buildProjectilePoolKey', 'buildHitEffectPoolKey'], {
+        app, RUNE_STRIKE_PROJECTILE_PATH: 'bullet', RUNE_STRIKE_PROJECTILE_WARM_COUNT: 10,
+        RUNE_STRIKE_BUNDLE: 'skill', RUNE_STRIKE_HIT_EFFECT_PATH: 'hit', RUNE_STRIKE_HIT_EFFECT_WARM_COUNT: 10,
+    });
+    const host = Object.assign(new Methods(), { _registeredBulletKeySet: new Set(), _registeredHitEffectKeySet: new Set() });
+    await host.ensureSkillBulletPoolRegistered(1006);
+    await host.ensureSkillBulletPoolRegistered(1006);
+    assert.equal(registrations.length, 3);
+    assert.equal(registrations[0][0], 'skill_1006_runeStrike_bullet');
+    assert.equal(registrations[0][5], 'PrimaryBullet');
+    assert.equal(registrations[1][0], 'skill_1006_runeStrike_piercing_bullet');
+    assert.equal(registrations[1][5], 'PiercingBullet');
 });
 
 test('点燃通过实际效果系统按秒结算、同来源刷新、暂停不推进', () => {
