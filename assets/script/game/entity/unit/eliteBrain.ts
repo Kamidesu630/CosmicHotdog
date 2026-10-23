@@ -283,7 +283,9 @@ export class EliteBrain extends EnemySkillBrainBase {
 
     /** 加载单个精英技能运行时 */
     private async loadEliteSkillRuntime(skillId: number) {
-        const definition = this.getEnemySkillDefinition(skillId, 'EliteBrain');
+        /** 地图等级仅调整环形弹幕的成长等级，其他旧技能保持原效果。 */
+        const level = skillId === 108 ? Number(this.unitController.unitData.barrageLevel) : 1;
+        const definition = this.getEnemySkillDefinition(skillId, 'EliteBrain', level);
         const component = await this.buildEnemySkillRuntimeComponent(definition);
         return {
             skillId: skillId,

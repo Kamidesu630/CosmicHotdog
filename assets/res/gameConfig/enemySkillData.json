@@ -1,30 +1,42 @@
 {
   "101": {
     "skillType": "deathCharge",
-    "table": "deathCharge"
-  },
-  "102": {
-    "skillType": "deathExecution",
-    "table": "deathExecution"
+    "table": "deathCharge",
+    "damageType": "RANGED"
   },
   "103": {
     "skillType": "shockwave",
-    "table": "shockwave"
+    "table": "shockwave",
+    "damageType": "RANGED"
   },
   "104": {
     "skillType": "donutBlast",
-    "table": "donutBlast"
+    "table": "donutBlast",
+    "damageType": "RANGED"
   },
   "105": {
     "skillType": "waveBarrage",
-    "table": "waveBarrage"
+    "table": "waveBarrage",
+    "damageType": "RANGED"
   },
   "106": {
     "skillType": "groundFire",
-    "table": "groundFire"
+    "table": "groundFire",
+    "damageType": "RANGED"
   },
   "107": {
     "skillType": "halfSlash",
-    "table": "halfSlash"
+    "table": "halfSlash",
+    "damageType": "RANGED"
+  },
+  "108": {
+    "skillType": "radialBarrage",
+    "table": "radialBarrage",
+    "damageType": "RANGED"
+  },
+  "201": {
+    "skillType": "deathCharge",
+    "table": "deathCharge",
+    "damageType": "RANGED"
   }
 }

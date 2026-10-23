@@ -202,7 +202,7 @@ test('怪物技能按编号和等级缓存，应用组件时排除新增元数�
         getTable: name => name === 'deathCharge' ? table : readConfig(name),
     } } }, './unitBrainBase': { UnitBrainBase: class {} },
     '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill': { BaseEnemySkill: class {} } };
-    for (const name of ['deathCharge', 'deathExecution', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage']) {
+    for (const name of ['deathCharge', 'radialBarrage', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage']) {
         dependencies[`../../battle/systems/battleSkillSystem/bossSkill/${name}`] = {};
     }
     /** 完整正式怪物技能脑模块。 */

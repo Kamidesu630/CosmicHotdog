@@ -112,7 +112,7 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 受到伤害 */
     public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0,
-        isEquipmentSetDamage: boolean = false, targetBonusesApplied = false) {
+        isEquipmentSetDamage: boolean = false, targetBonusesApplied = false, damageType: 'MELEE' | 'RANGED' = 'RANGED') {
         if (this._isDead) {
             return 0;
         }
@@ -134,6 +134,8 @@ export class UnitStats extends BattleAttributeStats {
         if (!isEquipmentSetDamage && casterNode === app.combatData.heroData.node && this.unitController.campId === 2) {
             damage += app.combatData.heroData.stats.getTalentDamageBonus(this.unitController.unitType === 'boss');
         }
+        /** 分类抗性涵盖本次命中的天赋附加伤害，不参与通用免伤加算。 */
+        if (this.unitController.unitData.resistanceType === damageType) damage *= 0.5;
         /** 本次直接命中资格独立保存，套装范围伤害可能同步重入当前单位 */
         const directHit = this._lastDamageAllowsEquipmentSet && damage > 0;
         /** 命中时单位生命周期编号 */
@@ -244,7 +246,7 @@ export class UnitStats extends BattleAttributeStats {
             return;
         }
         this._isDead = true;
-        if (this.unitController.campId === 2) {
+        if (this.unitController.campId === 2 && this.unitController.unitData.summonerUnitId === undefined) {
             app.combatData.heroData.stats.equipmentSetEffects.onEnemyDeath(this, this._lastDamageAllowsEquipmentSet);
         }
         this.recycleHpUi();
@@ -253,11 +255,11 @@ export class UnitStats extends BattleAttributeStats {
         }
 
         if (this._lastDamageCasterNode !== null) {
-            if (this.shouldReportEnemyKilled()) {
+            if (this.unitController.unitData.summonerUnitId === undefined && this.shouldReportEnemyKilled()) {
                 app.combatData.battleSkillSystem.notifyEnemyKilled(this._lastDamageCasterNode, 1);
             }
         }
-        if (this.shouldRecordEnemyTask()) {
+        if (this.unitController.unitData.summonerUnitId === undefined && this.shouldRecordEnemyTask()) {
             app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
         }
         this.cancelActiveEnemySkills();

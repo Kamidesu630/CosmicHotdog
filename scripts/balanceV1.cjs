@@ -4,7 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 /** 使用项目锁定的编译器加载正式纯计算模块。 */
-const { load, readConfig } = require('./phase0TestHelpers.cjs');
+const { load, readConfig, extractClass } = require('./phase0TestHelpers.cjs');
+/** 复用正式生态抽样，估算不再读取旧波次中的占位怪物分布。 */
+const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
 /** 正式角色属性、技能快照及装备计算。 */
 const { CharacterAttributeState } = load('assets/script/game/battle/attribute/characterAttributeState.ts');
 const { calculateSkillSnapshotDamage } = load('assets/script/game/battle/damage/damageContracts.ts');
@@ -15,6 +17,10 @@ const { resolveEquipmentSets, getEquipmentSetAttributeEffects } = load('assets/s
 /** 实际配置缓存，避免每次估算重复读盘。 */
 const tables = new Map();
 const table = name => { if (!tables.has(name)) tables.set(name, readConfig(name)); return tables.get(name); };
+/** 从正式关卡加载器提取生态转换，保持固定种子和预算与游戏一致。 */
+const Ecology = extractClass('assets/script/game/battle/systems/spawn/enemySpawnData.ts', ['applyMonsterEcology'], {
+    app: { dataConfig: { getTable: table } }, buildEcologyCounts,
+});
 /** 属性效果与正式接口一致的操作映射。 */
 const effects = {
     addAttack: ['attack', 'FLAT'], addAttackPct: ['attack', 'ADD_PERCENT'],
@@ -192,7 +198,7 @@ function validate() {
     return missingSources;
 }
 
-/** 以可复算情景输出十关成长、掉落期望与两个白天 Boss 的时间估算。 */
+/** 以可复算情景输出已配置关卡成长、掉落期望与白天 Boss 时间估算。 */
 function simulate() {
     /** 无源表配置的明确覆盖限制。 */
     const missingSources = validate();
@@ -200,7 +206,18 @@ function simulate() {
     const stages = [];
     for (const [id, map] of Object.entries(table('mapData'))) {
         /** 真实波次及预定时长。 */
-        const waves = Object.values(table(map.spawnWave));
+        const ecology = new Ecology();
+        ecology._mapId = Number(id);
+        /** 复用正式普通生态分配和固定精英模板选择。 */
+        const waves = Object.entries(table(map.spawnWave)).map(([key, row]) => {
+            /** 当前波次运行时的最小数据。 */
+            const runtime = { ...row, wave: Number(key), enemySpawnList: row.enemyId.map((enemyId, index) => ({
+                enemyId, count: row.count[index] * Math.max(1, row.clusterWave),
+            })) };
+            ecology.applyMonsterEcology(runtime, map.monsterEcologyId);
+            return { ...row, enemyId: runtime.enemySpawnList.map(entry => entry.enemyId),
+                count: runtime.enemySpawnList.map(entry => entry.count / Math.max(1, row.clusterWave)) };
+        });
         const duration = Math.max(...waves.filter(w => !w.bossWave).map(w => w.startTime)) + 30;
         /** 分十阶段的刷怪数量。 */
         const phases = Array(10).fill(0);
@@ -264,7 +281,7 @@ function simulate() {
                 estimatedPressureRatio: Number((hpPerSecond / dps).toFixed(2)), monsterHitDamage: Math.round(hitDamage),
                 consecutiveHitsToDeath: Math.ceil(data.state.get('maxHp') / hitDamage), naturalRegen: data.state.get('hpRegen') });
         }
-        for (const id of [5, 10]) {
+        for (const id of stages.filter(stage => stage.daytime).map(stage => stage.map)) {
             const map = table('mapData')[id];
             const bossWave = Object.values(table(map.spawnWave)).find(w => w.bossWave);
             const duration = stages[id - 1].seconds;
@@ -287,6 +304,7 @@ function simulate() {
     return { seed: 20261022, stages, combat, nightPressure, enhancement, missingSources,
         limits: ['命中率、几何覆盖及70%击杀拾取率为设计假设，未模拟走位、围堵、恢复供给和掉落物过期。',
             '输出未计主动技能、套装触发、彩词条、技能进化和击杀加速。',
+            '普通生态采用正式固定种子分配；清怪需求尚未计入分类抗性、自爆、召唤和减速对走位的影响。',
             '没有在引擎完成试玩，不代表玩家胜率、真实帧率或通关率。'] };
 }
 

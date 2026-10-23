@@ -2,12 +2,12 @@ import { _decorator, js, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import '../../battle/systems/battleSkillSystem/bossSkill/deathCharge';
-import '../../battle/systems/battleSkillSystem/bossSkill/deathExecution';
 import '../../battle/systems/battleSkillSystem/bossSkill/donutBlast';
 import '../../battle/systems/battleSkillSystem/bossSkill/groundFire';
 import '../../battle/systems/battleSkillSystem/bossSkill/halfSlash';
 import '../../battle/systems/battleSkillSystem/bossSkill/shockwave';
 import '../../battle/systems/battleSkillSystem/bossSkill/waveBarrage';
+import '../../battle/systems/battleSkillSystem/bossSkill/radialBarrage';
 import { UnitBrainBase } from './unitBrainBase';
 
 const { ccclass } = _decorator;
@@ -85,12 +85,16 @@ const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
     barrageLength: 'configBarrageLength',
     barrageWidth: 'configBarrageWidth',
     edgeRadius: 'configEdgeRadius',
+    projectileCount: 'configProjectileCount',
+    projectileSpeed: 'configProjectileSpeed',
+    rounds: 'configRounds',
+    roundInterval: 'configRoundInterval',
 };
 
 /** 敌方技能类型对应的脚本与标准初始化编号 */
 const ENEMY_SKILL_SCRIPT_REGISTRATION_MAP: Map<string, { scriptName: string; initializationSkillId: number }> = new Map([
     ['deathCharge', { scriptName: 'DeathCharge', initializationSkillId: 101 }],
-    ['deathExecution', { scriptName: 'DeathExecution', initializationSkillId: 102 }],
+    ['radialBarrage', { scriptName: 'RadialBarrage', initializationSkillId: 108 }],
     ['shockwave', { scriptName: 'Shockwave', initializationSkillId: 103 }],
     ['donutBlast', { scriptName: 'DonutBlast', initializationSkillId: 104 }],
     ['waveBarrage', { scriptName: 'WaveBarrage', initializationSkillId: 105 }],

@@ -1,4 +1,5 @@
 import app from '../../../../app';
+import { buildEcologyCounts, MonsterEcologyRow } from './monsterEcology';
 import { BattleMode } from '../../../../model/combatData';
 import { BATTLE_CLEAR_EXTEND_SECOND, EnemySpawnScaling, readEnemySpawnScaling } from './enemyStageBalance';
 
@@ -7,6 +8,8 @@ export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
 
 /** 地图配置 */
 interface MapRow {
+    /** 独立的普通怪生态编号，缺失表示沿用旧表。 */
+    monsterEcologyId?: number;
     /** 地图名称 */
     name: string;
     /** 刷怪与掉落波次配置表名称 */
@@ -182,6 +185,9 @@ export class EnemySpawnData {
             const waveKey = waveKeyList[i];
             const waveRow = spawnWaveTable[waveKey];
             const waveRuntime = this.buildWaveRuntime(waveKey, waveRow, globalMultiplier);
+            if (this._battleMode === BattleMode.NORMAL && mapRow.monsterEcologyId !== undefined) {
+                this.applyMonsterEcology(waveRuntime, mapRow.monsterEcologyId);
+            }
             if (stageRuntime.waveMap.has(waveRuntime.wave)) {
                 throw new Error(`[EnemySpawnData] 波次编号重复: table=${spawnWaveTableName}, wave=${waveRuntime.wave}`);
             }
@@ -270,6 +276,40 @@ export class EnemySpawnData {
             isClusterWave: clusterCount > 0,
             clusterCount: clusterCount,
         };
+    }
+
+    /** 生态抽样发生在加载阶段，生成阶段继续使用原波次和总预算。 */
+    private applyMonsterEcology(wave: SpawnWaveRuntime, ecologyId: number) {
+        /** 单位分类只来自怪物表，不复用支线精英池。 */
+        const units = app.dataConfig.getTable<Record<string, { unitType: string; canCluster: boolean }>>('unitData');
+        /** 本关普通生态配置 */
+        const ecology = app.dataConfig.getTable<Record<string, MonsterEcologyRow>>('monsterEcologyData')[String(ecologyId)];
+        for (const entry of wave.enemySpawnList) {
+            if (units[String(entry.enemyId)].unitType === 'elites') {
+                entry.enemyId = ecology.eliteIds[(wave.wave - 1) % ecology.eliteIds.length];
+            }
+        }
+        /** 保留精英与首领，普通名额汇总后在同一波次内分配。 */
+        const fixedEntries = wave.enemySpawnList.filter(entry => units[String(entry.enemyId)].unitType !== 'enemy');
+        /** 本波普通怪总预算 */
+        const count = wave.enemySpawnList.reduce((total, entry) => total + (units[String(entry.enemyId)].unitType === 'enemy' ? entry.count : 0), 0);
+        if (count === 0) return;
+        /** 开局两次蜘蛛集群沿用新手节奏。 */
+        const counts = wave.startTime < 50
+            ? new Map([[110, count]])
+            : buildEcologyCounts(ecology, count, wave.isClusterWave, Math.imul(this._mapId, 65537) + wave.wave);
+        wave.enemySpawnList = [];
+        for (const [enemyId, amount] of counts) {
+            if (units[String(enemyId)].unitType !== 'enemy' || (wave.isClusterWave && !units[String(enemyId)].canCluster)) {
+                throw new Error('[EnemySpawnData] 普通生态包含错误单位类型或禁用集群怪: ' + enemyId);
+            }
+            wave.enemySpawnList.push({ enemyId, count: amount, spawnInterval: wave.duration > 0 ? wave.duration / amount : 0 });
+        }
+        // 精英和首领保持本波归属；当前首领使用独立波次，其来源索引不变。
+        if (fixedEntries.length > 0) {
+            if (wave.bossWave) wave.enemySpawnList = [...fixedEntries, ...wave.enemySpawnList];
+            else wave.enemySpawnList.push(...fixedEntries);
+        }
     }
 
     /** 构建单关预热统计 */

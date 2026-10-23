@@ -108,8 +108,13 @@ export class BattleEffect {
         /** 唯一技能进攻结算，不重读施法者属性或技能等级 */
         const damageResult = this.buildDamageResult(damageValue, context, effectRuntime.skillDamageSnapshot, targetBonus);
         /** 护甲、护盾、阻挡与生命仍由现有受击入口独立结算 */
+        /** 技能索引显式标记伤害类型；非技能来源统一为远程。 */
+        const damageType = context.sourceType === 'skill'
+            ? app.dataConfig.getTable<Record<string, { damageType: 'MELEE' | 'RANGED' }>>('skillData')[String(context.sourceId)].damageType
+            : 'RANGED';
+        if (damageType !== 'MELEE' && damageType !== 'RANGED') throw new Error('[BattleEffect] 技能缺少有效伤害类型: ' + context.sourceId);
         const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical,
-            context.sourceId, false, context.sourceType === 'skill');
+            context.sourceId, false, context.sourceType === 'skill', damageType);
         if (damageResult.isCritical && finalDamage > 0 && context.casterNode === app.combatData.heroData.node) {
             app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
         }

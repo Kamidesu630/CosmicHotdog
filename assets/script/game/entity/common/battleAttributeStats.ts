@@ -554,7 +554,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
 
     /** 普通伤害入口；后两个参数供单位子类区分套装触发伤害及已合并的目标条件增伤 */
     public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0,
-        isEquipmentSetDamage = false, targetBonusesApplied = false) {
+        isEquipmentSetDamage = false, targetBonusesApplied = false, damageType: 'MELEE' | 'RANGED' = 'RANGED') {
         return this.applyHealthDamage(this.calculateTakenDamage(damage), isCritical);
     }
 

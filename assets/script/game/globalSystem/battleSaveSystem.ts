@@ -1,4 +1,4 @@
-﻿import app from '../../app';
+import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { ColorAffixRuntime } from '../../cfg/colorAffixRuntimeData';
 import { EntryLevelRuntime } from '../../cfg/entryRuntimeData';

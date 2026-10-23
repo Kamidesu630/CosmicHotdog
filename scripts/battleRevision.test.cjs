@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /** 标准断言、测试及实际源码编译工具 */
 const assert = require('node:assert/strict');
 const { test } = require('node:test');

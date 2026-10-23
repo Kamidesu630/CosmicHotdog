@@ -278,6 +278,8 @@ test('正式受击入口仅用玩家正伤害激活 Boss', () => {
     /** 受击目标的正式控制器桥接。 */
     const controller = new UnitController();
     controller.unitBrain = boss;
+    // 正式单位控制器始终携带单位配置，首领不配置分类抗性。
+    controller.unitData = {};
     Object.assign(stats, {
         unitController: controller, armor: 0, armorConstant: 100,
         getIncomingDamageBonusPercent: () => 0, calculateTakenDamage: damage => damage,

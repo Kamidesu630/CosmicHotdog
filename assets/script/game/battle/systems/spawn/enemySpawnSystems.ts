@@ -1,4 +1,4 @@
-﻿import { _decorator, Camera, Node, Vec3, view } from 'cc';
+import { _decorator, Camera, Node, Vec3, view } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EnemySpawnData, SpawnEnemyRuntime, SpawnStageRuntime, SpawnWaveRuntime } from './enemySpawnData';
 import app from '../../../../app';
@@ -836,6 +836,7 @@ export class EnemySpawnSystems extends BaseWindow {
         return enemyList.length;
     }
 
+
     /** 获取参与胜利判定的敌人数量 */
     private getVictoryTrackedEnemyCount() {
         const enemyList = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
@@ -1106,6 +1107,11 @@ export class EnemySpawnSystems extends BaseWindow {
             useHeroFallback: true,
             ...overrideData,
         };
+        if (enemyId === 301) {
+            /** 地图等级为唯一配置来源，读档不使用旧遭遇记录。 */
+            const map = app.dataConfig.getTable<Record<string, { bossLevel: number }>>('mapData')[String(app.combatData.mapId)];
+            spawnEnemyData.bossLevel = map.bossLevel;
+        }
         const enemyNode = await app.objectPoolManager.spawnAndInit(
             String(unitData.key),
             spawnEnemyData,
@@ -1114,6 +1120,32 @@ export class EnemySpawnSystems extends BaseWindow {
         );
         enemyNode.active = true;
         return enemyNode;
+    }
+
+    /** 施法完成直接生成两只狼，允许超员；新增单位仍计入后续波次的总人数。 */
+    public async spawnSummonedWolves(owner: UnitController) {
+        /** 当前战斗登记表及施法者生命标识 */
+        const registry = app.combatData.unitRegistrySystem;
+        const ownerRuntime = registry.getUnitByNode(owner.node);
+        await this.ensureEnemyPoolLoaded(101);
+        for (let index = 0; index < 2; index++) {
+            if (registry !== app.combatData.unitRegistrySystem || registry.getUnit(ownerRuntime.unitId) !== ownerRuntime || owner.unitStats.isDead) return;
+            /** 在施法者两侧出生，继续由普通怪导航处理地面。 */
+            const position = owner.node.worldPosition.clone();
+            position.x += index === 0 ? -40 : 40;
+            /** 已有生成入口同时复用阵营、关卡和半场成长。 */
+            const node = await this.spawnEnemyByInitData(101, position, owner.baseMultiplier, {
+                summonerUnitId: ownerRuntime.unitId, excludeFromVictoryCondition: true, dropPoolId: 0,
+            });
+            if (registry !== app.combatData.unitRegistrySystem) {
+                node.destroy();
+                return;
+            }
+            if (registry.getUnit(ownerRuntime.unitId) !== ownerRuntime) {
+                (registry.getUnitByNode(node).controller as UnitController).recycle();
+                return;
+            }
+        }
     }
 
     /** 等待下一帧 */

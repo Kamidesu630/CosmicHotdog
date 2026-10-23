@@ -1,5 +1,6 @@
 import { _decorator, Vec3 } from 'cc';
 import app from '../../../app';
+import type { UnitController } from './unitController';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { FlowFieldState, FlowQueryStatus, MonsterNavigationMode } from '../../battle/systems/localFlowField/localFlowFieldTypes';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
@@ -456,6 +457,10 @@ export class UnitMove extends BaseWindow {
             this._worldPosition.y + direction.y * distance,
             this._worldPosition.z,
         );
+        if ((this.node.getComponent('UnitController') as UnitController).unitData.flying === true) {
+            this.applyWorldPosition(this._nextWorldPosition);
+            return true;
+        }
         app.combatData.playerCollisionSystem.resolveWorldMovement(
             this._worldPosition,
             this._nextWorldPosition,

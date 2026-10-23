@@ -1,4 +1,4 @@
-﻿import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BossBrain } from './bossBrain';
@@ -6,6 +6,8 @@ import { EliteBrain } from './eliteBrain';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { EnemyBrain } from './enemyBrain';
+import { SpecialEnemyBrain } from './specialEnemyBrain';
+import { getBrideSkillProgress, resolveWolfSpeed } from '../../battle/systems/spawn/monsterEcology';
 import { NeutralBrain } from './neutralBrain';
 import { UnitAnimation } from './unitAnimation';
 import { UnitAttackBase } from './unitAttackBase';
@@ -24,6 +26,8 @@ const { ccclass } = _decorator;
 export interface UnitInitData {
     /** 出生时锁定的半场倍率，用于保存与恢复，属性已在生成入口应用。 */
     spawnScaling?: Readonly<EnemySpawnScaling>;
+    /** 地图显式配置的首领阶段等级，不记录账号遭遇次数。 */
+    bossLevel?: number;
     /** 单位对象池键 */
     key: string;
     /** 单位名称 */
@@ -69,6 +73,7 @@ const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     boss: BossBrain,
     elites: EliteBrain,
     enemy: EnemyBrain,
+    specialEnemy: SpecialEnemyBrain,
     neutral: NeutralBrain,
 };
 
@@ -77,6 +82,7 @@ const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
     hero: 1,
     boss: 2,
     enemy: 2,
+    elites: 2,
     neutral: 3,
 };
 
@@ -235,6 +241,16 @@ export class UnitController extends BaseWindow {
                 health: Number(data.health) * scaling.health, attack: Number(data.attack) * scaling.attack,
                 armor: Number(data.armor) * scaling.armor, speed: Number(data.speed) * scaling.speed,
                 experienceDropMultiplier: data.experienceDropMultiplier * scaling.experience };
+        }
+        if (data.unitType === 'boss' && data.battleEnemyId === 301) {
+            /** 首领强度由当前地图配置决定，重试、读档和GM生成采用同一档位。 */
+            const progress = getBrideSkillProgress(data.bossLevel);
+            data = { ...data, useSkill: progress.skills, barrageLevel: progress.barrageLevel };
+        }
+        if (data.behaviorType === 'wolf' && data.runtimeCampId === 2) {
+            /** 出生帧玩家当前移速，避免对象池排队时读取过时数值。 */
+            const hero = app.combatData.heroData.stats;
+            data = { ...data, speed: resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed) };
         }
         return data;
     }
@@ -462,6 +478,7 @@ export class UnitController extends BaseWindow {
 
     /** 单位死亡 */
     public die() {
+        if (this.unitBrain instanceof SpecialEnemyBrain) this.unitBrain.cancelSpecialBehavior();
         this.setStatus(UnitStatus.DIE);
     }
 

@@ -46,7 +46,7 @@ export class EnemyBrain extends UnitBrainBase {
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
-        this.unitController.unitMove.setLocalFlowNavigationEnabled(true);
+        this.unitController.unitMove.setLocalFlowNavigationEnabled(this.unitController.unitData.flying !== true);
         this.registerToCurrentEnemyAiScheduler();
     }
 

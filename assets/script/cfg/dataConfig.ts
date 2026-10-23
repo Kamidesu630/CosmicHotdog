@@ -1,4 +1,4 @@
-﻿import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
+import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
@@ -23,7 +23,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
     'colorAffixData', 'combatPowerWeightData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dailyShopSlotData', 'dailySignData', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentEnhanceMaterialData', 'equipmentGrowthData', 'equipmentSetData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
-    'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
+    'monsterEcologyData', 'radialBarrage', 'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'talentData', 'skillData', 'skillRangeUpgrade',
     'spawnWaveData1', 'spawnWaveData2', 'spawnWaveData3', 'spawnWaveData4', 'spawnWaveData5',
     'spawnWaveData6', 'spawnWaveData7', 'spawnWaveData8', 'spawnWaveData9', 'spawnWaveData10',
@@ -31,7 +31,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',
     'rocketStorm', 'runeStrike', 'shotgunBurst', 'shotgunPierce', 'trainCharge',
-    'deathCharge', 'deathExecution', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage',
+    'deathCharge', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage',
 ] as const;
 
 /** 配置加载阶段通知 */
