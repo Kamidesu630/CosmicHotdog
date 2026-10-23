@@ -25,7 +25,8 @@ import { BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { BattleVisualCullingSystem } from './battleVisualCullingSystem';
 import {
     BOSS_INDICATOR_ICON_PATH,
-    CLUSTER_INDICATOR_ICON_PATH,
+    OBELISK_INDICATOR_ICON_PATH,
+    ELITE_INDICATOR_ICON_PATH,
     ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
     ENEMY_WAVE_INDICATOR_POOL_KEY,
     ENEMY_WAVE_INDICATOR_PREFAB_PATH,
@@ -198,7 +199,7 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('marking','prefab/common/marking',2,100,'battleCommon','EnemyHpBar'));
         //动态预加载 Boss 顶部血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',2,100,'battleCommon','BossHpBar'));
-        // 动态预加载敌群方向指示器
+        // 动态预加载持续目标方向指示器
         registerTaskList.push(app.objectPoolManager.registerConfigByPath(
             ENEMY_WAVE_INDICATOR_POOL_KEY,
             ENEMY_WAVE_INDICATOR_PREFAB_PATH,
@@ -304,12 +305,17 @@ export class MapInitSystems extends BaseWindow {
         await Promise.all([
             ...registerTaskList,
             app.loadResMgr.loadAsset<SpriteFrame>(
-                CLUSTER_INDICATOR_ICON_PATH,
+                OBELISK_INDICATOR_ICON_PATH,
                 SpriteFrame,
                 ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
             ),
             app.loadResMgr.loadAsset<SpriteFrame>(
                 BOSS_INDICATOR_ICON_PATH,
+                SpriteFrame,
+                ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
+            ),
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                ELITE_INDICATOR_ICON_PATH,
                 SpriteFrame,
                 ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
             ),

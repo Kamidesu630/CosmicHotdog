@@ -8,6 +8,7 @@ import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow, SideQuestSaveEn
 import { BuildingController, BuildingData } from '../../../entity/building/buildingController';
 import { BattleQuestItem } from './battleQuestItem';
 import { BattleUnitType } from '../../systems/unitRegistrySystem';
+import { OBELISK_INDICATOR_ICON_PATH } from './enemyWaveIndicator';
 const { ccclass } = _decorator;
 
 /** 局内任务基础显示配置 */
@@ -146,6 +147,11 @@ export class BattleQuestPanel extends BaseWindow {
         const controller = node.addComponent(BuildingController);
         controller.initUI({ buildingId: 1099, battleQuestInstanceId: data.instanceId, captureSeconds: saved === undefined ? 0 : saved.captureSeconds });
         this._obelisks.set(data.instanceId, controller);
+        await app.combatData.commonBattleHUD.showTargetIndicator({
+            targetNode: node,
+            iconPath: OBELISK_INDICATOR_ICON_PATH,
+            isCurrent: () => !this._disposed && !controller.capturePoint.isFinished,
+        });
     }
 
     /** 修复后移除地图存档目标，尝试发放未超时任务的额外奖励 */
@@ -153,6 +159,7 @@ export class BattleQuestPanel extends BaseWindow {
         if (instanceId === undefined) {
             return;
         }
+        app.combatData.commonBattleHUD.removeTargetIndicator(this._obelisks.get(instanceId).node);
         this._obelisks.delete(instanceId);
         if (!app.combatData.isTargetRangeActive && app.combatData.gameOverReason === GameOverReason.NONE) {
             this._sideQuestSystem.completeTarget(instanceId, app.combatData.battleTimeSystem.elapsedSeconds);
@@ -267,6 +274,9 @@ export class BattleQuestPanel extends BaseWindow {
         const runtime = app.combatData.unitRegistrySystem.getUnitByNode(enemyNode);
         /** 任务精英携带的实例编号，普通怪物没有此标记 */
         const instanceId = (runtime.controller as UnitController).unitData.battleQuestInstanceId;
+        if (instanceId !== undefined) {
+            app.combatData.commonBattleHUD.removeTargetIndicator(enemyNode);
+        }
         if (instanceId !== undefined && !app.combatData.isTargetRangeActive && app.combatData.gameOverReason === GameOverReason.NONE) {
             this._sideQuestSystem.completeTarget(instanceId, app.combatData.battleTimeSystem.elapsedSeconds);
         }

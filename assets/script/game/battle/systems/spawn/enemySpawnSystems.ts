@@ -9,6 +9,7 @@ import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
 import { BASE_ENEMY_SPAWN_SCALING, EnemySpawnScaling } from './enemyStageBalance';
+import { ELITE_INDICATOR_ICON_PATH } from '../../ui/battleCommon/enemyWaveIndicator';
 const { ccclass } = _decorator;
 
 /** GM 默认 Boss 配置编号 */
@@ -105,8 +106,6 @@ interface ActiveWaveState {
     clusterSpawnAreas: ClusterWaveSpawnArea[];
     /** 是否已经显示敌群来袭警告 */
     hasShownEnemyWaveWarning: boolean;
-    /** 各集群是否已经显示方向指示器 */
-    hasShownClusterIndicatorList: boolean[];
 }
 
 /** 怪物生成系统初始化数据 */
@@ -613,7 +612,6 @@ export class EnemySpawnSystems extends BaseWindow {
             enemyStateList: enemyStateList,
             clusterSpawnAreas: clusterSpawnAreas,
             hasShownEnemyWaveWarning: false,
-            hasShownClusterIndicatorList: new Array(clusterSpawnAreas.length).fill(false),
         };
     }
 
@@ -685,7 +683,7 @@ export class EnemySpawnSystems extends BaseWindow {
                     wave: activeWaveState.waveRuntime.wave, entryIndex: i, count: enemyState.spawnedCount + 1,
                 });
             }
-            await this.showClusterWaveArrival(activeWaveState, enemyNode, clusterIndex);
+            this.showClusterWaveArrival(activeWaveState);
             await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
             enemyState.spawnedCount += 1;
             enemyState.nextSpawnTime = this.buildNextSpawnTime(
@@ -698,8 +696,8 @@ export class EnemySpawnSystems extends BaseWindow {
         return false;
     }
 
-    /** 在各集群首只怪物出现时显示方向指示，整波只播放一次警告 */
-    private async showClusterWaveArrival(activeWaveState: ActiveWaveState, firstEnemyNode: Node, clusterIndex: number) {
+    /** 集群首只怪物出现时整波只播放一次警告，不再创建方向指示 */
+    private showClusterWaveArrival(activeWaveState: ActiveWaveState) {
         if (!activeWaveState.waveRuntime.isClusterWave || activeWaveState.waveRuntime.bossWave) {
             return;
         }
@@ -707,11 +705,6 @@ export class EnemySpawnSystems extends BaseWindow {
             activeWaveState.hasShownEnemyWaveWarning = true;
             app.combatData.commonBattleHUD.showEnemyWaveWarning(false);
         }
-        if (activeWaveState.hasShownClusterIndicatorList[clusterIndex]) {
-            return;
-        }
-        activeWaveState.hasShownClusterIndicatorList[clusterIndex] = true;
-        await app.combatData.commonBattleHUD.showClusterWaveIndicator(firstEnemyNode);
     }
 
     /** 判断当前波次是否已经刷完 */
@@ -1070,7 +1063,19 @@ export class EnemySpawnSystems extends BaseWindow {
             if (runtime !== null && (runtime.controller as UnitController).unitData.battleQuestInstanceId === instanceId) {
                 (runtime.controller as UnitController).recycle();
             }
+            return;
         }
+        await app.combatData.commonBattleHUD.showTargetIndicator({
+            targetNode: enemyNode,
+            iconPath: ELITE_INDICATOR_ICON_PATH,
+            isCurrent: () => {
+                /** 加载返回后仍对应本任务的单位运行时 */
+                const runtime = registry.getUnitByNode(enemyNode);
+                return registry === app.combatData.unitRegistrySystem && runtime !== null
+                    && (runtime.controller as UnitController).unitData.battleQuestInstanceId === instanceId
+                    && !(runtime.controller as UnitController).unitStats.isDead;
+            },
+        });
     }
 
     /** 按实际初始化时刻读取半场倍率，排队跨中场的单位使用出生时强度。 */

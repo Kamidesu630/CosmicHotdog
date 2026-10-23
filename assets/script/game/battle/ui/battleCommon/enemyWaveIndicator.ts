@@ -4,42 +4,38 @@ import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
 
-/** 敌群方向指示器对象池键 */
+/** 目标方向指示器对象池键，沿用已注册的资源键 */
 export const ENEMY_WAVE_INDICATOR_POOL_KEY = 'enemyWaveIndicator';
 
-/** 敌群方向指示器脚本类名 */
+/** 目标方向指示器脚本类名 */
 export const ENEMY_WAVE_INDICATOR_SCRIPT_NAME = 'EnemyWaveIndicator';
 
-/** 敌群方向指示器预制体路径 */
+/** 目标方向指示器预制体路径 */
 export const ENEMY_WAVE_INDICATOR_PREFAB_PATH = 'prefab/common/indicator';
 
-/** 敌群图标路径 */
-export const CLUSTER_INDICATOR_ICON_PATH = 'img/icon_battleCommon_cluster/spriteFrame';
+/** 方尖碑图标路径 */
+export const OBELISK_INDICATOR_ICON_PATH = 'img/icon_battle_obelisk/spriteFrame';
+
+/** 支线精英图标路径 */
+export const ELITE_INDICATOR_ICON_PATH = 'img/icon_battle_elite/spriteFrame';
 
 /** Boss 图标路径 */
-export const BOSS_INDICATOR_ICON_PATH = 'img/icon_battleCommon_bossIcon/spriteFrame';
+export const BOSS_INDICATOR_ICON_PATH = 'img/icon_battle_boss/spriteFrame';
 
 /** 战斗通用资源包名 */
 export const ENEMY_WAVE_INDICATOR_BUNDLE_NAME = 'battleCommon';
 
-/** 敌群方向指示器初始化参数 */
+/** 持续目标方向指示器初始化参数 */
 export type EnemyWaveIndicatorInitData = {
-    /** 是否为 Boss 持续指示器 */
-    isBoss: false;
-    /** 敌群首只怪物节点 */
+    /** 当前跟踪的目标节点 */
     targetNode: Node;
     /** 当前指示图标 */
     iconSpriteFrame: SpriteFrame;
-} | {
-    /** 是否为 Boss 持续指示器 */
-    isBoss: true;
-    /** Boss 节点 */
-    targetNode: Node;
-    /** 当前指示图标 */
-    iconSpriteFrame: SpriteFrame;
+    /** 回收时移除界面中的目标记录 */
+    onRecycled: () => void;
 };
 
-/** 屏幕边缘敌群方向指示器 */
+/** 屏幕边缘持续目标方向指示器，保留原脚本名以兼容预制体 */
 @ccclass('EnemyWaveIndicator')
 export class EnemyWaveIndicator extends BaseWindow {
     /** 指针旋转节点 */
@@ -51,7 +47,7 @@ export class EnemyWaveIndicator extends BaseWindow {
     /** 图标底框图片 */
     private _frameSprite: Sprite = null;
 
-    /** 敌群或 Boss 图标 */
+    /** 当前目标类型图标 */
     private _iconSprite: Sprite = null;
 
     /** 根节点动画 */
@@ -66,11 +62,11 @@ export class EnemyWaveIndicator extends BaseWindow {
     /** 指示器根节点变换 */
     private _indicatorTransform: UITransform = null;
 
-    /** 当前持续跟踪的怪物节点 */
+    /** 当前持续跟踪的目标节点 */
     private _targetNode: Node = null;
 
-    /** 当前是否为 Boss 持续指示器 */
-    private _isBossIndicator: boolean = false;
+    /** 当前目标回收通知 */
+    private _onRecycled: () => void = null;
 
     /** 目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
@@ -111,6 +107,7 @@ export class EnemyWaveIndicator extends BaseWindow {
     constructor() {
         super();
         this.views['bg'] = null;
+        this.views['img2'] = null;
         this.views['img'] = null;
         this.views['icon'] = null;
     }
@@ -120,10 +117,10 @@ export class EnemyWaveIndicator extends BaseWindow {
         this.addListener(data);
     }
 
-    /** 缓存节点并启动对应类型的指示逻辑 */
+    /** 缓存节点并启动持续目标跟踪 */
     private addListener(data: EnemyWaveIndicatorInitData) {
         this._pointerNode = this.views['bg'];
-        this._pointerSprite = this._pointerNode.getChildByName('img2').getComponent(Sprite);
+        this._pointerSprite = this.views['img2'].getComponent(Sprite);
         this._frameSprite = this.views['img'].getComponent(Sprite);
         this._iconSprite = this.views['icon'].getComponent(Sprite);
         this._animation = this.node.getComponent(Animation);
@@ -131,30 +128,23 @@ export class EnemyWaveIndicator extends BaseWindow {
         this._containerTransform = this.node.parent.getComponent(UITransform);
         this._indicatorTransform = this.node.getComponent(UITransform);
         this.cacheIndicatorBoundary();
-        this._animation.off(Animation.EventType.FINISHED, this.onAnimationFinished, this);
-        this._animation.on(Animation.EventType.FINISHED, this.onAnimationFinished, this);
         this._animation.stop();
         this._pointerSprite.color = Color.WHITE;
         this._frameSprite.color = Color.WHITE;
         this._iconSprite.spriteFrame = data.iconSpriteFrame;
         this.node.active = true;
         this._targetNode = data.targetNode;
-        this._isBossIndicator = data.isBoss;
+        this._onRecycled = data.onRecycled;
         this._targetNode.getWorldPosition(this._targetWorldPosition);
         this.refreshIndicator(this._targetWorldPosition);
-
-        if (data.isBoss === true) {
-            return;
-        }
-
-        this._animation.play();
     }
 
     protected lateUpdate() {
         if (this._targetNode === null) {
             return;
         }
-        if (!this._targetNode.activeInHierarchy) {
+        // 建筑可能跨帧销毁，怪物可能被对象池回收。
+        if (!this._targetNode.isValid || !this._targetNode.activeInHierarchy) {
             this.recycleSelf();
             return;
         }
@@ -166,7 +156,8 @@ export class EnemyWaveIndicator extends BaseWindow {
     public recycleSelf() {
         this._animation.stop();
         this._targetNode = null;
-        this._isBossIndicator = false;
+        this._onRecycled();
+        this._onRecycled = null;
         this._pointerNode.active = false;
         this.views['img'].active = false;
         app.objectPoolManager.recycle(ENEMY_WAVE_INDICATOR_POOL_KEY, this.node);
@@ -239,13 +230,5 @@ export class EnemyWaveIndicator extends BaseWindow {
         /** 指针绕 Z 轴旋转角度 */
         const angle = Math.atan2(directionY, directionX) * 180 / Math.PI;
         this._pointerNode.setRotationFromEuler(0, 0, angle);
-    }
-
-    /** 敌群指示动画播放完成 */
-    private onAnimationFinished() {
-        if (this._isBossIndicator) {
-            return;
-        }
-        this.recycleSelf();
     }
 }

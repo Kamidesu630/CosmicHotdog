@@ -22,11 +22,20 @@ import { EquipmentPickupNotice } from './equipmentPickupNotice';
 import type { EquipmentInstance } from '../../../../model/equipmentData';
 import {
     BOSS_INDICATOR_ICON_PATH,
-    CLUSTER_INDICATOR_ICON_PATH,
     ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
     ENEMY_WAVE_INDICATOR_POOL_KEY,
     EnemyWaveIndicator,
 } from './enemyWaveIndicator';
+
+/** 持续目标方向指示的创建参数 */
+interface TargetIndicatorData {
+    /** 本次跟踪的目标节点 */
+    targetNode: Node;
+    /** 对应目标类型的图标路径 */
+    iconPath: string;
+    /** 资源加载后确认目标仍属于本次生命周期 */
+    isCurrent: () => boolean;
+}
 
 const { ccclass } = _decorator;
 
@@ -138,17 +147,17 @@ export class BattleCommon extends BaseWindow {
     /** 敌群警告横幅文本 */
     private _enemyWaveWarningLabel: Label = null;
 
-    /** Boss 节点与持续方向指示器映射 */
-    private _bossWaveIndicatorMap: Map<Node, EnemyWaveIndicator> = new Map();
+    /** 目标节点与持续方向指示器映射 */
+    private _targetIndicatorMap: Map<Node, EnemyWaveIndicator> = new Map();
 
-    /** 正在加载方向指示器的 Boss 节点集合 */
-    private _bossWaveIndicatorLoadingSet: Set<Node> = new Set();
+    /** 正在加载的目标请求，用请求身份隔离回收后复用的节点 */
+    private _targetIndicatorLoadingMap = new Map<Node, TargetIndicatorData>();
 
     protected onDestroy() {
         app.uiMgr.invalidateWindowRequests(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW);
         this._autoAttackIconLoadVersion += 1;
         this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
-        this.clearAllBossWaveIndicator();
+        this.clearAllTargetIndicator();
         this._skillPanel.destroy();
         super.onDestroy();
     }
@@ -336,82 +345,77 @@ export class BattleCommon extends BaseWindow {
         this.views['waring'].active = false;
     }
 
-    /** 显示一次敌群屏幕边缘方向指示 */
-    public async showClusterWaveIndicator(targetNode: Node) {
-        /** 敌群方向图标资源 */
-        const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            CLUSTER_INDICATOR_ICON_PATH,
-            SpriteFrame,
-            ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
-        );
-        await app.objectPoolManager.spawnAndInit(
-            ENEMY_WAVE_INDICATOR_POOL_KEY,
-            {
-                isBoss: false,
-                targetNode: targetNode,
-                iconSpriteFrame: iconSpriteFrame,
-            },
-            this.views['waringIndicator'],
-        );
-    }
-
     /** 显示 Boss 屏幕边缘持续方向指示 */
     public async showBossWaveIndicator(bossNode: Node) {
-        if (this._bossWaveIndicatorMap.has(bossNode) || this._bossWaveIndicatorLoadingSet.has(bossNode)) {
+        /** 本次出生对应的单位注册系统 */
+        const registry = app.combatData.unitRegistrySystem;
+        await this.showTargetIndicator({
+            targetNode: bossNode,
+            iconPath: BOSS_INDICATOR_ICON_PATH,
+            isCurrent: () => {
+                /** 异步加载返回后目标对应的运行时 */
+                const runtime = registry.getUnitByNode(bossNode);
+                return registry === app.combatData.unitRegistrySystem && runtime !== null && !(runtime.stats as UnitStats).isDead;
+            },
+        });
+    }
+
+    /** 每个目标独立创建指示器，沿用屏内隐藏、屏外显示的规则 */
+    public async showTargetIndicator(data: TargetIndicatorData) {
+        /** 本次指示目标 */
+        const targetNode = data.targetNode;
+        if (this._targetIndicatorMap.has(targetNode) || this._targetIndicatorLoadingMap.has(targetNode)) {
             return;
         }
-
-        this._bossWaveIndicatorLoadingSet.add(bossNode);
+        this._targetIndicatorLoadingMap.set(targetNode, data);
         try {
-            /** Boss 方向图标资源 */
+            /** 当前类型的方向图标资源 */
             const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-                BOSS_INDICATOR_ICON_PATH,
+                data.iconPath,
                 SpriteFrame,
                 ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
             );
-            /** Boss 方向指示器节点 */
-            const indicatorNode = await app.objectPoolManager.spawnAndInit(
-                ENEMY_WAVE_INDICATOR_POOL_KEY,
-                {
-                    isBoss: true,
-                    targetNode: bossNode,
-                    iconSpriteFrame: iconSpriteFrame,
-                },
-                this.views['waringIndicator'],
-            );
-            /** Boss 方向指示器脚本 */
-            const indicator = app.objectPoolManager.getCachedScript<EnemyWaveIndicator>(indicatorNode);
-            /** Boss 单位运行时数据 */
-            const bossRuntime = app.combatData.unitRegistrySystem.getUnitByNode(bossNode);
-            if (bossRuntime === null || (bossRuntime.stats as UnitStats).isDead) {
-                indicator.recycleSelf();
+            // 加载跨帧时可能退出战斗、完成任务或回收目标，只处理仍有效的原请求。
+            if (!this.node.isValid || this._targetIndicatorLoadingMap.get(targetNode) !== data
+                || !targetNode.isValid || !targetNode.activeInHierarchy || !data.isCurrent()) {
                 return;
             }
-            this._bossWaveIndicatorMap.set(bossNode, indicator);
+            /** 校验后同步取池，避免排队期间目标再次失效 */
+            const indicatorNode = app.objectPoolManager.spawnImmediately(
+                ENEMY_WAVE_INDICATOR_POOL_KEY,
+                this.views['waringIndicator'],
+                {
+                    targetNode: targetNode,
+                    iconSpriteFrame: iconSpriteFrame,
+                    onRecycled: () => this._targetIndicatorMap.delete(targetNode),
+                },
+            );
+            /** 当前目标的方向指示器脚本 */
+            const indicator = app.objectPoolManager.getCachedScript<EnemyWaveIndicator>(indicatorNode);
+            this._targetIndicatorMap.set(targetNode, indicator);
         } finally {
-            this._bossWaveIndicatorLoadingSet.delete(bossNode);
+            if (this._targetIndicatorLoadingMap.get(targetNode) === data) {
+                this._targetIndicatorLoadingMap.delete(targetNode);
+            }
         }
     }
 
-    /** 移除指定 Boss 的持续方向指示器 */
-    private removeBossWaveIndicator(bossNode: Node) {
-        this._bossWaveIndicatorLoadingSet.delete(bossNode);
-        const indicator = this._bossWaveIndicatorMap.get(bossNode);
+    /** 目标死亡、完成或回收时移除指示，并取消尚未完成的加载 */
+    public removeTargetIndicator(targetNode: Node) {
+        this._targetIndicatorLoadingMap.delete(targetNode);
+        /** 目标可能在图标加载完成前结束 */
+        const indicator = this._targetIndicatorMap.get(targetNode);
         if (indicator === undefined) {
             return;
         }
-        this._bossWaveIndicatorMap.delete(bossNode);
         indicator.recycleSelf();
     }
 
-    /** 清理全部 Boss 持续方向指示器 */
-    private clearAllBossWaveIndicator() {
-        /** 当前全部 Boss 方向指示器 */
-        const indicatorList = Array.from(this._bossWaveIndicatorMap.values());
-        this._bossWaveIndicatorMap.clear();
-        this._bossWaveIndicatorLoadingSet.clear();
-        for (let i = 0; i < indicatorList.length; i++) {
-            indicatorList[i].recycleSelf();
+    /** 退出界面时清理全部持续目标指示器 */
+    private clearAllTargetIndicator() {
+        this._targetIndicatorLoadingMap.clear();
+        for (const indicator of this._targetIndicatorMap.values()) {
+            indicator.recycleSelf();
         }
     }
 
@@ -866,7 +870,7 @@ export class BattleCommon extends BaseWindow {
     /** 移除 Boss 血条 */
     public removeBossHp(unitStats: UnitStats) {
         const bossNode = unitStats.node;
-        this.removeBossWaveIndicator(bossNode);
+        this.removeTargetIndicator(bossNode);
         const bossHpBar = this._bossHpBarMap.get(bossNode);
         if (bossHpBar === undefined) {
             this._bossHpLoadingSet.delete(bossNode);

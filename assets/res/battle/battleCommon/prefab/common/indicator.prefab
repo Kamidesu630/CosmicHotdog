@@ -146,24 +146,24 @@
     },
     "_lrot": {
       "__type__": "cc.Quat",
-      "x": 0,
-      "y": 0,
-      "z": 0.9396926207859083,
-      "w": -0.34202014332566893
+      "x": -1.2325951644078307e-32,
+      "y": 1.232595164407831e-32,
+      "z": -0.7071067811865475,
+      "w": 0.7071067811865476
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.9999999999999998,
-      "y": 0.9999999999999998,
-      "z": 1
+      "x": 1.36,
+      "y": 1.36,
+      "z": 1.36
     },
     "_mobility": 0,
     "_layer": 33554432,
     "_euler": {
       "__type__": "cc.Vec3",
-      "x": -180,
-      "y": -180,
-      "z": -40.00000000000003
+      "x": 0,
+      "y": 1.997505967918897e-30,
+      "z": -90
     },
     "_id": ""
   },
@@ -181,13 +181,13 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 102,
-      "height": 92
+      "width": 78,
+      "height": 87
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 0.550225,
-      "y": 0.49991304347826093
+      "x": 0.49688744719386735,
+      "y": 0.45063283623836276
     },
     "_id": ""
   },
@@ -218,7 +218,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "413fabaf-73ca-4a3c-bf34-8853c240e0a9@f9941",
+      "__uuid__": "b05ba213-7723-4eba-8b34-edc49955b5da@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -371,8 +371,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
+      "x": 0.592,
+      "y": -3.028,
       "z": 0
     },
     "_lrot": {
@@ -412,8 +412,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 62,
-      "height": 48
+      "width": 56,
+      "height": 56
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -449,12 +449,12 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "7fd54593-6754-4897-8e43-a227cd2fd350@f9941",
+      "__uuid__": "462266e1-7e31-4da0-b200-23187ab32ce5@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 1,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -462,7 +462,7 @@
     },
     "_fillStart": 0,
     "_fillRange": 0,
-    "_isTrimmedMode": true,
+    "_isTrimmedMode": false,
     "_useGrayscale": false,
     "_atlas": null,
     "_id": ""

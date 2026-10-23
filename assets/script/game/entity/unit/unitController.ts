@@ -477,6 +477,7 @@ export class UnitController extends BaseWindow {
     public recycle() {
         // 任务目标回收属于已知生命周期事件，普通怪物没有任务实例标记。
         if (this.unitData.battleQuestInstanceId !== undefined) {
+            app.combatData.commonBattleHUD.removeTargetIndicator(this.node);
             app.notification.emit(AppEventType.BATTLE_QUEST_TARGET_RECYCLED, this.unitData.battleQuestInstanceId);
         }
         this.unitMove.stop();
