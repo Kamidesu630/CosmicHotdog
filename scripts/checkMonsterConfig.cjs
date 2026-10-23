@@ -18,9 +18,12 @@ const convert = new Function('require', 'exports', 'console', compiled + '\nretu
 /** 本次怪物配置的权威源表清单。 */
 const files = ['怪物表.xlsx', '地图关卡表2.xlsx', '地图波次/1.xlsx', '地图波次/无尽.xlsx', '怪物生态表.xlsx',
     '技能系统/玩家技能/!玩家技能索引表.xlsx', '技能系统/怪物技能/!怪物技能索引表.xlsx',
-    '技能系统/怪物技能/101_死亡冲撞.xlsx', '技能系统/怪物技能/108_环形低速弹幕.xlsx'];
+    '技能系统/怪物技能/101_死亡冲撞.xlsx', '技能系统/怪物技能/108_环形低速弹幕.xlsx',
+    '技能系统/怪物技能/301_自爆.xlsx', '技能系统/怪物技能/302_召唤.xlsx',
+    '技能系统/怪物技能/303_钟声.xlsx', '技能系统/怪物技能/304_伤害减免.xlsx'];
 /** 需要严格同步的配置表。 */
 const names = new Set(['unitData', 'mapData', 'endlessData', 'monsterEcologyData', 'skillData', 'enemySkillData', 'deathCharge', 'radialBarrage',
+    'selfDestruct', 'summonUnits', 'bell', 'damageResistance',
     ...Array.from({ length: 10 }, (_, index) => `spawnWaveData${index + 1}`)]);
 /** 已验证的表数。 */
 let count = 0;
@@ -44,6 +47,21 @@ for (const file of files) {
 /** 全部单位资源、技能引用与对象池键的检查。 */
 const units = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig/unitData.json'), 'utf8'));
 const skills = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig/enemySkillData.json'), 'utf8'));
+/** 所有技能索引必须能唯一定位一级参数，不将被动放入主动施法逻辑。 */
+for (const [id, skill] of Object.entries(skills)) {
+    assert.ok(['ACTIVE', 'PASSIVE'].includes(skill.activationType), `技能激活方式非法: ${id}`);
+    /** 按行内编号定位，Excel行键不承担技能编号职责。 */
+    const table = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig', skill.table + '.json'), 'utf8'));
+    assert.equal(Object.values(table).filter(row => row.skillId === Number(id) && row.level === 1).length, 1, `技能一级参数缺失或重复: ${id}`);
+}
+/** 召唤数组逐项对应，目标必须登记为普通敌怪以计入人口。 */
+const summons = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig/summonUnits.json'), 'utf8'));
+for (const row of Object.values(summons)) {
+    assert.ok(Array.isArray(row.summonUnitIds) && row.summonUnitIds.length > 0, `召唤目标为空: ${row.skillId}`);
+    assert.equal(row.summonUnitIds.length, row.summonCounts.length, `召唤目标与数量未逐项对应: ${row.skillId}`);
+    for (const id of row.summonUnitIds) assert.equal(units[id].unitType, 'enemy', `召唤目标必须是普通怪: ${id}`);
+    for (const value of row.summonCounts) assert.ok(Number.isSafeInteger(value) && value > 0, `召唤数量必须为正整数: ${row.skillId}`);
+}
 const keys = new Set();
 for (const [id, unit] of Object.entries(units)) {
     assert.ok(!keys.has(unit.key), `怪物对象池键重复: ${id}:${unit.key}`);

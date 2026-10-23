@@ -41,6 +41,8 @@ export class UnitAnimation extends BaseWindow {
 
     /**是否存在待触发的攻击判定*/
     private _isAttackPending: boolean = false;
+    /** 仅普通攻击动画允许剪辑事件触发普攻，技能复用动作时关闭 */
+    private _isNormalAttackAnimation = false;
 
     /**攻击判定累计计时*/
     private _attackElapsedSec: number = 0;
@@ -123,6 +125,7 @@ export class UnitAnimation extends BaseWindow {
         this._isAttackPending = false;
         this._attackElapsedSec = 0;
         this._isPaused = !app.commonModel.gameStatus;
+        this._isNormalAttackAnimation = false;
         this._resumeTimeScale = 1;
         this._finishedAnimationName = '';
         this._finishedCallback = null;
@@ -198,6 +201,7 @@ export class UnitAnimation extends BaseWindow {
      */
     public playAttackAnimation(onFinished?: () => void) {
         this.playOnceAnimation(this.ANIM_ATTACK, onFinished);
+        this._isNormalAttackAnimation = true;
         if (this._useClipAnimation) {
             this._isAttackPending = false;
             this._attackElapsedSec = 0;
@@ -210,6 +214,7 @@ export class UnitAnimation extends BaseWindow {
 
     /** 取消普通攻击动画及其待触发的命中判定 */
     public cancelAttackAnimation() {
+        this._isNormalAttackAnimation = false;
         this._isAttackPending = false;
         this._attackElapsedSec = 0;
         this.enabled = this._useClipAnimation;
@@ -243,6 +248,7 @@ export class UnitAnimation extends BaseWindow {
 
     /**攻击命中帧回调*/
     public onAttack(){
+        if (!this._isNormalAttackAnimation || this._isPaused) return;
         this.unitController.executeAttack();
     }
 
@@ -293,7 +299,7 @@ export class UnitAnimation extends BaseWindow {
 
     /**播放循环动画*/
     private playLoopAnimation(animationName: string) {
-        this.clearFinishedCallback();
+        this.cancelAttackAnimation();
         if (this._useClipAnimation) {
             this.playClipAnimation(animationName);
             return;
@@ -304,7 +310,7 @@ export class UnitAnimation extends BaseWindow {
 
     /**播放一次性动画*/
     private playOnceAnimation(animationName: string, onFinished?: () => void) {
-        this.clearFinishedCallback();
+        this.cancelAttackAnimation();
         this._finishedAnimationName = animationName;
         this._finishedCallback = onFinished || null;
         if (this._useClipAnimation) {

@@ -3,6 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 配置与正式源码执行器。 */
 const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
+/** 执行共用技能读取器，仅替换配置入口。 */
+const { loadSource } = require('./combatPowerTestHelpers.cjs');
+const { getEnemySkillConfig } = loadSource('assets/script/game/entity/unit/enemySkillConfig.ts', { dataConfig: { getTable: readConfig } });
 /** 正式生态与首领成长算法。 */
 const { buildEcologyCounts, resolveWolfSpeed, getBrideSkillProgress } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
 const { readEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
@@ -119,15 +122,21 @@ test('辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋�
     const context={combatData:{heroData:{node:{},stats:{getTalentDamageBonus:()=>10,equipmentSetEffects:{beforeDirectHit(){},afterDirectHit(){}}}},
         unitRegistrySystem:{getUnitByNode:()=>({unitId:1})}},audioMgr:{playEnemyHurtClip(){},playEnemyCriticalHitClip(){}}};
     /** 正式受击方法，锁血分支仍执行完整分类减伤。 */
-    const Stats=extractClass('assets/script/game/entity/unit/unitStats.ts',['takeDamage'],{app:context,ShowNumber:{showDamage(){}}});
+    context.dataConfig={getTable:readConfig};
+    const Stats=extractClass('assets/script/game/entity/unit/unitStats.ts',['takeDamage','initializePassiveSkills'],{app:context,getEnemySkillConfig,ShowNumber:{showDamage(){}}});
     /** 配置远程抗性的青铜怪。 */
     const bronze=new Stats();
-    Object.assign(bronze,{_isDead:false,node:{worldPosition:{}},unitController:{unitData:{resistanceType:'RANGED'},campId:2,unitType:'enemy',activateBossHatredByPlayerAttack(){}},
+    Object.assign(bronze,{_isDead:false,node:{worldPosition:{}},unitController:{unitData:readConfig('unitData')[106],campId:2,unitType:'enemy',activateBossHatredByPlayerAttack(){}},
         getIncomingDamageBonusPercent:()=>0,hitFlashRed(){},isGmLockHpEnabled:()=>true,calculateTakenDamage:damage=>damage*0.5});
+    bronze.initializePassiveSkills();
     assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1001,false,false,'RANGED'),27.5);
     assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1005,false,false,'MELEE'),55);
-    bronze.unitController.unitData.resistanceType='MELEE';
+    bronze.unitController.unitData=readConfig('unitData')[105];
+    bronze.initializePassiveSkills();
     assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1005,false,false,'MELEE'),27.5);
+    bronze.unitController.unitData=readConfig('unitData')[101];
+    bronze.initializePassiveSkills();
+    assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1005,false,false,'MELEE'),55);
 });
 
 test('环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量',()=>{
@@ -151,16 +160,17 @@ test('灯笼倒计时暂停冻结，击杀取消；钟怪完成时只有范围�
     ]},battleEffectSystem:{applyControlEffect:(...args)=>events.push(['control',...args])}};
     /** 实际特殊怪计时与结算方法。 */
     const Brain=extractClass('assets/script/game/entity/unit/specialEnemyBrain.ts',[
-        'processFrameTask','cancelSpecialBehavior','completeSpecialBehavior',
+        'processFrameTask','cancelSpecialBehavior','completeSpecialBehavior','finishTriggeredAnimation',
     ],{app,UnitStatus:{IDLE:'idle'}});
     /** 生成正在读条的怪物测试实例。 */
     const create=behavior=>{
         /** 当前大脑与最小节点边界。 */
         const brain=new Brain();
         Object.assign(brain,{_castRemaining:3,_castDuration:3,_cooldown:0,_castVersion:1,_indicator:null,_indicatorView:null,
-            _center:{},_behavior:behavior,_radius:100,_cooldownSeconds:8,_damageMultiplier:2,
+            _center:{},_behavior:behavior,_radius:100,_cooldownSeconds:8,_damageMultiplier:2,_skillId:303,_slowPercent:30,_slowDuration:5,
+            _triggeredAnimationDuration:0.5,_triggeredRemaining:0,
             node:{activeInHierarchy:true,worldPosition:{},getWorldPosition(){}},unitStats:{isDead:false,attack:22,currentHp:75},
-            unitController:{unitData:{},campId:2,unlockEnemySkillBehavior(){},setStatus(){}}});
+            unitController:{unitData:{},campId:2,unitAnimation:{playCustomOnceAnimation(){}},refreshCurrentStatusAnimation(){},unlockEnemySkillBehavior(){},setStatus(){}}});
         return brain;
     };
     /** 暂停期间不推进三秒倒计时。 */
@@ -173,6 +183,8 @@ test('灯笼倒计时暂停冻结，击杀取消；钟怪完成时只有范围�
     assert.deepEqual(events,[]);
     lantern.processFrameTask(0.02);
     assert.deepEqual(events,[['damage',44]]);
+    assert.equal(lantern.unitStats.currentHp,75);
+    lantern.processFrameTask(0.5);
     assert.equal(lantern.unitStats.currentHp,0);
     /** 击杀触发取消，之后没有爆炸结算。 */
     const killed=create('selfDestruct');
@@ -186,7 +198,7 @@ test('灯笼倒计时暂停冻结，击杀取消；钟怪完成时只有范围�
     assert.equal(events[2][1],'slow');
     assert.equal(events[2][2],30);
     assert.equal(events[2][3],5);
-    assert.deepEqual(events[2][4],{sourceType:'monsterBell',sourceId:103,casterNode:bell.node});
+    assert.deepEqual(events[2][4],{sourceType:'monsterBell',sourceId:303,casterNode:bell.node});
     assert.equal(bell.unitStats.currentHp,75);
 });
 
@@ -210,7 +222,8 @@ test('环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨�
     Object.assign(skill,{_version:1,_round:0,_casting:true,_emitting:true,_resolve:null,configDamage:78,
         configProjectileCount:12,configProjectileSpeed:100,configRounds:2,configRoundInterval:1.2,
         node:{getComponent:()=>({campId:2}),worldPosition:{clone:()=>({x:0,y:0,z:0})}},
-        buildScaledSkillDamage:value=>value*2,unlockSkillState(){},consumeCooldownOnCompleted(){}});
+        buildScaledSkillDamage:value=>value*2,unlockSkillState(){},consumeCooldownOnCompleted(){},
+        playTriggeredStageAnimation(){},startTriggeredStateLock(){},requestTriggeredStateLockedFinish:()=>false,resetTriggeredFinishState(){}});
     await skill.emitRound(1);
     assert.equal(directions.length,12);
     assert.equal(directions[0].x,1);
@@ -240,7 +253,7 @@ test('巫婆满员后仍直接召唤，召唤狼计入总人数并阻止后续�
     app.combatData={unitRegistrySystem:registry};
     /** 正式召唤入口，替换对象池边界。 */
     const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',[
-        'spawnSummonedWolves','getFieldEnemyCount','hasReachedEnemyMaxCount',
+        'spawnSummonedUnits','getFieldEnemyCount','hasReachedEnemyMaxCount',
     ],{app,BattleUnitType:{ENEMY:'enemy'}});
     /** 生成器测试实例。 */
     const spawn=new Spawn();
@@ -257,11 +270,11 @@ test('巫婆满员后仍直接召唤，召唤狼计入总人数并阻止后续�
     const witches=Array.from({length:8},()=>({node:{worldPosition:{clone:()=>({x:0,y:0,z:0})}},unitStats:{isDead:false},baseMultiplier:2}));
     witches.forEach(owner=>runtimes.push({unitId:runtimes.length+1,node:owner.node,controller:{unitData:{}}}));
     assert.equal(spawn.hasReachedEnemyMaxCount(),true);
-    await spawn.spawnSummonedWolves(witches[0]);
-    await spawn.spawnSummonedWolves(witches[0]);
-    await spawn.spawnSummonedWolves(witches[0]);
+    await spawn.spawnSummonedUnits(witches[0],[101],[2],40);
+    await spawn.spawnSummonedUnits(witches[0],[101],[2],40);
+    await spawn.spawnSummonedUnits(witches[0],[101],[2],40);
     assert.equal(runtimes.filter(runtime=>runtime.controller.unitData.summonerUnitId===1).length,6);
-    await Promise.all(witches.map(owner=>spawn.spawnSummonedWolves(owner)));
+    await Promise.all(witches.map(owner=>spawn.spawnSummonedUnits(owner,[101],[2],40)));
     assert.equal(runtimes.filter(runtime=>runtime.controller.unitData.summonerUnitId!==undefined).length,22);
     assert.equal(spawn.getFieldEnemyCount(),30);
     assert.equal(spawn.hasReachedEnemyMaxCount(),true);

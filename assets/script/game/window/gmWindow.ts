@@ -435,10 +435,12 @@ export class GmWindow extends BaseWindow {
         this.enterBossTargetRangeByGm();
     }
 
-    /** 点击生成靶场随机怪物 */
+    /** 点击开始每种两只的怪物逐波测试 */
     private onClickSpawnTargetRangeEnemy() {
         this.closeGmWindow();
-        this.spawnTargetRangeEnemyByGm();
+        this.spawnTargetRangeEnemyByGm().catch(error => {
+            console.error('[GmWindow] 开始怪物逐波测试失败', error);
+        });
     }
 
     /** 点击恢复普通怪 AI */
@@ -633,7 +635,7 @@ export class GmWindow extends BaseWindow {
         await enemySpawnSystems.enterBossTargetRangeByGm();
     }
 
-    /** GM 生成靶场随机怪物 */
+    /** GM 开始按编号逐波生成怪物 */
     private async spawnTargetRangeEnemyByGm() {
         const enemySpawnSystems = app.combatData.enemySpawnSystems;
         if (enemySpawnSystems === null) {

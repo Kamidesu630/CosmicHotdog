@@ -2,41 +2,79 @@
   "101": {
     "skillType": "deathCharge",
     "table": "deathCharge",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   },
   "103": {
     "skillType": "shockwave",
     "table": "shockwave",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   },
   "104": {
     "skillType": "donutBlast",
     "table": "donutBlast",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   },
   "105": {
     "skillType": "waveBarrage",
     "table": "waveBarrage",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   },
   "106": {
     "skillType": "groundFire",
     "table": "groundFire",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   },
   "107": {
     "skillType": "halfSlash",
     "table": "halfSlash",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   },
   "108": {
     "skillType": "radialBarrage",
     "table": "radialBarrage",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   },
   "201": {
     "skillType": "deathCharge",
     "table": "deathCharge",
-    "damageType": "RANGED"
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "301": {
+    "skillType": "selfDestruct",
+    "table": "selfDestruct",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "302": {
+    "skillType": "summoner",
+    "table": "summonUnits",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "303": {
+    "skillType": "bell",
+    "table": "bell",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "304": {
+    "skillType": "damageResistance",
+    "table": "damageResistance",
+    "damageType": "RANGED",
+    "activationType": "PASSIVE"
+  },
+  "305": {
+    "skillType": "damageResistance",
+    "table": "damageResistance",
+    "damageType": "RANGED",
+    "activationType": "PASSIVE"
   }
 }

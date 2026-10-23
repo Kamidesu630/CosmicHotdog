@@ -78,7 +78,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
         displayName: '启用触发后动画名',
         tooltip: '开启后使用下方自定义技能触发后动画名称',
     })
-    public enableTriggeredAnimationName: boolean = false;
+    public enableTriggeredAnimationName: boolean = true;
 
     /** 自定义技能触发后动画名称 */
     @property({
@@ -88,11 +88,11 @@ export abstract class BaseEnemySkill extends BaseWindow {
             return this.enableTriggeredAnimationName;
         },
     })
-    public triggeredAnimationName: string = 'run';
+    public triggeredAnimationName: string = 'attack';
 
     /** 自定义触发后动画持续时间 */
 
-    public triggeredAnimationDuration: number = 0;
+    public triggeredAnimationDuration: number = 0.5;
 
     /** 按目标节点触发技能 */
     public abstract triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown?: boolean): Promise<boolean>;
@@ -185,7 +185,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
         if (!this.enableTriggeredAnimationName) {
             return;
         }
-        this._unitController.unitAnimation.playCustomLoopAnimation(this.triggeredAnimationName);
+        this._unitController.unitAnimation.playCustomOnceAnimation(this.triggeredAnimationName);
     }
 
     /** 锁定单位技能状态 */

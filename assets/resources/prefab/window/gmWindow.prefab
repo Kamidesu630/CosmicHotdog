@@ -7255,7 +7255,7 @@
       "b": 0,
       "a": 255
     },
-    "_string": "生成单位*10",
+    "_string": "生成单位",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,

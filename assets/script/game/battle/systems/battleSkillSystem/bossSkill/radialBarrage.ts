@@ -48,6 +48,7 @@ export class RadialBarrage extends BaseEnemySkill {
             throw new Error('[RadialBarrage] 弹幕参数超出配置与性能边界');
         }
         this._casting = true;
+        this.resetTriggeredFinishState();
         this._version += 1;
         this._round = 0;
         this._remaining = this.readReactionDuration('RadialBarrage', reactionSeconds);
@@ -61,7 +62,13 @@ export class RadialBarrage extends BaseEnemySkill {
 
     protected update(deltaTime: number) {
         super.update(deltaTime);
-        if (!this._casting || this._emitting || this.shouldPauseSkillUpdate()) return;
+        if (!this._casting || this.shouldPauseSkillUpdate()) return;
+        this.updateTriggeredStateLock(deltaTime);
+        if (this._round >= this.configRounds) {
+            if (this.shouldFinalizePendingTriggeredFinish()) this.finish(true);
+            return;
+        }
+        if (this._emitting) return;
         this._remaining -= deltaTime;
         if (this._remaining > 0) return;
         this._emitting = true;
@@ -75,6 +82,8 @@ export class RadialBarrage extends BaseEnemySkill {
 
     /** 多轮偏移半个角间距，伤害与阵营继续由已有弹丸结算。 */
     private async emitRound(version: number) {
+        this.playTriggeredStageAnimation();
+        this.startTriggeredStateLock();
         /** 当前施法者 */
         const controller = this.node.getComponent(UnitController);
         /** 当前战斗注册表，用于跨帧隔离 */
@@ -121,6 +130,8 @@ export class RadialBarrage extends BaseEnemySkill {
 
     /** 所有结束路径统一解锁并结算单位内置冷却。 */
     private finish(completed: boolean) {
+        if (completed && this.requestTriggeredStateLockedFinish(true)) return;
+        this.resetTriggeredFinishState();
         this._version += 1;
         this._casting = false;
         this._emitting = false;

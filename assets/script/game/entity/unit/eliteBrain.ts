@@ -2,6 +2,7 @@ import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { EnemySkillBrainBase } from './enemySkillBrainBase';
+import type { EnemySkillIndexRow } from './enemySkillConfig';
 import { UnitStatus } from './unitStatus';
 import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 import type { BattleFrameScheduler } from '../../battle/systems/battleFrameScheduler';
@@ -184,7 +185,10 @@ export class EliteBrain extends EnemySkillBrainBase {
     private async initializeEliteSkillRuntime(runtimeVersion: number) {
         const skillIdList = this.readUseSkillIdList();
         const eliteSkillRuntimeList: EliteSkillRuntime[] = [];
+        /** 被动技能由属性初始化处理，不进入主动施法列表 */
+        const skillIndex = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>('enemySkillData');
         for (let i = 0; i < skillIdList.length; i++) {
+            if (skillIndex[skillIdList[i]].activationType === 'PASSIVE') continue;
             const skillRuntime = await this.loadEliteSkillRuntime(skillIdList[i]);
             eliteSkillRuntimeList.push(skillRuntime);
         }

@@ -23,7 +23,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
     'colorAffixData', 'combatPowerWeightData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dailyShopSlotData', 'dailySignData', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentEnhanceMaterialData', 'equipmentGrowthData', 'equipmentSetData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
-    'monsterEcologyData', 'radialBarrage', 'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
+    'monsterEcologyData', 'radialBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance', 'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'talentData', 'skillData', 'skillRangeUpgrade',
     'spawnWaveData1', 'spawnWaveData2', 'spawnWaveData3', 'spawnWaveData4', 'spawnWaveData5',
     'spawnWaveData6', 'spawnWaveData7', 'spawnWaveData8', 'spawnWaveData9', 'spawnWaveData10',

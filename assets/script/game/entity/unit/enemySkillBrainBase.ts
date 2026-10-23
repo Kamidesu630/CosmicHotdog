@@ -9,25 +9,15 @@ import '../../battle/systems/battleSkillSystem/bossSkill/shockwave';
 import '../../battle/systems/battleSkillSystem/bossSkill/waveBarrage';
 import '../../battle/systems/battleSkillSystem/bossSkill/radialBarrage';
 import { UnitBrainBase } from './unitBrainBase';
+import { getEnemySkillConfig } from './enemySkillConfig';
 
 const { ccclass } = _decorator;
-
-/** 敌方技能索引表名 */
-const ENEMY_SKILL_TABLE_NAME = 'enemySkillData';
 
 /** 支持按技能编号初始化硬编码配置的敌方技能 */
 type HardcodedEnemySkillConfig = BaseEnemySkill & {
     initializeEnemySkillConfig(skillId: number): void;
     prepareEnemySkillResources?: () => Promise<void>;
 };
-
-/** 敌方技能索引配置 */
-export interface EnemySkillIndexRow {
-    /** 敌方技能逻辑类型 */
-    skillType: string;
-    /** 敌方技能拆分表名称 */
-    table: string;
-}
 
 /** 敌方技能拆分表配置 */
 export interface EnemySkillTableRow {
@@ -265,33 +255,14 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         if (cachedDefinition !== undefined) {
             return cachedDefinition;
         }
+        /** 所有怪物统一通过技能索引读取并缓存参数分表。 */
+        const config = getEnemySkillConfig(skillId, skillLevel);
         const rowKey = String(skillId);
-        const enemySkillIndexTable = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>(ENEMY_SKILL_TABLE_NAME);
-        const skillIndexRow = enemySkillIndexTable[rowKey];
-        if (skillIndexRow === undefined) {
-            throw new Error(`[${ownerName}] 敌方技能配置不存在: skillId=${skillId}`);
-        }
-        const skillType = this.readRequiredStringField(skillIndexRow.skillType, ENEMY_SKILL_TABLE_NAME, rowKey, 'skillType');
-        const tableName = this.readRequiredStringField(skillIndexRow.table, ENEMY_SKILL_TABLE_NAME, rowKey, 'table');
-        const enemySkillTable = app.dataConfig.getTable<Record<string, EnemySkillTableRow>>(tableName);
-        /** 仅首次创建定义时扫描拆分表，后续复用等级缓存 */
-        let skillRow: EnemySkillTableRow = null;
-        for (const configRowKey of Object.keys(enemySkillTable)) {
-            /** 当前敌方技能配置行 */
-            const row = enemySkillTable[configRowKey];
-            if (!Number.isSafeInteger(row.skillId) || row.skillId <= 0
-                || !Number.isSafeInteger(row.level) || row.level <= 0) {
-                throw new Error(`[${ownerName}] 敌方技能编号和等级必须为正整数: table=${tableName}, row=${configRowKey}`);
-            }
-            if (row.skillId === skillId && row.level === skillLevel) {
-                if (skillRow !== null) {
-                    throw new Error(`[${ownerName}] 敌方技能等级配置重复: table=${tableName}, skillId=${skillId}, level=${skillLevel}`);
-                }
-                skillRow = row;
-            }
-        }
-        if (skillRow === null) {
-            throw new Error(`[${ownerName}] 敌方技能拆分表缺少配置: table=${tableName}, skillId=${skillId}, level=${skillLevel}`);
+        const skillType = config.index.skillType;
+        const tableName = config.index.table;
+        const skillRow = config.row as EnemySkillTableRow;
+        if (config.index.activationType !== 'ACTIVE') {
+            throw new Error('[EnemySkillBrainBase] 被动技能不能创建主动技能组件: skillId=' + skillId);
         }
         const scriptRegistration = ENEMY_SKILL_SCRIPT_REGISTRATION_MAP.get(skillType);
         if (scriptRegistration === undefined) {

@@ -120,7 +120,7 @@ export class DeathCharge extends BaseEnemySkill {
         this.enableCastAnimationName = true;
         this.castAnimationName = 'idle';
         this.enableTriggeredAnimationName = true;
-        this.triggeredAnimationName = 'move';
+        this.triggeredAnimationName = 'attack';
         this.triggeredAnimationDuration = 0.5;
         this.configChargeDistance = 600;
         this.configChargeWidth = 200;

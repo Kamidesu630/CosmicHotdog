@@ -149,6 +149,7 @@ function unitDisplay() {
     }};
     /** 正式单位血条拥有方 */
     const {UnitStats} = load('assets/script/game/entity/unit/unitStats.ts', app, {cc,
+        './enemySkillConfig': load('assets/script/game/entity/unit/enemySkillConfig.ts', app, {}),
         '../../../appEventType': {AppEventType: {}}, '../../battle/common/dropItem': {},
         '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill': {}, '../../battle/ui/showNumber': {},
         '../common/battleAttributeStats': {BattleAttributeStats}});

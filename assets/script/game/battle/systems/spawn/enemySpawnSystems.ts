@@ -1,10 +1,11 @@
-import { _decorator, Camera, Node, Vec3, view } from 'cc';
+﻿import { _decorator, Camera, Node, Vec3, view } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { EnemySpawnData, SpawnEnemyRuntime, SpawnStageRuntime, SpawnWaveRuntime } from './enemySpawnData';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType } from '../unitRegistrySystem';
 import type { UnitController, UnitInitData } from '../../../entity/unit/unitController';
+import type { BuildingController } from '../../../entity/building/buildingController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
@@ -46,15 +47,6 @@ export interface BattleBossSaveData {
     /** Boss 已死亡后的结算阶段，旧存档没有此字段 */
     settlement?: { remainingSeconds: number; ready: boolean };
 }
-
-/** GM 靶场单次生成怪物数量 */
-const GM_TARGET_RANGE_SPAWN_COUNT = 10;
-
-/** GM 靶场怪物环绕靶点的最小半径 */
-const GM_TARGET_RANGE_SPAWN_MIN_RADIUS = 36;
-
-/** GM 靶场怪物环绕靶点的最大半径 */
-const GM_TARGET_RANGE_SPAWN_MAX_RADIUS = 120;
 
 /** 怪物建筑与地图阻塞判定半径，始终按怪物中心点通行 */
 const ENEMY_OBSTACLE_COLLISION_RADIUS = 0;
@@ -209,14 +201,19 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 场上敌人数量上限 */
     private _enemyMaxCount: number = 0;
 
-    /** 靶场随机普通怪编号列表 */
+    /** GM 按升序测试的全部怪物编号 */
     private _targetRangeEnemyIdList: number[] = [];
-
-    /** 靶场普通怪对象池加载任务 */
-    private _targetRangeEnemyPoolLoadTask: Promise<void> = null;
 
     /** 靶场怪物批量生成任务 */
     private _targetRangeEnemySpawnTask: Promise<void> = null;
+    /** GM 当前怪物波次下标 */
+    private _gmEnemyWaveIndex = 0;
+    /** GM 本波已经生成的怪物数量 */
+    private _gmEnemySpawnedCount = 0;
+    /** GM 本波尚未死亡的目标，死亡事件按节点移除 */
+    private readonly _gmEnemyAliveNodes = new Set<Node>();
+    /** GM 连续点击及异步生成的操作轮次 */
+    private _gmEnemySequenceVersion = 0;
 
     /** 当前是否为普通怪靶场 */
     private _isEnemyTargetRangeActive: boolean = false;
@@ -259,6 +256,7 @@ export class EnemySpawnSystems extends BaseWindow {
         app.notification.on(AppEventType.GAME_PAUSE, this._onGamePause, this);
         app.notification.on(AppEventType.GAME_START, this._onGameStart, this);
         app.notification.on(AppEventType.BOSS_DEAD_EVENT, this._onBossDead, this);
+        app.notification.on(AppEventType.ENEMY_DEAD_EVENT, this.onGmSequenceEnemyDead, this);
         app.notification.on(AppEventType.BOSS_DROP_PICKUP_FINISHED_EVENT, this._onBossDropPickupFinished, this);
         this._isPauseListenerRegistered = true;
     }
@@ -523,6 +521,16 @@ export class EnemySpawnSystems extends BaseWindow {
 
         this.updateBossDeathSettlementDelay(deltaTime);
         this.updateEnemyCountLog(deltaTime);
+        if (this._isEnemyTargetRangeActive) {
+            if (this._targetRangeEnemySpawnTask === null && this._gmEnemyWaveIndex < this._targetRangeEnemyIdList.length
+                && (this._gmEnemySpawnedCount < 2 || this._gmEnemyAliveNodes.size === 0)) {
+                this._targetRangeEnemySpawnTask = this.processGmEnemySequence().catch(error => {
+                    this._targetRangeEnemyIdList.length = 0;
+                    console.error('[EnemySpawnSystems] GM怪物逐波测试生成失败', error);
+                }).finally(() => { this._targetRangeEnemySpawnTask = null; });
+            }
+            return;
+        }
         this.updateBossWaveBlockState();
         this.checkVictoryCondition();
         if (this.isFinished) {
@@ -622,6 +630,9 @@ export class EnemySpawnSystems extends BaseWindow {
             for (let i = this.activeWaveStateList.length - 1; i >= 0; i--) {
                 const activeWaveState = this.activeWaveStateList[i];
                 const hasSpawned = await this.processSingleWave(activeWaveState);
+                if (this._isEnemyTargetRangeActive) {
+                    return;
+                }
                 const isWaveFinished = this.isWaveFinished(activeWaveState);
                 if (isWaveFinished) {
                     this.activeWaveStateList.splice(i, 1);
@@ -650,6 +661,9 @@ export class EnemySpawnSystems extends BaseWindow {
                 continue;
             }
             await this.waitUntilGameResumed();
+            if (this._isEnemyTargetRangeActive) {
+                return false;
+            }
             if (this.hasReachedEnemyMaxCount()) {
                 return false;
             }
@@ -678,6 +692,11 @@ export class EnemySpawnSystems extends BaseWindow {
                 activeWaveState.waveRuntime.hatred,
                 isBoss ? { battleSpawnWave: activeWaveState.waveRuntime.wave, battleSpawnEntryIndex: i } : undefined,
             );
+            // GM 清场期间可能刚完成异步取池，不让旧波次单位漏入测试场。
+            if (this._isEnemyTargetRangeActive) {
+                (app.combatData.unitRegistrySystem.getUnitByNode(enemyNode).controller as UnitController).recycle();
+                return false;
+            }
             if (isBoss) {
                 this._bossSpawnCountMap.set(`${activeWaveState.waveRuntime.wave}:${i}`, {
                     wave: activeWaveState.waveRuntime.wave, entryIndex: i, count: enemyState.spawnedCount + 1,
@@ -1021,11 +1040,11 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 复用 Boss 出生点及对象池生成精英，不进入 Boss 波次和胜利结算 */
     public async spawnQuestElite(enemyId: number, instanceId: number, isCurrent: () => boolean, saved?: BattleEnemySaveState) {
         await this.waitUntilReady();
-        if (!isCurrent()) {
+        if (!isCurrent() || this._isEnemyTargetRangeActive) {
             return;
         }
         await this.ensureEnemyPoolLoaded(enemyId);
-        if (!isCurrent()) {
+        if (!isCurrent() || this._isEnemyTargetRangeActive) {
             return;
         }
         /** 精英任务目标配置 */
@@ -1054,7 +1073,7 @@ export class EnemySpawnSystems extends BaseWindow {
             controller.unitStats.currentHp = saved.hp;
         }
         // 资源加载和对象池取用跨帧，任务可能已超时或界面已销毁。
-        if (!isCurrent()) {
+        if (!isCurrent() || this._isEnemyTargetRangeActive) {
             if (registry !== app.combatData.unitRegistrySystem) {
                 enemyNode.destroy();
                 return;
@@ -1122,28 +1141,38 @@ export class EnemySpawnSystems extends BaseWindow {
         return enemyNode;
     }
 
-    /** 施法完成直接生成两只狼，允许超员；新增单位仍计入后续波次的总人数。 */
-    public async spawnSummonedWolves(owner: UnitController) {
+    /** 按技能配置直接召唤，允许超员；新增单位仍计入后续波次的总人数。 */
+    public async spawnSummonedUnits(owner: UnitController, unitIds: number[], counts: number[], spawnRadius: number) {
         /** 当前战斗登记表及施法者生命标识 */
         const registry = app.combatData.unitRegistrySystem;
         const ownerRuntime = registry.getUnitByNode(owner.node);
-        await this.ensureEnemyPoolLoaded(101);
-        for (let index = 0; index < 2; index++) {
-            if (registry !== app.combatData.unitRegistrySystem || registry.getUnit(ownerRuntime.unitId) !== ownerRuntime || owner.unitStats.isDead) return;
-            /** 在施法者两侧出生，继续由普通怪导航处理地面。 */
-            const position = owner.node.worldPosition.clone();
-            position.x += index === 0 ? -40 : 40;
-            /** 已有生成入口同时复用阵营、关卡和半场成长。 */
-            const node = await this.spawnEnemyByInitData(101, position, owner.baseMultiplier, {
-                summonerUnitId: ownerRuntime.unitId, excludeFromVictoryCondition: true, dropPoolId: 0,
-            });
-            if (registry !== app.combatData.unitRegistrySystem) {
-                node.destroy();
-                return;
-            }
-            if (registry.getUnit(ownerRuntime.unitId) !== ownerRuntime) {
-                (registry.getUnitByNode(node).controller as UnitController).recycle();
-                return;
+        /** 本次召唤总数与统一散布序号 */
+        const total = counts.reduce((sum, count) => sum + count, 0);
+        let index = 0;
+        for (let targetIndex = 0; targetIndex < unitIds.length; targetIndex++) {
+            /** 本组召唤目标，由技能表指定 */
+            const unitId = unitIds[targetIndex];
+            await this.ensureEnemyPoolLoaded(unitId);
+            for (let count = 0; count < counts[targetIndex]; count++, index++) {
+                if (registry !== app.combatData.unitRegistrySystem || registry.getUnit(ownerRuntime.unitId) !== ownerRuntime || owner.unitStats.isDead) return;
+                /** 沿施法者周围均匀散布，继续由普通怪导航处理地面。 */
+                const position = owner.node.worldPosition.clone();
+                /** 第一只从左侧开始，原两只狼仍分别位于左右两侧 */
+                const angle = Math.PI + index * Math.PI * 2 / total;
+                position.x += Math.cos(angle) * spawnRadius;
+                position.y += Math.sin(angle) * spawnRadius;
+                /** 已有生成入口同时复用阵营、关卡和半场成长。 */
+                const node = await this.spawnEnemyByInitData(unitId, position, owner.baseMultiplier, {
+                    summonerUnitId: ownerRuntime.unitId, excludeFromVictoryCondition: true, dropPoolId: 0,
+                });
+                if (registry !== app.combatData.unitRegistrySystem) {
+                    node.destroy();
+                    return;
+                }
+                if (registry.getUnit(ownerRuntime.unitId) !== ownerRuntime) {
+                    (registry.getUnitByNode(node).controller as UnitController).recycle();
+                    return;
+                }
             }
         }
     }
@@ -1310,144 +1339,121 @@ export class EnemySpawnSystems extends BaseWindow {
         return true;
     }
 
-    /** GM 在靶场中生成一批随机普通怪 */
+    /** GM 重开怪物逐波测试，保留玩家并暂停关卡刷怪 */
     public async spawnTargetRangeEnemyByGm() {
         if (!this.isReady) {
+            throw new Error('[EnemySpawnSystems] 刷怪系统尚未就绪，无法开始怪物逐波测试');
+        }
+        /** 本次按钮操作标识，连续点击时只保留最后一次 */
+        const version = ++this._gmEnemySequenceVersion;
+        this._isEnemyTargetRangeActive = true;
+        app.combatData.isTargetRangeActive = true;
+        this.resetBossDeathSettlementState();
+        this._isBossWaveBlocked = false;
+        this._blockingBossNode = null;
+        if (this._targetRangeEnemySpawnTask !== null) {
+            await this._targetRangeEnemySpawnTask;
+        }
+        // 关卡刷怪可能正在跨帧取池，等待其退出后再清场。
+        while (this.isProcessingSpawn) {
+            await this.waitNextFrame();
+        }
+        if (!this.isValid || version !== this._gmEnemySequenceVersion) {
             return false;
         }
-        if (!app.combatData.isTargetRangeActive || !this._isEnemyTargetRangeActive) {
-            return this.enterEnemyTargetRangeByGm();
-        }
-        await this.spawnTargetRangeEnemyBatchByGm();
-        return true;
-    }
-
-    /** GM 进入随机普通怪靶场 */
-    private async enterEnemyTargetRangeByGm() {
         this.activeWaveStateList.length = 0;
         this.nextClearPrevWaveIndex = -1;
         this.nextWaveIndex = this.currentStageRuntime.waveList.length;
         this.isFinished = true;
         this._hasTriggeredVictory = true;
-        this._isBossWaveBlocked = false;
-        this._blockingBossNode = null;
-        this._isEnemyTargetRangeActive = true;
-        app.combatData.isTargetRangeActive = true;
-        app.combatData.commonBattleHUD.showTargetRangeDpsPanel();
-        app.combatData.enemyAiScheduler.setAiPaused(true);
-        await app.combatData.commonBattleHUD.playEnemyTargetRangeTransition(async () => {
-            this.clearAllCurrentEnemiesByGm();
-            await this.spawnTargetRangeEnemyBatchByGm();
-        });
-        await app.combatData.commonBattleHUD.startTargetRangeDpsTracking();
+        this._targetRangeEnemyIdList = Object.keys(this._unitAllData).map(Number).filter(id => {
+            /** 普通怪、精英和首领均按配置编号测试 */
+            const type = this._unitAllData[String(id)].unitType;
+            return id >= 101 && (type === 'enemy' || type === 'elites' || type === 'boss');
+        }).sort((left, right) => left - right);
+        if (this._targetRangeEnemyIdList.length === 0) {
+            throw new Error('[EnemySpawnSystems] 未找到101及以上的怪物配置');
+        }
+        this._gmEnemyWaveIndex = 0;
+        this._gmEnemySpawnedCount = 0;
+        this._gmEnemyAliveNodes.clear();
+        /** 清场使用快照，回收会同步修改单位注册表 */
+        const units = app.combatData.unitRegistrySystem.getAllUnits();
+        for (const runtime of units) {
+            if (runtime.unitType === BattleUnitType.HERO) {
+                continue;
+            }
+            app.combatData.battleEffectSystem.clearEffectsByUnitNode(runtime.node);
+            if (runtime.unitType === BattleUnitType.BUILDING) {
+                (runtime.controller as BuildingController).destroyBuilding();
+            } else {
+                if ((runtime.controller as UnitController).unitType === 'boss') {
+                    app.combatData.commonBattleHUD.removeBossHp((runtime.controller as UnitController).unitStats);
+                }
+                (runtime.controller as UnitController).recycle();
+            }
+        }
+        app.combatData.enemyAiScheduler.setAiPaused(false);
         return true;
     }
 
-    /** 串行生成靶场随机普通怪，避免连续点击突破数量上限 */
-    private async spawnTargetRangeEnemyBatchByGm() {
-        if (this._targetRangeEnemySpawnTask !== null) {
-            await this._targetRangeEnemySpawnTask;
-        }
-        this._targetRangeEnemySpawnTask = this.spawnTargetRangeEnemyBatch();
-        try {
-            await this._targetRangeEnemySpawnTask;
-        } finally {
-            this._targetRangeEnemySpawnTask = null;
-        }
+    /** 死亡事件只移除本波目标，下次刷怪调度再生成下一波 */
+    private onGmSequenceEnemyDead(node: Node) {
+        this._gmEnemyAliveNodes.delete(node);
     }
 
-    /** 执行一批靶场随机普通怪生成 */
-    private async spawnTargetRangeEnemyBatch() {
-        await this.ensureTargetRangeEnemyPoolLoaded();
-        const remainCount = this._enemyMaxCount - this.getFieldEnemyCount();
-        const spawnCount = Math.min(GM_TARGET_RANGE_SPAWN_COUNT, remainCount);
-        for (let i = 0; i < spawnCount; i++) {
-            const enemyId = this.pickTargetRangeEnemyId();
-            const spawnWorldPosition = this.findTargetRangeSpawnWorldPosition();
-            if (spawnWorldPosition === null) {
-                throw new Error(`[EnemySpawnSystems] 靶场怪物出生点生成失败，enemyId: ${enemyId}`);
-            }
-            await this.spawnEnemyByInitData(
-                enemyId,
-                spawnWorldPosition,
-                1,
-                {
-                    gmLockHp: true,
-                    excludeFromVictoryCondition: true,
-                    canBeExecuted: false,
-                    useHeroFallback: true,
-                },
-            );
+    /** 每波按常规外围选点生成两只，未找到可行走位置时留待下次调度 */
+    private async processGmEnemySequence() {
+        /** 异步生成绑定当前测试和单位注册表，防止重开或切局后残留 */
+        const version = this._gmEnemySequenceVersion;
+        const registry = app.combatData.unitRegistrySystem;
+        if (this._gmEnemySpawnedCount === 2) {
+            this._gmEnemyWaveIndex += 1;
+            this._gmEnemySpawnedCount = 0;
         }
-    }
-
-    /** 确保靶场全部随机普通怪对象池均已注册 */
-    private async ensureTargetRangeEnemyPoolLoaded() {
-        if (this._targetRangeEnemyPoolLoadTask !== null) {
-            await this._targetRangeEnemyPoolLoadTask;
+        if (this._gmEnemyWaveIndex >= this._targetRangeEnemyIdList.length) {
             return;
         }
-        this._targetRangeEnemyPoolLoadTask = this.loadTargetRangeEnemyPool();
-        await this._targetRangeEnemyPoolLoadTask;
-    }
-
-    /** 加载靶场随机普通怪对象池 */
-    private async loadTargetRangeEnemyPool() {
-        const loadTaskList: Promise<void>[] = [];
-        for (const enemyIdText in this._unitAllData) {
-            const unitData = this._unitAllData[enemyIdText];
-            if (unitData.unitType !== 'enemy') {
-                continue;
+        /** 本波怪物编号 */
+        const enemyId = this._targetRangeEnemyIdList[this._gmEnemyWaveIndex];
+        /** 常规关卡怪物强度，继续由生成入口应用半场倍率 */
+        const baseMultiplier = app.dataConfig.getTable<Record<string, { globalMultiplier: number }>>('mapData')[String(app.combatData.mapId)].globalMultiplier;
+        await this.ensureEnemyPoolLoaded(enemyId);
+        while (this._gmEnemySpawnedCount < 2) {
+            await this.waitUntilGameResumed();
+            if (!this.isValid || !this._isEnemyTargetRangeActive || version !== this._gmEnemySequenceVersion
+                || registry !== app.combatData.unitRegistrySystem) {
+                return;
             }
-            const enemyId = Number(enemyIdText);
-            if (!Number.isInteger(enemyId)) {
-                throw new Error(`[EnemySpawnSystems] 靶场普通怪编号非法: enemyId=${enemyIdText}`);
+            /** 复用普通刷怪的角色外围、障碍检测及首领选点规则 */
+            const position = this.findSpawnWorldPosition(enemyId);
+            if (position === null) {
+                return;
             }
-            this._targetRangeEnemyIdList.push(enemyId);
-            loadTaskList.push(
-                app.objectPoolManager.registerConfigByPath(
-                    String(unitData.key),
-                    String(unitData.prefab),
-                    0,
-                    this._enemyMaxCount,
-                    String(unitData.bundle),
-                    'UnitController',
-                )
-            );
-        }
-        if (this._targetRangeEnemyIdList.length <= 0) {
-            throw new Error('[EnemySpawnSystems] 靶场未找到可生成的普通怪配置');
-        }
-        await Promise.all(loadTaskList);
-    }
-
-    /** 随机选择一个靶场普通怪编号 */
-    private pickTargetRangeEnemyId() {
-        const targetIndex = Math.floor(Math.random() * this._targetRangeEnemyIdList.length);
-        return this._targetRangeEnemyIdList[targetIndex];
-    }
-
-    /** 查找靶场普通怪出生位置 */
-    private findTargetRangeSpawnWorldPosition() {
-        /** 靶场中心世界坐标 */
-        const targetWorldPosition = Vec3.ZERO;
-        for (let i = 0; i < this._spawnPositionTryCountPerFrame; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const radius = GM_TARGET_RANGE_SPAWN_MIN_RADIUS + Math.random() * (GM_TARGET_RANGE_SPAWN_MAX_RADIUS - GM_TARGET_RANGE_SPAWN_MIN_RADIUS);
-            this.spawnWorldPosition.set(
-                targetWorldPosition.x + Math.cos(angle) * radius,
-                targetWorldPosition.y + Math.sin(angle) * radius,
-                targetWorldPosition.z,
-            );
-            if (!app.combatData.playerCollisionSystem.isWorldPositionWalkable(
-                this.spawnWorldPosition,
-                ENEMY_OBSTACLE_COLLISION_RADIUS,
-            )) {
-                continue;
+            /** 保留正常生命和行为，仅隔离主线胜利及首领死亡结算 */
+            const node = await this.spawnEnemyByInitData(enemyId, position, baseMultiplier, {
+                skipBossDeathSettlement: true, excludeFromVictoryCondition: true, hatred: true,
+            });
+            if (!this.isValid || !this._isEnemyTargetRangeActive || version !== this._gmEnemySequenceVersion
+                || registry !== app.combatData.unitRegistrySystem) {
+                if (registry === app.combatData.unitRegistrySystem) {
+                    /** 跨帧返回的单位可能已经死亡并退出注册表 */
+                    const runtime = registry.getUnitByNode(node);
+                    if (runtime !== null) {
+                        (runtime.controller as UnitController).recycle();
+                    }
+                } else {
+                    node.destroy();
+                }
+                return;
             }
-            return this.spawnWorldPosition.clone();
+            this._gmEnemySpawnedCount += 1;
+            /** 跨帧取池期间目标可能已经死亡，只登记仍然存活的单位 */
+            const runtime = registry.getUnitByNode(node);
+            if (runtime !== null && !(runtime.controller as UnitController).unitStats.isDead) {
+                this._gmEnemyAliveNodes.add(node);
+            }
         }
-        return null;
     }
 
     /** GM 清理场上全部敌人 */

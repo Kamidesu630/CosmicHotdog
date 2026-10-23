@@ -1,0 +1,15 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 303,
+    "name": "钟声减速",
+    "reaction": 2,
+    "cooldown": 8,
+    "searchRange": 100,
+    "radius": 100,
+    "damageMultiplier": 1,
+    "slowPercent": 30,
+    "slowDuration": 5,
+    "triggeredAnimationDuration": 0.5
+  }
+}

@@ -43,15 +43,13 @@
     "useBulletId": 0,
     "canBeExecuted": true,
     "animation": true,
-    "behaviorType": "bell",
+    "behaviorType": "normal",
     "canCluster": false,
     "flying": false,
     "brainTypeOverride": "specialEnemy",
-    "triggerRange": 100,
-    "castDuration": 2,
-    "effectRadius": 100,
-    "behaviorCooldown": 8,
-    "skillDamageMultiplier": 1
+    "useSkill": [
+      303
+    ]
   },
   "104": {
     "key": "enemy_melee_4",
@@ -73,15 +71,13 @@
     "useBulletId": 0,
     "canBeExecuted": true,
     "animation": true,
-    "behaviorType": "summoner",
+    "behaviorType": "normal",
     "canCluster": false,
     "flying": false,
     "brainTypeOverride": "specialEnemy",
-    "triggerRange": 300,
-    "castDuration": 3,
-    "effectRadius": 80,
-    "behaviorCooldown": 12,
-    "skillDamageMultiplier": 1
+    "useSkill": [
+      302
+    ]
   },
   "105": {
     "key": "enemy_melee_5",
@@ -106,7 +102,9 @@
     "behaviorType": "normal",
     "canCluster": true,
     "flying": false,
-    "resistanceType": "MELEE"
+    "useSkill": [
+      304
+    ]
   },
   "106": {
     "key": "enemy_melee_6",
@@ -133,7 +131,9 @@
     "flying": false,
     "bulletNum": 1,
     "angle": 0,
-    "resistanceType": "RANGED"
+    "useSkill": [
+      305
+    ]
   },
   "107": {
     "key": "enemy_melee_7",
@@ -229,15 +229,13 @@
     "angle": 0,
     "canBeExecuted": true,
     "animation": true,
-    "behaviorType": "selfDestruct",
+    "behaviorType": "normal",
     "canCluster": true,
     "flying": false,
     "brainTypeOverride": "specialEnemy",
-    "triggerRange": 100,
-    "castDuration": 3,
-    "effectRadius": 100,
-    "behaviorCooldown": 0,
-    "skillDamageMultiplier": 2
+    "useSkill": [
+      301
+    ]
   },
   "201": {
     "key": "enemy_elites_1",

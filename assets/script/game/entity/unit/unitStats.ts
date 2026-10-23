@@ -7,6 +7,7 @@ import { EnemyHpBar } from '../../battle/ui/enemyHpBar';
 import { ShowNumber } from '../../battle/ui/showNumber';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import type { UnitController } from './unitController';
+import { EnemySkillIndexRow, getEnemySkillConfig } from './enemySkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -23,6 +24,10 @@ const BOSS_DROP_SCATTER_RADIUS = 250;
  */
 @ccclass('UnitStats')
 export class UnitStats extends BattleAttributeStats {
+    /** 被动技能合并后的近战受伤倍率，每次出生重新计算 */
+    private _meleeDamageMultiplier = 1;
+    /** 被动技能合并后的远程受伤倍率，每次出生重新计算 */
+    private _rangedDamageMultiplier = 1;
     /** 掉落散落半径 */
     private _dropScatterRadius: number = 70;
 
@@ -90,6 +95,7 @@ export class UnitStats extends BattleAttributeStats {
         this._lastDamageAllowsEquipmentSet = false;
         this._deathExperienceDropMultiplier = 1;
         this._deathExperienceDropReplacementItemId = 0;
+        this.initializePassiveSkills();
         const baseMultiplier = this.readBaseMultiplier();
         this._baseSpeed = this.readUnitNumber('speed');
         this._baseMaxHealth = this.readUnitNumber('health') * baseMultiplier;
@@ -107,6 +113,31 @@ export class UnitStats extends BattleAttributeStats {
         this._currentHealth = this.maxHealth;
         if (this.unitController.unitType === 'elites' || this.isBossUnit()) {
             this.showHpUi();
+        }
+    }
+
+    /** 初始化时缓存被动减伤，普通怪和精英、首领共用，不参与技能轮询。 */
+    private initializePassiveSkills() {
+        this._meleeDamageMultiplier = 1;
+        this._rangedDamageMultiplier = 1;
+        /** 未配置技能的单位无需读取技能表 */
+        const skills = this.unitController.unitData.useSkill as number[];
+        if (skills === undefined) return;
+        /** 技能激活方式索引 */
+        const index = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>('enemySkillData');
+        for (const skillId of skills) {
+            if (index[skillId].activationType !== 'PASSIVE') continue;
+            /** 当前被动技能配置 */
+            const config = getEnemySkillConfig(skillId);
+            /** 独立减伤百分比 */
+            const reduction = Number(config.row.reductionPercent);
+            if (config.index.skillType !== 'damageResistance'
+                || !['MELEE', 'RANGED'].includes(String(config.row.damageType))
+                || !Number.isFinite(reduction) || reduction < 0 || reduction > 100) {
+                throw new Error('[UnitStats] 被动减伤配置非法: skillId=' + skillId);
+            }
+            if (config.row.damageType === 'MELEE') this._meleeDamageMultiplier *= 1 - reduction / 100;
+            else this._rangedDamageMultiplier *= 1 - reduction / 100;
         }
     }
 
@@ -135,7 +166,7 @@ export class UnitStats extends BattleAttributeStats {
             damage += app.combatData.heroData.stats.getTalentDamageBonus(this.unitController.unitType === 'boss');
         }
         /** 分类抗性涵盖本次命中的天赋附加伤害，不参与通用免伤加算。 */
-        if (this.unitController.unitData.resistanceType === damageType) damage *= 0.5;
+        damage *= damageType === 'MELEE' ? this._meleeDamageMultiplier : this._rangedDamageMultiplier;
         /** 本次直接命中资格独立保存，套装范围伤害可能同步重入当前单位 */
         const directHit = this._lastDamageAllowsEquipmentSet && damage > 0;
         /** 命中时单位生命周期编号 */

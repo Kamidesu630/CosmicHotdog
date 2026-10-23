@@ -281,6 +281,7 @@ test('正式受击入口仅用玩家正伤害激活 Boss', () => {
     // 正式单位控制器始终携带单位配置，首领不配置分类抗性。
     controller.unitData = {};
     Object.assign(stats, {
+        _meleeDamageMultiplier: 1, _rangedDamageMultiplier: 1,
         unitController: controller, armor: 0, armorConstant: 100,
         getIncomingDamageBonusPercent: () => 0, calculateTakenDamage: damage => damage,
         hitFlashRed() {}, isGmLockHpEnabled: () => true,

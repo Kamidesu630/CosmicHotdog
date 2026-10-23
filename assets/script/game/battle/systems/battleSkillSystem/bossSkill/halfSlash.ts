@@ -144,7 +144,7 @@ export class HalfSlash extends BaseEnemySkill {
         this.enableCastAnimationName = true;
         this.castAnimationName = 'idle';
         this.enableTriggeredAnimationName = true;
-        this.triggeredAnimationName = 'move';
+        this.triggeredAnimationName = 'attack';
         this.triggeredAnimationDuration = 0.5;
         this._hitEpsilon = 0.01;
     }

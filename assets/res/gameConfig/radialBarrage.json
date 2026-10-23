@@ -10,7 +10,8 @@
     "projectileCount": 12,
     "projectileSpeed": 100,
     "rounds": 1,
-    "roundInterval": 1.2
+    "roundInterval": 1.2,
+    "triggeredAnimationDuration": 0.5
   },
   "2": {
     "skillId": 108,
@@ -23,7 +24,8 @@
     "projectileCount": 16,
     "projectileSpeed": 104,
     "rounds": 1,
-    "roundInterval": 1.2
+    "roundInterval": 1.2,
+    "triggeredAnimationDuration": 0.5
   },
   "3": {
     "skillId": 108,
@@ -36,7 +38,8 @@
     "projectileCount": 16,
     "projectileSpeed": 108,
     "rounds": 2,
-    "roundInterval": 1.2
+    "roundInterval": 1.2,
+    "triggeredAnimationDuration": 0.5
   },
   "4": {
     "skillId": 108,
@@ -49,7 +52,8 @@
     "projectileCount": 20,
     "projectileSpeed": 112,
     "rounds": 2,
-    "roundInterval": 1.2
+    "roundInterval": 1.2,
+    "triggeredAnimationDuration": 0.5
   },
   "5": {
     "skillId": 108,
@@ -62,7 +66,8 @@
     "projectileCount": 20,
     "projectileSpeed": 116,
     "rounds": 3,
-    "roundInterval": 1.2
+    "roundInterval": 1.2,
+    "triggeredAnimationDuration": 0.5
   },
   "6": {
     "skillId": 108,
@@ -75,7 +80,8 @@
     "projectileCount": 22,
     "projectileSpeed": 120,
     "rounds": 3,
-    "roundInterval": 1.2
+    "roundInterval": 1.2,
+    "triggeredAnimationDuration": 0.5
   },
   "7": {
     "skillId": 108,
@@ -88,7 +94,8 @@
     "projectileCount": 24,
     "projectileSpeed": 124,
     "rounds": 3,
-    "roundInterval": 1
+    "roundInterval": 1,
+    "triggeredAnimationDuration": 0.5
   },
   "8": {
     "skillId": 108,
@@ -101,6 +108,7 @@
     "projectileCount": 24,
     "projectileSpeed": 128,
     "rounds": 3,
-    "roundInterval": 1
+    "roundInterval": 1,
+    "triggeredAnimationDuration": 0.5
   }
 }
