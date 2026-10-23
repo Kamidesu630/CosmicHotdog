@@ -68,8 +68,8 @@ interface SideQuestRuntime {
 export interface SideQuestCallbacks {
     /** 生成任务目标；异步结束时检查任务是否仍然有效 */
     spawnTarget: (data: SideQuestSaveEntry, isCurrent: () => boolean) => Promise<void>;
-    /** 创建任务列表项 */
-    addItem: (data: SideQuestSaveEntry, row: SideQuestRow) => void;
+    /** 创建任务列表项，并区分新任务与存档恢复 */
+    addItem: (data: SideQuestSaveEntry, row: SideQuestRow, isNewTask: boolean) => void;
     /** 按需刷新剩余时间 */
     refreshItem: (instanceId: number, remainSeconds: number) => void;
     /** 移除任务列表项 */
@@ -283,7 +283,7 @@ export class BattleSideQuestSystem {
                 || (candidate.row.duration === -1 ? entry.remainSeconds !== -1 : entry.remainSeconds <= 0 || entry.remainSeconds > candidate.row.duration)) {
                 throw new Error(`[BattleSideQuestSystem] 支线任务存档条目非法: instanceId=${entry.instanceId}`);
             }
-            spawnTasks.push(this.startTask({ ...entry }, candidate.row));
+            spawnTasks.push(this.startTask({ ...entry }, candidate.row, false));
         }
         await Promise.all(spawnTasks);
     }
@@ -294,14 +294,14 @@ export class BattleSideQuestSystem {
         this._tasks.clear();
     }
 
-    /** 预留任务名额后生成目标，防止异步生成突破数量上限 */
-    private async startTask(data: SideQuestSaveEntry, row: SideQuestRow) {
+    /** 预留任务名额后生成目标；新任务通知界面弹出提示，读档恢复不重复提示 */
+    private async startTask(data: SideQuestSaveEntry, row: SideQuestRow, isNewTask = true) {
         /** 当前任务运行时 */
         const task: SideQuestRuntime = {
             data, row, expiresAt: data.remainSeconds === -1 ? -1 : this._elapsedSeconds + data.remainSeconds,
         };
         this._tasks.set(data.instanceId, task);
-        this._callbacks.addItem(data, row);
+        this._callbacks.addItem(data, row, isNewTask);
         try {
             await this._callbacks.spawnTarget(data, () => !this._disposed && this._tasks.get(data.instanceId) === task);
         } catch (error) {

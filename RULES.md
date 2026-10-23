@@ -36,7 +36,7 @@
 
 ### 6.1 节点/组件访问约束（新增）
 - 禁止新增“过度防御”判断：例如获取固定节点/组件后立刻补一层 `if (!node) return`、`if (!comp) return`、`if (!node || !node.isValid) return` 这类模板化写法。
-- 在已确定的 UI 结构中，默认直接 `getChildByName(...).getComponent(...)` 使用，避免徒增维护成本。
+- 在已确定的 UI 结构中，主要容器通过 `this.views['容器名']` 获取，其下子节点可直接使用 `getChildByName(...).getComponent(...)`，不额外增加模板化判空。
 - 节点、组件、固定配置字段默认直取直用，不为“理论上可能为空”额外补防御分支。
 - 仅在“明确存在异步销毁、跨帧竞争、外部不稳定输入”的代码路径中，才允许保留必要的最小判断；禁止机械式全量兜底。
 
@@ -58,9 +58,10 @@
 
 ### 6.4 UI 脚本结构与初始化约定（新增）
 - 承担界面、图标、按钮等 UI 展示职责的脚本，默认继承 `BaseWindow`；纯调度器、数据标记、空间计算等非 UI 组件可直接继承 `Component`。
-- `BaseWindow` UI 脚本的构造函数必须预注册所需视图节点：`this.views['节点名'] = null`。`BaseView` 只会填充已预注册的节点名。
-- 固定 UI 节点统一通过 `this.views['节点名']` 访问，不新增逐层 `getChildByName(...)` 获取写法。
-- 同一预制体内需要通过 `views` 访问的节点名称必须唯一；存在重名时，应先在预制体中改为语义明确的唯一名称，例如 `iconImage`、`cooldownProgress`。
+- `BaseWindow` UI 脚本的构造函数必须预注册通过 `views` 获取的主要容器节点：`this.views['容器名'] = null`。`BaseView` 只会填充已预注册的节点名；容器内子节点无需全部注册到 `views`。
+- UI 节点按主要容器分组访问：主要容器使用 `this.views['容器名']`，对应子节点允许使用 `getChildByName(...)`，例如 `this.views['left'].getChildByName('equip_1')`；更深层子节点可沿固定层级继续获取。
+- 尽可能保留预制体、场景中的现有节点名称，不为统一使用 `views` 或解决子节点重名而批量改名。子节点重名时，通过所属容器和固定层级区分。
+- 直接注册到 `views` 的节点名称应在当前视图内唯一；存在重名时，优先注册其名称唯一的上级容器，再通过 `getChildByName(...)` 定位。仅在现有层级无法明确区分或业务确有需要时，才做必要的节点改名。
 - UI 初始化参数统一使用单个 `data` 对象传递。参数较多或含义不直观时，定义对应的初始化数据接口，不使用多个位置参数。
 - `initUI(data)` 仅负责调用 `super.initUI(data)` 与 `this.addListener(data)`，不直接承载节点缓存、状态初始化或其他业务逻辑。
 - 节点缓存、事件绑定、初始展示状态及初始化业务逻辑统一放入 `private addListener(data)`；无初始化数据时使用 `private addListener()`。

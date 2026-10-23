@@ -14,10 +14,12 @@ test('v3真实配置包含方尖碑和精英，方尖碑按权重触发且不用
     assert.equal(await system.triggerByGm(0), 'started');
     assert.equal(calls.spawned[0].enemyId, 1099);
     assert.equal(calls.added[0].questId, '3001');
+    assert.equal(calls.added[0].isNewTask, true);
     system.completeTarget(1, 5);
     assert.equal(calls.rewards, 1);
     system.tick(30);
     assert.equal(calls.added[1].questId, '3001');
+    assert.equal(calls.added[1].isNewTask, true);
     /** 权重选择精英的稳定序列 */
     const samples = [0.9, 0.999];
     /** GM 同样能够抽到精英 */
@@ -115,7 +117,7 @@ function setup({ table = readConfig('questData'), random = () => 0, spawn = asyn
     /** 正式任务系统实例 */
     const system = new BattleSideQuestSystem(table, [201, 202, 203], {
         spawnTarget: async (data, isCurrent) => { calls.spawned.push({ ...data }); await spawn(data, isCurrent); },
-        addItem: (data, row) => calls.added.push({ ...data, description: row.description }),
+        addItem: (data, row, isNewTask) => calls.added.push({ ...data, description: row.description, isNewTask }),
         refreshItem: (id, remain) => calls.refreshes.push({ id, remain }),
         removeItem: id => calls.removed.push(id),
         grantReward: () => calls.rewards++,
@@ -307,11 +309,13 @@ test('存档恢复保留剩余秒数、目标配置、唯一编号和下一次�
     const second = setup();
     await second.system.restore(snapshot, 165);
     assert.equal(second.calls.spawned.length, 2);
+    assert.deepEqual(second.calls.added.map(item => item.isNewTask), [false, false]);
     second.system.tick(179);
     assert.equal(second.calls.added.length, 2);
     second.system.completeTarget(1, 179);
     second.system.tick(180);
     assert.equal(second.calls.added[2].instanceId, 3);
+    assert.equal(second.calls.added[2].isNewTask, true);
     assert.equal(second.calls.rewards, 1);
 });
 
@@ -357,10 +361,14 @@ test('生成失败移除任务并报错，退出本局后异步目标不再有�
 });
 
 test('实际精英生成入口复用出生点和地图倍率，携带独立任务标记且不进入Boss流程', async () => {
+    /** 任务精英创建的方向指示记录 */
+    const indicators = [];
     /** 生成时使用的场景依赖 */
-    const app = { dataConfig: { getTable: readConfig }, combatData: { mapId: 1, unitRegistrySystem: {} } };
+    const app = { dataConfig: { getTable: readConfig }, combatData: { mapId: 1, unitRegistrySystem: {},
+        commonBattleHUD: { showTargetIndicator: async data => indicators.push(data) } } };
     /** 从正式脚本提取的实际精英生成方法 */
-    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['spawnQuestElite'], { app });
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['spawnQuestElite'],
+        { app, ELITE_INDICATOR_ICON_PATH: 'img/icon_battle_elite/spriteFrame' });
     /** 精英生成调用参数记录 */
     const calls = [];
     /** 正式方法的最小运行环境 */
@@ -376,6 +384,8 @@ test('实际精英生成入口复用出生点和地图倍率，携带独立任�
     assert.equal(calls[1][4].battleQuestInstanceId, 7);
     assert.equal(calls[1][4].skipBossDeathSettlement, true);
     assert.equal(calls[1][4].canBeExecuted, false);
+    assert.equal(indicators.length, 1);
+    assert.equal(indicators[0].iconPath, 'img/icon_battle_elite/spriteFrame');
     await assert.rejects(spawn.spawnQuestElite(301, 8, () => true), /非精英单位/);
 });
 
@@ -385,9 +395,12 @@ test('实际死亡入口读取本次实例标记，精英奖励不调用主线Bo
     system.tick(120);
     /** 当前死亡目标关联的运行时信息 */
     const runtime = { controller: { unitData: { battleQuestInstanceId: 1 } } };
+    /** 死亡时移除的任务目标指示 */
+    const removedIndicators = [];
     /** 死亡入口所需的场景依赖 */
     const app = { combatData: { unitRegistrySystem: { getUnitByNode: () => runtime }, gameOverReason: '',
-        isTargetRangeActive: false, battleTimeSystem: { elapsedSeconds: 130 } } };
+        isTargetRangeActive: false, battleTimeSystem: { elapsedSeconds: 130 },
+        commonBattleHUD: { removeTargetIndicator: node => removedIndicators.push(node) } } };
     /** 从正式面板提取的死亡处理方法 */
     const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestPanel.ts', ['onEnemyDead'],
         { app, GameOverReason: { NONE: '' } });
@@ -400,6 +413,7 @@ test('实际死亡入口读取本次实例标记，精英奖励不调用主线Bo
     runtime.controller.unitData.battleQuestInstanceId = undefined;
     panel.onEnemyDead({});
     assert.equal(calls.rewards, 1);
+    assert.equal(removedIndicators.length, 2);
 });
 test('GM开局立即触发，跳过5%概率和120秒门槛，保留独立倒计时及两条上限', async () => {
     /** 正常概率判定不会命中的任务系统 */

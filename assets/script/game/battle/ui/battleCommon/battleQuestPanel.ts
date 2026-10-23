@@ -93,7 +93,12 @@ export class BattleQuestPanel extends BaseWindow {
         this._sideQuestSystem = new BattleSideQuestSystem(stageQuestTable, mapRow.ecologyMonsterIds, {
             spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)
                 : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent, data.targetState),
-            addItem: (data, row) => this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds)),
+            addItem: (data, row, isNewTask) => {
+                this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds));
+                if (isNewTask) {
+                    app.combatData.commonBattleHUD.showEventNotice();
+                }
+            },
             refreshItem: (instanceId, remainSeconds) => this._sideItemMap.get(instanceId).refreshProgress(0, remainSeconds),
             removeItem: instanceId => {
                 this._sideItemMap.get(instanceId).node.destroy();

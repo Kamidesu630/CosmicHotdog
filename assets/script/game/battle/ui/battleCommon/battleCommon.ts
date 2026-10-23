@@ -37,6 +37,17 @@ interface TargetIndicatorData {
     isCurrent: () => boolean;
 }
 
+/** 顶部互斥提示的排队内容 */
+type BattleNoticeData = {
+    /** 敌群或首领警告 */
+    type: 'warning';
+    /** 该次警告显示的文本 */
+    text: string;
+} | {
+    /** 新支线任务提示 */
+    type: 'event';
+};
+
 const { ccclass } = _decorator;
 
 /** 属性栏展开纵坐标 */
@@ -141,11 +152,23 @@ export class BattleCommon extends BaseWindow {
     /** 自动施法图标加载批次号 */
     private _autoAttackIconLoadVersion: number = 0;
 
+    /** 敌群警告横幅节点 */
+    private _enemyWaveWarningNode: Node = null;
+
     /** 敌群警告横幅动画 */
     private _enemyWaveWarningAnimation: Animation = null;
 
     /** 敌群警告横幅文本 */
     private _enemyWaveWarningLabel: Label = null;
+
+    /** 新支线任务提示节点 */
+    private _eventNoticeNode: Node = null;
+
+    /** 新支线任务提示动画 */
+    private _eventNoticeAnimation: Animation = null;
+
+    /** 按触发顺序等待播放的顶部提示 */
+    private _battleNoticeQueue: BattleNoticeData[] = [];
 
     /** 目标节点与持续方向指示器映射 */
     private _targetIndicatorMap: Map<Node, EnemyWaveIndicator> = new Map();
@@ -157,6 +180,8 @@ export class BattleCommon extends BaseWindow {
         app.uiMgr.invalidateWindowRequests(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW);
         this._autoAttackIconLoadVersion += 1;
         this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
+        this._eventNoticeAnimation.off(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
+        this._battleNoticeQueue.length = 0;
         this.clearAllTargetIndicator();
         this._skillPanel.destroy();
         super.onDestroy();
@@ -189,7 +214,6 @@ export class BattleCommon extends BaseWindow {
         this.views['helpBtn'] = null;
         this.views['listArrow'] = null;
         this.views['autoAttack'] = null;
-        this.views['waring'] = null;
         this.views['waringIndicator'] = null;
         this.views['task'] = null;
         this.views['getItem'] = null;
@@ -291,11 +315,17 @@ export class BattleCommon extends BaseWindow {
         this._timerPanel.init();
         this._hitRedAnim = this.views['hitRed'].getComponent(Animation);
         this.views['hitRed'].active = false;
-        this._enemyWaveWarningAnimation = this.views['waring'].getComponent(Animation);
-        this._enemyWaveWarningLabel = this.views['waring'].getChildByName('img').getChildByName('txt').getComponent(Label);
+        this._enemyWaveWarningNode = this.views['topCommonBar'].getChildByName('waring');
+        this._enemyWaveWarningAnimation = this._enemyWaveWarningNode.getComponent(Animation);
+        this._enemyWaveWarningLabel = this._enemyWaveWarningNode.getChildByName('img').getChildByName('txt').getComponent(Label);
         this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
         this._enemyWaveWarningAnimation.on(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
-        this.views['waring'].active = false;
+        this._enemyWaveWarningNode.active = false;
+        this._eventNoticeNode = this.views['topCommonBar'].getChildByName('eventNotice');
+        this._eventNoticeAnimation = this._eventNoticeNode.getComponent(Animation);
+        this._eventNoticeAnimation.off(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
+        this._eventNoticeAnimation.on(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
+        this._eventNoticeNode.active = false;
         this.initStatusIconExpandState();
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
@@ -331,18 +361,48 @@ export class BattleCommon extends BaseWindow {
         return this._questPanel.completeSurvivalQuest();
     }
 
-    /** 播放敌群或首领来袭警告 */
+    /** 敌群或首领来袭警告按触发顺序等待播放 */
     public showEnemyWaveWarning(isBossWave: boolean, warningText: string = isBossWave ? '首 领 来 袭！' : '敌 群 来 袭！') {
-        this._enemyWaveWarningLabel.string = warningText;
-        this.views['waring'].active = true;
-        this._enemyWaveWarningAnimation.stop();
-        this._enemyWaveWarningAnimation.play();
-        app.audioMgr.playWaringClip();
+        this._battleNoticeQueue.push({ type: 'warning', text: warningText });
+        this.playNextBattleNotice();
+    }
+
+    /** 新支线任务出现时排队显示提示，无音效 */
+    public showEventNotice() {
+        this._battleNoticeQueue.push({ type: 'event' });
+        this.playNextBattleNotice();
+    }
+
+    /** 动画结束驱动队列，保证两类提示不会同时显示 */
+    private playNextBattleNotice() {
+        if (this._enemyWaveWarningNode.active || this._eventNoticeNode.active || this._battleNoticeQueue.length === 0) {
+            return;
+        }
+        /** 本次轮到播放的提示 */
+        const notice = this._battleNoticeQueue.shift();
+        if (notice.type === 'warning') {
+            this._enemyWaveWarningLabel.string = notice.text;
+            this._enemyWaveWarningNode.active = true;
+            this._enemyWaveWarningAnimation.stop();
+            this._enemyWaveWarningAnimation.play();
+            app.audioMgr.playWaringClip();
+        } else {
+            this._eventNoticeNode.active = true;
+            this._eventNoticeAnimation.stop();
+            this._eventNoticeAnimation.play();
+        }
     }
 
     /** 敌群警告横幅动画播放完成 */
     private onEnemyWaveWarningFinished() {
-        this.views['waring'].active = false;
+        this._enemyWaveWarningNode.active = false;
+        this.playNextBattleNotice();
+    }
+
+    /** 支线提示动画结束后隐藏，再播放下一条提示 */
+    private onEventNoticeFinished() {
+        this._eventNoticeNode.active = false;
+        this.playNextBattleNotice();
     }
 
     /** 显示 Boss 屏幕边缘持续方向指示 */
