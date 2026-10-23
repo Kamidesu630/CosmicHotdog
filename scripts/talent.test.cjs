@@ -39,12 +39,12 @@ test('真实百级配置连续解锁，越级、重复和满级点击不扣费',
 
 test('金币不足无修改，恰好够用只扣一次', () => {
     /** 金币不足账号 */
-    const poor = account(333);
+    const poor = account(107);
     assert.equal(poor.talent.evolve(1), 'insufficientGold');
     assert.equal(poor.talent.level, 0);
     assert.equal(poor.saved(), null);
     /** 恰好够用账号 */
-    const exact = account(334);
+    const exact = account(108);
     assert.equal(exact.talent.evolve(1), 'success');
     assert.equal(exact.gold(), 0);
     assert.equal(exact.talent.evolve(1), 'unavailable');
@@ -83,21 +83,21 @@ test('累计使用每级新增量，暴击单位转换一致，恢复后缓存�
     /** 三级账号 */
     const state = account();
     state.talent.restore(3);
-    assert.equal(state.talent.totals.attack, 3);
-    assert.equal(state.talent.totals.maxHp, 20);
-    assert.equal(state.talent.totals.armor, 2);
+    assert.equal(state.talent.totals.attack, 1);
+    assert.equal(state.talent.totals.maxHp, 10);
+    assert.equal(state.talent.totals.armor, 1);
     assert.equal(state.talent.totals, state.talent.totals);
     state.talent.restore(33);
     assert.equal(state.talent.totals.critRate, 0.5);
     assert.equal(state.talent.totals.critDamage, 10);
-    assert.equal(state.talent.totals.moveSpeed, 15);
-    assert.equal(state.talent.totals.monsterDamageReduction, 15);
-    assert.equal(state.talent.totals.bossDamageReduction, 30);
-    assert.equal(state.talent.totals.monsterDamageBonus, 18);
-    assert.equal(state.talent.totals.bossDamageBonus, 36);
+    assert.equal(state.talent.totals.moveSpeed, 5);
+    assert.equal(state.talent.totals.monsterDamageReduction, 1);
+    assert.equal(state.talent.totals.bossDamageReduction, 2);
+    assert.equal(state.talent.totals.monsterDamageBonus, 2);
+    assert.equal(state.talent.totals.bossDamageBonus, 4);
     assert.equal(getTalentDescription(state.talent.rows[30]), '暴击率+0.5%');
     assert.equal(getTalentDescription(state.talent.rows[31]), '暴击伤害+10%');
-    assert.equal(getTalentDescription(state.talent.rows[14]), '生命恢复+20');
+    assert.equal(getTalentDescription(state.talent.rows[14]), '生命恢复+0.2');
     assert.equal(state.talent.effects.find(effect => effect.key === 'addCritRate').value, 0.5);
 });
 
@@ -113,7 +113,7 @@ test('实际用户扣费方法一次保存金币和进度，保存失败时两�
     });
     /** 本次账号 */
     const user = new User();
-    user._gold = 334;
+    user._gold = 108;
     user.talent = new TalentData(() => readConfig('talentData'), price => user.purchaseTalent(price), () => user._gold);
     /** 实际落盘内容 */
     let saved = null;

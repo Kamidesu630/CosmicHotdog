@@ -1,5 +1,6 @@
 import app from '../../../../app';
 import { BattleMode } from '../../../../model/combatData';
+import { BATTLE_CLEAR_EXTEND_SECOND, EnemySpawnScaling, readEnemySpawnScaling } from './enemyStageBalance';
 
 /** 无尽模式波次配置表名称 */
 export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
@@ -14,6 +15,10 @@ interface MapRow {
     enemyMaxCount: number;
     /** 关卡全局怪物系数，未配置时默认为 1 */
     globalMultiplier?: number;
+    /** 下半场新怪的生命、攻击、护甲、移速、经验倍率 */
+    secondHalfMultiplier?: number[];
+    /** 下半场新生 Boss 的独立倍率 */
+    secondHalfBossMultiplier?: number[];
 }
 
 /** 波次配置 */
@@ -90,6 +95,12 @@ export interface SpawnWarmupSummary {
 
 /** 关卡运行时数据 */
 export interface SpawnStageRuntime {
+    /** 与倒计时一致的预定总时长 */
+    plannedDuration: number;
+    /** 下半场普通怪和精英出生倍率 */
+    secondHalfScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场 Boss 出生倍率 */
+    secondHalfBossScaling: Readonly<EnemySpawnScaling>;
     /** 地图编号 */
     mapId: number;
     /** 关卡名称 */
@@ -149,6 +160,9 @@ export class EnemySpawnData {
             : this.parseOptionalPositiveNumber(mapRow.globalMultiplier, 'mapData', mapKey, 'globalMultiplier', 1);
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
+            plannedDuration: 0,
+            secondHalfScaling: readEnemySpawnScaling(mapRow.secondHalfMultiplier),
+            secondHalfBossScaling: readEnemySpawnScaling(mapRow.secondHalfBossMultiplier),
             mapId: this._mapId,
             name: String(mapRow.name),
             enemyMaxCount: this.parseRequiredPositiveNumber(mapRow.enemyMaxCount, 'mapData', mapKey, 'enemyMaxCount'),
@@ -182,6 +196,10 @@ export class EnemySpawnData {
             stageRuntime.waveList.sort(this.sortWaveRuntime);
         }
         this.buildStageWarmupSummary(stageRuntime);
+        /** 常规波结束判定与计时面板使用相同规则，不随加时改变半场边界。 */
+        const normalWaves = stageRuntime.waveList.filter(wave => !wave.bossWave);
+        if (normalWaves.length === 0) throw new Error('[EnemySpawnData] 关卡缺少常规波次');
+        stageRuntime.plannedDuration = Math.max(...normalWaves.map(wave => wave.startTime)) + BATTLE_CLEAR_EXTEND_SECOND;
         this._currentStageRuntime = stageRuntime;
     }
 

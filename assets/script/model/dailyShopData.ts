@@ -134,12 +134,13 @@ export class DailyShopData {
 
     /** 读取支持购买的物品，错误配置直接暴露 */
     private getItem(itemId: number) {
-        /** 装备配置，未命中时查询碎片配置 */
+        /** 装备配置，未命中时查询已接入库存的消耗品配置 */
         const equipment = this._getTable<ShopItemRow>('equipmentData')[String(itemId)];
         /** 当前商品物品配置 */
         const item = equipment === undefined
             ? this._getTable<ShopItemRow>('consumableData')[String(itemId)] : equipment;
-        if (item === undefined || (equipment === undefined && item.itemType !== 'fragment') ||
+        if (item === undefined || (equipment === undefined && item.itemType !== 'fragment'
+            && item.itemType !== 'enhanceMat' && item.itemType !== 'reviveCoin') ||
             item.currencyType !== 'gold' || !Number.isSafeInteger(item.price) || item.price <= 0) {
             throw new Error(`[DailyShopData] 商城物品不存在、类型或价格非法: itemId=${itemId}`);
         }

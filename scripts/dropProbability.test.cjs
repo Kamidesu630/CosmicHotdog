@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 提取正式掉落与配置解析方法 */
-const { extractClass } = require('./phase0TestHelpers.cjs');
+const { extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 
 /** 使用可控随机数验证正式掉落算法 */
 function roll(weights, samples, counts = weights.map(() => 1)) {
@@ -62,4 +62,19 @@ test('配置允许零到一百概率，拒绝越界及非整数，不修改现�
     for (const weight of [-1, 101, 50.5, NaN]) {
         assert.throws(() => items.buildDropPoolRuntimeMap({ '1': { ...row, weight: [100, weight] } }, itemMap));
     }
+});
+
+test('当前完整掉落配置通过正式加载器，普通怪血包概率为整数百分之二', () => {
+    /** 正式掉落配置解析类 */
+    const Items = extractClass('assets/script/cfg/itemRuntimeData.ts', [
+        'buildDropPoolRuntimeMap', 'readRequiredNumberListField', 'parseRequiredNumber',
+        'parseConfigKeyId', 'ensureListLengthMatch',
+    ]);
+    /** 当前全部可掉落物品引用 */
+    const itemMap = new Map(Object.keys({ ...readConfig('dropItemData'), ...readConfig('consumableData') })
+        .map(id => [Number(id), {}]));
+    /** 使用正式方法构建的全部掉落池 */
+    const pools = new Items().buildDropPoolRuntimeMap(readConfig('dropPoolItemData'), itemMap);
+    assert.equal(pools.size, Object.keys(readConfig('dropPoolItemData')).length);
+    assert.equal(pools.get(101).entryList.find(entry => entry.itemId === 503).weight, 2);
 });

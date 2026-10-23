@@ -107,8 +107,8 @@ test('碎片不足不扣费，恰好够用升一星，连续点击不能重复�
     /** 首次进阶结果 */
     const result = state.heroes.advanceHero(1);
     assert.equal(result.star, 1);
-    assert.equal(result.before.attack, 30);
-    assert.equal(result.after.attack, 30);
+    assert.equal(result.before.attack, 40);
+    assert.equal(result.after.attack, 41);
     assert.equal(result.after.health, 618);
     assert.equal(state.user.heroList[0].fragmentCount, 0);
     assert.equal(state.heroes.advanceHero(1), null);
@@ -125,7 +125,7 @@ test('五星总计消耗385碎片，属性逐星累计，满星不再扣费', ()
     assert.equal(state.heroes.advanceHero(1), null);
     /** 满星实际预览 */
     const preview = state.heroes.getHeroPreviewAttributes(1);
-    assert.equal(preview.attack, 36);
+    assert.equal(preview.attack, 48);
     assert.equal(preview.health, 720);
     assert.equal(preview.displayAttributes.armor, 11);
     assert.equal(preview.displayAttributes.critRate, 23);
@@ -253,7 +253,7 @@ test('账号天赋与角色预览属性共用累计值', () => {
     const after = state.heroes.getHeroPreviewAttributes(1);
     assert.equal(after.attack - before.attack, state.user.talent.totals.attack);
     assert.equal(after.health - before.health, state.user.talent.totals.maxHp);
-    assert.equal(after.displayAttributes.hpRegen - before.displayAttributes.hpRegen, 40);
+    assert.equal(after.displayAttributes.hpRegen - before.displayAttributes.hpRegen, 0);
     assert.equal(after.displayAttributes.critRate - before.displayAttributes.critRate, 0);
     assert.equal(after.displayAttributes.critDamage - before.displayAttributes.critDamage, 10);
 });

@@ -6,7 +6,8 @@
     "targetCount": 1,
     "required": true,
     "completionAction": "win",
-    "description": "白天：限时击杀Boss；超时失败",
+    "duration": -1,
+    "description": "日落前击杀鬼新娘",
     "weight": 0
   },
   "1002": {
@@ -16,7 +17,8 @@
     "targetCount": 1,
     "required": true,
     "completionAction": "win",
-    "description": "夜晚：存活至日出即胜利",
+    "duration": -1,
+    "description": "存活至日出",
     "weight": 0
   },
   "1003": {
@@ -26,6 +28,7 @@
     "targetCount": 1,
     "required": false,
     "completionAction": "win",
+    "duration": -1,
     "description": "夜晚80%刷狂暴Boss；击杀提前胜利；不击杀不影响日出胜利",
     "weight": 0
   },
@@ -69,6 +72,7 @@
     "targetCount": 1,
     "required": false,
     "completionAction": "reward",
+    "startTime": 0,
     "duration": 60,
     "description": "修复方尖碑",
     "weight": 40

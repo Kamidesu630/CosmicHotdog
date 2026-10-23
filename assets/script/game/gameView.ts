@@ -660,6 +660,10 @@ export class GameView extends BaseView {
             }
             /** 当前奖励物品运行时数据 */
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
+            if (itemRuntime.itemType === 'fragment') {
+                app.userModel.addConsumableItem(itemId, rewardCount);
+                continue;
+            }
             /** 当前奖励物品效果 */
             const rewardEffect = itemRuntime.effectList[0];
             if (itemRuntime.itemType === 'physical') {

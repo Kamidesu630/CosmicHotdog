@@ -5,9 +5,7 @@ import { BattleMode, GameOverReason } from '../../../../model/combatData';
 import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnData';
 import { BattlePauseReason } from '../../systems/battlePauseSystem';
 import { SkyTimePanel } from './skyTimePanel';
-
-/** 最后一波开始后的剩余挑战时间 */
-const BATTLE_CLEAR_EXTEND_SECOND = 30;
+import { BATTLE_CLEAR_EXTEND_SECOND } from '../../systems/spawn/enemyStageBalance';
 
 /** 地图配置 */
 interface MapRow {

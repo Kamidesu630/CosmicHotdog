@@ -445,17 +445,17 @@ test('进阶属性进入局外层，与装备及商店加算，重新入局不�
     battle.app.userModel.starLevel = 2;
     battle.purchases.set('attack', 1);
     battle.hero.initHeroAttribute();
-    close(battle.hero.attack, 128);
+    close(battle.hero.attack, 132);
     close(battle.hero.maxHealth, 127);
     close(battle.hero.armor, 25);
     close(battle.hero.currentCritRate, 13);
     close(battle.hero.naturalHpRegen, 10);
     battle.hero.initHeroAttribute();
-    close(battle.hero.attack, 128);
+    close(battle.hero.attack, 132);
     close(battle.hero.maxHealth, 127);
     battle.app.userModel.starLevel = 5;
     battle.hero.initHeroAttribute();
-    close(battle.hero.attack, 145);
+    close(battle.hero.attack, 148);
     close(battle.hero.maxHealth, 120 * 1.20);
 });
 
@@ -472,12 +472,12 @@ test('账号天赋进入局外层，重复入局不累计，回血与暴击使�
     close(battle.hero.speed, 110 + values.moveSpeed);
     close(battle.hero.currentCritRate, 12);
     close(battle.hero.currentCritDamage, 120);
-    close(battle.hero.naturalHpRegen, 50);
+    close(battle.hero.naturalHpRegen, Math.floor(10 + values.healthRegen));
     battle.hero.initHeroAttribute();
     close(battle.hero.attack, 120 + values.attack);
-    close(battle.hero.naturalHpRegen, 50);
-    assert.equal(battle.hero.getTalentDamageBonus(false), 18);
-    assert.equal(battle.hero.getTalentDamageBonus(true), 36);
+    close(battle.hero.naturalHpRegen, Math.floor(10 + values.healthRegen));
+    assert.equal(battle.hero.getTalentDamageBonus(false), 2);
+    assert.equal(battle.hero.getTalentDamageBonus(true), 4);
 });
 
 test('怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数', () => {
@@ -496,8 +496,9 @@ test('怪物与首领天赋减伤分别生效，环境伤害正常结算且不�
     battle.units.set(boss, { campId: 2, controller: { unitType: 'boss' } });
     /** 本次护甲的实际承伤倍率 */
     const multiplier = 1 - battle.hero.armor / (battle.hero.armor + battle.hero.armorConstant);
-    close(battle.hero.takeDamage(50, monster), 35 * multiplier);
-    close(battle.hero.takeDamage(50, boss), 20 * multiplier);
+    close(battle.hero.takeDamage(50, monster), 49 * multiplier);
+    close(battle.hero.takeDamage(50, boss), 48 * multiplier);
     close(battle.hero.takeDamage(50), 50 * multiplier);
-    close(battle.hero.takeDamage(10, monster), 0);
+    close(battle.hero.takeDamage(10, monster), 9 * multiplier);
+    close(battle.hero.takeDamage(0.5, monster), 0);
 });

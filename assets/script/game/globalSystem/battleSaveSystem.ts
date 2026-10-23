@@ -11,6 +11,7 @@ import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem'
 import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems/spawn/enemySpawnSystems';
 import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
 import type { WeaponLoadout } from '../../model/equipmentData';
+import { validateEnemySpawnScaling } from '../battle/systems/spawn/enemyStageBalance';
 
 /** 局内词条存档数据 */
 interface BattleSaveEntryData {
@@ -75,6 +76,8 @@ export interface BattleSaveSnapshot {
     heroExperience: number;
     /** 本局累计获得经验 */
     totalBattleExperience: number;
+    /** 保存时普通鬼火的经验单位，旧存档使用一；用于配置换算后的续局兼容。 */
+    experienceUnit?: number;
     /** 本局暂存金币 */
     battleGoldGain: number;
     /** 局内暂存背包，旧版八号存档没有该字段且装备已入库 */
@@ -160,6 +163,7 @@ export class BattleSaveSystem {
         /** 保存时英雄所在的世界坐标 */
         const heroWorldPosition = app.combatData.heroData.node.worldPosition;
         const snapshot: BattleSaveSnapshot = {
+            experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
             version: this._saveVersion,
             battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
@@ -399,6 +403,9 @@ export class BattleSaveSystem {
         if (!Number.isFinite(snapshot.totalBattleExperience) || snapshot.totalBattleExperience < 0) {
             throw new Error(`[BattleSaveSystem] 本局累计经验非法: totalBattleExperience=${snapshot.totalBattleExperience}`);
         }
+        if (snapshot.experienceUnit !== undefined && (!Number.isFinite(snapshot.experienceUnit) || snapshot.experienceUnit <= 0)) {
+            throw new Error('[BattleSaveSystem] 存档经验单位非法');
+        }
         if (!Number.isInteger(snapshot.battleGoldGain) || snapshot.battleGoldGain < 0) {
             throw new Error(`[BattleSaveSystem] 本局暂存金币非法: battleGoldGain=${snapshot.battleGoldGain}`);
         }
@@ -521,6 +528,7 @@ export class BattleSaveSystem {
 
     /** 校验需要恢复的 Boss 与支线精英必要状态 */
     private validateEnemyState(entry: BattleEnemySaveState, unitType: string, table: Record<string, { unitType: string }>) {
+        if (entry.spawnScaling !== undefined) validateEnemySpawnScaling(entry.spawnScaling);
         if (!Number.isInteger(entry.enemyId) || table[String(entry.enemyId)] === undefined
             || table[String(entry.enemyId)].unitType !== unitType
             || !Number.isFinite(entry.hp) || entry.hp <= 0
@@ -579,10 +587,16 @@ export class BattleSaveSystem {
             heroStats.applyColorAffix(colorAffixRuntime);
         }
         heroController.refreshHeroSkillBySources();
+        /** 普通鬼火单位变化时同比换算累计经验，经验曲线变更保留等级并限制本级余量。 */
+        const experienceUnit = app.dataConfig.getTable('dropItemData')['502'].effectValue[0];
+        /** 旧存档没有经验单位，按旧版本一经验单位换算。 */
+        const experienceRatio = experienceUnit / (snapshot.experienceUnit === undefined ? 1 : snapshot.experienceUnit);
+        /** 当前角色该等级的升级需求。 */
+        const needExp = app.heroRuntimeData.getHeroLevelRuntimeList(heroStats.heroData.expGroupId)[snapshot.heroLevel - 1].needExp;
         heroStats.restoreBattleExperience(
             snapshot.heroLevel,
-            snapshot.heroExperience,
-            snapshot.totalBattleExperience,
+            Math.min(snapshot.heroExperience * experienceRatio, needExp - 1),
+            snapshot.totalBattleExperience * experienceRatio,
         );
         heroStats.currentHp = snapshot.heroHp;
     }

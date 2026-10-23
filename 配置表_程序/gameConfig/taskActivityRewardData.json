@@ -5,11 +5,13 @@
     "requiredPoint": 20,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
+      100,
       1,
-      1
+      2
     ]
   },
   "2": {
@@ -18,11 +20,13 @@
     "requiredPoint": 40,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
+      200,
       1,
-      1
+      4
     ]
   },
   "3": {
@@ -31,11 +35,13 @@
     "requiredPoint": 60,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
+      300,
       1,
-      1
+      6
     ]
   },
   "4": {
@@ -44,11 +50,13 @@
     "requiredPoint": 80,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
+      400,
       1,
-      1
+      8
     ]
   },
   "5": {
@@ -57,10 +65,14 @@
     "requiredPoint": 100,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004,
+      20005
     ],
     "rewardCounts": [
+      500,
       1,
+      10,
       1
     ]
   },
@@ -70,11 +82,13 @@
     "requiredPoint": 20,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
-      1,
-      1
+      300,
+      2,
+      5
     ]
   },
   "7": {
@@ -83,11 +97,13 @@
     "requiredPoint": 40,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
-      1,
-      1
+      600,
+      2,
+      10
     ]
   },
   "8": {
@@ -96,11 +112,13 @@
     "requiredPoint": 60,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
-      1,
-      1
+      900,
+      2,
+      15
     ]
   },
   "9": {
@@ -109,11 +127,13 @@
     "requiredPoint": 80,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004
     ],
     "rewardCounts": [
-      1,
-      1
+      1200,
+      2,
+      20
     ]
   },
   "10": {
@@ -122,10 +142,14 @@
     "requiredPoint": 100,
     "rewardIds": [
       501,
-      20001
+      20001,
+      20004,
+      20005
     ],
     "rewardCounts": [
-      1,
+      1500,
+      2,
+      25,
       1
     ]
   }

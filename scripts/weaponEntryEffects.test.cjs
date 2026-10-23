@@ -366,13 +366,13 @@ test('血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖�
         entries.set(id, { levelMap: new Map(levels.map(row => [row.level, row])) });
         hero.applyEntryLevelByGm(levels[level - 1]);
     }
-    applyEntry(113, 1); close(hero.naturalHpRegen, 20);
-    applyEntry(113, 6); close(hero.naturalHpRegen, 70);
-    applyEntry(108, 1); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 9);
-    applyEntry(108, 6); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 4);
+    applyEntry(113, 1); close(hero.naturalHpRegen, 12);
+    applyEntry(113, 6); close(hero.naturalHpRegen, 22);
+    applyEntry(108, 1); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 9.2);
+    applyEntry(108, 6); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 5.2);
     applyEntry(101, 1);
     /** 特殊转伤与攻击伤害一起受到词条增伤。 */
     const effect = hero.buildSkillDamageEffect(skillConfig(1009), 100, 20);
     const { calculateSkillSnapshotDamage } = load('assets/script/game/battle/damage/damageContracts.ts');
-    close(calculateSkillSnapshotDamage(effect.skillDamageSnapshot, 100, 0), (hero.attack + 20) * 1.1);
+    close(calculateSkillSnapshotDamage(effect.skillDamageSnapshot, 100, 0), (hero.attack + 20) * 1.12);
 });

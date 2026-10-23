@@ -37,7 +37,7 @@ test('每天仅领一次，禁止跳领，漏签保留累计进度，七天结�
     today += 86400000;
     assert.equal(sign.getStatus(1), 'claimed');
     assert.equal(sign.claim(7), null);
-    assert.deepEqual(granted, [[501, 50], [602, 1], [607, 1], [612, 1], [617, 1], [622, 1], [20001, 20]]);
+    assert.deepEqual(granted, [[501, 400], [602, 1], [607, 1], [612, 1], [617, 1], [622, 1], [20001, 20]]);
 });
 
 test('保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖', () => {
@@ -89,7 +89,7 @@ test('真实用户发奖方法将金币、装备和碎片路由到项目现有�
     user.addGold = (...args) => grants.push(['gold', ...args]);
     user.equipment = { addItem: (...args) => grants.push(['equipment', ...args]) };
     for (const row of Object.values(readConfig('dailySignData'))) user.grantDailySignReward(row.rewardIds, row.rewardCounts);
-    assert.deepEqual(grants, [['gold', 50, '每日签到'], ['equipment', 602, 1], ['equipment', 607, 1], ['equipment', 612, 1],
+    assert.deepEqual(grants, [['gold', 400, '每日签到'], ['equipment', 602, 1], ['equipment', 607, 1], ['equipment', 612, 1],
         ['equipment', 617, 1], ['equipment', 622, 1], ['fragment', 20001, 20]]);
 });
 

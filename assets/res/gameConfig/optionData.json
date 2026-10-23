@@ -9,7 +9,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 10,
+    "value": 12,
     "defaultUnlocked": true
   },
   "2": {
@@ -22,7 +22,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 20,
+    "value": 24,
     "defaultUnlocked": true
   },
   "3": {
@@ -35,7 +35,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 30,
+    "value": 36,
     "defaultUnlocked": true
   },
   "4": {
@@ -48,7 +48,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 40,
+    "value": 48,
     "defaultUnlocked": true
   },
   "5": {
@@ -61,7 +61,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 50,
+    "value": 60,
     "defaultUnlocked": true
   },
   "6": {
@@ -74,7 +74,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 60,
+    "value": 72,
     "defaultUnlocked": true
   },
   "7": {
@@ -87,7 +87,7 @@
     "desc": "受到的伤害减少{value}%",
     "weight": 100,
     "effectId": 48,
-    "value": 4.8,
+    "value": 3,
     "defaultUnlocked": true
   },
   "8": {
@@ -100,7 +100,7 @@
     "desc": "受到的伤害减少{value}%",
     "weight": 100,
     "effectId": 48,
-    "value": 5.76,
+    "value": 6,
     "defaultUnlocked": true
   },
   "9": {
@@ -113,7 +113,7 @@
     "desc": "受到的伤害减少{value}%",
     "weight": 100,
     "effectId": 48,
-    "value": 6.72,
+    "value": 9,
     "defaultUnlocked": true
   },
   "10": {
@@ -126,7 +126,7 @@
     "desc": "受到的伤害减少{value}%",
     "weight": 100,
     "effectId": 48,
-    "value": 7.68,
+    "value": 12,
     "defaultUnlocked": true
   },
   "11": {
@@ -139,7 +139,7 @@
     "desc": "受到的伤害减少{value}%",
     "weight": 100,
     "effectId": 48,
-    "value": 8.64,
+    "value": 15,
     "defaultUnlocked": true
   },
   "12": {
@@ -152,7 +152,7 @@
     "desc": "受到的伤害减少{value}%",
     "weight": 100,
     "effectId": 48,
-    "value": 9.6,
+    "value": 18,
     "defaultUnlocked": true
   },
   "13": {
@@ -165,7 +165,7 @@
     "desc": "所有武器暴击率相对提升{value}%",
     "weight": 100,
     "effectId": 25,
-    "value": 10,
+    "value": 5,
     "defaultUnlocked": false
   },
   "14": {
@@ -178,7 +178,7 @@
     "desc": "所有武器暴击率相对提升{value}%",
     "weight": 100,
     "effectId": 25,
-    "value": 20,
+    "value": 10,
     "defaultUnlocked": false
   },
   "15": {
@@ -191,7 +191,7 @@
     "desc": "所有武器暴击率相对提升{value}%",
     "weight": 100,
     "effectId": 25,
-    "value": 30,
+    "value": 15,
     "defaultUnlocked": false
   },
   "16": {
@@ -204,7 +204,7 @@
     "desc": "所有武器暴击率相对提升{value}%",
     "weight": 100,
     "effectId": 25,
-    "value": 40,
+    "value": 20,
     "defaultUnlocked": false
   },
   "17": {
@@ -217,7 +217,7 @@
     "desc": "所有武器暴击率相对提升{value}%",
     "weight": 100,
     "effectId": 25,
-    "value": 50,
+    "value": 25,
     "defaultUnlocked": false
   },
   "18": {
@@ -230,7 +230,7 @@
     "desc": "所有武器暴击率相对提升{value}%",
     "weight": 100,
     "effectId": 25,
-    "value": 60,
+    "value": 30,
     "defaultUnlocked": false
   },
   "25": {
@@ -243,7 +243,7 @@
     "desc": "移动速度提升{value}%",
     "weight": 100,
     "effectId": 29,
-    "value": 10,
+    "value": 5,
     "defaultUnlocked": false
   },
   "26": {
@@ -256,7 +256,7 @@
     "desc": "移动速度提升{value}%",
     "weight": 100,
     "effectId": 29,
-    "value": 20,
+    "value": 10,
     "defaultUnlocked": false
   },
   "27": {
@@ -269,7 +269,7 @@
     "desc": "移动速度提升{value}%",
     "weight": 100,
     "effectId": 29,
-    "value": 30,
+    "value": 15,
     "defaultUnlocked": false
   },
   "28": {
@@ -282,7 +282,7 @@
     "desc": "移动速度提升{value}%",
     "weight": 100,
     "effectId": 29,
-    "value": 40,
+    "value": 20,
     "defaultUnlocked": false
   },
   "29": {
@@ -295,7 +295,7 @@
     "desc": "移动速度提升{value}%",
     "weight": 100,
     "effectId": 29,
-    "value": 50,
+    "value": 25,
     "defaultUnlocked": false
   },
   "30": {
@@ -308,7 +308,7 @@
     "desc": "移动速度提升{value}%",
     "weight": 100,
     "effectId": 29,
-    "value": 60,
+    "value": 30,
     "defaultUnlocked": false
   },
   "31": {
@@ -321,7 +321,7 @@
     "desc": "武器爆炸范围提升{value}%",
     "weight": 100,
     "effectId": 32,
-    "value": 10,
+    "value": 8,
     "defaultUnlocked": false
   },
   "32": {
@@ -334,7 +334,7 @@
     "desc": "武器爆炸范围提升{value}%",
     "weight": 100,
     "effectId": 32,
-    "value": 20,
+    "value": 16,
     "defaultUnlocked": false
   },
   "33": {
@@ -347,7 +347,7 @@
     "desc": "武器爆炸范围提升{value}%",
     "weight": 100,
     "effectId": 32,
-    "value": 30,
+    "value": 24,
     "defaultUnlocked": false
   },
   "34": {
@@ -360,7 +360,7 @@
     "desc": "武器爆炸范围提升{value}%",
     "weight": 100,
     "effectId": 32,
-    "value": 40,
+    "value": 32,
     "defaultUnlocked": false
   },
   "35": {
@@ -373,7 +373,7 @@
     "desc": "武器爆炸范围提升{value}%",
     "weight": 100,
     "effectId": 32,
-    "value": 50,
+    "value": 40,
     "defaultUnlocked": false
   },
   "36": {
@@ -386,7 +386,7 @@
     "desc": "武器爆炸范围提升{value}%",
     "weight": 100,
     "effectId": 32,
-    "value": 60,
+    "value": 48,
     "defaultUnlocked": false
   },
   "37": {
@@ -399,7 +399,7 @@
     "desc": "武器技能持续时间提升{value}%",
     "weight": 100,
     "effectId": 33,
-    "value": 10,
+    "value": 8,
     "defaultUnlocked": true
   },
   "38": {
@@ -412,7 +412,7 @@
     "desc": "武器技能持续时间提升{value}%",
     "weight": 100,
     "effectId": 33,
-    "value": 20,
+    "value": 16,
     "defaultUnlocked": true
   },
   "39": {
@@ -425,7 +425,7 @@
     "desc": "武器技能持续时间提升{value}%",
     "weight": 100,
     "effectId": 33,
-    "value": 30,
+    "value": 24,
     "defaultUnlocked": true
   },
   "40": {
@@ -438,7 +438,7 @@
     "desc": "武器技能持续时间提升{value}%",
     "weight": 100,
     "effectId": 33,
-    "value": 40,
+    "value": 32,
     "defaultUnlocked": true
   },
   "41": {
@@ -451,7 +451,7 @@
     "desc": "武器技能持续时间提升{value}%",
     "weight": 100,
     "effectId": 33,
-    "value": 50,
+    "value": 40,
     "defaultUnlocked": true
   },
   "42": {
@@ -464,7 +464,7 @@
     "desc": "武器技能持续时间提升{value}%",
     "weight": 100,
     "effectId": 33,
-    "value": 60,
+    "value": 48,
     "defaultUnlocked": true
   },
   "43": {
@@ -477,7 +477,7 @@
     "desc": "武器攻击间隔降低{value}%",
     "weight": 100,
     "effectId": 34,
-    "value": 10,
+    "value": 8,
     "defaultUnlocked": false
   },
   "44": {
@@ -490,7 +490,7 @@
     "desc": "武器攻击间隔降低{value}%",
     "weight": 100,
     "effectId": 34,
-    "value": 20,
+    "value": 16,
     "defaultUnlocked": false
   },
   "45": {
@@ -503,7 +503,7 @@
     "desc": "武器攻击间隔降低{value}%",
     "weight": 100,
     "effectId": 34,
-    "value": 30,
+    "value": 24,
     "defaultUnlocked": false
   },
   "46": {
@@ -516,7 +516,7 @@
     "desc": "武器攻击间隔降低{value}%",
     "weight": 100,
     "effectId": 34,
-    "value": 40,
+    "value": 32,
     "defaultUnlocked": false
   },
   "47": {
@@ -529,7 +529,7 @@
     "desc": "武器攻击间隔降低{value}%",
     "weight": 100,
     "effectId": 34,
-    "value": 50,
+    "value": 40,
     "defaultUnlocked": false
   },
   "48": {
@@ -542,7 +542,7 @@
     "desc": "武器攻击间隔降低{value}%",
     "weight": 100,
     "effectId": 34,
-    "value": 60,
+    "value": 48,
     "defaultUnlocked": false
   },
   "55": {
@@ -633,7 +633,7 @@
     "desc": "普通掉落拾取范围提升{value}%",
     "weight": 100,
     "effectId": 40,
-    "value": 10,
+    "value": 12,
     "defaultUnlocked": true
   },
   "62": {
@@ -646,7 +646,7 @@
     "desc": "普通掉落拾取范围提升{value}%",
     "weight": 100,
     "effectId": 40,
-    "value": 20,
+    "value": 24,
     "defaultUnlocked": true
   },
   "63": {
@@ -659,7 +659,7 @@
     "desc": "普通掉落拾取范围提升{value}%",
     "weight": 100,
     "effectId": 40,
-    "value": 30,
+    "value": 36,
     "defaultUnlocked": true
   },
   "64": {
@@ -672,7 +672,7 @@
     "desc": "普通掉落拾取范围提升{value}%",
     "weight": 100,
     "effectId": 40,
-    "value": 40,
+    "value": 48,
     "defaultUnlocked": true
   },
   "65": {
@@ -685,7 +685,7 @@
     "desc": "普通掉落拾取范围提升{value}%",
     "weight": 100,
     "effectId": 40,
-    "value": 50,
+    "value": 60,
     "defaultUnlocked": true
   },
   "66": {
@@ -698,7 +698,7 @@
     "desc": "普通掉落拾取范围提升{value}%",
     "weight": 100,
     "effectId": 40,
-    "value": 60,
+    "value": 72,
     "defaultUnlocked": true
   },
   "73": {
@@ -711,7 +711,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 10,
+    "value": 2,
     "defaultUnlocked": false
   },
   "74": {
@@ -724,7 +724,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 20,
+    "value": 4,
     "defaultUnlocked": false
   },
   "75": {
@@ -737,7 +737,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 30,
+    "value": 6,
     "defaultUnlocked": false
   },
   "76": {
@@ -750,7 +750,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 40,
+    "value": 8,
     "defaultUnlocked": false
   },
   "77": {
@@ -763,7 +763,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 50,
+    "value": 10,
     "defaultUnlocked": false
   },
   "78": {
@@ -776,7 +776,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 60,
+    "value": 12,
     "defaultUnlocked": false
   },
   "79": {

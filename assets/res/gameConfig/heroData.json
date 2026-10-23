@@ -2,7 +2,7 @@
   "1": {
     "key": "hero_1",
     "name": "姜世梅",
-    "baseAttack": 20,
+    "baseAttack": 30,
     "baseCritRate": 20,
     "baseCritDamage": 50,
     "size": 25,
@@ -35,12 +35,12 @@
   "2": {
     "key": "hero_2",
     "name": "霍燃燃",
-    "baseAttack": 50,
+    "baseAttack": 36,
     "baseCritRate": 20,
     "baseCritDamage": 50,
     "size": 25,
     "speed": 150,
-    "health": 200,
+    "health": 400,
     "hpRegen": 2,
     "armor": 5,
     "useSkill": [

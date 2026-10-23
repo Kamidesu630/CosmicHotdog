@@ -25,7 +25,7 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.1,
+    "experienceBonusDamageRatio": 0.005,
     "advancedExperienceDropMultiplier": 1.5
   },
   "10101": {
@@ -55,7 +55,7 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.1,
+    "experienceBonusDamageRatio": 0.005,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       400
@@ -91,7 +91,7 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.1,
+    "experienceBonusDamageRatio": 0.005,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       400
@@ -127,7 +127,7 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.1,
+    "experienceBonusDamageRatio": 0.005,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       480
@@ -163,7 +163,7 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.1,
+    "experienceBonusDamageRatio": 0.005,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       480
@@ -199,7 +199,7 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.1,
+    "experienceBonusDamageRatio": 0.005,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       480

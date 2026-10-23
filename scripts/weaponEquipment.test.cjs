@@ -236,7 +236,9 @@ test('续局保留原武器绑定并完全恢复保存列表，不额外加入�
     /** 恢复完成后调用技能刷新次数 */
     let refreshes = 0;
     class HeroController {}
-    app.combatData = { heroData: { weapon, stats: { weaponEntryTypeLimit: 5, restoreBattleExperience() {} },
+    app.heroRuntimeData = { getHeroLevelRuntimeList: () => [{ needExp: 100 }] };
+    app.dataConfig = { getTable: readConfig };
+    app.combatData = { heroData: { weapon, stats: { heroData: { expGroupId: 1 }, weaponEntryTypeLimit: 5, restoreBattleExperience() {} },
         node: { getComponent: () => ({ refreshHeroSkillBySources() { refreshes++; } }) } } };
     /** 正式续局绑定与构筑恢复方法 */
     const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['pendingWeaponLoadout', 'restoreHeroBuild'], { app, HeroController });

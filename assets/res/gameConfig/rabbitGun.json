@@ -44,7 +44,7 @@
     "iconPath": "icon_common_weapon_6",
     "defaultCooldown": false,
     "damage": [
-      20
+      28
     ],
     "cooldown": [
       3
@@ -78,7 +78,7 @@
     "iconPath": "icon_common_weapon_6",
     "defaultCooldown": false,
     "damage": [
-      45
+      28
     ],
     "cooldown": [
       3
@@ -112,7 +112,7 @@
     "iconPath": "icon_common_weapon_6",
     "defaultCooldown": false,
     "damage": [
-      70
+      34
     ],
     "cooldown": [
       3
@@ -146,7 +146,7 @@
     "iconPath": "icon_common_weapon_6",
     "defaultCooldown": false,
     "damage": [
-      95
+      40
     ],
     "cooldown": [
       3
@@ -180,7 +180,7 @@
     "iconPath": "icon_common_weapon_6",
     "defaultCooldown": false,
     "damage": [
-      120
+      40
     ],
     "cooldown": [
       3

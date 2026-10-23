@@ -3,6 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 提取正式方法，替换引擎边界 */
 const { extractClass } = require('./phase0TestHelpers.cjs');
+/** 正式半场倍率与存档校验依赖。 */
+const { BASE_ENEMY_SPAWN_SCALING, validateEnemySpawnScaling } = require('./phase0TestHelpers.cjs').load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
 /** 测试用世界坐标 */
 class Vec3 {
     constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); }
@@ -14,7 +16,7 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'resumeFromSaveWave', 'validateSaveWave', 'resetWaveState', 'resetBossDeathSettlementState',
     'buildActiveWaveState', 'buildNextSpawnTime', 'getBossSaveData', 'getEnemySaveState', 'restoreSavedEnemy',
     'spawnQuestElite',
-], { app, Vec3, BattleUnitType: { ENEMY: 'enemy' } });
+], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleUnitType: { ENEMY: 'enemy' } });
 /** 正式宝箱读写和地块加载方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [
     'getSaveData', 'restoreSaveData', 'onChunkGenerated',
@@ -24,7 +26,7 @@ const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQues
     'getSideQuestSaveData',
 ], { app, BattleMode: { NORMAL: 'normal' }, BattleUnitType: { ENEMY: 'enemy' } });
 /** 正式存档目标校验 */
-const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['validateEnemyState']);
+const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['validateEnemyState'], { validateEnemySpawnScaling });
 
 /** 建立 Boss 波和后续普通波的真实调度上下文 */
 function createSpawn() {

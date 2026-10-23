@@ -6,8 +6,8 @@
     "targetCount": 1,
     "required": true,
     "completionAction": "win",
-    "description": "日落前击杀鬼新娘",
     "duration": -1,
+    "description": "日落前击杀鬼新娘",
     "weight": 0
   },
   "1002": {
@@ -17,8 +17,8 @@
     "targetCount": 1,
     "required": true,
     "completionAction": "win",
-    "description": "存活至日出",
     "duration": -1,
+    "description": "存活至日出",
     "weight": 0
   },
   "1003": {
@@ -28,8 +28,8 @@
     "targetCount": 1,
     "required": false,
     "completionAction": "win",
-    "description": "夜晚80%刷狂暴Boss；击杀提前胜利；不击杀不影响日出胜利",
     "duration": -1,
+    "description": "夜晚80%刷狂暴Boss；击杀提前胜利；不击杀不影响日出胜利",
     "weight": 0
   },
   "2001": {
@@ -72,10 +72,10 @@
     "targetCount": 1,
     "required": false,
     "completionAction": "reward",
+    "startTime": 0,
     "duration": 60,
     "description": "修复方尖碑",
-    "weight": 40,
-    "startTime": 0
+    "weight": 40
   },
   "3002": {
     "questKey": "build_tower",

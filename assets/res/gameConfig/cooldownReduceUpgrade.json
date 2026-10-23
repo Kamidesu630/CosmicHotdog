@@ -1,18 +1,18 @@
 {
   "1": {
-    "cost": 800,
-    "value": 1
+    "cost": 125,
+    "value": 5
   },
   "2": {
-    "cost": 1600,
-    "value": 2
+    "cost": 221,
+    "value": 10
   },
   "3": {
-    "cost": 3200,
-    "value": 3
+    "cost": 356,
+    "value": 15
   },
   "4": {
-    "cost": 4800,
-    "value": 4
+    "cost": 523,
+    "value": 20
   }
 }

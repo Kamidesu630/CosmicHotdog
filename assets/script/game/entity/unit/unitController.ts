@@ -16,11 +16,14 @@ import { UnitRangedAttack } from './unitRangedAttack';
 import { UnitStatus } from './unitStatus';
 import { UnitStats } from './unitStats';
 import { EffectPlayAnim } from '../../common/effectPlayAnim';
+import type { EnemySpawnScaling } from '../../battle/systems/spawn/enemyStageBalance';
 
 const { ccclass } = _decorator;
 
 /** 单位初始化数据 */
 export interface UnitInitData {
+    /** 出生时锁定的半场倍率，用于保存与恢复，属性已在生成入口应用。 */
+    spawnScaling?: Readonly<EnemySpawnScaling>;
     /** 单位对象池键 */
     key: string;
     /** 单位名称 */
@@ -172,7 +175,8 @@ export class UnitController extends BaseWindow {
 
     /** 初始化各项脚本 */
     public addListener(data?: UnitInitData) {
-        this.unitData = data;
+        this.unitData = this.buildSpawnData(data);
+        data = this.unitData;
         this.baseMultiplier = this.readBaseMultiplier(data);
         this._campId = this.readCampId(data);
         this._registeredUnitType = this.resolveRegisteredUnitType();
@@ -219,6 +223,20 @@ export class UnitController extends BaseWindow {
         this.registerUnit();
 
         this.setStatus(UnitStatus.IDLE);
+    }
+
+    /** 实际出生时从未强化的配置构建独立属性，不修改配置缓存或存档倍率。 */
+    private buildSpawnData(data: UnitInitData) {
+        if (data.battleEnemyId !== undefined) {
+            /** 对象池排队结束后才锁定倍率，恢复目标保留存档中的出生倍率。 */
+            const scaling = data.spawnScaling === undefined
+                ? app.combatData.enemySpawnSystems.getSpawnScaling(data.unitType) : data.spawnScaling;
+            data = { ...data, spawnScaling: scaling,
+                health: Number(data.health) * scaling.health, attack: Number(data.attack) * scaling.attack,
+                armor: Number(data.armor) * scaling.armor, speed: Number(data.speed) * scaling.speed,
+                experienceDropMultiplier: data.experienceDropMultiplier * scaling.experience };
+        }
+        return data;
     }
 
     /** 玩家攻击时激活 Boss 仇恨，静止靶场等其他大脑保持原行为 */

@@ -111,8 +111,8 @@ test('去重耗尽显式报错且不保存半轮商品，重复规则缺失或�
     assert.throws(() => new DailyShopData(name => conflicting[name], () => {}, () => 0, () => {}).ensureToday(), /重复规则不一致/);
 });
 
-test('正式配置的装备本轮不重复，允许重复的碎片仍可多次抽中', () => {
-    /** 固定抽取候选末端，使碎片重复出现 */
+test('正式配置的装备本轮不重复，允许重复的消耗品仍可多次抽中', () => {
+    /** 固定抽取候选末端，使复活币重复出现 */
     const originalRandom = Math.random;
     try {
         Math.random = () => 0.999999;
@@ -124,7 +124,7 @@ test('正式配置的装备本轮不重复，允许重复的碎片仍可多次�
         /** 本轮装备编号列表 */
         const equipmentIds = itemIds.filter(id => readConfig('equipmentData')[id] !== undefined);
         assert.equal(new Set(equipmentIds).size, equipmentIds.length);
-        assert.ok(itemIds.filter(id => id === 20002).length > 1);
+        assert.ok(itemIds.filter(id => id === 20005).length > 1);
     } finally {
         Math.random = originalRandom;
     }
@@ -152,6 +152,33 @@ function createShop() {
     });
     return { shop, equipment, fragments, gold: () => gold, setGold: value => { gold = value; }, saved: () => saved };
 }
+
+test('朱砂与复活币使用正式价格、扣费和消耗品入库入口，测试物品仍被拒绝', () => {
+    /** 两个新增商品使用真实商品行，只隔离各自抽取池。 */
+    const goods = readConfig('shopGoodsPoolData');
+    /** 本次商城测试配置。 */
+    const tables = { equipmentData: readConfig('equipmentData'), consumableData: readConfig('consumableData'),
+        shopGoodsPoolData: { 55: { ...goods[55], poolId: 200 }, 57: { ...goods[57], poolId: 201 } },
+        dailyShopSlotData: { 1: { poolId: 200, enabled: 1, buyLimit: 1 }, 2: { poolId: 201, enabled: 1, buyLimit: 1 } } };
+    /** 实际用户购买入口及其必需依赖。 */
+    const app = { dataConfig: { getTable: name => tables[name] }, notification: { emit() {} }, taskSystem: { recordTaskProgressByAdd() {} } };
+    const User = extractClass('assets/script/model/userModel.ts', ['purchaseDailyShopGoods'], { app, AppEventType: { GAME_UPDATE_GOLD: 'gold' } });
+    /** 消耗品库存记录。 */
+    const inventory = new Map();
+    /** 使用正式扣费函数的用户。 */
+    const user = Object.assign(new User(), { _gold: 1000, saveToLocalCache() {}, reportIaaItemChange() {},
+        addConsumableItem: (id, count) => inventory.set(id, count), equipment: { addItem() { assert.fail('消耗品不能按装备发奖'); } } });
+    /** 两个独立限购槽位。 */
+    const shop = new DailyShopData(name => tables[name], () => {}, () => user._gold, (...args) => user.purchaseDailyShopGoods(...args));
+    shop.ensureToday();
+    assert.deepEqual(shop.getOffers().map(offer => offer.price), [150, 600]);
+    assert.equal(shop.buy(1, shop.revision), 'success');
+    assert.equal(shop.buy(2, shop.revision), 'success');
+    assert.equal(user._gold, 250);
+    assert.deepEqual([...inventory], [[20004, 5], [20005, 1]]);
+    tables.shopGoodsPoolData[55].itemId = 20003;
+    assert.throws(() => new DailyShopData(name => tables[name], () => {}, () => 1000, () => {}).ensureToday(), /类型或价格非法/);
+});
 
 test('正式配置生成八个槽位，指定装备池与碎片池有效，关闭重开不重抽', () => {
     /** 当前测试商城 */

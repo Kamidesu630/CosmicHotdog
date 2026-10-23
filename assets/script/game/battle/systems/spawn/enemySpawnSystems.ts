@@ -8,6 +8,7 @@ import type { UnitController, UnitInitData } from '../../../entity/unit/unitCont
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
+import { BASE_ENEMY_SPAWN_SCALING, EnemySpawnScaling } from './enemyStageBalance';
 const { ccclass } = _decorator;
 
 /** GM 默认 Boss 配置编号 */
@@ -15,6 +16,8 @@ const GM_DEFAULT_BOSS_ID = 301;
 
 /** 独立保存的 Boss 或支线精英状态，不保存普通怪物 */
 export interface BattleEnemySaveState {
+    /** 目标出生时的半场倍率，旧存档保持原强度。 */
+    spawnScaling?: Readonly<EnemySpawnScaling>;
     /** 怪物配置编号 */
     enemyId: number;
     /** 世界坐标 */
@@ -409,6 +412,7 @@ export class EnemySpawnSystems extends BaseWindow {
             position: { x: position.x, y: position.y, z: position.z },
             hp: controller.unitStats.currentHp,
             baseMultiplier: controller.baseMultiplier,
+            spawnScaling: controller.unitData.spawnScaling,
             hatred: controller.getSaveHatred(),
             skipBossDeathSettlement: controller.unitData.skipBossDeathSettlement === true,
             wave: controller.unitData.battleSpawnWave,
@@ -443,6 +447,7 @@ export class EnemySpawnSystems extends BaseWindow {
         const position = new Vec3(entry.position.x, entry.position.y, entry.position.z);
         /** 恢复后的目标节点 */
         const node = await this.spawnEnemyByInitData(entry.enemyId, position, entry.baseMultiplier, {
+            spawnScaling: entry.spawnScaling === undefined ? BASE_ENEMY_SPAWN_SCALING : entry.spawnScaling,
             hatred: entry.hatred,
             skipBossDeathSettlement: entry.skipBossDeathSettlement,
             battleSpawnWave: entry.wave,
@@ -1046,6 +1051,7 @@ export class EnemySpawnSystems extends BaseWindow {
         const registry = app.combatData.unitRegistrySystem;
         /** 绑定任务实例标记的精英节点 */
         const enemyNode = await this.spawnEnemyByInitData(enemyId, spawnPosition, saved === undefined ? mapRow.globalMultiplier : saved.baseMultiplier, {
+            ...(saved === undefined ? {} : { spawnScaling: saved.spawnScaling === undefined ? BASE_ENEMY_SPAWN_SCALING : saved.spawnScaling }),
             battleQuestInstanceId: instanceId, skipBossDeathSettlement: true, hatred: true, canBeExecuted: false,
         });
         if (saved !== undefined) {
@@ -1067,7 +1073,16 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
-    /** 取出怪物对象 */
+    /** 按实际初始化时刻读取半场倍率，排队跨中场的单位使用出生时强度。 */
+    public getSpawnScaling(unitType: string): Readonly<EnemySpawnScaling> {
+        if (app.combatData.battleMode === BattleMode.ENDLESS
+            || app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5) {
+            return BASE_ENEMY_SPAWN_SCALING;
+        }
+        return unitType === 'boss' ? this.currentStageRuntime.secondHalfBossScaling : this.currentStageRuntime.secondHalfScaling;
+    }
+
+    /** 取出怪物对象，出生倍率由单位实际初始化时锁定。 */
     private async getEnemyObject(
         enemyId: number,
         spawnWorldPosition: Vec3,

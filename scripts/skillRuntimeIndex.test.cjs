@@ -91,7 +91,7 @@ test('普通武器精确读取五级行，主动与进化技能保留既有配�
     assert.notEqual(runtime.getSkillRuntimeConfig(1006, 5), runtime.getSkillRuntimeConfig(1006));
     assert.equal(runtime.getSkillRuntimeConfig(1006, 5).level, 5);
     assert.throws(() => runtime.getSkillRuntimeConfig(1006, 6), /技能等级配置不存在/);
-    assert.equal(readSkillRuntimeLevelNumberValue(runtime.getSkillRuntimeConfig(1006, 5), 'damageByLevel', 5), 140);
+    assert.equal(readSkillRuntimeLevelNumberValue(runtime.getSkillRuntimeConfig(1006, 5), 'damageByLevel', 5), 120);
 });
 
 test('字段缺失、重复等级及一级缺失直接暴露配置错误', async () => {

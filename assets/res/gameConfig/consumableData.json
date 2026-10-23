@@ -6,7 +6,7 @@
     "itemPath": "item/icon_fragment_1",
     "itemType": "fragment",
     "currencyType": "gold",
-    "price": 1000
+    "price": 250
   },
   "20002": {
     "key": "fragment_2",
@@ -15,7 +15,7 @@
     "itemPath": "item/icon_fragment_2",
     "itemType": "fragment",
     "currencyType": "gold",
-    "price": 1000
+    "price": 250
   },
   "20003": {
     "key": "test",
@@ -39,11 +39,11 @@
   "20004": {
     "key": "enhanceMat_1",
     "name": "朱砂",
-    "desc": "传统符箓绘制和镇邪仪式中的常见材料。",
+    "desc": "传统符箓绘制和镇邪仪式中的常见材料，用于装备强化，从+5升+6开始消耗。",
     "itemPath": "item/icon_item_enhance_1",
     "itemType": "enhanceMat",
     "currencyType": "gold",
-    "price": 500
+    "price": 30
   },
   "20005": {
     "key": "reviveCoin",
@@ -53,6 +53,6 @@
     "itemType": "reviveCoin",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 1000
+    "price": 600
   }
 }

@@ -6,7 +6,7 @@
     "iconPath": "icon_common_weapon_9",
     "defaultCooldown": false,
     "damage": [
-      80
+      225
     ],
     "cooldown": [
       4
@@ -32,7 +32,7 @@
       5
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3,
+    "moveSpeedToDamageRatio": 0.08,
     "scatterProjectileFlySpeed": 1000
   },
   "10091": {
@@ -42,10 +42,10 @@
     "iconPath": "icon_common_weapon_9",
     "defaultCooldown": false,
     "damage": [
-      40
+      120
     ],
     "cooldown": [
-      6
+      4
     ],
     "attrId": [
       1
@@ -68,7 +68,7 @@
       1
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3,
+    "moveSpeedToDamageRatio": 0.08,
     "projectileHitRadiusByLevel": [
       50
     ],
@@ -83,10 +83,10 @@
     "iconPath": "icon_common_weapon_9",
     "defaultCooldown": false,
     "damage": [
-      50
+      120
     ],
     "cooldown": [
-      5
+      4
     ],
     "attrId": [
       1
@@ -109,7 +109,7 @@
       2
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3,
+    "moveSpeedToDamageRatio": 0.08,
     "projectileHitRadiusByLevel": [
       50
     ],
@@ -124,10 +124,10 @@
     "iconPath": "icon_common_weapon_9",
     "defaultCooldown": false,
     "damage": [
-      60
+      144
     ],
     "cooldown": [
-      5
+      4
     ],
     "attrId": [
       1
@@ -150,7 +150,7 @@
       2
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3,
+    "moveSpeedToDamageRatio": 0.08,
     "projectileHitRadiusByLevel": [
       65
     ],
@@ -165,10 +165,10 @@
     "iconPath": "icon_common_weapon_9",
     "defaultCooldown": false,
     "damage": [
-      70
+      144
     ],
     "cooldown": [
-      4
+      3.5
     ],
     "attrId": [
       1
@@ -191,7 +191,7 @@
       3
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3,
+    "moveSpeedToDamageRatio": 0.08,
     "projectileHitRadiusByLevel": [
       65
     ],
@@ -206,10 +206,10 @@
     "iconPath": "icon_common_weapon_9",
     "defaultCooldown": false,
     "damage": [
-      80
+      173
     ],
     "cooldown": [
-      4
+      3.5
     ],
     "attrId": [
       1
@@ -232,7 +232,7 @@
       3
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.3,
+    "moveSpeedToDamageRatio": 0.08,
     "projectileHitRadiusByLevel": [
       65
     ],

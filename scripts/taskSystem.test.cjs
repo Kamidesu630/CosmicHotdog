@@ -132,7 +132,7 @@ test('完成任务不增加活跃值，领取只增加一次，奖励仅在达�
     assert.equal(world.user.taskCycleData.daily.point, 20);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), true);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
-    assert.deepEqual(world.grants, [{ itemId: 501, count: 1 }, { itemId: 20001, count: 1 }]);
+    assert.deepEqual(world.grants, [{ itemId: 501, count: 100 }, { itemId: 20001, count: 1 }, { itemId: 20004, count: 2 }]);
     assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, [1]);
     assert.equal(world.system.getTaskDisplayDataList('daily').at(-1).isFinished, true);
 });
@@ -492,7 +492,7 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     assert.equal(window._dailyVirtualList.data.length, 5);
     assert.equal(window._achievementPanel.active, false);
     assert.equal(window._tabs.filter(tab => tab.pressed.active).length, 1);
-    assert.equal(window._activityPoints.every(point => point.items.length === 2), true);
+    assert.deepEqual(window._activityPoints.map(point => point.items.length), [3, 3, 3, 3, 4]);
     window.views.btnLayout.getChildByName('weekly').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, true, false]);
     assert.deepEqual(window._tabs.map(tab => tab.normal.active), [true, false, true]);
@@ -501,7 +501,7 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     world.user.taskCycleData.weekly.point = 120;
     window.refreshTaskList();
     assert.equal(window._activityBar.fillRange, 1);
-    assert.equal(window._activityPoints.every(point => point.items.length === 2), true);
+    assert.deepEqual(window._activityPoints.map(point => point.items.length), [3, 3, 3, 3, 4]);
     assert.equal(window._activityPoints.every(point => point.light.active), true);
     window.views.btnLayout.getChildByName('achievement').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, false, true]);
@@ -552,6 +552,7 @@ test('五档达标播放动画，领取立即停止对应动画并仅弹出一�
     /** 实际任务环境 */
     const world = await taskWorld(context);
     world.system.getTaskActivityData('daily').rewards[0].rewardCounts = [3, 7];
+    world.system.getTaskActivityData('daily').rewards[0].rewardIds = [501, 20001];
     /** 真实任务窗口 */
     const { window } = taskWindow(world);
     for (const point of window._activityPoints) {
