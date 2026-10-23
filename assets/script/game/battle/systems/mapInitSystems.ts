@@ -1,5 +1,6 @@
 ﻿import { _decorator, instantiate, Node, Prefab, SpriteFrame, Vec2 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
+import { Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleEffectSystem } from './battleEffectSystem/battleEffectSystem';
 import { BattleStatusVfxSystem } from './battleStatusVfxSystem';
@@ -38,7 +39,8 @@ import { resolveEquipmentSets } from '../../../model/equipmentSetRuntime';
 import type { EquipmentSetRow } from '../../../model/equipmentData';
 import type { UnitInitData } from '../../entity/unit/unitController';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
-import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
+import { CHUNK_SIZE, SPAWN_SAFE_RADIUS, SPAWN_CHUNK_RANGE } from './mapGeneration/worldGenerationRules';
+import { deriveSeed } from './mapGeneration/seededRandom';
 import { ChunkStreamingSystem } from './chunkStreamingSystem';
 import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
 import { PoolCapacityPolicy } from '../../../framework/manager/poolItemConfig';
@@ -62,8 +64,8 @@ export class MapInitSystems extends BaseWindow {
     private _chunkStreamingSystem: ChunkStreamingSystem = null;
     /** 战斗系统是否已经显式关闭 */
     private _isBattleSystemsShutdown: boolean = false;
-    /** 测试用世界 Seed */
-    private _worldSeed: number = 9527;
+    /** 本次加载使用的英雄位置，新局随机，续局恢复存档 */
+    private readonly _heroSpawnPosition = new Vec3();
     /** 是否输出九宫格生成调试信息 */
     private _showWorldGenerationDebug: boolean = false;
     constructor(){
@@ -129,6 +131,7 @@ export class MapInitSystems extends BaseWindow {
         };
         let mapData:any = app.dataConfig.getTable("mapData");
         this._mapData = mapData[String(app.combatData.mapId)];
+        this.initWorldGenerationState();
 
         const mapBundleName = this._mapData.bundle;
         await app.loadResMgr.loadBundle(mapBundleName);
@@ -151,7 +154,7 @@ export class MapInitSystems extends BaseWindow {
         this.initMapPathfindingSystems(CHUNK_SIZE, CHUNK_SIZE);
         this.initPlayerCollisionSystem();
         await app.itemRuntimeData.ensureInitialized();
-        this._treasureBoxSystem = new TreasureBoxSystem(this._mapData);
+        this._treasureBoxSystem = new TreasureBoxSystem(this._mapData, app.combatData.spawnChunk);
         this._treasureBoxSystem.restoreSaveData(app.battleSaveSystem.pendingTreasureBoxes);
         app.combatData.dropRegistrySystem.bindTreasureBoxSystem(this._treasureBoxSystem);
         await this._treasureBoxSystem.prepare();
@@ -334,13 +337,7 @@ export class MapInitSystems extends BaseWindow {
 
         this.views['entityRoot'].addChild(player);
 
-        /** 待恢复的英雄世界坐标，旧存档沿用原点出生 */
-        const heroWorldPosition = app.battleSaveSystem.pendingHeroWorldPosition;
-        if (heroWorldPosition === undefined) {
-            player.setWorldPosition(0, 0, 0);
-        } else {
-            player.setWorldPosition(heroWorldPosition.x, heroWorldPosition.y, heroWorldPosition.z);
-        }
+        player.setWorldPosition(this._heroSpawnPosition);
 
         const useHeroId = app.userModel.useHeroId;
         const heroData = app.heroRuntimeData.getHeroRuntime(useHeroId);
@@ -861,6 +858,33 @@ export class MapInitSystems extends BaseWindow {
         await script.waitUntilReady();
     }
 
+    /** 新局先随机出生地块，再随机其安全区内的位置；续局恢复原局记录 */
+    private initWorldGenerationState() {
+        if (app.battleSaveSystem.hasPendingResume) {
+            app.combatData.worldSeed = app.battleSaveSystem.pendingWorldSeed;
+            app.combatData.spawnChunk = { ...app.battleSaveSystem.pendingSpawnChunk };
+            /** 旧存档没有坐标时沿用当时的原点出生规则 */
+            const position = app.battleSaveSystem.pendingHeroWorldPosition;
+            if (position === undefined) {
+                this._heroSpawnPosition.set(0, 0, 0);
+            } else {
+                this._heroSpawnPosition.set(position.x, position.y, position.z);
+            }
+        } else {
+            app.combatData.worldSeed = deriveSeed(9527, `map_${app.combatData.mapId}`);
+            app.combatData.spawnChunk = {
+                x: Math.floor(Math.random() * (SPAWN_CHUNK_RANGE * 2 + 1)) - SPAWN_CHUNK_RANGE,
+                y: Math.floor(Math.random() * (SPAWN_CHUNK_RANGE * 2 + 1)) - SPAWN_CHUNK_RANGE,
+            };
+            /** 非种子随机方向，同关卡重新挑战也会重新抽取 */
+            const angle = Math.random() * Math.PI * 2;
+            /** 预留角色碰撞余量，出生点限制在安全圆的内部 */
+            const radius = Math.sqrt(Math.random()) * SPAWN_SAFE_RADIUS * 0.7;
+            this._heroSpawnPosition.set(app.combatData.spawnChunk.x * CHUNK_SIZE + Math.cos(angle) * radius,
+                app.combatData.spawnChunk.y * CHUNK_SIZE + Math.sin(angle) * radius, 0);
+        }
+    }
+
     /** 初始化动态九宫格程序化世界 */
     private async initProceduralWorld(mapPrefab: Prefab, mapBundleName: string) {
         /** 当前地图预制体目录内的全部资源 */
@@ -905,13 +929,8 @@ export class MapInitSystems extends BaseWindow {
             },
         });
         this._treasureBoxSystem.bindStreamingWorld(this._streamingWorld);
-        /** 按存档位置加载初始地块，旧存档沿用原点区域 */
-        const heroWorldPosition = app.battleSaveSystem.pendingHeroWorldPosition;
-        if (heroWorldPosition === undefined) {
-            this._streamingWorld.initialize(this._worldSeed, 0, 0);
-        } else {
-            this._streamingWorld.initialize(this._worldSeed, heroWorldPosition.x, heroWorldPosition.y);
-        }
+        this._streamingWorld.initialize(app.combatData.worldSeed, this._heroSpawnPosition.x, this._heroSpawnPosition.y,
+            app.combatData.spawnChunk.x, app.combatData.spawnChunk.y);
         this._streamingWorld.completeCurrentChunkGenerationDuringLoading();
         return [];
     }

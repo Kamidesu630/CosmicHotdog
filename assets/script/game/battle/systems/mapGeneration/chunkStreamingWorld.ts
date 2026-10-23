@@ -70,6 +70,10 @@ export class ChunkStreamingWorld {
     private readonly _unloadingChunkMap: Map<string, ChunkInstance> = new Map<string, ChunkInstance>();
     /** 世界 Seed */
     private _worldSeed: number = 0;
+    /** 本局出生地块横坐标，重载时继续保留安全区 */
+    private _spawnChunkX = 0;
+    /** 本局出生地块纵坐标 */
+    private _spawnChunkY = 0;
     /** 当前地块横坐标 */
     private _currentChunkX: number = 0;
     /** 当前地块纵坐标 */
@@ -98,9 +102,11 @@ export class ChunkStreamingWorld {
     }
 
     /** 初始化玩家所在位置周围的九宫格 */
-    public initialize(worldSeed: number, worldX: number, worldY: number) {
+    public initialize(worldSeed: number, worldX: number, worldY: number, spawnChunkX = 0, spawnChunkY = 0) {
         this.clear();
         this._worldSeed = worldSeed;
+        this._spawnChunkX = spawnChunkX;
+        this._spawnChunkY = spawnChunkY;
         /** 初始地块坐标 */
         const coordinate = this.worldToChunk(worldX, worldY);
         this._currentChunkX = coordinate.x;
@@ -303,12 +309,12 @@ export class ChunkStreamingWorld {
         /** 当前地块 Seed */
         const chunkSeed = getChunkSeed(this._worldSeed, chunkX, chunkY);
         /** 当前地块类型 */
-        const chunkType = getChunkType(chunkSeed, chunkX, chunkY);
+        const chunkType = getChunkType(chunkSeed, chunkX, chunkY, this._spawnChunkX, this._spawnChunkY);
         /** 当前四边连接 */
         const connectionSet = getChunkConnectionSet(this._worldSeed, chunkX, chunkY);
         /** 当前保留区域 */
         const reservedAreaList: ReservedArea[] = createConnectionReservedAreaList(connectionSet);
-        if (chunkX === 0 && chunkY === 0) {
+        if (chunkX === this._spawnChunkX && chunkY === this._spawnChunkY) {
             reservedAreaList.push({ shape: 'circle', x: 0, y: 0, radius: SPAWN_SAFE_RADIUS });
         }
         /** 地块半尺寸 */

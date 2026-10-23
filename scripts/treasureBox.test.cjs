@@ -109,6 +109,7 @@ function createBoxSystem(shouldSpawn = true) {
     const system = new BoxMethods();
     const calls = { rolls: 0, pickups: 0, entries: 0, spawns: 0 };
     Object.assign(system, {
+        _startingChunkKey: '0,0',
         _chunkRollMap: new Map(), _openedChunkSet: new Set(), _boxByChunkInstance: new Map(), _runtimeByBox: new Map(), _candidateBoxes: [], _nextBoxId: 1,
         _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(), _nextExtraBoxId: 1,
         _rewardData: { shouldSpawn() { calls.rolls++; return shouldSpawn; }, rollReward() { return [{ kind: 'entry', count: 1 }]; } },
@@ -181,6 +182,25 @@ test('词条数量为2时，开箱完成后向现有选择队列通知两次', (
     assert.equal(calls.entries, 0);
     finished();
     assert.equal(calls.entries, 2);
+});
+
+test('非原点出生地块必出限定奖励宝箱，原点恢复普通概率', () => {
+    /** 零概率地图中，本局出生地块位于远处 */
+    const { system, calls } = createBoxSystem(false);
+    system._startingChunkKey = '-8,6';
+    system.onChunkGenerated({ x: 0, y: 0 }, 1);
+    assert.equal(calls.spawns, 0);
+    system.onChunkGenerated({ x: -8, y: 6 }, 2);
+    assert.equal(calls.spawns, 1);
+    assert.equal(calls.rolls, 1);
+    system._rewardData.rollReward = (random, isStartingBox) => {
+        assert.equal(isStartingBox, true);
+        return [{ kind: 'entry', count: 1 }];
+    };
+    system.pickupBox(system._boxByChunkInstance.get(2).values().next().value)();
+    system.onChunkUnloading(2);
+    system.onChunkGenerated({ x: -8, y: 6 }, 3);
+    assert.equal(calls.spawns, 1);
 });
 
 test('未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50', () => {

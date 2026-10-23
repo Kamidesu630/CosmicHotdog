@@ -211,6 +211,7 @@ test('已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不�
     let rolls = 0;
     /** 读取后的宝箱系统 */
     const after = Object.assign(new Boxes(), { _chunkRollMap: new Map(), _openedChunkSet: new Set(),
+        _startingChunkKey: '0,0',
         _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(),
         _rewardData: { shouldSpawn: () => { rolls++; return true; } },
         findSpawnPosition: () => new Vec3(4000, 0, 0), spawnBox: (key, id, position) => spawned.push({ key, position }) });

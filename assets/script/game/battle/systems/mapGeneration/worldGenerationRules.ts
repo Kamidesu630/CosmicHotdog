@@ -38,6 +38,8 @@ export const CONNECTION_MAX_WIDTH = 500;
 export const CONNECTION_CENTER_RANGE = 500;
 /** 中心地块出生安全半径 */
 export const SPAWN_SAFE_RADIUS = 350;
+/** 无限流送地图的新局出生候选地块半径，横纵坐标均含边界 */
+export const SPAWN_CHUNK_RANGE = 10;
 /** 普通地块类型权重 */
 const CHUNK_TYPE_WEIGHT_LIST: readonly ChunkTypeWeight[] = [
     { type: ChunkType.Open, weight: 70 },
@@ -51,8 +53,8 @@ export function getChunkSeed(worldSeed: number, chunkX: number, chunkY: number) 
 }
 
 /** 根据地块 Seed 和坐标选择类型 */
-export function getChunkType(chunkSeed: number, chunkX: number, chunkY: number) {
-    if (chunkX === 0 && chunkY === 0) {
+export function getChunkType(chunkSeed: number, chunkX: number, chunkY: number, spawnChunkX = 0, spawnChunkY = 0) {
+    if (chunkX === spawnChunkX && chunkY === spawnChunkY) {
         return ChunkType.Open;
     }
     /** 类型随机数生成器 */

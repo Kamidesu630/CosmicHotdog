@@ -43,6 +43,10 @@ export interface BattleSaveSnapshot {
     battleMode: BattleMode;
     /** 地图编号 */
     mapId: number;
+    /** 地图生成种子，旧存档使用开发阶段固定种子 */
+    worldSeed?: number;
+    /** 本局最初的出生地块，旧存档固定为原点地块 */
+    spawnChunk?: { x: number; y: number };
     /** 英雄编号 */
     heroId: number;
     /** 需要重开的波次编号 */
@@ -167,6 +171,8 @@ export class BattleSaveSystem {
             version: this._saveVersion,
             battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
+            worldSeed: app.combatData.worldSeed,
+            spawnChunk: { ...app.combatData.spawnChunk },
             heroId: app.userModel.useHeroId,
             initialWeaponLoadout: { ...app.combatData.heroData.weapon.initialWeaponLoadout },
             wave: waveProgress.wave,
@@ -258,6 +264,22 @@ export class BattleSaveSystem {
             return undefined;
         }
         return this._pendingSnapshot.heroWorldPosition;
+    }
+
+    /** 恢复原局地形，旧存档必须保留当时使用的固定种子 */
+    public get pendingWorldSeed() {
+        if (this._pendingSnapshot === null) {
+            throw new Error('[BattleSaveSystem] 没有待恢复的地图种子');
+        }
+        return this._pendingSnapshot.worldSeed === undefined ? 9527 : this._pendingSnapshot.worldSeed;
+    }
+
+    /** 出生地块独立于英雄当前坐标，旧存档保留原点规则 */
+    public get pendingSpawnChunk() {
+        if (this._pendingSnapshot === null) {
+            throw new Error('[BattleSaveSystem] 没有待恢复的出生地块');
+        }
+        return this._pendingSnapshot.spawnChunk === undefined ? { x: 0, y: 0 } : this._pendingSnapshot.spawnChunk;
     }
 
     /** 旧局内存档不凭当前装备额外增加武器或增伤 */
@@ -376,6 +398,14 @@ export class BattleSaveSystem {
         }
         if (!Number.isInteger(snapshot.mapId) || !Number.isInteger(snapshot.heroId)) {
             throw new Error('[BattleSaveSystem] 地图或英雄编号非法');
+        }
+        if (snapshot.worldSeed !== undefined && (!Number.isInteger(snapshot.worldSeed)
+            || snapshot.worldSeed < 0 || snapshot.worldSeed > 4294967295)) {
+            throw new Error('[BattleSaveSystem] 地图种子非法');
+        }
+        if (snapshot.spawnChunk !== undefined && (snapshot.spawnChunk === null
+            || !Number.isSafeInteger(snapshot.spawnChunk.x) || !Number.isSafeInteger(snapshot.spawnChunk.y))) {
+            throw new Error('[BattleSaveSystem] 出生地块坐标非法');
         }
         if (!Number.isFinite(snapshot.battleElapsedSeconds) || snapshot.battleElapsedSeconds < 0) {
             throw new Error(`[BattleSaveSystem] 局内累计战斗时间非法: battleElapsedSeconds=${snapshot.battleElapsedSeconds}`);

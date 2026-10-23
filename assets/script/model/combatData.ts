@@ -456,6 +456,10 @@ export class CombatData{
         return this._heroData;
     }
 
+    /** 当前战斗的地图种子，随局内进度保存 */
+    public worldSeed = 0;
+    /** 本局出生地块，玩家移动和续局后保持不变 */
+    public spawnChunk = { x: 0, y: 0 };
     /**世界根节点*/
     private _worldRoot:{mapRoot:Node,mapLightRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node} = null;
     /**设置地图根节点*/

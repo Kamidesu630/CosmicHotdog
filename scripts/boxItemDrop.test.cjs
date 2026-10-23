@@ -26,6 +26,7 @@ const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.
 function createBoxes(loaded = true) {
     /** 宝箱系统实例 */
     const boxes = Object.assign(new Boxes(), {
+        _startingChunkKey: '0,0',
         _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(),
         _chunkRollMap: new Map(), _openedChunkSet: new Set(), _runtimeByBox: new Map(), _boxByChunkInstance: new Map(),
         _nextExtraBoxId: 1, _nextBoxId: 1, _pendingBossBoxRewards: 0, _isShutdown: false,

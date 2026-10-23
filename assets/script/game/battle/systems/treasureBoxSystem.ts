@@ -46,6 +46,8 @@ export interface TreasureBoxRuntime {
 export class TreasureBoxSystem {
     /** 当前关卡奖励抽取配置 */
     private readonly _rewardData: TreasureBoxRewardData;
+    /** 本局固定宝箱所属的出生地块 */
+    private readonly _startingChunkKey: string;
     /** 同局每个地块的概率结果与出生位置，防止重新加载重复抽取 */
     private readonly _chunkRollMap = new Map<string, Vec3 | null>();
     /** 本局已经开启宝箱的地块 */
@@ -80,7 +82,10 @@ export class TreasureBoxSystem {
     constructor(
         /** 当前地图宝箱配置 */
         mapData: TreasureBoxMapData,
+        /** 本局实际出生地块，旧调用沿用原点 */
+        spawnChunk: ChunkCoordinate = { x: 0, y: 0 },
     ) {
+        this._startingChunkKey = `${spawnChunk.x},${spawnChunk.y}`;
         this._rewardData = new TreasureBoxRewardData(
             mapData,
             app.dataConfig.getTable<Record<string, TreasureBoxRewardGroup>>('globalDropData'),
@@ -124,7 +129,7 @@ export class TreasureBoxSystem {
         }
         if (!this._chunkRollMap.has(key)) {
             // 起始地块固定生成一个宝箱，沿用地块记录防止重载后重复抽取。
-            this._chunkRollMap.set(key, key === '0,0' || this._isGmGuaranteedSpawn || this._rewardData.shouldSpawn()
+            this._chunkRollMap.set(key, key === this._startingChunkKey || this._isGmGuaranteedSpawn || this._rewardData.shouldSpawn()
                 ? this.findSpawnPosition(coordinate) : null);
         }
         /** 当前地块的宝箱概率结果 */
@@ -365,7 +370,7 @@ export class TreasureBoxSystem {
         this.removeChunkBox(runtime);
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
         /** 起始地块固定宝箱仅抽金币或词条，追加宝箱沿用普通奖励池 */
-        const rewards = this._rewardData.rollReward(Math.random, runtime.extraBoxId === undefined && runtime.chunkKey === '0,0');
+        const rewards = this._rewardData.rollReward(Math.random, runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey);
         app.taskSystem.recordTaskProgressByAdd('openChest', 'inGame', 1);
         /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
         const rewardTasks: Promise<void>[] = [];
