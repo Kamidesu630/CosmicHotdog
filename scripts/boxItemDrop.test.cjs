@@ -14,7 +14,7 @@ const app = { combatData: { worldRoot: { entityRoot: {} },
     playerCollisionSystem: { isWorldPositionWalkable: () => true },
     battleSpatialHashSystem: { register() {}, unregister() {} },
     dropRegistrySystem: { finishTreasureBoxPickup() {} } },
-    notification: { emit() {} }, objectPoolManager: {} };
+    notification: { emit() {} }, objectPoolManager: {}, taskSystem: { recordTaskProgressByAdd() {} } };
 /** 宝箱实际存档、拾取与地图生命周期方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [
     'spawnDroppedBox', 'addExtraBoxRecord', 'spawnBox', 'getSaveData', 'restoreSaveData', 'onChunkGenerated',

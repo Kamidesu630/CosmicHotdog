@@ -46,6 +46,19 @@ test('装备数量为2时，每件重新抽品质和装备，金币数量直接�
     assert.equal(rolls.length, 0);
 });
 
+test('起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置', () => {
+    /** 同时包含装备、经验和宝箱奖励的配置 */
+    const data = new TreasureBoxRewardData({ boxWeights: 0, dropGroupId: 1 }, { '1': {
+        rewardIds: [501, 1, 2, 502, 506], rewardWeights: [60, 30, 1000, 1000, 1000],
+        rewardNum: [80, 2, 1, 1, 1], equipmentQualityWeights: [1, 0, 0, 0, 0],
+    } }, { '101': { grade: 1 } }, () => {});
+    assert.deepEqual(data.rollReward(() => 0, true), [{ kind: 'item', itemId: 501, count: 80 }]);
+    assert.deepEqual(data.rollReward(() => 0.66666, true), [{ kind: 'item', itemId: 501, count: 80 }]);
+    assert.deepEqual(data.rollReward(() => 2 / 3, true), [{ kind: 'entry', count: 2 }]);
+    assert.deepEqual(data.rollReward(() => 0.99999, true), [{ kind: 'entry', count: 2 }]);
+    assert.deepEqual(data.rollReward(() => 0.99999), [{ kind: 'item', itemId: 506, count: 1 }]);
+});
+
 test('奖励数量缺失、长度不一致、零或小数均显式报错', () => {
     for (const rewardNum of [undefined, [], [0], [1.5], [-1], [2147483648]]) {
         assert.throws(() => createRewardData({ rewardIds: [1], rewardWeights: [1], rewardNum, equipmentQualityWeights: [] }), /奖励数量/);
@@ -78,6 +91,7 @@ test('正式关卡配置均可构建宝箱奖励，引用物品和装备有效',
 const app = {
     combatData: { worldRoot: { entityRoot: {} }, battleSpatialHashSystem: { register() {}, unregister() {} } },
     objectPoolManager: {}, notification: { emit() {} },
+    taskSystem: { recordTaskProgressByAdd() {} },
 };
 /** 测试用坐标类型 */
 class Vec3 {
@@ -114,9 +128,9 @@ function createBoxSystem(shouldSpawn = true) {
 test('同局地块重载不重复抽概率，已开启地块不再生成宝箱', () => {
     /** 当前地块测试系统 */
     const { system, calls } = createBoxSystem();
-    system.onChunkGenerated({ x: 0, y: 0 }, 1);
+    system.onChunkGenerated({ x: 1, y: 0 }, 1);
     system.onChunkUnloading(1);
-    system.onChunkGenerated({ x: 0, y: 0 }, 2);
+    system.onChunkGenerated({ x: 1, y: 0 }, 2);
     assert.equal(calls.rolls, 1);
     assert.equal(calls.spawns, 2);
     /** 当前宝箱和动画完成回调 */
@@ -126,9 +140,36 @@ test('同局地块重载不重复抽概率，已开启地块不再生成宝箱',
     box.recycleSelf();
     finished();
     assert.equal(calls.entries, 1);
-    system.onChunkGenerated({ x: 0, y: 0 }, 3);
+    system.onChunkGenerated({ x: 1, y: 0 }, 3);
     assert.equal(calls.spawns, 2);
     assert.equal(system._runtimeByBox.size, 0);
+});
+
+test('起始地块跳过零概率固定生成一个宝箱，重载保留且开启后不再生成', () => {
+    /** 地块概率为零的新局 */
+    const { system, calls } = createBoxSystem(false);
+    system.onChunkGenerated({ x: 0, y: 0 }, 1);
+    assert.equal(calls.rolls, 0);
+    assert.equal(calls.spawns, 1);
+    assert.equal(system._boxByChunkInstance.get(1).size, 1);
+    system.onChunkUnloading(1);
+    system.onChunkGenerated({ x: 0, y: 0 }, 2);
+    assert.equal(calls.rolls, 0);
+    assert.equal(calls.spawns, 2);
+    /** 记录固定宝箱、同地块追加宝箱和其他地块的奖励池选择 */
+    const rewardModes = [];
+    system._rewardData.rollReward = (random, isStartingBox) => {
+        rewardModes.push(isStartingBox);
+        return [{ kind: 'entry', count: 1 }];
+    };
+    system.pickupBox(system._boxByChunkInstance.get(2).values().next().value)();
+    system.onChunkUnloading(2);
+    system.onChunkGenerated({ x: 0, y: 0 }, 3);
+    assert.equal(calls.spawns, 2);
+    system.addExtraBoxRecord({ boxId: 1, chunkKey: '0,0', position: { x: 10, y: 0, z: 0 }, opened: false });
+    system.pickupBox(system.spawnBox('0,0', 3, new Vec3(10, 0), 1))();
+    system.pickupBox(system.spawnBox('1,0', 4, new Vec3(100, 0)))();
+    assert.deepEqual(rewardModes, [true, false, false]);
 });
 
 test('词条数量为2时，开箱完成后向现有选择队列通知两次', () => {
@@ -145,8 +186,8 @@ test('词条数量为2时，开箱完成后向现有选择队列通知两次', (
 test('未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50', () => {
     /** 未命中宝箱概率的地块 */
     const absent = createBoxSystem(false);
-    absent.system.onChunkGenerated({ x: 0, y: 0 }, 1);
-    absent.system.onChunkGenerated({ x: 0, y: 0 }, 2);
+    absent.system.onChunkGenerated({ x: 1, y: 0 }, 1);
+    absent.system.onChunkGenerated({ x: 1, y: 0 }, 2);
     assert.equal(absent.calls.rolls, 1);
     assert.equal(absent.calls.spawns, 0);
     /** 可以拾取宝箱的地块 */
@@ -170,15 +211,15 @@ test('GM当前每个地块追加一个宝箱，后续新地块跳过概率，重
         forEachLoadedChunk(callback) { callback({ x: 0, y: 0 }, 1); callback({ x: 1, y: 0 }, 2); },
     };
     system.onChunkGenerated({ x: 0, y: 0 }, 1);
-    assert.equal(calls.rolls, 1);
+    assert.equal(calls.rolls, 0);
     system.spawnByGm();
-    assert.equal(calls.spawns, 2);
-    system.onChunkGenerated({ x: 2, y: 0 }, 3);
     assert.equal(calls.spawns, 3);
-    assert.equal(calls.rolls, 1);
+    system.onChunkGenerated({ x: 2, y: 0 }, 3);
+    assert.equal(calls.spawns, 4);
+    assert.equal(calls.rolls, 0);
     system.spawnByGm();
-    assert.equal(calls.spawns, 5);
-    assert.equal(system._boxByChunkInstance.get(1).size, 2);
+    assert.equal(calls.spawns, 6);
+    assert.equal(system._boxByChunkInstance.get(1).size, 3);
     system.onChunkUnloading(1);
     assert.equal(system._boxByChunkInstance.has(1), false);
     assert.equal(system._runtimeByBox.size, 3);
@@ -186,7 +227,7 @@ test('GM当前每个地块追加一个宝箱，后续新地块跳过概率，重
     assert.throws(() => system.spawnByGm(), /战斗已关闭/);
     /** 重新开局使用原概率，不继承GM状态 */
     const fresh = createBoxSystem(false);
-    fresh.system.onChunkGenerated({ x: 0, y: 0 }, 1);
+    fresh.system.onChunkGenerated({ x: 1, y: 0 }, 1);
     assert.equal(fresh.calls.spawns, 0);
 });
 

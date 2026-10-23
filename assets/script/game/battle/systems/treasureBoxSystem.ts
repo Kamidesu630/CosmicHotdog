@@ -123,7 +123,9 @@ export class TreasureBoxSystem {
             return;
         }
         if (!this._chunkRollMap.has(key)) {
-            this._chunkRollMap.set(key, this._isGmGuaranteedSpawn || this._rewardData.shouldSpawn() ? this.findSpawnPosition(coordinate) : null);
+            // 起始地块固定生成一个宝箱，沿用地块记录防止重载后重复抽取。
+            this._chunkRollMap.set(key, key === '0,0' || this._isGmGuaranteedSpawn || this._rewardData.shouldSpawn()
+                ? this.findSpawnPosition(coordinate) : null);
         }
         /** 当前地块的宝箱概率结果 */
         const worldPosition = this._chunkRollMap.get(key);
@@ -362,8 +364,8 @@ export class TreasureBoxSystem {
         }
         this.removeChunkBox(runtime);
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
-        /** 奖励类型抽一次，每件装备分别抽品质和装备 */
-        const rewards = this._rewardData.rollReward();
+        /** 起始地块固定宝箱仅抽金币或词条，追加宝箱沿用普通奖励池 */
+        const rewards = this._rewardData.rollReward(Math.random, runtime.extraBoxId === undefined && runtime.chunkKey === '0,0');
         app.taskSystem.recordTaskProgressByAdd('openChest', 'inGame', 1);
         /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
         const rewardTasks: Promise<void>[] = [];

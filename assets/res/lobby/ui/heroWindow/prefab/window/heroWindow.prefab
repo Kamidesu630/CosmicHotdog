@@ -1399,12 +1399,12 @@
     "__prefab": {
       "__id__": 58
     },
-    "_alignFlags": 9,
+    "_alignFlags": 12,
     "_target": null,
     "_left": 3,
     "_right": 647.2829999999999,
     "_top": 1210,
-    "_bottom": 0,
+    "_bottom": 24,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
     "_isAbsLeft": true,

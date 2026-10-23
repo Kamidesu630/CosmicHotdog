@@ -45,6 +45,8 @@ export class TreasureBoxRewardData {
     public readonly boxWeights: number;
     /** 当前关卡奖励组 */
     private readonly _group: TreasureBoxRewardGroup;
+    /** 起始宝箱的奖励权重，仅保留金币和词条 */
+    private readonly _startingRewardWeights: number[];
     /** 按品质缓存可抽取装备编号 */
     private readonly _equipmentIdsByGrade: number[][] = [[], [], [], [], []];
 
@@ -92,6 +94,8 @@ export class TreasureBoxRewardData {
                 throw new Error(`[TreasureBoxRewardData] 预留奖励尚未实现，权重必须为0: id=${rewardId}`);
             }
         }
+        this._startingRewardWeights = this._group.rewardIds.map((id, index) =>
+            id === 501 || id === 1 ? this._group.rewardWeights[index] : 0);
         if (this._group.rewardIds.some((id, index) => id === 2 && this._group.rewardWeights[index] > 0)) {
             this.validateWeights(this._group.equipmentQualityWeights, 'equipmentQualityWeights');
             if (this._group.equipmentQualityWeights.length !== 5) {
@@ -108,6 +112,7 @@ export class TreasureBoxRewardData {
                 }
             }
         }
+        this.validateWeights(this._startingRewardWeights, 'startingRewardWeights');
     }
 
     /** 校验权重配置，不将错误配置转换为默认奖励 */
@@ -129,10 +134,10 @@ export class TreasureBoxRewardData {
         return random() * 100 < this.boxWeights;
     }
 
-    /** 先抽奖励类型，装备奖励再抽品质和同品质装备 */
-    public rollReward(random: () => number = Math.random): TreasureBoxReward[] {
+    /** 起始宝箱只抽金币或词条，普通宝箱抽到装备后再抽品质和装备 */
+    public rollReward(random: () => number = Math.random, isStartingBox = false): TreasureBoxReward[] {
         /** 本次抽中的奖励配置下标 */
-        const index = rollTreasureWeight(this._group.rewardWeights, random);
+        const index = rollTreasureWeight(isStartingBox ? this._startingRewardWeights : this._group.rewardWeights, random);
         /** 当前奖励编号 */
         const rewardId = this._group.rewardIds[index];
         /** 当前奖励数量 */
