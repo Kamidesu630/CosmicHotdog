@@ -41,9 +41,9 @@ test('序列帧及Spine技能攻击动作不触发普攻，恢复普通攻击后
 test('普通技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消',()=>{
     /** 最小战斗边界保留真实计时与结算方法。 */
     const events=[];
-    const app={commonModel:{gameStatus:true},combatData:{unitRegistrySystem:{findTargetsInRangeByWorldPosition:()=>[]}}};
+    const app={commonModel:{gameStatus:true},combatData:{battleTimeSystem:{elapsedSeconds:0},unitRegistrySystem:{findTargetsInRangeByWorldPosition:()=>[]}}};
     const Brain=extractClass('assets/script/game/entity/unit/specialEnemyBrain.ts',[
-        'processFrameTask','completeSpecialBehavior','finishTriggeredAnimation','cancelSpecialBehavior',
+        'update','completeSpecialBehavior','finishTriggeredAnimation','cancelSpecialBehavior',
     ],{app});
     const brain=Object.assign(new Brain(),{_behavior:'bell',_castRemaining:0,_castVersion:0,_indicator:null,
         _triggeredAnimationDuration:0.5,_triggeredRemaining:0,_cooldownSeconds:8,_radius:100,
@@ -53,12 +53,12 @@ test('普通技能效果结算一次后锁定攻击动作0.5秒，暂停冻结�
     brain.completeSpecialBehavior();
     assert.deepEqual(events,['attack']);
     app.commonModel.gameStatus=false;
-    brain.processFrameTask(1);
+    brain.update(1);
     assert.equal(brain._triggeredRemaining,0.5);
     app.commonModel.gameStatus=true;
-    brain.processFrameTask(0.49);
+    brain.update(0.49);
     assert.deepEqual(events,['attack']);
-    brain.processFrameTask(0.02);
+    brain.update(0.02);
     assert.deepEqual(events,['attack','unlock','restore']);
     brain.completeSpecialBehavior();
     brain.cancelSpecialBehavior();

@@ -155,18 +155,18 @@ test('灯笼倒计时暂停冻结，击杀取消；钟怪完成时只有范围�
     const events=[];
     app.commonModel={gameStatus:true};
     app.objectPoolManager={recycle:(...args)=>events.push(['recycle',...args])};
-    app.combatData={unitRegistrySystem:{findTargetsInRangeByWorldPosition:()=>[
+    app.combatData={battleTimeSystem:{elapsedSeconds:0},unitRegistrySystem:{findTargetsInRangeByWorldPosition:()=>[
         {node:{},stats:{isDead:false,takeDamage:damage=>events.push(['damage',damage])}},
     ]},battleEffectSystem:{applyControlEffect:(...args)=>events.push(['control',...args])}};
     /** 实际特殊怪计时与结算方法。 */
     const Brain=extractClass('assets/script/game/entity/unit/specialEnemyBrain.ts',[
-        'processFrameTask','cancelSpecialBehavior','completeSpecialBehavior','finishTriggeredAnimation',
+        'update','cancelSpecialBehavior','completeSpecialBehavior','finishTriggeredAnimation',
     ],{app,UnitStatus:{IDLE:'idle'}});
     /** 生成正在读条的怪物测试实例。 */
     const create=behavior=>{
         /** 当前大脑与最小节点边界。 */
         const brain=new Brain();
-        Object.assign(brain,{_castRemaining:3,_castDuration:3,_cooldown:0,_castVersion:1,_indicator:null,_indicatorView:null,
+        Object.assign(brain,{_castRemaining:3,_castDuration:3,_cooldownUntil:0,_castVersion:1,_indicator:null,_indicatorView:null,
             _center:{},_behavior:behavior,_radius:100,_cooldownSeconds:8,_damageMultiplier:2,_skillId:303,_slowPercent:30,_slowDuration:5,
             _triggeredAnimationDuration:0.5,_triggeredRemaining:0,
             node:{activeInHierarchy:true,worldPosition:{},getWorldPosition(){}},unitStats:{isDead:false,attack:22,currentHp:75},
@@ -176,25 +176,25 @@ test('灯笼倒计时暂停冻结，击杀取消；钟怪完成时只有范围�
     /** 暂停期间不推进三秒倒计时。 */
     const lantern=create('selfDestruct');
     app.commonModel.gameStatus=false;
-    lantern.processFrameTask(5);
+    lantern.update(5);
     assert.equal(lantern._castRemaining,3);
     app.commonModel.gameStatus=true;
-    lantern.processFrameTask(2.99);
+    lantern.update(2.99);
     assert.deepEqual(events,[]);
-    lantern.processFrameTask(0.02);
+    lantern.update(0.02);
     assert.deepEqual(events,[['damage',44]]);
     assert.equal(lantern.unitStats.currentHp,75);
-    lantern.processFrameTask(0.5);
+    lantern.update(0.5);
     assert.equal(lantern.unitStats.currentHp,0);
     /** 击杀触发取消，之后没有爆炸结算。 */
     const killed=create('selfDestruct');
     killed.unitStats.isDead=true;
     killed.cancelSpecialBehavior();
-    killed.processFrameTask(10);
+    killed.update(10);
     assert.equal(events.length,1);
     /** 钟怪只使用slow，同一个技能来源负责刷新而不是叠加。 */
     const bell=create('bell');
-    bell.processFrameTask(3);
+    bell.update(3);
     assert.equal(events[2][1],'slow');
     assert.equal(events[2][2],30);
     assert.equal(events[2][3],5);

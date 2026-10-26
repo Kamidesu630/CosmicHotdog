@@ -8,7 +8,7 @@ import { UnitStatus } from './unitStatus';
 /** 引擎组件注册装饰器 */
 const { ccclass } = _decorator;
 
-/** 普通特殊怪复用普通怪分帧任务，仅施法期间推进计时。 */
+/** 普通决策复用AI分帧，只有施法和触发动作期间启用逐帧推进。 */
 @ccclass('SpecialEnemyBrain')
 export class SpecialEnemyBrain extends EnemyBrain {
     /** 当前怪物行为 */
@@ -19,10 +19,10 @@ export class SpecialEnemyBrain extends EnemyBrain {
     private _castDuration = 0;
     /** 技能生效后攻击动作的配置时长 */
     private _triggeredAnimationDuration = 0.5;
-    /** 技能生效后动作剩余时间，复用普通AI分帧推进 */
+    /** 技能生效后动作剩余时间，逐帧推进至结束 */
     private _triggeredRemaining = 0;
-    /** 下一次技能的剩余冷却 */
-    private _cooldown = 0;
+    /** 技能冷却结束的局内时间，不随AI抽帧重复累计 */
+    private _cooldownUntil = 0;
     /** 技能触发距离平方 */
     private _triggerRangeSq = 0;
     /** 技能作用半径 */
@@ -110,7 +110,7 @@ export class SpecialEnemyBrain extends EnemyBrain {
             }
         }
         this._triggerRangeSq = range * range;
-        this._cooldown = 0;
+        this._cooldownUntil = 0;
     }
 
     public onRecycle() {
@@ -120,6 +120,7 @@ export class SpecialEnemyBrain extends EnemyBrain {
 
     /** 死亡和回收同步撤掉预警，使未完成倒计时不能结算。 */
     public cancelSpecialBehavior() {
+        this.enabled = false;
         this._castVersion += 1;
         if (this._castRemaining > 0 || this._triggeredRemaining > 0) this.unitController.unlockEnemySkillBehavior();
         this._castRemaining = 0;
@@ -133,7 +134,30 @@ export class SpecialEnemyBrain extends EnemyBrain {
 
     public processFrameTask(deltaTime: number) {
         if (!app.commonModel.gameStatus || this.unitStats.isDead || !this.node.activeInHierarchy) return;
-        this._cooldown = Math.max(0, this._cooldown - deltaTime);
+        /** 活跃技能由逐帧更新负责，AI任务不重复推进施法计时。 */
+        if (this._castRemaining > 0 || this._triggeredRemaining > 0) return;
+        /** 当前动作完成后先判断技能，避免普通攻击先占用忙碌状态。 */
+        if (app.combatData.battleTimeSystem.elapsedSeconds >= this._cooldownUntil && !this.unitController.isBusy()
+            && !app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
+            /** 自身位置与玩家身体位置均采用既有攻击坐标 */
+            const hero = app.combatData.heroData;
+            if (!hero.stats.isDead && Vec3.squaredDistance(this.node.worldPosition, hero.node.worldPosition) <= this._triggerRangeSq) {
+                this.unitController.setStatus(UnitStatus.IDLE);
+                this.unitController.lockEnemySkillBehavior();
+                this._castRemaining = this._castDuration;
+                this._castVersion += 1;
+                this.enabled = true;
+                this.showWarning(this._castVersion).catch(error => console.error('[SpecialEnemyBrain] 加载怪物施法预警失败', error));
+                return;
+            }
+        }
+        /** 技能未就绪或不满足范围时，继续既有追击和普通攻击流程。 */
+        super.processFrameTask(deltaTime);
+    }
+
+    /** 只为活跃技能逐帧更新读条、跟随和动作，结束后立即停用。 */
+    protected update(deltaTime: number) {
+        if (!app.commonModel.gameStatus || this.unitStats.isDead || !this.node.activeInHierarchy) return;
         if (this._triggeredRemaining > 0) {
             this._triggeredRemaining = Math.max(0, this._triggeredRemaining - deltaTime);
             if (this._triggeredRemaining === 0) this.finishTriggeredAnimation();
@@ -149,22 +173,6 @@ export class SpecialEnemyBrain extends EnemyBrain {
             if (this._castRemaining === 0) this.completeSpecialBehavior();
             return;
         }
-        /** 当前动作完成后先判断技能，避免普通攻击先占用忙碌状态。 */
-        if (this._cooldown === 0 && !this.unitController.isBusy()
-            && !app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
-            /** 自身位置与玩家身体位置均采用既有攻击坐标 */
-            const hero = app.combatData.heroData;
-            if (!hero.stats.isDead && Vec3.squaredDistance(this.node.worldPosition, hero.node.worldPosition) <= this._triggerRangeSq) {
-                this.unitController.setStatus(UnitStatus.IDLE);
-                this.unitController.lockEnemySkillBehavior();
-                this._castRemaining = this._castDuration;
-                this._castVersion += 1;
-                this.showWarning(this._castVersion).catch(error => console.error('[SpecialEnemyBrain] 加载怪物施法预警失败', error));
-                return;
-            }
-        }
-        /** 技能未就绪或不满足范围时，继续既有追击和普通攻击流程。 */
-        super.processFrameTask(deltaTime);
     }
 
     /** 复用圆形读条范围预警，跨帧完成后核对所属施法。 */
@@ -181,7 +189,7 @@ export class SpecialEnemyBrain extends EnemyBrain {
         this._indicator = indicator;
         this._indicatorView = app.objectPoolManager.getCachedScript<CircularSkillIndicator>(indicator);
         this._indicatorView.setRadius(this._radius);
-        this._indicatorView.setProgress(0);
+        this._indicatorView.setProgress(1 - this._castRemaining / this._castDuration);
         this._indicatorView.refreshIndicator(this.node.worldPosition, Vec3.UP);
         indicator.active = true;
     }
@@ -190,8 +198,9 @@ export class SpecialEnemyBrain extends EnemyBrain {
     private completeSpecialBehavior() {
         this.cancelSpecialBehavior();
         this._triggeredRemaining = this._triggeredAnimationDuration;
+        this.enabled = this._triggeredRemaining > 0;
         this.unitController.unitAnimation.playCustomOnceAnimation('attack');
-        this._cooldown = this._cooldownSeconds;
+        this._cooldownUntil = app.combatData.battleTimeSystem.elapsedSeconds + this._cooldownSeconds;
         if (this._behavior === 'summoner') {
             app.combatData.enemySpawnSystems.spawnSummonedUnits(this.unitController, this._summonUnitIds, this._summonCounts, this._spawnRadius)
                 .catch(error => console.error('[SpecialEnemyBrain] 召唤技能生成单位失败', error));
@@ -213,6 +222,7 @@ export class SpecialEnemyBrain extends EnemyBrain {
 
     /** 动作完成后恢复追踪；自爆先结算一次伤害，播放动作后死亡。 */
     private finishTriggeredAnimation() {
+        this.enabled = false;
         this.unitController.unlockEnemySkillBehavior();
         if (this._behavior === 'selfDestruct') this.unitStats.currentHp = 0;
         else this.unitController.refreshCurrentStatusAnimation();

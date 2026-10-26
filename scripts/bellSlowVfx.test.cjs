@@ -15,7 +15,7 @@ function createBattle(deferSpawn=false){
     const heroNode={name:'player',getChildByName:()=>null};
     const bodyBack={name:'bodyBack'};
     const runtime={unitId:1,node:heroNode,stats:{isDead:false,takeDamage(){}}};
-    const app={commonModel:{gameStatus:true},combatData:{heroData:{node:heroNode,bodyBack},battleTimeSystem:{deltaSeconds:0},
+    const app={commonModel:{gameStatus:true},combatData:{heroData:{node:heroNode,bodyBack},battleTimeSystem:{deltaSeconds:0,elapsedSeconds:0},
         unitRegistrySystem:{getUnitByNode:()=>runtime,getUnit:()=>runtime,findTargetsInRangeByWorldPosition:()=>[runtime]}},objectPoolManager:{
         spawnAndInit:(key,data,parent)=>{
             const node={active:false};

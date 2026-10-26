@@ -17,7 +17,7 @@ function createMonster(id,distance,cooldown=0){
     const target={x:distance,y:0,z:0};
     const events=[];
     /** 可切换暂停及硬控的战斗上下文。 */
-    const app={commonModel:{gameStatus:true},combatData:{heroData:{node:{worldPosition:target},stats:{isDead:false}},
+    const app={commonModel:{gameStatus:true},combatData:{battleTimeSystem:{elapsedSeconds:0},heroData:{node:{worldPosition:target},stats:{isDead:false}},
         battleEffectSystem:{isUnitHardControlled:()=>false},unitRegistrySystem:{getUnitWorldPositionByNode:(_node,position)=>Object.assign(position,{x:0,y:0,z:0})}}};
     const Parent=extractClass('assets/script/game/entity/unit/enemyBrain.ts',['processFrameTask'],{app,UnitStatus});
     const Brain=extractClass('assets/script/game/entity/unit/specialEnemyBrain.ts',['processFrameTask'],{app,UnitStatus,Vec3});
@@ -29,7 +29,7 @@ function createMonster(id,distance,cooldown=0){
         forceStunIdleState(){events.push(['stun']);},unitAnimation:{playIdleAnimation(){},playRunAnimation(){},
             playAttackAnimation(callback){events.push(['attack']);controller.finishAttack=callback;}}});
     const brain=Object.assign(new Brain(),{unitController:controller,unitStats:{...data,isDead:false},node:{activeInHierarchy:true,worldPosition:{x:0,y:0,z:0}},
-        _cooldown:cooldown,_triggeredRemaining:0,_castRemaining:0,_castDuration:skill.reaction,_castVersion:0,_triggerRangeSq:skill.searchRange**2,
+        _cooldownUntil:cooldown,_triggeredRemaining:0,_castRemaining:0,_castDuration:skill.reaction,_castVersion:0,_triggerRangeSq:skill.searchRange**2,
         _attackTimer:data.attackInterval,_attackTarget:target,_selfWorldPosition:{},_heroNode:app.combatData.heroData.node,
         refreshAttackTarget(){},_getAttackTargetWorldPosition:()=>target,shouldChaseCurrentTarget:()=>true,
         showWarning:async()=>events.push(['skill']),completeSpecialBehavior(){throw new Error('测试尚未到技能结算帧');}});
@@ -71,7 +71,7 @@ test('技能就绪时优先施法，冷却时普攻；已有普攻完成后再�
         const cooling=createMonster(id,20,2);
         cooling.brain.processFrameTask(0.1);
         assert.deepEqual(cooling.events,[['attack']]);
-        cooling.brain._cooldown=0;
+        cooling.brain._cooldownUntil=0;
         cooling.brain.processFrameTask(0.1);
         assert.deepEqual(cooling.events,[['attack']]);
         cooling.controller.finishAttack();
