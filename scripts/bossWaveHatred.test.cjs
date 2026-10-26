@@ -1,4 +1,4 @@
-/** 标准测试入口。 */
+﻿/** 标准测试入口。 */
 const test = require('node:test');
 /** 行为断言。 */
 const assert = require('node:assert/strict');
@@ -15,6 +15,7 @@ const app = {
     commonModel: { gameStatus: true },
     combatData: {
         heroData: { node: heroNode },
+        unitRegistrySystem:{getUnitWorldPositionByNode:()=>({})},
         battleMode: BattleMode.NORMAL,
         commonBattleHUD: {
             showEnemyWaveWarning() { bossPresentationEvents.push('warning'); },
@@ -41,15 +42,19 @@ const UnitStatus = { DIE: 'die', IDLE: 'idle', CHASE: 'chase', ATTACK: 'attack' 
 const skillMath = Object.create(Math);
 skillMath.random = () => 0.5;
 /** Boss 与精英共用的初始化、决策与施法方法。 */
+const EnemyBrain = extractClass('assets/script/game/entity/unit/enemyBrain.ts', [
+    'addListener','processFrameTask','castSkill','onRecycle',
+], {app,UnitStatus,BaseEnemySkill:class{},Vec3:{squaredDistance:()=>10000},Math:skillMath});
+/** 精英仅提供策略，基础流程来自正式普通脑。 */
 const EliteBrain = extractClass('assets/script/game/entity/unit/eliteBrain.ts', [
-    'addListener', 'processFrameTask', 'tryCastReadyEliteSkill', 'isTargetInEliteSkillSearchRange',
-    'hasBlockingCastingEliteSkill', 'readUseSkillIdList', 'onRecycle',
-], { app, UnitStatus, Vec3: { distance: () => 100 }, Math: skillMath });
-/** 隔离引擎调度器，记录实际注册次数。 */
-EliteBrain.prototype.registerToCurrentBattleFrameScheduler = function () { this.registrations++; };
+    'addListener','tryCastReadySkill','updateDecisionTimers','onSkillFinished','usesEliteCombatRules',
+    'unregisterFromCurrentAiScheduler',
+], {app,Vec3:{squaredDistance:()=>10000},Math:skillMath});
+Object.setPrototypeOf(EliteBrain.prototype,EnemyBrain.prototype);
+EliteBrain.prototype.registerToCurrentAiScheduler=function(){this.registrations++;};
 /** Boss 仇恨激活及过场控制的正式方法。 */
 const BossBrain = extractClass('assets/script/game/entity/unit/bossBrain.ts', [
-    'addListener', 'activateHatredByPlayerAttack', 'processFrameTask', 'registerToCurrentBattleFrameScheduler',
+    'addListener', 'activateHatredByPlayerAttack', 'processFrameTask', 'registerToCurrentAiScheduler',
 ], { app });
 // 恢复正式源码的继承关系，使 super 调用进入真实精英方法。
 Object.setPrototypeOf(BossBrain.prototype, EliteBrain.prototype);
@@ -69,18 +74,19 @@ function createBoss(hatred) {
     Object.assign(boss, {
         unitController: {
             unitData: { hatred }, getCurrentStatus: () => UnitStatus.IDLE,
-            isBusy: () => false, setStatus(status) { boss.lastStatus = status; },
+            unitMove:{setLocalFlowNavigationEnabled(){}},isBusy: () => false, setStatus(status) { boss.lastStatus = status; },
         },
-        unitStats: { attackInterval: 1, attackRange: 10 },
-        node: { activeInHierarchy: true, worldPosition: {} },
-        _eliteSkillRuntimeList: [], _runtimeVersion: 0,
+        unitStats: { attackInterval: 1, attackRange: 10, isDead:false },
+        node: { activeInHierarchy: true, isValid:true, worldPosition: {}, getComponents:()=>[] },
+        _selfWorldPosition:{},
+        _skills: [], _runtimeVersion: 0,
         _minSkillCastInterval: 3, _maxSkillCastInterval: 6,
         registrations: 0,
         readUseHeroFallback: () => true, cancelExistingEnemySkillComponents() {},
-        initializeEliteSkillRuntime() {},
+        initializeSkills:async()=>{},
         refreshAttackTarget() { this._attackTarget = heroNode; },
         shouldChaseCurrentTarget: () => true,
-        getAttackTargetWorldPosition: () => ({}),
+        _getAttackTargetWorldPosition: () => ({}), readTargetWorldPosition:()=>({}),
     });
     boss.addListener();
     return boss;
@@ -145,7 +151,7 @@ test('未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次�
     boss.activateHatredByPlayerAttack(heroNode);
     assert.equal(boss.registrations, 1);
     assert.deepEqual(bossPresentationEvents, ['awaken']);
-    boss._isEliteSkillReady = true;
+    boss._skillsReady = true;
     boss.processFrameTask(0.5);
     assert.equal(boss._attackTimer, 1.5);
     assert.equal(boss.lastStatus, UnitStatus.CHASE);
@@ -174,23 +180,21 @@ test('Boss 排除冷却中及超范围技能，施法完成后等待随机间隔
     const casts = [];
     /** 创建具有独立冷却、范围与结果的技能运行时。 */
     const skill = (id, ready, range, completed = true) => ({
-        reaction: 2,
-        component: {
+        configReactionDuration: 2,
             isCasting: false, configSearchRange: range,
             isSkillReady: () => ready,
             triggerByTargetNode: async (...args) => { casts.push([id, ...args]); return completed; },
-        },
     });
-    boss._eliteSkillRuntimeList = [skill(101, false, 200), skill(107, true, 50), skill(103, true, 200)];
-    boss._isEliteSkillReady = true;
+    boss._skills = [skill(101, false, 200), skill(107, true, 50), skill(103, true, 200)];
+    boss._skillsReady = true;
     boss.resolveEnemySkillTarget = () => heroNode;
     boss.readTargetWorldPosition = () => ({});
-    boss.unitController.unitMove = { faceTarget() {} };
+    boss.unitController.unitMove = { faceTarget() {}, setLocalFlowNavigationEnabled(){} };
     boss.processFrameTask(0.1);
     await Promise.resolve();
-    assert.deepEqual(casts, [[103, heroNode, 2, false]]);
+    assert.deepEqual(casts, [[103, heroNode]]);
     assert.equal(boss._skillCastIntervalRemaining, 4.5);
-    boss._eliteSkillRuntimeList[0] = skill(101, true, 200);
+    boss._skills[0] = skill(101, true, 200);
     boss.processFrameTask(4.4);
     assert.equal(casts.length, 1);
     assert.equal(boss.lastStatus, UnitStatus.CHASE);
@@ -198,7 +202,7 @@ test('Boss 排除冷却中及超范围技能，施法完成后等待随机间隔
     await Promise.resolve();
     assert.equal(casts[1][0], 101);
     assert.equal(boss._skillCastIntervalRemaining, 4.5);
-    boss._eliteSkillRuntimeList = [skill(103, true, 200, false)];
+    boss._skills = [skill(103, true, 200, false)];
     boss.processFrameTask(4.5);
     await Promise.resolve();
     assert.equal(boss._skillCastIntervalRemaining, 4.5);
@@ -212,13 +216,13 @@ test('精英与 Boss 共用随机选技规则，并覆盖施法间隔的上下�
         /** 本轮实际选中的技能编号。 */
         const chosen = [];
         brain.resolveEnemySkillTarget = () => heroNode;
-        brain.unitController.unitMove = { faceTarget() {} };
+        brain.unitController.unitMove = { faceTarget() {}, setLocalFlowNavigationEnabled(){} };
         brain.readTargetWorldPosition = () => ({});
-        brain._isEliteSkillReady = true;
-        brain._eliteSkillRuntimeList = [101, 103, 104].map(id => ({ reaction: 1, component: {
+        brain._skillsReady = true;
+        brain._skills = [101, 103, 104].map(id => ({ configReactionDuration:1,
             isCasting: false, isSkillReady: () => true, configSearchRange: 200,
             triggerByTargetNode: async () => { chosen.push(id); return true; },
-        } }));
+        }));
         skillMath.random = () => 0;
         brain.processFrameTask(0.1);
         await Promise.resolve();
@@ -246,10 +250,10 @@ test('Boss 过场与阻塞施法期间不启动其他技能，异步完成不能
         isSkillReady: () => true,
         triggerByTargetNode: () => { casts++; return new Promise(resolve => { finishCast = resolve; }); },
     };
-    boss._eliteSkillRuntimeList = [{ component, reaction: 1 }, { component, reaction: 1 }];
-    boss._isEliteSkillReady = true;
+    boss._skills = [component,component];
+    boss._skillsReady = true;
     boss.resolveEnemySkillTarget = () => heroNode;
-    boss.unitController.unitMove = { faceTarget() {} };
+    boss.unitController.unitMove = { faceTarget() {}, setLocalFlowNavigationEnabled() {} };
     app.combatData.isBattleTransitionPlaying = true;
     boss.processFrameTask(1);
     assert.equal(casts, 0);
@@ -319,7 +323,7 @@ test('GM 被动 Boss 出生同样只显示指示器', async () => {
 test('受击激活警告文字准确，异步血条完成后更新首次受击血量', async () => {
     /** 正式 HUD 表现方法。 */
     const Hud = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', [
-        'showEnemyWaveWarning', 'startBossBattleByHatred', 'showBossHp',
+        'showEnemyWaveWarning', 'playNextBattleNotice', 'startBossBattleByHatred', 'showBossHp',
     ], { app });
     /** 本次待创建血条的异步完成回调。 */
     let finishLoading;
@@ -333,6 +337,7 @@ test('受击激活警告文字准确，异步血条完成后更新首次受击�
         _enemyWaveWarningLabel: { string: '' },
         _enemyWaveWarningAnimation: { stop() {}, play() {} },
         views: { waring: { active: false }, topCommonBar: {} },
+        _enemyWaveWarningNode:{active:false},_eventNoticeNode:{active:false},_battleNoticeQueue:[],
         _bossHpBarMap: new Map(), _bossHpLoadingSet: new Set(),
     });
     app.audioMgr.playWaringClip = () => {};
@@ -344,7 +349,7 @@ test('受击激活警告文字准确，异步血条完成后更新首次受击�
     /** 首次攻击触发的异步表现。 */
     const showing = hud.startBossBattleByHatred(stats);
     assert.equal(hud._enemyWaveWarningLabel.string, '你惊动了高危目标');
-    assert.equal(hud.views.waring.active, true);
+    assert.equal(hud._enemyWaveWarningNode.active, true);
     stats.currentHp = 70;
     finishLoading({});
     await showing;

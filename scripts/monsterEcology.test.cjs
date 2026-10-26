@@ -123,19 +123,20 @@ test('辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋�
         unitRegistrySystem:{getUnitByNode:()=>({unitId:1})}},audioMgr:{playEnemyHurtClip(){},playEnemyCriticalHitClip(){}}};
     /** 正式受击方法，锁血分支仍执行完整分类减伤。 */
     context.dataConfig={getTable:readConfig};
-    const Stats=extractClass('assets/script/game/entity/unit/unitStats.ts',['takeDamage','initializePassiveSkills'],{app:context,getEnemySkillConfig,ShowNumber:{showDamage(){}}});
+    const Stats=extractClass('assets/script/game/entity/unit/unitStats.ts',['takeDamage','setDamageTypeMultiplier','removeDamageTypeMultiplier','refreshDamageTypeMultipliers'],{app:context,getEnemySkillConfig,ShowNumber:{showDamage(){}}});
     /** 配置远程抗性的青铜怪。 */
     const bronze=new Stats();
     Object.assign(bronze,{_isDead:false,node:{worldPosition:{}},unitController:{unitData:readConfig('unitData')[106],campId:2,unitType:'enemy',activateBossHatredByPlayerAttack(){}},
         getIncomingDamageBonusPercent:()=>0,hitFlashRed(){},isGmLockHpEnabled:()=>true,calculateTakenDamage:damage=>damage*0.5});
-    bronze.initializePassiveSkills();
+    bronze._damageTypeModifiers=new Map();
+    bronze.setDamageTypeMultiplier(bronze,'RANGED',0.5);
     assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1001,false,false,'RANGED'),27.5);
     assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1005,false,false,'MELEE'),55);
     bronze.unitController.unitData=readConfig('unitData')[105];
-    bronze.initializePassiveSkills();
+    bronze.setDamageTypeMultiplier(bronze,'MELEE',0.5);
     assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1005,false,false,'MELEE'),27.5);
     bronze.unitController.unitData=readConfig('unitData')[101];
-    bronze.initializePassiveSkills();
+    bronze.removeDamageTypeMultiplier(bronze);
     assert.equal(bronze.takeDamage(100,context.combatData.heroData.node,false,1005,false,false,'MELEE'),55);
 });
 
@@ -150,56 +151,40 @@ test('环形弹幕配置引用有效，逐级错位轮次且达到性能上限�
     assert.deepEqual(readConfig('unitData')[203].useSkill,[306]);
 });
 
-test('灯笼倒计时暂停冻结，击杀取消；钟怪完成时只有范围伤害和共享减速',()=>{
-    /** 范围伤害、控制与回收记录。 */
-    const events=[];
-    app.commonModel={gameStatus:true};
-    app.objectPoolManager={recycle:(...args)=>events.push(['recycle',...args])};
-    app.combatData={battleTimeSystem:{elapsedSeconds:0},unitRegistrySystem:{findTargetsInRangeByWorldPosition:()=>[
-        {node:{},stats:{isDead:false,takeDamage:damage=>events.push(['damage',damage])}},
-    ]},battleEffectSystem:{applyControlEffect:(...args)=>events.push(['control',...args])}};
-    /** 实际特殊怪计时与结算方法。 */
-    const Brain=extractClass('assets/script/game/entity/unit/specialEnemyBrain.ts',[
-        'update','cancelSpecialBehavior','completeSpecialBehavior','finishTriggeredAnimation',
-    ],{app,UnitStatus:{IDLE:'idle'}});
-    /** 生成正在读条的怪物测试实例。 */
-    const create=behavior=>{
-        /** 当前大脑与最小节点边界。 */
-        const brain=new Brain();
-        Object.assign(brain,{_castRemaining:3,_castDuration:3,_cooldownUntil:0,_castVersion:1,_indicator:null,_indicatorView:null,
-            _center:{},_behavior:behavior,_radius:100,_cooldownSeconds:8,_damageMultiplier:2,_skillId:303,_slowPercent:30,_slowDuration:5,
-            _triggeredAnimationDuration:0.5,_triggeredRemaining:0,
-            node:{activeInHierarchy:true,worldPosition:{},getWorldPosition(){}},unitStats:{isDead:false,attack:22,currentHp:75},
-            unitController:{unitData:{},campId:2,unitAnimation:{playCustomOnceAnimation(){}},refreshCurrentStatusAnimation(){},unlockEnemySkillBehavior(){},setStatus(){}}});
-        return brain;
-    };
-    /** 暂停期间不推进三秒倒计时。 */
-    const lantern=create('selfDestruct');
-    app.commonModel.gameStatus=false;
+test('灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速',async()=>{
+    /** 真实技能组件在统一战斗上下文中执行。 */
+    const battle=require('./enemySkillTestHelpers.cjs').createSkillContext();
+    const damages=[];
+    battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition=()=>[
+        {node:{},stats:{isDead:false,takeDamage:damage=>damages.push(damage)}},
+    ];
+    const lantern=battle.createSkill(301);
+    const completed=lantern.triggerByTargetNode(battle.app.combatData.heroData.node,3);
+    battle.app.commonModel.gameStatus=false;
     lantern.update(5);
     assert.equal(lantern._castRemaining,3);
-    app.commonModel.gameStatus=true;
+    battle.app.commonModel.gameStatus=true;
     lantern.update(2.99);
-    assert.deepEqual(events,[]);
+    assert.deepEqual(damages,[]);
     lantern.update(0.02);
-    assert.deepEqual(events,[['damage',44]]);
-    assert.equal(lantern.unitStats.currentHp,75);
-    lantern.update(0.5);
-    assert.equal(lantern.unitStats.currentHp,0);
-    /** 击杀触发取消，之后没有爆炸结算。 */
-    const killed=create('selfDestruct');
-    killed.unitStats.isDead=true;
-    killed.cancelSpecialBehavior();
+    assert.equal(await completed,true);
+    assert.deepEqual(damages,[44]);
+    assert.equal(lantern.caster.unitStats.isDead,true);
+    const killed=battle.createSkill(301);
+    const cancelled=killed.triggerByTargetNode(battle.app.combatData.heroData.node,3);
+    killed.caster.unitStats.isDead=true;
+    killed.onCasterDeath();
     killed.update(10);
-    assert.equal(events.length,1);
-    /** 钟怪只使用slow，同一个技能来源负责刷新而不是叠加。 */
-    const bell=create('bell');
-    bell.update(3);
-    assert.equal(events[2][1],'slow');
-    assert.equal(events[2][2],30);
-    assert.equal(events[2][3],5);
-    assert.deepEqual(events[2][4],{sourceType:'monsterBell',sourceId:303,casterNode:bell.node});
-    assert.equal(bell.unitStats.currentHp,75);
+    assert.equal(await cancelled,false);
+    assert.equal(damages.length,1);
+    const bell=battle.createSkill(303);
+    const ringing=bell.triggerByTargetNode(battle.app.combatData.heroData.node,0);
+    const slow=battle.events.find(row=>row[0]==='slow');
+    assert.deepEqual(slow.slice(1,4),['slow',30,5]);
+    assert.deepEqual(slow[4],{sourceType:'monsterBell',sourceId:303,casterNode:bell.node});
+    assert.equal(bell.caster.unitStats.isDead,false);
+    bell.update(0.5);
+    assert.equal(await ringing,true);
 });
 
 test('环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸',async()=>{

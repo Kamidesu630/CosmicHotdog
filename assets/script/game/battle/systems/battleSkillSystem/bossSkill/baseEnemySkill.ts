@@ -50,10 +50,20 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     public initUI(data?: unknown) {
         super.initUI(data);
+        this.addListener();
+    }
+
+    /** 初始化本次技能运行状态 */
+    protected addListener() {
         this.resolveUnitController();
         this.resetCooldownState();
         this.resetTriggeredFinishState();
         this._isSkillStateLocked = false;
+    }
+
+    /** 供独立技能读取所属单位，不重复查找组件 */
+    protected get caster() {
+        return this._unitController;
     }
 
     /** 是否启用自定义施法动画名称 */

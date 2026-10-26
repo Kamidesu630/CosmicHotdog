@@ -1,30 +1,26 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import type { EnemyAiScheduler } from '../../battle/systems/enemyAiScheduler';
+import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
+import { enemySkillFactory } from './enemySkillFactory';
+import { getEnemySkillConfig } from './enemySkillConfig';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
 
 const { ccclass } = _decorator;
 
-/**
- * EnemyBrain - 敌对单位大脑
- *
- * 用途
- * - 负责敌对单位的基础索敌、追击与攻击决策；
- * - 当前默认将玩家作为兜底目标；
- * - 后续可继续拆成波次敌人脑、召唤敌人脑等更细分实现。
- */
+/** 敌方共用战斗AI：技能优先，未施法时继续普攻和追击。 */
 @ccclass('EnemyBrain')
 export class EnemyBrain extends UnitBrainBase {
 
     /** AI 的仇恨目标 */
-    private _attackTarget: Node = null;
+    protected _attackTarget: Node = null;
     /** 玩家节点缓存 */
-    private _heroNode: Node = null;
+    protected _heroNode: Node = null;
     /** 是否启用玩家兜底目标 */
     private _useHeroFallback: boolean = false;
     /** 攻击行为的计时器 */
-    private _attackTimer: number = 0;
+    protected _attackTimer: number = 0;
     /** 目标世界坐标复用缓存 */
     private _attackTargetWorldPosition: Vec3 = new Vec3();
     /** 当前怪物世界坐标复用缓存 */
@@ -32,9 +28,19 @@ export class EnemyBrain extends UnitBrainBase {
     /** 当前绑定的普通怪 AI 调度器 */
     private _registeredEnemyAiScheduler: EnemyAiScheduler = null;
 
-    /**
-     * @description: 初始化，由框架自动调用
-     */
+    /** 本次出生持有的主动技能 */
+    protected _skills: BaseEnemySkill[] = [];
+    /** 主动技能是否全部准备就绪 */
+    protected _skillsReady = false;
+    /** 单位出生版本，隔离对象池复用和异步完成 */
+    protected _runtimeVersion = 0;
+
+    /** 精英保留硬控起手、忙碌期间普攻计时及独立调度规则 */
+    protected get usesEliteCombatRules() {
+        return false;
+    }
+
+    /** 初始化共用战斗上下文 */
     public initUI(data?: any) {
         super.initUI();
         this.addListener();
@@ -46,76 +52,135 @@ export class EnemyBrain extends UnitBrainBase {
         this._useHeroFallback = this.readUseHeroFallback();
         this._attackTarget = null;
         this._attackTimer = this.unitStats.attackInterval;
-        this.unitController.unitMove.setLocalFlowNavigationEnabled(this.unitController.unitData.flying !== true);
-        this.registerToCurrentEnemyAiScheduler();
+        this.unitController.unitMove.setLocalFlowNavigationEnabled(!this.usesEliteCombatRules && this.unitController.unitData.flying !== true);
+        this._runtimeVersion += 1;
+        this._skillsReady = false;
+        this._skills.length = 0;
+        this.enabled = false;
+        /** 清理同一对象上次出生残留的技能状态 */
+        const existingSkills = this.node.getComponents(BaseEnemySkill);
+        for (const skill of existingSkills) skill.cancelSkill();
+        this.initializeSkills(this._runtimeVersion)
+            .catch(error => console.error('[EnemyBrain] 初始化怪物技能失败', error));
+        this.registerToCurrentAiScheduler();
     }
 
-    /** 单位回收到对象池时注销普通怪 AI 调度 */
+    /** 单位回收时统一使异步技能初始化失效并注销调度。 */
     public onRecycle() {
+        this._runtimeVersion += 1;
+        this._skillsReady = false;
+        this._skills.length = 0;
         this.unitController.unitMove.setLocalFlowNavigationEnabled(false);
-        if (this._registeredEnemyAiScheduler === null) {
-            return;
-        }
-        this._registeredEnemyAiScheduler.unregisterEnemyBrain(this);
-        this._registeredEnemyAiScheduler = null;
+        this.unregisterFromCurrentAiScheduler();
     }
 
-    /** 执行一次普通怪物 AI 决策 */
+    /** 普通怪、精英和首领共用主动技能装配，不持有技能的单位无需加载。 */
+    private async initializeSkills(version: number) {
+        /** 配表允许基础单位不配置技能 */
+        const ids = this.unitController.unitData.useSkill as number[];
+        if (ids === undefined) {
+            this._skillsReady = true;
+            return;
+        }
+        if (!Array.isArray(ids)) throw new Error('[EnemyBrain] useSkill必须为技能编号数组');
+        /** 本次出生装配的主动技能 */
+        const skills: BaseEnemySkill[] = [];
+        /** 本次技能准备所属战斗 */
+        const registry = app.combatData.unitRegistrySystem;
+        /** 跨帧资源准备后只允许写入原出生实例 */
+        const isCurrent = () => this.node.isValid && version === this._runtimeVersion
+            && registry === app.combatData.unitRegistrySystem && !this.unitStats.isDead;
+        for (const id of ids) {
+            /** 地图等级只影响既有环形弹幕成长，其他技能读取一级 */
+            const level = id === 108 ? Number(this.unitController.unitData.barrageLevel) : 1;
+            if (getEnemySkillConfig(id, level).index.activationType === 'PASSIVE') continue;
+            /** 同一工厂统一解析编号、等级与脚本 */
+            const definition = enemySkillFactory.getEnemySkillDefinition(id, 'EnemyBrain', level);
+            /** 准备完成且仍属于本次出生的技能实例 */
+            const component = await enemySkillFactory.buildEnemySkillRuntimeComponent(this.node, definition, isCurrent);
+            if (!isCurrent()) return;
+            skills.push(component);
+        }
+        this._skills = skills;
+        this._skillsReady = true;
+    }
+
+    /** 精英覆盖此处推进忙碌期间仍累计的计时。 */
+    protected updateDecisionTimers(deltaTime: number) {
+    }
+
+    /** 所有敌方单位共用一次技能、普攻和追击决策。 */
     public processFrameTask(deltaTime: number) {
-        if (!this.node.activeInHierarchy) {
-            return;
-        }
-        /** 单位已死亡或战斗已暂停时，不再继续决策 */
-        if (this.unitController.getCurrentStatus() === UnitStatus.DIE || !app.commonModel.gameStatus) {
-            return;
-        }
-        if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
+        if (!this.node.activeInHierarchy || this.unitStats.isDead || !app.commonModel.gameStatus
+            || this.unitController.getCurrentStatus() === UnitStatus.DIE) return;
+        this.updateDecisionTimers(deltaTime);
+        /** 硬控对普通单位与精英起手策略的影响沿用原规则 */
+        const hardControlled = app.combatData.battleEffectSystem.isUnitHardControlled(this.node);
+        if (hardControlled) {
             this.unitController.forceStunIdleState();
-            return;
+            if (!this.usesEliteCombatRules) return;
         }
-
-        /** 攻击与待机期间仍按现有分帧频率消解重叠，不切换攻击状态 */
-        this.unitController.unitMove.processStationarySeparation(deltaTime);
-
-        /** 攻击动作等不可打断状态期间，暂停大脑决策 */
-        if (this.unitController.isBusy()) {
-            return;
+        for (const skill of this._skills) {
+            if (skill.isCasting && skill.shouldBlockOtherSkillsDuringCasting) return;
         }
-
-        this._attackTimer += deltaTime;
+        if (!this.usesEliteCombatRules) this.unitController.unitMove.processStationarySeparation(deltaTime);
+        if (this.unitController.isBusy()) return;
         this.refreshAttackTarget();
-        this.unitController.unitMove.setPlayerFlowTargetActive(this._attackTarget === this._heroNode);
+        if (!this.usesEliteCombatRules) {
+            this.unitController.unitMove.setPlayerFlowTargetActive(this._attackTarget === this._heroNode);
+        }
+        if (this._skillsReady && this.tryCastReadySkill()) return;
+        if (hardControlled) return;
+        if (!this.usesEliteCombatRules) this._attackTimer += deltaTime;
         if (this._attackTarget === null) {
             this.unitController.setStatus(UnitStatus.IDLE);
             return;
         }
-
+        /** 普攻与追击统一使用实际受击锚点，保持平方距离比较 */
         const targetWorldPosition = this._getAttackTargetWorldPosition();
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(this.node, this._selfWorldPosition);
-        const offsetX = targetWorldPosition.x - this._selfWorldPosition.x;
-        const offsetY = targetWorldPosition.y - this._selfWorldPosition.y;
-        const offsetZ = targetWorldPosition.z - this._selfWorldPosition.z;
-        const distanceSq = offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ;
-        const attackRangeSq = this.unitStats.attackRange * this.unitStats.attackRange;
-        
-        /** 目标进入攻击范围且冷却结束时，立即进入攻击状态 */
-        if (distanceSq <= attackRangeSq) {
+        /** 当前攻击目标距离平方 */
+        const distanceSq = Vec3.squaredDistance(targetWorldPosition, this._selfWorldPosition);
+        if (distanceSq <= this.unitStats.attackRange * this.unitStats.attackRange) {
             if (this._attackTimer >= this.unitStats.attackInterval) {
                 this.unitController.setStatus(UnitStatus.ATTACK);
                 this._attackTimer = 0;
-            } else {
-                /** 目标虽在攻击范围内，但冷却未结束时原地待机 */
-                this.unitController.setStatus(UnitStatus.IDLE);
-            }
-        }
-        /** 目标不在攻击范围但仍在追击范围内时，进入追击状态 */
-        else if (this.shouldChaseCurrentTarget(distanceSq)) {
-            this.unitController.setStatus(UnitStatus.CHASE);
+            } else this.unitController.setStatus(UnitStatus.IDLE);
             return;
         }
+        this.unitController.setStatus(this.shouldChaseCurrentTarget(distanceSq) ? UnitStatus.CHASE : UnitStatus.IDLE);
+    }
 
-        /** 目标超出追击范围后，回到待机状态 */
-        this.unitController.setStatus(UnitStatus.IDLE);
+    /** 普通单位沿用面向玩家、按配置顺序优先释放技能的规则。 */
+    protected tryCastReadySkill() {
+        if (this._skills.length === 0 || app.combatData.heroData.stats.isDead) return false;
+        /** 普通技能的玩家目标 */
+        const target = app.combatData.heroData.node;
+        /** 普通技能沿用节点坐标距离判定 */
+        const distanceSq = Vec3.squaredDistance(this.node.worldPosition, target.worldPosition);
+        for (const skill of this._skills) {
+            if (skill.isCasting || !skill.isSkillReady() || distanceSq > skill.configSearchRange * skill.configSearchRange) continue;
+            this.unitController.setStatus(UnitStatus.IDLE);
+            this.castSkill(skill, target);
+            return true;
+        }
+        return false;
+    }
+
+    /** 统一技能调用与异步收尾，旧出生的结果不得影响复用后的单位。 */
+    protected castSkill(skill: BaseEnemySkill, target: Node) {
+        /** 本次施法所属出生版本 */
+        const version = this._runtimeVersion;
+        skill.triggerByTargetNode(target).then(() => {
+            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished();
+        }).catch(error => {
+            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished();
+            console.error('[EnemyBrain] 释放怪物技能失败: skillId=' + skill.configSkillId, error);
+        });
+    }
+
+    /** 普通技能依赖自身冷却；精英在此增加既有施法间隔。 */
+    protected onSkillFinished() {
     }
 
     /** 获取当前锁定目标 */
@@ -131,24 +196,22 @@ export class EnemyBrain extends UnitBrainBase {
     }
 
     /** 获取当前攻击目标的受击点世界坐标 */
-    private _getAttackTargetWorldPosition() {
+    protected _getAttackTargetWorldPosition() {
         const targetRuntime = this._readCurrentAttackTargetRuntime();
         if (targetRuntime === null) {
             this._attackTarget = null;
             return this.node.getWorldPosition(this._attackTargetWorldPosition);
         }
 
-        if (this._attackTarget === this._heroNode) {
-            /** 玩家攻击距离判定锚点 */
-            return targetRuntime.hitAreaNode.getWorldPosition(this._attackTargetWorldPosition);
-        }
+        return this.readTargetWorldPosition(this._attackTarget, targetRuntime);
+    }
 
-        /** 目标身体锚点 */
-        const body = targetRuntime.body;
-        if (body !== null) {
-            return body.getWorldPosition(this._attackTargetWorldPosition);
-        }
-        return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._attackTargetWorldPosition);
+    /** 读取任意目标受击坐标，供精英判断技能范围复用。 */
+    protected readTargetWorldPosition(target: Node, runtime = app.combatData.unitRegistrySystem.getUnitByNode(target)) {
+        if (runtime === null) return target.getWorldPosition(this._attackTargetWorldPosition);
+        if (target === this._heroNode) return runtime.hitAreaNode.getWorldPosition(this._attackTargetWorldPosition);
+        if (runtime.body !== null) return runtime.body.getWorldPosition(this._attackTargetWorldPosition);
+        return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(target, this._attackTargetWorldPosition);
     }
 
     /** 刷新当前攻击目标 */
@@ -203,7 +266,7 @@ export class EnemyBrain extends UnitBrainBase {
     }
 
     /** 绑定当前战斗的普通怪 AI 调度器 */
-    private registerToCurrentEnemyAiScheduler() {
+    protected registerToCurrentAiScheduler() {
         /** 当前战斗的普通怪 AI 调度器 */
         const currentEnemyAiScheduler = app.combatData.enemyAiScheduler;
         if (this._registeredEnemyAiScheduler === currentEnemyAiScheduler) {
@@ -214,6 +277,14 @@ export class EnemyBrain extends UnitBrainBase {
         }
         currentEnemyAiScheduler.registerEnemyBrain(this);
         this._registeredEnemyAiScheduler = currentEnemyAiScheduler;
+    }
+
+    /** 普通怪回收时释放普通AI分帧任务。 */
+    protected unregisterFromCurrentAiScheduler() {
+        if (this._registeredEnemyAiScheduler !== null) {
+            this._registeredEnemyAiScheduler.unregisterEnemyBrain(this);
+            this._registeredEnemyAiScheduler = null;
+        }
     }
 
     /** 读取当前攻击目标运行时缓存，兼容目标在攻击命中前已被注销的竞态 */

@@ -1,5 +1,4 @@
-import { _decorator, js, Node, Vec3 } from 'cc';
-import app from '../../../app';
+import { js, Node } from 'cc';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import '../../battle/systems/battleSkillSystem/bossSkill/deathCharge';
 import '../../battle/systems/battleSkillSystem/bossSkill/donutBlast';
@@ -8,19 +7,20 @@ import '../../battle/systems/battleSkillSystem/bossSkill/halfSlash';
 import '../../battle/systems/battleSkillSystem/bossSkill/shockwave';
 import '../../battle/systems/battleSkillSystem/bossSkill/waveBarrage';
 import '../../battle/systems/battleSkillSystem/bossSkill/radialBarrage';
-import { UnitBrainBase } from './unitBrainBase';
 import { getEnemySkillConfig } from './enemySkillConfig';
+import '../../battle/systems/battleSkillSystem/bossSkill/selfDestruct';
+import '../../battle/systems/battleSkillSystem/bossSkill/summonUnits';
+import '../../battle/systems/battleSkillSystem/bossSkill/bell';
+import '../../battle/systems/battleSkillSystem/bossSkill/damageResistance';
 
-const { ccclass } = _decorator;
-
-/** 支持按技能编号初始化硬编码配置的敌方技能 */
-type HardcodedEnemySkillConfig = BaseEnemySkill & {
+/** 支持统一配置初始化及可选资源准备的敌方技能 */
+type ConfigurableEnemySkill = BaseEnemySkill & {
     initializeEnemySkillConfig(skillId: number): void;
     prepareEnemySkillResources?: () => Promise<void>;
 };
 
 /** 敌方技能拆分表配置 */
-export interface EnemySkillTableRow {
+interface EnemySkillTableRow {
     /** 技能业务编号 */
     skillId: number;
     /** 配置行等级 */
@@ -28,32 +28,28 @@ export interface EnemySkillTableRow {
     /** 技能名称 */
     name: string;
     /** 默认反应时长 */
-    reaction: unknown;
+    reaction?: unknown;
     /** 技能伤害 */
     damage?: unknown;
     /** 技能冷却 */
-    cooldown: unknown;
+    cooldown?: unknown;
     [key: string]: unknown;
 }
 
 /** 敌方技能缓存定义 */
-export interface EnemySkillRuntimeDefinition {
+interface EnemySkillDefinition {
     /** 敌方技能编号 */
     skillId: number;
-    /** 敌方技能逻辑类型 */
-    skillType: string;
+    /** 技能激活方式 */
+    activationType: 'ACTIVE' | 'PASSIVE';
     /** 技能脚本表外固定初始化使用的标准编号 */
     initializationSkillId: number;
-    /** 敌方技能名称 */
-    name: string;
-    /** 默认反应时长 */
-    reaction: number;
     /** 技能拆分表名 */
     tableName: string;
     /** 技能拆分表数据 */
     skillRow: EnemySkillTableRow;
     /** 敌方技能脚本构造器 */
-    componentCtor: new () => HardcodedEnemySkillConfig;
+    componentCtor: new () => ConfigurableEnemySkill;
 }
 
 /** 拆分表字段对应的技能组件配置字段 */
@@ -79,6 +75,14 @@ const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
     projectileSpeed: 'configProjectileSpeed',
     rounds: 'configRounds',
     roundInterval: 'configRoundInterval',
+    damageMultiplier: 'configDamageMultiplier',
+    summonUnitIds: 'configSummonUnitIds',
+    summonCounts: 'configSummonCounts',
+    spawnRadius: 'configSpawnRadius',
+    slowPercent: 'configSlowPercent',
+    slowDuration: 'configSlowDuration',
+    damageType: 'configDamageType',
+    reductionPercent: 'configReductionPercent',
 };
 
 /** 敌方技能类型对应的脚本与标准初始化编号 */
@@ -90,135 +94,30 @@ const ENEMY_SKILL_SCRIPT_REGISTRATION_MAP: Map<string, { scriptName: string; ini
     ['waveBarrage', { scriptName: 'WaveBarrage', initializationSkillId: 105 }],
     ['groundFire', { scriptName: 'GroundFire', initializationSkillId: 106 }],
     ['halfSlash', { scriptName: 'HalfSlash', initializationSkillId: 107 }],
+    ['selfDestruct', { scriptName: 'SelfDestruct', initializationSkillId: 301 }],
+    ['summoner', { scriptName: 'SummonUnits', initializationSkillId: 302 }],
+    ['bell', { scriptName: 'Bell', initializationSkillId: 303 }],
+    ['damageResistance', { scriptName: 'DamageResistance', initializationSkillId: 304 }],
 ]);
 
-/** 敌方技能脑通用基类 */
-@ccclass('EnemySkillBrainBase')
-export abstract class EnemySkillBrainBase extends UnitBrainBase {
-    /** 敌方技能定义缓存 */
-    private static _enemySkillDefinitionMap: Map<string, EnemySkillRuntimeDefinition> = new Map();
+/** 统一普通怪、精英和首领的技能脚本注册、参数应用与创建入口。 */
+class EnemySkillFactory {
+    /** 按编号与等级缓存技能定义 */
+    private _enemySkillDefinitionMap = new Map<string, EnemySkillDefinition>();
 
-    /** AI 当前目标 */
-    protected _attackTarget: Node = null;
-
-    /** 玩家节点缓存 */
-    protected _heroNode: Node = null;
-
-    /** 是否启用玩家兜底目标 */
-    protected _useHeroFallback: boolean = false;
-
-    /** 目标世界坐标缓存 */
-    protected _attackTargetWorldPosition: Vec3 = new Vec3();
-
-    /** 获取当前攻击目标 */
-    public get attackTarget(): Node {
-        return this._attackTarget;
-    }
-
-    /** 获取当前攻击目标坐标 */
-    public get attackTargetPosition(): Vec3 {
-        return this.getAttackTargetWorldPosition();
-    }
-
-    /** 刷新当前攻击目标 */
-    protected refreshAttackTarget() {
-        const nearestTarget = app.combatData.unitRegistrySystem.findNearestEnemyNode(
-            this.node,
-            this.unitStats.chaseRange,
-        );
-        if (nearestTarget !== null) {
-            this._attackTarget = nearestTarget;
-            return;
-        }
-
-        if (this.canUseHeroFallback()) {
-            this._attackTarget = this._heroNode;
-            return;
-        }
-
-        this._attackTarget = null;
-    }
-
-    /** 获取当前攻击目标的受击点世界坐标 */
-    protected getAttackTargetWorldPosition() {
-        if (this._attackTarget === null) {
-            return this.node.getWorldPosition(this._attackTargetWorldPosition);
-        }
-        return this.readTargetWorldPosition(this._attackTarget);
-    }
-
-    /** 解析技能释放目标 */
-    protected resolveEnemySkillTarget() {
-        if (this._attackTarget !== null) {
-            return this._attackTarget;
-        }
-        return this._heroNode;
-    }
-
-    /** 取消当前节点上残留的敌方技能组件状态 */
-    protected cancelExistingEnemySkillComponents() {
-        const enemySkillComponentList = this.node.getComponents(BaseEnemySkill);
-        for (let i = 0; i < enemySkillComponentList.length; i++) {
-            enemySkillComponentList[i].cancelSkill();
-        }
-    }
-
-    /** 判断当前目标是否应继续追击 */
-    protected shouldChaseCurrentTarget(distanceToTarget: number) {
-        if (this._attackTarget === this._heroNode) {
-            return this.canUseHeroFallback();
-        }
-        return distanceToTarget <= this.unitStats.chaseRange;
-    }
-
-    /** 判断是否可使用玩家兜底目标 */
-    protected canUseHeroFallback() {
-        if (!this._useHeroFallback) {
-            return false;
-        }
-        if (!this._heroNode) {
-            return false;
-        }
-
-        const heroRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this._heroNode);
-        if (heroRuntime === null) {
-            return false;
-        }
-        if (heroRuntime.campId === this.unitController.campId) {
-            return false;
-        }
-        return this._heroNode.active;
-    }
-
-    /** 读取是否启用玩家兜底目标 */
-    protected readUseHeroFallback() {
-        return this.unitController.unitData.useHeroFallback === true;
-    }
-
-    /** 读取目标世界坐标 */
-    protected readTargetWorldPosition(targetNode: Node) {
-        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-        if (targetRuntime === null) {
-            return targetNode.getWorldPosition(this._attackTargetWorldPosition);
-        }
-        if (targetNode === this._heroNode) {
-            /** 玩家攻击距离判定锚点 */
-            return targetRuntime.hitAreaNode.getWorldPosition(this._attackTargetWorldPosition);
-        }
-        if (targetRuntime.body !== null) {
-            return targetRuntime.body.getWorldPosition(this._attackTargetWorldPosition);
-        }
-        return app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntime.node, this._attackTargetWorldPosition);
-    }
-
-    /** 根据缓存定义创建敌方技能组件 */
-    protected async buildEnemySkillRuntimeComponent(definition: EnemySkillRuntimeDefinition) {
+    /** 同步创建并应用配置，被动技能不进入异步资源准备流程。 */
+    public createEnemySkillRuntimeComponent(node: Node, definition: EnemySkillDefinition) {
+        /** 本次持有的技能编号 */
         const safeSkillId = definition.skillId;
+        /** 已注册的技能构造器 */
         const componentCtor = definition.componentCtor;
 
-        const sameTypeComponentList = this.node.getComponents(componentCtor);
-        let runtimeComponent: HardcodedEnemySkillConfig | null = null;
+        /** 对象池节点上已存在的同类技能 */
+        const sameTypeComponentList = node.getComponents(componentCtor);
+        /** 按编号复用的技能实例 */
+        let runtimeComponent: ConfigurableEnemySkill | null = null;
         for (let i = 0; i < sameTypeComponentList.length; i++) {
+            /** 当前待匹配实例 */
             const currentComponent = sameTypeComponentList[i];
             if ((currentComponent.configSkillId | 0) === safeSkillId) {
                 runtimeComponent = currentComponent;
@@ -226,7 +125,7 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
             }
         }
         if (runtimeComponent === null) {
-            runtimeComponent = this.node.addComponent(componentCtor);
+            runtimeComponent = node.addComponent(componentCtor);
         }
 
         runtimeComponent.initializeEnemySkillConfig(definition.initializationSkillId);
@@ -237,70 +136,89 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
             definition.tableName,
             String(safeSkillId),
         );
+        return runtimeComponent;
+    }
+
+    /** 根据缓存定义创建敌方技能组件 */
+    public async buildEnemySkillRuntimeComponent(node: Node, definition: EnemySkillDefinition, isCurrent: () => boolean) {
+        /** 本次配置对应的技能组件 */
+        const runtimeComponent = this.createEnemySkillRuntimeComponent(node, definition);
         if (typeof runtimeComponent.prepareEnemySkillResources === 'function') {
             await runtimeComponent.prepareEnemySkillResources();
         }
+        if (!isCurrent()) return null;
         runtimeComponent.initUI();
         return runtimeComponent;
     }
 
     /** 获取并缓存敌方技能完整定义 */
-    protected getEnemySkillDefinition(skillId: number, ownerName: string, skillLevel: number = 1) {
+    public getEnemySkillDefinition(skillId: number, ownerName: string, skillLevel: number = 1) {
         if (!Number.isSafeInteger(skillLevel) || skillLevel <= 0) {
             throw new Error(`[${ownerName}] 敌方技能等级非法: skillId=${skillId}, level=${skillLevel}`);
         }
         /** 技能和等级共同组成缓存键 */
         const cacheKey = `${skillId}_${skillLevel}`;
-        const cachedDefinition = EnemySkillBrainBase._enemySkillDefinitionMap.get(cacheKey);
+        /** 已解析的脚本与参数定义 */
+        const cachedDefinition = this._enemySkillDefinitionMap.get(cacheKey);
         if (cachedDefinition !== undefined) {
             return cachedDefinition;
         }
         /** 所有怪物统一通过技能索引读取并缓存参数分表。 */
         const config = getEnemySkillConfig(skillId, skillLevel);
+        /** 错误定位使用的业务编号 */
         const rowKey = String(skillId);
+        /** 配表指定的技能行为类型 */
         const skillType = config.index.skillType;
+        /** 参数所在分表名称 */
         const tableName = config.index.table;
+        /** 对应编号及等级的唯一参数行 */
         const skillRow = config.row as EnemySkillTableRow;
-        if (config.index.activationType !== 'ACTIVE') {
-            throw new Error('[EnemySkillBrainBase] 被动技能不能创建主动技能组件: skillId=' + skillId);
-        }
+
+        /** 行为对应的脚本注册信息 */
         const scriptRegistration = ENEMY_SKILL_SCRIPT_REGISTRATION_MAP.get(skillType);
         if (scriptRegistration === undefined) {
             throw new Error(`[${ownerName}] 敌方技能类型没有对应脚本: skillId=${skillId}, skillType=${skillType}`);
         }
+        /** Cocos脚本注册名称 */
         const scriptName = scriptRegistration.scriptName;
-        const componentCtor = js.getClassByName(scriptName) as (new () => HardcodedEnemySkillConfig) | null | undefined;
+        /** 已加载并注册的技能构造器 */
+        const componentCtor = js.getClassByName(scriptName) as (new () => ConfigurableEnemySkill) | null | undefined;
         if (componentCtor === null || componentCtor === undefined) {
             throw new Error(`[${ownerName}] 敌方技能脚本未注册到 Cocos: skillId=${skillId}, scriptName=${scriptName}`);
         }
-        const definition: EnemySkillRuntimeDefinition = {
+        this.readRequiredStringField(skillRow.name, tableName, rowKey, 'name');
+        if (config.index.activationType === 'ACTIVE') this.parseNonNegativeNumber(skillRow.reaction, tableName, rowKey, 'reaction');
+        /** 工厂内部共享的脚本与参数缓存，AI只保存实际技能组件 */
+        const definition: EnemySkillDefinition = {
             skillId: skillId,
-            skillType: skillType,
+            activationType: config.index.activationType,
             initializationSkillId: scriptRegistration.initializationSkillId,
-            name: this.readRequiredStringField(skillRow.name, tableName, rowKey, 'name'),
-            reaction: this.parseNonNegativeNumber(skillRow.reaction, tableName, rowKey, 'reaction'),
             tableName: tableName,
             skillRow: skillRow,
             componentCtor: componentCtor,
         };
-        EnemySkillBrainBase._enemySkillDefinitionMap.set(cacheKey, definition);
+        this._enemySkillDefinitionMap.set(cacheKey, definition);
         return definition;
     }
 
-    /** 将拆分表数值完整应用到技能组件 */
+    /** 将拆分表的数值、数组及伤害类型应用到技能组件 */
     private applyEnemySkillTableConfig(
-        runtimeComponent: HardcodedEnemySkillConfig,
+        runtimeComponent: ConfigurableEnemySkill,
         skillRow: EnemySkillTableRow,
         tableName: string,
         rowKey: string,
     ) {
+        /** 通过已注册字段写入组件 */
         const componentConfig = runtimeComponent as unknown as Record<string, unknown>;
+        /** 当前参数行字段列表 */
         const fieldNameList = Object.keys(skillRow);
         for (let i = 0; i < fieldNameList.length; i++) {
+            /** 正在应用的分表字段 */
             const fieldName = fieldNameList[i];
             if (fieldName === 'name' || fieldName === 'skillId' || fieldName === 'level') {
                 continue;
             }
+            /** 对应组件配置字段 */
             const componentFieldName = ENEMY_SKILL_CONFIG_FIELD_MAP[fieldName];
             if (componentFieldName === undefined) {
                 throw new Error(`[${this.constructor.name}] 敌方技能拆分表存在未注册字段: table=${tableName}, row=${rowKey}, field=${fieldName}`);
@@ -308,7 +226,22 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
             if (!(componentFieldName in runtimeComponent)) {
                 throw new Error(`[${this.constructor.name}] 敌方技能组件缺少配置字段: table=${tableName}, row=${rowKey}, field=${fieldName}, componentField=${componentFieldName}`);
             }
+            /** 分表原始配置值 */
             const rawValue = skillRow[fieldName];
+            if (fieldName === 'summonUnitIds' || fieldName === 'summonCounts') {
+                if (!Array.isArray(rawValue) || rawValue.some(value => !Number.isSafeInteger(value) || value <= 0)) {
+                    throw new Error('[EnemySkillFactory] 召唤数组必须为正整数: table=' + tableName + ', field=' + fieldName);
+                }
+                componentConfig[componentFieldName] = rawValue.slice();
+                continue;
+            }
+            if (fieldName === 'damageType') {
+                if (rawValue !== 'MELEE' && rawValue !== 'RANGED') {
+                    throw new Error('[EnemySkillFactory] 伤害类型非法: table=' + tableName + ', value=' + rawValue);
+                }
+                componentConfig[componentFieldName] = rawValue;
+                continue;
+            }
             if (typeof rawValue !== 'number' || !Number.isFinite(rawValue)) {
                 throw new Error(`[${this.constructor.name}] 敌方技能拆分表数值非法: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
             }
@@ -316,21 +249,9 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         }
     }
 
-    /** 解析正整数 */
-    protected parsePositiveInteger(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
-        const numberValue = Number(rawValue);
-        if (!Number.isFinite(numberValue)) {
-            throw new Error(`[${this.constructor.name}] 配置字段不是数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        const safeValue = Math.floor(numberValue);
-        if (safeValue <= 0) {
-            throw new Error(`[${this.constructor.name}] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        return safeValue;
-    }
-
     /** 解析非负数 */
     protected parseNonNegativeNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        /** 待校验的秒数或范围 */
         const numberValue = Number(rawValue);
         if (!Number.isFinite(numberValue)) {
             throw new Error(`[${this.constructor.name}] 配置字段不是数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
@@ -341,36 +262,9 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         return numberValue;
     }
 
-    /** 解析可选正数，空值时使用预制体配置 */
-    protected parseOptionalPositiveNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
-        if (rawValue === undefined || rawValue === null) {
-            return null;
-        }
-        const stringValue = String(rawValue).trim();
-        if (stringValue.length <= 0) {
-            return null;
-        }
-        const numberValue = this.parseNonNegativeNumber(rawValue, tableName, rowKey, fieldName);
-        if (numberValue <= 0) {
-            throw new Error(`[${this.constructor.name}] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
-        }
-        return numberValue;
-    }
-
-    /** 解析可选非负数，空值时使用预制体配置 */
-    protected parseOptionalNonNegativeNumber(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
-        if (rawValue === undefined || rawValue === null) {
-            return null;
-        }
-        const stringValue = String(rawValue).trim();
-        if (stringValue.length <= 0) {
-            return null;
-        }
-        return this.parseNonNegativeNumber(rawValue, tableName, rowKey, fieldName);
-    }
-
     /** 读取必填字符串字段 */
     protected readRequiredStringField(rawValue: unknown, tableName: string, rowKey: string, fieldName: string) {
+        /** 去除两端空白的必填文本 */
         const stringValue = String(rawValue).trim();
         if (stringValue.length <= 0) {
             throw new Error(`[${this.constructor.name}] 配置字段不能为空: table=${tableName}, row=${rowKey}, field=${fieldName}`);
@@ -378,3 +272,6 @@ export abstract class EnemySkillBrainBase extends UnitBrainBase {
         return stringValue;
     }
 }
+
+/** 全部敌方单位共享的技能工厂 */
+export const enemySkillFactory = new EnemySkillFactory();

@@ -38,31 +38,27 @@ test('序列帧及Spine技能攻击动作不触发普攻，恢复普通攻击后
     }
 });
 
-test('普通技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消',()=>{
-    /** 最小战斗边界保留真实计时与结算方法。 */
-    const events=[];
-    const app={commonModel:{gameStatus:true},combatData:{battleTimeSystem:{elapsedSeconds:0},unitRegistrySystem:{findTargetsInRangeByWorldPosition:()=>[]}}};
-    const Brain=extractClass('assets/script/game/entity/unit/specialEnemyBrain.ts',[
-        'update','completeSpecialBehavior','finishTriggeredAnimation','cancelSpecialBehavior',
-    ],{app});
-    const brain=Object.assign(new Brain(),{_behavior:'bell',_castRemaining:0,_castVersion:0,_indicator:null,
-        _triggeredAnimationDuration:0.5,_triggeredRemaining:0,_cooldownSeconds:8,_radius:100,
-        unitStats:{isDead:false},node:{activeInHierarchy:true,worldPosition:{}},
-        unitController:{campId:2,unitAnimation:{playCustomOnceAnimation:name=>events.push(name)},
-            unlockEnemySkillBehavior:()=>events.push('unlock'),refreshCurrentStatusAnimation:()=>events.push('restore')}});
-    brain.completeSpecialBehavior();
-    assert.deepEqual(events,['attack']);
-    app.commonModel.gameStatus=false;
-    brain.update(1);
-    assert.equal(brain._triggeredRemaining,0.5);
-    app.commonModel.gameStatus=true;
-    brain.update(0.49);
-    assert.deepEqual(events,['attack']);
-    brain.update(0.02);
-    assert.deepEqual(events,['attack','unlock','restore']);
-    brain.completeSpecialBehavior();
-    brain.cancelSpecialBehavior();
-    assert.equal(brain._triggeredRemaining,0);
+test('独立技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消',async()=>{
+    /** 真实钟声继承完整技能基类，零读条直接进入触发动作。 */
+    const battle=require('./enemySkillTestHelpers.cjs').createSkillContext();
+    const skill=battle.createSkill(303);
+    const completed=skill.triggerByTargetNode(battle.app.combatData.heroData.node,0);
+    assert.equal(skill.isCasting,true);
+    assert.equal(battle.events.filter(row=>row[0]==='attack').length,1);
+    battle.app.commonModel.gameStatus=false;
+    skill.update(1);
+    assert.equal(skill.isCasting,true);
+    battle.app.commonModel.gameStatus=true;
+    skill.update(0.49);
+    assert.equal(skill.isCasting,true);
+    skill.update(0.02);
+    assert.equal(await completed,true);
+    assert.equal(skill.isCasting,false);
+    assert.equal(skill.enabled,false);
+    const cancelled=skill.triggerByTargetNode(battle.app.combatData.heroData.node,3,true);
+    skill.cancelSkill();
+    assert.equal(await cancelled,false);
+    assert.equal(skill.isCasting,false);
 });
 
 test('所有主动技能默认配置0.5秒，环形弹幕末轮等待动作完成且不多发弹丸',()=>{

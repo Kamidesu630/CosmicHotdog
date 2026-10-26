@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /** 自动化测试与数值断言 */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -36,6 +36,9 @@ function load(relativePath, app) {
         if (name.endsWith('/app')) return { default: app };
         if (name.endsWith('/baseWindow')) return { BaseWindow };
         if (name.endsWith('/localFlowFieldTypes')) return { MonsterNavigationMode: { DIRECT: 0 } };
+        if (name.endsWith('/baseEnemySkill')) return { BaseEnemySkill: class {} };
+        if (name === './enemySkillFactory') return { enemySkillFactory: {} };
+        if (name === './enemySkillConfig') return {};
         if (name === './unitBrainBase') return { UnitBrainBase: BaseWindow };
         if (name === './unitStatus') return { UnitStatus: { IDLE: 0, CHASE: 1, ATTACK: 2, DIE: 3 } };
         throw new Error(`避让测试出现未声明依赖：${name}`);
@@ -197,6 +200,7 @@ test('攻击忙碌期间仍执行静止分离，死亡、硬控和暂停期间�
     /** 本轮单位状态 */
     let status = 2;
     brain.node = { activeInHierarchy: true };
+    brain.unitStats = { isDead: false };
     brain.unitController = {
         getCurrentStatus: () => status, isBusy: () => true,
         forceStunIdleState() {}, unitMove: { processStationarySeparation() { calls++; } },

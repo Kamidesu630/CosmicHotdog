@@ -202,14 +202,14 @@ test('怪物技能按编号和等级缓存，应用组件时排除新增元数�
         getTable: name => name === 'deathCharge' ? table : readConfig(name),
     } } }, './unitBrainBase': { UnitBrainBase: class {} },
     '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill': { BaseEnemySkill: class {} } };
-    for (const name of ['deathCharge', 'radialBarrage', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage']) {
+    for (const name of ['deathCharge', 'radialBarrage', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance']) {
         dependencies[`../../battle/systems/battleSkillSystem/bossSkill/${name}`] = {};
     }
     dependencies['./enemySkillConfig'] = loadSource('assets/script/game/entity/unit/enemySkillConfig.ts', dependencies);
     /** 完整正式怪物技能脑模块。 */
-    const { EnemySkillBrainBase } = loadSource('assets/script/game/entity/unit/enemySkillBrainBase.ts', dependencies);
+    const { enemySkillFactory } = loadSource('assets/script/game/entity/unit/enemySkillFactory.ts', dependencies);
     /** 脑实例与两级定义。 */
-    const brain = new EnemySkillBrainBase();
+    const brain = enemySkillFactory;
     /** 默认等级定义。 */
     const first = brain.getEnemySkillDefinition(101, '测试怪物');
     /** 二级定义。 */
@@ -225,7 +225,7 @@ test('怪物技能按编号和等级缓存，应用组件时排除新增元数�
     brain.applyEnemySkillTableConfig(component, second.skillRow, 'deathCharge', 'other');
     assert.equal(component.configDamage, 200);
     assert.equal(Object.hasOwn(component, 'configLevel'), false);
-    EnemySkillBrainBase._enemySkillDefinitionMap.clear();
+    brain._enemySkillDefinitionMap.clear();
     table.duplicate = table.other;
     Object.assign(dependencies['./enemySkillConfig'], loadSource('assets/script/game/entity/unit/enemySkillConfig.ts', dependencies));
     assert.throws(() => brain.getEnemySkillDefinition(101, '测试怪物', 2), /等级配置重复/);

@@ -7,7 +7,6 @@ import { EnemyHpBar } from '../../battle/ui/enemyHpBar';
 import { ShowNumber } from '../../battle/ui/showNumber';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import type { UnitController } from './unitController';
-import { EnemySkillIndexRow, getEnemySkillConfig } from './enemySkillConfig';
 
 const { ccclass } = _decorator;
 
@@ -28,6 +27,8 @@ export class UnitStats extends BattleAttributeStats {
     private _meleeDamageMultiplier = 1;
     /** 被动技能合并后的远程受伤倍率，每次出生重新计算 */
     private _rangedDamageMultiplier = 1;
+    /** 按来源保存伤害类型修正，只在来源变化时重算倍率 */
+    private _damageTypeModifiers = new Map<object, { damageType: 'MELEE' | 'RANGED'; multiplier: number }>();
     /** 掉落散落半径 */
     private _dropScatterRadius: number = 70;
 
@@ -95,7 +96,8 @@ export class UnitStats extends BattleAttributeStats {
         this._lastDamageAllowsEquipmentSet = false;
         this._deathExperienceDropMultiplier = 1;
         this._deathExperienceDropReplacementItemId = 0;
-        this.initializePassiveSkills();
+        this._damageTypeModifiers.clear();
+        this.refreshDamageTypeMultipliers();
         const baseMultiplier = this.readBaseMultiplier();
         this._baseSpeed = this.readUnitNumber('speed');
         this._baseMaxHealth = this.readUnitNumber('health') * baseMultiplier;
@@ -116,28 +118,27 @@ export class UnitStats extends BattleAttributeStats {
         }
     }
 
-    /** 初始化时缓存被动减伤，普通怪和精英、首领共用，不参与技能轮询。 */
-    private initializePassiveSkills() {
+    /** 按来源注册通用伤害类型修正，同一来源重复应用会覆盖旧值。 */
+    public setDamageTypeMultiplier(source: object, damageType: 'MELEE' | 'RANGED', multiplier: number) {
+        if ((damageType !== 'MELEE' && damageType !== 'RANGED') || !Number.isFinite(multiplier) || multiplier < 0) {
+            throw new Error('[UnitStats] 伤害类型修正非法: type=' + damageType + ', multiplier=' + multiplier);
+        }
+        this._damageTypeModifiers.set(source, { damageType, multiplier });
+        this.refreshDamageTypeMultipliers();
+    }
+
+    /** 技能撤销时移除自身来源，不影响其他被动效果。 */
+    public removeDamageTypeMultiplier(source: object) {
+        if (this._damageTypeModifiers.delete(source)) this.refreshDamageTypeMultipliers();
+    }
+
+    /** 仅在修正增删时合并，命中时直接读取缓存。 */
+    private refreshDamageTypeMultipliers() {
         this._meleeDamageMultiplier = 1;
         this._rangedDamageMultiplier = 1;
-        /** 未配置技能的单位无需读取技能表 */
-        const skills = this.unitController.unitData.useSkill as number[];
-        if (skills === undefined) return;
-        /** 技能激活方式索引 */
-        const index = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>('enemySkillData');
-        for (const skillId of skills) {
-            if (index[skillId].activationType !== 'PASSIVE') continue;
-            /** 当前被动技能配置 */
-            const config = getEnemySkillConfig(skillId);
-            /** 独立减伤百分比 */
-            const reduction = Number(config.row.reductionPercent);
-            if (config.index.skillType !== 'damageResistance'
-                || !['MELEE', 'RANGED'].includes(String(config.row.damageType))
-                || !Number.isFinite(reduction) || reduction < 0 || reduction > 100) {
-                throw new Error('[UnitStats] 被动减伤配置非法: skillId=' + skillId);
-            }
-            if (config.row.damageType === 'MELEE') this._meleeDamageMultiplier *= 1 - reduction / 100;
-            else this._rangedDamageMultiplier *= 1 - reduction / 100;
+        for (const modifier of this._damageTypeModifiers.values()) {
+            if (modifier.damageType === 'MELEE') this._meleeDamageMultiplier *= modifier.multiplier;
+            else this._rangedDamageMultiplier *= modifier.multiplier;
         }
     }
 
@@ -271,8 +272,15 @@ export class UnitStats extends BattleAttributeStats {
         }
     }
 
-    /** 血量归零后执行单位死亡链路 */
-    protected onCurrentHealthZero() {
+    /** 自爆生效后立即死亡，只为本次结算指定表现，不保留到对象池下一生命周期。 */
+    public dieBySelfDestruct() {
+        if (this._isDead) return;
+        this._currentHealth = 0;
+        this.onCurrentHealthZero(true);
+    }
+
+    /** 血量归零后执行统一死亡结算，自爆仅替换控制器的死亡表现。 */
+    protected onCurrentHealthZero(isSelfDestruct = false) {
         if (this._isDead) {
             return;
         }
@@ -302,7 +310,7 @@ export class UnitStats extends BattleAttributeStats {
         if (this.isBossUnit() && this.unitController.unitData.skipBossDeathSettlement !== true) {
             app.notification.emit(AppEventType.BOSS_DEAD_EVENT, deathDropCount);
         }
-        this.unitController.die();
+        this.unitController.die(isSelfDestruct);
     }
 
     /** 显示血条 */

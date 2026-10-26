@@ -19,9 +19,8 @@ function createMonster(id,distance,cooldown=0){
     /** 可切换暂停及硬控的战斗上下文。 */
     const app={commonModel:{gameStatus:true},combatData:{battleTimeSystem:{elapsedSeconds:0},heroData:{node:{worldPosition:target},stats:{isDead:false}},
         battleEffectSystem:{isUnitHardControlled:()=>false},unitRegistrySystem:{getUnitWorldPositionByNode:(_node,position)=>Object.assign(position,{x:0,y:0,z:0})}}};
-    const Parent=extractClass('assets/script/game/entity/unit/enemyBrain.ts',['processFrameTask'],{app,UnitStatus});
-    const Brain=extractClass('assets/script/game/entity/unit/specialEnemyBrain.ts',['processFrameTask'],{app,UnitStatus,Vec3});
-    Object.setPrototypeOf(Brain.prototype,Parent.prototype);
+    const Brain=extractClass('assets/script/game/entity/unit/enemyBrain.ts',
+        ['processFrameTask','tryCastReadySkill','castSkill','onSkillFinished','updateDecisionTimers'],{app,UnitStatus,Vec3});
     const Controller=extractClass('assets/script/game/entity/unit/unitController.ts',['setStatus','getCurrentStatus','isBusy','lockEnemySkillBehavior'],{UnitStatus});
     const Move=extractClass('assets/script/game/entity/unit/unitMove.ts',['moveToAttackRange']);
     const move=Object.assign(new Move(),{startMovement(){events.push(['move',this._attackRange]);},stop(){},faceTarget(){},processStationarySeparation(){},setPlayerFlowTargetActive(){}});
@@ -29,11 +28,14 @@ function createMonster(id,distance,cooldown=0){
         forceStunIdleState(){events.push(['stun']);},unitAnimation:{playIdleAnimation(){},playRunAnimation(){},
             playAttackAnimation(callback){events.push(['attack']);controller.finishAttack=callback;}}});
     const brain=Object.assign(new Brain(),{unitController:controller,unitStats:{...data,isDead:false},node:{activeInHierarchy:true,worldPosition:{x:0,y:0,z:0}},
-        _cooldownUntil:cooldown,_triggeredRemaining:0,_castRemaining:0,_castDuration:skill.reaction,_castVersion:0,_triggerRangeSq:skill.searchRange**2,
+        _cooldownUntil:cooldown,_skillsReady:true,_skills:[],
         _attackTimer:data.attackInterval,_attackTarget:target,_selfWorldPosition:{},_heroNode:app.combatData.heroData.node,
         refreshAttackTarget(){},_getAttackTargetWorldPosition:()=>target,shouldChaseCurrentTarget:()=>true,
-        showWarning:async()=>events.push(['skill']),completeSpecialBehavior(){throw new Error('测试尚未到技能结算帧');}});
+        });
     Object.defineProperty(brain,'attackTargetPosition',{get:()=>target});
+    /** 技能接口替身只隔离施法过程，技能优先与普攻决策执行真实代码。 */
+    brain._skills=[{isCasting:false,configSearchRange:skill.searchRange,isSkillReady:()=>brain._cooldownUntil<=0,
+        triggerByTargetNode:async()=>{events.push(['skill']);brain._castRemaining=skill.reaction;}}];
     controller.unitBrain=brain;
     controller.unitStats=brain.unitStats;
     return {app,brain,controller,events,skill};

@@ -1,0 +1,39 @@
+import { _decorator } from 'cc';
+import app from '../../../../../app';
+import { CircularEnemySkill } from './circularEnemySkill';
+
+/** 引擎组件注册装饰器 */
+const { ccclass } = _decorator;
+
+/** 钟声技能：范围伤害并通过通用控制系统附加减速及玩家减速特效。 */
+@ccclass('Bell')
+export class Bell extends CircularEnemySkill {
+    /** 相对单位攻击力的伤害倍率 */
+    public configDamageMultiplier = 0;
+    /** 命中后的减速百分比 */
+    public configSlowPercent = 0;
+    /** 减速持续秒数 */
+    public configSlowDuration = 0;
+
+    protected validateConfig() {
+        super.validateConfig();
+        if (!Number.isFinite(this.configDamageMultiplier) || this.configDamageMultiplier < 0
+            || !Number.isFinite(this.configSlowPercent) || this.configSlowPercent <= 0 || this.configSlowPercent > 100
+            || !Number.isFinite(this.configSlowDuration) || this.configSlowDuration <= 0) {
+            throw new Error('[Bell] 钟声伤害或减速配置非法: skillId=' + this.configSkillId);
+        }
+    }
+
+    protected applySkillEffect() {
+        /** 钟声生效帧内的敌对目标 */
+        const targets = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
+            this.node.worldPosition, this.caster.campId, this.configRadius);
+        for (const target of targets) {
+            target.stats.takeDamage(this.caster.unitStats.attack * this.configDamageMultiplier, this.node);
+            if (!target.stats.isDead) {
+                app.combatData.battleEffectSystem.applyControlEffect('slow', this.configSlowPercent, this.configSlowDuration,
+                    { sourceType: 'monsterBell', sourceId: this.configSkillId, casterNode: this.node }, target.node);
+            }
+        }
+    }
+}

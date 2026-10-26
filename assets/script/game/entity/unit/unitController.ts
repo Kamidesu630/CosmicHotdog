@@ -6,7 +6,8 @@ import { EliteBrain } from './eliteBrain';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { EnemyBrain } from './enemyBrain';
-import { SpecialEnemyBrain } from './specialEnemyBrain';
+import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
+import { enemySkillFactory } from './enemySkillFactory';
 import { getBrideSkillProgress, resolveWolfSpeed } from '../../battle/systems/spawn/monsterEcology';
 import { NeutralBrain } from './neutralBrain';
 import { UnitAnimation } from './unitAnimation';
@@ -73,7 +74,8 @@ const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     boss: BossBrain,
     elites: EliteBrain,
     enemy: EnemyBrain,
-    specialEnemy: SpecialEnemyBrain,
+    // 兼容现有配表与存档名称，技能能力统一由普通脑提供。
+    specialEnemy: EnemyBrain,
     neutral: NeutralBrain,
 };
 
@@ -223,6 +225,7 @@ export class UnitController extends BaseWindow {
         
         this.unitStats.initUI();
         this.unitBrain.initUI();
+        this.initializePassiveSkills();
         this.resetEnemySkillBehaviorLock();
         this.unitMove.initUI();
         this.unitAnimation.initUI();
@@ -476,9 +479,32 @@ export class UnitController extends BaseWindow {
         return this._registeredUnitType;
     }
 
+    /** 被动通过同一技能工厂装配，普通怪、精英与首领均可持有。 */
+    private initializePassiveSkills() {
+        /** 未持有技能的基础单位不需要读取技能定义 */
+        const ids = this.unitData.useSkill as number[];
+        if (ids === undefined) return;
+        for (const id of ids) {
+            /** 主动技能仍由对应大脑加载与调度 */
+            const definition = enemySkillFactory.getEnemySkillDefinition(id, 'UnitController');
+            if (definition.activationType !== 'PASSIVE') continue;
+            enemySkillFactory.createEnemySkillRuntimeComponent(this.node, definition).initUI();
+        }
+    }
+
+    /** 回收时统一取消技能，避免依赖某种怪物大脑。 */
+    private cancelEnemySkills() {
+        /** 当前节点拥有的全部敌方技能组件 */
+        const skills = this.node.getComponents(BaseEnemySkill);
+        for (const skill of skills) skill.cancelSkill();
+    }
+
     /** 单位死亡 */
-    public die() {
-        if (this.unitBrain instanceof SpecialEnemyBrain) this.unitBrain.cancelSpecialBehavior();
+    public die(isSelfDestruct = false) {
+        if (isSelfDestruct) {
+            this.recycle();
+            return;
+        }
         this.setStatus(UnitStatus.DIE);
     }
 
@@ -498,6 +524,7 @@ export class UnitController extends BaseWindow {
             app.notification.emit(AppEventType.BATTLE_QUEST_TARGET_RECYCLED, this.unitData.battleQuestInstanceId);
         }
         this.unitMove.stop();
+        this.cancelEnemySkills();
         this.unitBrain.onRecycle();
         this.unitStats.recycleHpUi();
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
@@ -596,7 +623,9 @@ export class UnitController extends BaseWindow {
         }
         let unitBrainComponent = this._unitBrainComponentMap.get(brainType);
         if (unitBrainComponent === undefined) {
-            unitBrainComponent = this.getComponent(brainCtor) || this.node.addComponent(brainCtor);
+            // 精英和首领继承普通脑，按实际构造器匹配，避免取得错误的派生策略。
+            unitBrainComponent = this.node.getComponents(brainCtor).find(component => component.constructor === brainCtor);
+            if (unitBrainComponent === undefined) unitBrainComponent = this.node.addComponent(brainCtor);
             this._unitBrainComponentMap.set(brainType, unitBrainComponent);
         }
         return unitBrainComponent;

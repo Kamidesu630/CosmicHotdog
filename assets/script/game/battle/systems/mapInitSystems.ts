@@ -222,6 +222,10 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossDropGoldLine','prefab/effect/goldLine',10,100,'battleCommon'));
         //预加载单位死亡灰烬特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',15,100,'enemy','EffectPlayAnim'));
+        // 自爆死亡特效在入场时注册，播放时本体已回收，特效独立完成动画后回池。
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+            'selfDestruct', 'enemySkill/selfDestruct/prefab/selfDestruct', 2, 100, 'skill', 'EffectPlayAnim',
+        ));
         //预加载方尖碑
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
         //预加载属性词条卡牌

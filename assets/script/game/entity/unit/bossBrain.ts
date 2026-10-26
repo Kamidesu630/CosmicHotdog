@@ -33,7 +33,7 @@ export class BossBrain extends EliteBrain {
             return;
         }
         this._hasHatred = true;
-        this.registerToCurrentBattleFrameScheduler();
+        this.registerToCurrentAiScheduler();
         app.combatData.commonBattleHUD.startBossBattleByHatred(this.unitStats);
     }
 
@@ -46,9 +46,9 @@ export class BossBrain extends EliteBrain {
     }
 
     /** 被动 Boss 在玩家首次攻击后才注册 AI 任务 */
-    protected registerToCurrentBattleFrameScheduler() {
+    protected registerToCurrentAiScheduler() {
         if (this._hasHatred) {
-            super.registerToCurrentBattleFrameScheduler();
+            super.registerToCurrentAiScheduler();
         }
     }
 }
