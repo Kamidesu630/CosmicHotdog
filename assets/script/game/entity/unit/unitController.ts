@@ -74,8 +74,6 @@ const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     boss: BossBrain,
     elites: EliteBrain,
     enemy: EnemyBrain,
-    // 兼容现有配表与存档名称，技能能力统一由普通脑提供。
-    specialEnemy: EnemyBrain,
     neutral: NeutralBrain,
 };
 

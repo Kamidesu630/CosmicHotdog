@@ -41,15 +41,15 @@
     "dropPoolId": 101,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
+    "useSkill": [
+      303
+    ],
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
     "canCluster": false,
     "flying": false,
-    "brainTypeOverride": "specialEnemy",
-    "useSkill": [
-      303
-    ]
+    "brainTypeOverride": "enemy"
   },
   "104": {
     "key": "enemy_melee_4",
@@ -69,17 +69,17 @@
     "dropPoolId": 101,
     "experienceDropMultiplier": 1,
     "useBulletId": 1,
+    "useSkill": [
+      302
+    ],
+    "bulletNum": 1,
+    "angle": 0,
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
     "canCluster": false,
     "flying": false,
-    "brainTypeOverride": "specialEnemy",
-    "useSkill": [
-      302
-    ],
-    "bulletNum": 1,
-    "angle": 0
+    "brainTypeOverride": "enemy"
   },
   "105": {
     "key": "enemy_melee_5",
@@ -99,14 +99,14 @@
     "dropPoolId": 101,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
+    "useSkill": [
+      304
+    ],
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
     "canCluster": true,
-    "flying": false,
-    "useSkill": [
-      304
-    ]
+    "flying": false
   },
   "106": {
     "key": "enemy_melee_6",
@@ -126,16 +126,16 @@
     "dropPoolId": 101,
     "experienceDropMultiplier": 1,
     "useBulletId": 1,
+    "useSkill": [
+      305
+    ],
+    "bulletNum": 1,
+    "angle": 0,
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
     "canCluster": false,
-    "flying": false,
-    "bulletNum": 1,
-    "angle": 0,
-    "useSkill": [
-      305
-    ]
+    "flying": false
   },
   "107": {
     "key": "enemy_melee_7",
@@ -227,6 +227,9 @@
     "dropPoolId": 101,
     "experienceDropMultiplier": 1,
     "useBulletId": 0,
+    "useSkill": [
+      301
+    ],
     "bulletNum": 0,
     "angle": 0,
     "canBeExecuted": true,
@@ -234,10 +237,7 @@
     "behaviorType": "normal",
     "canCluster": true,
     "flying": false,
-    "brainTypeOverride": "specialEnemy",
-    "useSkill": [
-      301
-    ]
+    "brainTypeOverride": "enemy"
   },
   "201": {
     "key": "enemy_elites_1",
@@ -308,17 +308,17 @@
     "dropPoolId": 104,
     "experienceDropMultiplier": 1,
     "useBulletId": 1,
+    "useSkill": [
+      306
+    ],
+    "bulletNum": 1,
+    "angle": 0,
     "canBeExecuted": false,
     "animation": true,
     "behaviorType": "normal",
     "canCluster": false,
     "flying": false,
-    "bulletNum": 1,
-    "angle": 0,
-    "useSkill": [
-      306
-    ],
-    "brainTypeOverride": "specialEnemy"
+    "brainTypeOverride": "enemy"
   },
   "301": {
     "key": "enemy_boss_1",

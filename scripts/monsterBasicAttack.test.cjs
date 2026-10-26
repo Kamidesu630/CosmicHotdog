@@ -52,7 +52,7 @@ test('技能型怪物全部保留正数普攻范围，巫婆系列远程距离�
         assert.equal(unit.useBulletId,1);
         assert.equal(unit.bulletNum,1);
         assert.equal(unit.angle,0);
-        assert.equal(unit.brainTypeOverride,'specialEnemy');
+        assert.equal(unit.brainTypeOverride,'enemy');
         assert.ok(skill.cooldown>0);
     }
     for(const id of [103,152]){

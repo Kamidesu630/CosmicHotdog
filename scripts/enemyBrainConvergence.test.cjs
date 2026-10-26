@@ -151,7 +151,7 @@ test('未激活首领等待玩家攻击，过场冻结决策，回收后旧施�
     assert.equal(context.brain._isSkillCastPending, false);
 });
 
-test('旧specialEnemy配置映射到普通脑，选择组件不误取精英或首领派生类', () => {
+test('普通脑选择不误取精英或首领派生类，未注册的脑配置明确报错', () => {
     /** 从正式声明读取映射，避免测试自行复制映射关系 */
     const source = fs.readFileSync('assets/script/game/entity/unit/unitController.ts', 'utf8');
     const ast = ts.createSourceFile('unitController.ts', source, ts.ScriptTarget.Latest, true);
@@ -168,16 +168,16 @@ test('旧specialEnemy配置映射到普通脑，选择组件不误取精英或�
     const { EliteBrain } = context.battle.load('assets/script/game/entity/unit/eliteBrain.ts');
     const { BossBrain } = context.battle.load('assets/script/game/entity/unit/bossBrain.ts');
     const mapping = new Function('EnemyBrain', 'EliteBrain', 'BossBrain', 'NeutralBrain', 'return ' + initializer)(EnemyBrain, EliteBrain, BossBrain, class {});
-    assert.equal(mapping.specialEnemy, EnemyBrain);
-    /** 执行控制器正式组件解析，旧配置和普通配置复用同一个普通脑 */
+    /** 执行控制器正式组件解析，普通配置复用同一个普通脑 */
     const Controller = extractClass('assets/script/game/entity/unit/unitController.ts', ['_resolveUnitBrainComponent'], { UNIT_BRAIN_MAP: mapping });
     const node = new context.battle.Node();
     const elite = node.addComponent(EliteBrain);
-    const controller = Object.assign(new Controller(), { node, _unitBrainComponentMap: new Map(), readBrainType: () => 'specialEnemy' });
+    const controller = Object.assign(new Controller(), { node, unitData: { name: '配置校验' }, _unitBrainComponentMap: new Map(), readBrainType: () => 'enemy' });
     const normal = controller._resolveUnitBrainComponent();
     assert.equal(normal.constructor, EnemyBrain);
     assert.notEqual(normal, elite);
-    controller.readBrainType = () => 'enemy';
     assert.equal(controller._resolveUnitBrainComponent(), normal);
     assert.equal(node.components.length, 2);
+    controller.readBrainType = () => 'unknown';
+    assert.throws(() => controller._resolveUnitBrainComponent(), /未注册的单位大脑类型/);
 });
