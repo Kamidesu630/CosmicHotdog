@@ -184,6 +184,8 @@ export class MapInitSystems extends BaseWindow {
 
         /** 对象池注册任务列表 */
         const registerTaskList: Promise<void>[] = [];
+        if (!this._mapData.daytime) registerTaskList.push(app.audioMgr.preloadSunriseVictoryClip());
+        else registerTaskList.push(app.audioMgr.preloadEnemyRampageClip());
         /** 本局已激活套装，仅为实际需要的召唤物预热资源 */
         const sets = resolveEquipmentSets(app.userModel.equipment, app.userModel.useHeroId,
             app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'));
@@ -198,6 +200,8 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('heroHpBar','prefab/common/heroHpBar',1,1,'battleCommon','HeroHpBar'));
         //怪物血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('enemyHpBar','prefab/common/enemyHpBar',10,100,'battleCommon','EnemyHpBar'));
+        // 狂暴特效按需取用，沿用对象池分帧创建，容量覆盖场上敌人。
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('rampage','common/prefab/rampage',10,1000,'enemy','EnemyRampageEffect'));
         // Boss 挂点常驻标识，复用血条跟随与回收脚本
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('marking','prefab/common/marking',2,100,'battleCommon','EnemyHpBar'));
         //动态预加载 Boss 顶部血条

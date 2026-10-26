@@ -42,7 +42,7 @@
   },
   "2": {
     "mapKey": "forest",
-    "bundle": "map_1",
+    "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData2",
     "enemyMaxCount": 180,
@@ -59,7 +59,7 @@
       1
     ],
     "globalMultiplier": 1.12,
-    "daytime": false,
+    "daytime": true,
     "boxWeights": 5,
     "dropGroupId": 1,
     "levelName": "1-2",

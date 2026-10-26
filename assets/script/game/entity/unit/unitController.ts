@@ -19,12 +19,15 @@ import { UnitRangedAttack } from './unitRangedAttack';
 import { UnitStatus } from './unitStatus';
 import { UnitStats } from './unitStats';
 import { EffectPlayAnim } from '../../common/effectPlayAnim';
+import { EnemyRampageEffect } from '../../battle/ui/enemyRampageEffect';
 import type { EnemySpawnScaling } from '../../battle/systems/spawn/enemyStageBalance';
 
 const { ccclass } = _decorator;
 
 /** 单位初始化数据 */
 export interface UnitInitData {
+    /** 是否为月升后额外生成的狼，出生移速固定读取玩家当前移速的倍率 */
+    isMoonriseWolf?: boolean;
     /** 出生时锁定的半场倍率，用于保存与恢复，属性已在生成入口应用。 */
     spawnScaling?: Readonly<EnemySpawnScaling>;
     /** 地图显式配置的首领阶段等级，不记录账号遭遇次数。 */
@@ -114,6 +117,11 @@ export class UnitController extends BaseWindow {
     /** 远程攻击组件缓存 */
     private _rangedAttackComponent: UnitRangedAttack = null;
 
+    /** 当前出生是否已应用狂暴，避免重复乘算 */
+    private _isRampaging = false;
+    /** 当前出生的狂暴特效，未加载或已回收时为空 */
+    private _rampageEffect: EnemyRampageEffect = null;
+
     /** 单位配置数据 */
     public unitData: UnitInitData = null;
 
@@ -189,6 +197,7 @@ export class UnitController extends BaseWindow {
         this.cacheBodyAnchorNode();
 
         this.respawnCount += 1;
+        this._isRampaging = false;
         this.node.active = true;
         this.setVisualCulled(false);
         this.targetLoock = false;
@@ -230,6 +239,71 @@ export class UnitController extends BaseWindow {
         this.registerUnit();
 
         this.setStatus(UnitStatus.IDLE);
+        if (this._campId === 2) {
+            if (app.combatData.isEnemyRampage) this.enterRampage();
+            if (this.unitData.isMoonriseWolf) {
+                this.showRampageEffect().catch(error => {
+                    console.error('[UnitController] 月升狼群强化特效加载失败', error);
+                });
+            }
+            if (app.combatData.isSunriseVictoryPending) this.fleeFromHero();
+        }
+    }
+
+    /** 读取未叠加狂暴的基础系数，供存档和召唤物继承 */
+    public get originalBaseMultiplier() {
+        return this._isRampaging ? this.baseMultiplier / 10 : this.baseMultiplier;
+    }
+
+    /** 仅现有及后续生成的首领、精英进入狂暴 */
+    public enterRampage() {
+        if (this.unitType !== 'boss' && this.unitType !== 'elites') return;
+        if (this._isRampaging || this.unitStats.isDead) return;
+        this._isRampaging = true;
+        this.baseMultiplier *= 10;
+        this.unitStats.applyRampageMultiplier();
+        this.showRampageEffect().catch(error => {
+            console.error('[UnitController] 狂暴特效加载失败', error);
+        });
+    }
+
+    /** 异步创建特效时隔离单位死亡、对象池复用及战斗切换 */
+    private async showRampageEffect() {
+        /** 本次单位出生版本 */
+        const version = this.respawnCount;
+        /** 本次特效所属对象池 */
+        const pool = app.objectPoolManager;
+        /** 本次特效所属战斗 */
+        const registry = app.combatData.unitRegistrySystem;
+        /** 动态跟随身体挂点的狂暴特效节点 */
+        const effectNode = await pool.spawnAndInit('rampage', { target: this.views['body'] }, app.combatData.worldRoot.uiRoot);
+        /** 特效跟随脚本 */
+        const effect = pool.getCachedScript<EnemyRampageEffect>(effectNode);
+        if (!this.node.isValid || version !== this.respawnCount || this.unitStats.isDead
+            || !this.node.activeInHierarchy || registry !== app.combatData.unitRegistrySystem) {
+            effect.recycleSelf();
+            return;
+        }
+        this._rampageEffect = effect;
+    }
+
+    /** 死亡或回收时立即释放强化表现 */
+    public recycleRampageEffect() {
+        if (this._rampageEffect !== null) {
+            this._rampageEffect.recycleSelf();
+            this._rampageEffect = null;
+        }
+    }
+
+    /** 日出时终止攻击与技能，交由统一移动系统持续远离玩家 */
+    public fleeFromHero() {
+        this._isNormalAttacking = false;
+        this.cancelEnemySkills();
+        this.unitBrain.onRecycle();
+        this._isBusy = false;
+        this.unitMove.setLocalFlowNavigationEnabled(false);
+        this.unitMove.moveTo(this.node.worldPosition);
+        this.unitAnimation.playRunAnimation();
     }
 
     /** 实际出生时从未强化的配置构建独立属性，不修改配置缓存或存档倍率。 */
@@ -251,13 +325,15 @@ export class UnitController extends BaseWindow {
         if (data.behaviorType === 'wolf' && data.runtimeCampId === 2) {
             /** 出生帧玩家当前移速，避免对象池排队时读取过时数值。 */
             const hero = app.combatData.heroData.stats;
-            data = { ...data, speed: resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed) };
+            data = { ...data, speed: data.isMoonriseWolf
+                ? hero.speed * 1.25 : resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed) };
         }
         return data;
     }
 
     /** 玩家攻击时激活 Boss 仇恨，静止靶场等其他大脑保持原行为 */
     public activateBossHatredByPlayerAttack(casterNode: Node | undefined) {
+        if (app.combatData.isSunriseVictoryPending) return;
         if (this.unitBrain instanceof BossBrain) {
             this.unitBrain.activateHatredByPlayerAttack(casterNode);
         }
@@ -508,6 +584,7 @@ export class UnitController extends BaseWindow {
 
     /** 执行一次攻击 */
     public executeAttack() {
+        if (app.combatData.isSunriseVictoryPending && this._campId === 2) return;
         if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
             return;
         }
@@ -525,6 +602,7 @@ export class UnitController extends BaseWindow {
         this.cancelEnemySkills();
         this.unitBrain.onRecycle();
         this.unitStats.recycleHpUi();
+        this.recycleRampageEffect();
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         app.objectPoolManager.recycle(this.readPoolKey(), this.node);
         this._unitId = 0;

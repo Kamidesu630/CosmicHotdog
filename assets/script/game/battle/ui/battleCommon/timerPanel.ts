@@ -1,9 +1,10 @@
-﻿import { Animation, Label, Node } from 'cc';
+﻿import { Animation, Color, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleMode, GameOverReason } from '../../../../model/combatData';
 import { ENDLESS_SPAWN_WAVE_TABLE_NAME } from '../../systems/spawn/enemySpawnData';
-import { BattlePauseReason } from '../../systems/battlePauseSystem';
+import { BattleUnitType } from '../../systems/unitRegistrySystem';
+import { UnitController } from '../../../entity/unit/unitController';
 import { SkyTimePanel } from './skyTimePanel';
 import { BATTLE_CLEAR_EXTEND_SECOND } from '../../systems/spawn/enemyStageBalance';
 
@@ -60,11 +61,13 @@ export class TimerPanel {
     /** 是否正在播放警告入场动画 */
     private _isWarningInPlaying: boolean = false;
 
-    /** 是否已经触发过超时失败 */
-    private _hasTriggeredTimeOut: boolean = false;
+    /** 是否已经派发日出胜利，避免重复结算 */
+    private _hasTriggeredSunriseVictory = false;
 
     /** 开局缓存地图昼夜状态，避免逐帧读取配置 */
     private _isDaytime: boolean;
+    /** 日出退散已播放秒数 */
+    private _sunriseElapsedSecond = 0;
 
     constructor(timerRoot: Node, warningRoot: Node, warningAnimationNode: Node) {
         this._timerRoot = timerRoot;
@@ -82,7 +85,8 @@ export class TimerPanel {
         this._isWarningShowing = false;
         this._isWarningArmed = true;
         this._isWarningInPlaying = false;
-        this._hasTriggeredTimeOut = false;
+        this._hasTriggeredSunriseVictory = false;
+        this._sunriseElapsedSecond = 0;
         app.combatData.isBossWaveReached = false;
         app.combatData.battleRemainTime = this.readMapClearTime();
         app.combatData.gameOverReason = GameOverReason.NONE;
@@ -92,6 +96,9 @@ export class TimerPanel {
         this._warningAnimation.on(Animation.EventType.FINISHED, this.onWarningAnimationFinished, this);
         this.refreshWarningTimeText(app.combatData.battleRemainTime);
         this._isDaytime = this.readMapDaytime();
+        this.initWarningAppearance().catch(error => {
+            console.error('[TimerPanel] 昼夜倒计时背景加载失败', error);
+        });
         this.initSkyTimePanel();
     }
 
@@ -117,6 +124,16 @@ export class TimerPanel {
             return;
         }
 
+        if (app.combatData.isSunriseVictoryPending) {
+            this._sunriseElapsedSecond += app.combatData.battleTimeSystem.deltaSeconds;
+            if (this._sunriseElapsedSecond >= 3 && !this._hasTriggeredSunriseVictory) {
+                this._hasTriggeredSunriseVictory = true;
+                app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+            }
+            return;
+        }
+        if (app.combatData.isEnemyRampage) return;
+
         // 暂停使用 Boss 阶段停止倒计时逻辑，保留供后续其他模式复用。
         // if (app.combatData.isBossWaveReached) {
         //     if (this._isWarningShowing) {
@@ -124,10 +141,6 @@ export class TimerPanel {
         //     }
         //     return;
         // }
-
-        if (this._hasTriggeredTimeOut && app.combatData.battleRemainTime > 0 && app.combatData.gameOverReason === GameOverReason.NONE) {
-            this._hasTriggeredTimeOut = false;
-        }
 
         if (app.combatData.isTargetRangeActive) {
             return;
@@ -145,18 +158,48 @@ export class TimerPanel {
         if (app.combatData.battleRemainTime <= 0) {
             app.combatData.battleRemainTime = 0;
             this.refreshWarningTimeText(0);
-            if (app.combatData.commonBattleHUD.completeMainSurvivalQuest()) {
-                this.hideWarningCountDown();
-                app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
-            } else {
-                this.triggerTimeOutGameOver();
-            }
+            this.hideWarningCountDown();
+            if (this._isDaytime) this.startEnemyRampage();
+            else this.startSunriseVictory();
             return;
         }
 
-        // 黑夜结束代表日出胜利，不播放失败倒计时预警。
-        if (this._isDaytime) {
-            this.updateWarningCountDown();
+        this.updateWarningCountDown();
+    }
+
+    /** 根据关卡昼夜替换倒计时背景与文本颜色 */
+    private async initWarningAppearance() {
+        this._warningTimeText.color = new Color(this._isDaytime ? '#009EE9' : '#EE833C');
+        /** 当前昼夜背景资源 */
+        const frame = await app.loadResMgr.loadAsset<SpriteFrame>(
+            `img/bg_battle_time_${this._isDaytime ? 2 : 1}/spriteFrame`, SpriteFrame, 'battleCommon');
+        // 资源异步完成时界面可能已退出。
+        if (this._warningAnimationNode.isValid) {
+            this._warningAnimationNode.getChildByName('bg').getComponent(Sprite).spriteFrame = frame;
+        }
+    }
+
+    /** 白天超时后强化首领和精英，并追加月升狼群集群 */
+    private startEnemyRampage() {
+        app.combatData.isEnemyRampage = true;
+        app.audioMgr.playEnemyRampageClip();
+        for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
+            (runtime.controller as UnitController).enterRampage();
+        }
+        app.combatData.enemySpawnSystems.spawnMoonriseWolfCluster();
+    }
+
+    /** 黑夜日出后先播放三秒退散，再由原结算入口发放奖励 */
+    private startSunriseVictory() {
+        app.combatData.commonBattleHUD.completeMainSurvivalQuest();
+        app.combatData.isSunriseVictoryPending = true;
+        this._sunriseElapsedSecond = 0;
+        app.audioMgr.stopBgAudio();
+        app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playSunriseVictoryClip();
+        app.battleSaveSystem.clearSave();
+        for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
+            (runtime.controller as UnitController).fleeFromHero();
         }
     }
 
@@ -310,18 +353,6 @@ export class TimerPanel {
         }
 
         return latestNormalWaveStartTime + BATTLE_CLEAR_EXTEND_SECOND;
-    }
-
-    /** 触发超时失败 */
-    private triggerTimeOutGameOver() {
-        if (this._hasTriggeredTimeOut) {
-            return;
-        }
-
-        this._hasTriggeredTimeOut = true;
-        app.combatData.gameOverReason = GameOverReason.TIME_OUT;
-        app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
-        app.notification.emit(AppEventType.GAME_OVER_EVENT);
     }
 
     /** 格式化双位时间数字 */

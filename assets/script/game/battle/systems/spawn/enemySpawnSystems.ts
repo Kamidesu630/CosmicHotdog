@@ -88,6 +88,8 @@ interface ActiveSpawnEnemyState {
 
 /** 激活中的波次状态 */
 interface ActiveWaveState {
+    /** 月升追加狼群沿用集群调度，但独立覆盖出生速度并允许额外生成 */
+    isMoonriseWolfCluster?: boolean;
     /** 波次运行时配置 */
     waveRuntime: SpawnWaveRuntime;
     /** 当前波次实际开始生成时间 */
@@ -108,6 +110,8 @@ export interface EnemySpawnSystemsInitData {
 
 @ccclass('EnemySpawnSystems')
 export class EnemySpawnSystems extends BaseWindow {
+    /** 本局是否已经追加月升狼群，避免同一倒计时重复入队 */
+    private _hasQueuedMoonriseWolves = false;
     /** 敌人生成数据 */
     private enemySpawnData: EnemySpawnData = null;
 
@@ -408,7 +412,7 @@ export class EnemySpawnSystems extends BaseWindow {
             enemyId: controller.unitData.battleEnemyId,
             position: { x: position.x, y: position.y, z: position.z },
             hp: controller.unitStats.currentHp,
-            baseMultiplier: controller.baseMultiplier,
+            baseMultiplier: controller.originalBaseMultiplier,
             spawnScaling: controller.unitData.spawnScaling,
             hatred: controller.getSaveHatred(),
             skipBossDeathSettlement: controller.unitData.skipBossDeathSettlement === true,
@@ -472,6 +476,12 @@ export class EnemySpawnSystems extends BaseWindow {
         const enemyIdList = this.enemySpawnData.getCurrentStageEnemyIdList();
         const enemyWarmupCountMap = this.enemySpawnData.getCurrentStageWarmupCountByEnemyId();
         const loadTaskList: Promise<void>[] = [];
+        // 白天地图即使常规波次没有狼，也在入场阶段准备月升狼群资源。
+        if (app.combatData.battleMode === BattleMode.NORMAL
+            && app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].daytime
+            && !enemyIdList.includes(101)) {
+            loadTaskList.push(this.ensureEnemyPoolLoaded(101));
+        }
 
         for (let i = 0; i < enemyIdList.length; i++) {
             const enemyId = enemyIdList[i];
@@ -495,6 +505,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置关卡波次状态 */
     private resetWaveState() {
+        this._hasQueuedMoonriseWolves = false;
         this._bossSpawnCountMap.clear();
         this.resetBossDeathSettlementState();
         this.elapsedBattleTime = 0;
@@ -512,6 +523,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 执行一次怪物生成分帧任务 */
     public processFrameTask(deltaTime: number) {
+        // 日出退散阶段停止新增波次与首领入场表现。
+        if (app.combatData.isSunriseVictoryPending) return;
         if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
@@ -592,6 +605,33 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
+    /** 月升后追加三十只狼，复用常规集群出生点、分帧调度和来袭警告 */
+    public spawnMoonriseWolfCluster() {
+        if (this._hasQueuedMoonriseWolves) return;
+        this._hasQueuedMoonriseWolves = true;
+        /** 当前地图常规基础系数 */
+        const mapRow = app.dataConfig.getTable<Record<string, { globalMultiplier: number }>>('mapData')[String(app.combatData.mapId)];
+        /** 独立追加集群，不占用配表波次编号或改变存档重开波次 */
+        const wolfWave: SpawnWaveRuntime = {
+            wave: -1,
+            startTime: this.elapsedBattleTime,
+            duration: 0,
+            baseMultiplier: mapRow.globalMultiplier * 10,
+            enemySpawnList: [{ enemyId: 101, count: 30, spawnInterval: 0 }],
+            totalCount: 30,
+            bossWave: false,
+            hatred: true,
+            clearPrevEnemy: false,
+            isClusterWave: true,
+            clusterCount: 1,
+        };
+        /** 交给现有生成调度处理的月升集群 */
+        const wolfState: ActiveWaveState = this.buildActiveWaveState(wolfWave);
+        wolfState.isMoonriseWolfCluster = true;
+        this.activeWaveStateList.push(wolfState);
+        this.isFinished = false;
+    }
+
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: SpawnWaveRuntime) {
         const spawnStartTime = waveRuntime.startTime;
@@ -664,7 +704,7 @@ export class EnemySpawnSystems extends BaseWindow {
             if (this._isEnemyTargetRangeActive) {
                 return false;
             }
-            if (this.hasReachedEnemyMaxCount()) {
+            if (!activeWaveState.isMoonriseWolfCluster && this.hasReachedEnemyMaxCount()) {
                 return false;
             }
             /** 本次怪物出生坐标 */
@@ -690,7 +730,8 @@ export class EnemySpawnSystems extends BaseWindow {
                 spawnPosition,
                 activeWaveState.waveRuntime.baseMultiplier,
                 activeWaveState.waveRuntime.hatred,
-                isBoss ? { battleSpawnWave: activeWaveState.waveRuntime.wave, battleSpawnEntryIndex: i } : undefined,
+                activeWaveState.isMoonriseWolfCluster ? { isMoonriseWolf: true }
+                    : isBoss ? { battleSpawnWave: activeWaveState.waveRuntime.wave, battleSpawnEntryIndex: i } : undefined,
             );
             // GM 清场期间可能刚完成异步取池，不让旧波次单位漏入测试场。
             if (this._isEnemyTargetRangeActive) {
@@ -751,7 +792,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 检查当前关卡胜利条件 */
     private checkVictoryCondition() {
-        if (this._hasTriggeredVictory) {
+        if (app.combatData.isSunriseVictoryPending || this._hasTriggeredVictory) {
             return;
         }
         if (this._isBossWaveBlocked) {
@@ -1162,7 +1203,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 position.x += Math.cos(angle) * spawnRadius;
                 position.y += Math.sin(angle) * spawnRadius;
                 /** 已有生成入口同时复用阵营、关卡和半场成长。 */
-                const node = await this.spawnEnemyByInitData(unitId, position, owner.baseMultiplier, {
+                const node = await this.spawnEnemyByInitData(unitId, position, owner.originalBaseMultiplier, {
                     summonerUnitId: ownerRuntime.unitId, excludeFromVictoryCondition: true, dropPoolId: 0,
                 });
                 if (registry !== app.combatData.unitRegistrySystem) {
@@ -1214,6 +1255,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 显示 Boss 波次表现，仅无尽模式建立后续波次阻塞 */
     private async tryBlockByBossWave(waveRuntime: SpawnWaveRuntime, enemyNode: Node) {
+        if (app.combatData.isSunriseVictoryPending) return;
         if (!waveRuntime.bossWave) {
             return;
         }
@@ -1230,6 +1272,8 @@ export class EnemySpawnSystems extends BaseWindow {
             app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
         }
         await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
+        // 指示器加载期间可能已日出，不再接续首领战斗表现。
+        if (app.combatData.isSunriseVictoryPending) return;
         if (waveRuntime.hatred) {
             await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
         }

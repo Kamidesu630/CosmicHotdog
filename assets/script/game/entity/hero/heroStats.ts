@@ -644,7 +644,7 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead) {
             return 0;
         }
-        if (this.isInvincibleActive()) {
+        if (app.combatData.isSunriseVictoryPending || this.isInvincibleActive()) {
             return 0;
         }
         if (damage > 0 && casterNode !== undefined && casterNode !== null) {

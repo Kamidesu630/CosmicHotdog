@@ -61,6 +61,8 @@ export interface BattleSaveSnapshot {
     battleElapsedSeconds: number;
     /** 局内剩余倒计时 */
     battleRemainTime: number;
+    /** 白天超时后的狂暴状态，旧存档没有此字段 */
+    isEnemyRampage?: boolean;
     /** 随机奖励任务存档，旧版本没有此字段 */
     sideQuests?: SideQuestSaveData;
     /** 英雄当前生命值 */
@@ -131,6 +133,8 @@ export class BattleSaveSystem {
 
     /** 保存当前局内战斗进度 */
     public saveCurrentBattle() {
+        // 日出退散已确定胜利，避免切后台时重新写入待结算战斗。
+        if (app.combatData.isSunriseVictoryPending) return;
         if (!this._isEnabled) {
             return;
         }
@@ -181,6 +185,7 @@ export class BattleSaveSystem {
             treasureBoxes: app.combatData.dropRegistrySystem.getTreasureBoxSaveData(),
             battleElapsedSeconds: app.combatData.battleTimeSystem.elapsedSeconds,
             battleRemainTime: app.combatData.battleRemainTime,
+            isEnemyRampage: app.combatData.isEnemyRampage,
             sideQuests: app.combatData.commonBattleHUD.getSideQuestSaveData(),
             heroHp: heroStats.currentHp,
             heroWorldPosition: {
@@ -333,6 +338,7 @@ export class BattleSaveSystem {
             this.restoreHeroBuild(snapshot);
             app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
+            app.combatData.isEnemyRampage = snapshot.isEnemyRampage === true;
             app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
             // 旧存档的装备已发放，不能再次补发，只恢复新增字段内的暂存物品。
             if (snapshot.battleBackpack !== undefined) app.combatData.restoreBattleBackpack(snapshot.battleBackpack);
@@ -344,6 +350,8 @@ export class BattleSaveSystem {
             app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
             await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave, snapshot.bosses);
             await app.combatData.commonBattleHUD.restoreSideQuests(snapshot.sideQuests, snapshot.battleElapsedSeconds);
+            // 普通怪沿用原有读档重刷规则，狂暴阶段恢复时重新追加本阶段狼群。
+            if (app.combatData.isEnemyRampage) app.combatData.enemySpawnSystems.spawnMoonriseWolfCluster();
             this._pendingSnapshot = null;
         }
         catch (error) {
@@ -412,6 +420,9 @@ export class BattleSaveSystem {
         }
         if (!Number.isFinite(snapshot.battleRemainTime) || snapshot.battleRemainTime < 0) {
             throw new Error(`[BattleSaveSystem] 局内剩余倒计时非法: battleRemainTime=${snapshot.battleRemainTime}`);
+        }
+        if (snapshot.isEnemyRampage !== undefined && typeof snapshot.isEnemyRampage !== 'boolean') {
+            throw new Error('[BattleSaveSystem] 怪物狂暴状态非法');
         }
         if (!Number.isFinite(snapshot.heroHp) || snapshot.heroHp <= 0) {
             throw new Error(`[BattleSaveSystem] 英雄生命值非法: heroHp=${snapshot.heroHp}`);

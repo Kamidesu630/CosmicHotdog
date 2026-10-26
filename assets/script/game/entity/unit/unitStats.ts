@@ -118,6 +118,16 @@ export class UnitStats extends BattleAttributeStats {
         }
     }
 
+    /** 狂暴沿用基础系数的生命、攻击与护甲范围，并保持当前生命比例 */
+    public applyRampageMultiplier() {
+        /** 强化前最大生命 */
+        const oldMaxHealth = this.maxHealth;
+        this._baseMaxHealth *= 10;
+        this._baseAttack *= 10;
+        this._baseArmor *= 10;
+        this._syncCurrentHealthByMaxHealthRatio(oldMaxHealth);
+    }
+
     /** 按来源注册通用伤害类型修正，同一来源重复应用会覆盖旧值。 */
     public setDamageTypeMultiplier(source: object, damageType: 'MELEE' | 'RANGED', multiplier: number) {
         if ((damageType !== 'MELEE' && damageType !== 'RANGED') || !Number.isFinite(multiplier) || multiplier < 0) {
@@ -285,6 +295,7 @@ export class UnitStats extends BattleAttributeStats {
             return;
         }
         this._isDead = true;
+        this.unitController.recycleRampageEffect();
         if (this.unitController.campId === 2 && this.unitController.unitData.summonerUnitId === undefined) {
             app.combatData.heroData.stats.equipmentSetEffects.onEnemyDeath(this, this._lastDamageAllowsEquipmentSet);
         }

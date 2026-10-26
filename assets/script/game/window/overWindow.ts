@@ -79,7 +79,7 @@ export class OverWindow extends BaseWindow {
 
         /** 有复活币时优先使用，不受广告复活次数限制 */
         const useReviveCoin = app.userModel.reviveCoinCount > 0;
-        if (app.combatData.gameOverReason !== GameOverReason.HERO_DEAD ||
+        if (app.combatData.isEnemyRampage || app.combatData.gameOverReason !== GameOverReason.HERO_DEAD ||
             (!useReviveCoin && app.combatData.reviveCount >= app.gameRulesConfig.maxReviveCount)) {
             return;
         }
@@ -205,10 +205,10 @@ export class OverWindow extends BaseWindow {
         /** 是否优先使用复活币 */
         const hasReviveCoin = reviveCoinCount > 0;
         /** 有道具或剩余广告次数时允许复活 */
-        const canRevive = hasReviveCoin || remainReviveCount > 0;
+        const canRevive = !app.combatData.isEnemyRampage && (hasReviveCoin || remainReviveCount > 0);
         const isHeroDead = gameOverReason === GameOverReason.HERO_DEAD;
         // const isTimeOut = gameOverReason === GameOverReason.TIME_OUT;
-        this.views['title2'].getComponent(Label).string = isHeroDead ? '是否复活？' : '时间耗尽';
+        this.views['title2'].getComponent(Label).string = app.combatData.isEnemyRampage ? '挑战失败' : isHeroDead ? '是否复活？' : '时间耗尽';
         this.views['btn_1'].active = true;
         this.views['btn_2'].active = canRevive && isHeroDead;
         // 暂停显示超时加时复活按钮。

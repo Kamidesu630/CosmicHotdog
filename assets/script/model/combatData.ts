@@ -749,6 +749,11 @@ export class CombatData{
         return this._isBossWaveReached;
     }
 
+    /** 白天超时后是否进入怪物狂暴阶段 */
+    public isEnemyRampage = false;
+    /** 黑夜日出后是否正在播放敌人退散阶段 */
+    public isSunriseVictoryPending = false;
+
     /** 当前战斗结束原因 */
     private _gameOverReason:GameOverReason = GameOverReason.NONE;
     /** 设置当前战斗结束原因 */
@@ -855,6 +860,8 @@ export class CombatData{
         this._currentBattleWave = 0;
         this._isBossWaveReached = false;
         this._gameOverReason = GameOverReason.NONE;
+        this.isEnemyRampage = false;
+        this.isSunriseVictoryPending = false;
         this._resetGameOverWarningRequested = false;
         this._isBattleTransitionPlaying = false;
         this._isTargetRangeActive = false;

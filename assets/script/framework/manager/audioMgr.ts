@@ -127,6 +127,10 @@ export class AudioMgr extends Component {
     /** 胜利结算音效。 */
     @property(AudioClip)
     private victoryClip: AudioClip = null!;
+    /** 日出胜利音效，入场时预加载 */
+    private sunriseVictoryClip: AudioClip = null;
+    /** 黑夜降临时怪物狂暴音效，入场时预加载 */
+    private enemyRampageClip: AudioClip = null;
     /** 轨道炮释放音效。 */
     @property(AudioClip)
     private orbitalCannonCastClip: AudioClip = null!;
@@ -367,6 +371,26 @@ export class AudioMgr extends Component {
     /** 播放胜利结算音效。 */
     public playVictoryClip() {
         this.playEffect(this.victoryClip);
+    }
+
+    /** 入场加载日出音效，确保倒计时结束时立即播放 */
+    public async preloadSunriseVictoryClip() {
+        this.sunriseVictoryClip = await app.loadResMgr.loadAsset<AudioClip>('audio/sfx_victory_2', AudioClip, 'common');
+    }
+
+    /** 日出退散开始时播放胜利提示 */
+    public playSunriseVictoryClip() {
+        this.playEffect(this.sunriseVictoryClip);
+    }
+
+    /** 入场加载黑夜降临音效，避免强化时等待资源 */
+    public async preloadEnemyRampageClip() {
+        this.enemyRampageClip = await app.loadResMgr.loadAsset<AudioClip>('audio/sfx_defeat_3', AudioClip, 'common');
+    }
+
+    /** 怪物统一进入狂暴时播放一次音效 */
+    public playEnemyRampageClip() {
+        this.playEffect(this.enemyRampageClip);
     }
     /** 播放轨道炮释放音效。 */
     public playOrbitalCannonCastClip() {

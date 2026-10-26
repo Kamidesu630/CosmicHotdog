@@ -180,6 +180,10 @@ export class UnitMove extends BaseWindow {
 
     /** 由统一调度器推进一次活跃移动 */
     public processMovement(deltaTime: number) {
+        if (app.combatData.isSunriseVictoryPending && this.unitStats.unitController.campId === 2) {
+            this.processSunriseFlee(deltaTime);
+            return;
+        }
         if (this.unitStats.unitController.isVisualCulled) {
             this._offscreenMovementElapsed += deltaTime;
             if (this._offscreenMovementElapsed < this._offscreenMovementInterval) {
@@ -649,6 +653,22 @@ export class UnitMove extends BaseWindow {
         if (callback !== null) {
             callback();
         }
+    }
+
+    /** 日出退散绕过攻击、硬控和追击流场，持续沿玩家反方向移动 */
+    private processSunriseFlee(deltaTime: number) {
+        this.node.getWorldPosition(this._worldPosition);
+        app.combatData.heroData.node.getWorldPosition(this._targetWorldPosition);
+        this._moveDirection.set(this._worldPosition).subtract(this._targetWorldPosition);
+        this._moveDirection.z = 0;
+        // 完全重叠时按单位编号分散方向，避免零向量无法移动。
+        if (this._moveDirection.lengthSqr() < 0.0001) {
+            this._moveDirection.set(Math.cos(this._unitRuntime.unitId), Math.sin(this._unitRuntime.unitId), 0);
+        }
+        this._moveDirection.normalize();
+        this._nextWorldPosition.set(this._moveDirection).multiplyScalar(this.unitStats.speed * deltaTime).add(this._worldPosition);
+        this.applyWorldPosition(this._nextWorldPosition);
+        this.updateFacingByX(this._moveDirection.x);
     }
 
     /** 应用世界坐标并刷新空间索引与排序 */
