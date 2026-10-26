@@ -54,5 +54,25 @@
     "useCount": 1,
     "currencyType": "gold",
     "price": 600
+  },
+  "20006": {
+    "key": "treasureMap",
+    "name": "寻龙宝图",
+    "desc": "使用后仅下一场新开对局获得寻宝提示。每次成功提示后冷却10秒，无目标保持就绪；重复使用仍消耗道具，效果不叠加、不延长、不顺延。",
+    "itemPath": "item/icon_fragment_2",
+    "itemType": "treasureMap",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 0,
+    "initialDelay": 3,
+    "cooldown": 10,
+    "nearDistance": 1000,
+    "maxDistance": 5000,
+    "maxTargets": 1,
+    "minBgScaleX": 0.3,
+    "maxBgScaleX": 1,
+    "maxErrorDeg": 20,
+    "errorScalePower": 3,
+    "priority": 0
   }
 }

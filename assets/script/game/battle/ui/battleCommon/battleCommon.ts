@@ -1,4 +1,5 @@
-import { _decorator, Animation, Label, Node, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+import { TreasureLocationIndicator, TreasureLocationPlayData } from './treasureLocationIndicator';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -73,6 +74,42 @@ interface BattleHelpOpenData {
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
+    /** 本界面唯一的寻宝提示实例 */
+    private _treasureLocation: TreasureLocationIndicator = null;
+    /** 首次动态加载任务，多个来源共享同一请求 */
+    private _treasureLocationTask: Promise<TreasureLocationIndicator> = null;
+    /** 本界面持有的定位预制体资源引用 */
+    private _treasureLocationPrefab: Prefab = null;
+
+    /** 首次触发才加载，之后直接复用已有实例 */
+    public async showTreasureLocation(data: TreasureLocationPlayData) {
+        if (this._treasureLocationTask === null) this._treasureLocationTask = this.createTreasureLocation();
+        /** 加载期间界面可能已经退出 */
+        const indicator = await this._treasureLocationTask;
+        if (indicator === null || !this.node.isValid || !data.isCurrent() || !data.canStart() || !app.commonModel.gameStatus) return false;
+        indicator.play(data);
+        return indicator.node.active;
+    }
+
+    /** 动态挂载现有美术预制体，不改动预制体文件 */
+    private async createTreasureLocation() {
+        /** 资源管理器缓存的定位资源 */
+        const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/common/location', Prefab, 'battleCommon');
+        if (!this.node.isValid) return null;
+        prefab.addRef();
+        this._treasureLocationPrefab = prefab;
+        /** 当前界面的定位节点 */
+        const node = instantiate(prefab);
+        this.views['waringIndicator'].addChild(node);
+        this._treasureLocation = node.addComponent(TreasureLocationIndicator);
+        this._treasureLocation.initUI();
+        return this._treasureLocation;
+    }
+
+    /** 来源被移除时停止当前提示，保留实例供下次复用 */
+    public stopTreasureLocation() {
+        if (this._treasureLocation !== null) this._treasureLocation.stop();
+    }
     /** 局内装备获取提示队列组件 */
     private _equipmentPickupNotice: EquipmentPickupNotice;
     /** 玩家范围内各方尖碑的独立修复进度 */
@@ -177,6 +214,8 @@ export class BattleCommon extends BaseWindow {
     private _targetIndicatorLoadingMap = new Map<Node, TargetIndicatorData>();
 
     protected onDestroy() {
+        this.stopTreasureLocation();
+        if (this._treasureLocationPrefab !== null) this._treasureLocationPrefab.decRef();
         app.uiMgr.invalidateWindowRequests(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW);
         this._autoAttackIconLoadVersion += 1;
         this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
@@ -590,6 +629,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     protected update(dt: number) {
+        if (this._treasureLocation !== null) this._treasureLocation.checkTarget();
         this._timerPanel.tick();
         this._questPanel.tick();
         this._goldPanel.tick(dt);

@@ -24,6 +24,7 @@ interface SkillScriptRegistration {
 
 /** 技能类型对应脚本注册索引 */
 const SKILL_SCRIPT_REGISTRATION_MAP: Map<string, SkillScriptRegistration> = new Map([
+    ['treasureHunt', { scriptName: 'TreasureHunt', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 108 }],
     ['pierceProjectile', { scriptName: 'PierceProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false, initializationSkillId: 101 }],
     ['explodeProjectile', { scriptName: 'ExplodeProjectile', castMode: BattleSkillCastMode.MANUAL, isUpgrade: false, initializationSkillId: 102 }],
     ['killingSpree', { scriptName: 'KillingSpree', castMode: BattleSkillCastMode.AUTO, isUpgrade: true, initializationSkillId: 103 }],

@@ -91,7 +91,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 0,
+      "y": -23.017,
       "z": 0
     },
     "_lrot": {
@@ -141,7 +141,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 69.5,
+      "y": -19.993,
       "z": 0
     },
     "_lrot": {
@@ -278,7 +278,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 68.899,
+      "y": -20.594,
       "z": 0
     },
     "_lrot": {
@@ -641,7 +641,7 @@
     "_anchorPoint": {
       "__type__": "cc.Vec2",
       "x": 0.5,
-      "y": 0.5
+      "y": 1
     },
     "_id": ""
   },
@@ -718,6 +718,6 @@
       "__id__": 0
     },
     "fileId": "65d7SnlCxMD70FonuGmlt5",
-    "targetOverrides": null
+    "instance": null
   }
 ]

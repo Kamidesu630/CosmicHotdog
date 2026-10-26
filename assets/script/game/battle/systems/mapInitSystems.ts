@@ -45,6 +45,9 @@ import { ChunkStreamingSystem } from './chunkStreamingSystem';
 import { LocalFlowFieldManager } from './localFlowField/localFlowFieldManager';
 import { PoolCapacityPolicy } from '../../../framework/manager/poolItemConfig';
 import { TreasureBoxSystem } from './treasureBoxSystem';
+import { TREASURE_MAP_ITEM_ID } from '../../../model/userModel';
+import type { TreasureLocationProfile } from './treasureLocationData';
+import type { TreasureLocationSystem } from './treasureLocationSystem';
 
 const { ccclass } = _decorator;
 
@@ -60,6 +63,8 @@ export class MapInitSystems extends BaseWindow {
     private _streamingWorld: ChunkStreamingWorld = null;
     /** 当前战斗的地块宝箱与奖励系统 */
     private _treasureBoxSystem: TreasureBoxSystem = null;
+    /** 本次地图生命周期持有的定位系统 */
+    private _treasureLocationSystem: TreasureLocationSystem = null;
     /** 玩家驱动的地块流送组件 */
     private _chunkStreamingSystem: ChunkStreamingSystem = null;
     /** 战斗系统是否已经显式关闭 */
@@ -104,6 +109,7 @@ export class MapInitSystems extends BaseWindow {
             return;
         }
         this._isBattleSystemsShutdown = true;
+        if (this._treasureLocationSystem !== null) this._treasureLocationSystem.shutdown();
         if (this._chunkStreamingSystem !== null) {
             this._chunkStreamingSystem.shutdown();
             this._chunkStreamingSystem = null;
@@ -157,6 +163,17 @@ export class MapInitSystems extends BaseWindow {
         this._treasureBoxSystem = new TreasureBoxSystem(this._mapData, app.combatData.spawnChunk);
         this._treasureBoxSystem.restoreSaveData(app.battleSaveSystem.pendingTreasureBoxes);
         app.combatData.dropRegistrySystem.bindTreasureBoxSystem(this._treasureBoxSystem);
+        /** 当前存档的定位状态，续局绝不读取新使用的局外宝图 */
+        const location = app.combatData.dropRegistrySystem.treasureLocation;
+        this._treasureLocationSystem = location;
+        if (app.battleSaveSystem.hasPendingResume) {
+            location.restore(app.battleSaveSystem.pendingTreasureLocation);
+        } else if (app.userModel.pendingTreasureMapToken !== '') {
+            location.mapToken = app.userModel.pendingTreasureMapToken;
+            /** 宝图在物品配置中的独立完整精度档 */
+            const profile = app.dataConfig.getTable<Record<string, TreasureLocationProfile>>('consumableData')[TREASURE_MAP_ITEM_ID];
+            location.setSource('item:20006', profile);
+        }
         await this._treasureBoxSystem.prepare();
         await this.initProceduralWorld(mapPrefab, mapBundleName);
         await this.initHero();
@@ -175,6 +192,11 @@ export class MapInitSystems extends BaseWindow {
             app.combatData.battlePauseSystem.resetToPaused(BattlePauseReason.DIRECT_AD);
         } else {
             app.combatData.battlePauseSystem.resetToRunning();
+        }
+        if (location.mapToken !== '') {
+            // 先写本局快照，再确认局外批次；断点恢复时可安全补做同批次确认。
+            app.battleSaveSystem.saveCurrentBattle();
+            app.userModel.acknowledgeTreasureMap(location.mapToken);
         }
     }
 

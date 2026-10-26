@@ -80,6 +80,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 下一场新开对局待生效的寻龙宝图批次，旧存档没有 */
+    pendingTreasureMapToken?: string;
     /** 新版周期任务存档，旧存档缺失时首次初始化 */
     taskCycleData?: TaskCycleData;
     /** 普通消耗品库存，角色碎片沿用角色数据，旧存档允许缺失 */
@@ -166,8 +168,46 @@ export interface IaaStatisticsCacheData {
 
 /** 复活币消耗品编号，与物品表保持一致 */
 export const REVIVE_COIN_ITEM_ID = 20005;
+/** 寻龙宝图消耗品编号 */
+export const TREASURE_MAP_ITEM_ID = 20006;
 
 export class UserModel{
+    /** 下一场新开对局的宝图效果，重复使用不叠加或顺延 */
+    private _pendingTreasureMapToken = '';
+
+    /** 只供新开对局读取，续局使用自己的快照 */
+    public get pendingTreasureMapToken() { return this._pendingTreasureMapToken; }
+
+    /** 使用一份宝图，库存和待生效状态在同一份用户快照中保存 */
+    public useTreasureMap() {
+        /** 当前宝图实际库存 */
+        const count = this._consumableCounts[TREASURE_MAP_ITEM_ID];
+        if (count === undefined) return false;
+        /** 保存失败时恢复的原有批次 */
+        const previousToken = this._pendingTreasureMapToken;
+        if (count === 1) delete this._consumableCounts[TREASURE_MAP_ITEM_ID];
+        else this._consumableCounts[TREASURE_MAP_ITEM_ID] = count - 1;
+        if (previousToken === '') this._pendingTreasureMapToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        try { this.saveToLocalCache(); }
+        catch (error) {
+            this._consumableCounts[TREASURE_MAP_ITEM_ID] = count;
+            this._pendingTreasureMapToken = previousToken;
+            throw error;
+        }
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        return true;
+    }
+
+    /** 本局快照成功保存后确认绑定，旧存档不会消费后来使用的新宝图 */
+    public acknowledgeTreasureMap(token: string) {
+        if (token === '' || token !== this._pendingTreasureMapToken) return;
+        this._pendingTreasureMapToken = '';
+        try { this.saveToLocalCache(); }
+        catch (error) {
+            this._pendingTreasureMapToken = token;
+            throw error;
+        }
+    }
     /** 普通消耗品按物品编号叠加的实际库存 */
     private _consumableCounts: Record<string, number> = Object.create(null);
 
@@ -1301,6 +1341,7 @@ export class UserModel{
             },
             progress: {
                 equipment: this.equipment.snapshot(),
+                pendingTreasureMapToken: this._pendingTreasureMapToken,
                 consumableCounts: { ...this._consumableCounts },
                 dailyShop: this.dailyShop.snapshot(),
                 dailySign: this.dailySign.snapshot(),
@@ -1344,6 +1385,10 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        /** 旧用户存档没有待生效宝图 */
+        const treasureMapToken = progressCacheData.pendingTreasureMapToken;
+        if (treasureMapToken !== undefined && typeof treasureMapToken !== 'string') throw new Error('[UserModel] 待生效宝图批次非法');
+        this._pendingTreasureMapToken = treasureMapToken === undefined ? '' : treasureMapToken;
         this._consumableCounts = this.cloneConsumableCounts(progressCacheData.consumableCounts);
         this.talent.restore(progressCacheData.talentLevel);
         this.dailySign.restore(progressCacheData.dailySign);

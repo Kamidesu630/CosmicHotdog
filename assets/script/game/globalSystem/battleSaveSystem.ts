@@ -10,6 +10,7 @@ import { BattleMode, BattleBackpackItem } from '../../model/combatData';
 import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
 import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems/spawn/enemySpawnSystems';
 import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
+import type { TreasureLocationSaveData } from '../battle/systems/treasureLocationData';
 import type { WeaponLoadout } from '../../model/equipmentData';
 import { validateEnemySpawnScaling } from '../battle/systems/spawn/enemyStageBalance';
 
@@ -35,6 +36,8 @@ interface BattleSaveWeaponData {
 
 /** 局内战斗存档数据 */
 export interface BattleSaveSnapshot {
+    /** 本局定位来源与剩余冷却，旧存档没有 */
+    treasureLocation?: TreasureLocationSaveData;
     /** 本局初始武器绑定及增伤，旧存档没有此字段 */
     initialWeaponLoadout?: WeaponLoadout;
     /** 存档结构版本 */
@@ -183,6 +186,7 @@ export class BattleSaveSystem {
             isBossWave: waveProgress.isBossWave,
             bosses: enemySpawnSystems.getBossSaveData(),
             treasureBoxes: app.combatData.dropRegistrySystem.getTreasureBoxSaveData(),
+            treasureLocation: app.combatData.dropRegistrySystem.treasureLocation.getSaveData(),
             battleElapsedSeconds: app.combatData.battleTimeSystem.elapsedSeconds,
             battleRemainTime: app.combatData.battleRemainTime,
             isEnemyRampage: app.combatData.isEnemyRampage,
@@ -337,6 +341,7 @@ export class BattleSaveSystem {
         try {
             this.restoreHeroBuild(snapshot);
             app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
+            app.combatData.dropRegistrySystem.treasureLocation.rebaseRestoredTime(snapshot.battleElapsedSeconds);
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
             app.combatData.isEnemyRampage = snapshot.isEnemyRampage === true;
             app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
@@ -358,6 +363,11 @@ export class BattleSaveSystem {
             this.clearSave();
             throw error;
         }
+    }
+
+    /** 地图初始化前只读取当前存档的本局定位快照 */
+    public get pendingTreasureLocation() {
+        return this._pendingSnapshot === null ? undefined : this._pendingSnapshot.treasureLocation;
     }
 
     /** 删除局内存档 */

@@ -9,6 +9,7 @@ import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
 import type { ChunkCoordinate, ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
 import { TreasureBoxMapData, TreasureBoxReward, TreasureBoxRewardData, TreasureBoxRewardGroup } from './treasureBoxRewardData';
+import type { TreasureLocationTarget } from './treasureLocationData';
 
 /** 已探索地块的宝箱记录，不预生成未知地块 */
 export interface TreasureBoxSaveEntry {
@@ -44,6 +45,50 @@ export interface TreasureBoxRuntime {
 
 /** 事件驱动的宝箱生成、近身拾取与奖励系统 */
 export class TreasureBoxSystem {
+    /** 宝箱记录变化编号，定位就绪时按需重新查询 */
+    public locationRevision = 0;
+
+    /** 查询已知地块中的最近宝箱，包括已经卸载的地块 */
+    public findLocationTargets(x: number, y: number, maxDistance: number, maxTargets: number, result: TreasureLocationTarget[]) {
+        result.length = 0;
+        /** 当前探测距离平方 */
+        const maxSquared = maxDistance * maxDistance;
+        /** 最近已知宝箱距离，用于定位范围外的移动剪枝 */
+        let nearestDistanceSquared = Number.POSITIVE_INFINITY;
+        /** 将候选按距离插入有限长度的复用列表 */
+        const insert = (chunkKey: string, extraBoxId: number, targetX: number, targetY: number) => {
+            /** 候选与玩家的横向距离 */
+            const dx = targetX - x;
+            /** 候选与玩家的纵向距离 */
+            const dy = targetY - y;
+            /** 候选距离平方 */
+            const distanceSquared = dx * dx + dy * dy;
+            nearestDistanceSquared = Math.min(nearestDistanceSquared, distanceSquared);
+            if (distanceSquared === 0 || distanceSquared > maxSquared) return;
+            /** 候选的距离排序位置 */
+            let index = 0;
+            while (index < result.length && result[index].distanceSquared <= distanceSquared) index++;
+            if (index < maxTargets) {
+                result.splice(index, 0, { chunkKey, extraBoxId, x: targetX, y: targetY, distanceSquared });
+                if (result.length > maxTargets) result.pop();
+            }
+        };
+        for (const [chunkKey, position] of this._chunkRollMap) {
+            if (position !== null && !this._openedChunkSet.has(chunkKey)) insert(chunkKey, 0, position.x, position.y);
+        }
+        for (const entry of this._extraBoxMap.values()) {
+            if (!entry.opened) insert(entry.chunkKey, entry.boxId, entry.position.x, entry.position.y);
+        }
+        return nearestDistanceSquared;
+    }
+
+    /** 开始播放前确认宝箱没有在资源加载期间被开启 */
+    public isLocationTargetAvailable(target: TreasureLocationTarget) {
+        if (target.extraBoxId === 0) return this._chunkRollMap.has(target.chunkKey) && !this._openedChunkSet.has(target.chunkKey);
+        /** 已知追加宝箱的记录 */
+        const entry = this._extraBoxMap.get(target.extraBoxId);
+        return entry !== undefined && !entry.opened;
+    }
     /** 当前关卡奖励抽取配置 */
     private readonly _rewardData: TreasureBoxRewardData;
     /** 本局固定宝箱所属的出生地块 */
@@ -131,6 +176,7 @@ export class TreasureBoxSystem {
             // 起始地块固定生成一个宝箱，沿用地块记录防止重载后重复抽取。
             this._chunkRollMap.set(key, key === this._startingChunkKey || this._isGmGuaranteedSpawn || this._rewardData.shouldSpawn()
                 ? this.findSpawnPosition(coordinate) : null);
+            this.locationRevision++;
         }
         /** 当前地块的宝箱概率结果 */
         const worldPosition = this._chunkRollMap.get(key);
@@ -214,6 +260,7 @@ export class TreasureBoxSystem {
 
     /** 记录独立宝箱，并建立所在地图地块索引 */
     private addExtraBoxRecord(entry: TreasureBoxSaveEntry) {
+        this.locationRevision++;
         this._extraBoxMap.set(entry.boxId, entry);
         /** 当前地块追加宝箱列表 */
         let entries = this._extraBoxesByChunk.get(entry.chunkKey);
@@ -360,6 +407,7 @@ export class TreasureBoxSystem {
 
     /** 注销可拾取状态并同时启动奖励掉落 */
     private pickupBox(box: TreasureBox) {
+        this.locationRevision++;
         /** 已注册的宝箱运行时 */
         const runtime = this._runtimeByBox.get(box);
         if (runtime.extraBoxId === undefined) {

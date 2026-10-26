@@ -6,6 +6,7 @@ import { DropItem } from '../common/dropItem';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { CLOSE_PICKUP_RADIUS } from '../common/dropPickupRules';
 import type { TreasureBoxSystem } from './treasureBoxSystem';
+import { TreasureLocationSystem } from './treasureLocationSystem';
 
 const { ccclass } = _decorator;
 
@@ -47,12 +48,15 @@ export interface DropRuntime {
 
 @ccclass('DropRegistrySystem')
 export class DropRegistrySystem extends BaseWindow {
+    /** 宝箱定位与各来源的被动冷却 */
+    public treasureLocation: TreasureLocationSystem;
     /** 当前战斗的宝箱系统，使用同一次玩家坐标采样检测近身交互 */
     private _treasureBoxSystem: TreasureBoxSystem = null;
 
     /** 在地图生成前绑定地块宝箱系统 */
     public bindTreasureBoxSystem(system: TreasureBoxSystem) {
         this._treasureBoxSystem = system;
+        this.treasureLocation = new TreasureLocationSystem(system);
     }
 
     /** 获取本局已知地块的宝箱存档 */
@@ -176,6 +180,7 @@ export class DropRegistrySystem extends BaseWindow {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        this.treasureLocation.tick();
         if (this._dropMap.size <= 0) {
             return;
         }
@@ -349,6 +354,7 @@ export class DropRegistrySystem extends BaseWindow {
         }
         if (app.commonModel.gameStatus) {
             this._treasureBoxSystem.tryPickupNearby(this._heroWorldPosition);
+            this.treasureLocation.tick();
         }
     }
 

@@ -34,6 +34,11 @@
     "table": "foxRush",
     "damageType": "RANGED"
   },
+  "108": {
+    "skillType": "treasureHunt",
+    "table": "treasureHunt",
+    "damageType": "RANGED"
+  },
   "1001": {
     "skillType": "rocketStorm",
     "table": "rocketStorm",

@@ -7,6 +7,8 @@ import { BattleBackpackItem } from '../../model/combatData';
 import { BattlePauseReason, BattlePauseSystem } from '../battle/systems/battlePauseSystem';
 import type { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 import { ComWindowBg } from './comWindowBg';
+import { TREASURE_MAP_ITEM_ID } from '../../model/userModel';
+import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
@@ -313,6 +315,20 @@ export class BackpackPopWindow extends CommonPopupWindow {
     private onItemClick(iconNode: Node) {
         /** 图标复用后的当前条目 */
         const item = this._itemDataMap.get(iconNode);
+        if (this._isHome && item.itemId === TREASURE_MAP_ITEM_ID) {
+            /** 复用现有确认窗口，重复使用的消耗规则明确展示 */
+            const data: TipsPopUpWindowData = {
+                title: '使用寻龙宝图',
+                content: '消耗1张寻龙宝图，下一场新开对局获得寻宝提示。重复使用仍消耗道具，效果不叠加、不顺延。',
+                confirmType: TipsPopUpConfirmType.NORMAL,
+                onConfirm: () => { app.userModel.useTreasureMap(); },
+                onCancel: () => {},
+            };
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data).catch(error => {
+                console.error('[BackpackPopWindow] 寻龙宝图使用窗口打开失败', error);
+            });
+            return;
+        }
         if (item.enhanceLevel !== undefined && !this._openingDetails) {
             this._openingDetails = true;
             app.audioMgr.playClickClip();

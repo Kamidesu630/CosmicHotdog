@@ -90,6 +90,8 @@ function createContext(home = true) {
     const dependencies = {
         cc: { _decorator: { ccclass: () => value => value }, Node, director: { getScene: () => ({ getComponentInChildren: () => ({ node: canvas }) }) } },
         '../../app': { default: app }, '../../appEventType': { AppEventType: {} },
+        '../../model/userModel': { TREASURE_MAP_ITEM_ID: 20006 },
+        './tipsPopUpWindow': { TipsPopUpConfirmType: { NORMAL: 0 } },
         './commonPopupWindow': { CommonPopupWindow }, '../common/itemIcon': {}, './comWindowBg': {},
         '../battle/systems/battlePauseSystem': { BattlePauseReason: { BACKPACK: 'backpack' } },
     };

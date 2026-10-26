@@ -9,6 +9,7 @@ import './foxRush';
 import './goldenShield';
 import './iceArmor';
 import './killingSpree';
+import './treasureHunt';
 import './orbitalCannon';
 import './orbitSword';
 import './pierceProjectile';
