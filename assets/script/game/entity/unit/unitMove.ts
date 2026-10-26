@@ -43,7 +43,7 @@ export class UnitMove extends BaseWindow {
     /** RVO 最多参与求解的最近邻数量 */
     private readonly _rvoMaxNeighborCount: number = 12;
     /** RVO 圆形代理间距倍率 */
-    private readonly _rvoRadiusScale: number = 1.25;
+    private readonly _rvoRadiusScale: number = 1.5;
     /** 最长拦截预判时间 */
     private readonly _maxInterceptSeconds: number = 2;
     /** 最远拦截预判距离 */

@@ -52,7 +52,7 @@ export interface BattleBossSaveData {
 const ENEMY_OBSTACLE_COLLISION_RADIUS = 0;
 
 /** 集群冲锋波出生区域沿圆周切线的长度 */
-const CLUSTER_WAVE_SPAWN_LENGTH = 500;
+const CLUSTER_WAVE_SPAWN_LENGTH = 700;
 
 /** 集群冲锋波出生区域朝屏幕外延伸的宽度 */
 const CLUSTER_WAVE_SPAWN_DEPTH = 100;
@@ -183,9 +183,15 @@ export class EnemySpawnSystems extends BaseWindow {
     private _mainCamera: Camera = null;
 
     /** 可视范围外最小额外边距 */
-    private spawnOutsidePadding: number = 96;
+    private spawnOutsidePadding: number = 200;
     /** Boss 在相机可视长边长度之外额外增加的出生距离 */
     private _bossSpawnOutsidePadding: number = 1000;
+    /** 普通怪回收范围在相机可视长边一半之外的额外边距 */
+    private readonly _enemyRecycleOutsidePadding: number = 1000;
+    /** 普通怪超距回收检查间隔，单位为秒 */
+    private readonly _enemyRecycleInterval: number = 1;
+    /** 普通怪超距回收检查累计时间 */
+    private _enemyRecycleElapsed: number = 0;
 
     /** 单帧单只怪物找点最大尝试次数 */
     private readonly _spawnPositionTryCountPerFrame: number = 8;
@@ -516,6 +522,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this.isProcessingSpawn = false;
         this._hasTriggeredVictory = false;
         this._enemyCountLogElapsed = 0;
+        this._enemyRecycleElapsed = 0;
         this._isBossWaveBlocked = false;
         this._blockingBossNode = null;
         this._isEnemyTargetRangeActive = false;
@@ -532,6 +539,7 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
 
+        this.recycleDistantEnemies(deltaTime);
         this.updateBossDeathSettlementDelay(deltaTime);
         this.updateEnemyCountLog(deltaTime);
         if (this._isEnemyTargetRangeActive) {
@@ -559,6 +567,39 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
         this.processActiveWaveList();
+    }
+
+    /** 低频回收超距普通怪，同步释放单位人口及战斗调度 */
+    private recycleDistantEnemies(deltaTime: number) {
+        this._enemyRecycleElapsed += deltaTime;
+        if (this._enemyRecycleElapsed < this._enemyRecycleInterval) {
+            return;
+        }
+        this._enemyRecycleElapsed %= this._enemyRecycleInterval;
+        /** 普通怪回收距离 */
+        const recycleDistance = this.getCameraVisibleHalfLongSide() + this._enemyRecycleOutsidePadding;
+        /** 普通怪回收距离平方，避免逐只开方 */
+        const recycleDistanceSq = recycleDistance * recycleDistance;
+        /** 当前单位注册系统 */
+        const registry = app.combatData.unitRegistrySystem;
+        registry.getUnitWorldPositionByNode(app.combatData.heroData.node, this.heroWorldPosition);
+        /** 当前敌方单位快照，允许遍历期间回收 */
+        const enemies = registry.getUnitsByType(BattleUnitType.ENEMY);
+        for (const enemy of enemies) {
+            /** 当前敌方单位控制器 */
+            const controller = enemy.controller as UnitController;
+            if (controller.unitType !== 'enemy') {
+                continue;
+            }
+            registry.getUnitWorldPositionByNode(enemy.node, this.spawnWorldPosition);
+            /** 怪物与玩家的横向距离 */
+            const offsetX = this.spawnWorldPosition.x - this.heroWorldPosition.x;
+            /** 怪物与玩家的纵向距离 */
+            const offsetY = this.spawnWorldPosition.y - this.heroWorldPosition.y;
+            if (offsetX * offsetX + offsetY * offsetY > recycleDistanceSq) {
+                controller.recycle();
+            }
+        }
     }
 
     /** 每秒刷新一次场上怪物数量显示 */
@@ -1015,16 +1056,23 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 获取出生圆周半径，Boss 使用可视长边长度加额外距离 */
     public getOuterCircleRadius(isBoss: boolean = false) {
+        /** 相机可视长边的一半 */
+        const halfLongSide = this.getCameraVisibleHalfLongSide();
+        if (isBoss) {
+            return halfLongSide * 2 + this._bossSpawnOutsidePadding;
+        }
+        return halfLongSide + this.spawnOutsidePadding;
+    }
+
+    /** 获取当前相机可视长边的一半，供出生与回收统一使用 */
+    private getCameraVisibleHalfLongSide() {
         /** 当前可见区域像素尺寸 */
         const visibleSize = view.getVisibleSize();
         /** 相机世界坐标半高 */
         const halfCameraHeight = this._mainCamera.orthoHeight;
         /** 相机世界坐标半宽 */
         const halfCameraWidth = halfCameraHeight * visibleSize.width / visibleSize.height;
-        if (isBoss) {
-            return Math.max(halfCameraWidth, halfCameraHeight) * 2 + this._bossSpawnOutsidePadding;
-        }
-        return Math.max(halfCameraWidth, halfCameraHeight) + this.spawnOutsidePadding;
+        return Math.max(halfCameraWidth, halfCameraHeight);
     }
 
     /** 在指定出生圆周上查找可行走世界坐标，默认使用普通怪距离 */
