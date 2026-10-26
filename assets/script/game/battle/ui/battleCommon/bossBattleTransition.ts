@@ -23,9 +23,6 @@ export class BossBattleTransition extends BaseWindow {
     /** 玩家传送世界坐标缓存 */
     private _teleportWorldPosition: Vec3 = new Vec3();
 
-    /** 玩家传送边界裁剪坐标缓存 */
-    private _clampedTeleportWorldPosition: Vec3 = new Vec3();
-
     public initUI(data?: unknown) {
         super.initUI(data);
         this._animation = this.node.getComponent(Animation);
@@ -86,8 +83,8 @@ export class BossBattleTransition extends BaseWindow {
         const angleStep = Math.PI * 2 / this._bossTeleportTryCount;
         /** 英雄碰撞半径 */
         const heroRadius = heroController.heroStatsScript.size;
-        /** 寻路系统 */
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
+        /** 动态世界障碍碰撞系统 */
+        const collisionSystem = app.combatData.playerCollisionSystem;
 
         for (let i = 0; i < this._bossTeleportTryCount; i++) {
             /** 当前角度 */
@@ -97,16 +94,11 @@ export class BossBattleTransition extends BaseWindow {
                 targetWorldPosition.y + Math.sin(currentAngle) * this._bossTeleportRadius,
                 targetWorldPosition.z,
             );
-            pathfindingSystems.clampWorldPosInsideMapBounds(
-                this._teleportWorldPosition,
-                heroRadius,
-                this._clampedTeleportWorldPosition,
-            );
-            if (!pathfindingSystems.isWalkableWorldWithRadius(this._clampedTeleportWorldPosition, heroRadius)) {
+            if (!collisionSystem.isWorldPositionWalkable(this._teleportWorldPosition, heroRadius)) {
                 continue;
             }
 
-            heroController.heroMoveScript.teleportToWorldPosition(this._clampedTeleportWorldPosition);
+            heroController.heroMoveScript.teleportToWorldPosition(this._teleportWorldPosition);
             return;
         }
 

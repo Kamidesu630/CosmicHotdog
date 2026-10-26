@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+﻿import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BossBrain } from './bossBrain';
@@ -436,6 +436,11 @@ export class UnitController extends BaseWindow {
     /** 获取当前是否处于不可打断状态 */
     public isBusy(): boolean {
         return this._isBusy;
+    }
+
+    /** 主动技能锁定期间禁止普通怪群分离干扰技能位移 */
+    public get isEnemySkillBehaviorLocked() {
+        return this._enemySkillBehaviorLockCount > 0;
     }
 
     /** 叠加敌方技能行为锁 */

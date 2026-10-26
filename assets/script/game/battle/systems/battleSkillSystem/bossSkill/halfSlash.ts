@@ -6,6 +6,7 @@ import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
+import { CHUNK_SIZE } from '../../mapGeneration/worldGenerationRules';
 
 const { ccclass } = _decorator;
 
@@ -431,21 +432,18 @@ export class HalfSlash extends BaseEnemySkill {
         animation.play();
     }
 
-    /** 解析并缓存整张地图与半场数据 */
+    /** 按施法者所在动态地块锁定半场，预警与伤害共用同一范围 */
     private resolveMapRuntime(targetNode: Node) {
-        /** 地图寻路系统 */
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        this._arenaCenterWorldPosition.set(0, 0, 0);
+        app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(this.node, this._arenaCenterWorldPosition);
+        this._arenaCenterWorldPosition.set(
+            Math.floor((this._arenaCenterWorldPosition.x + CHUNK_SIZE * 0.5) / CHUNK_SIZE) * CHUNK_SIZE,
+            Math.floor((this._arenaCenterWorldPosition.y + CHUNK_SIZE * 0.5) / CHUNK_SIZE) * CHUNK_SIZE,
+            this._arenaCenterWorldPosition.z,
+        );
         this._arenaAxisX.set(1, 0, 0);
         this._arenaAxisY.set(0, 1, 0);
-        this._arenaWidth = pathfindingSystems.getMapWidth();
-        if (this._arenaWidth <= 0) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] 地图宽度非法: width=${this._arenaWidth}`);
-        }
-        this._arenaHeight = pathfindingSystems.getMapHeight();
-        if (this._arenaHeight <= 0) {
-            throw new Error(`[${HalfSlash.SKILL_NAME}] 地图高度非法: height=${this._arenaHeight}`);
-        }
+        this._arenaWidth = CHUNK_SIZE;
+        this._arenaHeight = CHUNK_SIZE;
 
         this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
         Vec3.subtract(this._targetOffsetWorldPosition, this._targetWorldPosition, this._arenaCenterWorldPosition);

@@ -1,4 +1,4 @@
-import { _decorator, BoxCollider2D, CircleCollider2D, Collider2D, Component, Node, Vec3 } from 'cc';
+﻿import { _decorator, BoxCollider2D, CircleCollider2D, Collider2D, Component, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
@@ -232,7 +232,6 @@ export class UnitRegistrySystem extends BaseWindow {
         this._nodeUnitIdMap.delete(runtime.node.uuid);
         this._getTypeBucket(runtime.unitType).delete(unitId);
         this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT, runtime.unitId);
-        this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT_RVO, runtime.unitId);
         this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT_TARGET, runtime.unitId);
         if (runtime.campId !== 2) {
             this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.ENEMY_OPPONENT_TARGET, runtime.unitId);
@@ -411,33 +410,6 @@ export class UnitRegistrySystem extends BaseWindow {
     ) {
         this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.UNIT,
-            centerWorldPosition.x - radius,
-            centerWorldPosition.y - radius,
-            centerWorldPosition.x + radius,
-            centerWorldPosition.y + radius,
-            result,
-        );
-        let writeIndex = 0;
-        for (let i = 0; i < result.length; i++) {
-            const runtime = result[i];
-            if (runtime.unitType === unitType) {
-                result[writeIndex] = runtime;
-                writeIndex += 1;
-            }
-        }
-        result.length = writeIndex;
-        return result;
-    }
-
-    /** 获取避让半径附近的同类单位，沿用调用方复用的结果列表 */
-    public getRvoNeighborsNearWorldPosition(
-        centerWorldPosition: Vec3,
-        radius: number,
-        unitType: BattleUnitType,
-        result: BattleUnitRuntime[],
-    ) {
-        this._battleSpatialHashSystem.queryWorldBounds(
-            BattleSpatialHashChannel.UNIT_RVO,
             centerWorldPosition.x - radius,
             centerWorldPosition.y - radius,
             centerWorldPosition.x + radius,
@@ -987,7 +959,6 @@ export class UnitRegistrySystem extends BaseWindow {
         this._unitHitShapeMap.clear();
         if (shouldClearSpatialHash) {
             this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT);
-            this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT_RVO);
             this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.UNIT_TARGET);
             this._battleSpatialHashSystem.clearChannel(BattleSpatialHashChannel.ENEMY_OPPONENT_TARGET);
         }
@@ -1361,12 +1332,6 @@ export class UnitRegistrySystem extends BaseWindow {
     private _updateRuntimeSpatialBucket(runtime: BattleUnitRuntime, worldPosition: Vec3) {
         this._battleSpatialHashSystem.updateWorldPosition(
             BattleSpatialHashChannel.UNIT,
-            runtime.unitId,
-            runtime,
-            worldPosition,
-        );
-        this._battleSpatialHashSystem.updateWorldPosition(
-            BattleSpatialHashChannel.UNIT_RVO,
             runtime.unitId,
             runtime,
             worldPosition,

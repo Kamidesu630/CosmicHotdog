@@ -99,68 +99,6 @@
     "__prefab": {
       "__id__": 5
     },
-    "configDesc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
-    "configAffectedAttrIdList": [
-      1
-    ],
-    "configAffectedEntryIdList": [
-      101,
-      109,
-      108,
-      107,
-      106
-    ],
-    "configCooldownByLevel": [
-      2.5,
-      2.5,
-      2.5,
-      2.5,
-      2.5
-    ],
-    "configDamageByLevel": [
-      40,
-      60,
-      80,
-      100,
-      120
-    ],
-    "configEffectiveDamageRangeScaleBase": 1,
-    "configEnableProjectileEffectScale": true,
-    "configExplosionEffectBasePixelDiameter": 100,
-    "configProjectileBasePixelDiameter": 20,
-    "configEnableProjectileDurationSpeed": false,
-    "configProjectileFlyDuration": 0.5,
-    "configSearchRange": 600,
-    "configProjectilePrefab": {
-      "__uuid__": "ee313818-6adc-4ce9-af40-60e1b06ae2f9",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configHitEffectPrefab": {
-      "__uuid__": "4677fcbe-b93a-4b9a-a6d8-023de7c7aa81",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configDotAreaPrefab": {
-      "__uuid__": "f410bf78-99e7-4777-bcd7-ceba5b1dc564",
-      "__expectedType__": "cc.Prefab"
-    },
-    "configWaveCountByLevel": [
-      1,
-      2,
-      3,
-      4,
-      5
-    ],
-    "configWaveInterval": 0.1,
-    "configDotRadius": 50,
-    "configDotDuration": 1.2,
-    "configDotTickInterval": 0.2,
-    "configDotDamageByLevel": [
-      20,
-      28,
-      36,
-      44,
-      52
-    ],
     "_id": ""
   },
   {

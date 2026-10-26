@@ -68,9 +68,6 @@ export class DeathCharge extends BaseEnemySkill {
     /** 当前候选位移终点缓存 */
     private _candidateWorldPosition: Vec3 = new Vec3();
 
-    /** 地图边界裁剪坐标缓存 */
-    private _clampedWorldPosition: Vec3 = new Vec3();
-
     /** 本帧实际位移方向缓存 */
     private _stepDirection: Vec3 = new Vec3();
 
@@ -298,7 +295,7 @@ export class DeathCharge extends BaseEnemySkill {
     private tryMoveChargeStep(currentWorldPosition: Vec3, candidateWorldPosition: Vec3) {
         /** 施法单位的碰撞半径 */
         const radius = this.requireUnitRuntime().stats.size;
-        this.clampChargeCandidateInsideMoveBounds(candidateWorldPosition, radius);
+        // 动态地块使用世界坐标，仅解算实际障碍，不能裁剪到原点附近的单地块范围。
         app.combatData.playerCollisionSystem.resolveWorldMovement(
             currentWorldPosition,
             candidateWorldPosition,
@@ -306,13 +303,6 @@ export class DeathCharge extends BaseEnemySkill {
             candidateWorldPosition,
         );
         this.applyWorldPosition(candidateWorldPosition);
-    }
-
-    /** 将冲锋候选坐标限制在地图范围内 */
-    private clampChargeCandidateInsideMoveBounds(candidateWorldPosition: Vec3, radius: number) {
-        const pathfindingSystems = app.combatData.mapPathfindingSystems;
-        pathfindingSystems.clampWorldPosInsideMapBounds(candidateWorldPosition, radius, this._clampedWorldPosition);
-        candidateWorldPosition.set(this._clampedWorldPosition);
     }
 
     /** 扫描本帧沿途命中目标 */

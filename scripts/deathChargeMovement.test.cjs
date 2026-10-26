@@ -63,6 +63,8 @@ function loadClass(path, name) {
 const Collision = loadClass('assets/script/game/battle/systems/playerCollisionSystem.ts', 'PlayerCollisionSystem');
 /** 正式死亡冲撞脚本。 */
 const DeathCharge = loadClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/deathCharge.ts', 'DeathCharge');
+/** 旧地图边界的正式实现，用于复现远离原点时的坐标跳变。 */
+const PathfindingGrid = loadClass('assets/script/game/battle/systems/pathfindingSystems/pathfindingGrid.ts', 'PathfindingGrid');
 
 /** 创建真实技能及真实碰撞系统，隔离场景与伤害表现。 */
 function createCharge() {
@@ -84,12 +86,12 @@ function createCharge() {
     charge._isCasting = true;
     charge._isCharging = true;
     charge._lockedDirection.set(1, 0, 0);
+    /** 地图初始化仍保留的单地块寻路范围，不代表动态世界边界。 */
+    const grid = new PathfindingGrid();
+    grid.initialize(2048, 2048);
     app.combatData = {
         playerCollisionSystem: new Collision(),
-        mapPathfindingSystems: {
-            clampWorldPosInsideMapBounds: (value, _radius, out) => out.set(value),
-            isWalkableWorldWithRadius() { throw new Error('冲锋禁止再使用旧网格可通行判定'); },
-        },
+        mapPathfindingSystems: grid,
         unitRegistrySystem: {
             getUnitByNode: () => runtime,
             getUnitWorldPositionByNode: (_node, out) => out.set(position),
@@ -149,4 +151,28 @@ test('零前摇配置也进入冲锋，不会永久停留在原地施法', () =>
     assert.equal(charge._isCharging, true);
     charge.update(1 / 60);
     assert.ok(position.x > 0);
+});
+
+test('精英在远离原点的动态地块蓄力结束后沿指定方向冲锋，不被拉回旧地图边界', () => {
+    /** 同时覆盖正负坐标和不同冲锋方向。 */
+    for (const direction of [1, -1]) {
+        /** 使用真实单地块边界与碰撞系统的技能场景。 */
+        const { charge, position } = createCharge();
+        position.set(direction * 8192, -6144, 0);
+        charge.requireUnitRuntime().stats.size = 28;
+        charge.configChargeDistance = 450;
+        charge.configChargeDuration = 0.6;
+        charge.configChargeWidth = 100;
+        charge._lockedDirection.set(direction, 0, 0);
+        charge._isCharging = false;
+        charge._reactionRemaining = 0;
+        charge.update(1 / 60);
+        charge.update(1 / 60);
+        assert.ok(Math.abs(position.x - direction * 8204.5) < 0.001, `首帧冲锋横坐标异常：${position.x}`);
+        assert.equal(position.y, -6144);
+        charge.update(0.6);
+        assert.ok(Math.abs(position.x - direction * 8642) < 0.001);
+        assert.equal(position.y, -6144);
+        assert.equal(charge.isCasting, false);
+    }
 });

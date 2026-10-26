@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
 const ts = require('typescript');
 const fs = require('node:fs');
 const path = require('node:path');
+/** 正式玩家中心求解器 */
+const { RadialCrowdSolver } = require('./combatPowerTestHelpers.cjs').loadSource('assets/script/game/battle/systems/radialCrowdSolver.ts');
 
 /** 仅替代引擎向量，避让和分离逻辑均执行正式实现 */
 class Vec3 {
@@ -55,13 +57,9 @@ function createWorld() {
         battleEffectSystem: { isUnitKnockedBack: () => false, isUnitHardControlled: () => false },
         battleVisualCullingSystem: { isWorldPositionInsideRvoRange: () => true },
         playerCollisionSystem: { isDirectPathClear: () => true },
+        unitMovementSystem: { elapsedSeconds: 0 },
         sorting2DSystem: { markSiblingOrderDirty() {} },
         unitRegistrySystem: {
-            getRvoNeighborsNearWorldPosition(center, radius, type, result) {
-                result.length = 0;
-                result.push(...units);
-                return result;
-            },
             updateUnitWorldPositionByRuntime(runtime, position) { runtime.worldPosition.set(position); },
         },
     };
@@ -71,6 +69,21 @@ function createWorld() {
     const { UnitMove } = load('assets/script/game/entity/unit/unitMove.ts', app);
     return {
         app,
+        /** 每轮重新读取位置并执行正式圈层求解，然后发布双方结果 */
+        solve() {
+            /** 本轮位置与速度快照 */
+            const agents = units.map(runtime => {
+                /** 当前单位快照 */
+                const agent = { runtime };
+                runtime.move.writeRadialCrowdAgent(agent);
+                return agent;
+            });
+            /** 当前圈层求解器 */
+            const solver = new RadialCrowdSolver();
+            solver.begin(agents, 0, 0);
+            while (!solver.isComplete) solver.process(4096);
+            for (const agent of agents) agent.runtime.move.acceptRadialCrowdResult(agent);
+        },
         add(x, y) {
             /** 当前实例及其注册缓存 */
             const move = new UnitMove();
@@ -78,11 +91,11 @@ function createWorld() {
             const runtime = {
                 unitId: units.length + 1, unitType: 'enemy', worldPosition: position,
                 useWorldPositionCache: true, stats: { size: 10 }, move,
-                node: { active: true, getWorldPosition(out) { return out.set(position); },
+                node: { active: true, activeInHierarchy: true, getWorldPosition(out) { return out.set(position); },
                     parent: null, setPosition(value) { position.set(value); } },
             };
             move.node = runtime.node;
-            move.unitStats = { size: 10, speed: 100 };
+            move.unitStats = { size: 10, speed: 100, isDead: false, unitController: { unitType: 'enemy', campId: 2, isEnemySkillBehaviorLocked: false } };
             move.bindUnitRuntime(runtime);
             move.setLocalFlowNavigationEnabled(true);
             move.setPlayerFlowTargetActive(true);
@@ -97,16 +110,18 @@ test('两个攻击中完全重叠的怪物逐步分离，位移受限且不登�
     const world = createWorld();
     const first = world.add(0, 0);
     const second = world.add(0, 0);
+    world.solve();
     first.processStationarySeparation(10);
     assert.ok(first._unitRuntime.worldPosition.length() <= 5.000001);
     for (let step = 0; step < 60; step++) {
+        world.solve();
         first.processStationarySeparation(0.1);
         second.processStationarySeparation(0.1);
     }
     /** 分离后的实际间距 */
     const dx = first._unitRuntime.worldPosition.x - second._unitRuntime.worldPosition.x;
     const dy = first._unitRuntime.worldPosition.y - second._unitRuntime.worldPosition.y;
-    assert.ok(Math.hypot(dx, dy) >= 24.99);
+    assert.ok(Math.hypot(dx, dy) >= 29.99);
     assert.equal(first.isMoving, false);
     assert.equal(second.isMoving, false);
     assert.equal(first._currentVelocity.lengthSqr(), 0);
@@ -119,6 +134,7 @@ test('静止分离不穿墙，也不干扰击退、追击或离开玩家目标�
         const world = createWorld();
         const move = world.add(0, 0);
         world.add(1, 0);
+        world.solve();
         if (mode === 'wall') world.app.combatData.playerCollisionSystem.isDirectPathClear = () => false;
         if (mode === 'knockback') world.app.combatData.battleEffectSystem.isUnitKnockedBack = () => true;
         if (mode === 'moving') move._isMoving = true;
@@ -130,34 +146,14 @@ test('静止分离不穿墙，也不干扰击退、追击或离开玩家目标�
     }
 });
 
-test('已分离的攻击者保持原位，密集场景最多处理十二个近邻', () => {
+test('已分离的攻击者保持原位，无需重复进行局部邻居查询', () => {
     /** 无重叠时不产生位移 */
     const world = createWorld();
     const move = world.add(0, 0);
     world.add(30, 0);
+    world.solve();
     move.processStationarySeparation(0.1);
     assert.equal(move._unitRuntime.worldPosition.lengthSqr(), 0);
-    for (let index = 0; index < 30; index++) world.add(1, 0);
-    move.processStationarySeparation(0.1);
-    assert.equal(move._rvoNeighborRuntimeList.length, 12);
-});
-
-test('追击单位对静止攻击者承担完整避让，移动邻居仍使用互惠中心', () => {
-    /** 追击者和前方攻击者 */
-    const world = createWorld();
-    const move = world.add(0, 0);
-    const neighbor = world.add(50, 0);
-    move._currentVelocity.set(100, 0, 0);
-    move._rvoNeighborRuntimeList.push(neighbor._unitRuntime);
-    move.prepareRvoNeighborData(move._unitRuntime, 10);
-    assert.equal(move._rvoNeighborReciprocalXList[0], 0);
-    assert.equal(move.hasRvoCollisionRisk(100, 0), true);
-    move.solveRvoVelocity(new Vec3(100, 0, 0), 100);
-    assert.equal(move.hasRvoCollisionRisk(move._cachedRvoVelocity.x, move._cachedRvoVelocity.y), false);
-    neighbor._isMoving = true;
-    neighbor._currentVelocity.set(20, 0, 0);
-    move.prepareRvoNeighborData(move._unitRuntime, 10);
-    assert.equal(move._rvoNeighborReciprocalXList[0], 60);
 });
 
 test('十二名完全重叠的攻击者能持续散开，收敛后不会继续漂移', () => {
@@ -165,6 +161,7 @@ test('十二名完全重叠的攻击者能持续散开，收敛后不会继续�
     const world = createWorld();
     const moves = Array.from({ length: 12 }, () => world.add(0, 0));
     for (let step = 0; step < 300; step++) {
+        world.solve();
         for (const move of moves) move.processStationarySeparation(0.1);
     }
     /** 所有成对单位的最小间距 */
@@ -177,10 +174,11 @@ test('十二名完全重叠的攻击者能持续散开，收敛后不会继续�
             minDistance = Math.min(minDistance, Math.hypot(a.x - b.x, a.y - b.y));
         }
     }
-    assert.ok(minDistance >= 24.9, `最小间距：${minDistance}`);
+    assert.ok(minDistance >= 29.9, `最小间距：${minDistance}`);
     /** 收敛前后的坐标快照 */
     const positions = moves.map(move => ({ ...move._unitRuntime.worldPosition }));
     for (let step = 0; step < 10; step++) {
+        world.solve();
         for (const move of moves) move.processStationarySeparation(0.1);
     }
     for (let index = 0; index < moves.length; index++) {
