@@ -232,6 +232,10 @@ export class BattleStatusVfxSystem extends BaseWindow {
 
     /** 读取状态特效对应的预制体挂载节点 */
     private resolveEffectAnchorNode(effectKey: BattleStatusVfxKey, targetNode: Node) {
+        /** 玩家减速特效挂在身体后层，复用英雄初始化时注册的固定节点。 */
+        if (effectKey === 'slow' && targetNode === app.combatData.heroData.node) {
+            return app.combatData.heroData.bodyBack;
+        }
         /** 单位锚点根节点 */
         const anchorRootNode = targetNode.getChildByName('anchors');
         /** 建筑等非怪物单位不包含状态特效锚点 */

@@ -516,7 +516,7 @@ export class MapInitSystems extends BaseWindow {
         return hitEffectFallbackConfigMap;
     }
 
-    /** 收集本局玩家与敌人会用到的子弹配置 */
+    /** 收集可生成单位及当前地图事件所需的子弹配置。 */
     private _collectBattleBulletDataList() {
         /** 子弹配置表 */
         const bulletTable = app.dataConfig.getTable<Record<string, any>>('bulletData');
@@ -530,36 +530,21 @@ export class MapInitSystems extends BaseWindow {
         /** 本局全部子弹预热配置列表 */
         const battleBulletDataList: Array<{ bulletData: any; warmCount: number }> = [];
 
-        const spawnWaveKeyList = Object.keys(spawnWaveTable);
-        for (let i = 0; i < spawnWaveKeyList.length; i++) {
-            /** 当前波次键 */
-            const waveKey = spawnWaveKeyList[i];
-            /** 当前波次配置 */
-            const waveData = spawnWaveTable[waveKey];
-            /** 当前波次怪物ID列表 */
-            const enemyIdList = waveData.enemyId;
-            if (!Array.isArray(enemyIdList)) {
-                throw new Error(`[MapInitSystems] 刷怪怪物配置不是数组: table=${this._mapData.spawnWave}, wave=${waveKey}`);
-            }
-            for (let j = 0; j < enemyIdList.length; j++) {
-                /** 当前怪物ID */
-                const enemyId = Number(enemyIdList[j]);
-                /** 当前怪物配置 */
-                const unitData = unitTable[String(enemyId)];
-                if (!unitData) {
-                    throw new Error(`[MapInitSystems] 刷怪关联怪物配置不存在: table=${this._mapData.spawnWave}, wave=${waveKey}, enemyId=${enemyId}`);
-                }
-
-                this._pushBulletDataById(
-                    battleBulletDataList,
-                    bulletTable,
-                    Number(unitData.useBulletId),
-                    `关卡怪物 enemyId=${enemyId}`,
-                    20,
-                );
-            }
+        /** 生态、支线、召唤和GM都可能生成波次原表以外的单位，按单位引用收集弹丸依赖。 */
+        for (const unitId of Object.keys(unitTable)) {
+            /** 当前可生成单位的配置，不预加载单位自身预制体。 */
+            const unitData = unitTable[unitId];
+            this._pushBulletDataById(
+                battleBulletDataList,
+                bulletTable,
+                Number(unitData.useBulletId),
+                `单位 unitId=${unitId}`,
+                20,
+            );
         }
 
+        /** 地图事件中的建筑弹丸仍按当前波次收集。 */
+        const spawnWaveKeyList = Object.keys(spawnWaveTable);
         for (let i = 0; i < spawnWaveKeyList.length; i++) {
             /** 当前波次键 */
             const waveKey = spawnWaveKeyList[i];

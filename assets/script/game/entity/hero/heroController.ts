@@ -194,6 +194,7 @@ export class HeroController extends BaseWindow {
 
     /** 进入死亡状态 */
     public enterDeadState() {
+        app.combatData.battleEffectSystem.clearEffectsByUnitNode(this.node);
         this._attackAnimationLocked = true;
         this.setStatus(HeroStatus.DEAD);
     }
