@@ -64,6 +64,7 @@ for (const row of Object.values(summons)) {
 }
 const keys = new Set();
 for (const [id, unit] of Object.entries(units)) {
+    assert.ok(Number.isFinite(unit.attackRange) && unit.attackRange > 0, `怪物普攻范围必须大于0: ${id}`);
     assert.ok(!keys.has(unit.key), `怪物对象池键重复: ${id}:${unit.key}`);
     keys.add(unit.key);
     assert.ok(fs.existsSync(path.join(root, 'assets/res/battle/entity/enemy', unit.prefab + '.prefab')), `怪物预制体缺失: ${id}`);

@@ -76,5 +76,11 @@
     "table": "damageResistance",
     "damageType": "RANGED",
     "activationType": "PASSIVE"
+  },
+  "306": {
+    "skillType": "summoner",
+    "table": "summonUnits",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
   }
 }

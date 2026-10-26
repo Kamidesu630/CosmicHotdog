@@ -147,7 +147,7 @@ test('环形弹幕配置引用有效，逐级错位轮次且达到性能上限�
     assert.equal(readConfig('enemySkillData')[102],undefined);
     assert.deepEqual(readConfig('unitData')[201].useSkill,[201]);
     assert.equal(readConfig('unitData')[202].useSkill,undefined);
-    assert.equal(readConfig('unitData')[203].useSkill,undefined);
+    assert.deepEqual(readConfig('unitData')[203].useSkill,[306]);
 });
 
 test('灯笼倒计时暂停冻结，击杀取消；钟怪完成时只有范围伤害和共享减速',()=>{

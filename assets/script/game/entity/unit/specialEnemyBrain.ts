@@ -149,17 +149,22 @@ export class SpecialEnemyBrain extends EnemyBrain {
             if (this._castRemaining === 0) this.completeSpecialBehavior();
             return;
         }
+        /** 当前动作完成后先判断技能，避免普通攻击先占用忙碌状态。 */
+        if (this._cooldown === 0 && !this.unitController.isBusy()
+            && !app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
+            /** 自身位置与玩家身体位置均采用既有攻击坐标 */
+            const hero = app.combatData.heroData;
+            if (!hero.stats.isDead && Vec3.squaredDistance(this.node.worldPosition, hero.node.worldPosition) <= this._triggerRangeSq) {
+                this.unitController.setStatus(UnitStatus.IDLE);
+                this.unitController.lockEnemySkillBehavior();
+                this._castRemaining = this._castDuration;
+                this._castVersion += 1;
+                this.showWarning(this._castVersion).catch(error => console.error('[SpecialEnemyBrain] 加载怪物施法预警失败', error));
+                return;
+            }
+        }
+        /** 技能未就绪或不满足范围时，继续既有追击和普通攻击流程。 */
         super.processFrameTask(deltaTime);
-        if (this._cooldown > 0 || this.unitController.isBusy()
-            || app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) return;
-        /** 自身位置与玩家身体位置均采用既有攻击坐标 */
-        const hero = app.combatData.heroData;
-        if (hero.stats.isDead || Vec3.squaredDistance(this.node.worldPosition, hero.node.worldPosition) > this._triggerRangeSq) return;
-        this.unitController.setStatus(UnitStatus.IDLE);
-        this.unitController.lockEnemySkillBehavior();
-        this._castRemaining = this._castDuration;
-        this._castVersion += 1;
-        this.showWarning(this._castVersion).catch(error => console.error('[SpecialEnemyBrain] 加载怪物施法预警失败', error));
     }
 
     /** 复用圆形读条范围预警，跨帧完成后核对所属施法。 */

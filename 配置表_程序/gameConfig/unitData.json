@@ -32,7 +32,7 @@
     "unitType": "enemy",
     "speed": 105,
     "attack": 12,
-    "attackRange": 0,
+    "attackRange": 50,
     "armor": 7,
     "attackInterval": 1,
     "chaseRange": 500,
@@ -53,14 +53,14 @@
   },
   "104": {
     "key": "enemy_melee_4",
-    "typeKey": "enemy_melee",
+    "typeKey": "enemy_ranged",
     "name": "老巫婆",
     "bundle": "enemy",
     "prefab": "enemy_8/prefab/enemy",
     "unitType": "enemy",
     "speed": 105,
     "attack": 28,
-    "attackRange": 0,
+    "attackRange": 200,
     "armor": 9,
     "attackInterval": 1,
     "chaseRange": 500,
@@ -68,7 +68,7 @@
     "size": 15,
     "dropPoolId": 101,
     "experienceDropMultiplier": 1,
-    "useBulletId": 0,
+    "useBulletId": 1,
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
@@ -77,7 +77,9 @@
     "brainTypeOverride": "specialEnemy",
     "useSkill": [
       302
-    ]
+    ],
+    "bulletNum": 1,
+    "angle": 0
   },
   "105": {
     "key": "enemy_melee_5",
@@ -216,7 +218,7 @@
     "unitType": "enemy",
     "speed": 95,
     "attack": 22,
-    "attackRange": 0,
+    "attackRange": 50,
     "armor": 3,
     "attackInterval": 1,
     "chaseRange": 500,
@@ -297,7 +299,7 @@
     "unitType": "elites",
     "speed": 85,
     "attack": 36,
-    "attackRange": 100,
+    "attackRange": 200,
     "armor": 14,
     "attackInterval": 2,
     "chaseRange": 500,
@@ -305,12 +307,18 @@
     "size": 30,
     "dropPoolId": 104,
     "experienceDropMultiplier": 1,
-    "useBulletId": 0,
+    "useBulletId": 1,
     "canBeExecuted": false,
     "animation": true,
     "behaviorType": "normal",
     "canCluster": false,
-    "flying": false
+    "flying": false,
+    "bulletNum": 1,
+    "angle": 0,
+    "useSkill": [
+      306
+    ],
+    "brainTypeOverride": "specialEnemy"
   },
   "301": {
     "key": "enemy_boss_1",
