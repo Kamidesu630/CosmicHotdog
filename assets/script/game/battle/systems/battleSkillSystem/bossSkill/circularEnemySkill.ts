@@ -14,9 +14,9 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
     /** 当前是否仍在技能流程中 */
     private _isCasting = false;
     /** 生效前剩余读条秒数 */
-    private _castRemaining = 0;
+    protected _castRemaining = 0;
     /** 本次读条总秒数 */
-    private _castDuration = 0;
+    protected _castDuration = 0;
     /** 局内冷却结束时间，空闲时无需启用逐帧更新 */
     private _cooldownUntil = 0;
     /** 异步预警所属的施法版本 */

@@ -116,7 +116,11 @@ function shopProbability(id, samples) {
             if (grades.includes(4)) counts.purple++;
             if (grades.includes(5)) counts.orange++;
             for (let index = 0; index < items.length; index++) {
-                if (index >= 8) assert.equal(grades[index], 0, '道具专用槽出现装备');
+                if (index < 4) assert.ok(grades[index] > 0, '装备专用槽出现非装备');
+                if (index >= 8) {
+                    assert.equal(grades[index], 0, '道具专用槽出现装备');
+                    assert.notEqual(table('consumableData')[items[index]].itemType, 'fragment', '道具专用槽出现碎片');
+                }
                 if (grades[index] > 0) { counts.equipment++; qualities[grades[index] - 1]++; }
             }
         }
@@ -315,7 +319,7 @@ function economy(stages, gamesPerDay, signSet, samples = 500) {
                 Math.random = random;
                 try {
                     for (let refresh = 0; refresh < (gamesPerDay === 16 ? 6 : 1); refresh++) {
-                        shop._state = { day: new Date(new Date().setHours(0, 0, 0, 0)).getTime(), configVersion: 2, refreshCount: refresh, slots: shop.rollSlots() };
+                        shop._state = { day: new Date(new Date().setHours(0, 0, 0, 0)).getTime(), configVersion: 3, refreshCount: refresh, slots: shop.rollSlots() };
                         for (const offer of shop.getOffers()) {
                             const row = table('equipmentData')[offer.itemId];
                             const previous = row === undefined ? undefined : slots.get(row.itemType);

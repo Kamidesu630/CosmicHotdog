@@ -50,7 +50,7 @@ interface DailyShopSlotState {
 
 /** 每日商城存档，与金币和物品一起进入用户快照 */
 export interface DailyShopSnapshot {
-    /** 商品结构版本，旧8槽存档迁移时保留今日次数。 */
+    /** 商品结构版本，旧槽位结构迁移时保留今日次数。 */
     configVersion?: number;
     /** 本轮商品所属的本地零点时间戳 */
     day: number;
@@ -189,23 +189,23 @@ export class DailyShopData {
         /** 当日本地零点 */
         const day = this.getDay();
         if (this._state !== null && this._state.day === day) {
-            if (this._state.configVersion !== 2) {
+            if (this._state.configVersion !== 3) {
                 /** 仅迁移旧结构，不返还当日广告及购买额度。 */
                 const slots = this.rollSlots();
                 for (const slot of slots) {
-                    /** 原8槽中的同编号购买记录。 */
+                    /** 原槽位中的同编号购买记录。 */
                     const previous = this._state.slots.find(value => value.slotId === slot.slotId);
                     if (previous !== undefined) {
                         slot.boughtCount = previous.boughtCount;
                         slot.purchaseRefreshUsed = previous.purchaseRefreshUsed;
                     }
                 }
-                this._state = { ...this._state, configVersion: 2, slots };
+                this._state = { ...this._state, configVersion: 3, slots };
                 this._onChanged();
             }
             return false;
         }
-        this._state = { day, configVersion: 2, refreshCount: 0, slots: this.rollSlots() };
+        this._state = { day, configVersion: 3, refreshCount: 0, slots: this.rollSlots() };
         this._onChanged();
         return true;
     }
@@ -328,7 +328,7 @@ export class DailyShopData {
             return;
         }
         if (!Number.isSafeInteger(snapshot.day) || snapshot.day < 0 ||
-            (snapshot.configVersion !== undefined && snapshot.configVersion !== 1 && snapshot.configVersion !== 2) ||
+            (snapshot.configVersion !== undefined && snapshot.configVersion !== 1 && snapshot.configVersion !== 2 && snapshot.configVersion !== 3) ||
             !Number.isSafeInteger(snapshot.refreshCount) || snapshot.refreshCount < 0 ||
             !Array.isArray(snapshot.slots)) {
             throw new Error('[DailyShopData] 每日商城存档非法');

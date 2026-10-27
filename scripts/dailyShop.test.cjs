@@ -111,8 +111,8 @@ test('去重耗尽显式报错且不保存半轮商品，重复规则缺失或�
     assert.throws(() => new DailyShopData(name => conflicting[name], () => {}, () => 0, () => {}).ensureToday(), /重复规则不一致/);
 });
 
-test('正式配置的装备本轮不重复，允许重复的消耗品仍可多次抽中', () => {
-    /** 固定抽取候选末端，使复活币重复出现 */
+test('正式配置允许重复的装备和消耗品均可多次抽中', () => {
+    /** 固定抽取候选末端，使相同装备和消耗品重复出现 */
     const originalRandom = Math.random;
     try {
         Math.random = () => 0.999999;
@@ -123,7 +123,7 @@ test('正式配置的装备本轮不重复，允许重复的消耗品仍可多�
         const itemIds = state.shop.getOffers().map(offer => offer.itemId);
         /** 本轮装备编号列表 */
         const equipmentIds = itemIds.filter(id => readConfig('equipmentData')[id] !== undefined);
-        assert.equal(new Set(equipmentIds).size, equipmentIds.length);
+        assert.ok(new Set(equipmentIds).size < equipmentIds.length);
         assert.ok(itemIds.filter(id => readConfig('consumableData')[id] !== undefined).length > 1);
     } finally {
         Math.random = originalRandom;
@@ -313,7 +313,8 @@ test('权重边界抽取、禁用槽位、外部存档损坏与缺失商品池�
         /** 固定抽取最后候选的商城 */
         const last = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
         last.ensureToday();
-        assert.equal(last.getOffers()[0].itemId, 20012);
+        assert.equal(tables.equipmentData[last.getOffers()[0].itemId].grade, 5);
+        assert.equal(last.getOffers()[4].itemId, 20012);
         assert.equal(last.getOffers()[1].quantity, 1);
         assert.throws(() => last.restore({ day: 1, refreshCount: -1, slots: [] }), /存档非法/);
         /** 重复槽位的损坏存档 */

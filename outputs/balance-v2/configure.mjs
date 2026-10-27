@@ -138,8 +138,8 @@ for (const [id, values] of edits.get('mapData')) {
         * (id - normalAnchors[at - 1][0]) / (normalAnchors[at][0] - normalAnchors[at - 1][0]);
     values.normalWaveMultiplier = Number(multiplier.toFixed(4));
 }
-/** 所有商品固定一件；常规池装备占20%，条件品质采用新参考权重，稀有整店目标另行统计。 */
-for (let slot = 1; slot <= 12; slot++) set('dailyShopSlotData', slot, { poolId: slot <= 8 ? 100 : 200, buyLimit: 1, enabled: 1 });
+/** 所有商品固定一件；4个装备槽、4个全物品槽含碎片、4个消耗品槽不含碎片。 */
+for (let slot = 1; slot <= 12; slot++) set('dailyShopSlotData', slot, { poolId: slot <= 4 ? 300 : slot <= 8 ? 100 : 200, buyLimit: 1, enabled: 1 });
 /** 旧商品行禁用而不复用编号，旧存档通过配置版本显式迁移。 */
 for (const id of Object.keys(await read('shopGoodsPoolData'))) set('shopGoodsPoolData', id, { enabled: 0 });
 /** 从最终装备候选推导同品质单件权重。 */
@@ -166,6 +166,14 @@ for (let grade = 1; grade <= 5; grade++) {
 for (const [itemId, weight] of [[20004, 22], [20005, 8], [20006, 10], [20008, 8], [20009, 8], [20010, 8], [20011, 8], [20012, 8]]) {
     set('shopGoodsPoolData', ++goodsId, { poolId: 100, itemId, quantity: 1, weight, enabled: 1, isRepeat: true });
     set('shopGoodsPoolData', ++goodsId, { poolId: 200, itemId, quantity: 1, weight, enabled: 1, isRepeat: true });
+}
+/** 全物品池恢复原单件角色碎片条目，沿用原权重40。 */
+for (const id of [21, 22]) set('shopGoodsPoolData', id, { enabled: 1 });
+/** 装备专池复用全物品池的普通装备权重，使用独立商品编号。 */
+for (const [, row] of [...edits.get('shopGoodsPoolData')]) {
+    if (row.enabled === 1 && row.poolId === 100 && equipment[row.itemId] !== undefined) {
+        set('shopGoodsPoolData', ++goodsId, { ...row, poolId: 300 });
+    }
 }
 /** 技能首轮只缩短普通符箓射程，保留初始弹数、伤害、冷却与进化参数。 */
 for (const [id, row] of Object.entries(await read('runeStrike'))) if (row.skillId === 1006) set('runeStrike', id, { projectileFlyDistance: 700 });
@@ -251,13 +259,13 @@ for (const [relative, names] of Object.entries(sources)) {
     const notesByFile = {
         '商店表.xlsx': { '配置说明': {
             B3: '每日首次生成并持久化12个槽位，关闭重开不重抽；按本地零点重置。',
-            B4: '12槽=8个常规槽(poolId=100)+4个消耗品专槽(poolId=200)。',
-            B5: '常规池装备总权重20、其他商品80；专用池只出消耗品。',
+            B4: '12槽：1～4装备池300；5～8全物品池100（含碎片）；9～12消耗品池200（不含碎片）。',
+            B5: '装备池复制普通装备权重；全物品池保留装备20、道具80，角色碎片各40；消耗品池不含装备和碎片。',
             B6: '装备按品质条件42.5/32.5/22.5/2/0.5分摊单件权重；五档普通品质从初期即可刷新，不设通关门槛。',
             B7: '所有启用商品必须有有效gold价格；程序拒绝缺失价格，不静默补零。',
             B8: '每次购买固定1件；朱砂也按1件出售。',
             B10: '装备和消耗品允许重复出现，抽样模型按真实配置统计；isRepeat仍支持自定义不重复池。',
-            B11: '池100为常规池，池200为4个消耗品专用槽池。', B12: '不强制装备/碎片分类保底；第5关灰装为独立系统赠品。',
+            B11: '池300只出普通装备；池100含普通装备、角色碎片和消耗品；池200只出消耗品。', B12: '固定4个装备槽；全物品槽有机会抽到碎片，不保证每轮出现碎片。第5关灰装仍为系统赠品。',
             B14: '品质锁定在生成商品时；同品质单件武器权重为其他单件部位的50%。',
             B15: '每日最多5次整店广告刷新，可配置gameRules.shopRefreshLimit；非装备各格另有一次购买额度恢复。',
         } },

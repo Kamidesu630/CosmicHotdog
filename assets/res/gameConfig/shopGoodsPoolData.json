@@ -164,7 +164,7 @@
     "itemId": 20001,
     "quantity": 1,
     "weight": 40,
-    "enabled": 0,
+    "enabled": 1,
     "isRepeat": true
   },
   "22": {
@@ -172,7 +172,7 @@
     "itemId": 20002,
     "quantity": 1,
     "weight": 40,
-    "enabled": 0,
+    "enabled": 1,
     "isRepeat": true
   },
   "23": {
@@ -1420,6 +1420,846 @@
     "itemId": 20012,
     "quantity": 1,
     "weight": 8,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10122": {
+    "poolId": 300,
+    "itemId": 601,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10123": {
+    "poolId": 300,
+    "itemId": 602,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10124": {
+    "poolId": 300,
+    "itemId": 603,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10125": {
+    "poolId": 300,
+    "itemId": 604,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10126": {
+    "poolId": 300,
+    "itemId": 617,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10127": {
+    "poolId": 300,
+    "itemId": 618,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10128": {
+    "poolId": 300,
+    "itemId": 619,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10129": {
+    "poolId": 300,
+    "itemId": 620,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10130": {
+    "poolId": 300,
+    "itemId": 633,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10131": {
+    "poolId": 300,
+    "itemId": 634,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10132": {
+    "poolId": 300,
+    "itemId": 635,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10133": {
+    "poolId": 300,
+    "itemId": 636,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10134": {
+    "poolId": 300,
+    "itemId": 665,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10135": {
+    "poolId": 300,
+    "itemId": 666,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10136": {
+    "poolId": 300,
+    "itemId": 667,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10137": {
+    "poolId": 300,
+    "itemId": 668,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10138": {
+    "poolId": 300,
+    "itemId": 681,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10139": {
+    "poolId": 300,
+    "itemId": 682,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10140": {
+    "poolId": 300,
+    "itemId": 683,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10141": {
+    "poolId": 300,
+    "itemId": 684,
+    "quantity": 1,
+    "weight": 0.377777778,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10142": {
+    "poolId": 300,
+    "itemId": 30001,
+    "quantity": 1,
+    "weight": 0.188888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10143": {
+    "poolId": 300,
+    "itemId": 30002,
+    "quantity": 1,
+    "weight": 0.188888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10144": {
+    "poolId": 300,
+    "itemId": 30003,
+    "quantity": 1,
+    "weight": 0.188888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10145": {
+    "poolId": 300,
+    "itemId": 30004,
+    "quantity": 1,
+    "weight": 0.188888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10146": {
+    "poolId": 300,
+    "itemId": 30005,
+    "quantity": 1,
+    "weight": 0.188888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10147": {
+    "poolId": 300,
+    "itemId": 605,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10148": {
+    "poolId": 300,
+    "itemId": 606,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10149": {
+    "poolId": 300,
+    "itemId": 607,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10150": {
+    "poolId": 300,
+    "itemId": 608,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10151": {
+    "poolId": 300,
+    "itemId": 621,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10152": {
+    "poolId": 300,
+    "itemId": 622,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10153": {
+    "poolId": 300,
+    "itemId": 623,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10154": {
+    "poolId": 300,
+    "itemId": 624,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10155": {
+    "poolId": 300,
+    "itemId": 637,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10156": {
+    "poolId": 300,
+    "itemId": 638,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10157": {
+    "poolId": 300,
+    "itemId": 639,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10158": {
+    "poolId": 300,
+    "itemId": 640,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10159": {
+    "poolId": 300,
+    "itemId": 669,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10160": {
+    "poolId": 300,
+    "itemId": 670,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10161": {
+    "poolId": 300,
+    "itemId": 671,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10162": {
+    "poolId": 300,
+    "itemId": 672,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10163": {
+    "poolId": 300,
+    "itemId": 685,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10164": {
+    "poolId": 300,
+    "itemId": 686,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10165": {
+    "poolId": 300,
+    "itemId": 687,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10166": {
+    "poolId": 300,
+    "itemId": 688,
+    "quantity": 1,
+    "weight": 0.288888889,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10167": {
+    "poolId": 300,
+    "itemId": 30011,
+    "quantity": 1,
+    "weight": 0.144444444,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10168": {
+    "poolId": 300,
+    "itemId": 30012,
+    "quantity": 1,
+    "weight": 0.144444444,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10169": {
+    "poolId": 300,
+    "itemId": 30013,
+    "quantity": 1,
+    "weight": 0.144444444,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10170": {
+    "poolId": 300,
+    "itemId": 30014,
+    "quantity": 1,
+    "weight": 0.144444444,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10171": {
+    "poolId": 300,
+    "itemId": 30015,
+    "quantity": 1,
+    "weight": 0.144444444,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10172": {
+    "poolId": 300,
+    "itemId": 609,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10173": {
+    "poolId": 300,
+    "itemId": 610,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10174": {
+    "poolId": 300,
+    "itemId": 611,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10175": {
+    "poolId": 300,
+    "itemId": 612,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10176": {
+    "poolId": 300,
+    "itemId": 625,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10177": {
+    "poolId": 300,
+    "itemId": 626,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10178": {
+    "poolId": 300,
+    "itemId": 627,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10179": {
+    "poolId": 300,
+    "itemId": 628,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10180": {
+    "poolId": 300,
+    "itemId": 641,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10181": {
+    "poolId": 300,
+    "itemId": 642,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10182": {
+    "poolId": 300,
+    "itemId": 643,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10183": {
+    "poolId": 300,
+    "itemId": 644,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10184": {
+    "poolId": 300,
+    "itemId": 673,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10185": {
+    "poolId": 300,
+    "itemId": 674,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10186": {
+    "poolId": 300,
+    "itemId": 675,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10187": {
+    "poolId": 300,
+    "itemId": 676,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10188": {
+    "poolId": 300,
+    "itemId": 689,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10189": {
+    "poolId": 300,
+    "itemId": 690,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10190": {
+    "poolId": 300,
+    "itemId": 691,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10191": {
+    "poolId": 300,
+    "itemId": 692,
+    "quantity": 1,
+    "weight": 0.2,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10192": {
+    "poolId": 300,
+    "itemId": 30021,
+    "quantity": 1,
+    "weight": 0.1,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10193": {
+    "poolId": 300,
+    "itemId": 30022,
+    "quantity": 1,
+    "weight": 0.1,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10194": {
+    "poolId": 300,
+    "itemId": 30023,
+    "quantity": 1,
+    "weight": 0.1,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10195": {
+    "poolId": 300,
+    "itemId": 30024,
+    "quantity": 1,
+    "weight": 0.1,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10196": {
+    "poolId": 300,
+    "itemId": 30025,
+    "quantity": 1,
+    "weight": 0.1,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10197": {
+    "poolId": 300,
+    "itemId": 613,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10198": {
+    "poolId": 300,
+    "itemId": 614,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10199": {
+    "poolId": 300,
+    "itemId": 615,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10200": {
+    "poolId": 300,
+    "itemId": 631,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10201": {
+    "poolId": 300,
+    "itemId": 645,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10202": {
+    "poolId": 300,
+    "itemId": 646,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10203": {
+    "poolId": 300,
+    "itemId": 647,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10204": {
+    "poolId": 300,
+    "itemId": 677,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10205": {
+    "poolId": 300,
+    "itemId": 678,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10206": {
+    "poolId": 300,
+    "itemId": 679,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10207": {
+    "poolId": 300,
+    "itemId": 693,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10208": {
+    "poolId": 300,
+    "itemId": 694,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10209": {
+    "poolId": 300,
+    "itemId": 695,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10210": {
+    "poolId": 300,
+    "itemId": 30031,
+    "quantity": 1,
+    "weight": 0.011428571,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10211": {
+    "poolId": 300,
+    "itemId": 30032,
+    "quantity": 1,
+    "weight": 0.011428571,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10212": {
+    "poolId": 300,
+    "itemId": 30033,
+    "quantity": 1,
+    "weight": 0.011428571,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10213": {
+    "poolId": 300,
+    "itemId": 30034,
+    "quantity": 1,
+    "weight": 0.011428571,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10214": {
+    "poolId": 300,
+    "itemId": 30035,
+    "quantity": 1,
+    "weight": 0.011428571,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10215": {
+    "poolId": 300,
+    "itemId": 35001,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10216": {
+    "poolId": 300,
+    "itemId": 35002,
+    "quantity": 1,
+    "weight": 0.022857143,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10217": {
+    "poolId": 300,
+    "itemId": 616,
+    "quantity": 1,
+    "weight": 0.013333333,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10218": {
+    "poolId": 300,
+    "itemId": 632,
+    "quantity": 1,
+    "weight": 0.013333333,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10219": {
+    "poolId": 300,
+    "itemId": 648,
+    "quantity": 1,
+    "weight": 0.013333333,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10220": {
+    "poolId": 300,
+    "itemId": 680,
+    "quantity": 1,
+    "weight": 0.013333333,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10221": {
+    "poolId": 300,
+    "itemId": 696,
+    "quantity": 1,
+    "weight": 0.013333333,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10222": {
+    "poolId": 300,
+    "itemId": 30041,
+    "quantity": 1,
+    "weight": 0.006666667,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10223": {
+    "poolId": 300,
+    "itemId": 30042,
+    "quantity": 1,
+    "weight": 0.006666667,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10224": {
+    "poolId": 300,
+    "itemId": 30043,
+    "quantity": 1,
+    "weight": 0.006666667,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10225": {
+    "poolId": 300,
+    "itemId": 30044,
+    "quantity": 1,
+    "weight": 0.006666667,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10226": {
+    "poolId": 300,
+    "itemId": 30045,
+    "quantity": 1,
+    "weight": 0.006666667,
     "enabled": 1,
     "isRepeat": true
   }
